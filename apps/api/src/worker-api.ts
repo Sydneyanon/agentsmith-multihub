@@ -111,6 +111,8 @@ const fileRow = z.union([
   z.object({ path: z.string().min(1).max(1024), classification: z.string().min(1).max(32), size_bytes: z.number().int().min(0), skip_reason: z.string().min(1).max(64), git_blob_sha: sha40.optional() }).strict(),
 ]);
 const count = z.number().int().min(0).max(1e9);
+/** review M4: source pointers (one per lead plus its mechanism_lines) one Slither completion may ask the API to look up */
+export const MAX_LEAD_POINTERS = 25_000;
 const passiveFields = { execution_mode: z.literal("passive_only"), authorization_status: z.literal("unverified"), active_testing_allowed: z.literal(false) };
 
 /**
@@ -140,7 +142,15 @@ export const COMPLETE_SCHEMAS: Record<string, z.ZodTypeAny> = {
     z.object({ status: z.literal("tool_completed"), generator: z.string().regex(/^slither@[0-9A-Za-z.+-]{1,40}$/),
       tool: z.object({ name: z.literal("slither"), version: z.string().max(40), solc_version: z.string().max(80), args: z.array(z.array(z.string().max(4000)).max(20)).max(500), input_manifest_sha256: hex64, raw_output_sha256: hex64, raw_output_blob: hex64.nullable(), exit_codes: z.array(z.number().int().nullable()).max(500), duration_ms: count }).strict(),
       hypothesis_ids: z.array(uuid).max(5000), leads: z.array(leadRef).max(5000), leads_by_class: z.record(count), lead_key_scheme: z.string().max(60).optional(), lead_keys: z.array(z.object({ hypothesis_id: uuid, lead_key: hex64 }).passthrough()).max(5000).optional(), detections_total: count, informational_detections: count, unmapped_detectors: z.record(count),
-      outside_snapshot_contracts: count, unanchored: count, leads_not_recorded: count, ...slitherBase }).strict(),
+      outside_snapshot_contracts: count, unanchored: count, leads_not_recorded: count, ...slitherBase }).strict()
+      .superRefine((o, ctx) => {
+        // review M4: the API looks every pointer up synchronously in its own sealed sources, so one request is bounded as a whole, and a
+        // lead is named once (a duplicate would give one hypothesis two lead keys)
+        const seen = new Set<string>();
+        for (const l of o.leads) { if (seen.has(l.hypothesisId)) { ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["leads"], message: `hypothesis ${l.hypothesisId} is named more than once in leads` }); return; } seen.add(l.hypothesisId); }
+        const pointers = o.leads.reduce((n, l) => n + 1 + (l.mechanism_lines?.length ?? 0), 0);
+        if (pointers > MAX_LEAD_POINTERS) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["leads"], message: `${pointers} source pointers (one per lead plus its mechanism_lines) exceed the ${MAX_LEAD_POINTERS} one completion may carry` });
+      }),
   ]),
   [C]: z.object({ status: z.literal("leads_challenged"), snapshot_id: uuid }).strict(),
   [D]: z.object({ status: z.literal("dossier_built"), snapshot_id: uuid }).strict(),

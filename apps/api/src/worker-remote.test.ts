@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { classifyStepError, LeaseLostError, StepError } from "./step-errors.js";
-import { asRefusal, COMPLETE_SCHEMAS, isWorkerApiRequest, OPERATIONS, TokenBucket } from "./worker-api.js";
+import { asRefusal, COMPLETE_SCHEMAS, isWorkerApiRequest, MAX_LEAD_POINTERS, OPERATIONS, TokenBucket } from "./worker-api.js";
 import { derivedIdempotencyKey, RunTerminalError, WorkerApiClient, WorkerApiRefusedError, WorkerTokenRejectedError } from "./worker-api-client.js";
 import { remoteStepKeys, remoteWorkerSettings } from "./worker-remote.js";
 import { parseWorkerToken, redactWorkerTokens } from "./worker-tokens.js";
@@ -163,3 +163,23 @@ describe("option D: D5 refusal mapping and D1/D3 surface", () => {
   });
 });
 
+describe("review M4: a Slither completion bounds the pointers the API looks up and names each lead once", () => {
+  const id = (n: number) => `00000000-0000-4000-8000-${n.toString(16).padStart(12, "0")}`;
+  const h = (c: string) => c.repeat(64); const lead = (n: number, lines: number) => ({ hypothesisId: id(n), class: "reentrancy", contract: "C", function: "f", file: "src/C.sol", line: 3, mechanism_lines: Array.from({ length: lines }, (_, i) => i + 1) });
+  const body = (leads: unknown[]) => ({ status: "tool_completed", generator: "slither@0.11.3",
+    tool: { name: "slither", version: "0.11.3", solc_version: "0.8.20", args: [], input_manifest_sha256: h("a"), raw_output_sha256: h("b"), raw_output_blob: null, exit_codes: [0], duration_ms: 1 },
+    hypothesis_ids: [], leads, leads_by_class: {}, detections_total: 0, informational_detections: 0, unmapped_detectors: {}, outside_snapshot_contracts: 0, unanchored: 0, leads_not_recorded: 0,
+    producer: "slither", pinned_version: "0.11.3", snapshot_id: id(1), repository: "acme/app", commit_sha: "c".repeat(40), manifest_sha256: h("d"), limits: {}, wall_ms: 1,
+    execution_mode: "passive_only", authorization_status: "unverified", active_testing_allowed: false });
+  const S = COMPLETE_SCHEMAS["slither_scan"]!;
+  it("accepts an ordinary completion", () => { expect(S.safeParse(body([lead(2, 3), lead(3, 50)])).success).toBe(true); });
+  it("refuses a hypothesisId named twice in leads", () => {
+    const r = S.safeParse(body([lead(2, 1), lead(2, 1)])); expect(r.success).toBe(false);
+    expect(JSON.stringify(r.error?.issues)).toMatch(/named more than once/);
+  });
+  it(`refuses more than ${MAX_LEAD_POINTERS} pointers in one request (5000 leads x 50 lines was accepted)`, () => {
+    const r = S.safeParse(body(Array.from({ length: 5000 }, (_, i) => lead(i + 10, 50)))); expect(r.success).toBe(false);
+    expect(JSON.stringify(r.error?.issues)).toMatch(/pointers/);
+    expect(S.safeParse(body(Array.from({ length: 400 }, (_, i) => lead(i + 10, 50)))).success).toBe(true);
+  });
+});
