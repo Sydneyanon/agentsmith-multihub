@@ -1,0 +1,15 @@
+# AGENTSMITH_TOOLS_ROOT=<image> npx vitest run apps/api/src/engine/tools/sandbox.test.ts apps/api/src/engine/tools/tools-c4.test.ts (2026-11-28T21:58:17Z)
+network probe: {"ifaces":["lo"],"public":"OSError:101","proxy":"OSError:101","loopback":"OSError:101","dns":"gaierror"}
+identity probe: {"env":["HOME","OLDPWD","PATH","LANG","PWD"],"uid":884311,"status":{"Uid":"884311\t884311\t884311\t884311","CapEff":"0000000000000000","CapBnd":"0000000000000000","NoNewPrivs":"1"},"root":["agentsmith-snapshot","agentsmith-work","bin","dev","etc","lib","lib64","proc","root","sbin","tmp","usr"],"etc":["group","passwd"]}
+memory probe: {"exitCode":1,"signal":null,"sandbox":{"network":"none","uid":631406,"limits":{"memoryBytes":134217728,"pids":256,"cpus":2,"cpuSeconds":1200,"diskBytes":2147483648,"fileBytes":1073741824,"openFiles":1024},"oomKilled":true,"maxMemoryBytes":134217728,"cgroup":"agentsmith-tools/run-807fcdc295d7"}}
+timeout probe: {"timedOut":true,"ms":3325,"uid":449155,"cgroup":"agentsmith-tools/run-3566dfa9e39d"}
+pids probe: REFUSED 30 11
+disk probe: SNAPSHOT EROFS; DISK ENOSPC
+workspace probe: {"first_uid":653764,"second":{"work":["home"],"tmp":[],"uid":1085840}}
+ ✓ apps/api/src/engine/tools/sandbox.test.ts (7 tests) 4333ms
+   ✓ C4 sandbox evidence (root + cgroups + a verified tools image) > the timeout kills the WHOLE process group: no process of the run's uid survives, and the cgroup is removed  3327ms
+ ✓ apps/api/src/engine/tools/tools-c4.test.ts (12 tests) 6053ms
+   ✓ C4 tool host: a timeout kills the whole process group (no orphan survives) > kills a backgrounded grandchild too  704ms
+   ✓ C4 REAL pinned tools in the sandbox > Slither compiles each file with the solc its pragma selects; a file without pragma is an explicit abstention  5094ms
+ Test Files  2 passed (2)
+      Tests  19 passed (19)
