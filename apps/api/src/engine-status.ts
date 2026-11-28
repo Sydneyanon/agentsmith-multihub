@@ -133,6 +133,7 @@ export function registerEngineStatusRoutes(app: FastifyInstance, pool: Pool | un
     const state = reasons.length ? "attention" : liveTotal > 0 ? "working" : queuedTotal > 0 ? "queued" : "idle";
     const lanes: Record<string, { label: string; kind: "structural" | "legacy" | "other" }> = {
       [REPOSITORY_RESEARCH_WORKFLOW]: { label: "Structural repository research (T-149)", kind: "structural" },
+      link_or_idea_intake: { label: "Question template workflow, not an analysis (link_or_idea_intake)", kind: "legacy" },
     };
     const laneOf = (type: string) => lanes[type] ?? (type === "discovery_monitor" ? { label: "Discovery monitor", kind: "other" as const } : { label: `Legacy intake (${type})`, kind: "legacy" as const });
     const f = lastFailure[0];

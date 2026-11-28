@@ -104,7 +104,7 @@ describe.skipIf(skipIntegration)("GET /v1/engine/status over real Postgres (CR2)
     expect(body.queue.totals.running_live).toBe(1);
     expect(body.workers.live_lease_owners).toEqual(["intake-test-worker"]);
     const legacy = body.queue.by_lane.find((l: any) => l.workflow_type === "link_or_idea_intake");
-    expect(legacy).toMatchObject({ kind: "legacy", label: "Legacy intake (link_or_idea_intake)" });
+    expect(legacy).toMatchObject({ kind: "legacy", label: "Question template workflow, not an analysis (link_or_idea_intake)" });
     await db.ownerPool.query("UPDATE workflow_steps SET lease_expires_at = now() - interval '1 minute' WHERE status = 'running'");
     ({ body } = await status());
     expect(body.queue.totals).toMatchObject({ running_live: 0, running_expired_lease: 1 });
