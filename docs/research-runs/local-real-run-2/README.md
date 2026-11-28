@@ -395,3 +395,23 @@ Missing before this is automatic:
 - Templates for reentrancy (an attacker contract), and for anchors with arguments.
 - Add `template-reproducer` to the capability registry, so the loop can select it.
 - The forge attestation check.
+
+## Verification (stage 4, at commit 74a2f32)
+
+- `npm run verify`: exit 0. Unit tests 1,345 passed and 14 skipped. Integration tests 493 passed and 1 skipped, as owner and as the
+  restricted role.
+- `bash eval/verify-frozen.sh`: verified.
+- Structural eval totals (tp/fp/fn/tn) are unchanged:
+
+  | corpus | totals |
+  |---|---|
+  | dev | 17/0/0/14 |
+  | heldout | 18/0/0/29 |
+  | heldout2 | 31/8/6/51 |
+  | heldout3 | 21/1/10/47 |
+  | heldout4 | 20/1/18/40 |
+  | benchmark-b | 0/0/8/8 |
+
+- With `AGENTSMITH_TOOLS_ROOT=/root/.cache/agentsmith-tools/image`, the sandbox, real-tool and reproduction tests (qualification
+  included) gave 42 passed and 1 skipped. The skip is the old env-var-only real-Slither test.
+- `scripts/tools-image.sh verify`: all 7 artefacts match the lock; the credential scan found 0 hits.
