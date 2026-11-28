@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { continuityOf, identifyLead, LEAD_KEY_SCHEMA, LEAD_KEY_SCHEMA_V1, leadKey, leadKeyV1, LeadSourceIndex, resolveIdentities,
+import { continuityOf, identifyLead, relationToInvestigation, LEAD_KEY_SCHEMA, LEAD_KEY_SCHEMA_V1, leadKey, leadKeyV1, LeadSourceIndex, resolveIdentities,
   type IdentityRecord, type LeadIdentity, type LeadLocator, type SnapshotKeys } from "./lead-identity.js";
 import { computeStructuralAnalysis } from "./pipeline.js";
 import type { SharedProtocolModel } from "./shared-model.js";
@@ -227,5 +227,16 @@ describe("lead identity across snapshots (continuityOf)", () => {
     const gone = continuityOf([bySlither, snap("2", "2026-01-02T00:00:00Z", [])], "2")!.disappeared[0]!;
     expect(gone).toMatchObject({ producing_step_ran_now: false, note: expect.stringMatching(/did not record leads on this snapshot: its absence says nothing/) });
     expect(continuityOf([snap("1", "2026-01-01T00:00:00Z", [K])], "missing")).toBeNull();
+  });
+});
+
+describe("review M6: an investigation with a contributing generator of unknown family is never cross-family", () => {
+  it("caps the relation at unknown-family when any generator's family is not recorded", () => {
+    const fams = new Set(["static-structural"]);
+    expect(relationToInvestigation("cross-family", "dynamic-execution", fams, true)).toBe("unknown-family"); // was: cross-family
+    expect(relationToInvestigation("cross-family", "dynamic-execution", fams, false)).toBe("cross-family");
+    expect(relationToInvestigation("cross-family", "static-structural", fams, true)).toBe("same-family"); // shares a known family: still same-family
+    expect(relationToInvestigation("abstention", null, fams, true)).toBe("abstention");
+    expect(relationToInvestigation("unknown-family", null, fams, false)).toBe("unknown-family");
   });
 });

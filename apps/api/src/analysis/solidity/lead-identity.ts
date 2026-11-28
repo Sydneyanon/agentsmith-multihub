@@ -639,6 +639,17 @@ function identityRecord(h: { id: string; generator: string }, rec: Recorded | un
   return { hypothesis_id: h.id, generator: h.generator, scheme: LEAD_KEY_SCHEMA, lead_key: key, anchor: v2.anchor, facts: v2.facts };
 }
 
+/**
+ * How an evaluation relates to a WHOLE investigation: stricter than the per-hypothesis rule. Sharing a family with ANY contributing
+ * generator is same-family, and when any contributing generator's family is not recorded, it is never cross-family (at most unknown-family).
+ */
+export function relationToInvestigation(relation: EvaluationRelation, evaluatorFamily: string | null, generatorFamilies: ReadonlySet<string>, anyGeneratorFamilyUnknown: boolean): EvaluationRelation {
+  if (relation === "abstention" || relation === "unknown-family") return relation;
+  if (evaluatorFamily !== null && generatorFamilies.has(evaluatorFamily)) return "same-family";
+  // review M6: a generator whose family is not recorded may share the evaluator's family, so independence cannot be claimed
+  return anyGeneratorFamilyUnknown ? "unknown-family" : relation;
+}
+
 export type SnapshotIdentityResolution = { resolver: typeof LEAD_IDENTITY_RESOLVER; key_scheme: typeof LEAD_KEY_SCHEMA; decisions: IdentityDecision[]; relationships: ResolvedRelationship[]; relationships_not_listed: number };
 
 /**
@@ -662,7 +673,8 @@ export async function investigationsWithResolution(db: Pick<Pool, "query">, snap
   for (const g of res.groups) {
     const members = g.members.map((id) => byId.get(id)!).sort((a, b) => cmp(a.claim, b.claim) || cmp(a.id, b.id));
     const families = new Set<string>();
-    for (const h of members) { const f = generatorFamily({ kind: h.generator_kind, id: h.generator_id }); if (f) families.add(f); }
+    let unknownGenerator = false;
+    for (const h of members) { const f = generatorFamily({ kind: h.generator_kind, id: h.generator_id }); if (f) families.add(f); else unknownGenerator = true; }
     const contributions: Contribution[] = [];
     for (const h of members) {
       const gen = { kind: h.generator_kind, id: h.generator_id }; const gi = analysisIdentity(h.generator_id);
@@ -677,7 +689,7 @@ export async function investigationsWithResolution(db: Pick<Pool, "query">, snap
         evaluations: [...latest.values()].map((e) => {
           const ei = analysisIdentity(e.evaluator_id); const relation = evaluationRelation(gen, e.evaluator_id);
           // stricter than the per-hypothesis rule: sharing a family with ANY generator of the investigation is same-family
-          const relation_to_investigation: EvaluationRelation = relation === "abstention" || relation === "unknown-family" ? relation : ei && families.has(ei.analysisFamily) ? "same-family" : relation;
+          const relation_to_investigation = relationToInvestigation(relation, ei?.analysisFamily ?? null, families, unknownGenerator);
           return { evaluation_id: e.id, evaluator: `${e.evaluator_id}@${e.evaluator_version}`, analysis_family: ei?.analysisFamily ?? null, method: ei?.method ?? null, outcome: e.outcome, rationale: e.rationale.slice(0, 600), relation, relation_to_investigation };
         }),
       });
