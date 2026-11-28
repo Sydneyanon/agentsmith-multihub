@@ -1365,3 +1365,41 @@ producer, execution validators). Slither has the full data path (shared model by
 for real; its gating is an env var and a trusted version string (gap A). Foundry exists only behind the draft-migration engine loop.
 C4 therefore starts with a verified tools image and a real Slither in the existing `slither_scan` stage (local-real-run-2), not with
 new scanners.
+
+## Part 11. Multi-engine programme (owner, 2026-11-28)
+
+The order of work, each item with its status as of `df18e2c` (development branch `dev/research-readiness`). "Implemented" means
+code and tests exist on a development branch; nothing here is deployed.
+
+| # | engine | status |
+|---|---|---|
+| 1 | **Weirdness** (deterministic anomaly and inconsistency discovery: "why is X different from Y?") | **v0 being built now** (`apps/api/src/engine/weirdness/`, preregistered before any target run; results in `docs/research-runs/weirdness-v0/`). Local demo stage only; not a stage of `repository_research` yet. |
+| 2 | **Symbolic execution** (Mythril or a maintained alternative) | **Not started.** No code; not in the tools image. |
+| 3 | **Fuzzing** (Echidna or an alternative) | **Design only** (R14, invariant evaluator). No code; not in the tools image. |
+| 4 | **Specialist engines** (business logic, economic assumptions, cryptography, protocol invariants, cross-contract integrations) | **Partial / attended only.** The attended Claude specialists (scoping, accounting, path, assumptions, liveness) exist as identities and import paths; no deterministic specialist exists for these areas. The shared model's `assets_accounting` and `invariants` sections are `not_computed`. |
+| 5 | **Research priority engine** | **Partial.** `apps/api/src/priority/` ranks targets; it does not yet rank hypotheses or decide which engine runs next. |
+| 6 | **Persistent intelligence** (durable memory, registered hypotheses, decisions, reproduction results) | **Partial.** Hypotheses, evidence, evaluations and the 0016 independence views are migrated (0007, 0016). Research decisions, effort and outcomes are DRAFTS (0009, 0010); reproduction results live in step outputs; lead keys in step outputs (no table). |
+| 7 | **Claude reasoning via the API** behind the budget gateway | **Not started as an engine; after Weirdness.** The budget gateway exists (`ai-budget-gateway.ts`); only attended (human-run) model readings have been imported. No paid call is made by any pipeline stage. |
+
+**Architectural rules (every engine).**
+- One shared pipeline: every engine reads the shared protocol model by hash and writes through the research store.
+- Per-engine identity and analysis family (`analysis-identity.ts`, 0016 seed; a new identity is drafted, never applied to production unasked).
+- Genuine independence: agreement inside one family (or one substrate, e.g. the AgentSmith parser) is corroboration, not confirmation.
+- Findings become reusable hypotheses with lead keys (`lead-identity.ts`), attached to investigations.
+- Negatives are retained: rejected, weakened and abstained results are recorded, never deleted.
+- No engine self-evidences: a generator never evaluates its own claim (enforced by 0016 and by the store).
+- The system operates without paid AI: every engine above except (7) is deterministic or tool-based.
+
+**Experimental gate for every new engine.** Before any target run: a committed preregistration (rules, thresholds, predictions),
+positive and negative controls, a frozen held-out set selected mechanically, and the metrics (unique, validated, false positives,
+reproduction rate, noise). Technical success (it runs, it reaches the pipeline) and architectural success (it adds different,
+challengeable intelligence) are reported separately. A post-hoc rule change is recorded and voids the held-out status of later results.
+
+**Per-engine contribution scorecard (required for the USX investigation).** For each engine: found independently; unique (no other
+engine raised the same lead key or function); survived independent challenge (cross-family); reproduced (Foundry template or
+equivalent); noise (weakened, refuted, or on negative controls); combination effect (did adding it change what was found or validated).
+
+**Three tiers, kept separate everywhere.**
+1. Vulnerability hypothesis (any engine's claim or question).
+2. Reproduced technical issue (an independent execution reproduced the effect).
+3. Valid bounty submission (in scope, meets the programme's severity rules, owner-approved). Never automatic; never produced by a stage.
