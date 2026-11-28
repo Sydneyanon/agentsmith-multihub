@@ -41,7 +41,7 @@ export type SlitherRun = {
   /** C4 per-file mode only: which solc each file was compiled with, or why it was not (an abstention, never a silent omission) */
   compilations?: SlitherCompilation[]; sandbox?: { network: "none"; limits: SandboxLimits };
 };
-export type SlitherCompilation = { path: string; pragmas: string[]; solc: string | null; outcome: "pending" | "compiled" | "compile_failed" | "tool_failed" | "no_pragma" | "pragma_unparsed" | "no_pinned_solc"; detail?: string };
+export type SlitherCompilation = { path: string; pragmas: string[]; solc: string | null; /** earlier compilers the pragma allowed that failed */ failed_attempts?: Array<{ solc: string; detail: string }>; outcome: "pending" | "compiled" | "compile_failed" | "tool_failed" | "no_pragma" | "pragma_unparsed" | "no_pinned_solc"; detail?: string };
 
 type RawElement = { type?: string; name?: string; additional_fields?: { underlying_type?: unknown; variable_name?: unknown }; source_mapping?: { filename_relative?: string; lines?: number[] }; type_specific_fields?: { parent?: { name?: string; type?: string; type_specific_fields?: { parent?: { name?: string } } } } };
 function contractOf(e: RawElement): string | null {
@@ -100,7 +100,7 @@ export async function runSlither(input: { files: ReadonlyArray<{ path: string; c
   try {
     const v = await toolVersion(slitherBin, home, work.dir, sandbox); if ("code" in v) return fail(v);
     if (v.version !== SLITHER_VERSION) return fail({ code: "version_mismatch", detail: `slither ${v.version}; pinned ${SLITHER_VERSION}` });
-    let manifest: ToolManifestEntry[]; const solcFor = new Map<string, string>(); // path -> solc binary
+    let manifest: ToolManifestEntry[]; const solcFor = new Map<string, string[]>(); // target -> solc binaries to try, in order
     const compilations: SlitherCompilation[] = [];
     const sol = input.files.filter((f) => f.path.endsWith(".sol"));
     let targets: string[];
@@ -109,7 +109,7 @@ export async function runSlither(input: { files: ReadonlyArray<{ path: string; c
       const pinned = [...image.solc.keys()];
       for (const f of [...sol].sort((a, b) => (a.path < b.path ? -1 : 1))) {
         const c = selectSolc(f.content.toString("utf8"), pinned);
-        if (c.ok) { solcFor.set(f.path, image.solc.get(c.version)!); compilations.push({ path: f.path, pragmas: c.pragmas, solc: c.version, outcome: "pending" }); }
+        if (c.ok) { solcFor.set(f.path, c.candidates.map((v) => image.solc.get(v)!)); compilations.push({ path: f.path, pragmas: c.pragmas, solc: c.version, outcome: "pending" }); }
         else compilations.push({ path: f.path, pragmas: c.pragmas, solc: null, outcome: c.code, detail: c.detail });
       }
       targets = [...solcFor.keys()];
@@ -119,14 +119,16 @@ export async function runSlither(input: { files: ReadonlyArray<{ path: string; c
       manifest = [{ name: "slither", version: v.version, sha256: fileSha(slitherBin), kind: "file", checksum_source: "UNVERIFIED (a binary path from the environment; no lock check)" },
         { name: "solc", version: sv.version, sha256: fileSha(input.solcBin), kind: "file", checksum_source: "UNVERIFIED (a binary path from the environment; no lock check)" }];
       targets = [...new Set(sol.map((f) => (f.path.includes("/") ? f.path.slice(0, f.path.lastIndexOf("/")) : ".")))].sort();
-      for (const d of targets) solcFor.set(d, input.solcBin);
+      for (const d of targets) solcFor.set(d, [input.solcBin]);
     }
     if (!sol.length) return fail({ code: "input_invalid", detail: "no Solidity files in the snapshot" });
     if (!targets.length) return fail({ code: "compile_failed", detail: `no file could be compiled with the pinned solc set: ${compilations.map((c) => `${c.path}: ${c.outcome}`).slice(0, 10).join("; ")}` });
     const all: SlitherDetection[] = []; const outputs: string[] = []; const argsUsed: string[][] = []; const exitCodes: Array<number | null> = []; const seen = new Set<string>();
-    for (const target of targets) {
-      const solcBin = solcFor.get(target)!;
-      const args = SLITHER_ARGS(target, solcBin, remappings); argsUsed.push(args.map((x) => (x === solcBin ? (image ? `<solc ${[...image.solc].find(([, p]) => p === solcBin)![0]}>` : "<solc>") : x)));
+    const queue = targets.map((target) => ({ target, attempt: 0 }));
+    const versionOf = (bin: string) => (image ? [...image.solc].find(([, p]) => p === bin)![0] : null);
+    for (let qi = 0; qi < queue.length; qi++) {
+      const { target, attempt } = queue[qi]!; const solcBin = solcFor.get(target)![attempt]!;
+      const args = SLITHER_ARGS(target, solcBin, remappings); argsUsed.push(args.map((x) => (x === solcBin ? (image ? `<solc ${versionOf(solcBin)}>` : "<solc>") : x)));
       const perRun = input.timeoutMs ?? 300_000;
       const remaining = input.totalTimeoutMs === undefined ? perRun : input.totalTimeoutMs - (Date.now() - started);
       if (remaining <= 0) return fail({ code: "timeout", detail: `overall limit of ${input.totalTimeoutMs} ms reached before ${target}` });
@@ -142,10 +144,27 @@ export async function runSlither(input: { files: ReadonlyArray<{ path: string; c
       if ("code" in parsed) {
         const f: ToolFailure = parsed.code === "output_invalid" && r.exitCode !== 0 && r.exitCode !== 255 ? { code: "crashed", detail: `exit ${r.exitCode}${r.sandbox?.oomKilled ? " (memory limit)" : ""} in ${target}: ${r.stderr.split(work.dir).join("<snapshot>").slice(-1000)}` } : { ...parsed, detail: `${target}: ${parsed.detail}` };
         // per-file mode: one file that does not compile is that file's abstention; the others still run
-        if (comp) { comp.outcome = f.code === "compile_failed" ? "compile_failed" : "tool_failed"; comp.detail = f.detail.split(work.dir).join("<snapshot>").slice(0, 600); continue; }
+        if (comp) {
+          // Slither 0.11.3 with `--json -` prints NOTHING (no JSON, no stderr) when crytic-compile raises InvalidCompilation
+          // (local-real-run-2, list_dos.sol). Re-run once without --json to learn why, so the abstention says what failed.
+          let why = f.detail;
+          if (!r.stdout.trim() && !r.stderr.trim() && !r.sandbox?.oomKilled) {
+            const d = await runFixed(slitherBin, args.filter((x) => x !== "--json" && x !== "-"), { cwd: work.dir, timeoutMs, home, maxBuffer: 1024 * 1024, ...(sandbox ? { sandbox } : {}) });
+            const m = /InvalidCompilation: (?:Invalid solc compilation )?([\s\S]*)$/.exec(d.stderr);
+            // the compiler's first ERROR, not its warnings
+            const text = m ? m[1]!.trim() : ""; const e = text.search(/^.*\bError:/m);
+            why = m ? (e >= 0 ? text.slice(e) : text) : `exit ${r.exitCode}; diagnostic re-run: ${d.stderr.slice(-400)}`;
+            if (m) f.code = "compile_failed";
+          }
+          if (f.code === "compile_failed" && attempt + 1 < solcFor.get(target)!.length) { // the next lower pinned solc the pragma allows
+            (comp.failed_attempts ??= []).push({ solc: versionOf(solcBin)!, detail: why.split(work.dir).join("<snapshot>").slice(0, 300) });
+            queue.push({ target, attempt: attempt + 1 }); continue;
+          }
+          comp.outcome = f.code === "compile_failed" ? "compile_failed" : "tool_failed"; if (image) comp.solc = versionOf(solcBin); comp.detail = why.split(work.dir).join("<snapshot>").slice(0, 600); continue;
+        }
         return fail(f);
       }
-      if (comp) comp.outcome = "compiled";
+      if (comp) { comp.outcome = "compiled"; comp.solc = versionOf(solcBin); }
       outputs.push(stdout); exitCodes.push(r.exitCode);
       for (const d of parsed.detections) { // a file compiled from two directories (or imported by two targets) is reported twice: keep one
         const key = `${d.check}|${d.elements.map((e) => `${e.file}:${e.lines[0] ?? 0}:${e.name}`).join(",")}`;
@@ -180,6 +199,26 @@ export function slitherMechanism(d: Pick<SlitherDetection, "elements">, file: st
   return { mechanism_lines: [...new Set(primary.map((e) => Math.min(...e.lines)))].sort((a, b) => a - b).slice(0, 50),
     written: [...new Set(nodes.filter((e) => e.role === "variables_written" && e.variable).map((e) => e.variable!))].sort().slice(0, 50) };
 }
+/**
+ * One Slither detector often reports SEVERAL instances in one function (a strict equality per `require`, a reentrancy per call path).
+ * They anchor to the same function, so as separate hypotheses they would share an identity (snapshot, family, claim, spans) with
+ * different rationales, which the research store rightly refuses (local-real-run-2, SpankChain `consensusCloseChannel`: 3 instances of
+ * incorrect-equality). They are ONE lead: one hypothesis per (detector, anchor), its rationale listing every instance, its mechanism the
+ * union of their statements. Detections with distinct anchors are unchanged.
+ */
+export function groupInstances(detections: readonly SlitherDetection[], include: (contract: string) => boolean): Array<SlitherDetection & { instances: number }> {
+  const out: Array<SlitherDetection & { instances: number }> = []; const byKey = new Map<string, SlitherDetection & { instances: number }>();
+  for (const d of detections) {
+    const el = d.elements.find((e) => e.type === "function" && e.contract && include(e.contract)) ?? d.elements.find((e) => e.contract && include(e.contract));
+    const key = el ? `${d.check}|${el.type}|${el.file}|${el.lines.length ? Math.min(...el.lines) : 0}|${el.contract}|${el.name}` : null;
+    const prev = key ? byKey.get(key) : undefined;
+    if (!prev) { const g = { ...d, elements: [...d.elements], instances: 1 }; out.push(g); if (key) byKey.set(key, g); continue; }
+    prev.instances++;
+    prev.description = `${prev.instances === 2 ? `${prev.description.trimEnd()}\n\n[instance 1 of several, all in this function]\n` : prev.description.trimEnd() + "\n"}[instance ${prev.instances}]\n${d.description}`;
+    for (const e of d.elements) if (e.type === "node" && !prev.elements.some((x) => x.type === e.type && x.file === e.file && x.lines[0] === e.lines[0] && x.role === e.role)) prev.elements.push(e);
+  }
+  return out;
+}
 export type SlitherLeadRecord = { leads: LeadRef[]; unmapped: Record<string, number>; outside: number; unanchored: number; notRecorded: number };
 
 /**
@@ -195,8 +234,8 @@ export async function recordSlitherLeads(store: Pick<ResearchStore, "createEvide
 }): Promise<SlitherLeadRecord> {
   const { run, snapshotId } = input; const include = input.includeContract;
   const leads: LeadRef[] = []; const unmapped: Record<string, number> = {}; let outside = 0; let unanchored = 0; let notRecorded = 0;
-  for (const d of run.detections) {
-    if (!d.bugClass) { unmapped[d.check] = (unmapped[d.check] ?? 0) + 1; continue; }
+  for (const d of groupInstances(run.detections, include)) {
+    if (!d.bugClass) { unmapped[d.check] = (unmapped[d.check] ?? 0) + d.instances; continue; }
     const el = d.elements.find((e) => e.type === "function" && e.contract && include(e.contract)) ?? d.elements.find((e) => e.contract && include(e.contract));
     if (!el) { outside++; continue; }
     if (!input.paths.has(el.file) || !el.lines.length) { unanchored++; continue; }
@@ -207,7 +246,7 @@ export async function recordSlitherLeads(store: Pick<ResearchStore, "createEvide
     const fn = el.type === "function" ? el.name : "";
     const h = await store.createHypothesis(lease, {
       snapshotId, family: `slither-${d.check}`,
-      claim: `Slither ${d.check} (${d.impact} impact, ${d.confidence} confidence) in ${el.contract}${fn ? `.${fn}` : ""}: ${d.description.split("\n")[0]!.slice(0, 600)}`,
+      claim: `Slither ${d.check} (${d.impact} impact, ${d.confidence} confidence) in ${el.contract}${fn ? `.${fn}` : ""}${d.instances > 1 ? ` (${d.instances} instances)` : ""}: ${d.description.split("\n")[0]!.slice(0, 600)}`,
       rationale: `Slither ${run.version} detector ${d.check}, mapped to AgentSmith class ${d.bugClass}. Tool output is a claim, not evidence. Full description: ${d.description.slice(0, 3000)}`,
       requiredChecks: ["independent validation by an evaluator other than Slither"], alternativeExplanations: ["detector false positive", "behaviour intended and guarded elsewhere"],
       generator: { kind: "deterministic_rule", id: "slither", version: run.version }, spans: [{ spanId, role: "primary" }],

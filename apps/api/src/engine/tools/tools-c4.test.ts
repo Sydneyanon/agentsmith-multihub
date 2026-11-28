@@ -108,6 +108,37 @@ describe("C4 tool host: a timeout kills the whole process group (no orphan survi
   });
 });
 
+describe("C4 several instances of one detector in one function are ONE lead (local-real-run-2 failure 2)", () => {
+  it("records one hypothesis whose rationale lists every instance; identical-identity hypotheses with different rationales never reach the store", async () => {
+    const fn = { type: "function", name: "consensusCloseChannel", contract: "LedgerChannel", file: "S.sol", lines: [10, 11, 12, 13] };
+    const det = (stmt: string, line: number) => ({ check: "incorrect-equality", impact: "Medium", confidence: "High", bugClass: "logic", description: `LedgerChannel.consensusCloseChannel uses a dangerous strict equality:\n\t- ${stmt}\n`,
+      elements: [fn, { type: "node", name: stmt, contract: "LedgerChannel", file: "S.sol", lines: [line] }] });
+    const seen = new Map<string, string>(); const created: string[] = [];
+    const store = {
+      createEvidenceSpan: async () => "span-1",
+      createHypothesis: async (_l: unknown, h: { family: string; claim: string; rationale: string }) => {
+        const id = `${h.family}|${h.claim}`; const prev = seen.get(id);
+        if (prev !== undefined && prev !== h.rationale) throw new Error(`hypothesis ${id} already exists with different rationale`);
+        seen.set(id, h.rationale); created.push(h.rationale); return { id: `h-${seen.size}` };
+      },
+    };
+    const { recordSlitherLeads } = await import("./slither.js");
+    const rec = await recordSlitherLeads(store as never, { stepId: "s", workerId: "w" }, { snapshotId: "snap", run: { version: "0.11.3", detections: [det("require(isOpen == true)", 11), det("require(total == a + b)", 12), det("require(x == 1)", 13)] }, paths: new Set(["S.sol"]), includeContract: () => true });
+    expect(rec.leads).toHaveLength(1); expect(created).toHaveLength(1);
+    expect(created[0]).toContain("isOpen == true"); expect(created[0]).toContain("total == a + b"); expect(created[0]).toContain("x == 1");
+    expect(rec.leads[0]!.mechanism_lines).toEqual([11, 12, 13]);
+  });
+});
+
+describe("C4 tool-host registration (local-real-run-2 failure 1: the local worker could not start Slither)", () => {
+  it("the local demo worker registers the tool host; the production remote worker and the server never do", () => {
+    const root = join(__dirname, "..", "..", "..", "..", "..");
+    const reg = /import\s+"[./]*\/?(?:apps\/api\/src\/)?engine\/tools\/tool-host\/register\.js"/;
+    expect(readFileSync(join(root, "scripts", "local-research-worker.ts"), "utf8")).toMatch(reg);
+    for (const f of ["worker-remote-main.ts", "worker-main.ts", "server.ts"]) expect(readFileSync(join(root, "apps", "api", "src", f), "utf8")).not.toMatch(/tool-host/);
+  });
+});
+
 /** REAL pinned tools, in the sandbox; only where a verified image is configured (AGENTSMITH_TOOLS_ROOT) and the sandbox can run (root) */
 const real = verifiedTools();
 describe.skipIf(!real.ok || process.getuid?.() !== 0)("C4 REAL pinned tools in the sandbox", () => {

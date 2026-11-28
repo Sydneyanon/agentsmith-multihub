@@ -128,7 +128,8 @@ const slitherDeps = z.object({ manifest_digest: hex64, acquired: z.array(z.strin
 /** C4: provenance of each tool binary, and the per-file compiler selection */
 const toolManifest = z.array(z.object({ name: z.string().max(40), version: z.string().max(40), sha256: hex64, kind: z.enum(["file", "tree"]), checksum_source: z.string().max(200) }).strict()).max(20);
 const compilation = z.object({ path: z.string().min(1).max(1024), pragmas: z.array(z.string().max(200)).max(20), solc: z.string().max(40).nullable(),
-  outcome: z.enum(["pending", "compiled", "compile_failed", "tool_failed", "no_pragma", "pragma_unparsed", "no_pinned_solc"]), detail: z.string().max(600).optional() }).strict();
+  outcome: z.enum(["pending", "compiled", "compile_failed", "tool_failed", "no_pragma", "pragma_unparsed", "no_pinned_solc"]), detail: z.string().max(600).optional(),
+  failed_attempts: z.array(z.object({ solc: z.string().max(40), detail: z.string().max(600) }).strict()).max(10).optional() }).strict();
 const sandboxRecord = z.object({ network: z.literal("none"), limits: z.record(z.number()) }).strict();
 const slitherBase = {
   protocol_model: modelRead.optional(), dependencies: slitherDeps.optional(), tool_manifest: toolManifest.optional(),

@@ -5,7 +5,8 @@
  *
  * Supported pragma syntax (the npm-semver subset solc accepts): `^x.y.z`, `~x.y.z`, `=x.y.z`, `x.y.z`, `>`, `>=`, `<`, `<=`, a space
  * separated conjunction, `||` alternatives, `x.y` (missing patch = 0, or a range for `^`/`~`/bare). Every `pragma solidity` statement of
- * the file must hold. The HIGHEST pinned version that satisfies all of them is chosen.
+ * the file must hold. The HIGHEST pinned version that satisfies all of them is chosen; when it does not compile the file, the runner
+ * tries the next lower pinned version the pragmas allow (`candidates`), and records every attempt.
  */
 type V = [number, number, number];
 const parseV = (s: string): V | null => { const m = /^(\d+)\.(\d+)(?:\.(\d+))?$/.exec(s); return m ? [Number(m[1]), Number(m[2]), m[3] === undefined ? 0 : Number(m[3])] : null; };
@@ -38,7 +39,7 @@ export function solidityPragmas(source: string): string[] {
   const text = source.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\/\/[^\n]*/g, " ");
   return [...text.matchAll(/\bpragma\s+solidity\s+([^;]+);/g)].map((m) => m[1]!.trim());
 }
-export type SolcChoice = { ok: true; version: string; pragmas: string[] } | { ok: false; code: "no_pragma" | "pragma_unparsed" | "no_pinned_solc"; pragmas: string[]; detail: string };
+export type SolcChoice = { ok: true; version: string; pragmas: string[]; /** every pinned version the pragmas allow, highest first */ candidates: string[] } | { ok: false; code: "no_pragma" | "pragma_unparsed" | "no_pinned_solc"; pragmas: string[]; detail: string };
 export function selectSolc(source: string, pinned: readonly string[]): SolcChoice {
   const pragmas = solidityPragmas(source);
   if (!pragmas.length) return { ok: false, code: "no_pragma", pragmas, detail: "no `pragma solidity`: the compiler version cannot be determined, and none is guessed" };
@@ -46,5 +47,5 @@ export function selectSolc(source: string, pinned: readonly string[]): SolcChoic
   if (preds.some((p) => p === null)) return { ok: false, code: "pragma_unparsed", pragmas, detail: `pragma not understood: ${pragmas.join("; ").slice(0, 200)}` };
   const ok = pinned.map((s) => ({ s, v: parseV(s) })).filter((x): x is { s: string; v: V } => x.v !== null && preds.every((p) => p!(x.v!))).sort((a, b) => cmp(b.v, a.v));
   if (!ok.length) return { ok: false, code: "no_pinned_solc", pragmas, detail: `no pinned solc (${pinned.join(", ")}) satisfies ${pragmas.join("; ").slice(0, 200)}` };
-  return { ok: true, version: ok[0]!.s, pragmas };
+  return { ok: true, version: ok[0]!.s, pragmas, candidates: ok.map((x) => x.s) };
 }

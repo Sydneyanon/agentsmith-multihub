@@ -4,6 +4,9 @@
  * source is the UNCHANGED production GitHubSource pointed at a loopback GitHub stand-in (LOCAL_GITHUB_STANDIN_ORIGIN), because the session
  * proxy refuses api.github.com and codeload.github.com. GitHubSource refuses such origins unless NODE_ENV=test.
  */
+// LOCAL tools worker: this entry point may start the pinned tools (C4: the verified image, in the sandbox) for the optional slither_scan
+// stage. The production remote worker (worker-remote-main.ts) does NOT register a tool host (A39), so there the stage abstains.
+import "../apps/api/src/engine/tools/tool-host/register.js";
 import { GitHubSource } from "../apps/api/src/acquisition/github-source.js";
 import { WorkerApiClient } from "../apps/api/src/worker-api-client.js";
 import { EXIT_REMOTE_CONFIG, EXIT_RUN_CANCELLED, EXIT_TOKEN_REJECTED, remoteWorkerSettings, runRemoteResearchWorker } from "../apps/api/src/worker-remote.js";
