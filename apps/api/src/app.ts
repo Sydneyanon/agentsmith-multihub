@@ -78,7 +78,7 @@ export function buildApp(options: AppOptions): FastifyInstance {
   registerBountyRoutes(app, pool, options.bounties ?? {});
   registerEngineStatusRoutes(app, pool, { build: options.engineInfo?.build ?? readBuildInfo(), dataKind: options.engineInfo?.dataKind ?? "unlabelled", expectedMigrations: options.engineInfo?.expectedMigrations !== undefined ? options.engineInfo.expectedMigrations : expectedMigrations() });
   if (options.workerApi) registerWorkerApi(app, pool, options.workerApi);
-  registerOperationsRoutes(app, pool, { workerApiEnabled: Boolean(options.workerApi), githubVerifierConfigured: options.workerApi ? Boolean(options.workerApi.github) : null });
+  registerOperationsRoutes(app, pool, { workerApiEnabled: Boolean(options.workerApi), githubVerifierConfigured: options.workerApi ? Boolean(options.workerApi.github) : null, dataKind: options.engineInfo?.dataKind ?? "unlabelled" });
   registerHubStatic(app);
   app.addHook("onClose", async () => { await pool?.end(); });
   return app;

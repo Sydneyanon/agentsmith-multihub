@@ -108,11 +108,16 @@ export const STANDIN_LABEL = "AUTHORED STAND-IN OUTPUT (not Slither's detection)
 export function slitherStandIn(shiftLines = 0): { slither: string; solc: string; argsLog: string; cleanup(): void } {
   const text = "\n".repeat(shiftLines) + SHARED_VAULT;
   const fn = (name: string, first: string, last: string) => ({ type: "function", name, source_mapping: { filename_relative: SHARED_VAULT_PATH, lines: range(lineOf(text, first), lineOf(text, last)) }, type_specific_fields: { parent: { type: "contract", name: "SharedVault" }, signature: `${name}()` } });
+  // statement elements, in the shape Slither gives them: the lines of the statement and, for reentrancy, what the statement is to the detection
+  const node = (marker: string, extra: Record<string, unknown> = {}) => ({ type: "node", name: marker, source_mapping: { filename_relative: SHARED_VAULT_PATH, lines: [lineOf(text, marker)] }, type_specific_fields: { parent: { type: "function", name: "x", type_specific_fields: { parent: { type: "contract", name: "SharedVault" } } } }, ...extra });
   const out = { success: true, error: null, results: { detectors: [
     { check: "reentrancy-eth", impact: "High", confidence: "Medium", description: "Reentrancy in SharedVault.withdraw() (src/demo/SharedVault.sol): External calls: msg.sender.call{value: amount}() State variables written after the call(s): balances[msg.sender] = 0 [AUTHORED STAND-IN OUTPUT]",
+      elements: [fn("withdraw", "function withdraw()", "balances[msg.sender] = 0;"), node("msg.sender.call{value: amount}", { additional_fields: { underlying_type: "external_calls" } }), node("balances[msg.sender] = 0;", { additional_fields: { underlying_type: "variables_written", variable_name: "balances" } })] },
+    // a FUNCTION-LEVEL detection (no statement element): its mechanism cannot be established, so it must stay its own investigation, `uncertain`
+    { check: "reentrancy-events", impact: "Low", confidence: "Medium", description: "Reentrancy in SharedVault.withdraw() (src/demo/SharedVault.sol): an event could be emitted after the call [AUTHORED STAND-IN OUTPUT; function-level, no statement named]",
       elements: [fn("withdraw", "function withdraw()", "balances[msg.sender] = 0;")] },
     { check: "protected-vars", impact: "High", confidence: "High", description: "SharedVault.configure(address) (src/demo/SharedVault.sol) should have a caller check protecting owner [AUTHORED STAND-IN OUTPUT]",
-      elements: [fn("configure", "function configure(address o)", "owner = o;")] },
+      elements: [fn("configure", "function configure(address o)", "owner = o;"), node("owner = o;")] },
     { check: "solc-version", impact: "Informational", confidence: "High", description: "Pragma version^0.8.20 [AUTHORED STAND-IN OUTPUT]", elements: [] },
   ] } };
   const dir = mkdtempSync(join(tmpdir(), "agentsmith-c1c3-standin-"));

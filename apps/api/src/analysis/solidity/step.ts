@@ -14,7 +14,7 @@ import { progressFor } from "../../step-progress.js";
 import { APEX_SHADOW_STEP_KEY } from "../../apex/shadow-target.js";
 import { directShadowSink, processApexShadowStep, type ShadowStepContext } from "../../apex/shadow-step.js";
 import { dependencyContextOfRun, dependencySolidityFilesOfRun, snapshotConfigFiles } from "../../acquisition/dependency-step.js";
-import { leadKeysOf } from "./lead-identity.js";
+import { LEAD_KEY_SCHEMA, sortLeadKeys } from "./lead-identity.js";
 import { modelReadRecord, readSharedModelRef, sharedModelRefOfRun, type ModelReadRecord, type SharedModelContext, type SharedModelRead } from "./shared-model.js";
 
 /**
@@ -123,7 +123,7 @@ export function analyzeStepOutput(snap: SealedSnapshotRef, a: Awaited<ReturnType
     structural_map_sha256: createHash("sha256").update(mapJson).digest("hex"), structural_map: mapJson.length <= 400_000 ? map : { truncated: true, reason: "map exceeds 400 kB; see structural_map_sha256 and rebuild from the snapshot" },
     // C1: the shared protocol model every other engine reads by this hash; C2: the lead key of each stored hypothesis
     ...(a.sharedModel ? { shared_model_sha256: a.sharedModel.sha256, shared_model_stored: a.sharedModel.stored, shared_model_schema: a.sharedModel.schema, shared_model_sections: a.sharedModel.sections, dependency_manifest_digest: a.sharedModel.dependency_manifest_digest,
-      lead_keys: leadKeysOf(snap.repository, a.stored.map((h) => ({ id: h.id, class: h.finding.class, file: h.finding.file, contract: h.finding.contract, function: h.finding.function }))) } : {}),
+      lead_key_scheme: LEAD_KEY_SCHEMA, lead_keys: sortLeadKeys(a.stored.filter((h) => h.identity).map((h) => ({ hypothesis_id: h.id, ...h.identity! }))) } : {}),
     ...passive,
   };
 }
@@ -190,7 +190,9 @@ export function dossierStepOutput(snap: SealedSnapshotRef, d: Dossier): Record<s
   return { status: "dossier_built", snapshot_id: snap.snapshotId, commit_sha: snap.commitSha, content_sha256: d.content_sha256, leads: d.investigation_summary.investigations, status_counts: d.summary, human_review: "none recorded", limitations: d.limitations,
     ...(multi ? { hypotheses: d.entries.length } : {}),
     ...(d.shared_model?.sha256 ? { protocol_model: { sha256: d.shared_model.sha256, base_sha256: d.shared_model.base_sha256, schema: d.shared_model.schema, read: "by_hash", verified: "re-hashed on read", used_for: "section status, unresolved imports and open questions of the dossier" },
-      investigations: { ...d.investigation_summary, shared: d.investigations.filter((i) => i.contributions.length > 1 || i.contradictions.length > 0).slice(0, 200).map((i) => ({ lead_key: i.lead_key, anchor: i.anchor, generators: i.generators, generator_families: i.generator_families, hypothesis_ids: i.contributions.map((c) => c.hypothesis_id), assessment: i.assessment,
+      // C2: the identity decisions of this snapshot, recorded with the dossier (rule, facts compared, snapshot, model hash)
+      identity_resolution: { resolver: d.identity_resolution.resolver, key_scheme: d.identity_resolution.key_scheme, decisions: d.identity_resolution.decisions.slice(0, 500), decisions_total: d.identity_resolution.decisions.length, relationships_not_listed: d.identity_resolution.relationships_not_listed },
+      investigations: { ...d.investigation_summary, shared: d.investigations.filter((i) => i.contributions.length > 1 || i.contradictions.length > 0).slice(0, 200).map((i) => ({ investigation_id: i.investigation_id, lead_key: i.lead_key, key_scheme: i.key_scheme, anchor: i.anchor, mechanism: i.identity.mechanism, generators: i.generators, generator_families: i.generator_families, hypothesis_ids: i.contributions.map((c) => c.hypothesis_id), assessment: i.assessment,
         contradictions: i.contradictions.slice(0, 20).map((c) => ({ kind: c.kind, for: c.for, against: c.against })) })) } } : {}),
     ...passive };
 }

@@ -16,15 +16,27 @@ import { inputManifestSha256, materialise, runFixed, sha256, toolVersion, type T
 export const SLITHER_ARGS = (dir: string, solc: string, remappings: readonly string[] = []) => [dir, "--solc", solc, "--json", "-", "--disable-color", ...(remappings.length ? ["--solc-remaps", remappings.join(" ")] : [])];
 /** a remapping is passed to the compiler only in this shape (no whitespace, no option-looking text); anything else is refused */
 const SAFE_REMAPPING = /^(?:[A-Za-z0-9@._\/-]+:)?[A-Za-z0-9@._\/-]+=[A-Za-z0-9@._\/-]+$/;
+/**
+ * The shape alone admitted `x/=lib/dep/../../../../etc/`. Every path of a remapping (context, prefix, target) must also be a plain
+ * relative path: no `.`, `..` or empty segment and no leading slash. Checked here whatever the caller already checked.
+ */
+export function isSafeRemapping(r: string): boolean {
+  if (!SAFE_REMAPPING.test(r)) return false;
+  const eq = r.indexOf("="); const left = r.slice(0, eq); const target = r.slice(eq + 1); const colon = left.indexOf(":");
+  const parts = colon < 0 ? [left, target] : [left.slice(0, colon), left.slice(colon + 1), target];
+  return parts.every((p) => { const q = p.replace(/\/$/, ""); return q.length > 0 && !q.startsWith("/") && q.split("/").every((s) => s !== "" && s !== "." && s !== ".."); });
+}
 
-export type SlitherElement = { type: string; name: string; contract: string | null; file: string; lines: number[] };
+export type SlitherElement = { type: string; name: string; contract: string | null; file: string; lines: number[];
+  /** Slither's own label of a statement element in a detection (`additional_fields.underlying_type`: external_calls, variables_written, ...) */ role?: string;
+  /** the state variable a `variables_written` element names (`additional_fields.variable_name`) */ variable?: string };
 export type SlitherDetection = { check: string; impact: string; confidence: string; description: string; bugClass: string | null; elements: SlitherElement[] };
 export type SlitherRun = {
   ok: true; version: string; solcVersion: string; args: string[][]; inputManifestSha256: string; rawOutput: string; rawOutputSha256: string;
   exitCodes: Array<number | null>; durationMs: number; detections: SlitherDetection[];
 };
 
-type RawElement = { type?: string; name?: string; source_mapping?: { filename_relative?: string; lines?: number[] }; type_specific_fields?: { parent?: { name?: string; type?: string; type_specific_fields?: { parent?: { name?: string } } } } };
+type RawElement = { type?: string; name?: string; additional_fields?: { underlying_type?: unknown; variable_name?: unknown }; source_mapping?: { filename_relative?: string; lines?: number[] }; type_specific_fields?: { parent?: { name?: string; type?: string; type_specific_fields?: { parent?: { name?: string } } } } };
 function contractOf(e: RawElement): string | null {
   if (e.type === "contract") return e.name ?? null;
   const p = e.type_specific_fields?.parent;
@@ -43,7 +55,8 @@ export function parseSlitherJson(raw: string): { detections: SlitherDetection[] 
   for (const d of ds ?? []) {
     if (typeof d.check !== "string" || !Array.isArray(d.elements)) return { code: "output_invalid", detail: "a detector result lacks check or elements" };
     detections.push({ check: d.check, impact: String(d.impact ?? ""), confidence: String(d.confidence ?? ""), description: String(d.description ?? "").slice(0, 4000), bugClass: SLITHER_DETECTOR_CLASS[d.check] ?? null,
-      elements: d.elements.map((e) => ({ type: String(e.type ?? ""), name: String(e.name ?? ""), contract: contractOf(e), file: String(e.source_mapping?.filename_relative ?? ""), lines: (e.source_mapping?.lines ?? []).filter((n) => Number.isInteger(n) && n > 0) })) });
+      elements: d.elements.map((e) => ({ type: String(e.type ?? ""), name: String(e.name ?? ""), contract: contractOf(e), file: String(e.source_mapping?.filename_relative ?? ""), lines: (e.source_mapping?.lines ?? []).filter((n) => Number.isInteger(n) && n > 0),
+        ...(typeof e.additional_fields?.underlying_type === "string" ? { role: e.additional_fields.underlying_type.slice(0, 60) } : {}), ...(typeof e.additional_fields?.variable_name === "string" ? { variable: e.additional_fields.variable_name.slice(0, 200) } : {}) })) });
   }
   return { detections };
 }
@@ -62,7 +75,7 @@ export async function runSlither(input: { files: ReadonlyArray<{ path: string; c
   const fail = (failure: ToolFailure) => ({ ok: false as const, failure, durationMs: Date.now() - started });
   if (!input.files.length) return fail({ code: "input_invalid", detail: "no Solidity files in the snapshot" });
   const remappings = [...(input.remappings ?? [])];
-  const unsafe = remappings.find((r) => !SAFE_REMAPPING.test(r));
+  const unsafe = remappings.find((r) => !isSafeRemapping(r));
   if (unsafe !== undefined) return fail({ code: "input_invalid", detail: `a remapping is not in the accepted shape and was not passed to the compiler: ${unsafe.slice(0, 120)}` });
   const own = new Set(input.files.map((f) => f.path));
   const extra = (input.dependencyFiles ?? []).filter((f) => !own.has(f.path)); // a dependency never overwrites a file of the analysed snapshot
@@ -101,7 +114,24 @@ export async function runSlither(input: { files: ReadonlyArray<{ path: string; c
 }
 
 /** Structured lead summary every producer returns, so a challenge step treats all producers alike. */
-export type LeadRef = { hypothesisId: string; class: string; contract: string; function: string; file: string; line: number };
+export type LeadRef = { hypothesisId: string; class: string; contract: string; function: string; file: string; line: number;
+  /** C2: POINTERS to the statements the producer names as the root cause (first line of each, in `file`); absent or empty when it named only a function */
+  mechanism_lines?: number[];
+  /** C2: state variables the producer names as affected */
+  written?: string[] };
+
+/**
+ * The statements a Slither detection names: its `node` elements in the lead's file. Where Slither labels them, the external calls are
+ * the root cause and the `variables_written` elements name the affected state; unlabelled statements are all taken as the root cause.
+ * A detection with no statement element (a function-level detector) yields no pointer: its mechanism is then recorded as unresolved.
+ */
+export function slitherMechanism(d: Pick<SlitherDetection, "elements">, file: string): { mechanism_lines: number[]; written: string[] } {
+  const nodes = d.elements.filter((e) => e.type === "node" && e.file === file && e.lines.length);
+  const calls = nodes.filter((e) => e.role !== undefined && /^external_calls/.test(e.role));
+  const primary = calls.length ? calls : nodes.filter((e) => e.role === undefined);
+  return { mechanism_lines: [...new Set(primary.map((e) => Math.min(...e.lines)))].sort((a, b) => a - b).slice(0, 50),
+    written: [...new Set(nodes.filter((e) => e.role === "variables_written" && e.variable).map((e) => e.variable!))].sort().slice(0, 50) };
+}
 export type SlitherLeadRecord = { leads: LeadRef[]; unmapped: Record<string, number>; outside: number; unanchored: number; notRecorded: number };
 
 /**
@@ -134,7 +164,7 @@ export async function recordSlitherLeads(store: Pick<ResearchStore, "createEvide
       requiredChecks: ["independent validation by an evaluator other than Slither"], alternativeExplanations: ["detector false positive", "behaviour intended and guarded elsewhere"],
       generator: { kind: "deterministic_rule", id: "slither", version: run.version }, spans: [{ spanId, role: "primary" }],
     });
-    if (!leads.some((l) => l.hypothesisId === h.id)) leads.push({ hypothesisId: h.id, class: d.bugClass, contract: el.contract!, function: fn, file: el.file, line: start });
+    if (!leads.some((l) => l.hypothesisId === h.id)) leads.push({ hypothesisId: h.id, class: d.bugClass, contract: el.contract!, function: fn, file: el.file, line: start, ...slitherMechanism(d, el.file) });
   }
   return { leads, unmapped, outside, unanchored, notRecorded };
 }

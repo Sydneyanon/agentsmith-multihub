@@ -34,12 +34,19 @@ export const CONFIG_FILES = [".gitmodules", "remappings.txt", "foundry.toml", "p
 export type ConfigFiles = Partial<Record<(typeof CONFIG_FILES)[number], string | null>>;
 
 export type DependencyLimits = { maxDepth: number; maxDependencies: number; maxTotalStoredBytes: number; maxPackages: number };
+/** `.gitmodules` sections read, and submodule paths RECORDED one by one, per run. Beyond them one limitation states how many were left out. */
+export const MAX_GITMODULES_SECTIONS = 500;
+export const MAX_RECORDED_DEPENDENCIES = 500;
 export const DEFAULT_DEPENDENCY_LIMITS: Readonly<DependencyLimits> = Object.freeze({ maxDepth: 2, maxDependencies: 24, maxTotalStoredBytes: 96 * 1024 * 1024, maxPackages: 200 });
 
 export type LimitationCode =
   | "unpinned" | "missing_url" | "disallowed_host" | "unavailable" | "too_large" | "nested_depth_exceeded" | "dependency_limit_reached"
+  /** the path is declared or pinned more than once with different values, or it overlaps files or another submodule of the same tree */
+  | "path_conflict"
+  /** a remapping whose prefix, context or target has a `.`, `..` or empty path segment, is absolute or holds a backslash: never usable */
+  | "remapping_refused"
   | "unrepresentable_path" | "package_not_acquired" | "package_unpinned" | "remapping_target_missing" | "config_unreadable";
-export type DependencyStatus = "acquired" | Exclude<LimitationCode, "package_not_acquired" | "package_unpinned" | "remapping_target_missing" | "config_unreadable">;
+export type DependencyStatus = "acquired" | Exclude<LimitationCode, "package_not_acquired" | "package_unpinned" | "remapping_target_missing" | "config_unreadable" | "remapping_refused">;
 export type Limitation = { code: LimitationCode; subject: string; reason: string; established_by: "resolver" | "acquisition" };
 
 export type DependencyRecord = {
@@ -58,7 +65,7 @@ export type DependencyRecord = {
 };
 export type RemappingRecord = {
   context: string | null; prefix: string; target: string; declared_in: "remappings.txt" | "foundry.toml"; line: number;
-  resolves_to: { kind: "parent_snapshot" } | { kind: "dependency"; path: string; status: DependencyStatus } | { kind: "package"; name: string } | { kind: "unresolved" };
+  resolves_to: { kind: "parent_snapshot" } | { kind: "dependency"; path: string; status: DependencyStatus } | { kind: "package"; name: string } | { kind: "unresolved" } | { kind: "refused"; reason: string };
   available: boolean;
 };
 export type PackageRecord = {
@@ -89,8 +96,12 @@ export function parseGitmodulesFull(text: string): DeclaredSubmodule[] {
     const kv = /^\s*(path|url)\s*=\s*(.*?)\s*$/.exec(line);
     if (kv && cur) { if (kv[1] === "path") cur.path = kv[2]!.replace(/\/+$/, ""); else cur.url = kv[2]!; }
   }
-  return out.slice(0, 500);
+  return out.slice(0, MAX_GITMODULES_SECTIONS);
 }
+/** How many `[submodule "..."]` sections a `.gitmodules` holds (so that reading only the first MAX_GITMODULES_SECTIONS is never silent). */
+export const gitmodulesSectionCount = (text: string): number => (text.match(/^\s*\[submodule\s+"[^"]*"\]\s*$/gm) ?? []).length;
+/** A submodule path that can be used as a directory below the analysed snapshot: relative, no empty, `.` or `..` segment, no backslash or NUL. */
+export const safeSubmodulePath = (p: string): boolean => p.length > 0 && !p.startsWith("/") && !/[\\\u0000]/.test(p) && p.split("/").every((s) => s !== "" && s !== "." && s !== "..");
 
 /**
  * The repository a submodule URL names, if it is on the ONE allowed host (github.com; the acquisition source talks to no other). An ssh or
@@ -209,17 +220,37 @@ export async function resolveDependencySet(io: DependencyIo, parent: { snapshotI
 
   type Level = { repository: string; commitSha: string; treeSha: string; entries: TreeEntry[]; gitmodules: string | null; prefix: string; depth: number };
   let queue: Level[] = [{ repository: parent.repository, commitSha: parent.commitSha, treeSha: root.treeSha, entries: root.entries, gitmodules: rootConfig[".gitmodules"] ?? null, prefix: "", depth: 0 }];
-  let acquired = 0; let storedBytes = 0;
+  let acquired = 0; let storedBytes = 0; let notRecorded = 0;
   while (queue.length) {
     const next: Level[] = [];
     for (const level of queue) {
-      const declared = new Map<string, DeclaredSubmodule>();
-      for (const d of level.gitmodules ? parseGitmodulesFull(level.gitmodules) : []) if (d.path) declared.set(d.path, d);
-      const gitlinks = new Map(level.entries.filter((e) => e.type === "commit" && e.mode === "160000").map((e) => [e.path, e.sha]));
-      const paths = [...new Set([...declared.keys(), ...gitlinks.keys()])].sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)));
+      const where = `${level.repository}@${level.commitSha}`;
+      const declared = new Map<string, DeclaredSubmodule>(); const conflicts = new Map<string, string>();
+      if (level.gitmodules) {
+        const sections = gitmodulesSectionCount(level.gitmodules);
+        if (sections > MAX_GITMODULES_SECTIONS) limit("config_unreadable", level.prefix ? `${level.prefix}/.gitmodules` : ".gitmodules", `.gitmodules of ${where} declares ${sections} submodules; only the first ${MAX_GITMODULES_SECTIONS} were read`);
+        for (const d of parseGitmodulesFull(level.gitmodules)) {
+          if (!d.path) continue;
+          const before = declared.get(d.path);
+          // the same path declared twice with different URLs: its source is ambiguous, and neither URL is chosen
+          if (before && before.url !== d.url) conflicts.set(d.path, `.gitmodules of ${where} declares this path more than once, with different URLs; its source is ambiguous and neither is used`);
+          else declared.set(d.path, d);
+        }
+      }
+      const gitlinks = new Map<string, string>();
+      for (const e of level.entries) {
+        if (e.type !== "commit" || e.mode !== "160000") continue;
+        const before = gitlinks.get(e.path);
+        if (before !== undefined && before !== e.sha) conflicts.set(e.path, `the tree of ${where} lists this path more than once, with different commits; no commit is chosen`);
+        else gitlinks.set(e.path, e.sha);
+      }
+      const others = level.entries.filter((e) => !(e.type === "commit" && e.mode === "160000"));
+      const paths = [...new Set([...declared.keys(), ...gitlinks.keys(), ...conflicts.keys()])].sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)));
       for (const local of paths) {
         const path = level.prefix ? `${level.prefix}/${local}` : local; const depth = level.depth + 1;
-        const decl = declared.get(local); const pin = gitlinks.get(local) ?? null;
+        // a count no project needs: the rest is not recorded one by one (the manifest must stay bounded), and that is said once, below
+        if (dependencies.length >= MAX_RECORDED_DEPENDENCIES) { notRecorded += 1; continue; }
+        const decl = declared.get(local); const pin = gitlinks.get(local) || null; // an empty id is no pin
         const rec: DependencyRecord = {
           kind: "git_submodule", path: esc(path, 1024), depth, parent: { repository: level.repository, commit_sha: level.commitSha, tree_sha: level.treeSha, path_in_parent: esc(local, 1024) },
           declared_url: decl?.url ? esc(decl.url, 300) : null, source_url: null, repository: null, pinned_commit: pin, pin_established_by: pin ? "gitlink_in_parent_tree" : null,
@@ -228,7 +259,19 @@ export async function resolveDependencySet(io: DependencyIo, parent: { snapshotI
         dependencies.push(rec);
         const refuse = (status: Exclude<DependencyStatus, "acquired">, reason: string, by: Limitation["established_by"] = "resolver") => { rec.status = status; rec.reason = reason.slice(0, 400); limit(status, path, reason, by); };
         if (path !== esc(path, 1024) || /[\t\n\r]/.test(path)) { refuse("unrepresentable_path", "the submodule path cannot be recorded (control characters or too long)"); continue; }
-        if (!pin) { refuse("unpinned", `.gitmodules declares this submodule, but the tree of ${level.repository}@${level.commitSha} has no gitlink at ${esc(local)}: there is no pinned commit, and a branch head is never fetched`); continue; }
+        if (!safeSubmodulePath(local)) { refuse("unrepresentable_path", "the submodule path is not a safe relative path (it is absolute, or has an empty, `.` or `..` segment, or a backslash); it is never used as a directory and nothing is fetched for it"); continue; }
+        if (conflicts.has(local)) { refuse("path_conflict", conflicts.get(local)!); continue; }
+        if (!pin) {
+          const there = others.find((e) => e.path === local);
+          const what = !there ? "has no gitlink" : there.mode === "120000" ? "has a SYMLINK, not a gitlink," : there.type === "tree" ? "has a directory, not a gitlink," : "has a file, not a gitlink,";
+          refuse("unpinned", `.gitmodules declares this submodule, but the tree of ${where} ${what} at ${esc(local)}: there is no pinned commit, and a branch head is never fetched`); continue;
+        }
+        // the pin is a commit id or it is nothing: anything else (a branch or tag name from a source that does not validate) is never resolved
+        if (!/^[0-9a-f]{40}$/.test(pin)) { rec.pinned_commit = null; rec.pin_established_by = null; refuse("unpinned", `the tree of ${where} gives no commit id at ${esc(local)} (the entry is not a 40-character hex id); a branch, tag or other ref is never resolved`); continue; }
+        // a submodule directory that the same tree also fills with files, or that lies inside another submodule: the dependency's files would
+        // shadow or mix with analysed sources, so it is refused
+        const overlap = others.find((e) => e.path === local || e.path.startsWith(`${local}/`)) ?? [...gitlinks.keys()].filter((g) => g !== local && (local.startsWith(`${g}/`) || g.startsWith(`${local}/`))).map((g) => ({ path: g }))[0];
+        if (overlap) { refuse("path_conflict", `the tree of ${where} pins a submodule at this path and also holds ${esc(overlap.path)} at or below it (or it lies inside another submodule): the dependency would overlap files of the snapshot, so it is not fetched`); continue; }
         if (!decl?.url) { refuse("missing_url", `the tree pins ${pin} at this path, but .gitmodules of ${level.repository}@${level.commitSha} gives no URL for it, so its source is unknown`); continue; }
         const repo = submoduleRepository(decl.url, level.repository);
         if (!repo.ok) { refuse("disallowed_host", repo.reason); continue; }
@@ -249,6 +292,7 @@ export async function resolveDependencySet(io: DependencyIo, parent: { snapshotI
     queue = next;
   }
   dependencies.sort(byPath);
+  if (notRecorded > 0) limit("dependency_limit_reached", `${notRecorded} further submodule paths`, `the snapshot declares or pins more than ${MAX_RECORDED_DEPENDENCIES} submodule paths; ${notRecorded} are not recorded one by one and none of them was fetched`);
 
   // remappings, exactly as declared
   const raw: RawRemap[] = [];
@@ -263,6 +307,15 @@ export async function resolveDependencySet(io: DependencyIo, parent: { snapshotI
   const seen = new Set<string>(); const remappings: RemappingRecord[] = [];
   for (const r of raw.slice(0, 500)) {
     const key = `${r.context ?? ""}\u0000${r.prefix}`; if (seen.has(key)) continue; seen.add(key); // the first declaration wins (remappings.txt before foundry.toml)
+    // A remapping is a path rewrite handed to a compiler. One that is not a plain relative path (a `.`, `..` or empty segment, a leading
+    // slash, a backslash) could name anything outside the snapshot through a path that merely STARTS like a dependency's: it is refused
+    // before any matching, recorded, and never usable.
+    const unsafe = unsafeRemappingPart(r);
+    if (unsafe) {
+      limit("remapping_refused", `${r.context ? `${r.context}:` : ""}${r.prefix}=${r.target}`, `${unsafe}; the remapping is recorded and never passed to a compiler`);
+      remappings.push({ context: r.context === null ? null : esc(r.context, 300), prefix: esc(r.prefix, 300), target: esc(r.target, 500), declared_in: r.declared_in, line: r.line, resolves_to: { kind: "refused", reason: unsafe }, available: false });
+      continue;
+    }
     const target = r.target.replace(/\/+$/, "");
     const dep = dependencies.filter((d) => target === d.path || target.startsWith(`${d.path}/`)).sort((a, b) => b.path.length - a.path.length)[0];
     const pkg = /^node_modules\/((?:@[^/]+\/)?[^/]+)/.exec(target)?.[1];
@@ -278,6 +331,14 @@ export async function resolveDependencySet(io: DependencyIo, parent: { snapshotI
   const body: Omit<DependencyManifest, "digest"> = { schema: DEPENDENCY_MANIFEST_SCHEMA, resolver: DEPENDENCY_RESOLVER,
     parent: { repository: parent.repository, commit_sha: parent.commitSha, tree_sha: root.treeSha, manifest_sha256: parent.manifestSha256 }, limits, dependencies, remappings, packages, limitations };
   return { ...body, digest: dependencyDigest(body) };
+}
+
+/** A path of a remapping (prefix, context or target) that is a plain relative path: no `.`, `..` or empty segment (one trailing slash is allowed), not absolute, no backslash. */
+export const plainRelativePath = (p: string): boolean => { const q = p.replace(/\/$/, ""); return q.length > 0 && !p.includes("\\") && !q.startsWith("/") && q.split("/").every((s) => s !== "" && s !== "." && s !== ".."); };
+function unsafeRemappingPart(r: { context: string | null; prefix: string; target: string }): string | null {
+  for (const [what, value] of [["target", r.target], ["prefix", r.prefix], ...(r.context === null ? [] : [["context", r.context] as [string, string]])] as Array<[string, string]>)
+    if (!plainRelativePath(value)) return `the remapping ${what} is not a plain relative path (it is absolute, holds a backslash, or has a \`.\`, \`..\` or empty path segment)`;
+  return null;
 }
 
 /** The remappings a compiler may be given: only those whose target is really there (the parent snapshot or an ACQUIRED dependency). */

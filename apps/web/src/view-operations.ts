@@ -4,7 +4,8 @@ import { duration, exactTime, relativeTime, shortHash } from "./format.js";
 import { livePanel } from "./live.js";
 import { link, linkWith } from "./router.js";
 import type { Ctx } from "./ctx.js";
-import type { ApexShadowView, Metric, Page, ProgressPanel, ProjectSummary, RunProgress, StepActivity, SystemComponents, TimelineItem, TimelinePage } from "./types.js";
+import type { ApexShadowView, Metric, Page, ProgressPanel, ProjectSummary, RunCoordination, RunProgress, StepActivity, SystemComponents, TimelineItem, TimelinePage } from "./types.js";
+import { coordinationBody } from "./view-coordination.js";
 import { RUN_STATUS, type Tone, type Word, word } from "./vocab.js";
 
 /**
@@ -247,6 +248,9 @@ export function renderOperations(ctx: Ctx, query: Record<string, string>): HTMLE
     const open = new Set<string>();
     main.replaceChildren(
       livePanel(() => ctx.api.get<RunProgress>(`/v1/research/runs/${runId}/progress`), (r) => opsBody(r), { generatedAt: (r) => r?.generated_at ?? null }),
+      // development view: the shared model, engine consumption, shared investigations, dependencies and state labels of the same run
+      h("section", { class: "coord-section" }, h("h2", { class: "coord-title" }, "Shared model, engines and investigations"),
+        livePanel(() => ctx.api.get<RunCoordination>(`/v1/research/runs/${runId}/coordination`), (c) => coordinationBody(c), { generatedAt: (c) => c?.generated_at ?? null })),
       timelinePanel(ctx, runId, open),
       livePanel(() => ctx.api.get<SystemComponents>("/v1/engine/components"), (s) => s?.components ? systemCard(s) : empty("System view unrecognised", "Unexpected response shape."), { generatedAt: (s) => s?.generated_at ?? null }));
   };

@@ -5,7 +5,7 @@ import { dependencyManifestOfRun, processAcquireDependenciesStep } from "../acqu
 import { GitHubSource, type RepositorySource } from "../acquisition/github-source.js";
 import { ACQUIRE_STEP_KEY, createRepositoryResearchRun, processAcquireRepositoryStep } from "../acquisition/step.js";
 import { startLoopbackGitHub, type LoopbackGitHub } from "../acquisition/testing/loopback-github.js";
-import { leadHistory, type Investigation } from "../analysis/solidity/lead-identity.js";
+import { leadContinuityOfSnapshot, leadHistory, type ContinuityReport, type IdentityDecision, type Investigation } from "../analysis/solidity/lead-identity.js";
 import { buildDossier, renderDossierMarkdown, type Dossier } from "../analysis/solidity/pipeline.js";
 import { readSharedModelOfRun, sectionStatuses, unsupportedFeaturesOfRun, type UnsupportedFeaturesView } from "../analysis/solidity/shared-model.js";
 import { dbResearchReads, dispatchAnalysisStep } from "../analysis/solidity/step.js";
@@ -71,7 +71,12 @@ export type DemoRecord = {
   all_consumers_read_the_same_model: boolean;
   shared_hypothesis: Investigation | null;
   contradiction_case: Investigation | null;
-  investigation_summary: Dossier["investigation_summary"]; dossier: { content_sha256: string; entries: number; investigations: number; step_output_leads: number; step_output_hypotheses: number | null };
+  /** C2 scheme 2: a lead whose producer named only the function (kept apart, `uncertain`), and every identity decision of the snapshot */
+  uncertain_case: Investigation | null;
+  identity: { key_scheme: string; resolver: string; decisions: IdentityDecision[]; step_output_decisions: number | null; lead_key_scheme_recorded_by: Record<string, string | null> };
+  /** C2 across snapshots: the continuity report of the LAST snapshot of the repository recorded by the demonstration */
+  continuity: ContinuityReport | null;
+  investigation_summary: Dossier["investigation_summary"]; dossier: { content_sha256: string; entries: number; investigations: number; step_output_leads: number; step_output_hypotheses: number | null; coverage: Dossier["coverage"] };
   independence: { self_evaluation_refused: string; relations: Array<{ hypothesis: string; generator: string; evaluator: string; relation_to_generator: string; relation_to_investigation: string; outcome: string }> };
   dependencies: { digest: string; blob_sha256: string; records: DependencyManifest["dependencies"]; remappings: DependencyManifest["remappings"]; packages: DependencyManifest["packages"]; limitations: DependencyManifest["limitations"] };
   slither_stage: { status: string; generator: string | null; stand_in: string; remappings_passed: string[]; dependency_files: number; arguments_seen: string[]; dependency_source_on_disk: boolean; leads: number; lead_keys: string[] };
@@ -120,8 +125,9 @@ export async function collectDemoRecord(db: TestDatabase, runId: string, env: De
   };
   const dossier = await buildDossier(pool, new ResearchStore(pool), snapshotId);
   const inv = dossier.investigations;
-  const sharedHyp = inv.find((i) => i.anchor?.function === "withdraw" && i.anchor.contract === "SharedVault") ?? null;
-  const contra = inv.find((i) => i.anchor?.function === "configure" && i.anchor.contract === "SharedVault") ?? null;
+  const sharedHyp = inv.find((i) => i.anchor?.function === "withdraw" && i.anchor.contract === "SharedVault" && i.identity.status === "resolved") ?? null;
+  const contra = inv.find((i) => i.anchor?.function === "configure" && i.anchor.contract === "SharedVault" && i.identity.status === "resolved") ?? null;
+  const uncertain = inv.find((i) => i.anchor?.function === "withdraw" && i.anchor.contract === "SharedVault" && i.identity.status === "unresolved") ?? null;
   const dm = (await dependencyManifestOfRun(pool, runId)).manifest!;
   const sl = out("slither_scan");
   let argsSeen: string[] = []; try { argsSeen = readFileSync(env.tools.argsLog, "utf8").split("\n").filter(Boolean); } catch { argsSeen = []; }
@@ -144,8 +150,11 @@ export async function collectDemoRecord(db: TestDatabase, runId: string, env: De
     snapshot: { id: snapshotId, manifest_sha256: String(out(ACQUIRE_STEP_KEY)["manifest_sha256"]), dependency_snapshots: depSnaps },
     shared_model: { sha256: model.sha256, base_sha256: model.base_sha256, schema: model.doc.schema, sections: sectionStatuses(model.doc), not_computed, facts, example_facts: example },
     model_hash_read_by: readBy, all_consumers_read_the_same_model: Object.values(readBy).every((r) => r.sha256 === model.sha256),
-    shared_hypothesis: sharedHyp, contradiction_case: contra, investigation_summary: dossier.investigation_summary,
-    dossier: { content_sha256: dossier.content_sha256, entries: dossier.entries.length, investigations: dossier.investigations.length, step_output_leads: Number(out("build_dossier")["leads"]), step_output_hypotheses: (out("build_dossier")["hypotheses"] as number | undefined) ?? null },
+    shared_hypothesis: sharedHyp, contradiction_case: contra, uncertain_case: uncertain,
+    identity: { key_scheme: dossier.identity_resolution.key_scheme, resolver: dossier.identity_resolution.resolver, decisions: dossier.identity_resolution.decisions, step_output_decisions: (out("build_dossier")["identity_resolution"]?.decisions_total as number | undefined) ?? null,
+      lead_key_scheme_recorded_by: { analyze_structure: (out("analyze_structure")["lead_key_scheme"] as string | undefined) ?? null, slither_scan: (out("slither_scan")["lead_key_scheme"] as string | undefined) ?? null } },
+    continuity: null, investigation_summary: dossier.investigation_summary,
+    dossier: { content_sha256: dossier.content_sha256, entries: dossier.entries.length, investigations: dossier.investigations.length, step_output_leads: Number(out("build_dossier")["leads"]), step_output_hypotheses: (out("build_dossier")["hypotheses"] as number | undefined) ?? null, coverage: dossier.coverage },
     independence: { self_evaluation_refused: refused, relations: [sharedHyp, contra].flatMap((i) => (i ? i.contributions.flatMap((c) => c.evaluations.map((e) => ({ hypothesis: c.hypothesis_id, generator: c.generator, evaluator: e.evaluator, relation_to_generator: e.relation, relation_to_investigation: e.relation_to_investigation, outcome: e.outcome }))) : [])) },
     dependencies: { digest: dm.digest, blob_sha256: String(out(DEPENDENCY_STEP_KEY)["dependency_manifest_blob_sha256"]), records: dm.dependencies, remappings: dm.remappings, packages: dm.packages, limitations: dm.limitations },
     slither_stage: { status: String(sl["status"]), generator: (sl["generator"] as string | null) ?? null, stand_in: STANDIN_LABEL, remappings_passed: (sl["dependencies"]?.remappings as string[] | undefined) ?? [], dependency_files: Number(sl["dependencies"]?.dependency_files ?? 0),
@@ -191,7 +200,8 @@ export async function runC1C3Demonstration(db: TestDatabase): Promise<{ record: 
       const other = await demoEnvironment({ commit: "a".repeat(40), shiftLines: 3 });
       try {
         const o = await createRepositoryResearchRun(db.pool, { repository: T.repository, ref: "a".repeat(40) }, "c1c3-demo", { structuralAnalysis: true, slitherScan: true });
-        await driveRun(db, o.runId, other.source, other.tools, "c1c3-shifted-worker");
+        const oSteps = await driveRun(db, o.runId, other.source, other.tools, "c1c3-shifted-worker");
+        record.continuity = await leadContinuityOfSnapshot(db.ownerPool, String(oSteps.find((s) => s.step_key === ACQUIRE_STEP_KEY)!.output!["snapshot_id"]));
         const history = await leadHistory(db.ownerPool, T.repository, record.shared_hypothesis.lead_key);
         record.cross_snapshot = { lead_key: record.shared_hypothesis.lead_key, occurrences: history.map((h) => ({ commit_sha: h.commit_sha, generator: h.generator, analysis_family: h.analysis_family })),
           note: "the same lead key at two commits of the same repository, from both generators, although the cited lines moved by three" };

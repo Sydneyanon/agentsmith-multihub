@@ -2,7 +2,7 @@ C1-C3 REHEARSAL (controlled fixtures, disposable database)
 fixtures: self-authored, local git repositories served by a loopback GitHub stand-in; nothing fetched from the network; no real project
 slither:  AUTHORED STAND-IN OUTPUT (not Slither's detection): a shell script printing fixed JSON in Slither's shape
 apex:     the unchanged APEX engine on the USX-like fixture; eligible only because the fixture is served as the approved repository, commit and scope (test configuration); measurement only
-run 9b3d699c-aa94-4e61-8935-0fc6dedda620: scroll-tech/usx-contracts@9e972566deb59b4d2c499015c2557c5e5f236e3c -> succeeded
+run 2c6159a1-6d2d-4932-b362-2398a3fcc933: scroll-tech/usx-contracts@9e972566deb59b4d2c499015c2557c5e5f236e3c -> succeeded
   0 acquire_repository     succeeded  snapshot_sealed
   1 acquire_dependencies   succeeded  dependencies_resolved
   2 analyze_structure      succeeded  structure_analyzed
@@ -35,44 +35,62 @@ run 9b3d699c-aa94-4e61-8935-0fc6dedda620: scroll-tech/usx-contracts@9e972566deb5
 2-3. THE MODEL HASH EACH ENGINE READ
    analyze_structure (builds and stores it)   faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24  (built)
    slither_scan                               faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24  (by_hash)
-   challenge_leads                            faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24  (by_hash) {"inputs_checked":24,"leads":8,"leads_on_modelled_functions":8}
+   challenge_leads                            faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24  (by_hash) {"inputs_checked":24,"leads":9,"leads_on_modelled_functions":9}
    build_dossier                              faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24  (by_hash)
    apex_shadow                                faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24  (by_hash) {"inputs_matched":20,"inputs_total":20,"gate_vs_model":{"observed_not_predicted":["other"],"predicted_and_observed":["array","external-call","other-contract"],"predicted_not_observed":["block","hashing","inline-assembly","proxy","try"]}}
    all consumers read the same model: true
    slither stand-in: remappings passed ["vault-lib/=lib/vault-lib/src/","demo/=src/demo/"]; 2 dependency source file(s) written; dependency source on disk: true
    slither stand-in arguments: script --solc <solc stand-in> --json - --disable-color --solc-remaps vault-lib/=lib/vault-lib/src/ demo/=src/demo/
-   apex shadow: apex_shadow_recorded; label "APEX shadow: unvalidated, not evidence"; report c9405952698e40ac…; hypotheses written by APEX: 0
+   apex shadow: apex_shadow_recorded; label "APEX shadow: unvalidated, not evidence"; report 419c7c605b696492…; hypotheses written by APEX: 0
 
 4-5. ONE SHARED HYPOTHESIS, TWO ENGINES, EVIDENCE KEPT APART
-   lead key 9fb9f31c4a0be9d9a5f168c46cdaa6040fd48d5b94eb78511de2efb55ca927a6
+   lead key 6259f8f87ffe25e227977c2dc379a05b21f91dadbd25abae3177904b9fd7c111
    anchor {"repository":"scroll-tech/usx-contracts","class":"reentrancy","file":"src/demo/SharedVault.sol","contract":"SharedVault","function":"withdraw"}
    2 hypotheses, ONE investigation; generator families agentsmith-solidity-parser + slither-ir; independent generation: true; assessment: corroborated_same_family
-   - generator solidity-structural-specialists@1 | family agentsmith-solidity-parser | step analyze_structure | hypothesis ad99a834-3492-4692-92cc-b92e3b66414a
+   - generator solidity-structural-specialists@1 | family agentsmith-solidity-parser | step analyze_structure | hypothesis 9cc7d3bb-a2f4-41ae-b96c-57121a78e38e
        cites src/demo/SharedVault.sol:20-20 (primary), src/demo/SharedVault.sol:22-22 (supporting)
        evaluated by reentrancy-execution-validator@1 | family agentsmith-solidity-parser | supports | same-family to its generator, same-family to the investigation
-   - generator slither@0.11.3 | family slither-ir | step slither_scan | hypothesis bf7f76d2-1501-4710-aa41-8a2013e26b65
+   - generator slither@0.11.3 | family slither-ir | step slither_scan | hypothesis 46824011-aaba-4445-9c3a-c423f2e87239
        cites src/demo/SharedVault.sol:17-22 (primary)
        evaluated by reentrancy-execution-validator@1 | family agentsmith-solidity-parser | supports | cross-family to its generator, same-family to the investigation
    corroboration: {"same_family":2,"cross_family":0,"unknown_family":0}
 
 5. THE CONTRADICTION CASE (both sides kept)
-   lead key 1e906c33b66d5695d6acd8c8776b788395e47a2eaddafea2578f48394d3cde35
+   lead key b932ed22752147dc22589f34abd8f21bf8d036ff5931f6f3ffae931f4a0d45a9
    anchor {"repository":"scroll-tech/usx-contracts","class":"access-control","file":"src/demo/SharedVault.sol","contract":"SharedVault","function":"configure"}
    2 hypotheses, ONE investigation; generator families agentsmith-solidity-parser + slither-ir; independent generation: true; assessment: contradicted
-   - generator solidity-structural-specialists@1 | family agentsmith-solidity-parser | step analyze_structure | hypothesis 52d8a9ce-608e-4e5e-9a09-5ba8c5e75598
+   - generator solidity-structural-specialists@1 | family agentsmith-solidity-parser | step analyze_structure | hypothesis c490cdb6-7e0f-4171-90de-8dd4c93c028d
        cites src/demo/SharedVault.sol:27-27 (primary), src/demo/SharedVault.sol:25-25 (context)
        evaluated by execution-challenge-access-control@1 | family agentsmith-solidity-parser | contradicts | same-family to its generator, same-family to the investigation
-   - generator slither@0.11.3 | family slither-ir | step slither_scan | hypothesis 32941679-d1b3-47d9-a831-a6f416e58cfc
+   - generator slither@0.11.3 | family slither-ir | step slither_scan | hypothesis 208a49d0-4e23-42cc-bace-0e26e0a04783
        cites src/demo/SharedVault.sol:25-27 (primary)
        evaluated by execution-challenge-access-control@1 | family agentsmith-solidity-parser | inconclusive | cross-family to its generator, same-family to the investigation
    corroboration: {"same_family":0,"cross_family":0,"unknown_family":0}
    CONTRADICTION refuted_by_another_engine (same-family): solidity-structural-specialists@1 (agentsmith-solidity-parser) asserts  <->  execution-challenge-access-control@1 (agentsmith-solidity-parser) contradicts
    CONTRADICTION refuted_by_another_engine (cross-family): slither@0.11.3 (slither-ir) asserts  <->  execution-challenge-access-control@1 (agentsmith-solidity-parser) contradicts
-   dossier: 8 hypotheses listed, counted as 6 investigations (step output: leads=6, hypotheses=8)
+   dossier: 9 hypotheses listed, counted as 7 investigations (step output: leads=7, hypotheses=9)
    independence (0016, unchanged): refused by the database: an evaluation cannot be made by the generator of its hypothesis (solidity-structural-specialists)
 
+5b. IDENTITY (key scheme 2): WHAT WAS MERGED, WHAT WAS NOT, AND WHY
+   scheme agentsmith-lead-key/2; resolver lead-identity-resolver/1; recorded by analyze_structure=agentsmith-lead-key/2, slither_scan=agentsmith-lead-key/2
+   merged investigation: mechanism ["call:low-level-call:msg.sender@withdraw#0"]; pointers src/demo/SharedVault.sol:17, src/demo/SharedVault.sol:20 (pointers are not the identity)
+   NOT merged: slither@0.11.3 function-level lead in SharedVault.withdraw: identity unresolved (the producer named a function, not a statement: no mechanism anchor is recorded for this lead)
+   RELATIONSHIP uncertain (mechanism_not_recorded): both are reentrancy leads in SharedVault.withdraw, but one has no mechanism anchor. The same function and class are not enough to call them one issue, so they stay separate.
+   DECISION unresolved by rule mechanism_not_recorded: 1 hypotheses; snapshot commit 9e972566deb5, model faa1858f1818
+   DECISION merged/same_issue by rule same_mechanism_anchor: 2 hypotheses; snapshot commit 9e972566deb5, model faa1858f1818
+   DECISION merged/same_issue by rule same_mechanism_anchor: 2 hypotheses; snapshot commit 9e972566deb5, model faa1858f1818
+   DECISION kept_separate/uncertain by rule mechanism_not_recorded: 3 hypotheses; snapshot commit 9e972566deb5, model faa1858f1818
+   decisions recorded in the build_dossier step output: 4; summary {"merged":2,"unresolved_identity":1,"legacy_scheme_1":0,"related_pairs":0,"uncertain_pairs":1}
+
+5c. DOSSIER COVERAGE (never complete while anything is open)
+   status PARTIAL (agentsmith-analysis-coverage/2); sources 24 discovered, 24 analysed; imports 12 (11 in the snapshot, 1 in acquired dependencies, 0 unresolved)
+   dependencies partial: 2 resolved, 7 unresolved {"disallowed_host":1,"missing_url":1,"nested_depth_exceeded":1,"package_not_acquired":1,"package_unpinned":1,"unavailable":1,"unpinned":1}
+   not modelled by the structural analysis: 1 {"inline-assembly":1}
+   PARTIAL BECAUSE dependency_unresolved (7): dependencies were not acquired (disallowed_host 1, missing_url 1, nested_depth_exceeded 1, package_not_acquired 1, package_unpinned 1, unavailable 1, unpinned 1)
+   PARTIAL BECAUSE unsupported_feature (1): constructs the structural analysis does not model (inline-assembly 1)
+
 6. LIMITATION RECORDS
-   dependency manifest digest 6bca023a6f5f303f76f672ae584d773d9a7c3726745efa0d507eb70536b0a1c7 (blob f97e344c398a5cd1…)
+   dependency manifest digest 6bca023a6f5f303f76f672ae584d773d9a7c3726745efa0d507eb70536b0a1c7 (blob d0a4dc2e22c7fc2d…)
    lib/ghost                                unavailable            pin 444444444444… (gitlink_in_parent_tree)
    lib/gitlab-lib                           disallowed_host        pin 333333333333… (gitlink_in_parent_tree)
    lib/no-url                               missing_url            pin 555555555555… (gitlink_in_parent_tree)
@@ -90,7 +108,7 @@ run 9b3d699c-aa94-4e61-8935-0fc6dedda620: scroll-tech/usx-contracts@9e972566deb5
    package @openzeppelin/contracts: pinned_not_acquired (package-lock.json integrity, 5.0.2)
    package unpinned-pkg: unavailable
    unsupported features, predicted by the model (parsed): {"other-contract":8,"external-call":12,"block":2,"proxy":1,"inline-assembly":1,"array":2,"hashing":4,"try":1}
-   unsupported features, observed by APEX's fidelity gate (worker-reported, report c9405952698e40ac…): {"array":1,"other":8,"external-call":1,"other-contract":3}
+   unsupported features, observed by APEX's fidelity gate (worker-reported, report 419c7c605b696492…): {"array":1,"other":8,"external-call":1,"other-contract":3}
    prediction vs gate: both ["array","external-call","other-contract"]; gate only ["other"]; predicted only ["block","hashing","inline-assembly","proxy","try"]
    APEX ABSTAINED other at src/asset-manager/AssetManager.sol:15 (AssetManager.constructor): deployment not modelled: constructor parameters of AssetManager (abstained(other@unknown))
    APEX ABSTAINED other-contract at src/facets/AssetManagerAllocatorFacet.sol:10 (AssetManagerAllocatorFacet.allocate): other-contract: call into TreasuryStorage.layout
@@ -101,6 +119,8 @@ run 9b3d699c-aa94-4e61-8935-0fc6dedda620: scroll-tech/usx-contracts@9e972566deb5
    its dossier coverage: partial
 
 REPRODUCIBILITY AND IDENTITY ACROSS SNAPSHOTS
-   second run of the same parent commit: {"second_run_id":"5fc79c86-9237-470d-8ae3-15335d932bae","dependency_digest_equal":true,"shared_model_sha256_equal":true,"analysed_snapshot_manifest_equal":true}
-   lead 9fb9f31c4a0be9d9… occurs at: 9e972566 by solidity-structural-specialists@1; 9e972566 by slither@0.11.3; 9e972566 by solidity-structural-specialists@1; 9e972566 by slither@0.11.3; aaaaaaaa by solidity-structural-specialists@1; aaaaaaaa by slither@0.11.3
+   second run of the same parent commit: {"second_run_id":"c5be9967-5407-4d6d-adf2-d0b8a87e5f9c","dependency_digest_equal":true,"shared_model_sha256_equal":true,"analysed_snapshot_manifest_equal":true}
+   lead 6259f8f87ffe25e2… occurs at: 9e972566 by solidity-structural-specialists@1; 9e972566 by slither@0.11.3; 9e972566 by solidity-structural-specialists@1; 9e972566 by slither@0.11.3; aaaaaaaa by solidity-structural-specialists@1; aaaaaaaa by slither@0.11.3
    the same lead key at two commits of the same repository, from both generators, although the cited lines moved by three
+   continuity at the other commit: {"continuing":7}; disappeared 0; compared with 2 earlier snapshot(s)
+   snapshots of the same repository in the order they were recorded (created_at); commit ancestry is not known and not claimed

@@ -18,6 +18,7 @@ import { buildProtocolModel } from "../apps/api/src/analysis/solidity/protocol-m
 import pg from "pg";
 import { assertIntegrationConfigured, migratedTestDatabase, seedRun } from "../apps/api/src/integration/harness.js";
 import { ResearchFixture, VAULT } from "../apps/api/src/integration/research-helpers.js";
+import { runC1C3Demonstration, type DemoRecord } from "../apps/api/src/integration/c1c3-demo.js";
 
 const LEGACY = ["resolve_source", "identify_project", "locate_official_repositories", "establish_authorization", "map_attack_surface", "generate_hypotheses", "independent_challenge", "prepare_research_brief"];
 const filler = (name: string, lines: number) => Array.from({ length: lines }, (_, i) => `// SYNTHETIC ${name} line ${i + 1}`).join("\n") + "\n";
@@ -129,6 +130,42 @@ export async function startDemo(options: { empty?: boolean } = {}): Promise<Demo
     return { base, token, ids, routes, close: async () => { await worker.end(); await app.close(); await db.drop(); } };
   } catch (error) {
     await app.close(); await db.drop();
+    throw error;
+  }
+}
+
+/**
+ * The hub over REAL persisted records of the C1-C3 demonstration (controlled, self-authored fixtures on a disposable database: the
+ * shared protocol model, two engines on one investigation, dependencies acquired and refused, the APEX shadow as a measurement). Used
+ * by the layout check and by the rehearsal screenshots of the coordination panels. Nothing is fetched from the network.
+ */
+export interface CoordinationDemo { base: string; token: string; runId: string; blockedRunId: string; routes: Array<[string, string]>; record: DemoRecord; dossierMarkdown: string; close(): Promise<void> }
+export async function startCoordinationDemo(): Promise<CoordinationDemo> {
+  assertIntegrationConfigured();
+  const token = randomBytes(36).toString("base64url");
+  const db = await migratedTestDatabase();
+  const app = Fastify({ logger: false });
+  try {
+    // the loopback stand-in for GitHub is a test seam and is refused outside the test environment (as in scripts/c1-c3-rehearsal.ts);
+    // the label is set for the demonstration only and put back afterwards
+    const previous = process.env.NODE_ENV; process.env.NODE_ENV = "test";
+    let demo: Awaited<ReturnType<typeof runC1C3Demonstration>>;
+    try { demo = await runC1C3Demonstration(db); } finally { if (previous === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = previous; }
+    const { record, dossierMarkdown } = demo;
+    const blockedRunId = (await db.ownerPool.query<{ id: string }>("SELECT id FROM workflow_runs WHERE input->>'value' = 'acme-labs/blocked' ORDER BY created_at LIMIT 1")).rows[0]!.id;
+    registerBearerAuth(app, token);
+    registerResearchRoutes(app, db.pool);
+    registerDiscoveryRoutes(app, db.pool);
+    registerOperationsRoutes(app, db.ownerPool, { workerApiEnabled: false, githubVerifierConfigured: null, dataKind: "test" });
+    registerEngineStatusRoutes(app, db.pool, { build: { commit: null, image: null, built_at: null, source: "none" }, dataKind: "test", expectedMigrations: expectedMigrations() });
+    registerHubStatic(app, { assetsDir: resolve("dist/web") });
+    await app.listen({ port: 0, host: "127.0.0.1" });
+    const address = app.server.address();
+    const base = `http://127.0.0.1:${typeof address === "object" && address ? address.port : 0}`;
+    return { base, token, runId: record.run.id, blockedRunId, record, dossierMarkdown, routes: [["operations-coordination", `#/operations?run=${record.run.id}`], ["operations-coordination-blocked", `#/operations?run=${blockedRunId}`]],
+      close: async () => { await app.close(); await db.drop(); } };
+  } catch (error) {
+    await app.close().catch(() => undefined); await db.drop();
     throw error;
   }
 }

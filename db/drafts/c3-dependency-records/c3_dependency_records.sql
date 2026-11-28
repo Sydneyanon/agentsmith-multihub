@@ -18,7 +18,7 @@ CREATE TABLE snapshot_dependencies (
   pinned_commit text CHECK (pinned_commit IS NULL OR pinned_commit ~ '^[a-f0-9]{40}$'),
   pin_established_by text CHECK (pin_established_by IS NULL OR pin_established_by IN ('gitlink_in_parent_tree', 'package-lock.json integrity')),
   status text NOT NULL CHECK (status IN ('acquired', 'unpinned', 'missing_url', 'disallowed_host', 'unavailable', 'too_large',
-                                         'nested_depth_exceeded', 'dependency_limit_reached', 'unrepresentable_path', 'pinned_not_acquired')),
+                                         'nested_depth_exceeded', 'dependency_limit_reached', 'unrepresentable_path', 'path_conflict', 'pinned_not_acquired')),
   reason text CHECK (reason IS NULL OR length(reason) BETWEEN 3 AND 500),
   dependency_snapshot_id uuid,
   package_snapshot_id uuid,

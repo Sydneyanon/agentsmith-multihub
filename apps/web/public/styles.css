@@ -350,3 +350,30 @@ a.health-chip { text-decoration: none; }
   .ops-stages { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ops-link { margin-left: 0; }
 }
 .ops-grid > * { animation: rise .5s cubic-bezier(.2,.75,.25,1) backwards; }
+
+/* Coordination panels of the Operations view (development): shared model, engine consumption, investigations, dependencies, state labels */
+.coord-section { display: grid; gap: .6rem; min-width: 0; }
+.coord-title { margin: .4rem 0 0; font-size: 1.05rem; }
+.coord-grid { display: grid; gap: 1rem; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.coord-grid > * { grid-column: 1 / -1; min-width: 0; }
+.coord-grid > .coord-model, .coord-grid > .coord-engines-panel { grid-column: span 6; }
+.coord-banner { margin: 0; }
+/* labels here are sentences ("same-family corroboration (NOT independent)"), not one-word states: they wrap instead of widening the page */
+.coord-panel .badge { white-space: normal; overflow-wrap: anywhere; text-align: left; border-radius: 12px; max-width: 100%; }
+.coord-kv dd, .coord-kv dt { overflow-wrap: anywhere; min-width: 0; }
+.coord-kv code, .coord-panel code { overflow-wrap: anywhere; word-break: break-all; white-space: normal; }
+.coord-counts { display: flex; flex-wrap: wrap; gap: .3rem 1rem; } .coord-counts li { display: inline-flex; align-items: center; gap: .3rem; } .coord-counts strong { margin-left: 0; }
+.coord-engines, .coord-invs, .coord-deps, .coord-components, .coord-states { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.coord-engine, .coord-dep, .coord-inv, .coord-component { display: grid; gap: .4rem; padding: .7rem .8rem; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); min-width: 0; overflow-wrap: anywhere; }
+.coord-engine.engine-did_not_run { border-style: dashed; }
+.coord-engine-head { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; min-width: 0; }
+.coord-engine p, .coord-dep p, .coord-inv p { margin: 0; }
+.coord-list summary, .coord-inv summary { cursor: pointer; min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; overflow-wrap: anywhere; }
+.coord-list ul { margin: .3rem 0 0; } .coord-list li, .coord-inv li { overflow-wrap: anywhere; min-width: 0; }
+.coord-inv details { display: grid; gap: .5rem; min-width: 0; } .coord-inv details > * { min-width: 0; }
+.coord-token { display: inline-block; margin: 0 .3rem .2rem 0; padding: .05rem .35rem; border: 1px solid var(--line2); border-radius: 6px; }
+.coord-states { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .4rem; }
+.coord-state { display: grid; gap: .2rem; align-content: start; padding: .45rem .55rem; border: 1px solid var(--line); border-radius: 8px; min-width: 0; overflow-wrap: anywhere; }
+.coord-state-name { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.coord-state .badge { justify-self: start; }
+@media (max-width: 1200px) { .coord-grid > .coord-model, .coord-grid > .coord-engines-panel { grid-column: 1 / -1; } }

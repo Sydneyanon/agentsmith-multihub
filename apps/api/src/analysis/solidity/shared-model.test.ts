@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DependencyManifest } from "../../acquisition/dependencies.js";
-import { leadKey, normaliseFunction } from "./lead-identity.js";
+import { leadKeyV1 as leadKey, normaliseFunction } from "./lead-identity.js";
 import { computeStructuralAnalysis } from "./pipeline.js";
 import { buildProtocolModel } from "./protocol-model.js";
 import { buildSharedModel, importsOf, modelReadRecord, SECTION_KEYS, SHARED_MODEL_SCHEMA, verifySharedModel, type SharedModelContext, type SharedProtocolModel } from "./shared-model.js";
@@ -136,7 +136,9 @@ describe("the shared protocol model (C1)", () => {
   });
 });
 
-describe("the lead key (C2)", () => {
+// Scheme 1 is LEGACY: nothing new is keyed with it. Its derivation is kept (and tested here, unchanged) only so that records which
+// carry a scheme-1 key can still be verified. Scheme 2 is tested in lead-identity.test.ts.
+describe("the scheme-1 lead key (C2, legacy: verification of old records only)", () => {
   const a = { repository: "Acme/Vault", class: "reentrancy", file: "src/Vault.sol", contract: "Vault", function: "withdraw" };
   it("is the same for every engine and at every commit: no generator, snapshot or line is part of it", () => {
     expect(leadKey(a)).toMatch(/^[0-9a-f]{64}$/);

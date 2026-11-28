@@ -194,3 +194,59 @@ export interface RunProgress {
 export interface TimelineItem { id: string; at: string; source: string; category: string; action: string; actor: string; step_key: string | null; step_id: string | null; hypothesis_id: string | null; run_id: string | null; summary: string; reason: string | null; payload: unknown }
 export interface TimelinePage { generated_at?: string; items: TimelineItem[]; limit: number; has_more: boolean; next: { before: string; before_id: string } | null; decisions: { available: boolean; note: string }; sources: string[] }
 export interface SystemComponents { generated_at: string; rules: Record<string, string>; components: Array<{ id: string; label: string; state: ComponentState; evidence: Array<{ source: string; detail: string; at?: string | null }> }> }
+
+/** GET /v1/research/runs/:id/coordination (run-coordination/1; development only). apps/api/src/coordination-api.ts is authoritative. */
+export type Epistemic = "parsed" | "derived" | "verified" | "unknown";
+export interface CoordModelSection { key: string; status: "computed" | "not_computed"; epistemic: Epistemic | null; provenance: { analysis: string; version: string; method: string } | null; note: string | null; reason: string | null; facts: Record<Epistemic, number> | null; in_base: string[] }
+export type CoordSharedModel =
+  | { recorded: false; reason: string }
+  | { recorded: true; available: false; sha256: string | null; reason: string }
+  | { recorded: true; available: true; sha256: string; base_sha256: string; schema: string; builder: string; verified_on_read: string; repository: string;
+      snapshot: { id: string | null; commit_sha: string; manifest_sha256: string; matches_sealed_snapshot: boolean }; created_at: string | null; built_by: string; derived_by: "api" | "worker"; inputs: number; dependency_manifest_digest: string | null;
+      sections: CoordModelSection[]; not_computed: Array<{ section: string; reason: string }>; fact_counts: Record<Epistemic, number>; fact_provenance: string };
+export interface CoordEngine {
+  id: string; label: string; step_key: string; in_run: boolean; ran: "did_not_run" | "queued" | "running" | "completed" | "abstained" | "refused" | "failed"; ran_basis: string;
+  model: { relation: "builds" | "reads"; consumed_sha256: string | null; matches_sealed_model: boolean | "not_recorded"; detail: string };
+  result: string; limitations: string[]; basis: "api_derived" | "worker_reported" | "not_recorded"; source: string;
+}
+export interface CoordEvidence { hypothesis_id: string; generator: string; evaluator: string; analysis_family: string | null; outcome: string; relation_to_generator: string; relation_to_investigation: string; label: string; rationale: string; cited: Array<{ path: string; lines: string }> }
+export interface CoordDecision { decision: string; relationship: string | null; rule: string; reason: string; investigations: string[]; hypothesis_ids: string[]; facts: Record<string, unknown>;
+  provenance: { resolver: string; key_scheme: string; snapshot_id: string; repository: string; commit_sha: string; model_sha256: string | null } }
+export interface CoordInvestigation {
+  investigation_id: string; lead_key: string; key_scheme: string; identity_status: "resolved" | "unresolved" | "legacy" | "unkeyed";
+  anchor: { repository: string; class: string; file: string | null; contract: string; function: string } | null; mechanism: string[]; contract_scope: string; pointers: Array<{ file: string; line: number; written: string[] }>;
+  engines: Array<{ hypothesis_id: string; generator: string; analysis_family: string | null; method: string | null; produced_by_step: string | null; claim: string; cites: Array<{ path: string; lines: string; role: string }>; claim_provenance: string }>;
+  analysis_families: string[]; independent_generation: boolean;
+  evidence: { supporting: CoordEvidence[]; contradicting: CoordEvidence[]; other: CoordEvidence[] };
+  evaluation_status: string; independence: { label: string; same_family: number; cross_family: number; unknown_family: number; note: string };
+  uncertainty: string[]; unresolved_questions: string[]; relationships: Array<{ with: string; relationship: string; rule: string; reason: string }>; decisions: CoordDecision[]; contradictions: number; note: string;
+}
+export interface CoordContinuity {
+  snapshot_id: string; ordering: string; snapshots_compared: number; legacy_snapshots_not_comparable: number;
+  leads: Array<{ lead_key: string; status: "first_seen" | "continuing" | "reappeared"; seen_in: Array<{ snapshot_id: string; commit_sha: string; file: string }>; absent_in: Array<{ snapshot_id: string; commit_sha: string }>; moved_from: string | null; possibly_changed_from: Array<{ lead_key: string; reason: string }> }>;
+  disappeared: Array<{ lead_key: string; anchor: { class: string; contract: string; function: string }; producing_step_ran_now: boolean; note: string }>;
+}
+export type CoordInvestigations =
+  | { available: false; reason: string }
+  | { available: true; key_scheme: string; resolver: string; items: CoordInvestigation[]; items_total: number; decisions: CoordDecision[]; decisions_total: number; relationships_not_listed: number;
+      summary: { hypotheses: number; investigations: number; multi_engine: number; independent_generation: number; with_contradictions: number; contradictions: number; unkeyed: number; merged: number; unresolved_identity: number; legacy_scheme_1: number; related_pairs: number; uncertain_pairs: number; by_assessment: Record<string, number> };
+      continuity: CoordContinuity | { not_recorded: string };
+      apex_shadow_exclusion: { hypotheses_by_the_shadow_step: number; evaluations_by_the_shadow_step: number; excluded_here: Array<{ hypothesis_id: string; reason: string }>; note: string }; source: string };
+export interface CoordDependency {
+  name: string; type: "git_submodule" | "npm_package"; parent: string; pinned: string | null; pin_established_by: string | null; status: "acquired" | "refused" | "not_acquired"; refusal_code: string | null; refusal_reason: string | null;
+  hash: string | null; provenance: string; affected: { analysis: string; compilation: string; unresolved_imports: number };
+}
+export interface CoordDependencies {
+  stage: string; reason?: string; items: CoordDependency[]; manifest_digest?: string; derived_by?: "api" | "worker" | null; digest_checked?: string; counts?: { acquired: number; refused: number; packages_not_acquired: number };
+  remappings?: Array<{ remapping: string; declared_in: string; resolves_to: { kind: string; path?: string; name?: string }; available: boolean }>;
+  limitations?: Array<{ code: string; subject: string; reason: string; established_by: string }>; model_uses_this_manifest?: boolean | "not_recorded"; source?: string;
+}
+export interface CoordStateLabel { value: "yes" | "no" | "not_recorded" | "not_applicable"; evidence: string }
+export interface RunCoordination {
+  version: string; generated_at: string; development_only: boolean;
+  run: { id: string; workflow_type: string; status: string; repository: string | null; ref: string | null; snapshot_id: string | null; snapshot_sealed: boolean };
+  shared_model: CoordSharedModel; engines: CoordEngine[];
+  model_consistency: { recorded_model_sha256: string | null; consumers_recording_a_hash: string[]; all_equal: boolean | "not_recorded"; note: string };
+  investigations: CoordInvestigations; dependencies: CoordDependencies;
+  states: { rules: Record<string, string>; values: Record<string, string>; components: Array<{ id: string; label: string; labels: Record<string, CoordStateLabel> }> };
+}

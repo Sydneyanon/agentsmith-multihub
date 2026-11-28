@@ -4,7 +4,10 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { DEPENDENCY_STEP_KEY } from "../acquisition/dependencies.js";
 import { createRepositoryResearchRun } from "../acquisition/step.js";
 import { ANALYZE_STEP_KEY } from "../analysis/solidity/keys.js";
+import { LEAD_KEY_SCHEMA, LEAD_KEY_SCHEMA_V1, leadContinuityOfSnapshot, leadKey, leadKeyV1, type LeadAnchor } from "../analysis/solidity/lead-identity.js";
+import { buildDossier } from "../analysis/solidity/pipeline.js";
 import { SHARED_MODEL_SCHEMA, verifySharedModel, readSharedModelOfRun } from "../analysis/solidity/shared-model.js";
+import { ResearchStore } from "../research-state.js";
 import { ApexShadowRefused, APEX_SHADOW_TARGET as T } from "../apex/shadow-target.js";
 import { usxScope } from "../apex/testing/usx-like.js";
 import { buildApp } from "../app.js";
@@ -168,6 +171,98 @@ describe.skipIf(skipIntegration)("C1-C3 demonstration, direct (db) mode", () => 
     expect([...new Set(c.occurrences.map((o) => o.generator))].sort()).toEqual(["slither@0.11.3", "solidity-structural-specialists@1"]);
   });
 
+  it("C2 scheme 2: the shared investigation is merged by a recorded decision on the root-cause statement, not on file, function or detector", () => {
+    const inv = rec.shared_hypothesis!;
+    expect(inv.key_scheme).toBe(LEAD_KEY_SCHEMA); expect(inv.investigation_id).toBe(inv.lead_key);
+    expect(inv.identity).toMatchObject({ status: "resolved", contract_scope: "", mechanism: ["call:low-level-call:msg.sender@withdraw()#0"], model_sha256: rec.shared_model.sha256, unresolved_reasons: [] });
+    // the two engines pointed at different lines of the same statement region; both pointers are recorded, neither is the identity
+    expect(inv.identity.pointers.map((p) => p.file)).toEqual(["src/demo/SharedVault.sol", "src/demo/SharedVault.sol"]);
+    expect(new Set(inv.identity.pointers.map((p) => p.line)).size).toBe(2);
+    const merged = inv.decisions.find((d) => d.decision === "merged")!;
+    expect(merged).toMatchObject({ relationship: "same_issue", rule: "same_mechanism_anchor", provenance: { resolver: "lead-identity-resolver/1", key_scheme: LEAD_KEY_SCHEMA, snapshot_id: rec.snapshot.id, repository: T.repository, commit_sha: T.commit, model_sha256: rec.shared_model.sha256 } });
+    expect(merged.hypothesis_ids.sort()).toEqual(inv.contributions.map((c) => c.hypothesis_id).sort());
+    // both producing steps recorded the scheme, and the dossier step recorded the decisions (existing JSON, no table)
+    expect(rec.identity.lead_key_scheme_recorded_by).toEqual({ analyze_structure: LEAD_KEY_SCHEMA, slither_scan: LEAD_KEY_SCHEMA });
+    expect(rec.identity.step_output_decisions).toBe(rec.identity.decisions.length); expect(rec.identity.decisions.length).toBeGreaterThanOrEqual(4);
+  });
+
+  it("C2 scheme 2: a lead whose producer named only the function is NEVER merged; its relationship is recorded as `uncertain`, with the reason", () => {
+    const u = rec.uncertain_case!; expect(u).not.toBeNull();
+    expect(u.identity.status).toBe("unresolved"); expect(u.identity.mechanism).toEqual([]);
+    expect(u.identity.unresolved_reasons).toEqual([expect.stringMatching(/named a function, not a statement/)]);
+    expect(u.contributions).toHaveLength(1); expect(u.generators).toEqual(["slither@0.11.3"]);
+    expect(u.contributions[0]!.claim).toMatch(/^Slither reentrancy-events/);
+    expect(u.investigation_id).not.toBe(rec.shared_hypothesis!.investigation_id);
+    // the same class, the same contract, the same function, the same detector family as the merged lead: still not merged
+    expect(u.anchor).toEqual(rec.shared_hypothesis!.anchor);
+    expect(u.relationships).toEqual([{ with: rec.shared_hypothesis!.investigation_id, relationship: "uncertain", rule: "mechanism_not_recorded", reason: expect.stringMatching(/not enough to call them one issue/) }]);
+    expect(rec.shared_hypothesis!.relationships).toEqual([expect.objectContaining({ with: u.investigation_id, relationship: "uncertain" })]);
+    expect(rec.investigation_summary).toMatchObject({ merged: 2, unresolved_identity: 1, legacy_scheme_1: 0, uncertain_pairs: 1, unkeyed: 0 });
+  });
+
+  it("C2 across snapshots, from stored records: the lead continues at the other commit; nothing is said about commit ancestry", () => {
+    const c = rec.continuity!; expect(c).not.toBeNull();
+    expect(c.ordering).toMatch(/commit ancestry is not known and not claimed/);
+    expect(c.snapshots_compared).toBe(2); expect(c.legacy_snapshots_not_comparable).toBe(0); // the main run and the second run of the same commit
+    const k = c.leads.find((l) => l.lead_key === rec.shared_hypothesis!.lead_key)!;
+    expect(k).toMatchObject({ status: "continuing", absent_in: [], moved_from: null, possibly_changed_from: [] });
+    expect(k.seen_in).toHaveLength(2);
+    // the run at the other commit had no dependency stage and the same leads: nothing disappeared, nothing is new
+    expect(c.disappeared).toEqual([]); expect(c.leads.every((l) => l.status === "continuing")).toBe(true);
+  });
+
+  it("key-version compatibility on stored records: a run whose steps recorded scheme-1 keys is shown as recorded and labelled legacy; a tampered key is refused", async () => {
+    const pool = db.ownerPool; const runId = rec.reproducibility!.second_run_id;
+    const steps = await stepsOf(db, runId); const snapshotId = String(steps.find((s) => s.step_key === "acquire_repository")!.output!["snapshot_id"]);
+    const store = new ResearchStore(pool);
+    const before = await buildDossier(pool, store, snapshotId);
+    expect(before.investigation_summary).toMatchObject({ merged: 2, unresolved_identity: 1, legacy_scheme_1: 0 });
+    // what a build before scheme 2 recorded: `{hypothesis_id, lead_key}` with the scheme-1 key, and no `lead_key_scheme`
+    const originals = new Map<string, unknown>();
+    for (const key of ["analyze_structure", "slither_scan"]) {
+      const out = steps.find((s) => s.step_key === key)!.output!; originals.set(key, out);
+      const v1 = (out["lead_keys"] as Array<{ hypothesis_id: string; anchor: { class: string; contract: string; function: string }; facts: { file: string } }>).map((e) => ({ hypothesis_id: e.hypothesis_id, lead_key: leadKeyV1({ repository: T.repository, class: e.anchor.class, file: e.facts.file, contract: e.anchor.contract, function: e.anchor.function }) }));
+      const { lead_key_scheme: _s, ...rest } = out; void _s;
+      await pool.query("UPDATE workflow_steps SET output = $2::jsonb WHERE workflow_run_id = $1 AND step_key = $3", [runId, JSON.stringify({ ...rest, lead_keys: v1 }), key]);
+    }
+    const d = await buildDossier(pool, store, snapshotId);
+    expect(d.investigations.every((i) => i.identity.status === "legacy" && i.key_scheme === LEAD_KEY_SCHEMA_V1)).toBe(true);
+    expect(d.investigation_summary).toMatchObject({ merged: 0, unresolved_identity: 0, legacy_scheme_1: d.investigations.length, related_pairs: 0, uncertain_pairs: 0 });
+    // scheme 1 put all three withdraw leads under one key (two engines, three hypotheses, one of them function-level). That grouping is
+    // SHOWN, as recorded, and the dossier says it does not establish that they are one issue; nothing is re-derived under scheme 2.
+    const w = d.investigations.find((i) => i.anchor?.function === "withdraw" && i.anchor.contract === "SharedVault")!;
+    expect(w.contributions).toHaveLength(3); expect(w.investigation_id).toBe(`v1:${w.lead_key}`); expect(w.identity.mechanism).toEqual([]);
+    expect(w.decisions).toEqual([expect.objectContaining({ decision: "legacy", rule: "legacy_key_scheme_1", relationship: "uncertain", reason: expect.stringMatching(/NOT established/) })]);
+    expect(w.note).toMatch(/scheme 1 \(file-based\)/);
+    // continuity never compares a scheme-1 snapshot with scheme-2 keys: it is counted as not comparable
+    const later = await leadContinuityOfSnapshot(pool, String((await pool.query("SELECT id FROM repo_snapshots WHERE lower(repository) = lower($1) AND commit_sha = $2 ORDER BY created_at DESC LIMIT 1", [T.repository, "a".repeat(40)])).rows[0].id));
+    expect(later).toMatchObject({ snapshots_compared: 1, legacy_snapshots_not_comparable: 1 });
+    // a key that is not the key of its recorded anchor is an integrity error: the dossier is refused, the key is never repaired
+    const tampered = (originals.get("slither_scan") as { lead_keys: Array<Record<string, unknown>> });
+    await pool.query("UPDATE workflow_steps SET output = $2::jsonb WHERE workflow_run_id = $1 AND step_key = 'slither_scan'", [runId, JSON.stringify({ ...tampered, lead_keys: tampered.lead_keys.map((e, i) => (i === 0 ? { ...e, lead_key: "0".repeat(64) } : e)) })]);
+    await expect(buildDossier(pool, store, snapshotId)).rejects.toThrow(/lead identity refused: the slither_scan step recorded lead key 0{64} .* which is not the key of its recorded anchor/);
+    const moved = tampered.lead_keys.map((e, i) => (i === 0 ? { ...e, anchor: { ...(e["anchor"] as object), function: "deposit" } } : e)).map((e) => ({ ...e, lead_key: leadKey(e["anchor"] as LeadAnchor) }));
+    await pool.query("UPDATE workflow_steps SET output = $2::jsonb WHERE workflow_run_id = $1 AND step_key = 'slither_scan'", [runId, JSON.stringify({ ...tampered, lead_keys: moved })]);
+    await expect(buildDossier(pool, store, snapshotId)).rejects.toThrow(/whose anchor does not describe the lead its step recorded/);
+    // restore: the records are as they were, and so is the dossier
+    for (const [key, out] of originals) await pool.query("UPDATE workflow_steps SET output = $2::jsonb WHERE workflow_run_id = $1 AND step_key = $3", [runId, JSON.stringify(out), key]);
+    expect((await buildDossier(pool, store, snapshotId)).content_sha256).toBe(before.content_sha256);
+  });
+
+  it("B: the dossier coverage of these runs is PARTIAL, by reason; unresolved imports and dependencies are never reported as complete", () => {
+    const c = rec.dossier.coverage;
+    expect(c.schema).toBe("agentsmith-analysis-coverage/2"); expect(c.status).toBe("partial"); expect(c.problems).toEqual([]); // no parser problem: version 1 would have said COMPLETE
+    expect(c.dependencies.status).toBe("partial"); expect(c.dependencies.manifest_digest).toBe(rec.dependencies.digest);
+    expect(c.dependencies.resolved.map((d) => d.name)).toEqual(["lib/vault-lib", "lib/vault-lib/lib/nested-lib"]);
+    expect(c.dependencies.unresolved_by_reason).toEqual({ disallowed_host: 1, missing_url: 1, nested_depth_exceeded: 1, package_not_acquired: 1, package_unpinned: 1, unavailable: 1, unpinned: 1 });
+    expect(c.dependencies.unresolved.find((d) => d.name === "lib/unpinned")).toMatchObject({ kind: "git_submodule", pinned_commit: null, reason_code: "unpinned", imported_by_analysed_sources: 0 });
+    expect(c.imports.status).toBe("computed"); expect(c.imports.from_dependencies).toBeGreaterThan(0);
+    expect(c.sources.discovered).toBe(c.sources.analysed); expect(c.sources.discovered).toBe(c.solidity_files);
+    expect(c.partial_because.map((p) => p.code)).toEqual(expect.arrayContaining(["dependency_unresolved"]));
+    expect(c.partial_because.every((p) => p.count > 0)).toBe(true);
+    expect(markdown).toMatch(/\*\*Analysis coverage: PARTIAL\*\*/); expect(markdown).toMatch(/- Dependencies: 2 resolved, \*\*7 unresolved\*\*/); expect(markdown).toMatch(/PARTIAL because:/);
+  });
+
   it("the model is read by hash or not at all: a wrong hash is refused, never repaired", async () => {
     const model = await readSharedModelOfRun(db.ownerPool, rec.run.id); expect(model.available).toBe(true);
     const json = JSON.stringify(model.available ? model.doc : null);
@@ -241,6 +336,10 @@ describe.skipIf(skipIntegration)("C1-C3 demonstration, remote (api) mode: the AP
     // the Slither stage is worker-reported, but its lead keys are derived by the API, and the same two leads are shared
     expect(out("slither_scan")).toMatchObject({ reported_by: "worker", status: "tool_completed" });
     expect((out("slither_scan")["lead_keys"] as Array<{ lead_key: string }>).map((k) => k.lead_key)).toEqual(direct!.slither_stage.lead_keys);
+    // ... under scheme 2, resolved against the API's OWN stored model and sealed sources (whatever keys the worker sent were dropped)
+    expect(out("slither_scan")["lead_key_scheme"]).toBe(LEAD_KEY_SCHEMA);
+    for (const k of out("slither_scan")["lead_keys"] as Array<{ scheme: string; facts: { resolved_against: { model_sha256: string } } }>) { expect(k.scheme).toBe(LEAD_KEY_SCHEMA); expect(k.facts.resolved_against.model_sha256).toBe(h); }
+    expect(out("build_dossier")["identity_resolution"]).toMatchObject({ resolver: "lead-identity-resolver/1", key_scheme: LEAD_KEY_SCHEMA, decisions_total: direct!.identity.decisions.length });
     expect(out("build_dossier")).toMatchObject({ derived_by: "api", leads: direct!.dossier.investigations, hypotheses: direct!.dossier.entries });
     expect(out("build_dossier")["investigations"]).toMatchObject({ multi_engine: 2 });
   });
