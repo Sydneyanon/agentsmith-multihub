@@ -189,6 +189,23 @@ and class as any of the three):
 - `tools-verify.txt`: `scripts/tools-image.sh verify`;
 - `sandbox-evidence.txt`: the sandbox probes and the real-tool tests.
 
+## Verification (at commit 83131a4)
+
+- `npm run verify`: exit 0. Unit tests 1,339 passed and 11 skipped. Integration tests 493 passed and 1 skipped, both as owner and
+  as the restricted role. The sandbox and real-tool tests skip there because no `AGENTSMITH_TOOLS_ROOT` is set. They were run
+  separately with the image (19/19, `sandbox-evidence.txt`).
+- `bash eval/verify-frozen.sh`: all candidates, results and manifests verified.
+- Structural eval totals (tp/fp/fn/tn) are unchanged:
+
+  | corpus | totals |
+  |---|---|
+  | dev | 17/0/0/14 |
+  | heldout | 18/0/0/29 |
+  | heldout2 | 31/8/6/51 |
+  | heldout3 | 21/1/10/47 |
+  | heldout4 | 20/1/18/40 |
+  | benchmark-b | 0/0/8/8 |
+
 ## Not done in this interim run
 
 - Foundry reproduction (stage 4).
