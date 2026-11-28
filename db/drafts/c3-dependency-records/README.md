@@ -18,6 +18,26 @@ unique key is run + repository + commit). The link to the analysed snapshot is r
 Packages under `node_modules` are **recorded but never fetched**: a package the lockfile pins with an integrity hash is
 `pinned_not_acquired`; any other is `unavailable`.
 
+## Assessment after the C3.1 audit (2026-11-28): is the table needed? Not yet.
+
+The resolver and the acquisition path were audited on fixtures (`acquisition/dependency-audit.test.ts`,
+`integration/dependency-audit.integration.test.ts`). Every property the audit asked for holds **without** a table:
+
+| property | where it is enforced |
+|---|---|
+| a dependency is acquired only at the gitlink commit of the parent tree; no branch or floating ref is ever resolved | `dependencies.ts: resolveDependencySet` (the pin is a 40-hex gitlink or nothing), `dependency-step.ts: acquirePinnedDependency` (the answer must be that commit); under option D, `worker-api.ts` refuses a dependency snapshot whose ref is not its commit and seals only what the API's own reading of the parent tree pins |
+| content is verified against the commit and its hashes | the existing acquisition path (archive commit, tree, per-file git object ids, manifest) and, under option D, the API's own GitHub verification before sealing |
+| parent/child links and provenance | `acquisition_report.dependency_of` (immutable once sealed) and the manifest, whose digest every consumer re-checks |
+| failed, missing, disallowed, unpinned, conflicting and over-limit dependencies are recorded | manifest records and limitations, with reasons; the dossier coverage lists them by reason |
+| the analysed snapshot is never altered | dependencies are separate sealed snapshots; the parent's manifest hash is unchanged (tested) |
+| nothing is fetched silently; off by default | tested against the stand-in's request log; the stage needs the run option AND the worker switch |
+
+**Recommendation:** keep the JSON records and do not promote this draft now. Promote Part 1 when one of these becomes true:
+(a) dependencies are acquired for real repositories and cross-run questions ("which runs could not get `lib/x`, and why") are asked of
+the database rather than of one run; (b) another writer than the API can record a dependency link, so that the foreign keys and the
+pinned-commit check must hold at rest and not only on read. Part 2 stays blocked on a package source and the owner's approval of a new
+outbound host. The audit added one status the draft now accepts: `path_conflict`.
+
 ## Part 1: `snapshot_dependencies` (why a table)
 
 | the JSON gives | the table would add |
