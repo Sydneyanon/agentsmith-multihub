@@ -23,7 +23,8 @@ const id = z.string().uuid();
 const listQuery = z.object({
   q: z.string().max(200).optional(), chain: z.string().max(60).optional(), tech: z.string().max(60).optional(), category: z.string().max(60).optional(), source: z.string().max(60).optional(),
   status: z.enum(["active", "reported_active", "paused", "closed", "no_longer_listed", "unknown", "requires_verification"]).optional(),
-  verification: z.enum(["official_confirmed", "official_stale", "community_reported", "social_reported", "unverified", "conflicting"]).optional(),
+  verification: z.enum(["official_confirmed", "official_stale", "community_reported", "project_announced", "social_reported", "unverified", "conflicting"]).optional(),
+  verification_strength: z.enum(["likely", "confirmed"]).optional(),
   min_reward: z.coerce.number().min(0).optional(), needs_verification: z.enum(["true", "false"]).optional(),
   sort: z.enum(["priority", "reward", "discovered", "updated", "completeness"]).optional(), limit: z.coerce.number().int().min(1).max(500).optional(), offset: z.coerce.number().int().min(0).optional(),
 }).strict();
@@ -81,7 +82,7 @@ export function registerBountyRoutes(app: FastifyInstance, pool: Pool | undefine
       const q = listQuery.parse(request.query);
       return await listPrograms(pool!, { ...(q.q ? { q: q.q } : {}), ...(q.chain ? { chain: q.chain } : {}), ...(q.tech ? { tech: q.tech } : {}), ...(q.category ? { category: q.category } : {}),
         ...(q.source ? { source: q.source } : {}), ...(q.status ? { status: q.status } : {}), ...(q.verification ? { verification: q.verification } : {}),
-        ...(q.min_reward !== undefined ? { minReward: q.min_reward } : {}), ...(q.needs_verification === "true" ? { needsVerification: true } : {}), ...(q.sort ? { sort: q.sort } : {}),
+        ...(q.verification_strength ? { verificationStrength: q.verification_strength } : {}), ...(q.min_reward !== undefined ? { minReward: q.min_reward } : {}), ...(q.needs_verification === "true" ? { needsVerification: true } : {}), ...(q.sort ? { sort: q.sort } : {}),
         ...(q.limit ? { limit: q.limit } : {}), ...(q.offset ? { offset: q.offset } : {}) });
     } catch (error) { return fail(reply, error); }
   });

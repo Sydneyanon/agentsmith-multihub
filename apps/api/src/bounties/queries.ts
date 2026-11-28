@@ -163,7 +163,7 @@ export async function researchCandidates(pool: Pool): Promise<Array<Record<strin
 }
 
 /** Read models for the API and the dashboard. Public projections carry programme facts and provenance links only. */
-export type ListFilters = { q?: string; chain?: string; tech?: string; category?: string; source?: string; status?: string; verification?: string; minReward?: number; needsVerification?: boolean;
+export type ListFilters = { q?: string; chain?: string; tech?: string; category?: string; source?: string; status?: string; verification?: string; verificationStrength?: "likely" | "confirmed"; minReward?: number; needsVerification?: boolean;
   sort?: "priority" | "reward" | "discovered" | "updated" | "completeness"; limit?: number; offset?: number };
 
 const SORTS: Record<NonNullable<ListFilters["sort"]>, string> = {
@@ -175,11 +175,13 @@ const SORTS: Record<NonNullable<ListFilters["sort"]>, string> = {
 };
 
 const BASE = `
-  SELECT p.id, p.canonical_key, p.project_name, p.resolved, p.status, p.status_basis, p.verification, p.first_seen_at, p.last_seen_at, p.last_checked_at, p.last_verified_at, p.updated_at,
+  SELECT p.id, p.canonical_key, p.project_name, p.resolved, p.status, p.status_basis, p.verification, p.verification_strength, p.verification_evidence, s.scoring_version, p.first_seen_at, p.last_seen_at, p.last_checked_at, p.last_verified_at, p.updated_at,
          NULLIF(p.resolved->'maxReward'->>'value', '')::numeric AS reward, s.priority, s.components, s.explanation,
          (SELECT coalesce(json_agg(json_build_object('source', o.source_key, 'url', o.source_url, 'listed', o.listed, 'last_observed_at', o.last_observed_at) ORDER BY src.authority), '[]'::json)
             FROM bounty_observations o JOIN bounty_sources src USING (source_key) WHERE o.program_id = p.id) AS sources
-    FROM bounty_programs p LEFT JOIN bounty_scores s ON s.program_id = p.id AND s.scoring_version = '${SCORING_VERSION}'
+    FROM bounty_programs p
+    -- the score of the current SCORING_VERSION; until a programme is re-scored under it, its latest earlier score (labelled by version)
+    LEFT JOIN LATERAL (SELECT * FROM bounty_scores x WHERE x.program_id = p.id ORDER BY (x.scoring_version = '${SCORING_VERSION}') DESC, x.computed_at DESC LIMIT 1) s ON true
    WHERE p.merged_into IS NULL`;
 
 export async function listPrograms(pool: Pool, f: ListFilters): Promise<{ total: number; items: Array<Record<string, unknown>> }> {
@@ -192,6 +194,7 @@ export async function listPrograms(pool: Pool, f: ListFilters): Promise<{ total:
   if (f.source) add("EXISTS (SELECT 1 FROM bounty_observations o WHERE o.program_id = p.id AND (o.source_key = $? OR lower(o.fields->>'platform') = lower($?)))", f.source);
   if (f.status) add("p.status = $?", f.status);
   if (f.verification) add("p.verification = $?", f.verification);
+  if (f.verificationStrength) { add("p.verification = $?", "project_announced"); add("p.verification_strength = $?", f.verificationStrength); }
   if (f.minReward !== undefined) add("NULLIF(p.resolved->'maxReward'->>'value', '')::numeric >= $?", f.minReward);
   if (f.needsVerification) where.push("p.verification <> 'official_confirmed'");
   const filtered = `WITH b AS (${BASE}${where.length ? ` AND ${where.join(" AND ")}` : ""}) `;
@@ -286,7 +289,10 @@ export async function publicFeed(pool: Pool): Promise<Record<string, unknown>> {
     tiers: ((v(r, "tiers")?.value as Array<{ severity: string; asset: string | null; min: number | null; max: number | null }> | undefined) ?? []).map((t) => ({ severity: t.severity, asset: t.asset, min: t.min, max: t.max })),
     chains: v(r, "chains")?.value ?? [], asset_types: v(r, "assetTypes")?.value ?? [], technologies: v(r, "technologies")?.value ?? [], categories: v(r, "categories")?.value ?? [],
     kyc: v(r, "kycRequired")?.value ?? null, fee: v(r, "submissionFee")?.value ?? null, launched: v(r, "launchedAt")?.value ?? null, source_updated: v(r, "sourceUpdatedAt")?.value ?? null,
-    status: r.status, status_basis: r.status_basis, verification: r.verification, priority: r.priority === null ? null : Number(r.priority), components: r.components, explanation: r.explanation,
+    status: r.status, status_basis: r.status_basis, verification: r.verification,
+    verification_strength: r.verification === "project_announced" ? r.verification_strength ?? null : null,
+    verification_basis: r.verification === "project_announced" ? (r.verification_evidence as { reason?: string } | null)?.reason ?? null : null,
+    scoring_version: r.scoring_version ?? null, priority: r.priority === null ? null : Number(r.priority), components: r.components, explanation: r.explanation,
     first_seen: r.first_seen_at, last_checked: r.last_checked_at, last_verified: r.last_verified_at, updated: r.updated_at,
     sources: (r.sources as Array<{ source: string; url: string | null; listed: boolean }>).filter((s) => s.source !== "operator" && s.source !== "text-import" && !RESTRICTED_PUBLIC_SOURCES.has(s.source)).map((s) => ({ source: s.source, url: s.source === "web-import" ? null : s.url, listed: s.listed })),
     eligibility: eligOf(r.resolved, r.verification as string),

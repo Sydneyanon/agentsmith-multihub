@@ -3,7 +3,7 @@ import type { Pool, PoolClient } from "pg";
 import { canonicalFromUrl, nameKey } from "./canonical.js";
 import { scoreProgramme, SCORING_VERSION } from "./rank.js";
 import { resolveProgramme, type ObservationInput, type Resolution, type SourceKind } from "./resolve.js";
-import { BountyError, type ExtractedOpportunity } from "./types.js";
+import { ATTRIBUTION_RULES, BountyError, type ExtractedOpportunity } from "./types.js";
 
 type Q = Pick<PoolClient, "query">;
 
@@ -87,12 +87,24 @@ export async function upsertObservation(q: Q, input: { sourceKey: string; item: 
   return { programId, outcome: created ? "added" : "matched", matchBasis, observationId: ins.rows[0]!.id };
 }
 
-const TRACKED = ["status", "verification", "projectName", "programmeName", "officialUrl", "maxReward", "rewardCurrency", "tiers", "chains", "assetTypes", "kycRequired", "submissionFee", "sourceUpdatedAt"] as const;
+/** Programme columns tracked in history next to the resolved fields (the strength and evidence of project_announced, from 0017). */
+const COLUMNS = ["status", "verification", "verificationStrength", "verificationEvidence"] as const;
+const TRACKED = ["status", "verification", "verificationStrength", "verificationEvidence", "projectName", "programmeName", "officialUrl", "maxReward", "rewardCurrency", "tiers", "chains", "assetTypes", "kycRequired", "submissionFee", "sourceUpdatedAt"] as const;
 
-/** Re-resolves one programme from all its observations, appends field changes to history and stores the current score. */
+/** What 0017's verification_evidence column holds for a project_announced programme (null for every other level). */
+export function evidenceOf(r: Resolution): Record<string, unknown> | null {
+  const a = r.announcement; if (!a || r.verification !== "project_announced") return null;
+  return { strength: a.strength, reason: a.reason, basis: a.basis, handle: a.handle, observation_id: a.observationId, trigger: a.trigger, linked_by: a.linkedBy, rules: ATTRIBUTION_RULES };
+}
+
+/**
+ * Re-resolves one programme from all its observations, appends field changes to history and stores the current score.
+ * Re-resolving is deterministic over the stored observations, so it never changes a level on a code change alone: a level can change
+ * only when an observation is added or changed, or an operator action is recorded (resolve.ts, "no silent upgrade").
+ */
 export async function recomputeProgram(q: Q, programId: string, now: Date, ctx: { checkId?: string | null; sourceKey?: string | null } = {}): Promise<Resolution> {
-  const p = await q.query<{ resolved: Record<string, { value: unknown }>; status: string; verification: string; first_seen_at: Date; canonical_key: string | null }>(
-    "SELECT resolved, status, verification, first_seen_at, canonical_key FROM bounty_programs WHERE id = $1 FOR UPDATE", [programId]);
+  const p = await q.query<{ resolved: Record<string, { value: unknown }>; status: string; verification: string; verification_strength: string | null; verification_evidence: unknown; first_seen_at: Date; canonical_key: string | null }>(
+    "SELECT resolved, status, verification, verification_strength, verification_evidence, first_seen_at, canonical_key FROM bounty_programs WHERE id = $1 FOR UPDATE", [programId]);
   if (!p.rows[0]) throw new BountyError("not_found", "programme not found");
   const obs = await q.query<{ id: string; source_key: string; kind: SourceKind; authority: number; listed: boolean; first_observed_at: Date; last_observed_at: Date; source_url: string | null; fields: Record<string, unknown> }>(
     `SELECT o.id, o.source_key, s.kind, s.authority, o.listed, o.first_observed_at, o.last_observed_at, o.source_url, o.fields
@@ -101,10 +113,10 @@ export async function recomputeProgram(q: Q, programId: string, now: Date, ctx: 
     firstObservedAt: o.first_observed_at.toISOString(), lastObservedAt: o.last_observed_at.toISOString(), sourceUrl: o.source_url, fields: o.fields }));
   const r = resolveProgramme(inputs, now);
   const old = p.rows[0];
-  const before: Record<string, unknown> = { status: old.status, verification: old.verification };
-  for (const k of TRACKED) if (k !== "status" && k !== "verification") before[k] = old.resolved?.[k]?.value ?? null;
-  const after: Record<string, unknown> = { status: r.status, verification: r.verification };
-  for (const k of TRACKED) if (k !== "status" && k !== "verification") after[k] = r.resolved[k]?.value ?? null;
+  const evidence = evidenceOf(r);
+  const before: Record<string, unknown> = { status: old.status, verification: old.verification, verificationStrength: old.verification_strength ?? null, verificationEvidence: old.verification_evidence ?? null };
+  const after: Record<string, unknown> = { status: r.status, verification: r.verification, verificationStrength: evidence ? r.announcement!.strength : null, verificationEvidence: evidence };
+  for (const k of TRACKED) if (!(COLUMNS as readonly string[]).includes(k)) { before[k] = old.resolved?.[k]?.value ?? null; after[k] = r.resolved[k]?.value ?? null; }
   const isNew = Object.keys(old.resolved ?? {}).length === 0;
   if (!isNew) for (const k of TRACKED) {
     if (stable(before[k]) === stable(after[k])) continue;
@@ -118,9 +130,11 @@ export async function recomputeProgram(q: Q, programId: string, now: Date, ctx: 
   await q.query(
     `UPDATE bounty_programs SET resolved = $2, status = $3, status_basis = $4, verification = $5, project_name = $6, name_key = $7, last_seen_at = $8, last_checked_at = $9,
        last_verified_at = $10, updated_at = CASE WHEN $11 THEN $9 ELSE updated_at END,
-       canonical_key = COALESCE(canonical_key, CASE WHEN $12::text IS NOT NULL AND NOT EXISTS (SELECT 1 FROM bounty_programs x WHERE x.canonical_key = $12::text) THEN $12::text END)
+       canonical_key = COALESCE(canonical_key, CASE WHEN $12::text IS NOT NULL AND NOT EXISTS (SELECT 1 FROM bounty_programs x WHERE x.canonical_key = $12::text) THEN $12::text END),
+       verification_strength = $13, verification_evidence = $14
      WHERE id = $1`,
-    [programId, JSON.stringify(r.resolved), r.status, r.statusBasis, r.verification, r.projectName.slice(0, 300), nameKey(r.projectName), lastSeen, now, r.lastVerifiedAt, isNew || stable(before) !== stable(after), key]);
+    [programId, JSON.stringify(r.resolved), r.status, r.statusBasis, r.verification, r.projectName.slice(0, 300), nameKey(r.projectName), lastSeen, now, r.lastVerifiedAt, isNew || stable(before) !== stable(after), key,
+      after.verificationStrength, evidence === null ? null : JSON.stringify(evidence)]);
   const score = scoreProgramme(r, { now, firstSeenAt: old.first_seen_at.toISOString(), sourceCount: new Set(inputs.map((o) => o.sourceKey)).size });
   await q.query(
     `INSERT INTO bounty_scores (program_id, scoring_version, computed_at, priority, components, explanation) VALUES ($1,$2,$3,$4,$5,$6)
@@ -142,10 +156,27 @@ export async function markDelisted(q: Q, sourceKey: string, seenRefs: ReadonlySe
 // ---------------------------------------------------------------------------------------------------------------------------
 // Operator actions
 
-export const CORRECTABLE = ["projectName", "programmeName", "officialUrl", "maxReward", "rewardCurrency", "chains", "assetTypes", "kycRequired", "statusClaim"] as const;
+/**
+ * Besides the displayed fields, two corrections act on project_announced (resolve.ts):
+ * - socialAccount: maps a social account (handle, "@handle" or x.com profile URL) to the programme; a post by it is then CONFIRMED;
+ * - announcementReview (true): an explicit, recorded re-resolution: posts recorded before project_announced existed are assessed
+ *   under the current rules (at most LIKELY, from the post alone).
+ */
+export const CORRECTABLE = ["projectName", "programmeName", "officialUrl", "maxReward", "rewardCurrency", "chains", "assetTypes", "kycRequired", "statusClaim", "socialAccount", "announcementReview"] as const;
+function correctionValue(field: string, value: unknown): unknown {
+  if (field === "socialAccount") {
+    const raw = typeof value === "string" ? value.trim() : "";
+    const h = /^https?:\/\/(?:www\.)?(?:x|twitter)\.com\/([A-Za-z0-9_]{1,30})\/?$/i.exec(raw)?.[1] ?? /^@?([A-Za-z0-9_]{1,30})$/.exec(raw)?.[1];
+    if (!h) throw new BountyError("invalid_value", "socialAccount must be an X handle (@name) or an x.com profile URL");
+    return h.toLowerCase();
+  }
+  if (field === "announcementReview" && value !== true) throw new BountyError("invalid_value", "announcementReview must be true");
+  return value;
+}
 export async function addCorrection(pool: Pool, programId: string, input: { field: string; value: unknown; note: string; by: string }, now = new Date()): Promise<Resolution> {
   if (!(CORRECTABLE as readonly string[]).includes(input.field)) throw new BountyError("invalid_field", `${input.field} cannot be corrected here`);
   if (!input.note.trim()) throw new BountyError("note_required", "a correction needs a note saying what it is based on");
+  const value = correctionValue(input.field, input.value);
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
@@ -154,7 +185,7 @@ export async function addCorrection(pool: Pool, programId: string, input: { fiel
     if (!exists.rowCount) throw new BountyError("not_found", "programme not found");
     const ref = `operator:${id}:${input.field}`;
     const prior = await client.query<{ fields: Record<string, unknown> }>("SELECT fields FROM bounty_observations WHERE source_key = 'operator' AND source_ref = $1", [ref]);
-    const fields = { [input.field]: input.value, correctionNote: input.note.slice(0, 1000), correctedBy: input.by };
+    const fields = { [input.field]: value, correctionNote: input.note.slice(0, 1000), correctedBy: input.by };
     if (prior.rows[0]) await client.query("UPDATE bounty_observations SET fields = $2, content_sha256 = $3, last_observed_at = $4 WHERE source_key = 'operator' AND source_ref = $1", [ref, JSON.stringify(fields), contentHash(fields), now]);
     else await client.query(`INSERT INTO bounty_observations (program_id, source_key, source_ref, match_basis, extraction_method, fields, content_sha256, source_author, first_observed_at, last_observed_at)
       VALUES ($1, 'operator', $2, 'operator', 'operator correction', $3, $4, $5, $6, $6)`, [id, ref, JSON.stringify(fields), contentHash(fields), input.by, now]);

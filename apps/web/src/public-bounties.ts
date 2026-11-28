@@ -11,6 +11,8 @@ export type Programme = {
   tiers: Array<{ severity: string; asset: string | null; min: number | null; max: number | null }>;
   chains: string[]; asset_types: string[]; technologies: string[]; categories: string[]; kyc: boolean | null; fee: { amount: number; note: string | null } | null;
   launched: string | null; source_updated: string | null; status: string; status_basis: string; verification: string; priority: number | null;
+  /** project_announced only: likely (inferred from the post) or confirmed (an official listing or the operator links the account) */
+  verification_strength?: "likely" | "confirmed" | null; verification_basis?: string | null; scoring_version?: string | null;
   components: Record<string, { score: number | null; why: string }> | null; explanation: string[] | null;
   first_seen: string; last_checked: string | null; last_verified: string | null; updated: string; sources: Array<{ source: string; url: string | null; listed: boolean }>;
   eligibility?: { tier: string; engineSuitable: boolean; confirmable: string; reasons: string[] };
@@ -31,9 +33,18 @@ export const VERIFICATION: Record<string, { label: string; tone: string; hint: s
   official_stale: { label: "Official · check stale", tone: "waiting", hint: "Listed on its official platform, but the last confirmation is older than 48 hours." },
   conflicting: { label: "Sources disagree", tone: "flagged", hint: "Sources give different values for a material field (usually the reward). The official value is shown." },
   community_reported: { label: "Community report", tone: "queued", hint: "Reported by the community bounty board. Not confirmed on an official source by AgentSmith." },
+  project_announced: { label: "Announced by project (likely/confirmed)", tone: "queued", hint: "Announced on what is the project's own social account. Not confirmed on an official bounty platform by AgentSmith." },
   social_reported: { label: "X post only", tone: "stalled", hint: "Known only from a social-media post." },
   unverified: { label: "Unverified", tone: "seen", hint: "No source confirms it." },
 };
+/** The verification label for one programme: project_announced carries its strength ("Announced by project (confirmed)"). */
+export function verificationOf(p: Pick<Programme, "verification" | "verification_strength" | "verification_basis">): { label: string; tone: string; hint: string } {
+  const v = VERIFICATION[p.verification] ?? { label: p.verification, tone: "seen", hint: "unrecognised" };
+  if (p.verification !== "project_announced") return v;
+  const confirmed = p.verification_strength === "confirmed";
+  return { label: `Announced by project (${confirmed ? "confirmed" : "likely"})`, tone: confirmed ? "waiting" : "queued",
+    hint: `${confirmed ? "Announced on the project's own account, linked to the programme by an official listing or an operator mapping." : "Announced on what is likely the project's own account (inferred from the post; not confirmed)."} Not confirmed on an official bounty platform by AgentSmith.${p.verification_basis ? ` ${p.verification_basis}` : ""}` };
+}
 export const STATUS: Record<string, { label: string; tone: string }> = {
   active: { label: "Active", tone: "ok" }, reported_active: { label: "Listed (community)", tone: "waiting" }, paused: { label: "Paused", tone: "stalled" }, closed: { label: "Closed", tone: "seen" },
   no_longer_listed: { label: "No longer listed", tone: "seen" }, unknown: { label: "Unknown", tone: "seen" }, requires_verification: { label: "Needs verification", tone: "flagged" },
@@ -85,7 +96,7 @@ const chip = (text: string, tone: string, title?: string) => h("span", { class: 
 const ext = (href: string, text: string) => h("a", { href, target: "_blank", rel: "noopener noreferrer nofollow" }, text);
 
 function card(p: Programme, open: (p: Programme) => void): HTMLElement {
-  const v = VERIFICATION[p.verification] ?? { label: p.verification, tone: "seen", hint: "unrecognised" };
+  const v = verificationOf(p);
   const s = STATUS[p.status] ?? { label: p.status, tone: "seen" };
   return h("article", { class: "bcard", tabindex: "0", role: "button", "aria-label": `${p.project}: details`, onclick: () => open(p), onkeydown: (e: Event) => { if ((e as KeyboardEvent).key === "Enter") open(p); } },
     h("div", { class: "bcard-top" },
@@ -98,7 +109,7 @@ function card(p: Programme, open: (p: Programme) => void): HTMLElement {
 }
 
 function detail(p: Programme, close: () => void): HTMLElement {
-  const v = VERIFICATION[p.verification] ?? { label: p.verification, tone: "seen", hint: "unrecognised" };
+  const v = verificationOf(p);
   const rows: Array<[string, Child]> = [
     ["Reward", p.max_reward === null ? "not stated by any source" : `up to ${money(p.max_reward, p.currency)}${p.reward_type ? ` (${p.reward_type.replace(/_/g, " ")})` : ""}${p.reward_source ? ` · stated by ${SOURCE_NAME[p.reward_source] ?? p.reward_source}` : ""}`],
     ["Status", `${(STATUS[p.status] ?? { label: p.status }).label}: ${p.status_basis}`],

@@ -1,7 +1,7 @@
 import { rscFlight } from "./adapters.js";
 import { canonicalFromUrl, nameKey, normaliseUrl, PLATFORM_HOSTS } from "./canonical.js";
 import { amountsIn } from "./money.js";
-import { emptyOpportunity, type ExtractedOpportunity, type PosterRole } from "./types.js";
+import { ATTRIBUTION_RULES, emptyOpportunity, type ExtractedOpportunity, type PosterRole } from "./types.js";
 
 /**
  * Deterministic extraction of bounty opportunities from free text (a web page, an X post or thread, a pasted roundup).
@@ -340,6 +340,7 @@ export function attributePost(doc: TextDocument, items: ExtractedOpportunity[]):
     o.posterRole = role;
     o.posterBasis = o === renamed || !name ? basis : `${basis}; this opportunity keeps the name written in the post`;
     if (suggested.length) o.suggestedLinks = suggested;
+    o.posterHandle = handle; o.attributionRules = ATTRIBUTION_RULES;
   }
 }
 const titleCaseLabel = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
