@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
@@ -13,6 +13,12 @@ import { fakeTools, SLITHER_FIXTURE, type FakeMode } from "./testing/fake-tools.
 
 const corpus = join(__dirname, "..", "..", "..", "..", "..", "eval", "dev", "contracts");
 const files = readdirSync(corpus).sort().map((n) => ({ path: `contracts/${n}`, content: readFileSync(join(corpus, n)) }));
+// A private TMPDIR for this file: other test files that run real tools in parallel create their own agentsmith-tool-* folders in the
+// shared tmpdir, which made the "working directory is always removed" count race. The runners create their folders under tmpdir(),
+// which reads TMPDIR at call time, so counting here still proves that THIS file's runs clean up after themselves.
+const sharedTmp = tmpdir(); const previousTmp = process.env["TMPDIR"];
+const privateTmp = mkdtempSync(join(sharedTmp, "tools-test-tmp-")); process.env["TMPDIR"] = privateTmp;
+afterAll(() => { if (previousTmp === undefined) delete process.env["TMPDIR"]; else process.env["TMPDIR"] = previousTmp; rmSync(privateTmp, { recursive: true, force: true }); });
 const toolDirs = () => readdirSync(tmpdir()).filter((n) => n.startsWith("agentsmith-tool-")).sort();
 const made: Array<() => void> = []; afterAll(() => made.forEach((c) => c()));
 const tools = (m: FakeMode = "ok") => { const t = fakeTools(m); made.push(t.cleanup); return t; };
