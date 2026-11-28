@@ -82,6 +82,11 @@ describe.skipIf(skipIntegration)("Operations API: the coordination view of a run
     expect(by.apex_shadow.result).toMatch(/^APEX shadow: unvalidated, not evidence: /); expect(by.apex_shadow.limitations[0]).toMatch(/never enters the leads, the evaluations, the dossier or the outcome counts/);
     expect(by.apex_shadow.limitations.some((l: string) => /fidelity gate abstained on/.test(l))).toBe(true);
     expect(by.challenge.limitations.some((l: string) => /same-family corroboration, never independent confirmation/.test(l))).toBe(true);
+    // results are the step outputs' own numbers; a number that is not recorded is never shown as a guess
+    expect(by.dossier.result).toMatch(new RegExp(`^${rec.dossier.investigations} investigations from ${rec.dossier.entries} hypotheses; content hash ${rec.dossier.content_sha256.slice(0, 12)}`));
+    expect(by.challenge.result).toMatch(/^\d+ specialist leads challenged, 3 Slither leads; evaluations recorded by the worker \(count not recorded in the step output\)/);
+    expect(by.slither.result).toMatch(/^slither@0\.11\.3: 3 leads recorded, 1 informational detections counted/);
+    for (const e of main.engines) expect(e.result, e.id).not.toMatch(/\?/);
     expect(by.dossier.limitations.every((l: string) => l.startsWith("recorded by the dossier: "))).toBe(true);
   });
 

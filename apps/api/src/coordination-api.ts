@@ -203,7 +203,7 @@ export async function runCoordination(pool: Pool, runId: string, opts: { env?: R
   if (!run) return null;
   const steps = (await pool.query<Row>(
     `SELECT id, step_key, status, attempt, input->>'scope' AS scope, completed_at, lease_owner, (status = 'running' AND lease_expires_at > now()) AS lease_live,
-            output - 'structural_map' - 'finding_payloads' - 'hypothesis_ids' - 'leads' - 'lead_keys' - 'manifest' AS output
+            (CASE WHEN jsonb_typeof(output->'leads') = 'array' THEN output - 'leads' ELSE output END) - 'structural_map' - 'finding_payloads' - 'hypothesis_ids' - 'lead_keys' - 'manifest' AS output
        FROM workflow_steps WHERE workflow_run_id = $1 ORDER BY sequence`, [runId])).rows;
   const step = (key: string) => steps.find((s) => s.step_key === key && (key !== SLITHER_STEP_KEY || s.scope === "repository_research"));
   const out = (key: string): Row => (step(key)?.status === "succeeded" ? step(key)!.output ?? {} : {});
@@ -251,7 +251,7 @@ export async function runCoordination(pool: Pool, runId: string, opts: { env?: R
   { const co = out(CHALLENGE_STEP_KEY); const s = runState(step(CHALLENGE_STEP_KEY)); const pm = co.protocol_model as Row | undefined;
     engines.push({ id: "challenge", label: "Challenge (execution validators)", step_key: CHALLENGE_STEP_KEY, in_run: !!step(CHALLENGE_STEP_KEY), ran: s.ran, ran_basis: s.basis,
       model: reads(CHALLENGE_STEP_KEY, co, pm ? `; ${pm.inputs_checked ?? "?"} sealed sources checked against the model's inputs before anything was executed (a mismatch refuses the stage); ${pm.leads_on_modelled_functions ?? "?"} of ${pm.leads ?? "?"} challenged leads name a function the model knows` : ""),
-      result: s.ran === "completed" ? `${co.leads ?? "?"} specialist leads challenged${co.slither ? `, ${co.slither.leads_challenged ?? 0} Slither leads` : ""}; ${co.evaluations_recorded ?? "not recorded"} evaluations recorded by the API${Array.isArray(co.unresolved) && co.unresolved.length ? `; ${co.unresolved.length} could not be turned back into a finding` : ""}` : s.ran.replace(/_/g, " "),
+      result: s.ran === "completed" ? `${co.leads ?? "?"} specialist leads challenged${co.slither ? `, ${co.slither.leads_challenged ?? 0} Slither leads` : ""}${typeof co.evaluations_recorded === "number" ? `; ${co.evaluations_recorded} evaluations recorded by the API` : "; evaluations recorded by the worker (count not recorded in the step output)"}${Array.isArray(co.unresolved) && co.unresolved.length ? `; ${co.unresolved.length} could not be turned back into a finding` : ""}` : s.ran.replace(/_/g, " "),
       limitations: [...capLimits("agentsmith-execution-validators"), "the validators share the specialists' parser family: their support is same-family corroboration, never independent confirmation"],
       basis: basisOf(co, CHALLENGE_STEP_KEY), source: "workflow_steps challenge_leads output" }); }
   { const d = out(DOSSIER_STEP_KEY); const s = runState(step(DOSSIER_STEP_KEY));

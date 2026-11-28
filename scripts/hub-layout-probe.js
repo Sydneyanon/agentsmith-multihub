@@ -30,7 +30,7 @@
   while (walker.nextNode()) {
     const node = walker.currentNode;
     const el = node.parentElement;
-    if (!node.nodeValue.trim() || !el || /^(SCRIPT|STYLE|TITLE|NOSCRIPT|OPTION)$/.test(el.tagName) || hiddenEl(el) || inScroller(el)) continue;
+    if (!node.nodeValue.trim() || !el || /^(SCRIPT|STYLE|TITLE|NOSCRIPT|OPTION)$/.test(el.tagName) || hiddenEl(el) || isScroller(el) || inScroller(el)) continue; // a scroll container's own text (a tall <pre>) is reached by scrolling, like its descendants' text
     const range = document.createRange();
     range.selectNodeContents(node);
     for (const r of range.getClientRects()) if (r.width > 0.5 && r.height > 0.5) lines.push({ el, node, r, text: node.nodeValue.trim().slice(0, 40) });
@@ -51,13 +51,19 @@
   }
 
   // two different pieces of text drawn on top of each other
+  // The same comparison of every pair as before; only its cost changed. Whether a line floats over the page is looked up once per
+  // element (it walks the ancestors' computed styles), and the rectangles are compared before that flag, so a long page with every
+  // list opened (thousands of lines) is checked in seconds, not minutes.
+  const overlayOf = new Map();
+  const floats = (el) => { let v = overlayOf.get(el); if (v === undefined) { v = overlays(el); overlayOf.set(el, v); } return v; };
   for (let i = 0; i < lines.length; i += 1) {
     for (let j = i + 1; j < lines.length; j += 1) {
       const a = lines[i], b = lines[j];
       if (a.node === b.node) continue;
-      if (overlays(a.el) !== overlays(b.el)) continue; // the fixed tab bar and sticky header float over content by design; the end of the page is checked separately
       const ox = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
       const oy = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+      if (!(ox > 3 && oy > 3)) continue;
+      if (floats(a.el) !== floats(b.el)) continue; // the fixed tab bar and sticky header float over content by design; the end of the page is checked separately
       if (ox > 3 && oy > 3) problems.push({ kind: "text-overlap", detail: describe(a.el) + ' "' + a.text + '" overlaps ' + describe(b.el) + ' "' + b.text + '"' });
     }
   }

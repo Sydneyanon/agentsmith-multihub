@@ -7,11 +7,14 @@
  * Checks, per viewport (375, 390, 430 phones, 820 and 1180 tablet, 1440 desktop) and per screen: no horizontal overflow, no
  * text outside the viewport, spilling out of its box or clipped, no two pieces of text overlapping, touch targets of at least
  * 44px, and, on phones, the tab bar left as `position: fixed`, pinned to the bottom and not covering the last content.
+ * The same checks run on a second database that holds REAL records of the C1-C3 demonstration (controlled fixtures), so that the
+ * coordination panels of the Operations view (shared model, engine consumption, investigations, dependencies, state labels) are
+ * measured with every list opened, on a completed run and on a run whose compiler stage abstained.
  * Also: no Content-Security-Policy violation during normal use, the policy really blocks injected inline script, inline styles and
  * eval, and the attack-surface map re-lays out on resize and rotation.
  */
 import { readFileSync } from "node:fs";
-import { launchBrowser, startDemo } from "./hub-demo.js";
+import { launchBrowser, startCoordinationDemo, startDemo } from "./hub-demo.js";
 
 const probe = readFileSync(new URL("./hub-layout-probe.js", import.meta.url), "utf8").replace(/^\/\/.*$/gm, "").trim();
 const VIEWPORTS: Array<[string, number, number, boolean]> = [
@@ -25,6 +28,8 @@ const expectThat = (ok: boolean, where: string, what: string) => { checks += 1; 
 
 async function main(): Promise<void> {
   const demo = await startDemo();
+  const coordination = await startCoordinationDemo();
+  const screens: Array<{ base: string; token: string; routes: Array<[string, string]> }> = [demo, coordination];
   const browser = await launchBrowser();
   try {
     // the policy header is what the browser enforces; assert it is the strict one
@@ -32,23 +37,25 @@ async function main(): Promise<void> {
     const csp = res.headers.get("content-security-policy") ?? "";
     expectThat(/default-src 'none'/.test(csp) && /script-src 'self'/.test(csp) && !/unsafe-inline|unsafe-eval/.test(csp), "csp-header", `unexpected policy: ${csp}`);
 
-    for (const [name, width, height, touch] of VIEWPORTS) {
+    for (const site of screens) for (const [name, width, height, touch] of VIEWPORTS) {
       const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, isMobile: touch && width < 800, hasTouch: touch, reducedMotion: "reduce" });
       await context.addInitScript((t) => {
         sessionStorage.setItem("agentsmith.hub.token", t);
         (window as unknown as { __csp: string[] }).__csp = [];
         document.addEventListener("securitypolicyviolation", (e) => (window as unknown as { __csp: string[] }).__csp.push(e.effectiveDirective), true);
-      }, demo.token);
+      }, site.token);
       const page = await context.newPage();
       const consoleCsp: string[] = [];
       page.on("console", (m) => { if (/Content Security Policy/i.test(m.text())) consoleCsp.push(m.text().slice(0, 160)); });
       page.on("pageerror", (e) => fail(`${name}`, `uncaught page error: ${e.message}`));
-      for (const [route, hash] of demo.routes) {
+      for (const [route, hash] of site.routes) {
         const where = `${name} ${route}`;
-        await page.goto(`${demo.base}/hub/${hash}`);
+        if (process.env.HUB_LAYOUT_VERBOSE) console.log(`${new Date().toISOString()} ${where}`);
+        await page.goto(`${site.base}/hub/${hash}`);
         await page.reload();
         await page.waitForSelector(".content .view, .content .home-grid", { timeout: 10_000 });
-        await page.waitForFunction(() => !document.querySelector(".state-loading"), undefined, { timeout: 10_000 });
+        await page.waitForFunction(() => !document.querySelector(".state-loading"), undefined, { timeout: 30_000 });
+        if (site !== demo) await page.waitForSelector(".coord-grid .coord-states-panel", { timeout: 30_000 }); // the coordination panels are what this screen is checked for
         // Expanded sections are what a reader sees after tapping, so they are checked too.
         await page.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; }));
         const problems = (await page.evaluate(`(${probe})(${JSON.stringify({ touch })})`)) as Array<{ kind: string; detail: string }>;
@@ -123,8 +130,9 @@ async function main(): Promise<void> {
   } finally {
     await browser.close();
     await demo.close();
+    await coordination.close();
   }
-  console.log(`hub layout check: ${checks} checks across ${VIEWPORTS.length} viewports x ${demo.routes.length} screens`);
+  console.log(`hub layout check: ${checks} checks across ${VIEWPORTS.length} viewports x ${demo.routes.length + coordination.routes.length} screens (${coordination.routes.length} on real records of the C1-C3 demonstration)`);
   if (failures.length) { console.error(`FAILED (${failures.length}):\n${failures.map((f) => `  - ${f}`).join("\n")}`); process.exit(1); }
   console.log("PASS");
 }
