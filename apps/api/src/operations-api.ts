@@ -17,6 +17,7 @@ import { redactWorkerTokens } from "./worker-tokens.js";
 import { APEX_SHADOW_LABEL, APEX_SHADOW_STEP_KEY } from "./apex/shadow-target.js";
 import { APEX_SHADOW_ACTION, apexShadowOfRun } from "./apex/shadow-record.js";
 import type { ShadowResult } from "./apex/shadow.js";
+import { runCoordination } from "./coordination-api.js";
 
 /**
  * The live operations dashboard (docs/research-runs/live-operations-dashboard-spec.md). Read-only, behind the operator token like every
@@ -650,7 +651,7 @@ export async function systemComponents(pool: Pool, opts: { env?: Record<string, 
 }
 
 // ------------------------------------------------------------------------------------------------------------------------- routes
-export function registerOperationsRoutes(app: FastifyInstance, pool: Pool | undefined, opts: { workerApiEnabled: boolean; githubVerifierConfigured: boolean | null }): void {
+export function registerOperationsRoutes(app: FastifyInstance, pool: Pool | undefined, opts: { workerApiEnabled: boolean; githubVerifierConfigured: boolean | null; dataKind?: string }): void {
   const guard = (reply: FastifyReply) => { if (pool) return pool; reply.code(503).send({ error: "database_not_configured" }); return null; };
   app.get("/v1/research/runs/:id/progress", async (request, reply) => {
     reply.header("cache-control", "no-store");
@@ -658,6 +659,15 @@ export function registerOperationsRoutes(app: FastifyInstance, pool: Pool | unde
     const params = z.object({ id: uuid }).safeParse(request.params);
     if (!params.success) return reply.code(400).send({ error: "invalid_id" });
     const r = await runProgress(db, params.data.id);
+    return r ?? reply.code(404).send({ error: "not_found" });
+  });
+  // development only: the shared protocol model, engine consumption, shared investigations, dependencies and state labels of one run
+  app.get("/v1/research/runs/:id/coordination", async (request, reply) => {
+    reply.header("cache-control", "no-store");
+    const db = guard(reply); if (!db) return;
+    const params = z.object({ id: uuid }).safeParse(request.params);
+    if (!params.success) return reply.code(400).send({ error: "invalid_id" });
+    const r = await runCoordination(db, params.data.id, { ...(opts.dataKind ? { dataKind: opts.dataKind } : {}) });
     return r ?? reply.code(404).send({ error: "not_found" });
   });
   app.get("/v1/research/timeline", async (request, reply) => {
