@@ -1309,3 +1309,33 @@ Screenshots of a local rehearsal on a disposable database: `docs/research-runs/s
 - `available` describes the API process, not a worker; a remote worker's environment is not reported to the hub.
 - Identity decisions and relationships are not queryable across runs without scanning step outputs.
 
+
+### 9.7 Open review findings
+
+An independent review of this hardening found the items below. H1, H2, H3, M1 to M7 are fixed (one commit each, with a regression
+test). These remain open and are recorded here only:
+
+- L1: a remapping can shadow a path that exists in the snapshot.
+- L2: fixed (b3eeb6d).
+- L3: fixed (b3eeb6d).
+- L4: fixed (b3eeb6d).
+- L5: silent drops: remappings beyond 500, duplicate remappings, `.gitmodules` sections without a path, duplicate submodule names.
+- L6: the dependency manifest digest does not cover every displayed field (for example snapshot_id, declared_url, repository, stored_bytes, reasons).
+- L7: the submodule URL parser accepts `#@`, `?@` and `\@` forms (the fetch still goes to github.com only).
+- L8: the total stored-size limit for dependencies is soft.
+- L9: some state labels are hardcoded (implemented, tested, APEX), not derived from records.
+- L10: the coordination GET is expensive and partly unbounded (it rebuilds the dossier on each request).
+- L11: the message is wrong when every `.sol` file is skipped.
+
+Reviewer notes, also open:
+
+- `lead_keys` in the Slither completion schema is `.passthrough()` (its keys are dropped and re-derived, but unknown fields are accepted).
+- A config file that is not UTF-8 gives a poor error.
+- The "starts no tool" check is weak.
+- The layout probe skips scroll containers.
+- Taking the latest evaluation per evaluator hides an earlier `contradicts` by the same evaluator.
+- M7 structural answer: the Worker API allow-list gives the apex_shadow step no operation that writes a hypothesis, a span or an
+  evaluation (pinned by a test). The database has no trigger that refuses such rows, so a direct-database writer is not prevented;
+  the dossier excludes them before computing and names them (`apex_excluded`).
+- M3: a `foundry.toml` with a `remappings` array is not counted as declaring dependencies when the run has no dependency stage
+  (only `.gitmodules`, `remappings.txt` and `package.json` are).
