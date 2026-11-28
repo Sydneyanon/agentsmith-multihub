@@ -174,7 +174,7 @@ describe.skipIf(skipIntegration)("C1-C3 demonstration, direct (db) mode", () => 
   it("C2 scheme 2: the shared investigation is merged by a recorded decision on the root-cause statement, not on file, function or detector", () => {
     const inv = rec.shared_hypothesis!;
     expect(inv.key_scheme).toBe(LEAD_KEY_SCHEMA); expect(inv.investigation_id).toBe(inv.lead_key);
-    expect(inv.identity).toMatchObject({ status: "resolved", contract_scope: "", mechanism: ["call:low-level-call:msg.sender@withdraw#0"], model_sha256: rec.shared_model.sha256, unresolved_reasons: [] });
+    expect(inv.identity).toMatchObject({ status: "resolved", contract_scope: "", mechanism: ["call:low-level-call:msg.sender@withdraw()#0"], model_sha256: rec.shared_model.sha256, unresolved_reasons: [] });
     // the two engines pointed at different lines of the same statement region; both pointers are recorded, neither is the identity
     expect(inv.identity.pointers.map((p) => p.file)).toEqual(["src/demo/SharedVault.sol", "src/demo/SharedVault.sol"]);
     expect(new Set(inv.identity.pointers.map((p) => p.line)).size).toBe(2);

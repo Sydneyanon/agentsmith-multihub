@@ -66,11 +66,11 @@ describe("lead identity, key scheme 2", () => {
   it("the anchor is semantic: class, contract, function and the root-cause statement; no path and no line is hashed", () => {
     const id = specialist(w, "reentrancy", "withdraw");
     expect(id.scheme).toBe(LEAD_KEY_SCHEMA);
-    expect(id.anchor).toEqual({ repository: REPO, class: "reentrancy", contract: "Vault", contract_scope: "", function: "withdraw", mechanism_status: "resolved", mechanism: ["call:low-level-call:msg.sender@withdraw#0"] });
+    expect(id.anchor).toEqual({ repository: REPO, class: "reentrancy", contract: "Vault", contract_scope: "", function: "withdraw()", mechanism_status: "resolved", mechanism: ["call:low-level-call:msg.sender@withdraw()#0"] }); // the function is its declaration: name and parameter types
     expect(id.lead_key).toBe(leadKey(id.anchor));
     expect(JSON.stringify(id.anchor)).not.toMatch(/src\/Vault\.sol|\.sol/);
     // the pointer, the affected state the rule names and what the anchor was resolved against are RECORDED beside the key
-    expect(id.facts).toEqual({ file: "src/Vault.sol", line: lineOf(w, "msg.sender.call{value: amount}"), mechanism_lines: [lineOf(w, "msg.sender.call{value: amount}")], written: ["balances"], unresolved_reason: null,
+    expect(id.facts).toEqual({ file: "src/Vault.sol", line: lineOf(w, "msg.sender.call{value: amount}"), mechanism_lines: [lineOf(w, "msg.sender.call{value: amount}")], written: ["balances"], unresolved_reason: null, pointer_source: "api_derived", ordinal_dependent: false,
       resolved_against: { model_sha256: w.model_sha256, repository: REPO, commit_sha: COMMIT, manifest_sha256: MANIFEST } });
   });
 
@@ -95,7 +95,7 @@ describe("lead identity, key scheme 2", () => {
     // three unchecked sends in sweep(): to a, to b, and to a again. The specialists report the first; another engine reports all three.
     const first = specialist(w, "unchecked-call", "sweep");
     const s = [0, 1, 2].map((n) => other(w, "unchecked-call", "sweep", [lineOf(w, ".send(1);", n)]));
-    expect(s.map((x) => x.anchor.mechanism[0])).toEqual(["call:send:a@sweep#0", "call:send:b@sweep#0", "call:send:a@sweep#1"]); // the same call twice is told apart by its ordinal in the function
+    expect(s.map((x) => x.anchor.mechanism[0])).toEqual(["call:send:a@sweep(addresspayable,addresspayable)#0", "call:send:b@sweep(addresspayable,addresspayable)#0", "call:send:a@sweep(addresspayable,addresspayable)#1"]); // the same call twice is told apart by its ordinal in the function
     expect(new Set(s.map((x) => x.lead_key)).size).toBe(3);
     expect(s[0]!.lead_key).toBe(first.lead_key);
     const v1 = leadKeyV1({ repository: REPO, class: "unchecked-call", file: "src/Vault.sol", contract: "Vault", function: "sweep" });
@@ -107,12 +107,12 @@ describe("lead identity, key scheme 2", () => {
     for (const rel of r.relationships) expect(rel).toMatchObject({ relationship: "related", rule: "same_function_same_class_different_mechanism" });
     const kept = r.decisions.filter((d) => d.decision === "kept_separate");
     expect(kept).toHaveLength(3);
-    expect(kept[0]).toMatchObject({ relationship: "related", facts: { contract: "Vault", function: "sweep", shared_statements: [] }, provenance: { resolver: "lead-identity-resolver/1", key_scheme: LEAD_KEY_SCHEMA, snapshot_id: "snap-1", commit_sha: COMMIT, model_sha256: w.model_sha256 } });
+    expect(kept[0]).toMatchObject({ relationship: "related", facts: { contract: "Vault", function: "sweep(addresspayable,addresspayable)", shared_statements: [] }, provenance: { resolver: "lead-identity-resolver/1", key_scheme: LEAD_KEY_SCHEMA, snapshot_id: "snap-1", commit_sha: COMMIT, model_sha256: w.model_sha256 } });
   });
 
   it("4. two similar issues in different functions are never merged, and no relationship is claimed", () => {
     const a = specialist(w, "reentrancy", "withdraw"); const b = specialist(w, "reentrancy", "claim");
-    expect(a.anchor.mechanism).toEqual(["call:low-level-call:msg.sender@withdraw#0"]); expect(b.anchor.mechanism).toEqual(["call:low-level-call:msg.sender@claim#0"]);
+    expect(a.anchor.mechanism).toEqual(["call:low-level-call:msg.sender@withdraw()#0"]); expect(b.anchor.mechanism).toEqual(["call:low-level-call:msg.sender@claim()#0"]);
     expect(a.lead_key).not.toBe(b.lead_key);
     const r = resolveIdentities([rec("h1", "solidity-structural-specialists@1", a), rec("h2", "solidity-structural-specialists@1", b)], SNAP);
     expect(r.groups).toHaveLength(2); expect(r.relationships).toEqual([]); expect(r.decisions).toEqual([]);
@@ -125,7 +125,7 @@ describe("lead identity, key scheme 2", () => {
     const r = resolveIdentities([rec("h-own", "solidity-structural-specialists@1", own), rec("h-b", "slither@0.11.3", b)], SNAP);
     expect(r.groups).toEqual([expect.objectContaining({ investigation_id: own.lead_key, lead_key: own.lead_key, status: "resolved", members: ["h-b", "h-own"] })]);
     expect(r.decisions).toEqual([expect.objectContaining({ decision: "merged", relationship: "same_issue", rule: "same_mechanism_anchor", hypothesis_ids: ["h-b", "h-own"],
-      facts: expect.objectContaining({ mechanism: ["call:low-level-call:msg.sender@withdraw#0"], members: [expect.objectContaining({ generator: "slither@0.11.3", written: ["balances", "totalHeld"] }), expect.objectContaining({ generator: "solidity-structural-specialists@1", written: ["balances"] })] }) })]);
+      facts: expect.objectContaining({ mechanism: ["call:low-level-call:msg.sender@withdraw()#0"], members: [expect.objectContaining({ generator: "slither@0.11.3", written: ["balances", "totalHeld"] }), expect.objectContaining({ generator: "solidity-structural-specialists@1", written: ["balances"] })] }) })]);
     // a pointer anywhere inside a statement that spans several lines resolves to that statement
     const multi = analyse(VAULT().replace('(bool ok, ) = msg.sender.call{value: amount}("");', "(bool ok, ) = msg.sender\n            .call{value: amount}(\n                \"\"\n            );"));
     const start = lineOf(multi, "(bool ok, ) = msg.sender");
@@ -161,8 +161,8 @@ describe("lead identity, key scheme 2", () => {
     const disjoint = other(w, "reentrancy", "withdraw", [call], ["rewards"]);
     expect(disjoint.lead_key).toBe(own.lead_key);
     const r2 = resolveIdentities([rec("h-own", "a@1", own), rec("h-dis", "b@1", disjoint)], SNAP);
-    expect(r2.groups.map((g) => [g.investigation_id, g.members])).toEqual([[own.lead_key, ["h-own"]], [`${own.lead_key}:split:1`, ["h-dis"]]]);
-    expect(r2.decisions).toEqual([expect.objectContaining({ decision: "split", relationship: "uncertain", rule: "same_statement_disjoint_state", facts: expect.objectContaining({ written_a: ["balances"], written_b: ["rewards"] }) })]);
+    expect(r2.groups.map((g) => [g.investigation_id, g.members])).toEqual([[own.lead_key, ["h-dis"]], [`${own.lead_key}:split:1`, ["h-own"]]]); // parts are ordered by hypothesis id, so the ids do not depend on the order the records arrive in
+    expect(r2.decisions).toEqual([expect.objectContaining({ decision: "split", relationship: "uncertain", rule: "same_statement_disjoint_state", facts: expect.objectContaining({ written_a: ["rewards"], written_b: ["balances"] }) })]);
   });
 
   it("a contract name declared in two files: the declaring file enters the anchor, and is said to", () => {
@@ -191,7 +191,7 @@ describe("lead identity, key scheme 2", () => {
 
 describe("lead identity across snapshots (continuityOf)", () => {
   const snap = (id: string, at: string, leads: LeadIdentity[], o: Partial<SnapshotKeys> = {}): SnapshotKeys => ({ snapshot_id: id, commit_sha: id.repeat(40).slice(0, 40), created_at: at, scheme2_steps: ["analyze_structure"],
-    scheme2: leads.map((l) => ({ lead_key: l.lead_key, anchor: l.anchor, file: l.facts.file, step_key: "analyze_structure" })), scheme1_keys: 0, ...o });
+    scheme2: leads.map((l) => ({ lead_key: l.lead_key, anchor: l.anchor, file: l.facts.file, step_key: "analyze_structure", ordinal_dependent: l.facts.ordinal_dependent })), scheme1_keys: 0, ...o });
   const v1 = analyse(VAULT()); const K = specialist(v1, "reentrancy", "withdraw");
 
   it("7. an issue that changes slightly is NOT continued: a new key, with the lead it may have come from marked `uncertain`", () => {
@@ -201,7 +201,7 @@ describe("lead identity across snapshots (continuityOf)", () => {
     const c = r.leads.find((l) => l.lead_key === changed.lead_key)!;
     expect(c.status).toBe("first_seen");
     expect(c.possibly_changed_from).toEqual([{ lead_key: K.lead_key, relationship: "uncertain", rule: "same_function_and_class_changed_mechanism", reason: expect.stringMatching(/not established, so the two are not joined/),
-      removed_tokens: ["call:low-level-call:msg.sender@withdraw#0"], added_tokens: ["call:low-level-call:payable(msg.sender)@withdraw#0"] }]);
+      removed_tokens: ["call:low-level-call:msg.sender@withdraw()#0"], added_tokens: ["call:low-level-call:payable(msg.sender)@withdraw()#0"] }]);
     expect(r.disappeared.map((d) => d.lead_key)).toContain(K.lead_key);
     // the untouched lead of claim() simply continues
     expect(r.leads.find((l) => l.lead_key === specialist(v2, "reentrancy", "claim").lead_key)).toMatchObject({ status: "continuing", possibly_changed_from: [] });

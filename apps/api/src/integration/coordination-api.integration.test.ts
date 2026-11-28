@@ -113,7 +113,7 @@ describe.skipIf(skipIntegration)("Operations API: the coordination view of a run
     expect(v).toMatchObject({ available: true, key_scheme: "agentsmith-lead-key/2", resolver: "lead-identity-resolver/1", items_total: rec.dossier.investigations, decisions_total: rec.identity.decisions.length });
     expect(v.summary).toEqual(rec.investigation_summary);
     const shared = v.items.find((i: any) => i.investigation_id === rec.shared_hypothesis!.investigation_id);
-    expect(shared).toMatchObject({ lead_key: rec.shared_hypothesis!.lead_key, key_scheme: "agentsmith-lead-key/2", identity_status: "resolved", mechanism: ["call:low-level-call:msg.sender@withdraw#0"], analysis_families: ["agentsmith-solidity-parser", "slither-ir"], independent_generation: true, evaluation_status: "corroborated_same_family" });
+    expect(shared).toMatchObject({ lead_key: rec.shared_hypothesis!.lead_key, key_scheme: "agentsmith-lead-key/2", identity_status: "resolved", mechanism: ["call:low-level-call:msg.sender@withdraw()#0"], analysis_families: ["agentsmith-solidity-parser", "slither-ir"], independent_generation: true, evaluation_status: "corroborated_same_family" });
     expect(shared.engines.map((e: any) => [e.generator, e.analysis_family, e.produced_by_step])).toEqual([["solidity-structural-specialists@1", "agentsmith-solidity-parser", "analyze_structure"], ["slither@0.11.3", "slither-ir", "slither_scan"]]);
     expect(new Set(shared.engines.map((e: any) => e.hypothesis_id)).size).toBe(2); // two hypotheses, kept apart
     // evidence is one record per evaluation, attributed to the hypothesis it evaluates

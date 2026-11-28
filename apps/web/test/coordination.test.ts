@@ -17,7 +17,7 @@ const engine = (over: Partial<CoordEngine>): CoordEngine => ({ id: "structural_a
 const evidence = (over: Partial<CoordEvidence>): CoordEvidence => ({ hypothesis_id: "h1", generator: "solidity-structural-specialists@1", evaluator: "reentrancy-execution-validator@1", analysis_family: "agentsmith-solidity-parser", outcome: "supports", relation_to_generator: "same-family", relation_to_investigation: "same-family",
   label: "same-family corroboration (NOT independent)", rationale: "Executed model: the re-entrant call succeeded.", cited: [{ path: "src/Vault.sol", lines: "20-20" }], ...over });
 const investigation = (over: Partial<CoordInvestigation>): CoordInvestigation => ({ investigation_id: H("1"), lead_key: H("1"), key_scheme: "agentsmith-lead-key/2", identity_status: "resolved", anchor: { repository: "acme/vault", class: "reentrancy", file: "src/Vault.sol", contract: "Vault", function: "withdraw" },
-  mechanism: ["call:low-level-call:msg.sender@withdraw#0"], contract_scope: "", pointers: [{ file: "src/Vault.sol", line: 20, written: ["balances"] }, { file: "src/Vault.sol", line: 17, written: ["balances"] }],
+  mechanism: ["call:low-level-call:msg.sender@withdraw()#0"], contract_scope: "", pointers: [{ file: "src/Vault.sol", line: 20, written: ["balances"] }, { file: "src/Vault.sol", line: 17, written: ["balances"] }],
   engines: [{ hypothesis_id: "h1", generator: "solidity-structural-specialists@1", analysis_family: "agentsmith-solidity-parser", method: "structural-rules", produced_by_step: "analyze_structure", claim: "Vault.withdraw makes an external call before it updates balances.", cites: [{ path: "src/Vault.sol", lines: "20-20", role: "primary" }], claim_provenance: "api_derived" },
     { hypothesis_id: "h2", generator: "slither@0.11.3", analysis_family: "slither-ir", method: null, produced_by_step: "slither_scan", claim: "Slither reentrancy-eth in Vault.withdraw", cites: [{ path: "src/Vault.sol", lines: "17-22", role: "primary" }], claim_provenance: "worker_reported" }],
   analysis_families: ["agentsmith-solidity-parser", "slither-ir"], independent_generation: true,
@@ -101,7 +101,7 @@ describe("coordination panels: shared investigations", () => {
   it("shows the key and scheme, contributing engines and families, separate evidence records, status, decisions and uncertainty", () => {
     const el = investigationsCard(DOC()); el.querySelectorAll("details").forEach((d) => { d.open = true; });
     const inv = el.querySelector(`[data-investigation="${H("1")}"]`)!; const t = inv.textContent ?? "";
-    expect(t).toMatch(/Vault\.withdraw · reentrancy/); expect(t).toContain("agentsmith-lead-key/2"); expect(t).toContain(H("1").slice(0, 16)); expect(t).toContain("call:low-level-call:msg.sender@withdraw#0");
+    expect(t).toMatch(/Vault\.withdraw · reentrancy/); expect(t).toContain("agentsmith-lead-key/2"); expect(t).toContain(H("1").slice(0, 16)); expect(t).toContain("call:low-level-call:msg.sender@withdraw()#0");
     expect(t).toMatch(/src\/Vault\.sol:20 \(names balances\) · src\/Vault\.sol:17 \(names balances\) · pointers only, not the identity/);
     expect(t).toMatch(/solidity-structural-specialists@1 · family agentsmith-solidity-parser · step analyze_structure/); expect(t).toMatch(/slither@0\.11\.3 · family slither-ir · step slither_scan · claim worker reported/);
     expect(t).toMatch(/Supporting evidence \(separate records\) \(2\)/); expect(t).toMatch(/Contradicting evidence \(separate records\) \(0\)/);

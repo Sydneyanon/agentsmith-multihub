@@ -121,7 +121,7 @@ export async function processResearchSlitherScanStep(context: AnyAnalysisStepCon
       wall_ms: Date.now() - started,
       // C2: the lead key of each lead (the same derivation as the specialists'), so the same issue from both engines is ONE investigation
       ...(model.available ? { lead_key_scheme: LEAD_KEY_SCHEMA, lead_keys: leadKeysOf(new LeadSourceIndex(files.map((f) => ({ path: f.path, text: f.content.toString("utf8") })), model.doc, { model_sha256: model.sha256, repository: snap.repository, commit_sha: snap.commitSha, manifest_sha256: snap.manifestSha256 }),
-        rec.leads.map((l) => ({ id: l.hypothesisId, class: l.class, file: l.file, line: l.line, contract: l.contract, function: l.function, mechanismLines: l.mechanism_lines ?? [], written: l.written ?? [] }))) } : {}),
+        rec.leads.map((l) => ({ id: l.hypothesisId, class: l.class, file: l.file, line: l.line, contract: l.contract, function: l.function, mechanismLines: l.mechanism_lines ?? [], written: l.written ?? [], pointerSource: "worker_reported" as const }))) } : {}),
       ...protocolModel, ...dependencies, ...base,
     });
   });

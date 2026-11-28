@@ -595,7 +595,7 @@ async function slitherOutput(ctx: Ctx, out: Record<string, unknown>): Promise<Re
     const model = await readSharedModelOfRun(ctx.db, ctx.runId);
     if (model.available) {
       const ix = new LeadSourceIndex(await ctx.reads.snapshotSources(snap.snapshotId), model.doc, { model_sha256: model.sha256, repository: snap.repository, commit_sha: snap.commitSha, manifest_sha256: snap.manifestSha256 });
-      keys = { lead_key_scheme: LEAD_KEY_SCHEMA, lead_keys: leadKeysOf(ix, (out["leads"] as Array<{ hypothesisId: string; class: string; contract: string; function: string; file: string; line: number; mechanism_lines?: number[]; written?: string[] }>).map((l) => ({ id: l.hypothesisId, class: l.class, file: l.file, line: l.line, contract: l.contract, function: l.function, mechanismLines: l.mechanism_lines ?? [], written: l.written ?? [] }))) };
+      keys = { lead_key_scheme: LEAD_KEY_SCHEMA, lead_keys: leadKeysOf(ix, (out["leads"] as Array<{ hypothesisId: string; class: string; contract: string; function: string; file: string; line: number; mechanism_lines?: number[]; written?: string[] }>).map((l) => ({ id: l.hypothesisId, class: l.class, file: l.file, line: l.line, contract: l.contract, function: l.function, mechanismLines: l.mechanism_lines ?? [], written: l.written ?? [], pointerSource: "worker_reported" as const }))) };
     }
   }
   return { ...rest, ...keys, ...passive, reported_by: "worker" };

@@ -63,6 +63,11 @@ export type LeadAnchor = {
   repository: string; class: string; contract: string;
   /** "" unless the contract name is declared in more than one file of the snapshot; then the declaring file */
   contract_scope: string;
+  /**
+   * The function's DECLARATION identity: its name and its parameter types as written, e.g. `withdraw(uint256,address)`; "" for a
+   * contract-level lead; `name(?)` when the declaration could not be identified (the mechanism is then unresolved). Two overloads are two
+   * functions and never share a key.
+   */
   function: string;
   mechanism_status: "resolved" | "unresolved";
   /** sorted mechanism tokens; empty exactly when the mechanism is unresolved */
@@ -71,6 +76,13 @@ export type LeadAnchor = {
 /** Recorded beside the key, never hashed: where the producer pointed, what it named, and what the anchor was resolved against. */
 export type LeadFacts = {
   file: string; line: number; mechanism_lines: number[]; written: string[]; unresolved_reason: string | null;
+  /** who supplied the pointers: the API's own analysis of the sealed snapshot, or a worker (an external tool's output, taken as reported) */
+  pointer_source: "api_derived" | "worker_reported";
+  /**
+   * true when a mechanism statement has an identical twin in the same function: the key then depends on the statement's ORDINAL, which
+   * an insertion above it changes. Continuity across snapshots is never claimed for such a key.
+   */
+  ordinal_dependent: boolean;
   resolved_against: { model_sha256: string | null; repository: string; commit_sha: string; manifest_sha256: string };
 };
 export type LeadKeyEntryV2 = { hypothesis_id: string; lead_key: string; scheme: typeof LEAD_KEY_SCHEMA; anchor: LeadAnchor; facts: LeadFacts };
@@ -89,25 +101,70 @@ export type LeadLocator = {
   mechanismLines: readonly number[];
   /** state variables the producer names as affected */
   written: readonly string[];
+  /** default `api_derived`. A worker's pointers are checked to lie INSIDE the contract and function the lead names. */
+  pointerSource?: LeadFacts["pointer_source"];
 };
 
-const stripComments = (text: string): string => text.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " ")).replace(/\/\/.*$/gm, "");
-const DECL = /^\s*(?:function\s+([A-Za-z_$][\w$]*)|(constructor|fallback|receive)\b|modifier\s+([A-Za-z_$][\w$]*))/;
+/**
+ * The bounds a recorded entry must respect (the reader refuses anything larger). The WRITER enforces the same bounds: a part that is
+ * longer is replaced by a prefix and the sha256 of the whole, so two long values never collide and every recorded entry can be read back.
+ */
+export const IDENTITY_BOUNDS = { class: 100, contract: 300, function: 300, contract_scope: 1100, token: 800, tokens: 400, file: 1100, written: 300, written_count: 50, statement: 300, reason: 2000, pointers: 50 } as const;
+const sha = (s: string) => createHash("sha256").update(s, "utf8").digest("hex");
+export const bounded = (s: string, max: number): string => (s.length <= max ? s : `${s.slice(0, max - 80)}~sha256:${sha(s)}`);
+const boundedList = (xs: string[], max: number): string[] => (xs.length <= max ? xs : [...xs.slice(0, max - 1), `more:${xs.length - (max - 1)}~sha256:${sha(xs.slice(max - 1).join("\u0000"))}`]);
+
+/**
+ * One pass over a source text: `code` has comments blanked; `shape` has comments AND the contents of string literals blanked. Newlines
+ * and columns are kept. Statement boundaries and declarations are read from `shape`, so `//`, `;`, `{` or the words `contract X` inside a
+ * string or a comment are never mistaken for code.
+ */
+export function scanSource(text: string): { code: string; shape: string } {
+  let code = ""; let shape = ""; let i = 0; const n = text.length;
+  const blank = (c: string) => (c === "\n" || c === "\r" ? c : " ");
+  while (i < n) {
+    const c = text[i]!; const d = text[i + 1];
+    if (c === "/" && d === "/") { while (i < n && text[i] !== "\n") { code += " "; shape += " "; i += 1; } continue; }
+    if (c === "/" && d === "*") { const end = text.indexOf("*/", i + 2); const stop = end < 0 ? n : end + 2; for (; i < stop; i += 1) { code += blank(text[i]!); shape += blank(text[i]!); } continue; }
+    if (c === '"' || c === "'") {
+      code += c; shape += c; i += 1;
+      while (i < n && text[i] !== c && text[i] !== "\n") { if (text[i] === "\\" && i + 1 < n && text[i + 1] !== "\n") { code += text[i]! + text[i + 1]!; shape += "  "; i += 2; } else { code += text[i]!; shape += " "; i += 1; } }
+      if (i < n && text[i] === c) { code += c; shape += c; i += 1; }
+      continue;
+    }
+    code += c; shape += c; i += 1;
+  }
+  return { code, shape };
+}
+
+const DECL_RE = /\b(?:function\s+([A-Za-z_$][\w$]*)|(constructor|fallback|receive)(?=\s*\()|modifier\s+([A-Za-z_$][\w$]*))/g;
+const CONTRACT_RE = /\b(?:contract|library|interface)\s+([A-Za-z_$][\w$]*)[^{;]*\{/g;
+const LOCATION_WORDS = new Set(["memory", "calldata", "storage", "indexed"]);
+/** `uint256 amount, address payable to` -> `uint256,addresspayable`: the types as written, without names and data locations. */
+export function parameterTypes(list: string): string {
+  const parts: string[] = []; let depth = 0; let cur = "";
+  for (const ch of list) { if (ch === "(" || ch === "[") depth += 1; if (ch === ")" || ch === "]") depth -= 1; if (ch === "," && depth === 0) { parts.push(cur); cur = ""; } else cur += ch; }
+  if (cur.trim()) parts.push(cur);
+  return parts.map((p) => { const w = p.trim().split(/\s+/).filter((x) => x && !LOCATION_WORDS.has(x)); if (w.length > 1 && /^[A-Za-z_$][\w$]*$/.test(w[w.length - 1]!) && w[w.length - 1] !== "payable") w.pop(); return w.join(""); }).join(",");
+}
 const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+
+type Decl = { name: string; signature: string; contract: string; start: number; end: number };
+type Stmt = { start: number; end: number; text: string; decl: number; token: string[]; twin: boolean };
+type FileIndex = { lines: number; contracts: Array<{ name: string; start: number; end: number }>; decls: Decl[]; stmts: Stmt[]; stmtOfLine: Int32Array };
 
 /**
  * The sealed sources and the shared model's call facts, indexed for looking a statement up by a pointer. Text only: nothing is parsed
- * again and nothing is executed, so the API can derive keys itself for any producer (option D) at the cost of a few string scans.
+ * again and nothing is executed, so the API can derive keys itself for any producer (option D). Every file is indexed ONCE, in one pass
+ * (declarations, statements, ordinals); a pointer is then a constant-time lookup, however many leads point into the file.
  */
 export class LeadSourceIndex {
-  private readonly lines = new Map<string, string[]>();
+  private readonly texts = new Map<string, string>();
+  private readonly files = new Map<string, FileIndex>();
   private readonly declared = new Map<string, string[]>();
   private readonly calls = new Map<string, Array<{ line: number; kind: string; target: string }>>();
   constructor(sources: ReadonlyArray<{ path: string; text: string }>, model: SharedProtocolModel | null, readonly resolvedAgainst: LeadFacts["resolved_against"]) {
-    for (const s of sources) {
-      const clean = stripComments(s.text); this.lines.set(s.path, clean.split("\n"));
-      for (const m of clean.matchAll(/\b(?:contract|library|interface)\s+([A-Za-z_$][\w$]*)/g)) { const l = this.declared.get(m[1]!) ?? this.declared.set(m[1]!, []).get(m[1]!)!; if (!l.includes(s.path)) l.push(s.path); }
-    }
+    for (const s of sources) this.texts.set(s.path, s.text);
     const ext = model?.sections.external_dependencies;
     if (ext?.status === "computed") {
       const seen = new Set<string>();
@@ -118,35 +175,83 @@ export class LeadSourceIndex {
       }
       for (const l of this.calls.values()) l.sort((a, b) => a.line - b.line || cmp(a.kind, b.kind) || cmp(a.target, b.target));
     }
+    // which files declare which contract names: every file is indexed (once), so that a name declared twice is known to be ambiguous
+    for (const s of sources) for (const c of this.file(s.path)!.contracts) { const l = this.declared.get(c.name) ?? this.declared.set(c.name, []).get(c.name)!; if (!l.includes(s.path)) l.push(s.path); }
+  }
+  private file(path: string): FileIndex | null {
+    const have = this.files.get(path); if (have) return have;
+    const text = this.texts.get(path); if (text === undefined) return null;
+    const { code, shape } = scanSource(text);
+    const codeLines = code.split("\n"); const shapeLines = shape.split("\n");
+    const lineStarts: number[] = [0]; for (let i = 0; i < shape.length; i++) if (shape[i] === "\n") lineStarts.push(i + 1);
+    const lineAt = (offset: number): number => { let lo = 0, hi = lineStarts.length - 1; while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (lineStarts[mid]! <= offset) lo = mid; else hi = mid - 1; } return lo + 1; };
+    const closing = (open: number, a: string, b: string): number => { let depth = 0; for (let i = open; i < shape.length; i++) { if (shape[i] === a) depth += 1; else if (shape[i] === b) { depth -= 1; if (depth === 0) return i; } } return shape.length - 1; };
+    const contracts: FileIndex["contracts"] = [];
+    for (const m of shape.matchAll(CONTRACT_RE)) contracts.push({ name: m[1]!, start: lineAt(m.index), end: lineAt(closing(m.index + m[0].length - 1, "{", "}")) });
+    const contractAt = (line: number) => contracts.filter((c) => line >= c.start && line <= c.end).sort((a, b) => (a.end - a.start) - (b.end - b.start))[0]?.name ?? "";
+    const decls: Decl[] = []; const declLines = new Set<number>();
+    for (const m of shape.matchAll(DECL_RE)) {
+      const name = m[1] ?? m[2] ?? `modifier ${m[3]}`; const start = lineAt(m.index); let p = m.index + m[0].length; while (p < shape.length && /\s/.test(shape[p]!)) p += 1;
+      let params = ""; let after = p;
+      if (shape[p] === "(") { const close = closing(p, "(", ")"); params = parameterTypes(shape.slice(p + 1, close)); after = close + 1; }
+      // the body: the first `{` before a `;` (an interface or abstract declaration has none and ends at its `;`)
+      let q = after; while (q < shape.length && shape[q] !== "{" && shape[q] !== ";") q += 1;
+      const end = shape[q] === "{" ? lineAt(closing(q, "{", "}")) : lineAt(Math.min(q, shape.length - 1));
+      decls.push({ name, signature: `${name}(${params})`, contract: contractAt(start), start, end }); declLines.add(start);
+    }
+    const declAt = (line: number): number => { let best = -1; for (let i = 0; i < decls.length; i++) { const d = decls[i]!; if (line >= d.start && line <= d.end && (best < 0 || d.end - d.start < decls[best]!.end - decls[best]!.start)) best = i; } return best; };
+    // statements: from the line after the previous `;`, `{`, `}` (or blank line, or declaration header) to the line that ends it
+    const stmts: Stmt[] = []; const stmtOfLine = new Int32Array(codeLines.length + 2).fill(-1);
+    const closes = (s: string) => /[;{}]\s*$/.test(s);
+    let cur: { start: number; parts: string[] } | null = null;
+    const flush = (end: number) => { if (!cur) return; const text = bounded(cur.parts.join("").replace(/\s+/g, ""), IDENTITY_BOUNDS.statement); const idx = stmts.length; stmts.push({ start: cur.start, end, text, decl: declAt(cur.start), token: [], twin: false }); for (let l = cur.start; l <= end; l++) stmtOfLine[l] = idx; cur = null; };
+    for (let l = 1; l <= shapeLines.length; l++) {
+      const sl = shapeLines[l - 1]!;
+      if (!sl.trim()) { flush(l - 1); continue; }
+      cur ??= { start: l, parts: [] }; cur.parts.push(codeLines[l - 1] ?? "");
+      if (closes(sl) || declLines.has(l) || cur.parts.length >= 40) flush(l);
+    }
+    flush(shapeLines.length);
+    // tokens and ordinals, once: a call the shared model records inside the statement, or the statement's own text; the ordinal is the
+    // position among identical ones in the same declaration, and `twin` says that there is more than one
+    const fileCalls = this.calls.get(path) ?? [];
+    const callGroups = new Map<string, number[]>(); const stmtGroups = new Map<string, number[]>();
+    const callKey = (decl: number, c: { kind: string; target: string }) => `${decl}\u0000${c.kind}\u0000${c.target}`;
+    for (const c of fileCalls) { const k = callKey(declAt(c.line), c); (callGroups.get(k) ?? callGroups.set(k, []).get(k)!).push(c.line); }
+    for (const [i, s] of stmts.entries()) { const k = `${s.decl}\u0000${s.text}`; (stmtGroups.get(k) ?? stmtGroups.set(k, []).get(k)!).push(i); }
+    for (const [i, s] of stmts.entries()) {
+      const where = s.decl >= 0 ? decls[s.decl]!.signature : "";
+      const here = fileCalls.filter((c) => c.line >= s.start && c.line <= s.end && declAt(c.line) === s.decl);
+      if (here.length) {
+        for (const c of here) { const g = callGroups.get(callKey(s.decl, c))!; s.token.push(bounded(`call:${c.kind}:${c.target}@${where}#${g.filter((line) => line < c.line).length}`, IDENTITY_BOUNDS.token)); if (new Set(g).size > 1) s.twin = true; }
+      } else { const g = stmtGroups.get(`${s.decl}\u0000${s.text}`)!; s.token.push(bounded(`stmt:${s.text}@${where}#${g.indexOf(i)}`, IDENTITY_BOUNDS.token)); if (g.length > 1) s.twin = true; }
+    }
+    const ix: FileIndex = { lines: codeLines.length, contracts, decls, stmts, stmtOfLine };
+    this.files.set(path, ix); return ix;
   }
   declaringFiles(contract: string): string[] { return [...(this.declared.get(contract) ?? [])].sort(); }
-  /** The statement that holds `line`: from the line after the previous `;`, `{` or `}` to the line that ends it. */
-  statementAt(file: string, line: number): { start: number; end: number; text: string } | null {
-    const ls = this.lines.get(file); if (!ls || !Number.isInteger(line) || line < 1 || line > ls.length || !ls[line - 1]!.trim()) return null;
-    const closes = (s: string) => /[;{}]\s*$/.test(s);
-    let start = line; while (start > 1 && line - start < 40) { const prev = ls[start - 2]!; if (!prev.trim() || closes(prev) || DECL.test(prev)) break; start -= 1; }
-    let end = line; while (end < ls.length && end - line < 40 && !closes(ls[end - 1]!)) { if (!ls[end]!.trim()) break; end += 1; }
-    return { start, end, text: ls.slice(start - 1, end).join("").replace(/\s+/g, "").slice(0, 300) };
+  /** Every declaration of a function (or modifier) NAME inside a contract name, in the given file or in any file. */
+  declarations(contract: string, name: string, file?: string): Array<{ file: string; signature: string; contract: string; start: number; end: number }> {
+    const out: Array<{ file: string; signature: string; contract: string; start: number; end: number }> = [];
+    for (const path of file ? [file] : [...this.texts.keys()].sort()) for (const d of this.file(path)?.decls ?? []) if (d.name === name && (!contract || d.contract === contract)) out.push({ file: path, signature: d.signature, contract: d.contract, start: d.start, end: d.end });
+    return out;
   }
-  /** The function, constructor or modifier declaration that encloses `line` (by text), and the lines up to the next declaration. */
-  enclosing(file: string, line: number): { name: string; start: number; end: number } {
-    const ls = this.lines.get(file) ?? [];
-    let start = 1; let name = "";
-    for (let i = Math.min(line, ls.length); i >= 1; i--) { const m = DECL.exec(ls[i - 1]!); if (m) { start = i; name = m[1] ?? m[2] ?? `modifier ${m[3]}`; break; } }
-    let end = ls.length; for (let i = line + 1; i <= ls.length; i++) if (DECL.test(ls[i - 1]!)) { end = i - 1; break; }
-    return { name, start, end };
+  private stmt(file: string, line: number): { f: FileIndex; s: Stmt } | null {
+    const f = this.file(file); if (!f || !Number.isInteger(line) || line < 1 || line > f.lines) return null;
+    const i = f.stmtOfLine[line] ?? -1; return i < 0 ? null : { f, s: f.stmts[i]! };
+  }
+  /** The statement that holds `line`: from the line after the previous `;`, `{` or `}` to the line that ends it. */
+  statementAt(file: string, line: number): { start: number; end: number; text: string } | null { const x = this.stmt(file, line); return x ? { start: x.s.start, end: x.s.end, text: x.s.text } : null; }
+  /** The function, constructor or modifier declaration whose body holds `line`, with its parameter types and its contract; null at contract level. */
+  enclosing(file: string, line: number): { name: string; signature: string; contract: string; start: number; end: number } | null {
+    const f = this.file(file); if (!f) return null;
+    let best: Decl | null = null; for (const d of f.decls) if (line >= d.start && line <= d.end && (!best || d.end - d.start < best.end - best.start)) best = d;
+    return best ? { name: best.name, signature: best.signature, contract: best.contract, start: best.start, end: best.end } : null;
   }
   /** The mechanism tokens of the statement at a pointer; empty when the pointer names no statement of the sealed source. */
-  tokensAt(file: string, line: number): string[] {
-    const st = this.statementAt(file, line); if (!st) return [];
-    const fn = this.enclosing(file, st.start);
-    const inFn = (this.calls.get(file) ?? []).filter((c) => c.line >= fn.start && c.line <= fn.end);
-    const here = inFn.filter((c) => c.line >= st.start && c.line <= st.end);
-    if (here.length) return here.map((c) => `call:${c.kind}:${c.target}@${fn.name}#${inFn.filter((x) => x.kind === c.kind && x.target === c.target && x.line < c.line).length}`);
-    let n = 0;
-    for (let l = fn.start; l < st.start; l++) { const o = this.statementAt(file, l); if (o && o.start === l && o.text === st.text) n += 1; }
-    return [`stmt:${st.text}@${fn.name}#${n}`];
-  }
+  tokensAt(file: string, line: number): string[] { return this.stmt(file, line)?.s.token ?? []; }
+  /** Whether the statement at a pointer has an identical twin in its function (its token then depends on its ordinal). */
+  hasTwin(file: string, line: number): boolean { return this.stmt(file, line)?.s.twin ?? false; }
 }
 
 /** The identity of one lead under scheme 2: its anchor, its key and the recorded facts. Pure. */
@@ -154,6 +259,8 @@ export function identifyLead(ix: LeadSourceIndex, l: LeadLocator): LeadIdentity 
   const rawContract = l.contract.trim(); const contract = rawContract.replace(/@.*$/, "");
   const declared = ix.declaringFiles(contract);
   const file = l.file.trim().replace(/^\.\//, "");
+  const source = l.pointerSource ?? "api_derived";
+  const name = normaliseFunction(l.function);
   let contract_scope = ""; let unresolved: string | null = null;
   if (declared.length > 1) {
     const named = /@(.+)$/.exec(rawContract)?.[1];
@@ -161,19 +268,41 @@ export function identifyLead(ix: LeadSourceIndex, l: LeadLocator): LeadIdentity 
     else if (declared.includes(file)) contract_scope = file;
     else { contract_scope = "ambiguous"; unresolved = `the contract name ${contract} is declared in ${declared.length} files (${declared.slice(0, 4).join(", ")}) and the lead does not say which one it means`; }
   }
-  const lines = [...new Set(l.mechanismLines.filter((n) => Number.isInteger(n) && n > 0))].sort((a, b) => a - b).slice(0, 50);
-  const tokens = new Set<string>();
+  const lines = [...new Set(l.mechanismLines.filter((n) => Number.isInteger(n) && n > 0))].sort((a, b) => a - b).slice(0, IDENTITY_BOUNDS.pointers);
+  // ---- which DECLARATION the lead is in: the name alone does not say (overloads). The pointers do.
+  let fn = name;
+  if (name) {
+    const holding = new Set<string>();
+    for (const n of [l.line, ...lines]) { const d = ix.enclosing(file, n); if (d && d.name === name) holding.add(d.signature); }
+    const inContract = ix.declarations(contract, name, contract_scope && contract_scope !== "ambiguous" ? contract_scope : undefined);
+    const anywhere = inContract.length ? inContract : ix.declarations("", name);
+    const candidates = [...new Set(anywhere.map((d) => d.signature))];
+    if (holding.size === 1) fn = [...holding][0]!;
+    else if (holding.size > 1) { fn = `${name}(?)`; unresolved ??= `the lead's pointers lie in ${holding.size} different declarations of ${name} (${[...holding].sort().join(", ")})`; }
+    else if (candidates.length === 1) fn = candidates[0]!;
+    else { fn = `${name}(?)`; unresolved ??= candidates.length ? `${contract}.${name} has ${candidates.length} declarations (${candidates.sort().slice(0, 4).join(", ")}) and the lead's pointers do not say which one it means` : `no declaration of ${name} was found in the sealed snapshot`; }
+  }
+  const tokens = new Set<string>(); let twin = false;
   if (!unresolved) {
     if (!lines.length) unresolved = "the producer named a function, not a statement: no mechanism anchor is recorded for this lead";
     else {
-      for (const n of lines) for (const t of ix.tokensAt(file, n)) tokens.add(t);
-      if (!tokens.size) unresolved = `the cited line(s) ${lines.slice(0, 5).join(", ")} of ${file} hold no statement of the sealed snapshot`;
+      for (const n of lines) {
+        if (source === "worker_reported") {
+          // a worker may point anywhere in the sealed snapshot, but it may not LABEL the place: the statement must lie in the function it names
+          const d = ix.enclosing(file, n);
+          if (!d || d.name !== name || d.signature !== fn || (d.contract !== contract && d.contract !== "")) { unresolved = `the worker's pointer ${file}:${n} does not lie inside ${contract}.${fn}${d ? ` (it lies in ${d.contract}.${d.signature})` : " (it lies in no function)"}`; break; }
+        }
+        for (const t of ix.tokensAt(file, n)) tokens.add(t);
+        if (ix.hasTwin(file, n)) twin = true;
+      }
+      if (!unresolved && !tokens.size) unresolved = `the cited line(s) ${lines.slice(0, 5).join(", ")} of ${file} hold no statement of the sealed snapshot`;
     }
   }
-  const anchor: LeadAnchor = { repository: ix.resolvedAgainst.repository.trim().toLowerCase(), class: l.class.trim().toLowerCase(), contract, contract_scope, function: normaliseFunction(l.function),
-    mechanism_status: unresolved ? "unresolved" : "resolved", mechanism: unresolved ? [] : [...tokens].sort() };
+  const written = boundedList([...new Set(l.written.map((w) => w.trim()).filter(Boolean))].sort().map((w) => bounded(w, IDENTITY_BOUNDS.written)), IDENTITY_BOUNDS.written_count);
+  const anchor: LeadAnchor = { repository: ix.resolvedAgainst.repository.trim().toLowerCase(), class: bounded(l.class.trim().toLowerCase(), IDENTITY_BOUNDS.class), contract: bounded(contract, IDENTITY_BOUNDS.contract), contract_scope: bounded(contract_scope, IDENTITY_BOUNDS.contract_scope),
+    function: bounded(fn, IDENTITY_BOUNDS.function), mechanism_status: unresolved ? "unresolved" : "resolved", mechanism: unresolved ? [] : boundedList([...tokens].sort(), IDENTITY_BOUNDS.tokens) };
   return { lead_key: leadKey(anchor), scheme: LEAD_KEY_SCHEMA, anchor,
-    facts: { file, line: l.line, mechanism_lines: lines, written: [...new Set(l.written.map((w) => w.trim()).filter(Boolean))].sort().slice(0, 50), unresolved_reason: unresolved, resolved_against: ix.resolvedAgainst } };
+    facts: { file: bounded(file, IDENTITY_BOUNDS.file), line: l.line, mechanism_lines: lines, written, unresolved_reason: unresolved ? unresolved.slice(0, IDENTITY_BOUNDS.reason) : null, pointer_source: source, ordinal_dependent: !unresolved && twin, resolved_against: ix.resolvedAgainst } };
 }
 const byKeyThenId = (a: LeadKeyEntryV2, b: LeadKeyEntryV2) => cmp(a.lead_key, b.lead_key) || cmp(a.hypothesis_id, b.hypothesis_id);
 /** How a producing step records its lead keys: one entry per hypothesis, ordered by key (so the record does not depend on the order of ids). */
@@ -184,7 +313,7 @@ export const sortLeadKeys = (entries: LeadKeyEntryV2[]): LeadKeyEntryV2[] => [..
 // ------------------------------------------------------------------------------------------------------------ resolution (pure)
 export type IdentityRelationship = "same_issue" | "related" | "uncertain";
 export type IdentityRule =
-  | "same_mechanism_anchor" | "same_statement_disjoint_state" | "same_function_same_class_different_mechanism" | "same_statement_different_class"
+  | "same_mechanism_anchor" | "same_statement_disjoint_state" | "same_statement_state_not_named" | "same_function_same_class_different_mechanism" | "same_statement_different_class"
   | "overlapping_mechanism" | "mechanism_not_recorded" | "legacy_key_scheme_1" | "no_key_recorded" | "unknown_key_scheme";
 export type IdentityDecision = {
   decision: "merged" | "kept_separate" | "split" | "unresolved" | "legacy" | "unkeyed";
@@ -252,15 +381,23 @@ export function resolveIdentities(records: readonly IdentityRecord[], snapshot: 
   const byKey = new Map<string, V2[]>();
   for (const r of v2) if (r.anchor.mechanism_status === "resolved") (byKey.get(r.lead_key) ?? byKey.set(r.lead_key, []).get(r.lead_key)!).push(r);
   for (const [key, ms] of [...byKey.entries()].sort(([a], [b]) => cmp(a, b))) {
-    // affected state: members are compatible when one names none, or they share at least one variable
+    // Affected state. Leads that NAME variables are grouped by overlap. A lead that names none is compatible with any one group, so it
+    // joins the group when there is exactly one; when the named leads were SPLIT, it must not bridge them back together: the leads that
+    // name no state then form their own investigation, `uncertain` against each split group.
+    const named = ms.filter((m) => m.facts.written.length > 0); const silent = ms.filter((m) => m.facts.written.length === 0);
     const comp: V2[][] = [];
-    for (const m of ms) {
-      const fits = comp.filter((c) => c.some((x) => !x.facts.written.length || !m.facts.written.length || x.facts.written.some((w) => m.facts.written.includes(w))));
+    for (const m of named) {
+      const fits = comp.filter((c) => c.some((x) => x.facts.written.some((w) => m.facts.written.includes(w))));
       if (!fits.length) comp.push([m]);
       else { fits[0]!.push(m); for (const other of fits.slice(1)) { fits[0]!.push(...other); comp.splice(comp.indexOf(other), 1); } }
     }
-    const ids = comp.map((_, i) => (i === 0 ? key : `${key}:split:${i}`));
-    comp.forEach((c, i) => {
+    const silentApart = comp.length > 1 && silent.length > 0;
+    if (comp.length <= 1) { if (comp.length) comp[0]!.push(...silent); else if (silent.length) comp.push([...silent]); }
+    for (const c of comp) c.sort((x, y) => cmp(x.hypothesis_id, y.hypothesis_id));
+    comp.sort((x, y) => cmp(x[0]!.hypothesis_id, y[0]!.hypothesis_id)); // the same records give the same ids, in whatever order they arrive
+    const parts: Array<{ members: V2[]; silent: boolean }> = [...comp.map((c) => ({ members: c, silent: false })), ...(silentApart ? [{ members: [...silent].sort((x, y) => cmp(x.hypothesis_id, y.hypothesis_id)), silent: true }] : [])];
+    const ids = parts.map((_, i) => (i === 0 ? key : `${key}:split:${i}`));
+    parts.forEach(({ members: c }, i) => {
       groups.push({ investigation_id: ids[i]!, lead_key: key, key_scheme: LEAD_KEY_SCHEMA, members: c.map((m) => m.hypothesis_id), status: "resolved", anchor: c[0]!.anchor, anchor_v1: null, facts: c.map((m) => m.facts) });
       if (c.length > 1) decisions.push({ decision: "merged", relationship: "same_issue", rule: "same_mechanism_anchor",
         reason: "the leads have the same class, contract and function and point at the same root-cause statement (equal mechanism anchor); their affected state is compatible. They are ONE investigation; each hypothesis and its evidence stays separate.",
@@ -268,11 +405,14 @@ export function resolveIdentities(records: readonly IdentityRecord[], snapshot: 
         facts: { mechanism: c[0]!.anchor.mechanism, class: c[0]!.anchor.class, contract: c[0]!.anchor.contract, function: c[0]!.anchor.function, members: c.map((m) => ({ hypothesis_id: m.hypothesis_id, generator: m.generator, pointer: `${m.facts.file}:${m.facts.line}`, written: m.facts.written })) },
         provenance: prov(LEAD_KEY_SCHEMA, model(c[0]!)) });
     });
-    for (let i = 1; i < comp.length; i++) {
-      const reason = "the leads point at the same root-cause statement, but the producers name affected state variables with nothing in common. Whether they are one issue is not established, so they are kept as separate investigations.";
-      relationships.push({ a: ids[0]!, b: ids[i]!, relationship: "uncertain", rule: "same_statement_disjoint_state", reason });
-      decisions.push({ decision: "split", relationship: "uncertain", rule: "same_statement_disjoint_state", reason, investigations: [ids[0]!, ids[i]!], hypothesis_ids: [...comp[0]!, ...comp[i]!].map((m) => m.hypothesis_id),
-        facts: { mechanism: comp[0]![0]!.anchor.mechanism, written_a: [...new Set(comp[0]!.flatMap((m) => m.facts.written))].sort(), written_b: [...new Set(comp[i]!.flatMap((m) => m.facts.written))].sort() }, provenance: prov(LEAD_KEY_SCHEMA, model(comp[0]![0]!)) });
+    for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) {
+      const quiet = parts[i]!.silent || parts[j]!.silent;
+      const rule: IdentityRule = quiet ? "same_statement_state_not_named" : "same_statement_disjoint_state";
+      const reason = quiet ? "the leads point at the same root-cause statement; other leads on that statement name affected state with nothing in common and were split, and this lead names none, so it cannot be said which of them it agrees with. It is kept apart from each."
+        : "the leads point at the same root-cause statement, but the producers name affected state variables with nothing in common. Whether they are one issue is not established, so they are kept as separate investigations.";
+      relationships.push({ a: ids[i]!, b: ids[j]!, relationship: "uncertain", rule, reason });
+      decisions.push({ decision: "split", relationship: "uncertain", rule, reason, investigations: [ids[i]!, ids[j]!], hypothesis_ids: [...parts[i]!.members, ...parts[j]!.members].map((m) => m.hypothesis_id),
+        facts: { mechanism: parts[0]!.members[0]!.anchor.mechanism, written_a: [...new Set(parts[i]!.members.flatMap((m) => m.facts.written))].sort(), written_b: [...new Set(parts[j]!.members.flatMap((m) => m.facts.written))].sort() }, provenance: prov(LEAD_KEY_SCHEMA, model(parts[0]!.members[0]!)) });
     }
   }
   // relationships between scheme-2 investigations that live in the same function
@@ -306,11 +446,17 @@ export type SnapshotKeys = {
   snapshot_id: string; commit_sha: string; created_at: string;
   /** the producing steps of the snapshot's run that recorded scheme-2 keys (a step that found nothing still records the scheme) */
   scheme2_steps: string[];
-  scheme2: Array<{ lead_key: string; anchor: LeadAnchor; file: string; step_key: string }>; scheme1_keys: number;
+  scheme2: Array<{ lead_key: string; anchor: LeadAnchor; file: string; step_key: string; /** the key depends on a statement's ordinal among identical statements */ ordinal_dependent: boolean }>; scheme1_keys: number;
 };
 export type Continuity = {
   lead_key: string;
-  status: "first_seen" | "continuing" | "reappeared";
+  /**
+   * `uncertain`: the key was recorded before, but it depends on a statement's ORDINAL among identical statements of its function (here
+   * or in the earlier snapshot). An identical statement inserted or removed above it gives the SAME key to ANOTHER statement, so the key
+   * alone cannot say that this is the same issue. Never reported as continuing.
+   */
+  status: "first_seen" | "continuing" | "reappeared" | "uncertain";
+  ordinal_dependent: boolean; note: string | null;
   first_seen: { snapshot_id: string; commit_sha: string };
   seen_in: Array<{ snapshot_id: string; commit_sha: string; file: string }>;
   /** snapshots recorded between two occurrences in which the key is absent */
@@ -348,7 +494,8 @@ export function continuityOf(history: readonly SnapshotKeys[], currentSnapshotId
     const first = occ[0] ?? cur;
     const afterFirst = occ.length ? comparable.slice(comparable.indexOf(occ[0]!)) : [];
     const absent = afterFirst.filter((s) => !s.scheme2.some((x) => x.lead_key === k.lead_key));
-    const status: Continuity["status"] = !occ.length ? "first_seen" : prev && prev.scheme2.some((x) => x.lead_key === k.lead_key) ? "continuing" : "reappeared";
+    const ordinal = k.ordinal_dependent || occ.some((s) => s.scheme2.some((x) => x.lead_key === k.lead_key && x.ordinal_dependent));
+    const status: Continuity["status"] = !occ.length ? "first_seen" : ordinal ? "uncertain" : prev && prev.scheme2.some((x) => x.lead_key === k.lead_key) ? "continuing" : "reappeared";
     const lastFile = occ.length ? occ.at(-1)!.scheme2.find((x) => x.lead_key === k.lead_key)!.file : null;
     const candidates: Continuity["possibly_changed_from"] = [];
     if (status === "first_seen" && prev) for (const p of prev.scheme2) {
@@ -361,7 +508,9 @@ export function continuityOf(history: readonly SnapshotKeys[], currentSnapshotId
         removed_tokens: removed, added_tokens: added });
     }
     leads.push({ lead_key: k.lead_key, status, first_seen: ref(first), seen_in: occ.map((s) => ({ ...ref(s), file: s.scheme2.find((x) => x.lead_key === k.lead_key)!.file })), absent_in: absent.map(ref),
-      moved_from: lastFile !== null && lastFile !== k.file ? lastFile : null, possibly_changed_from: candidates });
+      moved_from: lastFile !== null && lastFile !== k.file ? lastFile : null, possibly_changed_from: candidates, ordinal_dependent: ordinal,
+      note: status === "uncertain" ? "the same key was recorded before, but the key names an identical statement of its function by its ordinal: it cannot be told apart from an insertion or removal of such a statement above it, so this is NOT claimed to be the same issue"
+        : ordinal && status === "first_seen" ? "the key names an identical statement of its function by its ordinal; an earlier lead may have had another ordinal" : null });
   }
   const gone = new Map<string, ContinuityReport["disappeared"][number]>();
   if (prev) for (const p of prev.scheme2) if (!curKeys.has(p.lead_key) && !gone.has(p.lead_key)) { const ran = cur.scheme2_steps.includes(p.step_key); gone.set(p.lead_key, { lead_key: p.lead_key, anchor: p.anchor, last_seen: ref(prev), producing_step_ran_now: ran,
@@ -400,6 +549,12 @@ export type Investigation = {
   anchor: { repository: string; class: string; file: string | null; contract: string; function: string } | null;
   identity: {
     status: ResolvedGroup["status"]; contract_scope: string; mechanism: string[];
+    /** the function's declaration identity (name and parameter types); the display `anchor.function` is the name only */
+    function_signature: string;
+    /** true when any contributing lead's pointers were supplied by a worker (an external tool's output): checked to lie in the named function, but worker-reported */
+    worker_reported_pointers: boolean;
+    /** true when the key names a statement by its ordinal among identical statements of its function */
+    ordinal_dependent: boolean;
     /** where each contributing producer pointed, and the affected state it named (recorded, not hashed) */
     pointers: Array<{ file: string; line: number; written: string[] }>;
     unresolved_reasons: string[]; model_sha256: string | null;
@@ -425,11 +580,13 @@ const isStrs = (v: unknown, n: number, max: number): v is string[] => Array.isAr
 function parseV2(e: Record<string, unknown>): { anchor: LeadAnchor; facts: LeadFacts } | null {
   const a = e["anchor"] as Record<string, unknown> | undefined; const f = e["facts"] as Record<string, unknown> | undefined; const r = f?.["resolved_against"] as Record<string, unknown> | undefined;
   if (!a || !f || !r) return null;
-  if (!isStr(a["repository"], 300) || !isStr(a["class"], 100) || !isStr(a["contract"], 300) || !isStr(a["contract_scope"], 1100) || !isStr(a["function"], 300) || (a["mechanism_status"] !== "resolved" && a["mechanism_status"] !== "unresolved") || !isStrs(a["mechanism"], 400, 800)) return null;
-  if (!isStr(f["file"], 1100) || typeof f["line"] !== "number" || !Array.isArray(f["mechanism_lines"]) || !f["mechanism_lines"].every((n) => typeof n === "number") || !isStrs(f["written"], 60, 300) || !(f["unresolved_reason"] === null || isStr(f["unresolved_reason"], 2000))) return null;
+  const B = IDENTITY_BOUNDS;
+  if (!isStr(a["repository"], 300) || !isStr(a["class"], B.class) || !isStr(a["contract"], B.contract) || !isStr(a["contract_scope"], B.contract_scope) || !isStr(a["function"], B.function) || (a["mechanism_status"] !== "resolved" && a["mechanism_status"] !== "unresolved") || !isStrs(a["mechanism"], B.tokens, B.token)) return null;
+  if (!isStr(f["file"], B.file) || typeof f["line"] !== "number" || !Array.isArray(f["mechanism_lines"]) || f["mechanism_lines"].length > B.pointers || !f["mechanism_lines"].every((n) => typeof n === "number") || !isStrs(f["written"], B.written_count, B.written) || !(f["unresolved_reason"] === null || isStr(f["unresolved_reason"], B.reason))) return null;
+  if ((f["pointer_source"] !== "api_derived" && f["pointer_source"] !== "worker_reported") || typeof f["ordinal_dependent"] !== "boolean") return null;
   if (!(r["model_sha256"] === null || isStr(r["model_sha256"], 64)) || !isStr(r["repository"], 300) || !isStr(r["commit_sha"], 64) || !isStr(r["manifest_sha256"], 64)) return null;
   return { anchor: { repository: a["repository"], class: a["class"], contract: a["contract"], contract_scope: a["contract_scope"], function: a["function"], mechanism_status: a["mechanism_status"], mechanism: a["mechanism"] },
-    facts: { file: f["file"], line: f["line"], mechanism_lines: f["mechanism_lines"] as number[], written: f["written"], unresolved_reason: f["unresolved_reason"] as string | null,
+    facts: { file: f["file"], line: f["line"], mechanism_lines: f["mechanism_lines"] as number[], written: f["written"], unresolved_reason: f["unresolved_reason"] as string | null, pointer_source: f["pointer_source"], ordinal_dependent: f["ordinal_dependent"],
       resolved_against: { model_sha256: r["model_sha256"] as string | null, repository: r["repository"], commit_sha: r["commit_sha"], manifest_sha256: r["manifest_sha256"] } } };
 }
 
@@ -474,7 +631,11 @@ function identityRecord(h: { id: string; generator: string }, rec: Recorded | un
   if (leadKey(v2.anchor) !== key) refuse("which is not the key of its recorded anchor");
   if (v2.anchor.repository !== repository.trim().toLowerCase()) refuse("whose anchor names another repository");
   if ((v2.anchor.mechanism_status === "unresolved") !== (v2.anchor.mechanism.length === 0)) refuse("whose mechanism status contradicts its mechanism tokens");
-  if (rec.locus && (v2.anchor.class !== rec.locus.class.trim().toLowerCase() || v2.anchor.contract !== rec.locus.contract.trim().replace(/@.*$/, "") || v2.anchor.function !== normaliseFunction(rec.locus.function))) refuse("whose anchor does not describe the lead its step recorded");
+  // the anchor must describe the lead its step recorded: the same class and contract, and a declaration of the same function NAME
+  // (the anchor carries the parameter types too; parts longer than the bounds are compared as the writer bounded them)
+  const named = rec.locus ? bounded(normaliseFunction(rec.locus.function), IDENTITY_BOUNDS.function) : "";
+  if (rec.locus && (v2.anchor.class !== bounded(rec.locus.class.trim().toLowerCase(), IDENTITY_BOUNDS.class) || v2.anchor.contract !== bounded(rec.locus.contract.trim().replace(/@.*$/, ""), IDENTITY_BOUNDS.contract)
+    || !(named === "" ? v2.anchor.function === "" : v2.anchor.function === named || v2.anchor.function.startsWith(`${named}(`) || (named.includes("~sha256:") && v2.anchor.function.startsWith(named.slice(0, 200)))))) refuse("whose anchor does not describe the lead its step recorded");
   return { hypothesis_id: h.id, generator: h.generator, scheme: LEAD_KEY_SCHEMA, lead_key: key, anchor: v2.anchor, facts: v2.facts };
 }
 
@@ -548,11 +709,11 @@ export async function investigationsWithResolution(db: Pick<Pool, "query">, snap
     const assessment: Investigation["assessment"] = has("contradicts") ? "contradicted" : has("weakens") ? "weakened" : corroboration.cross_family ? "supported_cross_family" : corroboration.same_family ? "corroborated_same_family" : corroboration.unknown_family ? "supported_unknown_family" : "open";
     const generators = [...new Set(contributions.map((c) => c.generator))].sort();
     const relationships = res.relationships.filter((r) => r.a === g.investigation_id || r.b === g.investigation_id).map((r) => ({ with: r.a === g.investigation_id ? r.b : r.a, relationship: r.relationship, rule: r.rule, reason: r.reason }));
-    const anchor: Investigation["anchor"] = g.anchor ? { repository: g.anchor.repository, class: g.anchor.class, file: g.facts[0]?.file ?? null, contract: g.anchor.contract, function: g.anchor.function }
+    const anchor: Investigation["anchor"] = g.anchor ? { repository: g.anchor.repository, class: g.anchor.class, file: g.facts[0]?.file ?? null, contract: g.anchor.contract, function: normaliseFunction(g.anchor.function) }
       : g.anchor_v1 ? { repository: g.anchor_v1.repository, class: g.anchor_v1.class, file: g.anchor_v1.file, contract: g.anchor_v1.contract, function: g.anchor_v1.function } : null;
     out.push({
       investigation_id: g.investigation_id, lead_key: g.lead_key, key_scheme: g.key_scheme, keyed: g.status !== "unkeyed", anchor,
-      identity: { status: g.status, contract_scope: g.anchor?.contract_scope ?? "", mechanism: g.anchor?.mechanism ?? [], pointers: g.facts.map((f) => ({ file: f.file, line: f.line, written: f.written })),
+      identity: { status: g.status, contract_scope: g.anchor?.contract_scope ?? "", mechanism: g.anchor?.mechanism ?? [], function_signature: g.anchor?.function ?? "", worker_reported_pointers: g.facts.some((f) => f.pointer_source === "worker_reported"), ordinal_dependent: g.facts.some((f) => f.ordinal_dependent), pointers: g.facts.map((f) => ({ file: f.file, line: f.line, written: f.written })),
         unresolved_reasons: [...new Set(g.facts.map((f) => f.unresolved_reason).filter((x): x is string => !!x))], model_sha256: g.facts[0]?.resolved_against.model_sha256 ?? null },
       relationships, decisions: res.decisions.filter((d) => d.investigations.includes(g.investigation_id)),
       contributions, generators, generator_families: [...families].sort(), independent_generation: families.size >= 2, corroboration, contradictions, assessment,
@@ -618,7 +779,7 @@ export async function snapshotKeyHistory(db: Pick<Pool, "query">, repository: st
       if (e["scheme"] === undefined) { s.scheme1_keys += 1; continue; }
       if (e["scheme"] !== LEAD_KEY_SCHEMA) continue;
       const v2 = parseV2(e); if (!v2 || leadKey(v2.anchor) !== e["lead_key"]) continue; // an entry that fails its own check is not used for continuity
-      s.scheme2.push({ lead_key: e["lead_key"], anchor: v2.anchor, file: v2.facts.file, step_key: r.step_key });
+      s.scheme2.push({ lead_key: e["lead_key"], anchor: v2.anchor, file: v2.facts.file, step_key: r.step_key, ordinal_dependent: v2.facts.ordinal_dependent });
     }
   }
   return [...by.values()];
