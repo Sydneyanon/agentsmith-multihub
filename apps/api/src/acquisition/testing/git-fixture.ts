@@ -58,3 +58,26 @@ export function buildGitFixture(files: FixtureFile[], options: { owner?: string;
     throw error;
   }
 }
+
+/**
+ * LOCAL DEMONSTRATIONS ONLY: presents an EXISTING local clone at one pinned commit as a GitFixture, so the loopback GitHub stand-in serves
+ * that commit's real tree listing and real `git archive` bytes (real commit, tree and blob ids) to the production GitHubSource. Nothing is
+ * committed or changed in the clone; the commit must already be in it.
+ */
+export function gitFixtureFromClone(cloneDir: string, commit: string, options: { owner: string; repo: string }): GitFixture {
+  if (!/^[0-9a-f]{40}$/.test(commit)) throw new Error("the commit must be a full 40-hex commit id");
+  const git = (...args: string[]): Buffer => execFileSync("git", ["-c", "core.autocrlf=false", "-c", "core.fsmonitor=false", ...args], { cwd: cloneDir, env: ENV, maxBuffer: 512 * 1024 * 1024 });
+  const commitSha = git("rev-parse", "--verify", `${commit}^{commit}`).toString().trim();
+  if (commitSha !== commit) throw new Error(`the clone resolves ${commit} to ${commitSha}`);
+  const treeSha = git("rev-parse", `${commit}^{tree}`).toString().trim();
+  const prefix = `${options.owner}-${options.repo}-${commitSha.slice(0, 7)}`;
+  const tarball = git("archive", "--format=tar", `--prefix=${prefix}/`, commit);
+  const treeEntries: TreeEntry[] = [];
+  for (const record of git("ls-tree", "-r", "-t", "-z", "--long", commit).toString("utf8").split("\0")) {
+    if (!record) continue;
+    const tab = record.indexOf("\t");
+    const [mode, type, sha, size] = record.slice(0, tab).split(/\s+/);
+    treeEntries.push({ path: record.slice(tab + 1), mode: mode!, type: type as TreeEntry["type"], sha: sha!, ...(type === "blob" ? { size: Number(size) } : {}) });
+  }
+  return { owner: options.owner, repo: options.repo, commitSha, treeSha, prefix, tarGz: gzipSync(tarball), tarball, treeEntries, files: [], cleanup: () => undefined };
+}
