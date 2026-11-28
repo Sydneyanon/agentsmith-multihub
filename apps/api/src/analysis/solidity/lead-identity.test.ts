@@ -217,6 +217,16 @@ describe("lead identity across snapshots (continuityOf)", () => {
     expect(again.seen_in.map((s) => s.snapshot_id)).toEqual(["1"]);
   });
 
+  it("review M2: a key that names a statement by its ordinal is `uncertain` across snapshots, never `continuing`", () => {
+    const ord = (o: SnapshotKeys) => { for (const k of o.scheme2) if (k.lead_key === K.lead_key) k.ordinal_dependent = true; return o; };
+    for (const [first, second] of [[true, false], [false, true], [true, true]]) {
+      const a = snap("1", "2026-01-01T00:00:00Z", [K]); const b = snap("2", "2026-01-02T00:00:00Z", [K]);
+      const c = continuityOf([first ? ord(a) : a, second ? ord(b) : b], "2")!.leads.find((l) => l.lead_key === K.lead_key)!;
+      expect(c.status, `${first}/${second}`).toBe("uncertain"); expect(c.ordinal_dependent).toBe(true); expect(c.note).toMatch(/NOT claimed to be the same issue/);
+    }
+    expect(continuityOf([snap("1", "2026-01-01T00:00:00Z", [K]), snap("2", "2026-01-02T00:00:00Z", [K])], "2")!.leads.find((l) => l.lead_key === K.lead_key)!.status).toBe("continuing");
+  });
+
   it("is honest about what it cannot compare: scheme-1 snapshots, and an engine that did not run", () => {
     const legacy: SnapshotKeys = { snapshot_id: "0", commit_sha: "0".repeat(40), created_at: "2025-12-31T00:00:00Z", scheme2_steps: [], scheme2: [], scheme1_keys: 4 };
     const r = continuityOf([legacy, snap("1", "2026-01-01T00:00:00Z", [K])], "1")!;
