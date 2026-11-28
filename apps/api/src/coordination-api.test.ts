@@ -3,7 +3,7 @@ import type { DependencyManifest } from "./acquisition/dependencies.js";
 import type { Investigation } from "./analysis/solidity/lead-identity.js";
 import { computeStructuralAnalysis, type DossierEntry } from "./analysis/solidity/pipeline.js";
 import type { SharedProtocolModel } from "./analysis/solidity/shared-model.js";
-import { dependencyViews, investigationViews, sharedModelView, STATE_KEYS, STATE_RULES } from "./coordination-api.js";
+import { dependencyViews, independenceLabel, investigationViews, sharedModelView, STATE_KEYS, STATE_RULES } from "./coordination-api.js";
 
 /** The pure shaping behind GET /v1/research/runs/:id/coordination. The route itself is tested against a real database in integration/. */
 const SRC = `// SPDX-License-Identifier: MIT
@@ -123,5 +123,26 @@ describe("coordination view: dependencies and state rules", () => {
     expect([...STATE_KEYS]).toEqual(["implemented", "tested", "integrated", "available", "executed", "independently_validated", "production_deployed"]);
     for (const k of STATE_KEYS) expect(STATE_RULES[k].length, k).toBeGreaterThan(30);
     expect(STATE_RULES.independently_validated).toMatch(/Never implied by execution/); expect(STATE_RULES.tested).toMatch(/not recorded/);
+  });
+});
+
+describe("review H3: `independently validated` needs a SUPPORTING evaluation by another family, in this run", () => {
+  const c = (o: Partial<{ leads: number; supported: number; disputed: number; contradicted: number; same_family_only: number }>) => ({ leads: 0, supported: 0, disputed: 0, contradicted: 0, same_family_only: 0, ...o });
+  it("a lead contradicted by another analysis family never gives a yes; the outcomes are shown", () => {
+    const contradicted = independenceLabel("slither", c({ leads: 1, contradicted: 1 }));
+    expect(contradicted.value).toBe("no"); // was: yes, because a cross-family evaluation of ANY outcome was counted
+    expect(contradicted.evidence).toMatch(/of 1 lead\(s\) of slither in this run .*: 0 supported by another analysis family and not contradicted, 0 supported by another family but also contradicted, 1 contradicted/);
+    expect(contradicted.evidence).toMatch(/A contradiction is not validation/);
+    expect(independenceLabel("slither", c({ leads: 2, disputed: 1, same_family_only: 1 })).value).toBe("no"); // supported AND contradicted is a dispute, not a validation
+    expect(independenceLabel("slither", c({ leads: 3, same_family_only: 3 })).value).toBe("no");
+  });
+  it("a yes is only for leads supported by another family and not contradicted, and says that it is about those leads", () => {
+    const yes = independenceLabel("slither", c({ leads: 3, supported: 1, contradicted: 1 }));
+    expect(yes.value).toBe("yes"); expect(yes.evidence).toMatch(/1 supported by another analysis family and not contradicted, 0 supported by another family but also contradicted, 1 contradicted, 0 with same-family corroboration only, 1 with neither/);
+    expect(yes.evidence).toMatch(/The yes is for the 1 supported lead\(s\) only: it does not validate the engine in general, and support is not confirmation/);
+  });
+  it("an engine with no lead in this run reads not recorded, whatever other runs of the database hold", () => {
+    expect(independenceLabel("slither", null)).toEqual({ value: "not_recorded", evidence: "slither has no lead in this run, so nothing of it was evaluated here" });
+    expect(independenceLabel("slither", c({})).value).toBe("not_recorded");
   });
 });

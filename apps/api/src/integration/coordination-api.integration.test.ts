@@ -187,12 +187,22 @@ describe.skipIf(skipIntegration)("Operations API: the coordination view of a run
     for (const id of ["shared_model", "structural_analysis", "slither", "dependency_acquisition"]) expect(L(id, "available").value, id).toBe("no");
     expect(L("apex_shadow", "available").value).toBe("not_applicable");
     // independently validated: only where another analysis family evaluated the engine's leads; never implied by execution
-    expect(L("structural_analysis", "independently_validated")).toMatchObject({ value: "no", evidence: expect.stringMatching(/none by another analysis family \(same-family corroboration is not independent validation\)/) });
-    expect(L("slither", "independently_validated")).toMatchObject({ value: "yes", evidence: expect.stringMatching(/That validates those leads, not the engine in general/) });
+    expect(L("structural_analysis", "independently_validated")).toMatchObject({ value: "no", evidence: expect.stringMatching(/0 supported by another analysis family and not contradicted.*same-family corroboration is not independent/) });
+    // Slither: the label is counted from the 0016 view for THIS run: leads another family SUPPORTS and nobody contradicts. The outcomes
+    // are shown beside it (review H3: a cross-family evaluation of any outcome, database-wide, used to give a yes).
+    const sl = L("slither", "independently_validated");
+    const slRows = (await db.ownerPool.query<{ s: boolean; c: number }>("SELECT i.independently_supported AS s, i.contradicts AS c FROM hypotheses h JOIN hypothesis_independence i ON i.hypothesis_id = h.id WHERE h.workflow_run_id = $1 AND h.generator_id = 'slither'", [rec.run.id])).rows;
+    const supported = slRows.filter((r) => r.s && r.c === 0).length; const disputed = slRows.filter((r) => r.s && r.c > 0).length; const contradicted = slRows.filter((r) => !r.s && r.c > 0).length;
+    expect(slRows).toHaveLength(3); expect(supported).toBeGreaterThan(0);
+    expect(sl.value).toBe("yes"); expect(sl.evidence.startsWith(`of 3 lead(s) of slither in this run (latest evaluation per evaluator): ${supported} supported by another analysis family and not contradicted, ${disputed} supported by another family but also contradicted, ${contradicted} contradicted`)).toBe(true);
+    expect(sl.evidence).toContain(`The yes is for the ${supported} supported lead(s) only`);
     expect(L("apex_shadow", "independently_validated").value).toBe("no"); expect(L("dossier", "independently_validated").value).toBe("not_recorded"); expect(L("shared_model", "independently_validated").value).toBe("not_recorded");
     // a run in which a stage is absent still tells the truth about that stage in this database, and about this run
     const q = (await get(`/v1/research/runs/${queuedRunId}/coordination`)).json.states;
     const Lq = (id: string, k: string) => q.components.find((c: any) => c.id === id).labels[k];
+    // scoped to the run: Slither has supported leads elsewhere in this database, and this run has none (review H3: the count was database-wide)
+    expect(Lq("slither", "independently_validated")).toEqual({ value: "not_recorded", evidence: "slither has no lead in this run, so nothing of it was evaluated here" });
+    expect(Lq("structural_analysis", "independently_validated").value).toBe("not_recorded");
     expect(Lq("shared_model", "executed").value).toBe("no"); expect(Lq("lead_identity", "executed").value).toBe("no"); expect(Lq("structural_analysis", "executed").evidence).toMatch(/queued in this run$/);
   });
 

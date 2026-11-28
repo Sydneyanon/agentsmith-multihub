@@ -196,6 +196,20 @@ export const STATE_RULES: Record<StateKey, string> = {
   production_deployed: "the label of the API process answering this request (HUB_DATA_KIND); only a process labelled production says yes",
 };
 
+/** Per generator, in ONE run: its leads by what the latest evaluations of other analysis families say (0016 `hypothesis_independence`). */
+export type IndependenceCounts = { leads: number; /** supported by another family, not contradicted */ supported: number; /** supported by another family AND contradicted */ disputed: number; /** contradicted, with no support from another family */ contradicted: number; same_family_only: number };
+/**
+ * `independently validated` for a lead-producing engine. YES needs at least one lead of this run that another analysis family SUPPORTS
+ * and nobody contradicts. A contradiction, a dispute, same-family corroboration or an evaluation of any other outcome never gives a yes.
+ * The outcomes are always shown, and a yes is about those leads, not about the engine in general.
+ */
+export function independenceLabel(generatorId: string, c: IndependenceCounts | null): StateLabel {
+  if (!c || c.leads === 0) return { value: "not_recorded", evidence: `${generatorId} has no lead in this run, so nothing of it was evaluated here` };
+  const outcomes = `of ${c.leads} lead(s) of ${generatorId} in this run (latest evaluation per evaluator): ${c.supported} supported by another analysis family and not contradicted, ${c.disputed} supported by another family but also contradicted, ${c.contradicted} contradicted, ${c.same_family_only} with same-family corroboration only, ${c.leads - c.supported - c.disputed - c.contradicted - c.same_family_only} with neither`;
+  return c.supported > 0 ? { value: "yes", evidence: `${outcomes}. The yes is for the ${c.supported} supported lead(s) only: it does not validate the engine in general, and support is not confirmation` }
+    : { value: "no", evidence: `${outcomes}. A contradiction is not validation, and same-family corroboration is not independent` };
+}
+
 // ------------------------------------------------------------------------------------------------------------ the document
 export async function runCoordination(pool: Pool, runId: string, opts: { env?: Record<string, string | undefined>; dataKind?: string } = {}): Promise<Record<string, unknown> | null> {
   const env = opts.env ?? process.env; const dataKind = opts.dataKind ?? "unlabelled";
@@ -327,10 +341,15 @@ export async function runCoordination(pool: Pool, runId: string, opts: { env?: R
   const withModel = (await pool.query<Row>("SELECT count(*)::int AS n FROM workflow_steps WHERE step_key = $1 AND status = 'succeeded' AND output ? 'shared_model_sha256'", [ANALYZE_STEP_KEY])).rows[0]!.n as number;
   const withKeys = (await pool.query<Row>("SELECT count(*)::int AS n FROM workflow_steps WHERE status = 'succeeded' AND output->>'lead_key_scheme' IS NOT NULL")).rows[0]!.n as number;
   const hasIndependence = (await pool.query<{ t: string | null }>("SELECT to_regclass('public.evaluation_independence')::text AS t")).rows[0]?.t != null;
-  const cross = new Map<string, number>(); const evaluated = new Map<string, number>();
+  // Independent validation of an engine's leads: THIS RUN only, each lead by the latest evaluation of each evaluator (the 0016 view
+  // hypothesis_independence, whose `independently_supported` is a SUPPORTING evaluation by another analysis family). A contradiction by
+  // another family is the opposite of validation and can never produce a yes.
+  const independence = new Map<string, IndependenceCounts>();
   if (hasIndependence) for (const r of (await pool.query<Row>(
-    `SELECT h.generator_id, count(DISTINCT h.id) FILTER (WHERE x.relation = 'cross_family')::int AS cross_family, count(DISTINCT h.id)::int AS evaluated
-       FROM hypotheses h JOIN hypothesis_evaluations e ON e.hypothesis_id = h.id JOIN evaluation_independence x ON x.evaluation_id = e.id GROUP BY h.generator_id`)).rows) { cross.set(String(r.generator_id), Number(r.cross_family)); evaluated.set(String(r.generator_id), Number(r.evaluated)); }
+    `SELECT h.generator_id, count(*)::int AS leads,
+            count(*) FILTER (WHERE i.independently_supported AND i.contradicts = 0)::int AS supported, count(*) FILTER (WHERE i.independently_supported AND i.contradicts > 0)::int AS disputed,
+            count(*) FILTER (WHERE NOT i.independently_supported AND i.contradicts > 0)::int AS contradicted, count(*) FILTER (WHERE NOT i.independently_supported AND i.contradicts = 0 AND i.same_family_supports > 0)::int AS same_family_only
+       FROM hypotheses h JOIN hypothesis_independence i ON i.hypothesis_id = h.id WHERE h.workflow_run_id = $1 GROUP BY h.generator_id`, [runId])).rows) independence.set(String(r.generator_id), { leads: Number(r.leads), supported: Number(r.supported), disputed: Number(r.disputed), contradicted: Number(r.contradicted), same_family_only: Number(r.same_family_only) });
   const avail = availability(env); const cap = (id: string) => avail.find((a) => a.capability.id === id);
   const inThisRun = (key: string) => (step(key)?.status === "succeeded" ? "succeeded in this run" : step(key) ? `${step(key)!.status} in this run` : "not a stage of this run");
   const implemented = (key: string, capId: string | null): StateLabel => ({ value: "yes", evidence: `this build registers step key ${key}${capId ? (CAPABILITIES.some((c) => c.id === capId) ? `; capability ${capId} is declared in the registry` : `; no capability ${capId} in the registry`) : ""}` });
@@ -340,8 +359,7 @@ export async function runCoordination(pool: Pool, runId: string, opts: { env?: R
   const switchLabel = (name: string, on: boolean): StateLabel => ({ value: on ? "yes" : "no", evidence: `${name} is ${on ? "" : "not "}"true" in the API process environment (a worker's own environment decides what it claims)` });
   const validated = (generatorId: string | null): StateLabel => generatorId === null ? { value: "not_recorded", evidence: "no independent evaluation of this component is stored (its outputs are not leads that an evaluator of another family judges)" }
     : !hasIndependence ? { value: "not_recorded", evidence: "the independence view (migration 0016) is not applied in this database" }
-    : (cross.get(generatorId) ?? 0) > 0 ? { value: "yes", evidence: `${cross.get(generatorId)} lead(s) of ${generatorId} carry an evaluation by ANOTHER analysis family (evaluation_independence, relation cross_family; whatever its outcome), of ${evaluated.get(generatorId)} evaluated. That validates those leads, not the engine in general` }
-    : { value: "no", evidence: `${evaluated.get(generatorId) ?? 0} lead(s) of ${generatorId} are evaluated, none by another analysis family (same-family corroboration is not independent validation)` };
+    : independenceLabel(generatorId, independence.get(generatorId) ?? null);
   const deployed: StateLabel = dataKind === "production" ? { value: "yes", evidence: "the API process answering this request is labelled production (HUB_DATA_KIND)" } : { value: "no", evidence: `the API process answering this request is labelled "${dataKind}", not production` };
   const labels = (l: Omit<Record<StateKey, StateLabel>, "tested" | "production_deployed">): Record<StateKey, StateLabel> => ({ ...l, tested, production_deployed: deployed });
   const slitherCap = cap("slither");
