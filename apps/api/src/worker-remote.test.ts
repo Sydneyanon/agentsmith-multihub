@@ -183,3 +183,12 @@ describe("review M4: a Slither completion bounds the pointers the API looks up a
     expect(S.safeParse(body(Array.from({ length: 400 }, (_, i) => lead(i + 10, 50)))).success).toBe(true);
   });
 });
+
+describe("review M7 (structural check): what the APEX shadow step may call through the Worker API", () => {
+  it("no operation that writes a hypothesis, an evidence span or an evaluation is open to the apex_shadow step", () => {
+    const open = Object.entries(OPERATIONS).filter(([, op]) => op.stepKeys === "any" || op.stepKeys.includes("apex_shadow")).map(([k]) => k).sort();
+    // reads, lease bookkeeping, its own report, and `complete`, whose apex_shadow output is derived by the API from that report only
+    expect(open).toEqual(["claim", "complete", "fail", "heartbeat", "report_apex_shadow", "report_progress", "sealed_snapshot", "shared_protocol_model", "snapshot_sources"]);
+    for (const w of ["create_hypothesis", "create_evidence_span", "record_evaluation"]) expect(open, w).not.toContain(w);
+  });
+});

@@ -16,7 +16,7 @@ import { buildSharedModel, readSharedModelOfRun, resolveImports, sectionStatuses
 import { addExternalGap, DEPENDENCY_DECLARING_FILES, deriveCoverage, renderCoverageMarkdown, type AnalysisCoverage, type CoverageInputs, type ExternalToolCoverage } from "./coverage.js";
 import { dependencyManifestOfRun } from "../../acquisition/dependency-step.js";
 export type { AnalysisCoverage, ExternalToolCoverage } from "./coverage.js";
-import { identifyLead, investigationsWithResolution, LeadSourceIndex, summariseInvestigations, type Investigation, type InvestigationSummary, type LeadIdentity, type LeadLocator, type SnapshotIdentityResolution } from "./lead-identity.js";
+import { APEX_EVALUATION_SQL, APEX_HYPOTHESIS_SQL, identifyLead, investigationsWithResolution, LeadSourceIndex, summariseInvestigations, type Investigation, type InvestigationSummary, type LeadIdentity, type LeadLocator, type SnapshotIdentityResolution } from "./lead-identity.js";
 
 /**
  * Glue between the structural analysis and the durable research state (5.1): findings become evidence-linked hypotheses citing
@@ -357,6 +357,11 @@ export type Dossier = {
   /** C2: every identity decision of this snapshot (merged, kept separate, split, unresolved, legacy), with rule, facts and provenance */
   identity_resolution: SnapshotIdentityResolution;
   /** the official bounty scope recorded on the run (null for runs without one): its evidence, and how many leads fall in and out of it */
+  /**
+   * review M7: present ONLY when the APEX shadow wrote hypotheses or evaluations (an integrity problem: it must write none). They are
+   * excluded before anything above is computed; `status_tainted` names the hypotheses whose status (a database view) still counts one.
+   */
+  apex_excluded?: { hypotheses: number; evaluations: number; status_tainted: string[] };
   bounty_scope?: { programme: string; evidence: string; evidence_sha256: string; in_scope_files: number; in_scope_leads: number; out_of_scope_leads: number } | null;
 };
 
@@ -550,7 +555,13 @@ export async function buildDossier(pool: Pool, store: ResearchStore, snapshotId:
   // 0015 present: evaluation provenance and the API's GitHub verification are recorded (older schemas: everything is worker-reported)
   const keyed = (await pool.query<{ t: string | null }>("SELECT to_regclass('public.evaluation_provenance')::text AS t")).rows[0]?.t != null;
   const hs = (await pool.query<{ id: string; family: string; claim: string; rationale: string; required_checks: unknown; alternative_explanations: unknown; generator_kind: string; generator_id: string; generator_version: string }>(
-    "SELECT id, family, claim, rationale, required_checks, alternative_explanations, generator_kind, generator_id, generator_version FROM hypotheses WHERE snapshot_id = $1 ORDER BY claim COLLATE \"C\"", [snapshotId])).rows;
+    `SELECT id, family, claim, rationale, required_checks, alternative_explanations, generator_kind, generator_id, generator_version FROM hypotheses h WHERE h.snapshot_id = $1 AND NOT ${APEX_HYPOTHESIS_SQL("h")} ORDER BY claim COLLATE "C"`, [snapshotId])).rows;
+  // review M7: what the APEX shadow wrote is excluded above, before anything is computed; it is counted here. The status view of the
+  // database still counts an excluded evaluation, so the status of a hypothesis that carries one is named as tainted.
+  const apex = (await pool.query<{ hypotheses: number; evaluations: number; tainted: string[] | null }>(
+    `SELECT (SELECT count(*)::int FROM hypotheses h WHERE h.snapshot_id = $1 AND ${APEX_HYPOTHESIS_SQL("h")}) AS hypotheses,
+            (SELECT count(*)::int FROM hypothesis_evaluations e JOIN hypotheses h ON h.id = e.hypothesis_id WHERE h.snapshot_id = $1 AND ${APEX_EVALUATION_SQL("e")}) AS evaluations,
+            (SELECT array_agg(DISTINCT h.id::text ORDER BY h.id::text) FROM hypothesis_evaluations e JOIN hypotheses h ON h.id = e.hypothesis_id WHERE h.snapshot_id = $1 AND NOT ${APEX_HYPOTHESIS_SQL("h")} AND ${APEX_EVALUATION_SQL("e")}) AS tainted`, [snapshotId])).rows[0]!;
   const entries: DossierEntry[] = [];
   for (const h of hs) {
     const ev = (await pool.query<{ span_id: string; role: string }>("SELECT span_id, role FROM hypothesis_evidence WHERE hypothesis_id = $1 ORDER BY role, span_id", [h.id])).rows;
@@ -561,7 +572,7 @@ export async function buildDossier(pool: Pool, store: ResearchStore, snapshotId:
       evidence.push({ path: r.path, lines: `${r.lineStart}-${r.lineEnd}`, role: e.role, text: r.text.trim(), verified: true });
     }
     evidence.sort((a, b) => a.path.localeCompare(b.path) || a.lines.localeCompare(b.lines));
-    const evals = (await pool.query<{ id: string; evaluator_id: string; evaluator_version: string; outcome: string; rationale: string }>("SELECT id, evaluator_id, evaluator_version, outcome, rationale FROM hypothesis_evaluations WHERE hypothesis_id = $1 ORDER BY evaluator_id, created_at", [h.id])).rows;
+    const evals = (await pool.query<{ id: string; evaluator_id: string; evaluator_version: string; outcome: string; rationale: string }>(`SELECT e.id, e.evaluator_id, e.evaluator_version, e.outcome, e.rationale FROM hypothesis_evaluations e WHERE e.hypothesis_id = $1 AND NOT ${APEX_EVALUATION_SQL("e")} ORDER BY e.evaluator_id, e.created_at`, [h.id])).rows;
     // what each evaluation cites, re-resolved and re-verified like the hypothesis's own evidence (fail closed)
     const cited = new Map<string, Array<{ path: string; lines: string }>>();
     for (const e of evals) {
@@ -627,7 +638,8 @@ export async function buildDossier(pool: Pool, store: ResearchStore, snapshotId:
   // identity relationships (related, uncertain, split) are content too; hashed by what they say, never by run-specific ids
   if (identity_resolution.relationships.length) hashed.push(["identity_relationships", identity_resolution.decisions.filter((d) => d.decision === "kept_separate" || d.decision === "split").map((d) => [d.decision, d.relationship, d.rule, d.facts]).sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1))]);
   const content_sha256 = createHash("sha256").update(JSON.stringify(hashed)).digest("hex");
-  return { snapshot: { id: snap.id, repository: snap.repository, commit_sha: snap.commit_sha, file_count: snap.file_count, manifest_sha256: snap.manifest_sha256, verified: verified.ok === true }, provenance, coverage, analyzer, summary, entries, architecture, limitations, content_sha256, ...(sharedModel ? { shared_model: sharedModel } : {}), investigations, investigation_summary, identity_resolution, ...(bountyScope ? { bounty_scope: bountyScope } : {}) };
+  return { snapshot: { id: snap.id, repository: snap.repository, commit_sha: snap.commit_sha, file_count: snap.file_count, manifest_sha256: snap.manifest_sha256, verified: verified.ok === true }, provenance, coverage, analyzer, summary, entries, architecture, limitations, content_sha256, ...(sharedModel ? { shared_model: sharedModel } : {}), investigations, investigation_summary, identity_resolution, ...(bountyScope ? { bounty_scope: bountyScope } : {}),
+    ...(apex.hypotheses + apex.evaluations > 0 ? { apex_excluded: { hypotheses: apex.hypotheses, evaluations: apex.evaluations, status_tainted: apex.tainted ?? [] } } : {}) };
 }
 
 /** The shared model of a snapshot's run, read by hash and re-hashed; null when the analysis step recorded none. */

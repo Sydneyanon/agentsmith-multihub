@@ -307,6 +307,8 @@ export async function runCoordination(pool: Pool, runId: string, opts: { env?: R
         decisions: d.identity_resolution.decisions.slice(0, 300), decisions_total: d.identity_resolution.decisions.length, relationships_not_listed: d.identity_resolution.relationships_not_listed,
         continuity: continuity ?? { not_recorded: continuityNote ?? "no continuity record" },
         apex_shadow_exclusion: { hypotheses_by_the_shadow_step: apexRows.hypotheses, evaluations_by_the_shadow_step: apexRows.evaluations, excluded_here: v.excluded_apex,
+          // review M7: excluded from the records BEFORE the investigations, corroboration, assessments, contradictions and summary were computed
+          excluded_before_computing: d.apex_excluded ?? { hypotheses: 0, evaluations: 0, status_tainted: [] },
           note: `${APEX_SHADOW_LABEL}. Evidence below is recorded evaluations of hypotheses only; the shadow step wrote ${apexRows.hypotheses} hypotheses and ${apexRows.evaluations} evaluations in this run${apexRows.hypotheses + apexRows.evaluations ? " (INTEGRITY PROBLEM: it must write none; they are excluded)" : ""}.` },
         source: "the dossier rebuilt now from hypotheses, evidence links, evaluations and the producing steps' lead keys" };
     } catch (error) { investigations = { available: false, reason: `the dossier cannot be built now (fails closed): ${error instanceof Error ? error.message.slice(0, 300) : "error"}` }; }

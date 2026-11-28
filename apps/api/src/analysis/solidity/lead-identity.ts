@@ -650,6 +650,14 @@ export function relationToInvestigation(relation: EvaluationRelation, evaluatorF
   return anyGeneratorFamilyUnknown ? "unknown-family" : relation;
 }
 
+/**
+ * Review M7: a hypothesis or an evaluation attributed to the APEX shadow (its step, or an `apex` producer id) is a measurement, never a
+ * lead or evidence. These predicates exclude it from the records BEFORE anything is computed from them (groups, corroboration,
+ * assessments, contradictions, summaries). `a` is the alias of the hypotheses / hypothesis_evaluations row.
+ */
+export const APEX_HYPOTHESIS_SQL = (a: string) => `(${a}.generator_id ~* '^apex' OR EXISTS (SELECT 1 FROM workflow_steps apex_s WHERE apex_s.id = ${a}.produced_by_step_id AND apex_s.step_key = 'apex_shadow'))`;
+export const APEX_EVALUATION_SQL = (a: string) => `(${a}.evaluator_id ~* '^apex' OR EXISTS (SELECT 1 FROM workflow_steps apex_s WHERE apex_s.id = ${a}.produced_by_step_id AND apex_s.step_key = 'apex_shadow'))`;
+
 export type SnapshotIdentityResolution = { resolver: typeof LEAD_IDENTITY_RESOLVER; key_scheme: typeof LEAD_KEY_SCHEMA; decisions: IdentityDecision[]; relationships: ResolvedRelationship[]; relationships_not_listed: number };
 
 /**
@@ -665,7 +673,7 @@ export async function investigationsWithResolution(db: Pick<Pool, "query">, snap
   const recorded = await recordedLeadKeys(db, snap.workflow_run_id);
   const hs = (await db.query<{ id: string; claim: string; generator_kind: string; generator_id: string; generator_version: string; step_key: string | null }>(
     `SELECT h.id, h.claim, h.generator_kind, h.generator_id, h.generator_version, st.step_key FROM hypotheses h LEFT JOIN workflow_steps st ON st.id = h.produced_by_step_id
-      WHERE h.snapshot_id = $1 ORDER BY h.claim COLLATE "C", h.id`, [snapshotId])).rows;
+      WHERE h.snapshot_id = $1 AND NOT ${APEX_HYPOTHESIS_SQL("h")} ORDER BY h.claim COLLATE "C", h.id`, [snapshotId])).rows;
   const byId = new Map(hs.map((h) => [h.id, h]));
   const records = hs.map((h) => identityRecord({ id: h.id, generator: `${h.generator_id}@${h.generator_version}` }, recorded.get(h.id), snap.repository));
   const res = resolveIdentities(records, { snapshot_id: snapshotId, repository: snap.repository, commit_sha: snap.commit_sha });
@@ -681,7 +689,7 @@ export async function investigationsWithResolution(db: Pick<Pool, "query">, snap
       const evidence = (await db.query<{ path: string; line_start: number; line_end: number; role: string }>(
         `SELECT s.path, s.line_start, s.line_end, he.role FROM hypothesis_evidence he JOIN evidence_spans s ON s.id = he.span_id WHERE he.hypothesis_id = $1 ORDER BY (he.role = 'primary') DESC, s.path, s.line_start`, [h.id])).rows;
       const evals = (await db.query<{ id: string; evaluator_id: string; evaluator_version: string; outcome: string; rationale: string }>(
-        "SELECT id, evaluator_id, evaluator_version, outcome, rationale FROM hypothesis_evaluations WHERE hypothesis_id = $1 ORDER BY evaluator_id, created_at", [h.id])).rows;
+        `SELECT e.id, e.evaluator_id, e.evaluator_version, e.outcome, e.rationale FROM hypothesis_evaluations e WHERE e.hypothesis_id = $1 AND NOT ${APEX_EVALUATION_SQL("e")} ORDER BY e.evaluator_id, e.created_at`, [h.id])).rows;
       const latest = new Map<string, (typeof evals)[number]>(); for (const e of evals) latest.set(e.evaluator_id, e);
       contributions.push({
         hypothesis_id: h.id, generator: `${h.generator_id}@${h.generator_version}`, generator_kind: h.generator_kind, analysis_family: generatorFamily(gen), method: gi?.role === "generator" ? gi.method : null, produced_by_step: h.step_key,

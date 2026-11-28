@@ -211,4 +211,23 @@ describe.skipIf(skipIntegration)("Operations API: the coordination view of a run
     expect(JSON.stringify(main)).toMatch(/not_recorded/); // e.g. `tested`
     expect(rec.shared_model.sha256).toMatch(HEX);
   });
+  // LAST: it writes records the other tests must not see
+  it("review M7: APEX-attributed hypotheses and evaluations are excluded BEFORE the investigations are computed, never after", async () => {
+    const apexStep = (await db.ownerPool.query<{ id: string }>("SELECT id FROM workflow_steps WHERE workflow_run_id = $1 AND step_key = 'apex_shadow'", [rec.run.id])).rows[0]!.id;
+    const hs = (await db.ownerPool.query<{ id: string; generator_id: string }>("SELECT id, generator_id FROM hypotheses WHERE workflow_run_id = $1 ORDER BY claim COLLATE \"C\"", [rec.run.id])).rows;
+    const sl = hs.find((h) => h.generator_id === "slither")!; const own = hs.find((h) => h.generator_id !== "slither")!;
+    const ev = (h: string, outcome: string) => db.ownerPool.query(`WITH e AS (INSERT INTO hypothesis_evaluations (hypothesis_id, workflow_run_id, produced_by_step_id, evaluator_id, evaluator_version, outcome, rationale, input_sha256)
+      VALUES ($1, $2, $3, 'apex-shadow', '0.1', $4, 'an APEX shadow draft (must never count)', repeat('0', 64)) RETURNING id)
+      INSERT INTO evaluation_evidence (evaluation_id, span_id, workflow_run_id, produced_by_step_id) SELECT e.id, (SELECT span_id FROM hypothesis_evidence WHERE hypothesis_id = $1 LIMIT 1), $2, $3 FROM e`, [h, rec.run.id, apexStep, outcome]);
+    await ev(sl.id, "supports"); await ev(own.id, "contradicts");
+    await db.ownerPool.query(`WITH h AS (INSERT INTO hypotheses (workflow_run_id, produced_by_step_id, snapshot_id, family, claim, rationale, generator_kind, generator_id, generator_version, claim_fingerprint)
+      VALUES ($1, $2, $3, 'solidity-reentrancy', 'APEX shadow draft: Vault.withdraw is reentrant', 'a shadow draft', 'deterministic_rule', 'apex-shadow', '0.1', repeat('a', 64)) RETURNING id)
+      INSERT INTO hypothesis_evidence (hypothesis_id, span_id, workflow_run_id, produced_by_step_id, role) SELECT h.id, (SELECT span_id FROM hypothesis_evidence WHERE hypothesis_id = $4 AND role = 'primary' LIMIT 1), $1, $2, 'primary' FROM h`, [rec.run.id, apexStep, rec.snapshot.id, sl.id]);
+    const after = (await get(`/v1/research/runs/${rec.run.id}/coordination`)).json.investigations;
+    // the computed investigations are exactly those without the shadow's records: summary, corroboration, assessment and contradictions
+    expect(after.summary).toEqual(main.investigations.summary);
+    expect(after.items).toEqual(main.investigations.items);
+    expect(after.apex_shadow_exclusion).toMatchObject({ hypotheses_by_the_shadow_step: 1, evaluations_by_the_shadow_step: 2, excluded_before_computing: { hypotheses: 1, evaluations: 2, status_tainted: expect.arrayContaining([sl.id, own.id]) } });
+    expect(after.apex_shadow_exclusion.note).toMatch(/INTEGRITY PROBLEM/);
+  });
 });
