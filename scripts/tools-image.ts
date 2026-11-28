@@ -30,7 +30,10 @@ const HOME_DIR = process.env.AGENTSMITH_TOOLS_HOME ?? join(homedir(), ".cache", 
 /** the image is named by the lock's INPUTS (every field except the recorded tree digests), so recording them keeps the name */
 const imageId = (() => { const raw = JSON.parse(readFileSync(TOOLS_LOCK_PATH, "utf8")); for (const a of raw.artifacts) if ("tree_sha256" in a.install) a.install.tree_sha256 = null; raw.python_packages.install.tree_sha256 = null;
   return createHash("sha256").update(JSON.stringify(raw)).digest("hex").slice(0, 16); })();
-const ROOT = join(HOME_DIR, `image-${imageId}`);
+// the install path is FIXED by the lock (the virtualenv's tree digest depends on it); AGENTSMITH_TOOLS_HOME is no longer honoured
+const ROOT = (lock as unknown as { image_root: string }).image_root;
+if (process.env.AGENTSMITH_TOOLS_HOME) { console.error("tools-image: AGENTSMITH_TOOLS_HOME is not supported: the image path is fixed by the lock (image_root)"); process.exit(2); }
+void HOME_DIR;
 const die = (msg: string, code = 1): never => { console.error(`tools-image: ${msg}`); process.exit(code); };
 const NET_ENV = () => { const e: Record<string, string> = { PATH: "/usr/local/bin:/usr/bin:/bin:" + join(homedir(), ".local", "bin"), HOME: mkdtempSync(join(tmpdir(), "tools-build-home-")), LANG: "C.UTF-8" };
   for (const k of ["HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy", "NO_PROXY", "no_proxy", "SSL_CERT_FILE", "CURL_CA_BUNDLE", "REQUESTS_CA_BUNDLE"]) if (process.env[k]) e[k] = process.env[k]!;
@@ -45,7 +48,7 @@ const chmodTree = (dir: string, mode: "ro" | "rw") => run("chmod", ["-R", mode =
 function build() {
   if (existsSync(join(ROOT, "manifest.json"))) {
     const v = verifyToolsImage(ROOT); if (v.ok) { console.log(`already built and verified: ${ROOT}`); return; }
-    die(`${ROOT} exists but does not verify (${v.reason}); run destroy first`);
+    die(`${ROOT} exists but does not verify against this lock (${v.reason}); it may be an image of another lock: run destroy first`);
   }
   if (existsSync(ROOT)) { chmodTree(ROOT, "rw"); rmSync(ROOT, { recursive: true, force: true }); } // an incomplete earlier build
   const uv = run("uv", ["--version"], NET_ENV()).trim();
@@ -58,6 +61,17 @@ function build() {
   try {
     for (const a of lock.artifacts) {
       const f = join(dl, `${a.name}-${a.version}`);
+      if (a.kind === "git") { // a pinned git commit: the tag must resolve to the locked commit, and src/ to the locked git tree
+        const g = a as unknown as { url: string; ref: string; commit: string; git_tree_src: string; install: { to: string; copy: string[] } };
+        console.log(`clone ${a.name} ${g.ref} ${g.url}`);
+        run("git", ["clone", "-q", "--depth", "1", "--branch", g.ref, "-c", "advice.detachedHead=false", g.url, f], NET_ENV());
+        const head = run("git", ["-C", f, "rev-parse", "HEAD"], NET_ENV()).trim(); const tree = run("git", ["-C", f, "rev-parse", "HEAD:src"], NET_ENV()).trim();
+        if (head !== g.commit || tree !== g.git_tree_src) { chmodTree(ROOT, "rw"); rmSync(ROOT, { recursive: true, force: true }); die(`CHECKSUM MISMATCH for ${a.name}: ${g.ref} is commit ${head} / src tree ${tree}, the lock says ${g.commit} / ${g.git_tree_src}; nothing installed`, 3); }
+        const to = join(ROOT, g.install.to); mkdirSync(to, { recursive: true });
+        for (const c of g.install.copy) cpSync(join(f, c), join(to, c), { recursive: true });
+        record.push({ name: a.name, version: a.version, url: `${g.url}@${g.commit}`, downloaded_sha256: `git:${head}`, installed: g.install.to, bytes: 0 });
+        continue;
+      }
       console.log(`download ${a.name} ${a.version} ${a.url}`);
       run("curl", ["-sSfL", "--proto", "=https", "--proto-redir", "=https", "--max-filesize", String(300 * 1024 * 1024), "-o", f, a.url], NET_ENV());
       const got = fileSha256(f);

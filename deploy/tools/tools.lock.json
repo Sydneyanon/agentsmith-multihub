@@ -2,6 +2,8 @@
   "schema": "agentsmith-tools-lock/1",
   "purpose": "LOCAL DEVELOPMENT tools image for C4 (Slither, solc, forge). Never deployed; no credentials; runtime has no network. See docs/architecture/c4-tools-image.md.",
   "platform": "linux-x86_64 (glibc >= 2.28)",
+  "image_root": "/root/.cache/agentsmith-tools/image",
+  "image_root_note": "FIXED install path: the virtualenv records absolute paths (pyvenv.cfg, script shebangs), so its tree digest is only reproducible at the same path (found in stage 4: the same lock inputs built at another path gave a different venv digest). One image per machine; build refuses while an image of another lock is installed.",
   "build_tools": {
     "uv": "0.11.32"
   },
@@ -66,6 +68,26 @@
         "to": "python",
         "tree_sha256": "a8e0ba160566e7feeca58129796a9c8b5b98ef869bec1185afae62353746e51a"
       }
+    },
+    {
+      "name": "forge-std",
+      "version": "1.9.7",
+      "kind": "git",
+      "url": "https://github.com/foundry-rs/forge-std",
+      "ref": "v1.9.7",
+      "commit": "77041d2ce690e692d6e03cc812b57d1ddaa4d505",
+      "git_tree_src": "c72f8808a5d9acc872d1161ae74ca4e0408a84da",
+      "sha256": null,
+      "checksum_source": "published: git tag v1.9.7 of github.com/foundry-rs/forge-std resolves to commit 77041d2ce690e692d6e03cc812b57d1ddaa4d505 (git ls-remote, 2026-11-28); the content is addressed by git object ids (SHA-1): src/ tree c72f8808a5d9acc872d1161ae74ca4e0408a84da; the installed tree is then pinned by sha256 (tree_sha256). Stage 4 (owner-approved).",
+      "install": {
+        "to": "lib/forge-std",
+        "copy": [
+          "src",
+          "LICENSE-MIT",
+          "LICENSE-APACHE"
+        ],
+        "tree_sha256": "821f22857b6df4d4f8348d29d13d9284ffe2b31a53c6a166471bb3bd164c7bfa"
+      }
     }
   ],
   "python_packages": {
@@ -75,7 +97,7 @@
     "root": "slither-analyzer==0.11.3",
     "install": {
       "to": "venv",
-      "tree_sha256": "2c545bfdf99838b6d8b685d2a95aa253651c42b5dc2807b3705ea470e318cf44"
+      "tree_sha256": "cf7bfa800462127dc6473d3aa7b4a92582a870bbb0cfa4805338b35d897e0836"
     }
   },
   "solc_selection": "per file, by the file's version pragma: the HIGHEST pinned solc that satisfies it; no pragma, or no pinned solc satisfies it -> the file is not compiled and is recorded as an abstention (never a guess)"

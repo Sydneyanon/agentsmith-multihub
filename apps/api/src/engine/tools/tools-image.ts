@@ -16,13 +16,15 @@ export const TOOLS_LOCK_PATH = fileURLToPath(new URL("../../../../../deploy/tool
 export const SANDBOX_SCRIPT = fileURLToPath(new URL("../../../../../deploy/tools/sandbox.sh", import.meta.url));
 export const TOOLS_ROOT_ENV = "AGENTSMITH_TOOLS_ROOT";
 
-export type LockArtifact = { name: string; version: string; kind: "tar.gz" | "file"; url: string; sha256: string; checksum_source: string;
-  install: { member?: string; to: string; sha256?: string; tree_sha256?: string | null } };
+export type LockArtifact = { name: string; version: string; kind: "tar.gz" | "file" | "git"; url: string; sha256: string | null; checksum_source: string;
+  /** kind "git": the tag, the commit it must resolve to, and the git tree of src/ */ ref?: string; commit?: string; git_tree_src?: string;
+  install: { member?: string; to: string; sha256?: string; tree_sha256?: string | null; copy?: string[] } };
 export type ToolsLock = { schema: string; build_tools: { uv: string }; artifacts: LockArtifact[];
   python_packages: { requirements: string; requirements_sha256: string | null; root: string; install: { to: string; tree_sha256: string | null } } };
 /** One verified tool, as recorded in every tool output (provenance). */
 export type ToolManifestEntry = { name: string; version: string; sha256: string; kind: "file" | "tree"; checksum_source: string };
-export type VerifiedTools = { ok: true; root: string; lockSha256: string; slitherBin: string; forgeBin: string; solc: Map<string, string>; manifest: ToolManifestEntry[] };
+export type VerifiedTools = { ok: true; root: string; lockSha256: string; slitherBin: string; forgeBin: string; solc: Map<string, string>; manifest: ToolManifestEntry[];
+  /** the verified forge-std src directory (stage 4), when the lock has one */ forgeStdSrc?: string };
 export type ToolsUnverified = { ok: false; reason: string };
 
 const sha = (b: Buffer | string) => createHash("sha256").update(b).digest("hex");
@@ -56,14 +58,16 @@ export function verifyToolsImage(root: string, lockPath = TOOLS_LOCK_PATH): Veri
     const m = JSON.parse(readFileSync(join(root, "manifest.json"), "utf8")) as { lock_sha256?: string };
     if (m.lock_sha256 !== lockSha) return { ok: false, reason: `the image was built from another lock (${String(m.lock_sha256).slice(0, 12)}…), not ${lockSha.slice(0, 12)}…` };
   } catch { return { ok: false, reason: "the image has no readable manifest.json" }; }
-  const manifest: ToolManifestEntry[] = []; const solc = new Map<string, string>(); let forgeBin = "";
+  const manifest: ToolManifestEntry[] = []; const solc = new Map<string, string>(); let forgeBin = ""; let forgeStd: string | null = null;
   for (const a of lock.artifacts) {
     const p = join(root, a.install.to);
     if (a.install.tree_sha256 !== undefined) {
       if (!a.install.tree_sha256) return { ok: false, reason: `the lock records no tree digest for ${a.name} ${a.version}` };
       if (!existsSync(p)) return { ok: false, reason: `${a.name} ${a.version} is not installed` };
       const d = treeDigest(p); if (d !== a.install.tree_sha256) return { ok: false, reason: `checksum mismatch: ${a.name} ${a.version} tree ${d.slice(0, 12)}… is not the lock's ${a.install.tree_sha256.slice(0, 12)}…` };
-      manifest.push({ name: a.name, version: a.version, sha256: d, kind: "tree", checksum_source: a.checksum_source.split(":")[0]! }); continue;
+      manifest.push({ name: a.name, version: a.version, sha256: d, kind: "tree", checksum_source: a.checksum_source.split(":")[0]! });
+      if (a.name === "forge-std") forgeStd = join(p, "src");
+      continue;
     }
     if (!existsSync(p)) return { ok: false, reason: `${a.name} ${a.version} is not installed` };
     const d = fileSha256(p); if (d !== a.install.sha256) return { ok: false, reason: `checksum mismatch: ${a.name} ${a.version} is ${d.slice(0, 12)}…, the lock says ${String(a.install.sha256).slice(0, 12)}…` };
@@ -77,7 +81,7 @@ export function verifyToolsImage(root: string, lockPath = TOOLS_LOCK_PATH): Veri
   const slitherVersion = /==([0-9.]+)$/.exec(py.root)?.[1] ?? "unknown";
   manifest.push({ name: "slither", version: slitherVersion, sha256: vd, kind: "tree", checksum_source: "published (PyPI sha256, --require-hashes)" });
   if (!forgeBin) return { ok: false, reason: "the lock names no forge" };
-  return { ok: true, root, lockSha256: lockSha, slitherBin: join(venv, "bin", "slither"), forgeBin, solc, manifest };
+  return { ok: true, root, lockSha256: lockSha, slitherBin: join(venv, "bin", "slither"), forgeBin, solc, manifest, ...(forgeStd ? { forgeStdSrc: forgeStd } : {}) };
 }
 
 /** The verified tools of AGENTSMITH_TOOLS_ROOT, or why there are none. Verified on every call (a few seconds of hashing). */

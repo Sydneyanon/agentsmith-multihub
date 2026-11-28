@@ -16,14 +16,17 @@ import { fileSha256, type ToolManifestEntry, type VerifiedTools } from "./tools-
 export const FORGE_ARGS = (matchTest: string) => ["test", "--offline", "--json", "--match-test", matchTest];
 export type ForgeRun = { ok: true; version: string; inputManifestSha256: string; testSha256: string; rawOutput: string; rawOutputSha256: string; durationMs: number; results: Array<{ test: string; passed: boolean; reason: string | null }>;
   /** C4 provenance: forge and solc used (name, version, sha256); `verified` only when they came from the lock-verified image */
-  manifest: ToolManifestEntry[]; verified: boolean };
+  manifest: ToolManifestEntry[]; verified: boolean;
+  /** the process exit code and the tail of stderr (paths of the private directory replaced) */ exitCode: number | null; stderrTail: string };
 /**
  * The generated foundry.toml. FFI is explicitly off and the cheatcode file system is closed (`fs_permissions = []`): a test can neither
  * start a process nor read or write a file through cheatcodes. In the sandbox, build output and cache go to the private workspace (the
  * snapshot is mounted read-only). Offline; solc is given explicitly, so nothing is downloaded.
  */
-export function foundryToml(solcBin: string, sandboxed: boolean): string {
-  return `[profile.default]\nsrc = "."\ntest = "test"\nlibs = ["lib"]\noffline = true\nffi = false\nfs_permissions = []\nauto_detect_solc = false\nsolc = "${solcBin.replace(/"/g, "")}"\n`
+export function foundryToml(solcBin: string, sandboxed: boolean, forgeStdSrc?: string): string {
+  // stage 4: the verified forge-std of the image, by remapping; the compiler may read it (read-only mount), nothing else outside the project
+  const std = forgeStdSrc ? `remappings = ["forge-std/=${forgeStdSrc.replace(/"/g, "")}/"]\nallow_paths = ["${forgeStdSrc.replace(/"/g, "")}"]\n` : "";
+  return `[profile.default]\n${std}src = "."\ntest = "test"\nlibs = ["lib"]\noffline = true\nffi = false\nfs_permissions = []\nauto_detect_solc = false\nsolc = "${solcBin.replace(/"/g, "")}"\n`
     + (sandboxed ? `out = "${SANDBOX_WORK}/out"\ncache_path = "${SANDBOX_WORK}/cache"\nbroadcast = "${SANDBOX_WORK}/broadcast"\n` : "");
 }
 
@@ -52,7 +55,7 @@ export async function runForgeTest(input: { files: ReadonlyArray<{ path: string;
   }
   const forgeBin = image ? image.forgeBin : input.forgeBin;
   const sandbox = image ? { image: image.root, ...(input.sandboxLimits ? { limits: input.sandboxLimits } : {}) } : undefined;
-  const toml = Buffer.from(foundryToml(solcBin, !!image), "utf8");
+  const toml = Buffer.from(foundryToml(solcBin, !!image, image?.forgeStdSrc), "utf8");
   const testPaths = new Set(t.files.map((f) => f.path));
   if (input.files.some((f) => testPaths.has(f.path))) return { ok: false, failure: { code: "input_invalid", detail: "a test file would overwrite a snapshot file" } };
   const files = [...input.files.filter((f) => f.path !== "foundry.toml"), { path: "foundry.toml", content: toml }, ...t.files];
@@ -66,13 +69,13 @@ export async function runForgeTest(input: { files: ReadonlyArray<{ path: string;
     const results = parseForgeJson(r.stdout);
     if ("code" in results) return { ok: false, failure: /Compiler run failed|Error \(/.test(r.stderr + r.stdout) ? { code: "compile_failed", detail: r.stderr.slice(-2000) } : results };
     const stdout = r.stdout.split(work.dir).join("<snapshot>");
-    return { ok: true, version: v.version, inputManifestSha256: inputManifestSha256(input.files), testSha256: inputManifestSha256(t.files), rawOutput: stdout, rawOutputSha256: sha256(stdout), durationMs: Date.now() - started, results,
+    return { ok: true, version: v.version, inputManifestSha256: inputManifestSha256(input.files), testSha256: inputManifestSha256(t.files), rawOutput: stdout, rawOutputSha256: sha256(stdout), durationMs: Date.now() - started, results, exitCode: r.exitCode, stderrTail: r.stderr.split(work.dir).join("<snapshot>").slice(-4000),
       ...provenance(image, v.version, forgeBin, solcBin, solcVersion) };
   } finally { work.cleanup(); rmSync(home, { recursive: true, force: true }); }
 }
 
 function provenance(image: VerifiedTools | undefined, forgeVersion: string, forgeBin: string, solcBin: string, solcVersion: string | null): { manifest: ToolManifestEntry[]; verified: boolean } {
-  if (image) return { manifest: image.manifest.filter((m) => m.name === "forge" || (m.name === "solc" && m.version === solcVersion)), verified: true };
+  if (image) return { manifest: image.manifest.filter((m) => m.name === "forge" || m.name === "forge-std" || (m.name === "solc" && m.version === solcVersion)), verified: true };
   const sh = (p: string) => { try { return fileSha256(p); } catch { return "0".repeat(64); } };
   const u = "UNVERIFIED (a binary path from the environment; no lock check)";
   return { manifest: [{ name: "forge", version: forgeVersion, sha256: sh(forgeBin), kind: "file", checksum_source: u }, { name: "solc", version: "unknown", sha256: sh(solcBin), kind: "file", checksum_source: u }], verified: false };

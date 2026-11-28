@@ -22,6 +22,10 @@
  *   --apex-shadow    the owner-approved LOCAL DEVELOPMENT APEX target only (crytic/not-so-smart-contracts@020dbdb, shadow-target.ts):
  *                    intake never offers APEX, so the run is created through the same createRepositoryResearchRunIn the intake uses,
  *                    with the APEX shadow stage, on the disposable database; the API and the worker get the local-development flag.
+ *   --reproduce      STAGE 4 (owner-approved): after the run, DRAFT migrations 0009 and 0010 are applied to THIS disposable database
+ *                    only; a recorded human decision appends a template reproduction round to the run (engine/reproduction/steps.ts:
+ *                    deterministic template author, then foundry-forge), executed here in direct mode on the verified tools image.
+ *                    APEX shadow leads are reproduced as MEASUREMENTS only (never evaluations). Written to reproduction.json.
  */
 import { spawn } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
@@ -38,6 +42,14 @@ import { launchBrowser } from "./hub-demo.js";
 import { createRepositoryResearchRunIn } from "../apps/api/src/acquisition/step.js";
 import { APEX_LOCAL_DEV_TARGET_ENV, APEX_SHADOW_LOCAL_DEV_TARGET, localDevApexScope } from "../apps/api/src/apex/shadow-target.js";
 import { apexShadowOfRun } from "../apps/api/src/apex/shadow-record.js";
+import { applyDrafts, DRAFTS } from "../apps/api/src/integration/drafts.js";
+import { WorkflowWorker } from "../apps/api/src/worker.js";
+import "../apps/api/src/engine/tools/tool-host/register.js";
+import { verifiedTools } from "../apps/api/src/engine/tools/tools-image.js";
+import { apexProfitMeasurement } from "../apps/api/src/engine/reproduction/derive.js";
+import { preregistrationDigest, REGISTRY_SHA256 } from "../apps/api/src/engine/reproduction/registry.js";
+import { runTemplateReproduction } from "../apps/api/src/engine/reproduction/run-template.js";
+import { appendTemplateReproduction, leadAnchors, processTemplateReproduceStep, processTemplateValidateStep } from "../apps/api/src/engine/reproduction/steps.js";
 
 const arg = (name: string, fallback?: string) => { const i = process.argv.indexOf(`--${name}`); const v = i >= 0 ? process.argv[i + 1] : undefined; if (v === undefined && fallback === undefined) { console.error(`--${name} is required`); process.exit(2); } return v ?? fallback!; };
 const CLONE = resolve(arg("clone")); const REPOSITORY = arg("repository"); const COMMIT = arg("commit");
@@ -52,6 +64,8 @@ const APEX_APPROVER = APEX ? arg("apex-approved-by") : "";
 const APEX_ENV: Record<string, string> = APEX ? { [APEX_LOCAL_DEV_TARGET_ENV]: APEX_SHADOW_LOCAL_DEV_TARGET.id } : {};
 if (APEX) { process.env.NODE_ENV = "test"; Object.assign(process.env, APEX_ENV); }
 const TOOL_ENV: Record<string, string> = SLITHER ? { SLITHER_SCAN_ENABLED: "true", AGENTSMITH_TOOLS_ROOT: TOOLS_ROOT } : {};
+const REPRODUCE = process.argv.includes("--reproduce");
+if (REPRODUCE && !SLITHER) { console.error("--reproduce needs --slither-scan and --tools-root (the verified tools image)"); process.exit(2); }
 if (!process.env.TEST_DATABASE_URL) { console.error("TEST_DATABASE_URL is required (a loopback Postgres; the demo creates and drops its own database)"); process.exit(2); }
 const [OWNER, NAME] = REPOSITORY.split("/") as [string, string];
 mkdirSync(SHOTS, { recursive: true });
@@ -67,6 +81,64 @@ function start(script: string, env: Record<string, string>): Proc {
   const child = spawn(`${REPO_ROOT}node_modules/.bin/tsx`, [`${REPO_ROOT}${script}`], { cwd: REPO_ROOT, env: { PATH: process.env.PATH ?? "", HOME: process.env.HOME ?? "", ...env }, stdio: ["ignore", "pipe", "pipe"] });
   let out = ""; child.stdout.on("data", (c) => { out += c; }); child.stderr.on("data", (c) => { out += c; });
   return { code: new Promise((r) => child.on("close", (c) => r(c))), out: () => out, kill: () => { child.kill("SIGTERM"); } };
+}
+
+/**
+ * STAGE 4: the owner-approved targets, selected by the coordinator from the run's lead anchors (class, contract, function), never by
+ * claim text: (b) access-control on CEOThrone.Stake, (c) unchecked-call on SecureAuction.withdraw (every hypothesis with that anchor).
+ * (a) Overflow.add has no stored hypothesis (APEX shadow only): it is reproduced as a MEASUREMENT against the APEX shadow record.
+ */
+const TARGETS = [
+  { id: "b", cls: "access-control", contract: "CEOThrone", fn: "Stake" },
+  { id: "c", cls: "unchecked-call", contract: "SecureAuction", fn: "withdraw" },
+];
+async function reproduce(runId: string): Promise<void> {
+  const owner = db.ownerPool; const t0 = Date.now();
+  await applyDrafts(db); // DISPOSABLE database only (this demo creates and drops it); never db/migrations, never production
+  const env = { ...process.env, ...TOOL_ENV };
+  const anchors = await leadAnchors(owner, runId);
+  const chosen = TARGETS.map((t) => ({ ...t, hypotheses: [...anchors].filter(([, a]) => a.cls === t.cls && a.anchor.contract === t.contract && a.anchor.function === t.fn).map(([h]) => h) }));
+  const ids = chosen.flatMap((c) => c.hypotheses);
+  if (!ids.length) throw new Error("no hypothesis matches the stage-4 targets");
+  const snap = (await owner.query("SELECT id FROM repo_snapshots WHERE workflow_run_id = $1", [runId])).rows[0].id as string;
+  const decisionId = (await owner.query(`INSERT INTO research_decisions (level, context_run_id, snapshot_id, decided_by_kind, decided_by, mode, rationale)
+    VALUES ('function', $1, $2, 'human', 'coordinator (owner-approved stage 4)', 'manual', $3) RETURNING id`, [runId, snap,
+    `Template reproduction of the owner-approved stage-4 targets: ${chosen.map((c) => `(${c.id}) ${c.cls} ${c.contract}.${c.fn}: ${c.hypotheses.length} hypothesis(es)`).join("; ")}. (a) Overflow.add is APEX-shadow only: measurement, not evidence.`])).rows[0].id as string;
+  const c = await owner.connect();
+  try { await c.query("BEGIN"); await appendTemplateReproduction(c, { decisionId, hypothesisIds: ids }, "coordinator"); await c.query("COMMIT"); } catch (e) { await c.query("ROLLBACK"); throw e; } finally { c.release(); }
+  const worker = new WorkflowWorker(owner, "local-tools-worker", 900, 1); const ctx = { pool: owner, worker, workerId: "local-tools-worker", env };
+  const s1 = await worker.claimNext(["specialist_reproduce"], runId); if (!s1) throw new Error("the template author step was not claimable");
+  await processTemplateReproduceStep(ctx, s1);
+  const s2 = await worker.claimNext(["foundry_validate"], runId); if (!s2) throw new Error("the foundry step was not claimable");
+  await processTemplateValidateStep(ctx, s2);
+  // APEX shadow leads: MEASUREMENTS only, recorded here, never as evaluations or hypotheses
+  const image = verifiedTools(env); if (!image.ok) throw new Error(image.reason);
+  const files = (await owner.query<{ path: string; content: Buffer }>(`SELECT f.path, b.content FROM repo_snapshot_files f JOIN research_blobs b ON b.content_sha256 = f.blob_sha256 WHERE f.snapshot_id = $1 AND f.path LIKE '%.sol'`, [snap])).rows;
+  const ovf = await runTemplateReproduction({ files, anchor: { file: "integer_overflow/integer_overflow_1.sol", contract: "Overflow", function: "add" }, cls: "integer-overflow", image });
+  const out = (k: string) => (owner.query("SELECT output FROM workflow_steps WHERE workflow_run_id = $1 AND step_key = $2", [runId, k])).then((r) => r.rows[0]?.output);
+  const validated = await out("foundry_validate");
+  const koth = (validated.results as Array<{ hypothesis_id: string; observations?: Record<string, boolean | null> }>).find((r) => chosen[0]!.hypotheses.includes(r.hypothesis_id));
+  const independence = { evaluation_independence: (await owner.query("SELECT * FROM evaluation_independence WHERE hypothesis_id = ANY($1::uuid[]) ORDER BY hypothesis_id, evaluator_id", [ids])).rows,
+    hypothesis_independence: (await owner.query("SELECT * FROM hypothesis_independence WHERE hypothesis_id = ANY($1::uuid[]) ORDER BY hypothesis_id", [ids])).rows };
+  // raw forge stdout of every evaluation run, and every generated harness, out of the disposable database before it is dropped
+  const rawDir = join(OUT, "reproduction-raw"); mkdirSync(rawDir, { recursive: true });
+  const blobs = new Set<string>();
+  for (const r of validated.results as Array<{ tool?: { raw_output_blobs?: string[] } }>) for (const b of r.tool?.raw_output_blobs ?? []) blobs.add(b);
+  for (const t of (await out("specialist_reproduce")).tests as Array<{ tests?: Array<{ blob_sha256: string }> }>) for (const f of t.tests ?? []) blobs.add(f.blob_sha256);
+  for (const b of blobs) writeFileSync(join(rawDir, b), (await owner.query("SELECT content FROM research_blobs WHERE content_sha256 = $1", [b])).rows[0].content);
+  ovf.rawOutputs.forEach((o, i) => writeFileSync(join(rawDir, `apex-a-overflow-run${i + 1}.json`), o));
+  if (ovf.test) writeFileSync(join(rawDir, "apex-a-overflow-Repro.t.sol"), ovf.test.content);
+  const runAfter = (await owner.query("SELECT status, completed_at FROM workflow_runs WHERE id = $1", [runId])).rows[0];
+  const memory = { run_after_reproduction: runAfter, research_decisions: (await owner.query("SELECT * FROM research_decisions WHERE id = $1", [decisionId])).rows, research_effort: (await owner.query("SELECT * FROM research_effort WHERE workflow_run_id = $1", [runId])).rows };
+  save("reproduction.json", { label: SOURCE_LABEL, disclosure: `draft migrations ${DRAFTS.map((d) => d.file).join(", ")} applied to this DISPOSABLE database only (created and dropped by the demo); the reproduction steps ran in direct mode in this process on the verified tools image`,
+    preregistration: { commit: "a2a3552", registry_sha256: REGISTRY_SHA256, digest: preregistrationDigest() }, decision_id: decisionId, targets: chosen,
+    author_step: await out("specialist_reproduce"), validate_step: validated, independence, memory,
+    apex_measurements: { label: "APEX shadow leads reproduced as MEASUREMENTS ONLY: never a hypothesis, never an evaluation, never counted",
+      a_overflow_add: { template: ovf.author.template, derived: ovf.derived, abstention: ovf.abstention ?? null, compile: ovf.compile, forge: ovf.forge, test_sha256: ovf.author.test_sha256, raw_outputs: ovf.rawOutputs },
+      b_ceothrone_withdraw: koth?.observations ? { from: "the T-AC-ROLE@1 runs of target (b) (same harness, same two runs)", measurement: apexProfitMeasurement(koth.observations), observations: koth.observations } : { not_measured: "target (b) produced no observations" },
+      reentranceexploit_deposit: { not_attempted: "no preregistered template fits (the anchor takes an address and the recipient is chosen by the paying caller); recorded as not attempted" } },
+    wall_ms: Date.now() - t0 });
+  console.log(`reproduction: ${JSON.stringify((validated.results as Array<Record<string, unknown>>).map((r) => ({ h: String(r["hypothesis_id"]).slice(0, 8), outcome: r["outcome"], code: r["code"] })))}; APEX (a): ${JSON.stringify(ovf.derived ?? ovf.abstention)}`);
 }
 
 const fx = gitFixtureFromClone(CLONE, COMMIT, { owner: OWNER, repo: NAME });
@@ -141,6 +213,7 @@ try {
   for (const t of timings) console.log(`  ${t.step.padEnd(20)} ${t.status.padEnd(10)} ${t.seconds ?? "-"} s${t.error ? ` ${JSON.stringify(t.error).slice(0, 300)}` : ""}`);
   save("worker.log", worker.out()); save("api.log", api.out());
   if (runRow.status !== "succeeded") throw new Error(`the run ended ${runRow.status}`);
+  if (REPRODUCE) await reproduce(runId);
 
   // 5. read everything back through the real HTTP API
   const acq = steps.find((s) => s.step_key === "acquire_repository")!.output as { snapshot_id: string };

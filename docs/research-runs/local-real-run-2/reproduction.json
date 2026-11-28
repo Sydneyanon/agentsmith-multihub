@@ -1,0 +1,1288 @@
+{
+ "label": "real public repository content (crytic/not-so-smart-contracts) at commit 020dbdbde3e0c2e8de5f3944e7455e438b0995d5, served by a local GitHub stand-in because the session proxy blocks api.github.com; the D2 GitHub-tree verification therefore verified against the stand-in, not GitHub itself",
+ "disclosure": "draft migrations 0009_research_memory.sql, 0010_engine_loop.sql applied to this DISPOSABLE database only (created and dropped by the demo); the reproduction steps ran in direct mode in this process on the verified tools image",
+ "preregistration": {
+  "commit": "a2a3552",
+  "registry_sha256": "da56c71fc8c3a2bbe374ebe43eb5f0625ac5e135922e1775a7d38494bc3c0f68",
+  "digest": "acaf8116451348069f008971974f1d73b80f411584fbe4e1d0cb25e6429dbe97"
+ },
+ "decision_id": "73cd5fa6-5ffb-48ab-9b81-3697166135ad",
+ "targets": [
+  {
+   "id": "b",
+   "cls": "access-control",
+   "contract": "CEOThrone",
+   "fn": "Stake",
+   "hypotheses": [
+    "79d550fe-a785-4d31-9c22-29394eac0d6a"
+   ]
+  },
+  {
+   "id": "c",
+   "cls": "unchecked-call",
+   "contract": "SecureAuction",
+   "fn": "withdraw",
+   "hypotheses": [
+    "d69e050a-26c6-45d5-a97b-9d6ed3041de0",
+    "75566439-7a98-4425-9b8e-55226989d5b0"
+   ]
+  }
+ ],
+ "author_step": {
+  "tests": [
+   {
+    "claim": "C01",
+    "class": "access-control",
+    "tests": [
+     {
+      "path": "test/Repro.t.sol",
+      "blob_sha256": "e501a51f681492099971835f816b3be8f9a872a0c3ce183339bb9213e3f5e6a8"
+     }
+    ],
+    "anchor": {
+     "file": "honeypots/KOTH/KOTH.sol",
+     "contract": "CEOThrone",
+     "function": "Stake"
+    },
+    "intent": "demonstrate",
+    "template": "T-AC-ROLE@1",
+    "facts_used": {
+     "anchor": "Stake()",
+     "probes": [
+      "withdraw()"
+     ],
+     "source": "compiler ABI of the sealed snapshot's file",
+     "compiler": "solc 0.4.26",
+     "cheatcodes": [
+      "deal",
+      "prank",
+      "revertToState",
+      "snapshotState"
+     ],
+     "role_getters": [
+      "owner()"
+     ],
+     "anchor_payable": true,
+     "bytecode_bytes": 709
+    },
+    "match_test": "test_",
+    "demonstrates": "preregistered T-AC-ROLE@1 (O-PRIV-B@1); outcome by the preregistered derivation, never by this text",
+    "observations": [
+     "deployed",
+     "setupOk",
+     "mech",
+     "state",
+     "priv",
+     "noopPriv",
+     "cprivAnchor",
+     "cprivProbe",
+     "profit"
+    ],
+    "hypothesis_id": "79d550fe-a785-4d31-9c22-29394eac0d6a",
+    "target_compile": {
+     "args": [
+      "--combined-json",
+      "abi,bin",
+      "honeypots/KOTH/KOTH.sol"
+     ],
+     "solc": "0.4.26",
+     "exit_code": 0,
+     "solc_sha256": "5d577b3f7918dd735ab157e2f37a21d06c90469f13868359874f15184f2fa4d0",
+     "source_sha256": "653d8c52553fee1207d17ca3a2b82c0fa1e368dde062bf259a5ad0454336da59",
+     "stdout_sha256": "b8695e91b6b5c94574d0a5eebae42e1883c02e263a5f463dcd8fa99d33125cb7",
+     "bytecode_sha256": "6a16c9a3017da4e514dc3391de7cd1fc01022eb856edbcffb1e709efd2ea57fa",
+     "failed_attempts": []
+    }
+   },
+   {
+    "claim": "C02",
+    "class": "unchecked-call",
+    "tests": [
+     {
+      "path": "test/Repro.t.sol",
+      "blob_sha256": "72b5001a506b22ba83b6bd1bfd6ca9aa0a3f5697de9382f8ded127768c2028c4"
+     }
+    ],
+    "anchor": {
+     "file": "denial_of_service/auction.sol",
+     "contract": "SecureAuction",
+     "function": "withdraw"
+    },
+    "intent": "demonstrate",
+    "template": "T-UC-SEND@1",
+    "facts_used": {
+     "anchor": "withdraw()",
+     "source": "compiler ABI of the sealed snapshot's file",
+     "compiler": "solc 0.4.26",
+     "cheatcodes": [
+      "deal",
+      "etch",
+      "prank",
+      "revertToState",
+      "snapshotState"
+     ],
+     "bytecode_bytes": 651,
+     "credit_functions": [
+      "bid()"
+     ]
+    },
+    "match_test": "test_",
+    "demonstrates": "preregistered T-UC-SEND@1 (O-SILENT@1); outcome by the preregistered derivation, never by this text",
+    "observations": [
+     "deployed",
+     "credit",
+     "noopGain",
+     "rejReverted",
+     "silent",
+     "lost"
+    ],
+    "hypothesis_id": "d69e050a-26c6-45d5-a97b-9d6ed3041de0",
+    "target_compile": {
+     "args": [
+      "--combined-json",
+      "abi,bin",
+      "denial_of_service/auction.sol"
+     ],
+     "solc": "0.4.26",
+     "exit_code": 0,
+     "solc_sha256": "5d577b3f7918dd735ab157e2f37a21d06c90469f13868359874f15184f2fa4d0",
+     "source_sha256": "ba00c0f265d3830ea62584ae293b3f89224201a801968723d240703179fab86e",
+     "stdout_sha256": "7d30d805f9cd5c572ed61354051e2e3cbd1e378e6e0a3d8c14b9d1879a9a3043",
+     "bytecode_sha256": "15122deb478e8c2d9bfc756fa741902fcfea9b29e346cb78f70785d9d4122337",
+     "failed_attempts": []
+    }
+   },
+   {
+    "claim": "C03",
+    "class": "unchecked-call",
+    "tests": [
+     {
+      "path": "test/Repro.t.sol",
+      "blob_sha256": "72b5001a506b22ba83b6bd1bfd6ca9aa0a3f5697de9382f8ded127768c2028c4"
+     }
+    ],
+    "anchor": {
+     "file": "denial_of_service/auction.sol",
+     "contract": "SecureAuction",
+     "function": "withdraw"
+    },
+    "intent": "demonstrate",
+    "template": "T-UC-SEND@1",
+    "facts_used": {
+     "anchor": "withdraw()",
+     "source": "compiler ABI of the sealed snapshot's file",
+     "compiler": "solc 0.4.26",
+     "cheatcodes": [
+      "deal",
+      "etch",
+      "prank",
+      "revertToState",
+      "snapshotState"
+     ],
+     "bytecode_bytes": 651,
+     "credit_functions": [
+      "bid()"
+     ]
+    },
+    "match_test": "test_",
+    "demonstrates": "preregistered T-UC-SEND@1 (O-SILENT@1); outcome by the preregistered derivation, never by this text",
+    "observations": [
+     "deployed",
+     "credit",
+     "noopGain",
+     "rejReverted",
+     "silent",
+     "lost"
+    ],
+    "hypothesis_id": "75566439-7a98-4425-9b8e-55226989d5b0",
+    "target_compile": {
+     "args": [
+      "--combined-json",
+      "abi,bin",
+      "denial_of_service/auction.sol"
+     ],
+     "solc": "0.4.26",
+     "exit_code": 0,
+     "solc_sha256": "5d577b3f7918dd735ab157e2f37a21d06c90469f13868359874f15184f2fa4d0",
+     "source_sha256": "ba00c0f265d3830ea62584ae293b3f89224201a801968723d240703179fab86e",
+     "stdout_sha256": "7d30d805f9cd5c572ed61354051e2e3cbd1e378e6e0a3d8c14b9d1879a9a3043",
+     "bytecode_sha256": "15122deb478e8c2d9bfc756fa741902fcfea9b29e346cb78f70785d9d4122337",
+     "failed_attempts": []
+    }
+   }
+  ],
+  "author": {
+   "id": "template-reproducer",
+   "reads": "anchor (file, contract, function name), class, and the compiler's ABI and bytecode; never claim, rationale, spans, lines, evaluations, reviews or detector text",
+   "method": "preregistered-templates-over-compiler-abi",
+   "runtime": "in_process (deterministic)",
+   "version": "1+oracle-da56c71fc8c3",
+   "analysis_family": "template-rules",
+   "registry_sha256": "da56c71fc8c3a2bbe374ebe43eb5f0625ac5e135922e1775a7d38494bc3c0f68",
+   "preregistration_digest": "acaf8116451348069f008971974f1d73b80f411584fbe4e1d0cb25e6429dbe97"
+  },
+  "status": "tests_recorded",
+  "wall_ms": 733,
+  "snapshot_id": "c4cfe81c-079f-4e58-8a33-40b29b377945",
+  "manifest_sha256": "b0d4fb23c8487a77a609f1f60f1ef7da294ede37adcd8457b9b6a36575b838f4"
+ },
+ "validate_step": {
+  "status": "validated",
+  "results": [
+   {
+    "code": "consequence_not_demonstrated",
+    "tool": {
+     "name": "forge",
+     "results": [
+      [
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_cprivAnchor_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_cprivAnchor_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_cprivProbe_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_cprivProbe_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_deployed_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_deployed_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_mech_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_mech_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_noopPriv_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_noopPriv_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_priv_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_priv_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_profit_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_profit_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_setupOk_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_setupOk_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_state_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_state_yes()",
+        "passed": true,
+        "reason": null
+       }
+      ],
+      [
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_cprivAnchor_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_cprivAnchor_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_cprivProbe_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_cprivProbe_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_deployed_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_deployed_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_mech_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_mech_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_noopPriv_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_noopPriv_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_priv_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_priv_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_profit_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_profit_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_setupOk_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_setupOk_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_state_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_state_yes()",
+        "passed": true,
+        "reason": null
+       }
+      ]
+     ],
+     "version": "1.5.1",
+     "manifest": [
+      {
+       "kind": "file",
+       "name": "forge",
+       "sha256": "a39fc1913b53dde6a35b603756f65d799e13817ef694107ec0d3704c20435cce",
+       "version": "1.5.1",
+       "checksum_source": "trust-on-first-use"
+      },
+      {
+       "kind": "file",
+       "name": "solc",
+       "sha256": "9a0fb7e0db2c0641dbae1c5cc645dc686820c83af516226abb1c0a2f76636f25",
+       "version": "0.8.28",
+       "checksum_source": "published"
+      },
+      {
+       "kind": "tree",
+       "name": "forge-std",
+       "sha256": "821f22857b6df4d4f8348d29d13d9284ffe2b31a53c6a166471bb3bd164c7bfa",
+       "version": "1.9.7",
+       "checksum_source": "published"
+      }
+     ],
+     "verified": true,
+     "exit_codes": [
+      1,
+      1
+     ],
+     "durations_ms": [
+      1417,
+      1385
+     ],
+     "stderr_tails": [
+      "",
+      ""
+     ],
+     "raw_output_blobs": [
+      "10beab94bece424a9dc7817cf78d4e4ef352c8428b26e866884e71a374d1ca9e",
+      "af6d640f872e9472cbf2f959e0459a87e73f4decebdbc81409f07627d3de91d8"
+     ],
+     "raw_output_sha256": [
+      "10beab94bece424a9dc7817cf78d4e4ef352c8428b26e866884e71a374d1ca9e",
+      "af6d640f872e9472cbf2f959e0459a87e73f4decebdbc81409f07627d3de91d8"
+     ]
+    },
+    "claim": "C01",
+    "oracle": "O-PRIV-B@1",
+    "outcome": "weakens",
+    "controls": [
+     "C-NOOP",
+     "C-PRIV"
+    ],
+    "template": "T-AC-ROLE@1",
+    "effect_tier": "control",
+    "observations": {
+     "mech": true,
+     "priv": false,
+     "state": true,
+     "profit": false,
+     "setupOk": true,
+     "deployed": true,
+     "noopPriv": false,
+     "cprivProbe": true,
+     "cprivAnchor": true
+    },
+    "evaluation_id": "1fc4b51b-6b87-4010-9ac5-72aa6a99f61f",
+    "hypothesis_id": "79d550fe-a785-4d31-9c22-29394eac0d6a",
+    "target_compile": {
+     "args": [
+      "--combined-json",
+      "abi,bin",
+      "honeypots/KOTH/KOTH.sol"
+     ],
+     "solc": "0.4.26",
+     "exit_code": 0,
+     "solc_sha256": "5d577b3f7918dd735ab157e2f37a21d06c90469f13868359874f15184f2fa4d0",
+     "source_sha256": "653d8c52553fee1207d17ca3a2b82c0fa1e368dde062bf259a5ad0454336da59",
+     "stdout_sha256": "b8695e91b6b5c94574d0a5eebae42e1883c02e263a5f463dcd8fa99d33125cb7",
+     "bytecode_sha256": "6a16c9a3017da4e514dc3391de7cd1fc01022eb856edbcffb1e709efd2ea57fa",
+     "failed_attempts": []
+    }
+   },
+   {
+    "code": "oracle_fired",
+    "tool": {
+     "name": "forge",
+     "results": [
+      [
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_credit_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_credit_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_deployed_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_deployed_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_lost_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_lost_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_noopGain_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_noopGain_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_rejReverted_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_rejReverted_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_silent_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_silent_yes()",
+        "passed": true,
+        "reason": null
+       }
+      ],
+      [
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_credit_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_credit_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_deployed_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_deployed_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_lost_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_lost_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_noopGain_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_noopGain_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_rejReverted_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_rejReverted_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_silent_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_silent_yes()",
+        "passed": true,
+        "reason": null
+       }
+      ]
+     ],
+     "version": "1.5.1",
+     "manifest": [
+      {
+       "kind": "file",
+       "name": "forge",
+       "sha256": "a39fc1913b53dde6a35b603756f65d799e13817ef694107ec0d3704c20435cce",
+       "version": "1.5.1",
+       "checksum_source": "trust-on-first-use"
+      },
+      {
+       "kind": "file",
+       "name": "solc",
+       "sha256": "9a0fb7e0db2c0641dbae1c5cc645dc686820c83af516226abb1c0a2f76636f25",
+       "version": "0.8.28",
+       "checksum_source": "published"
+      },
+      {
+       "kind": "tree",
+       "name": "forge-std",
+       "sha256": "821f22857b6df4d4f8348d29d13d9284ffe2b31a53c6a166471bb3bd164c7bfa",
+       "version": "1.9.7",
+       "checksum_source": "published"
+      }
+     ],
+     "verified": true,
+     "exit_codes": [
+      1,
+      1
+     ],
+     "durations_ms": [
+      1384,
+      1329
+     ],
+     "stderr_tails": [
+      "",
+      ""
+     ],
+     "raw_output_blobs": [
+      "5a4bda43856f2cace7c3ab642844c8f53434abcc85141ef6cb5e2f7f9d137e74",
+      "ad4ceb2c44d74873a3f11ed54c11713399c1f370d9d6d6aab898b3426124ea52"
+     ],
+     "raw_output_sha256": [
+      "5a4bda43856f2cace7c3ab642844c8f53434abcc85141ef6cb5e2f7f9d137e74",
+      "ad4ceb2c44d74873a3f11ed54c11713399c1f370d9d6d6aab898b3426124ea52"
+     ]
+    },
+    "claim": "C02",
+    "oracle": "O-SILENT@1",
+    "outcome": "supports",
+    "controls": [
+     "C-NOOP",
+     "C-HONEST"
+    ],
+    "template": "T-UC-SEND@1",
+    "effect_tier": "loss",
+    "observations": {
+     "lost": true,
+     "credit": true,
+     "silent": true,
+     "deployed": true,
+     "noopGain": false,
+     "rejReverted": false
+    },
+    "evaluation_id": "2c599b15-6ec8-493e-b9e4-0adbbdd6d6f8",
+    "hypothesis_id": "d69e050a-26c6-45d5-a97b-9d6ed3041de0",
+    "target_compile": {
+     "args": [
+      "--combined-json",
+      "abi,bin",
+      "denial_of_service/auction.sol"
+     ],
+     "solc": "0.4.26",
+     "exit_code": 0,
+     "solc_sha256": "5d577b3f7918dd735ab157e2f37a21d06c90469f13868359874f15184f2fa4d0",
+     "source_sha256": "ba00c0f265d3830ea62584ae293b3f89224201a801968723d240703179fab86e",
+     "stdout_sha256": "7d30d805f9cd5c572ed61354051e2e3cbd1e378e6e0a3d8c14b9d1879a9a3043",
+     "bytecode_sha256": "15122deb478e8c2d9bfc756fa741902fcfea9b29e346cb78f70785d9d4122337",
+     "failed_attempts": []
+    }
+   },
+   {
+    "code": "oracle_fired",
+    "tool": {
+     "name": "forge",
+     "results": [
+      [
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_credit_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_credit_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_deployed_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_deployed_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_lost_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_lost_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_noopGain_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_noopGain_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_rejReverted_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_rejReverted_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_silent_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_silent_yes()",
+        "passed": true,
+        "reason": null
+       }
+      ],
+      [
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_credit_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_credit_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_deployed_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_deployed_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_lost_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_lost_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_noopGain_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_noopGain_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_rejReverted_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_rejReverted_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_silent_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_silent_yes()",
+        "passed": true,
+        "reason": null
+       }
+      ]
+     ],
+     "version": "1.5.1",
+     "manifest": [
+      {
+       "kind": "file",
+       "name": "forge",
+       "sha256": "a39fc1913b53dde6a35b603756f65d799e13817ef694107ec0d3704c20435cce",
+       "version": "1.5.1",
+       "checksum_source": "trust-on-first-use"
+      },
+      {
+       "kind": "file",
+       "name": "solc",
+       "sha256": "9a0fb7e0db2c0641dbae1c5cc645dc686820c83af516226abb1c0a2f76636f25",
+       "version": "0.8.28",
+       "checksum_source": "published"
+      },
+      {
+       "kind": "tree",
+       "name": "forge-std",
+       "sha256": "821f22857b6df4d4f8348d29d13d9284ffe2b31a53c6a166471bb3bd164c7bfa",
+       "version": "1.9.7",
+       "checksum_source": "published"
+      }
+     ],
+     "verified": true,
+     "exit_codes": [
+      1,
+      1
+     ],
+     "durations_ms": [
+      1534,
+      1253
+     ],
+     "stderr_tails": [
+      "",
+      ""
+     ],
+     "raw_output_blobs": [
+      "9d08885b5b3e09b75e482646e72de0ddadef16c23c89cc6071ff8f43e85634a4",
+      "4851b41ddc43761fa6c23086e77b018dc374410f308fc2646d494121a6765bd0"
+     ],
+     "raw_output_sha256": [
+      "9d08885b5b3e09b75e482646e72de0ddadef16c23c89cc6071ff8f43e85634a4",
+      "4851b41ddc43761fa6c23086e77b018dc374410f308fc2646d494121a6765bd0"
+     ]
+    },
+    "claim": "C03",
+    "oracle": "O-SILENT@1",
+    "outcome": "supports",
+    "controls": [
+     "C-NOOP",
+     "C-HONEST"
+    ],
+    "template": "T-UC-SEND@1",
+    "effect_tier": "loss",
+    "observations": {
+     "lost": true,
+     "credit": true,
+     "silent": true,
+     "deployed": true,
+     "noopGain": false,
+     "rejReverted": false
+    },
+    "evaluation_id": "d18e94da-c1b2-4640-8449-c632c57fe31d",
+    "hypothesis_id": "75566439-7a98-4425-9b8e-55226989d5b0",
+    "target_compile": {
+     "args": [
+      "--combined-json",
+      "abi,bin",
+      "denial_of_service/auction.sol"
+     ],
+     "solc": "0.4.26",
+     "exit_code": 0,
+     "solc_sha256": "5d577b3f7918dd735ab157e2f37a21d06c90469f13868359874f15184f2fa4d0",
+     "source_sha256": "ba00c0f265d3830ea62584ae293b3f89224201a801968723d240703179fab86e",
+     "stdout_sha256": "7d30d805f9cd5c572ed61354051e2e3cbd1e378e6e0a3d8c14b9d1879a9a3043",
+     "bytecode_sha256": "15122deb478e8c2d9bfc756fa741902fcfea9b29e346cb78f70785d9d4122337",
+     "failed_attempts": []
+    }
+   }
+  ],
+  "wall_ms": 9279,
+  "evaluator": {
+   "id": "foundry-forge",
+   "version": "1.5.1+oracle-da56c71fc8c3",
+   "analysis_family": "evm-execution"
+  },
+  "snapshot_id": "c4cfe81c-079f-4e58-8a33-40b29b377945",
+  "manifest_sha256": "b0d4fb23c8487a77a609f1f60f1ef7da294ede37adcd8457b9b6a36575b838f4",
+  "registry_sha256": "da56c71fc8c3a2bbe374ebe43eb5f0625ac5e135922e1775a7d38494bc3c0f68"
+ },
+ "independence": {
+  "evaluation_independence": [
+   {
+    "evaluation_id": "2cb8c857-d04e-4b3b-8bf6-8e212d50e10c",
+    "hypothesis_id": "75566439-7a98-4425-9b8e-55226989d5b0",
+    "evaluator_id": "execution-challenge-unchecked-call",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "slither",
+    "generator_family": "slither-ir",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "d18e94da-c1b2-4640-8449-c632c57fe31d",
+    "hypothesis_id": "75566439-7a98-4425-9b8e-55226989d5b0",
+    "evaluator_id": "foundry-forge",
+    "outcome": "supports",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "slither",
+    "generator_family": "slither-ir",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "500610e2-2d59-4e1b-b03e-f6311fb7febd",
+    "hypothesis_id": "79d550fe-a785-4d31-9c22-29394eac0d6a",
+    "evaluator_id": "execution-challenge-access-control",
+    "outcome": "supports",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "same_family"
+   },
+   {
+    "evaluation_id": "1fc4b51b-6b87-4010-9ac5-72aa6a99f61f",
+    "hypothesis_id": "79d550fe-a785-4d31-9c22-29394eac0d6a",
+    "evaluator_id": "foundry-forge",
+    "outcome": "weakens",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "7d444b74-9582-4b8a-b07d-7366a380ca59",
+    "hypothesis_id": "d69e050a-26c6-45d5-a97b-9d6ed3041de0",
+    "evaluator_id": "execution-challenge-unchecked-call",
+    "outcome": "supports",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "same_family"
+   },
+   {
+    "evaluation_id": "2c599b15-6ec8-493e-b9e4-0adbbdd6d6f8",
+    "hypothesis_id": "d69e050a-26c6-45d5-a97b-9d6ed3041de0",
+    "evaluator_id": "foundry-forge",
+    "outcome": "supports",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   }
+  ],
+  "hypothesis_independence": [
+   {
+    "hypothesis_id": "75566439-7a98-4425-9b8e-55226989d5b0",
+    "generator_family": "slither-ir",
+    "cross_family_supports": 1,
+    "same_family_supports": 0,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": true,
+    "corroborated_same_family": false
+   },
+   {
+    "hypothesis_id": "79d550fe-a785-4d31-9c22-29394eac0d6a",
+    "generator_family": "agentsmith-solidity-parser",
+    "cross_family_supports": 0,
+    "same_family_supports": 1,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": false,
+    "corroborated_same_family": true
+   },
+   {
+    "hypothesis_id": "d69e050a-26c6-45d5-a97b-9d6ed3041de0",
+    "generator_family": "agentsmith-solidity-parser",
+    "cross_family_supports": 1,
+    "same_family_supports": 1,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": true,
+    "corroborated_same_family": true
+   }
+  ]
+ },
+ "memory": {
+  "run_after_reproduction": {
+   "status": "succeeded",
+   "completed_at": "2026-11-28T23:03:13.463Z"
+  },
+  "research_decisions": [
+   {
+    "id": "73cd5fa6-5ffb-48ab-9b81-3697166135ad",
+    "level": "function",
+    "context_run_id": "a30aa896-2791-4865-b91b-503a613e517b",
+    "snapshot_id": "c4cfe81c-079f-4e58-8a33-40b29b377945",
+    "protocol_model_sha256": null,
+    "decided_by_kind": "human",
+    "decided_by": "coordinator (owner-approved stage 4)",
+    "policy_sha256": null,
+    "mode": "manual",
+    "explore_rule": null,
+    "budget_reservation_id": null,
+    "rationale": "Template reproduction of the owner-approved stage-4 targets: (b) access-control CEOThrone.Stake: 1 hypothesis(es); (c) unchecked-call SecureAuction.withdraw: 2 hypothesis(es). (a) Overflow.add is APEX-shadow only: measurement, not evidence.",
+    "created_at": "2026-11-28T23:03:03.425Z"
+   }
+  ],
+  "research_effort": [
+   {
+    "id": "c90798fe-bddb-462e-ab36-99790f855930",
+    "workflow_run_id": "a30aa896-2791-4865-b91b-503a613e517b",
+    "step_id": "a749b96f-5be0-4c19-911f-25b38e23309c",
+    "component_path": null,
+    "method": "foundry-forge",
+    "wall_ms": "9283",
+    "cpu_ms": null,
+    "model_reservation_id": null,
+    "created_at": "2026-11-28T23:03:13.467Z",
+    "decision_id": "73cd5fa6-5ffb-48ab-9b81-3697166135ad"
+   }
+  ]
+ },
+ "apex_measurements": {
+  "label": "APEX shadow leads reproduced as MEASUREMENTS ONLY: never a hypothesis, never an evaluation, never counted",
+  "a_overflow_add": {
+   "template": "T-OVF-WRAP@1",
+   "derived": {
+    "outcome": "measurement",
+    "code": "oracle_fired",
+    "effectTier": "measurement",
+    "observations": {
+     "deployed": true,
+     "firstOk": true,
+     "honestDecrease": false,
+     "mech": true,
+     "attackDecrease": true
+    },
+    "fired": true
+   },
+   "abstention": null,
+   "compile": {
+    "solc": "0.4.26",
+    "solcSha256": "5d577b3f7918dd735ab157e2f37a21d06c90469f13868359874f15184f2fa4d0",
+    "sourceSha256": "06f4062caad46a8c50fed8550b9817475c370f723f33fdbb878edd3c22374181",
+    "stdoutSha256": "f82e4dbaa88a3fd4356e21d15e67812a1afbb67778f57bea2cd661deee7118ab",
+    "args": [
+     "--combined-json",
+     "abi,bin",
+     "integer_overflow/integer_overflow_1.sol"
+    ],
+    "exitCode": 0,
+    "failedAttempts": [],
+    "bytecode_sha256": "125de91a00ed8e6b52d7a897e1f13fc1346c67be8e2f4192431282e070eb3176"
+   },
+   "forge": {
+    "version": "1.5.1",
+    "manifest": [
+     {
+      "name": "forge",
+      "version": "1.5.1",
+      "sha256": "a39fc1913b53dde6a35b603756f65d799e13817ef694107ec0d3704c20435cce",
+      "kind": "file",
+      "checksum_source": "trust-on-first-use"
+     },
+     {
+      "name": "solc",
+      "version": "0.8.28",
+      "sha256": "9a0fb7e0db2c0641dbae1c5cc645dc686820c83af516226abb1c0a2f76636f25",
+      "kind": "file",
+      "checksum_source": "published"
+     },
+     {
+      "name": "forge-std",
+      "version": "1.9.7",
+      "sha256": "821f22857b6df4d4f8348d29d13d9284ffe2b31a53c6a166471bb3bd164c7bfa",
+      "kind": "tree",
+      "checksum_source": "published"
+     }
+    ],
+    "verified": true,
+    "runs": [
+     {
+      "raw_output_sha256": "caefe00b0bd3c5b9c5e937f0e16678fbb6e37a2b6004d8dbf48d779173fdea2a",
+      "duration_ms": 1297,
+      "exit_code": 1,
+      "stderr_tail": "",
+      "results": [
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_attackDecrease_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_attackDecrease_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_deployed_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_deployed_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_firstOk_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_firstOk_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_honestDecrease_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_honestDecrease_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_mech_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_mech_yes()",
+        "passed": true,
+        "reason": null
+       }
+      ]
+     },
+     {
+      "raw_output_sha256": "7edc1a84337745d024912b9af73a817e939dd28dcb0f461994ca28922d470a16",
+      "duration_ms": 1404,
+      "exit_code": 1,
+      "stderr_tail": "",
+      "results": [
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_attackDecrease_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_attackDecrease_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_deployed_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_deployed_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_firstOk_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_firstOk_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_honestDecrease_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_honestDecrease_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_mech_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_mech_yes()",
+        "passed": true,
+        "reason": null
+       }
+      ]
+     }
+    ]
+   },
+   "test_sha256": "abe5f4e37d18a59e70709b3f165531d9219ae9c72e969625f5501c3bde820e61",
+   "raw_outputs": [
+    "{\"test/Repro.t.sol:Repro_T_OVF_WRAP_1\":{\"duration\":\"1ms 769µs 257ns\",\"test_results\":{\"test_attackDecrease_no()\":{\"status\":\"Failure\",\"reason\":\"assertion failed\",\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183718}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"746µs 49ns\",\"breakpoints\":{},\"gas_snapshots\":{}},\"test_attackDecrease_yes()\":{\"status\":\"Success\",\"reason\":null,\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183747}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"838µs 734ns\",\"breakpoints\":{},\"gas_snapshots\":{}},\"test_deployed_no()\":{\"status\":\"Failure\",\"reason\":\"assertion failed\",\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183719}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"710µs 219ns\",\"breakpoints\":{},\"gas_snapshots\":{}},\"test_deployed_yes()\":{\"status\":\"Success\",\"reason\":null,\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183746}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"225µs 289ns\",\"breakpoints\":{},\"gas_snapshots\":{}},\"test_firstOk_no()\":{\"status\":\"Failure\",\"reason\":\"assertion failed\",\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183654}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"219µs 868ns\",\"breakpoints\":{},\"gas_snapshots\":{}},\"test_firstOk_yes()\":{\"status\":\"Success\",\"reason\":null,\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183725}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"732µs 226ns\",\"breakpoints\":{},\"gas_snapshots\":{}},\"test_honestDecrease_no()\":{\"status\":\"Success\",\"reason\":null,\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183682}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"206µs 938ns\",\"breakpoints\":{},\"gas_snapshots\":{}},\"test_honestDecrease_yes()\":{\"status\":\"Failure\",\"reason\":\"assertion failed\",\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183653}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"374µs 920ns\",\"breakpoints\":{},\"gas_snapshots\":{}},\"test_mech_no()\":{\"status\":\"Failure\",\"reason\":\"assertion failed\",\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183653}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"224µs 474ns\",\"breakpoints\":{},\"gas_snapshots\":{}},\"test_mech_yes()\":{\"status\":\"Success\",\"reason\":null,\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183681}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"225µs 125ns\",\"breakpoints\":{},\"gas_snapshots\":{}}},\"warnings\":[]}}\n",
+    "{\"test/Repro.t.sol:Repro_T_OVF_WRAP_1\":{\"duration\":\"1ms 763µs 945ns\",\"test_results\":{\"test_attackDecrease_no()\":{\"status\":\"Failure\",\"reason\":\"assertion failed\",\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183718}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"776µs 647ns\",\"breakpoints\":{},\"gas_snapshots\":{}},\"test_attackDecrease_yes()\":{\"status\":\"Success\",\"reason\":null,\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183747}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"228µs 614ns\",\"breakpoints\":{},\"gas_snapshots\":{}},\"test_deployed_no()\":{\"status\":\"Failure\",\"reason\":\"assertion failed\",\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183719}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"765µs 234ns\",\"breakpoints\":{},\"gas_snapshots\":{}},\"test_deployed_yes()\":{\"status\":\"Success\",\"reason\":null,\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183746}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"676µs 355ns\",\"breakpoints\":{},\"gas_snapshots\":{}},\"test_firstOk_no()\":{\"status\":\"Failure\",\"reason\":\"assertion failed\",\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183654}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"223µs 968ns\",\"breakpoints\":{},\"gas_snapshots\":{}},\"test_firstOk_yes()\":{\"status\":\"Success\",\"reason\":null,\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183725}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"893µs 858ns\",\"breakpoints\":{},\"gas_snapshots\":{}},\"test_honestDecrease_no()\":{\"status\":\"Success\",\"reason\":null,\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183682}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"362µs 731ns\",\"breakpoints\":{},\"gas_snapshots\":{}},\"test_honestDecrease_yes()\":{\"status\":\"Failure\",\"reason\":\"assertion failed\",\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183653}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"228µs 623ns\",\"breakpoints\":{},\"gas_snapshots\":{}},\"test_mech_no()\":{\"status\":\"Failure\",\"reason\":\"assertion failed\",\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183653}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"226µs 7ns\",\"breakpoints\":{},\"gas_snapshots\":{}},\"test_mech_yes()\":{\"status\":\"Success\",\"reason\":null,\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183681}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"249µs 520ns\",\"breakpoints\":{},\"gas_snapshots\":{}}},\"warnings\":[]}}\n"
+   ]
+  },
+  "b_ceothrone_withdraw": {
+   "from": "the T-AC-ROLE@1 runs of target (b) (same harness, same two runs)",
+   "measurement": {
+    "oracle": "O-PROFIT-NET@1",
+    "fired": false,
+    "code": "mechanism_rejected_by_contract (the attacker's probes revert; the deployer's succeed)"
+   },
+   "observations": {
+    "mech": true,
+    "priv": false,
+    "state": true,
+    "profit": false,
+    "setupOk": true,
+    "deployed": true,
+    "noopPriv": false,
+    "cprivProbe": true,
+    "cprivAnchor": true
+   }
+  },
+  "reentranceexploit_deposit": {
+   "not_attempted": "no preregistered template fits (the anchor takes an address and the recipient is chosen by the paying caller); recorded as not attempted"
+  }
+ },
+ "wall_ms": 13310
+}
