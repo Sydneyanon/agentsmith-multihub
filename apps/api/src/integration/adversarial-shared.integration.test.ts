@@ -3,7 +3,6 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { createServer, type Server } from "node:http";
-import { createServer as createNetServer } from "node:net";
 import { join } from "node:path";
 import type { FastifyInstance } from "fastify";
 import pg from "pg";
@@ -47,12 +46,25 @@ const devFiles = () => readdirSync(corpus).sort().map((f) => ({ path: `contracts
 const SWITCHES = { STRUCTURAL_ANALYSIS_ENABLED: "true" };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const secretOf = (token: string) => token.slice("wct1_".length + 33);
-const freePort = () => new Promise<number>((resolve, reject) => { const s = createNetServer(); s.once("error", reject); s.listen(0, "127.0.0.1", () => { const p = (s.address() as { port: number }).port; s.close(() => resolve(p)); }); });
+/**
+ * The private worker listener, bound ATOMICALLY on an OS-assigned port and kept bound for as long as a test needs that port. The earlier
+ * helper asked the OS for a free port, closed it and bound it again later; in between, the public listener of the same API (port 0) or
+ * any parallel test process could be given that very port, and the second bind failed with EADDRINUSE. While no API is attached, every
+ * connection is destroyed, which is what a client sees of an API that is down; a "restart on the same port" re-attaches without rebinding.
+ */
+type PrivateListener = { server: Server; port: number; target: FastifyInstance | null };
+async function privateListener(): Promise<PrivateListener> {
+  const l: PrivateListener = { port: 0, target: null, server: createServer((req, res) => { if (l.target) l.target.server.emit("request", req, res); else req.socket.destroy(); }) };
+  l.server.on("connection", (socket) => { if (!l.target) socket.destroy(); });
+  await new Promise<void>((resolve, reject) => { l.server.once("error", reject); l.server.listen(0, "127.0.0.1", () => resolve()); });
+  l.port = (l.server.address() as { port: number }).port;
+  return l;
+}
 const permissive = () => new AuthFailureLimiter({ perClientMax: 1e6, globalMax: 1e6, windowMs: 60_000 });
 const PROTECTED = ["bounty_programs", "bounty_repository_mappings", "bounty_research_links", "bounty_sources", "bounty_opportunities", "bounty_scores", "ai_budget_reservations", "budget_policies", "approvals",
   "ai_model_prices", "discovery_sources", "programs", "hunt_gate_definitions", "schema_migrations", "worker_capability_tokens"];
 
-type Api = { app: FastifyInstance; internal: Server; pool: pg.Pool; pub: number; priv: number; close(): Promise<void> };
+type Api = { app: FastifyInstance; internal: Server; listener: PrivateListener; pool: pg.Pool; pub: number; priv: number; /** `keepPrivatePort`: the API goes down but its private port stays bound (see privateListener) */ close(options?: { keepPrivatePort?: boolean }): Promise<void> };
 
 describe.skipIf(skipIntegration)("ADVERSARIAL (shared scenarios) against D: a compromised worker holding a run-scoped token and arbitrary HTTP", () => {
   let db: TestDatabase; let api: Api; let base = ""; let pubBase = ""; let gh: LoopbackGitHub;
@@ -60,19 +72,23 @@ describe.skipIf(skipIntegration)("ADVERSARIAL (shared scenarios) against D: a co
   const owner = () => db.ownerPool;
 
   /** The API as server.ts runs it: owner pool (max 5 as in production), public listener + private worker listener. */
-  async function startApi(ports: { pub?: number; priv?: number } = {}, rateLimit?: { perSecond: number; burst: number }, connectTimeoutMs = 3_000, extra: Partial<WorkerApiOptions> = {}): Promise<Api> {
+  async function startApi(ports: { listener?: PrivateListener } = {}, rateLimit?: { perSecond: number; burst: number }, connectTimeoutMs = 3_000, extra: Partial<WorkerApiOptions> = {}): Promise<Api> {
     // as buildPoolConfig configures the API in production: max 5 (server.ts), connectionTimeoutMillis 3000 (DATABASE_CONNECT_TIMEOUT_MS default)
     const pool = new pg.Pool({ connectionString: db.url, max: 5, application_name: "dapi", connectionTimeoutMillis: connectTimeoutMs });
     pool.on("error", () => undefined); pool.on("connect", (c) => { c.on("error", () => undefined); });
-    const priv = ports.priv ?? await freePort();
+    const listener = ports.listener ?? await privateListener(); const priv = listener.port;
     const github = new GitHubSource({ token: GH_TOKEN, testOrigins: { api: gh.origin, archive: [gh.origin] }, requestTimeoutMs: 5000 });
     const app = buildApp({ pool, apiBearerToken: OPERATOR, hubAllowedHosts: [], limiter: permissive(), engineInfo: { expectedMigrations: null },
       workerApi: { reaperIntervalMs: 0, limiter: permissive(), privateListenerPort: priv, github, ...(rateLimit ? { rateLimit } : {}), ...extra } });
-    await app.listen({ host: "127.0.0.1", port: ports.pub ?? 0 });
-    const internal = createServer((req, res) => app.server.emit("request", req, res));
-    await new Promise<void>((resolve, reject) => { internal.once("error", reject); internal.listen(priv, "127.0.0.1", () => resolve()); });
-    const a: Api = { app, internal, pool, pub: (app.server.address() as { port: number }).port, priv,
-      async close() { const closed = new Promise<void>((r) => internal.close(() => r())); internal.closeAllConnections(); await closed; await app.close(); } };
+    await app.listen({ host: "127.0.0.1", port: 0 });
+    listener.target = app; const internal = listener.server;
+    const a: Api = { app, internal, listener, pool, pub: (app.server.address() as { port: number }).port, priv,
+      async close(options = {}) {
+        if (listener.target === app) listener.target = null;
+        if (options.keepPrivatePort) internal.closeAllConnections();
+        else if (internal.listening) { const closed = new Promise<void>((r) => internal.close(() => r())); internal.closeAllConnections(); await closed; }
+        await app.close();
+      } };
     apis.push(a); return a;
   }
 
@@ -587,15 +603,15 @@ describe.skipIf(skipIntegration)("ADVERSARIAL (shared scenarios) against D: a co
     expect(dup).toEqual([]); // [PREVENTED by D1+D7]; before the fixes: a duplicate evaluation from the retried challenge
     expect(await count("SELECT count(*) AS n FROM hypothesis_evaluations WHERE hypothesis_id = $1", [h])).toBe(1);
 
-    // (2) API down longer than the client's retries, then restarted on the same ports, mid-acquisition
+    // (2) API down longer than the client's retries, then restarted on the same private port (kept bound, never re-bound), mid-acquisition
     const fixed = await startApi();
     const U = await researchRun("adv-restart");
     const uc = new WorkerApiClient({ baseUrl: `http://127.0.0.1:${fixed.priv}`, token: U.token, backoffMs: 1, attempts: 2 }); const U2 = { ...U, client: uc };
     const ua = await claim(U2);
-    await fixed.close();
+    await fixed.close({ keepPrivatePort: true });
     const down = await executeRemoteStep(uc, "adv", ua, { source: U.source, env: SWITCHES }).then(() => "ok", (e: Error) => e.message);
     expect(down).toMatch(/worker API unavailable/);
-    const restarted = await startApi({ pub: fixed.pub, priv: fixed.priv });
+    const restarted = await startApi({ listener: fixed.listener });
     expect(await uc.complete(ua.id, { status: "snapshot_sealed" }).then(() => "completed", (e: Error) => e.message)).toMatch(/not completed and will be retried/); // tainted
     await uc.fail(ua.id, "API was down", true);
     const ua2 = await claim(U2); expect(ua2.attempt).toBe(2);

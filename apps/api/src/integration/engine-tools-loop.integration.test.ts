@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -63,7 +63,7 @@ function harness(db: TestDatabase, fx: GitFixture, env: Record<string, string>) 
 }
 
 describe.skipIf(skipIntegration)("research loop with complementary machines (structural specialists + Slither, stand-in tool)", () => {
-  let fx: GitFixture; let dir: string; const dbs: TestDatabase[] = []; const cleanups: Array<() => void> = [];
+  let fx: GitFixture; let dir: string; let sharedTmp = ""; let privateTmp = ""; let previousTmp: string | undefined; const dbs: TestDatabase[] = []; const cleanups: Array<() => void> = [];
   const fresh = async () => { const db = await migratedTestDatabase(); await applyDrafts(db); dbs.push(db); return db; };
   // "ok" uses the REAL pinned Slither when this machine has it (AGENTSMITH_SLITHER_BIN / AGENTSMITH_SOLC_BIN); otherwise the recorded-output stand-in
   const real = process.env["AGENTSMITH_SLITHER_BIN"] && process.env["AGENTSMITH_SOLC_BIN"] ? { AGENTSMITH_SLITHER_BIN: process.env["AGENTSMITH_SLITHER_BIN"], AGENTSMITH_SOLC_BIN: process.env["AGENTSMITH_SOLC_BIN"] } : null;
@@ -71,9 +71,13 @@ describe.skipIf(skipIntegration)("research loop with complementary machines (str
   beforeAll(async () => {
     assertIntegrationConfigured();
     fx = buildGitFixture(readdirSync(corpus).sort().map((n) => ({ path: `contracts/${n}`, content: readFileSync(join(corpus, n), "utf8") })), { owner: "acme", repo: "vaults" });
-    dir = mkdtempSync(join(tmpdir(), "loop-tools-"));
+    sharedTmp = tmpdir(); dir = mkdtempSync(join(sharedTmp, "loop-tools-"));
+    // A PRIVATE temporary root for this file's process. The tool runner creates its working directories (agentsmith-tool-*) under
+    // os.tmpdir(); the dry-run test counts them to show that no tool was started. Counted in the SHARED tmpdir, that number changed
+    // whenever a parallel test file materialised a snapshot at the same moment, and the test failed although nothing was wrong.
+    previousTmp = process.env["TMPDIR"]; privateTmp = join(dir, "tmp"); mkdirSync(privateTmp); process.env["TMPDIR"] = privateTmp;
   });
-  afterAll(async () => { fx?.cleanup(); rmSync(dir, { recursive: true, force: true }); cleanups.forEach((c) => c()); for (const d of dbs) await d.drop(); });
+  afterAll(async () => { if (previousTmp === undefined) delete process.env["TMPDIR"]; else process.env["TMPDIR"] = previousTmp; fx?.cleanup(); rmSync(dir, { recursive: true, force: true }); cleanups.forEach((c) => c()); for (const d of dbs) await d.drop(); });
 
   it("dry run of every write command leaves the database byte-identical, sequences included, and starts no tool", async () => {
     const db = await fresh(); const h = harness(db, fx, tools("ok"));
@@ -84,9 +88,12 @@ describe.skipIf(skipIntegration)("research loop with complementary machines (str
       parts.push(JSON.stringify(await h.q("SELECT schemaname, sequencename, last_value::text v FROM pg_sequences ORDER BY 1, 2")));
       return parts.join("\n");
     };
-    const toolDirs = () => readdirSync(tmpdir()).filter((n) => n.startsWith("agentsmith-tool-")).length;
+    expect(tmpdir()).toBe(privateTmp); // the count below is scoped to this process's own temporary root
+    const toolDirs = () => readdirSync(privateTmp).filter((n) => n.startsWith("agentsmith-tool-")).length;
     const dry = async (args: string[], mustResetSequences = false) => {
       const before = await fingerprint(); const dirs = toolDirs();
+      // what a parallel test file does: a tool directory appears in the SHARED tmpdir while this dry run is in progress (the former flake)
+      const foreign = mkdtempSync(join(sharedTmp, "agentsmith-tool-")); cleanups.push(() => rmSync(foreign, { recursive: true, force: true }));
       const r = await h.cli(args); expect(r.code, r.text).toBe(EXIT.ok);
       if (!args.includes("run-assignment")) expect(r.text).toMatch(/dry run: database changes rolled back; sequences reset: \d+; side effects refused: none attempted/);
       if (mustResetSequences) expect(r.text).toMatch(/sequences reset: [1-9]/); // the preview really advanced a sequence, and it was set back
