@@ -48,7 +48,7 @@ export type TemplateRun = {
   derived: Derived | null; abstention?: { code: string; reason: string }; failure?: ToolFailure;
   author: { id: string; version: string; analysis_family: string; template: string | null; registry_sha256: string; preregistration_digest: string; facts_used: Record<string, unknown> | null; test_sha256: string | null };
   compile: Omit<CompiledTarget, "abi" | "bytecode" | "ok"> & { bytecode_sha256: string } | { failure: ToolFailure; failedAttempts: Array<{ solc: string; detail: string }> } | null;
-  forge: { version: string; manifest: ToolManifestEntry[]; verified: boolean; runs: Array<{ raw_output_sha256: string; duration_ms: number; results: ForgeRun["results"] }> } | null;
+  forge: { version: string; manifest: ToolManifestEntry[]; verified: boolean; runs: Array<{ raw_output_sha256: string; duration_ms: number; exit_code: number | null; stderr_tail: string; results: ForgeRun["results"] }> } | null;
   test: { path: string; content: string } | null; rawOutputs: string[];
 };
 
@@ -71,5 +71,5 @@ export async function runTemplateReproduction(input: { files: ReadonlyArray<{ pa
   }
   const derived = derive(a.template, runs[0]!.results, runs[1]!.results, a.observations, { toolsVerified: runs.every((r) => r.verified) });
   return { author, compile, test, status: "derived", derived, rawOutputs: runs.map((r) => r.rawOutput),
-    forge: { version: runs[0]!.version, manifest: runs[0]!.manifest, verified: runs.every((r) => r.verified), runs: runs.map((r) => ({ raw_output_sha256: r.rawOutputSha256, duration_ms: r.durationMs, results: r.results })) } };
+    forge: { version: runs[0]!.version, manifest: runs[0]!.manifest, verified: runs.every((r) => r.verified), runs: runs.map((r) => ({ raw_output_sha256: r.rawOutputSha256, duration_ms: r.durationMs, exit_code: r.exitCode, stderr_tail: r.stderrTail, results: r.results })) } };
 }

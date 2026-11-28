@@ -16,7 +16,8 @@ import { fileSha256, type ToolManifestEntry, type VerifiedTools } from "./tools-
 export const FORGE_ARGS = (matchTest: string) => ["test", "--offline", "--json", "--match-test", matchTest];
 export type ForgeRun = { ok: true; version: string; inputManifestSha256: string; testSha256: string; rawOutput: string; rawOutputSha256: string; durationMs: number; results: Array<{ test: string; passed: boolean; reason: string | null }>;
   /** C4 provenance: forge and solc used (name, version, sha256); `verified` only when they came from the lock-verified image */
-  manifest: ToolManifestEntry[]; verified: boolean };
+  manifest: ToolManifestEntry[]; verified: boolean;
+  /** the process exit code and the tail of stderr (paths of the private directory replaced) */ exitCode: number | null; stderrTail: string };
 /**
  * The generated foundry.toml. FFI is explicitly off and the cheatcode file system is closed (`fs_permissions = []`): a test can neither
  * start a process nor read or write a file through cheatcodes. In the sandbox, build output and cache go to the private workspace (the
@@ -68,7 +69,7 @@ export async function runForgeTest(input: { files: ReadonlyArray<{ path: string;
     const results = parseForgeJson(r.stdout);
     if ("code" in results) return { ok: false, failure: /Compiler run failed|Error \(/.test(r.stderr + r.stdout) ? { code: "compile_failed", detail: r.stderr.slice(-2000) } : results };
     const stdout = r.stdout.split(work.dir).join("<snapshot>");
-    return { ok: true, version: v.version, inputManifestSha256: inputManifestSha256(input.files), testSha256: inputManifestSha256(t.files), rawOutput: stdout, rawOutputSha256: sha256(stdout), durationMs: Date.now() - started, results,
+    return { ok: true, version: v.version, inputManifestSha256: inputManifestSha256(input.files), testSha256: inputManifestSha256(t.files), rawOutput: stdout, rawOutputSha256: sha256(stdout), durationMs: Date.now() - started, results, exitCode: r.exitCode, stderrTail: r.stderr.split(work.dir).join("<snapshot>").slice(-4000),
       ...provenance(image, v.version, forgeBin, solcBin, solcVersion) };
   } finally { work.cleanup(); rmSync(home, { recursive: true, force: true }); }
 }

@@ -52,6 +52,12 @@ describe("C4 stage 4: preregistered templates (pure parts)", () => {
     expect(observe([{ test: "x::test_a_yes()", passed: true, reason: null }, { test: "x::test_a_no()", passed: true, reason: null }], ["a"])).toEqual({ a: null });
     for (const t of Object.values(TEMPLATES)) for (const outcome of t.outcomes) expect(outcome).not.toMatch(/-> contradicts/);
   });
+  it("from a recorded lead key the author gets only file, contract, function name and class: no line, mechanism or pointer", async () => {
+    const { authorAnchor } = await import("./steps.js");
+    const got = authorAnchor({ facts: { file: "a/K.sol", line: 22, mechanism_lines: [22], written: ["owner"] } as never, anchor: { class: "access-control", contract: "CEOThrone", function: "Stake()", mechanism: ["write:owner@Stake()#0"] } as never });
+    expect(got).toEqual({ anchor: { file: "a/K.sol", contract: "CEOThrone", function: "Stake" }, cls: "access-control" });
+    expect(JSON.stringify(got)).not.toMatch(/22|owner|mechanism/);
+  });
   it("measurement-only oracles are marked as never evidence; the registry is hashed", () => {
     expect(ORACLES["O-WRAP@1"]!.evidence).toBe(false); expect(ORACLES["O-PROFIT-NET@1"]!.evidence).toBe(false); expect(TEMPLATES["T-OVF-WRAP@1"]!.useAs).toBe("measurement");
     expect(REGISTRY_SHA256).toMatch(/^[0-9a-f]{64}$/);
