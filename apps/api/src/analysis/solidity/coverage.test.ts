@@ -153,3 +153,39 @@ describe("dossier coverage (agentsmith-analysis-coverage/2): partial analysis is
     expect(deriveCoverage({ ...base, model: m, analysis: null })).toMatchObject({ status: "not_analysed" });
   });
 });
+
+describe("review M3: manifest limitations, partial dependencies and undeclared-but-unresolved dependency config lower the status", () => {
+  const files = [{ path: "src/A.sol", stored: true, skip_reason: null }];
+  const model = { sha256: "a".repeat(64), inputs: ["src/A.sol"], unknowns: [] };
+  const base = { files, analysis: { problems: [], contracts: 1, functions: 0 }, model, imports: { facts: [], provenance: "test" } };
+  const resolveWith = async (config: ConfigFiles, entries: TreeEntry[], completeness: "complete" | "partial" = "complete") => resolveDependencySet({
+    tree: async (repository) => repository === "acme/app" ? { treeSha: sha("e"), entries: [blob("src/A.sol"), ...entries] } : { treeSha: sha("t"), entries: [] },
+    configFiles: async () => config,
+    acquire: async (dep) => ({ ok: true, snapshotId: `snap:${dep.repository}`, treeSha: sha("t"), manifestSha256: "e".repeat(64), fileCount: 1, storedBytes: 1, completeness }),
+  }, { snapshotId: "parent", repository: "acme/app", commitSha: sha("a"), manifestSha256: "f".repeat(64) });
+
+  it("config_unreadable and package_unpinned limitations make it partial, each with its reason", async () => {
+    const m = await resolveWith({ "remappings.txt": "@oz/=node_modules/@openzeppelin/contracts/\nthis line is broken\n", "package.json": "{not json" }, []);
+    expect(m.limitations.map((l) => l.code).sort()).toEqual(["config_unreadable", "config_unreadable", "package_unpinned"]);
+    const c = deriveCoverage({ ...base, dependencies: m });
+    expect(c.status).toBe("partial");
+    const lim = c.partial_because.find((p) => p.code === "dependency_limitation");
+    expect(lim).toMatchObject({ count: 3, detail: expect.stringMatching(/config_unreadable remappings\.txt.*config_unreadable package\.json.*package_unpinned @openzeppelin\/contracts/s) });
+  });
+  it("a dependency acquired with completeness partial makes it partial", async () => {
+    const m = await resolveWith({ ".gitmodules": GM(["lib/dep", "https://github.com/x/dep"]) }, [link("lib/dep", sha("c"))], "partial");
+    expect(m.dependencies[0]).toMatchObject({ status: "acquired", completeness: "partial" });
+    const c = deriveCoverage({ ...base, dependencies: m });
+    expect(c.status).toBe("partial"); expect(c.partial_because).toEqual([{ code: "dependency_partial", count: 1, detail: expect.stringMatching(/lib\/dep/) }]);
+    expect(c.dependencies.status).toBe("partial");
+  });
+  it("a run with no dependency stage on a snapshot that declares dependencies is partial; one that declares none stays complete", () => {
+    for (const declared of [[".gitmodules"], ["remappings.txt"], ["package.json"]]) {
+      const c = deriveCoverage({ ...base, dependencies: null, declaredDependencyConfig: declared });
+      expect(c.status, declared[0]).toBe("partial");
+      expect(c.partial_because).toEqual([{ code: "dependencies_not_resolved", count: 1, detail: expect.stringContaining(declared[0]!) }]);
+      expect(c.dependencies.status).toBe("not_requested");
+    }
+    expect(deriveCoverage({ ...base, dependencies: null, declaredDependencyConfig: [] }).status).toBe("complete");
+  });
+});

@@ -28,7 +28,13 @@ export type ExternalToolCoverage =
   | { tool: "slither"; pinned_version: string; status: "completed"; version: string; solc_version: string; generator: string; leads: number; informational_detections: number; unanchored: number; leads_not_recorded: number }
   | { tool: "slither"; pinned_version: string; status: "abstained"; code: string; detail: string };
 
-export type PartialReasonCode = "parse_problem" | "source_not_analysed" | "unresolved_import" | "dependency_unresolved" | "unsupported_feature" | "model_not_readable" | "external_tool";
+export type PartialReasonCode = "parse_problem" | "source_not_analysed" | "unresolved_import" | "dependency_unresolved" | "unsupported_feature" | "model_not_readable" | "external_tool"
+  /** a limitation of the dependency manifest not listed as an unresolved dependency: an unreadable config file, an undeclared (unpinned) package */
+  | "dependency_limitation"
+  /** a dependency acquired with completeness `partial`: some of its paths could not be represented, so they were never read */
+  | "dependency_partial"
+  /** the run has no dependency stage, but the snapshot declares dependencies (.gitmodules, remappings.txt, package.json) */
+  | "dependencies_not_resolved";
 export type CoverageSources = {
   /** `.sol` rows of the sealed snapshot's manifest (stored or skipped) */
   discovered: number;
@@ -82,7 +88,11 @@ export type CoverageInputs = {
   imports: { facts: readonly ImportFact[]; provenance: string } | null;
   /** the run's recorded dependency manifest; null when the run has no dependency stage; `unreadable` when the stage exists without a usable manifest */
   dependencies: DependencyManifest | null | { unreadable: string };
+  /** root-level dependency config files of the snapshot (DEPENDENCY_DECLARING_FILES present); used when the run has no dependency stage */
+  declaredDependencyConfig?: readonly string[];
 };
+/** Root-level files whose presence means the snapshot DECLARES dependencies, so a run that never resolved them cannot be complete. */
+export const DEPENDENCY_DECLARING_FILES = [".gitmodules", "remappings.txt", "package.json"] as const;
 
 const featureOf = (what: string): string => /inline assembly/i.test(what) ? "inline-assembly" : /unresolved function/i.test(what) ? "unresolved-call" : /unresolved modifier/i.test(what) ? "unresolved-modifier" : "not-modelled";
 const count = (xs: readonly string[]): Record<string, number> => { const o: Record<string, number> = {}; for (const x of [...xs].sort()) o[x] = (o[x] ?? 0) + 1; return o; };
@@ -133,7 +143,11 @@ export function deriveCoverage(i: CoverageInputs): AnalysisCoverage {
 
   // ---- dependencies
   let dependencies: CoverageDependencies;
-  if (i.dependencies === null) dependencies = noDeps("not_requested", "the run has no acquire_dependencies stage: submodules, remappings and packages were not resolved (unresolved imports, if any, are listed under imports)");
+  if (i.dependencies === null) {
+    dependencies = noDeps("not_requested", "the run has no acquire_dependencies stage: submodules, remappings and packages were not resolved (unresolved imports, if any, are listed under imports)");
+    const declared = [...(i.declaredDependencyConfig ?? [])].sort();
+    if (declared.length) because("dependencies_not_resolved", 1, `the snapshot declares dependencies (${declared.join(", ")}) but the run has no dependency stage, so none of them was resolved or read`);
+  }
   else if ("unreadable" in i.dependencies) { dependencies = noDeps("not_recorded", i.dependencies.unreadable); because("dependency_unresolved", 1, i.dependencies.unreadable); }
   else {
     const m = i.dependencies; const prov = `the run's dependency manifest (${m.resolver}; digest in dependencies.manifest_digest)`;
@@ -151,6 +165,13 @@ export function deriveCoverage(i: CoverageInputs): AnalysisCoverage {
       reason: "the remapping target is neither in the analysed snapshot nor under a dependency path", imported_by_analysed_sources: 0, provenance: `${prov}: ${r.declared_in}:${r.line}` });
     dependencies = { status: unresolved.length ? "partial" : "resolved", manifest_digest: m.digest, resolved, unresolved, unresolved_by_reason: count(unresolved.map((u) => u.reason_code)), provenance: prov };
     because("dependency_unresolved", unresolved.length, `dependencies were not acquired (${Object.entries(dependencies.unresolved_by_reason).map(([k, v]) => `${k} ${v}`).join(", ")})`);
+    // limitations that no unresolved entry above already stands for: unreadable config, and packages a remapping names but package.json does not declare
+    const declaredPackages = new Set(m.packages.map((p) => p.name));
+    const extra = m.limitations.filter((l) => l.code === "config_unreadable" || (l.code === "package_unpinned" && !declaredPackages.has(l.subject)));
+    because("dependency_limitation", extra.length, `the dependency manifest records limitations: ${extra.slice(0, 20).map((l) => `${l.code} ${l.subject} (${l.reason})`).join("; ")}`);
+    const partialDeps = m.dependencies.filter((d) => d.status === "acquired" && d.completeness === "partial");
+    because("dependency_partial", partialDeps.length, `dependencies acquired only in part (some paths could not be represented and were not read): ${partialDeps.slice(0, 20).map((d) => d.path).join(", ")}`);
+    if ((extra.length || partialDeps.length) && dependencies.status === "resolved") dependencies.status = "partial";
   }
 
   // ---- features the structural analysis does not model

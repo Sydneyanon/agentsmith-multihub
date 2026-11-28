@@ -13,7 +13,7 @@ import { analysisIdentity, evaluationRelation, type EvaluationRelation } from ".
 import { SLITHER_VERSION as SLITHER_PINNED } from "./keys.js";
 import type { ResearchReads } from "../../research-port.js";
 import { buildSharedModel, readSharedModelOfRun, resolveImports, sectionStatuses, SHARED_MODEL_BLOB_LIMIT, SHARED_MODEL_SCHEMA, type SharedModelContext, type SharedModelRead } from "./shared-model.js";
-import { addExternalGap, deriveCoverage, renderCoverageMarkdown, type AnalysisCoverage, type CoverageInputs, type ExternalToolCoverage } from "./coverage.js";
+import { addExternalGap, DEPENDENCY_DECLARING_FILES, deriveCoverage, renderCoverageMarkdown, type AnalysisCoverage, type CoverageInputs, type ExternalToolCoverage } from "./coverage.js";
 import { dependencyManifestOfRun } from "../../acquisition/dependency-step.js";
 export type { AnalysisCoverage, ExternalToolCoverage } from "./coverage.js";
 import { identifyLead, investigationsWithResolution, LeadSourceIndex, summariseInvestigations, type Investigation, type InvestigationSummary, type LeadIdentity, type LeadLocator, type SnapshotIdentityResolution } from "./lead-identity.js";
@@ -384,6 +384,7 @@ async function analysisCoverage(pool: Pool, snapshotId: string, shared: SharedMo
   } else inputs.modelUnavailableReason = sha ? `the recorded protocol model ${sha} was not stored (too large for one blob), so the analysed inputs and the not-modelled constructs cannot be listed` : "no protocol model is recorded for this snapshot's analysis step, so the analysed inputs and the not-modelled constructs cannot be listed";
   const deps = await dependencyManifestOfRun(pool, step!.workflow_run_id); // throws when the recorded manifest does not match its digest
   inputs.dependencies = !deps.exists ? null : deps.manifest ?? { unreadable: "the run has an acquire_dependencies stage, but no dependency manifest is recorded for it (the stage did not succeed)" };
+  if (!deps.exists) inputs.declaredDependencyConfig = (await pool.query<{ path: string }>("SELECT path FROM repo_snapshot_files WHERE snapshot_id = $1 AND path = ANY($2::text[])", [snapshotId, [...DEPENDENCY_DECLARING_FILES]])).rows.map((r) => r.path);
   const ext = shared?.available && shared.doc.sections.external_dependencies.status === "computed" ? shared.doc.sections.external_dependencies : null;
   if (ext && shared?.available) {
     if (deps.manifest && shared.doc.dependency_manifest_digest !== deps.manifest.digest) throw new Error("dossier refused: the shared protocol model was built from another dependency manifest than the run records");
