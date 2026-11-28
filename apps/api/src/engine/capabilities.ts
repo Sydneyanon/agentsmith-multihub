@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { TOOLS_ROOT_ENV, verifiedTools, type ToolManifestEntry } from "./tools/tools-image.js";
 import type { FindingClass } from "../analysis/solidity/specialists.js";
 import { NOT_MODELLED_CLASSES } from "./classes.js";
 
@@ -155,12 +156,35 @@ export const CAPABILITIES: readonly Capability[] = [
   ...ATTENDED_SPECIALISTS,
 ];
 
-export type Availability = { capability: Capability; available: boolean; reason: string };
+export type Availability = { capability: Capability; available: boolean; reason: string;
+  /** C4: for a local tool, the binaries actually verified against deploy/tools/tools.lock.json (absent when nothing was verified) */
+  verified?: ToolManifestEntry[] };
+/** the local tools each tool capability runs, as named in the tools lock */
+const TOOL_BINARIES: Readonly<Record<string, readonly string[]>> = { slither: ["slither", "solc"], "foundry-forge": ["forge", "solc"] };
+let imageCache: { root: string; at: number; result: ReturnType<typeof verifiedTools> } | null = null;
+/** the verified tools image, re-verified at most once a minute (hashing the image takes about half a second) */
+function imageStatus(env: Record<string, string | undefined>): ReturnType<typeof verifiedTools> | null {
+  const root = env[TOOLS_ROOT_ENV]?.trim(); if (!root) return null;
+  if (imageCache && imageCache.root === root && Date.now() - imageCache.at < 60_000) return imageCache.result;
+  imageCache = { root, at: Date.now(), result: verifiedTools(env) }; return imageCache.result;
+}
+/**
+ * Whether each capability can run HERE. A local tool is available when a tools image (AGENTSMITH_TOOLS_ROOT) VERIFIES against the lock;
+ * the reason then names the verified binaries and their sha256. A configured image that does not verify makes the tool unavailable (no
+ * fallback). Without an image, binaries named by env vars are still accepted (stand-ins, tests), and the reason says they are UNVERIFIED.
+ */
 export function availability(env: Record<string, string | undefined> = process.env): Availability[] {
   return CAPABILITIES.map((c) => {
     if (c.status === "prepared") return { capability: c, available: false, reason: "prepared, not assignable: needs owner approval to install and a test author" };
+    const bins = TOOL_BINARIES[c.id]; const img = bins ? imageStatus(env) : null;
+    if (bins && img) {
+      if (!img.ok) return { capability: c, available: false, reason: `tools image not verified: ${img.reason}` };
+      const v = img.manifest.filter((m) => bins.includes(m.name));
+      return { capability: c, available: true, verified: v, reason: `verified tools image: ${v.map((m) => `${m.name} ${m.version} (sha256 ${m.sha256.slice(0, 12)}…)`).join(", ")}` };
+    }
     const missing = c.requires.filter((r) => !env[r.env]);
-    return missing.length ? { capability: c, available: false, reason: `not installed here: ${missing.map((m) => `${m.what} (${m.env})`).join(", ")}` } : { capability: c, available: true, reason: "available" };
+    if (missing.length) return { capability: c, available: false, reason: `not installed here: ${missing.map((m) => `${m.what} (${m.env})`).join(", ")}` };
+    return { capability: c, available: true, reason: bins ? `available, UNVERIFIED: binaries named by ${c.requires.map((r) => r.env).join(" and ")}, no checksum against the tools lock` : "available" };
   });
 }
 export const producers = (env?: Record<string, string | undefined>) => availability(env).filter((a) => a.available && (a.capability.kind === "producer" || a.capability.kind === "mapper")).map((a) => a.capability);

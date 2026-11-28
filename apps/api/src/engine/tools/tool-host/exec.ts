@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { randomBytes, randomInt } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DEFAULT_SANDBOX_LIMITS, SANDBOX_SNAPSHOT, type Exec, type ExecOpts, type SandboxLimits, type SandboxRecord } from "../run-tool.js";
@@ -34,15 +34,22 @@ function cgroupStats(name: string): { oomKilled: boolean; maxMemoryBytes: number
   const kills = /oom_kill (\d+)/.exec(rd("memory.oom_control"))?.[1]; const max = Number(rd("memory.max_usage_in_bytes").trim());
   return { oomKilled: kills !== undefined ? Number(kills) > 0 : Number(rd("memory.failcnt").trim() || 0) > 0, maxMemoryBytes: Number.isFinite(max) && max > 0 ? max : null };
 }
+/** whether any process (zombies included, until reaped) still runs as the run's uid */
+function uidAlive(uid: number): boolean {
+  const re = new RegExp(`^Uid:\\s+${uid}\\s`, "m");
+  for (const p of readdirSync("/proc")) { if (!/^\d+$/.test(p)) continue; try { if (re.test(readFileSync(`/proc/${p}/status`, "utf8"))) return true; } catch { /* exited */ } }
+  return false;
+}
 /** Kills whatever is still in the run's cgroup, then removes it (every controller). */
-async function cgroupDestroy(name: string): Promise<void> {
-  for (let i = 0; i < 50; i++) {
+async function cgroupDestroy(name: string, uid: number): Promise<void> {
+  // the pids controller lists every task of the run, including ones that left the others; kill until it is empty
+  for (let i = 0; i < 100; i++) {
     let left = 0;
-    for (const c of ["memory", "pids", "cpu"]) {
+    for (const c of ["pids", "memory", "cpu"]) {
       let procs: string[] = []; try { procs = readFileSync(join(CG, c, name, "cgroup.procs"), "utf8").split("\n").filter(Boolean); } catch { /* gone */ }
       for (const p of procs) { left++; try { process.kill(Number(p), "SIGKILL"); } catch { /* exited */ } }
     }
-    if (!left) break;
+    if (!left && !uidAlive(uid)) break;
     await new Promise((r) => setTimeout(r, 20));
   }
   for (const c of ["memory", "pids", "cpu"]) { try { rmdirSync(join(CG, c, name)); } catch { /* already removed */ } }
@@ -63,7 +70,7 @@ export function execFixed(bin: string, args: readonly string[], opts: ExecOpts):
     file = "/bin/sh";
     argv = [SANDBOX_SCRIPT, runDir, opts.cwd, opts.sandbox.image, String(uid), cgName, String(limits.diskBytes), String(limits.cpuSeconds), String(limits.fileBytes), String(limits.openFiles), String(limits.pids), "--", bin, ...args];
     const name = cgName;
-    cleanup = async () => { if (record) Object.assign(record, cgroupStats(name)); await cgroupDestroy(name); rmSync(runDir, { recursive: true, force: true }); };
+    cleanup = async () => { if (record) Object.assign(record, cgroupStats(name)); await cgroupDestroy(name, uid); rmSync(runDir, { recursive: true, force: true }); };
   }
   return new Promise((resolve) => {
     let stdout = ""; let stderr = ""; let size = 0; let timedOut = false; let overflow = false; let done = false;

@@ -86,3 +86,13 @@ export function verifiedTools(env: Record<string, string | undefined> = process.
   if (!root || !root.trim()) return { ok: false, reason: `${TOOLS_ROOT_ENV} is not set (no verified tools image)` };
   return verifyToolsImage(root.trim());
 }
+
+/**
+ * How a step obtains its tools. With AGENTSMITH_TOOLS_ROOT the image MUST verify (there is no fallback to env-var binaries: a configured
+ * image that fails verification is a refusal); without it, the env-var binaries are used and every output records them as UNVERIFIED.
+ */
+export function toolSource(env: Record<string, string | undefined>): { mode: "image"; image: VerifiedTools } | { mode: "env" } | { mode: "refused"; reason: string } {
+  if (!env[TOOLS_ROOT_ENV]?.trim()) return { mode: "env" };
+  const v = verifiedTools(env);
+  return v.ok ? { mode: "image", image: v } : { mode: "refused", reason: v.reason };
+}

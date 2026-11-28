@@ -125,8 +125,13 @@ const leadRef = z.object({ hypothesisId: uuid, class: z.string().min(1).max(100)
 /** C1: the record a consumer keeps of the shared protocol model it read by hash */
 const modelRead = z.object({ sha256: hex64, base_sha256: hex64, schema: z.string().max(100), read: z.literal("by_hash"), verified: z.literal("re-hashed on read"), used_for: z.string().max(300) }).strict();
 const slitherDeps = z.object({ manifest_digest: hex64, acquired: z.array(z.string().max(1024)).max(64), limitations: count, unresolved_imports: count, remappings: z.array(z.string().max(900)).max(500).optional(), dependency_files: count.optional() }).strict();
+/** C4: provenance of each tool binary, and the per-file compiler selection */
+const toolManifest = z.array(z.object({ name: z.string().max(40), version: z.string().max(40), sha256: hex64, kind: z.enum(["file", "tree"]), checksum_source: z.string().max(200) }).strict()).max(20);
+const compilation = z.object({ path: z.string().min(1).max(1024), pragmas: z.array(z.string().max(200)).max(20), solc: z.string().max(40).nullable(),
+  outcome: z.enum(["pending", "compiled", "compile_failed", "tool_failed", "no_pragma", "pragma_unparsed", "no_pinned_solc"]), detail: z.string().max(600).optional() }).strict();
+const sandboxRecord = z.object({ network: z.literal("none"), limits: z.record(z.number()) }).strict();
 const slitherBase = {
-  protocol_model: modelRead.optional(), dependencies: slitherDeps.optional(),
+  protocol_model: modelRead.optional(), dependencies: slitherDeps.optional(), tool_manifest: toolManifest.optional(),
   producer: z.literal("slither"), pinned_version: z.string().min(1).max(40), snapshot_id: uuid, repository: z.string().min(3).max(201), commit_sha: sha40, manifest_sha256: hex64,
   limits: z.record(z.union([z.number(), z.array(z.string().max(100)).max(20)])), wall_ms: count, ...passiveFields,
 };
@@ -140,7 +145,9 @@ export const COMPLETE_SCHEMAS: Record<string, z.ZodTypeAny> = {
   [S]: z.union([
     z.object({ status: z.literal("abstained"), abstention: z.object({ code: z.string().min(1).max(40), detail: z.string().max(2000) }).strict(), generator: z.null(), hypothesis_ids: z.array(uuid).max(0), leads: z.array(leadRef).max(0), leads_by_class: z.object({}).strict(), ...slitherBase }).strict(),
     z.object({ status: z.literal("tool_completed"), generator: z.string().regex(/^slither@[0-9A-Za-z.+-]{1,40}$/),
-      tool: z.object({ name: z.literal("slither"), version: z.string().max(40), solc_version: z.string().max(80), args: z.array(z.array(z.string().max(4000)).max(20)).max(500), input_manifest_sha256: hex64, raw_output_sha256: hex64, raw_output_blob: hex64.nullable(), exit_codes: z.array(z.number().int().nullable()).max(500), duration_ms: count }).strict(),
+      tool: z.object({ name: z.literal("slither"), version: z.string().max(40), solc_version: z.string().max(80), args: z.array(z.array(z.string().max(4000)).max(20)).max(500), input_manifest_sha256: hex64, raw_output_sha256: hex64, raw_output_blob: hex64.nullable(), exit_codes: z.array(z.number().int().nullable()).max(500), duration_ms: count,
+        manifest: toolManifest.optional(), verified: z.boolean().optional(), sandbox: sandboxRecord.optional() }).strict(),
+      compilations: z.array(compilation).max(2000).optional(), file_abstentions: count.optional(),
       hypothesis_ids: z.array(uuid).max(5000), leads: z.array(leadRef).max(5000), leads_by_class: z.record(count), lead_key_scheme: z.string().max(60).optional(), lead_keys: z.array(z.object({ hypothesis_id: uuid, lead_key: hex64 }).passthrough()).max(5000).optional(), detections_total: count, informational_detections: count, unmapped_detectors: z.record(count),
       outside_snapshot_contracts: count, unanchored: count, leads_not_recorded: count, ...slitherBase }).strict()
       .superRefine((o, ctx) => {

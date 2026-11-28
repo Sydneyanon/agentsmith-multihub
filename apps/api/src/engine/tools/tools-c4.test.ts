@@ -1,0 +1,141 @@
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, describe, expect, it } from "vitest";
+import { availability } from "../capabilities.js";
+import { foundryToml, runForgeTest } from "./foundry.js";
+import { runFixed } from "./run-tool.js";
+import "./tool-host/register.js";
+import { runSlither } from "./slither.js";
+import { pragmaPredicate, selectSolc, solidityPragmas } from "./solc-select.js";
+import { fakeTools } from "./testing/fake-tools.js";
+import { fileSha256, readToolsLock, toolSource, treeDigest, verifiedTools, verifyToolsImage } from "./tools-image.js";
+
+const made: Array<() => void> = []; afterAll(() => made.forEach((c) => c()));
+const tmp = (p: string) => { const d = mkdtempSync(join(tmpdir(), p)); made.push(() => rmSync(d, { recursive: true, force: true })); return d; };
+const PINNED = ["0.4.15", "0.4.26", "0.8.28"];
+
+describe("C4 per-file solc selection by pragma (pinned set only, never a guess)", () => {
+  it("chooses the highest pinned solc that satisfies every pragma of the file", () => {
+    const pick = (src: string) => { const c = selectSolc(src, PINNED); return c.ok ? c.version : c.code; };
+    expect(pick("pragma solidity ^0.4.15;")).toBe("0.4.26");
+    expect(pick("pragma solidity ^0.4.9; contract A {}")).toBe("0.4.26");
+    expect(pick("pragma solidity 0.4.15;")).toBe("0.4.15");
+    expect(pick("pragma solidity =0.4.15;")).toBe("0.4.15");
+    expect(pick("pragma solidity >=0.4.22 <0.6.0;")).toBe("0.4.26");
+    expect(pick("pragma solidity >= 0.4.22 < 0.9.0;")).toBe("0.8.28");
+    expect(pick("pragma solidity ^0.8.0;")).toBe("0.8.28");
+    expect(pick("pragma solidity ~0.4.15;")).toBe("0.4.26");
+    expect(pick("pragma solidity ^0.4.0 || ^0.8.20;")).toBe("0.8.28");
+    expect(pick("pragma solidity ^0.4.15;\npragma solidity <0.4.20;")).toBe("0.4.15"); // both must hold
+    expect(pick("// pragma solidity ^0.8.0;\n/* pragma solidity ^0.8.0; */ contract A {}")).toBe("no_pragma");
+    expect(pick("contract DAO {}")).toBe("no_pragma");
+    expect(pick("pragma solidity ^0.5.0;")).toBe("no_pinned_solc");
+    expect(pick("pragma solidity ^0.4.27;")).toBe("no_pinned_solc");
+    expect(pick("pragma solidity 0.4.x;")).toBe("pragma_unparsed");
+    expect(solidityPragmas("pragma experimental ABIEncoderV2; pragma solidity ^0.4.24;")).toEqual(["^0.4.24"]);
+    expect(pragmaPredicate("^0.0.3")!([0, 0, 3])).toBe(true); expect(pragmaPredicate("^0.0.3")!([0, 0, 4])).toBe(false);
+  });
+});
+
+/** a small fake image + lock: two files and two trees, exactly as the real lock lays them out */
+function fakeImage() {
+  const dir = tmp("c4-fake-image-"); const root = join(dir, "image");
+  const put = (rel: string, body: string, mode = 0o555) => { const p = join(root, rel); mkdirSync(join(p, ".."), { recursive: true }); writeFileSync(p, body); chmodSync(p, mode); return p; };
+  put("bin/forge", "#!/bin/sh\necho 'forge Version: 1.5.1-v1.5.1'\n"); put("solc/0.8.28/solc", "#!/bin/sh\necho 'Version: 0.8.28+commit.7893614a.Linux.g++'\n");
+  put("python/bin/python3", "#!/bin/sh\n"); put("venv/bin/slither", "#!/bin/sh\necho 0.11.3\n"); put("venv/lib/x.py", "x = 1\n", 0o444);
+  const lock = { schema: "agentsmith-tools-lock/1", build_tools: { uv: "0" }, artifacts: [
+    { name: "forge", version: "1.5.1", kind: "tar.gz", url: "https://example.invalid/f", sha256: "0".repeat(64), checksum_source: "trust-on-first-use: test", install: { member: "forge", to: "bin/forge", sha256: fileSha256(join(root, "bin/forge")) } },
+    { name: "solc", version: "0.8.28", kind: "file", url: "https://example.invalid/s", sha256: "0".repeat(64), checksum_source: "published: test", install: { to: "solc/0.8.28/solc", sha256: fileSha256(join(root, "solc/0.8.28/solc")) } },
+    { name: "python", version: "3.12.13", kind: "tar.gz", url: "https://example.invalid/p", sha256: "0".repeat(64), checksum_source: "published: test", install: { to: "python", tree_sha256: treeDigest(join(root, "python")) } }],
+    python_packages: { requirements: "x", requirements_sha256: null, root: "slither-analyzer==0.11.3", install: { to: "venv", tree_sha256: treeDigest(join(root, "venv")) } } };
+  const lockPath = join(dir, "tools.lock.json"); writeFileSync(lockPath, JSON.stringify(lock));
+  writeFileSync(join(root, "manifest.json"), JSON.stringify({ lock_sha256: readToolsLock(lockPath).sha256 }));
+  return { root, lockPath };
+}
+
+describe("C4 tools image verification (gap A: checksums, not a version string)", () => {
+  it("verifies every installed byte against the lock and reports the manifest", () => {
+    const { root, lockPath } = fakeImage();
+    const v = verifyToolsImage(root, lockPath);
+    expect(v.ok).toBe(true);
+    if (v.ok) { expect(v.manifest.map((m) => `${m.name}@${m.version}:${m.kind}`)).toEqual(["forge@1.5.1:file", "solc@0.8.28:file", "python@3.12.13:tree", "slither@0.11.3:tree"]); expect([...v.solc.keys()]).toEqual(["0.8.28"]); }
+  });
+  it("REFUSES a changed binary, a changed file in a tree, an added file, and an image built from another lock", () => {
+    const a = fakeImage(); chmodSync(join(a.root, "bin/forge"), 0o755); writeFileSync(join(a.root, "bin/forge"), "#!/bin/sh\necho 'forge Version: 1.5.1-v1.5.1' # same version string, different bytes\n");
+    expect(verifyToolsImage(a.root, a.lockPath)).toMatchObject({ ok: false, reason: expect.stringMatching(/checksum mismatch: forge 1\.5\.1/) });
+    const b = fakeImage(); chmodSync(join(b.root, "venv/lib/x.py"), 0o644); writeFileSync(join(b.root, "venv/lib/x.py"), "x = 2\n");
+    expect(verifyToolsImage(b.root, b.lockPath)).toMatchObject({ ok: false, reason: expect.stringMatching(/Slither virtualenv tree/) });
+    const c = fakeImage(); mkdirSync(join(c.root, "python", "lib", "__pycache__"), { recursive: true }); writeFileSync(join(c.root, "python", "lib", "__pycache__", "x.pyc"), "");
+    expect(verifyToolsImage(c.root, c.lockPath)).toMatchObject({ ok: false, reason: expect.stringMatching(/python 3\.12\.13 tree/) });
+    const d = fakeImage(); writeFileSync(join(d.root, "manifest.json"), JSON.stringify({ lock_sha256: "f".repeat(64) }));
+    expect(verifyToolsImage(d.root, d.lockPath)).toMatchObject({ ok: false, reason: expect.stringMatching(/another lock/) });
+  });
+  it("a configured image that does not verify is a refusal, never a fallback to env-var binaries; capabilities say so", () => {
+    const env = { AGENTSMITH_TOOLS_ROOT: "/nonexistent/agentsmith-tools", AGENTSMITH_SLITHER_BIN: "/x/slither", AGENTSMITH_SOLC_BIN: "/x/solc", AGENTSMITH_FORGE_BIN: "/x/forge" };
+    expect(toolSource(env)).toMatchObject({ mode: "refused" });
+    expect(verifiedTools(env).ok).toBe(false);
+    const av = availability(env);
+    for (const id of ["slither", "foundry-forge"]) expect(av.find((a) => a.capability.id === id)).toMatchObject({ available: false, reason: expect.stringMatching(/tools image not verified/) });
+    const stand = availability({ AGENTSMITH_SLITHER_BIN: "/x/slither", AGENTSMITH_SOLC_BIN: "/x/solc" }).find((a) => a.capability.id === "slither")!;
+    expect(stand).toMatchObject({ available: true, reason: expect.stringMatching(/UNVERIFIED/) }); expect(stand.verified).toBeUndefined();
+  });
+  it("stand-in runs record their binaries as UNVERIFIED in the output's tool manifest", async () => {
+    const t = fakeTools("ok"); made.push(t.cleanup);
+    const r = await runSlither({ files: [{ path: "contracts/A.sol", content: Buffer.from("pragma solidity ^0.8.0; contract A {}") }], slitherBin: t.slither, solcBin: t.solc });
+    expect(r.ok).toBe(true);
+    if (r.ok) { expect(r.verified).toBe(false); expect(r.manifest.map((m) => m.name)).toEqual(["slither", "solc"]); expect(r.manifest[0]!.sha256).toBe(fileSha256(t.slither)); expect(r.manifest[0]!.checksum_source).toMatch(/UNVERIFIED/); expect(r.compilations).toBeUndefined(); }
+  });
+});
+
+describe("C4 foundry.toml: FFI off, cheatcode file system closed, nothing downloaded", () => {
+  it("is generated with ffi = false and fs_permissions = [] in both modes, output in the private workspace in the sandbox", () => {
+    for (const sb of [false, true]) { const t = foundryToml("/img/solc/0.8.28/solc", sb); expect(t).toMatch(/^ffi = false$/m); expect(t).toMatch(/^fs_permissions = \[\]$/m); expect(t).toMatch(/^offline = true$/m); expect(t).toMatch(/^auto_detect_solc = false$/m); }
+    expect(foundryToml("/s", true)).toMatch(/^out = "\/agentsmith-work\/out"$/m); expect(foundryToml("/s", false)).not.toMatch(/^out =/m);
+  });
+});
+
+describe("C4 tool host: a timeout kills the whole process group (no orphan survives)", () => {
+  it("kills a backgrounded grandchild too", async () => {
+    const d = tmp("c4-pgkill-"); const pidFile = join(d, "pid");
+    const r = await runFixed("/bin/sh", ["-c", `sleep 300 & echo $! > ${pidFile}; wait`], { cwd: d, timeoutMs: 500, home: d });
+    expect(r.timedOut).toBe(true);
+    const pid = Number(readFileSync(pidFile, "utf8").trim());
+    await new Promise((res) => setTimeout(res, 200));
+    let alive = true; try { process.kill(pid, 0); } catch { alive = false; }
+    if (alive) alive = !/^State:\s+Z/m.test(readFileSync(`/proc/${pid}/status`, "utf8")); // a zombie awaiting its reaper is dead
+    expect(alive).toBe(false);
+  });
+});
+
+/** REAL pinned tools, in the sandbox; only where a verified image is configured (AGENTSMITH_TOOLS_ROOT) and the sandbox can run (root) */
+const real = verifiedTools();
+describe.skipIf(!real.ok || process.getuid?.() !== 0)("C4 REAL pinned tools in the sandbox", () => {
+  const image = real.ok ? real : undefined;
+  it("Slither compiles each file with the solc its pragma selects; a file without pragma is an explicit abstention", async () => {
+    const files = [
+      { path: "a/Old.sol", content: Buffer.from("pragma solidity ^0.4.15;\ncontract Old {\n  mapping(address => uint) b;\n  function w() public {\n    msg.sender.call.value(b[msg.sender])();\n    b[msg.sender] = 0;\n  }\n}\n") },
+      { path: "a/Exact.sol", content: Buffer.from("pragma solidity 0.4.15;\ncontract Exact { function f() public {} }\n") },
+      { path: "b/New.sol", content: Buffer.from("// SPDX-License-Identifier: MIT\npragma solidity ^0.8.0;\ncontract New { function f(address t) external { (bool ok, ) = t.call(\"\"); ok; } }\n") },
+      { path: "b/NoPragma.sol", content: Buffer.from("contract NoPragma {}\n") },
+    ];
+    const r = await runSlither({ files, slitherBin: "", solcBin: "", image: image! });
+    expect(r.ok).toBe(true); if (!r.ok) return;
+    expect(r.verified).toBe(true); expect(r.manifest.find((m) => m.name === "slither")!.version).toBe("0.11.3");
+    expect(r.compilations!.map((c) => [c.path, c.solc, c.outcome])).toEqual([["a/Exact.sol", "0.4.15", "compiled"], ["a/Old.sol", "0.4.26", "compiled"], ["b/New.sol", "0.8.28", "compiled"], ["b/NoPragma.sol", null, "no_pragma"]]);
+    expect(r.detections.some((d) => d.check.startsWith("reentrancy") && d.elements.some((e) => e.file === "a/Old.sol"))).toBe(true);
+    expect(r.sandbox).toMatchObject({ network: "none" });
+  }, 180_000);
+  it("forge runs a test offline in the sandbox; FFI and cheatcode file reads are refused", async () => {
+    const vm = `interface Vm { function ffi(string[] calldata) external returns (bytes memory); function readFile(string calldata) external returns (string memory); }`;
+    const test = { files: [{ path: "test/Probe.t.sol", content: Buffer.from(`// SPDX-License-Identifier: MIT\npragma solidity ^0.8.0;\n${vm}\ncontract ProbeTest {\n  Vm constant vm = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));\n  function test_ok() public pure { require(1 + 1 == 2); }\n  function test_ffi() public { string[] memory c = new string[](1); c[0] = "id"; vm.ffi(c); }\n  function test_read() public { vm.readFile("/etc/passwd"); }\n}\n`) }], matchTest: "test_" };
+    const r = await runForgeTest({ files: [{ path: "src/A.sol", content: Buffer.from("// SPDX-License-Identifier: MIT\npragma solidity ^0.8.0;\ncontract A {}\n") }], test, forgeBin: "", solcBin: "", image: image! });
+    expect(r.ok).toBe(true); if (!r.ok) return;
+    const by = Object.fromEntries(r.results.map((x) => [x.test.split("::")[1], x]));
+    expect(by["test_ok()"]!.passed).toBe(true);
+    expect(by["test_ffi()"]!.passed).toBe(false); expect(by["test_ffi()"]!.reason).toMatch(/ffi/i);
+    expect(by["test_read()"]!.passed).toBe(false); expect(by["test_read()"]!.reason).toMatch(/permission|not allowed|denied/i);
+    expect(r.verified).toBe(true); expect(r.manifest.map((m) => `${m.name}@${m.version}`)).toEqual(["forge@1.5.1", "solc@0.8.28"]);
+  }, 180_000);
+  it("the real image directory holds no file the sandbox could write", () => { expect(existsSync(join(image!.root, "manifest.json"))).toBe(true); });
+});

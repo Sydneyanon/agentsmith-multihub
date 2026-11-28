@@ -14,9 +14,12 @@
 #   sandbox.sh <run-dir> <src-dir> <image-dir> <uid> <cgroup-name|-> <disk-bytes> <cpu-seconds> <fsize-bytes> <nofile> <nproc> -- <cmd> [args...]
 # <src-dir> is the materialised snapshot (bound read-only); <run-dir>/root is created and used as the mount point of the tmpfs root.
 set -eu
+PATH=/usr/sbin:/usr/bin:/sbin:/bin; export PATH
 if [ "${1:-}" != "--inner" ]; then
   [ "$(id -u)" = "0" ] || { echo "sandbox.sh: needs root (namespaces, mounts, chroot)" >&2; exit 125; }
   CG="$5"
+  # the snapshot becomes readable by the run uid only (its directory stays 0700); it is mounted read-only inside
+  chown -R "$4:$4" "$2"
   if [ "$CG" != "-" ]; then
     for c in memory pids cpu; do
       [ -d "/sys/fs/cgroup/$c/$CG" ] || { echo "sandbox.sh: cgroup $c/$CG missing" >&2; exit 125; }

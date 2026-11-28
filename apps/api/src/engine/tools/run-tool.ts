@@ -10,7 +10,7 @@ import { assertSideEffectAllowed } from "../effects.js";
  * private HOME only; no proxy, token or credential variables are passed) and a hard timeout, and the directory is always deleted.
  * Every call is refused inside a dry run (subprocess and filesystem effects).
  */
-export type ToolFailureCode = "tool_unavailable" | "version_mismatch" | "compile_failed" | "timeout" | "output_invalid" | "crashed" | "input_invalid";
+export type ToolFailureCode = "tool_unavailable" | "tool_unverified" | "version_mismatch" | "compile_failed" | "timeout" | "output_invalid" | "crashed" | "input_invalid";
 export type ToolFailure = { code: ToolFailureCode; detail: string };
 export type Exec = { exitCode: number | null; signal: string | null; stdout: string; stderr: string; timedOut: boolean; spawnError: string | null; durationMs: number; sandbox?: SandboxRecord };
 /** C4 sandbox (tool-host/exec.ts + deploy/tools/sandbox.sh): limits of one tool process tree, and what was enforced */
