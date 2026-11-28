@@ -6,7 +6,7 @@ import { LeaseLostError } from "../step-errors.js";
 import type { ClaimedStep } from "../worker.js";
 import { APEX_SHADOW_SCHEMA, DEFAULT_SHADOW_LIMITS, type ShadowLimits, type ShadowResult } from "./shadow.js";
 import { apexShadowStepOutput, recordApexShadow, shadowResultSchema, ShadowRecordRefused, type ShadowReport } from "./shadow-record.js";
-import { APEX_SHADOW_LABEL, APEX_SHADOW_TARGET, APEX_SHADOW_VERSION, apexShadowEligibility } from "./shadow-target.js";
+import { APEX_SHADOW_LABEL, APEX_SHADOW_TARGET, APEX_SHADOW_VERSION, apexShadowEligibility, apexShadowTargetFor } from "./shadow-target.js";
 import { createHash } from "node:crypto";
 import { modelReadRecord, readSharedModelRef } from "../analysis/solidity/shared-model.js";
 
@@ -90,7 +90,8 @@ export async function processApexShadowStep(ctx: ShadowStepContext, step: Claime
     if (!e.ok) r = report({ status: "refused", refusal: { code: e.code, reason: e.reason } });
     else {
       // 2. only the in-scope files of the sealed snapshot
-      const inScope = new Set(APEX_SHADOW_TARGET.inScopePaths);
+      const target = apexShadowTargetFor(run ? run["value"] : input["repository"]) ?? APEX_SHADOW_TARGET; // eligibility above already matched it
+      const inScope = new Set(target.inScopePaths);
       const sources = (await ctx.reads.snapshotSources(snap!.snapshotId)).filter((x) => inScope.has(x.path));
       const started = Date.now();
       // C1: the SAME shared protocol model the analysis stored, read by hash and re-hashed. APEX explores only files whose bytes are the
@@ -110,7 +111,7 @@ export async function processApexShadowStep(ctx: ShadowStepContext, step: Claime
       }
       // 3. the bounded child
       try {
-        const payload = { sources, in_scope_paths: [...APEX_SHADOW_TARGET.inScopePaths], limits: shadowLimits };
+        const payload = { sources, in_scope_paths: [...target.inScopePaths], limits: shadowLimits };
         const out = ctx.compute ? await ctx.compute(payload) : await sharedCompute().run<{ shadow: unknown }>("apex_shadow", payload, computeLimits).then((x) => ({ result: x.result.shadow, wallMs: x.wallMs, cpuMs: x.cpuMs }));
         const valid = shadowResultSchema.safeParse(out.result);
         if (!valid.success) r = report({ status: "failed", failure: { code: "invalid_result", message: `the APEX result does not have its schema (${valid.error.issues[0]?.path.join(".") ?? ""}: ${valid.error.issues[0]?.message ?? "invalid"})`.slice(0, 1000), wall_ms: out.wallMs } });
