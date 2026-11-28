@@ -5,7 +5,7 @@ import { runCollection } from "../bounties/collect.js";
 import { runImport } from "../bounties/import.js";
 import { publicFeed, researchCandidates } from "../bounties/queries.js";
 import { addCorrection, decideDuplicate, setBountySourceEnabled } from "../bounties/store.js";
-import { BOARD_JSON, fakeHttp, standardRoutes, type Route } from "../bounties/testing/fixtures.js";
+import { BOARD_JSON, fakeHttp, fixture, standardRoutes, type Route } from "../bounties/testing/fixtures.js";
 import { migratedTestDatabase, skipIntegration, type TestDatabase } from "./harness.js";
 
 // Fixture transport only: these tests exercise the whole pipeline (fetch -> extract -> match -> resolve -> store -> API) on real Postgres
@@ -180,6 +180,58 @@ describe.skipIf(skipIntegration)("bounty intelligence collection over real Postg
     });
     it("an X profile stays text-only under either policy (no API access)", async () => {
       expect(await runImport(db.pool, routes(), { url: "https://x.com/bountyfeed", submittedBy: "operator" }, at(13.8), "user_initiated")).toMatchObject({ status: "blocked", urlKind: "x_profile" });
+    });
+  });
+
+  describe("X posts: first party, third party, and never a downgrade", () => {
+    const oembedRoute = (url: string) => `https://publish.x.com/oembed?url=${encodeURIComponent(url)}&omit_script=1&dnt=true`;
+    const yenoUrl = "https://x.com/yenomarkets/status/2126677303245918631"; // as pasted by the owner
+    // SYNTHETIC third-party posts (written for these tests), in the format of the recorded X response.
+    const shareUrl = "https://x.com/bountyfeed/status/1866000000000000021"; const newUrl = "https://x.com/bountyfeed/status/1866000000000000022";
+    const post = (url: string, text: string) => JSON.stringify({ url, author_name: "Bounty Feed", author_url: "https://x.com/bountyfeed",
+      html: `<blockquote class="twitter-tweet"><p lang="en" dir="ltr">${text}</p>&mdash; Bounty Feed (@bountyfeed) <a href="${url}">November 27, 2026</a></blockquote>` });
+    const routes = () => fakeHttp({ ...standardRoutes(),
+      [oembedRoute(yenoUrl)]: { body: fixture("x-oembed-yeno.json"), contentType: "application/json" },
+      [oembedRoute(shareUrl)]: { body: post(shareUrl, "Reminder: @hyperlane pays up to $3M for criticals https://immunefi.com/bug-bounty/hyperlane/information/"), contentType: "application/json" },
+      [oembedRoute(newUrl)]: { body: post(newUrl, "Big news from @OtherProto: a new bug bounty up to $50,000 for critical bugs. Details: otherproto.xyz/security"), contentType: "application/json" } });
+    const programme = async (id: string) => (await owner().query(
+      "SELECT p.project_name, p.verification, p.status, p.status_basis, s.components->'credibility' AS credibility FROM bounty_programs p JOIN bounty_scores s ON s.program_id = p.id WHERE p.id = $1", [id])).rows[0];
+
+    it("the YeNo case: named from the author account, with the first-party basis recorded and explained", async () => {
+      const r = await runImport(db.pool, routes(), { url: "https://x.com/yenomarkets/status/2126677303245918631", submittedBy: "operator" }, at(13.9), "user_initiated");
+      expect(r).toMatchObject({ status: "succeeded", urlKind: "x_post", added: 1 });
+      const basis = "posted by @YeNoMarkets, the project's own account (likely): the post gives a contact address at yeno.market, which matches the account";
+      expect(r.items[0]).toMatchObject({ project: "YeNo", maxReward: 10000, verification: "social_reported", basis });
+      expect(r.suggestedLinks).toEqual(["https://yeno.market"]);
+      const p = await programme(r.items[0]!.programId);
+      expect(p).toMatchObject({ project_name: "YeNo", verification: "social_reported", status: "requires_verification", status_basis: `known only from a post or a manual import; ${basis}` });
+      expect(p.credibility).toEqual({ score: 20, why: `known only from a social-media post; ${basis}` }); // 40 once project_announced exists (db/drafts)
+    });
+    it("a third-party post about a known Immunefi programme attaches to it and changes neither its verification nor its credibility", async () => {
+      const id = (await owner().query("SELECT id FROM bounty_programs WHERE canonical_key = 'immunefi:hyperlane'")).rows[0].id;
+      const before = await programme(id);
+      const programmes = await count("SELECT count(*) AS n FROM bounty_programs");
+      const r = await runImport(db.pool, routes(), { url: shareUrl, submittedBy: "operator" }, at(13.95), "user_initiated");
+      expect(r).toMatchObject({ status: "succeeded", discovered: 1, added: 0, matched: 1, suggestedLinks: [] });
+      expect(r.items[0]).toMatchObject({ programId: id, matchBasis: "canonical_key" });
+      expect(await count("SELECT count(*) AS n FROM bounty_programs")).toBe(programmes);
+      const after = await programme(id);
+      expect(after).toMatchObject({ project_name: before.project_name, verification: before.verification, status: before.status, status_basis: before.status_basis });
+      expect(after.credibility).toEqual(before.credibility);
+    });
+    it("a third-party post about a new protocol: named from the mention and its domain, social_reported, the official link suggested", async () => {
+      const r = await runImport(db.pool, routes(), { url: newUrl, submittedBy: "operator" }, at(13.97), "user_initiated");
+      expect(r).toMatchObject({ status: "succeeded", added: 1, suggestedLinks: ["https://otherproto.xyz/security"] });
+      expect(r.items[0]).toMatchObject({ project: "OtherProto", verification: "social_reported", basis: "shared by @bountyfeed (third-party post); project named from @OtherProto mentioned in the post and its domain otherproto.xyz" });
+      expect(r.limitations.join(" ")).toMatch(/not fetched; import them to verify the programme: https:\/\/otherproto\.xyz\/security/);
+      const h = routes(); await runImport(db.pool, h, { url: newUrl, submittedBy: "operator" }, at(13.98), "user_initiated");
+      expect(h.calls.some((u) => u.includes("otherproto.xyz"))).toBe(false);
+    });
+    it("pasted text without a post URL works as before: no author, no attribution", async () => {
+      const r = await runImport(db.pool, routes(), { text: "Big news from @OtherProto: a new bug bounty up to $50,000 for critical bugs.", submittedBy: "operator" }, at(13.99));
+      expect(r).toMatchObject({ status: "succeeded", urlKind: "text_only", discovered: 1, suggestedLinks: [] });
+      expect(r.items[0]).toMatchObject({ project: "Big news from OtherProto" });
+      expect(r.items[0]!.basis).toBeUndefined();
     });
   });
 
