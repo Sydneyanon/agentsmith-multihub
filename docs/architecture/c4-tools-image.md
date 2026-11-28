@@ -56,8 +56,21 @@ scripts/tools-image.sh run [--src DIR] -- CMD ...   # one command in the sandbox
 scripts/tools-image.sh destroy    # removes the image and any leftover sandbox cgroup
 ```
 
-The image directory is `$AGENTSMITH_TOOLS_HOME/image-<id>` (default `~/.cache/agentsmith-tools`). `<id>` is a hash of the lock's
-inputs. It is made read-only (`a-w`) after the build. **Gap A is closed in the runner.** `verifyToolsImage` re-hashes every
+**Stage 4 update.**
+- The image directory is FIXED by the lock: `image_root = /root/.cache/agentsmith-tools/image`. `AGENTSMITH_TOOLS_HOME` is refused.
+  The reason: a rebuild at another path gave a different virtualenv digest, because pyvenv.cfg and the script shebangs hold absolute
+  paths. The digests were re-recorded at the fixed path (venv `cf7bfa80…`) and reproduced by a clean rebuild. Earlier, the stage-3
+  image lived at `image-e79b621d72840b66`.
+- **forge-std 1.9.7** is in the lock:
+  - git tag v1.9.7 must resolve to commit `77041d2ce690e692d6e03cc812b57d1ddaa4d505`, and its `src/` to git tree
+    `c72f8808a5d9acc872d1161ae74ca4e0408a84da`;
+  - the installed `lib/forge-std` tree (src and the two licences) is pinned by sha256 `821f2285…`;
+  - the checksum source is the published git tag and git object ids (via `git ls-remote` and a shallow clone; github.com archive
+    URLs are blocked here);
+  - forge reaches it only by a remapping and `allow_paths`, read-only in the sandbox.
+- Image size: 261,004,548 bytes.
+
+The image is made read-only (`a-w`) after the build. **Gap A is closed in the runner.** `verifyToolsImage` re-hashes every
 installed byte against the lock before each Slither or forge use: about 0.4 s for the whole image. It never trusts the image's own
 manifest for a hash. A version string is still read, but only as a consistency check.
 

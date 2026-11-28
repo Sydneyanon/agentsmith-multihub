@@ -210,5 +210,188 @@ and class as any of the three):
 
 - Foundry reproduction (stage 4).
 - Screenshots.
-- A test that settles the KOTH and Overflow APEX leads.
+- A test that settles the KOTH and Overflow APEX leads. (Done in stage 4, below.)
 - Evaluating by investigation mechanism instead of by span (disagreement 2).
+
+---
+
+# Stage 4: Foundry reproduction in the loop (owner-approved)
+
+**What ran.** Stages 1–3 were re-run, and then a reproduction round was appended to the SAME run:
+- run `a30aa896-2791-4865-b91b-503a613e517b`, snapshot `c4cfe81c-…`;
+- the same 93 hypotheses in 83 investigations, and the same shared model `f9a4a22d`, as the stage-3 run.
+
+The files in this folder (`records.json`, `hypotheses.json`, `evidence.json`, `dossier.*`, `apex-shadow.json`) now come from this run.
+Stage-3 run `a38898e1` gave identical stage-3 numbers. `records.json` was read back before the round was appended; `reproduction.json`
+holds the round. The round was run twice in total, in two full runs, and gave identical outcomes both times.
+
+Reproduce it with the stage-3 command plus `--reproduce`. Its records are:
+- `reproduction.json`: targets, author step, validate step, the 0016 views, decision, effort, APEX measurements;
+- `reproduction-raw/`: every generated harness and every raw forge stdout, named by sha256;
+- `qualification.txt`: the template qualification on real forge.
+
+**Disclosures.**
+- The **draft migrations 0009 and 0010** were applied to the demo's **disposable** database only. The demo creates and drops that
+  database; db/migrations was not touched.
+- The two reproduction steps ran in **direct mode** in the demo process (`local-tools-worker`). The stages before them ran on the
+  remote worker (option D). No worker submitted a verdict to the API.
+- The decision appending the round is a recorded **human** decision (`research_decisions`, `decided_by_kind = human`, mode
+  `manual`), because the coordinator chose the targets.
+- No AI call was made. No live chain and no RPC were used.
+
+## How reproduction is built
+
+**Preregistration: commit `a2a3552`, before any target run.**
+- Registry sha256 `da56c71f…`; digest of the three preregistered sources `acaf8116…`.
+- Files: `apps/api/src/engine/reproduction/registry.ts` (oracles, templates, actors, values, cheatcode allow-list),
+  `template-author.ts` and `derive.ts`.
+- They are unchanged since: `git diff a2a3552` on the three files is empty.
+- Every evaluation carries `foundry-forge@1.5.1+oracle-da56c71fc8c3`.
+
+**Templates.**
+
+| template | class | primary oracle | controls | use |
+|---|---|---|---|---|
+| T-AC-ROLE@1 | access-control | O-PRIV-B: behavioural privilege gain (O-STATE and O-PROFIT-NET observed too) | C-NOOP, C-PRIV | evidence |
+| T-UC-SEND@1 | unchecked-call | O-SILENT: a rejecting recipient's credit is lost | C-NOOP, C-HONEST | evidence |
+| T-OVF-WRAP@1 | integer-overflow | O-WRAP: a storage word decreases after a pure add (layout-free scan of slots 0–15) | C-NOOP, C-HONEST | **measurement only** |
+
+**Qualification (C-TWIN), on real forge, on self-authored fixtures** (`testing/qualification/`, `qualification.txt`):
+
+| template | vulnerable fixture | twin |
+|---|---|---|
+| T-AC-ROLE | AcVuln: supports (control) | AcSafe: weakens (`mechanism_rejected_by_contract`); AcShadow: weakens (`consequence_not_demonstrated`) |
+| T-UC-SEND | UcVuln: supports (loss) | UcSafe: weakens (`mechanism_rejected_by_contract`) |
+| T-OVF-WRAP | OvfVuln: fired | OvfSafe: not fired |
+
+**Independence of the author.**
+- `template-reproducer@1` is deterministic: its family is `template-rules` and its method is preregistered templates over the compiler ABI.
+- Its whole input is the lead's anchor (file, contract, function name, taken from the recorded lead key with lines and mechanism
+  dropped), the class, and the compiler's ABI and creation bytecode.
+- It reads no claim, rationale, span, line, evaluation, review or detector text (`ALLOWED_INPUT_FIELDS`, tested).
+- It uses the compiler ABI, NOT the parser's shared model (option OD-9).
+- 0016 cannot record a test author (`analysis_identities.role` has no such role), so its identity is in the step output.
+
+**Old Solidity.**
+- The target is NEVER recompiled by forge and never rewritten.
+- The anchor's file is compiled by the pinned **solc 0.4.26** in the sandbox (`--combined-json abi,bin`, chosen by pragma).
+- The 0.8.28 harness (forge 1.5.1, forge-std 1.9.7) deploys that ORIGINAL creation bytecode with `create`.
+- Both compilers are recorded: target solc 0.4.26 `5d577b3f…`; harness solc 0.8.28 `9a0fb7e0…`; forge `a39fc191…`; forge-std
+  tree `821f2285…`.
+
+**Outcome derivation.**
+- Each observation is a pair of tests, `_yes` and `_no`. Exactly one must pass, otherwise the result is `harness_failed`. That is why
+  forge exits 1 by design.
+- Both runs must agree. Every needed control must pass.
+- An oracle that does not fire is at most `weakens`. `contradicts` is never written.
+- Raw stdout, exit codes and stderr tails are in the validate step's `tool` record.
+
+## (1) Technical success, per target
+
+| target | executed? | outcome | control results | reason |
+|---|---|---|---|---|
+| **(c) SecureAuction.withdraw**, structural lead `d69e050a` | yes: 2 identical runs, about 1.4 s each | **supports**, effect tier loss | C-HONEST passed (an accepting recipient with the same `bid` credit is paid); C-NOOP passed (no gain without the call) | O-SILENT fired: the rejecting recipient's `withdraw` completed, it received 0, and its credit is gone. After `vm.etch` makes it accepting, its second `withdraw` also pays 0, so the value is retained by the contract |
+| **(c) SecureAuction.withdraw**, Slither lead `75566439` | yes (same harness bytes, run separately) | **supports**, tier loss | as above | identical observations |
+| **(b) CEOThrone.Stake** (KOTH), structural access-control lead `79d550fe` | yes: 2 identical runs | **weakens** (`consequence_not_demonstrated`) | C-PRIV passed: the deployer's `withdraw` succeeds and the deployer's `Stake` succeeds. C-NOOP passed | The attacker's `Stake` is accepted, and the getter `owner()` then returns the attacker (O-STATE: state change). But the attacker's `withdraw` still reverts (O-PRIV-B not fired), because `onlyOwner` reads the shadowed `Ownable.owner` |
+| **(a) Overflow.add** (APEX shadow only) | yes: 2 identical runs on the 0.4.26 bytecode | **measurement: O-WRAP fired**, never an evaluation | C-HONEST passed (`add(1)` after `add(1 ether)` lowers no word) | `add(type(uint256).max)` after `add(1 ether)` lowered a storage word: the accumulator wrapped |
+| (b′) APEX `CEOThrone.withdraw` counterexample | measured from the (b) runs | **measurement: O-PROFIT-NET not fired** (`mechanism_rejected_by_contract`) | C-PRIV passed | The attacker ends with less ether than it started with. The APEX path (Stake then withdraw) is rejected by the contract's own `onlyOwner` |
+| APEX `ReentranceExploit.deposit` | **no** | not attempted | — | no preregistered template fits (the anchor takes an address, and the paying caller chooses the recipient) |
+
+## (2) Architectural success
+
+**(a) Did one engine discover something another missed? Yes.**
+- APEX's would-be lead `Overflow.add` was raised by neither structural analysis nor Slither (stage 3).
+- The EVM measurement now shows the wrap on the original bytecode.
+- Caveat: the system did not retain it as a lead. A shadow output has no stored identity (see d).
+
+**(b) Did an independent mechanism reproduce that discovery? Partly.**
+- **For Overflow.add: partly, as a measurement only.** A different family (`evm-execution`) executed it, with a template author that
+  read only the compiler ABI. But it is not an evaluation, by design: APEX output must not become evidence. So 0016 has nothing to
+  count.
+- **For SecureAuction.withdraw (found by two engines): yes.** Both leads have a `foundry-forge` `supports`. `evaluation_independence`
+  gives relation `cross_family` for both:
+  - structural lead: `hypothesis_independence.independently_supported = true` (cross 1, same 1);
+  - Slither lead: `independently_supported = true` (cross 1).
+  - The dossier investigation went from `corroborated_same_family` to **`supported_cross_family`**.
+- Shared component, stated: the Slither lead and Foundry both rely on solc.
+
+**(c) Did different engines challenge each other's conclusions? Yes, and two disagreements were resolved.**
+- **KOTH:**
+  - Stage 3 had these views:
+    - the structural lead on `Stake` was "supported" by the parser-family validator;
+    - APEX claimed a profit path;
+    - Slither's informational `shadowing-state` pointed the other way.
+  - EVM execution settles it in Slither's direction. The getter changes (state change only), but no privilege and no profit follow.
+  - The dossier records `weakened_by_another_engine` (cross-family: foundry-forge against the structural lead). The investigation is
+    `weakened`.
+  - 0016 `hypothesis_independence`: `independently_supported = false`, `corroborated_same_family = true`. Both rows stay on record;
+    the evaluators differ, so "latest wins" hides nothing.
+  - APEX's counterexample is recorded as a measurement that did not fire.
+- **SecureAuction:**
+  - In stage 3 the parser validator said supports for one lead and inconclusive for the other, on the same issue.
+  - Foundry gives the SAME outcome for both leads, from the same harness bytes. The validator's span-dependence remains, and is now
+    visible beside a result that is independent of spans.
+- **Left open:**
+  - APEX's `ReentranceExploit.deposit`.
+  - Slither's correct `shadowing-state` call is not credited anywhere: it is an unmapped informational detector.
+
+**(d) Is the evidence retained for future investigations? Partly.**
+
+| record | stored where | can a later run find and act on it today? |
+|---|---|---|
+| hypotheses, evaluations (evaluator version, input digest, rationale with observations) | 0007 tables, plus the 0016 views (real migrations) | yes, by hypothesis; independence per hypothesis |
+| raw forge outputs and harnesses | `research_blobs` (sha256 in the step outputs) | yes, by hash |
+| lead keys (identity across snapshots) | step outputs only (`lead_keys`); no table (draft c2) | only by scanning step outputs |
+| decision and effort | `research_decisions` and `research_effort` (drafts 0010 and 0009) | only where the drafts are applied (disposable databases here) |
+| research memory (`research_coverage`, `hypothesis_outcomes`, `missed_in_runs`, 0009) | **not written by this round** | no |
+| APEX measurements (Overflow, KOTH profit) | **this folder only** (`reproduction.json`) | no: not in the database |
+
+Missing before this is automatic:
+- a lead-key table;
+- 0009 and 0010 as real migrations (owner decision);
+- a measurement record for shadow engines;
+- result reuse by (oracle, input digest) (OD-8);
+- promoting a shadow observation into a registered question with its own provenance;
+- the loop choosing this test author by itself (`template-reproducer` is not in the capability registry yet).
+
+**(e) Did the system separate genuine discoveries from false positives and uncertainty? Partly.**
+- **Overflow.add:** measured as fired. It is a genuine documented issue, but it is classified only as a measurement: no hypothesis
+  exists, so the dossier does not show it as a discovery.
+- **APEX CEOThrone.withdraw:** measured as rejected by the contract, i.e. a false lead, correctly. It is recorded in this folder only.
+- **The structural KOTH lead:** correctly downgraded to `weakened` (state change, no privilege). It was not called false: the
+  unguarded write is real.
+- **ReentranceExploit.deposit:** not attempted, so it is unclassified.
+- **SecureAuction:** both leads are supported at the **loss** tier, which the wording keeps distinct from a control or state tier.
+- **Not yet:** the dossier has no place for shadow measurements, so a dossier reader does not see the APEX outcomes.
+
+## What we learned
+
+- **Deterministic, ABI-only templates reproduce real 0.4-era behaviour** against the original bytecode. A behavioural privilege
+  oracle separates "a state change" from "a privilege" (KOTH). The parser-family validator and APEX both missed that distinction;
+  Slither's informational detector had it.
+- **An independent family resolves disagreements** when the oracle is preregistered and controlled. It never needs `contradicts`.
+- **The virtualenv digest depends on the install path**, so the image path is now fixed by the lock.
+- **0016 counts evaluators, not oracles.** That is fine with one Foundry row per hypothesis. A second oracle on the same hypothesis
+  would hit "latest wins" (OD-8).
+
+## What failed or was fixed in stage 4
+
+- The production-build import scanner flagged the Solidity `import` line inside the author's template string. The reproduction module
+  is now excluded from the production build (it only serves local tool runs, A39).
+- A rebuild at another path changed the virtualenv digest. The image path is now fixed by the lock (re-recorded, then reproduced by a
+  clean rebuild).
+- forge-std is pinned by git commit `77041d2c` (tag v1.9.7, src tree `c72f8808`) and then by the sha256 of the installed tree:
+  github.com archives are blocked, and `git clone` works.
+- No template needed a change after preregistration.
+
+## What must happen next
+
+- Owner decisions:
+  - recording shadow measurements and registered questions in the database;
+  - a lead-key table;
+  - 0009 and 0010;
+  - OD-8.
+- Credit or map `shadowing-state`.
+- Templates for reentrancy (an attacker contract), and for anchors with arguments.
+- Add `template-reproducer` to the capability registry, so the loop can select it.
+- The forge attestation check.
