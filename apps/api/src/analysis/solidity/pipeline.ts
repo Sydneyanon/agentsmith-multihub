@@ -16,7 +16,7 @@ import { buildSharedModel, readSharedModelOfRun, resolveImports, sectionStatuses
 import { addExternalGap, deriveCoverage, renderCoverageMarkdown, type AnalysisCoverage, type CoverageInputs, type ExternalToolCoverage } from "./coverage.js";
 import { dependencyManifestOfRun } from "../../acquisition/dependency-step.js";
 export type { AnalysisCoverage, ExternalToolCoverage } from "./coverage.js";
-import { investigationsOfSnapshot, summariseInvestigations, type Investigation, type InvestigationSummary } from "./lead-identity.js";
+import { identifyLead, investigationsWithResolution, LeadSourceIndex, summariseInvestigations, type Investigation, type InvestigationSummary, type LeadIdentity, type LeadLocator, type SnapshotIdentityResolution } from "./lead-identity.js";
 
 /**
  * Glue between the structural analysis and the durable research state (5.1): findings become evidence-linked hypotheses citing
@@ -30,6 +30,8 @@ export type StoredHypothesis = {
   id: string; finding: Finding; spanIds: string[]; /** set for an external producer's lead (e.g. "slither@0.11.3"); absent for the specialists' own */ producer?: string;
   /** the content-addressed canonical finding payload the analysis step stored for this hypothesis (the specialists' own leads only) */
   payloadSha256?: string;
+  /** C2: the lead's identity under the current key scheme (the specialists' own leads of a run that built a shared model) */
+  identity?: LeadIdentity;
   /** set when a stored hypothesis cannot be turned back into a challengeable finding: it is recorded as inconclusive with this reason, never skipped */
   unresolved?: string;
 };
@@ -104,7 +106,14 @@ export type ComputedStructure = {
   findings: Finding[]; problems: string[]; contracts: number; functions: number;
   /** C1: present when the caller gave the snapshot identity (every repository_research analysis step does) */
   sharedModel?: { json: string; sha256: string; base_sha256: string; sections: Record<string, string>; dependency_manifest_digest: string | null };
+  /** C2: one identity per finding, in the order of `findings`; present with the shared model */
+  leadIdentities?: LeadIdentity[];
 };
+/** What a specialist finding points at: its primary statement, and the state variable its rule names (where the rule names one). */
+export function findingLocator(f: Finding): LeadLocator {
+  const written = [f.detail["writtenVariable"], f.detail["variable"]].filter((v): v is string => typeof v === "string" && v.length > 0 && !v.startsWith("<"));
+  return { class: f.class, contract: f.contract, function: f.function, file: f.file, line: f.line, mechanismLines: [f.line], written };
+}
 export function computeStructuralAnalysis(sources: ReadonlyArray<{ path: string; text: string }>, shared?: SharedModelContext): ComputedStructure {
   const pm = buildProtocolModel(sources);
   const sm = shared ? buildSharedModel(sources, pm, shared) : null;
@@ -114,7 +123,8 @@ export function computeStructuralAnalysis(sources: ReadonlyArray<{ path: string;
   return {
     protocolModel: { json: pm.json, sha256: pm.sha256, components: pm.model.components.length, functions: pm.model.functions.length, callEdges: pm.model.callEdges.length, unknowns: pm.model.unknowns.length },
     findings: checked.kept, problems: [...problems, ...checked.problems], contracts: index.contracts.size, functions: fns,
-    ...(sm ? { sharedModel: { json: sm.json, sha256: sm.sha256, base_sha256: pm.sha256, sections: sectionStatuses(sm.doc), dependency_manifest_digest: sm.doc.dependency_manifest_digest } } : {}),
+    ...(sm ? { sharedModel: { json: sm.json, sha256: sm.sha256, base_sha256: pm.sha256, sections: sectionStatuses(sm.doc), dependency_manifest_digest: sm.doc.dependency_manifest_digest },
+      leadIdentities: ((ix) => checked.kept.map((f) => identifyLead(ix, findingLocator(f))))(new LeadSourceIndex(sources, sm.doc, { model_sha256: sm.sha256, ...shared!.snapshot })) } : {}),
   };
 }
 
@@ -137,7 +147,7 @@ export async function writeStructuralAnalysis(store: Pick<ResearchStore, "putBlo
     const key = `${file}:${line}`; const have = spanCache.get(key); if (have) return have;
     const id = await store.createEvidenceSpan(lease, { snapshotId, path: file, lineStart: line, lineEnd: line }); spanCache.set(key, id); return id;
   };
-  for (const f of c.findings) {
+  for (const [index, f] of c.findings.entries()) {
     if (options.include && !options.include(f)) continue; // an assignment scoped to target components stores only their findings
     const seen = new Set<string>(); const spans: Array<{ spanId: string; role: "primary" | "supporting" | "context" }> = [];
     for (const s of f.spans) { const k = `${s.file}:${s.lineStart}`; if (seen.has(k)) continue; seen.add(k); spans.push({ spanId: await span(s.file, s.lineStart), role: spans.length === 0 ? "primary" : s.role === "primary" ? "supporting" : s.role }); }
@@ -146,7 +156,7 @@ export async function writeStructuralAnalysis(store: Pick<ResearchStore, "putBlo
       requiredChecks: f.requiredChecks, alternativeExplanations: f.alternatives, generator: { kind: "deterministic_rule", id: SPECIALIST_ID, version: SPECIALIST_VERSION }, spans,
     });
     const payload = await store.putBlob(lease, Buffer.from(canonicalJson(findingPayload(made.id, snapshotId, f)), "utf8"));
-    stored.push({ id: made.id, finding: f, spanIds: spans.map((s) => s.spanId), payloadSha256: payload.sha256 });
+    stored.push({ id: made.id, finding: f, spanIds: spans.map((s) => s.spanId), payloadSha256: payload.sha256, ...(c.leadIdentities?.[index] ? { identity: c.leadIdentities[index] } : {}) });
   }
   return { stored, problems: c.problems, contracts: c.contracts, functions: c.functions, protocolModel, ...(sharedModel ? { sharedModel } : {}) };
 }
@@ -344,6 +354,8 @@ export type Dossier = {
   /** C2: the leads grouped by shared lead identity. Each investigation is counted ONCE, with every engine's hypothesis and evidence kept apart. */
   investigations: Investigation[];
   investigation_summary: InvestigationSummary;
+  /** C2: every identity decision of this snapshot (merged, kept separate, split, unresolved, legacy), with rule, facts and provenance */
+  identity_resolution: SnapshotIdentityResolution;
   /** the official bounty scope recorded on the run (null for runs without one): its evidence, and how many leads fall in and out of it */
   bounty_scope?: { programme: string; evidence: string; evidence_sha256: string; in_scope_files: number; in_scope_leads: number; out_of_scope_leads: number } | null;
 };
@@ -602,7 +614,7 @@ export async function buildDossier(pool: Pool, store: ResearchStore, snapshotId:
   }
   const provenance = await dossierProvenance(pool, snapshotId, keyed, entries);
   // C2: one investigation per lead key (stored records only); C1: the shared model, read by the hash the analysis step recorded
-  const investigations = await investigationsOfSnapshot(pool, snapshotId);
+  const { investigations, resolution: identity_resolution } = await investigationsWithResolution(pool, snapshotId);
   const investigation_summary = summariseInvestigations(investigations);
   const sharedModel = dossierSharedModel(sharedRead);
   const hashed: unknown[] = [content, architecture.available ? architecture.model_sha256 : null, coverage, analyzer, provenanceDigest(provenance), entries.map((e) => [e.provenance.claim, e.provenance.evaluations.map((x) => `${x.evaluator}:${x.outcome}:${x.recorded_by}`)])];
@@ -611,8 +623,10 @@ export async function buildDossier(pool: Pool, store: ResearchStore, snapshotId:
   // (the shared model itself is a function of what is hashed already: the base model, the coverage and the snapshot; only a dependency set adds content)
   if (sharedModel?.sha256 && sharedModel.dependency_manifest_digest) hashed.push(["dependency_manifest", sharedModel.dependency_manifest_digest]);
   if (investigation_summary.multi_engine > 0) hashed.push(["investigations", investigations.filter((i) => i.contributions.length > 1).map((i) => [i.anchor, i.generators, i.assessment, i.contradictions.map((c) => [c.kind, c.for.engine, c.against.engine, c.against.stance])])]);
+  // identity relationships (related, uncertain, split) are content too; hashed by what they say, never by run-specific ids
+  if (identity_resolution.relationships.length) hashed.push(["identity_relationships", identity_resolution.decisions.filter((d) => d.decision === "kept_separate" || d.decision === "split").map((d) => [d.decision, d.relationship, d.rule, d.facts]).sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1))]);
   const content_sha256 = createHash("sha256").update(JSON.stringify(hashed)).digest("hex");
-  return { snapshot: { id: snap.id, repository: snap.repository, commit_sha: snap.commit_sha, file_count: snap.file_count, manifest_sha256: snap.manifest_sha256, verified: verified.ok === true }, provenance, coverage, analyzer, summary, entries, architecture, limitations, content_sha256, ...(sharedModel ? { shared_model: sharedModel } : {}), investigations, investigation_summary, ...(bountyScope ? { bounty_scope: bountyScope } : {}) };
+  return { snapshot: { id: snap.id, repository: snap.repository, commit_sha: snap.commit_sha, file_count: snap.file_count, manifest_sha256: snap.manifest_sha256, verified: verified.ok === true }, provenance, coverage, analyzer, summary, entries, architecture, limitations, content_sha256, ...(sharedModel ? { shared_model: sharedModel } : {}), investigations, investigation_summary, identity_resolution, ...(bountyScope ? { bounty_scope: bountyScope } : {}) };
 }
 
 /** The shared model of a snapshot's run, read by hash and re-hashed; null when the analysis step recorded none. */

@@ -26,7 +26,8 @@ import { resolveLimits } from "./acquisition/limits.js";
 import { buildPlan } from "./acquisition/plan.js";
 import { dependencyStepInputSchema, dependencyStepOutput, manifestBlob, snapshotConfigFiles } from "./acquisition/dependency-step.js";
 import { challengeModelUse, sharedModelContext, type ChallengeModelUse } from "./analysis/solidity/step.js";
-import { leadKeysOf } from "./analysis/solidity/lead-identity.js";
+import { LEAD_KEY_SCHEMA, leadKeysOf, LeadSourceIndex } from "./analysis/solidity/lead-identity.js";
+import { readSharedModelOfRun } from "./analysis/solidity/shared-model.js";
 import { readSharedModelRef } from "./analysis/solidity/shared-model.js";
 
 /**
@@ -116,7 +117,9 @@ const passiveFields = { execution_mode: z.literal("passive_only"), authorization
  * D3: the ONLY bodies a worker may submit to `complete`, per step key. Every other field (an `authorization_status` other than
  * "unverified", coverage numbers, problems, hypothesis lists, ...) is refused. The stored output is then derived by the API.
  */
-const leadRef = z.object({ hypothesisId: uuid, class: z.string().min(1).max(100), contract: z.string().max(200), function: z.string().max(200), file: z.string().min(1).max(1024), line: z.number().int().min(0) }).strict();
+const leadRef = z.object({ hypothesisId: uuid, class: z.string().min(1).max(100), contract: z.string().max(200), function: z.string().max(200), file: z.string().min(1).max(1024), line: z.number().int().min(0),
+  // C2: pointers into the sealed snapshot only. The API looks the statements up in ITS OWN stored sources, so a worker can point elsewhere but cannot supply a mechanism.
+  mechanism_lines: z.array(z.number().int().min(1).max(10_000_000)).max(50).optional(), written: z.array(z.string().min(1).max(200)).max(50).optional() }).strict();
 /** C1: the record a consumer keeps of the shared protocol model it read by hash */
 const modelRead = z.object({ sha256: hex64, base_sha256: hex64, schema: z.string().max(100), read: z.literal("by_hash"), verified: z.literal("re-hashed on read"), used_for: z.string().max(300) }).strict();
 const slitherDeps = z.object({ manifest_digest: hex64, acquired: z.array(z.string().max(1024)).max(64), limitations: count, unresolved_imports: count, remappings: z.array(z.string().max(900)).max(500).optional(), dependency_files: count.optional() }).strict();
@@ -136,7 +139,7 @@ export const COMPLETE_SCHEMAS: Record<string, z.ZodTypeAny> = {
     z.object({ status: z.literal("abstained"), abstention: z.object({ code: z.string().min(1).max(40), detail: z.string().max(2000) }).strict(), generator: z.null(), hypothesis_ids: z.array(uuid).max(0), leads: z.array(leadRef).max(0), leads_by_class: z.object({}).strict(), ...slitherBase }).strict(),
     z.object({ status: z.literal("tool_completed"), generator: z.string().regex(/^slither@[0-9A-Za-z.+-]{1,40}$/),
       tool: z.object({ name: z.literal("slither"), version: z.string().max(40), solc_version: z.string().max(80), args: z.array(z.array(z.string().max(4000)).max(20)).max(500), input_manifest_sha256: hex64, raw_output_sha256: hex64, raw_output_blob: hex64.nullable(), exit_codes: z.array(z.number().int().nullable()).max(500), duration_ms: count }).strict(),
-      hypothesis_ids: z.array(uuid).max(5000), leads: z.array(leadRef).max(5000), leads_by_class: z.record(count), lead_keys: z.array(z.object({ hypothesis_id: uuid, lead_key: hex64 }).strict()).max(5000).optional(), detections_total: count, informational_detections: count, unmapped_detectors: z.record(count),
+      hypothesis_ids: z.array(uuid).max(5000), leads: z.array(leadRef).max(5000), leads_by_class: z.record(count), lead_key_scheme: z.string().max(60).optional(), lead_keys: z.array(z.object({ hypothesis_id: uuid, lead_key: hex64 }).passthrough()).max(5000).optional(), detections_total: count, informational_detections: count, unmapped_detectors: z.record(count),
       outside_snapshot_contracts: count, unanchored: count, leads_not_recorded: count, ...slitherBase }).strict(),
   ]),
   [C]: z.object({ status: z.literal("leads_challenged"), snapshot_id: uuid }).strict(),
@@ -584,9 +587,17 @@ async function slitherOutput(ctx: Ctx, out: Record<string, unknown>): Promise<Re
   if (named !== undefined && named !== analysis?.sha) throw new Refusal(422, "output_rejected", "the Slither output names a shared protocol model other than the one this run's analysis recorded");
   const digest = (out["dependencies"] as { manifest_digest?: string } | undefined)?.manifest_digest;
   if (digest !== undefined && digest !== analysis?.digest) throw new Refusal(422, "output_rejected", "the Slither output names a dependency manifest other than the one this run recorded");
-  const { lead_keys: _claimed, ...rest } = out; void _claimed;
+  const { lead_keys: _claimed, lead_key_scheme: _scheme, ...rest } = out; void _claimed; void _scheme;
   const snap = await ctx.reads.sealedSnapshot(ctx.runId);
-  const keys = out["status"] === "tool_completed" && analysis?.sha ? { lead_keys: leadKeysOf(snap.repository, (out["leads"] as Array<{ hypothesisId: string; class: string; contract: string; function: string; file: string }>).map((l) => ({ id: l.hypothesisId, class: l.class, file: l.file, contract: l.contract, function: l.function }))) } : {};
+  let keys: Record<string, unknown> = {};
+  if (out["status"] === "tool_completed" && analysis?.sha) {
+    // whatever keys the worker sent are dropped: the anchors are looked up in the API's own sealed sources and the model it stored (re-hashed)
+    const model = await readSharedModelOfRun(ctx.db, ctx.runId);
+    if (model.available) {
+      const ix = new LeadSourceIndex(await ctx.reads.snapshotSources(snap.snapshotId), model.doc, { model_sha256: model.sha256, repository: snap.repository, commit_sha: snap.commitSha, manifest_sha256: snap.manifestSha256 });
+      keys = { lead_key_scheme: LEAD_KEY_SCHEMA, lead_keys: leadKeysOf(ix, (out["leads"] as Array<{ hypothesisId: string; class: string; contract: string; function: string; file: string; line: number; mechanism_lines?: number[]; written?: string[] }>).map((l) => ({ id: l.hypothesisId, class: l.class, file: l.file, line: l.line, contract: l.contract, function: l.function, mechanismLines: l.mechanism_lines ?? [], written: l.written ?? [] }))) };
+    }
+  }
   return { ...rest, ...keys, ...passive, reported_by: "worker" };
 }
 

@@ -7,7 +7,7 @@ import { SLITHER_SCAN_SWITCH, SLITHER_VERSION } from "./keys.js";
 import { isResearchSlitherStep } from "./slither-record.js";
 import { researchContext, withHeartbeat, type AnyAnalysisStepContext } from "./step.js";
 import { usableRemappings } from "../../acquisition/dependencies.js";
-import { leadKeysOf } from "./lead-identity.js";
+import { LEAD_KEY_SCHEMA, leadKeysOf, LeadSourceIndex } from "./lead-identity.js";
 import { modelReadRecord, readSharedModelRef } from "./shared-model.js";
 
 /**
@@ -120,7 +120,8 @@ export async function processResearchSlitherScanStep(context: AnyAnalysisStepCon
       detections_total: r.detections.length, informational_detections: informational, unmapped_detectors: rec.unmapped, outside_snapshot_contracts: rec.outside, unanchored: rec.unanchored, leads_not_recorded: rec.notRecorded,
       wall_ms: Date.now() - started,
       // C2: the lead key of each lead (the same derivation as the specialists'), so the same issue from both engines is ONE investigation
-      ...(model.available ? { lead_keys: leadKeysOf(snap.repository, rec.leads.map((l) => ({ id: l.hypothesisId, class: l.class, file: l.file, contract: l.contract, function: l.function }))) } : {}),
+      ...(model.available ? { lead_key_scheme: LEAD_KEY_SCHEMA, lead_keys: leadKeysOf(new LeadSourceIndex(files.map((f) => ({ path: f.path, text: f.content.toString("utf8") })), model.doc, { model_sha256: model.sha256, repository: snap.repository, commit_sha: snap.commitSha, manifest_sha256: snap.manifestSha256 }),
+        rec.leads.map((l) => ({ id: l.hypothesisId, class: l.class, file: l.file, line: l.line, contract: l.contract, function: l.function, mechanismLines: l.mechanism_lines ?? [], written: l.written ?? [] }))) } : {}),
       ...protocolModel, ...dependencies, ...base,
     });
   });
