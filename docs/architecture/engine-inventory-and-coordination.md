@@ -1212,3 +1212,100 @@ capabilities is implemented as a learned model today; this section states status
 
 **Compatibility check for C1–C3:** no code change was needed. The model is sectioned and versioned, the lead key is derived from
 stable facts, and evidence is stored per engine, so the capabilities above can be added without rebuilding the engine integrations.
+
+## Part 9. C3.1 hardening (development only, 2026-11-28)
+
+**Scope.** Branch `c3-1-hardening`, on top of Part 8. Development only: nothing here ran in production, on Fly or against a real
+repository; no migration was added; the frozen corpora, the APEX engine and its frozen sets are unchanged. Every result comes from
+controlled, self-authored fixtures. Where Part 7 says something different, this part is the current statement.
+
+### 9.1 What an audit of Part 7 found
+
+| claim in Part 7 | finding | now |
+|---|---|---|
+| one lead key per issue, "the same whichever engine reports it and at whichever commit" | the key was (repository, class, **file**, contract, function): two issues of one class in one function shared it, and a file rename broke it. The demonstration merged two engines because both named the same function, not because they named the same statement | key scheme 2 (9.2) |
+| "coverage ... a dossier is never presented as complete when it was not" | `coverage.status` was `complete` whenever the parser reported no problem, even with unresolved imports | coverage/2 (9.3) |
+| "a submodule ... is never fetched: no branch head is ever resolved" | true through the production source, which validates commit ids; the resolver itself passed on whatever the tree listing held, used the last of two conflicting declarations, accepted overlapping and unsafe paths, and dropped `.gitmodules` sections past 500 without a record | fixed in the resolver (9.4) |
+| engine states in the hub | the Operations view had no view of the shared model, of which engine consumed it, or of investigations | the coordination view (9.5) |
+
+### 9.2 Lead identity, key scheme 2
+
+`agentsmith-lead-key/2` hashes repository, class, contract, function and a **mechanism anchor**: the root-cause statement, described by
+what it is (`call:<kind>:<target>@<function>#<n>` from the shared model's call facts, or `stmt:<text>@<function>#<n>` from the sealed
+source). File and line are pointers used to look the statement up; they are recorded, never hashed.
+
+| relationship | when | effect |
+|---|---|---|
+| `same_issue` (merged) | equal key, resolved mechanism, compatible affected state | one investigation; each hypothesis and its evidence stay separate |
+| `related` | same function, different mechanism (same class), or same statement, different class | separate investigations, relationship recorded |
+| `uncertain` | a lead with no statement (a function-level detector); overlapping but unequal mechanisms; same statement with disjoint affected state (split); a scheme-1 group | separate investigations, with the reason |
+
+Decisions (merged, kept separate, split, unresolved, legacy) carry the rule, the facts compared, the snapshot and the model hash; they are
+in the dossier and in the `build_dossier` output. Continuity across snapshots (`continuing`, `reappeared`, `first_seen`, disappeared,
+possibly changed) is derived from stored records; a lead whose mechanism changed is not continued.
+
+**Honest limits.**
+- The anchor of a non-call statement is its text: renaming a local variable or reformatting across statement boundaries changes the key.
+  The lead is then new, with the earlier lead offered as a possible origin (`uncertain`), never joined.
+- Two engines that describe one issue through different statements are not merged; they are `related` or `uncertain`.
+- A producer that names only a function gets no mechanism. Slither's function-level detectors are in this group; how many of its
+  detectors give statement elements was not measured on real Slither output (the demonstration uses a labelled stand-in).
+- A contract name declared in more than one file makes the declaring file part of the identity; moving that file breaks continuity, and
+  that is reported as `uncertain`.
+- The specialists report at most one finding per class and function; a second issue of the same class in a function is only ever
+  reported by another producer.
+- "Earlier" snapshots are ordered by when they were recorded. Commit ancestry is not known and not claimed.
+- A lead that is no longer reported is not thereby fixed, and the report says so; if the engine that reported it did not run, it says that.
+
+**Key-version compatibility.** An entry with no `scheme` is scheme 1: verified with the scheme-1 derivation, grouped as recorded,
+labelled `legacy`, never re-derived and never compared with scheme 2. Old dossiers therefore keep their grouping but show it as not
+establishing identity. No migration: `db/drafts/c2-lead-identity` (updated for scheme 2, draft only) would add an index and
+at-rest protection, not correctness.
+
+### 9.3 Dossier coverage, `agentsmith-analysis-coverage/2`
+
+`complete` only when nothing is open. The dossier lists source files discovered against analysed, imports (in the snapshot, in an
+acquired dependency, unresolved), dependencies resolved against unresolved **by reason**, and constructs the structural analysis does
+not model, each with its reason and the record it came from, and `partial_because` with one entry per kind of gap. A missing or
+unpinned dependency makes the coverage partial whether or not a source imports it; each one says whether an analysed source does.
+
+**Record change (intended).** The coverage object is part of the dossier content hash, so `content_sha256` changes for every dossier.
+Part 7's "content_sha256 is unchanged for a run with no dependency stage and no shared lead" no longer holds. The frozen-corpus
+scoring does not read the dossier and is unchanged.
+
+### 9.4 Dependency resolver audit (fixtures only)
+
+All eight properties hold and are tested (`acquisition/dependency-audit.test.ts`, `integration/dependency-audit.integration.test.ts`):
+gitlink commit only; no branch or floating ref; content verified against the commit and its git objects; parent links and provenance;
+every failed, missing, disallowed, unpinned, conflicting and over-limit dependency recorded; the analysed snapshot unchanged; every
+request accounted for against the stand-in's log; off unless the run asks for it and the worker has the switch.
+
+New status `path_conflict`. A source that serves another archive for a pinned commit fails the stage closed: nothing of it is stored
+and no manifest is recorded, so the dossier cannot call the dependencies resolved. The link tables
+(`db/drafts/c3-dependency-records`) are **not needed now**; the draft says when they would be.
+
+### 9.5 Hub: the coordination view
+
+`GET /v1/research/runs/:id/coordination` and five panels in the Operations view: the shared protocol model, engine consumption,
+shared investigations, dependencies, and seven state labels per component. Read-only, stored records only, no percentages.
+
+| label | established by | what it reads here in development |
+|---|---|---|
+| implemented | the running build registers the step key or declares the capability | yes |
+| tested | a stored record of a test run for this build | **not recorded** (none is stored) |
+| integrated | at least one run was created with the stage | yes where a run has it |
+| available | the switch or pinned tool in the API process environment | usually no: the switches are off by default |
+| executed | succeeded steps, with the count | yes where a step succeeded |
+| independently validated | evaluations of the engine's leads by another analysis family | yes only for such leads; never implied by execution |
+| production deployed | the label of the answering API process | no |
+
+Screenshots of a local rehearsal on a disposable database: `docs/research-runs/screenshots/c3-1/`, with the documents they show.
+
+### 9.6 Not done, not verified
+
+- No real Slither, no real compiler, no real repository, no real GitHub. C3 stays off by default; the approvals of Part 6 are unchanged.
+- The hub cannot show whether a build was tested: no such record exists. Storing one (build provenance with a test result) is a
+  separate, small proposal.
+- `available` describes the API process, not a worker; a remote worker's environment is not reported to the hub.
+- Identity decisions and relationships are not queryable across runs without scanning step outputs.
+
