@@ -22,15 +22,16 @@ function intakeForm(ctx: Ctx): HTMLElement {
     message.textContent = "Submitting…";
     const body: Record<string, string> = { kind: kind.value, value: value.value.trim(), source: "user" };
     if (notes.value.trim()) body["notes"] = notes.value.trim();
-    ctx.api.post<{ workflow_run_id?: string; id?: string }>("/v1/intake", body).then((res) => {
+    ctx.api.post<{ workflow_run_id?: string; id?: string; workflow_type?: string }>("/v1/intake", body).then((res) => {
       const runId = res.id ?? res.workflow_run_id;
+      message.textContent = res.workflow_type === "repository_research" ? "Queued a repository analysis." : "Queued a question template workflow (not an analysis).";
       if (runId) ctx.go(link("projects", runId)); else { message.textContent = "Submitted."; ctx.go(link("projects")); }
     }, (error: unknown) => {
       message.textContent = error instanceof ApiError && error.code === "invalid_intake" ? "The backend rejected that input (check length and URL scheme)." : error instanceof ApiError && error.code === "url_must_use_http_or_https" ? "URLs must start with http:// or https://." : `${describeError(error).title}: ${describeError(error).detail}`;
     });
   } },
     h("label", { for: "intake-kind" }, "Lead type"), kind, h("label", { for: "intake-value" }, "Lead"), value, h("label", { for: "intake-notes" }, "Notes"), notes,
-    h("p", { class: "muted small" }, "Creates a project through the existing intake endpoint. The current pipeline is passive: it records what it reads and does not test anything."),
+    h("p", { class: "muted small" }, "A GitHub repository URL (https://github.com/owner/repo, optionally /tree/<commit>) queues a real repository analysis: the source is acquired as a sealed snapshot, analysed structurally, its leads challenged and a dossier built. Ideas and other URLs create a question template workflow, not an analysis. Both are passive: nothing is executed or tested."),
     h("button", { class: "btn btn-primary", type: "submit" }, "Create project"), message);
   return form;
 }

@@ -54,7 +54,7 @@ function lanes(s: EngineStatus, projects: ProjectSummary[]): HTMLElement {
   if (types.length === 0) return empty("No research runs", "No project has been submitted to either pipeline. Runs appear here when intake creates them.", "POST /v1/intake");
   const simulated = s.data_kind === "synthetic";
   return h("div", { class: "lanes" }, ...types.sort((a, b) => (known.get(a)?.kind === "structural" ? -1 : known.get(b)?.kind === "structural" ? 1 : a.localeCompare(b))).map((type) => {
-    const lane = known.get(type) ?? { workflow_type: type, label: s.runs.find((r) => r.workflow_type === type)?.lane === "structural" ? "Structural repository research (T-149)" : `Legacy intake (${type})`, kind: (s.runs.find((r) => r.workflow_type === type)?.lane ?? "legacy") as "structural" | "legacy" | "other", steps: [] };
+    const lane = known.get(type) ?? { workflow_type: type, label: s.runs.find((r) => r.workflow_type === type)?.lane === "structural" ? "Structural repository research (T-149)" : type === "link_or_idea_intake" ? "Question template workflow, not an analysis (link_or_idea_intake)" : `Legacy intake (${type})`, kind: (s.runs.find((r) => r.workflow_type === type)?.lane ?? "legacy") as "structural" | "legacy" | "other", steps: [] };
     const counts = s.runs.filter((r) => r.workflow_type === type);
     const recent = projects.filter((p) => p.workflow_type === type).slice(0, 5);
     return h("section", { class: `lane lane-${lane.kind}` },

@@ -45,6 +45,8 @@ export type RepositoryResearchOptions = {
    * separate sealed snapshots, plus the declared remappings. OFF by default; every run without it is created exactly as before.
    */
   dependencies?: boolean;
+  /** POST /v1/intake: what the user submitted (URL, source, notes), recorded on the run input under `intake`; absent for every other caller */
+  intake?: { submitted_url: string; source: string; notes: string | null };
 };
 
 export async function createRepositoryResearchRun(pool: Pool, input: RepositoryResearchInput, createdBy = "operator", options: RepositoryResearchOptions = {}): Promise<{ runId: string; stepId: string }> {
@@ -76,7 +78,7 @@ export async function createRepositoryResearchRunIn(client: Pick<PoolClient, "qu
   }
   const run = await client.query<{ id: string; correlation_id: string }>(
       `INSERT INTO workflow_runs (workflow_type, status, input, created_by) VALUES ($1, 'queued', $2::jsonb, $3) RETURNING id, correlation_id`,
-      [REPOSITORY_RESEARCH_WORKFLOW, JSON.stringify({ kind: "repository", value: parsed.repository, source: "user", ...(parsed.ref ? { ref: parsed.ref } : {}), execution_mode: "passive_only", authorization_status: "unverified", ...(scope ? { bounty_scope: scope } : {}), ...(apex ? { apex_shadow: apex } : {}) }), createdBy]);
+      [REPOSITORY_RESEARCH_WORKFLOW, JSON.stringify({ kind: "repository", value: parsed.repository, source: "user", ...(parsed.ref ? { ref: parsed.ref } : {}), execution_mode: "passive_only", authorization_status: "unverified", ...(scope ? { bounty_scope: scope } : {}), ...(apex ? { apex_shadow: apex } : {}), ...(options.intake ? { intake: options.intake } : {}) }), createdBy]);
     const step = await client.query<{ id: string }>(
       `INSERT INTO workflow_steps (workflow_run_id, step_key, sequence, role, input) VALUES ($1, $2, 0, 'repository_acquirer', $3::jsonb) RETURNING id`,
       [run.rows[0]!.id, ACQUIRE_STEP_KEY, JSON.stringify(parsed)]);

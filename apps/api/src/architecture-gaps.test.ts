@@ -16,9 +16,11 @@ const read = (p: string) => readFileSync(join(root, p), "utf8");
 const migrations = () => readdirSync(join(root, "db", "migrations")).filter((f) => f.endsWith(".sql")).sort().map((f) => read(join("db", "migrations", f))).join("\n");
 
 describe("T-149 architectural gaps (expected to fail until closed)", () => {
-  it.fails("GAP 1 (AC1): a URL intake ends in the one research run type with a sealed-snapshot acquisition step", () => {
+  // GAP 1 CLOSED for GitHub repository URLs: POST /v1/intake queues a repository_research run (intake.integration.test.ts). Ideas and
+  // non-repository URLs still take the template workflow, labelled "question template workflow, not an analysis" (GAP 2 stays open).
+  it("GAP 1 (AC1): a repository URL intake ends in the one research run type with a sealed-snapshot acquisition step", () => {
     const intake = read("apps/api/src/intake.ts");
-    expect(intake).toMatch(/repository_research|createRepositoryResearchRun|acquire_repository/);
+    expect(intake).toMatch(/createRepositoryResearchRunIn/);
   });
 
   it.fails("GAP 2 (AC2): the worker no longer schedules the legacy template stages that keep hypotheses outside the research store", () => {

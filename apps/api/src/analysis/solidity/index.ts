@@ -58,6 +58,16 @@ export class ProgramIndex {
     return null;
   }
   isContractLike(name: string): boolean { return this.contracts.has(name); }
+  /** a call-syntax name that is an event visible from `contract` (its linearisation or its file): before 0.4.21 an event was emitted this way */
+  isEvent(contract: string, name: string): boolean { return this.visible(contract, name, "events"); }
+  /** a call-syntax name that is a struct visible from `contract`: `S(a, b)` constructs a struct value, it calls nothing */
+  isStruct(contract: string, name: string): boolean { return this.visible(contract, name, "structs"); }
+  private visible(contract: string, name: string, what: "events" | "structs"): boolean {
+    const lin = this.linearize(contract);
+    if (lin.some((c) => c[what].includes(name))) return true;
+    const file = lin[0]?.file; const f = file ? this.files.find((x) => x.file === file) : undefined;
+    return Boolean(f && (f[what].includes(name) || f.contracts.some((c) => c[what].includes(name))));
+  }
   /**
    * The externally callable, state-changing surface of a DEPLOYABLE contract: the most-derived definition of every function in its
    * linearisation, each returned as a view whose `contract` is the deployed contract, so it is analysed with the deployed contract's

@@ -1,0 +1,193 @@
+/**
+ * LOCAL END-TO-END RESEARCH RUN of a REAL public repository, with real processes, on a DISPOSABLE database (never production):
+ *
+ *   disposable Postgres database (migrated) -> the real API process (server.ts, worker API on its private listener) ->
+ *   HTTP POST /v1/intake of the repository URL pinned to a commit -> a run-scoped worker token minted through the API ->
+ *   the option-D remote worker process (WORKER_STORE=api, no database credential, STRUCTURAL_ANALYSIS_ENABLED=true) ->
+ *   acquire_repository -> analyze_structure -> challenge_leads -> build_dossier -> everything read back through the HTTP API ->
+ *   hub screenshots in Chromium (the token typed into the unlock screen).
+ *
+ * The repository content is REAL (a local git clone, at the pinned commit), but it is SERVED BY A LOCAL GITHUB STAND-IN
+ * (acquisition/testing/loopback-github.ts) because the session proxy refuses api.github.com and codeload.github.com. The production
+ * GitHubSource runs unchanged against it, in the worker (acquisition) and in the API (D2 tree verification): D2 therefore verified the
+ * snapshot against the stand-in, not against GitHub itself.
+ *
+ *   npm run build && TEST_DATABASE_URL=postgres://user@127.0.0.1:5432/postgres npx tsx scripts/local-research-demo.ts \
+ *     --clone <dir> --repository owner/name --commit <40-hex> [--out docs/research-runs/local-real-run-1] [--no-screenshots]
+ */
+import { spawn } from "node:child_process";
+import { randomBytes, randomUUID } from "node:crypto";
+import { mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { createServer } from "node:net";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import type { Browser, Page } from "playwright-core";
+import { gitFixtureFromClone } from "../apps/api/src/acquisition/testing/git-fixture.js";
+import { startLoopbackGitHub } from "../apps/api/src/acquisition/testing/loopback-github.js";
+import { renderDossierMarkdown, type Dossier } from "../apps/api/src/analysis/solidity/pipeline.js";
+import { migratedTestDatabase, REPO_ROOT } from "../apps/api/src/integration/harness.js";
+import { launchBrowser } from "./hub-demo.js";
+
+const arg = (name: string, fallback?: string) => { const i = process.argv.indexOf(`--${name}`); const v = i >= 0 ? process.argv[i + 1] : undefined; if (v === undefined && fallback === undefined) { console.error(`--${name} is required`); process.exit(2); } return v ?? fallback!; };
+const CLONE = resolve(arg("clone")); const REPOSITORY = arg("repository"); const COMMIT = arg("commit");
+const OUT = resolve(arg("out", "docs/research-runs/local-real-run-1")); const SHOTS = join(OUT, "screenshots");
+const SCREENSHOTS = !process.argv.includes("--no-screenshots");
+if (!process.env.TEST_DATABASE_URL) { console.error("TEST_DATABASE_URL is required (a loopback Postgres; the demo creates and drops its own database)"); process.exit(2); }
+const [OWNER, NAME] = REPOSITORY.split("/") as [string, string];
+mkdirSync(SHOTS, { recursive: true });
+
+const SOURCE_LABEL = `real public repository content (${REPOSITORY}) at commit ${COMMIT}, served by a local GitHub stand-in because the session proxy blocks api.github.com; the D2 GitHub-tree verification therefore verified against the stand-in, not GitHub itself`;
+const OPERATOR = randomBytes(36).toString("base64url");
+const GH_TOKEN = "github_pat_" + "11LOCALDEMO" + "q".repeat(71); // shape only: the API's GitHub here is the loopback stand-in, which ignores it
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const freePort = () => new Promise<number>((res, rej) => { const s = createServer(); s.once("error", rej); s.listen(0, "127.0.0.1", () => { const p = (s.address() as { port: number }).port; s.close(() => res(p)); }); });
+const until = async (what: string, f: () => Promise<boolean>, ms: number) => { const t = Date.now(); while (!(await f())) { if (Date.now() - t > ms) throw new Error(`timed out waiting for ${what}`); await sleep(250); } };
+type Proc = { code: Promise<number | null>; out: () => string; kill: () => void };
+function start(script: string, env: Record<string, string>): Proc {
+  const child = spawn(`${REPO_ROOT}node_modules/.bin/tsx`, [`${REPO_ROOT}${script}`], { cwd: REPO_ROOT, env: { PATH: process.env.PATH ?? "", HOME: process.env.HOME ?? "", ...env }, stdio: ["ignore", "pipe", "pipe"] });
+  let out = ""; child.stdout.on("data", (c) => { out += c; }); child.stderr.on("data", (c) => { out += c; });
+  return { code: new Promise((r) => child.on("close", (c) => r(c))), out: () => out, kill: () => { child.kill("SIGTERM"); } };
+}
+
+const fx = gitFixtureFromClone(CLONE, COMMIT, { owner: OWNER, repo: NAME });
+const db = await migratedTestDatabase();
+const gh = await startLoopbackGitHub();
+gh.add(fx);
+const dir = mkdtempSync(join(tmpdir(), "local-research-demo-"));
+const procs: Proc[] = [];
+let browser: Browser | null = null;
+const secrets: string[] = [OPERATOR, GH_TOKEN];
+const save = (name: string, body: unknown) => {
+  const json = typeof body === "string" ? body : JSON.stringify(body, null, 1) + "\n";
+  if (secrets.some((s) => json.includes(s))) throw new Error(`a secret appeared in ${name}`);
+  writeFileSync(join(OUT, name), json);
+};
+let failure: unknown = null;
+try {
+  console.log(`source: ${SOURCE_LABEL}`);
+  console.log(`stand-in serves ${fx.treeEntries.filter((e) => e.type === "blob").length} blobs, tree ${fx.treeSha}, archive ${fx.tarGz.length} bytes`);
+  // 1. the real API process: worker routes on the private listener; its own GitHubSource (D2) points at the stand-in
+  const ports = { pub: await freePort(), priv: await freePort() };
+  const api = start("apps/api/src/server.ts", { NODE_ENV: "test", DATABASE_URL: db.url, API_BEARER_TOKEN: OPERATOR, HOST: "127.0.0.1", PORT: String(ports.pub), LOG_LEVEL: "warn", HUB_DATA_KIND: "test",
+    WORKER_API_ENABLED: "true", WORKER_API_HOST: "127.0.0.1", WORKER_API_PORT: String(ports.priv), WORKER_API_GITHUB_TEST_ORIGIN: gh.origin, GITHUB_TOKEN: GH_TOKEN,
+    STRUCTURAL_ANALYSIS_ENABLED: "true", HUB_ASSETS_DIR: join(REPO_ROOT, "dist", "web") });
+  procs.push(api);
+  const base = `http://127.0.0.1:${ports.pub}`;
+  await until("API health", async () => { try { return (await fetch(`${base}/health/live`)).ok; } catch { return false; } }, 60_000);
+  const call = async (method: string, path: string, body?: unknown) => {
+    const res = await fetch(`${base}${path}`, { method, headers: { authorization: `Bearer ${OPERATOR}`, ...(body ? { "content-type": "application/json" } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
+    const text = await res.text();
+    return { status: res.status, body: text.startsWith("{") || text.startsWith("[") ? JSON.parse(text) : text };
+  };
+
+  // 2. intake over HTTP: the repository URL pinned to the commit
+  const submitted = `https://github.com/${REPOSITORY}/tree/${COMMIT}`;
+  const intake = await call("POST", "/v1/intake", { kind: "url", value: submitted, source: "github", notes: "Owner-approved local capability check on a public teaching repository (not a discovery)." });
+  if (intake.status !== 202 || intake.body.workflow_type !== "repository_research") throw new Error(`intake did not queue a repository_research run: ${intake.status} ${JSON.stringify(intake.body)}`);
+  const runId = intake.body.id as string;
+  console.log(`intake -> run ${runId}: ${JSON.stringify(intake.body.steps)}`);
+
+  // 3. a run-scoped worker token minted through the API; the remote worker reads it from a file it unlinks
+  const minted = await call("POST", `/v1/research/runs/${runId}/worker-tokens`, { ttl_seconds: 3600, created_by: "operator@local-demo" });
+  if (minted.status !== 201 && minted.status !== 200) throw new Error(`token mint refused: ${minted.status} ${JSON.stringify(minted.body)}`);
+  secrets.push(minted.body.token);
+  const tokenFile = join(dir, `token-${randomUUID()}`); writeFileSync(tokenFile, `${minted.body.token}\n`, { mode: 0o600 });
+  const t0 = Date.now();
+  const worker = start("scripts/local-research-worker.ts", { NODE_ENV: "test", WORKER_STORE: "api", WORKER_API_URL: `http://127.0.0.1:${ports.priv}`, WORKER_API_TOKEN_FILE: tokenFile,
+    STRUCTURAL_ANALYSIS_ENABLED: "true", LOCAL_GITHUB_STANDIN_ORIGIN: gh.origin });
+  procs.push(worker);
+
+  // 4. wait for the run to finish
+  const owner = db.ownerPool;
+  await until("the run to finish", async () => ["succeeded", "failed", "cancelled"].includes((await owner.query("SELECT status FROM workflow_runs WHERE id = $1", [runId])).rows[0].status), 600_000);
+  const workerCode = await Promise.race([worker.code, sleep(30_000).then(() => "still running")]);
+  const runRow = (await owner.query("SELECT status, created_at, completed_at FROM workflow_runs WHERE id = $1", [runId])).rows[0];
+  const steps = (await owner.query(`SELECT step_key, sequence, status, attempt, started_at, completed_at, output, error FROM workflow_steps WHERE workflow_run_id = $1 ORDER BY sequence`, [runId])).rows;
+  const timings = steps.map((s) => ({ step: s.step_key, status: s.status, attempt: s.attempt, seconds: s.started_at && s.completed_at ? Math.round((s.completed_at - s.started_at) / 100) / 10 : null, error: s.error ?? null }));
+  console.log(`run ${runRow.status} in ${Math.round((Date.now() - t0) / 1000)} s; worker exit ${workerCode}`);
+  for (const t of timings) console.log(`  ${t.step.padEnd(20)} ${t.status.padEnd(10)} ${t.seconds ?? "-"} s${t.error ? ` ${JSON.stringify(t.error).slice(0, 300)}` : ""}`);
+  save("worker.log", worker.out()); save("api.log", api.out());
+  if (runRow.status !== "succeeded") throw new Error(`the run ended ${runRow.status}`);
+
+  // 5. read everything back through the real HTTP API
+  const acq = steps.find((s) => s.step_key === "acquire_repository")!.output as { snapshot_id: string };
+  const snapshotId = acq.snapshot_id;
+  const projects = await call("GET", "/v1/research/projects");
+  const projectId = (projects.body.items as Array<{ id: string }>)[0]!.id;
+  const hypotheses: unknown[] = []; for (let offset = 0; ; offset += 100) { const p = await call("GET", `/v1/research/hypotheses?limit=100&offset=${offset}`); hypotheses.push(...p.body.items); if (p.body.items.length < 100) break; }
+  const evidence: unknown[] = []; for (let offset = 0; ; offset += 100) { const p = await call("GET", `/v1/research/evidence?limit=100&offset=${offset}`); evidence.push(...p.body.items); if (p.body.items.length < 100) break; }
+  const hypothesisDetail = await Promise.all((hypotheses as Array<{ id: string }>).map(async (h) => (await call("GET", `/v1/research/hypotheses/${h.id}`)).body));
+  const dossier = await call("GET", `/v1/research/snapshots/${snapshotId}/dossier`);
+  if (dossier.status !== 200) throw new Error(`dossier not served: ${dossier.status} ${JSON.stringify(dossier.body)}`);
+  const records = {
+    label: SOURCE_LABEL, run_id: runId, snapshot_id: snapshotId, project_id: projectId, intake_request: { kind: "url", value: submitted, source: "github" }, intake_response: intake.body,
+    worker: { mode: "remote (option D: WORKER_STORE=api, run-scoped token, no database credential)", exit: workerCode, token_id: minted.body.token_id },
+    run: { status: runRow.status, created_at: runRow.created_at, completed_at: runRow.completed_at }, step_timings: timings, step_outputs: Object.fromEntries(steps.map((s) => [s.step_key, s.output])),
+    stand_in_requests: gh.hits.map((h) => `${h.method} ${h.url.replace(/\?.*$/, "")}`),
+    overview: (await call("GET", "/v1/research/overview")).body, projects: projects.body, project: (await call("GET", `/v1/research/projects/${projectId}`)).body,
+    snapshot: (await call("GET", `/v1/research/snapshots/${snapshotId}`)).body, files: (await call("GET", `/v1/research/snapshots/${snapshotId}/files?limit=200`)).body,
+    surface: (await call("GET", `/v1/research/snapshots/${snapshotId}/surface`)).body,
+    progress: (await call("GET", `/v1/research/runs/${runId}/progress`)).body, coordination: (await call("GET", `/v1/research/runs/${runId}/coordination`)).body,
+    activity: (await call("GET", "/v1/research/activity?limit=200")).body, timeline: (await call("GET", `/v1/research/timeline?run=${runId}&limit=200`)).body,
+    engine_status: (await call("GET", "/v1/engine/status")).body, engine_components: (await call("GET", "/v1/engine/components")).body,
+  };
+  save("records.json", records);
+  save("hypotheses.json", { label: SOURCE_LABEL, items: hypothesisDetail });
+  save("evidence.json", { label: SOURCE_LABEL, items: evidence });
+  save("dossier.json", dossier.body);
+  save("dossier.md", `> **Read first.** This dossier is of ${SOURCE_LABEL}. Where the text below says "API-VERIFIED against GitHub", the API's GitHub client was pointed at that local stand-in.\n\n` + renderDossierMarkdown(dossier.body as Dossier));
+  console.log(`saved records.json, hypotheses.json (${hypotheses.length}), evidence.json (${evidence.length}), dossier.json, dossier.md in ${OUT}`);
+
+  // 6. the hub, the token typed into its unlock screen
+  if (SCREENSHOTS) {
+    browser = await launchBrowser();
+    const firstHypothesis = (hypotheses as Array<{ id: string }>)[0]?.id;
+    const firstSol = (records.files.items as Array<{ path: string }> | undefined)?.find((f) => f.path.endsWith(".sol"))?.path ?? "";
+    const views: Array<[string, string, string]> = [
+      ["01-research-home", "#/home", ".view"], ["02-control-room", "#/control", ".view"], ["03-projects", "#/projects", ".view"], ["04-project", `#/projects/${projectId}`, ".view"],
+      ["05-repository", `#/repository/${snapshotId}?path=${encodeURIComponent(firstSol)}`, ".view"], ["06-hypotheses", "#/hypotheses", ".view"],
+      ...(firstHypothesis ? [["07-hypothesis", `#/hypotheses/${firstHypothesis}`, ".view"] as [string, string, string]] : []),
+      ["08-evidence", "#/evidence", ".view"], ["09-activity", "#/activity", ".view"], ["10-operations", `#/operations?run=${runId}`, ".ops-grid"],
+    ];
+    const unlock = async (p: Page) => {
+      await p.goto(`${base}/hub/#/home`);
+      await p.fill("#token", OPERATOR); await p.press("#token", "Enter");
+      await p.waitForSelector(".view", { timeout: 30_000 });
+    };
+    const open = async (p: Page, hash: string, ready: string) => {
+      await p.goto(`${base}/hub/${hash}`); await p.reload();
+      await p.waitForSelector(ready, { timeout: 60_000 });
+      await p.waitForFunction(() => !document.querySelector(".state-loading"), undefined, { timeout: 60_000 });
+      await p.evaluate(() => { document.querySelectorAll<HTMLElement>(".matrix-rain").forEach((c) => c.style.setProperty("display", "none")); window.scrollTo(0, 0); });
+    };
+    const shot = async (p: Page, name: string, maxHeight: number) => {
+      const path = join(SHOTS, `${name}.png`);
+      const height = await p.evaluate(() => document.documentElement.scrollHeight);
+      const width = p.viewportSize()!.width;
+      await p.screenshot({ path, fullPage: true, clip: { x: 0, y: 0, width, height: Math.min(height, maxHeight) } });
+      console.log(`${name}.png ${Math.round(statSync(path).size / 1024)} KiB`);
+    };
+    const desktop = await browser.newContext({ viewport: { width: 1280, height: 860 }, deviceScaleFactor: 1, reducedMotion: "reduce" });
+    const page = await desktop.newPage(); page.on("pageerror", (e) => console.error(`page error: ${e.message}`));
+    await unlock(page);
+    for (const [name, hash, ready] of views) { await open(page, hash, ready); await shot(page, name, 1500); }
+    // the coordination panels of the Operations view, each opened
+    await open(page, `#/operations?run=${runId}`, ".coord-grid .coord-states-panel");
+    await page.evaluate(`(() => { for (const d of document.querySelectorAll(".coord-grid details")) d.open = true; document.querySelector(".coord-grid").scrollIntoView({ block: "start" }); })()`);
+    const el = (await page.$(".coord-grid"))!; const box = (await el.boundingBox())!;
+    const top = await page.evaluate(() => document.querySelector(".coord-grid")!.getBoundingClientRect().top + window.scrollY);
+    await page.screenshot({ path: join(SHOTS, "11-operations-coordination.png"), fullPage: true, clip: { x: Math.max(0, box.x - 4), y: Math.max(0, top - 4), width: box.width + 8, height: Math.min(box.height + 8, 2000) } });
+    console.log(`11-operations-coordination.png ${Math.round(statSync(join(SHOTS, "11-operations-coordination.png")).size / 1024)} KiB`);
+    await desktop.close();
+    const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
+    const pp = await phone.newPage(); await unlock(pp);
+    await open(pp, `#/operations?run=${runId}`, ".ops-grid"); await shot(pp, "12-phone-390-operations", 1600);
+    await open(pp, "#/hypotheses", ".view"); await shot(pp, "13-phone-390-hypotheses", 1400);
+    await phone.close();
+  }
+} catch (error) { failure = error; console.error(error); }
+finally {
+  for (const p of procs) p.kill();
+  await browser?.close(); await gh.close(); rmSync(dir, { recursive: true, force: true }); await db.drop();
+}
+process.exitCode = failure ? 1 : 0;
