@@ -26,6 +26,10 @@
  *                    only; a recorded human decision appends a template reproduction round to the run (engine/reproduction/steps.ts:
  *                    deterministic template author, then foundry-forge), executed here in direct mode on the verified tools image.
  *                    APEX shadow leads are reproduced as MEASUREMENTS only (never evaluations). Written to reproduction.json.
+ *   --weirdness      WEIRDNESS v0 (engine/weirdness, preregistered at 552f4d5): after the run, the DRAFT identity row
+ *                    db/drafts/w0-weirdness-identity is applied to THIS disposable database only; the weirdness_questions (generator) and
+ *                    weirdness_challenge (evaluator) steps are appended to the run and executed here in direct mode. Written to weirdness.json.
+ *   --wait-s <n>     how long to wait for the run (default 600 s).
  */
 import { spawn } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
@@ -50,6 +54,8 @@ import { apexProfitMeasurement } from "../apps/api/src/engine/reproduction/deriv
 import { preregistrationDigest, REGISTRY_SHA256 } from "../apps/api/src/engine/reproduction/registry.js";
 import { runTemplateReproduction } from "../apps/api/src/engine/reproduction/run-template.js";
 import { appendTemplateReproduction, leadAnchors, processTemplateReproduceStep, processTemplateValidateStep } from "../apps/api/src/engine/reproduction/steps.js";
+import { appendWeirdness, processWeirdnessChallengeStep, processWeirdnessQuestionsStep, WEIRDNESS_CHALLENGE_STEP, WEIRDNESS_QUESTIONS_STEP } from "../apps/api/src/engine/weirdness/steps.js";
+import { readFileSync } from "node:fs";
 
 const arg = (name: string, fallback?: string) => { const i = process.argv.indexOf(`--${name}`); const v = i >= 0 ? process.argv[i + 1] : undefined; if (v === undefined && fallback === undefined) { console.error(`--${name} is required`); process.exit(2); } return v ?? fallback!; };
 const CLONE = resolve(arg("clone")); const REPOSITORY = arg("repository"); const COMMIT = arg("commit");
@@ -65,6 +71,8 @@ const APEX_ENV: Record<string, string> = APEX ? { [APEX_LOCAL_DEV_TARGET_ENV]: A
 if (APEX) { process.env.NODE_ENV = "test"; Object.assign(process.env, APEX_ENV); }
 const TOOL_ENV: Record<string, string> = SLITHER ? { SLITHER_SCAN_ENABLED: "true", AGENTSMITH_TOOLS_ROOT: TOOLS_ROOT } : {};
 const REPRODUCE = process.argv.includes("--reproduce");
+const WEIRDNESS = process.argv.includes("--weirdness");
+const WAIT_MS = Number(arg("wait-s", "600")) * 1000;
 if (REPRODUCE && !SLITHER) { console.error("--reproduce needs --slither-scan and --tools-root (the verified tools image)"); process.exit(2); }
 if (!process.env.TEST_DATABASE_URL) { console.error("TEST_DATABASE_URL is required (a loopback Postgres; the demo creates and drops its own database)"); process.exit(2); }
 const [OWNER, NAME] = REPOSITORY.split("/") as [string, string];
@@ -141,6 +149,28 @@ async function reproduce(runId: string): Promise<void> {
   console.log(`reproduction: ${JSON.stringify((validated.results as Array<Record<string, unknown>>).map((r) => ({ h: String(r["hypothesis_id"]).slice(0, 8), outcome: r["outcome"], code: r["code"] })))}; APEX (a): ${JSON.stringify(ovf.derived ?? ovf.abstention)}`);
 }
 
+/** WEIRDNESS v0: the two appended steps, in direct mode, on this disposable database (the identity row is a DRAFT, applied here only). */
+async function weirdness(runId: string): Promise<void> {
+  const owner = db.ownerPool; const t0 = Date.now();
+  const draft = "db/drafts/w0-weirdness-identity/w0_weirdness_identity.sql";
+  await owner.query(readFileSync(join(REPO_ROOT, draft), "utf8")); // DISPOSABLE database only; never db/migrations, never production
+  const c = await owner.connect();
+  try { await c.query("BEGIN"); await appendWeirdness(c, runId, "coordinator (weirdness v0, local development)"); await c.query("COMMIT"); } catch (e) { await c.query("ROLLBACK"); throw e; } finally { c.release(); }
+  const worker = new WorkflowWorker(owner, "local-weirdness-worker", 1800, 1); const ctx = { pool: owner, worker, workerId: "local-weirdness-worker", env: { ...process.env, ...TOOL_ENV } };
+  const s1 = await worker.claimNext([WEIRDNESS_QUESTIONS_STEP], runId); if (!s1) throw new Error("the weirdness_questions step was not claimable");
+  await processWeirdnessQuestionsStep(ctx, s1);
+  const s2 = await worker.claimNext([WEIRDNESS_CHALLENGE_STEP], runId); if (!s2) throw new Error("the weirdness_challenge step was not claimable");
+  await processWeirdnessChallengeStep(ctx, s2);
+  const out = async (k: string) => (await owner.query("SELECT output, status FROM workflow_steps WHERE workflow_run_id = $1 AND step_key = $2", [runId, k])).rows[0];
+  const q = await out(WEIRDNESS_QUESTIONS_STEP); const ch = await out(WEIRDNESS_CHALLENGE_STEP);
+  const ids = ((q.output.questions ?? []) as Array<{ hypothesis_id: string }>).map((x) => x.hypothesis_id);
+  const independence = (await owner.query("SELECT * FROM evaluation_independence WHERE hypothesis_id = ANY($1::uuid[]) ORDER BY hypothesis_id, evaluator_id", [ids])).rows;
+  const runAfter = (await owner.query("SELECT status, completed_at FROM workflow_runs WHERE id = $1", [runId])).rows[0];
+  save("weirdness.json", { label: SOURCE_LABEL, disclosure: `draft ${draft} applied to this DISPOSABLE database only (created and dropped by the demo); the Weirdness steps ran in direct mode in this process`,
+    questions_step: q, challenge_step: ch, evaluation_independence: independence, run_after: runAfter, wall_ms: Date.now() - t0 });
+  console.log(`weirdness: ${ids.length} questions; ${((ch.output.foundry ?? []) as Array<{ attempted: boolean }>).filter((f) => f.attempted).length} Foundry attempts; ${Date.now() - t0} ms`);
+}
+
 const fx = gitFixtureFromClone(CLONE, COMMIT, { owner: OWNER, repo: NAME });
 const db = await migratedTestDatabase();
 const gh = await startLoopbackGitHub();
@@ -204,7 +234,7 @@ try {
 
   // 4. wait for the run to finish
   const owner = db.ownerPool;
-  await until("the run to finish", async () => ["succeeded", "failed", "cancelled"].includes((await owner.query("SELECT status FROM workflow_runs WHERE id = $1", [runId])).rows[0].status), 600_000);
+  await until("the run to finish", async () => ["succeeded", "failed", "cancelled"].includes((await owner.query("SELECT status FROM workflow_runs WHERE id = $1", [runId])).rows[0].status), WAIT_MS);
   const workerCode = await Promise.race([worker.code, sleep(30_000).then(() => "still running")]);
   const runRow = (await owner.query("SELECT status, created_at, completed_at FROM workflow_runs WHERE id = $1", [runId])).rows[0];
   const steps = (await owner.query(`SELECT step_key, sequence, status, attempt, started_at, completed_at, output, error FROM workflow_steps WHERE workflow_run_id = $1 ORDER BY sequence`, [runId])).rows;
@@ -214,6 +244,7 @@ try {
   save("worker.log", worker.out()); save("api.log", api.out());
   if (runRow.status !== "succeeded") throw new Error(`the run ended ${runRow.status}`);
   if (REPRODUCE) await reproduce(runId);
+  if (WEIRDNESS) await weirdness(runId);
 
   // 5. read everything back through the real HTTP API
   const acq = steps.find((s) => s.step_key === "acquire_repository")!.output as { snapshot_id: string };
