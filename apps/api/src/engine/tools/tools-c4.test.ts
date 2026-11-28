@@ -166,7 +166,7 @@ describe.skipIf(!real.ok || process.getuid?.() !== 0)("C4 REAL pinned tools in t
     expect(by["test_ok()"]!.passed).toBe(true);
     expect(by["test_ffi()"]!.passed).toBe(false); expect(by["test_ffi()"]!.reason).toMatch(/ffi/i);
     expect(by["test_read()"]!.passed).toBe(false); expect(by["test_read()"]!.reason).toMatch(/permission|not allowed|denied/i);
-    expect(r.verified).toBe(true); expect(r.manifest.map((m) => `${m.name}@${m.version}`)).toEqual(["forge@1.5.1", "solc@0.8.28"]);
+    expect(r.verified).toBe(true); expect(r.manifest.map((m) => `${m.name}@${m.version}`)).toEqual(["forge@1.5.1", "solc@0.8.28", "forge-std@1.9.7"]);
   }, 180_000);
   it("the real image directory holds no file the sandbox could write", () => { expect(existsSync(join(image!.root, "manifest.json"))).toBe(true); });
 });
