@@ -195,17 +195,19 @@ describe.skipIf(skipIntegration)("bounty intelligence collection over real Postg
       [oembedRoute(shareUrl)]: { body: post(shareUrl, "Reminder: @hyperlane pays up to $3M for criticals https://immunefi.com/bug-bounty/hyperlane/information/"), contentType: "application/json" },
       [oembedRoute(newUrl)]: { body: post(newUrl, "Big news from @OtherProto: a new bug bounty up to $50,000 for critical bugs. Details: otherproto.xyz/security"), contentType: "application/json" } });
     const programme = async (id: string) => (await owner().query(
-      "SELECT p.project_name, p.verification, p.status, p.status_basis, s.components->'credibility' AS credibility FROM bounty_programs p JOIN bounty_scores s ON s.program_id = p.id WHERE p.id = $1", [id])).rows[0];
+      "SELECT p.project_name, p.verification, p.verification_strength, p.verification_evidence, p.status, p.status_basis, s.components->'credibility' AS credibility FROM bounty_programs p JOIN bounty_scores s ON s.program_id = p.id AND s.scoring_version = 'bounty-rank/2' WHERE p.id = $1", [id])).rows[0];
 
-    it("the YeNo case: named from the author account, with the first-party basis recorded and explained", async () => {
+    it("the YeNo case (a NEW import): named from the author account, project_announced likely (40), the basis recorded and explained", async () => {
       const r = await runImport(db.pool, routes(), { url: "https://x.com/yenomarkets/status/2126677303245918631", submittedBy: "operator" }, at(13.9), "user_initiated");
       expect(r).toMatchObject({ status: "succeeded", urlKind: "x_post", added: 1 });
       const basis = "posted by @YeNoMarkets, the project's own account (likely): the post gives a contact address at yeno.market, which matches the account";
-      expect(r.items[0]).toMatchObject({ project: "YeNo", maxReward: 10000, verification: "social_reported", basis });
+      expect(r.items[0]).toMatchObject({ project: "YeNo", maxReward: 10000, verification: "project_announced", basis });
       expect(r.suggestedLinks).toEqual(["https://yeno.market"]);
       const p = await programme(r.items[0]!.programId);
-      expect(p).toMatchObject({ project_name: "YeNo", verification: "social_reported", status: "requires_verification", status_basis: `known only from a post or a manual import; ${basis}` });
-      expect(p.credibility).toEqual({ score: 20, why: `known only from a social-media post; ${basis}` }); // 40 once project_announced exists (db/drafts)
+      expect(p).toMatchObject({ project_name: "YeNo", verification: "project_announced", verification_strength: "likely", status: "requires_verification", status_basis: `known only from a post or a manual import; ${basis}` });
+      const why = `announced by @yenomarkets, likely the project's own account (${basis}); not confirmed: no official listing or operator mapping links @yenomarkets to the programme`;
+      expect(p.credibility).toEqual({ score: 40, why });
+      expect(p.verification_evidence).toMatchObject({ strength: "likely", reason: why, basis, handle: "yenomarkets", trigger: "observation", linked_by: null, rules: "project-announced/1" });
     });
     it("a third-party post about a known Immunefi programme attaches to it and changes neither its verification nor its credibility", async () => {
       const id = (await owner().query("SELECT id FROM bounty_programs WHERE canonical_key = 'immunefi:hyperlane'")).rows[0].id;
@@ -218,6 +220,11 @@ describe.skipIf(skipIntegration)("bounty intelligence collection over real Postg
       const after = await programme(id);
       expect(after).toMatchObject({ project_name: before.project_name, verification: before.verification, status: before.status, status_basis: before.status_basis });
       expect(after.credibility).toEqual(before.credibility);
+      expect(after.verification_strength).toBeNull();
+      // the post's conflicting reward ($3M) is kept as a conflict on the field; the official figure stays the value
+      const m = (await owner().query("SELECT resolved->'maxReward' AS m FROM bounty_programs WHERE id = $1", [id])).rows[0].m;
+      expect(m.value).not.toBe(3000000);
+      expect(m.conflicts).toEqual(expect.arrayContaining([expect.objectContaining({ value: 3000000, source: "x" })]));
     });
     it("a third-party post about a new protocol: named from the mention and its domain, social_reported, the official link suggested", async () => {
       const r = await runImport(db.pool, routes(), { url: newUrl, submittedBy: "operator" }, at(13.97), "user_initiated");
