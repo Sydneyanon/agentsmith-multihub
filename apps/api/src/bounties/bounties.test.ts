@@ -318,7 +318,7 @@ describe("ranking", () => {
 });
 
 describe("social observations: the basis is explained, and a post never downgrades a programme", () => {
-  const firstParty = { projectName: "YeNo", maxReward: 10000, rewardCurrency: "USD", posterRole: "first_party_likely", posterBasis: "posted by @YeNoMarkets, the project's own account (likely): the post gives a contact address at yeno.market, which matches the account" };
+  const firstParty = { projectName: "YeNo", maxReward: 10000, rewardCurrency: "USD", posterRole: "first_party_likely" as const, posterBasis: "posted by @YeNoMarkets, the project's own account (likely): the post gives a contact address at yeno.market, which matches the account" };
   const meta = { now: NOW, firstSeenAt: NOW.toISOString(), sourceCount: 1 };
   it("a post-only programme says who posted it in status_basis and credibility.why", () => {
     const r = resolveProgramme([obs({ sourceKey: "x", sourceKind: "social", authority: 5, fields: firstParty })], NOW);
