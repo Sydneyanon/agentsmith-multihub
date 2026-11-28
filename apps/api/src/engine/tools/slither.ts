@@ -16,6 +16,16 @@ import { inputManifestSha256, materialise, runFixed, sha256, toolVersion, type T
 export const SLITHER_ARGS = (dir: string, solc: string, remappings: readonly string[] = []) => [dir, "--solc", solc, "--json", "-", "--disable-color", ...(remappings.length ? ["--solc-remaps", remappings.join(" ")] : [])];
 /** a remapping is passed to the compiler only in this shape (no whitespace, no option-looking text); anything else is refused */
 const SAFE_REMAPPING = /^(?:[A-Za-z0-9@._\/-]+:)?[A-Za-z0-9@._\/-]+=[A-Za-z0-9@._\/-]+$/;
+/**
+ * The shape alone admitted `x/=lib/dep/../../../../etc/`. Every path of a remapping (context, prefix, target) must also be a plain
+ * relative path: no `.`, `..` or empty segment and no leading slash. Checked here whatever the caller already checked.
+ */
+export function isSafeRemapping(r: string): boolean {
+  if (!SAFE_REMAPPING.test(r)) return false;
+  const eq = r.indexOf("="); const left = r.slice(0, eq); const target = r.slice(eq + 1); const colon = left.indexOf(":");
+  const parts = colon < 0 ? [left, target] : [left.slice(0, colon), left.slice(colon + 1), target];
+  return parts.every((p) => { const q = p.replace(/\/$/, ""); return q.length > 0 && !q.startsWith("/") && q.split("/").every((s) => s !== "" && s !== "." && s !== ".."); });
+}
 
 export type SlitherElement = { type: string; name: string; contract: string | null; file: string; lines: number[];
   /** Slither's own label of a statement element in a detection (`additional_fields.underlying_type`: external_calls, variables_written, ...) */ role?: string;
@@ -65,7 +75,7 @@ export async function runSlither(input: { files: ReadonlyArray<{ path: string; c
   const fail = (failure: ToolFailure) => ({ ok: false as const, failure, durationMs: Date.now() - started });
   if (!input.files.length) return fail({ code: "input_invalid", detail: "no Solidity files in the snapshot" });
   const remappings = [...(input.remappings ?? [])];
-  const unsafe = remappings.find((r) => !SAFE_REMAPPING.test(r));
+  const unsafe = remappings.find((r) => !isSafeRemapping(r));
   if (unsafe !== undefined) return fail({ code: "input_invalid", detail: `a remapping is not in the accepted shape and was not passed to the compiler: ${unsafe.slice(0, 120)}` });
   const own = new Set(input.files.map((f) => f.path));
   const extra = (input.dependencyFiles ?? []).filter((f) => !own.has(f.path)); // a dependency never overwrites a file of the analysed snapshot

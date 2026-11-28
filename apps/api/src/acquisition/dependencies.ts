@@ -43,8 +43,10 @@ export type LimitationCode =
   | "unpinned" | "missing_url" | "disallowed_host" | "unavailable" | "too_large" | "nested_depth_exceeded" | "dependency_limit_reached"
   /** the path is declared or pinned more than once with different values, or it overlaps files or another submodule of the same tree */
   | "path_conflict"
+  /** a remapping whose prefix, context or target has a `.`, `..` or empty path segment, is absolute or holds a backslash: never usable */
+  | "remapping_refused"
   | "unrepresentable_path" | "package_not_acquired" | "package_unpinned" | "remapping_target_missing" | "config_unreadable";
-export type DependencyStatus = "acquired" | Exclude<LimitationCode, "package_not_acquired" | "package_unpinned" | "remapping_target_missing" | "config_unreadable">;
+export type DependencyStatus = "acquired" | Exclude<LimitationCode, "package_not_acquired" | "package_unpinned" | "remapping_target_missing" | "config_unreadable" | "remapping_refused">;
 export type Limitation = { code: LimitationCode; subject: string; reason: string; established_by: "resolver" | "acquisition" };
 
 export type DependencyRecord = {
@@ -63,7 +65,7 @@ export type DependencyRecord = {
 };
 export type RemappingRecord = {
   context: string | null; prefix: string; target: string; declared_in: "remappings.txt" | "foundry.toml"; line: number;
-  resolves_to: { kind: "parent_snapshot" } | { kind: "dependency"; path: string; status: DependencyStatus } | { kind: "package"; name: string } | { kind: "unresolved" };
+  resolves_to: { kind: "parent_snapshot" } | { kind: "dependency"; path: string; status: DependencyStatus } | { kind: "package"; name: string } | { kind: "unresolved" } | { kind: "refused"; reason: string };
   available: boolean;
 };
 export type PackageRecord = {
@@ -305,6 +307,15 @@ export async function resolveDependencySet(io: DependencyIo, parent: { snapshotI
   const seen = new Set<string>(); const remappings: RemappingRecord[] = [];
   for (const r of raw.slice(0, 500)) {
     const key = `${r.context ?? ""}\u0000${r.prefix}`; if (seen.has(key)) continue; seen.add(key); // the first declaration wins (remappings.txt before foundry.toml)
+    // A remapping is a path rewrite handed to a compiler. One that is not a plain relative path (a `.`, `..` or empty segment, a leading
+    // slash, a backslash) could name anything outside the snapshot through a path that merely STARTS like a dependency's: it is refused
+    // before any matching, recorded, and never usable.
+    const unsafe = unsafeRemappingPart(r);
+    if (unsafe) {
+      limit("remapping_refused", `${r.context ? `${r.context}:` : ""}${r.prefix}=${r.target}`, `${unsafe}; the remapping is recorded and never passed to a compiler`);
+      remappings.push({ context: r.context === null ? null : esc(r.context, 300), prefix: esc(r.prefix, 300), target: esc(r.target, 500), declared_in: r.declared_in, line: r.line, resolves_to: { kind: "refused", reason: unsafe }, available: false });
+      continue;
+    }
     const target = r.target.replace(/\/+$/, "");
     const dep = dependencies.filter((d) => target === d.path || target.startsWith(`${d.path}/`)).sort((a, b) => b.path.length - a.path.length)[0];
     const pkg = /^node_modules\/((?:@[^/]+\/)?[^/]+)/.exec(target)?.[1];
@@ -320,6 +331,14 @@ export async function resolveDependencySet(io: DependencyIo, parent: { snapshotI
   const body: Omit<DependencyManifest, "digest"> = { schema: DEPENDENCY_MANIFEST_SCHEMA, resolver: DEPENDENCY_RESOLVER,
     parent: { repository: parent.repository, commit_sha: parent.commitSha, tree_sha: root.treeSha, manifest_sha256: parent.manifestSha256 }, limits, dependencies, remappings, packages, limitations };
   return { ...body, digest: dependencyDigest(body) };
+}
+
+/** A path of a remapping (prefix, context or target) that is a plain relative path: no `.`, `..` or empty segment (one trailing slash is allowed), not absolute, no backslash. */
+export const plainRelativePath = (p: string): boolean => { const q = p.replace(/\/$/, ""); return q.length > 0 && !p.includes("\\") && !q.startsWith("/") && q.split("/").every((s) => s !== "" && s !== "." && s !== ".."); };
+function unsafeRemappingPart(r: { context: string | null; prefix: string; target: string }): string | null {
+  for (const [what, value] of [["target", r.target], ["prefix", r.prefix], ...(r.context === null ? [] : [["context", r.context] as [string, string]])] as Array<[string, string]>)
+    if (!plainRelativePath(value)) return `the remapping ${what} is not a plain relative path (it is absolute, holds a backslash, or has a \`.\`, \`..\` or empty path segment)`;
+  return null;
 }
 
 /** The remappings a compiler may be given: only those whose target is really there (the parent snapshot or an ACQUIRED dependency). */
