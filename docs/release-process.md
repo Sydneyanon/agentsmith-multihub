@@ -9,7 +9,9 @@ The checks are `scripts/fleet-plan.ts` and `scripts/release-check.ts`. Both are 
 
 ## For every release
 1. **Build from a clean, pushed commit:**
-   `HUB_RELEASE_LAST_MIGRATION=0007 HUB_RELEASE_EXTRA_MIGRATIONS=<approved list> scripts/hub-image.sh build`
+   `HUB_RELEASE_LAST_MIGRATION=0007 HUB_RELEASE_EXTRA_MIGRATIONS=<approved list> scripts/hub-image.sh build`, or, from the committed
+   list of the next release's migrations, `HUB_RELEASE_PLAN=deploy/next-release.json scripts/hub-image.sh build`
+   (`... scripts/hub-image.sh plan` prints what it would ship and exclude, building nothing). The list currently adds 0017.
 2. **Verify:** typecheck; `npm test`; `npm run test:integration`, both as the owner and with `TEST_RUNTIME_ROLE=1`;
    `scripts/hub-image.sh verify` (the image smoke test, run against a disposable database). Every check must pass. Record the count.
 3. **Push:** `scripts/hub-image.sh push`. Record the digest it prints.
