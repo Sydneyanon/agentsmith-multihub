@@ -23,7 +23,10 @@ export type Resolution = {
   lastVerifiedAt: string | null;
   needsVerification: boolean;
   reasons: string[];
+  /** Who posted the best social observation and why it was read that way (extract.ts attributePost); null without one. */
+  socialBasis?: string | null;
 };
+const POSTER_RANK: Record<string, number> = { first_party_likely: 0, first_party_possible: 1, third_party: 2, unknown: 3 };
 
 export const RESOLVED_FIELDS = [
   "projectName", "programmeName", "platform", "officialUrl", "maxReward", "rewardCurrency", "rewardText", "rewardType", "tiers", "chains",
@@ -68,6 +71,9 @@ export function resolveProgramme(observations: readonly ObservationInput[], now:
   // on the field but cannot by itself downgrade an official confirmation.
   const materialConflict = Object.entries(resolved).some(([k, v]) => MATERIAL.has(k) && v.conflicts.some((c) => c.authority <= 4));
 
+  const bestPost = observations.filter((o) => o.sourceKind === "social" && typeof o.fields.posterBasis === "string")
+    .sort((a, b) => (POSTER_RANK[String(a.fields.posterRole)] ?? 9) - (POSTER_RANK[String(b.fields.posterRole)] ?? 9) || b.lastObservedAt.localeCompare(a.lastObservedAt) || a.id.localeCompare(b.id))[0];
+  const socialBasis = bestPost ? String(bestPost.fields.posterBasis) : null;
   let verification: Resolution["verification"];
   let lastVerifiedAt: string | null = null;
   if (officialListed.length) {
@@ -78,7 +84,9 @@ export function resolveProgramme(observations: readonly ObservationInput[], now:
   } else if (community.length) {
     verification = "community_reported"; reasons.push("reported by a community index; not yet confirmed on an official source by AgentSmith");
   } else if (observations.some((o) => o.sourceKind === "social")) {
-    verification = "social_reported"; reasons.push("reported in a social-media post only");
+    // Credibility is that of the best source, so this level is reached only when no official or community source exists: a social
+    // observation attached to a known programme adds a corroborating mention and never lowers it.
+    verification = "social_reported"; reasons.push(`reported in a social-media post only${socialBasis ? ` (${socialBasis})` : ""}`);
   } else {
     verification = "unverified"; reasons.push("no official or community source confirms it yet");
   }
@@ -102,12 +110,12 @@ export function resolveProgramme(observations: readonly ObservationInput[], now:
   } else if (community.length) {
     status = "no_longer_listed"; statusBasis = `no longer listed on ${community[0]!.sourceKey}`;
   } else {
-    status = "requires_verification"; statusBasis = "known only from a post or a manual import";
+    status = "requires_verification"; statusBasis = `known only from a post or a manual import${socialBasis ? `; ${socialBasis}` : ""}`;
   }
 
   const maxReward = resolved.maxReward?.value;
   const needsVerification = verification !== "official_confirmed" || maxReward === undefined || status === "requires_verification";
   if (maxReward === undefined) reasons.push("no reward amount is stated by any source");
   const projectName = String(resolved.projectName?.value ?? observations[0]?.fields.projectName ?? "Unknown");
-  return { projectName, resolved, status, statusBasis, verification, lastVerifiedAt, needsVerification, reasons };
+  return { projectName, resolved, status, statusBasis, verification, lastVerifiedAt, needsVerification, reasons, socialBasis };
 }

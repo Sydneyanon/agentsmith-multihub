@@ -17,11 +17,13 @@ import { BountyError, emptyOpportunity, type ExtractedOpportunity } from "./type
  * listing fetch per platform per import) when that source is enabled, never by scraping the programme page.
  */
 export type ImportInput = { url?: string | null; text?: string | null; kind?: "x_thread" | "x_post" | null; submittedBy: string };
-export type ImportItem = { programId: string; project: string; outcome: string; matchBasis: string; verification: string; status: string; maxReward: unknown; officialUrl: unknown };
+export type ImportItem = { programId: string; project: string; outcome: string; matchBasis: string; verification: string; status: string; maxReward: unknown; officialUrl: unknown; basis?: string };
 export type ImportReport = {
   importId: string; status: "succeeded" | "partial" | "failed" | "blocked"; urlKind: string; retrieved: boolean; retrieval: string;
   discovered: number; added: number; matched: number; updated: number; needsVerification: number; items: ImportItem[];
   limitations: string[]; unresolvedLinks: string[]; ignoredSegments: number;
+  /** Official or project links found in a post about a NEW programme; not fetched (one page per submission), offered for import. */
+  suggestedLinks: string[];
 };
 
 const MAX_TEXT = 50_000;
@@ -71,7 +73,7 @@ export async function runImport(pool: Pool, http: HttpGet, input: ImportInput, n
   const imp = await pool.query<{ id: string }>("INSERT INTO bounty_imports (submitted_url, submitted_text, url_kind, submitted_by, submitted_at) VALUES ($1,$2,$3,$4,$5) RETURNING id",
     [url, text, urlKind, input.submittedBy, now()]);
   const importId = imp.rows[0]!.id;
-  const report: ImportReport = { importId, status: "succeeded", urlKind, retrieved: false, retrieval: "", discovered: 0, added: 0, matched: 0, updated: 0, needsVerification: 0, items: [], limitations: [], unresolvedLinks: [], ignoredSegments: 0 };
+  const report: ImportReport = { importId, status: "succeeded", urlKind, retrieved: false, retrieval: "", discovered: 0, added: 0, matched: 0, updated: 0, needsVerification: 0, items: [], limitations: [], unresolvedLinks: [], ignoredSegments: 0, suggestedLinks: [] };
   if (expandedFrom) report.limitations.push(`short link ${expandedFrom} expanded to ${url}`);
   const done = async () => {
     await pool.query("UPDATE bounty_imports SET status = $2, report = $3, extracted_at = $4, fetched_at = CASE WHEN $5 THEN $4 ELSE fetched_at END WHERE id = $1",
@@ -86,7 +88,7 @@ export async function runImport(pool: Pool, http: HttpGet, input: ImportInput, n
     if (text) {
       // Pasted text: nothing is fetched. X text keeps X attribution (authority of a social post).
       sourceKey = x ? "x" : "text-import"; report.retrieval = "pasted text; nothing was fetched"; report.retrieved = true;
-      doc = { text, links: [], baseUrl: url, author: x ? `@${x.handle}` : null, publishedAt: null, title: null };
+      doc = { text, links: [], baseUrl: url, author: x ? `@${x.handle}` : null, publishedAt: null, title: null, authorHandle: x?.handle ?? null };
       if (x?.kind === "x_profile") report.limitations.push("pasted from an X profile: each opportunity is attributed to the profile URL, not to an individual post");
     } else if (x) {
       sourceKey = "x";
@@ -188,8 +190,11 @@ async function save(items: ExtractedOpportunity[], method: string, report: Impor
       if (u.outcome === "added") report.added += 1; else if (u.outcome === "updated") report.updated += 1; else report.matched += 1;
       if (r.needsVerification) report.needsVerification += 1;
       report.items.push({ programId: u.programId, project: r.projectName, outcome: u.outcome, matchBasis: u.matchBasis, verification: r.verification, status: r.status,
-        maxReward: r.resolved.maxReward?.value ?? null, officialUrl: r.resolved.officialUrl?.value ?? null });
+        maxReward: r.resolved.maxReward?.value ?? null, officialUrl: r.resolved.officialUrl?.value ?? null, ...(item.posterBasis ? { basis: item.posterBasis } : {}) });
+      // A post about a programme already known only corroborates it; links are suggested only for a new lead that needs verifying.
+      if (u.outcome === "added") for (const l of item.suggestedLinks ?? []) if (!report.suggestedLinks.includes(l)) report.suggestedLinks.push(l);
     }
+    if (report.suggestedLinks.length) report.limitations.push(`links found in the post were not fetched; import them to verify the programme: ${report.suggestedLinks.join(", ")}`);
     await client.query("COMMIT");
   } catch (e) { await client.query("ROLLBACK"); throw e; } finally { client.release(); }
 }

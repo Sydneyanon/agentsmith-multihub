@@ -37,7 +37,9 @@ export function scoreProgramme(r: Resolution, meta: { now: Date; firstSeenAt: st
     official_stale: [75, "listed on its official platform, but the confirmation is older than 48 hours"],
     conflicting: [55, "officially listed, but sources disagree on a material field"],
     community_reported: [r.resolved.officialUrl ? 55 : 40, r.resolved.officialUrl ? "reported by the community board with a link to an official platform page (not fetched by AgentSmith)" : "reported by the community board without an official link"],
-    social_reported: [20, "known only from a social-media post"],
+    // A first-party announcement (the project's own account) deserves more than this, but the level that would carry it
+    // (project_announced) needs a schema change first: db/drafts/x-project-announced. Until then the basis is shown, the score is not raised.
+    social_reported: [20, `known only from a social-media post${r.socialBasis ? `; ${r.socialBasis}` : ""}`],
     unverified: [10, "no source confirms it"],
   };
   const [credScore, credWhy] = credTable[r.verification];
