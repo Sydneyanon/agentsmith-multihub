@@ -12,7 +12,10 @@ import { slitherScanOfSnapshot } from "./slither-record.js";
 import { analysisIdentity, evaluationRelation, type EvaluationRelation } from "../../analysis-identity.js";
 import { SLITHER_VERSION as SLITHER_PINNED } from "./keys.js";
 import type { ResearchReads } from "../../research-port.js";
-import { buildSharedModel, readSharedModelOfRun, sectionStatuses, SHARED_MODEL_BLOB_LIMIT, SHARED_MODEL_SCHEMA, type SharedModelContext } from "./shared-model.js";
+import { buildSharedModel, readSharedModelOfRun, resolveImports, sectionStatuses, SHARED_MODEL_BLOB_LIMIT, SHARED_MODEL_SCHEMA, type SharedModelContext, type SharedModelRead } from "./shared-model.js";
+import { addExternalGap, deriveCoverage, renderCoverageMarkdown, type AnalysisCoverage, type CoverageInputs, type ExternalToolCoverage } from "./coverage.js";
+import { dependencyManifestOfRun } from "../../acquisition/dependency-step.js";
+export type { AnalysisCoverage, ExternalToolCoverage } from "./coverage.js";
 import { investigationsOfSnapshot, summariseInvestigations, type Investigation, type InvestigationSummary } from "./lead-identity.js";
 
 /**
@@ -324,20 +327,6 @@ export type AuthoritySummary = {
   roles: Array<{ variable: string; strength: string; holder: string; held_by: string | null; transfer: string; writers: string[] }>;
   open_authority_writes: string[]; callee_side_checks: string[]; factory_paths: string[]; proxy: string[]; initialisers: string[]; assumptions: string[]; unresolved: string[];
 };
-/**
- * Whether the analysis behind a dossier actually covered the snapshot, from stored records only. A dossier is never presented as a
- * complete investigation when it was not: `partial` lists every parser problem and every finding rejected for an uncitable span;
- * `not_analysable` means the snapshot holds no Solidity (e.g. a non-EVM repository); `not_analysed` means no successful analysis
- * step is recorded for the snapshot's run.
- */
-export type AnalysisCoverage = {
-  status: "complete" | "partial" | "not_analysable" | "not_analysed"; solidity_files: number; contracts: number | null; functions: number | null; problems: string[];
-  /** present ONLY for runs created with the optional Slither stage: what the external tool did, or why it abstained */
-  external_tools?: ExternalToolCoverage[];
-};
-export type ExternalToolCoverage =
-  | { tool: "slither"; pinned_version: string; status: "completed"; version: string; solc_version: string; generator: string; leads: number; informational_detections: number; unanchored: number; leads_not_recorded: number }
-  | { tool: "slither"; pinned_version: string; status: "abstained"; code: string; detail: string };
 export type Dossier = {
   snapshot: { id: string; repository: string; commit_sha: string; file_count: number; manifest_sha256: string; verified: boolean };
   /** D3: which results the API verified or derived itself, and which are worker-reported observations */
@@ -359,16 +348,40 @@ export type Dossier = {
   bounty_scope?: { programme: string; evidence: string; evidence_sha256: string; in_scope_files: number; in_scope_leads: number; out_of_scope_leads: number } | null;
 };
 
-async function analysisCoverage(pool: Pool, snapshotId: string): Promise<AnalysisCoverage> {
-  const sol = Number((await pool.query<{ n: string }>(
-    `SELECT count(*) AS n FROM repo_snapshot_files f JOIN research_blobs b ON b.content_sha256 = f.blob_sha256 WHERE f.snapshot_id = $1 AND f.path LIKE '%.sol'`, [snapshotId])).rows[0]!.n);
-  const out = (await pool.query<{ output: { problems?: unknown; contracts?: unknown; functions?: unknown } | null }>(
-    `SELECT st.output FROM repo_snapshots s JOIN workflow_steps st ON st.workflow_run_id = s.workflow_run_id
-      WHERE s.id = $1 AND st.step_key = 'analyze_structure' AND st.status = 'succeeded' ORDER BY st.completed_at DESC LIMIT 1`, [snapshotId])).rows[0]?.output ?? null;
-  if (sol === 0) return { status: "not_analysable", solidity_files: 0, contracts: null, functions: null, problems: ["the snapshot contains no Solidity source; this engine analyses Solidity only"] };
-  if (!out) return { status: "not_analysed", solidity_files: sol, contracts: null, functions: null, problems: ["no successful structural-analysis step is recorded for this snapshot"] };
-  const problems = Array.isArray(out.problems) ? out.problems.map(String) : [];
-  return { status: problems.length ? "partial" : "complete", solidity_files: sol, contracts: typeof out.contracts === "number" ? out.contracts : null, functions: typeof out.functions === "number" ? out.functions : null, problems };
+/**
+ * The coverage of the analysis behind a dossier (coverage.ts), from stored records only: the snapshot's manifest, the analysis step's
+ * output, the stored protocol model (re-hashed), the shared model's import facts (or, for a run that recorded no shared model, the same
+ * resolution derived here from the sealed sources) and the run's dependency manifest (re-checked against its digest).
+ */
+async function analysisCoverage(pool: Pool, snapshotId: string, shared: SharedModelRead | null): Promise<AnalysisCoverage> {
+  const files = (await pool.query<{ path: string; stored: boolean; skip_reason: string | null }>(
+    `SELECT path, blob_sha256 IS NOT NULL AS stored, skip_reason FROM repo_snapshot_files WHERE snapshot_id = $1 AND path LIKE '%.sol' ORDER BY path COLLATE "C"`, [snapshotId])).rows;
+  const step = (await pool.query<{ workflow_run_id: string; output: { problems?: unknown; contracts?: unknown; functions?: unknown; protocol_model_sha256?: unknown; protocol_model_stored?: unknown } | null }>(
+    `SELECT s.workflow_run_id, st.output FROM repo_snapshots s JOIN workflow_steps st ON st.workflow_run_id = s.workflow_run_id
+      WHERE s.id = $1 AND st.step_key = 'analyze_structure' AND st.status = 'succeeded' ORDER BY st.completed_at DESC LIMIT 1`, [snapshotId])).rows[0];
+  const out = step?.output ?? null;
+  const inputs: CoverageInputs = { files, analysis: out ? { problems: Array.isArray(out.problems) ? out.problems.map(String) : [], contracts: typeof out.contracts === "number" ? out.contracts : null, functions: typeof out.functions === "number" ? out.functions : null } : null,
+    model: null, imports: null, dependencies: null };
+  if (!out || !files.some((f) => f.stored)) return deriveCoverage(inputs);
+  const sha = typeof out.protocol_model_sha256 === "string" ? out.protocol_model_sha256 : null;
+  const blob = sha ? (await pool.query<{ content: Buffer }>("SELECT content FROM research_blobs WHERE content_sha256 = $1", [sha])).rows[0] : undefined;
+  if (sha && blob) {
+    if (createHash("sha256").update(blob.content).digest("hex") !== sha) throw new Error("dossier refused: the stored protocol model does not match its recorded hash");
+    const m = JSON.parse(blob.content.toString("utf8")) as ProtocolModel;
+    inputs.model = { sha256: sha, inputs: m.inputs.map((x) => x.file), unknowns: m.unknowns };
+  } else inputs.modelUnavailableReason = sha ? `the recorded protocol model ${sha} was not stored (too large for one blob), so the analysed inputs and the not-modelled constructs cannot be listed` : "no protocol model is recorded for this snapshot's analysis step, so the analysed inputs and the not-modelled constructs cannot be listed";
+  const deps = await dependencyManifestOfRun(pool, step!.workflow_run_id); // throws when the recorded manifest does not match its digest
+  inputs.dependencies = !deps.exists ? null : deps.manifest ?? { unreadable: "the run has an acquire_dependencies stage, but no dependency manifest is recorded for it (the stage did not succeed)" };
+  const ext = shared?.available && shared.doc.sections.external_dependencies.status === "computed" ? shared.doc.sections.external_dependencies : null;
+  if (ext && shared?.available) {
+    if (deps.manifest && shared.doc.dependency_manifest_digest !== deps.manifest.digest) throw new Error("dossier refused: the shared protocol model was built from another dependency manifest than the run records");
+    inputs.imports = { facts: ext.imports, provenance: "import facts of the shared protocol model the analysis step recorded (read by hash; shared_model.sha256)" };
+  } else {
+    // no shared model recorded (an analysis before it, or one too large to store): the same pure resolution, on the sealed sources, here
+    const sources = await readSnapshotSources(pool, snapshotId);
+    inputs.imports = { facts: resolveImports(sources, null), provenance: "derived by the dossier builder from the sealed sources (no shared protocol model is recorded); resolved against the snapshot only" };
+  }
+  return deriveCoverage(inputs);
 }
 
 async function analyzerRecord(pool: Pool, snapshotId: string): Promise<Dossier["analyzer"]> {
@@ -439,13 +452,12 @@ async function addSlitherCoverage(pool: Pool, snapshotId: string, coverage: Anal
   const o = s.outcome ?? { status: "abstained" as const, code: "not_recorded", detail: "the Slither stage has no recorded outcome" };
   if (o.status === "tool_completed") {
     coverage.external_tools = [{ tool: "slither", pinned_version: SLITHER_PINNED, status: "completed", version: o.version, solc_version: o.solcVersion, generator: `slither@${o.version}`, leads: o.leads.length, informational_detections: o.informational, unanchored: o.unanchored, leads_not_recorded: o.notRecorded }];
-    if (o.notRecorded > 0) { coverage.problems.push(`Slither ${o.version}: ${o.notRecorded} mapped detections were not recorded (the per-run lead limit was reached)`); if (coverage.status === "complete") coverage.status = "partial"; }
+    if (o.notRecorded > 0) addExternalGap(coverage, `Slither ${o.version}: ${o.notRecorded} mapped detections were not recorded (the per-run lead limit was reached)`);
     limitations[0] = `Leads generated by ${SPECIALIST_ID} come from deterministic rules over source text. Leads generated by slither@${o.version} come from Slither compiling the snapshot with solc ${o.solcVersion} on the worker (pinned, offline); nothing was run against a chain or tested with a fuzzer.`;
     limitations.push(`Slither leads are claims by an external tool, not evidence. Each is challenged by AgentSmith's own validators where its class has one; other classes are recorded as "no independent validator". ${o.informational} informational detections were counted, not stored${o.unanchored ? `; ${o.unanchored} mapped detections could not be anchored to the snapshot and were not stored` : ""}.`);
   } else {
     coverage.external_tools = [{ tool: "slither", pinned_version: SLITHER_PINNED, status: "abstained", code: o.code, detail: o.detail }];
-    coverage.problems.push(`Slither ${SLITHER_PINNED} abstained (${o.code}): ${o.detail}`);
-    if (coverage.status === "complete") coverage.status = "partial";
+    addExternalGap(coverage, `Slither ${SLITHER_PINNED} abstained (${o.code}): ${o.detail}`);
     limitations.push(`Slither ${SLITHER_PINNED} was requested for this run but abstained (${o.code}), so no Slither leads are included. That is NOT evidence that Slither would find nothing.`);
   }
 }
@@ -573,7 +585,9 @@ export async function buildDossier(pool: Pool, store: ResearchStore, snapshotId:
     "The analysis is intra-repository: calls into code outside the snapshot, inline assembly and unresolved modifiers are not analysed (they are listed as assumptions where they affect a lead).",
   ];
   const architecture = await architectureFromStoredModel(pool, snapshotId);
-  const coverage = await analysisCoverage(pool, snapshotId); const analyzer = await analyzerRecord(pool, snapshotId);
+  // C1: the shared model, read ONCE by the hash the analysis step recorded (throws on a hash mismatch: the dossier fails closed)
+  const sharedRead = await sharedModelOfSnapshot(pool, snapshotId);
+  const coverage = await analysisCoverage(pool, snapshotId, sharedRead); const analyzer = await analyzerRecord(pool, snapshotId);
   await addSlitherCoverage(pool, snapshotId, coverage, limitations); // no-op unless the run was created with the Slither stage
   const content = entries.map((e) => [e.class, e.function, e.claim, e.evidence.map((x) => `${x.path}:${x.lines}:${x.text}`), e.evaluations.map((x) => `${x.evaluator}:${x.outcome}`), e.status]);
   // The official bounty scope, when the run carries one: label every lead by its PRIMARY evidence location. Runs without a scope are
@@ -590,7 +604,7 @@ export async function buildDossier(pool: Pool, store: ResearchStore, snapshotId:
   // C2: one investigation per lead key (stored records only); C1: the shared model, read by the hash the analysis step recorded
   const investigations = await investigationsOfSnapshot(pool, snapshotId);
   const investigation_summary = summariseInvestigations(investigations);
-  const sharedModel = await dossierSharedModel(pool, snapshotId);
+  const sharedModel = dossierSharedModel(sharedRead);
   const hashed: unknown[] = [content, architecture.available ? architecture.model_sha256 : null, coverage, analyzer, provenanceDigest(provenance), entries.map((e) => [e.provenance.claim, e.provenance.evaluations.map((x) => `${x.evaluator}:${x.outcome}:${x.recorded_by}`)])];
   if (bountyScope) hashed.push(bountyScope, entries.map((e) => [e.hypothesis_id, e.scope_status]));
   // hashed only when present, so a dossier of a run without these records keeps the content hash it always had
@@ -601,13 +615,17 @@ export async function buildDossier(pool: Pool, store: ResearchStore, snapshotId:
   return { snapshot: { id: snap.id, repository: snap.repository, commit_sha: snap.commit_sha, file_count: snap.file_count, manifest_sha256: snap.manifest_sha256, verified: verified.ok === true }, provenance, coverage, analyzer, summary, entries, architecture, limitations, content_sha256, ...(sharedModel ? { shared_model: sharedModel } : {}), investigations, investigation_summary, ...(bountyScope ? { bounty_scope: bountyScope } : {}) };
 }
 
-/** C1 consumer: what the dossier records about the shared model it read (by hash, re-hashed). Undefined when the analysis recorded none. */
-async function dossierSharedModel(pool: Pool, snapshotId: string): Promise<Dossier["shared_model"]> {
+/** The shared model of a snapshot's run, read by hash and re-hashed; null when the analysis step recorded none. */
+async function sharedModelOfSnapshot(pool: Pool, snapshotId: string): Promise<SharedModelRead | null> {
   const run = (await pool.query<{ workflow_run_id: string }>("SELECT workflow_run_id FROM repo_snapshots WHERE id = $1", [snapshotId])).rows[0];
-  if (!run) return undefined;
+  if (!run) return null;
   const recorded = (await pool.query("SELECT 1 FROM workflow_steps WHERE workflow_run_id = $1 AND step_key = 'analyze_structure' AND status = 'succeeded' AND output ? 'shared_model_sha256'", [run.workflow_run_id])).rowCount;
-  if (!recorded) return undefined;
-  const r = await readSharedModelOfRun(pool, run.workflow_run_id); // throws on a hash mismatch: the dossier fails closed, as for the base model
+  if (!recorded) return null;
+  return readSharedModelOfRun(pool, run.workflow_run_id);
+}
+/** C1 consumer: what the dossier records about the shared model it read (by hash, re-hashed). Undefined when the analysis recorded none. */
+function dossierSharedModel(r: SharedModelRead | null): Dossier["shared_model"] {
+  if (!r) return undefined;
   if (!r.available) return { sha256: null, read: "unavailable", reason: r.reason };
   const s = r.doc.sections;
   const not_computed = (Object.entries(s) as Array<[string, { status: string; reason?: string }]>).filter(([, v]) => v.status === "not_computed").map(([section, v]) => ({ section, reason: v.reason ?? "" }));
@@ -624,6 +642,7 @@ export function renderDossierMarkdown(d: Dossier): string {
     `Analyzer: ${d.analyzer.version ?? "not recorded"}; build commit ${d.analyzer.build_commit ?? "not recorded"}${d.analyzer.image ? ` (image \`${d.analyzer.image}\`)` : ""}.\n`,
     `**Analysis coverage: ${d.coverage.status.toUpperCase().replace("_", " ")}** — ${d.coverage.solidity_files} Solidity files${d.coverage.contracts !== null ? `, ${d.coverage.contracts} contracts, ${d.coverage.functions} functions analysed` : ""}.${d.coverage.status === "complete" ? "" : " This is NOT a complete investigation of the snapshot."}\n`
       + (d.coverage.problems.length ? d.coverage.problems.map((p) => `- ${p}`).join("\n") + "\n" : "")
+      + (renderCoverageMarkdown(d.coverage) ? renderCoverageMarkdown(d.coverage) + "\n" : "")
       + (d.coverage.external_tools?.length ? d.coverage.external_tools.map((t) => t.status === "completed"
         ? `External tool: **${t.generator}** completed (solc ${t.solc_version}): ${t.leads} leads, ${t.informational_detections} informational detections counted, not stored.`
         : `External tool: **slither ${t.pinned_version} ABSTAINED** (${t.code}): ${t.detail}`).join("\n") + "\n" : ""),

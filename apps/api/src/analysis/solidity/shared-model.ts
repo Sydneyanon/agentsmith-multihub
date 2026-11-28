@@ -97,7 +97,8 @@ export function importsOf(text: string): Array<{ path: string; line: number }> {
   return out;
 }
 
-function resolveImports(sources: ReadonlyArray<{ path: string; text: string }>, deps: SharedModelContext["dependencies"]): ImportFact[] {
+/** Every import of the given sources, resolved against the snapshot and (when the run has one) the dependency manifest. Pure. */
+export function resolveImports(sources: ReadonlyArray<{ path: string; text: string }>, deps: SharedModelContext["dependencies"]): ImportFact[] {
   const have = new Set(sources.map((s) => s.path)); const out: ImportFact[] = [];
   const manifest = deps?.manifest ?? null;
   const remaps = (manifest?.remappings ?? []).slice().sort((a, b) => b.prefix.length - a.prefix.length);
