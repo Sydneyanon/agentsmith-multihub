@@ -164,6 +164,40 @@ describe("extraction from pages and posts (synthetic inputs)", () => {
   });
 });
 
+describe("X posts: first party or third party (heuristic)", () => {
+  const yeno = () => parseOembed(JSON.parse(fixture("x-oembed-yeno.json")), "https://x.com/YeNoMarkets/status/2126677303245918631");
+  it("the YeNo case: the project's own account is named from its display name, never from a phrase in the text", () => {
+    const d = yeno();
+    expect(d).toMatchObject({ authorName: "YeNo", authorHandle: "YeNoMarkets", author: "YeNo (@YeNoMarkets)" });
+    const [o, ...rest] = extractOpportunities(d, "p").items;
+    expect(rest).toEqual([]);
+    expect(o).toMatchObject({ projectName: "YeNo", maxReward: 10000, rewardCurrency: "USD", posterRole: "first_party_likely", suggestedLinks: ["https://yeno.market"] });
+    expect(o!.posterBasis).toBe("posted by @YeNoMarkets, the project's own account (likely): the post gives a contact address at yeno.market, which matches the account");
+    // Before attribution (no author known) the extractor's phrase is what it was: the fix is the attribution, not the extractor.
+    expect(extractOpportunities({ ...d, authorHandle: null }, "p").items.map((x) => x.projectName)).toEqual(["We re launching"]);
+  });
+  const share = { text: "Big news from @OtherProto: a new bug bounty up to $50,000 for critical bugs. Details: otherproto.xyz/security", links: [], baseUrl: null, author: "Bounty Feed (@bountyfeed)", publishedAt: null, title: null, authorName: "Bounty Feed", authorHandle: "bountyfeed" };
+  it("a third-party post about a new protocol is named from the mentioned project and its domain, not from the sharer", () => {
+    const [o] = extractOpportunities(share, "p").items;
+    expect(o).toMatchObject({ projectName: "OtherProto", maxReward: 50000, posterRole: "third_party", suggestedLinks: ["https://otherproto.xyz/security"] });
+    expect(o!.posterBasis).toBe("shared by @bountyfeed (third-party post); project named from @OtherProto mentioned in the post and its domain otherproto.xyz");
+  });
+  it("a platform link names its programme; a roundup's lines keep their own names; pasted text without an author is unchanged", () => {
+    const linked = extractOpportunities({ ...share, text: "Hyperlane bug bounty up to $2.5M https://immunefi.com/bug-bounty/hyperlane/information/ (h/t @OtherProto)" }, "p").items;
+    expect(linked.map((o) => [o.projectName, o.posterRole])).toEqual([["Hyperlane", "third_party"]]);
+    expect(linked[0]!.suggestedLinks).toEqual(["https://immunefi.com/bug-bounty/hyperlane/information"]);
+    const thread = "1. @LidoFinance bug bounty up to $2M https://immunefi.com/bug-bounty/lido/\n2. ZetaChain bounty up to $150k";
+    expect(extractOpportunities({ ...share, text: thread }, "p").items.map((o) => o.projectName)).toEqual(["LidoFinance", "ZetaChain"]);
+    const plain = extractOpportunities({ ...share, authorName: null, authorHandle: null }, "p").items;
+    expect(plain.map((o) => [o.projectName, o.posterRole, o.posterBasis])).toEqual([["Big news from OtherProto", undefined, undefined]]);
+  });
+  it("the account named in the post with no other project is first party possible; with no evidence the names are kept", () => {
+    const d = { ...share, text: "Acme bug bounty is live, up to $20,000 for criticals", authorName: "Acme", authorHandle: "acme_xyz" };
+    expect(extractOpportunities(d, "p").items[0]).toMatchObject({ projectName: "Acme", posterRole: "first_party_possible" });
+    expect(extractOpportunities({ ...d, authorName: "Bounty Feed", authorHandle: "bountyfeed" }, "p").items[0]).toMatchObject({ projectName: "Acme", posterRole: "unknown" });
+  });
+});
+
 describe("any pasted link: pages built by JavaScript and single programme pages (synthetic inputs)", () => {
   const spa = `<html><head><title>Bounties | Example Directory</title><meta property="og:description" content="Live bug bounty programmes">
     <script id="__NEXT_DATA__" type="application/json">{"props":{"pageProps":{"programs":[
@@ -280,6 +314,28 @@ describe("ranking", () => {
     const s = scoreProgramme(rec, { now: NOW, firstSeenAt: NOW.toISOString(), sourceCount: 1 });
     expect(s.priority).toBe(40); expect(s.components.suitability.score).toBe(5);
     expect(s.explanation.join("\n")).toMatch(/capped at 40/);
+  });
+});
+
+describe("social observations: the basis is explained, and a post never downgrades a programme", () => {
+  const firstParty = { projectName: "YeNo", maxReward: 10000, rewardCurrency: "USD", posterRole: "first_party_likely", posterBasis: "posted by @YeNoMarkets, the project's own account (likely): the post gives a contact address at yeno.market, which matches the account" };
+  const meta = { now: NOW, firstSeenAt: NOW.toISOString(), sourceCount: 1 };
+  it("a post-only programme says who posted it in status_basis and credibility.why", () => {
+    const r = resolveProgramme([obs({ sourceKey: "x", sourceKind: "social", authority: 5, fields: firstParty })], NOW);
+    expect(r).toMatchObject({ projectName: "YeNo", verification: "social_reported", status: "requires_verification" });
+    expect(r.statusBasis).toBe(`known only from a post or a manual import; ${firstParty.posterBasis}`);
+    // Credibility stays 20 until the project_announced level exists (schema change drafted in db/drafts/x-project-announced).
+    expect(scoreProgramme(r, meta).components.credibility).toEqual({ score: 20, why: `known only from a social-media post; ${firstParty.posterBasis}` });
+    const anon = resolveProgramme([obs({ sourceKey: "x", sourceKind: "social", authority: 5, fields: { projectName: "Z", maxReward: 5 } })], NOW);
+    expect(scoreProgramme(anon, meta).components.credibility).toEqual({ score: 20, why: "known only from a social-media post" });
+  });
+  it("a third-party post attached to an official programme leaves its verification, status and credibility as they were", () => {
+    const official = obs({ id: "o1", sourceKey: "immunefi", sourceKind: "official_platform", authority: 3, fields: { projectName: "Hyperlane", maxReward: 2500000, rewardCurrency: "USD", officialUrl: "https://immunefi.com/bug-bounty/hyperlane/information" } });
+    const post = obs({ id: "o2", sourceKey: "x", sourceKind: "social", authority: 5, fields: { projectName: "Hyperlane", maxReward: 3000000, rewardCurrency: "USD", officialUrl: "https://immunefi.com/bug-bounty/hyperlane/information", posterRole: "third_party", posterBasis: "shared by @bountyfeed (third-party post); project named from @hyperlane mentioned in the post" } });
+    const before = resolveProgramme([official], NOW); const after = resolveProgramme([official, post], NOW);
+    expect(after).toMatchObject({ verification: before.verification, status: before.status, statusBasis: before.statusBasis, projectName: "Hyperlane" });
+    expect(after.resolved.maxReward).toMatchObject({ value: 2500000, conflicts: [{ value: 3000000, source: "x" }] });
+    expect(scoreProgramme(after, meta).components.credibility).toEqual(scoreProgramme(before, meta).components.credibility);
   });
 });
 

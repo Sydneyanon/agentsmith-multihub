@@ -37,7 +37,15 @@ export type ExtractedOpportunity = {
   publishedAt: string | null;
   /** Fields the extractor could not establish (for the "needs verification" signal and the detail view). */
   unresolved: string[];
+  // Social posts only (absent elsewhere, so existing observations keep their content hash):
+  /** Who posted it relative to the project: heuristic, see extract.ts attributePost. */
+  posterRole?: PosterRole;
+  /** Why posterRole and the project name were chosen, in words (shown in status_basis and credibility.why). */
+  posterBasis?: string;
+  /** Project or platform links found in the post that were NOT fetched; surfaced for the operator to import. */
+  suggestedLinks?: string[];
 };
+export type PosterRole = "first_party_likely" | "first_party_possible" | "third_party" | "unknown";
 
 export function emptyOpportunity(sourceRef: string, projectName: string): ExtractedOpportunity {
   return {
