@@ -1,7 +1,8 @@
 import type { Pool, PoolClient } from "pg";
 import { identifyLead, LeadSourceIndex, type LeadKeyEntryV2 } from "../../analysis/solidity/lead-identity.js";
 import { computeChallenge, externalLeadsAsStored, readSnapshotSources, recordChallenge } from "../../analysis/solidity/pipeline.js";
-import { modelReadRecord, readBaseModel, readSharedModelOfRun } from "../../analysis/solidity/shared-model.js";
+import { buildProtocolModel, type ProtocolModel } from "../../analysis/solidity/protocol-model.js";
+import { buildSharedModel, modelReadRecord, readBaseModel, readSharedModelOfRun, type SharedProtocolModel } from "../../analysis/solidity/shared-model.js";
 import { sealedSnapshot, withHeartbeat } from "../../analysis/solidity/step.js";
 import { ResearchStore } from "../../research-state.js";
 import type { ClaimedStep, WorkflowWorker } from "../../worker.js";
@@ -54,9 +55,10 @@ export async function processWeirdnessQuestionsStep(ctx: Ctx, step: ClaimedStep)
   const lease = { stepId: step.id, workerId: ctx.workerId }; const store = new ResearchStore(ctx.pool); const started = Date.now();
   const snap = await sealedSnapshot(ctx.pool, store, step.workflow_run_id);
   await withHeartbeat(ctx, step, async () => {
-    const read = await readSharedModelOfRun(ctx.pool, step.workflow_run_id);
-    if (!read.available) { await ctx.worker.complete(step.id, { status: "abstained", reason: read.reason, model: modelReadRecord(read, "weirdness rules") }); return; }
-    const base = await readBaseModel(ctx.pool, read.base_sha256); const sources = await readSnapshotSources(ctx.pool, snap.snapshotId);
+    const sources = await readSnapshotSources(ctx.pool, snap.snapshotId);
+    const m = await modelOfRun(ctx.pool, step.workflow_run_id, sources, snap);
+    if (!m.ok) { await ctx.worker.complete(step.id, { status: "abstained", reason: m.reason, model: m.record }); return; }
+    const { read, base } = m;
     const result = weirdnessQuestions({ sources, shared: read.doc, sharedSha256: read.sha256, base });
     const ix = new LeadSourceIndex(sources, read.doc, { model_sha256: read.sha256, repository: snap.repository, commit_sha: snap.commitSha, manifest_sha256: snap.manifestSha256 });
     const others = await otherLeads(ctx.pool, step.workflow_run_id);
@@ -77,9 +79,27 @@ export async function processWeirdnessQuestionsStep(ctx: Ctx, step: ClaimedStep)
           same_function: sameFn.filter((o) => !sameStmt.includes(o)).map((o) => ({ hypothesis_id: o.hypothesis_id, generator: o.generator, class: o.class })), merged: false } });
     }
     await ctx.worker.complete(step.id, { status: "questions_recorded", generator: { ...WEIRDNESS_IDENTITY, runtime: "in_process (deterministic)" }, rules_sha256: RULES_SHA256, preregistration_commit: "552f4d5",
-      model: modelReadRecord(read, "weirdness rules"), base_sha256: read.base_sha256, considered: result.considered, questions: recorded, lead_keys: leadKeys.sort((a, b) => (a.lead_key < b.lead_key ? -1 : 1)),
+      model: m.record, base_sha256: read.base_sha256, considered: result.considered, questions: recorded, lead_keys: leadKeys.sort((a, b) => (a.lead_key < b.lead_key ? -1 : 1)),
       snapshot_id: snap.snapshotId, wall_ms: Date.now() - started });
   });
+}
+
+/**
+ * The shared model by hash. A model larger than one blob is not stored (shared-model.ts); it is then RE-DERIVED from the sealed sources
+ * (it is a pure function of them, the snapshot identity and the dependency manifest) and used only if BOTH re-derived hashes equal the
+ * hashes the analysis step recorded. A run with a dependency manifest is not re-derived (the manifest is not re-read here): abstain.
+ */
+async function modelOfRun(db: Pool, runId: string, sources: Array<{ path: string; text: string }>, snap: { repository: string; commitSha: string; manifestSha256: string }):
+  Promise<{ ok: true; read: { sha256: string; base_sha256: string; doc: SharedProtocolModel }; base: ProtocolModel; record: Record<string, unknown> } | { ok: false; reason: string; record: Record<string, unknown> }> {
+  const read = await readSharedModelOfRun(db, runId);
+  if (read.available) return { ok: true, read, base: await readBaseModel(db, read.base_sha256), record: modelReadRecord(read, "weirdness rules") };
+  const o = (await db.query<{ sha: string | null; base: string | null; stored: boolean | null; dep: string | null }>(`SELECT output->>'shared_model_sha256' AS sha, output->>'protocol_model_sha256' AS base,
+    (output->>'shared_model_stored')::boolean AS stored, output->>'dependency_manifest_digest' AS dep FROM workflow_steps WHERE workflow_run_id = $1 AND step_key = 'analyze_structure' AND status = 'succeeded'`, [runId])).rows[0];
+  if (!o?.sha || !o.base || o.stored !== false || o.dep) return { ok: false, reason: read.reason, record: modelReadRecord(read, "weirdness rules") };
+  const pm = buildProtocolModel(sources); const sm = buildSharedModel(sources, pm, { snapshot: { repository: snap.repository, commit_sha: snap.commitSha, manifest_sha256: snap.manifestSha256 }, dependencies: null });
+  if (sm.sha256 !== o.sha || pm.sha256 !== o.base) return { ok: false, reason: `the model was not stored, and re-deriving it gave ${sm.sha256} (base ${pm.sha256}), not the recorded ${o.sha} (base ${o.base})`, record: modelReadRecord(read, "weirdness rules") };
+  return { ok: true, read: { sha256: sm.sha256, base_sha256: pm.sha256, doc: sm.doc }, base: pm.model,
+    record: { sha256: sm.sha256, base_sha256: pm.sha256, schema: sm.doc.schema, read: "re_derived", verified: "re-derived from the sealed sources; both hashes equal the hashes the analysis step recorded", reason_not_by_blob: read.reason, used_for: "weirdness rules" } };
 }
 
 const TEMPLATE_CLASSES = new Set(Object.values(TEMPLATES).flatMap((t) => t.classes));
