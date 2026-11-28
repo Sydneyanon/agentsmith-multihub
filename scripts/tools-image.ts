@@ -1,0 +1,140 @@
+/**
+ * LOCAL DEVELOPMENT tools image (C4): build, verify, run, probe, destroy. Never used for production; see docs/architecture/c4-tools-image.md.
+ *
+ *   scripts/tools-image.sh build [--record-trees]  download every artifact of deploy/tools/tools.lock.json, REFUSE on any sha256 mismatch,
+ *                                                  install into $AGENTSMITH_TOOLS_HOME/lock-<lock sha12> (default ~/.cache/agentsmith-tools),
+ *                                                  check the installed trees against the lock (reproducibility); --record-trees writes
+ *                                                  them into the lock on the FIRST build only (they are null until then)
+ *   scripts/tools-image.sh verify                  re-hash every installed byte against the lock; scan the image for credentials
+ *   scripts/tools-image.sh path                    print the image directory (for AGENTSMITH_TOOLS_ROOT)
+ *   scripts/tools-image.sh run [--src DIR] -- CMD  run one command in the sandbox (no network, non-root, read-only DIR, fresh workspace)
+ *   scripts/tools-image.sh destroy                 delete the image and any leftover sandbox cgroup
+ *
+ * Network is used ONLY by `build` (curl for the lock's URLs, uv for PyPI), with a scrubbed environment: proxy and CA variables only,
+ * no token of any kind. The hub image's registry credentials (FLY_API_TOKEN, crane config) are never read.
+ */
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileSha256, readToolsLock, TOOLS_LOCK_PATH, treeDigest, verifyToolsImage } from "../apps/api/src/engine/tools/tools-image.js";
+import "../apps/api/src/engine/tools/tool-host/register.js";
+import { runFixed } from "../apps/api/src/engine/tools/run-tool.js";
+
+const REPO = join(TOOLS_LOCK_PATH, "..", "..", "..");
+const cmd = process.argv[2] ?? "";
+const flag = (n: string) => process.argv.includes(n);
+const { lock, sha256: lockSha } = readToolsLock();
+const HOME_DIR = process.env.AGENTSMITH_TOOLS_HOME ?? join(homedir(), ".cache", "agentsmith-tools");
+/** the image is named by the lock's INPUTS (every field except the recorded tree digests), so recording them keeps the name */
+const imageId = (() => { const raw = JSON.parse(readFileSync(TOOLS_LOCK_PATH, "utf8")); for (const a of raw.artifacts) if ("tree_sha256" in a.install) a.install.tree_sha256 = null; raw.python_packages.install.tree_sha256 = null;
+  return createHash("sha256").update(JSON.stringify(raw)).digest("hex").slice(0, 16); })();
+const ROOT = join(HOME_DIR, `image-${imageId}`);
+const die = (msg: string, code = 1): never => { console.error(`tools-image: ${msg}`); process.exit(code); };
+const NET_ENV = () => { const e: Record<string, string> = { PATH: "/usr/local/bin:/usr/bin:/bin:" + join(homedir(), ".local", "bin"), HOME: mkdtempSync(join(tmpdir(), "tools-build-home-")), LANG: "C.UTF-8" };
+  for (const k of ["HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy", "NO_PROXY", "no_proxy", "SSL_CERT_FILE", "CURL_CA_BUNDLE", "REQUESTS_CA_BUNDLE"]) if (process.env[k]) e[k] = process.env[k]!;
+  return e; };
+const run = (bin: string, args: string[], env: Record<string, string>, cwd = tmpdir()) => {
+  const r = spawnSync(bin, args, { env, cwd, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  if (r.status !== 0) die(`${bin} ${args.slice(0, 3).join(" ")} failed (${r.status}): ${(r.stderr || r.stdout || String(r.error)).slice(-1500)}`);
+  return r.stdout;
+};
+const chmodTree = (dir: string, mode: "ro" | "rw") => run("chmod", ["-R", mode === "ro" ? "a+rX,a-w" : "u+w", dir], { PATH: "/usr/bin:/bin" });
+
+function build() {
+  if (existsSync(join(ROOT, "manifest.json"))) {
+    const v = verifyToolsImage(ROOT); if (v.ok) { console.log(`already built and verified: ${ROOT}`); return; }
+    die(`${ROOT} exists but does not verify (${v.reason}); run destroy first`);
+  }
+  if (existsSync(ROOT)) { chmodTree(ROOT, "rw"); rmSync(ROOT, { recursive: true, force: true }); } // an incomplete earlier build
+  const uv = run("uv", ["--version"], NET_ENV()).trim();
+  if (!uv.startsWith(`uv ${lock.build_tools.uv}`)) die(`uv ${lock.build_tools.uv} is required for a reproducible virtualenv; found "${uv}"`);
+  const req = join(REPO, lock.python_packages.requirements);
+  if (fileSha256(req) !== lock.python_packages.requirements_sha256) die(`checksum mismatch: ${lock.python_packages.requirements} is not the locked requirements file`, 3);
+  mkdirSync(ROOT, { recursive: true });
+  const dl = mkdtempSync(join(tmpdir(), "tools-download-"));
+  const record: Array<{ name: string; version: string; url: string; downloaded_sha256: string; installed: string; bytes: number }> = [];
+  try {
+    for (const a of lock.artifacts) {
+      const f = join(dl, `${a.name}-${a.version}`);
+      console.log(`download ${a.name} ${a.version} ${a.url}`);
+      run("curl", ["-sSfL", "--proto", "=https", "--proto-redir", "=https", "--max-filesize", String(300 * 1024 * 1024), "-o", f, a.url], NET_ENV());
+      const got = fileSha256(f);
+      if (got !== a.sha256) { chmodTree(ROOT, "rw"); rmSync(ROOT, { recursive: true, force: true }); die(`CHECKSUM MISMATCH for ${a.name} ${a.version}: downloaded ${got}, lock ${a.sha256}; nothing installed`, 3); }
+      const to = join(ROOT, a.install.to);
+      if (a.kind === "file") { mkdirSync(join(to, ".."), { recursive: true }); cpSync(f, to); chmodSync(to, 0o555); }
+      else if (a.install.member) { const x = mkdtempSync(join(dl, "x-")); run("tar", ["-xzf", f, "-C", x, a.install.member], { PATH: "/usr/bin:/bin" }); mkdirSync(join(to, ".."), { recursive: true }); cpSync(join(x, a.install.member), to); chmodSync(to, 0o555); }
+      else { run("tar", ["-xzf", f, "-C", join(to, ".."), "--no-same-owner"], { PATH: "/usr/bin:/bin" }); if (!existsSync(to)) die(`${a.name} archive did not create ${a.install.to}`); }
+      if (a.install.sha256 && fileSha256(to) !== a.install.sha256) die(`CHECKSUM MISMATCH for installed ${a.install.to}`, 3);
+      record.push({ name: a.name, version: a.version, url: a.url, downloaded_sha256: got, installed: a.install.to, bytes: statSync(f).size });
+    }
+    const py = lock.artifacts.find((a) => a.name === "python")!; const venv = join(ROOT, lock.python_packages.install.to);
+    const env: Record<string, string> = { ...NET_ENV(), UV_CACHE_DIR: mkdtempSync(join(tmpdir(), "tools-uv-cache-")), UV_NO_CONFIG: "1", UV_PYTHON_DOWNLOADS: "never" };
+    run("uv", ["venv", "--python", join(ROOT, py.install.to, "bin", "python3"), "--no-project", venv], env);
+    run("uv", ["pip", "install", "--python", join(venv, "bin", "python"), "--require-hashes", "--no-deps", "--only-binary", ":all:", "--no-cache", "-r", req], env);
+    rmSync(env["UV_CACHE_DIR"]!, { recursive: true, force: true }); rmSync(env["HOME"]!, { recursive: true, force: true });
+  } finally { rmSync(dl, { recursive: true, force: true }); }
+  chmodTree(ROOT, "ro");
+  // reproducibility: the installed trees must be exactly the lock's
+  const trees: Record<string, string> = {};
+  const raw = JSON.parse(readFileSync(TOOLS_LOCK_PATH, "utf8"));
+  let changed = false;
+  for (const a of raw.artifacts as Array<{ name: string; version: string; install: { to: string; tree_sha256?: string | null } }>) {
+    if (a.install.tree_sha256 === undefined) continue;
+    const d = treeDigest(join(ROOT, a.install.to)); trees[a.install.to] = d;
+    if (a.install.tree_sha256 === null && flag("--record-trees")) { a.install.tree_sha256 = d; changed = true; }
+    else if (a.install.tree_sha256 !== d) die(`NOT REPRODUCIBLE: ${a.install.to} tree ${d}, lock ${a.install.tree_sha256}`, 3);
+  }
+  const vd = treeDigest(join(ROOT, raw.python_packages.install.to)); trees[raw.python_packages.install.to] = vd;
+  if (raw.python_packages.install.tree_sha256 === null && flag("--record-trees")) { raw.python_packages.install.tree_sha256 = vd; changed = true; }
+  else if (raw.python_packages.install.tree_sha256 !== vd) die(`NOT REPRODUCIBLE: virtualenv tree ${vd}, lock ${raw.python_packages.install.tree_sha256}`, 3);
+  if (changed) {
+    writeFileSync(TOOLS_LOCK_PATH, JSON.stringify(raw, null, 2) + "\n");
+    console.log("recorded the tree digests in the lock (first build): run destroy, then build again, to check that a second build reproduces them");
+  }
+  const versions = { forge: run(join(ROOT, "bin", "forge"), ["--version"], { PATH: "/usr/bin:/bin", HOME: tmpdir() }).split("\n")[0], slither: run(join(ROOT, "venv", "bin", "slither"), ["--version"], { PATH: "/usr/bin:/bin", HOME: tmpdir(), PYTHONDONTWRITEBYTECODE: "1" }).trim(),
+    solc: Object.fromEntries(lock.artifacts.filter((a) => a.name === "solc").map((a) => [a.version, /Version: (\S+)/.exec(run(join(ROOT, a.install.to), ["--version"], { PATH: "/usr/bin:/bin" }))?.[1] ?? "?"])) };
+  chmodTree(ROOT, "rw");
+  writeFileSync(join(ROOT, "manifest.json"), JSON.stringify({ schema: "agentsmith-tools-image/1", image_id: imageId, lock_sha256: readToolsLock().sha256, built_at: new Date().toISOString(), artifacts: record, trees, versions, note: "the hashes here are informational: verify re-hashes every byte against the lock" }, null, 1) + "\n");
+  chmodTree(ROOT, "ro");
+  console.log(JSON.stringify({ root: ROOT, versions, trees }, null, 1));
+}
+
+/** credentials: no file a credential store would use, and no value of a credential-looking variable of THIS environment in any file */
+function secretScan(root: string): string[] {
+  const values = Object.entries(process.env).filter(([k, v]) => /TOKEN|SECRET|PASSWORD|PASSWD|API_KEY|PRIVATE|CREDENTIAL|AUTH/i.test(k) && v && v.length >= 12).map(([, v]) => Buffer.from(v!));
+  const badNames = /^(\.netrc|\.npmrc|\.pypirc|\.git-credentials|credentials(\.json)?|config\.json|\.dockercfg|id_rsa|id_ed25519|ca-bundle\.crt)$/;
+  const found: string[] = []; let files = 0;
+  const walk = (d: string) => { for (const n of readdirSync(d)) { const p = join(d, n); const st = statSync(p, { throwIfNoEntry: false }); if (!st) continue;
+    if (st.isDirectory()) walk(p); else if (st.isFile()) { files++; if (badNames.test(n)) found.push(`credential-store file name: ${p}`); if (values.length && st.size < 200 * 1024 * 1024) { const b = readFileSync(p); for (const v of values) if (b.includes(v)) found.push(`a credential value of this environment appears in ${p}`); } } } };
+  walk(root);
+  console.log(`secret scan: ${files} files, ${values.length} credential-looking environment values checked, ${found.length} hits`);
+  return found;
+}
+
+async function sandboxRun() {
+  const i = process.argv.indexOf("--"); if (i < 0) die("usage: run [--src DIR] -- CMD ARGS");
+  const srcI = process.argv.indexOf("--src");
+  const src = srcI > 0 && srcI < i ? process.argv[srcI + 1]! : mkdtempSync(join(tmpdir(), "tools-empty-src-"));
+  const v = verifyToolsImage(ROOT); if (!v.ok) die(`image does not verify: ${v.reason}`);
+  const [bin, ...args] = process.argv.slice(i + 1);
+  const r = await runFixed(bin!, args, { cwd: src, timeoutMs: Number(process.env.TOOLS_RUN_TIMEOUT_MS ?? 600_000), home: tmpdir(), sandbox: { image: ROOT } });
+  process.stdout.write(r.stdout); process.stderr.write(r.stderr);
+  console.error(JSON.stringify({ exitCode: r.exitCode, signal: r.signal, timedOut: r.timedOut, spawnError: r.spawnError, durationMs: r.durationMs, sandbox: r.sandbox }));
+  process.exitCode = r.exitCode ?? 1;
+}
+
+if (cmd === "build") build();
+else if (cmd === "verify") {
+  const t = Date.now(); const v = verifyToolsImage(ROOT);
+  if (!v.ok) { die(`NOT VERIFIED: ${v.reason}`, 3); throw new Error("unreachable"); }
+  console.log(`verified ${ROOT} against lock ${lockSha.slice(0, 12)}… in ${Date.now() - t} ms`); for (const m of v.manifest) console.log(`  ${m.name.padEnd(8)} ${m.version.padEnd(8)} ${m.kind.padEnd(4)} ${m.sha256}  (${m.checksum_source})`);
+  const hits = secretScan(ROOT); if (hits.length) die(hits.join("\n"), 4);
+  const du = spawnSync("du", ["-sb", ROOT], { encoding: "utf8" }).stdout.split("\t")[0]; console.log(`size: ${du} bytes`);
+} else if (cmd === "path") console.log(ROOT);
+else if (cmd === "run") await sandboxRun();
+else if (cmd === "destroy") {
+  if (existsSync(ROOT)) { chmodTree(ROOT, "rw"); rmSync(ROOT, { recursive: true, force: true }); console.log(`removed ${ROOT}`); } else console.log(`nothing at ${ROOT}`);
+  for (const c of ["memory", "pids", "cpu"]) { const d = `/sys/fs/cgroup/${c}/agentsmith-tools`; if (existsSync(d)) { for (const n of readdirSync(d).filter((x) => x.startsWith("run-"))) { try { rmSync(join(d, n), { recursive: false }); } catch { /* busy or gone */ } } } }
+} else die("usage: build [--record-trees] | verify | path | run [--src DIR] -- CMD | destroy", 2);
