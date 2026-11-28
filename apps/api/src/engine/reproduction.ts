@@ -1,4 +1,5 @@
 import type { Pool, PoolClient } from "pg";
+import { toolSource } from "./tools/tools-image.js";
 import { z } from "zod";
 import { sealedSnapshot, withHeartbeat } from "../analysis/solidity/step.js";
 import { ResearchStore, sha256Hex } from "../research-state.js";
@@ -115,19 +116,21 @@ export async function processFoundryValidateStep(ctx: EngineStepContext, step: C
         const id = await store.recordEvaluation(lease, { hypothesisId: t.hypothesis_id, evaluatorId: "foundry-forge", evaluatorVersion: FOUNDRY_VERSION, outcome, rationale: rationale.slice(0, 7900), spanIds: outcome === "inconclusive" || !primary ? [] : [primary], inputSha256: inputSha });
         results.push({ claim: t.claim, hypothesis_id: t.hypothesis_id, status: "validated", outcome, evaluation_id: id, test: { sha256: testSha, files: t.tests, match_test: t.match_test, intent: t.intent, demonstrates: t.demonstrates }, ...extra });
       };
-      if (!forgeBin || !solcBin) { await record("inconclusive", "tool_unavailable: AGENTSMITH_FORGE_BIN or AGENTSMITH_SOLC_BIN is not set on this machine (a persistent install is A39); nothing was executed", { failure: { code: "tool_unavailable" } }); continue; }
+      const source = toolSource(env); // C4: a configured tools image must verify; no fallback
+      if (source.mode === "refused") { await record("inconclusive", `tool_unverified: the tools image does not verify, nothing was executed: ${source.reason}`, { failure: { code: "tool_unverified" } }); continue; }
+      if (source.mode === "env" && (!forgeBin || !solcBin)) { await record("inconclusive", "tool_unavailable: AGENTSMITH_FORGE_BIN or AGENTSMITH_SOLC_BIN is not set on this machine (a persistent install is A39); nothing was executed", { failure: { code: "tool_unavailable" } }); continue; }
       const contents: Array<{ path: string; content: Buffer }> = [];
       for (const f of t.tests) {
         const c = (await ctx.pool.query<{ content: Buffer }>("SELECT content FROM research_blobs WHERE content_sha256 = $1", [f.blob_sha256])).rows[0]!.content;
         if (sha256Hex(c) !== f.blob_sha256) throw new Error(`test ${f.path} does not match its stored hash`);
         contents.push({ path: f.path, content: c });
       }
-      const run = () => runForgeTest({ files, test: { files: contents, matchTest: t.match_test }, forgeBin, solcBin, ...(env["AGENTSMITH_TOOL_TIMEOUT_MS"] ? { timeoutMs: Number(env["AGENTSMITH_TOOL_TIMEOUT_MS"]) } : {}) });
+      const run = () => runForgeTest({ files, test: { files: contents, matchTest: t.match_test }, forgeBin: forgeBin ?? "", solcBin: solcBin ?? "", ...(source.mode === "image" ? { image: source.image } : {}), ...(env["AGENTSMITH_TOOL_TIMEOUT_MS"] ? { timeoutMs: Number(env["AGENTSMITH_TOOL_TIMEOUT_MS"]) } : {}) });
       const r1 = await run(); if (!r1.ok) { await record("inconclusive", `${r1.failure.code}: ${r1.failure.detail}`, { failure: r1.failure }); continue; }
       const r2 = await run(); if (!r2.ok) { await record("inconclusive", `second run ${r2.failure.code}: ${r2.failure.detail}`, { failure: r2.failure }); continue; }
       const key = (r: typeof r1) => JSON.stringify(r.results.map((x) => [x.test, x.passed]).sort());
       const blob = Buffer.byteLength(r1.rawOutput) <= 1_048_576 ? (await store.putBlob(lease, Buffer.from(r1.rawOutput, "utf8"))).sha256 : null;
-      const tool = { name: "forge", version: r1.version, input_manifest_sha256: r1.inputManifestSha256, test_sha256: r1.testSha256, raw_output_blob: blob, results: r1.results, second_run_results: r2.results };
+      const tool = { name: "forge", version: r1.version, manifest: r1.manifest, verified: r1.verified, input_manifest_sha256: r1.inputManifestSha256, test_sha256: r1.testSha256, raw_output_blob: blob, results: r1.results, second_run_results: r2.results };
       if (key(r1) !== key(r2)) { await record("inconclusive", "non_deterministic: two identical runs disagree", { tool, failure: { code: "non_deterministic" } }); continue; }
       const summary = r1.results.map((x) => `${x.test}: ${x.passed ? "passed" : `failed (${x.reason ?? "no reason"})`}`).join("; ");
       if (!r1.results.every((x) => x.passed)) { await record("inconclusive", `the test failed in both runs (${summary}): the claim may be false, or the test may be wrong; a failing test is not a refutation`, { tool }); continue; }

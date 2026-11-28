@@ -14,6 +14,14 @@
  *
  *   npm run build && TEST_DATABASE_URL=postgres://user@127.0.0.1:5432/postgres npx tsx scripts/local-research-demo.ts \
  *     --clone <dir> --repository owner/name --commit <40-hex> [--out docs/research-runs/local-real-run-1] [--no-screenshots]
+ *     [--slither-scan [--tools-root <dir>]] [--apex-shadow --apex-approved-by <name>]
+ *
+ * C4 options (local-real-run-2):
+ *   --slither-scan   the intake requests the EXISTING optional `slither_scan` stage; the worker runs the REAL pinned Slither from the
+ *                    verified tools image (--tools-root, default $AGENTSMITH_TOOLS_ROOT; scripts/tools-image.sh build) in the sandbox.
+ *   --apex-shadow    the owner-approved LOCAL DEVELOPMENT APEX target only (crytic/not-so-smart-contracts@020dbdb, shadow-target.ts):
+ *                    intake never offers APEX, so the run is created through the same createRepositoryResearchRunIn the intake uses,
+ *                    with the APEX shadow stage, on the disposable database; the API and the worker get the local-development flag.
  */
 import { spawn } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
@@ -27,11 +35,23 @@ import { startLoopbackGitHub } from "../apps/api/src/acquisition/testing/loopbac
 import { renderDossierMarkdown, type Dossier } from "../apps/api/src/analysis/solidity/pipeline.js";
 import { migratedTestDatabase, REPO_ROOT } from "../apps/api/src/integration/harness.js";
 import { launchBrowser } from "./hub-demo.js";
+import { createRepositoryResearchRunIn } from "../apps/api/src/acquisition/step.js";
+import { APEX_LOCAL_DEV_TARGET_ENV, APEX_SHADOW_LOCAL_DEV_TARGET, localDevApexScope } from "../apps/api/src/apex/shadow-target.js";
+import { apexShadowOfRun } from "../apps/api/src/apex/shadow-record.js";
 
 const arg = (name: string, fallback?: string) => { const i = process.argv.indexOf(`--${name}`); const v = i >= 0 ? process.argv[i + 1] : undefined; if (v === undefined && fallback === undefined) { console.error(`--${name} is required`); process.exit(2); } return v ?? fallback!; };
 const CLONE = resolve(arg("clone")); const REPOSITORY = arg("repository"); const COMMIT = arg("commit");
 const OUT = resolve(arg("out", "docs/research-runs/local-real-run-1")); const SHOTS = join(OUT, "screenshots");
 const SCREENSHOTS = !process.argv.includes("--no-screenshots");
+const SLITHER = process.argv.includes("--slither-scan");
+const TOOLS_ROOT = SLITHER ? resolve(arg("tools-root", process.env.AGENTSMITH_TOOLS_ROOT ?? "")) : "";
+if (SLITHER && !process.env.AGENTSMITH_TOOLS_ROOT && !process.argv.includes("--tools-root")) { console.error("--slither-scan needs --tools-root or AGENTSMITH_TOOLS_ROOT (scripts/tools-image.sh path)"); process.exit(2); }
+const APEX = process.argv.includes("--apex-shadow");
+const APEX_APPROVER = APEX ? arg("apex-approved-by") : "";
+// the local-development condition of the approved local APEX target (shadow-target.ts); this process creates the run, so it needs it too
+const APEX_ENV: Record<string, string> = APEX ? { [APEX_LOCAL_DEV_TARGET_ENV]: APEX_SHADOW_LOCAL_DEV_TARGET.id } : {};
+if (APEX) { process.env.NODE_ENV = "test"; Object.assign(process.env, APEX_ENV); }
+const TOOL_ENV: Record<string, string> = SLITHER ? { SLITHER_SCAN_ENABLED: "true", AGENTSMITH_TOOLS_ROOT: TOOLS_ROOT } : {};
 if (!process.env.TEST_DATABASE_URL) { console.error("TEST_DATABASE_URL is required (a loopback Postgres; the demo creates and drops its own database)"); process.exit(2); }
 const [OWNER, NAME] = REPOSITORY.split("/") as [string, string];
 mkdirSync(SHOTS, { recursive: true });
@@ -70,7 +90,7 @@ try {
   const ports = { pub: await freePort(), priv: await freePort() };
   const api = start("apps/api/src/server.ts", { NODE_ENV: "test", DATABASE_URL: db.url, API_BEARER_TOKEN: OPERATOR, HOST: "127.0.0.1", PORT: String(ports.pub), LOG_LEVEL: "warn", HUB_DATA_KIND: "test",
     WORKER_API_ENABLED: "true", WORKER_API_HOST: "127.0.0.1", WORKER_API_PORT: String(ports.priv), WORKER_API_GITHUB_TEST_ORIGIN: gh.origin, GITHUB_TOKEN: GH_TOKEN,
-    STRUCTURAL_ANALYSIS_ENABLED: "true", HUB_ASSETS_DIR: join(REPO_ROOT, "dist", "web") });
+    STRUCTURAL_ANALYSIS_ENABLED: "true", HUB_ASSETS_DIR: join(REPO_ROOT, "dist", "web"), ...TOOL_ENV, ...APEX_ENV });
   procs.push(api);
   const base = `http://127.0.0.1:${ports.pub}`;
   await until("API health", async () => { try { return (await fetch(`${base}/health/live`)).ok; } catch { return false; } }, 60_000);
@@ -82,8 +102,21 @@ try {
 
   // 2. intake over HTTP: the repository URL pinned to the commit
   const submitted = `https://github.com/${REPOSITORY}/tree/${COMMIT}`;
-  const intake = await call("POST", "/v1/intake", { kind: "url", value: submitted, source: "github", notes: "Owner-approved local capability check on a public teaching repository (not a discovery)." });
-  if (intake.status !== 202 || intake.body.workflow_type !== "repository_research") throw new Error(`intake did not queue a repository_research run: ${intake.status} ${JSON.stringify(intake.body)}`);
+  let intake: { status: number; body: any };
+  if (!APEX) {
+    intake = await call("POST", "/v1/intake", { kind: "url", value: submitted, source: "github", notes: "Owner-approved local capability check on a public teaching repository (not a discovery).", ...(SLITHER ? { analysis: { slither_scan: true } } : {}) });
+    if (intake.status !== 202 || intake.body.workflow_type !== "repository_research") throw new Error(`intake did not queue a repository_research run: ${intake.status} ${JSON.stringify(intake.body)}`);
+  } else {
+    // intake never offers APEX: the same insert the intake uses, with the owner-approved local target's shadow stage and its defined scope
+    const c = await db.ownerPool.connect();
+    try {
+      await c.query("BEGIN");
+      const { runId: id } = await createRepositoryResearchRunIn(c, { repository: REPOSITORY, ref: COMMIT }, "user", { structuralAnalysis: true, slitherScan: SLITHER, bountyScope: localDevApexScope(), apexShadow: { approvedBy: APEX_APPROVER },
+        intake: { submitted_url: submitted, source: "github", notes: "Owner-approved local capability check (APEX local-development target crytic@020dbdb); not a discovery." } });
+      await c.query("COMMIT");
+      intake = { status: 202, body: { id, workflow_type: "repository_research", created_via: "createRepositoryResearchRunIn (the intake's own insert; intake never offers APEX)", slither_scan: SLITHER, apex_shadow: { approved_by: APEX_APPROVER, target: APEX_SHADOW_LOCAL_DEV_TARGET.id } } };
+    } catch (e) { await c.query("ROLLBACK").catch(() => undefined); throw e; } finally { c.release(); }
+  }
   const runId = intake.body.id as string;
   console.log(`intake -> run ${runId}: ${JSON.stringify(intake.body.steps)}`);
 
@@ -94,7 +127,7 @@ try {
   const tokenFile = join(dir, `token-${randomUUID()}`); writeFileSync(tokenFile, `${minted.body.token}\n`, { mode: 0o600 });
   const t0 = Date.now();
   const worker = start("scripts/local-research-worker.ts", { NODE_ENV: "test", WORKER_STORE: "api", WORKER_API_URL: `http://127.0.0.1:${ports.priv}`, WORKER_API_TOKEN_FILE: tokenFile,
-    STRUCTURAL_ANALYSIS_ENABLED: "true", LOCAL_GITHUB_STANDIN_ORIGIN: gh.origin });
+    STRUCTURAL_ANALYSIS_ENABLED: "true", LOCAL_GITHUB_STANDIN_ORIGIN: gh.origin, ...TOOL_ENV, ...APEX_ENV });
   procs.push(worker);
 
   // 4. wait for the run to finish
@@ -132,6 +165,7 @@ try {
     engine_status: (await call("GET", "/v1/engine/status")).body, engine_components: (await call("GET", "/v1/engine/components")).body,
   };
   save("records.json", records);
+  if (APEX) save("apex-shadow.json", await apexShadowOfRun(owner, runId));
   save("hypotheses.json", { label: SOURCE_LABEL, items: hypothesisDetail });
   save("evidence.json", { label: SOURCE_LABEL, items: evidence });
   save("dossier.json", dossier.body);
@@ -188,6 +222,7 @@ try {
 } catch (error) { failure = error; console.error(error); }
 finally {
   for (const p of procs) p.kill();
+  await sleep(500);
   await browser?.close(); await gh.close(); rmSync(dir, { recursive: true, force: true }); await db.drop();
 }
 process.exitCode = failure ? 1 : 0;

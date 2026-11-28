@@ -1,4 +1,5 @@
 import type { Pool, PoolClient } from "pg";
+import { toolSource } from "./tools/tools-image.js";
 import { z } from "zod";
 import { ACQUIRE_STEP_KEY, REPOSITORY_RESEARCH_WORKFLOW } from "../acquisition/step.js";
 import { parseRepositoryName } from "../acquisition/github-source.js";
@@ -106,9 +107,12 @@ export async function processSlitherScanStep(ctx: EngineStepContext, step: Claim
     const slitherBin = env["AGENTSMITH_SLITHER_BIN"]; const solcBin = env["AGENTSMITH_SOLC_BIN"];
     const files = (await ctx.pool.query<{ path: string; content: Buffer }>(
       `SELECT f.path, b.content FROM repo_snapshot_files f JOIN research_blobs b ON b.content_sha256 = f.blob_sha256 WHERE f.snapshot_id = $1 AND f.path LIKE '%.sol' ORDER BY f.path COLLATE "C"`, [snap.snapshotId])).rows;
-    const r = !slitherBin || !solcBin
+    const source = toolSource(env); // C4: a configured tools image must verify; no fallback
+    const r = source.mode === "refused"
+      ? { ok: false as const, failure: { code: "tool_unverified" as const, detail: source.reason }, durationMs: 0 }
+      : source.mode === "env" && (!slitherBin || !solcBin)
       ? { ok: false as const, failure: { code: "tool_unavailable" as const, detail: "AGENTSMITH_SLITHER_BIN or AGENTSMITH_SOLC_BIN is not set on this worker" }, durationMs: 0 }
-      : await runSlither({ files, slitherBin, solcBin, ...(env["AGENTSMITH_TOOL_TIMEOUT_MS"] ? { timeoutMs: Number(env["AGENTSMITH_TOOL_TIMEOUT_MS"]) } : {}) });
+      : await runSlither({ files, slitherBin: slitherBin ?? "", solcBin: solcBin ?? "", ...(source.mode === "image" ? { image: source.image } : {}), ...(env["AGENTSMITH_TOOL_TIMEOUT_MS"] ? { timeoutMs: Number(env["AGENTSMITH_TOOL_TIMEOUT_MS"]) } : {}) });
     if (!r.ok) { await ctx.worker.complete(step.id, { status: "tool_failed", failure: r.failure, classes_examined: [], hypothesis_ids: [], leads: [], wall_ms: r.durationMs, ...base }); return; }
     const rawBlob = Buffer.byteLength(r.rawOutput) <= 1_048_576 ? (await store.putBlob(lease, Buffer.from(r.rawOutput, "utf8"))).sha256 : null;
     const contracts = new Set(a.targets.map((t) => t.contract));

@@ -3,7 +3,7 @@ import type { Pool } from "pg";
 import { z } from "zod";
 import { canonicalJson } from "../research-state.js";
 import { APEX_SHADOW_SCHEMA, UNVALIDATED, type ShadowResult } from "./shadow.js";
-import { APEX_SHADOW_LABEL, APEX_SHADOW_STEP_KEY, APEX_SHADOW_TARGET, APEX_SHADOW_VERSION, apexShadowEligibility, type ApexShadowRefusalCode } from "./shadow-target.js";
+import { APEX_SHADOW_LABEL, APEX_SHADOW_STEP_KEY, APEX_SHADOW_TARGET, APEX_SHADOW_VERSION, apexShadowEligibility, apexShadowTargetFor, type ApexShadowRefusalCode } from "./shadow-target.js";
 
 /**
  * Storage of the APEX shadow record. No migration: one APPEND-ONLY audit event per report (`apex_shadow.reported`, entity the shadow step),
@@ -171,7 +171,7 @@ export async function recordApexShadow(db: Pick<Pool, "query">, input: { stepId:
   }
   if (report.status === "completed") {
     if (!sealed || report.provenance.snapshot_id !== sealed.id || report.provenance.commit_sha !== sealed.commit_sha) throw new ShadowRecordRefused(422, "provenance_mismatch", "the report does not name the run's sealed snapshot and commit");
-    const inScope = new Set(APEX_SHADOW_TARGET.inScopePaths);
+    const inScope = new Set((apexShadowTargetFor(st.input["value"]) ?? APEX_SHADOW_TARGET).inScopePaths);
     const files = report.result!.input_files;
     if (files.some((f) => !inScope.has(f.path))) throw new ShadowRecordRefused(422, "provenance_mismatch", "the report analysed a file outside the official scope");
     const stored = new Map((await db.query<{ path: string; text: string }>(

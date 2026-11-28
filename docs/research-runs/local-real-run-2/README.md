@@ -1,0 +1,214 @@
+# Local real run 2: crytic/not-so-smart-contracts with the REAL pinned Slither and the APEX shadow (interim, stages 1–3)
+
+**What this is.** This is the same real investigation as [local-real-run-1](../local-real-run-1/README.md). The repository is the
+same public teaching repository at the same commit, and the run went through the same intake, the same remote worker (option D) and
+the same API. Two engines were added inside the SAME run:
+
+- the existing `slither_scan` stage, running the **real, checksum-verified Slither 0.11.3** in the C4 sandbox
+  ([c4-tools-image.md](../../architecture/c4-tools-image.md));
+- the **APEX shadow** stage, under the owner's local-development approval of this one target (`shadow-target.ts`).
+
+This is a capability check on deliberately vulnerable examples. **It is NOT a discovery**, nothing here is eligible for any bounty,
+and no finding is confirmed by anything in this run.
+
+**Source label.** Real repository content (`crytic/not-so-smart-contracts` @ `020dbdbde3e0c2e8de5f3944e7455e438b0995d5`) was
+served by the local GitHub stand-in, as in run 1. The D2 tree verification checked against the stand-in, not against GitHub.
+
+Reproduce it with `scripts/tools-image.sh build`, `npm run build`, then:
+
+```
+TEST_DATABASE_URL=… npx tsx scripts/local-research-demo.ts --clone <clone> --repository crytic/not-so-smart-contracts \
+  --commit 020dbdbde3e0c2e8de5f3944e7455e438b0995d5 --out docs/research-runs/local-real-run-2 \
+  --slither-scan --tools-root "$(scripts/tools-image.sh path)" --apex-shadow --apex-approved-by owner --no-screenshots
+```
+
+**Disclosures.**
+- Intake never offers APEX, so with `--apex-shadow` the run was created through `createRepositoryResearchRunIn`. That is the same
+  insert the intake performs, with `slitherScan` and the local target's defined scope, on the disposable database.
+- The API and the worker ran with `NODE_ENV=test` and `AGENTSMITH_APEX_LOCAL_DEV_TARGET`.
+- No migration was applied. No screenshots were taken in this interim run.
+
+## The run
+
+| | |
+|---|---|
+| run | `a38898e1-89f8-4fc1-a769-0dea217f2613`, succeeded in 44 s; snapshot `86bed2a7-…`, 47 files, manifest `b0d4fb23…` (identical to run 1) |
+| stages | acquire 0.5 s → analyze_structure 0.6 s → **slither_scan 38.9 s** → challenge_leads 0.4 s → build_dossier < 0.1 s → **apex_shadow 2.3 s** |
+| shared model | `f9a4a22d…` (identical to run 1). Slither, the challenge stage and APEX each read it **by hash, re-hashed on read**. APEX's 25 inputs all matched the model's inputs |
+| hypotheses | 93 = 35 structural (exactly run 1's 35) + 58 Slither, in **83 investigations** (lead-key scheme 2) |
+| evaluations | 93: structural leads 7 supports, 28 inconclusive (unchanged from run 1); Slither leads 1 supports, 1 weakens, 38 inconclusive, 18 `no-independent-validator` |
+| contradictions | **0 `contradicts`** (Foundry did not run; P1/P2 not implemented); 1 `weakened_by_another_engine` |
+| Slither tool record | `slither@0.11.3`, `verified: true`, manifest of 6 binaries/trees by sha256, sandbox `network: none` with its limits, 313 detections (245 informational, counted, never stored), raw output sha256 `88782c75…` (larger than 1 MiB, not stored as a blob) |
+
+## Engines that ran
+
+| engine | family | ran? | contributed |
+|---|---|---|---|
+| Structural Analysis (`solidity-structural-specialists@1`) | agentsmith-solidity-parser | yes | 35 hypotheses (same as run 1) |
+| Slither 0.11.3 (real, sandboxed) | slither-ir | yes: 19 files compiled, 6 file abstentions | 58 hypotheses |
+| Execution validators (challenge_leads) | agentsmith-solidity-parser | yes | 93 evaluations, over both producers' leads |
+| APEX shadow (`apex-state-explorer@0-prototype`) | apex | yes, measurement only | 3 would-be hypotheses, **never stored, never counted** (see the APEX section) |
+| Foundry, Echidna, Mythril, Semgrep, anomaly, AI | — | no | — |
+
+## Per investigation: contributing engines and families
+
+| generator families | investigations | classes |
+|---|---|---|
+| structural only | 29 | access-control 14, unchecked-call 7, reentrancy 3, initializer 3, selfdestruct 2 |
+| Slither only | 48 | reentrancy 22 (13 of them `reentrancy-unlimited-gas`/`-events`/`-benign`, Informational or Low), strict-equality 7, missing-zero-check 7, unchecked-call 4, access-control 3 (`arbitrary-send-eth`), divide-before-multiply 2, uninitialized-state 1, locked-ether 1, selfdestruct 1 (`suicidal`) |
+| **both** | **6** | unchecked-call 4, reentrancy 2 |
+
+Of the 29 structural-only investigations, 9 are in files Slither could not compile (WalletLibrary.sol ×7, theRun.sol ×2). The
+other 20 are in compiled files. Most are access-control issues (unprotected owner writes, wrong constructor names), and the mapped
+Slither detectors do not cover them.
+
+## Agreements: cross-family independent GENERATION, not validation
+
+These six investigations are the same lead key, raised by both producers independently. **Two engines raising the same issue is
+not evidence that it is real**, and the dossier labels it `independent_generation: true` only. The validator column is the
+challenge stage's own evaluation.
+
+| investigation | class | structural | Slither | validators |
+|---|---|---|---|---|
+| `ff3649e0` Reentrance.withdrawBalance (Reentrancy.sol:17) | reentrancy | call before write | reentrancy-eth | supports both → `corroborated_same_family` (the validator shares the structural family) |
+| `46529790` Private_Bank.CashOut (PrivateBank.sol:32) | reentrancy | call before write | reentrancy-eth | inconclusive on both; the honeypot's hostile `Log` is outside both models |
+| `09705bb4` SecureAuction.withdraw (auction.sol:51) | unchecked-call | send unchecked | unchecked-send | **supports the structural lead, inconclusive on Slither's** (see disagreements) |
+| `6c084166` KingOfTheEtherThrone.sweepCommission | unchecked-call | send unchecked | unchecked-send | inconclusive on both |
+| `9a6c34c3` Rubixi.collectAllFees (Rubixi.sol:78) | unchecked-call | send unchecked | unchecked-send | inconclusive on both |
+| `c106e32e` Rubixi.collectPercentOfFees (Rubixi.sol:96) | unchecked-call | send unchecked | unchecked-send | inconclusive on both |
+
+Nine more cross-family pairs share a function and class, but their mechanisms differ, so the identity rules kept them apart:
+
+- **uncertain** (they share some root-cause statements, not all): LCOpenTimeout and LedgerChannel.deposit (reentrancy),
+  KotET.claimThrone (unchecked-call), ReentranceExploit.get_money (selfdestruct, one side has no mechanism anchor);
+- **related** (distinct mechanisms in the same function, or different classes at the same statement): LCOpenTimeout,
+  consensusCloseChannel (access-control vs arbitrary-send-eth), Rubixi.collectFeesInEther, collectAllFees and collectPercentOfFees
+  (reentrancy vs unchecked-call).
+
+This is correct C2 behaviour: nothing was merged on a guess. It also means "agreement" is under-counted where the two engines
+describe one issue at different granularity (e.g. SpankChain `LCOpenTimeout`, the documented reentrancy, which both producers raised).
+
+## Disagreements and contradictions
+
+1. **`weakened_by_another_engine` (the only formal contradiction).** Slither's `reentrancy-unlimited-gas` on `DosAuction.bid` was
+   weakened by `reentrancy-execution-validator`: "the re-entrant transaction reverts (require failed: msg.value > currentBid)". The
+   issue the repository documents here is DoS, not reentrancy. The detector is mapped to class `reentrancy`, so it was challenged as
+   reentrancy.
+2. **The validator disagrees with itself across producers (SecureAuction.withdraw).** On the same lead key, the
+   unchecked-call validator says `supports` for the structural lead and `inconclusive` for Slither's. The difference is the span:
+   Slither anchors the whole function, the structural lead anchors the send. Open item: the challenge should evaluate the
+   investigation's mechanism, not each producer's span.
+3. **APEX against Slither (KOTH).** APEX's would-be counterexample on `CEOThrone.withdraw` treats the shadowed `owner` as one
+   variable. Slither's (informational, unmapped) `shadowing-state` detection says the variables are distinct, and that makes the
+   counterexample very likely false. Details are in the APEX section. Nothing records this as a contradiction: APEX output is never
+   stored as a hypothesis, and informational Slither detectors are only counted.
+4. **APEX against structural and Slither (Reentrance).** APEX ACCEPTED the invariant "the attacker never receives more than it sent"
+   for `Reentrance`, where both producers raise a reentrancy. APEX's actor model has no re-entering attacker contract, so this is a
+   limitation of its search, not a refutation. It is not counted.
+5. Slither raised a reentrancy (`reentrancy-unlimited-gas`, Informational) on `Reentrance.withdrawBalance_fixed_2`, one of the
+   repository's FIXED variants. The validator was inconclusive (`modifier constant is not defined`). This is a likely detector
+   false positive.
+
+## Abstentions
+
+| engine | abstentions |
+|---|---|
+| Slither (per file, recorded in `slither_scan.output.compilations`) | `no_pragma` ×4: theRun.sol, Lottery.sol, DAO.sol, `variable shadowing/inherited_state.sol`. No compiler is guessed. `compile_failed` ×2: **list_dos.sol** (no 0.4 compiler accepts `require(x.transfer(..))`: "Invalid implicit conversion from tuple() to bool"); **WalletLibrary.sol** (0.4.26, then 0.4.15, both fail with "Identifier not found: invalidJumpLabel", which was removed in 0.4.12, older than any pinned solc). Compiled: 18 files with 0.4.26 and SpankChain.sol with 0.4.15 (its exact pin). |
+| Execution validators | 66 `inconclusive` (28 structural, 38 Slither): the validator abstained on scenarios it cannot model |
+| No independent validator | 18 Slither leads of classes no validator examines (strict-equality, missing-zero-check, divide-before-multiply, locked-ether, uninitialized-state): `no-independent-validator / inconclusive` |
+| APEX | 37 abstentions, by feature: other 21, hashing 7 (`sha3`), other-contract 4, array 3, external-call 2. Also 11 contracts abstained at deployment and 12 have no entry points |
+
+## APEX's contribution (recorded separately; measurement only, never evidence)
+
+**Coverage.**
+
+| measure | numerator / denominator |
+|---|---|
+| contracts explored | 28 / 51 deployable |
+| in-scope files with an explored contract | 22 / 25 |
+| entry points completed | 46 / 114 |
+| statements reached | 133 / 554 |
+| guards exercised on both sides | 22 / 165 |
+| frontier states dropped under the budget | 6,944 / 15,998 |
+
+The run cost 2.0 s wall time, 158 MB peak RSS and 15,706 interpreted transitions. Three files have no explored contract:
+Lottery.sol, RaceCondition.sol and KingOfTheEtherThrone.sol.
+
+**Where it abstained (feature, file:line).** The 0.4-era syntax drives most of it:
+
+- `other`: the `constant` function modifier is "not defined" (7 sites, e.g. theRun.sol:114), and `finney` is an unknown identifier
+  (theRun.sol:41). Events called without `emit` (`Transfer`, `Approval`, `Deposit`, `PayOut`) are treated as unresolved calls.
+  Constructor parameters are not modelled (TokenERC20, HumanStandardToken ×2, RaceCondition).
+- `hashing`: `sha3` (7 sites).
+- `other-contract`: `new` (DAO.sol:294) and the interface cast `Log` (PrivateBank.sol:13).
+- `array`: `.length` members (list_dos.sol:8 and :35, WalletLibrary `_owners.length`).
+- `external-call`: a send or call to a non-actor zero address (auction.sol:16).
+
+The shared model predicted `block`, `inline-assembly`, `proxy` and `struct`, but the gate never reached them. It observed `other`,
+which the model did not predict.
+
+**What APEX found that structural analysis and Slither did NOT** (compared by function, mechanism and class: APEX output is not keyed, and no stored investigation has the same function
+and class as any of the three):
+
+| would-be hypothesis | assessment |
+|---|---|
+| `Overflow.add` (integer_overflow_1.sol:6): `add(1e18)` then `add(2^256-2)` wraps `sellerBalance` back toward its deployed value (fully modelled, no approximation) | **A real, documented example** (the repository's integer_overflow). Neither structural analysis nor Slither raised it: there is no overflow rule, and Slither 0.11.3 has no 0.4 overflow detector. This is the only new relationship. |
+| `CEOThrone.withdraw` (KOTH.sol:27): `owner0:Stake()` → `attacker:Stake()` → `attacker:withdraw()` gives the attacker more than it sent | **Very likely a false lead.** `withdraw`'s `onlyOwner` reads `Ownable.owner`, and `Stake` writes the shadowing `CEOThrone.owner` (that is the honeypot). APEX treats them as one variable. Structural analysis raised the literal access-control lead on `Stake` (KOTH.sol:22), and its validator "supports" that literal reading. Not settled here: a Foundry test would settle it (stage 4). |
+| `ReentranceExploit.deposit` (ReentrancyExploit.sol:12): the deployer's `deposit(attacker)` sends ether to the attacker | **A false lead.** The caller chooses the recipient and pays it, by design. |
+
+**Its limitations here.**
+- The pre-0.5 syntax it does not model (`constant`, `sha3`, `finney`, events without `emit`, constructor parameters).
+- No re-entering attacker contract, so it cannot see reentrancy.
+- Variable shadowing is not modelled.
+- 43% of frontier states were dropped under the budget.
+
+**APEX does not mostly abstain on this code** (28 of 51 contracts explored). Where it did not abstain, its fidelity on 0.4 semantics
+(shadowing) produced one false lead out of three.
+
+## Real failures fixed (each with a regression test)
+
+1. **The local worker could not start Slither.** The stage abstained honestly (`tool_unavailable: TOOL_HOST_UNAVAILABLE`), because
+   `scripts/local-research-worker.ts` never registered the tool host. Fix: it registers the host. A test pins that the production
+   worker entry points and the server never do (`tools-c4.test.ts`).
+2. **Several instances of one detector in one function** (SpankChain `consensusCloseChannel`: 3 × incorrect-equality; KotET
+   `claimThrone`: 6 × divide-before-multiply) produced hypotheses with the same identity and different rationales. The research store
+   refused them, and the whole stage FAILED. Fix: `groupInstances`. There is one lead per (detector, anchor), its rationale lists
+   every instance, and its mechanism is the union of their statements.
+3. **Slither 0.11.3 with `--json -` prints nothing on InvalidCompilation**, so the per-file abstention carried no reason. Fix: one
+   diagnostic re-run without `--json` records the compiler's first error. A file that the highest pinned solc rejects is retried with
+   the next lower one its pragma allows, and every attempt is recorded (`failed_attempts`).
+4. (Found during the build.) For 0.4.26 the GitHub release asset `solc-static-linux` is not the published solc-bin build. The
+   checksum check refused it, and the lock now names the solc-bin file.
+5. (Found during the build.) Running Slither `--version` as root wrote `__pycache__` into the image, and the tree verification
+   caught it. Fix: `PYTHONDONTWRITEBYTECODE` at build time. In the sandbox the image is read-only and the tool is not root.
+
+## Files
+
+`records.json`, `hypotheses.json`, `evidence.json`, `dossier.json` and `dossier.md` are as in run 1. Also in this folder:
+- `apex-shadow.json`: the APEX shadow step and its worker-reported record;
+- `tools-verify.txt`: `scripts/tools-image.sh verify`;
+- `sandbox-evidence.txt`: the sandbox probes and the real-tool tests.
+
+## Verification (at commit 83131a4)
+
+- `npm run verify`: exit 0. Unit tests 1,339 passed and 11 skipped. Integration tests 493 passed and 1 skipped, both as owner and
+  as the restricted role. The sandbox and real-tool tests skip there because no `AGENTSMITH_TOOLS_ROOT` is set. They were run
+  separately with the image (19/19, `sandbox-evidence.txt`).
+- `bash eval/verify-frozen.sh`: all candidates, results and manifests verified.
+- Structural eval totals (tp/fp/fn/tn) are unchanged:
+
+  | corpus | totals |
+  |---|---|
+  | dev | 17/0/0/14 |
+  | heldout | 18/0/0/29 |
+  | heldout2 | 31/8/6/51 |
+  | heldout3 | 21/1/10/47 |
+  | heldout4 | 20/1/18/40 |
+  | benchmark-b | 0/0/8/8 |
+
+## Not done in this interim run
+
+- Foundry reproduction (stage 4).
+- Screenshots.
+- A test that settles the KOTH and Overflow APEX leads.
+- Evaluating by investigation mechanism instead of by span (disagreement 2).

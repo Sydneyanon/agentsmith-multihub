@@ -1,0 +1,51 @@
+#!/bin/sh
+# LOCAL DEVELOPMENT tool sandbox (C4). Runs ONE command of the pinned tools image with:
+#   - no network        a fresh network namespace (only a down loopback; no interface reaches anything)
+#   - its own pid, mount, ipc and uts namespaces; the command is the namespace's only process tree, killed with it
+#   - a minimal root    a tmpfs root (size = the disk limit) holding only /usr (read-only), the tools image (read-only, same path),
+#                       the snapshot (read-only, /agentsmith-snapshot), a private writable /agentsmith-work and /tmp, /proc of the
+#                       namespace, /dev/null|zero|random|urandom, and a generated /etc/passwd|group; no /root, /home, /etc of the host
+#   - a non-root user   a per-run uid/gid (no supplementary groups, no capabilities, no_new_privs)
+#   - a minimal env     PATH, HOME=/agentsmith-work/home, LANG only
+#   - limits            memory and pids by a cgroup (v1) the caller created; CPU seconds, file size, open files, processes by rlimits
+# The caller (tool-host/exec.ts) creates the cgroup, starts this script in its own process group, kills the group on timeout and
+# removes the cgroup afterwards. Requires root (namespaces, mounts, chroot). Never used in production (the hub image has no tool host).
+#
+#   sandbox.sh <run-dir> <src-dir> <image-dir> <uid> <cgroup-name|-> <disk-bytes> <cpu-seconds> <fsize-bytes> <nofile> <nproc> -- <cmd> [args...]
+# <src-dir> is the materialised snapshot (bound read-only); <run-dir>/root is created and used as the mount point of the tmpfs root.
+set -eu
+PATH=/usr/sbin:/usr/bin:/sbin:/bin; export PATH
+if [ "${1:-}" != "--inner" ]; then
+  [ "$(id -u)" = "0" ] || { echo "sandbox.sh: needs root (namespaces, mounts, chroot)" >&2; exit 125; }
+  CG="$5"
+  # the snapshot becomes readable by the run uid only (its directory stays 0700); it is mounted read-only inside
+  chown -R "$4:$4" "$2"
+  if [ "$CG" != "-" ]; then
+    for c in memory pids cpu; do
+      [ -d "/sys/fs/cgroup/$c/$CG" ] || { echo "sandbox.sh: cgroup $c/$CG missing" >&2; exit 125; }
+      echo $$ > "/sys/fs/cgroup/$c/$CG/cgroup.procs"
+    done
+  fi
+  exec unshare --mount --net --pid --ipc --uts --fork --kill-child --propagation private -- /bin/sh "$0" --inner "$@"
+fi
+shift
+RUN="$1"; SRC="$2"; IMAGE="$3"; U="$4"; DISK="$6"; CPU="$7"; FSIZE="$8"; NOFILE="$9"; NPROC="${10}"; shift 10
+[ "$1" = "--" ] || { echo "sandbox.sh: expected --" >&2; exit 125; }
+shift
+R="$RUN/root"
+mkdir -p "$R"
+mount -t tmpfs -o "size=$DISK,mode=0755,nosuid,nodev" agentsmith-sandbox "$R"
+mkdir -p "$R/usr" "$R/proc" "$R/dev" "$R/etc" "$R/tmp" "$R/agentsmith-snapshot" "$R/agentsmith-work/home" "$R$IMAGE"
+for l in bin lib lib64 sbin; do ln -s "usr/$l" "$R/$l"; done
+mount --bind /usr "$R/usr"; mount -o remount,bind,ro,nosuid,nodev "$R/usr"
+mount --bind "$IMAGE" "$R$IMAGE"; mount -o remount,bind,ro,nosuid,nodev "$R$IMAGE"
+mount --bind "$SRC" "$R/agentsmith-snapshot"; mount -o remount,bind,ro,nosuid,nodev,noexec "$R/agentsmith-snapshot"
+for d in null zero random urandom; do touch "$R/dev/$d"; mount --bind "/dev/$d" "$R/dev/$d"; done
+mount -t proc -o nosuid,nodev,noexec proc "$R/proc"
+printf 'root:x:0:0::/nonexistent:/usr/sbin/nologin\nagentsmith-tool:x:%s:%s::/agentsmith-work/home:/usr/sbin/nologin\n' "$U" "$U" > "$R/etc/passwd"
+printf 'root:x:0:\nagentsmith-tool:x:%s:\n' "$U" > "$R/etc/group"
+chown -R "$U:$U" "$R/agentsmith-work"; chown "$U:$U" "$R/tmp"; chmod 0700 "$R/agentsmith-work"; chmod 1777 "$R/tmp"
+cd "$R"
+exec chroot "$R" /usr/bin/setpriv --reuid="$U" --regid="$U" --clear-groups --no-new-privs --inh-caps=-all --bounding-set=-all \
+  /usr/bin/prlimit --cpu="$CPU" --fsize="$FSIZE" --nofile="$NOFILE" --nproc="$NPROC" --core=0 -- \
+  /usr/bin/env -i PATH=/usr/bin:/bin HOME=/agentsmith-work/home LANG=C.UTF-8 /bin/sh -c 'cd /agentsmith-snapshot && exec "$@"' agentsmith-sandbox "$@"

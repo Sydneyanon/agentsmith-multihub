@@ -1339,3 +1339,29 @@ Reviewer notes, also open:
   the dossier excludes them before computing and names them (`apex_excluded`).
 - M3: a `foundry.toml` with a `remappings` array is not counted as declaring dependencies when the run has no dependency stage
   (only `.gitmodules`, `remappings.txt` and `package.json` are).
+
+## Part 10. Engine audit refresh at `680b40c` (2026-11-28, before C4)
+
+**Method.** Code paths at commit `680b40c` (tip of `dev/research-readiness`) and the records of `docs/research-runs/local-real-run-1/`
+(`records.json` → `step_outputs`, `coordination.engines`). An interface, a capability-registry row or a test with a stand-in is NOT
+counted as "executes". "Reaches the store" means it writes hypotheses, spans or evaluations through `ResearchStore` under a step lease
+in a `repository_research` run; "shared investigations" means its leads get C2 lead keys and enter the dossier's `investigations`.
+
+| engine | executes today? where | consumes | produces | reaches research store / shared investigations | ran in local-real-run-1? |
+|---|---|---|---|---|---|
+| Structural Analysis | **yes**, in-process: `analyze_structure` (`analysis/solidity/step.ts`), API-derived in remote mode | sealed snapshot; BUILDS the shared model (C1) and stores it by hash | protocol model, shared model, hypotheses + spans, `lead_keys` | **yes / yes** | **yes**: 35 leads, model `f9a4a22d…` |
+| Execution validators | **yes**, in-process: `challenge_leads` | leads; reads the shared model by hash (re-hashed); own in-memory index from sealed sources | evaluations (`supports` / `inconclusive`; never written as confirmation) | **yes / yes** (evaluations on the investigations' hypotheses) | **yes**: 35 evaluations, 7 supports, 28 inconclusive |
+| APEX | **yes, but only** as the `apex_shadow` stage of the ONE approved run (USX, `apex/shadow-target.ts`); off for every other run | sealed sources in scope; reads the shared model when given (`apex/shadow-step.ts:99`) | a shadow report (`report_apex_shadow`), measurement only | **no**: the shadow step has no operation that writes hypotheses/spans/evaluations; the dossier excludes such rows (`apex_excluded`) | **no** (not eligible: not USX) |
+| Slither | **only where binaries are configured**: research stage `slither_scan` (`analysis/solidity/slither-step.ts`) and engine-loop assignment (`engine/steps.ts`), both via `engine/tools/slither.ts`; availability = env vars `AGENTSMITH_SLITHER_BIN` + `AGENTSMITH_SOLC_BIN` (no checksum; version string trusted) | sealed snapshot `.sol` bytes; reads the shared model by hash; C3 dependency files | hypotheses (`slither@0.11.3`), `lead_keys`, tool record (args, hashes, exit codes) or an explicit abstention | **yes / yes** when it runs (same `recordSlitherLeads`, same lead-key derivation) | **no**: run created without the stage (`coordination.engines.slither.ran = did_not_run`); no real Slither has run in any recorded run (Part 9.6) |
+| Foundry (forge) | **only in the engine loop** (`engine/reproduction.ts`, step `foundry_validate`), which needs draft migrations 0009/0010; tests use a stand-in shell script | sealed snapshot + a test written by `claude-reproducer` (attended) | evaluations by `foundry-forge` | **not in `repository_research`**; engine-loop store only (draft tables) | **no** |
+| Echidna | **no**: no code (`grep -ril echidna apps scripts db` empty) | — | — | no | no |
+| Anomaly detection (Weirdness, 5.5A) | **no**: no code; only the attended `claude-assumptions` prompt is a precursor | — | — | no | no |
+| AI reasoning (attended specialists, `engine/attended.ts`) | **attended only**: a named operator runs Claude Code sub-agents by hand (`brief` → `export-snapshot` → `import-specialist`); never on a worker; no API call in code | exported sealed snapshot; does NOT read the shared model | plane-1 hypotheses (`attended_model`), challenger reviews (never evidence) | yes (store) when imported; lead keys: **not derived** for imported specialists | **no** |
+| Mythril | **no**: no code | — | — | no | no |
+| Semgrep | **no**: no code | — | — | no | no |
+
+**Consequence for C4.** Only two engines executed in the real run, both deterministic and in-process, from ONE family pair (structural
+producer, execution validators). Slither has the full data path (shared model by hash, lead keys, store, dossier) but has never run
+for real; its gating is an env var and a trusted version string (gap A). Foundry exists only behind the draft-migration engine loop.
+C4 therefore starts with a verified tools image and a real Slither in the existing `slither_scan` stage (local-real-run-2), not with
+new scanners.

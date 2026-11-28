@@ -9,6 +9,7 @@ import { researchContext, withHeartbeat, type AnyAnalysisStepContext } from "./s
 import { usableRemappings } from "../../acquisition/dependencies.js";
 import { LEAD_KEY_SCHEMA, leadKeysOf, LeadSourceIndex } from "./lead-identity.js";
 import { modelReadRecord, readSharedModelRef } from "./shared-model.js";
+import { toolSource, TOOLS_ROOT_ENV } from "../../engine/tools/tools-image.js";
 
 /**
  * The OPTIONAL `slither_scan` stage of a `repository_research` run (between analyze_structure and challenge_leads). It exists only in
@@ -27,9 +28,10 @@ import { modelReadRecord, readSharedModelRef } from "./shared-model.js";
 export const SLITHER_SCAN_ROLE = "external_producer";
 type Env = Record<string, string | undefined>;
 const set = (v: string | undefined) => typeof v === "string" && v.trim().length > 0;
-/** The worker may claim the stage only with the explicit switch (exactly "true") AND both pinned binaries configured. */
+/** The worker may claim the stage only with the explicit switch (exactly "true") AND tools: a tools image (C4; verified when the step
+ *  runs) or both pinned binaries configured (unverified stand-in mode). */
 export function slitherScanClaimable(env: Env): boolean {
-  return env[SLITHER_SCAN_SWITCH] === "true" && set(env["AGENTSMITH_SLITHER_BIN"]) && set(env["AGENTSMITH_SOLC_BIN"]);
+  return env[SLITHER_SCAN_SWITCH] === "true" && (set(env[TOOLS_ROOT_ENV]) || (set(env["AGENTSMITH_SLITHER_BIN"]) && set(env["AGENTSMITH_SOLC_BIN"])));
 }
 
 /** Resource limits. Defaults: 300 s per Slither invocation, 900 s in total, 16 MiB of output per invocation, at most 1000 stored leads. */
@@ -73,8 +75,12 @@ export async function processResearchSlitherScanStep(context: AnyAnalysisStepCon
     // the claim gate is the worker's key selection; this re-check covers a worker that reached the step another way (e.g. the
     // engine loop's key list): without the switch and both binaries the stage abstains explicitly instead of running or passing silently
     if (env[SLITHER_SCAN_SWITCH] !== "true") { await abstain({ code: "tool_unavailable", detail: `${SLITHER_SCAN_SWITCH} is not "true" on the worker that claimed this step` }, 0); return; }
+    // C4: a configured tools image must verify against the lock (every installed byte re-hashed); there is no fallback
+    const source = toolSource(env);
+    if (source.mode === "refused") { await abstain({ code: "tool_unverified", detail: `the tools image does not verify, nothing was run: ${source.reason}` }, Date.now() - started); return; }
+    const image = source.mode === "image" ? source.image : undefined;
     const slitherBin = env["AGENTSMITH_SLITHER_BIN"]; const solcBin = env["AGENTSMITH_SOLC_BIN"];
-    if (!set(slitherBin) || !set(solcBin)) { await abstain({ code: "tool_unavailable", detail: "AGENTSMITH_SLITHER_BIN or AGENTSMITH_SOLC_BIN is not set on this worker" }, 0); return; }
+    if (!image && (!set(slitherBin) || !set(solcBin))) { await abstain({ code: "tool_unavailable", detail: "no tools image (AGENTSMITH_TOOLS_ROOT) and AGENTSMITH_SLITHER_BIN or AGENTSMITH_SOLC_BIN is not set on this worker" }, 0); return; }
     // ONLY the sealed snapshot: the stored bytes of its Solidity files (the snapshot was verified above)
     const files = await reads.snapshotSolidityFiles(snap.snapshotId);
     // C1: the SAME shared protocol model the analysis stored, read by hash and re-hashed. C3: when the run resolved its dependencies, the
@@ -101,13 +107,13 @@ export async function processResearchSlitherScanStep(context: AnyAnalysisStepCon
     }
     let r: Awaited<ReturnType<typeof runSlither>>;
     try {
-      r = await runSlither({ files, slitherBin: slitherBin!, solcBin: solcBin!, timeoutMs: limits.timeoutMs, totalTimeoutMs: limits.totalTimeoutMs, maxOutputBytes: limits.maxOutputBytes, ...(deps ? { dependencyFiles, remappings } : {}) });
+      r = await runSlither({ files, slitherBin: slitherBin ?? "", solcBin: solcBin ?? "", ...(image ? { image } : {}), timeoutMs: limits.timeoutMs, totalTimeoutMs: limits.totalTimeoutMs, maxOutputBytes: limits.maxOutputBytes, ...(deps ? { dependencyFiles, remappings } : {}) });
     } catch (e) {
       if (e instanceof DryRunViolation) throw e;
       const msg = e instanceof Error ? e.message : String(e);
       r = { ok: false, failure: { code: /unsafe snapshot path/.test(msg) ? "input_invalid" : "crashed", detail: msg }, durationMs: Date.now() - started };
     }
-    if (!r.ok) { await ctx.worker.complete(step.id, { status: "abstained", abstention: { code: r.failure.code, detail: scrub(r.failure.detail) }, generator: null, hypothesis_ids: [], leads: [], leads_by_class: {}, wall_ms: r.durationMs, ...protocolModel, ...dependencies, ...base }); return; }
+    if (!r.ok) { await ctx.worker.complete(step.id, { status: "abstained", abstention: { code: r.failure.code, detail: scrub(r.failure.detail) }, generator: null, hypothesis_ids: [], leads: [], leads_by_class: {}, wall_ms: r.durationMs, ...(r.manifest ? { tool_manifest: r.manifest } : {}), ...protocolModel, ...dependencies, ...base }); return; }
     const rawBlob = Buffer.byteLength(r.rawOutput) <= 1_048_576 ? (await store.putBlob(lease, Buffer.from(r.rawOutput, "utf8"))).sha256 : null;
     // the whole snapshot is in scope: every contract Slither reports on, anchored only where the location exists in the snapshot
     const rec = await recordSlitherLeads(store, lease, { snapshotId: snap.snapshotId, run: r, paths: new Set(files.map((f) => f.path)), includeContract: () => true, maxLeads: limits.maxLeads });
@@ -115,7 +121,11 @@ export async function processResearchSlitherScanStep(context: AnyAnalysisStepCon
     const informational = Object.values(rec.unmapped).reduce((a, b) => a + b, 0);
     await ctx.worker.complete(step.id, {
       status: "tool_completed", generator: `slither@${r.version}`,
-      tool: { name: "slither", version: r.version, solc_version: r.solcVersion, args: r.args, input_manifest_sha256: r.inputManifestSha256, raw_output_sha256: r.rawOutputSha256, raw_output_blob: rawBlob, exit_codes: r.exitCodes, duration_ms: r.durationMs },
+      tool: { name: "slither", version: r.version, solc_version: r.solcVersion, args: r.args, input_manifest_sha256: r.inputManifestSha256, raw_output_sha256: r.rawOutputSha256, raw_output_blob: rawBlob, exit_codes: r.exitCodes, duration_ms: r.durationMs,
+        // C4 provenance: every binary used, by sha256; verified only when it came from the lock-verified image; the sandbox it ran in
+        manifest: r.manifest, verified: r.verified, ...(r.sandbox ? { sandbox: r.sandbox } : {}) },
+      // C4: per-file compiler selection; a file that was not compiled is an explicit abstention with its reason
+      ...(r.compilations ? { compilations: r.compilations.map((c) => ({ ...c, ...(c.detail ? { detail: scrub(c.detail).slice(0, 600) } : {}) })), file_abstentions: r.compilations.filter((c) => c.outcome !== "compiled").length } : {}),
       hypothesis_ids: rec.leads.map((l) => l.hypothesisId), leads: rec.leads, leads_by_class: byClass,
       detections_total: r.detections.length, informational_detections: informational, unmapped_detectors: rec.unmapped, outside_snapshot_contracts: rec.outside, unanchored: rec.unanchored, leads_not_recorded: rec.notRecorded,
       wall_ms: Date.now() - started,
