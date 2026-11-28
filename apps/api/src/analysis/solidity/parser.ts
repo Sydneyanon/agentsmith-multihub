@@ -51,8 +51,10 @@ export type StateVar = { name: string; type: string; visibility: string; constan
 export type ContractDef = {
   name: string; kind: "contract" | "interface" | "library" | "abstract"; file: string; bases: string[];
   stateVars: StateVar[]; functions: FunctionDef[]; modifiers: FunctionDef[]; startLine: number; endLine: number;
+  /** names of the events and structs declared in this contract (a pre-0.4.21 event is emitted with call syntax; a struct is built with it) */
+  events: string[]; structs: string[];
 };
-export type ParsedFile = { file: string; contracts: ContractDef[]; problems: string[] };
+export type ParsedFile = { file: string; contracts: ContractDef[]; problems: string[]; events: string[]; structs: string[] };
 
 const VISIBILITY = new Set(["external", "public", "internal", "private"]);
 const MUTABILITY = new Set(["view", "pure", "payable", "nonpayable"]);
@@ -397,7 +399,7 @@ function parseContract(ps: P, file: string): ContractDef | null {
       if (ps.cur.k === "id") { let b = ps.cur.v; ps.p++; while (ps.is(".") && ps.peek(1)?.k === "id") { b = ps.peek(1)!.v; ps.p += 2; } bases.push(b); if (ps.is("(")) ps.p = ps.skipGroup(ps.p); } else ps.p++;
     }
   }
-  const def: ContractDef = { name, kind, file, bases, stateVars: [], functions: [], modifiers: [], startLine, endLine: startLine };
+  const def: ContractDef = { name, kind, file, bases, stateVars: [], functions: [], modifiers: [], startLine, endLine: startLine, events: [], structs: [] };
   if (!ps.is("{")) return def;
   const close = ps.skipGroup(ps.p); const bodyEnd = close - 1; ps.p++;
   const inner = new P(ps.t, ps.problems, bodyEnd); inner.p = ps.p;
@@ -410,6 +412,8 @@ function parseContract(ps: P, file: string): ContractDef | null {
         if (f) { if (f.kind === "modifier") def.modifiers.push(f); else def.functions.push(f); }
         continue;
       }
+      if (t.v === "event" && inner.peek(1)?.k === "id") def.events.push(inner.peek(1)!.v);
+      if (t.v === "struct" && inner.peek(1)?.k === "id") def.structs.push(inner.peek(1)!.v);
       if (["event", "error", "using", "type"].includes(t.v)) { inner.skipTo(";"); continue; }
       if (t.v === "struct" || t.v === "enum") { while (inner.cur && !inner.is("{")) inner.p++; if (inner.is("{")) inner.p = inner.skipGroup(inner.p); continue; }
       const sv = parseStateVar(inner); if (sv) def.stateVars.push(sv); continue;
@@ -429,9 +433,11 @@ export function parseSolidity(file: string, source: string): ParsedFile {
   for (const t of toks) if (t.k === "op") { if (t.v in depth) depth[t.v]! += 1; else if (t.v in close) { const o = close[t.v]!; if (depth[o]! > 0) depth[o]! -= 1; else stray += 1; } }
   const open = Object.entries(depth).filter(([, n]) => n > 0).map(([d, n]) => `${n} unclosed '${d}'`);
   if (open.length || stray) problems.push(`not well-formed Solidity (${[...open, ...(stray ? [`${stray} unmatched closing delimiter(s)`] : [])].join(", ")}): its analysis may be incomplete`);
-  const contracts: ContractDef[] = [];
+  const contracts: ContractDef[] = []; const events: string[] = []; const structs: string[] = [];
   while (ps.cur) {
     const t = ps.cur;
+    if (t.k === "id" && t.v === "event" && ps.peek(1)?.k === "id") events.push(ps.peek(1)!.v);
+    if (t.k === "id" && t.v === "struct" && ps.peek(1)?.k === "id") structs.push(ps.peek(1)!.v);
     if (t.k === "id" && (t.v === "pragma" || t.v === "import" || t.v === "using" || t.v === "error" || t.v === "event" || t.v === "type")) { ps.skipTo(";"); continue; }
     if (t.k === "id" && (t.v === "contract" || t.v === "interface" || t.v === "library" || (t.v === "abstract" && ps.is("contract", 1)))) {
       const c = parseContract(ps, file); if (c) contracts.push(c); continue;
@@ -440,5 +446,5 @@ export function parseSolidity(file: string, source: string): ParsedFile {
     if (t.k === "id" && t.v === "function") { const f = parseFunction(ps, "<file>", file); if (f) problems.push(`free function ${f.name} is not analysed`); continue; }
     ps.p++;
   }
-  return { file, contracts, problems };
+  return { file, contracts, problems, events, structs };
 }

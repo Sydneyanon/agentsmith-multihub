@@ -27,7 +27,7 @@ type Ctx = {
 export type TraceResult = { events: Ev[]; assumptions: string[]; unknowns: string[] };
 
 const BUILTIN_OBJ = new Set(["msg", "block", "tx", "abi", "type"]);
-const ELEMENTARY = /^(address|bool|string|bytes\d*|u?int\d*)$/;
+const ELEMENTARY = /^(address|bool|string|byte|bytes\d*|u?int\d*)$/; // `byte` is bytes1's pre-0.8 alias
 const STORAGE_LOC = /(^|\s)storage(\s|$)/;
 const AUTH_NAME = /(role|admin|owner|auth|operator|minter|whitelist|allow|guardian|governor|keeper|manager)/i;
 
@@ -378,11 +378,14 @@ export class Tracer {
       }
       if (n === "revert") return;
       if (n === "selfdestruct" || n === "suicide") { for (const a of e.args) this.expr(a, ctx, "use"); this.events.push({ ...this.base(ctx, e.line), k: "destruct", text: exprText(e) }); return; }
-      if (["keccak256", "sha256", "ecrecover", "addmod", "mulmod", "blockhash", "gasleft", "payable"].includes(n) || ELEMENTARY.test(n) || this.ix.isContractLike(n)) { for (const a of e.args) this.expr(a, ctx, "use"); return; }
+      // sha3 is keccak256's pre-0.5 alias; ripemd160 is a precompile like sha256
+      if (["keccak256", "sha3", "sha256", "ripemd160", "ecrecover", "addmod", "mulmod", "blockhash", "gasleft", "payable"].includes(n) || ELEMENTARY.test(n) || this.ix.isContractLike(n)) { for (const a of e.args) this.expr(a, ctx, "use"); return; }
       // an internal call is dispatched on the deployed contract: the most-derived override is found from ctx.contract and the callee keeps
       // running in that context, so a base function calling a virtual hook reaches the override the deployed contract actually has
       const callee = this.ix.findFunction(ctx.contract, n, e.args.length);
       if (callee) { this.inline(callee, ctx.contract, e, ctx, usage); return; }
+      // not a call at all: a struct value, or an event emitted with the pre-0.4.21 call syntax (no `emit`); its arguments are still evaluated
+      if (this.ix.isStruct(ctx.contract, n) || this.ix.isEvent(ctx.contract, n)) { for (const a of e.args) this.expr(a, ctx, "use"); return; }
       for (const a of e.args) this.expr(a, ctx, "use"); this.unknowns.push(`${ctx.file}:${e.line}: call to unresolved function ${n}`); return;
     }
     if (fn.k === "member") {
