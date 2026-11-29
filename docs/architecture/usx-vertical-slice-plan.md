@@ -1,10 +1,13 @@
 # USX vertical slice: execution-based system understanding, measured against the code-reading engines
 
-> **Status: PLANNING DOCUMENT ONLY (revision 3). Nothing here is built.** No code, schema, migration or benchmark exists for it.
+> **Status: PLANNING DOCUMENT ONLY (revision 4; DRAFT). Nothing here is built.** No code, schema, migration or benchmark exists for it.
 > Revision 2 applied the owner's decisions on independent review 1 (`CHANGELOG-revision-2.md`). Revision 3 applies the owner's decisions
 > on conflicts K1–K9: the strict test-command allowlist enforced by E-ALLOW, the FDP and FPR_ctrl measures, the isolation analysis
 > for a phone-only owner (`docs/research-runs/usx-vertical-slice/ISOLATION-OPTIONS.md`), costs and risks; every change is mapped in
-> `docs/research-runs/usx-vertical-slice/CHANGELOG-revision-3.md`. Written on branch `prereg-revision-3` from `b2884be`, 2026-11-29
+> `docs/research-runs/usx-vertical-slice/CHANGELOG-revision-3.md`. Revision 4 applies the owner's decisions on isolation (Option B,
+> conditionally: `docs/research-runs/usx-vertical-slice/ISOLATION-VERIFICATION-PLAN.md`) and cost (the 4.94M ceiling and the $30 VM
+> cap, §6), mapped in `CHANGELOG-revision-4.md` (branch `prereg-revision-4` from `1cfdb73`). Revision 3 written on branch
+> `prereg-revision-3` from `b2884be`, 2026-11-29
 > (first written on `vertical-slice-prereg` from `e9c6b04` = `88031fc` plus the planning documents). It amends
 > [`docs/architecture/system-understanding-plan.md`](system-understanding-plan.md) ("the full plan"). The full plan is **not
 > edited** and stays intact as the future reference. The owner approved **only this vertical slice**. The full plan's remaining
@@ -102,8 +105,8 @@ The README was corrected in its own commit, `8313e53`, with erratum **E1**. No o
 | new | (a) the prereg is frozen by an owner-approved commit; (b) the **baseline commit** `88031fc` and the tools-lock sha256 are recorded; (c) the **author kit** (§13.2): the packaging contract, the facts schema, the threat model, the **bundle validator** (prereg §2.7; it contains no seeds) and the unsealed example protocol **EX01**, proven through acquisition and compile at `88031fc`; (d) the **isolated environment** (§13; the option chosen in `ISOLATION-OPTIONS.md`), set up by the owner and verified; (e) two sealed sets, **S1** and **S2**, each written in the isolated environment by its own author session(s) (at most 3 per set, sequential), validated at sealing, encrypted, with only `COMMITMENT.json` committed (prereg §2.8); (f) the stop-rule and evidence checklist as a committed file |
 | migrations | none |
 | tests | `verify-frozen.sh` exits 0; the validator passes on EX01 and rejects three hand-made defective variants of EX01 (an exploit that also passes on the twin, a non-ABI-preserving fix, a comment containing a frozen word); each commitment hash is recomputed by the evaluator; the manifest holds counts only |
-| model and tokens | (a)+(b)+(c)+(f): Opus 5.5, **100–180k**. Isolation set-up, attestations and audits (G-ISO, G-SEAL, G5, before each decryption): **113–256k** under Option B (`ISOLATION-OPTIONS.md`, Costs). S1 authoring: Opus 5.5, **350–550k**. S2 authoring: Opus 5.5, **400–650k**. Validation at sealing, both sets: **60–120k** |
-| gate | **G0**: the owner approves both documents; the prereg is frozen. **G-ISO**: the isolated environment exists and checks V-I0, V-I1, V-I2, V-I5 and V-I6 (§13.3) pass; no authoring starts before. **G-SEAL**: both bundles exist and are validated; their commitments are committed; keys are with the owner only; the author containers are destroyed; V-I2 is repeated. No development step (S1 onwards) starts before G-SEAL |
+| model and tokens | (a)+(b)+(c)+(f): Opus 5.5, **100–180k**. Isolation set-up, attestations and audits (G-ISO, G-SEAL, G5, before each decryption): **117–256k** under Option B (§6.2; procedures in `docs/research-runs/usx-vertical-slice/ISOLATION-VERIFICATION-PLAN.md`). S1 authoring: Opus 5.5, **350–550k**. S2 authoring: Opus 5.5, **400–650k**. Validation at sealing, both sets: **60–120k** |
+| gate | **G0**: the owner approves both documents; the prereg is frozen. **G-ISO**: the isolated environment (Option B, conditional) exists and checks V-I0, V-I6 and AS2 (`ISOLATION-VERIFICATION-PLAN.md`) and V-I1, V-I2 and V-I5 (§13.3) pass; no authoring and no sealed-material creation (cases, bundles, key pairs for use) starts before; a V-I0, V-I6 or AS2 failure stops the work and Option A2 is presented. **G-SEAL**: V-I0 (new canary), V-I6 and AS2 re-checked on VM-A before the ciphertext leaves; both bundles exist and are validated; their commitments are committed; keys are with the owner only (rule KEY-1, prereg §2.9); VM-A is destroyed; V-I2 is repeated. No development step (S1 onwards) starts before G-SEAL |
 
 **Custody of the hidden benchmark** (prereg §2).
 - **The benchmark stays hidden.** Authors receive only the author kit. They never see development code, the template list or the
@@ -509,37 +512,60 @@ USX also has a single pinned commit, so carrying memory across a code change is 
 
 ---
 
-## 6. Costs (planning estimate; accepted conditionally by the owner; not permission to spend)
+## 6. Costs (planning estimate; revision 4; not permission to spend)
 
-**By step and activity** (agent tokens):
+**Owner decision COST-4 (revision 4; prereg §9.1).** **4.94M agent tokens is the maximum planning ceiling** (it replaces the 4.60M
+ceiling and decision B11). Per-step ceilings stay enforced; any projected overrun stops work and is reported; no new paid AI services;
+the **$25/month AI API budget is preserved** (the slice plans $0 of API spend); **VM infrastructure is capped separately at $30**, and
+the owner approves **before** any spend or purchase.
+
+### 6.1 Tokens by step (agent tokens; ranges)
 
 | step | activity | model | agent tokens |
 |---|---|---|---|
 | S0 | preregistration, freeze, author kit, validator, packaging contract, EX01 | Opus 5.5 | 100–180k |
-| S0 | isolation set-up, attestations and audits (G-ISO, G-SEAL, G5, before each decryption; Option B) | Opus 5.5 | 113–256k |
-| S0 | **authoring S1** (≥ 24 instances; ≤ 3 sessions, isolated) | Opus 5.5 | 350–550k |
-| S0 | **authoring S2** (≥ 28 instances; ≤ 3 sessions, isolated) | Opus 5.5 | 400–650k |
+| S0 | isolation set-up, verification and audits under Option B (breakdown in §6.2) | Opus 5.5 | 117–256k |
+| S0 | **authoring S1** (≥ 24 instances; ≤ 3 sessions, on VM-A) | Opus 5.5 | 350–550k |
+| S0 | **authoring S2** (≥ 28 instances; ≤ 3 sessions, on VM-A) | Opus 5.5 | 400–650k |
 | S0 | **validation** at sealing, both sets (validator runs and fix loops) | Opus 5.5 | 60–120k |
 | S3a | **mandatory template review** | Fable 5.2 (ask) or fresh Opus 5.5 | 60–120k |
 | S1 | build: memory core | Opus 5.5 | 200–350k |
 | S2 | build: USX recipe (human-assisted) and the automatic recipe deriver | Opus 5.5 | 250–450k |
 | S3a | build: registry, templates, widened D set | Opus 5.5 | 300–500k |
 | S3b | build: campaigns, controls (C-ALLOW), repro | Opus 5.5 | 250–450k |
-| S4 | build: integration, scorer, evaluator harness (re-blinding, C-TWIN, placebo, data-source check) and **E-ALLOW with AT-ENF** (60–120k of it) | Opus 5.5 | 260–470k |
+| S4 | build: integration, scorer, evaluator harness (re-blinding, C-TWIN, placebo, data-source check), **E-ALLOW with AT-ENF** (60–120k of it) and the **K10 exercise measurement** (EX1–EX6, ES1–ES3; absorbed in the range, ASSUMPTION) | Opus 5.5 | 260–470k |
 | S5 | **USX run** and freeze | Opus 5.5 | 100–200k |
 | S5L | **exact-key reuse check** (runs 2 and 2c) | Opus 5.5 | 80–150k |
-| S6 | evaluation of S1 | Opus 5.5 | 110–240k |
-| S7 | evaluation of S2 | Opus 5.5 | 120–250k |
-| | **total** | | **2.75M–4.94M** |
+| S6 | evaluation of S1 (on VM-E1; by arm in §6.3) | Opus 5.5 | 110–240k |
+| S7 | evaluation of S2 (on VM-E2; by arm in §6.3) | Opus 5.5 | 120–250k |
+| | **total** | | **2.76M–4.94M** (upper bound 4.936M) |
 
-Summed by activity: authoring 0.75–1.20M; validation 0.06–0.12M; reviews 0.06–0.12M; build steps S1–S4 1.26–2.22M (E-ALLOW
-included); S0 infrastructure 0.10–0.18M; isolation 0.11–0.26M; the USX run 0.10–0.20M; the reuse check 0.08–0.15M; evaluation
-0.23–0.49M. **Revision 3 adds 0.15–0.34M** (E-ALLOW 0.06–0.12M; isolation 0.09–0.22M above revision 2's 0.02–0.04M), so the upper
-bound **exceeds the owner's 4.60M** (decision B11). **Not included** (each needs the owner's yes, and would raise the total to at
-most 5.18M): an optional Fable re-review of revision 2 (60–120k) and the optional oracle and
-controls review (60–120k).
+Summed by activity: authoring 0.75–1.20M; validation 0.06–0.12M; review 0.06–0.12M; build steps S1–S4 1.26–2.22M; S0 infrastructure
+0.10–0.18M; isolation 0.12–0.26M; the USX run 0.10–0.20M; the reuse check 0.08–0.15M; evaluation 0.23–0.49M.
 
-**By evaluation arm** (agent tokens of the evaluator, judge and adjudicator sessions; campaign compute is machine time):
+**Headroom.** At the upper bounds the plan sits **4k tokens under the 4.94M ceiling**. The optional Fable reviews (re-review of revision
+2, 60–120k; oracle and controls review, 60–120k) therefore fit **only** if the owner lowers other ceilings by the same amount; they
+are not in the total and each needs its own yes.
+
+**Revision documents.** The preregistration revisions 1–4 are drafted against the first S0 row (100–180k). Their measured token use is
+held by the coordinator (MISSING here); if that row's 180k is reached, the per-step rule below applies.
+
+### 6.2 Isolation tokens under Option B (revision 4; replaces revision 3's 113–256k breakdown)
+
+| activity | rounds | per round | total |
+|---|---|---|---|
+| S0 scripts: attestation (V-I1), on-VM egress filter, firewall rule list (the phone instructions are already written, `ISOLATION-VERIFICATION-PLAN.md` §5) | — | — | 20–40k |
+| V-I1 attestation, ≈ 12 isolated sessions | 12 | 2–4k | 24–48k |
+| V-I0 canary probe with two listings each, plus V-I2 in the same pass (G-ISO, G-SEAL, before S1, before S2) | 4 | 6–10k | 24–40k |
+| V-I6 E1 (one read-only listing call) and recording E2–E6 | 4 | 1–2k | 4–8k |
+| AS2 (two `memory_list` calls and recording, per VM) | 3 | 2–4k | 6–12k |
+| V-I3 canary grep including the KEY-1 prefix `AGE-SECRET-KEY-` | 3 | 3–6k | 9–18k |
+| V-I4 tool-call audit | — | — | 30–90k |
+| **total** | | | **117–256k** |
+
+A full canary grep of every development transcript is still **not** included (UNKNOWN; `ISOLATION-OPTIONS.md`).
+
+### 6.3 Tokens by evaluation arm (evaluator, judge and adjudicator sessions on the evaluator VMs)
 
 | part | S6 (S1) | S7 (S2) | machine time, S1 / S2 (ASSUMPTION, §3.3) |
 |---|---|---|---|
@@ -551,41 +577,57 @@ controls review (60–120k).
 | arm P (placebo) | 10–20k | 12–22k | 3–3.5 h / 3.5–4 h |
 | blind judge session, C-TWIN and the E-ALLOW trace runs | 20–40k | 22–44k | 1 h / 1 h |
 | adjudicator session (only if needed) | 0–15k | 0–15k | — |
-| scoring, hand-check, report | 10–29k | 11–25k | — |
+| scoring (with the K10 exercise report), hand-check, report | 10–29k | 11–25k | — |
 | **total** | **110–240k** | **120–250k** | **≈ 13–21 h / 15–24 h** |
 
-**Budget protections (unchanged and binding).**
-- **AI API:** $25 per month, $1 per day, $0.50 per workflow (CONFIRMED, `db/migrations/0002_initial_ai_budget.sql`); the slice plans
-  **$0** of API spend; the evaluator asserts that the budget ledger is unchanged before and after each evaluation.
-- **No paid services**, with **one proposed exception that needs the owner's explicit approval**: Option B's VM time, about $4–$11
-  expected, **capped at $30** (`ISOLATION-OPTIONS.md`, Costs). A2's second account has an UNKNOWN cost and needs a separate decision.
+### 6.4 Money: by VM, hours and transfer (Option B; the $30 cap is separate from the AI API budget)
 
-**Infrastructure costs (money; revision 3).**
+| item | elapsed hours (ASSUMPTION) | machine hours | rate | expected | label |
+|---|---|---|---|---|---|
+| **VM-A** (`g6-standard-2`): set-up, G-ISO checks, authoring S1 and S2, G-SEAL checks | 72–168 h (3–7 days, dominated by the owner's response time) | light (CLI sessions, validator runs) | $0.036/h | **$2.59–$6.05** | price CONFIRMED (coordinator, 2026-11-29) |
+| **VM-E1**: P-ISO checks, S1 evaluation | 24–72 h | 13–21 h | $0.036/h | **$0.86–$2.59** | |
+| **VM-E2**: P-ISO checks, S2 evaluation | 24–72 h | 15–24 h | $0.036/h | **$0.86–$2.59** | |
+| contingency inside the cap: one failed set-up (VM destroyed after a failed check) and one evaluation restart | ≤ 24 h + ≤ 24 h | — | $0.036/h | ≤ $1.73 | ASSUMPTION |
+| **transfer** | — | — | — | **$0** | ASSUMPTION: inbound (installs, the key file, the git bundle) is free; outbound (API traffic, tens of MB; one ciphertext push or phone pull, size UNKNOWN, assumed ≤ 1 GB; aggregate results, KB) stays inside the plan's included monthly transfer allowance |
+| Cloud Firewall | — | — | — | $0 | ASSUMPTION |
+| Backups, images, snapshots, volumes | — | — | — | $0 (all off or none; V-I6 E5) | ASSUMPTION; backups would add about $5/month per VM |
+| separate Linode account | — | — | — | $0 to open; a payment card is required | ASSUMPTION |
+| **total** | **120–312 h** | **≈ 28–45 h** | | **$4.31–$11.23 expected; ≤ $12.96 with contingency** | |
+| **cap** | at most ≈ 833 VM-hours at $0.036/h | | | **$30** | OWNER (COST-4) |
+
+**Money rules.** The owner creates every VM personally and approves each one before creating it (VM, expected cost, total so far,
+cap). The coordinator never buys, creates or resizes anything. If a provider spending alert or limit exists it is set at $10 and $30;
+otherwise the owner checks the uninvoiced balance at each phone session and destroys every VM if the total approaches $25
+(`ISOLATION-VERIFICATION-PLAN.md` §5.1). A projected overrun of the $30 cap stops the work and is reported. VMs are destroyed, never
+only powered off. Claude usage on the VMs runs under the owner's existing subscription through the CLI login (no API key; the AI-budget
+ledger stays at $0, asserted by the evaluator); its tokens are already counted in §6.1. A2's second Anthropic account has an UNKNOWN
+cost and would need its own decision.
+
+**Other money items.**
 
 | item | expected | cap | label |
 |---|---|---|---|
-| Option B: three `g6-standard-2` VMs (authoring; S1 evaluation; S2 evaluation), destroyed after use | $4.31–$11.23 | $30 | prices CONFIRMED (coordinator, 2026-11-29); durations ASSUMPTION |
 | sealed-store repository | $0 | — | ASSUMPTION (existing GitHub plan) |
-| Claude usage in the isolated sessions | $0 beyond the existing subscription | — | ASSUMPTION |
-| AI API | $0 (the ledger is asserted unchanged) | $25/month, $1/day, $0.50/workflow | CONFIRMED (`0002_initial_ai_budget.sql`) |
-| Option A2 (second Anthropic account) | UNKNOWN | — | not checked |
+| AI API | $0 (the ledger is asserted unchanged) | $25/month, $1/day, $0.50/workflow | CONFIRMED (`db/migrations/0002_initial_ai_budget.sql`) |
+| new paid AI services | none | not allowed (COST-4) | OWNER |
+| Option A2 (second Anthropic account), only if Option B fails | UNKNOWN | needs a separate owner decision | not checked |
 
-**Cost assumptions and limitations (K5, OWNER).**
+### 6.5 Assumptions, limitations and stop rules (K5, COST-4)
+
 - Token figures are planning ranges, not measurements. They assume authoring averages roughly 15–23k tokens per instance (≥ 52
   instances over both sets, at most 3 sequential author sessions per set), that each build step fits its range without a second
   attempt, and that evaluation sessions read aggregates and packets, not whole transcripts.
-- They exclude: the optional Fable reviews (0.12–0.24M together); a re-authored S1 after an INCONCLUSIVE row 1; any amendment loop
-  after G0; a full canary grep of every development transcript (UNKNOWN; `ISOLATION-OPTIONS.md`); repeated set-up attempts if V-I0,
-  AS5 or AS6 fail.
-- Machine hours assume about 1,000 calls per second per campaign (measured only in S3) and 2 vCPU / 4 GB; VM money scales with
-  elapsed time, which a phone-only owner's response time dominates.
-- The ranges are not permission to spend: per-step and cumulative ceilings stop and report (below).
-- **Per-step ceilings.** Each step stops at the upper bound of its row and reports to the owner instead of continuing. A step that
-  reaches its ceiling does not continue without the owner's explicit yes.
-- **Cumulative ceiling.** Before each step the coordinator reports the cumulative measured tokens; if the next step's upper bound would
-  take the total above the owner's ceiling (4.60M until decision B11 changes it), it stops and reports.
-- **Compute:** local CPU only for development; the sealed evaluation's campaigns run on the isolated VM under Option B (approval
-  above); one heavy agent at a time (stored user preference).
+- They exclude: the optional Fable reviews (0.12–0.24M together); a re-authored S1 after an INCONCLUSIVE row 1 or 4b; any amendment
+  loop after G0; a full canary grep of every development transcript (UNKNOWN); repeated set-up attempts if V-I0, AS2, V-I6, AS5 or AS6
+  fail; any A2 work.
+- Machine hours assume about 1,000 calls per second per campaign (measured only in S3) and 2 vCPU / 4 GB; VM money scales with elapsed
+  time, which a phone-only owner's response time dominates.
+- **Per-step ceilings.** Each step stops at the upper bound of its row and reports to the owner instead of continuing; it continues only
+  with the owner's explicit yes.
+- **Cumulative ceiling.** Before each step the coordinator reports the cumulative measured tokens; if the measured total plus the next
+  step's upper bound would exceed **4.94M**, it stops and reports the projected overrun before starting the step.
+- **Compute:** local CPU only for development; the sealed evaluation's campaigns run on the evaluator VMs; one heavy agent at a time
+  (stored user preference).
 
 This remains a decision point: the full plan's remaining milestones are built only after a pass.
 
@@ -654,7 +696,7 @@ until the slice's verdict, and each still needs its own approval after a pass. T
 
 ## 10. Approval gates, in order
 
-G0 (approve the documents; freeze the prereg) → G-ISO (isolated environment set up and verified, §13, `ISOLATION-OPTIONS.md`) → G-SEAL (sealed sets validated
+G0 (approve the documents; freeze the prereg) → G-ISO (Option B set up by the owner; V-I0, V-I6 and AS2 passed, else stop and present A2; §13, `ISOLATION-VERIFICATION-PLAN.md`) → G-SEAL (sealed sets validated
 and committed; keys with the owner; author containers destroyed) → G1 (memory-core draft on disposable DBs) → G-D4 (target scripts in
 the sandbox, `forge test` only) → G2 (USX deployment report) → G-TR (mandatory template review applied) → G3 (templates frozen and
 qualified; D set clean) → **G-ENF** (E-ALLOW implemented and AT-ENF passed; precondition of every evaluation) → G4 (integration and
@@ -716,8 +758,8 @@ USX deployment parameters that may not be readable from the repository's scripts
 | RK25 | A development-side provider token or SSH key reaches the isolated VM (password reset, rescue boot, disk snapshot) | low | plaintext reachable | owner creates the VM or revokes the token before authoring; V-I6 | owner attestation |
 | RK26 | CLI sessions on the VM are visible to the account's session listing (AS1 false) | unknown | Option B does not isolate | V-I0 visibility probe at G-ISO, G-SEAL and before each decryption | fall back to A2 |
 | RK27 | Phone-only operation (SSH, OAuth sign-in, key file copy) is impractical or error-prone | medium | delays; a key pasted into a transcript | written phone procedure; the key is a file, never a message; set-up tested before any plaintext exists | owner effort |
-| RK28 | Arm C exercises fewer safe controls than the floor, making zero alarms vacuous | medium | A2 meaningless | `Ctrl_ex` reported; rows 1b and 6b give INCONCLUSIVE (K10, proposed) | needs owner confirmation |
-| RK29 | Token use exceeds the owner's 4.60M ceiling (revision 3 estimate 2.75–4.94M) | medium | stop and report | per-step and cumulative ceilings; decision B11 | — |
+| RK28 | An F arm exercises fewer safe controls than the minimum, making zero alarms vacuous | medium | A2 meaningless | exercise defined by EX1–EX6 / ES1–ES3; every F arm needs `max(floor, ⌈0.9·|V|⌉)` and the cluster floor; rows 4b and 9b give INCONCLUSIVE, never a pass (prereg §3.6.1) | principle OWNER; threshold PROPOSED |
+| RK29 | Token use exceeds the owner's 4.94M ceiling (revision 4 estimate 2.76–4.94M; 4k headroom at the upper bounds) | medium | stop and report | per-step and cumulative ceilings; projected overruns reported before a step starts (COST-4) | — |
 | RK30 | Full canary grep of development transcripts is too expensive to run | high | the transcript leg of V-I3 is partial | repository and database greps mechanical; transcripts sampled by V-I4; under B and A2 the path is closed by V-I0/V-I6 | stated as a limit |
 
 ## 13. Session isolation: the separate author and evaluator environment (owner decision K2, revision 3)
@@ -735,7 +777,7 @@ feasibility analysis, with the eight isolation questions answered per option and
 |---|---|---|---|---|
 | A | separate cloud environments in the **same** account | **no**: same-account sessions are listable and readable by sessions with session tools; memory is account-wide (CONFIRMED) | $0 (ASSUMPTION) | usable only inside C |
 | A2 | the same in a **separate** Anthropic account | yes, by account boundary, if V-I0/V-I2 confirm (ASSUMPTION) | UNKNOWN | needs the owner to provide the account |
-| **B (recommended)** | three short-lived cloud VMs (authoring; S1 evaluation; S2 evaluation) with a provider firewall, Claude Code CLI signed in from the phone, Remote Control off, no MCP, web tools denied; destroyed after use | yes, if V-I0 and V-I6 pass (ASSUMPTION, verifiable) | $4.31–$11.23 expected, cap $30 | blocked until the owner restores provider access (the Linode token is invalid, CONFIRMED) and approves the spend |
+| **B (OWNER: chosen, conditionally, revision 4)** | three short-lived cloud VMs (authoring; S1 evaluation; S2 evaluation) **created, operated and destroyed by the owner in the provider's web console under a benchmark-only login**, with a provider firewall, Claude Code CLI signed in from the phone, account memory OFF, Remote Control off, no MCP, web tools denied | yes, if V-I0, V-I6 and AS2 pass (`ISOLATION-VERIFICATION-PLAN.md`) | $4.31–$11.23 expected, cap $30 (COST-4) | waiting for G0, then for the owner's benchmark-only Linode login; the development-side Linode credential (invalid, CONFIRMED) stays invalid or is revoked and must fail to list the VMs; any failed check → stop → A2 |
 | C | "freeze before authoring": F frozen before any case is written; same-account authoring with after-the-fact audits | no (procedural); keeps "no benchmark influence on F" technically | $0 (ASSUMPTION) | an explicit, labelled downgrade with losses L1–L6 |
 
 Under every option: ciphertext only leaves through the owner's own action (a push to an empty sealed-store repository, or the phone);
@@ -753,13 +795,14 @@ allowlist (prereg §2.6); the validator (with E-ALLOW for V8); the tools lock; E
 
 | check | what | when | recorded in |
 |---|---|---|---|
-| **V-I0** (new) | **visibility probe**: a session on the isolated machine (or account) carries a fresh random probe string; a fresh audit session in the development account lists every session scope and `list_computer_folders` and searches titles, summaries and first user events for it; zero hits | G-ISO, G-SEAL, before each decryption | `FREEZE.json`; the results file |
+| **V-I0** (new) | **canary visibility probe**: the owner starts a CLI session on the VM whose first prompt holds a fresh canary (not a benchmark case), Remote Control off; the coordinator lists this account's sessions (`list_sessions` with `mine: true`, and the other scopes) and `list_computer_folders` during the probe and ≥ 30 minutes after it, and searches titles, summaries and first user events; zero hits pass, any hit fails. Procedure: `ISOLATION-VERIFICATION-PLAN.md` §3.1 | G-ISO, G-SEAL, before each decryption (new canary each time) | `FREEZE.json`; the results file |
 | V-I1 | each isolated session first runs the attestation script: its tool list (no web, MCP, memory or session tools), environment variable names, git remotes (none, or the sealed store only), network probes (a development host and a public host must fail; only the Claude API works), binary sha256 against the tools lock | start of every author, evaluator, judge and adjudicator session | the commitment; the results file |
 | V-I2 | a fresh **audit session** in the development account (no development role) runs the session listing (every scope) and the computer-folder listing, and confirms that no isolated session, machine or folder is visible | G-ISO, G-SEAL, G5, before each decryption | `FREEZE.json` |
 | V-I3 | **canary grep**: every canary searched in all git objects of the repository (every ref), dumps of every disposable database, and session titles and summaries; development transcripts through V-I4's sample (a full transcript grep is not costed, `ISOLATION-OPTIONS.md`); zero hits required. A hit stops the slice and the set loses held-out status | G5, and again before each decryption | `FREEZE.json`; the results file |
 | V-I4 | **tool-call audit**: every development-session tool call that takes a session id, and every call to a cloud-provider API or SSH, is listed and checked; a foreign id or a call reaching the isolated machine stops the slice | G5 | `FREEZE.json` |
 | V-I5 | the owner's written statement of the option, its set-up date and an account or machine identifier hash | G-ISO | the commitment |
-| **V-I6** (new) | **no development-side credential reaches the isolated side**: no usable provider token with access to the VM's account (created by the owner, or revoked before authoring and shown failing), only the owner's phone key in `authorized_keys`, no write credential to any development repository; for A2, no shared GitHub installation or connector | G-ISO, G-SEAL | the commitment |
+| **V-I6** (new) | **no development-side credential can access, inspect, reset or snapshot the VMs**: the development-side Linode credential's listing call fails or shows no benchmark VM (E1); a benchmark-only login with no API tokens (E2); only the owner's phone key in `authorized_keys` (E3); no development credential on the VM (E4); no images, volumes or backups (E5); destruction recorded (E6). Procedure: `ISOLATION-VERIFICATION-PLAN.md` §4. The coordinator never creates the VMs (revision 4) | G-ISO, G-SEAL, before each decryption | the commitment; `FREEZE.json` |
+| **AS2** (revision 4) | **no account memory or session access in the VM's CLI**: `/account-memory` shown OFF; no memory or session tool; the session reports no memory; no memory tool call in the local transcript; the development memory listing unchanged. Not verifiable = failed. Procedure: `ISOLATION-VERIFICATION-PLAN.md` §3.2 | on every VM, G-ISO, G-SEAL, before each decryption | the commitment; `FREEZE.json` |
 
 Development sessions run without session-reading tools wherever the platform allows; where they cannot be removed (the coordinator
 has them), V-I4 audits their use.
@@ -772,9 +815,10 @@ sessions; summaries that may outlive deletion; account-wide memory; unverifiable
 
 ### 13.5 What remains unresolved for isolation
 
-The owner's choice of option; provider access (the Linode token is invalid); approval of about $15 (cap $30) of VM time; AS1 (CLI
-sessions invisible to listing), AS2 (no account memory in CLI sessions), AS5 (phone SSH and `age`), AS6 (the CLI's required hosts
-behind a provider firewall); the cost of a second Anthropic account; the cost of a full transcript canary grep.
+Revision 4: the option is chosen (B, conditionally) and the spend cap is set ($30, owner approval per VM). Still open: the owner's
+benchmark-only Linode login; AS1 (decided by V-I0), AS2 (whether `/account-memory` exists and can be shown OFF), AS5 (the phone apps
+and `age`, all UNVERIFIED), AS6 (the CLI's required hosts behind the firewall and the on-VM egress filter, to be written at S0); the
+cost of a second Anthropic account if A2 is needed; the cost of a full transcript canary grep.
 
 
 ## 14. Future integration (owner addition; no new endpoint, no threshold change)
