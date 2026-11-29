@@ -30,6 +30,15 @@
  *                    db/drafts/w0-weirdness-identity is applied to THIS disposable database only; the weirdness_questions (generator) and
  *                    weirdness_challenge (evaluator) steps are appended to the run and executed here in direct mode. Written to weirdness.json.
  *   --wait-s <n>     how long to wait for the run (default 600 s).
+ *
+ * usx-investigation-1 options:
+ *   --dependencies   the run is created with the EXISTING C3 dependency stage (acquire_dependencies); the worker gets
+ *                    DEPENDENCY_ACQUISITION_ENABLED=true. Each pinned submodule is served by the same stand-in from a local clone given by
+ *                    --dep <owner/repo>@<40-hex>=<dir> (repeatable; several commits of one repository are allowed). A submodule with no
+ *                    --dep is answered 404 by the stand-in and recorded by the unchanged resolver as unavailable.
+ *   --apex-shadow on the PRODUCTION-approved target (scroll-tech/usx-contracts@9e97256, shadow-target.ts): the run carries the official
+ *                    scope (programme, the 20 in-scope paths, the scope-page hash) and goes through the real eligibility path; no
+ *                    local-development flag is set.
  */
 import { spawn } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
@@ -44,14 +53,15 @@ import { renderDossierMarkdown, type Dossier } from "../apps/api/src/analysis/so
 import { migratedTestDatabase, REPO_ROOT } from "../apps/api/src/integration/harness.js";
 import { launchBrowser } from "./hub-demo.js";
 import { createRepositoryResearchRunIn } from "../apps/api/src/acquisition/step.js";
-import { APEX_LOCAL_DEV_TARGET_ENV, APEX_SHADOW_LOCAL_DEV_TARGET, localDevApexScope } from "../apps/api/src/apex/shadow-target.js";
+import { APEX_LOCAL_DEV_TARGET_ENV, APEX_SHADOW_LOCAL_DEV_TARGET, APEX_SHADOW_TARGET, localDevApexScope } from "../apps/api/src/apex/shadow-target.js";
 import { apexShadowOfRun } from "../apps/api/src/apex/shadow-record.js";
+import { dependencyManifestOfRun } from "../apps/api/src/acquisition/dependency-step.js";
 import { applyDrafts, DRAFTS } from "../apps/api/src/integration/drafts.js";
 import { WorkflowWorker } from "../apps/api/src/worker.js";
 import "../apps/api/src/engine/tools/tool-host/register.js";
 import { verifiedTools } from "../apps/api/src/engine/tools/tools-image.js";
 import { apexProfitMeasurement } from "../apps/api/src/engine/reproduction/derive.js";
-import { preregistrationDigest, REGISTRY_SHA256 } from "../apps/api/src/engine/reproduction/registry.js";
+import { preregistrationDigest, REGISTRY_SHA256, TEMPLATES } from "../apps/api/src/engine/reproduction/registry.js";
 import { runTemplateReproduction } from "../apps/api/src/engine/reproduction/run-template.js";
 import { appendTemplateReproduction, leadAnchors, processTemplateReproduceStep, processTemplateValidateStep } from "../apps/api/src/engine/reproduction/steps.js";
 import { appendWeirdness, processWeirdnessChallengeStep, processWeirdnessQuestionsStep, WEIRDNESS_CHALLENGE_STEP, WEIRDNESS_QUESTIONS_STEP } from "../apps/api/src/engine/weirdness/steps.js";
@@ -67,8 +77,17 @@ if (SLITHER && !process.env.AGENTSMITH_TOOLS_ROOT && !process.argv.includes("--t
 const APEX = process.argv.includes("--apex-shadow");
 const APEX_APPROVER = APEX ? arg("apex-approved-by") : "";
 // the local-development condition of the approved local APEX target (shadow-target.ts); this process creates the run, so it needs it too
-const APEX_ENV: Record<string, string> = APEX ? { [APEX_LOCAL_DEV_TARGET_ENV]: APEX_SHADOW_LOCAL_DEV_TARGET.id } : {};
-if (APEX) { process.env.NODE_ENV = "test"; Object.assign(process.env, APEX_ENV); }
+const APEX_PRODUCTION_TARGET = APEX && REPOSITORY.toLowerCase() === APEX_SHADOW_TARGET.repository;
+const APEX_ENV: Record<string, string> = APEX && !APEX_PRODUCTION_TARGET ? { [APEX_LOCAL_DEV_TARGET_ENV]: APEX_SHADOW_LOCAL_DEV_TARGET.id } : {};
+const DEPENDENCIES = process.argv.includes("--dependencies");
+const DEP_ENV: Record<string, string> = DEPENDENCIES ? { DEPENDENCY_ACQUISITION_ENABLED: "true" } : {};
+const DEP_CLONES = process.argv.flatMap((a, i) => (a === "--dep" ? [process.argv[i + 1] ?? ""] : [])).map((v) => {
+  const m = /^([^/@=\s]+)\/([^/@=\s]+)@([0-9a-f]{40})=(.+)$/.exec(v); if (!m) { console.error(`--dep must be <owner/repo>@<40-hex>=<dir>, got ${v}`); process.exit(2); }
+  return { owner: m[1]!, repo: m[2]!, commit: m[3]!, dir: resolve(m[4]!) };
+});
+/** the official scope of the production-approved target, exactly as recorded (docs/research-runs/usx-scope-evidence.md) */
+const usxOfficialScope = () => ({ programme: APEX_SHADOW_TARGET.programme, in_scope_paths: [...APEX_SHADOW_TARGET.inScopePaths], evidence: "https://audits.sherlock.xyz/bug-bounties/273 (recorded: docs/research-runs/usx-scope-evidence.md)", evidence_sha256: APEX_SHADOW_TARGET.evidenceSha256 });
+if (APEX || DEPENDENCIES) { process.env.NODE_ENV = "test"; Object.assign(process.env, APEX_ENV); }
 const TOOL_ENV: Record<string, string> = SLITHER ? { SLITHER_SCAN_ENABLED: "true", AGENTSMITH_TOOLS_ROOT: TOOLS_ROOT } : {};
 const REPRODUCE = process.argv.includes("--reproduce");
 const WEIRDNESS = process.argv.includes("--weirdness");
@@ -100,7 +119,47 @@ const TARGETS = [
   { id: "b", cls: "access-control", contract: "CEOThrone", fn: "Stake" },
   { id: "c", cls: "unchecked-call", contract: "SecureAuction", fn: "withdraw" },
 ];
+/**
+ * usx-investigation-1: on the production-approved target the coordinator selects, from the run's lead anchors only (class, never claim
+ * text), EVERY hypothesis whose class has a preregistered template; every other lead is recorded as "no independent validator for this
+ * class/shape". APEX produced no candidate there, so there is no APEX measurement to reproduce.
+ */
+async function reproduceAllTemplateClasses(runId: string): Promise<void> {
+  const owner = db.ownerPool; const t0 = Date.now();
+  await applyDrafts(db); // DISPOSABLE database only (this demo creates and drops it); never db/migrations, never production
+  const env = { ...process.env, ...TOOL_ENV };
+  const anchors = await leadAnchors(owner, runId);
+  const classes = new Set(Object.values(TEMPLATES).flatMap((t) => t.classes));
+  const all = (await owner.query<{ id: string }>("SELECT id FROM hypotheses WHERE workflow_run_id = $1 ORDER BY id", [runId])).rows.map((r) => r.id);
+  const ids = all.filter((h) => anchors.has(h) && classes.has(anchors.get(h)!.cls));
+  const notFitting = all.filter((h) => !ids.includes(h)).map((h) => ({ hypothesis_id: h, anchor: anchors.get(h)?.anchor ?? null, class: anchors.get(h)?.cls ?? null, recorded_as: "no independent validator for this class/shape (no preregistered template for the class)" }));
+  if (!ids.length) { save("reproduction.json", { label: SOURCE_LABEL, attempted: 0, not_fitting: notFitting, note: "no hypothesis has a class with a preregistered template" }); return; }
+  const snap = (await owner.query("SELECT id FROM repo_snapshots WHERE workflow_run_id = $1 AND acquisition_report->'dependency_of' IS NULL", [runId])).rows[0].id as string;
+  const decisionId = (await owner.query(`INSERT INTO research_decisions (level, context_run_id, snapshot_id, decided_by_kind, decided_by, mode, rationale)
+    VALUES ('function', $1, $2, 'human', 'coordinator (usx-investigation-1, owner-approved)', 'manual', $3) RETURNING id`, [runId, snap,
+    `Template reproduction of every hypothesis whose lead class has a preregistered template (${[...classes].join(", ")}), selected from lead anchors only: ${ids.length} of ${all.length}.`])).rows[0].id as string;
+  const c = await owner.connect();
+  try { await c.query("BEGIN"); await appendTemplateReproduction(c, { decisionId, hypothesisIds: ids }, "coordinator"); await c.query("COMMIT"); } catch (e) { await c.query("ROLLBACK"); throw e; } finally { c.release(); }
+  const worker = new WorkflowWorker(owner, "local-tools-worker", 900, 1); const ctx = { pool: owner, worker, workerId: "local-tools-worker", env };
+  const s1 = await worker.claimNext(["specialist_reproduce"], runId); if (!s1) throw new Error("the template author step was not claimable");
+  await processTemplateReproduceStep(ctx, s1);
+  const s2 = await worker.claimNext(["foundry_validate"], runId); if (!s2) throw new Error("the foundry step was not claimable");
+  await processTemplateValidateStep(ctx, s2);
+  const out = (k: string) => (owner.query("SELECT output FROM workflow_steps WHERE workflow_run_id = $1 AND step_key = $2", [runId, k])).then((r) => r.rows[0]?.output);
+  const independence = { evaluation_independence: (await owner.query("SELECT * FROM evaluation_independence WHERE hypothesis_id = ANY($1::uuid[]) ORDER BY hypothesis_id, evaluator_id", [ids])).rows };
+  const rawDir = join(OUT, "reproduction-raw"); mkdirSync(rawDir, { recursive: true });
+  const validated = await out("foundry_validate"); const blobs = new Set<string>();
+  for (const r of (validated?.results ?? []) as Array<{ tool?: { raw_output_blobs?: string[] } }>) for (const b of r.tool?.raw_output_blobs ?? []) blobs.add(b);
+  for (const t of ((await out("specialist_reproduce"))?.tests ?? []) as Array<{ tests?: Array<{ blob_sha256: string }> }>) for (const f of t.tests ?? []) blobs.add(f.blob_sha256);
+  for (const b of blobs) writeFileSync(join(rawDir, b), (await owner.query("SELECT content FROM research_blobs WHERE content_sha256 = $1", [b])).rows[0].content);
+  save("reproduction.json", { label: SOURCE_LABEL, disclosure: `draft migrations ${DRAFTS.map((d) => d.file).join(", ")} applied to this DISPOSABLE database only (created and dropped by the demo); the reproduction steps ran in direct mode in this process on the verified tools image`,
+    preregistration: { registry_sha256: REGISTRY_SHA256, digest: preregistrationDigest() }, decision_id: decisionId, attempted: ids.map((h) => ({ hypothesis_id: h, ...anchors.get(h)! })), not_fitting: notFitting,
+    author_step: await out("specialist_reproduce"), validate_step: validated, independence, wall_ms: Date.now() - t0 });
+  console.log(`reproduction: ${ids.length} attempted; ${JSON.stringify(((validated?.results ?? []) as Array<Record<string, unknown>>).map((r) => ({ h: String(r["hypothesis_id"]).slice(0, 8), outcome: r["outcome"], code: r["code"] })))}`);
+}
+
 async function reproduce(runId: string): Promise<void> {
+  if (APEX_PRODUCTION_TARGET) return reproduceAllTemplateClasses(runId);
   const owner = db.ownerPool; const t0 = Date.now();
   await applyDrafts(db); // DISPOSABLE database only (this demo creates and drops it); never db/migrations, never production
   const env = { ...process.env, ...TOOL_ENV };
@@ -175,6 +234,7 @@ const fx = gitFixtureFromClone(CLONE, COMMIT, { owner: OWNER, repo: NAME });
 const db = await migratedTestDatabase();
 const gh = await startLoopbackGitHub();
 gh.add(fx);
+const depFixtures = DEP_CLONES.map((d) => { const f = gitFixtureFromClone(d.dir, d.commit, { owner: d.owner, repo: d.repo }); gh.add(f); return f; });
 const dir = mkdtempSync(join(tmpdir(), "local-research-demo-"));
 const procs: Proc[] = [];
 let browser: Browser | null = null;
@@ -188,11 +248,12 @@ let failure: unknown = null;
 try {
   console.log(`source: ${SOURCE_LABEL}`);
   console.log(`stand-in serves ${fx.treeEntries.filter((e) => e.type === "blob").length} blobs, tree ${fx.treeSha}, archive ${fx.tarGz.length} bytes`);
+  for (const f of depFixtures) console.log(`  dependency clone ${f.owner}/${f.repo}@${f.commitSha}: ${f.treeEntries.filter((e) => e.type === "blob").length} blobs, archive ${f.tarGz.length} bytes`);
   // 1. the real API process: worker routes on the private listener; its own GitHubSource (D2) points at the stand-in
   const ports = { pub: await freePort(), priv: await freePort() };
   const api = start("apps/api/src/server.ts", { NODE_ENV: "test", DATABASE_URL: db.url, API_BEARER_TOKEN: OPERATOR, HOST: "127.0.0.1", PORT: String(ports.pub), LOG_LEVEL: "warn", HUB_DATA_KIND: "test",
     WORKER_API_ENABLED: "true", WORKER_API_HOST: "127.0.0.1", WORKER_API_PORT: String(ports.priv), WORKER_API_GITHUB_TEST_ORIGIN: gh.origin, GITHUB_TOKEN: GH_TOKEN,
-    STRUCTURAL_ANALYSIS_ENABLED: "true", HUB_ASSETS_DIR: join(REPO_ROOT, "dist", "web"), ...TOOL_ENV, ...APEX_ENV });
+    STRUCTURAL_ANALYSIS_ENABLED: "true", HUB_ASSETS_DIR: join(REPO_ROOT, "dist", "web"), ...TOOL_ENV, ...APEX_ENV, ...DEP_ENV });
   procs.push(api);
   const base = `http://127.0.0.1:${ports.pub}`;
   await until("API health", async () => { try { return (await fetch(`${base}/health/live`)).ok; } catch { return false; } }, 60_000);
@@ -205,7 +266,7 @@ try {
   // 2. intake over HTTP: the repository URL pinned to the commit
   const submitted = `https://github.com/${REPOSITORY}/tree/${COMMIT}`;
   let intake: { status: number; body: any };
-  if (!APEX) {
+  if (!APEX && !DEPENDENCIES) {
     intake = await call("POST", "/v1/intake", { kind: "url", value: submitted, source: "github", notes: "Owner-approved local capability check on a public teaching repository (not a discovery).", ...(SLITHER ? { analysis: { slither_scan: true } } : {}) });
     if (intake.status !== 202 || intake.body.workflow_type !== "repository_research") throw new Error(`intake did not queue a repository_research run: ${intake.status} ${JSON.stringify(intake.body)}`);
   } else {
@@ -213,10 +274,14 @@ try {
     const c = await db.ownerPool.connect();
     try {
       await c.query("BEGIN");
-      const { runId: id } = await createRepositoryResearchRunIn(c, { repository: REPOSITORY, ref: COMMIT }, "user", { structuralAnalysis: true, slitherScan: SLITHER, bountyScope: localDevApexScope(), apexShadow: { approvedBy: APEX_APPROVER },
-        intake: { submitted_url: submitted, source: "github", notes: "Owner-approved local capability check (APEX local-development target crytic@020dbdb); not a discovery." } });
+      const scope = APEX_PRODUCTION_TARGET || (!APEX && REPOSITORY.toLowerCase() === APEX_SHADOW_TARGET.repository) ? usxOfficialScope() : APEX ? localDevApexScope() : undefined;
+      const notes = APEX_PRODUCTION_TARGET ? "usx-investigation-1: owner-approved passive investigation of the official Sherlock 273 scope; nothing is submitted." : "Owner-approved local capability check (APEX local-development target crytic@020dbdb); not a discovery.";
+      const { runId: id } = await createRepositoryResearchRunIn(c, { repository: REPOSITORY, ref: COMMIT }, "user", { structuralAnalysis: true, slitherScan: SLITHER, dependencies: DEPENDENCIES,
+        ...(scope ? { bountyScope: scope } : {}), ...(APEX ? { apexShadow: { approvedBy: APEX_APPROVER } } : {}),
+        intake: { submitted_url: submitted, source: "github", notes } });
       await c.query("COMMIT");
-      intake = { status: 202, body: { id, workflow_type: "repository_research", created_via: "createRepositoryResearchRunIn (the intake's own insert; intake never offers APEX)", slither_scan: SLITHER, apex_shadow: { approved_by: APEX_APPROVER, target: APEX_SHADOW_LOCAL_DEV_TARGET.id } } };
+      intake = { status: 202, body: { id, workflow_type: "repository_research", created_via: "createRepositoryResearchRunIn (the intake's own insert; intake offers neither APEX nor the dependency stage)", slither_scan: SLITHER, dependencies: DEPENDENCIES,
+        bounty_scope: scope ?? null, apex_shadow: APEX ? { approved_by: APEX_APPROVER, target: APEX_PRODUCTION_TARGET ? `${APEX_SHADOW_TARGET.repository}@${APEX_SHADOW_TARGET.commit} (production-approved; real eligibility path)` : APEX_SHADOW_LOCAL_DEV_TARGET.id } : null } };
     } catch (e) { await c.query("ROLLBACK").catch(() => undefined); throw e; } finally { c.release(); }
   }
   const runId = intake.body.id as string;
@@ -229,7 +294,7 @@ try {
   const tokenFile = join(dir, `token-${randomUUID()}`); writeFileSync(tokenFile, `${minted.body.token}\n`, { mode: 0o600 });
   const t0 = Date.now();
   const worker = start("scripts/local-research-worker.ts", { NODE_ENV: "test", WORKER_STORE: "api", WORKER_API_URL: `http://127.0.0.1:${ports.priv}`, WORKER_API_TOKEN_FILE: tokenFile,
-    STRUCTURAL_ANALYSIS_ENABLED: "true", LOCAL_GITHUB_STANDIN_ORIGIN: gh.origin, ...TOOL_ENV, ...APEX_ENV });
+    STRUCTURAL_ANALYSIS_ENABLED: "true", LOCAL_GITHUB_STANDIN_ORIGIN: gh.origin, ...TOOL_ENV, ...APEX_ENV, ...DEP_ENV });
   procs.push(worker);
 
   // 4. wait for the run to finish
@@ -270,6 +335,8 @@ try {
   };
   save("records.json", records);
   if (APEX) save("apex-shadow.json", await apexShadowOfRun(owner, runId));
+  if (DEPENDENCIES) save("dependencies.json", { label: SOURCE_LABEL, dep_clones: depFixtures.map((f) => ({ repository: `${f.owner}/${f.repo}`, commit: f.commitSha, tree: f.treeSha, blobs: f.treeEntries.filter((e) => e.type === "blob").length })),
+    manifest: await dependencyManifestOfRun(owner, runId), snapshots: (await owner.query("SELECT id, repository, commit_sha, file_count, total_bytes, manifest_sha256, sealed_at IS NOT NULL AS sealed, acquisition_report->'dependency_of'->>'path' AS dependency_path FROM repo_snapshots WHERE workflow_run_id = $1 ORDER BY created_at", [runId])).rows });
   save("hypotheses.json", { label: SOURCE_LABEL, items: hypothesisDetail });
   save("evidence.json", { label: SOURCE_LABEL, items: evidence });
   save("dossier.json", dossier.body);

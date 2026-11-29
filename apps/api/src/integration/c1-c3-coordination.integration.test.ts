@@ -5,7 +5,7 @@ import { DEPENDENCY_STEP_KEY } from "../acquisition/dependencies.js";
 import { createRepositoryResearchRun } from "../acquisition/step.js";
 import { ANALYZE_STEP_KEY } from "../analysis/solidity/keys.js";
 import { LEAD_KEY_SCHEMA, LEAD_KEY_SCHEMA_V1, leadContinuityOfSnapshot, leadKey, leadKeyV1, type LeadAnchor } from "../analysis/solidity/lead-identity.js";
-import { buildDossier } from "../analysis/solidity/pipeline.js";
+import { buildDossier, readOrRederiveSharedModelOfRun } from "../analysis/solidity/pipeline.js";
 import { SHARED_MODEL_SCHEMA, verifySharedModel, readSharedModelOfRun } from "../analysis/solidity/shared-model.js";
 import { ResearchStore } from "../research-state.js";
 import { ApexShadowRefused, APEX_SHADOW_TARGET as T } from "../apex/shadow-target.js";
@@ -291,6 +291,11 @@ describe.skipIf(skipIntegration)("C1-C3 demonstration, direct (db) mode", () => 
     expect(d.coverage.imports.provenance).toMatch(/resolved against the snapshot and the run's dependency manifest [0-9a-f]{64}/);
     expect(d.coverage.imports.from_dependencies).toBeGreaterThan(0);
     expect(JSON.stringify(d.coverage.imports.unresolved)).not.toMatch(/dependency acquisition was not requested/);
+    // every consumer that needs the model (the API's Slither lead keys, Weirdness) gets the VERIFIED re-derivation: the recorded hashes
+    const m = await readOrRederiveSharedModelOfRun(db.pool, rec.run.id, "test");
+    expect(m.read.available).toBe(true); expect(m.record).toMatchObject({ read: "re_derived", sha256: rec.shared_model.sha256 });
+    if (m.read.available) expect(m.read.sha256).toBe(rec.shared_model.sha256);
+    expect(m.base).not.toBeNull();
   });
 });
 

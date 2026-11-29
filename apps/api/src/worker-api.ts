@@ -6,7 +6,7 @@ import { ACQUIRE_STEP_KEY, acquireStepInput, REPOSITORY_RESEARCH_WORKFLOW } from
 import type { RepositorySource } from "./acquisition/github-source.js";
 import { manifestFingerprint, manifestRows, SnapshotVerificationError, verifySnapshotAgainstGitHub, type SnapshotVerification } from "./acquisition/snapshot-verify.js";
 import { ANALYZE_STEP_KEY, CHALLENGE_STEP_KEY, DOSSIER_STEP_KEY, SLITHER_STEP_KEY } from "./analysis/solidity/keys.js";
-import { buildDossier, recordChallenge, writeStructuralAnalysis, type buildStructuralMap, type ComputedStructure, type PlannedEvaluation } from "./analysis/solidity/pipeline.js";
+import { buildDossier, readOrRederiveSharedModelOfRun, recordChallenge, writeStructuralAnalysis, type buildStructuralMap, type ComputedStructure, type PlannedEvaluation } from "./analysis/solidity/pipeline.js";
 import { isResearchSlitherStep } from "./analysis/solidity/slither-record.js";
 import { analyzeStepOutput, challengeInputs, challengeStepOutput, dbResearchReads, dossierStepOutput, passive, type ChallengeInputs } from "./analysis/solidity/step.js";
 import { BoundedCompute, ComputeBusyError, ComputeLimitError, type ComputeLimits } from "./analysis/solidity/bounded-compute.js";
@@ -27,7 +27,6 @@ import { buildPlan } from "./acquisition/plan.js";
 import { dependencyStepInputSchema, dependencyStepOutput, manifestBlob, snapshotConfigFiles } from "./acquisition/dependency-step.js";
 import { challengeModelUse, sharedModelContext, type ChallengeModelUse } from "./analysis/solidity/step.js";
 import { LEAD_KEY_SCHEMA, leadKeysOf, LeadSourceIndex } from "./analysis/solidity/lead-identity.js";
-import { readSharedModelOfRun } from "./analysis/solidity/shared-model.js";
 import { readSharedModelRef } from "./analysis/solidity/shared-model.js";
 
 /**
@@ -610,7 +609,9 @@ async function slitherOutput(ctx: Ctx, out: Record<string, unknown>): Promise<Re
   let keys: Record<string, unknown> = {};
   if (out["status"] === "tool_completed" && analysis?.sha) {
     // whatever keys the worker sent are dropped: the anchors are looked up in the API's own sealed sources and the model it stored (re-hashed)
-    const model = await readSharedModelOfRun(ctx.db, ctx.runId);
+    // by hash, or, when the model was too large to store, its verified re-derivation (usx-investigation-1: without it Slither leads on
+    // real code got NO lead keys, so C2 identity, cross-engine overlap and template reproduction were lost for every Slither lead)
+    const model = (await readOrRederiveSharedModelOfRun(ctx.db as Pool, ctx.runId, "Slither lead keys")).read;
     if (model.available) {
       const ix = new LeadSourceIndex(await ctx.reads.snapshotSources(snap.snapshotId), model.doc, { model_sha256: model.sha256, repository: snap.repository, commit_sha: snap.commitSha, manifest_sha256: snap.manifestSha256 });
       keys = { lead_key_scheme: LEAD_KEY_SCHEMA, lead_keys: leadKeysOf(ix, (out["leads"] as Array<{ hypothesisId: string; class: string; contract: string; function: string; file: string; line: number; mechanism_lines?: number[]; written?: string[] }>).map((l) => ({ id: l.hypothesisId, class: l.class, file: l.file, line: l.line, contract: l.contract, function: l.function, mechanismLines: l.mechanism_lines ?? [], written: l.written ?? [], pointerSource: "worker_reported" as const }))) };

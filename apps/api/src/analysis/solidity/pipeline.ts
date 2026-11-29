@@ -12,7 +12,7 @@ import { slitherScanOfSnapshot } from "./slither-record.js";
 import { analysisIdentity, evaluationRelation, type EvaluationRelation } from "../../analysis-identity.js";
 import { SLITHER_VERSION as SLITHER_PINNED } from "./keys.js";
 import type { ResearchReads } from "../../research-port.js";
-import { buildSharedModel, readSharedModelOfRun, resolveImports, sectionStatuses, SHARED_MODEL_BLOB_LIMIT, SHARED_MODEL_SCHEMA, type SharedModelContext, type SharedModelRead } from "./shared-model.js";
+import { buildSharedModel, modelReadRecord, readSharedModelOfRun, resolveImports, sectionStatuses, SHARED_MODEL_BLOB_LIMIT, SHARED_MODEL_SCHEMA, type SharedModelContext, type SharedModelRead } from "./shared-model.js";
 import { addExternalGap, DEPENDENCY_DECLARING_FILES, deriveCoverage, renderCoverageMarkdown, type AnalysisCoverage, type CoverageInputs, type ExternalToolCoverage } from "./coverage.js";
 import { dependencyContextOfRun, dependencyManifestOfRun } from "../../acquisition/dependency-step.js";
 export type { AnalysisCoverage, ExternalToolCoverage } from "./coverage.js";
@@ -645,6 +645,41 @@ export async function buildDossier(pool: Pool, store: ResearchStore, snapshotId:
   const content_sha256 = createHash("sha256").update(JSON.stringify(hashed)).digest("hex");
   return { snapshot: { id: snap.id, repository: snap.repository, commit_sha: snap.commit_sha, file_count: snap.file_count, manifest_sha256: snap.manifest_sha256, verified: verified.ok === true }, provenance, coverage, analyzer, summary, entries, architecture, limitations, content_sha256, ...(sharedModel ? { shared_model: sharedModel } : {}), investigations, investigation_summary, identity_resolution, ...(bountyScope ? { bounty_scope: bountyScope } : {}),
     ...(apex.hypotheses + apex.evaluations > 0 ? { apex_excluded: { hypotheses: apex.hypotheses, evaluations: apex.evaluations, status_tainted: apex.tainted ?? [] } } : {}) };
+}
+
+/**
+ * The re-derivation of a shared model that was not stored (larger than one blob). Pure: the sealed sources, the snapshot identity, what
+ * the analysis step RECORDED (the two hashes and the dependency-manifest digest) and the run's dependency context as re-read. The model is
+ * used only when both re-derived hashes equal the recorded ones; a recorded manifest digest the re-read context does not carry is refused
+ * before anything is built. (usx-investigation-1: the real USX models are 1.9 MB, so every consumer of the shared model had lost it.)
+ */
+export function rederiveSharedModel(sources: ReadonlyArray<{ path: string; text: string }>, snap: { repository: string; commitSha: string; manifestSha256: string }, recorded: { sha: string; base: string; dep: string | null },
+  dependencies: SharedModelContext["dependencies"]): { ok: true; read: Extract<SharedModelRead, { available: true }>; base: ProtocolModel; record: Record<string, unknown> } | { ok: false; reason: string } {
+  if ((recorded.dep ?? null) !== (dependencies?.manifest.digest ?? null)) return { ok: false, reason: `the analysis step recorded dependency manifest ${recorded.dep ?? "none"}, but the run's dependency manifest as re-read is ${dependencies ? dependencies.manifest.digest : "none"}, so the model is not re-derived` };
+  const pm = buildProtocolModel(sources); const sm = buildSharedModel(sources, pm, { snapshot: { repository: snap.repository, commit_sha: snap.commitSha, manifest_sha256: snap.manifestSha256 }, dependencies });
+  if (sm.sha256 !== recorded.sha || pm.sha256 !== recorded.base) return { ok: false, reason: `the model was not stored, and re-deriving it gave ${sm.sha256} (base ${pm.sha256}), not the recorded ${recorded.sha} (base ${recorded.base})` };
+  return { ok: true, read: { available: true, sha256: sm.sha256, base_sha256: pm.sha256, doc: sm.doc }, base: pm.model,
+    record: { sha256: sm.sha256, base_sha256: pm.sha256, schema: sm.doc.schema, read: "re_derived", verified: `re-derived from the sealed sources${dependencies ? ` and the run's dependency manifest ${dependencies.manifest.digest} (digest re-checked when read)` : ""}; both hashes equal the hashes the analysis step recorded` } };
+}
+
+/**
+ * The run's shared model: by hash (re-hashed) when it is stored; otherwise, when the analysis step recorded it as NOT stored, the verified
+ * re-derivation above (sources and dependency context re-read from the run's own records). `record` says which, for the consumer's output.
+ * `base` is the protocol model when it was re-derived (a stored one is read by readBaseModel when needed).
+ */
+export async function readOrRederiveSharedModelOfRun(pool: Pool, runId: string, usedFor: string): Promise<{ read: SharedModelRead; base: ProtocolModel | null; record: Record<string, unknown> }> {
+  const read = await readSharedModelOfRun(pool, runId);
+  if (read.available) return { read, base: null, record: modelReadRecord(read, usedFor) };
+  const o = (await pool.query<{ sha: string | null; base: string | null; stored: boolean | null; dep: string | null }>(`SELECT output->>'shared_model_sha256' AS sha, output->>'protocol_model_sha256' AS base,
+    (output->>'shared_model_stored')::boolean AS stored, output->>'dependency_manifest_digest' AS dep FROM workflow_steps WHERE workflow_run_id = $1 AND step_key = 'analyze_structure' AND status = 'succeeded'`, [runId])).rows[0];
+  if (!o?.sha || !o.base || o.stored !== false) return { read, base: null, record: modelReadRecord(read, usedFor) };
+  const snap = (await pool.query<{ id: string; repository: string; commit_sha: string; manifest_sha256: string }>(`SELECT id, repository, commit_sha, manifest_sha256 FROM repo_snapshots
+    WHERE workflow_run_id = $1 AND sealed_at IS NOT NULL AND NOT (acquisition_report ? 'dependency_of') ORDER BY created_at LIMIT 1`, [runId])).rows[0];
+  if (!snap) return { read, base: null, record: modelReadRecord(read, usedFor) };
+  const r = rederiveSharedModel(await readSnapshotSources(pool, snap.id), { repository: snap.repository, commitSha: snap.commit_sha, manifestSha256: snap.manifest_sha256 },
+    { sha: o.sha, base: o.base, dep: o.dep }, o.dep ? await dependencyContextOfRun(pool, runId) : null);
+  if (!r.ok) { const un = { available: false as const, reason: `${read.reason}; ${r.reason}` }; return { read: un, base: null, record: modelReadRecord(un, usedFor) }; }
+  return { read: r.read, base: r.base, record: { ...r.record, reason_not_by_blob: read.reason, used_for: usedFor } };
 }
 
 /** The shared model of a snapshot's run, read by hash and re-hashed; null when the analysis step recorded none. */

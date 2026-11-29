@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { DependencyManifest } from "../../acquisition/dependencies.js";
 import { buildProtocolModel } from "../../analysis/solidity/protocol-model.js";
 import { buildSharedModel } from "../../analysis/solidity/shared-model.js";
-import { rederiveSharedModel } from "./steps.js";
+import { rederiveSharedModel } from "../../analysis/solidity/pipeline.js";
 
 /**
  * usx-investigation-1 blocker (regression): the real USX shared model is larger than one blob, so it is not stored, and the run HAS a
