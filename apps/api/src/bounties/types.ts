@@ -44,7 +44,17 @@ export type ExtractedOpportunity = {
   posterBasis?: string;
   /** Project or platform links found in the post that were NOT fetched; surfaced for the operator to import. */
   suggestedLinks?: string[];
+  /** The author's handle as it appears in the post URL or oEmbed author_url, without "@" (matched exactly, case-insensitively). */
+  posterHandle?: string;
+  /**
+   * The attribution rules this observation was assessed under (ATTRIBUTION_RULES). Written only by code that knows the
+   * project_announced level; an observation without it was recorded before that level existed and is never upgraded on a code
+   * change alone (resolve.ts, "no silent upgrade").
+   */
+  attributionRules?: string;
 };
+/** Stamp of the current attribution rules on a social observation (extract.ts attributePost; resolve.ts reads it). */
+export const ATTRIBUTION_RULES = "project-announced/1";
 export type PosterRole = "first_party_likely" | "first_party_possible" | "third_party" | "unknown";
 
 export function emptyOpportunity(sourceRef: string, projectName: string): ExtractedOpportunity {

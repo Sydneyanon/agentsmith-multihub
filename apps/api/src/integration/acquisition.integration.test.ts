@@ -320,6 +320,6 @@ describe.skipIf(skipIntegration)("repository acquisition over real Postgres", ()
     // none creates an acquisition table, and 0008/0012 stay out of the production image until explicitly approved.
     expect(migrations).toEqual([...migrations.slice(0, 7), "0008_discovery.sql", "0011_bounty_intelligence.sql", "0012_bounty_research_link.sql", "0013_repository_monitor.sql", "0014_repository_mappings.sql",
       // option D (D1-D7) and R3a, proposed for the release with the worker API; neither creates an acquisition table
-      "0015_worker_api.sql", "0016_research_independence.sql"]);
+      "0015_worker_api.sql", "0016_research_independence.sql", "0017_bounty_project_announced.sql"]);
   });
 });

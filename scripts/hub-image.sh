@@ -6,6 +6,11 @@
 #   scripts/hub-image.sh build    build stage + runtime layer from the committed code (git archive HEAD), no network except npm
 #   scripts/hub-image.sh verify   unpack base + layer into a root filesystem, chroot as the `node` user, run the production smoke tests
 #   scripts/hub-image.sh push     assemble and push registry.fly.io/<app>:<tag>, then check the pushed image against the tested layer
+#   scripts/hub-image.sh plan     print which migrations a build would ship and exclude (reads nothing but db/migrations; builds nothing)
+#
+# The migrations to ship come from HUB_RELEASE_LAST_MIGRATION (+ HUB_RELEASE_EXTRA_MIGRATIONS), or from a release plan file:
+#   HUB_RELEASE_PLAN=deploy/next-release.json scripts/hub-image.sh build
+# whose "migrations" list is exactly what ships (the leading run 0001..N becomes the last migration, the rest the extras).
 #
 # Requires: node 22, npm, git, crane, python3, and (verify) root, a loopback Postgres in TEST_DATABASE_URL.
 # `push` needs FLY_API_TOKEN in the environment; it is passed to crane over stdin into a throw-away config dir and never printed.
@@ -25,6 +30,21 @@ RELEASE_LAST_MIGRATION="${HUB_RELEASE_LAST_MIGRATION:-}"
 # Later migrations approved individually for this release, by number, comma-separated (e.g. 0011 to ship bounty collection with 0001-0007
 # while 0008 stays out). Each must exist and must not depend on an excluded one; empty by default.
 RELEASE_EXTRA_MIGRATIONS="${HUB_RELEASE_EXTRA_MIGRATIONS:-}"
+# Or a committed plan (deploy/next-release.json): explicit, never a silent default; refused together with the variables above.
+RELEASE_PLAN="${HUB_RELEASE_PLAN:-}"
+if [ -n "$RELEASE_PLAN" ]; then
+  [ -z "$RELEASE_LAST_MIGRATION$RELEASE_EXTRA_MIGRATIONS" ] || { echo "set HUB_RELEASE_PLAN or HUB_RELEASE_LAST_MIGRATION/HUB_RELEASE_EXTRA_MIGRATIONS, not both"; exit 1; }
+  read -r RELEASE_LAST_MIGRATION RELEASE_EXTRA_MIGRATIONS < <(python3 - "$RELEASE_PLAN" <<'PY'
+import json, re, sys
+m = json.load(open(sys.argv[1]))["migrations"]
+if not m or any(not re.fullmatch(r"\d{4}", x) for x in m) or m != sorted(set(m)): sys.exit("plan: migrations must be sorted, unique 4-digit numbers")
+n = 0
+while n < len(m) and int(m[n]) == n + 1: n += 1
+if n == 0: sys.exit("plan: migrations must start at 0001")
+print(m[n - 1], ",".join(m[n:]) or "")
+PY
+  ) || { echo "invalid release plan $RELEASE_PLAN"; exit 1; }
+fi
 
 base_digest() { # digest of the linux/amd64 manifest inside the base image index
   crane manifest "$BASE_REF" | python3 -c '
@@ -35,6 +55,26 @@ for m in json.load(sys.stdin)["manifests"]:
 else: sys.exit("no linux/amd64 manifest in the base image")'
 }
 
+# Keeps in <dir> only the migrations approved for this release; prints the excluded names. Refuses an unset or missing selection.
+select_migrations() {
+  local dir="$1" excluded=""
+  [[ "$RELEASE_LAST_MIGRATION" =~ ^[0-9]{4}$ ]] || { echo "set HUB_RELEASE_LAST_MIGRATION to the last migration approved for this release (e.g. 0007)" >&2; exit 1; }
+  [[ -z "$RELEASE_EXTRA_MIGRATIONS" || "$RELEASE_EXTRA_MIGRATIONS" =~ ^[0-9]{4}(,[0-9]{4})*$ ]] || { echo "HUB_RELEASE_EXTRA_MIGRATIONS must be comma-separated 4-digit numbers" >&2; exit 1; }
+  for x in ${RELEASE_EXTRA_MIGRATIONS//,/ }; do ls "$dir/${x}_"*.sql >/dev/null 2>&1 || { echo "extra migration $x not found" >&2; exit 1; }; done
+  for f in "$dir/"*.sql; do n="$(basename "$f")"; if [ "${n%%_*}" \> "$RELEASE_LAST_MIGRATION" ] && [[ ",$RELEASE_EXTRA_MIGRATIONS," != *",${n%%_*},"* ]]; then excluded="$excluded $n"; rm "$f"; fi; done
+  ls "$dir/${RELEASE_LAST_MIGRATION}_"*.sql >/dev/null 2>&1 || { echo "migration $RELEASE_LAST_MIGRATION not found" >&2; exit 1; }
+  echo "$excluded"
+}
+
+plan() {
+  local tmp; tmp="$(mktemp -d)"; trap "rm -rf '$tmp'" EXIT
+  git -C "$ROOT" archive HEAD db/migrations | tar -x -C "$tmp"
+  local excluded; excluded="$(select_migrations "$tmp/db/migrations")"
+  echo "last approved: $RELEASE_LAST_MIGRATION; extras: ${RELEASE_EXTRA_MIGRATIONS:-none}"
+  echo "shipped: $(cd "$tmp/db/migrations" && ls *.sql | paste -sd' ' -)"
+  echo "excluded:${excluded:- none}"
+}
+
 build() {
   [ -z "$(git -C "$ROOT" status --porcelain --untracked-files=no)" ] || { echo "refusing to build: tracked files have uncommitted changes (the image must be exactly commit $SHORT)"; exit 1; }
   rm -rf "$WORK/stage1" "$WORK/stage2" "$WORK/app.tar" "$WORK/app.tar.gz"
@@ -42,13 +82,8 @@ build() {
   # Dockerfile build stage: COPY package*.json, tsconfig.json, apps, scripts, db; npm ci; npm run build
   git -C "$ROOT" archive HEAD package.json package-lock.json tsconfig.json tsconfig.build.json apps scripts db | tar -x -C "$WORK/stage1"
   (cd "$WORK/stage1" && npm ci --no-audit --no-fund >/dev/null && npm run build >/dev/null)
-  [[ "$RELEASE_LAST_MIGRATION" =~ ^[0-9]{4}$ ]] || { echo "set HUB_RELEASE_LAST_MIGRATION to the last migration approved for this release (e.g. 0007)"; exit 1; }
-  local excluded=""
-  [[ -z "$RELEASE_EXTRA_MIGRATIONS" || "$RELEASE_EXTRA_MIGRATIONS" =~ ^[0-9]{4}(,[0-9]{4})*$ ]] || { echo "HUB_RELEASE_EXTRA_MIGRATIONS must be comma-separated 4-digit numbers"; exit 1; }
-  for x in ${RELEASE_EXTRA_MIGRATIONS//,/ }; do ls "$WORK/stage1/db/migrations/${x}_"*.sql >/dev/null 2>&1 || { echo "extra migration $x not found"; exit 1; }; done
-  for f in "$WORK/stage1/db/migrations/"*.sql; do n="$(basename "$f")"; if [ "${n%%_*}" \> "$RELEASE_LAST_MIGRATION" ] && [[ ",$RELEASE_EXTRA_MIGRATIONS," != *",${n%%_*},"* ]]; then excluded="$excluded $n"; rm "$f"; fi; done
+  local excluded; excluded="$(select_migrations "$WORK/stage1/db/migrations")"
   rm -rf "$WORK/stage1/db/drafts"
-  ls "$WORK/stage1/db/migrations/${RELEASE_LAST_MIGRATION}_"*.sql >/dev/null 2>&1 || { echo "migration $RELEASE_LAST_MIGRATION not found"; exit 1; }
   local shipped; shipped="$(cd "$WORK/stage1/db/migrations" && ls *.sql | sed 's/.*/"&"/' | paste -sd, -)"
   local excl_json; excl_json="$(for n in $excluded; do printf '"%s"\n' "$n"; done | paste -sd, -)"
   # build identity for GET /v1/engine/status (commit, image tag, commit time: deterministic, so two builds stay byte-identical)
@@ -119,4 +154,4 @@ sys.exit(1 if bad else 0)
 PY
 }
 
-case "${1:-}" in build) build ;; verify) verify ;; push) push ;; *) echo "usage: $0 build|verify|push"; exit 2 ;; esac
+case "${1:-}" in build) build ;; verify) verify ;; push) push ;; plan) plan ;; *) echo "usage: $0 build|verify|push|plan"; exit 2 ;; esac

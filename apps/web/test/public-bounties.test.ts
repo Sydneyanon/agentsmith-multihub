@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { applyFilters, boot, DEFAULT_FILTERS, money, type Feed, type Programme } from "../src/public-bounties.js";
+import { applyFilters, boot, DEFAULT_FILTERS, money, VERIFICATION, verificationOf, type Feed, type Programme } from "../src/public-bounties.js";
 
 const prog = (o: Partial<Programme>): Programme => ({
   id: o.project ?? "x", key: null, project: "X", programme: null, platform: null, official_url: null, max_reward: null, currency: null, reward_type: null, reward_source: null, reward_conflicts: 0,
@@ -44,5 +44,22 @@ describe("public bounty dashboard", () => {
     await boot(broken, (async () => new Response("{}", { status: 503 })) as typeof fetch);
     expect(broken.querySelector("[role=alert]")?.textContent).toMatch(/could not be loaded: the feed answered HTTP 503/);
     expect(broken.querySelectorAll(".bcard")).toHaveLength(0);
+  });
+  it("project_announced: labelled with its strength, offered as a verification filter, and never shown as officially confirmed", async () => {
+    expect(VERIFICATION.project_announced!.label).toBe("Announced by project (likely/confirmed)");
+    const likely = prog({ project: "YeNo", verification: "project_announced", verification_strength: "likely", verification_basis: "announced by @yenomarkets, likely the project's own account", status: "requires_verification", max_reward: 10000, currency: "USD", priority: 50 });
+    const confirmed = prog({ project: "Acme", verification: "project_announced", verification_strength: "confirmed", status: "requires_verification", priority: 55 });
+    expect(verificationOf(likely).label).toBe("Announced by project (likely)");
+    expect(verificationOf(likely).hint).toMatch(/not confirmed\)\. Not confirmed on an official bounty platform by AgentSmith\. announced by @yenomarkets/);
+    expect(verificationOf(confirmed).label).toBe("Announced by project (confirmed)");
+    expect(verificationOf(prog({ verification: "social_reported" })).label).toBe("X post only");
+    expect(applyFilters([...LIST, likely, confirmed], { ...DEFAULT_FILTERS, verification: "project_announced" }).map((p) => p.project)).toEqual(["Acme", "YeNo"]);
+    expect(applyFilters([likely, confirmed], { ...DEFAULT_FILTERS, verification: "needs" })).toHaveLength(2);
+    const root = document.createElement("div");
+    const feed: Feed = { generated_at: "2026-11-28T06:00:00Z", scoring_version: "bounty-rank/2", programmes: [likely, confirmed], overview: { total: 2 }, sources: [] };
+    await boot(root, (async () => new Response(JSON.stringify(feed), { status: 200 })) as typeof fetch);
+    expect(root.textContent).toContain("Announced by project (likely)"); expect(root.textContent).toContain("Announced by project (confirmed)");
+    expect([...root.querySelectorAll("option")].map((o) => o.textContent)).toContain("Announced by project (likely/confirmed)");
+    expect([...root.querySelectorAll(".bcard")].map((c) => c.textContent).join(" ")).not.toContain("Official");
   });
 });

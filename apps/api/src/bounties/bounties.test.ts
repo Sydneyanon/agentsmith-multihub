@@ -8,7 +8,7 @@ import { scoreProgramme, SCORING_VERSION } from "./rank.js";
 import { resolveProgramme, type ObservationInput } from "./resolve.js";
 import { classifyEligibility } from "./eligibility.js";
 import { BOARD_JSON, EMPTY_HP_PAGE, fakeHttp, fixture, HACKENPROOF_HTML, IMMUNEFI_JSON, SHERLOCK_HTML, standardRoutes } from "./testing/fixtures.js";
-import { BountyError } from "./types.js";
+import { ATTRIBUTION_RULES, BountyError } from "./types.js";
 
 const ctx = () => ({ robots: new Map<string, string | null>(), sleep: async () => undefined });
 
@@ -173,6 +173,7 @@ describe("X posts: first party or third party (heuristic)", () => {
     expect(rest).toEqual([]);
     expect(o).toMatchObject({ projectName: "YeNo", maxReward: 10000, rewardCurrency: "USD", posterRole: "first_party_likely", suggestedLinks: ["https://yeno.market"] });
     expect(o!.posterBasis).toBe("posted by @YeNoMarkets, the project's own account (likely): the post gives a contact address at yeno.market, which matches the account");
+    expect(o).toMatchObject({ posterHandle: "YeNoMarkets", attributionRules: ATTRIBUTION_RULES }); // assessed under the current rules
     // Before attribution (no author known) the extractor's phrase is what it was: the fix is the attribution, not the extractor.
     expect(extractOpportunities({ ...d, authorHandle: null }, "p").items.map((x) => x.projectName)).toEqual(["We re launching"]);
   });
@@ -324,7 +325,7 @@ describe("social observations: the basis is explained, and a post never downgrad
     const r = resolveProgramme([obs({ sourceKey: "x", sourceKind: "social", authority: 5, fields: firstParty })], NOW);
     expect(r).toMatchObject({ projectName: "YeNo", verification: "social_reported", status: "requires_verification" });
     expect(r.statusBasis).toBe(`known only from a post or a manual import; ${firstParty.posterBasis}`);
-    // Credibility stays 20 until the project_announced level exists (schema change drafted in db/drafts/x-project-announced).
+    // These fields carry no attributionRules: the observation was recorded before project_announced existed, so it stays at 20.
     expect(scoreProgramme(r, meta).components.credibility).toEqual({ score: 20, why: `known only from a social-media post; ${firstParty.posterBasis}` });
     const anon = resolveProgramme([obs({ sourceKey: "x", sourceKind: "social", authority: 5, fields: { projectName: "Z", maxReward: 5 } })], NOW);
     expect(scoreProgramme(anon, meta).components.credibility).toEqual({ score: 20, why: "known only from a social-media post" });
@@ -336,6 +337,89 @@ describe("social observations: the basis is explained, and a post never downgrad
     expect(after).toMatchObject({ verification: before.verification, status: before.status, statusBasis: before.statusBasis, projectName: "Hyperlane" });
     expect(after.resolved.maxReward).toMatchObject({ value: 2500000, conflicts: [{ value: 3000000, source: "x" }] });
     expect(scoreProgramme(after, meta).components.credibility).toEqual(scoreProgramme(before, meta).components.credibility);
+  });
+});
+
+describe("project_announced: likely vs confirmed, and no silent upgrade", () => {
+  const basis = "posted by @YeNoMarkets, the project's own account (likely): the post gives a contact address at yeno.market, which matches the account";
+  const yenoFields = { projectName: "YeNo", maxReward: 10000, rewardCurrency: "USD", posterRole: "first_party_likely" as const, posterBasis: basis, sourceAuthor: "YeNo (@YeNoMarkets)" };
+  const postUrl = "https://x.com/YeNoMarkets/status/2126677303245918631";
+  const recorded = (fields: Record<string, unknown> = {}) => obs({ id: "x-1", sourceKey: "x", sourceKind: "social", authority: 5, sourceUrl: postUrl, fields: { ...yenoFields, ...fields } });
+  const stamped = (fields: Record<string, unknown> = {}) => recorded({ posterHandle: "YeNoMarkets", attributionRules: ATTRIBUTION_RULES, ...fields });
+  const operator = (fields: Record<string, unknown>, at = "2026-11-27T10:00:00.000Z") => obs({ id: `op-${Object.keys(fields)[0]}`, sourceKey: "operator", sourceKind: "operator", authority: 0, lastObservedAt: at, fields: { ...fields, correctionNote: "checked the project's site footer: it links @YeNoMarkets", correctedBy: "operator" } });
+  const meta = { now: NOW, firstSeenAt: NOW.toISOString(), sourceCount: 1 };
+  const cred = (o: ObservationInput[]) => scoreProgramme(resolveProgramme(o, NOW), meta).components.credibility.score;
+
+  it("a post by the project's likely account, assessed under the current rules: project_announced, likely, 40, evidence kept", () => {
+    const r = resolveProgramme([stamped()], NOW);
+    expect(r.verification).toBe("project_announced");
+    expect(r.announcement).toMatchObject({ strength: "likely", handle: "yenomarkets", observationId: "x-1", basis, linkedBy: null, trigger: "observation" });
+    expect(r.announcement!.reason).toMatch(/^announced by @yenomarkets, likely the project's own account \(posted by @YeNoMarkets.*\); not confirmed: no official listing or operator mapping/);
+    expect(r.reasons).toContain(r.announcement!.reason);
+    expect(r).toMatchObject({ status: "requires_verification", needsVerification: true }); // never "active", never eligible
+    expect(classifyEligibility(r).tier).not.toBe("eligible");
+    expect(scoreProgramme(r, meta).components.credibility).toEqual({ score: 40, why: r.announcement!.reason });
+  });
+  it("domain or handle similarity alone NEVER gives confirmed: a matching domain, official URL or handle stays likely", () => {
+    // the handle equals the domain, the post links the project's own site as its official URL, the name matches the handle
+    const lookalike = stamped({ posterHandle: "yeno", officialUrl: "https://yeno.market/security", projectName: "yeno", otherUrls: ["https://yeno.market", "https://x.com/yeno/status/1"] });
+    const r = resolveProgramme([lookalike], NOW);
+    expect(r.announcement).toMatchObject({ strength: "likely", linkedBy: null });
+    expect(cred([lookalike])).toBe(40);
+    // a community listing pointing at the same domain is not an official listing of the account either
+    const board = obs({ id: "b1", sourceKey: "community-board", sourceKind: "community_index", authority: 4, fields: { projectName: "YeNo", officialUrl: "https://yeno.market", otherUrls: ["https://x.com/yeno"] } });
+    expect(resolveProgramme([lookalike, board], NOW).verification).toBe("community_reported");
+    // first_party_possible or third_party: never project_announced without a link
+    for (const role of ["first_party_possible", "third_party", "unknown"]) expect(resolveProgramme([stamped({ posterRole: role })], NOW).verification).toBe("social_reported");
+  });
+  it("confirmed (a): an official platform listing that links or names the author account; 60", () => {
+    const listing = (fields: Record<string, unknown>) => obs({ id: "s1", sourceKey: "sherlock", sourceKind: "official_platform", authority: 3, listed: false, fields: { projectName: "YeNo", ...fields } });
+    for (const l of [listing({ otherUrls: ["https://twitter.com/yenomarkets"] }), listing({ socialAccounts: ["@YeNoMarkets"] })]) {
+      const r = resolveProgramme([stamped(), l], NOW); // delisted, so it gives no official level itself; it still names the account
+      expect(r.verification).toBe("project_announced");
+      expect(r.announcement).toMatchObject({ strength: "confirmed", linkedBy: { kind: "official_listing", source: "sherlock", observationId: "s1" } });
+      expect(scoreProgramme(r, meta).components.credibility).toEqual({ score: 60, why: "announced by @yenomarkets, confirmed as the project's own account: the sherlock listing names or links x.com/yenomarkets" });
+    }
+    // a listing linking ANOTHER account, or only the project's domain, confirms nothing
+    expect(resolveProgramme([stamped(), listing({ otherUrls: ["https://x.com/yeno_official", "https://yeno.market"] })], NOW).announcement).toMatchObject({ strength: "likely" });
+  });
+  it("confirmed (b): an operator mapping of the account to the programme, with its note, author and time on the record", () => {
+    const r = resolveProgramme([stamped(), operator({ socialAccount: "yenomarkets" })], NOW);
+    expect(r.announcement).toMatchObject({ strength: "confirmed", trigger: "observation", linkedBy: { kind: "operator_mapping", source: "operator", note: "checked the project's site footer: it links @YeNoMarkets", by: "operator", at: "2026-11-27T10:00:00.000Z" } });
+    expect(r.announcement!.reason).toBe(`announced by @yenomarkets, confirmed as the project's own account: operator mapping by operator, 2026-11-27 ("checked the project's site footer: it links @YeNoMarkets")`);
+    expect(cred([stamped(), operator({ socialAccount: "yenomarkets" })])).toBe(60);
+    expect(resolveProgramme([stamped(), operator({ socialAccount: "someone_else" })], NOW).announcement).toMatchObject({ strength: "likely" });
+  });
+  it("placed as specified: confirmed above a community report (55/40), likely level with a community report, which keeps the level", () => {
+    const board = (officialUrl: string | null) => obs({ id: "b1", sourceKey: "community-board", sourceKind: "community_index", authority: 4, fields: { projectName: "YeNo", officialUrl } });
+    expect(resolveProgramme([stamped(), board(null)], NOW).verification).toBe("community_reported");
+    expect(cred([stamped(), board(null)])).toBe(40);
+    expect(cred([stamped(), board("https://immunefi.com/bug-bounty/yeno/information")])).toBe(55);
+    expect(resolveProgramme([stamped(), board("https://immunefi.com/bug-bounty/yeno/information"), operator({ socialAccount: "@YeNoMarkets" })], NOW).verification).toBe("project_announced");
+    expect(cred([stamped(), board(null), operator({ socialAccount: "@YeNoMarkets" })])).toBe(60);
+    const official = obs({ id: "i1", sourceKey: "immunefi", sourceKind: "official_platform", authority: 3, lastObservedAt: "2026-11-24T00:00:00.000Z", fields: { projectName: "YeNo", officialUrl: "https://immunefi.com/bug-bounty/yeno/information" } });
+    expect(resolveProgramme([stamped(), official], NOW).verification).toBe("official_stale"); // 75 stays above 60
+    expect(cred([stamped(), official, operator({ socialAccount: "yenomarkets" })])).toBe(75);
+    expect(cred([obs({ id: "u", sourceKey: "web-import", sourceKind: "manual", authority: 6, fields: { projectName: "Q" } })])).toBe(10); // others unchanged
+  });
+  it("no silent upgrade: a post recorded before this level (no attributionRules) stays social_reported (20) on every re-resolution", () => {
+    const old = recorded(); // exactly what the previous code stored for the imported YeNo post
+    for (let i = 0; i < 3; i += 1) {
+      const r = resolveProgramme([old], NOW);
+      expect(r).toMatchObject({ verification: "social_reported", announcement: null });
+      expect(scoreProgramme(r, meta).components.credibility.score).toBe(20);
+    }
+    // a third-party share arriving later is a new observation, but it is no evidence of the old post's author: still social_reported
+    const share = obs({ id: "x-2", sourceKey: "x", sourceKind: "social", authority: 5, sourceUrl: "https://x.com/bountyfeed/status/1", fields: { projectName: "YeNo", posterRole: "third_party", posterBasis: "shared by @bountyfeed", posterHandle: "bountyfeed", attributionRules: ATTRIBUTION_RULES } });
+    expect(resolveProgramme([old, share], NOW).verification).toBe("social_reported");
+    // an explicit, recorded operator action is what changes it: a review (likely, from the post alone) or a mapping (confirmed)
+    expect(resolveProgramme([old, operator({ announcementReview: true })], NOW).announcement).toMatchObject({ strength: "likely", trigger: "operator_review" });
+    expect(resolveProgramme([old, operator({ socialAccount: "yenomarkets" })], NOW).announcement).toMatchObject({ strength: "confirmed", trigger: "operator_mapping", handle: "yenomarkets" });
+    // ... or a NEW observation of the post, assessed under the current rules (a re-import)
+    expect(resolveProgramme([stamped()], NOW).announcement).toMatchObject({ strength: "likely", trigger: "observation" });
+  });
+  it("scores are versioned: bounty-rank/2 carries the new credibility", () => {
+    expect(SCORING_VERSION).toBe("bounty-rank/2");
   });
 });
 

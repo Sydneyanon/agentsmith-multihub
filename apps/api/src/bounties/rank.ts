@@ -7,7 +7,8 @@ import type { Resolution } from "./resolve.js";
  * Each component is 0-100, or null when the data needed for it is missing; a null component is left out of the weighted average and
  * the explanation says so. Change SCORING_VERSION whenever any rule or weight changes: scores are stored per version.
  */
-export const SCORING_VERSION = "bounty-rank/1";
+// bounty-rank/2: credibility of project_announced (likely 40, confirmed 60). Every other rule and weight is as in bounty-rank/1.
+export const SCORING_VERSION = "bounty-rank/2";
 export const WEIGHTS = { reward: 0.35, credibility: 0.25, suitability: 0.2, completeness: 0.1, freshness: 0.1 } as const;
 export type Component = { score: number | null; why: string };
 export type Score = { version: string; priority: number | null; components: Record<keyof typeof WEIGHTS, Component>; explanation: string[] };
@@ -37,8 +38,9 @@ export function scoreProgramme(r: Resolution, meta: { now: Date; firstSeenAt: st
     official_stale: [75, "listed on its official platform, but the confirmation is older than 48 hours"],
     conflicting: [55, "officially listed, but sources disagree on a material field"],
     community_reported: [r.resolved.officialUrl ? 55 : 40, r.resolved.officialUrl ? "reported by the community board with a link to an official platform page (not fetched by AgentSmith)" : "reported by the community board without an official link"],
-    // A first-party announcement (the project's own account) deserves more than this, but the level that would carry it
-    // (project_announced) needs a schema change first: db/drafts/x-project-announced. Until then the basis is shown, the score is not raised.
+    // The programme's own account: confirmed (an official listing or the operator links the account) sits below official_stale and
+    // above a community report with an official link; likely (inferred from the post alone) is level with a community report without one.
+    project_announced: r.announcement?.strength === "confirmed" ? [60, r.announcement.reason] : [40, r.announcement?.reason ?? "announced by what is likely the project's own account"],
     social_reported: [20, `known only from a social-media post${r.socialBasis ? `; ${r.socialBasis}` : ""}`],
     unverified: [10, "no source confirms it"],
   };
