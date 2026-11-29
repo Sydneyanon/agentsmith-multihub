@@ -1,0 +1,1604 @@
+{
+ "label": "real public repository content (scroll-tech/usx-contracts) at commit 9e972566deb59b4d2c499015c2557c5e5f236e3c, served by a local GitHub stand-in because the session proxy blocks api.github.com; the D2 GitHub-tree verification therefore verified against the stand-in, not GitHub itself",
+ "disclosure": "draft migrations 0009_research_memory.sql, 0010_engine_loop.sql applied to this DISPOSABLE database only (created and dropped by the demo); the reproduction steps ran in direct mode in this process on the verified tools image",
+ "preregistration": {
+  "registry_sha256": "da56c71fc8c3a2bbe374ebe43eb5f0625ac5e135922e1775a7d38494bc3c0f68",
+  "digest": "acaf8116451348069f008971974f1d73b80f411584fbe4e1d0cb25e6429dbe97"
+ },
+ "decision_id": "d0f8de7c-bed3-438e-95b9-a72b341554a3",
+ "attempted": [
+  {
+   "hypothesis_id": "2097aa5f-cd46-474e-85c5-d7c6178ef189",
+   "anchor": {
+    "file": "test/mocks/MockScrollValidiumInfra.sol",
+    "contract": "MockL2ERC20GatewayValidium",
+    "function": "withdrawERC20"
+   },
+   "cls": "unchecked-call"
+  },
+  {
+   "hypothesis_id": "4e0a9780-8210-4cc2-819e-8153459a6b83",
+   "anchor": {
+    "file": "src/asset-manager/AssetManager.sol",
+    "contract": "AssetManager",
+    "function": "deposit"
+   },
+   "cls": "access-control"
+  },
+  {
+   "hypothesis_id": "53b195c5-c452-49b0-ad24-a61efc5c6b3b",
+   "anchor": {
+    "file": "test/mocks/MockUSXInfra.sol",
+    "contract": "MockUSX",
+    "function": "pause"
+   },
+   "cls": "access-control"
+  },
+  {
+   "hypothesis_id": "5c2756c6-d4b5-469e-8dd6-7e9753e8e4b2",
+   "anchor": {
+    "file": "test/mocks/MockUSXInfra.sol",
+    "contract": "MockUSX",
+    "function": "unpause"
+   },
+   "cls": "access-control"
+  },
+  {
+   "hypothesis_id": "8a00a4cd-4184-4e36-b7f7-46e2cc82aaa8",
+   "anchor": {
+    "file": "test/mocks/MockScrollValidiumInfra.sol",
+    "contract": "MockSwapRouter",
+    "function": "swapToUSDC"
+   },
+   "cls": "unchecked-call"
+  },
+  {
+   "hypothesis_id": "b1c6868b-3038-45ac-8241-27c18ad5baf3",
+   "anchor": {
+    "file": "test/mocks/MockUSXInfra.sol",
+    "contract": "MockUSXSwapRouter",
+    "function": "swapToUSX"
+   },
+   "cls": "unchecked-call"
+  },
+  {
+   "hypothesis_id": "d45036be-a869-4211-850f-d65acbf991e8",
+   "anchor": {
+    "file": "script/DeployScroll.s.sol",
+    "contract": "DeployScroll",
+    "function": "run"
+   },
+   "cls": "access-control"
+  },
+  {
+   "hypothesis_id": "d87d23cf-7585-43f8-8934-0988bcfce4cf",
+   "anchor": {
+    "file": "test/mocks/MockScrollValidiumInfra.sol",
+    "contract": "MockL1ERC20GatewayValidium",
+    "function": "depositERC20"
+   },
+   "cls": "unchecked-call"
+  }
+ ],
+ "not_fitting": [
+  {
+   "hypothesis_id": "0ea1cdd4-3f5e-4e3a-bc46-93d1903c292f",
+   "anchor": {
+    "file": "src/cloak/USXRebalancer.sol",
+    "contract": "USXRebalancer",
+    "function": ""
+   },
+   "class": "missing-zero-check",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "26ef68a2-515a-4b93-a032-370a63e64c0c",
+   "anchor": {
+    "file": "test/asset-manager/AssetManager.t.sol",
+    "contract": "AssetManagerTest",
+    "function": "setUp"
+   },
+   "class": "initializer",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "2c6229db-b964-4c05-87dd-eacddc8a0c3c",
+   "anchor": {
+    "file": "test/mocks/MockScrollValidiumInfra.sol",
+    "contract": "MockL2ERC20GatewayValidium",
+    "function": ""
+   },
+   "class": "missing-zero-check",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "2dadec5b-a602-4694-bd25-31f6b58fadd4",
+   "anchor": {
+    "file": "test/mocks/MockScrollValidiumInfra.sol",
+    "contract": "MockL1ERC20GatewayValidium",
+    "function": ""
+   },
+   "class": "missing-zero-check",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "3b59acf4-badc-4446-ab0d-8684acadfa09",
+   "anchor": {
+    "file": "src/cloak/USXRebalancer.sol",
+    "contract": "USXRebalancer",
+    "function": ""
+   },
+   "class": "missing-zero-check",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "485ffda0-0029-424b-9e13-1fdead2d9157",
+   "anchor": {
+    "file": "src/mocks/MockAssetManager.sol",
+    "contract": "MockAssetManager",
+    "function": "deposit"
+   },
+   "class": "reentrancy",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "48961e9e-4275-4eea-8dc0-581c509f141d",
+   "anchor": {
+    "file": "src/misc/ERC20Relayer.sol",
+    "contract": "ERC20Relayer",
+    "function": ""
+   },
+   "class": "missing-zero-check",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "4e52b394-9e9f-4b7a-b6ed-5568cb500965",
+   "anchor": {
+    "file": "src/mocks/MockAssetManager.sol",
+    "contract": "MockAssetManager",
+    "function": "withdraw"
+   },
+   "class": "reentrancy",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "52613e18-4f87-44cf-a463-70cbd03df59c",
+   "anchor": {
+    "file": "src/cloak/PrivateGatewayCloak.sol",
+    "contract": "PrivateGatewayCloak",
+    "function": ""
+   },
+   "class": "missing-zero-check",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "5945a445-8f3d-4e11-90f1-290cf51243ac",
+   "anchor": {
+    "file": "src/cloak/PrivateGatewayScroll.sol",
+    "contract": "PrivateGatewayScroll",
+    "function": ""
+   },
+   "class": "missing-zero-check",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "5eed6736-abb6-4177-b710-01bf295e02fd",
+   "anchor": {
+    "file": "src/mocks/MockAssetManager.sol",
+    "contract": "MockAssetManager",
+    "function": "deposit"
+   },
+   "class": "reentrancy",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "5fc9b4ce-53a6-4638-a752-81e2bf6a832d",
+   "anchor": {
+    "file": "src/cloak/PrivateGatewayCloak.sol",
+    "contract": "PrivateGatewayCloak",
+    "function": ""
+   },
+   "class": "missing-zero-check",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "6718d40c-418b-4430-8830-777eed16d6b1",
+   "anchor": {
+    "file": "test/mocks/MockScrollValidiumInfra.sol",
+    "contract": "MockScrollMessengerValidium",
+    "function": ""
+   },
+   "class": "missing-zero-check",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "672dcb4c-b18d-47f2-a4ff-20ba30a9fccd",
+   "anchor": {
+    "file": "src/misc/ERC20Relayer.sol",
+    "contract": "ERC20Relayer",
+    "function": "bridge"
+   },
+   "class": "reentrancy",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "6e168b1b-00c1-481c-86f3-63daf681080b",
+   "anchor": {
+    "file": "src/cloak/IL2ERC20GatewayValidium.sol",
+    "contract": "IL2ERC20GatewayValidium",
+    "function": "withdrawERC20"
+   },
+   "class": "locked-ether",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "7bc5e246-582e-427d-8e02-a7bd22536fb2",
+   "anchor": {
+    "file": "src/facets/AssetManagerAllocatorFacet.sol",
+    "contract": "AssetManagerAllocatorFacet",
+    "function": "setAssetManager"
+   },
+   "class": "reentrancy",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "7c91ec97-bb77-4f47-a1a6-257f38772274",
+   "anchor": {
+    "file": "src/mocks/MockAssetManager.sol",
+    "contract": "MockAssetManager",
+    "function": "withdraw"
+   },
+   "class": "reentrancy",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "85fa2857-d9ab-4a91-a0bb-ef7bd3cf2188",
+   "anchor": {
+    "file": "src/StakedUSX.sol",
+    "contract": "StakedUSX",
+    "function": "_deposit"
+   },
+   "class": "strict-equality",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "884c41c3-996b-4596-8aff-384f6318ed9b",
+   "anchor": {
+    "file": "src/misc/ERC20Relayer.sol",
+    "contract": "ERC20Relayer",
+    "function": ""
+   },
+   "class": "missing-zero-check",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "8ad77cc1-85bd-4e0f-89db-71168ef6a6a3",
+   "anchor": {
+    "file": "src/facets/RewardDistributorFacet.sol",
+    "contract": "RewardDistributorFacet",
+    "function": "_distributeRewards"
+   },
+   "class": "reentrancy",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "8db65f97-c820-4552-a11d-f4934f80ed44",
+   "anchor": {
+    "file": "test/mocks/MockScrollValidiumInfra.sol",
+    "contract": "MockSwapRouter",
+    "function": "swapToUSDC"
+   },
+   "class": "locked-ether",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "9195e079-8f05-48c8-9a72-06f52512da39",
+   "anchor": {
+    "file": "src/cloak/PrivateGatewayScroll.sol",
+    "contract": "PrivateGatewayScroll",
+    "function": ""
+   },
+   "class": "missing-zero-check",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "9ac8ee62-c75e-4987-a9ca-30fc8cdd956f",
+   "anchor": {
+    "file": "src/cloak/PrivateGatewayScroll.sol",
+    "contract": "PrivateGatewayScroll",
+    "function": ""
+   },
+   "class": "missing-zero-check",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "9b2af6c6-cf8a-442d-a42c-7e5c3990d888",
+   "anchor": {
+    "file": "src/cloak/PrivateGatewayCloak.sol",
+    "contract": "PrivateGatewayCloak",
+    "function": ""
+   },
+   "class": "missing-zero-check",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "a511f07d-f481-4fbe-8587-d5bb4d398b74",
+   "anchor": {
+    "file": "script/DeployHelper.s.sol",
+    "contract": "DeployHelper",
+    "function": "initialize"
+   },
+   "class": "initializer",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "a7eb280e-612b-420a-a913-7384bf1a7f49",
+   "anchor": {
+    "file": "test/cloak/PrivateGatewayScroll.t.sol",
+    "contract": "PrivateGatewayScrollTest",
+    "function": "setUp"
+   },
+   "class": "initializer",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "ae4fc434-a43b-46dd-b037-a5812f1b41d6",
+   "anchor": {
+    "file": "src/cloak/PrivateGatewayCloak.sol",
+    "contract": "PrivateGatewayCloak",
+    "function": "rebalance"
+   },
+   "class": "strict-equality",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "b35e2b53-8107-477b-a9b9-f4933efc2b55",
+   "anchor": {
+    "file": "src/cloak/USXRebalancer.sol",
+    "contract": "USXRebalancer",
+    "function": ""
+   },
+   "class": "missing-zero-check",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "bb025daa-39d3-413d-b9bd-969adeb7e3d8",
+   "anchor": {
+    "file": "test/mocks/MockScrollValidiumInfra.sol",
+    "contract": "MockL2ERC20GatewayValidium",
+    "function": ""
+   },
+   "class": "missing-zero-check",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "cc7c3431-cfb8-47ba-94a1-bd546e5f42c0",
+   "anchor": {
+    "file": "src/cloak/IScrollMessengerValidium.sol",
+    "contract": "IScrollMessengerValidium",
+    "function": "sendMessage"
+   },
+   "class": "locked-ether",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "cedf925c-be7e-4074-8540-abc18210190b",
+   "anchor": {
+    "file": "src/cloak/PrivateGatewayScroll.sol",
+    "contract": "PrivateGatewayScroll",
+    "function": ""
+   },
+   "class": "missing-zero-check",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "d4d11621-ca46-4a38-97ef-60cbaa6f0502",
+   "anchor": {
+    "file": "src/asset-manager/AssetManager.sol",
+    "contract": "AssetManager",
+    "function": ""
+   },
+   "class": "missing-zero-check",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "d5baabda-b451-473d-9a22-a878b6cc8ed9",
+   "anchor": {
+    "file": "script/DeployScroll.s.sol",
+    "contract": "DeployScroll",
+    "function": "setUp"
+   },
+   "class": "initializer",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "dc46b1bc-9724-45ca-96f2-ddedaa9023d4",
+   "anchor": {
+    "file": "src/mocks/MockAssetManager.sol",
+    "contract": "MockAssetManager",
+    "function": "withdraw"
+   },
+   "class": "reentrancy",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "dc4bbaaa-1944-4b3d-9071-a4ff832da1eb",
+   "anchor": {
+    "file": "src/cloak/PrivateGatewayCloak.sol",
+    "contract": "PrivateGatewayCloak",
+    "function": ""
+   },
+   "class": "missing-zero-check",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "e17304e7-a7ae-4268-a3f6-3be93e07ba71",
+   "anchor": {
+    "file": "test/mocks/MockScrollValidiumInfra.sol",
+    "contract": "MockL1ERC20GatewayValidium",
+    "function": ""
+   },
+   "class": "missing-zero-check",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "e36435cb-2977-4e52-af5f-124ce60c1fce",
+   "anchor": {
+    "file": "src/cloak/PrivateGatewayScroll.sol",
+    "contract": "PrivateGatewayScroll",
+    "function": "_transferUSDC"
+   },
+   "class": "reentrancy",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "ec00c94a-a5ad-47da-a916-66cd1a142a43",
+   "anchor": {
+    "file": "test/cloak/PrivateGatewayCloak.t.sol",
+    "contract": "PrivateGatewayCloakTest",
+    "function": "setUp"
+   },
+   "class": "initializer",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "ed5e08b9-c259-4385-887b-0f776d5dc7cc",
+   "anchor": {
+    "file": "test/mocks/MockUSXInfra.sol",
+    "contract": "MockUSXSwapRouter",
+    "function": "swapToUSX"
+   },
+   "class": "locked-ether",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "ef185653-0f44-4202-91e3-f01af3d69edc",
+   "anchor": {
+    "file": "src/cloak/IL1ERC20GatewayValidium.sol",
+    "contract": "IL1ERC20GatewayValidium",
+    "function": "depositERC20"
+   },
+   "class": "locked-ether",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "f0a1a515-55c1-4e76-8b64-f6a48652d1cb",
+   "anchor": {
+    "file": "test/mocks/MockScrollValidiumInfra.sol",
+    "contract": "MockSwapRouterReverting",
+    "function": "swapToUSDC"
+   },
+   "class": "locked-ether",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "f0c1e48b-e77c-4864-96fc-2de8bd5d3bcb",
+   "anchor": {
+    "file": "test/mocks/MockScrollValidiumInfra.sol",
+    "contract": "MockL1ERC20GatewayValidium",
+    "function": "depositERC20"
+   },
+   "class": "reentrancy",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "f8a16be4-90eb-435b-925e-4287f0d63afd",
+   "anchor": {
+    "file": "src/asset-manager/AssetManager.sol",
+    "contract": "AssetManager",
+    "function": ""
+   },
+   "class": "missing-zero-check",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "fc9d4ef6-dbc5-4222-9954-d736c6a32ac7",
+   "anchor": {
+    "file": "src/StakedUSX.sol",
+    "contract": "StakedUSX",
+    "function": ""
+   },
+   "class": "uninitialized-state",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  },
+  {
+   "hypothesis_id": "feec1890-bf79-41f6-b088-0b3cf62d9aa4",
+   "anchor": {
+    "file": "test/mocks/MockScrollValidiumInfra.sol",
+    "contract": "MockL2ERC20GatewayValidium",
+    "function": "withdrawERC20"
+   },
+   "class": "reentrancy",
+   "recorded_as": "no independent validator for this class/shape (no preregistered template for the class)"
+  }
+ ],
+ "author_step": {
+  "tests": [
+   {
+    "code": "unsupported_by_model",
+    "none": true,
+    "claim": "C01",
+    "class": "unchecked-call",
+    "anchor": {
+     "file": "test/mocks/MockScrollValidiumInfra.sol",
+     "contract": "MockL2ERC20GatewayValidium",
+     "function": "withdrawERC20"
+    },
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup",
+    "hypothesis_id": "2097aa5f-cd46-474e-85c5-d7c6178ef189"
+   },
+   {
+    "code": "unsupported_by_model",
+    "none": true,
+    "claim": "C02",
+    "class": "access-control",
+    "anchor": {
+     "file": "src/asset-manager/AssetManager.sol",
+     "contract": "AssetManager",
+     "function": "deposit"
+    },
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup",
+    "hypothesis_id": "4e0a9780-8210-4cc2-819e-8153459a6b83"
+   },
+   {
+    "claim": "C03",
+    "class": "access-control",
+    "tests": [
+     {
+      "path": "test/Repro.t.sol",
+      "blob_sha256": "a1d47c62ef18d1029a46bad30e40c04f66ccb6501bff06c1654a14113acab0a4"
+     }
+    ],
+    "anchor": {
+     "file": "test/mocks/MockUSXInfra.sol",
+     "contract": "MockUSX",
+     "function": "pause"
+    },
+    "intent": "demonstrate",
+    "template": "T-AC-ROLE@1",
+    "facts_used": {
+     "anchor": "pause()",
+     "probes": [
+      "claimUSDC()",
+      "unpause()",
+      "updateTotalMatchedWithdrawalAmount()"
+     ],
+     "source": "compiler ABI of the sealed snapshot's file",
+     "compiler": "solc 0.8.30",
+     "cheatcodes": [
+      "deal",
+      "prank",
+      "revertToState",
+      "snapshotState"
+     ],
+     "role_getters": [
+      "governance()"
+     ],
+     "anchor_payable": false,
+     "bytecode_bytes": 5568
+    },
+    "match_test": "test_",
+    "demonstrates": "preregistered T-AC-ROLE@1 (O-PRIV-B@1); outcome by the preregistered derivation, never by this text",
+    "observations": [
+     "deployed",
+     "setupOk",
+     "mech",
+     "state",
+     "priv",
+     "noopPriv",
+     "cprivAnchor",
+     "cprivProbe",
+     "profit"
+    ],
+    "hypothesis_id": "53b195c5-c452-49b0-ad24-a61efc5c6b3b",
+    "target_compile": {
+     "args": [
+      "@openzeppelin/contracts/=lib/openzeppelin-contracts-upgradeable/lib/openzeppelin-contracts/contracts/",
+      "@openzeppelin/contracts-upgradeable/=lib/openzeppelin-contracts-upgradeable/contracts/",
+      "@openzeppelin/contracts-v4/=lib/openzeppelin-contracts-v4/contracts/",
+      "openzeppelin-foundry-upgrades/=lib/openzeppelin-foundry-upgrades/src/",
+      "solidity-bytes-utils/=lib/solidity-bytes-utils/",
+      "@layerzerolabs/oapp-evm/=lib/devtools/packages/oapp-evm/",
+      "@layerzerolabs/oft-evm/=lib/devtools/packages/oft-evm/",
+      "@layerzerolabs/lz-evm-messagelib-v2/=lib/LayerZero-v2/packages/layerzero-v2/evm/messagelib/",
+      "@layerzerolabs/lz-evm-protocol-v2/=lib/LayerZero-v2/packages/layerzero-v2/evm/protocol/",
+      "--combined-json",
+      "abi,bin",
+      "test/mocks/MockUSXInfra.sol"
+     ],
+     "solc": "0.8.30",
+     "exit_code": 0,
+     "solc_sha256": "f3e987dc6ecebd4bd350c48edcbc320b46cf9e3109bd3fc3d88f1acaf4c428f7",
+     "source_sha256": "d7bb9cb4d6212e6f94e4f599ad55a3b5c90bdd30af5e87600d9fedf89eb5aa0e",
+     "stdout_sha256": "1fd8fad8e70ba36d9956da0a001b1ab57f8786f466fa7d2f1d535336279b30c9",
+     "bytecode_sha256": "a5ce17f0bc4b83f8b564eb686e8ab180ad6ba0a104d703338f063f07eb6615ab",
+     "failed_attempts": []
+    }
+   },
+   {
+    "claim": "C04",
+    "class": "access-control",
+    "tests": [
+     {
+      "path": "test/Repro.t.sol",
+      "blob_sha256": "721ef26781c3c0286caafb6ef0e2320fa5e99e531c2faf9b8cc063fb0e77556b"
+     }
+    ],
+    "anchor": {
+     "file": "test/mocks/MockUSXInfra.sol",
+     "contract": "MockUSX",
+     "function": "unpause"
+    },
+    "intent": "demonstrate",
+    "template": "T-AC-ROLE@1",
+    "facts_used": {
+     "anchor": "unpause()",
+     "probes": [
+      "claimUSDC()",
+      "pause()",
+      "updateTotalMatchedWithdrawalAmount()"
+     ],
+     "source": "compiler ABI of the sealed snapshot's file",
+     "compiler": "solc 0.8.30",
+     "cheatcodes": [
+      "deal",
+      "prank",
+      "revertToState",
+      "snapshotState"
+     ],
+     "role_getters": [
+      "governance()"
+     ],
+     "anchor_payable": false,
+     "bytecode_bytes": 5568
+    },
+    "match_test": "test_",
+    "demonstrates": "preregistered T-AC-ROLE@1 (O-PRIV-B@1); outcome by the preregistered derivation, never by this text",
+    "observations": [
+     "deployed",
+     "setupOk",
+     "mech",
+     "state",
+     "priv",
+     "noopPriv",
+     "cprivAnchor",
+     "cprivProbe",
+     "profit"
+    ],
+    "hypothesis_id": "5c2756c6-d4b5-469e-8dd6-7e9753e8e4b2",
+    "target_compile": {
+     "args": [
+      "@openzeppelin/contracts/=lib/openzeppelin-contracts-upgradeable/lib/openzeppelin-contracts/contracts/",
+      "@openzeppelin/contracts-upgradeable/=lib/openzeppelin-contracts-upgradeable/contracts/",
+      "@openzeppelin/contracts-v4/=lib/openzeppelin-contracts-v4/contracts/",
+      "openzeppelin-foundry-upgrades/=lib/openzeppelin-foundry-upgrades/src/",
+      "solidity-bytes-utils/=lib/solidity-bytes-utils/",
+      "@layerzerolabs/oapp-evm/=lib/devtools/packages/oapp-evm/",
+      "@layerzerolabs/oft-evm/=lib/devtools/packages/oft-evm/",
+      "@layerzerolabs/lz-evm-messagelib-v2/=lib/LayerZero-v2/packages/layerzero-v2/evm/messagelib/",
+      "@layerzerolabs/lz-evm-protocol-v2/=lib/LayerZero-v2/packages/layerzero-v2/evm/protocol/",
+      "--combined-json",
+      "abi,bin",
+      "test/mocks/MockUSXInfra.sol"
+     ],
+     "solc": "0.8.30",
+     "exit_code": 0,
+     "solc_sha256": "f3e987dc6ecebd4bd350c48edcbc320b46cf9e3109bd3fc3d88f1acaf4c428f7",
+     "source_sha256": "d7bb9cb4d6212e6f94e4f599ad55a3b5c90bdd30af5e87600d9fedf89eb5aa0e",
+     "stdout_sha256": "1fd8fad8e70ba36d9956da0a001b1ab57f8786f466fa7d2f1d535336279b30c9",
+     "bytecode_sha256": "a5ce17f0bc4b83f8b564eb686e8ab180ad6ba0a104d703338f063f07eb6615ab",
+     "failed_attempts": []
+    }
+   },
+   {
+    "code": "unsupported_by_model",
+    "none": true,
+    "claim": "C05",
+    "class": "unchecked-call",
+    "anchor": {
+     "file": "test/mocks/MockScrollValidiumInfra.sol",
+     "contract": "MockSwapRouter",
+     "function": "swapToUSDC"
+    },
+    "reason": "the anchor takes parameters or is payable (T-UC-SEND@1 calls no-input, non-payable anchors only)",
+    "hypothesis_id": "8a00a4cd-4184-4e36-b7f7-46e2cc82aaa8"
+   },
+   {
+    "code": "unsupported_by_model",
+    "none": true,
+    "claim": "C06",
+    "class": "unchecked-call",
+    "anchor": {
+     "file": "test/mocks/MockUSXInfra.sol",
+     "contract": "MockUSXSwapRouter",
+     "function": "swapToUSX"
+    },
+    "reason": "the anchor takes parameters or is payable (T-UC-SEND@1 calls no-input, non-payable anchors only)",
+    "hypothesis_id": "b1c6868b-3038-45ac-8241-27c18ad5baf3"
+   },
+   {
+    "code": "old_solidity_not_compiled",
+    "none": true,
+    "claim": "C07",
+    "reason": "no pinned solc the pragma allows compiled script/DeployScroll.s.sol",
+    "hypothesis_id": "d45036be-a869-4211-850f-d65acbf991e8",
+    "failed_attempts": [
+     {
+      "solc": "0.8.30",
+      "detail": "Error: Source \"forge-std/Script.sol\" not found: File not found. Searched the following locations: \"\"."
+     }
+    ]
+   },
+   {
+    "code": "unsupported_by_model",
+    "none": true,
+    "claim": "C08",
+    "class": "unchecked-call",
+    "anchor": {
+     "file": "test/mocks/MockScrollValidiumInfra.sol",
+     "contract": "MockL1ERC20GatewayValidium",
+     "function": "depositERC20"
+    },
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup",
+    "hypothesis_id": "d87d23cf-7585-43f8-8934-0988bcfce4cf"
+   }
+  ],
+  "author": {
+   "id": "template-reproducer",
+   "reads": "anchor (file, contract, function name), class, and the compiler's ABI and bytecode; never claim, rationale, spans, lines, evaluations, reviews or detector text",
+   "method": "preregistered-templates-over-compiler-abi",
+   "runtime": "in_process (deterministic)",
+   "version": "1+oracle-da56c71fc8c3",
+   "analysis_family": "template-rules",
+   "registry_sha256": "da56c71fc8c3a2bbe374ebe43eb5f0625ac5e135922e1775a7d38494bc3c0f68",
+   "preregistration_digest": "acaf8116451348069f008971974f1d73b80f411584fbe4e1d0cb25e6429dbe97"
+  },
+  "status": "tests_recorded",
+  "wall_ms": 4827,
+  "snapshot_id": "d1c52199-3272-43ff-a2d5-159811ec69bb",
+  "manifest_sha256": "03e45e4196d51da853db0d839b631ec92b44476530cc9bbdfb0e5818e2593dee"
+ },
+ "validate_step": {
+  "status": "validated",
+  "results": [
+   {
+    "code": "unsupported_by_model",
+    "claim": "C01",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "2678ee58-db91-4d55-8beb-90e1e2747cac",
+    "hypothesis_id": "2097aa5f-cd46-474e-85c5-d7c6178ef189"
+   },
+   {
+    "code": "unsupported_by_model",
+    "claim": "C02",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "22461f5e-d0f0-44f9-9cf4-9c7f6b41cc76",
+    "hypothesis_id": "4e0a9780-8210-4cc2-819e-8153459a6b83"
+   },
+   {
+    "code": "consequence_not_demonstrated",
+    "tool": {
+     "name": "forge",
+     "results": [
+      [
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_cprivAnchor_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_cprivAnchor_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_cprivProbe_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_cprivProbe_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_deployed_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_deployed_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_mech_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_mech_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_noopPriv_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_noopPriv_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_priv_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_priv_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_profit_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_profit_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_setupOk_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_setupOk_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_state_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_state_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       }
+      ],
+      [
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_cprivAnchor_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_cprivAnchor_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_cprivProbe_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_cprivProbe_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_deployed_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_deployed_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_mech_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_mech_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_noopPriv_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_noopPriv_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_priv_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_priv_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_profit_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_profit_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_setupOk_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_setupOk_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_state_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_state_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       }
+      ]
+     ],
+     "version": "1.5.1",
+     "manifest": [
+      {
+       "kind": "file",
+       "name": "forge",
+       "sha256": "a39fc1913b53dde6a35b603756f65d799e13817ef694107ec0d3704c20435cce",
+       "version": "1.5.1",
+       "checksum_source": "trust-on-first-use"
+      },
+      {
+       "kind": "file",
+       "name": "solc",
+       "sha256": "9a0fb7e0db2c0641dbae1c5cc645dc686820c83af516226abb1c0a2f76636f25",
+       "version": "0.8.28",
+       "checksum_source": "published"
+      },
+      {
+       "kind": "tree",
+       "name": "forge-std",
+       "sha256": "821f22857b6df4d4f8348d29d13d9284ffe2b31a53c6a166471bb3bd164c7bfa",
+       "version": "1.9.7",
+       "checksum_source": "published"
+      }
+     ],
+     "verified": true,
+     "exit_codes": [
+      1,
+      1
+     ],
+     "durations_ms": [
+      1380,
+      1414
+     ],
+     "stderr_tails": [
+      "",
+      ""
+     ],
+     "raw_output_blobs": [
+      "2f64f6889797ea69f2d755f501c09fa4f8487aa2dca566f21ab750004a7fde88",
+      "70e2a77a54c3c70cc68131f5f0e3882e6a3a37e0a3be9d004f2b16798f3179cf"
+     ],
+     "raw_output_sha256": [
+      "2f64f6889797ea69f2d755f501c09fa4f8487aa2dca566f21ab750004a7fde88",
+      "70e2a77a54c3c70cc68131f5f0e3882e6a3a37e0a3be9d004f2b16798f3179cf"
+     ]
+    },
+    "claim": "C03",
+    "oracle": "O-PRIV-B@1",
+    "outcome": "weakens",
+    "controls": [
+     "C-NOOP",
+     "C-PRIV"
+    ],
+    "template": "T-AC-ROLE@1",
+    "effect_tier": "state_change",
+    "observations": {
+     "mech": true,
+     "priv": false,
+     "state": false,
+     "profit": false,
+     "setupOk": true,
+     "deployed": true,
+     "noopPriv": false,
+     "cprivProbe": false,
+     "cprivAnchor": true
+    },
+    "evaluation_id": "37257746-a040-49c5-a3e7-a34cee5fec34",
+    "hypothesis_id": "53b195c5-c452-49b0-ad24-a61efc5c6b3b",
+    "target_compile": {
+     "args": [
+      "@openzeppelin/contracts/=lib/openzeppelin-contracts-upgradeable/lib/openzeppelin-contracts/contracts/",
+      "@openzeppelin/contracts-upgradeable/=lib/openzeppelin-contracts-upgradeable/contracts/",
+      "@openzeppelin/contracts-v4/=lib/openzeppelin-contracts-v4/contracts/",
+      "openzeppelin-foundry-upgrades/=lib/openzeppelin-foundry-upgrades/src/",
+      "solidity-bytes-utils/=lib/solidity-bytes-utils/",
+      "@layerzerolabs/oapp-evm/=lib/devtools/packages/oapp-evm/",
+      "@layerzerolabs/oft-evm/=lib/devtools/packages/oft-evm/",
+      "@layerzerolabs/lz-evm-messagelib-v2/=lib/LayerZero-v2/packages/layerzero-v2/evm/messagelib/",
+      "@layerzerolabs/lz-evm-protocol-v2/=lib/LayerZero-v2/packages/layerzero-v2/evm/protocol/",
+      "--combined-json",
+      "abi,bin",
+      "test/mocks/MockUSXInfra.sol"
+     ],
+     "solc": "0.8.30",
+     "exit_code": 0,
+     "solc_sha256": "f3e987dc6ecebd4bd350c48edcbc320b46cf9e3109bd3fc3d88f1acaf4c428f7",
+     "source_sha256": "d7bb9cb4d6212e6f94e4f599ad55a3b5c90bdd30af5e87600d9fedf89eb5aa0e",
+     "stdout_sha256": "1fd8fad8e70ba36d9956da0a001b1ab57f8786f466fa7d2f1d535336279b30c9",
+     "bytecode_sha256": "a5ce17f0bc4b83f8b564eb686e8ab180ad6ba0a104d703338f063f07eb6615ab",
+     "failed_attempts": []
+    }
+   },
+   {
+    "code": "consequence_not_demonstrated",
+    "tool": {
+     "name": "forge",
+     "results": [
+      [
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_cprivAnchor_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_cprivAnchor_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_cprivProbe_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_cprivProbe_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_deployed_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_deployed_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_mech_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_mech_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_noopPriv_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_noopPriv_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_priv_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_priv_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_profit_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_profit_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_setupOk_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_setupOk_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_state_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_state_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       }
+      ],
+      [
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_cprivAnchor_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_cprivAnchor_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_cprivProbe_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_cprivProbe_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_deployed_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_deployed_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_mech_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_mech_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_noopPriv_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_noopPriv_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_priv_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_priv_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_profit_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_profit_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_setupOk_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_setupOk_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_state_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_state_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       }
+      ]
+     ],
+     "version": "1.5.1",
+     "manifest": [
+      {
+       "kind": "file",
+       "name": "forge",
+       "sha256": "a39fc1913b53dde6a35b603756f65d799e13817ef694107ec0d3704c20435cce",
+       "version": "1.5.1",
+       "checksum_source": "trust-on-first-use"
+      },
+      {
+       "kind": "file",
+       "name": "solc",
+       "sha256": "9a0fb7e0db2c0641dbae1c5cc645dc686820c83af516226abb1c0a2f76636f25",
+       "version": "0.8.28",
+       "checksum_source": "published"
+      },
+      {
+       "kind": "tree",
+       "name": "forge-std",
+       "sha256": "821f22857b6df4d4f8348d29d13d9284ffe2b31a53c6a166471bb3bd164c7bfa",
+       "version": "1.9.7",
+       "checksum_source": "published"
+      }
+     ],
+     "verified": true,
+     "exit_codes": [
+      1,
+      1
+     ],
+     "durations_ms": [
+      1360,
+      1377
+     ],
+     "stderr_tails": [
+      "",
+      ""
+     ],
+     "raw_output_blobs": [
+      "5c5def2bca75a3e0c7a1f79a65f2c65b7f649dda121baa85e4a435b2254f1441",
+      "e71be3e94ecfade464e3fc1b7294961fbd61290db19dd7e600ca04361d901602"
+     ],
+     "raw_output_sha256": [
+      "5c5def2bca75a3e0c7a1f79a65f2c65b7f649dda121baa85e4a435b2254f1441",
+      "e71be3e94ecfade464e3fc1b7294961fbd61290db19dd7e600ca04361d901602"
+     ]
+    },
+    "claim": "C04",
+    "oracle": "O-PRIV-B@1",
+    "outcome": "weakens",
+    "controls": [
+     "C-NOOP",
+     "C-PRIV"
+    ],
+    "template": "T-AC-ROLE@1",
+    "effect_tier": "state_change",
+    "observations": {
+     "mech": true,
+     "priv": false,
+     "state": false,
+     "profit": false,
+     "setupOk": true,
+     "deployed": true,
+     "noopPriv": false,
+     "cprivProbe": false,
+     "cprivAnchor": true
+    },
+    "evaluation_id": "e010073e-2aa3-453f-a4cf-9e3225648e26",
+    "hypothesis_id": "5c2756c6-d4b5-469e-8dd6-7e9753e8e4b2",
+    "target_compile": {
+     "args": [
+      "@openzeppelin/contracts/=lib/openzeppelin-contracts-upgradeable/lib/openzeppelin-contracts/contracts/",
+      "@openzeppelin/contracts-upgradeable/=lib/openzeppelin-contracts-upgradeable/contracts/",
+      "@openzeppelin/contracts-v4/=lib/openzeppelin-contracts-v4/contracts/",
+      "openzeppelin-foundry-upgrades/=lib/openzeppelin-foundry-upgrades/src/",
+      "solidity-bytes-utils/=lib/solidity-bytes-utils/",
+      "@layerzerolabs/oapp-evm/=lib/devtools/packages/oapp-evm/",
+      "@layerzerolabs/oft-evm/=lib/devtools/packages/oft-evm/",
+      "@layerzerolabs/lz-evm-messagelib-v2/=lib/LayerZero-v2/packages/layerzero-v2/evm/messagelib/",
+      "@layerzerolabs/lz-evm-protocol-v2/=lib/LayerZero-v2/packages/layerzero-v2/evm/protocol/",
+      "--combined-json",
+      "abi,bin",
+      "test/mocks/MockUSXInfra.sol"
+     ],
+     "solc": "0.8.30",
+     "exit_code": 0,
+     "solc_sha256": "f3e987dc6ecebd4bd350c48edcbc320b46cf9e3109bd3fc3d88f1acaf4c428f7",
+     "source_sha256": "d7bb9cb4d6212e6f94e4f599ad55a3b5c90bdd30af5e87600d9fedf89eb5aa0e",
+     "stdout_sha256": "1fd8fad8e70ba36d9956da0a001b1ab57f8786f466fa7d2f1d535336279b30c9",
+     "bytecode_sha256": "a5ce17f0bc4b83f8b564eb686e8ab180ad6ba0a104d703338f063f07eb6615ab",
+     "failed_attempts": []
+    }
+   },
+   {
+    "code": "unsupported_by_model",
+    "claim": "C05",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "c560d776-88de-47d6-af16-318955148528",
+    "hypothesis_id": "8a00a4cd-4184-4e36-b7f7-46e2cc82aaa8"
+   },
+   {
+    "code": "unsupported_by_model",
+    "claim": "C06",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "9403ef7e-bf1b-4f8c-9399-05a700cff0ec",
+    "hypothesis_id": "b1c6868b-3038-45ac-8241-27c18ad5baf3"
+   },
+   {
+    "code": "old_solidity_not_compiled",
+    "claim": "C07",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "cf807c52-1b67-428d-ae7f-1533c711760a",
+    "hypothesis_id": "d45036be-a869-4211-850f-d65acbf991e8"
+   },
+   {
+    "code": "unsupported_by_model",
+    "claim": "C08",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "3721a241-0a60-4661-a928-009668d3c965",
+    "hypothesis_id": "d87d23cf-7585-43f8-8934-0988bcfce4cf"
+   }
+  ],
+  "wall_ms": 6030,
+  "evaluator": {
+   "id": "foundry-forge",
+   "version": "1.5.1+oracle-da56c71fc8c3",
+   "analysis_family": "evm-execution"
+  },
+  "snapshot_id": "d1c52199-3272-43ff-a2d5-159811ec69bb",
+  "manifest_sha256": "03e45e4196d51da853db0d839b631ec92b44476530cc9bbdfb0e5818e2593dee",
+  "registry_sha256": "da56c71fc8c3a2bbe374ebe43eb5f0625ac5e135922e1775a7d38494bc3c0f68"
+ },
+ "independence": {
+  "evaluation_independence": [
+   {
+    "evaluation_id": "d97386b9-4f7d-4978-b371-5a9f1762e043",
+    "hypothesis_id": "2097aa5f-cd46-474e-85c5-d7c6178ef189",
+    "evaluator_id": "execution-challenge-unchecked-call",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "slither",
+    "generator_family": "slither-ir",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "2678ee58-db91-4d55-8beb-90e1e2747cac",
+    "hypothesis_id": "2097aa5f-cd46-474e-85c5-d7c6178ef189",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "slither",
+    "generator_family": "slither-ir",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "bdc0dde3-e5d4-4edc-8b62-d00cefb24885",
+    "hypothesis_id": "4e0a9780-8210-4cc2-819e-8153459a6b83",
+    "evaluator_id": "execution-challenge-access-control",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "slither",
+    "generator_family": "slither-ir",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "22461f5e-d0f0-44f9-9cf4-9c7f6b41cc76",
+    "hypothesis_id": "4e0a9780-8210-4cc2-819e-8153459a6b83",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "slither",
+    "generator_family": "slither-ir",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "f5c0b0b7-d316-4538-a4cb-638991edeb46",
+    "hypothesis_id": "53b195c5-c452-49b0-ad24-a61efc5c6b3b",
+    "evaluator_id": "execution-challenge-access-control",
+    "outcome": "supports",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "same_family"
+   },
+   {
+    "evaluation_id": "37257746-a040-49c5-a3e7-a34cee5fec34",
+    "hypothesis_id": "53b195c5-c452-49b0-ad24-a61efc5c6b3b",
+    "evaluator_id": "foundry-forge",
+    "outcome": "weakens",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "bb5f2e3a-c68e-4dba-bd62-85f86fb7c445",
+    "hypothesis_id": "5c2756c6-d4b5-469e-8dd6-7e9753e8e4b2",
+    "evaluator_id": "execution-challenge-access-control",
+    "outcome": "supports",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "same_family"
+   },
+   {
+    "evaluation_id": "e010073e-2aa3-453f-a4cf-9e3225648e26",
+    "hypothesis_id": "5c2756c6-d4b5-469e-8dd6-7e9753e8e4b2",
+    "evaluator_id": "foundry-forge",
+    "outcome": "weakens",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "fc2c567b-cdb6-4be5-ae5d-7a79b3b9e6de",
+    "hypothesis_id": "8a00a4cd-4184-4e36-b7f7-46e2cc82aaa8",
+    "evaluator_id": "execution-challenge-unchecked-call",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "slither",
+    "generator_family": "slither-ir",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "c560d776-88de-47d6-af16-318955148528",
+    "hypothesis_id": "8a00a4cd-4184-4e36-b7f7-46e2cc82aaa8",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "slither",
+    "generator_family": "slither-ir",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "7f58d7b0-b022-46e0-b659-08c4b6acfeec",
+    "hypothesis_id": "b1c6868b-3038-45ac-8241-27c18ad5baf3",
+    "evaluator_id": "execution-challenge-unchecked-call",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "slither",
+    "generator_family": "slither-ir",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "9403ef7e-bf1b-4f8c-9399-05a700cff0ec",
+    "hypothesis_id": "b1c6868b-3038-45ac-8241-27c18ad5baf3",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "slither",
+    "generator_family": "slither-ir",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "30077a6c-5f46-4768-b3e6-ecc54d9bae70",
+    "hypothesis_id": "d45036be-a869-4211-850f-d65acbf991e8",
+    "evaluator_id": "execution-challenge-access-control",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "same_family"
+   },
+   {
+    "evaluation_id": "cf807c52-1b67-428d-ae7f-1533c711760a",
+    "hypothesis_id": "d45036be-a869-4211-850f-d65acbf991e8",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "bd24175c-1c8a-4640-828b-50c9fa935ee4",
+    "hypothesis_id": "d87d23cf-7585-43f8-8934-0988bcfce4cf",
+    "evaluator_id": "execution-challenge-unchecked-call",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "slither",
+    "generator_family": "slither-ir",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "3721a241-0a60-4661-a928-009668d3c965",
+    "hypothesis_id": "d87d23cf-7585-43f8-8934-0988bcfce4cf",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "slither",
+    "generator_family": "slither-ir",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   }
+  ]
+ },
+ "wall_ms": 10969
+}
