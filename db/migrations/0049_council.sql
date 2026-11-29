@@ -1,8 +1,7 @@
--- DRAFT 0049 (Council): the private hub chat where the owner talks to Claude, Grok and GPT and the three refine the owner's ideas.
--- Number 0049 is the one docs/architecture/grok-lessons-proposal.md §4.10 reserves for the private hub chat. Never in db/migrations:
--- the runner cannot apply it, the release image does not ship it, and it is applied to THROWAWAY databases only
--- (apps/api/src/integration/drafts.ts applyCouncilDraft). Rollback: 0049_council.rollback.sql (same directory). Requires nothing but
--- PostgreSQL >= 13 (gen_random_uuid, sha256): it references no existing table, so applying or rolling it back touches no other record.
+-- 0049 (Council): the private hub chat where the owner talks to Claude, Grok and GPT and the three refine the owner's ideas.
+-- Promoted from db/drafts/council on 2026-11-29 (owner-approved deploy). Number 0049 is the one docs/architecture/grok-lessons-proposal.md
+-- §4.10 reserves for the private hub chat (0018-0048 stay reserved for other drafts). Rollback: db/rollbacks/0049_council.rollback.sql.
+-- Requires nothing but PostgreSQL >= 13 (gen_random_uuid, sha256): it references no existing table, so applying or rolling it back touches no other record.
 --
 -- TALK ONLY. Nothing in the system reads these tables except the Council module (apps/api/src/council/**): no engine, tier rule,
 -- evidence rule, approval or metric. A message is untrusted text; it is never interpreted as a command.

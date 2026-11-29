@@ -7,19 +7,19 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { buildApp } from "../app.js";
 import { AuthFailureLimiter } from "../auth.js";
 import { sha256Hex } from "../council/rules.js";
-import { COUNCIL_DRAFT, applyCouncilDraft } from "./drafts.js";
+import { COUNCIL_MIGRATION, applyCouncilDraft } from "./drafts.js";
 import { runCouncil } from "../../../../scripts/council.js";
 import { migratedTestDatabase, REPO_ROOT, skipIntegration, type TestDatabase } from "./harness.js";
 
 /**
- * The Council (draft 0049) over real Postgres, as owner and (TEST_RUNTIME_ROLE=1) as the restricted runtime role. SYNTHETIC threads
+ * The Council (migration 0049) over real Postgres, as owner and (TEST_RUNTIME_ROLE=1) as the restricted runtime role. SYNTHETIC threads
  * only. Covers: append-only guards, seq and hash chain, size limits, every responder rule positive and negative (incl. the 3-message
  * and 8-exchange limits and the summary requirement), both kill switches, participant-token scope and life cycle, talk-only proofs,
  * owner relays, privacy, untrusted content stored verbatim, refusal logging, rate limits, and the exact rollback.
  */
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 120_000 });
 const TOKEN = randomBytes(36).toString("base64url");
-const sql = (f: string) => readFileSync(join(REPO_ROOT, "db", "drafts", COUNCIL_DRAFT.dir, f), "utf8");
+const sql = (f: string) => readFileSync(join(REPO_ROOT, f), "utf8");
 
 async function fingerprint(pool: pg.Pool): Promise<string> {
   const q = async (text: string) => JSON.stringify((await pool.query(text)).rows);
@@ -33,7 +33,7 @@ async function fingerprint(pool: pg.Pool): Promise<string> {
   ].join("\n");
 }
 
-describe.skipIf(skipIntegration)("Council draft 0049: install state and exact rollback", () => {
+describe.skipIf(skipIntegration)("Council migration 0049: install state and exact rollback", () => {
   let db: TestDatabase; let app: FastifyInstance;
   beforeAll(async () => {
     db = await migratedTestDatabase();
@@ -42,30 +42,34 @@ describe.skipIf(skipIntegration)("Council draft 0049: install state and exact ro
   });
   afterAll(async () => { await app?.close(); await db?.drop(); });
 
-  it("the migration runner never applies the draft; without it the owner routes say not installed", async () => {
+  it("the migration runner applies 0049; rolled back, the owner routes say not installed", async () => {
     const names = (await db.ownerPool.query<{ name: string }>("SELECT name FROM schema_migrations")).rows.map((r) => r.name);
-    expect(names.some((n) => n.startsWith("0049"))).toBe(false);
+    expect(names).toContain("0049_council.sql");
+    const installed = await app.inject({ method: "GET", url: "/v1/council/threads", headers: { authorization: `Bearer ${TOKEN}` } });
+    expect(installed.json()).toEqual({ installed: true, global_kill: false, items: [] });
+    await db.ownerPool.query(sql(COUNCIL_MIGRATION.rollback));
     const list = await app.inject({ method: "GET", url: "/v1/council/threads", headers: { authorization: `Bearer ${TOKEN}` } });
     expect(list.json()).toEqual({ installed: false, global_kill: false, items: [] });
     const create = await app.inject({ method: "POST", url: "/v1/council/threads", headers: { authorization: `Bearer ${TOKEN}`, "content-type": "application/json" }, payload: JSON.stringify({ content: "x" }) });
     expect(create.statusCode).toBe(503); expect(create.json().error).toBe("council_not_installed");
   });
 
-  it("apply then roll back restores the catalog exactly (twice, so the draft is re-appliable)", async () => {
+  it("apply then roll back restores the catalog exactly (twice, so the migration is re-appliable)", async () => {
+    await db.ownerPool.query(sql(COUNCIL_MIGRATION.rollback));
     const before = await fingerprint(db.ownerPool);
     for (let i = 0; i < 2; i += 1) {
-      await db.ownerPool.query(sql(COUNCIL_DRAFT.file));
+      await db.ownerPool.query(sql(COUNCIL_MIGRATION.file));
       expect(await fingerprint(db.ownerPool)).not.toBe(before);
       // with records in it (the rollback drops them with the tables)
       const t = (await db.ownerPool.query("INSERT INTO council_threads (kind, title) VALUES ('chat', 'SYNTHETIC') RETURNING id")).rows[0].id;
       await db.ownerPool.query(`INSERT INTO council_messages (thread_id, author_kind, author_label, relay, content, content_sha256, chain_sha256) VALUES ($1, 'owner', 'owner', 'direct', 'hi', $2, repeat('0', 64))`, [t, sha256Hex("hi")]);
-      await db.ownerPool.query(sql(COUNCIL_DRAFT.rollback));
+      await db.ownerPool.query(sql(COUNCIL_MIGRATION.rollback));
       expect(await fingerprint(db.ownerPool)).toBe(before);
     }
   });
 });
 
-describe.skipIf(skipIntegration)("Council draft 0049: guards, rules, tokens, talk only", () => {
+describe.skipIf(skipIntegration)("Council migration 0049: guards, rules, tokens, talk only", () => {
   let db: TestDatabase; let app: FastifyInstance;
   const owner = (method: "GET" | "POST", url: string, body?: unknown) => app.inject({ method, url, headers: { authorization: `Bearer ${TOKEN}`, ...(body !== undefined ? { "content-type": "application/json" } : {}) }, ...(body !== undefined ? { payload: JSON.stringify(body) } : {}) });
   const as = (token: string, method: "GET" | "POST", url: string, body?: unknown) => app.inject({ method, url, headers: { authorization: `Bearer ${token}`, ...(body !== undefined ? { "content-type": "application/json" } : {}) }, ...(body !== undefined ? { payload: JSON.stringify(body) } : {}) });

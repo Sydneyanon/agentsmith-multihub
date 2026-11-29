@@ -58,17 +58,13 @@ export async function applyConditionValidatorsDraft(db: Pick<TestDatabase, "owne
 }
 
 /**
- * The Council draft (db/drafts/council, 0049): the private hub chat. Needs no other migration or draft (it references no existing
- * table). Applied to THROWAWAY databases only; in restricted mode its overlay (SELECT/INSERT only, SELECT on the view) is granted.
+ * The Council (migration 0049, promoted from db/drafts/council on 2026-11-29): the private hub chat. migratedTestDatabase() applies it
+ * with every other migration and the runtime role receives its grants from db/runtime-grants.json, so this only re-applies it where a
+ * test rolled it back (a no-op while the tables exist). Throwaway databases only.
  */
-export const COUNCIL_DRAFT = { dir: "council", file: "0049_council.sql", rollback: "0049_council.rollback.sql" } as const;
+export const COUNCIL_MIGRATION = { file: "db/migrations/0049_council.sql", rollback: "db/rollbacks/0049_council.rollback.sql" } as const;
 export async function applyCouncilDraft(db: Pick<TestDatabase, "ownerPool" | "runtimeRole">): Promise<void> {
-  const dir = join(REPO_ROOT, "db", "drafts", COUNCIL_DRAFT.dir);
-  await db.ownerPool.query(readFileSync(join(dir, COUNCIL_DRAFT.file), "utf8"));
-  if (!db.runtimeRole) return;
-  const overlay = JSON.parse(readFileSync(join(dir, "runtime-grants.draft.json"), "utf8")) as { tables: Record<string, string[]> };
-  for (const [table, privileges] of Object.entries(overlay.tables)) {
-    if (!privileges.every((p) => p === "SELECT" || p === "INSERT")) throw new Error(`draft overlay grants more than SELECT/INSERT on ${table}`);
-    await db.ownerPool.query(`GRANT ${privileges.join(", ")} ON ${table} TO ${db.runtimeRole}`);
-  }
+  const present = (await db.ownerPool.query<{ t: string | null }>("SELECT to_regclass('public.council_threads')::text AS t")).rows[0]!.t;
+  if (present) return;
+  await db.ownerPool.query(readFileSync(join(REPO_ROOT, COUNCIL_MIGRATION.file), "utf8"));
 }
