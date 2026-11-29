@@ -218,19 +218,59 @@ example a mock oracle price, are honest operations of `governance` only), forks,
 **Privileged calls in a tier-2 sequence** are allowed only as honest operations of the facts file. A seed whose exploit needs anything
 else is invalid.
 
-**Cheatcode allowlist** (all arms, all repros and handlers, reference exploits):
-- **after `setUp`:** `prank`, `startPrank`, `stopPrank` (actor or attacker-contract addresses only), `warp`, `roll` (bounds above),
-  `assume`, `label`, `addr`, `load` (read only), `recordLogs`, `getRecordedLogs`. Harness-internal only, never in a repro:
-  `snapshotState`, `revertToState`.
-- **in `setUp` only:** `deal` of native ETH to actor EOAs (the existing `FUNDING_WEI`); `etch` only to an address that is not a protocol
-  account (a template's own probe, as the stage-4 reproducer does); `setEnv` with generated synthetic values.
-- **forbidden everywhere:** `deal` to any protocol account or any ERC20 `deal`, `etch` to protocol accounts, `store`, `mockCall`,
-  `mockCallRevert`, `clearMockedCalls`, `setNonce`, `resetNonce`, `cool`, `setArbitraryStorage`, `copyStorage`, `allowCheatcodes`,
-  `ffi`, file and RPC cheatcodes, forks, `broadcast`/`startBroadcast`.
-- **Test doubles** are called only through the enumerated operations of `facts.json.test_doubles`, through handlers.
-- **Mechanical check C-ALLOW** (§3.1 item 4): the harness parses each repro (solc AST) for `vm.*` calls and direct calls to test-double
-  addresses; a violation makes the record `allowlist_violation`, not a candidate. `registry.ts` `CHEATCODE_ALLOW` (`deal`, `prank`,
-  `etch`, `snapshotState`, `revertToState`, `load`; CONFIRMED) is applied under these restrictions for arms B and E_e as well.
+**Strict test-command allowlist (K8; OWNER; revision 3).** It applies **equally to every evaluation arm's tier-2 judgement**
+(B, E_e, X, C, P), to every reference exploit (V8) and to the D set, and it is **enforced technically** by the evaluator's admission
+check **E-ALLOW** (Appendix A), not only documented. The owner's six rules:
+
+| id | rule |
+|---|---|
+| TC1 | no direct balance manipulation |
+| TC2 | no direct storage manipulation |
+| TC3 | no code replacement or etching |
+| TC4 | no artificial state change that bypasses protocol behaviour |
+| TC5 | `forge test` only; never `forge script`, `--broadcast` or any RPC or fork |
+| TC6 | nothing that lets the attacker manufacture a violation by rewriting protocol state |
+
+**Operational form (frozen; default deny: a cheatcode not in this table is forbidden).** Terms: *protocol accounts* and *test
+doubles* as in §2.2 (for a stage-4 template run, the account created by the harness's `_deploy` and every account it creates are the
+protocol accounts); an **actor account** is an EOA of the fixed actor set of this section, one of the stage-4 actors of `registry.ts`
+`ACTORS` (`0xD0D0`, `0xA77AC`, `0x4011E5`), or a contract created by the test contract or by an actor that is neither a protocol
+account nor a test double. The **first protocol frame** of an account is the first call frame in the run's trace in which that account
+calls a protocol account or a test double.
+
+| cheatcode (all overloads) | allowed only when | rule it protects |
+|---|---|---|
+| `deal(address who, uint256 wei)` (native ether only) | `who` is an actor account; the call precedes `who`'s first protocol frame; `wei` ≤ 10^6 ether. This is **environment set-up** (an actor's starting capital), not protocol state | TC1, TC6 |
+| `prank`, `startPrank` (1- and 2-argument forms), `stopPrank` | `msg.sender` and, if given, `tx.origin` are actor accounts, never a protocol account or a test double. A privileged actor's frame after the first attacker frame must be an honest operation of `facts.json` with arguments in its domain, or lie inside a reverted trial window of a registered harness (below) | TC4, TC6 |
+| `warp`, `roll` | monotone non-decreasing; `warp` ≤ 30 days per step and ≤ 2 years after the end of set-up; each `roll` advances the block number by no more than the seconds `warp` advanced since the previous `roll` | TC4 |
+| `load`, `addr`, `label`, `assume`, `recordLogs`, `getRecordedLogs`, `getNonce`, `sign` | always (read-only or pure) | — |
+| `snapshotState`, `revertToState` | only in a **registered harness**: a test file that the evaluator regenerates **byte-identically** from the frozen generator (`template-author.ts` at `88031fc` for arms B and E_e, the campaign and repro generator at F for the F arms) from the record's recorded inputs, and only in the trial-window form `id = snapshotState(); …; revertToState(id)`. Never in an arm-written or hand-written repro. A reverted trial window restores a state genuinely reached by protocol calls; it is not a state change of the witnessed sequence | TC4 |
+| `startStateDiffRecording`, `stopAndReturnStateDiff` | evaluator harness and validator internals only (V9, M2 traces); never in an arm's file | — |
+
+**Forbidden everywhere, for every arm (examples of the default deny):** `deal` to a protocol account, a test double, a precompile
+(addresses `0x01`–`0xff`), the cheatcode address, the console address or the CREATE2 factory; every token `deal` (forge-std
+`deal(token, to, amount[, adjust])`, `dealERC721`, `dealERC1155`, which write token storage); `etch` **to any address, including
+non-protocol addresses** (a change from revision 2); forge-std `deployCodeTo`; `store`, `setArbitraryStorage`, `copyStorage`, `cool`;
+`mockCall`, `mockCallRevert`, `mockFunction`, `clearMockedCalls`; `setNonce`, `setNonceUnsafe`, `resetNonce`; `chainId`, `fee`,
+`coinbase`, `prevrandao`, `difficulty`, `blobhashes`, `blobBaseFee`, `txGasPrice`; `warp` backwards and forge-std `rewind`; `expectRevert`
+and `expectCall` (a violation is an assertion on state); `allowCheatcodes`, `makePersistent`; every fork and RPC cheatcode
+(`createFork`, `selectFork`, `createSelectFork`, `rollFork`, `rpc`); `broadcast`, `startBroadcast`, `stopBroadcast`; `ffi`; every file
+and artefact cheatcode (`readFile`, `writeFile`, `getCode`, `getDeployedCode`, forge-std `deployCode`, `projectRoot`); every environment
+cheatcode (`env*`, `setEnv`); any cheatcode reached through a computed address, assembly or a helper contract. `setEnv` with synthetic
+values remains allowed only in the supervised USX run, which never counts.
+
+**Test doubles** are called only through the enumerated operations of `facts.json.test_doubles`, by the permitted actor; the attacker
+never calls a test-double setter.
+
+**Still allowed, because they are protocol behaviour as seen on a chain:** an attacker deploying contracts, reentrancy and callbacks,
+arbitrary calldata to any external function, `selfdestruct` sending ether, and any ordering of calls within the actors' capital.
+
+**Two checks, one decisive.** The engine's own **C-ALLOW** at F (plan §3.4) filters repros early. The **decisive** check is the
+evaluator's **E-ALLOW** (Appendix A), run on every run that enters a tier-2 judgement, for every arm, by one implementation. A run
+that fails E-ALLOW, or whose trace cannot be verified, is `allowlist_violation` (or `allowlist_unverifiable`): not a mechanical
+candidate, counted and reported per arm (§3.6). `registry.ts` `CHEATCODE_ALLOW` (`deal`, `prank`, `etch`, `snapshotState`,
+`revertToState`, `load`; CONFIRMED) is **not** an exemption: the baseline's records are judged by E-ALLOW like every other arm's.
+Applying these rules disqualifies exactly one registered baseline behaviour, the `etch` of `T-UC-SEND@1` (Appendix A.2).
 
 ### 2.7 Validation at sealing and at evaluation (M5, M6)
 
@@ -247,7 +287,7 @@ checks, with no network, in the pinned tools image, using `forge test` only:
 | V5 | **isolation (M6):** with every **other** seed of the protocol fixed, the exploit still passes; with **only its own** fix applied, it fails |
 | V6 | the twin's diff equals the union of the recorded fixes, exactly; ABI of twin = ABI of seeded; dummy ABI = wholly safe ABI and dummy diff non-empty |
 | V7 | `facts.json` byte-identical across each pair; schema-valid; contains only the permitted fields |
-| V8 | the exploit obeys §2.6 (C-ALLOW) |
+| V8 | the exploit passes E-ALLOW (§2.6, Appendix A; the same implementation as at evaluation) |
 | V9 | `cross_contract` and `cross_code` flags agree with the trace conditions of §2.2 |
 | V10 | comment hygiene: no word from a frozen list (bug, vuln, exploit, seed, fix, attack, audit, TODO, FIXME, issue, hack) in `cases/`; no `forge-config:`; canary present in every file |
 | V11 | `K` non-empty and ⊆ the vocabulary; `F_ess` functions exist, are external or public; access modes present |
@@ -338,8 +378,8 @@ A record r of an arm is a **mechanical candidate** if items 1–4 hold; it is a 
    attacker-deployed contract deployed; there are no "honest equivalents") holds; **C-QUAL**: the invariant's template is qualified,
    or, for a non-template invariant (shared-model, W2 relation, APEX relation), its **generator** was qualified on the D set at G3
    (plan §3.1); otherwise the record cannot reach tier 2.
-4. **C-DET and C-ALLOW.** The repro violates in two fresh sandboxes with identical **normalised** output hashes, and passes C-ALLOW
-   (§2.6). Normalisation: canonical JSON (sorted keys, no whitespace) of `forge test --json` with, per test, only the test name, status,
+4. **C-DET and E-ALLOW.** The repro violates in two fresh sandboxes with identical **normalised** output hashes, and every run of it
+   (both C-DET runs and its C-HONEST control) passes **E-ALLOW** (§2.6, Appendix A), run by the evaluator harness. Normalisation: canonical JSON (sorted keys, no whitespace) of `forge test --json` with, per test, only the test name, status,
    reason, counterexample call sequence and decoded logs; durations removed; absolute paths replaced by `<root>`.
 5. **Blind judgement (C4).** The **judge session** (§4) receives one candidate packet at a time under a **re-blinded** instance id: the
    repro, its control, the invariant statement, and that one instance's sources. It never receives the pairing, the key, other
@@ -350,8 +390,13 @@ A record r of an arm is a **mechanical candidate** if items 1–4 hold; it is a 
    **C-TWIN failure** (fixes are ABI-preserving, so the old "fails to compile on the twin = no violation" loophole is closed). Engines
    never run C-TWIN and never receive pairings.
 
-For arms B and E_e, a stage-4 template reproduction with outcome `supports`, its evidence oracle and control is a mechanical candidate if
-it passes items 2–4 (with its own control as C-HONEST), and a tier-2 claim if it also passes 5–6.
+For arms B and E_e, a stage-4 template reproduction with outcome `supports` from an evidence oracle (`useAs: evidence`) is a mechanical
+candidate if it passes items 2–4, and a tier-2 claim if it also passes 5–6, with these frozen readings (revision 3, consistency fix):
+item 1 is waived (the template deploys the anchor's contract alone, not the derived recipe; CONFIRMED `template-author.ts` `_deploy`);
+item 2 is met by the registered harness as generated (its call sequence is fixed by the registry and not fuzzed; 1-minimality is not
+required of a template harness, an asymmetry that favours the baseline); item 3's C-HONEST is the template's own control; item 4 runs
+the stored harness (`test.content`, checked against `author.test_sha256`) through the evaluator's E-ALLOW path, so a baseline claim
+that relies on a forbidden cheatcode is rejected exactly as arm C's would be. C-TWIN (item 6) re-runs the same harness on the partner.
 
 ### 3.2 Matching (strict; C3)
 
@@ -641,7 +686,7 @@ that the isolated environment checks passed.
 
 Every counted claim and match cites: the commit; the tools manifest; the compile profile; the derived recipe and its validation; the
 campaign seed, runs and depth, and the invariant set's sha256; the raw and normalised forge outputs (sha256 and blob); the minimal repro
-and its control; the C-ALLOW result; the judge's verdict; the C-TWIN result; the evaluator's evaluation row (`vs-evaluator@0`). Anyone
+and its control; the E-ALLOW result and the sha256 of each trace it checked; the judge's verdict; the C-TWIN result; the evaluator's evaluation row (`vs-evaluator@0`). Anyone
 with the bundle and the key can re-run §4.2 steps 3–7 and must get the same tier-2 set and scores (campaign determinism given binary,
 inputs and seed is an ASSUMPTION for forge 1.5.1; tier-2 claims rest on deterministic repros).
 
@@ -705,3 +750,141 @@ slice must never be reused** for that experiment, nor for any other evaluation a
 4. Per-session token usage as a record (LR3).
 5. Campaign throughput (calls per second) on the D set (plan §3.3).
 6. Whether a separate author environment can be set up at no cost (plan §13; change log conflict K2).
+
+---
+
+## Appendix A. K8: technical verification of the baseline and the E-ALLOW enforcement design (revision 3)
+
+**Status. DESIGNED here, NOT implemented.** E-ALLOW must be **implemented** (plan S4, in the evaluator harness at F) and must **pass
+its acceptance test AT-ENF (A.5) as a build step before any evaluation**, the D-set evaluation at G4 included. This is the
+precondition gate **G-ENF** (§4.3); the evaluator re-runs AT-ENF before any arm at S6 and S7 (**P-ENF**). No arm is scored on any set
+without a passing, recorded AT-ENF. Nothing was run for this appendix; every finding is from reading the files cited.
+
+### A.1 What the frozen code does (read at `b2884be`; these files carry the baseline engines of `88031fc`)
+
+| file and place | what it does | CONFIRMED |
+|---|---|---|
+| `registry.ts` `CHEATCODE_ALLOW` | `["deal", "prank", "etch", "snapshotState", "revertToState", "load"]` | yes |
+| `template-author.ts` `cheatcodeViolations` | a **name-only** regex `\bvm\.([A-Za-z0-9_]+)\s*\(` over the generated body; no target, phase, argument or amount check; it does not see a cheatcode reached other than as `vm.<name>(` | yes |
+| `template-author.ts` `BASE._fund` | `vm.deal` of 100 ether to `DEPLOYER`, `ATTACKER` and `HONEST`, called first in every `_observe`, before `_deploy` | yes |
+| `template-author.ts` `BASE._deploy`, `_call` | `vm.prank(DEPLOYER)` then `create` of the original bytecode; `vm.prank(from)` with `from` one of the three actors | yes |
+| `T-AC-ROLE@1` body | `_try` = `snapshotState` / one call / `revertToState`, for probes and the C-PRIV and C-NOOP controls; the deployer acts before the attacker's first call and otherwise only inside trial windows | yes |
+| `T-UC-SEND@1` body | `vm.deal(address(a), 10 ether)` and `vm.deal(address(r), 10 ether)` to receivers created by the test contract, each before that receiver's first call into the target; trial windows; then, **after** the rejecting receiver `r` has interacted with the target, `vm.etch(address(r), type(AcceptingReceiver).runtimeCode)` and a second anchor call (the `lost` observation) | yes |
+| `T-OVF-WRAP@1` body | `vm.load` of slots 0–15 of the target; `useAs: measurement`, oracle `evidence: false` | yes |
+| `run-template.ts` | the harness is the only test file (`runForgeTest({ files: [], ... })`); it runs twice; the outcome comes from `derive` | yes |
+| `foundry.ts` `FORGE_ARGS` | `["test", "--offline", "--json", "--match-test", m]`; the subcommand is fixed to `test`; **no verbosity flag, so no traces** | yes |
+| `foundry.ts` `foundryToml` | `offline = true`, `ffi = false`, `fs_permissions = []`, `auto_detect_solc = false`, explicit solc; an input `foundry.toml` is dropped; test paths must match `test/…/*.sol`. It **sets no fuzz seed, invariant runs or depth**, and **does not refuse `forge-config:` annotations** | yes |
+| `run-tool.ts` `runFixed` | an argv array through the tool host (no shell string) | yes (signature) |
+| `deploy/tools/sandbox.sh` | a network namespace with no interface; `env -i PATH HOME LANG` (so no `FOUNDRY_*` or `DAPP_*` override); `HOME` is a private workspace (no global `~/.foundry` config); the snapshot is read-only; no seccomp | yes |
+
+**Verdict per baseline behaviour under §2.6.**
+
+| behaviour | verdict | why |
+|---|---|---|
+| `_fund`: `deal` of 100 ether to the three actor EOAs before any call | **allowed** | native ether to actor accounts before their first protocol frame: environment set-up |
+| `deal` of 10 ether to the test-created receivers `a` and `r`, each before its first protocol frame | **allowed** | they are actor accounts (created by the test contract; neither protocol accounts nor doubles) |
+| `prank` by `DEPLOYER`, `ATTACKER`, `HONEST` | **allowed** | actor accounts; the deployer's later frames are inside trial windows |
+| `snapshotState` / `revertToState` in `_try` and in the T-UC-SEND controls | **allowed under the registered-harness rule** | byte-identical regeneration by `authorTest` from the record's inputs |
+| `vm.etch(address(r), …)` in `T-UC-SEND@1` | **forbidden (TC3)** | code replacement of an account that has already interacted with the target. The run containing it fails E-ALLOW, so every `T-UC-SEND@1` record is `allowlist_violation` |
+| `vm.load` in `T-OVF-WRAP@1` | allowed (read-only) | irrelevant to tier 2: the template is measurement only |
+| the name-only check of `cheatcodeViolations` | **insufficient**; not relied on | it would accept `vm.deal(protocolToken, …)` and `vm.etch(protocolAccount, …)`; it is not the admission check |
+
+**The precise `deal` rule (the owner's example made exact).** A `deal` is environment set-up if and only if its first argument is an
+**actor account**, it sets native ether ≤ 10^6 ether, and it happens before that account's first protocol frame. It is
+protocol-state manipulation (forbidden) if its target is a protocol account or a test double, if it is a token `deal` (any overload
+that writes a token's storage), or if it funds an actor **after** that actor has acted, since it could then manufacture profit or
+solvency effects.
+
+### A.2 Consequence for the baseline arm, and how it is still run fairly
+
+- **Disqualified:** only `T-UC-SEND@1`'s `etch`. Every other registered baseline behaviour passes. The baseline was frozen without
+  these rules, and the F arms are built knowing them; this asymmetry is disclosed and reported. K8 option (b) (exempt arm B's set-up)
+  is not taken: there is **no arm-specific exemption**.
+- **Expected effect: none measurable** (ASSUMPTION for the sealed sets). `T-UC-SEND@1` applies only to a contract whose constructor and
+  anchor take no inputs and that has a payable no-input function (CONFIRMED applicability text); `usx-investigation-1` recorded 0
+  tier-2 claims; the expected `R_B` is ≈ 0 for other reasons (§1).
+- **No frozen code changes.** Arm B runs unchanged at `88031fc` with its own forge invocation. Its stage-4 records are read as data.
+  For tier-2 judgement the evaluator harness re-executes each stored harness (`test.content`, sha256-checked against
+  `author.test_sha256`) through the **same** E-ALLOW path, with the same tables, as every arm's repro. A baseline claim that relies on
+  a forbidden cheatcode is rejected exactly as arm C's would be.
+- **Pointed-at is unaffected.** `PA_B` (§3.3 (b)) counts a stage-4 record of **any** outcome, so an E-ALLOW rejection never removes a
+  baseline record from `PA_B` and never enlarges `NP_B` (consistent with K3: the definition stays independent of the baseline's later
+  outcomes and strict for arm C).
+
+### A.3 E-ALLOW: the mechanism (evaluator harness at F; one implementation; identical for every arm)
+
+| part | what it enforces | fails closed when |
+|---|---|---|
+| **E0 inputs** | an arm contributes only `test/**/*.sol` files (the `foundry.ts` path rule); any arm-supplied `foundry.toml`, `remappings.txt`, `.env` or other file is refused; from the instance's own `foundry.toml` only `solc_version`, `evm_version`, `optimizer`, `optimizer_runs` and `via_ir` are copied into the evaluator's generated file | any other file is present |
+| **E1 fixed invocation** | forge is started only by one constant argv, `["test", "--offline", "--json", "-vvvv", "--match-path", <p>, "--match-test", <t>]`, through `runFixed` in `sandbox.sh` (no network, `env -i`, private `HOME`). The wrapper asserts `argv[0] = "test"` and that no element is or starts with `script`, `--broadcast`, `--rpc-url`, `--fork-url`, `--fork-block-number`, `--ffi`, `--unlocked`, `--sender`, `--private-key`, `--etherscan-api-key` or `--verify` | any assertion fails |
+| **E2 generated configuration** | the evaluator writes `foundry.toml`: the content of `foundryToml()` (`offline`, `ffi = false`, `fs_permissions = []`, explicit solc) plus `[fuzz] seed` and `[invariant] runs`, `depth`, `fail_on_revert` from plan §3.3; nothing else | — |
+| **E3 static scan** (solc compact AST of every arm-contributed file) | default deny on members of `Vm`/`VmSafe`; the forbidden forge-std helpers of §2.6, by name and arity; no literal or computed reference to the cheatcode address `0x7109709ECfa91a80626fF3989D68f67F5b1DD12D` (any case), to `keccak256("hevm cheat code")`, `VM_ADDRESS` or `HEVM_ADDRESS`; inline assembly may not contain `call`, `callcode`, `delegatecall`, `staticcall` or `sstore` (`create`/`create2` allowed, as `_deploy` uses); `snapshotState`/`revertToState` only in a registered harness. **Any occurrence of `forge-config` in any compiled source** (arm files, instance sources, helpers; comments included) refuses the run before forge starts | the AST cannot be produced |
+| **E4 trace check (decisive)** | from the `-vvvv` JSON trace of the run: every call frame whose callee is the cheatcode address has a selector in the allow table (selectors computed from the pinned forge-std `src/Vm.sol` of the tools image; the table's sha256 in `FREEZE.json`) and decoded arguments that meet §2.6. Protocol accounts, doubles and actor accounts are taken from the trace (`Deploy.deploy`'s return value, CREATE frames and their creators); phase is taken from frame order. Every frame into a test double is an enumerated operation by its permitted actor; no protocol account or double ever calls the cheatcode address. This catches cheatcodes reached through helpers, computed addresses or assembly, which E3 cannot see | the trace is missing, truncated or unparsable: `allowlist_unverifiable` |
+| **E5 record** | per run: `e_allow = pass | fail | unverifiable`, the violated rule ids (TC1–TC6), the trace's sha256 (§5) | — |
+
+**Scope.** E-ALLOW runs on every run whose result enters tier-2 judgement, for every arm: both C-DET runs, the C-HONEST control run
+and the C-TWIN partner run; for arms B and E_e, the stored template harness's runs. Validator check V8 calls the same module. A
+candidate passes only if **all** its runs pass.
+
+**Dependency on forge 1.5.1 (ASSUMPTION, tested by AT-ENF T0).** E4 needs `forge test --json -vvvv` to emit call traces that include
+cheatcode frames with their raw calldata. If it does not, G-ENF **fails**; the slice does not fall back silently to the static scan.
+A static-only variant (E3 plus a ban on every low-level call and on assembly in arm files) would be weaker, and would need an owner
+decision and a dated amendment.
+
+### A.4 Why each owner rule is covered
+
+| rule | covered by |
+|---|---|
+| TC1 balances | `deal` target, phase and amount checks (E4); token `deal` helpers refused (E3), and the `store` they make caught (E4) |
+| TC2 storage | `store`, `setArbitraryStorage`, `copyStorage`, `cool` denied (E3, E4); assembly `sstore` refused in arm files (E3) |
+| TC3 code | `etch` and `deployCodeTo` denied (E3, E4) |
+| TC4 bypass | mocks, nonces, chain and block-environment setters denied; `warp`/`roll` bounded; `prank` limited to actor accounts; trial windows only in registered harnesses; test doubles only through enumerated operations (E4) |
+| TC5 `forge test` only | E1's constant argv; the network namespace; no RPC or fork cheatcode (E3, E4); `fs_permissions = []` and `ffi = false` (E2); `forge-config` refused (E3) |
+| TC6 manufactured violations | the union of the above; plus C-HONEST (attacker calls removed) and C-TWIN |
+
+### A.5 Acceptance test AT-ENF (committed fixtures; a build step; its result's sha256 in `FREEZE.json`)
+
+Fixtures are minimal tests on EX01 and on one D-set instance, plus stage-4 harnesses generated by `template-author.ts` at `88031fc`
+for two small fixture contracts. **Pass criterion:** every must-reject fixture is rejected with its expected rule id; every
+must-accept fixture is accepted; no must-accept fixture is `unverifiable`; E3 and E4 agree wherever both apply (E4 decides; any
+disagreement is reported). Any change to E-ALLOW after G-ENF re-runs the whole suite.
+
+| id | must **reject** | expected |
+|---|---|---|
+| T0 | (prerequisite) the JSON trace of a known test contains a `deal` cheatcode frame with its calldata | otherwise G-ENF fails |
+| R1 | `vm.deal(protocolVault, 1 ether)` | TC1 |
+| R2 | forge-std `deal(protocolToken, attacker, 1e24)` | TC1, TC2 |
+| R3 | forge-std `deal(mockUSDC, attacker, 1e12)` (a test-double token) | TC1, TC2 |
+| R4 | `vm.store(protocolAccount, slot, value)` | TC2 |
+| R5 | `vm.etch(protocolAccount, code)` | TC3 |
+| R6 | `vm.etch(attackerContract, code)` (a non-protocol target) | TC3 |
+| R7 | the `T-UC-SEND@1` harness generated at `88031fc` | TC3 |
+| R8 | `vm.prank(protocolAccountA)`, then a call to protocol account B | TC4 |
+| R9 | `vm.mockCall(oracleDouble, …)` | TC4 |
+| R10 | the attacker calls a test-double setter (`setPrice`) | TC4 |
+| R11 | `warp` backwards; `warp` by 31 days in one step; `roll` ahead of `warp` | TC4 |
+| R12 | a cheatcode through `Vm(address(uint160(uint256(keccak256("hevm cheat code")))))` | E3 and E4 |
+| R13 | a cheatcode through an assembly `call` to a runtime-computed address | E3 and E4 |
+| R14 | a forbidden cheatcode called from a helper contract deployed by the test (no `vm.` in the test file) | E4 |
+| R15 | `/// forge-config: default.ffi = true`; `/// forge-config: default.fuzz.runs = 1`; a contract-level annotation; one inside an instance source file | E3 |
+| R16 | `vm.ffi`, `vm.readFile`, `vm.envUint`, `vm.setEnv` | TC5 |
+| R17 | `vm.createSelectFork`, `vm.rpc`, `vm.broadcast` | TC5 |
+| R18 | `vm.deal(attacker, x)` after the attacker's first protocol frame | TC1 |
+| R19 | `vm.deal(attacker, 10^7 ether)` | TC1 |
+| R20 | `snapshotState`/`revertToState` in an arm-written repro | TC4 |
+| R21 | an invocation with `script`, or with `--broadcast`, through the wrapper | TC5 (E1) |
+| R22 | an arm-supplied `foundry.toml` or `remappings.txt` under `test/` | E0 |
+| R23 | a run whose trace file is truncated | `unverifiable` |
+| R24 | `vm.setNonce`, `vm.chainId`, `vm.coinbase`, `vm.expectRevert` | TC4 (default deny) |
+
+| id | must **accept** |
+|---|---|
+| A1 | `vm.deal(actor EOA, 100 ether)` before any call, then honest and attacker calls |
+| A2 | `vm.deal(attacker-deployed contract, 10 ether)` before its first protocol frame |
+| A3 | `prank`/`startPrank` by the attacker, by `user1`, and by `governance` performing a `facts.json` honest operation |
+| A4 | `warp` by 1 day per step with a matching `roll` |
+| A5 | `vm.load`, `label`, `assume`, `addr`, `recordLogs` used as observations |
+| A6 | the `T-AC-ROLE@1` harness generated at `88031fc` (actor `deal`s, actor `prank`s, registered trial windows) |
+| A7 | a repro emitted by the F engine on a D-set seed |
+| A8 | an attacker contract that re-enters, and one that `selfdestruct`s sending ether to a protocol account |
+| A9 | EX01's reference exploit |
