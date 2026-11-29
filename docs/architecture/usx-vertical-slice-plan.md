@@ -1,8 +1,10 @@
 # USX vertical slice: execution-based system understanding, measured against the code-reading engines
 
-> **Status: PLANNING DOCUMENT ONLY (revision 2). Nothing here is built.** No code, schema, migration or benchmark exists for it.
-> Revision 2 applies the owner's decisions on independent review 1; every change is mapped in
-> `docs/research-runs/usx-vertical-slice/CHANGELOG-revision-2.md`. Written on branch `prereg-revision-2` from `c308553`, 2026-11-29
+> **Status: PLANNING DOCUMENT ONLY (revision 3). Nothing here is built.** No code, schema, migration or benchmark exists for it.
+> Revision 2 applied the owner's decisions on independent review 1 (`CHANGELOG-revision-2.md`). Revision 3 applies the owner's decisions
+> on conflicts K1–K9: the strict test-command allowlist enforced by E-ALLOW, the FDP and FPR_ctrl measures, the isolation analysis
+> for a phone-only owner (`docs/research-runs/usx-vertical-slice/ISOLATION-OPTIONS.md`), costs and risks; every change is mapped in
+> `docs/research-runs/usx-vertical-slice/CHANGELOG-revision-3.md`. Written on branch `prereg-revision-3` from `b2884be`, 2026-11-29
 > (first written on `vertical-slice-prereg` from `e9c6b04` = `88031fc` plus the planning documents). It amends
 > [`docs/architecture/system-understanding-plan.md`](system-understanding-plan.md) ("the full plan"). The full plan is **not
 > edited** and stays intact as the future reference. The owner approved **only this vertical slice**. The full plan's remaining
@@ -34,8 +36,9 @@ development looks at it. Discovery is decided only on the sealed sets.
 1. **Reproducible discoveries (A1)**: on S1, arm C's strict seed recall ≥ 50%, cross-contract recall ≥ 50%, and ≥ 1 cross-contract
    seed the baseline did not even point at; on S2, strict recall ≥ 50% (the primary endpoint), ≥ 4 seeds the baseline did not even
    point at, +30 points over the baseline with McNemar p < 0.05, and baseline coverage ≥ 90%; a re-run of one S1 protocol reproduces.
-2. **Clean controls (A2)**: no mechanical tier-2 candidate on any safe control in any arm at F, and arm C's false-positive share ≤ 10%
-   on each set.
+2. **Clean controls (A2)**: no mechanical tier-2 candidate on any safe control in any arm at F (`FPR_ctrl = 0`), and arm C's false
+   discovery proportion `FDP ≤ 10%` on each set (prereg §3.6), all candidates judged under the strict test-command allowlist enforced by
+   E-ALLOW (prereg §2.6, Appendix A).
 3. **A demonstrated combination effect (A3)**: ≥ 2 seeds, pooled over S1 and S2, matched by the combined arm with a recorded chain and
    matched by no single arm **and not by the budget-matched placebo arm**.
 4. **Exact-key reuse verified (A4)**: the second, fresh USX investigation reuses the stored compile profile and recipe, with savings
@@ -96,11 +99,11 @@ The README was corrected in its own commit, `8313e53`, with erratum **E1**. No o
 | | |
 |---|---|
 | reused | `eval/verify-frozen.sh`, `eval/candidates.*` (the regression check only; the held-out corpora are not read); the preregistration pattern of `apps/api/src/engine/weirdness/PREREGISTRATION.md` and `apps/api/src/engine/reproduction/registry.ts` (CONFIRMED) |
-| new | (a) the prereg is frozen by an owner-approved commit; (b) the **baseline commit** `88031fc` and the tools-lock sha256 are recorded; (c) the **author kit** (§13.2): the packaging contract, the facts schema, the threat model, the **bundle validator** (prereg §2.7; it contains no seeds) and the unsealed example protocol **EX01**, proven through acquisition and compile at `88031fc`; (d) the **isolated environment** (§13), set up by the owner and verified; (e) two sealed sets, **S1** and **S2**, each written in the isolated environment by its own author session(s) (at most 3 per set, sequential), validated at sealing, encrypted, with only `COMMITMENT.json` committed (prereg §2.8); (f) the stop-rule and evidence checklist as a committed file |
+| new | (a) the prereg is frozen by an owner-approved commit; (b) the **baseline commit** `88031fc` and the tools-lock sha256 are recorded; (c) the **author kit** (§13.2): the packaging contract, the facts schema, the threat model, the **bundle validator** (prereg §2.7; it contains no seeds) and the unsealed example protocol **EX01**, proven through acquisition and compile at `88031fc`; (d) the **isolated environment** (§13; the option chosen in `ISOLATION-OPTIONS.md`), set up by the owner and verified; (e) two sealed sets, **S1** and **S2**, each written in the isolated environment by its own author session(s) (at most 3 per set, sequential), validated at sealing, encrypted, with only `COMMITMENT.json` committed (prereg §2.8); (f) the stop-rule and evidence checklist as a committed file |
 | migrations | none |
 | tests | `verify-frozen.sh` exits 0; the validator passes on EX01 and rejects three hand-made defective variants of EX01 (an exploit that also passes on the twin, a non-ABI-preserving fix, a comment containing a frozen word); each commitment hash is recomputed by the evaluator; the manifest holds counts only |
-| model and tokens | (a)+(b)+(c)+(f): Opus 5.5, **100–180k**. Isolation checks and audits (G-ISO, G-SEAL, G5): **20–40k**. S1 authoring: Opus 5.5, **350–550k**. S2 authoring: Opus 5.5, **400–650k**. Validation at sealing, both sets: **60–120k** |
-| gate | **G0**: the owner approves both documents; the prereg is frozen. **G-ISO**: the isolated environment exists and checks V-I1, V-I2 and V-I5 (§13.3) pass; no authoring starts before. **G-SEAL**: both bundles exist and are validated; their commitments are committed; keys are with the owner only; the author containers are destroyed; V-I2 is repeated. No development step (S1 onwards) starts before G-SEAL |
+| model and tokens | (a)+(b)+(c)+(f): Opus 5.5, **100–180k**. Isolation set-up, attestations and audits (G-ISO, G-SEAL, G5, before each decryption): **113–256k** under Option B (`ISOLATION-OPTIONS.md`, Costs). S1 authoring: Opus 5.5, **350–550k**. S2 authoring: Opus 5.5, **400–650k**. Validation at sealing, both sets: **60–120k** |
+| gate | **G0**: the owner approves both documents; the prereg is frozen. **G-ISO**: the isolated environment exists and checks V-I0, V-I1, V-I2, V-I5 and V-I6 (§13.3) pass; no authoring starts before. **G-SEAL**: both bundles exist and are validated; their commitments are committed; keys are with the owner only; the author containers are destroyed; V-I2 is repeated. No development step (S1 onwards) starts before G-SEAL |
 
 **Custody of the hidden benchmark** (prereg §2).
 - **The benchmark stays hidden.** Authors receive only the author kit. They never see development code, the template list or the
@@ -157,11 +160,11 @@ Built in two jobs, S3a then S3b, preceded by a **mandatory** template review.
 | | |
 |---|---|
 | reused | the research store and API (`research-state.ts`, `research-api.ts`, `research-port.ts`); lead keys, scheme 2 (`apps/api/src/analysis/solidity/lead-identity.ts`: `leadKey`, `identifyLead`, `relationToInvestigation`); evidence spans; the existing stage order in `scripts/local-research-demo.ts` (`--slither-scan --apex-shadow --dependencies --reproduce --weirdness`); `computeChallenge` (the parser validators); `runTemplateReproduction`; the 0016 self-evaluation trigger |
-| new | (a) **hypothesis → invariant/test candidate**: a frozen mapping table (§4.1); (b) **violation → hypothesis**: the invariant engine writes a tier-1 hypothesis with a lead key and spans; (c) the **linker**, which writes `localises` / `explains` derivations (§4.2); (d) the **ablation arms** and the combined-intelligence scorer (§5), as a deterministic script frozen with the development commit |
+| new | (a) **hypothesis → invariant/test candidate**: a frozen mapping table (§4.1); (b) **violation → hypothesis**: the invariant engine writes a tier-1 hypothesis with a lead key and spans; (c) the **linker**, which writes `localises` / `explains` derivations (§4.2); (d) the **ablation arms** and the combined-intelligence scorer (§5), as a deterministic script frozen with the development commit; (e) **E-ALLOW** in the evaluator harness (prereg §2.6, Appendix A: E0 inputs, E1 fixed argv, E2 generated `foundry.toml`, E3 static AST scan, E4 decisive trace check, E5 record) and the **AT-ENF** fixtures (Appendix A.5) |
 | migrations | none beyond S3 (`hypothesis_derivations`) |
-| tests | on the D set: a Slither hypothesis becomes a targeted campaign, which leads to a replayed violation with a `targeted_by` row; a violation becomes a hypothesis, and the structural/Slither hypotheses on the same function are linked by `localises`; no engine evaluates its own output (the trigger refuses it); the scorer's output on a hand-made fixture of records equals its hand-computed sets |
-| model and tokens | Opus 5.5, **200–350k** |
-| gate | **G4**: the 7-step travel of a hypothesis (full plan §5.2, without the Claude step) runs end to end on the D set, with every record present |
+| tests | on the D set: a Slither hypothesis becomes a targeted campaign, which leads to a replayed violation with a `targeted_by` row; a violation becomes a hypothesis, and the structural/Slither hypotheses on the same function are linked by `localises`; no engine evaluates its own output (the trigger refuses it); the scorer's output on a hand-made fixture of records equals its hand-computed sets; **AT-ENF passes completely** (every must-reject fixture rejected with its rule id, every must-accept fixture accepted, T0 holds), as a build step before any D-set evaluation |
+| model and tokens | Opus 5.5, **260–470k** (of which E-ALLOW and AT-ENF **60–120k**) |
+| gate | **G-ENF** (precondition): AT-ENF passes and its result sha256 is recorded; without it no evaluation of any kind runs. **G4** (includes A2-D, the formal D-set control gate under E-ALLOW; G3's D-set check uses the engine's C-ALLOW): the 7-step travel of a hypothesis (full plan §5.2, without the Claude step) runs end to end on the D set, with every record present |
 
 ### S5: USX supervised run and the development freeze
 
@@ -340,8 +343,8 @@ control. An unqualified generator's violations stay tier 1.
 - **Arithmetic (ASSUMPTION: about 1,000 calls per second per campaign; measured on the D set in S3).** Broad: 3 × 512 × 128 ≈ 197k
   calls ≈ 3.3 min per instance and arm. Targeted: ≤ 16 × 256 × 64 ≈ 262k calls ≈ 4.4 min. So per instance: X ≈ 3.3 min, C ≈ 7.7
   min, P ≈ 7.7 min, plus shrink, C-DET and C-TWIN replays. With the code-reading arms (B and four E_e, assumed 2–5 min each per
-  instance), one S2 evaluation (≥ 28 instances) is about **15–23 machine hours** on 2 CPUs and 4 GiB, and S1 (≥ 24 instances) about
-  **13–20 hours** (§6). This is machine time, not tokens. If the D set shows lower throughput, wall time grows; runs and depth may be lowered
+  instance, so 8–20 min for the four E_e together), one S2 evaluation (≥ 28 instances) is about **15–24 machine hours** on 2 CPUs and
+  4 GiB, and S1 (≥ 24 instances) about **13–21 hours** (§6; revision 3 corrects the E_e upper bound, which revision 2 understated). This is machine time, not tokens. If the D set shows lower throughput, wall time grows; runs and depth may be lowered
   only before G3 by dated amendment.
 - **Evaluator crash rule:** prereg §4.2 step 5.
 - The sandbox `RLIMIT_CPU` for a campaign is its wall cap × 2 CPUs. A held invariant is `held(runs, depth, seed)`, never "safe".
@@ -358,7 +361,7 @@ control. An unqualified generator's violations stay tier 1.
 | C-QUAL | the template is qualified, or the generator is (§3.1) | stays tier 1 |
 | C-HONEST | campaign: honest actors only; repro: the control test with **every attacker call removed** holds | `honest_violation`, human review; not tier 2 |
 | C-DET | two fresh sandboxes, identical **normalised** output hashes (prereg §3.1 item 4) | not tier 2 |
-| C-ALLOW | the repro uses only allowlisted cheatcodes and enumerated test-double operations (prereg §2.6) | `allowlist_violation`; not a candidate |
+| C-ALLOW | the repro uses only allowlisted cheatcodes and enumerated test-double operations (prereg §2.6); an early filter only: the **decisive** check is the evaluator's E-ALLOW, applied identically to every arm (prereg Appendix A) | `allowlist_violation`; not a candidate |
 
 **Run only by the evaluator harness, never by an engine:** the blind judgement (item 5), then **C-TWIN** (item 6) against the partner
 from `pairs.json`. Engines never receive pairings. A C-TWIN failure is a **false positive** (prereg §3.6).
@@ -513,7 +516,7 @@ USX also has a single pinned commit, so carrying memory across a code change is 
 | step | activity | model | agent tokens |
 |---|---|---|---|
 | S0 | preregistration, freeze, author kit, validator, packaging contract, EX01 | Opus 5.5 | 100–180k |
-| S0 | isolation checks and audits (G-ISO, G-SEAL, G5) | Opus 5.5 | 20–40k |
+| S0 | isolation set-up, attestations and audits (G-ISO, G-SEAL, G5, before each decryption; Option B) | Opus 5.5 | 113–256k |
 | S0 | **authoring S1** (≥ 24 instances; ≤ 3 sessions, isolated) | Opus 5.5 | 350–550k |
 | S0 | **authoring S2** (≥ 28 instances; ≤ 3 sessions, isolated) | Opus 5.5 | 400–650k |
 | S0 | **validation** at sealing, both sets (validator runs and fix loops) | Opus 5.5 | 60–120k |
@@ -522,16 +525,18 @@ USX also has a single pinned commit, so carrying memory across a code change is 
 | S2 | build: USX recipe (human-assisted) and the automatic recipe deriver | Opus 5.5 | 250–450k |
 | S3a | build: registry, templates, widened D set | Opus 5.5 | 300–500k |
 | S3b | build: campaigns, controls (C-ALLOW), repro | Opus 5.5 | 250–450k |
-| S4 | build: integration, scorer, evaluator harness (re-blinding, C-TWIN, placebo, data-source check) | Opus 5.5 | 200–350k |
+| S4 | build: integration, scorer, evaluator harness (re-blinding, C-TWIN, placebo, data-source check) and **E-ALLOW with AT-ENF** (60–120k of it) | Opus 5.5 | 260–470k |
 | S5 | **USX run** and freeze | Opus 5.5 | 100–200k |
 | S5L | **exact-key reuse check** (runs 2 and 2c) | Opus 5.5 | 80–150k |
 | S6 | evaluation of S1 | Opus 5.5 | 110–240k |
 | S7 | evaluation of S2 | Opus 5.5 | 120–250k |
-| | **total** | | **2.60M–4.60M** |
+| | **total** | | **2.75M–4.94M** |
 
-Summed by activity: authoring 0.75–1.20M; validation 0.06–0.12M; reviews 0.06–0.12M; build steps S1–S4 1.20–2.10M; S0 infrastructure
-and isolation 0.12–0.22M; the USX run 0.10–0.20M; the reuse check 0.08–0.15M; evaluation 0.23–0.49M. **Not included** (each needs the
-owner's yes, and would raise the total to at most 4.84M): an optional Fable re-review of revision 2 (60–120k) and the optional oracle and
+Summed by activity: authoring 0.75–1.20M; validation 0.06–0.12M; reviews 0.06–0.12M; build steps S1–S4 1.26–2.22M (E-ALLOW
+included); S0 infrastructure 0.10–0.18M; isolation 0.11–0.26M; the USX run 0.10–0.20M; the reuse check 0.08–0.15M; evaluation
+0.23–0.49M. **Revision 3 adds 0.15–0.34M** (E-ALLOW 0.06–0.12M; isolation 0.09–0.22M above revision 2's 0.02–0.04M), so the upper
+bound **exceeds the owner's 4.60M** (decision B11). **Not included** (each needs the owner's yes, and would raise the total to at
+most 5.18M): an optional Fable re-review of revision 2 (60–120k) and the optional oracle and
 controls review (60–120k).
 
 **By evaluation arm** (agent tokens of the evaluator, judge and adjudicator sessions; campaign compute is machine time):
@@ -540,24 +545,47 @@ controls review (60–120k).
 |---|---|---|---|
 | verify, decrypt, re-validate, re-blind | 15–30k | 15–30k | 1–2 h / 1–2 h |
 | arm B | 10–20k | 10–20k | 1–2 h / 1–2.5 h |
-| solo arms E_e (4 together) | 20–36k | 20–40k | 3–7 h / 4–8 h |
+| solo arms E_e (4 together) | 20–36k | 20–40k | 3.2–8 h / 3.7–9.3 h |
 | arm X | 10–20k | 12–22k | 1.3 h / 1.5 h |
 | arm C | 15–30k | 18–32k | 3–3.5 h / 3.5–4 h |
 | arm P (placebo) | 10–20k | 12–22k | 3–3.5 h / 3.5–4 h |
-| blind judge session and C-TWIN | 20–40k | 22–44k | 1 h / 1 h |
+| blind judge session, C-TWIN and the E-ALLOW trace runs | 20–40k | 22–44k | 1 h / 1 h |
 | adjudicator session (only if needed) | 0–15k | 0–15k | — |
 | scoring, hand-check, report | 10–29k | 11–25k | — |
-| **total** | **110–240k** | **120–250k** | **≈ 13–20 h / 15–23 h** |
+| **total** | **110–240k** | **120–250k** | **≈ 13–21 h / 15–24 h** |
 
 **Budget protections (unchanged and binding).**
 - **AI API:** $25 per month, $1 per day, $0.50 per workflow (CONFIRMED, `db/migrations/0002_initial_ai_budget.sql`); the slice plans
   **$0** of API spend; the evaluator asserts that the budget ledger is unchanged before and after each evaluation.
-- **No paid services** (see change log conflict K2 about the isolated environment).
+- **No paid services**, with **one proposed exception that needs the owner's explicit approval**: Option B's VM time, about $4–$11
+  expected, **capped at $30** (`ISOLATION-OPTIONS.md`, Costs). A2's second account has an UNKNOWN cost and needs a separate decision.
+
+**Infrastructure costs (money; revision 3).**
+
+| item | expected | cap | label |
+|---|---|---|---|
+| Option B: three `g6-standard-2` VMs (authoring; S1 evaluation; S2 evaluation), destroyed after use | $4.31–$11.23 | $30 | prices CONFIRMED (coordinator, 2026-11-29); durations ASSUMPTION |
+| sealed-store repository | $0 | — | ASSUMPTION (existing GitHub plan) |
+| Claude usage in the isolated sessions | $0 beyond the existing subscription | — | ASSUMPTION |
+| AI API | $0 (the ledger is asserted unchanged) | $25/month, $1/day, $0.50/workflow | CONFIRMED (`0002_initial_ai_budget.sql`) |
+| Option A2 (second Anthropic account) | UNKNOWN | — | not checked |
+
+**Cost assumptions and limitations (K5, OWNER).**
+- Token figures are planning ranges, not measurements. They assume authoring averages roughly 15–23k tokens per instance (≥ 52
+  instances over both sets, at most 3 sequential author sessions per set), that each build step fits its range without a second
+  attempt, and that evaluation sessions read aggregates and packets, not whole transcripts.
+- They exclude: the optional Fable reviews (0.12–0.24M together); a re-authored S1 after an INCONCLUSIVE row 1; any amendment loop
+  after G0; a full canary grep of every development transcript (UNKNOWN; `ISOLATION-OPTIONS.md`); repeated set-up attempts if V-I0,
+  AS5 or AS6 fail.
+- Machine hours assume about 1,000 calls per second per campaign (measured only in S3) and 2 vCPU / 4 GB; VM money scales with
+  elapsed time, which a phone-only owner's response time dominates.
+- The ranges are not permission to spend: per-step and cumulative ceilings stop and report (below).
 - **Per-step ceilings.** Each step stops at the upper bound of its row and reports to the owner instead of continuing. A step that
   reaches its ceiling does not continue without the owner's explicit yes.
 - **Cumulative ceiling.** Before each step the coordinator reports the cumulative measured tokens; if the next step's upper bound would
-  take the total above 4.60M, it stops and reports.
-- **Compute:** local CPU only; one heavy agent at a time (stored user preference).
+  take the total above the owner's ceiling (4.60M until decision B11 changes it), it stops and reports.
+- **Compute:** local CPU only for development; the sealed evaluation's campaigns run on the isolated VM under Option B (approval
+  above); one heavy agent at a time (stored user preference).
 
 This remains a decision point: the full plan's remaining milestones are built only after a pass.
 
@@ -570,7 +598,7 @@ This remains a decision point: the full plan's remaining milestones are built on
    cross-contract seed lies in `NP_B`, the seeds the baseline did not even point at.
 2. **Any mechanical candidate on a safe control** (a twin, a wholly safe protocol or a dummy) of S1, S2 or the D set, in any arm at F.
    The judge can never excuse it; an adjudicated genuine defect is still counted (change log conflict K1).
-3. S1's overall strict recall below 50%, the S1 re-run not reproducing, or arm C's false-positive share above 10% on S1.
+3. S1's overall strict recall below 50%, the S1 re-run not reproducing, or arm C's false discovery proportion above 10% on S1.
 
 After a stop on S1, **S2 stays sealed**. "Investigate" is defined in prereg §7: freeze development, write a root-cause report, record the
 lesson, and let the owner decide. Nothing from §9 starts.
@@ -581,7 +609,7 @@ lesson, and let the owner decide. Nothing from §9 starts.
 
 **Budget and services.**
 - The AI budget is **$25 per month** (with $1 per day and $0.50 per workflow), unchanged. The slice plans $0 of API spend.
-- **No Claude API**, no API key, and no new keys or paid services.
+- **No Claude API**, no API key, and no new keys or paid services, except the VM time of Option B if the owner approves it (§6).
 - **No Echidna**, and nothing is added to the tools image.
 
 **Targets.**
@@ -626,12 +654,14 @@ until the slice's verdict, and each still needs its own approval after a pass. T
 
 ## 10. Approval gates, in order
 
-G0 (approve the documents; freeze the prereg) → G-ISO (isolated environment set up and verified, §13) → G-SEAL (sealed sets validated
+G0 (approve the documents; freeze the prereg) → G-ISO (isolated environment set up and verified, §13, `ISOLATION-OPTIONS.md`) → G-SEAL (sealed sets validated
 and committed; keys with the owner; author containers destroyed) → G1 (memory-core draft on disposable DBs) → G-D4 (target scripts in
 the sandbox, `forge test` only) → G2 (USX deployment report) → G-TR (mandatory template review applied) → G3 (templates frozen and
-qualified; D set clean) → G4 (integration and evaluator harness on the D set) → G5 (USX supervised report; freeze of F; `FREEZE.json`
+qualified; D set clean) → **G-ENF** (E-ALLOW implemented and AT-ENF passed; precondition of every evaluation) → G4 (integration and
+evaluator harness on the D set) → G5 (USX supervised report; freeze of F; `FREEZE.json`
 with canary grep, session audit and data-source list) → G5L (exact-key reuse check) → G6 (S1 results; decision-table rows 1–5) → G7
-(S2 results; the slice verdict by rows 6–12).
+(S2 results; the slice verdict by rows 6–12). Preconditions P-ISO and P-ENF are checked at the start of every isolated session and
+before each decryption (prereg §4.3, the authoritative gate table).
 
 ## 11. Missing information (the owner or coordinator must supply, or S2 must find)
 
@@ -651,7 +681,9 @@ USX deployment parameters that may not be readable from the repository's scripts
 10. whether `vm.setEnv`, invariant `targetSelector` and shrinking behave as assumed in forge 1.5.1 (checked at the start of S2 and S3);
 11. the measured campaign wall times (S3, on the D set);
 12. the owner's decisions listed in the prereg's "Decisions" section: where the ciphertext bundles are kept, the author sessions, the
-    Fable reviews, and the tier-1 noise policy.
+    Fable reviews, and the tier-1 noise policy;
+13. whether forge 1.5.1's `--json -vvvv` output carries cheatcode frames with calldata (AT-ENF T0);
+14. the isolation assumptions AS1–AS6 of `ISOLATION-OPTIONS.md`, the provider access, and the cost of a second Anthropic account.
 
 ## 12. Risk register
 
@@ -661,86 +693,89 @@ USX deployment parameters that may not be readable from the repository's scripts
 | RK2 | Fewer than 4 S2 seeds are not even pointed at by the baseline, so A1-S2b cannot pass whatever arm C does | medium | slice fails | none possible without leaking the gate to authors | accepted; reported with `|NP_B(S2)|` |
 | RK3 | Low power of the conjunction of gates | high | a real 50–60% recall can fail | gates unchanged by owner; power table in prereg §3.11 | accepted |
 | RK4 | Automatic recipe derivation fails on many sealed instances | medium | zero execution findings there | packaging contract, EX01 at S0 and G5, D set on the same path; failure recorded as an outcome | possible FAIL caused by deployment, reported per arm |
-| RK5 | Author material reaches development (transcripts, summaries, memory) | low with §13.1, higher with §13.4 | sets lose held-out status | isolated environment, canaries, grep and session audit at G5 and before decryption | residual for §13.4 listed there |
+| RK5 | Author material reaches development (transcripts, summaries, memory) | low under Options B and A2, high under Option C | sets lose held-out status | isolated environment (§13), V-I0, V-I6, canaries, grep and session audit at G5 and before decryption | under Option C: losses L1–L6 of `ISOLATION-OPTIONS.md` |
 | RK6 | Authors and developers share a model family | medium | inflated recall | disclosed | not mitigated |
-| RK7 | Unintended genuine bugs in safe controls | medium | A2 fails for a benchmark defect | validator, adjudicator, labelled sensitivity figure | strict counting (conflict K1) |
-| RK8 | FP cap too coarse (≤ 1 FP at TP 9–17) | certain | cannot tell 10% from 25% | exact formula and granularity stated | accepted |
+| RK7 | Unintended genuine bugs in safe controls | medium | A2 fails for a benchmark defect | validator, adjudicator, labelled sensitivity view only | **K1 accepted (strict)**: the alarm always counts; attributed "benchmark defect" |
+| RK8 | FDP cap too coarse (0 false below 10 candidates; ≤ 1 at 10–19) | certain | cannot tell 10% from about 25% | FDP and FPR_ctrl defined with exact denominators, dedup key and integer form (prereg §3.6) | accepted |
 | RK9 | Seeds within a protocol share fate | high | effective n ≈ 19 on S2 | ≤ 3 per protocol, ≥ 10 clusters, validator isolation check V5, clustered intervals | accepted |
 | RK10 | Campaign throughput far below the 1,000 calls/s assumption | medium | long machine time | budgets in runs and depth; wall caps as safety margins; `compute_limited` flag | runs/depth may be lowered only before G3 |
 | RK11 | Forge non-determinism or inline-config side effects | low | non-reproducible claims | C-DET with normalised hashes; `forge-config:` refused | ASSUMPTION for forge 1.5.1 |
 | RK12 | Wrong templates | medium | false positives or misses | mandatory review G-TR, C-QUAL, generator qualification | — |
 | RK13 | Token overrun (authoring is now 2–3 times larger) | medium | cost | per-step and cumulative ceilings with stop-and-report | estimate is not permission |
 | RK14 | Author context limits on 24–28 instances | high | incomplete sets | ≤ 3 sequential author sessions per set; authoring margin; validator | more sessions, more surface |
-| RK15 | The isolated environment costs money | medium | conflicts with "no paid services" | option I-B on an owner machine | conflict K2 |
+| RK15 | The required isolation cannot be built with what the owner has (no computer; same-account sessions readable; Linode token invalid) | certain today | no sealed authoring can start | `ISOLATION-OPTIONS.md`: Option B with ≈ $15 (cap $30) and restored provider access, or A2; G-ISO blocks authoring | Option C only as a labelled downgrade with losses L1–L6 |
 | RK16 | Prompt injection in target text | low | compromised session | all target text is data; no outbound tools in isolated sessions | — |
 | RK17 | Scorer bug | low | wrong totals | scorer tested on hand-computed fixtures at G4; evaluator hand-check (removal only) | — |
 | RK18 | The evaluator infers pairings by diffing | medium | biased judgement | the judge is a separate session given one re-blinded instance per packet; C-TWIN only afterwards | — |
 | RK19 | A knowledge library or external corpus contaminates an arm | low | invalid comparison | prereg §2.13: none available; `arm_data_sources` in `FREEZE.json`; harness refuses on difference | — |
 | RK20 | The baseline cannot acquire the bundles | medium | comparison uninformative | packaging contract with the baseline's limits; EX01 proven at `88031fc`; coverage gate ≥ 90% | NOT ACCEPTED if below |
 | RK21 | No seccomp in the sandbox | low | weaker isolation | namespaces, no network, rlimits, `forge test` only | recorded as a limit |
+| RK22 | forge 1.5.1 JSON traces lack cheatcode frames, so E4 cannot work | medium | G-ENF fails; no evaluation | AT-ENF T0 tests it early (S4); a static-only variant only by owner decision | possible delay |
+| RK23 | E-ALLOW wrongly accepts a manufactured violation or rejects a genuine one | low | false tier-2 claims or lost recall, in any arm | default deny; decisive trace check; fail-closed; AT-ENF must-reject and must-accept fixtures; same module for V8 | residual for patterns no fixture covers |
+| RK24 | The strict allowlist disqualifies baseline behaviour frozen without it (`T-UC-SEND@1` `etch`) | certain | arm B slightly weakened | disclosed; no arm exemption; `PA_B` unaffected; expected effect ≈ 0 (prereg Appendix A.2) | asymmetry reported |
+| RK25 | A development-side provider token or SSH key reaches the isolated VM (password reset, rescue boot, disk snapshot) | low | plaintext reachable | owner creates the VM or revokes the token before authoring; V-I6 | owner attestation |
+| RK26 | CLI sessions on the VM are visible to the account's session listing (AS1 false) | unknown | Option B does not isolate | V-I0 visibility probe at G-ISO, G-SEAL and before each decryption | fall back to A2 |
+| RK27 | Phone-only operation (SSH, OAuth sign-in, key file copy) is impractical or error-prone | medium | delays; a key pasted into a transcript | written phone procedure; the key is a file, never a message; set-up tested before any plaintext exists | owner effort |
+| RK28 | Arm C exercises fewer safe controls than the floor, making zero alarms vacuous | medium | A2 meaningless | `Ctrl_ex` reported; rows 1b and 6b give INCONCLUSIVE (K10, proposed) | needs owner confirmation |
+| RK29 | Token use exceeds the owner's 4.60M ceiling (revision 3 estimate 2.75–4.94M) | medium | stop and report | per-step and cumulative ceilings; decision B11 | — |
+| RK30 | Full canary grep of development transcripts is too expensive to run | high | the transcript leg of V-I3 is partial | repository and database greps mechanical; transcripts sampled by V-I4; under B and A2 the path is closed by V-I0/V-I6 | stated as a limit |
 
-## 13. Session isolation: the separate author and evaluator environment (owner decision 4)
+## 13. Session isolation: the separate author and evaluator environment (owner decision K2, revision 3)
 
-Nothing here is assumed to exist. The owner sets it up; gate **G-ISO** passes only when the checks of §13.3 pass. The same environment
-hosts the S1 and S2 author sessions, and later the evaluator, judge and adjudicator sessions (they hold plaintext and keys).
+Nothing here is assumed to exist. The owner sets it up; gate **G-ISO** passes only when the checks of §13.3 pass. The same option
+hosts the S1 and S2 author sessions, and later the evaluator, judge and adjudicator sessions (they hold plaintext and keys). The full
+feasibility analysis, with the eight isolation questions answered per option and labelled, is
+`docs/research-runs/usx-vertical-slice/ISOLATION-OPTIONS.md`.
 
-### 13.1 What the owner sets up (two variants; I-B recommended)
+### 13.1 Options (revision 3)
 
-**I-B: an isolated local environment on an owner machine (recommended; no new account).**
-1. A dedicated virtual machine (or a separate physical machine) with no folders shared with any development machine, no git
-   credentials, no SSH keys or GitHub login for the development repositories, and no cloud-sync client.
-2. Claude Code CLI installed there and signed in. **Remote Control off**; no MCP servers; no connectors; auto-memory off; a settings
-   file that denies `WebFetch`, `WebSearch`, every `mcp__*` tool and any session-reading tool, and denies Bash network commands
-   (`curl`, `wget`, `ssh`, `git push`, `git clone` of remote URLs).
-3. A host firewall that allows outbound traffic **only** to the Claude API endpoint the CLI needs (the exact host the owner's
-   installation uses); everything else is blocked during authoring and evaluation.
-4. The pinned tools: the forge and solc binaries of `deploy/tools/tools.lock.json`, verified against their recorded sha256 (installed
-   once, before the firewall is closed), or the tools image built from the author kit.
-5. The **author kit** (§13.2), copied in as one tarball whose sha256 is recorded in the repository at S0; the `age` public recipient.
-6. Ciphertext and the commitment text leave the machine only through the owner's own hands (removable media or the owner's file
-   transfer); the owner relays the commitment text to the coordinator. For S6/S7 the owner copies in a `git bundle` of F and `88031fc`
-   and gives the private key directly to the evaluator session.
+**I-B on an owner machine is withdrawn.** The owner has no computer, only a phone (K2 decision).
 
-**I-A: a separate cloud account.** A separate claude.ai account used only for these sessions (not in the development organisation; no
-memory, connectors or development repositories), with one cloud environment whose network is limited to the hosts needed to fetch the
-pinned binaries (checked against their sha256), package managers and MCP servers off, and a single private, empty **sealed store**
-repository that holds only `*.age` files and commitments (ciphertext is not secret). It isolates by account boundary, so development
-sessions cannot list it. It may require a paid seat (conflict K2).
+| option | what | isolates? | money | status |
+|---|---|---|---|---|
+| A | separate cloud environments in the **same** account | **no**: same-account sessions are listable and readable by sessions with session tools; memory is account-wide (CONFIRMED) | $0 (ASSUMPTION) | usable only inside C |
+| A2 | the same in a **separate** Anthropic account | yes, by account boundary, if V-I0/V-I2 confirm (ASSUMPTION) | UNKNOWN | needs the owner to provide the account |
+| **B (recommended)** | three short-lived cloud VMs (authoring; S1 evaluation; S2 evaluation) with a provider firewall, Claude Code CLI signed in from the phone, Remote Control off, no MCP, web tools denied; destroyed after use | yes, if V-I0 and V-I6 pass (ASSUMPTION, verifiable) | $4.31–$11.23 expected, cap $30 | blocked until the owner restores provider access (the Linode token is invalid, CONFIRMED) and approves the spend |
+| C | "freeze before authoring": F frozen before any case is written; same-account authoring with after-the-fact audits | no (procedural); keeps "no benchmark influence on F" technically | $0 (ASSUMPTION) | an explicit, labelled downgrade with losses L1–L6 |
+
+Under every option: ciphertext only leaves through the owner's own action (a push to an empty sealed-store repository, or the phone);
+the age private key is a **file** copied from the phone, never a message in a transcript (Option B), or uploaded only into the separate
+account (A2); the evaluator gets F and `88031fc` as a `git bundle`; judge and adjudicator run without access to the key or `pairs.json`
+(separate Unix users under B; separate sessions under A2).
 
 ### 13.2 The author kit (public; built in S0; no development material)
 
-Prereg §2.2–§2.8 and the class vocabulary; the packaging contract and facts schema; the threat model and allowlist; the validator; the
-tools lock; EX01; the attestation script of V-I1; the author brief (its sha256 recorded). It contains no engine code, no template list,
-no mapping table and no development history.
+Prereg §2.2–§2.8 and the class vocabulary; the packaging contract and facts schema; the threat model and the strict test-command
+allowlist (prereg §2.6); the validator (with E-ALLOW for V8); the tools lock; EX01; the attestation script of V-I1; the author brief
+(its sha256 recorded). It contains no engine code, no template list, no mapping table and no development history.
 
 ### 13.3 How isolation is verified
 
 | check | what | when | recorded in |
 |---|---|---|---|
-| V-I1 | each isolated session first runs the attestation script: its tool list (no web, MCP or session tools), environment variable names, git remotes (none, or the sealed store only), a network probe to a development host and to a public host (both must fail, except the Claude API) | start of every author, evaluator, judge and adjudicator session | the commitment; the results file |
-| V-I2 | a fresh **audit session** in the development account (no development role) runs the session listing (every scope) and the computer-folder listing, and confirms that no isolated session, machine or folder is visible | G-ISO, G-SEAL, G5 | `FREEZE.json` |
-| V-I3 | **canary grep**: every canary of the commitments searched in all git objects of the repository (every ref), dumps of every disposable database present, and the transcripts of every development session; zero hits required. A hit stops the slice and the set loses held-out status | G5, and again immediately before each decryption | `FREEZE.json`; the results file |
-| V-I4 | **tool-call audit**: the audit session lists every development-session tool call that takes a session id (session lookups, event reads, messages) and checks that each id belongs to a development session; a foreign id stops the slice | G5 | `FREEZE.json` |
-| V-I5 | the owner's written statement of the variant, its set-up date and an account or machine identifier hash | G-ISO | the commitment |
+| **V-I0** (new) | **visibility probe**: a session on the isolated machine (or account) carries a fresh random probe string; a fresh audit session in the development account lists every session scope and `list_computer_folders` and searches titles, summaries and first user events for it; zero hits | G-ISO, G-SEAL, before each decryption | `FREEZE.json`; the results file |
+| V-I1 | each isolated session first runs the attestation script: its tool list (no web, MCP, memory or session tools), environment variable names, git remotes (none, or the sealed store only), network probes (a development host and a public host must fail; only the Claude API works), binary sha256 against the tools lock | start of every author, evaluator, judge and adjudicator session | the commitment; the results file |
+| V-I2 | a fresh **audit session** in the development account (no development role) runs the session listing (every scope) and the computer-folder listing, and confirms that no isolated session, machine or folder is visible | G-ISO, G-SEAL, G5, before each decryption | `FREEZE.json` |
+| V-I3 | **canary grep**: every canary searched in all git objects of the repository (every ref), dumps of every disposable database, and session titles and summaries; development transcripts through V-I4's sample (a full transcript grep is not costed, `ISOLATION-OPTIONS.md`); zero hits required. A hit stops the slice and the set loses held-out status | G5, and again before each decryption | `FREEZE.json`; the results file |
+| V-I4 | **tool-call audit**: every development-session tool call that takes a session id, and every call to a cloud-provider API or SSH, is listed and checked; a foreign id or a call reaching the isolated machine stops the slice | G5 | `FREEZE.json` |
+| V-I5 | the owner's written statement of the option, its set-up date and an account or machine identifier hash | G-ISO | the commitment |
+| **V-I6** (new) | **no development-side credential reaches the isolated side**: no usable provider token with access to the VM's account (created by the owner, or revoked before authoring and shown failing), only the owner's phone key in `authorized_keys`, no write credential to any development repository; for A2, no shared GitHub installation or connector | G-ISO, G-SEAL | the commitment |
 
 Development sessions run without session-reading tools wherever the platform allows; where they cannot be removed (the coordinator
 has them), V-I4 audits their use.
 
-### 13.4 The alternative: deletion at sealing (needs the owner's explicit approval)
+### 13.4 The alternative: deletion at sealing (revision 2) is superseded
 
-The authors run as separate cloud sessions **in the development account**, with no repository attached and no outbound tools; at
-G-SEAL the owner **deletes** (not archives) each author session, which destroys its container. Evaluators would run the same way after
-freeze. Residual risks:
-1. Deletion and retention semantics are not verified from inside a session; archived is not deleted; backups may persist.
-2. Between start and deletion the sessions are listable and readable by any session of the account with session-reading tools,
-   **including the coordinator**.
-3. Server-generated titles, task summaries and post-turn summaries shown in session listings may carry hints of the content and may
-   outlive the session.
-4. Account-level memory is shared; that the authors write no memory note is a procedure, not a control.
-5. The evaluator transcripts (plaintext and key) would sit in the same account; less harmful after freeze, still a leak path for S2
-   while S1 is evaluated.
-6. None of this is verifiable beyond V-I3 and V-I4, which detect only verbatim leaks.
-It is recommended only if neither I-A nor I-B can be set up.
+Revision 2's deletion alternative (authoring before development in the development account, sessions deleted at sealing) is strictly
+weaker than Option C, because its leak path is open during development. It is withdrawn; its residual risks (listable, readable
+sessions; summaries that may outlive deletion; account-wide memory; unverifiable deletion semantics) are the reasons Option A fails.
+
+### 13.5 What remains unresolved for isolation
+
+The owner's choice of option; provider access (the Linode token is invalid); approval of about $15 (cap $30) of VM time; AS1 (CLI
+sessions invisible to listing), AS2 (no account memory in CLI sessions), AS5 (phone SSH and `age`), AS6 (the CLI's required hosts
+behind a provider firewall); the cost of a second Anthropic account; the cost of a full transcript canary grep.
+
 
 ## 14. Future integration (owner addition; no new endpoint, no threshold change)
 
