@@ -1,0 +1,109 @@
+
+===== setup =====
+benchvm: step 1/7: packages
+benchvm: step 2/7: ssh hardening
+benchvm: created: /etc/ssh/sshd_config.d/00-benchvm.conf
+benchvm: step 3/7: user 'author'
+benchvm: exists: user author
+benchvm: step 4/7: Claude Code
+benchvm: exists: /home/author/.local/bin/claude
+benchvm: step 5/7: launchers and managed settings
+benchvm: created: /usr/local/bin/bench-claude
+benchvm: created: /usr/local/bin/bench
+benchvm: created: /etc/claude-code/managed-settings.json
+benchvm: step 6/7: filtering proxy
+benchvm: created: /etc/benchvm/proxy-allow
+benchvm: created: /etc/benchvm/tinyproxy.conf
+benchvm: created: /etc/systemd/system/benchvm-proxy.service
+benchvm: step 7/7: done. Next: '/t/benchvm.sh lock', then '/t/benchvm.sh verify author', then log in (README).
+exit=0
+
+===== BEFORE lock: author direct to the fake internet (must WORK, so blocking later means something) =====
+fake-internet-ok
+exit=0
+
+===== lock =====
+benchvm: created: /etc/benchvm/lock.nft
+benchvm: created: /etc/systemd/system/benchvm-lock.service
+benchvm: network lock active. Outbound only via http://127.0.0.1:3128 to: api.anthropic.com claude.ai console.anthropic.com platform.claude.com
+exit=0
+
+===== verify (locked) =====
+== benchvm verify (benchvm/2) role=author host=d50b24c72f6b 2026-11-29T08:59:55Z ==
+PASS  V01  Debian 12
+PASS  V02  SSH password and keyboard-interactive logins off
+PASS  V03  root SSH by key only
+PASS  V04  sshd drop-in matches benchvm
+PASS  V05  exactly one root SSH key: SHA256:EaFh5rews4UnoJcygN/aFF8TTEVEdkTUc8lg8uRYVVQ (must equal the phone's)
+PASS  V06  no other authorized_keys under /home
+PASS  V07  user author exists (uid 1001)
+PASS  V08  user author has no privileged group
+PASS  V09  user author has no usable password (L)
+PASS  V10  no sudoers entry for author
+PASS  V11  tmux and age installed
+PASS  V12  Claude Code installed: 2.1.332 (Claude Code)
+PASS  V13  bench-claude launcher matches benchvm and is root-owned
+PASS  V14  bench (tmux attach) matches benchvm
+PASS  V15  managed settings match benchvm and are root-owned
+PASS  V16  no credential-like variables in author's login environment
+PASS  V17  no git, gh, netrc or SSH private keys for author
+PASS  V18  claude mcp list: no MCP servers
+PASS  V19  no local auto-memory files
+PASS  V20  KEY-1: no age secret key under /home or /root/.claude
+PASS  V21  filtering proxy config matches benchvm (allowed: api.anthropic.com claude.ai console.anthropic.com platform.claude.com)
+PASS  V22  benchvm proxy running; distribution tinyproxy stopped and masked
+PASS  V23  network lock active (outbound policy drop; only the proxy may leave)
+PASS  V24  author cannot reach the internet directly (api.anthropic.com without the proxy is blocked)
+PASS  V25  proxy refuses a host not on the allowlist (example.com: 403)
+PASS  V26  allowed host api.anthropic.com reachable through the proxy (HTTP 200)
+INFO  R1   not logged in to Claude yet
+INFO  S1   ssh service active
+----
+RESULT: PASS (26/26 automatic checks). Now do manual checks M1-M5 (README). No work before they pass.
+exit=0
+
+===== AFTER lock: direct attempts (all must FAIL) =====
+curl: (28) Connection timed out after 6002 milliseconds
+author direct exit=28
+curl: (28) Connection timed out after 6002 milliseconds
+root direct exit=28
+
+===== AFTER lock: via proxy (allowed host works, other host refused) =====
+fake-internet-ok
+allowed exit=0
+curl: (56) CONNECT tunnel failed, response 403
+refused exit=56
+
+===== launcher passes the proxy env =====
+1
+
+===== rerun lock + setup (idempotent) =====
+benchvm: unchanged: /etc/benchvm/lock.nft
+benchvm: unchanged: /etc/systemd/system/benchvm-lock.service
+benchvm: lock already active
+benchvm: network lock active. Outbound only via http://127.0.0.1:3128 to: api.anthropic.com claude.ai console.anthropic.com platform.claude.com
+exit=0
+benchvm: unchanged: /etc/ssh/sshd_config.d/00-benchvm.conf
+benchvm: unchanged: /usr/local/bin/bench-claude
+benchvm: unchanged: /usr/local/bin/bench
+benchvm: unchanged: /etc/claude-code/managed-settings.json
+benchvm: unchanged: /etc/benchvm/proxy-allow
+benchvm: unchanged: /etc/benchvm/tinyproxy.conf
+benchvm: unchanged: /etc/systemd/system/benchvm-proxy.service
+exit=0
+
+===== unlock -> verify must FAIL V23 and V24; log records it =====
+benchvm: WARNING: removing the network lock is a recovery action. It is logged; verify FAILS until '/t/benchvm.sh lock' is run again.
+benchvm: network lock removed (logged in /var/log/benchvm.log)
+FAIL  V23  network lock NOT active or changed (run '/t/benchvm.sh lock')
+FAIL  V24  author can reach the internet directly, bypassing the proxy
+RESULT: FAIL (2 of 26 automatic checks failed). Do not start work. See README: Recovery.
+2026-11-29T09:00:15Z UNLOCK requested by root
+
+===== re-lock -> PASS =====
+RESULT: PASS (26/26 automatic checks). Now do manual checks M1-M5 (README). No work before they pass.
+
+===== tamper allowlist -> verify FAIL V21, setup refuses =====
+FAIL  V21  filtering proxy config missing or changed
+RESULT: FAIL (1 of 26 automatic checks failed). Do not start work. See README: Recovery.
+benchvm: ERROR: refusing to overwrite /etc/benchvm/proxy-allow: it exists with different content. Inspect it; on a fresh VM, prefer deleting the VM.
