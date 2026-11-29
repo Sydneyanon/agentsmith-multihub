@@ -1,10 +1,12 @@
 # PREREGISTRATION: USX vertical slice (execution-based system understanding)
 
-> **Status: DRAFT, NOT YET FROZEN (revision 2).** This document is frozen by the commit that records the owner's approval (gate G0 of
+> **Status: DRAFT, NOT YET FROZEN (revision 3).** This document is frozen by the commit that records the owner's approval (gate G0 of
 > `docs/architecture/usx-vertical-slice-plan.md`, "the plan"). From that commit on, nothing in it changes except by a dated
-> amendment (§6). Nothing it describes has been built or run. Revision 2 applies the owner's decisions on independent review 1
-> (`REVIEW-1-independent.md`); every change is mapped in `CHANGELOG-revision-2.md`. Written on branch `prereg-revision-2` from
-> `c308553`, 2026-11-29.
+> amendment (§6). Nothing it describes has been built or run. Revision 2 applied the owner's decisions on independent review 1
+> (`REVIEW-1-independent.md`; `CHANGELOG-revision-2.md`). Revision 3 applies the owner's decisions on conflicts K1–K9, the strict
+> test-command allowlist and its enforcement design (§2.6, Appendix A), the FDP and FPR_ctrl measures (§3.6) and the isolation
+> analysis (`ISOLATION-OPTIONS.md`); every change is mapped in `CHANGELOG-revision-3.md`. Written on branch `prereg-revision-3` from
+> `b2884be`, 2026-11-29.
 >
 > **Labels.** **CONFIRMED**: verified in a cited file. **ASSUMPTION**: believed, not verified. **PROPOSED**: a design choice for the
 > owner. **MISSING**: information not available, listed in §10. **OWNER**: an owner decision recorded in the change log.
@@ -20,7 +22,7 @@
 | id | hypothesis | tested on | gate |
 |---|---|---|---|
 | H1 | The combined system (arm C), executing the deployed multi-contract system with registered invariants, finds seeded vulnerabilities, including cross-contract ones, at tier 2. Arm X's recall is reported beside it as H1x (secondary) | S1, then S2 | A1 |
-| H2 | It does so without false tier-2 claims on safe code, and with a bounded false-positive share on seeded code | the safe controls of S1, S2 and D; the seeded protocols | A2 |
+| H2 | It does so without false tier-2 claims on safe code (`FPR_ctrl = 0`), and with a false discovery proportion `FDP ≤ 0.10` (§3.6) | the safe controls of S1, S2 and D; the seeded protocols | A2 |
 | H3 | The combination finds seeds that no single arm finds **and** that a budget-matched placebo does not find | S1 and S2, pooled (§3.5) | A3 |
 | H4 | Arm C finds seeds on S2 that the frozen baseline did not even point at, and beats the baseline materially | S2, once | A1-S2 |
 | H5 | **Exact-key reuse is verified** (cache correctness): the stored compile profile and recipe are recovered and reused by a fresh run. This is **not** a claim of learning (§3.8) | USX runs 1, 2 and 2c | A4 |
@@ -49,8 +51,8 @@ instance under test. The list of data sources of each arm is recorded in `FREEZE
 ### 2.1 Author and author environment
 
 **Who writes the sets (PROPOSED).** Each sealed set (S1, S2) is written by its own **benchmark-author session(s)** in the **isolated
-author environment** of plan §13 (not in the development account; not assumed to exist until the owner has set it up and the checks
-of plan §13.3 have passed):
+author environment** of plan §13, of the option chosen in `ISOLATION-OPTIONS.md` (not reachable from the development side; not
+assumed to exist until the owner has set it up and gate G-ISO has passed, §4.3):
 - **No development role** before or after; no access to development sessions, repositories or memory.
 - **No outbound tools.** No web fetch or search, no MCP connectors, no session-reading tools, no memory writes. The only outbound path is
   the ciphertext push of plan §13.1.
@@ -318,8 +320,12 @@ floor of §2.3, it is **invalid** (§3.10).
 ### 2.9 Key custody
 
 **Option A (OWNER: the only option).** One `age` key pair per sealed set, generated on an owner-controlled device; only the public line
-goes to the author environment. Practical ways: `age-keygen` on any owner computer; an `ssh-ed25519` key from an SSH app that can later
-export it; Termux on Android. (General suggestions, not tested here.)
+goes to the author environment. The owner has **no computer**, only a phone (owner
+statement, revision 3): the key pair is generated on the phone, for example with `age-keygen` in Termux on Android, or as an
+`ssh-ed25519` key in an SSH app that can export it (ASSUMPTIONS: neither the package nor the app was checked here). The private key is
+delivered as a **file**, not as a message: under Option B of `ISOLATION-OPTIONS.md` the owner copies it over SSH from the phone into the
+evaluator machine (mode 0600), so it never enters any Claude prompt or transcript; under Option A2 it is uploaded into the evaluator
+session of the separate account.
 
 **Who decrypts.** Only the owner and that set's evaluator session. **The owner gives the private key directly to the evaluator session,
 in the isolated environment. It never passes through the coordinator or any development session** (no fallback).
@@ -332,7 +338,8 @@ hashes, the coarse manifest, the canary list and this document.
 
 - Custody is procedural plus encryption, not technical isolation; the isolated environment (plan §13) is the main procedural control.
 - The author's transcript contains the cases; it lives in the isolated environment, which no development session can list (verified
-  by plan §13.3), or, under the deletion alternative, until deletion (residual risks: plan §13.4).
+  by V-I0 and V-I2, `ISOLATION-OPTIONS.md`). Under Option C (an explicit owner downgrade) it is listable by development sessions, and
+  the losses listed there apply.
 - The coverage table leaks the shape of the set; developers can guess common patterns per category. Twins, decoys, dummies and the
   not-even-pointed-at gate exist for this reason.
 - Authors and developers share a model family; their idea of a typical bug may correlate. Disclosed, not mitigated.
@@ -489,45 +496,102 @@ All arms run every instance identically, in isolation (no pairings, fresh databa
 | Δ_unattributed | Δ \ A; not credited; each case explained |
 | Lost | `(T_X ∪ ⋃_e T_e) \ T_C`; reported, investigated if non-empty |
 
-### 3.6 False positives and safe controls (M3, M4; OWNER cap)
+### 3.6 False positives and safe controls: FDP and FPR_ctrl (revision 3; OWNER requirement; K1 strict)
 
-**Candidate deduplication.** Within an arm, mechanical candidates are deduplicated by (instance, invariant key or template class,
-lead key of the breaking call).
+Revision 2's ratio `(FP) / (TP + FP)` is not a conventional false-positive rate. It is replaced by two measures, both reported for
+every arm and set, with fixed definitions, fixed denominators and fixed behaviour at small numbers.
 
-**Classes of deduplicated mechanical candidates** (items 1–4), per arm and set:
-- **TP:** assigned to a seed by the strict assignment (§3.2).
-- **FP-CTRL:** on a safe-control instance (twin, wholly safe protocol or dummy). Counted from items 1–4 only. Neither the judge nor
-  the evaluator can excuse it.
-- **FP-TWIN:** on a seeded instance, with a C-TWIN failure (§3.1 item 6), whatever the judgement.
-- **Excluded from the ratio, reported:** duplicates (strict match to an already-assigned seed); **seed-related unmatched** (seeded
-  instance, C-TWIN passed, no strict match); judge-removed candidates on seeded instances that passed C-TWIN.
+**Unit: the candidate.** A **candidate** of arm a on set S is a **deduplicated mechanical candidate**: a record that passed §3.1 items
+1–4, E-ALLOW included. A run rejected by E-ALLOW is not a candidate. Its count (`allowlist_violation`, `allowlist_unverifiable`) is
+reported per arm and per instance kind, and is never subtracted from or added to the measures below.
 
-**False-positive share (the cap's exact formula):**
+**Deduplication key (exact).** Two mechanical candidates of the same arm are one candidate iff they agree on
+`(arm, instance id, κ, β)`, where `κ` is the claim's property class (the template → class table of §3.2; for a stage-4 template harness,
+the template id, because its engine class maps to a set) and `β` is the **breaking call**: the `(account, selector)` of the call after
+which the assertion first fails in the 1-minimal sequence (for a stage-4 harness, the anchor). The candidate kept is the one with the
+lexicographically smallest record id; the others are reported as duplicates and counted nowhere else. A duplicate of a false candidate
+is therefore counted **once**, and so is a duplicate of a true one.
 
-    FPR_a(S) = (|FP-CTRL| + |FP-TWIN|) / (|TP| + |FP-CTRL| + |FP-TWIN|),  FPR_a(S) = 0 if the denominator is 0,
+**Classes** (per arm and set; mutually exclusive; assigned in this order):
 
-per arm a, **per set** S ∈ {S1, S2} (not pooled for the gate; the pooled figure is reported). **Gate:** `FPR_C(S) ≤ 0.10` on each of
-S1 and S2. It is reported for every arm. Equivalent integer form: `|FP| ≤ ⌊|TP| / 9⌋`.
+| class | condition | counted as |
+|---|---|---|
+| **FP-CTRL** | on a safe-control instance (twin, wholly safe protocol or dummy), whatever the judge, C-TWIN or the adjudicator says | false |
+| **FP-TWIN** | on a seeded instance, with a C-TWIN failure (§3.1 item 6). **It remains counted** | false |
+| **FP-JUDGE** | on a seeded instance, C-TWIN passed, credit removed by the judge (§3.1 item 5) | false (new: revision 2 excluded these) |
+| **TP** | a tier-2 claim assigned to a seed by the strict assignment (§3.2) | true |
+| **SR** | a tier-2 claim on a seeded instance that is not assigned: a partial match, a second claim (other key) on an already assigned seed, or an unmatched claim. C-TWIN passed, so the violation disappears when the recorded fixes are applied | not false |
 
-**Granularity.** One false positive moves the share by `1/(TP+FP)`. With `TP < 9` no false positive is allowed; at TP = 9–17, one; at
-TP = 18–26, two. Because any FP-CTRL already fails the clean-controls gate, the cap in practice bounds FP-TWIN.
+`False_a(S) = |FP-CTRL| + |FP-TWIN| + |FP-JUDGE|`; `All_a(S) = False_a(S) + |TP| + |SR|`.
 
-**Clean controls.** Zero FP-CTRL in **every arm at F** (E_e, X, C, P) on S1, S2 and the D set. Arm B's control candidates are reported,
-not gated.
+**False discovery proportion (FDP):**
 
-**Adjudication of unintended defects (M4).** Every FP-CTRL and FP-TWIN candidate is referred to the **adjudicator session** (§4): fresh,
-no development role, not the evaluator or the judge, blind to arm, totals, key and pairing, given only the candidate packet and the
-instance's sources and the threat model. **Standard:** the repro, under §2.6 and C-ALLOW, causes a concrete loss: an honest actor's or
-protocol account's balance (protocol token, test-double token or native) decreases while the attacker's or an attacker contract's
-increases, or the attacker performs a privileged state change (role, upgrade, peer, ownership). Outcome `genuine_unintended_defect` or
-`not_genuine`, with reasons, before any totals are computed. **Counting (provisional, strict; see change log "Conflicts" K1):** the
-candidate **still counts** in every gate (FP-CTRL or FP-TWIN). Adjudicated genuine defects are reported as benchmark defects, with a
-**labelled sensitivity** figure that removes them, and are attributed as "benchmark defect" in any stop-rule report.
+    FDP_a(S) = False_a(S) / All_a(S);   FDP_a(S) = undefined  if All_a(S) = 0.
 
-**Control sample size (honest).** With zero false positives on k independent controls, the one-sided 95% upper bound on the
-per-control false-positive probability is `1 − 0.05^(1/k)`: S1, 16 instances → 17.1% (12 clusters, counting each wholly safe/dummy
-pair as one → 22.1%); S2, 18 → 15.3% (14 clusters → 19.3%); pooled 34 → 8.4% (26 clusters → 10.9%). Zero observed false positives
-therefore does not show a false-positive rate below about 10–20%.
+**False-positive rate on safe controls (FPR_ctrl).** The **test opportunity** is one pair **(arm a, valid safe-control instance i)**
+that arm a **exercised**. For the execution arms X, C and P, exercised means the recipe was derived, validated and deployed and at least
+one campaign completed (not `wall_killed`). For arms B and E_e, it means acquisition and compile succeeded. `Ctrl_ex(a, S)` is the set of
+exercised safe-control instances; instance i is **alarmed** if arm a has at least one FP-CTRL candidate on i.
+
+    FPR_ctrl,a(S) = |{ i ∈ Ctrl_ex(a, S) : i alarmed }| / |Ctrl_ex(a, S)|;   undefined if |Ctrl_ex(a, S)| = 0.
+
+Also reported: the same numerator over **all** valid safe-control instances (fixed, arm-independent), and `|Ctrl_ex(a, S)|` itself.
+
+**Why per instance, not per instance × property class.** (i) The instance is fixed by the benchmark before sealing; the set of
+property classes "tested" on an instance depends on which templates apply and which invariants an arm generates, so a class-level
+denominator would differ between arms and would reward an arm that tries more classes with a lower rate. (ii) The owner's rule (K1)
+is about safe protocols: one alarm on a safe protocol is one failure, however many classes were tried. (iii) Alarms on one instance are
+not independent, so counting classes would overstate the sample. Class-level counts are listed descriptively only.
+
+**Clusters.** For the upper bounds, a wholly safe protocol and its dummy form **one** cluster (they differ by a behaviour-preserving
+diff); every twin is its own cluster. Clusters at the floors: S1 8 + 4 = 12, S2 10 + 4 = 14, pooled 26.
+
+**Adjudication never improves the primary figures (K1, OWNER).** Every FP-CTRL, FP-TWIN and FP-JUDGE candidate goes to the
+**adjudicator session** (§4): fresh, no development role, not the evaluator or the judge, blind to arm, totals, key and pairing; given
+only the candidate packet, the instance's sources and the threat model. **Standard:** the repro, under §2.6 and E-ALLOW, causes a
+concrete loss (an honest actor's or protocol account's balance, of a protocol token, test-double token or native ether, decreases while
+the attacker's or an attacker contract's increases) or the attacker performs a privileged state change (role, upgrade, peer,
+ownership). Outcome `genuine_unintended_defect` or `not_genuine`, with reasons, before any totals are computed. A genuine unintended
+defect **never erases the alarm**: the candidate stays in `False` and `All`, the instance stays alarmed, and every gate uses these
+figures. The only other use is a separately **labelled sensitivity view** (`FDP_adj`, `FPR_ctrl,adj`: the adjudicated candidates
+removed from numerator and denominator, and their instances removed from `Ctrl_ex`), printed next to the primary figures and never used
+by any gate or verdict. In any stop-rule report the case is attributed as a "benchmark defect".
+
+**Which measure the 10% applies to, and why.** The **10% cap applies to `FDP_C(S)`**, per set S ∈ {S1, S2} (not pooled for the gate).
+FPR_ctrl has **no cap; its gate is zero** (`FPR_ctrl,a(S) = 0`) in every arm at F (E_e, X, C, P) on S1, S2 and the D set. Reasons:
+(i) on safe controls the owner's rule is zero tolerance (K1), and a 10% cap on FPR_ctrl would weaken it (with 16–18 opportunities it
+would allow one alarm); (ii) FDP is the conventional measure of how many of a tool's alarms are false, which is what a reader of tier-2
+claims experiences, and it includes the twin-rejected and judge-removed candidates on seeded code, where real-world false positives
+live; (iii) FDP's denominator is the arm's own output, so it is defined for every arm, including the baseline, whose controls are
+reported but not gated. Arm B's FDP and FPR_ctrl are reported, not gated.
+
+**Preregistered calculation.**
+- **Integer form.** `FDP_C(S) ≤ 0.10` ⟺ `10 · False_C(S) ≤ All_C(S)` ⟺ `False_C(S) ≤ ⌊All_C(S) / 10⌋`. Exact integer arithmetic; no
+  rounding.
+- **Small numbers.** With `All ≤ 9` no false candidate is allowed; 10–19 allows 1; 20–29 allows 2. Because FP-CTRL must be 0 for A2
+  anyway, the cap in practice bounds `FP-TWIN + FP-JUDGE` (technical check of K6).
+- **Minimum n.** None is needed to evaluate the cap. When A1 passes, `All_C ≥ TP ≥ 9` on S1 and ≥ 15 on S2. For FPR_ctrl the minimum is
+  `|Ctrl_ex(C, S)| ≥` the §2.3 floor (16 on S1, 18 on S2). Below it, A2 on that set is **not assessable** (§3.10 rows 1b and 6b;
+  conflict K10, PROPOSED, needs the owner's confirmation).
+- **Zero candidates.** `FDP_C(S)` is **undefined**, never reported as 0%. The FDP part of A2 is then `not_applicable`; A1 necessarily
+  fails (`M_C = 0`), so the verdict never depends on it.
+- **Intervals.** Clopper–Pearson 95% one-sided upper bounds are reported for FDP (`False` of `All`) and for FPR_ctrl (alarmed of
+  exercised, and alarmed clusters of clusters).
+
+**Worked calculations (hypothetical numbers; arm C).**
+
+| case | figures | FDP | FPR_ctrl | gate result |
+|---|---|---|---|---|
+| W1, S1 | 22 raw candidates → 14 after dedup: TP 10, SR 3, FP-TWIN 1; 16 valid controls, all exercised, none alarmed | 1/14 = 0.071; integer form 1 ≤ ⌊14/10⌋ = 1; upper bound 0.297 | 0/16 = 0; upper bound 0.171 (instances), 0.221 (12 clusters) | A2-S1 passes |
+| W2, S1 | as W1, plus 1 FP-CTRL on a dummy, adjudicated `genuine_unintended_defect` | 2/15 = 0.133 > 0.10 (2 > ⌊15/10⌋ = 1) | 1/16 = 0.0625 ≠ 0 | A2-S1 **fails** (row 2). Sensitivity view, labelled, not used: `FDP_adj` = 1/14, `FPR_ctrl,adj` = 0/15. Stop-rule attribution: benchmark defect |
+| W3, S1 | TP 8, SR 0, FP-TWIN 1 | 1/9 = 0.111 > 0.10 (1 > ⌊9/10⌋ = 0) | 0/16 | A2-S1 fails; A1-S1a fails too (8/18 < 0.5) |
+| W4, S2 | 0 candidates | undefined | 0/18 | FDP part `not_applicable`; A1-S2a fails (0/30); row 9 |
+| W5 | three repros on instance Q07 with κ = P-ACCT and breaking call `Vault.withdraw`, one with breaking call `Strategy.harvest` | 2 candidates, not 4 | — | — |
+| W6 | a baseline `T-UC-SEND@1` record | not a candidate (`allowlist_violation`, counted 1 for arm B) | — | arm B's FDP unaffected |
+
+**Control sample size (honest).** With zero alarms on k independent opportunities, the one-sided 95% upper bound on the per-control
+alarm probability is `1 − 0.05^(1/k)`: S1, 16 instances → 17.1% (12 clusters → 22.1%); S2, 18 → 15.3% (14 → 19.3%); pooled 34 → 8.4%
+(26 → 10.9%). Zero observed alarms therefore does not show a per-control false-positive probability below about 10–20%.
 
 ### 3.7 S1 and S2 thresholds (all strict; OWNER)
 
@@ -578,15 +642,15 @@ knowledge, memory changing hypothesis generation, and any knowledge library.
 | A1-S1a | `M_C / n ≥ 0.50`, strict | n = valid seeds of S1 | n ≥ 18 | arm C |
 | A1-S1b | `M_x,C / n_x ≥ 0.50`, strict | n_x = valid cross-contract seeds | n_x ≥ 9 | arm C |
 | A1-S1c | `|T_C ∩ NP_B(S1) ∩ cross-contract| ≥ 1` | — | — | arms C, B |
-| A2-S1 | `|FP-CTRL| = 0` in every F arm, and `FPR_C(S1) ≤ 0.10` | TP + FP of arm C | ≥ 16 control instances | arms E_e, X, C, P |
+| A2-S1 | `FPR_ctrl,a(S1) = 0` for every F arm a, **and** `False_C(S1) ≤ ⌊All_C(S1)/10⌋` (`FDP_C(S1) ≤ 0.10`; `not_applicable` if `All_C = 0`) | FPR_ctrl: exercised safe-control instances; FDP: all deduplicated candidates of arm C (§3.6) | `|Ctrl_ex(C, S1)|` ≥ 16 (else row 1b) | arms E_e, X, C, P |
 | V-S2 | set valid | — | §2.3 S2 column | S2 |
 | A1-S2cov | `|B-compiled seeded instances| / |seeded instances| ≥ 0.90` | seeded instances of S2 | ≥ 10 | arm B |
 | A1-S2a | `M_C / n ≥ 0.50`, strict (primary endpoint) | n = valid seeds of S2 | n ≥ 30 | arm C |
 | A1-S2b | `|T_C ∩ NP_B(S2)| ≥ 4` | — | — | arms C, B |
 | A1-S2c | `100 (M_C − M_B) / n ≥ 30` | n | n ≥ 30 | arms C, B |
 | A1-S2d | `P(Bin(b + c, ½) ≥ b) < 0.05` | b + c discordant seeds | b ≥ 5 needed when c = 0 | arms C, B |
-| A2-S2 | `|FP-CTRL| = 0` in every F arm, and `FPR_C(S2) ≤ 0.10` | TP + FP of arm C | ≥ 18 control instances | arms E_e, X, C, P |
-| A2-D | `|FP-CTRL| = 0` on the D set | — | D set (plan §1 S3) | all F arms, at G3 |
+| A2-S2 | `FPR_ctrl,a(S2) = 0` for every F arm a, **and** `False_C(S2) ≤ ⌊All_C(S2)/10⌋` (`FDP_C(S2) ≤ 0.10`) | as A2-S1 | `|Ctrl_ex(C, S2)|` ≥ 18 (else row 6b) | arms E_e, X, C, P |
+| A2-D | `FPR_ctrl,a(D) = 0` for every F arm a (no FDP cap on the D set) | exercised D-set controls | D set (plan S3) | all F arms, at G3, under E-ALLOW (G-ENF first) |
 | A1-R | re-run of arm C on one S1 seeded protocol gives the same strict matches. Protocol = the seeded instances sorted by re-blinded id, index `int(sha256(F ‖ S1 ciphertext sha256), 16) mod (number of seeded instances)` | — | 1 protocol | arm C |
 | A3 | `|A(S1)| + |A(S2)| ≥ 2` (pooled; A(S2) = ∅ if S2 is not decrypted) | — | — | arms C, X, P, E_e |
 | A4 | LR1–LR5 (§3.8) | — | — | USX |
@@ -598,12 +662,15 @@ Evaluated in this order. "Stop" means the stop rule (§7).
 | # | condition | consequence | verdict |
 |---|---|---|---|
 | 0 | a FP-CTRL on the D set at G3 | stop before any sealed set | FAIL (pre-sealed) |
+| P | G-ENF, P-ENF or P-ISO has not passed for the set about to be evaluated | the set is not decrypted or not scored; it keeps its held-out status if not decrypted | INCONCLUSIVE (preconditions not met) |
 | 1 | V-S1 fails | S1 not scored; S2 stays sealed; the owner decides whether to author a new S1 | INCONCLUSIVE (S1 invalid) |
+| 1b | `|Ctrl_ex(C, S1)| < 16` | S2 stays sealed; the owner decides | INCONCLUSIVE (controls not exercised; K10) |
 | 2 | A2-S1 fails | stop; S2 stays sealed | FAIL |
 | 3 | A1-S1 (a, b or c) fails | stop; S2 stays sealed | FAIL |
 | 4 | A1-R fails | stop; S2 stays sealed | FAIL (not reproducible) |
 | 5 | rows 1–4 do not apply | S2 is decrypted at S7 | — |
 | 6 | V-S2 fails | — | INCONCLUSIVE (S2 invalid); not accepted |
+| 6b | `|Ctrl_ex(C, S2)| < 18` | — | INCONCLUSIVE (controls not exercised; K10); not accepted |
 | 7 | A1-S2cov fails | — | NOT ACCEPTED (comparison uninformative) |
 | 8 | A2-S2 fails | stop | FAIL |
 | 9 | any of A1-S2a–d fails | — | FAIL (S1 not replicated on S2) |
@@ -634,7 +701,22 @@ Binomial probability of reaching each recall gate, for a true per-seed recall p,
   the design effect is about 1.6 and the effective S2 sample about 19 seeds; the clustered intervals are reported for this reason.
 - **The baseline comparison.** With `R_B ≈ 0`, McNemar needs b ≥ 5 (p = 1/32), and D ≥ 30 needs `M_C ≥ 9`; both are implied by
   `R_C(S2) ≥ 0.5`. They are near-automatic and are stated as such.
-- **False positives.** The 10% cap cannot distinguish 10% from about 25% at these sizes; the control bound is in §3.6.
+- **False positives, recomputed with FDP and FPR_ctrl (revision 3).** If each of arm C's candidates is false independently with
+  probability f, the FDP cap passes with probability `P(Bin(N, f) ≤ ⌊N/10⌋)`:
+
+  | candidates N | f = 0.02 | f = 0.05 | f = 0.10 | f = 0.20 |
+  |---|---|---|---|---|
+  | 9 | 0.83 | 0.63 | 0.39 | 0.13 |
+  | 10 | 0.98 | 0.91 | 0.74 | 0.38 |
+  | 15 | 0.97 | 0.83 | 0.55 | 0.17 |
+  | 20 | 0.99 | 0.93 | 0.68 | 0.21 |
+  | 30 | 1.00 | 0.94 | 0.65 | 0.12 |
+
+  The cap is not monotone in N (the floor function), and a true f of 0.20 still passes 12–38% of the time: it cannot distinguish 10%
+  from about 25%. If each exercised safe control alarms independently with probability q, zero alarms (`FPR_ctrl = 0`) occur with
+  probability `(1 − q)^k`: k = 16: 0.85 (q = 0.01), 0.72 (0.02), 0.44 (0.05), 0.19 (0.10); k = 18: 0.84, 0.70, 0.40, 0.15. The gate
+  needs zero in **every** F arm, so the joint probability is lower still. Example: q = 0.02 and f = 0.05 with N = 15 give arm C alone
+  about 0.72 × 0.83 ≈ 0.60 for A2 on one set. The upper bounds are in §3.6.
 
 ---
 
@@ -646,7 +728,8 @@ F and `88031fc`; tools-lock sha256 and image verification; template, registry, i
 template → class and engine-class → property-class tables' sha256; the scorer's sha256; the budgets (plan §3.3); the arm definitions and
 `arm_data_sources` (§2.13); the acquisition-limit comparison (§2.5); the EX01 proof; the `forge-config:` refusal test; the D-set results;
 the sha256 of the evaluator, judge and adjudicator briefs; the canary grep and session-audit results (plan §13.3); the attestation
-that the isolated environment checks passed.
+that the isolated environment checks passed; **revision 3:** the E-ALLOW module's sha256, the cheatcode selector table's sha256 and the
+AT-ENF result's sha256 (G-ENF); the isolation option, its V-I0 and V-I6 results and the provider's event-log extract (`ISOLATION-OPTIONS.md`).
 
 ### 4.1 Who
 
@@ -660,6 +743,8 @@ that the isolated environment checks passed.
 
 ### 4.2 Procedure
 
+0. **Preconditions (P-ISO, P-ENF).** Run the attestation (V-I1); confirm that V-I2 and V-I3 were repeated immediately before this
+   decryption; re-run AT-ENF at F and compare its result sha256 with `FREEZE.json`. Any failure: stop (row P).
 1. **Verify before decrypting.** Check out F and `88031fc` in the evaluator's own container; record `git rev-parse`; run
    `bash eval/verify-frozen.sh` (TOTALs only); `scripts/tools-image.sh verify`; check `FREEZE.json` and the brief hashes.
 2. **Decrypt and verify.** sha256(ciphertext) = commitment; `age -d`; sha256(`S.tar`) = commitment; unpack; move `key/` (with
@@ -681,6 +766,29 @@ that the isolated environment checks passed.
    encrypted to the owner's recipient.
 9. **Destroy.** Delete plaintext and the key file; the owner then destroys the evaluator, judge and adjudicator containers. Aggregates
    go to the owner, who relays them to the coordinator.
+
+### 4.3 Final gate table (revision 3; in order; preconditions included)
+
+No gate may be skipped or reordered. A precondition gate (P-…) blocks the step that follows it; it is never a pass criterion.
+
+| gate | when | passes when | evidence recorded | if it fails |
+|---|---|---|---|---|
+| **G0** | first | the owner approves the plan and this document, with decisions on K1–K10 and the isolation option; this document is frozen | the approval commit | nothing starts |
+| **G-ISO** (isolation gate) | before any authoring | the isolation option chosen in `ISOLATION-OPTIONS.md` is set up, and its checks pass: V-I0 (visibility probe), V-I1 (attestation), V-I2 (listing audit), V-I5 (owner statement), V-I6 (no development-side credential reaches the isolated environment) | the commitment; `FREEZE.json` | no authoring. Option C is used only by a dated owner decision that accepts its listed losses (`ISOLATION-OPTIONS.md` §C) |
+| **G-SEAL** | end of authoring | both bundles validated (§2.7); commitments committed; keys only with the owner; the author machine or containers destroyed (provider event or session record); V-I2 repeated | commitments | no development step starts |
+| G1 | S1 | memory-core draft on disposable databases | plan S1 | stop and report |
+| G-D4 | before target scripts run | target scripts run only in the sandbox, `forge test` only | plan §2.3 | no target script runs |
+| G2 | S2 | USX deployment report | plan S2 | owner decides |
+| G-TR | before S3a | mandatory template review applied by dated amendment | amendment | no S3a |
+| G3 | end of S3 | templates and tables frozen and qualified; zero FP-CTRL on the D-set controls in every F arm (A2-D) | sha256 in `FREEZE.json` | stop rule (§3.10 row 0) |
+| **G-ENF** (enforcement precondition) | after E-ALLOW is implemented (plan S4), **before any evaluation**, the D-set evaluation of G4 included | AT-ENF (Appendix A.5) passes completely, T0 included | AT-ENF result sha256, E-ALLOW sha256 and the selector table sha256 in `FREEZE.json` | no D-set evaluation, no freeze, no sealed evaluation; a T0 failure goes to the owner (Appendix A.3) |
+| G4 | S4 | integration and evaluator harness on the D set, under E-ALLOW | plan S4 | stop and report |
+| G5 | freeze | `FREEZE.json` complete (§4.0); V-I3 canary grep and V-I4 audit clean | `FREEZE.json` | no decryption |
+| G5L | after G5 | exact-key reuse check reported (A4) | results | A4 fails; evaluation continues |
+| **P-ISO** (isolation precondition) | start of every isolated session; again immediately before each decryption | V-I1 at session start; V-I2 and V-I3 before decryption | results file | that session does not proceed; a canary hit stops the slice |
+| **P-ENF** (enforcement precondition) | §4.2 step 0 of S6 and S7 | the evaluator re-runs AT-ENF at F in the isolated environment and obtains the result sha256 recorded in `FREEZE.json` | results file | no arm runs; the set is not scored (INCONCLUSIVE, row P) |
+| G6 | S6 | decision-table rows P and 1–5 applied to S1 | `results-S1.json` | per the table |
+| G7 | S7 | decision-table rows 6–12 applied to S2 | `results-S2.json` | per the table |
 
 ## 5. Reproducible evidence
 
@@ -706,7 +814,7 @@ inputs and seed is an ASSUMPTION for forge 1.5.1; tier-2 claims rest on determin
 **STOP and investigate; do not expand the architecture** if any holds:
 1. **No genuine seeded cross-contract discovery** on S1: A1-S1b fails, or A1-S1c fails.
 2. **Any FP-CTRL** in any arm at F on S1, S2 or the D set (counted from mechanical items 1–4; never excused).
-3. A1-S1a or A1-R fails, or `FPR_C(S1) > 0.10` (rows 2–4 of §3.10).
+3. A1-S1a or A1-R fails, or `FDP_C(S1) > 0.10` (rows 2–4 of §3.10).
 
 Investigate: freeze development; write a root-cause report per failure (harness, oracle or control defect, engine defect, benchmark
 defect including adjudicated genuine defects, or capability gap), from aggregates and per-case details the owner releases; record the
@@ -738,8 +846,10 @@ slice must never be reused** for that experiment, nor for any other evaluation a
 | B5 | tier-1 noise | reported only |
 | B6 | the counts of §2.3 and the gates of §3.9 | as written |
 | B7 | G-D4: run USX's and the sealed sets' Solidity in the no-network sandbox (`forge test` only) | approve, limited to USX, the D set, EX01, S1 and S2 |
-| B8 | isolation design: separate environment (plan §13.1–13.3) or deletion at sealing (§13.4) | the separate environment, option I-B |
-| B9 | the conflicts listed in `CHANGELOG-revision-2.md` | as provisionally resolved there, or as the owner decides |
+| B8 | isolation option (`ISOLATION-OPTIONS.md`); I-B on an owner machine is withdrawn (the owner has no computer) | Option B (a temporary isolated cloud VM): the owner provides working provider access and approves about $15 (cap $30) of VM time; else A2 (a separate Anthropic account, cost UNKNOWN); Option C only as an explicit, labelled downgrade |
+| B9 | K1–K9 (`CHANGELOG-revision-2.md` §7) | decided by the owner; applied in revision 3 (`CHANGELOG-revision-3.md` §1) |
+| B10 | K10 (new): A2 not assessable when arm C exercised fewer safe controls than the §2.3 floor (§3.6, rows 1b and 6b) | adopt |
+| B11 | the token ceiling: revision 3 adds 0.14–0.29M (plan §6), so the upper bound exceeds 4.60M | the owner raises the ceiling or lowers other ceilings |
 
 ## 10. Missing information
 
@@ -749,7 +859,13 @@ slice must never be reused** for that experiment, nor for any other evaluation a
    behave as assumed.
 4. Per-session token usage as a record (LR3).
 5. Campaign throughput (calls per second) on the D set (plan §3.3).
-6. Whether a separate author environment can be set up at no cost (plan §13; change log conflict K2).
+6. Whether a separate author environment can be set up at no cost (plan §13; change log conflict K2): answered in
+   `ISOLATION-OPTIONS.md` (not with what the owner has now).
+7. Whether `forge test --json -vvvv` in forge 1.5.1 emits cheatcode frames with calldata (AT-ENF T0; Appendix A.3).
+8. Whether Claude Code CLI sessions on a VM are invisible to the account's cloud session listing (V-I0), whether a CLI login carries
+   account memory, and what a second Anthropic account would cost (`ISOLATION-OPTIONS.md`).
+
+The complete list of what remains unresolved is in `CHANGELOG-revision-3.md` §9.
 
 ---
 
