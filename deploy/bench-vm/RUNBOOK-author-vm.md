@@ -1,9 +1,10 @@
-# Author VM runbook (phone, iSH) — DRAFT until benchvm/4 is pinned
+# Author VM runbook (phone, iSH) — benchvm/4
 
 One page, in order. Do one step, check the **You should see** line, then go on. If a screen doesn't match, stop and send a screenshot.
 **Never** send a password, 2FA code, login code or anything from `id_ed25519` / an age key file to a chat.
 
-> **Pins to fill when benchvm/4 is committed (Amendment 2):** `COMMIT` and `SHA256` below. Until then, do not use this runbook.
+> **Pins (Amendment 2):** commit `1434ddf34d4a0654afc09643a64d0f642f033186`, sha256 `2c514d8c723f4042da4a2e9dcd267a584d3b25eed3212a7c717c82e58f30c6ca`.
+> Use this runbook only after the final emulated-VM run against the pinned kit has passed and the owner has approved the VM.
 
 ## Before you start (2 minutes)
 - Phone charged; iSH open. In iSH: `ssh-keygen -lf .ssh/id_ed25519.pub` → note the first 8 characters of the fingerprint.
@@ -21,12 +22,12 @@ ssh root@IP
 ```
 Type `yes` at the fingerprint question, then your key passphrase.
 ```
-curl -fsSLO https://raw.githubusercontent.com/Sydneyanon/agentsmith-multihub/COMMIT/deploy/bench-vm/benchvm.sh
+curl -fsSLO https://raw.githubusercontent.com/Sydneyanon/agentsmith-multihub/1434ddf34d4a0654afc09643a64d0f642f033186/deploy/bench-vm/benchvm.sh
 ```
 ```
 sha256sum benchvm.sh
 ```
-**You should see:** exactly `SHA256` (the value in Amendment 2). **If not: stop**, `rm benchvm.sh`, tell the coordinator.
+**You should see:** exactly `2c514d8c723f4042da4a2e9dcd267a584d3b25eed3212a7c717c82e58f30c6ca` (Amendment 2). **If not: stop**, `rm benchvm.sh`, tell the coordinator.
 
 ## 3. Set up, install the kit, lock, verify (VM, as root)
 ```
@@ -42,7 +43,7 @@ bash benchvm.sh lock
 bash benchvm.sh verify author
 ```
 **You should see:** the last line `RESULT: PASS`. Screenshot the whole verify output. Check that the **V05** fingerprint starts with the
-8 characters you noted. `kit` takes several minutes (it downloads and builds); let it finish.
+8 characters you noted. `kit` takes several minutes (it downloads and builds); let it finish. No reboot is needed at any point.
 **If anything says ERROR or FAIL: stop and screenshot.** Do not edit any file to make it pass (rule O11 decides what happens next).
 
 ## 4. Log in to Claude once (VM)
