@@ -1373,7 +1373,7 @@ code and tests exist on a development branch; nothing here is deployed.
 
 | # | engine | status |
 |---|---|---|
-| 1 | **Weirdness** (deterministic anomaly and inconsistency discovery: "why is X different from Y?") | **v0 being built now** (`apps/api/src/engine/weirdness/`, preregistered before any target run; results in `docs/research-runs/weirdness-v0/`). Local demo stage only; not a stage of `repository_research` yet. |
+| 1 | **Weirdness** (deterministic anomaly and inconsistency discovery: "why is X different from Y?") | **v0 implemented and measured** (`apps/api/src/engine/weirdness/`, preregistered at `552f4d5`; results in `docs/research-runs/weirdness-v0/`). Verdict by the preregistered thresholds: mostly noise (borderline). Local demo stage only; not a stage of `repository_research`. |
 | 2 | **Symbolic execution** (Mythril or a maintained alternative) | **Not started.** No code; not in the tools image. |
 | 3 | **Fuzzing** (Echidna or an alternative) | **Design only** (R14, invariant evaluator). No code; not in the tools image. |
 | 4 | **Specialist engines** (business logic, economic assumptions, cryptography, protocol invariants, cross-contract integrations) | **Partial / attended only.** The attended Claude specialists (scoping, accounting, path, assumptions, liveness) exist as identities and import paths; no deterministic specialist exists for these areas. The shared model's `assets_accounting` and `invariants` sections are `not_computed`. |
