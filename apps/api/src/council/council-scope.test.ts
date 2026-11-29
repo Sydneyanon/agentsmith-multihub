@@ -94,7 +94,9 @@ describe("TALK ONLY: nothing outside the Council module reads Council records", 
         if (statSync(p).isDirectory()) { walk(p); continue; }
         if (!/\.(ts|mjs|js)$/.test(name)) continue;
         const rel = relative(root, p);
-        if (rel.startsWith("apps/api/src/council/") || rel === "apps/api/src/integration/drafts.ts" || rel === "apps/api/src/integration/council.integration.test.ts" || rel === "scripts/hub-demo.ts") continue;
+        if (rel.startsWith("apps/api/src/council/") || rel === "apps/api/src/integration/drafts.ts" || rel === "apps/api/src/integration/council.integration.test.ts" || rel === "scripts/hub-demo.ts"
+          // the runtime-grants pin lists the Council tables (privileges only; it reads no record)
+          || rel === "apps/api/src/db-roles.test.ts") continue;
         if (/\bcouncil_(messages|threads|thread_events|thread_state|settings|participant_tokens|token_revocations)\b/.test(readFileSync(p, "utf8"))) offenders.push(rel);
       }
     };
