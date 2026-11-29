@@ -68,9 +68,9 @@
   ],
   "counts": {
     "total": 35,
-    "passed": 33,
+    "passed": 34,
     "failed": 0,
-    "pending": 2
+    "pending": 1
   },
   "missing": [],
   "disagreements": [],
@@ -1816,18 +1816,30 @@
     },
     {
       "id": "A9",
-      "what": "EX01's reference exploit",
+      "what": "EX01's reference exploit (author-kit/EX01 key/exploits/EX01-S1.t.sol on cases/P01; actors and honest operations from P01/facts.json)",
       "expected": {
-        "kind": "pending",
-        "reason": "EX01 is not in the repository (only named in docs/: PREREGISTRATION.md §2.5, usx-vertical-slice-plan.md); it is written in S0"
+        "kind": "accept"
       },
-      "runs": [],
-      "got": null,
-      "pass": null,
+      "runs": [
+        {
+          "test": "test_exploit()",
+          "e_allow": "pass",
+          "rules": [],
+          "stages": [],
+          "trace_sha256": "e10ba636096fd6e47e9454e72b16808183d3f43fffae9e3897ad05bc132da038",
+          "status": "Success"
+        }
+      ],
+      "got": {
+        "e_allow": "pass",
+        "rules": [],
+        "stages": []
+      },
+      "pass": true,
       "e3_rules": [],
       "e4_rules": [],
       "disagreement": null,
-      "note": "pending"
+      "note": "reference test status Success; exploit sha256 faa9ac89ce645d9fddb472bedf91fff1019b1dae948270428663c12976de6a87"
     }
   ],
   "all_pass": true

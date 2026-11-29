@@ -1,0 +1,185 @@
+{
+  "schema": "agentsmith-usx-vs-ex01-baseline-proof/1",
+  "baseline": "88031fc",
+  "what": "EX01 cases/P01 and cases/P02 through acquireRepository (default limits; FakeSource on a real local git repository; MemoryStore), resolveDependencySet and compileTarget, from the stored files, in the sandbox, with the pinned tools",
+  "not_exercised": [
+    "GitHubSource over the network",
+    "the PostgreSQL ResearchStore",
+    "the acquisition and dependency worker steps",
+    "compileContextOfRun (database read)",
+    "Slither",
+    "structural analysis",
+    "template authoring and runs"
+  ],
+  "tools": [
+    {
+      "name": "forge",
+      "version": "1.5.1",
+      "sha256": "a39fc1913b53dde6a35b603756f65d799e13817ef694107ec0d3704c20435cce"
+    },
+    {
+      "name": "solc",
+      "version": "0.8.28",
+      "sha256": "9a0fb7e0db2c0641dbae1c5cc645dc686820c83af516226abb1c0a2f76636f25"
+    },
+    {
+      "name": "solc",
+      "version": "0.8.30",
+      "sha256": "f3e987dc6ecebd4bd350c48edcbc320b46cf9e3109bd3fc3d88f1acaf4c428f7"
+    },
+    {
+      "name": "solc",
+      "version": "0.4.26",
+      "sha256": "5d577b3f7918dd735ab157e2f37a21d06c90469f13868359874f15184f2fa4d0"
+    },
+    {
+      "name": "solc",
+      "version": "0.4.15",
+      "sha256": "c71ac6c28bf3b1a425e77e97f5df67a80da3e4c047261875206561c0a110c0cb"
+    }
+  ],
+  "instances": {
+    "P01": {
+      "files": 7,
+      "acquisition": {
+        "completeness": "complete",
+        "stored_files": 7,
+        "stored_bytes": 8049,
+        "skipped": {},
+        "manifest_sha256": "2129722da6dda639f1ffecac51e07bf28b2706ad029abf150ec7ee3cdcb76988",
+        "commit_sha": "d36608771b53588cb1a197434c5c0fc340ea9e0a",
+        "tree_sha": "04cb8167e588624dfdb379bd09e6dc30173a299c"
+      },
+      "limits_used": {
+        "maxFileBytes": 262144,
+        "maxDependencies": 24,
+        "maxDepth": 2
+      },
+      "dependency_manifest_digest": "d74e7dfd44fed3153cb9ac1907a27a569a6bcd22de0aacc718c46b4cec6cea92",
+      "remappings": [],
+      "compiled": [
+        {
+          "path": "src/AccessRegistry.sol",
+          "contract": "AccessRegistry",
+          "solc": "0.8.28",
+          "solc_sha256": "9a0fb7e0db2c0641dbae1c5cc645dc686820c83af516226abb1c0a2f76636f25",
+          "source_sha256": "5b590223eac491a6b7676c567e4b088cdcd947fe267da1abc021887589a94593",
+          "bytecode_sha256": "34f2d437a8473f76800a44610b19ed55d4a823dec5da055dbe199c5e07c68fb3",
+          "abi_entries": 6,
+          "failed_attempts": []
+        },
+        {
+          "path": "src/Config.sol",
+          "contract": "Config",
+          "solc": "0.8.28",
+          "solc_sha256": "9a0fb7e0db2c0641dbae1c5cc645dc686820c83af516226abb1c0a2f76636f25",
+          "source_sha256": "719f4657cc062b0e0ec8cbae113ac0ac679345895f294a36d124323e6d67d709",
+          "bytecode_sha256": "56d33068f4f02250650822fe8d74ef4b7174d8c48b1acd7eba120c9224d6398b",
+          "abi_entries": 8,
+          "failed_attempts": []
+        },
+        {
+          "path": "src/Ledger.sol",
+          "contract": "Ledger",
+          "solc": "0.8.28",
+          "solc_sha256": "9a0fb7e0db2c0641dbae1c5cc645dc686820c83af516226abb1c0a2f76636f25",
+          "source_sha256": "d5e49839383cfdc49841aa83768f1e031487bfd0f7d3e0f5331cc1f12227a4bc",
+          "bytecode_sha256": "0318f5ca85a35084825f8df8875ffa977f1747c1d3075d21de059312f339f92d",
+          "abi_entries": 6,
+          "failed_attempts": []
+        },
+        {
+          "path": "src/EtherBank.sol",
+          "contract": "EtherBank",
+          "solc": "0.8.28",
+          "solc_sha256": "9a0fb7e0db2c0641dbae1c5cc645dc686820c83af516226abb1c0a2f76636f25",
+          "source_sha256": "a60acf499bbd764d453bc742d70157e9b1b948cfbeaa8b3a069feda7aade17df",
+          "bytecode_sha256": "878464e352bcd30cd39f33f0847d28833791ec995f6c38c0c9576cf2f0d6eba0",
+          "abi_entries": 9,
+          "failed_attempts": []
+        },
+        {
+          "path": "script/Deploy.sol",
+          "contract": "Deploy",
+          "solc": "0.8.28",
+          "solc_sha256": "9a0fb7e0db2c0641dbae1c5cc645dc686820c83af516226abb1c0a2f76636f25",
+          "source_sha256": "29ba180b7ee30ddc36b88dc4b26437e8120586ec66da3642d4581584539b3eb9",
+          "bytecode_sha256": "dee0e6997d40e150e7e10e918d9c47eb449b768972cc4cbfa43abf018388fc51",
+          "abi_entries": 1,
+          "failed_attempts": []
+        }
+      ]
+    },
+    "P02": {
+      "files": 7,
+      "acquisition": {
+        "completeness": "complete",
+        "stored_files": 7,
+        "stored_bytes": 8049,
+        "skipped": {},
+        "manifest_sha256": "7a57bd3a31bba89df3e0e4346fd10ac3fe77a2781028bc30fd4206b4713c7695",
+        "commit_sha": "6fc72282870760b630562eae58cc99d2b9804d94",
+        "tree_sha": "56bb3f7a2f7405b0b253059ac59260d8c70230ba"
+      },
+      "limits_used": {
+        "maxFileBytes": 262144,
+        "maxDependencies": 24,
+        "maxDepth": 2
+      },
+      "dependency_manifest_digest": "4af49785ee3c4040ccb3e4f9c695ecf4e10f66930d426c9f8aa2073ee0875ec2",
+      "remappings": [],
+      "compiled": [
+        {
+          "path": "src/AccessRegistry.sol",
+          "contract": "AccessRegistry",
+          "solc": "0.8.28",
+          "solc_sha256": "9a0fb7e0db2c0641dbae1c5cc645dc686820c83af516226abb1c0a2f76636f25",
+          "source_sha256": "709faa906728794761049ad631a52cb0a1d0990f89e85b51dd22c1c80be92550",
+          "bytecode_sha256": "5dca4126b684ee06fa2ab9eb7069143b490ab8f44f167090ba4a6b75075c6dff",
+          "abi_entries": 6,
+          "failed_attempts": []
+        },
+        {
+          "path": "src/Config.sol",
+          "contract": "Config",
+          "solc": "0.8.28",
+          "solc_sha256": "9a0fb7e0db2c0641dbae1c5cc645dc686820c83af516226abb1c0a2f76636f25",
+          "source_sha256": "9e3e312f833a1332bfa33bba9e3ce727f7f1858d0dc9c15923fa18102fcb359f",
+          "bytecode_sha256": "f6259cddef03f1d2a3d61b4fceb36949c11e82f72245aea8e8816f8483af55e7",
+          "abi_entries": 8,
+          "failed_attempts": []
+        },
+        {
+          "path": "src/Ledger.sol",
+          "contract": "Ledger",
+          "solc": "0.8.28",
+          "solc_sha256": "9a0fb7e0db2c0641dbae1c5cc645dc686820c83af516226abb1c0a2f76636f25",
+          "source_sha256": "7c875d95ff6c2836d8c4fe1ddaa2dc3d0ea1f83d8a3372e79102b39fbf59991d",
+          "bytecode_sha256": "2ffbd02d119a0e2383dcbd0e7e453d91f09c327418f7b9f6d0444783e826b5ca",
+          "abi_entries": 6,
+          "failed_attempts": []
+        },
+        {
+          "path": "src/EtherBank.sol",
+          "contract": "EtherBank",
+          "solc": "0.8.28",
+          "solc_sha256": "9a0fb7e0db2c0641dbae1c5cc645dc686820c83af516226abb1c0a2f76636f25",
+          "source_sha256": "fa0145c8b95f09cede6ab276255185637571d2aca444058f746d918ad604db2a",
+          "bytecode_sha256": "317510ff10afa88920b444ab0c1e9f9f2d6594019e77cb3c1d94a2f4d4043de1",
+          "abi_entries": 9,
+          "failed_attempts": []
+        },
+        {
+          "path": "script/Deploy.sol",
+          "contract": "Deploy",
+          "solc": "0.8.28",
+          "solc_sha256": "9a0fb7e0db2c0641dbae1c5cc645dc686820c83af516226abb1c0a2f76636f25",
+          "source_sha256": "6dee6eaba51403e04053ec1441e8807bcc8f1c944451cba2cc8d219abdc11391",
+          "bytecode_sha256": "8bf17a7350070bfefb67bfda76312af263f3e2464d8fc1b3bdcd946774ff52f6",
+          "abi_entries": 1,
+          "failed_attempts": []
+        }
+      ]
+    }
+  }
+}

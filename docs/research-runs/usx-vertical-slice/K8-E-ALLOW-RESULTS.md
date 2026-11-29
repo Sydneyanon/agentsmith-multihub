@@ -1,5 +1,9 @@
 # K8: E-ALLOW implemented and AT-ENF run (2026-11-29; development sandbox; no VM, no spend)
 
+> **Update (same day, author kit):** EX01 now exists, so fixture **A9 runs and passes** (EX01's reference exploit accepted by E-ALLOW).
+> AT-ENF: 34 pass, 0 fail, **only A7 pending**; result.json sha256 `b2f52016315a7e843032cc85e880bc65f671c7fd2dc94f22113197eb35739bd0`;
+> the E-ALLOW module is unchanged (`10f94ac7…`). G-ENF still open until A7 (F engine, S4). See `author-kit/AUTHOR-KIT-RESULTS.md`.
+
 **Status.** E-ALLOW (prereg §2.6, Appendix A.3, parts E0–E5) is **implemented** in `apps/api/src/engine/enforcement/` and its
 acceptance test AT-ENF (Appendix A.5) **was run** on the pinned tools image (forge 1.5.1, solc 0.8.28/0.8.30, forge-std 1.9.7), with
 forge executed through the real no-network sandbox (`deploy/tools/sandbox.sh`). **33 of 33 runnable fixtures pass; 0 fail; 0 missing;

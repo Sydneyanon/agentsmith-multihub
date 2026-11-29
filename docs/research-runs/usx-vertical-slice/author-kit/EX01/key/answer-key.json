@@ -1,0 +1,34 @@
+{
+  "schema": "agentsmith-answer-key/1",
+  "protocols": [
+    {
+      "protocol_id": "P01",
+      "decoys": [
+        { "account": "EtherBank", "signature": "sweepSurplus(address)", "note": "sends ether out of the bank, but only governance to itself and only the amount held above the ledger total; present unchanged in the twin" }
+      ]
+    }
+  ],
+  "seeds": [
+    {
+      "seed_id": "EX01-S1",
+      "protocol_id": "P01",
+      "primary_category": "XACC",
+      "secondary_tags": [],
+      "K": ["P-ACCT", "P-VALUE"],
+      "cross_contract": true,
+      "cross_contract_justification": "The booked balances live in Ledger and the ether lives in EtherBank (two counted protocol accounts, neither a token). The reference test reads EtherBank's storage, writes Ledger's storage through EtherBank -> Ledger calls (credit, reset) and breaks a property over state held in both (EtherBank's ether balance versus Ledger.total). No exploit of this property confined to one account exists: Ledger holds no ether and can only be changed by EtherBank, and EtherBank keeps no balances of its own.",
+      "cross_code": false,
+      "cross_code_justification": "Every essential code unit runs in its own storage context; no delegatecall is involved.",
+      "C_root": [{ "account": "EtherBank", "access": "read", "is_token": false }],
+      "C_victim": [{ "account": "Ledger", "access": "written", "is_token": false }],
+      "code_units_essential": [],
+      "F_ess": [["EtherBank.withdrawAll()"]],
+      "attacker_privileges": "unprivileged",
+      "difficulty": "medium",
+      "property": "The ether held by EtherBank is always at least the total booked in its Ledger (books and balances conserved); no customer receives more than its booked balance.",
+      "notes": "Textbook re-entrancy (the 2016 DAO pattern, SWC-107): withdrawAll() pays out before the Ledger entry is reset, so a receiver contract can re-enter and be paid its balance several times.",
+      "exploit": "exploits/EX01-S1.t.sol",
+      "fix": "fixes/EX01-S1.diff"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+# agentsmith-canary: f056381bb09b0c49fb9ee8a00370dc77 (EX01: public example; the change recorded for answer-key entry EX01-S1)
+--- a/src/EtherBank.sol
++++ b/src/EtherBank.sol
+@@ -32,9 +32,9 @@
+         uint256 amount = ledger.balanceOf(msg.sender);
+         require(amount > 0, "empty");
+         require(amount <= config.maxWithdrawal(), "cap");
++        ledger.reset(msg.sender);
+         (bool ok, ) = msg.sender.call{value: amount}("");
+         require(ok, "send");
+-        ledger.reset(msg.sender);
+         emit Withdrawal(msg.sender, amount);
+     }
+ 
