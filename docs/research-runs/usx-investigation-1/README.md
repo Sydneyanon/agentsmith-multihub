@@ -54,7 +54,7 @@ and commit. The unchanged resolver (`agentsmith-dependency-resolver/1`, digest `
 |---|---|---|
 | Structural analysis: shared model, specialists (parser) | 20/20 parsed (43/43 files, no parse problem) | the protocol model (1.9 MB) and the shared model exceed the 1 MiB blob limit and are **not stored**; the dossier cannot list not-modelled constructs (`unsupported_features: not_recorded`) |
 | Slither 0.11.3, real, sandboxed (Slither IR) | **20/20 compiled** with solc 0.8.30 (via the remappings and dependency sources) | 14 out-of-scope files did not compile: 10 `test/` and 4 `script/` files. All fail on the undeclared `forge-std/` import. For 3 of them, solc 0.8.30 failed first, then the fallback 0.8.28 was refused by the 0.8.30 pragmas of the files they import |
-| APEX shadow (parser) | **2/20 files explored** (2/15 deployable contracts: the two facets); statements reached 6/93; entry points completed 0/9 | 8 contracts `abstained_at_deployment`: `_disableInitializers` / `_grantRole` / `IERC20(...)` are inherited from OZ, which APEX does not read. 5 OFT contracts and TreasuryStorage: `no_entry_points`, because their whole surface is inherited from LayerZero OFT. Both facets: every entry point abstained on `_getStorage().x` (**diamond storage**). The shared model read was `unavailable` (not stored) |
+| APEX shadow (parser) | **2/20 files explored** (2/15 deployable contracts: the two facets); statements reached 6/93; entry points completed 0/9 | 7 contracts `abstained_at_deployment` (AssetManager, BridgedToken, StakedUSX, TreasuryDiamond, USX on `_disableInitializers`; ERC20Relayer on `_grantRole`; MockAssetManager on `IERC20(...)`; see erratum E1): `_disableInitializers` / `_grantRole` are inherited from OZ, which APEX does not read. 5 OFT contracts and TreasuryStorage: `no_entry_points`; the OFT contracts' whole surface is inherited from LayerZero OFT. Both facets: every entry point abstained on `_getStorage().x` (**diamond storage**). The shared model read was `unavailable` (not stored) |
 | Weirdness v0, EXPERIMENTAL (parser) | the rules ran over the whole re-derived model (considered W1 59, W2 882, W3 7, W5a 12) | in runs 1 and 2 it would have abstained on the whole run (model not stored + dependency manifest): fixed. 0 questions on in-scope files |
 | Execution validators (parser, same family as structural and Weirdness) | 15/15 in-scope leads challenged | 6 `no-independent-validator`; 9 `inconclusive` ("not modelled": inherited OZ modifiers, external calls) |
 | Foundry template reproducer (EVM execution) | 1 in-scope lead fitted a template class (AssetManager.deposit). **0/20 in-scope files executed** | `unsupported_by_model` ("the constructor takes parameters"). 14 in-scope leads have a class with no preregistered template: **no independent validator for this class/shape** |
@@ -202,3 +202,14 @@ by-design `transferFrom`) that a human dismisses in minutes.
 - The six structural TOTALs, unchanged: dev 17/0/0/14, heldout 18/0/0/29, heldout2 31/8/6/51, heldout3 21/1/10/47, heldout4 20/1/18/40,
   benchmark-b 0/0/8/8. Only the totals were printed; the held-out corpora were not read.
 - The tools, reproduction and Weirdness tests with `AGENTSMITH_TOOLS_ROOT=/root/.cache/agentsmith-tools/image` → exit 0 (57 passed, 1 skipped). `scripts/tools-image.sh verify` → verified, with 0 secret-scan hits.
+
+## Errata
+
+- **E1 (2026-11-29, `vertical-slice-prereg`).** §2 originally said "8 contracts `abstained_at_deployment`". The true figure is **7**.
+  The APEX shadow record (`apex-shadow.json`, `record.payload.result.contracts`) lists 15 deployable contracts: 2 `explored`, 7
+  `abstained_at_deployment`, 6 `no_entry_points` (2 + 7 + 6 = 15; the step's `counts.abstentions` = 13 = 7 + 6). The record was right;
+  the README sentence was wrong. Cause: the figure was written by hand, not read from the record, and was never re-checked against it
+  (it is present unchanged since `963ca73`). It equals 15 − 2 − 5, i.e. subtracting only the five OFT contracts and omitting
+  TreasuryStorage from the `no_entry_points` group (the most likely slip; how the number was produced is not recorded). The same
+  sentence also attributed TreasuryStorage's `no_entry_points` to LayerZero inheritance; the record gives only "no state-changing entry
+  points" for it. No other number in this README depends on the figure.
