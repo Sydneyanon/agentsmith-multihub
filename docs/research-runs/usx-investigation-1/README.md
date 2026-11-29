@@ -196,8 +196,9 @@ by-design `transferFrom`) that a human dismisses in minutes.
 
 ## 9. Verification
 
-- `npm run verify` with `TEST_DATABASE_URL` → see the commit report (exit codes recorded there).
+- `npm run verify` with `TEST_DATABASE_URL` → **exit 0**. All six steps passed: lockfile, typecheck, tests, build, integration, and
+  integration as the restricted role (51 files, 500 tests, 1 skipped).
 - `bash eval/verify-frozen.sh` → exit 0.
 - The six structural TOTALs, unchanged: dev 17/0/0/14, heldout 18/0/0/29, heldout2 31/8/6/51, heldout3 21/1/10/47, heldout4 20/1/18/40,
   benchmark-b 0/0/8/8. Only the totals were printed; the held-out corpora were not read.
-- The tools, reproduction and Weirdness tests with `AGENTSMITH_TOOLS_ROOT=/root/.cache/agentsmith-tools/image` → exit 0.
+- The tools, reproduction and Weirdness tests with `AGENTSMITH_TOOLS_ROOT=/root/.cache/agentsmith-tools/image` → exit 0 (57 passed, 1 skipped). `scripts/tools-image.sh verify` → verified, with 0 secret-scan hits.
