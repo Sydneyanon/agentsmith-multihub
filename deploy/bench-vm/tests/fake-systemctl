@@ -1,0 +1,26 @@
+#!/bin/bash
+# TEST SHIM ONLY: minimal systemctl for a container without systemd.
+st=/run/fakesd; mkdir -p $st
+cmd=$1; shift; now=0; u=()
+for a in "$@"; do case $a in --now) now=1;; --quiet|-q) ;; *) u+=("$a");; esac; done
+P='tinyproxy -d -c /etc/benchvm/tinyproxy.conf'
+start() { case $1 in
+  benchvm-proxy.service) pgrep -f "$P" >/dev/null || { setsid /usr/bin/tinyproxy -d -c /etc/benchvm/tinyproxy.conf </dev/null >/tmp/tp.log 2>&1 & sleep 1; } ;;
+  benchvm-lock.service) nft -f /etc/benchvm/lock.nft ;;
+esac; }
+stop() { case $1 in
+  benchvm-proxy.service) pkill -f "$P" ;;
+  benchvm-lock.service) nft delete table inet benchvm 2>/dev/null ;;
+esac; return 0; }
+case $cmd in
+  enable)  for x in "${u[@]}"; do touch $st/$x.enabled; [ $now = 1 ] && start $x; done; exit 0 ;;
+  disable) for x in "${u[@]}"; do rm -f $st/$x.enabled; [ $now = 1 ] && stop $x; done; exit 0 ;;
+  mask)    for x in "${u[@]}"; do touch $st/$x.masked; done; exit 0 ;;
+  is-active) case ${u[0]} in
+      benchvm-proxy.service) pgrep -f "$P" >/dev/null ;;
+      benchvm-lock.service) nft list table inet benchvm >/dev/null 2>&1 ;;
+      tinyproxy.service) pgrep -f /etc/tinyproxy/tinyproxy.conf >/dev/null ;;
+      ssh) exit 0 ;; *) exit 3 ;; esac ;;
+  is-enabled) x=${u[0]}; if [ -e $st/$x.masked ]; then echo masked; exit 1; elif [ -e $st/$x.enabled ]; then echo enabled; else echo disabled; exit 1; fi ;;
+  *) exit 0 ;;
+esac

@@ -1,4 +1,4 @@
-# Benchmark VM: setup, verification, cleanup, recovery (`benchvm.sh`, benchvm/1)
+# Benchmark VM: setup, verification, cleanup, recovery (`benchvm.sh`, benchvm/2)
 
 Procedure for every isolated benchmark VM of the USX vertical slice (isolation **Option B, amended A**; see
 `docs/research-runs/usx-vertical-slice/ISOLATION-VERIFICATION-PLAN.md` §9). The goal is a repeatable, controlled environment:
@@ -17,6 +17,12 @@ would write. `verify` only reads.
 | 3 | creates the session user (`author` default; or `evaluator`, `judge`, `adjudicator`) with **no password and no sudo** | refuses if the user is in a privileged group |
 | 4 | installs Claude Code **for that user only** with the official installer (`https://claude.ai/install.sh`) | skipped if already installed; version recorded by `verify` |
 | 5 | root-owned `/usr/local/bin/bench-claude` (locked-down launcher), `/usr/local/bin/bench` (tmux attach), `/etc/claude-code/managed-settings.json` | created if absent; unchanged if identical; refuse if different |
+| 6 | filtering proxy (tinyproxy on 127.0.0.1:3128, run as `benchvm-proxy.service` from `/etc/benchvm/`): tunnels only to `api.anthropic.com`, `claude.ai`, `console.anthropic.com`, `platform.claude.com`; the distribution's own unfiltered `tinyproxy.service` is stopped and **masked** | same refuse-if-different rule |
+
+**`lock`** (benchvm/2) installs `/etc/benchvm/lock.nft` and `benchvm-lock.service` (persistent across reboots): outbound policy
+**drop**; only the proxy's user may open connections out (TCP 443, DNS); loopback open so users reach the proxy; DHCP, IPv6 neighbour
+discovery and (if present) time sync allowed. Inbound is left to the Linode firewall. The ruleset is syntax-checked before it is
+applied. **`unlock`** removes it as a logged recovery action (`/var/log/benchvm.log`); `verify` then FAILS until `lock` is run again.
 
 **The locked-down launcher** `bench-claude` starts Claude Code with exactly these tools: `Bash Read Write Edit`, with
 `--strict-mcp-config`, claude.ai connectors off (`ENABLE_CLAUDEAI_MCP_SERVERS=false`), non-essential traffic off and auto-update off.
@@ -35,13 +41,16 @@ in depth (it denies the account write channels found in bench-test-1); its keys 
    ```
    The printed hash must equal the one in plan §9.4. If not: **stop**, delete the file, tell the coordinator.
 4. `bash benchvm.sh setup author`
-5. `bash benchvm.sh verify author` → must end `RESULT: PASS`. Screenshot it. V05's fingerprint must equal the phone's
+5. `bash benchvm.sh lock` (from here on the VM can reach only the allowed hosts, through the proxy)
+6. `bash benchvm.sh verify author` → must end `RESULT: PASS`. Screenshot it. V05's fingerprint must equal the phone's
    (`ssh-keygen -lf .ssh/id_ed25519.pub` in iSH).
-6. **Log in to Claude once:** `su - author`, then `bench` (opens tmux), then `bench-claude`. Choose the subscription login, open the link
+7. **Log in to Claude once (under the lock):** `su - author`, then `bench` (opens tmux), then `bench-claude`. Choose the subscription login, open the link
    in Safari, paste the code **only into iSH** (never into a chat). Trust the folder. In Claude, `/mcp`: every listed server must be
    disabled (select it → Disable). Then `/exit`.
-7. **Re-verify after login** (as root: `exit` from author, or a second SSH window): `bash benchvm.sh verify author` → `RESULT: PASS`.
-8. **Manual checks M1–M5** (below). Only after all pass may work begin.
+   If the login fails under the lock, a needed host is missing from the allowlist: do **not** unlock to log in; report it, and a
+   new benchvm version adds the host (a new commit and hash, plan §9.4).
+8. **Re-verify after login** (as root: `exit` from author, or a second SSH window): `bash benchvm.sh verify author` → `RESULT: PASS`.
+9. **Manual checks M1–M5** (below). Only after all pass may work begin.
 
 ## Manual checks (they cover what a script on the VM cannot see)
 
@@ -81,6 +90,10 @@ in depth (it denies the account write channels found in bench-test-1); its keys 
   where it could go; the sessions are attended; M3/M4 are rerun at G-SEAL and before each decryption. Not eliminated.
 - The official Claude Code installer is not pinned by hash (it is fetched over TLS from claude.ai); `verify` records the version.
 - `benchvm.sh` was tested in a Debian-12-shimmed Ubuntu 24.04 container with a pre-placed Claude binary and a fake `systemctl` (the
-  sandbox cannot reach deb.debian.org or the installer's download host); its first real run is on the next VM. See
-  `docs/research-runs/usx-vertical-slice/BENCH-TEST-1-RESULTS.md`.
-- Host-level egress filtering (the lock-phase host allowlist) is **not** in benchvm/1; it remains the S0 attestation kit item.
+  sandbox cannot reach deb.debian.org or the installer's download host); its first real run is on the next VM.
+  The network lock was tested with `tests/run-lock-test.sh` (a second container acting as the internet, a throw-away test CA, real
+  nftables and tinyproxy): 26/26 PASS when locked; direct traffic from the session user and from root blocked; the allowed host
+  reachable through the proxy and `example.com` refused with 403; unlock makes V23 and V24 FAIL; a tampered allowlist makes V21 FAIL and
+  setup refuse. Log: `tests/RESULT-lock-test-2026-11-29.log`.
+- The allowed-host list is **UNVERIFIED as complete** for the CLI's login and token refresh; the first real login under the lock tests
+  it. The lock does not stop traffic to the allowed hosts themselves (R1 still applies there).
