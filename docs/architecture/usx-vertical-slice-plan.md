@@ -164,7 +164,7 @@ Built in two jobs, S3a then S3b, preceded by a **mandatory** template review.
 | migrations | none beyond S3 (`hypothesis_derivations`) |
 | tests | on the D set: a Slither hypothesis becomes a targeted campaign, which leads to a replayed violation with a `targeted_by` row; a violation becomes a hypothesis, and the structural/Slither hypotheses on the same function are linked by `localises`; no engine evaluates its own output (the trigger refuses it); the scorer's output on a hand-made fixture of records equals its hand-computed sets; **AT-ENF passes completely** (every must-reject fixture rejected with its rule id, every must-accept fixture accepted, T0 holds), as a build step before any D-set evaluation |
 | model and tokens | Opus 5.5, **260–470k** (of which E-ALLOW and AT-ENF **60–120k**) |
-| gate | **G-ENF** (precondition): AT-ENF passes and its result sha256 is recorded; without it no evaluation of any kind runs. **G4**: the 7-step travel of a hypothesis (full plan §5.2, without the Claude step) runs end to end on the D set, with every record present |
+| gate | **G-ENF** (precondition): AT-ENF passes and its result sha256 is recorded; without it no evaluation of any kind runs. **G4** (includes A2-D, the formal D-set control gate under E-ALLOW; G3's D-set check uses the engine's C-ALLOW): the 7-step travel of a hypothesis (full plan §5.2, without the Claude step) runs end to end on the D set, with every record present |
 
 ### S5: USX supervised run and the development freeze
 

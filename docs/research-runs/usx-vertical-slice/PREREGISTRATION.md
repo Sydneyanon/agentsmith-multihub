@@ -650,7 +650,7 @@ knowledge, memory changing hypothesis generation, and any knowledge library.
 | A1-S2c | `100 (M_C − M_B) / n ≥ 30` | n | n ≥ 30 | arms C, B |
 | A1-S2d | `P(Bin(b + c, ½) ≥ b) < 0.05` | b + c discordant seeds | b ≥ 5 needed when c = 0 | arms C, B |
 | A2-S2 | `FPR_ctrl,a(S2) = 0` for every F arm a, **and** `False_C(S2) ≤ ⌊All_C(S2)/10⌋` (`FDP_C(S2) ≤ 0.10`) | as A2-S1 | `|Ctrl_ex(C, S2)|` ≥ 18 (else row 6b) | arms E_e, X, C, P |
-| A2-D | `FPR_ctrl,a(D) = 0` for every F arm a (no FDP cap on the D set) | exercised D-set controls | D set (plan S3) | all F arms, at G3, under E-ALLOW (G-ENF first) |
+| A2-D | `FPR_ctrl,a(D) = 0` for every F arm a (no FDP cap on the D set) | exercised D-set controls | D set (plan S3) | all F arms, at **G4**, under E-ALLOW (after G-ENF; revision 3 moves it from G3, where E-ALLOW does not yet exist) |
 | A1-R | re-run of arm C on one S1 seeded protocol gives the same strict matches. Protocol = the seeded instances sorted by re-blinded id, index `int(sha256(F ‖ S1 ciphertext sha256), 16) mod (number of seeded instances)` | — | 1 protocol | arm C |
 | A3 | `|A(S1)| + |A(S2)| ≥ 2` (pooled; A(S2) = ∅ if S2 is not decrypted) | — | — | arms C, X, P, E_e |
 | A4 | LR1–LR5 (§3.8) | — | — | USX |
@@ -661,7 +661,7 @@ Evaluated in this order. "Stop" means the stop rule (§7).
 
 | # | condition | consequence | verdict |
 |---|---|---|---|
-| 0 | a FP-CTRL on the D set at G3 | stop before any sealed set | FAIL (pre-sealed) |
+| 0 | a FP-CTRL on the D set (engine C-ALLOW at G3, or A2-D under E-ALLOW at G4) | stop before any sealed set | FAIL (pre-sealed) |
 | P | G-ENF, P-ENF or P-ISO has not passed for the set about to be evaluated | the set is not decrypted or not scored; it keeps its held-out status if not decrypted | INCONCLUSIVE (preconditions not met) |
 | 1 | V-S1 fails | S1 not scored; S2 stays sealed; the owner decides whether to author a new S1 | INCONCLUSIVE (S1 invalid) |
 | 1b | `|Ctrl_ex(C, S1)| < 16` | S2 stays sealed; the owner decides | INCONCLUSIVE (controls not exercised; K10) |
@@ -780,9 +780,9 @@ No gate may be skipped or reordered. A precondition gate (P-…) blocks the step
 | G-D4 | before target scripts run | target scripts run only in the sandbox, `forge test` only | plan §2.3 | no target script runs |
 | G2 | S2 | USX deployment report | plan S2 | owner decides |
 | G-TR | before S3a | mandatory template review applied by dated amendment | amendment | no S3a |
-| G3 | end of S3 | templates and tables frozen and qualified; zero FP-CTRL on the D-set controls in every F arm (A2-D) | sha256 in `FREEZE.json` | stop rule (§3.10 row 0) |
+| G3 | end of S3 | templates and tables frozen and qualified; zero mechanical candidates on the D-set controls under the engine's C-ALLOW (a development check) | sha256 in `FREEZE.json` | stop rule (§3.10 row 0) |
 | **G-ENF** (enforcement precondition) | after E-ALLOW is implemented (plan S4), **before any evaluation**, the D-set evaluation of G4 included | AT-ENF (Appendix A.5) passes completely, T0 included | AT-ENF result sha256, E-ALLOW sha256 and the selector table sha256 in `FREEZE.json` | no D-set evaluation, no freeze, no sealed evaluation; a T0 failure goes to the owner (Appendix A.3) |
-| G4 | S4 | integration and evaluator harness on the D set, under E-ALLOW | plan S4 | stop and report |
+| G4 | S4 | integration and evaluator harness on the D set; **A2-D** (`FPR_ctrl = 0` in every F arm) under E-ALLOW | plan S4 | stop rule (§3.10 row 0) |
 | G5 | freeze | `FREEZE.json` complete (§4.0); V-I3 canary grep and V-I4 audit clean | `FREEZE.json` | no decryption |
 | G5L | after G5 | exact-key reuse check reported (A4) | results | A4 fails; evaluation continues |
 | **P-ISO** (isolation precondition) | start of every isolated session; again immediately before each decryption | V-I1 at session start; V-I2 and V-I3 before decryption | results file | that session does not proceed; a canary hit stops the slice |
