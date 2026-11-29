@@ -968,3 +968,24 @@ AP-0, WD-0 and WD-4 depend on nothing from the slice and are the cheapest. They 
 7. **Migration bundles** needed by WD-9 (identity row, substrate rows): when to promote.
 8. **Fable 5.2 reviews** (as the stored preference records, asked first): recommended for the AW-v1 preregistration and for any
    suspected real vulnerability; Opus 5.5 otherwise.
+
+---
+
+## Owner decisions (2026-11-29) — binding on the AW-v1 preregistration
+
+Recorded verbatim in substance. The AW-v1 preregistration is to be drafted **after the USX slice has produced its verdict**, and must
+apply every item below. Until then this plan is design only: no code, no sealed sets, no change to any USX arm, no sealed-material
+access, no deployment, no live-target research.
+
+| # | Decision | Effect on this plan |
+|---|---|---|
+| D1 | **Sequencing:** run only after the USX slice verdict (G7). No improvement from this plan enters any USX evaluation arm. | The "parallel isolated branch" option is withdrawn. |
+| D2 | **Sealed sets:** reuse the USX benchmark machinery, with **new independent authoring sessions, new sealed sets (AW1, AW2) and independent evaluation**, under the same isolation requirements as the slice. | §7 author arrangement fixed. |
+| D3 | **Real protocols (R-AW):** a fixed, preregistered selection rule giving meaningful architectural diversity, applied **without looking at expected vulnerability outcomes**. **Each target needs the owner's explicit approval before any investigation.** Passive source-code analysis only, unless separately approved; no transactions, no exploitation of live deployments, no submissions. | Per-target approval gate added before any R-AW run. |
+| D4 | **SmartBugs:** count-only regression checks allowed. No retrieval of individual findings into the engines, no tuning against individual answers, never counted as new discoveries, no contamination of sealed sets, and its reserved status in the knowledge-library design is preserved. | Regression use only; excluded from every claim. |
+| D5 | **APEX trust extensions:** accepted — pinned OpenZeppelin summaries for the relevant versions, validated against actual Foundry execution, and **standard-pattern** diamond storage only. No trust for arbitrary custom storage patterns without separate evidence and evaluation. | AP-3 and AP-5 scope fixed. |
+| D6 | **NatSpec contradiction rule (W7b):** deferred until its phrase definitions and false-positive behaviour can be evaluated properly. | W7b removed from AW-v1. |
+| D7 | **Evidence policy:** Foundry records **`weakens`**, never `contradicts`, until a stronger status has its own separately designed and approved evidence requirements. | Every "`contradicts`" in §3 (AP-9), §5 and §7 becomes `weakens` in the preregistration. |
+| D8 | **Independent review:** a Fable 5.2 review of the AW-v1 preregistration **before it is frozen**, covering evaluation fairness, baseline independence, held-out selection, positive and negative controls, false-positive calculations, unique engine contribution, ablation and placebo design, statistical power, and cost and execution limits. | Added as a gate before G-AW0. |
+| D9 | **Preserve existing work:** Weirdness v0 stays frozen and available as a baseline; existing APEX behaviour and results are preserved for comparison; **every improvement has a measurable before-and-after evaluation.** | The arms table (§7.1) must include an explicit **APEX-current solo arm** (the engine as it is today) beside APEX-improved, and Weirdness v0 beside v1. |
+| D10 | **Execution restrictions:** design and planning only until the owner approves the AW-v1 preregistration after the slice is settled. | — |
