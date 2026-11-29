@@ -80,6 +80,8 @@ export const NAV: Array<{ id: string; label: string; hash: string; later?: strin
   { id: "activity", label: "Activity", hash: "#/activity", short: "Activity" },
   { id: "investigations", label: "Investigations", hash: "#/investigations", short: "Tiers", desktopOnly: true },
   { id: "bounties", label: "Bounties", hash: "#/bounties", short: "Bounties" },
+  // private chat with Claude, Grok and GPT (draft 0049); on phones it is reached from the Control Room (a ninth tab would shrink the touch targets below 44px)
+  { id: "council", label: "Council", hash: "#/council", short: "Council", desktopOnly: true },
   { id: "reviews", label: "Reviews", hash: "#/reviews", later: "Task 5.6" },
   { id: "findings", label: "Findings", hash: "#/findings", later: "later stage" },
   { id: "knowledge", label: "Knowledge", hash: "#/knowledge", later: "later stage" },

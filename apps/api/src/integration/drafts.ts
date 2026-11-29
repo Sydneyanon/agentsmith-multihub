@@ -56,3 +56,19 @@ export const CONDITION_VALIDATORS_DRAFT = { dir: "v1-condition-validators", file
 export async function applyConditionValidatorsDraft(db: Pick<TestDatabase, "ownerPool">): Promise<void> {
   await db.ownerPool.query(readFileSync(join(REPO_ROOT, "db", "drafts", CONDITION_VALIDATORS_DRAFT.dir, CONDITION_VALIDATORS_DRAFT.file), "utf8"));
 }
+
+/**
+ * The Council draft (db/drafts/council, 0049): the private hub chat. Needs no other migration or draft (it references no existing
+ * table). Applied to THROWAWAY databases only; in restricted mode its overlay (SELECT/INSERT only, SELECT on the view) is granted.
+ */
+export const COUNCIL_DRAFT = { dir: "council", file: "0049_council.sql", rollback: "0049_council.rollback.sql" } as const;
+export async function applyCouncilDraft(db: Pick<TestDatabase, "ownerPool" | "runtimeRole">): Promise<void> {
+  const dir = join(REPO_ROOT, "db", "drafts", COUNCIL_DRAFT.dir);
+  await db.ownerPool.query(readFileSync(join(dir, COUNCIL_DRAFT.file), "utf8"));
+  if (!db.runtimeRole) return;
+  const overlay = JSON.parse(readFileSync(join(dir, "runtime-grants.draft.json"), "utf8")) as { tables: Record<string, string[]> };
+  for (const [table, privileges] of Object.entries(overlay.tables)) {
+    if (!privileges.every((p) => p === "SELECT" || p === "INSERT")) throw new Error(`draft overlay grants more than SELECT/INSERT on ${table}`);
+    await db.ownerPool.query(`GRANT ${privileges.join(", ")} ON ${table} TO ${db.runtimeRole}`);
+  }
+}

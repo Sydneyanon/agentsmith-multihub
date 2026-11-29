@@ -1,0 +1,198 @@
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import type { Pool } from "pg";
+import { z } from "zod";
+import { AuthFailureLimiter, rawPath } from "../auth.js";
+import { exportThread, PARTICIPANTS, type Participant } from "./rules.js";
+import { CouncilError, DEFAULT_POST_LIMITS, type PostLimits, createThread, getThread, globalKill, listThreads, postAiMessage, postOwnerMessage, setGlobalKill, threadEvent, threadEvents } from "./store.js";
+import { CouncilTokenError, issueParticipantToken, listParticipantTokens, participantTokenFromHeader, revokeParticipantToken, verifyParticipantToken } from "./tokens.js";
+
+/**
+ * The Council API (draft 0049). Two route families:
+ *
+ * - OWNER routes, /v1/council/... (not /participant): behind the default-deny operator bearer like every /v1 route. The owner reads
+ *   everything, writes as the owner, relays GPT's or Grok's reply (recorded author gpt|grok, relay owner_relay), switches the kill
+ *   switches, closes/reopens threads and issues/revokes participant tokens.
+ * - PARTICIPANT routes, exactly the four in PARTICIPANT_ROUTES under /v1/council/participant/: the operator-bearer hook DELEGATES them
+ *   (isCouncilParticipantRequest) to this module's own hook, which accepts ONLY a live `cpt1_` participant token and refuses the
+ *   operator token. The author is taken from the token, never from the body. A participant token presented anywhere else is just a
+ *   wrong operator token: 401 (see council-scope tests).
+ *
+ * TALK ONLY: no route here starts research, approves, changes evidence, deploys or spends; the store writes Council tables only.
+ */
+export const COUNCIL_PARTICIPANT_PREFIX = "/v1/council/participant/";
+const UUID_RE = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+const PARTICIPANT_ROUTES: Array<[string, RegExp]> = [
+  ["GET", /^\/v1\/council\/participant\/me$/],
+  ["GET", /^\/v1\/council\/participant\/threads$/],
+  ["GET", new RegExp(`^/v1/council/participant/threads/${UUID_RE}$`)],
+  ["POST", new RegExp(`^/v1/council/participant/threads/${UUID_RE}/messages$`)],
+];
+/** Exact method + raw path of the participant routes, and nothing else (no prefix match, no normalisation, no other method). */
+export function isCouncilParticipantRequest(method: string, rawUrl: string): boolean {
+  const path = rawPath(rawUrl);
+  const m = method === "HEAD" ? "GET" : method;
+  return PARTICIPANT_ROUTES.some(([pm, re]) => pm === m && re.test(path));
+}
+
+/** Requests per participant token per minute (all participant routes); posts are also limited per hour by the store. */
+export const PARTICIPANT_REQUESTS_PER_MINUTE = 60;
+declare module "fastify" { interface FastifyRequest { councilParticipant?: { participant: Participant; tokenId: string; expiresAt: string } } }
+
+const uuid = z.string().uuid();
+const NOT_FOUND = new Set(["thread_not_found"]);
+
+export function councilFailure(reply: FastifyReply, error: unknown) {
+  if (error instanceof CouncilError) return reply.code(NOT_FOUND.has(error.code) ? 404 : error.status).send({ error: error.code, message: error.message });
+  if (error instanceof CouncilTokenError) return reply.code(400).send({ error: error.code, message: error.message });
+  if (error instanceof z.ZodError) return reply.code(400).send({ error: "invalid_request", details: error.flatten() });
+  throw error;
+}
+
+export function registerCouncilRoutes(app: FastifyInstance, pool: Pool | undefined, options: { limiter?: AuthFailureLimiter; now?: () => number; postLimits?: PostLimits } = {}) {
+  const postLimits = options.postLimits ?? DEFAULT_POST_LIMITS;
+  const need = (reply: FastifyReply) => (pool ? null : reply.code(503).send({ error: "database_not_configured" }));
+  const id = (request: FastifyRequest) => uuid.parse((request.params as { id: string }).id);
+  const limiter = options.limiter ?? new AuthFailureLimiter({ perClientMax: 10, globalMax: 100, windowMs: 5 * 60_000 });
+  const now = options.now ?? Date.now;
+  const rate = new Map<string, number[]>();
+
+  // ----- owner routes (operator bearer) -----
+  app.get("/v1/council/status", async (_request, reply) => {
+    if (need(reply)) return reply;
+    try {
+      const list = await listThreads(pool!, { limit: 1 });
+      if (!list.installed) return { installed: false, global_kill: false, participants: PARTICIPANTS };
+      return { installed: true, global_kill: (await globalKill(pool!)), participants: PARTICIPANTS, talk_only: true };
+    } catch (error) { return councilFailure(reply, error); }
+  });
+  app.get("/v1/council/threads", async (request, reply) => {
+    if (need(reply)) return reply;
+    try {
+      const q = z.object({ status: z.enum(["open", "closed", "stopped"]).optional() }).strict().parse(request.query);
+      return await listThreads(pool!, q.status ? { status: q.status } : {});
+    } catch (error) { return councilFailure(reply, error); }
+  });
+  app.post("/v1/council/threads", { bodyLimit: 128 * 1024 }, async (request, reply) => {
+    if (need(reply)) return reply;
+    try {
+      const b = z.object({ kind: z.enum(["chat", "refine"]).optional(), title: z.string().max(400).optional(), content: z.string(), addressed_to: z.array(z.string()).max(3).optional(),
+        private: z.boolean().optional(), max_refine_exchanges: z.number().int().optional() }).strict().parse(request.body ?? {});
+      return reply.code(201).send(await createThread(pool!, b));
+    } catch (error) { return councilFailure(reply, error); }
+  });
+  app.get("/v1/council/threads/:id", async (request, reply) => {
+    if (need(reply)) return reply;
+    try {
+      const t = await getThread(pool!, id(request));
+      return t ? { ...t, events: await threadEvents(pool!, t.thread.id) } : reply.code(404).send({ error: "thread_not_found" });
+    } catch (error) { return councilFailure(reply, error); }
+  });
+  app.post("/v1/council/threads/:id/messages", { bodyLimit: 128 * 1024 }, async (request, reply) => {
+    if (need(reply)) return reply;
+    try {
+      const b = z.object({ content: z.string(), addressed_to: z.array(z.string()).max(3).optional() }).strict().parse(request.body ?? {});
+      return reply.code(201).send(await postOwnerMessage(pool!, id(request), b));
+    } catch (error) { return councilFailure(reply, error); }
+  });
+  /** The owner pastes GPT's (or Grok's, until it has its own token) reply: recorded as that author, relay owner_relay. */
+  app.post("/v1/council/threads/:id/relay", { bodyLimit: 128 * 1024 }, async (request, reply) => {
+    if (need(reply)) return reply;
+    try {
+      const b = z.object({ author: z.enum(["gpt", "grok"]), content: z.string(), message_type: z.enum(["message", "summary"]).optional(), addressed_to: z.array(z.string()).max(3).optional(), adds: z.string().max(500).optional() }).strict().parse(request.body ?? {});
+      return reply.code(201).send(await postAiMessage(pool!, id(request), { author: b.author, channel: { kind: "owner_relay" }, content: b.content, message_type: b.message_type, addressed_to: b.addressed_to, adds: b.adds }, postLimits));
+    } catch (error) { return councilFailure(reply, error); }
+  });
+  for (const [path, kind] of [["close", "closed"], ["reopen", "reopened"]] as const) {
+    app.post(`/v1/council/threads/:id/${path}`, async (request, reply) => {
+      if (need(reply)) return reply;
+      try { const b = z.object({ reason: z.string().max(500).optional() }).strict().parse(request.body ?? {}); return await threadEvent(pool!, id(request), kind, b.reason); }
+      catch (error) { return councilFailure(reply, error); }
+    });
+  }
+  app.post("/v1/council/threads/:id/kill", async (request, reply) => {
+    if (need(reply)) return reply;
+    try { const b = z.object({ on: z.boolean(), reason: z.string().max(500).optional() }).strict().parse(request.body ?? {}); return await threadEvent(pool!, id(request), b.on ? "kill_on" : "kill_off", b.reason); }
+    catch (error) { return councilFailure(reply, error); }
+  });
+  app.post("/v1/council/kill", async (request, reply) => {
+    if (need(reply)) return reply;
+    try { const b = z.object({ on: z.boolean(), reason: z.string().max(500).optional() }).strict().parse(request.body ?? {}); return await setGlobalKill(pool!, b.on, b.reason); }
+    catch (error) { return councilFailure(reply, error); }
+  });
+  /** Plain-text export for a manual relay; refused for a private thread (it must not leave for another provider). */
+  app.get("/v1/council/threads/:id/export", async (request, reply) => {
+    if (need(reply)) return reply;
+    try {
+      const q = z.object({ for: z.enum(["gpt", "grok"]) }).strict().parse(request.query);
+      const t = await getThread(pool!, id(request));
+      if (!t) return reply.code(404).send({ error: "thread_not_found" });
+      if (t.thread.private) return reply.code(409).send({ error: "thread_private", message: "a private thread is never exported for another provider" });
+      return { for: q.for, text: exportThread(t.thread, t.messages, q.for) };
+    } catch (error) { return councilFailure(reply, error); }
+  });
+  app.get("/v1/council/tokens", async (_request, reply) => {
+    if (need(reply)) return reply;
+    try { return { items: await listParticipantTokens(pool!) }; } catch (error) { return councilFailure(reply, (error as { code?: string }).code === "42P01" ? new CouncilError("council_not_installed", "draft 0049 is not applied", 503) : error); }
+  });
+  /** OWNER ACT: issues a participant token. The token is in this response only (never logged, never stored). */
+  app.post("/v1/council/tokens", async (request, reply) => {
+    if (need(reply)) return reply;
+    try {
+      const b = z.object({ participant: z.enum(["claude", "grok", "gpt"]), label: z.string(), ttl_days: z.number().int().optional() }).strict().parse(request.body ?? {});
+      const issued = await issueParticipantToken(pool!, { participant: b.participant, label: b.label, ttlDays: b.ttl_days });
+      return reply.code(201).header("cache-control", "no-store").send({ ...issued, scope: "council_post", note: "Shown once. Store it in the participant's secret store; it is accepted only on /v1/council/participant/* routes." });
+    } catch (error) { return councilFailure(reply, (error as { code?: string }).code === "42P01" ? new CouncilError("council_not_installed", "draft 0049 is not applied", 503) : error); }
+  });
+  app.post("/v1/council/tokens/:id/revoke", async (request, reply) => {
+    if (need(reply)) return reply;
+    try { const b = z.object({ reason: z.string().max(500).optional() }).strict().parse(request.body ?? {}); return await revokeParticipantToken(pool!, id(request), b.reason); }
+    catch (error) { return councilFailure(reply, error); }
+  });
+
+  // ----- participant routes (participant token only) -----
+  const participantAuth = async (request: FastifyRequest, reply: FastifyReply) => {
+    const client = `council:${request.socket.remoteAddress ?? "unknown"}`;
+    // only a cpt1_ token is considered: the operator token, a worker token or anything else is refused here before any lookup
+    const presented = participantTokenFromHeader(request.headers.authorization);
+    const wait = limiter.retryAfterSeconds(client);
+    let who: Awaited<ReturnType<typeof verifyParticipantToken>> = null;
+    if (presented && !pool) return reply.code(503).send({ error: "database_not_configured" });
+    if (presented && pool) {
+      try { who = await verifyParticipantToken(pool, presented); }
+      catch (error) { if ((error as { code?: string }).code === "42P01") return reply.code(503).send({ error: "council_not_installed" }); throw error; }
+    }
+    if (!who) {
+      if (wait > 0) return reply.code(429).header("retry-after", String(wait)).send({ error: "too_many_attempts", retry_after_seconds: wait });
+      limiter.recordFailure(client);
+      return reply.code(401).send({ error: "unauthorized" });
+    }
+    const t = now(); const recent = (rate.get(who.tokenId) ?? []).filter((x) => x > t - 60_000);
+    if (recent.length >= PARTICIPANT_REQUESTS_PER_MINUTE) return reply.code(429).header("retry-after", "60").send({ error: "rate_limited", message: `at most ${PARTICIPANT_REQUESTS_PER_MINUTE} requests per minute per token` });
+    recent.push(t); rate.set(who.tokenId, recent);
+    request.councilParticipant = who;
+    return undefined;
+  };
+  const me = (request: FastifyRequest) => request.councilParticipant!;
+  app.get("/v1/council/participant/me", { onRequest: participantAuth }, async (request) => ({ participant: me(request).participant, token_id: me(request).tokenId, expires_at: me(request).expiresAt, scope: "council_post" }));
+  app.get("/v1/council/participant/threads", { onRequest: participantAuth }, async (request, reply) => {
+    try {
+      const l = await listThreads(pool!, { viewer: me(request).participant });
+      return { ...l, participant: me(request).participant, items: l.items.map((t) => ({ ...t, may_post: t.waiting_for.includes(me(request).participant) })) };
+    } catch (error) { return councilFailure(reply, error); }
+  });
+  app.get("/v1/council/participant/threads/:id", { onRequest: participantAuth }, async (request, reply) => {
+    try {
+      const t = await getThread(pool!, id(request), me(request).participant);
+      return t ? { ...t, participant: me(request).participant, may_post: t.waiting_for.includes(me(request).participant) } : reply.code(404).send({ error: "thread_not_found" });
+    } catch (error) { return councilFailure(reply, error); }
+  });
+  app.post("/v1/council/participant/threads/:id/messages", { onRequest: participantAuth, bodyLimit: 128 * 1024 }, async (request, reply) => {
+    try {
+      const b = z.object({ content: z.string().optional(), message_type: z.enum(["message", "summary"]).optional(), summary: z.unknown().optional(), addressed_to: z.array(z.string()).max(3).optional(), adds: z.string().max(500).optional() }).strict().parse(request.body ?? {});
+      const p = me(request);
+      const t = await getThread(pool!, id(request), p.participant);
+      if (!t) return reply.code(404).send({ error: "thread_not_found" });
+      return reply.code(201).send(await postAiMessage(pool!, t.thread.id, { author: p.participant, channel: { kind: "token", tokenId: p.tokenId }, content: b.content, message_type: b.message_type, summary: b.summary, addressed_to: b.addressed_to, adds: b.adds }, postLimits));
+    } catch (error) { return councilFailure(reply, error); }
+  });
+}

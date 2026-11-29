@@ -15,12 +15,13 @@ import { renderActivity } from "./view-activity.js";
 import { renderBounties } from "./view-bounties.js";
 import { ENGINE_STATE, renderControl } from "./view-control.js";
 import { renderOperations } from "./view-operations.js";
+import { renderCouncil } from "./view-council.js";
 import { REFRESH_MS } from "./live.js";
 import type { EngineStatus } from "./types.js";
 import { word } from "./vocab.js";
 import { startMatrixRain } from "./matrix-rain.js";
 
-const NAV_ICON: Record<string, string> = { control: "◉", operations: "▥", home: "◈", projects: "▤", repository: "⌥", hypotheses: "✦", evidence: "▣", activity: "≋", investigations: "⚖", bounties: "◎", reviews: "◐", findings: "⚑", knowledge: "❖", system: "⚙" };
+const NAV_ICON: Record<string, string> = { control: "◉", operations: "▥", home: "◈", projects: "▤", repository: "⌥", hypotheses: "✦", evidence: "▣", activity: "≋", investigations: "⚖", bounties: "◎", council: "☷", reviews: "◐", findings: "⚑", knowledge: "❖", system: "⚙" };
 
 function brand(): HTMLElement {
   return h("div", { class: "brand" }, h("span", { class: "brand-mark", "aria-hidden": "true" }, "A"), h("span", { class: "brand-text" }, h("strong", {}, "AgentSmith"), h("span", {}, "MultiHub")));
@@ -71,6 +72,7 @@ export function renderRoute(ctx: Ctx, route: Route): HTMLElement {
     case "activity": return renderActivity(ctx, route.query);
     case "bounties": return renderBounties(ctx, route.id, route.sub, route.query);
     case "investigations": return renderInvestigations(ctx, route.query);
+    case "council": return renderCouncil(ctx, route.id);
     default: return laterView(route.sub);
   }
 }

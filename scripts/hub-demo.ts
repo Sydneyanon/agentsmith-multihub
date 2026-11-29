@@ -16,7 +16,10 @@ import { registerDiscoveryRoutes } from "../apps/api/src/discovery/api.js";
 import { expectedMigrations, registerEngineStatusRoutes, workerApplicationName } from "../apps/api/src/engine-status.js";
 import { buildProtocolModel } from "../apps/api/src/analysis/solidity/protocol-model.js";
 import pg from "pg";
-import { applyApprovalsDraft } from "../apps/api/src/integration/drafts.js";
+import { applyApprovalsDraft, applyCouncilDraft } from "../apps/api/src/integration/drafts.js";
+import { registerCouncilRoutes } from "../apps/api/src/council/api.js";
+import { createThread, postAiMessage, postOwnerMessage } from "../apps/api/src/council/store.js";
+import { issueParticipantToken } from "../apps/api/src/council/tokens.js";
 import { registerApprovalRoutes } from "../apps/api/src/approvals/api.js";
 import { decideProposal, proposeResearchTargets } from "../apps/api/src/approvals/store.js";
 import { assertIntegrationConfigured, migratedTestDatabase, seedRun } from "../apps/api/src/integration/harness.js";
@@ -33,6 +36,26 @@ export interface Demo {
   close(): Promise<void>;
 }
 
+/** SYNTHETIC Council threads (draft 0049): a finished refine round with its summary, a chat with a relayed GPT reply, a private note. */
+async function seedCouncil(db: Awaited<ReturnType<typeof migratedTestDatabase>>): Promise<{ refine: string; chat: string }> {
+  await applyCouncilDraft(db);
+  const claude = await issueParticipantToken(db.pool, { participant: "claude", label: "SYNTHETIC claude responder" });
+  const grok = await issueParticipantToken(db.pool, { participant: "grok", label: "SYNTHETIC grok responder" });
+  const as = (who: "claude" | "grok", tokenId: string) => ({ author: who, channel: { kind: "token" as const, tokenId } });
+  const limits = { perHour: 1000, minSecondsBetween: 0 };
+  const refine = (await createThread(db.pool, { kind: "refine", title: "SYNTHETIC idea: a weekly digest of new bounty programmes", content: "SYNTHETIC idea: every Monday, a one-page digest of the programmes that appeared or changed last week, ranked. @claude @grok" })).thread.id;
+  await postAiMessage(db.pool, refine, { ...as("claude", claude.token_id), content: "ADDS: rank by verified reward, not by stated reward\nStated rewards are often unverified; the digest should sort by the verification tier first (see the public feed's verification field), then by reward." }, limits);
+  await postAiMessage(db.pool, refine, { ...as("grok", grok.token_id), content: "ADDS: include programmes that were delisted\nA delisting is news too: list them in a short 'gone' section so the owner does not chase a closed programme. @claude does the feed keep them?" }, limits);
+  await postAiMessage(db.pool, refine, { ...as("claude", claude.token_id), content: "ADDS: a test with a frozen SYNTHETIC feed\nYes, delisted listings are marked, not deleted. A unit test over a frozen SYNTHETIC feed would pin the ordering and the 'gone' section." }, limits);
+  await postAiMessage(db.pool, refine, { ...as("claude", claude.token_id), message_type: "summary", content: "## Refined idea\nA weekly SYNTHETIC digest: new and changed programmes ranked by verification tier then reward, plus a short 'gone' section.\n## Agreements\n- weekly, one page\n- verification before reward\n## Disagreements\n- delivery: Claude prefers a hub page, Grok prefers an e-mail for reach\n## Open questions\n- which day suits the owner?\n## Effort and cost\nSmall: one query and one view; no paid service.\n## Decisions\n- build the hub page now?\n- add e-mail later?" }, limits);
+  const chat = (await createThread(db.pool, { kind: "chat", title: "SYNTHETIC: naming the intake queue", content: "SYNTHETIC question: what should we call the queue of imported bounty links?" })).thread.id;
+  await postAiMessage(db.pool, chat, { ...as("claude", claude.token_id), content: "'Intake' matches the existing route names. <script>alert('this is shown as text')</script>" }, limits);
+  await postAiMessage(db.pool, chat, { author: "gpt", channel: { kind: "owner_relay" }, content: "I would call it 'inbox': owners already know the word. @claude any objection?" }, limits);
+  await postOwnerMessage(db.pool, chat, { content: "Thanks both. @grok your view?" });
+  await createThread(db.pool, { kind: "chat", title: "SYNTHETIC private note", content: "SYNTHETIC: owner and Claude only.", private: true });
+  return { refine, chat };
+}
+
 /** `empty: true` serves a freshly migrated database with no records at all (the honest idle Control Room). */
 export async function startDemo(options: { empty?: boolean } = {}): Promise<Demo> {
   assertIntegrationConfigured();
@@ -45,6 +68,7 @@ export async function startDemo(options: { empty?: boolean } = {}): Promise<Demo
     registerResearchRoutes(app, db.pool);
     registerDiscoveryRoutes(app, db.pool);
     registerApprovalRoutes(app, db.pool);
+    registerCouncilRoutes(app, db.pool, { postLimits: { perHour: 1000, minSecondsBetween: 0 } });
     registerOperationsRoutes(app, db.pool, { workerApiEnabled: false, githubVerifierConfigured: null });
     // the demo database is labelled SYNTHETIC by the server, so every Control Room screen carries the banner
     registerEngineStatusRoutes(app, db.pool, { build: { commit: null, image: null, built_at: null, source: "none" }, dataKind: options.empty ? "test" : "synthetic", expectedMigrations: expectedMigrations() });
@@ -134,7 +158,9 @@ export async function startDemo(options: { empty?: boolean } = {}): Promise<Demo
     if (first?.proposalId) await decideProposal(db.pool, first.proposalId, { decision: "approved", decided_by: "operator-1", commit: "3".repeat(40), note: "SYNTHETIC approval for the screenshot" });
     const list = (await (await fetch(`${base}/v1/research/projects`, { headers: { authorization: `Bearer ${token}` } })).json()) as { items: Array<{ id: string }> };
     const ids = { project: list.items[0]!.id, snapshot: snapshotId, hypothesis: h1, span: fn };
+    const council = await seedCouncil(db);
     const routes: Array<[string, string]> = [
+      ["council", "#/council"], ["council-refine", `#/council/${council.refine}`], ["council-chat", `#/council/${council.chat}`],
       ["control", "#/control"], ["home", "#/home"], ["projects", "#/projects"], ["project", `#/projects/${ids.project}`],
       ["repository-list", "#/repository"], ["repository", `#/repository/${snapshotId}?path=${encodeURIComponent("contracts/Vault.sol")}`],
       ["hypotheses", "#/hypotheses"], ["hypothesis", `#/hypotheses/${h1}`], ["evidence-list", "#/evidence"], ["evidence", `#/evidence/${fn}`],

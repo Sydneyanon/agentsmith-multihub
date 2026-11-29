@@ -12,6 +12,7 @@ import { registerHostGuard } from "./host-guard.js";
 import { isWorkerApiRequest, registerWorkerApi, WORKER_API_PREFIX, type WorkerApiOptions } from "./worker-api.js";
 import { registerOperationsRoutes } from "./operations-api.js";
 import { registerApprovalRoutes } from "./approvals/api.js";
+import { isCouncilParticipantRequest, registerCouncilRoutes } from "./council/api.js";
 import { expectedMigrations, readBuildInfo, registerEngineStatusRoutes, type EngineInfo } from "./engine-status.js";
 
 export type AppOptions = {
@@ -30,6 +31,8 @@ export type AppOptions = {
   engineInfo?: Partial<EngineInfo>;
   /** Bounty collection options (tests inject a fixture transport and disable the public-feed cache). */
   bounties?: { http?: import("./bounties/http.js").HttpGet; publicCacheMs?: number };
+  /** Council (draft 0049) test seams: post rate limits. */
+  council?: { postLimits?: import("./council/store.js").PostLimits };
   /** Option D: serve the internal worker API (run-scoped worker tokens). Absent: no such route exists. */
   workerApi?: WorkerApiOptions;
 };
@@ -54,7 +57,11 @@ export function buildApp(options: AppOptions): FastifyInstance {
   registerHostGuard(app, options.hubAllowedHosts, options.workerApi?.privateListenerPort !== undefined ? { port: options.workerApi.privateListenerPort, pathPrefix: WORKER_API_PREFIX } : undefined);
   const trusted = parseCidrList((options.trustedProxyCidrs ?? []).join(","));
   if ("error" in trusted) throw new Error(`Invalid trusted proxy range: ${trusted.error}`);
-  registerBearerAuth(app, options.apiBearerToken, options.limiter, createClientIdentity(trusted.cidrs), options.workerApi ? isWorkerApiRequest : undefined);
+  // Delegated to route-level hooks: the worker API's run-scoped tokens (Option D, only when enabled) and the four Council participant
+  // routes (participant tokens, draft 0049). Every other request needs the operator token; a participant token is refused there.
+  const workerDelegated = options.workerApi ? isWorkerApiRequest : undefined;
+  registerBearerAuth(app, options.apiBearerToken, options.limiter, createClientIdentity(trusted.cidrs),
+    (method, rawUrl) => isCouncilParticipantRequest(method, rawUrl) || (workerDelegated?.(method, rawUrl) ?? false));
   const { pool } = options;
   app.get("/health/live", async () => ({ status: "ok", timestamp: new Date().toISOString() }));
   const cacheMs = options.readinessCacheMs ?? 5_000;
@@ -78,6 +85,7 @@ export function buildApp(options: AppOptions): FastifyInstance {
   registerDiscoveryRoutes(app, pool);
   registerBountyRoutes(app, pool, options.bounties ?? {});
   registerApprovalRoutes(app, pool);
+  registerCouncilRoutes(app, pool, options.council ?? {});
   registerEngineStatusRoutes(app, pool, { build: options.engineInfo?.build ?? readBuildInfo(), dataKind: options.engineInfo?.dataKind ?? "unlabelled", expectedMigrations: options.engineInfo?.expectedMigrations !== undefined ? options.engineInfo.expectedMigrations : expectedMigrations() });
   if (options.workerApi) registerWorkerApi(app, pool, options.workerApi);
   registerOperationsRoutes(app, pool, { workerApiEnabled: Boolean(options.workerApi), githubVerifierConfigured: options.workerApi ? Boolean(options.workerApi.github) : null, dataKind: options.engineInfo?.dataKind ?? "unlabelled" });
