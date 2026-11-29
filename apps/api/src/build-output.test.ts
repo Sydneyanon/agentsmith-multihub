@@ -59,6 +59,8 @@ describe("production build output (compiled with tsconfig.build.json)", () => {
       const src = readFileSync(join(out, f), "utf8");
       for (const m of src.matchAll(/^(?:import|export)\s[^"']*?from\s+["']([^."'][^"']*)["']|^import\s+["']([^."'][^"']*)["']/gm)) {
         const spec = m[1] ?? m[2]!;
+        // a `.sol` specifier is a Solidity import inside generated harness TEXT (engine/reproduction/template-author.ts), never a JS module
+        if (spec.endsWith(".sol")) continue;
         if (!allowed.has(spec) && !allowed.has(bare(spec))) offenders.push(`${f} imports ${spec}`);
         // ONE reviewed exception (option D, D1/D3): the API's bounded analysis runner starts its OWN Node binary on its OWN compute-child
         // script, so a hostile snapshot cannot stall the event loop and CPU, wall time and heap are enforceable. It spawns nothing else.
