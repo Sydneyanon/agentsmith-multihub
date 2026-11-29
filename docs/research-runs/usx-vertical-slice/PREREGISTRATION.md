@@ -1,5 +1,9 @@
 # PREREGISTRATION: USX vertical slice (execution-based system understanding)
 
+> **G0 APPROVED by the owner on 2026-11-29** ("Approve the G0 sheet as written."; record and content hashes in `G0-APPROVAL.md`;
+> approved commit `40b524d`). **Takes effect only when the author VM passes G-ISO.** Authorises no authoring, key generation, sealing,
+> VM creation or spend. From the approval record on, this document changes only by dated amendment (§6).
+
 > **Status: DRAFT, NOT YET FROZEN (revision 4).** This document is frozen by the commit that records the owner's approval (gate G0 of
 > `docs/architecture/usx-vertical-slice-plan.md`, "the plan"). From that commit on, nothing in it changes except by a dated
 > amendment (§6). Nothing it describes has been built or run. Revision 2 applied the owner's decisions on independent review 1

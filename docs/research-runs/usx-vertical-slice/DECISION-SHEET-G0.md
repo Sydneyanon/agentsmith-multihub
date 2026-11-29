@@ -1,5 +1,8 @@
 # G0 decision sheet: every open benchmark parameter, with the recommended default (2026-11-29)
 
+> **APPROVED by the owner on 2026-11-29 as written** (approved commit `40b524d`; record in `G0-APPROVAL.md`). Takes effect only when
+> the author VM passes G-ISO; authorises nothing in section H.
+
 **Purpose.** The owner asked to stop approving one question at a time, and to see the **complete list of recommended defaults
 together** before treating every benchmark parameter as approved. This sheet is that list. **Nothing here is approved until the owner
 says so**; approving it is G0 (prereg §4.3), which freezes `PREREGISTRATION.md` and the plan. Every row cites where the exact rule is
