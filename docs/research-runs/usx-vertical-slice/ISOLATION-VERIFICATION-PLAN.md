@@ -289,3 +289,62 @@ default policies and host-name filtering, billing of powered-off VMs; the CLI in
 hosts and `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`; `/account-memory` and how it displays its state; Remote Control command names;
 the CLI's local transcript location and format; Termux (F-Droid), `pkg install age`, JuiceSSH ed25519, Termius key generation and
 SFTP, Blink, a-Shell's `age`, iSH's `apk add age`, per-app backup exclusion on iOS. Token and money costs of these checks: plan §6.
+
+## 9. Amendment A (owner decision 2026-11-29, after bench-test-1; DRAFT, not frozen)
+
+**Why.** bench-test-1 (`BENCH-TEST-1-RESULTS.md`) showed: the phone setup works; V-I6 E1, E3 and V-I0 passed; AS2 **failed as written**
+because `/account-memory` does not exist in Claude Code v2.1.332; and a plain subscription login brings **account write channels**
+(claude.ai connectors, synced plugins, built-in tools reaching artifacts, projects, scheduled tasks, other sessions and the web) that
+§3.2 never tested. Per the stop rule the test VM is deleted. The owner chose to **keep Option B, amended**, rather than move to A2,
+with these conditions: repeatable and rerun-safe; never silently weakens security or overwrites configuration; no embedded credentials;
+one readable PASS/FAIL verification; cleanup and recovery documented; **every VM verifiably configured before any work begins**.
+Sections 1–8 stay in force except where this section replaces them.
+
+### 9.1 Every VM is built and checked with `deploy/bench-vm/benchvm.sh` (replaces §5.1 steps 12–14)
+
+`benchvm.sh setup ROLE` then `benchvm.sh verify ROLE`, procedure in `deploy/bench-vm/README.md`. `verify` must print
+`RESULT: PASS` **before login and again after login**, and manual checks M1–M5 must pass, before G-ISO, at G-SEAL and before each
+decryption. A FAIL at any of these points triggers §6 (stop; delete the VM), except that a FAIL caused by a step not yet done (for
+example "not logged in") is completed and re-verified.
+
+### 9.2 Claude sessions on benchmark VMs (new rule L-1)
+
+Every Claude session on a benchmark VM is started **only** with `bench-claude` (tools `Bash Read Write Edit`; `--strict-mcp-config`;
+claude.ai connectors off; plugins disabled in `/mcp`; managed settings denying the observed write channels). Running
+`~/.local/bin/claude` directly, `/remote-control`, or any other launcher is a deviation that voids the session's work.
+
+### 9.3 AS2, redefined (replaces §3.2 procedure step 2 and its pass criterion)
+
+AS2 passes when **all** hold: (a) M2: the session's tool list contains only `Bash, Edit, Read, Write` (and `EndConversation`), no
+`mcp__…`, no memory and no session tool; (b) M1: `/mcp` shows no enabled server; (c) the no-tool answer is "No" memory, index or
+other-session notes; (d) the coordinator's `memory_list` is identical before and after the session; (e) `verify` V19 (no local
+auto-memory files). The `/account-memory` sub-check is withdrawn (the command does not exist). §3.2 steps 1, 3–5 otherwise stand.
+**V-I0 (§3.1)** is unchanged except that the probe session is started with `bench-claude`, and the canary is typed by the owner from
+the VM's own output (no template text).
+
+### 9.4 Getting the script onto a VM (no pasting, no credentials)
+
+The repository is public. On the VM, as root:
+`curl -fsSLO https://raw.githubusercontent.com/Sydneyanon/agentsmith-multihub/450165cd7c63fd6477b26ff36d3e7a9a44822441/deploy/bench-vm/benchvm.sh`
+then `sha256sum benchvm.sh` must print
+`9b1c9496db490c6102e41e7246c55b485e3bd7e6ddb28b78a5faa2986fe9e339`.
+Any mismatch: stop. A changed script gets a new commit, a new hash and a new entry here; old hashes are not reused.
+
+### 9.5 Residual risks and limits (accepted by amendment A, reported in every result)
+
+- **R1:** the CLI login token is readable by the session user, so Claude's Bash tool could use it outside the launcher's restrictions.
+  Limited by the firewall lock phase and attended sessions; checked indirectly by M3/M4 at every gate; not eliminated.
+- V-I0 shows listing visibility through the coordinator's tools only, not server-side retention (as §3.1).
+- Model self-reports of tool lists vary between runs; M1/M2 are corroborated by V18 (`claude mcp list`) and by the launcher's fixed
+  `--tools` argument, not trusted alone.
+- `benchvm/1` has been tested only in a Debian-12-shimmed container (pre-placed Claude binary, fake `systemctl`); its first real run is
+  the next VM, and that run is itself checked against every V and M item before anything else happens.
+- Host-level egress filtering (lock phase, §5.1 step 8) is not implemented in benchvm/1; it remains an S0 item.
+
+### 9.6 Next steps (each needs the owner's go-ahead; nothing here is approval)
+
+1. Owner deletes `bench-test`, screenshots the empty Linode list and the deletion event (E6).
+2. Owner approves one new test VM (Nanode, ≈ $0.01/h) to run `benchvm/1` for real, end to end (setup, verify, login, M1–M5, V-I0),
+   still with no benchmark material.
+3. Only if that passes: the coordinator asks for the benchmark freeze (G0) and the remaining infrastructure, as the owner's sequence
+   requires.
