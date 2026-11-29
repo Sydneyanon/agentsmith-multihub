@@ -16,6 +16,9 @@ import { registerDiscoveryRoutes } from "../apps/api/src/discovery/api.js";
 import { expectedMigrations, registerEngineStatusRoutes, workerApplicationName } from "../apps/api/src/engine-status.js";
 import { buildProtocolModel } from "../apps/api/src/analysis/solidity/protocol-model.js";
 import pg from "pg";
+import { applyApprovalsDraft } from "../apps/api/src/integration/drafts.js";
+import { registerApprovalRoutes } from "../apps/api/src/approvals/api.js";
+import { decideProposal, proposeResearchTargets } from "../apps/api/src/approvals/store.js";
 import { assertIntegrationConfigured, migratedTestDatabase, seedRun } from "../apps/api/src/integration/harness.js";
 import { ResearchFixture, VAULT } from "../apps/api/src/integration/research-helpers.js";
 import { runC1C3Demonstration, type DemoRecord } from "../apps/api/src/integration/c1c3-demo.js";
@@ -41,6 +44,7 @@ export async function startDemo(options: { empty?: boolean } = {}): Promise<Demo
     registerBearerAuth(app, token);
     registerResearchRoutes(app, db.pool);
     registerDiscoveryRoutes(app, db.pool);
+    registerApprovalRoutes(app, db.pool);
     registerOperationsRoutes(app, db.pool, { workerApiEnabled: false, githubVerifierConfigured: null });
     // the demo database is labelled SYNTHETIC by the server, so every Control Room screen carries the banner
     registerEngineStatusRoutes(app, db.pool, { build: { commit: null, image: null, built_at: null, source: "none" }, dataKind: options.empty ? "test" : "synthetic", expectedMigrations: expectedMigrations() });
@@ -119,6 +123,15 @@ export async function startDemo(options: { empty?: boolean } = {}): Promise<Demo
     await db.pool.query("UPDATE workflow_runs SET status='failed', input=$2::jsonb, completed_at=now() WHERE id=$1", [failed.runId, JSON.stringify({ kind: "url", value: "https://example.invalid/SYNTHETIC-unreachable", source: "user" })]);
     await db.pool.query(`UPDATE workflow_steps SET status='failed', attempt=3, completed_at=now(), error='{"message":"SYNTHETIC: GET https://example.invalid/x failed after 3 attempts","retryable":false}'::jsonb WHERE id=$1`, [failed.stepIds[0]]);
 
+    // SYNTHETIC research proposals (step 4): the approvals draft on this THROWAWAY database, two synthetic programmes, one approved
+    await applyApprovalsDraft(db);
+    const field = (value: unknown) => ({ value, source: "synthetic", authority: 10, observedAt: "2026-01-01T00:00:00Z", conflicts: [] });
+    for (const [key, repo] of [["synthetic-vault", "synthetic/demo-vault"], ["synthetic-bridge", "synthetic/demo-bridge"]] as const)
+      await db.ownerPool.query(`INSERT INTO bounty_programs (canonical_key, project_name, name_key, resolved, status, verification) VALUES ($1,$2,$2,$3::jsonb,'active','official_confirmed')`,
+        [`immunefi:${key}`, `SYNTHETIC ${key}`, JSON.stringify({ projectName: field(`SYNTHETIC ${key}`), officialUrl: field(`https://immunefi.com/bug-bounty/${key}/information`), otherUrls: field([`https://github.com/${repo}`]), maxReward: field(50_000), assetTypes: field(["Smart contract"]), chains: field(["Ethereum"]) })]);
+    const proposed = await proposeResearchTargets(db.pool, { proposedBy: "agentsmith-proposer" });
+    const first = proposed.actions.find((a) => a.repository === "synthetic/demo-bridge");
+    if (first?.proposalId) await decideProposal(db.pool, first.proposalId, { decision: "approved", decided_by: "operator-1", commit: "3".repeat(40), note: "SYNTHETIC approval for the screenshot" });
     const list = (await (await fetch(`${base}/v1/research/projects`, { headers: { authorization: `Bearer ${token}` } })).json()) as { items: Array<{ id: string }> };
     const ids = { project: list.items[0]!.id, snapshot: snapshotId, hypothesis: h1, span: fn };
     const routes: Array<[string, string]> = [
@@ -126,6 +139,7 @@ export async function startDemo(options: { empty?: boolean } = {}): Promise<Demo
       ["repository-list", "#/repository"], ["repository", `#/repository/${snapshotId}?path=${encodeURIComponent("contracts/Vault.sol")}`],
       ["hypotheses", "#/hypotheses"], ["hypothesis", `#/hypotheses/${h1}`], ["evidence-list", "#/evidence"], ["evidence", `#/evidence/${fn}`],
       ["activity", "#/activity"], ["operations", `#/operations?run=${ctx.runId}`], ["later", "#/reviews"],
+      ["investigations", `#/investigations?snapshot=${snapshotId}`], ["bounties-proposals", "#/bounties/proposals"],
     ];
     return { base, token, ids, routes, close: async () => { await worker.end(); await app.close(); await db.drop(); } };
   } catch (error) {

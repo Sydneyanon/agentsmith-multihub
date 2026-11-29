@@ -1,6 +1,8 @@
 import type { Pool, PoolClient } from "pg";
 import { z } from "zod";
 import { createRepositoryResearchRunIn } from "../acquisition/step.js";
+import { approvalsInstalled } from "../approvals/gate.js";
+import { recordApprovalIn } from "../approvals/store.js";
 import { githubOrgConfigSchema, SOURCE_KEY, DiscoveryError, type RepositoryCandidate } from "./types.js";
 
 const createSourceSchema = z.object({
@@ -109,7 +111,9 @@ export async function approveOpportunityIn(client: Pick<PoolClient, "query">, id
     if (!chosen) throw new DiscoveryError("repository_not_a_candidate", "the repository is not one of this opportunity's candidates");
     await client.query(`INSERT INTO opportunity_events (opportunity_id, event_type, actor_kind, actor_id, payload) VALUES ($1,'approved','human',$2,$3::jsonb)`,
       [id, actor, JSON.stringify({ repository: chosen.repository, signal: chosen.signal, note: parsed.note ?? null })]);
-    const run = await createRepositoryResearchRunIn(client, { repository: chosen.repository }, actor);
+    // step 4 (draft 0034): this human approval is also recorded as the run's approval record (default branch, resolved at acquisition)
+    const approval = (await approvalsInstalled(client)) ? await recordApprovalIn(client, { kind: "discovery_opportunity", decidedBy: actor, repository: chosen.repository, ref: null, stages: {}, note: parsed.note ?? `discovery opportunity ${id}` }) : null;
+    const run = await createRepositoryResearchRunIn(client, { repository: chosen.repository }, actor, approval ? { approval } : {});
     await client.query(`INSERT INTO opportunity_events (opportunity_id, event_type, actor_kind, actor_id, research_run_id, payload) VALUES ($1,'queued','human',$2,$3,$4::jsonb)`,
       [id, actor, run.runId, JSON.stringify({ repository: chosen.repository })]);
     await client.query(`UPDATE bounty_opportunities SET state = 'queued', updated_at = now() WHERE id = $1`, [id]);

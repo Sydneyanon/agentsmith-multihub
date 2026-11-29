@@ -2,6 +2,8 @@ import type { FastifyInstance, FastifyReply } from "fastify";
 import type { Pool } from "pg";
 import { z } from "zod";
 import { buildDossier } from "./analysis/solidity/pipeline.js";
+import { findingRecords, TIER_ORDER } from "./analysis/solidity/findings.js";
+import { investigationsWithResolution } from "./analysis/solidity/lead-identity.js";
 import { ResearchStore, decodeUtf8Strict, splitLines } from "./research-state.js";
 import { shapeError } from "./engine-status.js";
 
@@ -315,6 +317,23 @@ export function registerResearchRoutes(app: FastifyInstance, pool: Pool | undefi
     if (!(await db.pool.query("SELECT 1 FROM repo_snapshots WHERE id = $1", [id])).rowCount) return notFound(reply);
     try { return await buildDossier(db.pool, new ResearchStore(db.pool), id); }
     catch { return reply.code(409).send({ error: "dossier_unverifiable", message: "a cited span could not be verified, so no dossier is shown" }); }
+  });
+
+  /**
+   * Step 4: the integrated investigation records of a snapshot (findings.ts), by finding tier: engines and families, hypotheses,
+   * evaluations, reproductions, cross-engine links, challenges, the tier with its rule, and traceability. Stored records only.
+   */
+  app.get("/v1/research/snapshots/:id/investigations", async (request, reply) => {
+    const db = guard(reply); if (!db) return;
+    const params = z.object({ id: uuid }).safeParse(request.params);
+    if (!params.success) return invalidId(reply);
+    const query = z.object({ tier: z.enum(TIER_ORDER as unknown as [string, ...string[]]).optional() }).strict().safeParse(request.query);
+    if (!query.success) return invalidQuery(reply);
+    const { id } = params.data;
+    if (!(await db.pool.query("SELECT 1 FROM repo_snapshots WHERE id = $1", [id])).rowCount) return notFound(reply);
+    const { investigations } = await investigationsWithResolution(db.pool, id);
+    const f = await findingRecords(db.pool, id, investigations);
+    return { snapshot_id: id, summary: f.summary, items: query.data.tier ? f.investigations.filter((r) => r.tier === query.data.tier) : f.investigations };
   });
 
   // -------------------------------------------------------------- hypotheses

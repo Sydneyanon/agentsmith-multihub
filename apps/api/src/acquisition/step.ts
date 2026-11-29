@@ -11,6 +11,7 @@ import { parseRepositoryName, type RepositorySource } from "./github-source.js";
 import { parseBountyScope, type BountyScope } from "./bounty-scope.js";
 import { acquisitionProgress, progressFor, type ProgressSink } from "../step-progress.js";
 import { insertDependencyStep } from "./dependency-step.js";
+import { bindRunApproval, checkRunApproval, type RunApproval } from "../approvals/gate.js";
 import { APEX_SHADOW_ROLE, APEX_SHADOW_SCOPE, APEX_SHADOW_STEP_KEY, assertApexShadowRequestAllowed, type ApexShadowApproval } from "../apex/shadow-target.js";
 
 export const REPOSITORY_RESEARCH_WORKFLOW = "repository_research";
@@ -47,6 +48,11 @@ export type RepositoryResearchOptions = {
   dependencies?: boolean;
   /** POST /v1/intake: what the user submitted (URL, source, notes), recorded on the run input under `intake`; absent for every other caller */
   intake?: { submitted_url: string; source: string; notes: string | null };
+  /**
+   * Step 4 (draft 0034): the recorded HUMAN approval this run is created under. Required wherever the approval tables exist (the run is
+   * refused otherwise, here and by the database); refused where they do not (an approval is never silently ignored). approvals/gate.ts.
+   */
+  approval?: RunApproval;
 };
 
 export async function createRepositoryResearchRun(pool: Pool, input: RepositoryResearchInput, createdBy = "operator", options: RepositoryResearchOptions = {}): Promise<{ runId: string; stepId: string }> {
@@ -76,6 +82,8 @@ export async function createRepositoryResearchRunIn(client: Pick<PoolClient, "qu
     assertApexShadowRequestAllowed(parsed, { ...(options.structuralAnalysis !== undefined ? { structuralAnalysis: options.structuralAnalysis } : {}), bountyScope: scope, approvedBy: options.apexShadow.approvedBy });
     apex = { approved_by: options.apexShadow.approvedBy.trim().slice(0, 200), approved_commit: parsed.ref!, approved_at: new Date().toISOString(), basis: "targeted promotion --apex-shadow (measurement only; output is never evidence)" };
   }
+  // Step 4: the approval gate (a no-op on a database without the draft 0034 tables)
+  const gate = await checkRunApproval(client, parsed, { structuralAnalysis: options.structuralAnalysis === true, slitherScan: options.slitherScan === true, dependencies: options.dependencies === true, apexShadow: Boolean(options.apexShadow), ...(scope ? { bountyScope: scope } : {}) }, options.approval);
   const run = await client.query<{ id: string; correlation_id: string }>(
       `INSERT INTO workflow_runs (workflow_type, status, input, created_by) VALUES ($1, 'queued', $2::jsonb, $3) RETURNING id, correlation_id`,
       [REPOSITORY_RESEARCH_WORKFLOW, JSON.stringify({ kind: "repository", value: parsed.repository, source: "user", ...(parsed.ref ? { ref: parsed.ref } : {}), execution_mode: "passive_only", authorization_status: "unverified", ...(scope ? { bounty_scope: scope } : {}), ...(apex ? { apex_shadow: apex } : {}), ...(options.intake ? { intake: options.intake } : {}) }), createdBy]);
@@ -86,6 +94,7 @@ export async function createRepositoryResearchRunIn(client: Pick<PoolClient, "qu
       `INSERT INTO audit_events (actor, action, entity_type, entity_id, correlation_id, reason, payload)
        VALUES ($1, 'repository_research.created', 'workflow_run', $2, $3, 'Repository acquisition requested (passive reading of a public repository)', jsonb_build_object('repository', $4::text, 'passive_only', true))`,
       [createdBy, run.rows[0]!.id, run.rows[0]!.correlation_id, parsed.repository]);
+  if (gate === "verified") await bindRunApproval(client, run.rows[0]!.id, options.approval!, createdBy);
   // C3: the optional dependency stage sits at sequence 1; the later stages follow it
   const shift = options.dependencies === true ? 1 : 0;
   if (shift) await insertDependencyStep(client, { id: run.rows[0]!.id, correlationId: run.rows[0]!.correlation_id }, 1, createdBy);

@@ -16,6 +16,7 @@ import { buildSharedModel, modelReadRecord, readSharedModelOfRun, resolveImports
 import { addExternalGap, DEPENDENCY_DECLARING_FILES, deriveCoverage, renderCoverageMarkdown, type AnalysisCoverage, type CoverageInputs, type ExternalToolCoverage } from "./coverage.js";
 import { dependencyContextOfRun, dependencyManifestOfRun } from "../../acquisition/dependency-step.js";
 export type { AnalysisCoverage, ExternalToolCoverage } from "./coverage.js";
+import { findingRecords, renderFindingsMarkdown, type FindingRecords } from "./findings.js";
 import { APEX_EVALUATION_SQL, APEX_HYPOTHESIS_SQL, identifyLead, investigationsWithResolution, LeadSourceIndex, summariseInvestigations, type Investigation, type InvestigationSummary, type LeadIdentity, type LeadLocator, type SnapshotIdentityResolution } from "./lead-identity.js";
 
 /**
@@ -356,6 +357,11 @@ export type Dossier = {
   investigation_summary: InvestigationSummary;
   /** C2: every identity decision of this snapshot (merged, kept separate, split, unresolved, legacy), with rule, facts and provenance */
   identity_resolution: SnapshotIdentityResolution;
+  /**
+   * Step 4: the INTEGRATED investigation records (findings.ts): per investigation, every engine and family, hypothesis, evaluation,
+   * reproduction record, cross-engine link and challenge, the finding tier with the rule that produced it, and the traceability.
+   */
+  findings: FindingRecords;
   /** the official bounty scope recorded on the run (null for runs without one): its evidence, and how many leads fall in and out of it */
   /**
    * review M7: present ONLY when the APEX shadow wrote hypotheses or evaluations (an integrity problem: it must write none). They are
@@ -633,6 +639,8 @@ export async function buildDossier(pool: Pool, store: ResearchStore, snapshotId:
   // C2: one investigation per lead key (stored records only); C1: the shared model, read by the hash the analysis step recorded
   const { investigations, resolution: identity_resolution } = await investigationsWithResolution(pool, snapshotId);
   const investigation_summary = summariseInvestigations(investigations);
+  const findings = await findingRecords(pool, snapshotId, investigations);
+  if (findings.investigations.some((r) => r.reproductions.some((x) => !x.abstained))) limitations[0] = "Leads are produced by deterministic rules over source text (and by the pinned Slither). Template reproduction compiled the anchors' files with the pinned solc and executed preregistered tests twice, offline, in the sandbox, against the ORIGINAL bytecode; nothing ran against a live chain and nothing was fuzzed.";
   const sharedModel = dossierSharedModel(sharedRead);
   const hashed: unknown[] = [content, architecture.available ? architecture.model_sha256 : null, coverage, analyzer, provenanceDigest(provenance), entries.map((e) => [e.provenance.claim, e.provenance.evaluations.map((x) => `${x.evaluator}:${x.outcome}:${x.recorded_by}`)])];
   if (bountyScope) hashed.push(bountyScope, entries.map((e) => [e.hypothesis_id, e.scope_status]));
@@ -642,8 +650,10 @@ export async function buildDossier(pool: Pool, store: ResearchStore, snapshotId:
   if (investigation_summary.multi_engine > 0) hashed.push(["investigations", investigations.filter((i) => i.contributions.length > 1).map((i) => [i.anchor, i.generators, i.assessment, i.contradictions.map((c) => [c.kind, c.for.engine, c.against.engine, c.against.stance])])]);
   // identity relationships (related, uncertain, split) are content too; hashed by what they say, never by run-specific ids
   if (identity_resolution.relationships.length) hashed.push(["identity_relationships", identity_resolution.decisions.filter((d) => d.decision === "kept_separate" || d.decision === "split").map((d) => [d.decision, d.relationship, d.rule, d.facts]).sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1))]);
+  // step 4: the finding tiers are content (hashed by what they say: lead key, tier, rule clause, per-hypothesis tiers)
+  if (findings.investigations.length) hashed.push(["finding_tiers", findings.summary.rule, findings.investigations.map((r) => [r.keyed_by_content, r.tier, r.tier_decision.clause, r.hypotheses.map((h) => h.tier).sort()]).sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1))]);
   const content_sha256 = createHash("sha256").update(JSON.stringify(hashed)).digest("hex");
-  return { snapshot: { id: snap.id, repository: snap.repository, commit_sha: snap.commit_sha, file_count: snap.file_count, manifest_sha256: snap.manifest_sha256, verified: verified.ok === true }, provenance, coverage, analyzer, summary, entries, architecture, limitations, content_sha256, ...(sharedModel ? { shared_model: sharedModel } : {}), investigations, investigation_summary, identity_resolution, ...(bountyScope ? { bounty_scope: bountyScope } : {}),
+  return { snapshot: { id: snap.id, repository: snap.repository, commit_sha: snap.commit_sha, file_count: snap.file_count, manifest_sha256: snap.manifest_sha256, verified: verified.ok === true }, provenance, coverage, analyzer, summary, entries, architecture, limitations, content_sha256, ...(sharedModel ? { shared_model: sharedModel } : {}), investigations, investigation_summary, identity_resolution, findings, ...(bountyScope ? { bounty_scope: bountyScope } : {}),
     ...(apex.hypotheses + apex.evaluations > 0 ? { apex_excluded: { hypotheses: apex.hypotheses, evaluations: apex.evaluations, status_tainted: apex.tainted ?? [] } } : {}) };
 }
 
@@ -745,6 +755,7 @@ export function renderDossierMarkdown(d: Dossier): string {
       o.push("");
     }
   }
+  if (d.findings?.investigations.length) o.push(renderFindingsMarkdown(d.findings));
   o.push("## Architecture (protocol model P1-P3)\n");
   if (!d.architecture.available) o.push(`Not available: ${d.architecture.reason}.\n`);
   else {

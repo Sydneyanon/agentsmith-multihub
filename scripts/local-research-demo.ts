@@ -31,6 +31,16 @@
  *                    weirdness_challenge (evaluator) steps are appended to the run and executed here in direct mode. Written to weirdness.json.
  *   --wait-s <n>     how long to wait for the run (default 600 s).
  *
+ * Step 4 options (local-real-run-3):
+ *   --approvals      DRAFT migration 0034 (db/drafts/r4-research-approvals) is applied to THIS disposable database only, before the run is
+ *                    created: the run then needs (and gets) a recorded human approval. Intake records the operator's submission as the
+ *                    approval; the APEX path records an `operator_targeted` approval by --apex-approved-by. Written to approval.json.
+ *   --challenge-all  with --reproduce: the reproduction round covers EVERY stored hypothesis whose lead class has a preregistered
+ *                    EVIDENCE template (selected from the lead anchors' class only, never claim text), instead of the run-2 targets.
+ *                    The APEX measurements of run 2 are taken as before. The integrated investigation records
+ *                    (GET /v1/research/snapshots/:id/investigations) are written to investigations.json, and every passing reproduction is
+ *                    re-derived with the preregistered derive() from its stored raw results (reproduction.json: rederivation).
+ *
  * usx-investigation-1 options:
  *   --dependencies   the run is created with the EXISTING C3 dependency stage (acquire_dependencies); the worker gets
  *                    DEPENDENCY_ACQUISITION_ENABLED=true. Each pinned submodule is served by the same stand-in from a local clone given by
@@ -64,6 +74,10 @@ import { apexProfitMeasurement } from "../apps/api/src/engine/reproduction/deriv
 import { preregistrationDigest, REGISTRY_SHA256, TEMPLATES } from "../apps/api/src/engine/reproduction/registry.js";
 import { runTemplateReproduction } from "../apps/api/src/engine/reproduction/run-template.js";
 import { appendTemplateReproduction, leadAnchors, processTemplateReproduceStep, processTemplateValidateStep } from "../apps/api/src/engine/reproduction/steps.js";
+import { derive } from "../apps/api/src/engine/reproduction/derive.js";
+import { applyApprovalsDraft, APPROVALS_DRAFT } from "../apps/api/src/integration/drafts.js";
+import { recordApprovalIn } from "../apps/api/src/approvals/store.js";
+import { parseBountyScope } from "../apps/api/src/acquisition/bounty-scope.js";
 import { appendWeirdness, processWeirdnessChallengeStep, processWeirdnessQuestionsStep, WEIRDNESS_CHALLENGE_STEP, WEIRDNESS_QUESTIONS_STEP } from "../apps/api/src/engine/weirdness/steps.js";
 import { readFileSync } from "node:fs";
 
@@ -91,6 +105,9 @@ if (APEX || DEPENDENCIES) { process.env.NODE_ENV = "test"; Object.assign(process
 const TOOL_ENV: Record<string, string> = SLITHER ? { SLITHER_SCAN_ENABLED: "true", AGENTSMITH_TOOLS_ROOT: TOOLS_ROOT } : {};
 const REPRODUCE = process.argv.includes("--reproduce");
 const WEIRDNESS = process.argv.includes("--weirdness");
+const APPROVALS = process.argv.includes("--approvals");
+const CHALLENGE_ALL = process.argv.includes("--challenge-all");
+if (CHALLENGE_ALL && !REPRODUCE) { console.error("--challenge-all needs --reproduce"); process.exit(2); }
 const WAIT_MS = Number(arg("wait-s", "600")) * 1000;
 if (REPRODUCE && !SLITHER) { console.error("--reproduce needs --slither-scan and --tools-root (the verified tools image)"); process.exit(2); }
 if (!process.env.TEST_DATABASE_URL) { console.error("TEST_DATABASE_URL is required (a loopback Postgres; the demo creates and drops its own database)"); process.exit(2); }
@@ -164,13 +181,20 @@ async function reproduce(runId: string): Promise<void> {
   await applyDrafts(db); // DISPOSABLE database only (this demo creates and drops it); never db/migrations, never production
   const env = { ...process.env, ...TOOL_ENV };
   const anchors = await leadAnchors(owner, runId);
-  const chosen = TARGETS.map((t) => ({ ...t, hypotheses: [...anchors].filter(([, a]) => a.cls === t.cls && a.anchor.contract === t.contract && a.anchor.function === t.fn).map(([h]) => h) }));
+  // step 4 (--challenge-all): every hypothesis whose class has a preregistered EVIDENCE template is challenged by template reproduction
+  const evidenceClasses = new Set(Object.values(TEMPLATES).filter((t) => t.useAs === "evidence").flatMap((t) => t.classes));
+  const chosen = CHALLENGE_ALL
+    ? [{ id: "all", cls: [...evidenceClasses].join("|"), contract: "*", fn: "*", hypotheses: [...anchors].filter(([, a]) => evidenceClasses.has(a.cls)).map(([h]) => h).sort() }]
+    : TARGETS.map((t) => ({ ...t, hypotheses: [...anchors].filter(([, a]) => a.cls === t.cls && a.anchor.contract === t.contract && a.anchor.function === t.fn).map(([h]) => h) }));
   const ids = chosen.flatMap((c) => c.hypotheses);
   if (!ids.length) throw new Error("no hypothesis matches the stage-4 targets");
+  if (ids.length > 50) throw new Error(`${ids.length} hypotheses fit a template; one reproduction round holds at most 50`);
   const snap = (await owner.query("SELECT id FROM repo_snapshots WHERE workflow_run_id = $1", [runId])).rows[0].id as string;
   const decisionId = (await owner.query(`INSERT INTO research_decisions (level, context_run_id, snapshot_id, decided_by_kind, decided_by, mode, rationale)
-    VALUES ('function', $1, $2, 'human', 'coordinator (owner-approved stage 4)', 'manual', $3) RETURNING id`, [runId, snap,
-    `Template reproduction of the owner-approved stage-4 targets: ${chosen.map((c) => `(${c.id}) ${c.cls} ${c.contract}.${c.fn}: ${c.hypotheses.length} hypothesis(es)`).join("; ")}. (a) Overflow.add is APEX-shadow only: measurement, not evidence.`])).rows[0].id as string;
+    VALUES ('function', $1, $2, 'human', $4, 'manual', $3) RETURNING id`, [runId, snap,
+    CHALLENGE_ALL ? `Step 4 (owner-requested local-real-run-3): template reproduction challenges EVERY stored hypothesis whose lead class has a preregistered evidence template (${[...evidenceClasses].join(", ")}), selected from lead anchors only: ${ids.length} hypothesis(es). (a) Overflow.add is APEX-shadow only: measurement, not evidence.`
+      : `Template reproduction of the owner-approved stage-4 targets: ${chosen.map((c) => `(${c.id}) ${c.cls} ${c.contract}.${c.fn}: ${c.hypotheses.length} hypothesis(es)`).join("; ")}. (a) Overflow.add is APEX-shadow only: measurement, not evidence.`,
+    CHALLENGE_ALL ? "coordinator (step 4 local-real-run-3, owner-requested; selection rule: evidence-template class)" : "coordinator (owner-approved stage 4)"])).rows[0].id as string;
   const c = await owner.connect();
   try { await c.query("BEGIN"); await appendTemplateReproduction(c, { decisionId, hypothesisIds: ids }, "coordinator"); await c.query("COMMIT"); } catch (e) { await c.query("ROLLBACK"); throw e; } finally { c.release(); }
   const worker = new WorkflowWorker(owner, "local-tools-worker", 900, 1); const ctx = { pool: owner, worker, workerId: "local-tools-worker", env };
@@ -184,7 +208,15 @@ async function reproduce(runId: string): Promise<void> {
   const ovf = await runTemplateReproduction({ files, anchor: { file: "integer_overflow/integer_overflow_1.sol", contract: "Overflow", function: "add" }, cls: "integer-overflow", image });
   const out = (k: string) => (owner.query("SELECT output FROM workflow_steps WHERE workflow_run_id = $1 AND step_key = $2", [runId, k])).then((r) => r.rows[0]?.output);
   const validated = await out("foundry_validate");
-  const koth = (validated.results as Array<{ hypothesis_id: string; observations?: Record<string, boolean | null> }>).find((r) => chosen[0]!.hypotheses.includes(r.hypothesis_id));
+  const kothIds = [...anchors].filter(([, a]) => a.cls === "access-control" && a.anchor.contract === "CEOThrone" && a.anchor.function === "Stake").map(([h]) => h);
+  const koth = (validated.results as Array<{ hypothesis_id: string; observations?: Record<string, boolean | null> }>).find((r) => kothIds.includes(r.hypothesis_id));
+  // step 4: every passing record re-derived with the PREREGISTERED derive() from its stored raw per-test results (read-only use)
+  const tests = new Map(((await out("specialist_reproduce")).tests as Array<Record<string, unknown>>).map((t) => [String(t["hypothesis_id"]), t]));
+  const rederivation = (validated.results as Array<Record<string, any>>).filter((r) => r["tool"] && r["template"]).map((r) => {
+    const d = derive(TEMPLATES[String(r["template"])]!, r["tool"]["results"][0], r["tool"]["results"][1], (tests.get(String(r["hypothesis_id"]))?.["observations"] ?? []) as string[], { toolsVerified: r["tool"]["verified"] === true });
+    const outcome = d.outcome === "measurement" ? "inconclusive" : d.outcome;
+    return { hypothesis_id: r["hypothesis_id"], stored: { outcome: r["outcome"], code: r["code"] }, rederived: { outcome, code: d.code, effect_tier: d.effectTier }, equal: outcome === r["outcome"] && d.code === r["code"] };
+  });
   const independence = { evaluation_independence: (await owner.query("SELECT * FROM evaluation_independence WHERE hypothesis_id = ANY($1::uuid[]) ORDER BY hypothesis_id, evaluator_id", [ids])).rows,
     hypothesis_independence: (await owner.query("SELECT * FROM hypothesis_independence WHERE hypothesis_id = ANY($1::uuid[]) ORDER BY hypothesis_id", [ids])).rows };
   // raw forge stdout of every evaluation run, and every generated harness, out of the disposable database before it is dropped
@@ -199,7 +231,7 @@ async function reproduce(runId: string): Promise<void> {
   const memory = { run_after_reproduction: runAfter, research_decisions: (await owner.query("SELECT * FROM research_decisions WHERE id = $1", [decisionId])).rows, research_effort: (await owner.query("SELECT * FROM research_effort WHERE workflow_run_id = $1", [runId])).rows };
   save("reproduction.json", { label: SOURCE_LABEL, disclosure: `draft migrations ${DRAFTS.map((d) => d.file).join(", ")} applied to this DISPOSABLE database only (created and dropped by the demo); the reproduction steps ran in direct mode in this process on the verified tools image`,
     preregistration: { commit: "a2a3552", registry_sha256: REGISTRY_SHA256, digest: preregistrationDigest() }, decision_id: decisionId, targets: chosen,
-    author_step: await out("specialist_reproduce"), validate_step: validated, independence, memory,
+    author_step: await out("specialist_reproduce"), validate_step: validated, independence, memory, rederivation,
     apex_measurements: { label: "APEX shadow leads reproduced as MEASUREMENTS ONLY: never a hypothesis, never an evaluation, never counted",
       a_overflow_add: { template: ovf.author.template, derived: ovf.derived, abstention: ovf.abstention ?? null, compile: ovf.compile, forge: ovf.forge, test_sha256: ovf.author.test_sha256, raw_outputs: ovf.rawOutputs },
       b_ceothrone_withdraw: koth?.observations ? { from: "the T-AC-ROLE@1 runs of target (b) (same harness, same two runs)", measurement: apexProfitMeasurement(koth.observations), observations: koth.observations } : { not_measured: "target (b) produced no observations" },
@@ -232,6 +264,7 @@ async function weirdness(runId: string): Promise<void> {
 
 const fx = gitFixtureFromClone(CLONE, COMMIT, { owner: OWNER, repo: NAME });
 const db = await migratedTestDatabase();
+if (APPROVALS) await applyApprovalsDraft(db); // DISPOSABLE database only (created and dropped here); never db/migrations, never production
 const gh = await startLoopbackGitHub();
 gh.add(fx);
 const depFixtures = DEP_CLONES.map((d) => { const f = gitFixtureFromClone(d.dir, d.commit, { owner: d.owner, repo: d.repo }); gh.add(f); return f; });
@@ -276,9 +309,12 @@ try {
       await c.query("BEGIN");
       const scope = APEX_PRODUCTION_TARGET || (!APEX && REPOSITORY.toLowerCase() === APEX_SHADOW_TARGET.repository) ? usxOfficialScope() : APEX ? localDevApexScope() : undefined;
       const notes = APEX_PRODUCTION_TARGET ? "usx-investigation-1: owner-approved passive investigation of the official Sherlock 273 scope; nothing is submitted." : "Owner-approved local capability check (APEX local-development target crytic@020dbdb); not a discovery.";
+      // step 4 (--approvals): this path is an operator's targeted command, recorded as the human approval of exactly this commit and these stages
+      const approval = APPROVALS ? await recordApprovalIn(c, { kind: "operator_targeted", decidedBy: APEX_APPROVER || "owner", repository: REPOSITORY, ref: COMMIT,
+        stages: { structural_analysis: true, slither_scan: SLITHER, dependencies: DEPENDENCIES, apex_shadow: APEX }, scope: scope ? { bounty_scope: parseBountyScope(scope) } : {}, note: notes }) : null;
       const { runId: id } = await createRepositoryResearchRunIn(c, { repository: REPOSITORY, ref: COMMIT }, "user", { structuralAnalysis: true, slitherScan: SLITHER, dependencies: DEPENDENCIES,
         ...(scope ? { bountyScope: scope } : {}), ...(APEX ? { apexShadow: { approvedBy: APEX_APPROVER } } : {}),
-        intake: { submitted_url: submitted, source: "github", notes } });
+        intake: { submitted_url: submitted, source: "github", notes }, ...(approval ? { approval } : {}) });
       await c.query("COMMIT");
       intake = { status: 202, body: { id, workflow_type: "repository_research", created_via: "createRepositoryResearchRunIn (the intake's own insert; intake offers neither APEX nor the dependency stage)", slither_scan: SLITHER, dependencies: DEPENDENCIES,
         bounty_scope: scope ?? null, apex_shadow: APEX ? { approved_by: APEX_APPROVER, target: APEX_PRODUCTION_TARGET ? `${APEX_SHADOW_TARGET.repository}@${APEX_SHADOW_TARGET.commit} (production-approved; real eligibility path)` : APEX_SHADOW_LOCAL_DEV_TARGET.id } : null } };
@@ -340,6 +376,10 @@ try {
   save("hypotheses.json", { label: SOURCE_LABEL, items: hypothesisDetail });
   save("evidence.json", { label: SOURCE_LABEL, items: evidence });
   save("dossier.json", dossier.body);
+  if (CHALLENGE_ALL) save("investigations.json", { label: SOURCE_LABEL, ...(await call("GET", `/v1/research/snapshots/${snapshotId}/investigations`)).body });
+  if (APPROVALS) save("approval.json", { label: SOURCE_LABEL, disclosure: `draft migration ${APPROVALS_DRAFT.file} applied to this DISPOSABLE database only (created and dropped by the demo)`,
+    run_approval: (await call("GET", `/v1/research/runs/${runId}/approval`)).body, approvals: (await call("GET", "/v1/research/approvals")).body,
+    unapproved_run_refused: await (async () => { const c = await db.ownerPool.connect(); try { await c.query("BEGIN"); await createRepositoryResearchRunIn(c, { repository: REPOSITORY, ref: COMMIT }, "user", { structuralAnalysis: true }); await c.query("COMMIT"); return "NOT REFUSED"; } catch (e) { await c.query("ROLLBACK").catch(() => undefined); return (e as Error).message; } finally { c.release(); } })() });
   save("dossier.md", `> **Read first.** This dossier is of ${SOURCE_LABEL}. Where the text below says "API-VERIFIED against GitHub", the API's GitHub client was pointed at that local stand-in.\n\n` + renderDossierMarkdown(dossier.body as Dossier));
   console.log(`saved records.json, hypotheses.json (${hypotheses.length}), evidence.json (${evidence.length}), dossier.json, dossier.md in ${OUT}`);
 
@@ -353,6 +393,9 @@ try {
       ["05-repository", `#/repository/${snapshotId}?path=${encodeURIComponent(firstSol)}`, ".view"], ["06-hypotheses", "#/hypotheses", ".view"],
       ...(firstHypothesis ? [["07-hypothesis", `#/hypotheses/${firstHypothesis}`, ".view"] as [string, string, string]] : []),
       ["08-evidence", "#/evidence", ".view"], ["09-activity", "#/activity", ".view"], ["10-operations", `#/operations?run=${runId}`, ".ops-grid"],
+      ...(CHALLENGE_ALL ? [["14-investigations", `#/investigations?snapshot=${snapshotId}`, ".view"], ["15-investigations-reproduced", `#/investigations?snapshot=${snapshotId}&tier=reproduced`, ".view"],
+        ["16-investigations-weakened", `#/investigations?snapshot=${snapshotId}&tier=weakened`, ".view"]] as Array<[string, string, string]> : []),
+      ...(APPROVALS ? [["17-bounties-proposals", "#/bounties/proposals", ".view"]] as Array<[string, string, string]> : []),
     ];
     const unlock = async (p: Page) => {
       await p.goto(`${base}/hub/#/home`);

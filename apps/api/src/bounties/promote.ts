@@ -24,12 +24,14 @@ import { resolveProgrammeRepositories } from "./repo-resolve.js";
 import type { Resolution } from "./resolve.js";
 import type { BountyScope } from "../acquisition/bounty-scope.js";
 import { assertApexShadowRequestAllowed } from "../apex/shadow-target.js";
+import { ApprovalError, approvalsInstalled, type RunApproval } from "../approvals/gate.js";
+import { proposeForProgramme } from "../approvals/store.js";
 
 export type CreateRun = (
   client: Pick<PoolClient, "query">,
   input: { repository: string; ref?: string },
   createdBy: string,
-  options?: { structuralAnalysis?: boolean; bountyScope?: BountyScope; apexShadow?: { approvedBy: string } },
+  options?: { structuralAnalysis?: boolean; bountyScope?: BountyScope; apexShadow?: { approvedBy: string }; approval?: RunApproval },
 ) => Promise<{ runId: string }>;
 
 export type PromoteOptions = {
@@ -48,7 +50,9 @@ export type PromoteOptions = {
      * the APEX shadow stage (measurement only), set ONLY by the explicit `--apex-shadow` option with the approver's name. Refused unless the
      * target is exactly the approved USX run (apex/shadow-target.ts) AND a new run is created for it (never by reuse or an existing link).
      */
-    apexShadow?: { approvedBy: string } };
+    apexShadow?: { approvedBy: string };
+    /** Step 4 (draft 0034): the recorded human approval of exactly this repository and commit; required where approval records exist */
+    approvalId?: string };
 };
 
 export type PromotionAction = {
@@ -56,7 +60,7 @@ export type PromotionAction = {
   project: string;
   repository: string;
   ref: string | null;
-  action: "created" | "reused" | "already_linked" | "skipped_cap" | "skipped_dry_run";
+  action: "created" | "reused" | "already_linked" | "skipped_cap" | "skipped_dry_run" | "proposed";
   workflowRunId: string | null;
   reason: string;
 };
@@ -69,30 +73,34 @@ export type PromoteResult = {
   already_linked: number;
   skipped_cap: number;
   skipped_dry_run: number;
+  /** step 4: where approval records exist (draft 0034), an untargeted pass PROPOSES instead of creating a run */
+  proposed: number;
   actions: PromotionAction[];
 };
 
 /** A targeted promotion (see PromoteOptions.target). */
 export type PromoteTarget = NonNullable<PromoteOptions["target"]>;
 
-type ProgramRow = { id: string; project_name: string | null; resolved: unknown; verification: string | null; status: string | null };
+type ProgramRow = { id: string; canonical_key: string | null; project_name: string | null; resolved: unknown; verification: string | null; status: string | null };
 
 /** Promote eligible programmes into repository_research runs. Read eligible candidates, resolve repos, de-dup, create/reuse runs. */
 export async function promoteEligibleProgrammes(pool: Pool, opts: PromoteOptions = {}): Promise<PromoteResult> {
   const maxNewRuns = opts.maxNewRuns ?? 25;
   const createdBy = opts.createdBy ?? "bounty-bridge";
   const createRun = opts.createRun ?? createRepositoryResearchRunIn;
-  const result: PromoteResult = { eligible_programmes: 0, repositories_considered: 0, created: 0, reused: 0, already_linked: 0, skipped_cap: 0, skipped_dry_run: 0, actions: [] };
+  const result: PromoteResult = { eligible_programmes: 0, repositories_considered: 0, created: 0, reused: 0, already_linked: 0, skipped_cap: 0, skipped_dry_run: 0, proposed: 0, actions: [] };
+  const gated = await approvalsInstalled(pool);
 
   const t = opts.target;
   if (t) {
     if (!/^[0-9a-f]{40}$/.test(t.commit)) throw new Error("a targeted promotion needs a full 40-character commit id");
     if (t.bountyScope && t.bountyScope.programme !== t.programme) throw new Error("the bounty scope belongs to a different programme");
+    if (gated && !t.approvalId && !opts.dryRun) throw new ApprovalError("approval_required", `a targeted promotion of ${t.repository} at ${t.commit} needs a recorded human approval (--approval <id>) on this database`);
     if (t.apexShadow) assertApexShadowRequestAllowed({ repository: t.repository, ref: t.commit }, { structuralAnalysis: opts.structuralAnalysis ?? false, bountyScope: t.bountyScope, approvedBy: t.apexShadow.approvedBy });
   }
   const { rows } = t
-    ? await pool.query<ProgramRow>(`SELECT id, project_name, resolved, verification, status FROM bounty_programs WHERE merged_into IS NULL AND canonical_key = $1`, [t.programme])
-    : await pool.query<ProgramRow>(`SELECT id, project_name, resolved, verification, status FROM bounty_programs WHERE merged_into IS NULL ORDER BY id`);
+    ? await pool.query<ProgramRow>(`SELECT id, canonical_key, project_name, resolved, verification, status FROM bounty_programs WHERE merged_into IS NULL AND canonical_key = $1`, [t.programme])
+    : await pool.query<ProgramRow>(`SELECT id, canonical_key, project_name, resolved, verification, status FROM bounty_programs WHERE merged_into IS NULL ORDER BY id`);
   if (t && !rows[0]) throw new Error(`programme ${t.programme} does not exist`);
 
   for (const row of rows) {
@@ -110,7 +118,7 @@ export async function promoteEligibleProgrammes(pool: Pool, opts: PromoteOptions
     for (const repository of repositories) {
       result.repositories_considered += 1;
       const ref: string | null = t ? t.commit : null; // untargeted: default branch (acquisition pins the commit); targeted: the exact commit
-      const action = await promoteOne(pool, { programId: row.id, project: row.project_name ?? row.id, repository, ref }, { maxNewRuns, createdBy, createRun, structuralAnalysis: opts.structuralAnalysis ?? false, dryRun: opts.dryRun ?? false, ...(t?.bountyScope ? { bountyScope: t.bountyScope } : {}), ...(t?.apexShadow ? { apexShadow: t.apexShadow } : {}) }, result);
+      const action = await promoteOne(pool, { programId: row.id, project: row.project_name ?? row.id, repository, ref }, { maxNewRuns, createdBy, createRun, structuralAnalysis: opts.structuralAnalysis ?? false, dryRun: opts.dryRun ?? false, ...(t?.bountyScope ? { bountyScope: t.bountyScope } : {}), ...(t?.apexShadow ? { apexShadow: t.apexShadow } : {}), gated, ...(t?.approvalId ? { approval: { decisionId: t.approvalId } } : {}), programme: row }, result);
       result.actions.push(action);
     }
   }
@@ -120,7 +128,7 @@ export async function promoteEligibleProgrammes(pool: Pool, opts: PromoteOptions
 async function promoteOne(
   pool: Pool,
   target: { programId: string; project: string; repository: string; ref: string | null },
-  cfg: { maxNewRuns: number; createdBy: string; createRun: CreateRun; structuralAnalysis: boolean; dryRun: boolean; bountyScope?: BountyScope; apexShadow?: { approvedBy: string } },
+  cfg: { maxNewRuns: number; createdBy: string; createRun: CreateRun; structuralAnalysis: boolean; dryRun: boolean; bountyScope?: BountyScope; apexShadow?: { approvedBy: string }; gated?: boolean; approval?: RunApproval; programme?: ProgramRow },
   result: PromoteResult,
 ): Promise<PromotionAction> {
   const base = { programId: target.programId, project: target.project, repository: target.repository, ref: target.ref };
@@ -162,13 +170,20 @@ async function promoteOne(
     result.reused += 1; return { ...base, action: "reused", workflowRunId: reuseRunId, reason: `reused ${via}` };
   }
 
+  // Step 4: where approval records exist, nothing creates a run without a human approval. An untargeted pass PROPOSES the target instead.
+  if (cfg.gated && !cfg.approval) {
+    const proposed = await proposeForProgramme(pool, cfg.programme!, target.repository, cfg.createdBy);
+    result.proposed += 1;
+    return { ...base, action: "proposed", workflowRunId: null, reason: proposed.action === "proposed" ? `proposed for human approval (proposal ${proposed.proposalId}); no run was created` : `already proposed (proposal ${proposed.proposalId}); no run was created` };
+  }
+
   if (result.created >= cfg.maxNewRuns) { result.skipped_cap += 1; return { ...base, action: "skipped_cap", workflowRunId: null, reason: `reached the per-run creation cap (${cfg.maxNewRuns})` }; }
 
   // Create the run and record the link atomically.
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    const { runId } = await cfg.createRun(client, { repository: target.repository, ...(target.ref ? { ref: target.ref } : {}) }, cfg.createdBy, { structuralAnalysis: cfg.structuralAnalysis, ...(cfg.bountyScope ? { bountyScope: cfg.bountyScope } : {}), ...(cfg.apexShadow ? { apexShadow: cfg.apexShadow } : {}) });
+    const { runId } = await cfg.createRun(client, { repository: target.repository, ...(target.ref ? { ref: target.ref } : {}) }, cfg.createdBy, { structuralAnalysis: cfg.structuralAnalysis, ...(cfg.bountyScope ? { bountyScope: cfg.bountyScope } : {}), ...(cfg.apexShadow ? { apexShadow: cfg.apexShadow } : {}), ...(cfg.approval ? { approval: cfg.approval } : {}) });
     await client.query(
       `INSERT INTO bounty_research_links (bounty_program_id, repository, ref, workflow_run_id, reason, created_by) VALUES ($1,$2,$3,$4,$5,$6)`,
       [target.programId, target.repository, target.ref, runId, "eligible programme, repository newly resolved", cfg.createdBy]);

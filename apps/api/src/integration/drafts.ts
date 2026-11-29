@@ -30,3 +30,19 @@ export const R3B_DRAFT = { dir: "r3b-outcome-independence", file: "r3b_outcome_i
 export async function applyR3bDraft(db: TestDatabase): Promise<void> {
   await db.ownerPool.query(readFileSync(join(REPO_ROOT, "db", "drafts", R3B_DRAFT.dir, R3B_DRAFT.file), "utf8"));
 }
+
+/**
+ * Step 4 (workstream A): the research-approvals draft (db/drafts/r4-research-approvals, 0034). Needs 0007, 0011, 0012 and 0013 (all
+ * migrations); independent of the 0009/0010 drafts. Applied to THROWAWAY databases only; in restricted mode its overlay is granted.
+ */
+export const APPROVALS_DRAFT = { dir: "r4-research-approvals", file: "0034_research_approvals.sql", rollback: "0034_research_approvals.rollback.sql" } as const;
+export async function applyApprovalsDraft(db: TestDatabase): Promise<void> {
+  const dir = join(REPO_ROOT, "db", "drafts", APPROVALS_DRAFT.dir);
+  await db.ownerPool.query(readFileSync(join(dir, APPROVALS_DRAFT.file), "utf8"));
+  if (!db.runtimeRole) return;
+  const overlay = JSON.parse(readFileSync(join(dir, "runtime-grants.draft.json"), "utf8")) as { tables: Record<string, string[]> };
+  for (const [table, privileges] of Object.entries(overlay.tables)) {
+    if (!privileges.every((p) => p === "SELECT" || p === "INSERT")) throw new Error(`draft overlay grants more than SELECT/INSERT on ${table}`);
+    await db.ownerPool.query(`GRANT ${privileges.join(", ")} ON ${table} TO ${db.runtimeRole}`);
+  }
+}

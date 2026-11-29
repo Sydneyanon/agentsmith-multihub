@@ -1,3 +1,4 @@
+import { renderInvestigations } from "./view-investigations.js";
 import { clear, h } from "./dom.js";
 import { createApi, describeError, type Api } from "./api.js";
 import { clearToken, getToken, setToken } from "./session.js";
@@ -19,7 +20,7 @@ import type { EngineStatus } from "./types.js";
 import { word } from "./vocab.js";
 import { startMatrixRain } from "./matrix-rain.js";
 
-const NAV_ICON: Record<string, string> = { control: "◉", operations: "▥", home: "◈", projects: "▤", repository: "⌥", hypotheses: "✦", evidence: "▣", activity: "≋", bounties: "◎", reviews: "◐", findings: "⚑", knowledge: "❖", system: "⚙" };
+const NAV_ICON: Record<string, string> = { control: "◉", operations: "▥", home: "◈", projects: "▤", repository: "⌥", hypotheses: "✦", evidence: "▣", activity: "≋", investigations: "⚖", bounties: "◎", reviews: "◐", findings: "⚑", knowledge: "❖", system: "⚙" };
 
 function brand(): HTMLElement {
   return h("div", { class: "brand" }, h("span", { class: "brand-mark", "aria-hidden": "true" }, "A"), h("span", { class: "brand-text" }, h("strong", {}, "AgentSmith"), h("span", {}, "MultiHub")));
@@ -49,7 +50,7 @@ function shell(route: Route, content: HTMLElement, lock: () => void, healthChip:
     h("div", { class: "main" },
       h("header", { class: "topbar" }, h("span", { class: "workspace" }, "Private research workspace"), healthChip, h("button", { class: "btn btn-quiet", type: "button", onclick: lock, "aria-label": "Lock the hub" }, "Lock")),
       h("main", { id: "content", class: "content" }, content)),
-    h("nav", { class: "tabbar", "aria-label": "Primary (mobile)" }, ...NAV.filter((n) => !n.later).map((n) => item(n, true))));
+    h("nav", { class: "tabbar", "aria-label": "Primary (mobile)" }, ...NAV.filter((n) => !n.later && !n.desktopOnly).map((n) => item(n, true))));
 }
 
 function laterView(sub: string | undefined): HTMLElement {
@@ -69,6 +70,7 @@ export function renderRoute(ctx: Ctx, route: Route): HTMLElement {
     case "evidence": return renderEvidence(ctx, route.id, route.query);
     case "activity": return renderActivity(ctx, route.query);
     case "bounties": return renderBounties(ctx, route.id, route.sub, route.query);
+    case "investigations": return renderInvestigations(ctx, route.query);
     default: return laterView(route.sub);
   }
 }

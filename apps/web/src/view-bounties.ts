@@ -4,6 +4,7 @@ import { chip, empty, errorState, kv, loadInto, panel, statCard } from "./compon
 import type { Ctx } from "./ctx.js";
 import { link } from "./router.js";
 import { exactTime, relativeTime } from "./format.js";
+import { proposalsTab } from "./view-proposals.js";
 
 /**
  * Bounty intelligence, operator side (bearer-protected). Import a URL or pasted text, see exactly what the import did, watch
@@ -15,7 +16,7 @@ type Source = { source_key: string; display_name: string; kind: string; enabled:
   last_error: string | null; consecutive_failures: number; next_attempt_at: string | null; observations: number; listed: number; programs_shown: number;
   last_check: { outcome: string; started_at: string; listings_extracted: number; programs_added: number; programs_updated: number; observations_unchanged: number; duplicates_matched: number; needs_verification: number; delisted: number; error: string | null; http_status: number | null; pages: number } | null };
 
-const TABS: Array<[string, string]> = [["import", "Add bounty / Import URL"], ["health", "Collection health"], ["coverage", "Research coverage"], ["discovery", "Repository discovery"], ["lifecycle", "Programme lifecycle"], ["duplicates", "Possible duplicates"], ["records", "Records"]];
+const TABS: Array<[string, string]> = [["import", "Add bounty / Import URL"], ["proposals", "Research proposals"], ["health", "Collection health"], ["coverage", "Research coverage"], ["discovery", "Repository discovery"], ["lifecycle", "Programme lifecycle"], ["duplicates", "Possible duplicates"], ["records", "Records"]];
 
 /** Ordered ladder + side states, with labels and tones. Mirrors apps/api/src/bounties/lifecycle.ts (kept in sync by the counts test). */
 const LIFECYCLE: Array<[string, string, string]> = [
@@ -34,11 +35,12 @@ export function renderBounties(ctx: Ctx, sub: string | undefined, id: string | u
   const tab = TABS.some(([k]) => k === sub) ? sub! : "import";
   const body = h("div", {});
   const view = h("div", { class: "view" },
-    h("div", { class: "view-head" }, h("h1", {}, "Bounty intelligence"), h("p", { class: "muted" }, "Collection of public bug bounty programmes. Separate from the research engine: nothing here starts research or touches a target. ",
+    h("div", { class: "view-head" }, h("h1", {}, "Bounty intelligence"), h("p", { class: "muted" }, "Collection of public bug bounty programmes. Collecting never starts research or touches a target: a research run starts only from a recorded human approval (Research proposals). ",
       h("a", { href: "/bounties/", class: "link" }, "Open the public dashboard ↗"))),
     h("nav", { class: "toolbar", "aria-label": "Bounty sections" }, ...TABS.map(([k, label]) => h("a", { class: `btn${k === tab ? " btn-primary" : ""}`, href: link("bounties", k), "aria-current": k === tab ? "page" : null }, label))),
     body);
   if (tab === "import") body.append(importTab(ctx));
+  else if (tab === "proposals") body.append(proposalsTab(ctx));
   else if (tab === "health") body.append(healthTab(ctx));
   else if (tab === "coverage") body.append(coverageTab(ctx));
   else if (tab === "discovery") body.append(enrichmentTab(ctx));

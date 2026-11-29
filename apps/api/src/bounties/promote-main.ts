@@ -12,6 +12,8 @@ import { parseBountyScope } from "../acquisition/bounty-scope.js";
  * Targeted (one programme, one of its verified repositories, one exact commit, optionally the official scope):
  *   ... --programme sherlock:273 --repository scroll-tech/usx-contracts --commit <40-hex> --structural --max 1
  *       [--scope-paths src/A.sol,src/B.sol --scope-evidence <url or doc> --scope-evidence-sha256 <64-hex>]
+ *       [--approval <decision id>]   (step 4, draft 0034: where approval records exist, the recorded human approval of exactly this
+ *                                    repository and commit; refused without it. An untargeted pass then only PROPOSES targets.)
  *       [--apex-shadow --apex-approved-by <who approved>]   (the APEX shadow stage: ONLY the approved USX run; refused otherwise;
  *                                                           measurement only, its output is never evidence; off without the flag)
  *
@@ -35,11 +37,12 @@ try {
       ...(flag("--scope-paths") ? { bountyScope: parseBountyScope({ programme: flag("--programme"), in_scope_paths: flag("--scope-paths")!.split(","), evidence: flag("--scope-evidence"), evidence_sha256: flag("--scope-evidence-sha256") }) } : {}),
       // APEX shadow (measurement only): only with the explicit flag AND the approver's name; refused for any run but the approved USX target
       ...(args.includes("--apex-shadow") ? { apexShadow: { approvedBy: flag("--apex-approved-by") ?? "" } } : {}),
+      ...(flag("--approval") ? { approvalId: flag("--approval")! } : {}),
     } } : {}),
     createdBy: `bridge@${process.env.FLY_MACHINE_ID ?? process.env.HOSTNAME ?? "local"}`,
   });
   console.log(JSON.stringify({ level: "info", msg: "bounty_bridge_finished", eligible: r.eligible_programmes, repositories: r.repositories_considered,
-    created: r.created, reused: r.reused, already_linked: r.already_linked, skipped_cap: r.skipped_cap, skipped_dry_run: r.skipped_dry_run }));
+    created: r.created, proposed: r.proposed, reused: r.reused, already_linked: r.already_linked, skipped_cap: r.skipped_cap, skipped_dry_run: r.skipped_dry_run }));
   if (flag("--programme")) for (const a of r.actions) console.log(JSON.stringify({ level: "info", msg: "bounty_bridge_action", programme: flag("--programme"), repository: a.repository, ref: a.ref, action: a.action, workflow_run_id: a.workflowRunId, reason: a.reason }));
   process.exitCode = 0;
 } catch (e) {

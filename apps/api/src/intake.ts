@@ -6,6 +6,9 @@ import { ACQUIRE_STEP_KEY, createRepositoryResearchRunIn, REPOSITORY_RESEARCH_WO
 import { assertSafeRef } from "./acquisition/github-source.js";
 import { ANALYZE_STEP_KEY, CHALLENGE_STEP_KEY, DOSSIER_STEP_KEY, SLITHER_STEP_KEY } from "./analysis/solidity/keys.js";
 import { DEPENDENCY_STEP_KEY } from "./acquisition/dependencies.js";
+import { approvalsInstalled } from "./approvals/gate.js";
+import { INTAKE_APPROVAL_TTL_MS, recordApprovalIn } from "./approvals/store.js";
+import { approvalFailure } from "./approvals/api.js";
 
 export const intakeSchema = z.object({
   kind: z.enum(["url", "idea"]),
@@ -147,9 +150,13 @@ async function createRepositoryIntake(request: FastifyRequest, reply: FastifyRep
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
+    // Step 4 (draft 0034): where approval records exist, the operator's submission IS the human approval act. It is recorded first, bound
+    // to exactly this repository and ref (or the default branch, resolved and recorded at acquisition) and these stages, and used once.
+    const approval = (await approvalsInstalled(client)) ? await recordApprovalIn(client, { kind: "manual_intake", decidedBy: "operator", repository: target.repository, ref: target.ref ?? null,
+      stages: { structural_analysis: true, slither_scan: slitherScan, dependencies }, note: `POST /v1/intake by the authenticated operator: ${input.value}`.slice(0, 2000), ttlMs: INTAKE_APPROVAL_TTL_MS }) : null;
     // the same creation as the targeted promotion and create-run-main: structural analysis on; dependencies and Slither only on request; never APEX
     const { runId } = await createRepositoryResearchRunIn(client, { repository: target.repository, ...(target.ref ? { ref: target.ref } : {}) }, "user",
-      { structuralAnalysis: true, dependencies, slitherScan, intake: { submitted_url: input.value, source: input.source, notes: input.notes ?? null } });
+      { structuralAnalysis: true, dependencies, slitherScan, intake: { submitted_url: input.value, source: input.source, notes: input.notes ?? null }, ...(approval ? { approval } : {}) });
     const run = await client.query<{ correlation_id: string }>("SELECT correlation_id FROM workflow_runs WHERE id = $1", [runId]);
     await client.query(
       `INSERT INTO audit_events (actor, action, entity_type, entity_id, correlation_id, reason, payload)
@@ -166,6 +173,7 @@ async function createRepositoryIntake(request: FastifyRequest, reply: FastifyRep
       workflow_description: "repository analysis: the source is acquired as a sealed snapshot and analysed structurally; leads are challenged and a dossier is built",
       repository: target.repository,
       ref: target.ref ?? null,
+      approval: approval ? { decision_id: approval.decisionId, kind: "manual_intake", decided_by: "operator", note: "your intake submission is recorded as the human approval of exactly this repository, ref and stages" } : { status: "no_approval_records", note: "this database has no approval records (draft migration 0034 not applied)" },
       commit_resolution: target.ref ? "the given ref is resolved to a commit at acquisition and recorded" : "no ref given: the default branch's commit is resolved at acquisition and recorded",
       steps,
       next: ACQUIRE_STEP_KEY,
@@ -174,6 +182,7 @@ async function createRepositoryIntake(request: FastifyRequest, reply: FastifyRep
     });
   } catch (error) {
     await client.query("ROLLBACK").catch(() => undefined);
+    if ((error as { name?: string }).name === "ApprovalError" || (error as { code?: string }).code === "23514") { try { return approvalFailure(reply, error); } catch { /* not an approval refusal */ } }
     request.log.error({ err: error }, "Failed to create repository intake run");
     return reply.code(500).send({ error: "intake_creation_failed" });
   } finally {

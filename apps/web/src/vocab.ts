@@ -70,7 +70,7 @@ export function stageStates(p: ProjectRecordCounts): Array<StageSlot & { state: 
   return STAGES.map((slot) => ({ ...slot, state: slot.notBuilt ? "not_built" : has[slot.key] ? "done" : "none" }));
 }
 
-export const NAV: Array<{ id: string; label: string; hash: string; later?: string; short?: string }> = [
+export const NAV: Array<{ id: string; label: string; hash: string; later?: string; short?: string; /** not in the phone tab bar (a development view; reachable from the sidebar and links) */ desktopOnly?: boolean }> = [
   { id: "control", label: "Control Room", hash: "#/control", short: "Control" },
   { id: "home", label: "Research Home", hash: "#/home", short: "Home" },
   { id: "projects", label: "Projects", hash: "#/projects", short: "Projects" },
@@ -78,6 +78,7 @@ export const NAV: Array<{ id: string; label: string; hash: string; later?: strin
   { id: "hypotheses", label: "Hypotheses", hash: "#/hypotheses", short: "Hypo" },
   { id: "evidence", label: "Evidence", hash: "#/evidence", short: "Evidence" },
   { id: "activity", label: "Activity", hash: "#/activity", short: "Activity" },
+  { id: "investigations", label: "Investigations", hash: "#/investigations", short: "Tiers", desktopOnly: true },
   { id: "bounties", label: "Bounties", hash: "#/bounties", short: "Bounties" },
   { id: "reviews", label: "Reviews", hash: "#/reviews", later: "Task 5.6" },
   { id: "findings", label: "Findings", hash: "#/findings", later: "later stage" },

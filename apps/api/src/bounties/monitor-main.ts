@@ -23,7 +23,7 @@ try {
   const maxArg = flag("--max");
   const source = githubSourceFromEnv();
   const r = await monitorRepositories(pool, { source }, { ...(maxArg ? { maxRescans: Number(maxArg) } : {}), structuralAnalysis: args.includes("--structural") });
-  console.log(JSON.stringify({ level: "info", msg: "repo_monitor_finished", checked: r.checked, queued: r.queued, up_to_date: r.up_to_date,
+  console.log(JSON.stringify({ level: "info", msg: "repo_monitor_finished", checked: r.checked, queued: r.queued, proposed: r.proposed, up_to_date: r.up_to_date,
     already_queued: r.already_queued, unavailable: r.unavailable, errors: r.errors, skipped_cap: r.skipped_cap }));
   process.exitCode = 0;
 } catch (e) {
