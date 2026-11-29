@@ -44,8 +44,8 @@ BV_LOG=/var/log/benchvm.log
 KIT_ROLE=author
 KIT_REPO_URL=https://github.com/Sydneyanon/agentsmith-multihub
 # The pinned kit: the commit and its tree digest. 'kit' with no arguments uses these; arguments, if given, must be both.
-# benchvm/4 (cgroup v2 sandbox): PLACEHOLDERS until the coordinator commits the code and records the pins (Amendment 2); while they are
-# placeholders, 'kit' without arguments refuses (benchvm/3's pins were 7e3d879d35443e37c0985cef753ecb2217c6d36f / 0ef13532c3627d77...).
+# benchvm/4 (cgroup v2 sandbox): pinned 2026-11-29, recorded in Amendment 2 (benchvm/3's pins were 7e3d879d35443e37c0985cef753ecb2217c6d36f
+# / 0ef13532c3627d77...).
 KIT_COMMIT=e041a46950164d302907430b90000a11f76f3818
 KIT_TREE_SHA256=27ba20c0963f585fc9342e856cd8b20ac3634999bb0752643bc292ad725041af
 KIT_DIR=/opt/benchvm-kit
