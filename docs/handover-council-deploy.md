@@ -12,7 +12,7 @@ The owner replaces it with an app-scoped deploy token for `agentsmith-hub` in th
   `db/drafts/council/runtime-grants.draft.json` into `db/runtime-grants.json`. Decide the number at promotion (drafts are renumbered;
   0018-0033 / 0034 / 0035-0048 are reserved for other drafts, see `eval/exposure.json` and the plans) and tell the owner which you used.
 - Check that migration 0017 (approved 2026-11-28, in `deploy/next-release.json`) is applied in production; the image's
-  `expectedMigrations` includes it. If not, ask the owner before applying it (it was approved, but confirm it was not applied yet).
+  `expectedMigrations` includes it. If not, apply it with this deploy (approved 2026-11-28 and again on 2026-11-29 with the waiting pages; see below).
 
 ## Also in scope (owner, 2026-11-29: "the other page deploys that are waiting ... the ones that show the live data ... deploy them along")
 Everything built since the approved release `0d4ee1d` ships in the same image; the owner approved deploying it with the Council:
