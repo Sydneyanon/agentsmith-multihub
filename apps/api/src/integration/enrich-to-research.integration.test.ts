@@ -40,7 +40,7 @@ describe.skipIf(skipIntegration)("enrichment → research: the complete autonomo
   it("A–E: eligible-but-unmapped programme is enriched, verified, stored, then auto-queued for research", async () => {
     const p1 = await prog(11);
     // A: eligible but no repository -> the bridge creates nothing.
-    expect((await promoteEligibleProgrammes(db.pool, { createdBy: "t" })).created).toBe(0);
+    expect((await promoteEligibleProgrammes(db.pool, { legacyUngated: true, createdBy: "t" })).created).toBe(0);
     // B–D: enrichment discovers + verifies + stores a repository with provenance.
     const e = await enrichProgramme(db.pool, { get: fakeHttp(page(11, ["https://github.com/napierfi/v1-pool"])), github: fakeGithub() }, p1);
     expect(e.outcome).toBe("enriched"); expect(e.verified).toBe(1);
@@ -48,7 +48,7 @@ describe.skipIf(skipIntegration)("enrichment → research: the complete autonomo
     expect(m).toMatchObject({ verification_status: "official_documentation", default_branch: "main", source_url: "https://audits.sherlock.xyz/bug-bounties/11" });
     expect(m.evidence.length).toBeGreaterThan(0);
     // E: now the bridge automatically queues a research run for the verified repository.
-    const promo = await promoteEligibleProgrammes(db.pool, { createdBy: "t" });
+    const promo = await promoteEligibleProgrammes(db.pool, { legacyUngated: true, createdBy: "t" });
     expect(promo.created).toBe(1);
     expect(await linksFor("napierfi/v1-pool")).toBe(1);
   });
@@ -56,7 +56,7 @@ describe.skipIf(skipIntegration)("enrichment → research: the complete autonomo
   it("F: a second programme enriched to the same repository reuses the existing run (no duplicate research)", async () => {
     const p1 = await prog(11); const p2 = await prog(12);
     for (const [p, id] of [[p1, 11], [p2, 12]] as const) await enrichProgramme(db.pool, { get: fakeHttp(page(id, ["https://github.com/acme/shared"])), github: fakeGithub() }, p);
-    const promo = await promoteEligibleProgrammes(db.pool, { createdBy: "t" });
+    const promo = await promoteEligibleProgrammes(db.pool, { legacyUngated: true, createdBy: "t" });
     expect(promo.created).toBe(1);   // one run for the shared repo
     expect(promo.reused).toBe(1);    // the second programme reused it
     expect(await distinctRuns("acme/shared")).toBe(1);
@@ -70,7 +70,7 @@ describe.skipIf(skipIntegration)("enrichment → research: the complete autonomo
     await owner().query(`INSERT INTO workflow_steps (workflow_run_id, step_key, sequence, role, status, attempt, input) VALUES ($1,'acquire_repository',0,'worker','succeeded',1,'{}'::jsonb)`, [runId]);
     await sealRepo(runId, "acme/known", "a".repeat(40));
     await enrichProgramme(db.pool, { get: fakeHttp(page(11, ["https://github.com/acme/known"])), github: fakeGithub() }, p1);
-    const promo = await promoteEligibleProgrammes(db.pool, { createdBy: "t" });
+    const promo = await promoteEligibleProgrammes(db.pool, { legacyUngated: true, createdBy: "t" });
     expect(promo.created).toBe(0); expect(promo.reused).toBe(1);
     expect(await distinctRuns("acme/known")).toBe(1);
   });
@@ -78,11 +78,11 @@ describe.skipIf(skipIntegration)("enrichment → research: the complete autonomo
   it("G: a programme scope change is detected and the new repository enters research", async () => {
     const p1 = await prog(11); const t1 = new Date("2026-11-27T10:00:00Z"); const t2 = new Date("2026-11-27T11:00:00Z");
     await enrichProgramme(db.pool, { get: fakeHttp(page(11, ["https://github.com/acme/old"])), github: fakeGithub(), now: () => t1 }, p1);
-    await promoteEligibleProgrammes(db.pool, { createdBy: "t" });
+    await promoteEligibleProgrammes(db.pool, { legacyUngated: true, createdBy: "t" });
     expect(await linksFor("acme/old")).toBe(1);
     const e2 = await enrichProgramme(db.pool, { get: fakeHttp(page(11, ["https://github.com/acme/new"])), github: fakeGithub(), now: () => t2 }, p1);
     expect(e2.dropped).toBe(1);   // acme/old gone from the page
-    const promo = await promoteEligibleProgrammes(db.pool, { createdBy: "t" });
+    const promo = await promoteEligibleProgrammes(db.pool, { legacyUngated: true, createdBy: "t" });
     expect(promo.created).toBe(1);
     expect(await linksFor("acme/new")).toBe(1);   // the new repo is now researched
   });
@@ -90,7 +90,7 @@ describe.skipIf(skipIntegration)("enrichment → research: the complete autonomo
   it("H: an inferred/unverified mapping is never promoted to research automatically", async () => {
     const p1 = await prog(11);
     await owner().query(`INSERT INTO bounty_repository_mappings (bounty_program_id, repository, source_url, discovery_method, verification_status, confidence) VALUES ($1,'acme/guess','https://audits.sherlock.xyz/bug-bounties/11','followed_doc','inferred_unverified','low')`, [p1]);
-    const promo = await promoteEligibleProgrammes(db.pool, { createdBy: "t" });
+    const promo = await promoteEligibleProgrammes(db.pool, { legacyUngated: true, createdBy: "t" });
     expect(promo.created).toBe(0);                 // inferred repo does not enter research
     expect(await linksFor("acme/guess")).toBe(0);
   });

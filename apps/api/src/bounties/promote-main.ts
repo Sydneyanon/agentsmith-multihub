@@ -1,5 +1,6 @@
 import { Pool } from "pg";
 import { buildPoolConfig, stderrWarning } from "../db-config.js";
+import { requireApprovalGate } from "../approvals/require-gate.js";
 import { promoteEligibleProgrammes } from "./promote.js";
 import { parseBountyScope } from "../acquisition/bounty-scope.js";
 
@@ -27,6 +28,8 @@ if (args.includes("--apex-shadow") && !flag("--programme")) { console.error("--a
 const pool = new Pool(buildPoolConfig(process.env, { max: 4, onWarning: stderrWarning, applicationName: "agentsmith-bounty-bridge" }));
 pool.on("error", (e) => console.error(JSON.stringify({ level: "error", msg: "idle_database_connection_error", error: e.message })));
 try {
+  // Fail closed (owner requirement 2026-11-30): no automatic run creation without the human-approval gate (0034); a dry run creates nothing.
+  if (!args.includes("--dry-run")) await requireApprovalGate(pool, "the bounty bridge");
   const maxArg = flag("--max");
   const r = await promoteEligibleProgrammes(pool, {
     dryRun: args.includes("--dry-run"),

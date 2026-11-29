@@ -125,6 +125,24 @@ END $$;
 CREATE CONSTRAINT TRIGGER workflow_runs_research_approval AFTER INSERT ON workflow_runs DEFERRABLE INITIALLY DEFERRED
   FOR EACH ROW WHEN (NEW.workflow_type = 'repository_research') EXECUTE FUNCTION workflow_runs_require_research_approval();
 
+-- An approval binds a run's TYPE and TARGET for its whole life: an UPDATE can neither turn another workflow into a repository_research
+-- run (it would have no approval), nor turn an approved run into something else, nor point it at another repository or commit.
+-- Lifecycle updates (status, timestamps) are unaffected. (Added 2026-11-30 after a bypass test showed the INSERT-only check missed this.)
+CREATE FUNCTION workflow_runs_guard_research_binding() RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+  IF NEW.workflow_type = 'repository_research' AND OLD.workflow_type IS DISTINCT FROM 'repository_research' THEN
+    RAISE EXCEPTION 'research approval refused (approval_required): run % cannot become a repository_research run by an update', OLD.id USING ERRCODE = 'check_violation';
+  END IF;
+  IF OLD.workflow_type = 'repository_research' AND NEW.workflow_type IS DISTINCT FROM 'repository_research' THEN
+    RAISE EXCEPTION 'research approval refused (research_type_changed): repository_research run % cannot change its workflow type', OLD.id USING ERRCODE = 'check_violation';
+  END IF;
+  IF OLD.workflow_type = 'repository_research' AND ((NEW.input->>'value') IS DISTINCT FROM (OLD.input->>'value') OR (NEW.input->>'ref') IS DISTINCT FROM (OLD.input->>'ref')) THEN
+    RAISE EXCEPTION 'research approval refused (approval_target_changed): the repository or commit of an approved run % cannot change', OLD.id USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER workflow_runs_research_binding BEFORE UPDATE OF workflow_type, input ON workflow_runs FOR EACH ROW EXECUTE FUNCTION workflow_runs_guard_research_binding();
+
 -- The repository monitor records that it PROPOSED a new commit (it no longer queues runs where this draft is applied).
 ALTER TABLE repository_monitors DROP CONSTRAINT repository_monitors_last_outcome_check;
 ALTER TABLE repository_monitors ADD CONSTRAINT repository_monitors_last_outcome_check CHECK (last_outcome IS NULL OR last_outcome IN

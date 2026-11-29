@@ -31,7 +31,7 @@ describe.skipIf(skipIntegration)("bounty -> research bridge over real Postgres",
 
   it("promotes an eligible programme into a repository_research run with a provenance link", async () => {
     await seed({ project: "Compound", key: "immunefi:compound", url: "https://immunefi.com/bug-bounty/compound/information", repos: ["https://github.com/compound-finance/compound-protocol"] });
-    const r = await promoteEligibleProgrammes(db.pool, { createdBy: "test" });
+    const r = await promoteEligibleProgrammes(db.pool, { legacyUngated: true, createdBy: "test" });
     expect(r.eligible_programmes).toBe(1);
     expect(r.created).toBe(1);
     expect(await runs()).toBe(1);
@@ -42,8 +42,8 @@ describe.skipIf(skipIntegration)("bounty -> research bridge over real Postgres",
 
   it("is idempotent: a second pass creates nothing and reports already_linked", async () => {
     await seed({ project: "Compound", key: "immunefi:compound", url: "https://immunefi.com/bug-bounty/compound/information", repos: ["https://github.com/compound-finance/compound-protocol"] });
-    await promoteEligibleProgrammes(db.pool, { createdBy: "test" });
-    const again = await promoteEligibleProgrammes(db.pool, { createdBy: "test" });
+    await promoteEligibleProgrammes(db.pool, { legacyUngated: true, createdBy: "test" });
+    const again = await promoteEligibleProgrammes(db.pool, { legacyUngated: true, createdBy: "test" });
     expect(again.created).toBe(0);
     expect(again.already_linked).toBe(1);
     expect(await runs()).toBe(1);
@@ -52,7 +52,7 @@ describe.skipIf(skipIntegration)("bounty -> research bridge over real Postgres",
   it("reuses an existing run when a second programme points at the same repository (no re-analysis)", async () => {
     await seed({ project: "Compound", key: "immunefi:compound", url: "https://immunefi.com/bug-bounty/compound/information", repos: ["https://github.com/compound-finance/compound-protocol"] });
     await seed({ project: "CompoundMirror", key: "sherlock:99", url: "https://audits.sherlock.xyz/bug-bounties/99", repos: ["https://github.com/compound-finance/compound-protocol"] });
-    const r = await promoteEligibleProgrammes(db.pool, { createdBy: "test" });
+    const r = await promoteEligibleProgrammes(db.pool, { legacyUngated: true, createdBy: "test" });
     expect(r.eligible_programmes).toBe(2);
     expect(r.created).toBe(1);   // only one run for the shared repo
     expect(r.reused).toBe(1);    // the second programme reused it
@@ -62,7 +62,7 @@ describe.skipIf(skipIntegration)("bounty -> research bridge over real Postgres",
 
   it("never promotes a non-eligible (community-reported) programme", async () => {
     await seed({ project: "Rumour", key: "immunefi:rumour", url: "https://immunefi.com/bug-bounty/rumour/information", repos: ["https://github.com/rumour/contracts"], verification: "community_reported" });
-    const r = await promoteEligibleProgrammes(db.pool, { createdBy: "test" });
+    const r = await promoteEligibleProgrammes(db.pool, { legacyUngated: true, createdBy: "test" });
     expect(r.eligible_programmes).toBe(0);
     expect(r.created).toBe(0);
     expect(await runs()).toBe(0);
@@ -76,7 +76,7 @@ describe.skipIf(skipIntegration)("bounty -> research bridge over real Postgres",
       VALUES ($1,$2,'github.com','compound-finance/compound-protocol', $3,'main','{}'::jsonb,3,300,$4, now(),$2, now())`,
       [runId, stepId, "a".repeat(40), "b".repeat(64)]);
     await seed({ project: "Compound", key: "immunefi:compound", url: "https://immunefi.com/bug-bounty/compound/information", repos: ["https://github.com/compound-finance/compound-protocol"] });
-    const r = await promoteEligibleProgrammes(db.pool, { createdBy: "test" });
+    const r = await promoteEligibleProgrammes(db.pool, { legacyUngated: true, createdBy: "test" });
     expect(r.created).toBe(0);
     expect(r.reused).toBe(1);
     expect(await runs()).toBe(1);               // no new run created
@@ -86,7 +86,7 @@ describe.skipIf(skipIntegration)("bounty -> research bridge over real Postgres",
 
   it("dryRun resolves and decides but creates nothing", async () => {
     await seed({ project: "Compound", key: "immunefi:compound", url: "https://immunefi.com/bug-bounty/compound/information", repos: ["https://github.com/compound-finance/compound-protocol"] });
-    const r = await promoteEligibleProgrammes(db.pool, { createdBy: "test", dryRun: true });
+    const r = await promoteEligibleProgrammes(db.pool, { legacyUngated: true, createdBy: "test", dryRun: true });
     expect(r.skipped_dry_run).toBe(1);
     expect(r.created).toBe(0);
     expect(await runs()).toBe(0);
@@ -96,7 +96,7 @@ describe.skipIf(skipIntegration)("bounty -> research bridge over real Postgres",
   it("respects the new-run cap", async () => {
     await seed({ project: "A", key: "immunefi:a", url: "https://immunefi.com/bug-bounty/a/information", repos: ["https://github.com/a/one"] });
     await seed({ project: "B", key: "immunefi:b", url: "https://immunefi.com/bug-bounty/b/information", repos: ["https://github.com/b/two"] });
-    const r = await promoteEligibleProgrammes(db.pool, { createdBy: "test", maxNewRuns: 1 });
+    const r = await promoteEligibleProgrammes(db.pool, { legacyUngated: true, createdBy: "test", maxNewRuns: 1 });
     expect(r.created).toBe(1);
     expect(r.skipped_cap).toBe(1);
     expect(await runs()).toBe(1);

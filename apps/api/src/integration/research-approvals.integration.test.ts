@@ -210,7 +210,7 @@ describe.skipIf(skipIntegration)("research approvals: bounty -> proposal -> huma
     await owner().query(readFileSync(join(REPO_ROOT, "db", "drafts", APPROVALS_DRAFT.dir, APPROVALS_DRAFT.rollback), "utf8"));
     expect((await owner().query("SELECT to_regclass('research_target_proposals') AS a, to_regclass('research_target_decisions') AS b, to_regclass('research_run_approvals') AS c")).rows[0]).toEqual({ a: null, b: null, c: null });
     expect((await owner().query("SELECT pg_get_constraintdef(oid) AS d FROM pg_constraint WHERE conname = 'repository_monitors_last_outcome_check'")).rows[0].d).not.toMatch(/proposed/);
-    expect((await owner().query("SELECT count(*)::int AS n FROM pg_trigger WHERE tgname = 'workflow_runs_research_approval'")).rows[0].n).toBe(0);
+    expect((await owner().query("SELECT count(*)::int AS n FROM pg_trigger WHERE tgname IN ('workflow_runs_research_approval', 'workflow_runs_research_binding')")).rows[0].n).toBe(0);
     // legacy behaviour again: the approval routes say so, intake works without an approval
     expect((await call("GET", "/v1/research/proposals")).json()).toEqual({ installed: false, items: [] });
     expect((await call("POST", "/v1/research/proposals/generate", {})).statusCode).toBe(503);

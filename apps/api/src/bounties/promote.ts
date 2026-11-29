@@ -39,6 +39,8 @@ export type PromoteOptions = {
   createdBy?: string;          // audit actor (default "bounty-bridge")
   structuralAnalysis?: boolean; // append analysis stages to created runs (default false; acquisition-only otherwise)
   dryRun?: boolean;            // resolve and decide, but create nothing (for reporting)
+  /** TEST/REHEARSAL ONLY, never set by a scheduled job or CLI: allow the legacy ungated untargeted pass on a database without 0034. */
+  legacyUngated?: boolean;
   createRun?: CreateRun;       // injected for tests; defaults to createRepositoryResearchRunIn
   /**
    * A TARGETED promotion: exactly one programme (canonical key, e.g. "sherlock:273") and one of ITS verified repositories, pinned to a
@@ -90,6 +92,8 @@ export async function promoteEligibleProgrammes(pool: Pool, opts: PromoteOptions
   const createRun = opts.createRun ?? createRepositoryResearchRunIn;
   const result: PromoteResult = { eligible_programmes: 0, repositories_considered: 0, created: 0, reused: 0, already_linked: 0, skipped_cap: 0, skipped_dry_run: 0, proposed: 0, actions: [] };
   const gated = await approvalsInstalled(pool);
+  // Fail closed (owner requirement 2026-11-30): an UNTARGETED pass is an automatic run creator; without the approval gate (0034) it refuses.
+  if (!opts.target && !gated && !opts.dryRun && !opts.legacyUngated) throw new ApprovalError("approvals_not_installed", "the bounty bridge refuses to run: the human-approval gate (migration 0034) is not installed on this database. Nothing was created.");
 
   const t = opts.target;
   if (t) {

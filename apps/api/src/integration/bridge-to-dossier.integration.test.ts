@@ -37,7 +37,7 @@ describe.skipIf(skipIntegration)("bridge -> worker runtime -> dossier (the first
       VALUES ($1, $2, $2, $3::jsonb, 'active', 'official_confirmed') RETURNING id`, [`sherlock:${n}`, repo, JSON.stringify(resolved)])).rows[0].id as string;
     await owner().query(`INSERT INTO bounty_repository_mappings (bounty_program_id, repository, source_url, evidence, discovery_method, verification_status, confidence, default_branch, repository_github_id, last_seen_at)
       VALUES ($1, $2, $3, $4, 'official_page', 'official_documentation', 'high', 'main', $5, now())`, [prog, `acme/${repo}`, `https://audits.sherlock.xyz/bug-bounties/${n}`, `https://github.com/acme/${repo}`, n]);
-    const promo = await promoteEligibleProgrammes(db.pool, { createdBy: "bridge@test", structuralAnalysis: true, maxNewRuns: 1 });
+    const promo = await promoteEligibleProgrammes(db.pool, { legacyUngated: true, createdBy: "bridge@test", structuralAnalysis: true, maxNewRuns: 1 });
     expect(promo.created).toBe(1);
     const runId = (await owner().query(`SELECT workflow_run_id FROM bounty_research_links WHERE repository = $1`, [`acme/${repo}`])).rows[0].workflow_run_id as string;
     const saved = { s: process.env.STRUCTURAL_ANALYSIS_ENABLED, e: process.env.ENGINE_LOOP_ENABLED };

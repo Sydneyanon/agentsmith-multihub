@@ -18,13 +18,15 @@ import { parseRepositoryName } from "../acquisition/github-source.js";
 import { createRepositoryResearchRunIn } from "../acquisition/step.js";
 import type { CreateRun } from "./promote.js";
 import { planRepositoryResearch } from "./repo-intel.js";
-import { approvalsInstalled } from "../approvals/gate.js";
+import { ApprovalError, approvalsInstalled } from "../approvals/gate.js";
 import { proposeCommitForLinkedProgrammes } from "../approvals/store.js";
 
 export type MonitorSource = Pick<RepositorySource, "getRepository" | "resolveCommit">;
 export type MonitorDeps = { source: MonitorSource; createRun?: CreateRun; now?: () => Date };
 /** structuralAnalysis: append the analysis stages to queued rescans (as the bridge does with --structural). Default false: acquisition only. */
-export type MonitorOptions = { maxRescans?: number; backoffBaseSeconds?: number; maxBackoffSeconds?: number; disableAfterFailures?: number; structuralAnalysis?: boolean };
+export type MonitorOptions = { maxRescans?: number; backoffBaseSeconds?: number; maxBackoffSeconds?: number; disableAfterFailures?: number; structuralAnalysis?: boolean;
+  /** TEST/REHEARSAL ONLY, never set by a scheduled job or CLI: allow the legacy ungated monitor (queues runs) on a database without 0034. */
+  legacyUngated?: boolean };
 export type MonitorOutcome = "up_to_date" | "first_scan_queued" | "rescan_queued" | "already_queued" | "unavailable" | "error" | "skipped_cap" | "proposed";
 export type RepoCheck = { repository: string; outcome: MonitorOutcome; headCommit: string | null; decision: string | null; runId: string | null; error: string | null };
 export type MonitorResult = {
@@ -42,6 +44,8 @@ export async function monitorRepositories(pool: Pool, deps: MonitorDeps, opts: M
     source: deps.source, now: deps.now ?? (() => new Date()), createRun: deps.createRun ?? createRepositoryResearchRunIn,
     maxRescans: opts.maxRescans ?? 25, backoffBase: opts.backoffBaseSeconds ?? 300, maxBackoff: opts.maxBackoffSeconds ?? 6 * 3600, disableAfter: opts.disableAfterFailures ?? 10, structuralAnalysis: opts.structuralAnalysis ?? false,
   };
+  // Fail closed (owner requirement 2026-11-30): the monitor is an automatic run creator; without the approval gate (0034) it refuses, before any network or database write.
+  if (!opts.legacyUngated && !(await approvalsInstalled(pool))) throw new ApprovalError("approvals_not_installed", "the repository monitor refuses to run: the human-approval gate (migration 0034) is not installed on this database. Nothing was created.");
   const res: MonitorResult = { proposed: 0, checked: 0, queued: 0, up_to_date: 0, already_queued: 0, unavailable: 0, errors: 0, skipped_cap: 0, checks: [] };
 
   await pool.query(`INSERT INTO repository_monitors (repository) SELECT DISTINCT repository FROM bounty_research_links ON CONFLICT (repository) DO NOTHING`);

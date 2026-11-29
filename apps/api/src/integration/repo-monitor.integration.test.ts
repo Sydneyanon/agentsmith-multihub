@@ -40,14 +40,14 @@ describe.skipIf(skipIntegration)("repository monitor: the autonomous discover→
     const repo = "acme/vault";
     // 1-6: discover an eligible programme and let the bridge map its repository and queue the first research run.
     await seedEligible("vault", repo);
-    const promo = await promoteEligibleProgrammes(db.pool, { createdBy: "test" });
+    const promo = await promoteEligibleProgrammes(db.pool, { legacyUngated: true, createdBy: "test" });
     expect(promo.created).toBe(1);
     const r1 = (await owner().query(`SELECT workflow_run_id FROM bounty_research_links WHERE repository = $1`, [repo])).rows[0].workflow_run_id as string;
     // 7-13 (worker, simulated): the first run acquires + seals the repo at commit A.
     await seal(r1, repo, sha("a"));
 
     // The monitor sees a NEW head commit B and, with NO human action, queues an incremental rescan against B.
-    const m1 = await monitorRepositories(db.pool, { source: fakeSource({ [repo]: sha("b") }) });
+    const m1 = await monitorRepositories(db.pool, { source: fakeSource({ [repo]: sha("b") }) }, { legacyUngated: true });
     expect(m1.checked).toBe(1);
     expect(m1.queued).toBe(1);
     expect(m1.checks[0]).toMatchObject({ outcome: "rescan_queued", headCommit: sha("b"), decision: "incremental" });
@@ -62,7 +62,7 @@ describe.skipIf(skipIntegration)("repository monitor: the autonomous discover→
     expect(chk.workflow_run_id).toBeTruthy();
 
     // Idempotent: another pass at the same HEAD does not create a duplicate (the rescan is still queued).
-    const m2 = await monitorRepositories(db.pool, { source: fakeSource({ [repo]: sha("b") }) });
+    const m2 = await monitorRepositories(db.pool, { source: fakeSource({ [repo]: sha("b") }) }, { legacyUngated: true });
     expect(m2.queued).toBe(0);
     expect(m2.checks[0]!.outcome).toBe("already_queued");
     expect(await distinctRuns(repo)).toBe(2);
@@ -70,7 +70,7 @@ describe.skipIf(skipIntegration)("repository monitor: the autonomous discover→
     // Once the rescan run seals commit B, the monitor reports up_to_date and does nothing.
     const r2 = (await owner().query(`SELECT workflow_run_id FROM bounty_research_links WHERE repository = $1 AND ref = $2`, [repo, sha("b")])).rows[0].workflow_run_id as string;
     await seal(r2, repo, sha("b"));
-    const m3 = await monitorRepositories(db.pool, { source: fakeSource({ [repo]: sha("b") }) });
+    const m3 = await monitorRepositories(db.pool, { source: fakeSource({ [repo]: sha("b") }) }, { legacyUngated: true });
     expect(m3.up_to_date).toBe(1);
     expect(m3.checks[0]!.outcome).toBe("up_to_date");
     expect(await distinctRuns(repo)).toBe(2); // still no new run
@@ -79,10 +79,10 @@ describe.skipIf(skipIntegration)("repository monitor: the autonomous discover→
   it("never marks a repository researched merely because HEAD was fetched (fetch != sealed)", async () => {
     const repo = "acme/app";
     await seedEligible("app", repo);
-    await promoteEligibleProgrammes(db.pool, { createdBy: "test" });
+    await promoteEligibleProgrammes(db.pool, { legacyUngated: true, createdBy: "test" });
     // No snapshot sealed yet. The monitor fetches HEAD but a run is already queued (ref null from the bridge) -> it must not
     // claim up_to_date; the repo is not analysed.
-    const m = await monitorRepositories(db.pool, { source: fakeSource({ [repo]: sha("a") }) });
+    const m = await monitorRepositories(db.pool, { source: fakeSource({ [repo]: sha("a") }) }, { legacyUngated: true });
     expect(m.checks[0]!.outcome).not.toBe("up_to_date");
     expect(m.up_to_date).toBe(0);
   });
@@ -90,24 +90,24 @@ describe.skipIf(skipIntegration)("repository monitor: the autonomous discover→
   it("handles a deleted/inaccessible repository: marks it unavailable and stops monitoring it", async () => {
     const repo = "acme/gone";
     await seedEligible("gone", repo);
-    await promoteEligibleProgrammes(db.pool, { createdBy: "test" });
+    await promoteEligibleProgrammes(db.pool, { legacyUngated: true, createdBy: "test" });
     const notFound = new AcquisitionError("repository_not_found", "the repository was not found", false);
-    const m = await monitorRepositories(db.pool, { source: fakeSource({}, { [repo]: notFound }) });
+    const m = await monitorRepositories(db.pool, { source: fakeSource({}, { [repo]: notFound }) }, { legacyUngated: true });
     expect(m.unavailable).toBe(1);
     const mon = (await owner().query(`SELECT enabled, last_outcome FROM repository_monitors WHERE repository = $1`, [repo])).rows[0];
     expect(mon).toMatchObject({ enabled: false, last_outcome: "unavailable" });
     // A disabled monitor is skipped next pass.
-    const m2 = await monitorRepositories(db.pool, { source: fakeSource({ [repo]: sha("a") }) });
+    const m2 = await monitorRepositories(db.pool, { source: fakeSource({ [repo]: sha("a") }) }, { legacyUngated: true });
     expect(m2.checked).toBe(0);
   });
 
   it("backs off on a transient/rate-limited failure and retries later, without queuing anything", async () => {
     const repo = "acme/flaky";
     await seedEligible("flaky", repo);
-    await promoteEligibleProgrammes(db.pool, { createdBy: "test" });
+    await promoteEligibleProgrammes(db.pool, { legacyUngated: true, createdBy: "test" });
     const rate = new AcquisitionError("upstream_http", "HTTP 429 rate limited", true, 900);
     const now = new Date("2026-11-27T12:00:00Z");
-    const m = await monitorRepositories(db.pool, { source: fakeSource({}, { [repo]: rate }), now: () => now });
+    const m = await monitorRepositories(db.pool, { source: fakeSource({}, { [repo]: rate }), now: () => now }, { legacyUngated: true });
     expect(m.errors).toBe(1);
     expect(m.queued).toBe(0);
     const mon = (await owner().query(`SELECT consecutive_failures, enabled, next_attempt_at FROM repository_monitors WHERE repository = $1`, [repo])).rows[0];
@@ -115,7 +115,7 @@ describe.skipIf(skipIntegration)("repository monitor: the autonomous discover→
     expect(mon.enabled).toBe(true);
     expect(new Date(mon.next_attempt_at).getTime()).toBe(now.getTime() + 900_000); // honoured retry-after
     // Still within backoff: skipped next pass.
-    const m2 = await monitorRepositories(db.pool, { source: fakeSource({ [repo]: sha("a") }), now: () => now });
+    const m2 = await monitorRepositories(db.pool, { source: fakeSource({ [repo]: sha("a") }), now: () => now }, { legacyUngated: true });
     expect(m2.checked).toBe(0);
   });
 
@@ -123,10 +123,10 @@ describe.skipIf(skipIntegration)("repository monitor: the autonomous discover→
     const stepKeys = async (runId: string) => (await owner().query(`SELECT step_key FROM workflow_steps WHERE workflow_run_id = $1 ORDER BY sequence`, [runId])).rows.map((r) => r.step_key as string);
     for (const [repo, structural] of [["acme/plain", false], ["acme/analysed", true]] as const) {
       await seedEligible(repo.split("/")[1]!, repo);
-      await promoteEligibleProgrammes(db.pool, { createdBy: "test" });
+      await promoteEligibleProgrammes(db.pool, { legacyUngated: true, createdBy: "test" });
       const first = (await owner().query(`SELECT workflow_run_id FROM bounty_research_links WHERE repository = $1`, [repo])).rows[0].workflow_run_id as string;
       await seal(first, repo, sha("a"));
-      const m = await monitorRepositories(db.pool, { source: fakeSource({ "acme/plain": sha("c"), "acme/analysed": sha("c") }) }, { structuralAnalysis: structural });
+      const m = await monitorRepositories(db.pool, { source: fakeSource({ "acme/plain": sha("c"), "acme/analysed": sha("c") }) }, { structuralAnalysis: structural, legacyUngated: true });
       const rescan = m.checks.find((c) => c.repository === repo)!.runId!;
       const keys = await stepKeys(rescan);
       expect(keys[0]).toBe("acquire_repository");

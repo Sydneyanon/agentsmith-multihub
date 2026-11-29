@@ -1,5 +1,6 @@
 import { Pool } from "pg";
 import { buildPoolConfig, stderrWarning } from "../db-config.js";
+import { requireApprovalGate } from "../approvals/require-gate.js";
 import { githubSourceFromEnv } from "../acquisition/github-source.js";
 import { monitorRepositories } from "./monitor.js";
 
@@ -20,6 +21,8 @@ if (!process.env.DATABASE_URL) { console.error("DATABASE_URL is required"); proc
 const pool = new Pool(buildPoolConfig(process.env, { max: 4, onWarning: stderrWarning, applicationName: "agentsmith-repo-monitor" }));
 pool.on("error", (e) => console.error(JSON.stringify({ level: "error", msg: "idle_database_connection_error", error: e.message })));
 try {
+  // Fail closed (owner requirement 2026-11-30): no automatic run creation without the human-approval gate (0034).
+  await requireApprovalGate(pool, "the repository monitor");
   const maxArg = flag("--max");
   const source = githubSourceFromEnv();
   const r = await monitorRepositories(pool, { source }, { ...(maxArg ? { maxRescans: Number(maxArg) } : {}), structuralAnalysis: args.includes("--structural") });

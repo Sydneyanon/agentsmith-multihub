@@ -100,7 +100,7 @@ describe.skipIf(skipIntegration)("targeted, commit-pinned, bounty-scoped promoti
 
   it("a pinned promotion never reuses a run that analysed the repository at another commit", async () => {
     const { fx, key } = await seed("reuse-guard");
-    const first = await promoteEligibleProgrammes(db.pool, { structuralAnalysis: true, maxNewRuns: 100 }); // untargeted: default branch, ref null (other test programmes may also be promoted)
+    const first = await promoteEligibleProgrammes(db.pool, { legacyUngated: true, structuralAnalysis: true, maxNewRuns: 100 }); // untargeted: default branch, ref null (other test programmes may also be promoted)
     const untargeted = first.actions.find((a) => a.repository === "acme/reuse-guard" && a.action === "created")!.workflowRunId!;
     await runWorker(untargeted, fx);
     const pinned = await promoteEligibleProgrammes(db.pool, { structuralAnalysis: true, maxNewRuns: 1, target: { programme: key, repository: "acme/reuse-guard", commit: fx.commitSha } });
