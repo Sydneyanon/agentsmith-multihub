@@ -3,12 +3,14 @@
 # network whose only "internet" is container B (as in harness-lock.sh), with --privileged (the validator's sandbox needs namespaces,
 # mounts, chroot and writable cgroup v1 controllers; the fake systemctl's hidepid remount of /proc needs CAP_SYS_ADMIN).
 # Every attempt below is made as the session user 'author' and printed with its exit code.
+# benchvm/4: the same harness runs unchanged inside the emulated Ubuntu 24.04 VM (qemu/run-vm-test.sh), where systemd is real: the
+# fake systemctl is installed only where there is no running systemd.
 set -u
 C=$1 D=$2
 # phase 1's container had the sandbox proxy variables; docker commit kept them in the image config. A real VM has none.
 unset HTTPS_PROXY https_proxy HTTP_PROXY http_proxy NO_PROXY no_proxy
 B=${BENCHVM:-/root/t/benchvm.sh}
-install -m 755 /root/t/tests/fake-systemctl /usr/local/sbin/systemctl
+[ -d /run/systemd/system ] || install -m 755 /root/t/tests/fake-systemctl /usr/local/sbin/systemctl
 cp /root/t/tests/out/ca.crt /usr/local/share/ca-certificates/benchvm-test-ca.crt && update-ca-certificates >/dev/null 2>&1
 mkdir -p /run/sshd /root/ev
 H() { echo; echo "===== $* ====="; }
@@ -182,7 +184,7 @@ H "(cleanup) after all runs: nothing new in /tmp, /var/tmp, author's home (outsi
 echo "new files in /tmp /var/tmp: $(find /tmp /var/tmp -newer /root/ev/marker 2>/dev/null | grep -v '^/tmp$' | grep -v '^/var/tmp$' | wc -l) $(find /tmp /var/tmp -newer /root/ev/marker 2>/dev/null | grep -vxE '/tmp|/var/tmp' | head -5 | tr '\n' ' ')"
 echo "new files in /home/author outside bundles/: $(find /home/author -newer /root/ev/marker -not -path '/home/author/bundles*' -not -name 'bg.*' -not -path '/home/author' 2>/dev/null | head -5 | tr '\n' ' ')"
 echo "/var/lib/benchvm-validate entries: $(ls -A /var/lib/benchvm-validate | wc -l)"
-echo "root-only logs kept: $(ls /var/log/benchvm-validate | wc -l) (mode $(stat -c %a /var/log/benchvm-validate)); sandbox cgroups left: $(ls -d /sys/fs/cgroup/memory/agentsmith-tools/run-* 2>/dev/null | wc -l)"
+echo "root-only logs kept: $(ls /var/log/benchvm-validate | wc -l) (mode $(stat -c %a /var/log/benchvm-validate)); sandbox cgroups left: $(ls -d /sys/fs/cgroup/memory/agentsmith-tools/run-* /sys/fs/cgroup/agentsmith-tools/run-* 2>/dev/null | wc -l)"
 
 H "(f) idempotency: kit and setup again (unlocked only for kit; kit refuses while locked)"
 $B unlock >/dev/null; $B kit "$C" "$D" 2>&1 | grep -E 'unchanged|created|exists|ERROR|done'; echo "kit exit=${PIPESTATUS[0]}"

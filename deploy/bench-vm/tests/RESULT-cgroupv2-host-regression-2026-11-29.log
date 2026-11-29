@@ -1,0 +1,83 @@
+== benchvm/4 cgroup v2 sandbox: regression on the development host (cgroup v1), 2026-11-29T18:57:29Z ==
+host: 6.18.44-fc-v880; /sys/fs/cgroup: tmpfs with v1 hierarchies: /sys/fs/cgroup/cpu /sys/fs/cgroup/cpuacct /sys/fs/cgroup/cpuset /sys/fs/cgroup/memory /sys/fs/cgroup/devices /sys/fs/cgroup/freezer /sys/fs/cgroup/blkio /sys/fs/cgroup/pids /sys/fs/cgroup/systemd 
+base commit: 757cde1692825d98b456e605877f821709d58bef; working-tree changes (uncommitted):
+ M apps/api/src/engine/tools/sandbox.test.ts
+ M apps/api/src/engine/tools/tool-host/exec.ts
+ M deploy/bench-vm/README.md
+ M deploy/bench-vm/benchvm.sh
+ M deploy/bench-vm/tests/harness-kit.sh
+ M deploy/tools/sandbox.sh
+ M scripts/tools-image.ts
+?? apps/api/src/engine/tools/cgroup.test.ts
+?? apps/api/src/engine/tools/tool-host/cgroup.ts
+?? deploy/bench-vm/tests/qemu/
+
+$ AGENTSMITH_TOOLS_ROOT=/root/.cache/agentsmith-tools/image npx vitest run apps/api/src/engine/tools apps/api/src/engine/enforcement apps/api/src/benchmark apps/api/src/engine/reproduction
+cgroup hierarchy: v1
+network probe: {"ifaces":["lo"],"public":"OSError:101","proxy":"OSError:101","loopback":"OSError:101","dns":"gaierror"}
+identity probe: {"env":["HOME","OLDPWD","PATH","LANG","PWD"],"uid":459361,"status":{"Uid":"459361\t459361\t459361\t459361","CapEff":"0000000000000000","CapBnd":"0000000000000000","NoNewPrivs":"1"},"root":["agentsmith-snapshot","agentsmith-work","bin","dev","etc","lib","lib64","proc","root","sbin","tmp","usr"],"etc":["group","passwd"]}
+memory probe: {"exitCode":1,"signal":null,"sandbox":{"network":"none","uid":694400,"limits":{"memoryBytes":134217728,"pids":256,"cpus":2,"cpuSeconds":1200,"diskBytes":2147483648,"fileBytes":1073741824,"openFiles":1024},"oomKilled":true,"maxMemoryBytes":134217728,"cgroup":"agentsmith-tools/run-39f1a5727e44"}}
+memory (within) probe: {"exitCode":0,"sandbox":{"network":"none","uid":934517,"limits":{"memoryBytes":268435456,"pids":256,"cpus":2,"cpuSeconds":1200,"diskBytes":2147483648,"fileBytes":1073741824,"openFiles":1024},"oomKilled":false,"maxMemoryBytes":38543360,"cgroup":"agentsmith-tools/run-054305a7417f"}}
+cpu bandwidth probe (cpus 0.25): {"wall":3.0000126159998217,"cpu":0.76}
+cpu seconds probe: {"exitCode":1,"signal":null,"timedOut":false,"ms":2455}
+timeout probe: {"timedOut":true,"ms":3822,"uid":855771,"cgroup":"agentsmith-tools/run-fea5fbe2adca"}
+fork bomb probe: {"out":"REFUSED 22 11","pids_events":"max 0\n\nmax 1\n\nmax 0\n\nmax 0\n\nmax 0","timedOut":false,"uid":396344,"cgroup":"agentsmith-tools/run-370e0c57d4dc"}
+pids probe: REFUSED 30 11
+disk probe: SNAPSHOT EROFS; DISK ENOSPC
+workspace probe: {"first_uid":774256,"second":{"work":["home"],"tmp":[],"uid":1089669}}
+ ✓ apps/api/src/engine/tools/sandbox.test.ts (12 tests) 18850ms
+ ✓ apps/api/src/benchmark/usx-vs/ex01-baseline.test.ts (2 tests) 2079ms
+ ✓ apps/api/src/engine/tools/tools.test.ts (15 tests | 1 skipped) 1248ms
+ ✓ apps/api/src/engine/tools/tools-c4.test.ts (13 tests) 9049ms
+ ✓ apps/api/src/engine/reproduction/reproduction-templates.test.ts (10 tests) 33053ms
+ ✓ apps/api/src/engine/enforcement/e-allow.test.ts (22 tests) 59ms
+ ✓ apps/api/src/engine/tools/cgroup.test.ts (7 tests) 5ms
+AT-ENF result.json sha256 b2f52016315a7e843032cc85e880bc65f671c7fd2dc94f22113197eb35739bd0
+E-ALLOW module sha256 10f94ac786aa774dac91d75873ba878cd9b8b8dbc0093b2321a4aaa260f0a703
+selector table sha256 5cad986311f448784e9fed5a540f0371b9ab661148a4961c60ca7d7ded1635ab
+ ✓ apps/api/src/engine/enforcement/at-enf.test.ts (38 tests | 2 skipped) 149841ms
+ ✓ apps/api/src/benchmark/usx-vs/validate.test.ts (30 tests) 222861ms
+ Test Files  9 passed (9)
+      Tests  146 passed | 3 skipped (149)
+
+$ eval/usx-vs/validate-bundle.sh docs/research-runs/usx-vertical-slice/author-kit/EX01 --set example --out report.json
+report.json sha256 7d0464d2b3ad1e86864453113bb2970b82b8d18dd3d07f5805f44aea8eecf809  (must be 7d0464d2b3ad1e86864453113bb2970b82b8d18dd3d07f5805f44aea8eecf809)
+
+EX01 baseline proof (rewritten by ex01-baseline.test.ts): git diff --stat of docs/research-runs/usx-vertical-slice/author-kit/EX01-BASELINE-PROOF.json: '' (empty = byte-identical to the committed proof); sha256 f52c043c42aa3cd7651e8388e0f3311b17d841f08177359508784c111305d5d7
+E-ALLOW module files unchanged: 0 changed lines of diffstat
+
+$ npm run typecheck
+> tsc --noEmit -p tsconfig.json && tsc --noEmit -p apps/web/tsconfig.test.json
+
+exit 0
+
+$ AGENTSMITH_TOOLS_ROOT=... npm test   (the full unit suite)
+ Test Files  114 passed (114)
+      Tests  1504 passed | 3 skipped (1507)
+
+$ bash -n and shellcheck -S warning of every changed or new script
+ok  deploy/tools/sandbox.sh
+ok  deploy/bench-vm/benchvm.sh
+ok  deploy/bench-vm/tests/harness-kit.sh
+ok  deploy/bench-vm/tests/qemu/boot.sh
+ok  deploy/bench-vm/tests/qemu/fetch-image.sh
+ok  deploy/bench-vm/tests/qemu/guest-phase1.sh
+ok  deploy/bench-vm/tests/qemu/guest-phase2.sh
+ok  deploy/bench-vm/tests/qemu/guest-phase3.sh
+ok  deploy/bench-vm/tests/qemu/guest-postreboot.sh
+ok  deploy/bench-vm/tests/qemu/make-scratch-mirror.sh
+ok  deploy/bench-vm/tests/qemu/run-vm-test.sh
+ok  sh -n deploy/tools/sandbox.sh (it runs under /bin/sh)
+
+$ cgroup_probe (benchvm.sh kit step 2 / V36) on this v1 host
+rc=0 cgroup v1: memory: a 256 MiB allocation under a 64 MiB limit was OOM-killed (oom_kill 1); cpu: a 2 s busy loop under a 10% quota was throttled (nr_throttled +21); pids: a fork beyond pids.max 4 was refused (max 1)
+
+$ git diff 88031fc --stat -- apps/api/src/engine/tools deploy/tools  (plus new untracked files)
+ apps/api/src/engine/tools/sandbox.test.ts   | 50 +++++++++++++++++++++++--
+ apps/api/src/engine/tools/tool-host/exec.ts | 57 ++++++-----------------------
+ deploy/tools/sandbox.sh                     | 36 +++++++++++++-----
+ deploy/tools/tools.lock.json                |  2 +-
+ 4 files changed, 85 insertions(+), 60 deletions(-)
+new: apps/api/src/engine/tools/cgroup.test.ts
+new: apps/api/src/engine/tools/tool-host/cgroup.ts
+(deploy/tools/tools.lock.json differs from 88031fc already at HEAD: the venv tree digest of 7e3d879, Amendment 1 §3; not part of this change)

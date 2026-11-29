@@ -1,0 +1,111 @@
+
+######## 1. the Ubuntu 24.04 cloud image (verified) ########
+2026-11-29T16:42:42Z
+gpgv: Signature made Sat Oct 17 20:23:48 2026 UTC
+gpgv:                using RSA key D2EB44626FDDC30B513D5BB71A5D6C4C7DB87C81
+gpgv: Good signature from "UEC Image Automatic Signing Key <cdimage@ubuntu.com>"
+fetch-image: noble-server-cloudimg-amd64.img (20261017) sha256 04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94: signature and checksum verified
+
+######## 2. test CA, certificate and the fake internet on the host (127.0.0.1:443) ########
+2026-11-29T16:42:44Z
+fake-internet-ok
+
+######## 3. the script under test ########
+2026-11-29T16:42:45Z
+45c45
+< KIT_REPO_URL=https://github.com/Sydneyanon/agentsmith-multihub
+---
+> KIT_REPO_URL=file:///root/mirror.git
+sha256 of benchvm.sh under test (before the one-line change): 5b6a681da2df87ec6e3388d2e208d5a44b14c4b7078f4f59215b992f8dd22129
+
+######## 4. boot the VM ########
+2026-11-29T16:42:45Z
+boot: qemu pid 29474, accel tcg, 4 CPUs, 8192 MB; waiting for SSH on 127.0.0.1:2222
+boot: SSH up
+test-only guest configuration from the seed:
+    #cloud-config
+    users: []
+    disable_root: false
+    ssh_pwauth: false
+    package_update: false
+    package_upgrade: false
+    bootcmd:
+      - [systemctl, mask, --now, apt-daily.timer, apt-daily-upgrade.timer, unattended-upgrades.service]
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+
+######## 5. PHASE 1 in the VM: setup + kit (real) ########
+2026-11-29T16:46:41Z
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+
+===== the VM as booted (stock Ubuntu 24.04 cloud image) =====
+os: Ubuntu 24.04.5 LTS
+Linux benchvm-test 6.8.0-147-generic #147-Ubuntu SMP PREEMPT_DYNAMIC Thu Sep 24 11:33:16 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+systemd 255 (255.4-1ubuntu8.18)
+Sudo version 1.9.15p5
+/sys/fs/cgroup: cgroup2fs  controllers: cpuset cpu io memory hugetlb pids rdma misc  root subtree_control: cpu memory pids
+proc mount: rw,nosuid,nodev,noexec,relatime
+swap: 0 device(s)
+cmdline: BOOT_IMAGE=/vmlinuz-6.8.0-147-generic root=LABEL=cloudimg-rootfs ro console=tty1 console=ttyS0
+6f9772386cacf83d917cca730a9970ee9e43034928ca8721bfe6c7117e31b58d  /etc/default/grub
+8b08ed0735d3d22d4098b4e10420f5781e8d6d04aab111eec351d27dee4d4243  /etc/default/grub.d/50-cloudimg-settings.cfg
+51662470da898994c2fda3f515c660a3eb89a8a4a84a97a5745b43c9beac1c90  /boot/grub/grub.cfg
+grub.d drop-ins: 50-cloudimg-settings.cfg 
+/boot: 8d66269f6a19e083ca429ce738c465d623a754580ce851ada9a1db237e3b29e1 (listing digest)
+
+===== SHIM (the only one of the OS): /etc/os-release replaced (the original is kept as /root/os-release.orig) =====
+ID=debian
+VERSION_ID="12"
+PRETTY_NAME="Debian 12 (test shim on Ubuntu 24.04)"
+
+===== test environment: the egress proxy's CA in the trust store; the Claude binary pre-placed for author (setup skips the installer) =====
+done.
+
+===== setup author (real) =====
+benchvm: step 1/7: packages
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+benchvm: step 2/7: ssh hardening
+benchvm: created: /etc/ssh/sshd_config.d/00-benchvm.conf
+benchvm: step 3/7: user 'author'
+benchvm: exists: user author
+benchvm: step 4/7: Claude Code
+benchvm: exists: /home/author/.local/bin/claude
+benchvm: step 5/7: launchers and managed settings
+benchvm: created: /usr/local/bin/bench-claude
+benchvm: created: /usr/local/bin/bench
+benchvm: created: /etc/claude-code/managed-settings.json
+benchvm: step 6/7: filtering proxy
+benchvm: created: /etc/benchvm/proxy-allow
+benchvm: created: /etc/benchvm/tinyproxy.conf
+benchvm: created: /etc/systemd/system/benchvm-proxy.service
+Created symlink /etc/systemd/system/tinyproxy.service → /dev/null.
+Created symlink /etc/systemd/system/multi-user.target.wants/benchvm-proxy.service → /etc/systemd/system/benchvm-proxy.service.
+benchvm: step 7/7: done. Next: '/root/t/tests/out/benchvm-mirror.sh lock', then '/root/t/tests/out/benchvm-mirror.sh verify author', then log in (README).
+exit=0 (400s)
+
+===== kit 27b726f2c4f0a06aa7db27ce8880ac3e894a13be 22aa5d32a043c70af56f10f0bd914600e4ed018df39be204098a8d180c517907 (REAL: apt, Node from nodejs.org, uv from github.com, npm ci from registry.npmjs.org, the tools image BUILT from the lock; repository from the local mirror) =====
+benchvm: kit 1/9: packages (git sudo xz-utils)
+E: Failed to fetch http://security.ubuntu.com/ubuntu/pool/main/x/xz-utils/liblzma5_5.6.1%2breally5.4.5-1ubuntu0.4_amd64.deb  405  Method Not Allowed [IP: 10.0.2.2 43169]
+E: Failed to fetch http://security.ubuntu.com/ubuntu/pool/main/x/xz-utils/xz-utils_5.6.1%2breally5.4.5-1ubuntu0.4_amd64.deb  405  Method Not Allowed [IP: 10.0.2.2 43169]
+E: Failed to fetch http://security.ubuntu.com/ubuntu/pool/main/g/git/git-man_2.43.0-1ubuntu7.4_all.deb  405  Method Not Allowed [IP: 10.0.2.2 43169]
+E: Failed to fetch http://security.ubuntu.com/ubuntu/pool/main/g/git/git_2.43.0-1ubuntu7.4_amd64.deb  405  Method Not Allowed [IP: 10.0.2.2 43169]
+E: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?
+exit=100 (7s)
+PHASE 1 ABORTED: kit failed
+phase 1 failed (exit 1): stopping; the VM is left running for inspection
+
+real	11m39.683s
+user	0m1.922s
+sys	0m0.633s

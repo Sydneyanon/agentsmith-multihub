@@ -1,0 +1,126 @@
+
+######## 1. the Ubuntu 24.04 cloud image (verified) ########
+2026-11-29T16:36:01Z
+gpgv: Signature made Sat Oct 17 20:23:48 2026 UTC
+gpgv:                using RSA key D2EB44626FDDC30B513D5BB71A5D6C4C7DB87C81
+gpgv: Good signature from "UEC Image Automatic Signing Key <cdimage@ubuntu.com>"
+fetch-image: noble-server-cloudimg-amd64.img (20261017) sha256 04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94: signature and checksum verified
+
+######## 2. test CA, certificate and the fake internet on the host (127.0.0.1:443) ########
+2026-11-29T16:36:32Z
+fake-internet-ok
+
+######## 3. the script under test ########
+2026-11-29T16:36:34Z
+45c45
+< KIT_REPO_URL=https://github.com/Sydneyanon/agentsmith-multihub
+---
+> KIT_REPO_URL=file:///root/mirror.git
+sha256 of benchvm.sh under test (before the one-line change): 5b6a681da2df87ec6e3388d2e208d5a44b14c4b7078f4f59215b992f8dd22129
+
+######## 4. boot the VM ########
+2026-11-29T16:36:34Z
+boot: qemu pid 27282, accel tcg, 4 CPUs, 8192 MB; waiting for SSH on 127.0.0.1:2222
+boot: SSH up
+test-only guest configuration from the seed:
+    #cloud-config
+    users: []
+    disable_root: false
+    ssh_pwauth: false
+    package_update: false
+    package_upgrade: false
+    apt:
+      http_proxy: http://10.0.2.2:43169
+    bootcmd:
+      - [systemctl, mask, --now, apt-daily.timer, apt-daily-upgrade.timer, unattended-upgrades.service]
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+
+######## 5. PHASE 1 in the VM: setup + kit (real) ########
+2026-11-29T16:40:28Z
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+
+===== the VM as booted (stock Ubuntu 24.04 cloud image) =====
+os: Ubuntu 24.04.5 LTS
+Linux benchvm-test 6.8.0-147-generic #147-Ubuntu SMP PREEMPT_DYNAMIC Thu Sep 24 11:33:16 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+systemd 255 (255.4-1ubuntu8.18)
+Sudo version 1.9.15p5
+/sys/fs/cgroup: cgroup2fs  controllers: cpuset cpu io memory hugetlb pids rdma misc  root subtree_control: cpu memory pids
+proc mount: rw,nosuid,nodev,noexec,relatime
+swap: 0 device(s)
+cmdline: BOOT_IMAGE=/vmlinuz-6.8.0-147-generic root=LABEL=cloudimg-rootfs ro console=tty1 console=ttyS0
+6f9772386cacf83d917cca730a9970ee9e43034928ca8721bfe6c7117e31b58d  /etc/default/grub
+8b08ed0735d3d22d4098b4e10420f5781e8d6d04aab111eec351d27dee4d4243  /etc/default/grub.d/50-cloudimg-settings.cfg
+51662470da898994c2fda3f515c660a3eb89a8a4a84a97a5745b43c9beac1c90  /boot/grub/grub.cfg
+grub.d drop-ins: 50-cloudimg-settings.cfg 
+/boot: 8d66269f6a19e083ca429ce738c465d623a754580ce851ada9a1db237e3b29e1 (listing digest)
+
+===== SHIM (the only one of the OS): /etc/os-release replaced (the original is kept as /root/os-release.orig) =====
+ID=debian
+VERSION_ID="12"
+PRETTY_NAME="Debian 12 (test shim on Ubuntu 24.04)"
+
+===== test environment: the egress proxy's CA in the trust store; the Claude binary pre-placed for author (setup skips the installer) =====
+done.
+
+===== setup author (real) =====
+benchvm: step 1/7: packages
+E: The repository 'http://archive.ubuntu.com/ubuntu noble InRelease' is no longer signed.
+E: Failed to fetch http://archive.ubuntu.com/ubuntu/dists/noble/InRelease  405  Method Not Allowed [IP: 10.0.2.2 43169]
+E: The repository 'http://archive.ubuntu.com/ubuntu noble-updates InRelease' is no longer signed.
+E: Failed to fetch http://archive.ubuntu.com/ubuntu/dists/noble-updates/InRelease  405  Method Not Allowed [IP: 10.0.2.2 43169]
+E: Failed to fetch http://security.ubuntu.com/ubuntu/dists/noble-security/InRelease  405  Method Not Allowed [IP: 10.0.2.2 43169]
+E: The repository 'http://security.ubuntu.com/ubuntu noble-security InRelease' is no longer signed.
+E: Failed to fetch http://archive.ubuntu.com/ubuntu/dists/noble-backports/InRelease  405  Method Not Allowed [IP: 10.0.2.2 43169]
+E: The repository 'http://archive.ubuntu.com/ubuntu noble-backports InRelease' is not signed.
+exit=100 (14s)
+
+===== kit 8af40f315752a1ee446499dac5073bbc87d40615 ec48ccb0af43626aca94b7fa3c673daf4bc9aa510ae334369931b0462387a2e0 (REAL: apt, Node from nodejs.org, uv from github.com, npm ci from registry.npmjs.org, the tools image BUILT from the lock; repository from the local mirror) =====
+benchvm: ERROR: run '/root/t/tests/out/benchvm-mirror.sh setup author' first
+exit=1 (1s)
+
+===== kit with a WRONG tree digest is refused (the repo is already present, so this is offline) =====
+benchvm: ERROR: run '/root/t/tests/out/benchvm-mirror.sh setup author' first
+exit=1
+
+===== kit with no arguments: the pins of this benchvm.sh are placeholders, so it refuses =====
+benchvm: ERROR: this benchvm.sh has no pinned kit yet (KIT_COMMIT is a placeholder): use the release whose pins the plan records
+exit=1
+
+===== installed layout =====
+ls: cannot access '/opt/benchvm-kit': No such file or directory
+ls: cannot access '/opt/benchvm-kit/*': No such file or directory
+ls: cannot access '/opt/bench-tools': No such file or directory
+ls: cannot access '/root/.cache/agentsmith-tools/image': No such file or directory
+ls: cannot access '/usr/local/bin/bench-validate': No such file or directory
+ls: cannot access '/etc/sudoers.d/benchvm-validate': No such file or directory
+ls: cannot access '/var/lib/benchvm-validate': No such file or directory
+ls: cannot access '/var/log/benchvm-validate': No such file or directory
+ls: cannot access '/home/author/author-kit': No such file or directory
+ls: cannot access '/opt/bench-author-kit': No such file or directory
+ls: cannot access '/home/author/bundles': No such file or directory
+drwx------ 7 root root 4096 Nov 29 16:40 /root
+find: ‘/opt/bench-tools’: No such file or directory
+ls: cannot access '/home/author/author-kit/': No such file or directory
+ls: cannot access '/opt/bench-author-kit': No such file or directory
+sed: can't read /opt/benchvm-kit/kit.record: No such file or directory
+
+===== after kit: cgroup v2 still the only hierarchy, and NO boot-option change =====
+/sys/fs/cgroup: cgroup2fs; v1 hierarchies mounted: 0
+root subtree_control: cpu memory pids; agentsmith-tools:  (children: 0)
+boot configuration UNCHANGED by setup and kit (cmdline, /etc/default/grub*, grub.cfg, /boot)
+grep: /var/log/benchvm.log: No such file or directory
+benchvm.log mentions no grub or cgroup boot option
+cat: /var/log/benchvm.log: No such file or directory
+phase 1 ssh exit 1
+
+######## 6. PHASE 2 in the VM: lock, verify, adversarial tests (tests/harness-kit.sh) ########
+2026-11-29T16:41:38Z
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+
+===== test environment: /etc/hosts names the host's fake internet; its throw-away CA is trusted (both test only) =====
+10.0.2.2 api.anthropic.com example.com   # benchvm qemu test only
+Connection to 127.0.0.1 closed by remote host.

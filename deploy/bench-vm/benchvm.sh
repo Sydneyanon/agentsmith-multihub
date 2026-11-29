@@ -20,7 +20,7 @@
 set -euo pipefail
 umask 022
 
-BENCHVM_VERSION="benchvm/3"
+BENCHVM_VERSION="benchvm/4"
 LAUNCHER=/usr/local/bin/bench-claude
 ATTACH=/usr/local/bin/bench
 SSHD_DROPIN=/etc/ssh/sshd_config.d/00-benchvm.conf
@@ -43,9 +43,11 @@ BV_LOG=/var/log/benchvm.log
 # home) and exactly one sudo rule for VALIDATE_BIN.
 KIT_ROLE=author
 KIT_REPO_URL=https://github.com/Sydneyanon/agentsmith-multihub
-# The pinned kit (2026-11-29): the commit and its tree digest. 'kit' with no arguments uses these; arguments, if given, must be both.
-KIT_COMMIT=7e3d879d35443e37c0985cef753ecb2217c6d36f
-KIT_TREE_SHA256=0ef13532c3627d7769d4902e39e6b428fd5db88a68e00b99d31f5314b5dfb124
+# The pinned kit: the commit and its tree digest. 'kit' with no arguments uses these; arguments, if given, must be both.
+# benchvm/4 (cgroup v2 sandbox): PLACEHOLDERS until the coordinator commits the code and records the pins (Amendment 2); while they are
+# placeholders, 'kit' without arguments refuses (benchvm/3's pins were 7e3d879d35443e37c0985cef753ecb2217c6d36f / 0ef13532c3627d77...).
+KIT_COMMIT=@KIT_COMMIT@
+KIT_TREE_SHA256=@KIT_TREE_SHA256@
 KIT_DIR=/opt/benchvm-kit
 KIT_RECORD=$KIT_DIR/kit.record
 KIT_TMP=$KIT_DIR/tmp
@@ -56,7 +58,6 @@ SUDOERS_FILE=/etc/sudoers.d/benchvm-validate
 VALIDATE_WORK=/var/lib/benchvm-validate
 VALIDATE_LOGS=/var/log/benchvm-validate
 HIDEPID_UNIT=/etc/systemd/system/benchvm-hidepid.service
-GRUB_DROPIN=/etc/default/grub.d/benchvm-cgroup-v1.cfg
 AUTHOR_KIT_SRC=docs/research-runs/usx-vertical-slice/author-kit
 # The public author-kit documents: a read-only copy OUTSIDE /home (the brief names the age secret-key prefix, so a copy under /home
 # would trip V20's KEY-1 scan, which stays unchanged), reached from the role's home through the symlink ~ROLE/author-kit.
@@ -361,15 +362,6 @@ WantedBy=multi-user.target
 EOF
 }
 
-# The validator's sandbox (deploy/tools/sandbox.sh via tool-host/exec.ts) enforces its limits with cgroup v1 controllers; Debian 12
-# boots with cgroup v2 only. This drop-in boots the legacy hierarchy (systemd 252 still supports it).
-grub_cgroup_content() {
-cat <<'EOF'
-# Written by benchvm.sh (benchvm/3): the validator sandbox needs the cgroup v1 memory, pids and cpu controllers.
-GRUB_CMDLINE_LINUX="$GRUB_CMDLINE_LINUX systemd.unified_cgroup_hierarchy=0"
-EOF
-}
-
 # KR_* are set by do_kit (from the pins and the installed trees) and by do_verify (from the record) before this is called.
 kit_record_content() {
 cat <<EOF
@@ -565,11 +557,80 @@ stage_author_kit() {
   for f in $AUTHOR_KIT_FILES; do cp -r -- "$KIT_DIR/repo/$AUTHOR_KIT_SRC/$f" "$d/$f"; done
   seal_tree "$d"
 }
-cgroup_v1_ok() {
-  local c
+# The validator's sandbox (deploy/tools/sandbox.sh via tool-host/exec.ts and tool-host/cgroup.ts) limits memory, processes and CPU with
+# a per-run cgroup, on cgroup v1 (the legacy hierarchy) or v2 (the unified hierarchy, Debian 12's default: no boot option, no reboot).
+# cgroup_mode prints v1 or v2 as tool-host/cgroup.ts decides it (v1 preferred when its three controllers are mounted), or fails.
+cgroup_mode() {
+  local c ok=1
   for c in memory pids cpu; do
-    [ -d "/sys/fs/cgroup/$c/" ] && [ -w "/sys/fs/cgroup/$c/" ] && [ "$(stat -f -c %T "/sys/fs/cgroup/$c/")" = cgroupfs ] || return 1
+    [ -f "/sys/fs/cgroup/$c/cgroup.procs" ] && [ "$(stat -f -c %T "/sys/fs/cgroup/$c/")" = cgroupfs ] || { ok=0; break; }
   done
+  [ "$ok" = 1 ] && { echo v1; return 0; }
+  [ "$(stat -f -c %T /sys/fs/cgroup/ 2>/dev/null)" = cgroup2fs ] && [ -f /sys/fs/cgroup/cgroup.controllers ] || return 1
+  for c in memory pids cpu; do grep -qw "$c" /sys/fs/cgroup/cgroup.controllers || return 1; done
+  echo v2
+}
+# cgroup_probe: proves that the limits the sandbox relies on are ENFORCED on this boot, in a temporary cgroup under the sandbox's own
+# parent agentsmith-tools (the layout tool-host/cgroup.ts uses; on v2 the parent holds no process and enables memory, pids and cpu for
+# its children): every limit is written and read back, then a memory hog is OOM-killed (oom_kill in memory.events, v1
+# memory.oom_control), a fork beyond pids.max is refused (pids.events), and a busy loop is throttled (nr_throttled in cpu.stat). The
+# temporary cgroup is removed again. Sets CG_PROBE_OUT to the mode and the evidence; returns 1 on any failure.
+CG_PROBE_OUT=""
+cg_probe_join() { # DIR... -- CMD...: run CMD as root in every DIR's cgroup (root is exempt from RLIMIT_NPROC, not from pids.max)
+  # shellcheck disable=SC2016
+  timeout -k 2 30 sh -c 'while [ "$1" != -- ]; do echo $$ > "$1/cgroup.procs" || exit 99; shift; done; shift; exec "$@"' sh "$@"
+}
+cg_probe_remove() { # DIR...: kill what is left, then remove each directory; prints the ones that could not be removed
+  local f p
+  for f in "$@"; do
+    [ -f "$f/cgroup.kill" ] && echo 1 > "$f/cgroup.kill" 2>/dev/null
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
+      [ -d "$f" ] || break
+      while read -r p; do kill -9 "$p" 2>/dev/null; done < "$f/cgroup.procs"
+      rmdir "$f" 2>/dev/null && break
+      sleep 0.3
+    done
+    [ -d "$f" ] && echo " not-removed:$f"
+  done
+  return 0
+}
+cgroup_probe() {
+  local mode n d dm dp dc c f ev="" dirs=()
+  CG_PROBE_OUT=""
+  mode=$(cgroup_mode) || { CG_PROBE_OUT="no cgroup v1 or v2 memory/pids/cpu controllers"; return 1; }
+  n=benchvm-probe-$$
+  if [ "$mode" = v2 ]; then
+    for c in memory pids cpu; do grep -qw "$c" /sys/fs/cgroup/cgroup.subtree_control || echo "+$c" > /sys/fs/cgroup/cgroup.subtree_control; done 2>/dev/null
+    mkdir -p /sys/fs/cgroup/agentsmith-tools 2>/dev/null
+    for c in memory pids cpu; do grep -qw "$c" /sys/fs/cgroup/agentsmith-tools/cgroup.subtree_control || echo "+$c" > /sys/fs/cgroup/agentsmith-tools/cgroup.subtree_control; done 2>/dev/null
+    d=/sys/fs/cgroup/agentsmith-tools/$n; dm=$d; dp=$d; dc=$d; dirs=("$d")
+    mkdir "$d" 2>/dev/null || { CG_PROBE_OUT="$mode: cannot create $d"; return 1; }
+    { echo 67108864 > "$d/memory.max"; [ ! -f "$d/memory.swap.max" ] || echo 0 > "$d/memory.swap.max"; echo 4 > "$d/pids.max"; echo "10000 100000" > "$d/cpu.max"; } 2>/dev/null
+    [ "$(cat "$d/memory.max" 2>/dev/null)" = 67108864 ] && [ "$(cat "$d/pids.max" 2>/dev/null)" = 4 ] && [ "$(cat "$d/cpu.max" 2>/dev/null)" = "10000 100000" ] \
+      && { [ ! -f "$d/memory.swap.max" ] || [ "$(cat "$d/memory.swap.max")" = 0 ]; } || ev+=" limits-NOT-SET"
+  else
+    dm=/sys/fs/cgroup/memory/agentsmith-tools/$n; dp=/sys/fs/cgroup/pids/agentsmith-tools/$n; dc=/sys/fs/cgroup/cpu/agentsmith-tools/$n; dirs=("$dm" "$dp" "$dc")
+    mkdir -p "${dirs[@]}" 2>/dev/null || { CG_PROBE_OUT="$mode: cannot create the probe cgroups$(cg_probe_remove "${dirs[@]}")"; return 1; }
+    { echo 67108864 > "$dm/memory.limit_in_bytes"; [ ! -f "$dm/memory.memsw.limit_in_bytes" ] || echo 67108864 > "$dm/memory.memsw.limit_in_bytes"
+      echo 4 > "$dp/pids.max"; echo 100000 > "$dc/cpu.cfs_period_us"; echo 10000 > "$dc/cpu.cfs_quota_us"; } 2>/dev/null
+    [ "$(cat "$dm/memory.limit_in_bytes" 2>/dev/null)" = 67108864 ] && [ "$(cat "$dp/pids.max" 2>/dev/null)" = 4 ] \
+      && [ "$(cat "$dc/cpu.cfs_quota_us" 2>/dev/null)" = 10000 ] || ev+=" limits-NOT-SET"
+  fi
+  cg_probe_join "${dirs[@]}" -- dd if=/dev/zero of=/dev/null bs=256M count=1 >/dev/null 2>&1 || true
+  if [ "$mode" = v2 ]; then f=$(sed -n 's/^oom_kill //p' "$dm/memory.events" 2>/dev/null); else f=$(sed -n 's/^oom_kill //p' "$dm/memory.oom_control" 2>/dev/null); fi
+  if [ "${f:-0}" -ge 1 ]; then ev+=" memory: a 256 MiB allocation under a 64 MiB limit was OOM-killed (oom_kill $f);"; else ev+=" memory-NOT-ENFORCED"; fi
+  f=$(sed -n 's/^nr_throttled //p' "$dc/cpu.stat" 2>/dev/null)
+  cg_probe_join "${dirs[@]}" -- timeout 2 sh -c 'while :; do :; done' >/dev/null 2>&1 || true
+  c=$(sed -n 's/^nr_throttled //p' "$dc/cpu.stat" 2>/dev/null)
+  if [ "${c:-0}" -gt "${f:-0}" ]; then ev+=" cpu: a 2 s busy loop under a 10% quota was throttled (nr_throttled +$((c - f)));"; else ev+=" cpu-NOT-ENFORCED"; fi
+  # last, because the sleeping children stay until cg_probe_remove kills them
+  cg_probe_join "${dirs[@]}" -- sh -c 'for i in 1 2 3 4 5 6 7 8; do sleep 30 & done; wait' >/dev/null 2>&1 || true
+  f=$(sed -n 's/^max //p' "$dp/pids.events" 2>/dev/null)
+  if [ "${f:-0}" -ge 1 ]; then ev+=" pids: a fork beyond pids.max 4 was refused (max $f)"; else ev+=" pids-NOT-ENFORCED"; fi
+  ev+=$(cg_probe_remove "${dirs[@]}")
+  CG_PROBE_OUT="cgroup $mode:$ev"
+  case $ev in *NOT-*|*not-removed*) return 1 ;; esac
+  return 0
 }
 proc_hidden() { awk '$2 == "/proc" && $3 == "proc" { print $4 }' /proc/self/mounts | tail -1 | grep -qE '(^|,)hidepid=(2|invisible)(,|$)'; }
 fetch_verified() {
@@ -586,6 +647,7 @@ root_only_dir() { # PATH: create 0700 root:root, or accept it only if it already
 do_kit() {
   local commit=${1:-$KIT_COMMIT} want=${2:-$KIT_TREE_SHA256} home tmp got stage
   require_root; require_debian12
+  [ -n "${1:-}" ] || [[ $KIT_COMMIT =~ ^[0-9a-f]{40}$ ]] || die "this benchvm.sh has no pinned kit yet (KIT_COMMIT is a placeholder): use the release whose pins the plan records"
   [[ $commit =~ ^[0-9a-f]{40}$ ]] && [[ $want =~ ^[0-9a-f]{64}$ ]] || die "usage: $0 kit COMMIT TREE_SHA256 (40 and 64 lower-case hex; both from the plan)"
   home=/home/$KIT_ROLE
   id "$KIT_ROLE" >/dev/null 2>&1 && same_as "$LAUNCHER" launcher_content || die "run '$0 setup $KIT_ROLE' first"
@@ -597,14 +659,10 @@ do_kit() {
   info "kit 1/9: packages (git sudo xz-utils)"
   DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git sudo xz-utils >/dev/null
 
-  info "kit 2/9: cgroup v1 controllers (the validator sandbox enforces its limits with them)"
-  if cgroup_v1_ok; then info "present: cgroup v1 memory, pids, cpu"; else
-    install -d -m 0755 /etc/default/grub.d
-    install_file "$GRUB_DROPIN" 0644 grub_cgroup_content
-    update-grub >/dev/null 2>&1 || die "update-grub failed"
-    bvlog "kit: cgroup v1 boot option installed; reboot needed"
-    die "this boot has no cgroup v1 memory/pids/cpu controllers (Debian 12 boots cgroup v2 only). $GRUB_DROPIN was installed and GRUB updated: reboot the VM, then run the same 'kit' command again."
-  fi
+  info "kit 2/9: the validator sandbox's cgroup limits (memory, pids, cpu; cgroup v2 on Debian 12, or v1) are enforced on this boot"
+  # benchvm/4: no boot option and no reboot. If the limits cannot be enforced, kit stops here (fail closed); nothing was changed.
+  cgroup_probe || die "the validator sandbox cannot enforce its limits on this boot ($CG_PROBE_OUT). Nothing was changed; do not change boot options: delete the VM and report."
+  info "enforced: $CG_PROBE_OUT"
 
   info "kit 3/9: /proc hidepid=2 (other users' processes invisible)"
   install_file "$HIDEPID_UNIT" 0644 hidepid_unit_content
@@ -820,8 +878,8 @@ verify_kit() {
   [ -z "$fails" ] && ok V35 "$AUTHOR_KIT_DIR (linked as ~$role/author-kit) holds only $AUTHOR_KIT_FILES, read-only, as pinned; $home/bundles is $role's" \
     || bad V35 "author-kit documents or bundles dir wrong:$fails"
 
-  cgroup_v1_ok && ok V36 "cgroup v1 memory, pids, cpu controllers present (the validator sandbox needs them)" \
-    || bad V36 "no cgroup v1 memory/pids/cpu controllers: the validator sandbox cannot run (README: kit, reboot)"
+  if cgroup_probe; then ok V36 "the validator sandbox's cgroup limits are enforceable: $CG_PROBE_OUT"
+  else bad V36 "the validator sandbox's cgroup limits are NOT enforceable: $CG_PROBE_OUT"; fi
 
   # V37: live run as the role, through sudo, on a fresh copy of EX01
   rc=99; out=""

@@ -7,12 +7,17 @@
 #                       namespace, /dev/null|zero|random|urandom, and a generated /etc/passwd|group; no /root, /home, /etc of the host
 #   - a non-root user   a per-run uid/gid (no supplementary groups, no capabilities, no_new_privs)
 #   - a minimal env     PATH, HOME=/agentsmith-work/home, LANG only
-#   - limits            memory and pids by a cgroup (v1) the caller created; CPU seconds, file size, open files, processes by rlimits
-# The caller (tool-host/exec.ts) creates the cgroup, starts this script in its own process group, kills the group on timeout and
-# removes the cgroup afterwards. Requires root (namespaces, mounts, chroot). Never used in production (the hub image has no tool host).
+#   - limits            memory, pids and CPU bandwidth by the per-run cgroup the caller created (cgroup v1 or v2, with every limit
+#                       already written and read back); CPU seconds, file size, open files, processes by rlimits
+# The caller (tool-host/exec.ts, tool-host/cgroup.ts) creates the cgroup, starts this script in its own process group, kills the group
+# on timeout and removes the cgroup afterwards. Requires root (namespaces, mounts, chroot). Never used in production (the hub image has
+# no tool host).
 #
-#   sandbox.sh <run-dir> <src-dir> <image-dir> <uid> <cgroup-name|-> <disk-bytes> <cpu-seconds> <fsize-bytes> <nofile> <nproc> -- <cmd> [args...]
+#   sandbox.sh <run-dir> <src-dir> <image-dir> <uid> <v1:NAME|v2:NAME|-> <disk-bytes> <cpu-seconds> <fsize-bytes> <nofile> <nproc> -- <cmd> [args...]
 # <src-dir> is the materialised snapshot (bound read-only); <run-dir>/root is created and used as the mount point of the tmpfs root.
+# v1:NAME joins /sys/fs/cgroup/{memory,pids,cpu}/NAME; v2:NAME joins /sys/fs/cgroup/NAME (unified hierarchy). The script refuses
+# (exit 125) if the cgroup is missing, if joining fails, or if /proc/self/cgroup does not show the process in it afterwards (the path
+# may carry a prefix where /sys/fs/cgroup is a container's sub-tree).
 set -eu
 PATH=/usr/sbin:/usr/bin:/sbin:/bin; export PATH
 if [ "${1:-}" != "--inner" ]; then
@@ -20,12 +25,23 @@ if [ "${1:-}" != "--inner" ]; then
   CG="$5"
   # the snapshot becomes readable by the run uid only (its directory stays 0700); it is mounted read-only inside
   chown -R "$4:$4" "$2"
-  if [ "$CG" != "-" ]; then
-    for c in memory pids cpu; do
-      [ -d "/sys/fs/cgroup/$c/$CG" ] || { echo "sandbox.sh: cgroup $c/$CG missing" >&2; exit 125; }
-      echo $$ > "/sys/fs/cgroup/$c/$CG/cgroup.procs"
-    done
-  fi
+  case "$CG" in
+    -) ;;
+    v1:?*)
+      CG=${CG#v1:}
+      for c in memory pids cpu; do
+        [ -d "/sys/fs/cgroup/$c/$CG" ] || { echo "sandbox.sh: cgroup $c/$CG missing" >&2; exit 125; }
+        echo $$ > "/sys/fs/cgroup/$c/$CG/cgroup.procs"
+        grep -Eq "^[0-9]+:([^:]*,)?$c(,[^:]*)?:(/.*)?/$CG\$" /proc/$$/cgroup || { echo "sandbox.sh: not in cgroup $c/$CG after joining" >&2; exit 125; }
+      done ;;
+    v2:?*)
+      CG=${CG#v2:}
+      [ -f /sys/fs/cgroup/cgroup.controllers ] && [ -f "/sys/fs/cgroup/$CG/memory.max" ] && [ -f "/sys/fs/cgroup/$CG/pids.max" ] \
+        && [ -f "/sys/fs/cgroup/$CG/cpu.max" ] || { echo "sandbox.sh: cgroup v2 $CG missing or without memory, pids, cpu" >&2; exit 125; }
+      echo $$ > "/sys/fs/cgroup/$CG/cgroup.procs"
+      grep -Eq "^0::(/.*)?/$CG\$" /proc/$$/cgroup || { echo "sandbox.sh: not in cgroup $CG after joining" >&2; exit 125; } ;;
+    *) echo "sandbox.sh: bad cgroup argument (v1:NAME, v2:NAME or -)" >&2; exit 125 ;;
+  esac
   exec unshare --mount --net --pid --ipc --uts --fork --kill-child --propagation private -- /bin/sh "$0" --inner "$@"
 fi
 shift

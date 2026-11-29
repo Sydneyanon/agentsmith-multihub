@@ -4,14 +4,17 @@ import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import "./tool-host/register.js";
 import { runFixed, type ExecOpts } from "./run-tool.js";
+import { cgroupDirs, currentCgroupMode } from "./tool-host/cgroup.js";
 import { verifiedTools } from "./tools-image.js";
 
 /**
  * EVIDENCE for the C4 sandbox (deploy/tools/sandbox.sh through tool-host/exec.ts). Runs only where the sandbox can run: as root, with
- * cgroup v1 controllers, and with a verified tools image in AGENTSMITH_TOOLS_ROOT (its pinned Python is the probe program).
+ * writable cgroup v1 or v2 memory/pids/cpu controllers, and with a verified tools image in AGENTSMITH_TOOLS_ROOT (its pinned Python is
+ * the probe program). The cgroup hierarchy in use is printed (this development host: v1; the emulated Ubuntu 24.04 VM: v2).
  */
 const tools = verifiedTools();
-const canRun = process.getuid?.() === 0 && existsSync("/sys/fs/cgroup/memory") && tools.ok;
+const mode = currentCgroupMode();
+const canRun = process.getuid?.() === 0 && mode !== null && tools.ok;
 const root = tools.ok ? tools.root : "";
 const py = join(root, "python", "bin", "python3");
 const src = mkdtempSync(join(tmpdir(), "sandbox-probe-src-")); writeFileSync(join(src, "A.sol"), "pragma solidity ^0.8.0; contract A {}\n");
@@ -20,7 +23,9 @@ const sb = (code: string, over: Partial<ExecOpts> & { limits?: NonNullable<ExecO
   runFixed(py, ["-I", "-c", code], { cwd: src, timeoutMs: over.timeoutMs ?? 60_000, home: tmpdir(), sandbox: { image: root, ...(over.limits ? { limits: over.limits } : {}) } });
 const uidAlive = (uid: number) => readdirSync("/proc").filter((p) => /^\d+$/.test(p)).some((p) => { try { return new RegExp(`^Uid:\\s+${uid}\\s`, "m").test(readFileSync(`/proc/${p}/status`, "utf8")); } catch { return false; } });
 
-describe.skipIf(!canRun)("C4 sandbox evidence (root + cgroups + a verified tools image)", () => {
+describe.skipIf(!canRun)("C4 sandbox evidence (root + cgroups + a verified tools image)", { timeout: 180_000 }, () => {
+  it(`runs on cgroup ${mode ?? "none"}`, () => { console.log("cgroup hierarchy:", mode); expect(["v1", "v2"]).toContain(mode); });
+
   it("NO network: only a down loopback exists; TCP connect to a public address and to the session proxy fails; DNS fails", async () => {
     const proxy = (process.env["HTTPS_PROXY"] ?? process.env["https_proxy"] ?? "http://127.0.0.1:3128").replace(/^https?:\/\//, "").split("/")[0]!;
     const [ph, pp] = [proxy.split(":")[0]!, Number(proxy.split(":")[1] ?? 80)];
@@ -66,6 +71,27 @@ print(json.dumps({"env": dict(os.environ), "uid": os.getuid(), "status": st, "ro
     const r = await sb(`b = bytearray(512 * 1024 * 1024)\nfor i in range(0, len(b), 4096): b[i] = 1\nprint("ALLOCATED")`, { limits: { memoryBytes: 128 * 1024 * 1024 } });
     console.log("memory probe:", JSON.stringify({ exitCode: r.exitCode, signal: r.signal, sandbox: r.sandbox }));
     expect(r.stdout).not.toContain("ALLOCATED"); expect(r.exitCode).not.toBe(0); expect(r.sandbox!.oomKilled).toBe(true);
+    for (const d of cgroupDirs(mode!, r.sandbox!.cgroup!)) expect(existsSync(d)).toBe(false);
+  });
+
+  it("a run within the memory limit is not recorded as OOM, and its peak memory is recorded", async () => {
+    const r = await sb(`b = bytearray(32 * 1024 * 1024)\nfor i in range(0, len(b), 4096): b[i] = 1\nprint("ALLOCATED")`, { limits: { memoryBytes: 256 * 1024 * 1024 } });
+    console.log("memory (within) probe:", JSON.stringify({ exitCode: r.exitCode, sandbox: r.sandbox }));
+    expect(r.stdout).toContain("ALLOCATED"); expect(r.exitCode).toBe(0); expect(r.sandbox!.oomKilled).toBe(false);
+    expect(r.sandbox!.maxMemoryBytes).toBeGreaterThan(32 * 1024 * 1024); expect(r.sandbox!.maxMemoryBytes).toBeLessThanOrEqual(256 * 1024 * 1024);
+  });
+
+  it("the CPU bandwidth limit triggers: a busy loop gets at most about `cpus` CPU seconds per wall second", async () => {
+    const r = await sb(`import os, time, json\nt0 = time.monotonic(); c0 = os.times()\nwhile time.monotonic() - t0 < 3: pass\nc1 = os.times()\nprint(json.dumps({"wall": time.monotonic() - t0, "cpu": (c1.user - c0.user) + (c1.system - c0.system)}))`, { limits: { cpus: 0.25 } });
+    const o = JSON.parse(r.stdout.trim()); console.log("cpu bandwidth probe (cpus 0.25):", JSON.stringify(o));
+    expect(o.cpu / o.wall).toBeLessThan(0.4);
+  });
+
+  it("the CPU-seconds limit triggers: a busy loop is killed after cpuSeconds", async () => {
+    const t = Date.now();
+    const r = await sb(`while True: pass`, { limits: { cpuSeconds: 2 }, timeoutMs: 60_000 });
+    console.log("cpu seconds probe:", JSON.stringify({ exitCode: r.exitCode, signal: r.signal, timedOut: r.timedOut, ms: Date.now() - t }));
+    expect(r.timedOut).toBe(false); expect(r.exitCode === 0 && r.signal === null).toBe(false);
   });
 
   it("the timeout kills the WHOLE process group: no process of the run's uid survives, and the cgroup is removed", async () => {
@@ -74,8 +100,24 @@ print(json.dumps({"env": dict(os.environ), "uid": os.getuid(), "status": st, "ro
     console.log("timeout probe:", JSON.stringify({ timedOut: r.timedOut, ms: Date.now() - t, uid: r.sandbox?.uid, cgroup: r.sandbox?.cgroup }));
     expect(r.timedOut).toBe(true); expect(Date.now() - t).toBeLessThan(15_000);
     expect(uidAlive(r.sandbox!.uid)).toBe(false);
-    for (const c of ["memory", "pids", "cpu"]) expect(existsSync(`/sys/fs/cgroup/${c}/${r.sandbox!.cgroup}`)).toBe(false);
+    for (const d of cgroupDirs(mode!, r.sandbox!.cgroup!)) expect(existsSync(d)).toBe(false);
   });
+
+  it("a fork bomb hits the cgroup's pids limit (its pids.events counts refusals) and is cleaned up", async () => {
+    const pending = sb(`import os, time\nn = 0\ntry:\n    while True:\n        if os.fork() == 0: time.sleep(30); os._exit(0)\n        n += 1\nexcept OSError as e: print("REFUSED", n, e.errno, flush=True); time.sleep(8)`, { limits: { pids: 24 }, timeoutMs: 40_000 });
+    // while it runs (it waits 8 s after the refused fork; its children die with it, the namespace's init), read the run cgroup's pids.events from outside: "max N" counts forks the cgroup refused
+    const dir = mode === "v1" ? "/sys/fs/cgroup/pids/agentsmith-tools" : "/sys/fs/cgroup/agentsmith-tools"; let events = "";
+    for (let i = 0; i < 150 && !/^max [1-9]/m.test(events); i++) {
+      await new Promise((res) => setTimeout(res, 200));
+      try { events = readdirSync(dir).filter((n) => n.startsWith("run-")).map((n) => { try { return readFileSync(join(dir, n, "pids.events"), "utf8"); } catch { return ""; } }).join("\n"); } catch { /* not yet */ }
+    }
+    const r = await pending;
+    console.log("fork bomb probe:", JSON.stringify({ out: r.stdout.trim(), pids_events: events.trim(), timedOut: r.timedOut, uid: r.sandbox?.uid, cgroup: r.sandbox?.cgroup }));
+    expect(r.stdout).toMatch(/^REFUSED (\d+) 11/); expect(Number(/REFUSED (\d+)/.exec(r.stdout)![1])).toBeLessThan(24);
+    expect(events).toMatch(/^max [1-9]/m);
+    expect(uidAlive(r.sandbox!.uid)).toBe(false);
+    for (const d of cgroupDirs(mode!, r.sandbox!.cgroup!)) expect(existsSync(d)).toBe(false);
+  }, 60_000);
 
   it("the process limit triggers", async () => {
     const r = await sb(`import subprocess\nn = 0\ntry:\n    for _ in range(200): subprocess.Popen(["sleep", "30"]); n += 1\nexcept OSError as e: print("REFUSED", n, e.errno)`, { limits: { pids: 32 } });

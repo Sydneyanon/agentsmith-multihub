@@ -1,4 +1,4 @@
-# Benchmark VM: setup, verification, cleanup, recovery (`benchvm.sh`, benchvm/3)
+# Benchmark VM: setup, verification, cleanup, recovery (`benchvm.sh`, benchvm/4)
 
 Procedure for every isolated benchmark VM of the USX vertical slice (isolation **Option B, amended A**; see
 `docs/research-runs/usx-vertical-slice/ISOLATION-VERIFICATION-PLAN.md` §9). The goal is a repeatable, controlled environment:
@@ -24,13 +24,13 @@ would write. `verify` only reads.
 discovery and (if present) time sync allowed. Inbound is left to the Linode firewall. The ruleset is syntax-checked before it is
 applied. **`unlock`** removes it as a logged recovery action (`/var/log/benchvm.log`); `verify` then FAILS until `lock` is run again.
 
-**`kit [COMMIT TREE_SHA256]`** (no arguments: the pinned commit and tree digest in the script) (benchvm/3, **author VM only**, after `setup` and **before** `lock`, because it downloads) installs the
+**`kit [COMMIT TREE_SHA256]`** (no arguments: the pinned commit and tree digest in the script) (benchvm/3; benchvm/4: no boot change; **author VM only**, after `setup` and **before** `lock`, because it downloads) installs the
 USX bundle validator so that the author user can **run** it but can never **read** it (it is development code; prereg §2.1). Steps:
 
 | step | action | safety rule |
 |---|---|---|
 | 1 | `apt-get install git sudo xz-utils` | apt is idempotent |
-| 2 | checks for the cgroup v1 `memory`, `pids`, `cpu` controllers (the validator's sandbox, `deploy/tools/sandbox.sh` via `tool-host/exec.ts`, enforces its limits with them). **Debian 12 boots cgroup v2 only**: kit then writes `/etc/default/grub.d/benchvm-cgroup-v1.cfg` (`systemd.unified_cgroup_hierarchy=0`), runs `update-grub` and **stops**: reboot the VM and run the same `kit` command again | refuse-if-different file; nothing else is installed before the reboot |
+| 2 | proves that the validator sandbox's limits are **enforced on this boot** (the sandbox, `deploy/tools/sandbox.sh` via `tool-host/exec.ts` and `tool-host/cgroup.ts`, limits memory, processes and CPU with a per-run cgroup: **cgroup v2**, Debian 12's default, or v1): in a temporary cgroup under the sandbox's parent `agentsmith-tools` every limit is written and read back, a 256 MiB allocation under a 64 MiB limit must be OOM-killed, a fork beyond `pids.max` refused and a busy loop under a 10 % CPU quota throttled; the temporary cgroup is removed. **No boot option is changed and there is no reboot** (benchvm/4) | if any limit is not enforced, `kit` stops here, fail-closed, having changed nothing |
 | 3 | `benchvm-hidepid.service`: `/proc` remounted `hidepid=2` (now and at every boot): the author cannot see any other user's process, i.e. not the running validator's command line, environment, files or cwd | checked at once |
 | 4 | `/opt/benchvm-kit` (0700 root:root); `/root` must be 0700 (the pinned tools image lives at the lock's fixed path `/root/.cache/agentsmith-tools/image`) | refuses an existing kit of another commit or tree |
 | 5 | `git fetch --depth 1` of **exactly** `COMMIT` from `https://github.com/Sydneyanon/agentsmith-multihub` (git without system/global config), `git rev-parse HEAD` must equal `COMMIT`, the working tree must be clean, and its **tree digest** must equal `TREE_SHA256` | refuses on any mismatch; nothing more is installed |
@@ -74,9 +74,8 @@ in depth (it denies the account write channels found in bench-test-1); its keys 
    ```
    The printed hash must equal the one in plan §9.4. If not: **stop**, delete the file, tell the coordinator.
 4. `bash benchvm.sh setup author`
-5. **Author VM only:** `bash benchvm.sh kit` (it uses the pinned commit and tree digest; see AMENDMENT-1). On a fresh Debian 12 it
-   stops at step 2 asking for a reboot (cgroup v1): Linode console → *Reboot* (the configuration profile must boot the distribution
-   kernel with GRUB 2, the default for Debian 12), `ssh root@IP`, run the same `kit` command again; it must end `kit done`.
+5. **Author VM only:** `bash benchvm.sh kit` (it uses the pinned commit and tree digest of the plan; benchvm/4 needs no reboot and
+   changes no boot option: the validator sandbox uses Debian 12's default cgroup v2). It must end `kit done`.
    It needs these hosts, reachable only now, before `lock`: `deb.debian.org` (apt), `github.com` (the repository, uv, forge, solc,
    python, forge-std), `release-assets.githubusercontent.com` / `objects.githubusercontent.com` (GitHub release downloads),
    `raw.githubusercontent.com` (solc), `nodejs.org` (Node), `registry.npmjs.org` (npm ci), `pypi.org` and `files.pythonhosted.org`
@@ -112,8 +111,12 @@ in depth (it denies the account write channels found in bench-test-1); its keys 
   go away. On a fresh VM the cheapest correct action is: delete the VM and start again.
 - **`kit` stops with an error**: read it. A checksum, commit or tree-digest mismatch means the download is not the pinned one: stop,
   tell the coordinator; delete the VM. "refusing …" means something exists that kit did not write: on a fresh VM, delete the VM.
-  The only expected stop is the cgroup v1 reboot (procedure step 5). `kit` after `lock` is refused (it downloads); do not `unlock` to
-  run it: delete the VM and start again.
+  There is no expected stop (benchvm/4 has no reboot). If step 2 says the sandbox **cannot enforce its limits**, nothing was changed:
+  do **not** change boot options or kernel settings to make it pass; delete the VM and report (a script failure before login, O11 (b),
+  reproducible with `tests/qemu/`). `kit` after `lock` is refused (it downloads); do not `unlock` to run it: delete the VM and start
+  again. **Recovery never involves the boot configuration:** benchvm/4 writes nothing under `/etc/default/grub*` or `/boot`, so a
+  normal reboot of the VM (Linode console → *Reboot*) is always safe: the lock, `hidepid` and the kit are persistent and `verify`
+  must PASS again after it (tested in the emulated VM).
 - **`bench-validate` says REFUSED**: the message names the offending entry of the bundle (or the argument); fix the bundle, never the
   wrapper. "could not complete" means the validator itself failed: the details are only in the root-only log; root may read
   `/var/log/benchvm-validate/` and pass a summary (never code paths or stack traces) to the author.
@@ -143,12 +146,11 @@ in depth (it denies the account write channels found in bench-test-1); its keys 
   nftables and tinyproxy): 26/26 PASS when locked; direct traffic from the session user and from root blocked; the allowed host
   reachable through the proxy and `example.com` refused with 403; unlock makes V23 and V24 FAIL; a tampered allowlist makes V21 FAIL and
   setup refuse. Log: `tests/RESULT-lock-test-2026-11-29.log`.
-- **benchvm/3 (validator kit) limits.** (a) **Known defect, blocks a real `kit` today:** a fresh `scripts/tools-image.sh build` does not
-  reproduce the lock's virtualenv tree: `eth_abi`, `eth_rlp` and `hexbytes` all ship a top-level `site-packages/docs/`, which copy
-  survives depends on uv's install order, and the lock recorded the rare tree in which `hexbytes`' copy won (8 of 8 fresh builds in
-  the container failed, 1 earlier one passed; `tests/RESULT-kit-tools-build-2026-11-29.log`). `kit` stops there, fail-closed. Fixing it
-  needs a change to the tools build or lock and a new kit commit; until then the kit was tested with the tools image pre-staged.
-  (b) cgroup v1 needs the reboot above (systemd 252 supports it; deprecated upstream); UNVERIFIED on a real Linode. (c) `hidepid=2` is
+- **benchvm/3 (validator kit) limits.** (a) Fixed in `7e3d879` (Amendment 1 §3): a fresh `scripts/tools-image.sh build` did not
+  reproduce the lock's virtualenv tree (`eth_abi`, `eth_rlp` and `hexbytes` all ship a top-level `site-packages/docs/`;
+  `tests/RESULT-kit-tools-build-2026-11-29.log`); the stray directory is now removed after install and fresh builds reproduce.
+  (b) benchvm/3 needed a cgroup v1 boot option and a reboot; **benchvm/4 removes both**: the sandbox supports cgroup v2 (Debian 12's
+  default), and `kit` step 2 / `verify` V36 prove on the running boot that the memory, pids and CPU limits are enforced. (c) `hidepid=2` is
   global; root (`ssh root@IP`) is unaffected. (d) The sudo rule uses regex arguments (sudo ≥ 1.9.10; Debian 12 ships 1.9.13p3; the
   test ran 1.9.15p5). (e) Redaction is pattern-based: it removes absolute and repository paths and stack traces from the report,
   but the report's free-text details are the validator's own messages about the author's bundle (e.g. solc errors quoting the
@@ -163,5 +165,19 @@ in depth (it denies the account write channels found in bench-test-1); its keys 
   `.git/info/exclude` holds `cases/`), so its EX01 has only `key/`, and V37's live validation fails (every check). The real fetch of
   967548d is logged in `tests/RESULT-kit-phase1-real-fetch-2026-11-29.log`; the full test used a scratch commit (967548d + EX01/cases,
   never pushed) from a local mirror, the script's `KIT_REPO_URL` being the only line changed in the copy under test.
+- **benchvm/4 (cgroup v2 sandbox).** On cgroup v2 the sandbox's per-run cgroups are `/sys/fs/cgroup/agentsmith-tools/run-*`, a
+  direct child of the root cgroup that holds no process itself (only the per-run leaves do), not a systemd-delegated subtree: systemd
+  does not move or remove cgroups it did not create, and while `agentsmith-tools` enables memory, pids and cpu for its children the
+  kernel refuses to disable them at the root. Limits: `memory.max` = the memory limit, `memory.swap.max` = 0 (v1:
+  `memsw` = the memory limit), `pids.max`, `cpu.max` (quota per 100 ms); each written and read back before the run, else the run is
+  refused (`SANDBOX_UNAVAILABLE`); OOM from `memory.events` (`oom_kill`), peak from `memory.peak`; removal by `cgroup.kill`, then
+  SIGKILL of anything still listed, then `rmdir`. Tested end to end in an **emulated Ubuntu 24.04 VM** (`tests/qemu/`: the official
+  cloud image, checksum- and signature-verified; real kernel, systemd and cgroup v2; TCG, no KVM), not on Debian 12 and not on a
+  Linode: log `tests/RESULT-qemu-vm-test-2026-11-29.log` (setup, real kit with the tools image built from the lock,
+  lock, 38/38 PASS, every adversarial attempt of `harness-kit.sh` with the same result as the benchvm/3 container test, the limits
+  biting in the v2 sandbox, fail-closed without a usable cgroup, and 38/38 PASS again after an ordinary reboot); the regression on
+  the cgroup v1 development host: `tests/RESULT-cgroupv2-host-regression-2026-11-29.log`. The only shim of the OS is the
+  Debian-12 `/etc/os-release`. The remaining assumption is that Debian 12 (kernel 6.1, systemd 252) offers the same
+  cgroup v2 controllers at the root as Ubuntu 24.04 (kernel 6.8, systemd 255); `kit` step 2 and V36 check exactly that on the VM.
 - The allowed-host list is **UNVERIFIED as complete** for the CLI's login and token refresh; the first real login under the lock tests
   it. The lock does not stop traffic to the allowed hosts themselves (R1 still applies there).

@@ -15,7 +15,7 @@
  */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileSha256, readToolsLock, TOOLS_LOCK_PATH, treeDigest, verifyToolsImage } from "../apps/api/src/engine/tools/tools-image.js";
@@ -154,5 +154,6 @@ else if (cmd === "verify") {
 else if (cmd === "run") await sandboxRun();
 else if (cmd === "destroy") {
   if (existsSync(ROOT)) { chmodTree(ROOT, "rw"); rmSync(ROOT, { recursive: true, force: true }); console.log(`removed ${ROOT}`); } else console.log(`nothing at ${ROOT}`);
-  for (const c of ["memory", "pids", "cpu"]) { const d = `/sys/fs/cgroup/${c}/agentsmith-tools`; if (existsSync(d)) { for (const n of readdirSync(d).filter((x) => x.startsWith("run-"))) { try { rmSync(join(d, n), { recursive: false }); } catch { /* busy or gone */ } } } }
+  // leftover per-run cgroups (v1: one per controller; v2: the unified hierarchy); a busy one (processes left) stays and is reported
+  for (const d of ["memory", "pids", "cpu", ""].map((c) => join("/sys/fs/cgroup", c, "agentsmith-tools"))) { if (existsSync(d)) { for (const n of readdirSync(d).filter((x) => x.startsWith("run-"))) { try { rmdirSync(join(d, n)); } catch { console.log(`busy, not removed: ${join(d, n)}`); } } } }
 } else die("usage: build [--record-trees] | verify | path | run [--src DIR] -- CMD | destroy", 2);

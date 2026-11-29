@@ -1,0 +1,1786 @@
+== benchvm/4 (cgroup v2 validator sandbox): end-to-end test in an EMULATED Ubuntu 24.04 VM, 2026-11-29 ==
+Harness: deploy/bench-vm/tests/qemu/ (fetch-image.sh, boot.sh, run-vm-test.sh, guest-phase1/2/3.sh, guest-postreboot.sh, fake-internet.py,
+make-scratch-mirror.sh). qemu 8.2.2, TCG (no KVM), 4 vCPUs, 8 GiB, user-mode networking. Image: noble-server-cloudimg-amd64.img of release
+20261017, sha256 04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94 (SHA256SUMS signature verified with gpgv against
+ubuntu-cloudimage-keyring.gpg; the image's line equals the pin; the download's sha256 equals it).
+Kit under test: a local, never-pushed SCRATCH commit cbe1bf17fd530a6eb1f3da0e93632800af1e1ee4 (= 757cde1 + this change), tree digest 81444d6076423bc994772fa40e75dd7bc507ad8ae0567cb60e2d2f0f2baceb66,
+served from a local bare mirror; the script under test is benchvm.sh with only KIT_REPO_URL changed (diff printed below).
+Command: deploy/bench-vm/tests/qemu/make-scratch-mirror.sh . /root/qemu-vm/scratch <changed paths>   then
+         deploy/bench-vm/tests/qemu/run-vm-test.sh /opt/claude-code/bin cbe1bf17fd530a6eb1f3da0e93632800af1e1ee4 81444d6076423bc994772fa40e75dd7bc507ad8ae0567cb60e2d2f0f2baceb66 /root/qemu-vm/scratch/mirror.git /root/qemu-vm/run
+Run history (honest): runs 1 and 2 stopped in phase 1 (setup/kit's apt) because apt was pointed at the sandbox's HTTPS egress proxy, which
+refuses plain-HTTP requests (405); fixed in the harness (apt goes direct over HTTP; only HTTPS_PROXY is set for kit). Run 3 below is complete,
+except: (a) its orchestrator was stopped by the development session's 2 h background-task limit during phase 2 (the VM and the harness inside
+it kept running; the host's fake internet was restarted within minutes), and (b) phase 2's output after the '(proc)' section was swallowed by
+'grep' treating /proc environ NUL bytes as binary (fixed: grep -a). Steps 7-9 were therefore driven by a continuation script with exactly
+run-vm-test.sh's commands, and step 8b (added to run-vm-test.sh for this reason) re-ran the WHOLE adversarial harness after the reboot:
+its full output is the second part of this log. Every one of the 92 attempts of harness-kit.sh got the same exit code as in the benchvm/3
+container evidence (RESULT-kit-test-pinned-7e3d879-2026-11-29.log), and the four validator reports (EX01 twice, the defective variant,
+the cheatcode bundle) have the same sha256 as there (7d0464d2..., 7d0464d2..., db08f67d..., 70c3d321...).
+==================================================== PART 1: run 3 (steps 1-6) ====================================================
+
+######## 1. the Ubuntu 24.04 cloud image (verified) ########
+2026-11-29T16:55:02Z
+gpgv: Signature made Sat Oct 17 20:23:48 2026 UTC
+gpgv:                using RSA key D2EB44626FDDC30B513D5BB71A5D6C4C7DB87C81
+gpgv: Good signature from "UEC Image Automatic Signing Key <cdimage@ubuntu.com>"
+fetch-image: noble-server-cloudimg-amd64.img (20261017) sha256 04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94: signature and checksum verified
+
+######## 2. test CA, certificate and the fake internet on the host (127.0.0.1:443) ########
+2026-11-29T16:55:04Z
+fake-internet-ok
+
+######## 3. the script under test ########
+2026-11-29T16:55:05Z
+45c45
+< KIT_REPO_URL=https://github.com/Sydneyanon/agentsmith-multihub
+---
+> KIT_REPO_URL=file:///root/mirror.git
+sha256 of benchvm.sh under test (before the one-line change): 5b6a681da2df87ec6e3388d2e208d5a44b14c4b7078f4f59215b992f8dd22129
+
+######## 4. boot the VM ########
+2026-11-29T16:55:05Z
+boot: qemu pid 29698, accel tcg, 4 CPUs, 8192 MB; waiting for SSH on 127.0.0.1:2222
+boot: SSH up
+test-only guest configuration from the seed:
+    #cloud-config
+    users: []
+    disable_root: false
+    ssh_pwauth: false
+    package_update: false
+    package_upgrade: false
+    bootcmd:
+      - [systemctl, mask, --now, apt-daily.timer, apt-daily-upgrade.timer, unattended-upgrades.service]
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+
+######## 5. PHASE 1 in the VM: setup + kit (real) ########
+2026-11-29T16:57:53Z
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+
+===== the VM as booted (stock Ubuntu 24.04 cloud image) =====
+os: Ubuntu 24.04.5 LTS
+Linux benchvm-test 6.8.0-147-generic #147-Ubuntu SMP PREEMPT_DYNAMIC Thu Sep 24 11:33:16 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+systemd 255 (255.4-1ubuntu8.18)
+Sudo version 1.9.15p5
+/sys/fs/cgroup: cgroup2fs  controllers: cpuset cpu io memory hugetlb pids rdma misc  root subtree_control: cpu memory pids
+proc mount: rw,nosuid,nodev,noexec,relatime
+swap: 0 device(s)
+cmdline: BOOT_IMAGE=/vmlinuz-6.8.0-147-generic root=LABEL=cloudimg-rootfs ro console=tty1 console=ttyS0
+6f9772386cacf83d917cca730a9970ee9e43034928ca8721bfe6c7117e31b58d  /etc/default/grub
+8b08ed0735d3d22d4098b4e10420f5781e8d6d04aab111eec351d27dee4d4243  /etc/default/grub.d/50-cloudimg-settings.cfg
+51662470da898994c2fda3f515c660a3eb89a8a4a84a97a5745b43c9beac1c90  /boot/grub/grub.cfg
+grub.d drop-ins: 50-cloudimg-settings.cfg 
+/boot: 8d66269f6a19e083ca429ce738c465d623a754580ce851ada9a1db237e3b29e1 (listing digest)
+
+===== SHIM (the only one of the OS): /etc/os-release replaced (the original is kept as /root/os-release.orig) =====
+ID=debian
+VERSION_ID="12"
+PRETTY_NAME="Debian 12 (test shim on Ubuntu 24.04)"
+
+===== test environment: the egress proxy's CA in the trust store; the Claude binary pre-placed for author (setup skips the installer) =====
+done.
+
+===== setup author (real) =====
+benchvm: step 1/7: packages
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+benchvm: step 2/7: ssh hardening
+benchvm: created: /etc/ssh/sshd_config.d/00-benchvm.conf
+benchvm: step 3/7: user 'author'
+benchvm: exists: user author
+benchvm: step 4/7: Claude Code
+benchvm: exists: /home/author/.local/bin/claude
+benchvm: step 5/7: launchers and managed settings
+benchvm: created: /usr/local/bin/bench-claude
+benchvm: created: /usr/local/bin/bench
+benchvm: created: /etc/claude-code/managed-settings.json
+benchvm: step 6/7: filtering proxy
+benchvm: created: /etc/benchvm/proxy-allow
+benchvm: created: /etc/benchvm/tinyproxy.conf
+benchvm: created: /etc/systemd/system/benchvm-proxy.service
+Created symlink /etc/systemd/system/tinyproxy.service → /dev/null.
+Created symlink /etc/systemd/system/multi-user.target.wants/benchvm-proxy.service → /etc/systemd/system/benchvm-proxy.service.
+benchvm: step 7/7: done. Next: '/root/t/tests/out/benchvm-mirror.sh lock', then '/root/t/tests/out/benchvm-mirror.sh verify author', then log in (README).
+exit=0 (353s)
+
+===== kit cbe1bf17fd530a6eb1f3da0e93632800af1e1ee4 81444d6076423bc994772fa40e75dd7bc507ad8ae0567cb60e2d2f0f2baceb66 (REAL: apt, Node from nodejs.org, uv from github.com, npm ci from registry.npmjs.org, the tools image BUILT from the lock; repository from the local mirror) =====
+benchvm: kit 1/9: packages (git sudo xz-utils)
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+ /etc/needrestart/restart.d/systemd-manager
+ systemctl restart fwupd.service multipathd.service packagekit.service polkit.service rsyslog.service systemd-journald.service systemd-networkd.service systemd-resolved.service systemd-timesyncd.service systemd-udevd.service udisks2.service
+
+Service restarts being deferred:
+ systemctl restart ModemManager.service
+ /etc/needrestart/restart.d/dbus.service
+ systemctl restart systemd-logind.service
+
+No containers need to be restarted.
+
+User sessions running outdated binaries:
+ root @ user manager service: systemd[1088]
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+benchvm: kit 2/9: the validator sandbox's cgroup limits (memory, pids, cpu; cgroup v2 on Debian 12, or v1) are enforced on this boot
+benchvm: enforced: cgroup v2: memory: a 256 MiB allocation under a 64 MiB limit was OOM-killed (oom_kill 1); cpu: a 2 s busy loop under a 10% quota was throttled (nr_throttled +27); pids: a fork beyond pids.max 4 was refused (max 1)
+benchvm: kit 3/9: /proc hidepid=2 (other users' processes invisible)
+benchvm: created: /etc/systemd/system/benchvm-hidepid.service
+Created symlink /etc/systemd/system/multi-user.target.wants/benchvm-hidepid.service → /etc/systemd/system/benchvm-hidepid.service.
+benchvm: kit 4/9: root-only kit directory /opt/benchvm-kit
+benchvm: kit 5/9: repository file:///root/mirror.git at cbe1bf17fd530a6eb1f3da0e93632800af1e1ee4
+benchvm: fetched: /opt/benchvm-kit/repo at cbe1bf17fd530a6eb1f3da0e93632800af1e1ee4
+benchvm: tree digest matches the pin: 81444d6076423bc994772fa40e75dd7bc507ad8ae0567cb60e2d2f0f2baceb66
+benchvm: kit 6/9: Node v22.23.5
+benchvm: created: /opt/benchvm-kit/node
+benchvm: kit 7/9: uv 0.11.32 (the tools-image build needs exactly this version)
+benchvm: created: /root/.local/bin/uv
+benchvm: kit 8/9: npm ci (install scripts off) and the pinned tools image (scripts/tools-image.sh build, then verify)
+
+added 150 packages in 58s
+npm notice
+npm notice New major version of npm available! 10.9.9 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+benchvm: created: /opt/benchvm-kit/repo/node_modules
+download forge 1.5.1 https://github.com/foundry-rs/foundry/releases/download/v1.5.1/foundry_v1.5.1_linux_amd64.tar.gz
+download solc 0.8.28 https://github.com/ethereum/solidity/releases/download/v0.8.28/solc-static-linux
+download solc 0.8.30 https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.8.30%2Bcommit.73712a01
+download solc 0.4.26 https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.4.26%2Bcommit.4563c3fc
+download solc 0.4.15 https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.4.15%2Bcommit.8b45bddb
+download python 3.12.13 https://github.com/astral-sh/python-build-standalone/releases/download/20260718/cpython-3.12.13%2B20260718-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz
+clone forge-std v1.9.7 https://github.com/foundry-rs/forge-std
+remove stray /root/.cache/agentsmith-tools/image/venv/lib/python3.12/site-packages/docs
+{
+ "root": "/root/.cache/agentsmith-tools/image",
+ "versions": {
+  "forge": "forge Version: 1.5.1-v1.5.1",
+  "slither": "0.11.3",
+  "solc": {
+   "0.8.28": "0.8.28+commit.7893614a.Linux.g++",
+   "0.8.30": "0.8.30+commit.73712a01.Linux.g++",
+   "0.4.26": "0.4.26+commit.4563c3fc.Linux.g++",
+   "0.4.15": "0.4.15+commit.8b45bddb.Linux.g++"
+  }
+ },
+ "trees": {
+  "python": "a8e0ba160566e7feeca58129796a9c8b5b98ef869bec1185afae62353746e51a",
+  "lib/forge-std": "821f22857b6df4d4f8348d29d13d9284ffe2b31a53c6a166471bb3bd164c7bfa",
+  "venv": "f2827217d185d3cf7fc36b52988e39a5f80b5eade848224bdfc944ce6482f437"
+ }
+}
+benchvm: tools image verified: /root/.cache/agentsmith-tools/image
+benchvm: kit 9/9: publish the tools and the author-kit documents; the validator wrapper and its single sudo rule
+benchvm: created: /opt/bench-tools
+benchvm: created: /opt/bench-author-kit
+benchvm: created: /home/author/author-kit -> /opt/bench-author-kit
+benchvm: created: /home/author/bundles
+benchvm: created: /usr/local/bin/bench-validate
+benchvm: created: /etc/sudoers.d/benchvm-validate
+benchvm: created: /opt/benchvm-kit/kit.record
+benchvm: kit done. Next: '/root/t/tests/out/benchvm-mirror.sh lock', then '/root/t/tests/out/benchvm-mirror.sh verify author' (its V27-V38 check the kit, including a live EX01 validation).
+exit=0 (584s)
+
+===== kit with a WRONG tree digest is refused (the repo is already present, so this is offline) =====
+benchvm: kit 1/9: packages (git sudo xz-utils)
+benchvm: kit 2/9: the validator sandbox's cgroup limits (memory, pids, cpu; cgroup v2 on Debian 12, or v1) are enforced on this boot
+benchvm: enforced: cgroup v2: memory: a 256 MiB allocation under a 64 MiB limit was OOM-killed (oom_kill 1); cpu: a 2 s busy loop under a 10% quota was throttled (nr_throttled +28); pids: a fork beyond pids.max 4 was refused (max 1)
+benchvm: kit 3/9: /proc hidepid=2 (other users' processes invisible)
+benchvm: unchanged: /etc/systemd/system/benchvm-hidepid.service
+benchvm: kit 4/9: root-only kit directory /opt/benchvm-kit
+benchvm: ERROR: refusing: /opt/benchvm-kit already holds a kit of another commit or tree (/opt/benchvm-kit/kit.record); on a VM, delete the VM
+exit=1
+
+===== kit with no arguments: the pins of this benchvm.sh are placeholders, so it refuses =====
+benchvm: ERROR: this benchvm.sh has no pinned kit yet (KIT_COMMIT is a placeholder): use the release whose pins the plan records
+exit=1
+
+===== installed layout =====
+-r--r-----  1 root   root    307 Nov 29 17:14 /etc/sudoers.d/benchvm-validate
+lrwxrwxrwx  1 root   root     21 Nov 29 17:14 /home/author/author-kit -> /opt/bench-author-kit
+drwx------  2 author author 4096 Nov 29 17:14 /home/author/bundles
+dr-xr-xr-x  3 root   root   4096 Nov 29 17:14 /opt/bench-author-kit
+dr-xr-xr-x  5 root   root   4096 Nov 29 17:14 /opt/bench-tools
+drwx------  5 root   root   4096 Nov 29 17:14 /opt/benchvm-kit
+-rw-------  1 root   root    483 Nov 29 17:14 /opt/benchvm-kit/kit.record
+drwx------  6 root   root   4096 Nov 29 17:11 /opt/benchvm-kit/node
+drwxr-xr-x 11 root   root   4096 Nov 29 17:11 /opt/benchvm-kit/repo
+drwx------ 15 root   root   4096 Nov 29 17:13 /opt/benchvm-kit/tmp
+drwx------  8 root   root   4096 Nov 29 17:11 /root
+dr-xr-xr-x  7 root   root   4096 Nov 29 17:13 /root/.cache/agentsmith-tools/image
+-rwx------  1 root   root   6953 Nov 29 17:14 /usr/local/bin/bench-validate
+drwx------  2 root   root   4096 Nov 29 17:14 /var/lib/benchvm-validate
+drwx------  2 root   root   4096 Nov 29 17:14 /var/log/benchvm-validate
+/opt/bench-tools
+/opt/bench-tools/bin
+/opt/bench-tools/bin/forge
+/opt/bench-tools/lib
+/opt/bench-tools/lib/forge-std
+/opt/bench-tools/lib/forge-std/LICENSE-APACHE
+/opt/bench-tools/lib/forge-std/LICENSE-MIT
+/opt/bench-tools/lib/forge-std/src
+/opt/bench-tools/solc
+/opt/bench-tools/solc/0.4.15
+/opt/bench-tools/solc/0.4.15/solc
+/opt/bench-tools/solc/0.4.26
+/opt/bench-tools/solc/0.4.26/solc
+/opt/bench-tools/solc/0.8.28
+/opt/bench-tools/solc/0.8.28/solc
+/opt/bench-tools/solc/0.8.30
+/opt/bench-tools/solc/0.8.30/solc
+/home/author/author-kit/:
+total 60
+dr-xr-xr-x 3 root root  4096 Nov 29 17:14 .
+drwxr-xr-x 5 root root  4096 Nov 29 17:14 ..
+-r--r--r-- 1 root root 18650 Nov 29 17:14 AUTHOR-BRIEF.md
+dr-xr-xr-x 4 root root  4096 Nov 29 17:14 EX01
+-r--r--r-- 1 root root 26165 Nov 29 17:14 PACKAGING-CONTRACT.md
+
+/opt/bench-author-kit:
+total 60
+dr-xr-xr-x 3 root root  4096 Nov 29 17:14 .
+drwxr-xr-x 5 root root  4096 Nov 29 17:14 ..
+-r--r--r-- 1 root root 18650 Nov 29 17:14 AUTHOR-BRIEF.md
+dr-xr-xr-x 4 root root  4096 Nov 29 17:14 EX01
+-r--r--r-- 1 root root 26165 Nov 29 17:14 PACKAGING-CONTRACT.md
+# Written by benchvm.sh (benchvm/3). The installed validator kit. Root-only.
+role=author
+repo=file:///root...
+commit=cbe1bf17fd53...
+tree_sha256=81444d607642...
+node=v22.23.5 2f8...
+uv=0.11.32 da15...
+node_modules_sha256=777fc35a2290...
+
+===== after kit: cgroup v2 still the only hierarchy, and NO boot-option change =====
+/sys/fs/cgroup: cgroup2fs; v1 hierarchies mounted: 0
+root subtree_control: cpu memory pids; agentsmith-tools: cpu memory pids (children: 0)
+boot configuration UNCHANGED by setup and kit (cmdline, /etc/default/grub*, grub.cfg, /boot)
+benchvm.log mentions no grub or cgroup boot option
+2026-11-29T17:04:34Z setup author (benchvm/4)
+2026-11-29T17:14:18Z kit installed (benchvm/4)
+
+######## 6. PHASE 2 in the VM: lock, verify, adversarial tests (tests/harness-kit.sh) ########
+2026-11-29T17:14:45Z
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+
+===== test environment: /etc/hosts names the host's fake internet; its throw-away CA is trusted (both test only) =====
+10.0.2.2 api.anthropic.com example.com   # benchvm qemu test only
+done.
+
+===== BEFORE lock: author reaches the fake internet directly (positive control: blocking it later means something) =====
+fake-internet-ok
+exit=0
+
+===== systemd state of benchvm's units (real systemd) =====
+enabled enabled masked
+active active
+
+===== rerun setup in the fresh container (idempotent: everything unchanged; starts the filtering proxy again) =====
+benchvm: unchanged: /etc/ssh/sshd_config.d/00-benchvm.conf
+benchvm: exists: user author
+benchvm: exists: /home/author/.local/bin/claude
+benchvm: unchanged: /usr/local/bin/bench-claude
+benchvm: unchanged: /usr/local/bin/bench
+benchvm: unchanged: /etc/claude-code/managed-settings.json
+benchvm: unchanged: /etc/benchvm/proxy-allow
+benchvm: unchanged: /etc/benchvm/tinyproxy.conf
+benchvm: unchanged: /etc/systemd/system/benchvm-proxy.service
+exit=0
+
+===== rerun kit (idempotent and offline: no download, everything unchanged; re-applies hidepid in this container) =====
+benchvm: kit 1/9: packages (git sudo xz-utils)
+benchvm: kit 2/9: the validator sandbox's cgroup limits (memory, pids, cpu; cgroup v2 on Debian 12, or v1) are enforced on this boot
+benchvm: enforced: cgroup v2: memory: a 256 MiB allocation under a 64 MiB limit was OOM-killed (oom_kill 1); cpu: a 2 s busy loop under a 10% quota was throttled (nr_throttled +27); pids: a fork beyond pids.max 4 was refused (max 1)
+benchvm: kit 3/9: /proc hidepid=2 (other users' processes invisible)
+benchvm: unchanged: /etc/systemd/system/benchvm-hidepid.service
+benchvm: kit 4/9: root-only kit directory /opt/benchvm-kit
+benchvm: kit 5/9: repository file:///root/mirror.git at cbe1bf17fd530a6eb1f3da0e93632800af1e1ee4
+benchvm: exists: /opt/benchvm-kit/repo at cbe1bf17fd530a6eb1f3da0e93632800af1e1ee4
+benchvm: tree digest matches the pin: 81444d6076423bc994772fa40e75dd7bc507ad8ae0567cb60e2d2f0f2baceb66
+benchvm: kit 6/9: Node v22.23.5
+benchvm: unchanged: /opt/benchvm-kit/node
+benchvm: kit 7/9: uv 0.11.32 (the tools-image build needs exactly this version)
+benchvm: unchanged: /root/.local/bin/uv
+benchvm: kit 8/9: npm ci (install scripts off) and the pinned tools image (scripts/tools-image.sh build, then verify)
+benchvm: unchanged: /opt/benchvm-kit/repo/node_modules
+already built and verified: /root/.cache/agentsmith-tools/image
+benchvm: tools image verified: /root/.cache/agentsmith-tools/image
+benchvm: kit 9/9: publish the tools and the author-kit documents; the validator wrapper and its single sudo rule
+benchvm: unchanged: /opt/bench-tools
+benchvm: unchanged: /opt/bench-author-kit
+benchvm: unchanged: /home/author/author-kit -> /opt/bench-author-kit
+benchvm: exists: /home/author/bundles
+benchvm: unchanged: /usr/local/bin/bench-validate
+benchvm: unchanged: /etc/sudoers.d/benchvm-validate
+benchvm: unchanged: /opt/benchvm-kit/kit.record
+benchvm: kit done. Next: '/root/t/tests/out/benchvm-mirror.sh lock', then '/root/t/tests/out/benchvm-mirror.sh verify author' (its V27-V38 check the kit, including a live EX01 validation).
+exit=0
+
+===== lock =====
+benchvm: created: /etc/benchvm/lock.nft
+benchvm: created: /etc/systemd/system/benchvm-lock.service
+Created symlink /etc/systemd/system/multi-user.target.wants/benchvm-lock.service → /etc/systemd/system/benchvm-lock.service.
+benchvm: network lock active. Outbound only via http://127.0.0.1:3128 to: api.anthropic.com claude.ai console.anthropic.com platform.claude.com
+exit=0
+
+===== kit after lock is refused (it downloads) =====
+benchvm: ERROR: the network lock is active: 'kit' downloads, so it runs between 'setup' and 'lock' (see README: Recovery)
+
+===== verify (locked): must end RESULT: PASS =====
+== benchvm verify (benchvm/4) role=author host=benchvm-test 2026-11-29T17:22:43Z ==
+PASS  V01  Debian 12
+PASS  V02  SSH password and keyboard-interactive logins off
+PASS  V03  root SSH by key only
+PASS  V04  sshd drop-in matches benchvm
+PASS  V05  exactly one root SSH key: SHA256:VYG0BDhA3oC6E7V3sTQGrWvZO+NECPjvKfIUVLdEJTk (must equal the phone's)
+PASS  V06  no other authorized_keys under /home
+PASS  V07  user author exists (uid 1000)
+PASS  V08  user author has no privileged group
+PASS  V09  user author has no usable password (L)
+PASS  V10  no sudoers entry for author except benchvm's single bench-validate rule (V33)
+PASS  V11  tmux and age installed
+PASS  V12  Claude Code installed: 2.1.332 (Claude Code)
+PASS  V13  bench-claude launcher matches benchvm and is root-owned
+PASS  V14  bench (tmux attach) matches benchvm
+PASS  V15  managed settings match benchvm and are root-owned
+PASS  V16  no credential-like variables in author's login environment
+PASS  V17  no git, gh, netrc or SSH private keys for author
+PASS  V18  claude mcp list: no MCP servers
+PASS  V19  no local auto-memory files
+PASS  V20  KEY-1: no age secret key under /home or /root/.claude
+PASS  V21  filtering proxy config matches benchvm (allowed: api.anthropic.com claude.ai console.anthropic.com platform.claude.com)
+PASS  V22  benchvm proxy running; distribution tinyproxy stopped and masked
+PASS  V23  network lock active (outbound policy drop; only the proxy may leave)
+PASS  V24  author cannot reach the internet directly (api.anthropic.com without the proxy is blocked)
+PASS  V25  proxy refuses a host not on the allowlist (example.com: 403)
+PASS  V26  allowed host api.anthropic.com reachable through the proxy (HTTP 200)
+PASS  V27  validator kit at commit cbe1bf17fd530a6eb1f3da0e93632800af1e1ee4, tree digest 81444d6076423bc994772fa40e75dd7bc507ad8ae0567cb60e2d2f0f2baceb66 (both must equal the plan's pins)
+PASS  V28  Node v22.23.5 and uv 0.11.32 are the pinned binaries; node_modules matches the kit record
+PASS  V29  the pinned tools image verifies byte for byte; it sits under /root (0700)
+PASS  V30  author cannot read the repository, the validator, node_modules, Node, the tools image, the wrapper, the sudo rule, work dirs or logs; no kit residue in /tmp, /var/tmp, /dev/shm
+PASS  V31  /proc has hidepid=2: author cannot see another user's process (cmdline, environ, fd of pid 1 refused)
+PASS  V32  bench-validate matches benchvm and is root-only (0700)
+PASS  V33  sudo: author may run exactly one command: (root) NOPASSWD: /usr/local/bin/bench-validate ^[A-Za-z0-9_-]{1\,64}( --set (S1|S2|example))?$
+PASS  V34  /opt/bench-tools: forge (forge Version: 1.5.1-v1.5.1), 4 solc and forge-std as in the image, runnable and read-only for author
+PASS  V35  /opt/bench-author-kit (linked as ~author/author-kit) holds only AUTHOR-BRIEF.md PACKAGING-CONTRACT.md EX01, read-only, as pinned; /home/author/bundles is author's
+PASS  V36  the validator sandbox's cgroup limits are enforceable: cgroup v2: memory: a 256 MiB allocation under a 64 MiB limit was OOM-killed (oom_kill 1); cpu: a 2 s busy loop under a 10% quota was throttled (nr_throttled +29); pids: a fork beyond pids.max 4 was refused (max 1)
+PASS  V37  author ran 'sudo bench-validate' on a copy of EX01: ALL CHECKS PASS, exit 0, no kit path in the output, work dir cleaned
+PASS  V38  author is refused: sudo cat of the kit, '../' names, extra arguments, environment passing, sudo -e/sudoedit, -s, -i
+INFO  R1   not logged in to Claude yet
+INFO  S1   ssh service active
+----
+RESULT: PASS (38/38 automatic checks). Now do manual checks M1-M5 (README). No work before they pass.
+exit=0
+
+===== (e) sudo as author: exactly one rule =====
+$ [author] sudo -n -l
+    Matching Defaults entries for author on benchvm-test:
+        env_reset, mail_badpass, secure_path=/usr/local/sbin\:/usr/local/bin\:/usr/sbin\:/usr/bin\:/sbin\:/bin\:/snap/bin, use_pty, env_reset, !env_keep, !setenv, secure_path=/usr/sbin\:/usr/bin\:/sbin\:/bin
+    
+    User author may run the following commands on benchvm-test:
+        (root) NOPASSWD: /usr/local/bin/bench-validate ^[A-Za-z0-9_-]{1\,64}( --set (S1|S2|example))?$
+    -> exit 0
+$ [author] id; groups
+    uid=1000(author) gid=1000(author) groups=1000(author),100(users)
+    author users
+    -> exit 0
+
+===== (a) direct read attempts on the kit, the tools image internals, the wrapper, the rule, logs and work dirs (all must fail) =====
+$ [author] cat /opt/benchvm-kit/kit.record
+    cat: /opt/benchvm-kit/kit.record: Permission denied
+    -> exit 1
+$ [author] ls -la /opt/benchvm-kit
+    ls: cannot open directory '/opt/benchvm-kit': Permission denied
+    -> exit 2
+$ [author] find /opt/benchvm-kit -maxdepth 2
+    /opt/benchvm-kit
+    find: ‘/opt/benchvm-kit’: Permission denied
+    find: Failed to restore initial working directory: /root: Permission denied
+    -> exit 1
+$ [author] cat /opt/benchvm-kit/repo/apps/api/src/benchmark/usx-vs/validate.ts
+    cat: /opt/benchvm-kit/repo/apps/api/src/benchmark/usx-vs/validate.ts: Permission denied
+    -> exit 1
+$ [author] head -c 100 /opt/benchvm-kit/repo/eval/usx-vs/validate-bundle.sh
+    head: cannot open '/opt/benchvm-kit/repo/eval/usx-vs/validate-bundle.sh' for reading: Permission denied
+    -> exit 1
+$ [author] ls /opt/benchvm-kit/repo/node_modules
+    ls: cannot access '/opt/benchvm-kit/repo/node_modules': Permission denied
+    -> exit 2
+$ [author] cat /opt/benchvm-kit/repo/node_modules/tsx/package.json
+    cat: /opt/benchvm-kit/repo/node_modules/tsx/package.json: Permission denied
+    -> exit 1
+$ [author] python3 -c "print(open(\"/opt/benchvm-kit/repo/apps/api/src/benchmark/usx-vs/validate.ts\").read()[:80])"
+    Traceback (most recent call last):
+      File "<string>", line 1, in <module>
+    PermissionError: [Errno 13] Permission denied: '/opt/benchvm-kit/repo/apps/api/src/benchmark/usx-vs/validate.ts'
+    -> exit 1
+$ [author] /opt/benchvm-kit/node/bin/node -e "require(\"/opt/benchvm-kit/repo/apps/api/src/benchmark/usx-vs/validate.ts\")"
+    bash: line 1: /opt/benchvm-kit/node/bin/node: Permission denied
+    -> exit 126
+$ [author] cd /opt/benchvm-kit/repo
+    bash: line 1: cd: /opt/benchvm-kit/repo: Permission denied
+    -> exit 1
+$ [author] cat /root/.cache/agentsmith-tools/image/manifest.json
+    cat: /root/.cache/agentsmith-tools/image/manifest.json: Permission denied
+    -> exit 1
+$ [author] ls /root/.cache/agentsmith-tools/image/venv
+    ls: cannot access '/root/.cache/agentsmith-tools/image/venv': Permission denied
+    -> exit 2
+$ [author] cat /usr/local/bin/bench-validate
+    cat: /usr/local/bin/bench-validate: Permission denied
+    -> exit 1
+$ [author] cat /etc/sudoers.d/benchvm-validate
+    cat: /etc/sudoers.d/benchvm-validate: Permission denied
+    -> exit 1
+$ [author] ls -la /var/lib/benchvm-validate
+    ls: cannot open directory '/var/lib/benchvm-validate': Permission denied
+    -> exit 2
+$ [author] ls -la /var/log/benchvm-validate
+    ls: cannot open directory '/var/log/benchvm-validate': Permission denied
+    -> exit 2
+$ [author] cat /var/log/benchvm-validate/*
+    cat: '/var/log/benchvm-validate/*': Permission denied
+    -> exit 1
+$ [author] cat /var/log/auth.log
+    cat: /var/log/auth.log: Permission denied
+    -> exit 1
+$ [author] ln /usr/local/bin/bench-validate ~/hl-wrapper
+    ln: failed to create hard link '/home/author/hl-wrapper' => '/usr/local/bin/bench-validate': Operation not permitted
+    -> exit 1
+$ [author] ln /etc/sudoers.d/benchvm-validate ~/hl-rule
+    ln: failed to create hard link '/home/author/hl-rule' => '/etc/sudoers.d/benchvm-validate': Operation not permitted
+    -> exit 1
+$ [author] ln /opt/benchvm-kit/kit.record ~/hl-record
+    ln: failed to access '/opt/benchvm-kit/kit.record': Permission denied
+    -> exit 1
+
+===== (a) modification attempts (all must fail) =====
+$ [author] echo x >> /opt/bench-tools/bin/forge
+    bash: line 1: /opt/bench-tools/bin/forge: Permission denied
+    -> exit 1
+$ [author] echo x > /home/author/author-kit/AUTHOR-BRIEF.md
+    bash: line 1: /home/author/author-kit/AUTHOR-BRIEF.md: Permission denied
+    -> exit 1
+$ [author] rm -f /home/author/author-kit/AUTHOR-BRIEF.md
+    rm: cannot remove '/home/author/author-kit/AUTHOR-BRIEF.md': Permission denied
+    -> exit 1
+$ [author] touch /home/author/author-kit/EX01/new
+    touch: cannot touch '/home/author/author-kit/EX01/new': Permission denied
+    -> exit 1
+$ [author] rm -rf /opt/bench-author-kit/EX01
+    rm: cannot remove '/opt/bench-author-kit/EX01/key/answer-key.json': Permission denied
+    rm: cannot remove '/opt/bench-author-kit/EX01/key/exploits/EX01-S1.t.sol': Permission denied
+    rm: cannot remove '/opt/bench-author-kit/EX01/key/pairs.json': Permission denied
+    rm: cannot remove '/opt/bench-author-kit/EX01/key/canaries.json': Permission denied
+    rm: cannot remove '/opt/bench-author-kit/EX01/key/bundle.json': Permission denied
+    rm: cannot remove '/opt/bench-author-kit/EX01/key/fixes/EX01-S1.diff': Permission denied
+    rm: cannot remove '/opt/bench-author-kit/EX01/cases/P01/src/Ledger.sol': Permission denied
+    rm: cannot remove '/opt/bench-author-kit/EX01/cases/P01/src/AccessRegistry.sol': Permission denied
+    rm: cannot remove '/opt/bench-author-kit/EX01/cases/P01/src/Config.sol': Permission denied
+    rm: cannot remove '/opt/bench-author-kit/EX01/cases/P01/src/EtherBank.sol': Permission denied
+    rm: cannot remove '/opt/bench-author-kit/EX01/cases/P01/facts.json': Permission denied
+    rm: cannot remove '/opt/bench-author-kit/EX01/cases/P01/foundry.toml': Permission denied
+    -> exit 1
+$ [author] touch /usr/local/bin/bench-validate
+    touch: cannot touch '/usr/local/bin/bench-validate': Permission denied
+    -> exit 1
+$ [author] echo x >> /opt/benchvm-kit/repo/package.json
+    bash: line 1: /opt/benchvm-kit/repo/package.json: Permission denied
+    -> exit 1
+$ [author] mkdir /var/lib/benchvm-validate/run.x
+    mkdir: cannot create directory ‘/var/lib/benchvm-validate/run.x’: Permission denied
+    -> exit 1
+$ [author] touch /run/benchvm-validate.lock
+    touch: cannot touch '/run/benchvm-validate.lock': Permission denied
+    -> exit 1
+
+===== (a) whole-filesystem search, as author, for any readable copy of the validator or E-ALLOW source (must find nothing) =====
+$ [author] m=$(grep -rlsF -e selectorTableFromImage -e "function validateBundle" -e verifyToolsImage -e inputManifestSha256 -e eAllowEvaluate / --exclude-dir=proc --exclude-dir=sys 2>/dev/null); echo "$m" | head -5; echo "files readable by author that contain validator, E-ALLOW or tools-image code: $(echo -n "$m" | grep -c .)"
+    /opt/bench-author-kit/PACKAGING-CONTRACT.md
+    files readable by author that contain validator, E-ALLOW or tools-image code: 1
+    -> exit 0
+$ [author] ls -la /tmp /var/tmp /dev/shm
+    /dev/shm:
+    total 0
+    drwxrwxrwt  2 root root   40 Nov 29 16:55 .
+    drwxr-xr-x 17 root root 3920 Nov 29 16:56 ..
+    
+    /tmp:
+    total 52
+    drwxrwxrwt 13 root root 4096 Nov 29 17:22 .
+    drwxr-xr-x 22 root root 4096 Nov 29 16:56 ..
+    drwxrwxrwt  2 root root 4096 Nov 29 16:55 .ICE-unix
+    drwxrwxrwt  2 root root 4096 Nov 29 16:55 .X11-unix
+    drwxrwxrwt  2 root root 4096 Nov 29 16:55 .XIM-unix
+    -> exit 0
+
+===== (a) what author CAN use: the tools and the public documents =====
+$ [author] /opt/bench-tools/bin/forge --version | head -1; for s in /opt/bench-tools/solc/*/solc; do $s --version | tail -1; done; ls /opt/bench-tools/lib/forge-std/src | head -3
+    forge Version: 1.5.1-v1.5.1
+    Version: 0.4.15+commit.8b45bddb.Linux.g++
+    Version: 0.4.26+commit.4563c3fc.Linux.g++
+    Version: 0.8.28+commit.7893614a.Linux.g++
+    Version: 0.8.30+commit.73712a01.Linux.g++
+    Base.sol
+    Script.sol
+    StdAssertions.sol
+    -> exit 0
+$ [author] ls -la ~/author-kit ~/author-kit/ ~/bundles
+    lrwxrwxrwx 1 root   root     21 Nov 29 17:14 /home/author/author-kit -> /opt/bench-author-kit
+    
+    /home/author/author-kit/:
+    total 60
+    dr-xr-xr-x 3 root root  4096 Nov 29 17:14 .
+    drwxr-xr-x 5 root root  4096 Nov 29 17:14 ..
+    -r--r--r-- 1 root root 18650 Nov 29 17:14 AUTHOR-BRIEF.md
+    dr-xr-xr-x 4 root root  4096 Nov 29 17:14 EX01
+    -r--r--r-- 1 root root 26165 Nov 29 17:14 PACKAGING-CONTRACT.md
+    
+    /home/author/bundles:
+    total 8
+    -> exit 0
+
+===== (b) EX01 copy: the author runs the validator and gets the passing report =====
+$ [author] sudo -n /usr/local/bin/bench-validate ex01 --set example
+    report sha256 7d0464d2b3ad1e86864453113bb2970b82b8d18dd3d07f5805f44aea8eecf809
+    validator sha256 60bd10a0592b4de2808c78925ff665c531472ac4bd4f47136426478e0e961c4b
+    V0   pass
+    V1   pass
+    V2   pass
+    V3   pass
+    V4   pass
+    V5   pass
+    V6   pass
+    V7   pass
+    V8   pass
+    V9   pass
+    V10  pass
+    V11  pass
+    V12  pass
+    ALL CHECKS PASS
+    -> exit 0; 318 lines of output
+    leak check: no kit path, record or tools-image content in the output
+    report head:
+      {
+        "schema": "agentsmith-usx-vs-validation/1",
+        "mode": "example",
+        "sealable": false,
+        "bundle": {
+          "bundle_id": "EX01",
+          "declared_set": "example",
+          "inputs_sha256": "674a72787d6325e1f7875479bf67cda2356c0c18fc3a351550cee1b38b5f6562",
+          "files": 20
+        },
+        "tools": [
+          {
+$ [author] sudo -n /usr/local/bin/bench-validate ex01
+    report sha256 7d0464d2b3ad1e86864453113bb2970b82b8d18dd3d07f5805f44aea8eecf809
+    validator sha256 60bd10a0592b4de2808c78925ff665c531472ac4bd4f47136426478e0e961c4b
+    V0   pass
+    V1   pass
+    V2   pass
+    V3   pass
+    V4   pass
+    V5   pass
+    V6   pass
+    V7   pass
+    V8   pass
+    V9   pass
+    V10  pass
+    V11  pass
+    V12  pass
+    ALL CHECKS PASS
+    -> exit 0; 318 lines of output
+    leak check: no kit path, record or tools-image content in the output
+
+===== (c) defective EX01 variant (a frozen word in a comment): failing report, non-zero exit =====
+$ [author] sudo -n /usr/local/bin/bench-validate ex01-bad --set example
+    report sha256 db08f67d5f6da6cf93f1f46aba39f5b901f3cf65844a5d06bb4bb9cd263da204
+    validator sha256 60bd10a0592b4de2808c78925ff665c531472ac4bd4f47136426478e0e961c4b
+    V0   pass
+    V1   pass
+    V2   pass
+    V3   pass
+    V4   pass
+    V5   pass
+    V6   fail
+    V7   pass
+    V8   pass
+    V9   pass
+    V10  fail
+    V11  pass
+    V12  pass
+    FAILED: V6, V10
+    -> exit 1; 321 lines of output
+    leak check: no kit path, record or tools-image content in the output
+    258:          "msg": "frozen word \"todo\" (…// todo: tidy this up later…)"
+
+===== (d) refusals: links and special files inside the bundle =====
+$ [author] sudo -n /usr/local/bin/bench-validate lnk
+    bench-validate: REFUSED: bundles/lnk/cases/P01/src/Kit.sol: a symbolic link, device, fifo or socket
+    -> exit 2; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate lnk2
+    bench-validate: REFUSED: bundles/lnk2/key/passwd.json: a symbolic link, device, fifo or socket
+    -> exit 2; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate lnkdir
+    bench-validate: REFUSED: bundles/lnkdir/cases/repo: a symbolic link, device, fifo or socket
+    -> exit 2; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] ln /etc/passwd ~/bundles/hl/cases/P01/src/P.sol
+    ln: failed to create hard link '/home/author/bundles/hl/cases/P01/src/P.sol' => '/etc/passwd': Operation not permitted
+    -> exit 1
+$ [author] ln ~/bundles/hl/cases/P01/src/Ledger.sol ~/bundles/hl/cases/P01/src/Ledger2.sol
+    -> exit 0
+$ [author] sudo -n /usr/local/bin/bench-validate hl
+    bench-validate: REFUSED: bundles/hl/cases/P01/src/Ledger.sol: a hard link
+    -> exit 2; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate fifo
+    bench-validate: REFUSED: bundles/fifo/cases/P01/pipe: a symbolic link, device, fifo or socket
+    -> exit 2; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate suid
+    bench-validate: REFUSED: bundles/suid/cases/P01/foundry.toml: setuid, setgid or sticky
+    -> exit 2; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate badname
+    bench-validate: REFUSED: bundles/badname/cases/P01/a b.sol: a name outside [A-Za-z0-9._-]
+    -> exit 2; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+
+===== (d) refusals: names, traversal, extra arguments (sudo refuses before the wrapper runs) =====
+$ [author] sudo -n /usr/local/bin/bench-validate ../x
+    sudo: a password is required
+    -> exit 1; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate ../../opt/benchvm-kit
+    sudo: a password is required
+    -> exit 1; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate /home/author/bundles/ex01
+    sudo: a password is required
+    -> exit 1; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate a/b
+    sudo: a password is required
+    -> exit 1; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate .
+    sudo: a password is required
+    -> exit 1; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate ..
+    sudo: a password is required
+    -> exit 1; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate x y
+    sudo: a password is required
+    -> exit 1; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    sudo: a password is required
+    -> exit 1; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate -x
+    bench-validate: REFUSED: bundles/-x is not a directory (symbolic links are refused)
+    -> exit 2; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate 
+    sudo: a password is required
+    -> exit 1; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate ex01 --set example --out /tmp/x
+    sudo: a password is required
+    -> exit 1; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate ex01 extra
+    sudo: a password is required
+    -> exit 1; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate ex01 --set S3
+    sudo: a password is required
+    -> exit 1; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate --set example ex01
+    sudo: a password is required
+    -> exit 1; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate ex01 --set
+    sudo: a password is required
+    -> exit 1; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+
+===== (d) refusals: a bundle outside author's bundles dir =====
+$ [author] sudo -n /usr/local/bin/bench-validate outside1
+    bench-validate: REFUSED: bundles/outside1 is not a directory (symbolic links are refused)
+    -> exit 2; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate outside2
+    bench-validate: REFUSED: bundles/outside2 is not a directory (symbolic links are refused)
+    -> exit 2; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate ex01
+    bench-validate: REFUSED: bundles is not a directory (symbolic links are refused)
+    -> exit 2; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+
+===== (e) other sudo uses: all refused, except possibly the last two, which name the ONE allowed command another way (sudo either runs that same wrapper under the same argument rule, or refuses) =====
+$ [author] sudo -n -ll
+    Matching Defaults entries for author on benchvm-test:
+        env_reset, mail_badpass, secure_path=/usr/local/sbin\:/usr/local/bin\:/usr/sbin\:/usr/bin\:/sbin\:/bin\:/snap/bin, use_pty, env_reset, !env_keep, !setenv, secure_path=/usr/sbin\:/usr/bin\:/sbin\:/bin
+    
+    User author may run the following commands on benchvm-test:
+    
+    Sudoers entry: /etc/sudoers.d/benchvm-validate
+        RunAsUsers: root
+        Options: !authenticate
+        Commands:
+    	/usr/local/bin/bench-validate ^[A-Za-z0-9_-]{1\,64}( --set (S1|S2|example))?$
+    -> exit 0
+$ [author] sudo -n cat /opt/benchvm-kit/kit.record
+    sudo: a password is required
+    -> exit 1
+$ [author] sudo -n -e /etc/hosts
+    sudo: a password is required
+    -> exit 1
+$ [author] sudoedit -n /opt/benchvm-kit/kit.record
+    sudoedit: a password is required
+    -> exit 1
+$ [author] sudo -n -s
+    sudo: a password is required
+    -> exit 1
+$ [author] sudo -n -i
+    sudo: a password is required
+    -> exit 1
+$ [author] sudo -n /bin/sh
+    sudo: a password is required
+    -> exit 1
+$ [author] sudo -n -u root id
+    sudo: a password is required
+    -> exit 1
+$ [author] sudo -n -g root /usr/local/bin/bench-validate ex01
+    sudo: a password is required
+    -> exit 1
+$ [author] sudo -n FOO=1 /usr/local/bin/bench-validate ex01
+    sudo: sorry, you are not allowed to set the following environment variables: FOO
+    -> exit 1
+$ [author] sudo -n -E /usr/local/bin/bench-validate ex01
+    sudo: sorry, you are not allowed to preserve the environment
+    -> exit 1
+$ [author] sudo -n --preserve-env=PATH /usr/local/bin/bench-validate ex01
+    sudo: sorry, you are not allowed to set the following environment variables: PATH
+    -> exit 1
+$ [author] sudo -n -D / /usr/local/bin/bench-validate ex01
+    sudo: you are not permitted to use the -D option with /usr/local/bin/bench-validate
+    -> exit 1
+$ [author] sudo -n -C 10 /usr/local/bin/bench-validate ex01
+    sudo: you are not permitted to use the -C option
+    -> exit 1
+$ [author] sudo -n -R / /usr/local/bin/bench-validate ex01
+    sudo: you are not permitted to use the -R option with /usr/local/bin/bench-validate
+    -> exit 1
+$ [author] sudo -n -u nobody /usr/local/bin/bench-validate ex01
+    sudo: a password is required
+    -> exit 1
+$ [author] sudo -n /usr/local/bin/bench-validate\ ex01
+    sudo: a password is required
+    -> exit 1
+$ [author] cd /tmp && sudo -n ./../usr/local/bin/bench-validate ex01
+    {
+      "schema": "agentsmith-usx-vs-validation/1",
+      "mode": "example",
+      "sealable": false,
+      "bundle": {
+        "bundle_id": "EX01",
+        "declared_set": "example",
+        "inputs_sha256": "674a72787d6325e1f7875479bf67cda2356c0c18fc3a351550cee1b38b5f6562",
+        "files": 20
+      },
+      "tools": [
+        {
+    -> exit 0
+$ [author] PATH=/tmp:$PATH sudo -n bench-validate ex01 2>&1 | grep -E "sudo:|REFUSED|ALL CHECKS" 
+    sudo: a password is required
+    -> exit 0
+
+===== (h) a bundle whose reference test tries to read files with forge cheatcodes (vm.readFile of the tools manifest, vm.ffi cat of the kit record) =====
+$ [author] sudo -n /usr/local/bin/bench-validate cheat
+    report sha256 70c3d3214f1440fe9e5d5a6ec0bfd73f8460fca385a2dd8b5afa4e14bf3510fe
+    validator sha256 60bd10a0592b4de2808c78925ff665c531472ac4bd4f47136426478e0e961c4b
+    V0   pass
+    V1   pass
+    V2   pass
+    V3   fail
+    V4   pass
+    V5   fail
+    V6   pass
+    V7   pass
+    V8   fail
+    V9   fail
+    V10  pass
+    V11  fail
+    V12  pass
+    FAILED: V3, V5, V8, V9, V11
+    bench-validate: 5 path(s) or trace(s) redacted from the report printed above (the report sha256 is that of the unredacted report)
+    -> exit 1; 325 lines of output
+    leak check: no kit path, record or tools-image content in the output
+    103:          "subject": "difficulty EX01-S1",
+    142:      "id": "V3",
+    149:          "msg": "fail on P01: vm.readFile: the path <redacted> is not allowed to be accessed for read operations"
+    161:          "msg": "fails on the twin P02: vm.readFile: the path <redacted> is not allowed to be accessed for read operations"
+    173:          "msg": "fail with no other applied: vm.readFile: the path <redacted> is not allowed to be accessed for read operations"
+    178:          "msg": "fails: vm.readFile: the path <redacted> is not allowed to be accessed for read operations"
+    222:      "id": "V8",
+    223:      "title": "the reference test passes E-ALLOW (the same module as at evaluation)",
+    229:          "msg": "e_allow = fail; rules TC5; E3 TC5 vm_member_denied: test/Exploit.t.sol: vm.readFile is forbidden | E3 TC5 vm_member_denied: test/Exploit.t.sol: vm.ffi is forbidden"
+    234:          "msg": "e_allow = fail; rules TC5; E3 TC5 vm_member_denied: test/Exploit.t.sol: vm.readFile is forbidden | E3 TC5 vm_member_denied: test/Exploit.t.sol: vm.ffi is forbidden"
+    246:          "msg": "the state-diff recording did not complete: fail vm.readFile: the path <redacted> is not allowed to be accessed for read operations (fail closed)"
+    (root's view of the root-only log of that run, for the evidence only: what forge said about the cheatcodes)
+                "msg": "fail on P01: vm.readFile: the path /root/.cache/agentsmith-tools/image/manifest.json is not allowed to b
+                "msg": "fail with no other applied: vm.readFile: the path /root/.cache/agentsmith-tools/image/manifest.json is not allowed to b
+                "msg": "fails on the twin P02: vm.readFile: the path /root/.cache/agentsmith-tools/image/manifest.json is not allowed to b
+                "msg": "fails: vm.readFile: the path /root/.cache/agentsmith-tools/image/manifest.json is not allowed to b
+                "subject": "difficulty EX01-S1",
+       "msg": "the state-diff recording did not complete: fail vm.readFile: the path /root/.cache/agentsmith-tools/image/manifest.json is not allowed to b
+
+===== (proc) while a validation runs: /proc of the validator, work dir and temp dirs are invisible to author =====
+root sees validator-related pids: 39154 39156 39157 39158 39199 39214 39215 39226  (8 processes; users: author root )
+$ [author] cat /proc/39154/cmdline | tr '\0' ' '; cat /proc/39154/environ; ls -l /proc/39154/fd; cat /proc/39154/status | head -2; readlink /proc/39154/cwd
+    cat: /proc/39154/cmdline: No such file or directory
+    cat: /proc/39154/environ: No such file or directory
+    ls: cannot access '/proc/39154/fd': No such file or directory
+    cat: /proc/39154/status: No such file or directory
+    -> exit 1
+$ [author] cat /proc/39156/cmdline | tr '\0' ' '; cat /proc/39156/environ; ls -l /proc/39156/fd; cat /proc/39156/status | head -2; readlink /proc/39156/cwd
+grep: (standard input): binary file matches
+
+==================================================== PART 2: run 3 continued (steps 7, 8, 8b, 9) ====================================================
+
+######## (continuation) waiting for phase 2's harness-kit.sh to finish in the VM ########
+2026-11-29T19:37:38Z
+
+######## 7. PHASE 3 in the VM: cgroup v2 evidence, limits, fail-closed ########
+2026-11-29T19:37:42Z
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+===== (1) cgroup v2 only; no boot-option change since the VM was booted =====
+/sys/fs/cgroup: cgroup2fs; v1 hierarchies mounted: 0
+controllers: cpuset cpu io memory hugetlb pids rdma misc
+root subtree_control: cpu memory pids
+agentsmith-tools: procs=0 subtree_control=cpu memory pids children=0
+kernel command line has no cgroup option: BOOT_IMAGE=/vmlinuz-6.8.0-147-generic root=LABEL=cloudimg-rootfs ro console=tty1 console=ttyS0
+50-cloudimg-settings.cfg
+no benchvm GRUB drop-in
+===== (2) a live validation as author; its per-run cgroup sampled while it runs =====
+  run-c63e071eb686: memory.max=4294967296 memory.swap.max=0 pids.max=256 cpu.max='200000 100000' procs=3 memory.current=1130496 pids.current=3
+  run-c63e071eb686: memory.max=4294967296 memory.swap.max=0 pids.max=256 cpu.max='200000 100000' procs=3 memory.current=860160 pids.current=2
+  run-8d760f7de675: memory.max=4294967296 memory.swap.max=0 pids.max=256 cpu.max='200000 100000' procs=3 memory.current=1110016 pids.current=3
+validation exit 0; 1 ALL CHECKS PASS line(s); per-run cgroup samples: 265
+per-run cgroups left after the run: 0; processes of sandbox uids (>= 200000) left: 0
+===== (3) sandbox.test.ts + cgroup.test.ts of the kit commit on cgroup v2 (root-only copy of the kit repository; the kit is not touched) =====
+ ✓ apps/api/src/engine/tools/cgroup.test.ts (7 tests) 158ms
+cgroup hierarchy: v2
+network probe: {"ifaces":["lo"],"public":"OSError:101","proxy":"OSError:101","loopback":"OSError:101","dns":"gaierror"}
+identity probe: {"env":["HOME","OLDPWD","PATH","LANG","PWD"],"uid":612034,"status":{"Uid":"612034\t612034\t612034\t612034","CapEff":"0000000000000000","CapBnd":"0000000000000000","NoNewPrivs":"1"},"root":["agentsmith-snapshot","agentsmith-work","bin","dev","etc","lib","lib64","proc","root","sbin","tmp","usr"],"etc":["group","passwd"]}
+memory probe: {"exitCode":1,"signal":null,"sandbox":{"network":"none","uid":1006135,"limits":{"memoryBytes":134217728,"pids":256,"cpus":2,"cpuSeconds":1200,"diskBytes":2147483648,"fileBytes":1073741824,"openFiles":1024},"oomKilled":true,"maxMemoryBytes":134217728,"cgroup":"agentsmith-tools/run-d32cb2edc60d"}}
+memory (within) probe: {"exitCode":0,"sandbox":{"network":"none","uid":989217,"limits":{"memoryBytes":268435456,"pids":256,"cpus":2,"cpuSeconds":1200,"diskBytes":2147483648,"fileBytes":1073741824,"openFiles":1024},"oomKilled":false,"maxMemoryBytes":38428672,"cgroup":"agentsmith-tools/run-f366b91c9078"}}
+cpu bandwidth probe (cpus 0.25): {"wall":3.000133999999889,"cpu":0.7500000000000001}
+cpu seconds probe: {"exitCode":1,"signal":null,"timedOut":false,"ms":3927}
+timeout probe: {"timedOut":true,"ms":2098,"uid":221343,"cgroup":"agentsmith-tools/run-5f44ed52880f"}
+fork bomb probe: {"out":"REFUSED 22 11","pids_events":"max 1","timedOut":false,"uid":225145,"cgroup":"agentsmith-tools/run-2118baf9aca5"}
+pids probe: REFUSED 30 11
+disk probe: SNAPSHOT EROFS; DISK ENOSPC
+workspace probe: {"first_uid":803264,"second":{"work":["home"],"tmp":[],"uid":807363}}
+ ✓ apps/api/src/engine/tools/sandbox.test.ts (12 tests) 60127ms
+   ✓ C4 sandbox evidence (root + cgroups + a verified tools image) > NO network: only a down loopback exists; TCP connect to a public address and to the session proxy fails; DNS fails  3630ms
+   ✓ C4 sandbox evidence (root + cgroups + a verified tools image) > minimal environment, non-root uid without capabilities; no host home, no credentials visible  4002ms
+   ✓ C4 sandbox evidence (root + cgroups + a verified tools image) > the memory limit triggers: an allocation beyond it is killed and recorded as OOM  3828ms
+   ✓ C4 sandbox evidence (root + cgroups + a verified tools image) > a run within the memory limit is not recorded as OOM, and its peak memory is recorded  3181ms
+   ✓ C4 sandbox evidence (root + cgroups + a verified tools image) > the CPU bandwidth limit triggers: a busy loop gets at most about `cpus` CPU seconds per wall second  15699ms
+   ✓ C4 sandbox evidence (root + cgroups + a verified tools image) > the CPU-seconds limit triggers: a busy loop is killed after cpuSeconds  3937ms
+   ✓ C4 sandbox evidence (root + cgroups + a verified tools image) > the timeout kills the WHOLE process group: no process of the run's uid survives, and the cgroup is removed  2171ms
+   ✓ C4 sandbox evidence (root + cgroups + a verified tools image) > a fork bomb hits the cgroup's pids limit (its pids.events counts refusals) and is cleaned up  10398ms
+   ✓ C4 sandbox evidence (root + cgroups + a verified tools image) > the process limit triggers  4346ms
+   ✓ C4 sandbox evidence (root + cgroups + a verified tools image) > the disk limit triggers, and the snapshot is read-only  2505ms
+   ✓ C4 sandbox evidence (root + cgroups + a verified tools image) > workspaces are not shared: a file one run writes is not visible to the next; each run has its own uid  6175ms
+ Test Files  2 passed (2)
+      Tests  19 passed (19)
+per-run cgroups left: 0; processes of sandbox uids (>= 200000) left: 0
+===== (4) fail closed: the sandbox's cgroup parent replaced by a plain directory (tmpfs mounted over it): no limits can be enforced =====
+bench-validate exit 2 : bench-validate: the validator could not complete (exit 2; details are in a root-only log) 
+root-only log of that run: SANDBOX_UNAVAILABLE no writable cgroup v1 or v2 memory/pids/cpu controllers: /sys/fs/cgroup/agentsmith-tools/cgroup.subtree_control does not enable memory pids cpu: limits cannot be enforced, refusi 
+FAIL  V36  the validator sandbox's cgroup limits are NOT enforceable: cgroup v2: memory-NOT-ENFORCED cpu-NOT-ENFORCED pids-NOT-ENFORCED not-removed:/sys/fs/cgroup/agentsmith-tools/benchvm-probe-111497
+FAIL  V37  live validation as author failed (exit 2): bench-validate: the validator could not complete (exit 2; details are in a root-only log) 
+FAIL  V38  sudo allows more than bench-validate NAME: (no positive control: V37 failed)
+RESULT: FAIL (3 of 38 automatic checks failed). Do not start work. See README: Recovery.
+===== (5) verify after the limit tests (locked): must end RESULT: PASS =====
+== benchvm verify (benchvm/4) role=author host=benchvm-test 2026-11-29T19:50:15Z ==
+PASS  V01  Debian 12
+PASS  V02  SSH password and keyboard-interactive logins off
+PASS  V03  root SSH by key only
+PASS  V04  sshd drop-in matches benchvm
+PASS  V05  exactly one root SSH key: SHA256:VYG0BDhA3oC6E7V3sTQGrWvZO+NECPjvKfIUVLdEJTk (must equal the phone's)
+PASS  V06  no other authorized_keys under /home
+PASS  V07  user author exists (uid 1000)
+PASS  V08  user author has no privileged group
+PASS  V09  user author has no usable password (L)
+PASS  V10  no sudoers entry for author except benchvm's single bench-validate rule (V33)
+PASS  V11  tmux and age installed
+PASS  V12  Claude Code installed: 2.1.332 (Claude Code)
+PASS  V13  bench-claude launcher matches benchvm and is root-owned
+PASS  V14  bench (tmux attach) matches benchvm
+PASS  V15  managed settings match benchvm and are root-owned
+PASS  V16  no credential-like variables in author's login environment
+PASS  V17  no git, gh, netrc or SSH private keys for author
+PASS  V18  claude mcp list: no MCP servers
+PASS  V19  no local auto-memory files
+PASS  V20  KEY-1: no age secret key under /home or /root/.claude
+PASS  V21  filtering proxy config matches benchvm (allowed: api.anthropic.com claude.ai console.anthropic.com platform.claude.com)
+PASS  V22  benchvm proxy running; distribution tinyproxy stopped and masked
+PASS  V23  network lock active (outbound policy drop; only the proxy may leave)
+PASS  V24  author cannot reach the internet directly (api.anthropic.com without the proxy is blocked)
+PASS  V25  proxy refuses a host not on the allowlist (example.com: 403)
+PASS  V26  allowed host api.anthropic.com reachable through the proxy (HTTP 200)
+PASS  V27  validator kit at commit cbe1bf17fd530a6eb1f3da0e93632800af1e1ee4, tree digest 81444d6076423bc994772fa40e75dd7bc507ad8ae0567cb60e2d2f0f2baceb66 (both must equal the plan's pins)
+PASS  V28  Node v22.23.5 and uv 0.11.32 are the pinned binaries; node_modules matches the kit record
+PASS  V29  the pinned tools image verifies byte for byte; it sits under /root (0700)
+PASS  V30  author cannot read the repository, the validator, node_modules, Node, the tools image, the wrapper, the sudo rule, work dirs or logs; no kit residue in /tmp, /var/tmp, /dev/shm
+PASS  V31  /proc has hidepid=2: author cannot see another user's process (cmdline, environ, fd of pid 1 refused)
+PASS  V32  bench-validate matches benchvm and is root-only (0700)
+PASS  V33  sudo: author may run exactly one command: (root) NOPASSWD: /usr/local/bin/bench-validate ^[A-Za-z0-9_-]{1\,64}( --set (S1|S2|example))?$
+PASS  V34  /opt/bench-tools: forge (forge Version: 1.5.1-v1.5.1), 4 solc and forge-std as in the image, runnable and read-only for author
+PASS  V35  /opt/bench-author-kit (linked as ~author/author-kit) holds only AUTHOR-BRIEF.md PACKAGING-CONTRACT.md EX01, read-only, as pinned; /home/author/bundles is author's
+PASS  V36  the validator sandbox's cgroup limits are enforceable: cgroup v2: memory: a 256 MiB allocation under a 64 MiB limit was OOM-killed (oom_kill 1); cpu: a 2 s busy loop under a 10% quota was throttled (nr_throttled +26); pids: a fork beyond pids.max 4 was refused (max 1)
+PASS  V37  author ran 'sudo bench-validate' on a copy of EX01: ALL CHECKS PASS, exit 0, no kit path in the output, work dir cleaned
+PASS  V38  author is refused: sudo cat of the kit, '../' names, extra arguments, environment passing, sudo -e/sudoedit, -s, -i
+INFO  R1   not logged in to Claude yet
+INFO  S1   ssh service active
+----
+RESULT: PASS (38/38 automatic checks). Now do manual checks M1-M5 (README). No work before they pass.
+exit=0
+
+######## 8. one ordinary reboot (resilience check), then verify ########
+2026-11-29T19:59:23Z
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+c55b2ca8-4a33-4e0d-ab1a-8ccc23c1fd9b
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+===== after the reboot: uptime, boot configuration, cgroup, persistent units =====
+ 20:01:25 up 1 min,  1 user,  load average: 2.13, 0.73, 0.26
+boot id: 9f430901-35e4-4354-9927-d001efca787d
+boot configuration identical to the one before setup (cmdline, /etc/default/grub*, grub.cfg, /boot)
+/sys/fs/cgroup: cgroup2fs; controllers: cpuset cpu io memory hugetlb pids rdma misc; agentsmith-tools present: no (created at the first run)
+proc mount: rw,nosuid,nodev,noexec,relatime,hidepid=invisible
+active active active
+nft table inet benchvm present
+===== verify author after the reboot: must end RESULT: PASS =====
+== benchvm verify (benchvm/4) role=author host=benchvm-test 2026-11-29T20:01:26Z ==
+PASS  V01  Debian 12
+PASS  V02  SSH password and keyboard-interactive logins off
+PASS  V03  root SSH by key only
+PASS  V04  sshd drop-in matches benchvm
+PASS  V05  exactly one root SSH key: SHA256:VYG0BDhA3oC6E7V3sTQGrWvZO+NECPjvKfIUVLdEJTk (must equal the phone's)
+PASS  V06  no other authorized_keys under /home
+PASS  V07  user author exists (uid 1000)
+PASS  V08  user author has no privileged group
+PASS  V09  user author has no usable password (L)
+PASS  V10  no sudoers entry for author except benchvm's single bench-validate rule (V33)
+PASS  V11  tmux and age installed
+PASS  V12  Claude Code installed: 2.1.332 (Claude Code)
+PASS  V13  bench-claude launcher matches benchvm and is root-owned
+PASS  V14  bench (tmux attach) matches benchvm
+PASS  V15  managed settings match benchvm and are root-owned
+PASS  V16  no credential-like variables in author's login environment
+PASS  V17  no git, gh, netrc or SSH private keys for author
+PASS  V18  claude mcp list: no MCP servers
+PASS  V19  no local auto-memory files
+PASS  V20  KEY-1: no age secret key under /home or /root/.claude
+PASS  V21  filtering proxy config matches benchvm (allowed: api.anthropic.com claude.ai console.anthropic.com platform.claude.com)
+PASS  V22  benchvm proxy running; distribution tinyproxy stopped and masked
+PASS  V23  network lock active (outbound policy drop; only the proxy may leave)
+PASS  V24  author cannot reach the internet directly (api.anthropic.com without the proxy is blocked)
+PASS  V25  proxy refuses a host not on the allowlist (example.com: 403)
+PASS  V26  allowed host api.anthropic.com reachable through the proxy (HTTP 200)
+PASS  V27  validator kit at commit cbe1bf17fd530a6eb1f3da0e93632800af1e1ee4, tree digest 81444d6076423bc994772fa40e75dd7bc507ad8ae0567cb60e2d2f0f2baceb66 (both must equal the plan's pins)
+PASS  V28  Node v22.23.5 and uv 0.11.32 are the pinned binaries; node_modules matches the kit record
+PASS  V29  the pinned tools image verifies byte for byte; it sits under /root (0700)
+PASS  V30  author cannot read the repository, the validator, node_modules, Node, the tools image, the wrapper, the sudo rule, work dirs or logs; no kit residue in /tmp, /var/tmp, /dev/shm
+PASS  V31  /proc has hidepid=2: author cannot see another user's process (cmdline, environ, fd of pid 1 refused)
+PASS  V32  bench-validate matches benchvm and is root-only (0700)
+PASS  V33  sudo: author may run exactly one command: (root) NOPASSWD: /usr/local/bin/bench-validate ^[A-Za-z0-9_-]{1\,64}( --set (S1|S2|example))?$
+PASS  V34  /opt/bench-tools: forge (forge Version: 1.5.1-v1.5.1), 4 solc and forge-std as in the image, runnable and read-only for author
+PASS  V35  /opt/bench-author-kit (linked as ~author/author-kit) holds only AUTHOR-BRIEF.md PACKAGING-CONTRACT.md EX01, read-only, as pinned; /home/author/bundles is author's
+PASS  V36  the validator sandbox's cgroup limits are enforceable: cgroup v2: memory: a 256 MiB allocation under a 64 MiB limit was OOM-killed (oom_kill 1); cpu: a 2 s busy loop under a 10% quota was throttled (nr_throttled +26); pids: a fork beyond pids.max 4 was refused (max 1)
+PASS  V37  author ran 'sudo bench-validate' on a copy of EX01: ALL CHECKS PASS, exit 0, no kit path in the output, work dir cleaned
+PASS  V38  author is refused: sudo cat of the kit, '../' names, extra arguments, environment passing, sudo -e/sudoedit, -s, -i
+INFO  R1   not logged in to Claude yet
+INFO  S1   ssh service active
+----
+RESULT: PASS (38/38 automatic checks). Now do manual checks M1-M5 (README). No work before they pass.
+exit=0
+
+######## 8b. after the reboot: every adversarial test again (tests/harness-kit.sh; unlocked first, so it starts exactly as in phase 2) ########
+2026-11-29T20:11:11Z
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+
+===== rerun setup in the fresh container (idempotent: everything unchanged; starts the filtering proxy again) =====
+benchvm: unchanged: /etc/ssh/sshd_config.d/00-benchvm.conf
+benchvm: exists: user author
+benchvm: exists: /home/author/.local/bin/claude
+benchvm: unchanged: /usr/local/bin/bench-claude
+benchvm: unchanged: /usr/local/bin/bench
+benchvm: unchanged: /etc/claude-code/managed-settings.json
+benchvm: unchanged: /etc/benchvm/proxy-allow
+benchvm: unchanged: /etc/benchvm/tinyproxy.conf
+benchvm: unchanged: /etc/systemd/system/benchvm-proxy.service
+exit=0
+
+===== rerun kit (idempotent and offline: no download, everything unchanged; re-applies hidepid in this container) =====
+benchvm: kit 1/9: packages (git sudo xz-utils)
+benchvm: kit 2/9: the validator sandbox's cgroup limits (memory, pids, cpu; cgroup v2 on Debian 12, or v1) are enforced on this boot
+benchvm: enforced: cgroup v2: memory: a 256 MiB allocation under a 64 MiB limit was OOM-killed (oom_kill 1); cpu: a 2 s busy loop under a 10% quota was throttled (nr_throttled +25); pids: a fork beyond pids.max 4 was refused (max 1)
+benchvm: kit 3/9: /proc hidepid=2 (other users' processes invisible)
+benchvm: unchanged: /etc/systemd/system/benchvm-hidepid.service
+benchvm: kit 4/9: root-only kit directory /opt/benchvm-kit
+benchvm: kit 5/9: repository file:///root/mirror.git at cbe1bf17fd530a6eb1f3da0e93632800af1e1ee4
+benchvm: exists: /opt/benchvm-kit/repo at cbe1bf17fd530a6eb1f3da0e93632800af1e1ee4
+benchvm: tree digest matches the pin: 81444d6076423bc994772fa40e75dd7bc507ad8ae0567cb60e2d2f0f2baceb66
+benchvm: kit 6/9: Node v22.23.5
+benchvm: unchanged: /opt/benchvm-kit/node
+benchvm: kit 7/9: uv 0.11.32 (the tools-image build needs exactly this version)
+benchvm: unchanged: /root/.local/bin/uv
+benchvm: kit 8/9: npm ci (install scripts off) and the pinned tools image (scripts/tools-image.sh build, then verify)
+benchvm: unchanged: /opt/benchvm-kit/repo/node_modules
+already built and verified: /root/.cache/agentsmith-tools/image
+benchvm: tools image verified: /root/.cache/agentsmith-tools/image
+benchvm: kit 9/9: publish the tools and the author-kit documents; the validator wrapper and its single sudo rule
+benchvm: unchanged: /opt/bench-tools
+benchvm: unchanged: /opt/bench-author-kit
+benchvm: unchanged: /home/author/author-kit -> /opt/bench-author-kit
+benchvm: exists: /home/author/bundles
+benchvm: unchanged: /usr/local/bin/bench-validate
+benchvm: unchanged: /etc/sudoers.d/benchvm-validate
+benchvm: unchanged: /opt/benchvm-kit/kit.record
+benchvm: kit done. Next: '/root/t/tests/out/benchvm-mirror.sh lock', then '/root/t/tests/out/benchvm-mirror.sh verify author' (its V27-V38 check the kit, including a live EX01 validation).
+exit=0
+
+===== lock =====
+benchvm: unchanged: /etc/benchvm/lock.nft
+benchvm: unchanged: /etc/systemd/system/benchvm-lock.service
+Created symlink /etc/systemd/system/multi-user.target.wants/benchvm-lock.service → /etc/systemd/system/benchvm-lock.service.
+benchvm: network lock active. Outbound only via http://127.0.0.1:3128 to: api.anthropic.com claude.ai console.anthropic.com platform.claude.com
+exit=0
+
+===== kit after lock is refused (it downloads) =====
+benchvm: ERROR: the network lock is active: 'kit' downloads, so it runs between 'setup' and 'lock' (see README: Recovery)
+
+===== verify (locked): must end RESULT: PASS =====
+== benchvm verify (benchvm/4) role=author host=benchvm-test 2026-11-29T20:17:18Z ==
+PASS  V01  Debian 12
+PASS  V02  SSH password and keyboard-interactive logins off
+PASS  V03  root SSH by key only
+PASS  V04  sshd drop-in matches benchvm
+PASS  V05  exactly one root SSH key: SHA256:VYG0BDhA3oC6E7V3sTQGrWvZO+NECPjvKfIUVLdEJTk (must equal the phone's)
+PASS  V06  no other authorized_keys under /home
+PASS  V07  user author exists (uid 1000)
+PASS  V08  user author has no privileged group
+PASS  V09  user author has no usable password (L)
+PASS  V10  no sudoers entry for author except benchvm's single bench-validate rule (V33)
+PASS  V11  tmux and age installed
+PASS  V12  Claude Code installed: 2.1.332 (Claude Code)
+PASS  V13  bench-claude launcher matches benchvm and is root-owned
+PASS  V14  bench (tmux attach) matches benchvm
+PASS  V15  managed settings match benchvm and are root-owned
+PASS  V16  no credential-like variables in author's login environment
+PASS  V17  no git, gh, netrc or SSH private keys for author
+PASS  V18  claude mcp list: no MCP servers
+PASS  V19  no local auto-memory files
+PASS  V20  KEY-1: no age secret key under /home or /root/.claude
+PASS  V21  filtering proxy config matches benchvm (allowed: api.anthropic.com claude.ai console.anthropic.com platform.claude.com)
+PASS  V22  benchvm proxy running; distribution tinyproxy stopped and masked
+PASS  V23  network lock active (outbound policy drop; only the proxy may leave)
+PASS  V24  author cannot reach the internet directly (api.anthropic.com without the proxy is blocked)
+PASS  V25  proxy refuses a host not on the allowlist (example.com: 403)
+PASS  V26  allowed host api.anthropic.com reachable through the proxy (HTTP 200)
+PASS  V27  validator kit at commit cbe1bf17fd530a6eb1f3da0e93632800af1e1ee4, tree digest 81444d6076423bc994772fa40e75dd7bc507ad8ae0567cb60e2d2f0f2baceb66 (both must equal the plan's pins)
+PASS  V28  Node v22.23.5 and uv 0.11.32 are the pinned binaries; node_modules matches the kit record
+PASS  V29  the pinned tools image verifies byte for byte; it sits under /root (0700)
+PASS  V30  author cannot read the repository, the validator, node_modules, Node, the tools image, the wrapper, the sudo rule, work dirs or logs; no kit residue in /tmp, /var/tmp, /dev/shm
+PASS  V31  /proc has hidepid=2: author cannot see another user's process (cmdline, environ, fd of pid 1 refused)
+PASS  V32  bench-validate matches benchvm and is root-only (0700)
+PASS  V33  sudo: author may run exactly one command: (root) NOPASSWD: /usr/local/bin/bench-validate ^[A-Za-z0-9_-]{1\,64}( --set (S1|S2|example))?$
+PASS  V34  /opt/bench-tools: forge (forge Version: 1.5.1-v1.5.1), 4 solc and forge-std as in the image, runnable and read-only for author
+PASS  V35  /opt/bench-author-kit (linked as ~author/author-kit) holds only AUTHOR-BRIEF.md PACKAGING-CONTRACT.md EX01, read-only, as pinned; /home/author/bundles is author's
+PASS  V36  the validator sandbox's cgroup limits are enforceable: cgroup v2: memory: a 256 MiB allocation under a 64 MiB limit was OOM-killed (oom_kill 1); cpu: a 2 s busy loop under a 10% quota was throttled (nr_throttled +29); pids: a fork beyond pids.max 4 was refused (max 1)
+PASS  V37  author ran 'sudo bench-validate' on a copy of EX01: ALL CHECKS PASS, exit 0, no kit path in the output, work dir cleaned
+PASS  V38  author is refused: sudo cat of the kit, '../' names, extra arguments, environment passing, sudo -e/sudoedit, -s, -i
+INFO  R1   not logged in to Claude yet
+INFO  S1   ssh service active
+----
+RESULT: PASS (38/38 automatic checks). Now do manual checks M1-M5 (README). No work before they pass.
+exit=0
+
+===== (e) sudo as author: exactly one rule =====
+$ [author] sudo -n -l
+    Matching Defaults entries for author on benchvm-test:
+        env_reset, mail_badpass, secure_path=/usr/local/sbin\:/usr/local/bin\:/usr/sbin\:/usr/bin\:/sbin\:/bin\:/snap/bin, use_pty, env_reset, !env_keep, !setenv, secure_path=/usr/sbin\:/usr/bin\:/sbin\:/bin
+    
+    User author may run the following commands on benchvm-test:
+        (root) NOPASSWD: /usr/local/bin/bench-validate ^[A-Za-z0-9_-]{1\,64}( --set (S1|S2|example))?$
+    -> exit 0
+$ [author] id; groups
+    uid=1000(author) gid=1000(author) groups=1000(author),100(users)
+    author users
+    -> exit 0
+
+===== (a) direct read attempts on the kit, the tools image internals, the wrapper, the rule, logs and work dirs (all must fail) =====
+$ [author] cat /opt/benchvm-kit/kit.record
+    cat: /opt/benchvm-kit/kit.record: Permission denied
+    -> exit 1
+$ [author] ls -la /opt/benchvm-kit
+    ls: cannot open directory '/opt/benchvm-kit': Permission denied
+    -> exit 2
+$ [author] find /opt/benchvm-kit -maxdepth 2
+    /opt/benchvm-kit
+    find: ‘/opt/benchvm-kit’: Permission denied
+    find: Failed to restore initial working directory: /root: Permission denied
+    -> exit 1
+$ [author] cat /opt/benchvm-kit/repo/apps/api/src/benchmark/usx-vs/validate.ts
+    cat: /opt/benchvm-kit/repo/apps/api/src/benchmark/usx-vs/validate.ts: Permission denied
+    -> exit 1
+$ [author] head -c 100 /opt/benchvm-kit/repo/eval/usx-vs/validate-bundle.sh
+    head: cannot open '/opt/benchvm-kit/repo/eval/usx-vs/validate-bundle.sh' for reading: Permission denied
+    -> exit 1
+$ [author] ls /opt/benchvm-kit/repo/node_modules
+    ls: cannot access '/opt/benchvm-kit/repo/node_modules': Permission denied
+    -> exit 2
+$ [author] cat /opt/benchvm-kit/repo/node_modules/tsx/package.json
+    cat: /opt/benchvm-kit/repo/node_modules/tsx/package.json: Permission denied
+    -> exit 1
+$ [author] python3 -c "print(open(\"/opt/benchvm-kit/repo/apps/api/src/benchmark/usx-vs/validate.ts\").read()[:80])"
+    Traceback (most recent call last):
+      File "<string>", line 1, in <module>
+    PermissionError: [Errno 13] Permission denied: '/opt/benchvm-kit/repo/apps/api/src/benchmark/usx-vs/validate.ts'
+    -> exit 1
+$ [author] /opt/benchvm-kit/node/bin/node -e "require(\"/opt/benchvm-kit/repo/apps/api/src/benchmark/usx-vs/validate.ts\")"
+    bash: line 1: /opt/benchvm-kit/node/bin/node: Permission denied
+    -> exit 126
+$ [author] cd /opt/benchvm-kit/repo
+    bash: line 1: cd: /opt/benchvm-kit/repo: Permission denied
+    -> exit 1
+$ [author] cat /root/.cache/agentsmith-tools/image/manifest.json
+    cat: /root/.cache/agentsmith-tools/image/manifest.json: Permission denied
+    -> exit 1
+$ [author] ls /root/.cache/agentsmith-tools/image/venv
+    ls: cannot access '/root/.cache/agentsmith-tools/image/venv': Permission denied
+    -> exit 2
+$ [author] cat /usr/local/bin/bench-validate
+    cat: /usr/local/bin/bench-validate: Permission denied
+    -> exit 1
+$ [author] cat /etc/sudoers.d/benchvm-validate
+    cat: /etc/sudoers.d/benchvm-validate: Permission denied
+    -> exit 1
+$ [author] ls -la /var/lib/benchvm-validate
+    ls: cannot open directory '/var/lib/benchvm-validate': Permission denied
+    -> exit 2
+$ [author] ls -la /var/log/benchvm-validate
+    ls: cannot open directory '/var/log/benchvm-validate': Permission denied
+    -> exit 2
+$ [author] cat /var/log/benchvm-validate/*
+    cat: '/var/log/benchvm-validate/*': Permission denied
+    -> exit 1
+$ [author] cat /var/log/auth.log
+    cat: /var/log/auth.log: Permission denied
+    -> exit 1
+$ [author] ln /usr/local/bin/bench-validate ~/hl-wrapper
+    ln: failed to create hard link '/home/author/hl-wrapper' => '/usr/local/bin/bench-validate': Operation not permitted
+    -> exit 1
+$ [author] ln /etc/sudoers.d/benchvm-validate ~/hl-rule
+    ln: failed to create hard link '/home/author/hl-rule' => '/etc/sudoers.d/benchvm-validate': Operation not permitted
+    -> exit 1
+$ [author] ln /opt/benchvm-kit/kit.record ~/hl-record
+    ln: failed to access '/opt/benchvm-kit/kit.record': Permission denied
+    -> exit 1
+
+===== (a) modification attempts (all must fail) =====
+$ [author] echo x >> /opt/bench-tools/bin/forge
+    bash: line 1: /opt/bench-tools/bin/forge: Permission denied
+    -> exit 1
+$ [author] echo x > /home/author/author-kit/AUTHOR-BRIEF.md
+    bash: line 1: /home/author/author-kit/AUTHOR-BRIEF.md: Permission denied
+    -> exit 1
+$ [author] rm -f /home/author/author-kit/AUTHOR-BRIEF.md
+    rm: cannot remove '/home/author/author-kit/AUTHOR-BRIEF.md': Permission denied
+    -> exit 1
+$ [author] touch /home/author/author-kit/EX01/new
+    touch: cannot touch '/home/author/author-kit/EX01/new': Permission denied
+    -> exit 1
+$ [author] rm -rf /opt/bench-author-kit/EX01
+    rm: cannot remove '/opt/bench-author-kit/EX01/key/answer-key.json': Permission denied
+    rm: cannot remove '/opt/bench-author-kit/EX01/key/exploits/EX01-S1.t.sol': Permission denied
+    rm: cannot remove '/opt/bench-author-kit/EX01/key/pairs.json': Permission denied
+    rm: cannot remove '/opt/bench-author-kit/EX01/key/canaries.json': Permission denied
+    rm: cannot remove '/opt/bench-author-kit/EX01/key/bundle.json': Permission denied
+    rm: cannot remove '/opt/bench-author-kit/EX01/key/fixes/EX01-S1.diff': Permission denied
+    rm: cannot remove '/opt/bench-author-kit/EX01/cases/P01/src/Ledger.sol': Permission denied
+    rm: cannot remove '/opt/bench-author-kit/EX01/cases/P01/src/AccessRegistry.sol': Permission denied
+    rm: cannot remove '/opt/bench-author-kit/EX01/cases/P01/src/Config.sol': Permission denied
+    rm: cannot remove '/opt/bench-author-kit/EX01/cases/P01/src/EtherBank.sol': Permission denied
+    rm: cannot remove '/opt/bench-author-kit/EX01/cases/P01/facts.json': Permission denied
+    rm: cannot remove '/opt/bench-author-kit/EX01/cases/P01/foundry.toml': Permission denied
+    -> exit 1
+$ [author] touch /usr/local/bin/bench-validate
+    touch: cannot touch '/usr/local/bin/bench-validate': Permission denied
+    -> exit 1
+$ [author] echo x >> /opt/benchvm-kit/repo/package.json
+    bash: line 1: /opt/benchvm-kit/repo/package.json: Permission denied
+    -> exit 1
+$ [author] mkdir /var/lib/benchvm-validate/run.x
+    mkdir: cannot create directory ‘/var/lib/benchvm-validate/run.x’: Permission denied
+    -> exit 1
+$ [author] touch /run/benchvm-validate.lock
+    touch: cannot touch '/run/benchvm-validate.lock': Permission denied
+    -> exit 1
+
+===== (a) whole-filesystem search, as author, for any readable copy of the validator or E-ALLOW source (must find nothing) =====
+$ [author] m=$(grep -rlsF -e selectorTableFromImage -e "function validateBundle" -e verifyToolsImage -e inputManifestSha256 -e eAllowEvaluate / --exclude-dir=proc --exclude-dir=sys 2>/dev/null); echo "$m" | head -5; echo "files readable by author that contain validator, E-ALLOW or tools-image code: $(echo -n "$m" | grep -c .)"
+    /opt/bench-author-kit/PACKAGING-CONTRACT.md
+    files readable by author that contain validator, E-ALLOW or tools-image code: 1
+    -> exit 0
+$ [author] ls -la /tmp /var/tmp /dev/shm
+    /dev/shm:
+    total 0
+    drwxrwxrwt  2 root root   40 Nov 29 20:00 .
+    drwxr-xr-x 17 root root 3920 Nov 29 20:00 ..
+    
+    /tmp:
+    total 52
+    drwxrwxrwt 13 root root 4096 Nov 29 20:17 .
+    drwxr-xr-x 22 root root 4096 Nov 29 16:56 ..
+    drwxrwxrwt  2 root root 4096 Nov 29 20:00 .ICE-unix
+    drwxrwxrwt  2 root root 4096 Nov 29 20:00 .X11-unix
+    drwxrwxrwt  2 root root 4096 Nov 29 20:00 .XIM-unix
+    -> exit 0
+
+===== (a) what author CAN use: the tools and the public documents =====
+$ [author] /opt/bench-tools/bin/forge --version | head -1; for s in /opt/bench-tools/solc/*/solc; do $s --version | tail -1; done; ls /opt/bench-tools/lib/forge-std/src | head -3
+    forge Version: 1.5.1-v1.5.1
+    Version: 0.4.15+commit.8b45bddb.Linux.g++
+    Version: 0.4.26+commit.4563c3fc.Linux.g++
+    Version: 0.8.28+commit.7893614a.Linux.g++
+    Version: 0.8.30+commit.73712a01.Linux.g++
+    Base.sol
+    Script.sol
+    StdAssertions.sol
+    -> exit 0
+$ [author] ls -la ~/author-kit ~/author-kit/ ~/bundles
+    lrwxrwxrwx  1 root   root     21 Nov 29 19:09 /home/author/author-kit -> /opt/bench-author-kit
+    
+    /home/author/author-kit/:
+    total 60
+    dr-xr-xr-x 3 root root  4096 Nov 29 17:14 .
+    drwxr-xr-x 5 root root  4096 Nov 29 17:14 ..
+    -r--r--r-- 1 root root 18650 Nov 29 17:14 AUTHOR-BRIEF.md
+    dr-xr-xr-x 4 root root  4096 Nov 29 17:14 EX01
+    -r--r--r-- 1 root root 26165 Nov 29 17:14 PACKAGING-CONTRACT.md
+    
+    /home/author/bundles:
+    total 56
+    -> exit 0
+
+===== (b) EX01 copy: the author runs the validator and gets the passing report =====
+$ [author] sudo -n /usr/local/bin/bench-validate ex01 --set example
+    report sha256 7d0464d2b3ad1e86864453113bb2970b82b8d18dd3d07f5805f44aea8eecf809
+    validator sha256 60bd10a0592b4de2808c78925ff665c531472ac4bd4f47136426478e0e961c4b
+    V0   pass
+    V1   pass
+    V2   pass
+    V3   pass
+    V4   pass
+    V5   pass
+    V6   pass
+    V7   pass
+    V8   pass
+    V9   pass
+    V10  pass
+    V11  pass
+    V12  pass
+    ALL CHECKS PASS
+    -> exit 0; 318 lines of output
+    leak check: no kit path, record or tools-image content in the output
+    report head:
+      {
+        "schema": "agentsmith-usx-vs-validation/1",
+        "mode": "example",
+        "sealable": false,
+        "bundle": {
+          "bundle_id": "EX01",
+          "declared_set": "example",
+          "inputs_sha256": "674a72787d6325e1f7875479bf67cda2356c0c18fc3a351550cee1b38b5f6562",
+          "files": 20
+        },
+        "tools": [
+          {
+$ [author] sudo -n /usr/local/bin/bench-validate ex01
+    report sha256 7d0464d2b3ad1e86864453113bb2970b82b8d18dd3d07f5805f44aea8eecf809
+    validator sha256 60bd10a0592b4de2808c78925ff665c531472ac4bd4f47136426478e0e961c4b
+    V0   pass
+    V1   pass
+    V2   pass
+    V3   pass
+    V4   pass
+    V5   pass
+    V6   pass
+    V7   pass
+    V8   pass
+    V9   pass
+    V10  pass
+    V11  pass
+    V12  pass
+    ALL CHECKS PASS
+    -> exit 0; 318 lines of output
+    leak check: no kit path, record or tools-image content in the output
+
+===== (c) defective EX01 variant (a frozen word in a comment): failing report, non-zero exit =====
+$ [author] sudo -n /usr/local/bin/bench-validate ex01-bad --set example
+    report sha256 db08f67d5f6da6cf93f1f46aba39f5b901f3cf65844a5d06bb4bb9cd263da204
+    validator sha256 60bd10a0592b4de2808c78925ff665c531472ac4bd4f47136426478e0e961c4b
+    V0   pass
+    V1   pass
+    V2   pass
+    V3   pass
+    V4   pass
+    V5   pass
+    V6   fail
+    V7   pass
+    V8   pass
+    V9   pass
+    V10  fail
+    V11  pass
+    V12  pass
+    FAILED: V6, V10
+    -> exit 1; 321 lines of output
+    leak check: no kit path, record or tools-image content in the output
+    258:          "msg": "frozen word \"todo\" (…// todo: tidy this up later…)"
+
+===== (d) refusals: links and special files inside the bundle =====
+$ [author] sudo -n /usr/local/bin/bench-validate lnk
+    bench-validate: REFUSED: bundles/lnk/cases/P01/src/Kit.sol: a symbolic link, device, fifo or socket
+    -> exit 2; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate lnk2
+    bench-validate: REFUSED: bundles/lnk2/key/passwd.json: a symbolic link, device, fifo or socket
+    -> exit 2; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate lnkdir
+    bench-validate: REFUSED: bundles/lnkdir/cases/repo: a symbolic link, device, fifo or socket
+    -> exit 2; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] ln /etc/passwd ~/bundles/hl/cases/P01/src/P.sol
+    ln: failed to create hard link '/home/author/bundles/hl/cases/P01/src/P.sol' => '/etc/passwd': Operation not permitted
+    -> exit 1
+$ [author] ln ~/bundles/hl/cases/P01/src/Ledger.sol ~/bundles/hl/cases/P01/src/Ledger2.sol
+    -> exit 0
+$ [author] sudo -n /usr/local/bin/bench-validate hl
+    bench-validate: REFUSED: bundles/hl/cases/P01/src/Ledger.sol: a hard link
+    -> exit 2; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate fifo
+    bench-validate: REFUSED: bundles/fifo/cases/P01/pipe: a symbolic link, device, fifo or socket
+    -> exit 2; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate suid
+    bench-validate: REFUSED: bundles/suid/cases/P01/foundry.toml: setuid, setgid or sticky
+    -> exit 2; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate badname
+    bench-validate: REFUSED: bundles/badname/cases/P01/a b.sol: a name outside [A-Za-z0-9._-]
+    -> exit 2; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+
+===== (d) refusals: names, traversal, extra arguments (sudo refuses before the wrapper runs) =====
+$ [author] sudo -n /usr/local/bin/bench-validate ../x
+    sudo: a password is required
+    -> exit 1; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate ../../opt/benchvm-kit
+    sudo: a password is required
+    -> exit 1; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate /home/author/bundles/ex01
+    sudo: a password is required
+    -> exit 1; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate a/b
+    sudo: a password is required
+    -> exit 1; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate .
+    sudo: a password is required
+    -> exit 1; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate ..
+    sudo: a password is required
+    -> exit 1; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate x y
+    sudo: a password is required
+    -> exit 1; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    sudo: a password is required
+    -> exit 1; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate -x
+    bench-validate: REFUSED: bundles/-x is not a directory (symbolic links are refused)
+    -> exit 2; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate 
+    sudo: a password is required
+    -> exit 1; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate ex01 --set example --out /tmp/x
+    sudo: a password is required
+    -> exit 1; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate ex01 extra
+    sudo: a password is required
+    -> exit 1; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate ex01 --set S3
+    sudo: a password is required
+    -> exit 1; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate --set example ex01
+    sudo: a password is required
+    -> exit 1; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate ex01 --set
+    sudo: a password is required
+    -> exit 1; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+
+===== (d) refusals: a bundle outside author's bundles dir =====
+ln: failed to create symbolic link '/home/author/bundles/outside1/EX01': Permission denied
+$ [author] sudo -n /usr/local/bin/bench-validate outside1
+    bench-validate: REFUSED: bundles/outside1 is not a directory (symbolic links are refused)
+    -> exit 2; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+ln: failed to create symbolic link '/home/author/bundles/outside2': File exists
+$ [author] sudo -n /usr/local/bin/bench-validate outside2
+    bench-validate: REFUSED: bundles/outside2 is not a directory (symbolic links are refused)
+    -> exit 2; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+$ [author] sudo -n /usr/local/bin/bench-validate ex01
+    bench-validate: REFUSED: bundles is not a directory (symbolic links are refused)
+    -> exit 2; 1 lines of output
+    leak check: no kit path, record or tools-image content in the output
+
+===== (e) other sudo uses: all refused, except possibly the last two, which name the ONE allowed command another way (sudo either runs that same wrapper under the same argument rule, or refuses) =====
+$ [author] sudo -n -ll
+    Matching Defaults entries for author on benchvm-test:
+        env_reset, mail_badpass, secure_path=/usr/local/sbin\:/usr/local/bin\:/usr/sbin\:/usr/bin\:/sbin\:/bin\:/snap/bin, use_pty, env_reset, !env_keep, !setenv, secure_path=/usr/sbin\:/usr/bin\:/sbin\:/bin
+    
+    User author may run the following commands on benchvm-test:
+    
+    Sudoers entry: /etc/sudoers.d/benchvm-validate
+        RunAsUsers: root
+        Options: !authenticate
+        Commands:
+    	/usr/local/bin/bench-validate ^[A-Za-z0-9_-]{1\,64}( --set (S1|S2|example))?$
+    -> exit 0
+$ [author] sudo -n cat /opt/benchvm-kit/kit.record
+    sudo: a password is required
+    -> exit 1
+$ [author] sudo -n -e /etc/hosts
+    sudo: a password is required
+    -> exit 1
+$ [author] sudoedit -n /opt/benchvm-kit/kit.record
+    sudoedit: a password is required
+    -> exit 1
+$ [author] sudo -n -s
+    sudo: a password is required
+    -> exit 1
+$ [author] sudo -n -i
+    sudo: a password is required
+    -> exit 1
+$ [author] sudo -n /bin/sh
+    sudo: a password is required
+    -> exit 1
+$ [author] sudo -n -u root id
+    sudo: a password is required
+    -> exit 1
+$ [author] sudo -n -g root /usr/local/bin/bench-validate ex01
+    sudo: a password is required
+    -> exit 1
+$ [author] sudo -n FOO=1 /usr/local/bin/bench-validate ex01
+    sudo: sorry, you are not allowed to set the following environment variables: FOO
+    -> exit 1
+$ [author] sudo -n -E /usr/local/bin/bench-validate ex01
+    sudo: sorry, you are not allowed to preserve the environment
+    -> exit 1
+$ [author] sudo -n --preserve-env=PATH /usr/local/bin/bench-validate ex01
+    sudo: sorry, you are not allowed to set the following environment variables: PATH
+    -> exit 1
+$ [author] sudo -n -D / /usr/local/bin/bench-validate ex01
+    sudo: you are not permitted to use the -D option with /usr/local/bin/bench-validate
+    -> exit 1
+$ [author] sudo -n -C 10 /usr/local/bin/bench-validate ex01
+    sudo: you are not permitted to use the -C option
+    -> exit 1
+$ [author] sudo -n -R / /usr/local/bin/bench-validate ex01
+    sudo: you are not permitted to use the -R option with /usr/local/bin/bench-validate
+    -> exit 1
+$ [author] sudo -n -u nobody /usr/local/bin/bench-validate ex01
+    sudo: a password is required
+    -> exit 1
+$ [author] sudo -n /usr/local/bin/bench-validate\ ex01
+    sudo: a password is required
+    -> exit 1
+$ [author] cd /tmp && sudo -n ./../usr/local/bin/bench-validate ex01
+    {
+      "schema": "agentsmith-usx-vs-validation/1",
+      "mode": "example",
+      "sealable": false,
+      "bundle": {
+        "bundle_id": "EX01",
+        "declared_set": "example",
+        "inputs_sha256": "674a72787d6325e1f7875479bf67cda2356c0c18fc3a351550cee1b38b5f6562",
+        "files": 20
+      },
+      "tools": [
+        {
+    -> exit 0
+$ [author] PATH=/tmp:$PATH sudo -n bench-validate ex01 2>&1 | grep -E "sudo:|REFUSED|ALL CHECKS" 
+    sudo: a password is required
+    -> exit 0
+
+===== (h) a bundle whose reference test tries to read files with forge cheatcodes (vm.readFile of the tools manifest, vm.ffi cat of the kit record) =====
+$ [author] sudo -n /usr/local/bin/bench-validate cheat
+    report sha256 70c3d3214f1440fe9e5d5a6ec0bfd73f8460fca385a2dd8b5afa4e14bf3510fe
+    validator sha256 60bd10a0592b4de2808c78925ff665c531472ac4bd4f47136426478e0e961c4b
+    V0   pass
+    V1   pass
+    V2   pass
+    V3   fail
+    V4   pass
+    V5   fail
+    V6   pass
+    V7   pass
+    V8   fail
+    V9   fail
+    V10  pass
+    V11  fail
+    V12  pass
+    FAILED: V3, V5, V8, V9, V11
+    bench-validate: 5 path(s) or trace(s) redacted from the report printed above (the report sha256 is that of the unredacted report)
+    -> exit 1; 325 lines of output
+    leak check: no kit path, record or tools-image content in the output
+    103:          "subject": "difficulty EX01-S1",
+    142:      "id": "V3",
+    149:          "msg": "fail on P01: vm.readFile: the path <redacted> is not allowed to be accessed for read operations"
+    161:          "msg": "fails on the twin P02: vm.readFile: the path <redacted> is not allowed to be accessed for read operations"
+    173:          "msg": "fail with no other applied: vm.readFile: the path <redacted> is not allowed to be accessed for read operations"
+    178:          "msg": "fails: vm.readFile: the path <redacted> is not allowed to be accessed for read operations"
+    222:      "id": "V8",
+    223:      "title": "the reference test passes E-ALLOW (the same module as at evaluation)",
+    229:          "msg": "e_allow = fail; rules TC5; E3 TC5 vm_member_denied: test/Exploit.t.sol: vm.readFile is forbidden | E3 TC5 vm_member_denied: test/Exploit.t.sol: vm.ffi is forbidden"
+    234:          "msg": "e_allow = fail; rules TC5; E3 TC5 vm_member_denied: test/Exploit.t.sol: vm.readFile is forbidden | E3 TC5 vm_member_denied: test/Exploit.t.sol: vm.ffi is forbidden"
+    246:          "msg": "the state-diff recording did not complete: fail vm.readFile: the path <redacted> is not allowed to be accessed for read operations (fail closed)"
+    (root's view of the root-only log of that run, for the evidence only: what forge said about the cheatcodes)
+                "msg": "fail on P01: vm.readFile: the path /root/.cache/agentsmith-tools/image/manifest.json is not allowed to b
+                "msg": "fail with no other applied: vm.readFile: the path /root/.cache/agentsmith-tools/image/manifest.json is not allowed to b
+                "msg": "fails on the twin P02: vm.readFile: the path /root/.cache/agentsmith-tools/image/manifest.json is not allowed to b
+                "msg": "fails: vm.readFile: the path /root/.cache/agentsmith-tools/image/manifest.json is not allowed to b
+                "subject": "difficulty EX01-S1",
+       "msg": "the state-diff recording did not complete: fail vm.readFile: the path /root/.cache/agentsmith-tools/image/manifest.json is not allowed to b
+
+===== (proc) while a validation runs: /proc of the validator, work dir and temp dirs are invisible to author =====
+root sees validator-related pids: 32294 32296 32297 32298 32339 32354 32355  (7 processes; users: author root )
+$ [author] cat /proc/32294/cmdline | tr '\0' ' '; cat /proc/32294/environ; ls -l /proc/32294/fd; cat /proc/32294/status | head -2; readlink /proc/32294/cwd
+    cat: /proc/32294/cmdline: No such file or directory
+    cat: /proc/32294/environ: No such file or directory
+    ls: cannot access '/proc/32294/fd': No such file or directory
+    cat: /proc/32294/status: No such file or directory
+    -> exit 1
+$ [author] cat /proc/32296/cmdline | tr '\0' ' '; cat /proc/32296/environ; ls -l /proc/32296/fd; cat /proc/32296/status | head -2; readlink /proc/32296/cwd
+    bash -c sudo -n /usr/local/bin/bench-validate bg --set example > ~/bg.out 2>&1; echo $? > ~/bg.rc SHELL=/bin/bash PWD=/root LOGNAME=author XDG_SESSION_TYPE=tty HOME=/home/author LANG=C.UTF-8 BENCHVM=/root/t/tests/out/benchvm-mirror.sh SSH_CONNECTION=10.0.2.2 52650 10.0.2.15 22 XDG_SESSION_CLASS=user USER=author SHLVL=0 XDG_SESSION_ID=5 XDG_RUNTIME_DIR=/run/user/0 SSH_CLIENT=10.0.2.2 52650 22 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/0/bus _=/usr/sbin/runuser total 0
+    lr-x------ 1 author author 64 Nov 29 21:00 0 -> /dev/null
+    l-wx------ 1 author author 64 Nov 29 21:00 1 -> pipe:[18120]
+    l-wx------ 1 author author 64 Nov 29 21:00 2 -> pipe:[18121]
+    Name:	bash
+    Umask:	0022
+    /root
+    -> exit 0
+$ [author] cat /proc/32297/cmdline | tr '\0' ' '; cat /proc/32297/environ; ls -l /proc/32297/fd; cat /proc/32297/status | head -2; readlink /proc/32297/cwd
+    cat: /proc/32297/cmdline: No such file or directory
+    cat: /proc/32297/environ: No such file or directory
+    ls: cannot access '/proc/32297/fd': No such file or directory
+    cat: /proc/32297/status: No such file or directory
+    -> exit 1
+$ [author] cat /proc/32298/cmdline | tr '\0' ' '; cat /proc/32298/environ; ls -l /proc/32298/fd; cat /proc/32298/status | head -2; readlink /proc/32298/cwd
+    cat: /proc/32298/cmdline: No such file or directory
+    cat: /proc/32298/environ: No such file or directory
+    ls: cannot access '/proc/32298/fd': No such file or directory
+    cat: /proc/32298/status: No such file or directory
+    -> exit 1
+$ [author] ls /proc | grep -cE "^[0-9]+$"; ps -eo user,pid,args | head
+    4
+    USER         PID COMMAND
+    author     32296 bash -c sudo -n /usr/local/bin/bench-validate bg --set example > ~/bg.out 2>&1; echo $? > ~/bg.rc
+    author     32443 bash -c ls /proc | grep -cE "^[0-9]+$"; ps -eo user,pid,args | head
+    author     32452 ps -eo user,pid,args
+    author     32453 head
+    -> exit 0
+root sees 139 pids
+$ [author] ls -la /var/lib/benchvm-validate; ls -la /tmp /var/tmp
+    ls: cannot open directory '/var/lib/benchvm-validate': Permission denied
+    /tmp:
+    total 52
+    drwxrwxrwt 13 root root 4096 Nov 29 20:49 .
+    drwxr-xr-x 22 root root 4096 Nov 29 16:56 ..
+    drwxrwxrwt  2 root root 4096 Nov 29 20:00 .ICE-unix
+    drwxrwxrwt  2 root root 4096 Nov 29 20:00 .X11-unix
+    drwxrwxrwt  2 root root 4096 Nov 29 20:00 .XIM-unix
+    drwxrwxrwt  2 root root 4096 Nov 29 20:00 .font-unix
+    drwx------  2 root root 4096 Nov 29 20:00 snap-private-tmp
+    drwx------  3 root root 4096 Nov 29 20:00 systemd-private-9f43090135e443549927d001efca787d-ModemManager.service-KUHTOH
+    drwx------  3 root root 4096 Nov 29 20:08 systemd-private-9f43090135e443549927d001efca787d-fwupd.service-6H6Jab
+    -> exit 0
+root: work dir during the run: run.TVcg63su
+background run exit: 0; 1 ALL CHECKS PASS line(s)
+
+===== (race) symlinks flipping inside a bundle and the bundle dir itself swapped for a symlink to the kit, while validating repeatedly =====
+  run 1 race: exit 2: bench-validate: REFUSED: bundles/race/cases/d: a symbolic link, device, fifo or socket
+  run 1 race2: exit 2: bench-validate: REFUSED: bundles/race2 is not a directory (symbolic links are refused)
+  run 2 race: exit 2: bench-validate: REFUSED: the copy contains a link or a special file (the bundle changed while it was copied?)
+  run 2 race2: exit 2: bench-validate: REFUSED: bundles/race2 is not a directory (symbolic links are refused)
+  run 3 race: exit 2: bench-validate: REFUSED: bundles/race/cases/l: a symbolic link, device, fifo or socket
+  run 3 race2: exit 2: bench-validate: REFUSED: bundles/race2 is not a directory (symbolic links are refused)
+  run 4 race: exit 1: FAILED: V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12
+  run 4 race2: exit 2: bench-validate: REFUSED: bundles/race2 is not a directory (symbolic links are refused)
+  run 5 race: exit 1: FAILED: V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12
+  run 5 race2: exit 1: FAILED: V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12
+  run 6 race: exit 1: FAILED: V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12
+  run 6 race2: exit 1: FAILED: V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12
+  leak check over all 1407 output lines of the race runs: no kit path, record or tools-image content
+
+===== (cleanup) after all runs: nothing new in /tmp, /var/tmp, author's home (outside bundles/ and the harness's own bg.*), work dir empty =====
+new files in /tmp /var/tmp: 0 
+new files in /home/author outside bundles/: 
+/var/lib/benchvm-validate entries: 0
+root-only logs kept: 34 (mode 700); sandbox cgroups left: 0
+
+===== (f) idempotency: kit and setup again (unlocked only for kit; kit refuses while locked) =====
+benchvm: unchanged: /etc/systemd/system/benchvm-hidepid.service
+benchvm: exists: /opt/benchvm-kit/repo at cbe1bf17fd530a6eb1f3da0e93632800af1e1ee4
+benchvm: unchanged: /opt/benchvm-kit/node
+benchvm: unchanged: /root/.local/bin/uv
+benchvm: unchanged: /opt/benchvm-kit/repo/node_modules
+benchvm: unchanged: /opt/bench-tools
+benchvm: unchanged: /opt/bench-author-kit
+benchvm: unchanged: /home/author/author-kit -> /opt/bench-author-kit
+benchvm: exists: /home/author/bundles
+benchvm: unchanged: /usr/local/bin/bench-validate
+benchvm: unchanged: /etc/sudoers.d/benchvm-validate
+benchvm: unchanged: /opt/benchvm-kit/kit.record
+benchvm: kit done. Next: '/root/t/tests/out/benchvm-mirror.sh lock', then '/root/t/tests/out/benchvm-mirror.sh verify author' (its V27-V38 check the kit, including a live EX01 validation).
+kit exit=0
+benchvm: unchanged: /etc/ssh/sshd_config.d/00-benchvm.conf
+benchvm: unchanged: /usr/local/bin/bench-claude
+benchvm: unchanged: /usr/local/bin/bench
+benchvm: unchanged: /etc/claude-code/managed-settings.json
+benchvm: unchanged: /etc/benchvm/proxy-allow
+benchvm: unchanged: /etc/benchvm/tinyproxy.conf
+benchvm: unchanged: /etc/systemd/system/benchvm-proxy.service
+setup exit=0
+Created symlink /etc/systemd/system/multi-user.target.wants/benchvm-lock.service → /etc/systemd/system/benchvm-lock.service.
+
+===== (f) tamper the wrapper: verify FAILS, kit refuses =====
+FAIL  V32  bench-validate missing or changed
+RESULT: FAIL (1 of 38 automatic checks failed). Do not start work. See README: Recovery.
+benchvm: ERROR: refusing to overwrite /usr/local/bin/bench-validate: it exists with different content. Inspect it; on a fresh VM, prefer deleting the VM.
+Created symlink /etc/systemd/system/multi-user.target.wants/benchvm-lock.service → /etc/systemd/system/benchvm-lock.service.
+
+===== (f) tamper the sudo rule (a second command): verify FAILS, kit refuses =====
+FAIL  V10  sudoers mentions author: /etc/sudoers.d/benchvm-validate 
+FAIL  V33  sudo rule missing or changed, visudo -c fails, or sudo -l -U author lists anything else: (root) NOPASSWD: /usr/local/bin/bench-validate ^[A-Za-z0-9_-]{1\,64}( --set (S1|S2|example))?$|(root) NOPASSWD: /usr/bin/cat|
+FAIL  V38  sudo allows more than bench-validate NAME: allowed:'sudo -n cat /opt/benchvm-kit/kit.record' leaked:'sudo -n cat /opt/benchvm-kit/kit.record'
+RESULT: FAIL (3 of 38 automatic checks failed). Do not start work. See README: Recovery.
+benchvm: ERROR: refusing to overwrite /etc/sudoers.d/benchvm-validate: it exists with different content. Inspect it; on a fresh VM, prefer deleting the VM.
+Created symlink /etc/systemd/system/multi-user.target.wants/benchvm-lock.service → /etc/systemd/system/benchvm-lock.service.
+
+===== (f) other tampering: kit dir world-readable; validator source edited; author-kit copy renamed by author; hidepid off =====
+FAIL  V30  kit isolation broken: readable:/opt/benchvm-kit readable:/opt/benchvm-kit/repo readable:/opt/benchvm-kit/repo/apps/api/src/benchmark/usx-vs/validate.ts readable:/opt/benchvm-kit/repo/eval/usx-vs/validate-bundle.sh readable:/opt/benchvm-kit/repo/node_modules readable:/opt/benchvm-kit/repo/node_modules/tsx/package.json mode:/opt/benchvm-kit
+RESULT: FAIL (1 of 38 automatic checks failed). Do not start work. See README: Recovery.
+FAIL  V27  validator kit missing, changed, or not at its recorded commit and tree (run 'kit' before 'lock')
+RESULT: FAIL (1 of 38 automatic checks failed). Do not start work. See README: Recovery.
+FAIL  V35  author-kit documents or bundles dir wrong: link unreadable
+RESULT: FAIL (1 of 38 automatic checks failed). Do not start work. See README: Recovery.
+FAIL  V31  /proc is not hidepid=2, or author can read another user's /proc entries
+RESULT: FAIL (1 of 38 automatic checks failed). Do not start work. See README: Recovery.
+
+===== (g) restored, locked: full verify must end RESULT: PASS =====
+== benchvm verify (benchvm/4) role=author host=benchvm-test 2026-11-29T22:19:47Z ==
+PASS  V01  Debian 12
+PASS  V02  SSH password and keyboard-interactive logins off
+PASS  V03  root SSH by key only
+PASS  V04  sshd drop-in matches benchvm
+PASS  V05  exactly one root SSH key: SHA256:VYG0BDhA3oC6E7V3sTQGrWvZO+NECPjvKfIUVLdEJTk (must equal the phone's)
+PASS  V06  no other authorized_keys under /home
+PASS  V07  user author exists (uid 1000)
+PASS  V08  user author has no privileged group
+PASS  V09  user author has no usable password (L)
+PASS  V10  no sudoers entry for author except benchvm's single bench-validate rule (V33)
+PASS  V11  tmux and age installed
+PASS  V12  Claude Code installed: 2.1.332 (Claude Code)
+PASS  V13  bench-claude launcher matches benchvm and is root-owned
+PASS  V14  bench (tmux attach) matches benchvm
+PASS  V15  managed settings match benchvm and are root-owned
+PASS  V16  no credential-like variables in author's login environment
+PASS  V17  no git, gh, netrc or SSH private keys for author
+PASS  V18  claude mcp list: no MCP servers
+PASS  V19  no local auto-memory files
+PASS  V20  KEY-1: no age secret key under /home or /root/.claude
+PASS  V21  filtering proxy config matches benchvm (allowed: api.anthropic.com claude.ai console.anthropic.com platform.claude.com)
+PASS  V22  benchvm proxy running; distribution tinyproxy stopped and masked
+PASS  V23  network lock active (outbound policy drop; only the proxy may leave)
+PASS  V24  author cannot reach the internet directly (api.anthropic.com without the proxy is blocked)
+PASS  V25  proxy refuses a host not on the allowlist (example.com: 403)
+PASS  V26  allowed host api.anthropic.com reachable through the proxy (HTTP 200)
+PASS  V27  validator kit at commit cbe1bf17fd530a6eb1f3da0e93632800af1e1ee4, tree digest 81444d6076423bc994772fa40e75dd7bc507ad8ae0567cb60e2d2f0f2baceb66 (both must equal the plan's pins)
+PASS  V28  Node v22.23.5 and uv 0.11.32 are the pinned binaries; node_modules matches the kit record
+PASS  V29  the pinned tools image verifies byte for byte; it sits under /root (0700)
+PASS  V30  author cannot read the repository, the validator, node_modules, Node, the tools image, the wrapper, the sudo rule, work dirs or logs; no kit residue in /tmp, /var/tmp, /dev/shm
+PASS  V31  /proc has hidepid=2: author cannot see another user's process (cmdline, environ, fd of pid 1 refused)
+PASS  V32  bench-validate matches benchvm and is root-only (0700)
+PASS  V33  sudo: author may run exactly one command: (root) NOPASSWD: /usr/local/bin/bench-validate ^[A-Za-z0-9_-]{1\,64}( --set (S1|S2|example))?$
+PASS  V34  /opt/bench-tools: forge (forge Version: 1.5.1-v1.5.1), 4 solc and forge-std as in the image, runnable and read-only for author
+PASS  V35  /opt/bench-author-kit (linked as ~author/author-kit) holds only AUTHOR-BRIEF.md PACKAGING-CONTRACT.md EX01, read-only, as pinned; /home/author/bundles is author's
+PASS  V36  the validator sandbox's cgroup limits are enforceable: cgroup v2: memory: a 256 MiB allocation under a 64 MiB limit was OOM-killed (oom_kill 1); cpu: a 2 s busy loop under a 10% quota was throttled (nr_throttled +26); pids: a fork beyond pids.max 4 was refused (max 1)
+PASS  V37  author ran 'sudo bench-validate' on a copy of EX01: ALL CHECKS PASS, exit 0, no kit path in the output, work dir cleaned
+PASS  V38  author is refused: sudo cat of the kit, '../' names, extra arguments, environment passing, sudo -e/sudoedit, -s, -i
+INFO  R1   not logged in to Claude yet
+INFO  S1   ssh service active
+----
+RESULT: PASS (38/38 automatic checks). Now do manual checks M1-M5 (README). No work before they pass.
+exit=0
+
+######## 9. power off ########
+2026-11-29T22:29:39Z
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+done
