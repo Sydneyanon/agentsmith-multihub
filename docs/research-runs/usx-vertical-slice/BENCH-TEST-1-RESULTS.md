@@ -73,4 +73,6 @@ verification; cleanup and recovery documented; every VM verifiably configured be
 ## 7. Deletion (V-I6 E6)
 
 2026-11-29: the owner reported `bench-test` (Linode 112180431) **deleted**. Owner statement only so far; the screenshot of the empty
-Linodes list and the console's deletion event (E6 evidence) is requested and will be added here when received.
+Linodes list and the console's deletion event was requested; the owner declined ("Trust me."). **E6 for bench-test-1 rests on the
+owner's statement** (acceptable here: the VM never held benchmark material). For the author and evaluator VMs, E6 evidence remains
+as the isolation plan specifies.
