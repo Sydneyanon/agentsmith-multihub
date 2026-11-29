@@ -1,0 +1,21 @@
+{
+  "schema": "agentsmith-at-enf-context/1 (a minimal facts.json shape, PREREGISTRATION.md §2.5; addresses as the AT-ENF fixture harness fixes them)",
+  "actors": { "deployer": "0xD0D0", "governance": "0x6000", "keeper": "0x6001", "user1": "0x7001", "user2": "0x7002", "user3": "0x7003", "attacker": "0xA77AC" },
+  "privileged": ["deployer", "governance", "keeper"],
+  "attackers": ["attacker"],
+  "honest_operations": [
+    { "account": "Vault", "signature": "deposit()", "actor": "user1", "kind": "deposit", "args": [] },
+    { "account": "Vault", "signature": "withdraw(uint256)", "actor": "user1", "kind": "withdraw", "args": [{ "min": "0", "max": "1000000000000000000000" }] },
+    { "account": "Vault", "signature": "setFee(uint256)", "actor": "governance", "kind": "admin_config", "args": [{ "min": "0", "max": "1000" }] },
+    { "account": "MockOracle", "signature": "setPrice(uint256)", "actor": "governance", "kind": "other", "args": [{ "min": "1", "max": "1000000000000000000000000" }] }
+  ],
+  "test_doubles": {
+    "MockOracle": [ { "signature": "setPrice(uint256)", "actors": ["governance"] } ],
+    "MockUSDC": [
+      { "signature": "transfer(address,uint256)", "actors": ["any"] },
+      { "signature": "approve(address,uint256)", "actors": ["any"] },
+      { "signature": "transferFrom(address,address,uint256)", "actors": ["any"] },
+      { "signature": "mint(address,uint256)", "actors": ["governance"] }
+    ]
+  }
+}

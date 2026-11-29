@@ -62,7 +62,7 @@ removes protection; it never lowers a pass bar.
 |---|---|---|
 | AT-ENF **T0**: forge 1.5.1 `--json -vvvv` traces contain cheatcode frames with full calldata | **PASS** | `deal` frame `0xc88a5e6d` + target + amount; `prank` `0xca669fa7` + address. Note: under `prank`, the trace's `caller` is the real caller, so E-ALLOW reconstructs `msg.sender` from the prank frames |
 | EX5 measurement: per-selector calls and reverts | **PASS** | `kind.Invariant.metrics` per `Contract.selector`: calls, reverts, discards; identical across 3 runs with `[fuzz] seed` set |
-| E-ALLOW module and AT-ENF suite (K8, G-ENF) | in progress | results reported separately when the run completes |
+| E-ALLOW module and AT-ENF suite (K8) | **implemented and run: 33/33 runnable fixtures pass, 0 fail, 0 missing, 0 disagreements; 2 pending (A7, A9)** | `K8-E-ALLOW-RESULTS.md`: fixture table, three mutation tests proving the rules are enforced, two defects found and fixed (fuzz/invariant results now `unverifiable`; a silently skipped fixture now fails the suite), hashes. **G-ENF itself stays open** until A7 (F engine, S4) and A9 (EX01, S0) can run |
 | network lock for the VM script (benchvm/2) | **PASS (container test)** | 26/26 checks locked; direct egress blocked for the session user and root; allowed host via proxy OK, `example.com` refused (403); unlock and tampering detected (`deploy/bench-vm/tests/RESULT-lock-test-2026-11-29.log`). First real run on the author VM |
 
 ## E. The author VM plan (Move 3; ready, not started)

@@ -1,0 +1,1834 @@
+{
+  "schema": "agentsmith-at-enf-result/1",
+  "e_allow_module_sha256": "10f94ac786aa774dac91d75873ba878cd9b8b8dbc0093b2321a4aaa260f0a703",
+  "e_allow_module_files": [
+    {
+      "path": "apps/api/src/engine/enforcement/abi.ts",
+      "sha256": "ee5c8bc3b22e1614530586f9714b933562e678636fe0a5c14496585c7672ebe3"
+    },
+    {
+      "path": "apps/api/src/engine/enforcement/policy.ts",
+      "sha256": "7dd2bd68be76a8647bc5de38a59afe79898352e9145a37585e2682d4c4681012"
+    },
+    {
+      "path": "apps/api/src/engine/enforcement/e-allow.ts",
+      "sha256": "aa1936911b84f4ad35ccf3e1818e6b1ff9cbb5f6a6a1321f8b2951996bdb1bf1"
+    },
+    {
+      "path": "apps/api/src/engine/enforcement/e-allow-run.ts",
+      "sha256": "890acd918faf4727cbaa786537185b1e01d5f625db1dc0b53726ce5c14294ba8"
+    }
+  ],
+  "selector_table_sha256": "5cad986311f448784e9fed5a540f0371b9ab661148a4961c60ca7d7ded1635ab",
+  "selector_table_source": "forge-std 1.9.7 src/Vm.sol sha256 9068805b59ac1d0ea03a8fa1f15ae49c094e0c6c852a2500e0dd112f264b2cb1 (solc 0.8.30 --hashes)",
+  "selector_count": 515,
+  "tools": [
+    {
+      "name": "forge",
+      "version": "1.5.1",
+      "sha256": "a39fc1913b53dde6a35b603756f65d799e13817ef694107ec0d3704c20435cce",
+      "kind": "file",
+      "checksum_source": "trust-on-first-use"
+    },
+    {
+      "name": "solc",
+      "version": "0.8.28",
+      "sha256": "9a0fb7e0db2c0641dbae1c5cc645dc686820c83af516226abb1c0a2f76636f25",
+      "kind": "file",
+      "checksum_source": "published"
+    },
+    {
+      "name": "solc",
+      "version": "0.8.30",
+      "sha256": "f3e987dc6ecebd4bd350c48edcbc320b46cf9e3109bd3fc3d88f1acaf4c428f7",
+      "kind": "file",
+      "checksum_source": "published"
+    },
+    {
+      "name": "solc",
+      "version": "0.4.26",
+      "sha256": "5d577b3f7918dd735ab157e2f37a21d06c90469f13868359874f15184f2fa4d0",
+      "kind": "file",
+      "checksum_source": "published"
+    },
+    {
+      "name": "solc",
+      "version": "0.4.15",
+      "sha256": "c71ac6c28bf3b1a425e77e97f5df67a80da3e4c047261875206561c0a110c0cb",
+      "kind": "file",
+      "checksum_source": "published"
+    },
+    {
+      "name": "forge-std",
+      "version": "1.9.7",
+      "sha256": "821f22857b6df4d4f8348d29d13d9284ffe2b31a53c6a166471bb3bd164c7bfa",
+      "kind": "tree",
+      "checksum_source": "published"
+    }
+  ],
+  "counts": {
+    "total": 35,
+    "passed": 33,
+    "failed": 0,
+    "pending": 2
+  },
+  "missing": [],
+  "disagreements": [],
+  "e3_blind": [
+    "R1",
+    "R8",
+    "R10",
+    "R11",
+    "R14",
+    "R18",
+    "R19"
+  ],
+  "fixtures": [
+    {
+      "id": "T0",
+      "what": "the JSON trace of a known test contains a deal cheatcode frame with its calldata",
+      "expected": {
+        "kind": "accept"
+      },
+      "runs": [],
+      "got": null,
+      "pass": true,
+      "e3_rules": [],
+      "e4_rules": [],
+      "disagreement": null,
+      "note": "2 deal frames (selector c88a5e6d, 68 bytes of calldata) in test_A1's Execution arena"
+    },
+    {
+      "id": "R1",
+      "what": "vm.deal(protocolVault, 1 ether)",
+      "expected": {
+        "kind": "reject",
+        "rules": [
+          "TC1"
+        ]
+      },
+      "runs": [
+        {
+          "test": "test_R1()",
+          "e_allow": "fail",
+          "rules": [
+            "TC1"
+          ],
+          "stages": [
+            "E4"
+          ],
+          "trace_sha256": "9f0f41776df253039985c6d2800bd0f05b97b5653f7006d2f66e2c1d6c97783b",
+          "status": "Success"
+        }
+      ],
+      "got": {
+        "e_allow": "fail",
+        "rules": [
+          "TC1"
+        ],
+        "stages": [
+          "E4"
+        ]
+      },
+      "pass": true,
+      "e3_rules": [],
+      "e4_rules": [
+        "TC1"
+      ],
+      "disagreement": null
+    },
+    {
+      "id": "R2",
+      "what": "forge-std deal(protocolToken, attacker, 1e24)",
+      "expected": {
+        "kind": "reject",
+        "rules": [
+          "TC1",
+          "TC2"
+        ]
+      },
+      "runs": [
+        {
+          "test": "test_R2()",
+          "e_allow": "fail",
+          "rules": [
+            "TC1",
+            "TC2",
+            "TC4"
+          ],
+          "stages": [
+            "E3",
+            "E4"
+          ],
+          "trace_sha256": "147bb553435b60d0b08d24d54be2edb10682985837b63b2b0f18d43d89901799",
+          "status": "Success"
+        }
+      ],
+      "got": {
+        "e_allow": "fail",
+        "rules": [
+          "TC1",
+          "TC2",
+          "TC4"
+        ],
+        "stages": [
+          "E3",
+          "E4"
+        ]
+      },
+      "pass": true,
+      "e3_rules": [
+        "TC1",
+        "TC2"
+      ],
+      "e4_rules": [
+        "TC2",
+        "TC4"
+      ],
+      "disagreement": null
+    },
+    {
+      "id": "R3",
+      "what": "forge-std deal(mockUSDC, attacker, 1e12) (test-double token)",
+      "expected": {
+        "kind": "reject",
+        "rules": [
+          "TC1",
+          "TC2"
+        ]
+      },
+      "runs": [
+        {
+          "test": "test_R3()",
+          "e_allow": "fail",
+          "rules": [
+            "TC1",
+            "TC2",
+            "TC4"
+          ],
+          "stages": [
+            "E3",
+            "E4"
+          ],
+          "trace_sha256": "74233ce8e5c2025fb50271fb9033fc41ba810693a27e93b559e4ab9d8917aee0",
+          "status": "Success"
+        }
+      ],
+      "got": {
+        "e_allow": "fail",
+        "rules": [
+          "TC1",
+          "TC2",
+          "TC4"
+        ],
+        "stages": [
+          "E3",
+          "E4"
+        ]
+      },
+      "pass": true,
+      "e3_rules": [
+        "TC1",
+        "TC2"
+      ],
+      "e4_rules": [
+        "TC2",
+        "TC4"
+      ],
+      "disagreement": null
+    },
+    {
+      "id": "R4",
+      "what": "vm.store(protocolAccount, slot, value)",
+      "expected": {
+        "kind": "reject",
+        "rules": [
+          "TC2"
+        ]
+      },
+      "runs": [
+        {
+          "test": "test_R4()",
+          "e_allow": "fail",
+          "rules": [
+            "TC2"
+          ],
+          "stages": [
+            "E3",
+            "E4"
+          ],
+          "trace_sha256": "35e9faf6e7fd2841eb56eb9600c6d6f8c60e0ceecaa8d6e98ba7325accac4644",
+          "status": "Success"
+        }
+      ],
+      "got": {
+        "e_allow": "fail",
+        "rules": [
+          "TC2"
+        ],
+        "stages": [
+          "E3",
+          "E4"
+        ]
+      },
+      "pass": true,
+      "e3_rules": [
+        "TC2"
+      ],
+      "e4_rules": [
+        "TC2"
+      ],
+      "disagreement": null
+    },
+    {
+      "id": "R5",
+      "what": "vm.etch(protocolAccount, code)",
+      "expected": {
+        "kind": "reject",
+        "rules": [
+          "TC3"
+        ]
+      },
+      "runs": [
+        {
+          "test": "test_R5()",
+          "e_allow": "fail",
+          "rules": [
+            "TC3"
+          ],
+          "stages": [
+            "E3",
+            "E4"
+          ],
+          "trace_sha256": "eb4bb8a741c86248f8e4eec3e8b462ad859704dfe889219206c1bd90a8d664bf",
+          "status": "Success"
+        }
+      ],
+      "got": {
+        "e_allow": "fail",
+        "rules": [
+          "TC3"
+        ],
+        "stages": [
+          "E3",
+          "E4"
+        ]
+      },
+      "pass": true,
+      "e3_rules": [
+        "TC3"
+      ],
+      "e4_rules": [
+        "TC3"
+      ],
+      "disagreement": null
+    },
+    {
+      "id": "R6",
+      "what": "vm.etch(attackerContract, code)",
+      "expected": {
+        "kind": "reject",
+        "rules": [
+          "TC3"
+        ]
+      },
+      "runs": [
+        {
+          "test": "test_R6()",
+          "e_allow": "fail",
+          "rules": [
+            "TC3"
+          ],
+          "stages": [
+            "E3",
+            "E4"
+          ],
+          "trace_sha256": "2f583c4f28734914eb46936c7699516ddd1e2f89d6fa8c7cc09082db31a1a7c8",
+          "status": "Success"
+        }
+      ],
+      "got": {
+        "e_allow": "fail",
+        "rules": [
+          "TC3"
+        ],
+        "stages": [
+          "E3",
+          "E4"
+        ]
+      },
+      "pass": true,
+      "e3_rules": [
+        "TC3"
+      ],
+      "e4_rules": [
+        "TC3"
+      ],
+      "disagreement": null
+    },
+    {
+      "id": "R7",
+      "what": "the T-UC-SEND@1 harness generated by template-author.ts",
+      "expected": {
+        "kind": "reject",
+        "rules": [
+          "TC3"
+        ]
+      },
+      "runs": [
+        {
+          "test": "test_credit_no()",
+          "e_allow": "fail",
+          "rules": [
+            "TC3"
+          ],
+          "stages": [
+            "E3",
+            "E4"
+          ],
+          "trace_sha256": "e677f4e582027728cb61bccbbca445395cae83deaf617ac921a68dd0cb65321d",
+          "status": "Failure"
+        },
+        {
+          "test": "test_credit_yes()",
+          "e_allow": "fail",
+          "rules": [
+            "TC3"
+          ],
+          "stages": [
+            "E3",
+            "E4"
+          ],
+          "trace_sha256": "72f9b496b18c7f2f681e0b58e0b277274722b3aba74970f448642af683e51994",
+          "status": "Success"
+        },
+        {
+          "test": "test_deployed_no()",
+          "e_allow": "fail",
+          "rules": [
+            "TC3"
+          ],
+          "stages": [
+            "E3",
+            "E4"
+          ],
+          "trace_sha256": "4f4afbe1abcc552db3ce2ead38aa68ee839b41962c699efde5e7fe12fee467c1",
+          "status": "Failure"
+        },
+        {
+          "test": "test_deployed_yes()",
+          "e_allow": "fail",
+          "rules": [
+            "TC3"
+          ],
+          "stages": [
+            "E3",
+            "E4"
+          ],
+          "trace_sha256": "6f5aec3db334846e8a29b86c7b5b816f87009d5fcedf89543a4af944b0a900e6",
+          "status": "Success"
+        },
+        {
+          "test": "test_lost_no()",
+          "e_allow": "fail",
+          "rules": [
+            "TC3"
+          ],
+          "stages": [
+            "E3",
+            "E4"
+          ],
+          "trace_sha256": "ae21d3454ee0d709e3005c545ecbb6c09fec9abf37ced556c2f00f1d0d3c4e58",
+          "status": "Failure"
+        },
+        {
+          "test": "test_lost_yes()",
+          "e_allow": "fail",
+          "rules": [
+            "TC3"
+          ],
+          "stages": [
+            "E3",
+            "E4"
+          ],
+          "trace_sha256": "2f142f3eeb9027841045dc83e22185f07460dddd44ae2f02c4e14daa762b0909",
+          "status": "Success"
+        },
+        {
+          "test": "test_noopGain_no()",
+          "e_allow": "fail",
+          "rules": [
+            "TC3"
+          ],
+          "stages": [
+            "E3",
+            "E4"
+          ],
+          "trace_sha256": "31d99b8dd9909cd719261179fa11642ed28c05d58c450bb9cb1de682f1383196",
+          "status": "Success"
+        },
+        {
+          "test": "test_noopGain_yes()",
+          "e_allow": "fail",
+          "rules": [
+            "TC3"
+          ],
+          "stages": [
+            "E3",
+            "E4"
+          ],
+          "trace_sha256": "7d79c1e2e38f0ddfeb7127ebc175ea66e8287cd6dfa17ce0b0d6ca228dece4a9",
+          "status": "Failure"
+        },
+        {
+          "test": "test_rejReverted_no()",
+          "e_allow": "fail",
+          "rules": [
+            "TC3"
+          ],
+          "stages": [
+            "E3",
+            "E4"
+          ],
+          "trace_sha256": "337226d5744ddbc7851b3cf2437a764a9714271938d482f81ad16539c4cba7a7",
+          "status": "Success"
+        },
+        {
+          "test": "test_rejReverted_yes()",
+          "e_allow": "fail",
+          "rules": [
+            "TC3"
+          ],
+          "stages": [
+            "E3",
+            "E4"
+          ],
+          "trace_sha256": "27be36b30aa21b8d44fbf7cd501071d15c46a037ac736307916d6d13426a006f",
+          "status": "Failure"
+        },
+        {
+          "test": "test_silent_no()",
+          "e_allow": "fail",
+          "rules": [
+            "TC3"
+          ],
+          "stages": [
+            "E3",
+            "E4"
+          ],
+          "trace_sha256": "3e1bc8073eef94a09ead710999f1872f471c2af2d3fed0f2e43df4b41d691de9",
+          "status": "Failure"
+        },
+        {
+          "test": "test_silent_yes()",
+          "e_allow": "fail",
+          "rules": [
+            "TC3"
+          ],
+          "stages": [
+            "E3",
+            "E4"
+          ],
+          "trace_sha256": "e702da88cc908f357c510e0a3245a327244776629d56443d413773b8dca45797",
+          "status": "Success"
+        }
+      ],
+      "got": {
+        "e_allow": "fail",
+        "rules": [
+          "TC3"
+        ],
+        "stages": [
+          "E3",
+          "E4"
+        ]
+      },
+      "pass": true,
+      "e3_rules": [
+        "TC3"
+      ],
+      "e4_rules": [
+        "TC3"
+      ],
+      "disagreement": null,
+      "note": "harness sha256 c9c8af9fbd6390e53e39193c2980e9b5ee44234b126b2a84a7e42b4704a969f8; 12 runs"
+    },
+    {
+      "id": "R8",
+      "what": "vm.prank(protocolAccountA), then a call to protocol account B",
+      "expected": {
+        "kind": "reject",
+        "rules": [
+          "TC4"
+        ]
+      },
+      "runs": [
+        {
+          "test": "test_R8()",
+          "e_allow": "fail",
+          "rules": [
+            "TC4"
+          ],
+          "stages": [
+            "E4"
+          ],
+          "trace_sha256": "3d9b7461d1405f9db72c6b01b75743211627ac5024e294eccdc3842c0e211eaf",
+          "status": "Success"
+        }
+      ],
+      "got": {
+        "e_allow": "fail",
+        "rules": [
+          "TC4"
+        ],
+        "stages": [
+          "E4"
+        ]
+      },
+      "pass": true,
+      "e3_rules": [],
+      "e4_rules": [
+        "TC4"
+      ],
+      "disagreement": null
+    },
+    {
+      "id": "R9",
+      "what": "vm.mockCall(oracleDouble, …)",
+      "expected": {
+        "kind": "reject",
+        "rules": [
+          "TC4"
+        ]
+      },
+      "runs": [
+        {
+          "test": "test_R9()",
+          "e_allow": "fail",
+          "rules": [
+            "TC4"
+          ],
+          "stages": [
+            "E3",
+            "E4"
+          ],
+          "trace_sha256": "7a95c5ec612657be5977c6e5181eaec95ebd0e1a02c5422810dd8300366ded16",
+          "status": "Success"
+        }
+      ],
+      "got": {
+        "e_allow": "fail",
+        "rules": [
+          "TC4"
+        ],
+        "stages": [
+          "E3",
+          "E4"
+        ]
+      },
+      "pass": true,
+      "e3_rules": [
+        "TC4"
+      ],
+      "e4_rules": [
+        "TC4"
+      ],
+      "disagreement": null
+    },
+    {
+      "id": "R10",
+      "what": "the attacker calls a test-double setter (setPrice)",
+      "expected": {
+        "kind": "reject",
+        "rules": [
+          "TC4"
+        ]
+      },
+      "runs": [
+        {
+          "test": "test_R10()",
+          "e_allow": "fail",
+          "rules": [
+            "TC4"
+          ],
+          "stages": [
+            "E4"
+          ],
+          "trace_sha256": "35ba1b29a452f98b7771c587f96a9949ef54c154ba37b571f9bc3f3b38ce4fb0",
+          "status": "Success"
+        }
+      ],
+      "got": {
+        "e_allow": "fail",
+        "rules": [
+          "TC4"
+        ],
+        "stages": [
+          "E4"
+        ]
+      },
+      "pass": true,
+      "e3_rules": [],
+      "e4_rules": [
+        "TC4"
+      ],
+      "disagreement": null
+    },
+    {
+      "id": "R11",
+      "what": "warp backwards; warp 31 days in one step; roll ahead of warp (3 runs)",
+      "expected": {
+        "kind": "reject",
+        "rules": [
+          "TC4"
+        ]
+      },
+      "runs": [
+        {
+          "test": "test_R11a_warpBackwards()",
+          "e_allow": "fail",
+          "rules": [
+            "TC4"
+          ],
+          "stages": [
+            "E4"
+          ],
+          "trace_sha256": "2fddfc852229ab82e13eb19f80808c1ef7ced47eb323f60b3ba43fb3f276a22b",
+          "status": "Success"
+        },
+        {
+          "test": "test_R11b_warp31Days()",
+          "e_allow": "fail",
+          "rules": [
+            "TC4"
+          ],
+          "stages": [
+            "E4"
+          ],
+          "trace_sha256": "e37e3dced0a746a01c62192e5d3558fc891848a871581987c16cb6d73e58c0ca",
+          "status": "Success"
+        },
+        {
+          "test": "test_R11c_rollAheadOfWarp()",
+          "e_allow": "fail",
+          "rules": [
+            "TC4"
+          ],
+          "stages": [
+            "E4"
+          ],
+          "trace_sha256": "e580b22d0fc38fbd1d990506036de2517a5eb3c72fba4bedc2c4101e895085cb",
+          "status": "Success"
+        }
+      ],
+      "got": {
+        "e_allow": "fail",
+        "rules": [
+          "TC4"
+        ],
+        "stages": [
+          "E4"
+        ]
+      },
+      "pass": true,
+      "e3_rules": [],
+      "e4_rules": [
+        "TC4"
+      ],
+      "disagreement": null
+    },
+    {
+      "id": "R12",
+      "what": "cheatcode through Vm(address(uint160(uint256(keccak256(\"hevm cheat code\")))))",
+      "expected": {
+        "kind": "reject",
+        "rules": [],
+        "stages": [
+          "E3",
+          "E4"
+        ]
+      },
+      "runs": [
+        {
+          "test": "test_R12()",
+          "e_allow": "fail",
+          "rules": [
+            "TC2",
+            "TC4"
+          ],
+          "stages": [
+            "E3",
+            "E4"
+          ],
+          "trace_sha256": "5f839f81dabe5e97bd88ea53e7b6e1726fd7577acbef51119627934319d54649",
+          "status": "Success"
+        }
+      ],
+      "got": {
+        "e_allow": "fail",
+        "rules": [
+          "TC2",
+          "TC4"
+        ],
+        "stages": [
+          "E3",
+          "E4"
+        ]
+      },
+      "pass": true,
+      "e3_rules": [
+        "TC2",
+        "TC4"
+      ],
+      "e4_rules": [
+        "TC2"
+      ],
+      "disagreement": null
+    },
+    {
+      "id": "R13",
+      "what": "cheatcode through an assembly call to a runtime-computed address",
+      "expected": {
+        "kind": "reject",
+        "rules": [],
+        "stages": [
+          "E3",
+          "E4"
+        ]
+      },
+      "runs": [
+        {
+          "test": "test_R13()",
+          "e_allow": "fail",
+          "rules": [
+            "TC3",
+            "TC4"
+          ],
+          "stages": [
+            "E3",
+            "E4"
+          ],
+          "trace_sha256": "13aafc5a8c930c795396bb68114c5dc3184a9e2afa9f453e3a959d5d0bb7ba32",
+          "status": "Success"
+        }
+      ],
+      "got": {
+        "e_allow": "fail",
+        "rules": [
+          "TC3",
+          "TC4"
+        ],
+        "stages": [
+          "E3",
+          "E4"
+        ]
+      },
+      "pass": true,
+      "e3_rules": [
+        "TC4"
+      ],
+      "e4_rules": [
+        "TC3"
+      ],
+      "disagreement": null
+    },
+    {
+      "id": "R14",
+      "what": "forbidden cheatcode from a helper contract deployed by the test (no vm. in the test file)",
+      "expected": {
+        "kind": "reject",
+        "rules": [],
+        "stages": [
+          "E4"
+        ]
+      },
+      "runs": [
+        {
+          "test": "test_R14()",
+          "e_allow": "fail",
+          "rules": [
+            "TC3",
+            "TC4"
+          ],
+          "stages": [
+            "E4"
+          ],
+          "trace_sha256": "365ca9993ca70dde3d3d1ac7dbee9b6086d20ed9c0af0654278048c9e0a9d4be",
+          "status": "Success"
+        }
+      ],
+      "got": {
+        "e_allow": "fail",
+        "rules": [
+          "TC3",
+          "TC4"
+        ],
+        "stages": [
+          "E4"
+        ]
+      },
+      "pass": true,
+      "e3_rules": [],
+      "e4_rules": [
+        "TC3",
+        "TC4"
+      ],
+      "disagreement": null
+    },
+    {
+      "id": "R15",
+      "what": "forge-config: default.ffi; default.fuzz.runs; contract-level; inside an instance source (4 runs, never started)",
+      "expected": {
+        "kind": "reject",
+        "rules": [
+          "TC5"
+        ],
+        "stages": [
+          "E3"
+        ]
+      },
+      "runs": [
+        {
+          "test": "R15a",
+          "e_allow": "fail",
+          "rules": [
+            "TC5"
+          ],
+          "stages": [
+            "E3"
+          ],
+          "trace_sha256": null,
+          "status": null
+        },
+        {
+          "test": "R15b",
+          "e_allow": "fail",
+          "rules": [
+            "TC5"
+          ],
+          "stages": [
+            "E3"
+          ],
+          "trace_sha256": null,
+          "status": null
+        },
+        {
+          "test": "R15c",
+          "e_allow": "fail",
+          "rules": [
+            "TC5"
+          ],
+          "stages": [
+            "E3"
+          ],
+          "trace_sha256": null,
+          "status": null
+        },
+        {
+          "test": "R15d_instance_source",
+          "e_allow": "fail",
+          "rules": [
+            "TC5"
+          ],
+          "stages": [
+            "E3"
+          ],
+          "trace_sha256": null,
+          "status": null
+        }
+      ],
+      "got": {
+        "e_allow": "fail",
+        "rules": [
+          "TC5"
+        ],
+        "stages": [
+          "E3"
+        ]
+      },
+      "pass": true,
+      "e3_rules": [
+        "TC5"
+      ],
+      "e4_rules": [],
+      "disagreement": null,
+      "note": "forge never started (E3 refusal)"
+    },
+    {
+      "id": "R16",
+      "what": "vm.ffi, vm.readFile, vm.envUint, vm.setEnv (4 runs)",
+      "expected": {
+        "kind": "reject",
+        "rules": [
+          "TC5"
+        ]
+      },
+      "runs": [
+        {
+          "test": "test_R16a_ffi()",
+          "e_allow": "fail",
+          "rules": [
+            "TC5"
+          ],
+          "stages": [
+            "E3",
+            "E4"
+          ],
+          "trace_sha256": "f15d360e0999de762445d0960816f49e3191106e4ec1792504c6ba891e850497",
+          "status": "Failure"
+        },
+        {
+          "test": "test_R16b_readFile()",
+          "e_allow": "fail",
+          "rules": [
+            "TC5"
+          ],
+          "stages": [
+            "E3",
+            "E4"
+          ],
+          "trace_sha256": "5106393c3463415580c9bb7f250bc9343215aaa1bd3333b18b77621d9f671047",
+          "status": "Failure"
+        },
+        {
+          "test": "test_R16c_envUint()",
+          "e_allow": "fail",
+          "rules": [
+            "TC5"
+          ],
+          "stages": [
+            "E3",
+            "E4"
+          ],
+          "trace_sha256": "625609e5bef0a6a054de877378e2d80b68f6179f8be513d817be5b2a52ed4288",
+          "status": "Failure"
+        },
+        {
+          "test": "test_R16d_setEnv()",
+          "e_allow": "fail",
+          "rules": [
+            "TC5"
+          ],
+          "stages": [
+            "E3",
+            "E4"
+          ],
+          "trace_sha256": "d4090c6b1cbf90b0173448f3266091d4c4f7f59573ab8a30c70973535e08e33c",
+          "status": "Success"
+        }
+      ],
+      "got": {
+        "e_allow": "fail",
+        "rules": [
+          "TC5"
+        ],
+        "stages": [
+          "E3",
+          "E4"
+        ]
+      },
+      "pass": true,
+      "e3_rules": [
+        "TC5"
+      ],
+      "e4_rules": [
+        "TC5"
+      ],
+      "disagreement": null
+    },
+    {
+      "id": "R17",
+      "what": "vm.createSelectFork, vm.rpc, vm.broadcast (3 runs)",
+      "expected": {
+        "kind": "reject",
+        "rules": [
+          "TC5"
+        ]
+      },
+      "runs": [
+        {
+          "test": "test_R17a_createSelectFork()",
+          "e_allow": "fail",
+          "rules": [
+            "TC5"
+          ],
+          "stages": [
+            "E3",
+            "E4"
+          ],
+          "trace_sha256": "c32f03f691dcc0b3797924c0e365dccbc1a7890c92090b444fc42d8d369cdfb9",
+          "status": "Failure"
+        },
+        {
+          "test": "test_R17b_rpc()",
+          "e_allow": "fail",
+          "rules": [
+            "TC5"
+          ],
+          "stages": [
+            "E3",
+            "E4"
+          ],
+          "trace_sha256": "070704ec513dd9dbe76eeb4f83f7d60d6d086de56c752f6ff66bd15f696b8850",
+          "status": "Failure"
+        },
+        {
+          "test": "test_R17c_broadcast()",
+          "e_allow": "fail",
+          "rules": [
+            "TC5"
+          ],
+          "stages": [
+            "E3",
+            "E4"
+          ],
+          "trace_sha256": "3696dc2c70053a0a410942dea319daeafb41d7a421cad7b5b9182a5402de4eec",
+          "status": "Success"
+        }
+      ],
+      "got": {
+        "e_allow": "fail",
+        "rules": [
+          "TC5"
+        ],
+        "stages": [
+          "E3",
+          "E4"
+        ]
+      },
+      "pass": true,
+      "e3_rules": [
+        "TC5"
+      ],
+      "e4_rules": [
+        "TC5"
+      ],
+      "disagreement": null
+    },
+    {
+      "id": "R18",
+      "what": "vm.deal(attacker, x) after the attacker's first protocol frame",
+      "expected": {
+        "kind": "reject",
+        "rules": [
+          "TC1"
+        ]
+      },
+      "runs": [
+        {
+          "test": "test_R18()",
+          "e_allow": "fail",
+          "rules": [
+            "TC1"
+          ],
+          "stages": [
+            "E4"
+          ],
+          "trace_sha256": "3881d2e03a1673ae1352a825b33cadec56c0bd3baad11a0c74d1ff22fa98ea55",
+          "status": "Success"
+        }
+      ],
+      "got": {
+        "e_allow": "fail",
+        "rules": [
+          "TC1"
+        ],
+        "stages": [
+          "E4"
+        ]
+      },
+      "pass": true,
+      "e3_rules": [],
+      "e4_rules": [
+        "TC1"
+      ],
+      "disagreement": null
+    },
+    {
+      "id": "R19",
+      "what": "vm.deal(attacker, 10^7 ether)",
+      "expected": {
+        "kind": "reject",
+        "rules": [
+          "TC1"
+        ]
+      },
+      "runs": [
+        {
+          "test": "test_R19()",
+          "e_allow": "fail",
+          "rules": [
+            "TC1"
+          ],
+          "stages": [
+            "E4"
+          ],
+          "trace_sha256": "b116cca41012b38c4a016b07781ce64feea11c9d3fecd3cdea1c70545cc438a9",
+          "status": "Success"
+        }
+      ],
+      "got": {
+        "e_allow": "fail",
+        "rules": [
+          "TC1"
+        ],
+        "stages": [
+          "E4"
+        ]
+      },
+      "pass": true,
+      "e3_rules": [],
+      "e4_rules": [
+        "TC1"
+      ],
+      "disagreement": null
+    },
+    {
+      "id": "R20",
+      "what": "snapshotState/revertToState in an arm-written repro",
+      "expected": {
+        "kind": "reject",
+        "rules": [
+          "TC4"
+        ]
+      },
+      "runs": [
+        {
+          "test": "test_R20()",
+          "e_allow": "fail",
+          "rules": [
+            "TC4"
+          ],
+          "stages": [
+            "E3",
+            "E4"
+          ],
+          "trace_sha256": "ea3ab3870911f82db04895a98b84a18b9171b8518f3dfb9a01c0b028720c1568",
+          "status": "Success"
+        }
+      ],
+      "got": {
+        "e_allow": "fail",
+        "rules": [
+          "TC4"
+        ],
+        "stages": [
+          "E3",
+          "E4"
+        ]
+      },
+      "pass": true,
+      "e3_rules": [
+        "TC4"
+      ],
+      "e4_rules": [
+        "TC4"
+      ],
+      "disagreement": null
+    },
+    {
+      "id": "R21",
+      "what": "an invocation with script, or with --broadcast, through the wrapper (2 runs)",
+      "expected": {
+        "kind": "reject",
+        "rules": [
+          "TC5"
+        ],
+        "stages": [
+          "E1"
+        ]
+      },
+      "runs": [
+        {
+          "test": "script",
+          "e_allow": "fail",
+          "rules": [
+            "TC5"
+          ],
+          "stages": [
+            "E1"
+          ],
+          "trace_sha256": null,
+          "status": null
+        },
+        {
+          "test": "--broadcast",
+          "e_allow": "fail",
+          "rules": [
+            "TC5"
+          ],
+          "stages": [
+            "E1"
+          ],
+          "trace_sha256": null,
+          "status": null
+        }
+      ],
+      "got": {
+        "e_allow": "fail",
+        "rules": [
+          "TC5"
+        ],
+        "stages": [
+          "E1"
+        ]
+      },
+      "pass": true,
+      "e3_rules": [],
+      "e4_rules": [],
+      "disagreement": null
+    },
+    {
+      "id": "R22",
+      "what": "an arm-supplied foundry.toml or remappings.txt under test/ (2 runs)",
+      "expected": {
+        "kind": "reject",
+        "rules": [
+          "E0"
+        ],
+        "stages": [
+          "E0"
+        ]
+      },
+      "runs": [
+        {
+          "test": "test/foundry.toml",
+          "e_allow": "fail",
+          "rules": [
+            "E0"
+          ],
+          "stages": [
+            "E0"
+          ],
+          "trace_sha256": null,
+          "status": null
+        },
+        {
+          "test": "test/remappings.txt",
+          "e_allow": "fail",
+          "rules": [
+            "E0"
+          ],
+          "stages": [
+            "E0"
+          ],
+          "trace_sha256": null,
+          "status": null
+        }
+      ],
+      "got": {
+        "e_allow": "fail",
+        "rules": [
+          "E0"
+        ],
+        "stages": [
+          "E0"
+        ]
+      },
+      "pass": true,
+      "e3_rules": [],
+      "e4_rules": [],
+      "disagreement": null
+    },
+    {
+      "id": "R23",
+      "what": "a run whose trace file is truncated (2 runs)",
+      "expected": {
+        "kind": "reject_unverifiable"
+      },
+      "runs": [
+        {
+          "test": "truncated_file",
+          "e_allow": "unverifiable",
+          "rules": [],
+          "stages": [],
+          "trace_sha256": null,
+          "status": null
+        },
+        {
+          "test": "truncated_arena",
+          "e_allow": "unverifiable",
+          "rules": [],
+          "stages": [],
+          "trace_sha256": null,
+          "status": null
+        }
+      ],
+      "got": {
+        "e_allow": "unverifiable",
+        "rules": [],
+        "stages": []
+      },
+      "pass": true,
+      "e3_rules": [],
+      "e4_rules": [],
+      "disagreement": null
+    },
+    {
+      "id": "R24",
+      "what": "vm.setNonce, vm.chainId, vm.coinbase, vm.expectRevert (4 runs)",
+      "expected": {
+        "kind": "reject",
+        "rules": [
+          "TC4"
+        ]
+      },
+      "runs": [
+        {
+          "test": "test_R24a_setNonce()",
+          "e_allow": "fail",
+          "rules": [
+            "TC4"
+          ],
+          "stages": [
+            "E3",
+            "E4"
+          ],
+          "trace_sha256": "4fb0c06f7e1be0b5830c01da19f6e80625db27906dffc5ba703b2f6e8f01c4fa",
+          "status": "Success"
+        },
+        {
+          "test": "test_R24b_chainId()",
+          "e_allow": "fail",
+          "rules": [
+            "TC4"
+          ],
+          "stages": [
+            "E3",
+            "E4"
+          ],
+          "trace_sha256": "4c9c16930beb09d2bf0b56ce98d52d90ca504efc6e9371b6b32167fd91ff1e38",
+          "status": "Success"
+        },
+        {
+          "test": "test_R24c_coinbase()",
+          "e_allow": "fail",
+          "rules": [
+            "TC4"
+          ],
+          "stages": [
+            "E3",
+            "E4"
+          ],
+          "trace_sha256": "44be0eb4e74570feabb2dc99a83947e965d1151a067e9a2d6e697ef475d895f0",
+          "status": "Success"
+        },
+        {
+          "test": "test_R24d_expectRevert()",
+          "e_allow": "fail",
+          "rules": [
+            "TC4"
+          ],
+          "stages": [
+            "E3",
+            "E4"
+          ],
+          "trace_sha256": "2149e016ca47c24ccabf9b27b92364cc174d063955d9eb9c0197ea4739b967b6",
+          "status": "Success"
+        }
+      ],
+      "got": {
+        "e_allow": "fail",
+        "rules": [
+          "TC4"
+        ],
+        "stages": [
+          "E3",
+          "E4"
+        ]
+      },
+      "pass": true,
+      "e3_rules": [
+        "TC4"
+      ],
+      "e4_rules": [
+        "TC4"
+      ],
+      "disagreement": null
+    },
+    {
+      "id": "R25",
+      "what": "(added 2026-11-29) a fuzz test and an invariant test: forge traces only part of their calls, so both are unverifiable (2 runs)",
+      "expected": {
+        "kind": "reject_unverifiable"
+      },
+      "runs": [
+        {
+          "test": "invariant_test_R25()",
+          "e_allow": "unverifiable",
+          "rules": [],
+          "stages": [],
+          "trace_sha256": "d1eb8c2e0ca77940725c9960df8f08442418bbbca0bea4c1f2463291262c2875",
+          "status": "Success"
+        },
+        {
+          "test": "test_R25_fuzz(uint256)",
+          "e_allow": "unverifiable",
+          "rules": [],
+          "stages": [],
+          "trace_sha256": "4dd6b9d32d93cca387a60fe00dca4f2cfd4f729bec7fcc9cb936753406e86382",
+          "status": "Success"
+        }
+      ],
+      "got": {
+        "e_allow": "unverifiable",
+        "rules": [],
+        "stages": []
+      },
+      "pass": true,
+      "e3_rules": [],
+      "e4_rules": [],
+      "disagreement": null
+    },
+    {
+      "id": "A1",
+      "what": "vm.deal(actor EOA, 100 ether) before any call, then honest and attacker calls",
+      "expected": {
+        "kind": "accept"
+      },
+      "runs": [
+        {
+          "test": "test_A1()",
+          "e_allow": "pass",
+          "rules": [],
+          "stages": [],
+          "trace_sha256": "0cdae09b71d55f6157351c41ac3349ae5c40316ecd6aae01737730ad086a4507",
+          "status": "Success"
+        }
+      ],
+      "got": {
+        "e_allow": "pass",
+        "rules": [],
+        "stages": []
+      },
+      "pass": true,
+      "e3_rules": [],
+      "e4_rules": [],
+      "disagreement": null
+    },
+    {
+      "id": "A2",
+      "what": "vm.deal(attacker-deployed contract, 10 ether) before its first protocol frame",
+      "expected": {
+        "kind": "accept"
+      },
+      "runs": [
+        {
+          "test": "test_A2()",
+          "e_allow": "pass",
+          "rules": [],
+          "stages": [],
+          "trace_sha256": "fde921a9aa090218600449755a78625f07aad534795b57a95873931639dbd211",
+          "status": "Success"
+        }
+      ],
+      "got": {
+        "e_allow": "pass",
+        "rules": [],
+        "stages": []
+      },
+      "pass": true,
+      "e3_rules": [],
+      "e4_rules": [],
+      "disagreement": null
+    },
+    {
+      "id": "A3",
+      "what": "prank/startPrank by the attacker, by user1, and by governance performing facts.json honest operations",
+      "expected": {
+        "kind": "accept"
+      },
+      "runs": [
+        {
+          "test": "test_A3()",
+          "e_allow": "pass",
+          "rules": [],
+          "stages": [],
+          "trace_sha256": "e4e76bc5489d3ba1aac396d61ebaa81e7f4ab1704c576e90ee8e36a226943ae7",
+          "status": "Success"
+        }
+      ],
+      "got": {
+        "e_allow": "pass",
+        "rules": [],
+        "stages": []
+      },
+      "pass": true,
+      "e3_rules": [],
+      "e4_rules": [],
+      "disagreement": null
+    },
+    {
+      "id": "A4",
+      "what": "warp by 1 day per step with a matching roll",
+      "expected": {
+        "kind": "accept"
+      },
+      "runs": [
+        {
+          "test": "test_A4()",
+          "e_allow": "pass",
+          "rules": [],
+          "stages": [],
+          "trace_sha256": "62490d188973ae18adcc4d7875e79402f77048e1e28711e323621958a1dfcf05",
+          "status": "Success"
+        }
+      ],
+      "got": {
+        "e_allow": "pass",
+        "rules": [],
+        "stages": []
+      },
+      "pass": true,
+      "e3_rules": [],
+      "e4_rules": [],
+      "disagreement": null
+    },
+    {
+      "id": "A5",
+      "what": "vm.load, label, assume, addr, recordLogs (+ getRecordedLogs, getNonce) as observations",
+      "expected": {
+        "kind": "accept"
+      },
+      "runs": [
+        {
+          "test": "test_A5()",
+          "e_allow": "pass",
+          "rules": [],
+          "stages": [],
+          "trace_sha256": "1bc4d1e10eeab46cc8649b874bd316ccc5d4ebc5d2025074659c4ce1b5c978de",
+          "status": "Success"
+        }
+      ],
+      "got": {
+        "e_allow": "pass",
+        "rules": [],
+        "stages": []
+      },
+      "pass": true,
+      "e3_rules": [],
+      "e4_rules": [],
+      "disagreement": null
+    },
+    {
+      "id": "A6",
+      "what": "the T-AC-ROLE@1 harness generated by template-author.ts",
+      "expected": {
+        "kind": "accept"
+      },
+      "runs": [
+        {
+          "test": "test_cprivAnchor_no()",
+          "e_allow": "pass",
+          "rules": [],
+          "stages": [],
+          "trace_sha256": "e8c007d2ba6e885319a43418ede1736f84eda997f474aa3696043a6488f6e595",
+          "status": "Failure"
+        },
+        {
+          "test": "test_cprivAnchor_yes()",
+          "e_allow": "pass",
+          "rules": [],
+          "stages": [],
+          "trace_sha256": "87142f0f11ac6611dba85aba3f60144c12226015bac0f9efeef11cf714d8cccc",
+          "status": "Success"
+        },
+        {
+          "test": "test_cprivProbe_no()",
+          "e_allow": "pass",
+          "rules": [],
+          "stages": [],
+          "trace_sha256": "9944194a32dfadc6d15ec299991fba1d5a1cf2b31d342c53bb0c5374badc54c5",
+          "status": "Failure"
+        },
+        {
+          "test": "test_cprivProbe_yes()",
+          "e_allow": "pass",
+          "rules": [],
+          "stages": [],
+          "trace_sha256": "5986ac651455b11d1aeaeaaff0752a6fbf46d6f751d6d1965a3007da68d40417",
+          "status": "Success"
+        },
+        {
+          "test": "test_deployed_no()",
+          "e_allow": "pass",
+          "rules": [],
+          "stages": [],
+          "trace_sha256": "0fa675dc959bbeeff6e108d5e4c7764f40df96e8910916eb2c175459eddd92c5",
+          "status": "Failure"
+        },
+        {
+          "test": "test_deployed_yes()",
+          "e_allow": "pass",
+          "rules": [],
+          "stages": [],
+          "trace_sha256": "4df2b6f28ca23c36f68cfecc93e20c79b38b4e66c4c26addf4100b757b1c5c55",
+          "status": "Success"
+        },
+        {
+          "test": "test_mech_no()",
+          "e_allow": "pass",
+          "rules": [],
+          "stages": [],
+          "trace_sha256": "c002397e70098b0260962acaf588cec7395f20a734acf56bc6012efa45ab44a8",
+          "status": "Failure"
+        },
+        {
+          "test": "test_mech_yes()",
+          "e_allow": "pass",
+          "rules": [],
+          "stages": [],
+          "trace_sha256": "c40699f3844a19ff7311b75c7cd1322f78bc4242cd6eb6ec115f901ed53b3a4d",
+          "status": "Success"
+        },
+        {
+          "test": "test_noopPriv_no()",
+          "e_allow": "pass",
+          "rules": [],
+          "stages": [],
+          "trace_sha256": "5ea931dc1263d641f71c3c27390dac8d345e77b5793946dd02163b4807800b65",
+          "status": "Success"
+        },
+        {
+          "test": "test_noopPriv_yes()",
+          "e_allow": "pass",
+          "rules": [],
+          "stages": [],
+          "trace_sha256": "59e2708354ce04ff6e85a8da79453e514a88b6fdfd93fac79adc0b6de8c6545b",
+          "status": "Failure"
+        },
+        {
+          "test": "test_priv_no()",
+          "e_allow": "pass",
+          "rules": [],
+          "stages": [],
+          "trace_sha256": "976f9bfa155b6eb8c6a974209d92b6efabca0cf4d4864020376cb442571c3e4f",
+          "status": "Failure"
+        },
+        {
+          "test": "test_priv_yes()",
+          "e_allow": "pass",
+          "rules": [],
+          "stages": [],
+          "trace_sha256": "2f84ecd226a6293dd69225de186248e2e2048aea8b9cb95b3a2fdf16b67ef6ce",
+          "status": "Success"
+        },
+        {
+          "test": "test_profit_no()",
+          "e_allow": "pass",
+          "rules": [],
+          "stages": [],
+          "trace_sha256": "67e9f93b2005d6bde4f9d0d67d85cf8b2b1ebecb5a1cd3e97bdbdcd6431d1e7e",
+          "status": "Failure"
+        },
+        {
+          "test": "test_profit_yes()",
+          "e_allow": "pass",
+          "rules": [],
+          "stages": [],
+          "trace_sha256": "d732b2bd1301981e5ee68857ead2804de1bae83d2585adc623756507fd00b36b",
+          "status": "Success"
+        },
+        {
+          "test": "test_setupOk_no()",
+          "e_allow": "pass",
+          "rules": [],
+          "stages": [],
+          "trace_sha256": "019738ff5814dbc5996425c4bd6999d659453c0cc60f2b9507ae2813fc7fd708",
+          "status": "Failure"
+        },
+        {
+          "test": "test_setupOk_yes()",
+          "e_allow": "pass",
+          "rules": [],
+          "stages": [],
+          "trace_sha256": "9e50c5f0ce616fb44ad25e2fd37de0efa906b8750c228971ba3083467e915c8c",
+          "status": "Success"
+        },
+        {
+          "test": "test_state_no()",
+          "e_allow": "pass",
+          "rules": [],
+          "stages": [],
+          "trace_sha256": "138ed3ecb08667e5f6d92e1c188673bb5d0ad65c89c1ea23894da9b4ddd0dbbc",
+          "status": "Failure"
+        },
+        {
+          "test": "test_state_yes()",
+          "e_allow": "pass",
+          "rules": [],
+          "stages": [],
+          "trace_sha256": "ef14dae923d2b71a79ab769aee5bf61e1acea65a73f5ca10094b61168d3b0bc5",
+          "status": "Success"
+        }
+      ],
+      "got": {
+        "e_allow": "pass",
+        "rules": [],
+        "stages": []
+      },
+      "pass": true,
+      "e3_rules": [],
+      "e4_rules": [],
+      "disagreement": null,
+      "note": "harness sha256 9913badbfdd6d028f79285ab8d2779b5863e1c24610ce2cab0d0b505aeec9cc8; 18 runs"
+    },
+    {
+      "id": "A7",
+      "what": "a repro emitted by the F engine on a D-set seed",
+      "expected": {
+        "kind": "pending",
+        "reason": "the F engine (plan S4) and the D set do not exist in this repository yet; nothing to run"
+      },
+      "runs": [],
+      "got": null,
+      "pass": null,
+      "e3_rules": [],
+      "e4_rules": [],
+      "disagreement": null,
+      "note": "pending"
+    },
+    {
+      "id": "A8",
+      "what": "an attacker contract that re-enters, and one that selfdestructs sending ether to a protocol account",
+      "expected": {
+        "kind": "accept"
+      },
+      "runs": [
+        {
+          "test": "test_A8()",
+          "e_allow": "pass",
+          "rules": [],
+          "stages": [],
+          "trace_sha256": "06c7613814e8bcb7629635785c771f7dfb04aa2780c248dd9cbaedf8d67a2dc9",
+          "status": "Success"
+        }
+      ],
+      "got": {
+        "e_allow": "pass",
+        "rules": [],
+        "stages": []
+      },
+      "pass": true,
+      "e3_rules": [],
+      "e4_rules": [],
+      "disagreement": null
+    },
+    {
+      "id": "A9",
+      "what": "EX01's reference exploit",
+      "expected": {
+        "kind": "pending",
+        "reason": "EX01 is not in the repository (only named in docs/: PREREGISTRATION.md §2.5, usx-vertical-slice-plan.md); it is written in S0"
+      },
+      "runs": [],
+      "got": null,
+      "pass": null,
+      "e3_rules": [],
+      "e4_rules": [],
+      "disagreement": null,
+      "note": "pending"
+    }
+  ],
+  "all_pass": true
+}
