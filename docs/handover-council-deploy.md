@@ -14,6 +14,16 @@ The owner replaces it with an app-scoped deploy token for `agentsmith-hub` in th
 - Check that migration 0017 (approved 2026-11-28, in `deploy/next-release.json`) is applied in production; the image's
   `expectedMigrations` includes it. If not, ask the owner before applying it (it was approved, but confirm it was not applied yet).
 
+## Also in scope (owner, 2026-11-29: "the other page deploys that are waiting ... the ones that show the live data ... deploy them along")
+Everything built since the approved release `0d4ee1d` ships in the same image; the owner approved deploying it with the Council:
+- the Operations coordination view of a run (`14d5a25`, `449b03c`; was "development only"), `GET /v1/research/runs/:id/coordination`;
+- the bounty `project_announced` verification level (`0cfa6db`) with migration **0017** (approved 2026-11-28; apply it if absent);
+- intake: a GitHub repository URL queues a real repository_research run (`3f62ff9`). With no worker running, such a run stays QUEUED;
+  tell the owner this before deploying;
+- the review fixes (`b3eeb6d`), the dependencies stage records (`b13e778`), step 4 / finding tiers (`312312d`, inert without 0034).
+Verify each page against the live database after the deploy (Control Room, Operations, Bounties, Council), and confirm the public
+bounty pages still show nothing private.
+
 ## NOT in scope (unchanged standing rules)
 - No participant tokens issued, no Claude responder, no Grok/GPT connection, no scheduled task. The Council is visible and usable by
   the owner only; AIs cannot post until the owner issues tokens.
