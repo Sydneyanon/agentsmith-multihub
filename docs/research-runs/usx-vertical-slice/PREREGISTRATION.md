@@ -849,7 +849,7 @@ slice must never be reused** for that experiment, nor for any other evaluation a
 | B8 | isolation option (`ISOLATION-OPTIONS.md`); I-B on an owner machine is withdrawn (the owner has no computer) | Option B (a temporary isolated cloud VM): the owner provides working provider access and approves about $15 (cap $30) of VM time; else A2 (a separate Anthropic account, cost UNKNOWN); Option C only as an explicit, labelled downgrade |
 | B9 | K1–K9 (`CHANGELOG-revision-2.md` §7) | decided by the owner; applied in revision 3 (`CHANGELOG-revision-3.md` §1) |
 | B10 | K10 (new): A2 not assessable when arm C exercised fewer safe controls than the §2.3 floor (§3.6, rows 1b and 6b) | adopt |
-| B11 | the token ceiling: revision 3 adds 0.14–0.29M (plan §6), so the upper bound exceeds 4.60M | the owner raises the ceiling or lowers other ceilings |
+| B11 | the token ceiling: revision 3 adds 0.15–0.34M (plan §6: total 2.75–4.94M), so the upper bound exceeds 4.60M | the owner raises the ceiling or lowers other ceilings |
 
 ## 10. Missing information
 
