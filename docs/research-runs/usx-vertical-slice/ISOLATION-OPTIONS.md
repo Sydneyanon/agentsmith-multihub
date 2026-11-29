@@ -5,6 +5,12 @@
 > computer: they have no computer, only a phone") for the plan (`docs/architecture/usx-vertical-slice-plan.md` §13) and the prereg
 > (`PREREGISTRATION.md` §2.1, §2.9, §4.3 gate G-ISO). Branch `prereg-revision-3` from `b2884be`, 2026-11-29.
 >
+> **Revision 4 note (owner decision B-COND, prereg §9.1).** The owner chose **Option B, conditionally** on V-I0, V-I6 and AS2
+> (`ISOLATION-VERIFICATION-PLAN.md`); on any failure, Option A2 is presented. The route in §B "Who creates it" in which the coordinator
+> creates the VMs with a provider token that is later revoked is **withdrawn**: the development-side Linode credential is a
+> development-side credential (V-I6 would fail if it worked), so the owner creates, operates and destroys the VMs in the web console
+> under a benchmark-only login. The analysis below is otherwise unchanged.
+>
 > **Labels.** **CONFIRMED**: a fact gathered by the coordinator on 2026-11-29 and passed to this revision, or verified in a cited file
 > or in this session. **ASSUMPTION**: believed, not verified. **UNKNOWN**: not known; must be checked before relying on it.
 
