@@ -2,10 +2,10 @@
   "schema": "agentsmith-release/1",
   "note": "The ONE release baseline. Every production machine must run `candidate.image` once approved; scripts/release-check.ts compares production with this file and exits non-zero on any drift. Update this file in the same commit as a new release candidate; set `approved` only when the owner approves it.",
   "candidate": {
-    "commit": "0d4ee1d894c11b1ddbf6dc3422e7ca47843651bd",
-    "image": "registry.fly.io/agentsmith-hub@sha256:185e8251475124daf0ccd8c7fbedf5a53b6b6ebfe69e955687d1494e88cca99b",
+    "commit": "5c12ebe7d7980a93408acec9af2b610e5d09aa57",
+    "image": "registry.fly.io/agentsmith-hub@sha256:7fca9726513adf48526c741eceb66f7d5023dce1535125d6f442d87c9a3e7b63",
     "smoke": "41/41",
-    "built_on": "2026-11-28",
+    "built_on": "2026-11-29",
     "analyzer": "structural-solidity/2 (specialists 1 + storage-reference writes, execution validators 1)",
     "migrations": [
       "0001",
@@ -20,23 +20,25 @@
       "0013",
       "0014",
       "0015",
-      "0016"
+      "0016",
+      "0017",
+      "0049"
     ]
   },
   "approved": {
-    "commit": "0d4ee1d894c11b1ddbf6dc3422e7ca47843651bd",
-    "image": "registry.fly.io/agentsmith-hub@sha256:185e8251475124daf0ccd8c7fbedf5a53b6b6ebfe69e955687d1494e88cca99b",
-    "approved_on": "2026-11-28",
-    "scope": "API and collector on this image (APEX shadow integration, Operations panel 6). No migration. Not approved: worker app, tokens, dummy-secret test, WORKER_API_ENABLED, worker activation, the USX run, APEX on USX, RPC/explorer hosts, monitoring, schema changes, removal of agentsmith_worker, merge to main."
+    "commit": "5c12ebe7d7980a93408acec9af2b610e5d09aa57",
+    "image": "registry.fly.io/agentsmith-hub@sha256:7fca9726513adf48526c741eceb66f7d5023dce1535125d6f442d87c9a3e7b63",
+    "approved_on": "2026-11-29",
+    "scope": "API and collector on this image: the Council (owner only) plus the waiting live-data page changes since 0d4ee1d (Operations coordination view, bounty project_announced, intake GitHub-URL runs (stay QUEUED: no worker), review fixes, dependencies stage records, step 4 / finding tiers inert without 0034). Migrations applied 2026-11-29: 0017 and 0049 (rollbacks in db/rollbacks). Not approved: participant tokens, any AI responder, worker activation, 0034 and every other draft, scheduled bounty jobs, paid services, merge to main."
   },
   "previous": {
     "api": {
-      "commit": "ab5ab57c0d4cc53490606770ce8c1be0692f9e1b",
-      "image": "registry.fly.io/agentsmith-hub@sha256:c1c14787635418b898c854612689486a104244f39cabd48c18907522cdcaa286"
+      "commit": "0d4ee1d894c11b1ddbf6dc3422e7ca47843651bd",
+      "image": "registry.fly.io/agentsmith-hub@sha256:185e8251475124daf0ccd8c7fbedf5a53b6b6ebfe69e955687d1494e88cca99b"
     },
     "collector": {
-      "commit": "ab5ab57c0d4cc53490606770ce8c1be0692f9e1b",
-      "image": "registry.fly.io/agentsmith-hub@sha256:c1c14787635418b898c854612689486a104244f39cabd48c18907522cdcaa286"
+      "commit": "0d4ee1d894c11b1ddbf6dc3422e7ca47843651bd",
+      "image": "registry.fly.io/agentsmith-hub@sha256:185e8251475124daf0ccd8c7fbedf5a53b6b6ebfe69e955687d1494e88cca99b"
     }
   },
   "critical_fixes": [
