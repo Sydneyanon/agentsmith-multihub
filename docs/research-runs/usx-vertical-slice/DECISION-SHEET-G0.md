@@ -24,6 +24,7 @@ no weakening of preregistered criteria to obtain a pass; K1–K9, FP, K3 wording
 | **O8** | G-D4: run USX's and the sealed sets' Solidity in the no-network sandbox (`forge test` only) | approve, limited to USX, the D set, EX01, S1 and S2 | prereg §4.3 | no evaluation can run |
 | **O9** | provider login | **separate Linode account** (already created and used for bench-test-1) | isolation plan §5.1 | — |
 | **O10** | approval of each VM and its spend within the $30 cap | **the owner approves each VM at creation** (unchanged; the next VM is the author VM, per the owner's Move 3) | isolation plan §5.1 step 4 | — |
+| **O11** (new) | what happens if the author VM fails **because of a defect in benchvm itself**, not an isolation finding (see section G) | **(a) strict**: any failure → destroy the VM, then A2 (Move 3 as worded). Alternative **(b)**: see G | isolation plan §9.7 | (a) applies until the owner rules |
 
 ## B. K10 in full (O1): what the owner recorded vs. what the prereg adds
 
@@ -71,14 +72,48 @@ removes protection; it never lowers a pass bar.
 2. On the VM: download the pinned `benchvm.sh` (benchvm/2; commit + sha256 in ISOLATION-VERIFICATION-PLAN §9.4), `setup author`, `lock`,
    `verify author` → `RESULT: PASS`; log in through `bench-claude` (under the lock); `verify` again → PASS.
 3. Manual checks M1–M5; V-I0 canary probe; coordinator runs E1 and the AS2 memory comparison.
-4. **All pass → G-ISO passes.** Only then: the owner generates the S1/S2 age key pairs on the phone; authoring may begin, after G0.
-   **Any failed or unverifiable check → the VM and anything on it are destroyed, then A2** (owner's Move 3 rule; no further test VMs).
+4. **All pass → G-ISO passes.** Only then, and only with the owner's separate go-ahead (section H): the owner generates the S1/S2 age
+   key pairs on the phone, and authoring may begin, after G0. **Any failed or unverifiable check → the VM and anything on it are
+   destroyed, then A2** (owner's Move 3 rule), subject only to the owner's O11 ruling for pre-login benchvm defects.
 5. Expected owner time: about 20–30 minutes (one download, four commands, one login, the probe).
+
+## G. VM sequence: reconciling isolation plan §9.6 with section E (owner item 2)
+
+- **Before:** isolation plan §9.6 step 2 said a second **disposable test VM** would run benchvm end to end before G0.
+- **Now:** section E runs that same first real test on the **author VM**, before anything is authored.
+- **Why:** the owner's Move 3 decision (2026-11-29): "Next VM is the real author VM. No more disposable test VMs." It is recorded as a
+  dated change in isolation plan **§9.7** (step 2 is left visible and marked replaced, not deleted).
+- **What is unchanged:** every check, its order and its pass criterion. G-ISO = V-I0 + V-I6 (E1–E5) + AS2 (as amended, §9.3) +
+  `verify` PASS before and after login + M1–M5, all **before** key generation, authoring or sealed material; G0 takes effect only
+  after G-ISO passes.
+- **What is lost:** a dry run whose failure cost nothing. On the author VM, under Move 3 as worded, **every** failure leads to A2,
+  including a benchvm defect (for example a Claude login host missing from the lock's allowlist, which is UNVERIFIED as complete) that a
+  test VM would have caught harmlessly.
+- **O11, the owner's choice:**
+  - **(a) Strict (default):** any failure → destroy the VM, then A2.
+  - **(b) Bounded script-defect exception:** if, **before any Claude login and before any V-I0/E1/AS2/M-check is run**, benchvm's own
+    `setup`, `lock` or `verify` fails, **and** the same failure is reproduced in the committed container test kit (so it is shown to
+    be a script defect, not a property of the VM or the account), then: the VM is destroyed (nothing was created on it), the script is
+    fixed under a new pinned version, and **one** replacement VM is created **only with the owner's new approval**. Any failure of
+    V-I0, V-I6, AS2 or M1–M5, any failure after login, and any second failure → A2, no exception.
+  - (b) never lets a failed isolation check pass and never lets work start on a failing VM; it only decides whether a pre-login script
+    bug ends Option B. **Recommendation: (b)**, because it keeps every isolation criterion and protects only against a typo ending the
+    option. It is the owner's call; (a) applies until then.
+
+## H. Approval boundaries (owner item 3; also isolation plan §9.8)
+
+Approving this sheet (G0) **freezes the preregistration and the experimental parameters only.** It does **not** by itself authorise
+any of: benchmark authoring; age key generation; sealing; decryption; any evaluator, judge or adjudicator VM; any VM creation; any
+spend. **Each VM requires the owner's explicit approval at creation** (O10), within the **$30** cap. **All isolation gates** (G-ISO for
+the author VM; P-ISO for every later VM) must pass **before** authoring or any sealed-material creation on that VM. Unchanged and
+binding: 4.94M-token ceiling; $0 additional AI API spend; KEY-1 (private keys never enter Claude or reach a development credential); no
+weakening of preregistered criteria to obtain a pass; no authoring or sealed-benchmark creation until all of the above hold.
 
 ## F. How to answer
 
 Reply with one of:
-- **"Approve the G0 sheet as written"**: every row of A at its default, K10 as in B with all added parts, counts and gates as in C.
-  Takes effect as G0 only when the author VM passes isolation (E step 4); until then the prereg stays DRAFT.
+- **"Approve the G0 sheet as written"**: every row of A at its default (O11 included: state (a) or (b)), K10 as in B with all added
+  parts, counts and gates as in C, boundaries as in H. Takes effect as G0 only when the author VM passes isolation (E step 4); until
+  then the prereg stays DRAFT. It authorises nothing listed in H.
 - Or name the rows you change or strike (for example "O1 without the cluster floor"). A change that would weaken a preregistered
   criterion is shown back to you with its consequence before it is recorded.

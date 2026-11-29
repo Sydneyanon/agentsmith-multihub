@@ -357,3 +357,31 @@ For benchvm/2 the download line is the one above with the commit `38d9f6a43b2ac7
    still with no benchmark material.
 3. Only if that passes: the coordinator asks for the benchmark freeze (G0) and the remaining infrastructure, as the owner's sequence
    requires.
+
+### 9.7 Change to §9.6 step 2 (owner decision 2026-11-29, "Move 3"; recorded, not silent)
+
+**What changed.** §9.6 step 2 (a second disposable test VM to run benchvm end to end before G0) is **replaced** by the owner's Move 3
+decision of 2026-11-29: "Next VM is the real author VM. No more disposable test VMs. The author VM must pass isolation verification
+before authoring, sealing or freezing begins. Any failed or unverifiable isolation check means destruction of the VM and its
+materials, followed by A2." §9.6 steps 1 and 3 are unchanged; step 2 stays above, struck by this section, so the history is visible.
+
+**Why this does not weaken the gate.** Step 2's purpose was to prove benchvm on a real VM **before** anything depended on it. Under
+Move 3 the author VM's first hour is exactly that proof, and nothing depends on it until it passes: G-ISO (V-I0, V-I6 E1–E5, AS2 as
+amended §9.3, benchvm `verify` PASS before and after login, M1–M5) must all pass **before** any key generation, authoring or sealed
+material; and G0 (§4.3) takes effect only after that. The checks, their order and their pass criteria are identical to what step 2
+would have run. What is lost: a dry run whose failure cost nothing but a cent. What is gained: one fewer VM cycle (about 20–30 minutes
+of the owner's time).
+
+**Consequence the owner must rule on (decision sheet O11).** Under Move 3 as worded, **any** failure on the author VM leads to A2,
+including a failure caused by a defect in benchvm itself (for example a login host missing from the lock's allowlist) that a test VM
+would have caught at no consequence. The decision sheet asks the owner to choose between (a) the strict reading and (b) a narrowly
+bounded exception for script defects. Until the owner rules, (a) applies.
+
+### 9.8 Approval boundaries (owner requirement 2026-11-29)
+
+G0 approval freezes `PREREGISTRATION.md`, the plan and their experimental parameters **only**. It does **not**, by itself, authorise:
+benchmark authoring; age key generation; sealing; decryption; any evaluator, judge or adjudicator VM; any VM creation; or any spend.
+**Each VM requires the owner's explicit approval at creation** (O10), within the **$30** cap. **Every isolation gate** (G-ISO, and
+P-ISO for every later VM) must pass **before** authoring or any sealed-material creation on that VM. The standing limits remain:
+4.94M tokens (COST-4), $0 additional AI API spend, KEY-1 (the private key never enters Claude or reaches a development credential).
+
