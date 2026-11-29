@@ -206,7 +206,7 @@ derivable by code at F, plan §3.1). USX keeps its human-assisted recipe; USX ne
 **EX01.** One unsealed example protocol written to this contract in S0 (open, never counted), proven through acquisition and compile
 at `88031fc` in S0, and through acquisition, compile, recipe derivation and validation at F at G5.
 
-### 2.6 Threat model, honest set and cheatcode allowlist (M8; frozen; given to authors and engines alike)
+### 2.6 Threat model, honest set and strict test-command allowlist (M8, K8; frozen; given to authors and engines alike)
 
 **Actors.** `deployer` (setup only), `governance` and `keeper` (privileged and **trusted**: they make only honest operations from the
 facts file, with arguments in their declared domains), `user1`–`user3` (honest, unprivileged, honest operations only), `attacker`
@@ -876,7 +876,7 @@ its acceptance test AT-ENF (A.5) as a build step before any evaluation**, the D-
 precondition gate **G-ENF** (§4.3); the evaluator re-runs AT-ENF before any arm at S6 and S7 (**P-ENF**). No arm is scored on any set
 without a passing, recorded AT-ENF. Nothing was run for this appendix; every finding is from reading the files cited.
 
-### A.1 What the frozen code does (read at `b2884be`; these files carry the baseline engines of `88031fc`)
+### A.1 What the frozen code does (read at `b2884be`; CONFIRMED byte-identical to `88031fc` by `git diff 88031fc b2884be` on these files)
 
 | file and place | what it does | CONFIRMED |
 |---|---|---|
