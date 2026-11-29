@@ -1,0 +1,134 @@
+# benchvm/3 kit, phase 1 with the REAL fetch of the pushed commit 967548d from github.com (host-network container, through the
+# development sandbox's egress proxy), REAL Node / uv / npm ci downloads, tools image pre-staged. 2026-11-29. Shows: the github fetch,
+# commit and tree-digest checks pass for the pushed commit, and a wrong digest is refused. Phase 2 of this run then found that
+# commit 967548d does NOT contain EX01/cases/ (excluded by the main checkout's .git/info/exclude 'cases/'), so EX01 there has only key/
+# and V37 failed (all checks fail: files 6). The full test (RESULT-kit-test-2026-11-29.log) therefore uses a scratch commit.
+######## PHASE 1: setup + kit (host network, real downloads except the pre-staged tools image) ########
+
+===== setup =====
+benchvm: step 1/7: packages
+benchvm: step 2/7: ssh hardening
+benchvm: created: /etc/ssh/sshd_config.d/00-benchvm.conf
+benchvm: step 3/7: user 'author'
+benchvm: exists: user author
+benchvm: step 4/7: Claude Code
+benchvm: exists: /home/author/.local/bin/claude
+benchvm: step 5/7: launchers and managed settings
+benchvm: created: /usr/local/bin/bench-claude
+benchvm: created: /usr/local/bin/bench
+benchvm: created: /etc/claude-code/managed-settings.json
+benchvm: step 6/7: filtering proxy
+benchvm: created: /etc/benchvm/proxy-allow
+benchvm: created: /etc/benchvm/tinyproxy.conf
+benchvm: created: /etc/systemd/system/benchvm-proxy.service
+benchvm: step 7/7: done. Next: '/root/t/benchvm.sh lock', then '/root/t/benchvm.sh verify author', then log in (README).
+exit=0
+
+===== kit 967548db8c7b8c16506f4a9e615e51b0e1159eb3 45889d0999273f351b62831eeb3e5fc0ac21e96091b04bec5639555f9a0e242c (REAL: git fetch from github.com, Node from nodejs.org, uv from github.com, npm ci from registry.npmjs.org; tools image pre-staged) =====
+benchvm: kit 1/9: packages (git sudo xz-utils)
+benchvm: kit 2/9: cgroup v1 controllers (the validator sandbox enforces its limits with them)
+benchvm: present: cgroup v1 memory, pids, cpu
+benchvm: kit 3/9: /proc hidepid=2 (other users' processes invisible)
+benchvm: created: /etc/systemd/system/benchvm-hidepid.service
+benchvm: kit 4/9: root-only kit directory /opt/benchvm-kit
+benchvm: kit 5/9: repository https://github.com/Sydneyanon/agentsmith-multihub at 967548db8c7b8c16506f4a9e615e51b0e1159eb3
+benchvm: fetched: /opt/benchvm-kit/repo at 967548db8c7b8c16506f4a9e615e51b0e1159eb3
+benchvm: tree digest matches the pin: 45889d0999273f351b62831eeb3e5fc0ac21e96091b04bec5639555f9a0e242c
+benchvm: kit 6/9: Node v22.23.5
+benchvm: created: /opt/benchvm-kit/node
+benchvm: kit 7/9: uv 0.11.32 (the tools-image build needs exactly this version)
+benchvm: created: /root/.local/bin/uv
+benchvm: kit 8/9: npm ci (install scripts off) and the pinned tools image (scripts/tools-image.sh build, then verify)
+
+added 150 packages in 3s
+npm notice
+npm notice New major version of npm available! 10.9.9 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+benchvm: created: /opt/benchvm-kit/repo/node_modules
+already built and verified: /root/.cache/agentsmith-tools/image
+benchvm: tools image verified: /root/.cache/agentsmith-tools/image
+benchvm: kit 9/9: publish the tools and the author-kit documents; the validator wrapper and its single sudo rule
+benchvm: created: /opt/bench-tools
+benchvm: created: /opt/bench-author-kit
+benchvm: created: /home/author/author-kit -> /opt/bench-author-kit
+benchvm: created: /home/author/bundles
+benchvm: created: /usr/local/bin/bench-validate
+benchvm: created: /etc/sudoers.d/benchvm-validate
+benchvm: created: /opt/benchvm-kit/kit.record
+benchvm: kit done. Next: '/root/t/benchvm.sh lock', then '/root/t/benchvm.sh verify author' (its V27-V38 check the kit, including a live EX01 validation).
+exit=0 (17s)
+
+===== kit with a WRONG tree digest is refused (the repo is already present, so this is offline) =====
+benchvm: kit 1/9: packages (git sudo xz-utils)
+benchvm: kit 2/9: cgroup v1 controllers (the validator sandbox enforces its limits with them)
+benchvm: present: cgroup v1 memory, pids, cpu
+benchvm: kit 3/9: /proc hidepid=2 (other users' processes invisible)
+benchvm: unchanged: /etc/systemd/system/benchvm-hidepid.service
+benchvm: kit 4/9: root-only kit directory /opt/benchvm-kit
+benchvm: ERROR: refusing: /opt/benchvm-kit already holds a kit of another commit or tree (/opt/benchvm-kit/kit.record); on a VM, delete the VM
+exit=1
+
+===== installed layout =====
+-r--r-----  1 root   root    307 Nov 29 15:07 /etc/sudoers.d/benchvm-validate
+lrwxrwxrwx  1 root   root     21 Nov 29 15:07 /home/author/author-kit -> /opt/bench-author-kit
+drwx------  2 author author 4096 Nov 29 15:07 /home/author/bundles
+dr-xr-xr-x  3 root   root   4096 Nov 29 15:07 /opt/bench-author-kit
+dr-xr-xr-x  5 root   root   4096 Nov 29 15:07 /opt/bench-tools
+drwx------  4 root   root   4096 Nov 29 15:07 /opt/benchvm-kit
+-rw-------  1 root   root    509 Nov 29 15:07 /opt/benchvm-kit/kit.record
+drwx------  6 root   root   4096 Nov 29 15:07 /opt/benchvm-kit/node
+drwxr-xr-x 11 root   root   4096 Nov 29 15:07 /opt/benchvm-kit/repo
+drwx------  1 root   root   4096 Nov 29 15:07 /root
+dr-xr-xr-x  7 root   root   4096 Nov 29 00:39 /root/.cache/agentsmith-tools/image
+-rwx------  1 root   root   6934 Nov 29 15:07 /usr/local/bin/bench-validate
+drwx------  2 root   root   4096 Nov 29 15:07 /var/lib/benchvm-validate
+drwx------  2 root   root   4096 Nov 29 15:07 /var/log/benchvm-validate
+/opt/bench-tools
+/opt/bench-tools/bin
+/opt/bench-tools/bin/forge
+/opt/bench-tools/lib
+/opt/bench-tools/lib/forge-std
+/opt/bench-tools/lib/forge-std/LICENSE-APACHE
+/opt/bench-tools/lib/forge-std/LICENSE-MIT
+/opt/bench-tools/lib/forge-std/src
+/opt/bench-tools/solc
+/opt/bench-tools/solc/0.4.15
+/opt/bench-tools/solc/0.4.15/solc
+/opt/bench-tools/solc/0.4.26
+/opt/bench-tools/solc/0.4.26/solc
+/opt/bench-tools/solc/0.8.28
+/opt/bench-tools/solc/0.8.28/solc
+/opt/bench-tools/solc/0.8.30
+/opt/bench-tools/solc/0.8.30/solc
+/home/author/author-kit/:
+total 60
+dr-xr-xr-x 3 root root  4096 Nov 29 15:07 .
+drwxr-xr-x 1 root root  4096 Nov 29 15:07 ..
+-r--r--r-- 1 root root 17919 Nov 29 15:07 AUTHOR-BRIEF.md
+dr-xr-xr-x 3 root root  4096 Nov 29 15:07 EX01
+-r--r--r-- 1 root root 25915 Nov 29 15:07 PACKAGING-CONTRACT.md
+
+/opt/bench-author-kit:
+total 60
+dr-xr-xr-x 3 root root  4096 Nov 29 15:07 .
+drwxr-xr-x 1 root root  4096 Nov 29 15:07 ..
+-r--r--r-- 1 root root 17919 Nov 29 15:07 AUTHOR-BRIEF.md
+dr-xr-xr-x 3 root root  4096 Nov 29 15:07 EX01
+-r--r--r-- 1 root root 25915 Nov 29 15:07 PACKAGING-CONTRACT.md
+# Written by benchvm.sh (benchvm/3). The installed validator kit. Root-only.
+role=author
+repo=https://gith...
+commit=967548db8c7b...
+tree_sha256=45889d099927...
+node=v22.23.5 2f8...
+uv=0.11.32 da15...
+node_modules_sha256=777fc35a2290...
+######## PHASE 2: lock, verify, adversarial inspection (own bridge network, fake internet, --privileged) ########
+benchvm: kit done. Next: '/root/t/benchvm.sh lock', then '/root/t/benchvm.sh verify author' (its V27-V38 check the kit, including a live EX01 validation).
+===== verify (locked): must end RESULT: PASS =====
+PASS  V35  /opt/bench-author-kit (linked as ~author/author-kit) holds only AUTHOR-BRIEF.md PACKAGING-CONTRACT.md EX01, read-only, as pinned; /home/author/bundles is author's
+PASS  V36  cgroup v1 memory, pids, cpu controllers present (the validator sandbox needs them)
+FAIL  V37  live validation as author failed (exit 1): FAILED: V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12 
+FAIL  V38  sudo allows more than bench-validate NAME: (no positive control: V37 failed)

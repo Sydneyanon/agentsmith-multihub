@@ -7,6 +7,7 @@ P='tinyproxy -d -c /etc/benchvm/tinyproxy.conf'
 start() { case $1 in
   benchvm-proxy.service) pgrep -f "$P" >/dev/null || { setsid /usr/bin/tinyproxy -d -c /etc/benchvm/tinyproxy.conf </dev/null >/tmp/tp.log 2>&1 & sleep 1; } ;;
   benchvm-lock.service) nft -f /etc/benchvm/lock.nft ;;
+  benchvm-hidepid.service) mount -o remount,hidepid=2 /proc ;;
 esac; }
 stop() { case $1 in
   benchvm-proxy.service) pkill -f "$P" ;;
@@ -19,6 +20,7 @@ case $cmd in
   is-active) case ${u[0]} in
       benchvm-proxy.service) pgrep -f "$P" >/dev/null ;;
       benchvm-lock.service) nft list table inet benchvm >/dev/null 2>&1 ;;
+      benchvm-hidepid.service) awk '$2=="/proc"&&$3=="proc"{print $4}' /proc/self/mounts | grep -q hidepid= ;;
       tinyproxy.service) pgrep -f /etc/tinyproxy/tinyproxy.conf >/dev/null ;;
       ssh) exit 0 ;; *) exit 3 ;; esac ;;
   is-enabled) x=${u[0]}; if [ -e $st/$x.masked ]; then echo masked; exit 1; elif [ -e $st/$x.enabled ]; then echo enabled; else echo disabled; exit 1; fi ;;

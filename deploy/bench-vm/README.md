@@ -1,4 +1,4 @@
-# Benchmark VM: setup, verification, cleanup, recovery (`benchvm.sh`, benchvm/2)
+# Benchmark VM: setup, verification, cleanup, recovery (`benchvm.sh`, benchvm/3)
 
 Procedure for every isolated benchmark VM of the USX vertical slice (isolation **Option B, amended A**; see
 `docs/research-runs/usx-vertical-slice/ISOLATION-VERIFICATION-PLAN.md` §9). The goal is a repeatable, controlled environment:
@@ -24,6 +24,39 @@ would write. `verify` only reads.
 discovery and (if present) time sync allowed. Inbound is left to the Linode firewall. The ruleset is syntax-checked before it is
 applied. **`unlock`** removes it as a logged recovery action (`/var/log/benchvm.log`); `verify` then FAILS until `lock` is run again.
 
+**`kit [COMMIT TREE_SHA256]`** (no arguments: the pinned commit and tree digest in the script) (benchvm/3, **author VM only**, after `setup` and **before** `lock`, because it downloads) installs the
+USX bundle validator so that the author user can **run** it but can never **read** it (it is development code; prereg §2.1). Steps:
+
+| step | action | safety rule |
+|---|---|---|
+| 1 | `apt-get install git sudo xz-utils` | apt is idempotent |
+| 2 | checks for the cgroup v1 `memory`, `pids`, `cpu` controllers (the validator's sandbox, `deploy/tools/sandbox.sh` via `tool-host/exec.ts`, enforces its limits with them). **Debian 12 boots cgroup v2 only**: kit then writes `/etc/default/grub.d/benchvm-cgroup-v1.cfg` (`systemd.unified_cgroup_hierarchy=0`), runs `update-grub` and **stops**: reboot the VM and run the same `kit` command again | refuse-if-different file; nothing else is installed before the reboot |
+| 3 | `benchvm-hidepid.service`: `/proc` remounted `hidepid=2` (now and at every boot): the author cannot see any other user's process, i.e. not the running validator's command line, environment, files or cwd | checked at once |
+| 4 | `/opt/benchvm-kit` (0700 root:root); `/root` must be 0700 (the pinned tools image lives at the lock's fixed path `/root/.cache/agentsmith-tools/image`) | refuses an existing kit of another commit or tree |
+| 5 | `git fetch --depth 1` of **exactly** `COMMIT` from `https://github.com/Sydneyanon/agentsmith-multihub` (git without system/global config), `git rev-parse HEAD` must equal `COMMIT`, the working tree must be clean, and its **tree digest** must equal `TREE_SHA256` | refuses on any mismatch; nothing more is installed |
+| 6 | Node v22.23.5 (official tarball, sha256 pinned in the script; binary sha256 pinned too) into `/opt/benchvm-kit/node` | checksum mismatch: nothing installed |
+| 7 | uv 0.11.32 (release tarball, sha256 pinned) at `/root/.local/bin/uv`, needed by the tools-image build | same |
+| 8 | `npm ci --ignore-scripts` in the kit; `scripts/tools-image.sh build` and `verify` (every byte against `deploy/tools/tools.lock.json`) | node_modules is hashed into the kit record; build refuses on any checksum or tree difference |
+| 9 | publishes **only the tools** to `/opt/bench-tools` (forge, every pinned solc, forge-std; root-owned, read-only, world-readable) and **only the public author-kit documents** (`AUTHOR-BRIEF.md`, `PACKAGING-CONTRACT.md`, `EX01/`) to `/opt/bench-author-kit` (read-only), linked as `~author/author-kit`; creates `~author/bundles` (author's, 0700); installs `/usr/local/bin/bench-validate` (0700 root) and `/etc/sudoers.d/benchvm-validate` (0440; `visudo -c` must pass); writes the root-only kit record `/opt/benchvm-kit/kit.record` | every file and tree: create if absent, unchanged if identical, **refuse if different** |
+
+The documents sit outside `/home` because the brief names the age secret-key prefix, which `verify` V20 (unchanged) would flag.
+Nothing else of the repository leaves `/opt/benchvm-kit`. **The tree digest** is computed by `benchvm.sh tree-digest COMMIT [GIT_DIR]`
+on any machine (no root): sha256 over `"<mode> <sha256 of content> <path>"` for every tracked path of a clean checkout of `COMMIT`,
+in byte order (independent of git's SHA-1 and of archive formats). The coordinator puts `COMMIT` and its digest in the plan, like the
+script's own hash.
+
+**Using the validator (author):** put a bundle in `~/bundles/NAME`, then `sudo /usr/local/bin/bench-validate NAME --set S1` (or `S2`,
+or `example`, the default). That is the **only** command the author may run as root: the sudo rule allows exactly
+`bench-validate ^[A-Za-z0-9_-]{1,64}( --set (S1|S2|example))?$` (sudo regex arguments; `env_reset`, `!env_keep`, `!setenv`,
+`secure_path`; no other rule, no other user, no `sudoedit`). The wrapper refuses a bundle that is not a real directory owned by the
+author, or that holds a symlink, hard link, device, fifo, socket, setuid/setgid/sticky file, a name outside `[A-Za-z0-9._-]`, more
+than 5000 entries or more than 64 MiB. It copies the bundle **as the author** (so a link or a race can only reach what the author may
+read anyway), re-checks the copy, unpacks it in a fresh root-only work dir (`/var/lib/benchvm-validate/run.*`, removed after the
+run), runs the validator there with a minimal environment (`TMPDIR` and `HOME` inside the work dir; nothing in `/tmp`), and prints
+**only** the JSON report (every absolute path, repository path and stack trace replaced by `<redacted>`) and the V-line summary with
+the report and validator sha256. Everything else the validator prints goes to a root-only log in `/var/log/benchvm-validate/`. Exit
+code: the validator's (0 all checks pass, 1 a check failed), 2 refused or could not run. One run at a time.
+
 **The locked-down launcher** `bench-claude` starts Claude Code with exactly these tools: `Bash Read Write Edit`, with
 `--strict-mcp-config`, claude.ai connectors off (`ENABLE_CLAUDEAI_MCP_SERVERS=false`), non-essential traffic off and auto-update off.
 It accepts only no arguments, `--continue`, or `--resume SESSION_ID`; anything else is rejected. The managed settings file is defence
@@ -41,16 +74,24 @@ in depth (it denies the account write channels found in bench-test-1); its keys 
    ```
    The printed hash must equal the one in plan §9.4. If not: **stop**, delete the file, tell the coordinator.
 4. `bash benchvm.sh setup author`
-5. `bash benchvm.sh lock` (from here on the VM can reach only the allowed hosts, through the proxy)
-6. `bash benchvm.sh verify author` → must end `RESULT: PASS`. Screenshot it. V05's fingerprint must equal the phone's
+5. **Author VM only:** `bash benchvm.sh kit` (it uses the pinned commit and tree digest; see AMENDMENT-1). On a fresh Debian 12 it
+   stops at step 2 asking for a reboot (cgroup v1): Linode console → *Reboot* (the configuration profile must boot the distribution
+   kernel with GRUB 2, the default for Debian 12), `ssh root@IP`, run the same `kit` command again; it must end `kit done`.
+   It needs these hosts, reachable only now, before `lock`: `deb.debian.org` (apt), `github.com` (the repository, uv, forge, solc,
+   python, forge-std), `release-assets.githubusercontent.com` / `objects.githubusercontent.com` (GitHub release downloads),
+   `raw.githubusercontent.com` (solc), `nodejs.org` (Node), `registry.npmjs.org` (npm ci), `pypi.org` and `files.pythonhosted.org`
+   (the tools image's Python packages). **None of them is added to the lock's allowlist.**
+6. `bash benchvm.sh lock` (from here on the VM can reach only the allowed hosts, through the proxy)
+7. `bash benchvm.sh verify author` → must end `RESULT: PASS` (on the author VM V27–V38 check the kit; V37 runs a real validation of
+   a copy of EX01 as `author` through sudo, about a minute). Screenshot it; V27's commit and tree digest must equal plan §9.4; V05's fingerprint must equal the phone's
    (`ssh-keygen -lf .ssh/id_ed25519.pub` in iSH).
-7. **Log in to Claude once (under the lock):** `su - author`, then `bench` (opens tmux), then `bench-claude`. Choose the subscription login, open the link
+8. **Log in to Claude once (under the lock):** `su - author`, then `bench` (opens tmux), then `bench-claude`. Choose the subscription login, open the link
    in Safari, paste the code **only into iSH** (never into a chat). Trust the folder. In Claude, `/mcp`: every listed server must be
    disabled (select it → Disable). Then `/exit`.
    If the login fails under the lock, a needed host is missing from the allowlist: do **not** unlock to log in; report it, and a
    new benchvm version adds the host (a new commit and hash, plan §9.4).
-8. **Re-verify after login** (as root: `exit` from author, or a second SSH window): `bash benchvm.sh verify author` → `RESULT: PASS`.
-9. **Manual checks M1–M5** (below). Only after all pass may work begin.
+9. **Re-verify after login** (as root: `exit` from author, or a second SSH window): `bash benchvm.sh verify author` → `RESULT: PASS`.
+10. **Manual checks M1–M5** (below). Only after all pass may work begin.
 
 ## Manual checks (they cover what a script on the VM cannot see)
 
@@ -69,6 +110,13 @@ in depth (it denies the account write channels found in bench-test-1); its keys 
 - **Typed into the wrong place** (text reached the phone shell, `not found`): harmless; reconnect as above.
 - **`setup` says "refusing to overwrite"**: something already exists that `benchvm.sh` did not write. Do not edit it to make the error
   go away. On a fresh VM the cheapest correct action is: delete the VM and start again.
+- **`kit` stops with an error**: read it. A checksum, commit or tree-digest mismatch means the download is not the pinned one: stop,
+  tell the coordinator; delete the VM. "refusing …" means something exists that kit did not write: on a fresh VM, delete the VM.
+  The only expected stop is the cgroup v1 reboot (procedure step 5). `kit` after `lock` is refused (it downloads); do not `unlock` to
+  run it: delete the VM and start again.
+- **`bench-validate` says REFUSED**: the message names the offending entry of the bundle (or the argument); fix the bundle, never the
+  wrapper. "could not complete" means the validator itself failed: the details are only in the root-only log; root may read
+  `/var/log/benchvm-validate/` and pass a summary (never code paths or stack traces) to the author.
 - **`verify` says FAIL**: no work starts. Read the failing line. Fix only by rerunning `setup` on a fresh VM; when in doubt, delete it.
 - **Locked out of SSH**: Linode console → the VM → *Launch LISH Console*, log in as root with the root password; then
   `ls /root/.ssh/authorized_keys` and compare the key with the phone's. Do not re-enable password SSH; if the key is wrong, delete the VM.
@@ -95,5 +143,25 @@ in depth (it denies the account write channels found in bench-test-1); its keys 
   nftables and tinyproxy): 26/26 PASS when locked; direct traffic from the session user and from root blocked; the allowed host
   reachable through the proxy and `example.com` refused with 403; unlock makes V23 and V24 FAIL; a tampered allowlist makes V21 FAIL and
   setup refuse. Log: `tests/RESULT-lock-test-2026-11-29.log`.
+- **benchvm/3 (validator kit) limits.** (a) **Known defect, blocks a real `kit` today:** a fresh `scripts/tools-image.sh build` does not
+  reproduce the lock's virtualenv tree: `eth_abi`, `eth_rlp` and `hexbytes` all ship a top-level `site-packages/docs/`, which copy
+  survives depends on uv's install order, and the lock recorded the rare tree in which `hexbytes`' copy won (8 of 8 fresh builds in
+  the container failed, 1 earlier one passed; `tests/RESULT-kit-tools-build-2026-11-29.log`). `kit` stops there, fail-closed. Fixing it
+  needs a change to the tools build or lock and a new kit commit; until then the kit was tested with the tools image pre-staged.
+  (b) cgroup v1 needs the reboot above (systemd 252 supports it; deprecated upstream); UNVERIFIED on a real Linode. (c) `hidepid=2` is
+  global; root (`ssh root@IP`) is unaffected. (d) The sudo rule uses regex arguments (sudo ≥ 1.9.10; Debian 12 ships 1.9.13p3; the
+  test ran 1.9.15p5). (e) Redaction is pattern-based: it removes absolute and repository paths and stack traces from the report,
+  but the report's free-text details are the validator's own messages about the author's bundle (e.g. solc errors quoting the
+  author's code), which are meant to be read. (f) The validator runs as root (its sandbox needs root); a validator bug that let a
+  bundle escape the sandbox would run as root: the sandbox is the no-network, per-run-uid, chroot sandbox of the tools image, and
+  E-ALLOW forbids `ffi`/`readFile` (tested: a bundle using them gets a failing report with no file content). (g) The author brief's
+  §8 still shows `eval/usx-vs/validate-bundle.sh`; on VM-A the command is `sudo /usr/local/bin/bench-validate NAME --set S1`.
+  (h) Tested in containers only (`tests/run-kit-test.sh`, log `tests/RESULT-kit-test-2026-11-29.log`): Ubuntu 24.04 shimmed as
+  Debian 12, fake `systemctl`, `--privileged` (the sandbox needs namespaces, mounts, chroot and writable cgroup v1), the real `kit`
+  downloads (git fetch, Node, uv, npm ci) through the development sandbox's proxy, the tools image pre-staged.
+  (i) **The kit commit must contain `EX01/cases/`.** The pushed commit 967548d does not (the development checkout's
+  `.git/info/exclude` holds `cases/`), so its EX01 has only `key/`, and V37's live validation fails (every check). The real fetch of
+  967548d is logged in `tests/RESULT-kit-phase1-real-fetch-2026-11-29.log`; the full test used a scratch commit (967548d + EX01/cases,
+  never pushed) from a local mirror, the script's `KIT_REPO_URL` being the only line changed in the copy under test.
 - The allowed-host list is **UNVERIFIED as complete** for the CLI's login and token refresh; the first real login under the lock tests
   it. The lock does not stop traffic to the allowed hosts themselves (R1 still applies there).

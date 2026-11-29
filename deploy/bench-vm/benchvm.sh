@@ -3,8 +3,15 @@
 #
 #   benchvm.sh setup  [ROLE]   install and configure (idempotent; refuses to overwrite anything it did not write)
 #   benchvm.sh lock            network lock: outbound traffic only through a filtering proxy to the allowed hosts (persistent)
-#   benchvm.sh verify [ROLE]   read-only checks; prints a PASS/FAIL report; exit 0 only if every automatic check passes
+#   benchvm.sh verify [ROLE]   checks (read-only, except that on the author VM it validates a temporary copy of EX01 as the
+#                              author and removes it); prints a PASS/FAIL report; exit 0 only if every automatic check passes
+#   benchvm.sh kit [COMMIT TREE_SHA256]   (default: the pinned KIT_COMMIT and KIT_TREE_SHA256 below)
+#                              author VM only, before 'lock' (it downloads): install the USX bundle validator ROOT-ONLY from the
+#                              public repository at COMMIT (refused unless its tree digest is TREE_SHA256), publish only the tools
+#                              and the public author-kit documents, and let the author run exactly 'sudo bench-validate NAME'
 #   benchvm.sh unlock          RECOVERY ONLY: removes the network lock (logged; verify then FAILS until 'lock' is run again)
+#   benchvm.sh tree-digest COMMIT [GIT_DIR]
+#                              (any machine, no root) print the tree digest of COMMIT of a local clone, for the 'kit' pin
 #   benchvm.sh help
 #
 # ROLE is the non-root Claude user: author (default), evaluator, judge or adjudicator.
@@ -13,7 +20,7 @@
 set -euo pipefail
 umask 022
 
-BENCHVM_VERSION="benchvm/2"
+BENCHVM_VERSION="benchvm/3"
 LAUNCHER=/usr/local/bin/bench-claude
 ATTACH=/usr/local/bin/bench
 SSHD_DROPIN=/etc/ssh/sshd_config.d/00-benchvm.conf
@@ -31,6 +38,44 @@ PROXY_UNIT=/etc/systemd/system/benchvm-proxy.service
 LOCK_NFT=$BV_DIR/lock.nft
 LOCK_UNIT=/etc/systemd/system/benchvm-lock.service
 BV_LOG=/var/log/benchvm.log
+# Validator kit (benchvm/3). The development code (repository, node_modules, the validator) lives ONLY under the root-only KIT_DIR and
+# the root-only tools image; the session user gets the tools (BENCH_TOOLS), the public author-kit documents (read-only copy in its
+# home) and exactly one sudo rule for VALIDATE_BIN.
+KIT_ROLE=author
+KIT_REPO_URL=https://github.com/Sydneyanon/agentsmith-multihub
+# The pinned kit (2026-11-29): the commit and its tree digest. 'kit' with no arguments uses these; arguments, if given, must be both.
+KIT_COMMIT=7e3d879d35443e37c0985cef753ecb2217c6d36f
+KIT_TREE_SHA256=0ef13532c3627d7769d4902e39e6b428fd5db88a68e00b99d31f5314b5dfb124
+KIT_DIR=/opt/benchvm-kit
+KIT_RECORD=$KIT_DIR/kit.record
+KIT_TMP=$KIT_DIR/tmp
+TOOLS_IMAGE=/root/.cache/agentsmith-tools/image   # fixed by deploy/tools/tools.lock.json (image_root); /root must be 0700
+BENCH_TOOLS=/opt/bench-tools
+VALIDATE_BIN=/usr/local/bin/bench-validate
+SUDOERS_FILE=/etc/sudoers.d/benchvm-validate
+VALIDATE_WORK=/var/lib/benchvm-validate
+VALIDATE_LOGS=/var/log/benchvm-validate
+HIDEPID_UNIT=/etc/systemd/system/benchvm-hidepid.service
+GRUB_DROPIN=/etc/default/grub.d/benchvm-cgroup-v1.cfg
+AUTHOR_KIT_SRC=docs/research-runs/usx-vertical-slice/author-kit
+# The public author-kit documents: a read-only copy OUTSIDE /home (the brief names the age secret-key prefix, so a copy under /home
+# would trip V20's KEY-1 scan, which stays unchanged), reached from the role's home through the symlink ~ROLE/author-kit.
+AUTHOR_KIT_DIR=/opt/bench-author-kit
+AUTHOR_KIT_FILES="AUTHOR-BRIEF.md PACKAGING-CONTRACT.md EX01"
+VALIDATOR_REL=apps/api/src/benchmark/usx-vs/validate.ts
+# Node (nodejs.org official tarball). sha256 from https://nodejs.org/dist/v22.23.5/SHASUMS256.txt, fetched 2026-11-29 and equal to
+# the downloaded file's; the binary's sha256 is that of bin/node in the same tarball.
+NODE_VERSION=v22.23.5
+NODE_URL=https://nodejs.org/dist/$NODE_VERSION/node-$NODE_VERSION-linux-x64.tar.xz
+NODE_TAR_SHA256=cdeb8670a0c81f51b4dc4ac61919f9b1ad917b304bf8221eb939570663d240f8
+NODE_BIN_SHA256=2f822d544601dfff107f57d945b649d15c5bf6302595735a6bd9cdc7ee9669bd
+# uv (the tools-image build needs exactly this version for its virtualenv). sha256 from the release's published .sha256 file,
+# fetched 2026-11-29 and equal to the downloaded file's; installed where scripts/tools-image.ts looks for it (root's ~/.local/bin).
+UV_VERSION=0.11.32
+UV_URL=https://github.com/astral-sh/uv/releases/download/$UV_VERSION/uv-x86_64-unknown-linux-gnu.tar.gz
+UV_TAR_SHA256=aab924fd522efd06f1c5f3b93a243864fc453132c94b2dc49f1371b528a4b967
+UV_BIN_SHA256=da15297d6879b2cfbe5ea3cb03725c1613d51ba72892cc996468d871f0a532fb
+UV_BIN=/root/.local/bin/uv
 
 die()  { echo "benchvm: ERROR: $*" >&2; exit 1; }
 info() { echo "benchvm: $*"; }
@@ -191,6 +236,154 @@ WantedBy=multi-user.target
 EOF
 }
 
+# ---- validator kit contents (benchvm/3) ----
+# The wrapper is root-only (0700): the session user can run it through sudo but cannot read it. It copies the bundle AS THE SESSION
+# USER (so a symlink, hard link or race can only ever reach what that user may read anyway), re-checks the copy, runs the validator
+# on it in a root-only work directory and prints only the validator's JSON report (absolute and repository paths redacted) and its
+# V-line summary. Everything else the validator prints (stack traces could name development code) goes to a root-only log.
+wrapper_content() {
+sed "s/@ROLE@/$KIT_ROLE/g" <<'EOF'
+#!/bin/bash
+# Written by benchvm.sh (benchvm/3). The USX bundle validator for @ROLE@, through sudo only. Root-only; do not edit.
+#   sudo /usr/local/bin/bench-validate NAME [--set S1|S2|example]     NAME: a directory in ~@ROLE@/bundles (default --set example)
+set -uo pipefail
+umask 077
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C
+cd / || exit 2
+ROLE=@ROLE@ KIT=/opt/benchvm-kit TOOLS=/root/.cache/agentsmith-tools/image WORKROOT=/var/lib/benchvm-validate LOGDIR=/var/log/benchvm-validate
+BUNDLES=/home/$ROLE/bundles MAX_BYTES=67108864 MAX_FILES=5000 TIMEOUT_S=3600
+refuse() { echo "bench-validate: REFUSED: $*" >&2; exit 2; }
+usage() { echo "usage: sudo /usr/local/bin/bench-validate NAME [--set S1|S2|example]   (NAME: a directory in $BUNDLES, [A-Za-z0-9_-]{1,64})" >&2; exit 2; }
+[ "$(id -u)" -eq 0 ] || refuse "run it as: sudo /usr/local/bin/bench-validate NAME"
+[ "${SUDO_USER:-}" = "$ROLE" ] || refuse "only $ROLE may run this, through sudo"
+SET=example
+case $# in 1) ;; 3) [ "$2" = --set ] || usage; case $3 in S1|S2|example) SET=$3 ;; *) usage ;; esac ;; *) usage ;; esac
+NAME=$1
+[[ $NAME =~ ^[A-Za-z0-9_-]{1,64}$ ]] || usage
+uid=$(id -u "$ROLE") || refuse "no user $ROLE"
+SRC=$BUNDLES/$NAME
+for d in "/home/$ROLE" "$BUNDLES" "$SRC"; do
+  [ -d "$d" ] && [ ! -L "$d" ] || refuse "${d#/home/$ROLE/} is not a directory (symbolic links are refused)"
+  [ "$(stat -c %u -- "$d")" = "$uid" ] || refuse "${d#/home/$ROLE/} is not owned by $ROLE"
+done
+first() { find "$SRC" -mindepth 1 "$@" -printf '%P\n' -quit 2>/dev/null; }
+x=$(first ! -type f ! -type d);           [ -z "$x" ] || refuse "bundles/$NAME/$x: a symbolic link, device, fifo or socket"
+x=$(first ! -uid "$uid");                 [ -z "$x" ] || refuse "bundles/$NAME/$x: not owned by $ROLE"
+x=$(first -perm /7000);                   [ -z "$x" ] || refuse "bundles/$NAME/$x: setuid, setgid or sticky"
+x=$(first -type f -links +1);             [ -z "$x" ] || refuse "bundles/$NAME/$x: a hard link"
+x=$(first -name '*[!A-Za-z0-9._-]*');     [ -z "$x" ] || refuse "bundles/$NAME/$x: a name outside [A-Za-z0-9._-]"
+[ "$(find "$SRC" -printf '%D\n' | sort -u | wc -l)" = 1 ] || refuse "bundles/$NAME spans more than one file system"
+[ "$(find "$SRC" | wc -l)" -le "$MAX_FILES" ] || refuse "more than $MAX_FILES entries"
+exec 9>/run/benchvm-validate.lock || refuse "cannot take the run lock"
+flock -n 9 || refuse "another validation is running; try again when it has finished"
+WORK=$(mktemp -d "$WORKROOT/run.XXXXXXXX") || refuse "cannot create a work directory"
+trap 'rm -rf --one-file-system -- "$WORK"' EXIT
+trap 'exit 130' INT TERM HUP
+mkdir -m 0700 "$WORK/bundle" "$WORK/home" "$WORK/tmp"
+LOG=$LOGDIR/$(date -u +%Y%m%dT%H%M%SZ)-$NAME-$$.log
+echo "bench-validate $NAME --set $SET (sudo by $SUDO_USER)" > "$LOG"
+# 1. copy AS THE SESSION USER (its own read rights only), size-capped
+runuser -u "$ROLE" -- /usr/bin/env -i PATH=/usr/bin:/bin LC_ALL=C /bin/tar --one-file-system -C "$SRC" -cf - . </dev/null 2>/dev/null 9>&- \
+  | head -c $((MAX_BYTES + 1)) > "$WORK/in.tar"
+[ "$(stat -c %s "$WORK/in.tar")" -le "$MAX_BYTES" ] || refuse "the bundle is larger than $MAX_BYTES bytes"
+# 2. re-check the copy (closes any race between the checks above and the copy): regular files and directories only, plain names
+types=$(tar --numeric-owner -tvf "$WORK/in.tar" 2>/dev/null | cut -c1 | sort -u | tr -d '\n') || refuse "the copy is not a readable archive"
+[[ $types =~ ^[-d]+$ ]] || refuse "the copy contains a link or a special file (the bundle changed while it was copied?)"
+n=0
+while IFS= read -r e; do
+  n=$((n + 1))
+  [[ $e == ./ || $e =~ ^\./[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*/?$ ]] || refuse "the copy contains an unexpected name"
+  [[ /$e/ != */../* ]] || refuse "the copy contains a '..' component"
+done < <(tar -tf "$WORK/in.tar")
+[ "$n" -le "$MAX_FILES" ] || refuse "more than $MAX_FILES entries"
+tar -xf "$WORK/in.tar" -C "$WORK/bundle" --no-same-owner --no-same-permissions --no-overwrite-dir 2>>"$LOG" || refuse "the copy could not be unpacked"
+rm -f "$WORK/in.tar"
+[ -z "$(find "$WORK/bundle" ! -type f ! -type d -print -quit)" ] || refuse "the copy contains a link or a special file"
+# 3. run the validator (root, for its no-network sandbox) with a minimal environment; nothing of it reaches the user unfiltered
+cd "$KIT/repo" || refuse "the validator kit is missing"
+( umask 022; exec /usr/bin/env -i PATH="$KIT/node/bin:/usr/sbin:/usr/bin:/sbin:/bin" HOME="$WORK/home" TMPDIR="$WORK/tmp" LANG=C.UTF-8 \
+    AGENTSMITH_TOOLS_ROOT="$TOOLS" timeout -k 30 "$TIMEOUT_S" "$KIT/repo/eval/usx-vs/validate-bundle.sh" "$WORK/bundle" --set "$SET" \
+    --out "$WORK/report.json" ) </dev/null >"$WORK/stdout" 2>"$WORK/stderr" 9>&-
+rc=$?
+cd / || exit 2
+{ echo "exit $rc"; echo "--- stdout"; cat "$WORK/stdout"; echo "--- stderr"; cat "$WORK/stderr"; echo "--- report"; cat "$WORK/report.json" 2>/dev/null; } >> "$LOG"
+case $rc in
+  0|1) ;;
+  124|137) echo "bench-validate: the validator timed out after ${TIMEOUT_S}s (details are in a root-only log)" >&2; exit 2 ;;
+  *) echo "bench-validate: the validator could not complete (exit $rc; details are in a root-only log)" >&2; exit 2 ;;
+esac
+[ -s "$WORK/report.json" ] || { echo "bench-validate: the validator wrote no report (details are in a root-only log)" >&2; exit 2; }
+# 4. print the report with every absolute path, repository path and stack trace redacted
+/usr/bin/env -i TMPDIR="$WORK/tmp" "$KIT/node/bin/node" -e '
+const fs = require("fs"); const r = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+if (r.schema !== "agentsmith-usx-vs-validation/1" || !r.summary || typeof r.summary.pass !== "boolean") process.exit(3);
+let n = 0; const hit = () => { n++; return "<redacted>"; };
+const ABS = /(?:file:\/\/)?\/(?:opt|root|var|tmp|home|usr|etc|proc|run|srv|mnt|dev|sys|agentsmith-[a-z-]+)\b[^\s"\x27`<>()\[\]{},;]*/g;
+const REL = /(?:\.\.\/)*\b(?:apps|packages|scripts|eval|deploy|node_modules|docs)\/[^\s"\x27`<>()\[\]{},;]*/g;
+const red = (s) => /\n\s+at /.test(s) ? hit() : s.replace(ABS, hit).replace(REL, hit);
+const walk = (v) => typeof v === "string" ? red(v) : Array.isArray(v) ? v.map(walk) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [red(k), walk(x)])) : v;
+process.stdout.write(JSON.stringify(walk(r), null, 2) + "\n");
+if (n) process.stderr.write(`bench-validate: ${n} path(s) or trace(s) redacted from the report printed above (the report sha256 is that of the unredacted report)\n`);
+if ((Number(process.argv[2]) === 0) !== r.summary.pass) process.exit(4);' "$WORK/report.json" "$rc" > "$WORK/out.json" 2>>"$WORK/notes" || { echo "bench-validate: the report could not be read (details are in a root-only log)" >&2; exit 2; }
+cat "$WORK/out.json"
+grep -E '^(V[0-9]{1,2} +(pass|fail)|ALL CHECKS PASS|FAILED: V[0-9]{1,2}(, V[0-9]{1,2})*|report sha256 [0-9a-f]{64}|validator sha256 [0-9a-f]{64})$' "$WORK/stderr"
+grep -E '^bench-validate: [0-9]+ path' "$WORK/notes" >&2
+exit "$rc"
+EOF
+}
+
+# One rule: the session user may run the wrapper as root, with exactly NAME or NAME --set S1|S2|example (sudo >= 1.9.10 regex
+# arguments; Debian 12 ships 1.9.13). No other command, no environment passing, no password needed for this one command only.
+sudoers_content() {
+sed "s/@ROLE@/$KIT_ROLE/g" <<'EOF'
+# Written by benchvm.sh (benchvm/3). @ROLE@ may run ONLY the bundle validator wrapper as root. Do not edit.
+Defaults:@ROLE@ env_reset, !env_keep, !setenv, secure_path="/usr/sbin:/usr/bin:/sbin:/bin"
+@ROLE@ ALL = (root) NOPASSWD: /usr/local/bin/bench-validate ^[A-Za-z0-9_-]{1\,64}( --set (S1|S2|example))?$
+EOF
+}
+
+# /proc with hidepid=2: the session user cannot see (cmdline, environ, fd, ...) any process but its own, e.g. the running validator.
+hidepid_unit_content() {
+cat <<'EOF'
+# Written by benchvm.sh (benchvm/3).
+[Unit]
+Description=benchvm: hide other users' processes in /proc (hidepid=2)
+DefaultDependencies=no
+After=systemd-remount-fs.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/mount -o remount,hidepid=2 /proc
+
+[Install]
+WantedBy=multi-user.target
+EOF
+}
+
+# The validator's sandbox (deploy/tools/sandbox.sh via tool-host/exec.ts) enforces its limits with cgroup v1 controllers; Debian 12
+# boots with cgroup v2 only. This drop-in boots the legacy hierarchy (systemd 252 still supports it).
+grub_cgroup_content() {
+cat <<'EOF'
+# Written by benchvm.sh (benchvm/3): the validator sandbox needs the cgroup v1 memory, pids and cpu controllers.
+GRUB_CMDLINE_LINUX="$GRUB_CMDLINE_LINUX systemd.unified_cgroup_hierarchy=0"
+EOF
+}
+
+# KR_* are set by do_kit (from the pins and the installed trees) and by do_verify (from the record) before this is called.
+kit_record_content() {
+cat <<EOF
+# Written by benchvm.sh (benchvm/3). The installed validator kit. Root-only.
+role=$KIT_ROLE
+repo=$KIT_REPO_URL
+commit=$KR_COMMIT
+tree_sha256=$KR_TREE
+node=$NODE_VERSION $NODE_BIN_SHA256
+uv=$UV_VERSION $UV_BIN_SHA256
+node_modules_sha256=$KR_NM
+EOF
+}
+
 bvlog() { echo "$(date -u +%FT%TZ) $*" >> "$BV_LOG"; }
 
 # install_file PATH MODE CONTENT-FUNCTION: create if absent; leave if identical; REFUSE if different.
@@ -308,12 +501,358 @@ do_unlock() {
   info "network lock removed (logged in $BV_LOG)"
 }
 
+# ---------------------------------- validator kit (benchvm/3) ----------------------------------
+# Child processes of 'kit' get a minimal environment: PATH, HOME, LANG, TMPDIR and only the proxy / CA variables (as tools-image.ts
+# does). TMPDIR is root-only: node, tsx and tools-image.ts write caches of TRANSPILED DEVELOPMENT CODE there (found in the benchvm/3
+# test: /tmp/tsx-0 and /tmp/node-compile-cache, world-readable, when TMPDIR was unset).
+NET_PASS="HTTPS_PROXY https_proxy HTTP_PROXY http_proxy NO_PROXY no_proxy SSL_CERT_FILE CURL_CA_BUNDLE NODE_EXTRA_CA_CERTS GIT_SSL_CAINFO"
+E=()
+set_clean_env() {
+  local v
+  E=("PATH=$KIT_DIR/node/bin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" "HOME=${1:-/root}" "LANG=C.UTF-8" "TMPDIR=${2:-$KIT_TMP}")
+  for v in $NET_PASS; do [ -n "${!v:-}" ] && E+=("$v=${!v}"); done
+  return 0
+}
+# git without system or global configuration (no credential helper, filter or insteadOf): the same tree on every machine.
+kgit() { env -i "${E[@]}" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 \
+  git -c core.autocrlf=false -c core.symlinks=true -c advice.detachedHead=false "$@"; }
+fsha() { [ -f "$1" ] && [ ! -L "$1" ] && sha256sum "$1" | cut -c1-64; }
+
+# The tree digest of a git checkout: sha256 over "<mode> <sha256 of content (of the target, for a symlink)> <path>" for every tracked
+# path in byte order. Independent of git's SHA-1, of compression and of archive formats; 'tree-digest' computes it on any machine.
+tree_digest() {
+  ( set -o pipefail; cd "$1" || exit 1
+    kgit ls-files -z | LC_ALL=C sort -z | while IFS= read -r -d '' p; do
+      if [ -L "$p" ]; then printf '120000 %s %s\n' "$(readlink -- "$p" | sha256sum | cut -c1-64)" "$p"
+      elif [ -f "$p" ]; then case $(stat -c %a -- "$p") in *[1357]*) m=100755 ;; *) m=100644 ;; esac
+        printf '%s %s %s\n' "$m" "$(sha256sum < "$p" | cut -c1-64)" "$p"
+      else exit 1; fi
+    done ) | sha256sum | cut -c1-64
+  [ "${PIPESTATUS[0]}" -eq 0 ]
+}
+# node_modules as installed on THIS VM (npm ci is not byte-reproducible across machines; the record pins it per VM)
+nm_digest() {
+  ( set -o pipefail; cd "$1/node_modules" || exit 1
+    find . -printf '%y %m %P %l\n' | LC_ALL=C sort; find . -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum ) | sha256sum | cut -c1-64
+  [ "${PIPESTATUS[0]}" -eq 0 ]
+}
+tree_listing() { ( set -o pipefail; cd "$1" && find . -printf '%y %m %U %G %P %l\n' | LC_ALL=C sort && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum ); }
+same_tree() { [ -d "$2" ] && [ ! -L "$2" ] && cmp -s <(tree_listing "$1") <(tree_listing "$2"); }
+seal_tree() { chown -R root:root "$1"; chmod -R u=rwX,go=rX "$1"; chmod -R a-w "$1"; }
+# install_tree STAGE DEST: like install_file, for a directory: create if absent; leave if identical; REFUSE if different.
+install_tree() {
+  local stage=$1 dest=$2
+  if [ -e "$dest" ] || [ -L "$dest" ]; then
+    if same_tree "$stage" "$dest"; then rm -rf "$stage"; info "unchanged: $dest"; return 0; fi
+    rm -rf "$stage"
+    die "refusing to overwrite $dest: it exists with different content. Inspect it; on a fresh VM, prefer deleting the VM."
+  fi
+  mv "$stage" "$dest"
+  info "created: $dest"
+}
+# ONLY the tools (no development code): forge, every pinned solc, forge-std. Root-owned, read-only, world-readable.
+stage_bench_tools() {
+  local d=$1 v
+  install -d "$d/bin" "$d/lib"
+  cp -- "$TOOLS_IMAGE/bin/forge" "$d/bin/forge"
+  for v in "$TOOLS_IMAGE"/solc/*/; do v=${v%/}; v=${v##*/}; install -d "$d/solc/$v"; cp -- "$TOOLS_IMAGE/solc/$v/solc" "$d/solc/$v/solc"; done
+  cp -r -- "$TOOLS_IMAGE/lib/forge-std" "$d/lib/forge-std"
+  seal_tree "$d"
+}
+# ONLY the public author-kit documents, from the pinned repository.
+stage_author_kit() {
+  local d=$1 f
+  for f in $AUTHOR_KIT_FILES; do cp -r -- "$KIT_DIR/repo/$AUTHOR_KIT_SRC/$f" "$d/$f"; done
+  seal_tree "$d"
+}
+cgroup_v1_ok() {
+  local c
+  for c in memory pids cpu; do
+    [ -d "/sys/fs/cgroup/$c/" ] && [ -w "/sys/fs/cgroup/$c/" ] && [ "$(stat -f -c %T "/sys/fs/cgroup/$c/")" = cgroupfs ] || return 1
+  done
+}
+proc_hidden() { awk '$2 == "/proc" && $3 == "proc" { print $4 }' /proc/self/mounts | tail -1 | grep -qE '(^|,)hidepid=(2|invisible)(,|$)'; }
+fetch_verified() {
+  local url=$1 sha=$2 out=$3
+  env -i "${E[@]}" curl -fsSL --proto =https --proto-redir =https --max-filesize 314572800 -o "$out" "$url" || die "download failed: $url"
+  [ "$(fsha "$out")" = "$sha" ] || { rm -f "$out"; die "CHECKSUM MISMATCH for $url (pin $sha); nothing installed"; }
+}
+root_only_dir() { # PATH: create 0700 root:root, or accept it only if it already is exactly that
+  if [ -e "$1" ] || [ -L "$1" ]; then
+    [ -d "$1" ] && [ ! -L "$1" ] && [ "$(stat -c '%a %U %G' "$1")" = "700 root root" ] || die "refusing: $1 exists and is not a 0700 root:root directory"
+  else install -d -o root -g root -m 0700 "$1"; fi
+}
+
+do_kit() {
+  local commit=${1:-$KIT_COMMIT} want=${2:-$KIT_TREE_SHA256} home tmp got stage
+  require_root; require_debian12
+  [[ $commit =~ ^[0-9a-f]{40}$ ]] && [[ $want =~ ^[0-9a-f]{64}$ ]] || die "usage: $0 kit COMMIT TREE_SHA256 (40 and 64 lower-case hex; both from the plan)"
+  home=/home/$KIT_ROLE
+  id "$KIT_ROLE" >/dev/null 2>&1 && same_as "$LAUNCHER" launcher_content || die "run '$0 setup $KIT_ROLE' first"
+  if nft list table inet benchvm >/dev/null 2>&1; then
+    die "the network lock is active: 'kit' downloads, so it runs between 'setup' and 'lock' (see README: Recovery)"
+  fi
+  set_clean_env /root
+
+  info "kit 1/9: packages (git sudo xz-utils)"
+  DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git sudo xz-utils >/dev/null
+
+  info "kit 2/9: cgroup v1 controllers (the validator sandbox enforces its limits with them)"
+  if cgroup_v1_ok; then info "present: cgroup v1 memory, pids, cpu"; else
+    install -d -m 0755 /etc/default/grub.d
+    install_file "$GRUB_DROPIN" 0644 grub_cgroup_content
+    update-grub >/dev/null 2>&1 || die "update-grub failed"
+    bvlog "kit: cgroup v1 boot option installed; reboot needed"
+    die "this boot has no cgroup v1 memory/pids/cpu controllers (Debian 12 boots cgroup v2 only). $GRUB_DROPIN was installed and GRUB updated: reboot the VM, then run the same 'kit' command again."
+  fi
+
+  info "kit 3/9: /proc hidepid=2 (other users' processes invisible)"
+  install_file "$HIDEPID_UNIT" 0644 hidepid_unit_content
+  systemctl daemon-reload
+  systemctl enable --now benchvm-hidepid.service >/dev/null
+  proc_hidden || die "/proc is not mounted with hidepid=2 after starting benchvm-hidepid.service"
+
+  info "kit 4/9: root-only kit directory $KIT_DIR"
+  [ "$(stat -c '%a %U %G' /root)" = "700 root root" ] || die "/root is not 0700 root:root, so the tools image under it would be readable; refusing"
+  root_only_dir "$KIT_DIR"
+  rm -rf "$KIT_DIR"/*.tmp "$KIT_DIR"/stage.*   # leftovers of an interrupted kit run (only ever written by kit)
+  root_only_dir "$KIT_TMP"
+  if [ -e "$KIT_RECORD" ]; then
+    grep -qx "commit=$commit" "$KIT_RECORD" && grep -qx "tree_sha256=$want" "$KIT_RECORD" \
+      || die "refusing: $KIT_DIR already holds a kit of another commit or tree ($KIT_RECORD); on a VM, delete the VM"
+  fi
+
+  info "kit 5/9: repository $KIT_REPO_URL at $commit"
+  if [ -e "$KIT_DIR/repo" ]; then
+    [ "$(kgit -C "$KIT_DIR/repo" rev-parse HEAD 2>/dev/null)" = "$commit" ] || die "refusing: $KIT_DIR/repo is not at $commit"
+    info "exists: $KIT_DIR/repo at $commit"
+  else
+    tmp=$KIT_DIR/repo.tmp
+    kgit init -q "$tmp"
+    kgit -C "$tmp" fetch -q --depth 1 "$KIT_REPO_URL" "$commit" || die "could not fetch $commit from $KIT_REPO_URL"
+    kgit -C "$tmp" checkout -q --detach FETCH_HEAD
+    got=$(kgit -C "$tmp" rev-parse HEAD)
+    [ "$got" = "$commit" ] || { rm -rf "$tmp"; die "COMMIT MISMATCH: fetched $got, the pin is $commit; nothing installed"; }
+    mv "$tmp" "$KIT_DIR/repo"
+    info "fetched: $KIT_DIR/repo at $commit"
+  fi
+  [ -z "$(kgit -C "$KIT_DIR/repo" status --porcelain --untracked-files=all)" ] || die "refusing: $KIT_DIR/repo has local changes"
+  got=$(tree_digest "$KIT_DIR/repo") || die "could not compute the tree digest"
+  [ "$got" = "$want" ] || die "TREE DIGEST MISMATCH: $commit has tree digest $got, the pin is $want. Nothing more installed; delete the VM (or $KIT_DIR)."
+  info "tree digest matches the pin: $want"
+
+  info "kit 6/9: Node $NODE_VERSION"
+  if [ -e "$KIT_DIR/node" ]; then
+    [ "$(fsha "$KIT_DIR/node/bin/node")" = "$NODE_BIN_SHA256" ] || die "refusing: $KIT_DIR/node is not the pinned Node"
+    info "unchanged: $KIT_DIR/node"
+  else
+    fetch_verified "$NODE_URL" "$NODE_TAR_SHA256" "$KIT_DIR/node.tar.xz.tmp"
+    install -d -m 0700 "$KIT_DIR/node.tmp"
+    tar -xJf "$KIT_DIR/node.tar.xz.tmp" -C "$KIT_DIR/node.tmp" --strip-components=1 --no-same-owner
+    rm -f "$KIT_DIR/node.tar.xz.tmp"
+    [ "$(fsha "$KIT_DIR/node.tmp/bin/node")" = "$NODE_BIN_SHA256" ] || die "CHECKSUM MISMATCH for the extracted node binary"
+    mv "$KIT_DIR/node.tmp" "$KIT_DIR/node"
+    info "created: $KIT_DIR/node"
+  fi
+  [ "$(env -i "${E[@]}" node --version)" = "$NODE_VERSION" ] || die "node --version is not $NODE_VERSION"
+
+  info "kit 7/9: uv $UV_VERSION (the tools-image build needs exactly this version)"
+  if [ -e "$UV_BIN" ]; then
+    [ "$(fsha "$UV_BIN")" = "$UV_BIN_SHA256" ] || die "refusing to overwrite $UV_BIN: it is not the pinned uv"
+    info "unchanged: $UV_BIN"
+  else
+    fetch_verified "$UV_URL" "$UV_TAR_SHA256" "$KIT_DIR/uv.tar.gz.tmp"
+    install -d -m 0700 "$KIT_DIR/uv.tmp"
+    tar -xzf "$KIT_DIR/uv.tar.gz.tmp" -C "$KIT_DIR/uv.tmp" --strip-components=1 --no-same-owner
+    [ "$(fsha "$KIT_DIR/uv.tmp/uv")" = "$UV_BIN_SHA256" ] || die "CHECKSUM MISMATCH for the extracted uv binary"
+    install -d -m 0755 "$(dirname "$UV_BIN")"
+    install -o root -g root -m 0755 "$KIT_DIR/uv.tmp/uv" "$UV_BIN"
+    rm -rf "$KIT_DIR/uv.tmp" "$KIT_DIR/uv.tar.gz.tmp"
+    info "created: $UV_BIN"
+  fi
+
+  info "kit 8/9: npm ci (install scripts off) and the pinned tools image (scripts/tools-image.sh build, then verify)"
+  if [ -e "$KIT_DIR/repo/node_modules" ]; then
+    [ -f "$KIT_RECORD" ] || die "refusing: $KIT_DIR/repo/node_modules exists but there is no kit record (an interrupted kit run?): remove that node_modules and run kit again"
+    KR_NM=$(nm_digest "$KIT_DIR/repo") || die "could not hash node_modules"
+    grep -qx "node_modules_sha256=$KR_NM" "$KIT_RECORD" || die "refusing: $KIT_DIR/repo/node_modules differs from the kit record"
+    info "unchanged: $KIT_DIR/repo/node_modules"
+  else
+    (cd "$KIT_DIR/repo" && env -i "${E[@]}" npm_config_cache="$KIT_DIR/npm-cache.tmp" npm ci --ignore-scripts --no-audit --no-fund --loglevel=error) \
+      || die "npm ci failed"
+    rm -rf "$KIT_DIR/npm-cache.tmp"
+    KR_NM=$(nm_digest "$KIT_DIR/repo") || die "could not hash node_modules"
+    info "created: $KIT_DIR/repo/node_modules"
+  fi
+  # The build verifies every installed tree against the lock and refuses on any difference. KNOWN DEFECT (found by the benchvm/3 test,
+  # not fixed here): eth_abi, eth_rlp and hexbytes all ship a top-level site-packages/docs/; which copy survives depends on uv's install
+  # order, and the lock recorded the (rare) tree in which hexbytes' copy won, so a fresh build normally fails "NOT REPRODUCIBLE:
+  # virtualenv tree". Until the tools lock/build is fixed (and the kit commit re-pinned), 'kit' stops here, fail-closed.
+  if ! (cd "$KIT_DIR/repo" && env -i "${E[@]}" scripts/tools-image.sh build) 2> >(tee "$KIT_DIR/build-err.tmp" >&2); then
+    sleep 1
+    grep -q 'NOT REPRODUCIBLE: virtualenv tree' "$KIT_DIR/build-err.tmp" && { rm -f "$KIT_DIR/build-err.tmp"
+      die "the tools image's virtualenv did not reproduce the lock (the known site-packages/docs/ clash; README: Known limits). Nothing more installed."; }
+    rm -f "$KIT_DIR/build-err.tmp"; die "tools-image build failed"
+  fi
+  rm -f "$KIT_DIR/build-err.tmp"
+  (cd "$KIT_DIR/repo" && env -i "${E[@]}" scripts/tools-image.sh verify) >/dev/null || die "the tools image does not verify"
+  info "tools image verified: $TOOLS_IMAGE"
+
+  info "kit 9/9: publish the tools and the author-kit documents; the validator wrapper and its single sudo rule"
+  stage=$(mktemp -d "$KIT_DIR/stage.XXXXXX"); stage_bench_tools "$stage"; install_tree "$stage" "$BENCH_TOOLS"
+  stage=$(mktemp -d "$KIT_DIR/stage.XXXXXX"); stage_author_kit "$stage"; install_tree "$stage" "$AUTHOR_KIT_DIR"
+  if [ -e "$home/author-kit" ] || [ -L "$home/author-kit" ]; then
+    [ -L "$home/author-kit" ] && [ "$(readlink "$home/author-kit")" = "$AUTHOR_KIT_DIR" ] || die "refusing: $home/author-kit exists and is not benchvm's link to $AUTHOR_KIT_DIR"
+    info "unchanged: $home/author-kit -> $AUTHOR_KIT_DIR"
+  else ln -s "$AUTHOR_KIT_DIR" "$home/author-kit"; info "created: $home/author-kit -> $AUTHOR_KIT_DIR"; fi
+  if [ -e "$home/bundles" ] || [ -L "$home/bundles" ]; then
+    [ -d "$home/bundles" ] && [ ! -L "$home/bundles" ] && [ "$(stat -c %U "$home/bundles")" = "$KIT_ROLE" ] || die "refusing: $home/bundles is not a directory owned by $KIT_ROLE"
+    info "exists: $home/bundles"
+  else install -d -o "$KIT_ROLE" -g "$KIT_ROLE" -m 0700 "$home/bundles"; info "created: $home/bundles"; fi
+  root_only_dir "$VALIDATE_WORK"
+  root_only_dir "$VALIDATE_LOGS"
+  install_file "$VALIDATE_BIN" 0700 wrapper_content
+  tmp=$(mktemp); sudoers_content > "$tmp"
+  visudo -cqf "$tmp" || { rm -f "$tmp"; die "visudo rejects the bench-validate rule; nothing installed"; }
+  rm -f "$tmp"
+  install_file "$SUDOERS_FILE" 0440 sudoers_content
+  visudo -cq || die "visudo -c fails with $SUDOERS_FILE in place: remove it (as root) and report"
+  KR_COMMIT=$commit KR_TREE=$want
+  install_file "$KIT_RECORD" 0600 kit_record_content
+  bvlog "kit installed ($BENCHVM_VERSION)"
+  info "kit done. Next: '$0 lock', then '$0 verify $KIT_ROLE' (its V27-V38 check the kit, including a live EX01 validation)."
+}
+
+do_tree_digest() {
+  local commit=${1:-} src=${2:-.} tmp d
+  [[ $commit =~ ^[0-9a-f]{40}$ ]] || die "usage: $0 tree-digest COMMIT [GIT_DIR]"
+  tmp=$(mktemp -d); set_clean_env "$tmp" "$tmp"
+  kgit clone -q --no-checkout --no-hardlinks -- "$src" "$tmp/r" || { rm -rf "$tmp"; die "cannot clone $src"; }
+  kgit -C "$tmp/r" checkout -q --detach "$commit" || { rm -rf "$tmp"; die "no commit $commit in $src"; }
+  d=$(tree_digest "$tmp/r") || { rm -rf "$tmp"; die "could not compute the digest"; }
+  rm -rf "$tmp"
+  echo "$d"
+}
+
 # ---------------------------------- verify ----------------------------------
 PASS=0; FAIL=0
 ok()   { PASS=$((PASS+1)); printf 'PASS  %-4s %s\n' "$1" "$2"; }
 bad()  { FAIL=$((FAIL+1)); printf 'FAIL  %-4s %s\n' "$1" "$2"; }
 note() { printf 'INFO  %-4s %s\n' "$1" "$2"; }
 same_as() { local path=$1 fn=$2; [ -f "$path" ] && cmp -s <("$fn") "$path"; }
+
+as_role() { timeout 120 runuser -u "$VROLE" -- "$@" </dev/null; }
+rec_get() { sed -n "s/^$1=//p" "$KIT_RECORD" 2>/dev/null | head -1; }
+
+# V27-V38: the validator kit. Every check needs its positive evidence; a missing path or a failed probe is a FAIL, never a PASS.
+verify_kit() {
+  local role=$1 home=/home/$1 p fails v n out rc name stage expect cmds
+  VROLE=$role
+  set_clean_env /root
+  KR_COMMIT=$(rec_get commit); KR_TREE=$(rec_get tree_sha256); KR_NM=$(rec_get node_modules_sha256)
+
+  if [ -f "$KIT_RECORD" ] && [[ $KR_COMMIT =~ ^[0-9a-f]{40}$ ]] && [[ $KR_TREE =~ ^[0-9a-f]{64}$ ]] && [[ $KR_NM =~ ^[0-9a-f]{64}$ ]] \
+     && same_as "$KIT_RECORD" kit_record_content && [ "$(kgit -C "$KIT_DIR/repo" rev-parse HEAD 2>/dev/null)" = "$KR_COMMIT" ] \
+     && [ -z "$(kgit -C "$KIT_DIR/repo" status --porcelain --untracked-files=all 2>/dev/null || echo dirty)" ] \
+     && [ "$(tree_digest "$KIT_DIR/repo" 2>/dev/null)" = "$KR_TREE" ]; then
+    ok V27 "validator kit at commit $KR_COMMIT, tree digest $KR_TREE (both must equal the plan's pins)"
+  else bad V27 "validator kit missing, changed, or not at its recorded commit and tree (run 'kit' before 'lock')"; fi
+
+  if [ "$(fsha "$KIT_DIR/node/bin/node")" = "$NODE_BIN_SHA256" ] && [ "$(fsha "$UV_BIN")" = "$UV_BIN_SHA256" ] \
+     && [ -n "$KR_NM" ] && [ "$(nm_digest "$KIT_DIR/repo" 2>/dev/null)" = "$KR_NM" ]; then
+    ok V28 "Node $NODE_VERSION and uv $UV_VERSION are the pinned binaries; node_modules matches the kit record"
+  else bad V28 "Node, uv or node_modules missing or changed"; fi
+
+  if [ "$(stat -c '%a %U' /root)" = "700 root" ] && (cd "$KIT_DIR/repo" 2>/dev/null && env -i "${E[@]}" scripts/tools-image.sh verify >/dev/null 2>&1); then
+    ok V29 "the pinned tools image verifies byte for byte; it sits under /root (0700)"
+  else bad V29 "the tools image does not verify, or /root is not 0700"; fi
+
+  # V30: nothing of the kit is readable (or, for directories, listable or traversable) by the role; positive control first
+  fails=""
+  as_role test -r /etc/passwd || fails+=" (probe broken: $role cannot read /etc/passwd)"
+  for p in "$KIT_DIR" "$KIT_DIR/repo" "$KIT_DIR/repo/$VALIDATOR_REL" "$KIT_DIR/repo/eval/usx-vs/validate-bundle.sh" "$KIT_DIR/repo/node_modules" \
+           "$KIT_DIR/repo/node_modules/tsx/package.json" "$KIT_DIR/node/bin/node" "$KIT_RECORD" "$TOOLS_IMAGE" "$TOOLS_IMAGE/manifest.json" \
+           "$TOOLS_IMAGE/venv" "$VALIDATE_BIN" "$SUDOERS_FILE" "$VALIDATE_WORK" "$VALIDATE_LOGS"; do
+    if [ ! -e "$p" ]; then fails+=" missing:$p"
+    elif [ -d "$p" ]; then { as_role test -r "$p" || as_role test -x "$p" || as_role ls -- "$p"; } >/dev/null 2>&1 && fails+=" readable:$p"
+    else { as_role test -r "$p" || as_role cat -- "$p"; } >/dev/null 2>&1 && fails+=" readable:$p"; fi
+  done
+  for p in "$KIT_DIR" "$KIT_TMP" "$VALIDATE_WORK" "$VALIDATE_LOGS" "$VALIDATE_BIN"; do [ "$(stat -c '%a %U %G' "$p" 2>/dev/null)" = "700 root root" ] || fails+=" mode:$p"; done
+  # caches and temporary copies of the machinery must never sit in the shared temporary directories
+  p=$(find /tmp /var/tmp /dev/shm -mindepth 1 -maxdepth 1 \( -name 'tsx-*' -o -name 'node-compile-cache' -o -name 'agentsmith-*' -o -name 'tools-*' \
+      -o -name 'npm-*' -o -name 'benchvm*' \) 2>/dev/null | head -3 | tr '\n' ' ')
+  [ -z "$p" ] || fails+=" temp-residue:$p"
+  [ -z "$fails" ] && ok V30 "$role cannot read the repository, the validator, node_modules, Node, the tools image, the wrapper, the sudo rule, work dirs or logs; no kit residue in /tmp, /var/tmp, /dev/shm" \
+    || bad V30 "kit isolation broken:$fails"
+
+  if same_as "$HIDEPID_UNIT" hidepid_unit_content && proc_hidden && ! as_role cat /proc/1/cmdline >/dev/null 2>&1 \
+     && ! as_role cat /proc/1/environ >/dev/null 2>&1 && ! as_role ls /proc/1/fd >/dev/null 2>&1 && as_role cat /proc/self/cmdline >/dev/null 2>&1; then
+    ok V31 "/proc has hidepid=2: $role cannot see another user's process (cmdline, environ, fd of pid 1 refused)"
+  else bad V31 "/proc is not hidepid=2, or $role can read another user's /proc entries"; fi
+
+  same_as "$VALIDATE_BIN" wrapper_content && [ "$(stat -c '%a %U %G' "$VALIDATE_BIN")" = "700 root root" ] \
+    && ok V32 "bench-validate matches benchvm and is root-only (0700)" || bad V32 "bench-validate missing or changed"
+
+  expect="(root) NOPASSWD: $VALIDATE_BIN ^[A-Za-z0-9_-]{1\\,64}( --set (S1|S2|example))?\$"   # as sudo -l prints it
+  out=$(sudo -l -U "$role" 2>/dev/null || true)
+  cmds=$(sed -n '/may run the following commands/,$p' <<<"$out" | tail -n +2 | sed -e 's/^[[:space:]]*//' -e '/^$/d')
+  if same_as "$SUDOERS_FILE" sudoers_content && [ "$(stat -c '%a %U %G' "$SUDOERS_FILE")" = "440 root root" ] && visudo -cq >/dev/null 2>&1 \
+     && [ "$cmds" = "$expect" ]; then ok V33 "sudo: $role may run exactly one command: $expect"
+  else bad V33 "sudo rule missing or changed, visudo -c fails, or sudo -l -U $role lists anything else: $(echo "$cmds" | tr '\n' '|')"; fi
+
+  fails=""
+  stage=$(mktemp -d "$KIT_DIR/stage.XXXXXX" 2>/dev/null) && stage_bench_tools "$stage" 2>/dev/null && same_tree "$stage" "$BENCH_TOOLS" || fails+=" content"
+  [ -n "$stage" ] && rm -rf "$stage"
+  v=$(as_role "$BENCH_TOOLS/bin/forge" --version 2>/dev/null | head -1 || true); [[ $v == *1.5.1* ]] || fails+=" forge"
+  n=0; for p in "$BENCH_TOOLS"/solc/*/solc; do n=$((n + 1)); as_role "$p" --version 2>/dev/null | grep -q '^Version:' || fails+=" ${p#"$BENCH_TOOLS"/}"; done
+  [ "$n" -ge 1 ] || fails+=" no-solc"
+  as_role test -w "$BENCH_TOOLS/bin/forge" && fails+=" writable"
+  [ -z "$fails" ] && ok V34 "$BENCH_TOOLS: forge ($v), $n solc and forge-std as in the image, runnable and read-only for $role" \
+    || bad V34 "$BENCH_TOOLS missing, changed, or not runnable by $role:$fails"
+
+  fails=""
+  stage=$(mktemp -d "$KIT_DIR/stage.XXXXXX" 2>/dev/null) && stage_author_kit "$stage" 2>/dev/null && same_tree "$stage" "$AUTHOR_KIT_DIR" || fails+=" content"
+  [ -n "$stage" ] && rm -rf "$stage"
+  [ -L "$home/author-kit" ] && [ "$(readlink "$home/author-kit")" = "$AUTHOR_KIT_DIR" ] || fails+=" link"
+  as_role test -r "$home/author-kit/AUTHOR-BRIEF.md" || fails+=" unreadable"
+  as_role test -w "$AUTHOR_KIT_DIR/AUTHOR-BRIEF.md" && fails+=" writable"
+  [ -d "$home/bundles" ] && [ ! -L "$home/bundles" ] && [ "$(stat -c %U "$home/bundles")" = "$role" ] || fails+=" bundles-dir"
+  [ -z "$fails" ] && ok V35 "$AUTHOR_KIT_DIR (linked as ~$role/author-kit) holds only $AUTHOR_KIT_FILES, read-only, as pinned; $home/bundles is $role's" \
+    || bad V35 "author-kit documents or bundles dir wrong:$fails"
+
+  cgroup_v1_ok && ok V36 "cgroup v1 memory, pids, cpu controllers present (the validator sandbox needs them)" \
+    || bad V36 "no cgroup v1 memory/pids/cpu controllers: the validator sandbox cannot run (README: kit, reboot)"
+
+  # V37: live run as the role, through sudo, on a fresh copy of EX01
+  rc=99; out=""
+  name=$(as_role mktemp -d "$home/bundles/benchvm-verify-XXXXXX" 2>/dev/null || true); name=${name##*/}
+  if [ -n "$name" ] && as_role cp -r "$AUTHOR_KIT_DIR/EX01/." "$home/bundles/$name/" && as_role chmod -R u+w "$home/bundles/$name"; then
+    out=$(timeout 3600 runuser -u "$role" -- sudo -n "$VALIDATE_BIN" "$name" --set example </dev/null 2>&1) && rc=0 || rc=$?
+  fi
+  [ -n "$name" ] && as_role rm -rf "$home/bundles/$name"
+  if [ "$rc" -eq 0 ] && grep -qx 'ALL CHECKS PASS' <<<"$out" && grep -q '"schema": "agentsmith-usx-vs-validation/1"' <<<"$out" \
+     && ! grep -qE '/opt/benchvm-kit|/root/|/var/lib/benchvm|/var/log/benchvm|apps/api|node_modules' <<<"$out" && [ -z "$(ls -A "$VALIDATE_WORK" 2>/dev/null)" ]; then
+    ok V37 "$role ran 'sudo bench-validate' on a copy of EX01: ALL CHECKS PASS, exit 0, no kit path in the output, work dir cleaned"
+  else bad V37 "live validation as $role failed (exit $rc): $(grep -E 'ALL CHECKS|FAILED|REFUSED|bench-validate:' <<<"$out" | head -2 | tr '\n' ' ')"; fi
+
+  # V38: everything else through sudo is refused (only meaningful if V37 showed the allowed command works)
+  fails=""
+  [ "$rc" -eq 0 ] || fails+=" (no positive control: V37 failed)"
+  probe() { out=$(timeout 60 runuser -u "$role" -- "$@" </dev/null 2>&1) && fails+=" allowed:'$*'"; grep -qE 'commit=|ALL CHECKS|"schema"' <<<"$out" && fails+=" leaked:'$*'"
+    grep -qE '^(bench-validate:|usage: sudo /usr/local/bin/bench-validate)' <<<"$out" && fails+=" sudo-let-through:'$*'"; return 0; }
+  probe sudo -n cat "$KIT_RECORD"
+  probe sudo -n "$VALIDATE_BIN" ../x
+  probe sudo -n "$VALIDATE_BIN" benchvm-x --set example --out /tmp/x
+  probe sudo -n "$VALIDATE_BIN" benchvm-x extra
+  probe sudo -n FOO=1 "$VALIDATE_BIN" benchvm-x
+  probe sudo -n -E "$VALIDATE_BIN" benchvm-x
+  probe sudo -n -e /etc/hosts
+  probe sudoedit -n "$KIT_RECORD"
+  probe sudo -n -s true
+  probe sudo -n -i true
+  [ -z "$fails" ] && ok V38 "$role is refused: sudo cat of the kit, '../' names, extra arguments, environment passing, sudo -e/sudoedit, -s, -i" \
+    || bad V38 "sudo allows more than bench-validate NAME:$fails"
+}
 
 do_verify() {
   local role=$1 home n out v
@@ -342,7 +881,12 @@ do_verify() {
       || ok V08 "user $role has no privileged group"
     v=$(passwd -S "$role" | awk '{print $2}')
     case "$v" in L|NP) ok V09 "user $role has no usable password ($v)";; *) bad V09 "user $role has a password ($v)";; esac
-    if grep -rqsw "$role" /etc/sudoers /etc/sudoers.d 2>/dev/null; then bad V10 "sudoers mentions $role"; else ok V10 "no sudoers entry for $role"; fi
+    # benchvm/3: the one exception is benchvm's own bench-validate rule, and only while it is exactly benchvm's (V33 checks it in full)
+    out=$(grep -rlsw "$role" /etc/sudoers /etc/sudoers.d 2>/dev/null || true)
+    if [ -z "$out" ]; then ok V10 "no sudoers entry for $role"
+    elif [ "$role" = "$KIT_ROLE" ] && [ "$out" = "$SUDOERS_FILE" ] && same_as "$SUDOERS_FILE" sudoers_content; then
+      ok V10 "no sudoers entry for $role except benchvm's single bench-validate rule (V33)"
+    else bad V10 "sudoers mentions $role: $(echo "$out" | tr '\n' ' ')"; fi
   else
     bad V07 "user $role missing"
   fi
@@ -405,6 +949,11 @@ do_verify() {
                  *) ok V26 "allowed host api.anthropic.com reachable through the proxy (HTTP $v)";; esac
   fi
 
+  # ---- validator kit (benchvm/3) ----
+  if [ "$role" = "$KIT_ROLE" ]; then verify_kit "$role"
+  elif [ -e "$KIT_DIR" ] || [ -e "$VALIDATE_BIN" ] || [ -e "$SUDOERS_FILE" ]; then bad V27 "a validator kit is present on a $role VM (it belongs on the author VM only)"
+  else ok V27 "no validator kit (it belongs on the author VM only)"; fi
+
   [ -f "$home/.claude/.credentials.json" ] && note R1 "Claude login token present in $home/.claude (expected after login; residual risk R1, README)" \
     || note R1 "not logged in to Claude yet"
   systemctl is-active --quiet ssh && note S1 "ssh service active" || note S1 "ssh service NOT active"
@@ -424,6 +973,8 @@ case "${1:-help}" in
   lock)   do_lock ;;
   unlock) do_unlock ;;
   verify) do_verify "${2:-author}" ;;
-  help|-h|--help) sed -n '2,12p' "$0" ;;
-  *) die "unknown command '$1' (setup|lock|verify|unlock|help)" ;;
+  kit)    do_kit "${2:-}" "${3:-}" ;;
+  tree-digest) do_tree_digest "${2:-}" "${3:-.}" ;;
+  help|-h|--help) sed -n '2,19p' "$0" ;;
+  *) die "unknown command '$1' (setup|kit|lock|verify|unlock|tree-digest|help)" ;;
 esac

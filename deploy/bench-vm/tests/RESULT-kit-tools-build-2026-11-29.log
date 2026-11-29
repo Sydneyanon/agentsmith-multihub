@@ -1,0 +1,100 @@
+# benchvm/3 kit, phase 1 with a REAL tools-image build (host-network container, real downloads through the sandbox egress proxy), 2026-11-29.
+# Run with an earlier draft of kit that retried the build up to 8 times: every attempt failed NOT REPRODUCIBLE (virtualenv tree).
+# An earlier identical run reproduced on its first attempt. Cause: three wheels ship site-packages/docs/ (see diff below).
+benchvm: step 1/7: packages
+benchvm: step 2/7: ssh hardening
+benchvm: created: /etc/ssh/sshd_config.d/00-benchvm.conf
+benchvm: step 3/7: user 'author'
+benchvm: exists: user author
+benchvm: step 4/7: Claude Code
+benchvm: exists: /home/author/.local/bin/claude
+benchvm: step 5/7: launchers and managed settings
+benchvm: created: /usr/local/bin/bench-claude
+benchvm: created: /usr/local/bin/bench
+benchvm: created: /etc/claude-code/managed-settings.json
+benchvm: step 6/7: filtering proxy
+benchvm: created: /etc/benchvm/proxy-allow
+benchvm: created: /etc/benchvm/tinyproxy.conf
+benchvm: created: /etc/systemd/system/benchvm-proxy.service
+benchvm: step 7/7: done. Next: '/root/t/benchvm.sh lock', then '/root/t/benchvm.sh verify author', then log in (README).
+exit=0
+benchvm: kit 1/9: packages (git sudo xz-utils)
+benchvm: kit 2/9: cgroup v1 controllers (the validator sandbox enforces its limits with them)
+benchvm: present: cgroup v1 memory, pids, cpu
+benchvm: kit 3/9: /proc hidepid=2 (other users' processes invisible)
+benchvm: created: /etc/systemd/system/benchvm-hidepid.service
+benchvm: kit 4/9: root-only kit directory /opt/benchvm-kit
+benchvm: kit 5/9: repository https://github.com/Sydneyanon/agentsmith-multihub at 967548db8c7b8c16506f4a9e615e51b0e1159eb3
+benchvm: fetched: /opt/benchvm-kit/repo at 967548db8c7b8c16506f4a9e615e51b0e1159eb3
+benchvm: tree digest matches the pin: 45889d0999273f351b62831eeb3e5fc0ac21e96091b04bec5639555f9a0e242c
+benchvm: kit 6/9: Node v22.23.5
+benchvm: created: /opt/benchvm-kit/node
+benchvm: kit 7/9: uv 0.11.32 (the tools-image build needs exactly this version)
+benchvm: created: /root/.local/bin/uv
+benchvm: kit 8/9: npm ci (install scripts off) and the pinned tools image (scripts/tools-image.sh build, then verify)
+added 150 packages in 3s
+benchvm: created: /opt/benchvm-kit/repo/node_modules
+download forge 1.5.1 https://github.com/foundry-rs/foundry/releases/download/v1.5.1/foundry_v1.5.1_linux_amd64.tar.gz
+download solc 0.8.28 https://github.com/ethereum/solidity/releases/download/v0.8.28/solc-static-linux
+download solc 0.8.30 https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.8.30%2Bcommit.73712a01
+download solc 0.4.26 https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.4.26%2Bcommit.4563c3fc
+download solc 0.4.15 https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.4.15%2Bcommit.8b45bddb
+download python 3.12.13 https://github.com/astral-sh/python-build-standalone/releases/download/20260718/cpython-3.12.13%2B20260718-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz
+clone forge-std v1.9.7 https://github.com/foundry-rs/forge-std
+tools-image: NOT REPRODUCIBLE: virtualenv tree e7e2896c8d4edab40adcd4570c868787a29c25267b8b3f583ac3339114716063, lock cf7bfa800462127dc6473d3aa7b4a92582a870bbb0cfa4805338b35d897e0836
+benchvm: tools-image build attempt 1: the virtualenv did not reproduce the lock (the known docs/ clash); building again
+download forge 1.5.1 https://github.com/foundry-rs/foundry/releases/download/v1.5.1/foundry_v1.5.1_linux_amd64.tar.gz
+download solc 0.8.28 https://github.com/ethereum/solidity/releases/download/v0.8.28/solc-static-linux
+download solc 0.8.30 https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.8.30%2Bcommit.73712a01
+download solc 0.4.26 https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.4.26%2Bcommit.4563c3fc
+download solc 0.4.15 https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.4.15%2Bcommit.8b45bddb
+download python 3.12.13 https://github.com/astral-sh/python-build-standalone/releases/download/20260718/cpython-3.12.13%2B20260718-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz
+clone forge-std v1.9.7 https://github.com/foundry-rs/forge-std
+tools-image: NOT REPRODUCIBLE: virtualenv tree dc5c805d6d3ecd04906a949abcd7e601b3768bb8dd14c924384e7a0253995ffe, lock cf7bfa800462127dc6473d3aa7b4a92582a870bbb0cfa4805338b35d897e0836
+benchvm: tools-image build attempt 2: the virtualenv did not reproduce the lock (the known docs/ clash); building again
+download forge 1.5.1 https://github.com/foundry-rs/foundry/releases/download/v1.5.1/foundry_v1.5.1_linux_amd64.tar.gz
+download solc 0.8.28 https://github.com/ethereum/solidity/releases/download/v0.8.28/solc-static-linux
+download solc 0.8.30 https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.8.30%2Bcommit.73712a01
+download solc 0.4.26 https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.4.26%2Bcommit.4563c3fc
+download solc 0.4.15 https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.4.15%2Bcommit.8b45bddb
+download python 3.12.13 https://github.com/astral-sh/python-build-standalone/releases/download/20260718/cpython-3.12.13%2B20260718-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz
+clone forge-std v1.9.7 https://github.com/foundry-rs/forge-std
+tools-image: NOT REPRODUCIBLE: virtualenv tree e7e2896c8d4edab40adcd4570c868787a29c25267b8b3f583ac3339114716063, lock cf7bfa800462127dc6473d3aa7b4a92582a870bbb0cfa4805338b35d897e0836
+benchvm: tools-image build attempt 3: the virtualenv did not reproduce the lock (the known docs/ clash); building again
+download forge 1.5.1 https://github.com/foundry-rs/foundry/releases/download/v1.5.1/foundry_v1.5.1_linux_amd64.tar.gz
+download solc 0.8.28 https://github.com/ethereum/solidity/releases/download/v0.8.28/solc-static-linux
+download solc 0.8.30 https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.8.30%2Bcommit.73712a01
+download solc 0.4.26 https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.4.26%2Bcommit.4563c3fc
+download solc 0.4.15 https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.4.15%2Bcommit.8b45bddb
+download python 3.12.13 https://github.com/astral-sh/python-build-standalone/releases/download/20260718/cpython-3.12.13%2B20260718-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz
+clone forge-std v1.9.7 https://github.com/foundry-rs/forge-std
+tools-image: NOT REPRODUCIBLE: virtualenv tree dc5c805d6d3ecd04906a949abcd7e601b3768bb8dd14c924384e7a0253995ffe, lock cf7bfa800462127dc6473d3aa7b4a92582a870bbb0cfa4805338b35d897e0836
+benchvm: tools-image build attempt 4: the virtualenv did not reproduce the lock (the known docs/ clash); building again
+download forge 1.5.1 https://github.com/foundry-rs/foundry/releases/download/v1.5.1/foundry_v1.5.1_linux_amd64.tar.gz
+download solc 0.8.28 https://github.com/ethereum/solidity/releases/download/v0.8.28/solc-static-linux
+download solc 0.8.30 https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.8.30%2Bcommit.73712a01
+download solc 0.4.26 https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.4.26%2Bcommit.4563c3fc
+download solc 0.4.15 https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.4.15%2Bcommit.8b45bddb
+download python 3.12.13 https://github.com/astral-sh/python-build-standalone/releases/download/20260718/cpython-3.12.13%2B20260718-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz
+clone forge-std v1.9.7 https://github.com/foundry-rs/forge-std
+tools-image: NOT REPRODUCIBLE: virtualenv tree dc5c805d6d3ecd04906a949abcd7e601b3768bb8dd14c924384e7a0253995ffe, lock cf7bfa800462127dc6473d3aa7b4a92582a870bbb0cfa4805338b35d897e0836
+benchvm: tools-image build attempt 5: the virtualenv did not reproduce the lock (the known docs/ clash); building again
+download forge 1.5.1 https://github.com/foundry-rs/foundry/releases/download/v1.5.1/foundry_v1.5.1_linux_amd64.tar.gz
+download solc 0.8.28 https://github.com/ethereum/solidity/releases/download/v0.8.28/solc-static-linux
+
+# diff of a failed container build vs the lock-verified host image (only the clashing docs/ differ):
+Files /root/.cache/agentsmith-tools/image/venv/lib/python3.12/site-packages/docs/Makefile and /tmp/claude-0/cvenv/venv/lib/python3.12/site-packages/docs/Makefile differ
+Files /root/.cache/agentsmith-tools/image/venv/lib/python3.12/site-packages/docs/conf.py and /tmp/claude-0/cvenv/venv/lib/python3.12/site-packages/docs/conf.py differ
+Files /root/.cache/agentsmith-tools/image/venv/lib/python3.12/site-packages/docs/contributing.rst and /tmp/claude-0/cvenv/venv/lib/python3.12/site-packages/docs/contributing.rst differ
+Files /root/.cache/agentsmith-tools/image/venv/lib/python3.12/site-packages/docs/index.rst and /tmp/claude-0/cvenv/venv/lib/python3.12/site-packages/docs/index.rst differ
+Files /root/.cache/agentsmith-tools/image/venv/lib/python3.12/site-packages/docs/release_notes.rst and /tmp/claude-0/cvenv/venv/lib/python3.12/site-packages/docs/release_notes.rst differ
+Files /root/.cache/agentsmith-tools/image/venv/lib64/python3.12/site-packages/docs/Makefile and /tmp/claude-0/cvenv/venv/lib64/python3.12/site-packages/docs/Makefile differ
+Files /root/.cache/agentsmith-tools/image/venv/lib64/python3.12/site-packages/docs/conf.py and /tmp/claude-0/cvenv/venv/lib64/python3.12/site-packages/docs/conf.py differ
+Files /root/.cache/agentsmith-tools/image/venv/lib64/python3.12/site-packages/docs/contributing.rst and /tmp/claude-0/cvenv/venv/lib64/python3.12/site-packages/docs/contributing.rst differ
+Files /root/.cache/agentsmith-tools/image/venv/lib64/python3.12/site-packages/docs/index.rst and /tmp/claude-0/cvenv/venv/lib64/python3.12/site-packages/docs/index.rst differ
+Files /root/.cache/agentsmith-tools/image/venv/lib64/python3.12/site-packages/docs/release_notes.rst and /tmp/claude-0/cvenv/venv/lib64/python3.12/site-packages/docs/release_notes.rst differ
+# RECORD files claiming docs/Makefile:
+eth_abi-6.0.0.dist-info/RECORD
+eth_rlp-3.0.0.dist-info/RECORD
+hexbytes-2.0.0.dist-info/RECORD
+# lock-verified image: docs/conf.py project = project = "HexBytes"; failed build: project = "Ethereum Contract Interface (ABI) Utility"
