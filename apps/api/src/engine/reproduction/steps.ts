@@ -8,7 +8,9 @@ import { runForgeTest, type ForgeRun } from "../tools/foundry.js";
 import { toolSource } from "../tools/tools-image.js";
 import { derive, type Derived } from "./derive.js";
 import { oracleVersionTag, preregistrationDigest, REGISTRY_SHA256, TEMPLATE_AUTHOR, TEMPLATES } from "./registry.js";
-import { compileTarget } from "./run-template.js";
+import { compileTarget, type CompileContext } from "./run-template.js";
+import { dependencyManifestOfRun, dependencySolidityFilesOfRun } from "../../acquisition/dependency-step.js";
+import { usableRemappings } from "../../acquisition/dependencies.js";
 import { authorTest, type TemplateAuthorInput } from "./template-author.js";
 
 /**
@@ -50,6 +52,13 @@ export async function appendTemplateReproduction(client: Pick<PoolClient, "query
   return appendReproductionIn(client, { decisionId: a.decisionId, hypothesisIds: a.hypothesisIds, author: { id: TEMPLATE_AUTHOR.id, version: AUTHOR_VERSION() }, evaluator: { id: "foundry-forge", version: EVALUATOR_VERSION() } }, createdBy);
 }
 
+/** The run's compile context (C3), or undefined for a run without a dependency manifest. The manifest's digest is re-checked when read. */
+export async function compileContextOfRun(db: Pick<Pool, "query">, runId: string): Promise<CompileContext | undefined> {
+  const d = await dependencyManifestOfRun(db, runId);
+  if (!d.manifest) return undefined;
+  return { dependencyFiles: await dependencySolidityFilesOfRun(db, runId), remappings: usableRemappings(d.manifest) };
+}
+
 const solFiles = async (db: Pick<Pool, "query">, snapshotId: string) => (await db.query<{ path: string; content: Buffer }>(
   `SELECT f.path, b.content FROM repo_snapshot_files f JOIN research_blobs b ON b.content_sha256 = f.blob_sha256 WHERE f.snapshot_id = $1 AND f.path LIKE '%.sol' ORDER BY f.path COLLATE "C"`, [snapshotId])).rows;
 
@@ -60,13 +69,14 @@ export async function processTemplateReproduceStep(ctx: Ctx, step: ClaimedStep):
   const snap = await sealedSnapshot(ctx.pool, store, step.workflow_run_id); const started = Date.now();
   await withHeartbeat(ctx, step, async () => {
     const source = toolSource(env); const anchors = await leadAnchors(ctx.pool, step.workflow_run_id); const files = await solFiles(ctx.pool, snap.snapshotId);
+    const context = await compileContextOfRun(ctx.pool, step.workflow_run_id);
     const tests: Array<Record<string, unknown>> = [];
     for (const c of a.claims) {
       const an = anchors.get(c.hypothesisId);
       const none = (code: string, reason: string, extra: Record<string, unknown> = {}) => tests.push({ claim: c.claim, hypothesis_id: c.hypothesisId, none: true, code, reason: reason.slice(0, 1000), ...extra });
       if (source.mode !== "image") { none("tool_unverified", source.mode === "refused" ? source.reason : "no verified tools image (AGENTSMITH_TOOLS_ROOT): templates are compiled only with the pinned, verified solc"); continue; }
       if (!an) { none("no_anchor", "the run recorded no lead key for this hypothesis"); continue; }
-      const comp = await compileTarget({ files, path: an.anchor.file, contract: an.anchor.contract, image: source.image });
+      const comp = await compileTarget({ files, path: an.anchor.file, contract: an.anchor.contract, image: source.image, ...(context ? { context } : {}) });
       if (!comp.ok) { none("old_solidity_not_compiled", comp.failure.detail, { failed_attempts: comp.failedAttempts }); continue; }
       const t = authorTest({ anchor: an.anchor, cls: an.cls, artefact: { abi: comp.abi, bytecode: comp.bytecode, compiler: `solc ${comp.solc}` } });
       if (!t.ok) { none(t.code, t.reason, { anchor: an.anchor, class: an.cls }); continue; }

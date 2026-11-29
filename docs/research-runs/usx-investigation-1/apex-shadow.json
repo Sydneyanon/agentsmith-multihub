@@ -1,0 +1,1369 @@
+{
+ "step": {
+  "id": "79842ae0-984a-4ca1-83a0-c3651e2b51ae",
+  "status": "succeeded",
+  "output": {
+   "cost": {
+    "wall_ms": 197,
+    "peak_rss_bytes": 115982336,
+    "heap_used_bytes": 39589632,
+    "transitions_requested": 510,
+    "transitions_interpreted": 264
+   },
+   "label": "APEX shadow: unvalidated, not evidence",
+   "counts": {
+    "accepted": 0,
+    "overlaps": 14,
+    "rejected": 0,
+    "withheld": 0,
+    "candidates": 0,
+    "abstentions": 13,
+    "reclassified": 0,
+    "contracts_explored": 2,
+    "contracts_deployable": 15,
+    "suppressed_counterexamples": 0,
+    "would_be_hypotheses_unvalidated": 0
+   },
+   "status": "apex_shadow_recorded",
+   "failure": null,
+   "refusal": null,
+   "version": "apex-shadow/1",
+   "coverage": {
+    "in_scope_files": {
+     "meaning": "in-scope files with at least one contract explored / official in-scope files (15 define a deployable contract; 0 missing from the snapshot)",
+     "numerator": 2,
+     "denominator": 20
+    },
+    "frontier_dropped": {
+     "meaning": "frontier states NOT expanded (dropped under the budget) / distinct concrete states reached, both searches",
+     "numerator": 0,
+     "denominator": 4
+    },
+    "guard_sides_both": {
+     "meaning": "guards exercised on both sides by the honest search / guards of the explored contracts",
+     "numerator": 0,
+     "denominator": 19
+    },
+    "contracts_explored": {
+     "meaning": "deployable contracts in in-scope files that APEX deployed and searched / deployable contracts in in-scope files (interfaces, libraries and abstract contracts are listed separately)",
+     "numerator": 2,
+     "denominator": 15
+    },
+    "statements_reached": {
+     "meaning": "statements reached by either search / statements of the explored contracts' executable surface",
+     "numerator": 6,
+     "denominator": 93
+    },
+    "entry_points_completed": {
+     "meaning": "state-changing entry points completed at least once in a fully or partly modelled transaction / entry points of the explored contracts",
+     "numerator": 0,
+     "denominator": 9
+    }
+   },
+   "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+   "reported_by": "worker",
+   "snapshot_id": "d1c52199-3272-43ff-a2d5-159811ec69bb",
+   "report_sha256": "4f74be200a2b7a24e691a947ec243e979667e85eedccbd81b926526c20e10e2c",
+   "execution_mode": "passive_only",
+   "protocol_model": {
+    "read": "unavailable",
+    "reason": "the shared protocol model 1c8725b7fcd238fa08062052a8cbde8236950f82edecd406b6958c3f5ec41290 was not stored (larger than one blob)",
+    "sha256": null
+   },
+   "measurement_only": true,
+   "authorization_status": "unverified",
+   "report_audit_event_id": "6524",
+   "active_testing_allowed": false
+  }
+ },
+ "record": {
+  "audit_event_id": "6524",
+  "at": "2026-11-29T01:05:04.652Z",
+  "payload": {
+   "via": "worker_api",
+   "label": "APEX shadow: unvalidated, not evidence",
+   "result": {
+    "cost": {
+     "wall_ms": 197,
+     "peak_rss_bytes": 115982336,
+     "heap_used_bytes": 39589632,
+     "transitions_requested": 510,
+     "transitions_interpreted": 264
+    },
+    "label": "APEX shadow: unvalidated, not evidence",
+    "engine": {
+     "limits": {
+      "softWallMs": 240000,
+      "maxTransitions": 400000,
+      "perSearchBudget": 6000
+     },
+     "options": {
+      "memo": true,
+      "depth": 5,
+      "quality": "defaults",
+      "fp_rules": {
+       "unitRatio": true,
+       "designedCycle": false,
+       "residualBreaker": true,
+       "privilegedBreaker": true,
+       "privilegedFunding": true,
+       "privilegedRefinement": true
+      },
+      "minimise": true,
+      "per_search_budget": 6000
+     },
+     "strategy": "deep",
+     "generator": "apex-state-explorer@0-prototype"
+    },
+    "schema": "agentsmith-apex-shadow/1",
+    "version": "apex-shadow/1",
+    "coverage": {
+     "in_scope_files": {
+      "meaning": "in-scope files with at least one contract explored / official in-scope files (15 define a deployable contract; 0 missing from the snapshot)",
+      "numerator": 2,
+      "denominator": 20
+     },
+     "frontier_dropped": {
+      "meaning": "frontier states NOT expanded (dropped under the budget) / distinct concrete states reached, both searches",
+      "numerator": 0,
+      "denominator": 4
+     },
+     "guard_sides_both": {
+      "meaning": "guards exercised on both sides by the honest search / guards of the explored contracts",
+      "numerator": 0,
+      "denominator": 19
+     },
+     "contracts_explored": {
+      "meaning": "deployable contracts in in-scope files that APEX deployed and searched / deployable contracts in in-scope files (interfaces, libraries and abstract contracts are listed separately)",
+      "numerator": 2,
+      "denominator": 15
+     },
+     "statements_reached": {
+      "meaning": "statements reached by either search / statements of the explored contracts' executable surface",
+      "numerator": 6,
+      "denominator": 93
+     },
+     "entry_points_completed": {
+      "meaning": "state-changing entry points completed at least once in a fully or partly modelled transaction / entry points of the explored contracts",
+      "numerator": 0,
+      "denominator": 9
+     }
+    },
+    "withheld": [],
+    "contracts": [
+     {
+      "cost": {
+       "wall_ms": 30,
+       "requested": 0,
+       "interpreted": 0
+      },
+      "file": "src/asset-manager/AssetManager.sol",
+      "honest": null,
+      "reason": "deployment not modelled: unresolved call _disableInitializers (abstained(other@src/asset-manager/AssetManager.sol:88))",
+      "search": null,
+      "status": "abstained_at_deployment",
+      "contract": "AssetManager",
+      "statements": null,
+      "adversarial": null,
+      "entry_points": null
+     },
+     {
+      "cost": {
+       "wall_ms": 9,
+       "requested": 0,
+       "interpreted": 0
+      },
+      "file": "src/BridgedToken.sol",
+      "honest": null,
+      "reason": "deployment not modelled: unresolved call _disableInitializers (abstained(other@src/BridgedToken.sol:30))",
+      "search": null,
+      "status": "abstained_at_deployment",
+      "contract": "BridgedToken",
+      "statements": null,
+      "adversarial": null,
+      "entry_points": null
+     },
+     {
+      "cost": {
+       "wall_ms": 37,
+       "requested": 210,
+       "interpreted": 111
+      },
+      "file": "src/facets/AssetManagerAllocatorFacet.sol",
+      "honest": {
+       "depth": 6,
+       "guards": {
+        "total": 11,
+        "both_sides": 0,
+        "only_failed": 0,
+        "only_passed": 0,
+        "never_reached": 11
+       },
+       "fixpoint": true,
+       "functions": {
+        "total": 5,
+        "completed": 0,
+        "never_completed": [
+         "setAssetManager",
+         "setAllocator",
+         "transferUSDCtoAssetManager",
+         "transferUSDCFromAssetManager",
+         "transferUSDCForWithdrawal"
+        ]
+       },
+       "sequences": 99,
+       "statements": {
+        "total": 50,
+        "reached": 3
+       },
+       "unexplored": [
+        "function setAssetManager: never completed (abstained(other@src/TreasuryStorage.sol:70))",
+        "function setAllocator: never completed (abstained(other@src/TreasuryStorage.sol:64))",
+        "function transferUSDCtoAssetManager: never completed (abstained(other@src/TreasuryStorage.sol:76))",
+        "function transferUSDCFromAssetManager: never completed (abstained(other@src/TreasuryStorage.sol:76))",
+        "function transferUSDCForWithdrawal: never completed (abstained(other@src/TreasuryStorage.sol:76))",
+        "guard src/facets/AssetManagerAllocatorFacet.sol:35 (if): never reached",
+        "guard src/facets/AssetManagerAllocatorFacet.sol:38 (if): never reached",
+        "guard src/facets/AssetManagerAllocatorFacet.sol:43 (if): never reached",
+        "guard src/facets/AssetManagerAllocatorFacet.sol:59 (if): never reached",
+        "guard src/facets/AssetManagerAllocatorFacet.sol:89 (if): never reached",
+        "guard src/facets/AssetManagerAllocatorFacet.sol:105 (if): never reached",
+        "guard src/TreasuryStorage.sol:64 (if): never reached",
+        "guard src/TreasuryStorage.sol:70 (if): never reached",
+        "guard src/TreasuryStorage.sol:76 (if): never reached",
+        "guard src/TreasuryStorage.sol:82 (if): never reached",
+        "guard src/TreasuryStorage.sol:88 (if): never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:35: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:36: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:37: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:38: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:40: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:41: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:42: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:43: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:44: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:48: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:49: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:51: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:53: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:59: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:60: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:61: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:62: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:63: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:71: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:73: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:74: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:75: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:76: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:82: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:83: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:86: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:87: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:88: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:89: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:90: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:93: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:98: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:100: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:101: never reached"
+       ],
+       "depth_reached": 1,
+       "abstract_states": 1,
+       "distinct_states": 1,
+       "budget_exhausted": false,
+       "frontier_dropped": 0,
+       "unexplored_total": 63
+      },
+      "reason": null,
+      "search": {
+       "budget": 6000,
+       "accepting_depth": 1,
+       "extension_depth": null,
+       "honest_transitions": 99,
+       "random_transitions": 0,
+       "adversarial_transitions": 111
+      },
+      "status": "explored",
+      "contract": "AssetManagerAllocatorFacet",
+      "statements": {
+       "total": 50,
+       "reached": 3
+      },
+      "adversarial": {
+       "depth": 1,
+       "guards": {
+        "total": 11,
+        "both_sides": 0,
+        "only_failed": 0,
+        "only_passed": 0,
+        "never_reached": 11
+       },
+       "fixpoint": true,
+       "functions": {
+        "total": 5,
+        "completed": 0,
+        "never_completed": [
+         "setAssetManager",
+         "setAllocator",
+         "transferUSDCtoAssetManager",
+         "transferUSDCFromAssetManager",
+         "transferUSDCForWithdrawal"
+        ]
+       },
+       "sequences": 111,
+       "statements": {
+        "total": 50,
+        "reached": 3
+       },
+       "unexplored": [
+        "function setAssetManager: never completed (abstained(other@src/TreasuryStorage.sol:70))",
+        "function setAllocator: never completed (abstained(other@src/TreasuryStorage.sol:64))",
+        "function transferUSDCtoAssetManager: never completed (abstained(other@src/TreasuryStorage.sol:76))",
+        "function transferUSDCFromAssetManager: never completed (abstained(other@src/TreasuryStorage.sol:76))",
+        "function transferUSDCForWithdrawal: never completed (abstained(other@src/TreasuryStorage.sol:76))",
+        "guard src/facets/AssetManagerAllocatorFacet.sol:35 (if): never reached",
+        "guard src/facets/AssetManagerAllocatorFacet.sol:38 (if): never reached",
+        "guard src/facets/AssetManagerAllocatorFacet.sol:43 (if): never reached",
+        "guard src/facets/AssetManagerAllocatorFacet.sol:59 (if): never reached",
+        "guard src/facets/AssetManagerAllocatorFacet.sol:89 (if): never reached",
+        "guard src/facets/AssetManagerAllocatorFacet.sol:105 (if): never reached",
+        "guard src/TreasuryStorage.sol:64 (if): never reached",
+        "guard src/TreasuryStorage.sol:70 (if): never reached",
+        "guard src/TreasuryStorage.sol:76 (if): never reached",
+        "guard src/TreasuryStorage.sol:82 (if): never reached",
+        "guard src/TreasuryStorage.sol:88 (if): never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:35: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:36: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:37: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:38: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:40: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:41: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:42: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:43: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:44: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:48: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:49: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:51: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:53: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:59: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:60: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:61: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:62: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:63: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:71: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:73: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:74: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:75: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:76: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:82: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:83: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:86: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:87: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:88: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:89: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:90: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:93: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:98: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:100: never reached",
+        "statement src/facets/AssetManagerAllocatorFacet.sol:101: never reached"
+       ],
+       "depth_reached": 1,
+       "abstract_states": 1,
+       "distinct_states": 1,
+       "budget_exhausted": false,
+       "frontier_dropped": 0,
+       "unexplored_total": 63
+      },
+      "entry_points": {
+       "total": 5,
+       "completed": 0
+      }
+     },
+     {
+      "cost": {
+       "wall_ms": 26,
+       "requested": 300,
+       "interpreted": 153
+      },
+      "file": "src/facets/RewardDistributorFacet.sol",
+      "honest": {
+       "depth": 6,
+       "guards": {
+        "total": 8,
+        "both_sides": 0,
+        "only_failed": 0,
+        "only_passed": 0,
+        "never_reached": 8
+       },
+       "fixpoint": true,
+       "functions": {
+        "total": 4,
+        "completed": 0,
+        "never_completed": [
+         "reportRewards",
+         "setSuccessFeeFraction",
+         "setInsuranceFundFraction",
+         "setReporter"
+        ]
+       },
+       "sequences": 147,
+       "statements": {
+        "total": 43,
+        "reached": 3
+       },
+       "unexplored": [
+        "function reportRewards: never completed (abstained(other@src/TreasuryStorage.sol:82))",
+        "function setSuccessFeeFraction: never completed (abstained(other@src/TreasuryStorage.sol:70))",
+        "function setInsuranceFundFraction: never completed (abstained(other@src/TreasuryStorage.sol:70))",
+        "function setReporter: never completed (abstained(other@src/TreasuryStorage.sol:64))",
+        "guard src/facets/RewardDistributorFacet.sol:72 (if): never reached",
+        "guard src/facets/RewardDistributorFacet.sol:85 (if): never reached",
+        "guard src/facets/RewardDistributorFacet.sol:96 (if): never reached",
+        "guard src/TreasuryStorage.sol:64 (if): never reached",
+        "guard src/TreasuryStorage.sol:70 (if): never reached",
+        "guard src/TreasuryStorage.sol:76 (if): never reached",
+        "guard src/TreasuryStorage.sol:82 (if): never reached",
+        "guard src/TreasuryStorage.sol:88 (if): never reached",
+        "statement src/facets/RewardDistributorFacet.sol:59: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:62: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:72: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:73: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:74: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:75: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:76: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:77: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:85: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:86: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:87: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:88: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:89: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:90: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:96: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:97: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:98: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:99: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:100: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:108: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:111: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:112: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:114: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:117: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:118: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:120: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:123: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:126: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:127: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:128: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:131: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:133: never reached",
+        "statement src/TreasuryStorage.sol:65: never reached",
+        "statement src/TreasuryStorage.sol:71: never reached",
+        "statement src/TreasuryStorage.sol:76: never reached",
+        "statement src/TreasuryStorage.sol:77: never reached",
+        "statement src/TreasuryStorage.sol:83: never reached",
+        "statement src/TreasuryStorage.sol:88: never reached"
+       ],
+       "depth_reached": 1,
+       "abstract_states": 1,
+       "distinct_states": 1,
+       "budget_exhausted": false,
+       "frontier_dropped": 0,
+       "unexplored_total": 52
+      },
+      "reason": null,
+      "search": {
+       "budget": 6000,
+       "accepting_depth": 1,
+       "extension_depth": null,
+       "honest_transitions": 147,
+       "random_transitions": 0,
+       "adversarial_transitions": 153
+      },
+      "status": "explored",
+      "contract": "RewardDistributorFacet",
+      "statements": {
+       "total": 43,
+       "reached": 3
+      },
+      "adversarial": {
+       "depth": 1,
+       "guards": {
+        "total": 8,
+        "both_sides": 0,
+        "only_failed": 0,
+        "only_passed": 0,
+        "never_reached": 8
+       },
+       "fixpoint": true,
+       "functions": {
+        "total": 4,
+        "completed": 0,
+        "never_completed": [
+         "reportRewards",
+         "setSuccessFeeFraction",
+         "setInsuranceFundFraction",
+         "setReporter"
+        ]
+       },
+       "sequences": 153,
+       "statements": {
+        "total": 43,
+        "reached": 3
+       },
+       "unexplored": [
+        "function reportRewards: never completed (abstained(other@src/TreasuryStorage.sol:82))",
+        "function setSuccessFeeFraction: never completed (abstained(other@src/TreasuryStorage.sol:70))",
+        "function setInsuranceFundFraction: never completed (abstained(other@src/TreasuryStorage.sol:70))",
+        "function setReporter: never completed (abstained(other@src/TreasuryStorage.sol:64))",
+        "guard src/facets/RewardDistributorFacet.sol:72 (if): never reached",
+        "guard src/facets/RewardDistributorFacet.sol:85 (if): never reached",
+        "guard src/facets/RewardDistributorFacet.sol:96 (if): never reached",
+        "guard src/TreasuryStorage.sol:64 (if): never reached",
+        "guard src/TreasuryStorage.sol:70 (if): never reached",
+        "guard src/TreasuryStorage.sol:76 (if): never reached",
+        "guard src/TreasuryStorage.sol:82 (if): never reached",
+        "guard src/TreasuryStorage.sol:88 (if): never reached",
+        "statement src/facets/RewardDistributorFacet.sol:59: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:62: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:72: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:73: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:74: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:75: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:76: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:77: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:85: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:86: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:87: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:88: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:89: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:90: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:96: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:97: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:98: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:99: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:100: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:108: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:111: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:112: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:114: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:117: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:118: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:120: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:123: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:126: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:127: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:128: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:131: never reached",
+        "statement src/facets/RewardDistributorFacet.sol:133: never reached",
+        "statement src/TreasuryStorage.sol:65: never reached",
+        "statement src/TreasuryStorage.sol:71: never reached",
+        "statement src/TreasuryStorage.sol:76: never reached",
+        "statement src/TreasuryStorage.sol:77: never reached",
+        "statement src/TreasuryStorage.sol:83: never reached",
+        "statement src/TreasuryStorage.sol:88: never reached"
+       ],
+       "depth_reached": 1,
+       "abstract_states": 1,
+       "distinct_states": 1,
+       "budget_exhausted": false,
+       "frontier_dropped": 0,
+       "unexplored_total": 52
+      },
+      "entry_points": {
+       "total": 4,
+       "completed": 0
+      }
+     },
+     {
+      "cost": {
+       "wall_ms": 7,
+       "requested": 0,
+       "interpreted": 0
+      },
+      "file": "src/misc/ERC20Relayer.sol",
+      "honest": null,
+      "reason": "deployment not modelled: unresolved call _grantRole (abstained(other@src/misc/ERC20Relayer.sol:74))",
+      "search": null,
+      "status": "abstained_at_deployment",
+      "contract": "ERC20Relayer",
+      "statements": null,
+      "adversarial": null,
+      "entry_points": null
+     },
+     {
+      "cost": {
+       "wall_ms": 6,
+       "requested": 0,
+       "interpreted": 0
+      },
+      "file": "src/mocks/MockAssetManager.sol",
+      "honest": null,
+      "reason": "deployment not modelled: unresolved call IERC20 (abstained(other@src/mocks/MockAssetManager.sol:24))",
+      "search": null,
+      "status": "abstained_at_deployment",
+      "contract": "MockAssetManager",
+      "statements": null,
+      "adversarial": null,
+      "entry_points": null
+     },
+     {
+      "cost": {
+       "wall_ms": 8,
+       "requested": 0,
+       "interpreted": 0
+      },
+      "file": "src/oft/BridgedTokenOFTAdapter.sol",
+      "honest": null,
+      "reason": "no state-changing entry points",
+      "search": null,
+      "status": "no_entry_points",
+      "contract": "BridgedTokenOFTAdapter",
+      "statements": null,
+      "adversarial": null,
+      "entry_points": null
+     },
+     {
+      "cost": {
+       "wall_ms": 4,
+       "requested": 0,
+       "interpreted": 0
+      },
+      "file": "src/oft/StakedUSXOFT.sol",
+      "honest": null,
+      "reason": "no state-changing entry points",
+      "search": null,
+      "status": "no_entry_points",
+      "contract": "StakedUSXOFT",
+      "statements": null,
+      "adversarial": null,
+      "entry_points": null
+     },
+     {
+      "cost": {
+       "wall_ms": 4,
+       "requested": 0,
+       "interpreted": 0
+      },
+      "file": "src/oft/StakedUSXOFTAdaptor.sol",
+      "honest": null,
+      "reason": "no state-changing entry points",
+      "search": null,
+      "status": "no_entry_points",
+      "contract": "StakedUSXOFTAdaptor",
+      "statements": null,
+      "adversarial": null,
+      "entry_points": null
+     },
+     {
+      "cost": {
+       "wall_ms": 6,
+       "requested": 0,
+       "interpreted": 0
+      },
+      "file": "src/oft/USXOFT.sol",
+      "honest": null,
+      "reason": "no state-changing entry points",
+      "search": null,
+      "status": "no_entry_points",
+      "contract": "USXOFT",
+      "statements": null,
+      "adversarial": null,
+      "entry_points": null
+     },
+     {
+      "cost": {
+       "wall_ms": 4,
+       "requested": 0,
+       "interpreted": 0
+      },
+      "file": "src/oft/USXOFTAdaptor.sol",
+      "honest": null,
+      "reason": "no state-changing entry points",
+      "search": null,
+      "status": "no_entry_points",
+      "contract": "USXOFTAdaptor",
+      "statements": null,
+      "adversarial": null,
+      "entry_points": null
+     },
+     {
+      "cost": {
+       "wall_ms": 5,
+       "requested": 0,
+       "interpreted": 0
+      },
+      "file": "src/StakedUSX.sol",
+      "honest": null,
+      "reason": "deployment not modelled: unresolved call _disableInitializers (abstained(other@src/StakedUSX.sol:128))",
+      "search": null,
+      "status": "abstained_at_deployment",
+      "contract": "StakedUSX",
+      "statements": null,
+      "adversarial": null,
+      "entry_points": null
+     },
+     {
+      "cost": {
+       "wall_ms": 7,
+       "requested": 0,
+       "interpreted": 0
+      },
+      "file": "src/TreasuryDiamond.sol",
+      "honest": null,
+      "reason": "deployment not modelled: unresolved call _disableInitializers (abstained(other@src/TreasuryDiamond.sol:40))",
+      "search": null,
+      "status": "abstained_at_deployment",
+      "contract": "TreasuryDiamond",
+      "statements": null,
+      "adversarial": null,
+      "entry_points": null
+     },
+     {
+      "cost": {
+       "wall_ms": 3,
+       "requested": 0,
+       "interpreted": 0
+      },
+      "file": "src/TreasuryStorage.sol",
+      "honest": null,
+      "reason": "no state-changing entry points",
+      "search": null,
+      "status": "no_entry_points",
+      "contract": "TreasuryStorage",
+      "statements": null,
+      "adversarial": null,
+      "entry_points": null
+     },
+     {
+      "cost": {
+       "wall_ms": 6,
+       "requested": 0,
+       "interpreted": 0
+      },
+      "file": "src/USX.sol",
+      "honest": null,
+      "reason": "deployment not modelled: unresolved call _disableInitializers (abstained(other@src/USX.sol:100))",
+      "search": null,
+      "status": "abstained_at_deployment",
+      "contract": "USX",
+      "statements": null,
+      "adversarial": null,
+      "entry_points": null
+     }
+    ],
+    "candidates": [],
+    "abstentions": [
+     {
+      "at": "src/asset-manager/AssetManager.sol:88",
+      "why": "deployment not modelled: unresolved call _disableInitializers (abstained(other@src/asset-manager/AssetManager.sol:88))",
+      "file": "src/asset-manager/AssetManager.sol",
+      "line": 88,
+      "phase": "deployment",
+      "feature": "other",
+      "contract": "AssetManager",
+      "function": "constructor",
+      "located_by": "interpreter"
+     },
+     {
+      "at": "src/BridgedToken.sol:30",
+      "why": "deployment not modelled: unresolved call _disableInitializers (abstained(other@src/BridgedToken.sol:30))",
+      "file": "src/BridgedToken.sol",
+      "line": 30,
+      "phase": "deployment",
+      "feature": "other",
+      "contract": "BridgedToken",
+      "function": "constructor",
+      "located_by": "interpreter"
+     },
+     {
+      "at": "src/TreasuryStorage.sol:70",
+      "why": "member _getStorage().governance",
+      "file": "src/TreasuryStorage.sol",
+      "line": 70,
+      "phase": "honest",
+      "feature": "other",
+      "contract": "AssetManagerAllocatorFacet",
+      "function": "setAssetManager",
+      "located_by": "interpreter"
+     },
+     {
+      "at": "src/TreasuryStorage.sol:64",
+      "why": "member _getStorage().admin",
+      "file": "src/TreasuryStorage.sol",
+      "line": 64,
+      "phase": "honest",
+      "feature": "other",
+      "contract": "AssetManagerAllocatorFacet",
+      "function": "setAllocator",
+      "located_by": "interpreter"
+     },
+     {
+      "at": "src/TreasuryStorage.sol:76",
+      "why": "member _getStorage().allocator",
+      "file": "src/TreasuryStorage.sol",
+      "line": 76,
+      "phase": "honest",
+      "feature": "other",
+      "contract": "AssetManagerAllocatorFacet",
+      "function": "transferUSDCtoAssetManager",
+      "located_by": "interpreter"
+     },
+     {
+      "at": "src/TreasuryStorage.sol:82",
+      "why": "member _getStorage().reporter",
+      "file": "src/TreasuryStorage.sol",
+      "line": 82,
+      "phase": "honest",
+      "feature": "other",
+      "contract": "RewardDistributorFacet",
+      "function": "reportRewards",
+      "located_by": "interpreter"
+     },
+     {
+      "at": "src/TreasuryStorage.sol:70",
+      "why": "member _getStorage().governance",
+      "file": "src/TreasuryStorage.sol",
+      "line": 70,
+      "phase": "honest",
+      "feature": "other",
+      "contract": "RewardDistributorFacet",
+      "function": "setSuccessFeeFraction",
+      "located_by": "interpreter"
+     },
+     {
+      "at": "src/TreasuryStorage.sol:64",
+      "why": "member _getStorage().admin",
+      "file": "src/TreasuryStorage.sol",
+      "line": 64,
+      "phase": "honest",
+      "feature": "other",
+      "contract": "RewardDistributorFacet",
+      "function": "setReporter",
+      "located_by": "interpreter"
+     },
+     {
+      "at": "src/misc/ERC20Relayer.sol:74",
+      "why": "deployment not modelled: unresolved call _grantRole (abstained(other@src/misc/ERC20Relayer.sol:74))",
+      "file": "src/misc/ERC20Relayer.sol",
+      "line": 74,
+      "phase": "deployment",
+      "feature": "other",
+      "contract": "ERC20Relayer",
+      "function": "constructor",
+      "located_by": "interpreter"
+     },
+     {
+      "at": "src/mocks/MockAssetManager.sol:24",
+      "why": "deployment not modelled: unresolved call IERC20 (abstained(other@src/mocks/MockAssetManager.sol:24))",
+      "file": "src/mocks/MockAssetManager.sol",
+      "line": 24,
+      "phase": "deployment",
+      "feature": "other",
+      "contract": "MockAssetManager",
+      "function": "constructor",
+      "located_by": "interpreter"
+     },
+     {
+      "at": "src/StakedUSX.sol:128",
+      "why": "deployment not modelled: unresolved call _disableInitializers (abstained(other@src/StakedUSX.sol:128))",
+      "file": "src/StakedUSX.sol",
+      "line": 128,
+      "phase": "deployment",
+      "feature": "other",
+      "contract": "StakedUSX",
+      "function": "constructor",
+      "located_by": "interpreter"
+     },
+     {
+      "at": "src/TreasuryDiamond.sol:40",
+      "why": "deployment not modelled: unresolved call _disableInitializers (abstained(other@src/TreasuryDiamond.sol:40))",
+      "file": "src/TreasuryDiamond.sol",
+      "line": 40,
+      "phase": "deployment",
+      "feature": "other",
+      "contract": "TreasuryDiamond",
+      "function": "constructor",
+      "located_by": "interpreter"
+     },
+     {
+      "at": "src/USX.sol:100",
+      "why": "deployment not modelled: unresolved call _disableInitializers (abstained(other@src/USX.sol:100))",
+      "file": "src/USX.sol",
+      "line": 100,
+      "phase": "deployment",
+      "feature": "other",
+      "contract": "USX",
+      "function": "constructor",
+      "located_by": "interpreter"
+     }
+    ],
+    "input_files": [
+     {
+      "path": "src/BridgedToken.sol",
+      "bytes": 1886,
+      "sha256": "0b43cd25e0cae0038cabdd61a127e961ca27de9c9ccea5cd7f2e76b9d1bb3f7b"
+     },
+     {
+      "path": "src/StakedUSX.sol",
+      "bytes": 18719,
+      "sha256": "33aa7840355c20f663d79646415ca01879a38ea2320e6ed0e2ff9c25a579383b"
+     },
+     {
+      "path": "src/TreasuryDiamond.sol",
+      "bytes": 9571,
+      "sha256": "2a9af49c546bd1b73ccc28bef92c84c1a0f83bee5fc0e45afbd43595ccf4b990"
+     },
+     {
+      "path": "src/TreasuryStorage.sol",
+      "bytes": 6521,
+      "sha256": "aa197992cab2b39bfe10cc194b8b22ebfb59c6a94207fcd8217c2d114c75049b"
+     },
+     {
+      "path": "src/USX.sol",
+      "bytes": 15434,
+      "sha256": "3308608662cb716a30014479d245f36cf13ac50902d71a1f232b01bcdfd7c1e2"
+     },
+     {
+      "path": "src/asset-manager/AssetManager.sol",
+      "bytes": 6953,
+      "sha256": "84d3e5a8f1b201b7d448266b63ac465de8a73377b5e5d2e7d8016249c52599e1"
+     },
+     {
+      "path": "src/facets/AssetManagerAllocatorFacet.sol",
+      "bytes": 5066,
+      "sha256": "d2aa5a7deb0696820d69a33f477f816c0e95525f87791eefa411d9712df44c5d"
+     },
+     {
+      "path": "src/facets/RewardDistributorFacet.sol",
+      "bytes": 6217,
+      "sha256": "7b1e6488d250cc0d6affb2ade7f0913462e5584dc63b142a5a1a4b10dfb9f415"
+     },
+     {
+      "path": "src/interfaces/IAssetManager.sol",
+      "bytes": 281,
+      "sha256": "7c5109eab633c71824ea40230aea78cad7f6b6b329b9cc8e9cc29d938327aea4"
+     },
+     {
+      "path": "src/interfaces/IScrollERC20Bridge.sol",
+      "bytes": 241,
+      "sha256": "9e4b02fd7eb69984bf79d5f96aaa7d7db84466e36b2480fdcbe67db7ed9c43d1"
+     },
+     {
+      "path": "src/interfaces/IStakedUSX.sol",
+      "bytes": 803,
+      "sha256": "24fe31d3e35c7f1519126e9d7ebbcd2ee6b00c1025f2be68cfd8a5750d9168ad"
+     },
+     {
+      "path": "src/interfaces/ITreasury.sol",
+      "bytes": 1179,
+      "sha256": "3a9a688adf522dcbda17b28de7aaa2e44b6c97c9f1d8b4511068d57c26477e4b"
+     },
+     {
+      "path": "src/interfaces/IUSX.sol",
+      "bytes": 943,
+      "sha256": "f61442c32c9f4a5c805c5df432f2880039f32e95b96dc237c5af4e15d3fd4821"
+     },
+     {
+      "path": "src/misc/ERC20Relayer.sol",
+      "bytes": 4128,
+      "sha256": "df0332fabda5fcfbfd56c28149caff7f42919f32ebbde2f4af3c65acdea35b6f"
+     },
+     {
+      "path": "src/mocks/MockAssetManager.sol",
+      "bytes": 2687,
+      "sha256": "eb8db5597af58fa06542b0128c0b3c42f8c1d90eeb1815bb370e81deb38cb6ae"
+     },
+     {
+      "path": "src/oft/BridgedTokenOFTAdapter.sol",
+      "bytes": 629,
+      "sha256": "0f70f17f5ca015cd9bbe363813d8be500e05c35bd94e64e6c74bd95465dded23"
+     },
+     {
+      "path": "src/oft/StakedUSXOFT.sol",
+      "bytes": 416,
+      "sha256": "aafb58826c1406592354494b189d3652e76f90bef3b60007ce9c256956a76220"
+     },
+     {
+      "path": "src/oft/StakedUSXOFTAdaptor.sol",
+      "bytes": 407,
+      "sha256": "a4f4157c16edc29de2363c3cdffc1d365cb58016768070a5f8cf440ea9a751ad"
+     },
+     {
+      "path": "src/oft/USXOFT.sol",
+      "bytes": 410,
+      "sha256": "58ee50a8156f8b59c961f2491e159fdd87f6adca04ec25cb9ba8975ef75af175"
+     },
+     {
+      "path": "src/oft/USXOFTAdaptor.sol",
+      "bytes": 401,
+      "sha256": "cf143d50611bf38a0ec8230718310115de690b55fddc23078144caf9a5026d41"
+     }
+    ],
+    "reclassified": [],
+    "suppressions": {
+     "total": 0,
+     "by_kind": {},
+     "examples": []
+    },
+    "not_deployable": [
+     {
+      "file": "src/interfaces/IAssetManager.sol",
+      "kind": "interface",
+      "contract": "IAssetManager"
+     },
+     {
+      "file": "src/interfaces/IScrollERC20Bridge.sol",
+      "kind": "interface",
+      "contract": "IScrollL2ERC20Gateway"
+     },
+     {
+      "file": "src/interfaces/IStakedUSX.sol",
+      "kind": "interface",
+      "contract": "IStakedUSX"
+     },
+     {
+      "file": "src/interfaces/ITreasury.sol",
+      "kind": "interface",
+      "contract": "ITreasury"
+     },
+     {
+      "file": "src/interfaces/IUSX.sol",
+      "kind": "interface",
+      "contract": "IUSX"
+     }
+    ],
+    "parse_problems": [],
+    "invariant_decisions": [],
+    "would_be_hypotheses": [],
+    "abstentions_by_feature": {
+     "other": 13
+    },
+    "in_scope_paths_missing": []
+   },
+   "schema": "agentsmith-apex-shadow/1",
+   "status": "completed",
+   "failure": null,
+   "refusal": null,
+   "version": "apex-shadow/1",
+   "observed": {
+    "cpu_ms": 752,
+    "wall_ms": 453
+   },
+   "overlaps": {
+    "note": "an overlap says only that APEX touched the same line, function or file as a lead; it is neither support nor contradiction of the lead",
+    "items": [
+     {
+      "apex_at": "src/asset-manager/AssetManager.sol:88",
+      "lead_at": "src/asset-manager/AssetManager.sol:140",
+      "apex_ref": "other@src/asset-manager/AssetManager.sol:88",
+      "relation": "same_file",
+      "apex_kind": "abstention",
+      "lead_family": "slither-arbitrary-send-erc20",
+      "hypothesis_id": "4e0a9780-8210-4cc2-819e-8153459a6b83",
+      "lead_function": "AssetManager.deposit",
+      "lead_generator": "slither"
+     },
+     {
+      "apex_at": "src/asset-manager/AssetManager.sol:88",
+      "lead_at": "src/asset-manager/AssetManager.sol:84",
+      "apex_ref": "other@src/asset-manager/AssetManager.sol:88",
+      "relation": "same_file",
+      "apex_kind": "abstention",
+      "lead_family": "slither-missing-zero-check",
+      "hypothesis_id": "d4d11621-ca46-4a38-97ef-60cbaa6f0502",
+      "lead_function": "AssetManager",
+      "lead_generator": "slither"
+     },
+     {
+      "apex_at": "src/asset-manager/AssetManager.sol:88",
+      "lead_at": "src/asset-manager/AssetManager.sol:84",
+      "apex_ref": "other@src/asset-manager/AssetManager.sol:88",
+      "relation": "same_file",
+      "apex_kind": "abstention",
+      "lead_family": "slither-missing-zero-check",
+      "hypothesis_id": "f8a16be4-90eb-435b-925e-4287f0d63afd",
+      "lead_function": "AssetManager",
+      "lead_generator": "slither"
+     },
+     {
+      "apex_at": "src/TreasuryStorage.sol:70",
+      "lead_at": "src/facets/AssetManagerAllocatorFacet.sol:34",
+      "apex_ref": "other@src/TreasuryStorage.sol:70",
+      "relation": "same_function",
+      "apex_kind": "abstention",
+      "lead_family": "slither-reentrancy-events",
+      "hypothesis_id": "7bc5e246-582e-427d-8e02-a7bd22536fb2",
+      "lead_function": "AssetManagerAllocatorFacet.setAssetManager",
+      "lead_generator": "slither"
+     },
+     {
+      "apex_at": "src/misc/ERC20Relayer.sol:74",
+      "lead_at": "src/misc/ERC20Relayer.sol:70",
+      "apex_ref": "other@src/misc/ERC20Relayer.sol:74",
+      "relation": "same_file",
+      "apex_kind": "abstention",
+      "lead_family": "slither-missing-zero-check",
+      "hypothesis_id": "48961e9e-4275-4eea-8dc0-581c509f141d",
+      "lead_function": "ERC20Relayer",
+      "lead_generator": "slither"
+     },
+     {
+      "apex_at": "src/misc/ERC20Relayer.sol:74",
+      "lead_at": "src/misc/ERC20Relayer.sol:85",
+      "apex_ref": "other@src/misc/ERC20Relayer.sol:74",
+      "relation": "same_file",
+      "apex_kind": "abstention",
+      "lead_family": "slither-reentrancy-events",
+      "hypothesis_id": "672dcb4c-b18d-47f2-a4ff-20ba30a9fccd",
+      "lead_function": "ERC20Relayer.bridge",
+      "lead_generator": "slither"
+     },
+     {
+      "apex_at": "src/misc/ERC20Relayer.sol:74",
+      "lead_at": "src/misc/ERC20Relayer.sol:70",
+      "apex_ref": "other@src/misc/ERC20Relayer.sol:74",
+      "relation": "same_file",
+      "apex_kind": "abstention",
+      "lead_family": "slither-missing-zero-check",
+      "hypothesis_id": "884c41c3-996b-4596-8aff-384f6318ed9b",
+      "lead_function": "ERC20Relayer",
+      "lead_generator": "slither"
+     },
+     {
+      "apex_at": "src/mocks/MockAssetManager.sol:24",
+      "lead_at": "src/mocks/MockAssetManager.sol:29",
+      "apex_ref": "other@src/mocks/MockAssetManager.sol:24",
+      "relation": "same_file",
+      "apex_kind": "abstention",
+      "lead_family": "slither-reentrancy-benign",
+      "hypothesis_id": "485ffda0-0029-424b-9e13-1fdead2d9157",
+      "lead_function": "MockAssetManager.deposit",
+      "lead_generator": "slither"
+     },
+     {
+      "apex_at": "src/mocks/MockAssetManager.sol:24",
+      "lead_at": "src/mocks/MockAssetManager.sol:49",
+      "apex_ref": "other@src/mocks/MockAssetManager.sol:24",
+      "relation": "same_file",
+      "apex_kind": "abstention",
+      "lead_family": "slither-reentrancy-events",
+      "hypothesis_id": "4e52b394-9e9f-4b7a-b6ed-5568cb500965",
+      "lead_function": "MockAssetManager.withdraw",
+      "lead_generator": "slither"
+     },
+     {
+      "apex_at": "src/mocks/MockAssetManager.sol:24",
+      "lead_at": "src/mocks/MockAssetManager.sol:29",
+      "apex_ref": "other@src/mocks/MockAssetManager.sol:24",
+      "relation": "same_file",
+      "apex_kind": "abstention",
+      "lead_family": "slither-reentrancy-events",
+      "hypothesis_id": "5eed6736-abb6-4177-b710-01bf295e02fd",
+      "lead_function": "MockAssetManager.deposit",
+      "lead_generator": "slither"
+     },
+     {
+      "apex_at": "src/mocks/MockAssetManager.sol:24",
+      "lead_at": "src/mocks/MockAssetManager.sol:49",
+      "apex_ref": "other@src/mocks/MockAssetManager.sol:24",
+      "relation": "same_file",
+      "apex_kind": "abstention",
+      "lead_family": "slither-reentrancy-benign",
+      "hypothesis_id": "7c91ec97-bb77-4f47-a1a6-257f38772274",
+      "lead_function": "MockAssetManager.withdraw",
+      "lead_generator": "slither"
+     },
+     {
+      "apex_at": "src/mocks/MockAssetManager.sol:24",
+      "lead_at": "src/mocks/MockAssetManager.sol:49",
+      "apex_ref": "other@src/mocks/MockAssetManager.sol:24",
+      "relation": "same_file",
+      "apex_kind": "abstention",
+      "lead_family": "slither-reentrancy-no-eth",
+      "hypothesis_id": "dc46b1bc-9724-45ca-96f2-ddedaa9023d4",
+      "lead_function": "MockAssetManager.withdraw",
+      "lead_generator": "slither"
+     },
+     {
+      "apex_at": "src/StakedUSX.sol:128",
+      "lead_at": "src/StakedUSX.sol:315",
+      "apex_ref": "other@src/StakedUSX.sol:128",
+      "relation": "same_file",
+      "apex_kind": "abstention",
+      "lead_family": "slither-incorrect-equality",
+      "hypothesis_id": "85fa2857-d9ab-4a91-a0bb-ef7bd3cf2188",
+      "lead_function": "StakedUSX._deposit",
+      "lead_generator": "slither"
+     },
+     {
+      "apex_at": "src/StakedUSX.sol:128",
+      "lead_at": "src/StakedUSX.sol:374",
+      "apex_ref": "other@src/StakedUSX.sol:128",
+      "relation": "same_file",
+      "apex_kind": "abstention",
+      "lead_family": "slither-uninitialized-local",
+      "hypothesis_id": "fc9d4ef6-dbc5-4222-9954-d736c6a32ac7",
+      "lead_function": "StakedUSX",
+      "lead_generator": "slither"
+     }
+    ],
+    "summary": {
+     "same_file": 13,
+     "same_line": 0,
+     "same_function": 1
+    },
+    "truncated": 0,
+    "derived_by": "recorder",
+    "leads_considered": 53
+   },
+   "recorder": {
+    "checked": [
+     "lease",
+     "run eligibility (repository, commit, approval, official scope)",
+     "sealed snapshot",
+     "input files in scope with the snapshot's digests"
+    ],
+    "refused_worker_status": null
+   },
+   "token_id": "5bb35a72-59c2-423f-9807-c845091aa015",
+   "provenance": {
+    "worker": {
+     "mode": "remote",
+     "build_commit": null
+    },
+    "strategy": "deep",
+    "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+    "repository": "scroll-tech/usx-contracts",
+    "approved_by": "owner (shadow-target.ts approval 2026-11-28)",
+    "input_files": [
+     {
+      "path": "src/BridgedToken.sol",
+      "bytes": 1886,
+      "sha256": "0b43cd25e0cae0038cabdd61a127e961ca27de9c9ccea5cd7f2e76b9d1bb3f7b"
+     },
+     {
+      "path": "src/StakedUSX.sol",
+      "bytes": 18719,
+      "sha256": "33aa7840355c20f663d79646415ca01879a38ea2320e6ed0e2ff9c25a579383b"
+     },
+     {
+      "path": "src/TreasuryDiamond.sol",
+      "bytes": 9571,
+      "sha256": "2a9af49c546bd1b73ccc28bef92c84c1a0f83bee5fc0e45afbd43595ccf4b990"
+     },
+     {
+      "path": "src/TreasuryStorage.sol",
+      "bytes": 6521,
+      "sha256": "aa197992cab2b39bfe10cc194b8b22ebfb59c6a94207fcd8217c2d114c75049b"
+     },
+     {
+      "path": "src/USX.sol",
+      "bytes": 15434,
+      "sha256": "3308608662cb716a30014479d245f36cf13ac50902d71a1f232b01bcdfd7c1e2"
+     },
+     {
+      "path": "src/asset-manager/AssetManager.sol",
+      "bytes": 6953,
+      "sha256": "84d3e5a8f1b201b7d448266b63ac465de8a73377b5e5d2e7d8016249c52599e1"
+     },
+     {
+      "path": "src/facets/AssetManagerAllocatorFacet.sol",
+      "bytes": 5066,
+      "sha256": "d2aa5a7deb0696820d69a33f477f816c0e95525f87791eefa411d9712df44c5d"
+     },
+     {
+      "path": "src/facets/RewardDistributorFacet.sol",
+      "bytes": 6217,
+      "sha256": "7b1e6488d250cc0d6affb2ade7f0913462e5584dc63b142a5a1a4b10dfb9f415"
+     },
+     {
+      "path": "src/interfaces/IAssetManager.sol",
+      "bytes": 281,
+      "sha256": "7c5109eab633c71824ea40230aea78cad7f6b6b329b9cc8e9cc29d938327aea4"
+     },
+     {
+      "path": "src/interfaces/IScrollERC20Bridge.sol",
+      "bytes": 241,
+      "sha256": "9e4b02fd7eb69984bf79d5f96aaa7d7db84466e36b2480fdcbe67db7ed9c43d1"
+     },
+     {
+      "path": "src/interfaces/IStakedUSX.sol",
+      "bytes": 803,
+      "sha256": "24fe31d3e35c7f1519126e9d7ebbcd2ee6b00c1025f2be68cfd8a5750d9168ad"
+     },
+     {
+      "path": "src/interfaces/ITreasury.sol",
+      "bytes": 1179,
+      "sha256": "3a9a688adf522dcbda17b28de7aaa2e44b6c97c9f1d8b4511068d57c26477e4b"
+     },
+     {
+      "path": "src/interfaces/IUSX.sol",
+      "bytes": 943,
+      "sha256": "f61442c32c9f4a5c805c5df432f2880039f32e95b96dc237c5af4e15d3fd4821"
+     },
+     {
+      "path": "src/misc/ERC20Relayer.sol",
+      "bytes": 4128,
+      "sha256": "df0332fabda5fcfbfd56c28149caff7f42919f32ebbde2f4af3c65acdea35b6f"
+     },
+     {
+      "path": "src/mocks/MockAssetManager.sol",
+      "bytes": 2687,
+      "sha256": "eb8db5597af58fa06542b0128c0b3c42f8c1d90eeb1815bb370e81deb38cb6ae"
+     },
+     {
+      "path": "src/oft/BridgedTokenOFTAdapter.sol",
+      "bytes": 629,
+      "sha256": "0f70f17f5ca015cd9bbe363813d8be500e05c35bd94e64e6c74bd95465dded23"
+     },
+     {
+      "path": "src/oft/StakedUSXOFT.sol",
+      "bytes": 416,
+      "sha256": "aafb58826c1406592354494b189d3652e76f90bef3b60007ce9c256956a76220"
+     },
+     {
+      "path": "src/oft/StakedUSXOFTAdaptor.sol",
+      "bytes": 407,
+      "sha256": "a4f4157c16edc29de2363c3cdffc1d365cb58016768070a5f8cf440ea9a751ad"
+     },
+     {
+      "path": "src/oft/USXOFT.sol",
+      "bytes": 410,
+      "sha256": "58ee50a8156f8b59c961f2491e159fdd87f6adca04ec25cb9ba8975ef75af175"
+     },
+     {
+      "path": "src/oft/USXOFTAdaptor.sol",
+      "bytes": 401,
+      "sha256": "cf143d50611bf38a0ec8230718310115de690b55fddc23078144caf9a5026d41"
+     }
+    ],
+    "snapshot_id": "d1c52199-3272-43ff-a2d5-159811ec69bb",
+    "apex_version": "apex-shadow/1",
+    "shadow_limits": {
+     "softWallMs": 240000,
+     "maxTransitions": 400000,
+     "perSearchBudget": 6000
+    },
+    "compute_limits": {
+     "cpuMs": 300000,
+     "wallMs": 330000,
+     "maxHeapMb": 1024,
+     "maxInputBytes": 33554432,
+     "maxOutputBytes": 16777216
+    },
+    "protocol_model": {
+     "read": "unavailable",
+     "reason": "the shared protocol model 1c8725b7fcd238fa08062052a8cbde8236950f82edecd406b6958c3f5ec41290 was not stored (larger than one blob)",
+     "sha256": null
+    },
+    "approved_commit": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+    "manifest_sha256": "03e45e4196d51da853db0d839b631ec92b44476530cc9bbdfb0e5818e2593dee",
+    "engine_generator": "apex-state-explorer@0-prototype"
+   },
+   "reported_by": "worker",
+   "report_sha256": "4f74be200a2b7a24e691a947ec243e979667e85eedccbd81b926526c20e10e2c"
+  }
+ },
+ "records": 1
+}

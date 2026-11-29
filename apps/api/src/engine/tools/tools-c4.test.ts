@@ -36,6 +36,15 @@ describe("C4 per-file solc selection by pragma (pinned set only, never a guess)"
     expect(solidityPragmas("pragma experimental ABIEncoderV2; pragma solidity ^0.4.24;")).toEqual(["^0.4.24"]);
     expect(pragmaPredicate("^0.0.3")!([0, 0, 3])).toBe(true); expect(pragmaPredicate("^0.0.3")!([0, 0, 4])).toBe(false);
   });
+  it("usx-investigation-1: the lock pins solc 0.8.30 (published solc-bin checksum), so an exact `0.8.30` pragma compiles instead of abstaining", () => {
+    const lockSolc = readToolsLock().lock.artifacts.filter((a) => a.name === "solc").map((a) => a.version).sort();
+    expect(lockSolc).toEqual(["0.4.15", "0.4.26", "0.8.28", "0.8.30"]);
+    const s830 = readToolsLock().lock.artifacts.find((a) => a.name === "solc" && a.version === "0.8.30")!;
+    expect(s830.sha256).toBe("f3e987dc6ecebd4bd350c48edcbc320b46cf9e3109bd3fc3d88f1acaf4c428f7"); expect(s830.checksum_source).toMatch(/^published: ethereum\/solc-bin linux-amd64\/list\.json/);
+    expect(selectSolc("pragma solidity 0.8.30;", PINNED)).toMatchObject({ ok: false, code: "no_pinned_solc" }); // the abstention before
+    expect(selectSolc("pragma solidity 0.8.30;", lockSolc)).toMatchObject({ ok: true, version: "0.8.30" });
+    expect(selectSolc("pragma solidity ^0.8.20;", lockSolc)).toMatchObject({ ok: true, version: "0.8.30" }); // the highest allowed
+  });
 });
 
 /** a small fake image + lock: two files and two trees, exactly as the real lock lays them out */
@@ -147,13 +156,14 @@ describe.skipIf(!real.ok || process.getuid?.() !== 0)("C4 REAL pinned tools in t
     const files = [
       { path: "a/Old.sol", content: Buffer.from("pragma solidity ^0.4.15;\ncontract Old {\n  mapping(address => uint) b;\n  function w() public {\n    msg.sender.call.value(b[msg.sender])();\n    b[msg.sender] = 0;\n  }\n}\n") },
       { path: "a/Exact.sol", content: Buffer.from("pragma solidity 0.4.15;\ncontract Exact { function f() public {} }\n") },
+      // ^0.8.0 selects the HIGHEST pinned 0.8 compiler: 0.8.30 since usx-investigation-1 added it
       { path: "b/New.sol", content: Buffer.from("// SPDX-License-Identifier: MIT\npragma solidity ^0.8.0;\ncontract New { function f(address t) external { (bool ok, ) = t.call(\"\"); ok; } }\n") },
       { path: "b/NoPragma.sol", content: Buffer.from("contract NoPragma {}\n") },
     ];
     const r = await runSlither({ files, slitherBin: "", solcBin: "", image: image! });
     expect(r.ok).toBe(true); if (!r.ok) return;
     expect(r.verified).toBe(true); expect(r.manifest.find((m) => m.name === "slither")!.version).toBe("0.11.3");
-    expect(r.compilations!.map((c) => [c.path, c.solc, c.outcome])).toEqual([["a/Exact.sol", "0.4.15", "compiled"], ["a/Old.sol", "0.4.26", "compiled"], ["b/New.sol", "0.8.28", "compiled"], ["b/NoPragma.sol", null, "no_pragma"]]);
+    expect(r.compilations!.map((c) => [c.path, c.solc, c.outcome])).toEqual([["a/Exact.sol", "0.4.15", "compiled"], ["a/Old.sol", "0.4.26", "compiled"], ["b/New.sol", "0.8.30", "compiled"], ["b/NoPragma.sol", null, "no_pragma"]]);
     expect(r.detections.some((d) => d.check.startsWith("reentrancy") && d.elements.some((e) => e.file === "a/Old.sol"))).toBe(true);
     expect(r.sandbox).toMatchObject({ network: "none" });
   }, 180_000);
@@ -166,7 +176,7 @@ describe.skipIf(!real.ok || process.getuid?.() !== 0)("C4 REAL pinned tools in t
     expect(by["test_ok()"]!.passed).toBe(true);
     expect(by["test_ffi()"]!.passed).toBe(false); expect(by["test_ffi()"]!.reason).toMatch(/ffi/i);
     expect(by["test_read()"]!.passed).toBe(false); expect(by["test_read()"]!.reason).toMatch(/permission|not allowed|denied/i);
-    expect(r.verified).toBe(true); expect(r.manifest.map((m) => `${m.name}@${m.version}`)).toEqual(["forge@1.5.1", "solc@0.8.28", "forge-std@1.9.7"]);
+    expect(r.verified).toBe(true); expect(r.manifest.map((m) => `${m.name}@${m.version}`)).toEqual(["forge@1.5.1", "solc@0.8.30", "forge-std@1.9.7"]);
   }, 180_000);
   it("the real image directory holds no file the sandbox could write", () => { expect(existsSync(join(image!.root, "manifest.json"))).toBe(true); });
 });

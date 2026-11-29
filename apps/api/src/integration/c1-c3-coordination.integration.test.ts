@@ -5,7 +5,7 @@ import { DEPENDENCY_STEP_KEY } from "../acquisition/dependencies.js";
 import { createRepositoryResearchRun } from "../acquisition/step.js";
 import { ANALYZE_STEP_KEY } from "../analysis/solidity/keys.js";
 import { LEAD_KEY_SCHEMA, LEAD_KEY_SCHEMA_V1, leadContinuityOfSnapshot, leadKey, leadKeyV1, type LeadAnchor } from "../analysis/solidity/lead-identity.js";
-import { buildDossier } from "../analysis/solidity/pipeline.js";
+import { buildDossier, readOrRederiveSharedModelOfRun } from "../analysis/solidity/pipeline.js";
 import { SHARED_MODEL_SCHEMA, verifySharedModel, readSharedModelOfRun } from "../analysis/solidity/shared-model.js";
 import { ResearchStore } from "../research-state.js";
 import { ApexShadowRefused, APEX_SHADOW_TARGET as T } from "../apex/shadow-target.js";
@@ -279,6 +279,23 @@ describe.skipIf(skipIntegration)("C1-C3 demonstration, direct (db) mode", () => 
     expect(intakeStepKeys({ DEPENDENCY_ACQUISITION_ENABLED: "true" })).toContain(DEPENDENCY_STEP_KEY);
     await db.ownerPool.query("UPDATE workflow_steps SET status = 'cancelled' WHERE workflow_run_id = $1 AND status = 'queued'", [plain.runId]);
     await db.ownerPool.query("UPDATE workflow_runs SET status = 'cancelled' WHERE id = $1", [plain.runId]);
+  });
+
+  // LAST in this block (it edits the analysis step's recorded output). usx-investigation-1 regression: the real USX model is larger than
+  // one blob, so it is not stored; the dossier then resolved imports against the snapshot only and said "dependency acquisition was not
+  // requested" although the run had a dependency manifest. It must resolve against the run's recorded manifest.
+  it("a model too large to store: the dossier still resolves imports against the run's dependency manifest", async () => {
+    await db.ownerPool.query("UPDATE workflow_steps SET output = jsonb_set(output, '{shared_model_stored}', 'false') WHERE workflow_run_id = $1 AND step_key = $2", [rec.run.id, ANALYZE_STEP_KEY]);
+    expect((await readSharedModelOfRun(db.pool, rec.run.id)).available).toBe(false);
+    const d = await buildDossier(db.pool, new ResearchStore(db.pool), rec.snapshot.id);
+    expect(d.coverage.imports.provenance).toMatch(/resolved against the snapshot and the run's dependency manifest [0-9a-f]{64}/);
+    expect(d.coverage.imports.from_dependencies).toBeGreaterThan(0);
+    expect(JSON.stringify(d.coverage.imports.unresolved)).not.toMatch(/dependency acquisition was not requested/);
+    // every consumer that needs the model (the API's Slither lead keys, Weirdness) gets the VERIFIED re-derivation: the recorded hashes
+    const m = await readOrRederiveSharedModelOfRun(db.pool, rec.run.id, "test");
+    expect(m.read.available).toBe(true); expect(m.record).toMatchObject({ read: "re_derived", sha256: rec.shared_model.sha256 });
+    if (m.read.available) expect(m.read.sha256).toBe(rec.shared_model.sha256);
+    expect(m.base).not.toBeNull();
   });
 });
 
