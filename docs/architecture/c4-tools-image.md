@@ -14,6 +14,7 @@ first, and then completed with what the build actually showed. The 0.4.x downloa
 |---|---|---|
 | forge | **1.5.1** (commit b0a9dd9c, build 2025-12-19) | the version the code pins (`FOUNDRY_VERSION`); only `forge` is installed, not anvil, cast or chisel (no local chain) |
 | solc | **0.8.28** | the eval corpus and the recorded Slither fixture use it; Foundry tests are 0.8.x |
+| solc | **0.8.30** | added for usx-investigation-1 (owner-approved C4 scope: pinned solc versions): 19 of the 20 in-scope USX files pin `pragma solidity 0.8.30` exactly, which no other pinned compiler satisfies. Because selection takes the HIGHEST pinned solc a pragma allows, caret 0.8 pragmas (`^0.8.0`, `>=0.8.20`) now compile with 0.8.30 instead of 0.8.28 |
 | solc | **0.4.26** | the last 0.4 release. Every caret pragma in crytic/not-so-smart-contracts (`^0.4.9` … `^0.4.23`) allows it |
 | solc | **0.4.15** | the one exact pin in the target (`SpankChain.sol: pragma solidity 0.4.15`). It is also the fallback for caret pragmas that 0.4.26 rejects |
 | Python | **3.12.13** (python-build-standalone 20260718, install_only_stripped) | a self-contained interpreter inside the image; the host Python is not used |
@@ -31,6 +32,7 @@ compiler is downloaded at runtime (no solc-select).
 |---|---|---|---|
 | forge tarball | github.com/foundry-rs/foundry/releases/download/v1.5.1/foundry_v1.5.1_linux_amd64.tar.gz | `73640b01…dcfe88` (member `forge`: `a39fc191…435cce`) | **trust-on-first-use**. Foundry publishes no checksum file. It does publish a GitHub artifact attestation (`…attestation.txt` → attestations/15441851), but that could not be fetched here because api.github.com is blocked |
 | solc 0.8.28 | github.com/ethereum/solidity/releases/download/v0.8.28/solc-static-linux | `9a0fb7e0…636f25` | **published**: ethereum/solc-bin `linux-amd64/list.json` (raw.githubusercontent.com; fetched file sha256 `a2e356d3…311609`) |
+| solc 0.8.30 | raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.8.30+commit.73712a01 | `f3e987dc…c428f7` | published: `list.json` re-fetched 2026-11-29 (file sha256 `a2e356d3…311609`, the same file as above); its `sha256` for build `v0.8.30+commit.73712a01` matched the download, and `--version` reports `0.8.30+commit.73712a01` |
 | solc 0.4.26 | raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.4.26+commit.4563c3fc | `5d577b3f…2fa4d0` | published (list.json, as above) |
 | solc 0.4.15 | raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.4.15+commit.8b45bddb | `c71ac6c2…10c0cb` | published (list.json, as above) |
 | Python | github.com/astral-sh/python-build-standalone/releases/download/20260718/cpython-3.12.13+20260718-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz | `5854aa6e…cf0b79` | **published**: the release's `SHA256SUMS` (fetched file sha256 `d3634980…bcd64e`) |
@@ -45,6 +47,11 @@ their published hashes. binaries.soliditylang.org (which serves the same files) 
 every file's path, mode and sha256, and every symlink target, in sorted order. Owners and mtimes are not covered. The lock records
 python `a8e0ba16…746e51a` and venv `2c545bfd…e318cf44`. They were recorded by the first build (`--record-trees`). A second, clean
 build (`destroy` then `build`) reproduced both digests exactly. Every later build refuses with `NOT REPRODUCIBLE` on any difference.
+
+**usx-investigation-1 rebuild (2026-11-29).** After adding solc 0.8.30 the image was destroyed and rebuilt. The FIRST rebuild refused
+with `NOT REPRODUCIBLE: virtualenv tree dc5c805d…` (lock `cf7bfa80…`) and left no manifest, so nothing could use it. The cause was not
+found: the destroyed image could not be compared file by file. A second clean build from the same lock reproduced `cf7bfa80…` exactly
+and verifies. The refusal worked as designed; that one build was not reproducible is recorded here, not hidden.
 
 ## Build and verification
 
