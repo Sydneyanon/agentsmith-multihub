@@ -2,7 +2,8 @@ import type { Pool, PoolClient } from "pg";
 import { identifyLead, LeadSourceIndex, type LeadKeyEntryV2 } from "../../analysis/solidity/lead-identity.js";
 import { computeChallenge, externalLeadsAsStored, readSnapshotSources, recordChallenge } from "../../analysis/solidity/pipeline.js";
 import { buildProtocolModel, type ProtocolModel } from "../../analysis/solidity/protocol-model.js";
-import { buildSharedModel, modelReadRecord, readBaseModel, readSharedModelOfRun, type SharedProtocolModel } from "../../analysis/solidity/shared-model.js";
+import { dependencyContextOfRun } from "../../acquisition/dependency-step.js";
+import { buildSharedModel, modelReadRecord, readBaseModel, readSharedModelOfRun, type SharedModelContext, type SharedProtocolModel } from "../../analysis/solidity/shared-model.js";
 import { sealedSnapshot, withHeartbeat } from "../../analysis/solidity/step.js";
 import { ResearchStore } from "../../research-state.js";
 import type { ClaimedStep, WorkflowWorker } from "../../worker.js";
@@ -87,7 +88,10 @@ export async function processWeirdnessQuestionsStep(ctx: Ctx, step: ClaimedStep)
 /**
  * The shared model by hash. A model larger than one blob is not stored (shared-model.ts); it is then RE-DERIVED from the sealed sources
  * (it is a pure function of them, the snapshot identity and the dependency manifest) and used only if BOTH re-derived hashes equal the
- * hashes the analysis step recorded. A run with a dependency manifest is not re-derived (the manifest is not re-read here): abstain.
+ * hashes the analysis step recorded. A run with a dependency manifest is re-derived with that manifest, re-read from the run (its digest
+ * re-checked by dependencyManifestOfRun) together with the acquired dependency file lists, exactly the context the analysis step built
+ * the model from; a manifest whose digest is not the one the analysis step recorded is refused (abstain). (usx-investigation-1: the real
+ * USX model is larger than one blob and the run has a dependency manifest, so Weirdness abstained on the whole run.)
  */
 async function modelOfRun(db: Pool, runId: string, sources: Array<{ path: string; text: string }>, snap: { repository: string; commitSha: string; manifestSha256: string }):
   Promise<{ ok: true; read: { sha256: string; base_sha256: string; doc: SharedProtocolModel }; base: ProtocolModel; record: Record<string, unknown> } | { ok: false; reason: string; record: Record<string, unknown> }> {
@@ -95,11 +99,24 @@ async function modelOfRun(db: Pool, runId: string, sources: Array<{ path: string
   if (read.available) return { ok: true, read, base: await readBaseModel(db, read.base_sha256), record: modelReadRecord(read, "weirdness rules") };
   const o = (await db.query<{ sha: string | null; base: string | null; stored: boolean | null; dep: string | null }>(`SELECT output->>'shared_model_sha256' AS sha, output->>'protocol_model_sha256' AS base,
     (output->>'shared_model_stored')::boolean AS stored, output->>'dependency_manifest_digest' AS dep FROM workflow_steps WHERE workflow_run_id = $1 AND step_key = 'analyze_structure' AND status = 'succeeded'`, [runId])).rows[0];
-  if (!o?.sha || !o.base || o.stored !== false || o.dep) return { ok: false, reason: read.reason, record: modelReadRecord(read, "weirdness rules") };
-  const pm = buildProtocolModel(sources); const sm = buildSharedModel(sources, pm, { snapshot: { repository: snap.repository, commit_sha: snap.commitSha, manifest_sha256: snap.manifestSha256 }, dependencies: null });
-  if (sm.sha256 !== o.sha || pm.sha256 !== o.base) return { ok: false, reason: `the model was not stored, and re-deriving it gave ${sm.sha256} (base ${pm.sha256}), not the recorded ${o.sha} (base ${o.base})`, record: modelReadRecord(read, "weirdness rules") };
+  if (!o?.sha || !o.base || o.stored !== false) return { ok: false, reason: read.reason, record: modelReadRecord(read, "weirdness rules") };
+  const r = rederiveSharedModel(sources, snap, { sha: o.sha, base: o.base, dep: o.dep }, o.dep ? await dependencyContextOfRun(db, runId) : null);
+  if (!r.ok) return { ok: false, reason: `${read.reason}; ${r.reason}`, record: modelReadRecord(read, "weirdness rules") };
+  return { ok: true, read: r.read, base: r.base, record: { ...r.record, reason_not_by_blob: read.reason, used_for: "weirdness rules" } };
+}
+
+/**
+ * The re-derivation of a model that was not stored. Pure: the sealed sources, the snapshot identity, what the analysis step RECORDED (the
+ * two hashes and the dependency-manifest digest) and the run's dependency context as re-read. Used only when both re-derived hashes equal
+ * the recorded ones; a recorded manifest digest that the re-read context does not carry is refused before anything is built.
+ */
+export function rederiveSharedModel(sources: ReadonlyArray<{ path: string; text: string }>, snap: { repository: string; commitSha: string; manifestSha256: string }, recorded: { sha: string; base: string; dep: string | null },
+  dependencies: SharedModelContext["dependencies"]): { ok: true; read: { sha256: string; base_sha256: string; doc: SharedProtocolModel }; base: ProtocolModel; record: Record<string, unknown> } | { ok: false; reason: string } {
+  if ((recorded.dep ?? null) !== (dependencies?.manifest.digest ?? null)) return { ok: false, reason: `the analysis step recorded dependency manifest ${recorded.dep ?? "none"}, but the run's dependency manifest as re-read is ${dependencies ? dependencies.manifest.digest : "none"}, so the model is not re-derived` };
+  const pm = buildProtocolModel(sources); const sm = buildSharedModel(sources, pm, { snapshot: { repository: snap.repository, commit_sha: snap.commitSha, manifest_sha256: snap.manifestSha256 }, dependencies });
+  if (sm.sha256 !== recorded.sha || pm.sha256 !== recorded.base) return { ok: false, reason: `the model was not stored, and re-deriving it gave ${sm.sha256} (base ${pm.sha256}), not the recorded ${recorded.sha} (base ${recorded.base})` };
   return { ok: true, read: { sha256: sm.sha256, base_sha256: pm.sha256, doc: sm.doc }, base: pm.model,
-    record: { sha256: sm.sha256, base_sha256: pm.sha256, schema: sm.doc.schema, read: "re_derived", verified: "re-derived from the sealed sources; both hashes equal the hashes the analysis step recorded", reason_not_by_blob: read.reason, used_for: "weirdness rules" } };
+    record: { sha256: sm.sha256, base_sha256: pm.sha256, schema: sm.doc.schema, read: "re_derived", verified: `re-derived from the sealed sources${dependencies ? ` and the run's dependency manifest ${dependencies.manifest.digest} (digest re-checked when read)` : ""}; both hashes equal the hashes the analysis step recorded` } };
 }
 
 const TEMPLATE_CLASSES = new Set(Object.values(TEMPLATES).flatMap((t) => t.classes));

@@ -280,6 +280,18 @@ describe.skipIf(skipIntegration)("C1-C3 demonstration, direct (db) mode", () => 
     await db.ownerPool.query("UPDATE workflow_steps SET status = 'cancelled' WHERE workflow_run_id = $1 AND status = 'queued'", [plain.runId]);
     await db.ownerPool.query("UPDATE workflow_runs SET status = 'cancelled' WHERE id = $1", [plain.runId]);
   });
+
+  // LAST in this block (it edits the analysis step's recorded output). usx-investigation-1 regression: the real USX model is larger than
+  // one blob, so it is not stored; the dossier then resolved imports against the snapshot only and said "dependency acquisition was not
+  // requested" although the run had a dependency manifest. It must resolve against the run's recorded manifest.
+  it("a model too large to store: the dossier still resolves imports against the run's dependency manifest", async () => {
+    await db.ownerPool.query("UPDATE workflow_steps SET output = jsonb_set(output, '{shared_model_stored}', 'false') WHERE workflow_run_id = $1 AND step_key = $2", [rec.run.id, ANALYZE_STEP_KEY]);
+    expect((await readSharedModelOfRun(db.pool, rec.run.id)).available).toBe(false);
+    const d = await buildDossier(db.pool, new ResearchStore(db.pool), rec.snapshot.id);
+    expect(d.coverage.imports.provenance).toMatch(/resolved against the snapshot and the run's dependency manifest [0-9a-f]{64}/);
+    expect(d.coverage.imports.from_dependencies).toBeGreaterThan(0);
+    expect(JSON.stringify(d.coverage.imports.unresolved)).not.toMatch(/dependency acquisition was not requested/);
+  });
 });
 
 describe.skipIf(skipIntegration)("C1-C3 demonstration, remote (api) mode: the API derives the same model and dependency set itself", () => {

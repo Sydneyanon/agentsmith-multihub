@@ -14,7 +14,7 @@ import { SLITHER_VERSION as SLITHER_PINNED } from "./keys.js";
 import type { ResearchReads } from "../../research-port.js";
 import { buildSharedModel, readSharedModelOfRun, resolveImports, sectionStatuses, SHARED_MODEL_BLOB_LIMIT, SHARED_MODEL_SCHEMA, type SharedModelContext, type SharedModelRead } from "./shared-model.js";
 import { addExternalGap, DEPENDENCY_DECLARING_FILES, deriveCoverage, renderCoverageMarkdown, type AnalysisCoverage, type CoverageInputs, type ExternalToolCoverage } from "./coverage.js";
-import { dependencyManifestOfRun } from "../../acquisition/dependency-step.js";
+import { dependencyContextOfRun, dependencyManifestOfRun } from "../../acquisition/dependency-step.js";
 export type { AnalysisCoverage, ExternalToolCoverage } from "./coverage.js";
 import { APEX_EVALUATION_SQL, APEX_HYPOTHESIS_SQL, identifyLead, investigationsWithResolution, LeadSourceIndex, summariseInvestigations, type Investigation, type InvestigationSummary, type LeadIdentity, type LeadLocator, type SnapshotIdentityResolution } from "./lead-identity.js";
 
@@ -396,8 +396,13 @@ async function analysisCoverage(pool: Pool, snapshotId: string, shared: SharedMo
     inputs.imports = { facts: ext.imports, provenance: "import facts of the shared protocol model the analysis step recorded (read by hash; shared_model.sha256)" };
   } else {
     // no shared model recorded (an analysis before it, or one too large to store): the same pure resolution, on the sealed sources, here
+    // (usx-investigation-1: a run WITH a dependency manifest whose model was too large to store was reported as "dependency acquisition
+    // was not requested"; the run's recorded manifest, digest re-checked above, is now the resolution context here too)
     const sources = await readSnapshotSources(pool, snapshotId);
-    inputs.imports = { facts: resolveImports(sources, null), provenance: "derived by the dossier builder from the sealed sources (no shared protocol model is recorded); resolved against the snapshot only" };
+    const ctx = deps.manifest ? await dependencyContextOfRun(pool, step!.workflow_run_id) : null;
+    inputs.imports = { facts: resolveImports(sources, ctx), provenance: ctx
+      ? `derived by the dossier builder from the sealed sources (no shared protocol model is stored); resolved against the snapshot and the run's dependency manifest ${ctx.manifest.digest}`
+      : "derived by the dossier builder from the sealed sources (no shared protocol model is recorded); resolved against the snapshot only" };
   }
   return deriveCoverage(inputs);
 }
