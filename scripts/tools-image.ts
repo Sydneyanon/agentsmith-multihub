@@ -88,6 +88,10 @@ function build() {
     run("uv", ["venv", "--python", join(ROOT, py.install.to, "bin", "python3"), "--no-project", venv], env);
     run("uv", ["pip", "install", "--python", join(venv, "bin", "python"), "--require-hashes", "--no-deps", "--only-binary", ":all:", "--no-cache", "-r", req], env);
     rmSync(env["UV_CACHE_DIR"]!, { recursive: true, force: true }); rmSync(env["HOME"]!, { recursive: true, force: true });
+    // Reproducibility (found 2026-11-29 by the benchvm/3 kit test): eth_abi, eth_rlp and hexbytes each ship a stray top-level
+    // site-packages/docs/ directory (documentation, not importable code); which copy survives depends on uv's parallel install order,
+    // so the venv tree digest varied between builds. It is removed after install, so the tree no longer depends on install order.
+    for (const lib of readdirSync(join(venv, "lib"))) { const d = join(venv, "lib", lib, "site-packages", "docs"); if (existsSync(d)) { console.log(`remove stray ${d}`); rmSync(d, { recursive: true, force: true }); } }
   } finally { rmSync(dl, { recursive: true, force: true }); }
   chmodTree(ROOT, "ro");
   // reproducibility: the installed trees must be exactly the lock's
