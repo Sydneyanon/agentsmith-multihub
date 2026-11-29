@@ -13,7 +13,9 @@
  *   - a FINDING TIER (hypothesis / inconclusive / weakened / supported / reproduced) by the exact rules in TIER_RULES;
  *   - TRACEABILITY: source file + line anchors with blob and excerpt hashes, evidence records with their input hashes, tool versions and
  *     manifests, and the reproducible test (harness blob and raw output hashes) when one exists.
- * Nothing here writes, upgrades a status in the database, or calls a tool. `contradicts` is never produced (P1 is not approved).
+ * Nothing here writes, upgrades a status in the database, or calls a tool. This module never produces `contradicts` (P1 is not approved).
+ * Owner decision A (2026-11-29): a legacy `contradicts` (written by the existing parser-family reentrancy validator) is PRESERVED as
+ * stored, never rewritten, and MAPPED to the canonical tier `weakened` at read time; the raw word stays visible in the reason and links.
  */
 import { createHash } from "node:crypto";
 import type { Pool } from "pg";

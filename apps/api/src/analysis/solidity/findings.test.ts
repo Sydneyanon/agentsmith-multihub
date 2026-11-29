@@ -35,6 +35,11 @@ describe("finding tiers (agentsmith-finding-tier/1)", () => {
     const d = decideTier([parser("supports", "cross-family"), ev({ outcome: "weakens" })], [checked(repro())], "relation_to_investigation");
     expect(d).toMatchObject({ tier: "weakened", clause: "W", disagreement: true });
     expect(decideTier([ev({ outcome: "contradicts" })], [], "relation_to_investigation").tier).toBe("weakened");
+    // owner decision A (2026-11-29): the legacy raw verdict is preserved and visible, only the canonical tier is weakened
+    const raw = ev({ outcome: "contradicts" }); const legacy = decideTier([raw], [], "relation_to_investigation");
+    expect(legacy).toMatchObject({ tier: "weakened", clause: "W", basis_evaluation_ids: [raw.evaluation_id] });
+    expect(legacy.reason).toContain("contradicts");
+    expect(raw.outcome).toBe("contradicts"); // the input evaluation is not rewritten
     expect(decideTier([forge("weakens")], [checked(repro({ outcome: "weakens", code: "consequence_not_demonstrated" }), "weakens")], "relation_to_investigation")).toMatchObject({ tier: "weakened", disagreement: false });
   });
   it("REPRODUCED only by a passing template-reproduction record (every R condition), never by a support alone", () => {
