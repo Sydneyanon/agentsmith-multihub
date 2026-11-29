@@ -330,6 +330,15 @@ then `sha256sum benchvm.sh` must print
 `9b1c9496db490c6102e41e7246c55b485e3bd7e6ddb28b78a5faa2986fe9e339`.
 Any mismatch: stop. A changed script gets a new commit, a new hash and a new entry here; old hashes are not reused.
 
+| version | commit | sha256 of `benchvm.sh` | status |
+|---|---|---|---|
+| benchvm/1 | `450165cd7c63fd6477b26ff36d3e7a9a44822441` | `9b1c9496db490c6102e41e7246c55b485e3bd7e6ddb28b78a5faa2986fe9e339` | superseded (no network lock) |
+| **benchvm/2** | `38d9f6a43b2ac70b412d2229ab5b3f3533d3f7d6` | `d2fa21297d893e1af4f5482e6d9e43226bc61d644abeed2b8b3ba7aafe578cb8` | **current**: adds the network lock (`lock`), V21–V26 |
+
+For benchvm/2 the download line is the one above with the commit `38d9f6a43b2ac70b412d2229ab5b3f3533d3f7d6`, and the order on the VM is
+`setup` → `lock` → `verify` → login → `verify` (README). The §5.1 step 8 "lock phase" is now implemented by `benchvm.sh lock`; the
+§9.5 limit "host-level egress filtering is not implemented" is withdrawn for benchvm/2 (tested in a container; first real run pending).
+
 ### 9.5 Residual risks and limits (accepted by amendment A, reported in every result)
 
 - **R1:** the CLI login token is readable by the session user, so Claude's Bash tool could use it outside the launcher's restrictions.
