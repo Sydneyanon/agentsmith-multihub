@@ -1,7 +1,9 @@
 # USX vertical slice: execution-based system understanding, measured against the code-reading engines
 
-> **Status: PLANNING DOCUMENT ONLY. Nothing here is built.** No code, schema, migration or benchmark exists for it. Written on branch
-> `vertical-slice-prereg` from `e9c6b04` (= `88031fc` plus the planning documents), 2026-11-29. It amends
+> **Status: PLANNING DOCUMENT ONLY (revision 2). Nothing here is built.** No code, schema, migration or benchmark exists for it.
+> Revision 2 applies the owner's decisions on independent review 1; every change is mapped in
+> `docs/research-runs/usx-vertical-slice/CHANGELOG-revision-2.md`. Written on branch `prereg-revision-2` from `c308553`, 2026-11-29
+> (first written on `vertical-slice-prereg` from `e9c6b04` = `88031fc` plus the planning documents). It amends
 > [`docs/architecture/system-understanding-plan.md`](system-understanding-plan.md) ("the full plan"). The full plan is **not
 > edited** and stays intact as the future reference. The owner approved **only this vertical slice**. The full plan's remaining
 > milestones are **postponed, not abandoned**: they stay unapproved (§9) until the slice's verdict, and they are reconsidered only on a
@@ -24,19 +26,23 @@ finds that no single engine finds.
 storage, LayerZero OFT and cross-contract accounting (CONFIRMED). On USX, APEX explored 2 of 15 deployable contracts, and 0 of 20
 in-scope files were executed (CONFIRMED, `docs/research-runs/usx-investigation-1/README.md` §2). On real bytecode, inherited code,
 diamond storage and OFT logic run as they were compiled. USX is the **supervised** target: it shows that the deployment and the engine
-work on a real protocol, and it is where **learning** is checked (§5.1). Its discovery results never count towards a pass, because
+work on a real protocol, and it is where **exact-key reuse** (cache correctness, not learning) is checked (§5.1). Its discovery results never count towards a pass, because
 development looks at it. Discovery is decided only on the sealed sets.
 
-**A successful test is not an intelligent system (owner).** The slice is accepted only if **all** of the following hold. Each is
-defined exactly in prereg §3.7.
-1. **Reproducible discoveries**: the seed-recall thresholds on S1, and +30 points over the baseline on S2, each match reproducible
-   from the recorded evidence.
-2. **Clean controls**: no false tier-2 claim on any safe control, and a false-positive rate no worse than the baseline's.
-3. **A demonstrated combination effect**: the combined system matches at least one seed that no single engine's arm matched, with a
-   recorded chain, on S1 **and** on S2.
-4. **Demonstrated learning**: the second, fresh USX investigation reuses the stored memory and meets the preregistered thresholds.
+**A successful test is not an intelligent system (owner).** The slice is accepted only by row 12 of the prereg's decision table
+(§3.10), that is, when **all** of the following hold. Each gate is defined exactly in prereg §3.9.
+1. **Reproducible discoveries (A1)**: on S1, arm C's strict seed recall ≥ 50%, cross-contract recall ≥ 50%, and ≥ 1 cross-contract
+   seed the baseline did not even point at; on S2, strict recall ≥ 50% (the primary endpoint), ≥ 4 seeds the baseline did not even
+   point at, +30 points over the baseline with McNemar p < 0.05, and baseline coverage ≥ 90%; a re-run of one S1 protocol reproduces.
+2. **Clean controls (A2)**: no mechanical tier-2 candidate on any safe control in any arm at F, and arm C's false-positive share ≤ 10%
+   on each set.
+3. **A demonstrated combination effect (A3)**: ≥ 2 seeds, pooled over S1 and S2, matched by the combined arm with a recorded chain and
+   matched by no single arm **and not by the budget-matched placebo arm**.
+4. **Exact-key reuse verified (A4)**: the second, fresh USX investigation reuses the stored compile profile and recipe, with savings
+   measured against the recall-off run 2c only. This is cache correctness, **not** a learning claim.
 
-Execution coverage, deployment success or "the campaign ran" never count as success on their own.
+Execution coverage, deployment success or "the campaign ran" never count as success on their own. **No knowledge library, external
+audit corpus or imported dataset is available to any arm** (prereg §2.13).
 
 **Scope (owner decision).** The slice contains exactly these items. Anything else is out (§9).
 - M0: preregistration and experiment controls.
@@ -85,39 +91,36 @@ The README was corrected in its own commit, `8313e53`, with erratum **E1**. No o
   (CONFIRMED: `db/drafts/*`). It is applied **only** to the disposable databases that the demo and test scripts create and drop. It gets
   no migration number. A number is assigned only if the owner later promotes it, which this slice does not request.
 
-### S0: preregistration, baseline freeze and the sealed sets (M0)
+### S0: preregistration, baseline freeze, the isolated environment and the sealed sets (M0)
 
 | | |
 |---|---|
 | reused | `eval/verify-frozen.sh`, `eval/candidates.*` (the regression check only; the held-out corpora are not read); the preregistration pattern of `apps/api/src/engine/weirdness/PREREGISTRATION.md` and `apps/api/src/engine/reproduction/registry.ts` (CONFIRMED) |
-| new | (a) the prereg is frozen by an owner-approved commit; (b) the **baseline commit** is recorded as `88031fc`, together with the tools-lock sha256 (`deploy/tools/tools.lock.json`); (c) two sealed sets, **S1** and **S2**, each written by its own one-off benchmark-author session, encrypted outside the repository, with only `COMMITMENT.json` committed (sha256 of the bundle plus the coarse manifest; prereg §2); (d) the stop-rule and evidence checklist as a committed file |
+| new | (a) the prereg is frozen by an owner-approved commit; (b) the **baseline commit** `88031fc` and the tools-lock sha256 are recorded; (c) the **author kit** (§13.2): the packaging contract, the facts schema, the threat model, the **bundle validator** (prereg §2.7; it contains no seeds) and the unsealed example protocol **EX01**, proven through acquisition and compile at `88031fc`; (d) the **isolated environment** (§13), set up by the owner and verified; (e) two sealed sets, **S1** and **S2**, each written in the isolated environment by its own author session(s) (at most 3 per set, sequential), validated at sealing, encrypted, with only `COMMITMENT.json` committed (prereg §2.8); (f) the stop-rule and evidence checklist as a committed file |
 | migrations | none |
-| tests | `verify-frozen.sh` exits 0; each commitment hash is recomputed by the evaluator at decryption time; the manifest is checked to hold category counts only (no names, paths or locations) |
-| model and tokens | (a)+(b)+(d): Opus 5.5, **50–100k**. S1 author: Opus 5.5, **200–350k**. S2 author: Opus 5.5, **150–300k**, in a separate session. Optional review of the prereg's oracle and independence design: Fable 5.2, **60–120k** (ask first) |
-| gate | **G0**: the owner approves both documents, and the prereg is frozen. **G-SEAL**: both bundles exist, their sha256 values are committed, the decryption keys are held by the owner only, and the authors' plaintext is deleted. No development step (S1 onwards) starts before G-SEAL |
+| tests | `verify-frozen.sh` exits 0; the validator passes on EX01 and rejects three hand-made defective variants of EX01 (an exploit that also passes on the twin, a non-ABI-preserving fix, a comment containing a frozen word); each commitment hash is recomputed by the evaluator; the manifest holds counts only |
+| model and tokens | (a)+(b)+(c)+(f): Opus 5.5, **100–180k**. Isolation checks and audits (G-ISO, G-SEAL, G5): **20–40k**. S1 authoring: Opus 5.5, **350–550k**. S2 authoring: Opus 5.5, **400–650k**. Validation at sealing, both sets: **60–120k** |
+| gate | **G0**: the owner approves both documents; the prereg is frozen. **G-ISO**: the isolated environment exists and checks V-I1, V-I2 and V-I5 (§13.3) pass; no authoring starts before. **G-SEAL**: both bundles exist and are validated; their commitments are committed; keys are with the owner only; the author containers are destroyed; V-I2 is repeated. No development step (S1 onwards) starts before G-SEAL |
 
 **Custody of the hidden benchmark** (prereg §2).
-- **The benchmark stays hidden.** The benchmark authors are briefed **only** from the prereg's coverage table and the tool versions.
-  They never see development code after G0.
-- **Key arrangement (owner decision: Option A only).** The owner generates one `age` key pair per sealed set on a device they control
-  (prereg §2.4 gives practical ways, including from a phone) and gives the authors only the **public** recipient. No AI session
-  generates or holds a private key before evaluation; the owner releases each set's key to the evaluator only at that set's
-  evaluation step, after development is frozen.
-- **Benchmark material never enters the development repository.** Ciphertext lives in owner-controlled storage; plaintext cases and
-  answer keys exist only inside the author's and the evaluator's sandboxes. The repository holds only hashes and category counts.
-- **Cross-contract is counted by storage context, not code address** (prereg §2.1 "Terms"): a proxy with its implementation, and a
-  diamond with its facets, are one protocol account; multi-code-unit bugs in one account are reported separately as `cross_code`.
-- **Who decrypts.** Only the **independent evaluator** (S6, S7) and the owner ever decrypt a bundle. The development agents and the
-  coordinator never do.
-- **The D set is separate.** Development's own fixtures, the **D set**, are written by developers in S3. They are open and never
-  counted.
+- **The benchmark stays hidden.** Authors receive only the author kit. They never see development code, the template list or the
+  template → class table.
+- **Key arrangement (owner decision: Option A only).** One owner-generated `age` key pair per set; authors get only the public
+  recipient; the owner gives each private key **directly** to that set's evaluator session in the isolated environment, never through
+  the coordinator.
+- **Benchmark material never enters the development repository.** The repository holds only hashes, counts and the canary list.
+- **Cross-contract is counted by counted accounts** (prereg §2.2): a proxy with its implementation, and a diamond with its facets, are
+  one protocol account; an ordinary token ledger does not count unless the token holds the root cause; LayerZero messages through mock
+  endpoints are interactions between the two OFT accounts; multi-code-unit bugs in one account are `cross_code`.
+- **Who decrypts.** Only the evaluator sessions (S6, S7) and the owner.
+- **The D set is separate**, open, never counted, and uses the same packaging contract and the same automatic recipe path.
 
 ### S1: minimal memory core (chunked storage, compile profile, recipe storage)
 
 | | |
 |---|---|
 | reused | `research_blobs` and the store (`apps/api/src/research-state.ts`, `MAX_BLOB_BYTES = 1_048_576`, CONFIRMED); `readOrRederiveSharedModelOfRun` (`apps/api/src/analysis/solidity/pipeline.ts`); the C3 manifest and remappings (`apps/api/src/acquisition/dependencies.ts`, `dependency-step.ts`); the compile context of `compileTarget` (reproduction); `apps/api/src/engine/tools/foundry.ts`, `solc-select.ts` |
-| new | **Chunked blobs**: a manifest over chunks of 1 MiB or less, addressed by the sha256 of the whole document and re-hashed on read. The USX shared model (1.9 MB) is stored and read by hash, and the APEX child reads it instead of `unavailable`. **Compile profile**: solc version, `via_ir`, optimizer and runs, EVM version, explicit and **implicit** remappings (`forge-std/` → `lib/forge-std/src/`), source and status (`derived` / `verified_by_compile` / `human_asserted`). It is derived from `foundry.toml` and verified by one compile in the sandbox. **Recipe storage**: the `agentsmith-deployment-recipe/1` schema (full plan §4.2), stored by hash, with validation records. **Exact-key recall (the minimal learning hook)**: at the start of a run, a deterministic lookup by (repository, commit, manifest sha256) returns the stored compile profile and the latest `validated` recipe. A returned item is re-hashed on read, used only if its hash and its validation's tool-lock hash match, and its id is recorded in the consumer's step output as `recalled_from`. On a mismatch, or with recall disabled, the item is re-derived. This is **not** the full plan's `recall_memory` stage: there is no lineage, no related protocols and no lessons |
+| new | **Chunked blobs**: a manifest over chunks of 1 MiB or less, addressed by the sha256 of the whole document and re-hashed on read. The USX shared model (1.9 MB) is stored and read by hash, and the APEX child reads it instead of `unavailable`. **Compile profile**: solc version, `via_ir`, optimizer and runs, EVM version, explicit and **implicit** remappings (`forge-std/` → `lib/forge-std/src/`), source and status (`derived` / `verified_by_compile` / `human_asserted`). It is derived from `foundry.toml` and verified by one compile in the sandbox. **Recipe storage**: the `agentsmith-deployment-recipe/1` schema (full plan §4.2), stored by hash, with validation records. **Exact-key recall (the minimal reuse hook; cache correctness, not learning)**: at the start of a run, a deterministic lookup by (repository, commit, manifest sha256) returns the stored compile profile and the latest `validated` recipe. A returned item is re-hashed on read, used only if its hash and its validation's tool-lock hash match, and its id is recorded in the consumer's step output as `recalled_from`. On a mismatch, or with recall disabled, the item is re-derived. This is **not** the full plan's `recall_memory` stage: there is no lineage, no related protocols and no lessons |
 | draft tables (outline) | `research_chunked_blobs (content_sha256 PK, size_bytes, chunk_size, chunk_count)`; `research_chunked_blob_parts (content_sha256, ordinal, chunk_sha256 → research_blobs)`, with `evict_research_blob()` extended to refuse a cited chunk; `compile_profiles (id, snapshot, profile_sha256, body, epistemic, supersedes_id)`; `compile_profile_observations (profile, tool@version, outcome, artifact digests)`; `deployment_recipes (id, snapshot, recipe_schema, body_sha256, provenance, author, status, supersedes_id)`; `deployment_recipe_validations (recipe, compile_profile, tool-run digests, outcome, deployed_addresses_sha256)`. These are the full plan's 0024, part of 0025 (no `dependency_usage`) and 0026 |
 | tests | integration on a disposable DB: a document larger than 1 MiB round-trips by hash, a tampered chunk is refused, and eviction refuses a cited chunk; recall returns the stored profile in a **new process and a new DB session**; a stored item with a tampered body is refused and re-derived; the USX profile is derived, then compiles all 20 in-scope files in the sandbox with the recorded flags; the rollback fingerprint equals the pre-draft catalog; `npm run verify` and the existing tests are unchanged |
 | model and tokens | Opus 5.5, **200–350k** |
@@ -128,25 +131,26 @@ The README was corrected in its own commit, `8313e53`, with erratum **E1**. No o
 | | |
 |---|---|
 | reused | the sandbox (`deploy/tools/sandbox.sh`, `apps/api/src/engine/tools/tool-host/`, `run-tool.ts`); the generated `foundry.toml` restrictions (CONFIRMED, `docs/architecture/c4-tools-image.md` "Foundry specifics"); the stage-4 raw-output recording; the USX snapshot and dependency manifest of `usx-investigation-1` (`dependencies.json`); S1 storage |
-| new | the recipe deriver for USX (§2); a recipe questionnaire for the owner and coordinator; a generated `RecipeDeploy.t.sol` that executes the recipe and checks each contract's deployment (§2.4) |
+| new | the human-assisted recipe deriver for USX (§2); a recipe questionnaire for the owner and coordinator; a generated `RecipeDeploy.t.sol` that executes the recipe and checks each contract's deployment (§2.4); and the **automatic recipe deriver** for packaged protocols (prereg §2.5): code only, from `script/Deploy.sol` and `facts.json`, zero evaluator or LLM input, failure recorded as an outcome; proven on EX01 and used for the D set and the sealed sets |
 | migrations | none beyond S1 |
-| tests | the recipe validates in the sandbox (prereg §3.3 definition) for at least 12 of the 15 contracts; the validation replays deterministically, giving the same deployed-address set hash twice; a recipe with one wrong initializer argument fails its smoke check (a negative control); no network attempt succeeds, checked by the sandbox's existing no-network evidence |
-| model and tokens | Opus 5.5, **250–450k** (including at most two rounds of questions to the owner) |
+| tests | the recipe validates in the sandbox (prereg §3.4 definition) for at least 12 of the 15 contracts; the validation replays deterministically, giving the same deployed-address set hash twice; a recipe with one wrong initializer argument fails its smoke check (a negative control); no network attempt succeeds, checked by the sandbox's existing no-network evidence |
+| model and tokens | Opus 5.5, **250–450k** (including at most two rounds of questions to the owner and the automatic deriver) |
 | gate | **G-D4**: before the first execution of any USX script in the sandbox, the owner approves running a target's own Solidity scripts inside the no-network sandbox (decision D4 of the full plan, limited to USX and the sealed sets). **G2**: the USX deployment result is reported (contracts deployed / 15, with every human-supplied value listed) |
 
 ### S3: Foundry invariant engine v0, multi-contract
 
-Built in two jobs, S3a then S3b, followed by a review.
+Built in two jobs, S3a then S3b, preceded by a **mandatory** template review.
 
 | | |
 |---|---|
-| reused | the oracle and template registration discipline (`apps/api/src/engine/reproduction/registry.ts`: preregistered, versioned, ABI-only, EVM-observable oracles, CONFIRMED); `template-author.ts` (ABI-driven generation), `run-template.ts` (sandboxed forge run, raw outputs), `derive.ts`; `bounded-compute.ts`; `state-roles.ts` (ledger/aggregate roles for derived conservation invariants); the APEX `ShadowCandidate` output (read only) |
-| new, S3a | the invariant registry with **v1 templates** (§3.1), registered and hashed before any run on S1 or S2; the **D set** (2–3 small multi-contract dev protocols with dev seeds, twins and C-QUAL mutants; open, never counted); a handler generator built from the **compiler ABI** plus the recipe's actors and contracts, with every protocol contract a target and cross-contract call paths reachable |
-| new, S3b | the campaign runner (seeded and budgeted, in the sandbox); the controls C-INIT, C-HONEST, C-QUAL, C-DET and C-TWIN; the shrinker; the **minimal reproduction emitter** (a standalone forge test with a paired control); the tier-2 candidate record (§3.4) |
-| draft tables (outline) | `oracle_registrations (id@version, kind, body_sha256, preregistration_commit)`; `invariant_registrations (key, template@version or source, statement, predicate_sha256, binding_sha256, source: template / shared_model / hypothesis / apex, role = hypothesis_until_checked)`; `fuzz_campaigns (recipe, compile_profile, invariant_set_sha256, tool@version, seed, runs, depth, wall budget, outcome per invariant, raw_output_sha256)`; `hypothesis_derivations (child, parent, kind: targeted_by / replays / localises / explains)`; an `analysis_identities` row, `foundry-invariant@0`, family `evm-invariant`, which shares the forge/solc substrate with the template reproducer (disclosed); an evaluator identity row, `vs-evaluator@0` |
-| tests | every template qualified on its C-QUAL mutant (it must fire) and its unmutated fixture (it must hold); D-set seeds found; D-set twins clean; violations reproduced deterministically twice; a cross-contract D seed found whose minimal sequence changes the state of at least 2 protocol contracts; a sandbox wall-time kill recorded as `budget_exhausted`, not as a crash |
-| model and tokens | S3a: Opus 5.5, **300–500k**. S3b: Opus 5.5, **250–450k**. Review of the oracle and control design before S3b runs on anything sealed: Fable 5.2, **60–120k** (ask first) |
-| gate | **G3**: the templates' sha256 values are committed **before** S5; the qualification table is all green; D-set twins have 0 violations. A violation on a D-set twin invokes the stop rule (§7) |
+| reused | the oracle and template registration discipline (`apps/api/src/engine/reproduction/registry.ts`, CONFIRMED); `template-author.ts`, `run-template.ts`, `derive.ts`; `bounded-compute.ts`; `state-roles.ts`; the APEX `ShadowCandidate` output (read only) |
+| before S3a (mandatory, M9) | an **independent template review**: a fresh session with no development role (Fable 5.2 if the owner agrees, otherwise a fresh Opus 5.5 session) reviews the statements of §3.1, the template → class table and the generator-qualification rule, including the review's M9 points (R1 and renounce, D2 and namespaced storage, B3 and in-flight messages, X2 and fees, G1 and contract-held, burned and fee balances, K4). Its findings are applied by dated amendment before construction (prereg §6). Gate **G-TR** |
+| new, S3a | the invariant registry with the reviewed **v1 templates**; the **D set**, widened: ≥ 4 small multi-contract protocols covering all six categories, with ≥ 1 cross-contract and ≥ 1 `cross_code` dev seed, their twins, ≥ 1 wholly safe protocol with its dummy, and the C-QUAL mutants, all packaged by the packaging contract with facts files (open, never counted); a handler generator from the compiler ABI plus the **derived** recipe's actors and honest operations, with test doubles reachable only through their enumerated operations |
+| new, S3b | the campaign runner (budgets in runs and depth, §3.3; deterministic targeted-campaign priority order); the controls C-INIT, C-HONEST (attacker calls removed), C-QUAL (template or generator), C-DET (normalised hashes) and **C-ALLOW** (the cheatcode and test-double allowlist, prereg §2.6); the shrinker; the minimal reproduction emitter; the tier-2 candidate record. **C-TWIN is not in the engine**: only the evaluator harness (S4) runs it |
+| draft tables (outline) | as before: `oracle_registrations`, `invariant_registrations`, `fuzz_campaigns (… seed, runs, depth, outcome, raw_output_sha256)`, `hypothesis_derivations`; identities `foundry-invariant@0` and `vs-evaluator@0` |
+| tests | every template qualified on its C-QUAL mutant and its unmutated fixture; every non-template generator qualified on the D set (fires on ≥ 1 D seed mutant, holds on every D control); D-set seeds found; D-set controls clean; repros deterministic; a cross-contract D seed found whose sequence satisfies prereg M2; a repro using `vm.store` or a direct test-double setter is refused by C-ALLOW; a source with a `forge-config:` annotation is refused; a wall kill is recorded as `wall_killed` after one restart |
+| model and tokens | template review: **60–120k**. S3a: Opus 5.5, **300–500k**. S3b: Opus 5.5, **250–450k**. Optional review of the oracle and controls before anything sealed: Fable 5.2, 60–120k (ask first; outside the planned total) |
+| gate | **G-TR** before S3a. **G3**: the templates' and tables' sha256 committed; the qualification table all green; zero mechanical candidates on the D-set controls (a candidate invokes the stop rule, §7) |
 
 ### S4: minimum integration with the existing engines
 
@@ -164,43 +168,43 @@ Built in two jobs, S3a then S3b, followed by a review.
 | | |
 |---|---|
 | reused | everything above; the `usx-investigation-1` records (for comparison) |
-| new | one supervised USX run: recipe, campaigns with every template that applies, exchange enabled, and all outcomes recorded (`violated`, `held(runs, depth)`, `not_applicable`, `deployment_failed`, `harness_failed`, `budget_exhausted`). Any USX violation is a tier-1 hypothesis for **human** review. It is never a pass criterion, never a submission and never shared outward. Then the **freeze**: the development commit **F** is recorded, along with the template, registry and scorer hashes |
+| new | one supervised USX run: recipe, campaigns with every template that applies, exchange enabled, and all outcomes recorded (`violated`, `held(runs, depth)`, `not_applicable`, `deployment_failed`, `harness_failed`, `budget_exhausted`). Any USX violation is a tier-1 hypothesis for **human** review. It is never a pass criterion, never a submission and never shared outward. Then the **freeze**: the development commit **F** is recorded in `FREEZE.json` (prereg §4.0) with the template, registry, table and scorer hashes, the arms' data-source list, the acquisition-limit comparison, the EX01 proof (arms B and C run on it), and the canary grep and session audit (§13.3) |
 | migrations | none |
-| tests | the USX report: contracts deployed / 15 (threshold at least 12, prereg §3.3); in-scope files executed / 20 (baseline 0/20); the invariants and their outcomes; the noise as judged by a human |
+| tests | the USX report: contracts deployed / 15 (threshold at least 12, prereg §3.4); in-scope files executed / 20 (baseline 0/20); the invariants and their outcomes; the noise as judged by a human |
 | model and tokens | Opus 5.5, **100–200k** |
 | gate | **G5**: the owner sees the USX report and the frozen commit F. If USX reaches fewer than 12 of 15, the owner decides whether the sealed evaluation proceeds; a USX failure does not stop it automatically, since the sealed sets carry their own deployment scripts |
 
-The supervised USX run of S5 is **run 1** of the learning check. The learning check itself (S5L) runs at the frozen commit F, after G5.
+The supervised USX run of S5 is **run 1** of the exact-key reuse check. The check itself (S5L) runs at the frozen commit F, after G5.
 
-### S5L: learning check, a second fresh USX investigation (§5.1; prereg §3.6)
+### S5L: exact-key reuse check, a second fresh USX investigation (§5.1; prereg §3.8)
 
 | | |
 |---|---|
 | reused | run 1's database (a disposable database `DB-L`, kept only until the check ends); the S1 exact-key recall; lead keys and the existing evaluation records |
 | new | nothing in the engine. Two runs and a measurement: **run 2** is a new run, in a new process, with a new DB session on `DB-L`, a new agent session carrying no context from run 1, and recall on. **Run 2c** is the control: the same, but on a fresh database and with recall disabled |
 | migrations | none |
-| tests | the learning thresholds of prereg §3.6, computed from the records by the scorer at F |
+| tests | the thresholds of prereg §3.8 (savings against run 2c only), computed from the records by the scorer at F |
 | model and tokens | Opus 5.5, **80–150k** for both runs and the report. The run-2 agent's tokens are themselves a measured quantity, so the run-2 agent is a separate, fresh session |
-| gate | **G5L**: the learning result is reported to the owner. A failure does not stop the sealed evaluation, but acceptance criterion 4 is then failed |
+| gate | **G5L**: the result is reported to the owner as "exact-key reuse verified" or not; it is never reported as learning. A failure does not stop the sealed evaluation; acceptance criterion 4 is then failed |
 
 ### S6: independent evaluation on S1, controlled by the evaluator
 
 | | |
 |---|---|
-| who | a **fresh evaluator session** with no development role, created after the freeze. It is the only session that decrypts S1. The owner gives it the decryption key **directly**, not through the coordinator or any development agent |
-| procedure | prereg §4. In outline: the evaluator verifies the commitment hash, decrypts into its own working directory (not the development worktree), and runs every arm of §5 (baseline `88031fc` and F) through the scripted pipeline. It judges tier-2 candidates **blind** to the answer key, then opens the key and scores with the scorer at F. It never modifies engine code, writes the results with all their hashes, and deletes the plaintext |
-| what goes back | only **aggregate** results reach the coordinator and the development side: counts per category, per arm and per set. Per-case details (ids, contracts, sequences) go to the owner only |
-| model and tokens | Opus 5.5, **120–250k** (the compute, mostly campaigns, is not tokens) |
-| gate | **G6**: the owner reads the S1 results against the frozen thresholds. On a failure, the stop rule applies (§7) |
+| who | in the isolated environment (§13): a **fresh evaluator session**, a separate **judge session** and, only if any false-positive candidate exists, a separate **adjudicator session**, all without a development role or outbound tools. The owner gives the S1 key **directly** to the evaluator |
+| procedure | prereg §4.2: verify; decrypt; **re-validate every reference exploit** with the committed validator and apply the frozen exclusion rule; re-blind the ids; run arms B, E_e, X, C and then the placebo P on every instance in isolation; blind judgement of every candidate (one re-blinded packet at a time); then C-TWIN by the harness; adjudication; open the key and score strictly; hand-check (removal only); write the results; destroy the plaintext |
+| what goes back | only aggregates, through the owner. Per-case details stay encrypted to the owner |
+| model and tokens | Opus 5.5, **110–240k** in total (per-arm breakdown in §6); campaign compute is machine time, not tokens |
+| gate | **G6**: the owner applies rows 1–5 of the decision table (prereg §3.10). S2 is decrypted only at row 5 |
 
 ### S7: final independent evaluation on S2 (used once)
 
 | | |
 |---|---|
-| who | a **new** evaluator session; it is the only session that decrypts S2, once |
-| procedure | the same evaluator procedure, on S2, with commit F unchanged. It decides the "+30 points" criterion (prereg §3.5) and the S2 half of the combination criterion |
-| model and tokens | Opus 5.5, **100–200k** |
-| gate | **G7**: the owner's verdict on the slice against all four acceptance criteria (§0; prereg §3.7). The verdict approves nothing beyond the slice (§9) |
+| who | new evaluator, judge and adjudicator sessions in the isolated environment; the only decryption of S2 |
+| procedure | the same, on S2, with F unchanged, only if G6 reached row 5 |
+| model and tokens | Opus 5.5, **120–250k** |
+| gate | **G7**: the verdict by rows 6–12 of the decision table. It approves nothing beyond the slice (§9) |
 
 ---
 
@@ -224,7 +228,7 @@ listed in `apex-shadow.json`, are:
 bridge or gateway mock it provides. These doubles are taken from the target's own dependencies and tests wherever possible. Where one
 is written by us, it is labelled `test_double/authored` in the recipe.
 
-**Counting rule.** A contract counts only if it has bytecode at **its own** address (prereg §3.3). If TreasuryStorage is abstract, the
+**Counting rule.** A contract counts only if it has bytecode at **its own** address (prereg §3.4). If TreasuryStorage is abstract, the
 most that can deploy is 14 of 15. The threshold of at least 12 is unchanged; the denominator is **not** adjusted after the fact.
 
 ### 2.2 How the human-assisted recipe is captured (PROPOSED)
@@ -248,7 +252,7 @@ most that can deploy is 14 of 15. The threshold of at least 12 is unchanged; the
    - the role grants (`hasRole`);
    - the diamond's selector → facet table;
    - the OFT peers;
-   - the per-contract smoke checks (prereg §3.3).
+   - the per-contract smoke checks (prereg §3.4).
 5. **Status.** The recipe becomes `validated` only through that recorded run. Human corrections create a new version with
    `supersedes_id`, and nothing is overwritten.
 
@@ -267,7 +271,7 @@ The sandbox's controls are CONFIRMED in `deploy/tools/sandbox.sh` and `docs/arch
 | memory 4 GiB and pids 256 (cgroup), `RLIMIT_CPU` 1,200 s, disk 2 GiB tmpfs, `RLIMIT_FSIZE` 1 GiB, 1,024 open files, wall-time group kill | the recipe validation runs well inside the defaults. Campaigns may need a CPU-seconds limit above 1,200 s: that is a per-run parameter of `sandbox.sh` (`<cpu-seconds>`), chosen within the prereg's campaign budget, never removed |
 | non-Solidity tooling | USX's TypeScript and npm tooling (`viem`, `axios`, …; CONFIRMED unfetched, `usx-investigation-1` §1) is **never executed**. Anything it would compute is read as text and entered as a recipe literal |
 
-### 2.4 "Deployed" (definition, from prereg §3.3)
+### 2.4 "Deployed" (definition, from prereg §3.4)
 
 A contract counts as **deployed and initialised** only when all four hold in one recorded validation run:
 1. it has bytecode at its address (`extcodesize > 0`, `extcodehash` recorded);
@@ -279,92 +283,92 @@ A contract counts as **deployed and initialised** only when all four hold in one
 
 ## 3. Invariant engine v0
 
-### 3.1 Invariant sources (PROPOSED)
+### 3.1 Invariant sources (PROPOSED; subject to the mandatory template review at G-TR)
 
 All invariants enter one registry, are hashed and registered before the campaign that uses them, and carry their source. An invariant
 is a **hypothesis about intended behaviour** until a violation passes the tier-2 procedure.
 
-**(a) Templates per protocol type, v1.** These are frozen at G3, before any sealed run. Each template's statement reads only
-EVM-observable state: getters, balances and handler ghost ledgers. No template reads a parser fact, following the `registry.ts` rule.
+**(a) Templates per protocol type, v1 (corrected for review M9).** Frozen at G3. Each statement reads only EVM-observable state
+(getters, balances, logs and handler ghost ledgers), never a parser fact. Recipe-dependent parts use **only** the derived recipe and the
+facts file (prereg §2.5).
 
 | type | template keys and statements |
 |---|---|
-| ERC4626 vault | `V1` `totalAssets()` ≥ `convertToAssets(totalSupply())` − ε (ε is preregistered rounding, in wei per share); `V2` the preview functions equal the executed result (`previewDeposit`/`previewMint`/`previewWithdraw`/`previewRedeem`), within their documented rounding direction; `V3` no single transaction moves the share price by more than a preregistered bound, unless an authorised reward or loss call (named in the recipe) made the move (covers donation and first-depositor inflation); `V4` a depositor who deposits and immediately redeems gets back at most what they deposited |
-| staking / rewards | `K1` cumulative rewards paid ≤ cumulative rewards funded; `K2` Σ pending rewards ≤ reward token balance held for rewards; `K3` total staked equals the staking token balance attributed to stakers (ghost ledger); `K4` no actor's claim exceeds its time-weighted entitlement as computed by the ghost ledger |
-| diamond treasury | `D1` every registered selector maps to exactly one facet, and the selector table changes only through an authorised cut; `D2` a facet call writes only its own storage region (checked as: the facet's region root slot and the known protocol-variable slots are unchanged by calls to other facets; layout-free beyond those slots); `D3` the treasury's book balance equals the assets held plus what is recorded as allocated to asset managers; `D4` only the governance role moves treasury assets out |
-| OFT / bridge (local mock endpoints) | `B1` Σ minted on the remote chain ≤ Σ locked or burned on the home chain, after every delivered message; `B2` no mint happens without a delivered message from a configured peer; `B3` total supply across both chains is conserved, excluding preregistered fees; `B4` only the owner/delegate changes peers or endpoint configuration |
-| roles and initialisation | `R1` a role's membership changes only through a call made by that role's admin; `R2` every initializer runs exactly once; an implementation behind a proxy cannot be initialised directly; `R3` no non-privileged actor makes a privileged-state-changing call succeed (the privileged setters are listed by the recipe's role table); `R4` an upgrade, if any, happens only through the authorised role |
-| generic accounting | `G1` Σ balances = `totalSupply()` for each protocol token; `G2` no actor ends with more value than it deposited plus its recorded entitlement (ghost ledger); `G3` no value is created by honest calls alone (controlled by C-HONEST) |
-| cross-contract | `X1` each relation the recipe records between contracts holds after every call, for example StakedUSX's backing equals what the treasury reports as distributed, and USX supply equals the supply the treasury records as minted; `X2` a value-moving call between two protocol contracts leaves the two contracts' books equal, so that A's decrease equals B's increase |
+| ERC4626 vault | `V1` `totalAssets()` ≥ `convertToAssets(totalSupply())` − ε (ε preregistered rounding); `V2` previews equal executed results within their documented rounding direction; `V3` no single transaction moves the share price by more than a preregistered bound unless the call is an honest operation of kind `report_gain`, `report_loss` or `fund_rewards` in the facts file; `V4` a depositor who deposits and immediately redeems gets back at most the deposit |
+| staking / rewards | `K1` cumulative rewards paid ≤ cumulative rewards funded (ghost ledger of `fund_rewards` operations); `K2` Σ pending rewards ≤ the reward-token balance held by the rewards account; `K3` total staked equals the staking-token balance attributed to stakers (ghost ledger). **K4 is withdrawn from v1**: a single time-weighted formula does not fit the different reward models |
+| diamond treasury | `D1` every registered selector maps to exactly one facet, and the table changes only through an authorised cut; `D2` a call routed to one facet changes no slot inside another facet's storage namespace, where namespaces are the ERC-7201 or diamond-storage roots that code at F derives from the compiled storage layout and the position constants; where no namespace is derivable, D2 is `not_applicable`; `D3` the treasury's book balance equals assets held plus amounts recorded as allocated; `D4` only the governance role moves treasury assets out |
+| OFT / bridge | `B1` Σ minted on the remote chain ≤ Σ locked or burned on the home chain, after every delivery; `B2` no mint without a delivered message from a configured peer; `B3` home circulating supply + remote supply + **in-flight** amounts (sent, not yet delivered, from the endpoint ghost ledger) − fees observed at fee recipients = the initial supply; `B4` only the owner or delegate changes peers or endpoint configuration |
+| roles and initialisation | `R1` a role's membership changes only through a call by that role's admin, **or by a member renouncing its own role**; `R2` every initializer runs once; an implementation behind a proxy cannot be initialised directly; `R3` no unprivileged actor makes a privileged-state-changing call succeed (privileged setters from the role table); `R4` upgrades only through the authorised role |
+| generic accounting | `G1` for each protocol token, Σ balances over **every holder seen in `Transfer` logs** (contract accounts and fee recipients included; `address(0)` excluded, so burns reduce both sides) = `totalSupply()`; `G2` no unprivileged actor ends with more value than deposited plus recorded entitlement (ghost ledger); `G3` no value is created by honest calls alone |
+| cross-contract | `X1` relations that code at F derives between contracts (shared-model aggregate/ledger pairs spanning two accounts, and the facts file's token flows); **no human-written relations on sealed sets** (USX may have them; USX never counts); `X2` a value-moving call between two protocol accounts leaves their books consistent: A's decrease equals B's increase **plus amounts credited to fee recipients or third parties in the same call** |
 
-**(b) Derived from the shared model.** For every pair of state variables that `state-roles.ts` labels `aggregate` and `ledger`, the
-conservation statement `aggregate == Σ ledger[a]` is registered over the actors the handlers use. The parameters are fixed at
-registration. The parked detector's gates are **not** re-tuned (full plan §8.3). Source `shared_model`.
+**(b) Derived from the shared model.** For each `aggregate`/`ledger` pair of `state-roles.ts`, `aggregate == Σ ledger[a]` over the
+handler actors, with **every holder seen** included as in G1. Source `shared_model`.
 
-**(c) Hypotheses from the other engines turned into invariants or tests.** This is the frozen mapping table of §4.1 (source
-`hypothesis`, with `targeted_by` set to the parent hypothesis). An APEX `ShadowCandidate` (one-way or relation) is registered as source
-`apex`, **measurement-only** on the APEX side. If it is violated on bytecode, the violation is the invariant engine's evidence, never
-APEX's.
+**(c) From the other engines.** The frozen mapping table of §4.1 (source `hypothesis`) and APEX `ShadowCandidate` relations (source
+`apex`, measurement-only on the APEX side).
+
+**C-QUAL for non-template invariants (M9).** A non-template invariant reaches tier 2 only if its **generator** (shared-model
+conservation, W2 relation, APEX relation) was qualified at G3 on the D set: it fired on ≥ 1 D-set seed mutant and held on every D-set
+control. An unqualified generator's violations stay tier 1.
 
 ### 3.2 Multi-contract world (PROPOSED; this is central)
 
-- **Deployment.** The world is deployed from the validated recipe: all protocol contracts, both mock chains for OFT, and the actors
-  (`deployer`, `admin`/`governance`, three users, `attacker`, `keeper`).
-- **Targets.** Every protocol contract is a campaign target (`targetContract`); handlers wrap each external function of the ABI with
-  bounded inputs; a **handler per actor** selects the actor (`vm.prank`).
-- **Cross-contract calls.** Calls happen naturally: the protocol's own code calls across, and the sequences interleave calls to
-  different contracts. A cross-chain handler delivers pending mock-endpoint messages, so delivery order is fuzzed.
-- **Targeted campaigns.** A targeted campaign (one derived from a hypothesis) weights the selectors of the hypothesis's function and
-  its callers (`targetSelector`) but keeps every contract callable.
-- **Ghost ledgers.** These live in the handlers and record deposits, entitlements, funded rewards and messages sent and delivered.
+- **Deployment.** From the validated recipe derived by code (sealed sets, D set, EX01) or the human-assisted recipe (USX only): all
+  protocol accounts, both mock chains for OFT, and the actors of prereg §2.6.
+- **Targets.** Every protocol account is a campaign target; handlers wrap each external function with bounded inputs; one handler per
+  actor. Honest actors and privileged actors call only facts-file honest operations; the attacker calls anything; test doubles are
+  reached only through their enumerated operations.
+- **Cross-contract calls** happen through the protocol's own code and interleaved sequences; a cross-chain handler delivers pending
+  mock-endpoint messages, so delivery order is fuzzed.
+- **Targeted campaigns** weight the hypothesis's function and its callers but keep every account callable.
+- **Ghost ledgers** record deposits, entitlements, funded rewards, messages sent, delivered and in flight, and fee credits.
 
-### 3.3 Campaign budgets (PROPOSED, frozen with the prereg)
+### 3.3 Campaign budgets (in runs and depth only; M10)
 
-| campaign | settings | wall-time cap (sandbox) |
+| campaign | settings (the budget) | wall cap (a safety margin only) |
 |---|---|---|
-| **broad**: all applicable templates and derived invariants on one protocol | `runs = 256`, `depth = 100`, `fail_on_revert = false`; seeds `1`, `2`, `3` (three campaigns) | 10 min per seed |
-| **targeted**: one per hypothesis-derived candidate | `runs = 128`, `depth = 50`, seed `1` | 3 min |
-| **replay / shrink** of one violation | forge shrinking, then 1-minimisation by removing calls | 5 min |
-| per sealed protocol, total | | 45 min |
-| per sealed set, total (all arms of §5) | | 12 h compute, 2 CPUs, 4 GiB |
+| **broad**, per instance and execution arm | all applicable templates and qualified derived invariants; `runs = 512`, `depth = 128`, `fail_on_revert = false`; seeds 1, 2, 3 | 60 min per campaign |
+| **targeted**, one per hypothesis-derived candidate | `runs = 256`, `depth = 64`, seed 1; **at most 16 per instance per arm**, taken in a deterministic priority order: APEX, Slither, Weirdness, structural, then by lead key | 30 min |
+| **placebo** (arm P) | exactly `k_C(p)` extra campaigns at the targeted settings (prereg §3.5) | 30 min |
+| **shrink and minimise** | forge shrinking with `shrink_run_limit = 5000`, then removal of one call at a time to a fixpoint | 30 min |
 
-The sandbox's `RLIMIT_CPU` for campaign runs is set to the wall-time cap × 2 CPUs. Running out of budget is the recorded outcome
-`budget_exhausted`, never a pass or a failure of the invariant. A held invariant is recorded as `held(runs, depth, seed)` and never as
-"safe". The budgets are ASSUMPTIONS until S3 measures the D set. If the D set shows they are too small, they may be changed **before**
-G3 by a dated amendment. After G3 they are frozen.
+- **No wall-clock budget.** Results depend only on runs, depth and seeds. A wall cap is a safety margin: a killed campaign is restarted
+  once in a fresh sandbox with the same seed; a second kill is the outcome `wall_killed` (no violation recorded), counted and reported
+  per arm. If more than 5% of an arm's campaigns on a set are `wall_killed`, the set's report carries the flag `compute_limited`. No gate
+  changes.
+- **Arithmetic (ASSUMPTION: about 1,000 calls per second per campaign; measured on the D set in S3).** Broad: 3 × 512 × 128 ≈ 197k
+  calls ≈ 3.3 min per instance and arm. Targeted: ≤ 16 × 256 × 64 ≈ 262k calls ≈ 4.4 min. So per instance: X ≈ 3.3 min, C ≈ 7.7
+  min, P ≈ 7.7 min, plus shrink, C-DET and C-TWIN replays. With the code-reading arms (B and four E_e, assumed 2–5 min each per
+  instance), one S2 evaluation (≥ 28 instances) is about **15–23 machine hours** on 2 CPUs and 4 GiB, and S1 (≥ 24 instances) about
+  **13–20 hours** (§6). This is machine time, not tokens. If the D set shows lower throughput, wall time grows; runs and depth may be lowered
+  only before G3 by dated amendment.
+- **Evaluator crash rule:** prereg §4.2 step 5.
+- The sandbox `RLIMIT_CPU` for a campaign is its wall cap × 2 CPUs. A held invariant is `held(runs, depth, seed)`, never "safe".
 
 ### 3.4 Oracle, controls and the path to a tier-2 candidate
 
-**Oracle.** The oracle is the registered invariant's assertion, evaluated on EVM-observable state after each call. Its key, version
-and `predicate_sha256` are recorded.
+**Oracle.** The registered invariant's assertion on EVM-observable state after each call; key, version and `predicate_sha256` recorded.
 
-**Controls** (all must pass for tier 2):
+**Controls run by the engine** (all must pass for a mechanical candidate, prereg §3.1 items 1–4):
 
 | control | rule | if it fails |
 |---|---|---|
-| C-INIT | the invariant holds right after deployment, before any call | `harness_failed`: the recipe or invariant is wrong; never a finding |
-| C-QUAL | the template fires on its preregistered mutant fixture and holds on the unmutated fixture | the template is not qualified; its violations cannot reach tier 2 |
-| C-HONEST | the same campaign restricted to honest actors and honest handlers, with no attacker or admin-misuse handlers. For the minimal repro: the paired **control test**, which is the same setup with the attacker's calls removed or replaced by honest equivalents, must hold | the invariant is broken by honest use: `honest_violation`, routed to human review as a likely wrong invariant; not tier 2 |
-| C-DET | the minimal repro test reproduces the violation twice, in two fresh sandboxes, with identical forge output hashes | non-deterministic: not tier 2 |
-| C-TWIN (sealed sets) | the minimal repro test, run unchanged against the protocol's **safe twin**, does not show the violation | the violation is not specific to the defect: a false-positive candidate, recorded and scored as prereg §3 says |
+| C-INIT | the invariant holds right after deployment | `harness_failed`; never a finding |
+| C-QUAL | the template is qualified, or the generator is (§3.1) | stays tier 1 |
+| C-HONEST | campaign: honest actors only; repro: the control test with **every attacker call removed** holds | `honest_violation`, human review; not tier 2 |
+| C-DET | two fresh sandboxes, identical **normalised** output hashes (prereg §3.1 item 4) | not tier 2 |
+| C-ALLOW | the repro uses only allowlisted cheatcodes and enumerated test-double operations (prereg §2.6) | `allowlist_violation`; not a candidate |
 
-**From violation to tier-2 candidate:**
-1. **Violation.** The campaign reports a counterexample sequence.
-2. **Shrink.** The sequence is shrunk, then 1-minimised: no single call can be removed while keeping the violation.
-3. **Emit.** The engine emits `Repro_<invariant>_<n>.t.sol`, a standalone test with the recipe's `setUp`, the minimal call sequence and
-   the assertion, plus its control test. No fuzzing is involved.
-4. **Checks.** C-INIT, C-QUAL, C-HONEST and C-DET are run, and C-TWIN where a twin exists.
-5. **Record.** If all pass, the engine writes a tier-1 hypothesis with execution evidence and the status **tier-2 candidate**. The
-   record holds the repro, the control, the raw forge outputs and all the hashes of prereg §5.
-6. **Tier 2.** The hypothesis becomes tier 2 **only** when the independent evaluator (prereg §4), working blind to the answer key,
-   re-runs the repro and the control at the frozen commit and confirms all of the following:
-   - the steps above;
-   - the asserted property is a property the protocol is meant to have, judged from the template statement and the protocol's own
-     interface and documentation;
-   - the evaluator's evaluation row is written by its own identity, and the self-evaluation trigger refuses an engine evaluating
-     itself (CONFIRMED trigger, 0016).
+**Run only by the evaluator harness, never by an engine:** the blind judgement (item 5), then **C-TWIN** (item 6) against the partner
+from `pairs.json`. Engines never receive pairings. A C-TWIN failure is a **false positive** (prereg §3.6).
 
-Tier 3 (submission) stays owner-only and does not arise in the slice.
+**From violation to candidate:** violation → shrink and 1-minimise → emit `Repro_<invariant>_<n>.t.sol` and its control → C-INIT,
+C-QUAL, C-HONEST, C-DET, C-ALLOW → record a tier-1 hypothesis with execution evidence, status **mechanical candidate**, with every hash
+of prereg §5. It becomes tier 2 only through the evaluator's procedure (prereg §4.2); the self-evaluation trigger (0016, CONFIRMED)
+refuses an engine evaluating itself.
+
+Tier 3 stays owner-only and does not arise in the slice.
 
 ---
 
@@ -435,38 +439,41 @@ There is exactly one exchange round in each direction (PROPOSED: this bounds cos
 
 The exact definitions, including the matching rule, are in prereg §3. This section names the sets and how they are produced.
 
-**Arms** (each run on the same sealed set, by the evaluator, from the frozen commits):
+**Arms** (each run on every instance of the sealed set, in isolation, by the evaluator, from the frozen commits; prereg §3.5):
 
 | arm | engines | commit |
 |---|---|---|
 | `B` baseline | structural + Slither + APEX shadow + Weirdness + stage-4 template reproduction on their leads, as at the baseline | `88031fc` |
 | `E_e`, solo, for e ∈ {structural, slither, apex, weirdness} | engine e alone, plus stage-4 template reproduction on e's leads | F |
-| `X`, execution alone | invariant engine with templates and shared-model invariants only; **no** hypothesis-derived invariants; linker off | F |
+| `X`, execution alone | invariant engine with templates and qualified shared-model invariants only; **no** hypothesis-derived invariants; linker off | F |
 | `C`, combined | every engine, with both exchange directions of §4 | F |
+| `P`, placebo (budget-matched) | arm X plus, on each instance, as many extra campaigns as arm C ran targeted campaigns there, with the same runs and depth, aimed at randomly drawn functions (deterministic PRNG); run after C | F |
 
-**Units.** The unit is a **seed**, an entry of the sealed answer key. The unit for false positives is a **tier-2 claim**.
-Hypotheses are identified by lead key (scheme 2). Links between engines are recorded as `hypothesis_derivations` rows.
+**Units.** The unit is a **seed**. The unit for false positives is a deduplicated **mechanical candidate** (prereg §3.6).
+Hypotheses are identified by lead key (scheme 2); links are `hypothesis_derivations` rows.
 
-**The recorded sets** (per sealed set, per category, and cross-contract versus not):
+**The recorded sets** (per sealed set, per category, and cross-contract versus not; all matches strict):
 
 | set | definition |
 |---|---|
-| `L_e`, localised by code-reading engine e independently | seeds for which arm `E_e` produced a tier-1 hypothesis that **localises** the seed (prereg §3.2, rule L) |
-| `T_e`, reproduced from engine e independently | seeds matched at tier 2 in arm `E_e`, via template reproduction of e's leads |
-| `T_X`, found by execution independently | seeds matched at tier 2 in arm `X` |
-| `T_C`, found by the combined system | seeds matched at tier 2 in arm `C` |
-| **`Δ`, the combination effect** | `T_C \ (T_X ∪ ⋃_e T_e)`: seeds that no single arm matched at tier 2 |
-| `Δ_confirm` ⊆ Δ | a hypothesis from engine e became a tier-2 match only via execution: the matching record has a `targeted_by` or `replays` chain to e's hypothesis (for example a Slither or APEX hypothesis confirmed on bytecode) |
-| `Δ_localise` ⊆ Δ | arm X's record for the seed was **partial** (the contracts were right, but not the function or mechanism; prereg §3.2) and arm C's record is a full match through a `localises` or `explains` link from engine e |
-| `Δ_unattributed` = Δ \ (Δ_confirm ∪ Δ_localise) | no recorded chain. This is **not credited** to the combination, and each case is explained in the report |
-| `Lost` = (T_X ∪ ⋃_e T_e) \ T_C | interference: seeds a single arm matched but the combined arm did not. Reported, and investigated if non-empty |
+| `L_e` | seeds for which arm `E_e` produced a tier-1 hypothesis that **localises** the seed (prereg §3.3, rule L) |
+| `T_e`, `T_X`, `T_C`, `T_P`, `T_B` | seeds strictly matched at tier 2 in the arm |
+| `NP_B` | seeds the baseline did **not even point at** (prereg §3.3) |
+| **`Δ`, the combination effect** | `T_C \ (T_X ∪ T_P ∪ ⋃_e T_e)`: seeds that no single arm and not the placebo matched |
+| `Δ_confirm` ⊆ Δ | the matching record has a `targeted_by` or `replays` chain to engine e's hypothesis |
+| `Δ_localise` ⊆ Δ | arm X's record for the seed was **partial**, and arm C's strict match comes through a `localises` or `explains` link from engine e |
+| `Δ_unattributed` = Δ \ (Δ_confirm ∪ Δ_localise) | not credited; each case explained |
+| `Lost` = (T_X ∪ ⋃_e T_e) \ T_C | interference; reported, investigated if non-empty |
+
+A3 requires `|Δ_confirm ∪ Δ_localise|` ≥ 2 **pooled** over S1 and S2 (prereg §3.9).
 
 The scorer prints every set with its counts and seed ids (the ids go to the owner only), per category, together with the lead keys and
 derivation rows behind each element.
 
-### 5.1 The learning check (owner requirement; exact thresholds in prereg §3.6)
+### 5.1 The exact-key reuse check (owner requirement; exact thresholds in prereg §3.8)
 
-**What it shows.** What one investigation learned is recovered and reused by the next one automatically. The check uses only the
+**What it shows.** That what one investigation stored is recovered by exact key and reused correctly by the next one: cache
+correctness, **not** learning, and not learning from retrieval. Savings are compared against the recall-off run 2c only. The check uses only the
 approved minimal memory (chunked storage, the compile profile and the deployment recipe) and what the hypothesis and evidence exchange
 already records (hypotheses with lead keys, evaluations, campaign outcomes).
 
@@ -499,48 +506,74 @@ USX also has a single pinned commit, so carrying memory across a code change is 
 
 ---
 
-## 6. Costs
+## 6. Costs (planning estimate; accepted conditionally by the owner; not permission to spend)
 
-| step | model | agent tokens |
-|---|---|---|
-| S0 preregistration, freeze and controls | Opus 5.5 | 50–100k |
-| S0 S1 author (separate session) | Opus 5.5 | 200–350k |
-| S0 S2 author (separate session) | Opus 5.5 | 150–300k |
-| S0 review of the prereg (optional) | Fable 5.2, ask first | 60–120k |
-| S1 memory core | Opus 5.5 | 200–350k |
-| S2 USX recipe | Opus 5.5 | 250–450k |
-| S3a registry, templates, D set | Opus 5.5 | 300–500k |
-| S3b campaigns, controls, repro | Opus 5.5 | 250–450k |
-| S3 review of the oracle and controls (optional) | Fable 5.2, ask first | 60–120k |
-| S4 integration and scorer | Opus 5.5 | 200–350k |
-| S5 USX supervised run and freeze | Opus 5.5 | 100–200k |
-| S5L learning check (runs 2 and 2c) | Opus 5.5 | 80–150k |
-| S6 evaluation of S1 | Opus 5.5 | 120–250k |
-| S7 evaluation of S2 | Opus 5.5 | 100–200k |
-| **total** | | **2.12M–3.89M** (of which the optional Fable reviews are 0.12M–0.24M) |
+**By step and activity** (agent tokens):
 
-This is about 58% of the full plan's 3.6M–6.6M, and it is a decision point: the remaining milestones are built only after a pass.
+| step | activity | model | agent tokens |
+|---|---|---|---|
+| S0 | preregistration, freeze, author kit, validator, packaging contract, EX01 | Opus 5.5 | 100–180k |
+| S0 | isolation checks and audits (G-ISO, G-SEAL, G5) | Opus 5.5 | 20–40k |
+| S0 | **authoring S1** (≥ 24 instances; ≤ 3 sessions, isolated) | Opus 5.5 | 350–550k |
+| S0 | **authoring S2** (≥ 28 instances; ≤ 3 sessions, isolated) | Opus 5.5 | 400–650k |
+| S0 | **validation** at sealing, both sets (validator runs and fix loops) | Opus 5.5 | 60–120k |
+| S3a | **mandatory template review** | Fable 5.2 (ask) or fresh Opus 5.5 | 60–120k |
+| S1 | build: memory core | Opus 5.5 | 200–350k |
+| S2 | build: USX recipe (human-assisted) and the automatic recipe deriver | Opus 5.5 | 250–450k |
+| S3a | build: registry, templates, widened D set | Opus 5.5 | 300–500k |
+| S3b | build: campaigns, controls (C-ALLOW), repro | Opus 5.5 | 250–450k |
+| S4 | build: integration, scorer, evaluator harness (re-blinding, C-TWIN, placebo, data-source check) | Opus 5.5 | 200–350k |
+| S5 | **USX run** and freeze | Opus 5.5 | 100–200k |
+| S5L | **exact-key reuse check** (runs 2 and 2c) | Opus 5.5 | 80–150k |
+| S6 | evaluation of S1 | Opus 5.5 | 110–240k |
+| S7 | evaluation of S2 | Opus 5.5 | 120–250k |
+| | **total** | | **2.60M–4.60M** |
 
-**Other costs.**
-- **API spend:** $0. No Claude API call is made, and the existing $25 per month, $1 per day and $0.50 per workflow caps are unchanged
-  (CONFIRMED, `db/migrations/0002_initial_ai_budget.sql`).
-- **Compute:** local CPU only. The campaign budgets are in §3.3.
-- **Paid services:** none.
-- **Pacing:** one heavy agent at a time (stored user preference).
+Summed by activity: authoring 0.75–1.20M; validation 0.06–0.12M; reviews 0.06–0.12M; build steps S1–S4 1.20–2.10M; S0 infrastructure
+and isolation 0.12–0.22M; the USX run 0.10–0.20M; the reuse check 0.08–0.15M; evaluation 0.23–0.49M. **Not included** (each needs the
+owner's yes, and would raise the total to at most 4.84M): an optional Fable re-review of revision 2 (60–120k) and the optional oracle and
+controls review (60–120k).
+
+**By evaluation arm** (agent tokens of the evaluator, judge and adjudicator sessions; campaign compute is machine time):
+
+| part | S6 (S1) | S7 (S2) | machine time, S1 / S2 (ASSUMPTION, §3.3) |
+|---|---|---|---|
+| verify, decrypt, re-validate, re-blind | 15–30k | 15–30k | 1–2 h / 1–2 h |
+| arm B | 10–20k | 10–20k | 1–2 h / 1–2.5 h |
+| solo arms E_e (4 together) | 20–36k | 20–40k | 3–7 h / 4–8 h |
+| arm X | 10–20k | 12–22k | 1.3 h / 1.5 h |
+| arm C | 15–30k | 18–32k | 3–3.5 h / 3.5–4 h |
+| arm P (placebo) | 10–20k | 12–22k | 3–3.5 h / 3.5–4 h |
+| blind judge session and C-TWIN | 20–40k | 22–44k | 1 h / 1 h |
+| adjudicator session (only if needed) | 0–15k | 0–15k | — |
+| scoring, hand-check, report | 10–29k | 11–25k | — |
+| **total** | **110–240k** | **120–250k** | **≈ 13–20 h / 15–23 h** |
+
+**Budget protections (unchanged and binding).**
+- **AI API:** $25 per month, $1 per day, $0.50 per workflow (CONFIRMED, `db/migrations/0002_initial_ai_budget.sql`); the slice plans
+  **$0** of API spend; the evaluator asserts that the budget ledger is unchanged before and after each evaluation.
+- **No paid services** (see change log conflict K2 about the isolated environment).
+- **Per-step ceilings.** Each step stops at the upper bound of its row and reports to the owner instead of continuing. A step that
+  reaches its ceiling does not continue without the owner's explicit yes.
+- **Cumulative ceiling.** Before each step the coordinator reports the cumulative measured tokens; if the next step's upper bound would
+  take the total above 4.60M, it stops and reports.
+- **Compute:** local CPU only; one heavy agent at a time (stored user preference).
+
+This remains a decision point: the full plan's remaining milestones are built only after a pass.
 
 ---
 
 ## 7. The stop rule
 
-**STOP and investigate. Do not expand the architecture.** The rule applies if either condition holds:
-1. **No genuine seeded cross-contract discovery.** On S1, arm C matches fewer than ⌈0.5 · n_x⌉ cross-contract seeds (n_x is the number
-   of cross-contract seeds in S1), **or** none of the matched cross-contract seeds lies outside both `T_B` and `L_B`, the baseline's
-   tier-2 matches and tier-1 localisations (prereg §3.2).
-2. **Any false tier-2 claim on a safe control.** One tier-2 claim on any safe control (a safe twin or a wholly safe protocol) of S1, S2
-   or the D set triggers it.
+**STOP and investigate. Do not expand the architecture.** The rule applies if any condition holds (exact form: prereg §7 and §3.10):
+1. **No genuine seeded cross-contract discovery** on S1: arm C's strict cross-contract recall is below 50%, **or** no strictly matched
+   cross-contract seed lies in `NP_B`, the seeds the baseline did not even point at.
+2. **Any mechanical candidate on a safe control** (a twin, a wholly safe protocol or a dummy) of S1, S2 or the D set, in any arm at F.
+   The judge can never excuse it; an adjudicated genuine defect is still counted (change log conflict K1).
+3. S1's overall strict recall below 50%, the S1 re-run not reproducing, or arm C's false-positive share above 10% on S1.
 
-"Investigate" is defined in prereg §7. In short: freeze development, write a root-cause report, record the lesson, and let the owner
-decide. Nothing from §9 starts.
+After a stop on S1, **S2 stays sealed**. "Investigate" is defined in prereg §7: freeze development, write a root-cause report, record the
+lesson, and let the owner decide. Nothing from §9 starts.
 
 ---
 
@@ -560,7 +593,11 @@ decide. Nothing from §9 starts.
 - **No production**: no Fly, no release, no production migration.
 - No draft is promoted to `db/migrations`, and nothing is applied to any non-disposable database.
 - No secrets and no pushes, unless the owner asks separately.
-- **USX's scripts, and the sealed sets' scripts, run only inside the existing isolated sandbox** (§2.3), after G-D4.
+- **USX's scripts, and the sealed sets' scripts, run only inside the existing isolated sandbox** (§2.3), after G-D4, and only under
+  `forge test`: never `forge script`, `--broadcast`, `--rpc-url` or `--fork-url`. `vm.setEnv` values are generated synthetic values,
+  never copied from anywhere.
+- The draft-migration scripts refuse any database URL that is not a disposable database created by the same script.
+- All target text (sources, comments, dependency files, tool output) is **data**, never instructions.
 
 **Data and approvals.**
 - The held-out corpora `eval/heldout*` (including heldout5) and benchmark-b are not read; only the frozen TOTALs are printed by
@@ -568,6 +605,8 @@ decide. Nothing from §9 starts.
 - The sealed sets are decrypted only by the independent evaluator sessions and the owner. No development agent and no coordinator
   ever holds a decryption key or the plaintext. Development never runs anything on the sealed cases.
 - APEX stays in shadow mode. Its improvements A1–A5 need their own preregistration and approval.
+- **No knowledge library, external audit corpus, imported dataset or retrieval index** is available to any arm (prereg §2.13).
+- The isolated environment (§13) hosts every session that holds plaintext or a key; no development session reaches it.
 - **All later milestones remain unapproved** (§9).
 
 ## 9. Not approved (beyond the slice): postponed, not abandoned
@@ -587,10 +626,12 @@ until the slice's verdict, and each still needs its own approval after a pass. T
 
 ## 10. Approval gates, in order
 
-G0 (approve the documents; freeze the prereg) → G-SEAL (sealed sets exist; keys with the owner) → G1 (memory-core draft on disposable
-DBs) → G-D4 (target scripts in the sandbox) → G2 (USX deployment report) → G3 (templates frozen and qualified) → G4 (integration on the
-D set) → G5 (USX supervised report; freeze of F) → G5L (learning check) → G6 (S1 results, evaluator only) → G7 (S2 results; the
-slice verdict on all four acceptance criteria).
+G0 (approve the documents; freeze the prereg) → G-ISO (isolated environment set up and verified, §13) → G-SEAL (sealed sets validated
+and committed; keys with the owner; author containers destroyed) → G1 (memory-core draft on disposable DBs) → G-D4 (target scripts in
+the sandbox, `forge test` only) → G2 (USX deployment report) → G-TR (mandatory template review applied) → G3 (templates frozen and
+qualified; D set clean) → G4 (integration and evaluator harness on the D set) → G5 (USX supervised report; freeze of F; `FREEZE.json`
+with canary grep, session audit and data-source list) → G5L (exact-key reuse check) → G6 (S1 results; decision-table rows 1–5) → G7
+(S2 results; the slice verdict by rows 6–12).
 
 ## 11. Missing information (the owner or coordinator must supply, or S2 must find)
 
@@ -611,3 +652,101 @@ USX deployment parameters that may not be readable from the repository's scripts
 11. the measured campaign wall times (S3, on the D set);
 12. the owner's decisions listed in the prereg's "Decisions" section: where the ciphertext bundles are kept, the author sessions, the
     Fable reviews, and the tier-1 noise policy.
+
+## 12. Risk register
+
+| id | risk | likelihood | impact | mitigation in this revision | residual (owner aware) |
+|---|---|---|---|---|---|
+| RK1 | The baseline produces ≈ 0 tier-2 matches, so "+30 points" and McNemar are near-automatic | high | the baseline comparison is hollow | the not-even-pointed-at gate on S2 (≥ 4), using the baseline's tier-1 output; expected `R_B` stated | the comparison rests on tier-1 pointing, not on tier-2 competition |
+| RK2 | Fewer than 4 S2 seeds are not even pointed at by the baseline, so A1-S2b cannot pass whatever arm C does | medium | slice fails | none possible without leaking the gate to authors | accepted; reported with `|NP_B(S2)|` |
+| RK3 | Low power of the conjunction of gates | high | a real 50–60% recall can fail | gates unchanged by owner; power table in prereg §3.11 | accepted |
+| RK4 | Automatic recipe derivation fails on many sealed instances | medium | zero execution findings there | packaging contract, EX01 at S0 and G5, D set on the same path; failure recorded as an outcome | possible FAIL caused by deployment, reported per arm |
+| RK5 | Author material reaches development (transcripts, summaries, memory) | low with §13.1, higher with §13.4 | sets lose held-out status | isolated environment, canaries, grep and session audit at G5 and before decryption | residual for §13.4 listed there |
+| RK6 | Authors and developers share a model family | medium | inflated recall | disclosed | not mitigated |
+| RK7 | Unintended genuine bugs in safe controls | medium | A2 fails for a benchmark defect | validator, adjudicator, labelled sensitivity figure | strict counting (conflict K1) |
+| RK8 | FP cap too coarse (≤ 1 FP at TP 9–17) | certain | cannot tell 10% from 25% | exact formula and granularity stated | accepted |
+| RK9 | Seeds within a protocol share fate | high | effective n ≈ 19 on S2 | ≤ 3 per protocol, ≥ 10 clusters, validator isolation check V5, clustered intervals | accepted |
+| RK10 | Campaign throughput far below the 1,000 calls/s assumption | medium | long machine time | budgets in runs and depth; wall caps as safety margins; `compute_limited` flag | runs/depth may be lowered only before G3 |
+| RK11 | Forge non-determinism or inline-config side effects | low | non-reproducible claims | C-DET with normalised hashes; `forge-config:` refused | ASSUMPTION for forge 1.5.1 |
+| RK12 | Wrong templates | medium | false positives or misses | mandatory review G-TR, C-QUAL, generator qualification | — |
+| RK13 | Token overrun (authoring is now 2–3 times larger) | medium | cost | per-step and cumulative ceilings with stop-and-report | estimate is not permission |
+| RK14 | Author context limits on 24–28 instances | high | incomplete sets | ≤ 3 sequential author sessions per set; authoring margin; validator | more sessions, more surface |
+| RK15 | The isolated environment costs money | medium | conflicts with "no paid services" | option I-B on an owner machine | conflict K2 |
+| RK16 | Prompt injection in target text | low | compromised session | all target text is data; no outbound tools in isolated sessions | — |
+| RK17 | Scorer bug | low | wrong totals | scorer tested on hand-computed fixtures at G4; evaluator hand-check (removal only) | — |
+| RK18 | The evaluator infers pairings by diffing | medium | biased judgement | the judge is a separate session given one re-blinded instance per packet; C-TWIN only afterwards | — |
+| RK19 | A knowledge library or external corpus contaminates an arm | low | invalid comparison | prereg §2.13: none available; `arm_data_sources` in `FREEZE.json`; harness refuses on difference | — |
+| RK20 | The baseline cannot acquire the bundles | medium | comparison uninformative | packaging contract with the baseline's limits; EX01 proven at `88031fc`; coverage gate ≥ 90% | NOT ACCEPTED if below |
+| RK21 | No seccomp in the sandbox | low | weaker isolation | namespaces, no network, rlimits, `forge test` only | recorded as a limit |
+
+## 13. Session isolation: the separate author and evaluator environment (owner decision 4)
+
+Nothing here is assumed to exist. The owner sets it up; gate **G-ISO** passes only when the checks of §13.3 pass. The same environment
+hosts the S1 and S2 author sessions, and later the evaluator, judge and adjudicator sessions (they hold plaintext and keys).
+
+### 13.1 What the owner sets up (two variants; I-B recommended)
+
+**I-B: an isolated local environment on an owner machine (recommended; no new account).**
+1. A dedicated virtual machine (or a separate physical machine) with no folders shared with any development machine, no git
+   credentials, no SSH keys or GitHub login for the development repositories, and no cloud-sync client.
+2. Claude Code CLI installed there and signed in. **Remote Control off**; no MCP servers; no connectors; auto-memory off; a settings
+   file that denies `WebFetch`, `WebSearch`, every `mcp__*` tool and any session-reading tool, and denies Bash network commands
+   (`curl`, `wget`, `ssh`, `git push`, `git clone` of remote URLs).
+3. A host firewall that allows outbound traffic **only** to the Claude API endpoint the CLI needs (the exact host the owner's
+   installation uses); everything else is blocked during authoring and evaluation.
+4. The pinned tools: the forge and solc binaries of `deploy/tools/tools.lock.json`, verified against their recorded sha256 (installed
+   once, before the firewall is closed), or the tools image built from the author kit.
+5. The **author kit** (§13.2), copied in as one tarball whose sha256 is recorded in the repository at S0; the `age` public recipient.
+6. Ciphertext and the commitment text leave the machine only through the owner's own hands (removable media or the owner's file
+   transfer); the owner relays the commitment text to the coordinator. For S6/S7 the owner copies in a `git bundle` of F and `88031fc`
+   and gives the private key directly to the evaluator session.
+
+**I-A: a separate cloud account.** A separate claude.ai account used only for these sessions (not in the development organisation; no
+memory, connectors or development repositories), with one cloud environment whose network is limited to the hosts needed to fetch the
+pinned binaries (checked against their sha256), package managers and MCP servers off, and a single private, empty **sealed store**
+repository that holds only `*.age` files and commitments (ciphertext is not secret). It isolates by account boundary, so development
+sessions cannot list it. It may require a paid seat (conflict K2).
+
+### 13.2 The author kit (public; built in S0; no development material)
+
+Prereg §2.2–§2.8 and the class vocabulary; the packaging contract and facts schema; the threat model and allowlist; the validator; the
+tools lock; EX01; the attestation script of V-I1; the author brief (its sha256 recorded). It contains no engine code, no template list,
+no mapping table and no development history.
+
+### 13.3 How isolation is verified
+
+| check | what | when | recorded in |
+|---|---|---|---|
+| V-I1 | each isolated session first runs the attestation script: its tool list (no web, MCP or session tools), environment variable names, git remotes (none, or the sealed store only), a network probe to a development host and to a public host (both must fail, except the Claude API) | start of every author, evaluator, judge and adjudicator session | the commitment; the results file |
+| V-I2 | a fresh **audit session** in the development account (no development role) runs the session listing (every scope) and the computer-folder listing, and confirms that no isolated session, machine or folder is visible | G-ISO, G-SEAL, G5 | `FREEZE.json` |
+| V-I3 | **canary grep**: every canary of the commitments searched in all git objects of the repository (every ref), dumps of every disposable database present, and the transcripts of every development session; zero hits required. A hit stops the slice and the set loses held-out status | G5, and again immediately before each decryption | `FREEZE.json`; the results file |
+| V-I4 | **tool-call audit**: the audit session lists every development-session tool call that takes a session id (session lookups, event reads, messages) and checks that each id belongs to a development session; a foreign id stops the slice | G5 | `FREEZE.json` |
+| V-I5 | the owner's written statement of the variant, its set-up date and an account or machine identifier hash | G-ISO | the commitment |
+
+Development sessions run without session-reading tools wherever the platform allows; where they cannot be removed (the coordinator
+has them), V-I4 audits their use.
+
+### 13.4 The alternative: deletion at sealing (needs the owner's explicit approval)
+
+The authors run as separate cloud sessions **in the development account**, with no repository attached and no outbound tools; at
+G-SEAL the owner **deletes** (not archives) each author session, which destroys its container. Evaluators would run the same way after
+freeze. Residual risks:
+1. Deletion and retention semantics are not verified from inside a session; archived is not deleted; backups may persist.
+2. Between start and deletion the sessions are listable and readable by any session of the account with session-reading tools,
+   **including the coordinator**.
+3. Server-generated titles, task summaries and post-turn summaries shown in session listings may carry hints of the content and may
+   outlive the session.
+4. Account-level memory is shared; that the authors write no memory note is a procedure, not a control.
+5. The evaluator transcripts (plaintext and key) would sit in the same account; less harmful after freeze, still a leak path for S2
+   while S1 is evaluated.
+6. None of this is verifiable beyond V-I3 and V-I4, which detect only verbatim leaks.
+It is recommended only if neither I-A nor I-B can be set up.
+
+## 14. Future integration (owner addition; no new endpoint, no threshold change)
+
+A separate design for a **Security Knowledge Library** is being written in parallel. **Nothing of it is available to any arm in this
+slice** (prereg §2.13), and the slice makes no claim of learning from retrieval: the USX check is exact-key reuse (cache correctness)
+only. The slice's benchmark machinery (the isolated environment, the author kit and validator, sealed sets and commitments, the
+evaluator, judge and adjudicator procedure, the arms including the placebo, strict matching, the not-even-pointed-at rule and the
+decision table) is built so that it can be **reused later** for a **separate, separately preregistered** library ON versus OFF
+experiment, with **its own newly authored sealed sets**. **S1, S2, the D set and EX01 must never be reused for that experiment.**
