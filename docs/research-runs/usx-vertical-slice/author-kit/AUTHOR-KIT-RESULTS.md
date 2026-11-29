@@ -26,7 +26,15 @@ one seed, its safe twin, a decoy). No other seed, candidate or sealed material w
 | `tsc --noEmit` | clean |
 | 88031fc proof | `git diff 88031fc` empty over acquisition, reproduction, tools, `deploy/tools`, research-state, effects, capabilities; P01 and P02 acquired with default limits (7/7 files, byte-identical), no dependency limitations, all contracts and Deploy compiled with solc 0.8.28 in the sandbox. **Not exercised:** GitHub over the network, PostgreSQL, the worker, Slither, structural analysis, template runs (arm B as a whole) |
 
-## Open issues (need the owner's decision; not resolved here)
+## Owner decisions on the open issues (2026-11-29)
+
+- **Issue 2, validator access: APPROVED with restrictions** (being built as benchvm/3): authors may run the validator but cannot read
+  or modify its source; root-only installation; only a narrowly scoped validation command; no access to source, configuration, logs
+  or temporary files that expose the machinery; adversarial inspection tests must verify the isolation.
+- **Issue 1, imports: APPROVED as relative imports only**; no import remappings; the hash-pinned enforcer is **not** modified to
+  accommodate `remappings.txt`.
+
+## Open issues (as found; issues 1 and 2 decided above)
 
 1. **`remappings.txt` is dropped by E-ALLOW's forge runner**, so an instance relying on it could not compile in any arm. The brief
    tells authors to use relative imports only; E-ALLOW was not changed (it is hash-pinned).
