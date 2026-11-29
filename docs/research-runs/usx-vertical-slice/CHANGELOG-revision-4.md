@@ -86,3 +86,20 @@ Control off, re-checked at sealing; AS2 through `/account-memory` OFF, verified,
     behaviour items, per-session token records, campaign throughput (prereg §10; plan §11).
 11. Open owner choices O3–O8 (ciphertext storage, author model, optional reviews, tier-1 noise, counts and gates, G-D4) and O10 (each
     VM's approval).
+
+## 7. Owner decisions after revision 4 (2026-11-29)
+
+1. **Isolation:** Option B conditionally supported, including a separate Linode account, but **not created yet**. The owner uses an
+   **iPhone**. Order, binding:
+   1. phone setup proven first, with no spending: SSH app works; an iPhone app generates and protects an `age` key; encryption and
+      decryption tested on **dummy files only**; the private key never enters Claude;
+   2. only then: consider the separate account and the first VM (owner approval, within the $30 cap);
+   3. V-I0 session-visibility probe; 4. V-I6 credential separation; 5. AS2 account memory off;
+   6. destroy the test VM if any check fails (then Option A2);
+   7. only after all pass: seek approval for the remaining infrastructure and the freeze.
+2. **K10 accepted** as proposed (§3.6.1). Insufficient control exercise is INCONCLUSIVE, never a pass; zero alarms is reported only as
+   "below the 95% bound", never as a zero false-positive rate.
+3. **Budget:** 4.94M tokens maximum, unchanged; the optional Fable reviews are **not** funded by raising it; $30 maximum infrastructure
+   spend; $0 additional AI API spend for this slice. About 1.1M tokens have already been spent on planning this slice; further planning
+   is to be kept to a minimum before an actual result.
+4. **No benchmark material** until all isolation checks pass and the owner approves the freeze.
