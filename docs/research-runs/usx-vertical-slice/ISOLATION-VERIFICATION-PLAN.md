@@ -372,14 +372,16 @@ material; and G0 (§4.3) takes effect only after that. The checks, their order a
 would have run. What is lost: a dry run whose failure cost nothing but a cent. What is gained: one fewer VM cycle (about 20–30 minutes
 of the owner's time).
 
-**Consequence the owner must rule on (decision sheet O11).** Under Move 3 as worded, **any** failure on the author VM leads to A2,
-including a failure caused by a defect in benchvm itself (for example a login host missing from the lock's allowlist) that a test VM
-would have caught at no consequence. The decision sheet asks the owner to choose between (a) the strict reading and (b) a narrowly
-bounded exception for script defects. Until the owner rules, (a) applies.
-
-**Owner ruling on O11 (2026-11-29): option (b), the narrow exception.** In the owner's words: a script failure before login and before
-any isolation check may qualify **only if independently reproduced in the test kit**; a replacement VM requires the owner's **explicit
-approval**; **any isolation-check failure, security uncertainty or unverifiable result still triggers A2**. Everything else unchanged.
+**Consequence, and the owner's ruling (decision sheet O11).** Under Move 3 as worded, any failure on the author VM would lead to A2,
+including a defect in benchvm itself (for example a login host missing from the lock's allowlist) that a test VM would have caught at
+no consequence. **The owner decided on 2026-11-29: option (b), the narrow pre-login script-defect exception.**
+- It applies **only** if benchvm's own `setup`, `lock` or `verify` fails **before any Claude login and before any isolation check**
+  (V-I0, V-I6 E1–E6, AS2, M1–M5) has been run, **and** the same failure is **independently reproduced in the committed container test
+  kit** (`deploy/bench-vm/tests/`).
+- Then the VM is destroyed (nothing was created on it), the script is fixed under a new pinned version (§9.4), and a replacement VM is
+  created **only with the owner's explicit approval**.
+- **A2, with no exception, on:** any isolation-check failure; any security uncertainty; any unverifiable result; any failure after
+  login; any second failure.
 
 ### 9.8 Approval boundaries (owner requirement 2026-11-29)
 
