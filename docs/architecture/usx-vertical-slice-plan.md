@@ -99,8 +99,14 @@ The README was corrected in its own commit, `8313e53`, with erratum **E1**. No o
 **Custody of the hidden benchmark** (prereg §2).
 - **The benchmark stays hidden.** The benchmark authors are briefed **only** from the prereg's coverage table and the tool versions.
   They never see development code after G0.
-- **Recommended key arrangement.** The owner generates an `age` key pair on their own device and gives the authors only the **public**
-  recipient. The bundle is then encrypted to the owner, and no agent session ever holds the secret key until the evaluator receives it.
+- **Key arrangement (owner decision: Option A only).** The owner generates one `age` key pair per sealed set on a device they control
+  (prereg §2.4 gives practical ways, including from a phone) and gives the authors only the **public** recipient. No AI session
+  generates or holds a private key before evaluation; the owner releases each set's key to the evaluator only at that set's
+  evaluation step, after development is frozen.
+- **Benchmark material never enters the development repository.** Ciphertext lives in owner-controlled storage; plaintext cases and
+  answer keys exist only inside the author's and the evaluator's sandboxes. The repository holds only hashes and category counts.
+- **Cross-contract is counted by storage context, not code address** (prereg §2.1 "Terms"): a proxy with its implementation, and a
+  diamond with its facets, are one protocol account; multi-code-unit bugs in one account are reported separately as `cross_code`.
 - **Who decrypts.** Only the **independent evaluator** (S6, S7) and the owner ever decrypt a bundle. The development agents and the
   coordinator never do.
 - **The D set is separate.** Development's own fixtures, the **D set**, are written by developers in S3. They are open and never

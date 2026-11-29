@@ -70,12 +70,35 @@ safe twins. None is sealed. A public set could at most serve as an extra, **unse
 | XACC | cross-contract accounting | vault ↔ strategy, staking ↔ rewards, treasury ↔ asset manager: value and books that span contracts |
 | PRIV | privilege interactions | roles granted and checked across contracts (one contract's role gating another's action, role admins, and so on) |
 
+**Terms (owner correction, amendment before freeze).** Proxies, implementations, diamonds, facets and libraries make "contract"
+ambiguous, so three things are counted separately:
+- **Code unit:** the bytecode that executes (a proxy, an implementation, a facet, a library). One account can execute many code units.
+- **Storage context:** the account whose storage a write lands in. Under `delegatecall` (proxies, diamond facets, delegatecalled
+  libraries) the storage context is the **caller's** account, not the code unit's address.
+- **State-changing interaction:** an external `CALL` (not `DELEGATECALL` or `STATICCALL`) from one protocol account to another protocol
+  account, during which the callee's storage context is written or value held by protocol accounts moves.
+
+A **protocol account** is one deployed protocol instance (one storage context). Consequences:
+- A proxy and its implementation, used through the proxy, are **one** protocol account. The implementation counts as a separate
+  account only if the exploit writes the implementation's **own** storage directly (e.g. taking over an uninitialised implementation).
+- A diamond and all its facets are **one** protocol account (diamond storage lives in the diamond).
+- Test doubles (mock tokens, mock endpoints, mock bridges) and EOAs are not protocol accounts.
+
 **Cross-contract seed (exact).** A seed is **cross-contract** if and only if:
-1. the reference exploit in the key has **state-changing execution** (a storage write or a value transfer) in **≥ 2 distinct deployed
-   protocol contracts**, counted by code address. A proxy and its implementation count as 2; a diamond and a facet count as 2. Test
-   doubles (mock tokens, mock endpoints) and EOAs do not count; **and**
-2. the author states in the key, with reasons, that no exploit of the same broken property exists whose state-changing execution is
-   confined to one protocol contract.
+1. the reference exploit in the key writes protocol state (storage writes, or protocol-held value moved) in **≥ 2 distinct storage
+   contexts that are distinct protocol accounts**; **and**
+2. the reference exploit includes **≥ 1 state-changing interaction** between those accounts, or the broken property is defined over
+   state held in ≥ 2 of them (e.g. "staking's total equals the treasury's recorded liability"); **and**
+3. the author states in the key, with reasons, that no exploit of the same broken property exists whose writes are confined to one
+   protocol account.
+
+**Cross-code seed (reported separately, not cross-contract).** A seed whose exploit executes **≥ 2 code units in one storage context**
+(e.g. a storage-slot collision between two facets, an implementation upgrade that misreads the proxy's layout, a delegatecalled
+library writing the wrong slot) is flagged `cross_code`. It counts towards its category (DIA, DEL) and towards overall recall, and is
+reported separately; it does **not** count towards the cross-contract thresholds. A seed may be both, if it meets both definitions.
+
+The key records, per seed: `accounts_written` (storage contexts), `code_units_executed`, `interactions` (caller → callee CALLs that
+wrote state), `cross_contract` and `cross_code`, each with its justification.
 
 **Minimum counts (PROPOSED):**
 
@@ -135,22 +158,39 @@ refuses it with "AEAD ciphers not supported" (CONFIRMED, tried here). `age` (X25
 
 ### 2.4 Key custody
 
-**Option A (recommended).** The owner runs `age-keygen -o owner-S.key` **on their own device** and gives only the public recipient
-(`age1…`) to the coordinator, who passes it to the author.
-- The bundle is encrypted to the owner.
-- **No agent session ever holds the secret key** until the owner hands it to the evaluator (§4).
-- The coordinator never sees it.
+**Option A (owner decision: the only option used).** The secret key is generated and kept **only on a device the owner controls**. No
+AI session generates, sees or stores it before evaluation. Only the **public** recipient line is given to the coordinator, who passes
+it to the author.
 
-**Option B (fallback; the owner's original wording).** The author runs `age-keygen` itself.
-- The secret key is shown **once**, in the author's final report to the coordinator.
-- The coordinator passes it to the owner and keeps no copy.
-- The author deletes the key file (`shred -u`).
-- The coordinator **must not** give the key to any development agent, and must not decrypt.
+**One key pair per sealed set** (S1 and S2 separately), so handing S1's secret key to the evaluator at S6 cannot expose S2.
 
-**Who decrypts.** Under both options, **only the independent evaluator and the owner ever decrypt a bundle.**
+**Practical ways for the owner to generate it** (no terminal on this project's side is needed; pick one, and verify the app's
+behaviour yourself before relying on it, since these are general suggestions, not tested here):
+1. **Any computer the owner controls** (laptop or desktop): install `age`, run `age-keygen -o agentsmith-S1.key`, and send only the
+   printed `age1…` public line. Keep the file offline (e.g. a USB stick or a password manager's secure-file vault).
+2. **A phone, via an SSH key.** `age` accepts an `ssh-ed25519` public key as a recipient. Generate an **ed25519** SSH key in an SSH app
+   the owner trusts, and send only the public line (`ssh-ed25519 AAAA…`). Before using it, confirm the app can later **export** the
+   private key (needed at evaluation); if it cannot, use option 1.
+3. **Android:** a terminal app such as Termux can install `age` and run option 1 on the phone itself.
 
-**Where the ciphertext is kept.** Outside the repository (MISSING: the owner chooses; decision B1). The ciphertext is not secret; its
-integrity is protected by the committed sha256.
+The author encrypts with `age -r <the public line>` (or `-R` for an SSH public key file). The private key never enters a session.
+
+**Who decrypts.** Only the owner and the independent evaluator. The owner releases a set's private key to the evaluator session only
+at that set's evaluation step (S6 for S1, S7 for S2), and only after the development commit F is frozen and recorded. From that moment
+the evaluator holds it; this is disclosed, and harmless to the experiment because development is already frozen and each set is
+evaluated once. The coordinator never receives a private key: the owner gives it to the evaluator session directly where possible, or,
+if it must pass through the coordinator, the coordinator forwards it unread into the evaluator's brief and records that it did so.
+
+Option B (an AI-generated key) is **not used**.
+
+**Where the benchmark material is kept: never in the development repository.**
+- **Ciphertext bundles:** owner-controlled storage outside this repository (decision B1). Proposed: the owner keeps the files (e.g.
+  downloaded to their own storage), with a second copy in a separate private location the owner controls that no development session
+  is attached to. The ciphertext is not secret; its integrity is protected by the sha256 committed here.
+- **Plaintext cases and answer keys:** exist only inside the author's sandbox until encrypted, then are deleted (`shred -u`); and later
+  only inside the evaluator's sandbox. They are never committed, never written to the development repository, and never passed to a
+  development agent.
+- **What the development repository holds:** the bundle hashes, the coarse manifest (category counts only), and this document.
 
 ### 2.5 Honest limits and residual risks
 
@@ -162,7 +202,8 @@ integrity is protected by the committed sha256.
   - the coordinator does not read the author's transcript beyond its final report.
 
   This is a residual risk, stated plainly.
-- **Under Option B, the coordinator (the main session) sees the key.** It could decrypt; procedure forbids it. Option A removes this.
+- **At evaluation, the evaluator session holds the private key.** This is after development is frozen and each set is evaluated once,
+  so it cannot inform development. If the key must pass through the coordinator, that is recorded.
 - **The coverage table leaks the shape of the set.** The development agent knows the categories and minimum counts, and can guess
   common seeded-bug patterns per category. That is why the table names categories only, why safe twins and decoys exist, and why a
   pass needs ≥ +30 points over a baseline that sees the same table.
@@ -174,8 +215,7 @@ integrity is protected by the committed sha256.
 
 ### 2.6 The second sealed set (S2)
 
-S2 is authored the same way, by a different author session, with its own key (the same owner key pair under Option A is acceptable,
-since the bundles stay separate). It is decrypted **once**, at S7, after S1 has been evaluated, with F unchanged. It decides the
+S2 is authored the same way, by a different author session, encrypted to its **own** owner-generated key pair (§2.4). It is decrypted **once**, at S7, after S1 has been evaluated, with F unchanged. It decides the
 primary endpoint.
 
 ### 2.7 What the development agent may see
@@ -239,7 +279,7 @@ and upgrade), `P-INIT` (initialisation), `P-STORAGE` (one component corrupts ano
 | | condition |
 |---|---|
 | M1 | r is tier 2 (§3.1) and lies on s's protocol |
-| M2 (contracts) | the protocol contracts with state-changing execution in r's minimal sequence (from the evaluator's trace) include every contract of `C_root ∪ C_victim`. For a cross-contract seed, that set has ≥ 2 protocol contracts |
+| M2 (accounts) | the **storage contexts** written in r's minimal sequence (protocol accounts, from the evaluator's trace, counted as in §2.1 "Terms") include every account of `C_root ∪ C_victim`. For a cross-contract seed, that set has ≥ 2 protocol accounts and r's sequence contains ≥ 1 state-changing interaction between them, or violates a property defined over ≥ 2 of them. For a cross-code seed, r's trace also executes every code unit the key lists as essential |
 | M3 (functions) | r's minimal sequence calls at least one function from **each** group of `F_ess` |
 | M4 (mechanism) | r's property class (from the table above) equals the key's `property_class`. If the table gives a different class, the evaluator may record a **judged** match with a written rationale citing r's trace and the key; judged matches are counted, listed separately, and the owner may strike them before the verdict |
 | M5 (evidence) | the minimal violating sequence is reproduced on bytecode (§3.1 items 2 and 4) and does not reproduce on the twin (item 5) |
