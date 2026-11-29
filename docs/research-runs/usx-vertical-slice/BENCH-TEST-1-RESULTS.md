@@ -69,3 +69,8 @@ Per the owner's rule, a failed check → delete the VM. The owner chose **A: ame
 (conditions: repeatable, rerun-safe, never silently weakens security or overwrites configuration; no credentials; one readable
 verification; cleanup and recovery documented; every VM verifiably configured before any work). Recorded in
 `ISOLATION-VERIFICATION-PLAN.md` §9; script and procedure in `deploy/bench-vm/`.
+
+## 7. Deletion (V-I6 E6)
+
+2026-11-29: the owner reported `bench-test` (Linode 112180431) **deleted**. Owner statement only so far; the screenshot of the empty
+Linodes list and the console's deletion event (E6 evidence) is requested and will be added here when received.
