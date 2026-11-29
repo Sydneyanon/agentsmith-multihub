@@ -24,7 +24,7 @@ no weakening of preregistered criteria to obtain a pass; K1–K9, FP, K3 wording
 | **O8** | G-D4: run USX's and the sealed sets' Solidity in the no-network sandbox (`forge test` only) | approve, limited to USX, the D set, EX01, S1 and S2 | prereg §4.3 | no evaluation can run |
 | **O9** | provider login | **separate Linode account** (already created and used for bench-test-1) | isolation plan §5.1 | — |
 | **O10** | approval of each VM and its spend within the $30 cap | **the owner approves each VM at creation** (unchanged; the next VM is the author VM, per the owner's Move 3) | isolation plan §5.1 step 4 | — |
-| **O11** (new) | what happens if the author VM fails **because of a defect in benchvm itself**, not an isolation finding (see section G) | **(a) strict**: any failure → destroy the VM, then A2 (Move 3 as worded). Alternative **(b)**: see G | isolation plan §9.7 | (a) applies until the owner rules |
+| **O11** | what happens if the author VM fails **because of a defect in benchvm itself**, not an isolation finding (see section G) | **DECIDED 2026-11-29: (b)**, the narrow exception: only a script failure before login and before any isolation check, **independently reproduced in the test kit**; replacement VM only with the owner's explicit approval; **any isolation-check failure, security uncertainty or unverifiable result → A2** | isolation plan §9.7 | — |
 
 ## B. K10 in full (O1): what the owner recorded vs. what the prereg adds
 

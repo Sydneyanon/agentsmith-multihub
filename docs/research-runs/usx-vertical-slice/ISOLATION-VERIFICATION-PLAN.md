@@ -377,6 +377,10 @@ including a failure caused by a defect in benchvm itself (for example a login ho
 would have caught at no consequence. The decision sheet asks the owner to choose between (a) the strict reading and (b) a narrowly
 bounded exception for script defects. Until the owner rules, (a) applies.
 
+**Owner ruling on O11 (2026-11-29): option (b), the narrow exception.** In the owner's words: a script failure before login and before
+any isolation check may qualify **only if independently reproduced in the test kit**; a replacement VM requires the owner's **explicit
+approval**; **any isolation-check failure, security uncertainty or unverifiable result still triggers A2**. Everything else unchanged.
+
 ### 9.8 Approval boundaries (owner requirement 2026-11-29)
 
 G0 approval freezes `PREREGISTRATION.md`, the plan and their experimental parameters **only**. It does **not**, by itself, authorise:
