@@ -15,6 +15,7 @@ import { APEX_SHADOW_STEP_KEY } from "../../apex/shadow-target.js";
 import { directShadowSink, processApexShadowStep, type ShadowStepContext } from "../../apex/shadow-step.js";
 import { dependencyContextOfRun, dependencySolidityFilesOfRun, snapshotConfigFiles } from "../../acquisition/dependency-step.js";
 import { LEAD_KEY_SCHEMA, sortLeadKeys } from "./lead-identity.js";
+import type { ModelInput } from "./validators/index.js";
 import { modelReadRecord, readSharedModelRef, sharedModelRefOfRun, type ModelReadRecord, type SharedModelContext, type SharedModelRead } from "./shared-model.js";
 
 /**
@@ -75,6 +76,8 @@ export async function sharedModelContext(reads: Pick<ResearchReads, "dependencyC
  * about to execute are EXACTLY the inputs the model describes (file by file, by content hash). The record says which model was read and
  * how many of the challenged leads name a function the model's permission section knows.
  */
+/** the verified shared model as the condition validators take it (null when the run has none: they then abstain and say so) */
+export const conditionModelInput = (read: SharedModelRead): ModelInput | null => (read.available ? { sha256: read.sha256, doc: read.doc } : null);
 export type ChallengeModelUse = ModelReadRecord & { inputs_checked?: number; leads?: number; leads_on_modelled_functions?: number };
 export function challengeModelUse(read: SharedModelRead, sources: ReadonlyArray<{ path: string; text: string }>, leads: readonly StoredHypothesis[]): ChallengeModelUse {
   const rec = modelReadRecord(read, "input identity check before execution; locating the challenged leads' functions");
@@ -176,8 +179,10 @@ export async function processChallengeLeadsStep(context: AnyAnalysisStepContext,
     const inputs = await challengeInputs(reads, step.workflow_run_id, snap.snapshotId);
     progress.report("challenging_leads", 0, inputs.stored.length + inputs.external.length, "leads");
     // C1: read the shared model by hash and refuse to execute against sources it does not describe
-    const model = challengeModelUse(readSharedModelRef(await reads.sharedProtocolModel(step.workflow_run_id)), await reads.snapshotSources(snap.snapshotId), [...inputs.stored, ...inputs.external]);
-    const validations = await runChallenge(reads, store, { stepId: step.id, workerId: ctx.workerId }, snap.snapshotId, [...inputs.stored, ...inputs.external]);
+    const read = readSharedModelRef(await reads.sharedProtocolModel(step.workflow_run_id));
+    const model = challengeModelUse(read, await reads.snapshotSources(snap.snapshotId), [...inputs.stored, ...inputs.external]);
+    // the condition validators read their facts from the same model, only after challengeModelUse checked it describes these sources
+    const validations = await runChallenge(reads, store, { stepId: step.id, workerId: ctx.workerId }, snap.snapshotId, [...inputs.stored, ...inputs.external], conditionModelInput(read));
     progress.report("evaluations_recorded", validations.length, validations.length, "evaluations");
     await progress.flush();
     await ctx.worker.complete(step.id, challengeStepOutput(snap, inputs, validations, model));

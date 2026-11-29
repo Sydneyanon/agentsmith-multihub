@@ -72,9 +72,11 @@ describe.skipIf(skipIntegration)("bridge -> worker runtime -> dossier (the first
     expect(d!.entries.length).toBeGreaterThan(0);
     expect(d!.entries.every((e) => e.evidence.length > 0 && e.evidence.every((x) => x.verified))).toBe(true);
     const md = renderDossierMarkdown(d!); // an undecided independent check is never presented as absence
-    const undecided = d!.entries.filter((e) => !e.evaluations.length || e.evaluations.some((v) => v.outcome === "inconclusive")).length;
+    const undecided = d!.entries.filter((e) => e.assessment.verdict === "open").length;
     expect(undecided).toBeGreaterThan(0);
     expect(md.split("That is NOT evidence that the issue is absent").length - 1).toBe(undecided);
+    // and every abstention, on any entry (also one another evaluator weakened), says the same in the entry's uncertainty
+    for (const e of d!.entries) for (const v of e.evaluations.filter((x) => x.outcome === "inconclusive")) expect(e.uncertainty.some((u) => u.startsWith(`${v.evaluator} abstained`) && /NOT evidence that the issue is absent/.test(u))).toBe(true);
     expect(renderDossierMarkdown(d!)).toMatch(/\*\*Analysis coverage: COMPLETE\*\*/);
     // every dossier names the analyzer that produced it; a source checkout has no build-info.json, so the commit is "not recorded", never guessed
     expect(d!.analyzer).toEqual({ version: ANALYZER_VERSION, build_commit: null, image: null });

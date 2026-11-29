@@ -25,9 +25,9 @@ import { parseRepositoryName } from "./acquisition/github-source.js";
 import { resolveLimits } from "./acquisition/limits.js";
 import { buildPlan } from "./acquisition/plan.js";
 import { dependencyStepInputSchema, dependencyStepOutput, manifestBlob, snapshotConfigFiles } from "./acquisition/dependency-step.js";
-import { challengeModelUse, sharedModelContext, type ChallengeModelUse } from "./analysis/solidity/step.js";
+import { challengeModelUse, conditionModelInput, sharedModelContext, type ChallengeModelUse } from "./analysis/solidity/step.js";
 import { LEAD_KEY_SCHEMA, leadKeysOf, LeadSourceIndex } from "./analysis/solidity/lead-identity.js";
-import { readSharedModelRef } from "./analysis/solidity/shared-model.js";
+import { readSharedModelRef, type SharedModelRead } from "./analysis/solidity/shared-model.js";
 
 /**
  * Option D: the internal worker API. A `repository_research` worker that holds NO database credential performs every read and write
@@ -308,9 +308,10 @@ export const OPERATIONS: Record<string, Operation> = {
         try { inputs = await challengeInputs(ctx.reads, ctx.runId, snap.snapshotId); } catch (error) { throw new Refusal(422, "output_rejected", error instanceof Error ? error.message.slice(0, 400) : "challenge inputs"); }
         const sources = await ctx.reads.snapshotSources(snap.snapshotId);
         // C1: the shared model, read by hash; the validators run only on sources that are exactly its inputs
-        let model: ChallengeModelUse;
-        try { model = challengeModelUse(readSharedModelRef(await ctx.reads.sharedProtocolModel(ctx.runId)), sources, [...inputs.stored, ...inputs.external]); } catch (error) { throw new Refusal(422, "output_rejected", error instanceof Error ? error.message.slice(0, 400) : "shared protocol model"); }
-        const r = await bounded<{ planned: PlannedEvaluation[] }>(ctx, "challenge", { sources, stored: [...inputs.stored, ...inputs.external] });
+        let model: ChallengeModelUse; let read: SharedModelRead;
+        try { read = readSharedModelRef(await ctx.reads.sharedProtocolModel(ctx.runId)); model = challengeModelUse(read, sources, [...inputs.stored, ...inputs.external]); } catch (error) { throw new Refusal(422, "output_rejected", error instanceof Error ? error.message.slice(0, 400) : "shared protocol model"); }
+        // the condition validators read their facts from the same verified model, inside the same bounded computation
+        const r = await bounded<{ planned: PlannedEvaluation[] }>(ctx, "challenge", { sources, stored: [...inputs.stored, ...inputs.external], model: conditionModelInput(read) });
         return { kind: "challenge", snap, inputs, planned: r.planned, model };
       }
       if (key === P) {

@@ -17,7 +17,8 @@ export const PARSER_FAMILY = "agentsmith-solidity-parser";
 const exec = (id: string): AnalysisIdentity => ({ id, role: "evaluator", analysisFamily: PARSER_FAMILY, method: "bounded-execution" });
 const attended = (id: string): AnalysisIdentity => ({ id, role: "generator", analysisFamily: "claude-model", method: "attended-model-reading" });
 
-export const ANALYSIS_IDENTITIES: readonly AnalysisIdentity[] = [
+/** The rows of migration 0016's seed, exactly (a unit test keeps them equal). */
+export const ANALYSIS_IDENTITIES_0016: readonly AnalysisIdentity[] = [
   { id: "solidity-structural-specialists", role: "generator", analysisFamily: PARSER_FAMILY, method: "structural-pattern-rules" },
   { id: "slither", role: "generator", analysisFamily: "slither-ir", method: "static-detectors" },
   ...["claude-scoping", "claude-accounting", "claude-path", "claude-assumptions", "claude-liveness", "claude-hunter"].map(attended),
@@ -26,6 +27,19 @@ export const ANALYSIS_IDENTITIES: readonly AnalysisIdentity[] = [
   { id: "foundry-forge", role: "evaluator", analysisFamily: "evm-execution", method: "compiled-test-execution" },
   { id: "no-independent-validator", role: "abstention", analysisFamily: "none", method: "abstention" },
 ];
+
+/**
+ * The condition validators (analysis/solidity/validators): they read the code through the AgentSmith parser and the shared protocol model,
+ * so they are in the PARSER family (cross-family to Slither, same-family to the structural specialists), with their own method. Their rows
+ * are appended to analysis_identities by the DRAFT db/drafts/v1-condition-validators (not yet a numbered migration; a unit test keeps
+ * the draft equal to this list). Until it is promoted, the database's evaluation_independence view reads them as unknown_family, which is
+ * conservative: nothing there counts them as independent.
+ */
+export const CONDITION_VALIDATOR_METHOD_ID = "model-condition-rules";
+export const CONDITION_VALIDATOR_IDENTITIES: readonly AnalysisIdentity[] = ["strict-equality", "missing-zero-check", "divide-before-multiply", "locked-ether", "uninitialized-state", "reentrancy-gas-stipend"]
+  .map((c) => ({ id: `condition-validator-${c}`, role: "evaluator" as const, analysisFamily: PARSER_FAMILY, method: CONDITION_VALIDATOR_METHOD_ID }));
+
+export const ANALYSIS_IDENTITIES: readonly AnalysisIdentity[] = [...ANALYSIS_IDENTITIES_0016, ...CONDITION_VALIDATOR_IDENTITIES];
 
 const byId = new Map(ANALYSIS_IDENTITIES.map((x) => [x.id, x]));
 export function analysisIdentity(id: string): AnalysisIdentity | null { return byId.get(id) ?? null; }

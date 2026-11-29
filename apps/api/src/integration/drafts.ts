@@ -46,3 +46,13 @@ export async function applyApprovalsDraft(db: TestDatabase): Promise<void> {
     await db.ownerPool.query(`GRANT ${privileges.join(", ")} ON ${table} TO ${db.runtimeRole}`);
   }
 }
+
+/**
+ * The condition-validator identity draft (db/drafts/v1-condition-validators): six rows appended to the 0016 analysis_identities seed, so
+ * the database's independence views read the condition validators as parser-family evaluators. Needs 0016 (a migration) only; grants
+ * nothing (0016's grants cover the table). Applied to THROWAWAY databases only.
+ */
+export const CONDITION_VALIDATORS_DRAFT = { dir: "v1-condition-validators", file: "v1_condition_validators.sql", rollback: "v1_condition_validators.rollback.sql" } as const;
+export async function applyConditionValidatorsDraft(db: Pick<TestDatabase, "ownerPool">): Promise<void> {
+  await db.ownerPool.query(readFileSync(join(REPO_ROOT, "db", "drafts", CONDITION_VALIDATORS_DRAFT.dir, CONDITION_VALIDATORS_DRAFT.file), "utf8"));
+}

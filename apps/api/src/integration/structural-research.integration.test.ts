@@ -47,8 +47,10 @@ describe.skipIf(skipIntegration)("structural research run over real Postgres", (
     // reentrancy leads carry an execution verdict; every other class is explicitly unchallenged
     const re = d.entries.filter((e) => e.class === "reentrancy");
     expect(re.length).toBe(4);
-    for (const e of re) expect(e.evaluations.map((v) => v.evaluator)).toEqual(["reentrancy-execution-validator"]);
-    const verdicts = re.flatMap((e) => e.evaluations.map((v) => v.outcome)).sort();
+    // ... and the gas-stipend condition validator's (same family as the specialists: corroboration only; it never supports)
+    for (const e of re) expect(e.evaluations.map((v) => v.evaluator)).toEqual(["condition-validator-reentrancy-gas-stipend", "reentrancy-execution-validator"]);
+    expect(re.flatMap((e) => e.evaluations.filter((v) => v.evaluator === "condition-validator-reentrancy-gas-stipend").map((v) => v.outcome)).every((o) => o !== "supports")).toBe(true);
+    const verdicts = re.flatMap((e) => e.evaluations.filter((v) => v.evaluator === "reentrancy-execution-validator").map((v) => v.outcome)).sort();
     expect(verdicts).toEqual(["supports", "supports", "weakens", "weakens"]); // two validated by execution, two refuted under checked 0.8 arithmetic
     for (const e of d.entries.filter((x) => x.class !== "reentrancy")) {
       expect(e.evaluations.map((v) => v.evaluator)).toEqual(e.class === "tx-origin" ? ["no-independent-validator"] : [`execution-challenge-${e.class}`]); // tx.origin has no independent method and says so

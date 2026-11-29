@@ -4,6 +4,7 @@ import type { Pool } from "pg";
 import { ProgramIndex } from "./index.js";
 import { challengeFinding, type ChallengeOutcome } from "./challenge.js";
 import { validateReentrancy, type SimOutcome } from "./simulate.js";
+import { CONDITION_ONLY_CLASSES, conditionValidatorsFor, conditionValidatorVersion, runConditionValidator, type ConditionValidator, type ModelInput } from "./validators/index.js";
 import { analyzeSources, type Finding } from "./specialists.js";
 import { buildProtocolModel, reachableCalls, type ProtocolModel } from "./protocol-model.js";
 import type { AuthorityFacts } from "./authority.js";
@@ -219,14 +220,16 @@ export type PlannedEvaluation = {
  * validator". Nothing from the repository is executed: the validators run a bounded model over the parsed text. The API runs exactly this
  * itself (option D, D1); the direct worker runs it in-process; `recordChallenge` records the result.
  */
-export function computeChallenge(sources: ReadonlyArray<{ path: string; text: string }>, stored: readonly StoredHypothesis[]): PlannedEvaluation[] {
+export function computeChallenge(sources: ReadonlyArray<{ path: string; text: string }>, stored: readonly StoredHypothesis[], model: ModelInput | null = null): PlannedEvaluation[] {
   const index = new ProgramIndex(sources); const out: PlannedEvaluation[] = [];
   for (const h of stored) {
     const primary = h.spanIds[0]!;
-    const evaluatorOf = (cls: string) => cls === "reentrancy" ? VALIDATOR_ID : CHALLENGED_CLASSES.has(cls) ? `execution-challenge-${cls}` : "no-independent-validator";
+    const condOnly = CONDITION_ONLY_CLASSES.has(h.finding.class);
+    const evaluatorOf = (cls: string) => cls === "reentrancy" ? VALIDATOR_ID : CHALLENGED_CLASSES.has(cls) ? `execution-challenge-${cls}` : condOnly ? conditionValidatorsFor(cls)[0]!.id : "no-independent-validator";
+    const versionOf = (cls: string) => cls === "reentrancy" ? VALIDATOR_VERSION : condOnly ? conditionValidatorVersion(conditionValidatorsFor(cls)[0]!) : "1";
     // a stored hypothesis that cannot be read back as a finding is recorded as inconclusive WITH the reason, never skipped
     if (h.unresolved) {
-      out.push({ hypothesisId: h.id, evaluatorId: evaluatorOf(h.finding.class), evaluatorVersion: h.finding.class === "reentrancy" ? VALIDATOR_VERSION : "1", outcome: "inconclusive",
+      out.push({ hypothesisId: h.id, evaluatorId: evaluatorOf(h.finding.class), evaluatorVersion: versionOf(h.finding.class), outcome: "inconclusive",
         rationale: `Not challenged: ${h.unresolved}.`.slice(0, 7900), spanIds: [], inputSha256: sha256Hex(`${h.id}|unresolved|${h.unresolved}`), raw: { abstained: "unresolved", reason: h.unresolved } });
       continue;
     }
@@ -235,10 +238,12 @@ export function computeChallenge(sources: ReadonlyArray<{ path: string; text: st
     if (missing) {
       const why = `the stored hypothesis names ${h.finding.contract}.${h.finding.function}, which is not a function of the index re-parsed from the sealed snapshot`;
       const v: Validation | undefined = h.finding.class === "reentrancy" ? { hypothesisId: h.id, outcome: { verdict: "inconclusive", reason: why, trace: [], scenarios: 0, detail: {} } } : undefined;
-      out.push({ hypothesisId: h.id, evaluatorId: evaluatorOf(h.finding.class), evaluatorVersion: h.finding.class === "reentrancy" ? VALIDATOR_VERSION : "1", outcome: "inconclusive",
+      out.push({ hypothesisId: h.id, evaluatorId: evaluatorOf(h.finding.class), evaluatorVersion: versionOf(h.finding.class), outcome: "inconclusive",
         rationale: `The validator abstained: ${why}; the lead is not challenged.`, spanIds: [], inputSha256: sha256Hex(`${h.finding.claim}|inconclusive|${why}`), raw: { abstained: "function_not_found", reason: why }, ...(v ? { validation: v } : {}) });
       continue;
     }
+    // the condition validators (validators/index.ts): the only evaluators of their classes; each tests a condition beyond the trigger
+    if (condOnly) { for (const x of conditionValidatorsFor(h.finding.class)) out.push(conditionEvaluation(index, model, h, x, primary)); continue; }
     if (h.finding.class !== "reentrancy") {
       // a class with no challenger (e.g. an external producer's missing-zero-check) is "no independent validator", even when its
       // function cannot be found; for the specialists' own classes this is exactly the previous behaviour
@@ -258,8 +263,28 @@ export function computeChallenge(sources: ReadonlyArray<{ path: string; text: st
     const outcome = r.verdict === "validated" ? "supports" : r.verdict === "refuted" ? "weakens" : "inconclusive";
     const body = r.verdict === "validated" ? `Executed model: ${r.reason}. Trace: ${r.trace.join(" | ")}` : r.verdict === "refuted" ? `Executed model, ${r.scenarios} bounded scenarios: ${r.reason}. This weakens (does not eliminate) the lead: the model is a bounded abstraction.` : `The validator abstained: ${r.reason}`;
     out.push({ hypothesisId: h.id, evaluatorId: VALIDATOR_ID, evaluatorVersion: VALIDATOR_VERSION, outcome, rationale: body.slice(0, 7900), spanIds: outcome === "inconclusive" ? [] : [primary], inputSha256: sha256Hex(`${h.finding.claim}|${r.verdict}|${r.reason}`), raw: r, validation: { hypothesisId: h.id, outcome: r } });
+    // reentrancy also gets the condition validators of its class (the gas-stipend rule: it can weaken or abstain, never support)
+    for (const x of conditionValidatorsFor("reentrancy")) out.push(conditionEvaluation(index, model, h, x, primary));
   }
   return out;
+}
+
+/**
+ * One condition validator's evaluation of one hypothesis, from the lead's location only (class, contract, function, file, line: never the
+ * producer's claim, rationale or statement pointers), the re-parsed sources and the shared model read by hash. The input hash names exactly
+ * those inputs and the validator's identity, so the same lead, model and rule always give the same record.
+ */
+function conditionEvaluation(ix: ProgramIndex, model: ModelInput | null, h: StoredHypothesis, x: ConditionValidator, primary: string): PlannedEvaluation {
+  const lead = { class: h.finding.class, contract: h.finding.contract, function: h.finding.function, file: h.finding.file, line: h.finding.line };
+  const r = runConditionValidator(x, ix, model, lead);
+  // the model's hash is in the provenance blob (raw.model_sha256) and the input hash, not in the text: the text is the same for every
+  // run of the same snapshot content, whoever ran the challenge (the dossier of a direct and a remote run must agree)
+  const head = `Condition validator ${x.id}@${r.version} (rule sha256 ${x.ruleSha256}; ${model ? "facts read from the shared protocol model by hash" : "shared protocol model not provided"}). Extra condition tested beyond the detector's trigger: ${x.condition}.`;
+  const tail = r.outcome === "supports" ? " The condition holds in the code as parsed (model facts by hash); this is support in the sense of the tier rules, not a confirmation."
+    : r.outcome === "weakens" ? " The condition is decidably false in the code as parsed: this weakens (does not eliminate) the lead." : " The validator abstained; this is NOT evidence that the issue is absent.";
+  const verdict = r.outcome === "supports" ? "Holds" : r.outcome === "weakens" ? "Does not hold" : "Not decided";
+  return { hypothesisId: h.id, evaluatorId: x.id, evaluatorVersion: r.version, outcome: r.outcome, rationale: `${head} ${verdict}: ${r.reason}.${tail}`.slice(0, 7900), spanIds: r.outcome === "inconclusive" ? [] : [primary],
+    inputSha256: sha256Hex(canonicalJson({ hypothesis_id: h.id, validator: x.id, version: r.version, model_sha256: model?.sha256 ?? null, lead })), raw: { ...r, lead } };
 }
 
 export const VALIDATOR_OUTPUT_SCHEMA = "agentsmith-validator-output/1";
@@ -287,9 +312,9 @@ export async function recordChallenge(store: Pick<ResearchStore, "recordEvaluati
 }
 
 /** Independent challenge of the leads by execution (compute, then record), in-process: the direct worker and the engine use this. */
-export async function runChallenge(pool: PoolOrReads, store: Pick<ResearchStore, "recordEvaluation">, lease: StepLease, snapshotId: string, stored: StoredHypothesis[]): Promise<Validation[]> {
+export async function runChallenge(pool: PoolOrReads, store: Pick<ResearchStore, "recordEvaluation">, lease: StepLease, snapshotId: string, stored: StoredHypothesis[], model: ModelInput | null = null): Promise<Validation[]> {
   const sources = await asPipelineReads(pool).snapshotSources(snapshotId);
-  return recordChallenge(store, lease, snapshotId, computeChallenge(sources, stored), "direct-worker");
+  return recordChallenge(store, lease, snapshotId, computeChallenge(sources, stored, model), "direct-worker");
 }
 
 export type DossierEntry = {
@@ -615,7 +640,7 @@ export async function buildDossier(pool: Pool, store: ResearchStore, snapshotId:
   for (const e of entries) summary[e.status ?? "unknown"] = (summary[e.status ?? "unknown"] ?? 0) + 1;
   const limitations = [
     "Every item is a lead produced by deterministic rules over source text; nothing was compiled, run against a chain or tested with a fuzzer.",
-    "Reentrancy, access-control, initializer, delegatecall, selfdestruct and unchecked-call leads are challenged by bounded execution of a modelled contract (a different method from the specialists); tx.origin leads have no independent method and stay unchallenged.",
+    "Reentrancy, access-control, initializer, delegatecall, selfdestruct and unchecked-call leads are challenged by bounded execution of a modelled contract (a different method from the specialists); strict-equality, missing-zero-check, divide-before-multiply, locked-ether and uninitialized-state leads (and, for one decidable condition, reentrancy leads) are challenged by the condition validators, each testing a stated condition beyond the detector's trigger and abstaining where it is not decidable; tx.origin leads have no independent method and stay unchallenged.",
     "No human review is recorded for any item. Status values come from the database view and say so.",
     "The analysis is intra-repository: calls into code outside the snapshot, inline assembly and unresolved modifiers are not analysed (they are listed as assumptions where they affect a lead).",
   ];

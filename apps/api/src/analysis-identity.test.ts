@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ANALYSIS_IDENTITIES, analysisIdentity, evaluationRelation, PARSER_FAMILY } from "./analysis-identity.js";
+import { ANALYSIS_IDENTITIES, ANALYSIS_IDENTITIES_0016, analysisIdentity, CONDITION_VALIDATOR_IDENTITIES, evaluationRelation, PARSER_FAMILY } from "./analysis-identity.js";
+import { CONDITION_VALIDATOR_METHOD, CONDITION_VALIDATORS } from "./analysis/solidity/validators/index.js";
 import { CAPABILITIES } from "./engine/capabilities.js";
 import { SPECIALIST_ID, VALIDATOR_ID } from "./analysis/solidity/pipeline.js";
 
@@ -11,7 +12,20 @@ describe("analysis identities (generator and evaluator families)", () => {
   it("migration 0016's seed (R3a) equals the code registry row for row", () => {
     const block = seed.slice(seed.indexOf("INSERT INTO analysis_identities"), seed.indexOf(";", seed.indexOf("INSERT INTO analysis_identities")));
     const rows = [...block.matchAll(/\('([^']+)', '([^']+)', '([^']+)', '([^']+)'\)/g)].map((m) => ({ id: m[1], role: m[2], analysisFamily: m[3], method: m[4] }));
-    expect(rows).toEqual(ANALYSIS_IDENTITIES.map((x) => ({ ...x })));
+    expect(rows).toEqual(ANALYSIS_IDENTITIES_0016.map((x) => ({ ...x })));
+  });
+
+  it("the condition-validator identity draft equals the code registry row for row, and every condition validator is registered in the parser family", () => {
+    const draft = readFileSync(join(__dirname, "..", "..", "..", "db", "drafts", "v1-condition-validators", "v1_condition_validators.sql"), "utf8");
+    const block = draft.slice(draft.indexOf("INSERT INTO analysis_identities"), draft.indexOf(";", draft.indexOf("INSERT INTO analysis_identities")));
+    const rows = [...block.matchAll(/\('([^']+)', '([^']+)', '([^']+)', '([^']+)'\)/g)].map((m) => ({ id: m[1], role: m[2], analysisFamily: m[3], method: m[4] }));
+    expect(rows).toEqual(CONDITION_VALIDATOR_IDENTITIES.map((x) => ({ ...x })));
+    expect(ANALYSIS_IDENTITIES).toEqual([...ANALYSIS_IDENTITIES_0016, ...CONDITION_VALIDATOR_IDENTITIES]);
+    expect(CONDITION_VALIDATORS.map((v) => v.id).sort()).toEqual(CONDITION_VALIDATOR_IDENTITIES.map((x) => x.id).sort());
+    for (const v of CONDITION_VALIDATORS) expect(analysisIdentity(v.id)).toEqual({ id: v.id, role: "evaluator", analysisFamily: PARSER_FAMILY, method: CONDITION_VALIDATOR_METHOD });
+    // cross-family to Slither, same-family (corroboration only) to the structural specialists
+    expect(evaluationRelation({ kind: "deterministic_rule", id: "slither" }, "condition-validator-strict-equality")).toBe("cross-family");
+    expect(evaluationRelation({ kind: "deterministic_rule", id: "solidity-structural-specialists" }, "condition-validator-reentrancy-gas-stipend")).toBe("same-family");
   });
 
   it("the specialists and the execution validators share the parser substrate but not the method", () => {

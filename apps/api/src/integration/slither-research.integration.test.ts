@@ -106,15 +106,19 @@ describe.skipIf(skipIntegration)("Slither as an optional stage of repository_res
     const ev = (await db.pool.query("SELECT h.id, e.evaluator_id, e.outcome FROM hypothesis_evaluations e JOIN hypotheses h ON h.id = e.hypothesis_id WHERE h.snapshot_id = $1 AND h.generator_id = 'slither'", [r.snapshotId])).rows;
     expect(new Set(ev.map((e) => e.id)).size).toBe(leads.length);
     expect(ev.every((e) => !/slither/i.test(e.evaluator_id))).toBe(true);
-    const byLead = new Map(ev.map((e) => [e.id, e.evaluator_id]));
+    const byLead = new Map<string, string[]>(); for (const e of ev) byLead.set(e.id, [...(byLead.get(e.id) ?? []), e.evaluator_id].sort());
     for (const l of leads) {
-      if (l.class === "reentrancy") expect(byLead.get(l.hypothesisId)).toBe(VALIDATOR_ID);
-      else if (["access-control", "selfdestruct", "delegatecall", "unchecked-call"].includes(l.class)) expect(byLead.get(l.hypothesisId)).toBe(`execution-challenge-${l.class}`);
-      else expect(byLead.get(l.hypothesisId)).toBe("no-independent-validator");
+      if (l.class === "reentrancy") expect(byLead.get(l.hypothesisId)).toEqual(["condition-validator-reentrancy-gas-stipend", VALIDATOR_ID].sort());
+      else if (["access-control", "selfdestruct", "delegatecall", "unchecked-call"].includes(l.class)) expect(byLead.get(l.hypothesisId)).toEqual([`execution-challenge-${l.class}`]);
+      else if (["strict-equality", "missing-zero-check", "divide-before-multiply", "locked-ether", "uninitialized-state"].includes(l.class)) expect(byLead.get(l.hypothesisId)).toEqual([`condition-validator-${l.class}`]);
+      else expect(byLead.get(l.hypothesisId)).toEqual(["no-independent-validator"]);
     }
     expect(ev.some((e) => e.evaluator_id.startsWith("execution-challenge-"))).toBe(true);
     const nv = (await db.pool.query("SELECT e.rationale FROM hypothesis_evaluations e JOIN hypotheses h ON h.id = e.hypothesis_id WHERE h.snapshot_id = $1 AND h.generator_id = 'slither' AND e.evaluator_id = 'no-independent-validator' LIMIT 1", [r.snapshotId])).rows[0];
     expect(nv.rationale).toMatch(/only been produced by slither@0\.11\.3 and has not been challenged/);
+    // the condition validators state the extra condition they tested beyond the detector's trigger, with their rule hash
+    const cv = (await db.pool.query("SELECT e.evaluator_version, e.rationale FROM hypothesis_evaluations e JOIN hypotheses h ON h.id = e.hypothesis_id WHERE h.snapshot_id = $1 AND h.generator_id = 'slither' AND e.evaluator_id = 'condition-validator-missing-zero-check' LIMIT 1", [r.snapshotId])).rows[0];
+    expect(cv.evaluator_version).toMatch(/^1\+r[0-9a-f]{16}$/); expect(cv.rationale).toMatch(/Extra condition tested beyond the detector's trigger/);
     expect(r.rows[3].output).toMatchObject({ status: "leads_challenged", slither: { status: "tool_completed", leads_challenged: leads.length } });
     // the dossier: Slither entries with their generator named, the specialist entries exactly as in the default run, coverage says what ran
     const d = r.dossier; const sl = d.entries.filter((e) => e.generator === "slither@0.11.3");

@@ -56,17 +56,22 @@ describe.skipIf(skipIntegration)("D7: evaluations are idempotent on their key (d
       // no duplicate: one evaluation per lead, one event per evaluation
       expect((await db.ownerPool.query("SELECT hypothesis_id, evaluator_id, count(*) FROM hypothesis_evaluations WHERE workflow_run_id = $1 GROUP BY 1, 2 HAVING count(*) > 1", [runId])).rows).toEqual([]);
       const leads = Number((await db.ownerPool.query("SELECT count(*) FROM hypotheses WHERE workflow_run_id = $1", [runId])).rows[0].count);
-      expect(after.filter((e) => e.event_type === "evaluation_recorded").length).toBe(leads);
+      // one evaluation per lead, plus the gas-stipend condition validator's on each reentrancy lead
+      const reentrancy = Number((await db.ownerPool.query("SELECT count(*) FROM hypotheses WHERE workflow_run_id = $1 AND family = 'solidity-reentrancy'", [runId])).rows[0].count);
+      expect(after.filter((e) => e.event_type === "evaluation_recorded").length).toBe(leads + reentrancy);
       // nothing overwritten or reordered: the events before the kill are a PREFIX of the events after, with the same seq and ids
       expect(after.slice(0, partial.length)).toEqual(partial);
       // and the latest outcome of every lead that was already evaluated before the kill is unchanged
       const final = new Map((await status(runId)).map((r) => [r.hypothesis_id, r]));
-      for (const r of partialStatus.filter((x) => x.evaluations > 0)) expect(final.get(r.hypothesis_id)).toEqual(r);
+      // (a lead that received a NEW evaluation from another evaluator after the kill, e.g. a reentrancy lead's gas-stipend condition
+      // validator, legitimately has one more; its earlier evaluation is still the same event, checked by the prefix above)
+      const later = new Set(after.slice(partial.length).filter((e) => e.event_type === "evaluation_recorded").map((e) => e.hypothesis_id));
+      for (const r of partialStatus.filter((x) => x.evaluations > 0 && !later.has(x.hypothesis_id))) expect(final.get(r.hypothesis_id)).toEqual(r);
       // the retried evaluations returned the ORIGINAL ids (the store answered with the existing row)
       const ids = (await db.ownerPool.query<{ id: string }>("SELECT evaluation_id AS id FROM hypothesis_events WHERE workflow_run_id = $1 AND evaluation_id IS NOT NULL ORDER BY seq", [runId])).rows.map((r) => r.id);
       expect(new Set(ids).size).toBe(ids.length);
       // evaluation provenance was recorded by the direct worker, once per evaluation
-      expect(Number((await db.ownerPool.query("SELECT count(*) FROM evaluation_provenance WHERE workflow_run_id = $1 AND recorded_by = 'direct-worker'", [runId])).rows[0].count)).toBe(leads);
+      expect(Number((await db.ownerPool.query("SELECT count(*) FROM evaluation_provenance WHERE workflow_run_id = $1 AND recorded_by = 'direct-worker'", [runId])).rows[0].count)).toBe(leads + reentrancy);
     } finally { delete process.env.STRUCTURAL_ANALYSIS_ENABLED; }
   });
 

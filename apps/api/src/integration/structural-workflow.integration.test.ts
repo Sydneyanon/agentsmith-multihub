@@ -73,7 +73,8 @@ describe.skipIf(skipIntegration)("structural analysis inside the repository_rese
     // everything is in the existing research store: hypotheses with spans and evaluations on THIS snapshot
     const n = async (sql: string) => Number((await db.pool.query(sql, [a.snapshot_id])).rows[0].n);
     expect(await n("SELECT count(*) n FROM hypotheses WHERE snapshot_id = $1")).toBe(analyze.hypotheses);
-    expect(await n("SELECT count(*) n FROM hypothesis_evaluations e JOIN hypotheses h ON h.id = e.hypothesis_id WHERE h.snapshot_id = $1")).toBe(analyze.hypotheses);
+    // one per hypothesis, plus the gas-stipend condition validator's on each reentrancy lead
+    expect(await n("SELECT count(*) n FROM hypothesis_evaluations e JOIN hypotheses h ON h.id = e.hypothesis_id WHERE h.snapshot_id = $1")).toBe(analyze.hypotheses + await n("SELECT count(*) n FROM hypotheses WHERE snapshot_id = $1 AND family = 'solidity-reentrancy'"));
     // the dossier recorded by the step equals one rebuilt from the stored records
     expect((await buildDossier(db.pool, new ResearchStore(db.pool), a.snapshot_id)).content_sha256).toBe(dossier.content_sha256);
     // outputs carry pointers, counts and metadata, never source text

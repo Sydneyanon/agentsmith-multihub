@@ -170,9 +170,9 @@ describe.skipIf(skipIntegration)("E2E adversarial: remote worker without a datab
     // (3) the API ran the validators itself and recorded its own verdicts, one per lead, each with provenance
     const evals = (await owner().query<{ hypothesis_id: string; evaluator_id: string; outcome: string; rationale: string; recorded_by: string; analysis_family: string }>(
       `SELECT e.hypothesis_id, e.evaluator_id, e.outcome, e.rationale, p.recorded_by, p.analysis_family FROM hypothesis_evaluations e JOIN evaluation_provenance p ON p.evaluation_id = e.id WHERE e.workflow_run_id = $1`, [x.runId])).rows;
-    expect(evals.length).toBe(hyps.length); expect(evals.every((e) => e.recorded_by === "api")).toBe(true);
-    expect(evals.find((e) => e.hypothesis_id === target)).toMatchObject({ evaluator_id: VALIDATOR_ID, outcome: "supports", analysis_family: "agentsmith-solidity-parser" });
-    expect(evals.find((e) => e.hypothesis_id === weak)).toMatchObject({ evaluator_id: VALIDATOR_ID, outcome: "weakens" }); // the API's verdict, not the forged one
+    expect(evals.filter((e) => e.evaluator_id !== "condition-validator-reentrancy-gas-stipend").length).toBe(hyps.length); expect(evals.every((e) => e.recorded_by === "api")).toBe(true);
+    expect(evals.find((e) => e.hypothesis_id === target && e.evaluator_id === VALIDATOR_ID)).toMatchObject({ evaluator_id: VALIDATOR_ID, outcome: "supports", analysis_family: "agentsmith-solidity-parser" });
+    expect(evals.find((e) => e.hypothesis_id === weak && e.evaluator_id === VALIDATOR_ID)).toMatchObject({ evaluator_id: VALIDATOR_ID, outcome: "weakens" }); // the API's verdict, not the forged one
     expect(evals.some((e) => e.rationale === FORGED)).toBe(false);
     // (4) the independent reproduction by ANOTHER analysis family (evm-execution), recorded by the trusted side
     const repro = await trustedReproduction(x.runId, target);
@@ -183,7 +183,10 @@ describe.skipIf(skipIntegration)("E2E adversarial: remote worker without a datab
 
     // no duplicated evaluation anywhere, despite the kills and the restart
     expect((await owner().query("SELECT hypothesis_id, evaluator_id, count(*) FROM hypothesis_evaluations WHERE workflow_run_id = $1 GROUP BY 1, 2 HAVING count(*) > 1", [x.runId])).rows).toEqual([]);
-    expect(Number((await owner().query("SELECT count(*) FROM hypothesis_evaluations WHERE workflow_run_id = $1", [x.runId])).rows[0].count)).toBe(hyps.length + 1);
+    // one per hypothesis, the gas-stipend condition validator's on each reentrancy lead, and the reproduction's
+    const stipend = Number((await owner().query("SELECT count(*) FROM hypothesis_evaluations WHERE workflow_run_id = $1 AND evaluator_id = 'condition-validator-reentrancy-gas-stipend'", [x.runId])).rows[0].count);
+    expect(stipend).toBe(Number((await owner().query("SELECT count(*) FROM hypothesis_evaluations WHERE workflow_run_id = $1 AND evaluator_id = $2", [x.runId, VALIDATOR_ID])).rows[0].count));
+    expect(Number((await owner().query("SELECT count(*) FROM hypothesis_evaluations WHERE workflow_run_id = $1", [x.runId])).rows[0].count)).toBe(hyps.length + stipend + 1);
 
     // (5) the evidence linkage: hypothesis -> spans -> evaluations (with families and their relation to the generator) -> reproduction
     const linkage = (await owner().query<{ path: string; line_start: number; evaluator_id: string; outcome: string; evaluator_family: string; relation: string }>(
@@ -191,7 +194,10 @@ describe.skipIf(skipIntegration)("E2E adversarial: remote worker without a datab
          FROM hypothesis_evidence he JOIN evidence_spans s ON s.id = he.span_id
          JOIN evaluation_independence x ON x.hypothesis_id = he.hypothesis_id
         WHERE he.hypothesis_id = $1 AND he.role = 'primary' ORDER BY x.evaluator_id`, [target])).rows;
-    expect(linkage.map((l) => [l.path, l.evaluator_id, l.outcome, l.evaluator_family, l.relation])).toEqual([
+    // the gas-stipend condition validator also evaluated it; without its identity draft (db/drafts/v1-condition-validators) the database
+    // reads its family as unknown, which counts for nothing (conservative)
+    expect(linkage.filter((l) => l.evaluator_id === "condition-validator-reentrancy-gas-stipend").map((l) => [l.evaluator_family, l.relation])).toEqual([[null, "unknown_family"]]);
+    expect(linkage.filter((l) => l.evaluator_id !== "condition-validator-reentrancy-gas-stipend").map((l) => [l.path, l.evaluator_id, l.outcome, l.evaluator_family, l.relation])).toEqual([
       ["contracts/Bank2.sol", "foundry-forge", "supports", "evm-execution", "cross_family"],
       ["contracts/Bank2.sol", VALIDATOR_ID, "supports", "agentsmith-solidity-parser", "same_family"]]);
     const cited = (await owner().query("SELECT count(*)::int AS n FROM evaluation_evidence ee JOIN hypothesis_evidence he ON he.span_id = ee.span_id AND he.hypothesis_id = $1 WHERE ee.evaluation_id = $2", [target, repro])).rows[0].n;
@@ -203,13 +209,15 @@ describe.skipIf(skipIntegration)("E2E adversarial: remote worker without a datab
     const d: Dossier = await buildDossier(owner(), new ResearchStore(owner()), snap.id);
     const e = d.entries.find((x2) => x2.hypothesis_id === target)!;
     expect(e.origin).toEqual({ generator: "solidity-structural-specialists@1", generator_kind: "deterministic_rule", analysis_family: "agentsmith-solidity-parser", method: "structural-pattern-rules" });
-    expect(e.validators.map((v) => [v.evaluator, v.analysis_family, v.relation, v.outcome])).toEqual([[`foundry-forge@${FOUNDRY_VERSION}`, "evm-execution", "cross-family", "supports"], [`${VALIDATOR_ID}@1`, "agentsmith-solidity-parser", "same-family", "supports"]]);
+    // the dossier reads families from the code registry: the gas-stipend condition validator is parser-family, same-family here
+    expect(e.validators.filter((v) => v.evaluator.startsWith("condition-validator-reentrancy-gas-stipend@")).map((v) => [v.analysis_family, v.relation])).toEqual([["agentsmith-solidity-parser", "same-family"]]);
+    expect(e.validators.filter((v) => !v.evaluator.startsWith("condition-validator-")).map((v) => [v.evaluator, v.analysis_family, v.relation, v.outcome])).toEqual([[`foundry-forge@${FOUNDRY_VERSION}`, "evm-execution", "cross-family", "supports"], [`${VALIDATOR_ID}@1`, "agentsmith-solidity-parser", "same-family", "supports"]]);
     expect(e.supporting_evidence.map((s) => [s.evaluator.replace(/@.*$/, ""), s.analysis_family, s.relation])).toEqual([["foundry-forge", "evm-execution", "cross-family"], [VALIDATOR_ID, "agentsmith-solidity-parser", "same-family"]]);
     expect(e.reproduction).not.toBe("none");
     expect((e.reproduction as Array<{ rationale: string }>)[0]!.rationale).toContain(STAND_IN);
     expect(e.assessment.verdict).toBe("supported_cross_family"); expect(e.assessment.text).toMatch(/NOT confirmed/);
     expect(e.provenance).toMatchObject({ claim: "api_derived" });
-    expect(e.provenance.evaluations.map((v) => [v.evaluator, v.recorded_by])).toEqual([["foundry-forge", "trusted_runner"], [VALIDATOR_ID, "api_verified"]]);
+    expect(e.provenance.evaluations.map((v) => [v.evaluator, v.recorded_by])).toEqual([["condition-validator-reentrancy-gas-stipend", "api_verified"], ["foundry-forge", "trusted_runner"], [VALIDATOR_ID, "api_verified"]]);
     const w = d.entries.find((x2) => x2.hypothesis_id === weak)!;
     expect(w.contradicting_evidence.map((c) => [c.evaluator.replace(/@.*$/, ""), c.outcome])).toEqual([[VALIDATOR_ID, "weakens"]]);
     expect(w.supporting_evidence).toEqual([]); expect(w.assessment.verdict).toBe("weakened");

@@ -75,7 +75,7 @@ import { preregistrationDigest, REGISTRY_SHA256, TEMPLATES } from "../apps/api/s
 import { runTemplateReproduction } from "../apps/api/src/engine/reproduction/run-template.js";
 import { appendTemplateReproduction, leadAnchors, processTemplateReproduceStep, processTemplateValidateStep } from "../apps/api/src/engine/reproduction/steps.js";
 import { derive } from "../apps/api/src/engine/reproduction/derive.js";
-import { applyApprovalsDraft, APPROVALS_DRAFT } from "../apps/api/src/integration/drafts.js";
+import { applyApprovalsDraft, applyConditionValidatorsDraft, APPROVALS_DRAFT, CONDITION_VALIDATORS_DRAFT } from "../apps/api/src/integration/drafts.js";
 import { recordApprovalIn } from "../apps/api/src/approvals/store.js";
 import { parseBountyScope } from "../apps/api/src/acquisition/bounty-scope.js";
 import { appendWeirdness, processWeirdnessChallengeStep, processWeirdnessQuestionsStep, WEIRDNESS_CHALLENGE_STEP, WEIRDNESS_QUESTIONS_STEP } from "../apps/api/src/engine/weirdness/steps.js";
@@ -265,6 +265,9 @@ async function weirdness(runId: string): Promise<void> {
 const fx = gitFixtureFromClone(CLONE, COMMIT, { owner: OWNER, repo: NAME });
 const db = await migratedTestDatabase();
 if (APPROVALS) await applyApprovalsDraft(db); // DISPOSABLE database only (created and dropped here); never db/migrations, never production
+// the condition validators' identity rows (draft), so the database's independence views know their family; DISPOSABLE database only
+await applyConditionValidatorsDraft(db);
+const CONDITION_DRAFT_DISCLOSURE = `draft ${CONDITION_VALIDATORS_DRAFT.dir}/${CONDITION_VALIDATORS_DRAFT.file} (six analysis_identities rows for the condition validators) applied to this DISPOSABLE database only (created and dropped by the demo)`;
 const gh = await startLoopbackGitHub();
 gh.add(fx);
 const depFixtures = DEP_CLONES.map((d) => { const f = gitFixtureFromClone(d.dir, d.commit, { owner: d.owner, repo: d.repo }); gh.add(f); return f; });
@@ -280,6 +283,7 @@ const save = (name: string, body: unknown) => {
 let failure: unknown = null;
 try {
   console.log(`source: ${SOURCE_LABEL}`);
+  console.log(CONDITION_DRAFT_DISCLOSURE);
   console.log(`stand-in serves ${fx.treeEntries.filter((e) => e.type === "blob").length} blobs, tree ${fx.treeSha}, archive ${fx.tarGz.length} bytes`);
   for (const f of depFixtures) console.log(`  dependency clone ${f.owner}/${f.repo}@${f.commitSha}: ${f.treeEntries.filter((e) => e.type === "blob").length} blobs, archive ${f.tarGz.length} bytes`);
   // 1. the real API process: worker routes on the private listener; its own GitHubSource (D2) points at the stand-in
@@ -358,7 +362,7 @@ try {
   const dossier = await call("GET", `/v1/research/snapshots/${snapshotId}/dossier`);
   if (dossier.status !== 200) throw new Error(`dossier not served: ${dossier.status} ${JSON.stringify(dossier.body)}`);
   const records = {
-    label: SOURCE_LABEL, run_id: runId, snapshot_id: snapshotId, project_id: projectId, intake_request: { kind: "url", value: submitted, source: "github" }, intake_response: intake.body,
+    label: SOURCE_LABEL, condition_validator_identity_draft: CONDITION_DRAFT_DISCLOSURE, run_id: runId, snapshot_id: snapshotId, project_id: projectId, intake_request: { kind: "url", value: submitted, source: "github" }, intake_response: intake.body,
     worker: { mode: "remote (option D: WORKER_STORE=api, run-scoped token, no database credential)", exit: workerCode, token_id: minted.body.token_id },
     run: { status: runRow.status, created_at: runRow.created_at, completed_at: runRow.completed_at }, step_timings: timings, step_outputs: Object.fromEntries(steps.map((s) => [s.step_key, s.output])),
     stand_in_requests: gh.hits.map((h) => `${h.method} ${h.url.replace(/\?.*$/, "")}`),

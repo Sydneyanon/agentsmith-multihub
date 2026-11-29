@@ -52,8 +52,12 @@ describe.skipIf(skipIntegration)("challenge_leads reads hypothesis identity from
       await dispatchAnalysisStep(r.ctx, (await r.worker.claimNext([DOSSIER_STEP_KEY]))!);
     } finally { mutate.on = false; }
     const ev = await evals(r.output.hypothesis_ids);
-    // exactly one evaluation per stored hypothesis, and only for those
-    expect(ev.map((e) => e.hypothesis_id).sort()).toEqual([...r.output.hypothesis_ids].sort());
+    // exactly one evaluation per stored hypothesis and evaluator, and only for those; the only second evaluator is the gas-stipend
+    // condition validator, which every reentrancy lead also receives
+    const primary = ev.filter((e) => e.evaluator_id !== "condition-validator-reentrancy-gas-stipend");
+    expect(primary.map((e) => e.hypothesis_id).sort()).toEqual([...r.output.hypothesis_ids].sort());
+    const stipend = ev.filter((e) => e.evaluator_id === "condition-validator-reentrancy-gas-stipend").map((e) => e.hypothesis_id).sort();
+    expect(stipend).toEqual(primary.filter((e) => e.evaluator_id === "reentrancy-execution-validator").map((e) => e.hypothesis_id).sort());
     // findings came from the stored payloads (the original function names), not from the changed analyzer
     expect(ev.some((e) => /_renamed|analyzer changed/.test(e.rationale))).toBe(false);
     expect(ev.filter((e) => e.outcome === "supports").length).toBeGreaterThan(0);
@@ -69,7 +73,7 @@ describe.skipIf(skipIntegration)("challenge_leads reads hypothesis identity from
     const payloads = { ...r.output.finding_payloads }; delete payloads[noPayload!]; payloads[otherPayload!] = r.output.finding_payloads[noPayload!]!;
     await db.ownerPool.query("UPDATE workflow_steps SET output = jsonb_set(output, '{finding_payloads}', $2::jsonb) WHERE workflow_run_id = $1 AND step_key = $3", [r.runId, JSON.stringify(payloads), ANALYZE_STEP_KEY]);
     await dispatchAnalysisStep(r.ctx, (await r.worker.claimNext([CHALLENGE_STEP_KEY]))!);
-    const ev = await evals(r.output.hypothesis_ids);
+    const ev = (await evals(r.output.hypothesis_ids)).filter((e) => e.evaluator_id !== "condition-validator-reentrancy-gas-stipend");
     expect(ev.length).toBe(r.output.hypothesis_ids.length);
     const a = ev.find((e) => e.hypothesis_id === noPayload)!; const b = ev.find((e) => e.hypothesis_id === otherPayload)!;
     expect(a.outcome).toBe("inconclusive"); expect(a.rationale).toMatch(/Not challenged: no canonical finding payload is recorded/);

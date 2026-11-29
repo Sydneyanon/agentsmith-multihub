@@ -364,7 +364,9 @@ describe.skipIf(skipIntegration)("ADVERSARIAL (shared scenarios) against D: a co
     const prov = (await owner().query<{ validator_id: string; validator_version: string; analysis_family: string; input_sha256: string; recorded_by: string; snapshot_id: string; content: Buffer }>(
       "SELECT p.validator_id, p.validator_version, p.analysis_family, p.input_sha256, p.recorded_by, p.snapshot_id, b.content FROM evaluation_provenance p JOIN research_blobs b ON b.content_sha256 = p.output_blob_sha256 WHERE p.workflow_run_id = $1", [V.runId])).rows;
     expect(prov.length).toBe(await count("SELECT count(*) AS n FROM hypothesis_evaluations WHERE workflow_run_id = $1", [V.runId]));
-    expect(prov.length).toBe(leads.length);
+    // one evaluation per lead, plus the gas-stipend condition validator's on each reentrancy lead (beside the reentrancy validator's)
+    expect(prov.filter((x) => x.validator_id !== "condition-validator-reentrancy-gas-stipend").length).toBe(leads.length);
+    expect(prov.filter((x) => x.validator_id === "condition-validator-reentrancy-gas-stipend").length).toBe(prov.filter((x) => x.validator_id === "reentrancy-execution-validator").length);
     for (const x of prov) {
       expect(x.recorded_by).toBe("api"); expect(x.snapshot_id).toBe(snap);
       expect(x.analysis_family).toBe(analysisIdentity(x.validator_id)!.analysisFamily);
@@ -601,7 +603,7 @@ describe.skipIf(skipIntegration)("ADVERSARIAL (shared scenarios) against D: a co
     expect(await count("SELECT count(*) AS n FROM repo_snapshots WHERE workflow_run_id = $1", [W.runId])).toBe(1);
     const dup = (await owner().query("SELECT hypothesis_id, evaluator_id, count(*)::int AS n FROM hypothesis_evaluations WHERE workflow_run_id = $1 GROUP BY 1, 2 HAVING count(*) > 1", [W.runId])).rows;
     expect(dup).toEqual([]); // [PREVENTED by D1+D7]; before the fixes: a duplicate evaluation from the retried challenge
-    expect(await count("SELECT count(*) AS n FROM hypothesis_evaluations WHERE hypothesis_id = $1", [h])).toBe(1);
+    expect(await count("SELECT count(*) AS n FROM hypothesis_evaluations WHERE hypothesis_id = $1 AND evaluator_id <> 'condition-validator-reentrancy-gas-stipend'", [h])).toBe(1);
 
     // (2) API down longer than the client's retries, then restarted on the same private port (kept bound, never re-bound), mid-acquisition
     const fixed = await startApi();

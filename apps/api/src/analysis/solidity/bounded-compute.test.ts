@@ -20,7 +20,8 @@ describe("bounded compute (the API's analysis runner)", () => {
     const stored: StoredHypothesis[] = a.result.structure.findings.map((f, i) => ({ id: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`, finding: f, spanIds: ["00000000-0000-4000-8000-ffffffffffff"] }));
     const ch = await c.run<{ planned: PlannedEvaluation[] }>("challenge", { sources, stored });
     expect(ch.result.planned).toEqual(JSON.parse(JSON.stringify(computeChallenge(sources, stored))));
-    expect(ch.result.planned.length).toBe(stored.length);
+    // one evaluation per lead, plus the gas-stipend condition validator's on each reentrancy lead
+    expect(ch.result.planned.length).toBe(stored.length + stored.filter((h) => h.finding.class === "reentrancy").length);
     expect(a.wallMs).toBeGreaterThan(0);
   }, 60_000);
 

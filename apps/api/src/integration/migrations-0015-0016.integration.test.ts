@@ -84,7 +84,8 @@ describe.skipIf(skipIntegration)("migrations 0015 and 0016: upgrade from the PRO
       await db.ownerPool.query(`INSERT INTO bounty_programs (canonical_key, project_name, name_key, resolved, status, verification) VALUES ('sherlock:prod', 'prod', 'prod', '{}'::jsonb, 'active', 'official_confirmed')`);
     } finally { delete process.env.STRUCTURAL_ANALYSIS_ENABLED; }
     const counts = (await db.ownerPool.query("SELECT (SELECT count(*) FROM hypotheses)::int AS h, (SELECT count(*) FROM hypothesis_evaluations)::int AS e, (SELECT count(*) FROM evidence_spans)::int AS s, (SELECT count(*) FROM research_blobs)::int AS b")).rows[0];
-    expect(counts.h).toBeGreaterThan(10); expect(counts.e).toBe(counts.h + 1); expect(counts.s).toBeGreaterThan(10);
+    const reentrancy = Number((await db.ownerPool.query("SELECT count(*)::int AS n FROM hypotheses WHERE family = 'solidity-reentrancy'")).rows[0].n); // + the gas-stipend condition validator's
+    expect(counts.h).toBeGreaterThan(10); expect(counts.e).toBe(counts.h + reentrancy + 1); expect(counts.s).toBeGreaterThan(10);
     const existing = await baseTables(db.ownerPool);
     const research = existing.filter((t) => t !== "schema_migrations");
     const cat0 = await catalog(db.ownerPool); const data0 = await data(db.ownerPool, existing);
