@@ -5,7 +5,7 @@ import "../tools/tool-host/register.js";
 import { verifiedTools } from "../tools/tools-image.js";
 import { derive, observe } from "./derive.js";
 import { CHEATCODE_ALLOW, ORACLES, REGISTRY_SHA256, TEMPLATES } from "./registry.js";
-import { runTemplateReproduction } from "./run-template.js";
+import { compileTarget, runTemplateReproduction } from "./run-template.js";
 import { ALLOWED_INPUT_FIELDS, authorTest, cheatcodeViolations, FORBIDDEN_INPUT_FIELDS, type AbiEntry } from "./template-author.js";
 
 const fn = (name: string, o: Partial<AbiEntry> = {}): AbiEntry => ({ type: "function", name, inputs: [], outputs: [], stateMutability: "nonpayable", ...o });
@@ -92,4 +92,21 @@ describe.skipIf(!tools.ok || process.getuid?.() !== 0 || !tools.forgeStdSrc)("C4
     expect(v.derived).toMatchObject({ outcome: "measurement", fired: true });
     expect(s.derived?.fired).not.toBe(true);
   }, 300_000);
+});
+
+/**
+ * usx-investigation-1 blocker (regression): the reproducer compiled the anchor's file with no dependency sources and no remappings, so a
+ * target importing through a remapping (every USX contract: `@openzeppelin/...`) never compiled and every lead abstained before any
+ * template was tried. With the run's compile context (dependency files + usable remappings) the same target compiles.
+ */
+describe.skipIf(!tools.ok || process.getuid?.() !== 0)("template reproducer: the run's dependency compile context (REAL pinned solc)", () => {
+  it("a target importing through a remapping compiles only with the context", async () => {
+    const own = [{ path: "src/T.sol", content: Buffer.from(`// SPDX-License-Identifier: MIT\npragma solidity 0.8.30;\nimport {L} from "@dep/L.sol";\ncontract T { function f() external pure returns (uint256) { return L.one(); } }\n`) }];
+    const dependencyFiles = [{ path: "lib/dep/src/L.sol", content: Buffer.from(`// SPDX-License-Identifier: MIT\npragma solidity ^0.8.0;\nlibrary L { function one() internal pure returns (uint256) { return 1; } }\n`) }];
+    const image = tools.ok ? tools : (undefined as never);
+    const without = await compileTarget({ files: own, path: "src/T.sol", contract: "T", image });
+    expect(without.ok).toBe(false);
+    const withCtx = await compileTarget({ files: own, path: "src/T.sol", contract: "T", image, context: { dependencyFiles, remappings: ["@dep/=lib/dep/src/"] } });
+    expect(withCtx.ok).toBe(true); if (withCtx.ok) { expect(withCtx.solc).toBe("0.8.30"); expect(withCtx.args.slice(0, 1)).toEqual(["@dep/=lib/dep/src/"]); expect(withCtx.bytecode.length).toBeGreaterThan(10); }
+  }, 120_000);
 });

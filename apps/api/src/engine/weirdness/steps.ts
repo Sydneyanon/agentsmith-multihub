@@ -9,6 +9,7 @@ import { ResearchStore } from "../../research-state.js";
 import type { ClaimedStep, WorkflowWorker } from "../../worker.js";
 import { runTemplateReproduction } from "../reproduction/run-template.js";
 import { TEMPLATES } from "../reproduction/registry.js";
+import { compileContextOfRun } from "../reproduction/steps.js";
 import { toolSource } from "../tools/tools-image.js";
 import { RULES_SHA256, weirdnessQuestions, WEIRDNESS_IDENTITY, type Question } from "./rules.js";
 
@@ -132,12 +133,12 @@ export async function processWeirdnessChallengeStep(ctx: Ctx, step: ClaimedStep)
     await recordChallenge(store, lease, snap.snapshotId, planned, "direct-worker");
     // 2. Foundry templates (evm-execution), where one fits: reproduction records only
     const source = toolSource(env); const files = sources.map((s) => ({ path: s.path, content: Buffer.from(s.text, "utf8") }));
-    const foundry: Array<Record<string, unknown>> = [];
+    const foundry: Array<Record<string, unknown>> = []; const context = await compileContextOfRun(ctx.pool, step.workflow_run_id);
     for (const r of qs) {
       const cls = r.question.challenge_as;
       if (!cls || !TEMPLATE_CLASSES.has(cls)) { foundry.push({ hypothesis_id: r.hypothesis_id, attempted: false, reason: cls ? `no preregistered template for ${cls}` : "no challenge class" }); continue; }
       if (source.mode !== "image") { foundry.push({ hypothesis_id: r.hypothesis_id, attempted: false, reason: "no verified tools image" }); continue; }
-      const t = await runTemplateReproduction({ files, anchor: { file: r.question.file, contract: r.question.contract.replace(/@.*$/, ""), function: r.question.function }, cls, image: source.image });
+      const t = await runTemplateReproduction({ files, anchor: { file: r.question.file, contract: r.question.contract.replace(/@.*$/, ""), function: r.question.function }, cls, image: source.image, ...(context ? { context } : {}) });
       foundry.push({ hypothesis_id: r.hypothesis_id, attempted: true, class: cls, status: t.status, template: t.author.template, derived: t.derived, abstention: t.abstention ?? null, failure: t.failure ?? null, test_sha256: t.author.test_sha256 });
     }
     await ctx.worker.complete(step.id, { status: "challenged", evaluators: { validators: "execution validators (agentsmith-solidity-parser: SAME substrate as Weirdness)", foundry: "foundry-forge (evm-execution), template reproduction records, never evaluations" },

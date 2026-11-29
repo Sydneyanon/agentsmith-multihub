@@ -19,16 +19,24 @@ import { authorTest, type AbiEntry, type Authored, type TemplateAuthorInput } fr
  * Every raw output, exit code, digest and tool hash is returned for the record.
  */
 export type CompiledTarget = { ok: true; abi: AbiEntry[]; bytecode: string; solc: string; solcSha256: string; sourceSha256: string; stdoutSha256: string; args: string[]; exitCode: number | null; failedAttempts: Array<{ solc: string; detail: string }> };
-export async function compileTarget(input: { files: ReadonlyArray<{ path: string; content: Buffer }>; path: string; contract: string; image: VerifiedTools; timeoutMs?: number }): Promise<CompiledTarget | { ok: false; failure: ToolFailure; failedAttempts: Array<{ solc: string; detail: string }> }> {
+/**
+ * The compile context of a run with acquired dependencies (C3): the dependencies' Solidity files, each under its dependency path, and the
+ * remappings whose target is really there (usableRemappings). Without it, every target that imports through a remapping (all of USX:
+ * `@openzeppelin/...`, `@layerzerolabs/...`) failed to compile and the reproducer abstained before any template was tried.
+ */
+export type CompileContext = { dependencyFiles: ReadonlyArray<{ path: string; content: Buffer }>; remappings: readonly string[] };
+export async function compileTarget(input: { files: ReadonlyArray<{ path: string; content: Buffer }>; path: string; contract: string; image: VerifiedTools; timeoutMs?: number; context?: CompileContext }): Promise<CompiledTarget | { ok: false; failure: ToolFailure; failedAttempts: Array<{ solc: string; detail: string }> }> {
   const f = input.files.find((x) => x.path === input.path);
   const failedAttempts: Array<{ solc: string; detail: string }> = [];
   if (!f) return { ok: false, failure: { code: "input_invalid", detail: `${input.path} is not in the snapshot` }, failedAttempts };
   const c = selectSolc(f.content.toString("utf8"), [...input.image.solc.keys()]);
   if (!c.ok) return { ok: false, failure: { code: "compile_failed", detail: `${c.code}: ${c.detail}` }, failedAttempts };
-  const work = materialise(input.files); const home = mkdtempSync(join(tmpdir(), "agentsmith-tool-home-"));
+  const own = new Set(input.files.map((x) => x.path));
+  const extra = (input.context?.dependencyFiles ?? []).filter((x) => !own.has(x.path)); // a dependency never overwrites a file of the snapshot
+  const work = materialise([...input.files, ...extra]); const home = mkdtempSync(join(tmpdir(), "agentsmith-tool-home-"));
   try {
     for (const v of c.candidates) {
-      const bin = input.image.solc.get(v)!; const args = ["--combined-json", "abi,bin", input.path];
+      const bin = input.image.solc.get(v)!; const args = [...(input.context?.remappings ?? []), "--combined-json", "abi,bin", input.path];
       const r = await runFixed(bin, args, { cwd: work.dir, timeoutMs: input.timeoutMs ?? 120_000, home, sandbox: { image: input.image.root } });
       if (r.spawnError) return { ok: false, failure: { code: "tool_unavailable", detail: `${r.spawnError}: ${r.stderr.slice(0, 300)}` }, failedAttempts };
       if (r.timedOut) return { ok: false, failure: { code: "timeout", detail: `solc ${v} timed out` }, failedAttempts };
@@ -52,10 +60,10 @@ export type TemplateRun = {
   test: { path: string; content: string } | null; rawOutputs: string[];
 };
 
-export async function runTemplateReproduction(input: { files: ReadonlyArray<{ path: string; content: Buffer }>; anchor: TemplateAuthorInput["anchor"]; cls: string; image: VerifiedTools; timeoutMs?: number }): Promise<TemplateRun> {
+export async function runTemplateReproduction(input: { files: ReadonlyArray<{ path: string; content: Buffer }>; anchor: TemplateAuthorInput["anchor"]; cls: string; image: VerifiedTools; timeoutMs?: number; context?: CompileContext }): Promise<TemplateRun> {
   const author = { id: TEMPLATE_AUTHOR.id, version: TEMPLATE_AUTHOR.version, analysis_family: TEMPLATE_AUTHOR.analysisFamily, template: null as string | null, registry_sha256: REGISTRY_SHA256, preregistration_digest: preregistrationDigest(), facts_used: null as Record<string, unknown> | null, test_sha256: null as string | null };
   const base = { author, compile: null, forge: null, test: null, rawOutputs: [] as string[] };
-  const comp = await compileTarget({ files: input.files, path: input.anchor.file, contract: input.anchor.contract, image: input.image });
+  const comp = await compileTarget({ files: input.files, path: input.anchor.file, contract: input.anchor.contract, image: input.image, ...(input.context ? { context: input.context } : {}) });
   if (!comp.ok) return { ...base, status: "abstained", derived: null, abstention: { code: comp.failure.code === "compile_failed" ? "old_solidity_not_compiled" : comp.failure.code, reason: comp.failure.detail }, compile: { failure: comp.failure, failedAttempts: comp.failedAttempts } };
   const { abi, bytecode, ok: _ok, ...compRec } = comp; void _ok;
   const compile = { ...compRec, bytecode_sha256: sha256(Buffer.from(bytecode, "hex")) };
