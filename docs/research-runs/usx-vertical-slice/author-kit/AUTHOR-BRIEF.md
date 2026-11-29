@@ -13,13 +13,15 @@ You receive (the author kit, plan §13.2; prereg §2.1 "Briefing"):
 - `PREREGISTRATION.md` §2.2–§2.8 (categories, terms, counts, the answer-key schema, the packaging contract, the facts schema, the
   threat model, the validator, sealing) and the **property-class vocabulary** of §3.2 (§4 below: the classes and their definitions
   only);
-- the bundle validator (`eval/usx-vs/validate-bundle.sh` and the code it runs) and the pinned tools lock
-  (`deploy/tools/tools.lock.json`: forge 1.5.1, solc 0.8.28 and 0.8.30, forge-std 1.9.7);
+- the bundle validator **as a command you can run, not as code you can read**: `sudo /usr/local/bin/bench-validate <name> [--set
+  S1|S2|example]` (owner decision 2026-11-29: the validator contains development code, so it is installed root-only; you see its
+  report, never its source, configuration, logs or work files), and the pinned tools for your own use in `/opt/bench-tools`
+  (forge 1.5.1, solc 0.8.28 and 0.8.30, forge-std 1.9.7);
 - the public example **EX01** (`author-kit/EX01/`);
 - the owner's **public** age recipient (one `age1…` line per set). Only the public line is ever given to you. If anything that looks
   like a private key (`AGE-SECRET-KEY-…`) reaches you, stop and tell the owner; do not use, copy or repeat it (rule KEY-1).
 
-You never receive, and must not look for: development code other than the validator, development sessions, repositories, memory or
+You never receive, and must not look for: development code (the validator's code included), development sessions, repositories, memory or
 history; the list of engine templates or detectors, any mapping from templates to property classes, or anything about how the
 systems under test work; the other set's content or its authors' notes.
 
@@ -177,11 +179,15 @@ context included, so that any subset composes). Per seeded protocol, `protocols[
 
 ## 8. Validate before sealing
 
-Run, in the author environment, on the finished bundle (the directory holding `cases/` and `key/`):
+Put the finished bundle (the directory holding `cases/` and `key/`) at `~/bundles/<name>` (`<name>`: letters, digits, `_`, `-`;
+at most 64 characters; no symbolic links, hard links, special files or setuid files inside), then run:
 
 ```
-eval/usx-vs/validate-bundle.sh <bundle-dir> --set S1 --out validation-S1.json     # or --set S2 for S2
+sudo /usr/local/bin/bench-validate <name> --set S1     # or --set S2 for S2
 ```
+
+The command copies your bundle, validates the copy and prints the JSON report and the per-check summary; save the printed report
+for the commitment. Nothing else can be run with `sudo`.
 
 - Every check V0–V12 must pass (exit code 0, `ALL CHECKS PASS`). If one fails, fix the bundle and run again; never edit the
   validator, the tools or their configuration. Record the printed **report sha256** and the **validator sha256** for the commitment.
@@ -189,7 +195,9 @@ eval/usx-vs/validate-bundle.sh <bundle-dir> --set S1 --out validation-S1.json   
   never sealable; never use it for your set.
 - The validator is offline, uses only the pinned tools in the no-network sandbox and runs nothing but `forge test`. A full run takes
   about 20 seconds per seeded protocol pair; run it early and often.
-- Before your first protocol, run it on EX01 (`--set example`) and read `EX01/` to see a passing bundle.
+- Before your first protocol, copy `~/author-kit/EX01` to `~/bundles/EX01`, run `sudo /usr/local/bin/bench-validate EX01 --set
+  example`, and read `EX01/` to see a passing bundle.
+- **Imports:** relative imports only; no import remappings and no `remappings.txt` (owner decision 2026-11-29).
 
 ## 9. Sealing (for orientation; §2.8; only after every check passes)
 
