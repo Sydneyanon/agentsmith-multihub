@@ -1,10 +1,11 @@
-# Amendment 5 (DRAFT, 2026-11-30): three-layer evaluation; G-SEAL paused
+# Amendment 5 (2026-11-30): three-layer evaluation; G-SEAL paused
 
-> **Status: DRAFT amendment — NOT applied, NOT frozen, NOT merged.** Owner approved the *direction* (2026-11-30) and asked that the
-> amendment be drafted but not frozen or merged without a further explicit go. This file states precisely what the amendment would
-> change in the hash-locked preregistration and plan; **it does not edit those files.** Rationale and the option comparison are in
-> `AMENDMENT-5-PROPOSAL-three-layer-evaluation.md`. When the owner approves freezing, these edits are applied to the named sections by a
-> dated commit and the hashes in `G0-APPROVAL.md` are updated in the same commit.
+> **Status: APPROVED and FROZEN, 2026-11-30 (owner).** A dated amendment in the manner of Amendments 1–3: it records a change agreed
+> after G0 and takes precedence from its date. It **does not edit the bytes** of `PREREGISTRATION.md`, `usx-vertical-slice-plan.md`,
+> `ISOLATION-VERIFICATION-PLAN.md`, `DECISION-SHEET-G0.md` or `G0-APPROVAL.md`, so the G0 hashes remain valid; the owner's instruction
+> was to keep this as a dated amendment rather than silently rewrite the original preregistration. Rationale and the option comparison
+> are in `AMENDMENT-5-PROPOSAL-three-layer-evaluation.md`. The sections below state what, from this date, the preregistration's effective
+> meaning is where it differs from the frozen text; the frozen text is read subject to this amendment.
 
 ## What this amendment changes (precise, section by section)
 
@@ -27,5 +28,5 @@
    gates.
 
 ## Not in this amendment
-No engine change, no production change, no new spend. Layers 2 and 3 get their own specs later. This draft awaits the owner's explicit
-"freeze and apply" before it edits the preregistration.
+No engine change, no production change, no new spend. Layers 2 and 3 get their own specs later. Layer 1 is registered
+separately in `eval/layer1/REGISTRATION.md` (committed before its run). This amendment edits no frozen file; it is the dated record.
