@@ -36,4 +36,4 @@ shared subscription.
   seal nothing; pause G-SEAL; amend the benchmark design (option (a): e.g. human-written seeded cases) by dated amendment before any
   new attempt.
 - **Exposure:** the author's status text reached the development side; recorded in `eval/exposure.json`. The draft is discarded
-  (`~/bundles/S1` deleted on the owner's instruction) and never reused. The S1/S2 key pairs and public recipients are unaffected.
+  (deletion of `~/bundles/S1`, including `_scratch`, instructed by the owner; **confirmation pending**) and never reused. The S1/S2 key pairs and public recipients are unaffected.
