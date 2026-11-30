@@ -68,7 +68,7 @@ CREATE TABLE research_target_decisions (
 CREATE UNIQUE INDEX research_target_decisions_once ON research_target_decisions (proposal_id) WHERE proposal_id IS NOT NULL;
 CREATE INDEX research_target_decisions_program ON research_target_decisions (bounty_program_id);
 
-CREATE FUNCTION research_target_decisions_guard() RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+CREATE FUNCTION research_target_decisions_guard() RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public, pg_temp AS $$
 DECLARE p record;
 BEGIN
   IF NEW.proposal_id IS NOT NULL THEN
@@ -94,7 +94,7 @@ CREATE TABLE research_run_approvals (
   decision_id uuid NOT NULL UNIQUE REFERENCES research_target_decisions(id),  -- one run per approval: no duplicate runs from one approval
   bound_at timestamptz NOT NULL DEFAULT now()
 );
-CREATE FUNCTION research_run_approvals_guard() RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+CREATE FUNCTION research_run_approvals_guard() RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public, pg_temp AS $$
 DECLARE d record; r record;
 BEGIN
   SELECT * INTO d FROM research_target_decisions WHERE id = NEW.decision_id;
@@ -115,7 +115,7 @@ CREATE TRIGGER research_run_approvals_before_insert BEFORE INSERT ON research_ru
 CREATE TRIGGER research_run_approvals_immutable BEFORE UPDATE OR DELETE ON research_run_approvals FOR EACH ROW EXECUTE FUNCTION research_reject_mutation();
 
 -- At commit, every repository_research run created from now on carries its approval binding (whoever inserted the run).
-CREATE FUNCTION workflow_runs_require_research_approval() RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+CREATE FUNCTION workflow_runs_require_research_approval() RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public, pg_temp AS $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM research_run_approvals WHERE workflow_run_id = NEW.id) THEN
     RAISE EXCEPTION 'research approval refused (approval_required): repository_research run % has no recorded human approval', NEW.id USING ERRCODE = 'check_violation';
@@ -128,7 +128,7 @@ CREATE CONSTRAINT TRIGGER workflow_runs_research_approval AFTER INSERT ON workfl
 -- An approval binds a run's TYPE and TARGET for its whole life: an UPDATE can neither turn another workflow into a repository_research
 -- run (it would have no approval), nor turn an approved run into something else, nor point it at another repository or commit.
 -- Lifecycle updates (status, timestamps) are unaffected. (Added 2026-11-30 after a bypass test showed the INSERT-only check missed this.)
-CREATE FUNCTION workflow_runs_guard_research_binding() RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+CREATE FUNCTION workflow_runs_guard_research_binding() RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public, pg_temp AS $$
 BEGIN
   IF NEW.workflow_type = 'repository_research' AND OLD.workflow_type IS DISTINCT FROM 'repository_research' THEN
     RAISE EXCEPTION 'research approval refused (approval_required): run % cannot become a repository_research run by an update', OLD.id USING ERRCODE = 'check_violation';
@@ -142,6 +142,48 @@ BEGIN
   RETURN NEW;
 END $$;
 CREATE TRIGGER workflow_runs_research_binding BEFORE UPDATE OF workflow_type, input ON workflow_runs FOR EACH ROW EXECUTE FUNCTION workflow_runs_guard_research_binding();
+
+-- APPROVER GUARD (owner decision 2026-11-30, option (a)). On Fly Managed Postgres the worker can only be a `writer` user (GRANT/REVOKE
+-- are refused there), which may write every table. These triggers make the database itself refuse any write of a repository_research
+-- run, a proposal, a decision or an approval by a role that is not an approver: the owner of the approval tables (and its members), or
+-- a role the OWNER listed in research_approver_roles. A writer is not an owner, so it can neither list itself nor disable, drop or alter
+-- these triggers. Every function pins `pg_temp` LAST in its search_path: unlisted, pg_temp would be searched first, and a temporary
+-- table named like an approval table could fake an approval.
+CREATE TABLE research_approver_roles (
+  role_name name PRIMARY KEY,
+  added_at timestamptz NOT NULL DEFAULT now(),
+  note text CHECK (note IS NULL OR length(note) <= 500)
+);
+CREATE FUNCTION research_is_approver() RETURNS boolean LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
+  SELECT pg_has_role(current_user, (SELECT c.relowner FROM pg_class c WHERE c.oid = 'public.research_run_approvals'::regclass), 'MEMBER')
+      OR EXISTS (SELECT 1 FROM public.research_approver_roles r WHERE r.role_name = current_user)
+$$;
+CREATE FUNCTION research_require_approver() RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public, pg_temp AS $$
+BEGIN
+  IF NOT research_is_approver() THEN
+    RAISE EXCEPTION 'research approval refused (not_an_approver): role % may not % %', current_user, lower(TG_OP), TG_TABLE_NAME USING ERRCODE = 'insufficient_privilege';
+  END IF;
+  IF TG_LEVEL = 'STATEMENT' THEN RETURN NULL; END IF;
+  RETURN COALESCE(NEW, OLD);
+END $$;
+-- Only the owner (not a listed approver) may change who is an approver.
+CREATE FUNCTION research_require_owner() RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public, pg_temp AS $$
+BEGIN
+  IF NOT pg_has_role(current_user, (SELECT c.relowner FROM pg_class c WHERE c.oid = 'public.research_approver_roles'::regclass), 'MEMBER') THEN
+    RAISE EXCEPTION 'research approval refused (not_the_owner): role % may not change the approver list', current_user USING ERRCODE = 'insufficient_privilege';
+  END IF;
+  IF TG_LEVEL = 'STATEMENT' THEN RETURN NULL; END IF;
+  RETURN COALESCE(NEW, OLD);
+END $$;
+CREATE TRIGGER research_approver_roles_owner_only BEFORE INSERT OR UPDATE OR DELETE ON research_approver_roles FOR EACH ROW EXECUTE FUNCTION research_require_owner();
+CREATE TRIGGER research_approver_roles_no_truncate BEFORE TRUNCATE ON research_approver_roles FOR EACH STATEMENT EXECUTE FUNCTION research_require_owner();
+CREATE TRIGGER workflow_runs_research_approver BEFORE INSERT ON workflow_runs FOR EACH ROW WHEN (NEW.workflow_type = 'repository_research') EXECUTE FUNCTION research_require_approver();
+CREATE TRIGGER research_target_proposals_approver BEFORE INSERT ON research_target_proposals FOR EACH ROW EXECUTE FUNCTION research_require_approver();
+CREATE TRIGGER research_target_decisions_approver BEFORE INSERT ON research_target_decisions FOR EACH ROW EXECUTE FUNCTION research_require_approver();
+CREATE TRIGGER research_run_approvals_approver BEFORE INSERT ON research_run_approvals FOR EACH ROW EXECUTE FUNCTION research_require_approver();
+CREATE TRIGGER research_target_proposals_no_truncate BEFORE TRUNCATE ON research_target_proposals FOR EACH STATEMENT EXECUTE FUNCTION research_require_approver();
+CREATE TRIGGER research_target_decisions_no_truncate BEFORE TRUNCATE ON research_target_decisions FOR EACH STATEMENT EXECUTE FUNCTION research_require_approver();
+CREATE TRIGGER research_run_approvals_no_truncate BEFORE TRUNCATE ON research_run_approvals FOR EACH STATEMENT EXECUTE FUNCTION research_require_approver();
 
 -- The repository monitor records that it PROPOSED a new commit (it no longer queues runs where this draft is applied).
 ALTER TABLE repository_monitors DROP CONSTRAINT repository_monitors_last_outcome_check;

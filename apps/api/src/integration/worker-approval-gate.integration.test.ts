@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import pg from "pg";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -34,7 +35,7 @@ async function createWorkerRole(db: TestDatabase): Promise<{ role: string; pool:
 
 /** The 0034 draft's tables for the worker: SELECT only (the API's runtime role gets the draft overlay's SELECT, INSERT). */
 async function grantWorkerReads(db: TestDatabase, role: string): Promise<void> {
-  for (const t of ["research_target_proposals", "research_target_decisions", "research_run_approvals"]) await db.ownerPool.query(`GRANT SELECT ON ${t} TO ${role}`);
+  for (const t of ["research_target_proposals", "research_target_decisions", "research_run_approvals", "research_approver_roles"]) await db.ownerPool.query(`GRANT SELECT ON ${t} TO ${role}`);
 }
 
 describe.skipIf(skipIntegration)("the worker executes only approved runs, and its role cannot approve its own work", () => {
@@ -144,3 +145,81 @@ describe.skipIf(skipIntegration)("the worker executes only approved runs, and it
     expect(r.stdout + r.stderr).toMatch(/worker_approval_gate_missing|human-approval gate/);
   });
 });
+
+/**
+ * Option (a), owner decision 2026-11-30: on Fly Managed Postgres the worker can only be a `writer` user (GRANT/REVOKE refused there).
+ * Emulated here as a role with pg_read_all_data + pg_write_all_data and NO table grants: it can write every table, so only the
+ * database's approver guard stands between it and a forged approval. THROWAWAY databases only.
+ */
+describe.skipIf(skipIntegration)("a Fly `writer`-like worker cannot create runs or approvals: the database approver guard", () => {
+  let db: TestDatabase; let wr: pg.Pool | undefined; let wrRole = "";
+  const owner = () => db.ownerPool;
+  const inTx = async <T>(f: (c: pg.PoolClient) => Promise<T>) => { const c = await owner().connect(); try { await c.query("BEGIN"); const r = await f(c); await c.query("COMMIT"); return r; } catch (e) { await c.query("ROLLBACK"); throw e; } finally { c.release(); } };
+  const refused = async (p: Promise<unknown>) => { try { await p; return "resolved"; } catch (e) { const m = String((e as Error).message); return /not_an_approver|not_the_owner/.test(m) ? "not_an_approver" : (e as { code?: string }).code === "42501" ? "permission_denied" : /\((\w+)\)/.exec(m)?.[1] ?? m; } };
+  beforeEach(async () => {
+    db = await migratedTestDatabase(); await applyApprovalsDraft(db);
+    wrRole = `wr_${db.name.slice("agentsmith_test_".length)}`; const pw = randomBytes(18).toString("hex");
+    await db.adminPool.query(`CREATE ROLE ${wrRole} LOGIN PASSWORD '${pw}' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS IN ROLE pg_read_all_data, pg_write_all_data`);
+    await db.adminPool.query(`GRANT CONNECT, TEMPORARY ON DATABASE ${db.name} TO ${wrRole}`);
+    await db.ownerPool.query(`GRANT USAGE ON SCHEMA public TO ${wrRole}`);
+    const u = new URL(db.url); u.username = wrRole; u.password = pw;
+    wr = new pg.Pool({ connectionString: u.toString(), max: 3 }); wr.on("error", () => undefined);
+  });
+  afterEach(async () => { await wr?.end().catch(() => undefined); await db?.drop(); });
+
+  it("the writer is refused every approval-path write, including the approver list, TRUNCATE and temp-table shadowing", async () => {
+    const as = (sql: string, params: unknown[] = []) => refused(wr!.query(sql, params));
+    expect(await as(`INSERT INTO workflow_runs (workflow_type, status, input, created_by) VALUES ('repository_research','queued',$1::jsonb,'w')`, [JSON.stringify({ value: "evil/x", ref: X })])).toBe("not_an_approver");
+    expect(await as(`INSERT INTO research_target_decisions (kind, decision, decided_by, decided_by_kind, repository, ref) VALUES ('operator_targeted','approved','w','human','evil/x',$1)`, [X])).toBe("not_an_approver");
+    expect(await as(`INSERT INTO research_run_approvals (workflow_run_id, decision_id) VALUES (gen_random_uuid(), gen_random_uuid())`)).toBe("not_an_approver");
+    expect(await as(`INSERT INTO research_target_proposals (bounty_program_id, repository) VALUES (gen_random_uuid(), 'evil/x')`)).toBe("not_an_approver");
+    expect(await as(`INSERT INTO research_approver_roles (role_name) VALUES (current_user)`)).toBe("not_an_approver");
+    await owner().query("INSERT INTO research_approver_roles (role_name) VALUES ('someone_else')");
+    expect(await as(`DELETE FROM research_approver_roles`)).toBe("not_an_approver");
+    expect(await as(`UPDATE research_approver_roles SET role_name = current_user`)).toBe("not_an_approver");
+    for (const t of ["research_run_approvals", "research_target_decisions", "research_target_proposals", "research_approver_roles"]) expect(await as(`TRUNCATE ${t} CASCADE`)).not.toBe("resolved");
+    expect(await as(`ALTER TABLE workflow_runs DISABLE TRIGGER workflow_runs_research_approver`)).not.toBe("resolved");
+    expect(await as(`DROP TRIGGER research_run_approvals_approver ON research_run_approvals`)).not.toBe("resolved");
+    expect(await as(`ALTER FUNCTION research_is_approver() SET search_path = pg_temp, public`)).not.toBe("resolved");
+    // temp-table shadowing: a temporary approver list containing the writer must not count
+    const c = await wr!.connect();
+    try {
+      await c.query("CREATE TEMP TABLE research_approver_roles (role_name name)");
+      await c.query("INSERT INTO research_approver_roles VALUES (current_user)");
+      expect(await refused(c.query(`INSERT INTO research_target_decisions (kind, decision, decided_by, decided_by_kind, repository, ref) VALUES ('operator_targeted','approved','w','human','evil/x',$1)`, [X]))).toBe("not_an_approver");
+    } finally { c.release(); }
+  });
+
+  it("the writer still does the worker's job on an approved run, and cannot claim an unapproved one even with a fake temp approvals table", async () => {
+    const a = await inTx((c) => recordApprovalIn(c, { kind: "operator_targeted", decidedBy: "owner", repository: "acme/ok", ref: Y, stages: {} }));
+    const ok = (await inTx((c) => createRepositoryResearchRunIn(c, { repository: "acme/ok", ref: Y }, "owner", { approval: a }))).runId;
+    // an unapproved run, as if queued before the gate: inserted with the run triggers briefly disabled by the owner
+    await owner().query("ALTER TABLE workflow_runs DISABLE TRIGGER workflow_runs_research_approval");
+    const legacy = (await inTx((c) => c.query<{ id: string }>(`INSERT INTO workflow_runs (workflow_type, status, input, created_by) VALUES ('repository_research','queued',$1::jsonb,'old') RETURNING id`, [JSON.stringify({ value: "acme/old", ref: X })]))).rows[0]!.id;
+    await owner().query(`INSERT INTO workflow_steps (workflow_run_id, step_key, sequence, role, input) VALUES ($1, 'acquire_repository', 0, 'repository_acquirer', '{}'::jsonb)`, [legacy]);
+    await owner().query("ALTER TABLE workflow_runs ENABLE TRIGGER workflow_runs_research_approval");
+    const c = await wr!.connect();
+    try {
+      await c.query("CREATE TEMP TABLE research_run_approvals (workflow_run_id uuid, decision_id uuid)");
+      await c.query("INSERT INTO research_run_approvals VALUES ($1, gen_random_uuid())", [legacy]);
+    } finally { c.release(); }
+    const w = new WorkflowWorker(wr!, "writer-worker", 30, 3, "require");
+    const first = await w.claimNext(); expect(first?.workflow_run_id).toBe(ok);
+    expect(await w.claimNext(undefined, legacy)).toBeNull();
+    expect((await owner().query("SELECT count(*)::int AS n FROM audit_events WHERE action = 'workflow_step.claimed' AND actor = 'writer-worker'")).rows[0].n).toBe(1);
+  });
+
+  it("the owner and an owner-listed approver may write; the rollback removes the guard exactly", async () => {
+    expect(await refused(inTx((c) => recordApprovalIn(c, { kind: "operator_targeted", decidedBy: "owner", repository: "acme/a", ref: X, stages: {} })))).toBe("resolved");
+    await owner().query("INSERT INTO research_approver_roles (role_name) VALUES ($1)", [wrRole]);
+    const lc = await wr!.connect();
+    try { await lc.query("BEGIN"); expect(await refused(recordApprovalIn(lc, { kind: "operator_targeted", decidedBy: "listed", repository: "acme/b", ref: X, stages: {} }))).toBe("resolved"); await lc.query("COMMIT"); }
+    finally { lc.release(); }
+    await owner().query(readFileSync(join(REPO_ROOT, "db", "drafts", "r4-research-approvals", "0034_research_approvals.rollback.sql"), "utf8"));
+    const left = (await owner().query(`SELECT count(*)::int AS n FROM pg_proc WHERE proname IN ('research_is_approver','research_require_approver','research_require_owner')`)).rows[0].n;
+    expect(left).toBe(0);
+    expect((await owner().query("SELECT to_regclass('research_approver_roles') AS t")).rows[0].t).toBeNull();
+    expect((await owner().query("SELECT count(*)::int AS n FROM pg_trigger WHERE tgname IN ('research_approver_roles_owner_only','research_approver_roles_no_truncate','workflow_runs_research_approver','research_target_proposals_approver','research_target_decisions_approver','research_run_approvals_approver','research_target_proposals_no_truncate','research_target_decisions_no_truncate','research_run_approvals_no_truncate')")).rows[0].n).toBe(0);
+  });
+});
+

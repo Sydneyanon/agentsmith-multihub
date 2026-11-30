@@ -45,6 +45,9 @@ export async function applyApprovalsDraft(db: TestDatabase): Promise<void> {
     if (!privileges.every((p) => p === "SELECT" || p === "INSERT")) throw new Error(`draft overlay grants more than SELECT/INSERT on ${table}`);
     await db.ownerPool.query(`GRANT ${privileges.join(", ")} ON ${table} TO ${db.runtimeRole}`);
   }
+  // In restricted mode the API under test is the runtime role, so the OWNER lists it as an approver (as production would list the API's
+  // role if it ever stops being the owner). A worker role is never listed.
+  await db.ownerPool.query("INSERT INTO research_approver_roles (role_name, note) VALUES ($1, 'API runtime role (tests)')", [db.runtimeRole]);
 }
 
 /**

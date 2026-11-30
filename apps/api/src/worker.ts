@@ -55,7 +55,7 @@ export class WorkflowWorker {
         throw new ApprovalError("approvals_not_installed", "the worker refuses to claim: the human-approval gate (migration 0034: approval tables and both run triggers) is not installed on this database");
       }
       // Only approved repository_research runs are claimable where the gate exists (a run queued before 0034 was applied has no approval).
-      const approved = gate.tables ? `AND (r.workflow_type <> 'repository_research' OR EXISTS (SELECT 1 FROM research_run_approvals ra WHERE ra.workflow_run_id = r.id))` : "";
+      const approved = gate.tables ? `AND (r.workflow_type <> 'repository_research' OR EXISTS (SELECT 1 FROM public.research_run_approvals ra WHERE ra.workflow_run_id = r.id))` : "";
       const claimed = await client.query<ClaimedStep>(
         `WITH candidate AS (
            SELECT s.id
