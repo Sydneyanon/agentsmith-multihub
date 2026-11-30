@@ -36,4 +36,8 @@ shared subscription.
   seal nothing; pause G-SEAL; amend the benchmark design (option (a): e.g. human-written seeded cases) by dated amendment before any
   new attempt.
 - **Exposure:** the author's status text reached the development side; recorded in `eval/exposure.json`. The draft is discarded
-  (deletion of `~/bundles/S1`, including `_scratch`, instructed by the owner; **confirmation pending**) and never reused. The S1/S2 key pairs and public recipients are unaffected.
+  (`~/bundles/S1`, including `_scratch`, deleted by the author on the owner's instruction, the deletion prompt approved by the
+  owner; owner confirmed "done" ~17:35 UTC; root listing of `/home/author/bundles` pending) and never reused. The S1/S2 key pairs and public recipients are unaffected.
+- **Before any future authoring on this VM:** the author's session transcripts and CLI state still describe the discarded draft. They
+  are cleared first with the checklist's §2 procedure (everything under `/home/author/.claude` except `.credentials.json` and
+  `settings.json`), then `verify` 38/38. A new author session is told nothing of the discarded draft.
