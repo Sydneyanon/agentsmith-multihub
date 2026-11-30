@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { REPO_ROOT, type TestDatabase } from "./harness.js";
 
@@ -76,10 +76,12 @@ export async function applyCouncilDraft(db: Pick<TestDatabase, "ownerPool" | "ru
  * USX slice S1 memory core (draft 0024 chunked blobs). DEV-ONLY: applied to throwaway databases. In restricted mode the runtime role
  * gets SELECT/INSERT on the two append-only tables and EXECUTE on research_read_chunked_blob.
  */
-export const MEMORY_CORE_DRAFT = { dir: "s1-memory-core", file: "0024_chunked_blobs.sql", rollback: "0024_chunked_blobs.rollback.sql" } as const;
+export const MEMORY_CORE_DRAFT = { dir: "s1-memory-core" } as const;
+/** Applies every 00NN_*.sql (not *.rollback.sql) in the memory-core draft dir, in numeric order. DEV-ONLY, disposable DBs. */
 export async function applyMemoryCoreDraft(db: TestDatabase): Promise<void> {
   const dir = join(REPO_ROOT, "db", "drafts", MEMORY_CORE_DRAFT.dir);
-  await db.ownerPool.query(readFileSync(join(dir, MEMORY_CORE_DRAFT.file), "utf8"));
+  const files = readdirSync(dir).filter((f) => /^\d{4}_.*\.sql$/.test(f) && !f.endsWith(".rollback.sql")).sort();
+  for (const f of files) await db.ownerPool.query(readFileSync(join(dir, f), "utf8"));
   if (!db.runtimeRole) return;
   const overlay = JSON.parse(readFileSync(join(dir, "runtime-grants.draft.json"), "utf8")) as { tables: Record<string, string[]>; functions_executable: string[] };
   for (const [table, privileges] of Object.entries(overlay.tables)) {
