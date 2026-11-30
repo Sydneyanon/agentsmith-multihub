@@ -33,8 +33,10 @@ preregistered material.
    refused ("MPG system roles cannot be modified", SQLSTATE 42501). No custom least-privilege role is documented; whether
    `CREATE ROLE` by `schema_admin` works is UNVERIFIED. Consequence: the worker profile cannot be applied by grants on MPG. Options:
    (a) a `writer` user for the worker (not an owner: it cannot disable, drop or alter the 0034 triggers) **plus** an in-database
-   guard that refuses inserts into `workflow_runs` and the three approval tables unless `current_user` is the approver role (not
-   built; would be a 0034 amendment, tested on disposable databases first); (b) ask Fly support whether custom roles or `CREATE ROLE`
+   guard that refuses inserts into `workflow_runs` and the three approval tables unless `current_user` is the approver role
+   (**owner chose (a) on 2026-11-30; built in draft 0034 at `b65beab`**: `research_approver_roles`, `research_is_approver()`, TRUNCATE
+   guards, `pg_temp` pinned last; tested against a writer-like role on disposable databases. Still to confirm on the real MPG `writer`:
+   its exact privileges, via Fly support, questions 2–3); (b) ask Fly support whether custom roles or `CREATE ROLE`
    are possible; (c) a database where roles can be restricted (a different service; cost and migration effort). The owner decides.
 3. **The API also runs as `schema_admin`.** Not a blocker for Option B (the API is the approver), but noted: the 0034 overlay's
    INSERT grants are for an API runtime role if one is ever introduced; the worker never gets them.
