@@ -2,7 +2,7 @@ import { join } from "node:path";
 import pg from "pg";
 import { assertMigrationTarget } from "../apps/api/src/db-safety.js";
 import { buildPoolConfig, selectMigrationUrl, stderrWarning } from "../apps/api/src/db-config.js";
-import { assertRoleName, loadManifest, manifestCatalogProblems, readOnlyMembershipsFromEnv, readOnlyRoleProblems } from "../apps/api/src/db-roles.js";
+import { assertRoleName, grantsProfile, loadManifest, manifestCatalogProblems, profileTables, readOnlyMembershipsFromEnv, readOnlyRoleProblems } from "../apps/api/src/db-roles.js";
 
 /**
  * Applies db/runtime-grants.json to an EXISTING login role, as the owner/migration role (DIRECT_DATABASE_URL).
@@ -15,10 +15,13 @@ import { assertRoleName, loadManifest, manifestCatalogProblems, readOnlyMembersh
  * - RUNTIME_GRANTS_ALLOW_ABSENT=true: manifest tables and functions that do not exist in this database (their migration is not
  *   applied, e.g. 0008 in production) are listed and skipped. A table or function that exists but is NOT in the manifest still fails.
  * - RUNTIME_GRANTS_DRY_RUN=true: do everything inside the transaction, print the privilege changes, then ROLL BACK.
+ * - RUNTIME_GRANTS_PROFILE=worker: the worker profile (db-roles.ts WORKER_PROFILE_EXCLUDED): no INSERT on workflow_runs and no write
+ *   on the approval tables, so a worker can never create a run or approve its own work. Default: the full runtime manifest.
  */
 const allowedMemberships = readOnlyMembershipsFromEnv(process.env);
 const allowAbsent = process.env.RUNTIME_GRANTS_ALLOW_ABSENT === "true";
 const dryRun = process.env.RUNTIME_GRANTS_DRY_RUN === "true";
+const profile = grantsProfile(process.env.RUNTIME_GRANTS_PROFILE);
 const url = selectMigrationUrl(process.env);
 assertMigrationTarget(url, process.env.MIGRATE_CONFIRM_REMOTE_HOST);
 const role = assertRoleName(process.env.RUNTIME_ROLE);
@@ -82,7 +85,7 @@ try {
       console.log(`membership ${m} tolerated: verified read-only (inherits only pg_read_all_data or nothing; no write, create, temp or ownership)`);
     }
     await client.query(`GRANT USAGE ON SCHEMA ${schema} TO ${q(role)}`);
-    for (const [table, privs] of Object.entries(manifest.tables)) {
+    for (const [table, privs] of Object.entries(profileTables(manifest, profile))) {
       if (privs.length && existingTables.has(table)) await client.query(`GRANT ${privs.join(", ")} ON TABLE ${schema}.${q(table)} TO ${q(role)}`);
     }
     await client.query(`GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA ${schema} TO ${q(role)}`);
@@ -101,7 +104,7 @@ try {
     if (dryRun) console.log("DRY RUN: rolled back; nothing was changed");
     const stillTemp = (await client.query<{ h: boolean }>("SELECT has_database_privilege($1, current_database(), 'TEMP') AS h", [role])).rows[0]!.h;
     if (stillTemp) console.error(`WARNING: ${role} still has TEMPORARY on the database (this user may not own the database); the pinned search_path is the remaining defence, and the startup role check will report it`);
-    if (!dryRun) console.log(`applied runtime grants to role ${role}: ${Object.values(manifest.tables).filter((p) => p.length).length} tables, ${manifest.functions_executable.length} functions`);
+    if (!dryRun) console.log(`applied ${profile} grants to role ${role}: ${Object.values(manifest.tables).filter((p) => p.length).length} tables, ${manifest.functions_executable.length} functions`);
   } catch (error) {
     await client.query("ROLLBACK").catch(() => undefined);
     throw error;

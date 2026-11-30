@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type { Pool } from "pg";
 import { LeaseLostError } from "./step-errors.js";
 import { recordStepProgress, type ProgressWrite, type StepProgress } from "./step-progress.js";
+import { ApprovalError } from "./approvals/gate.js";
 
 export type ClaimedStep = {
   id: string;
@@ -14,12 +15,26 @@ export type ClaimedStep = {
   correlation_id: string;
 };
 
+/**
+ * The human-approval gate at the CLAIM (owner requirement 2026-11-30; draft 0034). "require": the worker claims nothing unless the gate is
+ * fully installed (approval tables and both workflow_runs triggers, enabled) and then only steps of repository_research runs that carry
+ * a recorded approval. "auto" (tests and local rehearsals on databases without 0034): where the approval tables exist the same rule
+ * applies; where they do not, the legacy behaviour. Production always uses "require" (approvalGatePolicy).
+ */
+export type ApprovalGateMode = "require" | "auto";
+export function approvalGatePolicy(env: Record<string, string | undefined>): ApprovalGateMode {
+  // Production can never opt out: NODE_ENV=production forces "require" whatever HUB_REQUIRE_APPROVAL_GATE says.
+  if (env.NODE_ENV === "production" || env.HUB_REQUIRE_APPROVAL_GATE === "true") return "require";
+  return "auto";
+}
+
 export class WorkflowWorker {
   constructor(
     private readonly pool: Pool,
     private readonly workerId: string,
     private readonly leaseSeconds = 90,
     readonly maxAttempts = 3,
+    private readonly approvalGate: ApprovalGateMode = "auto",
   ) {
     if (!workerId.trim()) throw new Error("workerId is required");
     if (!Number.isInteger(leaseSeconds) || leaseSeconds < 10) throw new Error("leaseSeconds must be at least 10");
@@ -32,6 +47,15 @@ export class WorkflowWorker {
     const client = await this.pool.connect();
     try {
       await client.query("BEGIN");
+      const gate = (await client.query<{ tables: boolean; triggers: boolean }>(
+        `SELECT to_regclass('research_run_approvals') IS NOT NULL AND to_regclass('research_target_decisions') IS NOT NULL AS tables,
+                (SELECT count(DISTINCT tgname) = 2 FROM pg_trigger WHERE tgrelid = 'workflow_runs'::regclass
+                   AND tgname IN ('workflow_runs_research_approval', 'workflow_runs_research_binding') AND tgenabled <> 'D') AS triggers`)).rows[0]!;
+      if (this.approvalGate === "require" && !(gate.tables && gate.triggers)) {
+        throw new ApprovalError("approvals_not_installed", "the worker refuses to claim: the human-approval gate (migration 0034: approval tables and both run triggers) is not installed on this database");
+      }
+      // Only approved repository_research runs are claimable where the gate exists (a run queued before 0034 was applied has no approval).
+      const approved = gate.tables ? `AND (r.workflow_type <> 'repository_research' OR EXISTS (SELECT 1 FROM research_run_approvals ra WHERE ra.workflow_run_id = r.id))` : "";
       const claimed = await client.query<ClaimedStep>(
         `WITH candidate AS (
            SELECT s.id
@@ -45,6 +69,7 @@ export class WorkflowWorker {
              AND s.attempt < $3
              AND ($4::text[] IS NULL OR s.step_key = ANY($4::text[]))
              AND ($5::uuid IS NULL OR s.workflow_run_id = $5::uuid)
+             ${approved}
              AND NOT EXISTS (
                SELECT 1 FROM workflow_steps prior
                WHERE prior.workflow_run_id = s.workflow_run_id

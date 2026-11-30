@@ -15,7 +15,7 @@ import { IndependenceError, MAX_BLOB_BYTES, ResearchConflictError, ResearchStore
 import type { ResearchReads, SealedSnapshotRef } from "./research-port.js";
 import { LeaseLostError } from "./step-errors.js";
 import { doneWithinTotal, recordStepProgress, stepProgressFields, type StepProgress } from "./step-progress.js";
-import { WorkflowWorker } from "./worker.js";
+import { WorkflowWorker, approvalGatePolicy } from "./worker.js";
 import { assertProcessingBudget, chargeProcessing, chargeRead, DEFAULT_QUOTAS, QuotaExceeded, reserveStorage, type WorkerQuotas } from "./worker-quotas.js";
 import { mintWorkerToken, parseWorkerToken, redactWorkerTokens, revokeWorkerToken, secretMatches, WorkerTokenError } from "./worker-tokens.js";
 import { APEX_SHADOW_STEP_KEY } from "./apex/shadow-target.js";
@@ -752,7 +752,7 @@ export function registerWorkerApi(app: FastifyInstance, pool: Pool | undefined, 
 
   const contextFor = (db: Pool, auth: Auth, step: StepRow | null): Ctx => {
     const store = new ResearchStore(db);
-    return { db, tokenId: auth.tokenId, runId: auth.runId, owner: ownerOf(auth.tokenId), step, worker: new WorkflowWorker(db, ownerOf(auth.tokenId), leaseSeconds, maxAttempts), store, reads: dbResearchReads(db, store), services };
+    return { db, tokenId: auth.tokenId, runId: auth.runId, owner: ownerOf(auth.tokenId), step, worker: new WorkflowWorker(db, ownerOf(auth.tokenId), leaseSeconds, maxAttempts, approvalGatePolicy(process.env)), store, reads: dbResearchReads(db, store), services };
   };
   const requestHash = (operation: string, body: unknown) => createHash("sha256").update(`${operation}\n${JSON.stringify(body)}`).digest("hex");
 

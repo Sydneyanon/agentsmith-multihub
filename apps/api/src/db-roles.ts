@@ -13,6 +13,29 @@ export type GrantsManifest = {
 export const TABLE_PRIVILEGES = ["SELECT", "INSERT", "UPDATE", "DELETE", "TRUNCATE", "REFERENCES", "TRIGGER"] as const;
 const ROLE_NAME = /^[a-z_][a-z0-9_]{2,62}$/;
 
+/**
+ * The WORKER grant profile (owner requirement 2026-11-30): the runtime manifest MINUS these privileges. A worker executes approved steps;
+ * it never creates a run and never records a proposal, a decision or an approval, so it can never approve its own work. Fixed in code,
+ * not in a configuration file, so no manifest edit can loosen it. Tables that do not exist yet (0034 not applied) are simply absent.
+ */
+export const WORKER_PROFILE_EXCLUDED: Readonly<Record<string, readonly string[]>> = {
+  workflow_runs: ["INSERT"],
+  research_target_proposals: ["INSERT", "UPDATE"],
+  research_target_decisions: ["INSERT", "UPDATE"],
+  research_run_approvals: ["INSERT", "UPDATE"],
+};
+export type GrantsProfile = "runtime" | "worker";
+export function grantsProfile(v: string | undefined): GrantsProfile {
+  if (v === undefined || v === "" || v === "runtime") return "runtime";
+  if (v === "worker") return "worker";
+  throw new Error(`RUNTIME_GRANTS_PROFILE must be runtime or worker, not ${v}`);
+}
+/** The table privileges a profile grants: the manifest's, minus the worker exclusions for the worker profile. */
+export function profileTables(manifest: GrantsManifest, profile: GrantsProfile): Record<string, string[]> {
+  if (profile === "runtime") return manifest.tables;
+  return Object.fromEntries(Object.entries(manifest.tables).map(([t, privs]) => [t, privs.filter((p) => !(WORKER_PROFILE_EXCLUDED[t] ?? []).includes(p))]));
+}
+
 export function loadManifest(path: string): GrantsManifest {
   const m = JSON.parse(readFileSync(path, "utf8")) as GrantsManifest;
   for (const [table, privs] of Object.entries(m.tables)) {

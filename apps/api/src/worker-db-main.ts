@@ -2,6 +2,8 @@ import { Pool } from "pg";
 import { buildPoolConfig, stderrWarning } from "./db-config.js";
 import { assessConnectedRole, readOnlyMembershipsFromEnv } from "./db-roles.js";
 import { attachPoolErrorHandler, runIntakeWorker } from "./worker-runtime.js";
+import { approvalGatePolicy } from "./worker.js";
+import { requireApprovalGate } from "./approvals/require-gate.js";
 import { workerApplicationName } from "./engine-status.js";
 import { workerSettings } from "./worker-settings.js";
 
@@ -34,6 +36,11 @@ export async function runDbWorker(): Promise<void> {
       log(s.requireRestrictedRole ? "fatal" : "warn", "worker_role_not_least_privilege", { role: who, problems: role.problems });
       if (s.requireRestrictedRole) { process.exitCode = 78; throw new Error("refusing to start: the database role is not least-privilege"); }
     } else log("info", "worker_role_verified", { role: who, url_variable: s.urlVariable });
+    // Fail closed (owner requirement 2026-11-30): in production the worker never starts without the human-approval gate (0034).
+    if (approvalGatePolicy(process.env) === "require") {
+      try { await requireApprovalGate(pool, "the research worker"); }
+      catch (e) { log("fatal", "worker_approval_gate_missing", { error: e instanceof Error ? e.message : String(e) }); process.exitCode = 78; throw e; }
+    }
     if (s.onlyRunId) {
       const run = (await pool.query<{ status: string; workflow_type: string }>("SELECT status, workflow_type FROM workflow_runs WHERE id = $1", [s.onlyRunId])).rows[0];
       if (!run) { process.exitCode = 66; throw new Error(`WORKER_ONLY_RUN_ID ${s.onlyRunId} does not exist`); }

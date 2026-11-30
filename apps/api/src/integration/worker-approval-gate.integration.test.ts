@@ -1,0 +1,146 @@
+import { randomBytes } from "node:crypto";
+import { spawnSync } from "node:child_process";
+import { join } from "node:path";
+import pg from "pg";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createRepositoryResearchRunIn } from "../acquisition/step.js";
+import { ApprovalError } from "../approvals/gate.js";
+import { recordApprovalIn } from "../approvals/store.js";
+import { cancelUnapprovedResearchRuns, listUnapprovedResearchRuns } from "../approvals/unapproved-runs.js";
+import { approvalGatePolicy, WorkflowWorker } from "../worker.js";
+import { applyApprovalsDraft } from "./drafts.js";
+import { migratedTestDatabase, REPO_ROOT, runScript, skipIntegration, type TestDatabase } from "./harness.js";
+
+/**
+ * Owner requirement 2026-11-30: the WORKER can only execute explicitly approved research runs, fails closed without the approval gate
+ * (0034), never executes a run queued before the gate existed, and its database role can neither create a run nor record an approval.
+ * THROWAWAY databases only; the worker role below gets the WORKER grant profile (db-roles.ts WORKER_PROFILE_EXCLUDED).
+ */
+vi.setConfig({ testTimeout: 90_000, hookTimeout: 120_000 });
+const X = "a".repeat(40); const Y = "b".repeat(40);
+const code = async (p: Promise<unknown>) => { try { await p; return "resolved"; } catch (e) { return e instanceof ApprovalError ? e.code : (e as { code?: string }).code === "42501" ? "permission_denied" : /\((\w+)\)/.exec(String((e as Error).message))?.[1] ?? String((e as Error).message); } };
+
+/** A login role with the WORKER grant profile, plus SELECT only on the 0034 tables (the worker reads approvals, never writes them). */
+async function createWorkerRole(db: TestDatabase): Promise<{ role: string; pool: pg.Pool }> {
+  const role = `wk_${db.name.slice("agentsmith_test_".length)}`; const password = randomBytes(18).toString("hex");
+  await db.adminPool.query(`CREATE ROLE ${role} LOGIN PASSWORD '${password}' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS`);
+  await db.adminPool.query(`GRANT CONNECT ON DATABASE ${db.name} TO ${role}`);
+  const r = await runScript("scripts/apply-runtime-grants.ts", { DIRECT_DATABASE_URL: db.url, RUNTIME_ROLE: role, RUNTIME_GRANTS_PROFILE: "worker" });
+  if (r.code !== 0) throw new Error(`apply-runtime-grants (worker) failed: ${r.stderr.slice(0, 600)}`);
+  const u = new URL(db.url); u.username = role; u.password = password;
+  const pool = new pg.Pool({ connectionString: u.toString(), max: 5 }); pool.on("error", () => undefined);
+  return { role, pool };
+}
+
+/** The 0034 draft's tables for the worker: SELECT only (the API's runtime role gets the draft overlay's SELECT, INSERT). */
+async function grantWorkerReads(db: TestDatabase, role: string): Promise<void> {
+  for (const t of ["research_target_proposals", "research_target_decisions", "research_run_approvals"]) await db.ownerPool.query(`GRANT SELECT ON ${t} TO ${role}`);
+}
+
+describe.skipIf(skipIntegration)("the worker executes only approved runs, and its role cannot approve its own work", () => {
+  let db: TestDatabase; let wk: { role: string; pool: pg.Pool } | undefined;
+  const owner = () => db.ownerPool;
+  const inTx = async <T>(f: (c: pg.PoolClient) => Promise<T>) => { const c = await owner().connect(); try { await c.query("BEGIN"); const r = await f(c); await c.query("COMMIT"); return r; } catch (e) { await c.query("ROLLBACK"); throw e; } finally { c.release(); } };
+  /** A run exactly as an intake created it BEFORE 0034 existed: queued, with its acquisition step, no approval. */
+  const legacyRun = async (repo: string) => (await inTx((c) => createRepositoryResearchRunIn(c, { repository: repo, ref: X }, "intake-before-0034"))).runId;
+  const approvedRun = async (repo: string, ref = Y) => {
+    const a = await inTx((c) => recordApprovalIn(c, { kind: "operator_targeted", decidedBy: "owner", repository: repo, ref, stages: {} }));
+    return (await inTx((c) => createRepositoryResearchRunIn(c, { repository: repo, ref }, "owner", { approval: a }))).runId;
+  };
+
+  beforeEach(async () => { db = await migratedTestDatabase(); });
+  afterEach(async () => { await wk?.pool.end().catch(() => undefined); wk = undefined; await db?.drop(); });
+
+  it("production policy always requires the gate; only an explicit non-production setting relaxes it", () => {
+    expect(approvalGatePolicy({ NODE_ENV: "production" })).toBe("require");
+    expect(approvalGatePolicy({ NODE_ENV: "production", HUB_REQUIRE_APPROVAL_GATE: "false" })).toBe("require");
+    expect(approvalGatePolicy({ NODE_ENV: "development", HUB_REQUIRE_APPROVAL_GATE: "true" })).toBe("require");
+    expect(approvalGatePolicy({ NODE_ENV: "test" })).toBe("auto");
+  });
+
+  it("WITHOUT 0034: a requiring worker claims nothing (fails closed); the legacy test mode still works", async () => {
+    await legacyRun("acme/vault");
+    expect(await code(new WorkflowWorker(owner(), "w-require", 30, 3, "require").claimNext())).toBe("approvals_not_installed");
+    expect((await owner().query("SELECT count(*)::int AS n FROM workflow_steps WHERE status = 'running'")).rows[0].n).toBe(0);
+    expect(await new WorkflowWorker(owner(), "w-auto", 30, 3, "auto").claimNext()).not.toBeNull();
+  });
+
+  it("a half-installed gate counts as missing: tables without the binding trigger, or a trigger disabled", async () => {
+    await applyApprovalsDraft(db);
+    const w = new WorkflowWorker(owner(), "w", 30, 3, "require");
+    expect(await w.claimNext()).toBeNull(); // installed, nothing queued
+    await owner().query("ALTER TABLE workflow_runs DISABLE TRIGGER workflow_runs_research_approval");
+    expect(await code(w.claimNext())).toBe("approvals_not_installed");
+    await owner().query("ALTER TABLE workflow_runs ENABLE TRIGGER workflow_runs_research_approval");
+    await owner().query("DROP TRIGGER workflow_runs_research_binding ON workflow_runs");
+    expect(await code(w.claimNext())).toBe("approvals_not_installed");
+  });
+
+  it("WITH 0034: a run queued before the gate is never claimed (any mode, onlyRunId included); an approved run is", async () => {
+    const legacy = await legacyRun("acme/legacy");
+    wk = await createWorkerRole(db); // created before the draft, as production would be (the draft's tables then get SELECT only)
+    await applyApprovalsDraft(db); await grantWorkerReads(db, wk.role);
+    for (const mode of ["require", "auto"] as const) {
+      const w = new WorkflowWorker(wk.pool, `w-${mode}`, 30, 3, mode);
+      expect(await w.claimNext()).toBeNull();
+      expect(await w.claimNext(undefined, legacy)).toBeNull();
+    }
+    const ok = await approvedRun("acme/approved");
+    const step = await new WorkflowWorker(wk.pool, "w-require", 30, 3, "require").claimNext();
+    expect(step?.workflow_run_id).toBe(ok);
+    expect((await owner().query("SELECT status FROM workflow_runs WHERE id = $1", [legacy])).rows[0].status).toBe("queued");
+    // an expired lease on an approved run is re-claimable; a legacy run with a stale "running" step is not
+    await owner().query(`UPDATE workflow_steps SET status = 'running', lease_expires_at = now() - interval '1 hour' WHERE workflow_run_id = $1`, [legacy]);
+    await owner().query(`UPDATE workflow_steps SET lease_expires_at = now() - interval '1 hour' WHERE workflow_run_id = $1`, [ok]);
+    expect((await new WorkflowWorker(wk.pool, "w2", 30, 3, "require").claimNext())?.workflow_run_id).toBe(ok);
+  });
+
+  it("the worker ROLE cannot create a run, record a proposal, decision or approval, retarget a run, or switch the gate off", async () => {
+    wk = await createWorkerRole(db);
+    await applyApprovalsDraft(db); await grantWorkerReads(db, wk.role);
+    const ok = await approvedRun("acme/approved");
+    const decision = (await owner().query("SELECT decision_id FROM research_run_approvals WHERE workflow_run_id = $1", [ok])).rows[0].decision_id as string;
+    const as = (sql: string, params: unknown[] = []) => code(wk!.pool.query(sql, params));
+    expect(await as(`INSERT INTO workflow_runs (workflow_type, status, input, created_by) VALUES ('repository_research','queued',$1::jsonb,'worker')`, [JSON.stringify({ value: "evil/x", ref: X })])).toBe("permission_denied");
+    expect(await as(`INSERT INTO workflow_runs (workflow_type, status, input) VALUES ('link_or_idea_intake','queued','{}'::jsonb)`)).toBe("permission_denied");
+    expect(await as(`INSERT INTO research_target_decisions (kind, decision, decided_by, decided_by_kind, repository, ref) VALUES ('operator_targeted','approved','worker','human','evil/x',$1)`, [X])).toBe("permission_denied");
+    expect(await as(`INSERT INTO research_run_approvals (workflow_run_id, decision_id) VALUES ($1, $2)`, [ok, decision])).toBe("permission_denied");
+    expect(await as(`INSERT INTO research_target_proposals (bounty_program_id, repository) VALUES (gen_random_uuid(), 'evil/x')`)).toBe("permission_denied");
+    expect(await as(`UPDATE workflow_runs SET input = jsonb_set(input, '{value}', '"evil/x"') WHERE id = $1`, [ok])).toBe("approval_target_changed");
+    expect(await as(`ALTER TABLE workflow_runs DISABLE TRIGGER workflow_runs_research_approval`)).not.toBe("resolved");
+    expect(await as(`DROP TRIGGER workflow_runs_research_binding ON workflow_runs`)).not.toBe("resolved");
+    expect(await as(`SET session_replication_role = replica`)).not.toBe("resolved");
+    expect(await as(`DELETE FROM research_run_approvals`)).not.toBe("resolved");
+    // what the worker legitimately does still works: read approvals, advance its claimed step
+    expect((await wk.pool.query("SELECT count(*)::int AS n FROM research_run_approvals")).rows[0].n).toBe(1);
+    const step = await new WorkflowWorker(wk.pool, "w", 30, 3, "require").claimNext();
+    expect(step?.workflow_run_id).toBe(ok);
+  });
+
+  it("runs queued before the gate are listed read-only, and cancelled only on an explicit request, with audit events", async () => {
+    const a = await legacyRun("acme/one"); const b = await legacyRun("acme/two");
+    expect(await code(listUnapprovedResearchRuns(owner()))).toBe("approvals_not_installed"); // refuses without the gate
+    await applyApprovalsDraft(db);
+    const ok = await approvedRun("acme/approved");
+    const listed = await listUnapprovedResearchRuns(owner());
+    expect(listed.map((r) => r.id).sort()).toEqual([a, b].sort());
+    expect(listed.map((r) => r.repository).sort()).toEqual(["acme/one", "acme/two"]);
+    expect((await owner().query("SELECT count(*)::int AS n FROM workflow_runs WHERE status = 'cancelled'")).rows[0].n).toBe(0); // listing changed nothing
+    expect(await code(cancelUnapprovedResearchRuns(owner(), " "))).not.toBe("resolved");
+    const r = await cancelUnapprovedResearchRuns(owner(), "owner");
+    expect(r.cancelled.sort()).toEqual([a, b].sort());
+    expect((await owner().query("SELECT status FROM workflow_runs WHERE id = $1", [ok])).rows[0].status).toBe("queued"); // approved run untouched
+    expect((await owner().query("SELECT count(*)::int AS n FROM workflow_steps WHERE workflow_run_id = ANY($1) AND status <> 'cancelled'", [[a, b]])).rows[0].n).toBe(0);
+    expect((await owner().query("SELECT count(*)::int AS n FROM audit_events WHERE action = 'workflow_run.cancelled_unapproved' AND actor = 'owner'")).rows[0].n).toBe(2);
+    expect(await listUnapprovedResearchRuns(owner())).toEqual([]);
+  });
+
+  it("the worker process refuses to start in production without the gate (exit 78)", () => {
+    const r = spawnSync(process.execPath, ["--import", "tsx", join(REPO_ROOT, "apps/api/src/worker-main.ts")], {
+      cwd: REPO_ROOT, encoding: "utf8", timeout: 60_000,
+      env: { PATH: process.env.PATH ?? "", HOME: process.env.HOME ?? "", NODE_ENV: "production", DATABASE_URL: db.url, DATABASE_SSL_VERIFY: "false", HUB_REQUIRE_RESTRICTED_DB_ROLE: "false" },
+    });
+    expect(r.status).toBe(78);
+    expect(r.stdout + r.stderr).toMatch(/worker_approval_gate_missing|human-approval gate/);
+  });
+});
