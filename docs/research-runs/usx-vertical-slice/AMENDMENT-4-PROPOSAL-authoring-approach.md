@@ -75,3 +75,34 @@ never after.
 
 Approve the **feasibility gate** (step 5.1) as the next action, and state a preference among the three paths conditional on its result.
 No authoring, no VM rebuild, no xAI account or spend, and no prereg edit happens until that is decided.
+
+## 8. Feasibility gate result (2026-11-30)
+
+The owner ran the step-5.1 gate: three fresh Grok sessions, one generic/public prompt per hard category (cross-contract,
+delegatecall, cross-chain), no project context, no benchmark material shared, nothing returned to the development side.
+**Result: all three `wrote`** (vulnerable contract + exploit test + patch, not cut off). The gate is cleared: a fresh model will author
+the hard categories at the textbook level, so the blind AI-author route (option 1) is viable in principle.
+
+**Not yet decided / still required before ANY authoring (each needs the owner):** (a) adopt option 1 as a dated prereg amendment
+(author identity → a fresh model via API, counts/thresholds unchanged); (b) **resolve how the model runs on the isolated VM** (§9
+below); (c) the isolation rebuild — allow `api.x.ai` through the VM firewall → new benchvm version and pins → re-run the emulated-VM
+test and the G-ISO checks; (d) a fresh, separate xAI account and an API key entered phone-only (KEY-1 style); (e) an AS2-equivalent
+blindness/memory check for the chosen runner and model; (f) xAI API cost approval. The gate result does not authorise any of these.
+
+## 9. Open design question: how the model authors on the isolated VM
+
+The isolation the prereg requires (no outbound tools, no web, no memory, transcript on the VM, no development sight) was provided for
+Claude by the **Claude Code CLI — a general, pre-existing coding agent** run on the VM with Bash/Read/Write/Edit only. For another model
+there are two shapes, and the owner should choose before the rebuild:
+- **(i) A general, off-the-shelf coding-agent runner on the VM, pointed at the xAI API** (the direct analogue of Claude Code: a generic
+  agent, the same public author brief, the same `bench-validate`, file tools only, `api.x.ai` the only allowed host, transcript on the
+  VM). Preserves the isolation model. Requires choosing and pinning an existing open-source runner; it is **not** a bespoke
+  exploit-generation system, it is a swap of which general agent runs. *(Coordinator position: acceptable to help set up a pinned,
+  existing general agent and the isolated environment; the coordinator will not build a purpose-made autonomous exploit-generation
+  harness.)*
+- **(ii) The owner relays by hand** — the model authors in the owner's own environment and the owner copies files to the VM to validate.
+  Avoids any agent on the VM, but the authoring then happens in a general model environment with web/memory, which **weakens the
+  isolation and blinding** the prereg depends on, and is very laborious for 20+ protocols. Not recommended.
+
+A residual risk under either shape: the gate tested isolated generic prompts; a model may still refuse or stall during the full
+in-context authoring of a complete set (as Claude did). That is accepted and, if it happens, returns us to §5.3 (option 3).
