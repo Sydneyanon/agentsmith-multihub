@@ -32,6 +32,23 @@ silent; the engine's `overflow` detector targets 0.8.x `unchecked{}` semantics (
 - **Comparator pending:** the registered baseline comparator (`eval/run-eval.ts baseline`) is the immediate next sub-run; without it,
   "1.000 on unchecked calls" is not yet shown to beat a trivial flag-every-low-level-call baseline.
 
+## Baseline comparator (registered; run once)
+
+The trivial baseline prototype (`eval/baseline-prototype/prototype.ts`) scored through the **same** contract-level scorer
+(`eval/layer1/score-baseline.ts`):
+
+| category (in scope) | structural (frozen) | baseline | gap |
+|---|---|---|---|
+| reentrancy | 0.774 | 0.000 | +0.774 |
+| access_control | 0.778 | 0.333 | +0.444 |
+| arithmetic | 0.000 | 0.000 | 0 (both miss — 0.4.x semantics) |
+| unchecked_low_level_calls | 1.000 | 0.365 | +0.635 |
+| **pooled** | **0.776** | **0.216** | **+0.560** |
+
+**This settles the earlier caveat:** the 1.000 on unchecked calls is **not** a trivial-baseline artifact — the baseline gets only 0.365.
+The frozen structural engine substantially beats the baseline on every in-scope category except arithmetic, where both miss for the
+known version-semantics reason. On this public legacy set the engine's detection is genuinely adding signal over the naive comparator.
+
 ## What this proves / does not
 - **Proves:** on a public legacy-Solidity set, the frozen engine detects unchecked low-level calls (all), reentrancy (~77%) and
   access-control (~78%), and parses legacy Solidity without failure. A real, immediately-available capability signal for the
