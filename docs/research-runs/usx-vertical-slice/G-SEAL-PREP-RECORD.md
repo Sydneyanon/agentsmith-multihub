@@ -29,3 +29,11 @@ coordinator checking from the owner's screenshots. No benchmark material exists.
 ## Next
 S1 authoring starts only on the owner's explicit approval (checklist §1). Usage: S1 authoring is estimated at 350–550k tokens on the
 shared subscription.
+
+## Status update (2026-11-30, ~17:20 UTC): S1 authoring STOPPED; G-SEAL PAUSED
+- S1 authoring was approved and started (`verify` 38/38, M2 four tools). An **Anthropic safety classifier stopped the AI author**
+  while it wrote the first seeded protocol. The author did not retry. **Owner decision:** do not bypass the classifier; stop S1;
+  seal nothing; pause G-SEAL; amend the benchmark design (option (a): e.g. human-written seeded cases) by dated amendment before any
+  new attempt.
+- **Exposure:** the author's status text reached the development side; recorded in `eval/exposure.json`. The draft is discarded
+  (`~/bundles/S1` deleted on the owner's instruction) and never reused. The S1/S2 key pairs and public recipients are unaffected.
