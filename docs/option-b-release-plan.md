@@ -38,6 +38,20 @@ preregistered material.
    guards, `pg_temp` pinned last; tested against a writer-like role on disposable databases. Still to confirm on the real MPG `writer`:
    its exact privileges, via Fly support, questions 2–3); (b) ask Fly support whether custom roles or `CREATE ROLE`
    are possible; (c) a database where roles can be restricted (a different service; cost and migration effort). The owner decides.
+
+   **Live probe attempt 2026-11-30 (this session; cluster `agentsmith-hub-db` = `vmkq609zgdqr35ln`, org tsk-985):** confirmed via the
+   flyctl API that the cluster has exactly two users — `fly-user` (schema_admin) and `agentsmith_worker` (**reader**) — and that
+   `fly mpg users` offers only the roles schema_admin/writer/reader. The intended empirical test (create a throwaway `writer` user,
+   inspect its role memberships, attempt `ALTER TABLE … DISABLE TRIGGER` in a rolled-back transaction) **could not be run from this
+   environment:** (i) this session's Fly token is read-only — `fly mpg connect` returned "Read-only tokens can only access credentials
+   for reader users", so no writer user can be created here; and (ii) the container cannot establish Fly's WireGuard tunnel
+   (`*.gateway.6pn.dev` does not resolve), so no psql session to the cluster is possible from here at all. **No production change was
+   made** (read-only API calls only; nothing created). The empirical confirmation therefore still needs either Fly support's answer
+   (the drafted questions), or a probe run from an environment with a read-write Fly token and WireGuard access (e.g. during the
+   Option B release, before go-live). **What does NOT need a probe:** the approver guard's safety (b65beab) depends only on the worker
+   role being unable to disable/drop the guard's own triggers, which in PostgreSQL requires ownership of the table (membership in the
+   owner role) or superuser — a `writer` is neither (schema_admin owns the tables; MPG's writer is not a superuser). This is a hard
+   PostgreSQL rule, not MPG-specific, so option (a) is sound on the standard model; the outstanding Fly-support check is belt-and-braces.
 3. **The API also runs as `schema_admin`.** Not a blocker for Option B (the API is the approver), but noted: the 0034 overlay's
    INSERT grants are for an API runtime role if one is ever introduced; the worker never gets them.
 
