@@ -45,8 +45,15 @@ then `sha256sum benchvm.sh` must print the sha256 above.
   exit codes (twice, before and after a reboot), the four report sha256s unchanged, limits sampled during a live run, fail-closed
   with the cgroup hidden, verify 38/38 after an ordinary reboot with the boot configuration byte-identical.
 - `deploy/bench-vm/tests/RESULT-cgroupv2-host-regression-2026-11-29.log`: the cgroup v1 host, every regression unchanged.
-- **Final run against the pinned commit `e041a46` itself: in progress** (started 2026-11-29 22:36 UTC, 5–6 h). Its log will be
-  added as `RESULT-qemu-vm-test-pinned-e041a46-2026-11-29.log`. **The author VM is not requested until it passes.**
+- **Final run against the pinned commit `e041a46` itself: PASS** (2026-11-29 22:36 → 2026-11-30 03:46 UTC):
+  `deploy/bench-vm/tests/RESULT-qemu-vm-test-pinned-e041a46-2026-11-29.log`. `kit` fetched `e041a46` and matched the tree digest
+  `27ba20c0…`; `kit` with no arguments now installs from the pins (benchvm/3's placeholder refusal no longer applies). Verify
+  **38/38 PASS** six times: after the lock, after the restores, after an ordinary reboot. The complete adversarial harness was run
+  twice, before and after the reboot (the scratch run had lost part of phase 2's output to a logging bug, fixed). Every attempt was
+  refused; the race attempts ended refused (exit 2) or failed (exit 1), never with a leak. The same single public file (`PACKAGING-CONTRACT.md`) is readable.
+  The report sha256s match (`7d0464d2…`, `db08f67d…`, `70c3d321…`). Each tamper test failed the
+  expected checks, and the boot configuration was unchanged after setup, kit and the reboot. The limits were enforced during a live
+  run, nothing was left behind afterwards, and the sandbox failed closed when the cgroup was hidden.
 
 ## 5. Remaining risks (Ubuntu test vs the Debian 12 Linode)
 
