@@ -57,10 +57,11 @@ describe.skipIf(skipIntegration)("deployment recipes (G1): store bound to a comp
     const { readFileSync } = await import("node:fs"); const { join } = await import("node:path"); const { REPO_ROOT } = await import("./harness.js");
     const r = (f: string) => owner().query(readFileSync(join(REPO_ROOT, "db/drafts/s1-memory-core", f), "utf8"));
     // reverse order restores the pre-draft state exactly
+    await r("0027_snapshot_compile_profile.rollback.sql");
     await r("0026_deployment_recipes.rollback.sql");
     await r("0025_compile_profiles.rollback.sql");
     await r("0024_chunked_blobs.rollback.sql");
-    for (const t of ["research_deployment_recipes", "research_compile_profiles", "research_chunked_blobs", "research_chunked_blob_parts"])
+    for (const t of ["research_snapshot_compile_profiles", "research_deployment_recipes", "research_compile_profiles", "research_chunked_blobs", "research_chunked_blob_parts"])
       expect((await owner().query("SELECT to_regclass($1) AS a", [t])).rows[0].a).toBeNull();
     for (const fn of ["research_read_deployment_recipe", "research_read_compile_profile", "research_read_chunked_blob"])
       expect((await owner().query("SELECT count(*)::int AS n FROM pg_proc WHERE proname = $1", [fn])).rows[0].n).toBe(0);

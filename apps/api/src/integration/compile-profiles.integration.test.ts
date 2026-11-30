@@ -69,7 +69,8 @@ describe.skipIf(skipIntegration)("compile profiles (G1): derive, store, read-by-
   it("rolls back exactly: the table and read function are gone", async () => {
     const { readFileSync } = await import("node:fs"); const { join } = await import("node:path"); const { REPO_ROOT } = await import("./harness.js");
     const r = (f: string) => owner().query(readFileSync(join(REPO_ROOT, "db/drafts/s1-memory-core", f), "utf8"));
-    await r("0026_deployment_recipes.rollback.sql"); // reverse order: recipes FK-depend on profiles
+    await r("0027_snapshot_compile_profile.rollback.sql"); // reverse order: the snapshot link and recipes FK-depend on profiles
+    await r("0026_deployment_recipes.rollback.sql");
     await r("0025_compile_profiles.rollback.sql");
     expect((await owner().query("SELECT to_regclass('research_compile_profiles') AS a")).rows[0].a).toBeNull();
     expect((await owner().query("SELECT count(*)::int AS n FROM pg_proc WHERE proname = 'research_read_compile_profile'")).rows[0].n).toBe(0);
