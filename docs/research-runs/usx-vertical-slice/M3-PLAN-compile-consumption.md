@@ -53,7 +53,13 @@ loadVerifiedCompileContext(db, { snapshotId })  ->  {
   forge-std implicit remapping, linked to the snapshot; idempotent.
 - **B — the shared loader** (`loadVerifiedCompileContext`). Reads+verifies profile/recipe by hash, validates against the image, returns
   the context. *Acceptance:* returns the exact stored settings; raises `profile_missing`, `profile_tampered`, `recipe_missing`,
-  `unsupported_setting` distinctly.
+  `unsupported_setting` distinctly. **BUILT (2026-11-30):** `apps/api/src/research-compile-context.ts` +
+  `integration/compile-context-loader.integration.test.ts`; typed `CompileContextError` with codes `profile_missing`,
+  `profile_tampered`, `recipe_missing`, `recipe_tampered`, `recipe_mismatch`, `unsupported_setting` (the last names the offending field).
+  The recipe is passed by its recorded `recipeSha256` (there is no snapshot→recipe link table yet — recipe derivation is a later
+  milestone); a recipe bound to a different profile than the snapshot's is `recipe_mismatch`. `supported` is a `SupportedSettings`
+  descriptor (`supportedFromImage(image)` from the verified tools image's installed-solc set); evm_version and via_ir are gated on
+  documented minimum-solc rules. 24/24 integration tests pass in owner and restricted-role modes. Not yet wired into any engine (C–E).
 - **C — forge** uses the context: `generatedFoundryToml` driven by the profile (via_ir, optimizer, optimizer_runs, evm_version, solc,
   the full remapping set), not the hardcoded forge-std-only toml.
 - **D — Slither** uses the context: solc from the profile's `solc_version` (validated), remappings from the profile.
