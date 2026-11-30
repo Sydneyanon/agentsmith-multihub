@@ -71,3 +71,20 @@ export async function applyCouncilDraft(db: Pick<TestDatabase, "ownerPool" | "ru
   if (present) return;
   await db.ownerPool.query(readFileSync(join(REPO_ROOT, COUNCIL_MIGRATION.file), "utf8"));
 }
+
+/**
+ * USX slice S1 memory core (draft 0024 chunked blobs). DEV-ONLY: applied to throwaway databases. In restricted mode the runtime role
+ * gets SELECT/INSERT on the two append-only tables and EXECUTE on research_read_chunked_blob.
+ */
+export const MEMORY_CORE_DRAFT = { dir: "s1-memory-core", file: "0024_chunked_blobs.sql", rollback: "0024_chunked_blobs.rollback.sql" } as const;
+export async function applyMemoryCoreDraft(db: TestDatabase): Promise<void> {
+  const dir = join(REPO_ROOT, "db", "drafts", MEMORY_CORE_DRAFT.dir);
+  await db.ownerPool.query(readFileSync(join(dir, MEMORY_CORE_DRAFT.file), "utf8"));
+  if (!db.runtimeRole) return;
+  const overlay = JSON.parse(readFileSync(join(dir, "runtime-grants.draft.json"), "utf8")) as { tables: Record<string, string[]>; functions_executable: string[] };
+  for (const [table, privileges] of Object.entries(overlay.tables)) {
+    if (!privileges.every((p) => p === "SELECT" || p === "INSERT")) throw new Error(`draft overlay grants more than SELECT/INSERT on ${table}`);
+    await db.ownerPool.query(`GRANT ${privileges.join(", ")} ON ${table} TO ${db.runtimeRole}`);
+  }
+  for (const fn of overlay.functions_executable) await db.ownerPool.query(`GRANT EXECUTE ON FUNCTION ${fn}(text) TO ${db.runtimeRole}`);
+}
