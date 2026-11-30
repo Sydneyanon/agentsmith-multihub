@@ -5,10 +5,11 @@
  * Descriptive only; every in-scope category reported including zeros; out-of-scope categories reported, not scored. Scored once.
  */
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { analyzeSources } from "../../apps/api/src/analysis/solidity/specialists.js";
 
-const ROOT = join(__dirname, "corpus");
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "corpus");
 const MAP: Record<string, string[]> = {
   reentrancy: ["reentrancy", "reentrancy-execution-validator"],
   access_control: ["access-control", "tx-origin", "delegatecall", "delegatecall-target", "selfdestruct"],

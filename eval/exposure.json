@@ -141,6 +141,13 @@
    "status": "seen",
    "evidence": "The owner pasted the author session's status text into the coordinator session on 2026-11-30 (~17:20 UTC). Seen: instance id P08 is a seeded protocol; its design involved a vault and a governor with deploy-time wiring; the pairing plan (9 seeded/twin pairs, 5 safe/dummy pairs, 28 instances); that the id shuffle and canary list had been generated. No contract source, exploit, answer key or canary value was seen. Consequence: that draft is discarded entirely (owner decision 2026-11-30) and must not be reused; any later S1 is a fresh draft with a new id shuffle, new canaries and new protocols, and its author is told nothing of this draft. Authoring is paused (an Anthropic safety classifier stopped the AI author; the owner chose to amend the benchmark design rather than retry).",
    "trainingExposure": "n/a (status text only)"
+  },
+  {
+   "capability": "structural-solidity/2 (analyzeSources, frozen 88031fc)",
+   "corpus": "smartbugs-curated@230e649123477eff332742a59a1c7cc6dc286cab",
+   "status": "scored",
+   "evidence": "Layer 1 capability check (eval/layer1/REGISTRATION.md, RESULT.md), scored once 2026-11-30: pooled in-scope recall 0.776 (reentrancy 0.774, access_control 0.778, unchecked 1.000, arithmetic 0.000 [0.4.x vs 0.8.x overflow semantics]); 0 parse problems/143. Capability claim only, NOT blind. Any later structural version on this set is regression (seen).",
+   "trainingExposure": "n/a (deterministic analyzer; public dataset does not aid it)"
   }
  ],
  "reservations": [
