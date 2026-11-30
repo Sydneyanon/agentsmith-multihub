@@ -8,13 +8,13 @@ const release = JSON.parse(readFileSync("deploy/release.json", "utf8")) as { can
 const files = readdirSync("db/migrations").filter((f) => /^\d{4}_.*\.sql$/.test(f)).sort();
 
 describe("next release migrations", () => {
-  it("ship 0017 with everything the current candidate ships; 0008 stays out; every listed migration exists, and 0017 has its rollback", () => {
-    expect(plan.migrations).toContain("0017");
+  it("ship everything the current candidate ships; 0008 stays out; every listed migration exists; the 2026-11-29 release's 0017 and 0049 are recorded with their rollbacks", () => {
     expect(plan.migrations).not.toContain("0008");
     for (const m of release.candidate.migrations) expect(plan.migrations).toContain(m);
     for (const m of plan.migrations) expect(files.some((f) => f.startsWith(`${m}_`))).toBe(true);
-    expect(readdirSync("db/rollbacks")).toContain("0017_bounty_project_announced.rollback.sql");
-    expect(release.candidate.migrations).not.toContain("0017"); // not part of the built, approved candidate: it ships only in a new release
+    // release 5c12ebe (2026-11-29, deploy/release.json) applied 0017 and 0049 to production: both are in the candidate and have rollbacks
+    for (const m of ["0017", "0049"]) { expect(release.candidate.migrations).toContain(m); expect(plan.migrations).toContain(m); }
+    expect(readdirSync("db/rollbacks")).toEqual(expect.arrayContaining(["0017_bounty_project_announced.rollback.sql", "0049_council.rollback.sql"]));
   });
   it("the image build selects exactly that list from the committed tree (hub-image.sh plan), and refuses a plan mixed with the variables", () => {
     const head = execFileSync("git", ["ls-tree", "--name-only", "HEAD", "db/migrations/"], { encoding: "utf8" });

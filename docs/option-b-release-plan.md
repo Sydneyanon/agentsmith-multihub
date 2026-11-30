@@ -27,6 +27,15 @@ preregistered material.
    and `HUB_REQUIRE_RESTRICTED_DB_ROLE=true` so the worker refuses to start on any other role.
 2. **Runs queued since the 29 Nov release.** GitHub-URL intakes were queued without approvals. They are harmless (no worker), and after
    0034 they become unclaimable, but they must be listed and then cancelled or re-submitted (step 5 below).
+   **Research 2026-11-30 (read-only; docs.fly.io was not reachable from the development environment, so this rests on search
+   summaries and two GitHub issues, not the primary docs):** Fly Managed Postgres offers exactly three fixed roles, `schema_admin`,
+   `writer` and `reader` (`fly mpg users create <cluster> -u <name> -r <role>`; `fly mpg users set-role`); GRANT/REVOKE on them is
+   refused ("MPG system roles cannot be modified", SQLSTATE 42501). No custom least-privilege role is documented; whether
+   `CREATE ROLE` by `schema_admin` works is UNVERIFIED. Consequence: the worker profile cannot be applied by grants on MPG. Options:
+   (a) a `writer` user for the worker (not an owner: it cannot disable, drop or alter the 0034 triggers) **plus** an in-database
+   guard that refuses inserts into `workflow_runs` and the three approval tables unless `current_user` is the approver role (not
+   built; would be a 0034 amendment, tested on disposable databases first); (b) ask Fly support whether custom roles or `CREATE ROLE`
+   are possible; (c) a database where roles can be restricted (a different service; cost and migration effort). The owner decides.
 3. **The API also runs as `schema_admin`.** Not a blocker for Option B (the API is the approver), but noted: the 0034 overlay's
    INSERT grants are for an API runtime role if one is ever introduced; the worker never gets them.
 
