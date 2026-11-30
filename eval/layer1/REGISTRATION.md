@@ -53,6 +53,15 @@ delegatecall-target, selfdestruct, overflow, unchecked, unchecked-call.
 Recall is computed **only within the four in-scope categories** (what the engines claim). The out-of-scope categories are **reported in
 full** (detections and misses) so nothing is hidden, but a miss there is not counted against the engines — they never claimed those.
 
+## 5a. Refinements fixed before scoring (2026-11-30, no results yet)
+- **The dataset is Solidity 0.4.x (142/143; one 0.5).** The frozen analyzer parses it cleanly (smoke: 12/12, 0 problems, 0 crashes),
+  so detection patterns transfer for reentrancy / access-control / unchecked. **Arithmetic is the exception:** 0.4.x overflow is silent,
+  while the engine's `overflow` detector targets 0.8.x `unchecked{}` semantics; arithmetic recall is therefore reported with this caveat
+  and a near-zero there is read as a version-semantics gap, not a pure capability failure.
+- **Scoring unit = contract level** (not run-eval's function level): SmartBugs labels are line-level per contract, and contract-level
+  detection ("did the engine flag a mapped class anywhere in this vulnerable contract?") is the standard SmartBugs unit and avoids a
+  fragile, tunable line→function mapping. Scorer: `eval/layer1/score.ts` (committed before the run).
+
 ## 6. Metrics (descriptive; no pass/fail threshold to tune to)
 - **Primary:** per-class recall within the in-scope categories = detected labels / total labels, by the `run-eval.ts` unit (file,
   contract, function, class, vulnerable). Reported per class and pooled.
