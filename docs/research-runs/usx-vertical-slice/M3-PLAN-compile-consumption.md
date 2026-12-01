@@ -61,7 +61,18 @@ loadVerifiedCompileContext(db, { snapshotId })  ->  {
   descriptor (`supportedFromImage(image)` from the verified tools image's installed-solc set); evm_version and via_ir are gated on
   documented minimum-solc rules. 24/24 integration tests pass in owner and restricted-role modes. Not yet wired into any engine (C–E).
 - **C — forge** uses the context: `generatedFoundryToml` driven by the profile (via_ir, optimizer, optimizer_runs, evm_version, solc,
-  the full remapping set), not the hardcoded forge-std-only toml.
+  the full remapping set), not the hardcoded forge-std-only toml. **BUILT (2026-12-01):** `apps/api/src/engine/tools/foundry.ts` gains
+  `researchFoundryToml(profile, solcBin, sandboxed, forgeStdSrc?)` and a pure `forgeInvocation(...)` seam; `runForgeTest` takes an optional
+  `compile: { profile }` and, when present, compiles from the verified profile with NO pragma derivation (`selectSolc` is not consulted).
+  The adapter `engine/reproduction/forge-compile.ts` (`forgeCompileForSnapshot`) wires to `loadVerifiedCompileContext` and resolves
+  `solc_version` → the image's verified solc binary; distinct typed failures propagate (profile_missing/tampered, unsupported_setting with
+  field). The dev-only Forge caller `engine/reproduction/steps.ts` (`processTemplateValidateStep`) uses it when a profile is recorded;
+  otherwise the documented temporary pragma path runs (guarded on the draft table existing). `foundry.ts` and `runForgeTest` changes are
+  strictly additive and behaviour-preserving (existing tools/E-ALLOW tests unchanged); `foundryToml` and E-ALLOW's `generatedFoundryToml`
+  are untouched. The production attended path (`engine/reproduction.ts`) is intentionally NOT wired here (no production changes) — deferred
+  to a separate approval. Tests: `foundry-research.test.ts` (config fidelity, no-pragma, compat) + `forge-compile-context.integration.test.ts`
+  (adapter failure modes, both DB modes). End-to-end forge execution needs the pinned tools image (absent here), so Forge-run fidelity is
+  verified via the generated toml + adapter, not a live run.
 - **D — Slither** uses the context: solc from the profile's `solc_version` (validated), remappings from the profile.
 - **E — Foundry templates / `compileTarget`**: `CompileContext` extended to carry the profile; `compileContextOfRun` sourced from the
   stored profile instead of re-deriving from the manifest.

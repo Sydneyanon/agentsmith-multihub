@@ -12,6 +12,8 @@ import { compileTarget, type CompileContext } from "./run-template.js";
 import { dependencyManifestOfRun, dependencySolidityFilesOfRun } from "../../acquisition/dependency-step.js";
 import { usableRemappings } from "../../acquisition/dependencies.js";
 import { authorTest, type TemplateAuthorInput } from "./template-author.js";
+import { compileProfileOfSnapshot } from "../../research-compile-context.js";
+import { forgeCompileForSnapshot, type ForgeCompile } from "./forge-compile.js";
 
 /**
  * Template reproduction IN THE LOOP (C4 stage 4): the existing continuation of the claims' own run (reproduction.ts:
@@ -103,6 +105,18 @@ export async function processTemplateValidateStep(ctx: Ctx, step: ClaimedStep): 
   const snap = await sealedSnapshot(ctx.pool, store, step.workflow_run_id); const started = Date.now();
   await withHeartbeat(ctx, step, async () => {
     const source = toolSource(env); const results: Array<Record<string, unknown>> = [];
+    // M3-C: when the snapshot has a recorded compile profile, forge compiles from that VERIFIED source (loaded, re-verified, validated by
+    // the shared loader) instead of the test pragma. A tampered/unsupported profile throws the loader's typed error and fails the step
+    // clearly — never a silent fallback. Documented temporary compat (db/drafts/s1-memory-core/README.md): where the memory-core profile
+    // system is not installed (table absent), or a snapshot simply has no recorded profile (historical run), the pragma path still runs.
+    // Removal condition: once the drafts are promoted, new runs must record a profile and this pragma path is deleted.
+    let forgeCompile: ForgeCompile | undefined;
+    if (source.mode === "image") {
+      const hasProfiles = (await ctx.pool.query<{ t: string | null }>("SELECT to_regclass('research_snapshot_compile_profiles') AS t")).rows[0]?.t != null;
+      if (hasProfiles && (await compileProfileOfSnapshot(ctx.pool, snap.snapshotId))) {
+        forgeCompile = await forgeCompileForSnapshot(ctx.pool, { snapshotId: snap.snapshotId }, source.image);
+      }
+    }
     for (const t of prev.tests) {
       const hid = String(t["hypothesis_id"]);
       const primary = (await ctx.pool.query<{ span_id: string }>("SELECT span_id FROM hypothesis_evidence WHERE hypothesis_id = $1 ORDER BY (role = 'primary') DESC, span_id LIMIT 1", [hid])).rows[0]?.span_id;
@@ -119,7 +133,7 @@ export async function processTemplateValidateStep(ctx: Ctx, step: ClaimedStep): 
       const tpl = TEMPLATES[String(t["template"])]!; const runs: ForgeRun[] = [];
       let failure: unknown = null;
       for (let i = 0; i < 2 && !failure; i++) {
-        const r = await runForgeTest({ files: [], test: { files: [{ path: files[0]!.path, content }], matchTest: String(t["match_test"]) }, forgeBin: "", solcBin: "", image: source.image });
+        const r = await runForgeTest({ files: [], test: { files: [{ path: files[0]!.path, content }], matchTest: String(t["match_test"]) }, forgeBin: "", solcBin: "", image: source.image, ...(forgeCompile ? { compile: { profile: forgeCompile.profile } } : {}) });
         if (!r.ok) failure = r.failure; else runs.push(r);
       }
       if (failure) { await record("inconclusive", `the harness did not run: ${JSON.stringify(failure).slice(0, 1500)}`, { code: "harness_failed", failure }); continue; }

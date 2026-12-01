@@ -5,6 +5,7 @@ import { FOUNDRY_VERSION } from "../capabilities.js";
 import { inputManifestSha256, materialise, runFixed, SANDBOX_WORK, sha256, toolVersion, type SandboxLimits, type ToolFailure } from "./run-tool.js";
 import { selectSolc } from "./solc-select.js";
 import { fileSha256, type ToolManifestEntry, type VerifiedTools } from "./tools-image.js";
+import type { CompileProfile } from "../../research-compile-profiles.js";
 
 /**
  * Foundry as an independent VALIDATION capability (plane 2, T-202). Given the sealed snapshot and one reproducing test (test/*.sol files
@@ -30,6 +31,57 @@ export function foundryToml(solcBin: string, sandboxed: boolean, forgeStdSrc?: s
     + (sandboxed ? `out = "${SANDBOX_WORK}/out"\ncache_path = "${SANDBOX_WORK}/cache"\nbroadcast = "${SANDBOX_WORK}/broadcast"\n` : "");
 }
 
+const sanitize = (s: string) => s.replace(/["\n\r]/g, "");
+
+/**
+ * M3 increment C: the research-path foundry.toml, generated from a VERIFIED compile profile (not from the test's pragma, not from bare
+ * defaults). Every compiler setting is the recorded one: solc (the image binary for `profile.solc_version`), via_ir, optimizer,
+ * optimizer_runs, evm_version, and the full remapping set. Explicit remappings pass through verbatim; the forge-std implicit remapping
+ * keeps its prefix and is bound to the pinned image's verified forge-std (with allow_paths) so compilation is reproducible. The sandbox
+ * security settings are identical to `foundryToml` (ffi off, fs_permissions closed, offline, auto_detect_solc off). Nothing is omitted or
+ * silently replaced: a setting the profile carries is rendered, and a solc the image lacks is rejected upstream (see `forgeInvocation`).
+ */
+export function researchFoundryToml(profile: CompileProfile, solcBin: string, sandboxed: boolean, forgeStdSrc?: string): string {
+  const remaps: string[] = []; let allowForgeStd = "";
+  for (const r of profile.remappings) {
+    if (r.prefix === "forge-std/" && forgeStdSrc) { const src = sanitize(forgeStdSrc); remaps.push(`forge-std/=${src}/`); allowForgeStd = src; }
+    else remaps.push(sanitize(`${r.context ? `${r.context}:` : ""}${r.prefix}=${r.target}`));
+  }
+  const remapLine = remaps.length ? `remappings = [${remaps.map((s) => `"${s}"`).join(", ")}]\n` : "";
+  const allowLine = allowForgeStd ? `allow_paths = ["${allowForgeStd}"]\n` : "";
+  const evm = profile.evm_version ? `evm_version = "${sanitize(profile.evm_version)}"\n` : "";
+  return `[profile.default]\n${remapLine}${allowLine}src = "."\ntest = "test"\nlibs = ["lib"]\noffline = true\nffi = false\nfs_permissions = []\nauto_detect_solc = false\nsolc = "${sanitize(solcBin)}"\n`
+    + `via_ir = ${profile.via_ir}\noptimizer = ${profile.optimizer_enabled}\noptimizer_runs = ${profile.optimizer_runs}\n${evm}`
+    + (sandboxed ? `out = "${SANDBOX_WORK}/out"\ncache_path = "${SANDBOX_WORK}/cache"\nbroadcast = "${SANDBOX_WORK}/broadcast"\n` : "");
+}
+
+/**
+ * Resolve WHAT forge will run: the generated foundry.toml, the solc binary + version, and the forge binary — without executing anything,
+ * so "what Forge receives" is independently testable. Two paths, selected by whether a verified compile `profile` is supplied:
+ *   - VERIFIED research path (profile present): solc, via_ir, optimizer, evm and remappings all come from the profile; the pragma is NOT
+ *     consulted (no `selectSolc`). Requires the pinned image; a solc the image lacks is a clear failure naming the field.
+ *   - historical/compat path (no profile): the pre-existing pragma-derived behavior (`selectSolc` over the image's solc set, forge-std-only
+ *     toml), kept only under the documented temporary backward-compat policy (db/drafts/s1-memory-core/README.md) until this engine's
+ *     migration is complete.
+ */
+export function forgeInvocation(input: { testFiles: ReadonlyArray<{ path: string; content: Buffer }>; image?: VerifiedTools; solcBin: string; forgeBin: string; profile?: CompileProfile }):
+  { ok: true; toml: string; solcBin: string; solcVersion: string | null; forgeBin: string } | { ok: false; failure: ToolFailure } {
+  if (input.profile) {
+    if (!input.image) return { ok: false, failure: { code: "input_invalid", detail: "a verified compile profile requires the pinned tools image" } };
+    const v = input.profile.solc_version;
+    const bin = input.image.solc.get(v);
+    if (!bin) return { ok: false, failure: { code: "input_invalid", detail: `unsupported_setting: solc ${v} is not installed in the pinned tools image (field: solc_version)` } };
+    return { ok: true, toml: researchFoundryToml(input.profile, bin, true, input.image.forgeStdSrc), solcBin: bin, solcVersion: v, forgeBin: input.image.forgeBin };
+  }
+  if (input.image) {
+    const choices = input.testFiles.filter((f) => f.path.endsWith(".t.sol")).map((f) => selectSolc(f.content.toString("utf8"), [...input.image!.solc.keys()]));
+    const bad = choices.find((c) => !c.ok); if (bad && !bad.ok) return { ok: false, failure: { code: "input_invalid", detail: `test pragma: ${bad.detail}` } };
+    const solcVersion = choices.map((c) => (c.ok ? c.version : "")).sort()[0]!; const bin = input.image.solc.get(solcVersion)!;
+    return { ok: true, toml: foundryToml(bin, true, input.image.forgeStdSrc), solcBin: bin, solcVersion, forgeBin: input.image.forgeBin };
+  }
+  return { ok: true, toml: foundryToml(input.solcBin, false), solcBin: input.solcBin, solcVersion: null, forgeBin: input.forgeBin };
+}
+
 export function parseForgeJson(raw: string): Array<{ test: string; passed: boolean; reason: string | null }> | ToolFailure {
   let doc: Record<string, { test_results?: Record<string, { status?: string; reason?: string | null }> }>;
   try { doc = JSON.parse(raw); } catch { return { code: "output_invalid", detail: "forge did not print JSON" }; }
@@ -42,20 +94,19 @@ export function parseForgeJson(raw: string): Array<{ test: string; passed: boole
 export type ForgeTest = { files: ReadonlyArray<{ path: string; content: Buffer }>; matchTest: string };
 export async function runForgeTest(input: { files: ReadonlyArray<{ path: string; content: Buffer }>; test: ForgeTest | { path: string; content: Buffer }; forgeBin: string; solcBin: string; timeoutMs?: number;
   /** C4: the verified tools image; forge and solc then come from it (solc: the highest pinned version every test file's pragma allows) and forge runs in the sandbox */
-  image?: VerifiedTools; sandboxLimits?: Partial<SandboxLimits> }): Promise<ForgeRun | { ok: false; failure: ToolFailure }> {
+  image?: VerifiedTools; sandboxLimits?: Partial<SandboxLimits>;
+  /** M3-C: compile from a verified compile profile (solc/via_ir/optimizer/evm/remappings), not the test pragma. Requires `image`. */
+  compile?: { profile: CompileProfile } }): Promise<ForgeRun | { ok: false; failure: ToolFailure }> {
   const started = Date.now();
   const t: ForgeTest = "files" in input.test ? input.test : { files: [input.test], matchTest: "." };
   if (!t.files.length || t.files.some((f) => !/^test\/([A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+(\.t)?\.sol$/.test(f.path)) || !t.files.some((f) => f.path.endsWith(".t.sol"))) return { ok: false, failure: { code: "input_invalid", detail: "tests must be test/<name>.sol files, with at least one test/<name>.t.sol" } };
   if (!/^[A-Za-z0-9_.|*^$()-]{1,200}$/.test(t.matchTest)) return { ok: false, failure: { code: "input_invalid", detail: "matchTest must be a plain test-name pattern" } };
-  const image = input.image; let solcBin = input.solcBin; let solcVersion: string | null = null;
-  if (image) {
-    const choices = t.files.filter((f) => f.path.endsWith(".t.sol")).map((f) => selectSolc(f.content.toString("utf8"), [...image.solc.keys()]));
-    const bad = choices.find((c) => !c.ok); if (bad && !bad.ok) return { ok: false, failure: { code: "input_invalid", detail: `test pragma: ${bad.detail}` } };
-    solcVersion = choices.map((c) => (c.ok ? c.version : "")).sort()[0]!; solcBin = image.solc.get(solcVersion)!;
-  }
-  const forgeBin = image ? image.forgeBin : input.forgeBin;
+  const image = input.image;
+  const inv = forgeInvocation({ testFiles: t.files, ...(image ? { image } : {}), solcBin: input.solcBin, forgeBin: input.forgeBin, ...(input.compile ? { profile: input.compile.profile } : {}) });
+  if (!inv.ok) return { ok: false, failure: inv.failure };
+  const { solcBin, solcVersion, forgeBin } = inv;
   const sandbox = image ? { image: image.root, ...(input.sandboxLimits ? { limits: input.sandboxLimits } : {}) } : undefined;
-  const toml = Buffer.from(foundryToml(solcBin, !!image, image?.forgeStdSrc), "utf8");
+  const toml = Buffer.from(inv.toml, "utf8");
   const testPaths = new Set(t.files.map((f) => f.path));
   if (input.files.some((f) => testPaths.has(f.path))) return { ok: false, failure: { code: "input_invalid", detail: "a test file would overwrite a snapshot file" } };
   const files = [...input.files.filter((f) => f.path !== "foundry.toml"), { path: "foundry.toml", content: toml }, ...t.files];
