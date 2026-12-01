@@ -73,7 +73,19 @@ loadVerifiedCompileContext(db, { snapshotId })  ->  {
   to a separate approval. Tests: `foundry-research.test.ts` (config fidelity, no-pragma, compat) + `forge-compile-context.integration.test.ts`
   (adapter failure modes, both DB modes). End-to-end forge execution needs the pinned tools image (absent here), so Forge-run fidelity is
   verified via the generated toml + adapter, not a live run.
-- **D — Slither** uses the context: solc from the profile's `solc_version` (validated), remappings from the profile.
+- **D — Slither** uses the context: solc from the profile's `solc_version` (validated), remappings from the profile. **BUILT
+  (2026-12-01):** `apps/api/src/engine/tools/slither.ts` — `runSlither` takes an optional `compile: { profile }`; a pure `slitherSolcPlan(...)`
+  seam resolves the per-file solc: with a verified profile the recorded solc compiles EVERY file (one candidate, no lower-version fallback)
+  and the pragma is not consulted, and the profile's recorded remappings drive `--solc-remaps`; a file that cannot compile under the recorded
+  solc abstains (compile_failed), never a silent switch. A solc the image lacks is a clear failure naming the field. Without a profile the
+  pre-existing per-file pragma selection is kept (documented temporary compat). The engine-neutral adapter
+  `apps/api/src/engine/verified-compile.ts` (`verifiedCompileForSnapshot`, shared with forge) loads via `loadVerifiedCompileContext` and
+  resolves solc to the image binary, propagating distinct typed failures. Changes are additive/behaviour-preserving (existing
+  tools/detection tests unchanged). The Slither callers are OFF LIMITS here: `analysis/solidity/slither-step.ts` is the frozen detection
+  engine, and `engine/steps.ts` is production-built — both deferred to separate approval (no frozen/production changes). Tests:
+  `slither-research.test.ts` (plan: exact-solc-not-pragma, no-fallback, unsupported field, compat, profile remappings) +
+  `verified-compile.integration.test.ts` (adapter failure modes, both DB modes). End-to-end Slither execution needs the pinned image
+  (absent here), so detection fidelity is verified via the resolved plan + adapter, not a live run.
 - **E — Foundry templates / `compileTarget`**: `CompileContext` extended to carry the profile; `compileContextOfRun` sourced from the
   stored profile instead of re-deriving from the manifest.
 

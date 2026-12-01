@@ -5,6 +5,8 @@ import { MAX_SPAN_LINES, type ResearchStore, type StepLease } from "../../resear
 import { SLITHER_DETECTOR_CLASS, SLITHER_VERSION } from "../capabilities.js";
 import { DEFAULT_SANDBOX_LIMITS, inputManifestSha256, materialise, runFixed, sha256, toolVersion, type SandboxLimits, type ToolFailure } from "./run-tool.js";
 import { selectSolc } from "./solc-select.js";
+import { profileRemappingStrings } from "../../research-compile-context.js";
+import type { CompileProfile } from "../../research-compile-profiles.js";
 import { fileSha256, type ToolManifestEntry, type VerifiedTools } from "./tools-image.js";
 
 /**
@@ -16,6 +18,32 @@ import { fileSha256, type ToolManifestEntry, type VerifiedTools } from "./tools-
  * detector results; every failure is an explicit code, never an empty "no findings".
  */
 export const SLITHER_ARGS = (dir: string, solc: string, remappings: readonly string[] = []) => [dir, "--solc", solc, "--json", "-", "--disable-color", ...(remappings.length ? ["--solc-remaps", remappings.join(" ")] : [])];
+
+/**
+ * M3-D: resolve which solc compiles each file, as a pure function so "what Slither receives" is testable without the pinned image. With a
+ * VERIFIED compile `profile`, the recorded solc compiles EVERY file (one candidate, no lower-version fallback) and the pragma is NOT
+ * consulted; a file that cannot compile under it becomes that file's abstention (compile_failed), never a silent switch to another solc. A
+ * solc the image lacks is a clear failure naming the field. Without a profile, the pre-existing per-file pragma selection is kept (the
+ * documented temporary compat path). `solcFor` maps a file to the ordered solc binaries to try; `compilations` is the per-file record.
+ */
+export type SolcPlan = { ok: true; solcFor: Map<string, string[]>; compilations: SlitherCompilation[] } | { ok: false; failure: ToolFailure };
+export function slitherSolcPlan(sol: ReadonlyArray<{ path: string; content: Buffer }>, image: VerifiedTools, profile?: CompileProfile): SolcPlan {
+  const solcFor = new Map<string, string[]>(); const compilations: SlitherCompilation[] = [];
+  const sorted = [...sol].sort((a, b) => (a.path < b.path ? -1 : 1));
+  if (profile) {
+    const bin = image.solc.get(profile.solc_version);
+    if (!bin) return { ok: false, failure: { code: "input_invalid", detail: `unsupported_setting: solc ${profile.solc_version} is not installed in the pinned tools image (field: solc_version)` } };
+    for (const f of sorted) { solcFor.set(f.path, [bin]); compilations.push({ path: f.path, pragmas: [], solc: profile.solc_version, outcome: "pending" }); }
+  } else {
+    const pinned = [...image.solc.keys()];
+    for (const f of sorted) {
+      const c = selectSolc(f.content.toString("utf8"), pinned);
+      if (c.ok) { solcFor.set(f.path, c.candidates.map((v) => image.solc.get(v)!)); compilations.push({ path: f.path, pragmas: c.pragmas, solc: c.version, outcome: "pending" }); }
+      else compilations.push({ path: f.path, pragmas: c.pragmas, solc: null, outcome: c.code, detail: c.detail });
+    }
+  }
+  return { ok: true, solcFor, compilations };
+}
 /** a remapping is passed to the compiler only in this shape (no whitespace, no option-looking text); anything else is refused */
 const SAFE_REMAPPING = /^(?:[A-Za-z0-9@._\/-]+:)?[A-Za-z0-9@._\/-]+=[A-Za-z0-9@._\/-]+$/;
 /**
@@ -85,11 +113,15 @@ export async function runSlither(input: { files: ReadonlyArray<{ path: string; c
   /** C3: import remappings from the run's dependency manifest (only those whose target is available) */
   remappings?: readonly string[];
   /** C4: the verified tools image; when given, slitherBin/solcBin are ignored */
-  image?: VerifiedTools; sandboxLimits?: Partial<SandboxLimits> }): Promise<SlitherRun | { ok: false; failure: ToolFailure; durationMs: number; manifest?: ToolManifestEntry[] }> {
+  image?: VerifiedTools; sandboxLimits?: Partial<SandboxLimits>;
+  /** M3-D: compile from a VERIFIED compile profile — one recorded solc for every file (no per-file pragma selection, no fallback) and the
+   * profile's recorded remappings (overriding `remappings`). Requires `image`. A solc the image lacks is a clear failure naming the field. */
+  compile?: { profile: CompileProfile } }): Promise<SlitherRun | { ok: false; failure: ToolFailure; durationMs: number; manifest?: ToolManifestEntry[] }> {
   const started = Date.now();
   const fail = (failure: ToolFailure) => ({ ok: false as const, failure, durationMs: Date.now() - started, ...(input.image ? { manifest: input.image.manifest } : {}) });
   if (!input.files.length) return fail({ code: "input_invalid", detail: "no Solidity files in the snapshot" });
-  const remappings = [...(input.remappings ?? [])];
+  const profile = input.compile?.profile;
+  const remappings = profile ? profileRemappingStrings(profile) : [...(input.remappings ?? [])];
   const unsafe = remappings.find((r) => !isSafeRemapping(r));
   if (unsafe !== undefined) return fail({ code: "input_invalid", detail: `a remapping is not in the accepted shape and was not passed to the compiler: ${unsafe.slice(0, 120)}` });
   const own = new Set(input.files.map((f) => f.path));
@@ -105,13 +137,11 @@ export async function runSlither(input: { files: ReadonlyArray<{ path: string; c
     const sol = input.files.filter((f) => f.path.endsWith(".sol"));
     let targets: string[];
     if (image) {
+      const plan = slitherSolcPlan(sol, image, profile);
+      if (!plan.ok) return fail(plan.failure);
       manifest = image.manifest;
-      const pinned = [...image.solc.keys()];
-      for (const f of [...sol].sort((a, b) => (a.path < b.path ? -1 : 1))) {
-        const c = selectSolc(f.content.toString("utf8"), pinned);
-        if (c.ok) { solcFor.set(f.path, c.candidates.map((v) => image.solc.get(v)!)); compilations.push({ path: f.path, pragmas: c.pragmas, solc: c.version, outcome: "pending" }); }
-        else compilations.push({ path: f.path, pragmas: c.pragmas, solc: null, outcome: c.code, detail: c.detail });
-      }
+      for (const [k, v] of plan.solcFor) solcFor.set(k, v);
+      compilations.push(...plan.compilations);
       targets = [...solcFor.keys()];
     } else {
       const sv = await toolVersion(input.solcBin, home, work.dir); if ("code" in sv) return fail(sv);
