@@ -50,7 +50,7 @@ export function boardRow(b: BoardItem, rank: number, top: number, flash: Set<str
     ));
 }
 
-function addBox(ctx: Ctx, onAdded: (ids: string[]) => void): HTMLElement {
+export function addBox(ctx: Ctx, onAdded: (ids: string[]) => void): HTMLElement {
   const url = h("input", { type: "url", placeholder: "Paste a bounty URL (programme page, post, roundup…)", autocomplete: "off", "aria-label": "Bounty URL", required: true });
   const btn = h("button", { class: "btn btn-primary", type: "submit" }, "Add");
   const out = h("div", { class: "bb-result", role: "status" });

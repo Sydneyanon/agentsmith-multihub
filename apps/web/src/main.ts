@@ -18,6 +18,7 @@ import { renderOperations } from "./view-operations.js";
 import { renderCouncil } from "./view-council.js";
 import { renderEngines } from "./view-engines.js";
 import { renderMission } from "./view-mission.js";
+import { renderInvestigation } from "./view-investigation.js";
 import { REFRESH_MS } from "./live.js";
 import type { EngineStatus } from "./types.js";
 import { word } from "./vocab.js";
@@ -63,7 +64,7 @@ function laterView(sub: string | undefined): HTMLElement {
 
 export function renderRoute(ctx: Ctx, route: Route): HTMLElement {
   switch (route.name) {
-    case "mission": return renderMission(ctx);
+    case "mission": return route.id === "run" && route.sub ? renderInvestigation(ctx, { run: route.sub }) : route.id === "replay" ? renderInvestigation(ctx, { replay: true }) : renderMission(ctx);
     case "control": return renderControl(ctx);
     case "operations": return renderOperations(ctx, route.query);
     case "engines": return renderEngines(ctx, route.id);

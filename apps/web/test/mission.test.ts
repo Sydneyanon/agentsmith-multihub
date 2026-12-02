@@ -1,99 +1,98 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { countUp, feedAlive, isMission, missionBody, playReplay, runStages, sourceState } from "../src/view-mission.js";
+import { describe, expect, it } from "vitest";
+import { isMission, isNew, missionBody, scoutState, scoutStrip, sourceState } from "../src/view-mission.js";
+import { investigationPanel, liveFrame, replayEvents, replayFrame, T_END, type InvModel } from "../src/view-investigation.js";
+import { parseHash } from "../src/router.js";
 import type { Mission, MissionSource } from "../src/types.js";
+import type { Board, BoardItem } from "../src/view-bounty-board.js";
 
-// Test fixture only (shape of mission/1); production values come from GET /v1/mission.
+// Test fixtures only (shapes of mission/1, the bounty board and the investigation model).
+const NOW = Date.parse("2026-12-02T19:00:00Z");
 const src = (over: Partial<MissionSource>): MissionSource => ({ key: "s", name: "Source", enabled: true, access_status: "permitted", programmes: 3, last_success_at: null, consecutive_failures: 0,
   last_check: { outcome: "fetched", started_at: "2026-12-02T18:00:00Z", finished_at: "2026-12-02T18:00:05Z", listings_extracted: 3, programs_added: 0, programs_updated: 1 }, ...over });
-const NOW = Date.parse("2026-12-02T19:00:00Z");
-const base = (): Mission => ({
+const mission = (over: Partial<Mission["scout"]> = {}): Mission => ({
   version: "mission/1", generated_at: "2026-12-02T19:00:00Z",
-  scout: { sweeping: false, last_run: { id: "r", trigger: "schedule", started_by: "scheduler", started_at: "2026-12-02T18:00:00Z", finished_at: "2026-12-02T18:01:00Z", status: "succeeded" },
-    recent_runs: [], next_due_at: null, sources: [src({ key: "a", name: "Alpha" }), src({ key: "b", name: "Beta", enabled: false }), src({ key: "c", name: "Gamma", consecutive_failures: 2 })],
-    totals: { programmes: 42, active_or_reported: 30, new_7d: 4 } },
-  bounties: { order: "priority", suitable: 2, top: [
-    { id: "p1", project: "Top Protocol", key: "k1", verification: "official_confirmed", priority: 80, reward: "250000", has_repository: true, repositories: [] },
-    { id: "p2", project: "Second", key: "k2", verification: "official_confirmed", priority: 40, reward: null, has_repository: false, repositories: [] }] },
-  current: { active: [], last_finished: null },
-  replay: { source: { path: "docs/research-runs/rehearsal-1/evidence.json", sha256: "ab".repeat(32), recorded_at: "2026-12-02T15:09:23.143Z", result: "PASS" },
-    label: "REPLAY of a recorded rehearsal: a synthetic fixture repository on an isolated network. Not a real bounty and not live.",
-    target: { programme: "Rehearsal Vault (sherlock:9901)", repository: "acme/rehearsal-vault", commit: "d29c288638ebee10d330912515f5d98cb1bf1404" },
-    stages: [{ key: "scout", title: "Scout finds the programme", recorded_ms: 272, facts: [["Programme", "Rehearsal Vault"]], pointer: "p" },
-      { key: "investigate", title: "Investigation", recorded_ms: 906, facts: [["Leads (structural)", "18"]], pointer: "p" }] },
+  scout: { sweeping: false, last_run: { id: "r", trigger: "schedule", started_by: "scheduler", started_at: "2026-12-02T18:40:00Z", finished_at: "2026-12-02T18:41:00Z", status: "succeeded" },
+    recent_runs: [], next_due_at: null, sources: [src({ key: "a" }), src({ key: "b", enabled: false })], totals: { programmes: 4, active_or_reported: 3, new_7d: 2 }, ...over },
+  bounties: { order: "priority", suitable: 0, top: [] }, current: { active: [], last_finished: null },
+  replay: { source: { path: "docs/research-runs/rehearsal-1/evidence.json", sha256: "ab".repeat(32), recorded_at: "2026-12-02T15:09:23Z", result: "PASS" }, label: "REPLAY of a recorded rehearsal",
+    target: { programme: "Rehearsal Vault (sherlock:9901)", repository: "acme/rehearsal-vault", commit: "d".repeat(40) }, stages: [], investigation: { leads: [1, 2, 3] } },
 });
-
-afterEach(() => { vi.useRealTimers(); });
+const item = (over: Partial<BoardItem>): BoardItem => ({ id: "00000000-0000-4000-8000-000000000001", project: "Alpha", key: null, priority: 50, reward: 100000, status: "active", verification: "official_confirmed",
+  eligibility: { tier: "eligible", engineSuitable: true }, has_repository: true, chains: [], first_seen_at: "2026-11-01T00:00:00Z", sources: ["sherlock"], working: null, ...over });
+const board = (items: BoardItem[]): Board => ({ total: items.length, items });
 
 describe("Mission Control", () => {
-  it("source state: disabled or not permitted is off; failures are a warning; otherwise ok", () => {
-    expect(sourceState(src({}))).toBe("ok");
-    expect(sourceState(src({ enabled: false }))).toBe("off");
-    expect(sourceState(src({ access_status: "blocked_terms" }))).toBe("off");
-    expect(sourceState(src({ consecutive_failures: 1 }))).toBe("warn");
-    expect(sourceState(src({ last_check: { ...src({}).last_check!, outcome: "failed" } }))).toBe("warn");
+  it("source and scout states follow the recorded runs", () => {
+    expect([sourceState(src({})), sourceState(src({ enabled: false })), sourceState(src({ consecutive_failures: 1 }))]).toEqual(["ok", "off", "warn"]);
+    expect(scoutState(mission(), NOW)).toBe("alive");
+    expect(scoutState(mission({ sweeping: true }), NOW)).toBe("sweeping");
+    expect(scoutState(mission(), NOW + 4 * 3600_000)).toBe("stale");
+    expect(scoutState(mission({ last_run: null }), NOW)).toBe("stale");
   });
 
-  it("the radar sweeps only while a collection is recorded as running; the feed line flows only after a recent successful collection", () => {
-    const m = base();
-    expect(missionBody(m, { replaying: false }, () => {}, NOW).querySelector(".radar")!.classList.contains("is-sweeping")).toBe(false);
-    m.scout.sweeping = true;
-    expect(missionBody(m, { replaying: false }, () => {}, NOW).querySelector(".radar")!.classList.contains("is-sweeping")).toBe(true);
-    expect(feedAlive(base(), NOW)).toBe(true);
-    expect(feedAlive(base(), NOW + 4 * 3600_000)).toBe(false);
-    const failed = base(); failed.scout.last_run!.status = "failed";
-    expect(feedAlive(failed, NOW)).toBe(false);
+  it("the scout strip names new bounties (first seen in the last 24 h) and otherwise the last scan", () => {
+    const fresh = item({ project: "Fresh", first_seen_at: "2026-12-02T12:00:00Z", reward: 75000 });
+    expect(isNew(fresh, NOW)).toBe(true); expect(isNew(item({}), NOW)).toBe(false);
+    expect(scoutStrip(mission(), board([fresh]), NOW).textContent).toContain("+ new: Fresh · $75k");
+    const quiet = scoutStrip(mission(), board([item({})]), NOW);
+    expect(quiet.classList.contains("is-alive")).toBe(true); expect(quiet.textContent).toContain("2 new this week");
   });
 
-  it("lists bounties in the order given (priority), with reward, mapping state and a link to the bounty", () => {
-    const el = missionBody(base(), { replaying: false }, () => {}, NOW);
-    const rows = [...el.querySelectorAll(".mc-bounty")];
-    expect(rows.map((r) => r.querySelector(".mc-bname")!.textContent)).toEqual(["Top Protocol $250k", "Second reward not stated"]);
-    expect(rows[0]!.querySelector("a")!.getAttribute("href")).toBe("#/bounties/p1");
-    expect(rows[1]!.textContent).toContain("no repo yet");
+  it("lists bounties by the board's order; an active one glows with its step and opens the live investigation; otherwise a labelled replay is offered", () => {
+    const w = { run_id: "11111111-1111-4111-8111-111111111111", status: "running", repository: "x/y", step: "challenge_leads", step_status: "running", live: true, started_at: null };
+    const picked: string[] = [];
+    const el = missionBody(mission(), board([item({ project: "Top", priority: 80 }), item({ id: "00000000-0000-4000-8000-000000000002", project: "Active", working: w })]), (b) => picked.push(b.project), NOW);
+    const rows = [...el.querySelectorAll("li.mc-row")];
+    expect(rows.map((r) => r.querySelector(".nm")!.firstChild!.textContent)).toEqual(["Top", "Active"]);
+    expect(rows[1]!.classList.contains("is-active")).toBe(true);
+    expect([...rows[1]!.querySelectorAll(".mc-ph span")].map((s) => s.className)).toEqual(["done", "done", "run", ""]);
+    expect(el.textContent).toContain("WORKING ON 1"); expect(el.querySelector(".is-replay")).toBeNull();
+    (rows[0] as HTMLElement).click(); expect(picked).toEqual(["Top"]);
+    const idle = missionBody(mission(), board([item({})]), () => undefined, NOW);
+    expect(idle.querySelector("a.is-replay")!.getAttribute("href")).toBe("#/mission/replay");
+    expect(idle.textContent).toContain("REPLAY · NOT LIVE"); expect(idle.textContent).toContain("NOTHING BEING INVESTIGATED");
   });
 
-  it("idle: says nothing is being investigated, the work line does not flow, and offers a replay", () => {
-    const el = missionBody(base(), { replaying: false }, () => {}, NOW);
-    expect(el.textContent).toContain("Nothing is being investigated");
-    expect(el.querySelectorAll(".mc-link")[1]!.classList.contains("is-flowing")).toBe(false);
-    expect(el.querySelector(".mc-replay-btn")).not.toBeNull();
+  it("refuses an unrecognised response, and routes runs and the replay", () => {
+    expect(isMission(mission())).toBe(true); expect(isMission({})).toBe(false); expect(isMission(null)).toBe(false);
+    expect(parseHash("#/mission/run/11111111-1111-4111-8111-111111111111")).toMatchObject({ name: "mission", id: "run", sub: "11111111-1111-4111-8111-111111111111" });
+    expect(parseHash("#/mission/replay")).toMatchObject({ name: "mission", id: "replay" });
+  });
+});
+
+const INV: InvModel = {
+  source: "replay", repository: "acme/vault", commit: "d".repeat(40),
+  steps: [{ key: "acquire_repository", status: "succeeded", ms: 322, live: false }, { key: "analyze_structure", status: "succeeded", ms: 245, live: false },
+    { key: "challenge_leads", status: "succeeded", ms: 339, live: false }, { key: "build_dossier", status: "succeeded", ms: 56, live: false }],
+  files: [{ path: "c/Bank.sol", text: "contract Bank {\n  function deposit() external {}\n  function withdrawBad() external {\n    msg.sender.call{value: 1}(\"\");\n  }\n}\n" }],
+  functions: ["Bank.deposit", "Bank.withdrawBad"],
+  leads: [{ id: "i1", class: "reentrancy", contract: "Bank", function: "withdrawBad", tier: "weakened", claim: "c", spans: [{ path: "c/Bank.sol", a: 4, b: 4 }],
+    evals: [{ who: "cond-gas", out: "inconclusive", independence: "same-family" }, { who: "reentrancy-exec", out: "weakens", independence: "same-family" }], reproduced: false, engines: ["structural"], first_seen: null }],
+};
+
+describe("investigation view", () => {
+  it("replay: functions are analysed in order, the lead appears with its function, verdicts arrive one by one, the tier is the recorded one", () => {
+    const start = replayFrame(INV, 0); expect(start).toMatchObject({ phase: "SEAL", analysed: 0, done: 0 }); expect(start.found).toEqual([false]);
+    const mid = replayFrame(INV, 14); expect(mid.phase).toBe("ANALYSE"); expect(mid.found).toEqual([true]); expect(mid.verdict).toEqual([null]);
+    const ch = replayFrame(INV, 20); expect(ch.phase).toBe("CHALLENGE"); expect(ch.verdict).toEqual(["pending"]);
+    const end = replayFrame(INV, T_END - .01); expect(end.verdict).toEqual(["weakened"]); expect(end.done).toBe(2);
+    const log = replayEvents(INV, T_END - .01).map(([, s]) => s);
+    expect(log).toContain("[STRUCTURAL·reentrancy] ! Bank.withdrawBad lead"); expect(log).toContain("[reentrancy-exec] ✕ Bank.withdrawBad → weakens (same family)");
   });
 
-  it("an active run shows its steps: done, live (only with a live lease), next, failed", () => {
-    const m = base();
-    m.current.active = [{ id: "run1", workflow_type: "repository_research", status: "running", created_at: "2026-12-02T18:50:00Z", started_at: "2026-12-02T18:50:00Z", repository: "acme/x", bounty_id: "p1", project_name: "Top Protocol",
-      steps: [{ key: "acquire_repository", status: "succeeded", started_at: null, completed_at: null, live: null }, { key: "analyze_structure", status: "running", started_at: null, completed_at: null, live: true },
-        { key: "challenge_leads", status: "running", started_at: null, completed_at: null, live: false }, { key: "build_dossier", status: "failed", started_at: null, completed_at: null, live: null }] }];
-    expect(runStages(m.current.active[0]!).map((s) => s.state)).toEqual(["done", "live", "next", "failed"]);
-    const el = missionBody(m, { replaying: false }, () => {}, NOW);
-    expect(el.textContent).toContain("Top Protocol"); expect(el.textContent).not.toContain("Nothing is being investigated");
-    expect(el.querySelectorAll(".mc-link")[1]!.classList.contains("is-flowing")).toBe(true);
-  });
-
-  it("the replay is always labelled, names its source, and steps through the recorded stages", () => {
-    vi.useFakeTimers();
-    const box = document.createElement("div"); document.body.append(box);
-    let done = false;
-    playReplay(box, base(), () => { done = true; }, 100);
-    expect(box.querySelector(".replay-banner")!.textContent).toMatch(/^REPLAY of a recorded rehearsal/);
-    expect(box.textContent).toContain("docs/research-runs/rehearsal-1/evidence.json");
-    const states = () => [...box.querySelectorAll(".mc-track li")].map((li) => li.className);
-    expect(states()).toEqual(["t-live", "t-next"]);
-    vi.advanceTimersByTime(100); expect(states()).toEqual(["t-done", "t-live"]);
-    expect(box.textContent).toContain("recorded 906 ms");
-    vi.advanceTimersByTime(100); expect(states()).toEqual(["t-done", "t-done"]); expect(done).toBe(true);
-    expect(box.textContent).toContain("Replay complete · recorded result PASS");
-    box.remove();
-  });
-
-  it("refuses an unrecognised response instead of half-rendering it", () => {
-    expect(isMission(base())).toBe(true);
-    for (const bad of [null, {}, { scout: {}, bounties: { top: [] }, current: {}, replay: { stages: [] } }, { ...base(), current: undefined }]) expect(isMission(bad)).toBe(false);
-  });
-
-  it("count-up ends on the exact value and leaves text untouched", () => {
-    expect(countUp(document.createElement("dd"), "complete", 100).textContent).toBe("complete");
-    expect(countUp(document.createElement("dd"), "18", 0).textContent).toBe("18");
+  it("live: 'running' only for a step a worker holds; the code shows the lead's lines tagged with its tier", () => {
+    const live: InvModel = { ...INV, source: "live", functions: null, steps: [{ key: "acquire_repository", status: "succeeded", ms: 100, live: false }, { key: "analyze_structure", status: "running", ms: null, live: true, worker: "w1" }],
+      events: [{ at: "2026-12-02T19:00:00Z", kind: "lead", who: "structural", text: "Bank.withdrawBad · reentrancy lead" }] };
+    expect(liveFrame(live).phase).toBe("STRUCTURAL");
+    expect(liveFrame({ ...live, steps: [{ key: "analyze_structure", status: "running", ms: null, live: false }] }).phase).toBe("WAITING · STRUCTURAL"); // expired lease is not running
+    const p = investigationPanel(live); document.body.append(p.el); p.update(null);
+    expect(p.el.querySelector(".ag.run")!.textContent).toContain("running · w1");
+    expect(p.el.querySelector(".ag.off")!.textContent).toContain("SLITHER");
+    const tagged = [...p.el.querySelectorAll(".iv-l")].find((r) => r.querySelector(".tag"));
+    expect(tagged!.textContent).toContain("msg.sender.call"); expect(tagged!.textContent).toContain("✕ WEAKENED");
+    expect(p.el.querySelector(".iv-log")!.textContent).toContain("[structural] Bank.withdrawBad · reentrancy lead");
+    expect(p.el.querySelector(".iv-counters")!.textContent).toContain("1LEADS");
+    p.el.remove();
   });
 });
