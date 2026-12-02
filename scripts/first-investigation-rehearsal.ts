@@ -239,7 +239,7 @@ const pl = dns.promises.lookup; dns.promises.lookup = function (h, ...r) { w({ e
       const timer = setTimeout(() => child.kill("SIGKILL"), opts.timeoutMs ?? 120_000);
       const code = await new Promise<number | null>((r) => child.on("close", r)); clearTimeout(timer);
       if (outFd !== null) closeSync(outFd);
-      return { code, stdout, stderr, ms: Date.now() - t, ok: code === (opts.expect ?? 0), net: probe ? readNet(probe.log) : null, entry: `node ${script}`, argv: args };
+      return { code, stdout, stderr, ms: Date.now() - t, ok: code === (opts.expect ?? 0), net: probe ? readNet(probe.log) : null, entry: `node dist/${script}`, argv: args };
     };
     const startProc = (name: string, script: string, env: Record<string, string>, probe = true): Proc & { net: () => ReturnType<typeof readNet> } => {
       const p = probe ? probeFor(name) : null;
@@ -553,11 +553,11 @@ const pl = dns.promises.lookup; dns.promises.lookup = function (h, ...r) { w({ e
         await processWeirdnessChallengeStep(ctx, s2);
         const out = async (k: string) => (await q("SELECT status, output FROM workflow_steps WHERE workflow_run_id = $1 AND step_key = $2", [runId, k]))[0];
         const qs = await out(WEIRDNESS_QUESTIONS_STEP); const ch = await out(WEIRDNESS_CHALLENGE_STEP);
-        const questions = (qs.output.questions ?? []) as Array<{ hypothesis_id: string; question: { rule: string; function_id: string; class: string; challenge_as: string | null; file: string; line: number }; investigation: { relation: string; same_statement: unknown[]; same_function: Array<{ hypothesis_id: string }> } }>;
+        const questions = (qs.output.questions ?? []) as Array<{ hypothesis_id: string; question: { rule: string; function_id: string; class: string; challenge_as: string | null; file: string; line: number }; investigation: { relation: string; same_statement: Array<{ hypothesis_id: string; generator: string; class: string }>; same_function: Array<{ hypothesis_id: string; generator: string; class: string }> } }>;
         const after = (await api("GET", `/v1/research/snapshots/${snap.id}/dossier`)).json;
         const ids = new Set(questions.map((x) => x.hypothesis_id));
         Object.assign(side, { status: "completed", questions_step: qs.status, challenge_step: ch.status, considered: qs.output.considered, questions: questions.length,
-          question_list: questions.map((x) => ({ hypothesis_id: x.hypothesis_id, rule: x.question.rule, function: x.question.function_id, class: x.question.class, challenge_as: x.question.challenge_as, at: `${x.question.file}:${x.question.line}`, relation_to_structural_leads: x.investigation.relation, same_function_as: x.investigation.same_function.map((o) => o.hypothesis_id) })),
+          question_list: questions.map((x) => ({ hypothesis_id: x.hypothesis_id, rule: x.question.rule, function: x.question.function_id, class: x.question.class, challenge_as: x.question.challenge_as, at: `${x.question.file}:${x.question.line}`, relation_to_structural_leads: x.investigation.relation, same_statement_as: x.investigation.same_statement, same_function_as: x.investigation.same_function })),
           evaluations: ch.output.evaluations, foundry: ch.output.foundry,
           dossier_before: { entries: before.entries?.length, multi_engine: before.investigation_summary?.multi_engine }, dossier_after: { entries: after.entries?.length, multi_engine: after.investigation_summary?.multi_engine,
             weirdness_entries: (after.entries ?? []).filter((e: any) => ids.has(e.hypothesis_id)).length, experimental: after.findings?.summary?.experimental ?? after.findings?.experimental ?? null } });
