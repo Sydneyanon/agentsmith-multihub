@@ -9,11 +9,16 @@ if os.environ.get("MUTATION_WORKTREE") != "1":
     sys.exit("refusing to edit files outside a scratch worktree (set MUTATION_WORKTREE=1)")
 spec = json.load(open(sys.argv[1]))
 
-def run():
+LOG_DIR = os.environ.get("MUTATION_LOG_DIR")  # optional: keep each run's output, so every kill can be audited (e.g. not a timeout)
+
+def run(label="baseline"):
     try:
         r = subprocess.run(spec["command"] + " 2>&1", shell=True, capture_output=True, text=True, timeout=600)
     except subprocess.TimeoutExpired:
         return -2, -2
+    if LOG_DIR:
+        os.makedirs(LOG_DIR, exist_ok=True)
+        open(os.path.join(LOG_DIR, re.sub(r"[^A-Za-z0-9_.-]+", "_", label)[:120] + ".log"), "w").write(r.stdout)
     # vitest's summary, e.g. "Tests  6 failed | 184 passed | 5 skipped (195)": the parenthesised number is every test that LOADED. A test
     # skipped because a hook failed still loaded, so it counts towards the total (comparing failed + passed alone scored such a run as
     # "not loaded" and hid a kill).
@@ -31,7 +36,7 @@ for m in spec["mutations"]:
         print(f"ERROR     {m['name']}: pattern matched {src.count(m['old'])} times"); bad += 1; continue
     open(m["file"], "w").write(src.replace(m["old"], m["new"]))
     try:
-        failed, total = run()
+        failed, total = run(m["name"])
     finally:
         open(m["file"], "w").write(src)
     killed = failed > 0 and (total == base or failed == -2)
