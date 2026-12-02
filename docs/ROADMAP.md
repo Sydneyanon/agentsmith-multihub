@@ -159,20 +159,23 @@ and the engines, to an evidence-backed dossier visible on the hub. Progress is m
   (Docker-less plan-filtered build; config digest `558e7880…` identical to the tested candidate; smoke 41/41). Machine `2870320f99dd68`
   healthy; `/health/*`, `/hub/`, `/bounties/`, `/public/bounties.json` 200; `/v1/*` 401 without a token; other hosts 421. No migration,
   configuration or secret change. Rollback image: `sha256:7fca9726…` (commit `5c12ebe`).
-- **Collector: NOT deployed, and NOT collecting (incident, found 2026-12-02 09:48).** Machine `8747e47a1501d8` refuses the image update
-  with Fly's "governor policy blocked start: hard gate failed: mem_overcommit_exceeded" (host memory). Its scheduled starts are affected
-  too: no run has logged since **06:46**; the 07:44, 08:44 and 09:44 starts exited within a second with no output, and every source's
-  last success is 06:45. This began before today's API deploy (09:12). Tried on the same machine: the approved image (5 times) and the
-  image at 256 MB (measured local peak 61 MB): all refused. Still on image `7fca9726…`, 512 MB, schedule `hourly`. **Stopgap (owner):**
-  "Collect now" in the hub's Bounties view runs a collection inside the healthy API machine. **Fix (needs owner approval):** a
-  replacement collector machine on another host (`fly machine clone`, same image, schedule and settings), then destroy the old one;
-  cost-neutral.
+- **Collector: restored on a replacement machine (2026-12-02).** Incident: from 07:44 to 09:44 UTC the original machine
+  `8747e47a1501d8` could not start (Fly host memory: "governor policy blocked start: hard gate failed: mem_overcommit_exceeded"); no
+  collection ran after 06:46. Same-machine fixes were refused (approved image 5 times; 256 MB once). Owner-approved recovery: clone
+  `8ed972ea15d178` (`bounty-collector-2`, region syd, same command, `hourly` schedule, `DATABASE_CONNECT_TIMEOUT_MS=30000`, 512 MB) landed
+  on a host with memory. Evidence: real collection at 10:21 (Sherlock 41 and community board 388 fetched; last-success times advanced
+  from 06:45 to 10:21); updated to the release image `sha256:49a030c1…` and ran cleanly (10:24, manual; 11:20, **scheduled**, exit 0,
+  all sources not yet due). The original machine is kept, untouched, as rollback until a scheduled run on the new image has fetched;
+  then it is retired. HackenProof's last success is still 06:45 (its cadence has not come due yet). Resilience proposal:
+  `docs/collector-resilience-proposal.md` (not approved).
 - The release is **not complete** until both are verified.
 
 **Work in flight:** docs PR #22 (Hunt out of scope, first-investigation plan, verification record); `tooling/mutation-spec-refresh`
 (four stale mutation patterns, runner counts every loaded test); `feat/promote-0034` (0034 promoted, harness, upgrade-path test,
 worker-endpoint auth-failure and quota tests; not merged, not applied); `feat/signed-approvals` (owner-signed approvals verified by the
-credential-less worker, so a compromised API holding the owner role cannot authorise research; in progress).
+credential-less worker). **Independent review, round 1:** two HIGH bypasses in the dependency stage (unverified second snapshot read;
+API-served `.gitmodules`), fixed and confirmed. **Round 2:** one HIGH (the direct-database worker's production refusal keyed on a
+run label the owner role controls) and one LOW (dependency files for Slither unchecked); fixes in progress. Gate 1 is **not met**.
 
 **Next, in order (Stage 1 → 3 of the recovery):**
 1. Finish the collector deployment; keep discovery operating.
