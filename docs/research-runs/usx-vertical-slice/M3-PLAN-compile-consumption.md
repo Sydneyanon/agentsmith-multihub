@@ -87,7 +87,15 @@ loadVerifiedCompileContext(db, { snapshotId })  ->  {
   `verified-compile.integration.test.ts` (adapter failure modes, both DB modes). End-to-end Slither execution needs the pinned image
   (absent here), so detection fidelity is verified via the resolved plan + adapter, not a live run.
 - **E — Foundry templates / `compileTarget`**: `CompileContext` extended to carry the profile; `compileContextOfRun` sourced from the
-  stored profile instead of re-deriving from the manifest.
+  stored profile instead of re-deriving from the manifest. **BUILT (2026-12-02):** `engine/reproduction/run-template.ts` — `CompileContext`
+  gains `profile?`; pure seams `profileSolcArgs(profile)` (→ `--via-ir`/`--optimize`/`--optimize-runs`/`--evm-version`) and
+  `targetCompilePlan(...)`; with a profile, `compileTarget` compiles with the recorded solc as the ONLY candidate (no pragma, no
+  lower-version fallback) and the profile's remappings + flags — the DEPLOYED build profile (closes investigation §8.2 "compiled without
+  via-IR"); a solc the image lacks is a clear failure naming the field. `engine/reproduction/steps.ts` `compileContextOfRun` attaches the
+  recorded profile when present (guarded on the draft table + a profile being recorded; else the documented temporary pragma path). Changes
+  additive/behaviour-preserving (existing reproduction + benchmark callers pass no profile → unchanged). All in dev-only `reproduction/**`;
+  production callers, `analysis/solidity`, E-ALLOW untouched. Tests: `target-compile.test.ts` (seams), `compile-context-of-run.integration.test.ts`
+  (attach, both DB modes), and a real-image `compileTarget` case proving the recorded solc + via-IR/optimizer/evm flags reach the real solc.
 
 ## 4. Consistency tests (the core of M3)
 On one run with one stored profile, assert **every** engine path receives **identical** settings:

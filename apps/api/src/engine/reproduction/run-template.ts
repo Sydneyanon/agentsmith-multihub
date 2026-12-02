@@ -5,6 +5,8 @@ import { runForgeTest, type ForgeRun } from "../tools/foundry.js";
 import { materialise, runFixed, sha256, type ToolFailure } from "../tools/run-tool.js";
 import { selectSolc } from "../tools/solc-select.js";
 import type { ToolManifestEntry, VerifiedTools } from "../tools/tools-image.js";
+import { profileRemappingStrings } from "../../research-compile-context.js";
+import type { CompileProfile } from "../../research-compile-profiles.js";
 import { derive, type Derived } from "./derive.js";
 import { preregistrationDigest, REGISTRY_SHA256, TEMPLATE_AUTHOR } from "./registry.js";
 import { authorTest, type AbiEntry, type Authored, type TemplateAuthorInput } from "./template-author.js";
@@ -24,19 +26,50 @@ export type CompiledTarget = { ok: true; abi: AbiEntry[]; bytecode: string; solc
  * remappings whose target is really there (usableRemappings). Without it, every target that imports through a remapping (all of USX:
  * `@openzeppelin/...`, `@layerzerolabs/...`) failed to compile and the reproducer abstained before any template was tried.
  */
-export type CompileContext = { dependencyFiles: ReadonlyArray<{ path: string; content: Buffer }>; remappings: readonly string[] };
+export type CompileContext = { dependencyFiles: ReadonlyArray<{ path: string; content: Buffer }>; remappings: readonly string[];
+  /** M3-E: the run's VERIFIED compile profile. When present, the target is compiled with the recorded solc + via-IR/optimizer/evm and the
+   * profile's remappings — the DEPLOYED build profile — not the pragma-selected solc with defaults. */
+  profile?: CompileProfile };
+
+/** M3-E: the solc CLI flags a compile profile implies (deployed build profile). Nothing is omitted: via-IR, optimizer, runs, evm as recorded. */
+export function profileSolcArgs(p: CompileProfile): string[] {
+  const a: string[] = [];
+  if (p.via_ir) a.push("--via-ir");
+  if (p.optimizer_enabled) a.push("--optimize", "--optimize-runs", String(p.optimizer_runs));
+  if (p.evm_version) a.push("--evm-version", p.evm_version);
+  return a;
+}
+
+/**
+ * M3-E: resolve WHICH solc(s) compile the target and the argument prefix, as a pure function so it is testable without the image. With a
+ * verified `profile`: the recorded solc is the ONLY candidate (no pragma, no lower-version fallback), and the prefix is the profile's
+ * remappings + its via-IR/optimizer/evm flags; a solc the image lacks is a clear failure naming the field. Without a profile: the
+ * pre-existing pragma selection and the context's remappings (documented temporary compat).
+ */
+export function targetCompilePlan(input: { source: Buffer; image: VerifiedTools; context?: CompileContext }):
+  { ok: true; candidates: readonly string[]; argsPrefix: readonly string[] } | { ok: false; failure: ToolFailure } {
+  const profile = input.context?.profile;
+  if (profile) {
+    if (!input.image.solc.has(profile.solc_version)) return { ok: false, failure: { code: "input_invalid", detail: `unsupported_setting: solc ${profile.solc_version} is not installed in the pinned tools image (field: solc_version)` } };
+    return { ok: true, candidates: [profile.solc_version], argsPrefix: [...profileRemappingStrings(profile), ...profileSolcArgs(profile)] };
+  }
+  const c = selectSolc(input.source.toString("utf8"), [...input.image.solc.keys()]);
+  if (!c.ok) return { ok: false, failure: { code: "compile_failed", detail: `${c.code}: ${c.detail}` } };
+  return { ok: true, candidates: c.candidates, argsPrefix: [...(input.context?.remappings ?? [])] };
+}
+
 export async function compileTarget(input: { files: ReadonlyArray<{ path: string; content: Buffer }>; path: string; contract: string; image: VerifiedTools; timeoutMs?: number; context?: CompileContext }): Promise<CompiledTarget | { ok: false; failure: ToolFailure; failedAttempts: Array<{ solc: string; detail: string }> }> {
   const f = input.files.find((x) => x.path === input.path);
   const failedAttempts: Array<{ solc: string; detail: string }> = [];
   if (!f) return { ok: false, failure: { code: "input_invalid", detail: `${input.path} is not in the snapshot` }, failedAttempts };
-  const c = selectSolc(f.content.toString("utf8"), [...input.image.solc.keys()]);
-  if (!c.ok) return { ok: false, failure: { code: "compile_failed", detail: `${c.code}: ${c.detail}` }, failedAttempts };
+  const plan = targetCompilePlan({ source: f.content, image: input.image, ...(input.context ? { context: input.context } : {}) });
+  if (!plan.ok) return { ...plan, failedAttempts };
   const own = new Set(input.files.map((x) => x.path));
   const extra = (input.context?.dependencyFiles ?? []).filter((x) => !own.has(x.path)); // a dependency never overwrites a file of the snapshot
   const work = materialise([...input.files, ...extra]); const home = mkdtempSync(join(tmpdir(), "agentsmith-tool-home-"));
   try {
-    for (const v of c.candidates) {
-      const bin = input.image.solc.get(v)!; const args = [...(input.context?.remappings ?? []), "--combined-json", "abi,bin", input.path];
+    for (const v of plan.candidates) {
+      const bin = input.image.solc.get(v)!; const args = [...plan.argsPrefix, "--combined-json", "abi,bin", input.path];
       const r = await runFixed(bin, args, { cwd: work.dir, timeoutMs: input.timeoutMs ?? 120_000, home, sandbox: { image: input.image.root } });
       if (r.spawnError) return { ok: false, failure: { code: "tool_unavailable", detail: `${r.spawnError}: ${r.stderr.slice(0, 300)}` }, failedAttempts };
       if (r.timedOut) return { ok: false, failure: { code: "timeout", detail: `solc ${v} timed out` }, failedAttempts };
@@ -47,7 +80,7 @@ export async function compileTarget(input: { files: ReadonlyArray<{ path: string
       const abi = (typeof entry.abi === "string" ? JSON.parse(entry.abi) : entry.abi) as AbiEntry[];
       return { ok: true, abi, bytecode: String(entry.bin ?? ""), solc: v, solcSha256: input.image.manifest.find((m) => m.name === "solc" && m.version === v)!.sha256, sourceSha256: sha256(f.content), stdoutSha256: sha256(r.stdout), args, exitCode: r.exitCode, failedAttempts };
     }
-    return { ok: false, failure: { code: "compile_failed", detail: `no pinned solc the pragma allows compiled ${input.path}` }, failedAttempts };
+    return { ok: false, failure: { code: "compile_failed", detail: `${input.context?.profile ? `the recorded solc ${input.context.profile.solc_version}` : "no pinned solc the pragma allows"} compiled ${input.path}` }, failedAttempts };
   } finally { work.cleanup(); rmSync(home, { recursive: true, force: true }); }
 }
 

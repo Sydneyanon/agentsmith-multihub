@@ -58,7 +58,17 @@ export async function appendTemplateReproduction(client: Pick<PoolClient, "query
 export async function compileContextOfRun(db: Pick<Pool, "query">, runId: string): Promise<CompileContext | undefined> {
   const d = await dependencyManifestOfRun(db, runId);
   if (!d.manifest) return undefined;
-  return { dependencyFiles: await dependencySolidityFilesOfRun(db, runId), remappings: usableRemappings(d.manifest) };
+  const ctx: CompileContext = { dependencyFiles: await dependencySolidityFilesOfRun(db, runId), remappings: usableRemappings(d.manifest) };
+  // M3-E: when the run's sealed snapshot has a recorded compile profile, compileTarget compiles with the DEPLOYED build profile (recorded
+  // solc + via-IR/optimizer/evm), not the pragma. Guarded on the memory-core draft table existing and a profile being recorded; otherwise
+  // the documented temporary pragma path (historical runs / profile system not installed). Removal condition in the drafts README.
+  const hasProfiles = (await db.query<{ t: string | null }>("SELECT to_regclass('research_snapshot_compile_profiles') AS t")).rows[0]?.t != null;
+  if (hasProfiles) {
+    const snap = (await db.query<{ id: string }>("SELECT id FROM repo_snapshots WHERE workflow_run_id = $1 AND sealed_at IS NOT NULL ORDER BY sealed_at DESC LIMIT 1", [runId])).rows[0];
+    const linked = snap ? await compileProfileOfSnapshot(db, snap.id) : null;
+    if (linked) return { ...ctx, profile: linked.profile };
+  }
+  return ctx;
 }
 
 const solFiles = async (db: Pick<Pool, "query">, snapshotId: string) => (await db.query<{ path: string; content: Buffer }>(

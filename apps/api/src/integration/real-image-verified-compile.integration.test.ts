@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "../engine/tools/tool-host/register.js"; // enables sandboxed tool execution in this (non-production) process
 import { runForgeTest } from "../engine/tools/foundry.js";
 import { runSlither } from "../engine/tools/slither.js";
+import { compileTarget } from "../engine/reproduction/run-template.js";
 import { verifiedTools, type VerifiedTools } from "../engine/tools/tools-image.js";
 import { forgeCompileForSnapshot } from "../engine/reproduction/forge-compile.js";
 import { verifiedCompileForSnapshot } from "../engine/verified-compile.js";
@@ -83,6 +84,23 @@ describe.skipIf(!haveImage)("M3 real-execution: forge + Slither compile from the
     expect(r.compilations?.every((c) => c.solc === "0.8.28")).toBe(true);
     // the arguments carry the recorded solc (masked) — proof the recorded version reached the compiler invocation
     expect(r.args.some((a) => a.includes("<solc 0.8.28>"))).toBe(true);
+  });
+
+  it("REAL compileTarget (M3-E): compiles the target with the recorded solc 0.8.28 and the profile's via-IR/optimizer/evm flags", async () => {
+    const viaIr: CompileProfile = { solc_version: "0.8.28", via_ir: true, optimizer_enabled: true, optimizer_runs: 200, evm_version: "paris", remappings: [] };
+    const files = [{ path: "src/Vault.sol", content: Buffer.from(VAULT) }];
+    const a = await compileTarget({ files, path: "src/Vault.sol", contract: "Vault", image: IMG, context: { dependencyFiles: [], remappings: [], profile: viaIr } });
+    expect(a.ok).toBe(true);
+    if (!a.ok) return;
+    expect(a.solc).toBe("0.8.28"); // the recorded solc, not a pragma pick
+    expect(a.bytecode.length).toBeGreaterThan(0);
+    // the real solc invocation carried the profile's flags (deployed build profile), proven by the recorded argv
+    for (const flag of ["--via-ir", "--optimize", "--optimize-runs", "200", "--evm-version", "paris"]) expect(a.args).toContain(flag);
+    // without a profile the same target uses the pragma path and no profile flags
+    const b = await compileTarget({ files, path: "src/Vault.sol", contract: "Vault", image: IMG });
+    expect(b.ok).toBe(true);
+    if (!b.ok) return;
+    expect(b.args).not.toContain("--via-ir");
   });
 
   it("FAILURES are explicit — no silent fallback or omitted setting", async () => {
