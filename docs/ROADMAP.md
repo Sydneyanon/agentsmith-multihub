@@ -170,6 +170,16 @@ and the engines, to an evidence-backed dossier visible on the hub. Progress is m
   `docs/collector-resilience-proposal.md` (not approved).
 - The release is **not complete** until both are verified.
 
+**Merged into main since (2026-12-02):** PR #24 mutation tooling (74/74 release mutants); PR #26 release record; **PR #27** migrations
+0034/0035 and owner-signed approvals, verified by the credential-less remote worker (built, tested, merged; **not applied to production,
+worker endpoint off, no worker**). Independent review in 4 rounds by a separate reviewer: rounds 1-3 found HIGH bypasses, all fixed;
+round 4: the property holds under the stated threat with operator-controlled conditions (`docs/approvals-0034-activation-gates.md`).
+Verification on the merge candidate dffc82a: unit 1640/22 skipped/0 failed, integration 598/6/0 in both modes, mutations 132/132.
+**PR #28** collection watchdog in the API (built, tested, merged, **off by default**; 9/9 mutants). **Collector incident 2:** the
+replacement machine's 13:20 start was refused the same way on another host; a manual start at 13:56 fetched all three active sources
+(HackenProof 334, Sherlock 41, community board 388). **Release candidate prepared (not pushed, not deployed):** main `e39cf6c`, shipping
+exactly production's migrations (0034/0035 excluded), layer `05dd9151…`, config `6ba03771…`, smoke 41/41.
+
 **Work in flight:** docs PR #22 (Hunt out of scope, first-investigation plan, verification record); `tooling/mutation-spec-refresh`
 (four stale mutation patterns, runner counts every loaded test); `feat/promote-0034` (0034 promoted, harness, upgrade-path test,
 worker-endpoint auth-failure and quota tests; not merged, not applied); `feat/signed-approvals` (owner-signed approvals verified by the
