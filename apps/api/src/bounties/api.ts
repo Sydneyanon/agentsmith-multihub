@@ -4,7 +4,7 @@ import { z } from "zod";
 import { runCollection } from "./collect.js";
 import { createHttpGet, type HttpGet } from "./http.js";
 import { fetchPolicy, runImport } from "./import.js";
-import { coverageMetrics, enrichmentMetrics, health, lifecycleOverview, listDuplicates, listImports, listPrograms, overview, programDetail, publicFeed, researchCandidates } from "./queries.js";
+import { coverageMetrics, enrichmentMetrics, health, lifecycleOverview, listDuplicates, listImports, listPrograms, overview, priorityBoard, programDetail, publicFeed, researchCandidates } from "./queries.js";
 import { addCorrection, CORRECTABLE, decideDuplicate, setBountySourceEnabled } from "./store.js";
 import { ADAPTERS } from "./adapters.js";
 import { BountyError } from "./types.js";
@@ -86,6 +86,7 @@ export function registerBountyRoutes(app: FastifyInstance, pool: Pool | undefine
         ...(q.limit ? { limit: q.limit } : {}), ...(q.offset ? { offset: q.offset } : {}) });
     } catch (error) { return fail(reply, error); }
   });
+  app.get("/v1/bounties/board", async (_request, reply) => { if (need(reply)) return reply; try { return await priorityBoard(pool!); } catch (error) { return fail(reply, error); } });
   app.get("/v1/bounties/overview", async (_request, reply) => { if (need(reply)) return reply; try { return await overview(pool!); } catch (error) { return fail(reply, error); } });
   app.get("/v1/bounties/health", async (_request, reply) => { if (need(reply)) return reply; try { return await health(pool!); } catch (error) { return fail(reply, error); } });
   app.get("/v1/bounties/imports", async (_request, reply) => { if (need(reply)) return reply; try { return { imports: await listImports(pool!) }; } catch (error) { return fail(reply, error); } });
