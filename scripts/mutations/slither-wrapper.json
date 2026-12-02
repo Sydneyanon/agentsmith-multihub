@@ -1,0 +1,60 @@
+{
+ "command": "npx vitest run apps/api/src/engine/tools apps/api/src/analysis/solidity/slither-step apps/api/src/acquisition/dependency-review",
+ "mutations": [
+  {
+   "name": "profile solc not enforced (fallback to every installed solc)",
+   "file": "apps/api/src/engine/tools/slither.ts",
+   "old": "for (const f of sorted) { solcFor.set(f.path, [bin]);",
+   "new": "for (const f of sorted) { solcFor.set(f.path, [...image.solc.values()]);"
+  },
+  {
+   "name": "missing profile solc not refused",
+   "file": "apps/api/src/engine/tools/slither.ts",
+   "old": "    if (!bin) return { ok: false, failure:",
+   "new": "    if (false) return { ok: false, failure:"
+  },
+  {
+   "name": "remapping with .. segment accepted",
+   "file": "apps/api/src/engine/tools/slither.ts",
+   "old": "s !== \"\" && s !== \".\" && s !== \"..\");",
+   "new": "s !== \"\" && s !== \".\");"
+  },
+  {
+   "name": "remapping shape not checked",
+   "file": "apps/api/src/engine/tools/slither.ts",
+   "old": "  if (!SAFE_REMAPPING.test(r)) return false;\n",
+   "new": "\n"
+  },
+  {
+   "name": "remappings not passed to slither",
+   "file": "apps/api/src/engine/tools/slither.ts",
+   "old": "...(remappings.length ? [\"--solc-remaps\"",
+   "new": "...(false ? [\"--solc-remaps\""
+  },
+  {
+   "name": "success=false parsed as no findings",
+   "file": "apps/api/src/engine/tools/slither.ts",
+   "old": "  if (doc.success !== true) return { code: \"compile_failed\"",
+   "new": "  if (false) return { code: \"compile_failed\""
+  },
+  {
+   "name": "malformed detector accepted",
+   "file": "apps/api/src/engine/tools/slither.ts",
+   "old": "    if (typeof d.check !== \"string\" || !Array.isArray(d.elements)) return { code: \"output_invalid\"",
+   "new": "    if (false) return { code: \"output_invalid\""
+  },
+  {
+   "name": "instances not grouped (one hypothesis per instance)",
+   "file": "apps/api/src/engine/tools/slither.ts",
+   "old": "    if (!prev) { const g",
+   "new": "    if (true) { const g"
+  },
+  {
+   "name": "mechanism ignores external-call root cause",
+   "file": "apps/api/src/engine/tools/slither.ts",
+   "old": "const primary = calls.length ? calls : nodes.filter",
+   "new": "const primary = false ? calls : nodes.filter"
+  }
+ ],
+ "_note": "Not included: removing the leading-slash check in isSafeRemapping is an equivalent mutant (a leading \"/\" yields an empty first segment, which the empty-segment check already refuses); slither-wrapper.test.ts asserts absolute paths are refused."
+}

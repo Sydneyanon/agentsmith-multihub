@@ -1,0 +1,71 @@
+{
+ "command": "npx vitest run apps/api/src/engine/weirdness",
+ "mutations": [
+  {
+   "name": "W1 support/ratio thresholds ignored",
+   "file": "apps/api/src/engine/weirdness/rules.ts",
+   "old": "if (having.length < THRESHOLDS.W1.min_support || ratio < THRESHOLDS.W1.min_ratio) continue;",
+   "new": "if (false) continue;"
+  },
+  {
+   "name": "W1 asks about a feature the function already has",
+   "file": "apps/api/src/engine/weirdness/rules.ts",
+   "old": "        if (ff.has(x)) continue;\n",
+   "new": "\n"
+  },
+  {
+   "name": "W1 strength ignores write support",
+   "file": "apps/api/src/engine/weirdness/rules.ts",
+   "old": "const strength: Strength = writeSupport >= THRESHOLDS.W1.high_write_support ? \"high\"",
+   "new": "const strength: Strength = true ? \"high\""
+  },
+  {
+   "name": "W2 co-writer thresholds ignored",
+   "file": "apps/api/src/engine/weirdness/rules.ts",
+   "old": "if (co.length < THRESHOLDS.W2.min_cowriters || co.length / wa.length < THRESHOLDS.W2.min_ratio) continue;",
+   "new": "if (false) continue;"
+  },
+  {
+   "name": "W3 bounded-site threshold ignored",
+   "file": "apps/api/src/engine/weirdness/rules.ts",
+   "old": "if (bounded.length < THRESHOLDS.W3.min_bounded_sites) continue;",
+   "new": "if (false) continue;"
+  },
+  {
+   "name": "W3 checked arithmetic not lowered",
+   "file": "apps/api/src/engine/weirdness/rules.ts",
+   "old": "const strength: Strength = checkedC ? \"low\"",
+   "new": "const strength: Strength = false ? \"low\""
+  },
+  {
+   "name": "W5a fires even when state is written",
+   "file": "apps/api/src/engine/weirdness/rules.ts",
+   "old": "if (!transfers.length || f.stateWrites.length) continue;",
+   "new": "if (!transfers.length) continue;"
+  },
+  {
+   "name": "W5b question placed on the fixed twin",
+   "file": "apps/api/src/engine/weirdness/rules.ts",
+   "old": "av[key] && !ab[key] ? [b, v, av[key]!, \"medium\" as Strength]",
+   "new": "av[key] && !ab[key] ? [v, b, av[key]!, \"medium\" as Strength]"
+  },
+  {
+   "name": "W4 flags checked calls too",
+   "file": "apps/api/src/engine/weirdness/rules.ts",
+   "old": "    if (!s.ignored) continue; considered.W4++;",
+   "new": "    considered.W4++;"
+  },
+  {
+   "name": "W4 every-send-ignored still raises",
+   "file": "apps/api/src/engine/weirdness/rules.ts",
+   "old": "if (!used.length || ignoredFraction > THRESHOLDS.W4.max_ignored_fraction) continue;",
+   "new": "if (ignoredFraction > 1) continue;"
+  },
+  {
+   "name": "W5b call aspects compared when a twin makes no value call",
+   "file": "apps/api/src/engine/weirdness/rules.ts",
+   "old": "if ((key === \"checked_calls\" || key === \"effects_first\") && (!valueCalls(dv.body).length || !valueCalls(db.body).length)) continue;",
+   "new": "if (false) continue;"
+  }
+ ]
+}
