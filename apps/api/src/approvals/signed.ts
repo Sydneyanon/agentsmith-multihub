@@ -29,7 +29,8 @@ export const APPROVAL_VERSION = 1;
 export const MAX_APPROVAL_VALIDITY_MS = 31 * 86_400_000;
 /** Clock skew a worker tolerates for an issued_at in its future. */
 export const ISSUED_AT_SKEW_MS = 5 * 60_000;
-export const DEFAULT_STATEMENT_TTL_MS = 7 * 86_400_000;
+/** R1/R2: a signature cannot be revoked before it expires and is not bound to one run, so the default validity is short (24 hours). */
+export const DEFAULT_STATEMENT_TTL_MS = 86_400_000;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const REPOSITORY = /^[a-z0-9_.-]{1,100}\/[a-z0-9_.-]{1,100}$/;
@@ -84,6 +85,28 @@ export const statementTime = (d: Date) => d.toISOString().replace(/\.\d{3}Z$/, "
 // ---------------------------------------------------------------------------------------------------------------- keys
 export type ApprovalPublicKey = { key: KeyObject; raw: string };
 const SPKI_ED25519_PREFIX = Buffer.from("302a300506032b6570032100", "hex");
+/**
+ * Weak keys. A small-order point A (order 1, 2, 4 or 8) makes [k]A vanish for many or all messages, so the signature (R = identity, s = 0)
+ * verifies for them: the identity key AQAA...A= accepts it for EVERY message. These are the y-coordinates of the eight small-order points
+ * (libsodium's blocklist, ge25519_has_small_order): compared with the sign bit cleared, so both x-signs are refused.
+ */
+const SMALL_ORDER_Y = [
+  "0000000000000000000000000000000000000000000000000000000000000000", // y = 0 (order 4)
+  "0100000000000000000000000000000000000000000000000000000000000000", // y = 1, the identity (order 1)
+  "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05", // order 8
+  "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a", // order 8
+  "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f", // y = p - 1 (order 2)
+];
+const P_MINUS_ONE_LE = Buffer.from("ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f", "hex");
+/** Refuses a non-canonical encoding (y >= p = 2^255 - 19, sign bit cleared) and every small-order point (either sign). */
+export function weakPublicKeyReason(raw: Buffer): string | null {
+  if (raw.length !== 32) return "not 32 bytes";
+  const y = Buffer.from(raw); y[31] = y[31]! & 0x7f;
+  if (SMALL_ORDER_Y.includes(y.toString("hex"))) return "a small-order point (it would accept forged signatures)";
+  // little-endian compare of y with p - 1: y > p - 1 means y >= p, a non-canonical encoding
+  for (let i = 31; i >= 0; i--) { if (y[i]! !== P_MINUS_ONE_LE[i]!) { if (y[i]! > P_MINUS_ONE_LE[i]!) return "a non-canonical encoding (y >= p)"; break; } }
+  return null;
+}
 
 /** An Ed25519 public key: the raw 32 bytes in standard base64 (what keygen prints), or a PEM SPKI block. Not a secret. */
 export function parseApprovalPublicKey(text: string): ApprovalPublicKey {
@@ -97,7 +120,10 @@ export function parseApprovalPublicKey(text: string): ApprovalPublicKey {
     }
   } catch (error) { throw new ApprovalStatementError(`not an Ed25519 public key (${error instanceof Error ? error.message.slice(0, 120) : "invalid"})`); }
   if (key.asymmetricKeyType !== "ed25519") throw new ApprovalStatementError(`not an Ed25519 public key (${key.asymmetricKeyType ?? "unknown"})`);
-  return { key, raw: rawPublicKey(key) };
+  const raw = rawPublicKey(key);
+  const weak = weakPublicKeyReason(Buffer.from(raw, "base64"));
+  if (weak) throw new ApprovalStatementError(`not an acceptable Ed25519 public key: ${weak}`);
+  return { key, raw };
 }
 export const rawPublicKey = (key: KeyObject): string => (key.export({ format: "der", type: "spki" }) as Buffer).subarray(SPKI_ED25519_PREFIX.length).toString("base64");
 
@@ -120,7 +146,9 @@ export function signatureMatches(statement: ApprovalStatement, signature: string
 export type SignedApprovalCode =
   | "approval_unsigned" | "approval_not_exact_commit" | "approval_statement_invalid" | "approval_signature_invalid" | "approval_unknown_key"
   | "approval_wrong_purpose" | "approval_repository_mismatch" | "approval_commit_mismatch" | "approval_expired" | "approval_not_yet_valid"
-  | "approval_validity_too_long" | "approval_stage_not_approved";
+  | "approval_validity_too_long" | "approval_stage_not_approved"
+  /** what the API serves for the verified target (snapshot, sources, .gitmodules, a submodule URL) does not match GitHub at the signed commit */
+  | "approval_target_mismatch";
 /** A refusal of the worker's signature check: permanent (StepError, not retryable); the remote runtime stops on it (exit 79). */
 export class SignedApprovalRefused extends StepError {
   constructor(readonly code: SignedApprovalCode, message: string) { super(`signed approval refused (${code}): ${message}`, false); this.name = "SignedApprovalRefused"; }

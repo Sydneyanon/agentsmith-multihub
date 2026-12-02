@@ -6,7 +6,7 @@ import { LeaseLostError } from "../step-errors.js";
 import type { ClaimedStep } from "../worker.js";
 import { acquireRepository, type AcquisitionStore } from "./acquire.js";
 import { CONFIG_FILES, DEFAULT_DEPENDENCY_LIMITS, DEPENDENCY_MANIFEST_SCHEMA, DEPENDENCY_ROLE, DEPENDENCY_STEP_KEY, dependencyDigest, failureOfAcquisition, resolveDependencySet, sourceTree,
-  type AcquiredDependency, type ConfigFiles, type DependencyFailure, type DependencyLimits, type DependencyManifest, type DependencyRequest } from "./dependencies.js";
+  type AcquiredDependency, type ConfigFiles, type DependencyFailure, type DependencyIo, type DependencyLimits, type DependencyManifest, type DependencyRequest } from "./dependencies.js";
 import type { RepositorySource } from "./github-source.js";
 
 /**
@@ -57,6 +57,8 @@ export type DependencyStepContext = {
   store: AcquisitionStore; reads: Pick<ResearchReads, "sealedSnapshot" | "snapshotConfigFiles">;
   /** the remote worker completes with only the digest and the failures it observed; the API re-derives the manifest itself */
   completion?: (snap: SealedSnapshotRef, manifest: DependencyManifest) => Record<string, unknown>;
+  /** gate 1: the remote worker's checks of served `.gitmodules` and submodule URLs against GitHub (dependencies.ts DependencyIo.integrity) */
+  integrity?: DependencyIo["integrity"];
 };
 
 /** One dependency through the EXISTING acquisition path, at exactly the pinned commit. */
@@ -88,6 +90,7 @@ export async function processAcquireDependenciesStep(ctx: DependencyStepContext,
       tree: (repository, commitSha) => sourceTree(ctx.source, repository, commitSha, controller.signal),
       configFiles: (snapshotId) => ctx.reads.snapshotConfigFiles(snapshotId),
       acquire: (dep) => acquirePinnedDependency({ store: ctx.store, source: ctx.source, signal: controller.signal }, lease, snap, dep),
+      ...(ctx.integrity ? { integrity: ctx.integrity } : {}),
     }, snap, input.data.limits);
     if (ctx.completion) { await ctx.worker.complete(step.id, ctx.completion(snap, manifest)); return; }
     const blob = await (ctx.store as Pick<ResearchStore, "putBlob">).putBlob(lease, Buffer.from(canonicalJson(manifest), "utf8"));

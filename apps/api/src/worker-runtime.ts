@@ -11,7 +11,7 @@ import { dispatchEngineStep, ENGINE_LOOP_SWITCH, ENGINE_STEP_KEYS } from "./engi
 import { githubSourceFromEnv, type RepositorySource } from "./acquisition/github-source.js";
 import type { Pool } from "pg";
 import { isDeepStrictEqual } from "node:util";
-import { WorkflowWorker, approvalGatePolicy, type ClaimedStep } from "./worker.js";
+import { WorkflowWorker, approvalGatePolicy, directResearchPolicy, type ClaimedStep } from "./worker.js";
 import { resolveSourceReference } from "./source-resolver.js";
 import { outboundFetch } from "./net/outbound.js";
 import { githubApiAuthHeader } from "./net/github-auth.js";
@@ -1076,7 +1076,7 @@ export async function runIntakeWorker(
   // `source` is injectable for tests and offline rehearsals (e.g. a local clone); production always uses GitHubSource.
   options: (WorkerLoopOptions & { onlyRunId?: string; source?: RepositorySource }) | number = {},
 ): Promise<void> {
-  const worker = new WorkflowWorker(pool, workerId, 90, 3, approvalGatePolicy(process.env));
+  const worker = new WorkflowWorker(pool, workerId, 90, 3, approvalGatePolicy(process.env), directResearchPolicy(process.env));
   const source = (typeof options === "number" ? undefined : options.source) ?? githubSourceFromEnv();
   const loopOptions = typeof options === "number" ? { pollMs: options } : options;
   // Discovery is double-gated: this switch AND at least one source a human has enabled. With either off, nothing is ever fetched.

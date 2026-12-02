@@ -20,6 +20,10 @@ import { processApexShadowStep, type ShadowStepContext } from "./apex/shadow-ste
 import { DEPENDENCY_STEP_KEY } from "./acquisition/dependencies.js";
 import { processAcquireDependenciesStep } from "./acquisition/dependency-step.js";
 import { acquireStepInput } from "./acquisition/step.js";
+import { sourceTree, type DependencyIo } from "./acquisition/dependencies.js";
+import { gitBlobSha1 } from "./acquisition/git-hash.js";
+import type { TreeEntry } from "./acquisition/github-source.js";
+import type { SealedSnapshotRef } from "./research-port.js";
 import { ApprovalStatementError, parseApprovalPublicKey, SignedApprovalRefused, verifySignedApproval, type ApprovalPublicKey, type StatementStages } from "./approvals/signed.js";
 
 /**
@@ -60,22 +64,82 @@ const STAGE_OF_STEP: Readonly<Record<string, keyof StatementStages | null>> = {
 
 /**
  * Verifies the run's owner-signed approval for the step this worker claimed, BEFORE it does anything for that step. The target is what
- * this worker works on: the repository and ref in the claimed step's input (acquisition, APEX), otherwise the run's sealed snapshot (the
- * snapshot the later steps read). The API's report supplies only what the signature covers; any mismatch throws SignedApprovalRefused.
+ * this worker works on: for acquisition, the repository and ref in the claimed step's input; for every later step, the run's sealed
+ * snapshot, read ONCE here (and, where the step input also names a target, e.g. APEX, the two must agree). The API's report supplies only
+ * what the signature covers; any mismatch throws SignedApprovalRefused. Returns the verified snapshot (null for acquisition): the step's
+ * handler is given exactly this object (pinnedReads), so no second answer of the API can change the target (review F1).
  */
-export async function verifyStepApproval(client: WorkerApiClient, step: ClaimedStep, policy: SignedApprovalPolicy, now = new Date()): Promise<void> {
-  if (policy.mode !== "verify") return;
+export async function verifyStepApproval(client: WorkerApiClient, step: ClaimedStep, policy: SignedApprovalPolicy, now = new Date()): Promise<SealedSnapshotRef | null> {
+  if (policy.mode !== "verify") return null;
   if (!(step.step_key in STAGE_OF_STEP)) throw new SignedApprovalRefused("approval_stage_not_approved", `step ${step.step_key} is not covered by any approved stage`);
-  let target: { repository: string; commit: string };
+  let named: { repository: string; commit: string } | null = null;
   if (typeof step.input["repository"] === "string") {
     const input = acquireStepInput.safeParse({ repository: step.input["repository"], ...(step.input["ref"] !== undefined ? { ref: step.input["ref"] } : {}) });
     if (!input.success) throw new SignedApprovalRefused("approval_not_exact_commit", "the claimed step names no valid repository and ref");
-    target = { repository: input.data.repository, commit: input.data.ref ?? "(default branch)" };
+    named = { repository: input.data.repository, commit: input.data.ref ?? "(default branch)" };
+  }
+  let snap: SealedSnapshotRef | null = null; let target: { repository: string; commit: string };
+  if (step.step_key === ACQUIRE_STEP_KEY) {
+    if (!named) throw new SignedApprovalRefused("approval_not_exact_commit", "the acquisition step names no repository");
+    target = named;
   } else {
-    const snap = await client.sealedSnapshot(step.workflow_run_id);
+    const s = await client.sealedSnapshot(step.workflow_run_id);
+    snap = Object.freeze({ snapshotId: String(s.snapshotId), repository: String(s.repository), commitSha: String(s.commitSha), manifestSha256: String(s.manifestSha256) });
     target = { repository: snap.repository, commit: snap.commitSha };
+    if (named && (named.repository.toLowerCase() !== target.repository.toLowerCase() || named.commit !== target.commit)) throw new SignedApprovalRefused("approval_target_mismatch", "the step names another repository or commit than the run's sealed snapshot");
   }
   verifySignedApproval(target, await client.runSignature(), policy.key, { now, stage: STAGE_OF_STEP[step.step_key] ?? null });
+  return snap;
+}
+
+const targetMismatch = (message: string) => new SignedApprovalRefused("approval_target_mismatch", message);
+const STRICT_SUBMODULE_URL = /^https:\/\/github\.com\/[A-Za-z0-9_.-]{1,100}\/[A-Za-z0-9_.-]{1,100}$/;
+
+/**
+ * Review F2: what the API serves as `.gitmodules` decides which repositories this worker fetches. It is used only when its bytes are the
+ * git blob in the tree THIS worker fetched from GitHub for that commit (sha1("blob <len>\0" + bytes)), at every nesting level, and a
+ * submodule URL only when it is exactly https://github.com/<owner>/<repo>(.git). Anything else refuses the step.
+ */
+export const strictDependencyIntegrity: NonNullable<DependencyIo["integrity"]> = {
+  gitmodules(entries, text, where) {
+    const e = entries.find((x) => x.path === ".gitmodules");
+    if (!e && text === null) return;
+    if (!e || e.type !== "blob" || e.mode === "120000") throw targetMismatch(`a .gitmodules was served for ${where}, but that commit's tree on GitHub has none`);
+    if (text === null) throw targetMismatch(`the tree of ${where} on GitHub has a .gitmodules, but none was served`);
+    if (gitBlobSha1(Buffer.from(text, "utf8")) !== e.sha) throw targetMismatch(`the .gitmodules served for ${where} is not the git blob ${e.sha} of that commit's tree on GitHub`);
+  },
+  url(url, where) {
+    if (!STRICT_SUBMODULE_URL.test(url.trim())) throw targetMismatch(`a submodule URL of ${where} is not https://github.com/<owner>/<repo>(.git): ${url.trim().slice(0, 120)}`);
+  },
+};
+
+/**
+ * Review F1/F3: the reads a step handler gets in signed mode. `sealedSnapshot` answers the VERIFIED snapshot (no second API read), and the
+ * bytes the worker analyses (snapshotSources, snapshotSolidityFiles) are accepted only for that snapshot and only when every file is a blob
+ * of the signed commit's tree on GitHub with exactly that git blob id (one tree fetch per step, from this worker's own source). Everything
+ * else is the client itself.
+ */
+export function pinnedReads(client: WorkerApiClient, snap: SealedSnapshotRef, source: RepositorySource): WorkerApiClient {
+  let tree: Promise<Map<string, TreeEntry>> | null = null;
+  const blobs = () => tree ??= sourceTree(source, snap.repository, snap.commitSha).then((t) => new Map(t.entries.filter((e) => e.type === "blob" && e.mode !== "120000").map((e) => [e.path, e])));
+  const check = async (snapshotId: string, files: Array<{ path: string; bytes: Buffer }>) => {
+    if (snapshotId !== snap.snapshotId) throw targetMismatch("the step asked for another snapshot than the verified one");
+    const known = await blobs();
+    for (const f of files) {
+      const e = known.get(f.path);
+      if (!e) throw targetMismatch(`the API served ${f.path.slice(0, 200)}, which is not a file of ${snap.repository}@${snap.commitSha} on GitHub`);
+      if (gitBlobSha1(f.bytes) !== e.sha) throw targetMismatch(`the API served ${f.path.slice(0, 200)} with content that is not the git blob ${e.sha} of ${snap.repository}@${snap.commitSha}`);
+    }
+  };
+  return new Proxy(client, {
+    get(target, prop) {
+      if (prop === "sealedSnapshot") return async () => snap;
+      if (prop === "snapshotSources") return async (id: string) => { const r = await target.snapshotSources(id); await check(id, r.map((f) => ({ path: f.path, bytes: Buffer.from(f.text, "utf8") }))); return r; };
+      if (prop === "snapshotSolidityFiles") return async (id: string) => { const r = await target.snapshotSolidityFiles(id); await check(id, r.map((f) => ({ path: f.path, bytes: f.content }))); return r; };
+      const v = Reflect.get(target, prop, target) as unknown;
+      return typeof v === "function" ? (v as (...a: unknown[]) => unknown).bind(target) : v;
+    },
+  });
 }
 
 /** Environment names that would hand a remote worker a database connection. Any of them present refuses the start. */
@@ -146,27 +210,30 @@ export async function executeRemoteStep(client: WorkerApiClient, workerId: strin
   client.scopeToStep(step.id); client.adoptStep(step);
   try {
     // gate 1 of 0034: nothing is acquired, fetched or analysed for this step unless the owner's signature verifies for it
-    await verifyStepApproval(client, step, approval);
+    const verified = await verifyStepApproval(client, step, approval);
+    // every handler below reads the target through `reads`: in signed mode the verified snapshot and GitHub-checked bytes, never a fresh answer
+    const reads = verified ? pinnedReads(client, verified, options.source) : client;
+    const integrity = approval.mode === "verify" ? { integrity: strictDependencyIntegrity } : {};
     if (step.step_key === ACQUIRE_STEP_KEY) await processAcquireRepositoryStep({ worker: client, workerId, source: options.source, store: client, ...beat }, step);
     else if (step.step_key === DEPENDENCY_STEP_KEY) {
       // C3: each dependency is acquired HERE through the same untrusted-archive path as the repository itself, and sealed only after the
       // API verified it against GitHub and against the pin in the parent tree; the worker reports only the digest it reached and the
       // failures it observed, and the API re-derives the manifest itself
-      await processAcquireDependenciesStep({ worker: client, workerId, source: options.source, store: client, reads: client, ...beat,
+      await processAcquireDependenciesStep({ worker: client, workerId, source: options.source, store: client, reads, ...beat, ...integrity,
         completion: (snap, m) => ({ status: "dependencies_resolved", snapshot_id: snap.snapshotId, dependency_manifest_digest: m.digest,
           failures: m.dependencies.filter((d) => d.status === "unavailable" || d.status === "too_large").map((d) => ({ path: d.path, code: d.status, reason: (d.reason ?? "").slice(0, 400) })) }) }, step);
     }
-    else if (isResearchSlitherStep(step)) await processResearchSlitherScanStep({ worker: client, workerId, store: client, reads: client, env, ...beat }, step);
+    else if (isResearchSlitherStep(step)) await processResearchSlitherScanStep({ worker: client, workerId, store: client, reads, env, ...beat }, step);
     else if (step.step_key === APEX_SHADOW_STEP_KEY) {
       // APEX runs HERE, in this worker's own bounded child, on the in-scope files of the sealed snapshot; its report goes through the ONE
       // allow-listed operation and is stored as worker-reported; the API derives the step's output from that record
-      await processApexShadowStep({ worker: client, workerId, ...beat, mode: "remote", reads: client, ...(options.shadow ?? {}), sink: {
+      await processApexShadowStep({ worker: client, workerId, ...beat, mode: "remote", reads, ...(options.shadow ?? {}), sink: {
         record: (stepId, report) => client.reportApexShadow(stepId, report as unknown as Record<string, unknown>),
         complete: (stepId, sha, unrecorded) => client.complete(stepId, { status: "apex_shadow_finished", report_sha256: sha, ...(unrecorded ? { unrecorded } : {}) }),
       } }, step);
     }
     else if (API_DERIVED[step.step_key]) {
-      const snap = await client.sealedSnapshot(step.workflow_run_id);
+      const snap = await reads.sealedSnapshot(step.workflow_run_id);
       // the worker computes nothing here: it reports only that the API is now deriving the step (one request, no count to report)
       const progress = progressFor(client, step.id); progress.report("awaiting_api_derivation", 0, 1, "api_requests"); await progress.flush();
       await withHeartbeat({ worker: client, ...beat }, step, () => client.complete(step.id, { status: API_DERIVED[step.step_key]!, snapshot_id: snap.snapshotId }));
