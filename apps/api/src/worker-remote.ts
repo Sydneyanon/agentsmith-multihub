@@ -184,6 +184,8 @@ export function pinnedReads(client: WorkerApiClient, snap: SealedSnapshotRef, so
     if (snapshotId !== snap.snapshotId) throw targetMismatch("the step asked for another snapshot than the verified one");
     const known = await blobs();
     for (const f of files) {
+      // round 3 NEW-4: only Solidity sources are analysed; a genuine hardhat.config.js or foundry.toml of the signed commit is still refused
+      if (!f.path.endsWith(".sol")) throw targetMismatch(`the API served ${f.path.slice(0, 200)} as a source to analyse, which is not a Solidity file`);
       const e = known.get(f.path);
       if (!e) throw targetMismatch(`the API served ${f.path.slice(0, 200)}, which is not a file of ${snap.repository}@${snap.commitSha} on GitHub`);
       if (gitBlobSha1(f.bytes) !== e.sha) throw targetMismatch(`the API served ${f.path.slice(0, 200)} with content that is not the git blob ${e.sha} of ${snap.repository}@${snap.commitSha}`);

@@ -155,8 +155,8 @@
   {
    "name": "R4: the production direct worker claims repository_research steps",
    "file": "apps/api/src/worker.ts",
-   "old": "  return env.NODE_ENV === \"production\" ? \"refuse\" : \"claim\";",
-   "new": "  return \"claim\";"
+   "old": "return DIRECT_WORKER_NON_PRODUCTION_ENVS.includes(env.NODE_ENV ?? \"\") ? \"claim\" : \"refuse\";",
+   "new": "return \"claim\";"
   },
   {
    "name": "R1/R2: the CLI signs for 31 days by default",
@@ -183,12 +183,6 @@
    "new": ""
   },
   {
-   "name": "NEW-1: the dispatcher does not refuse research step keys",
-   "file": "apps/api/src/worker-runtime.ts",
-   "old": "  if (directRefusedStepKeys(env).includes(step.step_key)) throw new DirectResearchStepRefused(step.step_key);\n",
-   "new": ""
-  },
-  {
    "name": "NEW-1: production refuses no step keys",
    "file": "apps/api/src/worker-runtime.ts",
    "old": "(directResearchPolicy(env) === \"refuse\" ? DIRECT_WORKER_REFUSED_STEP_KEYS : [])",
@@ -201,9 +195,9 @@
    "new": "[...new Set([DEPENDENCY_STEP_KEY,"
   },
   {
-   "name": "NEW-1: a production direct worker scoped to a relabelled run with research steps starts anyway",
+   "name": "NEW-1/NEW-3: a production direct worker scoped to a relabelled run starts anyway",
    "file": "apps/api/src/worker-db-main.ts",
-   "old": "(run.workflow_type === \"repository_research\" || researchSteps > 0)",
+   "old": "(run.workflow_type === \"repository_research\" || researchSteps > 0 || notAllowed > 0)",
    "new": "(run.workflow_type === \"repository_research\")"
   },
   {
@@ -221,8 +215,8 @@
   {
    "name": "NEW-2: non-Solidity dependency files are accepted",
    "file": "apps/api/src/worker-remote.ts",
-   "old": "      if (!f.path.endsWith(\".sol\")) throw targetMismatch(",
-   "new": "      if (false) throw targetMismatch("
+   "old": "      if (!f.path.endsWith(\".sol\")) throw targetMismatch(`the API served a dependency file",
+   "new": "      if (false) throw targetMismatch(`the API served a dependency file"
   },
   {
    "name": "NEW-2: a file under no dependency directory is accepted",
@@ -265,6 +259,60 @@
    "file": "apps/api/src/worker-remote.ts",
    "old": "          await verifyPin(parentDep, all, depth + 1);\n",
    "new": ""
+  },
+  {
+   "name": "NEW-3: the claim ignores the allow-list",
+   "file": "apps/api/src/worker.ts",
+   "old": "             AND ($7::text[] IS NULL OR s.step_key = ANY($7::text[]))\n",
+   "new": ""
+  },
+  {
+   "name": "NEW-3: the dispatcher ignores the allow-list",
+   "file": "apps/api/src/worker-runtime.ts",
+   "old": "  if (allowed && !allowed.includes(step.step_key)) throw new DirectResearchStepRefused(step.step_key);\n",
+   "new": ""
+  },
+  {
+   "name": "NEW-3: production has no allow-list",
+   "file": "apps/api/src/worker-runtime.ts",
+   "old": "(directResearchPolicy(env) === \"refuse\" ? DIRECT_WORKER_PRODUCTION_ALLOWED_STEP_KEYS : null)",
+   "new": "(null as readonly string[] | null)"
+  },
+  {
+   "name": "NEW-3: the production loop is built without the allow-list",
+   "file": "apps/api/src/worker-runtime.ts",
+   "old": "directRefusedStepKeys(process.env), directAllowedStepKeys(process.env));",
+   "new": "directRefusedStepKeys(process.env));"
+  },
+  {
+   "name": "NEW-3: locate_official_repositories (a GitHub fetch) is allow-listed",
+   "file": "apps/api/src/worker-runtime.ts",
+   "old": "[\"resolve_source\", \"establish_authorization\", \"generate_hypotheses\",",
+   "new": "[\"resolve_source\", \"locate_official_repositories\", \"establish_authorization\", \"generate_hypotheses\","
+  },
+  {
+   "name": "NEW-3: a scoped run with a non-allowed step starts anyway",
+   "file": "apps/api/src/worker-db-main.ts",
+   "old": "|| researchSteps > 0 || notAllowed > 0)",
+   "new": "|| researchSteps > 0)"
+  },
+  {
+   "name": "NEW-3: an unset NODE_ENV is not production (fail open)",
+   "file": "apps/api/src/worker.ts",
+   "old": "return DIRECT_WORKER_NON_PRODUCTION_ENVS.includes(env.NODE_ENV ?? \"\") ? \"claim\" : \"refuse\";",
+   "new": "return env.NODE_ENV === \"production\" ? \"refuse\" : \"claim\";"
+  },
+  {
+   "name": "NEW-4: a non-Solidity file of the signed commit is analysed",
+   "file": "apps/api/src/worker-remote.ts",
+   "old": "      if (!f.path.endsWith(\".sol\")) throw targetMismatch(`the API served ${f.path.slice(0, 200)} as a source to analyse",
+   "new": "      if (false) throw targetMismatch(`the API served ${f.path.slice(0, 200)} as a source to analyse"
+  },
+  {
+   "name": "NEW-4: runSlither accepts non-Solidity files",
+   "file": "apps/api/src/engine/tools/slither.ts",
+   "old": "  if (notSolidity) return fail(",
+   "new": "  if (false) return fail("
   }
  ]
 }

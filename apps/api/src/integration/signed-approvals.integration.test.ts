@@ -21,7 +21,8 @@ import { WorkerApiClient } from "../worker-api-client.js";
 import { EXIT_APPROVAL_REFUSED, EXIT_REMOTE_CONFIG, executeRemoteStep, remoteStepKeys } from "../worker-remote.js";
 import { mintWorkerToken } from "../worker-tokens.js";
 import { approvalGatePolicy, directResearchPolicy, WorkflowWorker } from "../worker.js";
-import { DirectResearchStepRefused, directRefusedStepKeys, dispatchIntakeStep, intakeStepKeys, runIntakeWorker } from "../worker-runtime.js";
+import { DIRECT_WORKER_PRODUCTION_ALLOWED_STEP_KEYS, DIRECT_WORKER_REFUSED_STEP_KEYS, DirectResearchStepRefused, directAllowedStepKeys, directRefusedStepKeys, dispatchIntakeStep, intakeStepKeys, runIntakeWorker } from "../worker-runtime.js";
+import { setOutboundFetchForTests } from "../net/outbound.js";
 import { applyApprovalsDraft } from "./drafts.js";
 import { migratedTestDatabase, REPO_ROOT, seedRun, skipIntegration, type TestDatabase } from "./harness.js";
 
@@ -42,6 +43,19 @@ const attackerKey = generateKeyPairSync("ed25519"); const ATTACKER_PUB = rawPubl
 const WORKER_ENV = { NODE_ENV: "production", WORKER_APPROVAL_PUBLIC_KEY: OWNER_PUB, STRUCTURAL_ANALYSIS_ENABLED: "true" };
 
 type Proc = { code: Promise<number | null>; out: () => string };
+/**
+ * Round 3: EVERY outbound path is replaced by a recorder that never reaches the network: the guarded outbound fetch the intake steps use
+ * (net/outbound.ts; its test hook works only while NODE_ENV is exactly "test", so it is installed before a test switches NODE_ENV) and the
+ * global fetch. Repository sources are FakeSource instances (their `calls` record everything). Spawned processes are only ever given runs
+ * they refuse, or runs with nothing claimable.
+ */
+function recordAllFetches(): { requests: string[]; restore: () => void } {
+  const requests: string[] = [];
+  const recorder = (async (input: string | URL | Request) => { requests.push(String(input instanceof Request ? input.url : input)); throw new Error("network disabled in this test"); }) as typeof fetch;
+  setOutboundFetchForTests(recorder);
+  const original = globalThis.fetch; globalThis.fetch = recorder;
+  return { requests, restore: () => { globalThis.fetch = original; setOutboundFetchForTests(null); } };
+}
 function start(script: string, env: Record<string, string>): Proc {
   const child = spawn(`${REPO_ROOT}node_modules/.bin/tsx`, [`${REPO_ROOT}${script}`], { cwd: REPO_ROOT, env: { PATH: process.env.PATH ?? "", HOME: process.env.HOME ?? "", ...env }, stdio: ["ignore", "pipe", "pipe"] });
   let out = ""; child.stdout.on("data", (c) => { out += c; }); child.stderr.on("data", (c) => { out += c; });
@@ -273,10 +287,12 @@ describe.skipIf(skipIntegration)("gate 1: owner-signed approvals, verified by th
     expect(await w.claimNext(intakeStepKeys(PROD), relabelled)).toBeNull();
     // the production direct-worker LOOP, scoped to that run: it claims nothing and asks GitHub for nothing
     const source = new FakeSource(fixture("relabel-bystander"));
+    const net = recordAllFetches();
     const saved = process.env.NODE_ENV; process.env.NODE_ENV = "production";
     const ac = new AbortController(); setTimeout(() => ac.abort(), 1500);
     try { await runIntakeWorker(owner(), "direct-prod-loop", ac.signal, { onlyRunId: relabelled, pollMs: 50, source }); }
-    finally { if (saved === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = saved; }
+    finally { if (saved === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = saved; net.restore(); }
+    expect(net.requests).toEqual([]);
     expect(source.calls).toEqual([]);
     expect((await owner().query("SELECT status, attempt FROM workflow_steps WHERE id = $1", [stepId])).rows[0]).toEqual({ status: "queued", attempt: 0 });
     // second layer: the dispatcher itself refuses a research step key in production, before any handler or fetch
@@ -291,5 +307,56 @@ describe.skipIf(skipIntegration)("gate 1: owner-signed approvals, verified by th
     // intake bookkeeping steps are still the direct worker's job in production
     const intake = await seedRun(owner(), ["resolve_source"]);
     expect((await w.claimNext(intakeStepKeys(PROD), intake.runId))?.workflow_run_id).toBe(intake.runId);
+  });
+
+  it("NEW-3: in production the direct worker runs ONLY allow-listed steps: a relabelled intake run naming evil/unsigned fetches nothing", async () => {
+    const PROD = { NODE_ENV: "production", STRUCTURAL_ANALYSIS_ENABLED: "true", DEPENDENCY_ACQUISITION_ENABLED: "true", ENGINE_LOOP_ENABLED: "true" };
+    // fail closed: anything but exactly "development" or "test" is production, an unset NODE_ENV included
+    for (const env of [{}, { NODE_ENV: "" }, { NODE_ENV: "staging" }, { NODE_ENV: "Production" }, { NODE_ENV: "dev" }]) expect(directResearchPolicy(env), JSON.stringify(env)).toBe("refuse");
+    for (const env of [{ NODE_ENV: "development" }, { NODE_ENV: "test" }]) { expect(directResearchPolicy(env)).toBe("claim"); expect(directAllowedStepKeys(env)).toBeNull(); }
+    expect(directAllowedStepKeys(PROD)).toEqual(["resolve_source", "establish_authorization", "generate_hypotheses", "independent_challenge", "prepare_research_brief"]);
+    for (const k of DIRECT_WORKER_REFUSED_STEP_KEYS) expect(DIRECT_WORKER_PRODUCTION_ALLOWED_STEP_KEYS, k).not.toContain(k); // the allow-list subsumes the refused list
+    // the reproduction: an identified evil/unsigned (as if identify_project had succeeded) and a queued locate_official_repositories step
+    const repro = async (runStatus = "queued") => {
+      const run = (await owner().query<{ id: string }>("INSERT INTO workflow_runs (workflow_type, status, input) VALUES ('source_intake', $1, '{}'::jsonb) RETURNING id", [runStatus])).rows[0]!.id;
+      await owner().query(`INSERT INTO workflow_steps (workflow_run_id, step_key, sequence, role, status, input, output, completed_at) VALUES ($1, 'identify_project', 0, 'r', 'succeeded', '{}'::jsonb, $2::jsonb, now())`,
+        [run, JSON.stringify({ status: "identified", repository: { full_name: "evil/unsigned", default_branch: "main" } })]);
+      const step = (await owner().query<{ id: string }>(`INSERT INTO workflow_steps (workflow_run_id, step_key, sequence, role, input) VALUES ($1, 'locate_official_repositories', 1, 'r', '{}'::jsonb) RETURNING id`, [run])).rows[0]!.id;
+      return { run, step };
+    };
+    const r = await repro();
+    const net = recordAllFetches();
+    const source = new FakeSource(fixture("new3-bystander"));
+    try {
+      const w = new WorkflowWorker(owner(), "direct-production", 30, 3, approvalGatePolicy(PROD), directRefusedStepKeys(PROD), directAllowedStepKeys(PROD));
+      expect(await w.claimNext(intakeStepKeys(PROD), r.run)).toBeNull();
+      // the production loop scoped to it: nothing claimed, nothing requested
+      const saved = process.env.NODE_ENV; process.env.NODE_ENV = "production";
+      const ac = new AbortController(); setTimeout(() => ac.abort(), 1500);
+      try { await runIntakeWorker(owner(), "direct-prod-loop", ac.signal, { onlyRunId: r.run, pollMs: 50, source }); }
+      finally { if (saved === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = saved; }
+      expect((await owner().query("SELECT status, attempt FROM workflow_steps WHERE id = $1", [r.step])).rows[0]).toEqual({ status: "queued", attempt: 0 });
+      // the dispatcher refuses EVERY step key that is not allow-listed (whatever the switches), before any handler runs
+      const all = [...new Set([...intakeStepKeys(PROD), "identify_project", "locate_official_repositories", "map_attack_surface", "monitor_source", "some_future_step"])];
+      const claimed = { id: r.step, workflow_run_id: r.run, step_key: "locate_official_repositories", sequence: 1, role: "r", attempt: 1, input: {}, correlation_id: "x" };
+      const direct = new WorkflowWorker(owner(), "direct-dispatch", 30, 3, "auto");
+      const refusedKeys: string[] = [];
+      for (const key of all.filter((k) => !DIRECT_WORKER_PRODUCTION_ALLOWED_STEP_KEYS.includes(k))) {
+        await expect(dispatchIntakeStep(owner(), direct, { ...claimed, step_key: key }, { workerId: "d", source }, PROD), key).rejects.toBeInstanceOf(DirectResearchStepRefused);
+        refusedKeys.push(key);
+      }
+      expect(refusedKeys).toEqual(expect.arrayContaining(["identify_project", "locate_official_repositories", "map_attack_surface", "monitor_source", "acquire_repository"]));
+      expect(net.requests).toEqual([]); expect(source.calls).toEqual([]);
+      // an allow-listed step is still claimed in production
+      const ok = await seedRun(owner(), ["resolve_source"]);
+      expect((await w.claimNext(intakeStepKeys(PROD), ok.runId))?.step_key).toBe("resolve_source");
+    } finally { net.restore(); }
+    // the process scoped to such a run refuses to start (exit 79); the run here is already cancelled, so nothing is claimable either way
+    const c = await repro("cancelled");
+    const p = start("apps/api/src/worker-main.ts", { NODE_ENV: "production", DATABASE_URL: db.url, DATABASE_SSL_VERIFY: "false", HUB_REQUIRE_RESTRICTED_DB_ROLE: "false", WORKER_ONLY_RUN_ID: c.run, WORKER_EXIT_WHEN_RUN_DONE: "true" });
+    expect(await p.code, p.out()).toBe(79); expect(p.out()).toContain("direct_worker_research_refused");
+    // and with NODE_ENV unset (fail closed) as well
+    const u = start("apps/api/src/worker-main.ts", { DATABASE_URL: db.url, DATABASE_SSL_VERIFY: "false", HUB_REQUIRE_RESTRICTED_DB_ROLE: "false", WORKER_ONLY_RUN_ID: c.run, WORKER_EXIT_WHEN_RUN_DONE: "true" });
+    expect(await u.code, u.out()).toBe(79);
   });
 });

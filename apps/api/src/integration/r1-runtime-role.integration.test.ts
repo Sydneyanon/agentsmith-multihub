@@ -214,7 +214,8 @@ describe.skipIf(skipIntegration)("R1: restricted worker role in the production p
       // As the restricted role, scoped to a run that is already finished: verified, scoped, exits cleanly without claiming anything.
       await db.pool.query("UPDATE workflow_steps SET status = 'cancelled' WHERE workflow_run_id = $1", [runId]);
       await db.pool.query("UPDATE workflow_runs SET status = 'cancelled' WHERE id = $1", [runId]);
-      const ok = await run({ WORKER_DATABASE_URL: workerUrl, HUB_REQUIRE_RESTRICTED_DB_ROLE: "true", RUNTIME_ROLE_READONLY_MEMBERSHIPS: reader, WORKER_ONLY_RUN_ID: runId, WORKER_EXIT_WHEN_RUN_DONE: "true", STRUCTURAL_ANALYSIS_ENABLED: "true" });
+      // NODE_ENV=development: a run of repository_research steps; an unset NODE_ENV would now count as production (gate 1, round 3)
+      const ok = await run({ NODE_ENV: "development", WORKER_DATABASE_URL: workerUrl, HUB_REQUIRE_RESTRICTED_DB_ROLE: "true", RUNTIME_ROLE_READONLY_MEMBERSHIPS: reader, WORKER_ONLY_RUN_ID: runId, WORKER_EXIT_WHEN_RUN_DONE: "true", STRUCTURAL_ANALYSIS_ENABLED: "true" });
       expect(ok.code).toBe(0);
       expect(ok.out).toMatch(/worker_role_verified/); expect(ok.out).toMatch(/worker_scoped_to_run/); expect(ok.out).toMatch(/scoped_run_finished_exiting/);
     });

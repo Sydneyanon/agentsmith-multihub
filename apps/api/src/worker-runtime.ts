@@ -1036,8 +1036,24 @@ const INTAKE_STEP_KEYS = [
  */
 export const DIRECT_WORKER_REFUSED_STEP_KEYS: readonly string[] = [...new Set([ACQUIRE_STEP_KEY, DEPENDENCY_STEP_KEY, ...ANALYSIS_STEP_KEYS, SLITHER_STEP_KEY, APEX_SHADOW_STEP_KEY, ...ENGINE_STEP_KEYS, ATTENDED_STEP_KEY])];
 export const directRefusedStepKeys = (env: Record<string, string | undefined>): readonly string[] => (directResearchPolicy(env) === "refuse" ? DIRECT_WORKER_REFUSED_STEP_KEYS : []);
+/**
+ * Round 3 NEW-3: the policy is INVERTED. In production the direct-database worker claims and executes ONLY these step keys; everything else
+ * (including any key added later) is excluded from its claim and refused at dispatch. Each one was admitted by reading its handler:
+ * - resolve_source (processIntakeResolution): parses the submitted URL with resolveSourceReference (source-resolver.ts: "without making a
+ *   network request") and completes with `network_access_performed: false`. No fetch, no analysis.
+ * - establish_authorization (processAuthorizationGate): reads the run's input row and records "unverified". Database only.
+ * - generate_hypotheses (processHypothesisGeneration), independent_challenge (processIndependentChallenge), prepare_research_brief
+ *   (processResearchBrief): read the PRIOR STEPS' recorded outputs and evidence hashes from the database and write a derived record;
+ *   they read no source bytes, make no request and run no tool.
+ * NOT admitted: identify_project (fetches api.github.com/repos/<owner>/<name>), locate_official_repositories (fetches a GitHub tree and
+ * raw files), map_attack_surface (scans repository source content), monitor_source (fetches discovery sources), and every research and
+ * engine step. So a production direct worker leaves those queued: they run on the remote worker, or not at all.
+ */
+export const DIRECT_WORKER_PRODUCTION_ALLOWED_STEP_KEYS: readonly string[] = ["resolve_source", "establish_authorization", "generate_hypotheses", "independent_challenge", "prepare_research_brief"];
+/** The direct worker's allow-list: null (no restriction) outside production, DIRECT_WORKER_PRODUCTION_ALLOWED_STEP_KEYS in production. */
+export const directAllowedStepKeys = (env: Record<string, string | undefined>): readonly string[] | null => (directResearchPolicy(env) === "refuse" ? DIRECT_WORKER_PRODUCTION_ALLOWED_STEP_KEYS : null);
 export class DirectResearchStepRefused extends StepError {
-  constructor(stepKey: string) { super(`the direct-database worker does not execute ${stepKey} steps in production: research steps run only on the remote worker, which verifies the owner's signed approval`, false); this.name = "DirectResearchStepRefused"; }
+  constructor(stepKey: string) { super(`the direct-database worker does not execute ${stepKey} steps in production: only steps that make no outbound request and run no analysis are allowed there; research steps run only on the remote worker, which verifies the owner's signed approval`, false); this.name = "DirectResearchStepRefused"; }
 }
 
 /** The step keys a worker claims. The analysis stages are included ONLY when the switch is exactly "true"; otherwise they stay queued and untouched. */
@@ -1057,7 +1073,9 @@ export function intakeStepKeys(env: Record<string, string | undefined>): readonl
 
 /** The direct worker's dispatcher. R4 second layer: in production a research step key is refused here too, before any handler runs. */
 export async function dispatchIntakeStep(pool: Pool, worker: WorkflowWorker, step: ClaimedStep, acquire: Omit<AcquireStepContext, "pool" | "worker">, env: Record<string, string | undefined> = process.env): Promise<void> {
-  if (directRefusedStepKeys(env).includes(step.step_key)) throw new DirectResearchStepRefused(step.step_key);
+  // the production allow-list (it excludes every key of DIRECT_WORKER_REFUSED_STEP_KEYS, so that list needs no second check here)
+  const allowed = directAllowedStepKeys(env);
+  if (allowed && !allowed.includes(step.step_key)) throw new DirectResearchStepRefused(step.step_key);
   if (step.step_key === "resolve_source") await processIntakeResolution(worker, step);
   else if (step.step_key === "identify_project") await processProjectIdentification(worker, step);
   else if (step.step_key === "locate_official_repositories") await processRepositoryAcquisition(pool, worker, step);
@@ -1091,7 +1109,7 @@ export async function runIntakeWorker(
   // `source` is injectable for tests and offline rehearsals (e.g. a local clone); production always uses GitHubSource.
   options: (WorkerLoopOptions & { onlyRunId?: string; source?: RepositorySource }) | number = {},
 ): Promise<void> {
-  const worker = new WorkflowWorker(pool, workerId, 90, 3, approvalGatePolicy(process.env), directRefusedStepKeys(process.env));
+  const worker = new WorkflowWorker(pool, workerId, 90, 3, approvalGatePolicy(process.env), directRefusedStepKeys(process.env), directAllowedStepKeys(process.env));
   const source = (typeof options === "number" ? undefined : options.source) ?? githubSourceFromEnv();
   const loopOptions = typeof options === "number" ? { pollMs: options } : options;
   // Discovery is double-gated: this switch AND at least one source a human has enabled. With either off, nothing is ever fetched.

@@ -9,6 +9,7 @@ import { slitherScanStepInput } from "./analysis/solidity/slither-record.js";
 import { APPROVAL_PURPOSE, parseApprovalPublicKey, rawPublicKey, signApprovalStatement, SignedApprovalRefused, statementTime, type ApprovalStatement, type ReportedSignedApproval } from "./approvals/signed.js";
 import type { SealedSnapshotRef } from "./research-port.js";
 import type { WorkerApiClient } from "./worker-api-client.js";
+import { runSlither } from "./engine/tools/slither.js";
 import { executeRemoteStep, pinnedReads, strictDependencyIntegrity, type SignedApprovalPolicy } from "./worker-remote.js";
 import type { ClaimedStep } from "./worker.js";
 
@@ -231,5 +232,29 @@ describe("re-review NEW-2: nested dependencies are verified level by level", () 
     expect(await codeOf(pinnedReads(badParent.client, snap, src2).dependencySolidityFiles("run"))).toBe("approval_target_mismatch");
     expect(src2.calls.filter((c) => c.includes("evil/libx"))).toEqual([]);
     expect(await codeOf(pinnedReads(api(gitmodules("lib/y", "https://github.com/evil/liby")), snap, recordingSource({ [`owner/signed@${A}`]: [blob(".gitmodules", GM), link("lib/x", P)], [`owner/libx@${P}`]: [blob(".gitmodules", NGM), link("lib/y", Q)] })).dependencySolidityFiles("run"))).toBe("approval_target_mismatch");
+  });
+});
+
+describe("round 3 NEW-4: only Solidity files of the signed commit are analysed, and the tool is given only *.sol files", () => {
+  const HH = "module.exports = { solidity: '0.8.20' };\n"; const FT = "[profile.default]\nsrc = 'src'\n"; const SOL = "contract A {}\n";
+  const snap = snapOf("owner/signed", A);
+  const source = () => recordingSource({ [`owner/signed@${A}`]: [blob("src/A.sol", SOL), blob("hardhat.config.js", HH), blob("foundry.toml", FT)] });
+  it("pinnedReads refuses a GENUINE non-Solidity file of the signed commit (hardhat.config.js, foundry.toml), served with its exact bytes", async () => {
+    for (const f of [{ path: "hardhat.config.js", content: Buffer.from(HH) }, { path: "foundry.toml", content: Buffer.from(FT) }]) {
+      const reads = pinnedReads(fakeApi({ snapshots: [snap], signature: null, solidity: [{ path: "src/A.sol", content: Buffer.from(SOL) }, f] }).client, snap, source());
+      expect(await codeOf(reads.snapshotSolidityFiles(snap.snapshotId)), f.path).toBe("approval_target_mismatch");
+      expect(await codeOf(reads.snapshotSources(snap.snapshotId)), f.path).toBe("approval_target_mismatch");
+    }
+    expect(await codeOf(pinnedReads(fakeApi({ snapshots: [snap], signature: null, solidity: [{ path: "src/A.sol", content: Buffer.from(SOL) }] }).client, snap, source()).snapshotSolidityFiles(snap.snapshotId))).toBe("ok");
+  });
+  it("runSlither refuses any non-Solidity file (own or dependency) before running anything", async () => {
+    const sol = { path: "src/A.sol", content: Buffer.from(SOL) };
+    for (const input of [{ files: [sol, { path: "hardhat.config.js", content: Buffer.from(HH) }] }, { files: [sol, { path: "slither.config.json", content: Buffer.from("{}") }] }, { files: [sol], dependencyFiles: [{ path: "lib/x/foundry.toml", content: Buffer.from(FT) }] }]) {
+      const r = await runSlither({ ...input, slitherBin: "/nonexistent/slither", solcBin: "/nonexistent/solc" });
+      expect(r.ok).toBe(false);
+      expect(!r.ok && r.failure).toMatchObject({ code: "input_invalid", detail: expect.stringMatching(/not Solidity/) });
+    }
+    const plain = await runSlither({ files: [sol], slitherBin: "/nonexistent/slither", solcBin: "/nonexistent/solc" });
+    expect(!plain.ok && plain.failure.detail).not.toMatch(/not Solidity/); // an all-Solidity input gets past the check (and fails later: no tool here)
   });
 });
