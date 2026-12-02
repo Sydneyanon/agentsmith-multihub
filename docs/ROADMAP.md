@@ -170,6 +170,13 @@ and the engines, to an evidence-backed dossier visible on the hub. Progress is m
   `docs/collector-resilience-proposal.md` (not approved).
 - The release is **not complete** until both are verified.
 
+**API release e39cf6c deployed (2026-12-02 14:48, owner-approved, API only):** image `sha256:36f55c523b148609c3b8c625e79abf97bf6e20d2087e3c36e5dec48cb1d5be1c`
+(config `6ba03771…` = the smoke-tested candidate, 41/41), with `BOUNTY_COLLECTION_WATCHDOG=true` (PR #31). Shipped migrations unchanged
+(0034/0035 not shipped, none run). Health passing; boot log `collection_watchdog_enabled` (900 s, 90 min); worker endpoint not
+registered (`/internal/worker/v1/*` answers like an unknown path). The collector stays on f578e93 (`49a030c1…`) by scope. Watchdog
+recovery after a real missed collection: not yet observed in production (tested in development: 7 tests, 9/9 mutants).
+Prepared for owner decisions (not run): `docs/activation-runbook-0034-worker.md`, `docs/approval-signing-options.md`.
+
 **Merged into main since (2026-12-02):** PR #24 mutation tooling (74/74 release mutants); PR #26 release record; **PR #27** migrations
 0034/0035 and owner-signed approvals, verified by the credential-less remote worker (built, tested, merged; **not applied to production,
 worker endpoint off, no worker**). Independent review in 4 rounds by a separate reviewer: rounds 1-3 found HIGH bypasses, all fixed;
