@@ -165,6 +165,13 @@ export function missionBody(m: Mission, state: { replaying: boolean; stop?: (() 
     h("nav", { class: "mc-more" }, h("a", { href: "#/engines" }, "Sentinel ▸"), h("a", { href: "#/council" }, "Council ▸"), h("a", { href: "#/bounties" }, "Bounties ▸"), h("a", { href: "#/control" }, "Engine room ▸")));
 }
 
+/** The response shape this page needs; anything else is shown as an error, never half-rendered. */
+export function isMission(m: unknown): m is Mission {
+  const x = m as Partial<Mission> | null;
+  return !!x && typeof x === "object" && !!x.scout && Array.isArray(x.scout.sources) && !!x.bounties && Array.isArray(x.bounties.top)
+    && !!x.current && Array.isArray(x.current.active) && !!x.replay && Array.isArray(x.replay.stages);
+}
+
 export function renderMission(ctx: Ctx): HTMLElement {
   const body = h("div", {}, h("p", { class: "muted" }, "Loading…"));
   const stamp = h("span", { class: "small muted" });
@@ -177,7 +184,10 @@ export function renderMission(ctx: Ctx): HTMLElement {
     if (started && !root.isConnected) { state.stop?.(); return; }
     if (root.isConnected) started = true;
     if (document.visibilityState !== "hidden" && !state.replaying) {
-      ctx.api.get<Mission>("/v1/mission").then((m) => { data = m; stamp.textContent = `updated ${exactTime(m.generated_at)}`; draw(); },
+      ctx.api.get<Mission>("/v1/mission").then((m) => {
+        if (!isMission(m)) { if (!data) body.replaceChildren(errorState(new Error("The server answered with an unrecognised Mission Control response."), load)); return; }
+        data = m; stamp.textContent = `updated ${exactTime(m.generated_at)}`; draw();
+      },
         (e: unknown) => { if (!data) body.replaceChildren(errorState(e, load)); });
     }
     setTimeout(load, REFRESH_MS);

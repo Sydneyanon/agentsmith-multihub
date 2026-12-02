@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { countUp, feedAlive, missionBody, playReplay, runStages, sourceState } from "../src/view-mission.js";
+import { countUp, feedAlive, isMission, missionBody, playReplay, runStages, sourceState } from "../src/view-mission.js";
 import type { Mission, MissionSource } from "../src/types.js";
 
 // Test fixture only (shape of mission/1); production values come from GET /v1/mission.
@@ -85,6 +85,11 @@ describe("Mission Control", () => {
     vi.advanceTimersByTime(100); expect(states()).toEqual(["t-done", "t-done"]); expect(done).toBe(true);
     expect(box.textContent).toContain("Replay complete · recorded result PASS");
     box.remove();
+  });
+
+  it("refuses an unrecognised response instead of half-rendering it", () => {
+    expect(isMission(base())).toBe(true);
+    for (const bad of [null, {}, { scout: {}, bounties: { top: [] }, current: {}, replay: { stages: [] } }, { ...base(), current: undefined }]) expect(isMission(bad)).toBe(false);
   });
 
   it("count-up ends on the exact value and leaves text untouched", () => {
