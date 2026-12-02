@@ -20,7 +20,7 @@ import { processApexShadowStep, type ShadowStepContext } from "./apex/shadow-ste
 import { DEPENDENCY_STEP_KEY } from "./acquisition/dependencies.js";
 import { processAcquireDependenciesStep } from "./acquisition/dependency-step.js";
 import { acquireStepInput } from "./acquisition/step.js";
-import { sourceTree, type DependencyIo } from "./acquisition/dependencies.js";
+import { parseGitmodulesFull, safeSubmodulePath, sourceTree, submoduleRepository, type DependencyIo, type DependencyManifest } from "./acquisition/dependencies.js";
 import { gitBlobSha1 } from "./acquisition/git-hash.js";
 import type { TreeEntry } from "./acquisition/github-source.js";
 import type { SealedSnapshotRef } from "./research-port.js";
@@ -116,12 +116,70 @@ export const strictDependencyIntegrity: NonNullable<DependencyIo["integrity"]> =
 /**
  * Review F1/F3: the reads a step handler gets in signed mode. `sealedSnapshot` answers the VERIFIED snapshot (no second API read), and the
  * bytes the worker analyses (snapshotSources, snapshotSolidityFiles) are accepted only for that snapshot and only when every file is a blob
- * of the signed commit's tree on GitHub with exactly that git blob id (one tree fetch per step, from this worker's own source). Everything
- * else is the client itself.
+ * of the signed commit's tree on GitHub with exactly that git blob id (one tree fetch per step, from this worker's own source).
+ * Re-review NEW-2: the run's dependency context is read ONCE (the same manifest for every use in the step), and the dependency files a
+ * compiler is given (dependencySolidityFiles) are accepted only as *.sol files strictly below an ACQUIRED dependency's directory, where that
+ * dependency is pinned, level by level from the signed commit, by a gitlink in its parent's tree on GitHub, and only with exactly the git
+ * blob id of that file in the tree of the pinned commit (all trees fetched by this worker). So no dependency file can land outside its
+ * dependency directory, shadow a configuration file, or carry bytes other than the pinned commit's. Everything else is the client itself.
  */
 export function pinnedReads(client: WorkerApiClient, snap: SealedSnapshotRef, source: RepositorySource): WorkerApiClient {
+  const trees = new Map<string, Promise<TreeEntry[]>>();
+  const treeOf = (repository: string, commit: string) => { const k = `${repository.toLowerCase()}@${commit}`; let t = trees.get(k); if (!t) { t = sourceTree(source, repository, commit).then((x) => x.entries); trees.set(k, t); } return t; };
+  const blobMap = async (repository: string, commit: string) => new Map((await treeOf(repository, commit)).filter((e) => e.type === "blob" && e.mode !== "120000").map((e) => [e.path, e]));
   let tree: Promise<Map<string, TreeEntry>> | null = null;
-  const blobs = () => tree ??= sourceTree(source, snap.repository, snap.commitSha).then((t) => new Map(t.entries.filter((e) => e.type === "blob" && e.mode !== "120000").map((e) => [e.path, e])));
+  const blobs = () => tree ??= blobMap(snap.repository, snap.commitSha);
+  let depContext: ReturnType<WorkerApiClient["dependencyContext"]> | null = null;
+  const dependencyContext = (runId: string) => depContext ??= client.dependencyContext(runId);
+  type Dep = DependencyManifest["dependencies"][number];
+  const pinned = new Map<Dep, Promise<void>>();
+  /** the dependency's pin, established from GitHub: a gitlink in its parent's tree, the parent being the signed commit or a pinned dependency */
+  const verifyPin = (dep: Dep, all: readonly Dep[], depth = 0): Promise<void> => {
+    let p = pinned.get(dep);
+    if (!p) {
+      p = (async () => {
+        if (depth > 8 || dep.status !== "acquired" || !dep.repository || !dep.pinned_commit || !/^[0-9a-f]{40}$/.test(dep.pinned_commit) || !safeSubmodulePath(dep.path)) throw targetMismatch(`dependency ${String(dep.path).slice(0, 200)} is not an acquired dependency at an exact pinned commit`);
+        const isRoot = dep.parent.repository.toLowerCase() === snap.repository.toLowerCase() && dep.parent.commit_sha === snap.commitSha && dep.path === dep.parent.path_in_parent;
+        let parentSnapshot = snap.snapshotId;
+        if (!isRoot) {
+          const parentDep = all.find((d) => d !== dep && d.repository?.toLowerCase() === dep.parent.repository.toLowerCase() && d.pinned_commit === dep.parent.commit_sha && dep.path === `${d.path}/${dep.parent.path_in_parent}`);
+          if (!parentDep || !parentDep.snapshot_id) throw targetMismatch(`dependency ${dep.path.slice(0, 200)} does not descend from ${snap.repository}@${snap.commitSha}`);
+          await verifyPin(parentDep, all, depth + 1);
+          parentSnapshot = parentDep.snapshot_id;
+        }
+        const where = `${dep.parent.repository}@${dep.parent.commit_sha}`;
+        const parentTree = await treeOf(dep.parent.repository, dep.parent.commit_sha); // the parent is the signed commit or an already verified pin
+        const link = parentTree.find((e) => e.path === dep.parent.path_in_parent && e.type === "commit" && e.mode === "160000");
+        if (!link || link.sha !== dep.pinned_commit) throw targetMismatch(`the tree of ${where} on GitHub does not pin ${dep.pinned_commit} at ${dep.parent.path_in_parent.slice(0, 200)}`);
+        // the repository NAME too: the parent's .gitmodules (bytes verified against its git blob) must give exactly this repository's https URL
+        const gm = (await client.snapshotConfigFiles(parentSnapshot))[".gitmodules"] ?? null;
+        strictDependencyIntegrity.gitmodules(parentTree, gm, where);
+        const decl = parseGitmodulesFull(gm ?? "").filter((d) => d.path === dep.parent.path_in_parent);
+        if (decl.length !== 1 || !decl[0]!.url) throw targetMismatch(`the .gitmodules of ${where} does not declare exactly one URL for ${dep.parent.path_in_parent.slice(0, 200)}`);
+        strictDependencyIntegrity.url(decl[0]!.url, where);
+        const named = submoduleRepository(decl[0]!.url, dep.parent.repository);
+        if (!named.ok || named.repository.toLowerCase() !== dep.repository.toLowerCase()) throw targetMismatch(`the .gitmodules of ${where} names another repository for ${dep.parent.path_in_parent.slice(0, 200)} than the manifest's ${dep.repository}`);
+      })();
+      pinned.set(dep, p);
+    }
+    return p;
+  };
+  const checkDependencyFiles = async (runId: string, files: Array<{ path: string; content: Buffer }>) => {
+    if (!files.length) return;
+    const ctx = await dependencyContext(runId);
+    if (!ctx) throw targetMismatch("dependency files were served for a run with no dependency manifest");
+    const acquired = ctx.manifest.dependencies.filter((d) => d.status === "acquired");
+    for (const f of files) {
+      if (!f.path.endsWith(".sol")) throw targetMismatch(`the API served a dependency file that is not Solidity: ${f.path.slice(0, 200)}`);
+      const dep = acquired.filter((d) => f.path.startsWith(`${d.path}/`)).sort((a, b) => b.path.length - a.path.length)[0];
+      if (!dep) throw targetMismatch(`the API served ${f.path.slice(0, 200)}, which lies under no acquired dependency directory`);
+      const rel = f.path.slice(dep.path.length + 1);
+      if (!safeSubmodulePath(rel)) throw targetMismatch(`the dependency file path ${f.path.slice(0, 200)} is not a plain relative path`);
+      await verifyPin(dep, ctx.manifest.dependencies);
+      const e = (await blobMap(dep.repository!, dep.pinned_commit!)).get(rel);
+      if (!e || gitBlobSha1(f.content) !== e.sha) throw targetMismatch(`the API served ${f.path.slice(0, 200)} with content that is not the git blob of ${rel.slice(0, 200)} in ${dep.repository}@${dep.pinned_commit}`);
+    }
+  };
   const check = async (snapshotId: string, files: Array<{ path: string; bytes: Buffer }>) => {
     if (snapshotId !== snap.snapshotId) throw targetMismatch("the step asked for another snapshot than the verified one");
     const known = await blobs();
@@ -136,6 +194,8 @@ export function pinnedReads(client: WorkerApiClient, snap: SealedSnapshotRef, so
       if (prop === "sealedSnapshot") return async () => snap;
       if (prop === "snapshotSources") return async (id: string) => { const r = await target.snapshotSources(id); await check(id, r.map((f) => ({ path: f.path, bytes: Buffer.from(f.text, "utf8") }))); return r; };
       if (prop === "snapshotSolidityFiles") return async (id: string) => { const r = await target.snapshotSolidityFiles(id); await check(id, r.map((f) => ({ path: f.path, bytes: f.content }))); return r; };
+      if (prop === "dependencyContext") return dependencyContext;
+      if (prop === "dependencySolidityFiles") return async (runId: string) => { const r = await target.dependencySolidityFiles(runId); await checkDependencyFiles(runId, r); return r; };
       const v = Reflect.get(target, prop, target) as unknown;
       return typeof v === "function" ? (v as (...a: unknown[]) => unknown).bind(target) : v;
     },

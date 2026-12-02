@@ -16,7 +16,8 @@ import { resolveSourceReference } from "./source-resolver.js";
 import { outboundFetch } from "./net/outbound.js";
 import { githubApiAuthHeader } from "./net/github-auth.js";
 import { MONITOR_STEP_KEY, ensureDueMonitorRuns, processMonitorSourceStep } from "./discovery/step.js";
-import { LeaseLostError, httpStatusError } from "./step-errors.js";
+import { LeaseLostError, StepError, httpStatusError } from "./step-errors.js";
+import { ATTENDED_STEP_KEY } from "./engine/capabilities.js";
 import { defaultLog, runWorkerLoop, type LogFn, type WorkerLoopOptions } from "./worker-loop.js";
 
 type IntakeStepInput = {
@@ -1027,6 +1028,18 @@ const INTAKE_STEP_KEYS = [
   ACQUIRE_STEP_KEY, MONITOR_STEP_KEY,
 ] as const;
 
+/**
+ * Gate 1 of 0034 (R4, re-review NEW-1): every step key that fetches a repository from the network or analyses one. The DIRECT-database
+ * worker cannot verify owner signatures, so in production it neither claims nor executes any of them, whatever the run's workflow_type
+ * (a column the owner role controls): repository acquisition, dependencies, structural analysis, Slither, challenge, dossier, APEX
+ * shadow, and the engine loop's analysis and tool steps. Intake bookkeeping and discovery monitoring stay with it.
+ */
+export const DIRECT_WORKER_REFUSED_STEP_KEYS: readonly string[] = [...new Set([ACQUIRE_STEP_KEY, DEPENDENCY_STEP_KEY, ...ANALYSIS_STEP_KEYS, SLITHER_STEP_KEY, APEX_SHADOW_STEP_KEY, ...ENGINE_STEP_KEYS, ATTENDED_STEP_KEY])];
+export const directRefusedStepKeys = (env: Record<string, string | undefined>): readonly string[] => (directResearchPolicy(env) === "refuse" ? DIRECT_WORKER_REFUSED_STEP_KEYS : []);
+export class DirectResearchStepRefused extends StepError {
+  constructor(stepKey: string) { super(`the direct-database worker does not execute ${stepKey} steps in production: research steps run only on the remote worker, which verifies the owner's signed approval`, false); this.name = "DirectResearchStepRefused"; }
+}
+
 /** The step keys a worker claims. The analysis stages are included ONLY when the switch is exactly "true"; otherwise they stay queued and untouched. */
 export function intakeStepKeys(env: Record<string, string | undefined>): readonly string[] {
   // C3: the optional dependency stage is claimable only with its own switch (exactly "true"); off everywhere by default
@@ -1042,7 +1055,9 @@ export function intakeStepKeys(env: Record<string, string | undefined>): readonl
   return keys;
 }
 
-async function dispatchIntakeStep(pool: Pool, worker: WorkflowWorker, step: ClaimedStep, acquire: Omit<AcquireStepContext, "pool" | "worker">): Promise<void> {
+/** The direct worker's dispatcher. R4 second layer: in production a research step key is refused here too, before any handler runs. */
+export async function dispatchIntakeStep(pool: Pool, worker: WorkflowWorker, step: ClaimedStep, acquire: Omit<AcquireStepContext, "pool" | "worker">, env: Record<string, string | undefined> = process.env): Promise<void> {
+  if (directRefusedStepKeys(env).includes(step.step_key)) throw new DirectResearchStepRefused(step.step_key);
   if (step.step_key === "resolve_source") await processIntakeResolution(worker, step);
   else if (step.step_key === "identify_project") await processProjectIdentification(worker, step);
   else if (step.step_key === "locate_official_repositories") await processRepositoryAcquisition(pool, worker, step);
@@ -1076,7 +1091,7 @@ export async function runIntakeWorker(
   // `source` is injectable for tests and offline rehearsals (e.g. a local clone); production always uses GitHubSource.
   options: (WorkerLoopOptions & { onlyRunId?: string; source?: RepositorySource }) | number = {},
 ): Promise<void> {
-  const worker = new WorkflowWorker(pool, workerId, 90, 3, approvalGatePolicy(process.env), directResearchPolicy(process.env));
+  const worker = new WorkflowWorker(pool, workerId, 90, 3, approvalGatePolicy(process.env), directRefusedStepKeys(process.env));
   const source = (typeof options === "number" ? undefined : options.source) ?? githubSourceFromEnv();
   const loopOptions = typeof options === "number" ? { pollMs: options } : options;
   // Discovery is double-gated: this switch AND at least one source a human has enabled. With either off, nothing is ever fetched.

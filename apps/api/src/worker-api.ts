@@ -454,9 +454,10 @@ export const OPERATIONS: Record<string, Operation> = {
     kind: "plain", lease: "held", stepKeys: [A, P], bodyLimit: 4 * KiB, schema: z.object({ ...stepId, snapshot_id: uuid }).strict(),
     async run(ctx, a: { snapshot_id: string }) { await snapshotInRun(ctx, a.snapshot_id); return ctx.store.verifySnapshot(a.snapshot_id); },
   },
-  // ---- C3: the resolver's configuration files of a sealed snapshot of the run (five fixed names, nothing else) ----
+  // ---- C3: the resolver's configuration files of a sealed snapshot of the run (five fixed names, nothing else); the Slither stage reads
+  // them too, so a signed-mode worker can check each dependency's repository against its parent's GitHub-verified .gitmodules ----
   snapshot_config_files: {
-    kind: "plain", lease: "held", stepKeys: [P], bodyLimit: 4 * KiB, schema: z.object({ ...stepId, snapshot_id: uuid }).strict(),
+    kind: "plain", lease: "held", stepKeys: [P, S], bodyLimit: 4 * KiB, schema: z.object({ ...stepId, snapshot_id: uuid }).strict(),
     async run(ctx, a: { snapshot_id: string }) { await snapshotInRun(ctx, a.snapshot_id); return snapshotConfigFiles(ctx.db, a.snapshot_id); },
   },
   // ---- C1 / C3: the stored shared protocol model (the worker re-hashes it) and the run's dependency manifest and sources, for the tools ----
