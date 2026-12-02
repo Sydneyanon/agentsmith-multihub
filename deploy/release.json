@@ -2,8 +2,8 @@
   "schema": "agentsmith-release/1",
   "note": "The ONE release baseline. Every production machine must run `candidate.image` once approved; scripts/release-check.ts compares production with this file and exits non-zero on any drift. Update this file in the same commit as a new release candidate; set `approved` only when the owner approves it.",
   "candidate": {
-    "commit": "e5859b823b331495eb0b3f4a850f1b28ad232030",
-    "image": "registry.fly.io/agentsmith-hub@sha256:1e64a640c55dadc1f32397535dc775fc9a00fc3759cd74203fa133ba66b9d3b6",
+    "commit": "8085e1b86935212395267c2770168a81e5cd7f96",
+    "image": "registry.fly.io/agentsmith-hub@sha256:bd2063fb19cf36f75f1e02b1f9009ab03fc4b290a324f58aa21bd9594a475d6a",
     "smoke": "41/41",
     "built_on": "2026-12-02",
     "analyzer": "structural-solidity/2 (specialists 1 + storage-reference writes, execution validators 1)",
@@ -26,15 +26,15 @@
     ]
   },
   "approved": {
-    "commit": "e5859b823b331495eb0b3f4a850f1b28ad232030",
-    "image": "registry.fly.io/agentsmith-hub@sha256:1e64a640c55dadc1f32397535dc775fc9a00fc3759cd74203fa133ba66b9d3b6",
+    "commit": "8085e1b86935212395267c2770168a81e5cd7f96",
+    "image": "registry.fly.io/agentsmith-hub@sha256:bd2063fb19cf36f75f1e02b1f9009ab03fc4b290a324f58aa21bd9594a475d6a",
     "approved_on": "2026-12-02",
-    "scope": "API ONLY (owner instruction 2026-12-02: build, test, merge and deploy the Engine Control Room within existing boundaries). Adds read-only GET /v1/engine/evaluation and hub #/engines. Image ships exactly the applied migrations (0001-0007, 0011-0017, 0049; 0034/0035 and 0008 excluded); no migration run; no secret or config change (machine update --image only). Deployed 2026-12-02 ~19:30 UTC on 2870320f99dd68. Collector 8ed972ea15d178 intentionally stays on the f578e93 image (sha256:49a030c1...). Not approved: 0034/0035 migrations, worker endpoint, worker, scheduled research jobs."
+    "scope": "API ONLY (owner: 'Let's push it live', 2026-12-02). Mission Control main page, Bounties board with add-by-URL and active work, navy HUD theme, trimmed navigation (PR #44). Image ships exactly the applied migrations (0001-0007, 0011-0017, 0049; 0034/0035 and 0008 excluded); no migration run; no secret or config change (machine update --image only). Deployed on 2870320f99dd68. Collector 8ed972ea15d178 stays on the f578e93 image. Not approved: 0034/0035 migrations, worker endpoint, worker, scheduled research jobs, enrichment job."
   },
   "previous": {
     "api": {
-      "commit": "e39cf6c57e5ba3d89b9cf52c43945aa828f452ad",
-      "image": "registry.fly.io/agentsmith-hub@sha256:36f55c523b148609c3b8c625e79abf97bf6e20d2087e3c36e5dec48cb1d5be1c"
+      "commit": "e5859b823b331495eb0b3f4a850f1b28ad232030",
+      "image": "registry.fly.io/agentsmith-hub@sha256:1e64a640c55dadc1f32397535dc775fc9a00fc3759cd74203fa133ba66b9d3b6"
     },
     "collector": {
       "commit": "f578e93ff9e6ca8d2fcaa98552f74c8ec0a93775",
