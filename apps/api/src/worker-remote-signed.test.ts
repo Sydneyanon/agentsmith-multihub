@@ -43,10 +43,11 @@ function recordingSource(trees: Record<string, TreeEntry[]>): RepositorySource &
   };
 }
 
-type Script = { snapshots: SealedSnapshotRef[]; signature: ReportedSignedApproval | null; config?: ConfigFiles; solidity?: Array<{ path: string; content: Buffer }> };
+type Script = { snapshots: SealedSnapshotRef[]; signature: ReportedSignedApproval | null; config?: ConfigFiles; solidity?: Array<{ path: string; content: Buffer }>;
+  /** dependencyContext answers, call 1, call 2, ... (a compromised API may change its answer) */ contexts?: unknown[]; depFiles?: Array<{ path: string; content: Buffer }> };
 /** A compromised API: answers `sealedSnapshot` from a script (call 1, call 2, ...), serves whatever config files and sources it likes. */
 function fakeApi(script: Script) {
-  let n = 0; const completed: Array<Record<string, unknown>> = [];
+  let n = 0; let ctxCalls = 0; const completed: Array<Record<string, unknown>> = [];
   const client = {
     scopeToStep() { /* scoped */ }, adoptStep() { /* adopted */ },
     async sealedSnapshot() { const s = script.snapshots[Math.min(n, script.snapshots.length - 1)]!; n += 1; return s; },
@@ -55,7 +56,8 @@ function fakeApi(script: Script) {
     async snapshotSolidityFiles() { return script.solidity ?? []; },
     async snapshotSources() { return (script.solidity ?? []).map((f) => ({ path: f.path, text: f.content.toString("utf8") })); },
     async sharedProtocolModel() { return { available: false, reason: "none" }; },
-    async dependencyContext() { return null; },
+    async dependencyContext() { const c = script.contexts ?? [null]; const r = c[Math.min(ctxCalls, c.length - 1)]; ctxCalls += 1; return r; },
+    async dependencySolidityFiles() { return script.depFiles ?? []; },
     async heartbeat() { return true; },
     async reportProgress() { return null; },
     async complete(_id: string, output: Record<string, unknown>) { completed.push(output); },
@@ -156,5 +158,78 @@ describe("review F3: the bytes the worker analyses are the signed commit's blobs
     const env = { ...ENV, SLITHER_SCAN_ENABLED: "true", AGENTSMITH_SLITHER_BIN: "/nonexistent/slither", AGENTSMITH_SOLC_BIN: "/nonexistent/solc" };
     expect(await codeOf(executeRemoteStep(api.client, "w", step("slither_scan", slitherScanStepInput()), { source: source(), env, approval: POLICY }))).toBe("approval_target_mismatch");
     expect(api.completed).toEqual([]);
+  });
+});
+
+describe("re-review NEW-2: dependency files a compiler is given are the pinned commits' blobs, inside their dependency directories", () => {
+  const snap = snapOf("owner/signed", A);
+  const L = "library L { function f() internal {} }\n";
+  const GM = gitmodules("lib/x", "https://github.com/owner/libx.git");
+  const CFG = '{"filter_paths": "", "solc_args": "--allow-paths /"}';
+  const trees = () => recordingSource({ [`owner/signed@${A}`]: [blob("src/A.sol", "contract A {}\n"), blob(".gitmodules", GM), link("lib/x", P)], [`owner/libx@${P}`]: [blob("src/L.sol", L), blob("slither.config.json", CFG)] });
+  const dep = (over: Record<string, unknown> = {}) => ({ kind: "git_submodule", path: "lib/x", depth: 1, parent: { repository: "owner/signed", commit_sha: A, tree_sha: "1".repeat(40), path_in_parent: "lib/x" },
+    declared_url: "https://github.com/owner/libx", source_url: "https://github.com/owner/libx", repository: "owner/libx", pinned_commit: P, pin_established_by: "gitlink_in_parent_tree", status: "acquired", ...over });
+  const ctx = (...deps: unknown[]) => ({ manifest: { dependencies: deps, remappings: [], packages: [], limitations: [] }, files: {} });
+  const run = async (depFiles: Array<{ path: string; content: Buffer }>, contexts: unknown[] = [ctx(dep())], servedGm: string | null = GM) => {
+    const source = trees();
+    const reads = pinnedReads(fakeApi({ snapshots: [snap], signature: null, contexts, depFiles, config: { ".gitmodules": servedGm } }).client, snap, source);
+    return { code: await codeOf(reads.dependencySolidityFiles(snap.snapshotId)), calls: source.calls };
+  };
+  it("accepts the genuine dependency file", async () => {
+    expect((await run([{ path: "lib/x/src/L.sol", content: Buffer.from(L) }])).code).toBe("ok");
+  });
+  it("refuses a planted slither.config.json (at the root or inside a dependency directory) and any non-Solidity file", async () => {
+    expect((await run([{ path: "slither.config.json", content: Buffer.from('{"solc_args": "--allow-paths /"}') }])).code).toBe("approval_target_mismatch");
+    expect((await run([{ path: "lib/x/slither.config.json", content: Buffer.from("{}") }])).code).toBe("approval_target_mismatch");
+    // even a GENUINE non-Solidity file of the pinned dependency (its own slither.config.json, exact bytes) is never handed to the compiler
+    expect((await run([{ path: "lib/x/slither.config.json", content: Buffer.from(CFG) }])).code).toBe("approval_target_mismatch");
+    expect((await run([{ path: "lib/x/foundry.toml", content: Buffer.from("[profile.default]\n") }])).code).toBe("approval_target_mismatch");
+    expect((await run([{ path: "src/Shadow.sol", content: Buffer.from("contract S {}\n") }])).code).toBe("approval_target_mismatch"); // outside every dependency directory
+  });
+  it("refuses substituted bytes, a file the pinned commit does not have, and an unsafe path", async () => {
+    expect((await run([{ path: "lib/x/src/L.sol", content: Buffer.from("library L { /* not GitHub's */ }\n") }])).code).toBe("approval_target_mismatch");
+    expect((await run([{ path: "lib/x/src/Evil.sol", content: Buffer.from("contract E {}\n") }])).code).toBe("approval_target_mismatch");
+    expect((await run([{ path: "lib/x/../../etc/x.sol", content: Buffer.from("x") }])).code).toBe("approval_target_mismatch");
+  });
+  it("refuses a manifest that invents a dependency or lies about its pin: no tree is fetched for the invented repository", async () => {
+    const invented = await run([{ path: "lib/y/src/E.sol", content: Buffer.from("contract E {}\n") }], [ctx(dep(), dep({ path: "lib/y", repository: "evil/y", pinned_commit: Q, parent: { repository: "owner/signed", commit_sha: A, tree_sha: "1".repeat(40), path_in_parent: "lib/y" } }))]);
+    expect(invented.code).toBe("approval_target_mismatch");
+    expect(invented.calls.filter((c) => c.includes("evil/y"))).toEqual([]);
+    expect((await run([{ path: "lib/x/src/L.sol", content: Buffer.from(L) }], [ctx(dep({ pinned_commit: Q }))])).code).toBe("approval_target_mismatch");
+    expect((await run([{ path: "lib/x/src/L.sol", content: Buffer.from(L) }], [ctx(dep({ status: "unavailable" }))])).code).toBe("approval_target_mismatch");
+    expect((await run([{ path: "lib/x/src/L.sol", content: Buffer.from(L) }], [null])).code).toBe("approval_target_mismatch");
+    // the right pin under ANOTHER repository name (a fork has the same commit): refused before any request for it
+    const renamed = await run([{ path: "lib/x/src/L.sol", content: Buffer.from(L) }], [ctx(dep({ repository: "evil/libx" }))]);
+    expect(renamed.code).toBe("approval_target_mismatch"); expect(renamed.calls.filter((c) => c.includes("evil/libx"))).toEqual([]);
+    // the parent's .gitmodules must be GitHub's (a served one naming evil/libx is refused) and its URL must be strict
+    const forgedGm = await run([{ path: "lib/x/src/L.sol", content: Buffer.from(L) }], [ctx(dep({ repository: "evil/libx" }))], gitmodules("lib/x", "https://github.com/evil/libx"));
+    expect(forgedGm.code).toBe("approval_target_mismatch"); expect(forgedGm.calls.filter((c) => c.includes("evil/libx"))).toEqual([]);
+  });
+  it("the dependency context is read once per step: a changed second answer is never seen", async () => {
+    const reads = pinnedReads(fakeApi({ snapshots: [snap], signature: null, contexts: [ctx(dep()), ctx(dep({ path: "slither-config" }))], depFiles: [{ path: "lib/x/src/L.sol", content: Buffer.from(L) }], config: { ".gitmodules": GM } }).client, snap, trees());
+    const first = await reads.dependencyContext("run");
+    expect(await reads.dependencyContext("run")).toBe(first);
+    expect(await codeOf(reads.dependencySolidityFiles(snap.snapshotId))).toBe("ok");
+  });
+});
+
+describe("re-review NEW-2: nested dependencies are verified level by level", () => {
+  it("a dependency of a dependency is accepted only through its parent's verified pin and .gitmodules", async () => {
+    const snap = snapOf("owner/signed", A);
+    const GM = gitmodules("lib/x", "https://github.com/owner/libx"); const NGM = gitmodules("lib/y", "https://github.com/owner/liby");
+    const Y = "library Y {}\n";
+    const source = recordingSource({ [`owner/signed@${A}`]: [blob(".gitmodules", GM), link("lib/x", P)], [`owner/libx@${P}`]: [blob(".gitmodules", NGM), link("lib/y", Q)], [`owner/liby@${Q}`]: [blob("Y.sol", Y)] });
+    const x = { path: "lib/x", depth: 1, parent: { repository: "owner/signed", commit_sha: A, tree_sha: "1".repeat(40), path_in_parent: "lib/x" }, repository: "owner/libx", pinned_commit: P, status: "acquired", snapshot_id: "snap-x" };
+    const y = { path: "lib/x/lib/y", depth: 2, parent: { repository: "owner/libx", commit_sha: P, tree_sha: "2".repeat(40), path_in_parent: "lib/y" }, repository: "owner/liby", pinned_commit: Q, status: "acquired", snapshot_id: "snap-y" };
+    const api = (nestedGm: string) => { const f = fakeApi({ snapshots: [snap], signature: null, contexts: [{ manifest: { dependencies: [x, y] }, files: {} }], depFiles: [{ path: "lib/x/lib/y/Y.sol", content: Buffer.from(Y) }] });
+      (f.client as unknown as { snapshotConfigFiles: (id: string) => Promise<ConfigFiles> }).snapshotConfigFiles = async (id) => ({ ".gitmodules": id === "snap-x" ? nestedGm : GM }); return f.client; };
+    expect(await codeOf(pinnedReads(api(NGM), snap, source).dependencySolidityFiles("run"))).toBe("ok");
+    // a nested dependency whose claimed parent is NOT a verified dependency (wrong repository name for lib/x): refused, nothing asked of evil/libx
+    const badParent = fakeApi({ snapshots: [snap], signature: null, contexts: [{ manifest: { dependencies: [{ ...x, repository: "evil/libx" }, { ...y, parent: { ...y.parent, repository: "evil/libx" } }] }, files: {} }], depFiles: [{ path: "lib/x/lib/y/Y.sol", content: Buffer.from(Y) }] });
+    (badParent.client as unknown as { snapshotConfigFiles: (id: string) => Promise<ConfigFiles> }).snapshotConfigFiles = async (id) => ({ ".gitmodules": id === "snap-x" ? NGM : GM });
+    const src2 = recordingSource({ [`owner/signed@${A}`]: [blob(".gitmodules", GM), link("lib/x", P)], [`owner/libx@${P}`]: [blob(".gitmodules", NGM), link("lib/y", Q)], [`owner/liby@${Q}`]: [blob("Y.sol", Y)] });
+    expect(await codeOf(pinnedReads(badParent.client, snap, src2).dependencySolidityFiles("run"))).toBe("approval_target_mismatch");
+    expect(src2.calls.filter((c) => c.includes("evil/libx"))).toEqual([]);
+    expect(await codeOf(pinnedReads(api(gitmodules("lib/y", "https://github.com/evil/liby")), snap, recordingSource({ [`owner/signed@${A}`]: [blob(".gitmodules", GM), link("lib/x", P)], [`owner/libx@${P}`]: [blob(".gitmodules", NGM), link("lib/y", Q)] })).dependencySolidityFiles("run"))).toBe("approval_target_mismatch");
   });
 });

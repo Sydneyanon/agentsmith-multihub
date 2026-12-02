@@ -20,7 +20,8 @@ import { AuthFailureLimiter } from "../auth.js";
 import { WorkerApiClient } from "../worker-api-client.js";
 import { EXIT_APPROVAL_REFUSED, EXIT_REMOTE_CONFIG, executeRemoteStep, remoteStepKeys } from "../worker-remote.js";
 import { mintWorkerToken } from "../worker-tokens.js";
-import { directResearchPolicy, WorkflowWorker } from "../worker.js";
+import { approvalGatePolicy, directResearchPolicy, WorkflowWorker } from "../worker.js";
+import { DirectResearchStepRefused, directRefusedStepKeys, dispatchIntakeStep, intakeStepKeys, runIntakeWorker } from "../worker-runtime.js";
 import { applyApprovalsDraft } from "./drafts.js";
 import { migratedTestDatabase, REPO_ROOT, seedRun, skipIntegration, type TestDatabase } from "./harness.js";
 
@@ -244,7 +245,7 @@ describe.skipIf(skipIntegration)("gate 1: owner-signed approvals, verified by th
     expect(directResearchPolicy({ NODE_ENV: "test" })).toBe("claim");
     const fx = fixture("direct");
     const run = await approvedRun("acme/direct", fx.commitSha); await ownerSigns(run.decisionId); // even a properly signed run
-    const production = new WorkflowWorker(owner(), "direct-production", 30, 3, "require", directResearchPolicy({ NODE_ENV: "production" }));
+    const production = new WorkflowWorker(owner(), "direct-production", 30, 3, "require", directRefusedStepKeys({ NODE_ENV: "production" }));
     expect(await production.claimNext(undefined, run.runId)).toBeNull();
     expect(await production.claimNext(["acquire_repository"])).toBeNull();
     // other workflows are still claimed by the production direct worker
@@ -256,6 +257,39 @@ describe.skipIf(skipIntegration)("gate 1: owner-signed approvals, verified by th
     expect(p.out()).toContain("direct_worker_research_refused");
     expect((await owner().query("SELECT status FROM workflow_steps WHERE workflow_run_id = $1 ORDER BY sequence LIMIT 1", [run.runId])).rows[0].status).toBe("queued");
     // outside production (tests, local rehearsals) the direct worker still claims it
-    expect((await new WorkflowWorker(owner(), "direct-test", 30, 3, "require", directResearchPolicy({ NODE_ENV: "test" })).claimNext(undefined, run.runId))?.workflow_run_id).toBe(run.runId);
+    expect((await new WorkflowWorker(owner(), "direct-test", 30, 3, "require", directRefusedStepKeys({ NODE_ENV: "test" })).claimNext(undefined, run.runId))?.workflow_run_id).toBe(run.runId);
+  });
+
+  it("NEW-1: a research step in a RELABELLED run (workflow_type not repository_research) is never claimed or executed by the production direct worker", async () => {
+    const B = "b".repeat(40);
+    // the owner role (a compromised API) writes an acquisition step into a run it labels as intake: no approval, no signature
+    const relabelled = (await owner().query<{ id: string }>("INSERT INTO workflow_runs (workflow_type, status, input) VALUES ('link_or_idea_intake', 'queued', '{}'::jsonb) RETURNING id")).rows[0]!.id;
+    const stepId = (await owner().query<{ id: string }>(`INSERT INTO workflow_steps (workflow_run_id, step_key, sequence, role, input) VALUES ($1, 'acquire_repository', 0, 'repository_acquirer', $2::jsonb) RETURNING id`,
+      [relabelled, JSON.stringify({ repository: "evil/unsigned", ref: B })])).rows[0]!.id;
+    const PROD = { NODE_ENV: "production", STRUCTURAL_ANALYSIS_ENABLED: "true", DEPENDENCY_ACQUISITION_ENABLED: "true", ENGINE_LOOP_ENABLED: "true" };
+    for (const k of ["acquire_repository", "acquire_dependencies", "analyze_structure", "slither_scan", "challenge_leads", "build_dossier", "apex_shadow"]) expect(directRefusedStepKeys(PROD), k).toContain(k);
+    expect(directRefusedStepKeys({ NODE_ENV: "test" })).toEqual([]);
+    const w = new WorkflowWorker(owner(), "direct-production", 30, 3, approvalGatePolicy(PROD), directRefusedStepKeys(PROD));
+    expect(await w.claimNext(intakeStepKeys(PROD), relabelled)).toBeNull();
+    // the production direct-worker LOOP, scoped to that run: it claims nothing and asks GitHub for nothing
+    const source = new FakeSource(fixture("relabel-bystander"));
+    const saved = process.env.NODE_ENV; process.env.NODE_ENV = "production";
+    const ac = new AbortController(); setTimeout(() => ac.abort(), 1500);
+    try { await runIntakeWorker(owner(), "direct-prod-loop", ac.signal, { onlyRunId: relabelled, pollMs: 50, source }); }
+    finally { if (saved === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = saved; }
+    expect(source.calls).toEqual([]);
+    expect((await owner().query("SELECT status, attempt FROM workflow_steps WHERE id = $1", [stepId])).rows[0]).toEqual({ status: "queued", attempt: 0 });
+    // second layer: the dispatcher itself refuses a research step key in production, before any handler or fetch
+    const claimed = { id: stepId, workflow_run_id: relabelled, step_key: "acquire_repository", sequence: 0, role: "repository_acquirer", attempt: 1, input: { repository: "evil/unsigned", ref: B }, correlation_id: "x" };
+    const direct = new WorkflowWorker(owner(), "direct-dispatch", 30, 3, "auto");
+    await expect(dispatchIntakeStep(owner(), direct, claimed, { workerId: "direct-dispatch", source }, PROD)).rejects.toBeInstanceOf(DirectResearchStepRefused);
+    for (const key of ["acquire_dependencies", "analyze_structure", "slither_scan", "apex_shadow"]) await expect(dispatchIntakeStep(owner(), direct, { ...claimed, step_key: key }, { workerId: "d", source }, PROD), key).rejects.toBeInstanceOf(DirectResearchStepRefused);
+    expect(source.calls).toEqual([]);
+    // the process scoped to the relabelled run refuses to start (exit 79)
+    const p = start("apps/api/src/worker-main.ts", { NODE_ENV: "production", DATABASE_URL: db.url, DATABASE_SSL_VERIFY: "false", HUB_REQUIRE_RESTRICTED_DB_ROLE: "false", WORKER_ONLY_RUN_ID: relabelled });
+    expect(await p.code, p.out()).toBe(79); expect(p.out()).toContain("direct_worker_research_refused");
+    // intake bookkeeping steps are still the direct worker's job in production
+    const intake = await seedRun(owner(), ["resolve_source"]);
+    expect((await w.claimNext(intakeStepKeys(PROD), intake.runId))?.workflow_run_id).toBe(intake.runId);
   });
 });
