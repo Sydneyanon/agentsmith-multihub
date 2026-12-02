@@ -17,12 +17,13 @@ import { ENGINE_STATE, renderControl } from "./view-control.js";
 import { renderOperations } from "./view-operations.js";
 import { renderCouncil } from "./view-council.js";
 import { renderEngines } from "./view-engines.js";
+import { renderMission } from "./view-mission.js";
 import { REFRESH_MS } from "./live.js";
 import type { EngineStatus } from "./types.js";
 import { word } from "./vocab.js";
 import { startMatrixRain } from "./matrix-rain.js";
 
-const NAV_ICON: Record<string, string> = { control: "◉", engines: "◬", operations: "▥", home: "◈", projects: "▤", repository: "⌥", hypotheses: "✦", evidence: "▣", activity: "≋", investigations: "⚖", bounties: "◎", council: "☷", reviews: "◐", findings: "⚑", knowledge: "❖", system: "⚙" };
+const NAV_ICON: Record<string, string> = { mission: "⌖", control: "◉", engines: "◬", operations: "▥", home: "◈", projects: "▤", repository: "⌥", hypotheses: "✦", evidence: "▣", activity: "≋", investigations: "⚖", bounties: "◎", council: "☷", reviews: "◐", findings: "⚑", knowledge: "❖", system: "⚙" };
 
 function brand(): HTMLElement {
   return h("div", { class: "brand" }, h("span", { class: "brand-mark", "aria-hidden": "true" }, "A"), h("span", { class: "brand-text" }, h("strong", {}, "AgentSmith"), h("span", {}, "MultiHub")));
@@ -48,11 +49,11 @@ function shell(route: Route, content: HTMLElement, lock: () => void, healthChip:
     ? h("span", { class: "nav-item nav-later", title: `Built in ${n.later}` }, h("span", { class: "nav-icon", "aria-hidden": "true" }, NAV_ICON[n.id]), h("span", {}, n.label), compact ? null : h("small", {}, n.later))
     : h("a", { class: `nav-item${activeId === n.id ? " is-active" : ""}`, href: n.hash, "aria-current": activeId === n.id ? "page" : null }, h("span", { class: "nav-icon", "aria-hidden": "true" }, NAV_ICON[n.id]), h("span", {}, compact ? (n.short ?? n.label) : n.label));
   return h("div", { class: "app" },
-    h("nav", { class: "sidebar", "aria-label": "Primary" }, brand(), h("ul", {}, ...NAV.map((n) => h("li", {}, item(n, false))))),
+    h("nav", { class: "sidebar", "aria-label": "Primary" }, brand(), h("ul", {}, ...NAV.filter((n) => !n.hidden).map((n) => h("li", {}, item(n, false))))),
     h("div", { class: "main" },
       h("header", { class: "topbar" }, h("span", { class: "workspace" }, "Private research workspace"), healthChip, h("button", { class: "btn btn-quiet", type: "button", onclick: lock, "aria-label": "Lock the hub" }, "Lock")),
       h("main", { id: "content", class: "content" }, content)),
-    h("nav", { class: "tabbar", "aria-label": "Primary (mobile)" }, ...NAV.filter((n) => !n.later && !n.desktopOnly).map((n) => item(n, true))));
+    h("nav", { class: "tabbar", "aria-label": "Primary (mobile)" }, ...NAV.filter((n) => !n.later && !n.desktopOnly && !n.hidden).map((n) => item(n, true))));
 }
 
 function laterView(sub: string | undefined): HTMLElement {
@@ -63,6 +64,7 @@ function laterView(sub: string | undefined): HTMLElement {
 
 export function renderRoute(ctx: Ctx, route: Route): HTMLElement {
   switch (route.name) {
+    case "mission": return renderMission(ctx);
     case "control": return renderControl(ctx);
     case "operations": return renderOperations(ctx, route.query);
     case "engines": return renderEngines(ctx, route.id);

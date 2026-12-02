@@ -35,7 +35,7 @@ const detail = (o: Partial<ThreadDetail> = {}, t: Partial<ThreadDetail["thread"]
 describe("Council navigation", () => {
   it("is a private hub route, in the sidebar, reached on phones from the Control Room (not a ninth tab)", () => {
     expect(parseHash(`#/council/${T}`)).toMatchObject({ name: "council", id: T });
-    expect(NAV.find((n) => n.id === "council")).toMatchObject({ hash: "#/council", desktopOnly: true });
+    expect(NAV.find((n) => n.id === "council")).toMatchObject({ hash: "#/council" });
     const control = renderRoute(fakeCtx(() => new Promise(() => undefined)), parseHash("#/control"));
     expect(control.querySelector('a[href="#/council"]')?.textContent).toMatch(/Council/);
   });

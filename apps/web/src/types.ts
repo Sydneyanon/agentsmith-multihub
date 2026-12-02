@@ -279,3 +279,20 @@ export interface EngineEvaluation {
   comparisons: Array<{ metric: string; set: string; set_description: string; rows: EvalMeasurement[] }>;
   questions: EvalQuestion[]; machines: EvalMachine[];
 }
+
+/** GET /v1/mission (Mission Control; mission/1). */
+export interface MissionSource { key: string; name: string; enabled: boolean; access_status: string; programmes: number; last_success_at: string | null; consecutive_failures: number;
+  last_check: { outcome: string; started_at: string; finished_at: string | null; listings_extracted: number | null; programs_added: number | null; programs_updated: number | null } | null }
+export interface MissionBounty { id: string; project: string; key: string; verification: string; priority: number | null; reward: number | string | null; has_repository: boolean; repositories: unknown[] }
+export interface MissionRun { id: string; workflow_type: string; status: string; created_at: string; started_at: string | null; repository: string | null; bounty_id: string | null; project_name: string | null;
+  steps: Array<{ key: string; status: string; started_at: string | null; completed_at: string | null; live: boolean | null }> }
+export interface ReplayStage { key: string; title: string; recorded_ms: number; facts: Array<[string, string]>; pointer: string }
+export interface Mission {
+  version: string; generated_at: string;
+  scout: { sweeping: boolean; last_run: { id: string; trigger: string; started_by: string; started_at: string; finished_at: string | null; status: string } | null;
+    recent_runs: Array<{ id: string; status: string; started_at: string; finished_at: string | null; started_by: string }>; next_due_at: string | null; sources: MissionSource[];
+    totals: { programmes: number; active_or_reported: number; new_7d: number } };
+  bounties: { order: string; suitable: number; top: MissionBounty[] };
+  current: { active: MissionRun[]; last_finished: { id: string; status: string; ended_at: string; repository: string | null; project_name: string | null } | null };
+  replay: { source: { path: string; sha256: string; recorded_at: string; result: string }; label: string; target: { programme: string; repository: string; commit: string }; stages: ReplayStage[] };
+}

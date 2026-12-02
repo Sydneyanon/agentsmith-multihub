@@ -54,9 +54,9 @@ describe("empty backend: nothing is invented", () => {
     const el = (render as (c: Ctx) => HTMLElement)(ctx());
     await settled(el, pattern as RegExp);
   });
-  it("dimmed sections name the task that will build them and are not links", () => {
+  it("the removed placeholder sections (never built) fall back to Mission Control", () => {
     const el = renderRoute(ctx(), parseHash("#/reviews"));
-    expect(el.textContent).toMatch(/not built[\s\S]*Task 5\.6/);
+    expect(el.textContent).toContain("Mission Control");
   });
 });
 
@@ -209,8 +209,9 @@ describe("shell and unlock", () => {
     const headers = (fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].headers as Record<string, string>;
     expect(headers["authorization"]).toBe("Bearer tok");
     expect(location.href).not.toContain("tok");
-    expect(root.querySelectorAll(".sidebar .nav-later")).toHaveLength(4);
-    expect(root.querySelectorAll(".tabbar a")).toHaveLength(8);
+    expect(root.querySelectorAll(".sidebar .nav-later")).toHaveLength(0);
+    expect([...root.querySelectorAll(".sidebar .nav-item")].map((a) => a.textContent)).toEqual(["⌖Mission Control", "◎Bounties", "◬Sentinel", "☷Council"]);
+    expect(root.querySelectorAll(".tabbar a")).toHaveLength(4);
     vi.unstubAllGlobals();
   });
   it("returns to the unlock screen with a message when the backend rejects the token", async () => {

@@ -70,22 +70,20 @@ export function stageStates(p: ProjectRecordCounts): Array<StageSlot & { state: 
   return STAGES.map((slot) => ({ ...slot, state: slot.notBuilt ? "not_built" : has[slot.key] ? "done" : "none" }));
 }
 
-export const NAV: Array<{ id: string; label: string; hash: string; later?: string; short?: string; /** not in the phone tab bar (a development view; reachable from the sidebar and links) */ desktopOnly?: boolean }> = [
-  { id: "control", label: "Control Room", hash: "#/control", short: "Control" },
-  // Engine Control Room: engine and AI-component evaluation from evidence (read-only); on phones it is reached from the Control Room
-  { id: "engines", label: "Engine Evaluation", hash: "#/engines", short: "Engines", desktopOnly: true },
-  { id: "home", label: "Research Home", hash: "#/home", short: "Home" },
-  { id: "projects", label: "Projects", hash: "#/projects", short: "Projects" },
-  { id: "repository", label: "Repository", hash: "#/repository", short: "Repo" },
-  { id: "hypotheses", label: "Hypotheses", hash: "#/hypotheses", short: "Hypo" },
-  { id: "evidence", label: "Evidence", hash: "#/evidence", short: "Evidence" },
-  { id: "activity", label: "Activity", hash: "#/activity", short: "Activity" },
-  { id: "investigations", label: "Investigations", hash: "#/investigations", short: "Tiers", desktopOnly: true },
+export const NAV: Array<{ id: string; label: string; hash: string; later?: string; short?: string; /** not in the phone tab bar */ desktopOnly?: boolean;
+  /** kept reachable by link (drill-downs, older views) but not listed in navigation: the redesign keeps navigation to the basics */ hidden?: boolean }> = [
+  { id: "mission", label: "Mission Control", hash: "#/mission", short: "Mission" },
   { id: "bounties", label: "Bounties", hash: "#/bounties", short: "Bounties" },
-  // private chat with Claude, Grok and GPT (draft 0049); on phones it is reached from the Control Room (a ninth tab would shrink the touch targets below 44px)
-  { id: "council", label: "Council", hash: "#/council", short: "Council", desktopOnly: true },
-  { id: "reviews", label: "Reviews", hash: "#/reviews", later: "Task 5.6" },
-  { id: "findings", label: "Findings", hash: "#/findings", later: "later stage" },
-  { id: "knowledge", label: "Knowledge", hash: "#/knowledge", later: "later stage" },
-  { id: "system", label: "System", hash: "#/system", later: "later stage" },
+  // Sentinel: engine and AI-component evaluation from evidence (read-only; the Engine Control Room)
+  { id: "engines", label: "Sentinel", hash: "#/engines", short: "Sentinel" },
+  // private chat with Claude, Grok and GPT (draft 0049)
+  { id: "council", label: "Council", hash: "#/council", short: "Council" },
+  { id: "control", label: "Engine room", hash: "#/control", short: "Engine", hidden: true },
+  { id: "home", label: "Research Home", hash: "#/home", short: "Home", hidden: true },
+  { id: "projects", label: "Projects", hash: "#/projects", short: "Projects", hidden: true },
+  { id: "repository", label: "Repository", hash: "#/repository", short: "Repo", hidden: true },
+  { id: "hypotheses", label: "Hypotheses", hash: "#/hypotheses", short: "Hypo", hidden: true },
+  { id: "evidence", label: "Evidence", hash: "#/evidence", short: "Evidence", hidden: true },
+  { id: "activity", label: "Activity", hash: "#/activity", short: "Activity", hidden: true },
+  { id: "investigations", label: "Investigations", hash: "#/investigations", short: "Tiers", hidden: true },
 ];
