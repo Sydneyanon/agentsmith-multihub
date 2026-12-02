@@ -1,7 +1,7 @@
 import { Pool } from "pg";
 import { buildPoolConfig, stderrWarning } from "./db-config.js";
 import { assessConnectedRole, readOnlyMembershipsFromEnv } from "./db-roles.js";
-import { attachPoolErrorHandler, directRefusedStepKeys, runIntakeWorker } from "./worker-runtime.js";
+import { attachPoolErrorHandler, directAllowedStepKeys, directRefusedStepKeys, runIntakeWorker } from "./worker-runtime.js";
 import { approvalGatePolicy, directResearchPolicy } from "./worker.js";
 import { requireApprovalGate } from "./approvals/require-gate.js";
 import { workerApplicationName } from "./engine-status.js";
@@ -14,9 +14,11 @@ import { workerSettings } from "./worker-settings.js";
  *   delete, truncate, own or create anything stops the worker with exit code 78 and nothing is claimed.
  * - RUNTIME_ROLE_READONLY_MEMBERSHIPS=reader: tolerate that provider membership only after proving it read-only.
  * - WORKER_ONLY_RUN_ID=<uuid>: claim steps of this run only. WORKER_EXIT_WHEN_RUN_DONE=true: exit once that run is finished.
- * Gate 1 of 0034 (R4): this worker cannot verify the owner's approval signatures, so under NODE_ENV=production it never claims a step of a
- * repository_research run nor any research step of any run (DIRECT_WORKER_REFUSED_STEP_KEYS in worker-runtime.ts; the option-D remote
- * worker executes those), and when WORKER_ONLY_RUN_ID names such a run, or a run with such a step, it refuses to start: exit 79 (the same code as the remote worker's refused approval). Exit codes: 1 stopped on an
+ * Gate 1 of 0034 (R4; round 3: an allow-list, and fail closed): this worker cannot verify the owner's approval signatures. Unless
+ * NODE_ENV is exactly "development" or "test" (an unset NODE_ENV counts as production), it claims and executes ONLY the steps of
+ * DIRECT_WORKER_PRODUCTION_ALLOWED_STEP_KEYS (worker-runtime.ts: no outbound request, no analysis), never a step of a repository_research
+ * run nor any research step; the option-D remote worker executes those. When WORKER_ONLY_RUN_ID names a repository_research run, or a
+ * run holding any step outside the allow-list, it refuses to start: exit 79 (the remote worker's refused-approval code). Exit codes: 1 stopped on an
  * error; 66 the scoped run does not exist; 78 role not least-privilege or the approval gate (0034) missing; 79 as above.
  */
 /** Runs this worker. Importing the module has no side effects; worker-main.ts chooses and calls it (no dynamic import). */
@@ -51,7 +53,10 @@ export async function runDbWorker(): Promise<void> {
       // re-review NEW-1: keyed on the run's STEPS as well as its type (the owner role can relabel a run's workflow_type)
       const refused = directRefusedStepKeys(process.env);
       const researchSteps = refused.length ? (await pool.query<{ n: number }>("SELECT count(*)::int AS n FROM workflow_steps WHERE workflow_run_id = $1 AND step_key = ANY($2::text[])", [s.onlyRunId, [...refused]])).rows[0]!.n : 0;
-      if (directResearchPolicy(process.env) === "refuse" && (run.workflow_type === "repository_research" || researchSteps > 0)) {
+      // round 3 NEW-3: and any step that is not on the production allow-list (a step that could fetch or analyse)
+      const allowed = directAllowedStepKeys(process.env);
+      const notAllowed = allowed ? (await pool.query<{ n: number }>("SELECT count(*)::int AS n FROM workflow_steps WHERE workflow_run_id = $1 AND NOT (step_key = ANY($2::text[]))", [s.onlyRunId, [...allowed]])).rows[0]!.n : 0;
+      if (directResearchPolicy(process.env) === "refuse" && (run.workflow_type === "repository_research" || researchSteps > 0 || notAllowed > 0)) {
         log("fatal", "direct_worker_research_refused", { run: s.onlyRunId, reason: "in production a repository_research run is executed only by the remote worker, which verifies the owner's signed approval" });
         process.exitCode = 79; throw new Error("refusing to start: the direct worker does not execute repository_research runs in production");
       }
