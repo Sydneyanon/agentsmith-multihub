@@ -132,7 +132,7 @@ The integration points are recorded in `unified-research-workflow.md` section 7.
 - No automatic bounty submissions. No bypassing access restrictions or rate limits.
 - No unapproved paid services or model spending (model calls only through the budget gateway).
 - No production migration, deployment or worker activation, and no PR merge, without explicit owner approval.
-- The existing Hunt service and its configuration are preserved. **No Vercel.**
+- **Hunt is out of scope (owner decision 2026-12-02):** the separate Hunt pipeline is not revived, integrated or investigated, and is not part of the future architecture. Its repository is not deleted without the owner's explicit confirmation. **No Vercel.**
 - Credentials are never requested, printed or stored by the agent; the bearer token stays in the owner's custody.
 
 ## 3. Phase-by-phase status (verified 2026-11-26)
@@ -232,7 +232,7 @@ Unifying them is proposed as **T-149** and is the recommended next task. Pending
 | First live acquisition (5.2) | live shape check, a chosen small public repository, owner approval | same; owner decision on target and optional `GITHUB_TOKEN` |
 | Immunefi adapter | an owner-approved access method: written permission (T-022), or the manual-import route (T-032/T-132) | Immunefi's Terms forbid automated access; endpoint undocumented; **owner/Immunefi** |
 | Earlier scout's source code | read access to the Hunt engine source (T-130) | not in any repository I can see; **owner** |
-| Single owner of discovery | decision on the Hunt engine versus MultiHub 5.0 (T-138) | two systems with overlapping scouts; **owner** |
+| Single owner of discovery | **decided 2026-12-02: MultiHub 5.0** (T-138 closed; Hunt out of scope) | — |
 | Code4rena / Sherlock / Cantina / HackenProof platform adapters | official terms and interfaces read and recorded | docs hosts unreachable from sandbox; HackenProof terms are an unreadable PDF |
 | Unified opportunity model | design, then a migration | owner approval for any migration; design not written |
 | URL intake extraction | opportunity model, fetch policy, pasted-text fallback | not authorised; model design |
@@ -253,7 +253,7 @@ Unifying them is proposed as **T-149** and is the recommended next task. Pending
 |---|---|---|
 | S1 | A compromised runtime database role can forge a "human" event and enable discovery sources. **The approval mechanism is not tamper-proof**; "human" means the holder of the single bearer token. | Open; needs a separate role/function (T-061), depends on S2. |
 | S2 | R1: production runs as the schema-owner role; least-privilege role on Fly Managed Postgres unverified. | Open (T-060). |
-| S4 | The Hunt engine (outside this repository) may already poll Immunefi's JSON hourly; no second poller is to be added, and the owner decides whether to pause it and which system owns discovery. | Open (T-138). |
+| S4 | The Hunt engine (outside this repository) may already poll Immunefi's JSON hourly; no second poller is to be added, and the owner decides whether to pause it and which system owns discovery. | **Closed 2026-12-02:** MultiHub owns discovery; Hunt is out of scope and not investigated further. |
 | S3 | No production source, worker or polling is activated until S1, S2, the Fly billing restriction and the Immunefi access decision are resolved by the owner. | Standing rule. |
 
 ## 6. Sequencing: what can start now and what must wait (2026-11-26)
