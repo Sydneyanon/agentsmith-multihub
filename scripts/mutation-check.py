@@ -14,10 +14,12 @@ def run():
         r = subprocess.run(spec["command"] + " 2>&1", shell=True, capture_output=True, text=True, timeout=600)
     except subprocess.TimeoutExpired:
         return -2, -2
-    t = re.search(r"Tests\s+(?:(\d+) failed \| )?(\d+) passed", r.stdout)
+    # vitest's summary, e.g. "Tests  6 failed | 184 passed | 5 skipped (195)": the parenthesised number is every test that LOADED. A test
+    # skipped because a hook failed still loaded, so it counts towards the total (comparing failed + passed alone scored such a run as
+    # "not loaded" and hid a kill).
+    t = re.search(r"Tests\s+(?:(\d+) failed \| )?(?:\d+ passed)?[^(\n]*\((\d+)\)", r.stdout)
     if not t: return -1, -1
-    failed = int(t.group(1) or 0)
-    return failed, int(t.group(2)) + failed
+    return int(t.group(1) or 0), int(t.group(2))
 
 f0, base = run()
 if f0 != 0 or base < 1: sys.exit(f"baseline not green ({f0} failing, {base} tests)")
