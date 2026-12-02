@@ -2,7 +2,7 @@
 
 **Result: PASS.** The whole production path of the first investigation ran end to end, offline, on a throwaway database, with the real
 compiled entry points under `NODE_ENV=production`. Every safety check it asserts held (15 of 15). One defect was found, in the hub's
-Operations view, and fixed with a test. Production was not touched: no `fly` command, no production database, no secret.
+Operations view, and fixed with a test (plus one timing-flaky test, already flaky on main, given a longer timeout). Production was not touched: no `fly` command, no production database, no secret.
 
 - Script: `scripts/first-investigation-rehearsal.ts` (not in CI). Run: `npm run build`, then
   `REHEARSAL_ADMIN_DATABASE_URL=postgres://<role>:<pw>@127.0.0.1:5433/postgres npx tsx scripts/first-investigation-rehearsal.ts`
@@ -146,5 +146,20 @@ process, in direct mode, as `scripts/local-research-demo.ts --weirdness` does):
   `agentsmith-solidity-parser`) agreeing on the same code, but the dossier deliberately does not count it (draft identity, experimental),
   so it is NOT independent corroboration in this system today. This side run is not part of the rehearsal's result.
 
-## Verification
-See "Verify" below (filled in after `npm run verify` on the final commit).
+## Verify
+`npm run verify` on clean commit `427e749` against the disposable 5433 cluster (`TEST_DATABASE_URL` set only for that command; npm
+forced offline with `npm_config_offline=true`; Docker build not attempted):
+
+| suite | result | files | tests passed / skipped / failed |
+|---|---|---|---|
+| lockfile (`npm ci --dry-run`) | PASS | | |
+| typecheck | PASS | | |
+| unit tests | PASS | 127 passed, 1 skipped | 1645 / 22 / 0 |
+| build | PASS | | |
+| integration (real Postgres) | PASS | 71 passed, 1 skipped | 608 / 6 / 0 |
+| integration as the restricted runtime role | PASS | 71 passed, 1 skipped | 608 / 6 / 0 |
+
+The first verify (on `fc4166f`) failed one restricted-role test with a timeout:
+`evaluator-independence-draft.integration.test.ts`, "applies on top of 0016 + T-144 …", which ran past vitest's 5 s default. It failed
+the same way on `main` (`bd139a0`) in a separate worktree, so it was there before this branch, and it takes 3–3.6 s when run alone. `427e749` gives
+that one test a 60 s timeout. Its assertions are unchanged.
