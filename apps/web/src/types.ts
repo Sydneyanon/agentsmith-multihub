@@ -250,3 +250,32 @@ export interface RunCoordination {
   investigations: CoordInvestigations; dependencies: CoordDependencies;
   states: { rules: Record<string, string>; values: Record<string, string>; components: Array<{ id: string; label: string; labels: Record<string, CoordStateLabel> }> };
 }
+
+/** GET /v1/engine/evaluation (Engine Control Room; engine-evaluation/1). */
+export type EvalLabel = "PROVEN" | "ESTIMATE" | "INSUFFICIENT" | "NOT MEASURABLE";
+export type EvalBand = "excellent" | "good" | "needs_improvement" | "poor" | "no_verdict" | "no_threshold" | "not_measured" | "not_applicable";
+export interface EvalMeasurement {
+  id: string; component: string; metric: string; set: { id: string; description: string; kind: string };
+  numerator: number; denominator: number; clusters: number | null; exposure: string; exposure_evidence: string; basis: string;
+  engine_version: string; recorded_on: string; source: { path: string; sha256: string; pointer: string }; note: string | null;
+  value: number; interval95: { lower: number; upper: number }; one_sided95: { lower: number; upper: number };
+  sufficiency: { sufficient: boolean; missing: string[] }; label: EvalLabel; band: EvalBand; band_reason: string; progress: number | null;
+}
+export interface EvalMetricDef { id: string; label: string; definition: string; direction: "up" | "down"; kinds: string[] | string; gate: "zero" | "one_if_deterministic" | null; gateSource: string | null }
+export interface EvalComponent {
+  component: { id: string; name: string; kinds: string[]; deterministic: boolean; identities: string[]; stepKeys: string[]; integration: string; status: string; evidence: string };
+  metrics: Array<{ metric: string; applicable: boolean; status: "not_applicable" | "not_measured" | "measured"; measurements: EvalMeasurement[] }>;
+  measured: number;
+  activity_in_this_database: Array<{ step_key: string; status: string; steps: number; last_at: string | null }> | null;
+}
+export interface EvalQuestion { id: string; question: string; answerable: boolean; answer: string; reasons: string[]; needs: string }
+export interface EvalMachine { id: string; name: string; state: string; detail?: string; source: string; build?: { commit: string | null; image: string | null; built_at: string | null };
+  last_run?: { started_at: string; finished_at: string | null; status: string; trigger: string; started_by: string } | null;
+  last_24h?: { runs: number; succeeded: number; by_watchdog: number } | null; connected_sessions?: number | null }
+export interface EngineEvaluation {
+  version: string; generated_at: string; read_only: true; thresholds_source: string;
+  registry: { version: string; measurements: number; sources: string[]; generator: string };
+  metrics: EvalMetricDef[]; components: EvalComponent[];
+  comparisons: Array<{ metric: string; set: string; set_description: string; rows: EvalMeasurement[] }>;
+  questions: EvalQuestion[]; machines: EvalMachine[];
+}

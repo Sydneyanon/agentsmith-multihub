@@ -72,6 +72,8 @@ export function stageStates(p: ProjectRecordCounts): Array<StageSlot & { state: 
 
 export const NAV: Array<{ id: string; label: string; hash: string; later?: string; short?: string; /** not in the phone tab bar (a development view; reachable from the sidebar and links) */ desktopOnly?: boolean }> = [
   { id: "control", label: "Control Room", hash: "#/control", short: "Control" },
+  // Engine Control Room: engine and AI-component evaluation from evidence (read-only); on phones it is reached from the Control Room
+  { id: "engines", label: "Engine Evaluation", hash: "#/engines", short: "Engines", desktopOnly: true },
   { id: "home", label: "Research Home", hash: "#/home", short: "Home" },
   { id: "projects", label: "Projects", hash: "#/projects", short: "Projects" },
   { id: "repository", label: "Repository", hash: "#/repository", short: "Repo" },
