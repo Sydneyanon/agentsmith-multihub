@@ -81,7 +81,7 @@ table pins one for a mapped repository (`repository_monitors.last_head_commit` e
 a pin. The commit is therefore read from GitHub and pinned at approval:
 
 1. From the P1 row: `repository`, `default_branch`, `repository_github_id`.
-2. Read the branch head: `GET https://api.github.com/repos/<repository>/commits/<default_branch>` (public, read-only). Check that the
+2. Read the branch head: `GET https://api.github.com/repos/<repository>/commits/<default_branch>` (public, read-only). Tool: `node dist/apps/api/src/approvals/pin-commit-main.js --repository <owner/name> --repository-id <mapping id>` does steps 2–3 and refuses on an id mismatch, an archived repository or a malformed commit (`apps/api/src/approvals/pin-commit.ts`). Check that the
    returned repository id equals `repository_github_id` (guards against a rename or transfer) and that the repository is not archived.
 3. Record in the proposal: full 40-hex `sha`, `https://github.com/<repository>`, the branch, the UTC retrieval time, the source
    ("GitHub REST commits endpoint, branch head"), and the programme's in-scope paths with their evidence URL.
