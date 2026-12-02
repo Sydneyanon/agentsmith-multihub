@@ -23,6 +23,7 @@ export const WORKER_PROFILE_EXCLUDED: Readonly<Record<string, readonly string[]>
   research_target_proposals: ["INSERT", "UPDATE"],
   research_target_decisions: ["INSERT", "UPDATE"],
   research_run_approvals: ["INSERT", "UPDATE"],
+  research_approval_signatures: ["INSERT", "UPDATE"],
 };
 export type GrantsProfile = "runtime" | "worker";
 export function grantsProfile(v: string | undefined): GrantsProfile {

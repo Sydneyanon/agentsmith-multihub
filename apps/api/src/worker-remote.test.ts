@@ -6,7 +6,7 @@ import { remoteStepKeys, remoteWorkerSettings } from "./worker-remote.js";
 import { parseWorkerToken, redactWorkerTokens } from "./worker-tokens.js";
 
 const TOKEN = `wct1_${"0123456789abcdef".repeat(2)}_${"Zz-_".repeat(10)}abc`;
-const ok = { WORKER_STORE: "api", WORKER_API_URL: "http://agentsmith-api.internal:8081", WORKER_API_TOKEN_FILE: "/run/secrets/worker-token" };
+const ok = { WORKER_STORE: "api", WORKER_API_URL: "http://agentsmith-api.internal:8081", WORKER_API_TOKEN_FILE: "/run/secrets/worker-token", WORKER_ALLOW_UNSIGNED_APPROVALS: "true" }; // gate 1 is tested in approvals/signed.test.ts
 /** D6: the token comes from a file (or stdin); these fakes stand in for the filesystem */
 const files = (content: Record<string, string>) => { const removed: string[] = []; return { removed, io: { readFile: (p: string) => { if (!(p in content)) throw Object.assign(new Error("nope"), { code: "ENOENT" }); return content[p]!; }, unlink: (p: string) => { removed.push(p); } } }; };
 const fromFile = (env: Record<string, string | undefined>, token = `${TOKEN}\n`) => remoteWorkerSettings(env, files({ "/run/secrets/worker-token": token }).io);
@@ -188,7 +188,7 @@ describe("review M7 (structural check): what the APEX shadow step may call throu
   it("no operation that writes a hypothesis, an evidence span or an evaluation is open to the apex_shadow step", () => {
     const open = Object.entries(OPERATIONS).filter(([, op]) => op.stepKeys === "any" || op.stepKeys.includes("apex_shadow")).map(([k]) => k).sort();
     // reads, lease bookkeeping, its own report, and `complete`, whose apex_shadow output is derived by the API from that report only
-    expect(open).toEqual(["claim", "complete", "fail", "heartbeat", "report_apex_shadow", "report_progress", "sealed_snapshot", "shared_protocol_model", "snapshot_sources"]);
+    expect(open).toEqual(["claim", "complete", "fail", "heartbeat", "report_apex_shadow", "report_progress", "run_signature", "sealed_snapshot", "shared_protocol_model", "snapshot_sources"]);
     for (const w of ["create_hypothesis", "create_evidence_span", "record_evaluation"]) expect(open, w).not.toContain(w);
   });
 });

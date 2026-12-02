@@ -43,7 +43,7 @@ const GH_TOKEN = "github_pat_" + "11ABCDEFG0" + "y".repeat(72); // the API's own
 const OPERATOR = randomBytes(36).toString("base64url");
 const corpus = join(REPO_ROOT, "eval", "dev", "contracts");
 const devFiles = () => readdirSync(corpus).sort().map((f) => ({ path: `contracts/${f}`, content: readFileSync(join(corpus, f), "utf8") }));
-const SWITCHES = { STRUCTURAL_ANALYSIS_ENABLED: "true" };
+const SWITCHES = { STRUCTURAL_ANALYSIS_ENABLED: "true", WORKER_ALLOW_UNSIGNED_APPROVALS: "true" }; // unsigned approvals: this suite tests the pipeline (gate 1: signed-approvals.integration.test.ts)
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const secretOf = (token: string) => token.slice("wct1_".length + 33);
 /**

@@ -34,7 +34,7 @@ const OPERATOR = randomBytes(36).toString("base64url");
 const corpus = join(REPO_ROOT, "eval", "dev", "contracts");
 const devFiles = () => readdirSync(corpus).sort().map((f) => ({ path: `contracts/${f}`, content: readFileSync(join(corpus, f), "utf8") }));
 const field = (value: unknown) => ({ value, source: "sherlock", authority: 10, observedAt: "2026-11-27T00:00:00Z", conflicts: [] });
-const SWITCHES = { STRUCTURAL_ANALYSIS_ENABLED: "true" };
+const SWITCHES = { STRUCTURAL_ANALYSIS_ENABLED: "true", WORKER_ALLOW_UNSIGNED_APPROVALS: "true" }; // unsigned approvals: this suite tests the pipeline (gate 1: signed-approvals.integration.test.ts)
 const PROTECTED = ["bounty_programs", "bounty_repository_mappings", "bounty_research_links", "bounty_sources", "bounty_opportunities", "bounty_scores", "ai_budget_reservations", "budget_policies", "approvals", "ai_model_prices", "discovery_sources", "programs"];
 
 const freePort = () => new Promise<number>((resolve, reject) => { const s = createServer(); s.once("error", reject); s.listen(0, "127.0.0.1", () => { const p = (s.address() as { port: number }).port; s.close(() => resolve(p)); }); });
@@ -336,7 +336,7 @@ describe.skipIf(skipIntegration)("option D: the worker reaches the database only
     await expect(owner().query("DELETE FROM worker_capability_tokens WHERE id = $1", [t.tokenId])).rejects.toThrow(/never deleted/);
     const dir = mkdtempSync(join(tmpdir(), "remote-child-")); const spec = join(dir, "fixture.json");
     writeFileSync(spec, JSON.stringify({ owner: "acme", repo: "refusals", files: [{ path: "README.md", content: "x\n" }] }));
-    const child = start("apps/api/src/integration/remote-worker-child.ts", { WORKER_STORE: "api", WORKER_API_URL: base, WORKER_API_TOKEN_FILE: tokenFile(t.token), REMOTE_CHILD_FIXTURE: spec, NODE_ENV: "test" });
+    const child = start("apps/api/src/integration/remote-worker-child.ts", { WORKER_STORE: "api", WORKER_API_URL: base, WORKER_API_TOKEN_FILE: tokenFile(t.token), REMOTE_CHILD_FIXTURE: spec, NODE_ENV: "test", WORKER_ALLOW_UNSIGNED_APPROVALS: "true" });
     expect(await child.code, child.out()).toBe(77); expect(child.out()).toContain('"stop":"token_rejected"'); expect(child.out()).not.toContain(secretOf(t.token));
     rmSync(dir, { recursive: true, force: true });
     expect((await owner().query("SELECT status, attempt FROM workflow_steps WHERE id = $1", [run.stepId])).rows[0]).toEqual({ status: "queued", attempt: 0 });
@@ -379,7 +379,9 @@ describe.skipIf(skipIntegration)("option D: the worker reaches the database only
       "heartbeat", "hypothesis_span_ids", "put_blob", "record_evaluation", "report_apex_shadow", "report_progress", "seal_snapshot", "sealed_snapshot", "slither_hypothesis_ids", "slither_scan_outcome", "snapshot_solidity_files",
       "snapshot_sources", "specialist_hypotheses_of_run", "specialist_hypothesis_id", "verify_snapshot",
       // C1/C3 reads: the stored shared protocol model, the resolver's configuration files, the dependency manifest and sources
-      "dependency_context", "dependency_solidity_files", "shared_protocol_model", "snapshot_config_files"].sort());
+      "dependency_context", "dependency_solidity_files", "shared_protocol_model", "snapshot_config_files",
+      // gate 1 of 0034: the run's owner signature, read-only (the worker verifies it with its own key)
+      "run_signature"].sort());
     for (const name of Object.keys(OPERATIONS)) expect(name).not.toMatch(/update|delete|drop|truncate|query|sql|exec|bounty|budget|approval|price|source_|review|withdraw/);
     // the server's own SQL: the only UPDATE is the token's last-use time; no DELETE or TRUNCATE at all
     const src = readFileSync(join(REPO_ROOT, "apps/api/src/worker-api.ts"), "utf8");
