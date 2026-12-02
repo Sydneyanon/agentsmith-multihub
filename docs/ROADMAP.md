@@ -132,8 +132,59 @@ The integration points are recorded in `unified-research-workflow.md` section 7.
 - No automatic bounty submissions. No bypassing access restrictions or rate limits.
 - No unapproved paid services or model spending (model calls only through the budget gateway).
 - No production migration, deployment or worker activation, and no PR merge, without explicit owner approval.
-- The existing Hunt service and its configuration are preserved. **No Vercel.**
+- **Hunt is out of scope (owner decision 2026-12-02):** the separate Hunt pipeline is not revived, integrated or investigated, and is not part of the future architecture. Its repository is not deleted without the owner's explicit confirmation. **No Vercel.**
 - Credentials are never requested, printed or stored by the agent; the bearer token stays in the owner's custody.
+
+## 3★. Current status (2026-12-02): operational recovery
+**What this section is.** The phase programme above is unchanged. This records where each phase stands **operationally**, using six
+levels that are not interchangeable: **built** (code exists) → **tested** (passes local unit/integration tests on disposable databases)
+→ **integrated** (works end to end with the stages it feeds, in development) → **deployed** (running in production) → **operational**
+(doing its job on real data, on schedule) → **independently proven** (its results confirmed by someone or something other than itself).
+The older table below (2026-11-26) is kept as history.
+
+**The next major milestone is the first controlled investigation:** one real opportunity travels from discovery, through acquisition
+and the engines, to an evidence-backed dossier visible on the hub. Progress is measured by that, not by components built.
+
+| Phase / capability | Highest level reached | Evidence | What blocks the next level |
+|---|---|---|---|
+| **Bounty collection (5.0)**: collector, opportunities, eligibility, ranking; the GitHub-organisation adapter is separate and still unverified (row below) | **operational** (partly) | Hourly collector; 568 programmes, 375 officially confirmed, 169 eligible (2026-12-02); public feed fresh | Collector machine still on the previous image (Fly host capacity refusals); Cantina/Immunefi blocked by policy; enrichment, bridge and monitor not scheduled |
+| **Research state (5.1)** | **deployed** (schema), unused | Migrations 0007, 0015, 0016 applied | 0034 (run approval gate): **built and tested on `feat/promote-0034`, not applied**; approval integrity (signed approvals) in progress; **M3 human-review and outcome API not built** |
+| **Acquisition and sealed snapshots (5.2)** | **integrated** (development) | Real-repository acquisition in development; 65/65 acquisition mutants killed (2026-12-02) | No production run; P1 (target) waits on the owner running the read-only query; P4 (pinned commit approval) defined, not executed |
+| **5.3–5.7 Engines and dossiers** | **integrated** (development) | Structural analysis, specialists, validators, dossier builder tested end to end on disposable databases | No production run; no worker deployed |
+| **5.8 Benchmarks** | **tested** | Frozen corpora unchanged | Not part of the first investigation |
+| **Live Engine Control Room / hub** | **deployed**; discovery **operational** | `/hub/`, `/bounties/`, `/public/bounties.json` serving | No research run exists to show; outcomes need M3 |
+
+**Releases (kept separate):**
+- **API: deployed 2026-12-02.** Commit `f578e93`, image `registry.fly.io/agentsmith-hub@sha256:49a030c1205e9943abdd24d8838391763a151720be195df75a4553c263f44918`
+  (Docker-less plan-filtered build; config digest `558e7880…` identical to the tested candidate; smoke 41/41). Machine `2870320f99dd68`
+  healthy; `/health/*`, `/hub/`, `/bounties/`, `/public/bounties.json` 200; `/v1/*` 401 without a token; other hosts 421. No migration,
+  configuration or secret change. Rollback image: `sha256:7fca9726…` (commit `5c12ebe`).
+- **Collector: restored on a replacement machine (2026-12-02).** Incident: from 07:44 to 09:44 UTC the original machine
+  `8747e47a1501d8` could not start (Fly host memory: "governor policy blocked start: hard gate failed: mem_overcommit_exceeded"); no
+  collection ran after 06:46. Same-machine fixes were refused (approved image 5 times; 256 MB once). Owner-approved recovery: clone
+  `8ed972ea15d178` (`bounty-collector-2`, region syd, same command, `hourly` schedule, `DATABASE_CONNECT_TIMEOUT_MS=30000`, 512 MB) landed
+  on a host with memory. Evidence: real collection at 10:21 (Sherlock 41 and community board 388 fetched; last-success times advanced
+  from 06:45 to 10:21); updated to the release image `sha256:49a030c1…` and ran cleanly (10:24, manual; 11:20, **scheduled**, exit 0,
+  all sources not yet due). The original machine is kept, untouched, as rollback until a scheduled run on the new image has fetched;
+  then it is retired. HackenProof's last success is still 06:45 (its cadence has not come due yet). Resilience proposal:
+  `docs/collector-resilience-proposal.md` (not approved).
+- The release is **not complete** until both are verified.
+
+**Work in flight:** docs PR #22 (Hunt out of scope, first-investigation plan, verification record); `tooling/mutation-spec-refresh`
+(four stale mutation patterns, runner counts every loaded test); `feat/promote-0034` (0034 promoted, harness, upgrade-path test,
+worker-endpoint auth-failure and quota tests; not merged, not applied); `feat/signed-approvals` (owner-signed approvals verified by the
+credential-less worker). **Independent review, round 1:** two HIGH bypasses in the dependency stage (unverified second snapshot read;
+API-served `.gitmodules`), fixed and confirmed. **Round 2:** one HIGH (the direct-database worker's production refusal keyed on a
+run label the owner role controls) and one LOW (dependency files for Slither unchecked); fixes in progress. Gate 1 is **not met**.
+
+**Next, in order (Stage 1 → 3 of the recovery):**
+1. Finish the collector deployment; keep discovery operating.
+2. Complete research-run governance: 0034 + signed approvals tested and reviewed; gates 1–4 of `docs/approvals-0034-activation-gates.md`;
+   then separate owner approvals to apply 0034 and enable the private worker endpoint.
+3. P1 (owner runs the read-only query) → P4 (pinned commit, owner-signed approval) → one attended run → snapshot, dossier, hub.
+4. Then M3 (`docs/execution-plan.md`): human review and outcome recording. **0034 is not M3**: 0034 decides whether a run may execute;
+   M3 records what a human concluded afterwards. Both are needed.
+5. Only then: scheduled enrichment, bridge and monitor; more than one concurrent investigation.
 
 ## 3. Phase-by-phase status (verified 2026-11-26)
 Status vocabulary: **Implemented and verified** / **Implemented but unverified** / **Designed but not implemented** / **Blocked** / **Awaiting approval** / **Future work**.
@@ -232,7 +283,7 @@ Unifying them is proposed as **T-149** and is the recommended next task. Pending
 | First live acquisition (5.2) | live shape check, a chosen small public repository, owner approval | same; owner decision on target and optional `GITHUB_TOKEN` |
 | Immunefi adapter | an owner-approved access method: written permission (T-022), or the manual-import route (T-032/T-132) | Immunefi's Terms forbid automated access; endpoint undocumented; **owner/Immunefi** |
 | Earlier scout's source code | read access to the Hunt engine source (T-130) | not in any repository I can see; **owner** |
-| Single owner of discovery | decision on the Hunt engine versus MultiHub 5.0 (T-138) | two systems with overlapping scouts; **owner** |
+| Single owner of discovery | **decided 2026-12-02: MultiHub 5.0** (T-138 closed; Hunt out of scope) | — |
 | Code4rena / Sherlock / Cantina / HackenProof platform adapters | official terms and interfaces read and recorded | docs hosts unreachable from sandbox; HackenProof terms are an unreadable PDF |
 | Unified opportunity model | design, then a migration | owner approval for any migration; design not written |
 | URL intake extraction | opportunity model, fetch policy, pasted-text fallback | not authorised; model design |
@@ -253,7 +304,7 @@ Unifying them is proposed as **T-149** and is the recommended next task. Pending
 |---|---|---|
 | S1 | A compromised runtime database role can forge a "human" event and enable discovery sources. **The approval mechanism is not tamper-proof**; "human" means the holder of the single bearer token. | Open; needs a separate role/function (T-061), depends on S2. |
 | S2 | R1: production runs as the schema-owner role; least-privilege role on Fly Managed Postgres unverified. | Open (T-060). |
-| S4 | The Hunt engine (outside this repository) may already poll Immunefi's JSON hourly; no second poller is to be added, and the owner decides whether to pause it and which system owns discovery. | Open (T-138). |
+| S4 | The Hunt engine (outside this repository) may already poll Immunefi's JSON hourly; no second poller is to be added, and the owner decides whether to pause it and which system owns discovery. | **Closed 2026-12-02:** MultiHub owns discovery; Hunt is out of scope and not investigated further. |
 | S3 | No production source, worker or polling is activated until S1, S2, the Fly billing restriction and the Immunefi access decision are resolved by the owner. | Standing rule. |
 
 ## 6. Sequencing: what can start now and what must wait (2026-11-26)

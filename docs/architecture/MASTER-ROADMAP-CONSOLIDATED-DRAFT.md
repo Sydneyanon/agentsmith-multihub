@@ -9,6 +9,12 @@
 > Status vocabulary (as required): COMPLETE · PARTIALLY COMPLETE · IN PROGRESS · BLOCKED · PAUSED · AWAITING APPROVAL · NOT STARTED ·
 > UNVERIFIED. "dev" = development-only (disposable DBs, draft migrations, sandbox); production state is separate and, where carried from
 > prior records without re-probing, marked UNVERIFIED.
+>
+> **Owner decision, 2026-12-02: Hunt is out of scope.** The separate Hunt pipeline (`sydneyanon.github.io/hunt`, repository
+> `Sydneyanon/hunt`, the `huntd` engine) is not part of the active programme or the future architecture: it is not revived, integrated or
+> investigated further. AgentSmith MultiHub is the single owner of discovery and research, and its own hub (`/hub/` Operations view and
+> `/public/bounties.json`) is the only dashboard this programme measures against. The Hunt repository is **not** deleted: that would need
+> the owner's explicit confirmation. The existing AgentSmith collector keeps running unchanged.
 
 ## A. The master structure (what sits above what)
 
@@ -46,21 +52,20 @@ system today is **Built + Tested(dev)**; **nothing is Integrated into one operat
 
 **The ultimate objective is a working, continuously-moving bug-bounty research operation — not the number of components built.** Evidence
 (full detail in `MASTER-ROADMAP-OPERATIONAL-RECOVERY-AUDIT.md`) shows the operation is **half-flowing**: discovery runs (hourly collector,
-391 programmes, 12 eligible, dashboard serving) but the **research/hunt half has never run in production — 0 research runs, 0 snapshots, 0
+568 programmes, 375 officially confirmed, 169 eligible on release `5c12ebe`, verified 2026-12-02; dashboard serving) but the **research/hunt half has never run in production — 0 research runs, 0 snapshots, 0
 findings; no worker exists (A7 R1 grants blocked on Fly; A8 unapproved); bridge/enrichment/monitor are declared but not scheduled.** The
-external control-room page `sydneyanon.github.io/hunt` loads but its live data is unverifiable from here and is **not** backed by production
-hunts (its "GATES G0–G6" are the USX *experiment's* dev gates). **This is the "too much disconnected development, not enough operation"
+separate Hunt page is out of scope (owner decision 2026-12-02, above). **This is the "too much disconnected development, not enough operation"
 problem, now a named priority.**
 
 **Operational Recovery is NOT a new roadmap.** It is the drive to make the **existing Phase 5.x pipeline actually operate**: Phase 5.0
 (discovery) → 5.2 (acquisition) → 5.3/5.4/5.5/5.6 (engines) → 5.7 (dossier) → 5.1/5.8 (outcomes/learning), end-to-end, in production. It is
 owner-gated and nothing in it is started.
 
-**The one clear flow (target):** Scout → rank/eligibility → hunt orchestration → research engines → human review/evidence → live dashboard.
+**The one clear flow (target):** Scout → rank/eligibility → bridge (run creation) → research engines → human review/evidence → live dashboard.
 The operational audit §1.5 confirms this chain is **wired in code**; the breaks are deployment/activation, not missing connections.
 
 **OR recovery sequence (owner-refined: map first, safety checkpoint, machines last; see operational audit §3.4; all AWAITING APPROVAL):**
-1. Confirm current production state **and the external Hunt dashboard's actual data source**.
+1. Confirm current production state and the dashboard's data source. **Done 2026-12-02** (collector healthy; hub feed fresh).
 2. **Safety checkpoint:** review the single-run worker's permissions, data access, network restrictions and side effects
    (`WORKER_ONLY_RUN_ID` is a scope limit, not an approval/safety system; draft 0034 approval gate is not in production; R1 role blocked on Fly).
 3. Present **one** proposed test target and its exact execution boundaries for approval.
@@ -68,8 +73,8 @@ The operational audit §1.5 confirms this chain is **wired in code**; the breaks
 5. Verify the snapshot, dossier and dashboard record.
 6. Only after that succeeds, consider recurring scheduling.
 
-**Not live until proven:** `sydneyanon.github.io/hunt` is not yet proven connected to the AgentSmith hub; the overall operation must not be
-called live until that link is established and a real run appears on it.
+**Not live until proven:** the operation is not called live until one real run appears in the hub's Operations view with its snapshot and
+dossier.
 
 **Measure of progress (owner-set):** one real, controlled investigation travels from discovery, through the engines, to an evidence-backed
 result visible on the dashboard. That — not the number of components built — is the first meaningful proof the system is flowing.
@@ -123,7 +128,8 @@ Production facts carried from 2026‑11‑26, **not re-probed (UNVERIFIED)**.
 | MD | Multi-domain research | NOT STARTED (committed, planning only) | `multi-domain-research.md` |
 
 **Permanent safety boundaries (ROADMAP §G, unchanged):** no active testing without verified scope; no auto-submissions; no unapproved spend;
-no production migration/deploy/worker-activation/merge without owner approval; preserve the Hunt service; no Vercel; credentials stay with
+no production migration/deploy/worker-activation/merge without owner approval; Hunt is out of scope and its repository is not deleted
+without explicit owner confirmation; no Vercel; credentials stay with
 the owner.
 
 ## C. Supporting series B — `execution-plan.md` M1–M11 (foundation execution sequence)
@@ -205,8 +211,7 @@ Option B isolation + G‑SEAL (**PAUSED**); sealed-set S1/S2 authoring (**PAUSED
 (**POSTPONED**, `⏸`); 5.5‑APEX implementation, Weirdness definition, MD, learning/Sentinel (**POSTPONED/committed**). None is deleted here.
 
 ## H. What needs owner approval before work can begin
-0. **Operational Recovery (first priority, §A★):** each step separately — (1) a read-only current-state check incl. the Hunt dashboard's data
-   source; (2) acceptance of the single-run worker safety review; (3) approval of one specific test target and its boundaries; (4) the one
+0. **Operational Recovery (first priority, §A★):** each step separately — (1) a read-only current-state check (done 2026-12-02); (2) acceptance of the single-run worker safety review; (3) approval of one specific test target and its boundaries; (4) the one
    controlled run; later (6) any recurring scheduling.
 1. Confirm the master structure (A): Phase 5.x canonical; B/C/D supporting.
 2. **G‑D4** → I3b (series‑C M5 live recipe validation in the sandbox).

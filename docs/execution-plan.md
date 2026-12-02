@@ -21,6 +21,11 @@ evidence below and by sealed-corpus measurements.
 | Priority Engine | Fixtures and synthetic replay only; diagnosis recorded | 4 |
 | Human review, outcomes, learning | Not operational | 1–3 |
 
+> **2026-12-02 (operational recovery):** M3 is still not started. Migration 0034 (the per-run human-approval gate, built and tested on
+> `feat/promote-0034`, not applied) is **not** M3: it controls whether a research run may execute, while M3 records human review and
+> outcomes afterwards. The first controlled investigation (`docs/ROADMAP.md` §3★) needs 0034 and signed approvals; recording its outcome
+> needs M3.
+
 ## 2. Milestones in dependency order, with acceptance criteria
 
 | # | Milestone | Depends on | Gate | Accepted when (evidence) |

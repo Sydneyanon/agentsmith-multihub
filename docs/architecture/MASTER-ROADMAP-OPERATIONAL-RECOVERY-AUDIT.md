@@ -14,23 +14,15 @@
 
 There are **two different dashboards/systems**, and they must not be conflated:
 
-| | **AgentSmith MultiHub** (this repo) | **`sydneyanon.github.io/hunt`** ("Bounty Hunt Control Room") |
-|---|---|---|
-| Where | `hub.agentsmithdesk.xyz` (Fly), served by this repo's API | A **GitHub Pages static site**, **not produced by this repo** (no gh‑pages/publish config anywhere in the tree) |
-| What this audit can verify | Yes — code, fleet, migrations, and the recorded deploy logs are in-repo | **Limited** — it loads (HTTP 200, title "Bounty Hunt Control Room"), but its data is filled by JavaScript at runtime; its data source, values and freshness are **UNVERIFIABLE from here** (raw fetch = 403 via proxy; headless browser = `ERR_TUNNEL_CONNECTION_FAILED`; the text fetch shows only empty section labels) |
-| Sections observed on the live page | — | "SCOUT SEARCH / SCANNING", "LAST SWEEP / NEXT SWEEP", "NEWEST FOUND / NEXT IN LINE", "RECENT EVENTS (AEDT)", "**HUNT PROGRESS · GATES G0–G6**", "CONTEST BOARD · LIVE COUNTDOWNS" — **no values visible in the static fetch**, no "last updated" text |
+**Owner decision, 2026-12-02: Hunt is out of scope.** The separate Hunt pipeline (`sydneyanon.github.io/hunt`, repository
+`Sydneyanon/hunt`, the `huntd` engine) is not part of the active programme or the future architecture: it is not revived, integrated or
+investigated further. AgentSmith MultiHub is the single owner of discovery and research, and its own hub (`/hub/` Operations view and
+`/public/bounties.json`) is the only dashboard this programme measures against. The Hunt repository is **not** deleted: that would need
+the owner's explicit confirmation. The existing AgentSmith collector keeps running unchanged.
 
-Two consequences:
-1. The dashboard's section names (**Scout, sweeps, GATES G0–G6**) are this programme's vocabulary, but the page is **external** and its
-   feed is not in this repo. "firstwin / critical tracks / slots" from the brief likewise **do not exist in this repo** (only a generic
-   worker concurrency class `worker-api.ts:Slots` and `decisions.ts slots:1`). They appear to belong to the dashboard/Hunt layer, which is
-   outside what this audit can reach. This is consistent with `ROADMAP.md §H`: the earlier **Hunt engine (`huntd`) is a separate system
-   whose source is not available here.**
-2. **Per your own rule ("do not trust a dashboard status label on its own"),** the label is settled by the backend: **AgentSmith's
-   research/hunt pipeline has never run in production** (evidence below). So any "hunt in progress" or "GATES G0–G6 advancing" on that page
-   is **not** backed by live production research activity in this repo. The **G0–G6 gates are the USX *experiment's* dev gates**
-   (G0/G‑ISO/G1 passed in development; G‑SEAL paused) — not production hunt gates. This is exactly the "disconnected development vs
-   operational activity" you flagged.
+*Correction:* an earlier version of this section said the Hunt page's "GATES G0–G6" were the USX experiment's dev gates. That was
+wrong: they are the Hunt pipeline's own gates (its `status.json`: quick-win, family sweep, mutation score, fork run, coverage, independent
+judge, chaining check). Its last update was 23–26 Nov 2026, and it never read this hub. It is now out of scope.
 
 ## 1. Component status table (Built · Running · Last successful run · Current result · Blocker · Evidence)
 
@@ -54,7 +46,6 @@ Running/last-run are **as recorded 2026‑11‑28** unless stated; **UNVERIFIED 
 | **Research engines** (structural, Slither, validators, dossier, APEX, Weirdness) | ✔ (dev) | ✘ **none invoked in prod** | dev/sandbox only | No engine has run in a production hunt | no production run exists | `operational-recovery` §2; `roadmap-reconciliation` |
 | **AI adjudication / budget gateway** | ✔ | ✘ | — | not needed for the deterministic first runs | no production model adapter | `operational-recovery` §2 |
 | **Findings / outcomes / reports** | ✔ schema | ✘ | — | **0 findings, 0 dossiers, 0 outcomes in prod** | no run; no human-review/outcome API (B‑M3) | `operational-recovery` §5 |
-| **Live dashboard `sydneyanon.github.io/hunt`** | external | loads (200) | — | data not visible to this audit | external system; JS-rendered; feed not in repo | §0 above |
 
 ## 1.5 System connection map — how the pieces actually connect (from code, read-only)
 
@@ -86,7 +77,6 @@ EVIDENCE/REVIEW   ResearchStore: snapshots, spans, hypotheses, evaluations, doss
                                       │
 DASHBOARD         Hub /public/bounties.json + TV page ◄─ bounty_opportunities (opportunities only) [RUNNING]
                   Hub Operations view (panel 6)        ◄─ research runs (none exist ⇒ empty)        [RUNNING, empty]
-                  External sydneyanon.github.io/hunt   ◄─ data source UNVERIFIED (separate static site)
 ```
 
 **What this tells us (matches your instruction to map connections first):**
@@ -94,38 +84,30 @@ DASHBOARD         Hub /public/bounties.json + TV page ◄─ bounty_opportunitie
   second scanning pipeline"). It simply **isn't being run** (the `bounty-bridge` machine is declared-not-scheduled; and it promotes nothing
   until a source is enabled + a programme is officially confirmed — now satisfied: 12 eligible).
 - **run → worker → engines** is wired, but **no worker machine exists**, so queued runs would sit unclaimed.
-- The **hub's own dashboard** reads the same database the pipeline writes (opportunities now; runs when they exist). The **external
-  `sydneyanon.github.io/hunt` page's link to this database is the key unknown** — it is a separate static site and may not be reading the
-  hub at all. **"Establishing exactly how the systems connect" ultimately requires confirming what feeds that page** (owner knowledge or a
-  live check).
+- The **hub's own dashboard** reads the same database the pipeline writes (opportunities now; runs when they exist). This hub is the
+  only dashboard in scope (the separate Hunt page is out of scope, §0).
 - **Controls are incomplete (correction).** `WORKER_ONLY_RUN_ID` / `onlyRunId` restricts a worker to **one run** — a useful *scope*
   limit, but **not by itself an approval or safety system**: it does not record who approved the run, does not by itself restrict the
   worker's database privileges, network reach or side effects, and does not replace the per-run human-approval gate (draft **0034**, **not
   in production**). Before any production test, the worker's permissions, data access, network restrictions and side effects must be
   reviewed explicitly (recovery step 2, §3.4).
-- **The operation must not be called "live" yet.** The external `sydneyanon.github.io/hunt` dashboard is **not proven connected** to the
-  AgentSmith hub. Until that link is established (recovery step 1) and a real run is visible on it, the overall operation is **not live**,
-  whatever any page displays.
+- **The operation must not be called "live" yet.** Until a real run is visible in the hub's Operations view with its snapshot
+  and dossier, the overall operation is **not live**.
 
 ## 2. Answers to your seven audit areas
 
-1. **Live dashboard.** The **hub** dashboard (`/hub/`, `/public/bounties.json`) served 200 on 11‑28 (UNVERIFIED today). The **external**
-   `sydneyanon.github.io/hunt` loads (200) but its data/freshness is **UNVERIFIABLE from here**; it shows section labels (Scout, sweeps,
-   GATES G0–G6) with no values in the static fetch and **no "last updated" text**. Whether it reflects real state cannot be confirmed from
-   here, and the backend shows no production hunts to reflect.
-2. **Automatic discovery.** The **collector runs hourly** (recorded 11‑28). Sources: community board ✔, Sherlock ✔ (41), **HackenProof ✔
-   enabled but failing (`blocked_timeout`)**, Cantina/Immunefi ✘ blocked by policy. "Last successful run" **today = UNVERIFIED** (needs a
-   live probe / the dashboard's real timestamp).
-3. **Queue and prioritisation.** Opportunities **do** enter (391 programmes, 12 eligible) and **are** ranked (`rank.ts`, `decisions.ts`
+1. **Live dashboard.** The **hub** dashboard (`/hub/`, `/public/bounties.json`) serves 200 and is fresh (verified 2026‑12‑02: feed
+   generated within minutes, last successful collection Sherlock 06:45:59Z). The separate Hunt page is out of scope (§0).
+2. **Automatic discovery.** The **collector runs hourly** (recorded 11‑28). Sources: community board ✔, Sherlock ✔ (41), HackenProof ✔ (334;
+   the 11‑27 timeout has cleared), Cantina/Immunefi ✘ blocked by policy. Verified 2026‑12‑02: runs at 05:44 and 06:44 exited 0.
+3. **Queue and prioritisation.** Opportunities **do** enter (568 programmes, 375 officially confirmed, 169 eligible; 2026‑12‑02) and **are** ranked (`rank.ts`, `decisions.ts`
    policy v1). But **orchestration does not start investigations**: the **bridge is declared, not scheduled**, and there is **no worker**.
    Eligible opportunities therefore wait indefinitely — not by mis-ranking, but because nothing downstream consumes the queue.
 4. **Active hunts — audited individually.** **There are none.** `operational-recovery.md §5` records **research runs started/completed =
    0/0, snapshots sealed = 0, hypotheses = 0** (11‑27), and `activation-record` confirms **"No research run exists in production"**
-   (11‑28). No production worker has existed since, so this remains 0 (UNVERIFIED-live, but no mechanism exists to have changed it). Any
-   "hunting" status on the external dashboard is therefore **not backed by a production hunt in this repo** (likely the USX experiment's
-   dev gate state, or the separate Hunt layer).
+   (11‑28). No production worker has existed since, so this remains 0 (UNVERIFIED-live, but no mechanism exists to have changed it). 
 5. **Hunt capacity.** No stalled hunts occupy slots **because no hunt has ever started**. The declared worker (`research-worker`, concurrency
-   intended at **1** for the first run) was never created. "firstwin / critical tracks" are **not in this repo**. What prevents the next
+   intended at **1** for the first run) was never created. What prevents the next
    hunt starting: **the worker machine + the A7 R1 least-privilege-role blocker on Fly + the A8 first-run approval.**
 6. **Research engines.** In production: **none are invoked** (no run). In dev/sandbox: structural (frozen `88031fc`), Slither, execution
    validators, dossier, Foundry templates, and — new — the M3 compile profile consumption (forge/Slither/`compileTarget`) and I3a recipe
@@ -140,9 +122,7 @@ DASHBOARD         Hub /public/bounties.json + TV page ◄─ bounty_opportunitie
 ### 3.1 Actual current operational state
 **The discovery half of the operation flows; the research/hunt half has never run in production.** Opportunities are collected hourly,
 verified (Sherlock), ranked, and shown on the hub dashboard. **But no opportunity has ever been investigated in production: 0 research
-runs, 0 snapshots, 0 findings.** The external `sydneyanon.github.io/hunt` page loads but its live data can't be verified here and isn't
-backed by production hunts. **Net: a working discovery feed, an idle research engine, and a control-room page whose "hunt" content is not
-currently backed by real production activity.**
+runs, 0 snapshots, 0 findings.** **Net: a working discovery feed and an idle research engine.**
 
 ### 3.2 Every stalled or non-functioning part
 - **Research worker** — never started (the core stall). Blocked by: no machine; A7 R1 grants refused by Fly Managed Postgres; A8 unapproved.
@@ -150,7 +130,6 @@ currently backed by real production activity.**
 - **HackenProof adapter** — failing (`blocked_timeout`).
 - **Live GitHub API acquisition path** — never run live (only the clone path, once, in dev).
 - **Outcome / human-review recording** — not implemented (B‑M3), so even a successful hunt couldn't be recorded or reported.
-- **External dashboard feed** — unverifiable; appears decoupled from production hunt data.
 
 ### 3.3 Exact reasons the live operation is not flowing
 1. **No production research worker** (machine never created; A7 least-privilege blocker on Fly; A8 first-run not approved) → the pipeline
@@ -169,11 +148,11 @@ sequence below adds a **safety checkpoint** before any production test. **All st
 
 | # | Action | Output / gate |
 |---|---|---|
-| **1** | **Confirm current production state and the external Hunt dashboard's actual data source** (no changes): collector last successful run and freshness; whether `sydneyanon.github.io/hunt` reads the hub (`/public/bounties.json` or other) or a separate/stale source. | A verified end-to-end map with no UNVERIFIED hops. Until the dashboard link is proven, the operation is **not called live**. |
+| **1** | **Confirm current production state and the dashboard's data source** (no changes). **Done 2026‑12‑02:** collector healthy; hub feed fresh; the hub is the dashboard (the Hunt page is out of scope). | A verified map with no UNVERIFIED hops. |
 | **2** | **Safety checkpoint — review the single-run worker before it touches production:** its database privileges (the R1 least-privilege role is **blocked on Fly**: "MPG system roles cannot be modified", `a7-worker-grants.md`), what data it can read/write, its network reach (acquisition needs GitHub; analysis is offline in the sandbox), and every side effect (rows written, blobs stored, runs/steps created, anything external). Note: `WORKER_ONLY_RUN_ID` is a scope limit, not an approval system; draft 0034 (per-run approval gate) is not in production. | A written worker safety review with the residual risks stated, for owner decision. |
 | **3** | **Present ONE proposed test target and its exact execution boundaries for approval:** the eligible opportunity + repository + commit, the run's steps (acquire → structural analysis → dossier), the worker scope/role/limits, `$0` deterministic path, nothing submitted, stop conditions and rollback. | Owner approves or rejects the specific target and boundaries. |
 | **4** | **Run one controlled investigation — only after explicit approval.** One run, one scoped worker, exits when done. **Not** autonomous hunting; **not** submission; no extra spend. | One completed run. |
-| **5** | **Verify the result end-to-end:** the sealed commit-pinned snapshot, the evidence-verified dossier, and the **dashboard record** (hub run view; and the external Hunt page if step 1 showed it is connected). | Evidence that the chain worked, or a precise failure report. |
+| **5** | **Verify the result end-to-end:** the sealed commit-pinned snapshot, the evidence-verified dossier, and the **dashboard record** (the hub's Operations run view). | Evidence that the chain worked, or a precise failure report. |
 | **6** | **Only after that succeeds, consider recurring scheduling** (bridge hourly, enrich/monitor daily) — each as its own approval. | — |
 
 **Follow-on work (each separately approved, after the test):** fix the HackenProof adapter timeout; build the outcome/human-review API

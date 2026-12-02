@@ -10,7 +10,7 @@
   {
    "name": "script leaves PUBLIC able to execute functions (evict_research_blob reachable)",
    "file": "scripts/apply-runtime-grants.ts",
-   "old": "    await client.query(`REVOKE ALL ON ALL FUNCTIONS IN SCHEMA ${schema} FROM PUBLIC`);\n",
+   "old": "    for (const f of appFns.rows) await client.query(`REVOKE ALL ON FUNCTION ${f.sig} FROM PUBLIC`);\n",
    "new": ""
   },
   {
