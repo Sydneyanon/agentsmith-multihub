@@ -36,7 +36,13 @@ export interface Measurement {
   k10_exercise_met: boolean | null;
 }
 
-export interface Registry { version: string; measurements: Measurement[] }
+/** A measurement split by a recorded key (class, rule, or stated confidence), each part with its own numerator and denominator. */
+export interface Breakdown {
+  id: string; kind: "per_class" | "by_rule" | "calibration"; component: string; set: EvalSet; engine_version: string; exposure: Exposure;
+  items: Array<{ key: string; numerator: number; denominator: number }>;
+  source: { path: string; sha256: string; pointer: string }; note: string;
+}
+export interface Registry { version: string; measurements: Measurement[]; breakdowns: Breakdown[] }
 
 const SETS: Record<string, EvalSet> = {
   heldout: { id: "heldout", description: "Corpus 1: synthetic, AI-authored single-function contracts (frozen)", kind: "synthetic_heldout" },
@@ -159,7 +165,35 @@ export function buildRegistry(root: string): Registry {
   }
 
   out.sort((a, b) => a.id.localeCompare(b.id));
-  return { version: REGISTRY_VERSION, measurements: out };
+  return { version: REGISTRY_VERSION, measurements: out, breakdowns: buildBreakdowns(root, versions) };
+}
+
+const CLASS_ORDER = ["tx-origin", "access-control", "unchecked-call", "reentrancy", "delegatecall", "initializer", "selfdestruct"];
+function buildBreakdowns(root: string, versions: Map<string, string>): Breakdown[] {
+  const out: Breakdown[] = [];
+  for (const [component, path] of [["structural", "eval/results/heldout4-run1-candidate3-structural.json"], ["baseline", "eval/results/heldout4-run1-baseline.json"]] as const) {
+    const f = read(root, path); const pc = f.json!.score.perClass as Record<string, J>;
+    out.push({ id: `${component}:per_class:heldout4`, kind: "per_class", component, set: SETS.heldout4!, engine_version: versions.get(path) ?? String(f.json!.score.name),
+      exposure: component === "structural" ? "blind" : "not_recorded",
+      items: [...CLASS_ORDER.filter((k) => pc[k]), ...Object.keys(pc).filter((k) => !CLASS_ORDER.includes(k)).sort()].map((k) => ({ key: k, numerator: int(pc[k]!.tp, `${path} ${k}.tp`), denominator: int(pc[k]!.tp, `${path} ${k}.tp`) + int(pc[k]!.fn, `${path} ${k}.fn`) })),
+      source: { path, sha256: f.sha256, pointer: "score.perClass.<class>.tp / (tp + fn)" }, note: "recall per claimed class on the sealed synthetic corpus; per-class samples are small (4 to 11)" });
+  }
+  {
+    const path = "docs/research-runs/weirdness-v0/scorecard.json"; const f = read(root, path);
+    const byRule = f.json!.H2_smartbugs.weirdness_by_rule as Record<string, J>;
+    out.push({ id: "weirdness:by_rule:smartbugs-h2", kind: "by_rule", component: "weirdness", set: SETS["smartbugs-h2"]!, engine_version: `weirdness-rules@0 (preregistered ${String(f.json!.preregistration).slice(0, 7)})`, exposure: "blind",
+      items: Object.keys(byRule).sort().map((k) => ({ key: k, numerator: int(byRule[k]!.on_target, `${k}.on_target`), denominator: int(byRule[k]!.questions, `${k}.questions`) })),
+      source: { path, sha256: f.sha256, pointer: "H2_smartbugs.weirdness_by_rule.<rule>.on_target / .questions" }, note: "questions on target, per rule" });
+    // calibration: the strength Weirdness gave each question against whether any check supported it (crytic set; seen, not blind)
+    const qs = f.json!.crytic.weirdness_questions as J[];
+    const held = (q: J) => q.supportsCross === true || q.supportsSame === true || q.reproduced === "supports";
+    out.push({ id: "weirdness:calibration:crytic", kind: "calibration", component: "weirdness", set: { id: "crytic", description: "crytic/not-so-smart-contracts @020dbdb (public examples)", kind: "public_labelled" },
+      engine_version: "weirdness-rules@0", exposure: "seen",
+      items: ["low", "medium", "high"].map((k) => { const of = qs.filter((q) => q.strength === k); return { key: k, numerator: of.filter(held).length, denominator: of.length }; }),
+      source: { path, sha256: f.sha256, pointer: "crytic.weirdness_questions[].strength vs supportsCross | supportsSame | reproduced = supports" },
+      note: "stated strength against support by any check; support is not adjudicated correctness" });
+  }
+  return out;
 }
 
 export function renderRegistryModule(r: Registry): string {

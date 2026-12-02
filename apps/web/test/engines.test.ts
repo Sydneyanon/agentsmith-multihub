@@ -55,8 +55,14 @@ describe("Engine Evaluation view", () => {
   it("overview: questions, machines, every component, and no overall score", () => {
     const el = renderEngineOverview(E); const text = el.textContent!;
     expect(text).toContain("Which individual engine is currently best?"); expect(text).toContain("No verdict yet");
-    for (const s of ["Running", "Last run succeeded", "Not activated", "Not built", "Structural analyzer", "Grok", "Not operational as an engine"]) expect(text).toContain(s);
-    expect(text).toContain("There is no overall score");
+    for (const s of ["Running", "Last run succeeded", "Not activated", "Not built", "STRUCTURAL ANALYZER", "GROK"]) expect(text).toContain(s);
+    // a failed gate is never a "best result"
+    expect(el.querySelector(".sn-lines .good")!.textContent).not.toContain("gate failed");
+    expect(el.querySelector(".sn-lines .weak")!.textContent).toContain("False alarms on safe controls 1/41 (gate failed)");
+    // the Grok tab says it is not an engine
+    (el.querySelector('.sn-tabs button[data-id="grok"]') as HTMLElement).click();
+    expect(el.textContent).toContain("Not operational as an engine");
+    expect(text).toContain("no overall score");
     expect(text).not.toMatch(/overall score:\s*\d/i);
     expect(summaryLine(E)).toBe("3 measurements from 2 records; 0 sufficient for a verdict; 1 gate failure.");
   });

@@ -45,4 +45,15 @@ describe("engine evidence registry", () => {
     expect([apex.numerator, apex.denominator]).toEqual([2, 15]);
     expect(REGISTRY.measurements.some((m) => m.component === "grok" || m.component === "combined" || m.component === "claude")).toBe(false);
   });
+
+  it("breakdowns: per class, per rule and calibration, each recomputed from its record with its hash", () => {
+    const by = (id: string) => REGISTRY.breakdowns.find((b) => b.id === id)!;
+    const raw = JSON.parse(readFileSync(join(root, "eval/results/heldout4-run1-candidate3-structural.json"), "utf8")).score.perClass;
+    for (const it of by("structural:per_class:heldout4").items) expect([it.numerator, it.denominator]).toEqual([raw[it.key].tp, raw[it.key].tp + raw[it.key].fn]);
+    expect(by("baseline:per_class:heldout4").items.map((i) => i.key)).toEqual(by("structural:per_class:heldout4").items.map((i) => i.key));
+    expect(by("weirdness:by_rule:smartbugs-h2").items.find((i) => i.key === "W4")).toEqual({ key: "W4", numerator: 5, denominator: 6 });
+    const cal = by("weirdness:calibration:crytic");
+    expect(cal.items.map((i) => i.key)).toEqual(["low", "medium", "high"]); expect(cal.items.reduce((n, i) => n + i.denominator, 0)).toBe(27);
+    for (const b of REGISTRY.breakdowns) expect(b.source.sha256).toBe(createHash("sha256").update(readFileSync(join(root, b.source.path), "utf8")).digest("hex"));
+  });
 });

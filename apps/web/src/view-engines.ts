@@ -3,7 +3,7 @@ import { badge, chip, empty, kv, loadInto, mono, panel } from "./components.js";
 import { exactTime, plural, relativeTime, shortHash } from "./format.js";
 import { link } from "./router.js";
 import type { Ctx } from "./ctx.js";
-import type { EngineEvaluation, EvalComponent, EvalMachine, EvalMeasurement, EvalMetricDef } from "./types.js";
+import type { EngineEvaluation, EvalBreakdown, EvalComponent, EvalMachine, EvalMeasurement, EvalMetricDef } from "./types.js";
 import { type Word, word } from "./vocab.js";
 
 /**
@@ -177,15 +177,109 @@ export function summaryLine(e: EngineEvaluation): string {
   return `${plural(all.length, "measurement")} from ${plural(e.registry.sources.length, "record")}; ${sufficient} sufficient for a verdict; ${plural(gateFailures, "gate failure")}.`;
 }
 
-export function renderEngineOverview(e: EngineEvaluation): HTMLElement {
-  return h("div", { class: "eval" },
-    h("p", { class: "callout" }, "Read-only. Engine values come from committed evaluation records (each with its file, pointer and hash); machine state comes from this database. There is no overall score. Sentinel (I8) is not built, and this page supervises, recalibrates and promotes nothing."),
-    h("p", { class: "eval-summary" }, summaryLine(e), " ", h("span", { class: "muted small" }, `Generated ${exactTime(e.generated_at)}.`)),
-    questionsPanel(e),
-    panel("Machines", [h("div", { class: "eval-grid" }, ...e.machines.map(machineCard))]),
-    panel("Engines and AI components", [h("div", { class: "eval-grid" }, ...e.components.map(componentCard))]),
-    comparisonPanel(e),
-    definitionsPanel(e));
+// ---------------- Sentinel: engine cards, calibration, class comparison ----------------
+const NS = "http://www.w3.org/2000/svg";
+const sv = (tag: string, attrs: Record<string, string | number>, ...kids: Array<SVGElement | string>) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); for (const k of kids) e.append(k); return e; };
+const svt = (x: number, y: number, text: string, attrs: Record<string, string | number> = {}) => sv("text", { x, y, "font-size": 9, fill: "#7484bb", "text-anchor": "middle", ...attrs }, text);
+
+/** The most recent measurement of each applicable metric, for the card (every measurement stays on the history page). */
+export function headline(c: EvalComponent): EvalMeasurement[] { return c.metrics.filter((r) => r.status === "measured").map((r) => r.measurements[0]!); }
+
+/** Best and worst results: the engine's own parts (classes or rules) sorted by value; no threshold decides what is good. */
+export function bestWorst(e: EngineEvaluation, id: string, defs: EvalMetricDef[]): { best: string[]; worst: string[] } {
+  const parts = (e.breakdowns ?? []).filter((b) => b.component === id && b.kind !== "calibration").flatMap((b) => b.items.filter((i) => i.denominator > 0).map((i) => ({ label: `${i.key} ${i.numerator}/${i.denominator}`, v: i.numerator / i.denominator, fail: false })));
+  const list = parts.length ? parts : headline(e.components.find((c) => c.component.id === id)!).map((m) => {
+    const d = defs.find((x) => x.id === m.metric); const good = d?.direction === "down" ? 1 - m.value : m.value;
+    return { label: `${d?.label ?? m.metric} ${m.numerator}/${m.denominator}${m.band === "poor" ? " (gate failed)" : ""}`, v: good, fail: m.band === "poor" }; });
+  // a failed gate is never a best result, and is always listed first among the worst
+  const sorted = [...list].sort((x, y) => Number(x.fail) - Number(y.fail) || y.v - x.v);
+  const n = Math.min(3, Math.ceil(sorted.length / 2));
+  const best = sorted.filter((x) => !x.fail).slice(0, n);
+  const worst = [...sorted.filter((x) => x.fail), ...sorted.filter((x) => !x.fail).reverse()].filter((x) => !best.includes(x)).slice(0, Math.max(n, sorted.filter((x) => x.fail).length));
+  return { best: best.map((x) => x.label), worst: worst.map((x) => x.label) };
+}
+
+function metricBar(m: EvalMeasurement, d: EvalMetricDef | undefined): HTMLElement {
+  const pctv = m.value * 100; const fail = m.band === "poor";
+  const colour = fail ? "var(--red)" : d?.direction === "down" ? "var(--amber)" : "var(--accent)";
+  return h("div", { class: `sn-m${m.label === "INSUFFICIENT" ? " ins" : ""}${fail ? " fail" : ""}` },
+    h("span", { class: "lbl" }, d?.label ?? m.metric, " ", h("small", {}, d?.direction === "down" ? "↓" : "↑")),
+    h("span", { class: "val" }, `${pctv.toFixed(pctv > 0 && pctv < 10 ? 1 : 0)}%`, h("small", {}, fail ? " · GATE FAILED" : m.label === "INSUFFICIENT" ? " · INSUFFICIENT" : ` · ${m.label}`)),
+    h("span", { class: "bar" }, h("i", { style: `width:${Math.max(pctv, .8)}%;background:${colour}` })),
+    h("span", { class: "n" }, `${m.numerator} / ${m.denominator} · ${m.set.id} · ${m.exposure.replace("_", " ")}`));
+}
+
+export function engineCard(e: EngineEvaluation, c: EvalComponent): HTMLElement {
+  const heads = headline(c); const notMeasured = c.metrics.filter((r) => r.status === "not_measured").map((r) => e.metrics.find((d) => d.id === r.metric)?.label ?? r.metric);
+  const bw = bestWorst(e, c.component.id, e.metrics);
+  return h("div", { class: "sn-card" },
+    h("div", { class: "sn-top" }, h("div", {}, h("div", { class: "sn-name" }, c.component.name.toUpperCase()), h("div", { class: "sn-ver" }, heads[0]?.engine_version ?? c.component.identities.join(" · "))),
+      h("div", {}, badge(word(INTEGRATION, c.component.integration)), c.component.deterministic ? chip("deterministic", "cyan") : null)),
+    h("p", { class: "small muted" }, c.component.status),
+    h("div", { class: "sn-cols" },
+      h("div", {}, h("h3", {}, "CONFIGURATION"), h("dl", { class: "sn-dl" }, ...(c.component.config ?? []).flatMap(([k, v]) => [h("dt", {}, k), h("dd", {}, v)]))),
+      h("div", {}, h("h3", {}, "EFFECTIVENESS"), heads.length ? h("div", {}, ...heads.map((m) => metricBar(m, e.metrics.find((d) => d.id === m.metric))))
+        : h("p", { class: "muted small" }, c.component.integration === "not_an_engine" ? "Not operational as an engine." : "No committed record measures this engine yet."),
+        notMeasured.length ? h("p", { class: "muted small" }, `Not measured: ${notMeasured.join(", ")}.`) : null)),
+    h("div", { class: "sn-lines" },
+      h("div", { class: "good" }, h("span", {}, "BEST RESULTS"), h("span", {}, bw.best.length ? bw.best.join(" · ") : "—")),
+      h("div", { class: "weak" }, h("span", {}, "WORST RESULTS"), h("span", {}, bw.worst.length ? bw.worst.join(" · ") : "—")),
+      h("div", { class: "next" }, h("span", {}, "IMPROVE NEXT"), h("span", {}, c.component.improve ?? "—"))),
+    h("p", { class: "sn-src" }, `sources: ${[...new Set(heads.map((m) => m.source.path))].join(" · ") || c.component.evidence} · `, h("a", { href: `#/engines/${c.component.id}` }, "history ▸")));
+}
+
+export function calibrationChart(e: EngineEvaluation): SVGElement {
+  const svg = sv("svg", { viewBox: "0 0 400 250", role: "img", "aria-label": "Calibration by stated confidence" });
+  const X0 = 34, Y0 = 18, H = 160, W = 356;
+  for (const v of [0, 25, 50, 75, 100]) { const y = Y0 + H - H * v / 100; svg.append(sv("line", { x1: X0, x2: X0 + W, y1: y, y2: y, stroke: "#1e2a5c" }), svt(X0 - 6, y + 3, `${v}%`, { "text-anchor": "end", "font-size": 8 })); }
+  const cal = (e.breakdowns ?? []).filter((b) => b.kind === "calibration");
+  const groups = [...cal.map((b) => ({ name: (e.components.find((c) => c.component.id === b.component)?.component.name ?? b.component).toUpperCase(), b })),
+    ...["structural", "slither", "claude"].filter((id) => !cal.some((b) => b.component === id)).map((id) => ({ name: (e.components.find((c) => c.component.id === id)?.component.name ?? id).split(" ")[0]!.toUpperCase(), b: null as EvalBreakdown | null }))].slice(0, 4);
+  const gw = W / groups.length;
+  groups.forEach((g, gi) => { const gx = X0 + gi * gw; const bw = (gw - 22) / 3;
+    ["LOW", "MED", "HIGH"].forEach((lvl, i) => { const x = gx + 11 + i * bw; const it = g.b?.items[i];
+      const ideal = [25, 50, 80][i]!; svg.append(sv("rect", { x: x + 2, y: Y0 + H - H * ideal / 100, width: bw - 4, height: H * ideal / 100, fill: "rgba(255,255,255,.04)", stroke: "#7484bb", "stroke-dasharray": "3 3", "stroke-width": .8 }));
+      if (it && it.denominator > 0) { const v = it.numerator / it.denominator * 100; const hh = Math.max(2, H * v / 100);
+        svg.append(sv("rect", { x: x + 4, y: Y0 + H - hh, width: bw - 8, height: hh, rx: 2, fill: "#3ad6f0", opacity: .6, class: "sn-gy", style: `animation-delay:${.15 * i}s` }), svt(x + bw / 2, Y0 + H - hh - 5, `${it.numerator}/${it.denominator}`, { fill: "#d6e6ff", "font-size": 8.5 })); }
+      else svg.append(sv("rect", { x: x + 4, y: Y0 + H - 6, width: bw - 8, height: 6, rx: 2, fill: "#1a2459" }));
+      svg.append(svt(x + bw / 2, Y0 + H + 12, lvl, { "font-size": 7.5 })); });
+    const n = g.b ? g.b.items.reduce((a, i) => a + i.denominator, 0) : 0;
+    svg.append(svt(gx + gw / 2, Y0 + H + 28, g.name.slice(0, 14), { fill: g.b ? "#d6e6ff" : "#46538a", "font-size": 8.5 }),
+      svt(gx + gw / 2, Y0 + H + 40, g.b ? `INSUFFICIENT · n=${n}` : "not measurable", { fill: g.b ? "#ffad3a" : "#46538a", "font-size": 7.5 })); });
+  return svg;
+}
+
+export function classChart(e: EngineEvaluation): SVGElement | null {
+  const s = (e.breakdowns ?? []).find((b) => b.kind === "per_class" && b.component === "structural"); const base = (e.breakdowns ?? []).find((b) => b.kind === "per_class" && b.component === "baseline");
+  if (!s) return null;
+  const X0 = 104, W = 250, RH = 36, Y0 = 14; const svg = sv("svg", { viewBox: `0 0 400 ${Y0 + s.items.length * RH + 24}`, role: "img", "aria-label": "Recall by class, structural vs baseline" });
+  for (const v of [0, 50, 100]) { const x = X0 + W * v / 100; svg.append(sv("line", { x1: x, x2: x, y1: Y0 - 4, y2: Y0 + s.items.length * RH, stroke: "#1e2a5c" }), svt(x, Y0 + s.items.length * RH + 12, `${v}%`, { "font-size": 8 })); }
+  s.items.forEach((it, i) => { const y = Y0 + i * RH; svg.append(svt(X0 - 8, y + 15, it.key, { "text-anchor": "end", fill: "#d6e6ff", "font-size": 9.5 }));
+    const b = base?.items.find((x) => x.key === it.key);
+    ([[it, "#3ad6f0", 0], [b, "#9a88ff", 13]] as const).forEach(([v, c, dy], k) => { if (!v || !v.denominator) return; const w = Math.max(2, W * v.numerator / v.denominator);
+      svg.append(sv("rect", { x: X0, y: y + 4 + dy, width: w, height: 10, rx: 3, fill: c, opacity: .8, class: "sn-gx", style: `animation-delay:${.08 * i + .1 * k}s` }),
+        svt(X0 + w + 5, y + 13 + dy, `${v.numerator}/${v.denominator}`, { "text-anchor": "start", fill: c, "font-size": 8.5 })); }); });
+  return svg;
+}
+
+export function renderEngineOverview(e: EngineEvaluation, initial = "structural"): HTMLElement {
+  const shown = e.components;
+  const card = h("div", {}); const tabs = h("div", { class: "sn-tabs", role: "tablist" });
+  const show = (id: string) => { const c = shown.find((x) => x.component.id === id) ?? shown[0]!; card.replaceChildren(engineCard(e, c));
+    for (const b of tabs.children) b.classList.toggle("on", (b as HTMLElement).dataset.id === c.component.id); };
+  for (const c of shown) { const b = h("button", { type: "button", role: "tab", "data-id": c.component.id }, c.component.name.replace(/ \(.*\)$/, "").toUpperCase()); b.addEventListener("click", () => show(c.component.id)); tabs.append(b); }
+  show(initial);
+  const cls = classChart(e); const base = (e.breakdowns ?? []).find((b) => b.kind === "per_class" && b.component === "structural");
+  return h("div", { class: "eval sn" },
+    h("p", { class: "sn-sub" }, `Evidence only · ${summaryLine(e)} · no overall score · greyed = not enough evidence for a verdict`),
+    tabs, card,
+    h("h2", { class: "sn-h" }, "Calibration · does stated confidence match reality?"),
+    h("div", { class: "sn-chart" }, h("p", {}, "For each engine, the share of its findings a check supported, grouped by the confidence the engine gave them. A well-calibrated engine's bars rise from low to high (dashed outline). Only engines that record a confidence next to an outcome can be measured; the rest wait for heldout5."),
+      calibrationChart(e), h("div", { class: "sn-legend" }, h("span", {}, h("i", { style: "background:#3ad6f0" }), "observed: supported by a check"), h("span", {}, h("i", { class: "dash" }), "well calibrated: rises with confidence"), h("span", {}, h("i", { style: "background:#1a2459" }), "not measurable"))),
+    cls ? h("h2", { class: "sn-h" }, `Structural vs baseline · recall by class (${base?.set.id ?? ""})`) : null,
+    cls ? h("div", { class: "sn-chart" }, h("p", {}, `${base?.note ?? ""}. These show strengths and weaknesses, not proven rates.`), cls,
+      h("div", { class: "sn-legend" }, h("span", {}, h("i", { style: "background:#3ad6f0" }), "structural"), h("span", {}, h("i", { style: "background:#9a88ff" }), "baseline prototype"))) : null,
+    h("details", { class: "sn-more" }, h("summary", {}, "The five evaluation questions, machines and metric definitions"), questionsPanel(e), panel("Machines", [h("div", { class: "eval-grid" }, ...e.machines.map(machineCard))]), comparisonPanel(e), definitionsPanel(e)));
 }
 
 export function renderEngineDetail(e: EngineEvaluation, id: string): HTMLElement {

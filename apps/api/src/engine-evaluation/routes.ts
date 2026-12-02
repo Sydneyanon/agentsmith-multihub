@@ -5,6 +5,7 @@ import { WATCHDOG_STARTED_BY } from "../bounties/watchdog.js";
 import { METRICS } from "./catalogue.js";
 import { comparisons, componentViews, questions } from "./evaluate.js";
 import type { Registry } from "./extract.js";
+import { clopperPearson } from "./stats.js";
 import { REGISTRY } from "./registry.generated.js";
 
 /**
@@ -48,6 +49,7 @@ export function registerEngineEvaluationRoutes(app: FastifyInstance, pool: Pool 
       metrics: METRICS,
       components: views.map((v) => ({ ...v, activity_in_this_database: act(v.component.stepKeys) })),
       comparisons: cmp,
+      breakdowns: registry.breakdowns.map((b) => ({ ...b, items: b.items.map((i) => ({ ...i, value: i.denominator ? i.numerator / i.denominator : null, interval95: i.denominator ? clopperPearson(i.numerator, i.denominator) : null })) })),
       questions: qs,
       machines: [
         { id: "api", name: "API", state: dbOk ? "running" : "running_database_unreachable", detail: `serving this page; database ${dbOk ? "reachable" : "not reachable"}`,
