@@ -22,6 +22,9 @@ primary_region = "syd"
   # so robots.txt does not block it, and X posts are read through X's documented oEmbed endpoint. One page per paste, no crawling,
   # no login, honest user agent. Automated collection ALWAYS respects robots.txt, whatever this setting (bounties/import.ts).
   BOUNTY_IMPORT_FETCH_POLICY = "user_initiated"
+  # Collection watchdog (owner-approved 2026-12-02): when no collection run has started for 90 minutes, the API runs one under the
+  # collector's advisory lock (apps/api/src/bounties/watchdog.ts). It never overlaps the scheduled collector and never forces a source.
+  BOUNTY_COLLECTION_WATCHDOG = "true"
   # Secrets are never listed here. Set with `fly secrets set` (names only in docs/hub-production-plan.md):
   #   API_BEARER_TOKEN, DATABASE_URL
 
