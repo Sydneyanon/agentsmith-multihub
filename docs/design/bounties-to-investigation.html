@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bounties to investigation</title>
+<style>
+:root { --bg:#050817; --panel:#0b1238; --cyan:#3ad6f0; --purple:#9a88ff; --orange:#ffad3a; --pink:#ff3f8e; --green:#3be38a; --text:#d6e6ff; --muted:#62719f; --line:#1e2a5c; }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { margin:0; background:var(--bg); color:var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+body { max-width: 820px; margin: 0 auto; padding: 10px 10px 92px; }
+h1 { font-size: 13px; letter-spacing: .14em; color: var(--cyan); margin: 4px 2px 10px; }
+.tabs { display:flex; gap:6px; margin-bottom:8px; }
+.tabs button { flex:1; min-height:44px; border-radius:10px; background:#0d1436; color:var(--muted); border:1px solid var(--line); font:inherit; font-size:11px; letter-spacing:.1em; }
+.tabs button.on { background:var(--cyan); color:var(--bg); font-weight:700; border-color:var(--cyan); }
+.head { display:flex; flex-wrap:wrap; gap:4px 12px; align-items:baseline; font-size:11px; letter-spacing:.1em; padding:2px 2px 8px; }
+.head .rp { color:var(--orange); } .head .tg { color:#ffe0b0; } .head .ph { color:var(--cyan); margin-left:auto; }
+.stage { position:relative; border:1px solid var(--line); border-radius:16px; overflow:hidden; background: radial-gradient(ellipse at 50% 0%, #13205e, #070c27 55%, var(--bg)); }
+.stage::after { content:""; position:absolute; inset:0; pointer-events:none; background: repeating-linear-gradient(0deg, rgba(255,255,255,.022) 0 1px, transparent 1px 3px); }
+.view { display:none; } .view.on { display:block; }
+.counters { display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; margin:8px 0; }
+.counters div { border:1px solid var(--line); border-radius:10px; padding:6px 8px; background:#090f2e; }
+.counters b { display:block; font-size:17px; font-variant-numeric: tabular-nums; } .counters span { font-size:9px; letter-spacing:.12em; color:var(--muted); }
+.c-f b { color:var(--cyan); } .c-l b { color:var(--orange); } .c-s b { color:var(--green); } .c-w b { color:var(--pink); }
+/* live text box */
+.log { border:1px solid var(--line); border-radius:12px; background:#040716; padding:8px 10px; height: 132px; overflow:hidden; font-size:11.5px; line-height:1.55; position:relative; }
+.log::before { content:"LIVE · WHAT IS BEING INVESTIGATED"; display:block; font-size:9px; letter-spacing:.16em; color:var(--muted); margin-bottom:4px; }
+.log .ln { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; animation: in .3s; } @keyframes in { from { opacity:0; transform:translateY(4px); } }
+.log .ln:first-of-type { color:#fff; } .log .ln:first-of-type::after { content:"▋"; color:var(--cyan); animation: blink 1s steps(1) infinite; margin-left:2px; } @keyframes blink { 50% { opacity:0; } }
+.k-n { color:var(--cyan); } .k-l { color:var(--orange); } .k-s { color:var(--green); } .k-w { color:var(--pink); } .k-i { color:#e6c36a; } .k-m { color:var(--muted); }
+/* variation 1: code scan */
+.code-wrap { display:grid; grid-template-columns: 64px 1fr; height: 430px; }
+.mini { border-right:1px solid var(--line); padding:8px 6px; display:flex; flex-direction:column; gap:6px; }
+.mini .f { font-size:8px; color:var(--muted); letter-spacing:.06em; } .mini .f.on { color:var(--cyan); }
+.mini .bars { display:flex; flex-direction:column; gap:1px; } .mini .bars i { display:block; height:2px; background:#1a2559; border-radius:1px; }
+.mini .bars i.ld { background:var(--orange); } .mini .bars i.cur { background:var(--cyan); box-shadow:0 0 6px var(--cyan); }
+.code { position:relative; overflow:hidden; font-size:11.5px; line-height:19px; }
+.code .scroll { position:absolute; left:0; right:0; top:0; will-change: transform; }
+.code .fh { padding:6px 10px 2px; color:var(--cyan); font-size:10px; letter-spacing:.12em; border-top:1px solid var(--line); background:rgba(58,214,240,.05); }
+.code .l { display:grid; grid-template-columns: 30px 1fr auto; padding-right:8px; white-space:pre; transition: background .3s; }
+.code .l .n { color:#33427f; text-align:right; padding-right:8px; } .code .l .t { overflow:hidden; text-overflow:ellipsis; color:#9fb0e0; }
+.code .l.fn { background: rgba(58,214,240,.07); } .code .l.cur { background: rgba(58,214,240,.22); box-shadow: inset 3px 0 0 var(--cyan); }
+.code .l.ld .t { color:#fff; } .code .l.ld { background: rgba(255,173,58,.16); box-shadow: inset 3px 0 0 var(--orange); }
+.code .l.vw { background: rgba(255,63,142,.16); box-shadow: inset 3px 0 0 var(--pink); } .code .l.vs { background: rgba(59,227,138,.12); box-shadow: inset 3px 0 0 var(--green); } .code .l.vi { background: rgba(230,195,106,.13); box-shadow: inset 3px 0 0 #e6c36a; }
+.tag { font-size:9px; padding:0 5px; border-radius:4px; letter-spacing:.06em; align-self:center; }
+.tag.l { background:var(--orange); color:var(--bg); } .tag.s { background:var(--green); color:var(--bg); } .tag.w { background:var(--pink); color:#fff; } .tag.i { background:#e6c36a; color:var(--bg); }
+/* agents strip */
+.agents { border-bottom:1px solid var(--line); padding:8px 8px 6px; display:grid; gap:6px; position:relative; z-index:1; }
+.agents .lane { display:flex; gap:5px; overflow-x:auto; scrollbar-width:none; } .agents .lane::-webkit-scrollbar { display:none; }
+.ag { flex:none; border:1px solid var(--line); border-radius:9px; padding:4px 7px; min-width:84px; background:#090f2e; font-size:9px; letter-spacing:.08em; color:var(--muted); }
+.ag b { display:block; font-size:10px; letter-spacing:.1em; } .ag small { display:block; font-size:8px; margin-top:2px; white-space:nowrap; }
+.ag.run { border-color:var(--cyan); color:var(--text); box-shadow:0 0 12px rgba(58,214,240,.35); animation: agp 1.2s infinite; } .ag.run b { color:var(--cyan); }
+@keyframes agp { 50% { box-shadow:0 0 2px rgba(58,214,240,.2); } }
+.ag.done b { color:var(--green); } .ag.off { opacity:.4; border-style:dashed; }
+.subs { display:flex; flex-wrap:wrap; gap:4px; font-size:8px; letter-spacing:.06em; min-height:16px; }
+.sub { padding:1px 5px; border-radius:5px; border:1px solid var(--line); color:#46538a; } .sub.on { color:var(--bg); background:var(--cyan); border-color:var(--cyan); } .sub.hit { color:var(--text); border-color:#46538a; }
+.who { font-size:9px; color:var(--muted); letter-spacing:.06em; }
+/* svg views */
+svg { display:block; width:100%; height:auto; } text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.dock { position:fixed; left:0; right:0; bottom:0; z-index:9; background:rgba(5,8,23,.94); backdrop-filter: blur(8px); border-top:1px solid var(--line); padding:8px 10px calc(8px + env(safe-area-inset-bottom)); }
+.dock .row { max-width:820px; margin:0 auto; display:flex; gap:8px; align-items:center; }
+.dock button { min-width:44px; min-height:44px; border-radius:12px; background:#0d1436; color:var(--cyan); border:1px solid var(--line); font:inherit; font-size:15px; }
+.tl { position:relative; flex:1; height:44px; cursor:pointer; touch-action:none; }
+.tl .base { position:absolute; left:0; right:0; top:20px; height:4px; border-radius:2px; background:var(--line); }
+.tl .fill { position:absolute; left:0; top:20px; height:4px; border-radius:2px; background:linear-gradient(90deg, var(--cyan), var(--orange), var(--pink), var(--green)); }
+.tl .lbl { position:absolute; top:30px; font-size:8px; color:var(--muted); transform:translateX(-50%); letter-spacing:.08em; } .tl .lbl.on { color:var(--cyan); }
+.note { font-size:10px; color:var(--muted); line-height:1.5; margin:10px 2px; }
+@media (max-width: 480px) { .code { font-size:10px; line-height:17px; } .code-wrap { height: 380px; } }
+@media (prefers-reduced-motion: reduce) { .log .ln, .log .ln:first-of-type::after { animation:none; } }
+
+/* list screen */
+#list-screen h1, #inv-screen h1 { margin: 6px 2px 10px; }
+.add { display:flex; gap:8px; margin-bottom:10px; } .add input { flex:1; min-width:0; min-height:44px; background:#090f2e; color:var(--text); border:1px solid var(--line); border-radius:12px; padding:0 12px; font:inherit; font-size:12px; }
+.add button { min-height:44px; padding:0 16px; border-radius:12px; border:0; background:var(--cyan); color:var(--bg); font:inherit; font-weight:700; letter-spacing:.1em; }
+.now { font-size:11px; letter-spacing:.12em; color:var(--cyan); margin:4px 2px 8px; display:flex; align-items:center; gap:8px; }
+.now i { width:8px; height:8px; border-radius:50%; background:var(--green); box-shadow:0 0 0 0 rgba(59,227,138,.6); animation: pulse 1.6s infinite; } @keyframes pulse { 70% { box-shadow:0 0 0 8px transparent; } }
+.blist { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+.brow { border:1px solid var(--line); border-radius:14px; background:linear-gradient(180deg, #0e1745, #0a1135); padding:10px 12px; display:grid; grid-template-columns: 26px 1fr; gap:4px 10px; cursor:pointer; opacity:0; transform:translateY(6px); animation: rin .45s forwards ease-out; }
+@keyframes rin { to { opacity:1; transform:none; } }
+.brow:active { transform: scale(.99); }
+.brank { grid-row: span 3; color:var(--cyan); font-weight:700; font-size:15px; align-self:center; text-align:center; }
+.bname { font-size:13px; font-weight:700; letter-spacing:.04em; } .bname small { color:var(--cyan); font-weight:500; margin-left:6px; }
+.bbar { height:4px; border-radius:2px; background:#1a2459; overflow:hidden; } .bbar i { display:block; height:100%; background:linear-gradient(90deg, #14708c, var(--cyan)); transform-origin:left; animation: grow .9s ease-out; } @keyframes grow { from { transform:scaleX(0); } }
+.chips { display:flex; flex-wrap:wrap; gap:4px; font-size:9px; letter-spacing:.06em; } .chips span { padding:2px 6px; border-radius:6px; border:1px solid var(--line); color:var(--muted); }
+.chips .ok { color:var(--green); border-color:rgba(59,227,138,.4); } .chips .warn { color:var(--orange); border-color:rgba(255,173,58,.4); } .chips .sig { color:var(--purple); border-color:rgba(154,136,255,.5); } .chips .act { color:var(--bg); background:var(--cyan); border-color:var(--cyan); font-weight:700; }
+.brow.active { border-color:var(--cyan); box-shadow:0 0 0 1px var(--cyan), 0 0 24px rgba(58,214,240,.35); animation: rin .45s forwards ease-out, glow 2s infinite 1s; }
+@keyframes glow { 50% { box-shadow:0 0 0 1px var(--cyan), 0 0 6px rgba(58,214,240,.15); } }
+.live { grid-column: 2; display:grid; grid-template-columns: repeat(4, 1fr); gap:4px; margin-top:4px; }
+.live .ph { font-size:8px; letter-spacing:.1em; text-align:center; padding:3px 0; border-radius:5px; background:#111a48; color:#46538a; position:relative; overflow:hidden; }
+.live .ph.done { color:var(--bg); background:var(--green); } .live .ph.run { color:var(--bg); background:var(--cyan); }
+.live .ph.run::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg, transparent, rgba(255,255,255,.5), transparent); animation: sweep 1.2s infinite; } @keyframes sweep { from { transform:translateX(-100%); } to { transform:translateX(100%); } }
+.ltxt { grid-column: 2; font-size:10px; color:#bfe9f5; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.open { grid-column: 2; font-size:10px; color:var(--cyan); letter-spacing:.1em; }
+.sheet { position:fixed; left:0; right:0; bottom:0; z-index:20; max-width:820px; margin:0 auto; background:#0b1238; border:1px solid var(--line2, #2c3c82); border-bottom:0; border-radius:18px 18px 0 0; padding:16px 16px calc(18px + env(safe-area-inset-bottom)); box-shadow:0 -20px 50px rgba(0,0,0,.6); animation: up .3s ease-out; }
+@keyframes up { from { transform: translateY(100%); } }
+.sheet h2 { margin:0 0 4px; font-size:15px; letter-spacing:.06em; } .sheet dl { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-size:12px; margin:10px 0; } .sheet dt { color:var(--muted); } .sheet dd { margin:0; }
+.sheet .close { min-height:44px; width:100%; border-radius:12px; background:#111a48; color:var(--cyan); border:1px solid var(--line); font:inherit; letter-spacing:.1em; }
+.back-row { display:flex; align-items:center; gap:10px; margin:4px 0 8px; } .back { min-height:44px; padding:0 12px; border-radius:12px; background:#0d1436; color:var(--cyan); border:1px solid var(--line); font:inherit; font-size:11px; letter-spacing:.1em; }
+.inv-title { font-size:13px; font-weight:700; letter-spacing:.06em; }
+#inv-screen { animation: slide .35s ease-out; } @keyframes slide { from { transform: translateX(24px); opacity:0; } }
+@media (prefers-reduced-motion: reduce) { .brow, .brow.active, .bbar i, .now i, .live .ph.run::after, .sheet, #inv-screen { animation:none; opacity:1; transform:none; } }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="tabs" hidden><button class="on" data-v="1">1 · CODE SCAN</button><button data-v="2">2 · REPO MAP</button><button data-v="3">3 · CONSTELLATION</button></div>
+<section id="list-screen">
+<h1>BOUNTIES · BY PRIORITY</h1>
+<form class="add" onsubmit="event.preventDefault()"><input type="url" placeholder="Paste a bounty URL…" aria-label="Bounty URL"><button type="submit">ADD</button></form>
+<div class="now" id="now"></div>
+<ol class="blist" id="blist"></ol>
+<div class="sheet" id="sheet" hidden></div>
+<p class="note">Design mockup. The active bounty replays the recorded rehearsal run (docs/research-runs/rehearsal-1; a synthetic fixture, not a real bounty). Rows marked
+"sample" are placeholders for the live priority list. Tap the active bounty to open its investigation; tap any other bounty for its details.</p>
+</section>
+<section id="inv-screen" hidden>
+<div class="back-row"><button class="back" id="back">← BOUNTIES</button><span class="inv-title">Rehearsal Vault · $100K</span></div>
+<div class="head"><span class="rp">REPLAY · NOT LIVE</span><span class="tg">acme/rehearsal-vault @ d29c288638eb</span><span class="ph" id="phase"></span></div>
+<div class="stage">
+  <section class="view on" id="v1"><div class="agents"><div class="lane" id="lane"></div><div class="subs" id="subs"></div><div class="who" id="who"></div></div><div class="code-wrap"><div class="mini" id="mini"></div><div class="code"><div class="scroll" id="scroll"></div></div></div></section>
+  <section class="view" id="v2"><svg id="map" viewBox="0 0 400 430"></svg></section>
+  <section class="view" id="v3"><svg id="con" viewBox="0 0 400 430"></svg></section>
+</div>
+<div class="counters"><div class="c-f"><b id="cf">0/42</b><span>FUNCTIONS</span></div><div class="c-l"><b id="cl">0</b><span>LEADS</span></div><div class="c-s"><b id="cs">0</b><span>SUPPORTED</span></div><div class="c-w"><b id="cw">0</b><span>WEAKENED</span></div></div>
+<div class="log" id="log" aria-live="polite"></div>
+<p class="note">Design mockup. This replays the recorded rehearsal run (docs/research-runs/rehearsal-1: engines/structural-examined.json for the 5 files, 6 contracts and 42
+functions; engines/dossier-entries.json for the 18 leads, their code spans and the 23 validator verdicts). The code shown is the fixture repository itself (eval/dev/contracts, a
+synthetic set), not a real bounty target. "Supported" means a same-family validator agreed; it is not independent confirmation. In the live page the text box would read the run's
+step records as they are written.</p>
+</section>
+<div class="dock" id="dock" hidden><div class="row"><button id="play">❚❚</button><div class="tl" id="tl"><div class="base"></div><div class="fill" id="fill"></div></div><button id="rs" aria-label="Restart">↺</button></div></div>
+<script>
+"use strict";
+const DATA = {"files": [{"path": "contracts/Admin.sol", "text": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\nabstract contract Ownable {\n    address public owner;\n    modifier onlyOwner() { _checkOwner(); _; }\n    function _checkOwner() internal view {\n        require(msg.sender == owner, \"not owner\");\n    }\n}\n\ncontract Config is Ownable {\n    uint256 public fee;\n    address public oracle;\n    mapping(address => bool) public minters;\n    mapping(address => uint256) public supply;\n\n    constructor() { owner = msg.sender; }\n\n    function setFeeOpen(uint256 f) external { fee = f; }                       // unguarded: fee is not an authority var\n    function setOracleOpen(address o) external { oracle = o; }                  // unguarded authority-like var\n    function setOracleGuarded(address o) external onlyOwner { oracle = o; }\n    function setOracleInBody(address o) external { require(msg.sender == owner, \"no\"); oracle = o; }\n    function setOracleIf(address o) external { if (msg.sender != owner) revert(); oracle = o; }\n    function addMinter(address m) external { minters[m] = true; }               // unguarded role grant\n    function addMinterRole(address m) external { require(minters[msg.sender], \"no\"); minters[m] = true; }\n    function transferOwner(address n) external { owner = n; _checkOwner(); }    // check AFTER the write\n    function mint(address to, uint256 amt) external { supply[to] += amt; }      // unguarded mint\n}\n"}, {"path": "contracts/Bank.sol", "text": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\ncontract Bank {\n    mapping(address => uint256) public balances;\n    uint256 private lockState = 1;\n\n    function deposit() external payable {\n        balances[msg.sender] += msg.value;\n    }\n\n    // classic: call before update\n    function withdrawBad(uint256 amount) external {\n        require(balances[msg.sender] >= amount, \"low\");\n        (bool ok, ) = msg.sender.call{value: amount}(\"\");\n        require(ok, \"fail\");\n        balances[msg.sender] = balances[msg.sender] - amount;\n    }\n\n    // checks-effects-interactions\n    function withdrawCei(uint256 amount) external {\n        require(balances[msg.sender] >= amount, \"low\");\n        balances[msg.sender] -= amount;\n        (bool ok, ) = msg.sender.call{value: amount}(\"\");\n        require(ok, \"fail\");\n    }\n\n    // hand-rolled lock\n    function withdrawLocked(uint256 amount) external {\n        require(lockState == 1, \"busy\");\n        lockState = 2;\n        require(balances[msg.sender] >= amount, \"low\");\n        (bool ok, ) = msg.sender.call{value: amount}(\"\");\n        require(ok, \"fail\");\n        balances[msg.sender] -= amount;\n        lockState = 1;\n    }\n\n    // call hidden in a helper\n    function withdrawHelper(uint256 amount) external {\n        require(balances[msg.sender] >= amount, \"low\");\n        _pay(msg.sender, amount);\n        balances[msg.sender] -= amount;\n    }\n\n    function _pay(address to, uint256 amount) internal {\n        (bool ok, ) = to.call{value: amount}(\"\");\n        require(ok, \"fail\");\n    }\n}\n"}, {"path": "contracts/Bank2.sol", "text": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\ncontract Bank2 {\n    mapping(address => uint256) public credits;\n    mapping(address => bool) public claimed;\n\n    function deposit() external payable { credits[msg.sender] += msg.value; }\n\n    // pays the full credit, zeroes it only after the call\n    function cashOut() external {\n        uint256 amount = credits[msg.sender];\n        require(amount > 0, \"none\");\n        (bool ok, ) = msg.sender.call{value: amount}(\"\");\n        require(ok, \"fail\");\n        credits[msg.sender] = 0;\n    }\n\n    // unchecked subtraction after the call\n    function withdrawUnchecked(uint256 amount) external {\n        require(credits[msg.sender] >= amount, \"low\");\n        (bool ok, ) = msg.sender.call{value: amount}(\"\");\n        require(ok, \"fail\");\n        unchecked { credits[msg.sender] -= amount; }\n    }\n\n    // one-time bonus flagged only after paying\n    function claimBonus() external {\n        require(!claimed[msg.sender], \"claimed\");\n        (bool ok, ) = msg.sender.call{value: 1 ether}(\"\");\n        require(ok, \"fail\");\n        claimed[msg.sender] = true;\n    }\n}\n"}, {"path": "contracts/Misc.sol", "text": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\ncontract Misc {\n    address public owner;\n    address public impl;\n    bool private ready;\n    constructor() { owner = msg.sender; }\n\n    function initOpen(address o) external { owner = o; }\n    function initOnce(address o) external { require(!ready, \"done\"); ready = true; owner = o; }\n\n    function fwdOpen(address target, bytes calldata data) external { (bool ok, ) = target.delegatecall(data); require(ok); }\n    function fwdOwner(address target, bytes calldata data) external { require(msg.sender == owner); (bool ok, ) = target.delegatecall(data); require(ok); }\n    function fwdImpl(bytes calldata data) external { (bool ok, ) = impl.delegatecall(data); require(ok); }\n    function setImpl(address i) external { impl = i; }\n\n    function ignored(address to) external payable { to.call{value: msg.value}(\"\"); }\n    function checked(address to) external payable { (bool ok, ) = to.call{value: msg.value}(\"\"); require(ok); }\n    function viaHelper(address to) external payable { _send(to, msg.value); }\n    function viaHelperChecked(address to) external payable { require(_trySend(to, msg.value)); }\n    function _send(address to, uint256 v) internal returns (bool) { (bool ok, ) = to.call{value: v}(\"\"); return ok; }\n    function _trySend(address to, uint256 v) internal returns (bool) { (bool ok, ) = to.call{value: v}(\"\"); return ok; }\n\n    function viaOrigin() external { require(tx.origin == owner, \"no\"); owner = address(0xdead); }\n    function eoaOnly() external view returns (bool) { return tx.origin == msg.sender; }\n    function eoaGate() external { require(tx.origin == msg.sender, \"contracts not allowed\"); ready = true; }\n\n    function killOpen() external { selfdestruct(payable(msg.sender)); }\n    function killOwner() external { require(msg.sender == owner); selfdestruct(payable(owner)); }\n}\n"}, {"path": "contracts/ModArg.sol", "text": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\ncontract ModArg {\n    address public admin;\n    address public other;\n    modifier onlyBy(address who) { require(msg.sender == who, \"denied\"); _; }\n    constructor() { admin = msg.sender; }\n    function setOtherGuarded(address o) external onlyBy(admin) { other = o; }\n    function setOtherWrongArg(address o, address who) external onlyBy(who) { other = o; }\n}\n"}], "functions": ["Config._checkOwner (declared in Ownable)", "Config.addMinter", "Config.addMinterRole", "Config.constructor", "Config.mint", "Config.setFeeOpen", "Config.setOracleGuarded", "Config.setOracleIf", "Config.setOracleInBody", "Config.setOracleOpen", "Config.transferOwner", "Bank._pay", "Bank.deposit", "Bank.withdrawBad", "Bank.withdrawCei", "Bank.withdrawHelper", "Bank.withdrawLocked", "Bank2.cashOut", "Bank2.claimBonus", "Bank2.deposit", "Bank2.withdrawUnchecked", "Misc._send", "Misc._trySend", "Misc.checked", "Misc.constructor", "Misc.eoaGate", "Misc.eoaOnly", "Misc.fwdImpl", "Misc.fwdOpen", "Misc.fwdOwner", "Misc.ignored", "Misc.initOnce", "Misc.initOpen", "Misc.killOpen", "Misc.killOwner", "Misc.setImpl", "Misc.viaHelper", "Misc.viaHelperChecked", "Misc.viaOrigin", "ModArg.constructor", "ModArg.setOtherGuarded", "ModArg.setOtherWrongArg"], "leads": [["Bank.withdrawBad", "reentrancy", "weakened", ["contracts/Bank.sol:15-15", "contracts/Bank.sol:17-17"], ["condition-validator-reentrancy-gas-stipend:inconclusive", "reentrancy-execution-validator:weakens"]], ["Bank.withdrawHelper", "reentrancy", "weakened", ["contracts/Bank.sol:42-42", "contracts/Bank.sol:43-43", "contracts/Bank.sol:47-47"], ["condition-validator-reentrancy-gas-stipend:inconclusive", "reentrancy-execution-validator:weakens"]], ["Bank2.cashOut", "reentrancy", "corroborated_same_family", ["contracts/Bank2.sol:14-14", "contracts/Bank2.sol:16-16"], ["condition-validator-reentrancy-gas-stipend:inconclusive", "reentrancy-execution-validator:supports"]], ["Bank2.claimBonus", "reentrancy", "corroborated_same_family", ["contracts/Bank2.sol:30-30", "contracts/Bank2.sol:32-32"], ["condition-validator-reentrancy-gas-stipend:inconclusive", "reentrancy-execution-validator:supports"]], ["Bank2.withdrawUnchecked", "reentrancy", "corroborated_same_family", ["contracts/Bank2.sol:22-22", "contracts/Bank2.sol:24-24"], ["condition-validator-reentrancy-gas-stipend:inconclusive", "reentrancy-execution-validator:supports"]], ["Config.addMinter", "access-control", "corroborated_same_family", ["contracts/Admin.sol:25-25"], ["execution-challenge-access-control:supports"]], ["Config.mint", "access-control", "corroborated_same_family", ["contracts/Admin.sol:28-28"], ["execution-challenge-access-control:supports"]], ["Config.setFeeOpen", "access-control", "corroborated_same_family", ["contracts/Admin.sol:20-20"], ["execution-challenge-access-control:supports"]], ["Config.setOracleOpen", "access-control", "corroborated_same_family", ["contracts/Admin.sol:21-21"], ["execution-challenge-access-control:supports"]], ["Misc.fwdImpl", "delegatecall", "corroborated_same_family", ["contracts/Misc.sol:15-15"], ["execution-challenge-delegatecall:supports"]], ["Misc.fwdOpen", "delegatecall", "corroborated_same_family", ["contracts/Misc.sol:13-13"], ["execution-challenge-delegatecall:supports"]], ["Misc.ignored", "unchecked-call", "corroborated_same_family", ["contracts/Misc.sol:18-18"], ["execution-challenge-unchecked-call:supports"]], ["Misc.initOpen", "initializer", "corroborated_same_family", ["contracts/Misc.sol:10-10"], ["execution-challenge-initializer:supports"]], ["Misc.killOpen", "selfdestruct", "corroborated_same_family", ["contracts/Misc.sol:29-29"], ["execution-challenge-selfdestruct:supports"]], ["Misc.setImpl", "access-control", "corroborated_same_family", ["contracts/Misc.sol:16-16"], ["execution-challenge-access-control:supports"]], ["Misc.viaHelper", "unchecked-call", "corroborated_same_family", ["contracts/Misc.sol:20-20", "contracts/Misc.sol:22-22"], ["execution-challenge-unchecked-call:supports"]], ["Misc.viaOrigin", "tx-origin", "open", ["contracts/Misc.sol:25-25"], ["no-independent-validator:inconclusive"]], ["ModArg.setOtherWrongArg", "access-control", "corroborated_same_family", ["contracts/ModArg.sol:10-10"], ["execution-challenge-access-control:supports"]]]};
+// ---------- derived model: function line ranges from the source ----------
+const FILES = DATA.files.map((f) => ({ ...f, lines: f.text.replace(/\n$/, "").split("\n") }));
+const FN = []; // { id: "Contract.fn", file, start, end }
+for (const f of FILES) {
+  let contract = null, depth = 0, open = null;
+  f.lines.forEach((ln, i) => {
+    const c = /^\s*(?:abstract\s+)?contract\s+(\w+)/.exec(ln); if (c) contract = c[1];
+    const m = /^\s*(?:function\s+(\w+)|(constructor))\s*\(/.exec(ln);
+    if (m && contract && !open) { open = { id: `${contract}.${m[1] || "constructor"}`, file: f.path, start: i + 1, depth }; }
+    for (const ch of ln) { if (ch === "{") depth++; else if (ch === "}") depth--; }
+    if (open && depth <= open.depth && (ln.includes("}") || ln.trim().endsWith(";"))) { FN.push({ ...open, end: i + 1 }); open = null; }
+  });
+}
+// the analyzer's own list (42, incl. inherited Config._checkOwner declared in Ownable) defines the order and count
+const ORDER = DATA.functions.map((s) => s.split(" ")[0]);
+const where = (id) => FN.find((f) => f.id === id) || FN.find((f) => f.id.endsWith("." + id.split(".")[1]) && id.startsWith("Config._checkOwner") && f.id.startsWith("Ownable"));
+const LEADS = DATA.leads.map(([fn, cls, verdict, spans, evals]) => ({ fn, cls, verdict, spans: spans.map((s) => { const [p, r] = s.split(":"); const [a, b] = r.split("-").map(Number); return { p, a, b }; }), evals }));
+const CLS = { reentrancy: "#ff7a45", "access-control": "#ffad3a", delegatecall: "#c58bff", "unchecked-call": "#ffd45a", initializer: "#7ad7ff", selfdestruct: "#ff5b7c", "tx-origin": "#9ee66b" };
+// ---------- timeline: a pure function of t ----------
+const PH = [["SEAL", 0, 3], ["ANALYSE", 3, 16], ["CHALLENGE", 16, 28], ["DOSSIER", 28, 31]].map(([k, t0, t1]) => ({ k, t0, t1 })); const T = 31;
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const fnTime = (i) => PH[1].t0 + (i + .5) * (PH[1].t1 - PH[1].t0) / ORDER.length;
+const EVALS = LEADS.flatMap((l, li) => l.evals.map((e) => ({ li, who: e.split(":")[0], out: e.split(":")[1] })));
+const evTime = (j) => PH[2].t0 + (j + .5) * (PH[2].t1 - PH[2].t0) / EVALS.length;
+const leadIndexOf = (fn) => LEADS.findIndex((l) => l.fn === fn);
+function state(t) { // everything the views need at time t
+  const analysed = ORDER.filter((_, i) => t >= fnTime(i)).length;
+  const cur = t >= PH[1].t0 && t < PH[1].t1 ? ORDER[Math.min(ORDER.length - 1, analysed)] : null;
+  const leadsFound = LEADS.map((l) => t >= fnTime(ORDER.indexOf(l.fn)));
+  const done = EVALS.filter((_, j) => t >= evTime(j)).length; const curEv = t >= PH[2].t0 && t < PH[2].t1 ? EVALS[Math.min(EVALS.length - 1, done)] : null;
+  const verdict = LEADS.map((l, li) => { const mine = EVALS.map((e, j) => ({ ...e, j })).filter((e) => e.li === li && t >= evTime(e.j)); if (!mine.length) return null;
+    if (mine.length < l.evals.length) return "pending"; return l.verdict === "weakened" ? "w" : l.verdict === "open" ? "i" : "s"; });
+  return { analysed, cur, leadsFound, done, curEv, verdict, phase: (PH.find((p) => t >= p.t0 && t < p.t1) || PH[3]).k };
+}
+// ---------- live text box (shared) ----------
+const logEl = document.getElementById("log"); let logged = [];
+function events(t) { const out = [];
+  out.push([0, "k-n", "> acquire acme/rehearsal-vault @ d29c288638eb (pinned, signed)"]);
+  FILES.forEach((f, i) => out.push([.4 + i * .45, "k-m", `[ACQUIRE] seal ${f.path} · ${f.lines.length} lines`]));
+  out.push([2.8, "k-n", "> snapshot sealed · 5 files · manifest 6e12c5f474eb"]);
+  ORDER.forEach((id, i) => { const li = leadIndexOf(id); const w = where(id);
+    out.push([fnTime(i) - .15, li >= 0 ? "k-l" : "k-m", li >= 0 ? `[STRUCTURAL·${LEADS[li].cls}] ! ${id} lead · ${LEADS[li].spans.map((s) => `${s.p.split("/").pop()}:${s.a}`).join(", ")}` : `[STRUCTURAL] ${id}${w ? `  (${w.file.split("/").pop()}:${w.start})` : ""} · no lead`]); });
+  out.push([PH[1].t1 - .1, "k-n", "> structural complete · 42 functions · 18 leads · 25 evidence spans"]);
+  EVALS.forEach((e, j) => { const l = LEADS[e.li]; out.push([evTime(j) - .2, e.out === "supports" ? "k-s" : e.out === "weakens" ? "k-w" : "k-i", `[${e.who}] ${e.out === "supports" ? "✓" : e.out === "weakens" ? "✕" : "?"} ${l.fn} → ${e.out}`]); });
+  out.push([PH[3].t0 + .2, "k-n", "> dossier · 18 entries · 15 corroborated (same family) · 2 weakened · 1 open"]);
+  out.push([PH[3].t0 + 1.2, "k-s", "> coverage complete · handed to the owner for review"]);
+  return out.filter((e) => t >= e[0]); }
+function renderLog(t) { const ev = events(t); if (ev.length === logged.length) return; logged = ev;
+  logEl.querySelectorAll(".ln").forEach((n) => n.remove());
+  ev.slice(-6).reverse().forEach(([, cls, s]) => { const d = document.createElement("div"); d.className = `ln ${cls}`; d.textContent = s; logEl.appendChild(d); }); }
+function renderCounters(s) { document.getElementById("cf").textContent = `${s.analysed}/42`; document.getElementById("cl").textContent = s.leadsFound.filter(Boolean).length;
+  document.getElementById("cs").textContent = s.verdict.filter((v) => v === "s").length; document.getElementById("cw").textContent = s.verdict.filter((v) => v === "w").length;
+  document.getElementById("phase").textContent = s.phase; }
+
+// ================= view 1: code scan =================
+const V1 = (() => {
+  const scroll = document.getElementById("scroll"), mini = document.getElementById("mini"); const rows = {}; const minis = {};
+  FILES.forEach((f) => { const h = document.createElement("div"); h.className = "fh"; h.textContent = f.path; scroll.appendChild(h);
+    f.lines.forEach((ln, i) => { const d = document.createElement("div"); d.className = "l"; d.innerHTML = `<span class="n">${i + 1}</span><span class="t"></span><span class="tg"></span>`; d.querySelector(".t").textContent = ln; scroll.appendChild(d); rows[`${f.path}:${i + 1}`] = d; });
+    const m = document.createElement("div"); m.innerHTML = `<div class="f">${f.path.split("/").pop().replace(".sol", "")}</div><div class="bars"></div>`; mini.appendChild(m);
+    const bars = m.querySelector(".bars"); minis[f.path] = { label: m.querySelector(".f"), bars: f.lines.map(() => { const i = document.createElement("i"); bars.appendChild(i); return i; }) }; });
+  let lastKey = "";
+  return { update(t, s) {
+    const key = `${s.analysed}|${s.done}|${s.phase}`; if (key === lastKey) return; lastKey = key;
+    Object.values(rows).forEach((r) => { r.className = "l"; r.querySelector(".tg").innerHTML = ""; }); Object.values(minis).forEach((m) => m.bars.forEach((b) => (b.className = "")));
+    let focus = null;
+    const curFn = s.cur ? where(s.cur) : null;
+    if (curFn) for (let n = curFn.start; n <= curFn.end; n++) { const r = rows[`${curFn.file}:${n}`]; if (r) { r.classList.add(n === curFn.start ? "cur" : "fn"); minis[curFn.file].bars[n - 1].className = "cur"; } }
+    if (curFn) focus = `${curFn.file}:${curFn.start}`;
+    LEADS.forEach((l, li) => { if (!s.leadsFound[li]) return; const v = s.verdict[li];
+      l.spans.forEach((sp, k) => { for (let n = sp.a; n <= sp.b; n++) { const r = rows[`${sp.p}:${n}`]; if (!r) continue; r.classList.add(v === "w" ? "vw" : v === "s" ? "vs" : v === "i" ? "vi" : "ld"); minis[sp.p].bars[n - 1].className = "ld";
+        if (k === 0 && n === sp.a) r.querySelector(".tg").innerHTML = v === "w" ? '<span class="tag w">✕ WEAKENED</span>' : v === "s" ? '<span class="tag s">✓ SUPPORTED</span>' : v === "i" ? '<span class="tag i">? OPEN</span>' : `<span class="tag l">${l.cls.toUpperCase()}</span>`; } }); });
+    if (s.curEv) { const sp = LEADS[s.curEv.li].spans[0]; focus = `${sp.p}:${sp.a}`; }
+    Object.entries(minis).forEach(([p, m]) => m.label.classList.toggle("on", !!focus && focus.startsWith(p)));
+    const target = focus ? rows[focus] : null; const box = scroll.parentElement.getBoundingClientRect();
+    if (target) { const y = target.offsetTop - box.height * .4; scroll.style.transition = reduce ? "none" : "transform .45s ease"; scroll.style.transform = `translateY(${-Math.max(0, y)}px)`; }
+  } };
+})();
+
+// ================= svg helpers =================
+const NS = "http://www.w3.org/2000/svg";
+const E = (tag, a = {}, p) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+const X = (p, x, y, s, a = {}) => { const e = E("text", { x, y, "font-size": 9, fill: "#d6e6ff", "text-anchor": "middle", ...a }, p); e.textContent = s; return e; };
+const set = (e, a) => { for (const k in a) e.setAttribute(k, a[k]); };
+const glowDefs = (svg) => { const d = E("defs", {}, svg); const f = E("filter", { id: `g${svg.id}`, x: "-50%", y: "-50%", width: "200%", height: "200%" }, d); E("feGaussianBlur", { stdDeviation: 2.2, result: "b" }, f); const m = E("feMerge", {}, f); E("feMergeNode", { in: "b" }, m); E("feMergeNode", { in: "SourceGraphic" }, m); return `url(#g${svg.id})`; };
+const verdictColor = (v, cls) => v === "w" ? "#ff3f8e" : v === "s" ? "#3be38a" : v === "i" ? "#e6c36a" : CLS[cls] || "#ffad3a";
+
+// ================= view 2: repo map (treemap of files -> functions) =================
+const V2 = (() => {
+  const svg = document.getElementById("map"); const glow = glowDefs(svg);
+  const W = 384, H = 352, X0 = 8, Y0 = 34; X(svg, 200, 20, "REPO MAP · AREA = LINES OF CODE", { fill: "#62719f", "letter-spacing": 2, "font-size": 8 });
+  const total = FILES.reduce((a, f) => a + f.lines.length, 0);
+  // slice files horizontally into two rows to keep tiles readable on a phone
+  const rowsF = [FILES.slice(0, 2), FILES.slice(2)]; const tiles = {}; let y = Y0;
+  rowsF.forEach((row) => { const rl = row.reduce((a, f) => a + f.lines.length, 0); const rh = H * rl / total; let x = X0;
+    row.forEach((f) => { const w = W * f.lines.length / rl; E("rect", { x: x + 1, y: y + 1, width: w - 2, height: rh - 2, rx: 6, fill: "#0a1032", stroke: "#24316b" }, svg);
+      X(svg, x + 6, y + 13, f.path.split("/").pop(), { "text-anchor": "start", fill: "#3ad6f0", "font-size": 8.5, "letter-spacing": 1 });
+      const fns = ORDER.map((id) => where(id)).filter((w) => w && w.file === f.path).filter((v, i, a) => a.indexOf(v) === i);
+      const area = fns.reduce((a, fn) => a + (fn.end - fn.start + 1), 0) || 1; let fx = x + 4; const fy = y + 18, fh = rh - 24;
+      // functions as vertical strips inside the file tile
+      fns.forEach((fn) => { const fw = (w - 8) * (fn.end - fn.start + 1) / area; const r = E("rect", { x: fx + .5, y: fy, width: Math.max(1, fw - 1), height: fh, rx: 2, fill: "#111a48" }, svg);
+        const lbl = fw > 18 ? X(svg, fx + fw / 2, fy + fh - 5, fn.id.split(".")[1].slice(0, Math.floor(fw / 5.6)), { "font-size": 6.5, fill: "#4a5a99", transform: `rotate(-90 ${fx + fw / 2} ${fy + fh - 5})`, "text-anchor": "start" }) : null;
+        tiles[fn.id] = { r, lbl, cx: fx + fw / 2, cy: fy + 12, fw }; fx += fw; });
+      x += w; }); y += rh; });
+  tiles["Config._checkOwner"] = tiles["Ownable._checkOwner"] || tiles[Object.keys(tiles)[0]];
+  const wave = E("rect", { x: X0, y: Y0, width: 3, height: H, fill: "#3ad6f0", opacity: 0, filter: glow }, svg);
+  const pins = LEADS.map((l) => { const g = E("g", { opacity: 0 }, svg); const c = E("circle", { r: 6, fill: CLS[l.cls], filter: glow }, g); const ic = X(g, 0, 3, "", { "font-size": 8, fill: "#050817" }); return { g, c, ic, l }; });
+  const strike = E("line", { stroke: "#ff3f8e", "stroke-width": 2, opacity: 0, filter: glow }, svg);
+  const legend = Object.entries(CLS).map(([k, c], i) => { const gx = 10 + (i % 4) * 98, gy = 400 + Math.floor(i / 4) * 14; E("circle", { cx: gx, cy: gy - 3, r: 3.5, fill: c }, svg); X(svg, gx + 7, gy, k, { "text-anchor": "start", "font-size": 8, fill: "#8d96c9" }); });
+  return { update(t, s) {
+    ORDER.forEach((id, i) => { const tl = tiles[id]; if (!tl) return; const on = i < s.analysed; const cur = s.cur === id;
+      set(tl.r, { fill: cur ? "#3ad6f0" : on ? "#1b2a6e" : "#111a48" }); if (tl.lbl) set(tl.lbl, { fill: cur ? "#050817" : on ? "#9fb0e0" : "#4a5a99" }); });
+    const cw = s.cur && tiles[s.cur]; set(wave, { opacity: cw ? .9 : 0, x: cw ? cw.cx : X0 });
+    pins.forEach((p, li) => { const tl = tiles[p.l.fn]; if (!tl) return; const on = s.leadsFound[li]; const v = s.verdict[li]; const bob = on && !v ? Math.sin(t * 5 + li) * 2 : 0;
+      set(p.g, { opacity: on ? 1 : 0, transform: `translate(${tl.cx} ${tl.cy + 8 + (li % 3) * 12 + bob})` }); set(p.c, { fill: verdictColor(v, p.l.cls), r: v && v !== "pending" ? 7 : 5.5 }); p.ic.textContent = v === "s" ? "✓" : v === "w" ? "✕" : v === "i" ? "?" : ""; });
+    if (s.curEv) { const tl = tiles[LEADS[s.curEv.li].fn]; const out = s.curEv.out; set(strike, { x1: 200, y1: 0, x2: tl.cx, y2: tl.cy + 8, opacity: .85, stroke: out === "supports" ? "#3be38a" : out === "weakens" ? "#ff3f8e" : "#e6c36a" }); }
+    else set(strike, { opacity: 0 });
+  } };
+})();
+
+// ================= view 3: constellation =================
+const V3 = (() => {
+  const svg = document.getElementById("con"); const glow = glowDefs(svg);
+  X(svg, 200, 20, "CONSTELLATION · CONTRACTS AND THEIR FUNCTIONS", { fill: "#62719f", "letter-spacing": 2, "font-size": 8 });
+  const contracts = [...new Set(ORDER.map((id) => (where(id) || {}).id?.split(".")[0] || id.split(".")[0]))];
+  const hubs = {}; const n = contracts.length;
+  contracts.forEach((c, i) => { const a = i / n * Math.PI * 2 - Math.PI / 2; const hx = 200 + Math.cos(a) * 118, hy = 220 + Math.sin(a) * 135; hubs[c] = { x: hx, y: hy };
+    E("line", { x1: 200, y1: 220, x2: hx, y2: hy, stroke: "#1e2a5c", "stroke-dasharray": "2 5" }, svg); });
+  const core = E("circle", { cx: 200, cy: 220, r: 16, fill: "#0b1238", stroke: "#3ad6f0", "stroke-width": 2, filter: glow }, svg); X(svg, 200, 223, "AS", { fill: "#3ad6f0", "font-size": 9 });
+  const nodes = {};
+  contracts.forEach((c) => { const h = hubs[c]; E("circle", { cx: h.x, cy: h.y, r: 13, fill: "#0b1238", stroke: "#9a88ff", "stroke-width": 1.5 }, svg); X(svg, h.x, h.y + 3, c.slice(0, 6), { "font-size": 7.5, fill: "#c9c0ff" });
+    const fns = ORDER.filter((id) => ((where(id) || {}).id || id).split(".")[0] === c); fns.forEach((id, k) => { const a = k / fns.length * Math.PI * 2; const r = 30 + (k % 2) * 10;
+      const x = h.x + Math.cos(a) * r, y = h.y + Math.sin(a) * r; E("line", { x1: h.x, y1: h.y, x2: x, y2: y, stroke: "#1a2456" }, svg); nodes[id] = { x, y, c: E("circle", { cx: x, cy: y, r: 3, fill: "#26306a" }, svg) }; }); });
+  const probe = E("circle", { r: 5, fill: "#3ad6f0", filter: glow }, svg); const halo = E("circle", { r: 11, fill: "none", stroke: "#3ad6f0", opacity: .6 }, svg);
+  const bolt = E("polyline", { fill: "none", stroke: "#3be38a", "stroke-width": 2, opacity: 0, filter: glow }, svg);
+  const label = X(svg, 200, 418, "", { "font-size": 10, fill: "#d6e6ff" });
+  return { update(t, s) {
+    ORDER.forEach((id, i) => { const nd = nodes[id]; if (!nd) return; const li = leadIndexOf(id); const on = i < s.analysed;
+      if (li >= 0 && s.leadsFound[li]) { const v = s.verdict[li]; set(nd.c, { r: v && v !== "pending" ? 6 : 5 + Math.abs(Math.sin(t * 4 + li)) * 1.5, fill: verdictColor(v, LEADS[li].cls), filter: glow }); }
+      else set(nd.c, { r: on ? 3.2 : 2.6, fill: on ? "#5f72c4" : "#26306a", filter: "" }); });
+    const at = s.cur && nodes[s.cur] ? nodes[s.cur] : s.curEv ? nodes[LEADS[s.curEv.li].fn] : null;
+    if (at) { set(probe, { cx: at.x, cy: at.y, opacity: 1 }); set(halo, { cx: at.x, cy: at.y, r: 9 + Math.abs(Math.sin(t * 6)) * 5, opacity: .7 }); } else { set(probe, { opacity: 0 }); set(halo, { opacity: 0 }); }
+    if (s.curEv && at) { const out = s.curEv.out; const pts = [[200, 220]]; for (let k = 1; k < 5; k++) pts.push([200 + (at.x - 200) * k / 5 + (Math.random() - .5) * 14, 220 + (at.y - 220) * k / 5 + (Math.random() - .5) * 14]); pts.push([at.x, at.y]);
+      set(bolt, { points: pts.map((p) => p.join(",")).join(" "), opacity: .9, stroke: out === "supports" ? "#3be38a" : out === "weakens" ? "#ff3f8e" : "#e6c36a" }); set(core, { stroke: out === "weakens" ? "#ff3f8e" : "#3ad6f0" }); }
+    else { set(bolt, { opacity: 0 }); set(core, { stroke: "#3ad6f0" }); }
+    label.textContent = s.cur ? `analysing ${s.cur}` : s.curEv ? `${s.curEv.who} → ${LEADS[s.curEv.li].fn}` : s.phase === "DOSSIER" ? "dossier · 18 entries" : "sealing snapshot";
+  } };
+})();
+
+
+// ================= agents strip (which engine runs now) =================
+// One investigation runs its steps strictly one at a time (a step is claimable only when every earlier step succeeded: worker.ts).
+// Inside a step, several specialists or validators run in turn in the same process. Engines not in the approved plan are shown off.
+const AG = [
+  { k: "ACQUIRE", ph: "SEAL", ms: 322, out: "5 files sealed" }, { k: "STRUCTURAL", ph: "ANALYSE", ms: 245, out: "18 leads" },
+  { k: "VALIDATORS", ph: "CHALLENGE", ms: 339, out: "23 verdicts" }, { k: "DOSSIER", ph: "DOSSIER", ms: 56, out: "18 entries" },
+  { k: "SLITHER", off: "not in plan" }, { k: "APEX", off: "not in plan" }, { k: "WEIRDNESS", off: "dev only" }, { k: "FOUNDRY", off: "no tools image" }, { k: "CLAUDE", off: "attended only" },
+];
+const lane = document.getElementById("lane"), subs = document.getElementById("subs"), who = document.getElementById("who");
+const agEls = AG.map((a) => { const d = document.createElement("div"); d.className = `ag${a.off ? " off" : ""}`; d.innerHTML = `<b>${a.k}</b><small>${a.off ?? "queued"}</small>`; lane.appendChild(d); return d; });
+const SPECIALISTS = [...new Set(LEADS.map((l) => l.cls))]; const VALIDATORS = [...new Set(EVALS.map((e) => e.who))];
+let subKey = "";
+function renderAgents(t, s) {
+  const phIdx = PH.findIndex((p) => p.k === s.phase);
+  AG.forEach((a, i) => { if (a.off) return; const k = PH.findIndex((p) => p.k === a.ph); const el = agEls[i];
+    const st = k < phIdx || (k === phIdx && t >= T - .02) ? "done" : k === phIdx ? "run" : "queued"; el.className = `ag ${st === "queued" ? "" : st}`;
+    el.querySelector("small").textContent = st === "done" ? `✓ ${a.out} · ${a.ms} ms` : st === "run" ? `running · ${(t - PH[k].t0).toFixed(1)}s` : "queued"; });
+  const key = `${s.phase}|${s.analysed}|${s.done}`; if (key === subKey) return; subKey = key;
+  subs.innerHTML = "";
+  if (s.phase === "ANALYSE" || s.phase === "SEAL") { const curLead = s.cur ? LEADS.find((l) => l.fn === s.cur) : null;
+    SPECIALISTS.forEach((c) => { const sp = document.createElement("span"); const found = LEADS.some((l, li) => l.cls === c && s.leadsFound[li]);
+      sp.className = `sub${curLead && curLead.cls === c ? " on" : found ? " hit" : ""}`; sp.textContent = c; subs.appendChild(sp); }); }
+  else if (s.phase === "CHALLENGE" || s.phase === "DOSSIER") VALIDATORS.forEach((v) => { const sp = document.createElement("span"); const used = EVALS.some((e, j) => e.who === v && t >= evTime(j));
+    sp.className = `sub${s.curEv && s.curEv.who === v ? " on" : used ? " hit" : ""}`; sp.textContent = v.replace("execution-challenge-", "exec·").replace("condition-validator-", "cond·").replace("-validator", ""); subs.appendChild(sp); });
+  const running = AG.find((a, i) => !a.off && agEls[i].classList.contains("run"));
+  const runEl = agEls[AG.indexOf(running)]; if (runEl) lane.scrollTo({ left: Math.max(0, runEl.offsetLeft - 8), behavior: reduce ? "auto" : "smooth" });
+  who.textContent = running ? `1 of 1 investigation · step ${running.k.toLowerCase()} · worker remote-local · lease live · one step at a time` : t >= T - .02 ? "run finished · 4 steps · 962 ms recorded" : "";
+}
+
+// ================= bounty list -> investigation =================
+// Row 1 is the recorded rehearsal (its live state comes from the replay clock); the others are labelled samples.
+const BOUNTIES = [
+  { name: "Rehearsal Vault", reward: "$100K", pr: 92.4, chips: [["official", "ok"], ["eligible", "ok"], ["repo mapped", "ok"]], active: true,
+    facts: [["Programme", "sherlock:9901 (rehearsal fixture)"], ["Repository", "acme/rehearsal-vault @ d29c288638eb"], ["Approval", "owner-signed · 2f00557dcca7"]] },
+  { name: "sample · Lending", reward: "$1M", pr: 88.2, chips: [["official", "ok"], ["eligible", "ok"], ["awaiting your signature", "sig"]],
+    facts: [["Status", "proposed for research · waiting for owner approval"], ["Repository", "mapped (official docs)"], ["Next", "approve and sign an exact commit to start"]] },
+  { name: "sample · DEX", reward: "$500K", pr: 74.5, chips: [["official", "ok"], ["eligible", "ok"], ["repo mapped", "ok"]],
+    facts: [["Status", "eligible · not proposed yet"], ["Repository", "mapped (official docs)"]] },
+  { name: "sample · Bridge", reward: "$250K", pr: 61.0, chips: [["community report", "warn"], ["needs verification", ""], ["no repo yet", "warn"]],
+    facts: [["Status", "needs verification on an official source"], ["Repository", "none known yet"]] },
+  { name: "sample · Oracle", reward: "reward not stated", pr: 40.3, chips: [["unverified", ""], ["no repo yet", "warn"]], facts: [["Status", "seen once on a web page"]] },
+];
+const listEl = document.getElementById("blist"), nowEl = document.getElementById("now"), sheet = document.getElementById("sheet");
+const listScreen = document.getElementById("list-screen"), invScreen = document.getElementById("inv-screen"), dockEl = document.getElementById("dock");
+let liveRefs = null;
+BOUNTIES.forEach((b, i) => {
+  const li = document.createElement("li"); li.className = `brow${b.active ? " active" : ""}`; li.style.animationDelay = `${i * 70}ms`;
+  li.innerHTML = `<span class="brank">${i + 1}</span><span class="bname">${b.name}<small>${b.reward}</small></span><span class="bbar"><i style="width:${Math.round(b.pr / 92.4 * 100)}%"></i></span>
+    <span class="chips">${b.active ? '<span class="act">● WORKING</span>' : ""}${b.chips.map(([t, c]) => `<span class="${c}">${t}</span>`).join("")}<span>priority ${b.pr.toFixed(1)}</span></span>`;
+  if (b.active) { const live = document.createElement("div"); live.className = "live"; live.innerHTML = PH.map((p) => `<span class="ph">${p.k}</span>`).join("");
+    const txt = document.createElement("div"); txt.className = "ltxt"; const open = document.createElement("div"); open.className = "open"; open.textContent = "TAP TO WATCH THE INVESTIGATION ▸";
+    li.append(live, txt, open); liveRefs = { phs: [...live.children], txt }; li.onclick = openInvestigation; }
+  else li.onclick = () => openSheet(b);
+  listEl.appendChild(li); });
+function openSheet(b) {
+  sheet.innerHTML = `<h2>${b.name} <small style="color:var(--cyan)">${b.reward}</small></h2><div class="chips">${b.chips.map(([t, c]) => `<span class="${c}">${t}</span>`).join("")}</div>
+    <dl>${b.facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}<dt>Research</dt><dd>not being worked on</dd></dl><button class="close" type="button">CLOSE</button>`;
+  sheet.hidden = false; sheet.querySelector(".close").onclick = () => (sheet.hidden = true); }
+function openInvestigation() { sheet.hidden = true; listScreen.hidden = true; invScreen.hidden = false; dockEl.hidden = false; window.scrollTo(0, 0); logged = []; }
+document.getElementById("back").onclick = () => { invScreen.hidden = true; dockEl.hidden = true; listScreen.hidden = false; window.scrollTo(0, 0); };
+function renderList(t, s) {
+  if (!liveRefs) return; const k = PH.findIndex((p) => p.k === s.phase); const finished = t >= T - .02;
+  liveRefs.phs.forEach((el, i) => (el.className = `ph ${i < k || finished ? "done" : i === k ? "run" : ""}`));
+  const last = events(t).at(-1); liveRefs.txt.textContent = finished ? "dossier ready · 18 entries · handed to you" : last ? last[2] : "";
+  nowEl.innerHTML = finished ? "<i></i> 1 INVESTIGATION FINISHED · DOSSIER READY" : `<i></i> WORKING ON 1 · ${s.phase} · ${s.analysed}/42 FUNCTIONS · ${s.leadsFound.filter(Boolean).length} LEADS`;
+}
+// ================= clock and controls =================
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const VIEWS = { 1: V1, 2: V2, 3: V3 }; let cur = "1", t = 0, playing = !reduce, last = null;
+const tl = document.getElementById("tl");
+PH.forEach((p) => { const l = document.createElement("span"); l.className = "lbl"; l.style.left = `${(p.t0 + p.t1) / 2 / T * 100}%`; l.textContent = p.k; tl.appendChild(l); });
+const seek = (ev) => { const r = tl.getBoundingClientRect(); t = clamp((ev.clientX - r.left) / r.width) * (T - .01); logged = []; };
+tl.addEventListener("pointerdown", (ev) => { seek(ev); tl.setPointerCapture(ev.pointerId); }); tl.addEventListener("pointermove", (ev) => { if (ev.buttons) seek(ev); });
+const pb = document.getElementById("play"); pb.onclick = () => { if (t >= T - .02) t = 0; playing = !playing; pb.textContent = playing ? "❚❚" : "▶"; };
+document.getElementById("rs").onclick = () => { t = 0; logged = []; playing = true; pb.textContent = "❚❚"; };
+document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => { document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".view").forEach((v) => v.classList.toggle("on", v.id === `v${b.dataset.v}`)); cur = b.dataset.v; t = 0; logged = []; playing = true; pb.textContent = "❚❚"; }));
+if (reduce) { t = T - .01; pb.textContent = "▶"; }
+function frame(ts) { const dt = last === null ? 0 : Math.min(.1, (ts - last) / 1000); last = ts;
+  if (playing) { t += dt; if (t >= T + 4) { t = 0; logged = []; } }
+  const tc = Math.min(t, T - .01); const s = state(tc); VIEWS[cur].update(tc, s); renderCounters(s); renderLog(tc); if (cur === "1") renderAgents(tc, s); renderList(tc, s);
+  document.getElementById("fill").style.width = `${tc / T * 100}%`; document.querySelectorAll(".tl .lbl").forEach((l, k) => l.classList.toggle("on", PH[k].k === s.phase));
+  requestAnimationFrame(frame); }
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
