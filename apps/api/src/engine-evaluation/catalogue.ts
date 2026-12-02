@@ -73,10 +73,12 @@ export interface ComponentDef {
   config: Array<[string, string]>;
   /** The next improvement the evidence points to (judgement, no figures: those come from the registry). */
   improve: string;
+  /** The version the card leads with, as recorded in the registry (the latest registered candidate); others stay in the history. */
+  currentVersion?: string;
 }
 
 export const COMPONENTS: ComponentDef[] = [
-  { id: "structural", name: "Structural analyzer", kinds: ["producer"], deterministic: true,
+  { id: "structural", name: "Structural analyzer", currentVersion: "structural-candidate-3@48d9a38", kinds: ["producer"], deterministic: true,
     identities: ["solidity-structural-specialists@1", "structural-analyzer", "structural-solidity/2"], stepKeys: ["analyze_structure"],
     integration: "integrated", status: "Built, tested, integrated: the research workflow's analysis step. Frozen baseline at 88031fc.",
     evidence: "docs/research-runs/rehearsal-1/README.md (per-engine accounting); eval/candidates.json",

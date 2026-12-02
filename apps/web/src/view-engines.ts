@@ -179,11 +179,23 @@ export function summaryLine(e: EngineEvaluation): string {
 
 // ---------------- Sentinel: engine cards, calibration, class comparison ----------------
 const NS = "http://www.w3.org/2000/svg";
-const sv = (tag: string, attrs: Record<string, string | number>, ...kids: Array<SVGElement | string>) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); for (const k of kids) e.append(k); return e; };
+// "style" goes through CSSOM (allowed by the hub's CSP: style-src 'self'); a style attribute would be blocked
+const sv = (tag: string, attrs: Record<string, string | number>, ...kids: Array<SVGElement | string>) => { const e = document.createElementNS(NS, tag) as SVGElement; for (const [k, v] of Object.entries(attrs)) { if (k === "style") e.style.cssText = String(v); else e.setAttribute(k, String(v)); } for (const k of kids) e.append(k); return e; };
 const svt = (x: number, y: number, text: string, attrs: Record<string, string | number> = {}) => sv("text", { x, y, "font-size": 9, fill: "#7484bb", "text-anchor": "middle", ...attrs }, text);
 
-/** The most recent measurement of each applicable metric, for the card (every measurement stays on the history page). */
-export function headline(c: EvalComponent): EvalMeasurement[] { return c.metrics.filter((r) => r.status === "measured").map((r) => r.measurements[0]!); }
+/**
+ * The card leads with the engine's current version (named in the catalogue, else the most recent record's): per metric, that version's
+ * measurement with the largest sample; a metric that version lacks falls back to the largest sample of any version. Every other measurement (older candidates, other sets) stays on the history page.
+ */
+export function headline(c: EvalComponent): EvalMeasurement[] {
+  const all = c.metrics.flatMap((r) => r.measurements);
+  // the catalogue names the current version where an engine has several candidates; otherwise the most recent record's version
+  const newest = c.component.currentVersion ?? [...all].sort((a, b) => b.recorded_on.localeCompare(a.recorded_on) || b.engine_version.localeCompare(a.engine_version))[0]?.engine_version;
+  return c.metrics.filter((r) => r.status === "measured").map((r) => {
+    const own = r.measurements.filter((m) => m.engine_version === newest); const pool = own.length ? own : r.measurements;
+    return [...pool].sort((a, b) => b.denominator - a.denominator || b.recorded_on.localeCompare(a.recorded_on))[0]!;
+  });
+}
 
 /** Best and worst results: the engine's own parts (classes or rules) sorted by value; no threshold decides what is good. */
 export function bestWorst(e: EngineEvaluation, id: string, defs: EvalMetricDef[]): { best: string[]; worst: string[] } {

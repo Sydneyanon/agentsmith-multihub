@@ -210,8 +210,8 @@ describe("shell and unlock", () => {
     expect(headers["authorization"]).toBe("Bearer tok");
     expect(location.href).not.toContain("tok");
     expect(root.querySelectorAll(".sidebar .nav-later")).toHaveLength(0);
-    expect([...root.querySelectorAll(".sidebar .nav-item")].map((a) => a.textContent)).toEqual(["⌖Mission Control", "◎Bounties", "◬Sentinel", "☷Council"]);
-    expect(root.querySelectorAll(".tabbar a")).toHaveLength(4);
+    expect([...root.querySelectorAll(".sidebar .nav-item")].map((a) => a.textContent)).toEqual(["⌖Mission Control", "◎Bounties", "✓Review", "◬Sentinel", "☷Council"]);
+    expect(root.querySelectorAll(".tabbar a")).toHaveLength(5);
     vi.unstubAllGlobals();
   });
   it("returns to the unlock screen with a message when the backend rejects the token", async () => {

@@ -263,7 +263,7 @@ export interface EvalMeasurement {
 }
 export interface EvalMetricDef { id: string; label: string; definition: string; direction: "up" | "down"; kinds: string[] | string; gate: "zero" | "one_if_deterministic" | null; gateSource: string | null }
 export interface EvalComponent {
-  component: { id: string; name: string; kinds: string[]; deterministic: boolean; identities: string[]; stepKeys: string[]; integration: string; status: string; evidence: string; config?: Array<[string, string]>; improve?: string };
+  component: { id: string; name: string; kinds: string[]; deterministic: boolean; identities: string[]; stepKeys: string[]; integration: string; status: string; evidence: string; config?: Array<[string, string]>; improve?: string; currentVersion?: string };
   metrics: Array<{ metric: string; applicable: boolean; status: "not_applicable" | "not_measured" | "measured"; measurements: EvalMeasurement[] }>;
   measured: number;
   activity_in_this_database: Array<{ step_key: string; status: string; steps: number; last_at: string | null }> | null;

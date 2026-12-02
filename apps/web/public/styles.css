@@ -588,3 +588,28 @@ h2 { letter-spacing: .12em; text-transform: uppercase; font-size: .85rem; color:
 .sn-legend { display: flex; flex-wrap: wrap; gap: .3rem .9rem; font-family: var(--hud); font-size: .6rem; color: var(--muted); } .sn-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: .3rem; vertical-align: -1px; } .sn-legend i.dash { border: 1px dashed var(--muted); background: rgba(255,255,255,.08); }
 .sn-more summary { font-family: var(--hud); font-size: .72rem; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .sn-card, .sn-m .bar i, .sn-gy, .sn-gx { animation: none; opacity: 1; transform: none; } }
+
+/* Review: approvals and the evidence ladder */
+.rv-h { margin-top: 1rem; }
+.rv-list { display: grid; gap: .6rem; } @media (min-width: 900px) { .rv-list { grid-template-columns: 1fr 1fr; } }
+.rv-card { display: grid; gap: .4rem; padding: .8rem; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(180deg, var(--panel2), var(--panel)); color: inherit; text-decoration: none; min-width: 0; animation: mc-in .4s forwards ease-out; opacity: 0; transform: translateY(6px); }
+a.rv-card:hover, a.rv-card:focus-visible { border-color: var(--accent); }
+.rv-card.tier-weakened { border-left: 3px solid var(--red); } .rv-card.tier-reproduced, .rv-card.tier-supported { border-left: 3px solid var(--green); } .rv-card.tier-inconclusive { border-left: 3px solid var(--amber); }
+.rv-prop { border-left: 3px solid var(--violet); }
+.rv-top { display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; align-items: baseline; }
+.rv-fn { font-family: var(--hud); font-weight: 700; letter-spacing: .04em; overflow-wrap: anywhere; }
+.rv-tier { font-family: var(--hud); font-size: .6rem; letter-spacing: .1em; padding: .1rem .45rem; border-radius: 6px; border: 1px solid currentColor; }
+.rv-tier.tone-green { color: var(--green); } .rv-tier.tone-red { color: var(--red); } .rv-tier.tone-amber { color: var(--amber); } .rv-tier.tone-grey { color: var(--muted); } .rv-tier.tone-violet { color: var(--violet); }
+.rv-meta { font-family: var(--hud); font-size: .64rem; color: var(--muted); overflow-wrap: anywhere; }
+.rv-ladder { list-style: none; margin: .2rem 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+.rv-ladder li { font-family: var(--hud); font-size: .5rem; letter-spacing: .06em; text-align: center; padding: .3rem .1rem; border-radius: 5px; background: #111a48; color: #46538a; }
+.rv-ladder .done { background: var(--green); color: var(--bg); } .rv-ladder .here { background: var(--accent); color: var(--bg); font-weight: 700; } .rv-ladder .fail { background: var(--red); color: #fff; } .rv-ladder .human { border: 1px dashed var(--violet); color: var(--violet); background: transparent; }
+.rv-claim { margin: 0; font-size: .82rem; }
+.rv-spans { display: flex; flex-wrap: wrap; gap: .3rem; } .rv-spans code { font-size: .68rem; padding: .05rem .35rem; border-radius: 4px; background: #0d1436; border: 1px solid var(--line); color: var(--amber); }
+.rv-evals { list-style: none; margin: 0; padding: 0; font-family: var(--hud); font-size: .66rem; display: grid; gap: 2px; } .rv-evals small { color: var(--muted); }
+.rv-evals .o-supports { color: var(--green); } .rv-evals .o-weakens, .rv-evals .o-contradicts { color: var(--red); } .rv-evals .o-inconclusive { color: #e6c36a; }
+.rv-note { margin: 0; font-size: .72rem; color: var(--accent); }
+.rv-tiers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: .6rem; }
+.rv-tiers div { border: 1px solid var(--line); border-radius: 10px; padding: .4rem .5rem; background: #090f2e; } .rv-tiers b { display: block; font-family: var(--hud); font-size: 1.05rem; } .rv-tiers span { font-family: var(--hud); font-size: .48rem; letter-spacing: .08em; color: var(--muted); }
+.rv-tiers .tone-green b { color: var(--green); } .rv-tiers .tone-amber b { color: var(--amber); } .rv-tiers .tone-red b { color: var(--red); } .rv-tiers .tone-grey b { color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .rv-card { animation: none; opacity: 1; transform: none; } }

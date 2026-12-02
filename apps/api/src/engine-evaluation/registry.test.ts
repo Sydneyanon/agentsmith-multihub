@@ -56,4 +56,9 @@ describe("engine evidence registry", () => {
     expect(cal.items.map((i) => i.key)).toEqual(["low", "medium", "high"]); expect(cal.items.reduce((n, i) => n + i.denominator, 0)).toBe(27);
     for (const b of REGISTRY.breakdowns) expect(b.source.sha256).toBe(createHash("sha256").update(readFileSync(join(root, b.source.path), "utf8")).digest("hex"));
   });
+
+  it("every catalogue currentVersion names a version the registry actually records", async () => {
+    const { COMPONENTS } = await import("./catalogue.js");
+    for (const c of COMPONENTS.filter((x) => x.currentVersion)) expect(REGISTRY.measurements.some((m) => m.component === c.id && m.engine_version === c.currentVersion), c.id).toBe(true);
+  });
 });

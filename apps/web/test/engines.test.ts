@@ -90,4 +90,11 @@ describe("Engine Evaluation view", () => {
     expect(rows[0]).toContain("2026-11-20"); expect(rows[0]).toContain("candidate-2");
     expect(renderEngineDetail(E, "nope").textContent).toContain("Unknown engine");
   });
+
+  it("the card leads with the newest engine version's results, largest sample first", async () => {
+    const { headline } = await import("../src/view-engines.js");
+    const c = E.components[0]!;
+    const picked = headline(c);
+    expect(picked.find((m) => m.metric === "recall.strict")!.engine_version).toBe("structural-candidate-3@48d9a38");
+  });
 });
