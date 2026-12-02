@@ -2,8 +2,8 @@
   "schema": "agentsmith-release/1",
   "note": "The ONE release baseline. Every production machine must run `candidate.image` once approved; scripts/release-check.ts compares production with this file and exits non-zero on any drift. Update this file in the same commit as a new release candidate; set `approved` only when the owner approves it.",
   "candidate": {
-    "commit": "f578e93ff9e6ca8d2fcaa98552f74c8ec0a93775",
-    "image": "registry.fly.io/agentsmith-hub@sha256:49a030c1205e9943abdd24d8838391763a151720be195df75a4553c263f44918",
+    "commit": "e39cf6c57e5ba3d89b9cf52c43945aa828f452ad",
+    "image": "registry.fly.io/agentsmith-hub@sha256:36f55c523b148609c3b8c625e79abf97bf6e20d2087e3c36e5dec48cb1d5be1c",
     "smoke": "41/41",
     "built_on": "2026-12-02",
     "analyzer": "structural-solidity/2 (specialists 1 + storage-reference writes, execution validators 1)",
@@ -26,19 +26,19 @@
     ]
   },
   "approved": {
-    "commit": "f578e93ff9e6ca8d2fcaa98552f74c8ec0a93775",
-    "image": "registry.fly.io/agentsmith-hub@sha256:49a030c1205e9943abdd24d8838391763a151720be195df75a4553c263f44918",
+    "commit": "e39cf6c57e5ba3d89b9cf52c43945aa828f452ad",
+    "image": "registry.fly.io/agentsmith-hub@sha256:36f55c523b148609c3b8c625e79abf97bf6e20d2087e3c36e5dec48cb1d5be1c",
     "approved_on": "2026-12-02",
-    "scope": "API and collector only (owner approval 2026-12-02): main after PR #21 (dev/research-readiness merged). Same migrations as the previous release (no migration run); no configuration or secret change. API deployed 2026-12-02 09:12 on 2870320f99dd68; collector on the owner-approved replacement machine 8ed972ea15d178 (scheduled run 12:20 fetched; the original 8747e47a1501d8 was retired). Not approved: 0034/0035, worker activation, the private worker endpoint, scheduled bounty jobs beyond the collector, paid services."
+    "scope": "API ONLY (owner approval 2026-12-02): enables the collection watchdog (BOUNTY_COLLECTION_WATCHDOG=true in fly.hub.toml). Image ships exactly the applied migrations (0001-0007, 0011-0017, 0049; 0034/0035 and 0008 excluded); no migration run; no secret change. Deployed 2026-12-02 14:48 on 2870320f99dd68. The collector 8ed972ea15d178 intentionally stays on the f578e93 image (sha256:49a030c1...) until its move is approved, so release-check reports version_mismatch / behind_release for it. Not approved: 0034/0035 migrations, worker endpoint, worker, scheduled research jobs."
   },
   "previous": {
     "api": {
-      "commit": "5c12ebe7d7980a93408acec9af2b610e5d09aa57",
-      "image": "registry.fly.io/agentsmith-hub@sha256:7fca9726513adf48526c741eceb66f7d5023dce1535125d6f442d87c9a3e7b63"
+      "commit": "f578e93ff9e6ca8d2fcaa98552f74c8ec0a93775",
+      "image": "registry.fly.io/agentsmith-hub@sha256:49a030c1205e9943abdd24d8838391763a151720be195df75a4553c263f44918"
     },
     "collector": {
-      "commit": "5c12ebe7d7980a93408acec9af2b610e5d09aa57",
-      "image": "registry.fly.io/agentsmith-hub@sha256:7fca9726513adf48526c741eceb66f7d5023dce1535125d6f442d87c9a3e7b63"
+      "commit": "f578e93ff9e6ca8d2fcaa98552f74c8ec0a93775",
+      "image": "registry.fly.io/agentsmith-hub@sha256:49a030c1205e9943abdd24d8838391763a151720be195df75a4553c263f44918"
     }
   },
   "critical_fixes": [
