@@ -3,6 +3,7 @@ import "../engine/tools/tool-host/register.js"; // enables sandboxed tool execut
 import { runForgeTest } from "../engine/tools/foundry.js";
 import { runSlither } from "../engine/tools/slither.js";
 import { compileTarget } from "../engine/reproduction/run-template.js";
+import { selectorsOfAbi, validateFacetSelectors, type UsxDeploymentRecipe } from "../research-deployment-recipe-schema.js";
 import { verifiedTools, type VerifiedTools } from "../engine/tools/tools-image.js";
 import { forgeCompileForSnapshot } from "../engine/reproduction/forge-compile.js";
 import { verifiedCompileForSnapshot } from "../engine/verified-compile.js";
@@ -101,6 +102,35 @@ describe.skipIf(!haveImage)("M3 real-execution: forge + Slither compile from the
     expect(b.ok).toBe(true);
     if (!b.ok) return;
     expect(b.args).not.toContain("--via-ir");
+  });
+
+  it("I3a: a recipe's facet selector table is validated against a REALLY compiled facet ABI (static, no deployment)", async () => {
+    const FACET = `// SPDX-License-Identifier: MIT
+pragma solidity 0.8.28;
+contract Facet {
+  struct Cut { address target; bytes4[] sels; }
+  function setConfig(Cut calldata c) external {}
+  function value() external view returns (uint256) { return 1; }
+}
+`;
+    const profile: CompileProfile = { solc_version: "0.8.28", via_ir: false, optimizer_enabled: true, optimizer_runs: 200, evm_version: "paris", remappings: [] };
+    const comp = await compileTarget({ files: [{ path: "src/Facet.sol", content: Buffer.from(FACET) }], path: "src/Facet.sol", contract: "Facet", image: IMG, context: { dependencyFiles: [], remappings: [], profile } });
+    expect(comp.ok).toBe(true);
+    if (!comp.ok) return;
+    const derived = selectorsOfAbi(comp.abi); // selectors from the real compiler ABI (tuple arg expanded)
+    expect(derived.length).toBe(2); // setConfig((address,bytes4[])) and value()
+    const recipe: UsxDeploymentRecipe = {
+      protocol: "usx", profile_sha256: "a".repeat(64),
+      contracts: [{ name: "D", kind: "diamond", address_label: "d", provenance: { source: "synthetic_test_value", note: "t" } }, { name: "Facet", kind: "facet", address_label: "f", provenance: { source: "synthetic_test_value", note: "t" } }],
+      proxies: [], roles: [], facets: [{ diamond: "D", facet: "Facet", selectors: derived, provenance: { source: "derived_from_scripts", file: "script/Deploy.s.sol" } }],
+    };
+    // the declared cut matches the compiled code exactly
+    expect(validateFacetSelectors(recipe, [{ facet: "Facet", abi: comp.abi }])).toEqual([]);
+    // a tampered cut (wrong selector) is caught against the real ABI
+    recipe.facets[0]!.selectors = ["deadbeef"];
+    const issues = validateFacetSelectors(recipe, [{ facet: "Facet", abi: comp.abi }]);
+    expect(issues.some((i) => i.code === "missing_from_abi")).toBe(true);
+    expect(issues.some((i) => i.code === "missing_from_recipe")).toBe(true);
   });
 
   it("FAILURES are explicit — no silent fallback or omitted setting", async () => {
