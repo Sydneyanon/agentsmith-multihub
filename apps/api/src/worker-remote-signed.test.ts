@@ -165,7 +165,8 @@ describe("re-review NEW-2: dependency files a compiler is given are the pinned c
   const snap = snapOf("owner/signed", A);
   const L = "library L { function f() internal {} }\n";
   const GM = gitmodules("lib/x", "https://github.com/owner/libx.git");
-  const trees = () => recordingSource({ [`owner/signed@${A}`]: [blob("src/A.sol", "contract A {}\n"), blob(".gitmodules", GM), link("lib/x", P)], [`owner/libx@${P}`]: [blob("src/L.sol", L)] });
+  const CFG = '{"filter_paths": "", "solc_args": "--allow-paths /"}';
+  const trees = () => recordingSource({ [`owner/signed@${A}`]: [blob("src/A.sol", "contract A {}\n"), blob(".gitmodules", GM), link("lib/x", P)], [`owner/libx@${P}`]: [blob("src/L.sol", L), blob("slither.config.json", CFG)] });
   const dep = (over: Record<string, unknown> = {}) => ({ kind: "git_submodule", path: "lib/x", depth: 1, parent: { repository: "owner/signed", commit_sha: A, tree_sha: "1".repeat(40), path_in_parent: "lib/x" },
     declared_url: "https://github.com/owner/libx", source_url: "https://github.com/owner/libx", repository: "owner/libx", pinned_commit: P, pin_established_by: "gitlink_in_parent_tree", status: "acquired", ...over });
   const ctx = (...deps: unknown[]) => ({ manifest: { dependencies: deps, remappings: [], packages: [], limitations: [] }, files: {} });
@@ -180,6 +181,8 @@ describe("re-review NEW-2: dependency files a compiler is given are the pinned c
   it("refuses a planted slither.config.json (at the root or inside a dependency directory) and any non-Solidity file", async () => {
     expect((await run([{ path: "slither.config.json", content: Buffer.from('{"solc_args": "--allow-paths /"}') }])).code).toBe("approval_target_mismatch");
     expect((await run([{ path: "lib/x/slither.config.json", content: Buffer.from("{}") }])).code).toBe("approval_target_mismatch");
+    // even a GENUINE non-Solidity file of the pinned dependency (its own slither.config.json, exact bytes) is never handed to the compiler
+    expect((await run([{ path: "lib/x/slither.config.json", content: Buffer.from(CFG) }])).code).toBe("approval_target_mismatch");
     expect((await run([{ path: "lib/x/foundry.toml", content: Buffer.from("[profile.default]\n") }])).code).toBe("approval_target_mismatch");
     expect((await run([{ path: "src/Shadow.sol", content: Buffer.from("contract S {}\n") }])).code).toBe("approval_target_mismatch"); // outside every dependency directory
   });
