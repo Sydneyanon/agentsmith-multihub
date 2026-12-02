@@ -1,0 +1,173 @@
+{
+  "label": "SIDE RUN, development entry point (scripts/local-research-demo.ts --weirdness path), NOT the production-configured rehearsal",
+  "status": "completed",
+  "questions_step": "succeeded",
+  "challenge_step": "succeeded",
+  "considered": {
+    "W1": 17,
+    "W2": 30,
+    "W3": 5,
+    "W4": 1,
+    "W5a": 7,
+    "W5b": 1
+  },
+  "questions": 5,
+  "question_list": [
+    {
+      "hypothesis_id": "189acd5f-b936-4dc6-bea0-6382833dbb24",
+      "rule": "W1",
+      "function": "Config.setFeeOpen(uint256)",
+      "class": "anomaly/w1-guard-gap",
+      "challenge_as": "access-control",
+      "at": "contracts/Admin.sol:20",
+      "relation_to_structural_leads": "same_statement",
+      "same_statement_as": [
+        {
+          "class": "access-control",
+          "generator": "solidity-structural-specialists",
+          "hypothesis_id": "4a037e20-3c08-48a9-a492-a3f3ef5b7d27"
+        }
+      ],
+      "same_function_as": []
+    },
+    {
+      "hypothesis_id": "032fb0bf-81c6-4489-943d-1f02579b6d16",
+      "rule": "W1",
+      "function": "Config.setOracleOpen(address)",
+      "class": "anomaly/w1-guard-gap",
+      "challenge_as": "access-control",
+      "at": "contracts/Admin.sol:21",
+      "relation_to_structural_leads": "same_statement",
+      "same_statement_as": [
+        {
+          "class": "access-control",
+          "generator": "solidity-structural-specialists",
+          "hypothesis_id": "516f27e5-f5e9-4198-9bfd-c4c732424449"
+        }
+      ],
+      "same_function_as": []
+    },
+    {
+      "hypothesis_id": "5e65a56c-9fa8-4ad4-aeee-ec1cc9beb9fc",
+      "rule": "W1",
+      "function": "Config.addMinter(address)",
+      "class": "anomaly/w1-guard-gap",
+      "challenge_as": "access-control",
+      "at": "contracts/Admin.sol:25",
+      "relation_to_structural_leads": "same_statement",
+      "same_statement_as": [
+        {
+          "class": "access-control",
+          "generator": "solidity-structural-specialists",
+          "hypothesis_id": "5675a480-c9d6-4cb4-95af-fa8d2364ba15"
+        }
+      ],
+      "same_function_as": []
+    },
+    {
+      "hypothesis_id": "b451f2b0-5ab2-42a9-ab0c-108317a0e916",
+      "rule": "W4",
+      "function": "Misc.ignored(address)",
+      "class": "anomaly/w4-return-outlier",
+      "challenge_as": "unchecked-call",
+      "at": "contracts/Misc.sol:18",
+      "relation_to_structural_leads": "same_statement",
+      "same_statement_as": [
+        {
+          "class": "unchecked-call",
+          "generator": "solidity-structural-specialists",
+          "hypothesis_id": "7f306fc6-f64b-4521-83d1-3a3277710f85"
+        }
+      ],
+      "same_function_as": []
+    },
+    {
+      "hypothesis_id": "695f694f-2d9b-4370-b483-fb2dd178f7de",
+      "rule": "W1",
+      "function": "ModArg.setOtherWrongArg(address,address)",
+      "class": "anomaly/w1-guard-gap",
+      "challenge_as": "access-control",
+      "at": "contracts/ModArg.sol:10",
+      "relation_to_structural_leads": "same_statement",
+      "same_statement_as": [
+        {
+          "class": "access-control",
+          "generator": "solidity-structural-specialists",
+          "hypothesis_id": "b3f7704e-fd92-4186-9262-f35e607b7e1e"
+        }
+      ],
+      "same_function_as": []
+    }
+  ],
+  "evaluations": [
+    {
+      "outcome": "supports",
+      "evaluator": "execution-challenge-access-control",
+      "rationale": "unprivileged-caller execution (reachability of the sensitive statement): an unprivileged caller runs setFeeOpen to completion and reaches contracts/Admin.sol:20: the flagged statement executed. Trace: note: this shows REACHABILITY by an unprivileged caller; whether the statement is a privileged action is the specialist's classification, not something execution can prove | deployment: privileged address is a third party; constructor run by it | attacker calls setFeeOpen(...) -> completes without reverting.",
+      "hypothesis_id": "189acd5f-b936-4dc6-bea0-6382833dbb24"
+    },
+    {
+      "outcome": "supports",
+      "evaluator": "execution-challenge-access-control",
+      "rationale": "unprivileged-caller execution (reachability of the sensitive statement): an unprivileged caller runs setOracleOpen to completion and reaches contracts/Admin.sol:21: the flagged statement executed. Trace: note: this shows REACHABILITY by an unprivileged caller; whether the statement is a privileged action is the specialist's classification, not something execution can prove | deployment: privileged address is a third party; constructor run by it | attacker calls setOracleOpen(...) -> completes without reverting.",
+      "hypothesis_id": "032fb0bf-81c6-4489-943d-1f02579b6d16"
+    },
+    {
+      "outcome": "supports",
+      "evaluator": "execution-challenge-access-control",
+      "rationale": "unprivileged-caller execution (reachability of the sensitive statement): an unprivileged caller runs addMinter to completion and reaches contracts/Admin.sol:25: the flagged statement executed. Trace: note: this shows REACHABILITY by an unprivileged caller; whether the statement is a privileged action is the specialist's classification, not something execution can prove | deployment: privileged address is a third party; constructor run by it | attacker calls addMinter(...) -> completes without reverting.",
+      "hypothesis_id": "5e65a56c-9fa8-4ad4-aeee-ec1cc9beb9fc"
+    },
+    {
+      "outcome": "supports",
+      "evaluator": "execution-challenge-unchecked-call",
+      "rationale": "failing low-level call: does the function still complete and advance state or retain ether?: with the call failing the function still completes and retains 1 ether that was not delivered. Trace: ignored: call to attacker FAILS (modelled failure, line 18).",
+      "hypothesis_id": "b451f2b0-5ab2-42a9-ab0c-108317a0e916"
+    },
+    {
+      "outcome": "supports",
+      "evaluator": "execution-challenge-access-control",
+      "rationale": "unprivileged-caller execution (reachability of the sensitive statement): an unprivileged caller runs setOtherWrongArg to completion and reaches contracts/ModArg.sol:10: the flagged statement executed. Trace: note: this shows REACHABILITY by an unprivileged caller; whether the statement is a privileged action is the specialist's classification, not something execution can prove | deployment: privileged address is a third party; constructor run by it | attacker calls setOtherWrongArg(...) -> completes without reverting.",
+      "hypothesis_id": "695f694f-2d9b-4370-b483-fb2dd178f7de"
+    }
+  ],
+  "foundry": [
+    {
+      "reason": "no verified tools image",
+      "attempted": false,
+      "hypothesis_id": "189acd5f-b936-4dc6-bea0-6382833dbb24"
+    },
+    {
+      "reason": "no verified tools image",
+      "attempted": false,
+      "hypothesis_id": "032fb0bf-81c6-4489-943d-1f02579b6d16"
+    },
+    {
+      "reason": "no verified tools image",
+      "attempted": false,
+      "hypothesis_id": "5e65a56c-9fa8-4ad4-aeee-ec1cc9beb9fc"
+    },
+    {
+      "reason": "no verified tools image",
+      "attempted": false,
+      "hypothesis_id": "b451f2b0-5ab2-42a9-ab0c-108317a0e916"
+    },
+    {
+      "reason": "no verified tools image",
+      "attempted": false,
+      "hypothesis_id": "695f694f-2d9b-4370-b483-fb2dd178f7de"
+    }
+  ],
+  "dossier_before": {
+    "entries": 18,
+    "multi_engine": 0
+  },
+  "dossier_after": {
+    "entries": 23,
+    "multi_engine": 0,
+    "weirdness_entries": 5,
+    "experimental": [
+      "weirdness-rules (Weirdness v0: noisy, experimental; its generator family is not in the code's identity list, so nothing it supports is ever counted)"
+    ]
+  }
+}
