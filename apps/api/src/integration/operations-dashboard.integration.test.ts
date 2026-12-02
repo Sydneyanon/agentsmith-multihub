@@ -29,7 +29,7 @@ const OPERATOR = randomBytes(36).toString("base64url");
 const corpus = join(REPO_ROOT, "eval", "dev", "contracts");
 const sol = readdirSync(corpus).sort();
 const devFiles = () => [...sol.map((f) => ({ path: `src/${f}`, content: readFileSync(join(corpus, f), "utf8") })), ...sol.slice(0, 2).map((f) => ({ path: `test/${f}`, content: readFileSync(join(corpus, f), "utf8") })), { path: "README.md", content: "# fixture\n" }];
-const SWITCHES = { STRUCTURAL_ANALYSIS_ENABLED: "true" };
+const SWITCHES = { STRUCTURAL_ANALYSIS_ENABLED: "true", WORKER_ALLOW_UNSIGNED_APPROVALS: "true" }; // unsigned approvals: this suite tests the pipeline (gate 1: signed-approvals.integration.test.ts)
 const scopeOf = (programme: string, extra: string[] = []) => ({ programme, in_scope_paths: [...sol.map((f) => `src/${f}`), ...extra], evidence: "docs/research-runs/usx-scope-evidence.md", evidence_sha256: "c".repeat(64) });
 
 describe.skipIf(skipIntegration)("live operations dashboard: progress records and read-only aggregation from stored records", () => {

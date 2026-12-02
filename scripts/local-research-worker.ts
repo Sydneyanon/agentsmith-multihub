@@ -23,6 +23,6 @@ process.once("SIGTERM", () => controller.abort());
 log("info", "remote_worker_starting", { api: new URL(settings.apiUrl).origin, token_id: settings.tokenId, token_file_removed: settings.tokenFileRemoved, github: `loopback stand-in ${origin}` });
 const client = new WorkerApiClient({ baseUrl: settings.apiUrl, token: settings.token });
 const source = new GitHubSource({ testOrigins: { api: origin, archive: [origin] }, requestTimeoutMs: 60_000 });
-const r = await runRemoteResearchWorker(client, "remote-local-demo", controller.signal, { source, log: (level, message, fields) => log(level, message, fields ?? {}) });
+const r = await runRemoteResearchWorker(client, "remote-local-demo", controller.signal, { source, approval: settings.approval, log: (level, message, fields) => log(level, message, fields ?? {}) });
 log("info", "stopped", { stop: r.stop, detail: r.detail ?? null });
 process.exitCode = r.stop === "token_rejected" ? EXIT_TOKEN_REJECTED : r.stop === "run_cancelled" ? EXIT_RUN_CANCELLED : r.stop === "run_finished" ? 0 : 1;

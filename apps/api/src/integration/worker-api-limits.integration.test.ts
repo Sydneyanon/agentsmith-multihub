@@ -15,7 +15,7 @@ import { migratedTestDatabase, skipIntegration, type TestDatabase } from "./harn
  * 2. Per-token storage quotas (D4) are enforced by the API itself, in the same transaction as the write: a refused upload stores nothing.
  */
 const OPERATOR = randomBytes(36).toString("base64url");
-const SWITCHES = { STRUCTURAL_ANALYSIS_ENABLED: "true" };
+const SWITCHES = { STRUCTURAL_ANALYSIS_ENABLED: "true", WORKER_ALLOW_UNSIGNED_APPROVALS: "true" }; // unsigned approvals: this suite tests the pipeline (gate 1: signed-approvals.integration.test.ts)
 
 describe.skipIf(skipIntegration)("the worker API enforces its auth-failure limit and per-token storage quotas", () => {
   let db: TestDatabase; let app: FastifyInstance; let base = "";

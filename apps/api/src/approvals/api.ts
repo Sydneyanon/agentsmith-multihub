@@ -3,6 +3,8 @@ import type { Pool } from "pg";
 import { z } from "zod";
 import { approvalOfRun } from "./gate.js";
 import { ApprovalError, decideProposal, getProposal, listApprovals, listProposals, proposeResearchTargets, startApprovedRun } from "./store.js";
+import { parseApprovalPublicKey } from "./signed.js";
+import { recordSignature, statementForDecision } from "./signatures.js";
 
 /**
  * Research proposals and approvals (step 4, workstream A). Every route is under /v1 and therefore bearer-protected by the default-deny
@@ -26,8 +28,10 @@ export function approvalFailure(reply: FastifyReply, error: unknown) {
   throw error;
 }
 
-export function registerApprovalRoutes(app: FastifyInstance, pool: Pool | undefined) {
+export function registerApprovalRoutes(app: FastifyInstance, pool: Pool | undefined, env: Record<string, string | undefined> = process.env) {
   const need = (reply: FastifyReply) => (pool ? null : reply.code(503).send({ error: "database_not_configured" }));
+  // gate 1 (defence in depth only; the worker's own check is the security claim): when set, only signatures by this key are recorded
+  const trustedKey = env.APPROVAL_PUBLIC_KEY?.trim() ? parseApprovalPublicKey(env.APPROVAL_PUBLIC_KEY) : null;
 
   app.get("/v1/research/proposals", async (request, reply) => {
     if (need(reply)) return reply;
@@ -69,6 +73,24 @@ export function registerApprovalRoutes(app: FastifyInstance, pool: Pool | undefi
       const r = await startApprovedRun(pool!, uuid.parse((request.params as { id: string }).id), b.started_by ?? OPERATOR);
       return reply.code(r.reused ? 200 : 201).send({ ...r, execution_mode: "passive_only", active_testing_allowed: false });
     } catch (error) { return approvalFailure(reply, error); }
+  });
+  /**
+   * Gate 1 of 0034: the canonical statement of an exact-commit approval, for the OWNER to review and sign offline (approvals/sign-main.ts).
+   * Unsigned and harmless: it starts nothing. The owner must read what it names (repository, commit, stages, validity) before signing.
+   */
+  app.get("/v1/research/approvals/:id/statement", async (request, reply) => {
+    if (need(reply)) return reply;
+    try {
+      const q = z.object({ ttl_days: z.coerce.number().int().min(1).max(31).optional() }).strict().parse(request.query ?? {});
+      const r = await statementForDecision(pool!, uuid.parse((request.params as { id: string }).id), q.ttl_days ? { ttlMs: q.ttl_days * 86_400_000 } : {});
+      return reply.header("cache-control", "no-store").send(r);
+    } catch (error) { return approvalFailure(reply, error); }
+  });
+  /** Records the owner's signature of that statement (append-only). The API checks it describes the approval and verifies. */
+  app.post("/v1/research/approvals/:id/signature", async (request, reply) => {
+    if (need(reply)) return reply;
+    try { return reply.code(201).send(await recordSignature(pool!, uuid.parse((request.params as { id: string }).id), request.body ?? {}, { trustedKey })); }
+    catch (error) { return approvalFailure(reply, error); }
   });
   app.get("/v1/research/runs/:id/approval", async (request, reply) => {
     if (need(reply)) return reply;

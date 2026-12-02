@@ -10,6 +10,7 @@ import type { ClaimedStep } from "./worker.js";
 import type { StepProgress } from "./step-progress.js";
 import { redactWorkerTokens } from "./worker-tokens.js";
 import { internalApiFetch } from "./net/internal-fetch.js";
+import type { ReportedSignedApproval } from "./approvals/signed.js";
 
 /**
  * Option D: the remote implementation of the research port. It holds no database credential, only the run-scoped worker token, and
@@ -223,6 +224,8 @@ export class WorkerApiClient implements WorkerLoopPort, ResearchStorePort, Resea
     return { step_id: this.heldStep };
   }
   sealedSnapshot(_runId: string): Promise<SealedSnapshotRef> { return this.call("sealed_snapshot", this.stepRef(), false); }
+  /** Gate 1 of 0034: the run's signed approval as the API reports it (untrusted: the worker verifies it, approvals/signed.ts). */
+  runSignature(): Promise<ReportedSignedApproval | null> { return this.call("run_signature", this.stepRef(), false); }
   snapshotSources(snapshotId: string): Promise<Array<{ path: string; text: string }>> { return this.call("snapshot_sources", { ...this.stepRef(), snapshot_id: snapshotId }, false); }
   async snapshotSolidityFiles(snapshotId: string): Promise<Array<{ path: string; content: Buffer }>> {
     const files = await this.call<Array<{ path: string; content_base64: string }>>("snapshot_solidity_files", { ...this.stepRef(), snapshot_id: snapshotId }, false);

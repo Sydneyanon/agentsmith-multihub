@@ -84,7 +84,7 @@ try {
   const tokenFile = join(dir, `token-${randomUUID()}`); writeFileSync(tokenFile, `${minted.token}\n`, { mode: 0o600 });
   const spec = join(dir, "fixture.json"); writeFileSync(spec, JSON.stringify({ owner: OWNER, repo: NAME, files: FILES, ...(SHADOW ? { commit: fx.commitSha } : {}) }));
   const pause = join(dir, "pause");
-  const worker = start("apps/api/src/integration/remote-worker-child.ts", { NODE_ENV: "test", WORKER_STORE: "api", WORKER_API_URL: `http://127.0.0.1:${ports.priv}`, WORKER_API_TOKEN_FILE: tokenFile, STRUCTURAL_ANALYSIS_ENABLED: "true",
+  const worker = start("apps/api/src/integration/remote-worker-child.ts", { NODE_ENV: "test", WORKER_STORE: "api", WORKER_API_URL: `http://127.0.0.1:${ports.priv}`, WORKER_API_TOKEN_FILE: tokenFile, WORKER_ALLOW_UNSIGNED_APPROVALS: "true", STRUCTURAL_ANALYSIS_ENABLED: "true",
     REMOTE_CHILD_FIXTURE: spec, REMOTE_CHILD_DEADLINE_MS: "300000", REMOTE_CHILD_PAUSE_BEFORE: "challenge_leads", REMOTE_CHILD_PAUSE_FILE: pause });
   procs.push(worker);
 

@@ -19,6 +19,8 @@ import { APEX_SHADOW_STEP_KEY } from "./apex/shadow-target.js";
 import { processApexShadowStep, type ShadowStepContext } from "./apex/shadow-step.js";
 import { DEPENDENCY_STEP_KEY } from "./acquisition/dependencies.js";
 import { processAcquireDependenciesStep } from "./acquisition/dependency-step.js";
+import { acquireStepInput } from "./acquisition/step.js";
+import { ApprovalStatementError, parseApprovalPublicKey, SignedApprovalRefused, verifySignedApproval, type ApprovalPublicKey, type StatementStages } from "./approvals/signed.js";
 
 /**
  * Option D's worker runtime: the same loop (runWorkerLoop) and the same step handlers as the direct worker, with the database replaced
@@ -28,8 +30,53 @@ export const EXIT_REMOTE_CONFIG = 64;
 export const EXIT_TOKEN_REJECTED = 77;
 /** D6: the run was cancelled (or failed) while this worker held a token for it: the worker stops at once and writes nothing more. */
 export const EXIT_RUN_CANCELLED = 78;
+/** Gate 1 of 0034: the run's owner-signed approval did not verify for what this worker claimed; it acquired and analysed nothing. */
+export const EXIT_APPROVAL_REFUSED = 79;
 
-export type RemoteWorkerSettings = { apiUrl: string; token: string; tokenId: string };
+export type RemoteWorkerSettings = { apiUrl: string; token: string; tokenId: string; approval: SignedApprovalPolicy };
+
+/**
+ * Gate 1 of 0034: how this worker treats approvals. "verify" (the only production mode): before ANY claimed step, the run's owner
+ * signature must verify against WORKER_APPROVAL_PUBLIC_KEY (raw Ed25519 key in base64, as `approvals:sign keygen` prints it, or PEM;
+ * not a secret) for the repository and commit this worker is about to work on. Without a key the worker refuses to start. Only outside
+ * production, and only with WORKER_ALLOW_UNSIGNED_APPROVALS=true, may a worker run unsigned approvals (tests, local rehearsals): an
+ * explicit setting, never a default, and never in production (mirrors approvalGatePolicy in worker.ts).
+ */
+export type SignedApprovalPolicy = { mode: "verify"; key: ApprovalPublicKey } | { mode: "unsigned_allowed" };
+export function signedApprovalPolicy(env: Record<string, string | undefined>): SignedApprovalPolicy {
+  const raw = env.WORKER_APPROVAL_PUBLIC_KEY?.trim();
+  if (raw) {
+    try { return { mode: "verify", key: parseApprovalPublicKey(raw) }; } catch (error) { throw new RemoteWorkerConfigError(`WORKER_APPROVAL_PUBLIC_KEY is ${error instanceof ApprovalStatementError ? error.message : "invalid"}`); }
+  }
+  if (env.NODE_ENV !== "production" && env.WORKER_ALLOW_UNSIGNED_APPROVALS === "true") return { mode: "unsigned_allowed" };
+  throw new RemoteWorkerConfigError("refusing to start: WORKER_APPROVAL_PUBLIC_KEY (the owner's approval-signing public key) is not configured; a remote worker verifies every run's owner-signed approval and cannot run without it");
+}
+
+/** Which approved stage each served step needs (acquisition needs only the signed approval of the target itself). */
+const STAGE_OF_STEP: Readonly<Record<string, keyof StatementStages | null>> = {
+  [ACQUIRE_STEP_KEY]: null, [DEPENDENCY_STEP_KEY]: "dependencies", [ANALYZE_STEP_KEY]: "structural_analysis", [SLITHER_STEP_KEY]: "slither_scan",
+  [CHALLENGE_STEP_KEY]: "structural_analysis", [DOSSIER_STEP_KEY]: "structural_analysis", [APEX_SHADOW_STEP_KEY]: "apex_shadow",
+};
+
+/**
+ * Verifies the run's owner-signed approval for the step this worker claimed, BEFORE it does anything for that step. The target is what
+ * this worker works on: the repository and ref in the claimed step's input (acquisition, APEX), otherwise the run's sealed snapshot (the
+ * snapshot the later steps read). The API's report supplies only what the signature covers; any mismatch throws SignedApprovalRefused.
+ */
+export async function verifyStepApproval(client: WorkerApiClient, step: ClaimedStep, policy: SignedApprovalPolicy, now = new Date()): Promise<void> {
+  if (policy.mode !== "verify") return;
+  if (!(step.step_key in STAGE_OF_STEP)) throw new SignedApprovalRefused("approval_stage_not_approved", `step ${step.step_key} is not covered by any approved stage`);
+  let target: { repository: string; commit: string };
+  if (typeof step.input["repository"] === "string") {
+    const input = acquireStepInput.safeParse({ repository: step.input["repository"], ...(step.input["ref"] !== undefined ? { ref: step.input["ref"] } : {}) });
+    if (!input.success) throw new SignedApprovalRefused("approval_not_exact_commit", "the claimed step names no valid repository and ref");
+    target = { repository: input.data.repository, commit: input.data.ref ?? "(default branch)" };
+  } else {
+    const snap = await client.sealedSnapshot(step.workflow_run_id);
+    target = { repository: snap.repository, commit: snap.commitSha };
+  }
+  verifySignedApproval(target, await client.runSignature(), policy.key, { now, stage: STAGE_OF_STEP[step.step_key] ?? null });
+}
 
 /** Environment names that would hand a remote worker a database connection. Any of them present refuses the start. */
 const DATABASE_ENV = /^(DATABASE_URL|WORKER_DATABASE_URL|DIRECT_DATABASE_URL|TEST_DATABASE_URL|PG(HOST|HOSTADDR|PORT|DATABASE|USER|PASSWORD|PASSFILE|SERVICE|SERVICEFILE|SSLKEY|SSLCERT))$|DATABASE_URL$|_DB_URL$/;
@@ -73,7 +120,9 @@ export function remoteWorkerSettings(env: Record<string, string | undefined>, io
   // environment): the token must not be in this process's environment under ANY name. Fail closed and name the variable, never the value.
   const leaked = Object.entries(env).filter(([, v]) => typeof v === "string" && v.trim() === token).map(([k]) => k);
   if (leaked.length) throw new RemoteWorkerConfigError(`refusing to start: the worker token is also present in the environment as ${leaked.join(", ")}; deliver it only as a file`);
-  return { apiUrl: url.toString(), token, tokenId: parsed.tokenId, tokenSource: file === "-" ? "stdin" : "file", tokenFileRemoved: removed };
+  // gate 1 of 0034, last: fail closed without the owner's approval-signing public key (production can never opt out)
+  const approval = signedApprovalPolicy(env);
+  return { apiUrl: url.toString(), token, tokenId: parsed.tokenId, tokenSource: file === "-" ? "stdin" : "file", tokenFileRemoved: removed, approval };
 }
 
 /** The step keys a remote worker asks for: the research subset of what the switches enable (the same switches as the direct worker). */
@@ -82,7 +131,7 @@ export function remoteStepKeys(env: Record<string, string | undefined>): string[
   return intakeStepKeys(env).filter((k) => (RESEARCH_STEP_KEYS as readonly string[]).includes(k) && (k !== SLITHER_STEP_KEY || slitherScanClaimable(env)));
 }
 
-export type RemoteStop = "aborted" | "run_finished" | "run_cancelled" | "token_rejected";
+export type RemoteStop = "aborted" | "run_finished" | "run_cancelled" | "token_rejected" | "approval_refused";
 
 /**
  * One claimed step. Acquisition and the optional Slither stage run here (they handle untrusted archives and an external tool); for the
@@ -90,10 +139,14 @@ export type RemoteStop = "aborted" | "run_finished" | "run_cancelled" | "token_r
  * recomputes the analysis, runs the validators and builds the dossier itself (D1, D3), while this worker keeps the lease alive.
  */
 export async function executeRemoteStep(client: WorkerApiClient, workerId: string, step: ClaimedStep,
-  options: { source: RepositorySource; env?: Record<string, string | undefined>; heartbeatMs?: number; /** tests only: the shadow stage's compute and limits */ shadow?: Pick<ShadowStepContext, "compute" | "computeLimits" | "shadowLimits"> }): Promise<void> {
+  options: { source: RepositorySource; env?: Record<string, string | undefined>; heartbeatMs?: number; /** default: signedApprovalPolicy(env) */ approval?: SignedApprovalPolicy;
+    /** tests only: the shadow stage's compute and limits */ shadow?: Pick<ShadowStepContext, "compute" | "computeLimits" | "shadowLimits"> }): Promise<void> {
   const env = options.env ?? process.env; const beat = options.heartbeatMs ? { heartbeatMs: options.heartbeatMs } : {};
+  const approval = options.approval ?? signedApprovalPolicy(env); // throws (fails closed) before anything when no key is configured
   client.scopeToStep(step.id); client.adoptStep(step);
   try {
+    // gate 1 of 0034: nothing is acquired, fetched or analysed for this step unless the owner's signature verifies for it
+    await verifyStepApproval(client, step, approval);
     if (step.step_key === ACQUIRE_STEP_KEY) await processAcquireRepositoryStep({ worker: client, workerId, source: options.source, store: client, ...beat }, step);
     else if (step.step_key === DEPENDENCY_STEP_KEY) {
       // C3: each dependency is acquired HERE through the same untrusted-archive path as the repository itself, and sealed only after the
@@ -124,9 +177,10 @@ const API_DERIVED: Record<string, string> = { [ANALYZE_STEP_KEY]: "structure_ana
 
 export async function runRemoteResearchWorker(
   client: WorkerApiClient, workerId: string, signal: AbortSignal,
-  options: WorkerLoopOptions & { source: RepositorySource; env?: Record<string, string | undefined>; heartbeatMs?: number },
+  options: WorkerLoopOptions & { source: RepositorySource; env?: Record<string, string | undefined>; heartbeatMs?: number; approval?: SignedApprovalPolicy },
 ): Promise<{ stop: RemoteStop; detail?: string }> {
   const env = options.env ?? process.env;
+  const approval = options.approval ?? signedApprovalPolicy(env); // fails closed before the first claim
   const inner = new AbortController();
   const abort = () => inner.abort(); signal.addEventListener("abort", abort, { once: true });
   let stop: { stop: RemoteStop; detail?: string } = { stop: "aborted" };
@@ -146,9 +200,11 @@ export async function runRemoteResearchWorker(
         try { await client.fail(stepId, redactWorkerTokens(reason), retryable); } catch (error) { if (halt(error)) throw new LeaseLostError("token no longer valid; the step is recovered by lease expiry"); throw error; }
       },
       execute: async (step) => {
-        try { await executeRemoteStep(client, workerId, step, { source: options.source, env, ...(options.heartbeatMs ? { heartbeatMs: options.heartbeatMs } : {}) }); } catch (error) {
+        try { await executeRemoteStep(client, workerId, step, { source: options.source, env, approval, ...(options.heartbeatMs ? { heartbeatMs: options.heartbeatMs } : {}) }); } catch (error) {
           // a rejected token or a finished run ends the worker; the step (if still ours) is recovered by lease expiry, never failed by us
           if (halt(error)) throw new LeaseLostError(`stopping: ${error instanceof Error ? error.message : String(error)}`);
+          // gate 1: the loop records the refusal as a permanent failure of the step (the run fails), then the worker stops (exit 79)
+          if (error instanceof SignedApprovalRefused) { stop = { stop: "approval_refused", detail: error.code }; inner.abort(); }
           throw error;
         }
       },

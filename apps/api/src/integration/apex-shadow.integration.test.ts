@@ -33,7 +33,7 @@ import { ResearchFixture } from "./research-helpers.js";
  * isolation of a failing stage, the one worker-API operation, and the Operations endpoint. Every comparison of evidence is byte-for-byte
  * over the evidence tables of the whole database, before and after the shadow step.
  */
-const SWITCHES = { STRUCTURAL_ANALYSIS_ENABLED: "true" };
+const SWITCHES = { STRUCTURAL_ANALYSIS_ENABLED: "true", WORKER_ALLOW_UNSIGNED_APPROVALS: "true" }; // unsigned approvals: this suite tests the pipeline (gate 1: signed-approvals.integration.test.ts)
 const OPERATOR = randomBytes(36).toString("base64url");
 const GH_TOKEN = "github_pat_" + "11ABCDEFG0" + "z".repeat(72);
 const APPROVER = "owner@agentsmith (approval 2026-11-28)";

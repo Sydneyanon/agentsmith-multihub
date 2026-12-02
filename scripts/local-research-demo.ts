@@ -333,7 +333,7 @@ try {
   secrets.push(minted.body.token);
   const tokenFile = join(dir, `token-${randomUUID()}`); writeFileSync(tokenFile, `${minted.body.token}\n`, { mode: 0o600 });
   const t0 = Date.now();
-  const worker = start("scripts/local-research-worker.ts", { NODE_ENV: "test", WORKER_STORE: "api", WORKER_API_URL: `http://127.0.0.1:${ports.priv}`, WORKER_API_TOKEN_FILE: tokenFile,
+  const worker = start("scripts/local-research-worker.ts", { NODE_ENV: "test", WORKER_STORE: "api", WORKER_API_URL: `http://127.0.0.1:${ports.priv}`, WORKER_API_TOKEN_FILE: tokenFile, WORKER_ALLOW_UNSIGNED_APPROVALS: "true",
     STRUCTURAL_ANALYSIS_ENABLED: "true", LOCAL_GITHUB_STANDIN_ORIGIN: gh.origin, ...TOOL_ENV, ...APEX_ENV, ...DEP_ENV });
   procs.push(worker);
 

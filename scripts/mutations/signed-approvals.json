@@ -1,0 +1,72 @@
+{
+ "command": "REQUIRE_INTEGRATION=1 npx vitest run apps/api/src/approvals/signed.test.ts apps/api/src/integration/signed-approvals.integration.test.ts",
+ "_comment": "Gate 1 of 0034 (owner-signed approvals): each mutation removes ONE protection of the worker's verification. Needs TEST_DATABASE_URL (a disposable loopback cluster) in the environment; REQUIRE_INTEGRATION=1 makes a missing database a failure, never a skip.",
+ "mutations": [
+  {
+   "name": "skip the signature check",
+   "file": "apps/api/src/approvals/signed.ts",
+   "old": "  if (!genuine) {",
+   "new": "  if (false && !genuine) {"
+  },
+  {
+   "name": "skip the repository comparison (use the repository the API reports)",
+   "file": "apps/api/src/approvals/signed.ts",
+   "old": "decision_id: String(r.decision_id ?? \"\"), repository, commit",
+   "new": "decision_id: String(r.decision_id ?? \"\"), repository: String(r.repository ?? \"\"), commit"
+  },
+  {
+   "name": "skip the commit comparison (use the commit the API reports)",
+   "file": "apps/api/src/approvals/signed.ts",
+   "old": "repository, commit: target.commit,",
+   "new": "repository, commit: String(r.commit ?? \"\"),"
+  },
+  {
+   "name": "skip the expiry check",
+   "file": "apps/api/src/approvals/signed.ts",
+   "old": "  if (expires <= now) throw refuse(",
+   "new": "  if (false) throw refuse("
+  },
+  {
+   "name": "accept any key (verify with the key the API reports)",
+   "file": "apps/api/src/approvals/signed.ts",
+   "old": "verify(null, Buffer.from(bytes, \"utf8\"), trusted.key, signature)",
+   "new": "verify(null, Buffer.from(bytes, \"utf8\"), parseApprovalPublicKey(r.public_key ?? \"\").key, signature)"
+  },
+  {
+   "name": "skip the purpose/version check (use the purpose the API reports)",
+   "file": "apps/api/src/approvals/signed.ts",
+   "old": "purpose: APPROVAL_PURPOSE, version: APPROVAL_VERSION, decision_id: String(",
+   "new": "purpose: String(r.purpose ?? \"\"), version: Number(r.version), decision_id: String("
+  },
+  {
+   "name": "skip the approved-stage check",
+   "file": "apps/api/src/approvals/signed.ts",
+   "old": "  if (opts.stage && !statement.stages[opts.stage]) throw",
+   "new": "  if (false) throw"
+  },
+  {
+   "name": "the worker does not verify before a step",
+   "file": "apps/api/src/worker-remote.ts",
+   "old": "    await verifyStepApproval(client, step, approval);\n",
+   "new": ""
+  },
+  {
+   "name": "production may opt out of signed approvals",
+   "file": "apps/api/src/worker-remote.ts",
+   "old": "if (env.NODE_ENV !== \"production\" && env.WORKER_ALLOW_UNSIGNED_APPROVALS === \"true\")",
+   "new": "if (env.WORKER_ALLOW_UNSIGNED_APPROVALS === \"true\")"
+  },
+  {
+   "name": "no key and no opt-out: run unsigned instead of refusing to start",
+   "file": "apps/api/src/worker-remote.ts",
+   "old": "  throw new RemoteWorkerConfigError(\"refusing to start: WORKER_APPROVAL_PUBLIC_KEY",
+   "new": "  return { mode: \"unsigned_allowed\" }; throw new RemoteWorkerConfigError(\"refusing to start: WORKER_APPROVAL_PUBLIC_KEY"
+  },
+  {
+   "name": "a refused approval does not stop the worker (no exit 79)",
+   "file": "apps/api/src/worker-remote.ts",
+   "old": "stop = { stop: \"approval_refused\", detail: error.code }; inner.abort(); }",
+   "new": "stop = { stop: \"approval_refused\", detail: error.code }; }"
+  }
+ ]
+}
