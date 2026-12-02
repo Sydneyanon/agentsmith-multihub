@@ -130,7 +130,7 @@ export async function exportSnapshot(pool: Pool, runId: string, dir: string): Pr
 
 // ---------------------------------------------------------------------------------------------------------------- import
 
-export type ImportReport = { runId: string; capability: string; stored: number; rejected: { unanchored: number; outsideTargets: number; unknownClass: number; locationsInStoredClaims: number }; classesExamined: string[] };
+export type ImportReport = { runId: string; capability: string; stored: number; classesUnstated: string[]; rejected: { unanchored: number; outsideTargets: number; unknownClass: number; locationsInStoredClaims: number }; classesExamined: string[] };
 
 /** Records an attended producer's (or mapper's) result as the completion of its step. */
 export async function importSpecialist(pool: Pool, runId: string, raw: unknown, meta: { operator: string; tokens?: number | null; durationMs?: number | null }): Promise<ImportReport> {
@@ -174,22 +174,24 @@ export async function importSpecialist(pool: Pool, runId: string, raw: unknown, 
       if (!leads.some((l) => l.hypothesisId === h.id)) leads.push({ hypothesisId: h.id, class: f.class, contract, function: fn, file: f.locations[0]!.file, line: f.locations[0]!.line_start, ...(badLocations ? { rejectedLocations: badLocations } : {}) });
       if (badLocations) rejected.locationsInStoredClaims += badLocations;
     }
-    // examined: what the specialist says it examined AND it is declared for; if it lists none, its declared classes minus what it says it skipped
+    // examined: ONLY what the specialist says it examined AND it is declared for. A declared class it neither names as examined nor as
+    // skipped is recorded as unstated, never as examined: coverage is not assumed (engine audit 2026-12, attended.ts:180 inflated it).
     const said = result.examined.classes.filter((k) => cap.classes.includes(k));
     const skipped = new Set(result.not_examined.flatMap((n) => cap.classes.filter((k) => n.what.includes(k))));
-    const classesExamined = (said.length ? said : [...cap.classes]).filter((k) => !skipped.has(k));
+    const classesExamined = said.filter((k) => !skipped.has(k));
+    const classesUnstated = cap.classes.filter((k) => !said.includes(k) && !skipped.has(k));
     const rawBlob = Buffer.from(JSON.stringify(raw), "utf8");
     const blob = rawBlob.length <= 1_048_576 ? (await store.putBlob(lease, rawBlob)).sha256 : null;
     const byClass: Record<string, number> = {}; for (const l of leads) byClass[l.class] = (byClass[l.class] ?? 0) + 1;
     await worker.complete(step.id, {
       status: "specialist_completed", capability: a.capability, pinned_version: version, operator: meta.operator, runtime: "attended_session",
       decision_id: a.decisionId, snapshot_id: snap.snapshotId, decided_on_snapshot_id: a.decidedOnSnapshotId, manifest_sha256: snap.manifestSha256, commit_sha: snap.commitSha, targets: a.targets,
-      classes_examined: classesExamined, not_examined: result.not_examined.slice(0, 50), hypothesis_ids: leads.map((l) => l.hypothesisId), leads, leads_by_class: byClass, rejected,
+      classes_examined: classesExamined, classes_unstated: classesUnstated, not_examined: result.not_examined.slice(0, 50), hypothesis_ids: leads.map((l) => l.hypothesisId), leads, leads_by_class: byClass, rejected,
       scope: cap.kind === "mapper" ? { attack_surface: result.scope?.attack_surface ?? [] } : undefined,
       raw_result_blob: blob, effort: { subagent_tokens: meta.tokens ?? null, duration_ms: meta.durationMs ?? null }, wall_ms: meta.durationMs ?? 0,
       execution_mode: "passive_only", authorization_status: "unverified", active_testing_allowed: false,
     });
-    return { runId, capability: `${cap.id}@${version}`, stored: leads.length, rejected, classesExamined };
+    return { runId, capability: `${cap.id}@${version}`, stored: leads.length, rejected, classesExamined, classesUnstated };
   } catch (e) { await worker.fail(step.id, e instanceof Error ? e.message.slice(0, 500) : "import failed", false).catch(() => undefined); throw e; }
 }
 

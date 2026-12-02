@@ -426,7 +426,7 @@ export async function ingestInvestigation(pool: Pool, runId: string): Promise<In
   const ch = (await pool.query<{ id: string; status: string; output: Record<string, unknown> | null }>("SELECT id, status, output FROM workflow_steps WHERE workflow_run_id = $1 AND step_key = $2", [runId, CHALLENGE_TARGET_STEP_KEY])).rows[0];
   if (!prod || !ch) throw new Error("not an investigation assignment");
   if (prod.status !== "succeeded" || ch.status !== "succeeded") throw new Error("the assignment has not finished; nothing is ingested from partial results");
-  const out = prod.output as { status: string; capability: { id: string; version: string }; decision_id: string; snapshot_id: string; targets: Array<{ componentId: string; contract: string; contentSha256: string }>; classes_examined: string[]; hypothesis_ids: string[]; failure?: { code: string }; wall_ms: number };
+  const out = prod.output as { status: string; capability: { id: string; version: string }; decision_id: string; snapshot_id: string; targets: Array<{ componentId: string; contract: string; contentSha256: string }>; classes_examined: string[]; classes_unstated?: string[]; hypothesis_ids: string[]; failure?: { code: string }; wall_ms: number };
   const cap = capabilityById(out.capability.id);
   const already = Number((await pool.query<{ n: string }>("SELECT count(*) n FROM research_coverage WHERE workflow_run_id = $1", [runId])).rows[0]!.n) > 0;
   // a failed tool is memory too: 'abstained' with the failure code, so the same version is not retried and nobody reads it as "clean"
@@ -439,7 +439,8 @@ export async function ingestInvestigation(pool: Pool, runId: string): Promise<In
         const rows: Array<[string, string, string | null]> = [
           ...(failed ? cap.classes.map((k): [string, string, string | null] => [k, "abstained", reasonCode]) : out.classes_examined.map((k): [string, string, null] => [k, "examined", null])),
           // declared classes the producer says it did not examine: 'abstained', so memory says so and the same version is not re-assigned
-          ...(failed ? [] : cap.classes.filter((k) => !out.classes_examined.includes(k)).map((k): [string, string, string] => [k, "abstained", "not_examined_by_specialist"])),
+          // a class the producer neither named as examined nor as skipped is 'abstained' with its own reason: coverage is never assumed
+          ...(failed ? [] : cap.classes.filter((k) => !out.classes_examined.includes(k)).map((k): [string, string, string] => [k, "abstained", (out.classes_unstated ?? []).includes(k) ? "examined_classes_not_stated" : "not_examined_by_specialist"])),
           ...NOT_MODELLED_CLASSES.map((k): [string, string, string] => [k, "not_modelled", "no_specialist_for_class"])];
         for (const [klass, result, reason] of rows) {
           // a not-modelled class was examined by nobody: it names no method, so it is never mistaken for this capability's work
