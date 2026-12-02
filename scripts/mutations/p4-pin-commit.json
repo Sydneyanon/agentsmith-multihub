@@ -1,0 +1,41 @@
+{
+ "command": "npx vitest run apps/api/src/approvals/pin-commit",
+ "mutations": [
+  {
+   "name": "repository id not compared",
+   "file": "apps/api/src/approvals/pin-commit.ts",
+   "old": "if (identity.repositoryId !== input.expectedRepositoryId) {",
+   "new": "if (false) {"
+  },
+  {
+   "name": "archived repository accepted",
+   "file": "apps/api/src/approvals/pin-commit.ts",
+   "old": "if (identity.archived) throw",
+   "new": "if (false) throw"
+  },
+  {
+   "name": "short or upper-case commit accepted",
+   "file": "apps/api/src/approvals/pin-commit.ts",
+   "old": "const HEX40 = /^[0-9a-f]{40}$/;",
+   "new": "const HEX40 = /^[0-9a-fA-F]+$/;"
+  },
+  {
+   "name": "branch name recorded as the pin",
+   "file": "apps/api/src/approvals/pin-commit.ts",
+   "old": "commit: resolved.commitSha, tree:",
+   "new": "commit: branch, tree:"
+  },
+  {
+   "name": "invalid mapping id accepted",
+   "file": "apps/api/src/approvals/pin-commit.ts",
+   "old": "if (!Number.isSafeInteger(input.expectedRepositoryId) || input.expectedRepositoryId <= 0) throw",
+   "new": "if (false) throw"
+  },
+  {
+   "name": "rename not noted",
+   "file": "apps/api/src/approvals/pin-commit.ts",
+   "old": "if (repository !== `${parsed.owner}/${parsed.repo}`.toLowerCase()) notes.push",
+   "new": "if (false) notes.push"
+  }
+ ]
+}
