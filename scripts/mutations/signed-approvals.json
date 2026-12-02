@@ -1,5 +1,5 @@
 {
- "command": "REQUIRE_INTEGRATION=1 npx vitest run apps/api/src/approvals/signed.test.ts apps/api/src/integration/signed-approvals.integration.test.ts",
+ "command": "REQUIRE_INTEGRATION=1 npx vitest run apps/api/src/approvals/signed.test.ts apps/api/src/worker-remote-signed.test.ts apps/api/src/integration/signed-approvals.integration.test.ts",
  "_comment": "Gate 1 of 0034 (owner-signed approvals): each mutation removes ONE protection of the worker's verification. Needs TEST_DATABASE_URL (a disposable loopback cluster) in the environment; REQUIRE_INTEGRATION=1 makes a missing database a failure, never a skip.",
  "mutations": [
   {
@@ -47,8 +47,8 @@
   {
    "name": "the worker does not verify before a step",
    "file": "apps/api/src/worker-remote.ts",
-   "old": "    await verifyStepApproval(client, step, approval);\n",
-   "new": ""
+   "old": "    const verified = await verifyStepApproval(client, step, approval);\n",
+   "new": "    const verified = null as SealedSnapshotRef | null;\n"
   },
   {
    "name": "production may opt out of signed approvals",
@@ -67,6 +67,126 @@
    "file": "apps/api/src/worker-remote.ts",
    "old": "stop = { stop: \"approval_refused\", detail: error.code }; inner.abort(); }",
    "new": "stop = { stop: \"approval_refused\", detail: error.code }; }"
+  },
+  {
+   "name": "F1: handlers read the target from the API again (not the verified snapshot)",
+   "file": "apps/api/src/worker-remote.ts",
+   "old": "const reads = verified ? pinnedReads(client, verified, options.source) : client;",
+   "new": "const reads = client;"
+  },
+  {
+   "name": "F1: the pinned reads ask the API for the snapshot again",
+   "file": "apps/api/src/worker-remote.ts",
+   "old": "if (prop === \"sealedSnapshot\") return async () => snap;",
+   "new": "if (prop === \"sealedSnapshot\") return (id: string) => target.sealedSnapshot(id);"
+  },
+  {
+   "name": "F1: a step naming its own target need not match the snapshot",
+   "file": "apps/api/src/worker-remote.ts",
+   "old": "if (named && (named.repository.toLowerCase() !== target.repository.toLowerCase() || named.commit !== target.commit)) throw",
+   "new": "if (false) throw"
+  },
+  {
+   "name": "F2: the dependency step gets no integrity checks",
+   "file": "apps/api/src/worker-remote.ts",
+   "old": "const integrity = approval.mode === \"verify\" ? { integrity: strictDependencyIntegrity } : {};",
+   "new": "const integrity = {};"
+  },
+  {
+   "name": "F2: the root .gitmodules is not checked against GitHub",
+   "file": "apps/api/src/acquisition/dependencies.ts",
+   "old": "  io.integrity?.gitmodules(root.entries, rootConfig[\".gitmodules\"] ?? null, `${parent.repository}@${parent.commitSha}`);\n",
+   "new": ""
+  },
+  {
+   "name": "F2: a nested .gitmodules is not checked against GitHub",
+   "file": "apps/api/src/acquisition/dependencies.ts",
+   "old": "          io.integrity?.gitmodules(tree.entries, nested, `${repo.repository}@${pin}`);\n",
+   "new": ""
+  },
+  {
+   "name": "F2: the served .gitmodules bytes are not compared with the git blob",
+   "file": "apps/api/src/worker-remote.ts",
+   "old": "    if (gitBlobSha1(Buffer.from(text, \"utf8\")) !== e.sha) throw targetMismatch(",
+   "new": "    if (false) throw targetMismatch("
+  },
+  {
+   "name": "F2: submodule URLs are not restricted to https://github.com",
+   "file": "apps/api/src/acquisition/dependencies.ts",
+   "old": "        io.integrity?.url(decl.url, where);\n",
+   "new": ""
+  },
+  {
+   "name": "F3: served source bytes are not compared with GitHub's blob ids",
+   "file": "apps/api/src/worker-remote.ts",
+   "old": "      if (gitBlobSha1(f.bytes) !== e.sha) throw targetMismatch(",
+   "new": "      if (false) throw targetMismatch("
+  },
+  {
+   "name": "F3: a served file that is not in the signed tree is accepted",
+   "file": "apps/api/src/worker-remote.ts",
+   "old": "      if (!e) throw targetMismatch(",
+   "new": "      if (!e) continue; if (false) throw targetMismatch("
+  },
+  {
+   "name": "F3: another snapshot id is accepted",
+   "file": "apps/api/src/worker-remote.ts",
+   "old": "    if (snapshotId !== snap.snapshotId) throw targetMismatch(",
+   "new": "    if (false) throw targetMismatch("
+  },
+  {
+   "name": "F4: small-order public keys are accepted",
+   "file": "apps/api/src/approvals/signed.ts",
+   "old": "  if (SMALL_ORDER_Y.includes(y.toString(\"hex\"))) return",
+   "new": "  if (false) return"
+  },
+  {
+   "name": "F4: non-canonical public keys are accepted",
+   "file": "apps/api/src/approvals/signed.ts",
+   "old": "if (y[i]! > P_MINUS_ONE_LE[i]!) return \"a non-canonical encoding (y >= p)\";",
+   "new": "if (false) return \"a non-canonical encoding (y >= p)\";"
+  },
+  {
+   "name": "F4: the weak-key check is not applied when parsing a key",
+   "file": "apps/api/src/approvals/signed.ts",
+   "old": "  if (weak) throw new ApprovalStatementError(",
+   "new": "  if (false) throw new ApprovalStatementError("
+  },
+  {
+   "name": "R4: the production direct worker claims repository_research steps",
+   "file": "apps/api/src/worker.ts",
+   "old": "  return env.NODE_ENV === \"production\" ? \"refuse\" : \"claim\";",
+   "new": "  return \"claim\";"
+  },
+  {
+   "name": "R4: the refuse policy does not filter the claim",
+   "file": "apps/api/src/worker.ts",
+   "old": "${this.research === \"refuse\" ? \"AND r.workflow_type <> 'repository_research'\" : \"\"}",
+   "new": ""
+  },
+  {
+   "name": "R4: a production direct worker scoped to a research run starts anyway",
+   "file": "apps/api/src/worker-db-main.ts",
+   "old": "if (run.workflow_type === \"repository_research\" && directResearchPolicy(process.env) === \"refuse\") {",
+   "new": "if (false) {"
+  },
+  {
+   "name": "R1/R2: the CLI signs for 31 days by default",
+   "file": "apps/api/src/approvals/sign-main.ts",
+   "old": "export const DEFAULT_VALID_HOURS = 24;",
+   "new": "export const DEFAULT_VALID_HOURS = 744;"
+  },
+  {
+   "name": "R1/R2: the CLI accepts any validity",
+   "file": "apps/api/src/approvals/sign-main.ts",
+   "old": "hours > MAX_VALID_HOURS) {",
+   "new": "hours > 1e9) {"
+  },
+  {
+   "name": "R3: the CLI does not warn that dependencies cover all pinned submodules",
+   "file": "apps/api/src/approvals/sign-main.ts",
+   "old": "(s.stages.dependencies ? \"  NOTE: the dependencies stage",
+   "new": "(false ? \"  NOTE: the dependencies stage"
   }
  ]
 }

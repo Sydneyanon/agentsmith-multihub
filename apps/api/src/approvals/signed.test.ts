@@ -1,5 +1,5 @@
 import { chmodSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { createPrivateKey, generateKeyPairSync, type KeyObject } from "node:crypto";
+import { createPrivateKey, createPublicKey, generateKeyPairSync, verify, type KeyObject } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
@@ -8,7 +8,7 @@ import { signedApprovalPolicy } from "../worker-remote.js";
 import { runSignCli } from "./sign-main.js";
 import {
   APPROVAL_PURPOSE, canonicalApprovalStatement, parseApprovalPublicKey, parseCanonicalStatement, rawPublicKey, signApprovalStatement, signatureMatches,
-  SignedApprovalRefused, verifySignedApproval, type ApprovalStatement, type ReportedSignedApproval,
+  SignedApprovalRefused, verifySignedApproval, weakPublicKeyReason, type ApprovalStatement, type ReportedSignedApproval,
 } from "./signed.js";
 
 /** Gate 1 of 0034: the canonical approval statement, the owner's offline signing tool, and the worker's verification (signed.ts). */
@@ -151,16 +151,52 @@ describe("gate 1: the owner's offline signing tool (sign-main.ts)", () => {
     for (const r of [cli(["sign", "--private-key", file, "--statement", join(dir, "statement.json")]), cli(["sign", "--private-key", file, "--statement", "-"], text)]) {
       expect(r.code, r.err).toBe(0);
       const o = JSON.parse(r.out) as { statement: string; signature: string; public_key: string };
-      expect(o.statement).toBe(text); expect(o.public_key).toBe(pub);
-      expect(signatureMatches(statement, o.signature, parseApprovalPublicKey(pub))).toBe(true);
+      const signed = parseCanonicalStatement(o.statement); // re-timed by the signer (R1/R2): everything else is the template's
+      expect({ ...signed, issued_at: statement.issued_at, expires_at: statement.expires_at }).toEqual(statement); expect(o.public_key).toBe(pub);
+      expect(signatureMatches(signed, o.signature, parseApprovalPublicKey(pub))).toBe(true);
       expect(r.err).toContain(`APPROVING passive research of acme/vault at commit ${A}`);
       expect(r.out + r.err).not.toContain(readFileSync(file, "utf8").split("\n")[1]!);
     }
     expect(cli(["sign", "--private-key", file, "--statement", "-"], JSON.stringify(JSON.parse(text), null, 2)).err).toMatch(/canonical form/);
-    expect(cli(["sign", "--private-key", file, "--statement", "-"], canonicalApprovalStatement({ ...statement, expires_at: "2026-01-02T10:00:00Z", issued_at: "2026-01-01T10:00:00Z" })).err).toMatch(/already expired/);
     chmodSync(file, 0o644);
     const loose = cli(["sign", "--private-key", file, "--statement", "-"], text);
     expect(loose.code).toBe(1); expect(loose.err).toMatch(/readable by others/); expect(loose.out).toBe("");
     expect(cli(["frobnicate"]).code).toBe(2);
+  });
+  it("R1/R2/R3: signs for 24 hours by default (31 days only when asked), and says a signature is irrevocable, not run-bound, and covers all pinned submodules", () => {
+    const file = join(dir, "short.key"); cli(["keygen", "--private-key-out", file]);
+    const template = canonicalApprovalStatement({ ...base, issued_at: "2026-01-01T10:00:00Z", expires_at: "2026-01-31T10:00:00Z" }); // even a stale, long template
+    const validity = (r: { out: string }) => { const s = parseCanonicalStatement((JSON.parse(r.out) as { statement: string }).statement); return { hours: (Date.parse(s.expires_at) - Date.parse(s.issued_at)) / 3_600_000, issuedAgoMs: Date.now() - Date.parse(s.issued_at) }; };
+    const def = cli(["sign", "--private-key", file, "--statement", "-"], template);
+    expect(def.code, def.err).toBe(0);
+    expect(validity(def).hours).toBe(24); expect(validity(def).issuedAgoMs).toBeLessThan(5_000); expect(validity(def).issuedAgoMs).toBeGreaterThanOrEqual(0);
+    expect(def.err).toMatch(/cannot be revoked before it expires/); expect(def.err).toMatch(/not bound to one run/);
+    expect(def.err).not.toMatch(/dependencies stage is approved/);
+    expect(validity(cli(["sign", "--private-key", file, "--statement", "-", "--valid-hours", "744"], template)).hours).toBe(744);
+    for (const bad of ["745", "0", "1.5", "x"]) expect(cli(["sign", "--private-key", file, "--statement", "-", "--valid-hours", bad], template).code, bad).toBe(2);
+    const deps = cli(["sign", "--private-key", file, "--statement", "-"], canonicalApprovalStatement({ ...base, stages: { ...base.stages, dependencies: true } }));
+    expect(deps.err).toMatch(/dependencies stage is approved: every git submodule this commit's tree pins, and the submodules they pin in turn/);
+  });
+});
+
+describe("review F4: weak Ed25519 public keys are refused", () => {
+  it("refuses every small-order point (either sign) and every non-canonical encoding; the identity key would accept a forgery for any message", () => {
+    // the identity key really is dangerous: R = identity, s = 0 verifies for every message under it
+    const identity = "01" + "00".repeat(31);
+    const spki = (hex: string) => createPublicKey({ key: Buffer.concat([Buffer.from("302a300506032b6570032100", "hex"), Buffer.from(hex, "hex")]), format: "der", type: "spki" });
+    const forged = Buffer.concat([Buffer.from(identity, "hex"), Buffer.alloc(32)]);
+    expect(verify(null, Buffer.from("any message"), spki(identity), forged)).toBe(true);
+    const small = [identity, "00".repeat(32), "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05", "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a", "ec" + "ff".repeat(30) + "7f"];
+    const withSign = (hex: string) => { const b = Buffer.from(hex, "hex"); b[31] = b[31]! | 0x80; return b.toString("hex"); };
+    const nonCanonical = ["ed" + "ff".repeat(30) + "7f", "ee" + "ff".repeat(30) + "7f", "ff".repeat(32), "f0" + "ff".repeat(30) + "7f"];
+    for (const hex of [...small, ...small.map(withSign), ...nonCanonical]) {
+      const b64 = Buffer.from(hex, "hex").toString("base64");
+      expect(() => parseApprovalPublicKey(b64), hex).toThrow(/not an (acceptable )?Ed25519 public key/);
+      expect(weakPublicKeyReason(Buffer.from(hex, "hex")), hex).not.toBeNull();
+    }
+    expect(() => parseApprovalPublicKey("AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=")).toThrow(/small-order/);
+    expect(() => signedApprovalPolicy({ WORKER_APPROVAL_PUBLIC_KEY: "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=" })).toThrow(/WORKER_APPROVAL_PUBLIC_KEY is not an acceptable Ed25519 public key/);
+    // ordinary keys are untouched
+    for (let i = 0; i < 20; i++) { const k = pair(); expect(parseApprovalPublicKey(k.raw).raw).toBe(k.raw); expect(weakPublicKeyReason(Buffer.from(k.raw, "base64"))).toBeNull(); }
   });
 });

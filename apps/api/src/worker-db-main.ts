@@ -2,7 +2,7 @@ import { Pool } from "pg";
 import { buildPoolConfig, stderrWarning } from "./db-config.js";
 import { assessConnectedRole, readOnlyMembershipsFromEnv } from "./db-roles.js";
 import { attachPoolErrorHandler, runIntakeWorker } from "./worker-runtime.js";
-import { approvalGatePolicy } from "./worker.js";
+import { approvalGatePolicy, directResearchPolicy } from "./worker.js";
 import { requireApprovalGate } from "./approvals/require-gate.js";
 import { workerApplicationName } from "./engine-status.js";
 import { workerSettings } from "./worker-settings.js";
@@ -14,6 +14,10 @@ import { workerSettings } from "./worker-settings.js";
  *   delete, truncate, own or create anything stops the worker with exit code 78 and nothing is claimed.
  * - RUNTIME_ROLE_READONLY_MEMBERSHIPS=reader: tolerate that provider membership only after proving it read-only.
  * - WORKER_ONLY_RUN_ID=<uuid>: claim steps of this run only. WORKER_EXIT_WHEN_RUN_DONE=true: exit once that run is finished.
+ * Gate 1 of 0034 (R4): this worker cannot verify the owner's approval signatures, so under NODE_ENV=production it never claims a step of a
+ * repository_research run (directResearchPolicy in worker.ts; the option-D remote worker executes those), and when WORKER_ONLY_RUN_ID
+ * names such a run it refuses to start: exit 79 (the same code as the remote worker's refused approval). Exit codes: 1 stopped on an
+ * error; 66 the scoped run does not exist; 78 role not least-privilege or the approval gate (0034) missing; 79 as above.
  */
 /** Runs this worker. Importing the module has no side effects; worker-main.ts chooses and calls it (no dynamic import). */
 export async function runDbWorker(): Promise<void> {
@@ -44,6 +48,10 @@ export async function runDbWorker(): Promise<void> {
     if (s.onlyRunId) {
       const run = (await pool.query<{ status: string; workflow_type: string }>("SELECT status, workflow_type FROM workflow_runs WHERE id = $1", [s.onlyRunId])).rows[0];
       if (!run) { process.exitCode = 66; throw new Error(`WORKER_ONLY_RUN_ID ${s.onlyRunId} does not exist`); }
+      if (run.workflow_type === "repository_research" && directResearchPolicy(process.env) === "refuse") {
+        log("fatal", "direct_worker_research_refused", { run: s.onlyRunId, reason: "in production a repository_research run is executed only by the remote worker, which verifies the owner's signed approval" });
+        process.exitCode = 79; throw new Error("refusing to start: the direct worker does not execute repository_research runs in production");
+      }
       log("info", "worker_scoped_to_run", { run: s.onlyRunId, workflow_type: run.workflow_type, status: run.status });
       if (s.exitWhenRunDone) {
         const check = async () => {

@@ -20,8 +20,9 @@ import { AuthFailureLimiter } from "../auth.js";
 import { WorkerApiClient } from "../worker-api-client.js";
 import { EXIT_APPROVAL_REFUSED, EXIT_REMOTE_CONFIG, executeRemoteStep, remoteStepKeys } from "../worker-remote.js";
 import { mintWorkerToken } from "../worker-tokens.js";
+import { directResearchPolicy, WorkflowWorker } from "../worker.js";
 import { applyApprovalsDraft } from "./drafts.js";
-import { migratedTestDatabase, REPO_ROOT, skipIntegration, type TestDatabase } from "./harness.js";
+import { migratedTestDatabase, REPO_ROOT, seedRun, skipIntegration, type TestDatabase } from "./harness.js";
 
 /**
  * Gate 1 of 0034 on a THROWAWAY database: in production the API is the OWNER of the approval tables, so a compromised API can write a
@@ -235,5 +236,26 @@ describe.skipIf(skipIntegration)("gate 1: owner-signed approvals, verified by th
     expect(await child.code, child.out()).toBe(EXIT_APPROVAL_REFUSED);
     expect(child.out()).toContain('"stop":"approval_refused"'); expect(child.out()).toContain('"detail":"approval_unsigned"'); expect(child.out()).toContain('"source_calls":[]');
     const s = await runState(run.runId); expect([s.snapshots, s.uploads, s.run, s.steps[0].status]).toEqual([0, 0, "failed", "failed"]);
+  });
+
+  it("R4: in production the DIRECT-database worker (which cannot verify signatures) never claims a repository_research step, and refuses a scoped one (exit 79)", async () => {
+    expect(directResearchPolicy({ NODE_ENV: "production" })).toBe("refuse");
+    expect(directResearchPolicy({ NODE_ENV: "production", HUB_REQUIRE_APPROVAL_GATE: "false" })).toBe("refuse");
+    expect(directResearchPolicy({ NODE_ENV: "test" })).toBe("claim");
+    const fx = fixture("direct");
+    const run = await approvedRun("acme/direct", fx.commitSha); await ownerSigns(run.decisionId); // even a properly signed run
+    const production = new WorkflowWorker(owner(), "direct-production", 30, 3, "require", directResearchPolicy({ NODE_ENV: "production" }));
+    expect(await production.claimNext(undefined, run.runId)).toBeNull();
+    expect(await production.claimNext(["acquire_repository"])).toBeNull();
+    // other workflows are still claimed by the production direct worker
+    const intake = await seedRun(owner(), ["resolve_source"]);
+    expect((await production.claimNext(["resolve_source"], intake.runId))?.workflow_run_id).toBe(intake.runId);
+    // the process: scoped to a research run in production, it refuses to start, having claimed nothing
+    const p = start("apps/api/src/worker-main.ts", { NODE_ENV: "production", DATABASE_URL: db.url, DATABASE_SSL_VERIFY: "false", HUB_REQUIRE_RESTRICTED_DB_ROLE: "false", WORKER_ONLY_RUN_ID: run.runId });
+    expect(await p.code, p.out()).toBe(79);
+    expect(p.out()).toContain("direct_worker_research_refused");
+    expect((await owner().query("SELECT status FROM workflow_steps WHERE workflow_run_id = $1 ORDER BY sequence LIMIT 1", [run.runId])).rows[0].status).toBe("queued");
+    // outside production (tests, local rehearsals) the direct worker still claims it
+    expect((await new WorkflowWorker(owner(), "direct-test", 30, 3, "require", directResearchPolicy({ NODE_ENV: "test" })).claimNext(undefined, run.runId))?.workflow_run_id).toBe(run.runId);
   });
 });

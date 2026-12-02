@@ -1,7 +1,11 @@
 import { closeSync, fchmodSync, fstatSync, openSync, readFileSync, writeSync } from "node:fs";
 import { createPrivateKey, createPublicKey, generateKeyPairSync } from "node:crypto";
 import { pathToFileURL } from "node:url";
-import { ApprovalStatementError, parseCanonicalStatement, rawPublicKey, signApprovalStatement } from "./signed.js";
+import { ApprovalStatementError, canonicalApprovalStatement, parseCanonicalStatement, rawPublicKey, signApprovalStatement, statementTime } from "./signed.js";
+
+/** R1/R2: the default validity of a signature, and the most `--valid-hours` may ask for (MAX_APPROVAL_VALIDITY_MS, 31 days). */
+export const DEFAULT_VALID_HOURS = 24;
+export const MAX_VALID_HOURS = 31 * 24;
 
 /**
  * The OWNER's offline approval-signing tool (gate 1 of 0034). It needs no network, no database and no API credential, and it is the only
@@ -11,9 +15,12 @@ import { ApprovalStatementError, parseCanonicalStatement, rawPublicKey, signAppr
  *                                     with mode 0600 and is never printed; stdout prints {"public_key": "<base64>"}: that value goes
  *                                     into the worker's WORKER_APPROVAL_PUBLIC_KEY (and optionally the API's APPROVAL_PUBLIC_KEY).
  *   public-key --private-key <file>   prints the public key of an existing private key.
- *   sign --private-key <file> --statement <file|->
+ *   sign --private-key <file> --statement <file|-> [--valid-hours <1-744>]
  *                                     reads ONE canonical statement (GET /v1/research/approvals/:id/statement, field `statement`),
- *                                     prints what it approves to stderr, and prints {"statement", "signature", "public_key"} to stdout:
+ *                                     RE-TIMES it (issued now, valid 24 hours by default; up to 31 days = 744 hours only when asked:
+ *                                     a signature cannot be revoked before it expires and authorises every run of that repository and
+ *                                     commit until then), prints what it approves to stderr, and prints {"statement", "signature",
+ *                                     "public_key"} to stdout:
  *                                     the body of POST /v1/research/approvals/:id/signature (plus `submitted_by`). Read the summary:
  *                                     signing approves research of exactly that repository at exactly that commit until the expiry.
  * A private key file readable by group or others is refused. Exit codes: 0 done, 2 usage, 1 refused (with a message on stderr).
@@ -56,13 +63,18 @@ export function runSignCli(argv: string[], io: CliIo): number {
     }
     if (command === "sign") {
       const path = arg(argv, "--private-key"); const from = arg(argv, "--statement");
-      if (!path || !from) { io.stderr("usage: sign --private-key <file> --statement <file|->\n"); return 2; }
-      const text = (from === "-" ? io.readStdin() : readFileSync(from, "utf8")).replace(/\r?\n$/, "");
-      const s = parseCanonicalStatement(text);
+      if (!path || !from) { io.stderr("usage: sign --private-key <file> --statement <file|-> [--valid-hours <1-744>]\n"); return 2; }
+      const hoursArg = arg(argv, "--valid-hours"); const hours = hoursArg === undefined ? DEFAULT_VALID_HOURS : Number(hoursArg);
+      if (!Number.isInteger(hours) || hours < 1 || hours > MAX_VALID_HOURS) { io.stderr(`--valid-hours must be a whole number from 1 to ${MAX_VALID_HOURS} (31 days)\n`); return 2; }
+      const template = parseCanonicalStatement((from === "-" ? io.readStdin() : readFileSync(from, "utf8")).replace(/\r?\n$/, ""));
       const key = readPrivateKey(path);
+      const issued = new Date(Math.floor(Date.now() / 1000) * 1000);
+      const s = { ...template, issued_at: statementTime(issued), expires_at: statementTime(new Date(issued.getTime() + hours * 3_600_000)) };
+      const text = canonicalApprovalStatement(s);
       const stages = Object.entries(s.stages).filter(([, v]) => v).map(([k]) => k).join(", ") || "none";
-      io.stderr(`APPROVING passive research of ${s.repository} at commit ${s.commit}\n  decision ${s.decision_id}; stages: ${stages}; scope digest ${s.scope_sha256}\n  valid ${s.issued_at} to ${s.expires_at}\n`);
-      if (Date.parse(s.expires_at) <= Date.now()) throw new ApprovalStatementError(`the statement already expired (${s.expires_at})`);
+      io.stderr(`APPROVING passive research of ${s.repository} at commit ${s.commit}\n  decision ${s.decision_id}; stages: ${stages}; scope digest ${s.scope_sha256}\n  valid ${s.issued_at} to ${s.expires_at} (${hours} hours)\n`
+        + "  NOTE: this signature cannot be revoked before it expires, and it authorises EVERY run of this repository at this commit until then (it is not bound to one run).\n"
+        + (s.stages.dependencies ? "  NOTE: the dependencies stage is approved: every git submodule this commit's tree pins, and the submodules they pin in turn (to the run's depth limit), will also be fetched and analysed.\n" : ""));
       io.stdout(`${JSON.stringify({ statement: text, signature: signApprovalStatement(s, key), public_key: rawPublicKey(createPublicKey(key)) })}\n`);
       return 0;
     }
