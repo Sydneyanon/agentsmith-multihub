@@ -141,6 +141,11 @@ describe.skipIf(skipIntegration)("attended specialists through the research loop
     for (const r of reviews) { expect(r).toMatchObject({ reviewer_kind: "attended_model", reviewer_id: "claude-challenger", review_mode: "blinded_independent_assessment" }); expect(r.reviewer_id).not.toBe(r.generator_id); }
     // the hunter had no recorded run here: every class it declares is 'abstained', never 'examined'
     expect(await q("SELECT DISTINCT result, reason_code FROM research_coverage WHERE method = 'claude-hunter'")).toEqual([{ result: "abstained", reason_code: "not_examined_by_specialist" }]);
+    // coverage is never assumed: the recorded scoping output names NO examined class, so none of its declared classes is 'examined';
+    // the ones it neither named nor skipped are 'abstained' as examined_classes_not_stated (engine audit 2026-12, attended.ts:180)
+    const scoping = await q<{ result: string; reason_code: string | null }>("SELECT DISTINCT result, reason_code FROM research_coverage WHERE method = 'claude-scoping' ORDER BY 1, 2");
+    expect(scoping.filter((r) => r.result === "examined")).toEqual([]);
+    expect(scoping.some((r) => r.reason_code === "examined_classes_not_stated")).toBe(true);
     // track records are recorded in decisions and NOT used in selection (no human outcomes yet)
     const [tr] = await q<{ v: Array<{ capability: string; usedInSelection: boolean; adjudicated: number; claims: number }> }>("SELECT c.features->'capability_track_records'->'value' v FROM research_decision_candidates c JOIN research_decisions d ON d.id = c.decision_id WHERE c.features ? 'capability_track_records' ORDER BY d.created_at DESC, d.id LIMIT 1");
     expect(tr!.v.length).toBeGreaterThan(2); for (const r of tr!.v) expect(r.usedInSelection).toBe(false);
