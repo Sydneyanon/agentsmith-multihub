@@ -134,7 +134,6 @@ export async function migratedTestDatabase(opts: { approvalsGate?: boolean } = {
     await db.drop();
     throw new Error(`Migrations failed in the test database: ${result.stderr.slice(0, 500)}`);
   }
-  if (!opts.approvalsGate) await db.pool.query(readFileSync(join(REPO_ROOT, "db", "rollbacks", "0034_research_approvals.rollback.sql"), "utf8"));
   if (restrictedMode) {
     const rt = await createRuntimeRole(db);
     db.runtimeRole = rt.role;
@@ -142,6 +141,8 @@ export async function migratedTestDatabase(opts: { approvalsGate?: boolean } = {
     db.pool = rt.pool;
     db.afterDrop = async () => { await db.adminPool.query(`DROP ROLE IF EXISTS ${rt.role}`).catch(() => undefined); };
   }
+  // after the runtime role's grants (the grants script requires the manifest, which lists 0034's tables, to match the schema exactly)
+  if (!opts.approvalsGate) await (db.ownerPool ?? db.pool).query(readFileSync(join(REPO_ROOT, "db", "rollbacks", "0034_research_approvals.rollback.sql"), "utf8"));
   return db;
 }
 

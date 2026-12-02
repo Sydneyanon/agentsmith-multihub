@@ -26,7 +26,8 @@ async function createWorkerRole(db: TestDatabase): Promise<{ role: string; pool:
   const role = `wk_${db.name.slice("agentsmith_test_".length)}`; const password = randomBytes(18).toString("hex");
   await db.adminPool.query(`CREATE ROLE ${role} LOGIN PASSWORD '${password}' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS`);
   await db.adminPool.query(`GRANT CONNECT ON DATABASE ${db.name} TO ${role}`);
-  const r = await runScript("scripts/apply-runtime-grants.ts", { DIRECT_DATABASE_URL: db.url, RUNTIME_ROLE: role, RUNTIME_GRANTS_PROFILE: "worker" });
+  // before 0034 is applied (production order) the manifest already lists its tables: only absent ones are skipped, never an unlisted one
+  const r = await runScript("scripts/apply-runtime-grants.ts", { DIRECT_DATABASE_URL: db.url, RUNTIME_ROLE: role, RUNTIME_GRANTS_PROFILE: "worker", RUNTIME_GRANTS_ALLOW_ABSENT: "true" });
   if (r.code !== 0) throw new Error(`apply-runtime-grants (worker) failed: ${r.stderr.slice(0, 600)}`);
   const u = new URL(db.url); u.username = role; u.password = password;
   const pool = new pg.Pool({ connectionString: u.toString(), max: 5 }); pool.on("error", () => undefined);

@@ -34,7 +34,7 @@ describe.skipIf(skipIntegration)("migration 0034: the production upgrade path", 
     const pre = await applied();
     expect(pre).toContain("0049_council.sql");
     expect(pre).not.toContain("0034_research_approvals.sql");
-    await expect(requireApprovalGate(db.pool, "test")).rejects.toThrow(/approvals_not_installed/);
+    await expect(requireApprovalGate(db.pool, "test")).rejects.toMatchObject({ code: "approvals_not_installed" });
 
     // a research run created BEFORE the gate exists (as intake could create one today)
     const legacy = await createRepositoryResearchRun(db.pool, { repository: "acme/legacy", ref: PIN }, "operator");
@@ -50,7 +50,14 @@ describe.skipIf(skipIntegration)("migration 0034: the production upgrade path", 
     await expect(requireApprovalGate(db.pool, "test")).resolves.toBeUndefined();
 
     // a NEW repository_research run without an approval cannot commit
-    await expect(createRepositoryResearchRun(db.pool, { repository: "acme/new", ref: PIN }, "operator")).rejects.toThrow(/approval_required/);
+    // the application refuses first; the database refuses too, whoever inserts the row (the deferred trigger, at COMMIT)
+    await expect(createRepositoryResearchRun(db.pool, { repository: "acme/new", ref: PIN }, "operator")).rejects.toThrow();
+    const c = await db.pool.connect();
+    try {
+      await c.query("BEGIN");
+      await c.query("INSERT INTO workflow_runs (workflow_type, status, input) VALUES ('repository_research', 'queued', $1::jsonb)", [JSON.stringify({ kind: "repository", value: "acme/raw", ref: PIN })]);
+      await expect(c.query("COMMIT")).rejects.toThrow(/approval_required/);
+    } finally { await c.query("ROLLBACK").catch(() => undefined); c.release(); }
     expect(Number((await db.pool.query("SELECT count(*) FROM workflow_runs WHERE workflow_type = 'repository_research'")).rows[0].count)).toBe(1);
 
     // the pre-0034 run is listed for the operator, and a production-mode worker never claims it
