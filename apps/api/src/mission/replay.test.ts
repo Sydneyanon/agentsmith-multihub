@@ -30,4 +30,15 @@ describe("Mission Control replay", () => {
     expect(REPLAY.target.commit).toBe(e.pin.commit);
     for (const s of REPLAY.stages) expect(s.recorded_ms).toBeGreaterThanOrEqual(0);
   });
+
+  it("the replay investigation has the run's own files, functions, leads and tiers", () => {
+    const v = REPLAY.investigation;
+    expect(v.files.map((f) => f.path)).toEqual(["contracts/Admin.sol", "contracts/Bank.sol", "contracts/Bank2.sol", "contracts/Misc.sol", "contracts/ModArg.sol"]);
+    expect(v.files.find((f) => f.path === "contracts/Bank.sol")!.text).toBe(readFileSync(join(root, "eval/dev/contracts/Bank.sol"), "utf8"));
+    expect(v.functions).toHaveLength(42); expect(v.leads).toHaveLength(18);
+    const tiers: Record<string, number> = {}; for (const l of v.leads) tiers[l.tier] = (tiers[l.tier] ?? 0) + 1;
+    expect(tiers).toEqual({ inconclusive: 15, weakened: 2, hypothesis: 1 }); // same-family support does not raise a tier
+    expect(v.leads.find((l) => l.function === "withdrawBad")).toMatchObject({ class: "reentrancy", contract: "Bank", tier: "weakened" });
+    expect(v.steps.map((s) => [s.key, s.ms])).toEqual([["acquire_repository", 322], ["analyze_structure", 245], ["challenge_leads", 339], ["build_dossier", 56]]);
+  });
 });

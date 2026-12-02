@@ -16,6 +16,7 @@ import { isCouncilParticipantRequest, registerCouncilRoutes } from "./council/ap
 import { expectedMigrations, readBuildInfo, registerEngineStatusRoutes, type EngineInfo } from "./engine-status.js";
 import { registerEngineEvaluationRoutes } from "./engine-evaluation/routes.js";
 import { registerMissionRoutes } from "./mission/routes.js";
+import { registerInvestigationRoutes } from "./mission/investigation.js";
 
 export type AppOptions = {
   pool: Pool | undefined;
@@ -90,6 +91,7 @@ export function buildApp(options: AppOptions): FastifyInstance {
   registerCouncilRoutes(app, pool, options.council ?? {});
   registerEngineStatusRoutes(app, pool, { build: options.engineInfo?.build ?? readBuildInfo(), dataKind: options.engineInfo?.dataKind ?? "unlabelled", expectedMigrations: options.engineInfo?.expectedMigrations !== undefined ? options.engineInfo.expectedMigrations : expectedMigrations() });
   registerMissionRoutes(app, pool);
+  registerInvestigationRoutes(app, pool);
   registerEngineEvaluationRoutes(app, pool, { build: options.engineInfo?.build ?? readBuildInfo(), workerApiEnabled: Boolean(options.workerApi) });
   if (options.workerApi) registerWorkerApi(app, pool, options.workerApi);
   registerOperationsRoutes(app, pool, { workerApiEnabled: Boolean(options.workerApi), githubVerifierConfigured: options.workerApi ? Boolean(options.workerApi.github) : null, dataKind: options.engineInfo?.dataKind ?? "unlabelled" });
