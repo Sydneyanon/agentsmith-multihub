@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hunt Control</title>
+<style>
+:root { --bg:#050817; --cyan:#3ad6f0; --purple:#9a88ff; --orange:#ffad3a; --pink:#ff3f8e; --green:#3be38a; --text:#d6e6ff; --muted:#62719f; --line:#1e2a5c; }
+* { box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin:0; background:var(--bg); color:var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+body { max-width: 760px; margin: 0 auto; padding: 0 10px 96px; }
+.hud { position: sticky; top: 0; z-index: 5; padding: 12px 6px 10px; background: linear-gradient(var(--bg) 78%, transparent); }
+.hud .t1 { color: var(--orange); font-size: 11px; letter-spacing: .14em; }
+.hud .t2 { font-size: 12.5px; letter-spacing: .1em; margin-top: 4px; min-height: 2.9em; line-height: 1.45; text-transform: uppercase; }
+.hud .t2::after { content: "_"; color: var(--cyan); animation: blink 1s steps(1) infinite; } @keyframes blink { 50% { opacity: 0; } }
+.frame { position: relative; border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 12%, #142266 0%, #0a1035 35%, var(--bg) 75%); }
+.frame::before { content:""; position:absolute; inset:0; pointer-events:none; z-index:2;
+  background: repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px); }
+svg { display:block; width:100%; height:auto; }
+text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; background: rgba(5,8,23,.94); backdrop-filter: blur(8px); border-top: 1px solid var(--line);
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); }
+.dock .row { max-width: 760px; margin: 0 auto; display: flex; gap: 8px; align-items: center; }
+.dock button { min-width: 44px; min-height: 44px; border-radius: 12px; background: #0d1436; color: var(--cyan); border: 1px solid var(--line); font: inherit; font-size: 15px; }
+.dock button.on { background: var(--cyan); color: var(--bg); }
+.tl { position: relative; flex: 1; height: 44px; cursor: pointer; }
+.tl .base { position: absolute; left: 0; right: 0; top: 20px; height: 4px; border-radius: 2px; background: var(--line); }
+.tl .fill { position: absolute; left: 0; top: 20px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--cyan), var(--purple), var(--pink)); box-shadow: 0 0 10px var(--cyan); }
+.tl .tick { position: absolute; top: 15px; width: 2px; height: 14px; background: #33427f; }
+.tl .lbl { position: absolute; top: 31px; font-size: 8px; color: var(--muted); transform: translateX(-50%); white-space: nowrap; letter-spacing: .06em; }
+.tl .lbl.on { color: var(--cyan); }
+.legal { font-size: 10px; color: var(--muted); line-height: 1.5; padding: 10px 6px; }
+@media (max-width: 420px) { .tl .lbl:nth-of-type(even) { display: none; } }
+@media (prefers-reduced-motion: reduce) { .hud .t2::after { animation: none; } }
+</style>
+</head>
+<body>
+<div class="hud" aria-live="polite"><div class="t1" id="t1"></div><div class="t2" id="t2"></div></div>
+<div class="frame"><svg id="s" viewBox="0 0 400 1240" role="img" aria-label="AgentSmith hunt pipeline, replay"></svg></div>
+<p class="legal">Design mockup (variation D). Plays the recorded rehearsal docs/research-runs/rehearsal-1/evidence.json (2 Dec 2026, 15:09 UTC): a synthetic fixture
+repository on an isolated network, not a real bounty. Every figure is the record's: 9 sources · 1 eligible programme · 2 repositories · 1 signed approval · 5 files,
+6 contracts, 42 functions · 18 structural leads · 23 challenges (15 supported, 2 weakened: Bank.withdrawBad, Bank.withdrawHelper, 6 inconclusive) · Foundry 0
+attempted · 18 dossier entries. Blips marked "sample" stand in for the live priority list. Engines that did not run are dark. Support is same-family, not independent.</p>
+<div class="dock"><div class="row">
+  <button id="play" aria-label="Pause">❚❚</button>
+  <div class="tl" id="tl" role="slider" aria-label="Replay position" aria-valuemin="0" aria-valuemax="100"><div class="base"></div><div class="fill" id="fill"></div></div>
+  <button id="follow" class="on" aria-label="Camera follows the action" title="Follow">◎</button>
+</div></div>
+<script>
+"use strict";
+// ======================= data (recorded) =======================
+const SOURCES = ["SHERLOCK", "IMMUNEFI", "CANTINA", "HACKENPROOF", "BUG BOARD", "X", "URL IMPORT", "PASTED", "CORRECTION"];
+const BLIPS = [ // r in radar units (0..1), a in degrees (0 = up, clockwise)
+  { name: "Rehearsal Vault", r: .55, a: 38, target: true },
+  { name: "sample · Lending", r: .5, a: 128 }, { name: "sample · DEX", r: .55, a: 205 }, { name: "sample · Bridge", r: .62, a: 262 }, { name: "sample · Oracle", r: .42, a: 322 },
+];
+const ENGINES = [["STRUCTURAL", true], ["SLITHER", false], ["WEIRDNESS", false], ["APEX", false], ["CLAUDE", false]];
+// 23 challenge outcomes in a fixed order: 15 supports (s), 2 weakens (w), 6 inconclusive (i)
+const OUTCOMES = "ssisswssisssissswsisssi".split("");
+const WEAKENED = ["withdrawBad", "withdrawHelper"];
+// where each outcome lands: the n-th weakened goes to tombstone n, the n-th inconclusive to hold slot n
+const SLOT = (() => { let w = 0, i = 0; return OUTCOMES.map((o) => (o === "w" ? w++ : o === "i" ? i++ : 0)); })();
+const STAGES = [
+  ["SCOUT", 0, 7, "Scout sweeps 9 sources · Sherlock lists Rehearsal Vault · $100K · official"],
+  ["LOCK", 7, 10, "Target locked · repository mapped from the official page · acme/rehearsal-vault"],
+  ["SIGN", 10, 14.5, "Proposed, nothing runs · owner approves commit d29c288638eb · Ed25519 signed"],
+  ["HUNT", 14.5, 20, "Snapshot sealed · 5 files · 6 contracts · 42 functions · structural engine → 18 leads"],
+  ["SKEPTIC", 20, 29, "Validators challenge 23× · 15 supported · 2 weakened → graveyard · 6 held"],
+  ["PROOF", 29, 32, "Foundry proof gate · 0 attempted in this rehearsal (no verified tools image)"],
+  ["DOSSIER", 32, 35, "Dossier · 18 entries · coverage complete · support is same-family, not independent"],
+  ["YOU", 35, 38, "Handed to you · severity and submission are human decisions · nothing auto-submits"],
+].map(([k, t0, t1, cap]) => ({ k, t0, t1, cap }));
+const T = 38;
+const S = Object.fromEntries(STAGES.map((s) => [s.k, s]));
+const stageAt = (t) => STAGES.find((s) => t >= s.t0 && t < s.t1) || STAGES[STAGES.length - 1];
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const prog = (t, s) => clamp((t - s.t0) / (s.t1 - s.t0));
+const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+const easeIn = (x) => x * x * x;
+const lerp = (a, b, k) => a + (b - a) * k;
+const COL = { cyan: "#3ad6f0", purple: "#9a88ff", orange: "#ffad3a", pink: "#ff3f8e", green: "#3be38a", text: "#d6e6ff", muted: "#62719f", line: "#1e2a5c", dim: "#283366", panel: "#0b1238" };
+
+// ======================= svg helpers =======================
+const NS = "http://www.w3.org/2000/svg"; const svg = document.getElementById("s");
+const E = (tag, a = {}, p = svg) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+const X = (tag, a = {}, p, s) => { const e = E(tag, { "font-size": 10, fill: COL.text, "text-anchor": "middle", "letter-spacing": 1.2, ...a }, p); e.textContent = s; return e; };
+const set = (e, a) => { for (const k in a) e.setAttribute(k, a[k]); };
+const defs = E("defs");
+for (const [id, sd] of [["glow", 2.2], ["glow2", 5]]) { const f = E("filter", { id, x: "-60%", y: "-60%", width: "220%", height: "220%" }, defs); E("feGaussianBlur", { stdDeviation: sd, result: "b" }, f); const m = E("feMerge", {}, f); E("feMergeNode", { in: "b" }, m); E("feMergeNode", { in: "SourceGraphic" }, m); }
+const rg = E("radialGradient", { id: "core" }, defs); E("stop", { offset: 0, "stop-color": "#3ad6f0", "stop-opacity": .35 }, rg); E("stop", { offset: 1, "stop-color": "#3ad6f0", "stop-opacity": 0 }, rg);
+
+// ======================= radar =======================
+const RX = 200, RY = 215, R = 165;
+const radar = E("g");
+E("circle", { cx: RX, cy: RY, r: R + 30, fill: "url(#core)" }, radar);
+[1, .75, .5, .25].forEach((k, i) => E("circle", { cx: RX, cy: RY, r: R * k, fill: "none", stroke: COL.line, "stroke-width": i ? 1 : 1.5, "stroke-dasharray": i ? "2 5" : "" }, radar));
+for (let i = 0; i < 120; i++) { const a = i * 3 * Math.PI / 180, l = i % 10 ? 4 : 10; E("line", { x1: RX + Math.sin(a) * (R + 2), y1: RY - Math.cos(a) * (R + 2), x2: RX + Math.sin(a) * (R + 2 + l), y2: RY - Math.cos(a) * (R + 2 + l), stroke: i % 10 ? "#23306a" : "#3a4a92" }, radar); }
+E("line", { x1: RX - R, y1: RY, x2: RX + R, y2: RY, stroke: COL.line }, radar); E("line", { x1: RX, y1: RY - R, x2: RX, y2: RY + R, stroke: COL.line }, radar);
+["24H", "12H", "6H"].forEach((s, i) => X("text", { x: RX + 4, y: RY - R * [1, .75, .5][i] + 11, "font-size": 7, fill: "#3a4a92", "text-anchor": "start" }, radar, s));
+// sweep with fading trail
+const sweep = E("g", {}, radar);
+for (let i = 0; i < 28; i++) { const a0 = -i * 2.2 * Math.PI / 180, a1 = -(i + 1) * 2.2 * Math.PI / 180;
+  E("path", { d: `M${RX},${RY} L${RX + Math.sin(a0) * R},${RY - Math.cos(a0) * R} A${R},${R} 0 0,0 ${RX + Math.sin(a1) * R},${RY - Math.cos(a1) * R} Z`, fill: COL.cyan, opacity: .32 * Math.pow(1 - i / 28, 2) }, sweep); }
+E("line", { x1: RX, y1: RY, x2: RX, y2: RY - R, stroke: "#9ff1ff", "stroke-width": 2, filter: "url(#glow)" }, sweep);
+const hex = E("polygon", { points: [...Array(6)].map((_, i) => `${RX + 12 * Math.cos(i * Math.PI / 3 + Math.PI / 6)},${RY + 12 * Math.sin(i * Math.PI / 3 + Math.PI / 6)}`).join(" "), fill: COL.panel, stroke: COL.cyan, "stroke-width": 2, filter: "url(#glow)" }, radar);
+E("circle", { cx: RX, cy: RY, r: 3, fill: COL.cyan }, radar);
+// sources on the ring
+const srcs = SOURCES.map((name, i) => { const a = i / SOURCES.length * 360; const rad = a * Math.PI / 180; const x = RX + Math.sin(rad) * R, y = RY - Math.cos(rad) * R;
+  const g = E("g", {}, radar); const halo = E("circle", { cx: x, cy: y, r: 13, fill: COL.purple, opacity: 0 }, g);
+  E("circle", { cx: x, cy: y, r: 9, fill: "#231d63", stroke: COL.purple, "stroke-width": 2 }, g); const dot = E("circle", { cx: x, cy: y, r: 3.5, fill: COL.purple }, g);
+  const ly = y + (Math.cos(rad) < -.3 ? 22 : -15), lx = x + (Math.abs(Math.sin(rad)) > .9 ? -Math.sign(Math.sin(rad)) * 4 : 0);
+  X("text", { x: lx, y: ly, "font-size": 8.5, fill: "#8d96c9", "text-anchor": Math.sin(rad) > .9 ? "end" : Math.sin(rad) < -.9 ? "start" : "middle" }, g, name); return { a, halo, dot }; });
+// blips
+const blips = BLIPS.map((b) => { const rad = b.a * Math.PI / 180; const x = RX + Math.sin(rad) * R * b.r, y = RY - Math.cos(rad) * R * b.r;
+  const g = E("g", { opacity: 0 }, radar); const col = b.target ? COL.orange : "#7f8ac0";
+  const ping = E("circle", { cx: x, cy: y, r: 6, fill: "none", stroke: col }, g); E("circle", { cx: x, cy: y, r: b.target ? 5 : 3.5, fill: col, filter: b.target ? "url(#glow)" : "" }, g);
+  const right = x >= RX; const nm = X("text", { x: x + (right ? 10 : -10), y: y - 6, "text-anchor": right ? "start" : "end", "font-size": b.target ? 11 : 9, fill: b.target ? "#ffe0b0" : "#7f8ac0" }, g, b.name);
+  const st = X("text", { x: x + (right ? 10 : -10), y: y + 6, "text-anchor": right ? "start" : "end", "font-size": 7.5, fill: col, "letter-spacing": 1.5 }, g, "");
+  return { ...b, x, y, g, ping, st }; });
+const T0 = blips[0];
+// lock-on reticle
+const ret = E("g", { opacity: 0 }, radar);
+for (let i = 0; i < 4; i++) E("path", { d: "M-16,-8 L-16,-16 L-8,-16", fill: "none", stroke: COL.orange, "stroke-width": 2, transform: `rotate(${i * 90})` }, ret);
+X("text", { x: RX, y: RY + R + 34, "font-size": 9, fill: COL.muted }, svg, "SCOUT · HOURLY SWEEP · WATCHDOG BACKUP");
+
+// ======================= departure board =======================
+const BY = 432; const board = E("g");
+E("rect", { x: 20, y: BY, width: 360, height: 92, rx: 10, fill: "rgba(5,8,23,.75)", stroke: COL.line }, board);
+X("text", { x: 34, y: BY + 16, "text-anchor": "start", "font-size": 8, fill: COL.muted, "letter-spacing": 2 }, board, "NEXT UP · BY PRIORITY");
+const rows = [blips[0], blips[1], blips[2]].map((b, i) => { const y = BY + 36 + i * 20;
+  X("text", { x: 34, y, "text-anchor": "start", "font-size": 10, fill: i ? "#7f8ac0" : "#ffe0b0" }, board, `${i + 1}  ${b.name}${b.target ? "  $100K" : ""}`);
+  const tile = E("rect", { x: 282, y: y - 11, width: 86, height: 15, rx: 3, fill: "#121a46" }, board); const tt = X("text", { x: 325, y: y, "font-size": 8.5, fill: COL.muted }, board, "…");
+  return { tile, tt, target: b.target, last: "" }; });
+
+// ======================= spine and packet =======================
+const SPINE_TOP = 540, SPINE_BOT = 1170;
+E("line", { x1: RX, y1: SPINE_TOP, x2: RX, y2: SPINE_BOT, stroke: COL.line, "stroke-width": 2, "stroke-dasharray": "3 6" });
+const spineLit = E("line", { x1: RX, y1: SPINE_TOP, x2: RX, y2: SPINE_TOP, stroke: COL.cyan, "stroke-width": 2, filter: "url(#glow)", opacity: .8 });
+const packet = E("g", { filter: "url(#glow)" });
+E("polygon", { points: [...Array(6)].map((_, i) => `${9 * Math.cos(i * Math.PI / 3)},${9 * Math.sin(i * Math.PI / 3)}`).join(" "), fill: COL.orange }, packet);
+
+// ======================= owner gate =======================
+const GY = 600; const gate = E("g");
+E("rect", { x: 70, y: GY - 34, width: 260, height: 68, rx: 12, fill: COL.panel, stroke: COL.purple, "stroke-width": 1.5 }, gate);
+const shackle = E("path", { d: "M-8,0 L-8,-9 A8,8 0 0 1 8,-9 L8,0", fill: "none", stroke: COL.purple, "stroke-width": 3 }, gate);
+const body = E("rect", { x: -11, y: -1, width: 22, height: 16, rx: 3, fill: COL.purple }, gate);
+const lockG = E("g", { transform: `translate(104 ${GY - 2})` }, gate); lockG.appendChild(shackle); lockG.appendChild(body);
+const gateT = X("text", { x: 215, y: GY - 6, "font-size": 10, fill: COL.purple }, gate, "OWNER GATE");
+const gateS = X("text", { x: 215, y: GY + 10, "font-size": 8, fill: COL.muted }, gate, "approval + signature");
+
+// ======================= hunters =======================
+const HY = 730; const hunters = ENGINES.map(([name, on], i) => { const x = 40 + i * 80; const g = E("g");
+  E("path", { d: `M${RX},${GY + 36} C${RX},${GY + 80} ${x},${HY - 70} ${x},${HY - 26}`, fill: "none", stroke: COL.line, "stroke-dasharray": "2 5" }, g);
+  E("path", { d: `M${x},${HY + 26} C${x},${HY + 70} ${RX},${HY + 60} ${RX},${HY + 115}`, fill: "none", stroke: COL.line, "stroke-dasharray": "2 5" }, g);
+  E("circle", { cx: x, cy: HY, r: 24, fill: COL.panel, stroke: on ? "#5a3e10" : COL.dim, "stroke-width": 1 }, g);
+  const ring = E("circle", { cx: x, cy: HY, r: 21, fill: "none", stroke: on ? COL.orange : COL.dim, "stroke-width": 2.5, "stroke-dasharray": on ? "22 10" : "4 6", filter: on ? "url(#glow)" : "" }, g);
+  E("rect", { x: x - 10, y: HY - 3, width: 20, height: 6, rx: 3, fill: on ? "#4a330c" : "#1a2148" }, g); const pip = E("circle", { cx: x, cy: HY, r: 3.2, fill: on ? COL.orange : COL.dim }, g);
+  X("text", { x, y: HY + 42, "font-size": 8.5, fill: on ? COL.orange : "#3a4579" }, g, name); if (!on) X("text", { x, y: HY + 53, "font-size": 7, fill: "#323d70" }, g, "not in run");
+  return { x, on, ring, pip }; });
+const leadsT = X("text", { x: RX, y: HY - 40, "font-size": 10, fill: COL.orange }, svg, "");
+
+// ======================= skeptic reactor, graveyard, hold =======================
+const KY = 880; const reactor = E("g");
+E("circle", { cx: RX, cy: KY, r: 54, fill: "url(#core)", opacity: .6 }, reactor);
+const rings = [16, 26, 36].map((r, i) => E("circle", { cx: RX, cy: KY, r, fill: "none", stroke: COL.pink, "stroke-width": i ? 1.2 : 2, "stroke-dasharray": i ? (i === 1 ? "10 6" : "2 7") : "", opacity: .85 - i * .2, filter: i ? "" : "url(#glow)" }, reactor));
+X("text", { x: RX - 64, y: KY - 6, "text-anchor": "end", "font-size": 11, fill: "#ffd3e6" }, svg, "SKEPTIC");
+const kc = X("text", { x: RX, y: KY + 66, "font-size": 9, fill: COL.pink }, svg, "");
+const orbit = [...Array(18)].map(() => E("circle", { r: 2.6, fill: COL.orange, opacity: 0, filter: "url(#glow)" }, reactor));
+const flyers = OUTCOMES.map((o) => E("circle", { r: o === "w" ? 4 : 3, fill: o === "s" ? COL.green : o === "w" ? COL.pink : COL.orange, opacity: 0, filter: "url(#glow)" }));
+const sparks = [...Array(28)].map(() => E("circle", { r: 1.6, fill: COL.pink, opacity: 0 }));
+// graveyard
+const GX = 298, GYY = KY - 58; E("rect", { x: GX, y: GYY, width: 92, height: 116, rx: 8, fill: "rgba(255,63,142,.04)", stroke: COL.pink, "stroke-dasharray": "4 4", opacity: .8 });
+const gyT = X("text", { x: GX + 46, y: GYY + 16, "font-size": 9, fill: COL.pink, "letter-spacing": 2 }, svg, "GRAVEYARD · 0");
+const stones = WEAKENED.map((n, i) => { const g = E("g", { opacity: 0 }); const x = GX + 24 + i * 44, y = GYY + 70;
+  E("path", { d: `M${x - 10},${y} v-16 a10,10 0 0 1 20,0 v16 z`, fill: "rgba(255,63,142,.1)", stroke: COL.pink, "stroke-width": 1.5 }, g); E("line", { x1: x - 4, y1: y - 14, x2: x + 4, y2: y - 14, stroke: COL.pink }, g); E("line", { x1: x, y1: y - 18, x2: x, y2: y - 8, stroke: COL.pink }, g);
+  X("text", { x, y: y + 14 + i * 11, "font-size": 6.5, fill: COL.pink, "letter-spacing": .4 }, g, n); return { g, x, y }; });
+// hold bin
+const HX = 10; E("rect", { x: HX, y: KY + 22, width: 92, height: 50, rx: 8, fill: "rgba(255,173,58,.04)", stroke: COL.orange, "stroke-dasharray": "4 4", opacity: .6 });
+const holdT = X("text", { x: HX + 46, y: KY + 38, "font-size": 8.5, fill: COL.orange, "letter-spacing": 2 }, svg, "HOLD · 0");
+const holdDots = [...Array(6)].map((_, i) => E("circle", { cx: HX + 21 + i * 10, cy: KY + 56, r: 3, fill: COL.orange, opacity: 0 }));
+
+// ======================= proof, dossier, you =======================
+const node = (y, col, title, sub) => { const g = E("g", { opacity: .3 }); const c = E("circle", { cx: RX, cy: y, r: 26, fill: COL.panel, stroke: col, "stroke-width": 2, filter: "url(#glow)" }, g);
+  X("text", { x: RX - 42, y: y - 2, "text-anchor": "end", "font-size": 11 }, g, title); const s = X("text", { x: RX - 42, y: y + 13, "text-anchor": "end", "font-size": 8.5, fill: col }, g, sub); return { g, c, s }; };
+const proof = node(990, COL.green, "PROOF GATE", "FOUNDRY · LOCAL ONLY"); E("path", { d: `M${RX - 9},${990 - 10} v14 a9,9 0 0 0 18,0 v-14`, fill: "none", stroke: COL.green, "stroke-width": 2.5 }, proof.g);
+const beam = E("line", { x1: RX - 22, x2: RX + 22, stroke: COL.green, "stroke-width": 2, opacity: 0, filter: "url(#glow)" }, proof.g);
+const stamp = E("g", { opacity: 0, transform: `translate(${RX + 66} 990) rotate(-12)` }); E("rect", { x: -40, y: -11, width: 80, height: 22, rx: 3, fill: "none", stroke: COL.orange, "stroke-width": 1.5 }, stamp);
+X("text", { x: 0, y: 4, "font-size": 9, fill: COL.orange, "letter-spacing": 2 }, stamp, "0 ATTEMPTED");
+const doss = node(1080, COL.cyan, "DOSSIER", ""); const pages = [...Array(6)].map((_, i) => E("rect", { x: RX - 8 + i, y: 1080 - 11 - i, width: 15, height: 19, rx: 2, fill: COL.panel, stroke: COL.cyan, opacity: 0 }, doss.g));
+const you = node(1170, COL.green, "YOU DECIDE", "SEVERITY · SUBMISSION");
+const shield = E("path", { d: `M${RX},${1170 - 14} L${RX + 12},${1170 - 9} L${RX + 12},${1170 + 1} C${RX + 12},${1170 + 9} ${RX},${1170 + 14} ${RX},${1170 + 14} C${RX},${1170 + 14} ${RX - 12},${1170 + 9} ${RX - 12},${1170 + 1} L${RX - 12},${1170 - 9} Z`, fill: "none", stroke: COL.green, "stroke-width": 2 }, you.g);
+const check = E("path", { d: `M${RX - 5},${1170} l4,4 l7,-8`, fill: "none", stroke: COL.green, "stroke-width": 2.5, "stroke-linecap": "round", "stroke-dasharray": 20, "stroke-dashoffset": 20 }, you.g);
+
+// stage anchor y (for the packet and the camera)
+const Y = { SCOUT: RY, LOCK: RY, SIGN: GY, HUNT: HY, SKEPTIC: KY, PROOF: 990, DOSSIER: 1080, YOU: 1170 };
+
+// ======================= render(t): a pure function of time =======================
+let prevStage = "", typed = "";
+function render(t) {
+  const st = stageAt(t);
+  // HUD
+  document.getElementById("t1").textContent = `REPLAY // REHEARSAL 1 · 15:09 UTC 2 DEC · SYNTHETIC, NOT LIVE · ${st.k}`;
+  const n = Math.floor(st.cap.length * clamp(prog(t, st) * 2.4)); document.getElementById("t2").textContent = st.cap.slice(0, n);
+  // radar: fast sweep while scouting, slow afterwards
+  const ang = t < S.LOCK.t1 ? t * 95 : S.LOCK.t1 * 95 + (t - S.LOCK.t1) * 18;
+  sweep.setAttribute("transform", `rotate(${ang % 360} ${RX} ${RY})`);
+  hex.setAttribute("transform", `rotate(${-ang / 4} ${RX} ${RY})`);
+  srcs.forEach((s) => { const since = ((ang - s.a) % 360 + 360) % 360; const k = ang >= s.a ? Math.exp(-since / 40) : 0; set(s.halo, { opacity: .55 * k }); set(s.dot, { r: 3.5 + 3 * k }); });
+  blips.forEach((b, i) => { const seen = ang >= b.a + 0.01; const since = ((ang - b.a) % 360 + 360) % 360; const glow = seen ? .35 + .65 * Math.exp(-since / 70) : 0;
+    set(b.g, { opacity: b.target && t >= S.LOCK.t0 ? 1 : glow }); set(b.ping, { r: 6 + 14 * (1 - Math.exp(-since / 50)), opacity: seen ? Math.exp(-since / 50) : 0 });
+    if (b.target) b.st.textContent = !seen ? "" : t < S.LOCK.t0 ? "ELIGIBLE · OFFICIAL" : t < S.SIGN.t0 ? "LOCKED · REPO MAPPED" : t < S.HUNT.t0 ? "AWAITING SIGNATURE" : t < S.YOU.t0 ? "UNDER INVESTIGATION" : "DOSSIER READY";
+    else b.st.textContent = seen ? "LISTED" : ""; });
+  const lk = prog(t, S.LOCK); set(ret, { opacity: t >= S.LOCK.t0 && t < S.HUNT.t0 ? 1 : 0, transform: `translate(${T0.x} ${T0.y}) rotate(${t * 90}) scale(${lerp(2.2, 1, easeOut(lk))})` });
+  // board flaps
+  rows.forEach((r, i) => { const label = r.target ? (t < S.LOCK.t0 ? "ELIGIBLE" : t < S.SIGN.t0 ? "LOCKED" : t < S.HUNT.t0 ? "AWAIT SIGN" : t < S.YOU.t0 ? "BOARDING" : "DOSSIER") : (ang >= blips[i].a ? "LISTED" : "…");
+    if (label !== r.last) { r.last = label; r.tt.textContent = label; r.tile.animate?.([{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }], { duration: 260 }); r.tile.style.transformOrigin = "center"; r.tile.style.transformBox = "fill-box"; }
+    set(r.tile, { fill: label === "BOARDING" ? COL.orange : label === "DOSSIER" ? COL.green : label === "AWAIT SIGN" ? "#2b2366" : "#121a46" }); set(r.tt, { fill: ["BOARDING", "DOSSIER"].includes(label) ? "#050817" : label === "AWAIT SIGN" ? COL.purple : label === "LOCKED" || label === "ELIGIBLE" ? COL.orange : COL.muted }); });
+  // packet travels down the spine to the active stage
+  const anchor = (k) => Y[k] === RY ? SPINE_TOP - 8 : Y[k];
+  const cur = STAGES.indexOf(st); const from = cur > 0 ? anchor(STAGES[cur - 1].k) : SPINE_TOP - 8; const to = anchor(st.k); const py = lerp(from, to, easeOut(clamp(prog(t, st) * 3)));
+  set(packet, { transform: `translate(${RX} ${py}) rotate(${t * 60})`, opacity: t >= S.LOCK.t0 + 1 ? 1 : 0 }); set(spineLit, { y2: Math.max(SPINE_TOP, t >= S.LOCK.t0 + 1 ? py : SPINE_TOP) });
+  // owner gate
+  const sp = prog(t, S.SIGN); const unlocked = t >= S.SIGN.t0 + 3;
+  set(shackle, { transform: unlocked ? `translate(0 ${-6 * easeOut(clamp((t - S.SIGN.t0 - 3) * 3))}) rotate(${-25 * easeOut(clamp((t - S.SIGN.t0 - 3) * 3))} 8 0)` : "", stroke: unlocked ? COL.green : COL.purple }); set(body, { fill: unlocked ? COL.green : COL.purple });
+  gateT.textContent = unlocked ? "SIGNED · UNLOCKED" : t >= S.SIGN.t0 ? "AWAITING OWNER" : "OWNER GATE"; set(gateT, { fill: unlocked ? COL.green : COL.purple });
+  const sig = "d29c288638eb · 2f00557dcca7"; gateS.textContent = t >= S.SIGN.t0 + 1 ? sig.slice(0, Math.floor(sig.length * clamp((t - S.SIGN.t0 - 1) / 2))) : "approval + signature";
+  // hunters
+  const hp = prog(t, S.HUNT); hunters.forEach((h) => { set(h.ring, { transform: `rotate(${h.on ? t * (t >= S.HUNT.t0 && t < S.SKEPTIC.t0 ? 240 : 40) : 0} ${h.x} ${HY})` });
+    if (h.on) set(h.pip, { cx: h.x + 6 * Math.sin(t * 7) * (t >= S.HUNT.t0 && t < S.SKEPTIC.t0 ? 1 : 0) }); });
+  const emitted = t < S.HUNT.t0 ? 0 : Math.min(18, Math.floor(hp * 1.25 * 18)); leadsT.textContent = t >= S.HUNT.t0 ? `STRUCTURAL → ${emitted} LEADS` : "";
+  // leads orbit the reactor until challenged
+  const kp = prog(t, S.SKEPTIC); const done = t < S.SKEPTIC.t0 ? 0 : Math.min(23, Math.floor(kp * 1.1 * 23));
+  const remaining = Math.max(0, emitted - Math.round(done * 18 / 23));
+  orbit.forEach((o, i) => { const arrived = i < emitted; const fly = clamp((t - (S.HUNT.t0 + i / 18 / 1.25 * (S.HUNT.t1 - S.HUNT.t0))) * 1.6);
+    const a = t * 2.2 + i * .35, r = 30 + (i % 3) * 7; const ox = RX + Math.cos(a) * r, oy = KY + Math.sin(a) * r * .55;
+    const x = lerp(hunters[0].x, ox, easeIn(fly)), y = lerp(HY, oy, easeIn(fly)); set(o, { cx: x, cy: y, opacity: arrived && i < remaining ? 1 : 0 }); });
+  rings.forEach((r, i) => set(r, { transform: `rotate(${t * (i % 2 ? -1 : 1) * (40 + i * 35) * (t >= S.SKEPTIC.t0 && t < S.SKEPTIC.t1 ? 3 : 1)} ${RX} ${KY})` }));
+  // challenge outcomes fly to their destination
+  let s = 0, w = 0, i6 = 0;
+  OUTCOMES.forEach((o, j) => { const tj = S.SKEPTIC.t0 + j / 23 / 1.1 * (S.SKEPTIC.t1 - S.SKEPTIC.t0); const f = clamp((t - tj) / .9); const fl = flyers[j];
+    if (t >= tj) { if (o === "s") s++; else if (o === "w") w++; else i6++; }
+    const dest = o === "s" ? [RX, 990 - 30] : o === "w" ? [stones[SLOT[j]].x, GYY + 52] : [HX + 21 + SLOT[j] * 10, KY + 56];
+    set(fl, { cx: lerp(RX, dest[0], easeOut(f)), cy: lerp(KY, dest[1], easeOut(f)) + (o === "s" ? 0 : -30 * Math.sin(Math.PI * f)), opacity: t >= tj && f < 1 ? 1 : 0 }); });
+  kc.textContent = t >= S.SKEPTIC.t0 ? `✓ ${s} · ✕ ${w} · ? ${i6}  (${done}/23)` : "";
+  // explosions and tombstones
+  let wi = 0; OUTCOMES.forEach((o, j) => { if (o !== "w") return; const tj = S.SKEPTIC.t0 + j / 23 / 1.1 * (S.SKEPTIC.t1 - S.SKEPTIC.t0); const e = clamp((t - tj) / .7);
+    sparks.slice(wi * 14, wi * 14 + 14).forEach((p, k) => { const a = k / 14 * Math.PI * 2; set(p, { cx: RX + Math.cos(a) * 46 * easeOut(e), cy: KY + Math.sin(a) * 46 * easeOut(e), opacity: t >= tj && e < 1 ? 1 - e : 0 }); });
+    const drop = clamp((t - tj - .7) / .5); set(stones[wi].g, { opacity: t >= tj + .7 ? 1 : 0, transform: `translate(0 ${-30 * (1 - easeOut(drop))})` }); wi++; });
+  gyT.textContent = `GRAVEYARD · ${w}`; holdT.textContent = `HOLD · ${i6}`; holdDots.forEach((d, k) => set(d, { opacity: k < i6 ? 1 : 0 }));
+  // proof gate
+  const pp = prog(t, S.PROOF); set(proof.g, { opacity: t >= S.PROOF.t0 ? 1 : .3 }); set(beam, { y1: 990 - 18 + 36 * ((pp * 2) % 1), y2: 990 - 18 + 36 * ((pp * 2) % 1), opacity: t >= S.PROOF.t0 && t < S.PROOF.t1 ? .9 : 0 });
+  set(stamp, { opacity: t >= S.PROOF.t0 + 1.4 ? 1 : 0, transform: `translate(${RX + 72} 990) rotate(-12) scale(${t >= S.PROOF.t0 + 1.4 ? lerp(1.8, 1, easeOut(clamp((t - S.PROOF.t0 - 1.4) * 4))) : 1})` });
+  // dossier
+  set(doss.g, { opacity: t >= S.DOSSIER.t0 ? 1 : .3 }); const dp = prog(t, S.DOSSIER); doss.s.textContent = t >= S.DOSSIER.t0 ? `${Math.round(18 * easeOut(clamp(dp * 1.5)))} ENTRIES · COVERAGE COMPLETE` : "";
+  pages.forEach((p, k) => set(p, { opacity: t >= S.DOSSIER.t0 && dp * 6 > k ? 1 : 0 }));
+  // you
+  set(you.g, { opacity: t >= S.YOU.t0 ? 1 : .3 }); set(check, { "stroke-dashoffset": 20 * (1 - easeOut(clamp((t - S.YOU.t0) * 1.5))) }); set(you.c, { "stroke-width": t >= S.YOU.t0 ? 2 + Math.abs(Math.sin(t * 3)) * 2 : 2 });
+  // timeline
+  document.getElementById("fill").style.width = `${t / T * 100}%`;
+  document.querySelectorAll(".tl .lbl").forEach((l, k) => l.classList.toggle("on", STAGES[k] === st));
+  // camera follows the action
+  if (follow && st.k !== prevStage) { prevStage = st.k; const r = svg.getBoundingClientRect(); const y = window.scrollY + r.top + (Y[st.k] / 1240) * r.height - innerHeight * .45; window.scrollTo({ top: Math.max(0, y), behavior: reduced ? "auto" : "smooth" }); }
+}
+
+// ======================= controls =======================
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let t = 0, playing = !reduced, last = null, follow = true;
+const tl = document.getElementById("tl");
+STAGES.forEach((s) => { const x = s.t0 / T * 100; const k = document.createElement("i"); k.className = "tick"; k.style.left = `${x}%`; tl.appendChild(k);
+  const l = document.createElement("span"); l.className = "lbl"; l.style.left = `${Math.max(4, Math.min(96, (s.t0 + s.t1) / 2 / T * 100))}%`; l.textContent = s.k; tl.appendChild(l); });
+const seek = (ev) => { const r = tl.getBoundingClientRect(); t = clamp((ev.clientX - r.left) / r.width) * (T - .01); prevStage = ""; };
+tl.addEventListener("pointerdown", (ev) => { seek(ev); tl.setPointerCapture(ev.pointerId); }); tl.addEventListener("pointermove", (ev) => { if (ev.buttons) seek(ev); });
+const playBtn = document.getElementById("play");
+playBtn.onclick = () => { if (t >= T - .02) { t = 0; prevStage = ""; } playing = !playing; playBtn.textContent = playing ? "❚❚" : "▶"; };
+const fb = document.getElementById("follow"); fb.onclick = () => { follow = !follow; fb.classList.toggle("on", follow); prevStage = ""; };
+["wheel", "touchmove"].forEach((e) => addEventListener(e, () => { if (follow) { follow = false; fb.classList.remove("on"); } }, { passive: true }));
+if (reduced) { t = T - .01; playBtn.textContent = "▶"; }
+function frame(ts) { const dt = last === null ? 0 : Math.min(.1, (ts - last) / 1000); last = ts;
+  if (playing) { t += dt; if (t >= T) { t = T - .01; playing = false; playBtn.textContent = "▶"; } }
+  render(t); requestAnimationFrame(frame); }
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
