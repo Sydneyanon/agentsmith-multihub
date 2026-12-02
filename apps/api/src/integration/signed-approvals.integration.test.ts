@@ -21,7 +21,7 @@ import { WorkerApiClient } from "../worker-api-client.js";
 import { EXIT_APPROVAL_REFUSED, EXIT_REMOTE_CONFIG, executeRemoteStep, remoteStepKeys } from "../worker-remote.js";
 import { mintWorkerToken } from "../worker-tokens.js";
 import { approvalGatePolicy, directResearchPolicy, WorkflowWorker } from "../worker.js";
-import { DIRECT_WORKER_PRODUCTION_ALLOWED_STEP_KEYS, DirectResearchStepRefused, directAllowedStepKeys, directRefusedStepKeys, dispatchIntakeStep, intakeStepKeys, runIntakeWorker } from "../worker-runtime.js";
+import { DIRECT_WORKER_PRODUCTION_ALLOWED_STEP_KEYS, DIRECT_WORKER_REFUSED_STEP_KEYS, DirectResearchStepRefused, directAllowedStepKeys, directRefusedStepKeys, dispatchIntakeStep, intakeStepKeys, runIntakeWorker } from "../worker-runtime.js";
 import { setOutboundFetchForTests } from "../net/outbound.js";
 import { applyApprovalsDraft } from "./drafts.js";
 import { migratedTestDatabase, REPO_ROOT, seedRun, skipIntegration, type TestDatabase } from "./harness.js";
@@ -315,6 +315,7 @@ describe.skipIf(skipIntegration)("gate 1: owner-signed approvals, verified by th
     for (const env of [{}, { NODE_ENV: "" }, { NODE_ENV: "staging" }, { NODE_ENV: "Production" }, { NODE_ENV: "dev" }]) expect(directResearchPolicy(env), JSON.stringify(env)).toBe("refuse");
     for (const env of [{ NODE_ENV: "development" }, { NODE_ENV: "test" }]) { expect(directResearchPolicy(env)).toBe("claim"); expect(directAllowedStepKeys(env)).toBeNull(); }
     expect(directAllowedStepKeys(PROD)).toEqual(["resolve_source", "establish_authorization", "generate_hypotheses", "independent_challenge", "prepare_research_brief"]);
+    for (const k of DIRECT_WORKER_REFUSED_STEP_KEYS) expect(DIRECT_WORKER_PRODUCTION_ALLOWED_STEP_KEYS, k).not.toContain(k); // the allow-list subsumes the refused list
     // the reproduction: an identified evil/unsigned (as if identify_project had succeeded) and a queued locate_official_repositories step
     const repro = async (runStatus = "queued") => {
       const run = (await owner().query<{ id: string }>("INSERT INTO workflow_runs (workflow_type, status, input) VALUES ('source_intake', $1, '{}'::jsonb) RETURNING id", [runStatus])).rows[0]!.id;

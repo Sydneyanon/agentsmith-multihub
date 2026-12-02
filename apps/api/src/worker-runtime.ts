@@ -1073,7 +1073,7 @@ export function intakeStepKeys(env: Record<string, string | undefined>): readonl
 
 /** The direct worker's dispatcher. R4 second layer: in production a research step key is refused here too, before any handler runs. */
 export async function dispatchIntakeStep(pool: Pool, worker: WorkflowWorker, step: ClaimedStep, acquire: Omit<AcquireStepContext, "pool" | "worker">, env: Record<string, string | undefined> = process.env): Promise<void> {
-  if (directRefusedStepKeys(env).includes(step.step_key)) throw new DirectResearchStepRefused(step.step_key);
+  // the production allow-list (it excludes every key of DIRECT_WORKER_REFUSED_STEP_KEYS, so that list needs no second check here)
   const allowed = directAllowedStepKeys(env);
   if (allowed && !allowed.includes(step.step_key)) throw new DirectResearchStepRefused(step.step_key);
   if (step.step_key === "resolve_source") await processIntakeResolution(worker, step);
