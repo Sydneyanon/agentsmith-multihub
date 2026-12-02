@@ -52,8 +52,8 @@
   {
    "name": "public paths counted as failures",
    "file": "apps/api/src/auth.ts",
-   "old": "if (isPublicRequest(request.method, request.url)) return;\n    if (!configuredToken)",
-   "new": "if (!configuredToken && isPublicRequest(request.method, request.url)) return;\n    if (isPublicRequest(request.method, request.url)) { limiter.recordFailure(clientIdentity(request)); return; }\n    if (!configuredToken)"
+   "old": "if (isPublicRequest(request.method, request.url)) return;\n    if (delegated?.(request.method, request.url)) return;",
+   "new": "if (isPublicRequest(request.method, request.url)) { limiter.recordFailure(clientIdentity(request)); return; }\n    if (delegated?.(request.method, request.url)) return;"
   }
  ]
 }

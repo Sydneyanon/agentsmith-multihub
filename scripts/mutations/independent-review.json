@@ -1,5 +1,5 @@
 {
- "command": "npx vitest run apps/api/src/net apps/api/src/review-hardening apps/api/src/auth apps/api/src/db-roles apps/api/src/build-output apps/api/src/lockout apps/api/src/integration/runtime-role",
+ "command": "npx vitest run apps/api/src/integration/r1-runtime-role apps/api/src/net apps/api/src/review-hardening apps/api/src/auth apps/api/src/db-roles apps/api/src/build-output apps/api/src/lockout apps/api/src/integration/runtime-role",
  "mutations": [
   {
    "name": "ssrf: signal ignored during DNS",
@@ -82,7 +82,7 @@
   {
    "name": "db: PUBLIC table grants kept",
    "file": "scripts/apply-runtime-grants.ts",
-   "old": "await client.query(`REVOKE ALL ON ALL TABLES IN SCHEMA ${schema} FROM PUBLIC`);",
+   "old": "    for (const r of appRels.rows) await client.query(`REVOKE ALL ON ${r.k === \"S\" ? \"SEQUENCE\" : \"TABLE\"} ${schema}.${q(r.n)} FROM PUBLIC`);\n",
    "new": ""
   },
   {
@@ -98,10 +98,10 @@
    "new": "if (false) throw"
   },
   {
-   "name": "db: group membership accepted",
+   "name": "db: non-read-only group membership accepted",
    "file": "scripts/apply-runtime-grants.ts",
-   "old": "if (memberOf.length) throw",
-   "new": "if (false) throw"
+   "old": "if (p.length) throw new Error(`role ${role} is a member of",
+   "new": "if (false) throw new Error(`role ${role} is a member of"
   },
   {
    "name": "db: role assessment ignores TEMP",
