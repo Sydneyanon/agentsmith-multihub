@@ -5,6 +5,7 @@ import type { Ctx } from "./ctx.js";
 import { link } from "./router.js";
 import { exactTime, relativeTime } from "./format.js";
 import { proposalsTab } from "./view-proposals.js";
+import { boardTab } from "./view-bounty-board.js";
 
 /**
  * Bounty intelligence, operator side (bearer-protected). Import a URL or pasted text, see exactly what the import did, watch
@@ -16,7 +17,7 @@ type Source = { source_key: string; display_name: string; kind: string; enabled:
   last_error: string | null; consecutive_failures: number; next_attempt_at: string | null; observations: number; listed: number; programs_shown: number;
   last_check: { outcome: string; started_at: string; listings_extracted: number; programs_added: number; programs_updated: number; observations_unchanged: number; duplicates_matched: number; needs_verification: number; delisted: number; error: string | null; http_status: number | null; pages: number } | null };
 
-const TABS: Array<[string, string]> = [["import", "Add bounty / Import URL"], ["proposals", "Research proposals"], ["health", "Collection health"], ["coverage", "Research coverage"], ["discovery", "Repository discovery"], ["lifecycle", "Programme lifecycle"], ["duplicates", "Possible duplicates"], ["records", "Records"]];
+const TABS: Array<[string, string]> = [["priority", "By priority"], ["import", "Import (text, history)"], ["proposals", "Research proposals"], ["health", "Collection health"], ["coverage", "Research coverage"], ["discovery", "Repository discovery"], ["lifecycle", "Programme lifecycle"], ["duplicates", "Possible duplicates"], ["records", "Records"]];
 
 /** Ordered ladder + side states, with labels and tones. Mirrors apps/api/src/bounties/lifecycle.ts (kept in sync by the counts test). */
 const LIFECYCLE: Array<[string, string, string]> = [
@@ -32,14 +33,19 @@ const LIFECYCLE_SIDE: Array<[string, string, string]> = [
 const toneOf = (s: string) => (s === "succeeded" || s === "fetched" || s === "official_confirmed" || s === "active" || s === "added" ? "green" : s === "failed" || s === "conflicting" ? "red" : s === "blocked" || s.startsWith("skipped") || s === "partial" ? "amber" : "grey");
 
 export function renderBounties(ctx: Ctx, sub: string | undefined, id: string | undefined, query: Record<string, string>): HTMLElement {
-  const tab = TABS.some(([k]) => k === sub) ? sub! : "import";
+  // #/bounties/<programme id> opens that programme (Mission Control and the board link this way)
+  if (sub && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(sub)) return h("div", { class: "view" }, recordDetail(ctx, sub));
+  const tab = TABS.some(([k]) => k === sub) ? sub! : "priority";
   const body = h("div", {});
   const view = h("div", { class: "view" },
-    h("div", { class: "view-head" }, h("h1", {}, "Bounty intelligence"), h("p", { class: "muted" }, "Collection of public bug bounty programmes. Collecting never starts research or touches a target: a research run starts only from a recorded human approval (Research proposals). ",
-      h("a", { href: "/bounties/", class: "link" }, "Open the public dashboard ↗"))),
-    h("nav", { class: "toolbar", "aria-label": "Bounty sections" }, ...TABS.map(([k, label]) => h("a", { class: `btn${k === tab ? " btn-primary" : ""}`, href: link("bounties", k), "aria-current": k === tab ? "page" : null }, label))),
+    h("div", { class: "view-head" }, h("h1", {}, "Bounties"), h("p", { class: "muted small" }, "Programmes in priority order. Collecting never starts research: that needs your approval. ",
+      h("a", { href: "/bounties/", class: "link" }, "Public dashboard ↗"))),
+    tab === "priority" ? h("details", { class: "bb-more" }, h("summary", {}, "More: imports, proposals, collection health, coverage…"),
+      h("nav", { class: "toolbar", "aria-label": "Bounty sections" }, ...TABS.filter(([k]) => k !== "priority").map(([k, label]) => h("a", { class: "btn", href: link("bounties", k) }, label))))
+      : h("nav", { class: "toolbar", "aria-label": "Bounty sections" }, h("a", { class: "btn", href: link("bounties") }, "← By priority"), h("a", { class: "btn btn-primary", href: link("bounties", tab), "aria-current": "page" }, TABS.find(([k]) => k === tab)?.[1] ?? tab)),
     body);
-  if (tab === "import") body.append(importTab(ctx));
+  if (tab === "priority") body.append(boardTab(ctx));
+  else if (tab === "import") body.append(importTab(ctx));
   else if (tab === "proposals") body.append(proposalsTab(ctx));
   else if (tab === "health") body.append(healthTab(ctx));
   else if (tab === "coverage") body.append(coverageTab(ctx));
@@ -210,11 +216,29 @@ function recordsTab(ctx: Ctx, query: Record<string, string>): HTMLElement {
   return panel("Records", [h("form", { class: "toolbar", onsubmit: (e: Event) => { e.preventDefault(); load(); } }, q, h("button", { class: "btn", type: "submit" }, "Search")), box]);
 }
 
+/** Where this programme stands for research: eligibility, repositories, and every research run linked to it. */
+export function researchPanel(d: { eligibility?: { tier: string; engineSuitable: boolean; reasons?: string[] }; repositories?: { from_programme_facts: string[]; mapped: Array<{ repository: string; verification_status: string; confidence: string }> };
+  research?: Array<{ run_id: string; status: string; repository: string; created_at: string; step: string | null; live: boolean | null }> }): HTMLElement {
+  const active = (d.research ?? []).filter((r) => ["queued", "running", "awaiting_approval"].includes(r.status));
+  const repos = [...new Set([...(d.repositories?.from_programme_facts ?? []), ...(d.repositories?.mapped ?? []).map((m) => m.repository)])];
+  return panel("Research", [
+    h("p", {}, active.length ? chip(`● being worked on · ${active[0]!.step ? active[0]!.step.replace(/_/g, " ") : active[0]!.status.replace(/_/g, " ")}${active[0]!.live ? " (live)" : ""}`, "cyan") : chip("not being worked on", "grey"), " ",
+      d.eligibility ? chip(d.eligibility.tier === "eligible" && d.eligibility.engineSuitable ? "eligible for research" : d.eligibility.tier.replace(/_/g, " "), d.eligibility.tier === "eligible" && d.eligibility.engineSuitable ? "green" : "grey") : null),
+    d.eligibility?.reasons?.length ? h("ul", { class: "small muted" }, ...d.eligibility.reasons.slice(0, 4).map((r) => h("li", {}, r))) : null,
+    kv([["Repositories", repos.length ? repos.join(", ") : "none known yet (repository discovery maps them from official pages)"],
+      ["Runs", (d.research ?? []).length ? h("span", {}, ...(d.research ?? []).map((r) => h("span", { class: "small" }, `${r.status.replace(/_/g, " ")} · ${r.repository} · ${relativeTime(r.created_at)}; `))) : "none"]]),
+    h("p", { class: "muted small" }, "Research on a programme starts only after the owner approves a proposal for an exact commit."),
+  ]);
+}
+
 function recordDetail(ctx: Ctx, id: string): HTMLElement {
   const box = h("div", {});
   type Detail = { id: string; project_name: string; canonical_key: string | null; status: string; status_basis: string; verification: string; resolved: Record<string, { value: unknown; source: string; conflicts: Array<{ value: unknown; source: string }> }>;
     explanation: string[] | null; observations: Array<{ source_key: string; display_name: string; source_url: string | null; source_author: string | null; match_basis: string; extraction_method: string; listed: boolean; first_observed_at: string; last_observed_at: string }>;
-    changes: Array<{ field: string; old_value: unknown; new_value: unknown; source_key: string | null; changed_at: string }>; merged_into?: string };
+    changes: Array<{ field: string; old_value: unknown; new_value: unknown; source_key: string | null; changed_at: string }>; merged_into?: string;
+    eligibility?: { tier: string; engineSuitable: boolean; reasons?: string[] };
+    repositories?: { from_programme_facts: string[]; mapped: Array<{ repository: string; verification_status: string; confidence: string }> };
+    research?: Array<{ run_id: string; status: string; repository: string; reason: string; created_at: string; completed_at: string | null; step: string | null; live: boolean | null }> };
   const load = () => loadInto(box, () => ctx.api.get<Detail>(`/v1/bounties/${encodeURIComponent(id)}`), (d) => {
     if (d.merged_into) return h("p", {}, "This record was merged into ", h("a", { class: "link", href: link("bounties", "records", d.merged_into) }, "another record"), ".");
     const field = h("select", {}, ...["maxReward", "rewardCurrency", "officialUrl", "projectName", "programmeName", "chains", "assetTypes", "kycRequired", "statusClaim"].map((f) => h("option", { value: f }, f)));
@@ -226,6 +250,7 @@ function recordDetail(ctx: Ctx, id: string): HTMLElement {
       v.conflicts.length ? h("span", { class: "tone-red-text small" }, ` · conflicts: ${v.conflicts.map((c) => `${JSON.stringify(c.value).slice(0, 60)} (${c.source})`).join("; ")}`) : null)]);
     return h("div", {},
       h("h2", {}, d.project_name), h("p", {}, chip(d.status.replace(/_/g, " "), toneOf(d.status) as never), " ", chip(d.verification.replace(/_/g, " "), toneOf(d.verification) as never), " ", h("span", { class: "muted" }, d.status_basis)),
+      researchPanel(d),
       kv(rows),
       panel("Sources", [h("table", { class: "table" }, h("tbody", {}, ...d.observations.map((o) => h("tr", {}, h("td", {}, o.display_name), h("td", { class: "small" }, o.source_url ? h("a", { class: "link", href: o.source_url, target: "_blank", rel: "noopener noreferrer" }, o.source_url.slice(0, 70)) : "—"),
         h("td", { class: "small" }, o.source_author ?? ""), h("td", { class: "small" }, `matched by ${o.match_basis.replace(/_/g, " ")}`), h("td", { class: "small" }, o.listed ? `seen ${relativeTime(o.last_observed_at)}` : "no longer listed")))))]),
@@ -240,5 +265,5 @@ function recordDetail(ctx: Ctx, id: string): HTMLElement {
       h("p", { class: "muted small" }, "A correction is recorded as an operator source with your note; the original source values stay visible as conflicts.")]));
   });
   load();
-  return h("div", {}, h("p", {}, h("a", { class: "link", href: link("bounties", "records") }, "← Records")), box);
+  return h("div", {}, h("p", {}, h("a", { class: "link", href: link("bounties") }, "← All bounties")), box);
 }

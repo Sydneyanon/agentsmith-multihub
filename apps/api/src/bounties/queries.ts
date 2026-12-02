@@ -234,7 +234,15 @@ export async function programDetail(pool: Pool, id: string): Promise<Record<stri
   const dups = await pool.query(`SELECT d.id, d.reason, d.status, d.created_at, d.decided_by, CASE WHEN d.program_a = $1 THEN d.program_b ELSE d.program_a END AS other_id, o.project_name AS other_name, o.canonical_key AS other_key
       FROM bounty_duplicate_candidates d JOIN bounty_programs o ON o.id = CASE WHEN d.program_a = $1 THEN d.program_b ELSE d.program_a END WHERE $1 IN (d.program_a, d.program_b) ORDER BY d.created_at`, [id]);
   const scores = await pool.query("SELECT scoring_version, computed_at, priority FROM bounty_scores WHERE program_id = $1 ORDER BY computed_at DESC", [id]);
-  return { ...p.rows[0], eligibility: eligOf(p.rows[0].resolved, p.rows[0].verification), observations: obs.rows, changes: changes.rows, duplicates: dups.rows, score_history: scores.rows };
+  // research on this programme: every linked run, newest first, with its current (first unfinished) step
+  const research = await pool.query(`SELECT r.id AS run_id, r.status, l.repository, l.reason, r.created_at, r.completed_at, s.step_key AS step, s.lease_expires_at > now() AS live
+      FROM bounty_research_links l JOIN workflow_runs r ON r.id = l.workflow_run_id
+      LEFT JOIN LATERAL (SELECT step_key, lease_expires_at FROM workflow_steps x WHERE x.workflow_run_id = r.id AND x.status <> 'succeeded' ORDER BY x.sequence LIMIT 1) s ON true
+     WHERE l.bounty_program_id = $1 ORDER BY r.created_at DESC LIMIT 20`, [id]);
+  const mapped = await tableExists(pool, "bounty_repository_mappings")
+    ? (await pool.query("SELECT repository, verification_status, confidence FROM bounty_repository_mappings WHERE bounty_program_id = $1 ORDER BY repository", [id])).rows : [];
+  return { ...p.rows[0], eligibility: eligOf(p.rows[0].resolved, p.rows[0].verification), observations: obs.rows, changes: changes.rows, duplicates: dups.rows, score_history: scores.rows,
+    repositories: { from_programme_facts: resolveProgrammeRepositories(p.rows[0].resolved as Resolution["resolved"]).repositories, mapped }, research: research.rows };
 }
 
 export async function health(pool: Pool): Promise<Record<string, unknown>> {
@@ -303,4 +311,36 @@ export async function publicFeed(pool: Pool): Promise<Record<string, unknown>> {
     sources: (h.sources as Array<Record<string, unknown>>).map((s) => ({ key: s.source_key, name: s.display_name, kind: s.kind, enabled: s.enabled, access_status: s.access_status, access_note: s.access_note,
       last_success_at: s.last_success_at, programmes: s.programs_shown, last_outcome: (s.last_check as { outcome?: string } | null)?.outcome ?? null })),
   };
+}
+
+/**
+ * The Bounties page's priority board: every programme in priority order (the scoring of bounty_scores, then reward), with its
+ * eligibility, whether a repository is known, and whether research is being worked on for it right now. "Working" is read from
+ * workflow runs linked to the programme (bounty_research_links) that are queued, running or awaiting approval; a run's current step
+ * is the first step that has not succeeded, and it is "live" only while a worker holds an unexpired lease.
+ */
+export async function priorityBoard(pool: Pool, limit = 200): Promise<{ total: number; items: Array<Record<string, unknown>> }> {
+  const { total, items } = await listPrograms(pool, { sort: "priority", limit });
+  const ids = items.map((r) => r.id as string);
+  const runs = ids.length ? (await pool.query<{ program_id: string; run_id: string; status: string; repository: string; step_key: string | null; step_status: string | null; live: boolean | null; started_at: Date | null }>(
+    `SELECT l.bounty_program_id AS program_id, r.id AS run_id, r.status, l.repository, s.step_key, s.status AS step_status, s.lease_expires_at > now() AS live, r.started_at
+       FROM bounty_research_links l JOIN workflow_runs r ON r.id = l.workflow_run_id
+       LEFT JOIN LATERAL (SELECT step_key, status, lease_expires_at FROM workflow_steps x WHERE x.workflow_run_id = r.id AND x.status <> 'succeeded' ORDER BY x.sequence LIMIT 1) s ON true
+      WHERE l.bounty_program_id = ANY($1::uuid[]) AND r.status IN ('queued','running','awaiting_approval')
+      ORDER BY r.created_at DESC`, [ids])).rows : [];
+  const verified = new Map<string, string[]>();
+  if (ids.length && await tableExists(pool, "bounty_repository_mappings")) {
+    for (const row of (await pool.query<{ p: string; r: string }>("SELECT bounty_program_id AS p, repository AS r FROM bounty_repository_mappings WHERE bounty_program_id = ANY($1::uuid[]) AND verification_status IN ('officially_confirmed','official_documentation')", [ids])).rows)
+      verified.set(row.p, [...(verified.get(row.p) ?? []), row.r]);
+  }
+  return { total, items: items.map((r) => {
+    const e = eligOf(r.resolved, String(r.verification));
+    const repositories = [...new Set([...resolveProgrammeRepositories(r.resolved as Resolution["resolved"]).repositories, ...(verified.get(r.id as string) ?? [])])];
+    const w = runs.find((x) => x.program_id === r.id);
+    const resolved = r.resolved as Record<string, { value?: unknown } | undefined>;
+    return { id: r.id, project: r.project_name, key: r.canonical_key, priority: r.priority === null ? null : Number(r.priority), reward: r.reward === null ? null : Number(r.reward),
+      status: r.status, verification: r.verification, eligibility: { tier: e.tier, engineSuitable: e.engineSuitable }, has_repository: repositories.length > 0,
+      chains: Array.isArray(resolved.chains?.value) ? resolved.chains!.value : [], first_seen_at: r.first_seen_at, sources: (r.sources as Array<{ source: string }>).map((s) => s.source),
+      working: w ? { run_id: w.run_id, status: w.status, repository: w.repository, step: w.step_key, step_status: w.step_status, live: w.live === true, started_at: w.started_at } : null };
+  }) };
 }
