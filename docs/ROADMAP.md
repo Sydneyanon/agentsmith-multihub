@@ -159,9 +159,14 @@ and the engines, to an evidence-backed dossier visible on the hub. Progress is m
   (Docker-less plan-filtered build; config digest `558e7880…` identical to the tested candidate; smoke 41/41). Machine `2870320f99dd68`
   healthy; `/health/*`, `/hub/`, `/bounties/`, `/public/bounties.json` 200; `/v1/*` 401 without a token; other hosts 421. No migration,
   configuration or secret change. Rollback image: `sha256:7fca9726…` (commit `5c12ebe`).
-- **Collector: NOT yet deployed.** Machine `8747e47a1501d8` refuses the image update with Fly's "insufficient memory available … on the
-  current host"; it keeps running the previous image `7fca9726…` on its hourly schedule. Retrying on the same machine; moving it to
-  another host (a new machine) needs owner approval.
+- **Collector: NOT deployed, and NOT collecting (incident, found 2026-12-02 09:48).** Machine `8747e47a1501d8` refuses the image update
+  with Fly's "governor policy blocked start: hard gate failed: mem_overcommit_exceeded" (host memory). Its scheduled starts are affected
+  too: no run has logged since **06:46**; the 07:44, 08:44 and 09:44 starts exited within a second with no output, and every source's
+  last success is 06:45. This began before today's API deploy (09:12). Tried on the same machine: the approved image (5 times) and the
+  image at 256 MB (measured local peak 61 MB): all refused. Still on image `7fca9726…`, 512 MB, schedule `hourly`. **Stopgap (owner):**
+  "Collect now" in the hub's Bounties view runs a collection inside the healthy API machine. **Fix (needs owner approval):** a
+  replacement collector machine on another host (`fly machine clone`, same image, schedule and settings), then destroy the old one;
+  cost-neutral.
 - The release is **not complete** until both are verified.
 
 **Work in flight:** docs PR #22 (Hunt out of scope, first-investigation plan, verification record); `tooling/mutation-spec-refresh`
