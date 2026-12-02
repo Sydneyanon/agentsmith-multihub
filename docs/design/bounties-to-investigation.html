@@ -99,6 +99,19 @@ svg { display:block; width:100%; height:auto; } text { font-family: ui-monospace
 .inv-title { font-size:13px; font-weight:700; letter-spacing:.06em; }
 #inv-screen { animation: slide .35s ease-out; } @keyframes slide { from { transform: translateX(24px); opacity:0; } }
 @media (prefers-reduced-motion: reduce) { .brow, .brow.active, .bbar i, .now i, .live .ph.run::after, .sheet, #inv-screen { animation:none; opacity:1; transform:none; } }
+
+.scout { display:flex; align-items:center; gap:12px; padding:8px 10px; margin-bottom:10px; border:1px solid var(--line); border-radius:14px; background:linear-gradient(180deg, #0e1745, #0a1135); }
+.mini-radar { position:relative; flex:none; width:54px; height:54px; border-radius:50%; border:1px solid #2c3c82; overflow:hidden;
+  background: radial-gradient(circle, rgba(58,214,240,.12), transparent 70%), repeating-radial-gradient(circle, transparent 0 8px, rgba(44,60,130,.6) 8px 9px); }
+.mini-radar .sw { position:absolute; inset:0; border-radius:50%; background: conic-gradient(from 0deg, rgba(58,214,240,.55), transparent 70deg); animation: spin 2.6s linear infinite; }
+.mini-radar b { position:absolute; width:6px; height:6px; border-radius:50%; background:var(--orange); left:68%; top:26%; opacity:0; box-shadow:0 0 8px var(--orange); }
+.mini-radar.hit b { animation: blip 1.6s ease-out; } @keyframes blip { 0% { opacity:1; transform:scale(1.6); } 100% { opacity:0; transform:scale(1); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+.st1 { font-family: ui-monospace, Menlo, monospace; font-size:10px; letter-spacing:.14em; color:var(--cyan); } .st2 { font-size:11px; color:#bfe9f5; margin-top:3px; }
+.st2.found { color:var(--orange); }
+.brow.isnew { border-color:var(--orange); box-shadow:0 0 0 1px var(--orange), 0 0 22px rgba(255,173,58,.35); }
+.chips .newb { color:var(--bg); background:var(--orange); border-color:var(--orange); font-weight:700; }
+@media (prefers-reduced-motion: reduce) { .mini-radar .sw { animation:none; } }
 [hidden] { display: none !important; }
 </style>
 </head>
@@ -107,6 +120,8 @@ svg { display:block; width:100%; height:auto; } text { font-family: ui-monospace
 <section id="list-screen">
 <h1>BOUNTIES · BY PRIORITY</h1>
 <form class="add" onsubmit="event.preventDefault()"><input type="url" placeholder="Paste a bounty URL…" aria-label="Bounty URL"><button type="submit">ADD</button></form>
+<div class="scout"><div class="mini-radar"><i class="sw"></i><b></b></div>
+  <div class="scout-txt"><div class="st1">SCOUT · SWEEPING 9 SOURCES</div><div class="st2" id="scout-tick">last sweep 14 min ago · 2 new this week</div></div></div>
 <div class="now" id="now"></div>
 <ol class="blist" id="blist"></ol>
 <div class="sheet" id="sheet" hidden></div>
@@ -348,6 +363,22 @@ function renderList(t, s) {
   const last = events(t).at(-1); liveRefs.txt.textContent = finished ? "dossier ready · 18 entries · handed to you" : last ? last[2] : "";
   nowEl.innerHTML = finished ? "<i></i> 1 INVESTIGATION FINISHED · DOSSIER READY" : `<i></i> WORKING ON 1 · ${s.phase} · ${s.analysed}/42 FUNCTIONS · ${s.leadsFound.filter(Boolean).length} LEADS`;
 }
+
+// ---------- scout sweep: a (sample) new bounty is found and slots in by priority ----------
+(function sweep() {
+  const radar = document.querySelector(".mini-radar"), tick = document.getElementById("scout-tick");
+  const found = { name: "sample · Vault Finance", reward: "$75K", pr: 66.8, chips: [["official", "ok"], ["eligible", "ok"], ["no repo yet", "warn"]],
+    facts: [["Status", "new · found by the scout on Sherlock"], ["Repository", "not mapped yet (repository discovery runs next)"]] };
+  setTimeout(() => {
+    radar.classList.add("hit"); tick.textContent = "+ new: sample · Vault Finance · $75K · Sherlock · ranked #4"; tick.classList.add("found");
+    const li = document.createElement("li"); li.className = "brow isnew";
+    li.innerHTML = `<span class="brank">4</span><span class="bname">${found.name}<small>${found.reward}</small></span><span class="bbar"><i style="width:${Math.round(found.pr / 92.4 * 100)}%"></i></span>
+      <span class="chips"><span class="newb">NEW</span>${found.chips.map(([t, c]) => `<span class="${c}">${t}</span>`).join("")}<span>priority ${found.pr.toFixed(1)}</span></span>`;
+    li.onclick = () => openSheet(found); listEl.insertBefore(li, listEl.children[3]);
+    [...listEl.children].forEach((r, i) => { const k = r.querySelector(".brank"); if (k) k.textContent = String(i + 1); });
+    setTimeout(() => { tick.textContent = "last sweep just now · 3 new this week"; tick.classList.remove("found"); li.classList.remove("isnew"); }, 6000);
+  }, 5000);
+})();
 // ================= clock and controls =================
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const VIEWS = { 1: V1, 2: V2, 3: V3 }; let cur = "1", t = 0, playing = !reduce, last = null;

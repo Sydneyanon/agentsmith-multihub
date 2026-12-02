@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sentinel</title>
+<style>
+:root { --bg:#050817; --panel:#0b1238; --panel2:#101a48; --line:#1e2a5c; --cyan:#3ad6f0; --purple:#9a88ff; --orange:#ffad3a; --pink:#ff3f8e; --green:#3be38a; --text:#d6e6ff; --muted:#7484bb; --grey:#46538a; }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { margin:0; background:var(--bg); color:var(--text); font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size:14px; }
+body { max-width: 900px; margin:0 auto; padding: 12px 12px 40px;
+  background: linear-gradient(rgba(44,60,130,.14) 1px, transparent 1px) 0 0/28px 28px, linear-gradient(90deg, rgba(44,60,130,.14) 1px, transparent 1px) 0 0/28px 28px, var(--bg); }
+.hud, h1, h2, h3, .chip, .val, .n, .tabs button, dt { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+h1 { font-size:16px; letter-spacing:.14em; color:var(--cyan); margin:6px 2px 2px; text-shadow:0 0 20px rgba(58,214,240,.35); }
+.sub { font-size:11px; color:var(--muted); margin:0 2px 12px; letter-spacing:.04em; }
+h2 { font-size:12px; letter-spacing:.16em; color:var(--cyan); margin:22px 2px 8px; }
+.tabs { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin-bottom:10px; } .tabs::-webkit-scrollbar { display:none; }
+.tabs button { flex:none; min-height:40px; padding:0 12px; border-radius:10px; background:#0d1436; color:var(--muted); border:1px solid var(--line); font-size:10px; letter-spacing:.1em; }
+.tabs button.on { background:var(--cyan); color:var(--bg); border-color:var(--cyan); font-weight:700; }
+.card { border:1px solid var(--line); border-radius:16px; background:linear-gradient(180deg, var(--panel2), var(--panel)); padding:14px; box-shadow:0 10px 30px rgba(0,0,0,.35); animation: in .45s ease-out; }
+@keyframes in { from { opacity:0; transform: translateY(8px); } }
+.top { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.name { font-family: ui-monospace, Menlo, monospace; font-size:15px; font-weight:700; letter-spacing:.06em; } .ver { font-size:10px; color:var(--muted); margin-top:2px; font-family: ui-monospace, Menlo, monospace; }
+.chip { display:inline-block; font-size:9px; letter-spacing:.08em; padding:3px 7px; border-radius:7px; border:1px solid var(--line); color:var(--muted); margin:2px 3px 0 0; }
+.c-ok { color:var(--green); border-color:rgba(59,227,138,.45); } .c-cy { color:var(--cyan); border-color:rgba(58,214,240,.5); } .c-or { color:var(--orange); border-color:rgba(255,173,58,.45); } .c-pk { color:var(--pink); border-color:rgba(255,63,142,.5); } .c-pu { color:var(--purple); border-color:rgba(154,136,255,.5); }
+.cols { display:grid; grid-template-columns: 1fr; gap:14px; margin-top:12px; } @media (min-width: 760px) { .cols { grid-template-columns: 1fr 1.2fr; } }
+.box h3 { font-size:10px; letter-spacing:.16em; color:var(--muted); margin:0 0 8px; font-weight:500; }
+dl { display:grid; grid-template-columns: auto 1fr; gap:5px 12px; margin:0; font-size:12px; } dt { color:var(--muted); font-size:10px; letter-spacing:.06em; padding-top:2px; } dd { margin:0; overflow-wrap:anywhere; }
+.metric { display:grid; grid-template-columns: 1fr auto; gap:3px 10px; margin-bottom:10px; }
+.metric .lbl { font-size:12px; } .metric .val { font-size:12px; font-weight:700; text-align:right; } .metric .n { grid-column: 1 / -1; font-size:9.5px; color:var(--muted); letter-spacing:.03em; }
+.bar { grid-column: 1 / -1; height:7px; border-radius:4px; background:#141d4f; overflow:hidden; position:relative; }
+.bar i { position:absolute; left:0; top:0; bottom:0; border-radius:4px; transform-origin:left; animation: grow 1s cubic-bezier(.2,.8,.2,1) both; }
+.bar b { position:absolute; top:-2px; bottom:-2px; width:2px; background:#fff; opacity:.55; }
+@keyframes grow { from { transform: scaleX(0); } }
+.ins .val, .ins .bar i { opacity:.42; } .ins .val::after { content:" ·  INSUFFICIENT"; font-size:8px; letter-spacing:.1em; color:var(--muted); font-weight:500; }
+.fail .val { color:var(--pink); } .fail .val::after { content:" · GATE FAILED"; font-size:8px; letter-spacing:.1em; color:var(--pink); }
+.none .val { color:var(--grey); }
+.lines { display:grid; gap:8px; margin-top:14px; } .ln { display:grid; grid-template-columns: 92px 1fr; gap:8px; font-size:12px; line-height:1.45; }
+.ln span:first-child { font-family: ui-monospace, Menlo, monospace; font-size:9.5px; letter-spacing:.12em; padding-top:2px; }
+.good span:first-child { color:var(--green); } .weak span:first-child { color:var(--pink); } .next span:first-child { color:var(--orange); }
+.src { font-size:9.5px; color:var(--muted); margin-top:12px; font-family: ui-monospace, Menlo, monospace; overflow-wrap:anywhere; }
+/* charts */
+.chart { border:1px solid var(--line); border-radius:16px; background:linear-gradient(180deg, var(--panel2), var(--panel)); padding:14px; }
+.chart p { font-size:11.5px; color:var(--muted); margin:4px 0 10px; line-height:1.5; }
+svg { width:100%; height:auto; display:block; } svg text { font-family: ui-monospace, Menlo, monospace; }
+.grow-y { transform-box: fill-box; transform-origin: bottom; animation: gy 1.1s cubic-bezier(.2,.8,.2,1) both; } @keyframes gy { from { transform: scaleY(0); } }
+.grow-x { transform-box: fill-box; transform-origin: left; animation: grow 1.1s cubic-bezier(.2,.8,.2,1) both; }
+.legend { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:10px; color:var(--muted); font-family: ui-monospace, Menlo, monospace; } .legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
+.note { font-size:10.5px; color:var(--muted); line-height:1.55; margin:18px 2px 0; }
+@media (prefers-reduced-motion: reduce) { .card, .bar i, .grow-y, .grow-x { animation:none; } }
+</style>
+</head>
+<body>
+<h1>SENTINEL · ENGINE PERFORMANCE</h1>
+<p class="sub hud">Evidence only · every figure from a committed record · no overall score · greyed = not enough evidence for a verdict</p>
+
+<div class="tabs" id="tabs"></div>
+<div id="card"></div>
+
+<h2>CALIBRATION · DOES STATED CONFIDENCE MATCH REALITY?</h2>
+<div class="chart">
+  <p>For each engine, the share of its findings that a check supported, grouped by the confidence the engine itself gave them. A well-calibrated engine's bars
+  rise from low to high. Only Weirdness records a confidence next to an outcome today; the others cannot be measured until findings carry a
+  confidence and get adjudicated (heldout5).</p>
+  <svg id="calib" viewBox="0 0 400 250" role="img" aria-label="Calibration by stated confidence"></svg>
+  <div class="legend"><span><i style="background:#3ad6f0"></i>observed: supported by a check</span><span><i style="background:rgba(255,255,255,.18);border:1px dashed #7484bb"></i>well calibrated: rises with confidence</span><span><i style="background:#1a2459"></i>not measurable</span></div>
+</div>
+
+<h2>STRUCTURAL VS BASELINE · RECALL BY CLASS (HELDOUT4)</h2>
+<div class="chart">
+  <p>The structural analyzer against the baseline it must beat, on the last sealed held-out set (synthetic, single-function cases). Per-class samples are
+  small (4 to 11), so these show strengths and weaknesses, not proven rates.</p>
+  <svg id="cls" viewBox="0 0 400 290" role="img" aria-label="Recall by class, structural vs baseline"></svg>
+  <div class="legend"><span><i style="background:#3ad6f0"></i>structural (candidate 3)</span><span><i style="background:#9a88ff"></i>baseline prototype</span></div>
+</div>
+
+<p class="note">Design mockup. Figures are real, from eval/results/heldout4-run1-candidate3-structural.json and heldout4-run1-baseline.json,
+eval/results/benchmark-b-v3-structural.json, docs/research-runs/weirdness-v0/scorecard.json (H2 SmartBugs; crytic strengths),
+docs/research-runs/usx-investigation-1 (APEX, Foundry) and docs/research-runs/rehearsal-1 (validators). Every set is synthetic, a public benchmark, or one
+real protocol; none meets the sufficiency rule (n ≥ 30, ≥ 5 codebases, blind, interval ≤ 0.30), so no engine is called good or bad overall.</p>
+
+<script>
+"use strict";
+// value: [numerator, denominator]; dir: "up" | "down"; state: "" | "ins" | "fail" | "none"
+const E = [
+  { id: "structural", name: "STRUCTURAL ANALYZER", ver: "structural-solidity/2 · candidate 3 @48d9a38 · frozen baseline 88031fc",
+    chips: [["integrated", "c-ok"], ["deterministic", "c-cy"], ["7 classes", ""]],
+    config: [["Runs", "in the research workflow, step analyze_structure"], ["Runtime", "in-process · seconds"], ["Inputs", "sealed snapshot (.sol)"], ["Claims", "reentrancy, access-control, initializer, delegatecall, selfdestruct, unchecked-call, tx-origin"], ["Version pin", "commit + tree hash (eval/candidates.json)"]],
+    metrics: [["Recall (held-out)", [20, 38], "up", "ins", "heldout4 · blind · synthetic"], ["False discovery", [1, 21], "down", "ins", "heldout4 · 11 findings on unlabelled code excluded"],
+      ["False alarms on safe cases", [1, 41], "down", "fail", "heldout4 · zero tolerance: one alarm fails the gate"], ["Recall outside its classes", [0, 8], "up", "ins", "benchmark-b v3 · accounting, oracle… (not claimed)"],
+      ["Reproducibility", [1, 1], "up", "ins", "benchmark-b v3 · 1 repeat pair"]],
+    good: "tx-origin 3/3 · access-control 5/6 · unchecked-call 3/4 (heldout4). Beats the baseline on access-control (5 vs 0) and tx-origin (3 vs 1).",
+    weak: "initializer 4/11 · delegatecall 2/6 (baseline 4/6) · selfdestruct 1/4. Finds nothing outside its 7 classes (0/8). On real code (USX): 0 in scope.",
+    next: "Initializer and proxy (delegatecall) patterns; then a real-code baseline on heldout5 before any further tuning.",
+    src: "eval/results/heldout4-run1-candidate3-structural.json · heldout4-run1-baseline.json · benchmark-b-v3-structural.json" },
+  { id: "slither", name: "SLITHER", ver: "slither 0.11.3 · pinned binary + solc",
+    chips: [["optional stage", "c-cy"], ["deterministic", "c-cy"], ["heuristic", "c-or"]],
+    config: [["Runs", "step slither_scan, only if approved and the tools image is present"], ["Runtime", "local tool · seconds to minutes"], ["Inputs", "sealed snapshot + pinned solc"], ["Limits", "no accounting or economic reasoning; noisy informational detectors"]],
+    metrics: [["Noise", [254, 383], "down", "ins", "SmartBugs H2 · weakened + negative-control + off-target"], ["On target", [154, 383], "up", "ins", "SmartBugs H2"],
+      ["Unique finds (others missed)", [235, 383], "up", "ins", "SmartBugs H2 · functions no other engine raised"]],
+    good: "Breadth: 235 of its 383 findings were functions no other engine raised.",
+    weak: "Noise 66%: most output is off-target or weakened. 15/15 in-scope leads on USX were noise (triaged, not adjudicated).",
+    next: "Filter informational detectors; version the detector-to-class map so changes are measurable.",
+    src: "docs/research-runs/weirdness-v0/scorecard.json (H2_smartbugs.cards.slither)" },
+  { id: "weirdness", name: "WEIRDNESS v0", ver: "weirdness-rules@0 · preregistered 552f4d5",
+    chips: [["development only", "c-or"], ["heuristic", "c-or"], ["questions, not claims", ""]],
+    config: [["Runs", "development runs only (identity row is a draft)"], ["Rules", "W1 guard gap · W2 co-write gap · W3 bound gap · W4 return outlier · W5a/b twin differences"], ["Output", "questions for a human, never claims"]],
+    metrics: [["Noise", [81, 101], "down", "ins", "SmartBugs H2 · blind · preregistered verdict: mostly noise (> 0.80)"], ["W4 on target", [5, 6], "up", "ins", "SmartBugs H2 · return-value outliers"],
+      ["W2 on target", [2, 43], "up", "ins", "SmartBugs H2 · co-write gaps"], ["Unique and on target", [2, 101], "up", "ins", "SmartBugs H2"]],
+    good: "W4 return-value outliers: 5 of 6 on target (but never unique: Slither and structural ask it too).",
+    weak: "Overall noise 80%. W2 co-write gaps 2/43 and W5a owner sweeps produce most of the noise. Only 2 unique on-target questions.",
+    next: "Retire or retune W2; keep W4 as a cross-check; re-test on a fresh blind set.",
+    src: "docs/research-runs/weirdness-v0/scorecard.json (H2_smartbugs.weirdness_by_rule, noise_ratio_weirdness)" },
+  { id: "validators", name: "CHALLENGE VALIDATORS", ver: "agentsmith-execution-validators@1 · 9 validators",
+    chips: [["integrated", "c-ok"], ["deterministic", "c-cy"], ["same family as structural", "c-or"]],
+    config: [["Runs", "step challenge_leads, after analysis"], ["Covers", "6 classes; abstains on the rest"], ["Independence", "parser family shared with structural: agreement is not independent"]],
+    metrics: [["Supported", [15, 23], "up", "ins", "rehearsal-1 · synthetic fixture"], ["Weakened", [2, 23], "up", "ins", "rehearsal-1 · Bank.withdrawBad, Bank.withdrawHelper"], ["Inconclusive", [6, 23], "down", "ins", "rehearsal-1 · abstentions with reasons"]],
+    good: "Refutes leads with an execution check: both reentrancy leads in Bank were weakened with a recorded reason.",
+    weak: "Same parser family as the analyzer it checks, so its support cannot count as independent corroboration.",
+    next: "Add a cross-family validator (Foundry reproduction or a different parser) so support means something.",
+    src: "docs/research-runs/rehearsal-1/evidence.json (engine_accounting_run.challenge)" },
+  { id: "apex", name: "APEX (SHADOW)", ver: "apex-shadow/1 · measurement only",
+    chips: [["one approved target", "c-or"], ["never evidence", ""]],
+    config: [["Runs", "step apex_shadow, only for the approved USX target"], ["Does", "deploys contracts and explores states to measure, not to claim"]],
+    metrics: [["Contracts explored", [2, 15], "up", "ins", "USX · deployable in-scope contracts"], ["In-scope files reached", [2, 20], "up", "ins", "USX"], ["Abstentions with a named cause", [0, 13], "up", "ins", "USX · all 13 classified 'other'"]],
+    good: "Ran end to end on a real protocol without crashing; records its own coverage honestly.",
+    weak: "Reached 2 of 15 contracts; every abstention is unexplained ('other').",
+    next: "Deployment recipes for multi-contract protocols (I3b); name abstention causes.",
+    src: "docs/research-runs/usx-investigation-1/apex-shadow.json (step.output.coverage)" },
+  { id: "foundry", name: "FOUNDRY TEMPLATES", ver: "template-reproducer@1 · forge 1.5.1",
+    chips: [["attended only", "c-or"], ["needs tools image", ""]],
+    config: [["Runs", "engine loop step foundry_validate (not in unattended research)"], ["Does", "writes and runs a reproducing test, offline, twice"]],
+    metrics: [["Abstentions with a named cause", [6, 6], "up", "ins", "USX · unsupported_by_model 5, old_solidity 1"], ["Verdicts given", [2, 8], "up", "ins", "USX · both 'consequence not demonstrated'"]],
+    good: "Every abstention names its cause; refuses instead of guessing.",
+    weak: "Gave a verdict on 2 of 8 USX leads: templates cannot satisfy protocol-specific constructors.",
+    next: "Protocol-specific setup from deployment recipes; integrate into the research run behind the tools image.",
+    src: "docs/research-runs/usx-investigation-1/reproduction.json (validate_step.results)" },
+  { id: "claude", name: "CLAUDE SPECIALISTS", ver: "attended analysis and challenge (T-203)",
+    chips: [["attended only", "c-or"], ["AI", "c-pu"]],
+    config: [["Runs", "operator-driven engine loop; no unattended production role"], ["Model", "recorded per run"]],
+    metrics: [["Recall", null, "up", "none", "no scored measurement"], ["False discovery", null, "down", "none", "no scored measurement"]],
+    good: "—", weak: "Not measured on any held-out set.", next: "Score once on heldout5 with a token budget (owner decision O4).", src: "no committed measurement" },
+  { id: "grok", name: "GROK", ver: "Council chat participant (manual relay)",
+    chips: [["not an engine", "c-pk"]], config: [["Role", "chat only; no research step or record"]],
+    metrics: [["Recall", null, "up", "none", "not operational as an engine"]], good: "—", weak: "—", next: "—", src: "apps/api/src/council/rules.ts" },
+];
+const pct = (a, b) => (a / b * 100);
+const colour = (m) => m[3] === "fail" ? "var(--pink)" : m[2] === "down" ? "var(--orange)" : "var(--cyan)";
+function metric(m) {
+  const [label, v, dir, state, n] = m;
+  if (!v) return `<div class="metric none"><span class="lbl">${label}</span><span class="val">NOT MEASURED</span><span class="bar"></span><span class="n">${n}</span></div>`;
+  const p = pct(v[0], v[1]);
+  return `<div class="metric ${state}"><span class="lbl">${label} <span style="color:var(--muted);font-size:10px">${dir === "up" ? "↑" : "↓"}</span></span><span class="val">${p.toFixed(p < 10 && p > 0 ? 1 : 0)}%</span>
+    <span class="bar"><i style="width:${Math.max(p, .8)}%;background:${colour(m)}"></i>${state === "fail" ? '<b style="left:0"></b>' : ""}</span><span class="n">${v[0]} / ${v[1]} · ${n}</span></div>`;
+}
+const tabs = document.getElementById("tabs"), card = document.getElementById("card");
+function show(id) {
+  const e = E.find((x) => x.id === id);
+  [...tabs.children].forEach((b) => b.classList.toggle("on", b.dataset.id === id));
+  card.innerHTML = `<div class="card"><div class="top"><div><div class="name">${e.name}</div><div class="ver">${e.ver}</div></div><div>${e.chips.map(([t, c]) => `<span class="chip ${c}">${t}</span>`).join("")}</div></div>
+    <div class="cols"><div class="box"><h3>CONFIGURATION</h3><dl>${e.config.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl></div>
+    <div class="box"><h3>EFFECTIVENESS</h3>${e.metrics.map(metric).join("")}</div></div>
+    <div class="lines"><div class="ln good"><span>GOOD AT</span><span>${e.good}</span></div><div class="ln weak"><span>WEAK AT</span><span>${e.weak}</span></div><div class="ln next"><span>IMPROVE NEXT</span><span>${e.next}</span></div></div>
+    <div class="src">source: ${e.src}</div></div>`;
+}
+E.forEach((e) => { const b = document.createElement("button"); b.dataset.id = e.id; b.textContent = e.name.replace(" (SHADOW)", ""); b.onclick = () => show(e.id); tabs.appendChild(b); });
+show("structural");
+
+// ---------- calibration chart ----------
+const NS = "http://www.w3.org/2000/svg";
+const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+const tx = (p, x, y, s, a = {}) => { const e = el("text", { x, y, "font-size": 9, fill: "#7484bb", "text-anchor": "middle", ...a }, p); e.textContent = s; return e; };
+(() => {
+  const svg = document.getElementById("calib"); const X0 = 34, Y0 = 20, H = 160, W = 356;
+  [0, 25, 50, 75, 100].forEach((v) => { const y = Y0 + H - H * v / 100; el("line", { x1: X0, x2: X0 + W, y1: y, y2: y, stroke: "#1e2a5c" }, svg); tx(svg, X0 - 6, y + 3, `${v}%`, { "text-anchor": "end", "font-size": 8 }); });
+  const groups = [
+    { name: "WEIRDNESS", data: [[1, 6], [2, 19], [0, 2]] }, { name: "STRUCTURAL", data: null }, { name: "SLITHER", data: null }, { name: "CLAUDE", data: null },
+  ];
+  const gw = W / groups.length;
+  groups.forEach((g, gi) => { const gx = X0 + gi * gw; const bw = (gw - 22) / 3;
+    ["LOW", "MED", "HIGH"].forEach((lvl, i) => { const x = gx + 11 + i * bw;
+      const ideal = [25, 50, 80][i]; el("rect", { x: x + 2, y: Y0 + H - H * ideal / 100, width: bw - 4, height: H * ideal / 100, fill: "rgba(255,255,255,.04)", stroke: "#7484bb", "stroke-dasharray": "3 3", "stroke-width": .8 }, svg);
+      if (g.data) { const [a, b] = g.data[i]; const v = a / b * 100; const h = Math.max(2, H * v / 100);
+        el("rect", { x: x + 4, y: Y0 + H - h, width: bw - 8, height: h, rx: 2, fill: "#3ad6f0", opacity: .55, class: "grow-y", style: `animation-delay:${.15 * i}s` }, svg);
+        tx(svg, x + bw / 2, Y0 + H - h - 5, `${a}/${b}`, { fill: "#d6e6ff", "font-size": 8.5 }); }
+      else el("rect", { x: x + 4, y: Y0 + H - 6, width: bw - 8, height: 6, rx: 2, fill: "#1a2459" }, svg);
+      tx(svg, x + bw / 2, Y0 + H + 12, lvl, { "font-size": 7.5 }); });
+    tx(svg, gx + gw / 2, Y0 + H + 28, g.name, { fill: g.data ? "#d6e6ff" : "#46538a", "font-size": 9 });
+    tx(svg, gx + gw / 2, Y0 + H + 40, g.data ? "INSUFFICIENT · n=27" : "not measurable", { fill: g.data ? "#ffad3a" : "#46538a", "font-size": 7.5 }); });
+  tx(svg, X0 + gw / 2, Y0 + 10, "high < low: mis-calibrated, tiny n", { fill: "#ff3f8e", "font-size": 7.5 });
+})();
+
+// ---------- class chart ----------
+(() => {
+  const svg = document.getElementById("cls"); const rows = [
+    ["tx-origin", [3, 3], [1, 3]], ["access-control", [5, 6], [0, 6]], ["unchecked-call", [3, 4], [3, 4]], ["reentrancy", [2, 4], [2, 4]],
+    ["delegatecall", [2, 6], [4, 6]], ["initializer", [4, 11], [1, 11]], ["selfdestruct", [1, 4], [1, 4]]];
+  const X0 = 104, W = 250, RH = 36, Y0 = 14;
+  [0, 50, 100].forEach((v) => { const x = X0 + W * v / 100; el("line", { x1: x, x2: x, y1: Y0 - 4, y2: Y0 + rows.length * RH, stroke: "#1e2a5c" }, svg); tx(svg, x, Y0 + rows.length * RH + 12, `${v}%`, { "font-size": 8 }); });
+  rows.forEach(([name, s, b], i) => { const y = Y0 + i * RH;
+    tx(svg, X0 - 8, y + 15, name, { "text-anchor": "end", fill: "#d6e6ff", "font-size": 9.5 });
+    [[s, "#3ad6f0", 0], [b, "#9a88ff", 13]].forEach(([v, c, dy], k) => { const w = Math.max(2, W * v[0] / v[1]);
+      el("rect", { x: X0, y: y + 4 + dy, width: w, height: 10, rx: 3, fill: c, opacity: .8, class: "grow-x", style: `animation-delay:${.08 * i + .1 * k}s` }, svg);
+      tx(svg, X0 + w + 5, y + 13 + dy, `${v[0]}/${v[1]}`, { "text-anchor": "start", fill: c, "font-size": 8.5 }); }); });
+})();
+</script>
+</body>
+</html>
