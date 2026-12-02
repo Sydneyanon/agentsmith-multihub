@@ -120,6 +120,10 @@ export async function runSlither(input: { files: ReadonlyArray<{ path: string; c
   const started = Date.now();
   const fail = (failure: ToolFailure) => ({ ok: false as const, failure, durationMs: Date.now() - started, ...(input.image ? { manifest: input.image.manifest } : {}) });
   if (!input.files.length) return fail({ code: "input_invalid", detail: "no Solidity files in the snapshot" });
+  // gate 1 round 3 NEW-4: only *.sol files ever reach the working directory (a configuration file such as slither.config.json,
+  // hardhat.config.js or foundry.toml would steer the tool); every honest caller already selects *.sol only
+  const notSolidity = [...input.files, ...(input.dependencyFiles ?? [])].find((f) => !f.path.endsWith(".sol"));
+  if (notSolidity) return fail({ code: "input_invalid", detail: `a file that is not Solidity was given to the tool and nothing was run: ${notSolidity.path.slice(0, 120)}` });
   const profile = input.compile?.profile;
   const remappings = profile ? profileRemappingStrings(profile) : [...(input.remappings ?? [])];
   const unsafe = remappings.find((r) => !isSafeRemapping(r));

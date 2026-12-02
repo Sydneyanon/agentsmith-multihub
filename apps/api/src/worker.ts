@@ -28,6 +28,23 @@ export function approvalGatePolicy(env: Record<string, string | undefined>): App
   return "auto";
 }
 
+/**
+ * Gate 1 of 0034, residual risk R4: the DIRECT-database worker cannot verify owner signatures (it trusts the database, whose approval
+ * guards the owner role can disable). In production it therefore never claims a research step: those are executed only by the option-D
+ * remote worker, which verifies the owner's signature itself (worker-remote.ts). "claim" elsewhere (tests, local). The refusal is keyed
+ * on the STEP KEYS that fetch or analyse a repository (worker-runtime.ts DIRECT_WORKER_REFUSED_STEP_KEYS), not only on the run's
+ * workflow_type, which the owner role controls (re-review NEW-1: a relabelled run).
+ */
+export type DirectResearchPolicy = "claim" | "refuse";
+/**
+ * Fail closed (round 3): the direct worker treats EVERY NODE_ENV other than exactly "development" or "test" as production, an unset
+ * NODE_ENV included, so a production machine that lost its NODE_ENV still refuses. Tests and local rehearsals say so explicitly.
+ */
+export const DIRECT_WORKER_NON_PRODUCTION_ENVS: readonly string[] = ["development", "test"];
+export function directResearchPolicy(env: Record<string, string | undefined>): DirectResearchPolicy {
+  return DIRECT_WORKER_NON_PRODUCTION_ENVS.includes(env.NODE_ENV ?? "") ? "claim" : "refuse";
+}
+
 export class WorkflowWorker {
   constructor(
     private readonly pool: Pool,
@@ -35,6 +52,16 @@ export class WorkflowWorker {
     private readonly leaseSeconds = 90,
     readonly maxAttempts = 3,
     private readonly approvalGate: ApprovalGateMode = "auto",
+    /**
+     * R4: step keys this worker never claims (the direct worker in production: every research step key), and with any listed, no step of a
+     * repository_research run either. Empty (the default): the API's own claims for remote workers, tests, local rehearsals.
+     */
+    private readonly refusedStepKeys: readonly string[] = [],
+    /**
+     * Round 3 NEW-3: when set, the ONLY step keys this worker may claim (the direct worker in production: DIRECT_WORKER_PRODUCTION_ALLOWED_STEP_KEYS
+     * in worker-runtime.ts, steps that make no outbound request and run no analysis). null (the default): no allow-list.
+     */
+    private readonly onlyStepKeys: readonly string[] | null = null,
   ) {
     if (!workerId.trim()) throw new Error("workerId is required");
     if (!Number.isInteger(leaseSeconds) || leaseSeconds < 10) throw new Error("leaseSeconds must be at least 10");
@@ -70,6 +97,9 @@ export class WorkflowWorker {
              AND ($4::text[] IS NULL OR s.step_key = ANY($4::text[]))
              AND ($5::uuid IS NULL OR s.workflow_run_id = $5::uuid)
              ${approved}
+             AND NOT (s.step_key = ANY($6::text[]))
+             AND ($7::text[] IS NULL OR s.step_key = ANY($7::text[]))
+             ${this.refusedStepKeys.length ? "AND r.workflow_type <> 'repository_research'" : ""}
              AND NOT EXISTS (
                SELECT 1 FROM workflow_steps prior
                WHERE prior.workflow_run_id = s.workflow_run_id
@@ -91,7 +121,7 @@ export class WorkflowWorker {
          RETURNING s.id, s.workflow_run_id, s.step_key, s.sequence, s.role,
                    s.attempt, s.input,
                    (SELECT r.correlation_id FROM workflow_runs r WHERE r.id = s.workflow_run_id) AS correlation_id`,
-        [this.workerId, this.leaseSeconds, this.maxAttempts, allowedStepKeys ? [...allowedStepKeys] : null, onlyRunId ?? null],
+        [this.workerId, this.leaseSeconds, this.maxAttempts, allowedStepKeys ? [...allowedStepKeys] : null, onlyRunId ?? null, [...this.refusedStepKeys], this.onlyStepKeys ? [...this.onlyStepKeys] : null],
       );
       if (!claimed.rowCount) {
         await client.query("COMMIT");

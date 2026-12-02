@@ -1,5 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { spawn } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { assertDisposableTestDatabaseUrl, assertLoopbackDatabaseUrl } from "../db-safety.js";
@@ -119,7 +121,13 @@ export function runScript(script: string, env: Record<string, string>): Promise<
   });
 }
 
-export async function migratedTestDatabase(): Promise<TestDatabase> {
+/**
+ * A throwaway database migrated with every file in db/migrations. Migration 0034 (the human-approval gate) and 0035 (its owner
+ * signatures, which depend on it) are then REMOVED again with their own rollbacks unless `approvalsGate: true`: most suites exercise the
+ * pipeline itself and create research runs directly, as a database before 0034 allows. The gate's own suites (research-approvals, worker-approval-gate, approval-gate-mandatory, migration-0034-upgrade)
+ * keep or re-install it, so the gate is always tested against the real migration file.
+ */
+export async function migratedTestDatabase(opts: { approvalsGate?: boolean } = {}): Promise<TestDatabase> {
   const db = await createTestDatabase();
   const result = await runMigrate({ directUrl: db.url });
   if (result.code !== 0) {
@@ -133,6 +141,9 @@ export async function migratedTestDatabase(): Promise<TestDatabase> {
     db.pool = rt.pool;
     db.afterDrop = async () => { await db.adminPool.query(`DROP ROLE IF EXISTS ${rt.role}`).catch(() => undefined); };
   }
+  // after the runtime role's grants (the grants script requires the manifest, which lists 0034's tables, to match the schema exactly)
+  // 0035 (owner signatures) depends on 0034, so its rollback runs first
+  if (!opts.approvalsGate) for (const f of ["0035_research_approval_signatures", "0034_research_approvals"]) await (db.ownerPool ?? db.pool).query(readFileSync(join(REPO_ROOT, "db", "rollbacks", `${f}.rollback.sql`), "utf8"));
   return db;
 }
 

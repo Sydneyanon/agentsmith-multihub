@@ -3,7 +3,7 @@ import { FakeSource } from "../acquisition/testing/fake-source.js";
 import { buildGitFixture } from "../acquisition/testing/git-fixture.js";
 import { synthGz } from "../acquisition/testing/synth-archive.js";
 import { WorkerApiClient } from "../worker-api-client.js";
-import { EXIT_REMOTE_CONFIG, EXIT_RUN_CANCELLED, EXIT_TOKEN_REJECTED, remoteWorkerSettings, runRemoteResearchWorker } from "../worker-remote.js";
+import { EXIT_APPROVAL_REFUSED, EXIT_REMOTE_CONFIG, EXIT_RUN_CANCELLED, EXIT_TOKEN_REJECTED, remoteWorkerSettings, runRemoteResearchWorker } from "../worker-remote.js";
 import { redactWorkerTokens } from "../worker-tokens.js";
 
 /**
@@ -46,7 +46,8 @@ try {
       return s;
     };
   }
-  const r = await runRemoteResearchWorker(client, "remote-child", controller.signal, { source: new FakeSource(fx), pollMs: 50, log: (level, message, fields) => log(`${level}:${message}`, fields ?? {}) });
-  log("stopped", { stop: r.stop, detail: r.detail ?? null, db_env_present: Object.keys(process.env).filter((k) => /DATABASE|^PG/.test(k)) });
-  process.exitCode = r.stop === "token_rejected" ? EXIT_TOKEN_REJECTED : r.stop === "run_cancelled" ? EXIT_RUN_CANCELLED : r.stop === "run_finished" ? 0 : 1;
+  const source = new FakeSource(fx);
+  const r = await runRemoteResearchWorker(client, "remote-child", controller.signal, { source, approval: settings.approval, pollMs: 50, log: (level, message, fields) => log(`${level}:${message}`, fields ?? {}) });
+  log("stopped", { stop: r.stop, detail: r.detail ?? null, source_calls: source.calls, db_env_present: Object.keys(process.env).filter((k) => /DATABASE|^PG/.test(k)) });
+  process.exitCode = r.stop === "approval_refused" ? EXIT_APPROVAL_REFUSED : r.stop === "token_rejected" ? EXIT_TOKEN_REJECTED : r.stop === "run_cancelled" ? EXIT_RUN_CANCELLED : r.stop === "run_finished" ? 0 : 1;
 } finally { clearTimeout(deadline); fx.cleanup(); }

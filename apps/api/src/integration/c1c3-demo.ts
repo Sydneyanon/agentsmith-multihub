@@ -29,7 +29,7 @@ import type { TestDatabase } from "./harness.js";
  */
 export const DEMO_APPROVER = "c1-c3 demonstration (controlled fixture; test configuration only)";
 const GH_TOKEN = "github_pat_" + "11C1C3DEMO0" + "d".repeat(71); // shape only: the GitHub here is a loopback stand-in
-const SWITCHES = { STRUCTURAL_ANALYSIS_ENABLED: "true", SLITHER_SCAN_ENABLED: "true", DEPENDENCY_ACQUISITION_ENABLED: "true" };
+const SWITCHES = { STRUCTURAL_ANALYSIS_ENABLED: "true", SLITHER_SCAN_ENABLED: "true", DEPENDENCY_ACQUISITION_ENABLED: "true", WORKER_ALLOW_UNSIGNED_APPROVALS: "true" };
 /** small APEX budgets: the demonstration is about the data flow, not about exploration depth */
 export const DEMO_SHADOW = { shadowLimits: { maxTransitions: 20_000, perSearchBudget: 600, softWallMs: 60_000 } };
 

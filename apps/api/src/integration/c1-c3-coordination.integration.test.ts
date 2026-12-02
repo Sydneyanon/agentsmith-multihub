@@ -303,7 +303,7 @@ describe.skipIf(skipIntegration)("C1-C3 demonstration, remote (api) mode: the AP
   let db: TestDatabase; let app: FastifyInstance; let base = ""; let env: DemoEnvironment; let runId = "";
   const OPERATOR = randomBytes(36).toString("base64url");
   const permissive = () => new AuthFailureLimiter({ perClientMax: 1e6, globalMax: 1e6, windowMs: 60_000 });
-  const SW = { STRUCTURAL_ANALYSIS_ENABLED: "true", SLITHER_SCAN_ENABLED: "true", DEPENDENCY_ACQUISITION_ENABLED: "true" };
+  const SW = { STRUCTURAL_ANALYSIS_ENABLED: "true", SLITHER_SCAN_ENABLED: "true", DEPENDENCY_ACQUISITION_ENABLED: "true", WORKER_ALLOW_UNSIGNED_APPROVALS: "true" };
   beforeAll(async () => {
     db = await migratedTestDatabase(); env = await demoEnvironment();
     const blocked = buildBlockedFixture(); env.gh.add(blocked); env.fixtures.all.push(blocked);

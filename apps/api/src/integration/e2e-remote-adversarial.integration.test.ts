@@ -36,7 +36,7 @@ const OPERATOR = randomBytes(36).toString("base64url");
 const GH_TOKEN = "github_pat_" + "11ABCDEFG0" + "z".repeat(72);
 const corpus = join(REPO_ROOT, "eval", "dev", "contracts");
 const FILES = readdirSync(corpus).sort().map((f) => ({ path: `contracts/${f}`, content: readFileSync(join(corpus, f), "utf8") }));
-const SWITCHES = { STRUCTURAL_ANALYSIS_ENABLED: "true" };
+const SWITCHES = { STRUCTURAL_ANALYSIS_ENABLED: "true", WORKER_ALLOW_UNSIGNED_APPROVALS: "true" }; // unsigned approvals: this suite tests the pipeline (gate 1: signed-approvals.integration.test.ts)
 const STAND_IN = "STAND-IN, not real Foundry";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const freePort = () => new Promise<number>((resolve, reject) => { const s = createServer(); s.once("error", reject); s.listen(0, "127.0.0.1", () => { const p = (s.address() as { port: number }).port; s.close(() => resolve(p)); }); });

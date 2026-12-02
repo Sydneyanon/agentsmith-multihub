@@ -1,0 +1,318 @@
+{
+ "command": "REQUIRE_INTEGRATION=1 npx vitest run apps/api/src/approvals/signed.test.ts apps/api/src/worker-remote-signed.test.ts apps/api/src/integration/signed-approvals.integration.test.ts",
+ "_comment": "Gate 1 of 0034 (owner-signed approvals): each mutation removes ONE protection of the worker's verification. Needs TEST_DATABASE_URL (a disposable loopback cluster) in the environment; REQUIRE_INTEGRATION=1 makes a missing database a failure, never a skip.",
+ "mutations": [
+  {
+   "name": "skip the signature check",
+   "file": "apps/api/src/approvals/signed.ts",
+   "old": "  if (!genuine) {",
+   "new": "  if (false && !genuine) {"
+  },
+  {
+   "name": "skip the repository comparison (use the repository the API reports)",
+   "file": "apps/api/src/approvals/signed.ts",
+   "old": "decision_id: String(r.decision_id ?? \"\"), repository, commit",
+   "new": "decision_id: String(r.decision_id ?? \"\"), repository: String(r.repository ?? \"\"), commit"
+  },
+  {
+   "name": "skip the commit comparison (use the commit the API reports)",
+   "file": "apps/api/src/approvals/signed.ts",
+   "old": "repository, commit: target.commit,",
+   "new": "repository, commit: String(r.commit ?? \"\"),"
+  },
+  {
+   "name": "skip the expiry check",
+   "file": "apps/api/src/approvals/signed.ts",
+   "old": "  if (expires <= now) throw refuse(",
+   "new": "  if (false) throw refuse("
+  },
+  {
+   "name": "accept any key (verify with the key the API reports)",
+   "file": "apps/api/src/approvals/signed.ts",
+   "old": "verify(null, Buffer.from(bytes, \"utf8\"), trusted.key, signature)",
+   "new": "verify(null, Buffer.from(bytes, \"utf8\"), parseApprovalPublicKey(r.public_key ?? \"\").key, signature)"
+  },
+  {
+   "name": "skip the purpose/version check (use the purpose the API reports)",
+   "file": "apps/api/src/approvals/signed.ts",
+   "old": "purpose: APPROVAL_PURPOSE, version: APPROVAL_VERSION, decision_id: String(",
+   "new": "purpose: String(r.purpose ?? \"\"), version: Number(r.version), decision_id: String("
+  },
+  {
+   "name": "skip the approved-stage check",
+   "file": "apps/api/src/approvals/signed.ts",
+   "old": "  if (opts.stage && !statement.stages[opts.stage]) throw",
+   "new": "  if (false) throw"
+  },
+  {
+   "name": "the worker does not verify before a step",
+   "file": "apps/api/src/worker-remote.ts",
+   "old": "    const verified = await verifyStepApproval(client, step, approval);\n",
+   "new": "    const verified = null as SealedSnapshotRef | null;\n"
+  },
+  {
+   "name": "production may opt out of signed approvals",
+   "file": "apps/api/src/worker-remote.ts",
+   "old": "if (env.NODE_ENV !== \"production\" && env.WORKER_ALLOW_UNSIGNED_APPROVALS === \"true\")",
+   "new": "if (env.WORKER_ALLOW_UNSIGNED_APPROVALS === \"true\")"
+  },
+  {
+   "name": "no key and no opt-out: run unsigned instead of refusing to start",
+   "file": "apps/api/src/worker-remote.ts",
+   "old": "  throw new RemoteWorkerConfigError(\"refusing to start: WORKER_APPROVAL_PUBLIC_KEY",
+   "new": "  return { mode: \"unsigned_allowed\" }; throw new RemoteWorkerConfigError(\"refusing to start: WORKER_APPROVAL_PUBLIC_KEY"
+  },
+  {
+   "name": "a refused approval does not stop the worker (no exit 79)",
+   "file": "apps/api/src/worker-remote.ts",
+   "old": "stop = { stop: \"approval_refused\", detail: error.code }; inner.abort(); }",
+   "new": "stop = { stop: \"approval_refused\", detail: error.code }; }"
+  },
+  {
+   "name": "F1: handlers read the target from the API again (not the verified snapshot)",
+   "file": "apps/api/src/worker-remote.ts",
+   "old": "const reads = verified ? pinnedReads(client, verified, options.source) : client;",
+   "new": "const reads = client;"
+  },
+  {
+   "name": "F1: the pinned reads ask the API for the snapshot again",
+   "file": "apps/api/src/worker-remote.ts",
+   "old": "if (prop === \"sealedSnapshot\") return async () => snap;",
+   "new": "if (prop === \"sealedSnapshot\") return (id: string) => target.sealedSnapshot(id);"
+  },
+  {
+   "name": "F1: a step naming its own target need not match the snapshot",
+   "file": "apps/api/src/worker-remote.ts",
+   "old": "if (named && (named.repository.toLowerCase() !== target.repository.toLowerCase() || named.commit !== target.commit)) throw",
+   "new": "if (false) throw"
+  },
+  {
+   "name": "F2: the dependency step gets no integrity checks",
+   "file": "apps/api/src/worker-remote.ts",
+   "old": "const integrity = approval.mode === \"verify\" ? { integrity: strictDependencyIntegrity } : {};",
+   "new": "const integrity = {};"
+  },
+  {
+   "name": "F2: the root .gitmodules is not checked against GitHub",
+   "file": "apps/api/src/acquisition/dependencies.ts",
+   "old": "  io.integrity?.gitmodules(root.entries, rootConfig[\".gitmodules\"] ?? null, `${parent.repository}@${parent.commitSha}`);\n",
+   "new": ""
+  },
+  {
+   "name": "F2: a nested .gitmodules is not checked against GitHub",
+   "file": "apps/api/src/acquisition/dependencies.ts",
+   "old": "          io.integrity?.gitmodules(tree.entries, nested, `${repo.repository}@${pin}`);\n",
+   "new": ""
+  },
+  {
+   "name": "F2: the served .gitmodules bytes are not compared with the git blob",
+   "file": "apps/api/src/worker-remote.ts",
+   "old": "    if (gitBlobSha1(Buffer.from(text, \"utf8\")) !== e.sha) throw targetMismatch(",
+   "new": "    if (false) throw targetMismatch("
+  },
+  {
+   "name": "F2: submodule URLs are not restricted to https://github.com",
+   "file": "apps/api/src/acquisition/dependencies.ts",
+   "old": "        io.integrity?.url(decl.url, where);\n",
+   "new": ""
+  },
+  {
+   "name": "F3: served source bytes are not compared with GitHub's blob ids",
+   "file": "apps/api/src/worker-remote.ts",
+   "old": "      if (gitBlobSha1(f.bytes) !== e.sha) throw targetMismatch(",
+   "new": "      if (false) throw targetMismatch("
+  },
+  {
+   "name": "F3: a served file that is not in the signed tree is accepted",
+   "file": "apps/api/src/worker-remote.ts",
+   "old": "      if (!e) throw targetMismatch(",
+   "new": "      if (!e) continue; if (false) throw targetMismatch("
+  },
+  {
+   "name": "F3: another snapshot id is accepted",
+   "file": "apps/api/src/worker-remote.ts",
+   "old": "    if (snapshotId !== snap.snapshotId) throw targetMismatch(",
+   "new": "    if (false) throw targetMismatch("
+  },
+  {
+   "name": "F4: small-order public keys are accepted",
+   "file": "apps/api/src/approvals/signed.ts",
+   "old": "  if (SMALL_ORDER_Y.includes(y.toString(\"hex\"))) return",
+   "new": "  if (false) return"
+  },
+  {
+   "name": "F4: non-canonical public keys are accepted",
+   "file": "apps/api/src/approvals/signed.ts",
+   "old": "if (y[i]! > P_MINUS_ONE_LE[i]!) return \"a non-canonical encoding (y >= p)\";",
+   "new": "if (false) return \"a non-canonical encoding (y >= p)\";"
+  },
+  {
+   "name": "F4: the weak-key check is not applied when parsing a key",
+   "file": "apps/api/src/approvals/signed.ts",
+   "old": "  if (weak) throw new ApprovalStatementError(",
+   "new": "  if (false) throw new ApprovalStatementError("
+  },
+  {
+   "name": "R4: the production direct worker claims repository_research steps",
+   "file": "apps/api/src/worker.ts",
+   "old": "return DIRECT_WORKER_NON_PRODUCTION_ENVS.includes(env.NODE_ENV ?? \"\") ? \"claim\" : \"refuse\";",
+   "new": "return \"claim\";"
+  },
+  {
+   "name": "R1/R2: the CLI signs for 31 days by default",
+   "file": "apps/api/src/approvals/sign-main.ts",
+   "old": "export const DEFAULT_VALID_HOURS = 24;",
+   "new": "export const DEFAULT_VALID_HOURS = 744;"
+  },
+  {
+   "name": "R1/R2: the CLI accepts any validity",
+   "file": "apps/api/src/approvals/sign-main.ts",
+   "old": "hours > MAX_VALID_HOURS) {",
+   "new": "hours > 1e9) {"
+  },
+  {
+   "name": "R3: the CLI does not warn that dependencies cover all pinned submodules",
+   "file": "apps/api/src/approvals/sign-main.ts",
+   "old": "(s.stages.dependencies ? \"  NOTE: the dependencies stage",
+   "new": "(false ? \"  NOTE: the dependencies stage"
+  },
+  {
+   "name": "NEW-1: the claim does not exclude research step keys (relabelled runs)",
+   "file": "apps/api/src/worker.ts",
+   "old": "             AND NOT (s.step_key = ANY($6::text[]))\n",
+   "new": ""
+  },
+  {
+   "name": "NEW-1: production refuses no step keys",
+   "file": "apps/api/src/worker-runtime.ts",
+   "old": "(directResearchPolicy(env) === \"refuse\" ? DIRECT_WORKER_REFUSED_STEP_KEYS : [])",
+   "new": "([] as readonly string[])"
+  },
+  {
+   "name": "NEW-1: acquisition is not among the refused keys",
+   "file": "apps/api/src/worker-runtime.ts",
+   "old": "[...new Set([ACQUIRE_STEP_KEY, DEPENDENCY_STEP_KEY,",
+   "new": "[...new Set([DEPENDENCY_STEP_KEY,"
+  },
+  {
+   "name": "NEW-1/NEW-3: a production direct worker scoped to a relabelled run starts anyway",
+   "file": "apps/api/src/worker-db-main.ts",
+   "old": "(run.workflow_type === \"repository_research\" || researchSteps > 0 || notAllowed > 0)",
+   "new": "(run.workflow_type === \"repository_research\")"
+  },
+  {
+   "name": "NEW-2: dependency files pass through unchecked",
+   "file": "apps/api/src/worker-remote.ts",
+   "old": "      if (prop === \"dependencySolidityFiles\") return async (runId: string) => { const r = await target.dependencySolidityFiles(runId); await checkDependencyFiles(runId, r); return r; };\n",
+   "new": ""
+  },
+  {
+   "name": "NEW-2: the dependency context is read again (not once per step)",
+   "file": "apps/api/src/worker-remote.ts",
+   "old": "      if (prop === \"dependencyContext\") return dependencyContext;\n",
+   "new": ""
+  },
+  {
+   "name": "NEW-2: non-Solidity dependency files are accepted",
+   "file": "apps/api/src/worker-remote.ts",
+   "old": "      if (!f.path.endsWith(\".sol\")) throw targetMismatch(`the API served a dependency file",
+   "new": "      if (false) throw targetMismatch(`the API served a dependency file"
+  },
+  {
+   "name": "NEW-2: a file under no dependency directory is accepted",
+   "file": "apps/api/src/worker-remote.ts",
+   "old": "      if (!dep) throw targetMismatch(`the API served ${f.path.slice(0, 200)}, which lies under no acquired dependency directory`);",
+   "new": "      if (!dep) continue;"
+  },
+  {
+   "name": "NEW-2: dependency bytes are not compared with GitHub's blob",
+   "file": "apps/api/src/worker-remote.ts",
+   "old": "      if (!e || gitBlobSha1(f.content) !== e.sha) throw targetMismatch(",
+   "new": "      if (false) throw targetMismatch("
+  },
+  {
+   "name": "NEW-2: the dependency's pin is not established from GitHub",
+   "file": "apps/api/src/worker-remote.ts",
+   "old": "      await verifyPin(dep, ctx.manifest.dependencies);\n",
+   "new": ""
+  },
+  {
+   "name": "NEW-2: the parent's gitlink is not compared with the pin",
+   "file": "apps/api/src/worker-remote.ts",
+   "old": "        if (!link || link.sha !== dep.pinned_commit) throw targetMismatch(",
+   "new": "        if (false) throw targetMismatch("
+  },
+  {
+   "name": "NEW-2: the dependency's repository name is not checked against the parent's .gitmodules",
+   "file": "apps/api/src/worker-remote.ts",
+   "old": "        if (!named.ok || named.repository.toLowerCase() !== dep.repository.toLowerCase()) throw targetMismatch(",
+   "new": "        if (false) throw targetMismatch("
+  },
+  {
+   "name": "NEW-2: the parent's .gitmodules is not verified against GitHub",
+   "file": "apps/api/src/worker-remote.ts",
+   "old": "        strictDependencyIntegrity.gitmodules(parentTree, gm, where);\n",
+   "new": ""
+  },
+  {
+   "name": "NEW-2: a nested dependency need not descend from a verified parent",
+   "file": "apps/api/src/worker-remote.ts",
+   "old": "          await verifyPin(parentDep, all, depth + 1);\n",
+   "new": ""
+  },
+  {
+   "name": "NEW-3: the claim ignores the allow-list",
+   "file": "apps/api/src/worker.ts",
+   "old": "             AND ($7::text[] IS NULL OR s.step_key = ANY($7::text[]))\n",
+   "new": ""
+  },
+  {
+   "name": "NEW-3: the dispatcher ignores the allow-list",
+   "file": "apps/api/src/worker-runtime.ts",
+   "old": "  if (allowed && !allowed.includes(step.step_key)) throw new DirectResearchStepRefused(step.step_key);\n",
+   "new": ""
+  },
+  {
+   "name": "NEW-3: production has no allow-list",
+   "file": "apps/api/src/worker-runtime.ts",
+   "old": "(directResearchPolicy(env) === \"refuse\" ? DIRECT_WORKER_PRODUCTION_ALLOWED_STEP_KEYS : null)",
+   "new": "(null as readonly string[] | null)"
+  },
+  {
+   "name": "NEW-3: the production loop is built without the allow-list",
+   "file": "apps/api/src/worker-runtime.ts",
+   "old": "directRefusedStepKeys(process.env), directAllowedStepKeys(process.env));",
+   "new": "directRefusedStepKeys(process.env));"
+  },
+  {
+   "name": "NEW-3: locate_official_repositories (a GitHub fetch) is allow-listed",
+   "file": "apps/api/src/worker-runtime.ts",
+   "old": "[\"resolve_source\", \"establish_authorization\", \"generate_hypotheses\",",
+   "new": "[\"resolve_source\", \"locate_official_repositories\", \"establish_authorization\", \"generate_hypotheses\","
+  },
+  {
+   "name": "NEW-3: a scoped run with a non-allowed step starts anyway",
+   "file": "apps/api/src/worker-db-main.ts",
+   "old": "|| researchSteps > 0 || notAllowed > 0)",
+   "new": "|| researchSteps > 0)"
+  },
+  {
+   "name": "NEW-3: an unset NODE_ENV is not production (fail open)",
+   "file": "apps/api/src/worker.ts",
+   "old": "return DIRECT_WORKER_NON_PRODUCTION_ENVS.includes(env.NODE_ENV ?? \"\") ? \"claim\" : \"refuse\";",
+   "new": "return env.NODE_ENV === \"production\" ? \"refuse\" : \"claim\";"
+  },
+  {
+   "name": "NEW-4: a non-Solidity file of the signed commit is analysed",
+   "file": "apps/api/src/worker-remote.ts",
+   "old": "      if (!f.path.endsWith(\".sol\")) throw targetMismatch(`the API served ${f.path.slice(0, 200)} as a source to analyse",
+   "new": "      if (false) throw targetMismatch(`the API served ${f.path.slice(0, 200)} as a source to analyse"
+  },
+  {
+   "name": "NEW-4: runSlither accepts non-Solidity files",
+   "file": "apps/api/src/engine/tools/slither.ts",
+   "old": "  if (notSolidity) return fail(",
+   "new": "  if (false) return fail("
+  }
+ ]
+}

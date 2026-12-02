@@ -28,6 +28,7 @@ import { dependencyStepInputSchema, dependencyStepOutput, manifestBlob, snapshot
 import { challengeModelUse, conditionModelInput, sharedModelContext, type ChallengeModelUse } from "./analysis/solidity/step.js";
 import { LEAD_KEY_SCHEMA, leadKeysOf, LeadSourceIndex } from "./analysis/solidity/lead-identity.js";
 import { readSharedModelRef, type SharedModelRead } from "./analysis/solidity/shared-model.js";
+import { signedApprovalOfRun } from "./approvals/signatures.js";
 
 /**
  * Option D: the internal worker API. A `repository_research` worker that holds NO database credential performs every read and write
@@ -453,9 +454,10 @@ export const OPERATIONS: Record<string, Operation> = {
     kind: "plain", lease: "held", stepKeys: [A, P], bodyLimit: 4 * KiB, schema: z.object({ ...stepId, snapshot_id: uuid }).strict(),
     async run(ctx, a: { snapshot_id: string }) { await snapshotInRun(ctx, a.snapshot_id); return ctx.store.verifySnapshot(a.snapshot_id); },
   },
-  // ---- C3: the resolver's configuration files of a sealed snapshot of the run (five fixed names, nothing else) ----
+  // ---- C3: the resolver's configuration files of a sealed snapshot of the run (five fixed names, nothing else); the Slither stage reads
+  // them too, so a signed-mode worker can check each dependency's repository against its parent's GitHub-verified .gitmodules ----
   snapshot_config_files: {
-    kind: "plain", lease: "held", stepKeys: [P], bodyLimit: 4 * KiB, schema: z.object({ ...stepId, snapshot_id: uuid }).strict(),
+    kind: "plain", lease: "held", stepKeys: [P, S], bodyLimit: 4 * KiB, schema: z.object({ ...stepId, snapshot_id: uuid }).strict(),
     async run(ctx, a: { snapshot_id: string }) { await snapshotInRun(ctx, a.snapshot_id); return snapshotConfigFiles(ctx.db, a.snapshot_id); },
   },
   // ---- C1 / C3: the stored shared protocol model (the worker re-hashes it) and the run's dependency manifest and sources, for the tools ----
@@ -465,6 +467,13 @@ export const OPERATIONS: Record<string, Operation> = {
     kind: "plain", lease: "held", stepKeys: [S], bodyLimit: 4 * KiB, schema: z.object(stepId).strict(),
     async run(ctx) { return (await ctx.reads.dependencySolidityFiles(ctx.runId)).map((f) => ({ path: f.path, content_base64: f.content.toString("base64") })); },
   },
+
+  /**
+   * Gate 1 of 0034: the owner's signature of THIS run's approval (the newest recorded one), with the statement fields it covers, or null.
+   * Read-only, scoped to the token's run and its held step. The worker does not trust it: it rebuilds the statement from the step it
+   * claimed (or the run's sealed snapshot) and verifies the signature against its own configured key (approvals/signed.ts).
+   */
+  run_signature: { kind: "plain", lease: "held", stepKeys: "any", bodyLimit: 4 * KiB, schema: z.object(stepId).strict(), run: (ctx) => signedApprovalOfRun(ctx.db, ctx.runId) },
 
   // ---- analysis reads (the queries dbResearchReads runs; every answer is charged to the token's read quota) ----
   sealed_snapshot: { kind: "plain", lease: "held", stepKeys: [P, Z, S, C, D, X], bodyLimit: 4 * KiB, schema: z.object(stepId).strict(), run: (ctx) => ctx.reads.sealedSnapshot(ctx.runId) },

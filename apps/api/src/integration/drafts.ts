@@ -32,22 +32,46 @@ export async function applyR3bDraft(db: TestDatabase): Promise<void> {
 }
 
 /**
- * Step 4 (workstream A): the research-approvals draft (db/drafts/r4-research-approvals, 0034). Needs 0007, 0011, 0012 and 0013 (all
- * migrations); independent of the 0009/0010 drafts. Applied to THROWAWAY databases only; in restricted mode its overlay is granted.
+ * Step 4 (workstream A): the research approvals (human-approval gate), migration 0034 (promoted from db/drafts/r4-research-approvals on
+ * 2026-12-02). Every migrated test database now carries it, exactly as a database migrated from db/migrations will. The table grants for
+ * the runtime role come from db/runtime-grants.json (merged from the draft overlay unchanged). Tests that must reproduce a database
+ * WITHOUT the gate (a production database before 0034 is applied) remove it with its rollback (`removeApprovalsGate`).
  */
-export const APPROVALS_DRAFT = { dir: "r4-research-approvals", file: "0034_research_approvals.sql", rollback: "0034_research_approvals.rollback.sql" } as const;
+export const APPROVALS_MIGRATION = { file: "db/migrations/0034_research_approvals.sql", rollback: "db/rollbacks/0034_research_approvals.rollback.sql" } as const;
+/** 0035, the owner signatures of approvals: it depends on 0034, so it is applied after it and rolled back before it. */
+export const SIGNATURES_MIGRATION = { file: "db/migrations/0035_research_approval_signatures.sql", rollback: "db/rollbacks/0035_research_approval_signatures.rollback.sql" } as const;
+/** Rolls back 0035 then 0034 (the order their dependency requires). THROWAWAY databases only. */
+export async function rollbackApprovalMigrations(db: Pick<TestDatabase, "ownerPool">): Promise<void> {
+  for (const m of [SIGNATURES_MIGRATION, APPROVALS_MIGRATION]) await db.ownerPool.query(readFileSync(join(REPO_ROOT, m.rollback), "utf8"));
+}
+/** Kept for the callers' names: the same object, file names only. */
+export const APPROVALS_DRAFT = { file: "0034_research_approvals.sql", rollback: "0034_research_approvals.rollback.sql" } as const;
+async function gateInstalled(db: Pick<TestDatabase, "ownerPool">): Promise<boolean> {
+  return (await db.ownerPool.query<{ ok: boolean }>("SELECT to_regclass('research_run_approvals') IS NOT NULL AS ok")).rows[0]!.ok;
+}
+/** Removes the gate (its rollback), so the database is as before 0034. THROWAWAY databases only. */
+export async function removeApprovalsGate(db: Pick<TestDatabase, "ownerPool">): Promise<void> {
+  if (await gateInstalled(db)) await rollbackApprovalMigrations(db);
+}
+/**
+ * Ensures the gate is installed (re-applies 0034 and 0035 after `removeApprovalsGate`) and, in restricted mode, lists the API runtime role as an
+ * approver: the API under test is that role, so the OWNER lists it (as production would list the API's role if it ever stops being the
+ * owner). A worker role is never listed. Idempotent.
+ */
 export async function applyApprovalsDraft(db: TestDatabase): Promise<void> {
-  const dir = join(REPO_ROOT, "db", "drafts", APPROVALS_DRAFT.dir);
-  await db.ownerPool.query(readFileSync(join(dir, APPROVALS_DRAFT.file), "utf8"));
-  if (!db.runtimeRole) return;
-  const overlay = JSON.parse(readFileSync(join(dir, "runtime-grants.draft.json"), "utf8")) as { tables: Record<string, string[]> };
-  for (const [table, privileges] of Object.entries(overlay.tables)) {
-    if (!privileges.every((p) => p === "SELECT" || p === "INSERT")) throw new Error(`draft overlay grants more than SELECT/INSERT on ${table}`);
-    await db.ownerPool.query(`GRANT ${privileges.join(", ")} ON ${table} TO ${db.runtimeRole}`);
+  if (!(await gateInstalled(db))) {
+    await db.ownerPool.query(readFileSync(join(REPO_ROOT, APPROVALS_MIGRATION.file), "utf8"));
+    await db.ownerPool.query(readFileSync(join(REPO_ROOT, SIGNATURES_MIGRATION.file), "utf8"));
+    if (db.runtimeRole) {
+      const grants = JSON.parse(readFileSync(join(REPO_ROOT, "db", "runtime-grants.json"), "utf8")) as { tables: Record<string, string[]> };
+      for (const t of ["research_target_proposals", "research_target_decisions", "research_run_approvals", "research_approver_roles", "research_approval_signatures"]) {
+        await db.ownerPool.query(`GRANT ${grants.tables[t]!.join(", ")} ON ${t} TO ${db.runtimeRole}`);
+      }
+    }
   }
-  // In restricted mode the API under test is the runtime role, so the OWNER lists it as an approver (as production would list the API's
-  // role if it ever stops being the owner). A worker role is never listed.
-  await db.ownerPool.query("INSERT INTO research_approver_roles (role_name, note) VALUES ($1, 'API runtime role (tests)')", [db.runtimeRole]);
+  if (db.runtimeRole) {
+    await db.ownerPool.query("INSERT INTO research_approver_roles (role_name, note) VALUES ($1, 'API runtime role (tests)') ON CONFLICT DO NOTHING", [db.runtimeRole]);
+  }
 }
 
 /**

@@ -176,6 +176,12 @@ export type DependencyIo = {
   configFiles(snapshotId: string): Promise<ConfigFiles>;
   /** acquire (or look up) the dependency at exactly `commitSha`; a definite refusal is a failure, a transient fault throws */
   acquire(dep: DependencyRequest): Promise<AcquiredDependency | DependencyFailure>;
+  /**
+   * Gate 1 (the remote worker in signed mode, worker-remote.ts): the `.gitmodules` text it was SERVED for a level must be the git blob in the
+   * tree it fetched from GitHub itself for that pinned commit, and a submodule URL must be exactly https://github.com/<owner>/<repo>(.git).
+   * Each throws to refuse the whole step; nothing is fetched for a level whose `.gitmodules` does not verify.
+   */
+  integrity?: { gitmodules(entries: readonly TreeEntry[], text: string | null, where: string): void; url(url: string, where: string): void };
 };
 
 /** Definite answers about a dependency become a recorded limitation; anything retryable propagates so the step is retried, not mis-recorded. */
@@ -217,6 +223,7 @@ export async function resolveDependencySet(io: DependencyIo, parent: { snapshotI
   const root = await io.tree(parent.repository, parent.commitSha);
   const rootPaths = root.entries.filter((e) => e.type !== "tree").map((e) => e.path);
   const rootConfig = await io.configFiles(parent.snapshotId);
+  io.integrity?.gitmodules(root.entries, rootConfig[".gitmodules"] ?? null, `${parent.repository}@${parent.commitSha}`);
 
   type Level = { repository: string; commitSha: string; treeSha: string; entries: TreeEntry[]; gitmodules: string | null; prefix: string; depth: number };
   let queue: Level[] = [{ repository: parent.repository, commitSha: parent.commitSha, treeSha: root.treeSha, entries: root.entries, gitmodules: rootConfig[".gitmodules"] ?? null, prefix: "", depth: 0 }];
@@ -273,6 +280,7 @@ export async function resolveDependencySet(io: DependencyIo, parent: { snapshotI
         const overlap = others.find((e) => e.path === local || e.path.startsWith(`${local}/`)) ?? [...gitlinks.keys()].filter((g) => g !== local && (local.startsWith(`${g}/`) || g.startsWith(`${local}/`))).map((g) => ({ path: g }))[0];
         if (overlap) { refuse("path_conflict", `the tree of ${where} pins a submodule at this path and also holds ${esc(overlap.path)} at or below it (or it lies inside another submodule): the dependency would overlap files of the snapshot, so it is not fetched`); continue; }
         if (!decl?.url) { refuse("missing_url", `the tree pins ${pin} at this path, but .gitmodules of ${level.repository}@${level.commitSha} gives no URL for it, so its source is unknown`); continue; }
+        io.integrity?.url(decl.url, where);
         const repo = submoduleRepository(decl.url, level.repository);
         if (!repo.ok) { refuse("disallowed_host", repo.reason); continue; }
         rec.source_url = repo.sourceUrl; rec.repository = repo.repository;
@@ -286,7 +294,11 @@ export async function resolveDependencySet(io: DependencyIo, parent: { snapshotI
         // nested submodules: the dependency's OWN pinned tree and its own stored .gitmodules
         const tree = await io.tree(repo.repository, pin);
         if (tree.treeSha !== got.treeSha) throw new AcquisitionError("commit_mismatch", `the tree of ${repo.repository}@${pin} differs from the acquired snapshot's`);
-        if (tree.entries.some((e) => e.type === "commit")) next.push({ repository: repo.repository, commitSha: pin, treeSha: tree.treeSha, entries: tree.entries, gitmodules: (await io.configFiles(got.snapshotId))[".gitmodules"] ?? null, prefix: path, depth });
+        if (tree.entries.some((e) => e.type === "commit")) {
+          const nested = (await io.configFiles(got.snapshotId))[".gitmodules"] ?? null;
+          io.integrity?.gitmodules(tree.entries, nested, `${repo.repository}@${pin}`);
+          next.push({ repository: repo.repository, commitSha: pin, treeSha: tree.treeSha, entries: tree.entries, gitmodules: nested, prefix: path, depth });
+        }
       }
     }
     queue = next;

@@ -11,7 +11,7 @@ import { ApprovalError } from "../approvals/gate.js";
 import { decideProposal, proposeResearchTargets, recordApprovalIn, startApprovedRun } from "../approvals/store.js";
 import { promoteEligibleProgrammes } from "../bounties/promote.js";
 import { monitorRepositories, type MonitorSource } from "../bounties/monitor.js";
-import { APPROVALS_DRAFT, applyApprovalsDraft } from "./drafts.js";
+import { APPROVALS_MIGRATION, applyApprovalsDraft, SIGNATURES_MIGRATION } from "./drafts.js";
 import { migratedTestDatabase, REPO_ROOT, skipIntegration, type TestDatabase } from "./harness.js";
 
 /**
@@ -204,10 +204,11 @@ describe.skipIf(skipIntegration)("research approvals: bounty -> proposal -> huma
     expect((await owner().query("SELECT credibility->>'eligibility_tier' AS t FROM research_target_proposals")).rows[0].t).toBe("needs_verification");
   });
 
-  it("the rollback removes exactly the draft's objects (and the gate with them)", async () => {
+  it("the rollback removes exactly 0034's objects (and the gate with them)", async () => {
     const before = (await owner().query("SELECT pg_get_constraintdef(oid) AS d FROM pg_constraint WHERE conname = 'repository_monitors_last_outcome_check'")).rows[0].d;
     expect(before).toMatch(/proposed/);
-    await owner().query(readFileSync(join(REPO_ROOT, "db", "drafts", APPROVALS_DRAFT.dir, APPROVALS_DRAFT.rollback), "utf8"));
+    await owner().query(readFileSync(join(REPO_ROOT, SIGNATURES_MIGRATION.rollback), "utf8")); // 0035 depends on 0034: rolled back first
+    await owner().query(readFileSync(join(REPO_ROOT, APPROVALS_MIGRATION.rollback), "utf8"));
     expect((await owner().query("SELECT to_regclass('research_target_proposals') AS a, to_regclass('research_target_decisions') AS b, to_regclass('research_run_approvals') AS c")).rows[0]).toEqual({ a: null, b: null, c: null });
     expect((await owner().query("SELECT pg_get_constraintdef(oid) AS d FROM pg_constraint WHERE conname = 'repository_monitors_last_outcome_check'")).rows[0].d).not.toMatch(/proposed/);
     expect((await owner().query("SELECT count(*)::int AS n FROM pg_trigger WHERE tgname IN ('workflow_runs_research_approval', 'workflow_runs_research_binding')")).rows[0].n).toBe(0);
