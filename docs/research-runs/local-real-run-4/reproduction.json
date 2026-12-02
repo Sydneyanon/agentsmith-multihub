@@ -1,0 +1,3167 @@
+{
+ "label": "real public repository content (crytic/not-so-smart-contracts) at commit 020dbdbde3e0c2e8de5f3944e7455e438b0995d5, served by a local GitHub stand-in because the session proxy blocks api.github.com; the D2 GitHub-tree verification therefore verified against the stand-in, not GitHub itself",
+ "disclosure": "draft migrations 0009_research_memory.sql, 0010_engine_loop.sql applied to this DISPOSABLE database only (created and dropped by the demo); the reproduction steps ran in direct mode in this process on the verified tools image",
+ "preregistration": {
+  "commit": "a2a3552",
+  "registry_sha256": "da56c71fc8c3a2bbe374ebe43eb5f0625ac5e135922e1775a7d38494bc3c0f68",
+  "digest": "acaf8116451348069f008971974f1d73b80f411584fbe4e1d0cb25e6429dbe97"
+ },
+ "decision_id": "c252607a-dc9d-4076-adee-71d2a593f9f8",
+ "targets": [
+  {
+   "id": "all",
+   "cls": "access-control|unchecked-call",
+   "contract": "*",
+   "fn": "*",
+   "hypotheses": [
+    "09332235-3d14-43c1-99b7-0ccd6013c696",
+    "0c637e35-0d2d-4446-a617-750d2a216185",
+    "14d20862-2f97-4ed0-a762-38b17bf1c377",
+    "19f0a2fd-6608-48c9-85a1-01b19d043b24",
+    "1dd23f61-d4e5-4201-a33f-d499cfcd8a8d",
+    "2e2ab0d6-2541-42d5-8411-e530a61f3fdb",
+    "2f4f71db-e036-41a6-b198-e0d7516d154c",
+    "3645e33e-bd2d-49ff-a3aa-96380f1f401d",
+    "3fe67e65-edf8-4741-a816-46656d77aa10",
+    "466d9312-ab85-4e8d-b691-6bcee0bcdc02",
+    "4f75059b-bb58-49cb-9acf-32476de4ccb1",
+    "541213a3-0e90-4101-90be-5852b7bf31e1",
+    "5f146950-6c7a-4f0d-80bf-839de5c70b03",
+    "64f42b7f-0b60-456c-b762-4d9b899b20e2",
+    "6aaeff2e-cbb9-46cb-b61f-2ab891d6d3c5",
+    "701ec032-038c-4883-9a3e-c06a85af60bd",
+    "72f10331-456b-4ffe-bfb2-d1ce53f9e692",
+    "7c9d773b-dff3-4b42-b7c1-8f764d587757",
+    "8e373b7b-d578-47ef-959a-e5fbc8373ffe",
+    "8fe4c4f0-5d31-471e-873e-45f0e8597d7e",
+    "931e4d50-5315-466f-9d79-bd6c35f4f6a2",
+    "95dbe34e-ea14-4e24-a987-9f6d35f6de81",
+    "97ddad88-dc54-4e15-bfa9-35d4a3777640",
+    "9809a2f2-1ed3-4807-9b28-a6b041a799e9",
+    "a1905d90-a7c1-445c-b2a9-1b51dc8ff63e",
+    "adf4826b-af93-411d-b497-c6630eb6bf28",
+    "ae1164d1-1b38-469c-a8c7-e2e5fd5a90c0",
+    "bfa1ea50-cef8-43a8-bad3-77c1e3762226",
+    "d3da6bdc-d1e7-4d72-b088-58a3ca0b0553",
+    "d6bab51d-1ac0-477c-a864-e09b9caa2bb3",
+    "d9f07ae9-edbe-4722-a2c5-724319582706",
+    "db10038a-acbf-4940-bf3e-dbef474b41dd",
+    "e976d841-28c5-4902-93ff-2679adce8220",
+    "f4e850c3-842e-4540-ac66-76228417c775",
+    "f6b32198-0127-481b-b251-8e1d89147409",
+    "fad72f4a-bdc9-4398-8a5a-456cb4236584"
+   ]
+  }
+ ],
+ "author_step": {
+  "tests": [
+   {
+    "code": "unsupported_by_model",
+    "none": true,
+    "claim": "C01",
+    "class": "unchecked-call",
+    "anchor": {
+     "file": "unchecked_external_call/KotET_source_code/KingOfTheEtherThrone.sol",
+     "contract": "KingOfTheEtherThrone",
+     "function": "fallback"
+    },
+    "reason": "the compiler ABI has no external function fallback (internal, a fallback, or misnamed)",
+    "hypothesis_id": "09332235-3d14-43c1-99b7-0ccd6013c696"
+   },
+   {
+    "code": "input_invalid",
+    "none": true,
+    "claim": "C02",
+    "class": "access-control",
+    "anchor": {
+     "file": "reentrancy/SpankChain_source_code/SpankChain_Payment.sol",
+     "contract": "LedgerChannel",
+     "function": "closeVirtualChannel"
+    },
+    "reason": "the artefact has no creation bytecode (abstract contract, or a library or link reference)",
+    "hypothesis_id": "0c637e35-0d2d-4446-a617-750d2a216185"
+   },
+   {
+    "code": "old_solidity_not_compiled",
+    "none": true,
+    "claim": "C03",
+    "reason": "no_pragma: no `pragma solidity`: the compiler version cannot be determined, and none is guessed",
+    "hypothesis_id": "14d20862-2f97-4ed0-a762-38b17bf1c377",
+    "failed_attempts": []
+   },
+   {
+    "code": "unsupported_by_model",
+    "none": true,
+    "claim": "C04",
+    "class": "unchecked-call",
+    "anchor": {
+     "file": "wrong_constructor_name/Rubixi_source_code/Rubixi.sol",
+     "contract": "Rubixi",
+     "function": "collectPercentOfFees"
+    },
+    "reason": "the anchor takes parameters or is payable (T-UC-SEND@1 calls no-input, non-payable anchors only)",
+    "hypothesis_id": "19f0a2fd-6608-48c9-85a1-01b19d043b24"
+   },
+   {
+    "code": "input_invalid",
+    "none": true,
+    "claim": "C05",
+    "class": "access-control",
+    "anchor": {
+     "file": "reentrancy/SpankChain_source_code/SpankChain_Payment.sol",
+     "contract": "LedgerChannel",
+     "function": "consensusCloseChannel"
+    },
+    "reason": "the artefact has no creation bytecode (abstract contract, or a library or link reference)",
+    "hypothesis_id": "1dd23f61-d4e5-4201-a33f-d499cfcd8a8d"
+   },
+   {
+    "code": "unsupported_by_model",
+    "none": true,
+    "claim": "C06",
+    "class": "access-control",
+    "anchor": {
+     "file": "race_condition/RaceCondition.sol",
+     "contract": "RaceCondition",
+     "function": "buy"
+    },
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup",
+    "hypothesis_id": "2e2ab0d6-2541-42d5-8411-e530a61f3fdb"
+   },
+   {
+    "code": "unsupported_by_model",
+    "none": true,
+    "claim": "C07",
+    "class": "unchecked-call",
+    "anchor": {
+     "file": "wrong_constructor_name/Rubixi_source_code/Rubixi.sol",
+     "contract": "Rubixi",
+     "function": "collectFeesInEther"
+    },
+    "reason": "the anchor takes parameters or is payable (T-UC-SEND@1 calls no-input, non-payable anchors only)",
+    "hypothesis_id": "2f4f71db-e036-41a6-b198-e0d7516d154c"
+   },
+   {
+    "code": "unsupported_by_model",
+    "none": true,
+    "claim": "C08",
+    "class": "unchecked-call",
+    "anchor": {
+     "file": "unchecked_external_call/KotET_source_code/KingOfTheEtherThrone.sol",
+     "contract": "KingOfTheEtherThrone",
+     "function": "sweepCommission"
+    },
+    "reason": "the anchor takes parameters or is payable (T-UC-SEND@1 calls no-input, non-payable anchors only)",
+    "hypothesis_id": "3645e33e-bd2d-49ff-a3aa-96380f1f401d"
+   },
+   {
+    "code": "unsupported_by_model",
+    "none": true,
+    "claim": "C09",
+    "class": "access-control",
+    "anchor": {
+     "file": "honeypots/GiftBox/GiftBox.sol",
+     "contract": "NEW_YEARS_GIFT",
+     "function": "GetGift"
+    },
+    "reason": "the anchor takes parameters (T-AC-ROLE@1 calls no-input anchors only)",
+    "hypothesis_id": "3fe67e65-edf8-4741-a816-46656d77aa10"
+   },
+   {
+    "code": "input_invalid",
+    "none": true,
+    "claim": "C10",
+    "class": "access-control",
+    "anchor": {
+     "file": "reentrancy/SpankChain_source_code/SpankChain_Payment.sol",
+     "contract": "LedgerChannel",
+     "function": "byzantineCloseChannel"
+    },
+    "reason": "the artefact has no creation bytecode (abstract contract, or a library or link reference)",
+    "hypothesis_id": "466d9312-ab85-4e8d-b691-6bcee0bcdc02"
+   },
+   {
+    "code": "unsupported_by_model",
+    "none": true,
+    "claim": "C11",
+    "class": "access-control",
+    "anchor": {
+     "file": "wrong_constructor_name/Rubixi_source_code/Rubixi.sol",
+     "contract": "Rubixi",
+     "function": "DynamicPyramid"
+    },
+    "reason": "no role getter (a view with no inputs returning address) to read",
+    "hypothesis_id": "4f75059b-bb58-49cb-9acf-32476de4ccb1"
+   },
+   {
+    "code": "unsupported_by_model",
+    "none": true,
+    "claim": "C12",
+    "class": "unchecked-call",
+    "anchor": {
+     "file": "race_condition/RaceCondition.sol",
+     "contract": "RaceCondition",
+     "function": "buy"
+    },
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup",
+    "hypothesis_id": "541213a3-0e90-4101-90be-5852b7bf31e1"
+   },
+   {
+    "code": "input_invalid",
+    "none": true,
+    "claim": "C13",
+    "class": "access-control",
+    "anchor": {
+     "file": "reentrancy/SpankChain_source_code/SpankChain_Payment.sol",
+     "contract": "LedgerChannel",
+     "function": "createChannel"
+    },
+    "reason": "the artefact has no creation bytecode (abstract contract, or a library or link reference)",
+    "hypothesis_id": "5f146950-6c7a-4f0d-80bf-839de5c70b03"
+   },
+   {
+    "code": "input_invalid",
+    "none": true,
+    "claim": "C14",
+    "class": "access-control",
+    "anchor": {
+     "file": "reentrancy/SpankChain_source_code/SpankChain_Payment.sol",
+     "contract": "LedgerChannel",
+     "function": "updateLCstate"
+    },
+    "reason": "the artefact has no creation bytecode (abstract contract, or a library or link reference)",
+    "hypothesis_id": "64f42b7f-0b60-456c-b762-4d9b899b20e2"
+   },
+   {
+    "claim": "C15",
+    "class": "unchecked-call",
+    "tests": [
+     {
+      "path": "test/Repro.t.sol",
+      "blob_sha256": "72b5001a506b22ba83b6bd1bfd6ca9aa0a3f5697de9382f8ded127768c2028c4"
+     }
+    ],
+    "anchor": {
+     "file": "denial_of_service/auction.sol",
+     "contract": "SecureAuction",
+     "function": "withdraw"
+    },
+    "intent": "demonstrate",
+    "template": "T-UC-SEND@1",
+    "facts_used": {
+     "anchor": "withdraw()",
+     "source": "compiler ABI of the sealed snapshot's file",
+     "compiler": "solc 0.4.26",
+     "cheatcodes": [
+      "deal",
+      "etch",
+      "prank",
+      "revertToState",
+      "snapshotState"
+     ],
+     "bytecode_bytes": 651,
+     "credit_functions": [
+      "bid()"
+     ]
+    },
+    "match_test": "test_",
+    "demonstrates": "preregistered T-UC-SEND@1 (O-SILENT@1); outcome by the preregistered derivation, never by this text",
+    "observations": [
+     "deployed",
+     "credit",
+     "noopGain",
+     "rejReverted",
+     "silent",
+     "lost"
+    ],
+    "hypothesis_id": "6aaeff2e-cbb9-46cb-b61f-2ab891d6d3c5",
+    "target_compile": {
+     "args": [
+      "--combined-json",
+      "abi,bin",
+      "denial_of_service/auction.sol"
+     ],
+     "solc": "0.4.26",
+     "exit_code": 0,
+     "solc_sha256": "5d577b3f7918dd735ab157e2f37a21d06c90469f13868359874f15184f2fa4d0",
+     "source_sha256": "ba00c0f265d3830ea62584ae293b3f89224201a801968723d240703179fab86e",
+     "stdout_sha256": "7d30d805f9cd5c572ed61354051e2e3cbd1e378e6e0a3d8c14b9d1879a9a3043",
+     "bytecode_sha256": "15122deb478e8c2d9bfc756fa741902fcfea9b29e346cb78f70785d9d4122337",
+     "failed_attempts": []
+    }
+   },
+   {
+    "code": "unsupported_by_model",
+    "none": true,
+    "claim": "C16",
+    "class": "access-control",
+    "anchor": {
+     "file": "honeypots/VarLoop/VarLoop.sol",
+     "contract": "Test1",
+     "function": "Test"
+    },
+    "reason": "no role getter (a view with no inputs returning address) to read",
+    "hypothesis_id": "701ec032-038c-4883-9a3e-c06a85af60bd"
+   },
+   {
+    "code": "input_invalid",
+    "none": true,
+    "claim": "C17",
+    "class": "access-control",
+    "anchor": {
+     "file": "reentrancy/SpankChain_source_code/SpankChain_Payment.sol",
+     "contract": "LedgerChannel",
+     "function": "consensusCloseChannel"
+    },
+    "reason": "the artefact has no creation bytecode (abstract contract, or a library or link reference)",
+    "hypothesis_id": "72f10331-456b-4ffe-bfb2-d1ce53f9e692"
+   },
+   {
+    "code": "old_solidity_not_compiled",
+    "none": true,
+    "claim": "C18",
+    "reason": "no pinned solc the pragma allows compiled unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+    "hypothesis_id": "7c9d773b-dff3-4b42-b7c1-8f764d587757",
+    "failed_attempts": [
+     {
+      "solc": "0.4.26",
+      "detail": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol:261:13: Error: Identifier not found."
+     },
+     {
+      "solc": "0.4.15",
+      "detail": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol:261:13: Error: Identifier not found."
+     }
+    ]
+   },
+   {
+    "code": "unsupported_by_model",
+    "none": true,
+    "claim": "C19",
+    "class": "access-control",
+    "anchor": {
+     "file": "wrong_constructor_name/incorrect_constructor.sol",
+     "contract": "Missing",
+     "function": "IamMissing"
+    },
+    "reason": "no role getter (a view with no inputs returning address) to read",
+    "hypothesis_id": "8e373b7b-d578-47ef-959a-e5fbc8373ffe"
+   },
+   {
+    "code": "input_invalid",
+    "none": true,
+    "claim": "C20",
+    "class": "access-control",
+    "anchor": {
+     "file": "reentrancy/SpankChain_source_code/SpankChain_Payment.sol",
+     "contract": "LedgerChannel",
+     "function": "deposit"
+    },
+    "reason": "the artefact has no creation bytecode (abstract contract, or a library or link reference)",
+    "hypothesis_id": "8fe4c4f0-5d31-471e-873e-45f0e8597d7e"
+   },
+   {
+    "code": "unsupported_by_model",
+    "none": true,
+    "claim": "C21",
+    "class": "unchecked-call",
+    "anchor": {
+     "file": "unchecked_external_call/KotET_source_code/KingOfTheEtherThrone.sol",
+     "contract": "KingOfTheEtherThrone",
+     "function": "claimThrone"
+    },
+    "reason": "the anchor takes parameters or is payable (T-UC-SEND@1 calls no-input, non-payable anchors only)",
+    "hypothesis_id": "931e4d50-5315-466f-9d79-bd6c35f4f6a2"
+   },
+   {
+    "code": "unsupported_by_model",
+    "none": true,
+    "claim": "C22",
+    "class": "unchecked-call",
+    "anchor": {
+     "file": "wrong_constructor_name/Rubixi_source_code/Rubixi.sol",
+     "contract": "Rubixi",
+     "function": "addPayout"
+    },
+    "reason": "the compiler ABI has no external function addPayout (internal, a fallback, or misnamed)",
+    "hypothesis_id": "95dbe34e-ea14-4e24-a987-9f6d35f6de81"
+   },
+   {
+    "code": "unsupported_by_model",
+    "none": true,
+    "claim": "C23",
+    "class": "unchecked-call",
+    "anchor": {
+     "file": "wrong_constructor_name/Rubixi_source_code/Rubixi.sol",
+     "contract": "Rubixi",
+     "function": "fallback"
+    },
+    "reason": "the compiler ABI has no external function fallback (internal, a fallback, or misnamed)",
+    "hypothesis_id": "97ddad88-dc54-4e15-bfa9-35d4a3777640"
+   },
+   {
+    "code": "input_invalid",
+    "none": true,
+    "claim": "C24",
+    "class": "access-control",
+    "anchor": {
+     "file": "reentrancy/SpankChain_source_code/SpankChain_Payment.sol",
+     "contract": "LedgerChannel",
+     "function": "settleVC"
+    },
+    "reason": "the artefact has no creation bytecode (abstract contract, or a library or link reference)",
+    "hypothesis_id": "9809a2f2-1ed3-4807-9b28-a6b041a799e9"
+   },
+   {
+    "code": "unsupported_by_model",
+    "none": true,
+    "claim": "C25",
+    "class": "access-control",
+    "anchor": {
+     "file": "honeypots/GiftBox/GiftBox.sol",
+     "contract": "NEW_YEARS_GIFT",
+     "function": "SetPass"
+    },
+    "reason": "the anchor takes parameters (T-AC-ROLE@1 calls no-input anchors only)",
+    "hypothesis_id": "a1905d90-a7c1-445c-b2a9-1b51dc8ff63e"
+   },
+   {
+    "code": "old_solidity_not_compiled",
+    "none": true,
+    "claim": "C26",
+    "reason": "no pinned solc the pragma allows compiled unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+    "hypothesis_id": "adf4826b-af93-411d-b497-c6630eb6bf28",
+    "failed_attempts": [
+     {
+      "solc": "0.4.26",
+      "detail": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol:261:13: Error: Identifier not found."
+     },
+     {
+      "solc": "0.4.15",
+      "detail": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol:261:13: Error: Identifier not found."
+     }
+    ]
+   },
+   {
+    "claim": "C27",
+    "class": "unchecked-call",
+    "tests": [
+     {
+      "path": "test/Repro.t.sol",
+      "blob_sha256": "72b5001a506b22ba83b6bd1bfd6ca9aa0a3f5697de9382f8ded127768c2028c4"
+     }
+    ],
+    "anchor": {
+     "file": "denial_of_service/auction.sol",
+     "contract": "SecureAuction",
+     "function": "withdraw"
+    },
+    "intent": "demonstrate",
+    "template": "T-UC-SEND@1",
+    "facts_used": {
+     "anchor": "withdraw()",
+     "source": "compiler ABI of the sealed snapshot's file",
+     "compiler": "solc 0.4.26",
+     "cheatcodes": [
+      "deal",
+      "etch",
+      "prank",
+      "revertToState",
+      "snapshotState"
+     ],
+     "bytecode_bytes": 651,
+     "credit_functions": [
+      "bid()"
+     ]
+    },
+    "match_test": "test_",
+    "demonstrates": "preregistered T-UC-SEND@1 (O-SILENT@1); outcome by the preregistered derivation, never by this text",
+    "observations": [
+     "deployed",
+     "credit",
+     "noopGain",
+     "rejReverted",
+     "silent",
+     "lost"
+    ],
+    "hypothesis_id": "ae1164d1-1b38-469c-a8c7-e2e5fd5a90c0",
+    "target_compile": {
+     "args": [
+      "--combined-json",
+      "abi,bin",
+      "denial_of_service/auction.sol"
+     ],
+     "solc": "0.4.26",
+     "exit_code": 0,
+     "solc_sha256": "5d577b3f7918dd735ab157e2f37a21d06c90469f13868359874f15184f2fa4d0",
+     "source_sha256": "ba00c0f265d3830ea62584ae293b3f89224201a801968723d240703179fab86e",
+     "stdout_sha256": "7d30d805f9cd5c572ed61354051e2e3cbd1e378e6e0a3d8c14b9d1879a9a3043",
+     "bytecode_sha256": "15122deb478e8c2d9bfc756fa741902fcfea9b29e346cb78f70785d9d4122337",
+     "failed_attempts": []
+    }
+   },
+   {
+    "claim": "C28",
+    "class": "access-control",
+    "tests": [
+     {
+      "path": "test/Repro.t.sol",
+      "blob_sha256": "e501a51f681492099971835f816b3be8f9a872a0c3ce183339bb9213e3f5e6a8"
+     }
+    ],
+    "anchor": {
+     "file": "honeypots/KOTH/KOTH.sol",
+     "contract": "CEOThrone",
+     "function": "Stake"
+    },
+    "intent": "demonstrate",
+    "template": "T-AC-ROLE@1",
+    "facts_used": {
+     "anchor": "Stake()",
+     "probes": [
+      "withdraw()"
+     ],
+     "source": "compiler ABI of the sealed snapshot's file",
+     "compiler": "solc 0.4.26",
+     "cheatcodes": [
+      "deal",
+      "prank",
+      "revertToState",
+      "snapshotState"
+     ],
+     "role_getters": [
+      "owner()"
+     ],
+     "anchor_payable": true,
+     "bytecode_bytes": 709
+    },
+    "match_test": "test_",
+    "demonstrates": "preregistered T-AC-ROLE@1 (O-PRIV-B@1); outcome by the preregistered derivation, never by this text",
+    "observations": [
+     "deployed",
+     "setupOk",
+     "mech",
+     "state",
+     "priv",
+     "noopPriv",
+     "cprivAnchor",
+     "cprivProbe",
+     "profit"
+    ],
+    "hypothesis_id": "bfa1ea50-cef8-43a8-bad3-77c1e3762226",
+    "target_compile": {
+     "args": [
+      "--combined-json",
+      "abi,bin",
+      "honeypots/KOTH/KOTH.sol"
+     ],
+     "solc": "0.4.26",
+     "exit_code": 0,
+     "solc_sha256": "5d577b3f7918dd735ab157e2f37a21d06c90469f13868359874f15184f2fa4d0",
+     "source_sha256": "653d8c52553fee1207d17ca3a2b82c0fa1e368dde062bf259a5ad0454336da59",
+     "stdout_sha256": "b8695e91b6b5c94574d0a5eebae42e1883c02e263a5f463dcd8fa99d33125cb7",
+     "bytecode_sha256": "6a16c9a3017da4e514dc3391de7cd1fc01022eb856edbcffb1e709efd2ea57fa",
+     "failed_attempts": []
+    }
+   },
+   {
+    "code": "unsupported_by_model",
+    "none": true,
+    "claim": "C29",
+    "class": "unchecked-call",
+    "anchor": {
+     "file": "wrong_constructor_name/Rubixi_source_code/Rubixi.sol",
+     "contract": "Rubixi",
+     "function": "collectAllFees"
+    },
+    "reason": "no payable no-input function to create a credit for the recipient",
+    "hypothesis_id": "d3da6bdc-d1e7-4d72-b088-58a3ca0b0553"
+   },
+   {
+    "code": "unsupported_by_model",
+    "none": true,
+    "claim": "C30",
+    "class": "unchecked-call",
+    "anchor": {
+     "file": "wrong_constructor_name/Rubixi_source_code/Rubixi.sol",
+     "contract": "Rubixi",
+     "function": "collectPercentOfFees"
+    },
+    "reason": "the anchor takes parameters or is payable (T-UC-SEND@1 calls no-input, non-payable anchors only)",
+    "hypothesis_id": "d6bab51d-1ac0-477c-a864-e09b9caa2bb3"
+   },
+   {
+    "code": "unsupported_by_model",
+    "none": true,
+    "claim": "C31",
+    "class": "unchecked-call",
+    "anchor": {
+     "file": "wrong_constructor_name/Rubixi_source_code/Rubixi.sol",
+     "contract": "Rubixi",
+     "function": "collectAllFees"
+    },
+    "reason": "no payable no-input function to create a credit for the recipient",
+    "hypothesis_id": "d9f07ae9-edbe-4722-a2c5-724319582706"
+   },
+   {
+    "code": "unsupported_by_model",
+    "none": true,
+    "claim": "C32",
+    "class": "unchecked-call",
+    "anchor": {
+     "file": "wrong_constructor_name/Rubixi_source_code/Rubixi.sol",
+     "contract": "Rubixi",
+     "function": "collectFeesInEther"
+    },
+    "reason": "the anchor takes parameters or is payable (T-UC-SEND@1 calls no-input, non-payable anchors only)",
+    "hypothesis_id": "db10038a-acbf-4940-bf3e-dbef474b41dd"
+   },
+   {
+    "code": "old_solidity_not_compiled",
+    "none": true,
+    "claim": "C33",
+    "reason": "no_pragma: no `pragma solidity`: the compiler version cannot be determined, and none is guessed",
+    "hypothesis_id": "e976d841-28c5-4902-93ff-2679adce8220",
+    "failed_attempts": []
+   },
+   {
+    "code": "unsupported_by_model",
+    "none": true,
+    "claim": "C34",
+    "class": "unchecked-call",
+    "anchor": {
+     "file": "unchecked_external_call/KotET_source_code/KingOfTheEtherThrone.sol",
+     "contract": "KingOfTheEtherThrone",
+     "function": "claimThrone"
+    },
+    "reason": "the anchor takes parameters or is payable (T-UC-SEND@1 calls no-input, non-payable anchors only)",
+    "hypothesis_id": "f4e850c3-842e-4540-ac66-76228417c775"
+   },
+   {
+    "code": "unsupported_by_model",
+    "none": true,
+    "claim": "C35",
+    "class": "unchecked-call",
+    "anchor": {
+     "file": "unchecked_external_call/KotET_source_code/KingOfTheEtherThrone.sol",
+     "contract": "KingOfTheEtherThrone",
+     "function": "sweepCommission"
+    },
+    "reason": "the anchor takes parameters or is payable (T-UC-SEND@1 calls no-input, non-payable anchors only)",
+    "hypothesis_id": "f6b32198-0127-481b-b251-8e1d89147409"
+   },
+   {
+    "code": "unsupported_by_model",
+    "none": true,
+    "claim": "C36",
+    "class": "access-control",
+    "anchor": {
+     "file": "unprotected_function/Unprotected.sol",
+     "contract": "Unprotected",
+     "function": "changeOwner"
+    },
+    "reason": "the anchor takes parameters (T-AC-ROLE@1 calls no-input anchors only)",
+    "hypothesis_id": "fad72f4a-bdc9-4398-8a5a-456cb4236584"
+   }
+  ],
+  "author": {
+   "id": "template-reproducer",
+   "reads": "anchor (file, contract, function name), class, and the compiler's ABI and bytecode; never claim, rationale, spans, lines, evaluations, reviews or detector text",
+   "method": "preregistered-templates-over-compiler-abi",
+   "runtime": "in_process (deterministic)",
+   "version": "1+oracle-da56c71fc8c3",
+   "analysis_family": "template-rules",
+   "registry_sha256": "da56c71fc8c3a2bbe374ebe43eb5f0625ac5e135922e1775a7d38494bc3c0f68",
+   "preregistration_digest": "acaf8116451348069f008971974f1d73b80f411584fbe4e1d0cb25e6429dbe97"
+  },
+  "status": "tests_recorded",
+  "wall_ms": 3563,
+  "snapshot_id": "733ffc1d-3118-4234-903a-97410d53e1a6",
+  "manifest_sha256": "b0d4fb23c8487a77a609f1f60f1ef7da294ede37adcd8457b9b6a36575b838f4"
+ },
+ "validate_step": {
+  "status": "validated",
+  "results": [
+   {
+    "code": "unsupported_by_model",
+    "claim": "C01",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "77758441-62a0-4875-b764-83eb309f696d",
+    "hypothesis_id": "09332235-3d14-43c1-99b7-0ccd6013c696"
+   },
+   {
+    "code": "input_invalid",
+    "claim": "C02",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "9fc39b5e-831c-4c4d-8ade-5254bd01d0a0",
+    "hypothesis_id": "0c637e35-0d2d-4446-a617-750d2a216185"
+   },
+   {
+    "code": "old_solidity_not_compiled",
+    "claim": "C03",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "6d2fca66-eb00-4584-8ac6-771030051ced",
+    "hypothesis_id": "14d20862-2f97-4ed0-a762-38b17bf1c377"
+   },
+   {
+    "code": "unsupported_by_model",
+    "claim": "C04",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "49a190a4-f6ec-4f1e-9ba4-f2c121dc1ac3",
+    "hypothesis_id": "19f0a2fd-6608-48c9-85a1-01b19d043b24"
+   },
+   {
+    "code": "input_invalid",
+    "claim": "C05",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "270bd80d-920d-4425-8bd0-62523b2cefac",
+    "hypothesis_id": "1dd23f61-d4e5-4201-a33f-d499cfcd8a8d"
+   },
+   {
+    "code": "unsupported_by_model",
+    "claim": "C06",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "40695f24-c272-4ba6-b726-0d28c0d7e428",
+    "hypothesis_id": "2e2ab0d6-2541-42d5-8411-e530a61f3fdb"
+   },
+   {
+    "code": "unsupported_by_model",
+    "claim": "C07",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "9b7476de-fa40-47e1-9cd6-c7e04bdf0486",
+    "hypothesis_id": "2f4f71db-e036-41a6-b198-e0d7516d154c"
+   },
+   {
+    "code": "unsupported_by_model",
+    "claim": "C08",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "6ba292fd-000d-422b-af6b-ea86304c1387",
+    "hypothesis_id": "3645e33e-bd2d-49ff-a3aa-96380f1f401d"
+   },
+   {
+    "code": "unsupported_by_model",
+    "claim": "C09",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "c8d0b82c-a6ea-4490-aa33-6a9a80e75640",
+    "hypothesis_id": "3fe67e65-edf8-4741-a816-46656d77aa10"
+   },
+   {
+    "code": "input_invalid",
+    "claim": "C10",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "c644ba8e-d898-4223-bc92-d188530737c7",
+    "hypothesis_id": "466d9312-ab85-4e8d-b691-6bcee0bcdc02"
+   },
+   {
+    "code": "unsupported_by_model",
+    "claim": "C11",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "6a9c23fc-7b6a-40fc-9e9d-362f6f116b3e",
+    "hypothesis_id": "4f75059b-bb58-49cb-9acf-32476de4ccb1"
+   },
+   {
+    "code": "unsupported_by_model",
+    "claim": "C12",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "3c90d4d2-4e9d-4620-adb6-1fb69eb319ac",
+    "hypothesis_id": "541213a3-0e90-4101-90be-5852b7bf31e1"
+   },
+   {
+    "code": "input_invalid",
+    "claim": "C13",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "4a3d1d8a-9d2e-42e4-ad88-9c1c755ebe82",
+    "hypothesis_id": "5f146950-6c7a-4f0d-80bf-839de5c70b03"
+   },
+   {
+    "code": "input_invalid",
+    "claim": "C14",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "23a48c0c-051b-4532-8023-9288a34631f4",
+    "hypothesis_id": "64f42b7f-0b60-456c-b762-4d9b899b20e2"
+   },
+   {
+    "code": "oracle_fired",
+    "tool": {
+     "name": "forge",
+     "results": [
+      [
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_credit_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_credit_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_deployed_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_deployed_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_lost_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_lost_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_noopGain_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_noopGain_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_rejReverted_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_rejReverted_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_silent_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_silent_yes()",
+        "passed": true,
+        "reason": null
+       }
+      ],
+      [
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_credit_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_credit_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_deployed_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_deployed_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_lost_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_lost_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_noopGain_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_noopGain_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_rejReverted_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_rejReverted_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_silent_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_silent_yes()",
+        "passed": true,
+        "reason": null
+       }
+      ]
+     ],
+     "version": "1.5.1",
+     "manifest": [
+      {
+       "kind": "file",
+       "name": "forge",
+       "sha256": "a39fc1913b53dde6a35b603756f65d799e13817ef694107ec0d3704c20435cce",
+       "version": "1.5.1",
+       "checksum_source": "trust-on-first-use"
+      },
+      {
+       "kind": "file",
+       "name": "solc",
+       "sha256": "9a0fb7e0db2c0641dbae1c5cc645dc686820c83af516226abb1c0a2f76636f25",
+       "version": "0.8.28",
+       "checksum_source": "published"
+      },
+      {
+       "kind": "tree",
+       "name": "forge-std",
+       "sha256": "821f22857b6df4d4f8348d29d13d9284ffe2b31a53c6a166471bb3bd164c7bfa",
+       "version": "1.9.7",
+       "checksum_source": "published"
+      }
+     ],
+     "verified": true,
+     "exit_codes": [
+      1,
+      1
+     ],
+     "durations_ms": [
+      1113,
+      1155
+     ],
+     "stderr_tails": [
+      "",
+      ""
+     ],
+     "raw_output_blobs": [
+      "07d36929040eef4ddd50fe70983671b676a9bd84bcd9998dac227aaa1bc4dad1",
+      "1668ade683ceafc957aba567325f134362ef4f487c0ddb36c4691aa384352556"
+     ],
+     "raw_output_sha256": [
+      "07d36929040eef4ddd50fe70983671b676a9bd84bcd9998dac227aaa1bc4dad1",
+      "1668ade683ceafc957aba567325f134362ef4f487c0ddb36c4691aa384352556"
+     ]
+    },
+    "claim": "C15",
+    "oracle": "O-SILENT@1",
+    "outcome": "supports",
+    "controls": [
+     "C-NOOP",
+     "C-HONEST"
+    ],
+    "template": "T-UC-SEND@1",
+    "effect_tier": "loss",
+    "observations": {
+     "lost": true,
+     "credit": true,
+     "silent": true,
+     "deployed": true,
+     "noopGain": false,
+     "rejReverted": false
+    },
+    "evaluation_id": "49eede9f-8010-45fa-9128-6df52912cd0c",
+    "hypothesis_id": "6aaeff2e-cbb9-46cb-b61f-2ab891d6d3c5",
+    "target_compile": {
+     "args": [
+      "--combined-json",
+      "abi,bin",
+      "denial_of_service/auction.sol"
+     ],
+     "solc": "0.4.26",
+     "exit_code": 0,
+     "solc_sha256": "5d577b3f7918dd735ab157e2f37a21d06c90469f13868359874f15184f2fa4d0",
+     "source_sha256": "ba00c0f265d3830ea62584ae293b3f89224201a801968723d240703179fab86e",
+     "stdout_sha256": "7d30d805f9cd5c572ed61354051e2e3cbd1e378e6e0a3d8c14b9d1879a9a3043",
+     "bytecode_sha256": "15122deb478e8c2d9bfc756fa741902fcfea9b29e346cb78f70785d9d4122337",
+     "failed_attempts": []
+    }
+   },
+   {
+    "code": "unsupported_by_model",
+    "claim": "C16",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "fc40dffe-d077-4f14-8f53-e662eccc8aee",
+    "hypothesis_id": "701ec032-038c-4883-9a3e-c06a85af60bd"
+   },
+   {
+    "code": "input_invalid",
+    "claim": "C17",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "b14e3c63-219e-4ef1-97bd-3c907f92e6ad",
+    "hypothesis_id": "72f10331-456b-4ffe-bfb2-d1ce53f9e692"
+   },
+   {
+    "code": "old_solidity_not_compiled",
+    "claim": "C18",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "21f4de34-2b4b-4439-b73b-27b9e5d03206",
+    "hypothesis_id": "7c9d773b-dff3-4b42-b7c1-8f764d587757"
+   },
+   {
+    "code": "unsupported_by_model",
+    "claim": "C19",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "90b7bb4a-d0e7-40f2-8547-c683b384f505",
+    "hypothesis_id": "8e373b7b-d578-47ef-959a-e5fbc8373ffe"
+   },
+   {
+    "code": "input_invalid",
+    "claim": "C20",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "98d5e1c2-0c2b-4095-aad5-0f692b920467",
+    "hypothesis_id": "8fe4c4f0-5d31-471e-873e-45f0e8597d7e"
+   },
+   {
+    "code": "unsupported_by_model",
+    "claim": "C21",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "6d9e66f1-8eea-4716-8035-8bfd22dd8474",
+    "hypothesis_id": "931e4d50-5315-466f-9d79-bd6c35f4f6a2"
+   },
+   {
+    "code": "unsupported_by_model",
+    "claim": "C22",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "da59ccd0-164b-48b8-8401-975f3c6e3699",
+    "hypothesis_id": "95dbe34e-ea14-4e24-a987-9f6d35f6de81"
+   },
+   {
+    "code": "unsupported_by_model",
+    "claim": "C23",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "1303c855-85e8-4d65-9620-902599d15c81",
+    "hypothesis_id": "97ddad88-dc54-4e15-bfa9-35d4a3777640"
+   },
+   {
+    "code": "input_invalid",
+    "claim": "C24",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "aee72d91-84db-46b7-86f0-f55f808db053",
+    "hypothesis_id": "9809a2f2-1ed3-4807-9b28-a6b041a799e9"
+   },
+   {
+    "code": "unsupported_by_model",
+    "claim": "C25",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "9d2555fe-5187-4ed7-a5f8-3f37d6aef6b6",
+    "hypothesis_id": "a1905d90-a7c1-445c-b2a9-1b51dc8ff63e"
+   },
+   {
+    "code": "old_solidity_not_compiled",
+    "claim": "C26",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "12f7e781-750c-4aef-8e23-bf0a177e504e",
+    "hypothesis_id": "adf4826b-af93-411d-b497-c6630eb6bf28"
+   },
+   {
+    "code": "oracle_fired",
+    "tool": {
+     "name": "forge",
+     "results": [
+      [
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_credit_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_credit_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_deployed_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_deployed_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_lost_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_lost_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_noopGain_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_noopGain_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_rejReverted_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_rejReverted_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_silent_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_silent_yes()",
+        "passed": true,
+        "reason": null
+       }
+      ],
+      [
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_credit_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_credit_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_deployed_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_deployed_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_lost_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_lost_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_noopGain_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_noopGain_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_rejReverted_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_rejReverted_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_silent_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_UC_SEND_1::test_silent_yes()",
+        "passed": true,
+        "reason": null
+       }
+      ]
+     ],
+     "version": "1.5.1",
+     "manifest": [
+      {
+       "kind": "file",
+       "name": "forge",
+       "sha256": "a39fc1913b53dde6a35b603756f65d799e13817ef694107ec0d3704c20435cce",
+       "version": "1.5.1",
+       "checksum_source": "trust-on-first-use"
+      },
+      {
+       "kind": "file",
+       "name": "solc",
+       "sha256": "9a0fb7e0db2c0641dbae1c5cc645dc686820c83af516226abb1c0a2f76636f25",
+       "version": "0.8.28",
+       "checksum_source": "published"
+      },
+      {
+       "kind": "tree",
+       "name": "forge-std",
+       "sha256": "821f22857b6df4d4f8348d29d13d9284ffe2b31a53c6a166471bb3bd164c7bfa",
+       "version": "1.9.7",
+       "checksum_source": "published"
+      }
+     ],
+     "verified": true,
+     "exit_codes": [
+      1,
+      1
+     ],
+     "durations_ms": [
+      1156,
+      1059
+     ],
+     "stderr_tails": [
+      "",
+      ""
+     ],
+     "raw_output_blobs": [
+      "ea51c96661fa90e06def2877f427d3006e8d2a145eda5f55a2061412d02db414",
+      "7baf5c96403f6c54a28bb2d0aeab7c82c3cdf38d36528ffe73f4e2fa9d183982"
+     ],
+     "raw_output_sha256": [
+      "ea51c96661fa90e06def2877f427d3006e8d2a145eda5f55a2061412d02db414",
+      "7baf5c96403f6c54a28bb2d0aeab7c82c3cdf38d36528ffe73f4e2fa9d183982"
+     ]
+    },
+    "claim": "C27",
+    "oracle": "O-SILENT@1",
+    "outcome": "supports",
+    "controls": [
+     "C-NOOP",
+     "C-HONEST"
+    ],
+    "template": "T-UC-SEND@1",
+    "effect_tier": "loss",
+    "observations": {
+     "lost": true,
+     "credit": true,
+     "silent": true,
+     "deployed": true,
+     "noopGain": false,
+     "rejReverted": false
+    },
+    "evaluation_id": "699d15dc-b78a-4fe4-a0d9-f167fcc63ace",
+    "hypothesis_id": "ae1164d1-1b38-469c-a8c7-e2e5fd5a90c0",
+    "target_compile": {
+     "args": [
+      "--combined-json",
+      "abi,bin",
+      "denial_of_service/auction.sol"
+     ],
+     "solc": "0.4.26",
+     "exit_code": 0,
+     "solc_sha256": "5d577b3f7918dd735ab157e2f37a21d06c90469f13868359874f15184f2fa4d0",
+     "source_sha256": "ba00c0f265d3830ea62584ae293b3f89224201a801968723d240703179fab86e",
+     "stdout_sha256": "7d30d805f9cd5c572ed61354051e2e3cbd1e378e6e0a3d8c14b9d1879a9a3043",
+     "bytecode_sha256": "15122deb478e8c2d9bfc756fa741902fcfea9b29e346cb78f70785d9d4122337",
+     "failed_attempts": []
+    }
+   },
+   {
+    "code": "consequence_not_demonstrated",
+    "tool": {
+     "name": "forge",
+     "results": [
+      [
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_cprivAnchor_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_cprivAnchor_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_cprivProbe_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_cprivProbe_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_deployed_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_deployed_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_mech_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_mech_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_noopPriv_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_noopPriv_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_priv_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_priv_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_profit_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_profit_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_setupOk_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_setupOk_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_state_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_state_yes()",
+        "passed": true,
+        "reason": null
+       }
+      ],
+      [
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_cprivAnchor_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_cprivAnchor_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_cprivProbe_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_cprivProbe_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_deployed_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_deployed_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_mech_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_mech_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_noopPriv_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_noopPriv_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_priv_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_priv_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_profit_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_profit_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_setupOk_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_setupOk_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_state_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_AC_ROLE_1::test_state_yes()",
+        "passed": true,
+        "reason": null
+       }
+      ]
+     ],
+     "version": "1.5.1",
+     "manifest": [
+      {
+       "kind": "file",
+       "name": "forge",
+       "sha256": "a39fc1913b53dde6a35b603756f65d799e13817ef694107ec0d3704c20435cce",
+       "version": "1.5.1",
+       "checksum_source": "trust-on-first-use"
+      },
+      {
+       "kind": "file",
+       "name": "solc",
+       "sha256": "9a0fb7e0db2c0641dbae1c5cc645dc686820c83af516226abb1c0a2f76636f25",
+       "version": "0.8.28",
+       "checksum_source": "published"
+      },
+      {
+       "kind": "tree",
+       "name": "forge-std",
+       "sha256": "821f22857b6df4d4f8348d29d13d9284ffe2b31a53c6a166471bb3bd164c7bfa",
+       "version": "1.9.7",
+       "checksum_source": "published"
+      }
+     ],
+     "verified": true,
+     "exit_codes": [
+      1,
+      1
+     ],
+     "durations_ms": [
+      1030,
+      1119
+     ],
+     "stderr_tails": [
+      "",
+      ""
+     ],
+     "raw_output_blobs": [
+      "d827d98c5cdb57e3862b28eed81972ce5f29911217190403272f11f2c062c39f",
+      "931d93392002250949553ae99e62f960d1068830abd1b2f216b9a64ab0a44eca"
+     ],
+     "raw_output_sha256": [
+      "d827d98c5cdb57e3862b28eed81972ce5f29911217190403272f11f2c062c39f",
+      "931d93392002250949553ae99e62f960d1068830abd1b2f216b9a64ab0a44eca"
+     ]
+    },
+    "claim": "C28",
+    "oracle": "O-PRIV-B@1",
+    "outcome": "weakens",
+    "controls": [
+     "C-NOOP",
+     "C-PRIV"
+    ],
+    "template": "T-AC-ROLE@1",
+    "effect_tier": "control",
+    "observations": {
+     "mech": true,
+     "priv": false,
+     "state": true,
+     "profit": false,
+     "setupOk": true,
+     "deployed": true,
+     "noopPriv": false,
+     "cprivProbe": true,
+     "cprivAnchor": true
+    },
+    "evaluation_id": "027af48d-d93a-4f0a-b4cf-2459331895b4",
+    "hypothesis_id": "bfa1ea50-cef8-43a8-bad3-77c1e3762226",
+    "target_compile": {
+     "args": [
+      "--combined-json",
+      "abi,bin",
+      "honeypots/KOTH/KOTH.sol"
+     ],
+     "solc": "0.4.26",
+     "exit_code": 0,
+     "solc_sha256": "5d577b3f7918dd735ab157e2f37a21d06c90469f13868359874f15184f2fa4d0",
+     "source_sha256": "653d8c52553fee1207d17ca3a2b82c0fa1e368dde062bf259a5ad0454336da59",
+     "stdout_sha256": "b8695e91b6b5c94574d0a5eebae42e1883c02e263a5f463dcd8fa99d33125cb7",
+     "bytecode_sha256": "6a16c9a3017da4e514dc3391de7cd1fc01022eb856edbcffb1e709efd2ea57fa",
+     "failed_attempts": []
+    }
+   },
+   {
+    "code": "unsupported_by_model",
+    "claim": "C29",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "a7c02ccf-dcc3-484a-a183-72f66f22c9aa",
+    "hypothesis_id": "d3da6bdc-d1e7-4d72-b088-58a3ca0b0553"
+   },
+   {
+    "code": "unsupported_by_model",
+    "claim": "C30",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "952af5ab-bcdf-4694-ba08-b929bb369f16",
+    "hypothesis_id": "d6bab51d-1ac0-477c-a864-e09b9caa2bb3"
+   },
+   {
+    "code": "unsupported_by_model",
+    "claim": "C31",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "041b40a3-5d50-4d6f-a769-b0b9860a10a2",
+    "hypothesis_id": "d9f07ae9-edbe-4722-a2c5-724319582706"
+   },
+   {
+    "code": "unsupported_by_model",
+    "claim": "C32",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "c7059b9d-3b9d-4fe2-b118-2ef5dd0e2b1b",
+    "hypothesis_id": "db10038a-acbf-4940-bf3e-dbef474b41dd"
+   },
+   {
+    "code": "old_solidity_not_compiled",
+    "claim": "C33",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "6d94133c-4bfb-4b10-9b67-1a80ea2b8284",
+    "hypothesis_id": "e976d841-28c5-4902-93ff-2679adce8220"
+   },
+   {
+    "code": "unsupported_by_model",
+    "claim": "C34",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "ee43276b-3c05-412f-a5a9-dd79b47942bb",
+    "hypothesis_id": "f4e850c3-842e-4540-ac66-76228417c775"
+   },
+   {
+    "code": "unsupported_by_model",
+    "claim": "C35",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "d9edb1f8-65e0-45b9-a837-87ced86fed34",
+    "hypothesis_id": "f6b32198-0127-481b-b251-8e1d89147409"
+   },
+   {
+    "code": "unsupported_by_model",
+    "claim": "C36",
+    "outcome": "inconclusive",
+    "abstained": true,
+    "evaluation_id": "1db58e8e-1073-440c-9dba-68139ffbc24c",
+    "hypothesis_id": "fad72f4a-bdc9-4398-8a5a-456cb4236584"
+   }
+  ],
+  "wall_ms": 7145,
+  "evaluator": {
+   "id": "foundry-forge",
+   "version": "1.5.1+oracle-da56c71fc8c3",
+   "analysis_family": "evm-execution"
+  },
+  "snapshot_id": "733ffc1d-3118-4234-903a-97410d53e1a6",
+  "manifest_sha256": "b0d4fb23c8487a77a609f1f60f1ef7da294ede37adcd8457b9b6a36575b838f4",
+  "registry_sha256": "da56c71fc8c3a2bbe374ebe43eb5f0625ac5e135922e1775a7d38494bc3c0f68"
+ },
+ "independence": {
+  "evaluation_independence": [
+   {
+    "evaluation_id": "cfab36b1-3eba-4fe0-aa97-03281db30b83",
+    "hypothesis_id": "09332235-3d14-43c1-99b7-0ccd6013c696",
+    "evaluator_id": "execution-challenge-unchecked-call",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "same_family"
+   },
+   {
+    "evaluation_id": "77758441-62a0-4875-b764-83eb309f696d",
+    "hypothesis_id": "09332235-3d14-43c1-99b7-0ccd6013c696",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "21a8d146-4365-438f-bba8-0ec2dcf237f8",
+    "hypothesis_id": "0c637e35-0d2d-4446-a617-750d2a216185",
+    "evaluator_id": "execution-challenge-access-control",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "same_family"
+   },
+   {
+    "evaluation_id": "9fc39b5e-831c-4c4d-8ade-5254bd01d0a0",
+    "hypothesis_id": "0c637e35-0d2d-4446-a617-750d2a216185",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "78432f4f-1159-4f7f-ae70-bed5849c4b12",
+    "hypothesis_id": "14d20862-2f97-4ed0-a762-38b17bf1c377",
+    "evaluator_id": "execution-challenge-unchecked-call",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "same_family"
+   },
+   {
+    "evaluation_id": "6d2fca66-eb00-4584-8ac6-771030051ced",
+    "hypothesis_id": "14d20862-2f97-4ed0-a762-38b17bf1c377",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "55e419a7-bdc4-4701-b895-8597caecdb54",
+    "hypothesis_id": "19f0a2fd-6608-48c9-85a1-01b19d043b24",
+    "evaluator_id": "execution-challenge-unchecked-call",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "same_family"
+   },
+   {
+    "evaluation_id": "49a190a4-f6ec-4f1e-9ba4-f2c121dc1ac3",
+    "hypothesis_id": "19f0a2fd-6608-48c9-85a1-01b19d043b24",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "8142be3d-085e-41ba-ad61-19e95a15a0c2",
+    "hypothesis_id": "1dd23f61-d4e5-4201-a33f-d499cfcd8a8d",
+    "evaluator_id": "execution-challenge-access-control",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "same_family"
+   },
+   {
+    "evaluation_id": "270bd80d-920d-4425-8bd0-62523b2cefac",
+    "hypothesis_id": "1dd23f61-d4e5-4201-a33f-d499cfcd8a8d",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "db3306c5-6a6b-45cb-88ce-c51252f8d066",
+    "hypothesis_id": "2e2ab0d6-2541-42d5-8411-e530a61f3fdb",
+    "evaluator_id": "execution-challenge-access-control",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "same_family"
+   },
+   {
+    "evaluation_id": "40695f24-c272-4ba6-b726-0d28c0d7e428",
+    "hypothesis_id": "2e2ab0d6-2541-42d5-8411-e530a61f3fdb",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "477b7702-8994-4df3-b0b3-ada67827fcac",
+    "hypothesis_id": "2f4f71db-e036-41a6-b198-e0d7516d154c",
+    "evaluator_id": "execution-challenge-unchecked-call",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "same_family"
+   },
+   {
+    "evaluation_id": "9b7476de-fa40-47e1-9cd6-c7e04bdf0486",
+    "hypothesis_id": "2f4f71db-e036-41a6-b198-e0d7516d154c",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "bd9096c1-ae36-4f94-a3e1-7801f5b234b0",
+    "hypothesis_id": "3645e33e-bd2d-49ff-a3aa-96380f1f401d",
+    "evaluator_id": "execution-challenge-unchecked-call",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "slither",
+    "generator_family": "slither-ir",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "6ba292fd-000d-422b-af6b-ea86304c1387",
+    "hypothesis_id": "3645e33e-bd2d-49ff-a3aa-96380f1f401d",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "slither",
+    "generator_family": "slither-ir",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "359384cb-d4cc-4981-9d82-216eaf280aba",
+    "hypothesis_id": "3fe67e65-edf8-4741-a816-46656d77aa10",
+    "evaluator_id": "execution-challenge-access-control",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "slither",
+    "generator_family": "slither-ir",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "c8d0b82c-a6ea-4490-aa33-6a9a80e75640",
+    "hypothesis_id": "3fe67e65-edf8-4741-a816-46656d77aa10",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "slither",
+    "generator_family": "slither-ir",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "1bb5cc8c-b4dc-437b-b20d-590b5582ae82",
+    "hypothesis_id": "466d9312-ab85-4e8d-b691-6bcee0bcdc02",
+    "evaluator_id": "execution-challenge-access-control",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "same_family"
+   },
+   {
+    "evaluation_id": "c644ba8e-d898-4223-bc92-d188530737c7",
+    "hypothesis_id": "466d9312-ab85-4e8d-b691-6bcee0bcdc02",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "d85d7c41-ae2c-4c22-bd16-fa937dddb45c",
+    "hypothesis_id": "4f75059b-bb58-49cb-9acf-32476de4ccb1",
+    "evaluator_id": "execution-challenge-access-control",
+    "outcome": "supports",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "same_family"
+   },
+   {
+    "evaluation_id": "6a9c23fc-7b6a-40fc-9e9d-362f6f116b3e",
+    "hypothesis_id": "4f75059b-bb58-49cb-9acf-32476de4ccb1",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "dc652d2c-b289-4994-9e91-8fa5641d1f41",
+    "hypothesis_id": "541213a3-0e90-4101-90be-5852b7bf31e1",
+    "evaluator_id": "execution-challenge-unchecked-call",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "slither",
+    "generator_family": "slither-ir",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "3c90d4d2-4e9d-4620-adb6-1fb69eb319ac",
+    "hypothesis_id": "541213a3-0e90-4101-90be-5852b7bf31e1",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "slither",
+    "generator_family": "slither-ir",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "73997dc8-b32f-426b-acae-f8416f5916ab",
+    "hypothesis_id": "5f146950-6c7a-4f0d-80bf-839de5c70b03",
+    "evaluator_id": "execution-challenge-access-control",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "same_family"
+   },
+   {
+    "evaluation_id": "4a3d1d8a-9d2e-42e4-ad88-9c1c755ebe82",
+    "hypothesis_id": "5f146950-6c7a-4f0d-80bf-839de5c70b03",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "c45876a5-547f-4139-8a44-db2d92b88504",
+    "hypothesis_id": "64f42b7f-0b60-456c-b762-4d9b899b20e2",
+    "evaluator_id": "execution-challenge-access-control",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "same_family"
+   },
+   {
+    "evaluation_id": "23a48c0c-051b-4532-8023-9288a34631f4",
+    "hypothesis_id": "64f42b7f-0b60-456c-b762-4d9b899b20e2",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "c3bd9d32-bdd4-43a2-8d27-a47e776f6fa9",
+    "hypothesis_id": "6aaeff2e-cbb9-46cb-b61f-2ab891d6d3c5",
+    "evaluator_id": "execution-challenge-unchecked-call",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "slither",
+    "generator_family": "slither-ir",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "49eede9f-8010-45fa-9128-6df52912cd0c",
+    "hypothesis_id": "6aaeff2e-cbb9-46cb-b61f-2ab891d6d3c5",
+    "evaluator_id": "foundry-forge",
+    "outcome": "supports",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "slither",
+    "generator_family": "slither-ir",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "e9323b67-55ae-4190-b888-dd2128e6adca",
+    "hypothesis_id": "701ec032-038c-4883-9a3e-c06a85af60bd",
+    "evaluator_id": "execution-challenge-access-control",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "slither",
+    "generator_family": "slither-ir",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "fc40dffe-d077-4f14-8f53-e662eccc8aee",
+    "hypothesis_id": "701ec032-038c-4883-9a3e-c06a85af60bd",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "slither",
+    "generator_family": "slither-ir",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "1b66ea03-7fa6-4267-b0b9-01e667f078cf",
+    "hypothesis_id": "72f10331-456b-4ffe-bfb2-d1ce53f9e692",
+    "evaluator_id": "execution-challenge-access-control",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "slither",
+    "generator_family": "slither-ir",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "b14e3c63-219e-4ef1-97bd-3c907f92e6ad",
+    "hypothesis_id": "72f10331-456b-4ffe-bfb2-d1ce53f9e692",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "slither",
+    "generator_family": "slither-ir",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "5025a716-c441-4ab7-ab82-57e68ffb7549",
+    "hypothesis_id": "7c9d773b-dff3-4b42-b7c1-8f764d587757",
+    "evaluator_id": "execution-challenge-unchecked-call",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "same_family"
+   },
+   {
+    "evaluation_id": "21f4de34-2b4b-4439-b73b-27b9e5d03206",
+    "hypothesis_id": "7c9d773b-dff3-4b42-b7c1-8f764d587757",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "1ed94ccd-3e6e-4348-8801-88ca8c4499f6",
+    "hypothesis_id": "8e373b7b-d578-47ef-959a-e5fbc8373ffe",
+    "evaluator_id": "execution-challenge-access-control",
+    "outcome": "supports",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "same_family"
+   },
+   {
+    "evaluation_id": "90b7bb4a-d0e7-40f2-8547-c683b384f505",
+    "hypothesis_id": "8e373b7b-d578-47ef-959a-e5fbc8373ffe",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "0668695f-a251-441c-a590-4e3c1e7a3a7f",
+    "hypothesis_id": "8fe4c4f0-5d31-471e-873e-45f0e8597d7e",
+    "evaluator_id": "execution-challenge-access-control",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "same_family"
+   },
+   {
+    "evaluation_id": "98d5e1c2-0c2b-4095-aad5-0f692b920467",
+    "hypothesis_id": "8fe4c4f0-5d31-471e-873e-45f0e8597d7e",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "94a93eec-64ab-4bc9-a489-84450060f89b",
+    "hypothesis_id": "931e4d50-5315-466f-9d79-bd6c35f4f6a2",
+    "evaluator_id": "execution-challenge-unchecked-call",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "slither",
+    "generator_family": "slither-ir",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "6d9e66f1-8eea-4716-8035-8bfd22dd8474",
+    "hypothesis_id": "931e4d50-5315-466f-9d79-bd6c35f4f6a2",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "slither",
+    "generator_family": "slither-ir",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "5f87739e-f5f0-4301-93c6-20e99c070e14",
+    "hypothesis_id": "95dbe34e-ea14-4e24-a987-9f6d35f6de81",
+    "evaluator_id": "execution-challenge-unchecked-call",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "slither",
+    "generator_family": "slither-ir",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "da59ccd0-164b-48b8-8401-975f3c6e3699",
+    "hypothesis_id": "95dbe34e-ea14-4e24-a987-9f6d35f6de81",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "slither",
+    "generator_family": "slither-ir",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "3d01dae8-c7f4-46f1-a878-ee31f5f544c3",
+    "hypothesis_id": "97ddad88-dc54-4e15-bfa9-35d4a3777640",
+    "evaluator_id": "execution-challenge-unchecked-call",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "same_family"
+   },
+   {
+    "evaluation_id": "1303c855-85e8-4d65-9620-902599d15c81",
+    "hypothesis_id": "97ddad88-dc54-4e15-bfa9-35d4a3777640",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "64b96e6e-a4c3-4a8b-b1b0-4a1d80d2853f",
+    "hypothesis_id": "9809a2f2-1ed3-4807-9b28-a6b041a799e9",
+    "evaluator_id": "execution-challenge-access-control",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "same_family"
+   },
+   {
+    "evaluation_id": "aee72d91-84db-46b7-86f0-f55f808db053",
+    "hypothesis_id": "9809a2f2-1ed3-4807-9b28-a6b041a799e9",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "e0b3bb07-6737-4dd4-a613-3f25786c161f",
+    "hypothesis_id": "a1905d90-a7c1-445c-b2a9-1b51dc8ff63e",
+    "evaluator_id": "execution-challenge-access-control",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "same_family"
+   },
+   {
+    "evaluation_id": "9d2555fe-5187-4ed7-a5f8-3f37d6aef6b6",
+    "hypothesis_id": "a1905d90-a7c1-445c-b2a9-1b51dc8ff63e",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "4cd54851-3185-412e-a2fd-292d8820156e",
+    "hypothesis_id": "adf4826b-af93-411d-b497-c6630eb6bf28",
+    "evaluator_id": "execution-challenge-access-control",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "same_family"
+   },
+   {
+    "evaluation_id": "12f7e781-750c-4aef-8e23-bf0a177e504e",
+    "hypothesis_id": "adf4826b-af93-411d-b497-c6630eb6bf28",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "42585c25-9129-4196-945b-3d9fa41900be",
+    "hypothesis_id": "ae1164d1-1b38-469c-a8c7-e2e5fd5a90c0",
+    "evaluator_id": "execution-challenge-unchecked-call",
+    "outcome": "supports",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "same_family"
+   },
+   {
+    "evaluation_id": "699d15dc-b78a-4fe4-a0d9-f167fcc63ace",
+    "hypothesis_id": "ae1164d1-1b38-469c-a8c7-e2e5fd5a90c0",
+    "evaluator_id": "foundry-forge",
+    "outcome": "supports",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "0f42e280-fde0-4321-8dd3-09b21f2eb0b4",
+    "hypothesis_id": "bfa1ea50-cef8-43a8-bad3-77c1e3762226",
+    "evaluator_id": "execution-challenge-access-control",
+    "outcome": "supports",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "same_family"
+   },
+   {
+    "evaluation_id": "027af48d-d93a-4f0a-b4cf-2459331895b4",
+    "hypothesis_id": "bfa1ea50-cef8-43a8-bad3-77c1e3762226",
+    "evaluator_id": "foundry-forge",
+    "outcome": "weakens",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "0487e854-51cd-42f9-b07c-cc4615e37002",
+    "hypothesis_id": "d3da6bdc-d1e7-4d72-b088-58a3ca0b0553",
+    "evaluator_id": "execution-challenge-unchecked-call",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "same_family"
+   },
+   {
+    "evaluation_id": "a7c02ccf-dcc3-484a-a183-72f66f22c9aa",
+    "hypothesis_id": "d3da6bdc-d1e7-4d72-b088-58a3ca0b0553",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "68e24de9-8812-4e76-b15c-de38723b1c8e",
+    "hypothesis_id": "d6bab51d-1ac0-477c-a864-e09b9caa2bb3",
+    "evaluator_id": "execution-challenge-unchecked-call",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "slither",
+    "generator_family": "slither-ir",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "952af5ab-bcdf-4694-ba08-b929bb369f16",
+    "hypothesis_id": "d6bab51d-1ac0-477c-a864-e09b9caa2bb3",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "slither",
+    "generator_family": "slither-ir",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "60948f1a-5354-4433-b5ef-78fdc8f3cfac",
+    "hypothesis_id": "d9f07ae9-edbe-4722-a2c5-724319582706",
+    "evaluator_id": "execution-challenge-unchecked-call",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "slither",
+    "generator_family": "slither-ir",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "041b40a3-5d50-4d6f-a769-b0b9860a10a2",
+    "hypothesis_id": "d9f07ae9-edbe-4722-a2c5-724319582706",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "slither",
+    "generator_family": "slither-ir",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "a264ac59-7bb0-455d-b5ad-5d35e6396b22",
+    "hypothesis_id": "db10038a-acbf-4940-bf3e-dbef474b41dd",
+    "evaluator_id": "execution-challenge-unchecked-call",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "slither",
+    "generator_family": "slither-ir",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "c7059b9d-3b9d-4fe2-b118-2ef5dd0e2b1b",
+    "hypothesis_id": "db10038a-acbf-4940-bf3e-dbef474b41dd",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "slither",
+    "generator_family": "slither-ir",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "87cf5173-9f8b-42ba-8d3f-85da64790152",
+    "hypothesis_id": "e976d841-28c5-4902-93ff-2679adce8220",
+    "evaluator_id": "execution-challenge-unchecked-call",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "same_family"
+   },
+   {
+    "evaluation_id": "6d94133c-4bfb-4b10-9b67-1a80ea2b8284",
+    "hypothesis_id": "e976d841-28c5-4902-93ff-2679adce8220",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "ce347226-ead5-4d16-8f32-c151bb15bb0c",
+    "hypothesis_id": "f4e850c3-842e-4540-ac66-76228417c775",
+    "evaluator_id": "execution-challenge-unchecked-call",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "same_family"
+   },
+   {
+    "evaluation_id": "ee43276b-3c05-412f-a5a9-dd79b47942bb",
+    "hypothesis_id": "f4e850c3-842e-4540-ac66-76228417c775",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "a510bcba-4826-49ec-8da2-e21731e79d66",
+    "hypothesis_id": "f6b32198-0127-481b-b251-8e1d89147409",
+    "evaluator_id": "execution-challenge-unchecked-call",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "same_family"
+   },
+   {
+    "evaluation_id": "d9edb1f8-65e0-45b9-a837-87ced86fed34",
+    "hypothesis_id": "f6b32198-0127-481b-b251-8e1d89147409",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   },
+   {
+    "evaluation_id": "aea0ba5b-ae59-4315-b1e7-a2a48365e391",
+    "hypothesis_id": "fad72f4a-bdc9-4398-8a5a-456cb4236584",
+    "evaluator_id": "execution-challenge-access-control",
+    "outcome": "supports",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "agentsmith-solidity-parser",
+    "evaluator_method": "bounded-execution",
+    "relation": "same_family"
+   },
+   {
+    "evaluation_id": "1db58e8e-1073-440c-9dba-68139ffbc24c",
+    "hypothesis_id": "fad72f4a-bdc9-4398-8a5a-456cb4236584",
+    "evaluator_id": "foundry-forge",
+    "outcome": "inconclusive",
+    "generator_kind": "deterministic_rule",
+    "generator_id": "solidity-structural-specialists",
+    "generator_family": "agentsmith-solidity-parser",
+    "evaluator_family": "evm-execution",
+    "evaluator_method": "compiled-test-execution",
+    "relation": "cross_family"
+   }
+  ],
+  "hypothesis_independence": [
+   {
+    "hypothesis_id": "09332235-3d14-43c1-99b7-0ccd6013c696",
+    "generator_family": "agentsmith-solidity-parser",
+    "cross_family_supports": 0,
+    "same_family_supports": 0,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": false,
+    "corroborated_same_family": false
+   },
+   {
+    "hypothesis_id": "0c637e35-0d2d-4446-a617-750d2a216185",
+    "generator_family": "agentsmith-solidity-parser",
+    "cross_family_supports": 0,
+    "same_family_supports": 0,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": false,
+    "corroborated_same_family": false
+   },
+   {
+    "hypothesis_id": "14d20862-2f97-4ed0-a762-38b17bf1c377",
+    "generator_family": "agentsmith-solidity-parser",
+    "cross_family_supports": 0,
+    "same_family_supports": 0,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": false,
+    "corroborated_same_family": false
+   },
+   {
+    "hypothesis_id": "19f0a2fd-6608-48c9-85a1-01b19d043b24",
+    "generator_family": "agentsmith-solidity-parser",
+    "cross_family_supports": 0,
+    "same_family_supports": 0,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": false,
+    "corroborated_same_family": false
+   },
+   {
+    "hypothesis_id": "1dd23f61-d4e5-4201-a33f-d499cfcd8a8d",
+    "generator_family": "agentsmith-solidity-parser",
+    "cross_family_supports": 0,
+    "same_family_supports": 0,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": false,
+    "corroborated_same_family": false
+   },
+   {
+    "hypothesis_id": "2e2ab0d6-2541-42d5-8411-e530a61f3fdb",
+    "generator_family": "agentsmith-solidity-parser",
+    "cross_family_supports": 0,
+    "same_family_supports": 0,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": false,
+    "corroborated_same_family": false
+   },
+   {
+    "hypothesis_id": "2f4f71db-e036-41a6-b198-e0d7516d154c",
+    "generator_family": "agentsmith-solidity-parser",
+    "cross_family_supports": 0,
+    "same_family_supports": 0,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": false,
+    "corroborated_same_family": false
+   },
+   {
+    "hypothesis_id": "3645e33e-bd2d-49ff-a3aa-96380f1f401d",
+    "generator_family": "slither-ir",
+    "cross_family_supports": 0,
+    "same_family_supports": 0,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": false,
+    "corroborated_same_family": false
+   },
+   {
+    "hypothesis_id": "3fe67e65-edf8-4741-a816-46656d77aa10",
+    "generator_family": "slither-ir",
+    "cross_family_supports": 0,
+    "same_family_supports": 0,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": false,
+    "corroborated_same_family": false
+   },
+   {
+    "hypothesis_id": "466d9312-ab85-4e8d-b691-6bcee0bcdc02",
+    "generator_family": "agentsmith-solidity-parser",
+    "cross_family_supports": 0,
+    "same_family_supports": 0,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": false,
+    "corroborated_same_family": false
+   },
+   {
+    "hypothesis_id": "4f75059b-bb58-49cb-9acf-32476de4ccb1",
+    "generator_family": "agentsmith-solidity-parser",
+    "cross_family_supports": 0,
+    "same_family_supports": 1,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": false,
+    "corroborated_same_family": true
+   },
+   {
+    "hypothesis_id": "541213a3-0e90-4101-90be-5852b7bf31e1",
+    "generator_family": "slither-ir",
+    "cross_family_supports": 0,
+    "same_family_supports": 0,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": false,
+    "corroborated_same_family": false
+   },
+   {
+    "hypothesis_id": "5f146950-6c7a-4f0d-80bf-839de5c70b03",
+    "generator_family": "agentsmith-solidity-parser",
+    "cross_family_supports": 0,
+    "same_family_supports": 0,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": false,
+    "corroborated_same_family": false
+   },
+   {
+    "hypothesis_id": "64f42b7f-0b60-456c-b762-4d9b899b20e2",
+    "generator_family": "agentsmith-solidity-parser",
+    "cross_family_supports": 0,
+    "same_family_supports": 0,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": false,
+    "corroborated_same_family": false
+   },
+   {
+    "hypothesis_id": "6aaeff2e-cbb9-46cb-b61f-2ab891d6d3c5",
+    "generator_family": "slither-ir",
+    "cross_family_supports": 1,
+    "same_family_supports": 0,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": true,
+    "corroborated_same_family": false
+   },
+   {
+    "hypothesis_id": "701ec032-038c-4883-9a3e-c06a85af60bd",
+    "generator_family": "slither-ir",
+    "cross_family_supports": 0,
+    "same_family_supports": 0,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": false,
+    "corroborated_same_family": false
+   },
+   {
+    "hypothesis_id": "72f10331-456b-4ffe-bfb2-d1ce53f9e692",
+    "generator_family": "slither-ir",
+    "cross_family_supports": 0,
+    "same_family_supports": 0,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": false,
+    "corroborated_same_family": false
+   },
+   {
+    "hypothesis_id": "7c9d773b-dff3-4b42-b7c1-8f764d587757",
+    "generator_family": "agentsmith-solidity-parser",
+    "cross_family_supports": 0,
+    "same_family_supports": 0,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": false,
+    "corroborated_same_family": false
+   },
+   {
+    "hypothesis_id": "8e373b7b-d578-47ef-959a-e5fbc8373ffe",
+    "generator_family": "agentsmith-solidity-parser",
+    "cross_family_supports": 0,
+    "same_family_supports": 1,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": false,
+    "corroborated_same_family": true
+   },
+   {
+    "hypothesis_id": "8fe4c4f0-5d31-471e-873e-45f0e8597d7e",
+    "generator_family": "agentsmith-solidity-parser",
+    "cross_family_supports": 0,
+    "same_family_supports": 0,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": false,
+    "corroborated_same_family": false
+   },
+   {
+    "hypothesis_id": "931e4d50-5315-466f-9d79-bd6c35f4f6a2",
+    "generator_family": "slither-ir",
+    "cross_family_supports": 0,
+    "same_family_supports": 0,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": false,
+    "corroborated_same_family": false
+   },
+   {
+    "hypothesis_id": "95dbe34e-ea14-4e24-a987-9f6d35f6de81",
+    "generator_family": "slither-ir",
+    "cross_family_supports": 0,
+    "same_family_supports": 0,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": false,
+    "corroborated_same_family": false
+   },
+   {
+    "hypothesis_id": "97ddad88-dc54-4e15-bfa9-35d4a3777640",
+    "generator_family": "agentsmith-solidity-parser",
+    "cross_family_supports": 0,
+    "same_family_supports": 0,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": false,
+    "corroborated_same_family": false
+   },
+   {
+    "hypothesis_id": "9809a2f2-1ed3-4807-9b28-a6b041a799e9",
+    "generator_family": "agentsmith-solidity-parser",
+    "cross_family_supports": 0,
+    "same_family_supports": 0,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": false,
+    "corroborated_same_family": false
+   },
+   {
+    "hypothesis_id": "a1905d90-a7c1-445c-b2a9-1b51dc8ff63e",
+    "generator_family": "agentsmith-solidity-parser",
+    "cross_family_supports": 0,
+    "same_family_supports": 0,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": false,
+    "corroborated_same_family": false
+   },
+   {
+    "hypothesis_id": "adf4826b-af93-411d-b497-c6630eb6bf28",
+    "generator_family": "agentsmith-solidity-parser",
+    "cross_family_supports": 0,
+    "same_family_supports": 0,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": false,
+    "corroborated_same_family": false
+   },
+   {
+    "hypothesis_id": "ae1164d1-1b38-469c-a8c7-e2e5fd5a90c0",
+    "generator_family": "agentsmith-solidity-parser",
+    "cross_family_supports": 1,
+    "same_family_supports": 1,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": true,
+    "corroborated_same_family": true
+   },
+   {
+    "hypothesis_id": "bfa1ea50-cef8-43a8-bad3-77c1e3762226",
+    "generator_family": "agentsmith-solidity-parser",
+    "cross_family_supports": 0,
+    "same_family_supports": 1,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": false,
+    "corroborated_same_family": true
+   },
+   {
+    "hypothesis_id": "d3da6bdc-d1e7-4d72-b088-58a3ca0b0553",
+    "generator_family": "agentsmith-solidity-parser",
+    "cross_family_supports": 0,
+    "same_family_supports": 0,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": false,
+    "corroborated_same_family": false
+   },
+   {
+    "hypothesis_id": "d6bab51d-1ac0-477c-a864-e09b9caa2bb3",
+    "generator_family": "slither-ir",
+    "cross_family_supports": 0,
+    "same_family_supports": 0,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": false,
+    "corroborated_same_family": false
+   },
+   {
+    "hypothesis_id": "d9f07ae9-edbe-4722-a2c5-724319582706",
+    "generator_family": "slither-ir",
+    "cross_family_supports": 0,
+    "same_family_supports": 0,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": false,
+    "corroborated_same_family": false
+   },
+   {
+    "hypothesis_id": "db10038a-acbf-4940-bf3e-dbef474b41dd",
+    "generator_family": "slither-ir",
+    "cross_family_supports": 0,
+    "same_family_supports": 0,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": false,
+    "corroborated_same_family": false
+   },
+   {
+    "hypothesis_id": "e976d841-28c5-4902-93ff-2679adce8220",
+    "generator_family": "agentsmith-solidity-parser",
+    "cross_family_supports": 0,
+    "same_family_supports": 0,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": false,
+    "corroborated_same_family": false
+   },
+   {
+    "hypothesis_id": "f4e850c3-842e-4540-ac66-76228417c775",
+    "generator_family": "agentsmith-solidity-parser",
+    "cross_family_supports": 0,
+    "same_family_supports": 0,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": false,
+    "corroborated_same_family": false
+   },
+   {
+    "hypothesis_id": "f6b32198-0127-481b-b251-8e1d89147409",
+    "generator_family": "agentsmith-solidity-parser",
+    "cross_family_supports": 0,
+    "same_family_supports": 0,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": false,
+    "corroborated_same_family": false
+   },
+   {
+    "hypothesis_id": "fad72f4a-bdc9-4398-8a5a-456cb4236584",
+    "generator_family": "agentsmith-solidity-parser",
+    "cross_family_supports": 0,
+    "same_family_supports": 1,
+    "unknown_family_supports": 0,
+    "contradicts": 0,
+    "independently_supported": false,
+    "corroborated_same_family": true
+   }
+  ]
+ },
+ "memory": {
+  "run_after_reproduction": {
+   "status": "succeeded",
+   "completed_at": "2026-11-29T19:38:36.157Z"
+  },
+  "research_decisions": [
+   {
+    "id": "c252607a-dc9d-4076-adee-71d2a593f9f8",
+    "level": "function",
+    "context_run_id": "e4d5c2d2-8e92-4587-9757-54078162c20c",
+    "snapshot_id": "733ffc1d-3118-4234-903a-97410d53e1a6",
+    "protocol_model_sha256": null,
+    "decided_by_kind": "human",
+    "decided_by": "coordinator (step 4 local-real-run-3, owner-requested; selection rule: evidence-template class)",
+    "policy_sha256": null,
+    "mode": "manual",
+    "explore_rule": null,
+    "budget_reservation_id": null,
+    "rationale": "Step 4 (owner-requested local-real-run-3): template reproduction challenges EVERY stored hypothesis whose lead class has a preregistered evidence template (access-control, unchecked-call), selected from lead anchors only: 36 hypothesis(es). (a) Overflow.add is APEX-shadow only: measurement, not evidence.",
+    "created_at": "2026-11-29T19:38:25.426Z"
+   }
+  ],
+  "research_effort": [
+   {
+    "id": "391d5bf5-be08-47ba-9471-e6646e03b620",
+    "workflow_run_id": "e4d5c2d2-8e92-4587-9757-54078162c20c",
+    "step_id": "40e32ae5-99b2-4294-884c-ee928313078b",
+    "component_path": null,
+    "method": "foundry-forge",
+    "wall_ms": "7150",
+    "cpu_ms": null,
+    "model_reservation_id": null,
+    "created_at": "2026-11-29T19:38:36.162Z",
+    "decision_id": "c252607a-dc9d-4076-adee-71d2a593f9f8"
+   }
+  ]
+ },
+ "rederivation": [
+  {
+   "hypothesis_id": "6aaeff2e-cbb9-46cb-b61f-2ab891d6d3c5",
+   "stored": {
+    "outcome": "supports",
+    "code": "oracle_fired"
+   },
+   "rederived": {
+    "outcome": "supports",
+    "code": "oracle_fired",
+    "effect_tier": "loss"
+   },
+   "equal": true
+  },
+  {
+   "hypothesis_id": "ae1164d1-1b38-469c-a8c7-e2e5fd5a90c0",
+   "stored": {
+    "outcome": "supports",
+    "code": "oracle_fired"
+   },
+   "rederived": {
+    "outcome": "supports",
+    "code": "oracle_fired",
+    "effect_tier": "loss"
+   },
+   "equal": true
+  },
+  {
+   "hypothesis_id": "bfa1ea50-cef8-43a8-bad3-77c1e3762226",
+   "stored": {
+    "outcome": "weakens",
+    "code": "consequence_not_demonstrated"
+   },
+   "rederived": {
+    "outcome": "weakens",
+    "code": "consequence_not_demonstrated",
+    "effect_tier": "control"
+   },
+   "equal": true
+  }
+ ],
+ "apex_measurements": {
+  "label": "APEX shadow leads reproduced as MEASUREMENTS ONLY: never a hypothesis, never an evaluation, never counted",
+  "a_overflow_add": {
+   "template": "T-OVF-WRAP@1",
+   "derived": {
+    "outcome": "measurement",
+    "code": "oracle_fired",
+    "effectTier": "measurement",
+    "observations": {
+     "deployed": true,
+     "firstOk": true,
+     "honestDecrease": false,
+     "mech": true,
+     "attackDecrease": true
+    },
+    "fired": true
+   },
+   "abstention": null,
+   "compile": {
+    "solc": "0.4.26",
+    "solcSha256": "5d577b3f7918dd735ab157e2f37a21d06c90469f13868359874f15184f2fa4d0",
+    "sourceSha256": "06f4062caad46a8c50fed8550b9817475c370f723f33fdbb878edd3c22374181",
+    "stdoutSha256": "f82e4dbaa88a3fd4356e21d15e67812a1afbb67778f57bea2cd661deee7118ab",
+    "args": [
+     "--combined-json",
+     "abi,bin",
+     "integer_overflow/integer_overflow_1.sol"
+    ],
+    "exitCode": 0,
+    "failedAttempts": [],
+    "bytecode_sha256": "125de91a00ed8e6b52d7a897e1f13fc1346c67be8e2f4192431282e070eb3176"
+   },
+   "forge": {
+    "version": "1.5.1",
+    "manifest": [
+     {
+      "name": "forge",
+      "version": "1.5.1",
+      "sha256": "a39fc1913b53dde6a35b603756f65d799e13817ef694107ec0d3704c20435cce",
+      "kind": "file",
+      "checksum_source": "trust-on-first-use"
+     },
+     {
+      "name": "solc",
+      "version": "0.8.28",
+      "sha256": "9a0fb7e0db2c0641dbae1c5cc645dc686820c83af516226abb1c0a2f76636f25",
+      "kind": "file",
+      "checksum_source": "published"
+     },
+     {
+      "name": "forge-std",
+      "version": "1.9.7",
+      "sha256": "821f22857b6df4d4f8348d29d13d9284ffe2b31a53c6a166471bb3bd164c7bfa",
+      "kind": "tree",
+      "checksum_source": "published"
+     }
+    ],
+    "verified": true,
+    "runs": [
+     {
+      "raw_output_sha256": "1cb321e1fd922f82291b1ecf15ff8457126cdf0e550578d5271ae63fed21d8d8",
+      "duration_ms": 1161,
+      "exit_code": 1,
+      "stderr_tail": "",
+      "results": [
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_attackDecrease_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_attackDecrease_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_deployed_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_deployed_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_firstOk_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_firstOk_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_honestDecrease_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_honestDecrease_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_mech_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_mech_yes()",
+        "passed": true,
+        "reason": null
+       }
+      ]
+     },
+     {
+      "raw_output_sha256": "d6c41654b5dd8f122034ddb17959d5d7358529aa04eb04bba4187d3a18b824ad",
+      "duration_ms": 1135,
+      "exit_code": 1,
+      "stderr_tail": "",
+      "results": [
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_attackDecrease_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_attackDecrease_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_deployed_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_deployed_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_firstOk_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_firstOk_yes()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_honestDecrease_no()",
+        "passed": true,
+        "reason": null
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_honestDecrease_yes()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_mech_no()",
+        "passed": false,
+        "reason": "assertion failed"
+       },
+       {
+        "test": "test/Repro.t.sol:Repro_T_OVF_WRAP_1::test_mech_yes()",
+        "passed": true,
+        "reason": null
+       }
+      ]
+     }
+    ]
+   },
+   "test_sha256": "abe5f4e37d18a59e70709b3f165531d9219ae9c72e969625f5501c3bde820e61",
+   "raw_outputs": [
+    "{\"test/Repro.t.sol:Repro_T_OVF_WRAP_1\":{\"duration\":\"1ms 794µs 356ns\",\"test_results\":{\"test_attackDecrease_no()\":{\"status\":\"Failure\",\"reason\":\"assertion failed\",\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183718}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"732µs 203ns\",\"breakpoints\":{},\"gas_snapshots\":{}},\"test_attackDecrease_yes()\":{\"status\":\"Success\",\"reason\":null,\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183747}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"283µs 347ns\",\"breakpoints\":{},\"gas_snapshots\":{}},\"test_deployed_no()\":{\"status\":\"Failure\",\"reason\":\"assertion failed\",\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183719}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"548µs 524ns\",\"breakpoints\":{},\"gas_snapshots\":{}},\"test_deployed_yes()\":{\"status\":\"Success\",\"reason\":null,\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183746}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"226µs 137ns\",\"breakpoints\":{},\"gas_snapshots\":{}},\"test_firstOk_no()\":{\"status\":\"Failure\",\"reason\":\"assertion failed\",\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183654}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"160µs 760ns\",\"breakpoints\":{},\"gas_snapshots\":{}},\"test_firstOk_yes()\":{\"status\":\"Success\",\"reason\":null,\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183725}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"1ms 493µs 329ns\",\"breakpoints\":{},\"gas_snapshots\":{}},\"test_honestDecrease_no()\":{\"status\":\"Success\",\"reason\":null,\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183682}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"157µs 992ns\",\"breakpoints\":{},\"gas_snapshots\":{}},\"test_honestDecrease_yes()\":{\"status\":\"Failure\",\"reason\":\"assertion failed\",\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183653}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"1ms 62µs 678ns\",\"breakpoints\":{},\"gas_snapshots\":{}},\"test_mech_no()\":{\"status\":\"Failure\",\"reason\":\"assertion failed\",\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183653}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"366µs 91ns\",\"breakpoints\":{},\"gas_snapshots\":{}},\"test_mech_yes()\":{\"status\":\"Success\",\"reason\":null,\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183681}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"249µs 573ns\",\"breakpoints\":{},\"gas_snapshots\":{}}},\"warnings\":[]}}\n",
+    "{\"test/Repro.t.sol:Repro_T_OVF_WRAP_1\":{\"duration\":\"1ms 607µs 925ns\",\"test_results\":{\"test_attackDecrease_no()\":{\"status\":\"Failure\",\"reason\":\"assertion failed\",\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183718}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"559µs 199ns\",\"breakpoints\":{},\"gas_snapshots\":{}},\"test_attackDecrease_yes()\":{\"status\":\"Success\",\"reason\":null,\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183747}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"533µs 314ns\",\"breakpoints\":{},\"gas_snapshots\":{}},\"test_deployed_no()\":{\"status\":\"Failure\",\"reason\":\"assertion failed\",\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183719}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"601µs 960ns\",\"breakpoints\":{},\"gas_snapshots\":{}},\"test_deployed_yes()\":{\"status\":\"Success\",\"reason\":null,\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183746}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"173µs 547ns\",\"breakpoints\":{},\"gas_snapshots\":{}},\"test_firstOk_no()\":{\"status\":\"Failure\",\"reason\":\"assertion failed\",\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183654}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"169µs 290ns\",\"breakpoints\":{},\"gas_snapshots\":{}},\"test_firstOk_yes()\":{\"status\":\"Success\",\"reason\":null,\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183725}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"384µs 875ns\",\"breakpoints\":{},\"gas_snapshots\":{}},\"test_honestDecrease_no()\":{\"status\":\"Success\",\"reason\":null,\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183682}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"266µs 99ns\",\"breakpoints\":{},\"gas_snapshots\":{}},\"test_honestDecrease_yes()\":{\"status\":\"Failure\",\"reason\":\"assertion failed\",\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183653}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"249µs 734ns\",\"breakpoints\":{},\"gas_snapshots\":{}},\"test_mech_no()\":{\"status\":\"Failure\",\"reason\":\"assertion failed\",\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183653}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"196µs 627ns\",\"breakpoints\":{},\"gas_snapshots\":{}},\"test_mech_yes()\":{\"status\":\"Success\",\"reason\":null,\"counterexample\":null,\"logs\":[],\"decoded_logs\":[],\"kind\":{\"Unit\":{\"gas\":183681}},\"traces\":[],\"labeled_addresses\":{},\"duration\":\"184µs 873ns\",\"breakpoints\":{},\"gas_snapshots\":{}}},\"warnings\":[]}}\n"
+   ]
+  },
+  "b_ceothrone_withdraw": {
+   "from": "the T-AC-ROLE@1 runs of target (b) (same harness, same two runs)",
+   "measurement": {
+    "oracle": "O-PROFIT-NET@1",
+    "fired": false,
+    "code": "mechanism_rejected_by_contract (the attacker's probes revert; the deployer's succeed)"
+   },
+   "observations": {
+    "mech": true,
+    "priv": false,
+    "state": true,
+    "profit": false,
+    "setupOk": true,
+    "deployed": true,
+    "noopPriv": false,
+    "cprivProbe": true,
+    "cprivAnchor": true
+   }
+  },
+  "reentranceexploit_deposit": {
+   "not_attempted": "no preregistered template fits (the anchor takes an address and the recipient is chosen by the paying caller); recorded as not attempted"
+  }
+ },
+ "wall_ms": 13562
+}

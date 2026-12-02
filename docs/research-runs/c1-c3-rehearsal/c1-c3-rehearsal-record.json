@@ -1,0 +1,2003 @@
+{
+  "generated_by": "apps/api/src/integration/c1c3-demo.ts (collectDemoRecord): read back from stored records of a disposable database",
+  "fixtures": "self-authored, local git repositories served by a loopback GitHub stand-in; nothing fetched from the network; no real project",
+  "slither": "AUTHORED STAND-IN OUTPUT (not Slither's detection): a shell script printing fixed JSON in Slither's shape",
+  "apex": "the unchanged APEX engine on the USX-like fixture; eligible only because the fixture is served as the approved repository, commit and scope (test configuration); measurement only",
+  "run": {
+    "id": "2c6159a1-6d2d-4932-b362-2398a3fcc933",
+    "repository": "scroll-tech/usx-contracts",
+    "commit": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+    "status": "succeeded",
+    "steps": [
+      {
+        "step": "acquire_repository",
+        "sequence": 0,
+        "status": "succeeded",
+        "result": "snapshot_sealed"
+      },
+      {
+        "step": "acquire_dependencies",
+        "sequence": 1,
+        "status": "succeeded",
+        "result": "dependencies_resolved"
+      },
+      {
+        "step": "analyze_structure",
+        "sequence": 2,
+        "status": "succeeded",
+        "result": "structure_analyzed"
+      },
+      {
+        "step": "slither_scan",
+        "sequence": 3,
+        "status": "succeeded",
+        "result": "tool_completed"
+      },
+      {
+        "step": "challenge_leads",
+        "sequence": 4,
+        "status": "succeeded",
+        "result": "leads_challenged"
+      },
+      {
+        "step": "build_dossier",
+        "sequence": 5,
+        "status": "succeeded",
+        "result": "dossier_built"
+      },
+      {
+        "step": "apex_shadow",
+        "sequence": 6,
+        "status": "succeeded",
+        "result": "apex_shadow_recorded"
+      }
+    ]
+  },
+  "snapshot": {
+    "id": "3950f805-133f-4935-8398-9571d5c89d8d",
+    "manifest_sha256": "965270d2b263ec4aa31e881247576b7d8cf359ef0aa8c894486b969b39b7ca77",
+    "dependency_snapshots": [
+      {
+        "repository": "acme-labs/nested-lib",
+        "commit_sha": "0f0a94bf9445296614375d606e5ff5bde3bcc287",
+        "sealed": true,
+        "files": 3,
+        "dependency_of": {
+          "path": "lib/vault-lib/lib/nested-lib",
+          "depth": 2,
+          "source_url": "https://github.com/acme-labs/nested-lib",
+          "pinned_commit": "0f0a94bf9445296614375d606e5ff5bde3bcc287",
+          "path_in_parent": "lib/nested-lib",
+          "parent_tree_sha": "ea9ede7f1aab3a9e1f515c10d54cac02e23d9a3c",
+          "root_commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+          "root_repository": "scroll-tech/usx-contracts",
+          "parent_commit_sha": "fb583025e1a54eabe49a8838acc95c6bb7c65bc5",
+          "parent_repository": "acme-labs/vault-lib",
+          "pin_established_by": "gitlink_in_parent_tree",
+          "root_manifest_sha256": "965270d2b263ec4aa31e881247576b7d8cf359ef0aa8c894486b969b39b7ca77"
+        }
+      },
+      {
+        "repository": "acme-labs/vault-lib",
+        "commit_sha": "fb583025e1a54eabe49a8838acc95c6bb7c65bc5",
+        "sealed": true,
+        "files": 4,
+        "dependency_of": {
+          "path": "lib/vault-lib",
+          "depth": 1,
+          "source_url": "https://github.com/acme-labs/vault-lib",
+          "pinned_commit": "fb583025e1a54eabe49a8838acc95c6bb7c65bc5",
+          "path_in_parent": "lib/vault-lib",
+          "parent_tree_sha": "ca3754f33cb2cebc94be316d23a81df9c1215a30",
+          "root_commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+          "root_repository": "scroll-tech/usx-contracts",
+          "parent_commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+          "parent_repository": "scroll-tech/usx-contracts",
+          "pin_established_by": "gitlink_in_parent_tree",
+          "root_manifest_sha256": "965270d2b263ec4aa31e881247576b7d8cf359ef0aa8c894486b969b39b7ca77"
+        }
+      }
+    ]
+  },
+  "shared_model": {
+    "sha256": "faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24",
+    "base_sha256": "9fc7363fb89ebdc28cb9c448892d2fe6a7be63e4c3dd88ed3b58ec18cf858063",
+    "schema": "agentsmith-shared-protocol-model/1",
+    "sections": {
+      "contracts": "computed:parsed",
+      "functions": "computed:derived",
+      "state": "computed:derived",
+      "actors_permissions": "computed:derived",
+      "assets_accounting": "not_computed",
+      "external_dependencies": "computed:parsed",
+      "invariants": "not_computed",
+      "upgradeability": "computed:parsed",
+      "unsupported_features": "computed:parsed",
+      "unresolved_questions": "computed:unknown"
+    },
+    "not_computed": [
+      {
+        "section": "assets_accounting",
+        "reason": "no rule derives assets, share tokens or accounting relations yet (protocol model R5). State-variable roles (ledger, aggregate) are in `state`; they are roles, not accounting relations."
+      },
+      {
+        "section": "invariants",
+        "reason": "no rule-derived or declared invariants exist. Candidates inferred by state exploration are measurement records, never model facts."
+      },
+      {
+        "section": "actors_permissions.actors",
+        "reason": "the actor set (deployer, role holders, unprivileged account, attacker contract) is not derived from authority facts yet; exploration still uses a fixed actor set"
+      },
+      {
+        "section": "unsupported_features.gate_observations (inside the immutable document)",
+        "reason": "the fidelity gate's abstentions exist only after the APEX shadow stage ran on this snapshot; they are recorded on the shadow step (worker-reported, measurement only), not in this immutable document"
+      }
+    ],
+    "facts": {
+      "state.variables": 54,
+      "actors_permissions.functions": 56,
+      "actors_permissions.roles": 15,
+      "external_dependencies.external_calls": 25,
+      "external_dependencies.imports": 12,
+      "upgradeability.markers": 3,
+      "unsupported_features.predicted": 31,
+      "unresolved_questions.questions": 9,
+      "functions.callers": 1
+    },
+    "example_facts": {
+      "state": {
+        "epistemic": "derived",
+        "at": [
+          {
+            "file": "src/demo/SharedVault.sol",
+            "line_start": 11,
+            "line_end": 11
+          }
+        ],
+        "component": "SharedVault",
+        "variable": "balances",
+        "type": "mapping ( address => uint256 )",
+        "constant": false,
+        "immutable": false,
+        "roles": [
+          "ledger (established, strong)"
+        ],
+        "writers": [
+          {
+            "function": "SharedVault.deposit()",
+            "entry_point": true,
+            "caller_guarded": false
+          },
+          {
+            "function": "SharedVault.withdraw()",
+            "entry_point": true,
+            "caller_guarded": false
+          }
+        ]
+      },
+      "actors_permissions": {
+        "epistemic": "derived",
+        "at": [
+          {
+            "file": "src/demo/SharedVault.sol",
+            "line_start": 25,
+            "line_end": 28
+          }
+        ],
+        "function": "SharedVault.configure(address)",
+        "entry_point": true,
+        "caller_guarded": false,
+        "modifiers": [],
+        "guards": []
+      },
+      "external_dependencies.external_call": {
+        "epistemic": "parsed",
+        "at": [
+          {
+            "file": "src/demo/SharedVault.sol",
+            "line_start": 20,
+            "line_end": 20
+          }
+        ],
+        "from": "SharedVault.withdraw()",
+        "kind": "low-level-call",
+        "target": "msg.sender",
+        "target_provenance": "msg.sender",
+        "resolved_callee": null
+      },
+      "external_dependencies.import": {
+        "epistemic": "parsed",
+        "at": [
+          {
+            "file": "src/demo/SharedVault.sol",
+            "line_start": 4,
+            "line_end": 4
+          }
+        ],
+        "file": "src/demo/SharedVault.sol",
+        "path": "vault-lib/VaultMath.sol",
+        "resolution": "dependency",
+        "resolved_path": "lib/vault-lib/src/VaultMath.sol",
+        "dependency": "lib/vault-lib",
+        "reason": null
+      },
+      "upgradeability": {
+        "epistemic": "parsed",
+        "at": [
+          {
+            "file": "src/TreasuryDiamond.sol",
+            "line_start": 26,
+            "line_end": 26
+          }
+        ],
+        "kind": "delegatecall",
+        "component": "TreasuryDiamond",
+        "subject": "TreasuryDiamond.fallback",
+        "detail": "delegatecall to facet (target from other)"
+      },
+      "unsupported_features": {
+        "epistemic": "parsed",
+        "at": [
+          {
+            "file": "src/StakedUSX.sol",
+            "line_start": 8,
+            "line_end": 8
+          }
+        ],
+        "feature": "other-contract",
+        "component": "StakedUSX",
+        "function": "(state)",
+        "what": "state variable asset: contract-typed IUSX"
+      },
+      "unresolved_questions": {
+        "epistemic": "unknown",
+        "at": [],
+        "question": "dependency limitation (unavailable) on lib/ghost: repository_not_found: the repository was not found (it may not exist, or it is not public)",
+        "about": "lib/ghost",
+        "raised_by": "dependency-acquisition",
+        "blocks": [
+          "slither",
+          "foundry"
+        ]
+      }
+    }
+  },
+  "model_hash_read_by": {
+    "analyze_structure (builds and stores it)": {
+      "sha256": "faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24",
+      "read": "built",
+      "used_for": "the one build of the model for this sealed snapshot"
+    },
+    "slither_scan": {
+      "sha256": "faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24",
+      "read": "by_hash",
+      "used_for": "import resolution and dependency availability before compiling"
+    },
+    "challenge_leads": {
+      "sha256": "faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24",
+      "read": "by_hash",
+      "used_for": "input identity check before execution; locating the challenged leads' functions",
+      "detail": {
+        "inputs_checked": 24,
+        "leads": 9,
+        "leads_on_modelled_functions": 9
+      }
+    },
+    "build_dossier": {
+      "sha256": "faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24",
+      "read": "by_hash",
+      "used_for": "section status, unresolved imports and open questions of the dossier"
+    },
+    "apex_shadow": {
+      "sha256": "faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24",
+      "read": "by_hash",
+      "used_for": "input identity check; the model's predicted unsupported features, compared with the fidelity gate's abstentions",
+      "detail": {
+        "inputs_matched": 20,
+        "inputs_total": 20,
+        "gate_vs_model": {
+          "observed_not_predicted": [
+            "other"
+          ],
+          "predicted_and_observed": [
+            "array",
+            "external-call",
+            "other-contract"
+          ],
+          "predicted_not_observed": [
+            "block",
+            "hashing",
+            "inline-assembly",
+            "proxy",
+            "try"
+          ]
+        }
+      }
+    }
+  },
+  "all_consumers_read_the_same_model": true,
+  "shared_hypothesis": {
+    "investigation_id": "6259f8f87ffe25e227977c2dc379a05b21f91dadbd25abae3177904b9fd7c111",
+    "lead_key": "6259f8f87ffe25e227977c2dc379a05b21f91dadbd25abae3177904b9fd7c111",
+    "key_scheme": "agentsmith-lead-key/2",
+    "keyed": true,
+    "anchor": {
+      "repository": "scroll-tech/usx-contracts",
+      "class": "reentrancy",
+      "file": "src/demo/SharedVault.sol",
+      "contract": "SharedVault",
+      "function": "withdraw"
+    },
+    "identity": {
+      "status": "resolved",
+      "contract_scope": "",
+      "mechanism": [
+        "call:low-level-call:msg.sender@withdraw#0"
+      ],
+      "pointers": [
+        {
+          "file": "src/demo/SharedVault.sol",
+          "line": 17,
+          "written": [
+            "balances"
+          ]
+        },
+        {
+          "file": "src/demo/SharedVault.sol",
+          "line": 20,
+          "written": [
+            "balances"
+          ]
+        }
+      ],
+      "unresolved_reasons": [],
+      "model_sha256": "faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24"
+    },
+    "relationships": [
+      {
+        "with": "3ac4b094e6f24d3600aeb631f049f6f22b1ee08bf94328c6e281e47af4806dc7:unresolved:4bb8c028-939f-44bb-8020-9eea5b1cca92",
+        "relationship": "uncertain",
+        "rule": "mechanism_not_recorded",
+        "reason": "both are reentrancy leads in SharedVault.withdraw, but one has no mechanism anchor. The same function and class are not enough to call them one issue, so they stay separate."
+      }
+    ],
+    "decisions": [
+      {
+        "decision": "merged",
+        "relationship": "same_issue",
+        "rule": "same_mechanism_anchor",
+        "reason": "the leads have the same class, contract and function and point at the same root-cause statement (equal mechanism anchor); their affected state is compatible. They are ONE investigation; each hypothesis and its evidence stays separate.",
+        "investigations": [
+          "6259f8f87ffe25e227977c2dc379a05b21f91dadbd25abae3177904b9fd7c111"
+        ],
+        "hypothesis_ids": [
+          "46824011-aaba-4445-9c3a-c423f2e87239",
+          "9cc7d3bb-a2f4-41ae-b96c-57121a78e38e"
+        ],
+        "facts": {
+          "mechanism": [
+            "call:low-level-call:msg.sender@withdraw#0"
+          ],
+          "class": "reentrancy",
+          "contract": "SharedVault",
+          "function": "withdraw",
+          "members": [
+            {
+              "hypothesis_id": "46824011-aaba-4445-9c3a-c423f2e87239",
+              "generator": "slither@0.11.3",
+              "pointer": "src/demo/SharedVault.sol:17",
+              "written": [
+                "balances"
+              ]
+            },
+            {
+              "hypothesis_id": "9cc7d3bb-a2f4-41ae-b96c-57121a78e38e",
+              "generator": "solidity-structural-specialists@1",
+              "pointer": "src/demo/SharedVault.sol:20",
+              "written": [
+                "balances"
+              ]
+            }
+          ]
+        },
+        "provenance": {
+          "resolver": "lead-identity-resolver/1",
+          "key_scheme": "agentsmith-lead-key/2",
+          "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+          "repository": "scroll-tech/usx-contracts",
+          "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+          "model_sha256": "faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24"
+        }
+      },
+      {
+        "decision": "kept_separate",
+        "relationship": "uncertain",
+        "rule": "mechanism_not_recorded",
+        "reason": "both are reentrancy leads in SharedVault.withdraw, but one has no mechanism anchor. The same function and class are not enough to call them one issue, so they stay separate.",
+        "investigations": [
+          "3ac4b094e6f24d3600aeb631f049f6f22b1ee08bf94328c6e281e47af4806dc7:unresolved:4bb8c028-939f-44bb-8020-9eea5b1cca92",
+          "6259f8f87ffe25e227977c2dc379a05b21f91dadbd25abae3177904b9fd7c111"
+        ],
+        "hypothesis_ids": [
+          "4bb8c028-939f-44bb-8020-9eea5b1cca92",
+          "46824011-aaba-4445-9c3a-c423f2e87239",
+          "9cc7d3bb-a2f4-41ae-b96c-57121a78e38e"
+        ],
+        "facts": {
+          "class_a": "reentrancy",
+          "class_b": "reentrancy",
+          "contract": "SharedVault",
+          "function": "withdraw",
+          "mechanism_a": [],
+          "mechanism_b": [
+            "call:low-level-call:msg.sender@withdraw#0"
+          ],
+          "shared_statements": []
+        },
+        "provenance": {
+          "resolver": "lead-identity-resolver/1",
+          "key_scheme": "agentsmith-lead-key/2",
+          "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+          "repository": "scroll-tech/usx-contracts",
+          "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+          "model_sha256": "faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24"
+        }
+      }
+    ],
+    "contributions": [
+      {
+        "hypothesis_id": "9cc7d3bb-a2f4-41ae-b96c-57121a78e38e",
+        "generator": "solidity-structural-specialists@1",
+        "generator_kind": "deterministic_rule",
+        "analysis_family": "agentsmith-solidity-parser",
+        "method": "structural-pattern-rules",
+        "produced_by_step": "analyze_structure",
+        "claim": "SharedVault.withdraw makes an external call that hands control to msg.sender (src/demo/SharedVault.sol:20) and only afterwards updates balances[msg.sender] (src/demo/SharedVault.sol:22), which it relied on before the call; a re-entering receiver would see stale state.",
+        "evidence": [
+          {
+            "path": "src/demo/SharedVault.sol",
+            "lines": "20-20",
+            "role": "primary"
+          },
+          {
+            "path": "src/demo/SharedVault.sol",
+            "lines": "22-22",
+            "role": "supporting"
+          }
+        ],
+        "evaluations": [
+          {
+            "evaluation_id": "9d769f29-61df-4005-94be-7d3bf01c5e7b",
+            "evaluator": "reentrancy-execution-validator@1",
+            "analysis_family": "agentsmith-solidity-parser",
+            "method": "bounded-execution",
+            "outcome": "supports",
+            "rationale": "Executed model: a re-entrant attacker extracts 2 ether where the best honest sequence of the same calls extracts 1 ether (attacker credit 1 ether, amount 1 ether, re-entering withdraw, depth 1). Trace: scenario: contract holds 11 ether (attacker credit 1 ether, others 10 ether) | entry: withdraw() | withdraw: call sends 1 ether to the attacker (line 20) | attacker receive hook re-enters withdraw() at depth 1 (triggered by line 20) | withdraw: call sends 1 ether to the attacker (line 20) | result: attacker received 2 ether in 2 payout(s); honest sequence: 1 ether",
+            "relation": "same-family",
+            "relation_to_investigation": "same-family"
+          }
+        ]
+      },
+      {
+        "hypothesis_id": "46824011-aaba-4445-9c3a-c423f2e87239",
+        "generator": "slither@0.11.3",
+        "generator_kind": "deterministic_rule",
+        "analysis_family": "slither-ir",
+        "method": "static-detectors",
+        "produced_by_step": "slither_scan",
+        "claim": "Slither reentrancy-eth (High impact, Medium confidence) in SharedVault.withdraw: Reentrancy in SharedVault.withdraw() (src/demo/SharedVault.sol): External calls: msg.sender.call{value: amount}() State variables written after the call(s): balances[msg.sender] = 0 [AUTHORED STAND-IN OUTPUT]",
+        "evidence": [
+          {
+            "path": "src/demo/SharedVault.sol",
+            "lines": "17-22",
+            "role": "primary"
+          }
+        ],
+        "evaluations": [
+          {
+            "evaluation_id": "9850e58b-1898-483c-ae3f-48efb2bda32b",
+            "evaluator": "reentrancy-execution-validator@1",
+            "analysis_family": "agentsmith-solidity-parser",
+            "method": "bounded-execution",
+            "outcome": "supports",
+            "rationale": "Executed model: a re-entrant attacker extracts 2 ether where the best honest sequence of the same calls extracts 1 ether (attacker credit 1 ether, amount 1 ether, re-entering withdraw, depth 1). Trace: scenario: contract holds 11 ether (attacker credit 1 ether, others 10 ether) | entry: withdraw() | withdraw: call sends 1 ether to the attacker (line 20) | attacker receive hook re-enters withdraw() at depth 1 (triggered by line 20) | withdraw: call sends 1 ether to the attacker (line 20) | result: attacker received 2 ether in 2 payout(s); honest sequence: 1 ether",
+            "relation": "cross-family",
+            "relation_to_investigation": "same-family"
+          }
+        ]
+      }
+    ],
+    "generators": [
+      "slither@0.11.3",
+      "solidity-structural-specialists@1"
+    ],
+    "generator_families": [
+      "agentsmith-solidity-parser",
+      "slither-ir"
+    ],
+    "independent_generation": true,
+    "corroboration": {
+      "same_family": 2,
+      "cross_family": 0,
+      "unknown_family": 0
+    },
+    "contradictions": [],
+    "assessment": "corroborated_same_family",
+    "note": "2 hypotheses from 2 generator(s) point at the same root-cause statement: ONE investigation. Each engine's claim and evidence is kept separately below. Generators of different analysis families reported it independently; that is independent generation, not validation."
+  },
+  "contradiction_case": {
+    "investigation_id": "b932ed22752147dc22589f34abd8f21bf8d036ff5931f6f3ffae931f4a0d45a9",
+    "lead_key": "b932ed22752147dc22589f34abd8f21bf8d036ff5931f6f3ffae931f4a0d45a9",
+    "key_scheme": "agentsmith-lead-key/2",
+    "keyed": true,
+    "anchor": {
+      "repository": "scroll-tech/usx-contracts",
+      "class": "access-control",
+      "file": "src/demo/SharedVault.sol",
+      "contract": "SharedVault",
+      "function": "configure"
+    },
+    "identity": {
+      "status": "resolved",
+      "contract_scope": "",
+      "mechanism": [
+        "stmt:owner=o;@configure#0"
+      ],
+      "pointers": [
+        {
+          "file": "src/demo/SharedVault.sol",
+          "line": 25,
+          "written": []
+        },
+        {
+          "file": "src/demo/SharedVault.sol",
+          "line": 27,
+          "written": []
+        }
+      ],
+      "unresolved_reasons": [],
+      "model_sha256": "faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24"
+    },
+    "relationships": [],
+    "decisions": [
+      {
+        "decision": "merged",
+        "relationship": "same_issue",
+        "rule": "same_mechanism_anchor",
+        "reason": "the leads have the same class, contract and function and point at the same root-cause statement (equal mechanism anchor); their affected state is compatible. They are ONE investigation; each hypothesis and its evidence stays separate.",
+        "investigations": [
+          "b932ed22752147dc22589f34abd8f21bf8d036ff5931f6f3ffae931f4a0d45a9"
+        ],
+        "hypothesis_ids": [
+          "208a49d0-4e23-42cc-bace-0e26e0a04783",
+          "c490cdb6-7e0f-4171-90de-8dd4c93c028d"
+        ],
+        "facts": {
+          "mechanism": [
+            "stmt:owner=o;@configure#0"
+          ],
+          "class": "access-control",
+          "contract": "SharedVault",
+          "function": "configure",
+          "members": [
+            {
+              "hypothesis_id": "208a49d0-4e23-42cc-bace-0e26e0a04783",
+              "generator": "slither@0.11.3",
+              "pointer": "src/demo/SharedVault.sol:25",
+              "written": []
+            },
+            {
+              "hypothesis_id": "c490cdb6-7e0f-4171-90de-8dd4c93c028d",
+              "generator": "solidity-structural-specialists@1",
+              "pointer": "src/demo/SharedVault.sol:27",
+              "written": []
+            }
+          ]
+        },
+        "provenance": {
+          "resolver": "lead-identity-resolver/1",
+          "key_scheme": "agentsmith-lead-key/2",
+          "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+          "repository": "scroll-tech/usx-contracts",
+          "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+          "model_sha256": "faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24"
+        }
+      }
+    ],
+    "contributions": [
+      {
+        "hypothesis_id": "c490cdb6-7e0f-4171-90de-8dd4c93c028d",
+        "generator": "solidity-structural-specialists@1",
+        "generator_kind": "deterministic_rule",
+        "analysis_family": "agentsmith-solidity-parser",
+        "method": "structural-pattern-rules",
+        "produced_by_step": "analyze_structure",
+        "claim": "SharedVault.configure writes the authority variable owner (src/demo/SharedVault.sol:27) and no caller-authorisation check dominates that statement.",
+        "evidence": [
+          {
+            "path": "src/demo/SharedVault.sol",
+            "lines": "27-27",
+            "role": "primary"
+          },
+          {
+            "path": "src/demo/SharedVault.sol",
+            "lines": "25-25",
+            "role": "context"
+          }
+        ],
+        "evaluations": [
+          {
+            "evaluation_id": "b4d5cc41-368b-405f-8c4f-08337d463a22",
+            "evaluator": "execution-challenge-access-control@1",
+            "analysis_family": "agentsmith-solidity-parser",
+            "method": "bounded-execution",
+            "outcome": "contradicts",
+            "rationale": "unprivileged-caller execution (reachability of the sensitive statement): executed counterexample: the privileged deployer's transaction reaches src/demo/SharedVault.sol:27, and every unprivileged attempt on the same path reverts at a check on the caller (require failed: owner == address(0) || msg.sender == owner). Trace: deployment: privileged address is a third party; constructor run by it | control: the privileged deployer calls configure(...) -> completes and reaches src/demo/SharedVault.sol:27 | attacker calls configure(\"attacker\") -> REVERTS: require failed: owner == address(0) || msg.sen",
+            "relation": "same-family",
+            "relation_to_investigation": "same-family"
+          }
+        ]
+      },
+      {
+        "hypothesis_id": "208a49d0-4e23-42cc-bace-0e26e0a04783",
+        "generator": "slither@0.11.3",
+        "generator_kind": "deterministic_rule",
+        "analysis_family": "slither-ir",
+        "method": "static-detectors",
+        "produced_by_step": "slither_scan",
+        "claim": "Slither protected-vars (High impact, High confidence) in SharedVault.configure: SharedVault.configure(address) (src/demo/SharedVault.sol) should have a caller check protecting owner [AUTHORED STAND-IN OUTPUT]",
+        "evidence": [
+          {
+            "path": "src/demo/SharedVault.sol",
+            "lines": "25-27",
+            "role": "primary"
+          }
+        ],
+        "evaluations": [
+          {
+            "evaluation_id": "60940904-e17b-481f-aa21-99ab823caac0",
+            "evaluator": "execution-challenge-access-control@1",
+            "analysis_family": "agentsmith-solidity-parser",
+            "method": "bounded-execution",
+            "outcome": "inconclusive",
+            "rationale": "unprivileged-caller execution (reachability of the sensitive statement): the sensitive statement is not reachable even by the privileged deployer in the model (require failed: owner == address(0) || msg.sender == owner), so the model cannot judge it.",
+            "relation": "cross-family",
+            "relation_to_investigation": "same-family"
+          }
+        ]
+      }
+    ],
+    "generators": [
+      "slither@0.11.3",
+      "solidity-structural-specialists@1"
+    ],
+    "generator_families": [
+      "agentsmith-solidity-parser",
+      "slither-ir"
+    ],
+    "independent_generation": true,
+    "corroboration": {
+      "same_family": 0,
+      "cross_family": 0,
+      "unknown_family": 0
+    },
+    "contradictions": [
+      {
+        "kind": "refuted_by_another_engine",
+        "for": {
+          "engine": "solidity-structural-specialists@1",
+          "analysis_family": "agentsmith-solidity-parser",
+          "stance": "asserts",
+          "hypothesis_id": "c490cdb6-7e0f-4171-90de-8dd4c93c028d"
+        },
+        "against": {
+          "engine": "execution-challenge-access-control@1",
+          "analysis_family": "agentsmith-solidity-parser",
+          "stance": "contradicts",
+          "hypothesis_id": "c490cdb6-7e0f-4171-90de-8dd4c93c028d",
+          "evaluation_id": "b4d5cc41-368b-405f-8c4f-08337d463a22"
+        },
+        "families": "same-family",
+        "note": "solidity-structural-specialists@1 (agentsmith-solidity-parser) asserts the lead; execution-challenge-access-control@1 (agentsmith-solidity-parser) executed a counterexample when evaluating that hypothesis. Both records are kept; neither overrides the other without a human decision."
+      },
+      {
+        "kind": "refuted_by_another_engine",
+        "for": {
+          "engine": "slither@0.11.3",
+          "analysis_family": "slither-ir",
+          "stance": "asserts",
+          "hypothesis_id": "208a49d0-4e23-42cc-bace-0e26e0a04783"
+        },
+        "against": {
+          "engine": "execution-challenge-access-control@1",
+          "analysis_family": "agentsmith-solidity-parser",
+          "stance": "contradicts",
+          "hypothesis_id": "c490cdb6-7e0f-4171-90de-8dd4c93c028d",
+          "evaluation_id": "b4d5cc41-368b-405f-8c4f-08337d463a22"
+        },
+        "families": "cross-family",
+        "note": "slither@0.11.3 (slither-ir) asserts the lead; execution-challenge-access-control@1 (agentsmith-solidity-parser) executed a counterexample when evaluating the same lead as reported by solidity-structural-specialists@1. Both records are kept; neither overrides the other without a human decision."
+      }
+    ],
+    "assessment": "contradicted",
+    "note": "2 hypotheses from 2 generator(s) point at the same root-cause statement: ONE investigation. Each engine's claim and evidence is kept separately below. Generators of different analysis families reported it independently; that is independent generation, not validation."
+  },
+  "uncertain_case": {
+    "investigation_id": "3ac4b094e6f24d3600aeb631f049f6f22b1ee08bf94328c6e281e47af4806dc7:unresolved:4bb8c028-939f-44bb-8020-9eea5b1cca92",
+    "lead_key": "3ac4b094e6f24d3600aeb631f049f6f22b1ee08bf94328c6e281e47af4806dc7",
+    "key_scheme": "agentsmith-lead-key/2",
+    "keyed": true,
+    "anchor": {
+      "repository": "scroll-tech/usx-contracts",
+      "class": "reentrancy",
+      "file": "src/demo/SharedVault.sol",
+      "contract": "SharedVault",
+      "function": "withdraw"
+    },
+    "identity": {
+      "status": "unresolved",
+      "contract_scope": "",
+      "mechanism": [],
+      "pointers": [
+        {
+          "file": "src/demo/SharedVault.sol",
+          "line": 17,
+          "written": []
+        }
+      ],
+      "unresolved_reasons": [
+        "the producer named a function, not a statement: no mechanism anchor is recorded for this lead"
+      ],
+      "model_sha256": "faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24"
+    },
+    "relationships": [
+      {
+        "with": "6259f8f87ffe25e227977c2dc379a05b21f91dadbd25abae3177904b9fd7c111",
+        "relationship": "uncertain",
+        "rule": "mechanism_not_recorded",
+        "reason": "both are reentrancy leads in SharedVault.withdraw, but one has no mechanism anchor. The same function and class are not enough to call them one issue, so they stay separate."
+      }
+    ],
+    "decisions": [
+      {
+        "decision": "unresolved",
+        "relationship": null,
+        "rule": "mechanism_not_recorded",
+        "reason": "no mechanism anchor could be established (the producer named a function, not a statement: no mechanism anchor is recorded for this lead); the lead is its own investigation and is never merged",
+        "investigations": [
+          "3ac4b094e6f24d3600aeb631f049f6f22b1ee08bf94328c6e281e47af4806dc7:unresolved:4bb8c028-939f-44bb-8020-9eea5b1cca92"
+        ],
+        "hypothesis_ids": [
+          "4bb8c028-939f-44bb-8020-9eea5b1cca92"
+        ],
+        "facts": {
+          "generator": "slither@0.11.3",
+          "class": "reentrancy",
+          "contract": "SharedVault",
+          "function": "withdraw",
+          "pointer": "src/demo/SharedVault.sol:17"
+        },
+        "provenance": {
+          "resolver": "lead-identity-resolver/1",
+          "key_scheme": "agentsmith-lead-key/2",
+          "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+          "repository": "scroll-tech/usx-contracts",
+          "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+          "model_sha256": "faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24"
+        }
+      },
+      {
+        "decision": "kept_separate",
+        "relationship": "uncertain",
+        "rule": "mechanism_not_recorded",
+        "reason": "both are reentrancy leads in SharedVault.withdraw, but one has no mechanism anchor. The same function and class are not enough to call them one issue, so they stay separate.",
+        "investigations": [
+          "3ac4b094e6f24d3600aeb631f049f6f22b1ee08bf94328c6e281e47af4806dc7:unresolved:4bb8c028-939f-44bb-8020-9eea5b1cca92",
+          "6259f8f87ffe25e227977c2dc379a05b21f91dadbd25abae3177904b9fd7c111"
+        ],
+        "hypothesis_ids": [
+          "4bb8c028-939f-44bb-8020-9eea5b1cca92",
+          "46824011-aaba-4445-9c3a-c423f2e87239",
+          "9cc7d3bb-a2f4-41ae-b96c-57121a78e38e"
+        ],
+        "facts": {
+          "class_a": "reentrancy",
+          "class_b": "reentrancy",
+          "contract": "SharedVault",
+          "function": "withdraw",
+          "mechanism_a": [],
+          "mechanism_b": [
+            "call:low-level-call:msg.sender@withdraw#0"
+          ],
+          "shared_statements": []
+        },
+        "provenance": {
+          "resolver": "lead-identity-resolver/1",
+          "key_scheme": "agentsmith-lead-key/2",
+          "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+          "repository": "scroll-tech/usx-contracts",
+          "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+          "model_sha256": "faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24"
+        }
+      }
+    ],
+    "contributions": [
+      {
+        "hypothesis_id": "4bb8c028-939f-44bb-8020-9eea5b1cca92",
+        "generator": "slither@0.11.3",
+        "generator_kind": "deterministic_rule",
+        "analysis_family": "slither-ir",
+        "method": "static-detectors",
+        "produced_by_step": "slither_scan",
+        "claim": "Slither reentrancy-events (Low impact, Medium confidence) in SharedVault.withdraw: Reentrancy in SharedVault.withdraw() (src/demo/SharedVault.sol): an event could be emitted after the call [AUTHORED STAND-IN OUTPUT; function-level, no statement named]",
+        "evidence": [
+          {
+            "path": "src/demo/SharedVault.sol",
+            "lines": "17-22",
+            "role": "primary"
+          }
+        ],
+        "evaluations": [
+          {
+            "evaluation_id": "09f30caf-950f-4130-89c1-a0c73a74ecf9",
+            "evaluator": "reentrancy-execution-validator@1",
+            "analysis_family": "agentsmith-solidity-parser",
+            "method": "bounded-execution",
+            "outcome": "supports",
+            "rationale": "Executed model: a re-entrant attacker extracts 2 ether where the best honest sequence of the same calls extracts 1 ether (attacker credit 1 ether, amount 1 ether, re-entering withdraw, depth 1). Trace: scenario: contract holds 11 ether (attacker credit 1 ether, others 10 ether) | entry: withdraw() | withdraw: call sends 1 ether to the attacker (line 20) | attacker receive hook re-enters withdraw() at depth 1 (triggered by line 20) | withdraw: call sends 1 ether to the attacker (line 20) | result: attacker received 2 ether in 2 payout(s); honest sequence: 1 ether",
+            "relation": "cross-family",
+            "relation_to_investigation": "cross-family"
+          }
+        ]
+      }
+    ],
+    "generators": [
+      "slither@0.11.3"
+    ],
+    "generator_families": [
+      "slither-ir"
+    ],
+    "independent_generation": false,
+    "corroboration": {
+      "same_family": 0,
+      "cross_family": 1,
+      "unknown_family": 0
+    },
+    "contradictions": [],
+    "assessment": "supported_cross_family",
+    "note": "No mechanism anchor could be established for this lead, so it is its own investigation and is never merged."
+  },
+  "identity": {
+    "key_scheme": "agentsmith-lead-key/2",
+    "resolver": "lead-identity-resolver/1",
+    "decisions": [
+      {
+        "decision": "unresolved",
+        "relationship": null,
+        "rule": "mechanism_not_recorded",
+        "reason": "no mechanism anchor could be established (the producer named a function, not a statement: no mechanism anchor is recorded for this lead); the lead is its own investigation and is never merged",
+        "investigations": [
+          "3ac4b094e6f24d3600aeb631f049f6f22b1ee08bf94328c6e281e47af4806dc7:unresolved:4bb8c028-939f-44bb-8020-9eea5b1cca92"
+        ],
+        "hypothesis_ids": [
+          "4bb8c028-939f-44bb-8020-9eea5b1cca92"
+        ],
+        "facts": {
+          "generator": "slither@0.11.3",
+          "class": "reentrancy",
+          "contract": "SharedVault",
+          "function": "withdraw",
+          "pointer": "src/demo/SharedVault.sol:17"
+        },
+        "provenance": {
+          "resolver": "lead-identity-resolver/1",
+          "key_scheme": "agentsmith-lead-key/2",
+          "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+          "repository": "scroll-tech/usx-contracts",
+          "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+          "model_sha256": "faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24"
+        }
+      },
+      {
+        "decision": "merged",
+        "relationship": "same_issue",
+        "rule": "same_mechanism_anchor",
+        "reason": "the leads have the same class, contract and function and point at the same root-cause statement (equal mechanism anchor); their affected state is compatible. They are ONE investigation; each hypothesis and its evidence stays separate.",
+        "investigations": [
+          "6259f8f87ffe25e227977c2dc379a05b21f91dadbd25abae3177904b9fd7c111"
+        ],
+        "hypothesis_ids": [
+          "46824011-aaba-4445-9c3a-c423f2e87239",
+          "9cc7d3bb-a2f4-41ae-b96c-57121a78e38e"
+        ],
+        "facts": {
+          "mechanism": [
+            "call:low-level-call:msg.sender@withdraw#0"
+          ],
+          "class": "reentrancy",
+          "contract": "SharedVault",
+          "function": "withdraw",
+          "members": [
+            {
+              "hypothesis_id": "46824011-aaba-4445-9c3a-c423f2e87239",
+              "generator": "slither@0.11.3",
+              "pointer": "src/demo/SharedVault.sol:17",
+              "written": [
+                "balances"
+              ]
+            },
+            {
+              "hypothesis_id": "9cc7d3bb-a2f4-41ae-b96c-57121a78e38e",
+              "generator": "solidity-structural-specialists@1",
+              "pointer": "src/demo/SharedVault.sol:20",
+              "written": [
+                "balances"
+              ]
+            }
+          ]
+        },
+        "provenance": {
+          "resolver": "lead-identity-resolver/1",
+          "key_scheme": "agentsmith-lead-key/2",
+          "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+          "repository": "scroll-tech/usx-contracts",
+          "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+          "model_sha256": "faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24"
+        }
+      },
+      {
+        "decision": "merged",
+        "relationship": "same_issue",
+        "rule": "same_mechanism_anchor",
+        "reason": "the leads have the same class, contract and function and point at the same root-cause statement (equal mechanism anchor); their affected state is compatible. They are ONE investigation; each hypothesis and its evidence stays separate.",
+        "investigations": [
+          "b932ed22752147dc22589f34abd8f21bf8d036ff5931f6f3ffae931f4a0d45a9"
+        ],
+        "hypothesis_ids": [
+          "208a49d0-4e23-42cc-bace-0e26e0a04783",
+          "c490cdb6-7e0f-4171-90de-8dd4c93c028d"
+        ],
+        "facts": {
+          "mechanism": [
+            "stmt:owner=o;@configure#0"
+          ],
+          "class": "access-control",
+          "contract": "SharedVault",
+          "function": "configure",
+          "members": [
+            {
+              "hypothesis_id": "208a49d0-4e23-42cc-bace-0e26e0a04783",
+              "generator": "slither@0.11.3",
+              "pointer": "src/demo/SharedVault.sol:25",
+              "written": []
+            },
+            {
+              "hypothesis_id": "c490cdb6-7e0f-4171-90de-8dd4c93c028d",
+              "generator": "solidity-structural-specialists@1",
+              "pointer": "src/demo/SharedVault.sol:27",
+              "written": []
+            }
+          ]
+        },
+        "provenance": {
+          "resolver": "lead-identity-resolver/1",
+          "key_scheme": "agentsmith-lead-key/2",
+          "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+          "repository": "scroll-tech/usx-contracts",
+          "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+          "model_sha256": "faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24"
+        }
+      },
+      {
+        "decision": "kept_separate",
+        "relationship": "uncertain",
+        "rule": "mechanism_not_recorded",
+        "reason": "both are reentrancy leads in SharedVault.withdraw, but one has no mechanism anchor. The same function and class are not enough to call them one issue, so they stay separate.",
+        "investigations": [
+          "3ac4b094e6f24d3600aeb631f049f6f22b1ee08bf94328c6e281e47af4806dc7:unresolved:4bb8c028-939f-44bb-8020-9eea5b1cca92",
+          "6259f8f87ffe25e227977c2dc379a05b21f91dadbd25abae3177904b9fd7c111"
+        ],
+        "hypothesis_ids": [
+          "4bb8c028-939f-44bb-8020-9eea5b1cca92",
+          "46824011-aaba-4445-9c3a-c423f2e87239",
+          "9cc7d3bb-a2f4-41ae-b96c-57121a78e38e"
+        ],
+        "facts": {
+          "class_a": "reentrancy",
+          "class_b": "reentrancy",
+          "contract": "SharedVault",
+          "function": "withdraw",
+          "mechanism_a": [],
+          "mechanism_b": [
+            "call:low-level-call:msg.sender@withdraw#0"
+          ],
+          "shared_statements": []
+        },
+        "provenance": {
+          "resolver": "lead-identity-resolver/1",
+          "key_scheme": "agentsmith-lead-key/2",
+          "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+          "repository": "scroll-tech/usx-contracts",
+          "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+          "model_sha256": "faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24"
+        }
+      }
+    ],
+    "step_output_decisions": 4,
+    "lead_key_scheme_recorded_by": {
+      "analyze_structure": "agentsmith-lead-key/2",
+      "slither_scan": "agentsmith-lead-key/2"
+    }
+  },
+  "continuity": {
+    "snapshot_id": "2cdd42ca-773e-4d97-816c-76c8ee636e88",
+    "ordering": "snapshots of the same repository in the order they were recorded (created_at); commit ancestry is not known and not claimed",
+    "snapshots_compared": 2,
+    "legacy_snapshots_not_comparable": 0,
+    "leads": [
+      {
+        "lead_key": "056a4a9c8694bb66ba93eeb9b2473001eb58266d67317438066fbddbe29a2ba2",
+        "status": "continuing",
+        "first_seen": {
+          "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+          "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c"
+        },
+        "seen_in": [
+          {
+            "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+            "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+            "file": "test/USX.t.sol"
+          },
+          {
+            "snapshot_id": "191a9dba-1eea-45b5-9351-13cef8025c44",
+            "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+            "file": "test/USX.t.sol"
+          }
+        ],
+        "absent_in": [],
+        "moved_from": null,
+        "possibly_changed_from": []
+      },
+      {
+        "lead_key": "3ac4b094e6f24d3600aeb631f049f6f22b1ee08bf94328c6e281e47af4806dc7",
+        "status": "continuing",
+        "first_seen": {
+          "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+          "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c"
+        },
+        "seen_in": [
+          {
+            "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+            "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+            "file": "src/demo/SharedVault.sol"
+          },
+          {
+            "snapshot_id": "191a9dba-1eea-45b5-9351-13cef8025c44",
+            "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+            "file": "src/demo/SharedVault.sol"
+          }
+        ],
+        "absent_in": [],
+        "moved_from": null,
+        "possibly_changed_from": []
+      },
+      {
+        "lead_key": "40d8eba1c595c09761a8b534220411bf49670020fc1949869a5fa679bc84b807",
+        "status": "continuing",
+        "first_seen": {
+          "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+          "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c"
+        },
+        "seen_in": [
+          {
+            "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+            "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+            "file": "src/BridgedToken.sol"
+          },
+          {
+            "snapshot_id": "191a9dba-1eea-45b5-9351-13cef8025c44",
+            "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+            "file": "src/BridgedToken.sol"
+          }
+        ],
+        "absent_in": [],
+        "moved_from": null,
+        "possibly_changed_from": []
+      },
+      {
+        "lead_key": "6259f8f87ffe25e227977c2dc379a05b21f91dadbd25abae3177904b9fd7c111",
+        "status": "continuing",
+        "first_seen": {
+          "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+          "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c"
+        },
+        "seen_in": [
+          {
+            "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+            "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+            "file": "src/demo/SharedVault.sol"
+          },
+          {
+            "snapshot_id": "191a9dba-1eea-45b5-9351-13cef8025c44",
+            "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+            "file": "src/demo/SharedVault.sol"
+          }
+        ],
+        "absent_in": [],
+        "moved_from": null,
+        "possibly_changed_from": []
+      },
+      {
+        "lead_key": "b932ed22752147dc22589f34abd8f21bf8d036ff5931f6f3ffae931f4a0d45a9",
+        "status": "continuing",
+        "first_seen": {
+          "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+          "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c"
+        },
+        "seen_in": [
+          {
+            "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+            "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+            "file": "src/demo/SharedVault.sol"
+          },
+          {
+            "snapshot_id": "191a9dba-1eea-45b5-9351-13cef8025c44",
+            "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+            "file": "src/demo/SharedVault.sol"
+          }
+        ],
+        "absent_in": [],
+        "moved_from": null,
+        "possibly_changed_from": []
+      },
+      {
+        "lead_key": "df57631244d6d52c1d3c75f6ea48f06aa470f4b953ccd96a162edfec2f9a4824",
+        "status": "continuing",
+        "first_seen": {
+          "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+          "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c"
+        },
+        "seen_in": [
+          {
+            "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+            "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+            "file": "src/oft/StakedUSXOFT.sol"
+          },
+          {
+            "snapshot_id": "191a9dba-1eea-45b5-9351-13cef8025c44",
+            "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+            "file": "src/oft/StakedUSXOFT.sol"
+          }
+        ],
+        "absent_in": [],
+        "moved_from": null,
+        "possibly_changed_from": []
+      },
+      {
+        "lead_key": "f66920ef803ae2f31a1f55744fcbaf9a5967a51ee992e53d175d0e0d4f205de3",
+        "status": "continuing",
+        "first_seen": {
+          "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+          "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c"
+        },
+        "seen_in": [
+          {
+            "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+            "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+            "file": "src/mocks/MockAssetManager.sol"
+          },
+          {
+            "snapshot_id": "191a9dba-1eea-45b5-9351-13cef8025c44",
+            "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+            "file": "src/mocks/MockAssetManager.sol"
+          }
+        ],
+        "absent_in": [],
+        "moved_from": null,
+        "possibly_changed_from": []
+      }
+    ],
+    "disappeared": []
+  },
+  "investigation_summary": {
+    "hypotheses": 9,
+    "investigations": 7,
+    "multi_engine": 2,
+    "independent_generation": 2,
+    "with_contradictions": 1,
+    "contradictions": 2,
+    "unkeyed": 0,
+    "by_assessment": {
+      "corroborated_same_family": 3,
+      "supported_cross_family": 1,
+      "contradicted": 1,
+      "open": 2
+    },
+    "merged": 2,
+    "unresolved_identity": 1,
+    "legacy_scheme_1": 0,
+    "related_pairs": 0,
+    "uncertain_pairs": 1
+  },
+  "dossier": {
+    "content_sha256": "91db7e136419bfe85a5bc0b623d2b59271b248ec69d02633bff0db4c27297220",
+    "entries": 9,
+    "investigations": 7,
+    "step_output_leads": 7,
+    "step_output_hypotheses": 9,
+    "coverage": {
+      "schema": "agentsmith-analysis-coverage/2",
+      "status": "partial",
+      "solidity_files": 24,
+      "contracts": 28,
+      "functions": 79,
+      "problems": [],
+      "sources": {
+        "discovered": 24,
+        "analysed": 24,
+        "not_analysed": [],
+        "provenance": "repo_snapshot_files against the inputs of the stored protocol model (architecture.model_sha256) and analyze_structure.output.problems"
+      },
+      "imports": {
+        "status": "computed",
+        "total": 12,
+        "in_snapshot": 11,
+        "from_dependencies": 1,
+        "unresolved": [],
+        "provenance": "import facts of the shared protocol model the analysis step recorded (read by hash; shared_model.sha256)"
+      },
+      "dependencies": {
+        "status": "partial",
+        "manifest_digest": "6bca023a6f5f303f76f672ae584d773d9a7c3726745efa0d507eb70536b0a1c7",
+        "resolved": [
+          {
+            "name": "lib/vault-lib",
+            "kind": "git_submodule",
+            "parent": "scroll-tech/usx-contracts@9e972566deb59b4d2c499015c2557c5e5f236e3c",
+            "pinned_commit": "fb583025e1a54eabe49a8838acc95c6bb7c65bc5",
+            "version": null,
+            "content_identity": "tree ea9ede7f1aab3a9e1f515c10d54cac02e23d9a3c, file manifest 16c4f94f834ec177e7f54a0bd2753ebbae8ce216367ecf0a5ef39745f55529e0",
+            "provenance": "the run's dependency manifest (agentsmith-dependency-resolver/1; digest in dependencies.manifest_digest): pinned by the gitlink of the parent tree; acquired at exactly that commit; stored bytes checked against its git objects"
+          },
+          {
+            "name": "lib/vault-lib/lib/nested-lib",
+            "kind": "git_submodule",
+            "parent": "acme-labs/vault-lib@fb583025e1a54eabe49a8838acc95c6bb7c65bc5",
+            "pinned_commit": "0f0a94bf9445296614375d606e5ff5bde3bcc287",
+            "version": null,
+            "content_identity": "tree e9155d20ab4df086e3187f2b56d88c3cf0bb0b18, file manifest ab627f9810a7d3ec125aedc9828dee9d20b386fa860086e5d438e90a956d698e",
+            "provenance": "the run's dependency manifest (agentsmith-dependency-resolver/1; digest in dependencies.manifest_digest): pinned by the gitlink of the parent tree; acquired at exactly that commit; stored bytes checked against its git objects"
+          }
+        ],
+        "unresolved": [
+          {
+            "name": "lib/ghost",
+            "kind": "git_submodule",
+            "parent": "scroll-tech/usx-contracts@9e972566deb59b4d2c499015c2557c5e5f236e3c",
+            "pinned_commit": "4444444444444444444444444444444444444444",
+            "version": null,
+            "reason_code": "unavailable",
+            "reason": "repository_not_found: the repository was not found (it may not exist, or it is not public)",
+            "imported_by_analysed_sources": 0,
+            "provenance": "the run's dependency manifest (agentsmith-dependency-resolver/1; digest in dependencies.manifest_digest)"
+          },
+          {
+            "name": "lib/gitlab-lib",
+            "kind": "git_submodule",
+            "parent": "scroll-tech/usx-contracts@9e972566deb59b4d2c499015c2557c5e5f236e3c",
+            "pinned_commit": "3333333333333333333333333333333333333333",
+            "version": null,
+            "reason_code": "disallowed_host",
+            "reason": "host gitlab.com is not on the acquisition allow-list (github.com only)",
+            "imported_by_analysed_sources": 0,
+            "provenance": "the run's dependency manifest (agentsmith-dependency-resolver/1; digest in dependencies.manifest_digest)"
+          },
+          {
+            "name": "lib/no-url",
+            "kind": "git_submodule",
+            "parent": "scroll-tech/usx-contracts@9e972566deb59b4d2c499015c2557c5e5f236e3c",
+            "pinned_commit": "5555555555555555555555555555555555555555",
+            "version": null,
+            "reason_code": "missing_url",
+            "reason": "the tree pins 5555555555555555555555555555555555555555 at this path, but .gitmodules of scroll-tech/usx-contracts@9e972566deb59b4d2c499015c2557c5e5f236e3c gives no URL for it, so its source is unknown",
+            "imported_by_analysed_sources": 0,
+            "provenance": "the run's dependency manifest (agentsmith-dependency-resolver/1; digest in dependencies.manifest_digest)"
+          },
+          {
+            "name": "lib/unpinned",
+            "kind": "git_submodule",
+            "parent": "scroll-tech/usx-contracts@9e972566deb59b4d2c499015c2557c5e5f236e3c",
+            "pinned_commit": null,
+            "version": null,
+            "reason_code": "unpinned",
+            "reason": ".gitmodules declares this submodule, but the tree of scroll-tech/usx-contracts@9e972566deb59b4d2c499015c2557c5e5f236e3c has no gitlink at lib/unpinned: there is no pinned commit, and a branch head is never fetched",
+            "imported_by_analysed_sources": 0,
+            "provenance": "the run's dependency manifest (agentsmith-dependency-resolver/1; digest in dependencies.manifest_digest)"
+          },
+          {
+            "name": "lib/vault-lib/lib/nested-lib/lib/deeper",
+            "kind": "git_submodule",
+            "parent": "acme-labs/nested-lib@0f0a94bf9445296614375d606e5ff5bde3bcc287",
+            "pinned_commit": "7777777777777777777777777777777777777777",
+            "version": null,
+            "reason_code": "nested_depth_exceeded",
+            "reason": "nested submodule at depth 3; the limit is 2 (pinned at 7777777777777777777777777777777777777777, not fetched)",
+            "imported_by_analysed_sources": 0,
+            "provenance": "the run's dependency manifest (agentsmith-dependency-resolver/1; digest in dependencies.manifest_digest)"
+          },
+          {
+            "name": "@openzeppelin/contracts",
+            "kind": "package",
+            "parent": "scroll-tech/usx-contracts@9e972566deb59b4d2c499015c2557c5e5f236e3c",
+            "pinned_commit": null,
+            "version": "5.0.2",
+            "reason_code": "package_not_acquired",
+            "reason": "pinned by the lockfile with an integrity hash, but not acquired: no package source is on the acquisition allow-list and no storage exists for a non-git snapshot (db/drafts/c3-dependency-records)",
+            "imported_by_analysed_sources": 0,
+            "provenance": "the run's dependency manifest (agentsmith-dependency-resolver/1; digest in dependencies.manifest_digest): package.json and package-lock.json integrity"
+          },
+          {
+            "name": "unpinned-pkg",
+            "kind": "package",
+            "parent": "scroll-tech/usx-contracts@9e972566deb59b4d2c499015c2557c5e5f236e3c",
+            "pinned_commit": null,
+            "version": null,
+            "reason_code": "package_unpinned",
+            "reason": "the lockfile does not pin this package with an integrity hash; it is never fetched",
+            "imported_by_analysed_sources": 0,
+            "provenance": "the run's dependency manifest (agentsmith-dependency-resolver/1; digest in dependencies.manifest_digest): package.json"
+          }
+        ],
+        "unresolved_by_reason": {
+          "disallowed_host": 1,
+          "missing_url": 1,
+          "nested_depth_exceeded": 1,
+          "package_not_acquired": 1,
+          "package_unpinned": 1,
+          "unavailable": 1,
+          "unpinned": 1
+        },
+        "provenance": "the run's dependency manifest (agentsmith-dependency-resolver/1; digest in dependencies.manifest_digest)"
+      },
+      "unsupported_features": {
+        "status": "computed",
+        "total": 1,
+        "by_feature": {
+          "inline-assembly": 1
+        },
+        "items": [
+          {
+            "feature": "inline-assembly",
+            "at": "src/TreasuryStorage.sol:19",
+            "reason": "inline assembly is not analysed"
+          }
+        ],
+        "provenance": "not-modelled list of the stored protocol model (architecture.model_sha256; structural analysis)"
+      },
+      "partial_because": [
+        {
+          "code": "dependency_unresolved",
+          "count": 7,
+          "detail": "dependencies were not acquired (disallowed_host 1, missing_url 1, nested_depth_exceeded 1, package_not_acquired 1, package_unpinned 1, unavailable 1, unpinned 1)"
+        },
+        {
+          "code": "unsupported_feature",
+          "count": 1,
+          "detail": "constructs the structural analysis does not model (inline-assembly 1)"
+        }
+      ],
+      "external_tools": [
+        {
+          "tool": "slither",
+          "pinned_version": "0.11.3",
+          "status": "completed",
+          "version": "0.11.3",
+          "solc_version": "0.8.28",
+          "generator": "slither@0.11.3",
+          "leads": 3,
+          "informational_detections": 1,
+          "unanchored": 0,
+          "leads_not_recorded": 0
+        }
+      ]
+    }
+  },
+  "independence": {
+    "self_evaluation_refused": "refused by the database: an evaluation cannot be made by the generator of its hypothesis (solidity-structural-specialists)",
+    "relations": [
+      {
+        "hypothesis": "9cc7d3bb-a2f4-41ae-b96c-57121a78e38e",
+        "generator": "solidity-structural-specialists@1",
+        "evaluator": "reentrancy-execution-validator@1",
+        "relation_to_generator": "same-family",
+        "relation_to_investigation": "same-family",
+        "outcome": "supports"
+      },
+      {
+        "hypothesis": "46824011-aaba-4445-9c3a-c423f2e87239",
+        "generator": "slither@0.11.3",
+        "evaluator": "reentrancy-execution-validator@1",
+        "relation_to_generator": "cross-family",
+        "relation_to_investigation": "same-family",
+        "outcome": "supports"
+      },
+      {
+        "hypothesis": "c490cdb6-7e0f-4171-90de-8dd4c93c028d",
+        "generator": "solidity-structural-specialists@1",
+        "evaluator": "execution-challenge-access-control@1",
+        "relation_to_generator": "same-family",
+        "relation_to_investigation": "same-family",
+        "outcome": "contradicts"
+      },
+      {
+        "hypothesis": "208a49d0-4e23-42cc-bace-0e26e0a04783",
+        "generator": "slither@0.11.3",
+        "evaluator": "execution-challenge-access-control@1",
+        "relation_to_generator": "cross-family",
+        "relation_to_investigation": "same-family",
+        "outcome": "inconclusive"
+      }
+    ]
+  },
+  "dependencies": {
+    "digest": "6bca023a6f5f303f76f672ae584d773d9a7c3726745efa0d507eb70536b0a1c7",
+    "blob_sha256": "d0a4dc2e22c7fc2d25353a2992a0c7a5c6049d1886317fc5ea329d1b46aed244",
+    "records": [
+      {
+        "kind": "git_submodule",
+        "path": "lib/ghost",
+        "depth": 1,
+        "parent": {
+          "tree_sha": "ca3754f33cb2cebc94be316d23a81df9c1215a30",
+          "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+          "repository": "scroll-tech/usx-contracts",
+          "path_in_parent": "lib/ghost"
+        },
+        "reason": "repository_not_found: the repository was not found (it may not exist, or it is not public)",
+        "status": "unavailable",
+        "tree_sha": null,
+        "file_count": null,
+        "repository": "acme-labs/ghost-lib",
+        "source_url": "https://github.com/acme-labs/ghost-lib",
+        "snapshot_id": null,
+        "completeness": null,
+        "declared_url": "https://github.com/acme-labs/ghost-lib.git",
+        "stored_bytes": null,
+        "pinned_commit": "4444444444444444444444444444444444444444",
+        "manifest_sha256": null,
+        "pin_established_by": "gitlink_in_parent_tree"
+      },
+      {
+        "kind": "git_submodule",
+        "path": "lib/gitlab-lib",
+        "depth": 1,
+        "parent": {
+          "tree_sha": "ca3754f33cb2cebc94be316d23a81df9c1215a30",
+          "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+          "repository": "scroll-tech/usx-contracts",
+          "path_in_parent": "lib/gitlab-lib"
+        },
+        "reason": "host gitlab.com is not on the acquisition allow-list (github.com only)",
+        "status": "disallowed_host",
+        "tree_sha": null,
+        "file_count": null,
+        "repository": null,
+        "source_url": null,
+        "snapshot_id": null,
+        "completeness": null,
+        "declared_url": "https://gitlab.com/acme-labs/gitlab-lib.git",
+        "stored_bytes": null,
+        "pinned_commit": "3333333333333333333333333333333333333333",
+        "manifest_sha256": null,
+        "pin_established_by": "gitlink_in_parent_tree"
+      },
+      {
+        "kind": "git_submodule",
+        "path": "lib/no-url",
+        "depth": 1,
+        "parent": {
+          "tree_sha": "ca3754f33cb2cebc94be316d23a81df9c1215a30",
+          "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+          "repository": "scroll-tech/usx-contracts",
+          "path_in_parent": "lib/no-url"
+        },
+        "reason": "the tree pins 5555555555555555555555555555555555555555 at this path, but .gitmodules of scroll-tech/usx-contracts@9e972566deb59b4d2c499015c2557c5e5f236e3c gives no URL for it, so its source is unknown",
+        "status": "missing_url",
+        "tree_sha": null,
+        "file_count": null,
+        "repository": null,
+        "source_url": null,
+        "snapshot_id": null,
+        "completeness": null,
+        "declared_url": null,
+        "stored_bytes": null,
+        "pinned_commit": "5555555555555555555555555555555555555555",
+        "manifest_sha256": null,
+        "pin_established_by": "gitlink_in_parent_tree"
+      },
+      {
+        "kind": "git_submodule",
+        "path": "lib/unpinned",
+        "depth": 1,
+        "parent": {
+          "tree_sha": "ca3754f33cb2cebc94be316d23a81df9c1215a30",
+          "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+          "repository": "scroll-tech/usx-contracts",
+          "path_in_parent": "lib/unpinned"
+        },
+        "reason": ".gitmodules declares this submodule, but the tree of scroll-tech/usx-contracts@9e972566deb59b4d2c499015c2557c5e5f236e3c has no gitlink at lib/unpinned: there is no pinned commit, and a branch head is never fetched",
+        "status": "unpinned",
+        "tree_sha": null,
+        "file_count": null,
+        "repository": null,
+        "source_url": null,
+        "snapshot_id": null,
+        "completeness": null,
+        "declared_url": "https://github.com/acme-labs/unpinned-lib",
+        "stored_bytes": null,
+        "pinned_commit": null,
+        "manifest_sha256": null,
+        "pin_established_by": null
+      },
+      {
+        "kind": "git_submodule",
+        "path": "lib/vault-lib",
+        "depth": 1,
+        "parent": {
+          "tree_sha": "ca3754f33cb2cebc94be316d23a81df9c1215a30",
+          "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+          "repository": "scroll-tech/usx-contracts",
+          "path_in_parent": "lib/vault-lib"
+        },
+        "reason": null,
+        "status": "acquired",
+        "tree_sha": "ea9ede7f1aab3a9e1f515c10d54cac02e23d9a3c",
+        "file_count": 4,
+        "repository": "acme-labs/vault-lib",
+        "source_url": "https://github.com/acme-labs/vault-lib",
+        "snapshot_id": "9874edbf-33f8-460d-acad-804385589b19",
+        "completeness": "complete",
+        "declared_url": "https://github.com/acme-labs/vault-lib",
+        "stored_bytes": 289,
+        "pinned_commit": "fb583025e1a54eabe49a8838acc95c6bb7c65bc5",
+        "manifest_sha256": "16c4f94f834ec177e7f54a0bd2753ebbae8ce216367ecf0a5ef39745f55529e0",
+        "pin_established_by": "gitlink_in_parent_tree"
+      },
+      {
+        "kind": "git_submodule",
+        "path": "lib/vault-lib/lib/nested-lib",
+        "depth": 2,
+        "parent": {
+          "tree_sha": "ea9ede7f1aab3a9e1f515c10d54cac02e23d9a3c",
+          "commit_sha": "fb583025e1a54eabe49a8838acc95c6bb7c65bc5",
+          "repository": "acme-labs/vault-lib",
+          "path_in_parent": "lib/nested-lib"
+        },
+        "reason": null,
+        "status": "acquired",
+        "tree_sha": "e9155d20ab4df086e3187f2b56d88c3cf0bb0b18",
+        "file_count": 3,
+        "repository": "acme-labs/nested-lib",
+        "source_url": "https://github.com/acme-labs/nested-lib",
+        "snapshot_id": "5496ee60-59a6-4150-8afa-bf6b9d69c903",
+        "completeness": "complete",
+        "declared_url": "git@github.com:acme-labs/nested-lib.git",
+        "stored_bytes": 228,
+        "pinned_commit": "0f0a94bf9445296614375d606e5ff5bde3bcc287",
+        "manifest_sha256": "ab627f9810a7d3ec125aedc9828dee9d20b386fa860086e5d438e90a956d698e",
+        "pin_established_by": "gitlink_in_parent_tree"
+      },
+      {
+        "kind": "git_submodule",
+        "path": "lib/vault-lib/lib/nested-lib/lib/deeper",
+        "depth": 3,
+        "parent": {
+          "tree_sha": "e9155d20ab4df086e3187f2b56d88c3cf0bb0b18",
+          "commit_sha": "0f0a94bf9445296614375d606e5ff5bde3bcc287",
+          "repository": "acme-labs/nested-lib",
+          "path_in_parent": "lib/deeper"
+        },
+        "reason": "nested submodule at depth 3; the limit is 2 (pinned at 7777777777777777777777777777777777777777, not fetched)",
+        "status": "nested_depth_exceeded",
+        "tree_sha": null,
+        "file_count": null,
+        "repository": "acme-labs/deeper-lib",
+        "source_url": "https://github.com/acme-labs/deeper-lib",
+        "snapshot_id": null,
+        "completeness": null,
+        "declared_url": "https://github.com/acme-labs/deeper-lib",
+        "stored_bytes": null,
+        "pinned_commit": "7777777777777777777777777777777777777777",
+        "manifest_sha256": null,
+        "pin_established_by": "gitlink_in_parent_tree"
+      }
+    ],
+    "remappings": [
+      {
+        "line": 1,
+        "prefix": "vault-lib/",
+        "target": "lib/vault-lib/src/",
+        "context": null,
+        "available": true,
+        "declared_in": "remappings.txt",
+        "resolves_to": {
+          "kind": "dependency",
+          "path": "lib/vault-lib",
+          "status": "acquired"
+        }
+      },
+      {
+        "line": 2,
+        "prefix": "ghost/",
+        "target": "lib/ghost/src/",
+        "context": null,
+        "available": false,
+        "declared_in": "remappings.txt",
+        "resolves_to": {
+          "kind": "dependency",
+          "path": "lib/ghost",
+          "status": "unavailable"
+        }
+      },
+      {
+        "line": 3,
+        "prefix": "@openzeppelin/contracts/",
+        "target": "node_modules/@openzeppelin/contracts/",
+        "context": null,
+        "available": false,
+        "declared_in": "remappings.txt",
+        "resolves_to": {
+          "kind": "package",
+          "name": "@openzeppelin/contracts"
+        }
+      },
+      {
+        "line": 5,
+        "prefix": "demo/",
+        "target": "src/demo/",
+        "context": null,
+        "available": true,
+        "declared_in": "foundry.toml",
+        "resolves_to": {
+          "kind": "parent_snapshot"
+        }
+      }
+    ],
+    "packages": [
+      {
+        "name": "@openzeppelin/contracts",
+        "reason": "pinned by the lockfile with an integrity hash, but not acquired: no package source is on the acquisition allow-list and no storage exists for a non-git snapshot (db/drafts/c3-dependency-records)",
+        "status": "pinned_not_acquired",
+        "version": "5.0.2",
+        "resolved": "https://registry.npmjs.org/@openzeppelin/contracts/-/contracts-5.0.2.tgz",
+        "integrity": "sha512-BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBw==",
+        "declared_range": "5.0.2",
+        "pin_established_by": "package-lock.json integrity"
+      },
+      {
+        "name": "unpinned-pkg",
+        "reason": "the lockfile does not pin this package with an integrity hash; it is never fetched",
+        "status": "unavailable",
+        "version": null,
+        "resolved": null,
+        "integrity": null,
+        "declared_range": "^1.0.0",
+        "pin_established_by": null
+      }
+    ],
+    "limitations": [
+      {
+        "code": "unavailable",
+        "reason": "repository_not_found: the repository was not found (it may not exist, or it is not public)",
+        "subject": "lib/ghost",
+        "established_by": "acquisition"
+      },
+      {
+        "code": "disallowed_host",
+        "reason": "host gitlab.com is not on the acquisition allow-list (github.com only)",
+        "subject": "lib/gitlab-lib",
+        "established_by": "resolver"
+      },
+      {
+        "code": "missing_url",
+        "reason": "the tree pins 5555555555555555555555555555555555555555 at this path, but .gitmodules of scroll-tech/usx-contracts@9e972566deb59b4d2c499015c2557c5e5f236e3c gives no URL for it, so its source is unknown",
+        "subject": "lib/no-url",
+        "established_by": "resolver"
+      },
+      {
+        "code": "unpinned",
+        "reason": ".gitmodules declares this submodule, but the tree of scroll-tech/usx-contracts@9e972566deb59b4d2c499015c2557c5e5f236e3c has no gitlink at lib/unpinned: there is no pinned commit, and a branch head is never fetched",
+        "subject": "lib/unpinned",
+        "established_by": "resolver"
+      },
+      {
+        "code": "nested_depth_exceeded",
+        "reason": "nested submodule at depth 3; the limit is 2 (pinned at 7777777777777777777777777777777777777777, not fetched)",
+        "subject": "lib/vault-lib/lib/nested-lib/lib/deeper",
+        "established_by": "resolver"
+      },
+      {
+        "code": "remapping_target_missing",
+        "reason": "the remapping targets lib/ghost, which is unavailable",
+        "subject": "ghost/=lib/ghost/src/",
+        "established_by": "resolver"
+      },
+      {
+        "code": "package_not_acquired",
+        "reason": "pinned by the lockfile with an integrity hash, but not acquired: no package source is on the acquisition allow-list and no storage exists for a non-git snapshot (db/drafts/c3-dependency-records)",
+        "subject": "@openzeppelin/contracts",
+        "established_by": "resolver"
+      }
+    ]
+  },
+  "slither_stage": {
+    "status": "tool_completed",
+    "generator": "slither@0.11.3",
+    "stand_in": "AUTHORED STAND-IN OUTPUT (not Slither's detection): a shell script printing fixed JSON in Slither's shape",
+    "remappings_passed": [
+      "vault-lib/=lib/vault-lib/src/",
+      "demo/=src/demo/"
+    ],
+    "dependency_files": 2,
+    "arguments_seen": [
+      "script --solc <solc stand-in> --json - --disable-color --solc-remaps vault-lib/=lib/vault-lib/src/ demo/=src/demo/",
+      "src --solc <solc stand-in> --json - --disable-color --solc-remaps vault-lib/=lib/vault-lib/src/ demo/=src/demo/",
+      "src/asset-manager --solc <solc stand-in> --json - --disable-color --solc-remaps vault-lib/=lib/vault-lib/src/ demo/=src/demo/",
+      "src/cloak --solc <solc stand-in> --json - --disable-color --solc-remaps vault-lib/=lib/vault-lib/src/ demo/=src/demo/",
+      "src/demo --solc <solc stand-in> --json - --disable-color --solc-remaps vault-lib/=lib/vault-lib/src/ demo/=src/demo/",
+      "src/facets --solc <solc stand-in> --json - --disable-color --solc-remaps vault-lib/=lib/vault-lib/src/ demo/=src/demo/"
+    ],
+    "dependency_source_on_disk": true,
+    "leads": 3,
+    "lead_keys": [
+      "3ac4b094e6f24d3600aeb631f049f6f22b1ee08bf94328c6e281e47af4806dc7",
+      "6259f8f87ffe25e227977c2dc379a05b21f91dadbd25abae3177904b9fd7c111",
+      "b932ed22752147dc22589f34abd8f21bf8d036ff5931f6f3ffae931f4a0d45a9"
+    ]
+  },
+  "unsupported_features": {
+    "model_sha256": "faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24",
+    "predicted": {
+      "status": "computed",
+      "epistemic": "parsed",
+      "by_feature": {
+        "other-contract": 8,
+        "external-call": 12,
+        "block": 2,
+        "proxy": 1,
+        "inline-assembly": 1,
+        "array": 2,
+        "hashing": 4,
+        "try": 1
+      },
+      "total": 31
+    },
+    "gate": {
+      "status": "computed",
+      "epistemic": "derived",
+      "provenance": {
+        "analysis": "apex-fidelity-gate",
+        "report_sha256": "419c7c605b696492ddc7e3e93964bdea2f745e9aa87d5a120c82d6ae7cdb8f88",
+        "audit_event_id": "32",
+        "reported_by": "worker",
+        "label": "APEX shadow: unvalidated, not evidence",
+        "model_sha256_read": "faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24"
+      },
+      "by_feature": {
+        "array": 1,
+        "other": 8,
+        "external-call": 1,
+        "other-contract": 3
+      },
+      "abstentions": [
+        {
+          "feature": "other",
+          "contract": "AssetManager",
+          "function": "constructor",
+          "at": "src/asset-manager/AssetManager.sol:15",
+          "why": "deployment not modelled: constructor parameters of AssetManager (abstained(other@unknown))"
+        },
+        {
+          "feature": "other-contract",
+          "contract": "AssetManagerAllocatorFacet",
+          "function": "allocate",
+          "at": "src/facets/AssetManagerAllocatorFacet.sol:10",
+          "why": "other-contract: call into TreasuryStorage.layout"
+        },
+        {
+          "feature": "other-contract",
+          "contract": "AssetManagerAllocatorFacet",
+          "function": "deallocate",
+          "at": "src/facets/AssetManagerAllocatorFacet.sol:17",
+          "why": "other-contract: call into TreasuryStorage.layout"
+        },
+        {
+          "feature": "other-contract",
+          "contract": "RewardDistributorFacet",
+          "function": "distribute",
+          "at": "src/facets/RewardDistributorFacet.sol:13",
+          "why": "other-contract: call into TreasuryStorage.layout"
+        },
+        {
+          "feature": "other",
+          "contract": "ERC20Relayer",
+          "function": "constructor",
+          "at": "src/misc/ERC20Relayer.sol:13",
+          "why": "deployment not modelled: constructor parameters of ERC20Relayer (abstained(other@unknown))"
+        },
+        {
+          "feature": "other",
+          "contract": "BridgedTokenOFTAdapter",
+          "function": "constructor",
+          "at": "src/oft/BridgedTokenOFTAdapter.sol:16",
+          "why": "deployment not modelled: constructor parameters of BridgedTokenOFTAdapter (abstained(other@unknown))"
+        },
+        {
+          "feature": "array",
+          "contract": "StakedUSXOFT",
+          "function": "lzReceive",
+          "at": "src/oft/StakedUSXOFT.sol:17",
+          "why": "external call inboundNonces.push"
+        },
+        {
+          "feature": "external-call",
+          "contract": "StakedUSXOFT",
+          "function": "burnToBridge",
+          "at": "src/oft/StakedUSXOFT.sol:26",
+          "why": "low-level call without value"
+        },
+        {
+          "feature": "other",
+          "contract": "StakedUSXOFTAdaptor",
+          "function": "constructor",
+          "at": "src/oft/StakedUSXOFTAdaptor.sol:17",
+          "why": "deployment not modelled: constructor parameters of StakedUSXOFTAdaptor (abstained(other@unknown))"
+        },
+        {
+          "feature": "other",
+          "contract": "USXOFT",
+          "function": "constructor",
+          "at": "src/oft/USXOFT.sol:21",
+          "why": "deployment not modelled: constructor parameters of USXOFT (abstained(other@unknown))"
+        },
+        {
+          "feature": "other",
+          "contract": "USXOFTAdaptor",
+          "function": "constructor",
+          "at": "src/oft/USXOFTAdaptor.sol:16",
+          "why": "deployment not modelled: constructor parameters of USXOFTAdaptor (abstained(other@unknown))"
+        },
+        {
+          "feature": "other",
+          "contract": "StakedUSX",
+          "function": "constructor",
+          "at": "src/StakedUSX.sol:15",
+          "why": "deployment not modelled: constructor parameters of StakedUSX (abstained(other@unknown))"
+        },
+        {
+          "feature": "other",
+          "contract": "TreasuryDiamond",
+          "function": "fallback",
+          "at": "src/TreasuryDiamond.sol:24",
+          "why": "msg.sig"
+        }
+      ],
+      "predicted_and_observed": [
+        "array",
+        "external-call",
+        "other-contract"
+      ],
+      "observed_not_predicted": [
+        "other"
+      ],
+      "predicted_not_observed": [
+        "block",
+        "hashing",
+        "inline-assembly",
+        "proxy",
+        "try"
+      ]
+    }
+  },
+  "apex_shadow": {
+    "status": "apex_shadow_recorded",
+    "eligibility": "checked at creation, by the step and by the recorder (production check unchanged)",
+    "report_sha256": "419c7c605b696492ddc7e3e93964bdea2f745e9aa87d5a120c82d6ae7cdb8f88",
+    "label": "APEX shadow: unvalidated, not evidence",
+    "contracts_explored": {
+      "meaning": "deployable contracts in in-scope files that APEX deployed and searched / deployable contracts in in-scope files (interfaces, libraries and abstract contracts are listed separately)",
+      "numerator": 7,
+      "denominator": 14
+    },
+    "abstentions_by_feature": {
+      "array": 1,
+      "other": 8,
+      "external-call": 1,
+      "other-contract": 3
+    },
+    "hypotheses_written": 0
+  },
+  "blocked_run": {
+    "repository": "acme-labs/blocked",
+    "slither_status": "abstained",
+    "abstention": {
+      "code": "dependency_unavailable",
+      "detail": "cannot compile: dependency lib/ghost unavailable (dependency lib/ghost is unavailable: repository_not_found: the repository was not found (it may not exist, or it is not public)); 2 import statement(s) of the analysed sources cannot be resolved [lib/ghost, lib/unpinned]"
+    },
+    "limitations": [
+      {
+        "code": "unavailable",
+        "subject": "lib/ghost",
+        "reason": "repository_not_found: the repository was not found (it may not exist, or it is not public)"
+      },
+      {
+        "code": "unpinned",
+        "subject": "lib/unpinned",
+        "reason": ".gitmodules declares this submodule, but the tree of acme-labs/blocked@69eb4dd0d9af34229755a0faf8452fec9e99a706 has no gitlink at lib/unpinned: there is no pinned commit, and a branch head is never fetched"
+      },
+      {
+        "code": "remapping_target_missing",
+        "subject": "ghost/=lib/ghost/src/",
+        "reason": "the remapping targets lib/ghost, which is unavailable"
+      },
+      {
+        "code": "remapping_target_missing",
+        "subject": "unpinned/=lib/unpinned/src/",
+        "reason": "the remapping targets lib/unpinned, which is unpinned"
+      }
+    ],
+    "unresolved_imports": [
+      {
+        "path": "ghost/Ghost.sol",
+        "reason": "dependency lib/ghost is unavailable: repository_not_found: the repository was not found (it may not exist, or it is not public)"
+      },
+      {
+        "path": "unpinned/Thing.sol",
+        "reason": "dependency lib/unpinned is unpinned: .gitmodules declares this submodule, but the tree of acme-labs/blocked@69eb4dd0d9af34229755a0faf8452fec9e99a706 has no gitlink at lib/unpinned: there is no pinned commit, and a branch head is never fetched"
+      }
+    ],
+    "dossier_coverage_status": "partial"
+  },
+  "reproducibility": {
+    "second_run_id": "c5be9967-5407-4d6d-adf2-d0b8a87e5f9c",
+    "dependency_digest_equal": true,
+    "shared_model_sha256_equal": true,
+    "analysed_snapshot_manifest_equal": true
+  },
+  "cross_snapshot": {
+    "lead_key": "6259f8f87ffe25e227977c2dc379a05b21f91dadbd25abae3177904b9fd7c111",
+    "occurrences": [
+      {
+        "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+        "generator": "solidity-structural-specialists@1",
+        "analysis_family": "agentsmith-solidity-parser"
+      },
+      {
+        "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+        "generator": "slither@0.11.3",
+        "analysis_family": "slither-ir"
+      },
+      {
+        "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+        "generator": "solidity-structural-specialists@1",
+        "analysis_family": "agentsmith-solidity-parser"
+      },
+      {
+        "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+        "generator": "slither@0.11.3",
+        "analysis_family": "slither-ir"
+      },
+      {
+        "commit_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "generator": "solidity-structural-specialists@1",
+        "analysis_family": "agentsmith-solidity-parser"
+      },
+      {
+        "commit_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "generator": "slither@0.11.3",
+        "analysis_family": "slither-ir"
+      }
+    ],
+    "note": "the same lead key at two commits of the same repository, from both generators, although the cited lines moved by three"
+  }
+}

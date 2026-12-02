@@ -1,0 +1,23 @@
+{
+  "schema": "agentsmith-protocol-facts/1",
+  "actors": ["deployer", "governance", "keeper", "user1", "user2", "user3", "attacker"],
+  "roles": [
+    { "account": "AccessRegistry", "getter": "governance()", "holder": "governance" },
+    { "account": "AccessRegistry", "getter": "keeper()", "holder": "keeper" }
+  ],
+  "honest_operations": [
+    { "account": "EtherBank", "signature": "deposit()", "actor": "user1", "kind": "deposit", "args": [], "value": { "min": "1", "max": "100000000000000000000" } },
+    { "account": "EtherBank", "signature": "deposit()", "actor": "user2", "kind": "deposit", "args": [], "value": { "min": "1", "max": "100000000000000000000" } },
+    { "account": "EtherBank", "signature": "deposit()", "actor": "user3", "kind": "deposit", "args": [], "value": { "min": "1", "max": "100000000000000000000" } },
+    { "account": "EtherBank", "signature": "withdrawAll()", "actor": "user1", "kind": "withdraw", "args": [] },
+    { "account": "EtherBank", "signature": "withdrawAll()", "actor": "user2", "kind": "withdraw", "args": [] },
+    { "account": "EtherBank", "signature": "withdrawAll()", "actor": "user3", "kind": "withdraw", "args": [] },
+    { "account": "EtherBank", "signature": "sweepSurplus(address)", "actor": "governance", "kind": "admin_config", "args": [{ "oneOf": ["governance"] }] },
+    { "account": "Config", "signature": "setPaused(bool)", "actor": "keeper", "kind": "admin_config", "args": [{ "min": "0", "max": "1" }] },
+    { "account": "Config", "signature": "setPaused(bool)", "actor": "governance", "kind": "admin_config", "args": [{ "min": "0", "max": "1" }] },
+    { "account": "Config", "signature": "setMaxWithdrawal(uint256)", "actor": "governance", "kind": "admin_config", "args": [{ "min": "1", "max": "1000000000000000000000" }] },
+    { "account": "AccessRegistry", "signature": "setKeeper(address)", "actor": "governance", "kind": "admin_config", "args": [{ "oneOf": ["keeper"] }] }
+  ],
+  "chains": {},
+  "test_doubles": {}
+}

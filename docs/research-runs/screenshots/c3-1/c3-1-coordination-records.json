@@ -1,0 +1,2869 @@
+{
+ "note": "GET /v1/research/runs/:id/coordination as shown in the pictures of this directory: stored records of a disposable database, controlled fixtures, Slither stand-in output",
+ "main_run": {
+  "version": "run-coordination/1",
+  "generated_at": "2026-11-28T11:32:18.368Z",
+  "development_only": true,
+  "run": {
+   "id": "2c6159a1-6d2d-4932-b362-2398a3fcc933",
+   "workflow_type": "repository_research",
+   "status": "succeeded",
+   "repository": "scroll-tech/usx-contracts",
+   "ref": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+   "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+   "snapshot_sealed": true
+  },
+  "shared_model": {
+   "recorded": true,
+   "available": true,
+   "sha256": "faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24",
+   "base_sha256": "9fc7363fb89ebdc28cb9c448892d2fe6a7be63e4c3dd88ed3b58ec18cf858063",
+   "schema": "agentsmith-shared-protocol-model/1",
+   "builder": "shared-model-builder/1",
+   "verified_on_read": "re-hashed on read",
+   "repository": "scroll-tech/usx-contracts",
+   "snapshot": {
+    "id": "3950f805-133f-4935-8398-9571d5c89d8d",
+    "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+    "manifest_sha256": "965270d2b263ec4aa31e881247576b7d8cf359ef0aa8c894486b969b39b7ca77",
+    "matches_sealed_snapshot": true
+   },
+   "created_at": "2026-11-28T11:32:10.576Z",
+   "built_by": "analyze_structure",
+   "derived_by": "worker",
+   "inputs": 24,
+   "dependency_manifest_digest": "6bca023a6f5f303f76f672ae584d773d9a7c3726745efa0d507eb70536b0a1c7",
+   "sections": [
+    {
+     "key": "contracts",
+     "status": "computed",
+     "epistemic": "parsed",
+     "provenance": {
+      "analysis": "structural-analysis",
+      "version": "protocol-model/3 solidity-p3/2",
+      "method": "parse of the sealed sources; inheritance linearised by rule"
+     },
+     "note": "The facts are the base model's `components` and `inheritance` (read them there, by the base hash). Parsed as written: a component listed here is not thereby understood.",
+     "reason": null,
+     "facts": null,
+     "in_base": [
+      "components",
+      "inheritance"
+     ]
+    },
+    {
+     "key": "functions",
+     "status": "computed",
+     "epistemic": "derived",
+     "provenance": {
+      "analysis": "structural-analysis",
+      "version": "protocol-model/3 solidity-p3/2",
+      "method": "deployed-context traces with helpers and modifiers inlined"
+     },
+     "note": "Functions and call edges are the base model's `functions` and `callEdges`; `callers` inverts its internal and modifier edges. External callers (other contracts, off-chain actors) are NOT known.",
+     "reason": null,
+     "facts": {
+      "parsed": 0,
+      "derived": 1,
+      "verified": 0,
+      "unknown": 0
+     },
+     "in_base": [
+      "functions",
+      "callEdges"
+     ]
+    },
+    {
+     "key": "state",
+     "status": "computed",
+     "epistemic": "derived",
+     "provenance": {
+      "analysis": "structural-analysis",
+      "version": "state-roles/1",
+      "method": "declarations as parsed; writers from inlined traces of each component's functions; roles by the P2 rules"
+     },
+     "note": "Writers are the functions whose trace writes the variable in that component's dispatch context. Storage layout (slots, packing) and writes through assembly or unresolved calls are NOT modelled.",
+     "reason": null,
+     "facts": {
+      "parsed": 0,
+      "derived": 54,
+      "verified": 0,
+      "unknown": 0
+     },
+     "in_base": []
+    },
+    {
+     "key": "actors_permissions",
+     "status": "computed",
+     "epistemic": "derived",
+     "provenance": {
+      "analysis": "authority-facts",
+      "version": "authority/1",
+      "method": "guards found on each function's inlined trace, classified by side; roles by the P3 rules"
+     },
+     "note": "A guard is described, never certified: `caller_guarded` means a caller-side check was found on the trace, not that it is sufficient. Who actually holds a role on a deployment is unknown.",
+     "reason": null,
+     "facts": {
+      "parsed": 0,
+      "derived": 71,
+      "verified": 0,
+      "unknown": 0
+     },
+     "in_base": []
+    },
+    {
+     "key": "assets_accounting",
+     "status": "not_computed",
+     "epistemic": null,
+     "provenance": null,
+     "note": null,
+     "reason": "no rule derives assets, share tokens or accounting relations yet (protocol model R5). State-variable roles (ledger, aggregate) are in `state`; they are roles, not accounting relations.",
+     "facts": null,
+     "in_base": []
+    },
+    {
+     "key": "external_dependencies",
+     "status": "computed",
+     "epistemic": "parsed",
+     "provenance": {
+      "analysis": "structural-analysis",
+      "version": "shared-model-builder/1",
+      "method": "external call targets from traces, as written; import statements read from source text and resolved against the snapshot and the dependency manifest"
+     },
+     "note": "A call target is the EXPRESSION as written unless `resolved_callee` names a contract typed inside the snapshot. Code behind an unresolved import or call was not read.",
+     "reason": null,
+     "facts": {
+      "parsed": 37,
+      "derived": 0,
+      "verified": 0,
+      "unknown": 0
+     },
+     "in_base": []
+    },
+    {
+     "key": "invariants",
+     "status": "not_computed",
+     "epistemic": null,
+     "provenance": null,
+     "note": null,
+     "reason": "no rule-derived or declared invariants exist. Candidates inferred by state exploration are measurement records, never model facts.",
+     "facts": null,
+     "in_base": []
+    },
+    {
+     "key": "upgradeability",
+     "status": "computed",
+     "epistemic": "parsed",
+     "provenance": {
+      "analysis": "structural-analysis",
+      "version": "authority/1 state-roles/1",
+      "method": "delegatecall sites as parsed; proxy boundaries, initialisers and implementation pointers by the P2/P3 rules"
+     },
+     "note": "Markers only. An empty list means these rules found none; it is NOT evidence that the code is not upgradeable (selector routing in assembly, diamonds and beacon patterns are not recognised).",
+     "reason": null,
+     "facts": {
+      "parsed": 1,
+      "derived": 2,
+      "verified": 0,
+      "unknown": 0
+     },
+     "in_base": []
+    },
+    {
+     "key": "unsupported_features",
+     "status": "computed",
+     "epistemic": "parsed",
+     "provenance": {
+      "analysis": "structural-analysis",
+      "version": "shared-model-builder/1",
+      "method": "syntactic scan for the features APEX's fidelity gate does not model (apex/engine/fidelity.ts: UNSUPPORTED_FEATURES)"
+     },
+     "note": "A PREDICTION from syntax: the gate decides at execution, per transaction. Where APEX ran, its own abstentions are in the run's shadow record and are read with the model (unsupportedFeaturesOfRun).",
+     "reason": null,
+     "facts": {
+      "parsed": 31,
+      "derived": 0,
+      "verified": 0,
+      "unknown": 0
+     },
+     "in_base": []
+    },
+    {
+     "key": "unresolved_questions",
+     "status": "computed",
+     "epistemic": "unknown",
+     "provenance": {
+      "analysis": "structural-analysis",
+      "version": "shared-model-builder/1",
+      "method": "collected from the analyzer's not-modelled list, authority facts, import resolution and the dependency manifest"
+     },
+     "note": "Open questions. None of them is evidence of a vulnerability or of its absence.",
+     "reason": null,
+     "facts": {
+      "parsed": 0,
+      "derived": 0,
+      "verified": 0,
+      "unknown": 9
+     },
+     "in_base": []
+    }
+   ],
+   "not_computed": [
+    {
+     "section": "actors_permissions.actors",
+     "reason": "the actor set (deployer, role holders, unprivileged account, attacker contract) is not derived from authority facts yet; exploration still uses a fixed actor set"
+    },
+    {
+     "section": "assets_accounting",
+     "reason": "no rule derives assets, share tokens or accounting relations yet (protocol model R5). State-variable roles (ledger, aggregate) are in `state`; they are roles, not accounting relations."
+    },
+    {
+     "section": "invariants",
+     "reason": "no rule-derived or declared invariants exist. Candidates inferred by state exploration are measurement records, never model facts."
+    },
+    {
+     "section": "unsupported_features.gate_observations",
+     "reason": "the fidelity gate's abstentions exist only after the APEX shadow stage ran on this snapshot; they are recorded on the shadow step (worker-reported, measurement only), not in this immutable document"
+    }
+   ],
+   "fact_counts": {
+    "parsed": 69,
+    "derived": 128,
+    "verified": 2,
+    "unknown": 9
+   },
+   "fact_provenance": "every fact carries its own status and the file:line it was read from; the 24 input files are listed once with their content hashes. \"parsed\" is what was read as written, \"derived\" what a rule computed, \"verified\" only the content identity of acquired dependencies, \"unknown\" an open question. None of them means understood."
+  },
+  "engines": [
+   {
+    "id": "structural_analysis",
+    "label": "Structural Analysis",
+    "step_key": "analyze_structure",
+    "in_run": true,
+    "ran": "completed",
+    "ran_basis": "step succeeded at 2026-11-28T11:32:10.576Z",
+    "model": {
+     "relation": "builds",
+     "consumed_sha256": "faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24",
+     "matches_sealed_model": true,
+     "detail": "built once from the sealed snapshot and stored by hash; the model names commit 9e972566deb5 and manifest 965270d2b263, which ARE the sealed snapshot's"
+    },
+    "result": "6 leads, 28 contracts, 79 functions; 0 parser problems",
+    "limitations": [
+     "declared (capability registry): no accounting, precision, oracle or economic reasoning",
+     "declared (capability registry): single-function patterns",
+     "not computed: actors_permissions.actors (the actor set (deployer, role holders, unprivileged account, attacker contract) is not derived from authority facts yet; exploration still uses a fixed actor set)",
+     "not computed: assets_accounting (no rule derives assets, share tokens or accounting relations yet (protocol model R5). State-variable roles (ledger, aggregate) are in `state`; they are roles, not accounting relations.)",
+     "not computed: invariants (no rule-derived or declared invariants exist. Candidates inferred by state exploration are measurement records, never model facts.)",
+     "not computed: unsupported_features.gate_observations (the fidelity gate's abstentions exist only after the APEX shadow stage ran on this snapshot; they are recorded on the shadow step (worker-reported, measurement only), not in this immutable document)"
+    ],
+    "basis": "worker_reported",
+    "source": "workflow_steps analyze_structure (output) and the stored model blob"
+   },
+   {
+    "id": "slither",
+    "label": "Slither",
+    "step_key": "slither_scan",
+    "in_run": true,
+    "ran": "completed",
+    "ran_basis": "step succeeded at 2026-11-28T11:32:10.682Z",
+    "model": {
+     "relation": "reads",
+     "consumed_sha256": "faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24",
+     "matches_sealed_model": true,
+     "detail": "read by hash, re-hashed on read; used for: import resolution and dependency availability before compiling; dependency manifest 6bca023a6f5f…, 0 unresolved imports"
+    },
+    "result": "slither@0.11.3: 3 leads recorded, 1 informational detections counted, 0 not anchored",
+    "limitations": [
+     "declared (capability registry): no accounting or economic reasoning",
+     "declared (capability registry): noisy on informational detectors",
+     "declared (capability registry): framework remappings unsupported (compile_failed)",
+     "tool output is a claim by an external tool run on the worker (worker-reported), never evidence"
+    ],
+    "basis": "worker_reported",
+    "source": "workflow_steps slither_scan (research scope) output"
+   },
+   {
+    "id": "challenge",
+    "label": "Challenge (execution validators)",
+    "step_key": "challenge_leads",
+    "in_run": true,
+    "ran": "completed",
+    "ran_basis": "step succeeded at 2026-11-28T11:32:10.757Z",
+    "model": {
+     "relation": "reads",
+     "consumed_sha256": "faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24",
+     "matches_sealed_model": true,
+     "detail": "read by hash, re-hashed on read; used for: input identity check before execution; locating the challenged leads' functions; 24 sealed sources checked against the model's inputs before anything was executed (a mismatch refuses the stage); 9 of 9 challenged leads name a function the model knows"
+    },
+    "result": "6 specialist leads challenged, 3 Slither leads; evaluations recorded by the worker (count not recorded in the step output)",
+    "limitations": [
+     "declared (capability registry): six classes only; abstains on the rest",
+     "the validators share the specialists' parser family: their support is same-family corroboration, never independent confirmation"
+    ],
+    "basis": "worker_reported",
+    "source": "workflow_steps challenge_leads output"
+   },
+   {
+    "id": "dossier",
+    "label": "Dossier",
+    "step_key": "build_dossier",
+    "in_run": true,
+    "ran": "completed",
+    "ran_basis": "step succeeded at 2026-11-28T11:32:10.865Z",
+    "model": {
+     "relation": "reads",
+     "consumed_sha256": "faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24",
+     "matches_sealed_model": true,
+     "detail": "read by hash, re-hashed on read; used for: section status, unresolved imports and open questions of the dossier"
+    },
+    "result": "7 investigations from 9 hypotheses; content hash 91db7e136419…; human review: none recorded",
+    "limitations": [
+     "recorded by the dossier: Leads generated by solidity-structural-specialists come from deterministic rules over source text. Leads generated by slither@0.11.3 come from Slither compiling the snapshot with solc 0.8.28 on the worker (pinned, offline); nothing was run against a chain or tested with a fuzzer.",
+     "recorded by the dossier: Reentrancy, access-control, initializer, delegatecall, selfdestruct and unchecked-call leads are challenged by bounded execution of a modelled contract (a different method from the specialists); tx.origin leads have no independent method and stay unchallenged.",
+     "recorded by the dossier: No human review is recorded for any item. Status values come from the database view and say so.",
+     "recorded by the dossier: The analysis is intra-repository: calls into code outside the snapshot, inline assembly and unresolved modifiers are not analysed (they are listed as assumptions where they affect a lead).",
+     "recorded by the dossier: Slither leads are claims by an external tool, not evidence. Each is challenged by AgentSmith's own validators where its class has one; other classes are recorded as \"no independent validator\". 1 informational detections were counted, not stored.",
+     "recorded by the dossier: Bounty scope (sherlock:273, evidence docs/research-runs/usx-scope-evidence.md, sha256 1cdc83533cb8…): 20 files are in scope. The whole repository was analysed so that interactions are visible, but only leads whose primary location is in scope can be eligible bounty findings; every other lead is labelled OUT OF SCOPE."
+    ],
+    "basis": "worker_reported",
+    "source": "workflow_steps build_dossier output"
+   },
+   {
+    "id": "apex_shadow",
+    "label": "APEX shadow (measurement only)",
+    "step_key": "apex_shadow",
+    "in_run": true,
+    "ran": "completed",
+    "ran_basis": "step succeeded at 2026-11-28T11:32:11.505Z; shadow report completed (audit event #32)",
+    "model": {
+     "relation": "reads",
+     "consumed_sha256": "faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24",
+     "matches_sealed_model": true,
+     "detail": "read by hash, re-hashed on read; 20 of 20 in-scope files are byte-for-byte the model's inputs; gate against the model's prediction: both [\"array\",\"external-call\",\"other-contract\"], gate only [\"other\"], predicted only [\"block\",\"hashing\",\"inline-assembly\",\"proxy\",\"try\"]"
+    },
+    "result": "APEX shadow: unvalidated, not evidence: 7 of 14 deployable in-scope contracts explored; 13 abstentions; 1 unvalidated drafts, none stored as a hypothesis",
+    "limitations": [
+     "APEX shadow: unvalidated, not evidence: its output never enters the leads, the evaluations, the dossier or the outcome counts",
+     "fidelity gate abstained on array: 1 time(s) (recorded)",
+     "fidelity gate abstained on other: 8 time(s) (recorded)",
+     "fidelity gate abstained on external-call: 1 time(s) (recorded)",
+     "fidelity gate abstained on other-contract: 3 time(s) (recorded)",
+     "6 counterexamples suppressed because an approximation lay on their path"
+    ],
+    "basis": "worker_reported",
+    "source": "workflow_steps apex_shadow and its shadow report (audit_events)"
+   }
+  ],
+  "model_consistency": {
+   "recorded_model_sha256": "faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24",
+   "consumers_recording_a_hash": [
+    "structural_analysis",
+    "slither",
+    "challenge",
+    "dossier",
+    "apex_shadow"
+   ],
+   "all_equal": true,
+   "note": "each consumer records the hash it read; equality with the analysis step's recorded hash is checked here from those records"
+  },
+  "investigations": {
+   "available": true,
+   "key_scheme": "agentsmith-lead-key/2",
+   "resolver": "lead-identity-resolver/1",
+   "summary": {
+    "hypotheses": 9,
+    "investigations": 7,
+    "multi_engine": 2,
+    "independent_generation": 2,
+    "with_contradictions": 1,
+    "contradictions": 2,
+    "unkeyed": 0,
+    "by_assessment": {
+     "corroborated_same_family": 3,
+     "supported_cross_family": 1,
+     "contradicted": 1,
+     "open": 2
+    },
+    "merged": 2,
+    "unresolved_identity": 1,
+    "legacy_scheme_1": 0,
+    "related_pairs": 0,
+    "uncertain_pairs": 1
+   },
+   "items": [
+    {
+     "investigation_id": "056a4a9c8694bb66ba93eeb9b2473001eb58266d67317438066fbddbe29a2ba2",
+     "lead_key": "056a4a9c8694bb66ba93eeb9b2473001eb58266d67317438066fbddbe29a2ba2",
+     "key_scheme": "agentsmith-lead-key/2",
+     "identity_status": "resolved",
+     "anchor": {
+      "repository": "scroll-tech/usx-contracts",
+      "class": "initializer",
+      "file": "test/USX.t.sol",
+      "contract": "USXTest",
+      "function": "setUp"
+     },
+     "mechanism": [
+      "stmt:total+=1;@setUp#0"
+     ],
+     "contract_scope": "",
+     "pointers": [
+      {
+       "file": "test/USX.t.sol",
+       "line": 10,
+       "written": [
+        "total"
+       ]
+      }
+     ],
+     "engines": [
+      {
+       "hypothesis_id": "b808f160-f27a-48fd-a513-ee08bb4c4851",
+       "generator": "solidity-structural-specialists@1",
+       "analysis_family": "agentsmith-solidity-parser",
+       "method": "structural-pattern-rules",
+       "produced_by_step": "analyze_structure",
+       "claim": "USXTest.setUp sets the state variable total (test/USX.t.sol:10) with no caller check and no one-time guard, so any account can call it (again) and take control.",
+       "cites": [
+        {
+         "path": "test/USX.t.sol",
+         "lines": "10-10",
+         "role": "primary"
+        }
+       ],
+       "claim_provenance": "worker_reported"
+      }
+     ],
+     "analysis_families": [
+      "agentsmith-solidity-parser"
+     ],
+     "independent_generation": false,
+     "evidence": {
+      "supporting": [
+       {
+        "hypothesis_id": "b808f160-f27a-48fd-a513-ee08bb4c4851",
+        "generator": "solidity-structural-specialists@1",
+        "evaluator": "execution-challenge-initializer@1",
+        "analysis_family": "agentsmith-solidity-parser",
+        "outcome": "supports",
+        "relation_to_generator": "same-family",
+        "relation_to_investigation": "same-family",
+        "label": "same-family corroboration (NOT independent)",
+        "rationale": "re-initialisation by an unprivileged caller after a legitimate initialisation: after the deployer has initialised, an unprivileged caller calls setUp again and reaches test/USX.t.sol:10 without reverting: control can be taken over. Trace: deployer initialises legitimately (completes) | attacker calls setUp(attacker) -> completes.",
+        "cited": []
+       }
+      ],
+      "contradicting": [],
+      "other": []
+     },
+     "evaluation_status": "corroborated_same_family",
+     "independence": {
+      "label": "same-family corroboration only: NOT independent",
+      "same_family": 1,
+      "cross_family": 0,
+      "unknown_family": 0,
+      "note": "An evaluator that shares a family with any contributing generator is counted as same-family. Nothing is confirmed without a human outcome, and none is recorded."
+     },
+     "uncertainty": [
+      "The execution validators run a bounded model of one contract (privileged addresses are a third party, sampled arguments, no external code); their results hold in that modelled world only.",
+      "The validator shares the generator's analysis family (agentsmith-solidity-parser): a misreading by that substrate would affect both.",
+      "No executed reproduction (compiled test on the EVM) is recorded.",
+      "No review is recorded."
+     ],
+     "unresolved_questions": [],
+     "relationships": [],
+     "decisions": [],
+     "contradictions": 0,
+     "note": "One hypothesis has this lead key."
+    },
+    {
+     "investigation_id": "3ac4b094e6f24d3600aeb631f049f6f22b1ee08bf94328c6e281e47af4806dc7:unresolved:4bb8c028-939f-44bb-8020-9eea5b1cca92",
+     "lead_key": "3ac4b094e6f24d3600aeb631f049f6f22b1ee08bf94328c6e281e47af4806dc7",
+     "key_scheme": "agentsmith-lead-key/2",
+     "identity_status": "unresolved",
+     "anchor": {
+      "repository": "scroll-tech/usx-contracts",
+      "class": "reentrancy",
+      "file": "src/demo/SharedVault.sol",
+      "contract": "SharedVault",
+      "function": "withdraw"
+     },
+     "mechanism": [],
+     "contract_scope": "",
+     "pointers": [
+      {
+       "file": "src/demo/SharedVault.sol",
+       "line": 17,
+       "written": []
+      }
+     ],
+     "engines": [
+      {
+       "hypothesis_id": "4bb8c028-939f-44bb-8020-9eea5b1cca92",
+       "generator": "slither@0.11.3",
+       "analysis_family": "slither-ir",
+       "method": "static-detectors",
+       "produced_by_step": "slither_scan",
+       "claim": "Slither reentrancy-events (Low impact, Medium confidence) in SharedVault.withdraw: Reentrancy in SharedVault.withdraw() (src/demo/SharedVault.sol): an event could be emitted after the call [AUTHORED STAND-IN OUTPUT; function-level, no statement named]",
+       "cites": [
+        {
+         "path": "src/demo/SharedVault.sol",
+         "lines": "17-22",
+         "role": "primary"
+        }
+       ],
+       "claim_provenance": "worker_reported"
+      }
+     ],
+     "analysis_families": [
+      "slither-ir"
+     ],
+     "independent_generation": false,
+     "evidence": {
+      "supporting": [
+       {
+        "hypothesis_id": "4bb8c028-939f-44bb-8020-9eea5b1cca92",
+        "generator": "slither@0.11.3",
+        "evaluator": "reentrancy-execution-validator@1",
+        "analysis_family": "agentsmith-solidity-parser",
+        "outcome": "supports",
+        "relation_to_generator": "cross-family",
+        "relation_to_investigation": "cross-family",
+        "label": "another analysis family (support, NOT confirmation)",
+        "rationale": "Executed model: a re-entrant attacker extracts 2 ether where the best honest sequence of the same calls extracts 1 ether (attacker credit 1 ether, amount 1 ether, re-entering withdraw, depth 1). Trace: scenario: contract holds 11 ether (attacker credit 1 ether, others 10 ether) | entry: withdraw() | withdraw: call sends 1 ether to the attacker (line 20) | attacker receive hook re-enters withdraw() at depth 1 (triggered by line 20) | withdraw: call sends 1 ether to the attacker (line 20) | result: attacker received 2 ether in 2 payout(s); honest sequence: 1 ether",
+        "cited": []
+       }
+      ],
+      "contradicting": [],
+      "other": []
+     },
+     "evaluation_status": "supported_cross_family",
+     "independence": {
+      "label": "supported by another analysis family than every contributing generator: support, NOT confirmation",
+      "same_family": 0,
+      "cross_family": 1,
+      "unknown_family": 0,
+      "note": "An evaluator that shares a family with any contributing generator is counted as same-family. Nothing is confirmed without a human outcome, and none is recorded."
+     },
+     "uncertainty": [
+      "The execution validators run a bounded model of one contract (privileged addresses are a third party, sampled arguments, no external code); their results hold in that modelled world only.",
+      "No executed reproduction (compiled test on the EVM) is recorded.",
+      "No review is recorded.",
+      "identity: the producer named a function, not a statement: no mechanism anchor is recorded for this lead",
+      "identity: both are reentrancy leads in SharedVault.withdraw, but one has no mechanism anchor. The same function and class are not enough to call them one issue, so they stay separate."
+     ],
+     "unresolved_questions": [],
+     "relationships": [
+      {
+       "with": "6259f8f87ffe25e227977c2dc379a05b21f91dadbd25abae3177904b9fd7c111",
+       "relationship": "uncertain",
+       "rule": "mechanism_not_recorded",
+       "reason": "both are reentrancy leads in SharedVault.withdraw, but one has no mechanism anchor. The same function and class are not enough to call them one issue, so they stay separate."
+      }
+     ],
+     "decisions": [
+      {
+       "decision": "unresolved",
+       "relationship": null,
+       "rule": "mechanism_not_recorded",
+       "reason": "no mechanism anchor could be established (the producer named a function, not a statement: no mechanism anchor is recorded for this lead); the lead is its own investigation and is never merged",
+       "investigations": [
+        "3ac4b094e6f24d3600aeb631f049f6f22b1ee08bf94328c6e281e47af4806dc7:unresolved:4bb8c028-939f-44bb-8020-9eea5b1cca92"
+       ],
+       "hypothesis_ids": [
+        "4bb8c028-939f-44bb-8020-9eea5b1cca92"
+       ],
+       "facts": {
+        "generator": "slither@0.11.3",
+        "class": "reentrancy",
+        "contract": "SharedVault",
+        "function": "withdraw",
+        "pointer": "src/demo/SharedVault.sol:17"
+       },
+       "provenance": {
+        "resolver": "lead-identity-resolver/1",
+        "key_scheme": "agentsmith-lead-key/2",
+        "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+        "repository": "scroll-tech/usx-contracts",
+        "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+        "model_sha256": "faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24"
+       }
+      },
+      {
+       "decision": "kept_separate",
+       "relationship": "uncertain",
+       "rule": "mechanism_not_recorded",
+       "reason": "both are reentrancy leads in SharedVault.withdraw, but one has no mechanism anchor. The same function and class are not enough to call them one issue, so they stay separate.",
+       "investigations": [
+        "3ac4b094e6f24d3600aeb631f049f6f22b1ee08bf94328c6e281e47af4806dc7:unresolved:4bb8c028-939f-44bb-8020-9eea5b1cca92",
+        "6259f8f87ffe25e227977c2dc379a05b21f91dadbd25abae3177904b9fd7c111"
+       ],
+       "hypothesis_ids": [
+        "4bb8c028-939f-44bb-8020-9eea5b1cca92",
+        "46824011-aaba-4445-9c3a-c423f2e87239",
+        "9cc7d3bb-a2f4-41ae-b96c-57121a78e38e"
+       ],
+       "facts": {
+        "class_a": "reentrancy",
+        "class_b": "reentrancy",
+        "contract": "SharedVault",
+        "function": "withdraw",
+        "mechanism_a": [],
+        "mechanism_b": [
+         "call:low-level-call:msg.sender@withdraw#0"
+        ],
+        "shared_statements": []
+       },
+       "provenance": {
+        "resolver": "lead-identity-resolver/1",
+        "key_scheme": "agentsmith-lead-key/2",
+        "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+        "repository": "scroll-tech/usx-contracts",
+        "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+        "model_sha256": "faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24"
+       }
+      }
+     ],
+     "contradictions": 0,
+     "note": "No mechanism anchor could be established for this lead, so it is its own investigation and is never merged."
+    },
+    {
+     "investigation_id": "40d8eba1c595c09761a8b534220411bf49670020fc1949869a5fa679bc84b807",
+     "lead_key": "40d8eba1c595c09761a8b534220411bf49670020fc1949869a5fa679bc84b807",
+     "key_scheme": "agentsmith-lead-key/2",
+     "identity_status": "resolved",
+     "anchor": {
+      "repository": "scroll-tech/usx-contracts",
+      "class": "access-control",
+      "file": "src/BridgedToken.sol",
+      "contract": "BridgedToken",
+      "function": "burnFrom"
+     },
+     "mechanism": [
+      "stmt:balanceOf[from]-=amount;@burnFrom#0"
+     ],
+     "contract_scope": "",
+     "pointers": [
+      {
+       "file": "src/BridgedToken.sol",
+       "line": 25,
+       "written": []
+      }
+     ],
+     "engines": [
+      {
+       "hypothesis_id": "0714455e-467c-44b5-9785-ce64e52472a5",
+       "generator": "solidity-structural-specialists@1",
+       "analysis_family": "agentsmith-solidity-parser",
+       "method": "structural-pattern-rules",
+       "produced_by_step": "analyze_structure",
+       "claim": "BridgedToken.burnFrom changes the state variable balanceOf (privileged-looking function name \"burnFrom\") (src/BridgedToken.sol:25) and no caller-authorisation check dominates that statement.",
+       "cites": [
+        {
+         "path": "src/BridgedToken.sol",
+         "lines": "25-25",
+         "role": "primary"
+        },
+        {
+         "path": "src/BridgedToken.sol",
+         "lines": "23-23",
+         "role": "context"
+        }
+       ],
+       "claim_provenance": "worker_reported"
+      }
+     ],
+     "analysis_families": [
+      "agentsmith-solidity-parser"
+     ],
+     "independent_generation": false,
+     "evidence": {
+      "supporting": [
+       {
+        "hypothesis_id": "0714455e-467c-44b5-9785-ce64e52472a5",
+        "generator": "solidity-structural-specialists@1",
+        "evaluator": "execution-challenge-access-control@1",
+        "analysis_family": "agentsmith-solidity-parser",
+        "outcome": "supports",
+        "relation_to_generator": "same-family",
+        "relation_to_investigation": "same-family",
+        "label": "same-family corroboration (NOT independent)",
+        "rationale": "unprivileged-caller execution (reachability of the sensitive statement): an unprivileged caller runs burnFrom to completion and reaches src/BridgedToken.sol:25: the flagged statement executed. Trace: note: this shows REACHABILITY by an unprivileged caller; whether the statement is a privileged action is the specialist's classification, not something execution can prove | deployment: privileged address is a third party; constructor run by it | attacker calls burnFrom(...) -> completes without reverting.",
+        "cited": []
+       }
+      ],
+      "contradicting": [],
+      "other": []
+     },
+     "evaluation_status": "corroborated_same_family",
+     "independence": {
+      "label": "same-family corroboration only: NOT independent",
+      "same_family": 1,
+      "cross_family": 0,
+      "unknown_family": 0,
+      "note": "An evaluator that shares a family with any contributing generator is counted as same-family. Nothing is confirmed without a human outcome, and none is recorded."
+     },
+     "uncertainty": [
+      "The execution validators run a bounded model of one contract (privileged addresses are a third party, sampled arguments, no external code); their results hold in that modelled world only.",
+      "The validator shares the generator's analysis family (agentsmith-solidity-parser): a misreading by that substrate would affect both.",
+      "No executed reproduction (compiled test on the EVM) is recorded.",
+      "No review is recorded."
+     ],
+     "unresolved_questions": [],
+     "relationships": [],
+     "decisions": [],
+     "contradictions": 0,
+     "note": "One hypothesis has this lead key."
+    },
+    {
+     "investigation_id": "6259f8f87ffe25e227977c2dc379a05b21f91dadbd25abae3177904b9fd7c111",
+     "lead_key": "6259f8f87ffe25e227977c2dc379a05b21f91dadbd25abae3177904b9fd7c111",
+     "key_scheme": "agentsmith-lead-key/2",
+     "identity_status": "resolved",
+     "anchor": {
+      "repository": "scroll-tech/usx-contracts",
+      "class": "reentrancy",
+      "file": "src/demo/SharedVault.sol",
+      "contract": "SharedVault",
+      "function": "withdraw"
+     },
+     "mechanism": [
+      "call:low-level-call:msg.sender@withdraw#0"
+     ],
+     "contract_scope": "",
+     "pointers": [
+      {
+       "file": "src/demo/SharedVault.sol",
+       "line": 17,
+       "written": [
+        "balances"
+       ]
+      },
+      {
+       "file": "src/demo/SharedVault.sol",
+       "line": 20,
+       "written": [
+        "balances"
+       ]
+      }
+     ],
+     "engines": [
+      {
+       "hypothesis_id": "9cc7d3bb-a2f4-41ae-b96c-57121a78e38e",
+       "generator": "solidity-structural-specialists@1",
+       "analysis_family": "agentsmith-solidity-parser",
+       "method": "structural-pattern-rules",
+       "produced_by_step": "analyze_structure",
+       "claim": "SharedVault.withdraw makes an external call that hands control to msg.sender (src/demo/SharedVault.sol:20) and only afterwards updates balances[msg.sender] (src/demo/SharedVault.sol:22), which it relied on before the call; a re-entering receiver would see stale state.",
+       "cites": [
+        {
+         "path": "src/demo/SharedVault.sol",
+         "lines": "20-20",
+         "role": "primary"
+        },
+        {
+         "path": "src/demo/SharedVault.sol",
+         "lines": "22-22",
+         "role": "supporting"
+        }
+       ],
+       "claim_provenance": "worker_reported"
+      },
+      {
+       "hypothesis_id": "46824011-aaba-4445-9c3a-c423f2e87239",
+       "generator": "slither@0.11.3",
+       "analysis_family": "slither-ir",
+       "method": "static-detectors",
+       "produced_by_step": "slither_scan",
+       "claim": "Slither reentrancy-eth (High impact, Medium confidence) in SharedVault.withdraw: Reentrancy in SharedVault.withdraw() (src/demo/SharedVault.sol): External calls: msg.sender.call{value: amount}() State variables written after the call(s): balances[msg.sender] = 0 [AUTHORED STAND-IN OUTPUT]",
+       "cites": [
+        {
+         "path": "src/demo/SharedVault.sol",
+         "lines": "17-22",
+         "role": "primary"
+        }
+       ],
+       "claim_provenance": "worker_reported"
+      }
+     ],
+     "analysis_families": [
+      "agentsmith-solidity-parser",
+      "slither-ir"
+     ],
+     "independent_generation": true,
+     "evidence": {
+      "supporting": [
+       {
+        "hypothesis_id": "9cc7d3bb-a2f4-41ae-b96c-57121a78e38e",
+        "generator": "solidity-structural-specialists@1",
+        "evaluator": "reentrancy-execution-validator@1",
+        "analysis_family": "agentsmith-solidity-parser",
+        "outcome": "supports",
+        "relation_to_generator": "same-family",
+        "relation_to_investigation": "same-family",
+        "label": "same-family corroboration (NOT independent)",
+        "rationale": "Executed model: a re-entrant attacker extracts 2 ether where the best honest sequence of the same calls extracts 1 ether (attacker credit 1 ether, amount 1 ether, re-entering withdraw, depth 1). Trace: scenario: contract holds 11 ether (attacker credit 1 ether, others 10 ether) | entry: withdraw() | withdraw: call sends 1 ether to the attacker (line 20) | attacker receive hook re-enters withdraw() at depth 1 (triggered by line 20) | withdraw: call sends 1 ether to the attacker (line 20) | result: attacker received 2 ether in 2 payout(s); honest sequence: 1 ether",
+        "cited": []
+       },
+       {
+        "hypothesis_id": "46824011-aaba-4445-9c3a-c423f2e87239",
+        "generator": "slither@0.11.3",
+        "evaluator": "reentrancy-execution-validator@1",
+        "analysis_family": "agentsmith-solidity-parser",
+        "outcome": "supports",
+        "relation_to_generator": "cross-family",
+        "relation_to_investigation": "same-family",
+        "label": "same-family corroboration (NOT independent)",
+        "rationale": "Executed model: a re-entrant attacker extracts 2 ether where the best honest sequence of the same calls extracts 1 ether (attacker credit 1 ether, amount 1 ether, re-entering withdraw, depth 1). Trace: scenario: contract holds 11 ether (attacker credit 1 ether, others 10 ether) | entry: withdraw() | withdraw: call sends 1 ether to the attacker (line 20) | attacker receive hook re-enters withdraw() at depth 1 (triggered by line 20) | withdraw: call sends 1 ether to the attacker (line 20) | result: attacker received 2 ether in 2 payout(s); honest sequence: 1 ether",
+        "cited": []
+       }
+      ],
+      "contradicting": [],
+      "other": []
+     },
+     "evaluation_status": "corroborated_same_family",
+     "independence": {
+      "label": "same-family corroboration only: NOT independent",
+      "same_family": 2,
+      "cross_family": 0,
+      "unknown_family": 0,
+      "note": "Generators of different analysis families reported this on their own: independent GENERATION, not validation. An evaluator that shares a family with any contributing generator is counted as same-family. Nothing is confirmed without a human outcome, and none is recorded."
+     },
+     "uncertainty": [
+      "The execution validators run a bounded model of one contract (privileged addresses are a third party, sampled arguments, no external code); their results hold in that modelled world only.",
+      "The validator shares the generator's analysis family (agentsmith-solidity-parser): a misreading by that substrate would affect both.",
+      "No executed reproduction (compiled test on the EVM) is recorded.",
+      "No review is recorded.",
+      "identity: both are reentrancy leads in SharedVault.withdraw, but one has no mechanism anchor. The same function and class are not enough to call them one issue, so they stay separate."
+     ],
+     "unresolved_questions": [],
+     "relationships": [
+      {
+       "with": "3ac4b094e6f24d3600aeb631f049f6f22b1ee08bf94328c6e281e47af4806dc7:unresolved:4bb8c028-939f-44bb-8020-9eea5b1cca92",
+       "relationship": "uncertain",
+       "rule": "mechanism_not_recorded",
+       "reason": "both are reentrancy leads in SharedVault.withdraw, but one has no mechanism anchor. The same function and class are not enough to call them one issue, so they stay separate."
+      }
+     ],
+     "decisions": [
+      {
+       "decision": "merged",
+       "relationship": "same_issue",
+       "rule": "same_mechanism_anchor",
+       "reason": "the leads have the same class, contract and function and point at the same root-cause statement (equal mechanism anchor); their affected state is compatible. They are ONE investigation; each hypothesis and its evidence stays separate.",
+       "investigations": [
+        "6259f8f87ffe25e227977c2dc379a05b21f91dadbd25abae3177904b9fd7c111"
+       ],
+       "hypothesis_ids": [
+        "46824011-aaba-4445-9c3a-c423f2e87239",
+        "9cc7d3bb-a2f4-41ae-b96c-57121a78e38e"
+       ],
+       "facts": {
+        "mechanism": [
+         "call:low-level-call:msg.sender@withdraw#0"
+        ],
+        "class": "reentrancy",
+        "contract": "SharedVault",
+        "function": "withdraw",
+        "members": [
+         {
+          "hypothesis_id": "46824011-aaba-4445-9c3a-c423f2e87239",
+          "generator": "slither@0.11.3",
+          "pointer": "src/demo/SharedVault.sol:17",
+          "written": [
+           "balances"
+          ]
+         },
+         {
+          "hypothesis_id": "9cc7d3bb-a2f4-41ae-b96c-57121a78e38e",
+          "generator": "solidity-structural-specialists@1",
+          "pointer": "src/demo/SharedVault.sol:20",
+          "written": [
+           "balances"
+          ]
+         }
+        ]
+       },
+       "provenance": {
+        "resolver": "lead-identity-resolver/1",
+        "key_scheme": "agentsmith-lead-key/2",
+        "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+        "repository": "scroll-tech/usx-contracts",
+        "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+        "model_sha256": "faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24"
+       }
+      },
+      {
+       "decision": "kept_separate",
+       "relationship": "uncertain",
+       "rule": "mechanism_not_recorded",
+       "reason": "both are reentrancy leads in SharedVault.withdraw, but one has no mechanism anchor. The same function and class are not enough to call them one issue, so they stay separate.",
+       "investigations": [
+        "3ac4b094e6f24d3600aeb631f049f6f22b1ee08bf94328c6e281e47af4806dc7:unresolved:4bb8c028-939f-44bb-8020-9eea5b1cca92",
+        "6259f8f87ffe25e227977c2dc379a05b21f91dadbd25abae3177904b9fd7c111"
+       ],
+       "hypothesis_ids": [
+        "4bb8c028-939f-44bb-8020-9eea5b1cca92",
+        "46824011-aaba-4445-9c3a-c423f2e87239",
+        "9cc7d3bb-a2f4-41ae-b96c-57121a78e38e"
+       ],
+       "facts": {
+        "class_a": "reentrancy",
+        "class_b": "reentrancy",
+        "contract": "SharedVault",
+        "function": "withdraw",
+        "mechanism_a": [],
+        "mechanism_b": [
+         "call:low-level-call:msg.sender@withdraw#0"
+        ],
+        "shared_statements": []
+       },
+       "provenance": {
+        "resolver": "lead-identity-resolver/1",
+        "key_scheme": "agentsmith-lead-key/2",
+        "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+        "repository": "scroll-tech/usx-contracts",
+        "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+        "model_sha256": "faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24"
+       }
+      }
+     ],
+     "contradictions": 0,
+     "note": "2 hypotheses from 2 generator(s) point at the same root-cause statement: ONE investigation. Each engine's claim and evidence is kept separately below. Generators of different analysis families reported it independently; that is independent generation, not validation."
+    },
+    {
+     "investigation_id": "b932ed22752147dc22589f34abd8f21bf8d036ff5931f6f3ffae931f4a0d45a9",
+     "lead_key": "b932ed22752147dc22589f34abd8f21bf8d036ff5931f6f3ffae931f4a0d45a9",
+     "key_scheme": "agentsmith-lead-key/2",
+     "identity_status": "resolved",
+     "anchor": {
+      "repository": "scroll-tech/usx-contracts",
+      "class": "access-control",
+      "file": "src/demo/SharedVault.sol",
+      "contract": "SharedVault",
+      "function": "configure"
+     },
+     "mechanism": [
+      "stmt:owner=o;@configure#0"
+     ],
+     "contract_scope": "",
+     "pointers": [
+      {
+       "file": "src/demo/SharedVault.sol",
+       "line": 25,
+       "written": []
+      },
+      {
+       "file": "src/demo/SharedVault.sol",
+       "line": 27,
+       "written": []
+      }
+     ],
+     "engines": [
+      {
+       "hypothesis_id": "c490cdb6-7e0f-4171-90de-8dd4c93c028d",
+       "generator": "solidity-structural-specialists@1",
+       "analysis_family": "agentsmith-solidity-parser",
+       "method": "structural-pattern-rules",
+       "produced_by_step": "analyze_structure",
+       "claim": "SharedVault.configure writes the authority variable owner (src/demo/SharedVault.sol:27) and no caller-authorisation check dominates that statement.",
+       "cites": [
+        {
+         "path": "src/demo/SharedVault.sol",
+         "lines": "27-27",
+         "role": "primary"
+        },
+        {
+         "path": "src/demo/SharedVault.sol",
+         "lines": "25-25",
+         "role": "context"
+        }
+       ],
+       "claim_provenance": "worker_reported"
+      },
+      {
+       "hypothesis_id": "208a49d0-4e23-42cc-bace-0e26e0a04783",
+       "generator": "slither@0.11.3",
+       "analysis_family": "slither-ir",
+       "method": "static-detectors",
+       "produced_by_step": "slither_scan",
+       "claim": "Slither protected-vars (High impact, High confidence) in SharedVault.configure: SharedVault.configure(address) (src/demo/SharedVault.sol) should have a caller check protecting owner [AUTHORED STAND-IN OUTPUT]",
+       "cites": [
+        {
+         "path": "src/demo/SharedVault.sol",
+         "lines": "25-27",
+         "role": "primary"
+        }
+       ],
+       "claim_provenance": "worker_reported"
+      }
+     ],
+     "analysis_families": [
+      "agentsmith-solidity-parser",
+      "slither-ir"
+     ],
+     "independent_generation": true,
+     "evidence": {
+      "supporting": [],
+      "contradicting": [
+       {
+        "hypothesis_id": "c490cdb6-7e0f-4171-90de-8dd4c93c028d",
+        "generator": "solidity-structural-specialists@1",
+        "evaluator": "execution-challenge-access-control@1",
+        "analysis_family": "agentsmith-solidity-parser",
+        "outcome": "contradicts",
+        "relation_to_generator": "same-family",
+        "relation_to_investigation": "same-family",
+        "label": "same-family corroboration (NOT independent)",
+        "rationale": "unprivileged-caller execution (reachability of the sensitive statement): executed counterexample: the privileged deployer's transaction reaches src/demo/SharedVault.sol:27, and every unprivileged attempt on the same path reverts at a check on the caller (require failed: owner == address(0) || msg.sender == owner). Trace: deployment: privileged address is a third party; constructor run by it | control: the privileged deployer calls configure(...) -> completes and reaches src/demo/SharedVault.sol:27 | attacker calls configure(\"attacker\") -> REVERTS: require failed: owner == address(0) || msg.sen",
+        "cited": []
+       }
+      ],
+      "other": [
+       {
+        "hypothesis_id": "208a49d0-4e23-42cc-bace-0e26e0a04783",
+        "generator": "slither@0.11.3",
+        "evaluator": "execution-challenge-access-control@1",
+        "analysis_family": "agentsmith-solidity-parser",
+        "outcome": "inconclusive",
+        "relation_to_generator": "cross-family",
+        "relation_to_investigation": "same-family",
+        "label": "same-family corroboration (NOT independent)",
+        "rationale": "unprivileged-caller execution (reachability of the sensitive statement): the sensitive statement is not reachable even by the privileged deployer in the model (require failed: owner == address(0) || msg.sender == owner), so the model cannot judge it.",
+        "cited": []
+       }
+      ]
+     },
+     "evaluation_status": "contradicted",
+     "independence": {
+      "label": "no supporting evaluation recorded",
+      "same_family": 0,
+      "cross_family": 0,
+      "unknown_family": 0,
+      "note": "Generators of different analysis families reported this on their own: independent GENERATION, not validation. An evaluator that shares a family with any contributing generator is counted as same-family. Nothing is confirmed without a human outcome, and none is recorded."
+     },
+     "uncertainty": [
+      "The execution validators run a bounded model of one contract (privileged addresses are a third party, sampled arguments, no external code); their results hold in that modelled world only.",
+      "The validator shares the generator's analysis family (agentsmith-solidity-parser): a misreading by that substrate would affect both.",
+      "No executed reproduction (compiled test on the EVM) is recorded.",
+      "No review is recorded.",
+      "execution-challenge-access-control abstained: unprivileged-caller execution (reachability of the sensitive statement): the sensitive statement is not reachable even by the privileged deployer in the model (require failed: owner == address(0) || msg.sender == owner), so the model cannot judge it. The lead stays open; this is NOT evidence that the issue is absent."
+     ],
+     "unresolved_questions": [],
+     "relationships": [],
+     "decisions": [
+      {
+       "decision": "merged",
+       "relationship": "same_issue",
+       "rule": "same_mechanism_anchor",
+       "reason": "the leads have the same class, contract and function and point at the same root-cause statement (equal mechanism anchor); their affected state is compatible. They are ONE investigation; each hypothesis and its evidence stays separate.",
+       "investigations": [
+        "b932ed22752147dc22589f34abd8f21bf8d036ff5931f6f3ffae931f4a0d45a9"
+       ],
+       "hypothesis_ids": [
+        "208a49d0-4e23-42cc-bace-0e26e0a04783",
+        "c490cdb6-7e0f-4171-90de-8dd4c93c028d"
+       ],
+       "facts": {
+        "mechanism": [
+         "stmt:owner=o;@configure#0"
+        ],
+        "class": "access-control",
+        "contract": "SharedVault",
+        "function": "configure",
+        "members": [
+         {
+          "hypothesis_id": "208a49d0-4e23-42cc-bace-0e26e0a04783",
+          "generator": "slither@0.11.3",
+          "pointer": "src/demo/SharedVault.sol:25",
+          "written": []
+         },
+         {
+          "hypothesis_id": "c490cdb6-7e0f-4171-90de-8dd4c93c028d",
+          "generator": "solidity-structural-specialists@1",
+          "pointer": "src/demo/SharedVault.sol:27",
+          "written": []
+         }
+        ]
+       },
+       "provenance": {
+        "resolver": "lead-identity-resolver/1",
+        "key_scheme": "agentsmith-lead-key/2",
+        "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+        "repository": "scroll-tech/usx-contracts",
+        "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+        "model_sha256": "faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24"
+       }
+      }
+     ],
+     "contradictions": 2,
+     "note": "2 hypotheses from 2 generator(s) point at the same root-cause statement: ONE investigation. Each engine's claim and evidence is kept separately below. Generators of different analysis families reported it independently; that is independent generation, not validation."
+    },
+    {
+     "investigation_id": "df57631244d6d52c1d3c75f6ea48f06aa470f4b953ccd96a162edfec2f9a4824",
+     "lead_key": "df57631244d6d52c1d3c75f6ea48f06aa470f4b953ccd96a162edfec2f9a4824",
+     "key_scheme": "agentsmith-lead-key/2",
+     "identity_status": "resolved",
+     "anchor": {
+      "repository": "scroll-tech/usx-contracts",
+      "class": "access-control",
+      "file": "src/oft/StakedUSXOFT.sol",
+      "contract": "StakedUSXOFT",
+      "function": "burnToBridge"
+     },
+     "mechanism": [
+      "stmt:totalSupply-=amount;@burnToBridge#0"
+     ],
+     "contract_scope": "",
+     "pointers": [
+      {
+       "file": "src/oft/StakedUSXOFT.sol",
+       "line": 25,
+       "written": []
+      }
+     ],
+     "engines": [
+      {
+       "hypothesis_id": "9c04b6a4-826a-40ad-bae3-99d732f62abf",
+       "generator": "solidity-structural-specialists@1",
+       "analysis_family": "agentsmith-solidity-parser",
+       "method": "structural-pattern-rules",
+       "produced_by_step": "analyze_structure",
+       "claim": "StakedUSXOFT.burnToBridge changes the state variable totalSupply (privileged-looking function name \"burnToBridge\") (src/oft/StakedUSXOFT.sol:25) and no caller-authorisation check dominates that statement.",
+       "cites": [
+        {
+         "path": "src/oft/StakedUSXOFT.sol",
+         "lines": "25-25",
+         "role": "primary"
+        },
+        {
+         "path": "src/oft/StakedUSXOFT.sol",
+         "lines": "22-22",
+         "role": "context"
+        }
+       ],
+       "claim_provenance": "worker_reported"
+      }
+     ],
+     "analysis_families": [
+      "agentsmith-solidity-parser"
+     ],
+     "independent_generation": false,
+     "evidence": {
+      "supporting": [],
+      "contradicting": [],
+      "other": [
+       {
+        "hypothesis_id": "9c04b6a4-826a-40ad-bae3-99d732f62abf",
+        "generator": "solidity-structural-specialists@1",
+        "evaluator": "execution-challenge-access-control@1",
+        "analysis_family": "agentsmith-solidity-parser",
+        "outcome": "inconclusive",
+        "relation_to_generator": "same-family",
+        "relation_to_investigation": "same-family",
+        "label": "same-family corroboration (NOT independent)",
+        "rationale": "unprivileged-caller execution (reachability of the sensitive statement): the sensitive statement is not reachable even by the privileged deployer in the model (arithmetic underflow in -), so the model cannot judge it.",
+        "cited": []
+       }
+      ]
+     },
+     "evaluation_status": "open",
+     "independence": {
+      "label": "no supporting evaluation recorded",
+      "same_family": 0,
+      "cross_family": 0,
+      "unknown_family": 0,
+      "note": "An evaluator that shares a family with any contributing generator is counted as same-family. Nothing is confirmed without a human outcome, and none is recorded."
+     },
+     "uncertainty": [
+      "The execution validators run a bounded model of one contract (privileged addresses are a third party, sampled arguments, no external code); their results hold in that modelled world only.",
+      "execution-challenge-access-control abstained: unprivileged-caller execution (reachability of the sensitive statement): the sensitive statement is not reachable even by the privileged deployer in the model (arithmetic underflow in -), so the model cannot judge it. The lead stays open; this is NOT evidence that the issue is absent.",
+      "No executed reproduction (compiled test on the EVM) is recorded.",
+      "No review is recorded."
+     ],
+     "unresolved_questions": [],
+     "relationships": [],
+     "decisions": [],
+     "contradictions": 0,
+     "note": "One hypothesis has this lead key."
+    },
+    {
+     "investigation_id": "f66920ef803ae2f31a1f55744fcbaf9a5967a51ee992e53d175d0e0d4f205de3",
+     "lead_key": "f66920ef803ae2f31a1f55744fcbaf9a5967a51ee992e53d175d0e0d4f205de3",
+     "key_scheme": "agentsmith-lead-key/2",
+     "identity_status": "resolved",
+     "anchor": {
+      "repository": "scroll-tech/usx-contracts",
+      "class": "access-control",
+      "file": "src/mocks/MockAssetManager.sol",
+      "contract": "MockAssetManager",
+      "function": "sweep"
+     },
+     "mechanism": [
+      "stmt:totalManaged-=amount;@sweep#0"
+     ],
+     "contract_scope": "",
+     "pointers": [
+      {
+       "file": "src/mocks/MockAssetManager.sol",
+       "line": 31,
+       "written": []
+      }
+     ],
+     "engines": [
+      {
+       "hypothesis_id": "3615934c-9c7d-4159-b8d7-1153162de55d",
+       "generator": "solidity-structural-specialists@1",
+       "analysis_family": "agentsmith-solidity-parser",
+       "method": "structural-pattern-rules",
+       "produced_by_step": "analyze_structure",
+       "claim": "MockAssetManager.sweep changes the state variable totalManaged (privileged-looking function name \"sweep\") (src/mocks/MockAssetManager.sol:31) and no caller-authorisation check dominates that statement.",
+       "cites": [
+        {
+         "path": "src/mocks/MockAssetManager.sol",
+         "lines": "31-31",
+         "role": "primary"
+        },
+        {
+         "path": "src/mocks/MockAssetManager.sol",
+         "lines": "29-29",
+         "role": "context"
+        }
+       ],
+       "claim_provenance": "worker_reported"
+      }
+     ],
+     "analysis_families": [
+      "agentsmith-solidity-parser"
+     ],
+     "independent_generation": false,
+     "evidence": {
+      "supporting": [],
+      "contradicting": [],
+      "other": [
+       {
+        "hypothesis_id": "3615934c-9c7d-4159-b8d7-1153162de55d",
+        "generator": "solidity-structural-specialists@1",
+        "evaluator": "execution-challenge-access-control@1",
+        "analysis_family": "agentsmith-solidity-parser",
+        "outcome": "inconclusive",
+        "relation_to_generator": "same-family",
+        "relation_to_investigation": "same-family",
+        "label": "same-family corroboration (NOT independent)",
+        "rationale": "unprivileged-caller execution (reachability of the sensitive statement): the sensitive statement is not reachable even by the privileged deployer in the model (require failed: totalManaged >= amount), so the model cannot judge it.",
+        "cited": []
+       }
+      ]
+     },
+     "evaluation_status": "open",
+     "independence": {
+      "label": "no supporting evaluation recorded",
+      "same_family": 0,
+      "cross_family": 0,
+      "unknown_family": 0,
+      "note": "An evaluator that shares a family with any contributing generator is counted as same-family. Nothing is confirmed without a human outcome, and none is recorded."
+     },
+     "uncertainty": [
+      "The execution validators run a bounded model of one contract (privileged addresses are a third party, sampled arguments, no external code); their results hold in that modelled world only.",
+      "execution-challenge-access-control abstained: unprivileged-caller execution (reachability of the sensitive statement): the sensitive statement is not reachable even by the privileged deployer in the model (require failed: totalManaged >= amount), so the model cannot judge it. The lead stays open; this is NOT evidence that the issue is absent.",
+      "No executed reproduction (compiled test on the EVM) is recorded.",
+      "No review is recorded."
+     ],
+     "unresolved_questions": [],
+     "relationships": [],
+     "decisions": [],
+     "contradictions": 0,
+     "note": "One hypothesis has this lead key."
+    }
+   ],
+   "items_total": 7,
+   "decisions": [
+    {
+     "decision": "unresolved",
+     "relationship": null,
+     "rule": "mechanism_not_recorded",
+     "reason": "no mechanism anchor could be established (the producer named a function, not a statement: no mechanism anchor is recorded for this lead); the lead is its own investigation and is never merged",
+     "investigations": [
+      "3ac4b094e6f24d3600aeb631f049f6f22b1ee08bf94328c6e281e47af4806dc7:unresolved:4bb8c028-939f-44bb-8020-9eea5b1cca92"
+     ],
+     "hypothesis_ids": [
+      "4bb8c028-939f-44bb-8020-9eea5b1cca92"
+     ],
+     "facts": {
+      "generator": "slither@0.11.3",
+      "class": "reentrancy",
+      "contract": "SharedVault",
+      "function": "withdraw",
+      "pointer": "src/demo/SharedVault.sol:17"
+     },
+     "provenance": {
+      "resolver": "lead-identity-resolver/1",
+      "key_scheme": "agentsmith-lead-key/2",
+      "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+      "repository": "scroll-tech/usx-contracts",
+      "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+      "model_sha256": "faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24"
+     }
+    },
+    {
+     "decision": "merged",
+     "relationship": "same_issue",
+     "rule": "same_mechanism_anchor",
+     "reason": "the leads have the same class, contract and function and point at the same root-cause statement (equal mechanism anchor); their affected state is compatible. They are ONE investigation; each hypothesis and its evidence stays separate.",
+     "investigations": [
+      "6259f8f87ffe25e227977c2dc379a05b21f91dadbd25abae3177904b9fd7c111"
+     ],
+     "hypothesis_ids": [
+      "46824011-aaba-4445-9c3a-c423f2e87239",
+      "9cc7d3bb-a2f4-41ae-b96c-57121a78e38e"
+     ],
+     "facts": {
+      "mechanism": [
+       "call:low-level-call:msg.sender@withdraw#0"
+      ],
+      "class": "reentrancy",
+      "contract": "SharedVault",
+      "function": "withdraw",
+      "members": [
+       {
+        "hypothesis_id": "46824011-aaba-4445-9c3a-c423f2e87239",
+        "generator": "slither@0.11.3",
+        "pointer": "src/demo/SharedVault.sol:17",
+        "written": [
+         "balances"
+        ]
+       },
+       {
+        "hypothesis_id": "9cc7d3bb-a2f4-41ae-b96c-57121a78e38e",
+        "generator": "solidity-structural-specialists@1",
+        "pointer": "src/demo/SharedVault.sol:20",
+        "written": [
+         "balances"
+        ]
+       }
+      ]
+     },
+     "provenance": {
+      "resolver": "lead-identity-resolver/1",
+      "key_scheme": "agentsmith-lead-key/2",
+      "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+      "repository": "scroll-tech/usx-contracts",
+      "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+      "model_sha256": "faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24"
+     }
+    },
+    {
+     "decision": "merged",
+     "relationship": "same_issue",
+     "rule": "same_mechanism_anchor",
+     "reason": "the leads have the same class, contract and function and point at the same root-cause statement (equal mechanism anchor); their affected state is compatible. They are ONE investigation; each hypothesis and its evidence stays separate.",
+     "investigations": [
+      "b932ed22752147dc22589f34abd8f21bf8d036ff5931f6f3ffae931f4a0d45a9"
+     ],
+     "hypothesis_ids": [
+      "208a49d0-4e23-42cc-bace-0e26e0a04783",
+      "c490cdb6-7e0f-4171-90de-8dd4c93c028d"
+     ],
+     "facts": {
+      "mechanism": [
+       "stmt:owner=o;@configure#0"
+      ],
+      "class": "access-control",
+      "contract": "SharedVault",
+      "function": "configure",
+      "members": [
+       {
+        "hypothesis_id": "208a49d0-4e23-42cc-bace-0e26e0a04783",
+        "generator": "slither@0.11.3",
+        "pointer": "src/demo/SharedVault.sol:25",
+        "written": []
+       },
+       {
+        "hypothesis_id": "c490cdb6-7e0f-4171-90de-8dd4c93c028d",
+        "generator": "solidity-structural-specialists@1",
+        "pointer": "src/demo/SharedVault.sol:27",
+        "written": []
+       }
+      ]
+     },
+     "provenance": {
+      "resolver": "lead-identity-resolver/1",
+      "key_scheme": "agentsmith-lead-key/2",
+      "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+      "repository": "scroll-tech/usx-contracts",
+      "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+      "model_sha256": "faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24"
+     }
+    },
+    {
+     "decision": "kept_separate",
+     "relationship": "uncertain",
+     "rule": "mechanism_not_recorded",
+     "reason": "both are reentrancy leads in SharedVault.withdraw, but one has no mechanism anchor. The same function and class are not enough to call them one issue, so they stay separate.",
+     "investigations": [
+      "3ac4b094e6f24d3600aeb631f049f6f22b1ee08bf94328c6e281e47af4806dc7:unresolved:4bb8c028-939f-44bb-8020-9eea5b1cca92",
+      "6259f8f87ffe25e227977c2dc379a05b21f91dadbd25abae3177904b9fd7c111"
+     ],
+     "hypothesis_ids": [
+      "4bb8c028-939f-44bb-8020-9eea5b1cca92",
+      "46824011-aaba-4445-9c3a-c423f2e87239",
+      "9cc7d3bb-a2f4-41ae-b96c-57121a78e38e"
+     ],
+     "facts": {
+      "class_a": "reentrancy",
+      "class_b": "reentrancy",
+      "contract": "SharedVault",
+      "function": "withdraw",
+      "mechanism_a": [],
+      "mechanism_b": [
+       "call:low-level-call:msg.sender@withdraw#0"
+      ],
+      "shared_statements": []
+     },
+     "provenance": {
+      "resolver": "lead-identity-resolver/1",
+      "key_scheme": "agentsmith-lead-key/2",
+      "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+      "repository": "scroll-tech/usx-contracts",
+      "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+      "model_sha256": "faa1858f1818b9f51dd326080168586598706d2cddcaf6a201c37abef2840a24"
+     }
+    }
+   ],
+   "decisions_total": 4,
+   "relationships_not_listed": 0,
+   "continuity": {
+    "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+    "ordering": "snapshots of the same repository in the order they were recorded (created_at); commit ancestry is not known and not claimed",
+    "snapshots_compared": 0,
+    "legacy_snapshots_not_comparable": 0,
+    "leads": [
+     {
+      "lead_key": "056a4a9c8694bb66ba93eeb9b2473001eb58266d67317438066fbddbe29a2ba2",
+      "status": "first_seen",
+      "first_seen": {
+       "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+       "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c"
+      },
+      "seen_in": [],
+      "absent_in": [],
+      "moved_from": null,
+      "possibly_changed_from": []
+     },
+     {
+      "lead_key": "3ac4b094e6f24d3600aeb631f049f6f22b1ee08bf94328c6e281e47af4806dc7",
+      "status": "first_seen",
+      "first_seen": {
+       "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+       "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c"
+      },
+      "seen_in": [],
+      "absent_in": [],
+      "moved_from": null,
+      "possibly_changed_from": []
+     },
+     {
+      "lead_key": "40d8eba1c595c09761a8b534220411bf49670020fc1949869a5fa679bc84b807",
+      "status": "first_seen",
+      "first_seen": {
+       "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+       "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c"
+      },
+      "seen_in": [],
+      "absent_in": [],
+      "moved_from": null,
+      "possibly_changed_from": []
+     },
+     {
+      "lead_key": "6259f8f87ffe25e227977c2dc379a05b21f91dadbd25abae3177904b9fd7c111",
+      "status": "first_seen",
+      "first_seen": {
+       "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+       "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c"
+      },
+      "seen_in": [],
+      "absent_in": [],
+      "moved_from": null,
+      "possibly_changed_from": []
+     },
+     {
+      "lead_key": "b932ed22752147dc22589f34abd8f21bf8d036ff5931f6f3ffae931f4a0d45a9",
+      "status": "first_seen",
+      "first_seen": {
+       "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+       "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c"
+      },
+      "seen_in": [],
+      "absent_in": [],
+      "moved_from": null,
+      "possibly_changed_from": []
+     },
+     {
+      "lead_key": "df57631244d6d52c1d3c75f6ea48f06aa470f4b953ccd96a162edfec2f9a4824",
+      "status": "first_seen",
+      "first_seen": {
+       "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+       "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c"
+      },
+      "seen_in": [],
+      "absent_in": [],
+      "moved_from": null,
+      "possibly_changed_from": []
+     },
+     {
+      "lead_key": "f66920ef803ae2f31a1f55744fcbaf9a5967a51ee992e53d175d0e0d4f205de3",
+      "status": "first_seen",
+      "first_seen": {
+       "snapshot_id": "3950f805-133f-4935-8398-9571d5c89d8d",
+       "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c"
+      },
+      "seen_in": [],
+      "absent_in": [],
+      "moved_from": null,
+      "possibly_changed_from": []
+     }
+    ],
+    "disappeared": []
+   },
+   "apex_shadow_exclusion": {
+    "hypotheses_by_the_shadow_step": 0,
+    "evaluations_by_the_shadow_step": 0,
+    "excluded_here": [],
+    "note": "APEX shadow: unvalidated, not evidence. Evidence below is recorded evaluations of hypotheses only; the shadow step wrote 0 hypotheses and 0 evaluations in this run."
+   },
+   "source": "the dossier rebuilt now from hypotheses, evidence links, evaluations and the producing steps' lead keys"
+  },
+  "dependencies": {
+   "stage": "succeeded",
+   "manifest_digest": "6bca023a6f5f303f76f672ae584d773d9a7c3726745efa0d507eb70536b0a1c7",
+   "derived_by": "worker",
+   "digest_checked": "re-computed on read",
+   "parent": {
+    "tree_sha": "ca3754f33cb2cebc94be316d23a81df9c1215a30",
+    "commit_sha": "9e972566deb59b4d2c499015c2557c5e5f236e3c",
+    "repository": "scroll-tech/usx-contracts",
+    "manifest_sha256": "965270d2b263ec4aa31e881247576b7d8cf359ef0aa8c894486b969b39b7ca77"
+   },
+   "limits": {
+    "maxDepth": 2,
+    "maxPackages": 200,
+    "maxDependencies": 24,
+    "maxTotalStoredBytes": 100663296
+   },
+   "counts": {
+    "acquired": 2,
+    "refused": 5,
+    "packages_not_acquired": 2
+   },
+   "items": [
+    {
+     "name": "lib/ghost",
+     "type": "git_submodule",
+     "parent": "scroll-tech/usx-contracts@9e972566deb59b4d2c499015c2557c5e5f236e3c (lib/ghost, depth 1)",
+     "pinned": "4444444444444444444444444444444444444444",
+     "pin_established_by": "gitlink_in_parent_tree",
+     "status": "refused",
+     "refusal_code": "unavailable",
+     "refusal_reason": "repository_not_found: the repository was not found (it may not exist, or it is not public)",
+     "hash": null,
+     "provenance": "declared URL https://github.com/acme-labs/ghost-lib.git; pinned by the parent tree's gitlink; nothing was fetched",
+     "affected": {
+      "analysis": "no analysed source imports it; the dependency itself was not read",
+      "compilation": "not imported by an analysed source",
+      "unresolved_imports": 0
+     }
+    },
+    {
+     "name": "lib/gitlab-lib",
+     "type": "git_submodule",
+     "parent": "scroll-tech/usx-contracts@9e972566deb59b4d2c499015c2557c5e5f236e3c (lib/gitlab-lib, depth 1)",
+     "pinned": "3333333333333333333333333333333333333333",
+     "pin_established_by": "gitlink_in_parent_tree",
+     "status": "refused",
+     "refusal_code": "disallowed_host",
+     "refusal_reason": "host gitlab.com is not on the acquisition allow-list (github.com only)",
+     "hash": null,
+     "provenance": "declared URL https://gitlab.com/acme-labs/gitlab-lib.git; pinned by the parent tree's gitlink; nothing was fetched",
+     "affected": {
+      "analysis": "no analysed source imports it; the dependency itself was not read",
+      "compilation": "not imported by an analysed source",
+      "unresolved_imports": 0
+     }
+    },
+    {
+     "name": "lib/no-url",
+     "type": "git_submodule",
+     "parent": "scroll-tech/usx-contracts@9e972566deb59b4d2c499015c2557c5e5f236e3c (lib/no-url, depth 1)",
+     "pinned": "5555555555555555555555555555555555555555",
+     "pin_established_by": "gitlink_in_parent_tree",
+     "status": "refused",
+     "refusal_code": "missing_url",
+     "refusal_reason": "the tree pins 5555555555555555555555555555555555555555 at this path, but .gitmodules of scroll-tech/usx-contracts@9e972566deb59b4d2c499015c2557c5e5f236e3c gives no URL for it, so its source is unknown",
+     "hash": null,
+     "provenance": "declared URL none; pinned by the parent tree's gitlink; nothing was fetched",
+     "affected": {
+      "analysis": "no analysed source imports it; the dependency itself was not read",
+      "compilation": "not imported by an analysed source",
+      "unresolved_imports": 0
+     }
+    },
+    {
+     "name": "lib/unpinned",
+     "type": "git_submodule",
+     "parent": "scroll-tech/usx-contracts@9e972566deb59b4d2c499015c2557c5e5f236e3c (lib/unpinned, depth 1)",
+     "pinned": null,
+     "pin_established_by": null,
+     "status": "refused",
+     "refusal_code": "unpinned",
+     "refusal_reason": ".gitmodules declares this submodule, but the tree of scroll-tech/usx-contracts@9e972566deb59b4d2c499015c2557c5e5f236e3c has no gitlink at lib/unpinned: there is no pinned commit, and a branch head is never fetched",
+     "hash": null,
+     "provenance": "declared URL https://github.com/acme-labs/unpinned-lib; no pin; nothing was fetched",
+     "affected": {
+      "analysis": "no analysed source imports it; the dependency itself was not read",
+      "compilation": "not imported by an analysed source",
+      "unresolved_imports": 0
+     }
+    },
+    {
+     "name": "lib/vault-lib",
+     "type": "git_submodule",
+     "parent": "scroll-tech/usx-contracts@9e972566deb59b4d2c499015c2557c5e5f236e3c (lib/vault-lib, depth 1)",
+     "pinned": "fb583025e1a54eabe49a8838acc95c6bb7c65bc5",
+     "pin_established_by": "gitlink_in_parent_tree",
+     "status": "acquired",
+     "refusal_code": null,
+     "refusal_reason": null,
+     "hash": "tree ea9ede7f1aab3a9e1f515c10d54cac02e23d9a3c; file manifest sha256 16c4f94f834ec177e7f54a0bd2753ebbae8ce216367ecf0a5ef39745f55529e0; 4 files",
+     "provenance": "acme-labs/vault-lib at the commit the parent tree's gitlink holds; its own sealed snapshot 9874edbf-33f8-460d-acad-804385589b19; stored bytes checked against the git objects of that commit",
+     "affected": {
+      "analysis": "1 import statement(s) of analysed sources resolve into it; its code is available to read, and is NOT itself analysed for leads",
+      "compilation": "its Solidity files were written to the compiler's private working directory (worker-reported)",
+      "unresolved_imports": 0
+     }
+    },
+    {
+     "name": "lib/vault-lib/lib/nested-lib",
+     "type": "git_submodule",
+     "parent": "acme-labs/vault-lib@fb583025e1a54eabe49a8838acc95c6bb7c65bc5 (lib/nested-lib, depth 2)",
+     "pinned": "0f0a94bf9445296614375d606e5ff5bde3bcc287",
+     "pin_established_by": "gitlink_in_parent_tree",
+     "status": "acquired",
+     "refusal_code": null,
+     "refusal_reason": null,
+     "hash": "tree e9155d20ab4df086e3187f2b56d88c3cf0bb0b18; file manifest sha256 ab627f9810a7d3ec125aedc9828dee9d20b386fa860086e5d438e90a956d698e; 3 files",
+     "provenance": "acme-labs/nested-lib at the commit the parent tree's gitlink holds; its own sealed snapshot 5496ee60-59a6-4150-8afa-bf6b9d69c903; stored bytes checked against the git objects of that commit",
+     "affected": {
+      "analysis": "acquired; no analysed source imports it",
+      "compilation": "its Solidity files were written to the compiler's private working directory (worker-reported)",
+      "unresolved_imports": 0
+     }
+    },
+    {
+     "name": "lib/vault-lib/lib/nested-lib/lib/deeper",
+     "type": "git_submodule",
+     "parent": "acme-labs/nested-lib@0f0a94bf9445296614375d606e5ff5bde3bcc287 (lib/deeper, depth 3)",
+     "pinned": "7777777777777777777777777777777777777777",
+     "pin_established_by": "gitlink_in_parent_tree",
+     "status": "refused",
+     "refusal_code": "nested_depth_exceeded",
+     "refusal_reason": "nested submodule at depth 3; the limit is 2 (pinned at 7777777777777777777777777777777777777777, not fetched)",
+     "hash": null,
+     "provenance": "declared URL https://github.com/acme-labs/deeper-lib; pinned by the parent tree's gitlink; nothing was fetched",
+     "affected": {
+      "analysis": "no analysed source imports it; the dependency itself was not read",
+      "compilation": "not imported by an analysed source",
+      "unresolved_imports": 0
+     }
+    },
+    {
+     "name": "@openzeppelin/contracts",
+     "type": "npm_package",
+     "parent": "scroll-tech/usx-contracts@9e972566deb59b4d2c499015c2557c5e5f236e3c (package.json)",
+     "pinned": "5.0.2",
+     "pin_established_by": "package-lock.json integrity",
+     "status": "not_acquired",
+     "refusal_code": "package_not_acquired",
+     "refusal_reason": "pinned by the lockfile with an integrity hash, but not acquired: no package source is on the acquisition allow-list and no storage exists for a non-git snapshot (db/drafts/c3-dependency-records)",
+     "hash": "lockfile integrity sha512-BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBw== (declared; the package was never downloaded, so it was never checked)",
+     "provenance": "package.json range 5.0.2; lockfile resolves https://registry.npmjs.org/@openzeppelin/contracts/-/contracts-5.0.2.tgz; packages are never fetched",
+     "affected": {
+      "analysis": "no analysed source imports it; the dependency itself was not read",
+      "compilation": "not imported by an analysed source",
+      "unresolved_imports": 0
+     }
+    },
+    {
+     "name": "unpinned-pkg",
+     "type": "npm_package",
+     "parent": "scroll-tech/usx-contracts@9e972566deb59b4d2c499015c2557c5e5f236e3c (package.json)",
+     "pinned": null,
+     "pin_established_by": null,
+     "status": "not_acquired",
+     "refusal_code": "package_unpinned",
+     "refusal_reason": "the lockfile does not pin this package with an integrity hash; it is never fetched",
+     "hash": null,
+     "provenance": "package.json range ^1.0.0; packages are never fetched",
+     "affected": {
+      "analysis": "no analysed source imports it; the dependency itself was not read",
+      "compilation": "not imported by an analysed source",
+      "unresolved_imports": 0
+     }
+    }
+   ],
+   "remappings": [
+    {
+     "remapping": "vault-lib/=lib/vault-lib/src/",
+     "declared_in": "remappings.txt:1",
+     "resolves_to": {
+      "kind": "dependency",
+      "path": "lib/vault-lib",
+      "status": "acquired"
+     },
+     "available": true
+    },
+    {
+     "remapping": "ghost/=lib/ghost/src/",
+     "declared_in": "remappings.txt:2",
+     "resolves_to": {
+      "kind": "dependency",
+      "path": "lib/ghost",
+      "status": "unavailable"
+     },
+     "available": false
+    },
+    {
+     "remapping": "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/",
+     "declared_in": "remappings.txt:3",
+     "resolves_to": {
+      "kind": "package",
+      "name": "@openzeppelin/contracts"
+     },
+     "available": false
+    },
+    {
+     "remapping": "demo/=src/demo/",
+     "declared_in": "foundry.toml:5",
+     "resolves_to": {
+      "kind": "parent_snapshot"
+     },
+     "available": true
+    }
+   ],
+   "limitations": [
+    {
+     "code": "unavailable",
+     "reason": "repository_not_found: the repository was not found (it may not exist, or it is not public)",
+     "subject": "lib/ghost",
+     "established_by": "acquisition"
+    },
+    {
+     "code": "disallowed_host",
+     "reason": "host gitlab.com is not on the acquisition allow-list (github.com only)",
+     "subject": "lib/gitlab-lib",
+     "established_by": "resolver"
+    },
+    {
+     "code": "missing_url",
+     "reason": "the tree pins 5555555555555555555555555555555555555555 at this path, but .gitmodules of scroll-tech/usx-contracts@9e972566deb59b4d2c499015c2557c5e5f236e3c gives no URL for it, so its source is unknown",
+     "subject": "lib/no-url",
+     "established_by": "resolver"
+    },
+    {
+     "code": "unpinned",
+     "reason": ".gitmodules declares this submodule, but the tree of scroll-tech/usx-contracts@9e972566deb59b4d2c499015c2557c5e5f236e3c has no gitlink at lib/unpinned: there is no pinned commit, and a branch head is never fetched",
+     "subject": "lib/unpinned",
+     "established_by": "resolver"
+    },
+    {
+     "code": "nested_depth_exceeded",
+     "reason": "nested submodule at depth 3; the limit is 2 (pinned at 7777777777777777777777777777777777777777, not fetched)",
+     "subject": "lib/vault-lib/lib/nested-lib/lib/deeper",
+     "established_by": "resolver"
+    },
+    {
+     "code": "remapping_target_missing",
+     "reason": "the remapping targets lib/ghost, which is unavailable",
+     "subject": "ghost/=lib/ghost/src/",
+     "established_by": "resolver"
+    },
+    {
+     "code": "package_not_acquired",
+     "reason": "pinned by the lockfile with an integrity hash, but not acquired: no package source is on the acquisition allow-list and no storage exists for a non-git snapshot (db/drafts/c3-dependency-records)",
+     "subject": "@openzeppelin/contracts",
+     "established_by": "resolver"
+    }
+   ],
+   "model_uses_this_manifest": true,
+   "source": "the acquire_dependencies step's manifest (digest re-checked), the shared model's import facts and the compiler stage's output"
+  },
+  "states": {
+   "rules": {
+    "implemented": "the running build registers the stage (step key) or declares the capability; says nothing about whether it works",
+    "tested": "a stored record of a test run for this build. None is stored, so this reads `not recorded` here whatever the repository's test suite contains",
+    "integrated": "at least one workflow run was created with the stage (workflow_steps)",
+    "available": "the switch or the pinned tool is present in the API process environment (a worker's own environment decides what it claims)",
+    "executed": "a step of the stage succeeded, with the count; in this run and in this database",
+    "independently_validated": "recorded evaluations of this engine's leads by ANOTHER analysis family; a capability with no such record reads `not recorded`. Never implied by execution",
+    "production_deployed": "the label of the API process answering this request (HUB_DATA_KIND); only a process labelled production says yes"
+   },
+   "values": {
+    "yes": "the stated evidence exists",
+    "no": "the evidence was looked for and is absent",
+    "not_recorded": "nothing is stored that could establish it",
+    "not_applicable": "the label does not apply to this component"
+   },
+   "components": [
+    {
+     "id": "shared_model",
+     "label": "Shared protocol model",
+     "labels": {
+      "implemented": {
+       "value": "yes",
+       "evidence": "this build registers step key analyze_structure"
+      },
+      "integrated": {
+       "value": "yes",
+       "evidence": "4 analysis step(s) in this database recorded a shared model hash"
+      },
+      "available": {
+       "value": "no",
+       "evidence": "STRUCTURAL_ANALYSIS_ENABLED is not \"true\" in the API process environment (a worker's own environment decides what it claims)"
+      },
+      "executed": {
+       "value": "yes",
+       "evidence": "built and stored in this run (faa1858f1818…); 4 in this database"
+      },
+      "independently_validated": {
+       "value": "not_recorded",
+       "evidence": "no independent evaluation of this component is stored (its outputs are not leads that an evaluator of another family judges)"
+      },
+      "tested": {
+       "value": "not_recorded",
+       "evidence": "no record of a test run is stored in the database or in this process's build information"
+      },
+      "production_deployed": {
+       "value": "no",
+       "evidence": "the API process answering this request is labelled \"test\", not production"
+      }
+     }
+    },
+    {
+     "id": "structural_analysis",
+     "label": "Structural Analysis",
+     "labels": {
+      "implemented": {
+       "value": "yes",
+       "evidence": "this build registers step key analyze_structure; capability solidity-structural-specialists is declared in the registry"
+      },
+      "integrated": {
+       "value": "yes",
+       "evidence": "4 run(s) in this database were created with the analyze_structure stage (workflow_steps)"
+      },
+      "available": {
+       "value": "no",
+       "evidence": "STRUCTURAL_ANALYSIS_ENABLED is not \"true\" in the API process environment (a worker's own environment decides what it claims)"
+      },
+      "executed": {
+       "value": "yes",
+       "evidence": "4 succeeded step(s) in this database, the last at 2026-11-28T11:32:12.491Z; succeeded in this run"
+      },
+      "independently_validated": {
+       "value": "no",
+       "evidence": "18 lead(s) of solidity-structural-specialists are evaluated, none by another analysis family (same-family corroboration is not independent validation)"
+      },
+      "tested": {
+       "value": "not_recorded",
+       "evidence": "no record of a test run is stored in the database or in this process's build information"
+      },
+      "production_deployed": {
+       "value": "no",
+       "evidence": "the API process answering this request is labelled \"test\", not production"
+      }
+     }
+    },
+    {
+     "id": "slither",
+     "label": "Slither",
+     "labels": {
+      "implemented": {
+       "value": "yes",
+       "evidence": "this build registers step key slither_scan; capability slither is declared in the registry"
+      },
+      "integrated": {
+       "value": "yes",
+       "evidence": "4 run(s) in this database were created with the slither_scan stage (workflow_steps)"
+      },
+      "available": {
+       "value": "no",
+       "evidence": "not installed here: slither 0.11.3 (AGENTSMITH_SLITHER_BIN), a pinned solc binary (AGENTSMITH_SOLC_BIN); SLITHER_SCAN_ENABLED is not \"true\" (API process environment)"
+      },
+      "executed": {
+       "value": "yes",
+       "evidence": "4 succeeded step(s) in this database, the last at 2026-11-28T11:32:12.584Z; succeeded in this run"
+      },
+      "independently_validated": {
+       "value": "yes",
+       "evidence": "9 lead(s) of slither carry an evaluation by ANOTHER analysis family (evaluation_independence, relation cross_family; whatever its outcome), of 9 evaluated. That validates those leads, not the engine in general"
+      },
+      "tested": {
+       "value": "not_recorded",
+       "evidence": "no record of a test run is stored in the database or in this process's build information"
+      },
+      "production_deployed": {
+       "value": "no",
+       "evidence": "the API process answering this request is labelled \"test\", not production"
+      }
+     }
+    },
+    {
+     "id": "challenge",
+     "label": "Challenge (execution validators)",
+     "labels": {
+      "implemented": {
+       "value": "yes",
+       "evidence": "this build registers step key challenge_leads; capability agentsmith-execution-validators is declared in the registry"
+      },
+      "integrated": {
+       "value": "yes",
+       "evidence": "4 run(s) in this database were created with the challenge_leads stage (workflow_steps)"
+      },
+      "available": {
+       "value": "no",
+       "evidence": "STRUCTURAL_ANALYSIS_ENABLED is not \"true\" in the API process environment (a worker's own environment decides what it claims)"
+      },
+      "executed": {
+       "value": "yes",
+       "evidence": "4 succeeded step(s) in this database, the last at 2026-11-28T11:32:12.652Z; succeeded in this run"
+      },
+      "independently_validated": {
+       "value": "not_recorded",
+       "evidence": "no independent evaluation of this component is stored (its outputs are not leads that an evaluator of another family judges)"
+      },
+      "tested": {
+       "value": "not_recorded",
+       "evidence": "no record of a test run is stored in the database or in this process's build information"
+      },
+      "production_deployed": {
+       "value": "no",
+       "evidence": "the API process answering this request is labelled \"test\", not production"
+      }
+     }
+    },
+    {
+     "id": "dossier",
+     "label": "Dossier",
+     "labels": {
+      "implemented": {
+       "value": "yes",
+       "evidence": "this build registers step key build_dossier"
+      },
+      "integrated": {
+       "value": "yes",
+       "evidence": "4 run(s) in this database were created with the build_dossier stage (workflow_steps)"
+      },
+      "available": {
+       "value": "no",
+       "evidence": "STRUCTURAL_ANALYSIS_ENABLED is not \"true\" in the API process environment (a worker's own environment decides what it claims)"
+      },
+      "executed": {
+       "value": "yes",
+       "evidence": "4 succeeded step(s) in this database, the last at 2026-11-28T11:32:12.717Z; succeeded in this run"
+      },
+      "independently_validated": {
+       "value": "not_recorded",
+       "evidence": "no independent evaluation of this component is stored (its outputs are not leads that an evaluator of another family judges)"
+      },
+      "tested": {
+       "value": "not_recorded",
+       "evidence": "no record of a test run is stored in the database or in this process's build information"
+      },
+      "production_deployed": {
+       "value": "no",
+       "evidence": "the API process answering this request is labelled \"test\", not production"
+      }
+     }
+    },
+    {
+     "id": "lead_identity",
+     "label": "Shared lead identity (key scheme 2)",
+     "labels": {
+      "implemented": {
+       "value": "yes",
+       "evidence": "this build registers step key analyze_structure"
+      },
+      "integrated": {
+       "value": "yes",
+       "evidence": "7 step output(s) in this database record lead keys with a scheme"
+      },
+      "available": {
+       "value": "no",
+       "evidence": "STRUCTURAL_ANALYSIS_ENABLED is not \"true\" in the API process environment (a worker's own environment decides what it claims)"
+      },
+      "executed": {
+       "value": "yes",
+       "evidence": "this run's analysis step recorded agentsmith-lead-key/2"
+      },
+      "independently_validated": {
+       "value": "not_recorded",
+       "evidence": "no independent evaluation of this component is stored (its outputs are not leads that an evaluator of another family judges)"
+      },
+      "tested": {
+       "value": "not_recorded",
+       "evidence": "no record of a test run is stored in the database or in this process's build information"
+      },
+      "production_deployed": {
+       "value": "no",
+       "evidence": "the API process answering this request is labelled \"test\", not production"
+      }
+     }
+    },
+    {
+     "id": "dependency_acquisition",
+     "label": "Dependency acquisition",
+     "labels": {
+      "implemented": {
+       "value": "yes",
+       "evidence": "this build registers step key acquire_dependencies"
+      },
+      "integrated": {
+       "value": "yes",
+       "evidence": "3 run(s) in this database were created with the acquire_dependencies stage (workflow_steps)"
+      },
+      "available": {
+       "value": "no",
+       "evidence": "DEPENDENCY_ACQUISITION_ENABLED is not \"true\" in the API process environment (a worker's own environment decides what it claims)"
+      },
+      "executed": {
+       "value": "yes",
+       "evidence": "3 succeeded step(s) in this database, the last at 2026-11-28T11:32:11.849Z; succeeded in this run"
+      },
+      "independently_validated": {
+       "value": "not_recorded",
+       "evidence": "no independent evaluation of this component is stored (its outputs are not leads that an evaluator of another family judges)"
+      },
+      "tested": {
+       "value": "not_recorded",
+       "evidence": "no record of a test run is stored in the database or in this process's build information"
+      },
+      "production_deployed": {
+       "value": "no",
+       "evidence": "the API process answering this request is labelled \"test\", not production"
+      }
+     }
+    },
+    {
+     "id": "apex_shadow",
+     "label": "APEX shadow (measurement only)",
+     "labels": {
+      "implemented": {
+       "value": "yes",
+       "evidence": "this build registers step key apex_shadow"
+      },
+      "integrated": {
+       "value": "yes",
+       "evidence": "1 run(s) in this database were created with the apex_shadow stage (workflow_steps)"
+      },
+      "available": {
+       "value": "not_applicable",
+       "evidence": "no switch makes it generally available: it exists only in a run created for the approved target with a recorded approval"
+      },
+      "executed": {
+       "value": "yes",
+       "evidence": "1 succeeded step(s) in this database, the last at 2026-11-28T11:32:11.505Z; succeeded in this run"
+      },
+      "independently_validated": {
+       "value": "no",
+       "evidence": "APEX shadow: unvalidated, not evidence: by its own label; nothing it records is evaluated or used as evidence"
+      },
+      "tested": {
+       "value": "not_recorded",
+       "evidence": "no record of a test run is stored in the database or in this process's build information"
+      },
+      "production_deployed": {
+       "value": "no",
+       "evidence": "the API process answering this request is labelled \"test\", not production"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "blocked_run": {
+  "version": "run-coordination/1",
+  "generated_at": "2026-11-28T11:32:18.451Z",
+  "development_only": true,
+  "run": {
+   "id": "965e2dc6-9b65-4678-86e3-c220c224ef07",
+   "workflow_type": "repository_research",
+   "status": "succeeded",
+   "repository": "acme-labs/blocked",
+   "ref": "69eb4dd0d9af34229755a0faf8452fec9e99a706",
+   "snapshot_id": "121d7ca3-b1d8-46de-80f1-ab012d5a6a55",
+   "snapshot_sealed": true
+  },
+  "shared_model": {
+   "recorded": true,
+   "available": true,
+   "sha256": "d8ec016aa0de66c34cdb133069ad641053e3ec927211265eaef9938e212a8a8d",
+   "base_sha256": "e4e30a7737b925b40449fd348d0b1705f894e87e4e1624325d9309164f0ef87e",
+   "schema": "agentsmith-shared-protocol-model/1",
+   "builder": "shared-model-builder/1",
+   "verified_on_read": "re-hashed on read",
+   "repository": "acme-labs/blocked",
+   "snapshot": {
+    "id": "121d7ca3-b1d8-46de-80f1-ab012d5a6a55",
+    "commit_sha": "69eb4dd0d9af34229755a0faf8452fec9e99a706",
+    "manifest_sha256": "d31b3e58753bbbb06533f4f9f84ed3b8028a3b29c37727f3e456f71b769158bb",
+    "matches_sealed_snapshot": true
+   },
+   "created_at": "2026-11-28T11:32:11.712Z",
+   "built_by": "analyze_structure",
+   "derived_by": "worker",
+   "inputs": 1,
+   "dependency_manifest_digest": "b69dbd1b5b39b70b7880cf1f14c1b2e5b3de290965b0d165e3e36acc1f8e5dd3",
+   "sections": [
+    {
+     "key": "contracts",
+     "status": "computed",
+     "epistemic": "parsed",
+     "provenance": {
+      "analysis": "structural-analysis",
+      "version": "protocol-model/3 solidity-p3/2",
+      "method": "parse of the sealed sources; inheritance linearised by rule"
+     },
+     "note": "The facts are the base model's `components` and `inheritance` (read them there, by the base hash). Parsed as written: a component listed here is not thereby understood.",
+     "reason": null,
+     "facts": null,
+     "in_base": [
+      "components",
+      "inheritance"
+     ]
+    },
+    {
+     "key": "functions",
+     "status": "computed",
+     "epistemic": "derived",
+     "provenance": {
+      "analysis": "structural-analysis",
+      "version": "protocol-model/3 solidity-p3/2",
+      "method": "deployed-context traces with helpers and modifiers inlined"
+     },
+     "note": "Functions and call edges are the base model's `functions` and `callEdges`; `callers` inverts its internal and modifier edges. External callers (other contracts, off-chain actors) are NOT known.",
+     "reason": null,
+     "facts": null,
+     "in_base": [
+      "functions",
+      "callEdges"
+     ]
+    },
+    {
+     "key": "state",
+     "status": "computed",
+     "epistemic": "derived",
+     "provenance": {
+      "analysis": "structural-analysis",
+      "version": "state-roles/1",
+      "method": "declarations as parsed; writers from inlined traces of each component's functions; roles by the P2 rules"
+     },
+     "note": "Writers are the functions whose trace writes the variable in that component's dispatch context. Storage layout (slots, packing) and writes through assembly or unresolved calls are NOT modelled.",
+     "reason": null,
+     "facts": null,
+     "in_base": []
+    },
+    {
+     "key": "actors_permissions",
+     "status": "computed",
+     "epistemic": "derived",
+     "provenance": {
+      "analysis": "authority-facts",
+      "version": "authority/1",
+      "method": "guards found on each function's inlined trace, classified by side; roles by the P3 rules"
+     },
+     "note": "A guard is described, never certified: `caller_guarded` means a caller-side check was found on the trace, not that it is sufficient. Who actually holds a role on a deployment is unknown.",
+     "reason": null,
+     "facts": null,
+     "in_base": []
+    },
+    {
+     "key": "assets_accounting",
+     "status": "not_computed",
+     "epistemic": null,
+     "provenance": null,
+     "note": null,
+     "reason": "no rule derives assets, share tokens or accounting relations yet (protocol model R5). State-variable roles (ledger, aggregate) are in `state`; they are roles, not accounting relations.",
+     "facts": null,
+     "in_base": []
+    },
+    {
+     "key": "external_dependencies",
+     "status": "computed",
+     "epistemic": "parsed",
+     "provenance": {
+      "analysis": "structural-analysis",
+      "version": "shared-model-builder/1",
+      "method": "external call targets from traces, as written; import statements read from source text and resolved against the snapshot and the dependency manifest"
+     },
+     "note": "A call target is the EXPRESSION as written unless `resolved_callee` names a contract typed inside the snapshot. Code behind an unresolved import or call was not read.",
+     "reason": null,
+     "facts": {
+      "parsed": 0,
+      "derived": 0,
+      "verified": 0,
+      "unknown": 2
+     },
+     "in_base": []
+    },
+    {
+     "key": "invariants",
+     "status": "not_computed",
+     "epistemic": null,
+     "provenance": null,
+     "note": null,
+     "reason": "no rule-derived or declared invariants exist. Candidates inferred by state exploration are measurement records, never model facts.",
+     "facts": null,
+     "in_base": []
+    },
+    {
+     "key": "upgradeability",
+     "status": "computed",
+     "epistemic": "parsed",
+     "provenance": {
+      "analysis": "structural-analysis",
+      "version": "authority/1 state-roles/1",
+      "method": "delegatecall sites as parsed; proxy boundaries, initialisers and implementation pointers by the P2/P3 rules"
+     },
+     "note": "Markers only. An empty list means these rules found none; it is NOT evidence that the code is not upgradeable (selector routing in assembly, diamonds and beacon patterns are not recognised).",
+     "reason": null,
+     "facts": null,
+     "in_base": []
+    },
+    {
+     "key": "unsupported_features",
+     "status": "computed",
+     "epistemic": "parsed",
+     "provenance": {
+      "analysis": "structural-analysis",
+      "version": "shared-model-builder/1",
+      "method": "syntactic scan for the features APEX's fidelity gate does not model (apex/engine/fidelity.ts: UNSUPPORTED_FEATURES)"
+     },
+     "note": "A PREDICTION from syntax: the gate decides at execution, per transaction. Where APEX ran, its own abstentions are in the run's shadow record and are read with the model (unsupportedFeaturesOfRun).",
+     "reason": null,
+     "facts": null,
+     "in_base": []
+    },
+    {
+     "key": "unresolved_questions",
+     "status": "computed",
+     "epistemic": "unknown",
+     "provenance": {
+      "analysis": "structural-analysis",
+      "version": "shared-model-builder/1",
+      "method": "collected from the analyzer's not-modelled list, authority facts, import resolution and the dependency manifest"
+     },
+     "note": "Open questions. None of them is evidence of a vulnerability or of its absence.",
+     "reason": null,
+     "facts": {
+      "parsed": 0,
+      "derived": 0,
+      "verified": 0,
+      "unknown": 6
+     },
+     "in_base": []
+    }
+   ],
+   "not_computed": [
+    {
+     "section": "actors_permissions.actors",
+     "reason": "the actor set (deployer, role holders, unprivileged account, attacker contract) is not derived from authority facts yet; exploration still uses a fixed actor set"
+    },
+    {
+     "section": "assets_accounting",
+     "reason": "no rule derives assets, share tokens or accounting relations yet (protocol model R5). State-variable roles (ledger, aggregate) are in `state`; they are roles, not accounting relations."
+    },
+    {
+     "section": "invariants",
+     "reason": "no rule-derived or declared invariants exist. Candidates inferred by state exploration are measurement records, never model facts."
+    },
+    {
+     "section": "unsupported_features.gate_observations",
+     "reason": "the fidelity gate's abstentions exist only after the APEX shadow stage ran on this snapshot; they are recorded on the shadow step (worker-reported, measurement only), not in this immutable document"
+    }
+   ],
+   "fact_counts": {
+    "parsed": 0,
+    "derived": 0,
+    "verified": 0,
+    "unknown": 8
+   },
+   "fact_provenance": "every fact carries its own status and the file:line it was read from; the 1 input files are listed once with their content hashes. \"parsed\" is what was read as written, \"derived\" what a rule computed, \"verified\" only the content identity of acquired dependencies, \"unknown\" an open question. None of them means understood."
+  },
+  "engines": [
+   {
+    "id": "structural_analysis",
+    "label": "Structural Analysis",
+    "step_key": "analyze_structure",
+    "in_run": true,
+    "ran": "completed",
+    "ran_basis": "step succeeded at 2026-11-28T11:32:11.712Z",
+    "model": {
+     "relation": "builds",
+     "consumed_sha256": "d8ec016aa0de66c34cdb133069ad641053e3ec927211265eaef9938e212a8a8d",
+     "matches_sealed_model": true,
+     "detail": "built once from the sealed snapshot and stored by hash; the model names commit 69eb4dd0d9af and manifest d31b3e58753b, which ARE the sealed snapshot's"
+    },
+    "result": "0 leads, 1 contracts, 1 functions; 0 parser problems",
+    "limitations": [
+     "declared (capability registry): no accounting, precision, oracle or economic reasoning",
+     "declared (capability registry): single-function patterns",
+     "not computed: actors_permissions.actors (the actor set (deployer, role holders, unprivileged account, attacker contract) is not derived from authority facts yet; exploration still uses a fixed actor set)",
+     "not computed: assets_accounting (no rule derives assets, share tokens or accounting relations yet (protocol model R5). State-variable roles (ledger, aggregate) are in `state`; they are roles, not accounting relations.)",
+     "not computed: invariants (no rule-derived or declared invariants exist. Candidates inferred by state exploration are measurement records, never model facts.)",
+     "not computed: unsupported_features.gate_observations (the fidelity gate's abstentions exist only after the APEX shadow stage ran on this snapshot; they are recorded on the shadow step (worker-reported, measurement only), not in this immutable document)"
+    ],
+    "basis": "worker_reported",
+    "source": "workflow_steps analyze_structure (output) and the stored model blob"
+   },
+   {
+    "id": "slither",
+    "label": "Slither",
+    "step_key": "slither_scan",
+    "in_run": true,
+    "ran": "abstained",
+    "ran_basis": "step succeeded at 2026-11-28T11:32:11.718Z; the tool ABSTAINED (dependency_unavailable)",
+    "model": {
+     "relation": "reads",
+     "consumed_sha256": "d8ec016aa0de66c34cdb133069ad641053e3ec927211265eaef9938e212a8a8d",
+     "matches_sealed_model": true,
+     "detail": "read by hash, re-hashed on read; used for: import resolution and dependency availability before compiling; dependency manifest b69dbd1b5b39…, 2 unresolved imports"
+    },
+    "result": "abstained: cannot compile: dependency lib/ghost unavailable (dependency lib/ghost is unavailable: repository_not_found: the repository was not found (it may not exist, or it is not public)); 2 import statement(s) of the analysed sources cannot be resolved [lib/ghost, lib/unpinned]",
+    "limitations": [
+     "declared (capability registry): no accounting or economic reasoning",
+     "declared (capability registry): noisy on informational detectors",
+     "declared (capability registry): framework remappings unsupported (compile_failed)",
+     "tool output is a claim by an external tool run on the worker (worker-reported), never evidence",
+     "abstention (dependency_unavailable): no Slither lead is included; that is NOT evidence that Slither would find nothing"
+    ],
+    "basis": "worker_reported",
+    "source": "workflow_steps slither_scan (research scope) output"
+   },
+   {
+    "id": "challenge",
+    "label": "Challenge (execution validators)",
+    "step_key": "challenge_leads",
+    "in_run": true,
+    "ran": "completed",
+    "ran_basis": "step succeeded at 2026-11-28T11:32:11.726Z",
+    "model": {
+     "relation": "reads",
+     "consumed_sha256": "d8ec016aa0de66c34cdb133069ad641053e3ec927211265eaef9938e212a8a8d",
+     "matches_sealed_model": true,
+     "detail": "read by hash, re-hashed on read; used for: input identity check before execution; locating the challenged leads' functions; 1 sealed sources checked against the model's inputs before anything was executed (a mismatch refuses the stage); 0 of 0 challenged leads name a function the model knows"
+    },
+    "result": "0 specialist leads challenged, 0 Slither leads; evaluations recorded by the worker (count not recorded in the step output)",
+    "limitations": [
+     "declared (capability registry): six classes only; abstains on the rest",
+     "the validators share the specialists' parser family: their support is same-family corroboration, never independent confirmation"
+    ],
+    "basis": "worker_reported",
+    "source": "workflow_steps challenge_leads output"
+   },
+   {
+    "id": "dossier",
+    "label": "Dossier",
+    "step_key": "build_dossier",
+    "in_run": true,
+    "ran": "completed",
+    "ran_basis": "step succeeded at 2026-11-28T11:32:11.738Z",
+    "model": {
+     "relation": "reads",
+     "consumed_sha256": "d8ec016aa0de66c34cdb133069ad641053e3ec927211265eaef9938e212a8a8d",
+     "matches_sealed_model": true,
+     "detail": "read by hash, re-hashed on read; used for: section status, unresolved imports and open questions of the dossier"
+    },
+    "result": "0 investigations; content hash 39e4298febf7…; human review: none recorded",
+    "limitations": [
+     "recorded by the dossier: Every item is a lead produced by deterministic rules over source text; nothing was compiled, run against a chain or tested with a fuzzer.",
+     "recorded by the dossier: Reentrancy, access-control, initializer, delegatecall, selfdestruct and unchecked-call leads are challenged by bounded execution of a modelled contract (a different method from the specialists); tx.origin leads have no independent method and stay unchallenged.",
+     "recorded by the dossier: No human review is recorded for any item. Status values come from the database view and say so.",
+     "recorded by the dossier: The analysis is intra-repository: calls into code outside the snapshot, inline assembly and unresolved modifiers are not analysed (they are listed as assumptions where they affect a lead).",
+     "recorded by the dossier: Slither 0.11.3 was requested for this run but abstained (dependency_unavailable), so no Slither leads are included. That is NOT evidence that Slither would find nothing."
+    ],
+    "basis": "worker_reported",
+    "source": "workflow_steps build_dossier output"
+   },
+   {
+    "id": "apex_shadow",
+    "label": "APEX shadow (measurement only)",
+    "step_key": "apex_shadow",
+    "in_run": false,
+    "ran": "did_not_run",
+    "ran_basis": "did not run: APEX is off by default and exists only in a run created for the approved target with a recorded approval",
+    "model": {
+     "relation": "reads",
+     "consumed_sha256": "not_recorded",
+     "matches_sealed_model": "not_recorded",
+     "detail": "not recorded: no shadow report"
+    },
+    "result": "did not run",
+    "limitations": [
+     "APEX shadow: unvalidated, not evidence: its output never enters the leads, the evaluations, the dossier or the outcome counts"
+    ],
+    "basis": "not_recorded",
+    "source": "workflow_steps apex_shadow and its shadow report (audit_events)"
+   }
+  ],
+  "model_consistency": {
+   "recorded_model_sha256": "d8ec016aa0de66c34cdb133069ad641053e3ec927211265eaef9938e212a8a8d",
+   "consumers_recording_a_hash": [
+    "structural_analysis",
+    "slither",
+    "challenge",
+    "dossier"
+   ],
+   "all_equal": true,
+   "note": "each consumer records the hash it read; equality with the analysis step's recorded hash is checked here from those records"
+  },
+  "investigations": {
+   "available": true,
+   "key_scheme": "agentsmith-lead-key/2",
+   "resolver": "lead-identity-resolver/1",
+   "summary": {
+    "hypotheses": 0,
+    "investigations": 0,
+    "multi_engine": 0,
+    "independent_generation": 0,
+    "with_contradictions": 0,
+    "contradictions": 0,
+    "unkeyed": 0,
+    "by_assessment": {},
+    "merged": 0,
+    "unresolved_identity": 0,
+    "legacy_scheme_1": 0,
+    "related_pairs": 0,
+    "uncertain_pairs": 0
+   },
+   "items": [],
+   "items_total": 0,
+   "decisions": [],
+   "decisions_total": 0,
+   "relationships_not_listed": 0,
+   "continuity": {
+    "snapshot_id": "121d7ca3-b1d8-46de-80f1-ab012d5a6a55",
+    "ordering": "snapshots of the same repository in the order they were recorded (created_at); commit ancestry is not known and not claimed",
+    "snapshots_compared": 0,
+    "legacy_snapshots_not_comparable": 0,
+    "leads": [],
+    "disappeared": []
+   },
+   "apex_shadow_exclusion": {
+    "hypotheses_by_the_shadow_step": 0,
+    "evaluations_by_the_shadow_step": 0,
+    "excluded_here": [],
+    "note": "APEX shadow: unvalidated, not evidence. Evidence below is recorded evaluations of hypotheses only; the shadow step wrote 0 hypotheses and 0 evaluations in this run."
+   },
+   "source": "the dossier rebuilt now from hypotheses, evidence links, evaluations and the producing steps' lead keys"
+  },
+  "dependencies": {
+   "stage": "succeeded",
+   "manifest_digest": "b69dbd1b5b39b70b7880cf1f14c1b2e5b3de290965b0d165e3e36acc1f8e5dd3",
+   "derived_by": "worker",
+   "digest_checked": "re-computed on read",
+   "parent": {
+    "tree_sha": "9b88df910b172f73daec4cb146a729924e2de2ae",
+    "commit_sha": "69eb4dd0d9af34229755a0faf8452fec9e99a706",
+    "repository": "acme-labs/blocked",
+    "manifest_sha256": "d31b3e58753bbbb06533f4f9f84ed3b8028a3b29c37727f3e456f71b769158bb"
+   },
+   "limits": {
+    "maxDepth": 2,
+    "maxPackages": 200,
+    "maxDependencies": 24,
+    "maxTotalStoredBytes": 100663296
+   },
+   "counts": {
+    "acquired": 0,
+    "refused": 2,
+    "packages_not_acquired": 0
+   },
+   "items": [
+    {
+     "name": "lib/ghost",
+     "type": "git_submodule",
+     "parent": "acme-labs/blocked@69eb4dd0d9af34229755a0faf8452fec9e99a706 (lib/ghost, depth 1)",
+     "pinned": "4444444444444444444444444444444444444444",
+     "pin_established_by": "gitlink_in_parent_tree",
+     "status": "refused",
+     "refusal_code": "unavailable",
+     "refusal_reason": "repository_not_found: the repository was not found (it may not exist, or it is not public)",
+     "hash": null,
+     "provenance": "declared URL https://github.com/acme-labs/ghost-lib.git; pinned by the parent tree's gitlink; nothing was fetched",
+     "affected": {
+      "analysis": "AFFECTED: 1 import statement(s) of analysed sources could not be resolved; the code behind them was not read",
+      "compilation": "AFFECTED: the compiler stage abstained (dependency_unavailable); nothing was compiled",
+      "unresolved_imports": 1
+     }
+    },
+    {
+     "name": "lib/unpinned",
+     "type": "git_submodule",
+     "parent": "acme-labs/blocked@69eb4dd0d9af34229755a0faf8452fec9e99a706 (lib/unpinned, depth 1)",
+     "pinned": null,
+     "pin_established_by": null,
+     "status": "refused",
+     "refusal_code": "unpinned",
+     "refusal_reason": ".gitmodules declares this submodule, but the tree of acme-labs/blocked@69eb4dd0d9af34229755a0faf8452fec9e99a706 has no gitlink at lib/unpinned: there is no pinned commit, and a branch head is never fetched",
+     "hash": null,
+     "provenance": "declared URL https://github.com/acme-labs/unpinned-lib; no pin; nothing was fetched",
+     "affected": {
+      "analysis": "AFFECTED: 1 import statement(s) of analysed sources could not be resolved; the code behind them was not read",
+      "compilation": "AFFECTED: the compiler stage abstained (dependency_unavailable); nothing was compiled",
+      "unresolved_imports": 1
+     }
+    }
+   ],
+   "remappings": [
+    {
+     "remapping": "ghost/=lib/ghost/src/",
+     "declared_in": "remappings.txt:1",
+     "resolves_to": {
+      "kind": "dependency",
+      "path": "lib/ghost",
+      "status": "unavailable"
+     },
+     "available": false
+    },
+    {
+     "remapping": "unpinned/=lib/unpinned/src/",
+     "declared_in": "remappings.txt:2",
+     "resolves_to": {
+      "kind": "dependency",
+      "path": "lib/unpinned",
+      "status": "unpinned"
+     },
+     "available": false
+    }
+   ],
+   "limitations": [
+    {
+     "code": "unavailable",
+     "reason": "repository_not_found: the repository was not found (it may not exist, or it is not public)",
+     "subject": "lib/ghost",
+     "established_by": "acquisition"
+    },
+    {
+     "code": "unpinned",
+     "reason": ".gitmodules declares this submodule, but the tree of acme-labs/blocked@69eb4dd0d9af34229755a0faf8452fec9e99a706 has no gitlink at lib/unpinned: there is no pinned commit, and a branch head is never fetched",
+     "subject": "lib/unpinned",
+     "established_by": "resolver"
+    },
+    {
+     "code": "remapping_target_missing",
+     "reason": "the remapping targets lib/ghost, which is unavailable",
+     "subject": "ghost/=lib/ghost/src/",
+     "established_by": "resolver"
+    },
+    {
+     "code": "remapping_target_missing",
+     "reason": "the remapping targets lib/unpinned, which is unpinned",
+     "subject": "unpinned/=lib/unpinned/src/",
+     "established_by": "resolver"
+    }
+   ],
+   "model_uses_this_manifest": true,
+   "source": "the acquire_dependencies step's manifest (digest re-checked), the shared model's import facts and the compiler stage's output"
+  },
+  "states": {
+   "rules": {
+    "implemented": "the running build registers the stage (step key) or declares the capability; says nothing about whether it works",
+    "tested": "a stored record of a test run for this build. None is stored, so this reads `not recorded` here whatever the repository's test suite contains",
+    "integrated": "at least one workflow run was created with the stage (workflow_steps)",
+    "available": "the switch or the pinned tool is present in the API process environment (a worker's own environment decides what it claims)",
+    "executed": "a step of the stage succeeded, with the count; in this run and in this database",
+    "independently_validated": "recorded evaluations of this engine's leads by ANOTHER analysis family; a capability with no such record reads `not recorded`. Never implied by execution",
+    "production_deployed": "the label of the API process answering this request (HUB_DATA_KIND); only a process labelled production says yes"
+   },
+   "values": {
+    "yes": "the stated evidence exists",
+    "no": "the evidence was looked for and is absent",
+    "not_recorded": "nothing is stored that could establish it",
+    "not_applicable": "the label does not apply to this component"
+   },
+   "components": [
+    {
+     "id": "shared_model",
+     "label": "Shared protocol model",
+     "labels": {
+      "implemented": {
+       "value": "yes",
+       "evidence": "this build registers step key analyze_structure"
+      },
+      "integrated": {
+       "value": "yes",
+       "evidence": "4 analysis step(s) in this database recorded a shared model hash"
+      },
+      "available": {
+       "value": "no",
+       "evidence": "STRUCTURAL_ANALYSIS_ENABLED is not \"true\" in the API process environment (a worker's own environment decides what it claims)"
+      },
+      "executed": {
+       "value": "yes",
+       "evidence": "built and stored in this run (d8ec016aa0de…); 4 in this database"
+      },
+      "independently_validated": {
+       "value": "not_recorded",
+       "evidence": "no independent evaluation of this component is stored (its outputs are not leads that an evaluator of another family judges)"
+      },
+      "tested": {
+       "value": "not_recorded",
+       "evidence": "no record of a test run is stored in the database or in this process's build information"
+      },
+      "production_deployed": {
+       "value": "no",
+       "evidence": "the API process answering this request is labelled \"test\", not production"
+      }
+     }
+    },
+    {
+     "id": "structural_analysis",
+     "label": "Structural Analysis",
+     "labels": {
+      "implemented": {
+       "value": "yes",
+       "evidence": "this build registers step key analyze_structure; capability solidity-structural-specialists is declared in the registry"
+      },
+      "integrated": {
+       "value": "yes",
+       "evidence": "4 run(s) in this database were created with the analyze_structure stage (workflow_steps)"
+      },
+      "available": {
+       "value": "no",
+       "evidence": "STRUCTURAL_ANALYSIS_ENABLED is not \"true\" in the API process environment (a worker's own environment decides what it claims)"
+      },
+      "executed": {
+       "value": "yes",
+       "evidence": "4 succeeded step(s) in this database, the last at 2026-11-28T11:32:12.491Z; succeeded in this run"
+      },
+      "independently_validated": {
+       "value": "no",
+       "evidence": "18 lead(s) of solidity-structural-specialists are evaluated, none by another analysis family (same-family corroboration is not independent validation)"
+      },
+      "tested": {
+       "value": "not_recorded",
+       "evidence": "no record of a test run is stored in the database or in this process's build information"
+      },
+      "production_deployed": {
+       "value": "no",
+       "evidence": "the API process answering this request is labelled \"test\", not production"
+      }
+     }
+    },
+    {
+     "id": "slither",
+     "label": "Slither",
+     "labels": {
+      "implemented": {
+       "value": "yes",
+       "evidence": "this build registers step key slither_scan; capability slither is declared in the registry"
+      },
+      "integrated": {
+       "value": "yes",
+       "evidence": "4 run(s) in this database were created with the slither_scan stage (workflow_steps)"
+      },
+      "available": {
+       "value": "no",
+       "evidence": "not installed here: slither 0.11.3 (AGENTSMITH_SLITHER_BIN), a pinned solc binary (AGENTSMITH_SOLC_BIN); SLITHER_SCAN_ENABLED is not \"true\" (API process environment)"
+      },
+      "executed": {
+       "value": "yes",
+       "evidence": "4 succeeded step(s) in this database, the last at 2026-11-28T11:32:12.584Z; succeeded in this run"
+      },
+      "independently_validated": {
+       "value": "yes",
+       "evidence": "9 lead(s) of slither carry an evaluation by ANOTHER analysis family (evaluation_independence, relation cross_family; whatever its outcome), of 9 evaluated. That validates those leads, not the engine in general"
+      },
+      "tested": {
+       "value": "not_recorded",
+       "evidence": "no record of a test run is stored in the database or in this process's build information"
+      },
+      "production_deployed": {
+       "value": "no",
+       "evidence": "the API process answering this request is labelled \"test\", not production"
+      }
+     }
+    },
+    {
+     "id": "challenge",
+     "label": "Challenge (execution validators)",
+     "labels": {
+      "implemented": {
+       "value": "yes",
+       "evidence": "this build registers step key challenge_leads; capability agentsmith-execution-validators is declared in the registry"
+      },
+      "integrated": {
+       "value": "yes",
+       "evidence": "4 run(s) in this database were created with the challenge_leads stage (workflow_steps)"
+      },
+      "available": {
+       "value": "no",
+       "evidence": "STRUCTURAL_ANALYSIS_ENABLED is not \"true\" in the API process environment (a worker's own environment decides what it claims)"
+      },
+      "executed": {
+       "value": "yes",
+       "evidence": "4 succeeded step(s) in this database, the last at 2026-11-28T11:32:12.652Z; succeeded in this run"
+      },
+      "independently_validated": {
+       "value": "not_recorded",
+       "evidence": "no independent evaluation of this component is stored (its outputs are not leads that an evaluator of another family judges)"
+      },
+      "tested": {
+       "value": "not_recorded",
+       "evidence": "no record of a test run is stored in the database or in this process's build information"
+      },
+      "production_deployed": {
+       "value": "no",
+       "evidence": "the API process answering this request is labelled \"test\", not production"
+      }
+     }
+    },
+    {
+     "id": "dossier",
+     "label": "Dossier",
+     "labels": {
+      "implemented": {
+       "value": "yes",
+       "evidence": "this build registers step key build_dossier"
+      },
+      "integrated": {
+       "value": "yes",
+       "evidence": "4 run(s) in this database were created with the build_dossier stage (workflow_steps)"
+      },
+      "available": {
+       "value": "no",
+       "evidence": "STRUCTURAL_ANALYSIS_ENABLED is not \"true\" in the API process environment (a worker's own environment decides what it claims)"
+      },
+      "executed": {
+       "value": "yes",
+       "evidence": "4 succeeded step(s) in this database, the last at 2026-11-28T11:32:12.717Z; succeeded in this run"
+      },
+      "independently_validated": {
+       "value": "not_recorded",
+       "evidence": "no independent evaluation of this component is stored (its outputs are not leads that an evaluator of another family judges)"
+      },
+      "tested": {
+       "value": "not_recorded",
+       "evidence": "no record of a test run is stored in the database or in this process's build information"
+      },
+      "production_deployed": {
+       "value": "no",
+       "evidence": "the API process answering this request is labelled \"test\", not production"
+      }
+     }
+    },
+    {
+     "id": "lead_identity",
+     "label": "Shared lead identity (key scheme 2)",
+     "labels": {
+      "implemented": {
+       "value": "yes",
+       "evidence": "this build registers step key analyze_structure"
+      },
+      "integrated": {
+       "value": "yes",
+       "evidence": "7 step output(s) in this database record lead keys with a scheme"
+      },
+      "available": {
+       "value": "no",
+       "evidence": "STRUCTURAL_ANALYSIS_ENABLED is not \"true\" in the API process environment (a worker's own environment decides what it claims)"
+      },
+      "executed": {
+       "value": "yes",
+       "evidence": "this run's analysis step recorded agentsmith-lead-key/2"
+      },
+      "independently_validated": {
+       "value": "not_recorded",
+       "evidence": "no independent evaluation of this component is stored (its outputs are not leads that an evaluator of another family judges)"
+      },
+      "tested": {
+       "value": "not_recorded",
+       "evidence": "no record of a test run is stored in the database or in this process's build information"
+      },
+      "production_deployed": {
+       "value": "no",
+       "evidence": "the API process answering this request is labelled \"test\", not production"
+      }
+     }
+    },
+    {
+     "id": "dependency_acquisition",
+     "label": "Dependency acquisition",
+     "labels": {
+      "implemented": {
+       "value": "yes",
+       "evidence": "this build registers step key acquire_dependencies"
+      },
+      "integrated": {
+       "value": "yes",
+       "evidence": "3 run(s) in this database were created with the acquire_dependencies stage (workflow_steps)"
+      },
+      "available": {
+       "value": "no",
+       "evidence": "DEPENDENCY_ACQUISITION_ENABLED is not \"true\" in the API process environment (a worker's own environment decides what it claims)"
+      },
+      "executed": {
+       "value": "yes",
+       "evidence": "3 succeeded step(s) in this database, the last at 2026-11-28T11:32:11.849Z; succeeded in this run"
+      },
+      "independently_validated": {
+       "value": "not_recorded",
+       "evidence": "no independent evaluation of this component is stored (its outputs are not leads that an evaluator of another family judges)"
+      },
+      "tested": {
+       "value": "not_recorded",
+       "evidence": "no record of a test run is stored in the database or in this process's build information"
+      },
+      "production_deployed": {
+       "value": "no",
+       "evidence": "the API process answering this request is labelled \"test\", not production"
+      }
+     }
+    },
+    {
+     "id": "apex_shadow",
+     "label": "APEX shadow (measurement only)",
+     "labels": {
+      "implemented": {
+       "value": "yes",
+       "evidence": "this build registers step key apex_shadow"
+      },
+      "integrated": {
+       "value": "yes",
+       "evidence": "1 run(s) in this database were created with the apex_shadow stage (workflow_steps)"
+      },
+      "available": {
+       "value": "not_applicable",
+       "evidence": "no switch makes it generally available: it exists only in a run created for the approved target with a recorded approval"
+      },
+      "executed": {
+       "value": "yes",
+       "evidence": "1 succeeded step(s) in this database, the last at 2026-11-28T11:32:11.505Z; not a stage of this run"
+      },
+      "independently_validated": {
+       "value": "no",
+       "evidence": "APEX shadow: unvalidated, not evidence: by its own label; nothing it records is evaluated or used as evidence"
+      },
+      "tested": {
+       "value": "not_recorded",
+       "evidence": "no record of a test run is stored in the database or in this process's build information"
+      },
+      "production_deployed": {
+       "value": "no",
+       "evidence": "the API process answering this request is labelled \"test\", not production"
+      }
+     }
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,25 @@
+{
+  "schema": "agentsmith-next-release/1",
+  "note": "The migrations the NEXT release image ships: exactly this list (scripts/hub-image.sh build with HUB_RELEASE_PLAN=deploy/next-release.json; `plan` prints the selection). Not an approval and not a deployment: the owner approves a release in deploy/release.json, and a migration is applied to production only on that approval. 0008 and every draft stay out.",
+  "migrations": [
+    "0001",
+    "0002",
+    "0003",
+    "0004",
+    "0005",
+    "0006",
+    "0007",
+    "0011",
+    "0012",
+    "0013",
+    "0014",
+    "0015",
+    "0016",
+    "0017",
+    "0049"
+  ],
+  "since_current_candidate": {
+    "0017": "bounty verification level project_announced (likely 40 / confirmed 60); additive; the owner approved the migration on 2026-11-28; rollback db/rollbacks/0017_bounty_project_announced.rollback.sql",
+    "0049": "Council (private hub chat; owner-approved deploy 2026-11-29); additive, references no existing table; promoted from db/drafts/council; rollback db/rollbacks/0049_council.rollback.sql (drops all Council records)"
+  }
+}

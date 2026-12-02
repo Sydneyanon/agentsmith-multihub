@@ -1,24 +1,16 @@
-import { Pool } from "pg";
-import { config } from "./config.js";
-import { runIntakeWorker } from "./worker-runtime.js";
+/**
+ * The worker entry point. WORKER_STORE selects how the worker reaches the database:
+ * - unset or "db" (the default): worker-db-main.ts, the direct-database worker, unchanged;
+ * - "api" (option D, opt-in): worker-remote-main.ts, which holds no database credential and refuses to start if one is present.
+ * Any other value stops the worker before anything else happens.
+ */
+import { runDbWorker } from "./worker-db-main.js";
+import { runRemoteWorker } from "./worker-remote-main.js";
 
-if (!config.databaseUrl) throw new Error("DATABASE_URL is required for the worker process");
-
-const pool = new Pool({
-  connectionString: config.databaseUrl,
-  max: 3,
-  connectionTimeoutMillis: 3_000,
-  idleTimeoutMillis: 30_000,
-  ...(config.environment === "production" ? { ssl: { rejectUnauthorized: true } } : {}),
-});
-
-const workerId = `intake-${process.env.FLY_MACHINE_ID ?? process.env.HOSTNAME ?? "local"}`;
-const controller = new AbortController();
-process.once("SIGINT", () => controller.abort());
-process.once("SIGTERM", () => controller.abort());
-
-try {
-  await runIntakeWorker(pool, workerId, controller.signal);
-} finally {
-  await pool.end();
+const store = process.env.WORKER_STORE;
+if (store === undefined || store === "" || store === "db") await runDbWorker();
+else if (store === "api") await runRemoteWorker();
+else {
+  console.log(JSON.stringify({ level: "fatal", msg: "worker_store_invalid", detail: "WORKER_STORE must be unset, \"db\" or \"api\"" }));
+  process.exitCode = 64;
 }

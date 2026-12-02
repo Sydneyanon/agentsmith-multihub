@@ -1,0 +1,30 @@
+{
+ "_comment": "DRAFT overlay for db/runtime-grants.json (0024 chunked blobs). Append-only content-addressed storage: the runtime role may read and insert, never update or delete. research_read_chunked_blob is executable (it re-hashes on read).",
+ "tables": {
+  "research_chunked_blobs": [
+   "SELECT",
+   "INSERT"
+  ],
+  "research_chunked_blob_parts": [
+   "SELECT",
+   "INSERT"
+  ],
+  "research_compile_profiles": [
+   "SELECT",
+   "INSERT"
+  ],
+  "research_deployment_recipes": [
+   "SELECT",
+   "INSERT"
+  ],
+  "research_snapshot_compile_profiles": [
+   "SELECT",
+   "INSERT"
+  ]
+ },
+ "functions_executable": [
+  "research_read_chunked_blob",
+  "research_read_compile_profile",
+  "research_read_deployment_recipe"
+ ]
+}

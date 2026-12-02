@@ -1,0 +1,3304 @@
+{
+ "label": "real public repository content (crytic/not-so-smart-contracts) at commit 020dbdbde3e0c2e8de5f3944e7455e438b0995d5, served by a local GitHub stand-in because the session proxy blocks api.github.com; the D2 GitHub-tree verification therefore verified against the stand-in, not GitHub itself",
+ "items": [
+  {
+   "id": "03a13a0f-02e6-46ea-baca-79d613f3a4a7",
+   "workflow_run_id": "3a1a263f-d6ec-4b9c-a7e7-fff01b5bec0a",
+   "snapshot_id": "ad167e29-52fd-4cce-975e-95bad622383c",
+   "repository": "crytic/not-so-smart-contracts",
+   "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+   "family": "solidity-unchecked-call",
+   "claim": "Rubixi.collectFeesInEther ignores the success flag of a low-level send to creator (wrong_constructor_name/Rubixi_source_code/Rubixi.sol:78) inside collectAllFees.",
+   "created_at": "2026-11-28T18:37:52.736Z",
+   "supersedes_id": null,
+   "generator": {
+    "kind": "deterministic_rule",
+    "id": "solidity-structural-specialists",
+    "version": "1"
+   },
+   "status": "unreviewed",
+   "static_outcome": "inconclusive",
+   "static_conflicts_with_review": false,
+   "counts": {
+    "evidence": 2,
+    "evaluations": 1,
+    "blinded_reviews": 0,
+    "adjudications": 0
+   },
+   "last_event_seq": 69,
+   "rationale": "A failed call is treated as success, so any accounting done on the assumption that the transfer or call happened can diverge from reality.",
+   "required_checks": [
+    "Confirm the result is not used on any path",
+    "Find what state changes assume the call succeeded"
+   ],
+   "alternative_explanations": [
+    "The call may be deliberately best-effort"
+   ],
+   "generator_reservation_id": null,
+   "produced_by_step_id": "d3baa88f-af65-41b3-8b39-01016bff2446",
+   "evidence": [
+    {
+     "span_id": "5995a786-8507-451f-8b73-cd6a4bb3ab05",
+     "role": "primary",
+     "path": "wrong_constructor_name/Rubixi_source_code/Rubixi.sol",
+     "line_start": 78,
+     "line_end": 78,
+     "resolution": {
+      "ok": true,
+      "text": "                creator.send(collectedFees);"
+     }
+    },
+    {
+     "span_id": "c920ef6d-0c6d-46b2-9636-3d99b05e7393",
+     "role": "supporting",
+     "path": "wrong_constructor_name/Rubixi_source_code/Rubixi.sol",
+     "line_start": 84,
+     "line_end": 84,
+     "resolution": {
+      "ok": true,
+      "text": "                if (_amt > collectedFees) collectAllFees();"
+     }
+    }
+   ],
+   "evaluations": [
+    {
+     "id": "ad05c187-f596-4541-9cdf-5101f046a6b5",
+     "evaluator_id": "execution-challenge-unchecked-call",
+     "evaluator_version": "1",
+     "actor_kind": "deterministic_rule",
+     "outcome": "inconclusive",
+     "rationale": "failing low-level call: does the function still complete and advance state or retain ether?: the flagged call was not executed on the modelled path.",
+     "input_sha256": "0bca1cf45aab4c212b7a153048f521cfb8504b54b80dc58d53db850e9269c9e0",
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "produced_by_step_id": "752f97a6-85c1-4c10-9bbd-32c6d2355261",
+     "span_ids": []
+    }
+   ],
+   "reviews": [],
+   "events": [
+    {
+     "seq": 34,
+     "event_type": "registered",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "solidity-structural-specialists",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:52.736Z",
+     "evaluation_id": null,
+     "review_id": null
+    },
+    {
+     "seq": 69,
+     "event_type": "evaluation_recorded",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "execution-challenge-unchecked-call",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "evaluation_id": "ad05c187-f596-4541-9cdf-5101f046a6b5",
+     "review_id": null
+    }
+   ]
+  },
+  {
+   "id": "095e3b23-33d8-4282-8b42-7d0880bb5ce8",
+   "workflow_run_id": "3a1a263f-d6ec-4b9c-a7e7-fff01b5bec0a",
+   "snapshot_id": "ad167e29-52fd-4cce-975e-95bad622383c",
+   "repository": "crytic/not-so-smart-contracts",
+   "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+   "family": "solidity-unchecked-call",
+   "claim": "Rubixi.collectAllFees ignores the success flag of a low-level send to creator (wrong_constructor_name/Rubixi_source_code/Rubixi.sol:78).",
+   "created_at": "2026-11-28T18:37:52.736Z",
+   "supersedes_id": null,
+   "generator": {
+    "kind": "deterministic_rule",
+    "id": "solidity-structural-specialists",
+    "version": "1"
+   },
+   "status": "unreviewed",
+   "static_outcome": "inconclusive",
+   "static_conflicts_with_review": false,
+   "counts": {
+    "evidence": 1,
+    "evaluations": 1,
+    "blinded_reviews": 0,
+    "adjudications": 0
+   },
+   "last_event_seq": 68,
+   "rationale": "A failed call is treated as success, so any accounting done on the assumption that the transfer or call happened can diverge from reality.",
+   "required_checks": [
+    "Confirm the result is not used on any path",
+    "Find what state changes assume the call succeeded"
+   ],
+   "alternative_explanations": [
+    "The call may be deliberately best-effort"
+   ],
+   "generator_reservation_id": null,
+   "produced_by_step_id": "d3baa88f-af65-41b3-8b39-01016bff2446",
+   "evidence": [
+    {
+     "span_id": "5995a786-8507-451f-8b73-cd6a4bb3ab05",
+     "role": "primary",
+     "path": "wrong_constructor_name/Rubixi_source_code/Rubixi.sol",
+     "line_start": 78,
+     "line_end": 78,
+     "resolution": {
+      "ok": true,
+      "text": "                creator.send(collectedFees);"
+     }
+    }
+   ],
+   "evaluations": [
+    {
+     "id": "ef406472-604f-478d-9b23-e7057822aaa2",
+     "evaluator_id": "execution-challenge-unchecked-call",
+     "evaluator_version": "1",
+     "actor_kind": "deterministic_rule",
+     "outcome": "inconclusive",
+     "rationale": "failing low-level call: does the function still complete and advance state or retain ether?: the flagged call was not executed on the modelled path.",
+     "input_sha256": "93e6b71cf6d081996d59b4ab3e7e2ac76ba052db5ef5515e00fabff7542be132",
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "produced_by_step_id": "752f97a6-85c1-4c10-9bbd-32c6d2355261",
+     "span_ids": []
+    }
+   ],
+   "reviews": [],
+   "events": [
+    {
+     "seq": 33,
+     "event_type": "registered",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "solidity-structural-specialists",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:52.736Z",
+     "evaluation_id": null,
+     "review_id": null
+    },
+    {
+     "seq": 68,
+     "event_type": "evaluation_recorded",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "execution-challenge-unchecked-call",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "evaluation_id": "ef406472-604f-478d-9b23-e7057822aaa2",
+     "review_id": null
+    }
+   ]
+  },
+  {
+   "id": "154c49ed-555b-484e-91d2-d6d17e73fdf4",
+   "workflow_run_id": "3a1a263f-d6ec-4b9c-a7e7-fff01b5bec0a",
+   "snapshot_id": "ad167e29-52fd-4cce-975e-95bad622383c",
+   "repository": "crytic/not-so-smart-contracts",
+   "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+   "family": "solidity-initializer",
+   "claim": "WalletLibrary.initMultiowned sets the state variable m_numOwners (unprotected_function/WalletLibrary_source_code/WalletLibrary.sol:109) with no caller check and no one-time guard, so any account can call it (again) and take control.",
+   "created_at": "2026-11-28T18:37:52.736Z",
+   "supersedes_id": null,
+   "generator": {
+    "kind": "deterministic_rule",
+    "id": "solidity-structural-specialists",
+    "version": "1"
+   },
+   "status": "unreviewed",
+   "static_outcome": "inconclusive",
+   "static_conflicts_with_review": false,
+   "counts": {
+    "evidence": 1,
+    "evaluations": 1,
+    "blinded_reviews": 0,
+    "adjudications": 0
+   },
+   "last_event_seq": 58,
+   "rationale": "Initialisation functions must run once and only by the deployer; here neither a flag that is checked and then set, nor an authorisation check, was found on the path.",
+   "required_checks": [
+    "Confirm the function is callable after deployment",
+    "Check whether a proxy or deployment script initialises atomically"
+   ],
+   "alternative_explanations": [
+    "Initialisation may be performed atomically in the deployment transaction, outside the analysed files"
+   ],
+   "generator_reservation_id": null,
+   "produced_by_step_id": "d3baa88f-af65-41b3-8b39-01016bff2446",
+   "evidence": [
+    {
+     "span_id": "10a4c4ff-0e8d-4a76-bece-5993ca451785",
+     "role": "primary",
+     "path": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+     "line_start": 109,
+     "line_end": 109,
+     "resolution": {
+      "ok": true,
+      "text": "    m_numOwners = _owners.length + 1;"
+     }
+    }
+   ],
+   "evaluations": [
+    {
+     "id": "e18d6456-a65d-4e8d-93bd-9da5f8cad2ba",
+     "evaluator_id": "execution-challenge-initializer",
+     "evaluator_version": "1",
+     "actor_kind": "deterministic_rule",
+     "outcome": "inconclusive",
+     "rationale": "re-initialisation by an unprivileged caller after a legitimate initialisation: not modelled: member _owners.length.",
+     "input_sha256": "c4932978f362687185e2d43df09330a756aa93d077e99e69a518810045ffa183",
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "produced_by_step_id": "752f97a6-85c1-4c10-9bbd-32c6d2355261",
+     "span_ids": []
+    }
+   ],
+   "reviews": [],
+   "events": [
+    {
+     "seq": 23,
+     "event_type": "registered",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "solidity-structural-specialists",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:52.736Z",
+     "evaluation_id": null,
+     "review_id": null
+    },
+    {
+     "seq": 58,
+     "event_type": "evaluation_recorded",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "execution-challenge-initializer",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "evaluation_id": "e18d6456-a65d-4e8d-93bd-9da5f8cad2ba",
+     "review_id": null
+    }
+   ]
+  },
+  {
+   "id": "24af574a-ad94-443e-b1e8-bae1f1ef7ae9",
+   "workflow_run_id": "3a1a263f-d6ec-4b9c-a7e7-fff01b5bec0a",
+   "snapshot_id": "ad167e29-52fd-4cce-975e-95bad622383c",
+   "repository": "crytic/not-so-smart-contracts",
+   "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+   "family": "solidity-initializer",
+   "claim": "WalletLibrary.initDaylimit sets the state variable m_dailyLimit (unprotected_function/WalletLibrary_source_code/WalletLibrary.sol:203) with no caller check and no one-time guard, so any account can call it (again) and take control.",
+   "created_at": "2026-11-28T18:37:52.736Z",
+   "supersedes_id": null,
+   "generator": {
+    "kind": "deterministic_rule",
+    "id": "solidity-structural-specialists",
+    "version": "1"
+   },
+   "status": "unreviewed",
+   "static_outcome": "inconclusive",
+   "static_conflicts_with_review": false,
+   "counts": {
+    "evidence": 1,
+    "evaluations": 1,
+    "blinded_reviews": 0,
+    "adjudications": 0
+   },
+   "last_event_seq": 59,
+   "rationale": "Initialisation functions must run once and only by the deployer; here neither a flag that is checked and then set, nor an authorisation check, was found on the path.",
+   "required_checks": [
+    "Confirm the function is callable after deployment",
+    "Check whether a proxy or deployment script initialises atomically"
+   ],
+   "alternative_explanations": [
+    "Initialisation may be performed atomically in the deployment transaction, outside the analysed files"
+   ],
+   "generator_reservation_id": null,
+   "produced_by_step_id": "d3baa88f-af65-41b3-8b39-01016bff2446",
+   "evidence": [
+    {
+     "span_id": "9cf768b4-d7a8-4a7a-afa1-70e3c44ea195",
+     "role": "primary",
+     "path": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+     "line_start": 203,
+     "line_end": 203,
+     "resolution": {
+      "ok": true,
+      "text": "    m_dailyLimit = _limit;"
+     }
+    }
+   ],
+   "evaluations": [
+    {
+     "id": "d8905241-8373-4139-b47e-0d825fcf2d95",
+     "evaluator_id": "execution-challenge-initializer",
+     "evaluator_version": "1",
+     "actor_kind": "deterministic_rule",
+     "outcome": "inconclusive",
+     "rationale": "re-initialisation by an unprivileged caller after a legitimate initialisation: not modelled: modifier constant is not defined in the analysed files.",
+     "input_sha256": "f475db9635fbec44d7c205c3ce09dedcdf0e5876bf031fa5026a2bf607675939",
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "produced_by_step_id": "752f97a6-85c1-4c10-9bbd-32c6d2355261",
+     "span_ids": []
+    }
+   ],
+   "reviews": [],
+   "events": [
+    {
+     "seq": 24,
+     "event_type": "registered",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "solidity-structural-specialists",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:52.736Z",
+     "evaluation_id": null,
+     "review_id": null
+    },
+    {
+     "seq": 59,
+     "event_type": "evaluation_recorded",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "execution-challenge-initializer",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "evaluation_id": "d8905241-8373-4139-b47e-0d825fcf2d95",
+     "review_id": null
+    }
+   ]
+  },
+  {
+   "id": "273559a7-7023-4104-bf96-0097c76d5ec6",
+   "workflow_run_id": "3a1a263f-d6ec-4b9c-a7e7-fff01b5bec0a",
+   "snapshot_id": "ad167e29-52fd-4cce-975e-95bad622383c",
+   "repository": "crytic/not-so-smart-contracts",
+   "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+   "family": "solidity-access-control",
+   "claim": "NEW_YEARS_GIFT.SetPass writes the authority variable sender (honeypots/GiftBox/GiftBox.sol:24) and no caller-authorisation check dominates that statement.",
+   "created_at": "2026-11-28T18:37:52.736Z",
+   "supersedes_id": null,
+   "generator": {
+    "kind": "deterministic_rule",
+    "id": "solidity-structural-specialists",
+    "version": "1"
+   },
+   "status": "unreviewed",
+   "static_outcome": "inconclusive",
+   "static_conflicts_with_review": false,
+   "counts": {
+    "evidence": 2,
+    "evaluations": 1,
+    "blinded_reviews": 0,
+    "adjudications": 0
+   },
+   "last_event_seq": 39,
+   "rationale": "A privileged effect is reachable by any caller: no modifier, require, revert-guard or helper that compares the caller with an authority precedes it on the analysed path.",
+   "required_checks": [
+    "Confirm the function is externally reachable in the deployed configuration",
+    "Check for an access control outside the analysed files (proxy admin, inherited unanalysed modifier)"
+   ],
+   "alternative_explanations": [
+    "The function may be intentionally permissionless",
+    "Authorisation may be enforced by a base contract that was not analysed"
+   ],
+   "generator_reservation_id": null,
+   "produced_by_step_id": "d3baa88f-af65-41b3-8b39-01016bff2446",
+   "evidence": [
+    {
+     "span_id": "1bc3dd73-0011-4ee6-b0a0-af9521f7468a",
+     "role": "primary",
+     "path": "honeypots/GiftBox/GiftBox.sol",
+     "line_start": 24,
+     "line_end": 24,
+     "resolution": {
+      "ok": true,
+      "text": "            sender = msg.sender;"
+     }
+    },
+    {
+     "span_id": "64152be3-0599-4b13-8dba-75b07d5e1521",
+     "role": "context",
+     "path": "honeypots/GiftBox/GiftBox.sol",
+     "line_start": 17,
+     "line_end": 17,
+     "resolution": {
+      "ok": true,
+      "text": "    function SetPass(bytes32 hash)"
+     }
+    }
+   ],
+   "evaluations": [
+    {
+     "id": "892c1096-7e3c-4afc-b93e-5e00ea37bb8b",
+     "evaluator_id": "execution-challenge-access-control",
+     "evaluator_version": "1",
+     "actor_kind": "deterministic_rule",
+     "outcome": "inconclusive",
+     "rationale": "unprivileged-caller execution (reachability of the sensitive statement): the sensitive statement is not reachable even by the privileged deployer in the model (statement not executed), so the model cannot judge it.",
+     "input_sha256": "e19311c470089fb79cecc184e95a4b38602a1032772a2b4ca80414e02732ba7b",
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "produced_by_step_id": "752f97a6-85c1-4c10-9bbd-32c6d2355261",
+     "span_ids": []
+    }
+   ],
+   "reviews": [],
+   "events": [
+    {
+     "seq": 4,
+     "event_type": "registered",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "solidity-structural-specialists",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:52.736Z",
+     "evaluation_id": null,
+     "review_id": null
+    },
+    {
+     "seq": 39,
+     "event_type": "evaluation_recorded",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "execution-challenge-access-control",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "evaluation_id": "892c1096-7e3c-4afc-b93e-5e00ea37bb8b",
+     "review_id": null
+    }
+   ]
+  },
+  {
+   "id": "3d208899-d244-48a3-a2e3-2ae4fca3f69c",
+   "workflow_run_id": "3a1a263f-d6ec-4b9c-a7e7-fff01b5bec0a",
+   "snapshot_id": "ad167e29-52fd-4cce-975e-95bad622383c",
+   "repository": "crytic/not-so-smart-contracts",
+   "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+   "family": "solidity-access-control",
+   "claim": "LedgerChannel.settleVC changes the state variable virtualChannels (privileged-looking function name \"settleVC\") (reentrancy/SpankChain_source_code/SpankChain_Payment.sol:703) and no caller-authorisation check dominates that statement.",
+   "created_at": "2026-11-28T18:37:52.736Z",
+   "supersedes_id": null,
+   "generator": {
+    "kind": "deterministic_rule",
+    "id": "solidity-structural-specialists",
+    "version": "1"
+   },
+   "status": "unreviewed",
+   "static_outcome": "inconclusive",
+   "static_conflicts_with_review": false,
+   "counts": {
+    "evidence": 2,
+    "evaluations": 1,
+    "blinded_reviews": 0,
+    "adjudications": 0
+   },
+   "last_event_seq": 51,
+   "rationale": "A privileged effect is reachable by any caller: no modifier, require, revert-guard or helper that compares the caller with an authority precedes it on the analysed path.",
+   "required_checks": [
+    "Confirm the function is externally reachable in the deployed configuration",
+    "Check for an access control outside the analysed files (proxy admin, inherited unanalysed modifier)"
+   ],
+   "alternative_explanations": [
+    "The function may be intentionally permissionless",
+    "Authorisation may be enforced by a base contract that was not analysed"
+   ],
+   "generator_reservation_id": null,
+   "produced_by_step_id": "d3baa88f-af65-41b3-8b39-01016bff2446",
+   "evidence": [
+    {
+     "span_id": "7291a4c7-accf-4b4c-bddf-dc58b7732121",
+     "role": "primary",
+     "path": "reentrancy/SpankChain_source_code/SpankChain_Payment.sol",
+     "line_start": 703,
+     "line_end": 703,
+     "resolution": {
+      "ok": true,
+      "text": "        virtualChannels[_vcID].challenger = msg.sender;"
+     }
+    },
+    {
+     "span_id": "bad08bbf-b098-4419-b114-d141050e11b2",
+     "role": "context",
+     "path": "reentrancy/SpankChain_source_code/SpankChain_Payment.sol",
+     "line_start": 654,
+     "line_end": 654,
+     "resolution": {
+      "ok": true,
+      "text": "    function settleVC("
+     }
+    }
+   ],
+   "evaluations": [
+    {
+     "id": "acb845cf-ba83-4d8b-afe2-ac5b138da790",
+     "evaluator_id": "execution-challenge-access-control",
+     "evaluator_version": "1",
+     "actor_kind": "deterministic_rule",
+     "outcome": "inconclusive",
+     "rationale": "unprivileged-caller execution (reachability of the sensitive statement): not modelled: parameters of settleVC cannot be modelled.",
+     "input_sha256": "5faf0ffe763844a7ee4262edd72fb694989f2ba6ab3246e99103a375b58d2554",
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "produced_by_step_id": "752f97a6-85c1-4c10-9bbd-32c6d2355261",
+     "span_ids": []
+    }
+   ],
+   "reviews": [],
+   "events": [
+    {
+     "seq": 16,
+     "event_type": "registered",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "solidity-structural-specialists",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:52.736Z",
+     "evaluation_id": null,
+     "review_id": null
+    },
+    {
+     "seq": 51,
+     "event_type": "evaluation_recorded",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "execution-challenge-access-control",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "evaluation_id": "acb845cf-ba83-4d8b-afe2-ac5b138da790",
+     "review_id": null
+    }
+   ]
+  },
+  {
+   "id": "51ec2832-69bf-48a1-9fc1-2ca1960a6e01",
+   "workflow_run_id": "3a1a263f-d6ec-4b9c-a7e7-fff01b5bec0a",
+   "snapshot_id": "ad167e29-52fd-4cce-975e-95bad622383c",
+   "repository": "crytic/not-so-smart-contracts",
+   "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+   "family": "solidity-access-control",
+   "claim": "CEOThrone.Stake writes the authority variable owner (honeypots/KOTH/KOTH.sol:22) and no caller-authorisation check dominates that statement.",
+   "created_at": "2026-11-28T18:37:52.736Z",
+   "supersedes_id": null,
+   "generator": {
+    "kind": "deterministic_rule",
+    "id": "solidity-structural-specialists",
+    "version": "1"
+   },
+   "status": "unreviewed",
+   "static_outcome": "supports",
+   "static_conflicts_with_review": false,
+   "counts": {
+    "evidence": 2,
+    "evaluations": 1,
+    "blinded_reviews": 0,
+    "adjudications": 0
+   },
+   "last_event_seq": 40,
+   "rationale": "A privileged effect is reachable by any caller: no modifier, require, revert-guard or helper that compares the caller with an authority precedes it on the analysed path.",
+   "required_checks": [
+    "Confirm the function is externally reachable in the deployed configuration",
+    "Check for an access control outside the analysed files (proxy admin, inherited unanalysed modifier)"
+   ],
+   "alternative_explanations": [
+    "The function may be intentionally permissionless",
+    "Authorisation may be enforced by a base contract that was not analysed"
+   ],
+   "generator_reservation_id": null,
+   "produced_by_step_id": "d3baa88f-af65-41b3-8b39-01016bff2446",
+   "evidence": [
+    {
+     "span_id": "f8b67f7e-eb2a-416f-873e-ac04e3af0a0c",
+     "role": "primary",
+     "path": "honeypots/KOTH/KOTH.sol",
+     "line_start": 22,
+     "line_end": 22,
+     "resolution": {
+      "ok": true,
+      "text": "            owner = msg.sender;"
+     }
+    },
+    {
+     "span_id": "1285e525-ff92-4f27-ba39-81d846d4c1b1",
+     "role": "context",
+     "path": "honeypots/KOTH/KOTH.sol",
+     "line_start": 19,
+     "line_end": 19,
+     "resolution": {
+      "ok": true,
+      "text": "    function Stake() public payable {"
+     }
+    }
+   ],
+   "evaluations": [
+    {
+     "id": "e8468566-649c-45db-a11c-f3bc69f24966",
+     "evaluator_id": "execution-challenge-access-control",
+     "evaluator_version": "1",
+     "actor_kind": "deterministic_rule",
+     "outcome": "supports",
+     "rationale": "unprivileged-caller execution (reachability of the sensitive statement): an unprivileged caller runs Stake to completion and reaches honeypots/KOTH/KOTH.sol:22: the flagged statement executed. Trace: note: this shows REACHABILITY by an unprivileged caller; whether the statement is a privileged action is the specialist's classification, not something execution can prove | deployment: privileged address is a third party; constructor run by it | attacker calls Stake(...) -> completes without reverting.",
+     "input_sha256": "758703c54fd598719d4a193eb98085f97478b475ebe4d7c89657d939443d34a8",
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "produced_by_step_id": "752f97a6-85c1-4c10-9bbd-32c6d2355261",
+     "span_ids": [
+      "f8b67f7e-eb2a-416f-873e-ac04e3af0a0c"
+     ]
+    }
+   ],
+   "reviews": [],
+   "events": [
+    {
+     "seq": 5,
+     "event_type": "registered",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "solidity-structural-specialists",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:52.736Z",
+     "evaluation_id": null,
+     "review_id": null
+    },
+    {
+     "seq": 40,
+     "event_type": "evaluation_recorded",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "execution-challenge-access-control",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "evaluation_id": "e8468566-649c-45db-a11c-f3bc69f24966",
+     "review_id": null
+    }
+   ]
+  },
+  {
+   "id": "6bbebfa2-4abb-4081-ae1b-84dda0c9c252",
+   "workflow_run_id": "3a1a263f-d6ec-4b9c-a7e7-fff01b5bec0a",
+   "snapshot_id": "ad167e29-52fd-4cce-975e-95bad622383c",
+   "repository": "crytic/not-so-smart-contracts",
+   "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+   "family": "solidity-unchecked-call",
+   "claim": "Rubixi.fallback ignores the success flag of a low-level send to participants[payoutOrder].etherAddress (wrong_constructor_name/Rubixi_source_code/Rubixi.sol:67) inside init -> addPayout.",
+   "created_at": "2026-11-28T18:37:52.736Z",
+   "supersedes_id": null,
+   "generator": {
+    "kind": "deterministic_rule",
+    "id": "solidity-structural-specialists",
+    "version": "1"
+   },
+   "status": "unreviewed",
+   "static_outcome": "inconclusive",
+   "static_conflicts_with_review": false,
+   "counts": {
+    "evidence": 3,
+    "evaluations": 1,
+    "blinded_reviews": 0,
+    "adjudications": 0
+   },
+   "last_event_seq": 67,
+   "rationale": "A failed call is treated as success, so any accounting done on the assumption that the transfer or call happened can diverge from reality.",
+   "required_checks": [
+    "Confirm the result is not used on any path",
+    "Find what state changes assume the call succeeded"
+   ],
+   "alternative_explanations": [
+    "The call may be deliberately best-effort"
+   ],
+   "generator_reservation_id": null,
+   "produced_by_step_id": "d3baa88f-af65-41b3-8b39-01016bff2446",
+   "evidence": [
+    {
+     "span_id": "4c5b5646-1f0a-4a83-919e-08c62cc36665",
+     "role": "primary",
+     "path": "wrong_constructor_name/Rubixi_source_code/Rubixi.sol",
+     "line_start": 67,
+     "line_end": 67,
+     "resolution": {
+      "ok": true,
+      "text": "                        participants[payoutOrder].etherAddress.send(payoutToSend);"
+     }
+    },
+    {
+     "span_id": "d332ab4b-1323-426b-bb22-e2d8644b6af8",
+     "role": "supporting",
+     "path": "wrong_constructor_name/Rubixi_source_code/Rubixi.sol",
+     "line_start": 33,
+     "line_end": 33,
+     "resolution": {
+      "ok": true,
+      "text": "                init();"
+     }
+    },
+    {
+     "span_id": "dbf597bf-a44b-4894-8562-11822e0131a6",
+     "role": "supporting",
+     "path": "wrong_constructor_name/Rubixi_source_code/Rubixi.sol",
+     "line_start": 48,
+     "line_end": 48,
+     "resolution": {
+      "ok": true,
+      "text": "                addPayout(_fee);"
+     }
+    }
+   ],
+   "evaluations": [
+    {
+     "id": "aad7d218-a082-4abe-9dde-6a1fc7e00f3f",
+     "evaluator_id": "execution-challenge-unchecked-call",
+     "evaluator_version": "1",
+     "actor_kind": "deterministic_rule",
+     "outcome": "inconclusive",
+     "rationale": "The validator abstained: the stored hypothesis names Rubixi.fallback, which is not a function of the index re-parsed from the sealed snapshot; the lead is not challenged.",
+     "input_sha256": "f66fbac7c0d58934baf2f3aa624686d1f006117cc6adabf08489a3deeaa5f5bd",
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "produced_by_step_id": "752f97a6-85c1-4c10-9bbd-32c6d2355261",
+     "span_ids": []
+    }
+   ],
+   "reviews": [],
+   "events": [
+    {
+     "seq": 32,
+     "event_type": "registered",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "solidity-structural-specialists",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:52.736Z",
+     "evaluation_id": null,
+     "review_id": null
+    },
+    {
+     "seq": 67,
+     "event_type": "evaluation_recorded",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "execution-challenge-unchecked-call",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "evaluation_id": "aad7d218-a082-4abe-9dde-6a1fc7e00f3f",
+     "review_id": null
+    }
+   ]
+  },
+  {
+   "id": "6de609ae-01b7-47ff-a561-708cfa9d8e71",
+   "workflow_run_id": "3a1a263f-d6ec-4b9c-a7e7-fff01b5bec0a",
+   "snapshot_id": "ad167e29-52fd-4cce-975e-95bad622383c",
+   "repository": "crytic/not-so-smart-contracts",
+   "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+   "family": "solidity-access-control",
+   "claim": "Rubixi.DynamicPyramid writes the authority variable creator (wrong_constructor_name/Rubixi_source_code/Rubixi.sol:17) and no caller-authorisation check dominates that statement.",
+   "created_at": "2026-11-28T18:37:52.736Z",
+   "supersedes_id": null,
+   "generator": {
+    "kind": "deterministic_rule",
+    "id": "solidity-structural-specialists",
+    "version": "1"
+   },
+   "status": "unreviewed",
+   "static_outcome": "supports",
+   "static_conflicts_with_review": false,
+   "counts": {
+    "evidence": 2,
+    "evaluations": 1,
+    "blinded_reviews": 0,
+    "adjudications": 0
+   },
+   "last_event_seq": 66,
+   "rationale": "A privileged effect is reachable by any caller: no modifier, require, revert-guard or helper that compares the caller with an authority precedes it on the analysed path.",
+   "required_checks": [
+    "Confirm the function is externally reachable in the deployed configuration",
+    "Check for an access control outside the analysed files (proxy admin, inherited unanalysed modifier)"
+   ],
+   "alternative_explanations": [
+    "The function may be intentionally permissionless",
+    "Authorisation may be enforced by a base contract that was not analysed"
+   ],
+   "generator_reservation_id": null,
+   "produced_by_step_id": "d3baa88f-af65-41b3-8b39-01016bff2446",
+   "evidence": [
+    {
+     "span_id": "a1a25c66-5b28-4af0-bd69-d2f503d043bb",
+     "role": "primary",
+     "path": "wrong_constructor_name/Rubixi_source_code/Rubixi.sol",
+     "line_start": 17,
+     "line_end": 17,
+     "resolution": {
+      "ok": true,
+      "text": "                creator = msg.sender;"
+     }
+    },
+    {
+     "span_id": "98061bbd-01a6-4a79-a23f-f8e5d3955662",
+     "role": "context",
+     "path": "wrong_constructor_name/Rubixi_source_code/Rubixi.sol",
+     "line_start": 16,
+     "line_end": 16,
+     "resolution": {
+      "ok": true,
+      "text": "        function DynamicPyramid() {"
+     }
+    }
+   ],
+   "evaluations": [
+    {
+     "id": "0aede507-d21d-4f0c-93c4-f9eeb2e4f610",
+     "evaluator_id": "execution-challenge-access-control",
+     "evaluator_version": "1",
+     "actor_kind": "deterministic_rule",
+     "outcome": "supports",
+     "rationale": "unprivileged-caller execution (reachability of the sensitive statement): an unprivileged caller runs DynamicPyramid to completion and reaches wrong_constructor_name/Rubixi_source_code/Rubixi.sol:17: the flagged statement executed. Trace: note: this shows REACHABILITY by an unprivileged caller; whether the statement is a privileged action is the specialist's classification, not something execution can prove | deployment: privileged address is a third party; constructor run by it | attacker calls DynamicPyramid(...) -> completes without reverting.",
+     "input_sha256": "4c4624203d24b21e474557e6b85b2f50a6953cda12ea1cce40c42d4590d0ca94",
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "produced_by_step_id": "752f97a6-85c1-4c10-9bbd-32c6d2355261",
+     "span_ids": [
+      "a1a25c66-5b28-4af0-bd69-d2f503d043bb"
+     ]
+    }
+   ],
+   "reviews": [],
+   "events": [
+    {
+     "seq": 31,
+     "event_type": "registered",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "solidity-structural-specialists",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:52.736Z",
+     "evaluation_id": null,
+     "review_id": null
+    },
+    {
+     "seq": 66,
+     "event_type": "evaluation_recorded",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "execution-challenge-access-control",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "evaluation_id": "0aede507-d21d-4f0c-93c4-f9eeb2e4f610",
+     "review_id": null
+    }
+   ]
+  },
+  {
+   "id": "79292817-6228-4bb6-9698-8a165d57345c",
+   "workflow_run_id": "3a1a263f-d6ec-4b9c-a7e7-fff01b5bec0a",
+   "snapshot_id": "ad167e29-52fd-4cce-975e-95bad622383c",
+   "repository": "crytic/not-so-smart-contracts",
+   "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+   "family": "solidity-selfdestruct",
+   "claim": "WalletLibrary.kill can selfdestruct the contract (unprotected_function/WalletLibrary_source_code/WalletLibrary.sol:224) and no caller-authorisation check dominates it.",
+   "created_at": "2026-11-28T18:37:52.736Z",
+   "supersedes_id": null,
+   "generator": {
+    "kind": "deterministic_rule",
+    "id": "solidity-structural-specialists",
+    "version": "1"
+   },
+   "status": "unreviewed",
+   "static_outcome": "inconclusive",
+   "static_conflicts_with_review": false,
+   "counts": {
+    "evidence": 1,
+    "evaluations": 1,
+    "blinded_reviews": 0,
+    "adjudications": 0
+   },
+   "last_event_seq": 61,
+   "rationale": "Any caller can destroy the contract and redirect its ether.",
+   "required_checks": [
+    "Confirm no authorisation outside the analysed files applies"
+   ],
+   "alternative_explanations": [
+    "Access may be restricted by an unanalysed base contract or proxy"
+   ],
+   "generator_reservation_id": null,
+   "produced_by_step_id": "d3baa88f-af65-41b3-8b39-01016bff2446",
+   "evidence": [
+    {
+     "span_id": "5c8886fd-548b-4281-9235-bfbaa73286f7",
+     "role": "primary",
+     "path": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+     "line_start": 224,
+     "line_end": 224,
+     "resolution": {
+      "ok": true,
+      "text": "    suicide(_to);"
+     }
+    }
+   ],
+   "evaluations": [
+    {
+     "id": "d85a0f40-0c92-497a-8c7d-e6d0d04ab940",
+     "evaluator_id": "execution-challenge-selfdestruct",
+     "evaluator_version": "1",
+     "actor_kind": "deterministic_rule",
+     "outcome": "inconclusive",
+     "rationale": "unprivileged-caller execution (reachability of the sensitive statement): not modelled: unresolved call sha3.",
+     "input_sha256": "cc6b149e1bfe6663d5b4c957a0801014c5a45485539916517e2404d215a0886f",
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "produced_by_step_id": "752f97a6-85c1-4c10-9bbd-32c6d2355261",
+     "span_ids": []
+    }
+   ],
+   "reviews": [],
+   "events": [
+    {
+     "seq": 26,
+     "event_type": "registered",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "solidity-structural-specialists",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:52.736Z",
+     "evaluation_id": null,
+     "review_id": null
+    },
+    {
+     "seq": 61,
+     "event_type": "evaluation_recorded",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "execution-challenge-selfdestruct",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "evaluation_id": "d85a0f40-0c92-497a-8c7d-e6d0d04ab940",
+     "review_id": null
+    }
+   ]
+  },
+  {
+   "id": "7fee61a5-fa9c-4d0b-81ef-affa6ebcee13",
+   "workflow_run_id": "3a1a263f-d6ec-4b9c-a7e7-fff01b5bec0a",
+   "snapshot_id": "ad167e29-52fd-4cce-975e-95bad622383c",
+   "repository": "crytic/not-so-smart-contracts",
+   "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+   "family": "solidity-unchecked-call",
+   "claim": "Wallet.fallback ignores the success flag of a low-level delegatecall to _walletLibrary (unprotected_function/WalletLibrary_source_code/WalletLibrary.sol:430).",
+   "created_at": "2026-11-28T18:37:52.736Z",
+   "supersedes_id": null,
+   "generator": {
+    "kind": "deterministic_rule",
+    "id": "solidity-structural-specialists",
+    "version": "1"
+   },
+   "status": "unreviewed",
+   "static_outcome": "inconclusive",
+   "static_conflicts_with_review": false,
+   "counts": {
+    "evidence": 1,
+    "evaluations": 1,
+    "blinded_reviews": 0,
+    "adjudications": 0
+   },
+   "last_event_seq": 64,
+   "rationale": "A failed call is treated as success, so any accounting done on the assumption that the transfer or call happened can diverge from reality.",
+   "required_checks": [
+    "Confirm the result is not used on any path",
+    "Find what state changes assume the call succeeded"
+   ],
+   "alternative_explanations": [
+    "The call may be deliberately best-effort"
+   ],
+   "generator_reservation_id": null,
+   "produced_by_step_id": "d3baa88f-af65-41b3-8b39-01016bff2446",
+   "evidence": [
+    {
+     "span_id": "a8731340-55d0-4a03-9267-b89421975cfe",
+     "role": "primary",
+     "path": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+     "line_start": 430,
+     "line_end": 430,
+     "resolution": {
+      "ok": true,
+      "text": "      _walletLibrary.delegatecall(msg.data);"
+     }
+    }
+   ],
+   "evaluations": [
+    {
+     "id": "ad68335b-a70b-4cf0-9da6-d9dab079f7d7",
+     "evaluator_id": "execution-challenge-unchecked-call",
+     "evaluator_version": "1",
+     "actor_kind": "deterministic_rule",
+     "outcome": "inconclusive",
+     "rationale": "The validator abstained: the stored hypothesis names Wallet.fallback, which is not a function of the index re-parsed from the sealed snapshot; the lead is not challenged.",
+     "input_sha256": "99db8030cb3b46430a490031435265a5a58f05c5bddae19b8e966ec846434772",
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "produced_by_step_id": "752f97a6-85c1-4c10-9bbd-32c6d2355261",
+     "span_ids": []
+    }
+   ],
+   "reviews": [],
+   "events": [
+    {
+     "seq": 29,
+     "event_type": "registered",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "solidity-structural-specialists",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:52.736Z",
+     "evaluation_id": null,
+     "review_id": null
+    },
+    {
+     "seq": 64,
+     "event_type": "evaluation_recorded",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "execution-challenge-unchecked-call",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "evaluation_id": "ad68335b-a70b-4cf0-9da6-d9dab079f7d7",
+     "review_id": null
+    }
+   ]
+  },
+  {
+   "id": "870ce7d1-4a3f-4b1b-882a-9051bda129bb",
+   "workflow_run_id": "3a1a263f-d6ec-4b9c-a7e7-fff01b5bec0a",
+   "snapshot_id": "ad167e29-52fd-4cce-975e-95bad622383c",
+   "repository": "crytic/not-so-smart-contracts",
+   "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+   "family": "solidity-reentrancy",
+   "claim": "Reentrance.withdrawBalance makes an external call that hands control to msg.sender (reentrancy/Reentrancy.sol:17) and only afterwards updates userBalance[msg.sender] (reentrancy/Reentrancy.sol:20), which it relied on before the call; a re-entering receiver would see stale state.",
+   "created_at": "2026-11-28T18:37:52.736Z",
+   "supersedes_id": null,
+   "generator": {
+    "kind": "deterministic_rule",
+    "id": "solidity-structural-specialists",
+    "version": "1"
+   },
+   "status": "unreviewed",
+   "static_outcome": "supports",
+   "static_conflicts_with_review": false,
+   "counts": {
+    "evidence": 2,
+    "evaluations": 1,
+    "blinded_reviews": 0,
+    "adjudications": 0
+   },
+   "last_event_seq": 43,
+   "rationale": "Checks-effects-interactions is violated and no reentrancy lock is held at the call: the callee is attacker-controlled and the state it can re-enter against has not yet been updated.",
+   "required_checks": [
+    "Confirm the callee can re-enter an external function of this contract",
+    "Confirm no lock or earlier write to the same variable protects the path",
+    "Reproduce with a malicious receiver in a local fork test"
+   ],
+   "alternative_explanations": [
+    "A lock or modifier the analysis could not see may protect the function",
+    "Checked arithmetic on the later write may make the re-entrant path revert (see the independent validation)"
+   ],
+   "generator_reservation_id": null,
+   "produced_by_step_id": "d3baa88f-af65-41b3-8b39-01016bff2446",
+   "evidence": [
+    {
+     "span_id": "c1f04479-5f0a-410b-8154-e3c96bd8803c",
+     "role": "primary",
+     "path": "reentrancy/Reentrancy.sol",
+     "line_start": 17,
+     "line_end": 17,
+     "resolution": {
+      "ok": true,
+      "text": "        if( ! (msg.sender.call.value(userBalance[msg.sender])() ) ){"
+     }
+    },
+    {
+     "span_id": "fcf0a725-ddf6-44ff-8a3c-041e3282b1a2",
+     "role": "supporting",
+     "path": "reentrancy/Reentrancy.sol",
+     "line_start": 20,
+     "line_end": 20,
+     "resolution": {
+      "ok": true,
+      "text": "        userBalance[msg.sender] = 0;"
+     }
+    }
+   ],
+   "evaluations": [
+    {
+     "id": "c81edb80-3df3-4e16-9e85-d3cdca8508a6",
+     "evaluator_id": "reentrancy-execution-validator",
+     "evaluator_version": "1",
+     "actor_kind": "deterministic_rule",
+     "outcome": "supports",
+     "rationale": "Executed model: a re-entrant attacker extracts 2 ether where the best honest sequence of the same calls extracts 1 ether (attacker credit 1 ether, amount 1 ether, re-entering withdrawBalance, depth 1). Trace: scenario: contract holds 11 ether (attacker credit 1 ether, others 10 ether) | entry: withdrawBalance() | withdrawBalance: call sends 1 ether to the attacker (line 17) | attacker receive hook re-enters withdrawBalance() at depth 1 (triggered by line 17) | withdrawBalance: call sends 1 ether to the attacker (line 17) | result: attacker received 2 ether in 2 payout(s); honest sequence: 1 ether",
+     "input_sha256": "5e285986e2f8c5850454e79075caefdd1ea76942945d2e73c7c96e3890a8a16b",
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "produced_by_step_id": "752f97a6-85c1-4c10-9bbd-32c6d2355261",
+     "span_ids": [
+      "c1f04479-5f0a-410b-8154-e3c96bd8803c"
+     ]
+    }
+   ],
+   "reviews": [],
+   "events": [
+    {
+     "seq": 8,
+     "event_type": "registered",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "solidity-structural-specialists",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:52.736Z",
+     "evaluation_id": null,
+     "review_id": null
+    },
+    {
+     "seq": 43,
+     "event_type": "evaluation_recorded",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "reentrancy-execution-validator",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "evaluation_id": "c81edb80-3df3-4e16-9e85-d3cdca8508a6",
+     "review_id": null
+    }
+   ]
+  },
+  {
+   "id": "87c08cfc-d491-4603-a6e7-441d14cda765",
+   "workflow_run_id": "3a1a263f-d6ec-4b9c-a7e7-fff01b5bec0a",
+   "snapshot_id": "ad167e29-52fd-4cce-975e-95bad622383c",
+   "repository": "crytic/not-so-smart-contracts",
+   "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+   "family": "solidity-reentrancy",
+   "claim": "LedgerChannel.deposit makes an external call that hands control to Channels[_lcID].token (reentrancy/SpankChain_source_code/SpankChain_Payment.sol:465) and only afterwards updates Channels[_lcID,2] (reentrancy/SpankChain_source_code/SpankChain_Payment.sol:466), which it relied on before the call; a re-entering receiver would see stale state.",
+   "created_at": "2026-11-28T18:37:52.736Z",
+   "supersedes_id": null,
+   "generator": {
+    "kind": "deterministic_rule",
+    "id": "solidity-structural-specialists",
+    "version": "1"
+   },
+   "status": "unreviewed",
+   "static_outcome": "inconclusive",
+   "static_conflicts_with_review": false,
+   "counts": {
+    "evidence": 2,
+    "evaluations": 1,
+    "blinded_reviews": 0,
+    "adjudications": 0
+   },
+   "last_event_seq": 47,
+   "rationale": "Checks-effects-interactions is violated and no reentrancy lock is held at the call: the callee is attacker-controlled and the state it can re-enter against has not yet been updated.",
+   "required_checks": [
+    "Confirm the callee can re-enter an external function of this contract",
+    "Confirm no lock or earlier write to the same variable protects the path",
+    "Reproduce with a malicious receiver in a local fork test"
+   ],
+   "alternative_explanations": [
+    "A lock or modifier the analysis could not see may protect the function",
+    "Checked arithmetic on the later write may make the re-entrant path revert (see the independent validation)"
+   ],
+   "generator_reservation_id": null,
+   "produced_by_step_id": "d3baa88f-af65-41b3-8b39-01016bff2446",
+   "evidence": [
+    {
+     "span_id": "a6b4ab71-f1d3-4cbd-b29a-f427faf2bb50",
+     "role": "primary",
+     "path": "reentrancy/SpankChain_source_code/SpankChain_Payment.sol",
+     "line_start": 465,
+     "line_end": 465,
+     "resolution": {
+      "ok": true,
+      "text": "                require(Channels[_lcID].token.transferFrom(msg.sender, this, _balance),\"deposit: token transfer failure\");"
+     }
+    },
+    {
+     "span_id": "4c28e9b9-82cc-4719-a97f-79a23f7fef7b",
+     "role": "supporting",
+     "path": "reentrancy/SpankChain_source_code/SpankChain_Payment.sol",
+     "line_start": 466,
+     "line_end": 466,
+     "resolution": {
+      "ok": true,
+      "text": "                Channels[_lcID].erc20Balances[2] += _balance;"
+     }
+    }
+   ],
+   "evaluations": [
+    {
+     "id": "8f540f3a-870a-47f5-9be2-457f5be0388c",
+     "evaluator_id": "reentrancy-execution-validator",
+     "evaluator_version": "1",
+     "actor_kind": "deterministic_rule",
+     "outcome": "inconclusive",
+     "rationale": "The validator abstained: some scenarios could not be modelled (member Channels[_lcID].isOpen); the rest found no exploit",
+     "input_sha256": "caa11993447761e6da66107612be857da72763b7c811ffd0007f9ab66feab113",
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "produced_by_step_id": "752f97a6-85c1-4c10-9bbd-32c6d2355261",
+     "span_ids": []
+    }
+   ],
+   "reviews": [],
+   "events": [
+    {
+     "seq": 12,
+     "event_type": "registered",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "solidity-structural-specialists",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:52.736Z",
+     "evaluation_id": null,
+     "review_id": null
+    },
+    {
+     "seq": 47,
+     "event_type": "evaluation_recorded",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "reentrancy-execution-validator",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "evaluation_id": "8f540f3a-870a-47f5-9be2-457f5be0388c",
+     "review_id": null
+    }
+   ]
+  },
+  {
+   "id": "88c36ba7-3454-45cb-bdbc-140d6f90d3dd",
+   "workflow_run_id": "3a1a263f-d6ec-4b9c-a7e7-fff01b5bec0a",
+   "snapshot_id": "ad167e29-52fd-4cce-975e-95bad622383c",
+   "repository": "crytic/not-so-smart-contracts",
+   "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+   "family": "solidity-access-control",
+   "claim": "Missing.IamMissing writes the authority variable owner (wrong_constructor_name/incorrect_constructor.sol:16) and no caller-authorisation check dominates that statement.",
+   "created_at": "2026-11-28T18:37:52.736Z",
+   "supersedes_id": null,
+   "generator": {
+    "kind": "deterministic_rule",
+    "id": "solidity-structural-specialists",
+    "version": "1"
+   },
+   "status": "unreviewed",
+   "static_outcome": "supports",
+   "static_conflicts_with_review": false,
+   "counts": {
+    "evidence": 2,
+    "evaluations": 1,
+    "blinded_reviews": 0,
+    "adjudications": 0
+   },
+   "last_event_seq": 65,
+   "rationale": "A privileged effect is reachable by any caller: no modifier, require, revert-guard or helper that compares the caller with an authority precedes it on the analysed path.",
+   "required_checks": [
+    "Confirm the function is externally reachable in the deployed configuration",
+    "Check for an access control outside the analysed files (proxy admin, inherited unanalysed modifier)"
+   ],
+   "alternative_explanations": [
+    "The function may be intentionally permissionless",
+    "Authorisation may be enforced by a base contract that was not analysed"
+   ],
+   "generator_reservation_id": null,
+   "produced_by_step_id": "d3baa88f-af65-41b3-8b39-01016bff2446",
+   "evidence": [
+    {
+     "span_id": "bf59f8bc-7dc8-4644-a900-9fa3d6e3e5ce",
+     "role": "primary",
+     "path": "wrong_constructor_name/incorrect_constructor.sol",
+     "line_start": 16,
+     "line_end": 16,
+     "resolution": {
+      "ok": true,
+      "text": "        owner = msg.sender;"
+     }
+    },
+    {
+     "span_id": "299659df-a924-43c9-b1cc-ac10e2051e62",
+     "role": "context",
+     "path": "wrong_constructor_name/incorrect_constructor.sol",
+     "line_start": 13,
+     "line_end": 13,
+     "resolution": {
+      "ok": true,
+      "text": "    function IamMissing()"
+     }
+    }
+   ],
+   "evaluations": [
+    {
+     "id": "8e36bf30-2595-4301-bcfb-7af8daff9bb4",
+     "evaluator_id": "execution-challenge-access-control",
+     "evaluator_version": "1",
+     "actor_kind": "deterministic_rule",
+     "outcome": "supports",
+     "rationale": "unprivileged-caller execution (reachability of the sensitive statement): an unprivileged caller runs IamMissing to completion and reaches wrong_constructor_name/incorrect_constructor.sol:16: the flagged statement executed. Trace: note: this shows REACHABILITY by an unprivileged caller; whether the statement is a privileged action is the specialist's classification, not something execution can prove | deployment: privileged address is a third party; constructor run by it | attacker calls IamMissing(...) -> completes without reverting.",
+     "input_sha256": "2d8af9a0e4aa1c2b5355f49af82766634225ca31a8dc8c4616977d948ae3b557",
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "produced_by_step_id": "752f97a6-85c1-4c10-9bbd-32c6d2355261",
+     "span_ids": [
+      "bf59f8bc-7dc8-4644-a900-9fa3d6e3e5ce"
+     ]
+    }
+   ],
+   "reviews": [],
+   "events": [
+    {
+     "seq": 30,
+     "event_type": "registered",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "solidity-structural-specialists",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:52.736Z",
+     "evaluation_id": null,
+     "review_id": null
+    },
+    {
+     "seq": 65,
+     "event_type": "evaluation_recorded",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "execution-challenge-access-control",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "evaluation_id": "8e36bf30-2595-4301-bcfb-7af8daff9bb4",
+     "review_id": null
+    }
+   ]
+  },
+  {
+   "id": "982f56e8-ed28-459d-b84d-781bafc79a2e",
+   "workflow_run_id": "3a1a263f-d6ec-4b9c-a7e7-fff01b5bec0a",
+   "snapshot_id": "ad167e29-52fd-4cce-975e-95bad622383c",
+   "repository": "crytic/not-so-smart-contracts",
+   "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+   "family": "solidity-access-control",
+   "claim": "LedgerChannel.byzantineCloseChannel writes the authority variable Channels (reentrancy/SpankChain_source_code/SpankChain_Payment.sol:765) and no caller-authorisation check dominates that statement.",
+   "created_at": "2026-11-28T18:37:52.736Z",
+   "supersedes_id": null,
+   "generator": {
+    "kind": "deterministic_rule",
+    "id": "solidity-structural-specialists",
+    "version": "1"
+   },
+   "status": "unreviewed",
+   "static_outcome": "inconclusive",
+   "static_conflicts_with_review": false,
+   "counts": {
+    "evidence": 2,
+    "evaluations": 1,
+    "blinded_reviews": 0,
+    "adjudications": 0
+   },
+   "last_event_seq": 53,
+   "rationale": "A privileged effect is reachable by any caller: no modifier, require, revert-guard or helper that compares the caller with an authority precedes it on the analysed path.",
+   "required_checks": [
+    "Confirm the function is externally reachable in the deployed configuration",
+    "Check for an access control outside the analysed files (proxy admin, inherited unanalysed modifier)"
+   ],
+   "alternative_explanations": [
+    "The function may be intentionally permissionless",
+    "Authorisation may be enforced by a base contract that was not analysed"
+   ],
+   "generator_reservation_id": null,
+   "produced_by_step_id": "d3baa88f-af65-41b3-8b39-01016bff2446",
+   "evidence": [
+    {
+     "span_id": "f2131c48-6a4c-4f0d-98d6-c3ea8510b31d",
+     "role": "primary",
+     "path": "reentrancy/SpankChain_source_code/SpankChain_Payment.sol",
+     "line_start": 765,
+     "line_end": 765,
+     "resolution": {
+      "ok": true,
+      "text": "            channel.ethBalances[0]+=channel.ethBalances[2];"
+     }
+    },
+    {
+     "span_id": "985c4101-8762-4a52-8988-42fd883a4f8b",
+     "role": "context",
+     "path": "reentrancy/SpankChain_source_code/SpankChain_Payment.sol",
+     "line_start": 748,
+     "line_end": 748,
+     "resolution": {
+      "ok": true,
+      "text": "    function byzantineCloseChannel(bytes32 _lcID) public {"
+     }
+    }
+   ],
+   "evaluations": [
+    {
+     "id": "e937c959-df8b-4ace-86fb-cfb9cdb8484c",
+     "evaluator_id": "execution-challenge-access-control",
+     "evaluator_version": "1",
+     "actor_kind": "deterministic_rule",
+     "outcome": "inconclusive",
+     "rationale": "unprivileged-caller execution (reachability of the sensitive statement): not modelled: member channel.isOpen.",
+     "input_sha256": "724c1a2a8a856de2b00cc93a525e1eaaae4bc7cd72280ac192bf5a6195152109",
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "produced_by_step_id": "752f97a6-85c1-4c10-9bbd-32c6d2355261",
+     "span_ids": []
+    }
+   ],
+   "reviews": [],
+   "events": [
+    {
+     "seq": 18,
+     "event_type": "registered",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "solidity-structural-specialists",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:52.736Z",
+     "evaluation_id": null,
+     "review_id": null
+    },
+    {
+     "seq": 53,
+     "event_type": "evaluation_recorded",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "execution-challenge-access-control",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "evaluation_id": "e937c959-df8b-4ace-86fb-cfb9cdb8484c",
+     "review_id": null
+    }
+   ]
+  },
+  {
+   "id": "a4b24446-54cc-4688-99f4-e42195803f9b",
+   "workflow_run_id": "3a1a263f-d6ec-4b9c-a7e7-fff01b5bec0a",
+   "snapshot_id": "ad167e29-52fd-4cce-975e-95bad622383c",
+   "repository": "crytic/not-so-smart-contracts",
+   "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+   "family": "solidity-unchecked-call",
+   "claim": "Rubixi.collectPercentOfFees ignores the success flag of a low-level send to creator (wrong_constructor_name/Rubixi_source_code/Rubixi.sol:96).",
+   "created_at": "2026-11-28T18:37:52.736Z",
+   "supersedes_id": null,
+   "generator": {
+    "kind": "deterministic_rule",
+    "id": "solidity-structural-specialists",
+    "version": "1"
+   },
+   "status": "unreviewed",
+   "static_outcome": "inconclusive",
+   "static_conflicts_with_review": false,
+   "counts": {
+    "evidence": 1,
+    "evaluations": 1,
+    "blinded_reviews": 0,
+    "adjudications": 0
+   },
+   "last_event_seq": 70,
+   "rationale": "A failed call is treated as success, so any accounting done on the assumption that the transfer or call happened can diverge from reality.",
+   "required_checks": [
+    "Confirm the result is not used on any path",
+    "Find what state changes assume the call succeeded"
+   ],
+   "alternative_explanations": [
+    "The call may be deliberately best-effort"
+   ],
+   "generator_reservation_id": null,
+   "produced_by_step_id": "d3baa88f-af65-41b3-8b39-01016bff2446",
+   "evidence": [
+    {
+     "span_id": "4792f19c-ca47-45cb-a349-b193351ad6fd",
+     "role": "primary",
+     "path": "wrong_constructor_name/Rubixi_source_code/Rubixi.sol",
+     "line_start": 96,
+     "line_end": 96,
+     "resolution": {
+      "ok": true,
+      "text": "                creator.send(feesToCollect);"
+     }
+    }
+   ],
+   "evaluations": [
+    {
+     "id": "f8d250cd-0170-455b-b781-e6432a52858b",
+     "evaluator_id": "execution-challenge-unchecked-call",
+     "evaluator_version": "1",
+     "actor_kind": "deterministic_rule",
+     "outcome": "inconclusive",
+     "rationale": "failing low-level call: does the function still complete and advance state or retain ether?: the flagged call was not executed on the modelled path.",
+     "input_sha256": "c4e0831512d4d97996925a30a6b7237c19a517379cb1b51c55af441691535902",
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "produced_by_step_id": "752f97a6-85c1-4c10-9bbd-32c6d2355261",
+     "span_ids": []
+    }
+   ],
+   "reviews": [],
+   "events": [
+    {
+     "seq": 35,
+     "event_type": "registered",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "solidity-structural-specialists",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:52.736Z",
+     "evaluation_id": null,
+     "review_id": null
+    },
+    {
+     "seq": 70,
+     "event_type": "evaluation_recorded",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "execution-challenge-unchecked-call",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "evaluation_id": "f8d250cd-0170-455b-b781-e6432a52858b",
+     "review_id": null
+    }
+   ]
+  },
+  {
+   "id": "b04736f9-adaf-406c-b13f-2f750354ceac",
+   "workflow_run_id": "3a1a263f-d6ec-4b9c-a7e7-fff01b5bec0a",
+   "snapshot_id": "ad167e29-52fd-4cce-975e-95bad622383c",
+   "repository": "crytic/not-so-smart-contracts",
+   "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+   "family": "solidity-access-control",
+   "claim": "LedgerChannel.consensusCloseChannel writes the authority variable Channels (reentrancy/SpankChain_source_code/SpankChain_Payment.sol:523) and no caller-authorisation check dominates that statement.",
+   "created_at": "2026-11-28T18:37:52.736Z",
+   "supersedes_id": null,
+   "generator": {
+    "kind": "deterministic_rule",
+    "id": "solidity-structural-specialists",
+    "version": "1"
+   },
+   "status": "unreviewed",
+   "static_outcome": "inconclusive",
+   "static_conflicts_with_review": false,
+   "counts": {
+    "evidence": 2,
+    "evaluations": 1,
+    "blinded_reviews": 0,
+    "adjudications": 0
+   },
+   "last_event_seq": 49,
+   "rationale": "A privileged effect is reachable by any caller: no modifier, require, revert-guard or helper that compares the caller with an authority precedes it on the analysed path.",
+   "required_checks": [
+    "Confirm the function is externally reachable in the deployed configuration",
+    "Check for an access control outside the analysed files (proxy admin, inherited unanalysed modifier)"
+   ],
+   "alternative_explanations": [
+    "The function may be intentionally permissionless",
+    "Authorisation may be enforced by a base contract that was not analysed"
+   ],
+   "generator_reservation_id": null,
+   "produced_by_step_id": "d3baa88f-af65-41b3-8b39-01016bff2446",
+   "evidence": [
+    {
+     "span_id": "177202ae-c15d-42d8-a0e2-7701b238a4b9",
+     "role": "primary",
+     "path": "reentrancy/SpankChain_source_code/SpankChain_Payment.sol",
+     "line_start": 523,
+     "line_end": 523,
+     "resolution": {
+      "ok": true,
+      "text": "        Channels[_lcID].isOpen = false;"
+     }
+    },
+    {
+     "span_id": "15f142b1-d89d-428a-9ae1-cf94bee2bc84",
+     "role": "context",
+     "path": "reentrancy/SpankChain_source_code/SpankChain_Payment.sol",
+     "line_start": 487,
+     "line_end": 487,
+     "resolution": {
+      "ok": true,
+      "text": "    function consensusCloseChannel("
+     }
+    }
+   ],
+   "evaluations": [
+    {
+     "id": "ff372a7f-ba73-4dba-8dfb-38c85850ddc0",
+     "evaluator_id": "execution-challenge-access-control",
+     "evaluator_version": "1",
+     "actor_kind": "deterministic_rule",
+     "outcome": "inconclusive",
+     "rationale": "unprivileged-caller execution (reachability of the sensitive statement): not modelled: parameters of consensusCloseChannel cannot be modelled.",
+     "input_sha256": "f1e11cc59176e098dd2e9c28e5874a36c93ac49f04e75653aaac1103c164e171",
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "produced_by_step_id": "752f97a6-85c1-4c10-9bbd-32c6d2355261",
+     "span_ids": []
+    }
+   ],
+   "reviews": [],
+   "events": [
+    {
+     "seq": 14,
+     "event_type": "registered",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "solidity-structural-specialists",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:52.736Z",
+     "evaluation_id": null,
+     "review_id": null
+    },
+    {
+     "seq": 49,
+     "event_type": "evaluation_recorded",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "execution-challenge-access-control",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "evaluation_id": "ff372a7f-ba73-4dba-8dfb-38c85850ddc0",
+     "review_id": null
+    }
+   ]
+  },
+  {
+   "id": "b1174a4c-52c0-4339-9adb-f0fbeb3442ba",
+   "workflow_run_id": "3a1a263f-d6ec-4b9c-a7e7-fff01b5bec0a",
+   "snapshot_id": "ad167e29-52fd-4cce-975e-95bad622383c",
+   "repository": "crytic/not-so-smart-contracts",
+   "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+   "family": "solidity-unchecked-call",
+   "claim": "KingOfTheEtherThrone.claimThrone ignores the success flag of a low-level send to msg.sender (unchecked_external_call/KotET_source_code/KingOfTheEtherThrone.sol:101).",
+   "created_at": "2026-11-28T18:37:52.736Z",
+   "supersedes_id": null,
+   "generator": {
+    "kind": "deterministic_rule",
+    "id": "solidity-structural-specialists",
+    "version": "1"
+   },
+   "status": "unreviewed",
+   "static_outcome": "inconclusive",
+   "static_conflicts_with_review": false,
+   "counts": {
+    "evidence": 1,
+    "evaluations": 1,
+    "blinded_reviews": 0,
+    "adjudications": 0
+   },
+   "last_event_seq": 54,
+   "rationale": "A failed call is treated as success, so any accounting done on the assumption that the transfer or call happened can diverge from reality.",
+   "required_checks": [
+    "Confirm the result is not used on any path",
+    "Find what state changes assume the call succeeded"
+   ],
+   "alternative_explanations": [
+    "The call may be deliberately best-effort"
+   ],
+   "generator_reservation_id": null,
+   "produced_by_step_id": "d3baa88f-af65-41b3-8b39-01016bff2446",
+   "evidence": [
+    {
+     "span_id": "ed078be4-a800-4f45-866e-76debaf86070",
+     "role": "primary",
+     "path": "unchecked_external_call/KotET_source_code/KingOfTheEtherThrone.sol",
+     "line_start": 101,
+     "line_end": 101,
+     "resolution": {
+      "ok": true,
+      "text": "            msg.sender.send(valuePaid);"
+     }
+    }
+   ],
+   "evaluations": [
+    {
+     "id": "be0e7e44-394a-475b-8146-dc5c2b69ab9c",
+     "evaluator_id": "execution-challenge-unchecked-call",
+     "evaluator_version": "1",
+     "actor_kind": "deterministic_rule",
+     "outcome": "inconclusive",
+     "rationale": "failing low-level call: does the function still complete and advance state or retain ether?: not modelled: parameters of claimThrone cannot be modelled.",
+     "input_sha256": "86d9f02527a68912de0e8bf0a8653d51899db08f436d62c509dee8d44508ba55",
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "produced_by_step_id": "752f97a6-85c1-4c10-9bbd-32c6d2355261",
+     "span_ids": []
+    }
+   ],
+   "reviews": [],
+   "events": [
+    {
+     "seq": 19,
+     "event_type": "registered",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "solidity-structural-specialists",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:52.736Z",
+     "evaluation_id": null,
+     "review_id": null
+    },
+    {
+     "seq": 54,
+     "event_type": "evaluation_recorded",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "execution-challenge-unchecked-call",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "evaluation_id": "be0e7e44-394a-475b-8146-dc5c2b69ab9c",
+     "review_id": null
+    }
+   ]
+  },
+  {
+   "id": "b16cc438-48a1-4787-bd6a-64c5e626996b",
+   "workflow_run_id": "3a1a263f-d6ec-4b9c-a7e7-fff01b5bec0a",
+   "snapshot_id": "ad167e29-52fd-4cce-975e-95bad622383c",
+   "repository": "crytic/not-so-smart-contracts",
+   "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+   "family": "solidity-reentrancy",
+   "claim": "Private_Bank.CashOut makes an external call that hands control to msg.sender (honeypots/PrivateBank/PrivateBank.sol:32) and only afterwards updates balances[msg.sender] (honeypots/PrivateBank/PrivateBank.sol:34), which it relied on before the call; a re-entering receiver would see stale state.",
+   "created_at": "2026-11-28T18:37:52.736Z",
+   "supersedes_id": null,
+   "generator": {
+    "kind": "deterministic_rule",
+    "id": "solidity-structural-specialists",
+    "version": "1"
+   },
+   "status": "unreviewed",
+   "static_outcome": "inconclusive",
+   "static_conflicts_with_review": false,
+   "counts": {
+    "evidence": 2,
+    "evaluations": 1,
+    "blinded_reviews": 0,
+    "adjudications": 0
+   },
+   "last_event_seq": 41,
+   "rationale": "Checks-effects-interactions is violated and no reentrancy lock is held at the call: the callee is attacker-controlled and the state it can re-enter against has not yet been updated.",
+   "required_checks": [
+    "Confirm the callee can re-enter an external function of this contract",
+    "Confirm no lock or earlier write to the same variable protects the path",
+    "Reproduce with a malicious receiver in a local fork test"
+   ],
+   "alternative_explanations": [
+    "A lock or modifier the analysis could not see may protect the function",
+    "Checked arithmetic on the later write may make the re-entrant path revert (see the independent validation)"
+   ],
+   "generator_reservation_id": null,
+   "produced_by_step_id": "d3baa88f-af65-41b3-8b39-01016bff2446",
+   "evidence": [
+    {
+     "span_id": "2eb1bf07-1111-4c2b-a722-9d8312196e9c",
+     "role": "primary",
+     "path": "honeypots/PrivateBank/PrivateBank.sol",
+     "line_start": 32,
+     "line_end": 32,
+     "resolution": {
+      "ok": true,
+      "text": "            if(msg.sender.call.value(_am)())"
+     }
+    },
+    {
+     "span_id": "b458469a-06da-4c4d-bff2-69f21a868c0a",
+     "role": "supporting",
+     "path": "honeypots/PrivateBank/PrivateBank.sol",
+     "line_start": 34,
+     "line_end": 34,
+     "resolution": {
+      "ok": true,
+      "text": "                balances[msg.sender]-=_am;"
+     }
+    }
+   ],
+   "evaluations": [
+    {
+     "id": "1471f53d-2036-4aa6-b01f-3825d6b74e1b",
+     "evaluator_id": "reentrancy-execution-validator",
+     "evaluator_version": "1",
+     "actor_kind": "deterministic_rule",
+     "outcome": "inconclusive",
+     "rationale": "The validator abstained: some scenarios could not be modelled (external call TransferLog.AddMessage); the rest found no exploit",
+     "input_sha256": "ff69d1a1ed4ad439fec4fb6848aaa6011b61f14d0aeb709af9a7646c4c0bd71f",
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "produced_by_step_id": "752f97a6-85c1-4c10-9bbd-32c6d2355261",
+     "span_ids": []
+    }
+   ],
+   "reviews": [],
+   "events": [
+    {
+     "seq": 6,
+     "event_type": "registered",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "solidity-structural-specialists",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:52.736Z",
+     "evaluation_id": null,
+     "review_id": null
+    },
+    {
+     "seq": 41,
+     "event_type": "evaluation_recorded",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "reentrancy-execution-validator",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "evaluation_id": "1471f53d-2036-4aa6-b01f-3825d6b74e1b",
+     "review_id": null
+    }
+   ]
+  },
+  {
+   "id": "c307e809-87d9-42d4-a915-28e4366c2296",
+   "workflow_run_id": "3a1a263f-d6ec-4b9c-a7e7-fff01b5bec0a",
+   "snapshot_id": "ad167e29-52fd-4cce-975e-95bad622383c",
+   "repository": "crytic/not-so-smart-contracts",
+   "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+   "family": "solidity-access-control",
+   "claim": "WalletLibrary.confirm sends ether to the caller-supplied address m_txs[_h].to (unprotected_function/WalletLibrary_source_code/WalletLibrary.sol:273) and no caller-authorisation check dominates that statement.",
+   "created_at": "2026-11-28T18:37:52.736Z",
+   "supersedes_id": null,
+   "generator": {
+    "kind": "deterministic_rule",
+    "id": "solidity-structural-specialists",
+    "version": "1"
+   },
+   "status": "unreviewed",
+   "static_outcome": "inconclusive",
+   "static_conflicts_with_review": false,
+   "counts": {
+    "evidence": 2,
+    "evaluations": 1,
+    "blinded_reviews": 0,
+    "adjudications": 0
+   },
+   "last_event_seq": 62,
+   "rationale": "A privileged effect is reachable by any caller: no modifier, require, revert-guard or helper that compares the caller with an authority precedes it on the analysed path.",
+   "required_checks": [
+    "Confirm the function is externally reachable in the deployed configuration",
+    "Check for an access control outside the analysed files (proxy admin, inherited unanalysed modifier)"
+   ],
+   "alternative_explanations": [
+    "The function may be intentionally permissionless",
+    "Authorisation may be enforced by a base contract that was not analysed"
+   ],
+   "generator_reservation_id": null,
+   "produced_by_step_id": "d3baa88f-af65-41b3-8b39-01016bff2446",
+   "evidence": [
+    {
+     "span_id": "ac247bd4-fca1-4cb7-a95c-6337532ae411",
+     "role": "primary",
+     "path": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+     "line_start": 273,
+     "line_end": 273,
+     "resolution": {
+      "ok": true,
+      "text": "        if (!m_txs[_h].to.call.value(m_txs[_h].value)(m_txs[_h].data))"
+     }
+    },
+    {
+     "span_id": "702e3166-0a20-4f6d-84b6-f98fe84c810a",
+     "role": "context",
+     "path": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+     "line_start": 267,
+     "line_end": 267,
+     "resolution": {
+      "ok": true,
+      "text": "  function confirm(bytes32 _h) onlymanyowners(_h) returns (bool o_success) {"
+     }
+    }
+   ],
+   "evaluations": [
+    {
+     "id": "07b2c828-e197-4c5a-be42-b7220fe61b3b",
+     "evaluator_id": "execution-challenge-access-control",
+     "evaluator_version": "1",
+     "actor_kind": "deterministic_rule",
+     "outcome": "inconclusive",
+     "rationale": "unprivileged-caller execution (reachability of the sensitive statement): not modelled: condition is not boolean.",
+     "input_sha256": "eb01a9a8607fbf0d5db2b206e8f642e8228707b6d28928a3c4924f652bcd2399",
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "produced_by_step_id": "752f97a6-85c1-4c10-9bbd-32c6d2355261",
+     "span_ids": []
+    }
+   ],
+   "reviews": [],
+   "events": [
+    {
+     "seq": 27,
+     "event_type": "registered",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "solidity-structural-specialists",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:52.736Z",
+     "evaluation_id": null,
+     "review_id": null
+    },
+    {
+     "seq": 62,
+     "event_type": "evaluation_recorded",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "execution-challenge-access-control",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "evaluation_id": "07b2c828-e197-4c5a-be42-b7220fe61b3b",
+     "review_id": null
+    }
+   ]
+  },
+  {
+   "id": "cbc8fc78-5e6f-4b72-a56f-d5ffc3f6d301",
+   "workflow_run_id": "3a1a263f-d6ec-4b9c-a7e7-fff01b5bec0a",
+   "snapshot_id": "ad167e29-52fd-4cce-975e-95bad622383c",
+   "repository": "crytic/not-so-smart-contracts",
+   "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+   "family": "solidity-reentrancy",
+   "claim": "WalletLibrary.confirm makes an external call that hands control to m_txs[_h].to (unprotected_function/WalletLibrary_source_code/WalletLibrary.sol:273) and only afterwards updates m_txs[_h] (unprotected_function/WalletLibrary_source_code/WalletLibrary.sol:278), which it relied on before the call; a re-entering receiver would see stale state.",
+   "created_at": "2026-11-28T18:37:52.736Z",
+   "supersedes_id": null,
+   "generator": {
+    "kind": "deterministic_rule",
+    "id": "solidity-structural-specialists",
+    "version": "1"
+   },
+   "status": "unreviewed",
+   "static_outcome": "inconclusive",
+   "static_conflicts_with_review": false,
+   "counts": {
+    "evidence": 2,
+    "evaluations": 1,
+    "blinded_reviews": 0,
+    "adjudications": 0
+   },
+   "last_event_seq": 63,
+   "rationale": "Checks-effects-interactions is violated and no reentrancy lock is held at the call: the callee is attacker-controlled and the state it can re-enter against has not yet been updated.",
+   "required_checks": [
+    "Confirm the callee can re-enter an external function of this contract",
+    "Confirm no lock or earlier write to the same variable protects the path",
+    "Reproduce with a malicious receiver in a local fork test"
+   ],
+   "alternative_explanations": [
+    "A lock or modifier the analysis could not see may protect the function",
+    "Checked arithmetic on the later write may make the re-entrant path revert (see the independent validation)"
+   ],
+   "generator_reservation_id": null,
+   "produced_by_step_id": "d3baa88f-af65-41b3-8b39-01016bff2446",
+   "evidence": [
+    {
+     "span_id": "ac247bd4-fca1-4cb7-a95c-6337532ae411",
+     "role": "primary",
+     "path": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+     "line_start": 273,
+     "line_end": 273,
+     "resolution": {
+      "ok": true,
+      "text": "        if (!m_txs[_h].to.call.value(m_txs[_h].value)(m_txs[_h].data))"
+     }
+    },
+    {
+     "span_id": "e04c1816-6b6a-4a22-8e87-1b6bc045c538",
+     "role": "supporting",
+     "path": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+     "line_start": 278,
+     "line_end": 278,
+     "resolution": {
+      "ok": true,
+      "text": "      delete m_txs[_h];"
+     }
+    }
+   ],
+   "evaluations": [
+    {
+     "id": "e27358ae-6a61-426b-9997-b772a1dec6ad",
+     "evaluator_id": "reentrancy-execution-validator",
+     "evaluator_version": "1",
+     "actor_kind": "deterministic_rule",
+     "outcome": "inconclusive",
+     "rationale": "The validator abstained: some scenarios could not be modelled (condition is not boolean); the rest found no exploit",
+     "input_sha256": "f7953eeeb91759342e438c48c6cd7b7e4a6547a0729aaaf02912a2ab8e272389",
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "produced_by_step_id": "752f97a6-85c1-4c10-9bbd-32c6d2355261",
+     "span_ids": []
+    }
+   ],
+   "reviews": [],
+   "events": [
+    {
+     "seq": 28,
+     "event_type": "registered",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "solidity-structural-specialists",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:52.736Z",
+     "evaluation_id": null,
+     "review_id": null
+    },
+    {
+     "seq": 63,
+     "event_type": "evaluation_recorded",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "reentrancy-execution-validator",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "evaluation_id": "e27358ae-6a61-426b-9997-b772a1dec6ad",
+     "review_id": null
+    }
+   ]
+  },
+  {
+   "id": "cc0e939b-2b0f-4201-a3d4-68c641b36a50",
+   "workflow_run_id": "3a1a263f-d6ec-4b9c-a7e7-fff01b5bec0a",
+   "snapshot_id": "ad167e29-52fd-4cce-975e-95bad622383c",
+   "repository": "crytic/not-so-smart-contracts",
+   "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+   "family": "solidity-unchecked-call",
+   "claim": "SecureAuction.withdraw ignores the success flag of a low-level send to msg.sender (denial_of_service/auction.sol:51).",
+   "created_at": "2026-11-28T18:37:52.736Z",
+   "supersedes_id": null,
+   "generator": {
+    "kind": "deterministic_rule",
+    "id": "solidity-structural-specialists",
+    "version": "1"
+   },
+   "status": "unreviewed",
+   "static_outcome": "supports",
+   "static_conflicts_with_review": false,
+   "counts": {
+    "evidence": 1,
+    "evaluations": 1,
+    "blinded_reviews": 0,
+    "adjudications": 0
+   },
+   "last_event_seq": 38,
+   "rationale": "A failed call is treated as success, so any accounting done on the assumption that the transfer or call happened can diverge from reality.",
+   "required_checks": [
+    "Confirm the result is not used on any path",
+    "Find what state changes assume the call succeeded"
+   ],
+   "alternative_explanations": [
+    "The call may be deliberately best-effort"
+   ],
+   "generator_reservation_id": null,
+   "produced_by_step_id": "d3baa88f-af65-41b3-8b39-01016bff2446",
+   "evidence": [
+    {
+     "span_id": "474e093e-cd5d-4bea-8ce5-d84dc3b671d9",
+     "role": "primary",
+     "path": "denial_of_service/auction.sol",
+     "line_start": 51,
+     "line_end": 51,
+     "resolution": {
+      "ok": true,
+      "text": "    msg.sender.send(refund);"
+     }
+    }
+   ],
+   "evaluations": [
+    {
+     "id": "6fb1cb40-513e-4629-bd53-e5ee3ab8eabe",
+     "evaluator_id": "execution-challenge-unchecked-call",
+     "evaluator_version": "1",
+     "actor_kind": "deterministic_rule",
+     "outcome": "supports",
+     "rationale": "failing low-level call: does the function still complete and advance state or retain ether?: with the call failing the function still completes and updates refunds. Trace: withdraw: send to attacker FAILS (modelled failure, line 51).",
+     "input_sha256": "a303c57845f5b2f7afb942e130d3012c03fbe144087ee035319c6e41470e0d9a",
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "produced_by_step_id": "752f97a6-85c1-4c10-9bbd-32c6d2355261",
+     "span_ids": [
+      "474e093e-cd5d-4bea-8ce5-d84dc3b671d9"
+     ]
+    }
+   ],
+   "reviews": [],
+   "events": [
+    {
+     "seq": 3,
+     "event_type": "registered",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "solidity-structural-specialists",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:52.736Z",
+     "evaluation_id": null,
+     "review_id": null
+    },
+    {
+     "seq": 38,
+     "event_type": "evaluation_recorded",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "execution-challenge-unchecked-call",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "evaluation_id": "6fb1cb40-513e-4629-bd53-e5ee3ab8eabe",
+     "review_id": null
+    }
+   ]
+  },
+  {
+   "id": "ceb5481a-d23c-4a61-9f15-bf55a957371a",
+   "workflow_run_id": "3a1a263f-d6ec-4b9c-a7e7-fff01b5bec0a",
+   "snapshot_id": "ad167e29-52fd-4cce-975e-95bad622383c",
+   "repository": "crytic/not-so-smart-contracts",
+   "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+   "family": "solidity-access-control",
+   "claim": "RaceCondition.buy writes the authority variable owner (race_condition/RaceCondition.sol:42) and no caller-authorisation check dominates that statement.",
+   "created_at": "2026-11-28T18:37:52.736Z",
+   "supersedes_id": null,
+   "generator": {
+    "kind": "deterministic_rule",
+    "id": "solidity-structural-specialists",
+    "version": "1"
+   },
+   "status": "unreviewed",
+   "static_outcome": "inconclusive",
+   "static_conflicts_with_review": false,
+   "counts": {
+    "evidence": 2,
+    "evaluations": 1,
+    "blinded_reviews": 0,
+    "adjudications": 0
+   },
+   "last_event_seq": 42,
+   "rationale": "A privileged effect is reachable by any caller: no modifier, require, revert-guard or helper that compares the caller with an authority precedes it on the analysed path.",
+   "required_checks": [
+    "Confirm the function is externally reachable in the deployed configuration",
+    "Check for an access control outside the analysed files (proxy admin, inherited unanalysed modifier)"
+   ],
+   "alternative_explanations": [
+    "The function may be intentionally permissionless",
+    "Authorisation may be enforced by a base contract that was not analysed"
+   ],
+   "generator_reservation_id": null,
+   "produced_by_step_id": "d3baa88f-af65-41b3-8b39-01016bff2446",
+   "evidence": [
+    {
+     "span_id": "534f39ba-0da1-4ecf-a613-fe0f93a4f019",
+     "role": "primary",
+     "path": "race_condition/RaceCondition.sol",
+     "line_start": 42,
+     "line_end": 42,
+     "resolution": {
+      "ok": true,
+      "text": "        owner = msg.sender;"
+     }
+    },
+    {
+     "span_id": "3764a259-132b-43fd-945f-98fe3c0183be",
+     "role": "context",
+     "path": "race_condition/RaceCondition.sol",
+     "line_start": 32,
+     "line_end": 32,
+     "resolution": {
+      "ok": true,
+      "text": "    function buy(uint new_price) payable"
+     }
+    }
+   ],
+   "evaluations": [
+    {
+     "id": "96142c0c-6197-44d1-96cd-bce71ffbb8bc",
+     "evaluator_id": "execution-challenge-access-control",
+     "evaluator_version": "1",
+     "actor_kind": "deterministic_rule",
+     "outcome": "inconclusive",
+     "rationale": "unprivileged-caller execution (reachability of the sensitive statement): not modelled: right is not a number.",
+     "input_sha256": "5c2a2b65efd623d8b107d0e48004e9ade915c9cd95543aad16e6d4356f3e7931",
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "produced_by_step_id": "752f97a6-85c1-4c10-9bbd-32c6d2355261",
+     "span_ids": []
+    }
+   ],
+   "reviews": [],
+   "events": [
+    {
+     "seq": 7,
+     "event_type": "registered",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "solidity-structural-specialists",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:52.736Z",
+     "evaluation_id": null,
+     "review_id": null
+    },
+    {
+     "seq": 42,
+     "event_type": "evaluation_recorded",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "execution-challenge-access-control",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "evaluation_id": "96142c0c-6197-44d1-96cd-bce71ffbb8bc",
+     "review_id": null
+    }
+   ]
+  },
+  {
+   "id": "d429b34b-f637-4191-8302-bd026550c4b0",
+   "workflow_run_id": "3a1a263f-d6ec-4b9c-a7e7-fff01b5bec0a",
+   "snapshot_id": "ad167e29-52fd-4cce-975e-95bad622383c",
+   "repository": "crytic/not-so-smart-contracts",
+   "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+   "family": "solidity-access-control",
+   "claim": "LedgerChannel.closeVirtualChannel writes the authority variable Channels (reentrancy/SpankChain_source_code/SpankChain_Payment.sol:724) and no caller-authorisation check dominates that statement.",
+   "created_at": "2026-11-28T18:37:52.736Z",
+   "supersedes_id": null,
+   "generator": {
+    "kind": "deterministic_rule",
+    "id": "solidity-structural-specialists",
+    "version": "1"
+   },
+   "status": "unreviewed",
+   "static_outcome": "inconclusive",
+   "static_conflicts_with_review": false,
+   "counts": {
+    "evidence": 2,
+    "evaluations": 1,
+    "blinded_reviews": 0,
+    "adjudications": 0
+   },
+   "last_event_seq": 52,
+   "rationale": "A privileged effect is reachable by any caller: no modifier, require, revert-guard or helper that compares the caller with an authority precedes it on the analysed path.",
+   "required_checks": [
+    "Confirm the function is externally reachable in the deployed configuration",
+    "Check for an access control outside the analysed files (proxy admin, inherited unanalysed modifier)"
+   ],
+   "alternative_explanations": [
+    "The function may be intentionally permissionless",
+    "Authorisation may be enforced by a base contract that was not analysed"
+   ],
+   "generator_reservation_id": null,
+   "produced_by_step_id": "d3baa88f-af65-41b3-8b39-01016bff2446",
+   "evidence": [
+    {
+     "span_id": "4bc24806-c229-4b68-85dd-baf651eb9290",
+     "role": "primary",
+     "path": "reentrancy/SpankChain_source_code/SpankChain_Payment.sol",
+     "line_start": 724,
+     "line_end": 724,
+     "resolution": {
+      "ok": true,
+      "text": "        Channels[_lcID].numOpenVC--;"
+     }
+    },
+    {
+     "span_id": "950586ae-6f2a-4088-9a1e-049ca335a97e",
+     "role": "context",
+     "path": "reentrancy/SpankChain_source_code/SpankChain_Payment.sol",
+     "line_start": 717,
+     "line_end": 717,
+     "resolution": {
+      "ok": true,
+      "text": "    function closeVirtualChannel(bytes32 _lcID, bytes32 _vcID) public {"
+     }
+    }
+   ],
+   "evaluations": [
+    {
+     "id": "42644974-a500-4793-9380-cc7549d653d2",
+     "evaluator_id": "execution-challenge-access-control",
+     "evaluator_version": "1",
+     "actor_kind": "deterministic_rule",
+     "outcome": "inconclusive",
+     "rationale": "unprivileged-caller execution (reachability of the sensitive statement): not modelled: member Channels[_lcID].isOpen.",
+     "input_sha256": "26f80cc3cda5c36d59ef3ed982db52d55f28cb0efea152cb33da859746592c59",
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "produced_by_step_id": "752f97a6-85c1-4c10-9bbd-32c6d2355261",
+     "span_ids": []
+    }
+   ],
+   "reviews": [],
+   "events": [
+    {
+     "seq": 17,
+     "event_type": "registered",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "solidity-structural-specialists",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:52.736Z",
+     "evaluation_id": null,
+     "review_id": null
+    },
+    {
+     "seq": 52,
+     "event_type": "evaluation_recorded",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "execution-challenge-access-control",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "evaluation_id": "42644974-a500-4793-9380-cc7549d653d2",
+     "review_id": null
+    }
+   ]
+  },
+  {
+   "id": "d6550fa3-41ac-4d6e-83fb-fca85c1ce22e",
+   "workflow_run_id": "3a1a263f-d6ec-4b9c-a7e7-fff01b5bec0a",
+   "snapshot_id": "ad167e29-52fd-4cce-975e-95bad622383c",
+   "repository": "crytic/not-so-smart-contracts",
+   "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+   "family": "solidity-unchecked-call",
+   "claim": "KingOfTheEtherThrone.fallback ignores the success flag of a low-level send to msg.sender (unchecked_external_call/KotET_source_code/KingOfTheEtherThrone.sol:101) inside claimThrone.",
+   "created_at": "2026-11-28T18:37:52.736Z",
+   "supersedes_id": null,
+   "generator": {
+    "kind": "deterministic_rule",
+    "id": "solidity-structural-specialists",
+    "version": "1"
+   },
+   "status": "unreviewed",
+   "static_outcome": "inconclusive",
+   "static_conflicts_with_review": false,
+   "counts": {
+    "evidence": 2,
+    "evaluations": 1,
+    "blinded_reviews": 0,
+    "adjudications": 0
+   },
+   "last_event_seq": 55,
+   "rationale": "A failed call is treated as success, so any accounting done on the assumption that the transfer or call happened can diverge from reality.",
+   "required_checks": [
+    "Confirm the result is not used on any path",
+    "Find what state changes assume the call succeeded"
+   ],
+   "alternative_explanations": [
+    "The call may be deliberately best-effort"
+   ],
+   "generator_reservation_id": null,
+   "produced_by_step_id": "d3baa88f-af65-41b3-8b39-01016bff2446",
+   "evidence": [
+    {
+     "span_id": "ed078be4-a800-4f45-866e-76debaf86070",
+     "role": "primary",
+     "path": "unchecked_external_call/KotET_source_code/KingOfTheEtherThrone.sol",
+     "line_start": 101,
+     "line_end": 101,
+     "resolution": {
+      "ok": true,
+      "text": "            msg.sender.send(valuePaid);"
+     }
+    },
+    {
+     "span_id": "1830041e-f280-4155-9365-35a3289fb19c",
+     "role": "supporting",
+     "path": "unchecked_external_call/KotET_source_code/KingOfTheEtherThrone.sol",
+     "line_start": 91,
+     "line_end": 91,
+     "resolution": {
+      "ok": true,
+      "text": "        claimThrone(string(msg.data));"
+     }
+    }
+   ],
+   "evaluations": [
+    {
+     "id": "95880e4f-0769-4525-81af-b519bf5f40f8",
+     "evaluator_id": "execution-challenge-unchecked-call",
+     "evaluator_version": "1",
+     "actor_kind": "deterministic_rule",
+     "outcome": "inconclusive",
+     "rationale": "The validator abstained: the stored hypothesis names KingOfTheEtherThrone.fallback, which is not a function of the index re-parsed from the sealed snapshot; the lead is not challenged.",
+     "input_sha256": "8116f89f9ab111223b9141bf4d7940a599de17500b400db4c16c493059baec72",
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "produced_by_step_id": "752f97a6-85c1-4c10-9bbd-32c6d2355261",
+     "span_ids": []
+    }
+   ],
+   "reviews": [],
+   "events": [
+    {
+     "seq": 20,
+     "event_type": "registered",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "solidity-structural-specialists",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:52.736Z",
+     "evaluation_id": null,
+     "review_id": null
+    },
+    {
+     "seq": 55,
+     "event_type": "evaluation_recorded",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "execution-challenge-unchecked-call",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "evaluation_id": "95880e4f-0769-4525-81af-b519bf5f40f8",
+     "review_id": null
+    }
+   ]
+  },
+  {
+   "id": "d6680eb8-e53b-455b-9b4d-d7fdd757f72c",
+   "workflow_run_id": "3a1a263f-d6ec-4b9c-a7e7-fff01b5bec0a",
+   "snapshot_id": "ad167e29-52fd-4cce-975e-95bad622383c",
+   "repository": "crytic/not-so-smart-contracts",
+   "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+   "family": "solidity-unchecked-call",
+   "claim": "KingOfTheEtherThrone.sweepCommission ignores the success flag of a low-level send to wizardAddress (unchecked_external_call/KotET_source_code/KingOfTheEtherThrone.sol:162).",
+   "created_at": "2026-11-28T18:37:52.736Z",
+   "supersedes_id": null,
+   "generator": {
+    "kind": "deterministic_rule",
+    "id": "solidity-structural-specialists",
+    "version": "1"
+   },
+   "status": "unreviewed",
+   "static_outcome": "inconclusive",
+   "static_conflicts_with_review": false,
+   "counts": {
+    "evidence": 1,
+    "evaluations": 1,
+    "blinded_reviews": 0,
+    "adjudications": 0
+   },
+   "last_event_seq": 56,
+   "rationale": "A failed call is treated as success, so any accounting done on the assumption that the transfer or call happened can diverge from reality.",
+   "required_checks": [
+    "Confirm the result is not used on any path",
+    "Find what state changes assume the call succeeded"
+   ],
+   "alternative_explanations": [
+    "The call may be deliberately best-effort"
+   ],
+   "generator_reservation_id": null,
+   "produced_by_step_id": "d3baa88f-af65-41b3-8b39-01016bff2446",
+   "evidence": [
+    {
+     "span_id": "8c023326-a95f-4753-b3b1-da449823b0af",
+     "role": "primary",
+     "path": "unchecked_external_call/KotET_source_code/KingOfTheEtherThrone.sol",
+     "line_start": 162,
+     "line_end": 162,
+     "resolution": {
+      "ok": true,
+      "text": "        wizardAddress.send(amount);"
+     }
+    }
+   ],
+   "evaluations": [
+    {
+     "id": "7c4ff058-5744-4fa1-a5d3-68892749cacd",
+     "evaluator_id": "execution-challenge-unchecked-call",
+     "evaluator_version": "1",
+     "actor_kind": "deterministic_rule",
+     "outcome": "inconclusive",
+     "rationale": "failing low-level call: does the function still complete and advance state or retain ether?: the flagged call was not executed on the modelled path.",
+     "input_sha256": "6700ee53f290f9e1bf85470f77e2d77211347a2cc1b7a5795ad353b480801629",
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "produced_by_step_id": "752f97a6-85c1-4c10-9bbd-32c6d2355261",
+     "span_ids": []
+    }
+   ],
+   "reviews": [],
+   "events": [
+    {
+     "seq": 21,
+     "event_type": "registered",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "solidity-structural-specialists",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:52.736Z",
+     "evaluation_id": null,
+     "review_id": null
+    },
+    {
+     "seq": 56,
+     "event_type": "evaluation_recorded",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "execution-challenge-unchecked-call",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "evaluation_id": "7c4ff058-5744-4fa1-a5d3-68892749cacd",
+     "review_id": null
+    }
+   ]
+  },
+  {
+   "id": "db00f5a3-cef0-4294-a2b7-21a73f0f9f51",
+   "workflow_run_id": "3a1a263f-d6ec-4b9c-a7e7-fff01b5bec0a",
+   "snapshot_id": "ad167e29-52fd-4cce-975e-95bad622383c",
+   "repository": "crytic/not-so-smart-contracts",
+   "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+   "family": "solidity-selfdestruct",
+   "claim": "ReentranceExploit.get_money can selfdestruct the contract (reentrancy/ReentrancyExploit.sol:36) and no caller-authorisation check dominates it.",
+   "created_at": "2026-11-28T18:37:52.736Z",
+   "supersedes_id": null,
+   "generator": {
+    "kind": "deterministic_rule",
+    "id": "solidity-structural-specialists",
+    "version": "1"
+   },
+   "status": "unreviewed",
+   "static_outcome": "supports",
+   "static_conflicts_with_review": false,
+   "counts": {
+    "evidence": 1,
+    "evaluations": 1,
+    "blinded_reviews": 0,
+    "adjudications": 0
+   },
+   "last_event_seq": 44,
+   "rationale": "Any caller can destroy the contract and redirect its ether.",
+   "required_checks": [
+    "Confirm no authorisation outside the analysed files applies"
+   ],
+   "alternative_explanations": [
+    "Access may be restricted by an unanalysed base contract or proxy"
+   ],
+   "generator_reservation_id": null,
+   "produced_by_step_id": "d3baa88f-af65-41b3-8b39-01016bff2446",
+   "evidence": [
+    {
+     "span_id": "be667688-2b0e-4067-ad96-75f74a280eb6",
+     "role": "primary",
+     "path": "reentrancy/ReentrancyExploit.sol",
+     "line_start": 36,
+     "line_end": 36,
+     "resolution": {
+      "ok": true,
+      "text": "        suicide(owner);"
+     }
+    }
+   ],
+   "evaluations": [
+    {
+     "id": "4aae6cf4-579e-4678-ae3a-219e3d1c83b5",
+     "evaluator_id": "execution-challenge-selfdestruct",
+     "evaluator_version": "1",
+     "actor_kind": "deterministic_rule",
+     "outcome": "supports",
+     "rationale": "unprivileged-caller execution (reachability of the sensitive statement): an unprivileged caller runs get_money to completion and reaches reentrancy/ReentrancyExploit.sol:36: selfdestruct executed (destroyed=true). Trace: note: this shows REACHABILITY by an unprivileged caller; whether the statement is a privileged action is the specialist's classification, not something execution can prove | deployment: privileged address is a third party; constructor run by it | get_money: selfdestruct executed (line 36) | attacker calls get_money(...) -> completes without reverting.",
+     "input_sha256": "09e07f0a7abeb707a34e13aa68e07f333ccebd8358be59f2d307745c3ffb9917",
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "produced_by_step_id": "752f97a6-85c1-4c10-9bbd-32c6d2355261",
+     "span_ids": [
+      "be667688-2b0e-4067-ad96-75f74a280eb6"
+     ]
+    }
+   ],
+   "reviews": [],
+   "events": [
+    {
+     "seq": 9,
+     "event_type": "registered",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "solidity-structural-specialists",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:52.736Z",
+     "evaluation_id": null,
+     "review_id": null
+    },
+    {
+     "seq": 44,
+     "event_type": "evaluation_recorded",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "execution-challenge-selfdestruct",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "evaluation_id": "4aae6cf4-579e-4678-ae3a-219e3d1c83b5",
+     "review_id": null
+    }
+   ]
+  },
+  {
+   "id": "e0c6fab3-8e7f-44fe-b6f0-9bb9844469a3",
+   "workflow_run_id": "3a1a263f-d6ec-4b9c-a7e7-fff01b5bec0a",
+   "snapshot_id": "ad167e29-52fd-4cce-975e-95bad622383c",
+   "repository": "crytic/not-so-smart-contracts",
+   "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+   "family": "solidity-initializer",
+   "claim": "WalletLibrary.initWallet sets the state variable m_dailyLimit (unprotected_function/WalletLibrary_source_code/WalletLibrary.sol:203) with no caller check and no one-time guard, so any account can call it (again) and take control.",
+   "created_at": "2026-11-28T18:37:52.736Z",
+   "supersedes_id": null,
+   "generator": {
+    "kind": "deterministic_rule",
+    "id": "solidity-structural-specialists",
+    "version": "1"
+   },
+   "status": "unreviewed",
+   "static_outcome": "inconclusive",
+   "static_conflicts_with_review": false,
+   "counts": {
+    "evidence": 1,
+    "evaluations": 1,
+    "blinded_reviews": 0,
+    "adjudications": 0
+   },
+   "last_event_seq": 60,
+   "rationale": "Initialisation functions must run once and only by the deployer; here neither a flag that is checked and then set, nor an authorisation check, was found on the path.",
+   "required_checks": [
+    "Confirm the function is callable after deployment",
+    "Check whether a proxy or deployment script initialises atomically"
+   ],
+   "alternative_explanations": [
+    "Initialisation may be performed atomically in the deployment transaction, outside the analysed files"
+   ],
+   "generator_reservation_id": null,
+   "produced_by_step_id": "d3baa88f-af65-41b3-8b39-01016bff2446",
+   "evidence": [
+    {
+     "span_id": "9cf768b4-d7a8-4a7a-afa1-70e3c44ea195",
+     "role": "primary",
+     "path": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+     "line_start": 203,
+     "line_end": 203,
+     "resolution": {
+      "ok": true,
+      "text": "    m_dailyLimit = _limit;"
+     }
+    }
+   ],
+   "evaluations": [
+    {
+     "id": "cc508291-d980-41e3-9d4e-7d089f043816",
+     "evaluator_id": "execution-challenge-initializer",
+     "evaluator_version": "1",
+     "actor_kind": "deterministic_rule",
+     "outcome": "inconclusive",
+     "rationale": "re-initialisation by an unprivileged caller after a legitimate initialisation: not modelled: modifier constant is not defined in the analysed files.",
+     "input_sha256": "0b083090d0ee2aced73d7e24559812214efe0b1a69515a4764a6aad50fcd87a8",
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "produced_by_step_id": "752f97a6-85c1-4c10-9bbd-32c6d2355261",
+     "span_ids": []
+    }
+   ],
+   "reviews": [],
+   "events": [
+    {
+     "seq": 25,
+     "event_type": "registered",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "solidity-structural-specialists",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:52.736Z",
+     "evaluation_id": null,
+     "review_id": null
+    },
+    {
+     "seq": 60,
+     "event_type": "evaluation_recorded",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "execution-challenge-initializer",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "evaluation_id": "cc508291-d980-41e3-9d4e-7d089f043816",
+     "review_id": null
+    }
+   ]
+  },
+  {
+   "id": "e51c5485-17dd-47fe-9a25-1dfc3be3c5e9",
+   "workflow_run_id": "3a1a263f-d6ec-4b9c-a7e7-fff01b5bec0a",
+   "snapshot_id": "ad167e29-52fd-4cce-975e-95bad622383c",
+   "repository": "crytic/not-so-smart-contracts",
+   "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+   "family": "solidity-unchecked-call",
+   "claim": "theRun.CollectAllFees ignores the success flag of a low-level send to admin (bad_randomness/theRun_source_code/theRun.sol:126).",
+   "created_at": "2026-11-28T18:37:52.736Z",
+   "supersedes_id": null,
+   "generator": {
+    "kind": "deterministic_rule",
+    "id": "solidity-structural-specialists",
+    "version": "1"
+   },
+   "status": "unreviewed",
+   "static_outcome": "inconclusive",
+   "static_conflicts_with_review": false,
+   "counts": {
+    "evidence": 1,
+    "evaluations": 1,
+    "blinded_reviews": 0,
+    "adjudications": 0
+   },
+   "last_event_seq": 36,
+   "rationale": "A failed call is treated as success, so any accounting done on the assumption that the transfer or call happened can diverge from reality.",
+   "required_checks": [
+    "Confirm the result is not used on any path",
+    "Find what state changes assume the call succeeded"
+   ],
+   "alternative_explanations": [
+    "The call may be deliberately best-effort"
+   ],
+   "generator_reservation_id": null,
+   "produced_by_step_id": "d3baa88f-af65-41b3-8b39-01016bff2446",
+   "evidence": [
+    {
+     "span_id": "613e5f9c-2d14-4a0a-82df-a6ee4831cbeb",
+     "role": "primary",
+     "path": "bad_randomness/theRun_source_code/theRun.sol",
+     "line_start": 126,
+     "line_end": 126,
+     "resolution": {
+      "ok": true,
+      "text": "        admin.send(fees);"
+     }
+    }
+   ],
+   "evaluations": [
+    {
+     "id": "eadd3ad7-c39a-4426-a217-8ef5690f5444",
+     "evaluator_id": "execution-challenge-unchecked-call",
+     "evaluator_version": "1",
+     "actor_kind": "deterministic_rule",
+     "outcome": "inconclusive",
+     "rationale": "failing low-level call: does the function still complete and advance state or retain ether?: the flagged call was not executed on the modelled path.",
+     "input_sha256": "2e47f60d5f650ad71b53a766a685b02f67adb97d8317eeab71df94c87ae42bf0",
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "produced_by_step_id": "752f97a6-85c1-4c10-9bbd-32c6d2355261",
+     "span_ids": []
+    }
+   ],
+   "reviews": [],
+   "events": [
+    {
+     "seq": 1,
+     "event_type": "registered",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "solidity-structural-specialists",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:52.736Z",
+     "evaluation_id": null,
+     "review_id": null
+    },
+    {
+     "seq": 36,
+     "event_type": "evaluation_recorded",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "execution-challenge-unchecked-call",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "evaluation_id": "eadd3ad7-c39a-4426-a217-8ef5690f5444",
+     "review_id": null
+    }
+   ]
+  },
+  {
+   "id": "ea1dc12b-2389-48b3-8f6f-84a26fdbdd1f",
+   "workflow_run_id": "3a1a263f-d6ec-4b9c-a7e7-fff01b5bec0a",
+   "snapshot_id": "ad167e29-52fd-4cce-975e-95bad622383c",
+   "repository": "crytic/not-so-smart-contracts",
+   "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+   "family": "solidity-reentrancy",
+   "claim": "LedgerChannel.LCOpenTimeout makes an external call that hands control to Channels[_lcID].token (reentrancy/SpankChain_source_code/SpankChain_Payment.sol:422) and only afterwards updates Channels[_lcID] (reentrancy/SpankChain_source_code/SpankChain_Payment.sol:428), which it relied on before the call; a re-entering receiver would see stale state.",
+   "created_at": "2026-11-28T18:37:52.736Z",
+   "supersedes_id": null,
+   "generator": {
+    "kind": "deterministic_rule",
+    "id": "solidity-structural-specialists",
+    "version": "1"
+   },
+   "status": "unreviewed",
+   "static_outcome": "inconclusive",
+   "static_conflicts_with_review": false,
+   "counts": {
+    "evidence": 2,
+    "evaluations": 1,
+    "blinded_reviews": 0,
+    "adjudications": 0
+   },
+   "last_event_seq": 46,
+   "rationale": "Checks-effects-interactions is violated and no reentrancy lock is held at the call: the callee is attacker-controlled and the state it can re-enter against has not yet been updated.",
+   "required_checks": [
+    "Confirm the callee can re-enter an external function of this contract",
+    "Confirm no lock or earlier write to the same variable protects the path",
+    "Reproduce with a malicious receiver in a local fork test"
+   ],
+   "alternative_explanations": [
+    "A lock or modifier the analysis could not see may protect the function",
+    "Checked arithmetic on the later write may make the re-entrant path revert (see the independent validation)"
+   ],
+   "generator_reservation_id": null,
+   "produced_by_step_id": "d3baa88f-af65-41b3-8b39-01016bff2446",
+   "evidence": [
+    {
+     "span_id": "1172687b-1b6b-480b-9991-0e8522136bb8",
+     "role": "primary",
+     "path": "reentrancy/SpankChain_source_code/SpankChain_Payment.sol",
+     "line_start": 422,
+     "line_end": 422,
+     "resolution": {
+      "ok": true,
+      "text": "            require(Channels[_lcID].token.transfer(Channels[_lcID].partyAddresses[0], Channels[_lcID].erc20Balances[0]),\"CreateChannel: token transfer failure\");"
+     }
+    },
+    {
+     "span_id": "6de432f5-8be8-4681-8f59-435a668fecf9",
+     "role": "supporting",
+     "path": "reentrancy/SpankChain_source_code/SpankChain_Payment.sol",
+     "line_start": 428,
+     "line_end": 428,
+     "resolution": {
+      "ok": true,
+      "text": "        delete Channels[_lcID];"
+     }
+    }
+   ],
+   "evaluations": [
+    {
+     "id": "8443a209-25fe-424b-bbba-be00396ed0a2",
+     "evaluator_id": "reentrancy-execution-validator",
+     "evaluator_version": "1",
+     "actor_kind": "deterministic_rule",
+     "outcome": "inconclusive",
+     "rationale": "The validator abstained: some scenarios could not be modelled (index base Channels[_lcID].partyAddresses); the rest found no exploit",
+     "input_sha256": "43cbf1ee00700d528d4b5b66fa54f727f4e67904e87284be6779d99ebe717874",
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "produced_by_step_id": "752f97a6-85c1-4c10-9bbd-32c6d2355261",
+     "span_ids": []
+    }
+   ],
+   "reviews": [],
+   "events": [
+    {
+     "seq": 11,
+     "event_type": "registered",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "solidity-structural-specialists",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:52.736Z",
+     "evaluation_id": null,
+     "review_id": null
+    },
+    {
+     "seq": 46,
+     "event_type": "evaluation_recorded",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "reentrancy-execution-validator",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "evaluation_id": "8443a209-25fe-424b-bbba-be00396ed0a2",
+     "review_id": null
+    }
+   ]
+  },
+  {
+   "id": "ef5155c7-3939-4652-9d22-f0efe387aeb0",
+   "workflow_run_id": "3a1a263f-d6ec-4b9c-a7e7-fff01b5bec0a",
+   "snapshot_id": "ad167e29-52fd-4cce-975e-95bad622383c",
+   "repository": "crytic/not-so-smart-contracts",
+   "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+   "family": "solidity-access-control",
+   "claim": "LedgerChannel.updateLCstate writes the authority variable Channels (reentrancy/SpankChain_source_code/SpankChain_Payment.sol:581) and no caller-authorisation check dominates that statement.",
+   "created_at": "2026-11-28T18:37:52.736Z",
+   "supersedes_id": null,
+   "generator": {
+    "kind": "deterministic_rule",
+    "id": "solidity-structural-specialists",
+    "version": "1"
+   },
+   "status": "unreviewed",
+   "static_outcome": "inconclusive",
+   "static_conflicts_with_review": false,
+   "counts": {
+    "evidence": 2,
+    "evaluations": 1,
+    "blinded_reviews": 0,
+    "adjudications": 0
+   },
+   "last_event_seq": 50,
+   "rationale": "A privileged effect is reachable by any caller: no modifier, require, revert-guard or helper that compares the caller with an authority precedes it on the analysed path.",
+   "required_checks": [
+    "Confirm the function is externally reachable in the deployed configuration",
+    "Check for an access control outside the analysed files (proxy admin, inherited unanalysed modifier)"
+   ],
+   "alternative_explanations": [
+    "The function may be intentionally permissionless",
+    "Authorisation may be enforced by a base contract that was not analysed"
+   ],
+   "generator_reservation_id": null,
+   "produced_by_step_id": "d3baa88f-af65-41b3-8b39-01016bff2446",
+   "evidence": [
+    {
+     "span_id": "5ee4f380-87d8-48e9-a2c9-73b52ac1d954",
+     "role": "primary",
+     "path": "reentrancy/SpankChain_source_code/SpankChain_Payment.sol",
+     "line_start": 581,
+     "line_end": 581,
+     "resolution": {
+      "ok": true,
+      "text": "        channel.sequence = updateParams[0];"
+     }
+    },
+    {
+     "span_id": "aa1d7408-4b52-4d65-b932-1a4ff2a9ad36",
+     "role": "context",
+     "path": "reentrancy/SpankChain_source_code/SpankChain_Payment.sol",
+     "line_start": 542,
+     "line_end": 542,
+     "resolution": {
+      "ok": true,
+      "text": "    function updateLCstate("
+     }
+    }
+   ],
+   "evaluations": [
+    {
+     "id": "de71025c-eb5d-4d41-ac20-0a1536f74929",
+     "evaluator_id": "execution-challenge-access-control",
+     "evaluator_version": "1",
+     "actor_kind": "deterministic_rule",
+     "outcome": "inconclusive",
+     "rationale": "unprivileged-caller execution (reachability of the sensitive statement): not modelled: parameters of updateLCstate cannot be modelled.",
+     "input_sha256": "d3f7d5988804250643277580ae3b2d9db10a4b2f05185516db1a29f80f0663e6",
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "produced_by_step_id": "752f97a6-85c1-4c10-9bbd-32c6d2355261",
+     "span_ids": []
+    }
+   ],
+   "reviews": [],
+   "events": [
+    {
+     "seq": 15,
+     "event_type": "registered",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "solidity-structural-specialists",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:52.736Z",
+     "evaluation_id": null,
+     "review_id": null
+    },
+    {
+     "seq": 50,
+     "event_type": "evaluation_recorded",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "execution-challenge-access-control",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "evaluation_id": "de71025c-eb5d-4d41-ac20-0a1536f74929",
+     "review_id": null
+    }
+   ]
+  },
+  {
+   "id": "f012d4bd-ee2d-4592-ba78-41b3b4cf19e0",
+   "workflow_run_id": "3a1a263f-d6ec-4b9c-a7e7-fff01b5bec0a",
+   "snapshot_id": "ad167e29-52fd-4cce-975e-95bad622383c",
+   "repository": "crytic/not-so-smart-contracts",
+   "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+   "family": "solidity-access-control",
+   "claim": "LedgerChannel.createChannel writes the authority variable Channels (reentrancy/SpankChain_source_code/SpankChain_Payment.sol:391) and no caller-authorisation check dominates that statement.",
+   "created_at": "2026-11-28T18:37:52.736Z",
+   "supersedes_id": null,
+   "generator": {
+    "kind": "deterministic_rule",
+    "id": "solidity-structural-specialists",
+    "version": "1"
+   },
+   "status": "unreviewed",
+   "static_outcome": "inconclusive",
+   "static_conflicts_with_review": false,
+   "counts": {
+    "evidence": 2,
+    "evaluations": 1,
+    "blinded_reviews": 0,
+    "adjudications": 0
+   },
+   "last_event_seq": 45,
+   "rationale": "A privileged effect is reachable by any caller: no modifier, require, revert-guard or helper that compares the caller with an authority precedes it on the analysed path.",
+   "required_checks": [
+    "Confirm the function is externally reachable in the deployed configuration",
+    "Check for an access control outside the analysed files (proxy admin, inherited unanalysed modifier)"
+   ],
+   "alternative_explanations": [
+    "The function may be intentionally permissionless",
+    "Authorisation may be enforced by a base contract that was not analysed"
+   ],
+   "generator_reservation_id": null,
+   "produced_by_step_id": "d3baa88f-af65-41b3-8b39-01016bff2446",
+   "evidence": [
+    {
+     "span_id": "6ba60cfd-6a57-46d8-935d-e92bfdafa199",
+     "role": "primary",
+     "path": "reentrancy/SpankChain_source_code/SpankChain_Payment.sol",
+     "line_start": 391,
+     "line_end": 391,
+     "resolution": {
+      "ok": true,
+      "text": "        Channels[_lcID].partyAddresses[0] = msg.sender;"
+     }
+    },
+    {
+     "span_id": "b2b3bea6-18c2-4153-a434-bacdf8c07034",
+     "role": "context",
+     "path": "reentrancy/SpankChain_source_code/SpankChain_Payment.sol",
+     "line_start": 374,
+     "line_end": 374,
+     "resolution": {
+      "ok": true,
+      "text": "    function createChannel("
+     }
+    }
+   ],
+   "evaluations": [
+    {
+     "id": "3d9ac180-8709-4b68-9202-b6117c0e1718",
+     "evaluator_id": "execution-challenge-access-control",
+     "evaluator_version": "1",
+     "actor_kind": "deterministic_rule",
+     "outcome": "inconclusive",
+     "rationale": "unprivileged-caller execution (reachability of the sensitive statement): not modelled: index base Channels[_lcID].partyAddresses.",
+     "input_sha256": "5a621c737e5748d270fb4a75504d430f1c9c8059e4a5fd4a0ba87ac7d6450264",
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "produced_by_step_id": "752f97a6-85c1-4c10-9bbd-32c6d2355261",
+     "span_ids": []
+    }
+   ],
+   "reviews": [],
+   "events": [
+    {
+     "seq": 10,
+     "event_type": "registered",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "solidity-structural-specialists",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:52.736Z",
+     "evaluation_id": null,
+     "review_id": null
+    },
+    {
+     "seq": 45,
+     "event_type": "evaluation_recorded",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "execution-challenge-access-control",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "evaluation_id": "3d9ac180-8709-4b68-9202-b6117c0e1718",
+     "review_id": null
+    }
+   ]
+  },
+  {
+   "id": "f4349e8a-f641-472c-8507-901503d1889f",
+   "workflow_run_id": "3a1a263f-d6ec-4b9c-a7e7-fff01b5bec0a",
+   "snapshot_id": "ad167e29-52fd-4cce-975e-95bad622383c",
+   "repository": "crytic/not-so-smart-contracts",
+   "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+   "family": "solidity-unchecked-call",
+   "claim": "theRun.GetAndReduceFeesByFraction ignores the success flag of a low-level send to admin (bad_randomness/theRun_source_code/theRun.sol:133).",
+   "created_at": "2026-11-28T18:37:52.736Z",
+   "supersedes_id": null,
+   "generator": {
+    "kind": "deterministic_rule",
+    "id": "solidity-structural-specialists",
+    "version": "1"
+   },
+   "status": "unreviewed",
+   "static_outcome": "inconclusive",
+   "static_conflicts_with_review": false,
+   "counts": {
+    "evidence": 1,
+    "evaluations": 1,
+    "blinded_reviews": 0,
+    "adjudications": 0
+   },
+   "last_event_seq": 37,
+   "rationale": "A failed call is treated as success, so any accounting done on the assumption that the transfer or call happened can diverge from reality.",
+   "required_checks": [
+    "Confirm the result is not used on any path",
+    "Find what state changes assume the call succeeded"
+   ],
+   "alternative_explanations": [
+    "The call may be deliberately best-effort"
+   ],
+   "generator_reservation_id": null,
+   "produced_by_step_id": "d3baa88f-af65-41b3-8b39-01016bff2446",
+   "evidence": [
+    {
+     "span_id": "9a5eec3a-ba8c-4e58-9600-f60db827d305",
+     "role": "primary",
+     "path": "bad_randomness/theRun_source_code/theRun.sol",
+     "line_start": 133,
+     "line_end": 133,
+     "resolution": {
+      "ok": true,
+      "text": "        admin.send(fees / 1000 * p);//send a percent of fees"
+     }
+    }
+   ],
+   "evaluations": [
+    {
+     "id": "420f4523-df1a-40b2-ac2a-6d843c85090f",
+     "evaluator_id": "execution-challenge-unchecked-call",
+     "evaluator_version": "1",
+     "actor_kind": "deterministic_rule",
+     "outcome": "inconclusive",
+     "rationale": "failing low-level call: does the function still complete and advance state or retain ether?: the flagged call was not executed on the modelled path.",
+     "input_sha256": "ad031fd84e2ae51a2a08b39ce5bdb1b917d99437ef777b426309860d51c08c42",
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "produced_by_step_id": "752f97a6-85c1-4c10-9bbd-32c6d2355261",
+     "span_ids": []
+    }
+   ],
+   "reviews": [],
+   "events": [
+    {
+     "seq": 2,
+     "event_type": "registered",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "solidity-structural-specialists",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:52.736Z",
+     "evaluation_id": null,
+     "review_id": null
+    },
+    {
+     "seq": 37,
+     "event_type": "evaluation_recorded",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "execution-challenge-unchecked-call",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "evaluation_id": "420f4523-df1a-40b2-ac2a-6d843c85090f",
+     "review_id": null
+    }
+   ]
+  },
+  {
+   "id": "f47877b5-a795-4c02-9985-ab7b4f59e77f",
+   "workflow_run_id": "3a1a263f-d6ec-4b9c-a7e7-fff01b5bec0a",
+   "snapshot_id": "ad167e29-52fd-4cce-975e-95bad622383c",
+   "repository": "crytic/not-so-smart-contracts",
+   "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+   "family": "solidity-access-control",
+   "claim": "LedgerChannel.deposit writes the authority variable Channels (reentrancy/SpankChain_source_code/SpankChain_Payment.sol:466) and no caller-authorisation check dominates that statement.",
+   "created_at": "2026-11-28T18:37:52.736Z",
+   "supersedes_id": null,
+   "generator": {
+    "kind": "deterministic_rule",
+    "id": "solidity-structural-specialists",
+    "version": "1"
+   },
+   "status": "unreviewed",
+   "static_outcome": "inconclusive",
+   "static_conflicts_with_review": false,
+   "counts": {
+    "evidence": 2,
+    "evaluations": 1,
+    "blinded_reviews": 0,
+    "adjudications": 0
+   },
+   "last_event_seq": 48,
+   "rationale": "A privileged effect is reachable by any caller: no modifier, require, revert-guard or helper that compares the caller with an authority precedes it on the analysed path.",
+   "required_checks": [
+    "Confirm the function is externally reachable in the deployed configuration",
+    "Check for an access control outside the analysed files (proxy admin, inherited unanalysed modifier)"
+   ],
+   "alternative_explanations": [
+    "The function may be intentionally permissionless",
+    "Authorisation may be enforced by a base contract that was not analysed"
+   ],
+   "generator_reservation_id": null,
+   "produced_by_step_id": "d3baa88f-af65-41b3-8b39-01016bff2446",
+   "evidence": [
+    {
+     "span_id": "4c28e9b9-82cc-4719-a97f-79a23f7fef7b",
+     "role": "primary",
+     "path": "reentrancy/SpankChain_source_code/SpankChain_Payment.sol",
+     "line_start": 466,
+     "line_end": 466,
+     "resolution": {
+      "ok": true,
+      "text": "                Channels[_lcID].erc20Balances[2] += _balance;"
+     }
+    },
+    {
+     "span_id": "bff44588-b7e7-4010-92b8-50977fabb071",
+     "role": "context",
+     "path": "reentrancy/SpankChain_source_code/SpankChain_Payment.sol",
+     "line_start": 457,
+     "line_end": 457,
+     "resolution": {
+      "ok": true,
+      "text": "    function deposit(bytes32 _lcID, address recipient, uint256 _balance, bool isToken) public payable {"
+     }
+    }
+   ],
+   "evaluations": [
+    {
+     "id": "3cb3f2f2-df38-44e3-89a9-c8ad1c78cf98",
+     "evaluator_id": "execution-challenge-access-control",
+     "evaluator_version": "1",
+     "actor_kind": "deterministic_rule",
+     "outcome": "inconclusive",
+     "rationale": "unprivileged-caller execution (reachability of the sensitive statement): not modelled: member Channels[_lcID].isOpen.",
+     "input_sha256": "489d07b8ab7ac529f3a6a053ab2b8654f8175369632a2f162cc043759f058ef0",
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "produced_by_step_id": "752f97a6-85c1-4c10-9bbd-32c6d2355261",
+     "span_ids": []
+    }
+   ],
+   "reviews": [],
+   "events": [
+    {
+     "seq": 13,
+     "event_type": "registered",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "solidity-structural-specialists",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:52.736Z",
+     "evaluation_id": null,
+     "review_id": null
+    },
+    {
+     "seq": 48,
+     "event_type": "evaluation_recorded",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "execution-challenge-access-control",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "evaluation_id": "3cb3f2f2-df38-44e3-89a9-c8ad1c78cf98",
+     "review_id": null
+    }
+   ]
+  },
+  {
+   "id": "fe90e829-df7d-44f9-b306-975f93521c8c",
+   "workflow_run_id": "3a1a263f-d6ec-4b9c-a7e7-fff01b5bec0a",
+   "snapshot_id": "ad167e29-52fd-4cce-975e-95bad622383c",
+   "repository": "crytic/not-so-smart-contracts",
+   "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+   "family": "solidity-access-control",
+   "claim": "Unprotected.changeOwner writes the authority variable owner (unprotected_function/Unprotected.sol:21) and no caller-authorisation check dominates that statement.",
+   "created_at": "2026-11-28T18:37:52.736Z",
+   "supersedes_id": null,
+   "generator": {
+    "kind": "deterministic_rule",
+    "id": "solidity-structural-specialists",
+    "version": "1"
+   },
+   "status": "unreviewed",
+   "static_outcome": "supports",
+   "static_conflicts_with_review": false,
+   "counts": {
+    "evidence": 2,
+    "evaluations": 1,
+    "blinded_reviews": 0,
+    "adjudications": 0
+   },
+   "last_event_seq": 57,
+   "rationale": "A privileged effect is reachable by any caller: no modifier, require, revert-guard or helper that compares the caller with an authority precedes it on the analysed path.",
+   "required_checks": [
+    "Confirm the function is externally reachable in the deployed configuration",
+    "Check for an access control outside the analysed files (proxy admin, inherited unanalysed modifier)"
+   ],
+   "alternative_explanations": [
+    "The function may be intentionally permissionless",
+    "Authorisation may be enforced by a base contract that was not analysed"
+   ],
+   "generator_reservation_id": null,
+   "produced_by_step_id": "d3baa88f-af65-41b3-8b39-01016bff2446",
+   "evidence": [
+    {
+     "span_id": "e3b7b660-fec8-4c82-9409-1a14fd315af8",
+     "role": "primary",
+     "path": "unprotected_function/Unprotected.sol",
+     "line_start": 21,
+     "line_end": 21,
+     "resolution": {
+      "ok": true,
+      "text": "       owner = _newOwner;"
+     }
+    },
+    {
+     "span_id": "6c1269dc-2e95-4cf3-910a-d798d4187b13",
+     "role": "context",
+     "path": "unprotected_function/Unprotected.sol",
+     "line_start": 18,
+     "line_end": 18,
+     "resolution": {
+      "ok": true,
+      "text": "    function changeOwner(address _newOwner) "
+     }
+    }
+   ],
+   "evaluations": [
+    {
+     "id": "5d6dc953-06dd-4465-8694-793af51a272b",
+     "evaluator_id": "execution-challenge-access-control",
+     "evaluator_version": "1",
+     "actor_kind": "deterministic_rule",
+     "outcome": "supports",
+     "rationale": "unprivileged-caller execution (reachability of the sensitive statement): an unprivileged caller runs changeOwner to completion and reaches unprotected_function/Unprotected.sol:21: the flagged statement executed. Trace: note: this shows REACHABILITY by an unprivileged caller; whether the statement is a privileged action is the specialist's classification, not something execution can prove | deployment: privileged address is a third party; constructor run by it | attacker calls changeOwner(...) -> completes without reverting.",
+     "input_sha256": "89bf3174a84419856f09c795843525a019e7568eb10378ee3cee2dc515f7d072",
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "produced_by_step_id": "752f97a6-85c1-4c10-9bbd-32c6d2355261",
+     "span_ids": [
+      "e3b7b660-fec8-4c82-9409-1a14fd315af8"
+     ]
+    }
+   ],
+   "reviews": [],
+   "events": [
+    {
+     "seq": 22,
+     "event_type": "registered",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "solidity-structural-specialists",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:52.736Z",
+     "evaluation_id": null,
+     "review_id": null
+    },
+    {
+     "seq": 57,
+     "event_type": "evaluation_recorded",
+     "actor_kind": "deterministic_rule",
+     "actor_id": "execution-challenge-access-control",
+     "reason": null,
+     "created_at": "2026-11-28T18:37:53.325Z",
+     "evaluation_id": "5d6dc953-06dd-4465-8694-793af51a272b",
+     "review_id": null
+    }
+   ]
+  }
+ ]
+}

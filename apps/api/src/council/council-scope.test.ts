@@ -1,0 +1,106 @@
+import { randomBytes } from "node:crypto";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+import { describe, expect, it } from "vitest";
+import { buildApp } from "../app.js";
+import { AuthFailureLimiter, isPublicRequest } from "../auth.js";
+import { isCouncilParticipantRequest } from "./api.js";
+import { parseParticipantToken, redactParticipantTokens } from "./tokens.js";
+
+/**
+ * Council scope, without a database: a participant token reaches ONLY the four participant routes; every other route (approvals,
+ * research, bounties, intake, operations, engine, Council owner routes...) refuses it exactly like a wrong operator token. And the
+ * operator token is not accepted on the participant routes.
+ */
+const OWNER = randomBytes(36).toString("base64url");
+const PARTICIPANT = `cpt1_${"ab".repeat(16)}_${randomBytes(32).toString("base64url")}`;
+const limiter = () => new AuthFailureLimiter({ perClientMax: 1e6, globalMax: 1e6, windowMs: 60_000 });
+
+describe("participant-route delegation is exact", () => {
+  const id = "0b6c3c0e-8d7e-4c55-9d38-5f0f8f1f3a11";
+  it("matches exactly the four participant routes", () => {
+    expect(isCouncilParticipantRequest("GET", "/v1/council/participant/me")).toBe(true);
+    expect(isCouncilParticipantRequest("GET", "/v1/council/participant/threads")).toBe(true);
+    expect(isCouncilParticipantRequest("GET", `/v1/council/participant/threads/${id}?x=1`)).toBe(true);
+    expect(isCouncilParticipantRequest("POST", `/v1/council/participant/threads/${id}/messages`)).toBe(true);
+  });
+  for (const [m, u] of [
+    ["POST", "/v1/council/participant/me"], ["DELETE", "/v1/council/participant/threads"], ["GET", `/v1/council/participant/threads/${id}/messages`],
+    ["GET", "/v1/council/participant/threads/"], ["GET", "/v1/council/participant/threads/not-a-uuid"], ["GET", "//v1/council/participant/me"],
+    ["GET", "/V1/council/participant/me"], ["GET", "/v1/council/participant/me/"], ["GET", "/v1/council/participant%2Fme"], ["GET", "/v1/council/participant/../threads"],
+    ["GET", "/v1/council/threads"], ["POST", `/v1/council/threads/${id}/relay`], ["POST", "/v1/council/tokens"], ["POST", "/v1/research/proposals/generate"],
+    ["GET", `/v1/council/participant/threads/${id.toUpperCase()}`],
+  ] as const) it(`does not match ${m} ${u}`, () => { expect(isCouncilParticipantRequest(m, u)).toBe(false); });
+});
+
+describe("a participant token can call no route but the participant routes", () => {
+  const routes: Array<{ method: string; url: string }> = [];
+  const app = buildApp({ pool: undefined, apiBearerToken: OWNER, hubAllowedHosts: [], limiter: limiter(), onRouteRegistered: (r) => routes.push(r) });
+  const concrete = (url: string) => url.replace(/:[A-Za-z_]+/g, "0b6c3c0e-8d7e-4c55-9d38-5f0f8f1f3a11").replace(/\*/g, "x");
+
+  it("registers the Council owner and participant routes", () => {
+    const council = routes.filter((r) => r.url.startsWith("/v1/council/")).map((r) => `${r.method} ${r.url}`);
+    expect(council.filter((r) => r.includes("/participant/")).filter((r) => !r.startsWith("HEAD")).sort()).toEqual([
+      "GET /v1/council/participant/me", "GET /v1/council/participant/threads", "GET /v1/council/participant/threads/:id", "POST /v1/council/participant/threads/:id/messages"]);
+    expect(council.length).toBeGreaterThan(14);
+  });
+
+  it("every other route answers 401 to a participant token (approvals, research, bounties, council owner routes, all)", async () => {
+    let checked = 0;
+    for (const r of routes) {
+      if (r.method === "HEAD" || r.method === "OPTIONS") continue;
+      const url = concrete(r.url);
+      if (isPublicRequest(r.method, url) || isCouncilParticipantRequest(r.method, url)) continue;
+      const res = await app.inject({ method: r.method as "GET", url, headers: { authorization: `Bearer ${PARTICIPANT}`, "content-type": "application/json" }, ...(r.method === "GET" ? {} : { payload: "{}" }) });
+      expect(res.statusCode, `${r.method} ${url} must refuse a participant token`).toBe(401);
+      checked += 1;
+    }
+    expect(checked).toBeGreaterThan(60);
+    for (const must of ["POST /v1/research/proposals/:id/decision", "POST /v1/research/approvals/:id/start", "POST /v1/research/proposals/generate", "POST /v1/intake", "POST /v1/council/tokens", "POST /v1/council/kill", "POST /v1/council/threads/:id/relay"]) {
+      expect(routes.some((r) => `${r.method} ${r.url}` === must), must).toBe(true);
+    }
+  });
+
+  it("the participant routes refuse no token, the operator token and malformed tokens (401)", async () => {
+    for (const auth of [undefined, `Bearer ${OWNER}`, "Bearer cpt1_short", `Basic ${PARTICIPANT}`, `Bearer ${PARTICIPANT} extra`, `bearer ${PARTICIPANT}`]) {
+      const res = await app.inject({ method: "GET", url: "/v1/council/participant/threads", headers: auth ? { authorization: auth } : {} });
+      expect(res.statusCode, String(auth)).toBe(401);
+    }
+  });
+
+  it("the operator token reaches the owner routes (no database here: 503, not 401)", async () => {
+    const res = await app.inject({ method: "GET", url: "/v1/council/threads", headers: { authorization: `Bearer ${OWNER}` } });
+    expect(res.statusCode).toBe(503);
+  });
+});
+
+describe("token handling", () => {
+  it("parses only the exact cpt1 shape and redacts tokens in text", () => {
+    expect(parseParticipantToken(PARTICIPANT)?.tokenId).toBe("abababab-abab-abab-abab-abababababab");
+    expect(parseParticipantToken(`${PARTICIPANT}x`)).toBeNull();
+    expect(parseParticipantToken(OWNER)).toBeNull();
+    expect(redactParticipantTokens(`token=${PARTICIPANT} end`)).toBe("token=cpt1_[redacted] end");
+  });
+});
+
+describe("TALK ONLY: nothing outside the Council module reads Council records", () => {
+  it("no source file outside apps/api/src/council (and the draft tests/demo) names a council_ table", () => {
+    const root = join(__dirname, "..", "..", "..", "..");
+    const offenders: string[] = [];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        if (["node_modules", "dist", ".git", ".claude", "docs", "db"].includes(name)) continue;
+        const p = join(dir, name);
+        if (statSync(p).isDirectory()) { walk(p); continue; }
+        if (!/\.(ts|mjs|js)$/.test(name)) continue;
+        const rel = relative(root, p);
+        if (rel.startsWith("apps/api/src/council/") || rel === "apps/api/src/integration/drafts.ts" || rel === "apps/api/src/integration/council.integration.test.ts" || rel === "scripts/hub-demo.ts"
+          // the runtime-grants pin lists the Council tables (privileges only; it reads no record)
+          || rel === "apps/api/src/db-roles.test.ts") continue;
+        if (/\bcouncil_(messages|threads|thread_events|thread_state|settings|participant_tokens|token_revocations)\b/.test(readFileSync(p, "utf8"))) offenders.push(rel);
+      }
+    };
+    walk(join(root, "apps")); walk(join(root, "scripts"));
+    expect(offenders).toEqual([]);
+  });
+});

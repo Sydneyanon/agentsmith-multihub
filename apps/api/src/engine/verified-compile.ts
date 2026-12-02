@@ -1,0 +1,25 @@
+import type { PoolClient } from "pg";
+import { CompileContextError, loadVerifiedCompileContext, supportedFromImage } from "../research-compile-context.js";
+import type { CompileProfile } from "../research-compile-profiles.js";
+import type { VerifiedTools } from "./tools/tools-image.js";
+
+/**
+ * M3 — the engine-neutral entry to the verified compile context. Loads the snapshot's recorded compile profile through the shared loader
+ * (by hash, re-verified, validated against this image's installed solc set), then resolves `solc_version` to the image's verified solc
+ * binary. Both forge (increment C) and Slither (increment D) compile from this single source. Every failure is the loader's distinct,
+ * typed CompileContextError (profile_missing / profile_tampered / recipe_missing / recipe_tampered / recipe_mismatch / unsupported_setting
+ * with the offending field) — there is no fallback to ad-hoc settings. Forge adds its own forge-std binding on top of this.
+ */
+export type VerifiedCompile = { profile: CompileProfile; solcBin: string; remappings: string[]; profile_sha256: string; recipe_sha256?: string };
+
+export async function verifiedCompileForSnapshot(
+  db: Pick<PoolClient, "query">,
+  input: { snapshotId: string; recipeSha256?: string },
+  image: VerifiedTools,
+): Promise<VerifiedCompile> {
+  const ctx = await loadVerifiedCompileContext(db, input, supportedFromImage(image));
+  const solcBin = image.solc.get(ctx.profile.solc_version);
+  // The loader already validated solc ∈ the image's installed set; this is defence in depth and keeps the typed, field-named error.
+  if (!solcBin) throw new CompileContextError("unsupported_setting", `solc ${ctx.profile.solc_version} is not installed in the pinned tools image`, "solc_version");
+  return { profile: ctx.profile, solcBin, remappings: ctx.remappings, profile_sha256: ctx.profile_sha256, ...(ctx.recipe_sha256 ? { recipe_sha256: ctx.recipe_sha256 } : {}) };
+}

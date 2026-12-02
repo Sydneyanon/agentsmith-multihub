@@ -1,0 +1,3511 @@
+{
+ "label": "real public repository content (crytic/not-so-smart-contracts) at commit 020dbdbde3e0c2e8de5f3944e7455e438b0995d5, served by a local GitHub stand-in because the session proxy blocks api.github.com; the D2 GitHub-tree verification therefore verified against the stand-in, not GitHub itself",
+ "disclosure": "draft db/drafts/w0-weirdness-identity/w0_weirdness_identity.sql applied to this DISPOSABLE database only (created and dropped by the demo); the Weirdness steps ran in direct mode in this process",
+ "questions_step": {
+  "output": {
+   "model": {
+    "read": "by_hash",
+    "schema": "agentsmith-shared-protocol-model/1",
+    "sha256": "f9a4a22dde0bb9ae9bc9f602e0a1a488a82527b8af0c82d46548543c5823288c",
+    "used_for": "weirdness rules",
+    "verified": "re-hashed on read",
+    "base_sha256": "f5dd2d1805c5f1da6895e093b7433c45030b873df8893cf9ae9215d048095668"
+   },
+   "status": "questions_recorded",
+   "wall_ms": 264,
+   "generator": {
+    "id": "weirdness-rules",
+    "role": "generator",
+    "method": "comparative-anomaly-rules",
+    "runtime": "in_process (deterministic)",
+    "version": "0",
+    "substrate": "agentsmith-solidity-parser",
+    "analysisFamily": "weirdness-anomaly"
+   },
+   "lead_keys": [
+    {
+     "facts": {
+      "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+      "line": 207,
+      "written": [
+       "m_pending",
+       "m_pendingIndex"
+      ],
+      "pointer_source": "api_derived",
+      "mechanism_lines": [],
+      "resolved_against": {
+       "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+       "repository": "crytic/not-so-smart-contracts",
+       "model_sha256": "f9a4a22dde0bb9ae9bc9f602e0a1a488a82527b8af0c82d46548543c5823288c",
+       "manifest_sha256": "b0d4fb23c8487a77a609f1f60f1ef7da294ede37adcd8457b9b6a36575b838f4"
+      },
+      "ordinal_dependent": false,
+      "unresolved_reason": "the producer named a function, not a statement: no mechanism anchor is recorded for this lead"
+     },
+     "anchor": {
+      "class": "anomaly/w2-cowrite-gap",
+      "contract": "WalletLibrary",
+      "function": "setDailyLimit(uint)",
+      "mechanism": [],
+      "repository": "crytic/not-so-smart-contracts",
+      "contract_scope": "",
+      "mechanism_status": "unresolved"
+     },
+     "scheme": "agentsmith-lead-key/2",
+     "lead_key": "04127e7288d6b73eeaa036f114948b21fedcd2093f2c9bac1e978c2bdf2ece45",
+     "hypothesis_id": "d53ba941-1ade-4b8b-804c-2894005a212c"
+    },
+    {
+     "facts": {
+      "file": "unprotected_function/Unprotected.sol",
+      "line": 21,
+      "written": [
+       "owner"
+      ],
+      "pointer_source": "api_derived",
+      "mechanism_lines": [
+       21
+      ],
+      "resolved_against": {
+       "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+       "repository": "crytic/not-so-smart-contracts",
+       "model_sha256": "f9a4a22dde0bb9ae9bc9f602e0a1a488a82527b8af0c82d46548543c5823288c",
+       "manifest_sha256": "b0d4fb23c8487a77a609f1f60f1ef7da294ede37adcd8457b9b6a36575b838f4"
+      },
+      "ordinal_dependent": false,
+      "unresolved_reason": null
+     },
+     "anchor": {
+      "class": "anomaly/w1-guard-gap",
+      "contract": "Unprotected",
+      "function": "changeOwner(address)",
+      "mechanism": [
+       "stmt:owner=_newOwner;@changeOwner(address)#0"
+      ],
+      "repository": "crytic/not-so-smart-contracts",
+      "contract_scope": "",
+      "mechanism_status": "resolved"
+     },
+     "scheme": "agentsmith-lead-key/2",
+     "lead_key": "20e9f28889f8b479914f03517dbdb00ef5c2e199a52f61b0e4d392ec973600a6",
+     "hypothesis_id": "b64c8b2c-2a64-4ddb-b08a-ec1d3b12eb35"
+    },
+    {
+     "facts": {
+      "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+      "line": 109,
+      "written": [
+       "m_numOwners",
+       "m_ownerIndex",
+       "m_owners",
+       "m_required"
+      ],
+      "pointer_source": "api_derived",
+      "mechanism_lines": [
+       109
+      ],
+      "resolved_against": {
+       "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+       "repository": "crytic/not-so-smart-contracts",
+       "model_sha256": "f9a4a22dde0bb9ae9bc9f602e0a1a488a82527b8af0c82d46548543c5823288c",
+       "manifest_sha256": "b0d4fb23c8487a77a609f1f60f1ef7da294ede37adcd8457b9b6a36575b838f4"
+      },
+      "ordinal_dependent": false,
+      "unresolved_reason": null
+     },
+     "anchor": {
+      "class": "anomaly/w1-guard-gap",
+      "contract": "WalletLibrary",
+      "function": "initMultiowned(address[],uint)",
+      "mechanism": [
+       "stmt:m_numOwners=_owners.length+1;@initMultiowned(address[],uint)#0"
+      ],
+      "repository": "crytic/not-so-smart-contracts",
+      "contract_scope": "",
+      "mechanism_status": "resolved"
+     },
+     "scheme": "agentsmith-lead-key/2",
+     "lead_key": "2d9a7345660b0a6dba2fdcbf20fda29323a62192b6745cea038c0de2352ca701",
+     "hypothesis_id": "d4a6413d-1c69-4d9e-a36b-5f75e0768c52"
+    },
+    {
+     "facts": {
+      "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+      "line": 211,
+      "written": [
+       "m_pending",
+       "m_pendingIndex"
+      ],
+      "pointer_source": "api_derived",
+      "mechanism_lines": [],
+      "resolved_against": {
+       "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+       "repository": "crytic/not-so-smart-contracts",
+       "model_sha256": "f9a4a22dde0bb9ae9bc9f602e0a1a488a82527b8af0c82d46548543c5823288c",
+       "manifest_sha256": "b0d4fb23c8487a77a609f1f60f1ef7da294ede37adcd8457b9b6a36575b838f4"
+      },
+      "ordinal_dependent": false,
+      "unresolved_reason": "the producer named a function, not a statement: no mechanism anchor is recorded for this lead"
+     },
+     "anchor": {
+      "class": "anomaly/w2-cowrite-gap",
+      "contract": "WalletLibrary",
+      "function": "resetSpentToday()",
+      "mechanism": [],
+      "repository": "crytic/not-so-smart-contracts",
+      "contract_scope": "",
+      "mechanism_status": "unresolved"
+     },
+     "scheme": "agentsmith-lead-key/2",
+     "lead_key": "350a9e3fcdec73053cd3b818ea422b67c40e44a4bedf44aca967b148c7b00f99",
+     "hypothesis_id": "2cac138b-85e0-48ff-b34d-a90dd3e0ac2f"
+    },
+    {
+     "facts": {
+      "file": "honeypots/KOTH/KOTH.sol",
+      "line": 29,
+      "written": [],
+      "pointer_source": "api_derived",
+      "mechanism_lines": [
+       29
+      ],
+      "resolved_against": {
+       "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+       "repository": "crytic/not-so-smart-contracts",
+       "model_sha256": "f9a4a22dde0bb9ae9bc9f602e0a1a488a82527b8af0c82d46548543c5823288c",
+       "manifest_sha256": "b0d4fb23c8487a77a609f1f60f1ef7da294ede37adcd8457b9b6a36575b838f4"
+      },
+      "ordinal_dependent": false,
+      "unresolved_reason": null
+     },
+     "anchor": {
+      "class": "anomaly/w5a-name-contradiction",
+      "contract": "CEOThrone",
+      "function": "withdraw()",
+      "mechanism": [
+       "call:transfer:msg.sender@withdraw()#0"
+      ],
+      "repository": "crytic/not-so-smart-contracts",
+      "contract_scope": "",
+      "mechanism_status": "resolved"
+     },
+     "scheme": "agentsmith-lead-key/2",
+     "lead_key": "351ebee0871df4cfaa4236842bcf246f079e96aad10c4d2b2ad4fdd945684707",
+     "hypothesis_id": "7a32737e-6edc-44ac-a04b-af2d6e2af2f7"
+    },
+    {
+     "facts": {
+      "file": "race_condition/RaceCondition.sol",
+      "line": 41,
+      "written": [
+       "price"
+      ],
+      "pointer_source": "api_derived",
+      "mechanism_lines": [
+       41
+      ],
+      "resolved_against": {
+       "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+       "repository": "crytic/not-so-smart-contracts",
+       "model_sha256": "f9a4a22dde0bb9ae9bc9f602e0a1a488a82527b8af0c82d46548543c5823288c",
+       "manifest_sha256": "b0d4fb23c8487a77a609f1f60f1ef7da294ede37adcd8457b9b6a36575b838f4"
+      },
+      "ordinal_dependent": false,
+      "unresolved_reason": null
+     },
+     "anchor": {
+      "class": "anomaly/w1-guard-gap",
+      "contract": "RaceCondition",
+      "function": "buy(uint)",
+      "mechanism": [
+       "stmt:price=new_price;@buy(uint)#0"
+      ],
+      "repository": "crytic/not-so-smart-contracts",
+      "contract_scope": "",
+      "mechanism_status": "resolved"
+     },
+     "scheme": "agentsmith-lead-key/2",
+     "lead_key": "3e270e4f6e26683a2ae64bf8e496e0249a339b418dbe1e28cb254ac4d1d5465b",
+     "hypothesis_id": "31ec70d6-4f20-429d-9e15-18be641427f7"
+    },
+    {
+     "facts": {
+      "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+      "line": 248,
+      "written": [
+       "m_pending",
+       "m_pendingIndex",
+       "m_spentToday",
+       "m_txs"
+      ],
+      "pointer_source": "api_derived",
+      "mechanism_lines": [
+       248
+      ],
+      "resolved_against": {
+       "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+       "repository": "crytic/not-so-smart-contracts",
+       "model_sha256": "f9a4a22dde0bb9ae9bc9f602e0a1a488a82527b8af0c82d46548543c5823288c",
+       "manifest_sha256": "b0d4fb23c8487a77a609f1f60f1ef7da294ede37adcd8457b9b6a36575b838f4"
+      },
+      "ordinal_dependent": false,
+      "unresolved_reason": null
+     },
+     "anchor": {
+      "class": "anomaly/w1-guard-gap",
+      "contract": "WalletLibrary",
+      "function": "execute(address,uint,bytes)",
+      "mechanism": [
+       "stmt:m_txs[o_hash].to=_to;@execute(address,uint,bytes)#0"
+      ],
+      "repository": "crytic/not-so-smart-contracts",
+      "contract_scope": "",
+      "mechanism_status": "resolved"
+     },
+     "scheme": "agentsmith-lead-key/2",
+     "lead_key": "4ac8898d1f50d19139a3f875de569c6d95b90ed3b7c33bc03bb0e6ff6a89d8fc",
+     "hypothesis_id": "d296290b-6666-4bd0-a313-7fb1f754cf2d"
+    },
+    {
+     "facts": {
+      "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+      "line": 231,
+      "written": [
+       "m_lastDay"
+      ],
+      "pointer_source": "api_derived",
+      "mechanism_lines": [],
+      "resolved_against": {
+       "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+       "repository": "crytic/not-so-smart-contracts",
+       "model_sha256": "f9a4a22dde0bb9ae9bc9f602e0a1a488a82527b8af0c82d46548543c5823288c",
+       "manifest_sha256": "b0d4fb23c8487a77a609f1f60f1ef7da294ede37adcd8457b9b6a36575b838f4"
+      },
+      "ordinal_dependent": false,
+      "unresolved_reason": "the producer named a function, not a statement: no mechanism anchor is recorded for this lead"
+     },
+     "anchor": {
+      "class": "anomaly/w2-cowrite-gap",
+      "contract": "WalletLibrary",
+      "function": "execute(address,uint,bytes)",
+      "mechanism": [],
+      "repository": "crytic/not-so-smart-contracts",
+      "contract_scope": "",
+      "mechanism_status": "unresolved"
+     },
+     "scheme": "agentsmith-lead-key/2",
+     "lead_key": "58c2a9f6f5c4acf809b8931e9768554aab105510b94745a8a5321d8f89a5e128",
+     "hypothesis_id": "4c2e06e4-8624-4e77-b8bc-87851a89a33f"
+    },
+    {
+     "facts": {
+      "file": "reentrancy/DAO_source_code/DAO.sol",
+      "line": 199,
+      "written": [],
+      "pointer_source": "api_derived",
+      "mechanism_lines": [
+       199
+      ],
+      "resolved_against": {
+       "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+       "repository": "crytic/not-so-smart-contracts",
+       "model_sha256": "f9a4a22dde0bb9ae9bc9f602e0a1a488a82527b8af0c82d46548543c5823288c",
+       "manifest_sha256": "b0d4fb23c8487a77a609f1f60f1ef7da294ede37adcd8457b9b6a36575b838f4"
+      },
+      "ordinal_dependent": false,
+      "unresolved_reason": null
+     },
+     "anchor": {
+      "class": "anomaly/w5a-name-contradiction",
+      "contract": "ManagedAccount",
+      "function": "payOut(address,uint)",
+      "mechanism": [
+       "call:low-level-call:_recipient@payOut(address,uint)#0"
+      ],
+      "repository": "crytic/not-so-smart-contracts",
+      "contract_scope": "",
+      "mechanism_status": "resolved"
+     },
+     "scheme": "agentsmith-lead-key/2",
+     "lead_key": "60d07ca8257b81c299a868e7b08548b614e4898794f5c8ff7357d3411682af67",
+     "hypothesis_id": "4f6ed528-387b-41c1-88d7-2d5adcc551f9"
+    },
+    {
+     "facts": {
+      "file": "unprotected_function/Unprotected.sol",
+      "line": 18,
+      "written": [],
+      "pointer_source": "api_derived",
+      "mechanism_lines": [],
+      "resolved_against": {
+       "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+       "repository": "crytic/not-so-smart-contracts",
+       "model_sha256": "f9a4a22dde0bb9ae9bc9f602e0a1a488a82527b8af0c82d46548543c5823288c",
+       "manifest_sha256": "b0d4fb23c8487a77a609f1f60f1ef7da294ede37adcd8457b9b6a36575b838f4"
+      },
+      "ordinal_dependent": false,
+      "unresolved_reason": "the producer named a function, not a statement: no mechanism anchor is recorded for this lead"
+     },
+     "anchor": {
+      "class": "anomaly/w5b-twin-divergence",
+      "contract": "Unprotected",
+      "function": "changeOwner(address)",
+      "mechanism": [],
+      "repository": "crytic/not-so-smart-contracts",
+      "contract_scope": "",
+      "mechanism_status": "unresolved"
+     },
+     "scheme": "agentsmith-lead-key/2",
+     "lead_key": "66b78d51df75d5f456c6ee4cf22e1b268460ed923bae08780bf14568bfb08e8a",
+     "hypothesis_id": "192e3a2f-33a4-408e-b1a0-47be58b6e301"
+    },
+    {
+     "facts": {
+      "file": "integer_overflow/integer_overflow_1.sol",
+      "line": 7,
+      "written": [
+       "sellerBalance"
+      ],
+      "pointer_source": "api_derived",
+      "mechanism_lines": [
+       7
+      ],
+      "resolved_against": {
+       "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+       "repository": "crytic/not-so-smart-contracts",
+       "model_sha256": "f9a4a22dde0bb9ae9bc9f602e0a1a488a82527b8af0c82d46548543c5823288c",
+       "manifest_sha256": "b0d4fb23c8487a77a609f1f60f1ef7da294ede37adcd8457b9b6a36575b838f4"
+      },
+      "ordinal_dependent": false,
+      "unresolved_reason": null
+     },
+     "anchor": {
+      "class": "anomaly/w3-bound-gap",
+      "contract": "Overflow",
+      "function": "add(uint)",
+      "mechanism": [
+       "stmt:sellerBalance+=value;@add(uint)#0"
+      ],
+      "repository": "crytic/not-so-smart-contracts",
+      "contract_scope": "",
+      "mechanism_status": "resolved"
+     },
+     "scheme": "agentsmith-lead-key/2",
+     "lead_key": "673e0343fc1c9940414ba724a51da798f4b9cdf39936a413d2f418bed3b3e705",
+     "hypothesis_id": "0cd94e7c-d6d7-484b-a595-4f586d786953"
+    },
+    {
+     "facts": {
+      "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+      "line": 141,
+      "written": [
+       "m_ownerIndex",
+       "m_owners"
+      ],
+      "pointer_source": "api_derived",
+      "mechanism_lines": [
+       141
+      ],
+      "resolved_against": {
+       "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+       "repository": "crytic/not-so-smart-contracts",
+       "model_sha256": "f9a4a22dde0bb9ae9bc9f602e0a1a488a82527b8af0c82d46548543c5823288c",
+       "manifest_sha256": "b0d4fb23c8487a77a609f1f60f1ef7da294ede37adcd8457b9b6a36575b838f4"
+      },
+      "ordinal_dependent": false,
+      "unresolved_reason": null
+     },
+     "anchor": {
+      "class": "anomaly/w2-cowrite-gap",
+      "contract": "WalletLibrary",
+      "function": "changeOwner(address,address)",
+      "mechanism": [
+       "stmt:m_owners[ownerIndex]=uint(_to);@changeOwner(address,address)#0"
+      ],
+      "repository": "crytic/not-so-smart-contracts",
+      "contract_scope": "",
+      "mechanism_status": "resolved"
+     },
+     "scheme": "agentsmith-lead-key/2",
+     "lead_key": "696bb43cb6bc86741b81d5aa4271a847a3e96a5c14a785d190297ccc45eada67",
+     "hypothesis_id": "a2107d0d-d0db-41e6-8d3c-28cb9d2c6b3e"
+    },
+    {
+     "facts": {
+      "file": "honeypots/Lottery/Lottery.sol",
+      "line": 38,
+      "written": [
+       "lastReseed",
+       "secretSeed"
+      ],
+      "pointer_source": "api_derived",
+      "mechanism_lines": [],
+      "resolved_against": {
+       "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+       "repository": "crytic/not-so-smart-contracts",
+       "model_sha256": "f9a4a22dde0bb9ae9bc9f602e0a1a488a82527b8af0c82d46548543c5823288c",
+       "manifest_sha256": "b0d4fb23c8487a77a609f1f60f1ef7da294ede37adcd8457b9b6a36575b838f4"
+      },
+      "ordinal_dependent": false,
+      "unresolved_reason": "the producer named a function, not a statement: no mechanism anchor is recorded for this lead"
+     },
+     "anchor": {
+      "class": "anomaly/w1-guard-gap",
+      "contract": "OpenAddressLottery",
+      "function": "participate()",
+      "mechanism": [],
+      "repository": "crytic/not-so-smart-contracts",
+      "contract_scope": "",
+      "mechanism_status": "unresolved"
+     },
+     "scheme": "agentsmith-lead-key/2",
+     "lead_key": "8de2f9947ec4893b836fb1bb46b10c91c1ad2ec023bf7746f34b00ac02391649",
+     "hypothesis_id": "2739e4e9-7506-4f5b-8631-85565f2674eb"
+    },
+    {
+     "facts": {
+      "file": "wrong_constructor_name/incorrect_constructor.sol",
+      "line": 23,
+      "written": [],
+      "pointer_source": "api_derived",
+      "mechanism_lines": [
+       23
+      ],
+      "resolved_against": {
+       "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+       "repository": "crytic/not-so-smart-contracts",
+       "model_sha256": "f9a4a22dde0bb9ae9bc9f602e0a1a488a82527b8af0c82d46548543c5823288c",
+       "manifest_sha256": "b0d4fb23c8487a77a609f1f60f1ef7da294ede37adcd8457b9b6a36575b838f4"
+      },
+      "ordinal_dependent": false,
+      "unresolved_reason": null
+     },
+     "anchor": {
+      "class": "anomaly/w5a-name-contradiction",
+      "contract": "Missing",
+      "function": "withdraw()",
+      "mechanism": [
+       "call:transfer:owner@withdraw()#0"
+      ],
+      "repository": "crytic/not-so-smart-contracts",
+      "contract_scope": "",
+      "mechanism_status": "resolved"
+     },
+     "scheme": "agentsmith-lead-key/2",
+     "lead_key": "9e2c55602b5a627d7afddef5b2f8d84078ba8532ef39b4b56e6d46fbde1ab4b8",
+     "hypothesis_id": "56c8282a-8e9d-4ec4-aada-f1da4579c687"
+    },
+    {
+     "facts": {
+      "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+      "line": 208,
+      "written": [
+       "m_dailyLimit"
+      ],
+      "pointer_source": "api_derived",
+      "mechanism_lines": [
+       208
+      ],
+      "resolved_against": {
+       "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+       "repository": "crytic/not-so-smart-contracts",
+       "model_sha256": "f9a4a22dde0bb9ae9bc9f602e0a1a488a82527b8af0c82d46548543c5823288c",
+       "manifest_sha256": "b0d4fb23c8487a77a609f1f60f1ef7da294ede37adcd8457b9b6a36575b838f4"
+      },
+      "ordinal_dependent": false,
+      "unresolved_reason": null
+     },
+     "anchor": {
+      "class": "anomaly/w2-cowrite-gap",
+      "contract": "WalletLibrary",
+      "function": "setDailyLimit(uint)",
+      "mechanism": [
+       "stmt:m_dailyLimit=_newLimit;@setDailyLimit(uint)#0"
+      ],
+      "repository": "crytic/not-so-smart-contracts",
+      "contract_scope": "",
+      "mechanism_status": "resolved"
+     },
+     "scheme": "agentsmith-lead-key/2",
+     "lead_key": "ac643f779f2ca39bc31c7b20d3770c559640c7d5db5efc83fb9d88ce32f5d2b3",
+     "hypothesis_id": "6db81712-62ca-499b-bfaf-046d6f69e46f"
+    },
+    {
+     "facts": {
+      "file": "wrong_constructor_name/Rubixi_source_code/Rubixi.sol",
+      "line": 17,
+      "written": [
+       "creator"
+      ],
+      "pointer_source": "api_derived",
+      "mechanism_lines": [
+       17
+      ],
+      "resolved_against": {
+       "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+       "repository": "crytic/not-so-smart-contracts",
+       "model_sha256": "f9a4a22dde0bb9ae9bc9f602e0a1a488a82527b8af0c82d46548543c5823288c",
+       "manifest_sha256": "b0d4fb23c8487a77a609f1f60f1ef7da294ede37adcd8457b9b6a36575b838f4"
+      },
+      "ordinal_dependent": false,
+      "unresolved_reason": null
+     },
+     "anchor": {
+      "class": "anomaly/w1-guard-gap",
+      "contract": "Rubixi",
+      "function": "DynamicPyramid()",
+      "mechanism": [
+       "stmt:creator=msg.sender;@DynamicPyramid()#0"
+      ],
+      "repository": "crytic/not-so-smart-contracts",
+      "contract_scope": "",
+      "mechanism_status": "resolved"
+     },
+     "scheme": "agentsmith-lead-key/2",
+     "lead_key": "b362f69c5ca4553e717b5d34ffef379dbfa29fa915e2559d0bd1f8d6f736b9ce",
+     "hypothesis_id": "ce72b51a-e910-42a4-8e3b-7d815b73e17c"
+    },
+    {
+     "facts": {
+      "file": "integer_overflow/integer_overflow_1.sol",
+      "line": 6,
+      "written": [],
+      "pointer_source": "api_derived",
+      "mechanism_lines": [],
+      "resolved_against": {
+       "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+       "repository": "crytic/not-so-smart-contracts",
+       "model_sha256": "f9a4a22dde0bb9ae9bc9f602e0a1a488a82527b8af0c82d46548543c5823288c",
+       "manifest_sha256": "b0d4fb23c8487a77a609f1f60f1ef7da294ede37adcd8457b9b6a36575b838f4"
+      },
+      "ordinal_dependent": false,
+      "unresolved_reason": "the producer named a function, not a statement: no mechanism anchor is recorded for this lead"
+     },
+     "anchor": {
+      "class": "anomaly/w5b-twin-divergence",
+      "contract": "Overflow",
+      "function": "add(uint)",
+      "mechanism": [],
+      "repository": "crytic/not-so-smart-contracts",
+      "contract_scope": "",
+      "mechanism_status": "unresolved"
+     },
+     "scheme": "agentsmith-lead-key/2",
+     "lead_key": "b6a9d76720f0551e59258d42b27deda4383bc5e077b49cc9d9f6350d1f741e9b",
+     "hypothesis_id": "3218e3f6-93be-4a8f-b8f7-74bf780c84bd"
+    },
+    {
+     "facts": {
+      "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+      "line": 223,
+      "written": [
+       "m_pending",
+       "m_pendingIndex"
+      ],
+      "pointer_source": "api_derived",
+      "mechanism_lines": [],
+      "resolved_against": {
+       "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+       "repository": "crytic/not-so-smart-contracts",
+       "model_sha256": "f9a4a22dde0bb9ae9bc9f602e0a1a488a82527b8af0c82d46548543c5823288c",
+       "manifest_sha256": "b0d4fb23c8487a77a609f1f60f1ef7da294ede37adcd8457b9b6a36575b838f4"
+      },
+      "ordinal_dependent": false,
+      "unresolved_reason": "the producer named a function, not a statement: no mechanism anchor is recorded for this lead"
+     },
+     "anchor": {
+      "class": "anomaly/w2-cowrite-gap",
+      "contract": "WalletLibrary",
+      "function": "kill(address)",
+      "mechanism": [],
+      "repository": "crytic/not-so-smart-contracts",
+      "contract_scope": "",
+      "mechanism_status": "unresolved"
+     },
+     "scheme": "agentsmith-lead-key/2",
+     "lead_key": "c2d4dc276f361dd73ee4d6d2593297fac286bb63c86a8cea03777fa069575011",
+     "hypothesis_id": "052cbec5-06b3-44b6-86d2-066a3f160588"
+    },
+    {
+     "facts": {
+      "file": "reentrancy/Reentrancy.sol",
+      "line": 14,
+      "written": [],
+      "pointer_source": "api_derived",
+      "mechanism_lines": [],
+      "resolved_against": {
+       "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+       "repository": "crytic/not-so-smart-contracts",
+       "model_sha256": "f9a4a22dde0bb9ae9bc9f602e0a1a488a82527b8af0c82d46548543c5823288c",
+       "manifest_sha256": "b0d4fb23c8487a77a609f1f60f1ef7da294ede37adcd8457b9b6a36575b838f4"
+      },
+      "ordinal_dependent": false,
+      "unresolved_reason": "the producer named a function, not a statement: no mechanism anchor is recorded for this lead"
+     },
+     "anchor": {
+      "class": "anomaly/w5b-twin-divergence",
+      "contract": "Reentrance",
+      "function": "withdrawBalance()",
+      "mechanism": [],
+      "repository": "crytic/not-so-smart-contracts",
+      "contract_scope": "",
+      "mechanism_status": "unresolved"
+     },
+     "scheme": "agentsmith-lead-key/2",
+     "lead_key": "c513be967bdb7515b1f4897248db04b50ca158694b162cebe573bdc6de233ca3",
+     "hypothesis_id": "a90c1783-ba10-40e5-b783-dd62d8160bf3"
+    },
+    {
+     "facts": {
+      "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+      "line": 175,
+      "written": [
+       "m_required"
+      ],
+      "pointer_source": "api_derived",
+      "mechanism_lines": [
+       175
+      ],
+      "resolved_against": {
+       "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+       "repository": "crytic/not-so-smart-contracts",
+       "model_sha256": "f9a4a22dde0bb9ae9bc9f602e0a1a488a82527b8af0c82d46548543c5823288c",
+       "manifest_sha256": "b0d4fb23c8487a77a609f1f60f1ef7da294ede37adcd8457b9b6a36575b838f4"
+      },
+      "ordinal_dependent": false,
+      "unresolved_reason": null
+     },
+     "anchor": {
+      "class": "anomaly/w2-cowrite-gap",
+      "contract": "WalletLibrary",
+      "function": "changeRequirement(uint)",
+      "mechanism": [
+       "stmt:m_required=_newRequired;@changeRequirement(uint)#0"
+      ],
+      "repository": "crytic/not-so-smart-contracts",
+      "contract_scope": "",
+      "mechanism_status": "resolved"
+     },
+     "scheme": "agentsmith-lead-key/2",
+     "lead_key": "d1f0fa9313790e05098f366a3090fc11f5966d423b6699ef22a27b06aadcdf5b",
+     "hypothesis_id": "92c26f80-06fd-47fd-9b1d-ec147991b8e9"
+    },
+    {
+     "facts": {
+      "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+      "line": 175,
+      "written": [
+       "m_required"
+      ],
+      "pointer_source": "api_derived",
+      "mechanism_lines": [
+       175
+      ],
+      "resolved_against": {
+       "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+       "repository": "crytic/not-so-smart-contracts",
+       "model_sha256": "f9a4a22dde0bb9ae9bc9f602e0a1a488a82527b8af0c82d46548543c5823288c",
+       "manifest_sha256": "b0d4fb23c8487a77a609f1f60f1ef7da294ede37adcd8457b9b6a36575b838f4"
+      },
+      "ordinal_dependent": false,
+      "unresolved_reason": null
+     },
+     "anchor": {
+      "class": "anomaly/w2-cowrite-gap",
+      "contract": "WalletLibrary",
+      "function": "changeRequirement(uint)",
+      "mechanism": [
+       "stmt:m_required=_newRequired;@changeRequirement(uint)#0"
+      ],
+      "repository": "crytic/not-so-smart-contracts",
+      "contract_scope": "",
+      "mechanism_status": "resolved"
+     },
+     "scheme": "agentsmith-lead-key/2",
+     "lead_key": "d1f0fa9313790e05098f366a3090fc11f5966d423b6699ef22a27b06aadcdf5b",
+     "hypothesis_id": "af0dcd53-dda0-4599-b5f2-fd4622d18da5"
+    },
+    {
+     "facts": {
+      "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+      "line": 175,
+      "written": [
+       "m_required"
+      ],
+      "pointer_source": "api_derived",
+      "mechanism_lines": [
+       175
+      ],
+      "resolved_against": {
+       "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+       "repository": "crytic/not-so-smart-contracts",
+       "model_sha256": "f9a4a22dde0bb9ae9bc9f602e0a1a488a82527b8af0c82d46548543c5823288c",
+       "manifest_sha256": "b0d4fb23c8487a77a609f1f60f1ef7da294ede37adcd8457b9b6a36575b838f4"
+      },
+      "ordinal_dependent": false,
+      "unresolved_reason": null
+     },
+     "anchor": {
+      "class": "anomaly/w2-cowrite-gap",
+      "contract": "WalletLibrary",
+      "function": "changeRequirement(uint)",
+      "mechanism": [
+       "stmt:m_required=_newRequired;@changeRequirement(uint)#0"
+      ],
+      "repository": "crytic/not-so-smart-contracts",
+      "contract_scope": "",
+      "mechanism_status": "resolved"
+     },
+     "scheme": "agentsmith-lead-key/2",
+     "lead_key": "d1f0fa9313790e05098f366a3090fc11f5966d423b6699ef22a27b06aadcdf5b",
+     "hypothesis_id": "fac3ec1a-3872-4a73-a88f-fee135874e27"
+    },
+    {
+     "facts": {
+      "file": "honeypots/Multiplicator/Multiplicator.sol",
+      "line": 14,
+      "written": [],
+      "pointer_source": "api_derived",
+      "mechanism_lines": [
+       14
+      ],
+      "resolved_against": {
+       "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+       "repository": "crytic/not-so-smart-contracts",
+       "model_sha256": "f9a4a22dde0bb9ae9bc9f602e0a1a488a82527b8af0c82d46548543c5823288c",
+       "manifest_sha256": "b0d4fb23c8487a77a609f1f60f1ef7da294ede37adcd8457b9b6a36575b838f4"
+      },
+      "ordinal_dependent": false,
+      "unresolved_reason": null
+     },
+     "anchor": {
+      "class": "anomaly/w5a-name-contradiction",
+      "contract": "Multiplicator",
+      "function": "withdraw()",
+      "mechanism": [
+       "call:transfer:Owner@withdraw()#0"
+      ],
+      "repository": "crytic/not-so-smart-contracts",
+      "contract_scope": "",
+      "mechanism_status": "resolved"
+     },
+     "scheme": "agentsmith-lead-key/2",
+     "lead_key": "d426c2f43e8adcc46509eab432be9856dde8d2d58b826c9df515dc2c7a7c75f3",
+     "hypothesis_id": "a3194dbd-547b-4ee6-b5ad-db926a7b62af"
+    },
+    {
+     "facts": {
+      "file": "denial_of_service/auction.sol",
+      "line": 51,
+      "written": [],
+      "pointer_source": "api_derived",
+      "mechanism_lines": [
+       51
+      ],
+      "resolved_against": {
+       "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+       "repository": "crytic/not-so-smart-contracts",
+       "model_sha256": "f9a4a22dde0bb9ae9bc9f602e0a1a488a82527b8af0c82d46548543c5823288c",
+       "manifest_sha256": "b0d4fb23c8487a77a609f1f60f1ef7da294ede37adcd8457b9b6a36575b838f4"
+      },
+      "ordinal_dependent": false,
+      "unresolved_reason": null
+     },
+     "anchor": {
+      "class": "anomaly/w4-return-outlier",
+      "contract": "SecureAuction",
+      "function": "withdraw()",
+      "mechanism": [
+       "call:send:msg.sender@withdraw()#0"
+      ],
+      "repository": "crytic/not-so-smart-contracts",
+      "contract_scope": "",
+      "mechanism_status": "resolved"
+     },
+     "scheme": "agentsmith-lead-key/2",
+     "lead_key": "e28f920596d35d034247dff05c2b2d6f5ab31482ddc2f27960473be42cd6b072",
+     "hypothesis_id": "83b9e575-0629-489e-9886-3b97dddd9443"
+    },
+    {
+     "facts": {
+      "file": "reentrancy/DAO_source_code/DAO.sol",
+      "line": 302,
+      "written": [],
+      "pointer_source": "api_derived",
+      "mechanism_lines": [
+       302
+      ],
+      "resolved_against": {
+       "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+       "repository": "crytic/not-so-smart-contracts",
+       "model_sha256": "f9a4a22dde0bb9ae9bc9f602e0a1a488a82527b8af0c82d46548543c5823288c",
+       "manifest_sha256": "b0d4fb23c8487a77a609f1f60f1ef7da294ede37adcd8457b9b6a36575b838f4"
+      },
+      "ordinal_dependent": false,
+      "unresolved_reason": null
+     },
+     "anchor": {
+      "class": "anomaly/w4-return-outlier",
+      "contract": "TokenCreation",
+      "function": "createTokenProxy(address)",
+      "mechanism": [
+       "call:external:extraBalance@createTokenProxy(address)#0"
+      ],
+      "repository": "crytic/not-so-smart-contracts",
+      "contract_scope": "",
+      "mechanism_status": "resolved"
+     },
+     "scheme": "agentsmith-lead-key/2",
+     "lead_key": "e49586fb34a9ecb813b50b419354bc3bd641d3f25831fd66654841fe8434c3f7",
+     "hypothesis_id": "5d2d5eac-903a-40b1-8794-4ca8dd1514a0"
+    },
+    {
+     "facts": {
+      "file": "honeypots/VarLoop/VarLoop.sol",
+      "line": 12,
+      "written": [],
+      "pointer_source": "api_derived",
+      "mechanism_lines": [
+       12
+      ],
+      "resolved_against": {
+       "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+       "repository": "crytic/not-so-smart-contracts",
+       "model_sha256": "f9a4a22dde0bb9ae9bc9f602e0a1a488a82527b8af0c82d46548543c5823288c",
+       "manifest_sha256": "b0d4fb23c8487a77a609f1f60f1ef7da294ede37adcd8457b9b6a36575b838f4"
+      },
+      "ordinal_dependent": false,
+      "unresolved_reason": null
+     },
+     "anchor": {
+      "class": "anomaly/w5a-name-contradiction",
+      "contract": "Test1",
+      "function": "withdraw()",
+      "mechanism": [
+       "call:transfer:owner@withdraw()#0"
+      ],
+      "repository": "crytic/not-so-smart-contracts",
+      "contract_scope": "",
+      "mechanism_status": "resolved"
+     },
+     "scheme": "agentsmith-lead-key/2",
+     "lead_key": "e4e37e4428ad5fe11b50a3c6bf66bb3f8c8d1a604b22798a7f3bb5ebfec618ac",
+     "hypothesis_id": "43178849-b56e-4905-b3df-1825c0ef55c4"
+    },
+    {
+     "facts": {
+      "file": "denial_of_service/list_dos.sol",
+      "line": 9,
+      "written": [],
+      "pointer_source": "api_derived",
+      "mechanism_lines": [
+       9
+      ],
+      "resolved_against": {
+       "commit_sha": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+       "repository": "crytic/not-so-smart-contracts",
+       "model_sha256": "f9a4a22dde0bb9ae9bc9f602e0a1a488a82527b8af0c82d46548543c5823288c",
+       "manifest_sha256": "b0d4fb23c8487a77a609f1f60f1ef7da294ede37adcd8457b9b6a36575b838f4"
+      },
+      "ordinal_dependent": false,
+      "unresolved_reason": null
+     },
+     "anchor": {
+      "class": "anomaly/w5a-name-contradiction",
+      "contract": "CrowdFundBad",
+      "function": "refundDos()",
+      "mechanism": [
+       "call:transfer:refundAddresses[i]@refundDos()#0"
+      ],
+      "repository": "crytic/not-so-smart-contracts",
+      "contract_scope": "",
+      "mechanism_status": "resolved"
+     },
+     "scheme": "agentsmith-lead-key/2",
+     "lead_key": "fbbd6b050e30af355401bda875e50e4b7f9c29e070a60595d4123fcaedc93945",
+     "hypothesis_id": "8f4b19cd-e0a3-4ff3-bd49-c74a14c0c245"
+    }
+   ],
+   "questions": [
+    {
+     "span_id": "4bf7df85-54bf-42dd-ab53-a4467cf85995",
+     "lead_key": "e28f920596d35d034247dff05c2b2d6f5ab31482ddc2f27960473be42cd6b072",
+     "question": {
+      "id": "b696960e41a93492",
+      "file": "denial_of_service/auction.sol",
+      "line": 51,
+      "rule": "W4",
+      "class": "anomaly/w4-return-outlier",
+      "written": [],
+      "contract": "SecureAuction",
+      "evidence": [
+       {
+        "file": "denial_of_service/auction.sol",
+        "line_end": 51,
+        "line_start": 51
+       },
+       {
+        "file": "denial_of_service/auction.sol",
+        "line_end": 16,
+        "line_start": 16
+       }
+      ],
+      "function": "withdraw",
+      "question": "Why does SecureAuction.withdraw() ignore the result of msg.sender.send(refund) (denial_of_service/auction.sol:51), when 1 of 1 other send site(s) in the same file check it (DosAuction.bid() at denial_of_service/auction.sol:16)?",
+      "strength": "low",
+      "epistemic": "derived",
+      "differs_in": "ignored-send:51",
+      "function_id": "SecureAuction.withdraw()",
+      "challenge_as": "unchecked-call",
+      "comparison_set": [
+       {
+        "has": "checked",
+        "file": "denial_of_service/auction.sol",
+        "line": 16,
+        "function": "DosAuction.bid()"
+       }
+      ],
+      "mechanism_lines": [
+       51
+      ],
+      "comparison_scope": "file"
+     },
+     "hypothesis_id": "83b9e575-0629-489e-9886-3b97dddd9443",
+     "investigation": {
+      "merged": false,
+      "relation": "same_statement",
+      "same_function": [],
+      "same_statement": [
+       {
+        "class": "unchecked-call",
+        "generator": "solidity-structural-specialists",
+        "hypothesis_id": "5110d83d-b16d-45e7-b504-83ec0742c00e"
+       },
+       {
+        "class": "unchecked-call",
+        "generator": "slither",
+        "hypothesis_id": "65096218-e39f-4bb3-8938-eeef169cf3fa"
+       }
+      ]
+     }
+    },
+    {
+     "span_id": "80bfdad0-aded-499e-9c1c-48a5b2fb4550",
+     "lead_key": "fbbd6b050e30af355401bda875e50e4b7f9c29e070a60595d4123fcaedc93945",
+     "question": {
+      "id": "bf813afbb6acbfa2",
+      "file": "denial_of_service/list_dos.sol",
+      "line": 9,
+      "rule": "W5a",
+      "class": "anomaly/w5a-name-contradiction",
+      "written": [],
+      "contract": "CrowdFundBad",
+      "evidence": [
+       {
+        "file": "denial_of_service/list_dos.sol",
+        "line_end": 11,
+        "line_start": 7
+       },
+       {
+        "file": "denial_of_service/list_dos.sol",
+        "line_end": 9,
+        "line_start": 9
+       }
+      ],
+      "function": "refundDos",
+      "question": "Why does CrowdFundBad.refundDos() (denial_of_service/list_dos.sol:7), named like a payout, transfer value (transfer at denial_of_service/list_dos.sol:9) without recording any state change (no balance decreased, no claim marked)?",
+      "strength": "medium",
+      "epistemic": "derived",
+      "differs_in": "payout-without-state-change",
+      "function_id": "CrowdFundBad.refundDos()",
+      "challenge_as": null,
+      "comparison_set": [],
+      "mechanism_lines": [
+       9
+      ],
+      "comparison_scope": "contract"
+     },
+     "hypothesis_id": "8f4b19cd-e0a3-4ff3-bd49-c74a14c0c245",
+     "investigation": {
+      "merged": false,
+      "relation": "none",
+      "same_function": [],
+      "same_statement": []
+     }
+    },
+    {
+     "span_id": "268bd70c-9375-4652-ad12-486eebfae224",
+     "lead_key": "351ebee0871df4cfaa4236842bcf246f079e96aad10c4d2b2ad4fdd945684707",
+     "question": {
+      "id": "0c54740592d2c2b5",
+      "file": "honeypots/KOTH/KOTH.sol",
+      "line": 29,
+      "rule": "W5a",
+      "class": "anomaly/w5a-name-contradiction",
+      "written": [],
+      "contract": "CEOThrone",
+      "evidence": [
+       {
+        "file": "honeypots/KOTH/KOTH.sol",
+        "line_end": 30,
+        "line_start": 27
+       },
+       {
+        "file": "honeypots/KOTH/KOTH.sol",
+        "line_end": 29,
+        "line_start": 29
+       }
+      ],
+      "function": "withdraw",
+      "question": "Why does CEOThrone.withdraw() (honeypots/KOTH/KOTH.sol:27), named like a payout, transfer value (transfer at honeypots/KOTH/KOTH.sol:29) without recording any state change (no balance decreased, no claim marked)?",
+      "strength": "medium",
+      "epistemic": "derived",
+      "differs_in": "payout-without-state-change",
+      "function_id": "CEOThrone.withdraw()",
+      "challenge_as": null,
+      "comparison_set": [],
+      "mechanism_lines": [
+       29
+      ],
+      "comparison_scope": "contract"
+     },
+     "hypothesis_id": "7a32737e-6edc-44ac-a04b-af2d6e2af2f7",
+     "investigation": {
+      "merged": false,
+      "relation": "none",
+      "same_function": [],
+      "same_statement": []
+     }
+    },
+    {
+     "span_id": "51553f3a-8b7a-40bc-8c48-2b6dd76fbf5a",
+     "lead_key": "8de2f9947ec4893b836fb1bb46b10c91c1ad2ec023bf7746f34b00ac02391649",
+     "question": {
+      "id": "a84833431e28511c",
+      "file": "honeypots/Lottery/Lottery.sol",
+      "line": 38,
+      "rule": "W1",
+      "class": "anomaly/w1-guard-gap",
+      "written": [
+       "lastReseed",
+       "secretSeed"
+      ],
+      "contract": "OpenAddressLottery",
+      "evidence": [
+       {
+        "file": "honeypots/Lottery/Lottery.sol",
+        "line_end": 57,
+        "line_start": 38
+       },
+       {
+        "file": "honeypots/Lottery/Lottery.sol",
+        "line_end": 80,
+        "line_start": 80
+       }
+      ],
+      "function": "participate",
+      "question": "Why does OpenAddressLottery.participate() (honeypots/Lottery/Lottery.sol:38) lack a caller restriction (a modifier or a check on msg.sender), when 1 of 1 comparable function(s) in OpenAddressLottery have it (OpenAddressLottery.forceReseed()), writing the same state (lastReseed, secretSeed)?",
+      "strength": "medium",
+      "epistemic": "derived",
+      "differs_in": "missing:caller-restricted",
+      "function_id": "OpenAddressLottery.participate()",
+      "challenge_as": "access-control",
+      "comparison_set": [
+       {
+        "has": "caller-restricted",
+        "file": "honeypots/Lottery/Lottery.sol",
+        "line": 80,
+        "function": "OpenAddressLottery.forceReseed()"
+       }
+      ],
+      "mechanism_lines": [],
+      "comparison_scope": "contract"
+     },
+     "hypothesis_id": "2739e4e9-7506-4f5b-8631-85565f2674eb",
+     "investigation": {
+      "merged": false,
+      "relation": "none",
+      "same_function": [],
+      "same_statement": []
+     }
+    },
+    {
+     "span_id": "4c1339e6-e31c-42b4-be2d-4bcc62c2fffd",
+     "lead_key": "d426c2f43e8adcc46509eab432be9856dde8d2d58b826c9df515dc2c7a7c75f3",
+     "question": {
+      "id": "4806a6220284fd4a",
+      "file": "honeypots/Multiplicator/Multiplicator.sol",
+      "line": 14,
+      "rule": "W5a",
+      "class": "anomaly/w5a-name-contradiction",
+      "written": [],
+      "contract": "Multiplicator",
+      "evidence": [
+       {
+        "file": "honeypots/Multiplicator/Multiplicator.sol",
+        "line_end": 15,
+        "line_start": 9
+       },
+       {
+        "file": "honeypots/Multiplicator/Multiplicator.sol",
+        "line_end": 14,
+        "line_start": 14
+       }
+      ],
+      "function": "withdraw",
+      "question": "Why does Multiplicator.withdraw() (honeypots/Multiplicator/Multiplicator.sol:9), named like a payout, transfer value (transfer at honeypots/Multiplicator/Multiplicator.sol:14) without recording any state change (no balance decreased, no claim marked)?",
+      "strength": "medium",
+      "epistemic": "derived",
+      "differs_in": "payout-without-state-change",
+      "function_id": "Multiplicator.withdraw()",
+      "challenge_as": null,
+      "comparison_set": [],
+      "mechanism_lines": [
+       14
+      ],
+      "comparison_scope": "contract"
+     },
+     "hypothesis_id": "a3194dbd-547b-4ee6-b5ad-db926a7b62af",
+     "investigation": {
+      "merged": false,
+      "relation": "none",
+      "same_function": [],
+      "same_statement": []
+     }
+    },
+    {
+     "span_id": "88e597a8-9dc8-475c-be0a-d8073dd0ee3c",
+     "lead_key": "e4e37e4428ad5fe11b50a3c6bf66bb3f8c8d1a604b22798a7f3bb5ebfec618ac",
+     "question": {
+      "id": "afaed5d99c4a8f39",
+      "file": "honeypots/VarLoop/VarLoop.sol",
+      "line": 12,
+      "rule": "W5a",
+      "class": "anomaly/w5a-name-contradiction",
+      "written": [],
+      "contract": "Test1",
+      "evidence": [
+       {
+        "file": "honeypots/VarLoop/VarLoop.sol",
+        "line_end": 13,
+        "line_start": 7
+       },
+       {
+        "file": "honeypots/VarLoop/VarLoop.sol",
+        "line_end": 12,
+        "line_start": 12
+       }
+      ],
+      "function": "withdraw",
+      "question": "Why does Test1.withdraw() (honeypots/VarLoop/VarLoop.sol:7), named like a payout, transfer value (transfer at honeypots/VarLoop/VarLoop.sol:12) without recording any state change (no balance decreased, no claim marked)?",
+      "strength": "medium",
+      "epistemic": "derived",
+      "differs_in": "payout-without-state-change",
+      "function_id": "Test1.withdraw()",
+      "challenge_as": null,
+      "comparison_set": [],
+      "mechanism_lines": [
+       12
+      ],
+      "comparison_scope": "contract"
+     },
+     "hypothesis_id": "43178849-b56e-4905-b3df-1825c0ef55c4",
+     "investigation": {
+      "merged": false,
+      "relation": "none",
+      "same_function": [],
+      "same_statement": []
+     }
+    },
+    {
+     "span_id": "960e37d4-aa5f-440e-96f2-74edde8e392a",
+     "lead_key": "b6a9d76720f0551e59258d42b27deda4383bc5e077b49cc9d9f6350d1f741e9b",
+     "question": {
+      "id": "46c160c90842b92f",
+      "file": "integer_overflow/integer_overflow_1.sol",
+      "line": 6,
+      "rule": "W5b",
+      "class": "anomaly/w5b-twin-divergence",
+      "written": [],
+      "contract": "Overflow",
+      "evidence": [
+       {
+        "file": "integer_overflow/integer_overflow_1.sol",
+        "line_end": 11,
+        "line_start": 6
+       },
+       {
+        "file": "integer_overflow/integer_overflow_1.sol",
+        "line_end": 16,
+        "line_start": 13
+       }
+      ],
+      "function": "add",
+      "question": "Why does Overflow.add(uint) (integer_overflow/integer_overflow_1.sol:6) differ from its named twin Overflow.safe_add(uint) (integer_overflow/integer_overflow_1.sol:13) in bound: the twin has sellerBalance, this one does not?",
+      "strength": "medium",
+      "epistemic": "derived",
+      "differs_in": "twin:safe_add:bound",
+      "function_id": "Overflow.add(uint)",
+      "challenge_as": "integer-overflow",
+      "comparison_set": [
+       {
+        "has": "sellerBalance",
+        "file": "integer_overflow/integer_overflow_1.sol",
+        "line": 13,
+        "function": "Overflow.safe_add(uint)"
+       }
+      ],
+      "mechanism_lines": [],
+      "comparison_scope": "twin"
+     },
+     "hypothesis_id": "3218e3f6-93be-4a8f-b8f7-74bf780c84bd",
+     "investigation": {
+      "merged": false,
+      "relation": "none",
+      "same_function": [],
+      "same_statement": []
+     }
+    },
+    {
+     "span_id": "61563396-d074-456f-ac50-d65ff0d57ace",
+     "lead_key": "673e0343fc1c9940414ba724a51da798f4b9cdf39936a413d2f418bed3b3e705",
+     "question": {
+      "id": "8004faaf86caca4b",
+      "file": "integer_overflow/integer_overflow_1.sol",
+      "line": 7,
+      "rule": "W3",
+      "class": "anomaly/w3-bound-gap",
+      "written": [
+       "sellerBalance"
+      ],
+      "contract": "Overflow",
+      "evidence": [
+       {
+        "file": "integer_overflow/integer_overflow_1.sol",
+        "line_end": 7,
+        "line_start": 7
+       },
+       {
+        "file": "integer_overflow/integer_overflow_1.sol",
+        "line_end": 15,
+        "line_start": 15
+       }
+      ],
+      "function": "add",
+      "question": "Why is the add on sellerBalance in Overflow.add(uint) (integer_overflow/integer_overflow_1.sol:7: sellerBalance += value) unbounded, when 1 other add site(s) on sellerBalance are checked or bounded (Overflow.safe_add(uint) at integer_overflow/integer_overflow_1.sol:15, guarded)?",
+      "strength": "medium",
+      "epistemic": "derived",
+      "differs_in": "unbounded:sellerBalance:add:7",
+      "function_id": "Overflow.add(uint)",
+      "challenge_as": "integer-overflow",
+      "comparison_set": [
+       {
+        "has": "guard",
+        "file": "integer_overflow/integer_overflow_1.sol",
+        "line": 15,
+        "function": "Overflow.safe_add(uint)"
+       }
+      ],
+      "mechanism_lines": [
+       7
+      ],
+      "comparison_scope": "contract"
+     },
+     "hypothesis_id": "0cd94e7c-d6d7-484b-a595-4f586d786953",
+     "investigation": {
+      "merged": false,
+      "relation": "none",
+      "same_function": [],
+      "same_statement": []
+     }
+    },
+    {
+     "span_id": "c4961d50-25c1-46c1-9233-0226fcaa17f0",
+     "lead_key": "3e270e4f6e26683a2ae64bf8e496e0249a339b418dbe1e28cb254ac4d1d5465b",
+     "question": {
+      "id": "2ad9b58f787c02bd",
+      "file": "race_condition/RaceCondition.sol",
+      "line": 41,
+      "rule": "W1",
+      "class": "anomaly/w1-guard-gap",
+      "written": [
+       "price"
+      ],
+      "contract": "RaceCondition",
+      "evidence": [
+       {
+        "file": "race_condition/RaceCondition.sol",
+        "line_end": 43,
+        "line_start": 32
+       },
+       {
+        "file": "race_condition/RaceCondition.sol",
+        "line_end": 45,
+        "line_start": 45
+       }
+      ],
+      "function": "buy",
+      "question": "Why does RaceCondition.buy(uint) (race_condition/RaceCondition.sol:32) lack a caller restriction (a modifier or a check on msg.sender), when 1 of 1 comparable function(s) in RaceCondition have it (RaceCondition.changePrice(uint)), writing the same state (price)?",
+      "strength": "medium",
+      "epistemic": "derived",
+      "differs_in": "missing:caller-restricted",
+      "function_id": "RaceCondition.buy(uint)",
+      "challenge_as": "access-control",
+      "comparison_set": [
+       {
+        "has": "caller-restricted",
+        "file": "race_condition/RaceCondition.sol",
+        "line": 45,
+        "function": "RaceCondition.changePrice(uint)"
+       }
+      ],
+      "mechanism_lines": [
+       41
+      ],
+      "comparison_scope": "contract"
+     },
+     "hypothesis_id": "31ec70d6-4f20-429d-9e15-18be641427f7",
+     "investigation": {
+      "merged": false,
+      "relation": "same_function",
+      "same_function": [
+       {
+        "class": "access-control",
+        "generator": "solidity-structural-specialists",
+        "hypothesis_id": "f2cee00a-baac-4dbc-8580-d20bef598ef3"
+       },
+       {
+        "class": "unchecked-call",
+        "generator": "slither",
+        "hypothesis_id": "6a6531fa-dc72-4825-8a94-9cd4e2c66dcf"
+       },
+       {
+        "class": "locked-ether",
+        "generator": "slither",
+        "hypothesis_id": "51630331-f879-441e-ad18-043afe911b5f"
+       },
+       {
+        "class": "reentrancy",
+        "generator": "slither",
+        "hypothesis_id": "b62dfbbd-fcf9-4242-ac10-9373d67066f0"
+       }
+      ],
+      "same_statement": []
+     }
+    },
+    {
+     "span_id": "48e10d30-6f89-452a-9f08-e5a0d4e5bab5",
+     "lead_key": "60d07ca8257b81c299a868e7b08548b614e4898794f5c8ff7357d3411682af67",
+     "question": {
+      "id": "0b3420c66af0c2fe",
+      "file": "reentrancy/DAO_source_code/DAO.sol",
+      "line": 199,
+      "rule": "W5a",
+      "class": "anomaly/w5a-name-contradiction",
+      "written": [],
+      "contract": "ManagedAccount",
+      "evidence": [
+       {
+        "file": "reentrancy/DAO_source_code/DAO.sol",
+        "line_end": 205,
+        "line_start": 196
+       },
+       {
+        "file": "reentrancy/DAO_source_code/DAO.sol",
+        "line_end": 199,
+        "line_start": 199
+       }
+      ],
+      "function": "payOut",
+      "question": "Why does ManagedAccount.payOut(address,uint) (reentrancy/DAO_source_code/DAO.sol:196), named like a payout, transfer value (low-level-call at reentrancy/DAO_source_code/DAO.sol:199) without recording any state change (no balance decreased, no claim marked)?",
+      "strength": "medium",
+      "epistemic": "derived",
+      "differs_in": "payout-without-state-change",
+      "function_id": "ManagedAccount.payOut(address,uint)",
+      "challenge_as": null,
+      "comparison_set": [],
+      "mechanism_lines": [
+       199
+      ],
+      "comparison_scope": "contract"
+     },
+     "hypothesis_id": "4f6ed528-387b-41c1-88d7-2d5adcc551f9",
+     "investigation": {
+      "merged": false,
+      "relation": "none",
+      "same_function": [],
+      "same_statement": []
+     }
+    },
+    {
+     "span_id": "2ccb51b1-db25-4ae7-b935-18702e98796f",
+     "lead_key": "e49586fb34a9ecb813b50b419354bc3bd641d3f25831fd66654841fe8434c3f7",
+     "question": {
+      "id": "e311b8f8b7d62193",
+      "file": "reentrancy/DAO_source_code/DAO.sol",
+      "line": 302,
+      "rule": "W4",
+      "class": "anomaly/w4-return-outlier",
+      "written": [],
+      "contract": "TokenCreation",
+      "evidence": [
+       {
+        "file": "reentrancy/DAO_source_code/DAO.sol",
+        "line_end": 302,
+        "line_start": 302
+       },
+       {
+        "file": "reentrancy/DAO_source_code/DAO.sol",
+        "line_end": 323,
+        "line_start": 323
+       }
+      ],
+      "function": "createTokenProxy",
+      "question": "Why does TokenCreation.createTokenProxy(address) ignore the result of extraBalance.call() (reentrancy/DAO_source_code/DAO.sol:302), when 1 of 1 other call site(s) in the same contract check it (TokenCreation.refund() at reentrancy/DAO_source_code/DAO.sol:323)?",
+      "strength": "medium",
+      "epistemic": "derived",
+      "differs_in": "ignored-call:302",
+      "function_id": "TokenCreation.createTokenProxy(address)",
+      "challenge_as": "unchecked-call",
+      "comparison_set": [
+       {
+        "has": "checked",
+        "file": "reentrancy/DAO_source_code/DAO.sol",
+        "line": 323,
+        "function": "TokenCreation.refund()"
+       }
+      ],
+      "mechanism_lines": [
+       302
+      ],
+      "comparison_scope": "contract"
+     },
+     "hypothesis_id": "5d2d5eac-903a-40b1-8794-4ca8dd1514a0",
+     "investigation": {
+      "merged": false,
+      "relation": "none",
+      "same_function": [],
+      "same_statement": []
+     }
+    },
+    {
+     "span_id": "84696599-ad3c-43bb-b142-bd6031c4edf4",
+     "lead_key": "c513be967bdb7515b1f4897248db04b50ca158694b162cebe573bdc6de233ca3",
+     "question": {
+      "id": "0b1d2a20fbd669f3",
+      "file": "reentrancy/Reentrancy.sol",
+      "line": 14,
+      "rule": "W5b",
+      "class": "anomaly/w5b-twin-divergence",
+      "written": [],
+      "contract": "Reentrance",
+      "evidence": [
+       {
+        "file": "reentrancy/Reentrancy.sol",
+        "line_end": 21,
+        "line_start": 14
+       },
+       {
+        "file": "reentrancy/Reentrancy.sol",
+        "line_end": 31,
+        "line_start": 23
+       }
+      ],
+      "function": "withdrawBalance",
+      "question": "Why does Reentrance.withdrawBalance() (reentrancy/Reentrancy.sol:14) differ from its named twin Reentrance.withdrawBalance_fixed() (reentrancy/Reentrancy.sol:23) in effects first: the twin has state written before the external call, this one does not?",
+      "strength": "medium",
+      "epistemic": "derived",
+      "differs_in": "twin:withdrawBalance_fixed:effects_first",
+      "function_id": "Reentrance.withdrawBalance()",
+      "challenge_as": "reentrancy",
+      "comparison_set": [
+       {
+        "has": "state written before the external call",
+        "file": "reentrancy/Reentrancy.sol",
+        "line": 23,
+        "function": "Reentrance.withdrawBalance_fixed()"
+       }
+      ],
+      "mechanism_lines": [],
+      "comparison_scope": "twin"
+     },
+     "hypothesis_id": "a90c1783-ba10-40e5-b783-dd62d8160bf3",
+     "investigation": {
+      "merged": false,
+      "relation": "same_function",
+      "same_function": [
+       {
+        "class": "reentrancy",
+        "generator": "solidity-structural-specialists",
+        "hypothesis_id": "c2af388a-c085-4d6e-8290-0e5d5a8c4e6b"
+       },
+       {
+        "class": "reentrancy",
+        "generator": "slither",
+        "hypothesis_id": "179f4aef-9e6e-442f-b9fa-fc347859e941"
+       }
+      ],
+      "same_statement": []
+     }
+    },
+    {
+     "span_id": "364bab3a-6791-4a83-94e9-a55caf515ab0",
+     "lead_key": "66b78d51df75d5f456c6ee4cf22e1b268460ed923bae08780bf14568bfb08e8a",
+     "question": {
+      "id": "dbc6e5e939d7b1ae",
+      "file": "unprotected_function/Unprotected.sol",
+      "line": 18,
+      "rule": "W5b",
+      "class": "anomaly/w5b-twin-divergence",
+      "written": [],
+      "contract": "Unprotected",
+      "evidence": [
+       {
+        "file": "unprotected_function/Unprotected.sol",
+        "line_end": 22,
+        "line_start": 18
+       },
+       {
+        "file": "unprotected_function/Unprotected.sol",
+        "line_end": 29,
+        "line_start": 24
+       }
+      ],
+      "function": "changeOwner",
+      "question": "Why does Unprotected.changeOwner(address) (unprotected_function/Unprotected.sol:18) differ from its named twin Unprotected.changeOwner_fixed(address) (unprotected_function/Unprotected.sol:24) in guard: the twin has caller-restricted, this one does not?",
+      "strength": "medium",
+      "epistemic": "derived",
+      "differs_in": "twin:changeOwner_fixed:guard",
+      "function_id": "Unprotected.changeOwner(address)",
+      "challenge_as": "access-control",
+      "comparison_set": [
+       {
+        "has": "caller-restricted",
+        "file": "unprotected_function/Unprotected.sol",
+        "line": 24,
+        "function": "Unprotected.changeOwner_fixed(address)"
+       }
+      ],
+      "mechanism_lines": [],
+      "comparison_scope": "twin"
+     },
+     "hypothesis_id": "192e3a2f-33a4-408e-b1a0-47be58b6e301",
+     "investigation": {
+      "merged": false,
+      "relation": "same_function",
+      "same_function": [
+       {
+        "class": "access-control",
+        "generator": "solidity-structural-specialists",
+        "hypothesis_id": "f1b11ffc-1bfe-4393-a323-bcc96cb060bb"
+       }
+      ],
+      "same_statement": []
+     }
+    },
+    {
+     "span_id": "f3708d01-2026-4fbf-9e2e-6914043ac590",
+     "lead_key": "20e9f28889f8b479914f03517dbdb00ef5c2e199a52f61b0e4d392ec973600a6",
+     "question": {
+      "id": "0d989c1f1eacbc7a",
+      "file": "unprotected_function/Unprotected.sol",
+      "line": 21,
+      "rule": "W1",
+      "class": "anomaly/w1-guard-gap",
+      "written": [
+       "owner"
+      ],
+      "contract": "Unprotected",
+      "evidence": [
+       {
+        "file": "unprotected_function/Unprotected.sol",
+        "line_end": 22,
+        "line_start": 18
+       },
+       {
+        "file": "unprotected_function/Unprotected.sol",
+        "line_end": 24,
+        "line_start": 24
+       }
+      ],
+      "function": "changeOwner",
+      "question": "Why does Unprotected.changeOwner(address) (unprotected_function/Unprotected.sol:18) lack a caller restriction (a modifier or a check on msg.sender), when 1 of 1 comparable function(s) in Unprotected have it (Unprotected.changeOwner_fixed(address)), writing the same state (owner)?",
+      "strength": "medium",
+      "epistemic": "derived",
+      "differs_in": "missing:caller-restricted",
+      "function_id": "Unprotected.changeOwner(address)",
+      "challenge_as": "access-control",
+      "comparison_set": [
+       {
+        "has": "caller-restricted",
+        "file": "unprotected_function/Unprotected.sol",
+        "line": 24,
+        "function": "Unprotected.changeOwner_fixed(address)"
+       }
+      ],
+      "mechanism_lines": [
+       21
+      ],
+      "comparison_scope": "contract"
+     },
+     "hypothesis_id": "b64c8b2c-2a64-4ddb-b08a-ec1d3b12eb35",
+     "investigation": {
+      "merged": false,
+      "relation": "same_statement",
+      "same_function": [],
+      "same_statement": [
+       {
+        "class": "access-control",
+        "generator": "solidity-structural-specialists",
+        "hypothesis_id": "f1b11ffc-1bfe-4393-a323-bcc96cb060bb"
+       }
+      ]
+     }
+    },
+    {
+     "span_id": "dcd1bbbb-dbc8-4fbc-87f3-1868e422943e",
+     "lead_key": "2d9a7345660b0a6dba2fdcbf20fda29323a62192b6745cea038c0de2352ca701",
+     "question": {
+      "id": "f5ef9f9d15fbb84d",
+      "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+      "line": 109,
+      "rule": "W1",
+      "class": "anomaly/w1-guard-gap",
+      "written": [
+       "m_numOwners",
+       "m_ownerIndex",
+       "m_owners",
+       "m_required"
+      ],
+      "contract": "WalletLibrary",
+      "evidence": [
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 118,
+        "line_start": 108
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 147,
+        "line_start": 147
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 135,
+        "line_start": 135
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 173,
+        "line_start": 173
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 161,
+        "line_start": 161
+       }
+      ],
+      "function": "initMultiowned",
+      "question": "Why does WalletLibrary.initMultiowned(address [ ],uint) (unprotected_function/WalletLibrary_source_code/WalletLibrary.sol:108) lack the modifier onlymanyowners, when 4 of 6 comparable function(s) in WalletLibrary have it (WalletLibrary.addOwner(address), WalletLibrary.changeOwner(address,address), WalletLibrary.changeRequirement(uint), WalletLibrary.removeOwner(address)), writing the same state (m_numOwners, m_ownerIndex, m_owners, m_required)?",
+      "strength": "high",
+      "epistemic": "derived",
+      "differs_in": "missing:onlymanyowners",
+      "function_id": "WalletLibrary.initMultiowned(address [ ],uint)",
+      "challenge_as": null,
+      "comparison_set": [
+       {
+        "has": "onlymanyowners",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 147,
+        "function": "WalletLibrary.addOwner(address)"
+       },
+       {
+        "has": "onlymanyowners",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 135,
+        "function": "WalletLibrary.changeOwner(address,address)"
+       },
+       {
+        "has": "onlymanyowners",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 173,
+        "function": "WalletLibrary.changeRequirement(uint)"
+       },
+       {
+        "has": "-onlymanyowners",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 202,
+        "function": "WalletLibrary.initDaylimit(uint)"
+       },
+       {
+        "has": "-onlymanyowners",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 217,
+        "function": "WalletLibrary.initWallet(address [ ],uint,uint)"
+       },
+       {
+        "has": "onlymanyowners",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 161,
+        "function": "WalletLibrary.removeOwner(address)"
+       }
+      ],
+      "mechanism_lines": [
+       109
+      ],
+      "comparison_scope": "contract"
+     },
+     "hypothesis_id": "d4a6413d-1c69-4d9e-a36b-5f75e0768c52",
+     "investigation": {
+      "merged": false,
+      "relation": "same_statement",
+      "same_function": [],
+      "same_statement": [
+       {
+        "class": "initializer",
+        "generator": "solidity-structural-specialists",
+        "hypothesis_id": "b0fe4f1f-54d0-4c2c-b77f-522e0eb9b46e"
+       }
+      ]
+     }
+    },
+    {
+     "span_id": "97d933ab-2cd1-4cef-bdd7-a0864c200dc3",
+     "lead_key": "696bb43cb6bc86741b81d5aa4271a847a3e96a5c14a785d190297ccc45eada67",
+     "question": {
+      "id": "191218df5e9c865e",
+      "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+      "line": 141,
+      "rule": "W2",
+      "class": "anomaly/w2-cowrite-gap",
+      "written": [
+       "m_ownerIndex",
+       "m_owners"
+      ],
+      "contract": "WalletLibrary",
+      "evidence": [
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 145,
+        "line_start": 135
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 147,
+        "line_start": 147
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 108,
+        "line_start": 108
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 217,
+        "line_start": 217
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 161,
+        "line_start": 161
+       }
+      ],
+      "function": "changeOwner",
+      "question": "Why does WalletLibrary.changeOwner(address,address) (unprotected_function/WalletLibrary_source_code/WalletLibrary.sol:135) update m_ownerIndex, m_owners without updating m_numOwners, when 4 other function(s) that write m_ownerIndex, m_owners also write m_numOwners (WalletLibrary.addOwner(address), WalletLibrary.initMultiowned(address [ ],uint), WalletLibrary.initWallet(address [ ],uint,uint), WalletLibrary.removeOwner(address))?",
+      "strength": "medium",
+      "epistemic": "derived",
+      "differs_in": "missing-write:m_numOwners",
+      "function_id": "WalletLibrary.changeOwner(address,address)",
+      "challenge_as": null,
+      "comparison_set": [
+       {
+        "has": "writes m_numOwners",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 147,
+        "function": "WalletLibrary.addOwner(address)"
+       },
+       {
+        "has": "writes m_numOwners",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 108,
+        "function": "WalletLibrary.initMultiowned(address [ ],uint)"
+       },
+       {
+        "has": "writes m_numOwners",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 217,
+        "function": "WalletLibrary.initWallet(address [ ],uint,uint)"
+       },
+       {
+        "has": "writes m_numOwners",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 161,
+        "function": "WalletLibrary.removeOwner(address)"
+       }
+      ],
+      "mechanism_lines": [
+       141
+      ],
+      "comparison_scope": "contract"
+     },
+     "hypothesis_id": "a2107d0d-d0db-41e6-8d3c-28cb9d2c6b3e",
+     "investigation": {
+      "merged": false,
+      "relation": "none",
+      "same_function": [],
+      "same_statement": []
+     }
+    },
+    {
+     "span_id": "65dd485a-d8f7-4353-878c-ec65a5b2712f",
+     "lead_key": "d1f0fa9313790e05098f366a3090fc11f5966d423b6699ef22a27b06aadcdf5b",
+     "question": {
+      "id": "037740856d43d808",
+      "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+      "line": 175,
+      "rule": "W2",
+      "class": "anomaly/w2-cowrite-gap",
+      "written": [
+       "m_required"
+      ],
+      "contract": "WalletLibrary",
+      "evidence": [
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 178,
+        "line_start": 173
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 108,
+        "line_start": 108
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 217,
+        "line_start": 217
+       }
+      ],
+      "function": "changeRequirement",
+      "question": "Why does WalletLibrary.changeRequirement(uint) (unprotected_function/WalletLibrary_source_code/WalletLibrary.sol:173) update m_required without updating m_owners, when 2 other function(s) that write m_required also write m_owners (WalletLibrary.initMultiowned(address [ ],uint), WalletLibrary.initWallet(address [ ],uint,uint))?",
+      "strength": "low",
+      "epistemic": "derived",
+      "differs_in": "missing-write:m_owners",
+      "function_id": "WalletLibrary.changeRequirement(uint)",
+      "challenge_as": null,
+      "comparison_set": [
+       {
+        "has": "writes m_owners",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 108,
+        "function": "WalletLibrary.initMultiowned(address [ ],uint)"
+       },
+       {
+        "has": "writes m_owners",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 217,
+        "function": "WalletLibrary.initWallet(address [ ],uint,uint)"
+       }
+      ],
+      "mechanism_lines": [
+       175
+      ],
+      "comparison_scope": "contract"
+     },
+     "hypothesis_id": "92c26f80-06fd-47fd-9b1d-ec147991b8e9",
+     "investigation": {
+      "merged": false,
+      "relation": "none",
+      "same_function": [],
+      "same_statement": []
+     }
+    },
+    {
+     "span_id": "65dd485a-d8f7-4353-878c-ec65a5b2712f",
+     "lead_key": "d1f0fa9313790e05098f366a3090fc11f5966d423b6699ef22a27b06aadcdf5b",
+     "question": {
+      "id": "53aaf1f10a2322aa",
+      "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+      "line": 175,
+      "rule": "W2",
+      "class": "anomaly/w2-cowrite-gap",
+      "written": [
+       "m_required"
+      ],
+      "contract": "WalletLibrary",
+      "evidence": [
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 178,
+        "line_start": 173
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 108,
+        "line_start": 108
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 217,
+        "line_start": 217
+       }
+      ],
+      "function": "changeRequirement",
+      "question": "Why does WalletLibrary.changeRequirement(uint) (unprotected_function/WalletLibrary_source_code/WalletLibrary.sol:173) update m_required without updating m_numOwners, when 2 other function(s) that write m_required also write m_numOwners (WalletLibrary.initMultiowned(address [ ],uint), WalletLibrary.initWallet(address [ ],uint,uint))?",
+      "strength": "low",
+      "epistemic": "derived",
+      "differs_in": "missing-write:m_numOwners",
+      "function_id": "WalletLibrary.changeRequirement(uint)",
+      "challenge_as": null,
+      "comparison_set": [
+       {
+        "has": "writes m_numOwners",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 108,
+        "function": "WalletLibrary.initMultiowned(address [ ],uint)"
+       },
+       {
+        "has": "writes m_numOwners",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 217,
+        "function": "WalletLibrary.initWallet(address [ ],uint,uint)"
+       }
+      ],
+      "mechanism_lines": [
+       175
+      ],
+      "comparison_scope": "contract"
+     },
+     "hypothesis_id": "af0dcd53-dda0-4599-b5f2-fd4622d18da5",
+     "investigation": {
+      "merged": false,
+      "relation": "none",
+      "same_function": [],
+      "same_statement": []
+     }
+    },
+    {
+     "span_id": "65dd485a-d8f7-4353-878c-ec65a5b2712f",
+     "lead_key": "d1f0fa9313790e05098f366a3090fc11f5966d423b6699ef22a27b06aadcdf5b",
+     "question": {
+      "id": "e6ef43cb0ef746c7",
+      "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+      "line": 175,
+      "rule": "W2",
+      "class": "anomaly/w2-cowrite-gap",
+      "written": [
+       "m_required"
+      ],
+      "contract": "WalletLibrary",
+      "evidence": [
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 178,
+        "line_start": 173
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 108,
+        "line_start": 108
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 217,
+        "line_start": 217
+       }
+      ],
+      "function": "changeRequirement",
+      "question": "Why does WalletLibrary.changeRequirement(uint) (unprotected_function/WalletLibrary_source_code/WalletLibrary.sol:173) update m_required without updating m_ownerIndex, when 2 other function(s) that write m_required also write m_ownerIndex (WalletLibrary.initMultiowned(address [ ],uint), WalletLibrary.initWallet(address [ ],uint,uint))?",
+      "strength": "low",
+      "epistemic": "derived",
+      "differs_in": "missing-write:m_ownerIndex",
+      "function_id": "WalletLibrary.changeRequirement(uint)",
+      "challenge_as": null,
+      "comparison_set": [
+       {
+        "has": "writes m_ownerIndex",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 108,
+        "function": "WalletLibrary.initMultiowned(address [ ],uint)"
+       },
+       {
+        "has": "writes m_ownerIndex",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 217,
+        "function": "WalletLibrary.initWallet(address [ ],uint,uint)"
+       }
+      ],
+      "mechanism_lines": [
+       175
+      ],
+      "comparison_scope": "contract"
+     },
+     "hypothesis_id": "fac3ec1a-3872-4a73-a88f-fee135874e27",
+     "investigation": {
+      "merged": false,
+      "relation": "none",
+      "same_function": [],
+      "same_statement": []
+     }
+    },
+    {
+     "span_id": "3a23a5e9-45c9-4049-92b4-950cfcca439f",
+     "lead_key": "04127e7288d6b73eeaa036f114948b21fedcd2093f2c9bac1e978c2bdf2ece45",
+     "question": {
+      "id": "28091e5763bf2d01",
+      "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+      "line": 207,
+      "rule": "W2",
+      "class": "anomaly/w2-cowrite-gap",
+      "written": [
+       "m_pending",
+       "m_pendingIndex"
+      ],
+      "contract": "WalletLibrary",
+      "evidence": [
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 209,
+        "line_start": 207
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 147,
+        "line_start": 147
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 135,
+        "line_start": 135
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 173,
+        "line_start": 173
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 267,
+        "line_start": 267
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 231,
+        "line_start": 231
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 161,
+        "line_start": 161
+       }
+      ],
+      "function": "setDailyLimit",
+      "question": "Why does WalletLibrary.setDailyLimit(uint) (unprotected_function/WalletLibrary_source_code/WalletLibrary.sol:207) update m_pending, m_pendingIndex without updating m_txs, when 6 other function(s) that write m_pending, m_pendingIndex also write m_txs (WalletLibrary.addOwner(address), WalletLibrary.changeOwner(address,address), WalletLibrary.changeRequirement(uint), WalletLibrary.confirm(bytes32), WalletLibrary.execute(address,uint,bytes), WalletLibrary.removeOwner(address))?",
+      "strength": "medium",
+      "epistemic": "derived",
+      "differs_in": "missing-write:m_txs",
+      "function_id": "WalletLibrary.setDailyLimit(uint)",
+      "challenge_as": null,
+      "comparison_set": [
+       {
+        "has": "writes m_txs",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 147,
+        "function": "WalletLibrary.addOwner(address)"
+       },
+       {
+        "has": "writes m_txs",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 135,
+        "function": "WalletLibrary.changeOwner(address,address)"
+       },
+       {
+        "has": "writes m_txs",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 173,
+        "function": "WalletLibrary.changeRequirement(uint)"
+       },
+       {
+        "has": "writes m_txs",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 267,
+        "function": "WalletLibrary.confirm(bytes32)"
+       },
+       {
+        "has": "writes m_txs",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 231,
+        "function": "WalletLibrary.execute(address,uint,bytes)"
+       },
+       {
+        "has": "writes m_txs",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 161,
+        "function": "WalletLibrary.removeOwner(address)"
+       }
+      ],
+      "mechanism_lines": [],
+      "comparison_scope": "contract"
+     },
+     "hypothesis_id": "d53ba941-1ade-4b8b-804c-2894005a212c",
+     "investigation": {
+      "merged": false,
+      "relation": "none",
+      "same_function": [],
+      "same_statement": []
+     }
+    },
+    {
+     "span_id": "27b85576-1524-4183-acf5-07bdce3ecfd9",
+     "lead_key": "ac643f779f2ca39bc31c7b20d3770c559640c7d5db5efc83fb9d88ce32f5d2b3",
+     "question": {
+      "id": "d188af12d482aa9f",
+      "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+      "line": 208,
+      "rule": "W2",
+      "class": "anomaly/w2-cowrite-gap",
+      "written": [
+       "m_dailyLimit"
+      ],
+      "contract": "WalletLibrary",
+      "evidence": [
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 209,
+        "line_start": 207
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 202,
+        "line_start": 202
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 217,
+        "line_start": 217
+       }
+      ],
+      "function": "setDailyLimit",
+      "question": "Why does WalletLibrary.setDailyLimit(uint) (unprotected_function/WalletLibrary_source_code/WalletLibrary.sol:207) update m_dailyLimit without updating m_lastDay, when 2 other function(s) that write m_dailyLimit also write m_lastDay (WalletLibrary.initDaylimit(uint), WalletLibrary.initWallet(address [ ],uint,uint))?",
+      "strength": "low",
+      "epistemic": "derived",
+      "differs_in": "missing-write:m_lastDay",
+      "function_id": "WalletLibrary.setDailyLimit(uint)",
+      "challenge_as": null,
+      "comparison_set": [
+       {
+        "has": "writes m_lastDay",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 202,
+        "function": "WalletLibrary.initDaylimit(uint)"
+       },
+       {
+        "has": "writes m_lastDay",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 217,
+        "function": "WalletLibrary.initWallet(address [ ],uint,uint)"
+       }
+      ],
+      "mechanism_lines": [
+       208
+      ],
+      "comparison_scope": "contract"
+     },
+     "hypothesis_id": "6db81712-62ca-499b-bfaf-046d6f69e46f",
+     "investigation": {
+      "merged": false,
+      "relation": "none",
+      "same_function": [],
+      "same_statement": []
+     }
+    },
+    {
+     "span_id": "00bcb5eb-da0f-47ed-86c6-4ea0ba267972",
+     "lead_key": "350a9e3fcdec73053cd3b818ea422b67c40e44a4bedf44aca967b148c7b00f99",
+     "question": {
+      "id": "8b0afbdb1dfe71ca",
+      "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+      "line": 211,
+      "rule": "W2",
+      "class": "anomaly/w2-cowrite-gap",
+      "written": [
+       "m_pending",
+       "m_pendingIndex"
+      ],
+      "contract": "WalletLibrary",
+      "evidence": [
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 213,
+        "line_start": 211
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 147,
+        "line_start": 147
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 135,
+        "line_start": 135
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 173,
+        "line_start": 173
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 267,
+        "line_start": 267
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 231,
+        "line_start": 231
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 161,
+        "line_start": 161
+       }
+      ],
+      "function": "resetSpentToday",
+      "question": "Why does WalletLibrary.resetSpentToday() (unprotected_function/WalletLibrary_source_code/WalletLibrary.sol:211) update m_pending, m_pendingIndex without updating m_txs, when 6 other function(s) that write m_pending, m_pendingIndex also write m_txs (WalletLibrary.addOwner(address), WalletLibrary.changeOwner(address,address), WalletLibrary.changeRequirement(uint), WalletLibrary.confirm(bytes32), WalletLibrary.execute(address,uint,bytes), WalletLibrary.removeOwner(address))?",
+      "strength": "medium",
+      "epistemic": "derived",
+      "differs_in": "missing-write:m_txs",
+      "function_id": "WalletLibrary.resetSpentToday()",
+      "challenge_as": null,
+      "comparison_set": [
+       {
+        "has": "writes m_txs",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 147,
+        "function": "WalletLibrary.addOwner(address)"
+       },
+       {
+        "has": "writes m_txs",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 135,
+        "function": "WalletLibrary.changeOwner(address,address)"
+       },
+       {
+        "has": "writes m_txs",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 173,
+        "function": "WalletLibrary.changeRequirement(uint)"
+       },
+       {
+        "has": "writes m_txs",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 267,
+        "function": "WalletLibrary.confirm(bytes32)"
+       },
+       {
+        "has": "writes m_txs",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 231,
+        "function": "WalletLibrary.execute(address,uint,bytes)"
+       },
+       {
+        "has": "writes m_txs",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 161,
+        "function": "WalletLibrary.removeOwner(address)"
+       }
+      ],
+      "mechanism_lines": [],
+      "comparison_scope": "contract"
+     },
+     "hypothesis_id": "2cac138b-85e0-48ff-b34d-a90dd3e0ac2f",
+     "investigation": {
+      "merged": false,
+      "relation": "none",
+      "same_function": [],
+      "same_statement": []
+     }
+    },
+    {
+     "span_id": "ad534cd3-2548-44a2-badc-8ecc0fd368dd",
+     "lead_key": "c2d4dc276f361dd73ee4d6d2593297fac286bb63c86a8cea03777fa069575011",
+     "question": {
+      "id": "a4a9148acc56dbdc",
+      "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+      "line": 223,
+      "rule": "W2",
+      "class": "anomaly/w2-cowrite-gap",
+      "written": [
+       "m_pending",
+       "m_pendingIndex"
+      ],
+      "contract": "WalletLibrary",
+      "evidence": [
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 225,
+        "line_start": 223
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 147,
+        "line_start": 147
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 135,
+        "line_start": 135
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 173,
+        "line_start": 173
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 267,
+        "line_start": 267
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 231,
+        "line_start": 231
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 161,
+        "line_start": 161
+       }
+      ],
+      "function": "kill",
+      "question": "Why does WalletLibrary.kill(address) (unprotected_function/WalletLibrary_source_code/WalletLibrary.sol:223) update m_pending, m_pendingIndex without updating m_txs, when 6 other function(s) that write m_pending, m_pendingIndex also write m_txs (WalletLibrary.addOwner(address), WalletLibrary.changeOwner(address,address), WalletLibrary.changeRequirement(uint), WalletLibrary.confirm(bytes32), WalletLibrary.execute(address,uint,bytes), WalletLibrary.removeOwner(address))?",
+      "strength": "medium",
+      "epistemic": "derived",
+      "differs_in": "missing-write:m_txs",
+      "function_id": "WalletLibrary.kill(address)",
+      "challenge_as": null,
+      "comparison_set": [
+       {
+        "has": "writes m_txs",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 147,
+        "function": "WalletLibrary.addOwner(address)"
+       },
+       {
+        "has": "writes m_txs",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 135,
+        "function": "WalletLibrary.changeOwner(address,address)"
+       },
+       {
+        "has": "writes m_txs",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 173,
+        "function": "WalletLibrary.changeRequirement(uint)"
+       },
+       {
+        "has": "writes m_txs",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 267,
+        "function": "WalletLibrary.confirm(bytes32)"
+       },
+       {
+        "has": "writes m_txs",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 231,
+        "function": "WalletLibrary.execute(address,uint,bytes)"
+       },
+       {
+        "has": "writes m_txs",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 161,
+        "function": "WalletLibrary.removeOwner(address)"
+       }
+      ],
+      "mechanism_lines": [],
+      "comparison_scope": "contract"
+     },
+     "hypothesis_id": "052cbec5-06b3-44b6-86d2-066a3f160588",
+     "investigation": {
+      "merged": false,
+      "relation": "same_function",
+      "same_function": [
+       {
+        "class": "selfdestruct",
+        "generator": "solidity-structural-specialists",
+        "hypothesis_id": "5c3fddcd-47a6-4c96-abda-071666ec6cca"
+       }
+      ],
+      "same_statement": []
+     }
+    },
+    {
+     "span_id": "de996b7f-042f-4c7a-a330-8b0ec3a6b2ee",
+     "lead_key": "58c2a9f6f5c4acf809b8931e9768554aab105510b94745a8a5321d8f89a5e128",
+     "question": {
+      "id": "84e8293cd426f221",
+      "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+      "line": 231,
+      "rule": "W2",
+      "class": "anomaly/w2-cowrite-gap",
+      "written": [
+       "m_lastDay"
+      ],
+      "contract": "WalletLibrary",
+      "evidence": [
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 256,
+        "line_start": 231
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 202,
+        "line_start": 202
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 217,
+        "line_start": 217
+       }
+      ],
+      "function": "execute",
+      "question": "Why does WalletLibrary.execute(address,uint,bytes) (unprotected_function/WalletLibrary_source_code/WalletLibrary.sol:231) update m_lastDay without updating m_dailyLimit, when 2 other function(s) that write m_lastDay also write m_dailyLimit (WalletLibrary.initDaylimit(uint), WalletLibrary.initWallet(address [ ],uint,uint))?",
+      "strength": "low",
+      "epistemic": "derived",
+      "differs_in": "missing-write:m_dailyLimit",
+      "function_id": "WalletLibrary.execute(address,uint,bytes)",
+      "challenge_as": null,
+      "comparison_set": [
+       {
+        "has": "writes m_dailyLimit",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 202,
+        "function": "WalletLibrary.initDaylimit(uint)"
+       },
+       {
+        "has": "writes m_dailyLimit",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 217,
+        "function": "WalletLibrary.initWallet(address [ ],uint,uint)"
+       }
+      ],
+      "mechanism_lines": [],
+      "comparison_scope": "contract"
+     },
+     "hypothesis_id": "4c2e06e4-8624-4e77-b8bc-87851a89a33f",
+     "investigation": {
+      "merged": false,
+      "relation": "none",
+      "same_function": [],
+      "same_statement": []
+     }
+    },
+    {
+     "span_id": "103c2a08-e380-4ece-ac89-3b63177bc227",
+     "lead_key": "4ac8898d1f50d19139a3f875de569c6d95b90ed3b7c33bc03bb0e6ff6a89d8fc",
+     "question": {
+      "id": "62faf2f7d8e8ba01",
+      "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+      "line": 248,
+      "rule": "W1",
+      "class": "anomaly/w1-guard-gap",
+      "written": [
+       "m_pending",
+       "m_pendingIndex",
+       "m_spentToday",
+       "m_txs"
+      ],
+      "contract": "WalletLibrary",
+      "evidence": [
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 256,
+        "line_start": 231
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 147,
+        "line_start": 147
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 135,
+        "line_start": 135
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 173,
+        "line_start": 173
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 267,
+        "line_start": 267
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 223,
+        "line_start": 223
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 161,
+        "line_start": 161
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 211,
+        "line_start": 211
+       },
+       {
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line_end": 207,
+        "line_start": 207
+       }
+      ],
+      "function": "execute",
+      "question": "Why does WalletLibrary.execute(address,uint,bytes) (unprotected_function/WalletLibrary_source_code/WalletLibrary.sol:231) lack the modifier onlymanyowners, when 8 of 10 comparable function(s) in WalletLibrary have it (WalletLibrary.addOwner(address), WalletLibrary.changeOwner(address,address), WalletLibrary.changeRequirement(uint), WalletLibrary.confirm(bytes32), WalletLibrary.kill(address), WalletLibrary.removeOwner(address), WalletLibrary.resetSpentToday(), WalletLibrary.setDailyLimit(uint)), writing the same state (m_pending, m_pendingIndex, m_spentToday, m_txs)?",
+      "strength": "high",
+      "epistemic": "derived",
+      "differs_in": "missing:onlymanyowners",
+      "function_id": "WalletLibrary.execute(address,uint,bytes)",
+      "challenge_as": null,
+      "comparison_set": [
+       {
+        "has": "onlymanyowners",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 147,
+        "function": "WalletLibrary.addOwner(address)"
+       },
+       {
+        "has": "onlymanyowners",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 135,
+        "function": "WalletLibrary.changeOwner(address,address)"
+       },
+       {
+        "has": "onlymanyowners",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 173,
+        "function": "WalletLibrary.changeRequirement(uint)"
+       },
+       {
+        "has": "onlymanyowners",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 267,
+        "function": "WalletLibrary.confirm(bytes32)"
+       },
+       {
+        "has": "-onlymanyowners",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 202,
+        "function": "WalletLibrary.initDaylimit(uint)"
+       },
+       {
+        "has": "-onlymanyowners",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 217,
+        "function": "WalletLibrary.initWallet(address [ ],uint,uint)"
+       },
+       {
+        "has": "onlymanyowners",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 223,
+        "function": "WalletLibrary.kill(address)"
+       },
+       {
+        "has": "onlymanyowners",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 161,
+        "function": "WalletLibrary.removeOwner(address)"
+       },
+       {
+        "has": "onlymanyowners",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 211,
+        "function": "WalletLibrary.resetSpentToday()"
+       },
+       {
+        "has": "onlymanyowners",
+        "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+        "line": 207,
+        "function": "WalletLibrary.setDailyLimit(uint)"
+       }
+      ],
+      "mechanism_lines": [
+       248
+      ],
+      "comparison_scope": "contract"
+     },
+     "hypothesis_id": "d296290b-6666-4bd0-a313-7fb1f754cf2d",
+     "investigation": {
+      "merged": false,
+      "relation": "none",
+      "same_function": [],
+      "same_statement": []
+     }
+    },
+    {
+     "span_id": "4fe00987-d76e-4936-91fa-4e23cbfea330",
+     "lead_key": "b362f69c5ca4553e717b5d34ffef379dbfa29fa915e2559d0bd1f8d6f736b9ce",
+     "question": {
+      "id": "16f3c73fd4f7bb94",
+      "file": "wrong_constructor_name/Rubixi_source_code/Rubixi.sol",
+      "line": 17,
+      "rule": "W1",
+      "class": "anomaly/w1-guard-gap",
+      "written": [
+       "creator"
+      ],
+      "contract": "Rubixi",
+      "evidence": [
+       {
+        "file": "wrong_constructor_name/Rubixi_source_code/Rubixi.sol",
+        "line_end": 18,
+        "line_start": 16
+       },
+       {
+        "file": "wrong_constructor_name/Rubixi_source_code/Rubixi.sol",
+        "line_end": 101,
+        "line_start": 101
+       }
+      ],
+      "function": "DynamicPyramid",
+      "question": "Why does Rubixi.DynamicPyramid() (wrong_constructor_name/Rubixi_source_code/Rubixi.sol:16) lack the modifier onlyowner, when 1 of 1 comparable function(s) in Rubixi have it (Rubixi.changeOwner(address)), writing the same state (creator)?",
+      "strength": "medium",
+      "epistemic": "derived",
+      "differs_in": "missing:onlyowner",
+      "function_id": "Rubixi.DynamicPyramid()",
+      "challenge_as": null,
+      "comparison_set": [
+       {
+        "has": "onlyowner",
+        "file": "wrong_constructor_name/Rubixi_source_code/Rubixi.sol",
+        "line": 101,
+        "function": "Rubixi.changeOwner(address)"
+       }
+      ],
+      "mechanism_lines": [
+       17
+      ],
+      "comparison_scope": "contract"
+     },
+     "hypothesis_id": "ce72b51a-e910-42a4-8e3b-7d815b73e17c",
+     "investigation": {
+      "merged": false,
+      "relation": "same_statement",
+      "same_function": [],
+      "same_statement": [
+       {
+        "class": "access-control",
+        "generator": "solidity-structural-specialists",
+        "hypothesis_id": "064cef0b-ee3d-4c5c-abec-4f5be822decc"
+       }
+      ]
+     }
+    },
+    {
+     "span_id": "c093341c-be40-483d-8446-ea62197e1eb9",
+     "lead_key": "9e2c55602b5a627d7afddef5b2f8d84078ba8532ef39b4b56e6d46fbde1ab4b8",
+     "question": {
+      "id": "8f7b3bc019c82aea",
+      "file": "wrong_constructor_name/incorrect_constructor.sol",
+      "line": 23,
+      "rule": "W5a",
+      "class": "anomaly/w5a-name-contradiction",
+      "written": [],
+      "contract": "Missing",
+      "evidence": [
+       {
+        "file": "wrong_constructor_name/incorrect_constructor.sol",
+        "line_end": 24,
+        "line_start": 19
+       },
+       {
+        "file": "wrong_constructor_name/incorrect_constructor.sol",
+        "line_end": 23,
+        "line_start": 23
+       }
+      ],
+      "function": "withdraw",
+      "question": "Why does Missing.withdraw() (wrong_constructor_name/incorrect_constructor.sol:19), named like a payout, transfer value (transfer at wrong_constructor_name/incorrect_constructor.sol:23) without recording any state change (no balance decreased, no claim marked)?",
+      "strength": "medium",
+      "epistemic": "derived",
+      "differs_in": "payout-without-state-change",
+      "function_id": "Missing.withdraw()",
+      "challenge_as": null,
+      "comparison_set": [],
+      "mechanism_lines": [
+       23
+      ],
+      "comparison_scope": "contract"
+     },
+     "hypothesis_id": "56c8282a-8e9d-4ec4-aada-f1da4579c687",
+     "investigation": {
+      "merged": false,
+      "relation": "none",
+      "same_function": [],
+      "same_statement": []
+     }
+    }
+   ],
+   "considered": {
+    "W1": 49,
+    "W2": 180,
+    "W3": 26,
+    "W4": 11,
+    "W5a": 20,
+    "W5b": 6
+   },
+   "base_sha256": "f5dd2d1805c5f1da6895e093b7433c45030b873df8893cf9ae9215d048095668",
+   "snapshot_id": "c8c5e05f-3e16-42ab-a29e-70f3508b2869",
+   "rules_sha256": "c26889a1b8c2bde98e63098a76419627346589e137010a75de11912a492fafea",
+   "preregistration_commit": "552f4d5"
+  },
+  "status": "succeeded"
+ },
+ "challenge_step": {
+  "output": {
+   "status": "challenged",
+   "foundry": [
+    {
+     "class": "unchecked-call",
+     "status": "derived",
+     "derived": {
+      "code": "oracle_fired",
+      "outcome": "supports",
+      "effectTier": "loss",
+      "observations": {
+       "lost": true,
+       "credit": true,
+       "silent": true,
+       "deployed": true,
+       "noopGain": false,
+       "rejReverted": false
+      }
+     },
+     "failure": null,
+     "template": "T-UC-SEND@1",
+     "attempted": true,
+     "abstention": null,
+     "test_sha256": "72b5001a506b22ba83b6bd1bfd6ca9aa0a3f5697de9382f8ded127768c2028c4",
+     "hypothesis_id": "83b9e575-0629-489e-9886-3b97dddd9443"
+    },
+    {
+     "reason": "no challenge class",
+     "attempted": false,
+     "hypothesis_id": "8f4b19cd-e0a3-4ff3-bd49-c74a14c0c245"
+    },
+    {
+     "reason": "no challenge class",
+     "attempted": false,
+     "hypothesis_id": "7a32737e-6edc-44ac-a04b-af2d6e2af2f7"
+    },
+    {
+     "class": "access-control",
+     "status": "abstained",
+     "derived": null,
+     "failure": null,
+     "template": null,
+     "attempted": true,
+     "abstention": {
+      "code": "old_solidity_not_compiled",
+      "reason": "no_pragma: no `pragma solidity`: the compiler version cannot be determined, and none is guessed"
+     },
+     "test_sha256": null,
+     "hypothesis_id": "2739e4e9-7506-4f5b-8631-85565f2674eb"
+    },
+    {
+     "reason": "no challenge class",
+     "attempted": false,
+     "hypothesis_id": "a3194dbd-547b-4ee6-b5ad-db926a7b62af"
+    },
+    {
+     "reason": "no challenge class",
+     "attempted": false,
+     "hypothesis_id": "43178849-b56e-4905-b3df-1825c0ef55c4"
+    },
+    {
+     "class": "integer-overflow",
+     "status": "derived",
+     "derived": {
+      "code": "oracle_fired",
+      "fired": true,
+      "outcome": "measurement",
+      "effectTier": "measurement",
+      "observations": {
+       "mech": true,
+       "firstOk": true,
+       "deployed": true,
+       "attackDecrease": true,
+       "honestDecrease": false
+      }
+     },
+     "failure": null,
+     "template": "T-OVF-WRAP@1",
+     "attempted": true,
+     "abstention": null,
+     "test_sha256": "abe5f4e37d18a59e70709b3f165531d9219ae9c72e969625f5501c3bde820e61",
+     "hypothesis_id": "3218e3f6-93be-4a8f-b8f7-74bf780c84bd"
+    },
+    {
+     "class": "integer-overflow",
+     "status": "derived",
+     "derived": {
+      "code": "oracle_fired",
+      "fired": true,
+      "outcome": "measurement",
+      "effectTier": "measurement",
+      "observations": {
+       "mech": true,
+       "firstOk": true,
+       "deployed": true,
+       "attackDecrease": true,
+       "honestDecrease": false
+      }
+     },
+     "failure": null,
+     "template": "T-OVF-WRAP@1",
+     "attempted": true,
+     "abstention": null,
+     "test_sha256": "abe5f4e37d18a59e70709b3f165531d9219ae9c72e969625f5501c3bde820e61",
+     "hypothesis_id": "0cd94e7c-d6d7-484b-a595-4f586d786953"
+    },
+    {
+     "class": "access-control",
+     "status": "abstained",
+     "derived": null,
+     "failure": null,
+     "template": null,
+     "attempted": true,
+     "abstention": {
+      "code": "unsupported_by_model",
+      "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup"
+     },
+     "test_sha256": null,
+     "hypothesis_id": "31ec70d6-4f20-429d-9e15-18be641427f7"
+    },
+    {
+     "reason": "no challenge class",
+     "attempted": false,
+     "hypothesis_id": "4f6ed528-387b-41c1-88d7-2d5adcc551f9"
+    },
+    {
+     "class": "unchecked-call",
+     "status": "abstained",
+     "derived": null,
+     "failure": null,
+     "template": null,
+     "attempted": true,
+     "abstention": {
+      "code": "old_solidity_not_compiled",
+      "reason": "no_pragma: no `pragma solidity`: the compiler version cannot be determined, and none is guessed"
+     },
+     "test_sha256": null,
+     "hypothesis_id": "5d2d5eac-903a-40b1-8794-4ca8dd1514a0"
+    },
+    {
+     "reason": "no preregistered template for reentrancy",
+     "attempted": false,
+     "hypothesis_id": "a90c1783-ba10-40e5-b783-dd62d8160bf3"
+    },
+    {
+     "class": "access-control",
+     "status": "abstained",
+     "derived": null,
+     "failure": null,
+     "template": null,
+     "attempted": true,
+     "abstention": {
+      "code": "unsupported_by_model",
+      "reason": "the anchor takes parameters (T-AC-ROLE@1 calls no-input anchors only)"
+     },
+     "test_sha256": null,
+     "hypothesis_id": "192e3a2f-33a4-408e-b1a0-47be58b6e301"
+    },
+    {
+     "class": "access-control",
+     "status": "abstained",
+     "derived": null,
+     "failure": null,
+     "template": null,
+     "attempted": true,
+     "abstention": {
+      "code": "unsupported_by_model",
+      "reason": "the anchor takes parameters (T-AC-ROLE@1 calls no-input anchors only)"
+     },
+     "test_sha256": null,
+     "hypothesis_id": "b64c8b2c-2a64-4ddb-b08a-ec1d3b12eb35"
+    },
+    {
+     "reason": "no challenge class",
+     "attempted": false,
+     "hypothesis_id": "d4a6413d-1c69-4d9e-a36b-5f75e0768c52"
+    },
+    {
+     "reason": "no challenge class",
+     "attempted": false,
+     "hypothesis_id": "a2107d0d-d0db-41e6-8d3c-28cb9d2c6b3e"
+    },
+    {
+     "reason": "no challenge class",
+     "attempted": false,
+     "hypothesis_id": "92c26f80-06fd-47fd-9b1d-ec147991b8e9"
+    },
+    {
+     "reason": "no challenge class",
+     "attempted": false,
+     "hypothesis_id": "af0dcd53-dda0-4599-b5f2-fd4622d18da5"
+    },
+    {
+     "reason": "no challenge class",
+     "attempted": false,
+     "hypothesis_id": "fac3ec1a-3872-4a73-a88f-fee135874e27"
+    },
+    {
+     "reason": "no challenge class",
+     "attempted": false,
+     "hypothesis_id": "d53ba941-1ade-4b8b-804c-2894005a212c"
+    },
+    {
+     "reason": "no challenge class",
+     "attempted": false,
+     "hypothesis_id": "6db81712-62ca-499b-bfaf-046d6f69e46f"
+    },
+    {
+     "reason": "no challenge class",
+     "attempted": false,
+     "hypothesis_id": "2cac138b-85e0-48ff-b34d-a90dd3e0ac2f"
+    },
+    {
+     "reason": "no challenge class",
+     "attempted": false,
+     "hypothesis_id": "052cbec5-06b3-44b6-86d2-066a3f160588"
+    },
+    {
+     "reason": "no challenge class",
+     "attempted": false,
+     "hypothesis_id": "4c2e06e4-8624-4e77-b8bc-87851a89a33f"
+    },
+    {
+     "reason": "no challenge class",
+     "attempted": false,
+     "hypothesis_id": "d296290b-6666-4bd0-a313-7fb1f754cf2d"
+    },
+    {
+     "reason": "no challenge class",
+     "attempted": false,
+     "hypothesis_id": "ce72b51a-e910-42a4-8e3b-7d815b73e17c"
+    },
+    {
+     "reason": "no challenge class",
+     "attempted": false,
+     "hypothesis_id": "56c8282a-8e9d-4ec4-aada-f1da4579c687"
+    }
+   ],
+   "wall_ms": 9388,
+   "evaluators": {
+    "foundry": "foundry-forge (evm-execution), template reproduction records, never evaluations",
+    "validators": "execution validators (agentsmith-solidity-parser: SAME substrate as Weirdness)"
+   },
+   "evaluations": [
+    {
+     "outcome": "supports",
+     "evaluator": "execution-challenge-unchecked-call",
+     "rationale": "failing low-level call: does the function still complete and advance state or retain ether?: with the call failing the function still completes and updates refunds. Trace: withdraw: send to attacker FAILS (modelled failure, line 51).",
+     "hypothesis_id": "83b9e575-0629-489e-9886-3b97dddd9443"
+    },
+    {
+     "outcome": "inconclusive",
+     "evaluator": "no-independent-validator",
+     "rationale": "No independent validator exists yet for anomaly/w5a-name-contradiction leads; this lead has only been produced by weirdness-rules@0 and has not been challenged.",
+     "hypothesis_id": "8f4b19cd-e0a3-4ff3-bd49-c74a14c0c245"
+    },
+    {
+     "outcome": "inconclusive",
+     "evaluator": "no-independent-validator",
+     "rationale": "No independent validator exists yet for anomaly/w5a-name-contradiction leads; this lead has only been produced by weirdness-rules@0 and has not been challenged.",
+     "hypothesis_id": "7a32737e-6edc-44ac-a04b-af2d6e2af2f7"
+    },
+    {
+     "outcome": "inconclusive",
+     "evaluator": "execution-challenge-access-control",
+     "rationale": "unprivileged-caller execution (reachability of the sensitive statement): not modelled: number 0.1.",
+     "hypothesis_id": "2739e4e9-7506-4f5b-8631-85565f2674eb"
+    },
+    {
+     "outcome": "inconclusive",
+     "evaluator": "no-independent-validator",
+     "rationale": "No independent validator exists yet for anomaly/w5a-name-contradiction leads; this lead has only been produced by weirdness-rules@0 and has not been challenged.",
+     "hypothesis_id": "a3194dbd-547b-4ee6-b5ad-db926a7b62af"
+    },
+    {
+     "outcome": "inconclusive",
+     "evaluator": "no-independent-validator",
+     "rationale": "No independent validator exists yet for anomaly/w5a-name-contradiction leads; this lead has only been produced by weirdness-rules@0 and has not been challenged.",
+     "hypothesis_id": "43178849-b56e-4905-b3df-1825c0ef55c4"
+    },
+    {
+     "outcome": "inconclusive",
+     "evaluator": "no-independent-validator",
+     "rationale": "No independent validator exists yet for integer-overflow leads; this lead has only been produced by weirdness-rules@0 and has not been challenged.",
+     "hypothesis_id": "3218e3f6-93be-4a8f-b8f7-74bf780c84bd"
+    },
+    {
+     "outcome": "inconclusive",
+     "evaluator": "no-independent-validator",
+     "rationale": "No independent validator exists yet for integer-overflow leads; this lead has only been produced by weirdness-rules@0 and has not been challenged.",
+     "hypothesis_id": "0cd94e7c-d6d7-484b-a595-4f586d786953"
+    },
+    {
+     "outcome": "inconclusive",
+     "evaluator": "execution-challenge-access-control",
+     "rationale": "unprivileged-caller execution (reachability of the sensitive statement): not modelled: right is not a number.",
+     "hypothesis_id": "31ec70d6-4f20-429d-9e15-18be641427f7"
+    },
+    {
+     "outcome": "inconclusive",
+     "evaluator": "no-independent-validator",
+     "rationale": "No independent validator exists yet for anomaly/w5a-name-contradiction leads; this lead has only been produced by weirdness-rules@0 and has not been challenged.",
+     "hypothesis_id": "4f6ed528-387b-41c1-88d7-2d5adcc551f9"
+    },
+    {
+     "outcome": "inconclusive",
+     "evaluator": "execution-challenge-unchecked-call",
+     "rationale": "failing low-level call: does the function still complete and advance state or retain ether?: not modelled: unknown identifier now.",
+     "hypothesis_id": "5d2d5eac-903a-40b1-8794-4ca8dd1514a0"
+    },
+    {
+     "outcome": "supports",
+     "evaluator": "reentrancy-execution-validator",
+     "rationale": "Executed model: a re-entrant attacker extracts 2 ether where the best honest sequence of the same calls extracts 1 ether (attacker credit 1 ether, amount 1 ether, re-entering withdrawBalance, depth 1). Trace: scenario: contract holds 11 ether (attacker credit 1 ether, others 10 ether) | entry: withdrawBalance() | withdrawBalance: call sends 1 ether to the attacker (line 17) | attacker receive hook re-enters withdrawBalance() at depth 1 (triggered by line 17) | withdrawBalance: call sends 1 ether to the attacker (line 17) | result: attacker received 2 ether in 2 payout(s); honest sequence: 1 et",
+     "hypothesis_id": "a90c1783-ba10-40e5-b783-dd62d8160bf3"
+    },
+    {
+     "outcome": "inconclusive",
+     "evaluator": "execution-challenge-access-control",
+     "rationale": "unprivileged-caller execution (reachability of the sensitive statement): the sensitive statement is not reachable even by the privileged deployer in the model (statement not executed), so the model cannot judge it.",
+     "hypothesis_id": "192e3a2f-33a4-408e-b1a0-47be58b6e301"
+    },
+    {
+     "outcome": "supports",
+     "evaluator": "execution-challenge-access-control",
+     "rationale": "unprivileged-caller execution (reachability of the sensitive statement): an unprivileged caller runs changeOwner to completion and reaches unprotected_function/Unprotected.sol:21: the flagged statement executed. Trace: note: this shows REACHABILITY by an unprivileged caller; whether the statement is a privileged action is the specialist's classification, not something execution can prove | deployment: privileged address is a third party; constructor run by it | attacker calls changeOwner(...) -> completes without reverting.",
+     "hypothesis_id": "b64c8b2c-2a64-4ddb-b08a-ec1d3b12eb35"
+    },
+    {
+     "outcome": "inconclusive",
+     "evaluator": "no-independent-validator",
+     "rationale": "No independent validator exists yet for anomaly/w1-guard-gap leads; this lead has only been produced by weirdness-rules@0 and has not been challenged.",
+     "hypothesis_id": "d4a6413d-1c69-4d9e-a36b-5f75e0768c52"
+    },
+    {
+     "outcome": "inconclusive",
+     "evaluator": "no-independent-validator",
+     "rationale": "No independent validator exists yet for anomaly/w2-cowrite-gap leads; this lead has only been produced by weirdness-rules@0 and has not been challenged.",
+     "hypothesis_id": "a2107d0d-d0db-41e6-8d3c-28cb9d2c6b3e"
+    },
+    {
+     "outcome": "inconclusive",
+     "evaluator": "no-independent-validator",
+     "rationale": "No independent validator exists yet for anomaly/w2-cowrite-gap leads; this lead has only been produced by weirdness-rules@0 and has not been challenged.",
+     "hypothesis_id": "92c26f80-06fd-47fd-9b1d-ec147991b8e9"
+    },
+    {
+     "outcome": "inconclusive",
+     "evaluator": "no-independent-validator",
+     "rationale": "No independent validator exists yet for anomaly/w2-cowrite-gap leads; this lead has only been produced by weirdness-rules@0 and has not been challenged.",
+     "hypothesis_id": "af0dcd53-dda0-4599-b5f2-fd4622d18da5"
+    },
+    {
+     "outcome": "inconclusive",
+     "evaluator": "no-independent-validator",
+     "rationale": "No independent validator exists yet for anomaly/w2-cowrite-gap leads; this lead has only been produced by weirdness-rules@0 and has not been challenged.",
+     "hypothesis_id": "fac3ec1a-3872-4a73-a88f-fee135874e27"
+    },
+    {
+     "outcome": "inconclusive",
+     "evaluator": "no-independent-validator",
+     "rationale": "No independent validator exists yet for anomaly/w2-cowrite-gap leads; this lead has only been produced by weirdness-rules@0 and has not been challenged.",
+     "hypothesis_id": "d53ba941-1ade-4b8b-804c-2894005a212c"
+    },
+    {
+     "outcome": "inconclusive",
+     "evaluator": "no-independent-validator",
+     "rationale": "No independent validator exists yet for anomaly/w2-cowrite-gap leads; this lead has only been produced by weirdness-rules@0 and has not been challenged.",
+     "hypothesis_id": "6db81712-62ca-499b-bfaf-046d6f69e46f"
+    },
+    {
+     "outcome": "inconclusive",
+     "evaluator": "no-independent-validator",
+     "rationale": "No independent validator exists yet for anomaly/w2-cowrite-gap leads; this lead has only been produced by weirdness-rules@0 and has not been challenged.",
+     "hypothesis_id": "2cac138b-85e0-48ff-b34d-a90dd3e0ac2f"
+    },
+    {
+     "outcome": "inconclusive",
+     "evaluator": "no-independent-validator",
+     "rationale": "No independent validator exists yet for anomaly/w2-cowrite-gap leads; this lead has only been produced by weirdness-rules@0 and has not been challenged.",
+     "hypothesis_id": "052cbec5-06b3-44b6-86d2-066a3f160588"
+    },
+    {
+     "outcome": "inconclusive",
+     "evaluator": "no-independent-validator",
+     "rationale": "No independent validator exists yet for anomaly/w2-cowrite-gap leads; this lead has only been produced by weirdness-rules@0 and has not been challenged.",
+     "hypothesis_id": "4c2e06e4-8624-4e77-b8bc-87851a89a33f"
+    },
+    {
+     "outcome": "inconclusive",
+     "evaluator": "no-independent-validator",
+     "rationale": "No independent validator exists yet for anomaly/w1-guard-gap leads; this lead has only been produced by weirdness-rules@0 and has not been challenged.",
+     "hypothesis_id": "d296290b-6666-4bd0-a313-7fb1f754cf2d"
+    },
+    {
+     "outcome": "inconclusive",
+     "evaluator": "no-independent-validator",
+     "rationale": "No independent validator exists yet for anomaly/w1-guard-gap leads; this lead has only been produced by weirdness-rules@0 and has not been challenged.",
+     "hypothesis_id": "ce72b51a-e910-42a4-8e3b-7d815b73e17c"
+    },
+    {
+     "outcome": "inconclusive",
+     "evaluator": "no-independent-validator",
+     "rationale": "No independent validator exists yet for anomaly/w5a-name-contradiction leads; this lead has only been produced by weirdness-rules@0 and has not been challenged.",
+     "hypothesis_id": "56c8282a-8e9d-4ec4-aada-f1da4579c687"
+    }
+   ],
+   "snapshot_id": "c8c5e05f-3e16-42ab-a29e-70f3508b2869"
+  },
+  "status": "succeeded"
+ },
+ "evaluation_independence": [
+  {
+   "evaluation_id": "d72edae5-a12b-428c-9257-feb35a04948b",
+   "hypothesis_id": "052cbec5-06b3-44b6-86d2-066a3f160588",
+   "evaluator_id": "no-independent-validator",
+   "outcome": "inconclusive",
+   "generator_kind": "deterministic_rule",
+   "generator_id": "weirdness-rules",
+   "generator_family": "weirdness-anomaly",
+   "evaluator_family": "none",
+   "evaluator_method": "abstention",
+   "relation": "abstention"
+  },
+  {
+   "evaluation_id": "f10f8a36-9100-4254-805d-a78ec8628088",
+   "hypothesis_id": "0cd94e7c-d6d7-484b-a595-4f586d786953",
+   "evaluator_id": "no-independent-validator",
+   "outcome": "inconclusive",
+   "generator_kind": "deterministic_rule",
+   "generator_id": "weirdness-rules",
+   "generator_family": "weirdness-anomaly",
+   "evaluator_family": "none",
+   "evaluator_method": "abstention",
+   "relation": "abstention"
+  },
+  {
+   "evaluation_id": "269f0ee2-c064-4609-91e6-13f7718fbfe1",
+   "hypothesis_id": "192e3a2f-33a4-408e-b1a0-47be58b6e301",
+   "evaluator_id": "execution-challenge-access-control",
+   "outcome": "inconclusive",
+   "generator_kind": "deterministic_rule",
+   "generator_id": "weirdness-rules",
+   "generator_family": "weirdness-anomaly",
+   "evaluator_family": "agentsmith-solidity-parser",
+   "evaluator_method": "bounded-execution",
+   "relation": "cross_family"
+  },
+  {
+   "evaluation_id": "011e9496-9b52-4d67-999f-617d4a1f93cb",
+   "hypothesis_id": "2739e4e9-7506-4f5b-8631-85565f2674eb",
+   "evaluator_id": "execution-challenge-access-control",
+   "outcome": "inconclusive",
+   "generator_kind": "deterministic_rule",
+   "generator_id": "weirdness-rules",
+   "generator_family": "weirdness-anomaly",
+   "evaluator_family": "agentsmith-solidity-parser",
+   "evaluator_method": "bounded-execution",
+   "relation": "cross_family"
+  },
+  {
+   "evaluation_id": "66462f09-c99e-49c9-b0cf-e429ad46e067",
+   "hypothesis_id": "2cac138b-85e0-48ff-b34d-a90dd3e0ac2f",
+   "evaluator_id": "no-independent-validator",
+   "outcome": "inconclusive",
+   "generator_kind": "deterministic_rule",
+   "generator_id": "weirdness-rules",
+   "generator_family": "weirdness-anomaly",
+   "evaluator_family": "none",
+   "evaluator_method": "abstention",
+   "relation": "abstention"
+  },
+  {
+   "evaluation_id": "283b3717-a34f-40b4-a063-d34673a69d70",
+   "hypothesis_id": "31ec70d6-4f20-429d-9e15-18be641427f7",
+   "evaluator_id": "execution-challenge-access-control",
+   "outcome": "inconclusive",
+   "generator_kind": "deterministic_rule",
+   "generator_id": "weirdness-rules",
+   "generator_family": "weirdness-anomaly",
+   "evaluator_family": "agentsmith-solidity-parser",
+   "evaluator_method": "bounded-execution",
+   "relation": "cross_family"
+  },
+  {
+   "evaluation_id": "884f421c-b45e-42e4-85ba-72afa1a2564f",
+   "hypothesis_id": "3218e3f6-93be-4a8f-b8f7-74bf780c84bd",
+   "evaluator_id": "no-independent-validator",
+   "outcome": "inconclusive",
+   "generator_kind": "deterministic_rule",
+   "generator_id": "weirdness-rules",
+   "generator_family": "weirdness-anomaly",
+   "evaluator_family": "none",
+   "evaluator_method": "abstention",
+   "relation": "abstention"
+  },
+  {
+   "evaluation_id": "55e1fd61-da21-4d0a-92e0-e227dc5c8521",
+   "hypothesis_id": "43178849-b56e-4905-b3df-1825c0ef55c4",
+   "evaluator_id": "no-independent-validator",
+   "outcome": "inconclusive",
+   "generator_kind": "deterministic_rule",
+   "generator_id": "weirdness-rules",
+   "generator_family": "weirdness-anomaly",
+   "evaluator_family": "none",
+   "evaluator_method": "abstention",
+   "relation": "abstention"
+  },
+  {
+   "evaluation_id": "774790c8-2c4c-4f0d-87d8-1607de1e5059",
+   "hypothesis_id": "4c2e06e4-8624-4e77-b8bc-87851a89a33f",
+   "evaluator_id": "no-independent-validator",
+   "outcome": "inconclusive",
+   "generator_kind": "deterministic_rule",
+   "generator_id": "weirdness-rules",
+   "generator_family": "weirdness-anomaly",
+   "evaluator_family": "none",
+   "evaluator_method": "abstention",
+   "relation": "abstention"
+  },
+  {
+   "evaluation_id": "ce2c499c-d059-4537-912f-2509057e47a2",
+   "hypothesis_id": "4f6ed528-387b-41c1-88d7-2d5adcc551f9",
+   "evaluator_id": "no-independent-validator",
+   "outcome": "inconclusive",
+   "generator_kind": "deterministic_rule",
+   "generator_id": "weirdness-rules",
+   "generator_family": "weirdness-anomaly",
+   "evaluator_family": "none",
+   "evaluator_method": "abstention",
+   "relation": "abstention"
+  },
+  {
+   "evaluation_id": "6b9e325d-fa07-41d9-8abc-257892532abe",
+   "hypothesis_id": "56c8282a-8e9d-4ec4-aada-f1da4579c687",
+   "evaluator_id": "no-independent-validator",
+   "outcome": "inconclusive",
+   "generator_kind": "deterministic_rule",
+   "generator_id": "weirdness-rules",
+   "generator_family": "weirdness-anomaly",
+   "evaluator_family": "none",
+   "evaluator_method": "abstention",
+   "relation": "abstention"
+  },
+  {
+   "evaluation_id": "160bbadd-ce65-4766-80d7-e70e39762498",
+   "hypothesis_id": "5d2d5eac-903a-40b1-8794-4ca8dd1514a0",
+   "evaluator_id": "execution-challenge-unchecked-call",
+   "outcome": "inconclusive",
+   "generator_kind": "deterministic_rule",
+   "generator_id": "weirdness-rules",
+   "generator_family": "weirdness-anomaly",
+   "evaluator_family": "agentsmith-solidity-parser",
+   "evaluator_method": "bounded-execution",
+   "relation": "cross_family"
+  },
+  {
+   "evaluation_id": "8a98e167-6ff3-4bb8-ab00-e56c81707d41",
+   "hypothesis_id": "6db81712-62ca-499b-bfaf-046d6f69e46f",
+   "evaluator_id": "no-independent-validator",
+   "outcome": "inconclusive",
+   "generator_kind": "deterministic_rule",
+   "generator_id": "weirdness-rules",
+   "generator_family": "weirdness-anomaly",
+   "evaluator_family": "none",
+   "evaluator_method": "abstention",
+   "relation": "abstention"
+  },
+  {
+   "evaluation_id": "70bc3bae-caad-4723-bc3a-9d928651518f",
+   "hypothesis_id": "7a32737e-6edc-44ac-a04b-af2d6e2af2f7",
+   "evaluator_id": "no-independent-validator",
+   "outcome": "inconclusive",
+   "generator_kind": "deterministic_rule",
+   "generator_id": "weirdness-rules",
+   "generator_family": "weirdness-anomaly",
+   "evaluator_family": "none",
+   "evaluator_method": "abstention",
+   "relation": "abstention"
+  },
+  {
+   "evaluation_id": "54d89fd2-b8bb-49d3-9579-ac51254134c4",
+   "hypothesis_id": "83b9e575-0629-489e-9886-3b97dddd9443",
+   "evaluator_id": "execution-challenge-unchecked-call",
+   "outcome": "supports",
+   "generator_kind": "deterministic_rule",
+   "generator_id": "weirdness-rules",
+   "generator_family": "weirdness-anomaly",
+   "evaluator_family": "agentsmith-solidity-parser",
+   "evaluator_method": "bounded-execution",
+   "relation": "cross_family"
+  },
+  {
+   "evaluation_id": "cd97b0ed-1e55-43df-a43b-aadf049541cc",
+   "hypothesis_id": "8f4b19cd-e0a3-4ff3-bd49-c74a14c0c245",
+   "evaluator_id": "no-independent-validator",
+   "outcome": "inconclusive",
+   "generator_kind": "deterministic_rule",
+   "generator_id": "weirdness-rules",
+   "generator_family": "weirdness-anomaly",
+   "evaluator_family": "none",
+   "evaluator_method": "abstention",
+   "relation": "abstention"
+  },
+  {
+   "evaluation_id": "2326eead-6412-45c4-9862-0cc74bf9c829",
+   "hypothesis_id": "92c26f80-06fd-47fd-9b1d-ec147991b8e9",
+   "evaluator_id": "no-independent-validator",
+   "outcome": "inconclusive",
+   "generator_kind": "deterministic_rule",
+   "generator_id": "weirdness-rules",
+   "generator_family": "weirdness-anomaly",
+   "evaluator_family": "none",
+   "evaluator_method": "abstention",
+   "relation": "abstention"
+  },
+  {
+   "evaluation_id": "3e17ec12-2db8-4627-9beb-ba8eb9260afa",
+   "hypothesis_id": "a2107d0d-d0db-41e6-8d3c-28cb9d2c6b3e",
+   "evaluator_id": "no-independent-validator",
+   "outcome": "inconclusive",
+   "generator_kind": "deterministic_rule",
+   "generator_id": "weirdness-rules",
+   "generator_family": "weirdness-anomaly",
+   "evaluator_family": "none",
+   "evaluator_method": "abstention",
+   "relation": "abstention"
+  },
+  {
+   "evaluation_id": "b49ee372-51d4-4103-862a-10369044e414",
+   "hypothesis_id": "a3194dbd-547b-4ee6-b5ad-db926a7b62af",
+   "evaluator_id": "no-independent-validator",
+   "outcome": "inconclusive",
+   "generator_kind": "deterministic_rule",
+   "generator_id": "weirdness-rules",
+   "generator_family": "weirdness-anomaly",
+   "evaluator_family": "none",
+   "evaluator_method": "abstention",
+   "relation": "abstention"
+  },
+  {
+   "evaluation_id": "f3ae8fa0-2f9c-40d6-9be1-5a57ec7aaff9",
+   "hypothesis_id": "a90c1783-ba10-40e5-b783-dd62d8160bf3",
+   "evaluator_id": "reentrancy-execution-validator",
+   "outcome": "supports",
+   "generator_kind": "deterministic_rule",
+   "generator_id": "weirdness-rules",
+   "generator_family": "weirdness-anomaly",
+   "evaluator_family": "agentsmith-solidity-parser",
+   "evaluator_method": "bounded-execution",
+   "relation": "cross_family"
+  },
+  {
+   "evaluation_id": "4a45ad7e-b152-4579-8ca9-09c0bd5d66cb",
+   "hypothesis_id": "af0dcd53-dda0-4599-b5f2-fd4622d18da5",
+   "evaluator_id": "no-independent-validator",
+   "outcome": "inconclusive",
+   "generator_kind": "deterministic_rule",
+   "generator_id": "weirdness-rules",
+   "generator_family": "weirdness-anomaly",
+   "evaluator_family": "none",
+   "evaluator_method": "abstention",
+   "relation": "abstention"
+  },
+  {
+   "evaluation_id": "ffa688ba-9d03-4ad9-963f-9094ed6b19d5",
+   "hypothesis_id": "b64c8b2c-2a64-4ddb-b08a-ec1d3b12eb35",
+   "evaluator_id": "execution-challenge-access-control",
+   "outcome": "supports",
+   "generator_kind": "deterministic_rule",
+   "generator_id": "weirdness-rules",
+   "generator_family": "weirdness-anomaly",
+   "evaluator_family": "agentsmith-solidity-parser",
+   "evaluator_method": "bounded-execution",
+   "relation": "cross_family"
+  },
+  {
+   "evaluation_id": "fafa4e23-f06f-49ed-8bbb-79959ecea402",
+   "hypothesis_id": "ce72b51a-e910-42a4-8e3b-7d815b73e17c",
+   "evaluator_id": "no-independent-validator",
+   "outcome": "inconclusive",
+   "generator_kind": "deterministic_rule",
+   "generator_id": "weirdness-rules",
+   "generator_family": "weirdness-anomaly",
+   "evaluator_family": "none",
+   "evaluator_method": "abstention",
+   "relation": "abstention"
+  },
+  {
+   "evaluation_id": "f4b31a9e-3a4b-4740-910a-94f5df31a640",
+   "hypothesis_id": "d296290b-6666-4bd0-a313-7fb1f754cf2d",
+   "evaluator_id": "no-independent-validator",
+   "outcome": "inconclusive",
+   "generator_kind": "deterministic_rule",
+   "generator_id": "weirdness-rules",
+   "generator_family": "weirdness-anomaly",
+   "evaluator_family": "none",
+   "evaluator_method": "abstention",
+   "relation": "abstention"
+  },
+  {
+   "evaluation_id": "4fdea211-50f6-4c70-8592-014b375d1ebc",
+   "hypothesis_id": "d4a6413d-1c69-4d9e-a36b-5f75e0768c52",
+   "evaluator_id": "no-independent-validator",
+   "outcome": "inconclusive",
+   "generator_kind": "deterministic_rule",
+   "generator_id": "weirdness-rules",
+   "generator_family": "weirdness-anomaly",
+   "evaluator_family": "none",
+   "evaluator_method": "abstention",
+   "relation": "abstention"
+  },
+  {
+   "evaluation_id": "3ffb6531-a928-4f89-be63-55cc7c754100",
+   "hypothesis_id": "d53ba941-1ade-4b8b-804c-2894005a212c",
+   "evaluator_id": "no-independent-validator",
+   "outcome": "inconclusive",
+   "generator_kind": "deterministic_rule",
+   "generator_id": "weirdness-rules",
+   "generator_family": "weirdness-anomaly",
+   "evaluator_family": "none",
+   "evaluator_method": "abstention",
+   "relation": "abstention"
+  },
+  {
+   "evaluation_id": "15a33a36-ece3-4b6b-86a2-5cda48846e45",
+   "hypothesis_id": "fac3ec1a-3872-4a73-a88f-fee135874e27",
+   "evaluator_id": "no-independent-validator",
+   "outcome": "inconclusive",
+   "generator_kind": "deterministic_rule",
+   "generator_id": "weirdness-rules",
+   "generator_family": "weirdness-anomaly",
+   "evaluator_family": "none",
+   "evaluator_method": "abstention",
+   "relation": "abstention"
+  }
+ ],
+ "run_after": {
+  "status": "succeeded",
+  "completed_at": "2026-11-28T23:54:13.787Z"
+ },
+ "wall_ms": 9687
+}
