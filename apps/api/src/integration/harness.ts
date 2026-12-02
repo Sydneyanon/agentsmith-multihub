@@ -1,5 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { spawn } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { assertDisposableTestDatabaseUrl, assertLoopbackDatabaseUrl } from "../db-safety.js";
@@ -119,13 +121,20 @@ export function runScript(script: string, env: Record<string, string>): Promise<
   });
 }
 
-export async function migratedTestDatabase(): Promise<TestDatabase> {
+/**
+ * A throwaway database migrated with every file in db/migrations. Migration 0034 (the human-approval gate) is then REMOVED again with its
+ * own rollback unless `approvalsGate: true`: most suites exercise the pipeline itself and create research runs directly, as a database
+ * before 0034 allows. The gate's own suites (research-approvals, worker-approval-gate, approval-gate-mandatory, migration-0034-upgrade)
+ * keep or re-install it, so the gate is always tested against the real migration file.
+ */
+export async function migratedTestDatabase(opts: { approvalsGate?: boolean } = {}): Promise<TestDatabase> {
   const db = await createTestDatabase();
   const result = await runMigrate({ directUrl: db.url });
   if (result.code !== 0) {
     await db.drop();
     throw new Error(`Migrations failed in the test database: ${result.stderr.slice(0, 500)}`);
   }
+  if (!opts.approvalsGate) await db.pool.query(readFileSync(join(REPO_ROOT, "db", "rollbacks", "0034_research_approvals.rollback.sql"), "utf8"));
   if (restrictedMode) {
     const rt = await createRuntimeRole(db);
     db.runtimeRole = rt.role;

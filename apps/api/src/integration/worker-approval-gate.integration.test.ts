@@ -9,7 +9,7 @@ import { ApprovalError } from "../approvals/gate.js";
 import { recordApprovalIn } from "../approvals/store.js";
 import { cancelUnapprovedResearchRuns, listUnapprovedResearchRuns } from "../approvals/unapproved-runs.js";
 import { approvalGatePolicy, WorkflowWorker } from "../worker.js";
-import { applyApprovalsDraft } from "./drafts.js";
+import { APPROVALS_MIGRATION, applyApprovalsDraft } from "./drafts.js";
 import { migratedTestDatabase, REPO_ROOT, runScript, skipIntegration, type TestDatabase } from "./harness.js";
 
 /**
@@ -215,7 +215,7 @@ describe.skipIf(skipIntegration)("a Fly `writer`-like worker cannot create runs 
     const lc = await wr!.connect();
     try { await lc.query("BEGIN"); expect(await refused(recordApprovalIn(lc, { kind: "operator_targeted", decidedBy: "listed", repository: "acme/b", ref: X, stages: {} }))).toBe("resolved"); await lc.query("COMMIT"); }
     finally { lc.release(); }
-    await owner().query(readFileSync(join(REPO_ROOT, "db", "drafts", "r4-research-approvals", "0034_research_approvals.rollback.sql"), "utf8"));
+    await owner().query(readFileSync(join(REPO_ROOT, APPROVALS_MIGRATION.rollback), "utf8"));
     const left = (await owner().query(`SELECT count(*)::int AS n FROM pg_proc WHERE proname IN ('research_is_approver','research_require_approver','research_require_owner')`)).rows[0].n;
     expect(left).toBe(0);
     expect((await owner().query("SELECT to_regclass('research_approver_roles') AS t")).rows[0].t).toBeNull();
