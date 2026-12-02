@@ -210,6 +210,6 @@ export function renderEngineDetail(e: EngineEvaluation, id: string): HTMLElement
 export function renderEngines(ctx: Ctx, id?: string): HTMLElement {
   const body = h("div", {});
   loadInto(body, () => ctx.api.get<EngineEvaluation>("/v1/engine/evaluation"), (e) => (id ? renderEngineDetail(e, id) : renderEngineOverview(e)));
-  return h("div", { class: "view" }, h("div", { class: "view-head" }, h("h1", {}, "Engine Evaluation"),
-    h("p", { class: "muted" }, "Engine Control Room: how each engine and AI component performs, from evidence only.")), body);
+  return h("div", { class: "view" }, h("div", { class: "view-head" }, h("h1", {}, "Sentinel"),
+    h("p", { class: "muted" }, "How each engine and AI component performs, from evidence only. Read-only.")), body);
 }

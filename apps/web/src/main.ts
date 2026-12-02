@@ -21,7 +21,6 @@ import { renderMission } from "./view-mission.js";
 import { REFRESH_MS } from "./live.js";
 import type { EngineStatus } from "./types.js";
 import { word } from "./vocab.js";
-import { startMatrixRain } from "./matrix-rain.js";
 
 const NAV_ICON: Record<string, string> = { mission: "⌖", control: "◉", engines: "◬", operations: "▥", home: "◈", projects: "▤", repository: "⌥", hypotheses: "✦", evidence: "▣", activity: "≋", investigations: "⚖", bounties: "◎", council: "☷", reviews: "◐", findings: "⚑", knowledge: "❖", system: "⚙" };
 
@@ -121,4 +120,4 @@ export function boot(root: HTMLElement): void {
 }
 
 const mountPoint = typeof document !== "undefined" ? document.getElementById("app") : null;
-if (mountPoint) { startMatrixRain(); boot(mountPoint); }
+if (mountPoint) boot(mountPoint);
