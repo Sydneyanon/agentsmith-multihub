@@ -1,0 +1,59 @@
+{
+ "command": "REQUIRE_INTEGRATION=1 npx vitest run apps/api/src/integration/collection-watchdog",
+ "mutations": [
+  {
+   "name": "collects even when a run started recently",
+   "file": "apps/api/src/bounties/watchdog.ts",
+   "old": "if (last && now().getTime() - last.getTime() < o.staleAfterMs) return",
+   "new": "if (false) return"
+  },
+  {
+   "name": "forces every source",
+   "file": "apps/api/src/bounties/watchdog.ts",
+   "old": "{ trigger: \"schedule\", startedBy: WATCHDOG_STARTED_BY, http: o.http, now }",
+   "new": "{ trigger: \"schedule\", startedBy: WATCHDOG_STARTED_BY, http: o.http, now, force: true }"
+  },
+  {
+   "name": "on by default",
+   "file": "apps/api/src/bounties/watchdog.ts",
+   "old": "enabled: env.BOUNTY_COLLECTION_WATCHDOG === \"true\",",
+   "new": "enabled: env.BOUNTY_COLLECTION_WATCHDOG !== \"false\","
+  },
+  {
+   "name": "checks may overlap",
+   "file": "apps/api/src/bounties/watchdog.ts",
+   "old": "if (stopped || running) return;",
+   "new": "if (stopped) return;"
+  },
+  {
+   "name": "a failing check is not caught",
+   "file": "apps/api/src/bounties/watchdog.ts",
+   "old": "      } catch (error) {\n        log.error(",
+   "new": "      } catch (error) { throw error;\n        log.error("
+  },
+  {
+   "name": "interval minimum not enforced",
+   "file": "apps/api/src/bounties/watchdog.ts",
+   "old": "BOUNTY_COLLECTION_WATCHDOG_INTERVAL_SECONDS, 900, 60)",
+   "new": "BOUNTY_COLLECTION_WATCHDOG_INTERVAL_SECONDS, 900, 1)"
+  },
+  {
+   "name": "stale-minutes minimum not enforced",
+   "file": "apps/api/src/bounties/watchdog.ts",
+   "old": "BOUNTY_COLLECTION_WATCHDOG_STALE_MINUTES, 90, 30)",
+   "new": "BOUNTY_COLLECTION_WATCHDOG_STALE_MINUTES, 90, 1)"
+  },
+  {
+   "name": "stop does not wait for a check in progress",
+   "file": "apps/api/src/bounties/watchdog.ts",
+   "old": "clearInterval(timer); await running; };",
+   "new": "clearInterval(timer); };"
+  },
+  {
+   "name": "recorded as manual, not schedule",
+   "file": "apps/api/src/bounties/watchdog.ts",
+   "old": "{ trigger: \"schedule\", startedBy: WATCHDOG_STARTED_BY, http: o.http, now }",
+   "new": "{ trigger: \"manual\", startedBy: WATCHDOG_STARTED_BY, http: o.http, now }"
+  }
+ ]
+}

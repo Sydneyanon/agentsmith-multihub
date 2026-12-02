@@ -1,4 +1,4 @@
-# Collector resilience: proposal (2026-12-02; NOT approved, nothing built)
+# Collector resilience: proposal (2026-12-02; option A built, OFF by default; enabling it needs owner approval)
 
 ## What happened
 - The collector is one scheduled Fly machine (hourly). From 07:44 to 09:44 UTC on 2026-12-02 its scheduled starts were refused by Fly
@@ -39,3 +39,15 @@ e-mail when the watchdog fires or collection is overdue for more than 3 hours.
 ## Recommendation
 Build **A + B** (no cost, no new infrastructure, testable on disposable Postgres: a test that simulates a missed run and asserts exactly
 one watchdog collection, none while the lock is held, none when a recent run exists). Decide on **C** and **D** later.
+
+## Status (2026-12-02, later the same day)
+- **A second incident confirmed the need:** the replacement machine's 13:20 scheduled start was refused the same way
+  ("governor policy blocked start"), on a different host. A manual start at 13:56 succeeded and fetched all three active sources.
+  Fly's Sydney capacity is intermittently overcommitted; moving machines does not prevent recurrence.
+- **Option A is implemented** (`apps/api/src/bounties/watchdog.ts`, wired in `server.ts`), **off unless `BOUNTY_COLLECTION_WATCHDOG=true`**.
+  Settings: `BOUNTY_COLLECTION_WATCHDOG_INTERVAL_SECONDS` (default 900, minimum 60) and `BOUNTY_COLLECTION_WATCHDOG_STALE_MINUTES`
+  (default 90, minimum 30). Tests: `integration/collection-watchdog` (7, owner and restricted modes; no network); mutation spec
+  `scripts/mutations/collection-watchdog.json` 9/9 killed.
+- **To turn it on** (owner decision): an API release containing it, plus `BOUNTY_COLLECTION_WATCHDOG=true` in `fly.hub.toml`. No new
+  machine and no new cost; the API machine is already always on. Verification after enabling: a watchdog run appears in
+  `bounty_collection_runs` (started_by `api-watchdog`) only when the scheduled collector has been silent for 90 minutes.
