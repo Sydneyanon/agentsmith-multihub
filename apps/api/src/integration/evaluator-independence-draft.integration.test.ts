@@ -127,7 +127,7 @@ describe.skipIf(skipIntegration)("DRAFT R3b (cross-family 'confirmed'): on top o
         await fresh.ownerPool.query(R3B(R3B_DRAFT.rollback)); expect(await catalog(fresh.ownerPool)).toBe(before);
       } finally { await fresh.drop(); }
     }
-  });
+  }, 60_000); // two full migrations (plus runtime-role grants in restricted mode): 3-3.6 s alone, over vitest's 5 s default under suite load
 
   describe("with R3b applied", () => {
     beforeAll(async () => { await applyR3bDraft(db); });

@@ -218,10 +218,13 @@ export async function runProgress(pool: Pool, runId: string, env: Record<string,
   // ------------------------------------------------------------------------------------------------ 1. overall
   const all = stepRows.map(activity);
   const nSucceeded = stepRows.filter((s) => s.status === "succeeded").length;
-  const current = all.find((s) => s.status === "running") ?? all.find((s) => s.status === "queued") ?? null;
+  // a finished run has no current step: steps still queued when it ended will never be claimed (rehearsal-1 finding)
+  const runEnded = run.status === "succeeded" || run.status === "failed" || run.status === "cancelled";
+  const current = runEnded ? null : all.find((s) => s.status === "running") ?? all.find((s) => s.status === "queued") ?? null;
+  const neverRan = runEnded ? all.filter((s) => s.status === "queued").length : 0;
   const overall = panel("overall", "Overall run", current ? [current] : [], {
     state: run.status === "succeeded" ? "succeeded" : run.status === "failed" ? "failed" : current?.status === "running" ? (current.lease_live ? "running" : "stalled") : run.status === "queued" ? "not_started" : "recorded",
-    state_basis: `run status ${run.status} (workflow_runs)${current ? `; current step ${current.step_key} (${current.status}${current.status === "running" ? current.lease_live ? ", live lease" : ", lease EXPIRED" : ""})` : ""}`,
+    state_basis: `run status ${run.status} (workflow_runs)${current ? `; current step ${current.step_key} (${current.status}${current.status === "running" ? current.lease_live ? ", live lease" : ", lease EXPIRED" : ""})` : ""}${neverRan ? `; ${neverRan} step(s) never ran (the run ended)` : ""}`,
     processing: [metric({ key: "stages_succeeded", label: "stages succeeded", numerator: nSucceeded, denominator: stepRows.length, unit: "stages", kind: "processing", source: "workflow_steps (status = succeeded) / workflow_steps of the run", basis: "verified",
       note: "the bar counts stages; stages differ in cost, so it does not estimate time (elapsed time per stage is listed)" })],
     issues: issuesFor(stepRows.map((s) => s.step_key)),
@@ -231,7 +234,10 @@ export async function runProgress(pool: Pool, runId: string, env: Record<string,
   for (const r of refusals.rows.filter((x) => !x.step_id || !ids.includes(String(x.step_id)))) {
     const code = String(r.code ?? "unknown"); overall.issues.refusals.by_code[code] = (overall.issues.refusals.by_code[code] ?? 0) + Number(r.n);
   }
-  if (runRefusalsWithoutStep) overall.notes.push(`${runRefusalsWithoutStep} worker-API refusals name no step of this run (bad token, schema or foreign step)`);
+  // run_terminal is the refused claim that tells a run-scoped worker the run has ended (its normal stop signal), not a fault
+  const terminalRefusals = refusals.rows.filter((r) => (!r.step_id || !ids.includes(String(r.step_id))) && r.code === "run_terminal").reduce((a, r) => a + Number(r.n), 0);
+  if (terminalRefusals) overall.notes.push(`${terminalRefusals} worker-API refusal(s) with code run_terminal: the run had already ended when the worker asked for work (how a run-scoped worker learns to stop)`);
+  if (runRefusalsWithoutStep - terminalRefusals) overall.notes.push(`${runRefusalsWithoutStep - terminalRefusals} worker-API refusals name no step of this run (bad token, schema or foreign step)`);
   const stages = all.map((s) => ({ step_key: s.step_key, status: s.status, attempt: s.attempt, elapsed_seconds: s.elapsed_seconds, lease_live: s.lease_live, started_at: s.started_at, completed_at: s.completed_at }));
 
   // ------------------------------------------------------------------------------------------------ 2. programme discovery
