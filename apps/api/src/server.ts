@@ -7,6 +7,7 @@ import { runRoleGuard } from "./db-roles.js";
 import { API_APP_NAME } from "./engine-status.js";
 import { GitHubSource, githubSourceFromEnv } from "./acquisition/github-source.js";
 import { readGitHubAuth } from "./net/github-auth.js";
+import { collectionWatchdogSettings, startCollectionWatchdog } from "./bounties/watchdog.js";
 
 const pool = config.databaseUrl ? new Pool(buildPoolConfig(process.env, { max: 5, onWarning: stderrWarning, applicationName: API_APP_NAME })) : undefined;
 
@@ -37,6 +38,13 @@ try {
     const internal = createServer((req, res) => app.server.emit("request", req, res));
     await new Promise<void>((resolve, reject) => { internal.once("error", reject); internal.listen(config.workerApi.port, config.workerApi.host, () => resolve()); });
     app.log.info({ host: config.workerApi.host, port: config.workerApi.port }, "internal worker API listening on the private listener only");
+  }
+  // Collection watchdog (off unless BOUNTY_COLLECTION_WATCHDOG=true): runs a collection only when no run has started for 90 minutes,
+  // under the collector's own advisory lock, so a scheduled collector machine that Fly refuses to start does not stop collection.
+  const watchdog = collectionWatchdogSettings(process.env);
+  if (pool && watchdog.enabled) {
+    // the timer is unref()'d, so it never keeps the process alive; hooks cannot be added once the server is listening
+    startCollectionWatchdog(pool, watchdog, { info: (o, m) => app.log.info(o, m), error: (o, m) => app.log.error(o, m) });
   }
   if (config.environment === "production" && config.hubAllowedHosts.length === 0) app.log.warn("HUB_ALLOWED_HOSTS is not set: any Host header is served in production");
   // After listening and not awaited: an unreachable or paused database must never delay or prevent boot (liveness and honest readiness first).
