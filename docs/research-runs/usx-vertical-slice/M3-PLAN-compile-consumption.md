@@ -97,6 +97,13 @@ loadVerifiedCompileContext(db, { snapshotId })  ->  {
   production callers, `analysis/solidity`, E-ALLOW untouched. Tests: `target-compile.test.ts` (seams), `compile-context-of-run.integration.test.ts`
   (attach, both DB modes), and a real-image `compileTarget` case proving the recorded solc + via-IR/optimizer/evm flags reach the real solc.
 
+> **BUILT (2026-12-02, I2):** `engine/tools/compile-consistency.test.ts` proves that from ONE verified profile, forge, Slither and
+> `compileTarget` derive the same **solc version** and **remapping set**, that the bytecode producers (forge + `compileTarget`) apply the
+> same via-IR/optimizer/runs/evm, that the file pragma is never consulted (no silent fallback), and that each seam rejects an unsupported
+> solc naming the field. Honest scope: Slither's argv carries only `--solc`/`--solc-remaps` (IR analyser, not a bytecode producer).
+> `integration/compile-consistency.integration.test.ts` proves missing/tampered/unsupported are rejected on every path (forge's adapter and
+> the shared adapter used by Slither + `compileTarget`), both owner and restricted-role modes.
+
 ## 4. Consistency tests (the core of M3)
 On one run with one stored profile, assert **every** engine path receives **identical** settings:
 - the solc **version** forge, Slither and `compileTarget` use is the same and equals `profile.solc_version`;
