@@ -135,6 +135,49 @@ The integration points are recorded in `unified-research-workflow.md` section 7.
 - **Hunt is out of scope (owner decision 2026-12-02):** the separate Hunt pipeline is not revived, integrated or investigated, and is not part of the future architecture. Its repository is not deleted without the owner's explicit confirmation. **No Vercel.**
 - Credentials are never requested, printed or stored by the agent; the bearer token stays in the owner's custody.
 
+## 3★. Current status (2026-12-02): operational recovery
+**What this section is.** The phase programme above is unchanged. This records where each phase stands **operationally**, using six
+levels that are not interchangeable: **built** (code exists) → **tested** (passes local unit/integration tests on disposable databases)
+→ **integrated** (works end to end with the stages it feeds, in development) → **deployed** (running in production) → **operational**
+(doing its job on real data, on schedule) → **independently proven** (its results confirmed by someone or something other than itself).
+The older table below (2026-11-26) is kept as history.
+
+**The next major milestone is the first controlled investigation:** one real opportunity travels from discovery, through acquisition
+and the engines, to an evidence-backed dossier visible on the hub. Progress is measured by that, not by components built.
+
+| Phase / capability | Highest level reached | Evidence | What blocks the next level |
+|---|---|---|---|
+| **5.0 Bounty discovery** (collector, opportunities, eligibility, ranking) | **operational** (partly) | Hourly collector; 568 programmes, 375 officially confirmed, 169 eligible (2026-12-02); public feed fresh | Collector machine still on the previous image (Fly host capacity refusals); Cantina/Immunefi blocked by policy; enrichment, bridge and monitor not scheduled |
+| **5.1 Research-state foundation** | **deployed** (schema), unused | Migrations 0007, 0015, 0016 applied | 0034 (run approval gate): **built and tested on `feat/promote-0034`, not applied**; approval integrity (signed approvals) in progress; **M3 human-review and outcome API not built** |
+| **5.2 Acquisition and sealed snapshots** | **integrated** (development) | Real-repository acquisition in development; 65/65 acquisition mutants killed (2026-12-02) | No production run; P1 (target) waits on the owner running the read-only query; P4 (pinned commit approval) defined, not executed |
+| **5.3–5.7 Engines and dossiers** | **integrated** (development) | Structural analysis, specialists, validators, dossier builder tested end to end on disposable databases | No production run; no worker deployed |
+| **5.8 Benchmarks** | **tested** | Frozen corpora unchanged | Not part of the first investigation |
+| **Live Engine Control Room / hub** | **deployed**; discovery **operational** | `/hub/`, `/bounties/`, `/public/bounties.json` serving | No research run exists to show; outcomes need M3 |
+
+**Releases (kept separate):**
+- **API: deployed 2026-12-02.** Commit `f578e93`, image `registry.fly.io/agentsmith-hub@sha256:49a030c1205e9943abdd24d8838391763a151720be195df75a4553c263f44918`
+  (Docker-less plan-filtered build; config digest `558e7880…` identical to the tested candidate; smoke 41/41). Machine `2870320f99dd68`
+  healthy; `/health/*`, `/hub/`, `/bounties/`, `/public/bounties.json` 200; `/v1/*` 401 without a token; other hosts 421. No migration,
+  configuration or secret change. Rollback image: `sha256:7fca9726…` (commit `5c12ebe`).
+- **Collector: NOT yet deployed.** Machine `8747e47a1501d8` refuses the image update with Fly's "insufficient memory available … on the
+  current host"; it keeps running the previous image `7fca9726…` on its hourly schedule. Retrying on the same machine; moving it to
+  another host (a new machine) needs owner approval.
+- The release is **not complete** until both are verified.
+
+**Work in flight:** docs PR #22 (Hunt out of scope, first-investigation plan, verification record); `tooling/mutation-spec-refresh`
+(four stale mutation patterns, runner counts every loaded test); `feat/promote-0034` (0034 promoted, harness, upgrade-path test,
+worker-endpoint auth-failure and quota tests; not merged, not applied); `feat/signed-approvals` (owner-signed approvals verified by the
+credential-less worker, so a compromised API holding the owner role cannot authorise research; in progress).
+
+**Next, in order (Stage 1 → 3 of the recovery):**
+1. Finish the collector deployment; keep discovery operating.
+2. Complete research-run governance: 0034 + signed approvals tested and reviewed; gates 1–4 of `docs/approvals-0034-activation-gates.md`;
+   then separate owner approvals to apply 0034 and enable the private worker endpoint.
+3. P1 (owner runs the read-only query) → P4 (pinned commit, owner-signed approval) → one attended run → snapshot, dossier, hub.
+4. Then M3 (`docs/execution-plan.md`): human review and outcome recording. **0034 is not M3**: 0034 decides whether a run may execute;
+   M3 records what a human concluded afterwards. Both are needed.
+5. Only then: scheduled enrichment, bridge and monitor; more than one concurrent investigation.
+
 ## 3. Phase-by-phase status (verified 2026-11-26)
 Status vocabulary: **Implemented and verified** / **Implemented but unverified** / **Designed but not implemented** / **Blocked** / **Awaiting approval** / **Future work**.
 "Verified" here means exercised against the real thing it depends on; passing local tests alone does not make a phase complete.

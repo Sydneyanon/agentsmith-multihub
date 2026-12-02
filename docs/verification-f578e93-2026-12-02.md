@@ -1,4 +1,4 @@
-# Verification and release candidate: main `f578e93` (2026-12-02, NOT APPROVED, NOT DEPLOYED)
+# Verification and release: main `f578e93` (2026-12-02; API deployed, collector pending)
 
 Local session run. It is not independent CI and not evidence of a deployment. Nothing in production was changed.
 
@@ -93,3 +93,28 @@ Approved image `registry.fly.io/agentsmith-hub@sha256:7fca9726513adf48526c741ece
 ## 4. Production as read on 2026-12-02 (read-only `fly machine list`, `fly secrets list` names only)
 `2870320f99dd68` (`late-meadow-8506`, API) started; `8747e47a1501d8` (`bounty-collector`, hourly) stopped between runs; both on
 `7fca9726…`. No worker machine; `WORKER_API_ENABLED` not set.
+
+## 5. Release (owner-approved 2026-12-02: API and collector only)
+**Correction.** Section 3 said the locally assembled digest `sha256:1056613e…` would become the registry digest. It did not: the
+registry stores an OCI manifest, while `crane digest --tarball` hashes a Docker-format manifest. The pushed image is
+`sha256:49a030c1205e9943abdd24d8838391763a151720be195df75a4553c263f44918`. Its **content is the tested candidate**: config digest
+`558e78803545df2763f7939a58225da818ede81f7831cb032aefceef9c739e45` is identical to the local tarball's (it fixes every layer diff_id and
+runtime setting), and the app layer blob is the tested `app.tar.gz` (`453a182c…`). `hub-image.sh push` re-checked the pushed image
+against the tested layer: architecture, OS, last layer, base + 1 layers, user, workdir, cmd, entrypoint, NODE_ENV and port all PASS.
+
+**Before deployment:** production on `7fca9726…` (release 21), both machines; health 200; no `release_command` in `fly.hub.toml`; its
+environment keys identical to the running machine's; the server never migrates (migrations run only via `db:migrate`).
+
+**API: deployed.** `fly deploy --config fly.hub.toml --app agentsmith-hub --image …@sha256:49a030c1… --ha=false`. Machine
+`2870320f99dd68` on `49a030c1…`, health check passing. Public checks: `/health/live`, `/health/ready` (postgres ok), `/hub/`, `/bounties/`,
+`/public/bounties.json` 200 (568 programmes, 169 eligible); `/v1/research/overview` 401 without a token; another `Host` gets 421 except
+`/health/*` (exempt by design, `host-guard.ts:29`). Logs: no errors; the existing warning "runtime role is not least-privilege" (owner
+role, accepted Fly limitation). The DNS warning printed by `fly deploy` concerns `agentsmith-hub.fly.dev`, which this app refuses anyway.
+
+**Collector: NOT deployed.** `fly machine update 8747e47a1501d8 --image …@sha256:49a030c1…` was refused three times with "could not
+reserve resource for machine: insufficient memory available to fulfill request on the current host". Nothing changed: the machine
+stays on `7fca9726…` with schedule `hourly`, its command and `DATABASE_CONNECT_TIMEOUT_MS=30000`. Retries continue on the same machine;
+moving it to another host means creating a new machine, which needs owner approval.
+
+**Rollback** (unchanged): API to `…@sha256:7fca9726513adf48526c741eceb66f7d5023dce1535125d6f442d87c9a3e7b63`; the image remains in the
+registry (release 21).
