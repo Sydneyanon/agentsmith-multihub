@@ -159,7 +159,7 @@ export function controlBody(ctx: Ctx, s: EngineStatus, projects: ProjectSummary[
 
 export function renderControl(ctx: Ctx): HTMLElement {
   const root = h("div", { class: "view view-control" });
-  root.append(h("div", { class: "view-head" }, h("h1", {}, "Control Room"), h("a", { class: "btn ops-link", href: "#/operations" }, "Live operations ▸"), h("a", { class: "btn ops-link council-link", href: "#/council" }, "Council ▸"), h("p", { class: "muted" }, "What the engine is doing now, read from the database on every refresh. Nothing here is sample or simulated data unless the banner says so.")),
+  root.append(h("div", { class: "view-head" }, h("h1", {}, "Control Room"), h("a", { class: "btn ops-link", href: "#/operations" }, "Live operations ▸"), h("a", { class: "btn ops-link council-link", href: "#/council" }, "Council ▸"), h("a", { class: "btn ops-link engines-link", href: "#/engines" }, "Engine evaluation ▸"), h("p", { class: "muted" }, "What the engine is doing now, read from the database on every refresh. Nothing here is sample or simulated data unless the banner says so.")),
     livePanel(() => Promise.all([ctx.api.get<EngineStatus>("/v1/engine/status"), ctx.api.get<Page<ProjectSummary>>("/v1/research/projects", { limit: 50 })]),
       ([s, p]) => controlBody(ctx, s, p?.items ?? []), { generatedAt: ([s]) => s?.generated_at ?? null }));
   return root;
