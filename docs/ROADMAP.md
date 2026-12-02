@@ -170,6 +170,22 @@ and the engines, to an evidence-backed dossier visible on the hub. Progress is m
   `docs/collector-resilience-proposal.md` (not approved).
 - The release is **not complete** until both are verified.
 
+**Night of 2026-12-02 (verified results; evaluation programme starts from here):**
+- **Offline dress rehearsal of the first investigation: PASS** (PR #39; `docs/research-runs/rehearsal-1/`): 31/31 steps, 15/15 safety
+  assertions, real compiled entry points under `NODE_ENV=production` in a no-network namespace; discovery → mapping → P4 pin → owner-signed
+  approval → targeted run → credential-less remote worker → sealed snapshot → dossier (18 entries) → Operations view. **Engines that
+  actually ran: structural analysis and the same-family execution validators only.** Not run in the production-configured plan: Slither,
+  Foundry, APEX, Weirdness (exact blockers in the rehearsal README). `multi_engine` = 0; cross-family corroboration = 0.
+- **Audits merged:** engine capability (PR #33), Security Knowledge Library (PR #34: design only, 0 records; none of the named
+  sources acquired, validated or integrated), AI agents (PR #36: AgentSmith never calls a model; no Grok research agent exists in this repository),
+  Sentinel I8 prerequisites and the Phase 5.8 benchmark plan (PR #35, proposed).
+- **Defects fixed with failing-first tests:** attended specialists were credited with coverage they never stated (PR #38); finished runs
+  showed a phantom "current step" (PR #39). **Test gaps closed:** Weirdness noise controls 3/11 → 11/11 mutants killed; Slither wrapper 9/9
+  (PR #37).
+- **Real-code capability: unmeasured.** No engine has a real-code baseline (0 human-adjudicated real-code outcomes). The next major
+  programme is individual and combined evaluation on heldout5 (`docs/architecture/phase-5-8-benchmark-plan.md`), which needs owner
+  approvals A22/A23.
+
 **API release e39cf6c deployed (2026-12-02 14:48, owner-approved, API only):** image `sha256:36f55c523b148609c3b8c625e79abf97bf6e20d2087e3c36e5dec48cb1d5be1c`
 (config `6ba03771…` = the smoke-tested candidate, 41/41), with `BOUNTY_COLLECTION_WATCHDOG=true` (PR #31). Shipped migrations unchanged
 (0034/0035 not shipped, none run). Health passing; boot log `collection_watchdog_enabled` (900 s, 90 min); worker endpoint not
