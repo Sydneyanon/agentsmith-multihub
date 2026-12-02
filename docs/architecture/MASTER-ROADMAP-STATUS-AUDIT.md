@@ -268,7 +268,7 @@ result visible on the dashboard. The operation is **not called live** until that
 5. Confirm **Option B / G‑SEAL remain paused** (assumed yes).
 6. Confirm the **production M3 connections** (production Forge/Slither callers + acquisition-side recording) stay deferred until you sign off.
 7. **Operational Recovery (first priority):** approve the recovery *direction*, then each gated step of the owner-refined sequence
-   (`MASTER-ROADMAP-OPERATIONAL-RECOVERY-AUDIT.md §3.4`) separately: (1) confirm production state + the Hunt dashboard's data source;
+   (`MASTER-ROADMAP-OPERATIONAL-RECOVERY-AUDIT.md §3.4`) separately: (1) confirm production state and the dashboard's data source (done 2026‑12‑02; the separate Hunt pipeline is out of scope by owner decision);
    (2) single-run worker safety review; (3) one proposed test target + boundaries; (4) one controlled run; (5) verify snapshot, dossier and
    dashboard record; (6) only then recurring scheduling. Follow-ons (HackenProof fix, outcome/human-review API B‑M3) are separate approvals.
    **Nothing started.**
