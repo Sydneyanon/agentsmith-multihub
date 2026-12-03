@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url";
 import { parseFoundryRemappings, parseGitmodulesFull, parseRemappingsTxt, submoduleRepository } from "../apps/api/src/acquisition/dependencies.js";
 import {
   autoLibRemappings, checkCompiler, checkDependencies, checkEnginesCanAnalyse, checkLicence, checkNotACopy, checkNotSeen, checkRealCode, declaredScope, importGraph,
-  inScopeProduction, isSealed, S1_EXCLUDED, poolHalf, poolOrder, repositoryKey, S2_COMPARISON_SET, searchNames, SELECTION_VERSION, sha256Hex, slitherCompileCheck,
+  inScopeProduction, isSealed, S1_ADMIN_RECORDS, S1_EXCLUDED, candidateCodeIn, poolHalf, poolOrder, repositoryKey, S2_COMPARISON_SET, searchNames, SELECTION_VERSION, sha256Hex, slitherCompileCheck,
   type CheckResult, type ForkInfo, type Remap,
 } from "../apps/api/src/brain/forge/selection.js";
 import { isSafeRemapping } from "../apps/api/src/engine/tools/slither.js";
@@ -123,7 +123,10 @@ async function main(): Promise<void> {
     facts.sol_manifest_sha256 = sha256Hex([...solDigests].sort((a, b) => (Buffer.from(a.path) < Buffer.from(b.path) ? -1 : 1)).map((d) => `${d.path}\t${d.sha256}\n`).join(""));
 
     // S1
-    checks.push(checkNotSeen(c.repository, { exposureText, used, hits: searchNames(ownFiles, c.repository) }));
+    const hits = searchNames(ownFiles, c.repository);
+    const candidateSol = sol.map((e) => ({ path: e.path, text: solBlobs.get(e.oid)!.toString("utf8") }));
+    const admin = hits.filter((h) => S1_ADMIN_RECORDS.includes(h)).map((h) => { const t = ownFiles.find((f) => f.path === h)!.text; return { path: h, sha256: sha256Hex(Buffer.from(t, "latin1")), codeLines: candidateCodeIn(t, candidateSol) }; });
+    checks.push(checkNotSeen(c.repository, { exposureText, used, hits, admin }));
     // S2
     checks.push(checkNotACopy(solDigests, seen, FORK_INFO[c.repository] ?? { fork: null, parent: null, source: null, method: "no fork metadata was obtained" }, isSeenRepo));
     // scope, S3

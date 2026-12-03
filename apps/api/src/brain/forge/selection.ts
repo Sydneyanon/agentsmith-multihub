@@ -28,7 +28,7 @@ import { runSlither } from "../../engine/tools/slither.js";
 import { selectSolc } from "../../engine/tools/solc-select.js";
 import type { VerifiedTools } from "../../engine/tools/tools-image.js";
 
-export const SELECTION_VERSION = "dev-pool-selection/1";
+export const SELECTION_VERSION = "dev-pool-selection/2"; // /2: S1 amendment eval/dev-pool/AMENDMENT-S1-1.md (owner approval 2026-12-03)
 export type CheckId = "S1" | "S2" | "S3" | "S4" | "S5" | "S6" | "S7";
 export interface CheckResult { id: CheckId; pass: boolean; reason: string }
 
@@ -68,14 +68,50 @@ export function searchNames(files: ReadonlyArray<{ path: string; text: string }>
   const needles = nameNeedles(fullName);
   return files.filter((f) => !isSealed(f.path) && !S1_EXCLUDED.includes(f.path)).filter((f) => { const t = f.text.toLowerCase(); return needles.some((n) => t.includes(n)); }).map((f) => f.path).sort();
 }
-export function checkNotSeen(fullName: string, input: { exposureText: string; used: { used?: Array<{ repository?: string }> }; hits: string[] }): CheckResult {
+/**
+ * Amendment S1-1 (eval/dev-pool/AMENDMENT-S1-1.md, owner approval 2026-12-03): the CLOSED list of administrative records that may
+ * name a candidate without counting as exposure. "Seen" means the candidate's contents were read or analysed; these files record
+ * selection, tooling and approvals. A hit in one of them is exempt ONLY when it carries no line of the candidate's code
+ * (`candidateCodeIn`). The list is pinned by selection.test.ts; adding a file is a new dated amendment, never an edit.
+ * exposure.json and used.json are never exempt.
+ */
+export const S1_ADMIN_RECORDS: readonly string[] = ["deploy/tools/tools.lock.json", "docs/proposals/tools-compilers-1.md", "docs/agentsmith-brain-execution-record.md"];
+/** whitespace-collapsed */
+const squash = (t: string): string => t.replace(/\s+/g, " ").trim();
+/**
+ * The candidate's code lines that occur in `record`: every line of every candidate .sol file, comments removed and whitespace
+ * collapsed, of at least 16 characters and not a bare import, pragma or licence line, is searched for in the record (also
+ * whitespace-collapsed). Any match means the record carries the candidate's source, and the exemption is refused.
+ */
+export function candidateCodeIn(record: string, candidateSol: ReadonlyArray<{ path: string; text: string }>): string[] {
+  const hay = squash(record); const out = new Set<string>();
+  for (const f of candidateSol) {
+    const clean = f.text.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " ")).replace(/\/\/.*$/gm, "");
+    for (const raw of clean.split("\n")) {
+      const l = squash(raw);
+      if (l.length < 16 || /^(import|pragma)\b/.test(l)) continue;
+      if (hay.includes(l)) out.add(l);
+    }
+  }
+  return [...out].sort();
+}
+export interface AdminRecordHit { path: string; sha256: string; codeLines: string[] }
+export function checkNotSeen(fullName: string, input: { exposureText: string; used: { used?: Array<{ repository?: string }> }; hits: string[]; admin?: ReadonlyArray<AdminRecordHit> }): CheckResult {
   const needles = nameNeedles(fullName); const why: string[] = [];
   const ex = input.exposureText.toLowerCase();
   if (needles.some((n) => ex.includes(n))) why.push("named in eval/exposure.json");
   if ((input.used.used ?? []).some((u) => typeof u.repository === "string" && repositoryKey(u.repository) === repositoryKey(fullName))) why.push("listed in eval/dev-pool/used.json");
-  if (input.hits.length) why.push(`named in ${input.hits.length} file(s) of this repository: ${input.hits.slice(0, 5).join(", ")}${input.hits.length > 5 ? ", ..." : ""}`);
-  return why.length ? { id: "S1", pass: false, reason: why.join("; ") }
-    : { id: "S1", pass: true, reason: `not in exposure.json or used.json; ${needles.map((n) => `"${n}"`).join(" and ")} appear in no file outside the sealed folders` };
+  const admin = new Map((input.admin ?? []).map((a) => [a.path, a]));
+  const exempt: AdminRecordHit[] = []; const counted: string[] = [];
+  for (const h of input.hits) {
+    const a = admin.get(h);
+    if (a && S1_ADMIN_RECORDS.includes(h) && a.codeLines.length === 0) exempt.push(a);
+    else { counted.push(h); if (a && a.codeLines.length) why.push(`${h} is an administrative record but carries ${a.codeLines.length} line(s) of the candidate's code`); }
+  }
+  if (counted.length) why.push(`named in ${counted.length} file(s) of this repository: ${counted.slice(0, 5).join(", ")}${counted.length > 5 ? ", ..." : ""}`);
+  const audit = exempt.length ? `; exempt under amendment S1-1 (named only, no candidate code): ${exempt.map((a) => `${a.path} sha256 ${a.sha256}`).join(", ")}` : "";
+  return why.length ? { id: "S1", pass: false, reason: why.join("; ") + audit }
+    : { id: "S1", pass: true, reason: `not in exposure.json or used.json; ${needles.map((n) => `"${n}"`).join(" and ")} appear in no file outside the sealed folders${exempt.length ? " other than the administrative records below" : ""}${audit}` };
 }
 
 // ------------------------------------------------------------------------------------------------------------ S2

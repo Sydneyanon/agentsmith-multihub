@@ -14,6 +14,7 @@ const PINNED: Record<string, string> = {
   "eval/heldout5/AMENDMENT-1-PROPOSED.md": "82d77c2bd03ad1d87ffacf9ecf87efc2aedcd7ed0814c9f0ec2af454e9ef79c4",
   "eval/heldout5/AMENDMENT-2-PROPOSED.md": "90552ce57ffac80804a3e548c5c637b234ecf70238957fe91a0a86261181c764",
   "eval/dev-pool/POOL.md": "3213cb724e85367290e279301308cff768a055be58110620fe3ddd51785cb05b",
+  "eval/dev-pool/AMENDMENT-S1-1.md": "33a583dde28bfc1f035d9727613ce5c29060a1ee6fb4ef9840f7ba291063fee6", // owner approval 2026-12-03
 };
 
 describe("pool separation: protected texts are pinned (amendment 2, G3 and G4)", () => {

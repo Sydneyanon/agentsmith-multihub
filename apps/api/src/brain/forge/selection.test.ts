@@ -4,7 +4,7 @@ import { join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { verifyToolsImage } from "../../engine/tools/tools-image.js";
 import {
-  allPass, autoLibRemappings, checkCompiler, checkDependencies, checkEnginesCanAnalyse, checkLicence, checkNotACopy, checkNotSeen, checkRealCode,
+  allPass, autoLibRemappings, checkCompiler, checkDependencies, checkEnginesCanAnalyse, checkLicence, checkNotACopy, checkNotSeen, candidateCodeIn, S1_ADMIN_RECORDS, SELECTION_VERSION, checkRealCode,
   codeLines, declaredScope, importGraph, inScopeProduction, licenceOfText, poolHalf, poolOrder, repositoryKey, searchNames, sha256Hex, slitherCompileCheck, spdxIds, type CheckResult, type Remap,
 } from "./selection.js";
 
@@ -44,6 +44,40 @@ describe("the split: poolHalf is the only place it is computed", () => {
     // the search does find the one place that computes it, and the usual ways of writing it elsewhere
     expect(firstDigit.test(readFileSync(join(ROOT, "apps/api/src/brain/forge/selection.ts"), "utf8"))).toBe(true);
     expect(ofName.test('createHash("sha256").update(fullName)')).toBe(true); expect(shell.test("printf %s \"$k\" | sha256sum | cut -c1")).toBe(true);
+  });
+});
+
+describe("S1 amendment S1-1: administrative records that only name a candidate (owner approval 2026-12-03)", () => {
+  const sol = [{ path: "src/Vault.sol", text: "// SPDX-License-Identifier: MIT\npragma solidity 0.8.33;\nimport {X} from \"./X.sol\";\ncontract Vault {\n  function sweep(address to) external onlyOwner { token.transfer(to, balance); }\n  return true;\n}\n" }];
+  const lock = "deploy/tools/tools.lock.json";
+  it("the exempt list is closed and exact; the version names the amendment; exposure.json, used.json and eval/ are not on it", () => {
+    expect(S1_ADMIN_RECORDS).toEqual(["deploy/tools/tools.lock.json", "docs/proposals/tools-compilers-1.md", "docs/agentsmith-brain-execution-record.md"]);
+    expect(S1_ADMIN_RECORDS.some((p) => p.startsWith("eval/"))).toBe(false);
+    expect(SELECTION_VERSION).toBe("dev-pool-selection/2");
+  });
+  it("candidateCodeIn finds a code line of the candidate in a record (whitespace ignored) and ignores pragma, import, comments and short lines", () => {
+    expect(candidateCodeIn("needed for acme/vault: pragma solidity 0.8.33; return true;", sol)).toEqual([]);
+    expect(candidateCodeIn("```\nfunction sweep(address to)   external onlyOwner {  token.transfer(to, balance); }\n```", sol)).toEqual(["function sweep(address to) external onlyOwner { token.transfer(to, balance); }"]);
+  });
+  it("a hit in a listed record with no candidate code is exempt and recorded with its sha256; S1 passes", () => {
+    const r = checkNotSeen("acme/vault", { exposureText: "{}", used: { used: [] }, hits: [lock], admin: [{ path: lock, sha256: "ab".repeat(32), codeLines: [] }] });
+    expect(r.pass).toBe(true); expect(r.reason).toContain(`exempt under amendment S1-1 (named only, no candidate code): ${lock} sha256 ${"ab".repeat(32)}`);
+  });
+  it("a listed record that carries candidate code is NOT exempt", () => {
+    const r = checkNotSeen("acme/vault", { exposureText: "{}", used: { used: [] }, hits: [lock], admin: [{ path: lock, sha256: "00".repeat(32), codeLines: ["contract Vault {"] }] });
+    expect(r.pass).toBe(false); expect(r.reason).toMatch(/carries 1 line\(s\) of the candidate's code/);
+  });
+  it("a file not on the list is never exempt, even with an admin entry claiming no code", () => {
+    const r = checkNotSeen("acme/vault", { exposureText: "{}", used: { used: [] }, hits: ["docs/notes.md"], admin: [{ path: "docs/notes.md", sha256: "11".repeat(32), codeLines: [] }] });
+    expect(r.pass).toBe(false); expect(r.reason).toMatch(/named in 1 file/);
+  });
+  it("exposure.json and used.json still fail regardless of the exemption", () => {
+    const admin = [{ path: lock, sha256: "ab".repeat(32), codeLines: [] }];
+    expect(checkNotSeen("acme/vault", { exposureText: "acme/vault", used: { used: [] }, hits: [lock], admin }).pass).toBe(false);
+    expect(checkNotSeen("acme/vault", { exposureText: "{}", used: { used: [{ repository: "acme/vault" }] }, hits: [lock], admin }).pass).toBe(false);
+  });
+  it("the amendment changes nothing about the split: poolHalf is untouched", () => {
+    expect(poolHalf("sherlock-audit/2026-07-tare")).toMatchObject({ half: "3", side: "development" });
   });
 });
 
