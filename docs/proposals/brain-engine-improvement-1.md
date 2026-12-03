@@ -1,6 +1,35 @@
 # Proposal: the Brain improves all five engines, and requests new ones when the evidence justifies it
 
-**Status: PROPOSAL for the owner's review (2026-12-03). Nothing here is built.** It extends `docs/proposals/brain-engine-request-1.md`
+**Status: REVISION 2, for the owner's final check before coding (2026-12-03). Nothing here is built.** Revision 1 (`55f2ae7`) was
+reviewed by the owner, who supported the design and asked for the changes below. The owner's decisions are recorded in §0.
+
+## 0. Owner's decisions (2026-12-03) and what this revision changed
+
+| question | decision |
+|---|---|
+| 1. Weirdness in the daily cycle | **Yes.** Offline; results recorded. |
+| 2. Foundry offline templates | **Yes.** Sandbox only: no network, no RPC, no production execution. |
+| 3. APEX on Library entries | **Yes.** Measurement only; no promotion; its production status does not change. |
+| 4. Thresholds and pass rules | Direction accepted; details revised (changes 1 and 2 below) before anything is computed. |
+| 5. Reports into the hub | **A:** reports reach the hub with normal releases. No new production endpoint or migration. |
+| 6. Separate grading session | **Yes, from the beginning.** The builder neither sees the grading examples nor influences grading. |
+
+**Changes the owner asked for, and where they are:**
+1. **The evaluation split is by repository or project first, then by vulnerability group.** Related vulnerable and fixed versions
+   stay together (§7.1).
+2. **False alarms are reported as counts, never as a rate,** until there is enough evidence for one (§2.1).
+3. **Improvement and new-engine decisions are separate,** with a fixed ladder of four questions before any new engine (§3).
+4. **The three evidence labels are visible everywhere;** a synthetic pass is never called an improvement (§6.2).
+5. **Library visibility comes first:** its own heading, an explicit loading error, automated UI tests. The live display is not claimed
+   as checked (§9, stage 1).
+6. **Stage order** follows the owner's list; all five engines are represented in the cycle early (§11).
+
+**Scope of the approval:** development and measurement work only. It does **not** approve production deployment, production
+migrations, promotion of any engine, or running LOOP-3.
+
+---
+
+It extends `docs/proposals/brain-engine-request-1.md`
 (the request format, lock and decision record), which it absorbs as §5 to §6. It fits the existing roadmap: Phase 5.4 (structural),
 5.4B (toolchain), 5.5 / 5.5A (specialists, Weirdness), 5.6 (challenge, Foundry), 5.8 (benchmarks) in `docs/ROADMAP.md`, and the
 Brain and Forge in `docs/architecture/agentsmith-brain.md` and `brain-continuous-learning.md`. It replaces no governance document,
@@ -88,20 +117,48 @@ output proves:
 When none is proven, the cause is **`unexplained`**. That is a valid, recorded answer. A suspected explanation may be written next to
 it, labelled SUSPECTED, and it **never counts as evidence** for a request.
 
+### 2.1 False alarms: counts, not rates
+
+For each engine and class, the cycle records **the number of safe examples tested and the number flagged**, with their groups (§7.1).
+Safe examples are the fixed side of real pairs, synthetic safe twins, and labelled-safe controls, counted apart by evidence label.
+
+Display example: "Slither, reentrancy: 0 false alarms on 4 safe examples from 2 projects (synthetic 4, real 0)". **No false-alarm
+rate is computed or shown** until an engine and class has at least **30 safe real examples from at least 10 independent projects**.
+These numbers are to be confirmed by the owner. Even then, the rate is shown with its 95% interval and its sources. Below that, the
+hub says "not enough safe examples to state a false-alarm rate". The noise figures already measured (e.g. Slither 254/383, Weirdness
+81/101) are shown as recorded, with their source and data set, and are not recomputed or relabelled.
+
 ## 3. How the Brain finds and requests improvements to an existing engine
 
 New fixed weakness rules (W5 to W9) sit beside W1 to W4. They are computed from §2's tables, development partition only, with
 thresholds written into the code before they are first computed:
 
-- **W5 missed class:** an engine missed at least 3 items of a class it claims, from at least 2 sources.
-- **W6 false alarm:** an engine flagged the fixed side in at least 2 pairs, or exceeded a noise threshold already measured for it.
+- **W5 missed class:** an engine missed at least 3 items of a class it claims, from at least 2 independent projects (§7.1).
+- **W6 false alarm:** an engine flagged at least 2 safe examples from at least 2 projects. This opens a look at the rule. It is **not
+  a claim about the engine's false-alarm rate** (§2.1). An already measured noise figure may also open it, citing its source.
 - **W7 reach:** an engine abstained or failed to run on at least half of at least 10 applicable items, grouped by cause R1, R2 or R4.
 - **W8 disagreement:** for one class, one engine detects at least 3 items that another engine claiming the class misses. This is a
   pointer, not proof: the other engine may simply be noisy.
 - **W9 new-engine signal:** see §4.
 
-**What a weakness turns into.** Each weakness carries its engine, class, examples and proven causes, and maps by a fixed table to an
-**improvement approach** for the existing engine:
+### 3.1 The decision ladder (improvement first; a new engine only at the end)
+
+For every weakness, and for **each engine that claims the class**, the Brain answers four questions in order. Each answer comes from
+the stored outcomes and causes (§2), and is recorded with its evidence or as `unexplained`:
+
+| step | question | answered from | if the answer is yes |
+|---|---|---|---|
+| Q1 | Is the engine failing because it cannot **reach or compile** the code? | causes R1, R2, R4 on the missed items | request an **improvement**: I1, I2 or I4. Stop here for this engine. |
+| Q2 | Does the engine **have a rule** for this class? | `capabilities.ts` scope, and cause R5 | if not, go to Q4 |
+| Q3 | Is the rule **too noisy**? | W6 counts on safe examples (§2.1) | request an **improvement**: I5, narrowing the rule. |
+| Q4 | Can the **existing engine** be improved to cover it? | whether the class fits the engine's kind (fixed table: e.g. a single-function pattern fits Structural or Slither; a state invariant fits APEX; a reproducible exploit fits Foundry) | request an **improvement**: I5, adding a rule. |
+
+A **new-engine request is possible only when the ladder has ended with "no" at Q4 for every engine that claims the class, or no
+engine claims it**, and §4's evidence conditions hold. Improvement requests and new-engine requests are separate kinds, written by
+separate rules. A new-engine request must carry the full ladder record for every engine as its justification.
+
+**What a weakness turns into.** Each weakness carries its engine, class, examples and proven causes. The ladder outcome maps by a fixed
+table to an **improvement approach** for the existing engine:
 
 | cause | approach (existing engine) | examples of what that could mean (to investigate, not to implement blindly) |
 |---|---|---|
@@ -116,11 +173,11 @@ Whether the explanation holds is decided by the candidate's grading (§6), not b
 ## 4. When a new specialist engine is justified
 
 Only when all of these hold (W9), computed by rule:
-1. A class has at least 5 development items, real pairs preferred, from at least 2 sources.
+1. A class has at least 5 development items, real pairs preferred, from at least 3 independent projects (§7.1).
 2. Every engine that claims the class misses at least half of them.
-3. For **every** engine, the proven cause of those misses is R5 (no rule) or `not_applicable`. If a cause is R1, R2 or R4, the
-   existing engine's reach is fixed first, because a new engine would hit the same wall.
-4. No open request already covers that class.
+3. The decision ladder (§3.1) ended at Q4 with "no" for **every** engine. If any engine stopped at Q1 (reach or compile) or Q3
+   (noise), that improvement comes first, because a new engine would hit the same wall or the existing one may already suffice.
+4. No open request, improvement or new, already covers that class.
 
 The approach then comes from the **new-engine catalogue** (from `brain-engine-request-1.md`): N1 structural detector for one
 mechanism, N2 model fact extension plus hypothesis rule, N3 executor template (property or invariant test), N4 experiment extension.
@@ -141,15 +198,15 @@ records (no AI, no hand edits, and re-running it gives the same bytes):
 - **evidence:** each example's outcome and proven cause (§2), and the engine output that proves it.
 - **approach:** one catalogue entry, chosen by the fixed tables in §3 and §4.
 - **evaluation:**
-  - examples split by a hash of the item id into a development half (the builder may read it) and a grading half (named by id and
-    sha256 only);
+  - examples split by **group** (§7.1), never by single item, into a development set the builder receives and a grading set the
+    builder never sees. The request holds only a hash commitment to the grading set (§6.1);
   - negatives: the fixed side of each pair, or safe twins;
   - baselines: the incumbent and every other engine that claims the class;
   - regression suites: every committed qualification suite and frozen baseline of that engine;
   - pass rule (below).
 - **pass rule template; only the numbers come from the request:**
-  - on the grading half, the candidate gains at least half of the incumbent's misses;
-  - it adds no false alarm on negatives;
+  - on the grading set, the candidate gains at least half of the incumbent's misses;
+  - it adds no false alarm on the grading set's safe examples, reported as "false alarms / safe examples tested" (§2.1);
   - it loses no item the incumbent detected;
   - it breaks no regression suite;
   - for `new`, it also beats every baseline.
@@ -174,22 +231,67 @@ records:
 - regression-suite results;
 - pass or fail with the rule's numbers.
 
-Every row carries its data's label: `synthetic`, `labelled-dev` (smartbugs) or `real-pair-dev`. **A synthetic pass is reported as
-"qualified on synthetic examples", never as an improvement.**
+### 6.1 A separate grading session (owner decision 6, from the start)
 
-**Real-world improvement** needs a preregistered development-pool loop on unseen code (as LOOP-3), with the incumbent and the candidate
-side by side. Promotion stays where it is: owner approval, independent review and a blind measurement (`promotionValid`, unchanged).
-The Forge and the cycle can never promote.
+- **Who:** a fresh session created for grading only, never the session that built the candidate. Its instructions are fixed text
+  committed with the request.
+- **What it holds that the builder does not:** the grading set. The group split (§7.1) uses a **secret salt** that the grading
+  session draws when the request is written. Only `sha256(salt)` and `sha256(grading set list)` go into the locked request. The salt
+  and the list are kept in a sealed folder (`eval/forge/sealed/<request>/`), added to the list of folders no building session ever
+  reads, as `eval/heldout*` is today. Without the salt, the builder cannot tell which Library groups are in the grading set.
+- **What the builder gets:** a development bundle exported by the grading session, listing development entries only.
+- **How it grades:**
+  - It checks out the candidate at the commit the builder froze, and the grader code at the lock commit. The grader's sha256 is in
+    the request, so the builder cannot change it.
+  - It runs `gradeAgainstRequest`, writes `grade.json` once, and only then reveals the salt and list so anyone can re-check the split.
+- **What the builder cannot do:** see the grading examples, choose when or how grading runs, edit the grader or the rule, or re-grade.
+  A second attempt needs a new request with a new salt.
+- **Honest limit:**
+  - Every session can technically read the repository. The sealed folder is a rule with an audit trail (each session's file reads are
+    checked against the sealed list in the grading record where the transcript is available), not a technical wall.
+  - The salt removes the easy path: the builder cannot know which entries matter.
 
-"Independent" here means the builder does not write the rule, the data or the grader for its own candidate. In a single-agent setup,
-"the builder does not read the grading half" is a recorded procedure, not a technical barrier. The stronger option is grading in a
-separate session that never saw the build (Q4).
+### 6.2 Three evidence labels, everywhere
+
+Every grading row, every Forge stage and every hub line carries one of three labels, shown in words:
+
+| label | data | what a pass may be called |
+|---|---|---|
+| **Synthetic** | practice pairs and twins written by us | "passed on synthetic examples" |
+| **Labelled development** | labelled real files without a fixed version (e.g. smartbugs) | "passed on labelled development data" |
+| **Real vulnerable/fixed** | real pairs with a cited fix or a reproduced test | "passed on real development pairs" |
+
+A candidate's stage names the strongest label it passed on. **No label is ever called a proven improvement on real contracts.** That
+needs a preregistered development-pool loop on unseen code (as LOOP-3), with the incumbent and the candidate side by side, run only on
+the owner's approval.
+
+Promotion stays where it is: owner approval, independent review and a blind measurement (`promotionValid`, unchanged). The Forge and
+the cycle can never promote.
 
 ## 7. Keeping development and evaluation apart
 
-- **Library partitions** are fixed by hash before use (development or reserved, as the development pool's `poolHalf`). Weakness rules
-  read development entries only. A request's grading half is a further hash split of development items; reserved entries are never
-  studied.
+### 7.1 Groups, and how the split is made (owner change 1)
+
+**Group first, then split.** A group is the unit that goes wholly to one side:
+
+| source | group key |
+|---|---|
+| a real pair or a DeFiHackLabs incident | the protocol or project (the repository of the vulnerable code), with **its vulnerable and fixed versions always together** |
+| smartbugs-curated | the original project the file came from, where its record names one; otherwise the file, merged with any file whose normalised contract text (comments and whitespace removed) is identical |
+| a development-pool repository | the repository |
+| synthetic | the fixture family (a mechanism, its fix and its look-alike together) |
+
+Groups that share code are merged: the same normalised contract text, or the same `owner/repo`. That stops near-copies from landing
+on opposite sides.
+
+**Split.** Within each vulnerability class, groups are ordered by `sha256(salt, group key)` and assigned alternately to development and
+grading, so each class has groups on both sides where it has at least two. A group with items of several classes is assigned once, by
+its first class in a fixed class order. If a class has fewer than 2 groups, a request on it cannot be written. That is recorded as
+"not enough independent projects", never worked around.
+
+**Library partitions.** The Library's existing partitions (library, synthetic, withheld) stay as they are. Weakness rules read
+development groups only. The grading set is drawn per request (§6.1), and a group used for grading is not used for development by a
+later request on the same engine and class.
 - **Sealed and held-out material** (heldout to heldout4, benchmark-b, adjudications, the specialist-probe answer key) is never read. The
   heldout5 split and its exclusions are unchanged. Repositories used by any loop go into `used.json` (already done for tare).
 - **Unseen evaluation** is the development pool's job (S1 to S7, one repository per loop, preregistered).
@@ -206,9 +308,12 @@ the hard-coded two. For every Library entry and every engine, the cycle records 
 |---|---|---|
 | Structural | yes, on all entries with source | `no_source` |
 | Slither | yes | `tools_image_unverified`, `no_source` |
-| Weirdness | **yes, new.** Deterministic, offline, reads the model. This does not change its production status (still development only) | `no_source`, `model_build_failed` |
-| Foundry | **yes, new, but only with the owner's approval** to lift the cycle's current ban on `forge test`. It would run offline templates on pairs and synthetic entries in the sandbox. DeFiHackLabs proofs of concept need a fork and stay `not_run:needs_fork` (archive RPC was declined) | `no_template_for_class`, `needs_fork`, `tools_image_unverified` |
-| APEX | **only with the owner's approval** to widen its target restriction from USX to Library entries, in measurement mode | `target_not_approved` until then |
+| Weirdness | **yes, new (approved).** Offline; reads the model; results recorded. Its production status stays development only | `no_source`, `model_build_failed` |
+| Foundry | **yes, new (approved, sandbox only).** Offline templates on pairs and synthetic entries in the tools sandbox: no network, no RPC, no production execution. The cycle's test changes from "no `forge test`" to "`forge test` only through the sandboxed runner, with network denied". DeFiHackLabs proofs of concept need a fork and stay `not_run:needs_fork` | `no_template_for_class`, `needs_fork`, `constructor_unmodelled`, `tools_image_unverified` |
+| APEX | **yes, new (approved, measurement only)** on Library entries. Its output stays an audit-style record: never a hypothesis, evidence or promotion. Its USX production restriction is unchanged | `no_source`, `abstained:<code>` |
+
+Until stage 6 (§11) enables Foundry and APEX, both appear in every run as `not_run:not_enabled_yet`, so all five are visible from
+stage 2.
 
 **Each run:**
 1. **Check for new approved data:** the Library manifest hash and approved sources.
@@ -237,7 +342,7 @@ left only machine state.
 **Visibility of the Library.** The Library panel exists (`apps/web/src/view-library.ts`, from `GET /v1/brain/library`, deployed with
 `7b0f391`). However, it is buried in the third section under "What it doesn't understand yet", with no "Library" heading. If its data
 fails to load, it is dropped without any message ("not available from this release" appears only in a small line further down). Which
-of the two the owner is seeing has to be checked on the live hub before anything else (stage 0).
+of the two the owner is seeing cannot be checked from here (no live access). Stage 1 fixes both causes and proves the fix with UI tests on fixtures.
 
 **Proposed layout, in plain English:**
 1. **Today's run** (new, top of the tab): date, outcome sentence, engines ran / not run with reasons, decisions, and a link to the full
@@ -250,12 +355,19 @@ of the two the owner is seeing has to be checked on the live hub before anything
    "Brain decided: 0 of 3".
 5. The existing sections stay.
 
-**Getting the daily run into the hub.** The hub cannot read a git branch at runtime.
-- **A: no production change.** The run reports reach the hub only through a normal release, so the tab lags by one release.
-- **B (recommended later):** an append-only cycle-report table and a write endpoint with its own narrowly scoped key. This is a
-  production migration and a new credential, so it needs the owner's approval.
+**Getting the daily run into the hub (owner decision 5: option A).** Run reports reach the hub only with normal releases. The release
+build copies the latest reports from `brain-cycle/state` into a generated file, as the Library records are today. The "Today's run"
+card therefore shows the **latest report in this release, with its date**, and says so ("as of the release of …"). No new endpoint,
+table or credential.
 
-I recommend A now and B once the reports have proved useful.
+**What is checked, and how it is reported.** Live hub access is not available to Claude, so the display is checked only by automated
+UI tests on fixtures. Those tests cover:
+- the Library heading is present;
+- a failed or malformed Library response shows an explicit error;
+- the run card renders a fixed report;
+- the three evidence labels appear in words.
+
+Reports will say "UI tests pass on fixtures", never that the live display was checked.
 
 ## 10. What exists, what is partial, what must be built
 
@@ -267,24 +379,27 @@ I recommend A now and B once the reports have proved useful.
 | Engine evaluation registry (measured numbers) | **exists**; not connected to the Forge |
 | Request format, lock, decision record | **proposal** (`brain-engine-request-1.md`) |
 | Engine registry, 5×entry outcome table, causes R1 to R5, W5 to W9, improvement catalogue I1 to I5 | **to build** |
-| Weirdness in the cycle | **to build**, no approval needed |
-| Foundry and APEX in the cycle | **to build after owner approval** |
+| Weirdness in the cycle | **to build** (approved) |
+| Foundry (sandbox) and APEX (measurement) in the cycle | **to build** (approved, under the restrictions in §8) |
+| Group split with a secret salt, separate grading session | **to build** |
 | `gradeAgainstRequest`, the Brain tab sections, the English run report | **to build** |
 
 ## 11. Staged plan (each stage tested and reviewed before the next)
 
+The owner's order. Each stage is tested and reported (BUILT, CONNECTED, VALIDATED, DEMONSTRATED kept apart) before the next starts:
+
 | stage | work | tests and acceptance |
 |---|---|---|
-| 0 | Check the live Brain tab's Library panel; show a load error instead of hiding it; add the English run report to the cycle | a hub test shows the Library heading or a visible error. The run report is generated from a fixed JSON fixture byte-for-byte, and the next scheduled run commits `runs/<date>.md` |
-| 1 | Engine registry and the 5×entry outcome table; Weirdness runs; Foundry and APEX recorded as `not_run` with reasons | a test proves no (entry, engine) cell is missing. Weirdness counts are stable across two runs. Existing Library records for Structural and Slither stay byte-identical |
-| 2 | Causes R1 to R5 from stored output; W5 to W9 with thresholds fixed first; the "no action because…" lines | synthetic records with a known cause give that cause; a record with no proof gives `unexplained`; thresholds are pinned by a test |
-| 3 | Request writer, both catalogues, lock and ancestry check, decision record (all existing candidates 0 of 3) | determinism; a request edited after its lock is refused; a candidate built before its lock cannot be graded |
-| 4 | `gradeAgainstRequest`; hub sections "Today's run", "The five engines", "Requests and who decided" | grading on synthetic fixtures with a known answer, including a fail case; every row labelled synthetic, labelled-dev or real-pair-dev |
-| 5 (owner approval) | Foundry offline templates in the cycle; APEX in measurement mode on Library entries | sandbox: no network; the cycle stays within its time cap; abstention codes recorded |
-| 6 (owner approval) | Real pairs: the DeFiHackLabs names-only census, then pairs with a cited fix commit | 0 real pairs becomes N, each pair with provenance; only then can a request rest on real pairs |
+| 1 | **Library visibility and readable daily reports:**<ul><li>the Library gets its own heading and an explicit loading error;</li><li>the cycle writes `runs/<date>.md` and `.json` in English;</li><li>releases carry the latest report (option A)</li></ul> | UI tests on fixtures (§9) pass, including a failing Library response. The report is generated byte-for-byte from a fixed JSON fixture. The next scheduled run commits a report to `brain-cycle/state`. **The live display is not claimed as checked** |
+| 2 | **All five engines in the cycle:**<ul><li>engine registry and the five-by-entry outcome table;</li><li>Weirdness runs;</li><li>Foundry and APEX shown as `not_run:not_enabled_yet`</li></ul> | a test proves no (entry, engine) cell is missing. Weirdness counts are identical across two runs. Existing Structural and Slither Library records stay byte-identical |
+| 3 | **Evidence and weakness records:**<ul><li>causes R1 to R5 from stored output;</li><li>false-alarm counts (§2.1);</li><li>groups (§7.1);</li><li>W5 to W9;</li><li>the decision ladder (§3.1);</li><li>"no action because…" lines</li></ul> | synthetic records with a known cause give that cause; one with no proof gives `unexplained`. No rate is shown below the §2.1 minimum. Groups keep vulnerable and fixed versions together and merge identical code. Thresholds are pinned by a test before first computation. A new-engine request is impossible while any engine stops at Q1 or Q3 |
+| 4 | **Brain-generated, locked requests:**<ul><li>the request writer, both catalogues, the salted commitment, the lock and ancestry check;</li><li>the decision record (all existing candidates 0 of 3)</li></ul> | the writer is deterministic. A request edited after its lock is refused. A candidate built before its lock cannot be graded. The request contains no grading entry and no salt |
+| 5 | **Separate grading and the hub display:**<ul><li>the grading session, its fixed instructions and `gradeAgainstRequest`;</li><li>hub sections "Today's run", "The five engines", "Requests and who decided"</li></ul> | grading on synthetic fixtures with a known answer, including a fail case. The grader refuses a candidate commit not frozen by the builder. The salt is revealed only after `grade.json`. Every row shows one of the three labels in words. UI tests on fixtures |
+| 6 | **Foundry and APEX enabled** under the approved restrictions | the sandbox denies network (a test attempts a connection and must fail). No RPC configuration is present. Both stay within the cycle's time cap. Abstention codes are recorded. APEX output never becomes a hypothesis or evidence, and its production restriction is unchanged |
+| 7 | **Real vulnerable/fixed collection:** the DeFiHackLabs names-only census, then pairs with a cited fix commit, from approved sources | 0 real pairs becomes N, each with provenance and a group. Only then can a request rest on real pairs |
 
-Real-world improvement is shown only by a preregistered development-pool loop after a candidate passes its request. Promotion stays
-with the owner.
+Real-world improvement is shown only by a preregistered development-pool loop, run on the owner's approval, after a candidate passes
+its request. Nothing in these stages deploys to production, runs a production migration, promotes an engine or runs LOOP-3.
 
 ## 12. Outstanding work, unchanged by this proposal
 
@@ -295,11 +410,16 @@ with the owner.
   with open questions O-1 to O-4.
 - **Knowledge Library:** 0 real pairs.
 
-## Questions for the owner
+## For the owner's final check
 
-1. Run Weirdness in the cycle now (no production change)?
-2. Lift the cycle's ban on `forge test` for offline templates in the sandbox (stage 5)?
-3. Widen APEX from USX to Library entries, in measurement mode only (stage 5)?
-4. The thresholds in W5 to W9 and the pass-rule template: accept them as written, or set other numbers now, before anything is computed?
-5. Run reports into the hub: A (with releases) now, B (endpoint, needs a migration) later?
-6. Grade in a separate session from the build from the start?
+The six questions of revision 1 are decided (§0). Three details remain, each proposed and to be confirmed or changed before coding:
+
+1. **False-alarm rate minimum (§2.1):** at least 30 safe real examples from at least 10 independent projects, before any rate is
+   shown.
+2. **Group thresholds:**
+   - W5: 3 items from 2 projects;
+   - W6: 2 safe examples from 2 projects, as a signal only;
+   - W9: 5 items from 3 projects;
+   - a request needs at least 2 groups per class.
+3. **Sealed grading folder:** `eval/forge/sealed/` is added to the list of folders building sessions never read (CLAUDE.md-style
+   rule plus a check in the grading record), alongside `eval/heldout*`.
