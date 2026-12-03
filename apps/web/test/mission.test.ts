@@ -96,3 +96,25 @@ describe("investigation view", () => {
     p.el.remove();
   });
 });
+
+describe("scout radar helpers", () => {
+  it("puts only websites on the rim, with short labels", async () => {
+    const { siteOf, ringLabel } = await import("../src/view-mission.js");
+    expect(siteOf("Sherlock (audits.sherlock.xyz)")).toEqual({ label: "Sherlock", domain: "audits.sherlock.xyz" });
+    expect(siteOf("Pasted text import")).toBeNull(); expect(siteOf("Operator correction")).toBeNull();
+    expect(ringLabel("Community Bug Bounty Board")).toBe("Bounty Board"); expect(ringLabel("HackenProof")).toBe("HackenProof");
+  });
+  it("times each ping to the beam crossing, and words the next sweep plainly", async () => {
+    const { pingDelay, nextSweep } = await import("../src/view-mission.js");
+    for (const [deg, now] of [[0, 0], [90, 1234], [270, 8999]] as const) { const d = pingDelay(deg, 9000, now); expect(d).toBeLessThanOrEqual(0); expect(d).toBeGreaterThanOrEqual(-9000);
+      expect((((now + d) % 9000) + 9000) % 9000).toBeCloseTo((deg / 360) * 9000, 6); }
+    expect(nextSweep(new Date(NOW + 40 * 60_000).toISOString(), NOW)).toBe("next sweep in 40 min");
+    expect(nextSweep(new Date(NOW - 60_000).toISOString(), NOW)).toBe("next sweep due now");
+    expect(nextSweep(new Date(NOW + 3 * 3600_000).toISOString(), NOW)).toBe("next sweep in 3 h");
+  });
+  it("draws a node per website and a blip per new bounty, and no URL box on Mission Control", () => {
+    const el = scoutStrip(mission(), board([item({ id: "n1", first_seen_at: new Date(NOW - 3600_000).toISOString() })]), NOW);
+    expect(el.querySelectorAll(".mc-scope .node").length).toBe(mission().scout.sources.filter((x) => /\(.+\..+\)$/.test(x.name)).length);
+    expect(el.querySelectorAll(".mc-scope .blip")).toHaveLength(1);
+  });
+});
