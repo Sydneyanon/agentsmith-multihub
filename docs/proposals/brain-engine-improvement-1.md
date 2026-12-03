@@ -1,6 +1,6 @@
 # Proposal: the Brain improves all five engines, and requests new ones when the evidence justifies it
 
-**Status: REVISION 5 (2026-12-03), approved for development; stage 1 is built. Revision 6 (§0.1) is a DRAFT amendment for the owner's review: it moves the evidence thresholds from investigation to claims and adds evidence-strength labels. Stage 2 is not started.** Revision 1 (`55f2ae7`) was
+**Status: REVISION 7 DRAFT (2026-12-03) for the owner's review. Revision 5 is approved for development and stage 1 is built. Revisions 6 (§0.1) and 7 (§0.2, §0.3, §5.1–§5.5, §8, §9.1, §13) are drafts: nothing in them is built or approved. Stage 2 is not started.** Revision 1 (`55f2ae7`) was
 reviewed by the owner, who supported the design and asked for the changes below. The owner's decisions are recorded in §0.
 
 ## 0. Owner's decisions (2026-12-03) and what this revision changed
@@ -67,10 +67,10 @@ SUSPECTED: an explanation nobody has tested. BUILT / CONNECTED / VALIDATED / DEM
 
 ---
 
-## 0.1 Revision 6 (DRAFT for the owner's review): investigate freely, claim strictly
+## 0.1 Revision 6: investigate freely, claim strictly (kept in revision 7; the owner restated it on 2026-12-03)
 
-**Status of this section: a draft amendment. Nothing in it is built or approved. Revision 5 stays approved and in force until the owner
-decides on this one. Stage 2 is not started.**
+**Status of this section: a draft, carried into revision 7. The owner's revision 7 instructions restate its rules, the S0–S3 labels and
+the thresholds; they are approved only with revision 7.**
 
 ### Why (the owner, 2026-12-03)
 
@@ -90,10 +90,16 @@ and the Library's `min_real_pairs = 3` deciding the report's outcome.
 | open an investigation of a weakness | one recorded miss, false lead or abstention, or one stated limit in a committed record (strength S0 or above) | W5 to W8 thresholds |
 | run a diagnostic (cheap, no engine change) | an open investigation | same, after a threshold |
 | write a proposal with vulnerable, safe and regression tests | strength S1 or above (an S0 item first gets a diagnostic to measure it) | at least 2 independent groups |
-| build (one heavy build at a time, unchanged) | a written proposal; the queue is ordered by strength, then by cost | a ready request |
+| present to the owner (revision 7) | a written proposal, shown in Brain → Engine Improvements (§9.1) | — |
+| build (one heavy build at a time, unchanged) | the owner's **AUTHORISE** for that proposal version (§5.3); the queue is ordered by strength, independent groups, ability to test, then cost | a ready request |
 | keep the change as a **qualified candidate** | passes its tests, loses no existing detection, adds no false alarm on its safe set (R6-4) | unchanged |
 | say "graded on unseen material" | at least 2 independent groups held back from the builder (§7.1) | unchanged |
-| declare success, state a rate, or promote | strength S3, every existing gate in §6 and the owner's approval | unchanged |
+| declare success, state a rate, or promote | strength S3, every existing gate in §6 and the owner's **separate promotion approval** (§5.3) | unchanged |
+
+**Thresholds kept (owner, revision 7):** missed pattern 3 misses across 2 projects; noisy rule 2 false alarms across 2 projects,
+a warning only; new engine 5 examples across 3 projects; improvement requests at least 2 independent groups; S3 success at least 3
+real before-and-after pairs. False alarms stay counts, never rates, until 30 safe real examples across 10 independent projects.
+No S0, S1 or S2 proposal is ever described as a proven improvement.
 
 The W5 to W9 thresholds stay exactly as accepted; they now set the **strength label** and the **order of the queue**, not permission
 to look. `promotionValid` is unchanged. Nothing here lets a dev-only result be called a success.
@@ -123,7 +129,7 @@ A label is computed from the records by a fixed rule, never chosen, and is print
    it missed something.
 5. **Define the tests**, fixed in the request before any build: the cited misses (vulnerable), their fixed sides or written safe twins
    (labelled practice), and the **regression set**: every item the engine detects today, in every class.
-6. **Claude builds it.**
+6. **Present it to the owner** (Engine Improvements, §9.1). **Claude builds it only after AUTHORISE** for that version (§5.3).
 7. **Independent test.** On held-back groups when there are at least 2 (§7.1); otherwise the result is labelled "development only,
    not graded on unseen material", and it says so in the report.
 8. **Keep only if** R6-4 holds. A failure is recorded and kept.
@@ -177,22 +183,72 @@ not a finding.
 | P-FDY-MODEL | Foundry, 21 `unsupported_by_model` | S2 | to find: which template needs which missing fact | group the 21 by template and missing fact (offline, existing records) | one template or model extension for the largest group (A6), **offline sandbox only until stage 6** | regression: the 2 supported and 1 weakened stay the same |
 | P-STR-ARITH | Structural, arithmetic 0 of 16 | S2 provisional | not a class Structural claims, so a new detector, not a calibration (W9 path, §4) | none | as in §3.2's illustration; **honest note:** the 16 are old pre-0.8 contracts, where overflow is unchecked; on modern code the value is smaller | — |
 
-**Recommended order.** Diagnostics first, all cheap and offline: the Slither raw dump (P-SLI-AC and P-SLI-MAP together), the G1
-contrast for P-STR-REENT, the Weirdness counts and the Foundry grouping. First build, if its contrast finds a common property:
-**P-STR-REENT**, the strongest miss in a class the engine claims. If it does not, **P-APX-CAUSE**, which is small and changes no
-detection. The cycle's own ranking code decides this at stage 3; this table is an illustration under the rules.
+**Order (owner, revision 7).** Cheap diagnostics first, offline, development evidence only:
+1. Structural reentrancy misses: G1 contrast of the 7 misses against the 26 detections. The misses are **not assumed** to share a cause
+   or to be "multi-step"; if they split, each cause gets its own hypothesis. P-STR-TYPED stays S0 until measured.
+2. Slither raw detections: record **every** raw detector on the Library items, including those not mapped to a class; check `timestamp`
+   and `calls-loop` (and others) against the time-manipulation and denial-of-service examples.
+3. The Slither access-control routing opportunity (P-SLI-AC), from the same raw records.
+4. APEX abstention reasons (P-APX-CAUSE as the likely first APEX candidate; measurement-only restrictions unchanged).
+5. Weirdness noise (precision without losing its 2 documented additions) and Foundry abstentions (existing templates only, offline
+   sandbox).
+6. Rank the resulting proposals by evidence strength, independent groups and ability to test.
+
+Diagnostics may run in the same cycle as a build; only one heavy build at a time. **The first heavy build is the highest-ranked
+justified proposal that the owner has authorised**, not a commitment to any engine. P-STR-REENT is first only if its diagnostic finds a
+defensible common cause. This table was written by Claude by hand (open decision D-9).
 
 ### R6-7. What does not change
 
 Sealed material, frozen baselines and preregistrations; the promotion gate; one heavy build at a time; G2 deferred; Foundry and APEX
 measurement-only until stage 6; no production, migrations, promotion, LOOP-3, spending or budget change.
 
-### R6 open questions for the owner
+### R6 open questions: how revision 7 settles them
 
-- **R6-Q1.** Approve the strength labels S0 to S3 as defined, or rename them?
-- **R6-Q2.** Change the report's outcome sentence (R6-5) as the first item of stage 2, rather than as a separate stage 1b?
-- **R6-Q3.** Allow "no engine change, re-route the class" as a proposal outcome (P-SLI-AC is the first case)?
-- **R6-Q4.** Approve the diagnostics in the recommended order to run when stage 2 begins (all offline, development entries only)?
+- **R6-Q1 labels:** kept as S0 to S3 (owner, revision 7).
+- **R6-Q2 report change:** the owner asked for it (§8); its timing is open decision D-3.
+- **R6-Q3 routing as an outcome:** accepted (owner, revision 7: "Routing a vulnerability class to another engine is an acceptable outcome").
+- **R6-Q4 diagnostics:** the owner set the order above; they run when stage 2 or 3 is approved, not before.
+
+## 0.2 Revision 7 (DRAFT for the owner's review): Engine Improvements, owner control, separate approvals
+
+**Status of this section: a draft. Nothing in it is built, committed or approved. Revision 5 stays approved and in force; revision 6's
+rules are carried into revision 7 unchanged except where a section says so. Stage 2 is not started.**
+
+**What revision 7 adds (owner, 2026-12-03).**
+
+| owner requirement | where |
+|---|---|
+| The core cycle: evidence → weakness → investigation → proposal → owner → authorised build → independent test → retained version → separate promotion approval | §0.3 |
+| Investigation never blocked by thresholds; S0–S3 labels | §0.1 (revision 6, kept) |
+| Every hypothesis states the protected detections and is kept, refuted or not; the Brain learns which approaches work | §3.3 (extended) |
+| Diagnostic order and the first build | §0.1 R6-6 (reordered to the owner's order) |
+| Proposal record, statuses, owner decisions (AUTHORISE / REJECT / REQUEST MORE EVIDENCE), append-only history | §5.1 to §5.4 |
+| Who does what: Brain, owner, Claude, independent grader | §5.5 |
+| The daily report | §8 (output, replaced) |
+| Brain tab → Engine Improvements | §9.1 |
+| Roadmap fit | §13 |
+| Unresolved decisions and conflicts | "Open decisions for revision 7" at the end |
+
+## 0.3 The core cycle (owner, 2026-12-03)
+
+The Brain's job is not to run engines and list their weaknesses. It is to turn evidence into tested improvements:
+
+| # | step | who | gate |
+|---|---|---|---|
+| 1 | collect evidence | the daily cycle (Library study, engine runs) | none |
+| 2 | identify weaknesses | the Brain (W1 to W9, plus every S0 stated limit) | none: one item opens an investigation (R6-1) |
+| 3 | investigate why | the Brain (cheap diagnostics, G1, G3) | none |
+| 4 | generate testable proposals | the Brain (proposal record, §5.1) | a measured item (S1 or above) |
+| 5 | present to the owner | Brain tab → Engine Improvements (§9.1) | — |
+| 6 | build only authorised changes | Claude | **the owner's AUTHORISE** for that proposal version (§5.3) |
+| 7 | independently test | the grading session (§6.1) | the locked request; "auditable restriction, not isolated" |
+| 8 | retain successful candidates as new versions | the Forge (stage "Passed grading"; the incumbent stays in use) | the keep rule (R6-4 / §5.2) |
+| 9 | promotion | the owner, separately | **a separate promotion approval**, plus `promotionValid` (blind measurement, review), then a normal owner-approved release |
+
+**Claude remains the builder.** Claude designs the detailed technical change. The decision record (§5) states, per proposal and
+candidate, which parts came from the Brain's deterministic output and which from Claude or the owner. The Brain is never described as
+having designed a solution that Claude designed.
 
 ## 1. The five engines today (audit of `feat/tools-compilers-1` @ `1b1296a`)
 
@@ -398,6 +454,9 @@ source of the idea.
 | why it might work | the causal chain from the change to the result |
 | predictions, fixed before building | which development items should flip from missed to detected; which should not change; which safe examples must stay quiet; and the expected count on the grading set as a range |
 | falsified if | the observation that would show the mechanism is wrong. This is distinct from "the build failed" |
+| protected detections (revision 7) | the existing detections that must stay unchanged: by default every current detection of the engine, in every class, and its qualification suites |
+| test plan (revision 7) | the vulnerable, safe and regression sets and the pass/fail conditions, as in the request (§5) |
+| status (revision 7) | open, refuted, withdrawn, proposed, graded; **every hypothesis is kept, refuted ones included** |
 | test plan | diagnostic test first if the mechanism is untested; then twins that differ **only** in the property; then the locked request's grading (§5, §6) |
 | status | `hypothesis` → `diagnosed` (confirmed or refuted) → `requested` → `graded: pass` / `fail`. Never "works" before grading passes |
 
@@ -561,6 +620,119 @@ records (no AI, no hand edits, and re-running it gives the same bytes):
 recompute.
 
 **Today: 0 of 3 for every candidate** (C-H2-STATE-2, C-X-STATE-SEQUENCE-2, C-FUNCTION-ID-1, C-SELECTION-1). Nothing is relabelled.
+
+### 5.1 The proposal record (revision 7)
+
+A **proposal** is what the owner decides on. It is built from one hypothesis record (§3.3) by a pure Forge function, so it can say
+nothing the records do not. File: `eval/forge/proposals/<id>/v<n>.json` (schema `agentsmith-engine-proposal/1`), with a fixed English
+rendering for the hub. A proposal is versioned: any change to its content is a new version with a new sha256, and an earlier decision
+never carries over to a new version.
+
+| field (plain-English heading in the hub) | content | source |
+|---|---|---|
+| engine | one of the five, with the incumbent version | registry |
+| weakness | class or rule, e.g. "access control: missed" | W1 to W9 or an S0 limit |
+| **What the engine gets wrong** | one sentence, e.g. "Slither missed 12 of 20 access-control examples" | counts from the study |
+| **Evidence** | supporting examples and **contradicting** examples, each with record path, item id and sha256; groups | hypothesis record |
+| **Evidence strength** | S0 to S3 (R6-2), computed, never chosen; beside it the evidence kind: practice / labelled development / real (§6.2) | fixed rule |
+| **Why the Brain thinks it happens** | the hypothesis mechanism, labelled "explanation, not proven" | G1 / G3 |
+| **Proposed change** | the kind of change (catalogue label) and a design sketch; "route this class to another engine" and "no engine change" are allowed | hypothesis record |
+| **Expected benefit** | the predicted items that should become detected, as a list and a count; labelled "prediction, not a result" | hypothesis predictions |
+| **Risks and possible regressions** | the detections it could lose, the safe examples it could start flagging, extra run time, and for routing, what the other engine does not cover | fixed checklist, filled from the records |
+| **Protected detections** | every item the engine detects today, in every class, named by count and listed in full on request; plus all committed qualification suites | regression set |
+| **Tests and pass/fail** | vulnerable, safe and regression sets; the pass rule with its numbers (§5, R6-4); whether grading on unseen groups is possible this epoch (§7.1) or the result will be "development only" | request template |
+| **Who wrote what** | per field: Brain (byte-equal to the Forge function's output), Claude, or owner | decision record |
+| **Status** | §5.2, derived | records |
+| **History** | every version, diagnostic, decision, build, grade and promotion step, with dates | append-only records |
+
+### 5.2 Statuses (derived from records; only the owner's decisions are entered by hand)
+
+A **weakness** has one of two statuses: **Investigating** (open; diagnostics done and outstanding are listed) or **Needs more evidence**
+(the owner returned a proposal, or the investigation found no defensible cause). A **proposal and its candidate** have one of:
+
+| status | when (fixed rule) | Forge stage today (`forge.ts`) |
+|---|---|---|
+| Awaiting owner decision | a proposal version exists and has no owner decision | — (new) |
+| Needs more evidence | the owner's latest decision on it is REQUEST MORE EVIDENCE | — (new) |
+| Rejected | the owner's latest decision on it is REJECT | — (new) |
+| Withdrawn | the Brain's own records refute the hypothesis before a decision (e.g. a diagnostic contradicts it); the reason is shown (open decision D-7) | — (new) |
+| Authorised for development | AUTHORISE recorded; request locked (§5); no candidate registered yet | — (new) |
+| Building | a candidate is registered against the request and not yet frozen for grading | `building`, `built` |
+| Awaiting independent grading | the candidate commit is frozen; no `grade.json` | `built` |
+| Failed grading | `grade.json` fails the rule, or the keep rule (R6-4) fails | `rejected` |
+| Passed grading | `grade.json` passes and the keep rule holds: a **qualified new version**, not a production engine | `qualified-for-real-code-measurement`, `measured-on-real-code` |
+| Awaiting promotion approval | a promotion record exists with every `promotionValid` element except the owner's approval | — (new) |
+| Promoted | `promotionValid` holds, including the owner's separate approval; the hub says "in production" only after a release containing it is live | `promoted` |
+
+Failed, rejected and withdrawn proposals stay in the record and in the hub's history; nothing is deleted. The Forge's existing stage
+derivation is reused; the new statuses sit in front of it (owner decisions) and after it (promotion approval).
+
+### 5.3 The owner's decisions
+
+Each proposal version awaiting a decision offers exactly three:
+
+| decision | means | does **not** mean | required input |
+|---|---|---|---|
+| **AUTHORISE** | Claude may build and test this proposal version, on development material, and the grading session may grade it | deployment, a production migration, promotion, LOOP-3, any spending, any other proposal or version | a reason (one line is enough) |
+| **REJECT** | the proposal is declined; it stays in history | that the weakness is closed (it stays Investigating unless the owner says otherwise) | a reason |
+| **REQUEST MORE EVIDENCE** | the proposal goes back to investigation | — | a reason and **what evidence is needed** |
+
+**The decision history is append-only.** Each entry: proposal id, version and sha256 (exactly what the owner saw), decision, timestamp,
+reason, the evidence it named or relied on, and who decided (always a human). A later decision is a new entry; nothing is edited or
+deleted. Only the latest entry counts for status.
+
+**Nobody authorises their own proposal.** The Brain and Claude can never write a decision entry:
+- with the hub controls (§9.1, later stage), the write route requires the owner's bearer token, which stays in the owner's custody and
+  is never given to an agent session (ROADMAP §G), and the stored row is `decided_by_kind = 'human'` by constraint, as in
+  `research_target_decisions` (migration 0034);
+- until those controls exist, see open decision D-1.
+
+**No repeated resubmission of a rejected idea.** A proposal carries an **idea key**: engine, class, change kind and the set of target
+items. After a REJECT, the Forge function refuses to emit a proposal with the same idea key unless its evidence list contains at least
+one item that the rejected version did not have. The new version cites the rejected one and shows "resubmitted after rejection on
+<date>; new evidence: …". A test checks the refusal.
+
+**REQUEST MORE EVIDENCE** records the owner's need as an open item on the weakness. The Brain cannot decide that free text has been
+satisfied: when new evidence is attached, it presents a new version that cites the request, and the owner judges.
+
+**Promotion is a separate decision** (APPROVE PROMOTION / REJECT PROMOTION, with a reason), offered only on a candidate in "Awaiting
+promotion approval". Authorising development never implies it, and passing grading never grants it.
+
+### 5.4 The keep rule (R6-4 restated with the owner's wording)
+
+A candidate is kept as a qualified new version only if it: catches the examples it targets (at least the request's `k`); loses **no**
+existing detection in any protected class; raises **no** new finding on the safe examples; passes its specified tests; and is graded
+independently against appropriate evidence (unseen groups where the epoch allows; otherwise it is labelled "development only, not
+graded on unseen material" and cannot reach "Passed grading" — open decision D-5). A failure is recorded, never discarded. Routing a
+class to another engine is a valid outcome: not every engine must handle every class.
+
+### 5.5 Who does what
+
+```
+ Brain (deterministic Forge code + daily cycle, no AI)            Owner (Brain tab)
+   evidence → weaknesses → diagnostics → G1/G3 hypotheses   ──►  Engine Improvements: reads proposal vN
+   → proposal vN (brain-cycle/ branch, then a release)            AUTHORISE / REJECT / MORE EVIDENCE  (append-only)
+                         ▲                                              │ AUTHORISE vN only
+                         │ grade.json, statuses                         ▼
+ Grading session (separate, fixed instructions)            Claude (building session)
+   holds the epoch salt and grading list                   locks the request, receives the development bundle only,
+   checks out the frozen candidate + locked grader         designs and builds, freezes the candidate commit
+   writes grade.json once; then reveals salt               cannot decide, grade, re-grade or promote
+   "auditable restriction, not isolated"
+                                                             Promotion: owner's separate approval + promotionValid
+                                                             + a normal owner-approved release. Nothing automatic.
+```
+
+- **The Brain** proposes and reports. It never builds, merges, deploys or promotes, and it never writes a decision.
+- **Claude** builds only proposal versions with an AUTHORISE entry. The Forge refuses to register a candidate whose request has no
+  matching authorisation (proposal id, version and sha256), tested like the lock ancestry check (§5).
+- **The grading session** never builds; the builder never grades (§6.1).
+- **The owner** decides proposals and promotions, and nothing else changes that.
+
+**Learning which approaches work.** The Forge keeps a track record per generator (G1, G3) and per change kind: hypotheses made,
+authorised, passed, failed, refuted, withdrawn. These are counts of graded outcomes only. A hypothesis's own predictions never count as
+success; only `grade.json` does. The track record may later order the queue, but only after a rule for that is approved (it is not a
+learned policy, ROADMAP §N).
 
 ## 6. How the Forge grades, independently of the builder
 
@@ -732,20 +904,26 @@ checks the report's totals against the cells.
 4. **Review outstanding candidates:** stage and next step, as today.
 5. **Generate improvement hypotheses (§3.3)** for the top-ranked usable weaknesses; update the hypothesis ledger with any new diagnoses or grades. Each weakness either becomes a request or carries the reason it did not.
 6. **Decide on a new engine:** W9 holds or not, with the failing condition.
-7. **Write and lock requests** when the evidence is sufficient: commit to a `brain-cycle/` branch for the owner. The cycle never
-   builds, merges, deploys or promotes.
-8. **Record "no action" with the reason** when evidence is insufficient (e.g. "reentrancy: Slither missed 2 items, the rule needs 3").
+7. **Write proposals (revision 7)** for every investigated weakness with a measured item: commit to a `brain-cycle/` branch for the
+   owner. A request is locked only after the owner's AUTHORISE for that proposal version. The cycle never builds, merges, deploys or
+   promotes.
+8. **Never "no action" while anything is open (revision 7).** Each weakness carries its status and next diagnostic; "no action" is
+   written only when no weakness is open, and then with the reason.
 
-**Output, in English.** Besides `state.json`, every run writes `runs/<date>.md` and `runs/<date>.json`:
-- what was new;
-- per engine, executed on how many entries, and the `not_run` reasons with counts (never merged);
-- the improvement agenda: ranked weaknesses, hypotheses with their status, the build-first decision;
-- what changed in strengths and weaknesses;
-- each decision with its reason;
-- the outcome in one sentence ("No action: no class has enough evidence; 0 real pairs in the Library").
+**Output, in English (revision 7).** Besides `state.json`, every run writes `runs/<date>.md` and `runs/<date>.json`, from fixed
+templates (no AI), so it cannot say more than the records. Sections, always in this order, each kept apart:
 
-The report is generated from the JSON by fixed templates, not by an AI, so it cannot say more than the records do. Today the first run
-left only machine state.
+1. **Outcome line**, e.g. "8 weaknesses under investigation. 3 improvement proposals generated. 2 awaiting owner approval. 0
+   independently graded successes." It is never "No action" while a weakness is open.
+2. **Investigation:** each weakness with its evidence strength (S0–S3), diagnostics completed and outstanding.
+3. **Hypotheses:** generated, refuted and withdrawn this run, each with its generator (G1, G3).
+4. **Proposals:** new versions, those awaiting the owner's decision, and the owner's decisions since the last run.
+5. **Builds:** authorised builds in progress (one heavy build at a time).
+6. **Grading:** results, each with its evidence label and "auditable restriction, not isolated".
+7. **Promotion:** candidates awaiting promotion approval; promotions (none can happen automatically).
+8. **Engines:** executed on N of M entries per engine, `not_run` reasons with counts (never merged).
+9. **What the Brain cannot yet claim:** e.g. "no improvement can be called successful: 0 real pairs (3 needed per class)"; "no
+   false-alarm rate (30 safe real examples across 10 projects needed)"; "nothing here changes a production engine".
 
 ## 9. The Brain tab and the hub
 
@@ -761,7 +939,7 @@ of the two the owner is seeing cannot be checked from here (no live access). Sta
    weaknesses (measured and suspected shown apart).
 3. **Security Knowledge Library** (moved up, with its own heading): entries, real pairs (0) and practice pairs, the class map, and a
    visible error if it fails to load.
-4. **Improvement agenda** (new): the ranked weaknesses, each with its proposed improvement (marked hypothesis), test plan, and the build-first decision with its reason.
+4. **Engine Improvements** (revision 7, §9.1; replaces items 4 and 5 of revision 5). Previously: **Improvement agenda**: the ranked weaknesses, each with its proposed improvement (marked hypothesis), test plan, and the build-first decision with its reason.
 5. **Requests and who decided** (new): open and locked requests, their grades, and per candidate the decision record, with a total
    "Brain decided: 0 of 3".
 6. The existing sections stay.
@@ -780,6 +958,65 @@ UI tests on fixtures. Those tests cover:
 
 Reports will say "UI tests pass on fixtures", never that the live display was checked.
 
+### 9.1 Engine Improvements (revision 7): the owner's place to see, review and control engine changes
+
+A new section of the existing Brain tab (`#/brain`), heading **"Engine Improvements"**, placed after "Security Knowledge Library". It
+replaces the planned "Improvement agenda" and "Requests and who decided" sections (above, items 4 and 5): one place, not three. The
+existing Forge section stays as the technical record and each card links to it. It reads the same records (`GET /v1/brain/forge`,
+extended with weaknesses, proposals, decisions and grades), so there is no second registry.
+
+**Top line (counts, in words):** "8 weaknesses under investigation · 3 proposals awaiting your decision · 0 authorised · 0 being built ·
+0 awaiting grading · 0 passed · 0 failed · 0 awaiting promotion approval · 0 promoted." Under it, always: "A proposal is not an
+improvement. Nothing listed here has changed any engine unless it says Promoted."
+
+**Groups, in this order** (each a collapsible list; empty groups say "none"):
+1. Weaknesses under investigation
+2. Proposals awaiting your decision
+3. Authorised for development
+4. Being built
+5. Awaiting independent grading
+6. Graded: passed / failed
+7. Awaiting promotion approval
+8. Rejected, withdrawn or returned for more evidence
+9. Promoted engine versions
+
+**One card per proposal version**, in plain English, with the fields of §5.1 as headings:
+
+```
+┌ P-SLI-AC v1 · Slither · access control                 [S2 pattern] [labelled development] [Awaiting your decision]
+│ What goes wrong   Slither missed 12 of 20 access-control examples.
+│ Evidence          12 missed (list) · 8 detected (list) · Structural caught 10 of the 12 · contradicting: listed if any
+│ Why (explanation, not proven)  Our Slither map has no rule for an ordinary unprotected setter …
+│ Proposed change   No change to Slither. Send access-control questions to Structural; map any raw detector that fired.
+│ Expected benefit  (prediction, not a result) 10 of the 12 become covered …
+│ Risks             Structural also misses 2 of the 12; routing must lose none of the 8 Slither catches today
+│ Protected         all 94 current Slither detections in the Library study, and its qualification suites
+│ Tests             vulnerable 12 · safe 3 · regression 94 · pass rule … · grading on unseen groups: possible / development only
+│ Who wrote what    weakness: Brain · explanation: Brain (G3) · change design: Claude · pass rule: Brain
+│ History           v1 written 2026-12-… · diagnostic D-SLI-RAW done …
+└ [Authorise]  [Reject]  [Request more evidence]
+```
+
+**Controls.** The three buttons appear **only** on a card awaiting a decision. Each opens a form: a required reason (10 to 2000
+characters, as the lead-verdict form), and for REQUEST MORE EVIDENCE a required "what evidence is needed". The confirm step repeats
+the proposal id, version and the first 12 characters of its sha256, and what the decision does and does not allow (§5.3). After a
+decision the buttons go and the card shows the decision. A promotion card has its own two buttons (§5.3). Until the write route exists
+(open decision D-1), the buttons are not shown; the card says "Decide in the session; the decision will be recorded and shown here".
+
+**Rules that keep a proposal from looking like an improvement:**
+- statuses are words, never ticks; a green colour is used only for Promoted;
+- "Expected benefit" is always labelled "prediction, not a result"; graded numbers appear only from `grade.json`, with its evidence
+  label and "auditable restriction, not isolated";
+- "Passed grading" says "qualified new version: not in production";
+- "Promoted" says which engine version is in production only when the release check confirms it is running.
+
+**Freshness.** Proposals and grades reach the hub with releases (decision 5, option A), so the section shows "records as of the
+release of <date>". Owner decisions, once the write route exists, appear at once. The decision binds to the version and sha256 shown, so
+a later version can never inherit it.
+
+**Checked by:** UI tests on fixtures (every group, every status, the three forms, the confirm text, buttons absent on any status but
+"Awaiting owner decision", the prediction label, no green for anything but Promoted). The live display is not claimed as checked.
+
 ## 10. What exists, what is partial, what must be built
 
 | piece | status |
@@ -796,7 +1033,11 @@ Reports will say "UI tests pass on fixtures", never that the live display was ch
 | Hypothesis generators G1 (contrast) and G3 (engine-output diagnosis), the hypothesis ledger | **to build** |
 | Generator G2 (model-assisted, separate session) | **to build only if the owner approves** |
 | Separate grading repository and environment (proper isolation) | **needs the owner's action**; until then, an auditable restriction |
-| `gradeAgainstRequest`, the Brain tab sections, the English run report | **to build** |
+| `gradeAgainstRequest`, the Brain tab sections, the English run report | **to build** (the English report exists from stage 1; its revision 7 content is to build) |
+| Proposal record, statuses, idea-key check, approach track record (revision 7) | **to build** |
+| Owner decision record: git file (D-1 option A) | **to build** |
+| Owner decision write route and table (D-1 option B) | **needs a production migration: the owner's explicit approval, separate release** |
+| Engine Improvements section in the Brain tab | **to build** (read-only first; buttons only with D-1 option B) |
 
 ## 11. Staged plan (each stage tested and reviewed before the next)
 
@@ -805,10 +1046,11 @@ The owner's order. Each stage is tested and reported (BUILT, CONNECTED, VALIDATE
 | stage | work | tests and acceptance |
 |---|---|---|
 | 1 | **Library visibility and readable daily reports:**<ul><li>the Library gets its own heading and an explicit loading error;</li><li>the cycle writes `runs/<date>.md` and `.json` in English;</li><li>releases carry the latest report (option A)</li></ul> | UI tests on fixtures (§9) pass, including a failing Library response. The report is generated byte-for-byte from a fixed JSON fixture. The next scheduled run commits a report to `brain-cycle/state`. **The live display is not claimed as checked** |
-| 2 | **All five engines in the cycle:**<ul><li>engine registry and the five-by-entry outcome table;</li><li>Weirdness executes;</li><li>Foundry and APEX **visible only**: every cell `not_run:not_enabled_yet`, reported as not executed</li></ul> | a test proves no (entry, engine) cell is missing, and that the report's "executed" totals equal the count of `ran` plus `abstained` cells (so `not_run` can never be counted as running). Weirdness counts are identical across two runs. Existing Structural and Slither Library records stay byte-identical |
+| 2 | **(revision 7, D-3) first: the revised daily report (§8).** Then **all five engines in the cycle:**<ul><li>engine registry and the five-by-entry outcome table;</li><li>Weirdness executes;</li><li>Foundry and APEX **visible only**: every cell `not_run:not_enabled_yet`, reported as not executed</li></ul> | a test proves no (entry, engine) cell is missing, and that the report's "executed" totals equal the count of `ran` plus `abstained` cells (so `not_run` can never be counted as running). Weirdness counts are identical across two runs. Existing Structural and Slither Library records stay byte-identical |
 | 3 | **Evidence, weakness records and the improvement agenda (§3.2):**<ul><li>causes R1 to R5 from stored output;</li><li>false-alarm counts (§2.1);</li><li>groups (§7.1);</li><li>W5 to W9;</li><li>the decision ladder (§3.1);</li><li>the epoch split and usability check (§7.1);</li><li>generators G1 (contrast) and G3 (engine-output diagnosis) and the hypothesis ledger (§3.3)</li><li>"no action because…" lines</li></ul> | synthetic records with a known cause give that cause; one with no proof gives `unexplained`. No rate is shown below the §2.1 minimum. Groups keep vulnerable and fixed versions together and merge identical code. Thresholds are pinned by a test before first computation. A new-engine request is impossible while any engine stops at Q1 or Q3. The agenda is ranked, one proposal and test plan per weakness, with a build-first decision or "gather data" naming the data, and each explanation marked PROVEN or SUSPECTED; it is generated identically from fixed records and appears in the English run report. On synthetic studies with a planted cause (a feature present only in the misses), G1 produces that mechanism, and on a study without one it produces none. A G1 hypothesis records how many features were compared. The split is identical for the same salt; every class reported usable has development and grading groups and a grading safe example; a two-class group never sits on both sides; and a fixture where one project holds two classes (which revision 3's first-class rule would have left without a grading side for the second class) ends with both classes usable |
-| 4 | **Brain-generated, locked requests:**<ul><li>the request writer, both catalogues, the salted commitment, the lock and ancestry check;</li><li>the decision record (all existing candidates 0 of 3)</li></ul> | the writer is deterministic. A request edited after its lock is refused. A candidate built before its lock cannot be graded. The request contains no grading entry and no salt |
-| 5 | **Separate grading and the hub display:**<ul><li>the grading session, its fixed instructions and `gradeAgainstRequest`;</li><li>hub sections "Today's run", "The five engines", "Requests and who decided"</li></ul> | grading on synthetic fixtures with a known answer, including a fail case. The grader refuses a candidate commit not frozen by the builder. The salt is revealed only after `grade.json`. Every row shows one of the three labels in words. UI tests on fixtures |
+| 4 | **Brain-generated proposals and locked requests:**<ul><li>revision 7: the proposal record (§5.1), statuses (§5.2), the owner decision record (D-1 option A), the idea-key resubmission check, and the rule that no request is locked or candidate registered without AUTHORISE for that version;</li><li>the request writer, both catalogues, the salted commitment, the lock and ancestry check;</li><li>the decision record (all existing candidates 0 of 3)</li></ul> | the writer is deterministic. A request edited after its lock is refused. A candidate built before its lock cannot be graded. The request contains no grading entry and no salt |
+| 5 | **Separate grading and the hub display:**<ul><li>the grading session, its fixed instructions and `gradeAgainstRequest`;</li><li>hub sections "Today's run", "The five engines" and **Engine Improvements** (§9.1, read-only; it replaces "Requests and who decided")</li></ul> | grading on synthetic fixtures with a known answer, including a fail case. The grader refuses a candidate commit not frozen by the builder. The salt is revealed only after `grade.json`. Every row shows one of the three labels in words. UI tests on fixtures |
+| 5c (owner decision, production migration) | **Engine Improvements controls (D-1 option B):** the append-only decision table, the bearer-token write route, the three buttons and the promotion buttons | the table refuses update and delete; a non-human `decided_by_kind` is refused; a decision on a sha256 that is not the shown version is refused; the cycle mirrors decisions into git identically twice. Applied in production only with the owner's explicit approval, in its own release |
 | 5b (owner decision) | **Proper isolation and G2:**<ul><li>if the owner creates them, the separate grading repository and environment (§6.1);</li><li>if the owner approves it, generator G2 (§3.3) in its own session</li></ul> | a building-environment session is refused access to the grading repository (tested). G2 records with an uncited claim are rejected by the checker. G2 never receives a grading item (its bundle is built only from the development side, tested) |
 | 6 | **Foundry and APEX executed** under the measurement plan in §8 | the sandbox denies network (a test attempts a connection and must fail). No RPC configuration is present. Both stay within the cycle's time cap. Abstention codes are recorded. APEX output never becomes a hypothesis or evidence, and its production restriction is unchanged. Each engine's "executed on N of M" changes from 0 only for entries where it produced its own output |
 | 7 | **Real vulnerable/fixed collection:** the DeFiHackLabs names-only census, then pairs with a cited fix commit, from approved sources | 0 real pairs becomes N, each with provenance and a group. Only then can a request rest on real pairs |
@@ -824,6 +1066,57 @@ its request. Nothing in these stages deploys to production, runs a production mi
 - **Tare:** the synthetic compile fixes and the fourth examination are done (all checks pass). The draft rules await the owner's review,
   with open questions O-1 to O-4.
 - **Knowledge Library:** 0 real pairs.
+
+## 13. Where this sits in the architecture and the roadmap (revision 7)
+
+Engine Improvements adds **no phase and no separate approval system**. It is the Brain's improvement path (ROADMAP §N) over the
+existing engines, using the existing records:
+
+| piece of Engine Improvements | existing home | phase |
+|---|---|---|
+| the engines being improved | Structural (5.4), Slither and Foundry (5.4B toolchain; Foundry's templates also serve reproduction, 5.6), the specialists (5.5), Weirdness (5.5A), APEX (5.5-APEX) | 5.4 to 5.6 |
+| evidence: Library study, engine runs, false-alarm counts | Knowledge Library and the daily cycle (Brain build order: "Knowledge Library") | 5.8 |
+| weaknesses, hypotheses, proposals, requests, candidates, grading, keep rule | the Forge (`apps/api/src/brain/forge`) | 5.8 "measurable learning" |
+| independent grading, held-out evaluation, promotion gate | §6.1, `promotionValid`, the blind/held-out corpora | 5.8 |
+| truth loop (leads challenged, reproduced, adjudicated) | 5.6 plus human adjudication (`lead_verdicts`, experience records) | 5.6; not changed here, and its outcomes later become evidence of the S3 kind on real code |
+| owner decisions on proposals | the same pattern as `research_target_decisions` (0034) and the lead-verdict route: human only, append-only, sha256-bound | 5.1 research state |
+| decision ledger (`research_decisions`, drafts 0009/0010) | records the Brain's predictions **before** outcomes on research actions | **not used and not activated here** (owner gate unchanged); proposal predictions live in the hypothesis ledger in git |
+| experiment ledger and preregistration | requests are locked before building (§5) | 5.8 |
+| hub | the Brain tab | ROADMAP §F / §N |
+
+**Genuinely new components:** the proposal record and its renderer; the status derivation in front of and after the Forge stages; the
+owner decision record and, later, its write route; the idea-key resubmission check; the approach track record; the Engine
+Improvements section; the revised report. **New decisions needed:** listed below.
+
+## Open decisions for revision 7 (the owner's)
+
+- **D-1. Where owner decisions are stored (the main one).**
+  - **A (recommended to start):** the owner decides in the session. Claude writes the decision to `eval/forge/decisions/<id>.jsonl`
+    quoting the owner's message and its time; the hub shows it read-only. No migration, available at stage 4. **Weakness:** Claude
+    writes the entry, so "nobody records their own authorisation" rests on the quoted message and review, not on a technical barrier.
+    Every such entry is labelled "recorded by Claude from the owner's message".
+  - **B (the target):** the hub buttons write to a new append-only table, modelled on `research_target_decisions`: human only by
+    constraint, bearer-token route, sha256 of the proposal version. **Needs a new migration, which is a production migration: your
+    explicit approval, in its own release.** The cycle then needs a read of these decisions to mirror them into git, so the Forge can
+    check them. That read uses the existing research database access only if you approve it; otherwise decisions are mirrored at each
+    release.
+- **D-2. Release lag.** Under option A of decision 5, proposals appear in the hub only after a release. Accept that (each batch of
+  proposals is released for your review), or approve a later read path. Recommended: accept it.
+- **D-3. Report change timing.** The new daily report (§8) as the first item of stage 2 (recommended), or a separate stage 1b.
+- **D-4. Authorisation lifetime.** Should an AUTHORISE expire if no build starts (e.g. 30 days, as run approvals do in 0034)?
+  Recommended: yes, 30 days; an expired one needs a new decision.
+- **D-5. "Development only" results.** When an epoch has fewer than 2 independent groups for a class, a candidate can be tested only on
+  development material. Recommended: it may be built and recorded, but its status stays "Awaiting independent grading" ("no unseen
+  groups yet"), never "Passed grading".
+- **D-6. Conflict: promotion needs more than grading.** Your workflow goes from "Passed grading" to "Awaiting promotion approval". The
+  existing gate (`promotionValid`, unchanged) also needs a blind measurement and review, and a real-code check means a
+  development-pool loop, which is LOOP-3 territory and needs its own approval. So a candidate can sit at "Passed grading" until you
+  approve that measurement. Recommended: keep the gate; the card says what is missing.
+- **D-7. "Withdrawn" as a status.** Your section list says "rejected or withdrawn"; your status list has no Withdrawn. Recommended: add
+  it, set only by a fixed rule (a diagnostic refutes the hypothesis before your decision), with the reason shown.
+- **D-8. Labels and words.** The S0–S3 labels are kept as you wrote them. Statuses use your eleven words, plus Withdrawn if D-7 is accepted.
+- **D-9. The agenda in §0.1 R6-6** was written by Claude by hand. It is an illustration. Under the decision record it counts as Claude's,
+  not the Brain's, and the Brain's own proposals replace it at stage 3.
 
 ## Open items (not blocking development)
 
