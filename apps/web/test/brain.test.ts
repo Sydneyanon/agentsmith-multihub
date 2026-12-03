@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { brainBody, fiveAnswers, isBrain, loopDiagram, pulses, stageDetail, type Brain, type BrainStage, type StageKey } from "../src/view-brain.js";
+import { brainBody, fiveAnswers, historyTable, isBrain, loopDiagram, pulses, stageDetail, traceView, type Brain, type BrainStage, type LeadTrace, type StageKey } from "../src/view-brain.js";
 import { parseHash } from "../src/router.js";
 import { NAV } from "../src/vocab.js";
 
@@ -10,10 +10,10 @@ const stage = (key: StageKey, index: number, over: Partial<BrainStage> = {}): Br
 const brain = (stages: BrainStage[], fired: number[], over: Partial<Brain> = {}): Brain => ({
   version: "agentsmith-brain-view/1", generated_at: "2026-12-03T08:00:00Z", window_hours: 24,
   summary: { knows: { targets_analysed: 0, contracts: 0, functions: 0 }, suspects: { open_leads: 0, unchallenged: 0, unresolved: 0, survived_challenge: 0 }, verified: { total: 0, reproduced: 0, confirmed_by_a_person: 0 },
-    wrong: { total: 0, refuted_by_a_check: 0, false_positives: 0, withdrawn: 0, non_production_leads_excluded: 0, missed_vulnerabilities: null, missed_note: "" }, learned: { lessons: 0, fed_back: 0 } },
+    wrong: { total: 0, refuted_by_a_check: 0, false_positives: 0, withdrawn: 0, non_production_leads_excluded: 0, missed_vulnerabilities: null, missed_note: "" }, learned: { stored: 0, improvements_measured: 0, note: "stored is not learned" } },
   standings: {}, stages,
   flow: (["lead", "challenge", "reproduction", "adjudication", "experience"] as const).map((from, i, a) => ({ from, to: a[(i + 1) % 5]!, fired_24h: fired[i] ?? 0, ever: fired[i] ?? 0 })),
-  sources: [], ledger: { target_decisions: { recorded: false, approved: 0, refused: 0, last_at: null }, predictions_recorded: 0, note: "note" }, progress: [], links: { sentinel: "#/engines", review: "#/review" }, ...over });
+  sources: [], history: [], ledger: { target_decisions: { recorded: false, approved: 0, refused: 0, last_at: null }, predictions_recorded: 0, note: "note" }, progress: [], links: { sentinel: "#/engines", review: "#/review" }, ...over });
 const EMPTY = brain([stage("lead", 1), stage("challenge", 2), stage("reproduction", 3, { status: "not_operational" }), stage("adjudication", 4, { status: "awaiting_outcomes" }), stage("experience", 5, { status: "not_learning" })], []);
 const RUN = "11111111-1111-4111-8111-111111111111";
 const DAY = brain([
@@ -70,13 +70,13 @@ describe("Brain", () => {
   it("the five answers give counts, and say 'not measured' for misses instead of zero", () => {
     const t = fiveAnswers(EMPTY).textContent!;
     for (const l of ["KNOWS", "SUSPECTS", "HAS VERIFIED", "GOT WRONG", "HAS LEARNED"]) expect(t).toContain(l);
-    expect(t).toContain("misses: not measured"); expect(t).toContain("0 fed back into research");
+    expect(t).toContain("misses: not measured"); expect(t).toContain("storing is not learning");
   });
 
   it("a stage's drill-down lists its real records as text (never markup), each opening its investigation; an empty stage says so", () => {
     const d = stageDetail(DAY.stages[0]!);
     const a = d.querySelector(".bn-items a")!;
-    expect(a.getAttribute("href")).toBe(`#/mission/run/${RUN}`); expect(a.textContent).toContain("<b>external call</b> before state update"); expect(d.querySelector(".bn-items b")).toBeNull();
+    expect(a.getAttribute("href")).toBe("#/brain/trace/h1"); expect(a.textContent).toContain("<b>external call</b> before state update"); expect(d.querySelector(".bn-items b")).toBeNull();
     expect(a.textContent).toContain("refuted"); expect(a.textContent).toContain("2 evidence spans"); expect(a.textContent).toContain("acme/vault");
     expect(stageDetail(DAY.stages[2]!).textContent).toContain("No reproduction record is stored");
     expect(brainBody(DAY, "lead").querySelector("#bn-detail")).not.toBeNull(); expect(brainBody(DAY, null).querySelector("#bn-detail")).toBeNull();
@@ -88,6 +88,32 @@ describe("Brain", () => {
     expect(body.textContent).toContain("not recorded"); expect(body.textContent).toContain("Security Knowledge Library");
     expect(body.textContent).toContain("Engine evaluation could not be loaded"); // no registry passed: nothing is invented in its place
     expect(brainBody(EMPTY, null).textContent).toContain("there is no trend to show");
+  });
+
+  it("one lead is followed through all five stages by investigation id; a stage with nothing recorded is shown dark, not skipped", () => {
+    const t: LeadTrace = { investigation_id: RUN, lead_id: "h1", standing: "refuted",
+      lead: { at: "2026-12-03T06:00:00Z", claim: "external call before state update", rationale: "", class: "solidity-reentrancy", by: "structural", by_kind: "deterministic_rule", version: "3", repository: "acme/vault", commit: "d".repeat(40), evidence: [{ path: "contracts/Bank.sol", from: 15, to: 17, role: "primary" }] },
+      challenge: [{ id: "e1", at: "2026-12-03T06:01:00Z", by: "reentrancy-execution-validator", version: "1", outcome: "weakens", text: "a guard blocks re-entry" }],
+      reproduction: { evaluations: [], steps: [] }, adjudication: [], other_reviews: [], experience: { records: [], linked: false, note: "No experience record can be linked to a lead yet." } };
+    const el = traceView(t);
+    expect([...el.querySelectorAll(".bn-rung")].map((r) => [r.getAttribute("data-rung"), r.classList.contains("is-lit")])).toEqual([["lead", true], ["challenge", true], ["reproduction", false], ["adjudication", false], ["experience", false]]);
+    expect(el.textContent).toContain(`investigation ${RUN}`); expect(el.textContent).toContain("contracts/Bank.sol:15-17"); expect(el.textContent).toContain("a guard blocks re-entry");
+    expect(el.textContent).toContain("No reproduction was attempted for this lead."); expect(el.textContent).toContain("No person has judged this lead.");
+    expect(el.querySelector(`a[href="#/mission/run/${RUN}"]`)).not.toBeNull();
+    expect(parseHash("#/brain/trace/h1")).toMatchObject({ name: "brain", id: "trace", sub: "h1" });
+  });
+
+  it("history shows verified findings to date by week and refuses to state quality before a person has judged anything; stored is kept apart from learned", () => {
+    const week = (w: string, o: Partial<Brain["history"][number]>) => ({ week: w, leads: 0, wrong: 0, verified: 0, reproduced: 0, confirmed: 0, adjudicated: 0, cumulative_verified: 0, cumulative_confirmed: 0, cumulative_lessons: 0, ...o });
+    const unjudged = historyTable({ ...DAY, history: [week("2026-11-30", { leads: 13, wrong: 10 })] });
+    expect(unjudged.textContent).toContain("QUALITY · NOT MEASURED"); expect(unjudged.textContent).toContain("2026-11-30");
+    const judged = historyTable({ ...DAY, history: [week("2026-11-30", { leads: 13, wrong: 10 }), week("2026-12-07", { leads: 6, wrong: 2, verified: 2, confirmed: 1, reproduced: 1, adjudicated: 3, cumulative_verified: 2, cumulative_confirmed: 1 })] });
+    expect(judged.textContent).toContain("QUALITY · MEASURED"); expect(judged.textContent).toContain("1 of 3 leads judged by a person were confirmed");
+    expect(judged.querySelectorAll("tbody tr")).toHaveLength(2);
+    expect(historyTable(EMPTY).textContent).toContain("there is no history yet");
+    const learning = brainBody({ ...DAY, summary: { ...DAY.summary, learned: { stored: 4, improvements_measured: 0, note: "n" } } }, null).textContent!;
+    expect(learning).toContain("STORED · experience records kept"); expect(learning).toContain("LEARNED · models or policies measurably improved by them");
+    expect(fiveAnswers({ ...DAY, summary: { ...DAY.summary, learned: { stored: 4, improvements_measured: 0, note: "n" } } }).querySelector(".tone-violet b")!.textContent).toBe("0");
   });
 
   it("rejects a response that is not a brain record", () => {

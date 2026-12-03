@@ -1,5 +1,5 @@
 import { h, s } from "./dom.js";
-import { badge } from "./components.js";
+import { badge, errorState } from "./components.js";
 import { exactTime, plural, relativeTime } from "./format.js";
 import { livePanel } from "./live.js";
 import type { Ctx } from "./ctx.js";
@@ -30,13 +30,21 @@ export interface Brain {
     suspects: { open_leads: number; unchallenged: number; unresolved: number; survived_challenge: number };
     verified: { total: number; reproduced: number; confirmed_by_a_person: number };
     wrong: { total: number; refuted_by_a_check: number; false_positives: number; withdrawn: number; non_production_leads_excluded: number; missed_vulnerabilities: number | null; missed_note: string };
-    learned: { lessons: number; fed_back: number };
+    learned: { stored: number; improvements_measured: number; note: string };
   };
   standings: Record<string, number>; stages: BrainStage[]; flow: BrainFlow[];
   sources: Array<{ source: string; kind: string; leads: number; refuted: number; false_positive: number; open: number; reproduced: number; confirmed: number }>;
   ledger: { target_decisions: { recorded: boolean; approved: number; refused: number; last_at: string | null }; predictions_recorded: number; note: string };
   progress: Array<{ day: string; leads: number; challenged: number; wrong: number; survived_challenge: number; reproduced: number; confirmed: number; lessons: number }>;
+  history: Array<{ week: string; leads: number; wrong: number; verified: number; reproduced: number; confirmed: number; adjudicated: number; cumulative_verified: number; cumulative_confirmed: number; cumulative_lessons: number }>;
   links: { sentinel: string; review: string };
+}
+export interface TraceRecord { id: string; at: string | null; by: string; version?: string; kind?: string; outcome: string; text: string }
+export interface LeadTrace {
+  investigation_id: string; lead_id: string; standing: string;
+  lead: { at: string | null; claim: string; rationale: string; class: string; by: string; by_kind: string; version: string; repository: string | null; commit: string | null; evidence: Array<{ path: string; from: number; to: number; role: string }> };
+  challenge: TraceRecord[]; reproduction: { evaluations: TraceRecord[]; steps: Array<{ id: string; key: string; status: string; at: string | null; completed_at: string | null }> };
+  adjudication: TraceRecord[]; other_reviews: TraceRecord[]; experience: { records: TraceRecord[]; linked: boolean; note: string };
 }
 
 export const STAGE_STATUS: Record<string, Word> = {
@@ -55,7 +63,7 @@ const COUNT_LABEL: Record<string, string> = {
   evaluations: "challenge evaluations", leads_challenged: "leads challenged", passed: "passed (a validator supports)", refuted: "refuted", unresolved: "unresolved", not_challenged: "not challenged yet", blinded_independent_reviews: "blinded independent reviews",
   attempts: "reproduction steps recorded", leads_tested: "leads tested in Foundry", reproduced: "reproduced (test supports)", refuted_by_test: "refuted by a test", failed_or_inconclusive: "failed or inconclusive", steps_failed: "steps that failed", pending: "pending",
   human_reviews: "human reviews", confirmed: "confirmed", false_positives: "false positives", withdrawn: "withdrawn", awaiting_a_person: "leads waiting for a person",
-  lessons: "lessons stored", available_for_calibration: "usable for calibration", adjudicated_outcomes_to_learn_from: "adjudicated outcomes available to learn from",
+  records_stored: "records stored", linked_to_an_investigation: "linked to an investigation", used_for_calibration: "used for calibration", improvements_measured: "improvements measured (learning)", adjudicated_outcomes_to_learn_from: "adjudicated outcomes available to learn from",
 };
 const OUTCOME_TONE: Record<string, string> = { supports: "green", confirmed: "green", reproduced: "green", survived_challenge: "cyan", succeeded: "green", weakens: "red", contradicts: "red", refuted: "red", rejects: "red", false_positive: "red", failed: "red",
   withdrawn: "grey", unchallenged: "grey", inconclusive: "amber", unresolved: "amber", needs_more_evidence: "amber", queued: "violet", running: "violet" };
@@ -120,7 +128,7 @@ export function fiveAnswers(b: Brain): HTMLElement {
     cell("amber", "SUSPECTS", String(m.suspects.open_leads), `open ${m.suspects.open_leads === 1 ? "lead" : "leads"}: ${m.suspects.unchallenged} unchallenged · ${m.suspects.unresolved} unresolved · ${m.suspects.survived_challenge} passed a challenge, unverified`),
     cell("green", "HAS VERIFIED", String(m.verified.total), `${m.verified.reproduced} reproduced in Foundry · ${m.verified.confirmed_by_a_person} confirmed by a person`),
     cell("red", "GOT WRONG", String(m.wrong.total), `${m.wrong.refuted_by_a_check} refuted by a check · ${m.wrong.false_positives} false ${m.wrong.false_positives === 1 ? "positive" : "positives"} · ${m.wrong.withdrawn} withdrawn · misses: ${m.wrong.missed_vulnerabilities === null ? "not measured" : m.wrong.missed_vulnerabilities}`),
-    cell("violet", "HAS LEARNED", String(m.learned.lessons), `${plural(m.learned.lessons, "lesson")} stored · ${m.learned.fed_back} fed back into research`));
+    cell("violet", "HAS LEARNED", String(m.learned.improvements_measured), `measured improvements to a model or policy · ${plural(m.learned.stored, "record")} stored (storing is not learning)`));
 }
 
 export function stageCard(st: BrainStage, selected: boolean): HTMLElement {
@@ -144,7 +152,8 @@ export function stageDetail(st: BrainStage): HTMLElement {
         h("span", { class: `bn-out tone-${OUTCOME_TONE[i.outcome ?? ""] ?? "grey"}` }, i.outcome ? words(i.outcome) : "recorded"),
         h("span", { class: "bn-text" }, i.text || "(no text)"),
         h("span", { class: "bn-meta" }, [i.kind ? words(i.kind) : null, i.source, i.repository, i.evidence !== undefined ? plural(i.evidence, "evidence span") : null, i.at ? exactTime(i.at) : null].filter(Boolean).join(" · "))];
-        return h("li", {}, i.run_id ? h("a", { href: `#/mission/run/${i.run_id}`, title: "Open the investigation this record belongs to" }, ...body) : h("div", {}, ...body)); }))
+        return h("li", {}, i.lead_id ? h("a", { href: `#/brain/trace/${i.lead_id}`, title: "Follow this lead through every stage" }, ...body)
+          : i.run_id ? h("a", { href: `#/mission/run/${i.run_id}`, title: "Open the investigation this record belongs to" }, ...body) : h("div", {}, ...body)); }))
       : h("p", { class: "bn-none" }, `No ${st.title.toLowerCase()} record is stored. This list fills only from real records.`),
     st.items.length >= 40 ? h("p", { class: "small muted" }, "Showing the 40 most recent records.") : null);
 }
@@ -156,6 +165,48 @@ export function progressTable(b: Brain): HTMLElement {
     h("thead", {}, h("tr", {}, h("th", {}, "Day (UTC)"), ...cols.map(([, l]) => h("th", {}, l)))),
     h("tbody", {}, ...b.progress.map((p) => h("tr", {}, h("th", {}, p.day), ...cols.map(([k]) => h("td", { class: p[k] ? "" : "zero" }, String(p[k]))))))),
     h("p", { class: "small muted" }, "Each row is the leads stored that day and where they stand now. A trend needs more than a few days of records; none is drawn until there are."));
+}
+
+/** Every week since the first lead, with running totals: is the number of verified findings growing, and what share of settled leads were right? */
+export function historyTable(b: Brain): HTMLElement {
+  if (!b.history.length) return h("p", { class: "bn-none" }, "No lead has ever been stored, so there is no history yet.");
+  const last = b.history[b.history.length - 1]!; const adjudicated = b.history.reduce((a, w) => a + w.adjudicated, 0);
+  const max = Math.max(1, ...b.history.map((w) => Math.max(w.leads, w.cumulative_verified)));
+  return h("div", {},
+    h("p", { class: "bn-quality" }, h("b", {}, adjudicated ? "QUALITY · MEASURED " : "QUALITY · NOT MEASURED "),
+      adjudicated ? `${last.cumulative_confirmed} of ${adjudicated} leads judged by a person were confirmed.` : "No lead has been judged by a person, so the quality of findings cannot be stated for any week. Verified counts below include Foundry reproductions awaiting a person."),
+    h("div", { class: "bn-scroll" }, h("table", { class: "bn-table" },
+      h("thead", {}, h("tr", {}, ...["Week of (UTC)", "Leads", "Wrong", "Verified", "Confirmed", "Verified to date", "Records stored to date"].map((l) => h("th", {}, l)))),
+      h("tbody", {}, ...b.history.map((w) => h("tr", {}, h("th", {}, w.week),
+        h("td", { class: w.leads ? "" : "zero" }, h("span", { class: "bn-bar", style: `width:${Math.round((w.leads / max) * 60)}px` }), String(w.leads)),
+        ...[w.wrong, w.verified, w.confirmed].map((v) => h("td", { class: v ? "" : "zero" }, String(v))),
+        h("td", { class: w.cumulative_verified ? "bn-good" : "zero" }, h("span", { class: "bn-bar bn-bar-good", style: `width:${Math.round((w.cumulative_verified / max) * 60)}px` }), String(w.cumulative_verified)),
+        h("td", { class: w.cumulative_lessons ? "" : "zero" }, String(w.cumulative_lessons))))))),
+    h("p", { class: "small muted" }, `${plural(b.history.length, "week")} of records. Improvement means "verified to date" rising while "wrong" falls as a share of leads; with fewer than a few weeks this is a record, not a trend.`));
+}
+
+/** One lead followed through all five stages. Every stage is shown; a stage with nothing recorded for this lead says so. */
+export function traceView(t: LeadTrace): HTMLElement {
+  const rec = (r: TraceRecord) => h("li", {}, h("div", {}, h("span", { class: `bn-out tone-${OUTCOME_TONE[r.outcome] ?? "grey"}` }, words(r.outcome)), h("span", { class: "bn-text" }, r.text || "(no text)"),
+    h("span", { class: "bn-meta" }, [r.by, r.version ? `v${r.version}` : null, r.kind ? words(r.kind) : null, r.at ? exactTime(r.at) : null].filter(Boolean).join(" · "))));
+  const rung = (n: number, title: string, lit: boolean, ...body: Array<Node | null>) => h("li", { class: `bn-rung ${lit ? "is-lit" : "is-dark"}`, "data-rung": title.toLowerCase() },
+    h("div", { class: "bn-rung-head" }, h("span", { class: "bn-rung-dot" }, String(n).padStart(2, "0")), h("h3", {}, title), h("span", { class: "bn-rung-state" }, lit ? "recorded" : "nothing recorded")), ...body);
+  const none = (text: string) => h("p", { class: "bn-none" }, text);
+  const repro = [...t.reproduction.evaluations]; const steps = t.reproduction.steps;
+  return h("section", { class: "bn-trace", "aria-label": "One lead through the truth loop" },
+    h("div", { class: "bn-card-top" }, h("h2", {}, "One lead, followed through the loop"), h("span", { class: `badge tone-${OUTCOME_TONE[t.standing] ?? "grey"}` }, words(t.standing))),
+    h("p", { class: "bn-meta" }, `investigation ${t.investigation_id} · lead ${t.lead_id} · `, h("a", { class: "link", href: `#/mission/run/${t.investigation_id}` }, "open the investigation ▸")),
+    h("ol", { class: "bn-rungs" },
+      rung(1, "Lead", true, h("p", { class: "bn-text" }, t.lead.claim),
+        h("p", { class: "bn-meta" }, [words(t.lead.class), `${t.lead.by} v${t.lead.version}`, words(t.lead.by_kind), t.lead.repository ? `${t.lead.repository}${t.lead.commit ? ` @ ${t.lead.commit.slice(0, 8)}` : ""}` : null, t.lead.at ? exactTime(t.lead.at) : null].filter(Boolean).join(" · ")),
+        t.lead.evidence.length ? h("p", { class: "bn-spans" }, ...t.lead.evidence.map((e) => h("code", {}, `${e.path}:${e.from}${e.to !== e.from ? `-${e.to}` : ""}`))) : none("No code evidence is cited.")),
+      rung(2, "Challenge", t.challenge.length > 0, t.challenge.length ? h("ul", { class: "bn-items" }, ...t.challenge.map(rec)) : none("This lead has not been challenged."),
+        t.other_reviews.length ? h("ul", { class: "bn-items" }, ...t.other_reviews.map(rec)) : null),
+      rung(3, "Reproduction", repro.length + steps.length > 0, repro.length ? h("ul", { class: "bn-items" }, ...repro.map(rec)) : none(steps.length ? "A reproduction step exists for this investigation; no test result is recorded for this lead." : "No reproduction was attempted for this lead."),
+        steps.length ? h("p", { class: "bn-meta" }, steps.map((x) => `${x.key}: ${x.status}`).join(" · ")) : null),
+      rung(4, "Adjudication", t.adjudication.length > 0, t.adjudication.length ? h("ul", { class: "bn-items" }, ...t.adjudication.map(rec)) : none("No person has judged this lead.")),
+      rung(5, "Experience", t.experience.records.length > 0, t.experience.records.length ? h("ul", { class: "bn-items" }, ...t.experience.records.map(rec)) : none(t.experience.note))),
+    h("p", { class: "small" }, h("a", { class: "link", href: "#/brain" }, "◂ back to the loop")));
 }
 
 export function sourcesTable(b: Brain): HTMLElement {
@@ -208,17 +259,27 @@ export function brainBody(b: Brain, selected: StageKey | null, extra: { engines:
           " A dark neuron has no records. Lit is not the same as right: see each stage's quality line.")),
       h("div", { class: "bn-cards" }, ...b.stages.map((st) => stageCard(st, st.key === selected)))),
     sel ? stageDetail(sel) : h("p", { class: "bn-hint" }, "Tap a stage to see its actual records."),
-    section("Progress · are more leads surviving, and is experience accumulating?", progressTable(b)),
+    section("History · are verified findings and their quality improving?", historyTable(b)),
+    section("Last 30 days · day by day", progressTable(b)),
     section("Where leads come from", sourcesTable(b)),
     section("Decisions and non-actions", decisionsList(b, extra.autopilot)),
     section("Engines and services · from Sentinel", enginesSummary(extra.engines)),
     section("Learning", h("dl", { class: "bn-dl bn-dl-wide" },
-      h("dt", {}, "experience records"), h("dd", {}, String(b.summary.learned.lessons)), h("dt", {}, "Security Knowledge Library"), h("dd", {}, "not built"),
-      h("dt", {}, "calibration baseline"), h("dd", {}, "none"), h("dt", {}, "learned models in use"), h("dd", {}, "0"), h("dt", {}, "candidate improvements under evaluation"), h("dd", {}, "0")),
+      h("dt", {}, "STORED · experience records kept"), h("dd", {}, String(b.summary.learned.stored)),
+      h("dt", {}, "STORED · linked to an investigation"), h("dd", {}, "0"),
+      h("dt", {}, "LEARNED · models or policies measurably improved by them"), h("dd", {}, String(b.summary.learned.improvements_measured)),
+      h("dt", {}, "calibration baseline"), h("dd", {}, "none"), h("dt", {}, "learned models in use"), h("dd", {}, "0"), h("dt", {}, "candidate improvements under evaluation"), h("dd", {}, "0"),
+      h("dt", {}, "Security Knowledge Library"), h("dd", {}, "not built")),
+      h("p", { class: "small muted" }, b.summary.learned.note),
       h("p", { class: "small muted" }, "No learned attention, routing or stopping policy is in use, and none is added until calibration has a defensible baseline. Nothing on this page submits a report or changes a policy.")));
 }
 
-export function renderBrain(ctx: Ctx, stage?: string): HTMLElement {
+export function renderBrain(ctx: Ctx, stage?: string, sub?: string): HTMLElement {
+  if (stage === "trace" && sub) {
+    const box = h("div", {}, h("p", { class: "muted" }, "Loading…"));
+    void ctx.api.get<LeadTrace>(`/v1/brain/leads/${encodeURIComponent(sub)}`).then((t) => box.replaceChildren(traceView(t)), (e: unknown) => box.replaceChildren(errorState(e)));
+    return h("div", { class: "view" }, h("div", { class: "view-head" }, h("h1", {}, "AgentSmith Brain"), h("p", { class: "muted small" }, "TRUTH LOOP · one lead by its investigation and lead id.")), h("div", { class: "bn" }, box));
+  }
   const selected = (["lead", "challenge", "reproduction", "adjudication", "experience"] as const).find((k) => k === stage) ?? null;
   const quiet = <T,>(p: Promise<T>): Promise<T | null> => p.then((v) => v, () => null);
   const live = livePanel(async () => {

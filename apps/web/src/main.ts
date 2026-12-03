@@ -80,7 +80,7 @@ export function renderRoute(ctx: Ctx, route: Route): HTMLElement {
     case "bounties": return renderBounties(ctx, route.id, route.sub, route.query);
     case "investigations": return renderInvestigations(ctx, route.query);
     case "council": return renderCouncil(ctx, route.id);
-    case "brain": return renderBrain(ctx, route.id);
+    case "brain": return renderBrain(ctx, route.id, route.sub);
     default: return laterView(route.sub);
   }
 }

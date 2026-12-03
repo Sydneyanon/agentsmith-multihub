@@ -38,7 +38,8 @@ describe.skipIf(skipIntegration)("GET /v1/brain over real Postgres (the truth lo
     expect(b.stages.map((s: any) => [s.key, s.status, s.records, s.fired_24h])).toEqual([
       ["lead", "no_records", 0, 0], ["challenge", "no_records", 0, 0], ["reproduction", "not_operational", 0, 0], ["adjudication", "awaiting_outcomes", 0, 0], ["experience", "not_learning", 0, 0]]);
     expect(b.flow.every((f: any) => f.fired_24h === 0 && f.ever === 0)).toBe(true);
-    expect(b.summary.verified.total).toBe(0); expect(b.summary.learned).toEqual({ lessons: 0, fed_back: 0 });
+    expect(b.summary.verified.total).toBe(0); expect(b.summary.learned).toMatchObject({ stored: 0, improvements_measured: 0 });
+    expect(b.history).toEqual([]);
     expect(b.summary.wrong.missed_vulnerabilities).toBeNull();
     expect(b.stages.every((s: any) => s.quality.measured === false)).toBe(true);
     expect(b.progress).toEqual([]);
@@ -85,6 +86,26 @@ describe.skipIf(skipIntegration)("GET /v1/brain over real Postgres (the truth lo
     expect(b.sources).toEqual([{ source: "rule-reentrancy", kind: "deterministic_rule", leads: 9, refuted: 2, false_positive: 1, open: 3, reproduced: 1, confirmed: 1 }]);
     expect(b.progress).toHaveLength(1);
     expect(b.progress[0]).toMatchObject({ leads: 9, challenged: 7, wrong: 4, survived_challenge: 1, reproduced: 1, confirmed: 1, lessons: 0 });
+
+    // one lead followed through the loop by its id: its evidence, its challenge, its reproduction, its human verdict, in one investigation
+    const trace = async (id: string) => { const r = await app.inject({ method: "GET", url: `/v1/brain/leads/${id}`, headers: AUTH }); expect(r.statusCode).toBe(200); return r.json(); };
+    const t = await trace(reproduced!);
+    expect(t).toMatchObject({ investigation_id: ctx.runId, lead_id: reproduced, standing: "reproduced" });
+    expect(t.lead).toMatchObject({ by: "rule-reentrancy", class: "solidity-low-level-call", repository: "acme/vault" }); expect(t.lead.evidence).toEqual([{ path: "contracts/Vault.sol", from: 5, to: 5, role: "primary" }]);
+    expect(t.challenge.map((x: any) => [x.by, x.outcome])).toEqual([["eval-a", "supports"]]);
+    expect(t.reproduction.evaluations.map((x: any) => [x.by, x.outcome])).toEqual([["foundry-forge", "supports"]]);
+    expect(t.adjudication).toEqual([]); expect(t.experience).toMatchObject({ records: [], linked: false });
+    const c2 = await trace(confirmed!); expect(c2.standing).toBe("confirmed"); expect(c2.adjudication.map((x: any) => [x.by, x.kind, x.outcome])).toEqual([["owner", "disclosed_adjudication", "supports"]]);
+    const w = await trace(withdrawn!); expect(w.adjudication.map((x: any) => x.outcome)).toEqual(["withdrawn"]);
+    // the order of a flipped evaluation is kept: both records, oldest first
+    expect((await trace(flipped!)).challenge.map((x: any) => x.outcome)).toEqual(["supports", "contradicts"]);
+    expect((await app.inject({ method: "GET", url: "/v1/brain/leads/00000000-0000-4000-8000-000000000000", headers: AUTH })).statusCode).toBe(404);
+    expect((await app.inject({ method: "GET", url: "/v1/brain/leads/not-an-id", headers: AUTH })).statusCode).toBe(400);
+    expect((await app.inject({ method: "GET", url: `/v1/brain/leads/${reproduced}` })).statusCode).toBe(401);
+
+    // history: one week, with the running total of verified findings (1 reproduced + 1 confirmed)
+    expect(b.history).toHaveLength(1);
+    expect(b.history[0]).toMatchObject({ leads: 9, wrong: 4, verified: 2, reproduced: 1, confirmed: 1, adjudicated: 2, cumulative_verified: 2, cumulative_confirmed: 1, cumulative_lessons: 0 });
   });
 
   it("a blinded independent review lifts the challenge stage from limited; a stored lesson and the analysis totals are counted as stored", async () => {
@@ -96,10 +117,11 @@ describe.skipIf(skipIntegration)("GET /v1/brain over real Postgres (the truth lo
     const b = await get();
     expect(stage(b, "challenge").status).toBe("active"); expect(stage(b, "challenge").counts.blinded_independent_reviews).toBe(1);
     expect(stage(b, "adjudication").counts.unresolved).toBe(1); expect(b.standings.unresolved).toBe(2);
-    expect([stage(b, "experience").status, stage(b, "experience").counts.lessons, stage(b, "experience").counts.available_for_calibration]).toEqual(["active", 1, 0]);
+    // stored is not learned: one record is kept, and nothing has improved because of it
+    expect(stage(b, "experience").counts).toMatchObject({ records_stored: 1, linked_to_an_investigation: 0, used_for_calibration: 0, improvements_measured: 0 }); expect(stage(b, "experience").status).toBe("active");
     expect(b.summary.knows).toEqual({ targets_analysed: 1, contracts: 349, functions: 1901 });
     expect(b.summary.wrong.non_production_leads_excluded).toBe(12); expect(stage(b, "lead").counts.non_production_excluded).toBe(12);
-    expect(b.summary.learned).toEqual({ lessons: 1, fed_back: 0 });
+    expect(b.summary.learned).toMatchObject({ stored: 1, improvements_measured: 0 });
     expect(b.flow[3]).toMatchObject({ from: "adjudication", to: "experience", fired_24h: 1 }); expect(b.flow[4]).toMatchObject({ fired_24h: 0, ever: 0 });
     expect(b.ledger.predictions_recorded).toBe(0);
   });

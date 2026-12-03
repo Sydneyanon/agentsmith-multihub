@@ -724,3 +724,17 @@ a.rv-card:hover, a.rv-card:focus-visible { border-color: var(--accent); }
 .bn-table tbody th { font-weight: 500; } .bn-table tbody th small { color: var(--muted); } .bn-table td { font-family: var(--hud); } .bn-table td.zero { color: var(--grey); }
 @media (max-width: 1100px) { .bn-stage { grid-template-columns: minmax(0, 1fr); } .bn-answers { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 620px) { .bn-answers { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bn-ans:first-child { grid-column: 1 / -1; } .bn-detail, .bn-section { padding: .75rem .7rem; } }
+.bn-bar { display: inline-block; height: 6px; margin-right: 6px; border-radius: 3px; background: var(--cyan-dim); vertical-align: middle; } .bn-bar-good { background: var(--green); } .bn-table td.bn-good { color: var(--green); }
+.bn-trace { display: grid; gap: .6rem; padding: .9rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(180deg, var(--panel2), var(--panel)); min-width: 0; }
+.bn-trace h2 { font-size: .82rem; letter-spacing: .12em; text-transform: uppercase; margin: 0; }
+.bn-rungs { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.bn-rung { position: relative; display: grid; gap: .35rem; padding: 0 0 1rem 2.6rem; min-width: 0; }
+.bn-rung::before { content: ""; position: absolute; left: 14px; top: 28px; bottom: 0; width: 2px; background: var(--line2); } .bn-rung:last-child::before { display: none; }
+.bn-rung.is-lit::before { background: var(--cyan-dim); }
+.bn-rung-head { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; min-height: 30px; }
+.bn-rung-head h3 { margin: 0; font-size: .82rem; letter-spacing: .12em; text-transform: uppercase; }
+.bn-rung-dot { position: absolute; left: 0; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--cyan); background: #0b1238; font-family: var(--hud); font-size: .62rem; }
+.bn-rung.is-dark .bn-rung-dot { border-color: var(--grey); border-style: dashed; color: var(--muted); } .bn-rung.is-dark h3 { color: var(--muted); }
+.bn-rung-state { font-family: var(--hud); font-size: .6rem; letter-spacing: .1em; text-transform: uppercase; color: var(--cyan); } .bn-rung.is-dark .bn-rung-state { color: var(--grey); }
+.bn-spans { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; } .bn-spans code { font-size: .72rem; padding: .1rem .4rem; border: 1px solid var(--line2); border-radius: 6px; overflow-wrap: anywhere; }
+.bn-trace > .bn-meta, .bn-rung > .bn-meta, .bn-rung > .bn-text { margin: 0; }

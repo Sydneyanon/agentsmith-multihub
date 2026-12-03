@@ -63,7 +63,7 @@ describe("vocabulary", () => {
   });
   it("lists only built sections as links in navigation", () => {
     // the redesign keeps navigation to the basics; the other views stay reachable by link
-    expect(NAV.filter((n) => !n.later && !n.hidden).map((n) => n.id)).toEqual(["mission", "bounties", "review", "engines", "council"]);
+    expect(NAV.filter((n) => !n.later && !n.hidden).map((n) => n.id)).toEqual(["mission", "bounties", "review", "engines", "brain", "council"]);
     expect(NAV.filter((n) => n.hidden).map((n) => n.id)).toEqual(["control", "home", "projects", "repository", "hypotheses", "evidence", "activity", "investigations"]);
     expect(NAV.filter((n) => n.later).every((n) => n.later)).toBe(true);
   });

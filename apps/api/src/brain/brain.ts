@@ -1,5 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
+import { z } from "zod";
 
 /**
  * The Brain tab's data (operator token, read-only): the truth loop as the records show it.
@@ -155,6 +156,16 @@ export async function brainView(pool: Pool, now = Date.now()): Promise<Record<st
       count(*) FILTER (WHERE standing = 'survived_challenge')::int AS survived_challenge, count(*) FILTER (WHERE standing = 'reproduced')::int AS reproduced,
       count(*) FILTER (WHERE standing = 'confirmed')::int AS confirmed
     FROM leads WHERE created_at > now() - interval '30 days' GROUP BY 1 ORDER BY 1`));
+  // ---- history: every week since the first lead (UTC, weeks start on Monday), with the running total of verified findings
+  const weeks = await q(`WITH ${LEADS_CTE} SELECT to_char(date_trunc('week', created_at AT TIME ZONE 'UTC'), 'YYYY-MM-DD') AS week, count(*)::int AS leads,
+      count(*) FILTER (WHERE standing IN ('refuted','false_positive','withdrawn'))::int AS wrong, count(*) FILTER (WHERE standing = 'reproduced')::int AS reproduced,
+      count(*) FILTER (WHERE standing = 'confirmed')::int AS confirmed, count(*) FILTER (WHERE standing IN ('confirmed','false_positive'))::int AS adjudicated
+    FROM leads GROUP BY 1 ORDER BY 1`);
+  const lessonsByWeek = count(await q("SELECT to_char(date_trunc('week', created_at AT TIME ZONE 'UTC'), 'YYYY-MM-DD') AS week, count(*)::int AS n FROM knowledge_items GROUP BY 1"), "week", {});
+  let runVerified = 0, runConfirmed = 0, runLessons = 0;
+  const history = weeks.map((r) => { const verified = Number(r.reproduced) + Number(r.confirmed); runVerified += verified; runConfirmed += Number(r.confirmed); runLessons += lessonsByWeek[r.week] ?? 0;
+    return { week: r.week, leads: Number(r.leads), wrong: Number(r.wrong), verified, reproduced: Number(r.reproduced), confirmed: Number(r.confirmed), adjudicated: Number(r.adjudicated),
+      cumulative_verified: runVerified, cumulative_confirmed: runConfirmed, cumulative_lessons: runLessons }; }).slice(-52);
   const lessonsByDay = count(await q("SELECT to_char(date_trunc('day', created_at AT TIME ZONE 'UTC'), 'YYYY-MM-DD') AS day, count(*)::int AS n FROM knowledge_items WHERE created_at > now() - interval '30 days' GROUP BY 1"), "day", {});
 
   const leadLast = iso(leadMeta.last_at), chLast = iso(chMeta.last_at);
@@ -203,8 +214,8 @@ export async function brainView(pool: Pool, now = Date.now()): Promise<Record<st
       status: Number(exMeta.n) === 0 ? "not_learning" : recent(iso(exMeta.last_at), now) ? "active" : "idle",
       status_rule: "not_learning: no lesson is stored (there is no experience-record store yet; knowledge_items is counted); active/idle as for leads",
       records: Number(exMeta.n), fired_24h: Number(exMeta.d1), last_at: iso(exMeta.last_at),
-      counts: { lessons: Number(exMeta.n), ...exTypes, available_for_calibration: 0, adjudicated_outcomes_to_learn_from: adjudicatedLeads },
-      quality: { measured: false, sample: 0, text: "No calibration baseline exists: nothing learned is fed back into lead generation, and no learned component is in use." },
+      counts: { records_stored: Number(exMeta.n), ...exTypes, linked_to_an_investigation: 0, used_for_calibration: 0, improvements_measured: 0, adjudicated_outcomes_to_learn_from: adjudicatedLeads },
+      quality: { measured: false, sample: 0, text: "Storing a record is not learning. Learning is a model or policy that measurably improved because of stored records: none has. No calibration baseline exists and no learned component is in use." },
       items: exItems },
   ];
 
@@ -216,7 +227,7 @@ export async function brainView(pool: Pool, now = Date.now()): Promise<Record<st
       verified: { total: standings.reproduced + standings.confirmed, reproduced: standings.reproduced, confirmed_by_a_person: standings.confirmed },
       wrong: { total: standings.refuted + standings.false_positive + standings.withdrawn, refuted_by_a_check: standings.refuted, false_positives: standings.false_positive, withdrawn: standings.withdrawn,
         non_production_leads_excluded: Number(analysis.excluded), missed_vulnerabilities: null, missed_note: "Misses cannot be counted yet: no target has an independently known answer recorded against it." },
-      learned: { lessons: Number(exMeta.n), fed_back: 0 },
+      learned: { stored: Number(exMeta.n), improvements_measured: 0, note: "Stored counts records kept. Improvements counts models or policies that measurably got better because of them; there is no promotion record, so it is zero." },
     },
     standings, stages,
     /** edge i carries what moved from stage i to stage i+1 in the last 24 hours; the last edge is the feedback from experience to new leads */
@@ -231,7 +242,38 @@ export async function brainView(pool: Pool, now = Date.now()): Promise<Record<st
     ledger: { target_decisions: policy ? { recorded: true, approved: Number(policy.pass), refused: Number(policy.fail), last_at: iso(policy.last_at) } : { recorded: false, approved: 0, refused: 0, last_at: null },
       predictions_recorded: 0, note: "Only the autopilot's target decisions are recorded today. Predictions made before an outcome is known are not recorded yet." },
     progress: progress.map((r) => ({ day: r.day, leads: Number(r.leads), challenged: Number(r.challenged), wrong: Number(r.wrong), survived_challenge: Number(r.survived_challenge), reproduced: Number(r.reproduced), confirmed: Number(r.confirmed), lessons: lessonsByDay[r.day] ?? 0 })),
+    history,
     links: { sentinel: "#/engines", review: "#/review" },
+  };
+}
+
+/**
+ * One lead followed through the loop by its id: the claim and its evidence, every challenge, every reproduction record, every human
+ * verdict, and the experience written from it. A stage with nothing recorded for this lead is an empty list, never a guess.
+ */
+export async function leadTrace(pool: Pool, id: string): Promise<Record<string, unknown> | null> {
+  const q = async (sql: string, params: unknown[] = []) => (await pool.query<Row>(sql, params)).rows;
+  const l = (await q(`WITH ${LEADS_CTE} SELECT l.*, h.generator_version, h.rationale, s.repository, s.commit_sha FROM leads l JOIN hypotheses h ON h.id = l.id LEFT JOIN repo_snapshots s ON s.id = l.snapshot_id WHERE l.id = $1`, [id]))[0];
+  if (!l) return null;
+  const spans = await q("SELECT e.path, e.line_start, e.line_end, x.role FROM hypothesis_evidence x JOIN evidence_spans e ON e.id = x.span_id WHERE x.hypothesis_id = $1 ORDER BY x.role, e.path, e.line_start", [id]);
+  const evals = await q(`SELECT v.id, v.evaluator_id, v.evaluator_version, v.outcome, v.rationale, v.created_at, e.seq FROM hypothesis_evaluations v
+      JOIN hypothesis_events e ON e.evaluation_id = v.id WHERE v.hypothesis_id = $1 ORDER BY e.seq`, [id]);
+  const steps = await q("SELECT id, step_key, status, created_at, completed_at FROM workflow_steps WHERE workflow_run_id = $1 AND step_key = ANY($2) ORDER BY sequence", [l.workflow_run_id, REPRODUCTION_STEPS]);
+  const reviews = await q(`SELECT r.id, r.reviewer_kind, r.reviewer_id, r.review_mode, r.verdict, r.rationale, r.created_at, e.seq FROM hypothesis_reviews r
+      JOIN hypothesis_events e ON e.review_id = r.id WHERE r.hypothesis_id = $1 ORDER BY e.seq`, [id]);
+  const withdrawals = await q("SELECT seq, actor_id, reason, created_at FROM hypothesis_events WHERE hypothesis_id = $1 AND event_type = 'withdrawn' ORDER BY seq", [id]);
+  const ev = (r: Row) => ({ id: r.id, at: iso(r.created_at), by: r.evaluator_id, version: r.evaluator_version, outcome: r.outcome, text: clip(r.rationale, 600) });
+  return {
+    version: BRAIN_VERSION, investigation_id: l.workflow_run_id, lead_id: l.id, standing: l.standing,
+    lead: { at: iso(l.created_at), claim: l.claim, rationale: clip(l.rationale, 1200), class: l.family, by: l.generator_id, by_kind: l.generator_kind, version: l.generator_version,
+      repository: l.repository ?? null, commit: l.commit_sha ?? null, evidence: spans.map((s) => ({ path: s.path, from: Number(s.line_start), to: Number(s.line_end), role: s.role })) },
+    challenge: evals.filter((r) => r.evaluator_id !== FORGE).map(ev),
+    reproduction: { evaluations: evals.filter((r) => r.evaluator_id === FORGE).map(ev),
+      steps: steps.map((r) => ({ id: r.id, key: r.step_key, status: r.status, at: iso(r.created_at), completed_at: iso(r.completed_at) })) },
+    adjudication: [...reviews.filter((r) => r.reviewer_kind === "human").map((r) => ({ id: r.id, at: iso(r.created_at), by: r.reviewer_id, kind: r.review_mode, outcome: r.verdict, text: clip(r.rationale, 600) })),
+      ...withdrawals.map((r) => ({ id: String(r.seq), at: iso(r.created_at), by: r.actor_id, kind: "withdrawal", outcome: "withdrawn", text: clip(r.reason, 600) }))].sort((a, b) => String(a.at).localeCompare(String(b.at))),
+    other_reviews: reviews.filter((r) => r.reviewer_kind !== "human").map((r) => ({ id: r.id, at: iso(r.created_at), by: r.reviewer_id, kind: r.review_mode, outcome: r.verdict, text: clip(r.rationale, 600) })),
+    experience: { records: [], linked: false, note: "No experience record can be linked to a lead yet: the experience store is not built." },
   };
 }
 
@@ -240,5 +282,12 @@ export function registerBrainRoutes(app: FastifyInstance, pool: Pool | undefined
     reply.header("cache-control", "no-store");
     if (!pool) return reply.code(503).send({ error: "database_not_configured" });
     return brainView(pool);
+  });
+  app.get("/v1/brain/leads/:id", async (request, reply) => {
+    reply.header("cache-control", "no-store");
+    if (!pool) return reply.code(503).send({ error: "database_not_configured" });
+    const p = z.object({ id: z.string().uuid() }).safeParse(request.params);
+    if (!p.success) return reply.code(400).send({ error: "invalid_id" });
+    return (await leadTrace(pool, p.data.id)) ?? reply.code(404).send({ error: "not_found" });
   });
 }
