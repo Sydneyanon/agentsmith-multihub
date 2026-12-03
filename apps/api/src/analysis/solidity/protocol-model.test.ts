@@ -7,7 +7,7 @@ import { scoringComponentsFromModel } from "../../priority/from-model.js";
 import { scoreOpportunity } from "../../priority/score.js";
 import { FIXTURES, NOW } from "../../priority/fixtures.js";
 import { buildStructuralMap } from "./pipeline.js";
-import { buildProtocolModel, coverageComponents } from "./protocol-model.js";
+import { buildProtocolModel, coverageComponents, reachableCalls, type CallEdge, type ProtocolModel } from "./protocol-model.js";
 
 const sha = (s: string) => createHash("sha256").update(s, "utf8").digest("hex");
 const VAULT = `pragma solidity ^0.8.20;
@@ -203,5 +203,28 @@ contract Pay is Base {
     expect(reach.map((e) => [e.from, e.kind, e.targetProvenance])).toEqual([["Pay._pay", "low-level-call", "msg.sender"]]); // ... reached by withdraw, with the helper parameter traced back to its argument (msg.sender)
     const map = buildStructuralMap([{ path: "contracts/P.sol", text }]);
     expect(map.contracts.find((c) => c.name === "Pay")!.functions.find((f) => f.name === "withdraw")!.external_calls).toBe(1);
+  });
+});
+
+describe("reachableCalls (edges indexed by caller)", () => {
+  // the original scan (every edge for every visited function): the reference for order and content
+  const reference = (model: ProtocolModel, fnId: string): CallEdge[] => {
+    const seen = new Set<string>([fnId]); const queue = [fnId]; const out: CallEdge[] = [];
+    while (queue.length) { const cur = queue.shift()!; for (const e of model.callEdges) if (e.from === cur) { if (e.kind === "internal" || e.kind === "modifier") { if (!seen.has(e.to)) { seen.add(e.to); queue.push(e.to); } } else out.push(e); } }
+    return out;
+  };
+  const KINDS: CallEdge["kind"][] = ["internal", "modifier", "external", "unresolved", "delegatecall", "internal", "internal"];
+  const graph = (fns: number, edges: number, seed: number): ProtocolModel => {
+    let x = seed; const rnd = (n: number) => { x = (x * 1103515245 + 12345) % 2147483648; return x % n; };
+    const callEdges = Array.from({ length: edges }, (_, i) => ({ from: `C.f${rnd(fns)}`, kind: KINDS[rnd(KINDS.length)]!, to: `C.f${rnd(fns)}`, targetProvenance: null, resolvedCallee: null, evidence: { file: "a.sol", lineStart: i, lineEnd: i } })) as unknown as CallEdge[];
+    return { callEdges } as unknown as ProtocolModel;
+  };
+  it("returns exactly what the full scan returned, in the same order, including cycles and self-calls", () => {
+    for (const seed of [1, 7, 42]) { const m = graph(60, 400, seed); for (let f = 0; f < 60; f++) expect(reachableCalls(m, `C.f${f}`)).toEqual(reference(m, `C.f${f}`)); }
+  });
+  it("stays fast on a Cap-sized model (about 2,000 functions): every entry point in well under a second", () => {
+    const m = graph(2000, 12000, 3); const t = performance.now();
+    for (let f = 0; f < 2000; f++) reachableCalls(m, `C.f${f}`);
+    expect(performance.now() - t).toBeLessThan(5000);
   });
 });

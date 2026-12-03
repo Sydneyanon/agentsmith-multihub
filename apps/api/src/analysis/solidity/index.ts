@@ -31,11 +31,18 @@ export class ProgramIndex {
   }
 
   /** The contract followed by its bases, most-derived first (right-most base first, as in Solidity linearisation). */
-  linearize(name: string, seen = new Set<string>()): ContractDef[] {
+  linearize(name: string, seen?: Set<string>): ContractDef[] {
+    if (seen) return this.linearizeFrom(name, seen);
+    let r = this.linearized.get(name); if (!r) { r = this.linearizeFrom(name, new Set()); this.linearized.set(name, r); }
+    return [...r];
+  }
+  /** memo of linearize(name) from a fresh walk; the contract map is complete once the constructor returns */
+  private readonly linearized = new Map<string, ContractDef[]>();
+  private linearizeFrom(name: string, seen: Set<string>): ContractDef[] {
     const c = this.contracts.get(name); if (!c || seen.has(name)) return [];
     seen.add(name);
     const out: ContractDef[] = [c];
-    for (const b of [...c.bases].reverse()) out.push(...this.linearize(this.contracts.has(`${b}@${c.file}`) ? `${b}@${c.file}` : b, seen));
+    for (const b of [...c.bases].reverse()) out.push(...this.linearizeFrom(this.contracts.has(`${b}@${c.file}`) ? `${b}@${c.file}` : b, seen));
     return out;
   }
 
