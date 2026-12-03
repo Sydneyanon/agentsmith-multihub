@@ -243,7 +243,7 @@ describe.skipIf(skipIntegration)("ADVERSARIAL (shared scenarios) against D: a co
     const doneRun = await researchRun("adv-done"); await owner().query("UPDATE workflow_runs SET status = 'succeeded' WHERE id = $1", [doneRun.runId]);
     const cases: Array<[string | null, number, string]> = [
       [null, 401, "token_invalid"], ["Basic abc", 401, "token_invalid"], [`wct1_${"0".repeat(32)}_${"A".repeat(43)}`, 401, "token_invalid"],
-      [`${R1.token.slice(0, -2)}AA`, 401, "token_invalid"], [`wct1_${expiredId.replace(/-/g, "")}_${secret}`, 401, "token_expired"], [revoked.token, 401, "token_revoked"],
+      [`${R1.token.slice(0, -2)}${R1.token.endsWith("AA") ? "BB" : "AA"}`, 401, "token_invalid"], [`wct1_${expiredId.replace(/-/g, "")}_${secret}`, 401, "token_expired"], [revoked.token, 401, "token_revoked"],
       [doneRun.token, 403, "run_terminal"], [OPERATOR, 401, "token_invalid"],
     ];
     for (const [tok, st, code] of cases) {
