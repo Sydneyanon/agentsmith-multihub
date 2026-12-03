@@ -40,7 +40,11 @@ system.
 - **Promotion never runs by itself:** the owner, an independent reviewer and a blind measurement (Forge promotion gate). The cycle can
   study and experiment without limit; it cannot change a production engine.
 
-## Where it runs (owner decision needed)
+## Where it runs (owner decision 2026-12-03: option A, daily)
+
+The owner chose A: a scheduled Claude Code session every day at 19:23 UTC (6:23 Sydney), a fresh session each run. It stops at once until
+`brain:cycle` is on main, and with "nothing new" when nothing changed. It never merges, deploys, promotes or calls the AI API.
+
 
 | option | cost | authority |
 |---|---|---|
