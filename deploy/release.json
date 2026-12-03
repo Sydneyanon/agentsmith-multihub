@@ -2,8 +2,8 @@
   "schema": "agentsmith-release/1",
   "note": "The ONE release baseline. Every production machine must run `candidate.image` once approved; scripts/release-check.ts compares production with this file and exits non-zero on any drift. Update this file in the same commit as a new release candidate; set `approved` only when the owner approves it.",
   "candidate": {
-    "commit": "b03b5522a2856c285a12f46702a597f0c84425ff",
-    "image": "registry.fly.io/agentsmith-hub@sha256:27476d17687add8d90ca2e477f6dce1b152a7cb84bc7b56583ac654900817538",
+    "commit": "c535e38f6cbaa214c055d9d418105b00c906827a",
+    "image": "registry.fly.io/agentsmith-hub@sha256:8c4780793d0251c42454f7c9cce4e025a2f51d84c5aaa139720981e5b1dad2ee",
     "smoke": "41/41",
     "built_on": "2026-12-03",
     "analyzer": "structural-solidity/2 (specialists 1 + storage-reference writes, execution validators 1)",
@@ -22,19 +22,22 @@
       "0015",
       "0016",
       "0017",
+      "0034",
+      "0036",
       "0049"
     ]
   },
   "approved": {
-    "commit": "b03b5522a2856c285a12f46702a597f0c84425ff",
-    "image": "registry.fly.io/agentsmith-hub@sha256:27476d17687add8d90ca2e477f6dce1b152a7cb84bc7b56583ac654900817538",
+    "commit": "c535e38f6cbaa214c055d9d418105b00c906827a",
+    "image": "registry.fly.io/agentsmith-hub@sha256:8c4780793d0251c42454f7c9cce4e025a2f51d84c5aaa139720981e5b1dad2ee",
     "approved_on": "2026-12-03",
-    "scope": "API ONLY (owner: 'I want the new hub built and live', 2026-12-03). New hub (PR #46): Mission Control with scout sweep, priority list and live investigation view; Review tab; Sentinel cards and charts; read-only endpoints /v1/research/runs/:id/investigation and /v1/review/findings. Image ships exactly the applied migrations (0001-0007, 0011-0017, 0049; 0034/0035 and 0008 excluded); no migration run; no secret or config change (machine update --image only). Deployed on 2870320f99dd68. Collector 8ed972ea15d178 stays on the f578e93 image. Not approved: 0034/0035 migrations, worker endpoint, worker, scheduled research jobs, enrichment job."
+    "scope": "Autopilot release (owner: 'Yes, build it (Recommended)', 2026-12-03: bounties ranked by bug likelihood, automated policy check instead of approval, hourly autopilot machine, 0034 applied in production, cap 5/day, submissions stay human). PR #49. Image ships 0001-0007, 0011-0017, 0034, 0036, 0049 (0008 and 0035 excluded). API deployed on 2870320f99dd68 (machine update --image only; no secret or config change). PENDING: migrations 0034 and 0036 not yet applied (the production database query was refused by this session's permission settings; awaiting the owner), so the API reports them as shipped-but-not-applied and the autopilot as not installed; the autopilot machine is not yet created. Collector 8ed972ea15d178 stays on f578e93 and bounty-enrich 8d9269be207118 on b03b552. Not approved: 0035, worker endpoint, research worker, bounty-bridge, bounty-monitor."
   },
   "previous": {
     "api": {
-      "commit": "8085e1b86935212395267c2770168a81e5cd7f96",
-      "image": "registry.fly.io/agentsmith-hub@sha256:bd2063fb19cf36f75f1e02b1f9009ab03fc4b290a324f58aa21bd9594a475d6a"
+      "commit": "b03b5522a2856c285a12f46702a597f0c84425ff",
+      "image": "registry.fly.io/agentsmith-hub@sha256:27476d17687add8d90ca2e477f6dce1b152a7cb84bc7b56583ac654900817538",
+      "note": "hub redesign (PR #46), replaced 2026-12-03 by c535e38"
     },
     "collector": {
       "commit": "f578e93ff9e6ca8d2fcaa98552f74c8ec0a93775",
