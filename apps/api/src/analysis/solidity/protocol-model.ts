@@ -148,12 +148,20 @@ export function coverageComponents(model: ProtocolModel): Array<{ id: string; co
   return model.components.filter((c) => c.deployable || c.kind === "library").map((c) => ({ id: `${c.file}#${c.id}`, contentSha256: c.contentSha256, weight: Math.max(1, entry.get(c.id) ?? 0) }));
 }
 
+/** callEdges grouped by caller, in model order (built once per model: the per-function scan was O(functions x edges) per call). */
+const edgesFromCache = new WeakMap<ReadonlyArray<CallEdge>, Map<string, CallEdge[]>>();
+function edgesFrom(model: ProtocolModel): Map<string, CallEdge[]> {
+  let m = edgesFromCache.get(model.callEdges);
+  if (!m) { m = new Map(); for (const e of model.callEdges) { const l = m.get(e.from); if (l) l.push(e); else m.set(e.from, [e]); } edgesFromCache.set(model.callEdges, m); }
+  return m;
+}
+
 /** Every non-internal call an entry point can reach, following its internal and modifier edges (helpers make calls on its behalf). */
 export function reachableCalls(model: ProtocolModel, fnId: string): CallEdge[] {
+  const from = edgesFrom(model);
   const seen = new Set<string>([fnId]); const queue = [fnId]; const out: CallEdge[] = [];
-  while (queue.length) {
-    const cur = queue.shift()!;
-    for (const e of model.callEdges) if (e.from === cur) {
+  for (let i = 0; i < queue.length; i++) {
+    for (const e of from.get(queue[i]!) ?? []) {
       if (e.kind === "internal" || e.kind === "modifier") { if (!seen.has(e.to)) { seen.add(e.to); queue.push(e.to); } }
       else out.push(e);
     }
