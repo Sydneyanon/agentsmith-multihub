@@ -62,6 +62,14 @@ BUILT / CONNECTED / VERIFIED (tests) / MERGED / DEPLOYED / OPERATIONAL (seen wor
   running, explicit REJECTED and MEASURED-ON-REAL-CODE stages, engine comparison (structural, Slither) in every qualification
   record, reach suite S-X-STATE-SEQUENCE generated on real forge (incumbent 0/19, candidate 19/19, no regression), shared
   function-id parser registered against L5 (fix built). Real code: NOT MEASURED.
+- 2026-12-03: PR #74 merged (`76c34cf`) on the owner's instruction "Deploy everything now". Typecheck and the full unit suite pass
+  (one build-output false positive fixed first: an S4 message contained "import(s)"). GitHub shows failing checks, as on earlier
+  releases (Actions does not run on this account). Image `sha256:361176fd…9d73b10f` built from `main` with the previous release's
+  migrations (0035 excluded; no migration applied), smoke 41/41 on a disposable TLS loopback Postgres, pushed (last layer is the
+  tested layer), deployed to the API (started, healthy) and autopilot (updated with --skip-start, stays stopped) machines;
+  collector and bounty-enrich untouched. Live: `/health/live` and `/health/ready` 200, `/v1/brain` and `/v1/brain/library` 401
+  unauthenticated, live `view-brain.js` and `view-library.js` hash-identical to the tested build. Stage 1 is DEPLOYED; the live page
+  as the owner sees it was not checked by Claude. Proposal revisions 6 and 7 are shipped as documents only and are not approved.
 - 2026-12-03: PR #70 merged (`aee07de`). Verify on `0ea59b8` 6 of 6 with one listed type-check exception (the frozen runner,
   checked under `tsconfig.frozen-runners.json` without `noUncheckedIndexedAccess`). GitHub CI shows three failures that end two
   seconds after starting with no output, the same as on `953179b` (Actions does not run on this account); they were read after the
