@@ -9,9 +9,15 @@
  * never stored as claims.
  */
 import { DEV_BASELINE, DEV_BASELINE_KEY } from "../../engine-evaluation/dev-baseline.generated.js";
-import { CANDIDATES, LOOPS, PROMOTIONS, promotionValid, type Candidate } from "./candidates.js";
+import { CANDIDATES, LOOPS, PROMOTIONS, promotionValid, type Candidate, type Loop } from "./candidates.js";
 import { LESSONS, type Lesson } from "./lessons.js";
+import { REACH_QUALIFICATIONS } from "./qualification-reach.generated.js";
 import { QUALIFICATIONS } from "./qualification.generated.js";
+import type { QualificationRecord } from "./qualify.js";
+import { allPass, type CheckResult } from "./selection.js";
+
+/** Every committed qualification record: the static suites (`npm run brain:forge`) and the real-forge reach suite (`npm run brain:forge:reach`). */
+export const ALL_QUALIFICATIONS: readonly QualificationRecord[] = [...QUALIFICATIONS, ...REACH_QUALIFICATIONS];
 
 export const FORGE_VERSION = "brain-forge/1";
 
@@ -73,20 +79,47 @@ export type LessonStatus = "open" | "fix-in-progress" | "fix-built" | "fix-quali
 export function lessonStatus(l: Lesson): { status: LessonStatus; by: string | null } {
   const cands = CANDIDATES.filter((c) => c.acts_on.includes(l.id));
   if (!cands.length) return { status: "open", by: null };
-  const q = cands.map((c) => ({ c, q: QUALIFICATIONS.find((x) => x.suite === c.qualification_suite) })).find((x) => x.q?.verdict === "qualified-for-real-code-measurement");
+  const q = cands.map((c) => ({ c, q: ALL_QUALIFICATIONS.find((x) => x.suite === c.qualification_suite) })).find((x) => x.q?.verdict === "qualified-for-real-code-measurement" && x.q.summary.regressions.length === 0);
   if (q) return { status: "fix-qualified-on-synthetic-twins", by: `${q.c.id} (${q.q!.suite})` };
   const built = cands.filter((c) => c.built_in.length);
   return built.length ? { status: "fix-built", by: built.map((c) => c.id).join(", ") } : { status: "fix-in-progress", by: cands.map((c) => c.id).join(", ") };
 }
 
+/**
+ * Whether a loop's selection reference holds against the committed selection record (`pool`, eval/dev-pool/pool.json): the named
+ * candidate is in it at the named HEAD and every check S1 to S7 passed. Grandfathered loops are reported as such, never as valid.
+ * Pure: forge.test.ts reads the record and enforces it for every development loop on real code (lesson L12).
+ */
+export type PoolRecord = { candidates?: Array<{ repository?: string; head?: string; checks?: CheckResult[] }> };
+export function selectionValid(l: Pick<Loop, "selection">, pool: PoolRecord | null): { valid: boolean; grandfathered: boolean; why: string[] } {
+  const s = l.selection;
+  if (!s) return { valid: false, grandfathered: false, why: ["no selection reference"] };
+  if ("grandfathered" in s) return { valid: false, grandfathered: true, why: [`grandfathered: ${s.grandfathered}`] };
+  if (!pool) return { valid: false, grandfathered: false, why: [`selection record ${s.record} not found`] };
+  const c = (pool.candidates ?? []).find((x) => x.repository === s.repository && x.head === s.head);
+  if (!c) return { valid: false, grandfathered: false, why: [`${s.repository} @ ${s.head} is not a candidate of ${s.record}`] };
+  return allPass(c.checks ?? []) ? { valid: true, grandfathered: false, why: [] } : { valid: false, grandfathered: false, why: [`not every check S1 to S7 passed for ${s.repository}`] };
+}
+
 export type Stage = "proposed" | "building" | "built" | "qualified-for-real-code-measurement" | "rejected" | "measured-on-real-code" | "promotion-requested" | "promoted";
-export function candidateStage(c: Candidate): { stage: Stage; evidence: string | null } {
+/**
+ * The furthest stage a candidate has evidence for. REJECTED when its qualification shows any regression (a case the incumbent
+ * answers as labelled and it does not) or fails its verdict rule. MEASURED ON REAL CODE only with a loop that ran on a repository
+ * chosen by the selection checks (a non-grandfathered selection reference; forge.test.ts holds every such reference valid). The
+ * promotion gate is unchanged: only a valid owner-recorded promotion says "promoted".
+ */
+export function candidateStage(c: Candidate, quals: readonly QualificationRecord[] = ALL_QUALIFICATIONS, loops: readonly Loop[] = LOOPS): { stage: Stage; evidence: string | null } {
   const promo = PROMOTIONS.find((p) => p.candidate === c.id);
   if (promo && promotionValid(promo).valid) return { stage: "promoted", evidence: promo.blind_measurement };
   if (!c.built_in.length) return { stage: "building", evidence: null };
-  const q = QUALIFICATIONS.find((x) => x.suite === c.qualification_suite);
+  const q = quals.find((x) => x.suite === c.qualification_suite);
   if (!q) return { stage: "built", evidence: null };
-  return { stage: q.verdict, evidence: `apps/api/src/brain/forge/qualification.generated.ts#${q.suite}` };
+  const where = `${QUALIFICATIONS.includes(q) ? "apps/api/src/brain/forge/qualification.generated.ts" : REACH_QUALIFICATIONS.includes(q) ? "apps/api/src/brain/forge/qualification-reach.generated.ts" : "qualification record"}#${q.suite}`;
+  if (q.summary.regressions.length) return { stage: "rejected", evidence: `${where}: regressions ${q.summary.regressions.join(", ")}` };
+  if (q.verdict !== "qualified-for-real-code-measurement") return { stage: "rejected", evidence: `${where}: ${q.verdict_rule}` };
+  const m = loops.find((l) => l.candidate === c.id && l.setting === "development" && l.real_code && l.ran && l.selection !== null && !("grandfathered" in l.selection));
+  if (m) return { stage: "measured-on-real-code", evidence: m.record };
+  return { stage: "qualified-for-real-code-measurement", evidence: where };
 }
 
 /** The Brain may ask; it may not grant. The returned record is a request, never written to PROMOTIONS by any code. */
@@ -101,7 +134,8 @@ export function promotionRequest(candidateId: string): { candidate: string; gran
 /** Efficiency of each loop, from its own metrics; NOT MEASURED where the record has no figure. */
 export function loopEfficiency() {
   const nm = (x: number | null) => (x === null ? "NOT MEASURED" : x);
-  return LOOPS.map((l) => ({ loop: l.id, setting: l.setting, candidate: l.candidate, questions: nm(l.metrics.questions), brain_only: nm(l.metrics.brain_only),
+  return LOOPS.map((l) => ({ loop: l.id, setting: l.setting, real_code: l.real_code, ran: l.ran, outcome: l.outcome,
+    selection: l.selection === null ? null : "grandfathered" in l.selection ? `grandfathered: ${l.selection.grandfathered}` : `${l.selection.record}#${l.selection.repository}@${l.selection.head}`, candidate: l.candidate, questions: nm(l.metrics.questions), brain_only: nm(l.metrics.brain_only),
     graded_results: l.metrics.experiments_run === null || l.metrics.abstained === null ? "NOT MEASURED" : l.metrics.experiments_run - l.metrics.abstained,
     abstention: l.metrics.experiments_run ? `${l.metrics.abstained}/${l.metrics.experiments_run}` : "NOT MEASURED", supported: nm(l.metrics.supported),
     seconds_per_graded_result: "NOT MEASURED", ai_cost_usd: l.metrics.ai_cost_usd, lessons: l.lessons }));
@@ -116,7 +150,7 @@ export function forgeView() {
     loops: loopEfficiency(),
     weaknesses: ws, proposals: proposals(ws),
     candidates: CANDIDATES.map((c) => ({ ...c, ...candidateStage(c), promotion: promotionRequest(c.id) })),
-    qualifications: QUALIFICATIONS.map((q) => ({ suite: q.suite, verdict: q.verdict, label: q.label, summary: q.summary })),
+    qualifications: ALL_QUALIFICATIONS.map((q) => ({ suite: q.suite, verdict: q.verdict, label: q.label, summary: q.summary })),
     promotions: PROMOTIONS,
     learning: { lessons_recorded: LESSONS.length, lessons_helped_on_real_code: LESSONS.filter((l) => lessonStatus(l).status === "helped").length, improvements_measured: 0 },
   };

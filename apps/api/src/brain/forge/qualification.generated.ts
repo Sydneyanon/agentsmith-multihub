@@ -20,6 +20,18 @@ export const QUALIFICATIONS: QualificationRecord[] = [
     "candidate": [
      "PauseOpen.claim <- PauseOpen.setPaused"
     ],
+    "engines": {
+     "structural": [
+      "PauseOpen.setPaused"
+     ],
+     "slither": [],
+     "candidate_functions": [
+      "PauseOpen.claim",
+      "PauseOpen.setPaused"
+     ],
+     "structural_vs_candidate": "overlap",
+     "slither_vs_candidate": "candidate-only"
+    },
     "incumbent_pass": true,
     "candidate_pass": true
    },
@@ -29,6 +41,13 @@ export const QUALIFICATIONS: QualificationRecord[] = [
     "expect": [],
     "incumbent": [],
     "candidate": [],
+    "engines": {
+     "structural": [],
+     "slither": [],
+     "candidate_functions": [],
+     "structural_vs_candidate": "neither",
+     "slither_vs_candidate": "neither"
+    },
     "incumbent_pass": true,
     "candidate_pass": true
    },
@@ -44,6 +63,18 @@ export const QUALIFICATIONS: QualificationRecord[] = [
     "candidate": [
      "InitAgain.initialize <- InitAgain.reset"
     ],
+    "engines": {
+     "structural": [
+      "InitAgain.reset"
+     ],
+     "slither": [],
+     "candidate_functions": [
+      "InitAgain.initialize",
+      "InitAgain.reset"
+     ],
+     "structural_vs_candidate": "overlap",
+     "slither_vs_candidate": "candidate-only"
+    },
     "incumbent_pass": true,
     "candidate_pass": true
    },
@@ -59,6 +90,18 @@ export const QUALIFICATIONS: QualificationRecord[] = [
     "candidate": [
      "StartByDesign.buy <- StartByDesign.start"
     ],
+    "engines": {
+     "structural": [],
+     "slither": [
+      "StartByDesign.buy"
+     ],
+     "candidate_functions": [
+      "StartByDesign.buy",
+      "StartByDesign.start"
+     ],
+     "structural_vs_candidate": "candidate-only",
+     "slither_vs_candidate": "overlap"
+    },
     "incumbent_pass": true,
     "candidate_pass": true
    },
@@ -68,6 +111,13 @@ export const QUALIFICATIONS: QualificationRecord[] = [
     "expect": [],
     "incumbent": [],
     "candidate": [],
+    "engines": {
+     "structural": [],
+     "slither": [],
+     "candidate_functions": [],
+     "structural_vs_candidate": "neither",
+     "slither_vs_candidate": "neither"
+    },
     "incumbent_pass": true,
     "candidate_pass": true
    },
@@ -83,6 +133,18 @@ export const QUALIFICATIONS: QualificationRecord[] = [
     "candidate": [
      "PauseCtorArgs.claim <- PauseCtorArgs.setPaused"
     ],
+    "engines": {
+     "structural": [
+      "PauseCtorArgs.setPaused"
+     ],
+     "slither": [],
+     "candidate_functions": [
+      "PauseCtorArgs.claim",
+      "PauseCtorArgs.setPaused"
+     ],
+     "structural_vs_candidate": "overlap",
+     "slither_vs_candidate": "candidate-only"
+    },
     "incumbent_pass": true,
     "candidate_pass": true
    },
@@ -94,6 +156,15 @@ export const QUALIFICATIONS: QualificationRecord[] = [
      "MultiGateIndirect.spend <- MultiGateIndirect.setLimit"
     ],
     "candidate": [],
+    "engines": {
+     "structural": [
+      "MultiGateIndirect.setLimit"
+     ],
+     "slither": [],
+     "candidate_functions": [],
+     "structural_vs_candidate": "engine-only",
+     "slither_vs_candidate": "neither"
+    },
     "incumbent_pass": false,
     "candidate_pass": true
    },
@@ -109,6 +180,16 @@ export const QUALIFICATIONS: QualificationRecord[] = [
     "candidate": [
      "MultiGateOpen.spend <- MultiGateOpen.setLimit"
     ],
+    "engines": {
+     "structural": [],
+     "slither": [],
+     "candidate_functions": [
+      "MultiGateOpen.setLimit",
+      "MultiGateOpen.spend"
+     ],
+     "structural_vs_candidate": "candidate-only",
+     "slither_vs_candidate": "candidate-only"
+    },
     "incumbent_pass": true,
     "candidate_pass": true
    },
@@ -120,6 +201,13 @@ export const QUALIFICATIONS: QualificationRecord[] = [
      "Token.transferFrom <- Token.transfer"
     ],
     "candidate": [],
+    "engines": {
+     "structural": [],
+     "slither": [],
+     "candidate_functions": [],
+     "structural_vs_candidate": "neither",
+     "slither_vs_candidate": "neither"
+    },
     "incumbent_pass": false,
     "candidate_pass": true
    },
@@ -129,6 +217,13 @@ export const QUALIFICATIONS: QualificationRecord[] = [
     "expect": [],
     "incumbent": [],
     "candidate": [],
+    "engines": {
+     "structural": [],
+     "slither": [],
+     "candidate_functions": [],
+     "structural_vs_candidate": "neither",
+     "slither_vs_candidate": "neither"
+    },
     "incumbent_pass": true,
     "candidate_pass": true
    },
@@ -144,6 +239,16 @@ export const QUALIFICATIONS: QualificationRecord[] = [
     "candidate": [
      "Vault.claim <- Vault.setPaused"
     ],
+    "engines": {
+     "structural": [],
+     "slither": [],
+     "candidate_functions": [
+      "Vault.claim",
+      "Vault.setPaused"
+     ],
+     "structural_vs_candidate": "candidate-only",
+     "slither_vs_candidate": "candidate-only"
+    },
     "incumbent_pass": true,
     "candidate_pass": true
    }
@@ -156,9 +261,23 @@ export const QUALIFICATIONS: QualificationRecord[] = [
    "fixed": [
     "state2/MultiGateIndirect.sol",
     "state2/InheritedLedgerLines.sol"
-   ]
+   ],
+   "engines": {
+    "structural": {
+     "overlap": 3,
+     "candidate-only": 3,
+     "engine-only": 1,
+     "neither": 4
+    },
+    "slither": {
+     "overlap": 1,
+     "candidate-only": 5,
+     "engine-only": 0,
+     "neither": 5
+    }
+   }
   },
   "verdict": "qualified-for-real-code-measurement",
-  "verdict_rule": "every case answered as labelled, and no case the incumbent answers correctly is lost"
+  "verdict_rule": "every case answered as labelled, and no case the incumbent answers correctly is lost (a regression rejects the candidate)"
  }
 ];

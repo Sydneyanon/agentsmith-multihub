@@ -39,8 +39,8 @@
       ],
       "action": "Deploy linked libraries; a fixed constructor-argument policy; fallback and receive writers; bytes and string arguments.",
       "check": "Abstention rate of the experiment on the next real-code loop, by cause, against 59/60.",
-      "status": "fix-built",
-      "by": "C-X-STATE-SEQUENCE-2"
+      "status": "fix-qualified-on-synthetic-twins",
+      "by": "C-X-STATE-SEQUENCE-2 (S-X-STATE-SEQUENCE)"
     },
     {
       "id": "L4",
@@ -65,8 +65,8 @@
       ],
       "action": "Runners parse function ids with a shared parser that knows the `@path` form, tested on such ids.",
       "check": "Rows with an unparsed contract id in the next measurement = 0.",
-      "status": "open",
-      "by": null
+      "status": "fix-built",
+      "by": "C-FUNCTION-ID-1"
     },
     {
       "id": "L6",
@@ -120,8 +120,8 @@
       ],
       "action": "Resolve an ambiguous 0.4 placeholder with a second compile that links distinct marker addresses through solc --libraries; deploy the original bytecode.",
       "check": "Abstentions with library_ambiguous in the next real-code loop; NOT MEASURED until it runs.",
-      "status": "fix-built",
-      "by": "C-X-STATE-SEQUENCE-2"
+      "status": "fix-qualified-on-synthetic-twins",
+      "by": "C-X-STATE-SEQUENCE-2 (S-X-STATE-SEQUENCE)"
     },
     {
       "id": "L10",
@@ -148,12 +148,30 @@
       "check": "Commits followed by a type-check fix for the same change = 0.",
       "status": "open",
       "by": null
+    },
+    {
+      "id": "L12",
+      "loop": "LOOP-3/1",
+      "cause": "process",
+      "observed": "LOOP-3/1's selection rule was a list written from memory without checking the project's own records: it picked SunWeb3Sec/DeFiVulnLabs @ f61f6ee, over all 57 files of which eval/hunting/controlled-reentrancy had already run the structural analyzer; every target sits under src/test/ (no engine lead possible), imports a missing forge-std, and has no licence. Withdrawn before running.",
+      "evidence": [
+        "eval/dev/brain-loop3-unseen-1/WITHDRAWN.md",
+        "eval/dev/brain-loop3-unseen-1/RULES.md"
+      ],
+      "action": "Select real code only by checks S1 to S7 run as code (selection.ts) before anything runs on it: not seen (exposure.json and a repository-wide name search, sealed folders excluded), not a copy or fork, production code, dependencies resolvable, a pinned compiler, an allowed licence, engines can analyse it. A development loop on real code must reference a committed selection record whose checks all pass (forge.test.ts).",
+      "check": "Picks that turn out to be seen = 0; development loops on real code without an all-pass selection record (other than the grandfathered LOOP-1 and LOOP-3/1) = 0.",
+      "status": "fix-built",
+      "by": "C-SELECTION-1"
     }
   ],
   "loops": [
     {
       "loop": "LOOP-1",
       "setting": "development",
+      "real_code": true,
+      "ran": true,
+      "outcome": "Demonstration rule not met. Independence not established.",
+      "selection": "grandfathered: predates lesson L12 and the development pool: NSSC was chosen by hand (eval/dev/brain-h2-nssc-1/RULES.md) and is seen; no selection record exists and none is made up",
       "candidate": "brain-hypotheses-state/1 on state-conditions/1",
       "questions": 83,
       "brain_only": 14,
@@ -174,6 +192,10 @@
     {
       "loop": "LOOP-2",
       "setting": "synthetic",
+      "real_code": false,
+      "ran": true,
+      "outcome": "Qualification on synthetic twins: see the generated qualification record.",
+      "selection": null,
       "candidate": "C-H2-STATE-2",
       "questions": "NOT MEASURED",
       "brain_only": "NOT MEASURED",
@@ -189,6 +211,10 @@
     {
       "loop": "LOOP-3",
       "setting": "synthetic",
+      "real_code": false,
+      "ran": true,
+      "outcome": "Expectations written before the first real-forge run. One failed (LibLinkedPauseOldGuarded abstained library_ambiguous), kept, and fixed by an amendment whose own expectations were committed before its run. Real code: NOT MEASURED.",
+      "selection": null,
       "candidate": "C-X-STATE-SEQUENCE-2",
       "questions": "NOT MEASURED",
       "brain_only": "NOT MEASURED",
@@ -201,6 +227,25 @@
         "L9",
         "L10",
         "L11"
+      ]
+    },
+    {
+      "loop": "LOOP-3/1",
+      "setting": "development",
+      "real_code": true,
+      "ran": false,
+      "outcome": "withdrawn before running",
+      "selection": "grandfathered: predates lesson L12, and is the failure L12 records: a hand-written list picked a seen repository whose targets are test code; withdrawn before running (eval/dev/brain-loop3-unseen-1/WITHDRAWN.md)",
+      "candidate": "C-H2-STATE-2",
+      "questions": "NOT MEASURED",
+      "brain_only": "NOT MEASURED",
+      "graded_results": "NOT MEASURED",
+      "abstention": "NOT MEASURED",
+      "supported": "NOT MEASURED",
+      "seconds_per_graded_result": "NOT MEASURED",
+      "ai_cost_usd": 0,
+      "lessons": [
+        "L12"
       ]
     }
   ],
@@ -444,13 +489,73 @@
         "apps/api/src/engine/reproduction/brain-two-call-2.ts",
         "apps/api/src/integration/brain-experiment-reach.integration.test.ts"
       ],
+      "qualification_suite": "S-X-STATE-SEQUENCE",
+      "measurement_only": true,
+      "note": "Library linking (both solc placeholder forms, nested libraries, plain CREATE), a fixed constructor-argument policy, fallback and receive writers, bytes and string arguments. Qualified on the real-forge fixtures of LOOP-3 (suite S-X-STATE-SEQUENCE, generated with the tools image). Compiler coverage is not addressed (L10). Not wired into any rule or route.",
+      "stage": "qualified-for-real-code-measurement",
+      "evidence": "apps/api/src/brain/forge/qualification-reach.generated.ts#S-X-STATE-SEQUENCE",
+      "promotion": {
+        "candidate": "C-X-STATE-SEQUENCE-2",
+        "granted": false,
+        "ready": false,
+        "missing": [
+          "a preregistered measurement on a repository its author has not seen",
+          "the owner's approval",
+          "a review by someone other than the author"
+        ]
+      }
+    },
+    {
+      "id": "C-FUNCTION-ID-1",
+      "kind": "tool",
+      "version": "shared function-id parser (apps/api/src/brain/function-id.ts)",
+      "incumbent": "measurement runners splitting ids at the first '.' (LOOP-1 runner)",
+      "acts_on": [
+        "L5"
+      ],
+      "proposal": null,
+      "built_in": [
+        "apps/api/src/brain/function-id.ts",
+        "apps/api/src/brain/function-id.test.ts"
+      ],
       "qualification_suite": null,
       "measurement_only": true,
-      "note": "Library linking (both solc placeholder forms, nested libraries, plain CREATE), a fixed constructor-argument policy, fallback and receive writers, bytes and string arguments. Expected vs observed on 16 synthetic fixtures with real forge (LOOP-3); not yet in the static qualifier, so the stage stays BUILT. Compiler coverage is not addressed (L10). Not wired into any rule or route.",
+      "note": "Parses `Name@path.sol` ids and never guesses (an unreadable id is counted, not split). Built on feat/loop3-prereg with the withdrawn LOOP-3/1 runner; no measurement has used it yet.",
       "stage": "built",
       "evidence": null,
       "promotion": {
-        "candidate": "C-X-STATE-SEQUENCE-2",
+        "candidate": "C-FUNCTION-ID-1",
+        "granted": false,
+        "ready": false,
+        "missing": [
+          "stage is built: qualification first",
+          "a preregistered measurement on a repository its author has not seen",
+          "the owner's approval",
+          "a review by someone other than the author"
+        ]
+      }
+    },
+    {
+      "id": "C-SELECTION-1",
+      "kind": "tool",
+      "version": "dev-pool-selection/1 (selection checks S1 to S7)",
+      "incumbent": "a hand-written ordered list of repositories (LOOP-3/1)",
+      "acts_on": [
+        "L12"
+      ],
+      "proposal": null,
+      "built_in": [
+        "apps/api/src/brain/forge/selection.ts",
+        "apps/api/src/brain/forge/selection.test.ts",
+        "scripts/dev-pool-select.ts"
+      ],
+      "qualification_suite": null,
+      "measurement_only": true,
+      "note": "eval/dev-pool/POOL.md section 3 as code; forge.test.ts refuses a development loop on real code without a committed selection record whose checks all pass. First application 2026-12-03: no candidate passed (S5, solc 0.8.33; lesson L10).",
+      "stage": "built",
+      "evidence": null,
+      "promotion": {
+        "candidate": "C-SELECTION-1",
         "granted": false,
         "ready": false,
         "missing": [
@@ -475,13 +580,73 @@
         "fixed": [
           "state2/MultiGateIndirect.sol",
           "state2/InheritedLedgerLines.sol"
-        ]
+        ],
+        "engines": {
+          "structural": {
+            "overlap": 3,
+            "candidate-only": 3,
+            "engine-only": 1,
+            "neither": 4
+          },
+          "slither": {
+            "overlap": 1,
+            "candidate-only": 5,
+            "engine-only": 0,
+            "neither": 5
+          }
+        }
+      }
+    },
+    {
+      "suite": "S-X-STATE-SEQUENCE",
+      "verdict": "qualified-for-real-code-measurement",
+      "label": "SYNTHETIC, self-authored labels: can reject a candidate or let it proceed; never shows it is better on real code",
+      "summary": {
+        "cases": 19,
+        "incumbent_pass": 0,
+        "candidate_pass": 19,
+        "regressions": [],
+        "fixed": [
+          "reach/LibLinkedPause.sol",
+          "reach/LibLinkedPauseGuarded.sol",
+          "reach/LibLinkedPauseOld.sol",
+          "reach/LibLinkedPauseOldGuarded.sol",
+          "reach/LibLinkedPauseOld.sol at contracts/a-directory-long-enough-to-cut-the-0.4-placeholder/LibLinkedPauseOld.sol",
+          "reach/LibLinkedPauseOldGuarded.sol at contracts/a-directory-long-enough-to-cut-the-0.4-placeholder/LibLinkedPauseOldGuarded.sol",
+          "reach/CtorArgsPause.sol",
+          "reach/CtorArgsPauseGuarded.sol",
+          "state/PauseCtorArgs.sol",
+          "reach/FallbackUnpause.sol",
+          "reach/FallbackUnpauseGuarded.sol",
+          "reach/FallbackUnpauseOld.sol",
+          "reach/FallbackUnpauseOldGuarded.sol",
+          "reach/ReceiveUnpause.sol",
+          "reach/ReceiveUnpauseGuarded.sol",
+          "reach/BytesArgPause.sol",
+          "reach/BytesArgPauseGuarded.sol",
+          "reach/TwoCallReach.sol",
+          "reach/TwoCallReachGuarded.sol"
+        ],
+        "engines": {
+          "structural": {
+            "overlap": 7,
+            "candidate-only": 3,
+            "engine-only": 1,
+            "neither": 8
+          },
+          "slither": {
+            "overlap": 2,
+            "candidate-only": 8,
+            "engine-only": 3,
+            "neither": 6
+          }
+        }
       }
     }
   ],
   "promotions": [],
   "learning": {
-    "lessons_recorded": 11,
+    "lessons_recorded": 12,
     "lessons_helped_on_real_code": 0,
     "improvements_measured": 0
   }

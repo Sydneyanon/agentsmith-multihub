@@ -79,4 +79,9 @@ export const LESSONS: readonly Lesson[] = [
     evidence: ["apps/web/test/brain-forge.test.ts"],
     action: "Gate the commit on the check's exit status, not on reading its output; the web test reads a snapshot that forge.test.ts holds equal to the API record.",
     check: "Commits followed by a type-check fix for the same change = 0." },
+  { id: "L12", loop: "LOOP-3/1", cause: "process",
+    observed: "LOOP-3/1's selection rule was a list written from memory without checking the project's own records: it picked SunWeb3Sec/DeFiVulnLabs @ f61f6ee, over all 57 files of which eval/hunting/controlled-reentrancy had already run the structural analyzer; every target sits under src/test/ (no engine lead possible), imports a missing forge-std, and has no licence. Withdrawn before running.",
+    evidence: ["eval/dev/brain-loop3-unseen-1/WITHDRAWN.md", "eval/dev/brain-loop3-unseen-1/RULES.md"],
+    action: "Select real code only by checks S1 to S7 run as code (selection.ts) before anything runs on it: not seen (exposure.json and a repository-wide name search, sealed folders excluded), not a copy or fork, production code, dependencies resolvable, a pinned compiler, an allowed licence, engines can analyse it. A development loop on real code must reference a committed selection record whose checks all pass (forge.test.ts).",
+    check: "Picks that turn out to be seen = 0; development loops on real code without an all-pass selection record (other than the grandfathered LOOP-1 and LOOP-3/1) = 0." },
 ];

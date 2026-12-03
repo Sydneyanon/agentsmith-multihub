@@ -493,7 +493,7 @@ export interface Forge {
   loops: Array<{ loop: string; setting: string; candidate: string; questions: number | string; brain_only: number | string; graded_results: number | string; abstention: string; supported: number | string; ai_cost_usd: number; lessons: string[] }>;
   weaknesses: Array<{ id: string; kind: string; statement: string; metric: { name: string; value: string } }>;
   proposals: Array<{ id: string; rule: string; idea: string; addresses: string[]; lessons: string[] }>;
-  candidates: Array<{ id: string; kind: string; version: string; incumbent: string | null; stage: string; acts_on: string[]; promotion: { granted: false; missing: string[] } }>;
+  candidates: Array<{ id: string; kind: string; version: string; incumbent: string | null; stage: string; acts_on: string[]; qualification_suite?: string | null; promotion: { granted: false; missing: string[] } }>;
   qualifications: Array<{ suite: string; verdict: string; label: string; summary: { cases: number; incumbent_pass: number; candidate_pass: number; regressions: string[]; fixed: string[] } }>;
   learning: { lessons_recorded: number; lessons_helped_on_real_code: number; improvements_measured: number };
 }
@@ -513,7 +513,7 @@ export function forgePanel(f: Forge | null | undefined): HTMLElement {
     ...f.proposals.map((p) => h("p", { class: "small" }, h("b", {}, `${p.id} `), p.idea, h("span", { class: "muted" }, ` · addresses ${p.addresses.join(", ")}${p.lessons.length ? ` · lessons ${p.lessons.join(", ")}` : ""}`))),
     h("h4", {}, "Candidates · built by the Brain's loop, never promoted by it"),
     ...f.candidates.map((c) => {
-      const q = f.qualifications.find((x) => c.stage === x.verdict);
+      const q = c.qualification_suite ? f.qualifications.find((x) => x.suite === c.qualification_suite) : undefined;
       return h("div", { class: "bn-card" },
         h("p", {}, h("span", { class: "badge" }, FORGE_STAGE[c.stage] ?? c.stage), " ", h("b", {}, c.version), h("span", { class: "muted" }, c.incumbent ? ` · would replace ${c.incumbent}` : "")),
         h("p", { class: "small muted" }, `Acts on ${c.acts_on.join(", ")}.${q ? ` Synthetic qualification ${q.suite}: incumbent ${q.summary.incumbent_pass}/${q.summary.cases}, candidate ${q.summary.candidate_pass}/${q.summary.cases}, regressions ${q.summary.regressions.length}. ${q.label}.` : ""}`),
