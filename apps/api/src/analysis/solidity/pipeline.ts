@@ -14,6 +14,7 @@ import { slitherScanOfSnapshot } from "./slither-record.js";
 import { analysisIdentity, evaluationRelation, type EvaluationRelation } from "../../analysis-identity.js";
 import { SLITHER_VERSION as SLITHER_PINNED } from "./keys.js";
 import type { ResearchReads } from "../../research-port.js";
+import { buildStateConditions, STATE_CONDITIONS_SCHEMA } from "./state-conditions.js";
 import { buildSharedModel, modelReadRecord, readSharedModelOfRun, resolveImports, sectionStatuses, SHARED_MODEL_BLOB_LIMIT, SHARED_MODEL_SCHEMA, type SharedModelContext, type SharedModelRead } from "./shared-model.js";
 import { addExternalGap, DEPENDENCY_DECLARING_FILES, deriveCoverage, renderCoverageMarkdown, type AnalysisCoverage, type CoverageInputs, type ExternalToolCoverage } from "./coverage.js";
 import { dependencyContextOfRun, dependencyManifestOfRun } from "../../acquisition/dependency-step.js";
@@ -54,6 +55,7 @@ export function findingPayload(hypothesisId: string, snapshotId: string, f: Find
 const MODEL_BLOB_LIMIT = 1_048_576;
 export type StoredProtocolModel = { sha256: string; stored: boolean; components: number; functions: number; callEdges: number; unknowns: number };
 /** C1: the shared protocol model the analysis built beside the base model (shared-model.ts), as recorded by the analysis step. */
+export type StoredStateConditions = { sha256: string; stored: boolean; schema: string; extends_sha256: string; counts: Record<string, number> };
 export type StoredSharedModel = { sha256: string; stored: boolean; schema: string; base_sha256: string; sections: Record<string, string>; dependency_manifest_digest: string | null };
 
 export async function readSnapshotSources(pool: Pool, snapshotId: string): Promise<Array<{ path: string; text: string }>> {
@@ -111,6 +113,8 @@ export type ComputedStructure = {
   nonProductionExcluded: { total: number; byReason: Record<string, number> };
   /** C1: present when the caller gave the snapshot identity (every repository_research analysis step does) */
   sharedModel?: { json: string; sha256: string; base_sha256: string; sections: Record<string, string>; dependency_manifest_digest: string | null };
+  /** schema 2: the state-conditions extension, naming the schema 1 shared model by hash; present with the shared model */
+  stateConditions?: { json: string; sha256: string; schema: string; counts: Record<string, number> };
   /** C2: one identity per finding, in the order of `findings`; present with the shared model */
   leadIdentities?: LeadIdentity[];
 };
@@ -133,13 +137,14 @@ export function computeStructuralAnalysis(sources: ReadonlyArray<{ path: string;
     protocolModel: { json: pm.json, sha256: pm.sha256, components: pm.model.components.length, functions: pm.model.functions.length, callEdges: pm.model.callEdges.length, unknowns: pm.model.unknowns.length },
     findings: checked.kept, problems: [...problems, ...checked.problems], contracts: index.contracts.size, functions: fns,
     nonProductionExcluded: { total: cited.kept.length - kept.length, byReason: excluded },
-    ...(sm ? { sharedModel: { json: sm.json, sha256: sm.sha256, base_sha256: pm.sha256, sections: sectionStatuses(sm.doc), dependency_manifest_digest: sm.doc.dependency_manifest_digest },
+    ...(sm ? { stateConditions: ((x) => ({ json: x.json, sha256: x.sha256, schema: STATE_CONDITIONS_SCHEMA, counts: x.doc.sections.state_conditions.counts as unknown as Record<string, number> }))(buildStateConditions(sources, { sha256: sm.sha256, base_sha256: pm.sha256 }, sm.doc.snapshot)),
+      sharedModel: { json: sm.json, sha256: sm.sha256, base_sha256: pm.sha256, sections: sectionStatuses(sm.doc), dependency_manifest_digest: sm.doc.dependency_manifest_digest },
       leadIdentities: ((ix) => checked.kept.map((f) => identifyLead(ix, findingLocator(f))))(new LeadSourceIndex(sources, sm.doc, { model_sha256: sm.sha256, ...shared!.snapshot })) } : {}),
   };
 }
 
 /** Records a computed structural analysis under the step lease: the protocol model blob, evidence spans, hypotheses and finding payloads. */
-export async function writeStructuralAnalysis(store: Pick<ResearchStore, "putBlob" | "createEvidenceSpan" | "createHypothesis">, lease: StepLease, snapshotId: string, c: ComputedStructure, options: { include?: (f: Finding) => boolean } = {}): Promise<{ stored: StoredHypothesis[]; problems: string[]; contracts: number; functions: number; protocolModel: StoredProtocolModel; nonProductionExcluded: ComputedStructure["nonProductionExcluded"]; sharedModel?: StoredSharedModel }> {
+export async function writeStructuralAnalysis(store: Pick<ResearchStore, "putBlob" | "createEvidenceSpan" | "createHypothesis">, lease: StepLease, snapshotId: string, c: ComputedStructure, options: { include?: (f: Finding) => boolean } = {}): Promise<{ stored: StoredHypothesis[]; problems: string[]; contracts: number; functions: number; protocolModel: StoredProtocolModel; nonProductionExcluded: ComputedStructure["nonProductionExcluded"]; sharedModel?: StoredSharedModel; stateConditions?: StoredStateConditions }> {
   // P1: the protocol model is built from the same sealed sources and stored content-addressed; the step output links it (T-149 stage 4)
   const bytes = Buffer.from(c.protocolModel.json, "utf8");
   const storedModel = bytes.length <= MODEL_BLOB_LIMIT ? (await store.putBlob(lease, bytes)).sha256 === c.protocolModel.sha256 : false;
@@ -151,6 +156,13 @@ export async function writeStructuralAnalysis(store: Pick<ResearchStore, "putBlo
     const sb = Buffer.from(c.sharedModel.json, "utf8");
     const ok = sb.length <= SHARED_MODEL_BLOB_LIMIT ? (await store.putBlob(lease, sb)).sha256 === c.sharedModel.sha256 : false;
     sharedModel = { sha256: c.sharedModel.sha256, stored: ok && storedModel, schema: SHARED_MODEL_SCHEMA, base_sha256: c.sharedModel.base_sha256, sections: c.sharedModel.sections, dependency_manifest_digest: c.sharedModel.dependency_manifest_digest };
+  }
+  // schema 2: the extension is stored beside the schema 1 model it names; the schema 1 bytes and hash are unchanged
+  let stateConditions: StoredStateConditions | undefined;
+  if (c.stateConditions && c.sharedModel) {
+    const xb = Buffer.from(c.stateConditions.json, "utf8");
+    const ok = xb.length <= SHARED_MODEL_BLOB_LIMIT ? (await store.putBlob(lease, xb)).sha256 === c.stateConditions.sha256 : false;
+    stateConditions = { sha256: c.stateConditions.sha256, stored: ok && !!sharedModel?.stored, schema: c.stateConditions.schema, extends_sha256: c.sharedModel.sha256, counts: c.stateConditions.counts };
   }
   const stored: StoredHypothesis[] = []; const spanCache = new Map<string, string>();
   const span = async (file: string, line: number) => {
@@ -168,7 +180,7 @@ export async function writeStructuralAnalysis(store: Pick<ResearchStore, "putBlo
     const payload = await store.putBlob(lease, Buffer.from(canonicalJson(findingPayload(made.id, snapshotId, f)), "utf8"));
     stored.push({ id: made.id, finding: f, spanIds: spans.map((s) => s.spanId), payloadSha256: payload.sha256, ...(c.leadIdentities?.[index] ? { identity: c.leadIdentities[index] } : {}) });
   }
-  return { stored, problems: c.problems, contracts: c.contracts, functions: c.functions, protocolModel, nonProductionExcluded: c.nonProductionExcluded, ...(sharedModel ? { sharedModel } : {}) };
+  return { stored, problems: c.problems, contracts: c.contracts, functions: c.functions, protocolModel, nonProductionExcluded: c.nonProductionExcluded, ...(sharedModel ? { sharedModel } : {}), ...(stateConditions ? { stateConditions } : {}) };
 }
 
 export async function runStructuralAnalysis(pool: PoolOrReads, store: Pick<ResearchStore, "putBlob" | "createEvidenceSpan" | "createHypothesis">, lease: StepLease, snapshotId: string, options: { include?: (f: Finding) => boolean } = {}): Promise<{ stored: StoredHypothesis[]; problems: string[]; contracts: number; functions: number; protocolModel: StoredProtocolModel }> {

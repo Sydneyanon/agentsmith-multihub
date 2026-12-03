@@ -25,18 +25,21 @@ BUILT / CONNECTED / VERIFIED (tests) / MERGED / DEPLOYED / OPERATIONAL (seen wor
 | Hypothesis to prediction to experiment to grade, through the decision ledger | VERIFIED locally on a SYNTHETIC case (self-authored contracts, draft ledger b2, real forge) | `brain/experiment.ts`, `engine/reproduction/brain-two-call.ts` (measurement only, not shipped), `brain-hypothesis-experiment.integration.test.ts`: GateOpen supported (prediction held), GateLeave not supported (prediction did not hold), corrected twin not unlocked | not real code, not blind, not adjudicated; production has no ledger tables and no tool host |
 | Engine selection for a Brain hypothesis (`brain-hypothesis-router/1`, rules Q1 to Q4; same-family engines never count as an independent check) | BUILT, VERIFIED locally | `routeForHypothesis`, same integration test | Slither and Foundry are not installed in production, so there it selects nothing |
 | Brain questions against engine leads, by function (overlap, Brain-only, engine-only, tested, supported, not supported; false positives and misses NOT MEASURED) | BUILT, VERIFIED locally | `compareWithEngines`, `experiment.test.ts` | adjudicated outcomes: none |
+| State conditions, schema 2 (`agentsmith-shared-protocol-model/2`, builder `state-conditions/1`): every non-caller condition of an entry point (pause, initialisation, deadline, time, payment, input, accounting, per-account, state, unresolved) with source lines and an epistemic label, and the writers of each condition variable with whether a caller check guards them | BUILT, VERIFIED locally (branch `feat/world-model-v2`) | `analysis/solidity/state-conditions.ts`, `state-conditions.test.ts`, `brain-state-hypothesis.integration.test.ts` (schema 1 hash rebuilt and unchanged) | a separate document that names schema 1 by hash; schema 1, its hash and readers are unchanged. Runs analysed earlier report "before schema 2". Two defects measured on real code (below) |
+| Rule H2 (`brain-hypotheses-state/1`): a function anyone can call writes a variable another function's state condition reads | BUILT, VERIFIED locally; measured once on real code as development evidence | `brain/hypothesize-state.ts`; `eval/dev/brain-h2-nssc-1` (rules `2c4a059` before result `904d5ba`) | on NSSC: 83 questions, 69 overlap an engine lead, 14 Brain-only; 0 supported. Independence NOT established. Defects: a modifier gate through a call is read as "no caller check"; role lookup ignores inheritance |
+| State-sequence experiment (`X-STATE-SEQUENCE@1-experiment`; measurement only, never evidence, not shipped) | VERIFIED locally on SYNTHETIC fixtures (real forge) | `engine/reproduction/brain-state-sequence.ts`, fixtures `testing/brain/state/` | on real code 59 of 60 abstained (library linking 50, compiler coverage 3, fallback writer 3, constructor arguments 2, `bytes` argument 1) |
 | Learning | none | Brain reports `improvements_measured: 0` | outcome labels, a baseline, a promotion record |
 
 ## Owner gates open
 
-0. This session is served by Fable 5.2 although the mandate names Opus 5.5: only the owner can switch the session's model.
+0. (Resolved 2026-12-03: the owner switched the session to Opus 5.5.)
 1. Apply the b1 draft (full verdicts, experience records) and the b2 draft (decision ledger) as numbered production migrations.
 2. An isolated reproduction runner (new infrastructure) and its tools image.
 2a. Held-out evaluation decisions O1 to O8 (`eval/heldout5/PREREGISTRATION-PROPOSED.md`): without them no engine reliability figure can exist.
 2b. A reproduction oracle for access-control that needs no ABI-readable role (oracle proposal OD-1): the measured limit of template reproduction on old contracts.
-2c. A world-model change: record each function's non-caller state conditions (pause flags, deadlines, initialised flags). It changes
-   the canonical model's content and hashes, and the weirdness preregistration names schema `/1`, so it is a schema `/2` step for the
-   owner to approve. Without it the Brain cannot ask a question the structural engine does not already half-raise.
+2c. (Addressed 2026-12-03 on the owner's instruction: schema 2 is a separate document that extends schema 1 by hash; schema 1
+   and its hashes are unchanged, so the weirdness preregistration's schema `/1` still names the same thing.)
+2d. OD-1 decisions OD-1a to OD-1d (`docs/proposals/od-1-access-control-oracle.md`): no oracle changes until decided.
 3. Cap rerun: the daily cap frees about 04:27 UTC on 2026-12-04; the autopilot refuses the already-analysed commit, so a rerun needs
    a new Cap commit or a one-off targeted approval.
 
@@ -49,6 +52,13 @@ BUILT / CONNECTED / VERIFIED (tests) / MERGED / DEPLOYED / OPERATIONAL (seen wor
 
 ## Log
 
+- 2026-12-03: schema 2 state conditions, rule H2 and the state-sequence experiment built (`0ac7d3e`). Synthetic: H2 overlapped the
+  structural engine's writer lead in 3 of 4 questions; the only Brain-only question was a by-design `start()`. Real code
+  (`eval/dev/brain-h2-nssc-1`, preregistered at `2c4a059`): all four predictions held, the demonstration rule was **not met**
+  (0 supported of 60 run). H2 is not changed or rerun on that repository. OD-1 investigated as a separate proposal: the primary
+  oracle O-PRIV-B@1 needs no getter; the getter is T-AC-ROLE@1's applicability gate, and K5 also needs probes with arguments.
+  Known type-check exception: the frozen runner `scripts/brain-h2-nssc.ts` fails `noUncheckedIndexedAccess`; kept byte-identical and
+  checked under `tsconfig.frozen-runners.json` with that one flag off. Verification passes with this exception, not without it.
 - 2026-12-03: PR #68 merged (`953179b`), full verify 6 of 6 (1773 unit; 653 integration, twice), image `sha256:3f041d75…a047ed1b`
   smoke 41/41, deployed to the API and autopilot machines, verified live (`/health/live` 200, `/v1/brain` 401 unauthenticated,
   `view-brain.js` hash-identical to the tested build). The two-call experiment runner is not in the image. In production the new
