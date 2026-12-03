@@ -2,8 +2,8 @@
   "schema": "agentsmith-release/1",
   "note": "The ONE release baseline. Every production machine must run `candidate.image` once approved; scripts/release-check.ts compares production with this file and exits non-zero on any drift. Update this file in the same commit as a new release candidate; set `approved` only when the owner approves it.",
   "candidate": {
-    "commit": "c535e38f6cbaa214c055d9d418105b00c906827a",
-    "image": "registry.fly.io/agentsmith-hub@sha256:8c4780793d0251c42454f7c9cce4e025a2f51d84c5aaa139720981e5b1dad2ee",
+    "commit": "7de71572c6b19eaa58bad8398cc0e6ba364cd0b8",
+    "image": "registry.fly.io/agentsmith-hub@sha256:5f9b9424b9a1db0c387ba0e8ff545668306d45b3414af635afb9e497294ca7e7",
     "smoke": "41/41",
     "built_on": "2026-12-03",
     "analyzer": "structural-solidity/2 (specialists 1 + storage-reference writes, execution validators 1)",
@@ -28,16 +28,16 @@
     ]
   },
   "approved": {
-    "commit": "c535e38f6cbaa214c055d9d418105b00c906827a",
-    "image": "registry.fly.io/agentsmith-hub@sha256:8c4780793d0251c42454f7c9cce4e025a2f51d84c5aaa139720981e5b1dad2ee",
+    "commit": "7de71572c6b19eaa58bad8398cc0e6ba364cd0b8",
+    "image": "registry.fly.io/agentsmith-hub@sha256:5f9b9424b9a1db0c387ba0e8ff545668306d45b3414af635afb9e497294ca7e7",
     "approved_on": "2026-12-03",
-    "scope": "Autopilot release (owner: 'Yes, build it (Recommended)', 2026-12-03: bounties ranked by bug likelihood, automated policy check instead of approval, hourly autopilot machine, 0034 applied in production, cap 5/day, submissions stay human). PR #49. Image ships 0001-0007, 0011-0017, 0034, 0036, 0049 (0008 and 0035 excluded). API deployed on 2870320f99dd68 (machine update --image only; no secret or config change). Migrations 0034 and 0036 applied 2026-12-03 03:26 UTC by a one-off machine on this image (output exactly 'Applied 0034_research_approvals.sql', 'Applied 0036_research_policy_approvals.sql'; exit 0). Autopilot machine 48ed1eeb944028 created (hourly); first run 03:27 UTC read the switch (off, cap 5) and exited 0. The switch is the owner's: turned on from the hub. Collector 8ed972ea15d178 stays on f578e93 and bounty-enrich 8d9269be207118 on b03b552. Not approved: 0035, worker endpoint, research worker, bounty-bridge, bounty-monitor."
+    "scope": "Mission Control radar in the style of design variation D (owner: 'Yes put it live', 2026-12-03). PR #53. API only: 2870320f99dd68 updated with machine update --image; no secret, config or migration change (same migration set as c535e38). Live check: /hub/assets/view-mission.js serves the new radar (beam-g, mcGlow). Autopilot, collector and bounty-enrich machines keep their images; autopilot switch still off (owner's). Earlier scope: Autopilot release (owner: 'Yes, build it (Recommended)', 2026-12-03: bounties ranked by bug likelihood, automated policy check instead of approval, hourly autopilot machine, 0034 applied in production, cap 5/day, submissions stay human). PR #49. Image ships 0001-0007, 0011-0017, 0034, 0036, 0049 (0008 and 0035 excluded). API deployed on 2870320f99dd68 (machine update --image only; no secret or config change). Migrations 0034 and 0036 applied 2026-12-03 03:26 UTC by a one-off machine on this image (output exactly 'Applied 0034_research_approvals.sql', 'Applied 0036_research_policy_approvals.sql'; exit 0). Autopilot machine 48ed1eeb944028 created (hourly); first run 03:27 UTC read the switch (off, cap 5) and exited 0. The switch is the owner's: turned on from the hub. Collector 8ed972ea15d178 stays on f578e93 and bounty-enrich 8d9269be207118 on b03b552. Not approved: 0035, worker endpoint, research worker, bounty-bridge, bounty-monitor."
   },
   "previous": {
     "api": {
-      "commit": "b03b5522a2856c285a12f46702a597f0c84425ff",
-      "image": "registry.fly.io/agentsmith-hub@sha256:27476d17687add8d90ca2e477f6dce1b152a7cb84bc7b56583ac654900817538",
-      "note": "hub redesign (PR #46), replaced 2026-12-03 by c535e38"
+      "commit": "c535e38f6cbaa214c055d9d418105b00c906827a",
+      "image": "registry.fly.io/agentsmith-hub@sha256:8c4780793d0251c42454f7c9cce4e025a2f51d84c5aaa139720981e5b1dad2ee",
+      "note": "autopilot release (PR #49), replaced 2026-12-03 by 7de7157"
     },
     "collector": {
       "commit": "f578e93ff9e6ca8d2fcaa98552f74c8ec0a93775",
