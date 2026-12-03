@@ -127,7 +127,7 @@ export async function processResearchSlitherScanStep(context: AnyAnalysisStepCon
       // C4: per-file compiler selection; a file that was not compiled is an explicit abstention with its reason
       ...(r.compilations ? { compilations: r.compilations.map((c) => ({ ...c, ...(c.detail ? { detail: scrub(c.detail).slice(0, 600) } : {}) })), file_abstentions: r.compilations.filter((c) => c.outcome !== "compiled").length } : {}),
       hypothesis_ids: rec.leads.map((l) => l.hypothesisId), leads: rec.leads, leads_by_class: byClass,
-      detections_total: r.detections.length, informational_detections: informational, unmapped_detectors: rec.unmapped, outside_snapshot_contracts: rec.outside, unanchored: rec.unanchored, leads_not_recorded: rec.notRecorded,
+      detections_total: r.detections.length, informational_detections: informational, unmapped_detectors: rec.unmapped, outside_snapshot_contracts: rec.outside, unanchored: rec.unanchored, leads_not_recorded: rec.notRecorded, non_production_leads_excluded: rec.nonProduction,
       wall_ms: Date.now() - started,
       // C2: the lead key of each lead (the same derivation as the specialists'), so the same issue from both engines is ONE investigation
       ...(model.available ? { lead_key_scheme: LEAD_KEY_SCHEMA, lead_keys: leadKeysOf(new LeadSourceIndex(files.map((f) => ({ path: f.path, text: f.content.toString("utf8") })), model.doc, { model_sha256: model.sha256, repository: snap.repository, commit_sha: snap.commitSha, manifest_sha256: snap.manifestSha256 }),

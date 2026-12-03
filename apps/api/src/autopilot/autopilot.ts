@@ -1,3 +1,4 @@
+import { inventoryRepository, type RepositoryInventory } from "../analysis/target-eligibility.js";
 import type { Pool } from "pg";
 import { ACQUIRE_STEP_KEY, processAcquireRepositoryStep } from "../acquisition/step.js";
 import type { RepositorySource } from "../acquisition/github-source.js";
@@ -84,6 +85,15 @@ async function executeLogged(d: AutopilotDeps, runId: string, log: (o: Record<st
   catch (e) { log({ msg: "autopilot_run_error", run_id: runId, error: e instanceof Error ? e.message.slice(0, 300) : String(e) }); return "error"; }
 }
 
+/** The pinned commit's file list, classified (target-eligibility.ts); null when it cannot be read, which the policy refuses. */
+export async function repositoryInventory(github: RepositorySource, repository: string, treeSha: string): Promise<RepositoryInventory | null> {
+  try {
+    const [owner, repo] = repository.split("/") as [string, string];
+    const tree = await github.getTree(owner, repo, treeSha);
+    return inventoryRepository(tree.entries.filter((e) => e.type === "blob").map((e) => e.path), tree.truncated);
+  } catch { return null; }
+}
+
 export async function runAutopilot(d: AutopilotDeps): Promise<AutopilotReport> {
   const log = d.log ?? (() => undefined);
   let control = await readControl(d.pool);
@@ -105,7 +115,7 @@ export async function runAutopilot(d: AutopilotDeps): Promise<AutopilotReport> {
     let pin: Pin | PinFailure;
     try {
       const p = await pinCommit(d.github, { repository: c.repository, expectedRepositoryId: c.mapping?.repository_github_id ?? -1 });
-      pin = { ok: true, commit: p.commit, repositoryId: p.repository_id, archived: false, fork: p.notes.some((n) => /fork/.test(n)), notes: p.notes };
+      pin = { ok: true, commit: p.commit, repositoryId: p.repository_id, archived: false, fork: p.notes.some((n) => /fork/.test(n)), notes: p.notes, inventory: await repositoryInventory(d.github, c.repository, p.tree) };
     } catch (e) { pin = { ok: false, code: e instanceof PinRefused ? e.code : "github_error", message: e instanceof Error ? e.message.slice(0, 200) : String(e) }; }
     const score = researchScore(c, pin.ok ? pin.commit : null);
     const verdict = evaluatePolicy(c, pin, control);

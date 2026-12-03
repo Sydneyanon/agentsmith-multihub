@@ -1,3 +1,4 @@
+import { nonProductionReason } from "../../analysis/target-eligibility.js";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -253,7 +254,7 @@ export function groupInstances(detections: readonly SlitherDetection[], include:
   }
   return out;
 }
-export type SlitherLeadRecord = { leads: LeadRef[]; unmapped: Record<string, number>; outside: number; unanchored: number; notRecorded: number };
+export type SlitherLeadRecord = { leads: LeadRef[]; unmapped: Record<string, number>; outside: number; unanchored: number; notRecorded: number; /** anchored in a test, mock, script or archived file: never a lead (target-eligibility.ts) */ nonProduction: number };
 
 /**
  * The ONE mapping from Slither detections to plane-1 hypotheses, shared by every step that runs Slither (the engine loop's assignment
@@ -267,12 +268,13 @@ export async function recordSlitherLeads(store: Pick<ResearchStore, "createEvide
   snapshotId: string; run: Pick<SlitherRun, "version" | "detections">; paths: ReadonlySet<string>; includeContract: (contract: string) => boolean; maxLeads?: number;
 }): Promise<SlitherLeadRecord> {
   const { run, snapshotId } = input; const include = input.includeContract;
-  const leads: LeadRef[] = []; const unmapped: Record<string, number> = {}; let outside = 0; let unanchored = 0; let notRecorded = 0;
+  const leads: LeadRef[] = []; const unmapped: Record<string, number> = {}; let outside = 0; let unanchored = 0; let notRecorded = 0; let nonProduction = 0;
   for (const d of groupInstances(run.detections, include)) {
     if (!d.bugClass) { unmapped[d.check] = (unmapped[d.check] ?? 0) + d.instances; continue; }
     const el = d.elements.find((e) => e.type === "function" && e.contract && include(e.contract)) ?? d.elements.find((e) => e.contract && include(e.contract));
     if (!el) { outside++; continue; }
     if (!input.paths.has(el.file) || !el.lines.length) { unanchored++; continue; }
+    if (nonProductionReason(el.file)) { nonProduction++; continue; }
     if (input.maxLeads !== undefined && leads.length >= input.maxLeads) { notRecorded++; continue; }
     const start = Math.min(...el.lines); const end = Math.max(...el.lines); const span = end - start + 1 <= MAX_SPAN_LINES ? [start, end] : [start, start];
     let spanId: string;
@@ -287,5 +289,5 @@ export async function recordSlitherLeads(store: Pick<ResearchStore, "createEvide
     });
     if (!leads.some((l) => l.hypothesisId === h.id)) leads.push({ hypothesisId: h.id, class: d.bugClass, contract: el.contract!, function: fn, file: el.file, line: start, ...slitherMechanism(d, el.file) });
   }
-  return { leads, unmapped, outside, unanchored, notRecorded };
+  return { leads, unmapped, outside, unanchored, notRecorded, nonProduction };
 }

@@ -18,7 +18,7 @@ export interface Autopilot {
 export const RULE_TEXT: Record<string, string> = {
   autopilot_enabled: "autopilot off", daily_cap: "daily cap reached", official_programme: "not an official, active programme",
   eligible_smart_contract_scope: "scope not eligible", repository_from_official_source: "repository not verified from an official source",
-  not_reserved: "reserved for evaluation", exact_commit_pinned: "commit could not be pinned", not_already_analysed: "this commit was already analysed",
+  not_reserved: "reserved for evaluation", exact_commit_pinned: "commit could not be pinned", not_already_analysed: "this commit was already analysed", deployable_contract_source: "no deployable contract source (audit reports, tests or scripts only)",
   passive_stages_only: "would need active stages",
 };
 export const ruleText = (r: string) => RULE_TEXT[r] ?? r.replace(/_/g, " ");
