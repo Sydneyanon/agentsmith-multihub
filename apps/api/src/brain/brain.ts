@@ -1,9 +1,10 @@
 import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import { z } from "zod";
+import { ResearchStore, sha256Hex } from "../research-state.js";
 
 /**
- * The Brain tab's data (operator token, read-only): the truth loop as the records show it.
+ * The Brain tab's data (operator token): the truth loop as the records show it. Reading only, except the owner's own verdict on a lead.
  *
  *   Lead -> Challenge -> Reproduction -> Adjudication -> Experience (-> back to Lead)
  *
@@ -248,6 +249,29 @@ export async function brainView(pool: Pool, now = Date.now()): Promise<Record<st
 }
 
 /**
+ * Human adjudication (the fourth stage). The owner's verdict on a lead is stored as a human review in disclosed-adjudication mode
+ * (0007), append-only: a later verdict by the same person supersedes the earlier one for the lead's standing, and both stay on record.
+ * The four verdicts below are the ones the applied schema can hold. "Out of scope", "valid issue, wrong severity" and "duplicate" need
+ * a new table (a migration, which needs the owner's approval) and are refused here by name rather than squeezed into another verdict.
+ */
+export const VERDICTS = { confirmed: "supports", false_positive: "rejects", insufficient_evidence: "needs_more_evidence", unresolved: "inconclusive" } as const;
+export type Verdict = keyof typeof VERDICTS;
+export const VERDICTS_NOT_YET = ["out_of_scope", "valid_wrong_severity", "duplicate"] as const;
+export const ADJUDICATOR = "owner";
+const FULL_SAW = { claim: true, evidence_spans: true, generator_rationale: true, generator_identity: true, prior_evaluations: true, prior_reviews: true };
+export const adjudicationVocabulary = () => ({ available: Object.keys(VERDICTS), not_yet: [...VERDICTS_NOT_YET],
+  note: "Out of scope, valid with a different severity, and duplicate cannot be stored yet: they need a new table, which is a migration awaiting the owner's approval." });
+
+/** Records the owner's verdict. The input hash binds it to the lead's history as it stood (its last event) when the verdict was given. */
+export async function adjudicate(pool: Pool, leadId: string, verdict: Verdict, reasoning: string): Promise<{ review_id: string } | null> {
+  const seen = (await pool.query<{ seq: string | null }>("SELECT (SELECT max(seq) FROM hypothesis_events e WHERE e.hypothesis_id = h.id)::text AS seq FROM hypotheses h WHERE h.id = $1", [leadId])).rows[0];
+  if (!seen) return null;
+  const review_id = await new ResearchStore(pool).recordReview({ kind: "operator", operatorId: ADJUDICATOR }, { hypothesisId: leadId, reviewerKind: "human", reviewerId: ADJUDICATOR,
+    mode: "disclosed_adjudication", reviewerSaw: FULL_SAW, inputSha256: sha256Hex(`${leadId}:${seen.seq ?? "0"}`), verdict: VERDICTS[verdict], rationale: reasoning });
+  return { review_id };
+}
+
+/**
  * One lead followed through the loop by its id: the claim and its evidence, every challenge, every reproduction record, every human
  * verdict, and the experience written from it. A stage with nothing recorded for this lead is an empty list, never a guess.
  */
@@ -273,6 +297,7 @@ export async function leadTrace(pool: Pool, id: string): Promise<Record<string, 
     adjudication: [...reviews.filter((r) => r.reviewer_kind === "human").map((r) => ({ id: r.id, at: iso(r.created_at), by: r.reviewer_id, kind: r.review_mode, outcome: r.verdict, text: clip(r.rationale, 600) })),
       ...withdrawals.map((r) => ({ id: String(r.seq), at: iso(r.created_at), by: r.actor_id, kind: "withdrawal", outcome: "withdrawn", text: clip(r.reason, 600) }))].sort((a, b) => String(a.at).localeCompare(String(b.at))),
     other_reviews: reviews.filter((r) => r.reviewer_kind !== "human").map((r) => ({ id: r.id, at: iso(r.created_at), by: r.reviewer_id, kind: r.review_mode, outcome: r.verdict, text: clip(r.rationale, 600) })),
+    adjudication_vocabulary: adjudicationVocabulary(),
     experience: { records: [], linked: false, note: "No experience record can be linked to a lead yet: the experience store is not built." },
   };
 }
@@ -289,5 +314,29 @@ export function registerBrainRoutes(app: FastifyInstance, pool: Pool | undefined
     const p = z.object({ id: z.string().uuid() }).safeParse(request.params);
     if (!p.success) return reply.code(400).send({ error: "invalid_id" });
     return (await leadTrace(pool, p.data.id)) ?? reply.code(404).send({ error: "not_found" });
+  });
+  // The only write routes of the Brain: the owner's own verdict on a lead, and the owner's withdrawal of one. Append-only.
+  const text = (min: number) => z.string().trim().min(min).max(4000);
+  app.post("/v1/brain/leads/:id/adjudication", async (request, reply) => {
+    if (!pool) return reply.code(503).send({ error: "database_not_configured" });
+    const p = z.object({ id: z.string().uuid() }).safeParse(request.params);
+    if (!p.success) return reply.code(400).send({ error: "invalid_id" });
+    const named = (request.body as { verdict?: unknown } | null)?.verdict;
+    if (typeof named === "string" && (VERDICTS_NOT_YET as readonly string[]).includes(named)) return reply.code(409).send({ error: "verdict_not_storable_yet", message: adjudicationVocabulary().note });
+    const b = z.object({ verdict: z.enum(["confirmed", "false_positive", "insufficient_evidence", "unresolved"]), reasoning: text(10) }).strict().safeParse(request.body ?? {});
+    if (!b.success) return reply.code(400).send({ error: "invalid_request", message: "give a verdict (confirmed, false_positive, insufficient_evidence, unresolved) and your reasoning (at least 10 characters)" });
+    const done = await adjudicate(pool, p.data.id, b.data.verdict, b.data.reasoning);
+    if (!done) return reply.code(404).send({ error: "not_found" });
+    return reply.code(201).send({ ...done, verdict: b.data.verdict, adjudicator: ADJUDICATOR, trace: await leadTrace(pool, p.data.id) });
+  });
+  app.post("/v1/brain/leads/:id/withdrawal", async (request, reply) => {
+    if (!pool) return reply.code(503).send({ error: "database_not_configured" });
+    const p = z.object({ id: z.string().uuid() }).safeParse(request.params);
+    if (!p.success) return reply.code(400).send({ error: "invalid_id" });
+    const b = z.object({ reason: text(3).pipe(z.string().max(2000)) }).strict().safeParse(request.body ?? {});
+    if (!b.success) return reply.code(400).send({ error: "invalid_request", message: "give a reason (3 to 2000 characters)" });
+    if (!(await pool.query("SELECT 1 FROM hypotheses WHERE id = $1", [p.data.id])).rows[0]) return reply.code(404).send({ error: "not_found" });
+    await new ResearchStore(pool).withdraw(ADJUDICATOR, p.data.id, b.data.reason);
+    return reply.code(201).send({ withdrawn: true, adjudicator: ADJUDICATOR, trace: await leadTrace(pool, p.data.id) });
   });
 }

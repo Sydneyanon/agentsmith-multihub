@@ -103,6 +103,24 @@ describe("Brain", () => {
     expect(parseHash("#/brain/trace/h1")).toMatchObject({ name: "brain", id: "trace", sub: "h1" });
   });
 
+  it("the verdict form sends nothing without a verdict and reasoning, posts the owner's verdict, and names the verdicts that cannot be stored yet", async () => {
+    const t: LeadTrace = { investigation_id: RUN, lead_id: "h1", standing: "survived_challenge", lead: { at: null, claim: "c", rationale: "", class: "x", by: "structural", by_kind: "deterministic_rule", version: "3", repository: null, commit: null, evidence: [] },
+      challenge: [], reproduction: { evaluations: [], steps: [] }, adjudication: [], other_reviews: [], experience: { records: [], linked: false, note: "n" },
+      adjudication_vocabulary: { available: ["confirmed", "false_positive", "insufficient_evidence", "unresolved"], not_yet: ["out_of_scope", "valid_wrong_severity", "duplicate"], note: "They need a new table." } };
+    expect(traceView(t).querySelector("form")).toBeNull(); // no form unless the page can record
+    const sent: Array<[string, Record<string, string>]> = [];
+    const el = traceView(t, async (path, body) => { sent.push([path, body]); });
+    const form = el.querySelector("form.bn-verdict") as HTMLFormElement; const select = form.querySelector("select")!; const why = form.querySelector("textarea")!;
+    expect([...select.options].map((o) => o.value)).toEqual(["", "confirmed", "false_positive", "insufficient_evidence", "unresolved", "withdraw"]); expect(select.value).toBe("");
+    expect(form.textContent).toContain("Not available yet: out of scope, valid wrong severity, duplicate"); expect(form.textContent).toContain("Nothing is submitted to any bounty platform");
+    const go = () => form.dispatchEvent(new Event("submit", { cancelable: true }));
+    go(); expect(sent).toEqual([]);
+    select.value = "confirmed"; why.value = "too short"; go(); expect(sent).toEqual([]);
+    why.value = "reproduced by hand on a local fork"; go();
+    select.value = "withdraw"; why.value = "duplicate of an earlier lead"; (form.querySelector("button") as HTMLButtonElement).disabled = false; go();
+    expect(sent).toEqual([["adjudication", { verdict: "confirmed", reasoning: "reproduced by hand on a local fork" }], ["withdrawal", { reason: "duplicate of an earlier lead" }]]);
+  });
+
   it("history shows verified findings to date by week and refuses to state quality before a person has judged anything; stored is kept apart from learned", () => {
     const week = (w: string, o: Partial<Brain["history"][number]>) => ({ week: w, leads: 0, wrong: 0, verified: 0, reproduced: 0, confirmed: 0, adjudicated: 0, cumulative_verified: 0, cumulative_confirmed: 0, cumulative_lessons: 0, ...o });
     const unjudged = historyTable({ ...DAY, history: [week("2026-11-30", { leads: 13, wrong: 10 })] });
