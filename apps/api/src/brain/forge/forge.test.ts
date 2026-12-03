@@ -98,9 +98,14 @@ describe("Forge: lesson L12 (a development loop on real code needs an all-pass s
     expect(selectionValid(ref("o/r"), null).valid).toBe(false);
     expect(selectionValid({ selection: null }, doc).valid).toBe(false);
   });
-  it("the committed pool record selects nothing yet, so no loop can claim a selected repository", () => {
-    expect((pool as { selected?: unknown }).selected).toBeNull();
-    expect(LOOPS.filter((l) => l.selection && "record" in l.selection)).toEqual([]);
+  it("the committed pool record's selection is valid under L12, is recorded as used, and no loop has claimed it before the owner's review", () => {
+    const selected = (pool as { selected?: string | null }).selected;
+    if (selected == null) { expect(LOOPS.filter((l) => l.selection && "record" in l.selection)).toEqual([]); return; }
+    const c = (pool.candidates ?? []).find((x) => x.repository === selected)!;
+    expect(selectionValid({ selection: { record: "eval/dev-pool/pool.json", repository: selected, head: c.head! } }, pool)).toMatchObject({ valid: true });
+    const used = JSON.parse(readFileSync(join(ROOT, "eval/dev-pool/used.json"), "utf8")) as { used: Array<{ repository: string }> };
+    expect(used.used.map((u) => u.repository)).toContain(selected); // POOL.md section 1
+    expect(LOOPS.filter((l) => l.selection && "record" in l.selection)).toEqual([]); // no run without the owner's approval
   });
   it("LOOP-3/1 is registered as withdrawn before running, with lesson L12", () => {
     expect(LOOPS.find((l) => l.id === "LOOP-3/1")).toMatchObject({ setting: "development", real_code: true, ran: false, outcome: "withdrawn before running", lessons: ["L12"] });
