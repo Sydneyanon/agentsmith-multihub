@@ -83,6 +83,12 @@ that split is wrong, so one row records its function names as `sol.transferFrom`
 `transfer` or `transferFrom` in that file (checked in run 3's lead keys), so the row's category, `brain_only`, is unchanged; its
 experiment abstained at the constructor, before any function was resolved. No other row is affected. The runner stays as committed.
 
+## The runner and the type-check (after the result)
+
+The committed runner fails the repository's strict type-check (`noUncheckedIndexedAccess`) at line 67: it indexes
+`supporting_evidence[0]` and `[1]` without a check. It ran correctly, because every H2 hypothesis carries both entries. The runner is
+kept byte-identical, so its recorded hash still matches, and it is excluded from the type-check in `tsconfig.json` instead.
+
 ## What this means
 
 1. On this repository, H2 produces many questions (83), mostly where the engines already point (69), and most of the rest come from
