@@ -33,6 +33,17 @@ export const reproduceInputSchema = z.object({
 }).strict();
 export type ReproduceInput = z.infer<typeof reproduceInputSchema>;
 
+/**
+ * Effort accounting is optional: `research_effort` is a table of the unapplied memory draft (0009). Where it is not installed, the
+ * step's own output still carries wall_ms and the decision is in the run's audit event, so a reproduction round needs production
+ * tables only. Where it is installed, the row is written as before.
+ */
+export async function recordEffort(db: Pick<Pool, "query">, e: { runId: string; stepId: string; method: string; wallMs: number; decisionId: string }): Promise<boolean> {
+  if ((await db.query<{ t: string | null }>("SELECT to_regclass('research_effort') AS t")).rows[0]?.t == null) return false;
+  await db.query("INSERT INTO research_effort (workflow_run_id, step_id, method, wall_ms, decision_id) VALUES ($1,$2,$3,$4,$5)", [e.runId, e.stepId, e.method, Math.max(0, Math.round(e.wallMs)), e.decisionId]);
+  return true;
+}
+
 /** Whether this run has already had its reproduction round (one per run). */
 export async function reproductionRoundUsed(db: Pick<PoolClient, "query">, runId: string): Promise<boolean> {
   return (await db.query("SELECT 1 FROM workflow_steps WHERE workflow_run_id = $1 AND step_key = $2", [runId, ATTENDED_REPRODUCE_STEP_KEY])).rows.length > 0;
@@ -91,7 +102,7 @@ export async function importTest(pool: Pool, runId: string, raw: unknown, meta: 
     }
     await worker.complete(step.id, { status: "tests_recorded", author: { id: author.id, version: pinnedVersion(author), operator: meta.operator, runtime: author.profile.runtime }, tests: stored,
       effort: { subagent_tokens: meta.tokens ?? null, duration_ms: meta.durationMs ?? null }, wall_ms: meta.durationMs ?? 0 });
-    await pool.query("INSERT INTO research_effort (workflow_run_id, step_id, method, wall_ms, decision_id) VALUES ($1,$2,$3,$4,$5)", [runId, step.id, author.id, Math.max(0, Math.round(meta.durationMs ?? 0)), a.decisionId]);
+    await recordEffort(pool, { runId, stepId: step.id, method: author.id, wallMs: meta.durationMs ?? 0, decisionId: a.decisionId });
     return { runId, tested: stored.filter((s) => !("none" in s)).length, none: stored.filter((s) => "none" in s).length };
   } catch (e) { await worker.fail(step.id, e instanceof Error ? e.message.slice(0, 500) : "import failed", false).catch(() => undefined); throw e; }
 }
@@ -138,6 +149,6 @@ export async function processFoundryValidateStep(ctx: EngineStepContext, step: C
         `${t.intent === "refute" ? "A refutation test" : "A reproducing test"} by ${prev.author.id} (not the claim's producer) passed in two identical pinned runs (forge ${r1.version}, offline): ${summary}. ${t.intent === "refute" ? "This weakens the claim; one test cannot prove impossibility." : "This demonstrates the local defect against the sealed snapshot; it does not establish live exploitability."}`, { tool });
     }
     await ctx.worker.complete(step.id, { status: "validated", results, snapshot_id: snap.snapshotId, manifest_sha256: snap.manifestSha256, wall_ms: Date.now() - started });
-    await ctx.pool.query("INSERT INTO research_effort (workflow_run_id, step_id, method, wall_ms, decision_id) VALUES ($1,$2,'foundry-forge',$3,$4)", [step.workflow_run_id, step.id, Date.now() - started, a.decisionId]);
+    await recordEffort(ctx.pool, { runId: step.workflow_run_id, stepId: step.id, method: "foundry-forge", wallMs: Date.now() - started, decisionId: a.decisionId });
   });
 }
