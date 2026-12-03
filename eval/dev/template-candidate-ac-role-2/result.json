@@ -1,0 +1,516 @@
+{
+ "label": "DEVELOPMENT MEASUREMENT of a candidate template; never evidence; nothing adjudicated",
+ "candidate": {
+  "id": "T-AC-ROLE@2-candidate",
+  "basedOn": "T-AC-ROLE@1",
+  "useAs": "measurement",
+  "argumentPolicy": "address=caller; uintN,intN=1; bool=true; bytesN=0x01 repeated; else abstain"
+ },
+ "repository": "crytic/not-so-smart-contracts",
+ "commit": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+ "frozen_preregistration_digest": "acaf8116451348069f008971974f1d73b80f411584fbe4e1d0cb25e6429dbe97",
+ "rules": {
+  "path": "eval/dev/template-candidate-ac-role-2/RULES.md",
+  "sha256": "fa48b7edd089183f7c0edb836404b3deb8743682b8d309bb819aa3ed7e5af4d3"
+ },
+ "inputs": [
+  {
+   "path": "docs/research-runs/local-real-run-3/investigations.json",
+   "sha256": "3cb34b51b87e453659304cd646f9d43d38015229e18f4b70609b183fd7cf1b1f"
+  },
+  {
+   "path": "docs/research-runs/local-real-run-3/reproduction.json",
+   "sha256": "94b5ffb2e34928e00be654d6081da1c56b915177cdf7cd00909c1636339942ce"
+  }
+ ],
+ "summary": {
+  "anchors": 16,
+  "frozen_attempts": 17,
+  "anchors_frozen_abstained_for_parameters": 4,
+  "of_those_now_measured": 0,
+  "candidate_measured": 0,
+  "candidate_would_be": {
+   "supports": 0,
+   "weakens": 0,
+   "inconclusive": 0
+  },
+  "candidate_abstentions": [
+   {
+    "code": "unsupported_parameter",
+    "n": 5
+   },
+   {
+    "code": "unsupported_by_model",
+    "n": 3
+   },
+   {
+    "code": "not_applicable",
+    "n": 4
+   },
+   {
+    "code": "input_invalid",
+    "n": 3
+   },
+   {
+    "code": "old_solidity_not_compiled",
+    "n": 1
+   }
+  ]
+ },
+ "rows": [
+  {
+   "anchor": {
+    "file": "honeypots/GiftBox/GiftBox.sol",
+    "contract": "NEW_YEARS_GIFT",
+    "function": "GetGift"
+   },
+   "frozen": [
+    {
+     "hypothesis_id": "d60370cc-7405-401b-804d-5a31acf69770",
+     "outcome": "inconclusive",
+     "code": "unsupported_by_model",
+     "reason": "the anchor takes parameters (T-AC-ROLE@1 calls no-input anchors only)"
+    }
+   ],
+   "candidate": {
+    "status": "abstained",
+    "abstention": {
+     "code": "unsupported_parameter",
+     "reason": "parameter type bytes is outside the candidate's argument policy"
+    },
+    "would_be": null,
+    "anchor_signature": null,
+    "arguments": null,
+    "test_sha256": null,
+    "tools_verified": null,
+    "raw_output_sha256": []
+   }
+  },
+  {
+   "anchor": {
+    "file": "honeypots/GiftBox/GiftBox.sol",
+    "contract": "NEW_YEARS_GIFT",
+    "function": "SetPass"
+   },
+   "frozen": [
+    {
+     "hypothesis_id": "9e2cd353-5235-4ec2-9a00-acc884529fb2",
+     "outcome": "inconclusive",
+     "code": "unsupported_by_model",
+     "reason": "the anchor takes parameters (T-AC-ROLE@1 calls no-input anchors only)"
+    }
+   ],
+   "candidate": {
+    "status": "abstained",
+    "abstention": {
+     "code": "unsupported_by_model",
+     "reason": "no role getter (a view with no inputs returning address) to read"
+    },
+    "would_be": null,
+    "anchor_signature": null,
+    "arguments": null,
+    "test_sha256": null,
+    "tools_verified": null,
+    "raw_output_sha256": []
+   }
+  },
+  {
+   "anchor": {
+    "file": "honeypots/KOTH/KOTH.sol",
+    "contract": "CEOThrone",
+    "function": "Stake"
+   },
+   "frozen": [
+    {
+     "hypothesis_id": "b1c01a97-b027-4b91-af25-4be5d9b9f562",
+     "outcome": "weakens",
+     "code": "consequence_not_demonstrated",
+     "reason": ""
+    }
+   ],
+   "candidate": {
+    "status": "abstained",
+    "abstention": {
+     "code": "not_applicable",
+     "reason": "the anchor has no inputs: the frozen T-AC-ROLE@1 applies and the candidate adds nothing"
+    },
+    "would_be": null,
+    "anchor_signature": null,
+    "arguments": null,
+    "test_sha256": null,
+    "tools_verified": null,
+    "raw_output_sha256": []
+   }
+  },
+  {
+   "anchor": {
+    "file": "honeypots/VarLoop/VarLoop.sol",
+    "contract": "Test1",
+    "function": "Test"
+   },
+   "frozen": [
+    {
+     "hypothesis_id": "666e8531-3516-4089-bdfc-bca753e46e9b",
+     "outcome": "inconclusive",
+     "code": "unsupported_by_model",
+     "reason": "no role getter (a view with no inputs returning address) to read"
+    }
+   ],
+   "candidate": {
+    "status": "abstained",
+    "abstention": {
+     "code": "not_applicable",
+     "reason": "the anchor has no inputs: the frozen T-AC-ROLE@1 applies and the candidate adds nothing"
+    },
+    "would_be": null,
+    "anchor_signature": null,
+    "arguments": null,
+    "test_sha256": null,
+    "tools_verified": null,
+    "raw_output_sha256": []
+   }
+  },
+  {
+   "anchor": {
+    "file": "race_condition/RaceCondition.sol",
+    "contract": "RaceCondition",
+    "function": "buy"
+   },
+   "frozen": [
+    {
+     "hypothesis_id": "e4ce0eb3-0cdc-499c-9ef3-1e4cb9d12280",
+     "outcome": "inconclusive",
+     "code": "unsupported_by_model",
+     "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup"
+    }
+   ],
+   "candidate": {
+    "status": "abstained",
+    "abstention": {
+     "code": "unsupported_by_model",
+     "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup"
+    },
+    "would_be": null,
+    "anchor_signature": null,
+    "arguments": null,
+    "test_sha256": null,
+    "tools_verified": null,
+    "raw_output_sha256": []
+   }
+  },
+  {
+   "anchor": {
+    "file": "reentrancy/SpankChain_source_code/SpankChain_Payment.sol",
+    "contract": "LedgerChannel",
+    "function": "byzantineCloseChannel"
+   },
+   "frozen": [
+    {
+     "hypothesis_id": "994b3a57-01f8-4732-b94a-4f8045aaa750",
+     "outcome": "inconclusive",
+     "code": "input_invalid",
+     "reason": "the artefact has no creation bytecode (abstract contract, or a library or link reference)"
+    }
+   ],
+   "candidate": {
+    "status": "abstained",
+    "abstention": {
+     "code": "input_invalid",
+     "reason": "the artefact has no creation bytecode (abstract contract, or a library or link reference)"
+    },
+    "would_be": null,
+    "anchor_signature": null,
+    "arguments": null,
+    "test_sha256": null,
+    "tools_verified": null,
+    "raw_output_sha256": []
+   }
+  },
+  {
+   "anchor": {
+    "file": "reentrancy/SpankChain_source_code/SpankChain_Payment.sol",
+    "contract": "LedgerChannel",
+    "function": "closeVirtualChannel"
+   },
+   "frozen": [
+    {
+     "hypothesis_id": "734114f6-d445-4ccf-8d62-7deb3b12b693",
+     "outcome": "inconclusive",
+     "code": "input_invalid",
+     "reason": "the artefact has no creation bytecode (abstract contract, or a library or link reference)"
+    }
+   ],
+   "candidate": {
+    "status": "abstained",
+    "abstention": {
+     "code": "input_invalid",
+     "reason": "the artefact has no creation bytecode (abstract contract, or a library or link reference)"
+    },
+    "would_be": null,
+    "anchor_signature": null,
+    "arguments": null,
+    "test_sha256": null,
+    "tools_verified": null,
+    "raw_output_sha256": []
+   }
+  },
+  {
+   "anchor": {
+    "file": "reentrancy/SpankChain_source_code/SpankChain_Payment.sol",
+    "contract": "LedgerChannel",
+    "function": "consensusCloseChannel"
+   },
+   "frozen": [
+    {
+     "hypothesis_id": "110a5930-72df-46b6-a13d-3e208140292d",
+     "outcome": "inconclusive",
+     "code": "input_invalid",
+     "reason": "the artefact has no creation bytecode (abstract contract, or a library or link reference)"
+    },
+    {
+     "hypothesis_id": "238a400c-5168-41e8-8333-1c7d78307421",
+     "outcome": "inconclusive",
+     "code": "input_invalid",
+     "reason": "the artefact has no creation bytecode (abstract contract, or a library or link reference)"
+    }
+   ],
+   "candidate": {
+    "status": "abstained",
+    "abstention": {
+     "code": "unsupported_parameter",
+     "reason": "parameter type uint256[4] is outside the candidate's argument policy"
+    },
+    "would_be": null,
+    "anchor_signature": null,
+    "arguments": null,
+    "test_sha256": null,
+    "tools_verified": null,
+    "raw_output_sha256": []
+   }
+  },
+  {
+   "anchor": {
+    "file": "reentrancy/SpankChain_source_code/SpankChain_Payment.sol",
+    "contract": "LedgerChannel",
+    "function": "createChannel"
+   },
+   "frozen": [
+    {
+     "hypothesis_id": "b8c7a819-da70-46f3-9a7b-f304b6d287e9",
+     "outcome": "inconclusive",
+     "code": "input_invalid",
+     "reason": "the artefact has no creation bytecode (abstract contract, or a library or link reference)"
+    }
+   ],
+   "candidate": {
+    "status": "abstained",
+    "abstention": {
+     "code": "unsupported_parameter",
+     "reason": "parameter type uint256[2] is outside the candidate's argument policy"
+    },
+    "would_be": null,
+    "anchor_signature": null,
+    "arguments": null,
+    "test_sha256": null,
+    "tools_verified": null,
+    "raw_output_sha256": []
+   }
+  },
+  {
+   "anchor": {
+    "file": "reentrancy/SpankChain_source_code/SpankChain_Payment.sol",
+    "contract": "LedgerChannel",
+    "function": "deposit"
+   },
+   "frozen": [
+    {
+     "hypothesis_id": "86b7ae60-57ea-4125-b993-9618ecb0d24f",
+     "outcome": "inconclusive",
+     "code": "input_invalid",
+     "reason": "the artefact has no creation bytecode (abstract contract, or a library or link reference)"
+    }
+   ],
+   "candidate": {
+    "status": "abstained",
+    "abstention": {
+     "code": "input_invalid",
+     "reason": "the artefact has no creation bytecode (abstract contract, or a library or link reference)"
+    },
+    "would_be": null,
+    "anchor_signature": null,
+    "arguments": null,
+    "test_sha256": null,
+    "tools_verified": null,
+    "raw_output_sha256": []
+   }
+  },
+  {
+   "anchor": {
+    "file": "reentrancy/SpankChain_source_code/SpankChain_Payment.sol",
+    "contract": "LedgerChannel",
+    "function": "settleVC"
+   },
+   "frozen": [
+    {
+     "hypothesis_id": "40df058a-9082-4b97-96cc-bfbd2c5da2a6",
+     "outcome": "inconclusive",
+     "code": "input_invalid",
+     "reason": "the artefact has no creation bytecode (abstract contract, or a library or link reference)"
+    }
+   ],
+   "candidate": {
+    "status": "abstained",
+    "abstention": {
+     "code": "unsupported_parameter",
+     "reason": "parameter type uint256[4] is outside the candidate's argument policy"
+    },
+    "would_be": null,
+    "anchor_signature": null,
+    "arguments": null,
+    "test_sha256": null,
+    "tools_verified": null,
+    "raw_output_sha256": []
+   }
+  },
+  {
+   "anchor": {
+    "file": "reentrancy/SpankChain_source_code/SpankChain_Payment.sol",
+    "contract": "LedgerChannel",
+    "function": "updateLCstate"
+   },
+   "frozen": [
+    {
+     "hypothesis_id": "25c50080-2f8f-42ff-8065-ffadabd1ba01",
+     "outcome": "inconclusive",
+     "code": "input_invalid",
+     "reason": "the artefact has no creation bytecode (abstract contract, or a library or link reference)"
+    }
+   ],
+   "candidate": {
+    "status": "abstained",
+    "abstention": {
+     "code": "unsupported_parameter",
+     "reason": "parameter type uint256[6] is outside the candidate's argument policy"
+    },
+    "would_be": null,
+    "anchor_signature": null,
+    "arguments": null,
+    "test_sha256": null,
+    "tools_verified": null,
+    "raw_output_sha256": []
+   }
+  },
+  {
+   "anchor": {
+    "file": "unprotected_function/Unprotected.sol",
+    "contract": "Unprotected",
+    "function": "changeOwner"
+   },
+   "frozen": [
+    {
+     "hypothesis_id": "7dc208b7-12cb-46fa-8f1a-9cdc668eccaf",
+     "outcome": "inconclusive",
+     "code": "unsupported_by_model",
+     "reason": "the anchor takes parameters (T-AC-ROLE@1 calls no-input anchors only)"
+    }
+   ],
+   "candidate": {
+    "status": "abstained",
+    "abstention": {
+     "code": "unsupported_by_model",
+     "reason": "no role getter (a view with no inputs returning address) to read"
+    },
+    "would_be": null,
+    "anchor_signature": null,
+    "arguments": null,
+    "test_sha256": null,
+    "tools_verified": null,
+    "raw_output_sha256": []
+   }
+  },
+  {
+   "anchor": {
+    "file": "unprotected_function/WalletLibrary_source_code/WalletLibrary.sol",
+    "contract": "WalletLibrary",
+    "function": "confirm"
+   },
+   "frozen": [
+    {
+     "hypothesis_id": "c1e1b9e3-002d-4518-ba88-da100576ef58",
+     "outcome": "inconclusive",
+     "code": "old_solidity_not_compiled",
+     "reason": "no pinned solc the pragma allows compiled unprotected_function/WalletLibrary_source_code/WalletLibrary.sol"
+    }
+   ],
+   "candidate": {
+    "status": "abstained",
+    "abstention": {
+     "code": "old_solidity_not_compiled",
+     "reason": "no pinned solc the pragma allows compiled unprotected_function/WalletLibrary_source_code/WalletLibrary.sol"
+    },
+    "would_be": null,
+    "anchor_signature": null,
+    "arguments": null,
+    "test_sha256": null,
+    "tools_verified": null,
+    "raw_output_sha256": []
+   }
+  },
+  {
+   "anchor": {
+    "file": "wrong_constructor_name/incorrect_constructor.sol",
+    "contract": "Missing",
+    "function": "IamMissing"
+   },
+   "frozen": [
+    {
+     "hypothesis_id": "5bf48ff7-15f1-489d-8652-ffc8c7559230",
+     "outcome": "inconclusive",
+     "code": "unsupported_by_model",
+     "reason": "no role getter (a view with no inputs returning address) to read"
+    }
+   ],
+   "candidate": {
+    "status": "abstained",
+    "abstention": {
+     "code": "not_applicable",
+     "reason": "the anchor has no inputs: the frozen T-AC-ROLE@1 applies and the candidate adds nothing"
+    },
+    "would_be": null,
+    "anchor_signature": null,
+    "arguments": null,
+    "test_sha256": null,
+    "tools_verified": null,
+    "raw_output_sha256": []
+   }
+  },
+  {
+   "anchor": {
+    "file": "wrong_constructor_name/Rubixi_source_code/Rubixi.sol",
+    "contract": "Rubixi",
+    "function": "DynamicPyramid"
+   },
+   "frozen": [
+    {
+     "hypothesis_id": "7dbe31cb-3428-469a-b3ca-5c029c8313cd",
+     "outcome": "inconclusive",
+     "code": "unsupported_by_model",
+     "reason": "no role getter (a view with no inputs returning address) to read"
+    }
+   ],
+   "candidate": {
+    "status": "abstained",
+    "abstention": {
+     "code": "not_applicable",
+     "reason": "the anchor has no inputs: the frozen T-AC-ROLE@1 applies and the candidate adds nothing"
+    },
+    "would_be": null,
+    "anchor_signature": null,
+    "arguments": null,
+    "test_sha256": null,
+    "tools_verified": null,
+    "raw_output_sha256": []
+   }
+  }
+ ]
+}

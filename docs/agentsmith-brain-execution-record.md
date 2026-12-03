@@ -18,15 +18,18 @@ BUILT / CONNECTED / VERIFIED (tests) / MERGED / DEPLOYED / OPERATIONAL (seen wor
 | Decision ledger (observed, believed, predicted, options, expectations before; result, cost, graded prediction, adjudicated outcome after) | BUILT as a draft, VERIFIED on throwaway databases | `db/drafts/b2-decision-ledger`, `apps/api/src/brain/ledger.ts`, `decision-ledger.integration.test.ts` (8 tests incl. adversarial) | production migration (owner gate); until then production records nothing in it |
 | Reproduction decision rule `brain-reproduction-rule/1` (selects leads with an evidence template that challenge did not refute; skips the rest with reasons; predicts, then is graded) | VERIFIED locally | `engine/reproduction/decide.ts` | local only: no runner in production |
 | Per-engine development baseline 1 (structural, Slither, validators, Foundry templates on stored real-code records) | VERIFIED as development evidence only | `eval/dev/engine-baseline-nssc-1` (rules at `c892717` before the result at `c77db88`); re-scoring check in tests | not held out, tuned, eight items, no adjudication: no reliability claim. Independent measurement is heldout5 (owner decisions O1 to O8) |
-| Engine profiles (declared / measured / development / production kept apart; per engine and class; reliability only under SUFF-1) | BUILT, VERIFIED locally | `apps/api/src/brain/engines.ts`, `engines.test.ts`, truth-loop integration test | every engine-and-class cell reads NOT MEASURED: production holds no adjudicated outcome |
+| Engine profiles (declared / measured / development / production kept apart; per engine and class; reliability only under SUFF-1) | DEPLOYED (PR #65, `a3bcdaf`) | `apps/api/src/brain/engines.ts`, `engines.test.ts`, truth-loop integration test | every engine-and-class cell reads NOT MEASURED: production holds no adjudicated outcome |
 | Engine routing rule `brain-engine-router/1` (fixed rules R1 to R6; cannot add a stage outside the approval; every skip has a rule and reason; written to the ledger by the autopilot) | BUILT, VERIFIED locally | same files; `decision-ledger.integration.test.ts` | whether its choices beat running everything is NOT MEASURED; in production it selects what already ran (structural, challenge) because no other engine is installed there |
 | Cross-engine comparison (same function flagged by engines of different or the same analysis family) | BUILT, VERIFIED locally | `crossEngine` in `brain/engines.ts` | production has one producer, so it can only report single-engine leads |
 | Learning | none | Brain reports `improvements_measured: 0` | outcome labels, a baseline, a promotion record |
 
 ## Owner gates open
 
+0. This session is served by Fable 5.2 although the mandate names Opus 5.5: only the owner can switch the session's model.
 1. Apply the b1 draft (full verdicts, experience records) and the b2 draft (decision ledger) as numbered production migrations.
 2. An isolated reproduction runner (new infrastructure) and its tools image.
+2a. Held-out evaluation decisions O1 to O8 (`eval/heldout5/PREREGISTRATION-PROPOSED.md`): without them no engine reliability figure can exist.
+2b. A reproduction oracle for access-control that needs no ABI-readable role (oracle proposal OD-1): the measured limit of template reproduction on old contracts.
 3. Cap rerun: the daily cap frees about 04:27 UTC on 2026-12-04; the autopilot refuses the already-analysed commit, so a rerun needs
    a new Cap commit or a one-off targeted approval.
 
@@ -39,6 +42,16 @@ BUILT / CONNECTED / VERIFIED (tests) / MERGED / DEPLOYED / OPERATIONAL (seen wor
 
 ## Log
 
+- 2026-12-03: first Brain-directed engine improvement attempt, from the baseline's weakest link. Candidate template T-AC-ROLE@2
+  (parameterised anchors; new files only, the three preregistered files untouched; measurement only) passed twin qualification on
+  real forge, then was compared once under rules and a prediction committed first. **The prediction failed: 0 of 4 abstentions
+  became measurements.** Cause: the frozen author names only the first failing condition; behind "takes parameters" sat "no role
+  getter" (including documented bug K5). The binding limit is the oracle's need for an ABI-readable role, which is an owner decision
+  (oracle proposal OD-1). The candidate is kept, not promoted and not iterated on that repository. `eval/dev/template-candidate-ac-role-2`.
+
+- 2026-12-03: PR #65 merged (`a3bcdaf`), full verify PASS (6 checks), image `sha256:72736e4e…c7aee7` smoke 41/41, deployed to the API and
+  autopilot machines, verified live. Engine profiles, router 1 and cross-engine comparison are DEPLOYED; with real data they are
+  unverified by me (no operator token): the owner's check of the Brain tab's new section is the remaining step to OPERATIONAL.
 - 2026-12-03: owner's master intelligence mandate received (Brain-led engine calibration as a central pillar). First increment:
   development baseline 1 scored once under rules committed first. Observations (development evidence, not capability): the
   structural analyzer flagged 7 of 8 documented bugs (tuned); Slither 3 of 8 and none the structural analyzer lacked; both missed
