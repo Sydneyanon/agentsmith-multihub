@@ -1,6 +1,6 @@
 # Proposal: the Brain improves all five engines, and requests new ones when the evidence justifies it
 
-**Status: REVISION 4, for the owner's final check before coding (2026-12-03). Nothing here is built.** Revision 1 (`55f2ae7`) was
+**Status: REVISION 5 (2026-12-03). Approved for development by the owner once the capability distinction (§3.4) was recorded. Nothing is built yet.** Revision 1 (`55f2ae7`) was
 reviewed by the owner, who supported the design and asked for the changes below. The owner's decisions are recorded in §0.
 
 ## 0. Owner's decisions (2026-12-03) and what this revision changed
@@ -41,6 +41,15 @@ reviewed by the owner, who supported the design and asked for the changes below.
    `not_enabled_yet`) is never counted as running. The offline measurement plan for Foundry and APEX is spelt out (§8).
 3. **The group split is specified completely.** There is one deterministic, balanced split for all classes per epoch, with a repair
    step and a per-class usability check before any request (§7.1). Revision 3's "first class" rule is withdrawn.
+
+**Owner's decisions on revision 3 (2026-12-03), recorded in revision 5:**
+- The four decisions are accepted: the false-alarm minimum, the project thresholds, the sealed folder (an auditable restriction), and
+  cheap diagnostics.
+- **Diagnostics run in the same cycle, before the build decision is finalised.** The one-heavy-build-at-a-time rule stays; there are
+  no competing engine builds (§3.2).
+- **The capability distinction is recorded (§3.4):** the Brain first proposes improvements using the catalogue. Designing new technical
+  approaches is a future capability, tested against independent evidence and retained only on approval.
+- **Approval:** this proposal is approved for development once that distinction is recorded.
 
 **Scope of the approval:** development and measurement work only. It does **not** approve production deployment, production
 migrations, promotion of any engine, or running LOOP-3.
@@ -219,9 +228,16 @@ counts as a finding about the engine beyond its measured counts.
 Ties go by the fixed class order.
 
 **Build-first decision (fixed):**
-- The top-ranked proposal that is testable now is chosen.
-- If its explanation is SUSPECTED, the first step is the **diagnostic test**, which is cheap and confirms or rules out the cause. The
-  build follows only if the diagnosis confirms it.
+- **Cheap diagnostics first, in the same cycle (owner, 2026-12-03).**
+  - Every diagnostic test for the top-ranked weaknesses runs in the cycle **before** the build decision is finalised. Examples:
+    counting raw detections, or reading abstention codes.
+  - Diagnostics read and count; they change no engine.
+  - A refuted explanation removes that hypothesis from the build decision.
+- **Then the decision.** The top-ranked hypothesis that is testable now and not refuted is chosen.
+- **One heavy build at a time.**
+  - While a candidate is being built or awaits grading, no other build starts, for any engine. The agenda still ranks, diagnoses and
+    writes hypotheses.
+  - The next build decision waits until the current candidate is graded (pass or fail) or withdrawn. No competing engine builds.
 - If nothing is testable, the decision is "gather data", naming the data needed.
 
 **What the decision record will credit to the Brain:**
@@ -284,7 +300,7 @@ source of the idea.
 - This is the Brain finding the pattern in its own data. The **list of features** is human-written and versioned, which is the honest
   limit of G1.
 
-**G2. Model-assisted design (optional; needs the owner's decision, see the questions at the end).**
+**G2. Model-assisted design (level 3, future capability (§3.4); not built until the owner decides).**
 - A separate session, never the builder, receives only the evidence bundle for one weakness. The bundle holds:
   - development items;
   - engine outputs;
@@ -345,6 +361,26 @@ Counts are from `library/records/map.json` (labelled development data plus synth
 **Build first, under these rules as written:** rank 1 (the Structural arithmetic rule), provided its smartbugs files fall in at least
 2 groups. Rank 2's diagnostic is cheaper and could run alongside it (open question 4 below). The actual choice is made by the Brain's
 code at stage 3, not by this illustration.
+
+### 3.4 What the Brain can do now, and what is future capability (owner, 2026-12-03)
+
+Recorded so that it is not overlooked or overstated. In this proposal the Brain **chooses and explains** improvements. It does **not
+yet independently invent new detection methods.**
+
+| level | the Brain… | where the technical approach comes from | status |
+|---|---|---|---|
+| **1. Select** | picks the weakness, explains it from evidence, picks the kind of improvement, sets the test | the human-written catalogue (§3.1); **Claude designs the detailed solution** | this proposal, first |
+| **2. Derive** | finds the pattern behind the misses in its own data and states a falsifiable mechanism with predictions (G1, G3) | still bounded by a human-written feature list and by what engines report; **Claude still designs the detailed solution** | this proposal, after level 1 works |
+| **3. Design** | develops a **new technical approach** when the existing options are not sufficient, explains why it should work, and specifies how to test it | the Brain's own reasoning over the evidence (G2 is the first step towards this) | **future capability**: to be developed, and approved by the owner before use |
+
+**At every level, the same rules hold:**
+- every approach is tested against independent evidence: unseen grading groups, safe examples and the engine's existing tests (§6);
+- a failure is recorded, and the candidate is rejected;
+- a pass makes it a **qualified candidate**, retained as a new engine version **only** through the owner's approval gates;
+- nothing changes a production engine automatically.
+
+The decision record (§5) shows, per candidate, which level produced its approach. A level-1 or level-2 approach is never described as
+invented by the Brain.
 
 ## 4. When a new specialist engine is justified
 
@@ -662,18 +698,9 @@ its request. Nothing in these stages deploys to production, runs a production mi
   with open questions O-1 to O-4.
 - **Knowledge Library:** 0 real pairs.
 
-## For the owner's final check
+## Open items (not blocking development)
 
-Decided: the six questions of revision 1, and the false-alarm minimum, the group thresholds and the sealed folder (as an auditable
-restriction) from revision 2 (§0). Three choices remain before coding:
-
-1. **Generator G2 (§3.3).** Should a separate session, under a fixed, committed prompt and given only development evidence, write
-   improvement hypotheses?
-   - **For:** it is the only generator that can propose a mechanism nobody listed.
-   - **Against:** it is a model's reasoning, not a rule. It is labelled `Brain (model, fixed protocol)`.
-   - **Approve, decline, or defer** until G1 and G3 have a track record? If approved: does a G2 hypothesis count towards the Brain's
-     share in the decision record?
-2. **Proper isolation (§6.1).** Will you create a separate private grading repository and a grading-only cloud environment? I can
-   prepare the steps. Until then every grade says "auditable restriction, not isolated".
-3. **Cheap diagnostics (§3.2).** May a diagnostic test (e.g. counting raw Slither detections) run in the same cycle as the top-ranked
-   build, or strictly one at a time?
+1. **Generator G2 (§3.3).** It belongs to level 3 (§3.4), a future capability. It is **not built** in this programme until the owner
+   decides it should start, and whether its hypotheses count towards the Brain's share.
+2. **Proper isolation (§6.1).** A separate grading repository and grading-only environment would need the owner's action. Until then,
+   every grade says "auditable restriction, not isolated".
