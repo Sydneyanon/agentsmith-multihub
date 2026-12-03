@@ -2,7 +2,7 @@
  "schema": "agentsmith-dev-pool/1",
  "rules": "eval/dev-pool/POOL.md",
  "selection_code": {
-  "version": "dev-pool-selection/1",
+  "version": "dev-pool-selection/2",
   "checks": "apps/api/src/brain/forge/selection.ts",
   "driver": "scripts/dev-pool-select.ts"
  },
@@ -271,8 +271,8 @@
    "checks": [
     {
      "id": "S1",
-     "pass": false,
-     "reason": "named in 3 file(s) of this repository: deploy/tools/tools.lock.json, docs/agentsmith-brain-execution-record.md, docs/proposals/tools-compilers-1.md"
+     "pass": true,
+     "reason": "not in exposure.json or used.json; \"sherlock-audit/2026-07-tare\" and \"2026-07-tare\" appear in no file outside the sealed folders other than the administrative records below; exempt under amendment S1-1 (named only, no candidate code): deploy/tools/tools.lock.json sha256 8a11093329f64b4bf87bdc56557a75f8427428d307735f91c86e5727eec99c3a, docs/agentsmith-brain-execution-record.md sha256 0732d228807a9c954dba7da13a193e0bc1c3e07b0ddf7f2fb3c471f40b1e3ebc, docs/proposals/tools-compilers-1.md sha256 592e873fafa27af2b165cf87fae36d7483f814d818ceb129be57b8f5788d328a"
     },
     {
      "id": "S2",
@@ -302,7 +302,7 @@
     {
      "id": "S7",
      "pass": false,
-     "reason": "not run: an earlier check failed (S7 runs tools only on a candidate that passed S1 to S6)"
+     "reason": "Slither: 5 of 32 in-scope file(s) did not compile: contracts/Loans.sol: compile_failed (solc 0.8.33) Error: Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n   --> contracts/Loans; contracts/SmartAccountFactory.sol: compile_failed (solc 0.8.33) Error: Source \"lib/safe-smart-account/src/proxies/SafeProxy.sol\" not found: File not found. Searched the following locations: \"\".\n --> contracts/SmartAccountFactory.sol:7:1:\n  |\n7 | import {SafeProxy}; contracts/TrustedCalls.sol: compile_failed (solc 0.8.33) Error: Source \"lib/safe-smart-account/src/common/Enum.sol\" not found: File not found. Searched the following locations: \"\".\n --> contracts/TrustedCalls.sol:4:1:\n  |\n4 | import {Enum} from \"safe-smart-"
     }
    ],
    "selected": false
