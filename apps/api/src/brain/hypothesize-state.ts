@@ -10,10 +10,18 @@
  * The scope rules below were fixed before any measurement. A change to them is a new rule version.
  */
 import type { SharedProtocolModel } from "../analysis/solidity/shared-model.js";
-import type { ConditionKind, StateCondition, StateConditionsDoc, StateWrite } from "../analysis/solidity/state-conditions.js";
+import { STATE_CONDITIONS_BUILDER_2, type ConditionKind, type StateCondition, type StateConditionsDoc, type StateWrite } from "../analysis/solidity/state-conditions.js";
 import type { BrainHypothesis } from "./hypothesize.js";
 
 export const STATE_RULES_VERSION = "brain-hypotheses-state/1";
+/**
+ * Version 2 (lessons L1, L2; fixed on synthetic fixtures, never tuned on a measured repository). Reads builder state-conditions/2
+ * only. Differences from version 1, and nothing else:
+ *   - a writer whose caller check is UNKNOWN (its body runs under a gate through a call the model does not resolve) is not an
+ *     open writer: no question, counted as missing information;
+ *   - ledger and aggregate roles are looked up in the contract that declares the variable, not the inheriting one.
+ */
+export const STATE_RULES_VERSION_2 = "brain-hypotheses-state/2";
 export const STATE_HYPOTHESIS_RULES = [{
   id: "H2-open-writer-changes-condition",
   question: "Can anyone change a state condition another function depends on, and so allow or stop it?",
@@ -50,11 +58,13 @@ const IMPACT: Record<string, string> = {
 };
 
 /** Pure: the same two documents always give the same hypotheses, in the same order. */
-export function generateStateHypotheses(model: SharedProtocolModel, x: StateConditionsDoc, modelSha256: string): GeneratedStateHypotheses {
+export function generateStateHypotheses(model: SharedProtocolModel, x: StateConditionsDoc, modelSha256: string, options: { version?: 1 | 2 } = {}): GeneratedStateHypotheses {
+  const v2 = options.version === 2; const VERSION = v2 ? STATE_RULES_VERSION_2 : STATE_RULES_VERSION;
   const rule = STATE_HYPOTHESIS_RULES[0]; const out: StateHypothesis[] = []; const not: string[] = [];
   const s = x.sections.state_conditions;
   const considered = { conditions: s.conditions.length, in_scope: 0, missing_information: 0, pairs: 0 };
-  if (x.extends.sha256 !== modelSha256) return { version: STATE_RULES_VERSION, hypotheses: [], considered, not_generated: ["the state conditions extend another schema 1 model than the one read: nothing is asked"] };
+  if (v2 && x.builder !== STATE_CONDITIONS_BUILDER_2) return { version: VERSION, hypotheses: [], considered, not_generated: [`${VERSION} reads builder ${STATE_CONDITIONS_BUILDER_2} only; these conditions were built by ${x.builder}: nothing is asked`] };
+  if (x.extends.sha256 !== modelSha256) return { version: VERSION, hypotheses: [], considered, not_generated: ["the state conditions extend another schema 1 model than the one read: nothing is asked"] };
   const roleOf = new Map<string, string[]>();
   if (model.sections.state.status === "computed") for (const v of model.sections.state.variables) roleOf.set(`${v.component}.${v.variable}`, v.roles);
   const accounting = (component: string, v: string) => (roleOf.get(`${component}.${v}`) ?? []).some((r) => /^(ledger|aggregate)\b/.test(r));
@@ -68,8 +78,13 @@ export function generateStateHypotheses(model: SharedProtocolModel, x: StateCond
     considered.in_scope++;
     for (const v of c.reads.value) {
       if (v.startsWith("<")) { not.push(`${c.function}: ${v} is a stand-in for storage a modifier keeps; its writers are not modelled`); continue; }
-      if (accounting(c.component, v)) continue;
+      if (accounting(v2 ? c.reads_declared_in?.value[v] ?? c.component : c.component, v)) continue;
       for (const w of s.writes.filter((x) => x.component === c.component && x.variable === v)) {
+        if (v2 && w.entry_point && w.function !== c.function && w.caller_guarded.value === null) {
+          const note = `${c.function} <- ${w.function}: the write to ${v} runs under a gate through a call the model does not resolve (${w.caller_guarded.rule}); whether anyone can make it is not known (missing information)`;
+          if (!not.includes(note)) { not.push(note); considered.missing_information++; }
+          continue;
+        }
         if (w.function === c.function || !w.entry_point || w.caller_guarded.value) continue;
         if (c.keyed_by_caller.value && w.keyed_by_caller.value) { not.push(`${c.function} <- ${w.function}: both touch only the caller's own entry of ${v} (the caller changing its own standing is the normal use)`); continue; }
         const k = `${c.function}\u0000${w.function}\u0000${v}`;
@@ -113,10 +128,10 @@ export function generateStateHypotheses(model: SharedProtocolModel, x: StateCond
         runnable_here: false, why_not: "Runs only in a local disposable environment (a measurement, not an approved oracle); nothing executes in production." },
       expected_cost: "NOT ESTIMATED: no execution of this kind has been timed on this target.", expected_value: "Settles whether the sequence changes the function's availability on this code. NOT ESTIMATED in any unit.",
       confidence: { value: "NOT CALIBRATED", justification: "Rule H2 has never been scored against known answers. Its preconditions are not checked by the model, and a supported result shows a change of availability, not that the change is unintended." },
-      prediction: { statement: `After an unprivileged account calls ${W}, whether ${G} succeeds changes for that account or for another unprivileged account.`, probability: null, basis: `${STATE_RULES_VERSION} ${rule.id}; no calibrated predictor exists` },
+      prediction: { statement: `After an unprivileged account calls ${W}, whether ${G} succeeds changes for that account or for another unprivileged account.`, probability: null, basis: `${VERSION} ${rule.id}; no calibrated predictor exists` },
       engine_leads_on_these_functions: "NOT CHECKED",
       condition: { kind, text: c.text.value, at: c.at, ids: p.conds.map((x) => x.id), writer_conditions: wConds },
     });
   }
-  return { version: STATE_RULES_VERSION, hypotheses: out, considered, not_generated: not };
+  return { version: VERSION, hypotheses: out, considered, not_generated: not };
 }
