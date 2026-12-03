@@ -8,14 +8,18 @@ import type { EngineEvaluation } from "./types.js";
 import { type Word, word } from "./vocab.js";
 import { headline, INTEGRATION, MACHINE_STATE, valueText } from "./view-engines.js";
 import { isAutopilot, ruleText, type Autopilot } from "./view-autopilot.js";
+import { brainHero, type BrainHero } from "./brain-hero.js";
 
 /**
  * AgentSmith Brain: the truth loop as the records show it (GET /v1/brain). Read-only, except the owner's own verdict on a lead.
  *
  *   Lead -> Challenge -> Reproduction -> Adjudication -> Experience -> (back to Lead)
  *
- * Rules of this page: every number is a count of stored rows; a stage with no rows stays dark; a pulse on a connection stands for a
- * record written in the last 24 hours and for nothing else, so a quiet day is a still picture. Operating is not the same as being
+ * Layout: the living brain (brain-hero.ts) on top, then four short sections in plain English (what it's doing now, what it has
+ * found, how it's getting better, what it needs from you), each with the full records behind "Show the records".
+ *
+ * Rules of this page: every number is a count of stored rows; a stage with no rows stays dark; a bright spark stands for a
+ * record written in the last 24 hours and for nothing else, so a quiet day has no sparks. Operating is not the same as being
  * right: each stage shows its status and, separately, whether its quality has been measured. Engine performance is Sentinel's
  * (the same registry, linked here, not copied), and there is no overall score.
  */
@@ -73,7 +77,6 @@ const COUNT_LABEL: Record<string, string> = {
 const OUTCOME_TONE: Record<string, string> = { supports: "green", confirmed: "green", reproduced: "green", survived_challenge: "cyan", succeeded: "green", weakens: "red", contradicts: "red", refuted: "red", rejects: "red", false_positive: "red", failed: "red",
   withdrawn: "grey", unchallenged: "grey", inconclusive: "amber", unresolved: "amber", needs_more_evidence: "amber", queued: "violet", running: "violet" };
 const words = (k: string) => k.replace(/_/g, " ");
-const reducedMotion = (): boolean => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function isBrain(b: unknown): b is Brain {
   return !!b && typeof b === "object" && Array.isArray((b as Brain).stages) && (b as Brain).stages.length === 5 && Array.isArray((b as Brain).flow) && !!(b as Brain).summary;
@@ -81,70 +84,6 @@ export function isBrain(b: unknown): b is Brain {
 
 /** Number of pulses drawn on a connection: one per record of the last 24 hours, at most `cap` (the label still gives the true count). */
 export const pulses = (fired: number, cap = 6): number => Math.max(0, Math.min(cap, Math.floor(fired)));
-
-const CX = 200, CY = 214, R = 134, NODE = 34;
-const pos = (i: number): [number, number] => { const a = ((-90 + 72 * i) * Math.PI) / 180; return [CX + R * Math.cos(a), CY + R * Math.sin(a)]; };
-
-/** The loop: five neurons on a ring. Lit when the stage has records, dark when it has none; motion only for records of the last 24 hours. */
-export function loopDiagram(b: Brain, selected: StageKey | null, animate = !reducedMotion()): SVGElement {
-  const g: Array<SVGElement> = [];
-  b.flow.forEach((f, i) => {
-    const [x1, y1] = pos(i), [x2, y2] = pos((i + 1) % 5); const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
-    const d = `M ${(x1 + ux * (NODE + 4)).toFixed(1)} ${(y1 + uy * (NODE + 4)).toFixed(1)} L ${(x2 - ux * (NODE + 8)).toFixed(1)} ${(y2 - uy * (NODE + 8)).toFixed(1)}`;
-    const n = pulses(f.fired_24h); const state = f.ever > 0 ? (n > 0 ? "firing" : "lit") : "dark";
-    const edge = s("g", { class: `bn-edge bn-${state}${i === 4 ? " bn-feedback" : ""}`, "data-edge": `${f.from}-${f.to}`, "data-pulses": n },
-      s("title", {}, `${f.from} → ${f.to}: ${f.ever} recorded, ${f.fired_24h} in the last ${b.window_hours} hours${f.note ? `. ${f.note}` : ""}`),
-      s("path", { d, class: "bn-axon", "marker-end": `url(#bn-arrow-${state})` }));
-    if (animate) for (let k = 0; k < n; k++) edge.append(s("circle", { r: 3.2, class: "bn-pulse" }, s("animateMotion", { dur: "2.4s", begin: `${(k * 2.4 / n).toFixed(2)}s`, repeatCount: "indefinite", path: d })));
-    g.push(edge);
-  });
-  b.stages.forEach((st, i) => {
-    const [x, y] = pos(i); const dark = DARK.has(st.status); const w = word(STAGE_STATUS, st.status); const fire = pulses(st.fired_24h, 8);
-    const above = i === 0; const ly = above ? y - NODE - 22 : y + NODE + 15;
-    const node = s("a", { class: `bn-node tone-${w.tone} ${dark ? "bn-dark" : fire ? "bn-firing" : "bn-lit"}${selected === st.key ? " is-selected" : ""}`, href: `#/brain/${st.key}`, "data-stage": st.key, "data-fired": st.fired_24h,
-      "aria-label": `${st.title}: ${w.label}, ${st.records} recorded, ${st.fired_24h} in the last ${b.window_hours} hours` },
-      !dark && fire && animate ? s("circle", { cx: x, cy: y, r: NODE, class: "bn-halo" }, s("animate", { attributeName: "r", values: `${NODE};${NODE + 13};${NODE}`, dur: "2.4s", repeatCount: "indefinite" }),
-        s("animate", { attributeName: "opacity", values: ".55;0;.55", dur: "2.4s", repeatCount: "indefinite" })) : null,
-      s("circle", { cx: x, cy: y, r: NODE, class: "bn-soma" }),
-      s("text", { x, y: y - 13, class: "bn-idx" }, String(st.index).padStart(2, "0")),
-      s("text", { x, y: y + 9, class: "bn-num" }, String(st.records)),
-      s("text", { x, y: y + 22, class: "bn-unit" }, st.fired_24h ? `+${st.fired_24h} today` : "recorded"),
-      s("text", { x, y: ly, class: "bn-title" }, st.title.toUpperCase()),
-      s("text", { x, y: ly + 12, class: "bn-status" }, w.label));
-    // dendrites: one spark per record of the last 24 hours (at most 8)
-    for (let k = 0; k < fire; k++) { const a = (k / 8) * 2 * Math.PI - Math.PI / 2; const sx = x + (NODE + 7) * Math.cos(a), sy = y + (NODE + 7) * Math.sin(a);
-      node.append(s("circle", { cx: sx.toFixed(1), cy: sy.toFixed(1), r: 2.2, class: "bn-spark" }, animate ? s("animate", { attributeName: "opacity", values: "1;.15;1", dur: "1.6s", begin: `${(k * 0.2).toFixed(1)}s`, repeatCount: "indefinite" }) : null)); }
-    g.push(node);
-  });
-  const fired = b.stages.reduce((a, st) => a + st.fired_24h, 0);
-  const marker = (state: string) => s("marker", { id: `bn-arrow-${state}`, viewBox: "0 0 8 8", refX: 6, refY: 4, markerWidth: 7, markerHeight: 7, orient: "auto" }, s("path", { d: "M 0 0 L 8 4 L 0 8 z", class: `bn-arrowhead bn-${state}` }));
-  return s("svg", { class: "bn-loop", viewBox: "0 0 400 420", role: "img", "aria-label": `Truth loop: ${fired} records written in the last ${b.window_hours} hours` },
-    s("defs", {}, marker("dark"), marker("lit"), marker("firing")), ...g,
-    s("text", { x: CX, y: CY - 6, class: "bn-centre-num" }, fired ? String(fired) : "QUIET"),
-    s("text", { x: CX, y: CY + 12, class: "bn-centre" }, fired ? `${fired === 1 ? "record" : "records"} · last ${b.window_hours} h` : `nothing recorded · last ${b.window_hours} h`),
-    s("text", { x: CX, y: CY + 26, class: "bn-centre bn-centre-dim" }, b.flow[4]!.ever > 0 ? "feedback recorded" : "no feedback path yet"));
-}
-
-/** What the system knows, suspects, has verified, got wrong and has learned. Zero is a count; "not measured" is said in words. */
-export function fiveAnswers(b: Brain): HTMLElement {
-  const m = b.summary; const cell = (tone: string, label: string, value: string, note: string) => h("div", { class: `bn-ans tone-${tone}` }, h("span", { class: "bn-ans-l" }, label), h("b", {}, value), h("small", {}, note));
-  return h("div", { class: "bn-answers" },
-    cell("cyan", "KNOWS", String(m.knows.targets_analysed), `${plural(m.knows.targets_analysed, "target")} analysed · ${m.knows.contracts} contracts · ${m.knows.functions} functions modelled`),
-    cell("amber", "SUSPECTS", String(m.suspects.open_leads), `open ${m.suspects.open_leads === 1 ? "lead" : "leads"}: ${m.suspects.unchallenged} unchallenged · ${m.suspects.unresolved} unresolved · ${m.suspects.survived_challenge} passed a challenge, unverified`),
-    cell("green", "HAS VERIFIED", String(m.verified.total), `${m.verified.reproduced} reproduced in Foundry · ${m.verified.confirmed_by_a_person} confirmed by a person`),
-    cell("red", "GOT WRONG", String(m.wrong.total), `${m.wrong.refuted_by_a_check} refuted by a check · ${m.wrong.false_positives} false ${m.wrong.false_positives === 1 ? "positive" : "positives"} · ${m.wrong.withdrawn} withdrawn · misses: ${m.wrong.missed_vulnerabilities === null ? "not measured" : m.wrong.missed_vulnerabilities}`),
-    cell("violet", "HAS LEARNED", String(m.learned.improvements_measured), `measured improvements to a model or policy · ${plural(m.learned.stored, "record")} stored (storing is not learning)`));
-}
-
-export function stageCard(st: BrainStage, selected: boolean): HTMLElement {
-  const w = word(STAGE_STATUS, st.status); const top = Object.entries(st.counts).slice(0, 4);
-  return h("a", { class: `bn-card tone-${w.tone}${DARK.has(st.status) ? " bn-dark" : ""}${selected ? " is-selected" : ""}`, href: `#/brain/${st.key}`, "aria-current": selected ? "true" : null },
-    h("div", { class: "bn-card-top" }, h("span", { class: "bn-card-idx" }, `${String(st.index).padStart(2, "0")} · ${st.title.toUpperCase()}`), badge(w)),
-    h("div", { class: "bn-card-sub" }, st.subtitle),
-    h("dl", { class: "bn-dl" }, ...top.flatMap(([k, v]) => [h("dt", {}, COUNT_LABEL[k] ?? words(k)), h("dd", {}, String(v))])),
-    h("p", { class: `bn-quality ${st.quality.measured ? "is-measured" : ""}` }, h("b", {}, st.quality.measured ? "QUALITY · MEASURED " : "QUALITY · NOT MEASURED "), st.quality.text),
-    h("span", { class: "bn-more" }, st.last_at ? `last record ${relativeTime(st.last_at)} · evidence ▸` : "no record yet · details ▸"));
-}
 
 export function stageDetail(st: BrainStage): HTMLElement {
   const w = word(STAGE_STATUS, st.status);
@@ -325,10 +264,10 @@ export function engineProfileCard(p: EngineProfileView): HTMLElement {
   const dev = p.development; const prod = p.production;
   const devLine = !dev ? "No development baseline record."
     : p.role === "produce" ? `${(dev["matched_strict"] as string[]).length} documented bugs flagged · ${(dev["missed"] as string[]).length} missed · ${dev["leads"]} leads, ${dev["leads_on_no_key_item"]} of them never adjudicated · precision NOT MEASURED`
-    : `${dev["attempts"]} attempts: ${dev["supports"]} supported, ${dev["weakens"]} weakened, ${dev["abstained"]} abstained`;
+    : `${dev["attempts"]} attempts: ${dev["supports"]} supported, ${dev["weakens"]} weakened, ${dev["abstained"]} couldn't test`;
   const cell = (c: EngineClassCell): HTMLElement => { const d = c.development;
     const devText = !d ? "no record" : "documented_bugs" in d ? (Number(d["documented_bugs"]) === 0 ? `${d["leads"]} leads · no documented bug of this class` : `${d["flagged"]} of ${d["documented_bugs"]} flagged${(d["missed"] as string[]).length ? ` · missed ${(d["missed"] as string[]).join(", ")}` : ""} · ${d["exposure"]}`)
-      : `${d["attempts"]} attempts · ${d["supports"]} supported · ${d["abstained"]} abstained`;
+      : `${d["attempts"]} attempts · ${d["supports"]} supported · ${d["abstained"]} couldn't test`;
     return h("tr", {}, h("th", {}, words(c.class), c.declared ? null : h("small", {}, " not declared")), h("td", {}, devText),
       h("td", { class: c.adjudicated.n ? "" : "zero" }, c.adjudicated.n ? `${c.adjudicated.confirmed} confirmed · ${c.adjudicated.false_positive} false positive${c.adjudicated.other ? ` · ${c.adjudicated.other} other` : ""}` : "0"),
       h("td", {}, c.reliability === "NOT MEASURED" ? h("span", { class: "bn-nm", title: c.reliability_missing.join("; ") }, "NOT MEASURED") : `${c.reliability.confirmed_of_adjudicated.toFixed(2)} (n = ${c.reliability.n})`,
@@ -340,7 +279,7 @@ export function engineProfileCard(p: EngineProfileView): HTMLElement {
       h("dt", {}, "DECLARED · classes"), h("dd", {}, p.declared.classes.length ? p.declared.classes.map(words).join(", ") : "none declared"),
       h("dt", {}, "AVAILABILITY"), h("dd", {}, p.available_here.reason),
       h("dt", {}, "INDEPENDENCE"), h("dd", {}, p.shares_family_with.length ? `shares its analysis family with ${p.shares_family_with.join(", ")}: agreement with them is not independent` : p.analysis_family ? "no other engine shares its analysis family" : "not recorded"),
-      h("dt", {}, "PRODUCTION · stored here"), h("dd", {}, prod ? `${prod.steps.map((x) => `${x.n} ${words(x.status)}`).join(", ") || "no step recorded"}${prod.median_seconds !== null ? ` · median ${prod.median_seconds} s` : ""} · ${prod.leads} leads · ${prod.evaluations.supports} supports, ${prod.evaluations.weakens} weakens, ${prod.evaluations.abstained} abstained · ${prod.adjudicated} adjudicated` : "not read"),
+      h("dt", {}, "PRODUCTION · stored here"), h("dd", {}, prod ? `${prod.steps.map((x) => `${x.n} ${words(x.status)}`).join(", ") || "no step recorded"}${prod.median_seconds !== null ? ` · median ${prod.median_seconds} s` : ""} · ${prod.leads} leads · ${prod.evaluations.supports} supports, ${prod.evaluations.weakens} weakens, ${prod.evaluations.abstained} couldn't test · ${prod.adjudicated} judged by a person` : "not read"),
       h("dt", {}, "DEVELOPMENT · one public repository"), h("dd", {}, devLine),
       h("dt", {}, "MEASURED · registered"), h("dd", {}, p.measured.length ? `${plural(p.measured.length, "measurement")} under Sentinel` : "NOT MEASURED")),
     p.by_class.length ? h("div", { class: "bn-scroll" }, h("table", { class: "bn-table" },
@@ -456,35 +395,143 @@ export function decisionsList(b: Brain, a: Autopilot | null): HTMLElement {
     h("p", { class: "small muted" }, b.ledger.note));
 }
 
-export function brainBody(b: Brain, selected: StageKey | null, extra: { engines: EngineEvaluation | null; autopilot: Autopilot | null; forge?: Forge | null } = { engines: null, autopilot: null }, animate?: boolean): HTMLElement {
-  const sel = b.stages.find((x) => x.key === selected) ?? null; const fired = b.stages.reduce((a, st) => a + st.fired_24h, 0);
-  const section = (title: string, ...body: Array<Node | null>) => h("section", { class: "bn-section" }, h("h2", {}, title), ...body);
-  return h("div", { class: "bn" },
-    fiveAnswers(b),
-    h("div", { class: "bn-stage" },
-      h("div", { class: "bn-loop-wrap" }, loopDiagram(b, selected, animate),
-        h("p", { class: "bn-legend" }, fired ? `Each moving pulse is a record written in the last ${b.window_hours} hours (${fired} in total; at most 6 are drawn per connection).` : `Nothing was recorded in the last ${b.window_hours} hours, so nothing moves.`,
-          " A dark neuron has no records. Lit is not the same as right: see each stage's quality line.")),
-      h("div", { class: "bn-cards" }, ...b.stages.map((st) => stageCard(st, st.key === selected)))),
-    sel ? stageDetail(sel) : h("p", { class: "bn-hint" }, "Tap a stage to see its actual records."),
-    section("History · are verified findings and their quality improving?", historyTable(b)),
-    section("Last 30 days · day by day", progressTable(b)),
-    section("Where leads come from", sourcesTable(b)),
-    section("Decisions and non-actions", decisionsList(b, extra.autopilot)),
-    section("Engine calibration · what the Brain knows about its engines", engineCalibrationPanel(b.engine_calibration)),
-    section("The Brain's own questions · worked out from the target, not from engine alerts", brainHypothesesPanel(b.brain_hypotheses)),
-    section("The Forge · how the Brain studies its results and builds better engines", forgePanel(extra.forge)),
-    section("Engines and services · from Sentinel", enginesSummary(extra.engines)),
-    section("Learning", h("dl", { class: "bn-dl bn-dl-wide" },
-      h("dt", {}, "STORED · experience records kept"), h("dd", {}, String(b.summary.learned.stored)),
-      h("dt", {}, "STORED · linked to an investigation"), h("dd", {}, "0"),
-      h("dt", {}, "LEARNED · models or policies measurably improved by them"), h("dd", {}, String(b.summary.learned.improvements_measured)),
-      h("dt", {}, "calibration baseline"), h("dd", {}, "none"), h("dt", {}, "learned models in use"), h("dd", {}, "0"), h("dt", {}, "candidate improvements under evaluation"), h("dd", {}, extra.forge ? String(extra.forge.candidates.filter((c) => c.stage !== "promoted" && c.stage !== "rejected").length) : "not available"),
-      h("dt", {}, "Security Knowledge Library"), h("dd", {}, "not built")),
-      h("p", { class: "small muted" }, b.summary.learned.note),
-      h("p", { class: "small muted" }, "No learned attention, routing or stopping policy is in use, and none is added until calibration has a defensible baseline. Nothing on this page submits a report or changes a policy.")));
+const FORGE_PLAIN: Record<string, string> = { building: "being built", built: "built, not tested yet", "qualified-for-real-code-measurement": "passed its practice tests; not yet measured on real code", rejected: "rejected",
+  "measured-on-real-code": "measured on real code", "promotion-requested": "waiting for approval", promoted: "promoted, in use" };
+const CAUSE_PLAIN: Record<string, string> = { "model-defect": "A mistake in how it reads code", "rule-defect": "A mistake in a rule", "data-gap": "Missing information",
+  "blind-spot": "A blind spot", "rule-scope": "A rule that asked too narrowly", "experiment-reach": "Tests it could not run", cost: "Too costly", overlap: "Repeating the engines",
+  "by-design": "Working as designed", tooling: "A tool limitation", process: "A mistake in how the work was done" };
+/** Each lesson in one plain sentence. A lesson without one here falls back to its kind and its recorded action, so a new lesson is never hidden. */
+export const LESSON_PLAIN: Record<string, string> = {
+  L1: "It treated a multi-signature check as \"no check at all\", so it asked about functions that were actually protected.",
+  L2: "It missed rules and balances defined in a parent contract, so it misjudged contracts that inherit them.",
+  L3: "Almost none of its questions could be tested: most real contracts needed linked libraries, constructor values or a fallback call.",
+  L4: "Most of its questions repeated what the existing engines already flagged; only a few were new.",
+  L5: "A test script misread some contract names, so one result was filed under the wrong contract.",
+  L6: "A frozen test script failed the strict code check and could not be fixed without breaking its fingerprint.",
+  L7: "Two updates written on one line were counted as one, so a transfer looked safer than it was.",
+  L8: "A change was merged before its automatic checks were read.",
+  L9: "Old compilers shorten library names, so libraries in the same file looked identical and its tests gave up.",
+  L10: "Some contracts need compiler versions it does not have, so they cannot be tested at all.",
+  L11: "A change was committed before its code check results were read.",
+  L12: "It picked a test repository the project had already studied, made mostly of test code: its choices must be checked against its own records first.",
+};
+/** Each engine the Forge is building, named in plain words; an unknown one falls back to its version string. */
+export const CANDIDATE_PLAIN: Record<string, string> = {
+  "C-H2-STATE-2": "a sharper version of its own question rule (knows multi-signature checks and inherited rules)",
+  "C-X-STATE-SEQUENCE-2": "a test runner that can handle linked libraries, constructor values, fallback calls and byte arguments",
+};
+export const lessonPlain = (l: { id: string; cause: string; action: string }): string => LESSON_PLAIN[l.id] ?? `${CAUSE_PLAIN[l.cause] ?? words(l.cause)}: ${l.action}`;
+const upper = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
+const stageOf = (b: Brain, k: StageKey): BrainStage => b.stages.find((x) => x.key === k)!;
+export const STAGE_PLAIN: Record<StageKey, string> = { lead: "Leads raised", challenge: "Automatic checks", reproduction: "Re-run as a test", adjudication: "A person's verdict", experience: "Lessons kept" };
+
+/** A section of the page: a few plain lines, then the full records behind "Show the records". */
+function brainSection(id: string, title: string, lines: Array<Node | null>, ...records: Array<Node | null>): HTMLElement {
+  return h("section", { class: "bn-section", id: `bn-${id}`, "data-section": id }, h("h2", {}, title), ...lines,
+    records.length ? h("details", { class: "bn-records" }, h("summary", {}, "Show the records"), h("div", { class: "bn-records-body" }, ...records)) : null);
+}
+const lineList = (items: string[]): HTMLElement => h("ul", { class: "bn-lines" }, ...items.map((t) => h("li", {}, t)));
+
+/** What it's doing now: one sentence per active thing, from the records of the window. */
+export function nowSentences(b: Brain, a: Autopilot | null): string[] {
+  const win = b.window_hours; const out: string[] = [];
+  const say: Record<StageKey, (n: number) => string> = {
+    lead: (n) => `${plural(n, "new lead")} (possible bugs) raised by the engines`, challenge: (n) => `${plural(n, "automatic check")} run against leads`,
+    reproduction: (n) => `${plural(n, "test result")} from re-running leads as real exploits`, adjudication: (n) => `${plural(n, "verdict")} recorded by a person`, experience: (n) => `${plural(n, "lesson record")} kept` };
+  for (const st of b.stages) if (st.fired_24h > 0) out.push(`${upper(say[st.key](st.fired_24h))} in the last ${win} hours.`);
+  if (!out.length) { const last = b.stages.map((x) => x.last_at).filter((x): x is string => !!x).sort().pop();
+    out.push(`Quiet: nothing new was written in the last ${win} hours.${last ? ` The latest record is from ${relativeTime(last)}.` : " No record has been written yet."}`); }
+  const pending = stageOf(b, "reproduction").counts["pending"] ?? 0; if (pending) out.push(`${plural(pending, "test")} queued or running right now.`);
+  const m = b.summary.suspects;
+  if (m.open_leads) out.push(`${plural(m.open_leads, "lead")} still open: ${m.unchallenged} not checked yet, ${m.unresolved} checked but unsettled, ${m.survived_challenge} passed the checks and wait for a test or a person.`);
+  const c = a?.control; if (c) out.push(c.enabled ? `Autopilot is on: it started ${c.started_last_24h} of up to ${c.daily_cap} investigations a day in the last 24 hours.` : "Autopilot is off: no new target is picked automatically.");
+  return out;
 }
 
+/** What it has found: raised -> checked -> verified -> confirmed by a person, plus what was proved wrong. Counts only. */
+export function findingsFunnel(b: Brain): HTMLElement {
+  const m = b.summary; const raised = stageOf(b, "lead").records; const checked = stageOf(b, "challenge").counts["leads_challenged"];
+  const steps: Array<[string, number | null, string]> = [
+    ["Possible bugs raised", raised, "by the engines and agents"],
+    ["Checked automatically", checked ?? null, checked === undefined ? "not recorded" : `${stageOf(b, "challenge").counts["refuted"] ?? 0} of them disproved by a check`],
+    ["Verified", m.verified.total, `${m.verified.reproduced} reproduced by a test, waiting for a person`],
+    ["Confirmed by a person", m.verified.confirmed_by_a_person, m.verified.confirmed_by_a_person ? "real bugs, by your verdict" : "no confirmed bug yet"]];
+  const bar = (n: number | null) => h("span", { class: "bn-fbar", "aria-hidden": "true" }, h("i", { style: `width:${raised && n ? Math.max(2, Math.round((n / raised) * 100)) : 0}%` }));
+  const w = m.wrong; const lq = stageOf(b, "lead").quality;
+  return h("div", { class: "bn-funnel" },
+    h("ol", { class: "bn-fsteps" }, ...steps.map(([label, n, note], i) => h("li", { class: n ? "is-lit" : "is-dark", "data-step": i },
+      h("span", { class: "bn-fl" }, label), h("b", {}, n === null ? "—" : String(n)), bar(n), h("small", {}, note)))),
+    h("p", { class: "bn-wrong" }, h("b", {}, `Proved wrong: ${w.total}`), ` · ${w.refuted_by_a_check} disproved by a check · ${plural(w.false_positives, "false alarm")} found by a person · ${w.withdrawn} withdrawn`),
+    h("p", { class: "small muted" }, `Bugs it missed: ${w.missed_vulnerabilities === null ? "not measured yet" : w.missed_vulnerabilities}. How often it is right: ${lq.measured ? lq.text : "not measured yet, because no person has judged its leads"}.`));
+}
+
+/** How it's getting better: the Forge, engine trust and its own questions, in a few plain lines. */
+export function betterLines(b: Brain, f: Forge | null): HTMLElement {
+  const out: Array<Node | null> = [];
+  if (f) {
+    out.push(h("p", { class: "bn-text" }, h("b", {}, plural(f.learning.lessons_recorded, "lesson")), ` learned from its own mistakes; ${f.learning.lessons_helped_on_real_code} shown to help on real code so far.`));
+    if (f.lessons.length) out.push(lineList(f.lessons.slice(0, 3).map((l) => lessonPlain(l))));
+    out.push(h("p", { class: "bn-text" }, h("b", {}, f.candidates.length ? `Building ${plural(f.candidates.length, "better engine")}: ` : "No better engine is being built. "),
+      f.candidates.map((c) => `${CANDIDATE_PLAIN[c.id] ?? c.version}, ${FORGE_PLAIN[c.stage] ?? words(c.stage)}`).join("; ")));
+    const promoted = f.candidates.filter((c) => c.stage === "promoted").length;
+    out.push(h("p", { class: "bn-gate" }, promoted ? `${plural(promoted, "engine")} promoted with the owner, an independent reviewer and a blind test in agreement.` : "Nothing promoted yet: the owner, an independent reviewer and a blind test must all agree first."));
+  } else out.push(h("p", { class: "bn-none" }, "The Forge is not available from this release."));
+  const c = b.engine_calibration; const q = b.brain_hypotheses;
+  out.push(lineList([
+    c ? `How far to trust each engine: ${c.reliability.measured === 0 ? "not measured yet" : `${c.reliability.measured} of ${c.reliability.cells} engine-and-bug-type pairs measured`} (${plural(c.reliability.adjudicated_outcomes, "verdict")} by a person so far).` : "How far to trust each engine: not available from this release.",
+    q ? `Its own questions about the code: ${q.generated} asked, ${q.tested} tested, ${q.counted_as_discoveries} counted as a discovery.` : "Its own questions: not available from this release.",
+    `${plural(b.summary.learned.stored, "record")} kept; ${b.summary.learned.improvements_measured} measured improvements. Keeping records is not the same as learning.`]));
+  return h("div", { class: "bn-better" }, ...out);
+}
+
+/** What it needs from you: leads waiting for your verdict, engines asking for promotion, the autopilot switch. */
+export function needsLines(b: Brain, a: Autopilot | null, f: Forge | null): HTMLElement {
+  const out: Array<Node | null> = [];
+  const waiting = stageOf(b, "adjudication").counts["awaiting_a_person"] ?? b.summary.verified.reproduced + b.summary.suspects.survived_challenge;
+  if (waiting) {
+    const items = stageOf(b, "lead").items.filter((i) => i.lead_id && (i.outcome === "reproduced" || i.outcome === "survived_challenge")).slice(0, 3);
+    out.push(h("p", { class: "bn-need" }, h("b", {}, `${plural(waiting, "lead")} ${waiting === 1 ? "waits" : "wait"} for your verdict.`), " Open one, read the evidence and record your verdict."),
+      items.length ? h("ul", { class: "bn-items" }, ...items.map((i) => h("li", {}, h("a", { href: `#/brain/trace/${i.lead_id}` }, h("span", { class: `bn-out tone-${OUTCOME_TONE[i.outcome ?? ""] ?? "grey"}` }, i.outcome === "reproduced" ? "reproduced" : "passed checks"),
+        h("span", { class: "bn-text" }, i.text || "(no text)"), h("span", { class: "bn-meta" }, [i.repository, i.at ? relativeTime(i.at) : null].filter(Boolean).join(" · ") || "lead"))))) : null);
+  }
+  for (const c of f?.candidates.filter((x) => x.stage === "promotion-requested") ?? []) out.push(h("p", { class: "bn-need" }, h("b", {}, `${c.version} asks to be promoted.`), ` Still missing: ${c.promotion.missing.join("; ")}.`));
+  if (a?.control && !a.control.enabled) out.push(h("p", { class: "bn-need" }, "Autopilot is off. Switch it on in the ", h("a", { class: "link", href: "#/control" }, "Control Room"), " if you want new targets picked automatically."));
+  if (!out.length) out.push(h("p", { class: "bn-none" }, "Nothing is waiting for you right now."));
+  return h("div", { class: "bn-needs" }, ...out);
+}
+
+/** One compact row per stage: plain name, status, count, and whether its quality is measured. Opens the stage's records. */
+export function stageRow(st: BrainStage, selected: boolean): HTMLElement {
+  const w = word(STAGE_STATUS, st.status);
+  return h("a", { class: `bn-row tone-${w.tone}${DARK.has(st.status) ? " bn-dark" : ""}${selected ? " is-selected" : ""}`, href: `#/brain/${st.key}`, "aria-current": selected ? "true" : null },
+    h("span", { class: "bn-row-name" }, `${STAGE_PLAIN[st.key]} `, h("small", {}, `(${st.title})`)), badge(w), h("b", {}, String(st.records)),
+    h("small", { class: "bn-row-q" }, st.quality.measured ? `Quality measured on ${st.quality.sample}.` : "Quality not measured yet.", st.last_at ? ` Last record ${relativeTime(st.last_at)}.` : " No record yet."));
+}
+
+export function brainBody(b: Brain, selected: StageKey | null, extra: { engines: EngineEvaluation | null; autopilot: Autopilot | null; forge?: Forge | null } = { engines: null, autopilot: null }, hero?: BrainHero): HTMLElement {
+  const sel = b.stages.find((x) => x.key === selected) ?? null; const forge = extra.forge ?? null;
+  const pic = hero ?? brainHero(); pic.update(b, forge, selected);
+  return h("div", { class: "bn" },
+    pic.el,
+    sel ? stageDetail(sel) : null,
+    brainSection("now", "What it's doing now", [lineList(nowSentences(b, extra.autopilot))],
+      h("div", { class: "bn-rows" }, ...b.stages.map((st) => stageRow(st, st.key === selected))),
+      h("h3", { class: "bn-h3" }, "Engines and services · from Sentinel"), enginesSummary(extra.engines)),
+    brainSection("found", "What it has found", [findingsFunnel(b)],
+      h("h3", { class: "bn-h3" }, "Week by week"), historyTable(b), h("h3", { class: "bn-h3" }, "The last 30 days"), progressTable(b), h("h3", { class: "bn-h3" }, "Where leads come from"), sourcesTable(b)),
+    brainSection("better", "How it's getting better", [betterLines(b, forge)],
+      h("h3", { class: "bn-h3" }, "The Forge"), forgePanel(forge),
+      h("h3", { class: "bn-h3" }, "How far each engine can be trusted"), engineCalibrationPanel(b.engine_calibration),
+      h("h3", { class: "bn-h3" }, "The Brain's own questions"), brainHypothesesPanel(b.brain_hypotheses),
+      h("h3", { class: "bn-h3" }, "Learning"), h("dl", { class: "bn-dl bn-dl-wide" },
+        h("dt", {}, "STORED · experience records kept"), h("dd", {}, String(b.summary.learned.stored)),
+        h("dt", {}, "LEARNED · models or policies measurably improved by them"), h("dd", {}, String(b.summary.learned.improvements_measured)),
+        h("dt", {}, "learned models in use"), h("dd", {}, "0"),
+        h("dt", {}, "candidate improvements under evaluation"), h("dd", {}, forge ? String(forge.candidates.filter((c) => c.stage !== "promoted" && c.stage !== "rejected").length) : "not available"),
+        h("dt", {}, "Security Knowledge Library"), h("dd", {}, "not built")),
+      h("p", { class: "small muted" }, b.summary.learned.note)),
+    brainSection("needs", "What it needs from you", [needsLines(b, extra.autopilot, forge)], decisionsList(b, extra.autopilot)));
+}
 
 /** The Forge (GET /v1/brain/forge): how the Brain studies its results and builds better ways to investigate. Records only. */
 export interface Forge {
@@ -506,7 +553,7 @@ export function forgePanel(f: Forge | null | undefined): HTMLElement {
     h("p", { class: "bn-text" }, h("b", {}, f.rule)),
     h("p", { class: "small muted" }, `${plural(f.learning.lessons_recorded, "lesson")} recorded · ${f.learning.lessons_helped_on_real_code} shown to help on real code · improvements measured: ${f.learning.improvements_measured}`),
     h("h4", {}, "Loops · what each turn cost and returned"),
-    ...f.loops.map((l) => h("p", { class: "small" }, h("b", {}, `${l.loop} (${l.setting}) `), `${l.candidate}: questions ${l.questions}, Brain-only ${l.brain_only}, abstained ${l.abstention}, supported ${l.supported}, AI cost US$${l.ai_cost_usd}; lessons ${l.lessons.join(", ")}`)),
+    ...f.loops.map((l) => h("p", { class: "small" }, h("b", {}, `${l.loop} (${l.setting}) `), `${l.candidate}: questions ${l.questions}, Brain-only ${l.brain_only}, couldn't test ${l.abstention}, supported ${l.supported}, AI cost US$${l.ai_cost_usd}; lessons ${l.lessons.join(", ")}`)),
     h("h4", {}, "Weaknesses found in the records"),
     ...f.weaknesses.map((w) => h("p", { class: "small" }, h("span", { class: "badge" }, w.kind), " ", clip(w.statement, 180), h("span", { class: "muted" }, ` (${w.metric.name}: ${w.metric.value})`))),
     h("h4", {}, "Proposals · each cites what it acts on"),
@@ -520,7 +567,7 @@ export function forgePanel(f: Forge | null | undefined): HTMLElement {
         h("p", { class: "small muted" }, `Promotion: not granted. Missing: ${c.promotion.missing.join("; ")}.`));
     }),
     h("h4", {}, "Lessons · status derived from evidence"),
-    ...f.lessons.map((l) => h("p", { class: "small" }, h("b", {}, `${l.id} `), h("span", { class: "badge" }, l.status.replace(/-/g, " ")), ` ${l.cause}: ${l.action}`, h("span", { class: "muted" }, ` · check: ${l.check}`))));
+    ...f.lessons.map((l) => h("p", { class: "small" }, h("b", {}, `${l.id} `), h("span", { class: "badge" }, l.status.replace(/-/g, " ")), ` ${lessonPlain(l)}`, h("span", { class: "muted" }, ` · What it changed: ${l.action} · How we will know it helped: ${l.check}`))));
 }
 
 export function renderBrain(ctx: Ctx, stage?: string, sub?: string): HTMLElement {
@@ -528,15 +575,17 @@ export function renderBrain(ctx: Ctx, stage?: string, sub?: string): HTMLElement
     const box = h("div", {}, h("p", { class: "muted" }, "Loading…"));
     const show = (t: LeadTrace): void => box.replaceChildren(traceView(t, (path, body) => ctx.api.post<{ trace: LeadTrace }>(`/v1/brain/leads/${encodeURIComponent(sub)}/${path}`, body).then((r) => show(r.trace))));
     void ctx.api.get<LeadTrace>(`/v1/brain/leads/${encodeURIComponent(sub)}`).then(show, (e: unknown) => box.replaceChildren(errorState(e)));
-    return h("div", { class: "view" }, h("div", { class: "view-head" }, h("h1", {}, "AgentSmith Brain"), h("p", { class: "muted small" }, "TRUTH LOOP · one lead by its investigation and lead id.")), h("div", { class: "bn" }, box));
+    return h("div", { class: "view" }, h("div", { class: "view-head" }, h("h1", {}, "AgentSmith Brain"), h("p", { class: "muted small" }, "One lead, followed from the moment it was raised to a person's verdict.")), h("div", { class: "bn" }, box));
   }
   const selected = (["lead", "challenge", "reproduction", "adjudication", "experience"] as const).find((k) => k === stage) ?? null;
   const quiet = <T,>(p: Promise<T>): Promise<T | null> => p.then((v) => v, () => null);
+  let hero: BrainHero | null = null; // one picture per visit: a refresh updates it in place, so a running replay is not cut off
   const live = livePanel(async () => {
     const [b, engines, autopilot, forge] = await Promise.all([ctx.api.get<unknown>("/v1/brain"), quiet(ctx.api.get<EngineEvaluation>("/v1/engine/evaluation")), quiet(ctx.api.get<unknown>("/v1/autopilot")), quiet(ctx.api.get<unknown>("/v1/brain/forge"))]);
     if (!isBrain(b)) throw new Error("the server returned no brain record");
     return { b, engines: engines && Array.isArray(engines.components) ? engines : null, autopilot: isAutopilot(autopilot) ? autopilot : null, forge: isForge(forge) ? forge : null };
-  }, (d) => brainBody(d.b, selected, { engines: d.engines, autopilot: d.autopilot, forge: d.forge }), { generatedAt: (d) => d.b.generated_at, intervalMs: 30_000 });
+  }, (d) => brainBody(d.b, selected, { engines: d.engines, autopilot: d.autopilot, forge: d.forge }, hero ??= brainHero()), { generatedAt: (d) => d.b.generated_at, intervalMs: 30_000 });
   return h("div", { class: "view" }, h("div", { class: "view-head" }, h("h1", {}, "AgentSmith Brain"),
-    h("p", { class: "muted small" }, "TRUTH LOOP · LIVE STATUS · lead → challenge → reproduction → adjudication → experience. Counts of stored records only; no score, no simulation.")), live);
+    h("p", { class: "muted small" }, "What it is doing, what it has found and how it is getting better. Every number is a count of stored records: no score, no simulation.")), live);
 }
+
