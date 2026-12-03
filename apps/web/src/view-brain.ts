@@ -456,7 +456,7 @@ export function decisionsList(b: Brain, a: Autopilot | null): HTMLElement {
     h("p", { class: "small muted" }, b.ledger.note));
 }
 
-export function brainBody(b: Brain, selected: StageKey | null, extra: { engines: EngineEvaluation | null; autopilot: Autopilot | null } = { engines: null, autopilot: null }, animate?: boolean): HTMLElement {
+export function brainBody(b: Brain, selected: StageKey | null, extra: { engines: EngineEvaluation | null; autopilot: Autopilot | null; forge?: Forge | null } = { engines: null, autopilot: null }, animate?: boolean): HTMLElement {
   const sel = b.stages.find((x) => x.key === selected) ?? null; const fired = b.stages.reduce((a, st) => a + st.fired_24h, 0);
   const section = (title: string, ...body: Array<Node | null>) => h("section", { class: "bn-section" }, h("h2", {}, title), ...body);
   return h("div", { class: "bn" },
@@ -473,15 +473,54 @@ export function brainBody(b: Brain, selected: StageKey | null, extra: { engines:
     section("Decisions and non-actions", decisionsList(b, extra.autopilot)),
     section("Engine calibration · what the Brain knows about its engines", engineCalibrationPanel(b.engine_calibration)),
     section("The Brain's own questions · worked out from the target, not from engine alerts", brainHypothesesPanel(b.brain_hypotheses)),
+    section("The Forge · how the Brain studies its results and builds better engines", forgePanel(extra.forge)),
     section("Engines and services · from Sentinel", enginesSummary(extra.engines)),
     section("Learning", h("dl", { class: "bn-dl bn-dl-wide" },
       h("dt", {}, "STORED · experience records kept"), h("dd", {}, String(b.summary.learned.stored)),
       h("dt", {}, "STORED · linked to an investigation"), h("dd", {}, "0"),
       h("dt", {}, "LEARNED · models or policies measurably improved by them"), h("dd", {}, String(b.summary.learned.improvements_measured)),
-      h("dt", {}, "calibration baseline"), h("dd", {}, "none"), h("dt", {}, "learned models in use"), h("dd", {}, "0"), h("dt", {}, "candidate improvements under evaluation"), h("dd", {}, "0"),
+      h("dt", {}, "calibration baseline"), h("dd", {}, "none"), h("dt", {}, "learned models in use"), h("dd", {}, "0"), h("dt", {}, "candidate improvements under evaluation"), h("dd", {}, extra.forge ? String(extra.forge.candidates.filter((c) => c.stage !== "promoted" && c.stage !== "rejected").length) : "not available"),
       h("dt", {}, "Security Knowledge Library"), h("dd", {}, "not built")),
       h("p", { class: "small muted" }, b.summary.learned.note),
       h("p", { class: "small muted" }, "No learned attention, routing or stopping policy is in use, and none is added until calibration has a defensible baseline. Nothing on this page submits a report or changes a policy.")));
+}
+
+
+/** The Forge (GET /v1/brain/forge): how the Brain studies its results and builds better ways to investigate. Records only. */
+export interface Forge {
+  version: string; rule: string;
+  lessons: Array<{ id: string; loop: string; cause: string; observed: string; action: string; check: string; status: string; by: string | null }>;
+  loops: Array<{ loop: string; setting: string; candidate: string; questions: number | string; brain_only: number | string; graded_results: number | string; abstention: string; supported: number | string; ai_cost_usd: number; lessons: string[] }>;
+  weaknesses: Array<{ id: string; kind: string; statement: string; metric: { name: string; value: string } }>;
+  proposals: Array<{ id: string; rule: string; idea: string; addresses: string[]; lessons: string[] }>;
+  candidates: Array<{ id: string; kind: string; version: string; incumbent: string | null; stage: string; acts_on: string[]; promotion: { granted: false; missing: string[] } }>;
+  qualifications: Array<{ suite: string; verdict: string; label: string; summary: { cases: number; incumbent_pass: number; candidate_pass: number; regressions: string[]; fixed: string[] } }>;
+  learning: { lessons_recorded: number; lessons_helped_on_real_code: number; improvements_measured: number };
+}
+export function isForge(x: unknown): x is Forge { return !!x && typeof x === "object" && Array.isArray((x as Forge).lessons) && Array.isArray((x as Forge).candidates); }
+const FORGE_STAGE: Record<string, string> = { building: "BUILDING", built: "BUILT", "qualified-for-real-code-measurement": "QUALIFIED ON SYNTHETIC TWINS", rejected: "REJECTED", "measured-on-real-code": "MEASURED ON REAL CODE", "promotion-requested": "PROMOTION REQUESTED", promoted: "PROMOTED" };
+const clip = (t: string, n: number): string => (t.length > n ? `${t.slice(0, n)}…` : t);
+export function forgePanel(f: Forge | null | undefined): HTMLElement {
+  if (!f) return h("p", { class: "bn-none" }, "The Forge is not available from this release.");
+  return h("div", { class: "bn-forge" },
+    h("p", { class: "bn-text" }, h("b", {}, f.rule)),
+    h("p", { class: "small muted" }, `${plural(f.learning.lessons_recorded, "lesson")} recorded · ${f.learning.lessons_helped_on_real_code} shown to help on real code · improvements measured: ${f.learning.improvements_measured}`),
+    h("h4", {}, "Loops · what each turn cost and returned"),
+    ...f.loops.map((l) => h("p", { class: "small" }, h("b", {}, `${l.loop} (${l.setting}) `), `${l.candidate}: questions ${l.questions}, Brain-only ${l.brain_only}, abstained ${l.abstention}, supported ${l.supported}, AI cost US$${l.ai_cost_usd}; lessons ${l.lessons.join(", ")}`)),
+    h("h4", {}, "Weaknesses found in the records"),
+    ...f.weaknesses.map((w) => h("p", { class: "small" }, h("span", { class: "badge" }, w.kind), " ", clip(w.statement, 180), h("span", { class: "muted" }, ` (${w.metric.name}: ${w.metric.value})`))),
+    h("h4", {}, "Proposals · each cites what it acts on"),
+    ...f.proposals.map((p) => h("p", { class: "small" }, h("b", {}, `${p.id} `), p.idea, h("span", { class: "muted" }, ` · addresses ${p.addresses.join(", ")}${p.lessons.length ? ` · lessons ${p.lessons.join(", ")}` : ""}`))),
+    h("h4", {}, "Candidates · built by the Brain's loop, never promoted by it"),
+    ...f.candidates.map((c) => {
+      const q = f.qualifications.find((x) => c.stage === x.verdict);
+      return h("div", { class: "bn-card" },
+        h("p", {}, h("span", { class: "badge" }, FORGE_STAGE[c.stage] ?? c.stage), " ", h("b", {}, c.version), h("span", { class: "muted" }, c.incumbent ? ` · would replace ${c.incumbent}` : "")),
+        h("p", { class: "small muted" }, `Acts on ${c.acts_on.join(", ")}.${q ? ` Synthetic qualification ${q.suite}: incumbent ${q.summary.incumbent_pass}/${q.summary.cases}, candidate ${q.summary.candidate_pass}/${q.summary.cases}, regressions ${q.summary.regressions.length}. ${q.label}.` : ""}`),
+        h("p", { class: "small muted" }, `Promotion: not granted. Missing: ${c.promotion.missing.join("; ")}.`));
+    }),
+    h("h4", {}, "Lessons · status derived from evidence"),
+    ...f.lessons.map((l) => h("p", { class: "small" }, h("b", {}, `${l.id} `), h("span", { class: "badge" }, l.status.replace(/-/g, " ")), ` ${l.cause}: ${l.action}`, h("span", { class: "muted" }, ` · check: ${l.check}`))));
 }
 
 export function renderBrain(ctx: Ctx, stage?: string, sub?: string): HTMLElement {
@@ -494,10 +533,10 @@ export function renderBrain(ctx: Ctx, stage?: string, sub?: string): HTMLElement
   const selected = (["lead", "challenge", "reproduction", "adjudication", "experience"] as const).find((k) => k === stage) ?? null;
   const quiet = <T,>(p: Promise<T>): Promise<T | null> => p.then((v) => v, () => null);
   const live = livePanel(async () => {
-    const [b, engines, autopilot] = await Promise.all([ctx.api.get<unknown>("/v1/brain"), quiet(ctx.api.get<EngineEvaluation>("/v1/engine/evaluation")), quiet(ctx.api.get<unknown>("/v1/autopilot"))]);
+    const [b, engines, autopilot, forge] = await Promise.all([ctx.api.get<unknown>("/v1/brain"), quiet(ctx.api.get<EngineEvaluation>("/v1/engine/evaluation")), quiet(ctx.api.get<unknown>("/v1/autopilot")), quiet(ctx.api.get<unknown>("/v1/brain/forge"))]);
     if (!isBrain(b)) throw new Error("the server returned no brain record");
-    return { b, engines: engines && Array.isArray(engines.components) ? engines : null, autopilot: isAutopilot(autopilot) ? autopilot : null };
-  }, (d) => brainBody(d.b, selected, { engines: d.engines, autopilot: d.autopilot }), { generatedAt: (d) => d.b.generated_at, intervalMs: 30_000 });
+    return { b, engines: engines && Array.isArray(engines.components) ? engines : null, autopilot: isAutopilot(autopilot) ? autopilot : null, forge: isForge(forge) ? forge : null };
+  }, (d) => brainBody(d.b, selected, { engines: d.engines, autopilot: d.autopilot, forge: d.forge }), { generatedAt: (d) => d.b.generated_at, intervalMs: 30_000 });
   return h("div", { class: "view" }, h("div", { class: "view-head" }, h("h1", {}, "AgentSmith Brain"),
     h("p", { class: "muted small" }, "TRUTH LOOP · LIVE STATUS · lead → challenge → reproduction → adjudication → experience. Counts of stored records only; no score, no simulation.")), live);
 }

@@ -52,6 +52,12 @@ BUILT / CONNECTED / VERIFIED (tests) / MERGED / DEPLOYED / OPERATIONAL (seen wor
 
 ## Log
 
+- 2026-12-03: PR #70 merged (`aee07de`). Verify on `0ea59b8` 6 of 6 with one listed type-check exception (the frozen runner,
+  checked under `tsconfig.frozen-runners.json` without `noUncheckedIndexedAccess`). GitHub CI shows three failures that end two
+  seconds after starting with no output, the same as on `953179b` (Actions does not run on this account); they were read after the
+  merge, not before, which was a process slip. Image `sha256:61930ec2…8edce0c6` smoke 41/41, deployed to the API (started) and
+  autopilot (stopped) machines; collector and bounty-enrich untouched; `/health/live` 200, `/v1/brain` 401, live `view-brain.js`
+  hash-identical to the tested build. Production now stores a schema 2 blob (builder state-conditions/1) per analysed run.
 - 2026-12-03: schema 2 state conditions, rule H2 and the state-sequence experiment built (`0ac7d3e`). Synthetic: H2 overlapped the
   structural engine's writer lead in 3 of 4 questions; the only Brain-only question was a by-design `start()`. Real code
   (`eval/dev/brain-h2-nssc-1`, preregistered at `2c4a059`): all four predictions held, the demonstration rule was **not met**
