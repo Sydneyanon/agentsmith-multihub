@@ -10,7 +10,7 @@ import { createTestDatabase, REPO_ROOT, runMigrate, skipIntegration, type TestDa
 
 /**
  * The production upgrade path for migration 0034, on a THROWAWAY database: first exactly the set production has applied (every file in
- * db/migrations except 0034 and 0035, which includes 0049), then the real runner with the real db/migrations, as `db:migrate` would run it.
+ * db/migrations except 0034-0036, which includes 0049), then the real runner with the real db/migrations, as `db:migrate` would run it.
  */
 vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
 const PIN = "a".repeat(40);
@@ -19,15 +19,15 @@ describe.skipIf(skipIntegration)("migration 0034: the production upgrade path", 
   let db: TestDatabase | undefined; let dir = "";
   afterEach(async () => { await db?.drop(); db = undefined; if (dir) rmSync(dir, { recursive: true, force: true }); dir = ""; });
 
-  /** A copy of the repository's migrations without 0034 and 0035 (which depends on it): the set production has applied today. */
+  /** A copy of the repository's migrations without 0034 and the migrations that depend on it (0035, 0036): the set production has applied today. */
   const withoutGate = () => {
     dir = mkdtempSync(join(tmpdir(), "mig-0034-"));
-    cpSync(join(REPO_ROOT, "db", "migrations"), join(dir, "db", "migrations"), { recursive: true, filter: (src) => !src.endsWith("0034_research_approvals.sql") && !src.endsWith("0035_research_approval_signatures.sql") });
+    cpSync(join(REPO_ROOT, "db", "migrations"), join(dir, "db", "migrations"), { recursive: true, filter: (src) => !src.endsWith("0034_research_approvals.sql") && !src.endsWith("0035_research_approval_signatures.sql") && !src.endsWith("0036_research_policy_approvals.sql") });
     return dir;
   };
   const applied = async () => (await db!.pool.query<{ name: string }>("SELECT name FROM schema_migrations ORDER BY name")).rows.map((r) => r.name);
 
-  it("applies exactly 0034 and 0035 after 0049; the gate is then installed and mandatory, and a pre-0034 run is reported and never claimed", async () => {
+  it("applies exactly 0034, 0035 and 0036 after 0049; the gate is then installed and mandatory, and a pre-0034 run is reported and never claimed", async () => {
     db = await createTestDatabase();
     const before = await runMigrate({ directUrl: db.url, cwd: withoutGate() });
     expect(before.code, before.stderr).toBe(0);
@@ -41,8 +41,8 @@ describe.skipIf(skipIntegration)("migration 0034: the production upgrade path", 
 
     const upgrade = await runMigrate({ directUrl: db.url });
     expect(upgrade.code, upgrade.stderr).toBe(0);
-    expect(upgrade.stdout.trim().split("\n")).toEqual(["Applied 0034_research_approvals.sql", "Applied 0035_research_approval_signatures.sql"]);
-    expect(await applied()).toEqual([...pre, "0034_research_approvals.sql", "0035_research_approval_signatures.sql"].sort());
+    expect(upgrade.stdout.trim().split("\n")).toEqual(["Applied 0034_research_approvals.sql", "Applied 0035_research_approval_signatures.sql", "Applied 0036_research_policy_approvals.sql"]);
+    expect(await applied()).toEqual([...pre, "0034_research_approvals.sql", "0035_research_approval_signatures.sql", "0036_research_policy_approvals.sql"].sort());
     const files = readdirSync(join(REPO_ROOT, "db", "migrations")).filter((f) => f.endsWith(".sql")).sort();
     expect(await applied()).toEqual(files);
 
@@ -70,5 +70,23 @@ describe.skipIf(skipIntegration)("migration 0034: the production upgrade path", 
     const again = await runMigrate({ directUrl: db.url });
     expect(again.code, again.stderr).toBe(0);
     expect(again.stdout.trim()).toBe("");
+  });
+
+  it("the autopilot release ships 0034 and 0036 without 0035: they apply on the production set, the policy limits hold, and 0035 can follow later", async () => {
+    db = await createTestDatabase();
+    expect((await runMigrate({ directUrl: db.url, cwd: withoutGate() })).code).toBe(0);
+    const release = mkdtempSync(join(tmpdir(), "mig-0036-"));
+    try {
+      cpSync(join(REPO_ROOT, "db", "migrations"), join(release, "db", "migrations"), { recursive: true, filter: (src) => !src.endsWith("0035_research_approval_signatures.sql") });
+      const up = await runMigrate({ directUrl: db.url, cwd: release });
+      expect(up.code, up.stderr).toBe(0);
+      expect(up.stdout.trim().split("\n")).toEqual(["Applied 0034_research_approvals.sql", "Applied 0036_research_policy_approvals.sql"]);
+    } finally { rmSync(release, { recursive: true, force: true }); }
+    await expect(requireApprovalGate(db.pool, "test")).resolves.toBeUndefined();
+    expect((await db.pool.query("SELECT enabled, daily_cap FROM autopilot_control")).rows).toEqual([{ enabled: false, daily_cap: 5 }]);
+    expect((await db.pool.query("SELECT to_regclass('public.research_approval_signatures') AS t")).rows[0].t).toBeNull();
+    const later = await runMigrate({ directUrl: db.url });
+    expect(later.code, later.stderr).toBe(0);
+    expect(later.stdout.trim()).toBe("Applied 0035_research_approval_signatures.sql");
   });
 });
