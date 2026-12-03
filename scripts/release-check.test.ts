@@ -49,5 +49,5 @@ describe("release check (read-only drift detection)", () => {
     const g = gitInRepo(root);
     for (const f of r.critical_fixes) expect(g.isAncestor(f.commit, r.candidate.commit), `${f.commit} in candidate`).toBe(true);
     expect(r.candidate.migrations).toEqual(expect.arrayContaining(["0012", "0013", "0014"]));
-  });
+  }, 30_000); // shells out to git for every named commit: slow when the whole suite runs in parallel
 });

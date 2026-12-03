@@ -1,8 +1,8 @@
-export type RouteName = "mission" | "control" | "operations" | "engines" | "home" | "projects" | "repository" | "hypotheses" | "evidence" | "activity" | "bounties" | "investigations" | "council" | "later";
+export type RouteName = "mission" | "review" | "control" | "operations" | "engines" | "home" | "projects" | "repository" | "hypotheses" | "evidence" | "activity" | "bounties" | "investigations" | "council" | "later";
 export interface Route { name: RouteName; id?: string; sub?: string; query: Record<string, string>; hash: string }
 
 const NAMES: Record<string, RouteName> = {
-  "": "mission", mission: "mission", control: "control", operations: "operations", engines: "engines", home: "home", projects: "projects", repository: "repository", hypotheses: "hypotheses", evidence: "evidence", activity: "activity", bounties: "bounties", investigations: "investigations", council: "council",
+  "": "mission", mission: "mission", review: "review", control: "control", operations: "operations", engines: "engines", home: "home", projects: "projects", repository: "repository", hypotheses: "hypotheses", evidence: "evidence", activity: "activity", bounties: "bounties", investigations: "investigations", council: "council",
 };
 
 export function parseHash(hash: string): Route {

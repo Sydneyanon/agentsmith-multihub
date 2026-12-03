@@ -74,6 +74,8 @@ export const NAV: Array<{ id: string; label: string; hash: string; later?: strin
   /** kept reachable by link (drill-downs, older views) but not listed in navigation: the redesign keeps navigation to the basics */ hidden?: boolean }> = [
   { id: "mission", label: "Mission Control", hash: "#/mission", short: "Mission" },
   { id: "bounties", label: "Bounties", hash: "#/bounties", short: "Bounties" },
+  // what is waiting for the owner: approvals to sign, findings to confirm
+  { id: "review", label: "Review", hash: "#/review", short: "Review" },
   // Sentinel: engine and AI-component evaluation from evidence (read-only; the Engine Control Room)
   { id: "engines", label: "Sentinel", hash: "#/engines", short: "Sentinel" },
   // private chat with Claude, Grok and GPT (draft 0049)

@@ -83,7 +83,7 @@ describe("views over the committed registry", () => {
   });
 
   it("refuses a registry that names an unknown metric or a metric that does not apply", () => {
-    const bad = (x: Partial<Measurement>): Registry => ({ version: "t", measurements: [m(x)] });
+    const bad = (x: Partial<Measurement>): Registry => ({ version: "t", measurements: [m(x)], breakdowns: [] });
     expect(() => componentViews(bad({ metric: "volume" }))).toThrow(/unknown metric/);
     expect(() => componentViews(bad({ component: "apex", metric: "recall.strict" }))).toThrow(/does not apply/);
   });

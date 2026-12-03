@@ -955,5 +955,197 @@ export const REGISTRY: Registry = {
    "note": "noise = weakened + questions on negative controls + off target, as preregistered for Weirdness v0; contract clusters not recorded",
    "k10_exercise_met": null
   }
+ ],
+ "breakdowns": [
+  {
+   "id": "structural:per_class:heldout4",
+   "kind": "per_class",
+   "component": "structural",
+   "set": {
+    "id": "heldout4",
+    "description": "Corpus 4: synthetic, AI-authored single-function contracts (sealed, spent)",
+    "kind": "synthetic_heldout"
+   },
+   "engine_version": "structural-candidate-3@48d9a38",
+   "exposure": "blind",
+   "items": [
+    {
+     "key": "tx-origin",
+     "numerator": 3,
+     "denominator": 3
+    },
+    {
+     "key": "access-control",
+     "numerator": 5,
+     "denominator": 6
+    },
+    {
+     "key": "unchecked-call",
+     "numerator": 3,
+     "denominator": 4
+    },
+    {
+     "key": "reentrancy",
+     "numerator": 2,
+     "denominator": 4
+    },
+    {
+     "key": "delegatecall",
+     "numerator": 2,
+     "denominator": 6
+    },
+    {
+     "key": "initializer",
+     "numerator": 4,
+     "denominator": 11
+    },
+    {
+     "key": "selfdestruct",
+     "numerator": 1,
+     "denominator": 4
+    }
+   ],
+   "source": {
+    "path": "eval/results/heldout4-run1-candidate3-structural.json",
+    "sha256": "3daf704db620c8d8c9df995fffac910fec1113e1f237ed14c86c445395f6fc84",
+    "pointer": "score.perClass.<class>.tp / (tp + fn)"
+   },
+   "note": "recall per claimed class on the sealed synthetic corpus; per-class samples are small (4 to 11)"
+  },
+  {
+   "id": "baseline:per_class:heldout4",
+   "kind": "per_class",
+   "component": "baseline",
+   "set": {
+    "id": "heldout4",
+    "description": "Corpus 4: synthetic, AI-authored single-function contracts (sealed, spent)",
+    "kind": "synthetic_heldout"
+   },
+   "engine_version": "baseline-prototype",
+   "exposure": "not_recorded",
+   "items": [
+    {
+     "key": "tx-origin",
+     "numerator": 1,
+     "denominator": 3
+    },
+    {
+     "key": "access-control",
+     "numerator": 0,
+     "denominator": 6
+    },
+    {
+     "key": "unchecked-call",
+     "numerator": 3,
+     "denominator": 4
+    },
+    {
+     "key": "reentrancy",
+     "numerator": 2,
+     "denominator": 4
+    },
+    {
+     "key": "delegatecall",
+     "numerator": 4,
+     "denominator": 6
+    },
+    {
+     "key": "initializer",
+     "numerator": 1,
+     "denominator": 11
+    },
+    {
+     "key": "selfdestruct",
+     "numerator": 1,
+     "denominator": 4
+    }
+   ],
+   "source": {
+    "path": "eval/results/heldout4-run1-baseline.json",
+    "sha256": "b9371c2c113f1414519a88cb301eeae188bf24673426d52f5414e3025eeaffb2",
+    "pointer": "score.perClass.<class>.tp / (tp + fn)"
+   },
+   "note": "recall per claimed class on the sealed synthetic corpus; per-class samples are small (4 to 11)"
+  },
+  {
+   "id": "weirdness:by_rule:smartbugs-h2",
+   "kind": "by_rule",
+   "component": "weirdness",
+   "set": {
+    "id": "smartbugs-h2",
+    "description": "SmartBugs-curated @230e649 (public labelled contracts, mostly Solidity 0.4.x), Weirdness set H2",
+    "kind": "public_labelled"
+   },
+   "engine_version": "weirdness-rules@0 (preregistered 552f4d5)",
+   "exposure": "blind",
+   "items": [
+    {
+     "key": "W1",
+     "numerator": 2,
+     "denominator": 18
+    },
+    {
+     "key": "W2",
+     "numerator": 2,
+     "denominator": 43
+    },
+    {
+     "key": "W3",
+     "numerator": 0,
+     "denominator": 3
+    },
+    {
+     "key": "W4",
+     "numerator": 5,
+     "denominator": 6
+    },
+    {
+     "key": "W5a",
+     "numerator": 11,
+     "denominator": 31
+    }
+   ],
+   "source": {
+    "path": "docs/research-runs/weirdness-v0/scorecard.json",
+    "sha256": "8f49cbb3864bdfd5fb009b0b2071f8a5f818bed67e04e84e493061a6df22a369",
+    "pointer": "H2_smartbugs.weirdness_by_rule.<rule>.on_target / .questions"
+   },
+   "note": "questions on target, per rule"
+  },
+  {
+   "id": "weirdness:calibration:crytic",
+   "kind": "calibration",
+   "component": "weirdness",
+   "set": {
+    "id": "crytic",
+    "description": "crytic/not-so-smart-contracts @020dbdb (public examples)",
+    "kind": "public_labelled"
+   },
+   "engine_version": "weirdness-rules@0",
+   "exposure": "seen",
+   "items": [
+    {
+     "key": "low",
+     "numerator": 1,
+     "denominator": 6
+    },
+    {
+     "key": "medium",
+     "numerator": 2,
+     "denominator": 19
+    },
+    {
+     "key": "high",
+     "numerator": 0,
+     "denominator": 2
+    }
+   ],
+   "source": {
+    "path": "docs/research-runs/weirdness-v0/scorecard.json",
+    "sha256": "8f49cbb3864bdfd5fb009b0b2071f8a5f818bed67e04e84e493061a6df22a369",
+    "pointer": "crytic.weirdness_questions[].strength vs supportsCross | supportsSame | reproduced = supports"
+   },
+   "note": "stated strength against support by any check; support is not adjudicated correctness"
+  }
  ]
 };

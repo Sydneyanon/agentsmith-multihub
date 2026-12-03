@@ -9,6 +9,684 @@ export const REPLAY: Replay = {
   "recorded_at": "2026-12-02T15:09:23.143Z",
   "result": "PASS"
  },
+ "investigation": {
+  "source": "replay",
+  "repository": "acme/rehearsal-vault",
+  "commit": "d29c288638ebee10d330912515f5d98cb1bf1404",
+  "steps": [
+   {
+    "key": "acquire_repository",
+    "status": "succeeded",
+    "ms": 322,
+    "live": false,
+    "worker": "remote-local"
+   },
+   {
+    "key": "analyze_structure",
+    "status": "succeeded",
+    "ms": 245,
+    "live": false,
+    "worker": "remote-local"
+   },
+   {
+    "key": "challenge_leads",
+    "status": "succeeded",
+    "ms": 339,
+    "live": false,
+    "worker": "remote-local"
+   },
+   {
+    "key": "build_dossier",
+    "status": "succeeded",
+    "ms": 56,
+    "live": false,
+    "worker": "remote-local"
+   }
+  ],
+  "files": [
+   {
+    "path": "contracts/Admin.sol",
+    "text": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\nabstract contract Ownable {\n    address public owner;\n    modifier onlyOwner() { _checkOwner(); _; }\n    function _checkOwner() internal view {\n        require(msg.sender == owner, \"not owner\");\n    }\n}\n\ncontract Config is Ownable {\n    uint256 public fee;\n    address public oracle;\n    mapping(address => bool) public minters;\n    mapping(address => uint256) public supply;\n\n    constructor() { owner = msg.sender; }\n\n    function setFeeOpen(uint256 f) external { fee = f; }                       // unguarded: fee is not an authority var\n    function setOracleOpen(address o) external { oracle = o; }                  // unguarded authority-like var\n    function setOracleGuarded(address o) external onlyOwner { oracle = o; }\n    function setOracleInBody(address o) external { require(msg.sender == owner, \"no\"); oracle = o; }\n    function setOracleIf(address o) external { if (msg.sender != owner) revert(); oracle = o; }\n    function addMinter(address m) external { minters[m] = true; }               // unguarded role grant\n    function addMinterRole(address m) external { require(minters[msg.sender], \"no\"); minters[m] = true; }\n    function transferOwner(address n) external { owner = n; _checkOwner(); }    // check AFTER the write\n    function mint(address to, uint256 amt) external { supply[to] += amt; }      // unguarded mint\n}\n"
+   },
+   {
+    "path": "contracts/Bank.sol",
+    "text": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\ncontract Bank {\n    mapping(address => uint256) public balances;\n    uint256 private lockState = 1;\n\n    function deposit() external payable {\n        balances[msg.sender] += msg.value;\n    }\n\n    // classic: call before update\n    function withdrawBad(uint256 amount) external {\n        require(balances[msg.sender] >= amount, \"low\");\n        (bool ok, ) = msg.sender.call{value: amount}(\"\");\n        require(ok, \"fail\");\n        balances[msg.sender] = balances[msg.sender] - amount;\n    }\n\n    // checks-effects-interactions\n    function withdrawCei(uint256 amount) external {\n        require(balances[msg.sender] >= amount, \"low\");\n        balances[msg.sender] -= amount;\n        (bool ok, ) = msg.sender.call{value: amount}(\"\");\n        require(ok, \"fail\");\n    }\n\n    // hand-rolled lock\n    function withdrawLocked(uint256 amount) external {\n        require(lockState == 1, \"busy\");\n        lockState = 2;\n        require(balances[msg.sender] >= amount, \"low\");\n        (bool ok, ) = msg.sender.call{value: amount}(\"\");\n        require(ok, \"fail\");\n        balances[msg.sender] -= amount;\n        lockState = 1;\n    }\n\n    // call hidden in a helper\n    function withdrawHelper(uint256 amount) external {\n        require(balances[msg.sender] >= amount, \"low\");\n        _pay(msg.sender, amount);\n        balances[msg.sender] -= amount;\n    }\n\n    function _pay(address to, uint256 amount) internal {\n        (bool ok, ) = to.call{value: amount}(\"\");\n        require(ok, \"fail\");\n    }\n}\n"
+   },
+   {
+    "path": "contracts/Bank2.sol",
+    "text": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\ncontract Bank2 {\n    mapping(address => uint256) public credits;\n    mapping(address => bool) public claimed;\n\n    function deposit() external payable { credits[msg.sender] += msg.value; }\n\n    // pays the full credit, zeroes it only after the call\n    function cashOut() external {\n        uint256 amount = credits[msg.sender];\n        require(amount > 0, \"none\");\n        (bool ok, ) = msg.sender.call{value: amount}(\"\");\n        require(ok, \"fail\");\n        credits[msg.sender] = 0;\n    }\n\n    // unchecked subtraction after the call\n    function withdrawUnchecked(uint256 amount) external {\n        require(credits[msg.sender] >= amount, \"low\");\n        (bool ok, ) = msg.sender.call{value: amount}(\"\");\n        require(ok, \"fail\");\n        unchecked { credits[msg.sender] -= amount; }\n    }\n\n    // one-time bonus flagged only after paying\n    function claimBonus() external {\n        require(!claimed[msg.sender], \"claimed\");\n        (bool ok, ) = msg.sender.call{value: 1 ether}(\"\");\n        require(ok, \"fail\");\n        claimed[msg.sender] = true;\n    }\n}\n"
+   },
+   {
+    "path": "contracts/Misc.sol",
+    "text": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\ncontract Misc {\n    address public owner;\n    address public impl;\n    bool private ready;\n    constructor() { owner = msg.sender; }\n\n    function initOpen(address o) external { owner = o; }\n    function initOnce(address o) external { require(!ready, \"done\"); ready = true; owner = o; }\n\n    function fwdOpen(address target, bytes calldata data) external { (bool ok, ) = target.delegatecall(data); require(ok); }\n    function fwdOwner(address target, bytes calldata data) external { require(msg.sender == owner); (bool ok, ) = target.delegatecall(data); require(ok); }\n    function fwdImpl(bytes calldata data) external { (bool ok, ) = impl.delegatecall(data); require(ok); }\n    function setImpl(address i) external { impl = i; }\n\n    function ignored(address to) external payable { to.call{value: msg.value}(\"\"); }\n    function checked(address to) external payable { (bool ok, ) = to.call{value: msg.value}(\"\"); require(ok); }\n    function viaHelper(address to) external payable { _send(to, msg.value); }\n    function viaHelperChecked(address to) external payable { require(_trySend(to, msg.value)); }\n    function _send(address to, uint256 v) internal returns (bool) { (bool ok, ) = to.call{value: v}(\"\"); return ok; }\n    function _trySend(address to, uint256 v) internal returns (bool) { (bool ok, ) = to.call{value: v}(\"\"); return ok; }\n\n    function viaOrigin() external { require(tx.origin == owner, \"no\"); owner = address(0xdead); }\n    function eoaOnly() external view returns (bool) { return tx.origin == msg.sender; }\n    function eoaGate() external { require(tx.origin == msg.sender, \"contracts not allowed\"); ready = true; }\n\n    function killOpen() external { selfdestruct(payable(msg.sender)); }\n    function killOwner() external { require(msg.sender == owner); selfdestruct(payable(owner)); }\n}\n"
+   },
+   {
+    "path": "contracts/ModArg.sol",
+    "text": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\ncontract ModArg {\n    address public admin;\n    address public other;\n    modifier onlyBy(address who) { require(msg.sender == who, \"denied\"); _; }\n    constructor() { admin = msg.sender; }\n    function setOtherGuarded(address o) external onlyBy(admin) { other = o; }\n    function setOtherWrongArg(address o, address who) external onlyBy(who) { other = o; }\n}\n"
+   }
+  ],
+  "functions": [
+   "Config._checkOwner",
+   "Config.addMinter",
+   "Config.addMinterRole",
+   "Config.constructor",
+   "Config.mint",
+   "Config.setFeeOpen",
+   "Config.setOracleGuarded",
+   "Config.setOracleIf",
+   "Config.setOracleInBody",
+   "Config.setOracleOpen",
+   "Config.transferOwner",
+   "Bank._pay",
+   "Bank.deposit",
+   "Bank.withdrawBad",
+   "Bank.withdrawCei",
+   "Bank.withdrawHelper",
+   "Bank.withdrawLocked",
+   "Bank2.cashOut",
+   "Bank2.claimBonus",
+   "Bank2.deposit",
+   "Bank2.withdrawUnchecked",
+   "Misc._send",
+   "Misc._trySend",
+   "Misc.checked",
+   "Misc.constructor",
+   "Misc.eoaGate",
+   "Misc.eoaOnly",
+   "Misc.fwdImpl",
+   "Misc.fwdOpen",
+   "Misc.fwdOwner",
+   "Misc.ignored",
+   "Misc.initOnce",
+   "Misc.initOpen",
+   "Misc.killOpen",
+   "Misc.killOwner",
+   "Misc.setImpl",
+   "Misc.viaHelper",
+   "Misc.viaHelperChecked",
+   "Misc.viaOrigin",
+   "ModArg.constructor",
+   "ModArg.setOtherGuarded",
+   "ModArg.setOtherWrongArg"
+  ],
+  "leads": [
+   {
+    "id": "02937f7378d3e6e3fd67cb0954607090415854a50d63283fc6e951c638f50bb3",
+    "class": "unchecked-call",
+    "contract": "Misc",
+    "function": "viaHelper",
+    "tier": "inconclusive",
+    "claim": "Misc.viaHelper ignores the success flag of a low-level call to to (contracts/Misc.sol:22) inside _send.",
+    "spans": [
+     {
+      "path": "contracts/Misc.sol",
+      "a": 22,
+      "b": 22
+     },
+     {
+      "path": "contracts/Misc.sol",
+      "a": 20,
+      "b": 20
+     }
+    ],
+    "evals": [
+     {
+      "who": "execution-challenge-unchecked-call@1",
+      "out": "supports",
+      "independence": "same-family"
+     }
+    ],
+    "reproduced": false,
+    "engines": [
+     "execution-challenge-unchecked-call@1",
+     "solidity-structural-specialists@1"
+    ],
+    "first_seen": null
+   },
+   {
+    "id": "10629919b306bcacaee3b529258963dfdfcdb449241a3744f684e1bf1c7a6161",
+    "class": "access-control",
+    "contract": "Misc",
+    "function": "setImpl",
+    "tier": "inconclusive",
+    "claim": "Misc.setImpl changes the state variable impl (privileged-looking function name \"setImpl\") (contracts/Misc.sol:16) and no caller-authorisation check dominates that statement.",
+    "spans": [
+     {
+      "path": "contracts/Misc.sol",
+      "a": 16,
+      "b": 16
+     }
+    ],
+    "evals": [
+     {
+      "who": "execution-challenge-access-control@1",
+      "out": "supports",
+      "independence": "same-family"
+     }
+    ],
+    "reproduced": false,
+    "engines": [
+     "execution-challenge-access-control@1",
+     "solidity-structural-specialists@1"
+    ],
+    "first_seen": null
+   },
+   {
+    "id": "25132b3460222557dea56f1f4bfa039f4e277549580bd2b0d2012b39f7b9d6d8",
+    "class": "access-control",
+    "contract": "Config",
+    "function": "setOracleOpen",
+    "tier": "inconclusive",
+    "claim": "Config.setOracleOpen writes the authority variable oracle (contracts/Admin.sol:21) and no caller-authorisation check dominates that statement.",
+    "spans": [
+     {
+      "path": "contracts/Admin.sol",
+      "a": 21,
+      "b": 21
+     }
+    ],
+    "evals": [
+     {
+      "who": "execution-challenge-access-control@1",
+      "out": "supports",
+      "independence": "same-family"
+     }
+    ],
+    "reproduced": false,
+    "engines": [
+     "execution-challenge-access-control@1",
+     "solidity-structural-specialists@1"
+    ],
+    "first_seen": null
+   },
+   {
+    "id": "33352e327f94a54fd2793207ce666621bc048a7f12245273ca67cc4e54a8bb08",
+    "class": "unchecked-call",
+    "contract": "Misc",
+    "function": "ignored",
+    "tier": "inconclusive",
+    "claim": "Misc.ignored ignores the success flag of a low-level call to to (contracts/Misc.sol:18).",
+    "spans": [
+     {
+      "path": "contracts/Misc.sol",
+      "a": 18,
+      "b": 18
+     }
+    ],
+    "evals": [
+     {
+      "who": "execution-challenge-unchecked-call@1",
+      "out": "supports",
+      "independence": "same-family"
+     }
+    ],
+    "reproduced": false,
+    "engines": [
+     "execution-challenge-unchecked-call@1",
+     "solidity-structural-specialists@1"
+    ],
+    "first_seen": null
+   },
+   {
+    "id": "341f50241a62b1f111111a1ef7c86d47d771bad84e46438a419e16a0d8c35921",
+    "class": "reentrancy",
+    "contract": "Bank2",
+    "function": "withdrawUnchecked",
+    "tier": "inconclusive",
+    "claim": "Bank2.withdrawUnchecked makes an external call that hands control to msg.sender (contracts/Bank2.sol:22) and only afterwards updates credits[msg.sender] (contracts/Bank2.sol:24), which it relied on before the call; a re-entering receiver would see stale state.",
+    "spans": [
+     {
+      "path": "contracts/Bank2.sol",
+      "a": 22,
+      "b": 22
+     },
+     {
+      "path": "contracts/Bank2.sol",
+      "a": 24,
+      "b": 24
+     }
+    ],
+    "evals": [
+     {
+      "who": "condition-validator-reentrancy-gas-stipend@1+r1f5ee05df737c19f",
+      "out": "inconclusive",
+      "independence": "same-family"
+     },
+     {
+      "who": "reentrancy-execution-validator@1",
+      "out": "supports",
+      "independence": "same-family"
+     }
+    ],
+    "reproduced": false,
+    "engines": [
+     "condition-validator-reentrancy-gas-stipend@1+r1f5ee05df737c19f",
+     "reentrancy-execution-validator@1",
+     "solidity-structural-specialists@1"
+    ],
+    "first_seen": null
+   },
+   {
+    "id": "4464f6a94d66e3aa727936e4131bdd9afa754df3a178d2cc428b7d0e2bb097ec",
+    "class": "reentrancy",
+    "contract": "Bank2",
+    "function": "cashOut",
+    "tier": "inconclusive",
+    "claim": "Bank2.cashOut makes an external call that hands control to msg.sender (contracts/Bank2.sol:14) and only afterwards updates credits[msg.sender] (contracts/Bank2.sol:16), which it relied on before the call; a re-entering receiver would see stale state.",
+    "spans": [
+     {
+      "path": "contracts/Bank2.sol",
+      "a": 14,
+      "b": 14
+     },
+     {
+      "path": "contracts/Bank2.sol",
+      "a": 16,
+      "b": 16
+     }
+    ],
+    "evals": [
+     {
+      "who": "condition-validator-reentrancy-gas-stipend@1+r1f5ee05df737c19f",
+      "out": "inconclusive",
+      "independence": "same-family"
+     },
+     {
+      "who": "reentrancy-execution-validator@1",
+      "out": "supports",
+      "independence": "same-family"
+     }
+    ],
+    "reproduced": false,
+    "engines": [
+     "condition-validator-reentrancy-gas-stipend@1+r1f5ee05df737c19f",
+     "reentrancy-execution-validator@1",
+     "solidity-structural-specialists@1"
+    ],
+    "first_seen": null
+   },
+   {
+    "id": "56fbbca70c5252baeffc110b15fd7062f221a4418b5a0f12ac334e2258a724d0",
+    "class": "delegatecall",
+    "contract": "Misc",
+    "function": "fwdOpen",
+    "tier": "inconclusive",
+    "claim": "Misc.fwdOpen delegatecalls to target (contracts/Misc.sol:13), whose address is caller-supplied, with no caller-authorisation check before it.",
+    "spans": [
+     {
+      "path": "contracts/Misc.sol",
+      "a": 13,
+      "b": 13
+     }
+    ],
+    "evals": [
+     {
+      "who": "execution-challenge-delegatecall@1",
+      "out": "supports",
+      "independence": "same-family"
+     }
+    ],
+    "reproduced": false,
+    "engines": [
+     "execution-challenge-delegatecall@1",
+     "solidity-structural-specialists@1"
+    ],
+    "first_seen": null
+   },
+   {
+    "id": "6442261cbe4d1c60dba9d81f9dea76015eb5de1ea8dba39788b3258d728562f2",
+    "class": "access-control",
+    "contract": "Config",
+    "function": "addMinter",
+    "tier": "inconclusive",
+    "claim": "Config.addMinter writes the authority variable minters (contracts/Admin.sol:25) and no caller-authorisation check dominates that statement.",
+    "spans": [
+     {
+      "path": "contracts/Admin.sol",
+      "a": 25,
+      "b": 25
+     }
+    ],
+    "evals": [
+     {
+      "who": "execution-challenge-access-control@1",
+      "out": "supports",
+      "independence": "same-family"
+     }
+    ],
+    "reproduced": false,
+    "engines": [
+     "execution-challenge-access-control@1",
+     "solidity-structural-specialists@1"
+    ],
+    "first_seen": null
+   },
+   {
+    "id": "664506068054b08d92ae4f5a73f1698dcc3074eae813e7d6603e6972726a90cc",
+    "class": "delegatecall",
+    "contract": "Misc",
+    "function": "fwdImpl",
+    "tier": "inconclusive",
+    "claim": "Misc.fwdImpl delegatecalls to impl (contracts/Misc.sol:15), whose address is a storage variable (impl) that an unguarded function can set, with no caller-authorisation check before it.",
+    "spans": [
+     {
+      "path": "contracts/Misc.sol",
+      "a": 15,
+      "b": 15
+     }
+    ],
+    "evals": [
+     {
+      "who": "execution-challenge-delegatecall@1",
+      "out": "supports",
+      "independence": "same-family"
+     }
+    ],
+    "reproduced": false,
+    "engines": [
+     "execution-challenge-delegatecall@1",
+     "solidity-structural-specialists@1"
+    ],
+    "first_seen": null
+   },
+   {
+    "id": "6bb48e5f68a132b038d097c145d85882d2b41a64f76965533fcaa3db8dd4dc94",
+    "class": "access-control",
+    "contract": "Config",
+    "function": "mint",
+    "tier": "inconclusive",
+    "claim": "Config.mint increases supply[to] for a caller-chosen account without consuming a matching amount from the caller (contracts/Admin.sol:28) and no caller-authorisation check dominates that statement.",
+    "spans": [
+     {
+      "path": "contracts/Admin.sol",
+      "a": 28,
+      "b": 28
+     }
+    ],
+    "evals": [
+     {
+      "who": "execution-challenge-access-control@1",
+      "out": "supports",
+      "independence": "same-family"
+     }
+    ],
+    "reproduced": false,
+    "engines": [
+     "execution-challenge-access-control@1",
+     "solidity-structural-specialists@1"
+    ],
+    "first_seen": null
+   },
+   {
+    "id": "7054e230b3cd528cf4439f298cb2082d924b2a2f2704010cd5415cf8e7bec0d3",
+    "class": "selfdestruct",
+    "contract": "Misc",
+    "function": "killOpen",
+    "tier": "inconclusive",
+    "claim": "Misc.killOpen can selfdestruct the contract (contracts/Misc.sol:29) and no caller-authorisation check dominates it.",
+    "spans": [
+     {
+      "path": "contracts/Misc.sol",
+      "a": 29,
+      "b": 29
+     }
+    ],
+    "evals": [
+     {
+      "who": "execution-challenge-selfdestruct@1",
+      "out": "supports",
+      "independence": "same-family"
+     }
+    ],
+    "reproduced": false,
+    "engines": [
+     "execution-challenge-selfdestruct@1",
+     "solidity-structural-specialists@1"
+    ],
+    "first_seen": null
+   },
+   {
+    "id": "7082ebf35ae472d65cf6a60b9ac386ff24c6815ea0520346e945c4a0edd9461f",
+    "class": "initializer",
+    "contract": "Misc",
+    "function": "initOpen",
+    "tier": "inconclusive",
+    "claim": "Misc.initOpen sets the authority variable owner (contracts/Misc.sol:10) with no caller check and no one-time guard, so any account can call it (again) and take control.",
+    "spans": [
+     {
+      "path": "contracts/Misc.sol",
+      "a": 10,
+      "b": 10
+     }
+    ],
+    "evals": [
+     {
+      "who": "execution-challenge-initializer@1",
+      "out": "supports",
+      "independence": "same-family"
+     }
+    ],
+    "reproduced": false,
+    "engines": [
+     "execution-challenge-initializer@1",
+     "solidity-structural-specialists@1"
+    ],
+    "first_seen": null
+   },
+   {
+    "id": "977ab14bf72cb143dfb696802bb0694318def40a44a4562ca6ff331794c3292b",
+    "class": "access-control",
+    "contract": "ModArg",
+    "function": "setOtherWrongArg",
+    "tier": "inconclusive",
+    "claim": "ModArg.setOtherWrongArg changes the state variable other (privileged-looking function name \"setOtherWrongArg\") (contracts/ModArg.sol:10) and no caller-authorisation check dominates that statement.",
+    "spans": [
+     {
+      "path": "contracts/ModArg.sol",
+      "a": 10,
+      "b": 10
+     }
+    ],
+    "evals": [
+     {
+      "who": "execution-challenge-access-control@1",
+      "out": "supports",
+      "independence": "same-family"
+     }
+    ],
+    "reproduced": false,
+    "engines": [
+     "execution-challenge-access-control@1",
+     "solidity-structural-specialists@1"
+    ],
+    "first_seen": null
+   },
+   {
+    "id": "b88bee83650ec5c35d659a6d7a8c56db04dfef73d3408a9ad6e53f11d5f6de3a",
+    "class": "access-control",
+    "contract": "Config",
+    "function": "setFeeOpen",
+    "tier": "inconclusive",
+    "claim": "Config.setFeeOpen changes the state variable fee (privileged-looking function name \"setFeeOpen\") (contracts/Admin.sol:20) and no caller-authorisation check dominates that statement.",
+    "spans": [
+     {
+      "path": "contracts/Admin.sol",
+      "a": 20,
+      "b": 20
+     }
+    ],
+    "evals": [
+     {
+      "who": "execution-challenge-access-control@1",
+      "out": "supports",
+      "independence": "same-family"
+     }
+    ],
+    "reproduced": false,
+    "engines": [
+     "execution-challenge-access-control@1",
+     "solidity-structural-specialists@1"
+    ],
+    "first_seen": null
+   },
+   {
+    "id": "cdd16dfcd36412cb8c4ec5387e35da8a729c9ed19036c5ed47e684e63c43bf98",
+    "class": "reentrancy",
+    "contract": "Bank2",
+    "function": "claimBonus",
+    "tier": "inconclusive",
+    "claim": "Bank2.claimBonus makes an external call that hands control to msg.sender (contracts/Bank2.sol:30) and only afterwards updates claimed[msg.sender] (contracts/Bank2.sol:32), which it relied on before the call; a re-entering receiver would see stale state.",
+    "spans": [
+     {
+      "path": "contracts/Bank2.sol",
+      "a": 30,
+      "b": 30
+     },
+     {
+      "path": "contracts/Bank2.sol",
+      "a": 32,
+      "b": 32
+     }
+    ],
+    "evals": [
+     {
+      "who": "condition-validator-reentrancy-gas-stipend@1+r1f5ee05df737c19f",
+      "out": "inconclusive",
+      "independence": "same-family"
+     },
+     {
+      "who": "reentrancy-execution-validator@1",
+      "out": "supports",
+      "independence": "same-family"
+     }
+    ],
+    "reproduced": false,
+    "engines": [
+     "condition-validator-reentrancy-gas-stipend@1+r1f5ee05df737c19f",
+     "reentrancy-execution-validator@1",
+     "solidity-structural-specialists@1"
+    ],
+    "first_seen": null
+   },
+   {
+    "id": "1c05aa4e2d409112df57f3f8546d1608db47b8aa9121b052889927b45dd3d90f",
+    "class": "reentrancy",
+    "contract": "Bank",
+    "function": "withdrawHelper",
+    "tier": "weakened",
+    "claim": "Bank.withdrawHelper makes an external call that hands control to to (contracts/Bank.sol:47) (the call is reached through Bank._pay) and only afterwards updates balances[msg.sender] (contracts/Bank.sol:43), which it relied on before the call; a re-entering receiver would see stale state.",
+    "spans": [
+     {
+      "path": "contracts/Bank.sol",
+      "a": 47,
+      "b": 47
+     },
+     {
+      "path": "contracts/Bank.sol",
+      "a": 42,
+      "b": 42
+     },
+     {
+      "path": "contracts/Bank.sol",
+      "a": 43,
+      "b": 43
+     }
+    ],
+    "evals": [
+     {
+      "who": "condition-validator-reentrancy-gas-stipend@1+r1f5ee05df737c19f",
+      "out": "inconclusive",
+      "independence": "same-family"
+     },
+     {
+      "who": "reentrancy-execution-validator@1",
+      "out": "weakens",
+      "independence": "same-family"
+     }
+    ],
+    "reproduced": false,
+    "engines": [
+     "condition-validator-reentrancy-gas-stipend@1+r1f5ee05df737c19f",
+     "reentrancy-execution-validator@1",
+     "solidity-structural-specialists@1"
+    ],
+    "first_seen": null
+   },
+   {
+    "id": "a17f5c080a0f52d47e2451f91a7c7098372beb89f5cd06fdccfd147ca7dfea72",
+    "class": "reentrancy",
+    "contract": "Bank",
+    "function": "withdrawBad",
+    "tier": "weakened",
+    "claim": "Bank.withdrawBad makes an external call that hands control to msg.sender (contracts/Bank.sol:15) and only afterwards updates balances[msg.sender] (contracts/Bank.sol:17), which it relied on before the call; a re-entering receiver would see stale state.",
+    "spans": [
+     {
+      "path": "contracts/Bank.sol",
+      "a": 15,
+      "b": 15
+     },
+     {
+      "path": "contracts/Bank.sol",
+      "a": 17,
+      "b": 17
+     }
+    ],
+    "evals": [
+     {
+      "who": "condition-validator-reentrancy-gas-stipend@1+r1f5ee05df737c19f",
+      "out": "inconclusive",
+      "independence": "same-family"
+     },
+     {
+      "who": "reentrancy-execution-validator@1",
+      "out": "weakens",
+      "independence": "same-family"
+     }
+    ],
+    "reproduced": false,
+    "engines": [
+     "condition-validator-reentrancy-gas-stipend@1+r1f5ee05df737c19f",
+     "reentrancy-execution-validator@1",
+     "solidity-structural-specialists@1"
+    ],
+    "first_seen": null
+   },
+   {
+    "id": "30936d862568243bba6e05ac4b5a4469c020ff7e4ec3d4577132136835ed343c",
+    "class": "tx-origin",
+    "contract": "Misc",
+    "function": "viaOrigin",
+    "tier": "hypothesis",
+    "claim": "Misc.viaOrigin authorises with tx.origin (contracts/Misc.sol:25: tx.origin == owner).",
+    "spans": [
+     {
+      "path": "contracts/Misc.sol",
+      "a": 25,
+      "b": 25
+     }
+    ],
+    "evals": [
+     {
+      "who": "no-independent-validator@1",
+      "out": "inconclusive",
+      "independence": "same-family"
+     }
+    ],
+    "reproduced": false,
+    "engines": [
+     "no-independent-validator@1",
+     "solidity-structural-specialists@1"
+    ],
+    "first_seen": null
+   }
+  ],
+  "sources": {
+   "files": "eval/dev/contracts (served as acme/rehearsal-vault)",
+   "functions": "engines/structural-examined.json",
+   "leads": "dossier.json findings.investigations",
+   "steps": "evidence.json steps[n=28].outputs.steps"
+  }
+ },
  "label": "REPLAY of a recorded rehearsal: a synthetic fixture repository on an isolated network. Not a real bounty and not live.",
  "target": {
   "programme": "Rehearsal Vault (sherlock:9901)",

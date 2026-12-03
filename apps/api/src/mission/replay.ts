@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import type { InvestigationRecord } from "../analysis/solidity/findings.js";
+import { leadView, type LeadView } from "./investigation.js";
 
 /**
  * The Mission Control replay: one recorded run (docs/research-runs/rehearsal-1/evidence.json), reduced to the stages the page
@@ -12,8 +14,16 @@ export const REPLAY_SOURCE = "docs/research-runs/rehearsal-1/evidence.json";
 
 export type StageKey = "scout" | "map" | "propose" | "approve" | "investigate" | "dossier";
 export interface ReplayStage { key: StageKey; title: string; recorded_ms: number; facts: Array<[string, string]>; pointer: string }
+/** The recorded run in the same shape as GET /v1/research/runs/:id/investigation, so the hub renders both the same way. */
+export interface ReplayInvestigation {
+  source: "replay"; repository: string; commit: string;
+  steps: Array<{ key: string; status: string; ms: number | null; live: false; worker: string }>;
+  files: Array<{ path: string; text: string }>; functions: string[]; leads: LeadView[];
+  sources: { files: string; functions: string; leads: string; steps: string };
+}
 export interface Replay {
   source: { path: string; sha256: string; recorded_at: string; result: string };
+  investigation: ReplayInvestigation;
   label: string;
   target: { programme: string; repository: string; commit: string };
   stages: ReplayStage[];
@@ -39,8 +49,21 @@ export function buildReplay(root: string): Replay {
   const d = e.dossier_summary as J;
   const sum = (...ks: number[]) => ks.reduce((t, k) => t + num(step(k).ms, `step ${k} ms`), 0);
 
+  // the investigation, from the run's own records: examined files and functions, the dossier's finding records, the step timings
+  const examined = JSON.parse(readFileSync(join(root, "docs/research-runs/rehearsal-1/engines/structural-examined.json"), "utf8")) as { files: string[]; functions: string[] };
+  const dossier = JSON.parse(readFileSync(join(root, "docs/research-runs/rehearsal-1/dossier.json"), "utf8")) as { findings: { investigations: InvestigationRecord[] } };
+  const investigation: ReplayInvestigation = {
+    source: "replay", repository: str(e.pin.repository, "repository"), commit: str(e.pin.commit, "commit"),
+    steps: run.map((x) => ({ key: str(x.step, "step"), status: str(x.status, "status"), ms: num(x.ms, "ms"), live: false as const, worker: "remote-local" })),
+    // the fixture repository the rehearsal served (scripts/first-investigation-rehearsal.ts: eval/dev/contracts)
+    files: examined.files.map((path) => ({ path, text: readFileSync(join(root, "eval/dev", path), "utf8") })),
+    functions: examined.functions.map((f) => f.split(" ")[0]!),
+    leads: dossier.findings.investigations.map((r) => leadView(r, new Map())),
+    sources: { files: "eval/dev/contracts (served as acme/rehearsal-vault)", functions: "engines/structural-examined.json", leads: "dossier.json findings.investigations", steps: "evidence.json steps[n=28].outputs.steps" },
+  };
   return {
     source: { path: REPLAY_SOURCE, sha256: createHash("sha256").update(text).digest("hex"), recorded_at: str(e.started_at, "started_at"), result: str(e.result, "result") },
+    investigation,
     label: "REPLAY of a recorded rehearsal: a synthetic fixture repository on an isolated network. Not a real bounty and not live.",
     target: { programme: `${str(p.project_name, "programme")} (${str(p.canonical_key, "key")})`, repository: str(e.pin.repository, "repository"), commit: str(e.pin.commit, "commit") },
     stages: [

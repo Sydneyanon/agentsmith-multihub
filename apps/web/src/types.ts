@@ -263,7 +263,7 @@ export interface EvalMeasurement {
 }
 export interface EvalMetricDef { id: string; label: string; definition: string; direction: "up" | "down"; kinds: string[] | string; gate: "zero" | "one_if_deterministic" | null; gateSource: string | null }
 export interface EvalComponent {
-  component: { id: string; name: string; kinds: string[]; deterministic: boolean; identities: string[]; stepKeys: string[]; integration: string; status: string; evidence: string };
+  component: { id: string; name: string; kinds: string[]; deterministic: boolean; identities: string[]; stepKeys: string[]; integration: string; status: string; evidence: string; config?: Array<[string, string]>; improve?: string; currentVersion?: string };
   metrics: Array<{ metric: string; applicable: boolean; status: "not_applicable" | "not_measured" | "measured"; measurements: EvalMeasurement[] }>;
   measured: number;
   activity_in_this_database: Array<{ step_key: string; status: string; steps: number; last_at: string | null }> | null;
@@ -278,7 +278,10 @@ export interface EngineEvaluation {
   metrics: EvalMetricDef[]; components: EvalComponent[];
   comparisons: Array<{ metric: string; set: string; set_description: string; rows: EvalMeasurement[] }>;
   questions: EvalQuestion[]; machines: EvalMachine[];
+  breakdowns?: EvalBreakdown[];
 }
+export interface EvalBreakdown { id: string; kind: "per_class" | "by_rule" | "calibration"; component: string; set: { id: string; description: string; kind: string }; engine_version: string; exposure: string;
+  items: Array<{ key: string; numerator: number; denominator: number; value: number | null; interval95: { lower: number; upper: number } | null }>; source: { path: string; sha256: string; pointer: string }; note: string }
 
 /** GET /v1/mission (Mission Control; mission/1). */
 export interface MissionSource { key: string; name: string; enabled: boolean; access_status: string; programmes: number; last_success_at: string | null; consecutive_failures: number;
@@ -294,5 +297,5 @@ export interface Mission {
     totals: { programmes: number; active_or_reported: number; new_7d: number } };
   bounties: { order: string; suitable: number; top: MissionBounty[] };
   current: { active: MissionRun[]; last_finished: { id: string; status: string; ended_at: string; repository: string | null; project_name: string | null } | null };
-  replay: { source: { path: string; sha256: string; recorded_at: string; result: string }; label: string; target: { programme: string; repository: string; commit: string }; stages: ReplayStage[] };
+  replay: { source: { path: string; sha256: string; recorded_at: string; result: string }; label: string; target: { programme: string; repository: string; commit: string }; stages: ReplayStage[]; investigation?: { leads: unknown[] } };
 }

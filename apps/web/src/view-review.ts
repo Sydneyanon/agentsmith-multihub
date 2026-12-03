@@ -1,0 +1,65 @@
+import { h } from "./dom.js";
+import { ApiError } from "./api.js";
+import { errorState } from "./components.js";
+import { relativeTime, shortHash } from "./format.js";
+import type { Ctx } from "./ctx.js";
+import { shortWho, type InvLead, type Tier } from "./view-investigation.js";
+
+/**
+ * Review: what is waiting for the owner. (1) Research proposals to approve and sign (0034; says so plainly when not activated).
+ * (2) Findings: every investigation record, highest evidence tier first, on a ladder from lead to submission. The last two rungs
+ * are the owner's (confirm, submit) and are never lit by the system: there is no human-review API yet, and nothing is submitted
+ * automatically. Read-only.
+ */
+
+export interface ReviewItem extends InvLead { snapshot: { id: string; repository: string; commit: string; run_id: string; sealed_at: string }; bounty: { id: string; project: string } | null }
+export interface ReviewFindings { snapshots: number; by_tier: Record<Tier, number>; human_review: { available: boolean; note: string }; items: ReviewItem[] }
+interface Proposal { id: string; repository: string; commit_sha: string | null; reasons: unknown[]; proposed_at: string; expires_at: string; state?: string; programme?: { project_name?: string } | null; project_name?: string }
+
+export const LADDER = ["LEAD", "CHALLENGED", "REPRODUCED", "YOU CONFIRM", "YOU SUBMIT"] as const;
+/** How far a finding has climbed: 0 lead · 1 challenged · 2 reproduced. Rungs 3 and 4 are human decisions and are never lit here. */
+export function rung(i: Pick<InvLead, "tier" | "evals" | "reproduced">): number { return i.reproduced || i.tier === "reproduced" ? 2 : i.evals.length > 0 ? 1 : 0; }
+export const TIER_LABEL: Record<Tier, [string, string]> = {
+  reproduced: ["REPRODUCED", "green"], supported: ["SUPPORTED (independent)", "green"], inconclusive: ["INCONCLUSIVE", "amber"], hypothesis: ["LEAD ONLY", "grey"], weakened: ["WEAKENED", "red"],
+};
+
+export function findingCard(i: ReviewItem): HTMLElement {
+  const r = rung(i); const [tl, tt] = TIER_LABEL[i.tier];
+  const indep = i.evals.filter((e) => e.independence === "cross-family").length;
+  return h("a", { class: `rv-card tier-${i.tier}`, href: `#/mission/run/${i.snapshot.run_id}` },
+    h("div", { class: "rv-top" }, h("span", { class: "rv-fn" }, `${i.contract ?? "?"}.${i.function ?? "?"}`), h("span", { class: `rv-tier tone-${tt}` }, tl)),
+    h("div", { class: "rv-meta" }, `${i.class ?? "unclassified"} · ${i.bounty?.project ?? i.snapshot.repository} @ ${shortHash(i.snapshot.commit, 8)}`),
+    h("ol", { class: "rv-ladder" }, ...LADDER.map((s, k) => h("li", { class: k < r ? "done" : k === r ? (i.tier === "weakened" && k === 1 ? "fail" : "here") : k >= 3 ? "human" : "" }, s))),
+    i.claim ? h("p", { class: "rv-claim" }, i.claim) : null,
+    h("div", { class: "rv-spans" }, ...i.spans.slice(0, 4).map((s) => h("code", {}, `${s.path.split("/").pop()}:${s.a}${s.b !== s.a ? `-${s.b}` : ""}`))),
+    i.evals.length ? h("ul", { class: "rv-evals" }, ...i.evals.map((e) => h("li", { class: `o-${e.out}` }, `${e.out === "supports" ? "✓" : e.out === "weakens" || e.out === "contradicts" ? "✕" : "?"} ${shortWho(e.who)} → ${e.out}`, h("small", {}, ` · ${e.independence.replace("-", " ")}`))))
+      : h("p", { class: "muted small" }, "Not challenged yet."),
+    h("p", { class: "rv-note" }, i.tier === "weakened" ? "A validator weakened this lead." : indep ? `${indep} independent check${indep === 1 ? "" : "s"} support this.` : i.evals.length ? "Only same-family checks so far: not independent evidence." : "", " Tap to see it in the code ▸"));
+}
+
+export function findingsBody(f: ReviewFindings): HTMLElement {
+  const order: Tier[] = ["reproduced", "supported", "inconclusive", "hypothesis", "weakened"];
+  return h("div", { class: "rv-findings" },
+    h("div", { class: "rv-tiers" }, ...order.map((t) => h("div", { class: `tone-${TIER_LABEL[t][1]}` }, h("b", {}, String(f.by_tier[t] ?? 0)), h("span", {}, TIER_LABEL[t][0])))),
+    h("p", { class: "callout" }, "Confirm and Reject arrive with the human-review step (not built yet). The tier shown is computed from stored records; severity and submission are always yours, and nothing is submitted automatically."),
+    f.items.length ? h("div", { class: "rv-list" }, ...f.items.map(findingCard)) : h("p", { class: "muted" }, f.snapshots ? "No findings recorded." : "No investigation has run in this database yet, so there are no findings to review."));
+}
+
+function proposalsBody(list: Proposal[]): HTMLElement {
+  if (!list.length) return h("p", { class: "muted" }, "Nothing is waiting for your approval.");
+  return h("div", { class: "rv-list" }, ...list.map((p) => h("div", { class: "rv-card rv-prop" },
+    h("div", { class: "rv-top" }, h("span", { class: "rv-fn" }, p.programme?.project_name ?? p.project_name ?? p.repository), h("span", { class: "rv-tier tone-violet" }, "AWAITING YOUR SIGNATURE")),
+    h("div", { class: "rv-meta" }, `${p.repository} · ${p.commit_sha ? `commit ${shortHash(p.commit_sha, 12)}` : "you pin the commit"} · proposed ${relativeTime(p.proposed_at)} · expires ${relativeTime(p.expires_at)}`),
+    h("ul", { class: "small" }, ...p.reasons.slice(0, 4).map((r) => h("li", {}, typeof r === "string" ? r : (r as { reason?: string; text?: string })?.reason ?? (r as { text?: string })?.text ?? JSON.stringify(r)))),
+    h("p", { class: "muted small" }, "Approving names an exact commit; the worker accepts it only with your offline Ed25519 signature."))));
+}
+
+export function renderReview(ctx: Ctx): HTMLElement {
+  const props = h("div", {}, h("p", { class: "muted" }, "Loading…")); const finds = h("div", {}, h("p", { class: "muted" }, "Loading…"));
+  const notActive = () => h("p", { class: "callout callout-warn" }, "Approvals are not activated in production yet: migration 0034 (and 0035, signatures) needs your approval to apply. Until then nothing can be proposed or approved, and no research runs.");
+  void ctx.api.get<{ installed?: boolean; items?: Proposal[] }>("/v1/research/proposals?state=open").then((d) => props.replaceChildren(d.installed === false ? notActive() : proposalsBody(d.items ?? [])),
+    (e: unknown) => { const b = e instanceof ApiError ? (e.body as { error?: string } | undefined) : undefined; props.replaceChildren(b?.error === "approvals_not_installed" ? notActive() : errorState(e)); });
+  void ctx.api.get<ReviewFindings>("/v1/review/findings").then((f) => finds.replaceChildren(findingsBody(f)), (e: unknown) => finds.replaceChildren(errorState(e)));
+  return h("div", { class: "view" }, h("div", { class: "view-head" }, h("h1", {}, "Review"), h("p", { class: "muted small" }, "What is waiting for you: approvals to sign, and findings to confirm.")),
+    h("h2", {}, "Waiting for your approval"), props, h("h2", { class: "rv-h" }, "Findings · evidence ladder"), finds);
+}
