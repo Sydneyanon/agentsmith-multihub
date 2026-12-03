@@ -78,6 +78,10 @@ describe.skipIf(skipIntegration)("truth loop, known-answer cases: lead -> challe
       expect(t.investigation_id).toBe(runId); expect(t.lead_id).toBe(l.id);
       expect(t.challenge.length).toBeGreaterThan(0); expect(t.adjudication).toHaveLength(1);
       expect(t.experience.linked).toBe(false); // stored verdict, not learning
+      // the decisions of the investigation are in the same trace: which engines ran, which did not, and the reproduction decision
+      const eng = Object.fromEntries(t.decisions.engines.map((e: { step: string; ran: boolean; status: string }) => [e.step, e.ran ? e.status : "not_run"]));
+      expect(eng).toMatchObject({ analyze_structure: "succeeded", challenge_leads: "succeeded", specialist_reproduce: "succeeded", foundry_validate: "succeeded", slither_scan: "not_run", apex_shadow: "not_run", specialist_review: "not_run" });
+      expect(t.decisions.continuations).toMatchObject([{ decision_id: decisionId, leads: reproducible.length, by: "owner" }]); expect(t.decisions.predictions_recorded).toBe(0);
       record.push({ lead_id: l.id, contract: l.contract, function: l.fn, class: l.cls, known_answer: /Vuln$/.test(l.contract) ? "vulnerable" : "safe", challenge: t.challenge.map((e: { outcome: string }) => e.outcome), reproduction: forge, reproduction_notes: before.reproduction.evaluations.map((e: { text?: string }) => String(e.text ?? "")), verdict, standing: t.standing });
     }
     await app.close();

@@ -9,11 +9,12 @@ BUILT / CONNECTED / VERIFIED (tests) / MERGED / DEPLOYED / OPERATIONAL (seen wor
 | Capability | Level reached | Evidence | What is missing |
 |---|---|---|---|
 | Brain tab (truth loop, five answers, trace by investigation id, history) | DEPLOYED | PR #59, image `sha256:594715df…`, live assets hash-checked | owner's check with real data on phone and desktop |
-| Owner verdict and withdrawal (four verdicts) | DEPLOYED | PR #61, commit `642f36d`, image `sha256:b694677b…f6d0ee`, smoke 41/41, live route answers 401 unauthenticated | no verdict has been recorded in production yet |
+| Owner verdict and withdrawal (four verdicts) | DEPLOYED | PR #61 and #62, commit `a8681b9`, image `sha256:40fa1f77…836830d`, smoke 41/41, live route answers 401 unauthenticated | no verdict has been recorded in production yet |
 | Truth loop end to end, one investigation id | VERIFIED locally | `docs/research-runs/truth-loop-known-answer-1`, `truth-loop-known-answer.integration.test.ts` | production has no tool host: reproduction executes nothing there |
 | Reproduction without draft tables | VERIFIED locally | same test asserts `research_effort`, `research_decisions`, `hypothesis_outcomes` are absent | excluded from the production build; needs an isolated runner (owner gate) |
 | Full verdict vocabulary (seven) and linked experience records | BUILT as a draft, VERIFIED on throwaway databases | `db/drafts/b1-brain-verdicts`, `brain.integration.test.ts` | production migration (owner gate) |
 | Foundry tools | VERIFIED locally | `deploy/tools/tools.lock.json`, verified image under `~/.cache/agentsmith-tools/image` (forge 1.5.1) | no container image for a runner; not in the production image by design |
+| Decisions of an investigation in the lead trace (target decision with policy rules and score, engines run and not run, reproduction decision) | VERIFIED | `investigationDecisions`, tests against a policy-approved run | predictions before acting are not recorded (decision ledger) |
 | Learning | none | Brain reports `improvements_measured: 0` | outcome labels, a baseline, a promotion record |
 
 ## Owner gates open
@@ -25,13 +26,14 @@ BUILT / CONNECTED / VERIFIED (tests) / MERGED / DEPLOYED / OPERATIONAL (seen wor
 
 ## Next, in order (mandate section 14)
 
-1. Brain trace: show research decisions (policy verdicts, skipped actions) per investigation.
-2. Engine baselines on the real-code known-answer repository (`crytic/not-so-smart-contracts`, already used in local runs 1 to 4).
-3. Decision ledger records before outcomes (prediction, considered, selected, skipped, expected and actual cost).
-4. Knowledge Library source audit; Sentinel only after its I4 to I7 prerequisites.
+1. Engine baselines on the real-code known-answer repository (`crytic/not-so-smart-contracts`, already used in local runs 1 to 4).
+2. Decision ledger records before outcomes (prediction, considered, selected, skipped, expected and actual cost).
+3. Knowledge Library source audit; Sentinel only after its I4 to I7 prerequisites.
 
 ## Log
 
+- 2026-12-03: PR #62 merged (`a8681b9`), image `sha256:40fa1f77…836830d` smoke 41/41, deployed to the API and autopilot machines and
+  verified live. Lead trace now carries the investigation's recorded decisions.
 - 2026-12-03: audit of main (`642f36d`), production (API and autopilot on `30aa17f`), open PRs (#3 to #20, old stacked drafts, none
   current). Verdict release deployed and verified live. Known-answer truth loop run 1: two leads, both challenged, reproduced with
   forge, confirmed through the owner route, zero learned. Reproduction's effort row made optional. b1 draft written and tested.

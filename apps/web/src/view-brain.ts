@@ -45,7 +45,7 @@ export interface LeadTrace {
   investigation_id: string; lead_id: string; standing: string;
   lead: { at: string | null; claim: string; rationale: string; class: string; by: string; by_kind: string; version: string; repository: string | null; commit: string | null; evidence: Array<{ path: string; from: number; to: number; role: string }> };
   challenge: TraceRecord[]; reproduction: { evaluations: TraceRecord[]; steps: Array<{ id: string; key: string; status: string; at: string | null; completed_at: string | null }> };
-  adjudication: TraceRecord[]; other_reviews: TraceRecord[]; adjudication_vocabulary?: { available: string[]; not_yet: string[]; note: string; severities?: string[] }; experience: { records: TraceRecord[]; linked: boolean; note: string };
+  adjudication: TraceRecord[]; other_reviews: TraceRecord[]; adjudication_vocabulary?: { available: string[]; not_yet: string[]; note: string; severities?: string[] }; experience: { records: TraceRecord[]; linked: boolean; note: string }; decisions?: InvestigationDecisions;
 }
 
 export const STAGE_STATUS: Record<string, Word> = {
@@ -227,6 +227,31 @@ export function verdictForm(t: LeadTrace, submit: (path: "adjudication" | "withd
       vocab.not_yet.length ? ` Not available yet: ${vocab.not_yet.map(words).join(", ")}. ${vocab.note}` : ""));
 }
 
+export interface InvestigationDecisions {
+  target: { at: string | null; decided_by: string; decided_by_kind: string; decision: string; repository: string; commit_binding: string;
+    policy: { version: string; verdict: string; commit: string | null; research_score: number; score_components: Record<string, number>; rules: Array<{ rule: string; pass: boolean; detail: string }> } | null } | null;
+  engines: Array<{ engine: string; step: string; ran: boolean; status: string; seconds?: number | null; reason?: string }>;
+  continuations: Array<{ at: string | null; by: string; what: string; decision_id: string | null; leads: number | null }>;
+  predictions_recorded: number; note: string;
+}
+
+/** The decisions stored for the investigation: why the target was taken, which engines ran and which did not, and reproduction decisions. */
+export function decisionsPanel(d: InvestigationDecisions): HTMLElement {
+  const t = d.target; const p = t?.policy ?? null;
+  return h("section", { class: "bn-decisions", "aria-label": "Decisions on this investigation" },
+    h("h3", { class: "bn-h3" }, "Decisions on this investigation"),
+    t ? h("div", {},
+      h("p", { class: "bn-text" }, `Target ${t.decision} by ${t.decided_by} (${words(t.decided_by_kind)})`, t.at ? ` · ${exactTime(t.at)}` : "", ` · ${t.repository} · ${words(t.commit_binding)}`),
+      p ? h("div", {}, h("p", { class: "bn-meta" }, `${p.version} · research score ${p.research_score} (${Object.entries(p.score_components).map(([k, v]) => `${words(k)} ${v}`).join(", ")})`),
+        h("ul", { class: "bn-rules" }, ...p.rules.map((r) => h("li", { class: r.pass ? "ok" : "no" }, h("span", { class: "bn-v" }, r.pass ? "✓" : "✕"), ` ${words(r.rule)}`, r.detail ? h("span", { class: "muted small" }, ` · ${r.detail}`) : null)))) : null)
+      : h("p", { class: "bn-none" }, "No target decision is stored for this investigation (it predates the approval records, or was started by hand)."),
+    h("table", { class: "bn-table" }, h("thead", {}, h("tr", {}, h("th", {}, "Engine"), h("th", {}, "Ran"), h("th", {}, "Result or reason"))),
+      h("tbody", {}, ...d.engines.map((e) => h("tr", { class: e.ran ? "" : "is-skipped" }, h("td", {}, e.engine), h("td", {}, e.ran ? "yes" : "no"),
+        h("td", {}, e.ran ? `${words(e.status)}${e.seconds != null ? ` · ${e.seconds} s` : ""}` : e.reason ?? "not run"))))),
+    ...d.continuations.map((c) => h("p", { class: "bn-text" }, `Reproduction decided by ${c.by}`, c.at ? ` · ${exactTime(c.at)}` : "", c.leads != null ? ` · ${c.leads} lead(s)` : "", c.decision_id ? ` · decision ${c.decision_id.slice(0, 8)}` : "")),
+    h("p", { class: "small muted" }, `PREDICTIONS RECORDED BEFORE ACTING: ${d.predictions_recorded === 0 ? "NOT RECORDED" : d.predictions_recorded}. ${d.note}`));
+}
+
 /** One lead followed through all five stages. Every stage is shown; a stage with nothing recorded for this lead says so. */
 export function traceView(t: LeadTrace, submit?: (path: "adjudication" | "withdrawal", body: Record<string, string>) => Promise<void>): HTMLElement {
   const rec = (r: TraceRecord) => h("li", {}, h("div", {}, h("span", { class: `bn-out tone-${OUTCOME_TONE[r.outcome] ?? "grey"}` }, words(r.outcome)), h("span", { class: "bn-text" }, r.text || "(no text)"),
@@ -248,6 +273,7 @@ export function traceView(t: LeadTrace, submit?: (path: "adjudication" | "withdr
         steps.length ? h("p", { class: "bn-meta" }, steps.map((x) => `${x.key}: ${x.status}`).join(" · ")) : null),
       rung(4, "Adjudication", t.adjudication.length > 0, t.adjudication.length ? h("ul", { class: "bn-items" }, ...t.adjudication.map(rec)) : none("No person has judged this lead."), submit ? verdictForm(t, submit) : null),
       rung(5, "Experience", t.experience.records.length > 0, t.experience.records.length ? h("ul", { class: "bn-items" }, ...t.experience.records.map(rec)) : none(t.experience.note))),
+    t.decisions ? decisionsPanel(t.decisions) : null,
     h("p", { class: "small" }, h("a", { class: "link", href: "#/brain" }, "◂ back to the loop")));
 }
 
