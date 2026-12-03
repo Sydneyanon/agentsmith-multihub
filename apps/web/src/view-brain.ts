@@ -397,7 +397,30 @@ export function decisionsList(b: Brain, a: Autopilot | null): HTMLElement {
 
 const FORGE_PLAIN: Record<string, string> = { building: "being built", built: "built, not tested yet", "qualified-for-real-code-measurement": "passed its practice tests; not yet measured on real code", rejected: "rejected",
   "measured-on-real-code": "measured on real code", "promotion-requested": "waiting for approval", promoted: "promoted, in use" };
-const CAUSE_PLAIN: Record<string, string> = { "model-defect": "a mistake in how it reads code", "rule-defect": "a mistake in a rule", "data-gap": "missing information" };
+const CAUSE_PLAIN: Record<string, string> = { "model-defect": "A mistake in how it reads code", "rule-defect": "A mistake in a rule", "data-gap": "Missing information",
+  "blind-spot": "A blind spot", "rule-scope": "A rule that asked too narrowly", "experiment-reach": "Tests it could not run", cost: "Too costly", overlap: "Repeating the engines",
+  "by-design": "Working as designed", tooling: "A tool limitation", process: "A mistake in how the work was done" };
+/** Each lesson in one plain sentence. A lesson without one here falls back to its kind and its recorded action, so a new lesson is never hidden. */
+export const LESSON_PLAIN: Record<string, string> = {
+  L1: "It treated a multi-signature check as \"no check at all\", so it asked about functions that were actually protected.",
+  L2: "It missed rules and balances defined in a parent contract, so it misjudged contracts that inherit them.",
+  L3: "Almost none of its questions could be tested: most real contracts needed linked libraries, constructor values or a fallback call.",
+  L4: "Most of its questions repeated what the existing engines already flagged; only a few were new.",
+  L5: "A test script misread some contract names, so one result was filed under the wrong contract.",
+  L6: "A frozen test script failed the strict code check and could not be fixed without breaking its fingerprint.",
+  L7: "Two updates written on one line were counted as one, so a transfer looked safer than it was.",
+  L8: "A change was merged before its automatic checks were read.",
+  L9: "Old compilers shorten library names, so libraries in the same file looked identical and its tests gave up.",
+  L10: "Some contracts need compiler versions it does not have, so they cannot be tested at all.",
+  L11: "A change was committed before its code check results were read.",
+  L12: "It picked a test repository the project had already studied, made mostly of test code: its choices must be checked against its own records first.",
+};
+/** Each engine the Forge is building, named in plain words; an unknown one falls back to its version string. */
+export const CANDIDATE_PLAIN: Record<string, string> = {
+  "C-H2-STATE-2": "a sharper version of its own question rule (knows multi-signature checks and inherited rules)",
+  "C-X-STATE-SEQUENCE-2": "a test runner that can handle linked libraries, constructor values, fallback calls and byte arguments",
+};
+export const lessonPlain = (l: { id: string; cause: string; action: string }): string => LESSON_PLAIN[l.id] ?? `${CAUSE_PLAIN[l.cause] ?? words(l.cause)}: ${l.action}`;
 const upper = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
 const stageOf = (b: Brain, k: StageKey): BrainStage => b.stages.find((x) => x.key === k)!;
 export const STAGE_PLAIN: Record<StageKey, string> = { lead: "Leads raised", challenge: "Automatic checks", reproduction: "Re-run as a test", adjudication: "A person's verdict", experience: "Lessons kept" };
@@ -447,9 +470,9 @@ export function betterLines(b: Brain, f: Forge | null): HTMLElement {
   const out: Array<Node | null> = [];
   if (f) {
     out.push(h("p", { class: "bn-text" }, h("b", {}, plural(f.learning.lessons_recorded, "lesson")), ` learned from its own mistakes; ${f.learning.lessons_helped_on_real_code} shown to help on real code so far.`));
-    if (f.lessons.length) out.push(lineList(f.lessons.slice(0, 3).map((l) => `${l.id} · ${CAUSE_PLAIN[l.cause] ?? words(l.cause)}: ${clip(l.action, 120)}`)));
+    if (f.lessons.length) out.push(lineList(f.lessons.slice(0, 3).map((l) => lessonPlain(l))));
     out.push(h("p", { class: "bn-text" }, h("b", {}, f.candidates.length ? `Building ${plural(f.candidates.length, "better engine")}: ` : "No better engine is being built. "),
-      f.candidates.map((c) => `${c.version}, ${FORGE_PLAIN[c.stage] ?? words(c.stage)}`).join("; ")));
+      f.candidates.map((c) => `${CANDIDATE_PLAIN[c.id] ?? c.version}, ${FORGE_PLAIN[c.stage] ?? words(c.stage)}`).join("; ")));
     const promoted = f.candidates.filter((c) => c.stage === "promoted").length;
     out.push(h("p", { class: "bn-gate" }, promoted ? `${plural(promoted, "engine")} promoted with the owner, an independent reviewer and a blind test in agreement.` : "Nothing promoted yet: the owner, an independent reviewer and a blind test must all agree first."));
   } else out.push(h("p", { class: "bn-none" }, "The Forge is not available from this release."));
@@ -544,7 +567,7 @@ export function forgePanel(f: Forge | null | undefined): HTMLElement {
         h("p", { class: "small muted" }, `Promotion: not granted. Missing: ${c.promotion.missing.join("; ")}.`));
     }),
     h("h4", {}, "Lessons · status derived from evidence"),
-    ...f.lessons.map((l) => h("p", { class: "small" }, h("b", {}, `${l.id} `), h("span", { class: "badge" }, l.status.replace(/-/g, " ")), ` ${l.cause}: ${l.action}`, h("span", { class: "muted" }, ` · check: ${l.check}`))));
+    ...f.lessons.map((l) => h("p", { class: "small" }, h("b", {}, `${l.id} `), h("span", { class: "badge" }, l.status.replace(/-/g, " ")), ` ${lessonPlain(l)}`, h("span", { class: "muted" }, ` · What it changed: ${l.action} · How we will know it helped: ${l.check}`))));
 }
 
 export function renderBrain(ctx: Ctx, stage?: string, sub?: string): HTMLElement {

@@ -18,7 +18,9 @@ export type TractKey = "engines-lead" | "lead-challenge" | "challenge-reproducti
 export interface HeroRegion { key: RegionKey; name: string; what: string; records: number; recent: number | null; lit: boolean; caption: string; href: string }
 export interface HeroTract { key: TractKey; from: RegionKey; to: RegionKey; ever: number; fired: number | null; pulses: number; note: string }
 export interface HeroModel { regions: HeroRegion[]; tracts: HeroTract[]; fired: number; windowHours: number; selected: RegionKey | null }
-export interface ReplayFrame { week: string; label: string; text: string; tracts: Partial<Record<TractKey, number>>; flashes: Partial<Record<RegionKey, number>>; wrong: number }
+/** `totals`: a region's own count AS OF the end of that week, only where the stored history really holds one (leads stored by then, lessons
+ * written by then); every other region shows "—" during a replay, never today's total. */
+export interface ReplayFrame { week: string; label: string; text: string; tracts: Partial<Record<TractKey, number>>; flashes: Partial<Record<RegionKey, number>>; wrong: number; totals: Partial<Record<RegionKey, number>> }
 
 export const LIVE_CAP = 6; // sparks drawn per path; the caption and chips always give the true count
 export const REPLAY_CAP = 8;
@@ -72,7 +74,7 @@ const weekLabel = (w: string): string => { const d = new Date(`${w}T00:00:00Z`);
  * wrong flash red in Checks. Nothing is interpolated or invented.
  */
 export function replayFrames(b: Brain, weeks = 12): ReplayFrame[] {
-  const rows = b.history.slice(-weeks); const gen = new Date(b.generated_at).getTime();
+  const rows = b.history.slice(-weeks); const gen = new Date(b.generated_at).getTime(); const skipped = b.history.length - rows.length;
   return rows.map((w, i) => {
     const start = new Date(`${w.week}T00:00:00Z`).getTime(); const end = start + 7 * 86_400_000;
     const covered = !Number.isNaN(start) && start >= gen - 29 * 86_400_000;
@@ -82,7 +84,8 @@ export function replayFrames(b: Brain, weeks = 12): ReplayFrame[] {
     const tracts: Partial<Record<TractKey, number>> = { "engines-lead": w.leads, "challenge-reproduction": w.verified, "reproduction-adjudication": w.adjudicated, "adjudication-experience": lessons };
     if (challenged !== null) tracts["lead-challenge"] = challenged;
     const text = `Week of ${weekLabel(w.week)}: ${plural(w.leads, "lead")} raised${challenged !== null ? `, ${challenged} checked` : ""}. Of them, so far: ${w.wrong} proved wrong, ${w.verified} verified, ${w.adjudicated} judged by a person. ${plural(lessons, "lesson")} written.`;
-    return { week: w.week, label: `Week of ${weekLabel(w.week)}`, text, tracts, flashes: { lead: w.leads, experience: lessons }, wrong: w.wrong };
+    const leadsByThen = b.history.slice(0, skipped + i + 1).reduce((a, x) => a + x.leads, 0);
+    return { week: w.week, label: `Week of ${weekLabel(w.week)}`, text, tracts, flashes: { lead: w.leads, experience: lessons }, wrong: w.wrong, totals: { lead: leadsByThen, experience: w.cumulative_lessons } };
   });
 }
 
@@ -213,7 +216,7 @@ export function brainHero(opts: BrainHeroOptions = {}): BrainHero {
     if (!model) return;
     status.textContent = mode === "replay" ? `REPLAY · ${frameIdx === null ? "" : `${frameIdx + 1} / ${frames.length}`}` : model.fired ? `LIVE · ${plural(model.fired, "record")} in the last ${model.windowHours} h` : `LIVE · quiet for ${model.windowHours} h`;
     status.className = `bnh-status${model.fired && mode === "live" ? " is-firing" : ""}`;
-    date.hidden = mode !== "replay" || frameIdx === null; date.textContent = mode === "replay" && frameIdx !== null ? frames[frameIdx]?.label ?? "" : "";
+    syncChips(); date.hidden = mode !== "replay" || frameIdx === null; date.textContent = mode === "replay" && frameIdx !== null ? frames[frameIdx]?.label ?? "" : "";
     canvas.setAttribute("aria-label", mode === "replay" ? `Replay: ${frames[frameIdx ?? 0]?.text ?? ""}` : `The Brain: ${model.regions.map((r) => `${r.name} ${r.records}`).join(", ")}. ${model.fired} records in the last ${model.windowHours} hours.`);
   }
   function renderChips(): void {
@@ -315,9 +318,22 @@ export function brainHero(opts: BrainHeroOptions = {}): BrainHero {
       const xx = Math.max(8, Math.min(W - 8, x)); const yy = Math.max(14, Math.min(H - 20, y)); g.textAlign = align;
       g.font = `600 ${small ? 10 : 11.5}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`; g.globalAlpha = (r.lit ? 1 : 0.6) * (f && f !== r.key ? 0.45 : 1);
       g.fillStyle = r.lit ? colors[TONE_VAR[r.key]]! : colors["--muted"]!; g.shadowColor = "rgba(0,0,0,.85)"; g.shadowBlur = 6; g.fillText(r.name.toUpperCase(), xx, yy);
-      g.font = `${small ? 10 : 12}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`; g.fillStyle = colors["--text"]!; g.fillText(r.lit ? String(r.records) : "no records", xx, yy + (small ? 13 : 15)); g.shadowBlur = 0;
+      g.font = `${small ? 10 : 12}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`; g.fillStyle = colors["--text"]!; g.fillText(shown(r), xx, yy + (small ? 13 : 15)); g.shadowBlur = 0;
     }
     g.globalAlpha = 1;
+  }
+  /** The number a region shows: today's record count live; during a replay its count as of that week, or "—" where no history exists. */
+  function shown(r: HeroRegion): string {
+    if (mode === "replay" && frameIdx !== null) { const v = frames[frameIdx]?.totals[r.key]; return v === undefined ? "—" : `${v} by then`; }
+    return r.lit ? String(r.records) : "no records";
+  }
+  function syncChips(): void {
+    if (!model) return;
+    for (const c of chips.querySelectorAll<HTMLElement>(".bnh-chip")) {
+      const r = model.regions.find((x) => x.key === c.dataset["region"]); const b = c.querySelector("b"); const sm = c.querySelector("small");
+      if (r && b) b.textContent = mode === "replay" && frameIdx !== null ? (frames[frameIdx]?.totals[r.key] ?? "—").toString() : String(r.records);
+      if (sm) sm.hidden = mode === "replay";
+    }
   }
   const drawIfStill = () => { if (still || !running) draw(now()); };
 

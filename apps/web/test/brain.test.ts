@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll } from "vitest";
 import { betterLines, brainBody, findingsFunnel, historyTable, isBrain, needsLines, nowSentences, pulses, stageDetail, traceView, type Brain, type BrainStage, type Forge, type LeadTrace, type StageKey, STAGE_STATUS, decisionsPanel, ledgerRecord, engineCalibrationPanel, independentChecks, brainHypothesesPanel } from "../src/view-brain.js";
+import { lessonPlain } from "../src/view-brain.js";
 import { brainHero, FRAME_MS, heroModel, LIVE_CAP, REPLAY_CAP, replayFrames } from "../src/brain-hero.js";
 import type { Autopilot } from "../src/view-autopilot.js";
 import { parseHash } from "../src/router.js";
@@ -95,8 +96,14 @@ describe("Brain", () => {
     clock += FRAME_MS * 11 + 10; cb!(clock);
     expect(hero.state().frame).toBe(11); expect(hero.state().tractPulses["engines-lead"]).toBe(REPLAY_CAP); // 11 leads, at most 8 drawn
     expect(hero.state().flashes["challenge"]).toBe(3); expect(hero.el.querySelector(".bnh-caption")!.textContent).toContain("11 leads raised");
+    // during a replay the chips show the count AS OF that week where history holds one, else "—"; never today's totals
+    const chip = (k: string) => hero.el.querySelector(`.bnh-chip[data-region="${k}"] b`)!.textContent;
+    expect(chip("lead")).toBe(String(FIX.history.reduce((n, w) => n + w.leads, 0))); expect(chip("experience")).toBe(String(FIX.history[11]!.cumulative_lessons));
+    expect(chip("challenge")).toBe("—"); expect(chip("forge")).toBe("—");
+    expect(frames[0]!.totals).toEqual({ lead: FIX.history[0]!.leads, experience: FIX.history[0]!.cumulative_lessons });
     clock += FRAME_MS; cb!(clock);
     expect(hero.state()).toMatchObject({ mode: "live", frame: null }); expect(hero.state().tractPulses["engines-lead"]).toBe(LIVE_CAP);
+    expect(chip("challenge")).toBe(String(FIX.stages.find((x) => x.key === "challenge")!.records)); // back to today's totals
     // reduced motion: the replay steps through still frames on a timer, never an animation loop
     const timers: Array<() => void> = []; let rafs = 0;
     const still = brainHero({ reducedMotion: true, raf: () => ++rafs, caf: () => {}, timeout: (f) => { timers.push(f); return 0; } }); still.update(FIX, null, null);
@@ -130,8 +137,10 @@ describe("Brain", () => {
   it("how it's getting better reads the Forge in plain words and never claims a promotion", () => {
     const t = betterLines(FIX, FORGE).textContent!;
     expect(t).toContain("11 lessons learned from its own mistakes; 0 shown to help on real code so far.");
-    expect(t).toContain("L1 · a mistake in how it reads code: Record a write under an unresolved call gate");
-    expect(t).toContain("Building 2 better engines: brain-hypotheses-state/2 on state-conditions/2, passed its practice tests; not yet measured on real code; X-STATE-SEQUENCE@2-experiment, built, not tested yet");
+    expect(t).toContain("It treated a multi-signature check as \"no check at all\"");
+    expect(t).not.toContain("caller_guarded"); // the engineering wording stays behind "Show the records"
+    expect(lessonPlain({ id: "L99", cause: "tooling", action: "Add a compiler." })).toBe("A tool limitation: Add a compiler."); // a new lesson is never hidden
+    expect(t).toContain("Building 2 better engines: a sharper version of its own question rule (knows multi-signature checks and inherited rules), passed its practice tests; not yet measured on real code; a test runner that can handle linked libraries, constructor values, fallback calls and byte arguments, built, not tested yet");
     expect(t).toContain("Nothing promoted yet: the owner, an independent reviewer and a blind test must all agree first.");
     expect(t).toContain("How far to trust each engine: not measured yet (3 verdicts by a person so far)."); expect(t).toContain("Its own questions about the code: 14 asked, 6 tested, 0 counted as a discovery.");
     expect(t).toContain("Keeping records is not the same as learning.");
