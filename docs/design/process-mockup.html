@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>From proposal to report</title>
+<style>
+:root { --bg:#050817; --panel:#0b1238; --panel2:#101a48; --line:#1e2a5c; --cyan:#3ad6f0; --purple:#9a88ff; --orange:#ffad3a; --pink:#ff3f8e; --green:#3be38a; --text:#d6e6ff; --muted:#7484bb; --hud: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { margin:0; background:var(--bg); color:var(--text); font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size:14px; }
+body { max-width:560px; margin:0 auto; padding:10px 12px 110px;
+  background: linear-gradient(rgba(44,60,130,.14) 1px, transparent 1px) 0 0/28px 28px, linear-gradient(90deg, rgba(44,60,130,.14) 1px, transparent 1px) 0 0/28px 28px, var(--bg); }
+h1 { font-family:var(--hud); font-size:14px; letter-spacing:.14em; color:var(--cyan); margin:6px 2px 4px; }
+.note { font-size:10.5px; color:var(--muted); margin:0 2px 10px; line-height:1.5; }
+.steps { display:flex; gap:4px; margin-bottom:12px; } .steps i { flex:1; height:4px; border-radius:2px; background:#1a2459; transition: background .4s; } .steps i.on { background:var(--cyan); } .steps i.done { background:var(--green); }
+.who { font-family:var(--hud); font-size:10px; letter-spacing:.14em; margin:0 2px 6px; } .who.you { color:var(--purple); } .who.sys { color:var(--cyan); }
+.screen { display:none; } .screen.on { display:block; animation: in .45s ease-out; } @keyframes in { from { opacity:0; transform: translateY(10px); } }
+.card { border:1px solid var(--line); border-radius:16px; background:linear-gradient(180deg, var(--panel2), var(--panel)); padding:14px; margin-bottom:10px; }
+.title { font-family:var(--hud); font-weight:700; letter-spacing:.05em; font-size:14px; } .meta { font-family:var(--hud); font-size:10px; color:var(--muted); margin-top:3px; }
+.chip { display:inline-block; font-family:var(--hud); font-size:9px; letter-spacing:.08em; padding:3px 7px; border-radius:7px; border:1px solid var(--line); color:var(--muted); margin:6px 4px 0 0; }
+.c-pu { color:var(--purple); border-color:var(--purple); } .c-ok { color:var(--green); border-color:rgba(59,227,138,.5); } .c-or { color:var(--orange); border-color:rgba(255,173,58,.5); } .c-pk { color:var(--pink); border-color:var(--pink); } .c-cy { color:var(--cyan); border-color:var(--cyan); }
+ul.r { margin:8px 0 0; padding-left:18px; font-size:12px; line-height:1.55; }
+.btns { display:flex; gap:8px; margin-top:12px; } .btn { flex:1; min-height:46px; border-radius:12px; border:1px solid var(--line); background:#0d1436; color:var(--text); font-family:var(--hud); font-size:11px; letter-spacing:.1em; }
+.btn.pri { background:var(--cyan); color:var(--bg); border-color:var(--cyan); font-weight:700; } .btn.pu { background:var(--purple); color:#0b0730; border-color:var(--purple); font-weight:700; } .btn.ok { background:var(--green); color:var(--bg); border-color:var(--green); font-weight:700; } .btn.no { color:var(--pink); border-color:var(--pink); }
+.tap { box-shadow: 0 0 0 0 rgba(58,214,240,.7); animation: tap 1.4s infinite; } @keyframes tap { 70% { box-shadow: 0 0 0 12px transparent; } }
+.stmt { font-family:var(--hud); font-size:11px; line-height:1.7; background:#040716; border:1px solid var(--line); border-radius:10px; padding:10px; margin-top:8px; }
+.stmt b { color:var(--cyan); font-weight:500; } .stmt .k { color:var(--muted); display:inline-block; min-width:92px; }
+.lock { display:flex; align-items:center; gap:12px; margin-top:12px; } .lock svg { flex:none; }
+.shackle { transition: transform .6s cubic-bezier(.3,1.4,.5,1); transform-origin: 20px 18px; } .open .shackle { transform: translateY(-5px) rotate(-28deg); } .open .body { fill: var(--green); }
+.faceid { width:72px; height:72px; margin:10px auto; border-radius:18px; border:2px solid var(--purple); display:grid; place-items:center; font-size:30px; color:var(--purple); animation: scan 1.2s ease-in-out 2; }
+@keyframes scan { 50% { box-shadow: 0 0 22px rgba(154,136,255,.8); } }
+.ladder { list-style:none; margin:10px 0 0; padding:0; display:grid; grid-template-columns:repeat(5,1fr); gap:3px; }
+.ladder li { font-family:var(--hud); font-size:8px; letter-spacing:.05em; text-align:center; padding:6px 1px; border-radius:6px; background:#111a48; color:#46538a; transition: all .5s; }
+.ladder .done { background:var(--green); color:var(--bg); } .ladder .here { background:var(--cyan); color:var(--bg); font-weight:700; box-shadow:0 0 14px rgba(58,214,240,.6); } .ladder .human { border:1px dashed var(--purple); color:var(--purple); background:transparent; }
+.code { font-family:var(--hud); font-size:10.5px; background:#040716; border:1px solid var(--line); border-radius:10px; padding:8px 0; margin-top:8px; overflow:hidden; }
+.code div { padding:0 10px; white-space:pre; overflow:hidden; text-overflow:ellipsis; color:#9fb0e0; } .code .n { color:#33427f; display:inline-block; width:22px; text-align:right; margin-right:8px; }
+.code .hl { background:rgba(255,173,58,.16); box-shadow: inset 3px 0 0 var(--orange); color:#fff; }
+.ev { font-family:var(--hud); font-size:10.5px; margin-top:8px; line-height:1.7; } .ev .s { color:var(--green); } .ev .w { color:var(--pink); } .ev .i { color:#e6c36a; } .ev small { color:var(--muted); }
+.term { font-family:var(--hud); font-size:10.5px; background:#020410; border:1px solid var(--line); border-radius:10px; padding:10px; margin-top:8px; line-height:1.6; min-height:120px; }
+.term .p { color:var(--green); } .term .f { color:var(--pink); } .term .m { color:var(--muted); }
+.term div { opacity:0; animation: ln .3s forwards; } @keyframes ln { to { opacity:1; } }
+textarea { width:100%; min-height:210px; margin-top:8px; background:#040716; color:var(--text); border:1px solid var(--line); border-radius:10px; padding:10px; font-family:var(--hud); font-size:11px; line-height:1.55; resize:vertical; }
+.sev { display:flex; gap:6px; margin-top:8px; } .sev button { flex:1; min-height:40px; border-radius:10px; border:1px solid var(--line); background:#0d1436; color:var(--muted); font-family:var(--hud); font-size:10px; letter-spacing:.08em; } .sev button.on { color:var(--bg); background:var(--orange); border-color:var(--orange); font-weight:700; }
+.banner { font-size:11.5px; padding:9px 11px; border-radius:10px; border:1px solid var(--purple); background:rgba(154,136,255,.1); margin-top:10px; line-height:1.5; }
+.dock { position:fixed; left:0; right:0; bottom:0; background:rgba(5,8,23,.95); border-top:1px solid var(--line); padding:10px 12px calc(10px + env(safe-area-inset-bottom)); }
+.dock .row { max-width:560px; margin:0 auto; display:flex; gap:8px; align-items:center; }
+.dock button { min-height:44px; border-radius:12px; border:1px solid var(--line); background:#0d1436; color:var(--cyan); font-family:var(--hud); font-size:11px; letter-spacing:.1em; padding:0 14px; }
+.dock .lbl { flex:1; font-family:var(--hud); font-size:10px; color:var(--muted); letter-spacing:.08em; text-align:center; }
+@media (prefers-reduced-motion: reduce) { .screen.on, .tap, .faceid, .term div, .shackle { animation:none !important; transition:none !important; opacity:1; } }
+</style>
+</head>
+<body>
+<h1>FROM PROPOSAL TO REPORT · THE PROCESS</h1>
+<p class="note">Design mockup of the full flow. Steps 1–3 use the recorded rehearsal (acme/rehearsal-vault, a synthetic fixture). Steps 4–7 are an
+<b>illustrative example</b>: in the rehearsal no finding was reproduced, so the reproduction, confirmation and report shown here did not happen. Tap the
+highlighted button to advance, or use the arrows.</p>
+<div class="steps" id="steps"></div>
+
+<!-- 1 proposal -->
+<section class="screen" data-s="1">
+  <div class="who sys">1 · AGENTSMITH PROPOSES (NOTHING RUNS YET)</div>
+  <div class="card"><div class="title">Rehearsal Vault <span style="color:var(--cyan)">$100K</span></div>
+    <div class="meta">acme/rehearsal-vault · proposed just now · expires in 7 days</div>
+    <span class="chip c-pu">AWAITING YOUR SIGNATURE</span><span class="chip c-ok">official · Sherlock</span><span class="chip c-ok">eligible</span><span class="chip c-ok">repo from the official page</span>
+    <ul class="r"><li>officially confirmed, smart-contract scope, reward stated</li><li>repository found on the official programme page (confidence high)</li><li>in-scope paths recorded: Admin.sol, Bank.sol, Bank2.sol</li></ul>
+    <div class="btns"><button class="btn no" type="button">REJECT</button><button class="btn pri tap" type="button" data-next>REVIEW &amp; APPROVE</button></div></div>
+  <p class="note">This appears in the <b>Review</b> tab with a badge. Proposals come from the bounty list; they never start research by themselves.</p>
+</section>
+
+<!-- 2 read what you sign -->
+<section class="screen" data-s="2">
+  <div class="who you">2 · YOU READ EXACTLY WHAT YOU ARE SIGNING</div>
+  <div class="card"><div class="title">Approve research on an exact commit</div>
+    <div class="stmt">
+      <div><span class="k">repository</span><b>acme/rehearsal-vault</b></div>
+      <div><span class="k">commit</span><b>d29c288638ebee10d330912515f5d98cb1bf1404</b></div>
+      <div><span class="k">stages</span><b>structural analysis</b> · challenge · dossier</div>
+      <div><span class="k">not allowed</span>live chains · transactions · submissions</div>
+      <div><span class="k">scope</span>contracts/Admin.sol, Bank.sol, Bank2.sol</div>
+      <div><span class="k">expires</span>24 hours after signing</div>
+    </div>
+    <p class="note" style="margin-top:8px">The worker will only run what this statement says, at this commit. Change anything and the signature no longer matches.</p>
+    <div class="btns"><button class="btn" type="button">BACK</button><button class="btn pu tap" type="button" data-next>SIGN ON THIS PHONE</button></div></div>
+</section>
+
+<!-- 3 sign -->
+<section class="screen" data-s="3">
+  <div class="who you">3 · YOU SIGN · THE GATE OPENS</div>
+  <div class="card" style="text-align:center"><div class="title">Signing page · separate from the hub</div>
+    <div class="faceid" id="faceid">☺</div>
+    <div class="meta">Your key never leaves this phone (it cannot be copied out). The hub, the database and the worker never see it.</div>
+    <div class="lock" id="lock" style="justify-content:center">
+      <svg width="40" height="44" viewBox="0 0 40 44"><path class="shackle" d="M10 18 V11 a10 10 0 0 1 20 0 V18" fill="none" stroke="#9a88ff" stroke-width="4"/><rect class="body" x="6" y="18" width="28" height="22" rx="4" fill="#9a88ff"/></svg>
+      <div style="text-align:left"><div class="title" id="lockt">SIGNING…</div><div class="meta" id="locks">Ed25519 · statement sha 2f00557dcca7</div></div>
+    </div>
+    <div class="btns"><button class="btn pri tap" type="button" data-next>WATCH THE INVESTIGATION</button></div></div>
+</section>
+
+<!-- 4 investigation -->
+<section class="screen" data-s="4">
+  <div class="who sys">4 · THE INVESTIGATION RUNS · A LEAD APPEARS</div>
+  <div class="card"><div class="title">Bank2.cashOut <span class="chip c-or">REENTRANCY LEAD</span></div>
+    <div class="meta">structural engine · contracts/Bank2.sol:14–16</div>
+    <div class="code"><div><span class="n">11</span>function cashOut() external {</div><div><span class="n">12</span>    uint256 amount = credits[msg.sender];</div><div><span class="n">13</span>    require(amount &gt; 0, "none");</div><div class="hl"><span class="n">14</span>    (bool ok, ) = msg.sender.call{value: amount}("");</div><div><span class="n">15</span>    require(ok, "fail");</div><div class="hl"><span class="n">16</span>    credits[msg.sender] = 0;</div><div><span class="n">17</span>}</div></div>
+    <ol class="ladder" id="l4"></ol>
+    <div class="btns"><button class="btn pri tap" type="button" data-next>CHALLENGE IT</button></div></div>
+</section>
+
+<!-- 5 challenged + reproduced -->
+<section class="screen" data-s="5">
+  <div class="who sys">5 · CHALLENGED, THEN REPRODUCED (ILLUSTRATIVE)</div>
+  <div class="card"><div class="title">Bank2.cashOut</div>
+    <div class="ev"><div class="s">✓ reentrancy-execution-validator → supports <small>· same family</small></div><div class="i">? condition-validator-gas-stipend → inconclusive <small>· same family</small></div></div>
+    <div class="term" id="term"></div>
+    <ol class="ladder" id="l5"></ol>
+    <p class="note" style="margin-top:8px">Same-family support alone keeps a finding <b>inconclusive</b>. An offline Foundry proof that passes is the first independent evidence.</p>
+    <div class="btns"><button class="btn pri tap" type="button" data-next>IT'S YOUR CALL</button></div></div>
+</section>
+
+<!-- 6 you confirm -->
+<section class="screen" data-s="6">
+  <div class="who you">6 · YOU CONFIRM, REJECT OR ASK FOR MORE</div>
+  <div class="card"><div class="title">Bank2.cashOut · reproduced</div>
+    <div class="meta">evidence: code lines (hash-checked) · 2 verdicts · Foundry proof passed twice, offline</div>
+    <ol class="ladder" id="l6"></ol>
+    <p style="font-size:12px;line-height:1.5;margin:10px 0 0">Is this a real, in-scope vulnerability with the impact the proof shows? Only you can decide. Severity is yours too.</p>
+    <div class="btns"><button class="btn no" type="button">REJECT</button><button class="btn" type="button">NEEDS MORE</button><button class="btn ok tap" type="button" data-next>CONFIRM</button></div></div>
+</section>
+
+<!-- 7 report -->
+<section class="screen" data-s="7">
+  <div class="who you">7 · A DRAFT REPORT · YOU SUBMIT IT</div>
+  <div class="card"><div class="title">Draft report <span class="chip c-cy">EDITABLE</span></div>
+    <div class="sev" id="sev"><button type="button">LOW</button><button type="button">MEDIUM</button><button type="button" class="on">HIGH</button><button type="button">CRITICAL</button></div>
+    <textarea aria-label="Draft report">## Reentrancy in Bank2.cashOut drains other users' credits
+
+**Where:** contracts/Bank2.sol, lines 14–16 (commit d29c288638eb)
+
+**What:** cashOut sends ETH with a low-level call before setting credits[msg.sender] = 0. A contract caller re-enters cashOut during the call and is paid its credit again.
+
+**Proof:** test/Repro.t.sol (Foundry, offline, passed twice): an attacker with 1 ETH of credit withdraws 2 ETH; honest balances drop by 1 ETH.
+
+**Fix:** set credits[msg.sender] = 0 before the call (checks-effects-interactions), or add a reentrancy guard.</textarea>
+    <ol class="ladder" id="l7"></ol>
+    <div class="btns"><button class="btn" type="button" id="copy">COPY REPORT</button><button class="btn ok" type="button" id="mark">I SUBMITTED IT</button></div>
+    <div class="banner">AgentSmith never submits. You paste the report into the programme's own form, then mark it here so the record shows it was submitted, by you.</div></div>
+</section>
+
+<div class="dock"><div class="row"><button type="button" id="prev">◀</button><span class="lbl" id="lbl"></span><button type="button" id="nxt">▶</button><button type="button" id="auto">AUTO</button></div></div>
+<script>
+"use strict";
+const N = 7; let cur = 1, timer = null;
+const LBL = ["", "PROPOSAL", "READ THE STATEMENT", "SIGN", "INVESTIGATION", "CHALLENGE + PROOF", "YOUR DECISION", "REPORT · YOU SUBMIT"];
+const RUNGS = ["LEAD", "CHALLENGED", "REPRODUCED", "YOU CONFIRM", "YOU SUBMIT"];
+const steps = document.getElementById("steps"); for (let i = 1; i <= N; i++) steps.appendChild(document.createElement("i"));
+function ladder(id, upTo, here) { const ol = document.getElementById(id); ol.innerHTML = RUNGS.map((r, k) => `<li class="${k < upTo ? "done" : k === here ? "here" : k >= 3 ? "human" : ""}">${r}</li>`).join(""); }
+const termLines = [["m", "$ forge test --match-path test/Repro.t.sol   (offline · no network · run 1 of 2)"], ["m", "[⠊] Compiling 3 files with solc 0.8.20"], ["p", "[PASS] test_reentrancy_drains_credit() (gas: 98112)"],
+  ["m", "  attacker credit 1 ether → withdrew 2 ether"], ["m", "  honest balances: −1 ether"], ["p", "run 2 of 2: PASS (identical output)"], ["p", "✓ reproduced: technical evidence recorded (hash 9b1f…e07a)"]];
+function show(n) {
+  cur = Math.max(1, Math.min(N, n));
+  document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", Number(s.dataset.s) === cur));
+  [...steps.children].forEach((el, i) => (el.className = i + 1 < cur ? "done" : i + 1 === cur ? "on" : ""));
+  document.getElementById("lbl").textContent = `${cur} / ${N} · ${LBL[cur]}`;
+  if (cur === 3) { const lock = document.getElementById("lock"); lock.classList.remove("open"); document.getElementById("lockt").textContent = "SIGNING…";
+    setTimeout(() => { lock.classList.add("open"); document.getElementById("lockt").textContent = "SIGNED · GATE OPEN"; document.getElementById("lockt").style.color = "var(--green)"; document.getElementById("locks").textContent = "the worker verified your signature · run created"; }, 2200); }
+  if (cur === 4) ladder("l4", 0, 0);
+  if (cur === 5) { ladder("l5", 1, 1); const t = document.getElementById("term"); t.innerHTML = "";
+    termLines.forEach(([c, s], i) => setTimeout(() => { if (cur !== 5) return; const d = document.createElement("div"); d.className = c; d.textContent = s; t.appendChild(d); if (i === termLines.length - 1) ladder("l5", 2, 2); }, 500 + i * 650)); }
+  if (cur === 6) ladder("l6", 3, 3);
+  if (cur === 7) ladder("l7", 4, 4);
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll("[data-next]").forEach((b) => b.addEventListener("click", () => show(cur + 1)));
+document.getElementById("prev").onclick = () => show(cur - 1); document.getElementById("nxt").onclick = () => show(cur + 1);
+document.getElementById("auto").onclick = (e) => { if (timer) { clearInterval(timer); timer = null; e.currentTarget.textContent = "AUTO"; return; }
+  e.currentTarget.textContent = "STOP"; timer = setInterval(() => show(cur >= N ? 1 : cur + 1), 5500); };
+document.querySelectorAll("#sev button").forEach((b) => (b.onclick = () => document.querySelectorAll("#sev button").forEach((x) => x.classList.toggle("on", x === b))));
+document.getElementById("copy").onclick = (e) => { e.currentTarget.textContent = "COPIED ✓"; };
+document.getElementById("mark").onclick = (e) => { e.currentTarget.textContent = "MARKED · BY YOU ✓"; };
+show(1);
+</script>
+</body>
+</html>
