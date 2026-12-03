@@ -2,6 +2,7 @@ import { h, s } from "./dom.js";
 import { badge, errorState } from "./components.js";
 import { exactTime, plural, relativeTime } from "./format.js";
 import { livePanel } from "./live.js";
+import { describeError } from "./api.js";
 import type { Ctx } from "./ctx.js";
 import type { EngineEvaluation } from "./types.js";
 import { type Word, word } from "./vocab.js";
@@ -9,7 +10,7 @@ import { headline, INTEGRATION, MACHINE_STATE, valueText } from "./view-engines.
 import { isAutopilot, ruleText, type Autopilot } from "./view-autopilot.js";
 
 /**
- * AgentSmith Brain: the truth loop as the records show it (GET /v1/brain), read-only.
+ * AgentSmith Brain: the truth loop as the records show it (GET /v1/brain). Read-only, except the owner's own verdict on a lead.
  *
  *   Lead -> Challenge -> Reproduction -> Adjudication -> Experience -> (back to Lead)
  *
@@ -44,7 +45,7 @@ export interface LeadTrace {
   investigation_id: string; lead_id: string; standing: string;
   lead: { at: string | null; claim: string; rationale: string; class: string; by: string; by_kind: string; version: string; repository: string | null; commit: string | null; evidence: Array<{ path: string; from: number; to: number; role: string }> };
   challenge: TraceRecord[]; reproduction: { evaluations: TraceRecord[]; steps: Array<{ id: string; key: string; status: string; at: string | null; completed_at: string | null }> };
-  adjudication: TraceRecord[]; other_reviews: TraceRecord[]; experience: { records: TraceRecord[]; linked: boolean; note: string };
+  adjudication: TraceRecord[]; other_reviews: TraceRecord[]; adjudication_vocabulary?: { available: string[]; not_yet: string[]; note: string }; experience: { records: TraceRecord[]; linked: boolean; note: string };
 }
 
 export const STAGE_STATUS: Record<string, Word> = {
@@ -185,8 +186,30 @@ export function historyTable(b: Brain): HTMLElement {
     h("p", { class: "small muted" }, `${plural(b.history.length, "week")} of records. Improvement means "verified to date" rising while "wrong" falls as a share of leads; with fewer than a few weeks this is a record, not a trend.`));
 }
 
+const VERDICT_LABEL: Record<string, string> = { confirmed: "Confirmed vulnerability", false_positive: "False positive", insufficient_evidence: "Insufficient evidence", unresolved: "Unresolved (cannot be settled yet)" };
+
+/**
+ * The owner's verdict on a lead. Nothing is preselected and nothing is sent without written reasoning; the record is append-only, so a
+ * changed mind is a new verdict, not an edit. `submit` posts to the API and resolves to the updated trace.
+ */
+export function verdictForm(t: LeadTrace, submit: (path: "adjudication" | "withdrawal", body: Record<string, string>) => Promise<void>): HTMLElement {
+  const vocab = t.adjudication_vocabulary ?? { available: Object.keys(VERDICT_LABEL), not_yet: [], note: "" };
+  const select = h("select", { id: "bn-verdict", required: true }, h("option", { value: "" }, "Choose a verdict…"), ...vocab.available.map((v) => h("option", { value: v }, VERDICT_LABEL[v] ?? words(v))), h("option", { value: "withdraw" }, "Withdraw this lead (duplicate or recorded in error)")) as HTMLSelectElement;
+  const why = h("textarea", { id: "bn-reasoning", rows: 4, required: true, minlength: 10, maxlength: 2000, placeholder: "Your reasoning and the evidence you relied on" }) as HTMLTextAreaElement;
+  const msg = h("p", { class: "small", role: "status", "aria-live": "polite" });
+  const btn = h("button", { class: "btn btn-primary", type: "submit" }, "Record verdict") as HTMLButtonElement;
+  return h("form", { class: "bn-verdict form", onsubmit: (e: Event) => { e.preventDefault(); const v = select.value; const text = why.value.trim();
+      if (!v || text.length < 10) { msg.textContent = "Choose a verdict and write at least 10 characters of reasoning."; return; }
+      btn.disabled = true; msg.textContent = "Recording…";
+      submit(v === "withdraw" ? "withdrawal" : "adjudication", v === "withdraw" ? { reason: text } : { verdict: v, reasoning: text }).catch((err: unknown) => { btn.disabled = false; msg.textContent = `Not recorded: ${describeError(err).title}.`; }); } },
+    h("h3", { class: "bn-h3" }, t.adjudication.length ? "Record a new verdict (the earlier ones stay on record)" : "Record your verdict"),
+    h("label", { for: "bn-verdict" }, "Verdict"), select, h("label", { for: "bn-reasoning" }, "Reasoning"), why, btn, msg,
+    h("p", { class: "small muted" }, "Recorded under “owner”, with the time, against this lead's history as it stands now. It cannot be edited or deleted. Nothing is submitted to any bounty platform.",
+      vocab.not_yet.length ? ` Not available yet: ${vocab.not_yet.map(words).join(", ")}. ${vocab.note}` : ""));
+}
+
 /** One lead followed through all five stages. Every stage is shown; a stage with nothing recorded for this lead says so. */
-export function traceView(t: LeadTrace): HTMLElement {
+export function traceView(t: LeadTrace, submit?: (path: "adjudication" | "withdrawal", body: Record<string, string>) => Promise<void>): HTMLElement {
   const rec = (r: TraceRecord) => h("li", {}, h("div", {}, h("span", { class: `bn-out tone-${OUTCOME_TONE[r.outcome] ?? "grey"}` }, words(r.outcome)), h("span", { class: "bn-text" }, r.text || "(no text)"),
     h("span", { class: "bn-meta" }, [r.by, r.version ? `v${r.version}` : null, r.kind ? words(r.kind) : null, r.at ? exactTime(r.at) : null].filter(Boolean).join(" · "))));
   const rung = (n: number, title: string, lit: boolean, ...body: Array<Node | null>) => h("li", { class: `bn-rung ${lit ? "is-lit" : "is-dark"}`, "data-rung": title.toLowerCase() },
@@ -204,7 +227,7 @@ export function traceView(t: LeadTrace): HTMLElement {
         t.other_reviews.length ? h("ul", { class: "bn-items" }, ...t.other_reviews.map(rec)) : null),
       rung(3, "Reproduction", repro.length + steps.length > 0, repro.length ? h("ul", { class: "bn-items" }, ...repro.map(rec)) : none(steps.length ? "A reproduction step exists for this investigation; no test result is recorded for this lead." : "No reproduction was attempted for this lead."),
         steps.length ? h("p", { class: "bn-meta" }, steps.map((x) => `${x.key}: ${x.status}`).join(" · ")) : null),
-      rung(4, "Adjudication", t.adjudication.length > 0, t.adjudication.length ? h("ul", { class: "bn-items" }, ...t.adjudication.map(rec)) : none("No person has judged this lead.")),
+      rung(4, "Adjudication", t.adjudication.length > 0, t.adjudication.length ? h("ul", { class: "bn-items" }, ...t.adjudication.map(rec)) : none("No person has judged this lead."), submit ? verdictForm(t, submit) : null),
       rung(5, "Experience", t.experience.records.length > 0, t.experience.records.length ? h("ul", { class: "bn-items" }, ...t.experience.records.map(rec)) : none(t.experience.note))),
     h("p", { class: "small" }, h("a", { class: "link", href: "#/brain" }, "◂ back to the loop")));
 }
@@ -277,7 +300,8 @@ export function brainBody(b: Brain, selected: StageKey | null, extra: { engines:
 export function renderBrain(ctx: Ctx, stage?: string, sub?: string): HTMLElement {
   if (stage === "trace" && sub) {
     const box = h("div", {}, h("p", { class: "muted" }, "Loading…"));
-    void ctx.api.get<LeadTrace>(`/v1/brain/leads/${encodeURIComponent(sub)}`).then((t) => box.replaceChildren(traceView(t)), (e: unknown) => box.replaceChildren(errorState(e)));
+    const show = (t: LeadTrace): void => box.replaceChildren(traceView(t, (path, body) => ctx.api.post<{ trace: LeadTrace }>(`/v1/brain/leads/${encodeURIComponent(sub)}/${path}`, body).then((r) => show(r.trace))));
+    void ctx.api.get<LeadTrace>(`/v1/brain/leads/${encodeURIComponent(sub)}`).then(show, (e: unknown) => box.replaceChildren(errorState(e)));
     return h("div", { class: "view" }, h("div", { class: "view-head" }, h("h1", {}, "AgentSmith Brain"), h("p", { class: "muted small" }, "TRUTH LOOP · one lead by its investigation and lead id.")), h("div", { class: "bn" }, box));
   }
   const selected = (["lead", "challenge", "reproduction", "adjudication", "experience"] as const).find((k) => k === stage) ?? null;

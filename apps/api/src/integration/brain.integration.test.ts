@@ -28,7 +28,7 @@ describe.skipIf(skipIntegration)("GET /v1/brain over real Postgres (the truth lo
   });
   afterAll(async () => { await app?.close(); await db?.drop(); });
 
-  it("requires the operator token and has no write route", async () => {
+  it("requires the operator token; the overview has no write route", async () => {
     expect((await app.inject({ method: "GET", url: "/v1/brain" })).statusCode).toBe(401);
     for (const method of ["POST", "PUT", "DELETE"] as const) expect((await app.inject({ method, url: "/v1/brain", headers: AUTH })).statusCode).toBe(404);
   });
@@ -108,7 +108,42 @@ describe.skipIf(skipIntegration)("GET /v1/brain over real Postgres (the truth lo
     expect(b.history[0]).toMatchObject({ leads: 9, wrong: 4, verified: 2, reproduced: 1, confirmed: 1, adjudicated: 2, cumulative_verified: 2, cumulative_confirmed: 1, cumulative_lessons: 0 });
   });
 
+  it("the owner records a verdict from the hub: stored as a human adjudication, append-only, a later verdict supersedes and both stay; nothing else can be written", async () => {
+    const ctx = await fx.sealedSnapshot(); const span = await fx.span(ctx, 5); const id = await fx.hypothesis(ctx, [span]); await fx.evaluate(ctx, id, "supports", [span]);
+    const post = (path: string, body: unknown, headers: Record<string, string> = AUTH) => app.inject({ method: "POST", url: `/v1/brain/leads/${id}/${path}`, headers, payload: body as object });
+    expect((await post("adjudication", { verdict: "confirmed", reasoning: "reproduced by hand on a fork" }, {})).statusCode).toBe(401);
+    expect((await post("adjudication", { verdict: "confirmed", reasoning: "short" })).statusCode).toBe(400);
+    expect((await post("adjudication", { verdict: "supports", reasoning: "not one of the four verdicts" })).statusCode).toBe(400);
+    expect((await post("adjudication", { verdict: "confirmed", reasoning: "reproduced by hand on a fork", severity: "high" })).statusCode).toBe(400);
+    // verdicts the applied schema cannot hold are refused by name, never stored as something else
+    const refused = await post("adjudication", { verdict: "out_of_scope", reasoning: "the contract is not in the programme scope" });
+    expect([refused.statusCode, refused.json().error]).toEqual([409, "verdict_not_storable_yet"]);
+    expect((await db.ownerPool.query("SELECT count(*)::int AS n FROM hypothesis_reviews WHERE hypothesis_id = $1", [id])).rows[0].n).toBe(0);
+    expect((await app.inject({ method: "POST", url: "/v1/brain/leads/00000000-0000-4000-8000-000000000000/adjudication", headers: AUTH, payload: { verdict: "confirmed", reasoning: "no such lead exists here" } })).statusCode).toBe(404);
+
+    const before = stage(await get(), "adjudication").counts;
+    const first = await post("adjudication", { verdict: "confirmed", reasoning: "reproduced by hand on a fork" });
+    expect(first.statusCode).toBe(201); expect(first.json()).toMatchObject({ verdict: "confirmed", adjudicator: "owner" });
+    expect(first.json().trace).toMatchObject({ standing: "confirmed", investigation_id: ctx.runId }); expect(first.json().trace.adjudication.map((x: any) => [x.by, x.kind, x.outcome, x.text])).toEqual([["owner", "disclosed_adjudication", "supports", "reproduced by hand on a fork"]]);
+    expect(stage(await get(), "adjudication").counts).toMatchObject({ human_reviews: before.human_reviews + 1, confirmed: before.confirmed + 1 });
+    // the owner changes their mind: the later verdict decides the standing; the earlier one is still on record, in order
+    const second = await post("adjudication", { verdict: "false_positive", reasoning: "the guard in the caller makes it unreachable" });
+    expect(second.json().trace.standing).toBe("false_positive"); expect(second.json().trace.adjudication.map((x: any) => x.outcome)).toEqual(["supports", "rejects"]);
+    const rows = (await db.ownerPool.query("SELECT reviewer_kind, reviewer_id, review_mode, verdict FROM hypothesis_reviews WHERE hypothesis_id = $1 ORDER BY created_at", [id])).rows;
+    expect(rows).toEqual([{ reviewer_kind: "human", reviewer_id: "owner", review_mode: "disclosed_adjudication", verdict: "supports" }, { reviewer_kind: "human", reviewer_id: "owner", review_mode: "disclosed_adjudication", verdict: "rejects" }]);
+    for (const [v, standing] of [["insufficient_evidence", "unresolved"], ["unresolved", "unresolved"]] as const) expect((await post("adjudication", { verdict: v, reasoning: "cannot be settled from the code alone" })).json().trace.standing).toBe(standing);
+    // withdrawal: its own record, with the reason
+    expect((await post("withdrawal", { reason: "" })).statusCode).toBe(400);
+    const w = await post("withdrawal", { reason: "duplicate of an earlier lead" });
+    expect(w.statusCode).toBe(201); expect(w.json().trace.standing).toBe("withdrawn"); expect(w.json().trace.adjudication.at(-1)).toMatchObject({ kind: "withdrawal", by: "owner", text: "duplicate of an earlier lead" });
+    expect(w.json().trace.adjudication_vocabulary).toMatchObject({ available: ["confirmed", "false_positive", "insufficient_evidence", "unresolved"], not_yet: ["out_of_scope", "valid_wrong_severity", "duplicate"] });
+    // no other write exists
+    for (const method of ["PUT", "DELETE", "PATCH"] as const) expect((await app.inject({ method, url: `/v1/brain/leads/${id}/adjudication`, headers: AUTH })).statusCode).toBe(404);
+    expect((await app.inject({ method: "POST", url: `/v1/brain/leads/${id}`, headers: AUTH, payload: {} })).statusCode).toBe(404);
+  });
+
   it("a blinded independent review lifts the challenge stage from limited; a stored lesson and the analysis totals are counted as stored", async () => {
+    const was = await get();
     const ctx = await fx.sealedSnapshot(); const span = await fx.span(ctx, 5); const id = await fx.hypothesis(ctx, [span]);
     await fx.evaluate(ctx, id, "supports", [span]); await fx.review(id, "second-reader", "needs_more_evidence");
     await db.ownerPool.query("INSERT INTO knowledge_items (item_type, title, body) VALUES ('lesson', 'A guard on the caller makes the pattern unreachable', 'recorded by the test')");
@@ -116,7 +151,7 @@ describe.skipIf(skipIntegration)("GET /v1/brain over real Postgres (the truth lo
       [ctx.runId, JSON.stringify({ contracts: 349, functions: 1901, non_production_leads_excluded: { total: 12, byReason: { test_directory: 9 } } })]);
     const b = await get();
     expect(stage(b, "challenge").status).toBe("active"); expect(stage(b, "challenge").counts.blinded_independent_reviews).toBe(1);
-    expect(stage(b, "adjudication").counts.unresolved).toBe(1); expect(b.standings.unresolved).toBe(2);
+    expect(stage(b, "adjudication").counts.unresolved).toBe(stage(was, "adjudication").counts.unresolved + 1); expect(b.standings.unresolved).toBe(was.standings.unresolved + 1);
     // stored is not learned: one record is kept, and nothing has improved because of it
     expect(stage(b, "experience").counts).toMatchObject({ records_stored: 1, linked_to_an_investigation: 0, used_for_calibration: 0, improvements_measured: 0 }); expect(stage(b, "experience").status).toBe("active");
     expect(b.summary.knows).toEqual({ targets_analysed: 1, contracts: 349, functions: 1901 });
