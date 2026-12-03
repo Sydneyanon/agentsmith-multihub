@@ -455,6 +455,23 @@ a.eval-card:hover, a.eval-card:focus-visible { border-color: var(--accent); }
 @keyframes mc-spin { to { transform: rotate(360deg); } } @keyframes mc-blink { 50% { opacity: .3; } }
 .mc-scout-txt { min-width: 0; } .mc-scout .st1 { font-family: var(--hud); font-size: .7rem; letter-spacing: .14em; color: var(--accent); } .mc-scout .st2 { font-size: .8rem; color: #bfe9f5; margin-top: 3px; overflow-wrap: anywhere; } .mc-scout .st2.found { color: var(--amber); }
 .mc-now { display: flex; align-items: center; gap: .5rem; margin: 0; font-family: var(--hud); font-size: .72rem; letter-spacing: .1em; color: var(--accent); }
+.ap { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); padding: .6rem .8rem; margin: .4rem 0; }
+.ap.ap-on { border-color: var(--green); box-shadow: 0 0 14px rgba(59,227,138,.15); }
+.ap.ap-cap { border-color: var(--amber); }
+.ap-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.ap-tag { font-family: var(--hud); font-size: .7rem; letter-spacing: .14em; color: var(--muted); }
+.ap-state { font-family: var(--hud); font-size: .78rem; letter-spacing: .1em; font-weight: 700; }
+.ap-on .ap-state { color: var(--green); } .ap-off .ap-state { color: var(--grey); } .ap-cap .ap-state { color: var(--amber); }
+.ap-meter { display: inline-flex; gap: 3px; } .ap-meter i { width: 9px; height: 9px; border-radius: 2px; background: var(--line2); } .ap-meter i.used { background: var(--accent); }
+.ap-next { color: var(--accent); overflow-wrap: anywhere; }
+.ap-switch { margin-left: auto; } .ap-switch.on { border-color: var(--red); color: var(--red); }
+.ap-why { margin: .35rem 0 0; }
+.ap-more summary { cursor: pointer; font-size: .8rem; color: var(--accent); margin-top: .3rem; }
+.ap-queue, .ap-verdicts { margin: .4rem 0 0; padding-left: 1.2rem; font-size: .8rem; } .ap-verdicts { list-style: none; padding-left: 0; }
+.ap-queue li, .ap-verdicts li { margin: .2rem 0; overflow-wrap: anywhere; }
+.ap-chip { margin-left: .4rem; font-family: var(--hud); font-size: .62rem; padding: 0 .35rem; border-radius: 6px; border: 1px solid var(--accent-dim); color: var(--accent); }
+.ap-chip.new { border-color: var(--green); color: var(--green); } .ap-chip.dim { border-color: var(--line2); color: var(--muted); }
+.ap-verdicts .pass .ap-v { color: var(--green); } .ap-verdicts .fail .ap-v { color: var(--red); }
 .mc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
 .mc-row { display: grid; grid-template-columns: 1.8rem minmax(0, 1fr); gap: .25rem .7rem; padding: .65rem .75rem; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(180deg, var(--panel2), var(--panel)); cursor: pointer; color: inherit; text-decoration: none; opacity: 0; transform: translateY(6px); animation: mc-in .45s forwards ease-out; min-height: 44px; }
 .mc-row:hover, .mc-row:focus-visible { border-color: var(--accent); }

@@ -189,6 +189,57 @@ export async function recordApprovalIn(c: Pick<PoolClient, "query">, a: { kind: 
   return { decisionId: d.rows[0]!.id };
 }
 
+// ------------------------------------------------------------------------------------------------------------------- policy (0036)
+/** The autopilot's recorded verdict: the policy version, every rule's result and the research score with its components. */
+export type PolicyVerdictInput = { policyVersion: string; programmeId: string; repository: string; commit: string | null; rules: Array<{ rule: string; passed: boolean; detail: string }>;
+  score: number; components: Record<string, number>; explanation: string[] };
+
+/**
+ * Migration 0036: the autopilot approves a bounty proposal in place of a human, after its policy passed. Same path as a human approval:
+ * a proposal for the exact commit, ONE decision bound to it (decided_by_kind 'policy', passive stages only, short expiry), and the verdict
+ * with every rule kept append-only. The database refuses a policy decision outside those limits (0036 CHECK) as it refuses a run
+ * without an approval (0034). Idempotent: the same programme, repository and commit return the existing decision.
+ */
+export async function approveByPolicy(pool: Pool, v: PolicyVerdictInput & { commit: string }): Promise<{ decision_id: string; proposal_id: string; idempotent: boolean }> {
+  await requireInstalled(pool);
+  if (!COMMIT.test(v.commit)) throw new ApprovalError("commit_required", "a policy approval names the exact 40-character commit");
+  if (!v.rules.length || !v.rules.every((r) => r.passed)) throw new ApprovalError("not_approvable", "the policy did not pass");
+  return tx(pool, async (c) => {
+    const row = (await c.query<ProgramRow>("SELECT id, canonical_key, project_name, resolved, verification, status FROM bounty_programs WHERE id = $1 AND merged_into IS NULL", [v.programmeId])).rows[0];
+    if (!row) throw new ApprovalError("proposal_not_found", `no programme ${v.programmeId}`);
+    const now = new Date();
+    const action = await insertProposal(c, { row, cred: credibilityOf(row), repository: v.repository.toLowerCase(), commit: v.commit, via: { kind: "verified_mapping" },
+      reasonsExtra: [`${v.policyVersion}: research score ${v.score} (${v.explanation.join("; ")})`], proposedBy: v.policyVersion, now });
+    const proposalId = action.proposalId!;
+    const prior = (await c.query<{ id: string }>("SELECT id FROM research_target_decisions WHERE proposal_id = $1", [proposalId])).rows[0];
+    if (prior) return { decision_id: prior.id, proposal_id: proposalId, idempotent: true };
+    const p = (await c.query<{ scope: Record<string, unknown> }>("SELECT scope FROM research_target_proposals WHERE id = $1", [proposalId])).rows[0]!;
+    const stages: ApprovedStages = { ...DEFAULT_STAGES, structural_analysis: true, slither_scan: false, dependencies: false, apex_shadow: false };
+    const expires = new Date(now.getTime() + DAY);
+    const content = { kind: "bounty_proposal", proposal_id: proposalId, bounty_program_id: row.id, decision: "approved", decided_by_kind: "policy", decided_by: v.policyVersion, repository: v.repository.toLowerCase(), ref: v.commit, scope: p.scope, stages, rules: v.rules };
+    const d = await c.query<{ id: string }>(
+      `INSERT INTO research_target_decisions (kind, proposal_id, bounty_program_id, decision, decided_by_kind, decided_by, repository, ref, commit_binding, scope, stages, note, expires_at, decision_sha256)
+       VALUES ('bounty_proposal',$1,$2,'approved','policy',$3,$4,$5,'exact_commit',$6::jsonb,$7::jsonb,$8,$9,$10) RETURNING id`,
+      [proposalId, row.id, v.policyVersion, v.repository.toLowerCase(), v.commit, JSON.stringify(p.scope), JSON.stringify(stages), `policy passed: ${v.rules.map((r) => r.rule).join(", ")}`.slice(0, 2000), expires, sha256Hex(canonicalJson(content))]);
+    await insertVerdict(c, v, "pass", d.rows[0]!.id);
+    await audit(c, v.policyVersion, "research_target.approved_by_policy", "research_target_proposal", proposalId, `The autopilot policy approved passive research of ${v.repository} at ${v.commit}`, { score: v.score, rules: v.rules.map((r) => r.rule) });
+    return { decision_id: d.rows[0]!.id, proposal_id: proposalId, idempotent: false };
+  });
+}
+
+/** A policy verdict that failed: recorded with every rule, so the hub can say why a bounty was not investigated. */
+export async function recordPolicyRefusal(pool: Pool, v: PolicyVerdictInput): Promise<void> {
+  await requireInstalled(pool);
+  await insertVerdict(pool, v, "fail", null);
+}
+
+async function insertVerdict(db: Pick<Pool, "query">, v: PolicyVerdictInput, verdict: "pass" | "fail", decisionId: string | null): Promise<void> {
+  const content = { policy_version: v.policyVersion, bounty_program_id: v.programmeId, repository: v.repository.toLowerCase(), commit_sha: v.commit, verdict, rules: v.rules, research_score: v.score, score_components: v.components };
+  await db.query(`INSERT INTO research_policy_verdicts (policy_version, bounty_program_id, repository, commit_sha, verdict, rules, research_score, score_components, decision_id, verdict_sha256)
+    VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7,$8::jsonb,$9,$10)`,
+    [v.policyVersion, v.programmeId, v.repository.toLowerCase(), v.commit, verdict, JSON.stringify(v.rules), v.score, JSON.stringify({ ...v.components, explanation: v.explanation }), decisionId, sha256Hex(canonicalJson(content))]);
+}
+
 // ------------------------------------------------------------------------------------------------------------------- runs
 /**
  * Creates the ONE repository_research run an approval allows, linked to its programme. Starting twice returns the same run. A rejected,

@@ -143,7 +143,8 @@ export async function migratedTestDatabase(opts: { approvalsGate?: boolean } = {
   }
   // after the runtime role's grants (the grants script requires the manifest, which lists 0034's tables, to match the schema exactly)
   // 0035 (owner signatures) depends on 0034, so its rollback runs first
-  if (!opts.approvalsGate) for (const f of ["0035_research_approval_signatures", "0034_research_approvals"]) await (db.ownerPool ?? db.pool).query(readFileSync(join(REPO_ROOT, "db", "rollbacks", `${f}.rollback.sql`), "utf8"));
+  // 0036 (policy approvals, the autopilot) extends 0034, so its rollback runs before 0035's and 0034's
+  if (!opts.approvalsGate) for (const f of ["0036_research_policy_approvals", "0035_research_approval_signatures", "0034_research_approvals"]) await (db.ownerPool ?? db.pool).query(readFileSync(join(REPO_ROOT, "db", "rollbacks", `${f}.rollback.sql`), "utf8"));
   return db;
 }
 

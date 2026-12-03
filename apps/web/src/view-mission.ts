@@ -5,6 +5,7 @@ import { link } from "./router.js";
 import { REFRESH_MS } from "./live.js";
 import type { Ctx } from "./ctx.js";
 import type { Mission, MissionSource } from "./types.js";
+import { autopilotStrip, loadAutopilot, toggleAutopilot, type Autopilot } from "./view-autopilot.js";
 import { addBox, money, VERIF, workingText, type Board, type BoardItem } from "./view-bounty-board.js";
 
 /**
@@ -100,12 +101,14 @@ function sheet(b: BoardItem, close: () => void): HTMLElement {
       h("button", { class: "btn", type: "button", onclick: close }, "Close")));
 }
 
-export function missionBody(m: Mission, board: Board, onPick: (b: BoardItem) => void, now = Date.now()): HTMLElement {
+export function missionBody(m: Mission, board: Board, onPick: (b: BoardItem) => void, now = Date.now(), ap: Autopilot | null = null, onToggle: (on: boolean) => void = () => undefined): HTMLElement {
   const top = board.items.find((i) => i.priority !== null)?.priority ?? 0;
   const working = board.items.filter((i) => i.working);
   return h("div", { class: "mc" },
     scoutStrip(m, board, now),
-    h("p", { class: "mc-now" }, h("span", { class: "live-dot" }), working.length ? ` WORKING ON ${working.length} · ${working.map((w) => w.project).join(", ")}` : " NOTHING BEING INVESTIGATED · research starts only after you approve a pinned commit"),
+    ap ? autopilotStrip(ap, onToggle, now) : null,
+    h("p", { class: "mc-now" }, h("span", { class: "live-dot" }), working.length ? ` WORKING ON ${working.length} · ${working.map((w) => w.project).join(", ")}`
+      : ap?.control?.enabled ? " NOTHING BEING INVESTIGATED · the autopilot checks the queue every hour" : " NOTHING BEING INVESTIGATED · turn the autopilot on, or approve a pinned commit in Review"),
     h("ol", { class: "mc-list" }, ...(working.length ? [] : [h("li", {}, replayRow(m))]), ...board.items.map((b, i) => bountyRow(b, i + 1, top, now, onPick))),
     board.items.length === 0 ? h("p", { class: "muted" }, "No bounties yet. Paste a URL above, or wait for the scout.") : null,
     board.total > board.items.length ? h("p", { class: "muted small" }, `Showing the top ${board.items.length} of ${board.total}. `, h("a", { href: "#/bounties" }, "All bounties ▸")) : null);
@@ -120,9 +123,10 @@ export function renderMission(ctx: Ctx): HTMLElement {
   const closeSheet = () => overlay.replaceChildren();
   const pick = (b: BoardItem) => { if (b.working) { location.hash = `#/mission/run/${b.working.run_id}`; return; } overlay.replaceChildren(h("div", { class: "mc-scrim", onclick: closeSheet }), sheet(b, closeSheet)); };
   let started = false;
-  const load = () => Promise.all([ctx.api.get<Mission>("/v1/mission"), ctx.api.get<Board>("/v1/bounties/board")]).then(([m, board]) => {
+  const toggle = (on: boolean) => { toggleAutopilot(ctx, on).then(() => load(), (e: unknown) => body.replaceChildren(errorState(e, () => void load()))); };
+  const load = (): Promise<void> => Promise.all([ctx.api.get<Mission>("/v1/mission"), ctx.api.get<Board>("/v1/bounties/board"), loadAutopilot(ctx)]).then(([m, board, ap]) => {
     if (!isMission(m) || !board || !Array.isArray(board.items)) { body.replaceChildren(errorState(new Error("The server answered with an unrecognised Mission Control response."), () => void load())); return; }
-    stamp.textContent = `updated ${exactTime(m.generated_at)}`; body.replaceChildren(missionBody(m, board, pick));
+    stamp.textContent = `updated ${exactTime(m.generated_at)}`; body.replaceChildren(missionBody(m, board, pick, Date.now(), ap, toggle));
   }, (e: unknown) => body.replaceChildren(errorState(e, () => void load())));
   const tick = () => { if (started && !root.isConnected) return; if (root.isConnected) started = true; if (document.visibilityState !== "hidden" && !overlay.childElementCount) void load(); setTimeout(tick, REFRESH_MS); };
   tick();

@@ -41,6 +41,20 @@
       "note": "Created 2026-12-03 (owner: 'Yes, daily'). Machine 8d9269be207118, syd, shared-cpu-1x 512 MB, schedule daily, restart no, image b03b552 (sha256:27476d17...). First run 2026-12-03 01:43 UTC: 10 attempted, 7 enriched, 13 verified repositories, exit 0. Reads official Sherlock/HackenProof pages (robots-checked) and public GitHub metadata; never starts research."
     },
     {
+      "name": "autopilot",
+      "role": "job",
+      "schedule": "hourly",
+      "cmd": [
+        "dist/apps/api/src/autopilot/autopilot-main.js"
+      ],
+      "gate": "deploy + production write",
+      "requires": [
+        "migrations 0034 and 0036 applied",
+        "autopilot_control.enabled set by the owner (hub switch)"
+      ],
+      "note": "Owner-approved 2026-12-03 ('Yes, build it'): ranks eligible bounties by research score, runs the policy check, approves by policy at an exact commit (decided_by_kind 'policy') and investigates in-process with passive structural analysis only. Daily cap from autopilot_control (start 5). Never submits anything."
+    },
+    {
       "name": "bounty-bridge",
       "role": "job",
       "schedule": "hourly",
