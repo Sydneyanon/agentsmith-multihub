@@ -2,7 +2,7 @@
  "schema": "agentsmith-dev-pool/1",
  "rules": "eval/dev-pool/POOL.md",
  "selection_code": {
-  "version": "dev-pool-selection/1",
+  "version": "dev-pool-selection/3",
   "checks": "apps/api/src/brain/forge/selection.ts",
   "driver": "scripts/dev-pool-select.ts"
  },
@@ -197,12 +197,14 @@
  },
  "tools": {
   "image": "~/.cache/agentsmith-tools/image",
-  "lock_sha256": "bbc15f205809b7d9e74ca3e1a706bf7e94b522287991fcb01bc68f3112852e3c",
+  "lock_sha256": "8a11093329f64b4bf87bdc56557a75f8427428d307735f91c86e5727eec99c3a",
   "pinned_solc": [
+   "0.4.11",
    "0.4.15",
    "0.4.26",
    "0.8.28",
-   "0.8.30"
+   "0.8.30",
+   "0.8.33"
   ]
  },
  "s7_note": "S7 runs the structural analyzer's model builder (no specialist, so no lead exists) and Slither in per-file mode; only pass/fail and the failure text are recorded. Slither's detections were never read or stored.",
@@ -261,19 +263,28 @@
      "solmate/=lib/solmate/src/"
     ]
    },
-   "solc_admitted": [],
+   "solc_admitted": [
+    "0.8.33"
+   ],
+   "compiler_settings": {
+    "source": "tare-io__tare-contracts/foundry.toml [profile.default]",
+    "via_ir": true,
+    "optimizer_enabled": true,
+    "optimizer_runs": 20,
+    "evm_version": "cancun"
+   },
    "in_scope_files": 32,
    "licences": "licences: BUSL-1.1 (14 sources), GPL-2.0 (14 sources), MIT (5 sources); LICENSE file(s): tare-io__tare-contracts/LICENSE",
    "checks": [
     {
      "id": "S1",
      "pass": true,
-     "reason": "not in exposure.json or used.json; \"sherlock-audit/2026-07-tare\" and \"2026-07-tare\" appear in no file outside the sealed folders"
+     "reason": "not in exposure.json or used.json; \"sherlock-audit/2026-07-tare\" and \"2026-07-tare\" appear in no file outside the sealed folders other than the administrative records below; exempt under amendment S1-1 (named only, no candidate code): deploy/tools/tools.lock.json sha256 8a11093329f64b4bf87bdc56557a75f8427428d307735f91c86e5727eec99c3a, docs/agentsmith-brain-execution-record.md sha256 0732d228807a9c954dba7da13a193e0bc1c3e07b0ddf7f2fb3c471f40b1e3ebc, docs/proposals/tools-compilers-1.md sha256 592e873fafa27af2b165cf87fae36d7483f814d818ceb129be57b8f5788d328a"
     },
     {
      "id": "S2",
      "pass": true,
-     "reason": "not a fork (WebFetch of https://github.com/sherlock-audit/2026-07-tare on 2026-12-03: no \"forked from\" line (shown as a public template repository); the organisation listing gives no fork flag); 123 .sol digests, none equal to any of this repository (186), crytic/not-so-smart-contracts@020dbdb (25), smartbugs/smartbugs-curated@230e649 (143)"
+     "reason": "not a fork (WebFetch of https://github.com/sherlock-audit/2026-07-tare on 2026-12-03: no \"forked from\" line (shown as a public template repository); the organisation listing gives no fork flag); 123 .sol digests, none equal to any of this repository (206), crytic/not-so-smart-contracts@020dbdb (25), smartbugs/smartbugs-curated@230e649 (143)"
     },
     {
      "id": "S3",
@@ -287,8 +298,8 @@
     },
     {
      "id": "S5",
-     "pass": false,
-     "reason": "32 of 32 in-scope file(s) admit no pinned solc (0.4.15, 0.4.26, 0.8.28, 0.8.30), lesson L10: tare-io__tare-contracts/contracts/Loans.sol: no_pinned_solc (0.8.33); tare-io__tare-contracts/contracts/LoansExchange.sol: no_pinned_solc (0.8.33); tare-io__tare-contracts/contracts/LoansLedger.sol: no_pinned_solc (0.8.33); tare-io__tare-contracts/contracts/LoansNFT.sol: no_pinned_solc (0.8.33); tare-io__tare-contracts/contracts/NavCalculator.sol: no_pinned_solc (0.8.33)"
+     "pass": true,
+     "reason": "every in-scope file admits a pinned solc; chosen per file: 0.8.33; admitted by all: 0.8.33"
     },
     {
      "id": "S6",
@@ -297,13 +308,13 @@
     },
     {
      "id": "S7",
-     "pass": false,
-     "reason": "not run: an earlier check failed (S7 runs tools only on a candidate that passed S1 to S6)"
+     "pass": true,
+     "reason": "structural analyzer: model built: 69 contracts, 652 functions; Slither: Slither 0.11.3 compiled all 32 in-scope files (solc 0.8.33, verified image 8a11093329f6)"
     }
    ],
-   "selected": false
+   "selected": true
   }
  ],
- "selected": null,
+ "selected": "sherlock-audit/2026-07-tare",
  "stop": "Selection only. No Brain rule, hypothesis rule, experiment or measurement was run on any candidate."
 }

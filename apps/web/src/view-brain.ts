@@ -9,7 +9,7 @@ import { type Word, word } from "./vocab.js";
 import { headline, INTEGRATION, MACHINE_STATE, valueText } from "./view-engines.js";
 import { isAutopilot, ruleText, type Autopilot } from "./view-autopilot.js";
 import { brainHero, type BrainHero } from "./brain-hero.js";
-import { isLibrary, libraryPanel, understandingLines, type Library } from "./view-library.js";
+import { libraryLoadError, libraryPanel, loadLibrary, understandingLines, type Library, type LibraryLoad } from "./view-library.js";
 
 /**
  * AgentSmith Brain: the truth loop as the records show it (GET /v1/brain). Read-only, except the owner's own verdict on a lead.
@@ -426,6 +426,12 @@ const upper = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
 const stageOf = (b: Brain, k: StageKey): BrainStage => b.stages.find((x) => x.key === k)!;
 export const STAGE_PLAIN: Record<StageKey, string> = { lead: "Leads raised", challenge: "Automatic checks", reproduction: "Re-run as a test", adjudication: "A person's verdict", experience: "Lessons kept" };
 
+/** The Security Knowledge Library: its own section and heading. When its record fails to load, the section stays and shows the error. */
+export function librarySection(load: LibraryLoad): HTMLElement {
+  return load.ok ? brainSection("library", "Security Knowledge Library", [understandingLines(load.library)], libraryPanel(load.library))
+    : brainSection("library", "Security Knowledge Library", [libraryLoadError(load)]);
+}
+
 /** A section of the page: a few plain lines, then the full records behind "Show the records". */
 function brainSection(id: string, title: string, lines: Array<Node | null>, ...records: Array<Node | null>): HTMLElement {
   return h("section", { class: "bn-section", id: `bn-${id}`, "data-section": id }, h("h2", {}, title), ...lines,
@@ -509,8 +515,10 @@ export function stageRow(st: BrainStage, selected: boolean): HTMLElement {
     h("small", { class: "bn-row-q" }, st.quality.measured ? `Quality measured on ${st.quality.sample}.` : "Quality not measured yet.", st.last_at ? ` Last record ${relativeTime(st.last_at)}.` : " No record yet."));
 }
 
-export function brainBody(b: Brain, selected: StageKey | null, extra: { engines: EngineEvaluation | null; autopilot: Autopilot | null; forge?: Forge | null; library?: Library | null } = { engines: null, autopilot: null }, hero?: BrainHero): HTMLElement {
-  const sel = b.stages.find((x) => x.key === selected) ?? null; const forge = extra.forge ?? null; const library = extra.library ?? null;
+export function brainBody(b: Brain, selected: StageKey | null, extra: { engines: EngineEvaluation | null; autopilot: Autopilot | null; forge?: Forge | null; library?: Library | null; libraryLoad?: LibraryLoad } = { engines: null, autopilot: null }, hero?: BrainHero): HTMLElement {
+  const sel = b.stages.find((x) => x.key === selected) ?? null; const forge = extra.forge ?? null;
+  const load: LibraryLoad = extra.libraryLoad ?? (extra.library ? { ok: true, library: extra.library } : { ok: false, title: "Not loaded", detail: "No library record was requested for this page." });
+  const library = load.ok ? load.library : null;
   const pic = hero ?? brainHero(); pic.update(b, forge, selected);
   return h("div", { class: "bn" },
     pic.el,
@@ -518,10 +526,10 @@ export function brainBody(b: Brain, selected: StageKey | null, extra: { engines:
     brainSection("now", "What it's doing now", [lineList(nowSentences(b, extra.autopilot))],
       h("div", { class: "bn-rows" }, ...b.stages.map((st) => stageRow(st, st.key === selected))),
       h("h3", { class: "bn-h3" }, "Engines and services · from Sentinel"), enginesSummary(extra.engines)),
+    librarySection(load),
     brainSection("found", "What it has found", [findingsFunnel(b)],
       h("h3", { class: "bn-h3" }, "Week by week"), historyTable(b), h("h3", { class: "bn-h3" }, "The last 30 days"), progressTable(b), h("h3", { class: "bn-h3" }, "Where leads come from"), sourcesTable(b)),
-    brainSection("better", "How it's getting better", [betterLines(b, forge), library ? understandingLines(library) : null],
-      h("h3", { class: "bn-h3" }, "What it doesn't understand yet"), libraryPanel(library),
+    brainSection("better", "How it's getting better", [betterLines(b, forge)],
       h("h3", { class: "bn-h3" }, "The Forge"), forgePanel(forge),
       h("h3", { class: "bn-h3" }, "How far each engine can be trusted"), engineCalibrationPanel(b.engine_calibration),
       h("h3", { class: "bn-h3" }, "The Brain's own questions"), brainHypothesesPanel(b.brain_hypotheses),
@@ -530,7 +538,7 @@ export function brainBody(b: Brain, selected: StageKey | null, extra: { engines:
         h("dt", {}, "LEARNED · models or policies measurably improved by them"), h("dd", {}, String(b.summary.learned.improvements_measured)),
         h("dt", {}, "learned models in use"), h("dd", {}, "0"),
         h("dt", {}, "candidate improvements under evaluation"), h("dd", {}, forge ? String(forge.candidates.filter((c) => c.stage !== "promoted" && c.stage !== "rejected").length) : "not available"),
-        h("dt", {}, "Security Knowledge Library"), h("dd", {}, library ? `phase 1: ${library.summary.entries} entries, ${library.summary.real_pairs} real before-and-after pairs, ${library.summary.synthetic_pairs} practice pairs; no engine reads it` : "not available from this release")),
+        h("dt", {}, "Security Knowledge Library"), h("dd", {}, library ? `phase 1: ${library.summary.entries} entries, ${library.summary.real_pairs} real before-and-after pairs, ${library.summary.synthetic_pairs} practice pairs; no engine reads it` : "could not be loaded (see the Security Knowledge Library section above)")),
       h("p", { class: "small muted" }, b.summary.learned.note)),
     brainSection("needs", "What it needs from you", [needsLines(b, extra.autopilot, forge)], decisionsList(b, extra.autopilot)));
 }
@@ -583,10 +591,10 @@ export function renderBrain(ctx: Ctx, stage?: string, sub?: string): HTMLElement
   const quiet = <T,>(p: Promise<T>): Promise<T | null> => p.then((v) => v, () => null);
   let hero: BrainHero | null = null; // one picture per visit: a refresh updates it in place, so a running replay is not cut off
   const live = livePanel(async () => {
-    const [b, engines, autopilot, forge, library] = await Promise.all([ctx.api.get<unknown>("/v1/brain"), quiet(ctx.api.get<EngineEvaluation>("/v1/engine/evaluation")), quiet(ctx.api.get<unknown>("/v1/autopilot")), quiet(ctx.api.get<unknown>("/v1/brain/forge")), quiet(ctx.api.get<unknown>("/v1/brain/library"))]);
+    const [b, engines, autopilot, forge, library] = await Promise.all([ctx.api.get<unknown>("/v1/brain"), quiet(ctx.api.get<EngineEvaluation>("/v1/engine/evaluation")), quiet(ctx.api.get<unknown>("/v1/autopilot")), quiet(ctx.api.get<unknown>("/v1/brain/forge")), loadLibrary(() => ctx.api.get<unknown>("/v1/brain/library"))]);
     if (!isBrain(b)) throw new Error("the server returned no brain record");
-    return { b, engines: engines && Array.isArray(engines.components) ? engines : null, autopilot: isAutopilot(autopilot) ? autopilot : null, forge: isForge(forge) ? forge : null, library: isLibrary(library) ? library : null };
-  }, (d) => brainBody(d.b, selected, { engines: d.engines, autopilot: d.autopilot, forge: d.forge, library: d.library }, hero ??= brainHero()), { generatedAt: (d) => d.b.generated_at, intervalMs: 30_000 });
+    return { b, engines: engines && Array.isArray(engines.components) ? engines : null, autopilot: isAutopilot(autopilot) ? autopilot : null, forge: isForge(forge) ? forge : null, libraryLoad: library };
+  }, (d) => brainBody(d.b, selected, { engines: d.engines, autopilot: d.autopilot, forge: d.forge, libraryLoad: d.libraryLoad }, hero ??= brainHero()), { generatedAt: (d) => d.b.generated_at, intervalMs: 30_000 });
   return h("div", { class: "view" }, h("div", { class: "view-head" }, h("h1", {}, "AgentSmith Brain"),
     h("p", { class: "muted small" }, "What it is doing, what it has found and how it is getting better. Every number is a count of stored records: no score, no simulation.")), live);
 }

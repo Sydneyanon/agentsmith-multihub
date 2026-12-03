@@ -1,5 +1,6 @@
 import { h } from "./dom.js";
 import { plural } from "./format.js";
+import { describeError } from "./api.js";
 
 /**
  * "What it doesn't understand yet": the understanding map of the Security Knowledge Library (GET /v1/brain/library), in plain English,
@@ -24,6 +25,24 @@ export interface Library {
   proposals: Array<{ id: string; rank: number; kind: string; class: string; idea: string; ready: boolean; ready_rule: string; next_step: string; entries: string[]; lessons: string[] }>;
 }
 export function isLibrary(x: unknown): x is Library { return !!x && typeof x === "object" && Array.isArray((x as Library).map) && Array.isArray((x as Library).proposals) && !!(x as Library).summary; }
+
+/**
+ * How the Library's record arrived: loaded, or failed with a reason. A failure is shown on the page as an error, never as an empty or
+ * missing library (owner, 2026-12-03: "show a clear error when Library data fails to load").
+ */
+export type LibraryLoad = { ok: true; library: Library } | { ok: false; title: string; detail: string };
+export async function loadLibrary(get: () => Promise<unknown>): Promise<LibraryLoad> {
+  try {
+    const v = await get();
+    return isLibrary(v) ? { ok: true, library: v } : { ok: false, title: "Unreadable reply", detail: "The server answered, but not with a library record." };
+  } catch (e) { const d = describeError(e); return { ok: false, title: d.title, detail: d.detail }; }
+}
+/** The error shown in place of the Library when its record could not be loaded. */
+export function libraryLoadError(load: Extract<LibraryLoad, { ok: false }>): HTMLElement {
+  return h("div", { class: "state state-error bn-library-error", role: "alert" },
+    h("strong", {}, `The Security Knowledge Library could not be loaded: ${load.title}.`),
+    h("p", {}, `${load.detail} This is a loading failure, not an empty library. The page tries again at its next refresh.`));
+}
 
 export const CLASS_PLAIN: Record<string, string> = {
   reentrancy: "being called back before it updates its books (reentrancy)", "access-control": "anyone being able to use a function meant for the owner (access control)",

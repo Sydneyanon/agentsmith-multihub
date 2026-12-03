@@ -24,11 +24,11 @@ import { ProgramIndex } from "../../analysis/solidity/index.js";
 import { buildProtocolModel } from "../../analysis/solidity/protocol-model.js";
 import { importsOf } from "../../analysis/solidity/shared-model.js";
 import { nonProductionReason } from "../../analysis/target-eligibility.js";
-import { runSlither } from "../../engine/tools/slither.js";
+import { runSlither, type SolcSettings } from "../../engine/tools/slither.js";
 import { selectSolc } from "../../engine/tools/solc-select.js";
 import type { VerifiedTools } from "../../engine/tools/tools-image.js";
 
-export const SELECTION_VERSION = "dev-pool-selection/1";
+export const SELECTION_VERSION = "dev-pool-selection/3"; // /2: S1 amendment eval/dev-pool/AMENDMENT-S1-1.md (owner approval 2026-12-03); /3: S7 compiles with the project's compiler settings and remapping precedence (owner approval 2026-12-03)
 export type CheckId = "S1" | "S2" | "S3" | "S4" | "S5" | "S6" | "S7";
 export interface CheckResult { id: CheckId; pass: boolean; reason: string }
 
@@ -68,14 +68,50 @@ export function searchNames(files: ReadonlyArray<{ path: string; text: string }>
   const needles = nameNeedles(fullName);
   return files.filter((f) => !isSealed(f.path) && !S1_EXCLUDED.includes(f.path)).filter((f) => { const t = f.text.toLowerCase(); return needles.some((n) => t.includes(n)); }).map((f) => f.path).sort();
 }
-export function checkNotSeen(fullName: string, input: { exposureText: string; used: { used?: Array<{ repository?: string }> }; hits: string[] }): CheckResult {
+/**
+ * Amendment S1-1 (eval/dev-pool/AMENDMENT-S1-1.md, owner approval 2026-12-03): the CLOSED list of administrative records that may
+ * name a candidate without counting as exposure. "Seen" means the candidate's contents were read or analysed; these files record
+ * selection, tooling and approvals. A hit in one of them is exempt ONLY when it carries no line of the candidate's code
+ * (`candidateCodeIn`). The list is pinned by selection.test.ts; adding a file is a new dated amendment, never an edit.
+ * exposure.json and used.json are never exempt.
+ */
+export const S1_ADMIN_RECORDS: readonly string[] = ["deploy/tools/tools.lock.json", "docs/proposals/tools-compilers-1.md", "docs/agentsmith-brain-execution-record.md"];
+/** whitespace-collapsed */
+const squash = (t: string): string => t.replace(/\s+/g, " ").trim();
+/**
+ * The candidate's code lines that occur in `record`: every line of every candidate .sol file, comments removed and whitespace
+ * collapsed, of at least 16 characters and not a bare import, pragma or licence line, is searched for in the record (also
+ * whitespace-collapsed). Any match means the record carries the candidate's source, and the exemption is refused.
+ */
+export function candidateCodeIn(record: string, candidateSol: ReadonlyArray<{ path: string; text: string }>): string[] {
+  const hay = squash(record); const out = new Set<string>();
+  for (const f of candidateSol) {
+    const clean = f.text.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " ")).replace(/\/\/.*$/gm, "");
+    for (const raw of clean.split("\n")) {
+      const l = squash(raw);
+      if (l.length < 16 || /^(import|pragma)\b/.test(l)) continue;
+      if (hay.includes(l)) out.add(l);
+    }
+  }
+  return [...out].sort();
+}
+export interface AdminRecordHit { path: string; sha256: string; codeLines: string[] }
+export function checkNotSeen(fullName: string, input: { exposureText: string; used: { used?: Array<{ repository?: string }> }; hits: string[]; admin?: ReadonlyArray<AdminRecordHit> }): CheckResult {
   const needles = nameNeedles(fullName); const why: string[] = [];
   const ex = input.exposureText.toLowerCase();
   if (needles.some((n) => ex.includes(n))) why.push("named in eval/exposure.json");
   if ((input.used.used ?? []).some((u) => typeof u.repository === "string" && repositoryKey(u.repository) === repositoryKey(fullName))) why.push("listed in eval/dev-pool/used.json");
-  if (input.hits.length) why.push(`named in ${input.hits.length} file(s) of this repository: ${input.hits.slice(0, 5).join(", ")}${input.hits.length > 5 ? ", ..." : ""}`);
-  return why.length ? { id: "S1", pass: false, reason: why.join("; ") }
-    : { id: "S1", pass: true, reason: `not in exposure.json or used.json; ${needles.map((n) => `"${n}"`).join(" and ")} appear in no file outside the sealed folders` };
+  const admin = new Map((input.admin ?? []).map((a) => [a.path, a]));
+  const exempt: AdminRecordHit[] = []; const counted: string[] = [];
+  for (const h of input.hits) {
+    const a = admin.get(h);
+    if (a && S1_ADMIN_RECORDS.includes(h) && a.codeLines.length === 0) exempt.push(a);
+    else { counted.push(h); if (a && a.codeLines.length) why.push(`${h} is an administrative record but carries ${a.codeLines.length} line(s) of the candidate's code`); }
+  }
+  if (counted.length) why.push(`named in ${counted.length} file(s) of this repository: ${counted.slice(0, 5).join(", ")}${counted.length > 5 ? ", ..." : ""}`);
+  const audit = exempt.length ? `; exempt under amendment S1-1 (named only, no candidate code): ${exempt.map((a) => `${a.path} sha256 ${a.sha256}`).join(", ")}` : "";
+  return why.length ? { id: "S1", pass: false, reason: why.join("; ") + audit }
+    : { id: "S1", pass: true, reason: `not in exposure.json or used.json; ${needles.map((n) => `"${n}"`).join(" and ")} appear in no file outside the sealed folders${exempt.length ? " other than the administrative records below" : ""}${audit}` };
 }
 
 // ------------------------------------------------------------------------------------------------------------ S2
@@ -174,6 +210,16 @@ export function autoLibRemappings(projectPaths: ReadonlyArray<string>): Remap[] 
   return [...libs].sort(([a], [b]) => (a < b ? -1 : 1)).map(([name, src]) => ({ context: null, prefix: `${name}/`, target: `lib/${name}/${src ? "src/" : ""}`, source: "forge automatic (lib/)" }));
 }
 /**
+ * The remappings S7 passes to the compiler, in Foundry's precedence: every declared remapping (remappings.txt, foundry.toml), then an
+ * automatic `lib/` remapping ONLY when no declared one has the same context and prefix. solc applies the LAST of two equal remappings,
+ * so passing both let the automatic one override the declared one (found 2026-12-03: `safe-smart-account/` declared to `contracts/`,
+ * automatic to `src/`); this is the order `resolveImport` (S4) already uses.
+ */
+export function s7Remappings(declared: ReadonlyArray<Remap>, auto: ReadonlyArray<Remap>): string[] {
+  const key = (r: Remap) => `${r.context ?? ""}:${r.prefix}`; const have = new Set(declared.map(key));
+  return [...new Set([...declared, ...auto.filter((r) => !have.has(key(r)))].map((r) => `${r.context ? `${r.context}:` : ""}${r.prefix}=${r.target.replace(/^\.\//, "")}`))];
+}
+/**
  * Resolves one import of `from` (all paths relative to the project root). Declared remappings first (longest prefix, context
  * honoured), then forge's automatic ones, then the path itself from the project root. Returns the resolved path or null.
  */
@@ -206,8 +252,8 @@ export function importGraph(roots: ReadonlyArray<string>, read: (p: string) => s
 export function checkDependencies(g: ImportGraph & { unresolvedTransitive?: Array<{ file: string; import: string }> }, fetched: string): CheckResult {
   const t = g.unresolvedTransitive?.length ?? 0;
   return g.unresolved.length
-    ? { id: "S4", pass: false, reason: `${g.unresolved.length} import(s) of in-scope files do not resolve (${fetched}): ${g.unresolved.slice(0, 5).map((u) => `${u.file} -> ${u.import}`).join("; ")}` }
-    : { id: "S4", pass: true, reason: `every import of the in-scope files resolves (${fetched}); ${g.closure.length} files in the import closure${t ? `; ${t} import(s) of dependency files do not resolve (not part of S4)` : ""}` };
+    ? { id: "S4", pass: false, reason: `${g.unresolved.length} imports of in-scope files do not resolve (${fetched}): ${g.unresolved.slice(0, 5).map((u) => `${u.file} -> ${u.import}`).join("; ")}` }
+    : { id: "S4", pass: true, reason: `every import of the in-scope files resolves (${fetched}); ${g.closure.length} files in the import closure${t ? `; ${t} imports of dependency files do not resolve (not part of S4)` : ""}` };
 }
 
 // ------------------------------------------------------------------------------------------------------------ S5
@@ -257,7 +303,7 @@ export function checkLicence(files: ReadonlyArray<{ path: string; text: string }
 
 // ------------------------------------------------------------------------------------------------------------ S7
 /** Whether Slither compiles the target. Implementations must return ONLY pass/fail and the failure text (no detection, no lead). */
-export type CompileCheck = (input: { inScope: Array<{ path: string; text: string }>; dependencies: Array<{ path: string; text: string }>; remappings: string[] }) => Promise<{ pass: boolean; reason: string }>;
+export type CompileCheck = (input: { inScope: Array<{ path: string; text: string }>; dependencies: Array<{ path: string; text: string }>; remappings: string[]; settings?: SolcSettings }) => Promise<{ pass: boolean; reason: string }>;
 /** The structural analyzer's model of the in-scope files (with their import closure as context): parse problems in in-scope files fail it. */
 export function structuralModelBuilds(inScope: ReadonlyArray<{ path: string; text: string }>, dependencies: ReadonlyArray<{ path: string; text: string }>): { pass: boolean; reason: string } {
   const sources = [...inScope, ...dependencies]; const own = new Set(inScope.map((f) => f.path));
@@ -275,9 +321,9 @@ export function structuralModelBuilds(inScope: ReadonlyArray<{ path: string; tex
  * never read: only `ok`, the failure and `compilations` are looked at, inside this function, and nothing else leaves it.
  */
 export function slitherCompileCheck(image: VerifiedTools, timeoutMs = 300_000): CompileCheck {
-  return async ({ inScope, dependencies, remappings }) => {
+  return async ({ inScope, dependencies, remappings, settings }) => {
     const buf = (fs: Array<{ path: string; text: string }>) => fs.map((f) => ({ path: f.path, content: Buffer.from(f.text, "utf8") }));
-    const r = await runSlither({ files: buf(inScope), dependencyFiles: buf(dependencies), remappings, image, timeoutMs, slitherBin: image.slitherBin, solcBin: "" });
+    const r = await runSlither({ files: buf(inScope), dependencyFiles: buf(dependencies), remappings, image, timeoutMs, slitherBin: image.slitherBin, solcBin: "", ...(settings ? { settings } : {}) });
     if (!r.ok) return { pass: false, reason: `${r.failure.code}: ${r.failure.detail.slice(0, 600)}` };
     const comps = (r.compilations ?? []).filter((c) => inScope.some((f) => f.path === c.path));
     const failed = comps.filter((c) => c.outcome !== "compiled");
@@ -285,11 +331,11 @@ export function slitherCompileCheck(image: VerifiedTools, timeoutMs = 300_000): 
     return { pass: true, reason: `Slither ${r.version} compiled all ${comps.length} in-scope files (solc ${[...new Set(comps.map((c) => c.solc))].sort().join(", ")}, verified image ${image.lockSha256.slice(0, 12)})` };
   };
 }
-export async function checkEnginesCanAnalyse(inScope: Array<{ path: string; text: string }>, dependencies: Array<{ path: string; text: string }>, remappings: string[], compile: CompileCheck | null): Promise<CheckResult> {
+export async function checkEnginesCanAnalyse(inScope: Array<{ path: string; text: string }>, dependencies: Array<{ path: string; text: string }>, remappings: string[], compile: CompileCheck | null, settings?: SolcSettings): Promise<CheckResult> {
   const s = structuralModelBuilds(inScope, dependencies);
   if (!s.pass) return { id: "S7", pass: false, reason: `structural analyzer: ${s.reason}` };
   if (!compile) return { id: "S7", pass: false, reason: "Slither NOT RUN: no verified tools image" };
-  const c = await compile({ inScope, dependencies, remappings });
+  const c = await compile({ inScope, dependencies, remappings, ...(settings ? { settings } : {}) });
   return c.pass ? { id: "S7", pass: true, reason: `structural analyzer: ${s.reason}; Slither: ${c.reason}` } : { id: "S7", pass: false, reason: `Slither: ${c.reason}` };
 }
 

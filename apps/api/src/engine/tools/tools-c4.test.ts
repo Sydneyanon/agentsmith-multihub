@@ -6,7 +6,8 @@ import { availability } from "../capabilities.js";
 import { foundryToml, runForgeTest } from "./foundry.js";
 import { runFixed } from "./run-tool.js";
 import "./tool-host/register.js";
-import { runSlither } from "./slither.js";
+import { runSlither, SLITHER_ARGS, solcSettingArgs } from "./slither.js";
+import { s7Remappings } from "../../brain/forge/selection.js";
 import { pragmaPredicate, selectSolc, solidityPragmas } from "./solc-select.js";
 import { fakeTools } from "./testing/fake-tools.js";
 import { fileSha256, readToolsLock, toolSource, treeDigest, verifiedTools, verifyToolsImage } from "./tools-image.js";
@@ -38,12 +39,25 @@ describe("C4 per-file solc selection by pragma (pinned set only, never a guess)"
   });
   it("usx-investigation-1: the lock pins solc 0.8.30 (published solc-bin checksum), so an exact `0.8.30` pragma compiles instead of abstaining", () => {
     const lockSolc = readToolsLock().lock.artifacts.filter((a) => a.name === "solc").map((a) => a.version).sort();
-    expect(lockSolc).toEqual(["0.4.15", "0.4.26", "0.8.28", "0.8.30"]);
+    expect(lockSolc).toEqual(["0.4.11", "0.4.15", "0.4.26", "0.8.28", "0.8.30", "0.8.33"]); // tools-compilers-1 added 0.4.11 and 0.8.33
     const s830 = readToolsLock().lock.artifacts.find((a) => a.name === "solc" && a.version === "0.8.30")!;
     expect(s830.sha256).toBe("f3e987dc6ecebd4bd350c48edcbc320b46cf9e3109bd3fc3d88f1acaf4c428f7"); expect(s830.checksum_source).toMatch(/^published: ethereum\/solc-bin linux-amd64\/list\.json/);
     expect(selectSolc("pragma solidity 0.8.30;", PINNED)).toMatchObject({ ok: false, code: "no_pinned_solc" }); // the abstention before
     expect(selectSolc("pragma solidity 0.8.30;", lockSolc)).toMatchObject({ ok: true, version: "0.8.30" });
-    expect(selectSolc("pragma solidity ^0.8.20;", lockSolc)).toMatchObject({ ok: true, version: "0.8.30" }); // the highest allowed
+    expect(selectSolc("pragma solidity ^0.8.20;", ["0.4.15", "0.4.26", "0.8.28", "0.8.30"])).toMatchObject({ ok: true, version: "0.8.30" }); // the highest allowed, before tools-compilers-1
+  });
+  it("tools-compilers-1 (owner approval 2026-12-03): solc 0.8.33 and 0.4.11 pinned with the published solc-bin checksums", () => {
+    const lock = readToolsLock().lock;
+    const lockSolc = lock.artifacts.filter((a) => a.name === "solc").map((a) => a.version);
+    const s833 = lock.artifacts.find((a) => a.name === "solc" && a.version === "0.8.33")!;
+    const s411 = lock.artifacts.find((a) => a.name === "solc" && a.version === "0.4.11")!;
+    expect(s833.sha256).toBe("1274e5c4621ae478090c5a1f48466fd3c5f658ed9e14b15a0b213dc806215468");
+    expect(s411.sha256).toBe("0a8d138ee245039e6f8312edc024ba3c4739cc3c013b47dc7fc9196a2e327fea");
+    for (const a of [s833, s411]) { expect(a.checksum_source).toMatch(/^published: ethereum\/solc-bin linux-amd64\/list\.json/); expect(a.install!.sha256).toBe(a.sha256); }
+    expect(selectSolc("pragma solidity 0.8.33;", lockSolc)).toMatchObject({ ok: true, version: "0.8.33" }); // tare's pin: S5 failed on this before
+    expect(selectSolc("pragma solidity ^0.8.20;", lockSolc)).toMatchObject({ ok: true, version: "0.8.33" }); // risk 1 of the proposal: ^0.8 now picks 0.8.33
+    expect(selectSolc("pragma solidity 0.4.11;", lockSolc)).toMatchObject({ ok: true, version: "0.4.11" });
+    expect(selectSolc("pragma solidity ^0.4.9;", lockSolc)).toMatchObject({ ok: true, version: "0.4.26" }); // highest first; 0.4.11 is tried last
   });
 });
 
@@ -156,14 +170,14 @@ describe.skipIf(!real.ok || process.getuid?.() !== 0)("C4 REAL pinned tools in t
     const files = [
       { path: "a/Old.sol", content: Buffer.from("pragma solidity ^0.4.15;\ncontract Old {\n  mapping(address => uint) b;\n  function w() public {\n    msg.sender.call.value(b[msg.sender])();\n    b[msg.sender] = 0;\n  }\n}\n") },
       { path: "a/Exact.sol", content: Buffer.from("pragma solidity 0.4.15;\ncontract Exact { function f() public {} }\n") },
-      // ^0.8.0 selects the HIGHEST pinned 0.8 compiler: 0.8.30 since usx-investigation-1 added it
+      // ^0.8.0 selects the HIGHEST pinned 0.8 compiler: 0.8.33 since tools-compilers-1 (owner approval 2026-12-03; was 0.8.30)
       { path: "b/New.sol", content: Buffer.from("// SPDX-License-Identifier: MIT\npragma solidity ^0.8.0;\ncontract New { function f(address t) external { (bool ok, ) = t.call(\"\"); ok; } }\n") },
       { path: "b/NoPragma.sol", content: Buffer.from("contract NoPragma {}\n") },
     ];
     const r = await runSlither({ files, slitherBin: "", solcBin: "", image: image! });
     expect(r.ok).toBe(true); if (!r.ok) return;
     expect(r.verified).toBe(true); expect(r.manifest.find((m) => m.name === "slither")!.version).toBe("0.11.3");
-    expect(r.compilations!.map((c) => [c.path, c.solc, c.outcome])).toEqual([["a/Exact.sol", "0.4.15", "compiled"], ["a/Old.sol", "0.4.26", "compiled"], ["b/New.sol", "0.8.30", "compiled"], ["b/NoPragma.sol", null, "no_pragma"]]);
+    expect(r.compilations!.map((c) => [c.path, c.solc, c.outcome])).toEqual([["a/Exact.sol", "0.4.15", "compiled"], ["a/Old.sol", "0.4.26", "compiled"], ["b/New.sol", "0.8.33", "compiled"], ["b/NoPragma.sol", null, "no_pragma"]]);
     expect(r.detections.some((d) => d.check.startsWith("reentrancy") && d.elements.some((e) => e.file === "a/Old.sol"))).toBe(true);
     expect(r.sandbox).toMatchObject({ network: "none" });
   }, 180_000);
@@ -176,7 +190,51 @@ describe.skipIf(!real.ok || process.getuid?.() !== 0)("C4 REAL pinned tools in t
     expect(by["test_ok()"]!.passed).toBe(true);
     expect(by["test_ffi()"]!.passed).toBe(false); expect(by["test_ffi()"]!.reason).toMatch(/ffi/i);
     expect(by["test_read()"]!.passed).toBe(false); expect(by["test_read()"]!.reason).toMatch(/permission|not allowed|denied/i);
-    expect(r.verified).toBe(true); expect(r.manifest.map((m) => `${m.name}@${m.version}`)).toEqual(["forge@1.5.1", "solc@0.8.30", "forge-std@1.9.7"]);
+    expect(r.verified).toBe(true); expect(r.manifest.map((m) => `${m.name}@${m.version}`)).toEqual(["forge@1.5.1", "solc@0.8.33", "forge-std@1.9.7"]);
   }, 180_000);
   it("the real image directory holds no file the sandbox could write", () => { expect(existsSync(join(image!.root, "manifest.json"))).toBe(true); });
+});
+
+/** S7 compile reach (owner approval 2026-12-03): the project's compiler settings and Foundry's remapping precedence; synthetic code only */
+describe("S7 compile reach: compiler settings are fixed flags, never free text", () => {
+  const s = { via_ir: true, optimizer_enabled: true, optimizer_runs: 20, evm_version: "cancun" };
+  it("produces exactly the project's flags for solc >= 0.8.13, and nothing for an older solc", () => {
+    expect(solcSettingArgs(s, "0.8.33")).toEqual({ ok: true, args: ["--via-ir", "--optimize", "--optimize-runs", "20", "--evm-version", "cancun"] });
+    expect(solcSettingArgs({ via_ir: false, optimizer_enabled: false, optimizer_runs: 0, evm_version: null }, "0.8.33")).toEqual({ ok: true, args: [] });
+    expect(solcSettingArgs(s, "0.8.12")).toEqual({ ok: true, args: [] });
+    expect(solcSettingArgs(s, "0.4.26")).toEqual({ ok: true, args: [] });
+  });
+  it("refuses an unknown evm_version or out-of-range optimizer_runs (nothing is passed)", () => {
+    expect(solcSettingArgs({ ...s, evm_version: "cancun --allow-paths /" }, "0.8.33").ok).toBe(false);
+    expect(solcSettingArgs({ ...s, optimizer_runs: -1 }, "0.8.33").ok).toBe(false);
+    expect(solcSettingArgs({ ...s, optimizer_runs: 1.5 }, "0.8.33").ok).toBe(false);
+  });
+  it("the settings travel as one --solc-args value after the fixed arguments", () => {
+    expect(SLITHER_ARGS("a/B.sol", "/s", [], ["--via-ir"])).toEqual(["a/B.sol", "--solc", "/s", "--json", "-", "--disable-color", "--solc-args", "--via-ir"]);
+    expect(SLITHER_ARGS("a/B.sol", "/s")).toEqual(["a/B.sol", "--solc", "/s", "--json", "-", "--disable-color"]);
+  });
+});
+
+describe.skipIf(!real.ok || process.getuid?.() !== 0)("S7 compile reach on REAL pinned tools (synthetic code)", () => {
+  const B = (t: string) => Buffer.from(t, "utf8");
+  const locals = Array.from({ length: 20 }, (_, i) => `uint256 v${i} = a + ${i};`).join(" ");
+  const deep = { path: "contracts/Deep.sol", content: B(`// SPDX-License-Identifier: MIT\npragma solidity 0.8.33;\ncontract Deep { function f(uint256 a, uint256 b, uint256 c) external pure returns (uint256) { ${locals} return ${Array.from({ length: 20 }, (_, i) => `v${i}`).join(" + ")} + b + c; } }\n`) };
+  const run = (extra: object, files = [deep], deps: Array<{ path: string; content: Buffer }> = [], remappings: string[] = []) =>
+    runSlither({ files, dependencyFiles: deps, remappings, ...(real.ok ? { image: real } : {}), slitherBin: "", solcBin: "", ...extra });
+  it("a via-IR project's file fails 'Stack too deep' with solc defaults and compiles with the project's settings", async () => {
+    const before = await run({}); expect(before.ok).toBe(false);
+    const after = await run({ settings: { via_ir: true, optimizer_enabled: true, optimizer_runs: 20, evm_version: "cancun" } });
+    expect(after.ok && after.compilations?.map((c) => c.outcome)).toEqual(["compiled"]);
+  }, 300_000);
+  it("a declared remapping wins over the automatic lib/ one with the same prefix (the order S4 resolves imports in)", async () => {
+    const a = { path: "contracts/A.sol", content: B(`// SPDX-License-Identifier: MIT\npragma solidity 0.8.33;\nimport {X} from "dep/X.sol";\ncontract A is X {}\n`) };
+    const x = { path: "lib/dep/contracts/X.sol", content: B(`// SPDX-License-Identifier: MIT\npragma solidity 0.8.33;\ncontract X { uint256 public y; }\n`) };
+    const decl = [{ context: null, prefix: "dep/", target: "lib/dep/contracts/", source: "remappings.txt" }];
+    const auto = [{ context: null, prefix: "dep/", target: "lib/dep/src/", source: "forge automatic (lib/)" }];
+    const naive = await run({}, [a], [x], ["dep/=lib/dep/contracts/", "dep/=lib/dep/src/"]);
+    expect(naive.ok).toBe(false);
+    expect(s7Remappings(decl, auto)).toEqual(["dep/=lib/dep/contracts/"]);
+    const fixed = await run({}, [a], [x], s7Remappings(decl, auto));
+    expect(fixed.ok && fixed.compilations?.map((c) => c.outcome)).toEqual(["compiled"]);
+  }, 300_000);
 });

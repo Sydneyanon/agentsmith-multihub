@@ -1,6 +1,6 @@
 # Proposal tools-compilers-1: two more pinned solc versions
 
-**Status: PROPOSED, needs the owner's approval. Nothing is installed and `deploy/tools/tools.lock.json` is unchanged.** Written
+**Status: APPROVED by the owner on 2026-12-03 ("Approve the compiler proposal and keep Agave withheld"; restated: "Test it without changing production or frozen results"). The lock change below is applied on branch `feat/tools-compilers-1`; the image is rebuilt locally. Nothing reaches production (the hub image has no tool host). Records that cite lock `bbc15f20…` / image `ec2c4d52c5b335dc` are not rerun or edited: they stay valid for what they measured. The measurements are in "Result" at the end.** Original status line: "PROPOSED, needs the owner's approval. Nothing is installed and `deploy/tools/tools.lock.json` is unchanged."
 2026-12-03 (lesson L10: "Propose added compilers to the owner; the tools lock changes only with the owner's approval").
 
 ## What the image holds today
@@ -70,4 +70,31 @@ Then `scripts/tools-image.sh` rebuilds the image from the new lock, and `verifyT
 
 - No compiler was installed, downloaded or run other than the four already pinned (used once each on `WalletLibrary.sol` for the
   error text above).
-- Whether 0.8.33 compiles tare's in-scope files, and whether 0.4.11 compiles `WalletLibrary.sol`: **NOT MEASURED**.
+- Whether 0.8.33 compiles tare's in-scope files, and whether 0.4.11 compiles `WalletLibrary.sol`: **NOT MEASURED** (at proposal time; see Result).
+
+## Result (2026-12-03, after the owner's approval)
+
+Applied on branch `feat/tools-compilers-1`. Lock sha256 `8a11093329f64b4bf87bdc56557a75f8427428d307735f91c86e5727eec99c3a` (was `bbc15f20…`).
+Local image rebuilt with `scripts/tools-image.sh build`; `verify` passes: every artifact re-hashed against the lock, both new binaries
+report `0.8.33+commit.64118f21` and `0.4.11+commit.68ef5810`. The python, forge-std and Slither tree digests are unchanged from the earlier
+image. The earlier image was moved aside, not deleted (`~/.cache/agentsmith-tools/image.lock-bbc15f20`), so records citing
+`ec2c4d52c5b335dc` stay reproducible. No production machine, hub image or frozen record was touched.
+
+| question | measured |
+|---|---|
+| Does 0.8.33 unblock tare's S5? | **Yes.** Re-examination of `sherlock-audit/2026-07-tare` at the same HEAD `abdf2a8e`: S5 passes, all 32 in-scope files admit 0.8.33 (`eval/dev-pool/pool.json`). |
+| Does tare now pass selection? | **No. S1 now fails**: the repository is named in three of our own files (this proposal, the lock's `checksum_source`, the execution record), all written after its first examination and none containing its code. S7 was therefore not run. POOL.md has no exception for records that name a candidate without reading its contents; the rule was **not** changed. Owner decision needed (below). |
+| Does 0.4.11 compile `WalletLibrary.sol` (LOOP-1)? | **No.** 0.4.11 removes the `Identifier not found` error at 261:13 that 0.4.15 and 0.4.26 report; the second error, `Unbalanced stack at the end of a block` at 411:14 (inline assembly), remains with all three. The file still abstains. |
+| Does the change alter the Knowledge Library study (SmartBugs, synthetic pairs, structural + Slither)? | **No.** `brain:cycle --offline` on the new image produced byte-identical `map.json`, `study.json` and `proposals.json`. |
+| Risk 1 (`^0.8` reruns pick 0.8.33) | Confirmed by the selection unit test; no earlier record was rerun. |
+
+### Decision for the owner: S1 and records that only name a candidate
+
+S1 ("not seen") is a name search over this repository. Every record of an examination, a compiler request or an approval names the
+candidate, so as written any candidate that needs a follow-up step after its first examination fails S1 forever. Options:
+
+- **A.** A POOL.md amendment (new file, pinned, owner-approved) defining "seen" as "its contents were read or analysed", and excluding
+  from the S1 search a closed list of record files that may only name a candidate (`deploy/tools/tools.lock.json`, `docs/proposals/`,
+  `docs/agentsmith-brain-execution-record.md`), with a test that those files contain no Solidity from the candidate. tare would then
+  proceed to S7.
+- **B.** Keep S1 as is; tare is spent. LOOP-3 waits for the next development-half contest repository that passes S1 to S7 first time.

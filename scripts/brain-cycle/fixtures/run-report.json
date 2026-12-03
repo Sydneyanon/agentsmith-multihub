@@ -1,0 +1,129 @@
+{
+ "schema": "agentsmith-brain-cycle-run/1",
+ "run": 2,
+ "date": "2026-12-04",
+ "main_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+ "previous_main_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+ "nothing_new": false,
+ "changes": {
+  "commit_changed": true,
+  "library_changed": false,
+  "candidates_changed": [],
+  "entries_added": 0,
+  "entries_removed": 0,
+  "levels_changed": []
+ },
+ "library": {
+  "entries": 1072,
+  "real_pairs": 0,
+  "synthetic_pairs": 10,
+  "versions_studied": 4
+ },
+ "engines": [
+  {
+   "engine": "structural",
+   "versions": 4,
+   "ran": 4,
+   "abstained": 0,
+   "not_run": []
+  },
+  {
+   "engine": "slither",
+   "versions": 4,
+   "ran": 2,
+   "abstained": 1,
+   "not_run": [
+    {
+     "reason": "tools image not verified",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "engine": "weirdness",
+   "versions": 4,
+   "ran": 0,
+   "abstained": 0,
+   "not_run": [
+    {
+     "reason": "not part of the cycle yet (added in stage 2)",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "engine": "apex",
+   "versions": 4,
+   "ran": 0,
+   "abstained": 0,
+   "not_run": [
+    {
+     "reason": "not part of the cycle yet (added in stage 6, measurement only)",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "engine": "foundry",
+   "versions": 4,
+   "ran": 0,
+   "abstained": 0,
+   "not_run": [
+    {
+     "reason": "not part of the cycle yet (added in stage 6, sandbox only)",
+     "count": 4
+    }
+   ]
+  }
+ ],
+ "classes": [
+  {
+   "class": "arithmetic",
+   "level": "insufficient evidence",
+   "real_pairs": 0,
+   "synthetic_pairs": 1,
+   "studied": 16,
+   "structural": {
+    "detected": 0,
+    "missed": 16
+   },
+   "slither": {
+    "detected": 0,
+    "missed": 15
+   }
+  },
+  {
+   "class": "reentrancy",
+   "level": "insufficient evidence",
+   "real_pairs": 0,
+   "synthetic_pairs": 2,
+   "studied": 33,
+   "structural": {
+    "detected": 26,
+    "missed": 7
+   },
+   "slither": {
+    "detected": 30,
+    "missed": 0
+   }
+  }
+ ],
+ "candidates": [
+  {
+   "id": "C-H2-STATE-2",
+   "stage": "qualified-for-real-code-measurement",
+   "next_step": "a preregistered measurement on a development-pool repository"
+  }
+ ],
+ "proposals": [
+  {
+   "id": "P-LIB-01-arithmetic",
+   "class": "arithmetic",
+   "ready": false,
+   "next_step": "intake: seek arithmetic pairs"
+  }
+ ],
+ "min_real_pairs": 3,
+ "engines_executed": 2,
+ "outcome": "No action: no kind of bug has enough evidence to justify building an improvement. The Library has 0 real before-and-after pairs; each kind needs at least 3."
+}
