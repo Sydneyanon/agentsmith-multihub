@@ -122,3 +122,9 @@ BUILT / CONNECTED / VERIFIED (tests) / MERGED / DEPLOYED / OPERATIONAL (seen wor
   fixtures expected = observed after one recorded failed expectation and an amendment; real code NOT MEASURED; frozen reproduction
   files byte-identical to `88031fc`. Process slip L11: commit `dafc613` went in with 43 unread type errors (web test importing API
   code); fixed in the next commit.
+- 2026-12-03: PR #71 merged (`263432d`). GitHub checks were read before merging (L8): all three failed within 3 s, the same as on main.
+  Image `sha256:1b37199e…675a9b39f`, smoke 41/41, deployed to the API machine and the autopilot machine (autopilot left stopped);
+  collector and bounty-enrich untouched. Live on hub.agentsmithdesk.xyz: `/health/live` 200; `/v1/brain` and `/v1/brain/forge` 401
+  without credentials; served `view-brain.js` (`ba4f769f…`) equals the built file and contains the Forge panel. Checking the fly.dev
+  hostname returns 421: the host guard allows only the custom domain, as intended. The Postgres smoke certificates were restored
+  from the scratchpad copy; the recipe's restore path was wrong.
