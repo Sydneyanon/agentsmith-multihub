@@ -127,6 +127,15 @@ cost, per class) and with sourced evidence, never assumed.
 
 The integration points are recorded in `unified-research-workflow.md` section 7.1 and `adaptive-priority-engine-design.md` section 13.
 
+### N. AgentSmith Brain (central architecture; owner decision 2026-12-03)
+One central brain over the existing engines, records and Sentinel: `architecture/agentsmith-brain.md`, decided in
+`agentsmith-brain-decision-record.md`. **Principle:** build the ability to know whether it is right before the ability to decide what
+to do next. It adds no phase: the truth loop is 5.6 (reproduction) plus human adjudication and experience records (T-144, A28/A29
+drafts); evaluation is 5.8; supervision is Sentinel (I7, I8). Build order: truth loop on known-answer cases, decision ledger,
+adjudication interface, reproduction in production (owner approvals), rule baselines and calibration, Knowledge Library (after the
+source audit and G-KISO), held-out evaluation, then learned components one at a time. No learned policy before a calibration
+baseline. Hub: the Brain tab (`#/brain`) shows the loop from stored records.
+
 ### G. Safety and approval boundaries (permanent)
 - Passive discovery does not authorise active testing; current program scope and rules are verified before any active research; no unauthorised testing.
 - No automatic bounty submissions. No bypassing access restrictions or rate limits.
