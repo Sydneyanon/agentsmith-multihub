@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scout alternatives</title>
+<style>
+:root { --bg:#050817; --panel:#0b1238; --line:#1e2a5c; --text:#d6e6ff; --muted:#7484bb; --cyan:#3ad6f0; --amber:#ffad3a; --violet:#9a88ff; --green:#3be38a; --pink:#ff3f8e; --hud: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+* { box-sizing: border-box; } body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--hud); }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 18px 16px 40px; }
+h1 { font-size: 13px; letter-spacing: .2em; color: var(--cyan); margin: 0 0 6px; } p.note { font-size: 11px; color: var(--muted); margin: 0 0 16px; line-height: 1.5; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 14px; }
+.card { border: 1px solid var(--line); border-radius: 14px; background: radial-gradient(ellipse at 50% 40%, rgba(30,70,170,.35), transparent 70%), linear-gradient(180deg, #101a48, #070c24); padding: 12px; }
+.card h2 { font-size: 11px; letter-spacing: .18em; margin: 0 0 2px; color: var(--text); } .card .sub { font-size: 10px; color: var(--muted); margin-bottom: 8px; }
+canvas { width: 100%; aspect-ratio: 1; display: block; }
+</style></head><body><div class="wrap">
+<h1>AGENTSMITH · SCOUT · ALTERNATIVES TO THE RADAR</h1>
+<p class="note">Design mockups. Website names are the scout's real sources; bounties, rewards and scan times are SAMPLE data. Each design runs on the same facts the live page has: which websites are on, when each was last scanned, how many listings it returned, which bounties are new and their priority and reward, and which one is being investigated.</p>
+<div class="grid">
+  <div class="card"><h2>A · CRAWLER WEB</h2><div class="sub">crawlers run out to each website and haul listings back</div><canvas id="a" width="760" height="760"></canvas></div>
+  <div class="card"><h2>B · SONAR WATERFALL</h2><div class="sub">24 hours of scans scrolling down; new bounties echo amber</div><canvas id="b" width="760" height="760"></canvas></div>
+  <div class="card"><h2>C · GALAXY INTAKE</h2><div class="sub">bounties orbit by priority; new ones arrive as comets</div><canvas id="c" width="760" height="760"></canvas></div>
+</div></div>
+<script>
+const C = { cyan: "#3ad6f0", amber: "#ffad3a", violet: "#9a88ff", green: "#3be38a", pink: "#ff3f8e", text: "#d6e6ff", muted: "#7484bb", line: "#1e2a5c", dim: "#2c3566" };
+const SITES = [
+  { n: "SHERLOCK", on: true, d: .78, a: -90 }, { n: "HACKENPROOF", on: true, warn: true, d: .70, a: -18 }, { n: "BOUNTY BOARD", on: true, d: .82, a: 54 },
+  { n: "IMMUNEFI", on: false, d: .74, a: 126 }, { n: "CANTINA", on: false, d: .80, a: 198 }, { n: "X", on: false, d: .66, a: 236 } ];
+const NEW = [{ p: "Acme Vault", r: "$250K", s: 0 }, { p: "Kelp Bridge", r: "$100K", s: 2 }, { p: "Pike Perps", r: "$75K", s: 0 }];
+const BOUNTIES = [ ["Orbit Lend", 85, 500], ["Acme Vault", 92, 250], ["Kelp Bridge", 71, 100], ["Nova DEX", 60, 50], ["Pike Perps", 48, 75], ["Moss Staking", 30, 20],
+  ["Delta Oracle", 66, 150], ["Rift Bridge", 55, 300], ["Atlas AMM", 41, 40], ["Quill Vault", 77, 120], ["Helix Lend", 35, 60], ["Sable Swap", 25, 30] ];
+const ease = (t) => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+function glow(x, col, blur) { x.shadowColor = col; x.shadowBlur = blur; }
+function txt(x, s, px, py, size, col, align = "center", ls = 1.5) { x.font = `${Math.round(size * 1.45)}px ui-monospace, Menlo, monospace`; x.fillStyle = col; x.textAlign = align; x.letterSpacing = ls + "px"; x.fillText(s, px, py); }
+function hex(x, cx, cy, r) { x.beginPath(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + Math.PI / 6; x[i ? "lineTo" : "moveTo"](cx + r * Math.cos(a), cy + r * Math.sin(a)); } x.closePath(); }
+function core(x, cx, cy) { const g = x.createRadialGradient(cx, cy, 0, cx, cy, 300); g.addColorStop(0, "rgba(58,214,240,.22)"); g.addColorStop(1, "rgba(58,214,240,0)"); x.fillStyle = g; x.fillRect(0, 0, 760, 760); }
+
+/* ---------------- A: crawler web ---------------- */
+function drawA(x, t) {
+  const W = 760, cx = W / 2, cy = W / 2 - 10, R = 300; x.clearRect(0, 0, W, W); core(x, cx, cy);
+  const pos = SITES.map((s) => { const a = s.a * Math.PI / 180; return [cx + Math.cos(a) * R * s.d, cy + Math.sin(a) * R * s.d]; });
+  // web: concentric strands between threads
+  x.strokeStyle = "rgba(90,110,220,.32)"; x.lineWidth = 1.2;
+  for (const k of [.18, .3, .42, .54, .66, .78, .9]) { x.beginPath(); pos.forEach(([px, py], i) => { const [nx, ny] = pos[(i + 1) % pos.length]; const ax = cx + (px - cx) * k, ay = cy + (py - cy) * k, bx = cx + (nx - cx) * k, by = cy + (ny - cy) * k;
+    const mx = (ax + bx) / 2, my = (ay + by) / 2; const sag = .12; if (!i) x.moveTo(ax, ay); x.quadraticCurveTo(mx + (cx - mx) * sag, my + (cy - my) * sag, bx, by); }); x.stroke(); }
+  // threads
+  SITES.forEach((s, i) => { const [px, py] = pos[i]; x.setLineDash(s.on ? [] : [4, 7]); x.strokeStyle = s.on ? "rgba(58,214,240,.45)" : "rgba(60,70,120,.6)"; x.lineWidth = s.on ? 1.6 : 1; x.beginPath(); x.moveTo(cx, cy); x.lineTo(px, py); x.stroke(); });
+  x.setLineDash([]);
+  // crawlers: each live site has a 6 s cycle, staggered; out (0-.4), scan (.4-.55), back (.55-1)
+  const live = SITES.map((s, i) => [s, i]).filter(([s]) => s.on);
+  live.forEach(([s, i], k) => {
+    const [px, py] = pos[i]; const ph = ((t / 6000) + k / live.length) % 1;
+    if (ph < .4) { const e = ease(ph / .4); glow(x, C.cyan, 14); x.fillStyle = "#9ff1ff"; const hx2 = cx + (px - cx) * e, hy2 = cy + (py - cy) * e; x.beginPath(); x.arc(hx2, hy2, 7, 0, 7); x.fill(); x.shadowBlur = 0; x.strokeStyle = "rgba(159,241,255,.5)"; x.lineWidth = 3; x.beginPath(); x.moveTo(cx + (px - cx) * Math.max(0, e - .2), cy + (py - cy) * Math.max(0, e - .2)); x.lineTo(hx2, hy2); x.stroke(); }
+    else if (ph < .55) { const e = (ph - .4) / .15; x.strokeStyle = s.warn ? C.amber : C.cyan; x.globalAlpha = 1 - e; x.lineWidth = 2; x.beginPath(); x.arc(px, py, 14 + e * 34, 0, 7); x.stroke(); x.globalAlpha = 1; }
+    else { const e = ease((ph - .55) / .45); const n = s.warn ? 3 : 6;
+      for (let j = 0; j < n; j++) { const lag = j * .035; const ee = Math.max(0, Math.min(1, e - lag)); const qx = px + (cx - px) * ee, qy = py + (cy - py) * ee;
+        const isNew = j === 0 && k !== 1; const col = isNew ? C.amber : C.violet; glow(x, col, isNew ? 14 : 6); x.fillStyle = col; x.beginPath(); x.arc(qx, qy, isNew ? 5 : 2.6, 0, 7); x.fill(); x.shadowBlur = 0;
+        if (isNew && ee > .05 && ee < .95) { const b = NEW[k % NEW.length]; txt(x, `${b.p.toUpperCase()} · ${b.r}`, qx + 12, qy - 8, 13, "#ffe0b0", "left", 1.2); } } }
+  });
+  // site nodes
+  SITES.forEach((s, i) => { const [px, py] = pos[i]; const col = !s.on ? C.dim : s.warn ? C.amber : C.violet;
+    x.fillStyle = !s.on ? "rgba(20,24,60,.8)" : s.warn ? "#3a2a10" : "#231d63"; x.strokeStyle = col; x.lineWidth = 3; x.beginPath(); x.arc(px, py, 18, 0, 7); x.fill(); x.stroke();
+    x.fillStyle = col; x.beginPath(); x.arc(px, py, 7, 0, 7); x.fill();
+    const below = py > cy; txt(x, s.n, px, py + (below ? 44 : -30), 13, !s.on ? "#3d4776" : s.warn ? C.amber : "#a9b2e0");
+    txt(x, !s.on ? "OFF" : s.warn ? "1 FAILED CHECK" : "48 LISTINGS · 6 MIN AGO", px, py + (below ? 64 : -52), 10, !s.on ? "#2f375e" : C.muted); });
+  // hub
+  const pulse = .5 + .5 * Math.sin(t / 500); glow(x, C.cyan, 18 + pulse * 10); x.fillStyle = "#0b1238"; x.strokeStyle = C.cyan; x.lineWidth = 3; hex(x, cx, cy, 26); x.fill(); x.stroke(); x.shadowBlur = 0;
+  txt(x, "214", cx, cy + 6, 17, C.text, "center", 0); txt(x, "PROGRAMMES", cx, cy + 50, 10, C.muted);
+  txt(x, "SCOUT · 3 SITES LIVE · NEXT SWEEP 40 MIN", cx, 744, 12, C.muted);
+}
+
+/* ---------------- B: sonar waterfall ---------------- */
+const rows = []; // [{t, cells:[...]}]
+function drawB(x, t) {
+  const W = 760, L = 40, T = 110, B = 700, cols = SITES.length, cw = (W - 2 * L) / cols; x.clearRect(0, 0, W, W);
+  // header: site labels + live scan head
+  SITES.forEach((s, i) => { const mx = L + cw * (i + .5); const col = !s.on ? "#3d4776" : s.warn ? C.amber : "#a9b2e0"; txt(x, s.n.split(" ")[0], mx, 50, 12, col);
+    txt(x, s.on ? (s.warn ? "FAILED" : "OK") : "OFF", mx, 68, 10, !s.on ? "#2f375e" : s.warn ? C.amber : C.green); });
+  const head = ((t / 4000) % 1); const hx = L + head * (W - 2 * L);
+  glow(x, C.cyan, 16); x.strokeStyle = "#9ff1ff"; x.lineWidth = 2; x.beginPath(); x.moveTo(hx, 80); x.lineTo(hx, T - 4); x.stroke(); x.shadowBlur = 0;
+  const g = x.createLinearGradient(hx - 120, 0, hx, 0); g.addColorStop(0, "rgba(58,214,240,0)"); g.addColorStop(1, "rgba(58,214,240,.35)"); x.fillStyle = g; x.fillRect(hx - 120, 80, 120, T - 84);
+  // waterfall field: deterministic texture scrolling down 1 px per 40 ms
+  const scroll = (t / 40) % 24; const H = B - T;
+  for (let i = 0; i < cols; i++) { const s = SITES[i]; const x0 = L + cw * i + 4;
+    for (let y = 0; y < H; y += 6) { const age = (y + scroll); const n = Math.abs(Math.sin(i * 12.9 + Math.floor((age + t / 40) / 6) * 78.2)) ;
+      const a = s.on ? .08 + n * .18 : .03 + n * .05; x.fillStyle = `rgba(58,${s.warn ? 160 : 214},240,${a * (1 - y / H * .8)})`; x.fillRect(x0, T + y, cw - 8, 5); }
+    // scan echoes: one per hour per live site
+    if (s.on) for (let h = 0; h < 24; h++) { const y = T + ((h * 25 + (t / 40) + i * 7) % H); const fade = 1 - (y - T) / H; x.fillStyle = s.warn && h % 3 === 0 ? `rgba(255,173,58,${.7 * fade})` : `rgba(159,241,255,${.75 * fade})`; x.fillRect(x0, y, cw - 8, 2); } }
+  // new-bounty echoes (amber blobs with labels)
+  NEW.forEach((b, k) => { const y = T + ((k * 190 + t / 40 + 60) % H); const i = [0, 2, 0][k]; const mx = L + cw * (i + .5) + (k === 2 ? 30 : -10); const fade = 1 - (y - T) / H;
+    x.globalAlpha = Math.max(.15, fade); glow(x, C.amber, 18); x.fillStyle = C.amber; x.beginPath(); x.ellipse(mx, y, 16, 6, 0, 0, 7); x.fill(); x.shadowBlur = 0;
+    txt(x, `${b.p.toUpperCase()} · ${b.r}`, mx + 24, y + 4, 13, "#ffe0b0", "left", 1.2); x.globalAlpha = 1; });
+  // time axis
+  ["NOW", "6H", "12H", "18H", "24H"].forEach((l, i) => { const y = T + H * i / 4; txt(x, l, 8, y + 4, 10, "#3a4a92", "left", 1); x.strokeStyle = "rgba(44,60,130,.5)"; x.setLineDash([2, 6]); x.beginPath(); x.moveTo(L, y); x.lineTo(W - L, y); x.stroke(); x.setLineDash([]); });
+  txt(x, "SCOUT · 3 NEW IN 24H · NEXT SWEEP 40 MIN", W / 2, 744, 12, C.muted);
+}
+
+/* ---------------- C: galaxy intake ---------------- */
+function drawC(x, t) {
+  const W = 760, cx = W / 2, cy = W / 2 - 10; x.clearRect(0, 0, W, W); core(x, cx, cy);
+  // spiral arms (decor)
+  for (let arm = 0; arm < 3; arm++) { x.strokeStyle = "rgba(90,110,220,.16)"; x.lineWidth = 18; x.beginPath();
+    for (let k = 0; k <= 120; k++) { const r = 30 + k * 2.6; const a = arm * 2.094 + k * .055 + t / 9000; x[k ? "lineTo" : "moveTo"](cx + Math.cos(a) * r, cy + Math.sin(a) * r * .82); } x.stroke(); }
+  // starfield
+  for (let i = 0; i < 90; i++) { const sx = (Math.sin(i * 91.7) * .5 + .5) * W, sy = (Math.sin(i * 37.3) * .5 + .5) * W; x.fillStyle = `rgba(214,230,255,${.15 + .25 * Math.abs(Math.sin(t / 900 + i))})`; x.fillRect(sx, sy, 1.6, 1.6); }
+  // orbit rings labelled by priority
+  [[90, "P 90"], [170, "P 70"], [250, "P 50"], [320, "P 30"]].forEach(([r, l]) => { x.strokeStyle = "rgba(44,60,130,.6)"; x.setLineDash([2, 6]); x.beginPath(); x.ellipse(cx, cy, r, r * .82, 0, 0, 7); x.stroke(); x.setLineDash([]); txt(x, l, cx + r + 4, cy - 4, 9, "#3a4a92", "left", 1); });
+  // sources on the outer rim
+  SITES.forEach((s) => { const a = s.a * Math.PI / 180; const px = cx + Math.cos(a) * 350, py = cy + Math.sin(a) * 350 * .82; const col = !s.on ? C.dim : s.warn ? C.amber : C.violet;
+    x.strokeStyle = col; x.lineWidth = 3; x.beginPath(); x.ellipse(cx, cy, 350, 287, 0, a - .12, a + .12); x.stroke();
+    txt(x, s.n, px + Math.cos(a) * 18, py + Math.sin(a) * 18 + 4, 11, !s.on ? "#3d4776" : s.warn ? C.amber : "#a9b2e0"); });
+  // bounties in orbit: radius from priority, size from reward, speed faster inside
+  const arrive = (t / 7000) % 1; // a comet every 7 s
+  BOUNTIES.forEach(([p, pr, rw], i) => { const r = 40 + (100 - pr) * 3.3; const a = i * 2.39 + t / (1400 * Math.sqrt(r)); const px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r * .82;
+    const isNew = i === 1 || i === 2 || i === 4; const working = i === 0; const size = 2.5 + Math.log10(rw) * 2;
+    const col = working ? C.amber : isNew ? C.amber : "#8d96d9"; glow(x, col, working || isNew ? 16 : 6); x.fillStyle = col; x.beginPath(); x.arc(px, py, size, 0, 7); x.fill(); x.shadowBlur = 0;
+    if (working) { x.strokeStyle = C.amber; x.lineWidth = 2; const rr = 16 + 3 * Math.sin(t / 300); for (let q = 0; q < 4; q++) { x.save(); x.translate(px, py); x.rotate(q * Math.PI / 2 + t / 1500); x.beginPath(); x.moveTo(-rr, -rr / 2); x.lineTo(-rr, -rr); x.lineTo(-rr / 2, -rr); x.stroke(); x.restore(); }
+      txt(x, `${p.toUpperCase()} · INVESTIGATING`, px + 24, py - 10, 13, "#ffe0b0", "left", 1.2); }
+    else if (pr >= 70 || isNew) txt(x, `${p.toUpperCase()}${isNew ? " · NEW" : ""}`, px + size + 6, py + 4, 11, isNew ? "#ffe0b0" : "#8d96c9", "left", 1); });
+  // the incoming comet: from Sherlock's arc to its orbit (priority 77)
+  { const s = SITES[0]; const a0 = s.a * Math.PI / 180; const sx = cx + Math.cos(a0) * 350, sy = cy + Math.sin(a0) * 287; const r = 40 + 23 * 3.3; const a1 = 2.2 + arrive * 2;
+    const ex = cx + Math.cos(a1) * r, ey = cy + Math.sin(a1) * r * .82; const e = ease(Math.min(1, arrive / .75));
+    const qx = sx + (ex - sx) * e, qy = sy + (ey - sy) * e; const g = x.createLinearGradient(sx + (ex - sx) * Math.max(0, e - .25), sy + (ey - sy) * Math.max(0, e - .25), qx, qy); g.addColorStop(0, "rgba(255,173,58,0)"); g.addColorStop(1, "rgba(255,173,58,.9)");
+    x.strokeStyle = g; x.lineWidth = 4; x.beginPath(); x.moveTo(sx + (ex - sx) * Math.max(0, e - .25), sy + (ey - sy) * Math.max(0, e - .25)); x.lineTo(qx, qy); x.stroke();
+    glow(x, C.amber, 20); x.fillStyle = "#ffe0b0"; x.beginPath(); x.arc(qx, qy, 6, 0, 7); x.fill(); x.shadowBlur = 0; if (arrive < .9) txt(x, "QUILL VAULT · $120K · NEW", qx + 14, qy - 10, 13, "#ffe0b0", "left", 1.2); }
+  glow(x, C.cyan, 24); x.fillStyle = "#0b1238"; x.strokeStyle = C.cyan; x.lineWidth = 3; hex(x, cx, cy, 22); x.fill(); x.stroke(); x.shadowBlur = 0;
+  txt(x, "SCOUT · CLOSER = HIGHER PRIORITY · SIZE = REWARD", cx, 744, 12, C.muted);
+}
+
+const ctx = { a: document.getElementById("a").getContext("2d"), b: document.getElementById("b").getContext("2d"), c: document.getElementById("c").getContext("2d") };
+const fixed = new URLSearchParams(location.search).get("t");
+function frame(now) { const t = fixed ? Number(fixed) : now; drawA(ctx.a, t); drawB(ctx.b, t); drawC(ctx.c, t); if (!fixed) requestAnimationFrame(frame); }
+requestAnimationFrame(frame);
+</script></body></html>
