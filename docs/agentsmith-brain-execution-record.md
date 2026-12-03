@@ -57,6 +57,8 @@ BUILT / CONNECTED / VERIFIED (tests) / MERGED / DEPLOYED / OPERATIONAL (seen wor
   (`eval/dev/brain-h2-nssc-1`, preregistered at `2c4a059`): all four predictions held, the demonstration rule was **not met**
   (0 supported of 60 run). H2 is not changed or rerun on that repository. OD-1 investigated as a separate proposal: the primary
   oracle O-PRIV-B@1 needs no getter; the getter is T-AC-ROLE@1's applicability gate, and K5 also needs probes with arguments.
+  Known type-check exception: the frozen runner `scripts/brain-h2-nssc.ts` fails `noUncheckedIndexedAccess`; kept byte-identical and
+  checked under `tsconfig.frozen-runners.json` with that one flag off. Verification passes with this exception, not without it.
 - 2026-12-03: PR #68 merged (`953179b`), full verify 6 of 6 (1773 unit; 653 integration, twice), image `sha256:3f041d75…a047ed1b`
   smoke 41/41, deployed to the API and autopilot machines, verified live (`/health/live` 200, `/v1/brain` 401 unauthenticated,
   `view-brain.js` hash-identical to the tested build). The two-call experiment runner is not in the image. In production the new

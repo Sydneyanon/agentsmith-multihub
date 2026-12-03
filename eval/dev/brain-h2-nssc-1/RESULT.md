@@ -87,7 +87,9 @@ experiment abstained at the constructor, before any function was resolved. No ot
 
 The committed runner fails the repository's strict type-check (`noUncheckedIndexedAccess`) at line 67: it indexes
 `supporting_evidence[0]` and `[1]` without a check. It ran correctly, because every H2 hypothesis carries both entries. The runner is
-kept byte-identical, so its recorded hash still matches, and it is excluded from the type-check in `tsconfig.json` instead.
+kept byte-identical, so its recorded hash still matches. It is moved out of the main type-check (`tsconfig.json`) into
+`tsconfig.frozen-runners.json`, which `npm run typecheck` also runs: every base setting applies except `noUncheckedIndexedAccess`.
+This is a **known, listed exception**, not a clean pass: that one flag is not checked on this file.
 
 ## What this means
 
