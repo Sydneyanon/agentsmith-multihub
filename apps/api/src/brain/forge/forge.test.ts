@@ -13,6 +13,10 @@ describe("Forge: records are derived, never asserted", () => {
   it("the committed qualification record is exactly what the suites produce now (no hand-edited results)", () => {
     expect(SUITES.map((s) => qualify(ROOT, s))).toEqual(QUALIFICATIONS);
   });
+  it("the web panel's Forge snapshot (apps/web/test/fixtures/forge.json) is exactly the record the API serves now", () => {
+    const snap = JSON.parse(readFileSync(join(ROOT, "apps/web/test/fixtures/forge.json"), "utf8")) as unknown;
+    expect(snap).toEqual(JSON.parse(JSON.stringify(forgeView())));
+  });
   it("candidate #1 (H2 v2) qualifies on synthetic twins: fixes both defect cases, loses none", () => {
     const q = QUALIFICATIONS.find((x) => x.suite === "S-H2-STATE")!;
     expect(q.summary).toMatchObject({ cases: 11, incumbent_pass: 9, candidate_pass: 11, regressions: [] });

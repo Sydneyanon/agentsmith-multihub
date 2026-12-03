@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { forgePanel, isForge } from "../src/view-brain.js";
-import { forgeView } from "../../api/src/brain/forge/forge.js";
 
 describe("Brain tab: the Forge panel", () => {
   it("renders the live Forge record: the rule, every candidate's stage and an ungranted promotion, every lesson's derived status", () => {
-    const f = JSON.parse(JSON.stringify(forgeView())) as unknown;
+    const f = JSON.parse(readFileSync(join(import.meta.dirname, "fixtures/forge.json"), "utf8")) as unknown; // kept equal to the API record by forge.test.ts
     expect(isForge(f)).toBe(true);
     const t = forgePanel(f as Parameters<typeof forgePanel>[0]).textContent ?? "";
     expect(t).toContain("it never promotes");
