@@ -78,6 +78,8 @@ export const NAV: Array<{ id: string; label: string; hash: string; later?: strin
   { id: "review", label: "Review", hash: "#/review", short: "Review" },
   // Sentinel: engine and AI-component evaluation from evidence (read-only; the Engine Control Room)
   { id: "engines", label: "Sentinel", hash: "#/engines", short: "Sentinel" },
+  // the truth loop as the records show it: lead, challenge, reproduction, adjudication, experience (read-only)
+  { id: "brain", label: "Brain", hash: "#/brain", short: "Brain" },
   // private chat with Claude, Grok and GPT (draft 0049)
   { id: "council", label: "Council", hash: "#/council", short: "Council" },
   { id: "control", label: "Engine room", hash: "#/control", short: "Engine", hidden: true },

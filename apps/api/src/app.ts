@@ -18,6 +18,7 @@ import { registerEngineEvaluationRoutes } from "./engine-evaluation/routes.js";
 import { registerMissionRoutes } from "./mission/routes.js";
 import { registerInvestigationRoutes } from "./mission/investigation.js";
 import { registerAutopilotRoutes } from "./autopilot/routes.js";
+import { registerBrainRoutes } from "./brain/brain.js";
 
 export type AppOptions = {
   pool: Pool | undefined;
@@ -94,6 +95,7 @@ export function buildApp(options: AppOptions): FastifyInstance {
   registerMissionRoutes(app, pool);
   registerInvestigationRoutes(app, pool);
   registerAutopilotRoutes(app, pool);
+  registerBrainRoutes(app, pool);
   registerEngineEvaluationRoutes(app, pool, { build: options.engineInfo?.build ?? readBuildInfo(), workerApiEnabled: Boolean(options.workerApi) });
   if (options.workerApi) registerWorkerApi(app, pool, options.workerApi);
   registerOperationsRoutes(app, pool, { workerApiEnabled: Boolean(options.workerApi), githubVerifierConfigured: options.workerApi ? Boolean(options.workerApi.github) : null, dataKind: options.engineInfo?.dataKind ?? "unlabelled" });

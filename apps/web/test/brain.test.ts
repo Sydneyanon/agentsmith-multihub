@@ -1,0 +1,96 @@
+// @vitest-environment jsdom
+import { describe, expect, it } from "vitest";
+import { brainBody, fiveAnswers, isBrain, loopDiagram, pulses, stageDetail, type Brain, type BrainStage, type StageKey } from "../src/view-brain.js";
+import { parseHash } from "../src/router.js";
+import { NAV } from "../src/vocab.js";
+
+// Test fixtures only (shape of GET /v1/brain); the first is what an empty database returns, the second the Cap day's shape.
+const stage = (key: StageKey, index: number, over: Partial<BrainStage> = {}): BrainStage => ({ key, index, title: key[0]!.toUpperCase() + key.slice(1), subtitle: "", status: "no_records", status_rule: "rule", records: 0, fired_24h: 0, last_at: null,
+  counts: {}, quality: { measured: false, sample: 0, text: "Unmeasured: no outcome." }, items: [], ...over });
+const brain = (stages: BrainStage[], fired: number[], over: Partial<Brain> = {}): Brain => ({
+  version: "agentsmith-brain-view/1", generated_at: "2026-12-03T08:00:00Z", window_hours: 24,
+  summary: { knows: { targets_analysed: 0, contracts: 0, functions: 0 }, suspects: { open_leads: 0, unchallenged: 0, unresolved: 0, survived_challenge: 0 }, verified: { total: 0, reproduced: 0, confirmed_by_a_person: 0 },
+    wrong: { total: 0, refuted_by_a_check: 0, false_positives: 0, withdrawn: 0, non_production_leads_excluded: 0, missed_vulnerabilities: null, missed_note: "" }, learned: { lessons: 0, fed_back: 0 } },
+  standings: {}, stages,
+  flow: (["lead", "challenge", "reproduction", "adjudication", "experience"] as const).map((from, i, a) => ({ from, to: a[(i + 1) % 5]!, fired_24h: fired[i] ?? 0, ever: fired[i] ?? 0 })),
+  sources: [], ledger: { target_decisions: { recorded: false, approved: 0, refused: 0, last_at: null }, predictions_recorded: 0, note: "note" }, progress: [], links: { sentinel: "#/engines", review: "#/review" }, ...over });
+const EMPTY = brain([stage("lead", 1), stage("challenge", 2), stage("reproduction", 3, { status: "not_operational" }), stage("adjudication", 4, { status: "awaiting_outcomes" }), stage("experience", 5, { status: "not_learning" })], []);
+const RUN = "11111111-1111-4111-8111-111111111111";
+const DAY = brain([
+  stage("lead", 1, { status: "active", records: 13, fired_24h: 13, last_at: "2026-12-03T06:00:00Z", counts: { leads: 13, with_evidence: 13 },
+    items: [{ kind: "solidity-reentrancy", id: "h1", at: "2026-12-03T06:00:00Z", run_id: RUN, lead_id: "h1", outcome: "refuted", text: "<b>external call</b> before state update", source: "structural", repository: "acme/vault", evidence: 2 }] }),
+  stage("challenge", 2, { status: "limited", records: 14, fired_24h: 14, counts: { evaluations: 14, refuted: 1 } }),
+  stage("reproduction", 3, { status: "not_operational" }), stage("adjudication", 4, { status: "awaiting_outcomes" }), stage("experience", 5, { status: "not_learning" })], [14, 0, 0, 0, 0],
+  { progress: [{ day: "2026-12-03", leads: 13, challenged: 13, wrong: 1, survived_challenge: 0, reproduced: 0, confirmed: 0, lessons: 0 }],
+    sources: [{ source: "structural", kind: "deterministic_rule", leads: 13, refuted: 1, false_positive: 0, open: 12, reproduced: 0, confirmed: 0 }] });
+
+describe("Brain", () => {
+  it("is a navigation tab with a route, and a stage is addressable", () => {
+    expect(NAV.find((n) => n.id === "brain")).toMatchObject({ hash: "#/brain", label: "Brain" });
+    expect(parseHash("#/brain")).toMatchObject({ name: "brain" });
+    expect(parseHash("#/brain/challenge")).toMatchObject({ name: "brain", id: "challenge" });
+  });
+
+  it("an empty database draws a still, dark loop: no pulse, no spark, no halo, and says nothing moved", () => {
+    const svg = loopDiagram(EMPTY, null, true);
+    expect(svg.querySelectorAll(".bn-node")).toHaveLength(5); expect(svg.querySelectorAll(".bn-node.bn-dark")).toHaveLength(5);
+    expect(svg.querySelectorAll(".bn-edge.bn-dark")).toHaveLength(5);
+    expect(svg.querySelectorAll(".bn-pulse, .bn-spark, .bn-halo, animate, animateMotion")).toHaveLength(0);
+    expect(svg.textContent).toContain("QUIET"); expect(svg.textContent).toContain("no feedback path yet");
+    expect(brainBody(EMPTY, null).textContent).toContain("Nothing was recorded in the last 24 hours, so nothing moves.");
+  });
+
+  it("motion is exactly the recorded activity: pulses only on the connection that carried records, capped, and stages without records stay dark", () => {
+    expect([pulses(0), pulses(1), pulses(14), pulses(-3)]).toEqual([0, 1, 6, 0]);
+    const svg = loopDiagram(DAY, null, true);
+    const edge = (k: string) => svg.querySelector(`[data-edge="${k}"]`)!;
+    expect(edge("lead-challenge").classList.contains("bn-firing")).toBe(true); expect(edge("lead-challenge").querySelectorAll(".bn-pulse")).toHaveLength(6);
+    for (const k of ["challenge-reproduction", "reproduction-adjudication", "adjudication-experience", "experience-lead"]) {
+      expect(edge(k).classList.contains("bn-dark"), k).toBe(true); expect(edge(k).querySelectorAll(".bn-pulse"), k).toHaveLength(0); }
+    const node = (k: string) => svg.querySelector(`[data-stage="${k}"]`)!;
+    expect(node("lead").classList.contains("bn-firing")).toBe(true); expect(node("lead").querySelectorAll(".bn-spark")).toHaveLength(8);
+    for (const k of ["reproduction", "adjudication", "experience"]) { expect(node(k).classList.contains("bn-dark"), k).toBe(true); expect(node(k).querySelectorAll(".bn-spark, .bn-halo"), k).toHaveLength(0); }
+    expect(node("challenge").getAttribute("href")).toBe("#/brain/challenge");
+    // reduced motion: the same picture with no animation element at all
+    const still = loopDiagram(DAY, null, false);
+    expect(still.querySelectorAll("animate, animateMotion, .bn-pulse")).toHaveLength(0); expect(still.querySelector('[data-stage="lead"]')!.classList.contains("bn-firing")).toBe(true);
+  });
+
+  it("status and quality are shown separately: an active stage still says its quality is not measured", () => {
+    const body = brainBody(DAY, null);
+    const lead = body.querySelector('.bn-card[href="#/brain/lead"]')!;
+    expect(lead.textContent).toContain("Active"); expect(lead.textContent).toContain("QUALITY · NOT MEASURED");
+    expect(body.querySelector('.bn-card[href="#/brain/challenge"]')!.textContent).toContain("Limited");
+    expect(body.querySelector('.bn-card[href="#/brain/reproduction"]')!.textContent).toContain("Not operational");
+    expect(body.querySelector('.bn-card[href="#/brain/adjudication"]')!.textContent).toContain("Awaiting outcomes");
+    expect(body.querySelector('.bn-card[href="#/brain/experience"]')!.textContent).toContain("Not yet learning");
+    expect(body.textContent).not.toMatch(/\d+(\.\d+)?%/); // no percentage is shown without an engine measurement behind it
+  });
+
+  it("the five answers give counts, and say 'not measured' for misses instead of zero", () => {
+    const t = fiveAnswers(EMPTY).textContent!;
+    for (const l of ["KNOWS", "SUSPECTS", "HAS VERIFIED", "GOT WRONG", "HAS LEARNED"]) expect(t).toContain(l);
+    expect(t).toContain("misses: not measured"); expect(t).toContain("0 fed back into research");
+  });
+
+  it("a stage's drill-down lists its real records as text (never markup), each opening its investigation; an empty stage says so", () => {
+    const d = stageDetail(DAY.stages[0]!);
+    const a = d.querySelector(".bn-items a")!;
+    expect(a.getAttribute("href")).toBe(`#/mission/run/${RUN}`); expect(a.textContent).toContain("<b>external call</b> before state update"); expect(d.querySelector(".bn-items b")).toBeNull();
+    expect(a.textContent).toContain("refuted"); expect(a.textContent).toContain("2 evidence spans"); expect(a.textContent).toContain("acme/vault");
+    expect(stageDetail(DAY.stages[2]!).textContent).toContain("No reproduction record is stored");
+    expect(brainBody(DAY, "lead").querySelector("#bn-detail")).not.toBeNull(); expect(brainBody(DAY, null).querySelector("#bn-detail")).toBeNull();
+  });
+
+  it("progress and sources are tables of counts; decisions say what is not recorded; engines link to Sentinel", () => {
+    const body = brainBody(DAY, null);
+    expect(body.textContent).toContain("2026-12-03"); expect(body.textContent).toContain("structural");
+    expect(body.textContent).toContain("not recorded"); expect(body.textContent).toContain("Security Knowledge Library");
+    expect(body.textContent).toContain("Engine evaluation could not be loaded"); // no registry passed: nothing is invented in its place
+    expect(brainBody(EMPTY, null).textContent).toContain("there is no trend to show");
+  });
+
+  it("rejects a response that is not a brain record", () => {
+    expect(isBrain(DAY)).toBe(true); expect(isBrain({})).toBe(false); expect(isBrain({ ...DAY, stages: [] })).toBe(false); expect(isBrain(null)).toBe(false);
+  });
+});
