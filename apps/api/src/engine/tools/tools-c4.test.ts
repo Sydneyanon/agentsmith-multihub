@@ -38,12 +38,25 @@ describe("C4 per-file solc selection by pragma (pinned set only, never a guess)"
   });
   it("usx-investigation-1: the lock pins solc 0.8.30 (published solc-bin checksum), so an exact `0.8.30` pragma compiles instead of abstaining", () => {
     const lockSolc = readToolsLock().lock.artifacts.filter((a) => a.name === "solc").map((a) => a.version).sort();
-    expect(lockSolc).toEqual(["0.4.15", "0.4.26", "0.8.28", "0.8.30"]);
+    expect(lockSolc).toEqual(["0.4.11", "0.4.15", "0.4.26", "0.8.28", "0.8.30", "0.8.33"]); // tools-compilers-1 added 0.4.11 and 0.8.33
     const s830 = readToolsLock().lock.artifacts.find((a) => a.name === "solc" && a.version === "0.8.30")!;
     expect(s830.sha256).toBe("f3e987dc6ecebd4bd350c48edcbc320b46cf9e3109bd3fc3d88f1acaf4c428f7"); expect(s830.checksum_source).toMatch(/^published: ethereum\/solc-bin linux-amd64\/list\.json/);
     expect(selectSolc("pragma solidity 0.8.30;", PINNED)).toMatchObject({ ok: false, code: "no_pinned_solc" }); // the abstention before
     expect(selectSolc("pragma solidity 0.8.30;", lockSolc)).toMatchObject({ ok: true, version: "0.8.30" });
-    expect(selectSolc("pragma solidity ^0.8.20;", lockSolc)).toMatchObject({ ok: true, version: "0.8.30" }); // the highest allowed
+    expect(selectSolc("pragma solidity ^0.8.20;", ["0.4.15", "0.4.26", "0.8.28", "0.8.30"])).toMatchObject({ ok: true, version: "0.8.30" }); // the highest allowed, before tools-compilers-1
+  });
+  it("tools-compilers-1 (owner approval 2026-12-03): solc 0.8.33 and 0.4.11 pinned with the published solc-bin checksums", () => {
+    const lock = readToolsLock().lock;
+    const lockSolc = lock.artifacts.filter((a) => a.name === "solc").map((a) => a.version);
+    const s833 = lock.artifacts.find((a) => a.name === "solc" && a.version === "0.8.33")!;
+    const s411 = lock.artifacts.find((a) => a.name === "solc" && a.version === "0.4.11")!;
+    expect(s833.sha256).toBe("1274e5c4621ae478090c5a1f48466fd3c5f658ed9e14b15a0b213dc806215468");
+    expect(s411.sha256).toBe("0a8d138ee245039e6f8312edc024ba3c4739cc3c013b47dc7fc9196a2e327fea");
+    for (const a of [s833, s411]) { expect(a.checksum_source).toMatch(/^published: ethereum\/solc-bin linux-amd64\/list\.json/); expect(a.install!.sha256).toBe(a.sha256); }
+    expect(selectSolc("pragma solidity 0.8.33;", lockSolc)).toMatchObject({ ok: true, version: "0.8.33" }); // tare's pin: S5 failed on this before
+    expect(selectSolc("pragma solidity ^0.8.20;", lockSolc)).toMatchObject({ ok: true, version: "0.8.33" }); // risk 1 of the proposal: ^0.8 now picks 0.8.33
+    expect(selectSolc("pragma solidity 0.4.11;", lockSolc)).toMatchObject({ ok: true, version: "0.4.11" });
+    expect(selectSolc("pragma solidity ^0.4.9;", lockSolc)).toMatchObject({ ok: true, version: "0.4.26" }); // highest first; 0.4.11 is tried last
   });
 });
 
