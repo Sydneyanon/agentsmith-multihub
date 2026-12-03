@@ -232,7 +232,28 @@ export interface InvestigationDecisions {
     policy: { version: string; verdict: string; commit: string | null; research_score: number; score_components: Record<string, number>; rules: Array<{ rule: string; pass: boolean; detail: string }> } | null } | null;
   engines: Array<{ engine: string; step: string; ran: boolean; status: string; seconds?: number | null; reason?: string }>;
   continuations: Array<{ at: string | null; by: string; what: string; decision_id: string | null; leads: number | null }>;
-  predictions_recorded: number; note: string;
+  predictions_recorded: number; note: string; ledger?: LedgerRecord[]; ledger_installed?: boolean;
+}
+export interface LedgerRecord { id: string; at: string | null; stage: string; decided_by: string; decided_by_kind: string; policy_version: string | null;
+  before: { observed: Record<string, unknown>; believed: string; prediction: { statement: string; basis: string; probability: number | null } | null; prediction_absent_reason: string | null;
+    expected: { seconds: number | null; cost_usd: number | null; information: string | null; basis: string }; rationale: string; options: Array<{ rank: number; kind: string; ref: string; selected: boolean; reason: string }> };
+  after: Array<{ at: string | null; kind: string; what_happened: string; actual_seconds: number | null; actual_cost_usd: number | null; prediction_correct: boolean | null; advanced_investigation: boolean | null; adjudicated_label: string | null; explanation: string | null }>;
+}
+
+/** One ledger record: BEFORE (what was known, predicted and considered) and AFTER (what happened), visibly apart. */
+export function ledgerRecord(r: LedgerRecord): HTMLElement {
+  const b = r.before; const na = (v: number | null, unit: string) => (v === null ? "NOT ESTIMATED" : `${v}${unit}`);
+  return h("article", { class: "bn-ledger", "data-stage": r.stage },
+    h("p", { class: "bn-meta" }, [words(r.stage), `${r.decided_by}${r.policy_version ? ` (${r.policy_version})` : ""}`, r.at ? exactTime(r.at) : null].filter(Boolean).join(" · ")),
+    h("div", { class: "bn-before" }, h("h4", {}, "BEFORE THE ACTION"),
+      h("p", { class: "bn-text" }, b.believed),
+      h("p", { class: "bn-text" }, h("b", {}, "Prediction: "), b.prediction ? `${b.prediction.statement} · ${b.prediction.probability === null ? "no probability (not calibrated)" : `p = ${b.prediction.probability}`} · basis: ${b.prediction.basis}` : `NONE MADE · ${b.prediction_absent_reason ?? ""}`),
+      h("p", { class: "bn-meta" }, `expected time ${na(b.expected.seconds, " s")} · expected cost ${b.expected.cost_usd === null ? "NOT ESTIMATED" : `US$${b.expected.cost_usd}`}${b.expected.information ? ` · expected to establish: ${b.expected.information}` : ""} · basis: ${b.expected.basis}`),
+      h("ul", { class: "bn-rules" }, ...b.options.map((o) => h("li", { class: o.selected ? "ok" : "no" }, h("span", { class: "bn-v" }, o.selected ? "✓" : "–"), ` ${words(o.kind)} ${o.ref.length > 40 ? `${o.ref.slice(0, 8)}…` : o.ref}`, h("span", { class: "muted small" }, ` · ${o.selected ? "selected" : "skipped"}: ${o.reason}`))))),
+    h("div", { class: "bn-after" }, h("h4", {}, "AFTER"),
+      r.after.length === 0 ? h("p", { class: "bn-none" }, "No outcome is recorded yet.") : null,
+      ...r.after.map((a) => h("p", { class: "bn-text" }, a.kind === "adjudicated_outcome" ? `Owner verdict later: ${words(a.adjudicated_label ?? "")}` : a.what_happened,
+        a.kind === "action_result" ? h("span", { class: "bn-meta" }, ` · actual ${a.actual_seconds === null ? "time not recorded" : `${a.actual_seconds} s`} · prediction ${a.prediction_correct === null ? "not graded" : a.prediction_correct ? "held" : "did not hold"}${a.explanation ? ` · explanation written afterwards: ${a.explanation}` : ""}`) : null))));
 }
 
 /** The decisions stored for the investigation: why the target was taken, which engines ran and which did not, and reproduction decisions. */
@@ -249,7 +270,8 @@ export function decisionsPanel(d: InvestigationDecisions): HTMLElement {
       h("tbody", {}, ...d.engines.map((e) => h("tr", { class: e.ran ? "" : "is-skipped" }, h("td", {}, e.engine), h("td", {}, e.ran ? "yes" : "no"),
         h("td", {}, e.ran ? `${words(e.status)}${e.seconds != null ? ` · ${e.seconds} s` : ""}` : e.reason ?? "not run"))))),
     ...d.continuations.map((c) => h("p", { class: "bn-text" }, `Reproduction decided by ${c.by}`, c.at ? ` · ${exactTime(c.at)}` : "", c.leads != null ? ` · ${c.leads} lead(s)` : "", c.decision_id ? ` · decision ${c.decision_id.slice(0, 8)}` : "")),
-    h("p", { class: "small muted" }, `PREDICTIONS RECORDED BEFORE ACTING: ${d.predictions_recorded === 0 ? "NOT RECORDED" : d.predictions_recorded}. ${d.note}`));
+    ...(d.ledger ?? []).map(ledgerRecord),
+    h("p", { class: "small muted" }, `PREDICTIONS RECORDED BEFORE ACTING: ${d.predictions_recorded === 0 ? (d.ledger_installed ? "0" : "NOT RECORDED") : d.predictions_recorded}. ${d.note}`));
 }
 
 /** One lead followed through all five stages. Every stage is shown; a stage with nothing recorded for this lead says so. */

@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import { z } from "zod";
+import { ledgerInstalled, ledgerOfInvestigation, ledgerSummary, recordAdjudicatedOutcome } from "./ledger.js";
 import { ResearchStore, sha256Hex } from "../research-state.js";
 
 /**
@@ -156,6 +157,7 @@ export async function brainView(pool: Pool, now = Date.now()): Promise<Record<st
   const xrN = Number(xr?.meta.n ?? 0); const exN = Number(exMeta.n) + xrN;
   const exLast = [iso(exMeta.last_at), iso(xr?.meta.last_at)].filter(Boolean).sort().pop() ?? null;
 
+  const ledgerNow = await ledgerSummary(pool);
   // ---- the decision ledger as far as it exists: the autopilot's recorded target decisions, including the refusals
   const policy = (await exists(pool, "research_policy_verdicts"))
     ? (await q("SELECT count(*) FILTER (WHERE verdict = 'pass')::int AS pass, count(*) FILTER (WHERE verdict = 'fail')::int AS fail, max(evaluated_at) AS last_at FROM research_policy_verdicts"))[0]!
@@ -251,7 +253,8 @@ export async function brainView(pool: Pool, now = Date.now()): Promise<Record<st
     ],
     sources: sources.map((r) => ({ source: r.generator_id, kind: r.generator_kind, leads: Number(r.leads), refuted: Number(r.refuted), false_positive: Number(r.false_positive), open: Number(r.open), reproduced: Number(r.reproduced), confirmed: Number(r.confirmed) })),
     ledger: { target_decisions: policy ? { recorded: true, approved: Number(policy.pass), refused: Number(policy.fail), last_at: iso(policy.last_at) } : { recorded: false, approved: 0, refused: 0, last_at: null },
-      predictions_recorded: 0, note: "Only the autopilot's target decisions are recorded today. Predictions made before an outcome is known are not recorded yet." },
+      predictions_recorded: Number(ledgerNow["predictions_recorded"] ?? 0), decisions: ledgerNow,
+      note: ledgerNow["installed"] ? "Decisions are recorded before each action; see each lead's trace for the record and its outcome." : "Only the autopilot's target decisions are recorded today. Predictions made before an outcome is known are not recorded: the decision ledger is not installed." },
     progress: progress.map((r) => ({ day: r.day, leads: Number(r.leads), challenged: Number(r.challenged), wrong: Number(r.wrong), survived_challenge: Number(r.survived_challenge), reproduced: Number(r.reproduced), confirmed: Number(r.confirmed), lessons: lessonsByDay[r.day] ?? 0 })),
     history,
     links: { sentinel: "#/engines", review: "#/review" },
@@ -300,7 +303,7 @@ export async function adjudicate(pool: Pool, leadId: string, input: Verdict | Ve
   if (base === "withdraw") await store.withdraw(ADJUDICATOR, leadId, `${v.verdict.replace(/_/g, " ")}: ${v.reasoning}`.slice(0, 2000));
   else review_id = await store.recordReview({ kind: "operator", operatorId: ADJUDICATOR }, { hypothesisId: leadId, reviewerKind: "human", reviewerId: ADJUDICATOR,
     mode: "disclosed_adjudication", reviewerSaw: FULL_SAW, inputSha256: sha256Hex(`${leadId}:${lead.seq ?? "0"}`), verdict: base, rationale: v.reasoning });
-  if (!full) return { review_id, verdict_id: null, experience_id: null };
+  if (!full) { await recordAdjudicatedOutcome(pool, leadId, v.verdict, `Owner verdict: ${v.verdict.replace(/_/g, " ")}.`); return { review_id, verdict_id: null, experience_id: null }; }
   const forge = evals.find((e) => e.evaluator_id === FORGE);
   const contributions = [{ stage: "lead", engine: lead.generator_id, version: lead.generator_version, outcome: "raised" },
     ...evals.map((e) => ({ stage: e.evaluator_id === FORGE ? "reproduction" : "challenge", engine: e.evaluator_id, version: e.evaluator_version, outcome: e.outcome }))];
@@ -312,6 +315,7 @@ export async function adjudicate(pool: Pool, leadId: string, input: Verdict | Ve
     const experience_id = (await client.query<{ id: string }>(`INSERT INTO experience_records (workflow_run_id, hypothesis_id, verdict_id, label, reproduction, lead_class, contributions) VALUES ($1,$2,$3,$4,$5,$6,$7::jsonb) RETURNING id`,
       [lead.workflow_run_id, leadId, verdict_id, LABEL[v.verdict], !forge ? "not_attempted" : forge.outcome === "supports" ? "reproduced" : "failed_reproduction", lead.family, JSON.stringify(contributions)])).rows[0]!.id;
     await client.query("COMMIT");
+    await recordAdjudicatedOutcome(pool, leadId, v.verdict, `Owner verdict: ${v.verdict.replace(/_/g, " ")}.`);
     return { review_id, verdict_id, experience_id };
   } catch (e) { await client.query("ROLLBACK").catch(() => undefined); throw e; } finally { client.release(); }
 }
@@ -335,7 +339,7 @@ const ENGINE_STEPS: Array<{ key: string; engine: string; why_absent: string }> =
  * score it ranked by, or the person's approval), which engines ran and which did not, and any decision to reproduce. Only stored rows;
  * a decision nobody recorded is not reconstructed.
  */
-export async function investigationDecisions(pool: Pool, runId: string): Promise<{ target: Row | null; engines: Row[]; continuations: Row[]; predictions_recorded: number; note: string }> {
+export async function investigationDecisions(pool: Pool, runId: string, leadId?: string): Promise<{ target: Row | null; engines: Row[]; continuations: Row[]; ledger: Row[]; ledger_installed: boolean; predictions_recorded: number; note: string }> {
   const q = async (sql: string, params: unknown[] = []) => (await pool.query<Row>(sql, params)).rows;
   let target: Row | null = null;
   if (await exists(pool, "research_run_approvals")) {
@@ -354,8 +358,11 @@ export async function investigationDecisions(pool: Pool, runId: string): Promise
     : { engine: e.engine, step: e.key, ran: false, status: "not_run", reason: e.why_absent }; });
   const continuations = (await q("SELECT actor, reason, payload, created_at FROM audit_events WHERE entity_type = 'workflow_run' AND entity_id = $1 AND action = 'research_run.continued' ORDER BY created_at", [runId]))
     .map((r) => ({ at: iso(r.created_at), by: r.actor, what: clip(r.reason, 300), decision_id: r.payload?.decision_id ?? null, leads: Array.isArray(r.payload?.hypothesis_ids) ? r.payload.hypothesis_ids.length : null }));
-  return { target, engines, continuations, predictions_recorded: 0,
-    note: "No prediction, expected cost or list of considered alternatives is recorded before an action yet (the decision ledger is not built). What is here is what was stored: the target decision, the engines that ran or did not, and reproduction decisions." };
+  const installed = await ledgerInstalled(pool); const ledger = installed ? await ledgerOfInvestigation(pool, runId, leadId) : [];
+  return { target, engines, continuations, ledger, ledger_installed: installed, predictions_recorded: ledger.filter((d) => d.before.prediction !== null).length,
+    note: !installed ? "The decision ledger is not installed: no prediction, expected cost or list of considered alternatives is recorded before an action. What is here is what was stored: the target decision, the engines that ran or did not, and reproduction decisions."
+      : ledger.length === 0 ? "The decision ledger is installed, but this investigation was decided before it existed: nothing is back-filled."
+      : "Ledger records were written before each action; outcomes and explanations were written afterwards and are shown separately." };
 }
 
 /**
@@ -392,7 +399,7 @@ export async function leadTrace(pool: Pool, id: string): Promise<Record<string, 
       ...reviews.filter((r) => r.reviewer_kind === "human" && !viaVerdict.has(r.id)).map((r) => ({ id: r.id, at: iso(r.created_at), by: r.reviewer_id, kind: r.review_mode, outcome: r.verdict, text: clip(r.rationale, 600) })),
       ...withdrawals.map((r) => ({ id: String(r.seq), at: iso(r.created_at), by: r.actor_id, kind: "withdrawal", outcome: "withdrawn", text: clip(r.reason, 600) }))].sort((a, b) => String(a.at).localeCompare(String(b.at))),
     other_reviews: reviews.filter((r) => r.reviewer_kind !== "human").map((r) => ({ id: r.id, at: iso(r.created_at), by: r.reviewer_id, kind: r.review_mode, outcome: r.verdict, text: clip(r.rationale, 600) })),
-    decisions: await investigationDecisions(pool, l.workflow_run_id),
+    decisions: await investigationDecisions(pool, l.workflow_run_id, id),
     adjudication_vocabulary: adjudicationVocabulary(full),
     experience: full
       ? { records: experience, linked: experience.length > 0, note: experience.length ? "Stored from the owner's verdict. Nothing reads these records to change behaviour yet: stored experience, not learning." : "No verdict has been given on this lead, so there is no experience record." }

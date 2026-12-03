@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { brainBody, fiveAnswers, historyTable, isBrain, loopDiagram, pulses, stageDetail, traceView, type Brain, type BrainStage, type LeadTrace, type StageKey, STAGE_STATUS, decisionsPanel } from "../src/view-brain.js";
+import { brainBody, fiveAnswers, historyTable, isBrain, loopDiagram, pulses, stageDetail, traceView, type Brain, type BrainStage, type LeadTrace, type StageKey, STAGE_STATUS, decisionsPanel, ledgerRecord } from "../src/view-brain.js";
 import { parseHash } from "../src/router.js";
 import { NAV } from "../src/vocab.js";
 
@@ -160,6 +160,23 @@ describe("Brain", () => {
     expect(el.querySelector("tr.is-skipped")).not.toBeNull(); expect(el.textContent).toContain("Reproduction decided by owner · 2 lead(s) · decision 0b7f3c1e");
     expect(el.textContent).toContain("PREDICTIONS RECORDED BEFORE ACTING: NOT RECORDED");
     expect(decisionsPanel({ target: null, engines: [], continuations: [], predictions_recorded: 0, note: "" }).textContent).toContain("No target decision is stored");
+  });
+
+  it("a ledger record shows the prediction made before the action apart from what happened after, and says when none was made", () => {
+    const rec = { id: "d1", at: "2026-12-03T06:00:00.000Z", stage: "reproduction", decided_by: "brain-reproduction-rule", decided_by_kind: "policy", policy_version: "brain-reproduction-rule/1",
+      before: { observed: { leads: 2 }, believed: "2 of 2 leads can be tested by execution.", prediction: { statement: "at least one selected harness fires", basis: "fixed expectation; not calibrated", probability: null }, prediction_absent_reason: null,
+        expected: { seconds: null, cost_usd: 0, information: "supported, weakened or inconclusive", basis: "no basis: 1 earlier step" }, rationale: "rule",
+        options: [{ rank: 1, kind: "hypothesis", ref: "0b7f3c1e-2a4d-4c8e-9f10-1234567890ab-and-more-text-to-be-long", selected: true, reason: "has a template" }, { rank: 2, kind: "engine", ref: "slither_scan", selected: false, reason: "not installed" }] },
+      after: [{ at: null, kind: "action_result", what_happened: "Foundry step succeeded: 2 supported", actual_seconds: 6.2, actual_cost_usd: 0, prediction_correct: true, advanced_investigation: true, adjudicated_label: null, explanation: null },
+        { at: null, kind: "adjudicated_outcome", what_happened: "Owner verdict: confirmed.", actual_seconds: null, actual_cost_usd: null, prediction_correct: null, advanced_investigation: null, adjudicated_label: "confirmed", explanation: null }] };
+    const el = ledgerRecord(rec);
+    const before = el.querySelector(".bn-before")!.textContent!; const after = el.querySelector(".bn-after")!.textContent!;
+    expect(before).toContain("Prediction: at least one selected harness fires · no probability (not calibrated)"); expect(before).toContain("expected time NOT ESTIMATED · expected cost US$0");
+    expect(before).toContain("skipped: not installed"); expect(before).not.toContain("Foundry step succeeded");
+    expect(after).toContain("Foundry step succeeded: 2 supported · actual 6.2 s · prediction held"); expect(after).toContain("Owner verdict later: confirmed"); expect(after).not.toContain("at least one selected harness");
+    const none = ledgerRecord({ ...rec, before: { ...rec.before, prediction: null, prediction_absent_reason: "no calibrated predictor exists" }, after: [] });
+    expect(none.textContent).toContain("Prediction: NONE MADE · no calibrated predictor exists"); expect(none.textContent).toContain("No outcome is recorded yet.");
+    expect(decisionsPanel({ target: null, engines: [], continuations: [], predictions_recorded: 1, note: "n", ledger: [rec], ledger_installed: true }).querySelectorAll(".bn-ledger")).toHaveLength(1);
   });
 
   it("history shows verified findings to date by week and refuses to state quality before a person has judged anything; stored is kept apart from learned", () => {

@@ -114,3 +114,22 @@ export async function applyMemoryCoreDraft(db: TestDatabase): Promise<void> {
   }
   for (const fn of overlay.functions_executable) await db.ownerPool.query(`GRANT EXECUTE ON FUNCTION ${fn}(text) TO ${db.runtimeRole}`);
 }
+
+/** The Brain drafts (b1: owner verdicts and experience records; b2: decision ledger). Each needs only the migrations. */
+export const BRAIN_DRAFTS = {
+  b1: { dir: "b1-brain-verdicts", file: "b1_brain_verdicts.sql", rollback: "b1_brain_verdicts.rollback.sql" },
+  b2: { dir: "b2-decision-ledger", file: "b2_decision_ledger.sql", rollback: "b2_decision_ledger.rollback.sql" },
+} as const;
+export async function applyBrainDraft(db: TestDatabase, which: keyof typeof BRAIN_DRAFTS): Promise<void> {
+  const d = BRAIN_DRAFTS[which]; const dir = join(REPO_ROOT, "db", "drafts", d.dir);
+  await db.ownerPool.query(readFileSync(join(dir, d.file), "utf8"));
+  if (!db.runtimeRole) return;
+  const overlay = JSON.parse(readFileSync(join(dir, "runtime-grants.draft.json"), "utf8")) as { tables: Record<string, string[]> };
+  for (const [table, privileges] of Object.entries(overlay.tables)) {
+    if (!privileges.every((p) => p === "SELECT" || p === "INSERT")) throw new Error(`draft overlay grants more than SELECT/INSERT on ${table}`);
+    await db.ownerPool.query(`GRANT ${privileges.join(", ")} ON ${table} TO ${db.runtimeRole}`);
+  }
+}
+export async function rollbackBrainDraft(db: TestDatabase, which: keyof typeof BRAIN_DRAFTS): Promise<void> {
+  const d = BRAIN_DRAFTS[which]; await db.ownerPool.query(readFileSync(join(REPO_ROOT, "db", "drafts", d.dir, d.rollback), "utf8"));
+}

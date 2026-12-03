@@ -22,6 +22,7 @@ import { evaluatePolicy, POLICY_VERSION, researchScore, type Candidate, type Con
  */
 
 export interface AutopilotDeps { pool: Pool; github: RepositorySource; workerId?: string; log?: (o: Record<string, unknown>) => void; execute?: boolean; maxEvaluations?: number }
+import { expectedSeconds, recordDecision, recordOutcome } from "../brain/ledger.js";
 export interface AutopilotReport { status: "off" | "cap_reached" | "ran"; control: Control; evaluated: Array<{ repository: string; programme: string; score: number; verdict: "pass" | "fail"; failed: string[]; run_id?: string; run_status?: string }>; resumed?: Array<{ run_id: string; run_status: string }> }
 
 export async function readControl(pool: Pool): Promise<Control> {
@@ -94,6 +95,16 @@ export async function repositoryInventory(github: RepositorySource, repository: 
   } catch { return null; }
 }
 
+/** After the run: what it stored, from the rows. "Advanced" means the run succeeded and at least one lead was not refuted by its challenge. */
+async function recordRunOutcome(pool: Pool, ledgerId: string | null, runId: string, status: string, seconds: number): Promise<void> {
+  if (!ledgerId) return;
+  const r = (await pool.query<{ leads: number; standing: number; ids: string[] | null }>(`SELECT count(*)::int AS leads,
+      count(*) FILTER (WHERE NOT EXISTS (SELECT 1 FROM hypothesis_evaluations v WHERE v.hypothesis_id = h.id AND v.outcome IN ('weakens','contradicts')))::int AS standing,
+      (array_agg(h.id::text ORDER BY h.created_at))[1:25] AS ids FROM hypotheses h WHERE h.workflow_run_id = $1`, [runId])).rows[0]!;
+  await recordOutcome(pool, ledgerId, { whatHappened: `Run ${status}: ${r.leads} lead(s) stored, ${r.standing} not refuted by the challenge stage. Advanced = succeeded with at least one lead not refuted.`,
+    actualSeconds: Math.round(seconds * 10) / 10, actualCostUsd: 0, evidence: (r.ids ?? []).map((id) => ({ kind: "lead", id })), advanced: status === "succeeded" && r.standing > 0 });
+}
+
 export async function runAutopilot(d: AutopilotDeps): Promise<AutopilotReport> {
   const log = d.log ?? (() => undefined);
   let control = await readControl(d.pool);
@@ -120,7 +131,25 @@ export async function runAutopilot(d: AutopilotDeps): Promise<AutopilotReport> {
     const score = researchScore(c, pin.ok ? pin.commit : null);
     const verdict = evaluatePolicy(c, pin, control);
     const v = { policyVersion: POLICY_VERSION, programmeId: c.programmeId, repository: c.repository, commit: pin.ok ? pin.commit : null, rules: verdict.rules, score: score.score, components: score.components, explanation: score.explanation };
+    const failed = verdict.rules.filter((r) => !r.passed).map((r) => r.rule);
+    // the decision ledger (inactive where its tables are not installed): the decision is stored BEFORE the run exists or starts
+    const observed = { research_score: score.score, score_components: score.components, queue_position: ranked.findIndex((x) => x.c === c) + 1, candidates_ranked: ranked.length,
+      runs_started_last_24h: control.startedLast24h, daily_cap: control.dailyCap, commit_pinned: pin.ok, inventory: pin.ok && pin.inventory ? { kind: pin.inventory.kind, production_sources: pin.inventory.productionSources } : null,
+      rules: verdict.rules.map((r) => ({ rule: r.rule, passed: r.passed })) };
+    const ledger = async (take: boolean, runId?: string): Promise<string | null> => { try {
+      const exp = take ? await expectedSeconds(d.pool, ["acquire_repository", "analyze_structure", "challenge_leads", "build_dossier"]) : { seconds: null, basis: "no action is taken" };
+      return await recordDecision(d.pool, { stage: "target_selection", runId: runId ?? null, repository: c.repository, commit: pin.ok ? pin.commit : null, decidedBy: { kind: "policy", id: "autopilot", policyVersion: POLICY_VERSION }, observed,
+        believed: take ? `All ${verdict.rules.length} policy rules pass; ${c.repository} ranks ${observed.queue_position} of ${ranked.length} by research score.` : `Refused by ${failed.join(", ") || "an unpinned commit"}.`,
+        prediction: { absent: "no calibrated predictor of findings exists; the research score is a ranking, not a probability" },
+        expected: { seconds: exp.seconds, costUsd: take ? 0 : null, information: take ? "the production-code leads the structural engine raises on this commit, each challenged" : null, basis: `${exp.basis}; passive local engines have no paid cost` },
+        rationale: score.explanation.join("; "),
+        options: [{ kind: "target", ref: c.repository, selected: take, reason: take ? "passes every policy rule and is the highest-ranked eligible target with capacity left" : `refused: ${verdict.rules.filter((r) => !r.passed).map((r) => `${r.rule} (${r.detail})`).join("; ") || "commit could not be pinned"}` },
+          ...(take ? [{ kind: "engine" as const, ref: "analyze_structure", selected: true, reason: "the passive structural engine is the approved stage set" }, { kind: "engine" as const, ref: "challenge_leads", selected: true, reason: "every stored lead is challenged" },
+            { kind: "engine" as const, ref: "slither_scan", selected: false, reason: "not in the production image" }, { kind: "engine" as const, ref: "foundry_validate", selected: false, reason: "no isolated runner: reproduction cannot execute in production" },
+            { kind: "specialist" as const, ref: "specialist_review", selected: false, reason: "policy runs passive stages only; AI specialists are not approved for autonomous runs" }] : [])] });
+    } catch (e) { log({ msg: "ledger_write_failed", repository: c.repository, error: e instanceof Error ? e.message.slice(0, 200) : String(e) }); return null; } };
     if (!verdict.pass || !pin.ok) {
+      await ledger(false);
       await recordPolicyRefusal(d.pool, v);
       report.evaluated.push({ repository: c.repository, programme: c.project, score: score.score, verdict: "fail", failed: verdict.rules.filter((r) => !r.passed).map((r) => r.rule) });
       log({ msg: "autopilot_refused", repository: c.repository, score: score.score, failed: verdict.rules.filter((r) => !r.passed).map((r) => r.rule) });
@@ -128,9 +157,11 @@ export async function runAutopilot(d: AutopilotDeps): Promise<AutopilotReport> {
     }
     const { decision_id } = await approveByPolicy(d.pool, { ...v, commit: pin.commit });
     const { run_id } = await startApprovedRun(d.pool, decision_id, POLICY_VERSION);
+    const ledgerId = await ledger(true, run_id); // the run is queued, nothing has executed: the decision is on record before any step starts
     log({ msg: "autopilot_run_started", repository: c.repository, commit: pin.commit, score: score.score, run_id });
     const entry: AutopilotReport["evaluated"][number] = { repository: c.repository, programme: c.project, score: score.score, verdict: "pass", failed: [], run_id };
-    if (d.execute !== false) { entry.run_status = await executeLogged(d, run_id, log); log({ msg: "autopilot_run_finished", run_id, status: entry.run_status }); }
+    if (d.execute !== false) { const t0 = Date.now(); entry.run_status = await executeLogged(d, run_id, log); log({ msg: "autopilot_run_finished", run_id, status: entry.run_status });
+      await recordRunOutcome(d.pool, ledgerId, run_id, entry.run_status, (Date.now() - t0) / 1000).catch((e: unknown) => log({ msg: "ledger_write_failed", run_id, error: e instanceof Error ? e.message.slice(0, 200) : String(e) })); }
     report.evaluated.push(entry);
     control = await readControl(d.pool);
     if (!control.enabled || control.startedLast24h >= control.dailyCap) break;
