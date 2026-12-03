@@ -113,10 +113,12 @@ describe("Brain", () => {
     expect(still.state().mode).toBe("live"); expect(rafs).toBe(0);
   });
 
-  it("the page is the brain plus four short sections, each with its records behind one disclosure", () => {
+  it("the page is the brain plus five short sections (the Security Knowledge Library has its own); a section's records sit behind one disclosure", () => {
     const body = brainBody(FIX, null, { engines: null, autopilot: AP, forge: FORGE });
     expect(body.firstElementChild!.classList.contains("bnh")).toBe(true);
-    expect([...body.querySelectorAll(".bn-section > h2")].map((x) => x.textContent)).toEqual(["What it's doing now", "What it has found", "How it's getting better", "What it needs from you"]);
+    expect([...body.querySelectorAll(".bn-section > h2")].map((x) => x.textContent)).toEqual(["What it's doing now", "Security Knowledge Library", "What it has found", "How it's getting better", "What it needs from you"]);
+    // no library record here, so its section shows an error and has no records to disclose; the other four keep theirs
+    expect(body.querySelector("#bn-library [role=alert]")).not.toBeNull();
     expect([...body.querySelectorAll(".bn-section > details.bn-records")].map((d) => [(d as HTMLDetailsElement).open, d.querySelector("summary")!.textContent])).toEqual(Array(4).fill([false, "Show the records"]));
     expect(body.textContent).not.toMatch(/\d+(\.\d+)?%/); // no percentage anywhere
     const now = body.querySelector("#bn-now .bn-lines")!.textContent!;
