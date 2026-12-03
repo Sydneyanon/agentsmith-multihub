@@ -61,7 +61,7 @@ export function targetCompilePlan(input: { source: Buffer; image: VerifiedTools;
   return { ok: true, candidates: c.candidates, argsPrefix: [...(input.context?.remappings ?? [])] };
 }
 
-export async function compileTarget(input: { files: ReadonlyArray<{ path: string; content: Buffer }>; path: string; contract: string; image: VerifiedTools; timeoutMs?: number; context?: CompileContext ; withContracts?: boolean }): Promise<CompiledTarget | { ok: false; failure: ToolFailure; failedAttempts: Array<{ solc: string; detail: string }> }> {
+export async function compileTarget(input: { files: ReadonlyArray<{ path: string; content: Buffer }>; path: string; contract: string; image: VerifiedTools; timeoutMs?: number; context?: CompileContext ; withContracts?: boolean; extraArgs?: readonly string[] }): Promise<CompiledTarget | { ok: false; failure: ToolFailure; failedAttempts: Array<{ solc: string; detail: string }> }> {
   const f = input.files.find((x) => x.path === input.path);
   const failedAttempts: Array<{ solc: string; detail: string }> = [];
   if (!f) return { ok: false, failure: { code: "input_invalid", detail: `${input.path} is not in the snapshot` }, failedAttempts };
@@ -72,7 +72,7 @@ export async function compileTarget(input: { files: ReadonlyArray<{ path: string
   const work = materialise([...input.files, ...extra]); const home = mkdtempSync(join(tmpdir(), "agentsmith-tool-home-"));
   try {
     for (const v of plan.candidates) {
-      const bin = input.image.solc.get(v)!; const args = [...plan.argsPrefix, "--combined-json", "abi,bin", input.path];
+      const bin = input.image.solc.get(v)!; const args = [...plan.argsPrefix, ...(input.extraArgs ?? []), "--combined-json", "abi,bin", input.path];
       const r = await runFixed(bin, args, { cwd: work.dir, timeoutMs: input.timeoutMs ?? 120_000, home, sandbox: { image: input.image.root } });
       if (r.spawnError) return { ok: false, failure: { code: "tool_unavailable", detail: `${r.spawnError}: ${r.stderr.slice(0, 300)}` }, failedAttempts };
       if (r.timedOut) return { ok: false, failure: { code: "timeout", detail: `solc ${v} timed out` }, failedAttempts };

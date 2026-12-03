@@ -12,9 +12,8 @@ import { runForgeTest, type ForgeRun } from "../tools/foundry.js";
 import { sha256 } from "../tools/run-tool.js";
 import type { VerifiedTools } from "../tools/tools-image.js";
 import { deriveStateSequence, STATE_SEQUENCE, STATE_SEQUENCE_RULE, type Direction, type StateSequenceObservations } from "./brain-state-sequence.js";
-import { deploymentSolidity, prepareReach, REACH_POLICY_STRING, type CallPlan } from "./brain-reach.js";
+import { compileAndAuthor, deploymentSolidity, prepareReach, REACH_POLICY_STRING, type CallPlan, type Disambiguation } from "./brain-reach.js";
 import { ACTORS } from "./registry.js";
-import { compileTarget } from "./run-template.js";
 import { cheatcodeViolations, type AbiEntry } from "./template-author.js";
 
 export const STATE_SEQUENCE_2 = { id: "X-STATE-SEQUENCE@2-experiment", basedOn: STATE_SEQUENCE.id, useAs: "measurement" as const, hypothesisRule: STATE_SEQUENCE.hypothesisRule, policy: REACH_POLICY_STRING };
@@ -27,7 +26,7 @@ export type CallRecord = { kind: CallPlan["kind"]; signature: string; calldata: 
 const record = (c: CallPlan): CallRecord => ({ kind: c.kind, signature: c.sig, calldata: c.calldata === null ? null : `0x${c.calldata}`, value_wei: c.value_wei });
 export type StateSequence2Authored = { ok: true; content: string; writer: CallRecord; guarded: string; constructor_arguments: string[]; libraries: string[] } | { ok: false; code: string; reason: string };
 
-export function authorStateSequence2(input: { abi: AbiEntry[]; bytecode: string; contracts?: Record<string, { bin: string }>; writer: string; guarded: string }): StateSequence2Authored {
+export function authorStateSequence2(input: { abi: AbiEntry[]; bytecode: string; contracts?: Record<string, { bin: string }>; disambiguation?: Disambiguation; writer: string; guarded: string }): StateSequence2Authored {
   const p = prepareReach(input); if (!p.ok) return p;
   const w = p.writer, g = p.guarded;
   const content = `// SPDX-License-Identifier: UNLICENSED
@@ -75,18 +74,18 @@ export function deriveStateSequence2(o: StateSequence2Observations): { outcome: 
 }
 
 export type StateSequence2Run = { experiment: string; policy: string; outcome: "supported" | "not_supported" | "abstained" | "tool_failed" | "nondeterministic"; code: string; direction: { a: Direction; b: Direction } | null;
-  observations: StateSequence2Observations | null; writer: CallRecord | null; guarded: string | null; constructor_arguments: string[] | null; libraries: string[] | null; reason: string | null;
+  observations: StateSequence2Observations | null; writer: CallRecord | null; guarded: string | null; constructor_arguments: string[] | null; libraries: string[] | null; libraries_disambiguated: boolean | null; reason: string | null;
   test_sha256: string | null; target_bytecode_sha256: string | null; compiler: string | null; tools_verified: boolean | null; raw_output_sha256: string[]; seconds: number };
 
 export async function runStateSequence2(input: { files: ReadonlyArray<{ path: string; content: Buffer }>; file: string; contract: string; writer: string; guarded: string; image: VerifiedTools; timeoutMs?: number }): Promise<StateSequence2Run> {
   const started = Date.now();
-  const base = { experiment: STATE_SEQUENCE_2.id, policy: STATE_SEQUENCE_2.policy, direction: null, observations: null, writer: null as CallRecord | null, guarded: null as string | null, constructor_arguments: null as string[] | null, libraries: null as string[] | null,
+  const base = { experiment: STATE_SEQUENCE_2.id, policy: STATE_SEQUENCE_2.policy, direction: null, observations: null, writer: null as CallRecord | null, guarded: null as string | null, constructor_arguments: null as string[] | null, libraries: null as string[] | null, libraries_disambiguated: null as boolean | null,
     reason: null as string | null, test_sha256: null as string | null, target_bytecode_sha256: null as string | null, compiler: null as string | null, tools_verified: null as boolean | null, raw_output_sha256: [] as string[] };
   const secs = () => Math.round((Date.now() - started) / 100) / 10;
-  const comp = await compileTarget({ files: input.files, path: input.file, contract: input.contract, image: input.image, withContracts: true });
-  if (!comp.ok) return { ...base, outcome: "abstained", code: comp.failure.code, reason: comp.failure.detail.slice(0, 300), seconds: secs() };
-  const a = authorStateSequence2({ abi: comp.abi, bytecode: comp.bytecode, ...(comp.contracts ? { contracts: comp.contracts } : {}), writer: input.writer, guarded: input.guarded });
-  const target = { target_bytecode_sha256: sha256(comp.bytecode), compiler: `solc ${comp.solc}` };
+  const ca = await compileAndAuthor(input, (comp, d) => authorStateSequence2({ abi: comp.abi, bytecode: comp.bytecode, ...(comp.contracts ? { contracts: comp.contracts } : {}), ...(d ? { disambiguation: d } : {}), writer: input.writer, guarded: input.guarded }));
+  if (!ca.ok) return { ...base, outcome: "abstained", code: ca.failure.code, reason: ca.failure.detail.slice(0, 300), seconds: secs() };
+  const { comp, authored: a } = ca;
+  const target = { target_bytecode_sha256: sha256(comp.bytecode), compiler: `solc ${comp.solc}`, libraries_disambiguated: ca.disambiguated };
   if (!a.ok) return { ...base, ...target, outcome: "abstained", code: a.code, reason: a.reason, seconds: secs() };
   const meta = { ...target, writer: a.writer, guarded: a.guarded, constructor_arguments: a.constructor_arguments, libraries: a.libraries, test_sha256: sha256(a.content) };
   const runs: ForgeRun[] = [];

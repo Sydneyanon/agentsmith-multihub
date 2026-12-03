@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { keccak256 } from "../enforcement/abi.js";
-import { callArgument, constructorArgument, CTOR_ADDRESS, planLinking, placeholders, REACH_POLICY, REACH_POLICY_STRING, resolveCall, targetCode } from "./brain-reach.js";
+import { callArgument, constructorArgument, CTOR_ADDRESS, libraryMarkers, planLinking, placeholders, REACH_POLICY, REACH_POLICY_STRING, resolveCall, targetCode } from "./brain-reach.js";
 import { authorStateSequence } from "./brain-state-sequence.js";
 import { authorStateSequence2, deriveStateSequence2, readStateObservations2, STATE_SEQUENCE_2 } from "./brain-state-sequence-2.js";
 import { authorTwoCall2, deriveTwoCall2, TWO_CALL_2 } from "./brain-two-call-2.js";
@@ -65,6 +65,13 @@ describe("experiment reach @2: library linking plan (pure)", () => {
     expect(planLinking(`60${legacy(`${long}1.sol:L`)}`, { [`${long}1.sol:L`]: { bin: "60" }, [`${long}2.sol:L`]: { bin: "60" } })).toMatchObject({ ok: false, code: "library_ambiguous" });
     expect(planLinking(`60${hashed(L)}`, { [L]: { bin: `61${hashed(M)}` }, [M]: { bin: `62${hashed(L)}` } })).toMatchObject({ ok: false, code: "library_link_cycle" });
     expect(planLinking(`60${hashed(L)}`, { [L]: { bin: "" } })).toMatchObject({ ok: false, code: "library_no_bytecode" });
+    // AMENDMENT 1: an ambiguous 0.4 placeholder is resolved by the marker solc wrote at the same offset in a second, full-name-linked build
+    const k1 = `${long}1.sol:L`, k2 = `${long}2.sol:L`, m = libraryMarkers([k1, k2]);
+    expect(m.args[0]).toBe("--libraries"); expect(m.args[1]).toBe(`${k1}:0x${"0".repeat(32)}c0de0001,${k2}:0x${"0".repeat(32)}c0de0002`);
+    const contracts = { [k1]: { bin: "61" }, [k2]: { bin: "62" } }; const bin = `60${legacy(k1)}`;
+    expect(planLinking(bin, contracts, { target: "t.sol:T", bins: { "t.sol:T": `60${"0".repeat(32)}c0de0002` }, markers: m.markers })).toMatchObject({ ok: true, libraries: [{ key: k2 }] });
+    expect(planLinking(bin, contracts, { target: "t.sol:T", bins: { "t.sol:T": `60${"0".repeat(32)}c0de0009` }, markers: m.markers })).toMatchObject({ ok: false, code: "library_ambiguous" }); // unknown marker
+    expect(planLinking(bin, contracts, { target: "t.sol:T", bins: { "t.sol:T": `6060${"0".repeat(32)}c0de0002` }, markers: m.markers })).toMatchObject({ ok: false, code: "library_ambiguous" }); // other length
     expect(placeholders(`6${hashed(L)}0`)).toBeNull(); expect(planLinking(`6${hashed(L)}0`, { [L]: { bin: "60" } })).toMatchObject({ ok: false, code: "link_placeholder_misaligned" });
   });
 });
