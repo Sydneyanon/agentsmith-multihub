@@ -1,6 +1,6 @@
 # Proposal: the Brain improves all five engines, and requests new ones when the evidence justifies it
 
-**Status: REVISION 2, for the owner's final check before coding (2026-12-03). Nothing here is built.** Revision 1 (`55f2ae7`) was
+**Status: REVISION 3, for the owner's final check before coding (2026-12-03). Revision 3 adds the intelligence loop (§3.2). Nothing here is built.** Revision 1 (`55f2ae7`) was
 reviewed by the owner, who supported the design and asked for the changes below. The owner's decisions are recorded in §0.
 
 ## 0. Owner's decisions (2026-12-03) and what this revision changed
@@ -169,6 +169,76 @@ table to an **improvement approach** for the existing engine:
 | R5, or W6 | I5 rule refinement | a new or narrowed rule in that engine, e.g. reducing Weirdness W2 or W5a noise without losing its detections |
 
 Whether the explanation holds is decided by the candidate's grading (§6), not by the request.
+
+### 3.2 The intelligence loop: the improvement agenda (owner, 2026-12-03)
+
+**The gap, stated plainly.** Today the Brain measures and reports. The Library's 18 proposals all say "seek pairs", and Claude designs
+every actual improvement. The owner's loop makes the next steps explicit Brain responsibilities:
+
+**data in → weaknesses identified → improvement proposals generated → proposals tested → successful improvements retained**
+
+| step | the Brain's output | rule that produces it | what stays with people |
+|---|---|---|---|
+| data in | new approved records; all five engines run on them | §8 | approving sources |
+| weaknesses identified | **a ranked list of engine weaknesses**, each naming the engine, the class, the counts and the data label | W1 to W9, ranking below | nothing |
+| proposals generated | for each weakness: **a proposed technical improvement** (ladder outcome + catalogue entry + the explanation, marked PROVEN or SUSPECTED), and **a test plan** with success and failure criteria | §3.1, catalogues, pass-rule template | the catalogues themselves |
+| proposals tested | first a **diagnostic test** when the explanation is only SUSPECTED, then a locked request, a build and separate grading | §5, §6 | Claude builds |
+| improvements retained | a pass is recorded with its evidence label; only the owner promotes | §6.2, `promotionValid` | owner approval, independent review, blind test |
+
+Every run produces this as an **improvement agenda**, in English in the run report and in the hub. It contains the ranked weaknesses,
+one proposal and one test plan each, and **a decision about which to build first**. Even when the decision is "no build yet", the
+agenda names the evidence that would change it.
+
+**These are starting hypotheses, not solutions.** Each proposal is labelled as a hypothesis until its grading passes. A proposal never
+counts as a finding about the engine beyond its measured counts.
+
+**Ranking (fixed before it is first computed):**
+1. **Strongest evidence label:** real pairs, then labelled development data, then synthetic.
+2. **Independent groups affected** (§7.1), then items affected: misses for W5, safe examples flagged for W6, abstentions for W7.
+3. **Testable now** before not testable: a test plan can run now when the class has at least 2 groups and at least one safe example,
+   with no new approval.
+
+Ties go by the fixed class order.
+
+**Build-first decision (fixed):**
+- The top-ranked proposal that is testable now is chosen.
+- If its explanation is SUSPECTED, the first step is the **diagnostic test**, which is cheap and confirms or rules out the cause. The
+  build follows only if the diagnosis confirms it.
+- If nothing is testable, the decision is "gather data", naming the data needed.
+
+**What the decision record will credit to the Brain:**
+- selecting the weakness;
+- choosing the approach from the catalogue;
+- the test plan's numbers.
+
+The specific technical design inside the build is still Claude's. That is recorded honestly.
+
+#### Illustration: what the first agenda would contain
+
+**This table was computed by Claude by hand, applying the rules above to committed records, to show the agenda's shape.** It is
+**not** a Brain output. It counts as Claude's work in the decision record, and stage 3 replaces it with the Brain's own computation.
+
+Two caveats about the data:
+- **The engines have studied 163 code versions, not 1,072:** 143 labelled smartbugs files and the synthetic pairs. The 919
+  DeFiHackLabs entries hold no vulnerable code yet.
+- **Safe examples exist only as synthetic twins,** so no false-alarm figure on real code exists for any engine.
+
+Counts are from `library/records/map.json` (labelled development data plus synthetic) unless another source is named.
+
+| rank | weakness (measured) | ladder outcome | proposed improvement (hypothesis) | test plan |
+|---|---|---|---|---|
+| 1 | **Arithmetic:** Structural 0/16, Slither 0/15 | Q1 no compile cause recorded. Q2 neither has an overflow rule (STATED scope, `capabilities.ts`). Q4 a single-function pattern fits Structural | **Improve Structural (I5):** a rule for unchecked arithmetic in pre-0.8 code and `unchecked` blocks. Not a new engine: the ladder says extend the existing one first, although the owner's example suggested a new method | **Success:** on the grading groups, it detects at least half the arithmetic items Structural misses; 0 false alarms on the safe twins, reported as a count; no lost detection in other classes. **Failure:** anything less |
+| 2 | **Time manipulation and denial of service:** Slither 0/5 and 0/5 | Q2: Slither has `timestamp` and `calls-loop` detectors, but our detector-to-class map (`capabilities.ts:51-64`) has no entry for them | **SUSPECTED integration cause (I3):** the map drops those detections. **Diagnostic first:** run Slither on those development files and count raw `timestamp` / `calls-loop` detections at the labelled functions | **Diagnosis:** confirmed if raw detections sit at labelled functions. **Then success:** the mapped engine detects them, and false alarms on safe examples are reported as counts. **Failure:** no raw detections, so the cause was wrong; record that and re-rank |
+| 3 | **Access control:** Slither 8/20 (Structural 18/21) | Q2: Slither has rules. Q3: noise unmeasured (no safe real examples). Cause of the 12 misses: `unexplained` | **Diagnostic first:** which of the 12 have raw detections of any kind, and which have none. **Improvement** (I3 or I5) only after that | the diagnostic is a count table. **Success** of a later build follows the template |
+| 4 | **Reentrancy:** Structural 26/33 | STATED cause for one: a typed-call (DAO-style) miss (audit §2.2). Others `unexplained` | **Improve Structural (I5):** recognise calls through typed contract references | the template; a typed-call synthetic twin as the safe example |
+| 5 | **Bad randomness:** Structural 0/9; Slither 4/9 | Structural Q2 no rule; Q4 fits | **Improve Structural (I5)**, lower rank because Slither partly covers it | the template |
+| 6 | **Foundry abstains:** 33/36 (`eval/dev/engine-baseline-nssc-1`: unsupported by model 21, invalid input 8, old Solidity 4) | Q1: R4 executor reach, PROVEN by the codes | **Improve Foundry (I4):** deployment and harness support, starting with the largest code | **Success:** abstentions by cause fall on the grading groups with no new false support |
+| 7 | **APEX coverage:** 2/20 files on USX (registry); STATED cause: OpenZeppelin inherited initialisers | Q1: R2 / R4 | **Improve APEX (I2 / I4):** inherited code and initialisers | needs APEX on Library entries first (stage 6). Not testable now |
+| 8 | **Weirdness noise:** 81/101 on H2; W2 2/43, W5a 11/31 (scorecard) | Q3: noisy | **Improve Weirdness (I5):** narrow W2 and W5a without losing the detections | needs Weirdness in the cycle (stage 2) and safe examples |
+
+**Build first, under these rules as written:** rank 1 (the Structural arithmetic rule), provided its smartbugs files fall in at least
+2 groups. Rank 2's diagnostic is cheaper and could run alongside it (open question 4 below). The actual choice is made by the Brain's
+code at stage 3, not by this illustration.
 
 ## 4. When a new specialist engine is justified
 
@@ -351,9 +421,10 @@ of the two the owner is seeing cannot be checked from here (no live access). Sta
    weaknesses (measured and suspected shown apart).
 3. **Security Knowledge Library** (moved up, with its own heading): entries, real pairs (0) and practice pairs, the class map, and a
    visible error if it fails to load.
-4. **Requests and who decided** (new): open and locked requests, their grades, and per candidate the decision record, with a total
+4. **Improvement agenda** (new): the ranked weaknesses, each with its proposed improvement (marked hypothesis), test plan, and the build-first decision with its reason.
+5. **Requests and who decided** (new): open and locked requests, their grades, and per candidate the decision record, with a total
    "Brain decided: 0 of 3".
-5. The existing sections stay.
+6. The existing sections stay.
 
 **Getting the daily run into the hub (owner decision 5: option A).** Run reports reach the hub only with normal releases. The release
 build copies the latest reports from `brain-cycle/state` into a generated file, as the Library records are today. The "Today's run"
@@ -392,7 +463,7 @@ The owner's order. Each stage is tested and reported (BUILT, CONNECTED, VALIDATE
 |---|---|---|
 | 1 | **Library visibility and readable daily reports:**<ul><li>the Library gets its own heading and an explicit loading error;</li><li>the cycle writes `runs/<date>.md` and `.json` in English;</li><li>releases carry the latest report (option A)</li></ul> | UI tests on fixtures (§9) pass, including a failing Library response. The report is generated byte-for-byte from a fixed JSON fixture. The next scheduled run commits a report to `brain-cycle/state`. **The live display is not claimed as checked** |
 | 2 | **All five engines in the cycle:**<ul><li>engine registry and the five-by-entry outcome table;</li><li>Weirdness runs;</li><li>Foundry and APEX shown as `not_run:not_enabled_yet`</li></ul> | a test proves no (entry, engine) cell is missing. Weirdness counts are identical across two runs. Existing Structural and Slither Library records stay byte-identical |
-| 3 | **Evidence and weakness records:**<ul><li>causes R1 to R5 from stored output;</li><li>false-alarm counts (§2.1);</li><li>groups (§7.1);</li><li>W5 to W9;</li><li>the decision ladder (§3.1);</li><li>"no action because…" lines</li></ul> | synthetic records with a known cause give that cause; one with no proof gives `unexplained`. No rate is shown below the §2.1 minimum. Groups keep vulnerable and fixed versions together and merge identical code. Thresholds are pinned by a test before first computation. A new-engine request is impossible while any engine stops at Q1 or Q3 |
+| 3 | **Evidence, weakness records and the improvement agenda (§3.2):**<ul><li>causes R1 to R5 from stored output;</li><li>false-alarm counts (§2.1);</li><li>groups (§7.1);</li><li>W5 to W9;</li><li>the decision ladder (§3.1);</li><li>"no action because…" lines</li></ul> | synthetic records with a known cause give that cause; one with no proof gives `unexplained`. No rate is shown below the §2.1 minimum. Groups keep vulnerable and fixed versions together and merge identical code. Thresholds are pinned by a test before first computation. A new-engine request is impossible while any engine stops at Q1 or Q3. The agenda is ranked, one proposal and test plan per weakness, with a build-first decision or "gather data" naming the data, and each explanation marked PROVEN or SUSPECTED; it is generated identically from fixed records and appears in the English run report |
 | 4 | **Brain-generated, locked requests:**<ul><li>the request writer, both catalogues, the salted commitment, the lock and ancestry check;</li><li>the decision record (all existing candidates 0 of 3)</li></ul> | the writer is deterministic. A request edited after its lock is refused. A candidate built before its lock cannot be graded. The request contains no grading entry and no salt |
 | 5 | **Separate grading and the hub display:**<ul><li>the grading session, its fixed instructions and `gradeAgainstRequest`;</li><li>hub sections "Today's run", "The five engines", "Requests and who decided"</li></ul> | grading on synthetic fixtures with a known answer, including a fail case. The grader refuses a candidate commit not frozen by the builder. The salt is revealed only after `grade.json`. Every row shows one of the three labels in words. UI tests on fixtures |
 | 6 | **Foundry and APEX enabled** under the approved restrictions | the sandbox denies network (a test attempts a connection and must fail). No RPC configuration is present. Both stay within the cycle's time cap. Abstention codes are recorded. APEX output never becomes a hypothesis or evidence, and its production restriction is unchanged |
@@ -412,7 +483,7 @@ its request. Nothing in these stages deploys to production, runs a production mi
 
 ## For the owner's final check
 
-The six questions of revision 1 are decided (§0). Three details remain, each proposed and to be confirmed or changed before coding:
+The six questions of revision 1 are decided (§0). Four details remain, each proposed and to be confirmed or changed before coding:
 
 1. **False-alarm rate minimum (§2.1):** at least 30 safe real examples from at least 10 independent projects, before any rate is
    shown.
@@ -423,3 +494,4 @@ The six questions of revision 1 are decided (§0). Three details remain, each pr
    - a request needs at least 2 groups per class.
 3. **Sealed grading folder:** `eval/forge/sealed/` is added to the list of folders building sessions never read (CLAUDE.md-style
    rule plus a check in the grading record), alongside `eval/heldout*`.
+4. **Cheap diagnostics alongside the build-first choice (§3.2):** may a diagnostic test (e.g. counting raw Slither detections) run in the same cycle as the top-ranked proposal, or strictly one at a time?
