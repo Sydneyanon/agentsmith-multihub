@@ -1,5 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
+import { brainHypotheses } from "./hypothesize.js";
 import { z } from "zod";
 import { crossEngine, ENGINE_PROFILE_VERSION, engineProfiles, leadChecks, ROUTER_VERSION, routeEngines } from "./engines.js";
 import { ledgerInstalled, ledgerOfInvestigation, ledgerSummary, recordAdjudicatedOutcome } from "./ledger.js";
@@ -259,6 +260,7 @@ export async function brainView(pool: Pool, now = Date.now()): Promise<Record<st
     progress: progress.map((r) => ({ day: r.day, leads: Number(r.leads), challenged: Number(r.challenged), wrong: Number(r.wrong), survived_challenge: Number(r.survived_challenge), reproduced: Number(r.reproduced), confirmed: Number(r.confirmed), lessons: lessonsByDay[r.day] ?? 0 })),
     history,
     engine_calibration: await engineCalibration(pool),
+    brain_hypotheses: await brainHypotheses(pool),
     links: { sentinel: "#/engines", review: "#/review" },
   };
 }

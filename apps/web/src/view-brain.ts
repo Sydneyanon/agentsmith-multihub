@@ -26,6 +26,7 @@ export interface BrainStage { key: StageKey; index: number; title: string; subti
 export interface BrainFlow { from: StageKey; to: StageKey; fired_24h: number; ever: number; note?: string }
 export interface Brain {
   engine_calibration?: EngineCalibration;
+  brain_hypotheses?: BrainHypotheses;
   version: string; generated_at: string; window_hours: number;
   summary: {
     knows: { targets_analysed: number; contracts: number; functions: number };
@@ -347,6 +348,41 @@ export function engineProfileCard(p: EngineProfileView): HTMLElement {
     p.weaknesses.length ? h("ul", { class: "bn-weak" }, ...p.weaknesses.map((w) => h("li", {}, h("span", { class: "bn-meta" }, `${w.basis} · `), w.weakness))) : h("p", { class: "bn-none" }, "No weakness is recorded."));
 }
 
+export interface BrainHypothesisView { id: string; rule: string; status: string; claim: string; target: { contract: string; function: string; unlocked_by: string; variable: string };
+  mechanism: string[]; preconditions: string[]; expected_impact: string; supporting_evidence: Array<{ fact: string; at: Array<{ file: string; line_start: number; line_end: number }> }>;
+  alternative_explanations: string[]; disproved_by: string[]; proposed_experiment: { kind: string; steps: string[]; runnable_here: boolean; why_not: string | null };
+  expected_cost: string; expected_value: string; confidence: { value: string; justification: string }; prediction: { statement: string; probability: number | null; basis: string }; engine_leads_on_these_functions: string[] | string }
+export interface BrainHypotheses { version: string; investigations_read: number; generated: number; tested: number; counted_as_discoveries: number; stored_as_leads: number; note: string;
+  investigations: Array<{ run_id: string; available: boolean; reason?: string; analysed_at?: string | null; hypotheses: BrainHypothesisView[]; considered?: { variables: number; openly_written: number; with_authority_role: number; guarded_functions_reading_one: number } }> }
+
+/** One hypothesis of the Brain's own: the question, why it asks, what else could explain it, and what would settle it. Never shown as a finding. */
+export function brainHypothesisCard(x: BrainHypothesisView): HTMLElement {
+  const list = (title: string, items: string[]) => h("div", {}, h("h4", {}, title), h("ul", { class: "bn-rules" }, ...items.map((i) => h("li", {}, i))));
+  const engines = x.engine_leads_on_these_functions;
+  return h("article", { class: "bn-hypothesis", "data-rule": x.rule },
+    h("p", { class: "bn-meta" }, `UNTESTED QUESTION · ${x.rule} · confidence ${x.confidence.value}`),
+    h("p", { class: "bn-text" }, h("b", {}, x.claim)),
+    list("WHY THE BRAIN ASKS", [...x.mechanism, ...x.supporting_evidence.map((e) => `${e.fact}${e.at[0] ? ` (${e.at[0].file}:${e.at[0].line_start})` : ""}`)]),
+    list("WHAT MUST ALSO BE TRUE (NOT CHECKED)", x.preconditions),
+    list("OTHER EXPLANATIONS", x.alternative_explanations),
+    list("WHAT WOULD DISPROVE IT", x.disproved_by),
+    list(`PROPOSED TEST · ${x.proposed_experiment.runnable_here ? "can run here" : "CANNOT RUN HERE"}`, [...x.proposed_experiment.steps, ...(x.proposed_experiment.why_not ? [x.proposed_experiment.why_not] : [])]),
+    h("p", { class: "small muted" }, `Prediction recorded with the question: ${x.prediction.statement} ${x.prediction.probability === null ? "No probability (not calibrated)." : `p = ${x.prediction.probability}.`} Impact: ${x.expected_impact} Cost: ${x.expected_cost} ${x.confidence.justification}`),
+    h("p", { class: "small muted" }, typeof engines === "string" ? `Engine leads on these functions: ${engines}` : engines.length === 0 ? "No engine raised a lead on either function." : `An engine also raised a lead on one of these functions: ${engines.join(", ")}.`));
+}
+/** The Brain's own hypotheses across the most recent investigations. Counts are of questions asked; none is a result. */
+export function brainHypothesesPanel(b: BrainHypotheses | undefined): HTMLElement {
+  if (!b) return h("p", { class: "bn-none" }, "The Brain's own hypotheses are not available from this release.");
+  const all = b.investigations.flatMap((i) => i.hypotheses);
+  return h("div", { class: "bn-hypotheses" },
+    h("p", { class: "bn-text" }, h("b", {}, `${plural(b.generated, "question")} asked`), ` across the ${plural(b.investigations_read, "most recent investigation")} with a stored model · tested: ${b.tested} · counted as discoveries: ${b.counted_as_discoveries} · stored as leads: ${b.stored_as_leads}`),
+    h("p", { class: "small muted" }, `${b.note} (${b.version})`),
+    ...b.investigations.filter((i) => !i.available).map((i) => h("p", { class: "bn-none" }, `Investigation ${i.run_id.slice(0, 8)}: no questions, because ${i.reason ?? "its model is unavailable"}.`)),
+    b.investigations_read > 0 && all.length === 0 ? h("p", { class: "bn-none" }, "The rule found nothing to ask about these targets. That is not evidence they are safe: it asks one kind of question.") : null,
+    ...all.slice(0, 12).map(brainHypothesisCard),
+    all.length > 12 ? h("p", { class: "small muted" }, `${all.length - 12} more not shown.`) : null);
+}
+
 /** The Brain's engine calibration: profiles, the routing rule's choice, and cross-engine agreement. Counts and stated gaps; no score. */
 export function engineCalibrationPanel(c: EngineCalibration | undefined): HTMLElement {
   if (!c) return h("p", { class: "bn-none" }, "Engine calibration is not available from this release.");
@@ -429,6 +465,7 @@ export function brainBody(b: Brain, selected: StageKey | null, extra: { engines:
     section("Where leads come from", sourcesTable(b)),
     section("Decisions and non-actions", decisionsList(b, extra.autopilot)),
     section("Engine calibration · what the Brain knows about its engines", engineCalibrationPanel(b.engine_calibration)),
+    section("The Brain's own questions · worked out from the target, not from engine alerts", brainHypothesesPanel(b.brain_hypotheses)),
     section("Engines and services · from Sentinel", enginesSummary(extra.engines)),
     section("Learning", h("dl", { class: "bn-dl bn-dl-wide" },
       h("dt", {}, "STORED · experience records kept"), h("dd", {}, String(b.summary.learned.stored)),
