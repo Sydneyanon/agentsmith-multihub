@@ -7,7 +7,9 @@
  */
 import type { Pool } from "pg";
 import { readSharedModelOfRun, type SharedProtocolModel } from "../analysis/solidity/shared-model.js";
+import { readStateConditionsOfRun } from "../analysis/solidity/state-conditions.js";
 import { compareWithEngines } from "./experiment.js";
+import { generateStateHypotheses, STATE_HYPOTHESIS_RULES, STATE_RULES_VERSION } from "./hypothesize-state.js";
 import { ledgerInstalled } from "./ledger.js";
 
 export const HYPOTHESIS_RULES_VERSION = "brain-hypotheses/1";
@@ -29,7 +31,7 @@ export interface BrainHypothesis {
   supporting_evidence: Array<{ fact: string; at: Span[] }>;
   alternative_explanations: string[];
   disproved_by: string[];
-  proposed_experiment: { kind: "two_step_execution"; steps: string[]; runnable_here: boolean; why_not: string | null };
+  proposed_experiment: { kind: "two_step_execution" | "state_sequence_execution"; steps: string[]; runnable_here: boolean; why_not: string | null };
   expected_cost: string; expected_value: string;
   confidence: { value: "NOT CALIBRATED"; justification: string };
   prediction: { statement: string; probability: null; basis: string };
@@ -112,6 +114,11 @@ export async function hypothesesOfRun(pool: Pool, runId: string): Promise<Row> {
   const read = await readSharedModelOfRun(pool, runId);
   if (!read.available) return { run_id: runId, available: false, reason: read.reason, version: HYPOTHESIS_RULES_VERSION, hypotheses: [] };
   const g = generateHypotheses(read.doc);
+  // rule H2 reads the schema 2 extension; a run analysed before schema 2 has none, which is stated, not treated as "nothing to ask"
+  const x = await readStateConditionsOfRun(pool, runId);
+  const st = x.available ? generateStateHypotheses(read.doc, x.doc, read.sha256) : null;
+  const state = x.available ? { available: true, version: STATE_RULES_VERSION, sha256: x.sha256, considered: st!.considered, not_generated: st!.not_generated, counts: x.doc.sections.state_conditions.counts }
+    : { available: false, version: STATE_RULES_VERSION, reason: x.reason };
   const leads = (await pool.query<{ generator_id: string; contract: string | null; fn: string | null }>(
     `SELECT h.generator_id, k->'anchor'->>'contract' AS contract, split_part(k->'anchor'->>'function', '(', 1) AS fn
        FROM workflow_steps s CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(s.output->'lead_keys') = 'array' THEN s.output->'lead_keys' ELSE '[]'::jsonb END) k
@@ -125,11 +132,11 @@ export async function hypothesesOfRun(pool: Pool, runId: string): Promise<Row> {
        FROM brain_decisions d LEFT JOIN brain_decision_outcomes o ON o.decision_id = d.id AND o.kind = 'action_result'
       WHERE d.workflow_run_id = $1 AND d.observed ? 'brain_hypothesis' ORDER BY d.created_at`, [runId])).rows)
     tested.set(r.h, { predicted_at: new Date(r.at).toISOString(), result: r.what, result_at: r.oat ? new Date(r.oat).toISOString() : null, prediction_correct: r.ok });
-  const hypotheses = g.hypotheses.map((h) => ({ ...h, engine_leads_on_these_functions: [...new Set([...on(h.target.function), ...on(h.target.unlocked_by)])].sort(),
+  const hypotheses = [...g.hypotheses, ...(st?.hypotheses ?? [])].map((h) => ({ ...h, engine_leads_on_these_functions: [...new Set([...on(h.target.function), ...on(h.target.unlocked_by)])].sort(),
     engine_leads_by_function: { first: [...new Set(on(h.target.unlocked_by))].sort(), guarded: [...new Set(on(h.target.function))].sort() }, experiment: tested.get(h.id) ?? null }));
   const leadFns = [...new Set(leads.filter((l) => l.contract && l.fn).map((l) => `${l.contract}.${l.fn}`))];
   const outcomes = hypotheses.filter((h) => h.experiment?.result).map((h) => ({ hypothesis: h.id, outcome: /: (supported|not_supported|not_applicable|abstained|tool_failed|nondeterministic) \(/.exec(h.experiment!.result!)?.[1] ?? "unreadable" }));
-  return { run_id: runId, available: true, model_sha256: read.sha256, ...g, hypotheses,
+  return { run_id: runId, available: true, model_sha256: read.sha256, ...g, hypotheses, state,
     not_raised_by_any_engine: hypotheses.filter((h) => h.engine_leads_on_these_functions.length === 0).length,
     comparison: compareWithEngines(hypotheses, leadFns, outcomes) };
 }
@@ -146,6 +153,6 @@ export async function brainHypotheses(pool: Pool, limit = 5): Promise<Row> {
   }
   const all = investigations.flatMap((i) => i["hypotheses"] as BrainHypothesis[]);
   const tested = (all as Array<BrainHypothesis & { experiment?: { result: string | null } | null }>).filter((h) => h.experiment?.result).length;
-  return { version: HYPOTHESIS_RULES_VERSION, rules: HYPOTHESIS_RULES, investigations_read: investigations.length, generated: all.length, tested, counted_as_discoveries: 0, stored_as_leads: 0, investigations,
+  return { version: HYPOTHESIS_RULES_VERSION, state_version: STATE_RULES_VERSION, rules: [...HYPOTHESIS_RULES, ...STATE_HYPOTHESIS_RULES], investigations_read: investigations.length, generated: all.length, tested, counted_as_discoveries: 0, stored_as_leads: 0, investigations,
     note: `These are the Brain's own questions about a target, worked out from the stored model of its code. They are not leads and not findings. ${tested === 0 ? "None has been tested: no approved way to run a two-call test exists yet." : "A tested question carries a measurement from a local experiment, which is not an approved reproduction and not a verdict."} They are worked out again on each read from the same stored model, so they cannot drift.` };
 }

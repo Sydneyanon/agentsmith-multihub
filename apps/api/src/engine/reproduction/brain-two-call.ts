@@ -31,7 +31,7 @@ export function abiEntryFor(abi: AbiEntry[], modelFunction: string): AbiEntry | 
   const m = abi.filter((e) => e.type === "function" && e.name === name && (e.inputs ?? []).length === arity);
   return m.length === 1 ? m[0]! : null;
 }
-const encode = (e: AbiEntry): { sig: string; expr: string } | null => {
+export const encode = (e: AbiEntry): { sig: string; expr: string } | null => {
   const types = (e.inputs ?? []).map((i) => i.type); const args = types.map(argumentFor);
   if (args.some((a) => a === null)) return null;
   const sig = `${e.name}(${types.join(",")})`;

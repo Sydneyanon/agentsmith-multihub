@@ -126,6 +126,7 @@ export function analyzeStepOutput(snap: SealedSnapshotRef, a: Awaited<ReturnType
     structural_map_sha256: createHash("sha256").update(mapJson).digest("hex"), structural_map: mapJson.length <= 400_000 ? map : { truncated: true, reason: "map exceeds 400 kB; see structural_map_sha256 and rebuild from the snapshot" },
     // C1: the shared protocol model every other engine reads by this hash; C2: the lead key of each stored hypothesis
     ...(a.sharedModel ? { shared_model_sha256: a.sharedModel.sha256, shared_model_stored: a.sharedModel.stored, shared_model_schema: a.sharedModel.schema, shared_model_sections: a.sharedModel.sections, dependency_manifest_digest: a.sharedModel.dependency_manifest_digest,
+      ...(a.stateConditions ? { state_conditions_sha256: a.stateConditions.sha256, state_conditions_stored: a.stateConditions.stored, state_conditions_schema: a.stateConditions.schema, state_conditions_counts: a.stateConditions.counts } : {}),
       lead_key_scheme: LEAD_KEY_SCHEMA, lead_keys: sortLeadKeys(a.stored.filter((h) => h.identity).map((h) => ({ hypothesis_id: h.id, ...h.identity! }))) } : {}),
     ...passive,
   };
