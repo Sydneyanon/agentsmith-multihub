@@ -128,3 +128,12 @@ BUILT / CONNECTED / VERIFIED (tests) / MERGED / DEPLOYED / OPERATIONAL (seen wor
   without credentials; served `view-brain.js` (`ba4f769f…`) equals the built file and contains the Forge panel. Checking the fly.dev
   hostname returns 421: the host guard allows only the custom domain, as intended. The Postgres smoke certificates were restored
   from the scratchpad copy; the recipe's restore path was wrong.
+- 2026-12-03, owner decisions on the Knowledge Library:
+  1. SmartBugs-curated moves into the Knowledge Library and is permanently no longer unseen evaluation material; its earlier exposure
+     (Layer 1 scoring) is recorded in `eval/exposure.json`.
+  2. Code4rena findings: on hold until the terms are verified. The three-way split is accepted in principle; heldout5 stays protected.
+  3. No paid archive RPC for now: DeFiHackLabs is imported as vulnerable code, explanation and fix, without running historical exploits.
+  4. Heldout5 amendment 2: not approved; the owner reviews the exact text first. Until then the development pool never touches the
+     8-f half and lists every repository it uses in `eval/dev-pool/used.json`.
+  Next build: DeFiHackLabs import, seven-part linked records, vulnerable/fixed pairs, G-KISO isolation checks, library to Forge.
+  LOOP-3 stays the main priority.
