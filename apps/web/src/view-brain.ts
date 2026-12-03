@@ -25,6 +25,7 @@ export interface BrainStage { key: StageKey; index: number; title: string; subti
   counts: Record<string, number>; quality: { measured: boolean; sample: number; text: string }; items: BrainItem[] }
 export interface BrainFlow { from: StageKey; to: StageKey; fired_24h: number; ever: number; note?: string }
 export interface Brain {
+  engine_calibration?: EngineCalibration;
   version: string; generated_at: string; window_hours: number;
   summary: {
     knows: { targets_analysed: number; contracts: number; functions: number };
@@ -42,6 +43,7 @@ export interface Brain {
 }
 export interface TraceRecord { id: string; at: string | null; by: string; version?: string; kind?: string; outcome: string; text: string }
 export interface LeadTrace {
+  independent_checks?: LeadCheck[];
   investigation_id: string; lead_id: string; standing: string;
   lead: { at: string | null; claim: string; rationale: string; class: string; by: string; by_kind: string; version: string; repository: string | null; commit: string | null; evidence: Array<{ path: string; from: number; to: number; role: string }> };
   challenge: TraceRecord[]; reproduction: { evaluations: TraceRecord[]; steps: Array<{ id: string; key: string; status: string; at: string | null; completed_at: string | null }> };
@@ -295,8 +297,81 @@ export function traceView(t: LeadTrace, submit?: (path: "adjudication" | "withdr
         steps.length ? h("p", { class: "bn-meta" }, steps.map((x) => `${x.key}: ${x.status}`).join(" · ")) : null),
       rung(4, "Adjudication", t.adjudication.length > 0, t.adjudication.length ? h("ul", { class: "bn-items" }, ...t.adjudication.map(rec)) : none("No person has judged this lead."), submit ? verdictForm(t, submit) : null),
       rung(5, "Experience", t.experience.records.length > 0, t.experience.records.length ? h("ul", { class: "bn-items" }, ...t.experience.records.map(rec)) : none(t.experience.note))),
+    independentChecks(t.independent_checks),
     t.decisions ? decisionsPanel(t.decisions) : null,
     h("p", { class: "small" }, h("a", { class: "link", href: "#/brain" }, "◂ back to the loop")));
+}
+
+export interface EngineClassCell { class: string; declared: boolean; development: Record<string, unknown> | null; adjudicated: { confirmed: number; false_positive: number; other: number; n: number };
+  reliability: "NOT MEASURED" | { confirmed_of_adjudicated: number; n: number }; reliability_missing: string[] }
+export interface EngineProfileView { id: string; name: string; role: string; version: string | null; analysis_family: string | null; shares_family_with: string[]; integration: string; status: string;
+  declared: { classes: string[]; limitations: string[]; cost_note: string | null }; available_here: { available: boolean; reason: string };
+  measured: Array<{ metric: string; set: string; numerator: number; denominator: number; exposure: string }>; development: Record<string, unknown> | null;
+  production: { steps: Array<{ status: string; n: number }>; median_seconds: number | null; leads: number; evaluations: { supports: number; weakens: number; abstained: number }; adjudicated: number } | null;
+  by_class: EngineClassCell[]; weaknesses: Array<{ weakness: string; basis: string }> }
+export interface RouteChoiceView { engine: string; step: string; role: string; order: number | null; selected: boolean; rule: string; reason: string }
+export interface EngineCalibration { version: string; profiles: EngineProfileView[];
+  reliability: { cells: number; measured: number; adjudicated_outcomes: number; rule: string };
+  router: { version: string; learned: boolean; unattended_run_here: RouteChoiceView[]; note: string };
+  cross_engine: CrossEngine }
+export interface CrossEngine { functions_with_leads: number; by_one_engine: Array<{ engine: string; functions: number }>; cross_family_agreement: number; same_family_only_agreement: number; note: string }
+export interface LeadCheck { engine: string; covers_class: boolean; relation: string; available_here: boolean; note: string }
+
+const ROLE_WORD: Record<string, string> = { produce: "raises leads", challenge: "challenges leads", reproduce: "reproduces by execution", measure: "measures only", question: "raises questions" };
+
+/** One engine as the Brain knows it: what it declares, what production stored, what the development baseline observed, per class. */
+export function engineProfileCard(p: EngineProfileView): HTMLElement {
+  const dev = p.development; const prod = p.production;
+  const devLine = !dev ? "No development baseline record."
+    : p.role === "produce" ? `${(dev["matched_strict"] as string[]).length} documented bugs flagged · ${(dev["missed"] as string[]).length} missed · ${dev["leads"]} leads, ${dev["leads_on_no_key_item"]} of them never adjudicated · precision NOT MEASURED`
+    : `${dev["attempts"]} attempts: ${dev["supports"]} supported, ${dev["weakens"]} weakened, ${dev["abstained"]} abstained`;
+  const cell = (c: EngineClassCell): HTMLElement => { const d = c.development;
+    const devText = !d ? "no record" : "documented_bugs" in d ? (Number(d["documented_bugs"]) === 0 ? `${d["leads"]} leads · no documented bug of this class` : `${d["flagged"]} of ${d["documented_bugs"]} flagged${(d["missed"] as string[]).length ? ` · missed ${(d["missed"] as string[]).join(", ")}` : ""} · ${d["exposure"]}`)
+      : `${d["attempts"]} attempts · ${d["supports"]} supported · ${d["abstained"]} abstained`;
+    return h("tr", {}, h("th", {}, words(c.class), c.declared ? null : h("small", {}, " not declared")), h("td", {}, devText),
+      h("td", { class: c.adjudicated.n ? "" : "zero" }, c.adjudicated.n ? `${c.adjudicated.confirmed} confirmed · ${c.adjudicated.false_positive} false positive${c.adjudicated.other ? ` · ${c.adjudicated.other} other` : ""}` : "0"),
+      h("td", {}, c.reliability === "NOT MEASURED" ? h("span", { class: "bn-nm", title: c.reliability_missing.join("; ") }, "NOT MEASURED") : `${c.reliability.confirmed_of_adjudicated.toFixed(2)} (n = ${c.reliability.n})`,
+        c.reliability === "NOT MEASURED" ? h("small", { class: "muted" }, ` ${c.reliability_missing.join("; ")}`) : null)); };
+  return h("details", { class: "bn-engine", "data-engine": p.id },
+    h("summary", {}, h("span", { class: "bn-eng-name" }, p.name), h("span", { class: `badge tone-${p.available_here.available ? "green" : "grey"}` }, p.available_here.available ? "available here" : "not available here"),
+      h("span", { class: "bn-meta" }, [ROLE_WORD[p.role] ?? p.role, p.version ? `v${p.version}` : null, p.analysis_family ? `family ${p.analysis_family}` : null].filter(Boolean).join(" · "))),
+    h("dl", { class: "bn-dl bn-dl-wide" },
+      h("dt", {}, "DECLARED · classes"), h("dd", {}, p.declared.classes.length ? p.declared.classes.map(words).join(", ") : "none declared"),
+      h("dt", {}, "AVAILABILITY"), h("dd", {}, p.available_here.reason),
+      h("dt", {}, "INDEPENDENCE"), h("dd", {}, p.shares_family_with.length ? `shares its analysis family with ${p.shares_family_with.join(", ")}: agreement with them is not independent` : p.analysis_family ? "no other engine shares its analysis family" : "not recorded"),
+      h("dt", {}, "PRODUCTION · stored here"), h("dd", {}, prod ? `${prod.steps.map((x) => `${x.n} ${words(x.status)}`).join(", ") || "no step recorded"}${prod.median_seconds !== null ? ` · median ${prod.median_seconds} s` : ""} · ${prod.leads} leads · ${prod.evaluations.supports} supports, ${prod.evaluations.weakens} weakens, ${prod.evaluations.abstained} abstained · ${prod.adjudicated} adjudicated` : "not read"),
+      h("dt", {}, "DEVELOPMENT · one public repository"), h("dd", {}, devLine),
+      h("dt", {}, "MEASURED · registered"), h("dd", {}, p.measured.length ? `${plural(p.measured.length, "measurement")} under Sentinel` : "NOT MEASURED")),
+    p.by_class.length ? h("div", { class: "bn-scroll" }, h("table", { class: "bn-table" },
+      h("thead", {}, h("tr", {}, ...["Class", "Development baseline", "Owner verdicts on its leads", "Reliability"].map((l) => h("th", {}, l)))), h("tbody", {}, ...p.by_class.map(cell)))) : null,
+    p.weaknesses.length ? h("ul", { class: "bn-weak" }, ...p.weaknesses.map((w) => h("li", {}, h("span", { class: "bn-meta" }, `${w.basis} · `), w.weakness))) : h("p", { class: "bn-none" }, "No weakness is recorded."));
+}
+
+/** The Brain's engine calibration: profiles, the routing rule's choice, and cross-engine agreement. Counts and stated gaps; no score. */
+export function engineCalibrationPanel(c: EngineCalibration | undefined): HTMLElement {
+  if (!c) return h("p", { class: "bn-none" }, "Engine calibration is not available from this release.");
+  const x = c.cross_engine;
+  return h("div", { class: "bn-calibration" },
+    h("p", { class: "bn-text" }, h("b", {}, "Conditional reliability: "), c.reliability.measured === 0 ? "NOT MEASURED" : `${c.reliability.measured} of ${c.reliability.cells} engine-and-class cells measured`,
+      ` · ${plural(c.reliability.adjudicated_outcomes, "adjudicated outcome")} stored across ${c.reliability.cells} engine-and-class cells.`),
+    h("p", { class: "small muted" }, c.reliability.rule),
+    ...c.profiles.map(engineProfileCard),
+    h("h3", {}, `Routing rule · ${c.router.version} · ${c.router.learned ? "learned" : "fixed rules, nothing learned"}`),
+    h("ul", { class: "bn-rules" }, ...c.router.unattended_run_here.map((r) => h("li", { class: r.selected ? "ok" : "no" }, h("span", { class: "bn-v" }, r.selected ? String(r.order) : "–"), ` ${r.engine}`,
+      h("span", { class: "muted small" }, ` · ${r.selected ? "selected" : "skipped"} (${r.rule}): ${r.reason}`)))),
+    h("p", { class: "small muted" }, c.router.note),
+    h("h3", {}, "Across engines"),
+    x.functions_with_leads === 0 ? h("p", { class: "bn-none" }, "No lead with a recorded function is stored.")
+      : h("p", { class: "bn-text" }, `${plural(x.functions_with_leads, "function")} with leads · flagged by one engine only: ${x.by_one_engine.map((e) => `${e.engine} ${e.functions}`).join(", ") || "none"} · flagged by engines of different families: ${x.cross_family_agreement} · by engines of one family only: ${x.same_family_only_agreement}`),
+    h("p", { class: "small muted" }, x.note));
+}
+
+/** For one lead: which checks would be independent of the engine that raised it. */
+export function independentChecks(checks: LeadCheck[] | undefined): HTMLElement | null {
+  if (!checks || !checks.length) return null;
+  return h("div", { class: "bn-checks" }, h("h3", {}, "Who can check this lead independently"),
+    h("ul", { class: "bn-rules" }, ...checks.map((c) => h("li", { class: c.covers_class && c.relation === "cross-family" ? "ok" : "no" }, h("span", { class: "bn-v" }, c.covers_class && c.relation === "cross-family" ? "✓" : "–"), ` ${c.engine}`,
+      h("span", { class: "muted small" }, ` · ${c.note}${c.covers_class ? (c.available_here ? " · available here" : " · not available here") : ""}`)))));
 }
 
 export function sourcesTable(b: Brain): HTMLElement {
@@ -353,6 +428,7 @@ export function brainBody(b: Brain, selected: StageKey | null, extra: { engines:
     section("Last 30 days · day by day", progressTable(b)),
     section("Where leads come from", sourcesTable(b)),
     section("Decisions and non-actions", decisionsList(b, extra.autopilot)),
+    section("Engine calibration · what the Brain knows about its engines", engineCalibrationPanel(b.engine_calibration)),
     section("Engines and services · from Sentinel", enginesSummary(extra.engines)),
     section("Learning", h("dl", { class: "bn-dl bn-dl-wide" },
       h("dt", {}, "STORED · experience records kept"), h("dd", {}, String(b.summary.learned.stored)),

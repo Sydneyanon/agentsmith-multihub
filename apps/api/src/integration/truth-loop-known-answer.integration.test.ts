@@ -92,6 +92,16 @@ describe.skipIf(skipIntegration)("truth loop, known-answer cases: lead -> challe
     const stage = (key: string) => b.stages.find((s: any) => s.key === key);
     expect(stage("adjudication").records).toBe(leads.length);
     expect(b.summary.learned.improvements_measured).toBe(0);
+    // engine calibration reads the same stored rows: the structural engine's leads and the owner's verdicts on them, per class, with no rate
+    const cal = b.engine_calibration; const structural = cal.profiles.find((p: any) => p.id === "structural");
+    expect(structural.production.leads).toBeGreaterThanOrEqual(leads.length); expect(structural.production.adjudicated).toBeGreaterThanOrEqual(leads.length);
+    const ac = structural.by_class.find((c: any) => c.class === "access-control");
+    expect(ac.adjudicated.confirmed).toBeGreaterThanOrEqual(1); expect(ac.reliability).toBe("NOT MEASURED"); expect(ac.reliability_missing.join(" ")).toMatch(/n = \d+ < 30/);
+    expect(cal.reliability.measured).toBe(0); expect(cal.router).toMatchObject({ version: "brain-engine-router/1", learned: false });
+    expect(cal.cross_engine.functions_with_leads).toBeGreaterThanOrEqual(leads.length); expect(cal.cross_engine.cross_family_agreement).toBe(0);
+    const tr = (await leadTrace(db.pool, leads[0]!.id)) as any;
+    expect(tr.independent_checks.find((c: any) => c.engine === "challenge")).toMatchObject({ relation: "same-family" }); expect(tr.independent_checks.find((c: any) => c.engine === "foundry")).toMatchObject({ relation: "cross-family" });
+    expect(tr.cross_engine_in_this_investigation.by_one_engine).toEqual([{ engine: "structural", functions: leads.length }]);
     if (process.env["TRUTH_LOOP_OUT"]) {
       mkdirSync(process.env["TRUTH_LOOP_OUT"], { recursive: true });
       writeFileSync(join(process.env["TRUTH_LOOP_OUT"], "truth-loop.json"), JSON.stringify({ investigation_id: runId, commit: fx.commitSha, decision_id: decisionId, tools_image: haveTools ? "verified local image (forge, pinned)" : "none: reproduction abstained",

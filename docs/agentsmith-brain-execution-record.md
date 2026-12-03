@@ -17,6 +17,10 @@ BUILT / CONNECTED / VERIFIED (tests) / MERGED / DEPLOYED / OPERATIONAL (seen wor
 | Decisions of an investigation in the lead trace (target decision with policy rules and score, engines run and not run, reproduction decision) | DEPLOYED | PR #63, `investigationDecisions`, tests against a policy-approved run | predictions before acting are not recorded (decision ledger) |
 | Decision ledger (observed, believed, predicted, options, expectations before; result, cost, graded prediction, adjudicated outcome after) | BUILT as a draft, VERIFIED on throwaway databases | `db/drafts/b2-decision-ledger`, `apps/api/src/brain/ledger.ts`, `decision-ledger.integration.test.ts` (8 tests incl. adversarial) | production migration (owner gate); until then production records nothing in it |
 | Reproduction decision rule `brain-reproduction-rule/1` (selects leads with an evidence template that challenge did not refute; skips the rest with reasons; predicts, then is graded) | VERIFIED locally | `engine/reproduction/decide.ts` | local only: no runner in production |
+| Per-engine development baseline 1 (structural, Slither, validators, Foundry templates on stored real-code records) | VERIFIED as development evidence only | `eval/dev/engine-baseline-nssc-1` (rules at `c892717` before the result at `c77db88`); re-scoring check in tests | not held out, tuned, eight items, no adjudication: no reliability claim. Independent measurement is heldout5 (owner decisions O1 to O8) |
+| Engine profiles (declared / measured / development / production kept apart; per engine and class; reliability only under SUFF-1) | BUILT, VERIFIED locally | `apps/api/src/brain/engines.ts`, `engines.test.ts`, truth-loop integration test | every engine-and-class cell reads NOT MEASURED: production holds no adjudicated outcome |
+| Engine routing rule `brain-engine-router/1` (fixed rules R1 to R6; cannot add a stage outside the approval; every skip has a rule and reason; written to the ledger by the autopilot) | BUILT, VERIFIED locally | same files; `decision-ledger.integration.test.ts` | whether its choices beat running everything is NOT MEASURED; in production it selects what already ran (structural, challenge) because no other engine is installed there |
+| Cross-engine comparison (same function flagged by engines of different or the same analysis family) | BUILT, VERIFIED locally | `crossEngine` in `brain/engines.ts` | production has one producer, so it can only report single-engine leads |
 | Learning | none | Brain reports `improvements_measured: 0` | outcome labels, a baseline, a promotion record |
 
 ## Owner gates open
@@ -34,6 +38,13 @@ BUILT / CONNECTED / VERIFIED (tests) / MERGED / DEPLOYED / OPERATIONAL (seen wor
 3. Knowledge Library source audit; Sentinel only after its I4 to I7 prerequisites.
 
 ## Log
+
+- 2026-12-03: owner's master intelligence mandate received (Brain-led engine calibration as a central pillar). First increment:
+  development baseline 1 scored once under rules committed first. Observations (development evidence, not capability): the
+  structural analyzer flagged 7 of 8 documented bugs (tuned); Slither 3 of 8 and none the structural analyzer lacked; both missed
+  The DAO's multi-step path (K3); the Foundry templates abstained on 33 of 36 attempts and reproduced none of the documented bugs;
+  no documented bug has cross-family support. First measured candidate for targeted engine improvement: the template model's
+  coverage (21 of 33 abstentions are `unsupported_by_model`). Engine profiles, router 1 and cross-engine comparison built on it.
 
 - 2026-12-03: PR #64 merged (`7cdeb5a`), full verify PASS (6 checks), image `sha256:138a2b2e…bb2f1d` smoke 41/41, deployed to the API and
   autopilot machines, verified live (both machines on the image, `/health/live` 200, `view-brain.js` hash-identical to the tested build).

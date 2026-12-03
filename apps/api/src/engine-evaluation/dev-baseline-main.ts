@@ -23,13 +23,21 @@ export function buildDevBaseline(root: string): Record<string, unknown> {
     ai_cost_usd: 0, ai_cost_basis: "the run's disclosure: no AI call",
   };
 }
+/** The committed result as a module, so the API can serve it (the image ships no eval/ folder). Generated: never edited by hand. */
+export function renderDevBaselineModule(resultJson: string, keyJson: string): string {
+  return ["// GENERATED from eval/dev/engine-baseline-nssc-1/{result,key}.json by `npm run engine:dev-baseline -- --module`. Do not edit.", 'import type { DevBaseline, KeyItem } from "./dev-baseline.js";', "",
+    `export const DEV_BASELINE: DevBaseline & Record<string, unknown> = ${JSON.stringify(JSON.parse(resultJson), null, 1)};`, "",
+    `export const DEV_BASELINE_KEY: KeyItem[] = ${JSON.stringify((JSON.parse(keyJson) as { items: unknown }).items, null, 1)};`, ""].join("\n");
+}
 function read0(root: string, p: string): string { return createHash("sha256").update(readFileSync(join(root, p), "utf8")).digest("hex"); }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../../..");
   const out = join(root, BASELINE_DIR, "result.json");
-  if (existsSync(out) && !process.argv.includes("--check")) { console.error("result.json exists: this baseline is scored once. A change of rules or key is a new baseline in a new folder."); process.exit(2); }
+  if (existsSync(out) && !process.argv.includes("--check") && !process.argv.includes("--module")) { console.error("result.json exists: this baseline is scored once. A change of rules or key is a new baseline in a new folder."); process.exit(2); }
   const text = `${JSON.stringify(buildDevBaseline(root), null, 1)}\n`;
+  const moduleOut = join(root, "apps/api/src/engine-evaluation/dev-baseline.generated.ts");
+  if (process.argv.includes("--module")) { writeFileSync(moduleOut, renderDevBaselineModule(readFileSync(out, "utf8"), readFileSync(join(root, BASELINE_DIR, "key.json"), "utf8"))); console.log("dev-baseline.generated.ts written from the committed result.json"); process.exit(0); }
   if (process.argv.includes("--check")) { if (readFileSync(out, "utf8") !== text) { console.error("result.json does not match a re-scoring of the stored records"); process.exit(1); } console.log("result.json matches a re-scoring"); }
   else { writeFileSync(out, text); console.log(`engine development baseline written: ${BASELINE_DIR}/result.json`); }
 }

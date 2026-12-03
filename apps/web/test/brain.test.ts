@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { brainBody, fiveAnswers, historyTable, isBrain, loopDiagram, pulses, stageDetail, traceView, type Brain, type BrainStage, type LeadTrace, type StageKey, STAGE_STATUS, decisionsPanel, ledgerRecord } from "../src/view-brain.js";
+import { brainBody, fiveAnswers, historyTable, isBrain, loopDiagram, pulses, stageDetail, traceView, type Brain, type BrainStage, type LeadTrace, type StageKey, STAGE_STATUS, decisionsPanel, ledgerRecord, engineCalibrationPanel, independentChecks } from "../src/view-brain.js";
 import { parseHash } from "../src/router.js";
 import { NAV } from "../src/vocab.js";
 
@@ -177,6 +177,44 @@ describe("Brain", () => {
     const none = ledgerRecord({ ...rec, before: { ...rec.before, prediction: null, prediction_absent_reason: "no calibrated predictor exists" }, after: [] });
     expect(none.textContent).toContain("Prediction: NONE MADE · no calibrated predictor exists"); expect(none.textContent).toContain("No outcome is recorded yet.");
     expect(decisionsPanel({ target: null, engines: [], continuations: [], predictions_recorded: 1, note: "n", ledger: [rec], ledger_installed: true }).querySelectorAll(".bn-ledger")).toHaveLength(1);
+  });
+
+  it("engine calibration shows each engine's declared, production and development records apart, NOT MEASURED where no rate is justified, and the router's skips with reasons", () => {
+    const cellNm = { class: "access-control", declared: true, development: { leads: 14, documented_bugs: 3, flagged: 3, missed: [], exposure: "tuned" }, adjudicated: { confirmed: 2, false_positive: 1, other: 0, n: 3 }, reliability: "NOT MEASURED" as const, reliability_missing: ["n = 3 < 30", "codebase clusters not recorded"] };
+    const cal = { version: "brain-engine-profiles/1",
+      profiles: [{ id: "structural", name: "Structural analyzer", role: "produce", version: "1", analysis_family: "agentsmith-solidity-parser", shares_family_with: ["challenge"], integration: "integrated", status: "s",
+        declared: { classes: ["access-control"], limitations: ["single-function patterns"], cost_note: "seconds of CPU" }, available_here: { available: true, reason: "available" }, measured: [],
+        development: { matched_strict: ["K1"], missed: ["K3"], leads: 35, leads_on_no_key_item: 28 }, production: { steps: [{ status: "succeeded", n: 6 }], median_seconds: 7.6, leads: 40, evaluations: { supports: 0, weakens: 0, abstained: 0 }, adjudicated: 3 },
+        by_class: [cellNm, { class: "reentrancy", declared: true, development: null, adjudicated: { confirmed: 0, false_positive: 0, other: 0, n: 0 }, reliability: "NOT MEASURED" as const, reliability_missing: ["no adjudicated outcome in this class"] }],
+        weaknesses: [{ weakness: "development baseline: missed 1 of 8 documented bugs: K3 (reentrancy)", basis: "development" }] },
+      { id: "foundry", name: "Foundry templates and reproduction", role: "reproduce", version: "1.5.1", analysis_family: "evm-execution", shares_family_with: [], integration: "attended_only", status: "s",
+        declared: { classes: [], limitations: [], cost_note: null }, available_here: { available: false, reason: "not installed here: forge 1.5.1" }, measured: [],
+        development: { attempts: 36, supports: 2, weakens: 1, abstained: 33 }, production: null, by_class: [], weaknesses: [] }],
+      reliability: { cells: 2, measured: 0, adjudicated_outcomes: 3, rule: "a rate is shown only at n >= 30" },
+      router: { version: "brain-engine-router/1", learned: false, note: "A fixed rule set.", unattended_run_here: [{ engine: "structural", step: "analyze_structure", role: "produce", order: 1, selected: true, rule: "R6", reason: "first producer" }, { engine: "slither", step: "slither_scan", role: "produce", order: null, selected: false, rule: "R3", reason: "not available here" }] },
+      cross_engine: { functions_with_leads: 12, by_one_engine: [{ engine: "structural", functions: 12 }], cross_family_agreement: 0, same_family_only_agreement: 0, note: "agreement is not confirmation" } };
+    const el = engineCalibrationPanel(cal); const text = el.textContent!;
+    expect(text).toContain("Conditional reliability: NOT MEASURED · 3 adjudicated outcomes stored across 2 engine-and-class cells");
+    const s = el.querySelector('[data-engine="structural"]')!.textContent!;
+    expect(s).toContain("shares its analysis family with challenge: agreement with them is not independent"); expect(s).toContain("6 succeeded · median 7.6 s · 40 leads");
+    expect(s).toContain("1 documented bugs flagged · 1 missed · 35 leads, 28 of them never adjudicated · precision NOT MEASURED");
+    expect(s).toContain("3 of 3 flagged · tuned"); expect(s).toContain("2 confirmed · 1 false positive"); expect(s).toContain("NOT MEASURED n = 3 < 30; codebase clusters not recorded");
+    expect(s).not.toMatch(/0\.\d\d \(n =/); expect(s).toContain("development · development baseline: missed 1 of 8");
+    const f = el.querySelector('[data-engine="foundry"]')!.textContent!;
+    expect(f).toContain("not available here"); expect(f).toContain("36 attempts: 2 supported, 1 weakened, 33 abstained"); expect(f).toContain("PRODUCTION · stored herenot read"); expect(f).toContain("No weakness is recorded.");
+    expect(text).toContain("brain-engine-router/1 · fixed rules, nothing learned"); expect(text).toContain("slither · skipped (R3): not available here"); expect(text).toContain("structural · selected (R6): first producer");
+    expect(text).toContain("12 functions with leads · flagged by one engine only: structural 12 · flagged by engines of different families: 0");
+    expect(engineCalibrationPanel(undefined).textContent).toContain("not available from this release");
+    // a measured cell shows the rate with its n; nothing else ever shows a number as reliability
+    const measured = engineCalibrationPanel({ ...cal, profiles: [{ ...cal.profiles[0]!, by_class: [{ ...cellNm, reliability: { confirmed_of_adjudicated: 0.8, n: 40 }, reliability_missing: [] }] }] });
+    expect(measured.textContent).toContain("0.80 (n = 40)");
+  });
+  it("the lead trace says which checks are independent of the engine that raised the lead", () => {
+    const el = independentChecks([{ engine: "challenge", covers_class: true, relation: "same-family", available_here: true, note: "same analysis family as the engine that raised the lead: corroboration only" },
+      { engine: "foundry", covers_class: true, relation: "cross-family", available_here: false, note: "independent of the engine that raised the lead" }])!;
+    const li = [...el.querySelectorAll("li")]; expect(li[0]!.className).toBe("no"); expect(li[1]!.className).toBe("ok");
+    expect(li[0]!.textContent).toContain("corroboration only · available here"); expect(li[1]!.textContent).toContain("independent of the engine that raised the lead · not available here");
+    expect(independentChecks(undefined)).toBeNull(); expect(independentChecks([])).toBeNull();
   });
 
   it("history shows verified findings to date by week and refuses to state quality before a person has judged anything; stored is kept apart from learned", () => {

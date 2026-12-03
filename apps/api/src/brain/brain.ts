@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import { z } from "zod";
+import { crossEngine, ENGINE_PROFILE_VERSION, engineProfiles, leadChecks, ROUTER_VERSION, routeEngines } from "./engines.js";
 import { ledgerInstalled, ledgerOfInvestigation, ledgerSummary, recordAdjudicatedOutcome } from "./ledger.js";
 import { ResearchStore, sha256Hex } from "../research-state.js";
 
@@ -257,6 +258,7 @@ export async function brainView(pool: Pool, now = Date.now()): Promise<Record<st
       note: ledgerNow["installed"] ? "Decisions are recorded before each action; see each lead's trace for the record and its outcome." : "Only the autopilot's target decisions are recorded today. Predictions made before an outcome is known are not recorded: the decision ledger is not installed." },
     progress: progress.map((r) => ({ day: r.day, leads: Number(r.leads), challenged: Number(r.challenged), wrong: Number(r.wrong), survived_challenge: Number(r.survived_challenge), reproduced: Number(r.reproduced), confirmed: Number(r.confirmed), lessons: lessonsByDay[r.day] ?? 0 })),
     history,
+    engine_calibration: await engineCalibration(pool),
     links: { sentinel: "#/engines", review: "#/review" },
   };
 }
@@ -321,6 +323,24 @@ export async function adjudicate(pool: Pool, leadId: string, input: Verdict | Ve
 }
 
 /** The engines a run can carry, in the words the hub uses. A key absent from a run's steps was not run on that investigation. */
+/**
+ * What the Brain knows about its engines: one profile each (declared, measured, development, production: never blended), the routing
+ * rule's choice for an unattended run on this machine, and how often producers flagged the same function. No reliability figure is
+ * shown for an engine and class until the sufficiency rule is met; the count of such cells is reported so the gap stays visible.
+ */
+export async function engineCalibration(pool: Pool): Promise<Record<string, unknown>> {
+  const profiles = await engineProfiles(pool);
+  const cells = profiles.flatMap((p) => p.by_class);
+  return {
+    version: ENGINE_PROFILE_VERSION, profiles,
+    reliability: { cells: cells.length, measured: cells.filter((c) => c.reliability !== "NOT MEASURED").length, adjudicated_outcomes: cells.reduce((n, c) => n + c.adjudicated.n, 0),
+      rule: "a rate is shown for an engine and class only at n >= 30 adjudicated outcomes from >= 5 codebases under blind exposure (Sentinel plan SUFF-1); otherwise NOT MEASURED" },
+    router: { version: ROUTER_VERSION, learned: false, unattended_run_here: routeEngines({ solidityProductionSource: true, approvedStages: ["analyze_structure", "challenge_leads"], unattended: true }, profiles),
+      note: "A fixed rule set. It chooses among the stages an approval covers and cannot add one. Whether its choices are better than running everything is NOT MEASURED." },
+    cross_engine: await crossEngine(pool),
+  };
+}
+
 const ENGINE_STEPS: Array<{ key: string; engine: string; why_absent: string }> = [
   { key: "acquire_repository", engine: "Source acquisition", why_absent: "the run has no acquisition step" },
   { key: "acquire_dependencies", engine: "Dependency acquisition", why_absent: "not requested for this run" },
@@ -400,6 +420,8 @@ export async function leadTrace(pool: Pool, id: string): Promise<Record<string, 
       ...withdrawals.map((r) => ({ id: String(r.seq), at: iso(r.created_at), by: r.actor_id, kind: "withdrawal", outcome: "withdrawn", text: clip(r.reason, 600) }))].sort((a, b) => String(a.at).localeCompare(String(b.at))),
     other_reviews: reviews.filter((r) => r.reviewer_kind !== "human").map((r) => ({ id: r.id, at: iso(r.created_at), by: r.reviewer_id, kind: r.review_mode, outcome: r.verdict, text: clip(r.rationale, 600) })),
     decisions: await investigationDecisions(pool, l.workflow_run_id, id),
+    independent_checks: leadChecks({ generatorKind: String(l.generator_kind), generatorId: String(l.generator_id), family: String(l.family) }, await engineProfiles(null)),
+    cross_engine_in_this_investigation: await crossEngine(pool, l.workflow_run_id),
     adjudication_vocabulary: adjudicationVocabulary(full),
     experience: full
       ? { records: experience, linked: experience.length > 0, note: experience.length ? "Stored from the owner's verdict. Nothing reads these records to change behaviour yet: stored experience, not learning." : "No verdict has been given on this lead, so there is no experience record." }
