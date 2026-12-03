@@ -4,7 +4,7 @@ import { join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { verifyToolsImage } from "../../engine/tools/tools-image.js";
 import {
-  allPass, autoLibRemappings, checkCompiler, checkDependencies, checkEnginesCanAnalyse, checkLicence, checkNotACopy, checkNotSeen, candidateCodeIn, S1_ADMIN_RECORDS, SELECTION_VERSION, checkRealCode,
+  allPass, autoLibRemappings, checkCompiler, checkDependencies, checkEnginesCanAnalyse, checkLicence, checkNotACopy, checkNotSeen, s7Remappings, candidateCodeIn, S1_ADMIN_RECORDS, SELECTION_VERSION, checkRealCode,
   codeLines, declaredScope, importGraph, inScopeProduction, licenceOfText, poolHalf, poolOrder, repositoryKey, searchNames, sha256Hex, slitherCompileCheck, spdxIds, type CheckResult, type Remap,
 } from "./selection.js";
 
@@ -53,8 +53,7 @@ describe("S1 amendment S1-1: administrative records that only name a candidate (
   it("the exempt list is closed and exact; the version names the amendment; exposure.json, used.json and eval/ are not on it", () => {
     expect(S1_ADMIN_RECORDS).toEqual(["deploy/tools/tools.lock.json", "docs/proposals/tools-compilers-1.md", "docs/agentsmith-brain-execution-record.md"]);
     expect(S1_ADMIN_RECORDS.some((p) => p.startsWith("eval/"))).toBe(false);
-    expect(SELECTION_VERSION).toBe("dev-pool-selection/2");
-  });
+      });
   it("candidateCodeIn finds a code line of the candidate in a record (whitespace ignored) and ignores pragma, import, comments and short lines", () => {
     expect(candidateCodeIn("needed for acme/vault: pragma solidity 0.8.33; return true;", sol)).toEqual([]);
     expect(candidateCodeIn("```\nfunction sweep(address to)   external onlyOwner {  token.transfer(to, balance); }\n```", sol)).toEqual(["function sweep(address to) external onlyOwner { token.transfer(to, balance); }"]);
@@ -213,4 +212,17 @@ describe("order and selection", () => {
     const all: CheckResult[] = ["S1", "S2", "S3", "S4", "S5", "S6", "S7"].map((id) => ({ id: id as CheckResult["id"], pass: true, reason: "" }));
     expect(allPass(all)).toBe(true); expect(allPass(all.slice(0, 6))).toBe(false); expect(allPass([...all.slice(0, 6), { id: "S7", pass: false, reason: "" }])).toBe(false);
   });
+});
+
+describe("S7 remapping precedence (owner approval 2026-12-03)", () => {
+  const d = (prefix: string, target: string, context: string | null = null) => ({ context, prefix, target, source: "remappings.txt" });
+  const a = (prefix: string, target: string) => ({ context: null, prefix, target, source: "forge automatic (lib/)" });
+  it("keeps every declared remapping, adds an automatic one only for a prefix nobody declared, and strips ./", () => {
+    expect(s7Remappings([d("safe/", "lib/safe/contracts/")], [a("safe/", "lib/safe/src/"), a("solmate/", "lib/solmate/src/")])).toEqual(["safe/=lib/safe/contracts/", "solmate/=lib/solmate/src/"]);
+    expect(s7Remappings([d("x/", "./lib/x/")], [])).toEqual(["x/=lib/x/"]);
+  });
+  it("a context-limited declaration does not hide the automatic remapping for other files", () => {
+    expect(s7Remappings([d("safe/", "lib/safe/contracts/", "src/")], [a("safe/", "lib/safe/src/")])).toEqual(["src/:safe/=lib/safe/contracts/", "safe/=lib/safe/src/"]);
+  });
+  it("the selection version records the change", () => { expect(SELECTION_VERSION).toBe("dev-pool-selection/3"); });
 });

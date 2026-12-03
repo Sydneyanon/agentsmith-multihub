@@ -18,7 +18,22 @@ import { fileSha256, type ToolManifestEntry, type VerifiedTools } from "./tools-
  * the reproducibility record (versions, arguments, input manifest hash, raw output hash, exit code, duration) and the structured
  * detector results; every failure is an explicit code, never an empty "no findings".
  */
-export const SLITHER_ARGS = (dir: string, solc: string, remappings: readonly string[] = []) => [dir, "--solc", solc, "--json", "-", "--disable-color", ...(remappings.length ? ["--solc-remaps", remappings.join(" ")] : [])];
+export const SLITHER_ARGS = (dir: string, solc: string, remappings: readonly string[] = [], solcArgs: readonly string[] = []) => [dir, "--solc", solc, "--json", "-", "--disable-color", ...(remappings.length ? ["--solc-remaps", remappings.join(" ")] : []), ...(solcArgs.length ? ["--solc-args", solcArgs.join(" ")] : [])];
+/**
+ * The project's compiler settings (foundry.toml `[profile.default]`: via_ir, optimizer, optimizer_runs, evm_version), passed to solc
+ * so a file compiles the way its project builds it (a via-IR project fails "Stack too deep" without it). Only fixed flags are produced;
+ * an evm_version outside the known list, or optimizer_runs outside 0..2^32-1, is refused (never passed). The settings apply only to
+ * solc >= 0.8.13 (the first with `--via-ir`); for an older solc nothing is passed and the compilation records that.
+ */
+export type SolcSettings = { via_ir: boolean; optimizer_enabled: boolean; optimizer_runs: number; evm_version: string | null };
+const EVM_VERSIONS = ["homestead", "tangerineWhistle", "spuriousDragon", "byzantium", "constantinople", "petersburg", "istanbul", "berlin", "london", "paris", "shanghai", "cancun", "prague", "osaka"];
+const atLeast = (v: string, min: [number, number, number]) => { const p = v.split(".").map(Number); for (let i = 0; i < 3; i++) { if ((p[i] ?? 0) !== min[i]) return (p[i] ?? 0) > min[i]!; } return true; };
+export function solcSettingArgs(s: SolcSettings, solcVersion: string): { ok: true; args: string[] } | { ok: false; detail: string } {
+  if (!atLeast(solcVersion, [0, 8, 13])) return { ok: true, args: [] };
+  if (s.evm_version !== null && !EVM_VERSIONS.includes(s.evm_version)) return { ok: false, detail: `evm_version ${JSON.stringify(String(s.evm_version).slice(0, 40))} is not a known EVM version` };
+  if (!Number.isInteger(s.optimizer_runs) || s.optimizer_runs < 0 || s.optimizer_runs > 4294967295) return { ok: false, detail: `optimizer_runs ${s.optimizer_runs} is out of range` };
+  return { ok: true, args: [...(s.via_ir ? ["--via-ir"] : []), ...(s.optimizer_enabled ? ["--optimize", "--optimize-runs", String(s.optimizer_runs)] : []), ...(s.evm_version ? ["--evm-version", s.evm_version] : [])] };
+}
 
 /**
  * M3-D: resolve which solc compiles each file, as a pure function so "what Slither receives" is testable without the pinned image. With a
@@ -117,7 +132,9 @@ export async function runSlither(input: { files: ReadonlyArray<{ path: string; c
   image?: VerifiedTools; sandboxLimits?: Partial<SandboxLimits>;
   /** M3-D: compile from a VERIFIED compile profile — one recorded solc for every file (no per-file pragma selection, no fallback) and the
    * profile's recorded remappings (overriding `remappings`). Requires `image`. A solc the image lacks is a clear failure naming the field. */
-  compile?: { profile: CompileProfile } }): Promise<SlitherRun | { ok: false; failure: ToolFailure; durationMs: number; manifest?: ToolManifestEntry[] }> {
+  compile?: { profile: CompileProfile };
+  /** the project's compiler settings (via_ir, optimizer, evm_version), applied to solc >= 0.8.13; absent = solc defaults (as before) */
+  settings?: SolcSettings }): Promise<SlitherRun | { ok: false; failure: ToolFailure; durationMs: number; manifest?: ToolManifestEntry[] }> {
   const started = Date.now();
   const fail = (failure: ToolFailure) => ({ ok: false as const, failure, durationMs: Date.now() - started, ...(input.image ? { manifest: input.image.manifest } : {}) });
   if (!input.files.length) return fail({ code: "input_invalid", detail: "no Solidity files in the snapshot" });
@@ -163,7 +180,13 @@ export async function runSlither(input: { files: ReadonlyArray<{ path: string; c
     const versionOf = (bin: string) => (image ? [...image.solc].find(([, p]) => p === bin)![0] : null);
     for (let qi = 0; qi < queue.length; qi++) {
       const { target, attempt } = queue[qi]!; const solcBin = solcFor.get(target)![attempt]!;
-      const args = SLITHER_ARGS(target, solcBin, remappings); argsUsed.push(args.map((x) => (x === solcBin ? (image ? `<solc ${versionOf(solcBin)}>` : "<solc>") : x)));
+      let solcArgs: string[] = [];
+      if (input.settings) {
+        const sa = solcSettingArgs(input.settings, image ? versionOf(solcBin)! : "0.0.0");
+        if (!sa.ok) return fail({ code: "input_invalid", detail: `compiler settings not passed: ${sa.detail}` });
+        solcArgs = sa.args;
+      }
+      const args = SLITHER_ARGS(target, solcBin, remappings, solcArgs); argsUsed.push(args.map((x) => (x === solcBin ? (image ? `<solc ${versionOf(solcBin)}>` : "<solc>") : x)));
       const perRun = input.timeoutMs ?? 300_000;
       const remaining = input.totalTimeoutMs === undefined ? perRun : input.totalTimeoutMs - (Date.now() - started);
       if (remaining <= 0) return fail({ code: "timeout", detail: `overall limit of ${input.totalTimeoutMs} ms reached before ${target}` });

@@ -24,11 +24,11 @@ import { ProgramIndex } from "../../analysis/solidity/index.js";
 import { buildProtocolModel } from "../../analysis/solidity/protocol-model.js";
 import { importsOf } from "../../analysis/solidity/shared-model.js";
 import { nonProductionReason } from "../../analysis/target-eligibility.js";
-import { runSlither } from "../../engine/tools/slither.js";
+import { runSlither, type SolcSettings } from "../../engine/tools/slither.js";
 import { selectSolc } from "../../engine/tools/solc-select.js";
 import type { VerifiedTools } from "../../engine/tools/tools-image.js";
 
-export const SELECTION_VERSION = "dev-pool-selection/2"; // /2: S1 amendment eval/dev-pool/AMENDMENT-S1-1.md (owner approval 2026-12-03)
+export const SELECTION_VERSION = "dev-pool-selection/3"; // /2: S1 amendment eval/dev-pool/AMENDMENT-S1-1.md (owner approval 2026-12-03); /3: S7 compiles with the project's compiler settings and remapping precedence (owner approval 2026-12-03)
 export type CheckId = "S1" | "S2" | "S3" | "S4" | "S5" | "S6" | "S7";
 export interface CheckResult { id: CheckId; pass: boolean; reason: string }
 
@@ -210,6 +210,16 @@ export function autoLibRemappings(projectPaths: ReadonlyArray<string>): Remap[] 
   return [...libs].sort(([a], [b]) => (a < b ? -1 : 1)).map(([name, src]) => ({ context: null, prefix: `${name}/`, target: `lib/${name}/${src ? "src/" : ""}`, source: "forge automatic (lib/)" }));
 }
 /**
+ * The remappings S7 passes to the compiler, in Foundry's precedence: every declared remapping (remappings.txt, foundry.toml), then an
+ * automatic `lib/` remapping ONLY when no declared one has the same context and prefix. solc applies the LAST of two equal remappings,
+ * so passing both let the automatic one override the declared one (found 2026-12-03: `safe-smart-account/` declared to `contracts/`,
+ * automatic to `src/`); this is the order `resolveImport` (S4) already uses.
+ */
+export function s7Remappings(declared: ReadonlyArray<Remap>, auto: ReadonlyArray<Remap>): string[] {
+  const key = (r: Remap) => `${r.context ?? ""}:${r.prefix}`; const have = new Set(declared.map(key));
+  return [...new Set([...declared, ...auto.filter((r) => !have.has(key(r)))].map((r) => `${r.context ? `${r.context}:` : ""}${r.prefix}=${r.target.replace(/^\.\//, "")}`))];
+}
+/**
  * Resolves one import of `from` (all paths relative to the project root). Declared remappings first (longest prefix, context
  * honoured), then forge's automatic ones, then the path itself from the project root. Returns the resolved path or null.
  */
@@ -293,7 +303,7 @@ export function checkLicence(files: ReadonlyArray<{ path: string; text: string }
 
 // ------------------------------------------------------------------------------------------------------------ S7
 /** Whether Slither compiles the target. Implementations must return ONLY pass/fail and the failure text (no detection, no lead). */
-export type CompileCheck = (input: { inScope: Array<{ path: string; text: string }>; dependencies: Array<{ path: string; text: string }>; remappings: string[] }) => Promise<{ pass: boolean; reason: string }>;
+export type CompileCheck = (input: { inScope: Array<{ path: string; text: string }>; dependencies: Array<{ path: string; text: string }>; remappings: string[]; settings?: SolcSettings }) => Promise<{ pass: boolean; reason: string }>;
 /** The structural analyzer's model of the in-scope files (with their import closure as context): parse problems in in-scope files fail it. */
 export function structuralModelBuilds(inScope: ReadonlyArray<{ path: string; text: string }>, dependencies: ReadonlyArray<{ path: string; text: string }>): { pass: boolean; reason: string } {
   const sources = [...inScope, ...dependencies]; const own = new Set(inScope.map((f) => f.path));
@@ -311,9 +321,9 @@ export function structuralModelBuilds(inScope: ReadonlyArray<{ path: string; tex
  * never read: only `ok`, the failure and `compilations` are looked at, inside this function, and nothing else leaves it.
  */
 export function slitherCompileCheck(image: VerifiedTools, timeoutMs = 300_000): CompileCheck {
-  return async ({ inScope, dependencies, remappings }) => {
+  return async ({ inScope, dependencies, remappings, settings }) => {
     const buf = (fs: Array<{ path: string; text: string }>) => fs.map((f) => ({ path: f.path, content: Buffer.from(f.text, "utf8") }));
-    const r = await runSlither({ files: buf(inScope), dependencyFiles: buf(dependencies), remappings, image, timeoutMs, slitherBin: image.slitherBin, solcBin: "" });
+    const r = await runSlither({ files: buf(inScope), dependencyFiles: buf(dependencies), remappings, image, timeoutMs, slitherBin: image.slitherBin, solcBin: "", ...(settings ? { settings } : {}) });
     if (!r.ok) return { pass: false, reason: `${r.failure.code}: ${r.failure.detail.slice(0, 600)}` };
     const comps = (r.compilations ?? []).filter((c) => inScope.some((f) => f.path === c.path));
     const failed = comps.filter((c) => c.outcome !== "compiled");
@@ -321,11 +331,11 @@ export function slitherCompileCheck(image: VerifiedTools, timeoutMs = 300_000): 
     return { pass: true, reason: `Slither ${r.version} compiled all ${comps.length} in-scope files (solc ${[...new Set(comps.map((c) => c.solc))].sort().join(", ")}, verified image ${image.lockSha256.slice(0, 12)})` };
   };
 }
-export async function checkEnginesCanAnalyse(inScope: Array<{ path: string; text: string }>, dependencies: Array<{ path: string; text: string }>, remappings: string[], compile: CompileCheck | null): Promise<CheckResult> {
+export async function checkEnginesCanAnalyse(inScope: Array<{ path: string; text: string }>, dependencies: Array<{ path: string; text: string }>, remappings: string[], compile: CompileCheck | null, settings?: SolcSettings): Promise<CheckResult> {
   const s = structuralModelBuilds(inScope, dependencies);
   if (!s.pass) return { id: "S7", pass: false, reason: `structural analyzer: ${s.reason}` };
   if (!compile) return { id: "S7", pass: false, reason: "Slither NOT RUN: no verified tools image" };
-  const c = await compile({ inScope, dependencies, remappings });
+  const c = await compile({ inScope, dependencies, remappings, ...(settings ? { settings } : {}) });
   return c.pass ? { id: "S7", pass: true, reason: `structural analyzer: ${s.reason}; Slither: ${c.reason}` } : { id: "S7", pass: false, reason: `Slither: ${c.reason}` };
 }
 

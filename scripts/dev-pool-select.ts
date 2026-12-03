@@ -18,10 +18,11 @@ import { fileURLToPath } from "node:url";
 import { parseFoundryRemappings, parseGitmodulesFull, parseRemappingsTxt, submoduleRepository } from "../apps/api/src/acquisition/dependencies.js";
 import {
   autoLibRemappings, checkCompiler, checkDependencies, checkEnginesCanAnalyse, checkLicence, checkNotACopy, checkNotSeen, checkRealCode, declaredScope, importGraph,
-  inScopeProduction, isSealed, S1_ADMIN_RECORDS, S1_EXCLUDED, candidateCodeIn, poolHalf, poolOrder, repositoryKey, S2_COMPARISON_SET, searchNames, SELECTION_VERSION, sha256Hex, slitherCompileCheck,
+  inScopeProduction, isSealed, s7Remappings, S1_ADMIN_RECORDS, S1_EXCLUDED, candidateCodeIn, poolHalf, poolOrder, repositoryKey, S2_COMPARISON_SET, searchNames, SELECTION_VERSION, sha256Hex, slitherCompileCheck,
   type CheckResult, type ForkInfo, type Remap,
 } from "../apps/api/src/brain/forge/selection.js";
 import { isSafeRemapping } from "../apps/api/src/engine/tools/slither.js";
+import { deriveCompileProfile } from "../apps/api/src/research-compile-profiles.js";
 import { verifyToolsImage } from "../apps/api/src/engine/tools/tools-image.js";
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
@@ -187,8 +188,11 @@ async function main(): Promise<void> {
     if (checks.every((x) => x.pass)) {
       const inScopeRel = inScope.map((f) => ({ path: rel(f.path), text: f.text })); const own = new Set(inScopeRel.map((f) => f.path));
       const deps = g.closure.filter((p) => !own.has(p) && p.endsWith(".sol")).map((p) => ({ path: p, text: readAbs(pre + p) ?? "" }));
-      const remaps = [...declared, ...auto].map((r) => `${r.context ? `${r.context}:` : ""}${r.prefix}=${r.target.replace(/^\.\//, "")}`).filter(isSafeRemapping);
-      const s7 = await checkEnginesCanAnalyse(inScopeRel, deps, [...new Set(remaps)], slitherCompileCheck(image));
+      const remaps = s7Remappings(declared, auto).filter(isSafeRemapping);
+      const prof = deriveCompileProfile({ foundryToml: ft ?? "" });
+      const settings = { via_ir: prof.via_ir, optimizer_enabled: prof.optimizer_enabled, optimizer_runs: prof.optimizer_runs, evm_version: prof.evm_version };
+      facts.compiler_settings = { source: ft ? `${pre}foundry.toml [profile.default]` : "none (solc defaults)", ...settings };
+      const s7 = await checkEnginesCanAnalyse(inScopeRel, deps, remaps, slitherCompileCheck(image), settings);
       checks.push(s7);
     } else checks.push({ id: "S7", pass: false, reason: "not run: an earlier check failed (S7 runs tools only on a candidate that passed S1 to S6)" });
     const pass = checks.every((x) => x.pass);
