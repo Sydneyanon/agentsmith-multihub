@@ -316,6 +316,48 @@ export async function adjudicate(pool: Pool, leadId: string, input: Verdict | Ve
   } catch (e) { await client.query("ROLLBACK").catch(() => undefined); throw e; } finally { client.release(); }
 }
 
+/** The engines a run can carry, in the words the hub uses. A key absent from a run's steps was not run on that investigation. */
+const ENGINE_STEPS: Array<{ key: string; engine: string; why_absent: string }> = [
+  { key: "acquire_repository", engine: "Source acquisition", why_absent: "the run has no acquisition step" },
+  { key: "acquire_dependencies", engine: "Dependency acquisition", why_absent: "not requested for this run" },
+  { key: "analyze_structure", engine: "Structural analysis", why_absent: "not requested for this run" },
+  { key: "slither_scan", engine: "Slither", why_absent: "not requested for this run (Slither is not in the production image)" },
+  { key: "challenge_leads", engine: "Independent challenge", why_absent: "not requested for this run" },
+  { key: "apex_shadow", engine: "APEX (measurement only)", why_absent: "not approved for this target" },
+  { key: "specialist_review", engine: "AI specialists", why_absent: "no specialist review was requested" },
+  { key: "specialist_reproduce", engine: "Reproduction test author", why_absent: "no reproduction round was decided for this run" },
+  { key: "foundry_validate", engine: "Foundry", why_absent: "no reproduction round was decided for this run" },
+  { key: "build_dossier", engine: "Dossier", why_absent: "not requested for this run" },
+];
+
+/**
+ * The decisions recorded for one investigation, oldest first: why the target was taken (the policy's verdict with every rule and the
+ * score it ranked by, or the person's approval), which engines ran and which did not, and any decision to reproduce. Only stored rows;
+ * a decision nobody recorded is not reconstructed.
+ */
+export async function investigationDecisions(pool: Pool, runId: string): Promise<{ target: Row | null; engines: Row[]; continuations: Row[]; predictions_recorded: number; note: string }> {
+  const q = async (sql: string, params: unknown[] = []) => (await pool.query<Row>(sql, params)).rows;
+  let target: Row | null = null;
+  if (await exists(pool, "research_run_approvals")) {
+    const d = (await q(`SELECT d.id, d.kind, d.decision, d.decided_by_kind, d.decided_by, d.decided_at, d.repository, d.commit_binding, d.stages FROM research_run_approvals a JOIN research_target_decisions d ON d.id = a.decision_id WHERE a.workflow_run_id = $1`, [runId]))[0];
+    if (d) {
+      const v = (await exists(pool, "research_policy_verdicts")) ? (await q("SELECT policy_version, verdict, rules, research_score, score_components, commit_sha, evaluated_at FROM research_policy_verdicts WHERE decision_id = $1", [d.id]))[0] : undefined;
+      target = { decision_id: d.id, at: iso(d.decided_at), decided_by: d.decided_by, decided_by_kind: d.decided_by_kind, decision: d.decision, kind: d.kind, repository: d.repository, commit_binding: d.commit_binding, stages_approved: d.stages,
+        policy: v ? { version: v.policy_version, verdict: v.verdict, commit: v.commit_sha, research_score: Number(v.research_score), score_components: v.score_components,
+          rules: (Array.isArray(v.rules) ? v.rules : []).map((r: Row) => ({ rule: String(r.rule ?? r.id ?? ""), pass: r.passed === true, detail: clip(r.detail ?? r.reason ?? "", 300) })) } : null };
+    }
+  }
+  const steps = await q("SELECT step_key, status, started_at, completed_at FROM workflow_steps WHERE workflow_run_id = $1 ORDER BY sequence", [runId]);
+  const by = new Map(steps.map((r) => [String(r.step_key), r]));
+  const engines = ENGINE_STEPS.map((e) => { const r = by.get(e.key); return r
+    ? { engine: e.engine, step: e.key, ran: true, status: r.status, seconds: r.started_at && r.completed_at ? Math.round((Date.parse(r.completed_at) - Date.parse(r.started_at)) / 100) / 10 : null }
+    : { engine: e.engine, step: e.key, ran: false, status: "not_run", reason: e.why_absent }; });
+  const continuations = (await q("SELECT actor, reason, payload, created_at FROM audit_events WHERE entity_type = 'workflow_run' AND entity_id = $1 AND action = 'research_run.continued' ORDER BY created_at", [runId]))
+    .map((r) => ({ at: iso(r.created_at), by: r.actor, what: clip(r.reason, 300), decision_id: r.payload?.decision_id ?? null, leads: Array.isArray(r.payload?.hypothesis_ids) ? r.payload.hypothesis_ids.length : null }));
+  return { target, engines, continuations, predictions_recorded: 0,
+    note: "No prediction, expected cost or list of considered alternatives is recorded before an action yet (the decision ledger is not built). What is here is what was stored: the target decision, the engines that ran or did not, and reproduction decisions." };
+}
+
 /**
  * One lead followed through the loop by its id: the claim and its evidence, every challenge, every reproduction record, every human
  * verdict, and the experience written from it. A stage with nothing recorded for this lead is an empty list, never a guess.
@@ -350,6 +392,7 @@ export async function leadTrace(pool: Pool, id: string): Promise<Record<string, 
       ...reviews.filter((r) => r.reviewer_kind === "human" && !viaVerdict.has(r.id)).map((r) => ({ id: r.id, at: iso(r.created_at), by: r.reviewer_id, kind: r.review_mode, outcome: r.verdict, text: clip(r.rationale, 600) })),
       ...withdrawals.map((r) => ({ id: String(r.seq), at: iso(r.created_at), by: r.actor_id, kind: "withdrawal", outcome: "withdrawn", text: clip(r.reason, 600) }))].sort((a, b) => String(a.at).localeCompare(String(b.at))),
     other_reviews: reviews.filter((r) => r.reviewer_kind !== "human").map((r) => ({ id: r.id, at: iso(r.created_at), by: r.reviewer_id, kind: r.review_mode, outcome: r.verdict, text: clip(r.rationale, 600) })),
+    decisions: await investigationDecisions(pool, l.workflow_run_id),
     adjudication_vocabulary: adjudicationVocabulary(full),
     experience: full
       ? { records: experience, linked: experience.length > 0, note: experience.length ? "Stored from the owner's verdict. Nothing reads these records to change behaviour yet: stored experience, not learning." : "No verdict has been given on this lead, so there is no experience record." }

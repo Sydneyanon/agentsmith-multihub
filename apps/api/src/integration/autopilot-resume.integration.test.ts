@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { FakeSource } from "../acquisition/testing/fake-source.js";
 import { buildGitFixture, type GitFixture } from "../acquisition/testing/git-fixture.js";
 import { runAutopilot, unfinishedPolicyRuns } from "../autopilot/autopilot.js";
+import { investigationDecisions } from "../brain/brain.js";
 import { assertIntegrationConfigured, migratedTestDatabase, skipIntegration, type TestDatabase } from "./harness.js";
 
 vi.setConfig({ testTimeout: 240_000, hookTimeout: 240_000 });
@@ -39,6 +40,12 @@ describe.skipIf(skipIntegration)("autopilot: resumes its own unfinished runs (re
 
   it("a run whose step another process still holds (live lease) is left alone", async () => {
     runId = (await pass({ execute: false })).evaluated[0]!.run_id!;
+    // the Brain reads this run's recorded decision back: the policy as decider, every rule it checked, the score, and the engines not yet run
+    const d = await investigationDecisions(db.pool, runId);
+    expect(d.target).toMatchObject({ decision: "approved", decided_by_kind: "policy", policy: { verdict: "pass" } });
+    expect(d.target!["policy"].rules.length).toBeGreaterThanOrEqual(8); expect(d.target!["policy"].rules.every((r: { rule: string; pass: boolean }) => r.rule.length > 0 && r.pass)).toBe(true);
+    expect(d.target!["policy"].research_score).toBeGreaterThan(0);
+    expect(d.engines.find((e) => e["step"] === "slither_scan")).toMatchObject({ ran: false, status: "not_run" }); expect(d.engines.find((e) => e["step"] === "analyze_structure")).toMatchObject({ ran: true });
     await hold("someone-else", "10 minutes");
     expect(await unfinishedPolicyRuns(db.ownerPool)).toEqual([]);
   });

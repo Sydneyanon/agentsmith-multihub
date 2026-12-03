@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { brainBody, fiveAnswers, historyTable, isBrain, loopDiagram, pulses, stageDetail, traceView, type Brain, type BrainStage, type LeadTrace, type StageKey, STAGE_STATUS } from "../src/view-brain.js";
+import { brainBody, fiveAnswers, historyTable, isBrain, loopDiagram, pulses, stageDetail, traceView, type Brain, type BrainStage, type LeadTrace, type StageKey, STAGE_STATUS, decisionsPanel } from "../src/view-brain.js";
 import { parseHash } from "../src/router.js";
 import { NAV } from "../src/vocab.js";
 
@@ -147,6 +147,19 @@ describe("Brain", () => {
       { verdict: "duplicate", reasoning: "long enough reasoning", duplicate_of_reference: "published report 12" },
       { verdict: "out_of_scope", reasoning: "long enough reasoning", scope_basis: "tests are excluded" }]);
     expect(STAGE_STATUS["storing_only"]).toMatchObject({ label: "Storing, not learning" });
+  });
+
+  it("the decisions panel shows the policy's rules, the engines that ran and did not, and says predictions are not recorded", () => {
+    const el = decisionsPanel({ target: { at: "2026-12-03T06:00:00.000Z", decided_by: "agentsmith-autopilot/2", decided_by_kind: "policy", decision: "approved", repository: "acme/vaults", commit_binding: "exact_commit",
+        policy: { version: "agentsmith-autopilot/2", verdict: "pass", commit: "a".repeat(40), research_score: 61.5, score_components: { priority: 30, reward: 6.5 }, rules: [{ rule: "daily_cap", pass: true, detail: "2 of 5 runs" }, { rule: "not_reserved", pass: true, detail: "" }] } },
+      engines: [{ engine: "Structural analysis", step: "analyze_structure", ran: true, status: "succeeded", seconds: 7.6 }, { engine: "Slither", step: "slither_scan", ran: false, status: "not_run", reason: "not requested for this run" }],
+      continuations: [{ at: null, by: "owner", what: "Reproduction round", decision_id: "0b7f3c1e-2a4d-4c8e-9f10-1234567890ab", leads: 2 }], predictions_recorded: 0, note: "The decision ledger is not built." });
+    expect(el.textContent).toContain("Target approved by agentsmith-autopilot/2 (policy)"); expect(el.textContent).toContain("research score 61.5");
+    expect([...el.querySelectorAll(".bn-rules li")].map((x) => x.textContent)).toEqual(["✓ daily cap · 2 of 5 runs", "✓ not reserved"]);
+    expect([...el.querySelectorAll("tbody tr")].map((r) => [...r.querySelectorAll("td")].map((c) => c.textContent))).toEqual([["Structural analysis", "yes", "succeeded · 7.6 s"], ["Slither", "no", "not requested for this run"]]);
+    expect(el.querySelector("tr.is-skipped")).not.toBeNull(); expect(el.textContent).toContain("Reproduction decided by owner · 2 lead(s) · decision 0b7f3c1e");
+    expect(el.textContent).toContain("PREDICTIONS RECORDED BEFORE ACTING: NOT RECORDED");
+    expect(decisionsPanel({ target: null, engines: [], continuations: [], predictions_recorded: 0, note: "" }).textContent).toContain("No target decision is stored");
   });
 
   it("history shows verified findings to date by week and refuses to state quality before a person has judged anything; stored is kept apart from learned", () => {
