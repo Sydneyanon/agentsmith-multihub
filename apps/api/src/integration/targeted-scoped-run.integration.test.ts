@@ -23,8 +23,9 @@ describe.skipIf(skipIntegration)("targeted, commit-pinned, bounty-scoped promoti
   const owner = () => db.ownerPool ?? db.pool;
   const corpus = join(repoRoot, "eval", "dev", "contracts");
   const sol = readdirSync(corpus).sort();
-  // in-scope sources under src/, the same contracts again under test/ (out of scope), so leads arise on both sides
-  const files = () => [...sol.map((f) => ({ path: `src/${f}`, content: readFileSync(join(corpus, f), "utf8") })), ...sol.slice(0, 3).map((f) => ({ path: `test/${f}`, content: readFileSync(join(corpus, f), "utf8") }))];
+  // in-scope sources under src/, the same contracts again under periphery/ (production code, but out of the bounty's scope), so leads
+  // arise on both sides; a test/ copy is analysed as context and never becomes a lead (target-eligibility.ts)
+  const files = () => [...sol.map((f) => ({ path: `src/${f}`, content: readFileSync(join(corpus, f), "utf8") })), ...sol.slice(0, 3).map((f) => ({ path: `periphery/${f}`, content: readFileSync(join(corpus, f), "utf8") })), ...sol.slice(0, 1).map((f) => ({ path: `test/${f}`, content: readFileSync(join(corpus, f), "utf8") }))];
   const inScope = () => sol.map((f) => `src/${f}`);
   beforeAll(async () => { db = await migratedTestDatabase(); });
   afterAll(async () => { for (const f of fixtures) f.cleanup(); await db?.drop(); });
@@ -78,7 +79,8 @@ describe.skipIf(skipIntegration)("targeted, commit-pinned, bounty-scoped promoti
       expect(e.scope_status).toBe(at.startsWith("src/") ? "in_scope" : "out_of_scope");
     }
     expect(d.bounty_scope).toMatchObject({ programme: key, in_scope_files: sol.length });
-    expect(d.bounty_scope!.out_of_scope_leads).toBeGreaterThan(0); // the test/ copies produce leads that must be labelled out of scope
+    expect(d.bounty_scope!.out_of_scope_leads).toBeGreaterThan(0); // the periphery/ copies produce leads that must be labelled out of scope
+    expect(d.entries.some((e) => e.evidence.some((x) => x.path.startsWith("test/")))).toBe(false); // the test/ copy is never a lead
     expect(d.bounty_scope!.in_scope_leads + d.bounty_scope!.out_of_scope_leads).toBe(d.entries.length);
     const md = renderDossierMarkdown(d);
     expect(md).toContain(`**Bounty scope:** ${key}`);
