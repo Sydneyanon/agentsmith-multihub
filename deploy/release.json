@@ -2,8 +2,8 @@
   "schema": "agentsmith-release/1",
   "note": "The ONE release baseline. Every production machine must run `candidate.image` once approved; scripts/release-check.ts compares production with this file and exits non-zero on any drift. Update this file in the same commit as a new release candidate; set `approved` only when the owner approves it.",
   "candidate": {
-    "commit": "d2d717845841f6ac69639bc5abd072ff3f95b5f7",
-    "image": "registry.fly.io/agentsmith-hub@sha256:7f6b4ce09f3d27bc1a41bf4fe80b052820b7c33217de6612202c7bf9d69fcf09",
+    "commit": "7b0f3915d91df4124514ae3dac65d9c63d39363e",
+    "image": "registry.fly.io/agentsmith-hub@sha256:606f4383a6c2d78d6a97a4a7e9cabd06b35c880f63a03eece8526181f0b2a7da",
     "smoke": "41/41",
     "built_on": "2026-12-03",
     "analyzer": "structural-solidity/2 (specialists 1 + storage-reference writes, execution validators 1)",
@@ -28,16 +28,16 @@
     ]
   },
   "approved": {
-    "commit": "d2d717845841f6ac69639bc5abd072ff3f95b5f7",
-    "image": "registry.fly.io/agentsmith-hub@sha256:7f6b4ce09f3d27bc1a41bf4fe80b052820b7c33217de6612202c7bf9d69fcf09",
+    "commit": "7b0f3915d91df4124514ae3dac65d9c63d39363e",
+    "image": "registry.fly.io/agentsmith-hub@sha256:606f4383a6c2d78d6a97a4a7e9cabd06b35c880f63a03eece8526181f0b2a7da",
     "approved_on": "2026-12-03",
-    "scope": "Brain tab redesign (PR #72): a living brain driven by real records (sparks = records written in the last 24 h, region brightness = record counts, decoration labelled as decoration, replay of stored weeks with as-of-week totals), four plain-English sections with the detailed records behind Show the records. Web only; no API change, no migration. Owner: 'Let's push the new Brain live' (2026-12-03). API and autopilot machines only (autopilot stays stopped); collector and bounty-enrich untouched. Full local verify passed clean (no exceptions)."
+    "scope": "Knowledge Library phase 1 with the development pool and LOOP-3 selection checks (PR #73): GET /v1/brain/library and the Brain tab's 'What it doesn't understand yet'; no migration. Owner: 'Claude can merge the verified Knowledge Library branch and deploy it within existing permissions, but must verify the daily learning cycle is actually working afterwards' (2026-12-03). API and autopilot machines only (autopilot stays stopped); collector and bounty-enrich untouched. Verify: all stages pass; integration rerun after a local Postgres stop (container restart), and KISO-1's restricted-role test fixed in c03317d."
   },
   "previous": {
     "api": {
-      "commit": "263432d063aec33b63632d42945784d297a5003e",
-      "image": "registry.fly.io/agentsmith-hub@sha256:1b37199e8aaf5b2dee7d3ff1d438d96a5c4cb77bf4514620e70b7ee675a9b39f",
-      "note": "The Forge (PR #71), replaced 2026-12-03 by d2d7178"
+      "commit": "d2d717845841f6ac69639bc5abd072ff3f95b5f7",
+      "image": "registry.fly.io/agentsmith-hub@sha256:7f6b4ce09f3d27bc1a41bf4fe80b052820b7c33217de6612202c7bf9d69fcf09",
+      "note": "Brain tab redesign (PR #72), replaced 2026-12-03 by 7b0f391"
     },
     "collector": {
       "commit": "f578e93ff9e6ca8d2fcaa98552f74c8ec0a93775",

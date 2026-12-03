@@ -52,6 +52,26 @@ BUILT / CONNECTED / VERIFIED (tests) / MERGED / DEPLOYED / OPERATIONAL (seen wor
 
 ## Log
 
+- 2026-12-03: PR #73 merged (`7b0f391`): Knowledge Library phase 1 with the development pool and LOOP-3 selection checks. Verify: all
+  stages pass (1,941 unit; integration 665 normal and 665 restricted). The first full run failed only because the container restarted
+  and stopped local Postgres; the rerun found one real test bug (KISO-1 planted its canary table as the restricted role), fixed in
+  `c03317d`. Image `sha256:606f4383…f0b2a7da` smoke 41/41, deployed to the API (started) and autopilot (stopped) machines; collector
+  and bounty-enrich untouched; `/health/live` 200, `/v1/brain`, `/v1/brain/forge` and `/v1/brain/library` 401 unauthenticated.
+  Daily cycle verified by firing the scheduled task twice: it runs on main, builds and verifies the tools image from the lock, runs
+  Slither and the structural engine on all 1,072 entries, is deterministic (same records hash on repeated runs, `0612c4c270f8`), marks
+  no proposal ready, and correctly refuses to keep study records produced without Slither. NOT working yet: it cannot push its state
+  branch (403: the scheduled task's sessions have no repository attached and no add_repo tool). Owner action: attach the repository
+  with push access to the scheduled task.
+- 2026-12-03: compilers (`docs/proposals/tools-compilers-1.md`, owner approval): solc 0.8.33 and 0.4.11 pinned on
+  `feat/tools-compilers-1`; local image rebuilt and verified; the old image kept aside. 0.8.33 unblocks tare's S5; 0.4.11 does not
+  compile `WalletLibrary.sol`; library study byte-identical. Agave stays excluded (owner).
+- 2026-12-03: development pool amendment S1-1 (owner approval, `eval/dev-pool/AMENDMENT-S1-1.md`, pinned): a closed list of three
+  administrative records may name a candidate if they carry none of its code. Examination 3 of `sherlock-audit/2026-07-tare`
+  (selection /2): S1 to S6 pass, **S7 fails** (5 of 32 in-scope files do not compile under the Slither runner: the project builds
+  with `via_ir = true`, which the runner does not pass; root-relative `lib/` imports are not on its compile path). Not selected; LOOP-3
+  not started. A first rerun failed S1 because a new unit test named the candidate; the test was changed, not the rule.
+- 2026-12-03: Code4rena terms: NOT verified (code4rena.com is outside the environment's network; findings and contest repositories
+  sampled carry no licence). Import stays on hold.
 - 2026-12-03: PR #70 merged (`aee07de`). Verify on `0ea59b8` 6 of 6 with one listed type-check exception (the frozen runner,
   checked under `tsconfig.frozen-runners.json` without `noUncheckedIndexedAccess`). GitHub CI shows three failures that end two
   seconds after starting with no output, the same as on `953179b` (Actions does not run on this account); they were read after the
