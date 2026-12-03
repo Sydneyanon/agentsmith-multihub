@@ -1,6 +1,6 @@
 # Proposal: the Brain improves all five engines, and requests new ones when the evidence justifies it
 
-**Status: REVISION 5 (2026-12-03). Approved for development by the owner once the capability distinction (§3.4) was recorded. Nothing is built yet.** Revision 1 (`55f2ae7`) was
+**Status: REVISION 5 (2026-12-03), approved for development; stage 1 is built. Revision 6 (§0.1) is a DRAFT amendment for the owner's review: it moves the evidence thresholds from investigation to claims and adds evidence-strength labels. Stage 2 is not started.** Revision 1 (`55f2ae7`) was
 reviewed by the owner, who supported the design and asked for the changes below. The owner's decisions are recorded in §0.
 
 ## 0. Owner's decisions (2026-12-03) and what this revision changed
@@ -66,6 +66,133 @@ changes no evidence rule, no frozen baseline, no preregistration, no sealed or h
 SUSPECTED: an explanation nobody has tested. BUILT / CONNECTED / VALIDATED / DEMONSTRATED are kept separate.
 
 ---
+
+## 0.1 Revision 6 (DRAFT for the owner's review): investigate freely, claim strictly
+
+**Status of this section: a draft amendment. Nothing in it is built or approved. Revision 5 stays approved and in force until the owner
+decides on this one. Stage 2 is not started.**
+
+### Why (the owner, 2026-12-03)
+
+Stage 1's first report said *"No action: no kind of bug has enough evidence to justify building an improvement"* because no class has 3
+real before-and-after pairs. The owner's objection: that threshold should decide whether an improvement **may be declared successful or
+promoted**, not whether the Brain **may investigate a weakness and propose a test**. The engines already have measured misses, false
+leads and abstentions. The Brain should use them now, and label every proposal by the strength of its evidence.
+
+Revision 5 already put most thresholds on claims (§2.1, §6). What it got wrong is that three of them also blocked work: the
+"at least 2 independent groups before a request" rule (§0, row "group thresholds"), the W5 minimum as the only way into the ladder,
+and the Library's `min_real_pairs = 3` deciding the report's outcome.
+
+### R6-1. Gates move from investigation to claims
+
+| step | what it needs under revision 6 | before (revision 5) |
+|---|---|---|
+| open an investigation of a weakness | one recorded miss, false lead or abstention, or one stated limit in a committed record (strength S0 or above) | W5 to W8 thresholds |
+| run a diagnostic (cheap, no engine change) | an open investigation | same, after a threshold |
+| write a proposal with vulnerable, safe and regression tests | strength S1 or above (an S0 item first gets a diagnostic to measure it) | at least 2 independent groups |
+| build (one heavy build at a time, unchanged) | a written proposal; the queue is ordered by strength, then by cost | a ready request |
+| keep the change as a **qualified candidate** | passes its tests, loses no existing detection, adds no false alarm on its safe set (R6-4) | unchanged |
+| say "graded on unseen material" | at least 2 independent groups held back from the builder (§7.1) | unchanged |
+| declare success, state a rate, or promote | strength S3, every existing gate in §6 and the owner's approval | unchanged |
+
+The W5 to W9 thresholds stay exactly as accepted; they now set the **strength label** and the **order of the queue**, not permission
+to look. `promotionValid` is unchanged. Nothing here lets a dev-only result be called a success.
+
+### R6-2. Evidence strength labels (on every weakness, proposal and result)
+
+They sit beside the three evidence-kind labels of §6.2 (practice / labelled development / real), which say *what* the evidence is;
+these say *how much* there is.
+
+| label | meaning | what it may support |
+|---|---|---|
+| **S0 stated** | a limit written in a committed document, with no measured item behind it in our records | an investigation and a diagnostic to measure it; no build |
+| **S1 anecdote** | 1 or 2 measured items, or items from a single group | a proposal and a build, labelled "anecdotal"; never a rate |
+| **S2 pattern** | at least the W5 / W6 / W7 / W9 minimum, measured, on practice or labelled development material | a proposal, a build, and "qualified candidate" if R6-4 holds |
+| **S3 real** | the same, with at least `min_real_pairs` (3) real pairs in the class | everything in S2, plus, with §6 and the owner, a success claim or promotion |
+
+A label is computed from the records by a fixed rule, never chosen, and is printed in the report next to every item.
+
+### R6-3. The eight steps, per weakness (the owner's list, mapped to the design)
+
+1. **Identify the miss.** W5 to W9 plus every S0 stated limit; each item cited by record path and sha256.
+2. **Compare misses with detections.** G1 (§3.3) over the same class and engine: which properties the misses share and the detections lack.
+3. **Find a common technical reason.** G3 (engine output, abstention codes, raw detector names) plus one diagnostic if the records
+   cannot answer. If no reason is found, the item stays `unexplained` and the investigation stays open; nothing is built.
+4. **Propose a change.** One catalogue entry (§3.1). Allowed outcomes include **no engine change**: re-route the class to an engine
+   that already catches it, correct a label, or record the item as out of the engine's scope. An engine is never changed only because
+   it missed something.
+5. **Define the tests**, fixed in the request before any build: the cited misses (vulnerable), their fixed sides or written safe twins
+   (labelled practice), and the **regression set**: every item the engine detects today, in every class.
+6. **Claude builds it.**
+7. **Independent test.** On held-back groups when there are at least 2 (§7.1); otherwise the result is labelled "development only,
+   not graded on unseen material", and it says so in the report.
+8. **Keep only if** R6-4 holds. A failure is recorded and kept.
+
+### R6-4. The keep rule
+
+A candidate is kept as a qualified candidate only if, on the same run: it locates the vulnerable items it targets (at least the request's
+`k`); it **loses no detection in the regression set**; it raises **no new alert on the safe set**; and it changes no frozen file. Any
+one failure rejects it. Being kept is not promotion.
+
+### R6-5. What the daily report says instead of "No action"
+
+The outcome sentence is built from the investigation queue and the claim gate separately, for example:
+
+> 8 weaknesses under investigation (2 S0, 2 S1, 4 S2). 1 diagnostic ran. Next build: P-STR-REENT (S2). 0 improvements can be called
+> successful: that needs at least 3 real pairs in their class, and the Library has 0.
+
+"No action" is used only when there is truly nothing open. This is a change to `scripts/brain-cycle/report.ts` (`outcomeOf`) and its
+golden files; it would be the first item of stage 2 (open question R6-Q2).
+
+### R6-6. First evidence-labelled agenda, from records that exist today
+
+Every number below was read from committed records on 2026-12-03 (`library/records/map.json` and `study.json`, development entries
+only; `docs/architecture/engine-capability-audit-2026-12.md`). No sealed material was read. Group counts (§7.1) are not computed yet,
+so strengths marked S2 are **provisional** until the stage-3 code computes them. The "likely reason" column is a hypothesis for step 3,
+not a finding.
+
+**Checking the owner's list against the records:**
+
+| owner's statement | what the records show | verdict |
+|---|---|---|
+| Structural missed documented vulnerabilities, including multi-step reentrancy | Structural missed **7 of 33** vulnerable reentrancy items. All 7 are real-world SmartBugs contracts (`sb-reentrancy-0x…`). The teaching examples **cross-function, DAO and modifier reentrancy were detected**. Separately, a stated limit: typed cross-contract calls are not followed (the DAO miss in `local-real-run-1`). No record measures "multi-step" reentrancy | misses **verified**; "multi-step" **not shown by the records** (the misses need step 3 first) |
+| Slither missed access-control and initializer problems | access control: **12 of 20 missed**; Structural caught 10 of those 12. Initializer: 0 of 1, and that 1 is our own practice pair | access control **verified (S2)**; initializer **S1, practice only** |
+| APEX struggled with inherited code and diamond facets, and produced false leads | 7 deployment abstentions on inherited OpenZeppelin `_disableInitializers` / `_grantRole`; 5 of 13 USX abstentions on diamond storage; no selector table; 2 false leads on `Overflow.add`; 1 and 7 false positives on two self-authored sets; every abstention classified `other` | **verified** |
+| Weirdness is noisy but found additional documented bugs | 81 of 101 questions off target on H2 (an upper bound); it added 2 documented-vulnerable functions that Structural and Slither both missed (131 to 133) | **verified** |
+| Foundry templates frequently abstained | 33 of 36 dev-baseline attempts abstained: 21 `unsupported_by_model`, 8 `input_invalid`, 4 `old_solidity` | **verified** |
+
+**The agenda.** Rank order is the rule in R6-1: strength, then cost; diagnostics run first and do not wait for the build slot.
+
+| id | engine, weakness | strength | likely reason (to test in step 3) | first step (diagnostic, no engine change) | proposed change if the reason holds | tests |
+|---|---|---|---|---|---|---|
+| P-STR-REENT | Structural, reentrancy, 7 of 33 missed | S2 provisional | the 7 are real-world contracts; the detected ones are mostly short teaching files. Candidate properties: pre-0.5 call forms, the call inside a helper or loop, the state write in another function | G1 contrast of the 7 misses against the 26 detections over a fixed feature list | one detector extension (catalogue A5), or "out of scope" if the 7 share no property | vulnerable: the 7; safe: written twins (practice); regression: every current Structural detection |
+| P-STR-TYPED | Structural, typed cross-contract calls not followed | S0 | stated in the audit; not measured in the Library | count Library and dev items with a typed external call before a state write | call-path extension (A5) only after it is measured as S1 or more | as above |
+| P-SLI-AC | Slither, access control, 12 of 20 missed | S2 provisional | the misses are wrong constructor names, unprotected setters and arithmetic-driven ownership bugs; our Slither map has no detector for an ordinary unprotected setter (`protected-vars` needs annotations) | dump Slither's raw detector names on the 20 items (offline, dev only) | **no change to Slither** (a pinned third-party tool): route access control to Structural, which caught 10 of the 12, and map any raw detector that fired but is unmapped (A7) | regression: every current Slither detection; check the routing loses no access-control detection |
+| P-SLI-MAP | Slither, unmapped detectors (`timestamp`, `calls-loop` and others) | S0 | records store only mapped classes, so we cannot see whether they fired; time manipulation 0 of 5, denial of service 0 of 5 | the same raw dump on those 10 items | a mapping entry in `capabilities.ts` (A7), then a noise check on the safe set, because `timestamp` is known to be noisy | vulnerable: the 10; safe: their twins; regression: all current Slither detections |
+| P-SLI-INIT | Slither, initializer, 0 of 1 | S1, practice only | one practice pair | none beyond the raw dump above | none until a real or labelled item exists | — |
+| P-WRD-SCOPE | Weirdness, noise from tests and scripts | S1 | no scope or code-role filter: 4 of 5 USX questions were Foundry `test_*` functions | count, on H2 and USX records, how many questions sit in test or script code | a code-role filter before questions are asked (A7) | **must keep** the 2 documented additions (`Wallet.refund`, `Overflow.add`); safe: questions on test code |
+| P-WRD-INHERIT | Weirdness, inherited guards invisible | S1 | only functions declared in the component are compared (`rules.ts:169`), giving a false W1 on an OpenZeppelin-guarded `initialize` | count W1 questions whose function inherits a guard | resolve inherited modifiers before W1 (A3) | regression: every on-target question today |
+| P-APX-CAUSE | APEX, every abstention classified `other` | S2 | `classifyUnsupported` has no codes for inherited initializers or diamond storage (`apex/engine/fidelity.ts:43–56`) | none needed: the cause is in the code | new abstention codes only (no detection change), so reach weaknesses become measurable | the recorded abstentions keep their count; each gets a specific code |
+| P-APX-REACH | APEX, inherited code and diamond storage | S2 | no inherited-initializer deployment; no selector table | waits for P-APX-CAUSE | reach extension (A2), **measurement only until stage 6** | regression: current APEX leads; the 2 `Overflow.add` false leads must not grow |
+| P-FDY-MODEL | Foundry, 21 `unsupported_by_model` | S2 | to find: which template needs which missing fact | group the 21 by template and missing fact (offline, existing records) | one template or model extension for the largest group (A6), **offline sandbox only until stage 6** | regression: the 2 supported and 1 weakened stay the same |
+| P-STR-ARITH | Structural, arithmetic 0 of 16 | S2 provisional | not a class Structural claims, so a new detector, not a calibration (W9 path, §4) | none | as in §3.2's illustration; **honest note:** the 16 are old pre-0.8 contracts, where overflow is unchecked; on modern code the value is smaller | — |
+
+**Recommended order.** Diagnostics first, all cheap and offline: the Slither raw dump (P-SLI-AC and P-SLI-MAP together), the G1
+contrast for P-STR-REENT, the Weirdness counts and the Foundry grouping. First build, if its contrast finds a common property:
+**P-STR-REENT**, the strongest miss in a class the engine claims. If it does not, **P-APX-CAUSE**, which is small and changes no
+detection. The cycle's own ranking code decides this at stage 3; this table is an illustration under the rules.
+
+### R6-7. What does not change
+
+Sealed material, frozen baselines and preregistrations; the promotion gate; one heavy build at a time; G2 deferred; Foundry and APEX
+measurement-only until stage 6; no production, migrations, promotion, LOOP-3, spending or budget change.
+
+### R6 open questions for the owner
+
+- **R6-Q1.** Approve the strength labels S0 to S3 as defined, or rename them?
+- **R6-Q2.** Change the report's outcome sentence (R6-5) as the first item of stage 2, rather than as a separate stage 1b?
+- **R6-Q3.** Allow "no engine change, re-route the class" as a proposal outcome (P-SLI-AC is the first case)?
+- **R6-Q4.** Approve the diagnostics in the recommended order to run when stage 2 begins (all offline, development entries only)?
 
 ## 1. The five engines today (audit of `feat/tools-compilers-1` @ `1b1296a`)
 
