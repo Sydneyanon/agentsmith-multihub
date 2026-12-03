@@ -1,4 +1,8 @@
+import { readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { BASELINE_DIR, buildDevBaseline } from "./dev-baseline-main.js";
 import { scoreDevBaseline, type InvestigationIn, type KeyItem } from "./dev-baseline.js";
 
 const key: KeyItem[] = [
@@ -51,5 +55,15 @@ describe("per-engine development baseline scorer", () => {
   it("a tie between producers names no stronger one", () => {
     const t = scoreDevBaseline(key.slice(0, 1), investigations.slice(0, 1), hypotheses.slice(0, 2), []);
     expect(t.union.stronger_single).toEqual({ producer: null, matched_strict: 1 });
+  });
+});
+
+describe("the committed baseline result", () => {
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../../..");
+  it("is exactly what re-scoring the stored records gives, and names the files it was scored from", () => {
+    const stored = readFileSync(join(root, BASELINE_DIR, "result.json"), "utf8");
+    expect(`${JSON.stringify(buildDevBaseline(root), null, 1)}\n`).toBe(stored);
+    const r = JSON.parse(stored); expect(r.key_items).toBe(8); expect(r.inputs).toHaveLength(4); expect(r.label).toContain("DEVELOPMENT EVIDENCE");
+    expect(r.producers.structural.precision).toBe("NOT MEASURED"); expect(r.producers.slither.precision).toBe("NOT MEASURED");
   });
 });
