@@ -6,6 +6,7 @@ import { crossEngine, ENGINE_PROFILE_VERSION, engineProfiles, leadChecks, ROUTER
 import { ledgerInstalled, ledgerOfInvestigation, ledgerSummary, recordAdjudicatedOutcome } from "./ledger.js";
 import { ResearchStore, sha256Hex } from "../research-state.js";
 import { forgeView } from "./forge/forge.js";
+import { libraryView } from "../library/view.js";
 
 /**
  * The Brain tab's data (operator token): the truth loop as the records show it. Reading only, except the owner's own verdict on a lead.
@@ -435,6 +436,7 @@ export async function leadTrace(pool: Pool, id: string): Promise<Record<string, 
 export function registerBrainRoutes(app: FastifyInstance, pool: Pool | undefined): void {
   // The Forge: lessons, loops, weaknesses, proposals, candidates and their qualification, all derived from committed records. Read-only.
   app.get("/v1/brain/forge", async (_request, reply) => { reply.header("cache-control", "no-store"); return forgeView(); });
+  app.get("/v1/brain/library", async (_request, reply) => { reply.header("cache-control", "no-store"); return libraryView(); });
   app.get("/v1/brain", async (_request, reply) => {
     reply.header("cache-control", "no-store");
     if (!pool) return reply.code(503).send({ error: "database_not_configured" });

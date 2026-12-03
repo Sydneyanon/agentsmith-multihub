@@ -22,7 +22,7 @@ describe("Brain tab: the Forge panel", () => {
     const b = JSON.parse(readFileSync(join(import.meta.dirname, "fixtures/brain.json"), "utf8")) as Brain;
     HTMLCanvasElement.prototype.getContext = (() => null) as never; // jsdom has no canvas
     const better = brainBody(b, null, { engines: null, autopilot: null, forge: f }).querySelector("#bn-better")!;
-    expect(better.querySelector(".bn-better")!.textContent).toContain("11 lessons learned from its own mistakes");
+    expect(better.querySelector(".bn-better")!.textContent).toContain("12 lessons learned from its own mistakes");
     expect(better.querySelector(".bn-gate")!.textContent).toBe("Nothing promoted yet: the owner, an independent reviewer and a blind test must all agree first.");
     expect(better.querySelector("details .bn-forge")!.textContent).toContain("Promotion: not granted");
   });

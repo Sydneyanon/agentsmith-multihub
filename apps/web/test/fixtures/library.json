@@ -1,0 +1,2245 @@
+{
+ "version": "agentsmith-library-view/1",
+ "rule": "Levels are derived from study records by fixed thresholds; nothing above 'understood on real code' exists without a blind result. The library proposes; it never builds, merges or promotes by itself.",
+ "summary": {
+  "entries": 1072,
+  "by_source_and_tier": {
+   "smartbugs-curated T3": 143,
+   "defihacklabs T3": 919,
+   "synthetic S+S": 10
+  },
+  "by_partition": {
+   "library": 1062,
+   "synthetic": 10
+  },
+  "by_pair": {
+   "smartbugs-curated no-pair": 143,
+   "defihacklabs no-pair": 918,
+   "defihacklabs withheld": 1,
+   "synthetic pair": 10
+  },
+  "real_pairs": 0,
+  "synthetic_pairs": 10,
+  "withheld_pairs": [
+   {
+    "entry": "dfhl-20220315-agave-finance",
+    "note": "withheld: agave-dao/protocol-v2 is in the blind-reserved half (sha256 starts f; eval/dev-pool/POOL.md §1). The pair (parent = vulnerable, commit = fixed) is NOT imported; owner decision needed. Disclosure: before the half was checked, the repository was cloned without blobs and the commit's message and file list were read; the clone was then deleted."
+   }
+  ],
+  "vulnerable_code_present": {
+   "smartbugs-curated present": 143,
+   "defihacklabs absent": 919,
+   "synthetic present": 10
+  },
+  "study": {
+   "structural": "solidity-structural-specialists@1 (computeStructuralAnalysis)",
+   "slither": "slither@0.11.3",
+   "versions_studied": 163,
+   "slither_ran": 155,
+   "slither_abstained": 8
+  },
+  "sources": [
+   {
+    "id": "smartbugs-curated",
+    "repository": "smartbugs/smartbugs-curated",
+    "commit": "230e649123477eff332742a59a1c7cc6dc286cab",
+    "licence": "Apache-2.0"
+   },
+   {
+    "id": "defihacklabs",
+    "repository": "sunweb3sec/defihacklabs",
+    "commit": "2e8e2b333c9a4b1662a40f76ff3173a7df0aca41",
+    "licence": "Apache-2.0 (with an educational-purposes disclaimer)"
+   }
+  ],
+  "verified_source_fetch": "refused by this session's network proxy (CONNECT 403) for both hosts; recorded and not routed around. No block-explorer API (keys) and no RPC were used. DeFiHackLabs incidents therefore have no vulnerable source unless the PoC itself pins a GitHub source.",
+  "store_manifest_root": "475436f61a0ba1e2444cf5754e7c67d6f05e82886588361e65fd311bd2bc8b95",
+  "rules": {
+   "classes": "library-classes/2026-12-03",
+   "understanding": "understanding-rules/2026-12-03",
+   "proposals": "library-proposals/2026-12-03",
+   "thresholds": {
+    "min_real_pairs": 3,
+    "needs_research_below": 0.5,
+    "understood_at_least": 0.8
+   }
+  }
+ },
+ "map": [
+  {
+   "class": "reentrancy",
+   "level": "insufficient evidence",
+   "why": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (2 synthetic pairs do not count toward it).",
+   "engines_claiming": [
+    "structural",
+    "slither"
+   ],
+   "evidence": {
+    "real_pairs": 0,
+    "synthetic_pairs": 2,
+    "caught": 2,
+    "false_alarms": 0,
+    "dev_pool_support": []
+   },
+   "engines": {
+    "structural": {
+     "detected": 26,
+     "missed": 7,
+     "quiet": 2,
+     "false_alarm": 0,
+     "not_run": 0
+    },
+    "slither": {
+     "detected": 30,
+     "missed": 0,
+     "quiet": 2,
+     "false_alarm": 0,
+     "not_run": 3
+    }
+   },
+   "supplementary": {
+    "entries": 31,
+    "studied": 31,
+    "by_tier": {
+     "T3": 31
+    }
+   },
+   "not_studied": 60,
+   "lesson": "LL-reentrancy",
+   "entries": [
+    "dfhl-20181007-spankchain",
+    "dfhl-20200418-uniswapv1",
+    "dfhl-20200419-lendfme",
+    "dfhl-20210508-value-defi",
+    "dfhl-20210509-raricapital",
+    "dfhl-20210527-burgerswap",
+    "dfhl-20210817-xsurge",
+    "dfhl-20210830-cream-finance",
+    "dfhl-20211218-grim-finance",
+    "dfhl-20211221-visor-finance",
+    "dfhl-20220305-bacon-protocol",
+    "dfhl-20220313-hundred-finance",
+    "dfhl-20220313-paraluni",
+    "dfhl-20220315-agave-finance",
+    "dfhl-20220327-revest-finance",
+    "dfhl-20220430-rari-capital-fei-protocol",
+    "dfhl-20220710-omni-nft",
+    "dfhl-20221001-thunder-brawl",
+    "dfhl-20221024-market",
+    "dfhl-20221026-n00d-token",
+    "dfhl-20221110-dfxfinance",
+    "dfhl-20221223-defrost",
+    "dfhl-20221229-jay",
+    "dfhl-20230116-midascapital",
+    "dfhl-20230203-orion-protocol",
+    "dfhl-20230210-dforce",
+    "dfhl-20230405-sentiment",
+    "dfhl-20230411-paribus",
+    "dfhl-20230612-sturdy-finance",
+    "dfhl-20230710-arcadiafi",
+    "dfhl-20230711-libertify",
+    "dfhl-20230721-conic-finance",
+    "dfhl-20230730-curve",
+    "dfhl-20230809-earningfram",
+    "dfhl-20230916-uniclynft",
+    "dfhl-20230926-xsdwethpool",
+    "dfhl-20231007-starsarena",
+    "dfhl-20231130-carolprotocol",
+    "dfhl-20231216-gooddollar",
+    "dfhl-20231216-nfttrader"
+   ],
+   "entries_total": 93
+  },
+  {
+   "class": "access-control",
+   "level": "insufficient evidence",
+   "why": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (3 synthetic pairs do not count toward it).",
+   "engines_claiming": [
+    "structural",
+    "slither"
+   ],
+   "evidence": {
+    "real_pairs": 0,
+    "synthetic_pairs": 3,
+    "caught": 3,
+    "false_alarms": 0,
+    "dev_pool_support": []
+   },
+   "engines": {
+    "structural": {
+     "detected": 18,
+     "missed": 3,
+     "quiet": 3,
+     "false_alarm": 0,
+     "not_run": 0
+    },
+    "slither": {
+     "detected": 8,
+     "missed": 12,
+     "quiet": 3,
+     "false_alarm": 0,
+     "not_run": 1
+    }
+   },
+   "supplementary": {
+    "entries": 18,
+    "studied": 18,
+    "by_tier": {
+     "T3": 18
+    }
+   },
+   "not_studied": 105,
+   "lesson": "LL-access-control",
+   "entries": [
+    "dfhl-20170719-parity-multisig",
+    "dfhl-20200618-bancor-protocol",
+    "dfhl-20210607-88mph-nft",
+    "dfhl-20220208-sandbox-land",
+    "dfhl-20220801-reaper-farm",
+    "dfhl-20220902-shadowfi",
+    "dfhl-20220908-ragnarok-online-invasion",
+    "dfhl-20220913-mevbot-private-tx",
+    "dfhl-20221001-babyswap",
+    "dfhl-20221009-xave-finance",
+    "dfhl-20221011-templedao",
+    "dfhl-20221017-uerii-token",
+    "dfhl-20221018-hpay",
+    "dfhl-20221025-ulme",
+    "dfhl-20221122-aur",
+    "dfhl-20221129-mbc-zzsh",
+    "dfhl-20221214-fpr",
+    "dfhl-20230227-launchzone",
+    "dfhl-20230227-swapx",
+    "dfhl-20230307-phoenix",
+    "dfhl-20230328-safemoon-hack",
+    "dfhl-20230506-melo",
+    "dfhl-20230514-landnft",
+    "dfhl-20230524-local-trade-lct",
+    "dfhl-20230615-depusdt-levusdc",
+    "dfhl-20230708-civfund",
+    "dfhl-20230708-civnft",
+    "dfhl-20230715-usdtstakingcontract28",
+    "dfhl-20230801-leetswap",
+    "dfhl-20230921-cexiswap",
+    "dfhl-20231102-brand",
+    "dfhl-20231107-mevbot",
+    "dfhl-20231112-mevbot-0x8c2d",
+    "dfhl-20231112-mevbot-0xa247",
+    "dfhl-20240110-freedom",
+    "dfhl-20240110-lqdx",
+    "dfhl-20240115-shell-mev-0xa898",
+    "dfhl-20240122-dao-soulmate",
+    "dfhl-20240210-filx-dn404",
+    "dfhl-20240320-paraswap"
+   ],
+   "entries_total": 126
+  },
+  {
+   "class": "initializer",
+   "level": "insufficient evidence",
+   "why": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (1 synthetic pairs do not count toward it).",
+   "engines_claiming": [
+    "structural"
+   ],
+   "evidence": {
+    "real_pairs": 0,
+    "synthetic_pairs": 1,
+    "caught": 1,
+    "false_alarms": 0,
+    "dev_pool_support": []
+   },
+   "engines": {
+    "structural": {
+     "detected": 1,
+     "missed": 0,
+     "quiet": 1,
+     "false_alarm": 0,
+     "not_run": 0
+    },
+    "slither": {
+     "detected": 0,
+     "missed": 1,
+     "quiet": 1,
+     "false_alarm": 0,
+     "not_run": 0
+    }
+   },
+   "supplementary": {
+    "entries": 0,
+    "studied": 0,
+    "by_tier": {}
+   },
+   "not_studied": 3,
+   "lesson": "LL-initializer",
+   "entries": [
+    "dfhl-20240430-pikefinance",
+    "dfhl-20260510-renegade",
+    "dfhl-20260916-startale",
+    "syn-initializer-reinit"
+   ],
+   "entries_total": 4
+  },
+  {
+   "class": "unchecked-call",
+   "level": "insufficient evidence",
+   "why": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (2 synthetic pairs do not count toward it).",
+   "engines_claiming": [
+    "structural",
+    "slither"
+   ],
+   "evidence": {
+    "real_pairs": 0,
+    "synthetic_pairs": 2,
+    "caught": 2,
+    "false_alarms": 0,
+    "dev_pool_support": []
+   },
+   "engines": {
+    "structural": {
+     "detected": 54,
+     "missed": 0,
+     "quiet": 2,
+     "false_alarm": 0,
+     "not_run": 0
+    },
+    "slither": {
+     "detected": 52,
+     "missed": 0,
+     "quiet": 2,
+     "false_alarm": 0,
+     "not_run": 2
+    }
+   },
+   "supplementary": {
+    "entries": 52,
+    "studied": 52,
+    "by_tier": {
+     "T3": 52
+    }
+   },
+   "not_studied": 0,
+   "lesson": "LL-unchecked-call",
+   "entries": [
+    "sb-unchecked-low-level-calls-0x07f7ecb66d788ab01dc93b9b71a88401de7d0f2e",
+    "sb-unchecked-low-level-calls-0x0cbe050f75bc8f8c2d6c0d249fea125fd6e1acc9",
+    "sb-unchecked-low-level-calls-0x19cf8481ea15427a98ba3cdd6d9e14690011ab10",
+    "sb-unchecked-low-level-calls-0x2972d548497286d18e92b5fa1f8f9139e5653fd2",
+    "sb-unchecked-low-level-calls-0x39cfd754c85023648bf003bea2dd498c5612abfa",
+    "sb-unchecked-low-level-calls-0x3a0e9acd953ffc0dd18d63603488846a6b8b2b01",
+    "sb-unchecked-low-level-calls-0x3e013fc32a54c4c5b6991ba539dcd0ec4355c859",
+    "sb-unchecked-low-level-calls-0x3f2ef511aa6e75231e4deafc7a3d2ecab3741de2",
+    "sb-unchecked-low-level-calls-0x4051334adc52057aca763453820cb0e045076ef3",
+    "sb-unchecked-low-level-calls-0x4a66ad0bca2d700f11e1f2fc2c106f7d3264504c",
+    "sb-unchecked-low-level-calls-0x4b71ad9c1a84b9b643aa54fdd66e2dec96e8b152",
+    "sb-unchecked-low-level-calls-0x524960d55174d912768678d8c606b4d50b79d7b1",
+    "sb-unchecked-low-level-calls-0x52d2e0f9b01101a59b38a3d05c80b7618aeed984",
+    "sb-unchecked-low-level-calls-0x5aa88d2901c68fda244f1d0584400368d2c8e739",
+    "sb-unchecked-low-level-calls-0x610495793564aed0f9c7fc48dc4c7c9151d34fd6",
+    "sb-unchecked-low-level-calls-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839",
+    "sb-unchecked-low-level-calls-0x663e4229142a27f00bafb5d087e1e730648314c3",
+    "sb-unchecked-low-level-calls-0x70f9eddb3931491aab1aeafbc1e7f1ca2a012db4",
+    "sb-unchecked-low-level-calls-0x78c2a1e91b52bca4130b6ed9edd9fbcfd4671c37",
+    "sb-unchecked-low-level-calls-0x7a4349a749e59a5736efb7826ee3496a2dfd5489",
+    "sb-unchecked-low-level-calls-0x7d09edb07d23acb532a82be3da5c17d9d85806b4",
+    "sb-unchecked-low-level-calls-0x806a6bd219f162442d992bdc4ee6eba1f2c5a707",
+    "sb-unchecked-low-level-calls-0x84d9ec85c9c568eb332b7226a8f826d897e0a4a8",
+    "sb-unchecked-low-level-calls-0x89c1b3807d4c67df034fffb62f3509561218d30b",
+    "sb-unchecked-low-level-calls-0x8fd1e427396ddb511533cf9abdbebd0a7e08da35",
+    "sb-unchecked-low-level-calls-0x958a8f594101d2c0485a52319f29b2647f2ebc06",
+    "sb-unchecked-low-level-calls-0x9d06cbafa865037a01d322d3f4222fa3e04e5488",
+    "sb-unchecked-low-level-calls-0xa1fceeff3acc57d257b917e30c4df661401d6431",
+    "sb-unchecked-low-level-calls-0xa46edd6a9a93feec36576ee5048146870ea2c3ae",
+    "sb-unchecked-low-level-calls-0xb0510d68f210b7db66e8c7c814f22680f2b8d1d6",
+    "sb-unchecked-low-level-calls-0xb11b2fed6c9354f7aa2f658d3b4d7b31d8a13b77",
+    "sb-unchecked-low-level-calls-0xb37f18af15bafb869a065b61fc83cfc44ed9cc27",
+    "sb-unchecked-low-level-calls-0xb620cee6b52f96f3c6b253e6eea556aa2d214a99",
+    "sb-unchecked-low-level-calls-0xb7c5c5aa4d42967efe906e1b66cb8df9cebf04f7",
+    "sb-unchecked-low-level-calls-0xbaa3de6504690efb064420d89e871c27065cdd52",
+    "sb-unchecked-low-level-calls-0xbebbfe5b549f5db6e6c78ca97cac19d1fb03082c",
+    "sb-unchecked-low-level-calls-0xd2018bfaa266a9ec0a1a84b061640faa009def76",
+    "sb-unchecked-low-level-calls-0xd5967fed03e85d1cce44cab284695b41bc675b5c",
+    "sb-unchecked-low-level-calls-0xdb1c55f6926e7d847ddf8678905ad871a68199d2",
+    "sb-unchecked-low-level-calls-0xe09b1ab8111c2729a76f16de96bc86a7af837928"
+   ],
+   "entries_total": 54
+  },
+  {
+   "class": "arithmetic",
+   "level": "insufficient evidence",
+   "why": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (1 synthetic pairs do not count toward it).",
+   "engines_claiming": [],
+   "evidence": {
+    "real_pairs": 0,
+    "synthetic_pairs": 1,
+    "caught": 0,
+    "false_alarms": 0,
+    "dev_pool_support": []
+   },
+   "engines": {
+    "structural": {
+     "detected": 0,
+     "missed": 16,
+     "quiet": 1,
+     "false_alarm": 0,
+     "not_run": 0
+    },
+    "slither": {
+     "detected": 0,
+     "missed": 15,
+     "quiet": 1,
+     "false_alarm": 0,
+     "not_run": 1
+    }
+   },
+   "supplementary": {
+    "entries": 15,
+    "studied": 15,
+    "by_tier": {
+     "T3": 15
+    }
+   },
+   "not_studied": 36,
+   "lesson": "LL-arithmetic",
+   "entries": [
+    "dfhl-20180422-beauty-chain",
+    "dfhl-20180424-smartmesh",
+    "dfhl-20220320-umbrella-network",
+    "dfhl-20220411-creat-future",
+    "dfhl-20220803-qixi",
+    "dfhl-20230315-poolz",
+    "dfhl-20230415-hundredfinance",
+    "dfhl-20230617-midascapitalxyz",
+    "dfhl-20230704-baocommunity",
+    "dfhl-20230827-balancer",
+    "dfhl-20231013-wiselending",
+    "dfhl-20231018-hopelend",
+    "dfhl-20231106-kr",
+    "dfhl-20231110-raft-fi",
+    "dfhl-20231111-mahalend",
+    "dfhl-20231122-kyberswap",
+    "dfhl-20231228-ccv",
+    "dfhl-20231228-dominott",
+    "dfhl-20240102-radiantcapital",
+    "dfhl-20240208-pandora",
+    "dfhl-20240215-dualpools",
+    "dfhl-20240514-sonne-finance",
+    "dfhl-20240529-scroll",
+    "dfhl-20240705-defiplaza",
+    "dfhl-20240708-lw",
+    "dfhl-20241121-matez",
+    "dfhl-20251103-balancerv2",
+    "dfhl-20260109-truebit",
+    "dfhl-20260420-thetanutsvaultsharerounding",
+    "dfhl-20260809-usm",
+    "dfhl-20260823-termfinance",
+    "dfhl-20260831-balancerv1bpool",
+    "dfhl-20260903-notionalfinance",
+    "dfhl-20261006-setprotocol",
+    "dfhl-20261006-setprotocol-2",
+    "dfhl-20261009-ethervista",
+    "sb-arithmetic-bectoken",
+    "sb-arithmetic-insecure-transfer",
+    "sb-arithmetic-integer-overflow-1",
+    "sb-arithmetic-integer-overflow-add"
+   ],
+   "entries_total": 52
+  },
+  {
+   "class": "price-manipulation",
+   "level": "insufficient evidence",
+   "why": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it).",
+   "engines_claiming": [],
+   "evidence": {
+    "real_pairs": 0,
+    "synthetic_pairs": 0,
+    "caught": 0,
+    "false_alarms": 0,
+    "dev_pool_support": []
+   },
+   "engines": {
+    "structural": {
+     "detected": 0,
+     "missed": 0,
+     "quiet": 0,
+     "false_alarm": 0,
+     "not_run": 0
+    },
+    "slither": {
+     "detected": 0,
+     "missed": 0,
+     "quiet": 0,
+     "false_alarm": 0,
+     "not_run": 0
+    }
+   },
+   "supplementary": {
+    "entries": 0,
+    "studied": 0,
+    "by_tier": {}
+   },
+   "not_studied": 140,
+   "lesson": "LL-price-manipulation",
+   "entries": [
+    "dfhl-20210519-pancakebunny",
+    "dfhl-20210804-waultfinace",
+    "dfhl-20211015-indexed-finance",
+    "dfhl-20211027-creamfinance",
+    "dfhl-20211130-monox-finance",
+    "dfhl-20220321-onering-finance",
+    "dfhl-20220412-elephantmoney",
+    "dfhl-20220415-rikkei-finance",
+    "dfhl-20220428-deus-dao",
+    "dfhl-20220508-fortress-loans",
+    "dfhl-20220529-novo-protocol",
+    "dfhl-20220606-discover",
+    "dfhl-20220616-inversefinance",
+    "dfhl-20220713-spacegodzilla",
+    "dfhl-20220807-egd-finance",
+    "dfhl-20220813-circle",
+    "dfhl-20220816-circle",
+    "dfhl-20220905-zoomprofinance",
+    "dfhl-20220906-nxusd",
+    "dfhl-20220928-bxh",
+    "dfhl-20221012-atk",
+    "dfhl-20221014-inuko",
+    "dfhl-20221014-mevbota47b",
+    "dfhl-20221201-apc",
+    "dfhl-20221205-bbox",
+    "dfhl-20221207-aes-deflationary-token",
+    "dfhl-20221210-mu-mug",
+    "dfhl-20221210-tifitoken",
+    "dfhl-20221211-lodestar",
+    "dfhl-20221212-bgld-deflationary-token",
+    "dfhl-20221214-nmbplatform",
+    "dfhl-20230111-roefinance",
+    "dfhl-20230202-bonqdao",
+    "dfhl-20230308-dkp",
+    "dfhl-20230402-allbridge",
+    "dfhl-20230428-0vix",
+    "dfhl-20230503-neverfall",
+    "dfhl-20230512-lw",
+    "dfhl-20230513-selltoken02",
+    "dfhl-20230529-jimbo"
+   ],
+   "entries_total": 140
+  },
+  {
+   "class": "token-accounting",
+   "level": "insufficient evidence",
+   "why": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it).",
+   "engines_claiming": [],
+   "evidence": {
+    "real_pairs": 0,
+    "synthetic_pairs": 0,
+    "caught": 0,
+    "false_alarms": 0,
+    "dev_pool_support": []
+   },
+   "engines": {
+    "structural": {
+     "detected": 0,
+     "missed": 0,
+     "quiet": 0,
+     "false_alarm": 0,
+     "not_run": 0
+    },
+    "slither": {
+     "detected": 0,
+     "missed": 0,
+     "quiet": 0,
+     "false_alarm": 0,
+     "not_run": 0
+    }
+   },
+   "supplementary": {
+    "entries": 0,
+    "studied": 0,
+    "by_tier": {}
+   },
+   "not_studied": 42,
+   "lesson": "LL-token-accounting",
+   "entries": [
+    "dfhl-20210628-safedollar",
+    "dfhl-20210912-zabu-finance",
+    "dfhl-20220524-hackdao",
+    "dfhl-20220809-anch",
+    "dfhl-20230119-shoco",
+    "dfhl-20230126-tinu",
+    "dfhl-20230130-bevo",
+    "dfhl-20230206-fdp",
+    "dfhl-20230210-sheep",
+    "dfhl-20230322-bigfi",
+    "dfhl-20230419-olife",
+    "dfhl-20230509-hodl",
+    "dfhl-20230509-mcc",
+    "dfhl-20230615-cfc",
+    "dfhl-20230621-bunn",
+    "dfhl-20230824-gss",
+    "dfhl-20231102-3913token",
+    "dfhl-20240416-mars",
+    "dfhl-20250427-aventarewardclaim",
+    "dfhl-20250518-krc",
+    "dfhl-20250728-avaxbifknpair",
+    "dfhl-20250823-equilibriaependle",
+    "dfhl-20260319-revamp",
+    "dfhl-20260323-bce",
+    "dfhl-20260414-mona-lisavault",
+    "dfhl-20260607-ambientcrocswapdex",
+    "dfhl-20260615-thetanuts",
+    "dfhl-20260616-dip",
+    "dfhl-20260617-lbp",
+    "dfhl-20260617-whale",
+    "dfhl-20260622-aztec-escape-hatch",
+    "dfhl-20260625-oceanbpoolsidestaking",
+    "dfhl-20260716-crowdringcircle",
+    "dfhl-20260728-lula",
+    "dfhl-20260803-aic",
+    "dfhl-20260825-fhtoken",
+    "dfhl-20260828-ajnafinance",
+    "dfhl-20260923-pancakev3swaphelper",
+    "dfhl-20260930-skydao",
+    "dfhl-20261002-goldpesa"
+   ],
+   "entries_total": 42
+  },
+  {
+   "class": "business-logic",
+   "level": "insufficient evidence",
+   "why": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it).",
+   "engines_claiming": [],
+   "evidence": {
+    "real_pairs": 0,
+    "synthetic_pairs": 0,
+    "caught": 0,
+    "false_alarms": 0,
+    "dev_pool_support": []
+   },
+   "engines": {
+    "structural": {
+     "detected": 0,
+     "missed": 0,
+     "quiet": 0,
+     "false_alarm": 0,
+     "not_run": 0
+    },
+    "slither": {
+     "detected": 0,
+     "missed": 0,
+     "quiet": 0,
+     "false_alarm": 0,
+     "not_run": 0
+    }
+   },
+   "supplementary": {
+    "entries": 0,
+    "studied": 0,
+    "by_tier": {}
+   },
+   "not_studied": 177,
+   "lesson": "LL-business-logic",
+   "entries": [
+    "dfhl-20201229-cover-protocol",
+    "dfhl-20210428-uranium",
+    "dfhl-20210502-spartan",
+    "dfhl-20210516-bearn",
+    "dfhl-20210603-pancakehunny",
+    "dfhl-20210702-chainswap",
+    "dfhl-20210710-chainswap",
+    "dfhl-20210804-popsicle",
+    "dfhl-20210915-nimbus-platform",
+    "dfhl-20210915-nowswap-platform",
+    "dfhl-20220309-fantasm-finance",
+    "dfhl-20220421-zeed-finance",
+    "dfhl-20220618-snood",
+    "dfhl-20220725-lpc",
+    "dfhl-20220802-nomad-bridge",
+    "dfhl-20220804-etnproduct",
+    "dfhl-20220810-xstable-protocol",
+    "dfhl-20220909-dpc",
+    "dfhl-20221001-rl-token",
+    "dfhl-20221018-pltd",
+    "dfhl-20221020-health",
+    "dfhl-20221027-vtf-token",
+    "dfhl-20221105-bdex",
+    "dfhl-20221121-sdao",
+    "dfhl-20221129-seaman",
+    "dfhl-20221213-elasticswap",
+    "dfhl-20230103-gds",
+    "dfhl-20230110-bra",
+    "dfhl-20230118-qtntoken",
+    "dfhl-20230118-upstoken",
+    "dfhl-20230119-thoreumfinance",
+    "dfhl-20230217-platypusdefi",
+    "dfhl-20230217-starlink",
+    "dfhl-20230222-dyna",
+    "dfhl-20230313-eulerfinance",
+    "dfhl-20230325-dbw",
+    "dfhl-20230424-axioma",
+    "dfhl-20230427-silo-finance",
+    "dfhl-20230502-level",
+    "dfhl-20230511-selltoken01"
+   ],
+   "entries_total": 177
+  },
+  {
+   "class": "arbitrary-call",
+   "level": "insufficient evidence",
+   "why": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it).",
+   "engines_claiming": [],
+   "evidence": {
+    "real_pairs": 0,
+    "synthetic_pairs": 0,
+    "caught": 0,
+    "false_alarms": 0,
+    "dev_pool_support": []
+   },
+   "engines": {
+    "structural": {
+     "detected": 0,
+     "missed": 0,
+     "quiet": 0,
+     "false_alarm": 0,
+     "not_run": 0
+    },
+    "slither": {
+     "detected": 0,
+     "missed": 0,
+     "quiet": 0,
+     "false_alarm": 0,
+     "not_run": 0
+    }
+   },
+   "supplementary": {
+    "entries": 0,
+    "studied": 0,
+    "by_tier": {}
+   },
+   "not_studied": 31,
+   "lesson": "LL-arbitrary-call",
+   "entries": [
+    "dfhl-20220326-auctus",
+    "dfhl-20220928-mevbot",
+    "dfhl-20221011-rabby-wallet-swaprouter",
+    "dfhl-20221024-multicallwithoutcheck",
+    "dfhl-20221108-mev-0ad8",
+    "dfhl-20221109-brahtopg",
+    "dfhl-20221225-rubic",
+    "dfhl-20230207-cowswap",
+    "dfhl-20230217-dexible",
+    "dfhl-20230218-revertfinance",
+    "dfhl-20230620-mimspell",
+    "dfhl-20230929-dexrouter",
+    "dfhl-20231024-maestrorouter2",
+    "dfhl-20231031-unibotrouter",
+    "dfhl-20240117-bmizapper",
+    "dfhl-20240228-seneca",
+    "dfhl-20240415-chaingefinance",
+    "dfhl-20240420-rico",
+    "dfhl-20240531-mixedswaprouter",
+    "dfhl-20240814-yodlrouter",
+    "dfhl-20240828-aave",
+    "dfhl-20250306-rnspay",
+    "dfhl-20250311-zeroexsettler",
+    "dfhl-20250625-silofinance",
+    "dfhl-20250726-multicallwitheth",
+    "dfhl-20250812-basebebopsettlement",
+    "dfhl-20250813-beefyzaprouter",
+    "dfhl-20250815-sizeflashloanlooping",
+    "dfhl-20260407-squidmulticallallowancedrain",
+    "dfhl-20260419-aaverebalancercreditdelegation",
+    "dfhl-20260806-unistreetlaunchpad"
+   ],
+   "entries_total": 31
+  },
+  {
+   "class": "input-validation",
+   "level": "insufficient evidence",
+   "why": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it).",
+   "engines_claiming": [],
+   "evidence": {
+    "real_pairs": 0,
+    "synthetic_pairs": 0,
+    "caught": 0,
+    "false_alarms": 0,
+    "dev_pool_support": []
+   },
+   "engines": {
+    "structural": {
+     "detected": 0,
+     "missed": 0,
+     "quiet": 0,
+     "false_alarm": 0,
+     "not_run": 0
+    },
+    "slither": {
+     "detected": 0,
+     "missed": 0,
+     "quiet": 0,
+     "false_alarm": 0,
+     "not_run": 0
+    }
+   },
+   "supplementary": {
+    "entries": 0,
+    "studied": 0,
+    "by_tier": {}
+   },
+   "not_studied": 40,
+   "lesson": "LL-input-validation",
+   "entries": [
+    "dfhl-20201121-pickle-finance",
+    "dfhl-20210916-sushiswap-miso",
+    "dfhl-20220118-multichain-anyswap",
+    "dfhl-20220322-compoundtusdsweeptokenbypass",
+    "dfhl-20220902-bad-guys-by-rpf",
+    "dfhl-20221002-transit-swap",
+    "dfhl-20221021-olympusdao",
+    "dfhl-20221116-sheepfarm",
+    "dfhl-20221118-polynomial",
+    "dfhl-20221211-mevbot-0x28d9",
+    "dfhl-20221230-dfs",
+    "dfhl-20230409-sushiswap",
+    "dfhl-20230514-selltoken03",
+    "dfhl-20230731-gymnet",
+    "dfhl-20230818-exactlyprotocol",
+    "dfhl-20231128-fiberrouter",
+    "dfhl-20231129-ais",
+    "dfhl-20231220-transitfinance",
+    "dfhl-20240101-orbitchain",
+    "dfhl-20240112-socketgateway",
+    "dfhl-20240201-affinedefi",
+    "dfhl-20240215-babyloogn",
+    "dfhl-20240215-miner",
+    "dfhl-20240216-particletrade",
+    "dfhl-20240221-deeznutz-404",
+    "dfhl-20240222-swarmmarkets",
+    "dfhl-20240329-prismafi",
+    "dfhl-20240424-yiedl",
+    "dfhl-20240510-tsuru",
+    "dfhl-20240712-doughfina",
+    "dfhl-20240716-lifiprotocol",
+    "dfhl-20240723-mevbot-0xdd7c",
+    "dfhl-20240724-spectra-finance",
+    "dfhl-20240801-convergence",
+    "dfhl-20240923-bankroll-network",
+    "dfhl-20241223-moonhacker",
+    "dfhl-20250831-hexotic",
+    "dfhl-20260420-juiceboxrevloans",
+    "dfhl-20260515-adsharesbridge",
+    "dfhl-20260517-verusbridge"
+   ],
+   "entries_total": 40
+  },
+  {
+   "class": "signature-replay",
+   "level": "insufficient evidence",
+   "why": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it).",
+   "engines_claiming": [],
+   "evidence": {
+    "real_pairs": 0,
+    "synthetic_pairs": 0,
+    "caught": 0,
+    "false_alarms": 0,
+    "dev_pool_support": []
+   },
+   "engines": {
+    "structural": {
+     "detected": 0,
+     "missed": 0,
+     "quiet": 0,
+     "false_alarm": 0,
+     "not_run": 0
+    },
+    "slither": {
+     "detected": 0,
+     "missed": 0,
+     "quiet": 0,
+     "false_alarm": 0,
+     "not_run": 0
+    }
+   },
+   "supplementary": {
+    "entries": 0,
+    "studied": 0,
+    "by_tier": {}
+   },
+   "not_studied": 16,
+   "lesson": "LL-signature-replay",
+   "entries": [
+    "dfhl-20221020-bego",
+    "dfhl-20230703-azukidao",
+    "dfhl-20230723-mintofinance",
+    "dfhl-20240516-tch",
+    "dfhl-20250123-odos",
+    "dfhl-20250717-unverified",
+    "dfhl-20250729-anyswapwethpermit",
+    "dfhl-20260423-giddyvaultv3",
+    "dfhl-20260507-trustedvolumes",
+    "dfhl-20260521-muredistribution",
+    "dfhl-20260528-legendarymoneymonnft",
+    "dfhl-20260530-aros",
+    "dfhl-20260625-lixirpermitdrain",
+    "dfhl-20260916-nimiq",
+    "dfhl-20260921-doingud",
+    "dfhl-20261019-argent"
+   ],
+   "entries_total": 16
+  },
+  {
+   "class": "bad-randomness",
+   "level": "insufficient evidence",
+   "why": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (1 synthetic pairs do not count toward it).",
+   "engines_claiming": [
+    "slither"
+   ],
+   "evidence": {
+    "real_pairs": 0,
+    "synthetic_pairs": 1,
+    "caught": 1,
+    "false_alarms": 0,
+    "dev_pool_support": []
+   },
+   "engines": {
+    "structural": {
+     "detected": 0,
+     "missed": 9,
+     "quiet": 1,
+     "false_alarm": 0,
+     "not_run": 0
+    },
+    "slither": {
+     "detected": 4,
+     "missed": 5,
+     "quiet": 1,
+     "false_alarm": 0,
+     "not_run": 0
+    }
+   },
+   "supplementary": {
+    "entries": 8,
+    "studied": 8,
+    "by_tier": {
+     "T3": 8
+    }
+   },
+   "not_studied": 4,
+   "lesson": "LL-bad-randomness",
+   "entries": [
+    "dfhl-20220824-luckytiger-nft",
+    "dfhl-20221205-rfb",
+    "dfhl-20250314-h2o",
+    "dfhl-20260319-atmblindbox",
+    "sb-bad-randomness-blackjack",
+    "sb-bad-randomness-etheraffle",
+    "sb-bad-randomness-guess-the-random-number",
+    "sb-bad-randomness-lottery",
+    "sb-bad-randomness-lucky-doubler",
+    "sb-bad-randomness-old-blockhash",
+    "sb-bad-randomness-random-number-generator",
+    "sb-bad-randomness-smart-billions",
+    "syn-randomness-blockhash"
+   ],
+   "entries_total": 13
+  },
+  {
+   "class": "denial-of-service",
+   "level": "insufficient evidence",
+   "why": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it).",
+   "engines_claiming": [],
+   "evidence": {
+    "real_pairs": 0,
+    "synthetic_pairs": 0,
+    "caught": 0,
+    "false_alarms": 0,
+    "dev_pool_support": []
+   },
+   "engines": {
+    "structural": {
+     "detected": 0,
+     "missed": 6,
+     "quiet": 0,
+     "false_alarm": 0,
+     "not_run": 0
+    },
+    "slither": {
+     "detected": 0,
+     "missed": 5,
+     "quiet": 0,
+     "false_alarm": 0,
+     "not_run": 1
+    }
+   },
+   "supplementary": {
+    "entries": 6,
+    "studied": 6,
+    "by_tier": {
+     "T3": 6
+    }
+   },
+   "not_studied": 0,
+   "lesson": "LL-denial-of-service",
+   "entries": [
+    "sb-denial-of-service-auction",
+    "sb-denial-of-service-dos-address",
+    "sb-denial-of-service-dos-number",
+    "sb-denial-of-service-dos-simple",
+    "sb-denial-of-service-list-dos",
+    "sb-denial-of-service-send-loop"
+   ],
+   "entries_total": 6
+  },
+  {
+   "class": "front-running",
+   "level": "insufficient evidence",
+   "why": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it).",
+   "engines_claiming": [],
+   "evidence": {
+    "real_pairs": 0,
+    "synthetic_pairs": 0,
+    "caught": 0,
+    "false_alarms": 0,
+    "dev_pool_support": []
+   },
+   "engines": {
+    "structural": {
+     "detected": 0,
+     "missed": 4,
+     "quiet": 0,
+     "false_alarm": 0,
+     "not_run": 0
+    },
+    "slither": {
+     "detected": 0,
+     "missed": 4,
+     "quiet": 0,
+     "false_alarm": 0,
+     "not_run": 0
+    }
+   },
+   "supplementary": {
+    "entries": 4,
+    "studied": 4,
+    "by_tier": {
+     "T3": 4
+    }
+   },
+   "not_studied": 3,
+   "lesson": "LL-front-running",
+   "entries": [
+    "dfhl-20210125-sushi-badger-digg",
+    "dfhl-20240408-squid",
+    "dfhl-20240522-burner",
+    "sb-front-running-erc20",
+    "sb-front-running-eth-tx-order-dependence-minimal",
+    "sb-front-running-findthishash",
+    "sb-front-running-odds-and-evens"
+   ],
+   "entries_total": 7
+  },
+  {
+   "class": "time-manipulation",
+   "level": "insufficient evidence",
+   "why": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it).",
+   "engines_claiming": [],
+   "evidence": {
+    "real_pairs": 0,
+    "synthetic_pairs": 0,
+    "caught": 0,
+    "false_alarms": 0,
+    "dev_pool_support": []
+   },
+   "engines": {
+    "structural": {
+     "detected": 0,
+     "missed": 5,
+     "quiet": 0,
+     "false_alarm": 0,
+     "not_run": 0
+    },
+    "slither": {
+     "detected": 0,
+     "missed": 5,
+     "quiet": 0,
+     "false_alarm": 0,
+     "not_run": 0
+    }
+   },
+   "supplementary": {
+    "entries": 5,
+    "studied": 5,
+    "by_tier": {
+     "T3": 5
+    }
+   },
+   "not_studied": 0,
+   "lesson": "LL-time-manipulation",
+   "entries": [
+    "sb-time-manipulation-ether-lotto",
+    "sb-time-manipulation-governmental-survey",
+    "sb-time-manipulation-lottopollo",
+    "sb-time-manipulation-roulette",
+    "sb-time-manipulation-timed-crowdsale"
+   ],
+   "entries_total": 5
+  },
+  {
+   "class": "short-addresses",
+   "level": "insufficient evidence",
+   "why": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it).",
+   "engines_claiming": [],
+   "evidence": {
+    "real_pairs": 0,
+    "synthetic_pairs": 0,
+    "caught": 0,
+    "false_alarms": 0,
+    "dev_pool_support": []
+   },
+   "engines": {
+    "structural": {
+     "detected": 0,
+     "missed": 1,
+     "quiet": 0,
+     "false_alarm": 0,
+     "not_run": 0
+    },
+    "slither": {
+     "detected": 0,
+     "missed": 1,
+     "quiet": 0,
+     "false_alarm": 0,
+     "not_run": 0
+    }
+   },
+   "supplementary": {
+    "entries": 1,
+    "studied": 1,
+    "by_tier": {
+     "T3": 1
+    }
+   },
+   "not_studied": 0,
+   "lesson": "LL-short-addresses",
+   "entries": [
+    "sb-short-addresses-short-address-example"
+   ],
+   "entries_total": 1
+  },
+  {
+   "class": "other",
+   "level": "insufficient evidence",
+   "why": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it).",
+   "engines_claiming": [],
+   "evidence": {
+    "real_pairs": 0,
+    "synthetic_pairs": 0,
+    "caught": 0,
+    "false_alarms": 0,
+    "dev_pool_support": []
+   },
+   "engines": {
+    "structural": {
+     "detected": 0,
+     "missed": 3,
+     "quiet": 0,
+     "false_alarm": 0,
+     "not_run": 0
+    },
+    "slither": {
+     "detected": 0,
+     "missed": 3,
+     "quiet": 0,
+     "false_alarm": 0,
+     "not_run": 0
+    }
+   },
+   "supplementary": {
+    "entries": 3,
+    "studied": 3,
+    "by_tier": {
+     "T3": 3
+    }
+   },
+   "not_studied": 0,
+   "lesson": "LL-other",
+   "entries": [
+    "sb-other-crypto-roulette",
+    "sb-other-name-registrar",
+    "sb-other-open-address-lottery"
+   ],
+   "entries_total": 3
+  },
+  {
+   "class": "unclassified",
+   "level": "insufficient evidence",
+   "why": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it).",
+   "engines_claiming": [],
+   "evidence": {
+    "real_pairs": 0,
+    "synthetic_pairs": 0,
+    "caught": 0,
+    "false_alarms": 0,
+    "dev_pool_support": []
+   },
+   "engines": {
+    "structural": {
+     "detected": 0,
+     "missed": 0,
+     "quiet": 0,
+     "false_alarm": 0,
+     "not_run": 0
+    },
+    "slither": {
+     "detected": 0,
+     "missed": 0,
+     "quiet": 0,
+     "false_alarm": 0,
+     "not_run": 0
+    }
+   },
+   "supplementary": {
+    "entries": 0,
+    "studied": 0,
+    "by_tier": {}
+   },
+   "not_studied": 262,
+   "lesson": "LL-unclassified",
+   "entries": [
+    "dfhl-20171106-parity",
+    "dfhl-20200628-balancer-protocol",
+    "dfhl-20200804-opyn-protocol",
+    "dfhl-20200912-bzx",
+    "dfhl-20201026-harvest-finance",
+    "dfhl-20210204-yearn-ydai",
+    "dfhl-20210305-paid-network",
+    "dfhl-20210308-dodo",
+    "dfhl-20210527-julswap",
+    "dfhl-20210622-eleven-finance",
+    "dfhl-20210625-xwin-finance",
+    "dfhl-20210728-levyathan-finance",
+    "dfhl-20210811-poly-network",
+    "dfhl-20210903-dao-maker",
+    "dfhl-20211123-ploutoz",
+    "dfhl-20211214-nerve-bridge",
+    "dfhl-20220128-qubit-finance",
+    "dfhl-20220204-tecraspace",
+    "dfhl-20220206-meter",
+    "dfhl-20220214-buildfinance",
+    "dfhl-20220303-treasuredao",
+    "dfhl-20220320-li-fi",
+    "dfhl-20220329-redacted-cartel",
+    "dfhl-20220329-ronin-network",
+    "dfhl-20220409-gymnetwork",
+    "dfhl-20220416-beanstalkfarms",
+    "dfhl-20220423-akutar-nft",
+    "dfhl-20220424-wiener-doge",
+    "dfhl-20220430-saddle-finance",
+    "dfhl-20220517-apecoin-ape",
+    "dfhl-20220608-gymnetwork",
+    "dfhl-20220608-optimism",
+    "dfhl-20220624-harmony-s-horizon-bridge",
+    "dfhl-20220626-xcarnival",
+    "dfhl-20220701-quixotic",
+    "dfhl-20220706-flippazone-nft",
+    "dfhl-20220723-audius",
+    "dfhl-20220828-ddc",
+    "dfhl-20220908-newfreedao",
+    "dfhl-20220908-yyds"
+   ],
+   "entries_total": 262
+  }
+ ],
+ "lessons": [
+  {
+   "id": "LL-reentrancy",
+   "class": "reentrancy",
+   "observed": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (2 synthetic pairs do not count toward it). structural: detected 26 of 33 vulnerable versions studied, 0 false alarms on 2 fixed versions; slither: detected 30 of 30 vulnerable versions studied, 0 false alarms on 2 fixed versions (3 not run).",
+   "action": "Seek T1/T2 vulnerable/fixed pairs for reentrancy (intake priority).",
+   "check": "The level of reentrancy on the next understanding map, and its pair counts."
+  },
+  {
+   "id": "LL-access-control",
+   "class": "access-control",
+   "observed": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (3 synthetic pairs do not count toward it). structural: detected 18 of 21 vulnerable versions studied, 0 false alarms on 3 fixed versions; slither: detected 8 of 20 vulnerable versions studied, 0 false alarms on 3 fixed versions (1 not run).",
+   "action": "Seek T1/T2 vulnerable/fixed pairs for access-control (intake priority).",
+   "check": "The level of access-control on the next understanding map, and its pair counts."
+  },
+  {
+   "id": "LL-initializer",
+   "class": "initializer",
+   "observed": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (1 synthetic pairs do not count toward it). structural: detected 1 of 1 vulnerable versions studied, 0 false alarms on 1 fixed versions; slither: claims no engine class for it.",
+   "action": "Seek T1/T2 vulnerable/fixed pairs for initializer (intake priority).",
+   "check": "The level of initializer on the next understanding map, and its pair counts."
+  },
+  {
+   "id": "LL-unchecked-call",
+   "class": "unchecked-call",
+   "observed": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (2 synthetic pairs do not count toward it). structural: detected 54 of 54 vulnerable versions studied, 0 false alarms on 2 fixed versions; slither: detected 52 of 52 vulnerable versions studied, 0 false alarms on 2 fixed versions (2 not run).",
+   "action": "Seek T1/T2 vulnerable/fixed pairs for unchecked-call (intake priority).",
+   "check": "The level of unchecked-call on the next understanding map, and its pair counts."
+  },
+  {
+   "id": "LL-arithmetic",
+   "class": "arithmetic",
+   "observed": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (1 synthetic pairs do not count toward it). structural: claims no engine class for it; slither: claims no engine class for it (1 not run).",
+   "action": "Seek T1/T2 vulnerable/fixed pairs for arithmetic (intake priority).",
+   "check": "The level of arithmetic on the next understanding map, and its pair counts."
+  },
+  {
+   "id": "LL-price-manipulation",
+   "class": "price-manipulation",
+   "observed": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it). structural: claims no engine class for it; slither: claims no engine class for it.",
+   "action": "Seek T1/T2 vulnerable/fixed pairs for price-manipulation (intake priority).",
+   "check": "The level of price-manipulation on the next understanding map, and its pair counts."
+  },
+  {
+   "id": "LL-token-accounting",
+   "class": "token-accounting",
+   "observed": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it). structural: claims no engine class for it; slither: claims no engine class for it.",
+   "action": "Seek T1/T2 vulnerable/fixed pairs for token-accounting (intake priority).",
+   "check": "The level of token-accounting on the next understanding map, and its pair counts."
+  },
+  {
+   "id": "LL-business-logic",
+   "class": "business-logic",
+   "observed": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it). structural: claims no engine class for it; slither: claims no engine class for it.",
+   "action": "Seek T1/T2 vulnerable/fixed pairs for business-logic (intake priority).",
+   "check": "The level of business-logic on the next understanding map, and its pair counts."
+  },
+  {
+   "id": "LL-arbitrary-call",
+   "class": "arbitrary-call",
+   "observed": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it). structural: claims no engine class for it; slither: claims no engine class for it.",
+   "action": "Seek T1/T2 vulnerable/fixed pairs for arbitrary-call (intake priority).",
+   "check": "The level of arbitrary-call on the next understanding map, and its pair counts."
+  },
+  {
+   "id": "LL-input-validation",
+   "class": "input-validation",
+   "observed": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it). structural: claims no engine class for it; slither: claims no engine class for it.",
+   "action": "Seek T1/T2 vulnerable/fixed pairs for input-validation (intake priority).",
+   "check": "The level of input-validation on the next understanding map, and its pair counts."
+  },
+  {
+   "id": "LL-signature-replay",
+   "class": "signature-replay",
+   "observed": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it). structural: claims no engine class for it; slither: claims no engine class for it.",
+   "action": "Seek T1/T2 vulnerable/fixed pairs for signature-replay (intake priority).",
+   "check": "The level of signature-replay on the next understanding map, and its pair counts."
+  },
+  {
+   "id": "LL-bad-randomness",
+   "class": "bad-randomness",
+   "observed": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (1 synthetic pairs do not count toward it). structural: claims no engine class for it; slither: detected 4 of 9 vulnerable versions studied, 0 false alarms on 1 fixed versions.",
+   "action": "Seek T1/T2 vulnerable/fixed pairs for bad-randomness (intake priority).",
+   "check": "The level of bad-randomness on the next understanding map, and its pair counts."
+  },
+  {
+   "id": "LL-denial-of-service",
+   "class": "denial-of-service",
+   "observed": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it). structural: claims no engine class for it; slither: claims no engine class for it (1 not run).",
+   "action": "Seek T1/T2 vulnerable/fixed pairs for denial-of-service (intake priority).",
+   "check": "The level of denial-of-service on the next understanding map, and its pair counts."
+  },
+  {
+   "id": "LL-front-running",
+   "class": "front-running",
+   "observed": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it). structural: claims no engine class for it; slither: claims no engine class for it.",
+   "action": "Seek T1/T2 vulnerable/fixed pairs for front-running (intake priority).",
+   "check": "The level of front-running on the next understanding map, and its pair counts."
+  },
+  {
+   "id": "LL-time-manipulation",
+   "class": "time-manipulation",
+   "observed": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it). structural: claims no engine class for it; slither: claims no engine class for it.",
+   "action": "Seek T1/T2 vulnerable/fixed pairs for time-manipulation (intake priority).",
+   "check": "The level of time-manipulation on the next understanding map, and its pair counts."
+  },
+  {
+   "id": "LL-short-addresses",
+   "class": "short-addresses",
+   "observed": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it). structural: claims no engine class for it; slither: claims no engine class for it.",
+   "action": "Seek T1/T2 vulnerable/fixed pairs for short-addresses (intake priority).",
+   "check": "The level of short-addresses on the next understanding map, and its pair counts."
+  },
+  {
+   "id": "LL-other",
+   "class": "other",
+   "observed": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it). structural: claims no engine class for it; slither: claims no engine class for it.",
+   "action": "Seek T1/T2 vulnerable/fixed pairs for other (intake priority).",
+   "check": "The level of other on the next understanding map, and its pair counts."
+  },
+  {
+   "id": "LL-unclassified",
+   "class": "unclassified",
+   "observed": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it). structural: claims no engine class for it; slither: claims no engine class for it.",
+   "action": "Seek T1/T2 vulnerable/fixed pairs for unclassified (intake priority).",
+   "check": "The level of unclassified on the next understanding map, and its pair counts."
+  }
+ ],
+ "weaknesses": [
+  {
+   "id": "W-LIB-reentrancy",
+   "class": "reentrancy",
+   "level": "insufficient evidence",
+   "statement": "reentrancy: insufficient evidence. 0 of the 3 T1/T2 vulnerable/fixed pairs needed (2 synthetic pairs do not count toward it).",
+   "entries": [
+    "dfhl-20181007-spankchain",
+    "dfhl-20200418-uniswapv1",
+    "dfhl-20200419-lendfme",
+    "dfhl-20210508-value-defi",
+    "dfhl-20210509-raricapital",
+    "dfhl-20210527-burgerswap",
+    "dfhl-20210817-xsurge",
+    "dfhl-20210830-cream-finance",
+    "dfhl-20211218-grim-finance",
+    "dfhl-20211221-visor-finance",
+    "dfhl-20220305-bacon-protocol",
+    "dfhl-20220313-hundred-finance"
+   ],
+   "lessons": [
+    "LL-reentrancy"
+   ]
+  },
+  {
+   "id": "W-LIB-access-control",
+   "class": "access-control",
+   "level": "insufficient evidence",
+   "statement": "access-control: insufficient evidence. 0 of the 3 T1/T2 vulnerable/fixed pairs needed (3 synthetic pairs do not count toward it).",
+   "entries": [
+    "dfhl-20170719-parity-multisig",
+    "dfhl-20200618-bancor-protocol",
+    "dfhl-20210607-88mph-nft",
+    "dfhl-20220208-sandbox-land",
+    "dfhl-20220801-reaper-farm",
+    "dfhl-20220902-shadowfi",
+    "dfhl-20220908-ragnarok-online-invasion",
+    "dfhl-20220913-mevbot-private-tx",
+    "dfhl-20221001-babyswap",
+    "dfhl-20221009-xave-finance",
+    "dfhl-20221011-templedao",
+    "dfhl-20221017-uerii-token"
+   ],
+   "lessons": [
+    "LL-access-control"
+   ]
+  },
+  {
+   "id": "W-LIB-initializer",
+   "class": "initializer",
+   "level": "insufficient evidence",
+   "statement": "initializer: insufficient evidence. 0 of the 3 T1/T2 vulnerable/fixed pairs needed (1 synthetic pairs do not count toward it).",
+   "entries": [
+    "dfhl-20240430-pikefinance",
+    "dfhl-20260510-renegade",
+    "dfhl-20260916-startale",
+    "syn-initializer-reinit"
+   ],
+   "lessons": [
+    "LL-initializer"
+   ]
+  },
+  {
+   "id": "W-LIB-unchecked-call",
+   "class": "unchecked-call",
+   "level": "insufficient evidence",
+   "statement": "unchecked-call: insufficient evidence. 0 of the 3 T1/T2 vulnerable/fixed pairs needed (2 synthetic pairs do not count toward it).",
+   "entries": [
+    "sb-unchecked-low-level-calls-0x07f7ecb66d788ab01dc93b9b71a88401de7d0f2e",
+    "sb-unchecked-low-level-calls-0x0cbe050f75bc8f8c2d6c0d249fea125fd6e1acc9",
+    "sb-unchecked-low-level-calls-0x19cf8481ea15427a98ba3cdd6d9e14690011ab10",
+    "sb-unchecked-low-level-calls-0x2972d548497286d18e92b5fa1f8f9139e5653fd2",
+    "sb-unchecked-low-level-calls-0x39cfd754c85023648bf003bea2dd498c5612abfa",
+    "sb-unchecked-low-level-calls-0x3a0e9acd953ffc0dd18d63603488846a6b8b2b01",
+    "sb-unchecked-low-level-calls-0x3e013fc32a54c4c5b6991ba539dcd0ec4355c859",
+    "sb-unchecked-low-level-calls-0x3f2ef511aa6e75231e4deafc7a3d2ecab3741de2",
+    "sb-unchecked-low-level-calls-0x4051334adc52057aca763453820cb0e045076ef3",
+    "sb-unchecked-low-level-calls-0x4a66ad0bca2d700f11e1f2fc2c106f7d3264504c",
+    "sb-unchecked-low-level-calls-0x4b71ad9c1a84b9b643aa54fdd66e2dec96e8b152",
+    "sb-unchecked-low-level-calls-0x524960d55174d912768678d8c606b4d50b79d7b1"
+   ],
+   "lessons": [
+    "LL-unchecked-call"
+   ]
+  },
+  {
+   "id": "W-LIB-arithmetic",
+   "class": "arithmetic",
+   "level": "insufficient evidence",
+   "statement": "arithmetic: insufficient evidence. 0 of the 3 T1/T2 vulnerable/fixed pairs needed (1 synthetic pairs do not count toward it).",
+   "entries": [
+    "dfhl-20180422-beauty-chain",
+    "dfhl-20180424-smartmesh",
+    "dfhl-20220320-umbrella-network",
+    "dfhl-20220411-creat-future",
+    "dfhl-20220803-qixi",
+    "dfhl-20230315-poolz",
+    "dfhl-20230415-hundredfinance",
+    "dfhl-20230617-midascapitalxyz",
+    "dfhl-20230704-baocommunity",
+    "dfhl-20230827-balancer",
+    "dfhl-20231013-wiselending",
+    "dfhl-20231018-hopelend"
+   ],
+   "lessons": [
+    "LL-arithmetic"
+   ]
+  },
+  {
+   "id": "W-LIB-price-manipulation",
+   "class": "price-manipulation",
+   "level": "insufficient evidence",
+   "statement": "price-manipulation: insufficient evidence. 0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it).",
+   "entries": [
+    "dfhl-20210519-pancakebunny",
+    "dfhl-20210804-waultfinace",
+    "dfhl-20211015-indexed-finance",
+    "dfhl-20211027-creamfinance",
+    "dfhl-20211130-monox-finance",
+    "dfhl-20220321-onering-finance",
+    "dfhl-20220412-elephantmoney",
+    "dfhl-20220415-rikkei-finance",
+    "dfhl-20220428-deus-dao",
+    "dfhl-20220508-fortress-loans",
+    "dfhl-20220529-novo-protocol",
+    "dfhl-20220606-discover"
+   ],
+   "lessons": [
+    "LL-price-manipulation"
+   ]
+  },
+  {
+   "id": "W-LIB-token-accounting",
+   "class": "token-accounting",
+   "level": "insufficient evidence",
+   "statement": "token-accounting: insufficient evidence. 0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it).",
+   "entries": [
+    "dfhl-20210628-safedollar",
+    "dfhl-20210912-zabu-finance",
+    "dfhl-20220524-hackdao",
+    "dfhl-20220809-anch",
+    "dfhl-20230119-shoco",
+    "dfhl-20230126-tinu",
+    "dfhl-20230130-bevo",
+    "dfhl-20230206-fdp",
+    "dfhl-20230210-sheep",
+    "dfhl-20230322-bigfi",
+    "dfhl-20230419-olife",
+    "dfhl-20230509-hodl"
+   ],
+   "lessons": [
+    "LL-token-accounting"
+   ]
+  },
+  {
+   "id": "W-LIB-business-logic",
+   "class": "business-logic",
+   "level": "insufficient evidence",
+   "statement": "business-logic: insufficient evidence. 0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it).",
+   "entries": [
+    "dfhl-20201229-cover-protocol",
+    "dfhl-20210428-uranium",
+    "dfhl-20210502-spartan",
+    "dfhl-20210516-bearn",
+    "dfhl-20210603-pancakehunny",
+    "dfhl-20210702-chainswap",
+    "dfhl-20210710-chainswap",
+    "dfhl-20210804-popsicle",
+    "dfhl-20210915-nimbus-platform",
+    "dfhl-20210915-nowswap-platform",
+    "dfhl-20220309-fantasm-finance",
+    "dfhl-20220421-zeed-finance"
+   ],
+   "lessons": [
+    "LL-business-logic"
+   ]
+  },
+  {
+   "id": "W-LIB-arbitrary-call",
+   "class": "arbitrary-call",
+   "level": "insufficient evidence",
+   "statement": "arbitrary-call: insufficient evidence. 0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it).",
+   "entries": [
+    "dfhl-20220326-auctus",
+    "dfhl-20220928-mevbot",
+    "dfhl-20221011-rabby-wallet-swaprouter",
+    "dfhl-20221024-multicallwithoutcheck",
+    "dfhl-20221108-mev-0ad8",
+    "dfhl-20221109-brahtopg",
+    "dfhl-20221225-rubic",
+    "dfhl-20230207-cowswap",
+    "dfhl-20230217-dexible",
+    "dfhl-20230218-revertfinance",
+    "dfhl-20230620-mimspell",
+    "dfhl-20230929-dexrouter"
+   ],
+   "lessons": [
+    "LL-arbitrary-call"
+   ]
+  },
+  {
+   "id": "W-LIB-input-validation",
+   "class": "input-validation",
+   "level": "insufficient evidence",
+   "statement": "input-validation: insufficient evidence. 0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it).",
+   "entries": [
+    "dfhl-20201121-pickle-finance",
+    "dfhl-20210916-sushiswap-miso",
+    "dfhl-20220118-multichain-anyswap",
+    "dfhl-20220322-compoundtusdsweeptokenbypass",
+    "dfhl-20220902-bad-guys-by-rpf",
+    "dfhl-20221002-transit-swap",
+    "dfhl-20221021-olympusdao",
+    "dfhl-20221116-sheepfarm",
+    "dfhl-20221118-polynomial",
+    "dfhl-20221211-mevbot-0x28d9",
+    "dfhl-20221230-dfs",
+    "dfhl-20230409-sushiswap"
+   ],
+   "lessons": [
+    "LL-input-validation"
+   ]
+  },
+  {
+   "id": "W-LIB-signature-replay",
+   "class": "signature-replay",
+   "level": "insufficient evidence",
+   "statement": "signature-replay: insufficient evidence. 0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it).",
+   "entries": [
+    "dfhl-20221020-bego",
+    "dfhl-20230703-azukidao",
+    "dfhl-20230723-mintofinance",
+    "dfhl-20240516-tch",
+    "dfhl-20250123-odos",
+    "dfhl-20250717-unverified",
+    "dfhl-20250729-anyswapwethpermit",
+    "dfhl-20260423-giddyvaultv3",
+    "dfhl-20260507-trustedvolumes",
+    "dfhl-20260521-muredistribution",
+    "dfhl-20260528-legendarymoneymonnft",
+    "dfhl-20260530-aros"
+   ],
+   "lessons": [
+    "LL-signature-replay"
+   ]
+  },
+  {
+   "id": "W-LIB-bad-randomness",
+   "class": "bad-randomness",
+   "level": "insufficient evidence",
+   "statement": "bad-randomness: insufficient evidence. 0 of the 3 T1/T2 vulnerable/fixed pairs needed (1 synthetic pairs do not count toward it).",
+   "entries": [
+    "dfhl-20220824-luckytiger-nft",
+    "dfhl-20221205-rfb",
+    "dfhl-20250314-h2o",
+    "dfhl-20260319-atmblindbox",
+    "sb-bad-randomness-blackjack",
+    "sb-bad-randomness-etheraffle",
+    "sb-bad-randomness-guess-the-random-number",
+    "sb-bad-randomness-lottery",
+    "sb-bad-randomness-lucky-doubler",
+    "sb-bad-randomness-old-blockhash",
+    "sb-bad-randomness-random-number-generator",
+    "sb-bad-randomness-smart-billions"
+   ],
+   "lessons": [
+    "LL-bad-randomness"
+   ]
+  },
+  {
+   "id": "W-LIB-denial-of-service",
+   "class": "denial-of-service",
+   "level": "insufficient evidence",
+   "statement": "denial-of-service: insufficient evidence. 0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it).",
+   "entries": [
+    "sb-denial-of-service-auction",
+    "sb-denial-of-service-dos-address",
+    "sb-denial-of-service-dos-number",
+    "sb-denial-of-service-dos-simple",
+    "sb-denial-of-service-list-dos",
+    "sb-denial-of-service-send-loop"
+   ],
+   "lessons": [
+    "LL-denial-of-service"
+   ]
+  },
+  {
+   "id": "W-LIB-front-running",
+   "class": "front-running",
+   "level": "insufficient evidence",
+   "statement": "front-running: insufficient evidence. 0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it).",
+   "entries": [
+    "dfhl-20210125-sushi-badger-digg",
+    "dfhl-20240408-squid",
+    "dfhl-20240522-burner",
+    "sb-front-running-erc20",
+    "sb-front-running-eth-tx-order-dependence-minimal",
+    "sb-front-running-findthishash",
+    "sb-front-running-odds-and-evens"
+   ],
+   "lessons": [
+    "LL-front-running"
+   ]
+  },
+  {
+   "id": "W-LIB-time-manipulation",
+   "class": "time-manipulation",
+   "level": "insufficient evidence",
+   "statement": "time-manipulation: insufficient evidence. 0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it).",
+   "entries": [
+    "sb-time-manipulation-ether-lotto",
+    "sb-time-manipulation-governmental-survey",
+    "sb-time-manipulation-lottopollo",
+    "sb-time-manipulation-roulette",
+    "sb-time-manipulation-timed-crowdsale"
+   ],
+   "lessons": [
+    "LL-time-manipulation"
+   ]
+  },
+  {
+   "id": "W-LIB-short-addresses",
+   "class": "short-addresses",
+   "level": "insufficient evidence",
+   "statement": "short-addresses: insufficient evidence. 0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it).",
+   "entries": [
+    "sb-short-addresses-short-address-example"
+   ],
+   "lessons": [
+    "LL-short-addresses"
+   ]
+  },
+  {
+   "id": "W-LIB-other",
+   "class": "other",
+   "level": "insufficient evidence",
+   "statement": "other: insufficient evidence. 0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it).",
+   "entries": [
+    "sb-other-crypto-roulette",
+    "sb-other-name-registrar",
+    "sb-other-open-address-lottery"
+   ],
+   "lessons": [
+    "LL-other"
+   ]
+  },
+  {
+   "id": "W-LIB-unclassified",
+   "class": "unclassified",
+   "level": "insufficient evidence",
+   "statement": "unclassified: insufficient evidence. 0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it).",
+   "entries": [
+    "dfhl-20171106-parity",
+    "dfhl-20200628-balancer-protocol",
+    "dfhl-20200804-opyn-protocol",
+    "dfhl-20200912-bzx",
+    "dfhl-20201026-harvest-finance",
+    "dfhl-20210204-yearn-ydai",
+    "dfhl-20210305-paid-network",
+    "dfhl-20210308-dodo",
+    "dfhl-20210527-julswap",
+    "dfhl-20210622-eleven-finance",
+    "dfhl-20210625-xwin-finance",
+    "dfhl-20210728-levyathan-finance"
+   ],
+   "lessons": [
+    "LL-unclassified"
+   ]
+  }
+ ],
+ "proposals": [
+  {
+   "id": "P-LIB-01-arithmetic",
+   "rank": 1,
+   "kind": "intake",
+   "class": "arithmetic",
+   "addresses": [
+    "W-LIB-arithmetic"
+   ],
+   "entries": [
+    "dfhl-20180422-beauty-chain",
+    "dfhl-20180424-smartmesh",
+    "dfhl-20220320-umbrella-network",
+    "dfhl-20220411-creat-future",
+    "dfhl-20220803-qixi",
+    "dfhl-20230315-poolz",
+    "dfhl-20230415-hundredfinance",
+    "dfhl-20230617-midascapitalxyz",
+    "dfhl-20230704-baocommunity",
+    "dfhl-20230827-balancer",
+    "dfhl-20231013-wiselending",
+    "dfhl-20231018-hopelend"
+   ],
+   "lessons": [
+    "LL-arithmetic"
+   ],
+   "idea": "Find vulnerable/fixed pairs for arithmetic with a T1 or T2 label (0 of 3); until then nothing for this class can be built or judged.",
+   "ready": false,
+   "ready_rule": "build proposal and at least 3 studied T1/T2 pairs (library-proposals/2026-12-03)",
+   "next_step": "intake: seek arithmetic pairs (fix commit or reproduced test) from an approved source"
+  },
+  {
+   "id": "P-LIB-02-access-control",
+   "rank": 2,
+   "kind": "intake",
+   "class": "access-control",
+   "addresses": [
+    "W-LIB-access-control"
+   ],
+   "entries": [
+    "dfhl-20170719-parity-multisig",
+    "dfhl-20200618-bancor-protocol",
+    "dfhl-20210607-88mph-nft",
+    "dfhl-20220208-sandbox-land",
+    "dfhl-20220801-reaper-farm",
+    "dfhl-20220902-shadowfi",
+    "dfhl-20220908-ragnarok-online-invasion",
+    "dfhl-20220913-mevbot-private-tx",
+    "dfhl-20221001-babyswap",
+    "dfhl-20221009-xave-finance",
+    "dfhl-20221011-templedao",
+    "dfhl-20221017-uerii-token"
+   ],
+   "lessons": [
+    "LL-access-control"
+   ],
+   "idea": "Find vulnerable/fixed pairs for access-control with a T1 or T2 label (0 of 3); until then nothing for this class can be built or judged.",
+   "ready": false,
+   "ready_rule": "build proposal and at least 3 studied T1/T2 pairs (library-proposals/2026-12-03)",
+   "next_step": "intake: seek access-control pairs (fix commit or reproduced test) from an approved source"
+  },
+  {
+   "id": "P-LIB-03-bad-randomness",
+   "rank": 3,
+   "kind": "intake",
+   "class": "bad-randomness",
+   "addresses": [
+    "W-LIB-bad-randomness"
+   ],
+   "entries": [
+    "dfhl-20220824-luckytiger-nft",
+    "dfhl-20221205-rfb",
+    "dfhl-20250314-h2o",
+    "dfhl-20260319-atmblindbox",
+    "sb-bad-randomness-blackjack",
+    "sb-bad-randomness-etheraffle",
+    "sb-bad-randomness-guess-the-random-number",
+    "sb-bad-randomness-lottery",
+    "sb-bad-randomness-lucky-doubler",
+    "sb-bad-randomness-old-blockhash",
+    "sb-bad-randomness-random-number-generator",
+    "sb-bad-randomness-smart-billions"
+   ],
+   "lessons": [
+    "LL-bad-randomness"
+   ],
+   "idea": "Find vulnerable/fixed pairs for bad-randomness with a T1 or T2 label (0 of 3); until then nothing for this class can be built or judged.",
+   "ready": false,
+   "ready_rule": "build proposal and at least 3 studied T1/T2 pairs (library-proposals/2026-12-03)",
+   "next_step": "intake: seek bad-randomness pairs (fix commit or reproduced test) from an approved source"
+  },
+  {
+   "id": "P-LIB-04-denial-of-service",
+   "rank": 4,
+   "kind": "intake",
+   "class": "denial-of-service",
+   "addresses": [
+    "W-LIB-denial-of-service"
+   ],
+   "entries": [
+    "sb-denial-of-service-auction",
+    "sb-denial-of-service-dos-address",
+    "sb-denial-of-service-dos-number",
+    "sb-denial-of-service-dos-simple",
+    "sb-denial-of-service-list-dos",
+    "sb-denial-of-service-send-loop"
+   ],
+   "lessons": [
+    "LL-denial-of-service"
+   ],
+   "idea": "Find vulnerable/fixed pairs for denial-of-service with a T1 or T2 label (0 of 3); until then nothing for this class can be built or judged.",
+   "ready": false,
+   "ready_rule": "build proposal and at least 3 studied T1/T2 pairs (library-proposals/2026-12-03)",
+   "next_step": "intake: seek denial-of-service pairs (fix commit or reproduced test) from an approved source"
+  },
+  {
+   "id": "P-LIB-05-time-manipulation",
+   "rank": 5,
+   "kind": "intake",
+   "class": "time-manipulation",
+   "addresses": [
+    "W-LIB-time-manipulation"
+   ],
+   "entries": [
+    "sb-time-manipulation-ether-lotto",
+    "sb-time-manipulation-governmental-survey",
+    "sb-time-manipulation-lottopollo",
+    "sb-time-manipulation-roulette",
+    "sb-time-manipulation-timed-crowdsale"
+   ],
+   "lessons": [
+    "LL-time-manipulation"
+   ],
+   "idea": "Find vulnerable/fixed pairs for time-manipulation with a T1 or T2 label (0 of 3); until then nothing for this class can be built or judged.",
+   "ready": false,
+   "ready_rule": "build proposal and at least 3 studied T1/T2 pairs (library-proposals/2026-12-03)",
+   "next_step": "intake: seek time-manipulation pairs (fix commit or reproduced test) from an approved source"
+  },
+  {
+   "id": "P-LIB-06-front-running",
+   "rank": 6,
+   "kind": "intake",
+   "class": "front-running",
+   "addresses": [
+    "W-LIB-front-running"
+   ],
+   "entries": [
+    "dfhl-20210125-sushi-badger-digg",
+    "dfhl-20240408-squid",
+    "dfhl-20240522-burner",
+    "sb-front-running-erc20",
+    "sb-front-running-eth-tx-order-dependence-minimal",
+    "sb-front-running-findthishash",
+    "sb-front-running-odds-and-evens"
+   ],
+   "lessons": [
+    "LL-front-running"
+   ],
+   "idea": "Find vulnerable/fixed pairs for front-running with a T1 or T2 label (0 of 3); until then nothing for this class can be built or judged.",
+   "ready": false,
+   "ready_rule": "build proposal and at least 3 studied T1/T2 pairs (library-proposals/2026-12-03)",
+   "next_step": "intake: seek front-running pairs (fix commit or reproduced test) from an approved source"
+  },
+  {
+   "id": "P-LIB-07-reentrancy",
+   "rank": 7,
+   "kind": "intake",
+   "class": "reentrancy",
+   "addresses": [
+    "W-LIB-reentrancy"
+   ],
+   "entries": [
+    "dfhl-20181007-spankchain",
+    "dfhl-20200418-uniswapv1",
+    "dfhl-20200419-lendfme",
+    "dfhl-20210508-value-defi",
+    "dfhl-20210509-raricapital",
+    "dfhl-20210527-burgerswap",
+    "dfhl-20210817-xsurge",
+    "dfhl-20210830-cream-finance",
+    "dfhl-20211218-grim-finance",
+    "dfhl-20211221-visor-finance",
+    "dfhl-20220305-bacon-protocol",
+    "dfhl-20220313-hundred-finance"
+   ],
+   "lessons": [
+    "LL-reentrancy"
+   ],
+   "idea": "Find vulnerable/fixed pairs for reentrancy with a T1 or T2 label (0 of 3); until then nothing for this class can be built or judged.",
+   "ready": false,
+   "ready_rule": "build proposal and at least 3 studied T1/T2 pairs (library-proposals/2026-12-03)",
+   "next_step": "intake: seek reentrancy pairs (fix commit or reproduced test) from an approved source"
+  },
+  {
+   "id": "P-LIB-08-other",
+   "rank": 8,
+   "kind": "intake",
+   "class": "other",
+   "addresses": [
+    "W-LIB-other"
+   ],
+   "entries": [
+    "sb-other-crypto-roulette",
+    "sb-other-name-registrar",
+    "sb-other-open-address-lottery"
+   ],
+   "lessons": [
+    "LL-other"
+   ],
+   "idea": "Find vulnerable/fixed pairs for other with a T1 or T2 label (0 of 3); until then nothing for this class can be built or judged.",
+   "ready": false,
+   "ready_rule": "build proposal and at least 3 studied T1/T2 pairs (library-proposals/2026-12-03)",
+   "next_step": "intake: seek other pairs (fix commit or reproduced test) from an approved source"
+  },
+  {
+   "id": "P-LIB-09-short-addresses",
+   "rank": 9,
+   "kind": "intake",
+   "class": "short-addresses",
+   "addresses": [
+    "W-LIB-short-addresses"
+   ],
+   "entries": [
+    "sb-short-addresses-short-address-example"
+   ],
+   "lessons": [
+    "LL-short-addresses"
+   ],
+   "idea": "Find vulnerable/fixed pairs for short-addresses with a T1 or T2 label (0 of 3); until then nothing for this class can be built or judged.",
+   "ready": false,
+   "ready_rule": "build proposal and at least 3 studied T1/T2 pairs (library-proposals/2026-12-03)",
+   "next_step": "intake: seek short-addresses pairs (fix commit or reproduced test) from an approved source"
+  },
+  {
+   "id": "P-LIB-10-initializer",
+   "rank": 10,
+   "kind": "intake",
+   "class": "initializer",
+   "addresses": [
+    "W-LIB-initializer"
+   ],
+   "entries": [
+    "dfhl-20240430-pikefinance",
+    "dfhl-20260510-renegade",
+    "dfhl-20260916-startale",
+    "syn-initializer-reinit"
+   ],
+   "lessons": [
+    "LL-initializer"
+   ],
+   "idea": "Find vulnerable/fixed pairs for initializer with a T1 or T2 label (0 of 3); until then nothing for this class can be built or judged.",
+   "ready": false,
+   "ready_rule": "build proposal and at least 3 studied T1/T2 pairs (library-proposals/2026-12-03)",
+   "next_step": "intake: seek initializer pairs (fix commit or reproduced test) from an approved source"
+  },
+  {
+   "id": "P-LIB-11-unclassified",
+   "rank": 11,
+   "kind": "intake",
+   "class": "unclassified",
+   "addresses": [
+    "W-LIB-unclassified"
+   ],
+   "entries": [
+    "dfhl-20171106-parity",
+    "dfhl-20200628-balancer-protocol",
+    "dfhl-20200804-opyn-protocol",
+    "dfhl-20200912-bzx",
+    "dfhl-20201026-harvest-finance",
+    "dfhl-20210204-yearn-ydai",
+    "dfhl-20210305-paid-network",
+    "dfhl-20210308-dodo",
+    "dfhl-20210527-julswap",
+    "dfhl-20210622-eleven-finance",
+    "dfhl-20210625-xwin-finance",
+    "dfhl-20210728-levyathan-finance"
+   ],
+   "lessons": [
+    "LL-unclassified"
+   ],
+   "idea": "Find vulnerable/fixed pairs for unclassified with a T1 or T2 label (0 of 3); until then nothing for this class can be built or judged.",
+   "ready": false,
+   "ready_rule": "build proposal and at least 3 studied T1/T2 pairs (library-proposals/2026-12-03)",
+   "next_step": "intake: seek unclassified pairs (fix commit or reproduced test) from an approved source"
+  },
+  {
+   "id": "P-LIB-12-business-logic",
+   "rank": 12,
+   "kind": "intake",
+   "class": "business-logic",
+   "addresses": [
+    "W-LIB-business-logic"
+   ],
+   "entries": [
+    "dfhl-20201229-cover-protocol",
+    "dfhl-20210428-uranium",
+    "dfhl-20210502-spartan",
+    "dfhl-20210516-bearn",
+    "dfhl-20210603-pancakehunny",
+    "dfhl-20210702-chainswap",
+    "dfhl-20210710-chainswap",
+    "dfhl-20210804-popsicle",
+    "dfhl-20210915-nimbus-platform",
+    "dfhl-20210915-nowswap-platform",
+    "dfhl-20220309-fantasm-finance",
+    "dfhl-20220421-zeed-finance"
+   ],
+   "lessons": [
+    "LL-business-logic"
+   ],
+   "idea": "Find vulnerable/fixed pairs for business-logic with a T1 or T2 label (0 of 3); until then nothing for this class can be built or judged.",
+   "ready": false,
+   "ready_rule": "build proposal and at least 3 studied T1/T2 pairs (library-proposals/2026-12-03)",
+   "next_step": "intake: seek business-logic pairs (fix commit or reproduced test) from an approved source"
+  },
+  {
+   "id": "P-LIB-13-price-manipulation",
+   "rank": 13,
+   "kind": "intake",
+   "class": "price-manipulation",
+   "addresses": [
+    "W-LIB-price-manipulation"
+   ],
+   "entries": [
+    "dfhl-20210519-pancakebunny",
+    "dfhl-20210804-waultfinace",
+    "dfhl-20211015-indexed-finance",
+    "dfhl-20211027-creamfinance",
+    "dfhl-20211130-monox-finance",
+    "dfhl-20220321-onering-finance",
+    "dfhl-20220412-elephantmoney",
+    "dfhl-20220415-rikkei-finance",
+    "dfhl-20220428-deus-dao",
+    "dfhl-20220508-fortress-loans",
+    "dfhl-20220529-novo-protocol",
+    "dfhl-20220606-discover"
+   ],
+   "lessons": [
+    "LL-price-manipulation"
+   ],
+   "idea": "Find vulnerable/fixed pairs for price-manipulation with a T1 or T2 label (0 of 3); until then nothing for this class can be built or judged.",
+   "ready": false,
+   "ready_rule": "build proposal and at least 3 studied T1/T2 pairs (library-proposals/2026-12-03)",
+   "next_step": "intake: seek price-manipulation pairs (fix commit or reproduced test) from an approved source"
+  },
+  {
+   "id": "P-LIB-14-unchecked-call",
+   "rank": 14,
+   "kind": "intake",
+   "class": "unchecked-call",
+   "addresses": [
+    "W-LIB-unchecked-call"
+   ],
+   "entries": [
+    "sb-unchecked-low-level-calls-0x07f7ecb66d788ab01dc93b9b71a88401de7d0f2e",
+    "sb-unchecked-low-level-calls-0x0cbe050f75bc8f8c2d6c0d249fea125fd6e1acc9",
+    "sb-unchecked-low-level-calls-0x19cf8481ea15427a98ba3cdd6d9e14690011ab10",
+    "sb-unchecked-low-level-calls-0x2972d548497286d18e92b5fa1f8f9139e5653fd2",
+    "sb-unchecked-low-level-calls-0x39cfd754c85023648bf003bea2dd498c5612abfa",
+    "sb-unchecked-low-level-calls-0x3a0e9acd953ffc0dd18d63603488846a6b8b2b01",
+    "sb-unchecked-low-level-calls-0x3e013fc32a54c4c5b6991ba539dcd0ec4355c859",
+    "sb-unchecked-low-level-calls-0x3f2ef511aa6e75231e4deafc7a3d2ecab3741de2",
+    "sb-unchecked-low-level-calls-0x4051334adc52057aca763453820cb0e045076ef3",
+    "sb-unchecked-low-level-calls-0x4a66ad0bca2d700f11e1f2fc2c106f7d3264504c",
+    "sb-unchecked-low-level-calls-0x4b71ad9c1a84b9b643aa54fdd66e2dec96e8b152",
+    "sb-unchecked-low-level-calls-0x524960d55174d912768678d8c606b4d50b79d7b1"
+   ],
+   "lessons": [
+    "LL-unchecked-call"
+   ],
+   "idea": "Find vulnerable/fixed pairs for unchecked-call with a T1 or T2 label (0 of 3); until then nothing for this class can be built or judged.",
+   "ready": false,
+   "ready_rule": "build proposal and at least 3 studied T1/T2 pairs (library-proposals/2026-12-03)",
+   "next_step": "intake: seek unchecked-call pairs (fix commit or reproduced test) from an approved source"
+  },
+  {
+   "id": "P-LIB-15-token-accounting",
+   "rank": 15,
+   "kind": "intake",
+   "class": "token-accounting",
+   "addresses": [
+    "W-LIB-token-accounting"
+   ],
+   "entries": [
+    "dfhl-20210628-safedollar",
+    "dfhl-20210912-zabu-finance",
+    "dfhl-20220524-hackdao",
+    "dfhl-20220809-anch",
+    "dfhl-20230119-shoco",
+    "dfhl-20230126-tinu",
+    "dfhl-20230130-bevo",
+    "dfhl-20230206-fdp",
+    "dfhl-20230210-sheep",
+    "dfhl-20230322-bigfi",
+    "dfhl-20230419-olife",
+    "dfhl-20230509-hodl"
+   ],
+   "lessons": [
+    "LL-token-accounting"
+   ],
+   "idea": "Find vulnerable/fixed pairs for token-accounting with a T1 or T2 label (0 of 3); until then nothing for this class can be built or judged.",
+   "ready": false,
+   "ready_rule": "build proposal and at least 3 studied T1/T2 pairs (library-proposals/2026-12-03)",
+   "next_step": "intake: seek token-accounting pairs (fix commit or reproduced test) from an approved source"
+  },
+  {
+   "id": "P-LIB-16-input-validation",
+   "rank": 16,
+   "kind": "intake",
+   "class": "input-validation",
+   "addresses": [
+    "W-LIB-input-validation"
+   ],
+   "entries": [
+    "dfhl-20201121-pickle-finance",
+    "dfhl-20210916-sushiswap-miso",
+    "dfhl-20220118-multichain-anyswap",
+    "dfhl-20220322-compoundtusdsweeptokenbypass",
+    "dfhl-20220902-bad-guys-by-rpf",
+    "dfhl-20221002-transit-swap",
+    "dfhl-20221021-olympusdao",
+    "dfhl-20221116-sheepfarm",
+    "dfhl-20221118-polynomial",
+    "dfhl-20221211-mevbot-0x28d9",
+    "dfhl-20221230-dfs",
+    "dfhl-20230409-sushiswap"
+   ],
+   "lessons": [
+    "LL-input-validation"
+   ],
+   "idea": "Find vulnerable/fixed pairs for input-validation with a T1 or T2 label (0 of 3); until then nothing for this class can be built or judged.",
+   "ready": false,
+   "ready_rule": "build proposal and at least 3 studied T1/T2 pairs (library-proposals/2026-12-03)",
+   "next_step": "intake: seek input-validation pairs (fix commit or reproduced test) from an approved source"
+  },
+  {
+   "id": "P-LIB-17-arbitrary-call",
+   "rank": 17,
+   "kind": "intake",
+   "class": "arbitrary-call",
+   "addresses": [
+    "W-LIB-arbitrary-call"
+   ],
+   "entries": [
+    "dfhl-20220326-auctus",
+    "dfhl-20220928-mevbot",
+    "dfhl-20221011-rabby-wallet-swaprouter",
+    "dfhl-20221024-multicallwithoutcheck",
+    "dfhl-20221108-mev-0ad8",
+    "dfhl-20221109-brahtopg",
+    "dfhl-20221225-rubic",
+    "dfhl-20230207-cowswap",
+    "dfhl-20230217-dexible",
+    "dfhl-20230218-revertfinance",
+    "dfhl-20230620-mimspell",
+    "dfhl-20230929-dexrouter"
+   ],
+   "lessons": [
+    "LL-arbitrary-call"
+   ],
+   "idea": "Find vulnerable/fixed pairs for arbitrary-call with a T1 or T2 label (0 of 3); until then nothing for this class can be built or judged.",
+   "ready": false,
+   "ready_rule": "build proposal and at least 3 studied T1/T2 pairs (library-proposals/2026-12-03)",
+   "next_step": "intake: seek arbitrary-call pairs (fix commit or reproduced test) from an approved source"
+  },
+  {
+   "id": "P-LIB-18-signature-replay",
+   "rank": 18,
+   "kind": "intake",
+   "class": "signature-replay",
+   "addresses": [
+    "W-LIB-signature-replay"
+   ],
+   "entries": [
+    "dfhl-20221020-bego",
+    "dfhl-20230703-azukidao",
+    "dfhl-20230723-mintofinance",
+    "dfhl-20240516-tch",
+    "dfhl-20250123-odos",
+    "dfhl-20250717-unverified",
+    "dfhl-20250729-anyswapwethpermit",
+    "dfhl-20260423-giddyvaultv3",
+    "dfhl-20260507-trustedvolumes",
+    "dfhl-20260521-muredistribution",
+    "dfhl-20260528-legendarymoneymonnft",
+    "dfhl-20260530-aros"
+   ],
+   "lessons": [
+    "LL-signature-replay"
+   ],
+   "idea": "Find vulnerable/fixed pairs for signature-replay with a T1 or T2 label (0 of 3); until then nothing for this class can be built or judged.",
+   "ready": false,
+   "ready_rule": "build proposal and at least 3 studied T1/T2 pairs (library-proposals/2026-12-03)",
+   "next_step": "intake: seek signature-replay pairs (fix commit or reproduced test) from an approved source"
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+{
+ "class": "reentrancy",
+ "tier": "S",
+ "explanation": "The external call sends ether before the caller's balance is cleared, so a contract receiving the ether can call withdraw again and be paid the same balance twice.",
+ "why_fix_works": "The balance is cleared before the call (checks-effects-interactions): a re-entered withdraw sees zero.",
+ "authored": "2026-12-03",
+ "note": "synthetic twin pair; labels are the author's, written before any engine ran on it"
+}

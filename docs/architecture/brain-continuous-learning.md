@@ -49,3 +49,36 @@ system.
 | C. A new machine | money | owner approval |
 
 Recommended: A first, because it needs no infrastructure and keeps every change on a branch for review.
+
+## Phase 1 as built (2026-12-03, branch feat/library-1)
+
+| step | where | what it does |
+|---|---|---|
+| entry format | `apps/api/src/library/types.ts` | seven linked parts (vulnerable code, explanation, exploit or reproduction, fixed code, why the fix works, engine study records, lesson link); every label and part carries a tier (T1 reproduced, T2 accepted by judges with a fix commit, T3 extracted/unchecked, S synthetic); provenance (source, URL, licence, commit, retrieval date), exposure, partition and every referenced repository name with its POOL.md half |
+| intake | `scripts/library/build.ts` | read-only clones pinned in `library/sources.json`; content written to the library store `AGENTSMITH_LIBRARY_DIR` (default `~/.cache/agentsmith-library`), outside the repository tree, one canary line per file; the repository holds names, hashes and decisions only (`library/records/*.json`) |
+| study | `scripts/library/build.ts` | structural analyzer and Slither (verified tools image; else NOT RUN) on every stored vulnerable and fixed version; detected/missed and quiet/false-alarm per engine per entry (contract-level unit, as eval/layer1) |
+| map | `apps/api/src/library/understanding.ts` | thresholds fixed and tested in the commit before the first map (`understanding-rules/2026-12-03`: 3 real pairs, below 50% caught needs research, 80% caught with no false alarm understood) |
+| Forge link | `apps/api/src/library/proposals.ts` | map -> weaknesses -> proposals ranked by fixed rules, citing entries and lessons; `ready` = a build proposal with at least 3 studied T1/T2 pairs; `qualifyOnLibrary` uses the Forge's rejection-on-regression rule |
+| isolation (G-KISO) | `apps/api/src/library/{reservations,isolation}.ts`, `eval/reserved-sources.json`, `kiso.test.ts`, `integration/library-isolation.integration.test.ts` | KISO-1 to KISO-7 as tests; `eval/library-used.json` lists every repository the library names |
+| web | `apps/web/src/view-library.ts` | "What it doesn't understand yet" in "How it's getting better" (GET `/v1/brain/library`) |
+
+## The scheduled cycle (contract)
+
+`npm run brain:cycle -- --state <file> [--offline] [--main-sha <sha>]` (code: `scripts/brain-cycle.ts`, state helpers
+`scripts/brain-cycle/state.ts`). Deterministic and idempotent; no AI call, no chain, no exploit execution; it never merges, pushes,
+deploys or promotes (a test scans its code for any of these).
+
+1. The session checks out `origin/main` and reads the state: `git show origin/brain-cycle/state:state.json > <file>` (absent on the first
+   run: the cycle starts from the initial state). `readStateFromRef` does the same without a checkout.
+2. It runs the cycle. Inputs: the checkout's commit (`main_sha`), the library manifest hash (sha256 over `library/sources.json`, the
+   authored pairs in `library/synthetic`, `eval/reserved-sources.json`, the class/understanding/proposal rule versions and the engines
+   that can run), and every Forge candidate's derived stage. When all three equal the state's, it prints `nothing new` and exits at once.
+3. Otherwise it clones missing sources (read-only, at their pins), rebuilds the store, studies every version (Slither results cached by
+   content hash and tools-lock digest), writes `library/records/*`, `apps/api/src/library/library.generated.ts`,
+   `apps/web/test/fixtures/library.json` and `eval/library-used.json`, prints a change summary (entries added/removed, levels changed,
+   proposals), and writes the new state.
+4. `state.json` (`agentsmith-brain-cycle-state/1`): `main_sha`, `library_manifest_hash`, `candidates` (id, stage, next step), `records_hash`,
+   `open_proposals` (top five with `ready` and next step), `runs`. The session commits ONLY this file to the branch `brain-cycle/state`.
+   If the generated records changed, the session puts them on a separate review branch; the cycle never merges anything into main.
+5. When the top proposal is `ready` and has no candidate yet, the session may hand it to a builder (a Claude Code session) on a branch.
+   Promotion still needs the owner, an independent reviewer and a blind measurement (Forge gate).
