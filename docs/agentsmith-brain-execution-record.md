@@ -52,6 +52,12 @@ BUILT / CONNECTED / VERIFIED (tests) / MERGED / DEPLOYED / OPERATIONAL (seen wor
 
 ## Log
 
+- 2026-12-03: PR #70 merged (`aee07de`). Verify on `0ea59b8` 6 of 6 with one listed type-check exception (the frozen runner,
+  checked under `tsconfig.frozen-runners.json` without `noUncheckedIndexedAccess`). GitHub CI shows three failures that end two
+  seconds after starting with no output, the same as on `953179b` (Actions does not run on this account); they were read after the
+  merge, not before, which was a process slip. Image `sha256:61930ec2…8edce0c6` smoke 41/41, deployed to the API (started) and
+  autopilot (stopped) machines; collector and bounty-enrich untouched; `/health/live` 200, `/v1/brain` 401, live `view-brain.js`
+  hash-identical to the tested build. Production now stores a schema 2 blob (builder state-conditions/1) per analysed run.
 - 2026-12-03: schema 2 state conditions, rule H2 and the state-sequence experiment built (`0ac7d3e`). Synthetic: H2 overlapped the
   structural engine's writer lead in 3 of 4 questions; the only Brain-only question was a by-design `start()`. Real code
   (`eval/dev/brain-h2-nssc-1`, preregistered at `2c4a059`): all four predictions held, the demonstration rule was **not met**
@@ -108,3 +114,11 @@ BUILT / CONNECTED / VERIFIED (tests) / MERGED / DEPLOYED / OPERATIONAL (seen wor
 - 2026-12-03: audit of main (`642f36d`), production (API and autopilot on `30aa17f`), open PRs (#3 to #20, old stacked drafts, none
   current). Verdict release deployed and verified live. Known-answer truth loop run 1: two leads, both challenged, reproduced with
   forge, confirmed through the owner route, zero learned. Reproduction's effort row made optional. b1 draft written and tested.
+- 2026-12-03: The Forge (`GET /v1/brain/forge`, Brain tab panel) built on `feat/brain-forge`. It records lessons L1 to L11, loops
+  LOOP-1 to LOOP-3, weaknesses, proposals, candidates and their qualification. The promotion gate requires the owner, an independent
+  reviewer and a blind measurement; no promotion exists. Candidate C-H2-STATE-2 (H2/2 on state-conditions/2): qualified on synthetic
+  twins (incumbent 9/11, candidate 11/11, 0 regressions); real code NOT MEASURED. Candidate C-X-STATE-SEQUENCE-2 (experiment reach
+  @2: linking, constructor arguments, fallback/receive, bytes/string) merged from `feat/experiment-reach`: BUILT, 16 synthetic
+  fixtures expected = observed after one recorded failed expectation and an amendment; real code NOT MEASURED; frozen reproduction
+  files byte-identical to `88031fc`. Process slip L11: commit `dafc613` went in with 43 unread type errors (web test importing API
+  code); fixed in the next commit.

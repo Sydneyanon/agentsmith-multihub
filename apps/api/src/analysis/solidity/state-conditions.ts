@@ -19,13 +19,23 @@
 import { createHash } from "node:crypto";
 import { guardSide } from "./authority.js";
 import { ProgramIndex } from "./index.js";
-import type { FunctionDef } from "./parser.js";
+import type { Expr, FunctionDef, Stmt } from "./parser.js";
 import { Analyzer } from "./specialists.js";
 import type { Ev } from "./trace.js";
 import { SHARED_MODEL_SCHEMA, type At } from "./shared-model.js";
 
 export const STATE_CONDITIONS_SCHEMA = "agentsmith-shared-protocol-model/2";
 export const STATE_CONDITIONS_BUILDER = "state-conditions/1";
+/**
+ * Builder version 2 (lessons L1 and L2 of eval/dev/brain-h2-nssc-1, fixed on synthetic fixtures only). Version 1 stays the default
+ * and byte-identical (hypothesize-state.frozen.test.ts). Version 2 adds:
+ *   - a write whose function body runs only under a modifier's `if (<call>) _;` gate, with no caller check found, is
+ *     caller_guarded UNKNOWN (rule body-gated-by-unresolved-call), not false: the gate may be a caller check the model cannot see;
+ *   - the declaring contract of every variable a condition reads or a write writes, so roles can be looked up where they live;
+ *   - two writes to one variable on the same line are both recorded (lesson L7: version 1 kept the first, which could hide a
+ *     write not keyed by the caller behind one that is).
+ */
+export const STATE_CONDITIONS_BUILDER_2 = "state-conditions/2";
 
 export type ConditionKind = "reentrancy-lock" | "initialisation" | "deadline" | "time" | "pause" | "payment" | "input" | "unresolved" | "accounting" | "per-account" | "state";
 /** The classification rules, in the order they are tried. Fixed before any measurement; a change is a new builder version. */
@@ -53,16 +63,20 @@ export type StateCondition = {
   keyed_by_caller: { value: boolean; epistemic: "parsed" };
   uses_time: { value: boolean; epistemic: "parsed" };
   kind: { value: ConditionKind; epistemic: "derived" | "unknown"; rule: string; basis: string; assumed: string | null };
+  /** builder state-conditions/2 only: the contract that declares each variable read (parsed from the inheritance chain) */
+  reads_declared_in?: { value: Record<string, string>; epistemic: "parsed" };
 };
 export type StateWrite = {
   component: string; variable: string; function: string; entry_point: boolean; at: At[];
   text: { value: string; epistemic: "parsed" };
   keyed_by_caller: { value: boolean; epistemic: "parsed" };
   /** derived: a caller check was found on the function's trace, or the write sits in a branch a caller check decides. Found, never certified sufficient. */
-  caller_guarded: { value: boolean; epistemic: "derived"; rule: string };
+  caller_guarded: { value: boolean; epistemic: "derived"; rule: string } | { value: null; epistemic: "unknown"; rule: string };
+  /** builder state-conditions/2 only: the contract that declares the variable */
+  declared_in?: string;
 };
 export type StateConditionsDoc = {
-  schema: typeof STATE_CONDITIONS_SCHEMA; builder: typeof STATE_CONDITIONS_BUILDER;
+  schema: typeof STATE_CONDITIONS_SCHEMA; builder: typeof STATE_CONDITIONS_BUILDER | typeof STATE_CONDITIONS_BUILDER_2;
   extends: { schema: typeof SHARED_MODEL_SCHEMA; sha256: string; base_sha256: string };
   snapshot: { repository: string; commit_sha: string; manifest_sha256: string };
   inputs: Array<{ file: string; sha256: string }>;
@@ -113,11 +127,36 @@ export function classifyCondition(c: { reads: string[]; text: string; assumed: s
   return pick("state");
 }
 
+const hasCallExpr = (e: Expr | null | undefined): boolean => {
+  if (!e) return false;
+  switch (e.k) {
+    case "call": { const n = e.fn.k === "id" ? e.fn.name : e.fn.k === "member" ? e.fn.name : ""; return (!NOT_A_CALL.test(n) && n !== "") || hasCallExpr(e.fn) || e.args.some(hasCallExpr); }
+    case "member": return hasCallExpr(e.obj);
+    case "index": return hasCallExpr(e.obj) || hasCallExpr(e.idx);
+    case "unary": return hasCallExpr(e.e);
+    case "binary": case "assign": return hasCallExpr(e.l) || hasCallExpr(e.r);
+    case "ternary": return hasCallExpr(e.c) || hasCallExpr(e.a) || hasCallExpr(e.b);
+    case "tuple": return e.items.some(hasCallExpr);
+    default: return false;
+  }
+};
+const placeholderIn = (ss: Stmt[]): boolean => ss.some((st) => st.k === "placeholder" || (st.k === "if" && (placeholderIn(st.then) || placeholderIn(st.els)))
+  || ((st.k === "block" || st.k === "loop") && placeholderIn(st.body)) || (st.k === "try" && (placeholderIn(st.body) || st.catches.some(placeholderIn))));
+/** a modifier whose `_` is reached only through an `if` on a call's result (parsed); unconditional `_` anywhere means not gated */
+const gatedByCall = (m: FunctionDef): boolean => {
+  const body = m.body ?? [];
+  const bare = (ss: Stmt[]): boolean => ss.some((st) => st.k === "placeholder" || (st.k === "block" && bare(st.body)));
+  if (bare(body)) return false;
+  const walk = (ss: Stmt[]): boolean => ss.some((st) => (st.k === "if" && hasCallExpr(st.cond) && (placeholderIn(st.then) || placeholderIn(st.els))) || (st.k === "block" && walk(st.body)));
+  return walk(body);
+};
+
 /**
  * Builds the schema 2 extension of a schema 1 document. PURE: the same sources and the same schema 1 hash always give the same bytes.
  * It re-traces the sources with the same analyzer schema 1 used; it reads nothing from the schema 1 document but its identity.
  */
-export function buildStateConditions(sources: ReadonlyArray<{ path: string; text: string }>, extendsModel: { sha256: string; base_sha256: string }, snapshot: StateConditionsDoc["snapshot"]): { doc: StateConditionsDoc; json: string; sha256: string } {
+export function buildStateConditions(sources: ReadonlyArray<{ path: string; text: string }>, extendsModel: { sha256: string; base_sha256: string }, snapshot: StateConditionsDoc["snapshot"], options: { builder?: typeof STATE_CONDITIONS_BUILDER | typeof STATE_CONDITIONS_BUILDER_2 } = {}): { doc: StateConditionsDoc; json: string; sha256: string } {
+  const v2 = options.builder === STATE_CONDITIONS_BUILDER_2;
   const ix = new ProgramIndex(sources); const an = new Analyzer(ix);
   const inherited = ix.inheritedByDeployable();
   const conditions: StateCondition[] = []; const writes: StateWrite[] = []; const notModelled = new Set<string>(); let calleeSide = 0;
@@ -133,6 +172,7 @@ export function buildStateConditions(sources: ReadonlyArray<{ path: string; text
     const roles = an.roles(c.name);
     const roleKinds = (n: string) => roles.find((v) => v.variable === n)?.roles.map((r) => r.role as string) ?? [];
     const varType = (n: string) => ix.stateVar(c.name, n)?.type ?? null;
+    const declaredIn = (n: string) => ix.stateVar(c.name, n)?.owner ?? c.name;
     const traced = surface.map((f) => ({ f, id: `${c.name}.${sig(f)}`, t: an.trace(f) }));
     const condVars = new Set<string>();
     for (const { f, id, t } of traced) {
@@ -152,31 +192,36 @@ export function buildStateConditions(sources: ReadonlyArray<{ path: string; text
           text: { value: e.text.slice(0, 300), epistemic: "parsed" },
           reads: { value: [...e.reads].sort(), epistemic: "parsed", note: "state variables named directly in the condition; a variable read inside a function the condition calls is not listed" },
           keyed_by_caller: { value: BY_CALLER.test(e.text), epistemic: "parsed" }, uses_time: { value: TIME.test(e.text), epistemic: "parsed" }, kind,
+          ...(v2 ? { reads_declared_in: { value: Object.fromEntries([...e.reads].filter((r) => !r.startsWith("<")).sort().map((r) => [r, declaredIn(r)])), epistemic: "parsed" as const } } : {}),
         });
       }
     }
     for (const { f, id, t } of traced) {
       const entry = f.kind !== "constructor" && (f.visibility === "external" || f.visibility === "public") && f.mutability !== "view" && f.mutability !== "pure";
       const fnGuarded = t.events.some((e) => e.k === "guard" && e.auth && guardSide(ix, c.name, e) !== "callee-side");
+      const gates = v2 ? f.modifiers.map((mu) => ix.findModifier(c.name, mu.name)).filter((m): m is FunctionDef => !!m && gatedByCall(m)).map((m) => `modifier ${m.name}`) : [];
       const seenW = new Set<string>();
       for (const e of t.events) {
         if (e.k !== "write" || !condVars.has(e.variable)) continue;
-        const w = e as Extract<Ev, { k: "write" }>; const key = `${w.variable}:${w.file}:${w.line}`; if (seenW.has(key)) continue; seenW.add(key);
+        const w = e as Extract<Ev, { k: "write" }>; const key = v2 ? `${w.variable}:${w.file}:${w.line}:${w.text}` : `${w.variable}:${w.file}:${w.line}`; if (seenW.has(key)) continue; seenW.add(key); // v2 (lesson L7): two writes on one line are two writes
+        const gated = !fnGuarded && !w.prot && gates.length > 0 && !gates.includes(w.chain[0]?.fn ?? "");
         writes.push({ component: c.name, variable: w.variable, function: id, entry_point: entry, at: [at(w.file, w.line)], text: { value: w.text.slice(0, 300), epistemic: "parsed" },
           keyed_by_caller: { value: w.keyedByCaller, epistemic: "parsed" },
-          caller_guarded: { value: fnGuarded || w.prot, epistemic: "derived", rule: fnGuarded ? "caller-check-on-function-trace" : w.prot ? "inside-caller-checked-branch" : "no-caller-check-found" } });
+          caller_guarded: gated ? { value: null, epistemic: "unknown", rule: "body-gated-by-unresolved-call" }
+            : { value: fnGuarded || w.prot, epistemic: "derived", rule: fnGuarded ? "caller-check-on-function-trace" : w.prot ? "inside-caller-checked-branch" : "no-caller-check-found" },
+          ...(v2 ? { declared_in: declaredIn(w.variable) } : {}) });
       }
     }
   }
   conditions.sort((a, b) => cmp(a.id, b.id)); writes.sort((a, b) => cmp(`${a.component}.${a.variable}\u0000${a.function}\u0000${a.at[0]!.line_start}`, `${b.component}.${b.variable}\u0000${b.function}\u0000${b.at[0]!.line_start}`));
   const counts = Object.fromEntries(CONDITION_RULES.map((r) => [r.kind, conditions.filter((x) => x.kind.value === r.kind).length])) as Record<ConditionKind, number>;
   const doc: StateConditionsDoc = {
-    schema: STATE_CONDITIONS_SCHEMA, builder: STATE_CONDITIONS_BUILDER,
+    schema: STATE_CONDITIONS_SCHEMA, builder: v2 ? STATE_CONDITIONS_BUILDER_2 : STATE_CONDITIONS_BUILDER,
     extends: { schema: SHARED_MODEL_SCHEMA, sha256: extendsModel.sha256, base_sha256: extendsModel.base_sha256 }, snapshot,
     inputs: sources.map((s) => ({ file: s.path, sha256: sha(s.text) })).sort((a, b) => cmp(a.file, b.file)),
     sections: { state_conditions: {
       status: "computed", epistemic: "derived",
-      provenance: { analysis: "state-conditions", version: STATE_CONDITIONS_BUILDER, method: "non-authorising guards on each entry point's inlined trace (the same tracer as schema 1), classified by the fixed rules; writers of every variable those guards read, from the traces of the callable surface and constructors" },
+      provenance: { analysis: "state-conditions", version: v2 ? STATE_CONDITIONS_BUILDER_2 : STATE_CONDITIONS_BUILDER, method: "non-authorising guards on each entry point's inlined trace (the same tracer as schema 1), classified by the fixed rules; writers of every variable those guards read, from the traces of the callable surface and constructors" },
       note: "A condition is described, never certified. Kinds are rules over parsed text, names and roles; `pause` and `initialisation` by name can be wrong. Nothing here was executed or tested.",
       rules: CONDITION_RULES, conditions, writes,
       counts: { ...counts, conditions: conditions.length, entry_points_with_conditions: new Set(conditions.filter((x) => x.entry_point).map((x) => x.function)).size, callee_side_skipped: calleeSide },

@@ -2,8 +2,8 @@
   "schema": "agentsmith-release/1",
   "note": "The ONE release baseline. Every production machine must run `candidate.image` once approved; scripts/release-check.ts compares production with this file and exits non-zero on any drift. Update this file in the same commit as a new release candidate; set `approved` only when the owner approves it.",
   "candidate": {
-    "commit": "953179b9616c8cfed5b4e045bf83e6c868f32b20",
-    "image": "registry.fly.io/agentsmith-hub@sha256:3f041d7566782d7d741c0ba689d680cf437e91e959a68d91e6ec3012a047ed1b",
+    "commit": "aee07debdf130f20ada7b5082d2773b773ef6c5e",
+    "image": "registry.fly.io/agentsmith-hub@sha256:61930ec2a8b994cb15c13ca957d350037a2ce78331b291d913eb2e748edce0c6",
     "smoke": "41/41",
     "built_on": "2026-12-03",
     "analyzer": "structural-solidity/2 (specialists 1 + storage-reference writes, execution validators 1)",
@@ -28,16 +28,16 @@
     ]
   },
   "approved": {
-    "commit": "953179b9616c8cfed5b4e045bf83e6c868f32b20",
-    "image": "registry.fly.io/agentsmith-hub@sha256:3f041d7566782d7d741c0ba689d680cf437e91e959a68d91e6ec3012a047ed1b",
+    "commit": "aee07debdf130f20ada7b5082d2773b773ef6c5e",
+    "image": "registry.fly.io/agentsmith-hub@sha256:61930ec2a8b994cb15c13ca957d350037a2ce78331b291d913eb2e748edce0c6",
     "approved_on": "2026-12-03",
-    "scope": "Brain hypothesis experiment link (owner mandate 2026-12-03, PR #68): prediction and result of a Brain hypothesis read from the decision ledger where its tables exist, engine selection for a hypothesis, Brain-versus-engine comparison by function. The experiment runner is not in the image. No migration. API and autopilot machines only; collector and bounty-enrich untouched."
+    "scope": "Schema 2 state conditions stored per analysed run (no migration), rule H2 (brain-hypotheses-state/1) on the Brain tab, state-sequence experiment NOT in the image (measurement only), NSSC development measurement and OD-1 proposal (documents). Owner mandate 2026-12-03 (schema 2 as a compatible extension; continue through authorised deployment). API and autopilot machines only (autopilot stays stopped); collector and bounty-enrich untouched. Verification passed with one listed type-check exception (tsconfig.frozen-runners.json)."
   },
   "previous": {
     "api": {
-      "commit": "053d00b1954161ac29610b93ff1ed670e0d0a5f2",
-      "image": "registry.fly.io/agentsmith-hub@sha256:399f64a720dfa482b1dd55965d2c0c4cd8bd7bed3649fb37b75d60a9b8ba7911",
-      "note": "Decision ledger code (PR #64), replaced 2026-12-03 by a3bcdaf"
+      "commit": "953179b9616c8cfed5b4e045bf83e6c868f32b20",
+      "image": "registry.fly.io/agentsmith-hub@sha256:3f041d7566782d7d741c0ba689d680cf437e91e959a68d91e6ec3012a047ed1b",
+      "note": "Brain hypothesis experiment link (PR #68), replaced 2026-12-03 by aee07de"
     },
     "collector": {
       "commit": "f578e93ff9e6ca8d2fcaa98552f74c8ec0a93775",
