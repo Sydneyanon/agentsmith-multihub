@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { brainBody, fiveAnswers, historyTable, isBrain, loopDiagram, pulses, stageDetail, traceView, type Brain, type BrainStage, type LeadTrace, type StageKey } from "../src/view-brain.js";
+import { brainBody, fiveAnswers, historyTable, isBrain, loopDiagram, pulses, stageDetail, traceView, type Brain, type BrainStage, type LeadTrace, type StageKey, STAGE_STATUS } from "../src/view-brain.js";
 import { parseHash } from "../src/router.js";
 import { NAV } from "../src/vocab.js";
 
@@ -119,6 +119,34 @@ describe("Brain", () => {
     why.value = "reproduced by hand on a local fork"; go();
     select.value = "withdraw"; why.value = "duplicate of an earlier lead"; (form.querySelector("button") as HTMLButtonElement).disabled = false; go();
     expect(sent).toEqual([["adjudication", { verdict: "confirmed", reasoning: "reproduced by hand on a local fork" }], ["withdrawal", { reason: "duplicate of an earlier lead" }]]);
+  });
+
+  it("with the full vocabulary the form asks for the detail each verdict needs and sends it; the experience stage reads as storing, not learning", async () => {
+    const t: LeadTrace = { investigation_id: RUN, lead_id: "h1", standing: "survived_challenge", lead: { at: null, claim: "c", rationale: "", class: "x", by: "structural", by_kind: "deterministic_rule", version: "3", repository: null, commit: null, evidence: [] },
+      challenge: [], reproduction: { evaluations: [], steps: [] }, adjudication: [], other_reviews: [], experience: { records: [], linked: false, note: "n" },
+      adjudication_vocabulary: { available: ["confirmed", "false_positive", "insufficient_evidence", "unresolved", "out_of_scope", "valid_wrong_severity", "duplicate"], not_yet: [], note: "", severities: ["critical", "high", "medium", "low", "informational"] } };
+    const sent: Array<[string, Record<string, string>]> = [];
+    const form = traceView(t, async (path, body) => { sent.push([path, body]); }).querySelector("form.bn-verdict") as HTMLFormElement;
+    const select = form.querySelector("#bn-verdict") as HTMLSelectElement; const why = form.querySelector("textarea")!; const btn = form.querySelector("button") as HTMLButtonElement;
+    const go = () => { btn.disabled = false; form.dispatchEvent(new Event("submit", { cancelable: true })); };
+    const pick = (v: string) => { select.value = v; select.dispatchEvent(new Event("change")); };
+    expect(form.textContent).not.toContain("Not available yet");
+    expect([...form.querySelectorAll<HTMLElement>(".bn-extra")].every((e) => e.hidden)).toBe(true);
+    why.value = "long enough reasoning";
+    pick("valid_wrong_severity"); expect((form.querySelector('[data-for="valid_wrong_severity"]') as HTMLElement).hidden).toBe(false); expect((form.querySelector('[data-for="duplicate"]') as HTMLElement).hidden).toBe(true);
+    go(); expect(sent).toEqual([]); // no severity chosen
+    (form.querySelector("#bn-sev-judged") as HTMLSelectElement).value = "low"; go();
+    pick("duplicate"); go(); expect(sent).toHaveLength(1);
+    (form.querySelector("#bn-dup") as HTMLInputElement).value = "0b7f3c1e-2a4d-4c8e-9f10-1234567890ab"; go();
+    (form.querySelector("#bn-dup") as HTMLInputElement).value = "published report 12"; go();
+    pick("out_of_scope"); go(); expect(sent).toHaveLength(3);
+    (form.querySelector("#bn-scope") as HTMLInputElement).value = "tests are excluded"; go();
+    expect(sent.map(([, b]) => b)).toEqual([
+      { verdict: "valid_wrong_severity", reasoning: "long enough reasoning", severity_judged: "low" },
+      { verdict: "duplicate", reasoning: "long enough reasoning", duplicate_of_lead: "0b7f3c1e-2a4d-4c8e-9f10-1234567890ab" },
+      { verdict: "duplicate", reasoning: "long enough reasoning", duplicate_of_reference: "published report 12" },
+      { verdict: "out_of_scope", reasoning: "long enough reasoning", scope_basis: "tests are excluded" }]);
+    expect(STAGE_STATUS["storing_only"]).toMatchObject({ label: "Storing, not learning" });
   });
 
   it("history shows verified findings to date by week and refuses to state quality before a person has judged anything; stored is kept apart from learned", () => {

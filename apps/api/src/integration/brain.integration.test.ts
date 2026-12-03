@@ -1,9 +1,11 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { randomBytes } from "node:crypto";
 import Fastify, { type FastifyInstance } from "fastify";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { AuthFailureLimiter, registerBearerAuth } from "../auth.js";
 import { registerBrainRoutes } from "../brain/brain.js";
-import { assertIntegrationConfigured, migratedTestDatabase, skipIntegration, type TestDatabase } from "./harness.js";
+import { assertIntegrationConfigured, migratedTestDatabase, REPO_ROOT, skipIntegration, type TestDatabase } from "./harness.js";
 import { ResearchFixture } from "./research-helpers.js";
 
 vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
@@ -153,11 +155,81 @@ describe.skipIf(skipIntegration)("GET /v1/brain over real Postgres (the truth lo
     expect(stage(b, "challenge").status).toBe("active"); expect(stage(b, "challenge").counts.blinded_independent_reviews).toBe(1);
     expect(stage(b, "adjudication").counts.unresolved).toBe(stage(was, "adjudication").counts.unresolved + 1); expect(b.standings.unresolved).toBe(was.standings.unresolved + 1);
     // stored is not learned: one record is kept, and nothing has improved because of it
-    expect(stage(b, "experience").counts).toMatchObject({ records_stored: 1, linked_to_an_investigation: 0, used_for_calibration: 0, improvements_measured: 0 }); expect(stage(b, "experience").status).toBe("active");
+    expect(stage(b, "experience").counts).toMatchObject({ records_stored: 1, linked_to_an_investigation: 0, used_for_calibration: 0, improvements_measured: 0 }); expect(stage(b, "experience").status).toBe("storing_only"); // a stored record never reads as learning
     expect(b.summary.knows).toEqual({ targets_analysed: 1, contracts: 349, functions: 1901 });
     expect(b.summary.wrong.non_production_leads_excluded).toBe(12); expect(stage(b, "lead").counts.non_production_excluded).toBe(12);
     expect(b.summary.learned).toMatchObject({ stored: 1, improvements_measured: 0 });
     expect(b.flow[3]).toMatchObject({ from: "adjudication", to: "experience", fired_24h: 1 }); expect(b.flow[4]).toMatchObject({ fired_24h: 0, ever: 0 });
     expect(b.ledger.predictions_recorded).toBe(0);
+  });
+});
+
+describe.skipIf(skipIntegration)("Brain verdicts with the b1 draft installed: full vocabulary and linked experience records", () => {
+  let db: TestDatabase; let app: ReturnType<typeof Fastify>; let fx: ResearchFixture;
+  const auth = { authorization: `Bearer ${TOKEN}` };
+  const post = (id: string, payload: Record<string, unknown>) => app.inject({ method: "POST", url: `/v1/brain/leads/${id}/adjudication`, headers: auth, payload });
+  const lead = async (outcome?: "supports") => { const ctx = await fx.sealedSnapshot(); const span = await fx.span(ctx, 5); const id = await fx.hypothesis(ctx, [span]); if (outcome) await fx.evaluate(ctx, id, outcome, [span]); return id; };
+  beforeAll(async () => {
+    assertIntegrationConfigured(); db = await migratedTestDatabase(); fx = new ResearchFixture(db);
+    const dir = join(REPO_ROOT, "db", "drafts", "b1-brain-verdicts");
+    await db.ownerPool.query(readFileSync(join(dir, "b1_brain_verdicts.sql"), "utf8"));
+    const overlay = JSON.parse(readFileSync(join(dir, "runtime-grants.draft.json"), "utf8")) as { tables: Record<string, string[]> };
+    if (db.runtimeRole) for (const [t, p] of Object.entries(overlay.tables)) { expect(p.every((x) => x === "SELECT" || x === "INSERT")).toBe(true); await db.ownerPool.query(`GRANT ${p.join(", ")} ON ${t} TO ${db.runtimeRole}`); }
+    app = Fastify(); registerBearerAuth(app, TOKEN, new AuthFailureLimiter({ perClientMax: 1e6, globalMax: 1e6, windowMs: 60_000 })); registerBrainRoutes(app, db.pool); await app.ready();
+  });
+  afterAll(async () => { await app?.close(); await db?.drop(); });
+
+  it("both tables of the draft carry a comment", async () => {
+    for (const t of ["lead_verdicts", "experience_records"]) expect((await db.ownerPool.query("SELECT obj_description($1::regclass) d", [t])).rows[0].d).toBeTruthy();
+  });
+
+  it("all seven verdicts are storable; each writes one experience record linked to the investigation, and nothing is called learned", async () => {
+    const a = await lead("supports"); const b = await lead("supports"); const c = await lead(); const d = await lead("supports"); const e = await lead("supports");
+    const run = (await db.pool.query("SELECT workflow_run_id FROM hypotheses WHERE id = $1", [a])).rows[0].workflow_run_id;
+    let r = await post(a, { verdict: "confirmed", reasoning: "reproduced by hand on a local fork" }); expect(r.statusCode, r.body).toBe(201);
+    let t = r.json().trace;
+    expect(t.adjudication_vocabulary.available).toEqual(["confirmed", "false_positive", "insufficient_evidence", "unresolved", "out_of_scope", "valid_wrong_severity", "duplicate"]); expect(t.adjudication_vocabulary.not_yet).toEqual([]);
+    expect(t.standing).toBe("confirmed"); expect(t.adjudication.map((x: { kind: string; outcome: string }) => [x.kind, x.outcome])).toEqual([["owner_verdict", "confirmed"]]);
+    expect(t.experience.linked).toBe(true); expect(t.experience.records).toHaveLength(1);
+    expect(t.experience.records[0]).toMatchObject({ outcome: "true_positive", reproduction: "not_attempted" });
+    expect(t.experience.records[0].contributions.map((x: { stage: string }) => x.stage)).toEqual(["lead", "challenge"]);
+    expect((await db.pool.query("SELECT workflow_run_id FROM experience_records WHERE hypothesis_id = $1", [a])).rows[0].workflow_run_id).toBe(run);
+
+    r = await post(b, { verdict: "valid_wrong_severity", reasoning: "real, but it cannot move funds", severity_judged: "low", severity_reported: "high" }); expect(r.statusCode, r.body).toBe(201);
+    t = r.json().trace; expect(t.standing).toBe("confirmed"); expect(t.experience.records[0].outcome).toBe("severity_disagreement"); expect(t.adjudication[0].text).toContain("Judged severity: low (reported high)");
+    r = await post(c, { verdict: "out_of_scope", reasoning: "the file is excluded by the programme", scope_basis: "scope page: test/ is excluded" }); expect(r.statusCode, r.body).toBe(201);
+    t = r.json().trace; expect(t.standing).toBe("withdrawn"); expect(t.experience.records[0].outcome).toBe("out_of_scope");
+    r = await post(d, { verdict: "duplicate", reasoning: "same root cause as an earlier lead", duplicate_of_lead: a }); expect(r.statusCode, r.body).toBe(201);
+    expect(r.json().trace.standing).toBe("withdrawn"); expect(r.json().trace.experience.records[0].outcome).toBe("duplicate");
+    r = await post(e, { verdict: "false_positive", reasoning: "the guard is in the modifier" }); expect(r.json().trace.experience.records[0].outcome).toBe("false_positive");
+    // a changed mind is a new verdict and a new record; the old ones stay
+    r = await post(e, { verdict: "unresolved", reasoning: "the modifier can be bypassed in one path, not settled" }); t = r.json().trace;
+    expect(t.adjudication.filter((x: { kind: string }) => x.kind === "owner_verdict")).toHaveLength(2); expect(t.experience.records.map((x: { outcome: string }) => x.outcome)).toEqual(["false_positive", "unresolved"]);
+
+    const v = (await app.inject({ method: "GET", url: "/v1/brain", headers: auth })).json(); const ex = v.stages.find((s: { key: string }) => s.key === "experience");
+    expect(ex.status).toBe("storing_only"); expect(ex.counts.linked_to_an_investigation).toBe(6); expect(ex.counts.improvements_measured).toBe(0); expect(ex.quality.measured).toBe(false);
+    expect(ex.items[0].lead_id).toBeTruthy(); expect(v.summary.learned).toMatchObject({ stored: 6, improvements_measured: 0 });
+    expect(v.flow.find((f: { from: string }) => f.from === "experience")).toMatchObject({ fired_24h: 0, ever: 0 });
+  });
+
+  it("refuses a verdict whose required detail is missing, misplaced or self-referential, and writes nothing", async () => {
+    const id = await lead("supports"); const n = async () => Number((await db.pool.query("SELECT (SELECT count(*) FROM lead_verdicts) + (SELECT count(*) FROM experience_records) + (SELECT count(*) FROM hypothesis_events WHERE hypothesis_id = $1 AND event_type <> 'created') AS n", [id])).rows[0].n);
+    const before = await n(); const why = "long enough reasoning";
+    for (const bad of [{ verdict: "valid_wrong_severity", reasoning: why }, { verdict: "valid_wrong_severity", reasoning: why, severity_judged: "catastrophic" }, { verdict: "confirmed", reasoning: why, severity_judged: "low" },
+      { verdict: "duplicate", reasoning: why }, { verdict: "duplicate", reasoning: why, duplicate_of_lead: id }, { verdict: "duplicate", reasoning: why, duplicate_of_lead: "00000000-0000-4000-8000-000000000000" },
+      { verdict: "duplicate", reasoning: why, duplicate_of_lead: id, duplicate_of_reference: "report 12" }, { verdict: "out_of_scope", reasoning: why }, { verdict: "false_positive", reasoning: why, scope_basis: "x y z" },
+      { verdict: "confirmed", reasoning: why, adjudicator: "someone-else" }, { verdict: "learned", reasoning: why }]) expect((await post(id, bad)).statusCode, JSON.stringify(bad)).toBe(400);
+    expect(await n()).toBe(before);
+  });
+
+  it("the stored verdicts and experience records cannot be changed or deleted, even by the owner role", async () => {
+    for (const sql of ["UPDATE lead_verdicts SET verdict = 'confirmed'", "DELETE FROM lead_verdicts", "UPDATE experience_records SET label = 'true_positive'", "DELETE FROM experience_records"]) await expect(db.ownerPool.query(sql)).rejects.toThrow();
+  });
+
+  it("the rollback removes both tables and the Brain returns to the four-verdict behaviour", async () => {
+    await db.ownerPool.query(readFileSync(join(REPO_ROOT, "db", "drafts", "b1-brain-verdicts", "b1_brain_verdicts.rollback.sql"), "utf8"));
+    const id = await lead("supports");
+    expect((await post(id, { verdict: "duplicate", reasoning: "same as another", duplicate_of_reference: "report 12" })).statusCode).toBe(409);
+    const r = await post(id, { verdict: "confirmed", reasoning: "reproduced by hand" }); expect(r.statusCode).toBe(201); expect(r.json().trace.experience.linked).toBe(false);
   });
 });
