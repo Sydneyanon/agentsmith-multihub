@@ -1,65 +1,65 @@
 {
- "schema": "agentsmith-release/1",
- "note": "The ONE release baseline. Every production machine must run `candidate.image` once approved; scripts/release-check.ts compares production with this file and exits non-zero on any drift. Update this file in the same commit as a new release candidate; set `approved` only when the owner approves it.",
- "candidate": {
-  "commit": "c535e38f6cbaa214c055d9d418105b00c906827a",
-  "image": "registry.fly.io/agentsmith-hub@sha256:8c4780793d0251c42454f7c9cce4e025a2f51d84c5aaa139720981e5b1dad2ee",
-  "smoke": "41/41",
-  "built_on": "2026-12-03",
-  "analyzer": "structural-solidity/2 (specialists 1 + storage-reference writes, execution validators 1)",
-  "migrations": [
-   "0001",
-   "0002",
-   "0003",
-   "0004",
-   "0005",
-   "0006",
-   "0007",
-   "0011",
-   "0012",
-   "0013",
-   "0014",
-   "0015",
-   "0016",
-   "0017",
-   "0034",
-   "0036",
-   "0049"
+  "schema": "agentsmith-release/1",
+  "note": "The ONE release baseline. Every production machine must run `candidate.image` once approved; scripts/release-check.ts compares production with this file and exits non-zero on any drift. Update this file in the same commit as a new release candidate; set `approved` only when the owner approves it.",
+  "candidate": {
+    "commit": "c535e38f6cbaa214c055d9d418105b00c906827a",
+    "image": "registry.fly.io/agentsmith-hub@sha256:8c4780793d0251c42454f7c9cce4e025a2f51d84c5aaa139720981e5b1dad2ee",
+    "smoke": "41/41",
+    "built_on": "2026-12-03",
+    "analyzer": "structural-solidity/2 (specialists 1 + storage-reference writes, execution validators 1)",
+    "migrations": [
+      "0001",
+      "0002",
+      "0003",
+      "0004",
+      "0005",
+      "0006",
+      "0007",
+      "0011",
+      "0012",
+      "0013",
+      "0014",
+      "0015",
+      "0016",
+      "0017",
+      "0034",
+      "0036",
+      "0049"
+    ]
+  },
+  "approved": {
+    "commit": "c535e38f6cbaa214c055d9d418105b00c906827a",
+    "image": "registry.fly.io/agentsmith-hub@sha256:8c4780793d0251c42454f7c9cce4e025a2f51d84c5aaa139720981e5b1dad2ee",
+    "approved_on": "2026-12-03",
+    "scope": "Autopilot release (owner: 'Yes, build it (Recommended)', 2026-12-03: bounties ranked by bug likelihood, automated policy check instead of approval, hourly autopilot machine, 0034 applied in production, cap 5/day, submissions stay human). PR #49. Image ships 0001-0007, 0011-0017, 0034, 0036, 0049 (0008 and 0035 excluded). API deployed on 2870320f99dd68 (machine update --image only; no secret or config change). Migrations 0034 and 0036 applied 2026-12-03 03:26 UTC by a one-off machine on this image (output exactly 'Applied 0034_research_approvals.sql', 'Applied 0036_research_policy_approvals.sql'; exit 0). Autopilot machine 48ed1eeb944028 created (hourly); first run 03:27 UTC read the switch (off, cap 5) and exited 0. The switch is the owner's: turned on from the hub. Collector 8ed972ea15d178 stays on f578e93 and bounty-enrich 8d9269be207118 on b03b552. Not approved: 0035, worker endpoint, research worker, bounty-bridge, bounty-monitor."
+  },
+  "previous": {
+    "api": {
+      "commit": "b03b5522a2856c285a12f46702a597f0c84425ff",
+      "image": "registry.fly.io/agentsmith-hub@sha256:27476d17687add8d90ca2e477f6dce1b152a7cb84bc7b56583ac654900817538",
+      "note": "hub redesign (PR #46), replaced 2026-12-03 by c535e38"
+    },
+    "collector": {
+      "commit": "f578e93ff9e6ca8d2fcaa98552f74c8ec0a93775",
+      "image": "registry.fly.io/agentsmith-hub@sha256:49a030c1205e9943abdd24d8838391763a151720be195df75a4553c263f44918"
+    }
+  },
+  "critical_fixes": [
+    {
+      "commit": "6f1fbc6",
+      "what": "enrichment honours eligibility; GitHub refusals recorded as deferred, never as verified"
+    },
+    {
+      "commit": "939e17c",
+      "what": "one uncitable finding no longer aborts a repository's analysis"
+    },
+    {
+      "commit": "5d6ccd1",
+      "what": "analyzer citation root cause (cross-file call-chain frames); dossiers state coverage"
+    },
+    {
+      "commit": "63a7e94",
+      "what": "GitHub token: single reader, malformed values never sent, auth failures explicit, redaction"
+    }
   ]
- },
- "approved": {
-  "commit": "c535e38f6cbaa214c055d9d418105b00c906827a",
-  "image": "registry.fly.io/agentsmith-hub@sha256:8c4780793d0251c42454f7c9cce4e025a2f51d84c5aaa139720981e5b1dad2ee",
-  "approved_on": "2026-12-03",
-  "scope": "Autopilot release (owner: 'Yes, build it (Recommended)', 2026-12-03: bounties ranked by bug likelihood, automated policy check instead of approval, hourly autopilot machine, 0034 applied in production, cap 5/day, submissions stay human). PR #49. Image ships 0001-0007, 0011-0017, 0034, 0036, 0049 (0008 and 0035 excluded). API deployed on 2870320f99dd68 (machine update --image only; no secret or config change). Migrations 0034 and 0036 applied 2026-12-03 03:26 UTC by a one-off machine on this image (output exactly 'Applied 0034_research_approvals.sql', 'Applied 0036_research_policy_approvals.sql'; exit 0). Autopilot machine 48ed1eeb944028 created (hourly); first run 03:27 UTC read the switch (off, cap 5) and exited 0. The switch is the owner's: turned on from the hub. Collector 8ed972ea15d178 stays on f578e93 and bounty-enrich 8d9269be207118 on b03b552. Not approved: 0035, worker endpoint, research worker, bounty-bridge, bounty-monitor."
- },
- "previous": {
-  "api": {
-   "commit": "b03b5522a2856c285a12f46702a597f0c84425ff",
-   "image": "registry.fly.io/agentsmith-hub@sha256:27476d17687add8d90ca2e477f6dce1b152a7cb84bc7b56583ac654900817538",
-   "note": "hub redesign (PR #46), replaced 2026-12-03 by c535e38"
-  },
-  "collector": {
-   "commit": "f578e93ff9e6ca8d2fcaa98552f74c8ec0a93775",
-   "image": "registry.fly.io/agentsmith-hub@sha256:49a030c1205e9943abdd24d8838391763a151720be195df75a4553c263f44918"
-  }
- },
- "critical_fixes": [
-  {
-   "commit": "6f1fbc6",
-   "what": "enrichment honours eligibility; GitHub refusals recorded as deferred, never as verified"
-  },
-  {
-   "commit": "939e17c",
-   "what": "one uncitable finding no longer aborts a repository's analysis"
-  },
-  {
-   "commit": "5d6ccd1",
-   "what": "analyzer citation root cause (cross-file call-chain frames); dossiers state coverage"
-  },
-  {
-   "commit": "63a7e94",
-   "what": "GitHub token: single reader, malformed values never sent, auth failures explicit, redaction"
-  }
- ]
 }
