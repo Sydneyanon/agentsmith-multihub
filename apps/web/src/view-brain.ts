@@ -351,16 +351,21 @@ export function engineProfileCard(p: EngineProfileView): HTMLElement {
 export interface BrainHypothesisView { id: string; rule: string; status: string; claim: string; target: { contract: string; function: string; unlocked_by: string; variable: string };
   mechanism: string[]; preconditions: string[]; expected_impact: string; supporting_evidence: Array<{ fact: string; at: Array<{ file: string; line_start: number; line_end: number }> }>;
   alternative_explanations: string[]; disproved_by: string[]; proposed_experiment: { kind: string; steps: string[]; runnable_here: boolean; why_not: string | null };
-  expected_cost: string; expected_value: string; confidence: { value: string; justification: string }; prediction: { statement: string; probability: number | null; basis: string }; engine_leads_on_these_functions: string[] | string }
+  expected_cost: string; expected_value: string; confidence: { value: string; justification: string }; prediction: { statement: string; probability: number | null; basis: string }; engine_leads_on_these_functions: string[] | string; engine_leads_by_function?: { first: string[]; guarded: string[] };
+  experiment?: { predicted_at: string; result: string | null; result_at: string | null; prediction_correct: boolean | null } | null }
+export interface BrainComparison { brain_questions: number; functions_with_engine_leads: number; overlap: number; brain_only: number; engine_only: number; tested: number; supported: number; not_supported: number; not_applicable: number; abstained_or_failed: number; untested: number; adjudicated: number; false_positives: string; misses: string; note: string }
 export interface BrainHypotheses { version: string; investigations_read: number; generated: number; tested: number; counted_as_discoveries: number; stored_as_leads: number; note: string;
-  investigations: Array<{ run_id: string; available: boolean; reason?: string; analysed_at?: string | null; hypotheses: BrainHypothesisView[]; considered?: { variables: number; openly_written: number; with_authority_role: number; guarded_functions_reading_one: number } }> }
+  investigations: Array<{ run_id: string; available: boolean; reason?: string; analysed_at?: string | null; hypotheses: BrainHypothesisView[]; comparison?: BrainComparison; considered?: { variables: number; openly_written: number; with_authority_role: number; guarded_functions_reading_one: number } }> }
 
 /** One hypothesis of the Brain's own: the question, why it asks, what else could explain it, and what would settle it. Never shown as a finding. */
 export function brainHypothesisCard(x: BrainHypothesisView): HTMLElement {
   const list = (title: string, items: string[]) => h("div", {}, h("h4", {}, title), h("ul", { class: "bn-rules" }, ...items.map((i) => h("li", {}, i))));
   const engines = x.engine_leads_on_these_functions;
   return h("article", { class: "bn-hypothesis", "data-rule": x.rule },
-    h("p", { class: "bn-meta" }, `UNTESTED QUESTION · ${x.rule} · confidence ${x.confidence.value}`),
+    h("p", { class: "bn-meta" }, `${x.experiment?.result ? "TESTED LOCALLY (a measurement, not a verdict)" : x.experiment ? "PREDICTION RECORDED, NOT YET TESTED" : "UNTESTED QUESTION"} · ${x.rule} · confidence ${x.confidence.value}`),
+    x.experiment ? h("div", { class: "bn-before" }, h("h4", {}, "PREDICTION RECORDED BEFORE THE TEST"), h("p", { class: "bn-text" }, `${exactTime(x.experiment.predicted_at)} · ${x.prediction.statement}`)) : null,
+    x.experiment?.result ? h("div", { class: "bn-after" }, h("h4", {}, "RESULT RECORDED AFTER"), h("p", { class: "bn-text" }, `${x.experiment.result_at ? `${exactTime(x.experiment.result_at)} · ` : ""}${x.experiment.result}`),
+      h("p", { class: "bn-text" }, h("b", {}, x.experiment.prediction_correct === null ? "Prediction not graded." : x.experiment.prediction_correct ? "The prediction held." : "The prediction did not hold."))) : null,
     h("p", { class: "bn-text" }, h("b", {}, x.claim)),
     list("WHY THE BRAIN ASKS", [...x.mechanism, ...x.supporting_evidence.map((e) => `${e.fact}${e.at[0] ? ` (${e.at[0].file}:${e.at[0].line_start})` : ""}`)]),
     list("WHAT MUST ALSO BE TRUE (NOT CHECKED)", x.preconditions),
@@ -368,7 +373,7 @@ export function brainHypothesisCard(x: BrainHypothesisView): HTMLElement {
     list("WHAT WOULD DISPROVE IT", x.disproved_by),
     list(`PROPOSED TEST · ${x.proposed_experiment.runnable_here ? "can run here" : "CANNOT RUN HERE"}`, [...x.proposed_experiment.steps, ...(x.proposed_experiment.why_not ? [x.proposed_experiment.why_not] : [])]),
     h("p", { class: "small muted" }, `Prediction recorded with the question: ${x.prediction.statement} ${x.prediction.probability === null ? "No probability (not calibrated)." : `p = ${x.prediction.probability}.`} Impact: ${x.expected_impact} Cost: ${x.expected_cost} ${x.confidence.justification}`),
-    h("p", { class: "small muted" }, typeof engines === "string" ? `Engine leads on these functions: ${engines}` : engines.length === 0 ? "No engine raised a lead on either function." : `An engine also raised a lead on one of these functions: ${engines.join(", ")}.`));
+    h("p", { class: "small muted" }, typeof engines === "string" ? `Engine leads on these functions: ${engines}` : engines.length === 0 ? "No engine raised a lead on either function." : `An engine also raised a lead on one of these functions: ${engines.join(", ")}${x.engine_leads_by_function ? ` (on the first function: ${x.engine_leads_by_function.first.length}; on the guarded function: ${x.engine_leads_by_function.guarded.length})` : ""}.`));
 }
 /** The Brain's own hypotheses across the most recent investigations. Counts are of questions asked; none is a result. */
 export function brainHypothesesPanel(b: BrainHypotheses | undefined): HTMLElement {
@@ -379,6 +384,8 @@ export function brainHypothesesPanel(b: BrainHypotheses | undefined): HTMLElemen
     h("p", { class: "small muted" }, `${b.note} (${b.version})`),
     ...b.investigations.filter((i) => !i.available).map((i) => h("p", { class: "bn-none" }, `Investigation ${i.run_id.slice(0, 8)}: no questions, because ${i.reason ?? "its model is unavailable"}.`)),
     b.investigations_read > 0 && all.length === 0 ? h("p", { class: "bn-none" }, "The rule found nothing to ask about these targets. That is not evidence they are safe: it asks one kind of question.") : null,
+    ...b.investigations.filter((i) => i.comparison && i.hypotheses.length > 0).map((i) => { const c = i.comparison!; return h("p", { class: "small muted" },
+      `Investigation ${i.run_id.slice(0, 8)} against engine leads, by function: ${c.overlap} of ${plural(c.brain_questions, "question")} on a function an engine also flagged, ${c.brain_only} on functions no engine flagged, ${c.engine_only} flagged functions the Brain asked nothing about. Tested ${c.tested} (supported ${c.supported}, not supported ${c.not_supported}, not applicable ${c.not_applicable}), untested ${c.untested}, judged by a person ${c.adjudicated}. False positives ${c.false_positives}; misses ${c.misses}. ${c.note}`); }),
     ...all.slice(0, 12).map(brainHypothesisCard),
     all.length > 12 ? h("p", { class: "small muted" }, `${all.length - 12} more not shown.`) : null);
 }

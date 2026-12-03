@@ -231,6 +231,14 @@ describe("Brain", () => {
     expect(text).toContain("CANNOT RUN HERE"); expect(text).toContain("(T.sol:5)"); expect(text).toContain("No probability (not calibrated)."); expect(text).toContain("No engine raised a lead on either function.");
     expect(text).toContain("Investigation 1c8a4d2f: no questions, because the model was not stored.");
     expect(text).not.toMatch(/\d+%/);
+    const cmp = { brain_questions: 1, functions_with_engine_leads: 2, overlap: 1, brain_only: 0, engine_only: 1, tested: 1, supported: 0, not_supported: 1, not_applicable: 0, abstained_or_failed: 0, untested: 0, adjudicated: 0, false_positives: "NOT MEASURED", misses: "NOT MEASURED", note: "Overlap is by function." };
+    const tested = brainHypothesesPanel({ version: "brain-hypotheses/1", investigations_read: 1, generated: 1, tested: 1, counted_as_discoveries: 0, stored_as_leads: 0, note: "n",
+      investigations: [{ run_id: "0b7f3c1e-0000", available: true, comparison: cmp, hypotheses: [{ ...hyp, experiment: { predicted_at: "2026-12-03T10:00:00.000Z", result: "X-TWO-CALL@1-experiment: not_supported (guarded_call_still_reverts).", result_at: "2026-12-03T10:00:03.000Z", prediction_correct: false } }] }] });
+    const t = tested.textContent!;
+    expect(t).toContain("TESTED LOCALLY (a measurement, not a verdict)"); expect(t).toContain("The prediction did not hold."); expect(t).not.toContain("UNTESTED QUESTION");
+    expect(tested.querySelector(".bn-before")!.textContent).toContain("The second call passes."); expect(tested.querySelector(".bn-before")!.textContent).not.toContain("not_supported");
+    expect(tested.querySelector(".bn-after")!.textContent).toContain("not_supported (guarded_call_still_reverts)");
+    expect(t).toContain("1 of 1 question on a function an engine also flagged, 0 on functions no engine flagged"); expect(t).toContain("False positives NOT MEASURED; misses NOT MEASURED."); expect(t).toContain("judged by a person 0");
     expect(brainHypothesesPanel(undefined).textContent).toContain("not available from this release");
     expect(brainHypothesesPanel({ version: "v", investigations_read: 1, generated: 0, tested: 0, counted_as_discoveries: 0, stored_as_leads: 0, note: "n", investigations: [{ run_id: "a".repeat(8), available: true, hypotheses: [] }] }).textContent).toContain("not evidence they are safe");
   });

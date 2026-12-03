@@ -21,6 +21,10 @@ BUILT / CONNECTED / VERIFIED (tests) / MERGED / DEPLOYED / OPERATIONAL (seen wor
 | Engine profiles (declared / measured / development / production kept apart; per engine and class; reliability only under SUFF-1) | DEPLOYED (PR #65, `a3bcdaf`) | `apps/api/src/brain/engines.ts`, `engines.test.ts`, truth-loop integration test | every engine-and-class cell reads NOT MEASURED: production holds no adjudicated outcome |
 | Engine routing rule `brain-engine-router/1` (fixed rules R1 to R6; cannot add a stage outside the approval; every skip has a rule and reason; written to the ledger by the autopilot) | BUILT, VERIFIED locally | same files; `decision-ledger.integration.test.ts` | whether its choices beat running everything is NOT MEASURED; in production it selects what already ran (structural, challenge) because no other engine is installed there |
 | Cross-engine comparison (same function flagged by engines of different or the same analysis family) | BUILT, VERIFIED locally | `crossEngine` in `brain/engines.ts` | production has one producer, so it can only report single-engine leads |
+| The Brain's own hypotheses, rule H1 (`brain-hypotheses/1`): an open function writes the variable another function's access check reads | DEPLOYED (PR #67, `053d00b`, image `sha256:399f64a7…b8ba7911`, smoke 41/41, API and autopilot, live script hash-identical to the tested build) | `apps/api/src/brain/hypothesize.ts`, 4 unit tests, known-answer integration | the owner's look at the tab with real data; H1 always overlaps the structural engine on its first function, so it cannot be an engine-independent question |
+| Hypothesis to prediction to experiment to grade, through the decision ledger | VERIFIED locally on a SYNTHETIC case (self-authored contracts, draft ledger b2, real forge) | `brain/experiment.ts`, `engine/reproduction/brain-two-call.ts` (measurement only, not shipped), `brain-hypothesis-experiment.integration.test.ts`: GateOpen supported (prediction held), GateLeave not supported (prediction did not hold), corrected twin not unlocked | not real code, not blind, not adjudicated; production has no ledger tables and no tool host |
+| Engine selection for a Brain hypothesis (`brain-hypothesis-router/1`, rules Q1 to Q4; same-family engines never count as an independent check) | BUILT, VERIFIED locally | `routeForHypothesis`, same integration test | Slither and Foundry are not installed in production, so there it selects nothing |
+| Brain questions against engine leads, by function (overlap, Brain-only, engine-only, tested, supported, not supported; false positives and misses NOT MEASURED) | BUILT, VERIFIED locally | `compareWithEngines`, `experiment.test.ts` | adjudicated outcomes: none |
 | Learning | none | Brain reports `improvements_measured: 0` | outcome labels, a baseline, a promotion record |
 
 ## Owner gates open
@@ -30,6 +34,9 @@ BUILT / CONNECTED / VERIFIED (tests) / MERGED / DEPLOYED / OPERATIONAL (seen wor
 2. An isolated reproduction runner (new infrastructure) and its tools image.
 2a. Held-out evaluation decisions O1 to O8 (`eval/heldout5/PREREGISTRATION-PROPOSED.md`): without them no engine reliability figure can exist.
 2b. A reproduction oracle for access-control that needs no ABI-readable role (oracle proposal OD-1): the measured limit of template reproduction on old contracts.
+2c. A world-model change: record each function's non-caller state conditions (pause flags, deadlines, initialised flags). It changes
+   the canonical model's content and hashes, and the weirdness preregistration names schema `/1`, so it is a schema `/2` step for the
+   owner to approve. Without it the Brain cannot ask a question the structural engine does not already half-raise.
 3. Cap rerun: the daily cap frees about 04:27 UTC on 2026-12-04; the autopilot refuses the already-analysed commit, so a rerun needs
    a new Cap commit or a one-off targeted approval.
 
@@ -42,6 +49,15 @@ BUILT / CONNECTED / VERIFIED (tests) / MERGED / DEPLOYED / OPERATIONAL (seen wor
 
 ## Log
 
+- 2026-12-03: PR #67 merged (`053d00b`), image `sha256:399f64a7…b8ba7911` smoke 41/41, deployed to the API and autopilot machines
+  (collector and bounty-enrich untouched), verified live. Full verify: one 5 s timeout under load in `scripts/next-release.test.ts`,
+  which passes alone; the unit suite passed whole on rerun (1769).
+- 2026-12-03: first Brain hypothesis taken through prediction, experiment and grade, on SYNTHETIC self-authored contracts with the
+  draft ledger. Expectations were written in the test before its first run and all three held: GateOpen supported, GateLeave not
+  supported (a false alarm of rule H1, caught by the experiment), the corrected twin not unlocked. Finding: the structural engine
+  raises the first function of every H1 pair (an open write to an authority variable), identically for the true and the false case;
+  the Brain adds the second step and the test that separates them. So this is NOT an engine-independent discovery. Limiting factor:
+  the model records only caller-side checks (owner gate 2c). Nothing was learned: no policy changed.
 - 2026-12-03: the Brain's own hypotheses, first rule (`brain-hypotheses/1`, H1: a function anyone can call writes the variable an
   access check reads). Read from the stored shared protocol model, computed on read, never stored as leads, no number invented.
   BUILT and tested (4 unit, 1 web, known-answer integration). Development observation on the eight NSSC key files, prediction made
