@@ -3,7 +3,7 @@ import { sealedSnapshot, withHeartbeat } from "../../analysis/solidity/step.js";
 import { ResearchStore, sha256Hex } from "../../research-state.js";
 import type { ClaimedStep, WorkflowWorker } from "../../worker.js";
 import { FOUNDRY_VERSION } from "../capabilities.js";
-import { appendReproductionIn, reproduceInputSchema } from "../reproduction.js";
+import { appendReproductionIn, recordEffort, reproduceInputSchema } from "../reproduction.js";
 import { runForgeTest, type ForgeRun } from "../tools/foundry.js";
 import { toolSource } from "../tools/tools-image.js";
 import { derive, type Derived } from "./derive.js";
@@ -160,7 +160,7 @@ export async function processTemplateValidateStep(ctx: Ctx, step: ClaimedStep): 
       await record(outcome, text, { code: d.code, effect_tier: d.effectTier, observations: d.observations, template: tpl.id, oracle: tpl.primary, controls: tpl.controls, tool, target_compile: t["target_compile"] });
     }
     await ctx.worker.complete(step.id, { status: "validated", evaluator: { id: "foundry-forge", version: EVALUATOR_VERSION(), analysis_family: "evm-execution" }, registry_sha256: REGISTRY_SHA256, results, snapshot_id: snap.snapshotId, manifest_sha256: snap.manifestSha256, wall_ms: Date.now() - started });
-    await ctx.pool.query("INSERT INTO research_effort (workflow_run_id, step_id, method, wall_ms, decision_id) VALUES ($1,$2,'foundry-forge',$3,$4)", [step.workflow_run_id, step.id, Date.now() - started, a.decisionId]);
+    await recordEffort(ctx.pool, { runId: step.workflow_run_id, stepId: step.id, method: "foundry-forge", wallMs: Date.now() - started, decisionId: a.decisionId });
   });
 }
 

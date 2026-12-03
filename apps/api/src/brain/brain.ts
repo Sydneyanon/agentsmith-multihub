@@ -146,6 +146,16 @@ export async function brainView(pool: Pool, now = Date.now()): Promise<Record<st
   const exItems = (await q(`SELECT id, item_type, title, created_at FROM knowledge_items ORDER BY created_at DESC, id LIMIT ${RECORDS}`))
     .map((r) => ({ kind: r.item_type, id: r.id, at: iso(r.created_at), outcome: null, text: clip(r.title) }));
 
+  // experience records written from owner verdicts (the b1 tables, where installed): stored and linked, never "learned"
+  const xr = (await fullVocabulary(pool))
+    ? { meta: (await q("SELECT count(*)::int AS n, max(created_at) AS last_at, count(*) FILTER (WHERE created_at > now() - interval '24 hours')::int AS d1 FROM experience_records"))[0]!,
+        labels: count(await q("SELECT label, count(*)::int AS n FROM experience_records GROUP BY label"), "label", {}),
+        items: (await q(`SELECT x.id, x.label, x.reproduction, x.lead_class, x.hypothesis_id, x.workflow_run_id, x.created_at FROM experience_records x ORDER BY x.created_at DESC, x.id LIMIT ${RECORDS}`))
+          .map((r) => ({ kind: "experience_record", id: r.id, at: iso(r.created_at), outcome: r.label, text: `${r.lead_class}: ${String(r.label).replace(/_/g, " ")}, reproduction ${String(r.reproduction).replace(/_/g, " ")}`, lead_id: r.hypothesis_id, run_id: r.workflow_run_id })) }
+    : null;
+  const xrN = Number(xr?.meta.n ?? 0); const exN = Number(exMeta.n) + xrN;
+  const exLast = [iso(exMeta.last_at), iso(xr?.meta.last_at)].filter(Boolean).sort().pop() ?? null;
+
   // ---- the decision ledger as far as it exists: the autopilot's recorded target decisions, including the refusals
   const policy = (await exists(pool, "research_policy_verdicts"))
     ? (await q("SELECT count(*) FILTER (WHERE verdict = 'pass')::int AS pass, count(*) FILTER (WHERE verdict = 'fail')::int AS fail, max(evaluated_at) AS last_at FROM research_policy_verdicts"))[0]!
@@ -212,12 +222,12 @@ export async function brainView(pool: Pool, now = Date.now()): Promise<Record<st
       quality: { measured: false, sample: Number(adMeta.n), text: "Human verdicts are the reference the other stages are measured against; they are not themselves scored." },
       items: adItems },
     { key: "experience", index: 5, title: "Experience", subtitle: "Verified learning records",
-      status: Number(exMeta.n) === 0 ? "not_learning" : recent(iso(exMeta.last_at), now) ? "active" : "idle",
-      status_rule: "not_learning: no lesson is stored (there is no experience-record store yet; knowledge_items is counted); active/idle as for leads",
-      records: Number(exMeta.n), fired_24h: Number(exMeta.d1), last_at: iso(exMeta.last_at),
-      counts: { records_stored: Number(exMeta.n), ...exTypes, linked_to_an_investigation: 0, used_for_calibration: 0, improvements_measured: 0, adjudicated_outcomes_to_learn_from: adjudicatedLeads },
+      status: exN === 0 ? "not_learning" : "storing_only",
+      status_rule: "not_learning: nothing is stored; storing_only: records are stored but no model or policy has measurably improved from them (there is no promotion record, so this stage cannot yet read as learning)",
+      records: exN, fired_24h: Number(exMeta.d1) + Number(xr?.meta.d1 ?? 0), last_at: exLast,
+      counts: { records_stored: exN, ...exTypes, ...(xr ? xr.labels : {}), linked_to_an_investigation: xrN, used_for_calibration: 0, improvements_measured: 0, adjudicated_outcomes_to_learn_from: adjudicatedLeads },
       quality: { measured: false, sample: 0, text: "Storing a record is not learning. Learning is a model or policy that measurably improved because of stored records: none has. No calibration baseline exists and no learned component is in use." },
-      items: exItems },
+      items: [...(xr?.items ?? []), ...exItems].slice(0, RECORDS) },
   ];
 
   return {
@@ -228,7 +238,7 @@ export async function brainView(pool: Pool, now = Date.now()): Promise<Record<st
       verified: { total: standings.reproduced + standings.confirmed, reproduced: standings.reproduced, confirmed_by_a_person: standings.confirmed },
       wrong: { total: standings.refuted + standings.false_positive + standings.withdrawn, refuted_by_a_check: standings.refuted, false_positives: standings.false_positive, withdrawn: standings.withdrawn,
         non_production_leads_excluded: Number(analysis.excluded), missed_vulnerabilities: null, missed_note: "Misses cannot be counted yet: no target has an independently known answer recorded against it." },
-      learned: { stored: Number(exMeta.n), improvements_measured: 0, note: "Stored counts records kept. Improvements counts models or policies that measurably got better because of them; there is no promotion record, so it is zero." },
+      learned: { stored: exN, improvements_measured: 0, note: "Stored counts records kept. Improvements counts models or policies that measurably got better because of them; there is no promotion record, so it is zero." },
     },
     standings, stages,
     /** edge i carries what moved from stage i to stage i+1 in the last 24 hours; the last edge is the feedback from experience to new leads */
@@ -236,7 +246,7 @@ export async function brainView(pool: Pool, now = Date.now()): Promise<Record<st
       { from: "lead", to: "challenge", fired_24h: Number(chMeta.d1), ever: Number(chMeta.n) },
       { from: "challenge", to: "reproduction", fired_24h: Number(rpMeta.d1), ever: Number(rpMeta.n) },
       { from: "reproduction", to: "adjudication", fired_24h: Number(adMeta.d1) + Number(wdMeta.d1), ever: Number(adMeta.n) + Number(wdMeta.n) },
-      { from: "adjudication", to: "experience", fired_24h: Number(exMeta.d1), ever: Number(exMeta.n) },
+      { from: "adjudication", to: "experience", fired_24h: Number(exMeta.d1) + Number(xr?.meta.d1 ?? 0), ever: exN },
       { from: "experience", to: "lead", fired_24h: 0, ever: 0, note: "No learned feedback path exists." },
     ],
     sources: sources.map((r) => ({ source: r.generator_id, kind: r.generator_kind, leads: Number(r.leads), refuted: Number(r.refuted), false_positive: Number(r.false_positive), open: Number(r.open), reproduced: Number(r.reproduced), confirmed: Number(r.confirmed) })),
@@ -259,16 +269,51 @@ export type Verdict = keyof typeof VERDICTS;
 export const VERDICTS_NOT_YET = ["out_of_scope", "valid_wrong_severity", "duplicate"] as const;
 export const ADJUDICATOR = "owner";
 const FULL_SAW = { claim: true, evidence_spans: true, generator_rationale: true, generator_identity: true, prior_evaluations: true, prior_reviews: true };
-export const adjudicationVocabulary = () => ({ available: Object.keys(VERDICTS), not_yet: [...VERDICTS_NOT_YET],
-  note: "Out of scope, valid with a different severity, and duplicate cannot be stored yet: they need a new table, which is a migration awaiting the owner's approval." });
+export const SEVERITIES = ["critical", "high", "medium", "low", "informational"] as const;
+/** The full vocabulary is storable only where the b1 tables are installed (a draft until the owner approves the migration). */
+export const fullVocabulary = (pool: Pool) => exists(pool, "lead_verdicts").then(async (a) => a && (await exists(pool, "experience_records")));
+export const adjudicationVocabulary = (full = false) => full
+  ? { available: [...Object.keys(VERDICTS), ...VERDICTS_NOT_YET], not_yet: [] as string[], severities: [...SEVERITIES], note: "" }
+  : { available: Object.keys(VERDICTS), not_yet: [...VERDICTS_NOT_YET], severities: [...SEVERITIES],
+      note: "Out of scope, valid with a different severity, and duplicate cannot be stored yet: they need a new table, which is a migration awaiting the owner's approval." };
 
-/** Records the owner's verdict. The input hash binds it to the lead's history as it stood (its last event) when the verdict was given. */
-export async function adjudicate(pool: Pool, leadId: string, verdict: Verdict, reasoning: string): Promise<{ review_id: string } | null> {
-  const seen = (await pool.query<{ seq: string | null }>("SELECT (SELECT max(seq) FROM hypothesis_events e WHERE e.hypothesis_id = h.id)::text AS seq FROM hypotheses h WHERE h.id = $1", [leadId])).rows[0];
-  if (!seen) return null;
-  const review_id = await new ResearchStore(pool).recordReview({ kind: "operator", operatorId: ADJUDICATOR }, { hypothesisId: leadId, reviewerKind: "human", reviewerId: ADJUDICATOR,
-    mode: "disclosed_adjudication", reviewerSaw: FULL_SAW, inputSha256: sha256Hex(`${leadId}:${seen.seq ?? "0"}`), verdict: VERDICTS[verdict], rationale: reasoning });
-  return { review_id };
+export type FullVerdict = Verdict | (typeof VERDICTS_NOT_YET)[number];
+export interface VerdictInput { verdict: FullVerdict; reasoning: string; severity_reported?: string | undefined; severity_judged?: string | undefined; duplicate_of_lead?: string | undefined; duplicate_of_reference?: string | undefined; scope_basis?: string | undefined }
+const LABEL: Record<FullVerdict, string> = { confirmed: "true_positive", false_positive: "false_positive", insufficient_evidence: "unresolved", unresolved: "unresolved", out_of_scope: "out_of_scope", valid_wrong_severity: "severity_disagreement", duplicate: "duplicate" };
+/** What the base tables record for each verdict, so every existing reader keeps working: a review, or a withdrawal. */
+const BASE: Record<FullVerdict, "supports" | "rejects" | "needs_more_evidence" | "inconclusive" | "withdraw"> = { ...VERDICTS, valid_wrong_severity: "supports", out_of_scope: "withdraw", duplicate: "withdraw" };
+
+/**
+ * Records the owner's verdict. The input hash binds it to the lead's history as it stood (its last event) when the verdict was given.
+ * Where the b1 tables are installed, the verdict is also stored in the full vocabulary and ONE experience record is written from it,
+ * linked to the investigation, with what each participant had recorded on the lead. That record is stored experience, not learning.
+ */
+export async function adjudicate(pool: Pool, leadId: string, input: Verdict | VerdictInput, reasoningArg?: string): Promise<{ review_id: string | null; verdict_id: string | null; experience_id: string | null } | null> {
+  const v: VerdictInput = typeof input === "string" ? { verdict: input, reasoning: reasoningArg ?? "" } : input;
+  const lead = (await pool.query<Row>("SELECT h.id, h.workflow_run_id, h.family, h.generator_id, h.generator_version, (SELECT max(seq) FROM hypothesis_events e WHERE e.hypothesis_id = h.id)::text AS seq FROM hypotheses h WHERE h.id = $1", [leadId])).rows[0];
+  if (!lead) return null;
+  const full = await fullVocabulary(pool); const base = BASE[v.verdict];
+  if (!full && !(v.verdict in VERDICTS)) throw new Error("verdict_not_storable_yet");
+  // read what stood BEFORE the verdict: the contributions the experience record keeps
+  const evals = (await pool.query<Row>(`SELECT DISTINCT ON (v.evaluator_id) v.evaluator_id, v.evaluator_version, v.outcome FROM hypothesis_evaluations v JOIN hypothesis_events e ON e.evaluation_id = v.id WHERE v.hypothesis_id = $1 ORDER BY v.evaluator_id, e.seq DESC`, [leadId])).rows;
+  const store = new ResearchStore(pool); let review_id: string | null = null;
+  if (base === "withdraw") await store.withdraw(ADJUDICATOR, leadId, `${v.verdict.replace(/_/g, " ")}: ${v.reasoning}`.slice(0, 2000));
+  else review_id = await store.recordReview({ kind: "operator", operatorId: ADJUDICATOR }, { hypothesisId: leadId, reviewerKind: "human", reviewerId: ADJUDICATOR,
+    mode: "disclosed_adjudication", reviewerSaw: FULL_SAW, inputSha256: sha256Hex(`${leadId}:${lead.seq ?? "0"}`), verdict: base, rationale: v.reasoning });
+  if (!full) return { review_id, verdict_id: null, experience_id: null };
+  const forge = evals.find((e) => e.evaluator_id === FORGE);
+  const contributions = [{ stage: "lead", engine: lead.generator_id, version: lead.generator_version, outcome: "raised" },
+    ...evals.map((e) => ({ stage: e.evaluator_id === FORGE ? "reproduction" : "challenge", engine: e.evaluator_id, version: e.evaluator_version, outcome: e.outcome }))];
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const verdict_id = (await client.query<{ id: string }>(`INSERT INTO lead_verdicts (hypothesis_id, verdict, review_id, severity_reported, severity_judged, duplicate_of_hypothesis, duplicate_of_reference, scope_basis, reasoning, adjudicator)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id`, [leadId, v.verdict, review_id, v.severity_reported ?? null, v.severity_judged ?? null, v.duplicate_of_lead ?? null, v.duplicate_of_reference ?? null, v.scope_basis ?? null, v.reasoning, ADJUDICATOR])).rows[0]!.id;
+    const experience_id = (await client.query<{ id: string }>(`INSERT INTO experience_records (workflow_run_id, hypothesis_id, verdict_id, label, reproduction, lead_class, contributions) VALUES ($1,$2,$3,$4,$5,$6,$7::jsonb) RETURNING id`,
+      [lead.workflow_run_id, leadId, verdict_id, LABEL[v.verdict], !forge ? "not_attempted" : forge.outcome === "supports" ? "reproduced" : "failed_reproduction", lead.family, JSON.stringify(contributions)])).rows[0]!.id;
+    await client.query("COMMIT");
+    return { review_id, verdict_id, experience_id };
+  } catch (e) { await client.query("ROLLBACK").catch(() => undefined); throw e; } finally { client.release(); }
 }
 
 /**
@@ -286,6 +331,13 @@ export async function leadTrace(pool: Pool, id: string): Promise<Record<string, 
   const reviews = await q(`SELECT r.id, r.reviewer_kind, r.reviewer_id, r.review_mode, r.verdict, r.rationale, r.created_at, e.seq FROM hypothesis_reviews r
       JOIN hypothesis_events e ON e.review_id = r.id WHERE r.hypothesis_id = $1 ORDER BY e.seq`, [id]);
   const withdrawals = await q("SELECT seq, actor_id, reason, created_at FROM hypothesis_events WHERE hypothesis_id = $1 AND event_type = 'withdrawn' ORDER BY seq", [id]);
+  const full = await fullVocabulary(pool);
+  const experience = full ? (await q("SELECT id, verdict_id, label, reproduction, lead_class, contributions, created_at FROM experience_records WHERE hypothesis_id = $1 ORDER BY created_at, id", [id]))
+    .map((r) => ({ id: r.id, at: iso(r.created_at), by: "owner verdict", kind: "experience_record", outcome: r.label, verdict_id: r.verdict_id, reproduction: r.reproduction, class: r.lead_class, contributions: r.contributions,
+      text: `Stored: ${r.lead_class}, reproduction ${String(r.reproduction).replace(/_/g, " ")}. Recorded on this lead before the verdict: ${(r.contributions as Array<{ stage: string; engine: string; outcome: string }>).map((c) => `${c.engine} (${c.stage}: ${c.outcome})`).join("; ")}.` })) : [];
+  const verdicts = full ? await q("SELECT id, verdict, review_id, severity_reported, severity_judged, duplicate_of_hypothesis, duplicate_of_reference, scope_basis, reasoning, adjudicator, created_at FROM lead_verdicts WHERE hypothesis_id = $1 ORDER BY created_at, id", [id]) : [];
+  const viaVerdict = new Set(verdicts.map((r) => r.review_id).filter(Boolean));
+  const detail = (r: Row) => [r.severity_judged ? `Judged severity: ${r.severity_judged}${r.severity_reported ? ` (reported ${r.severity_reported})` : ""}.` : "", r.duplicate_of_hypothesis ? `Duplicate of lead ${r.duplicate_of_hypothesis}.` : "", r.duplicate_of_reference ? `Duplicate of ${r.duplicate_of_reference}.` : "", r.scope_basis ? `Scope basis: ${r.scope_basis}.` : ""].filter(Boolean).join(" ");
   const ev = (r: Row) => ({ id: r.id, at: iso(r.created_at), by: r.evaluator_id, version: r.evaluator_version, outcome: r.outcome, text: clip(r.rationale, 600) });
   return {
     version: BRAIN_VERSION, investigation_id: l.workflow_run_id, lead_id: l.id, standing: l.standing,
@@ -294,11 +346,14 @@ export async function leadTrace(pool: Pool, id: string): Promise<Record<string, 
     challenge: evals.filter((r) => r.evaluator_id !== FORGE).map(ev),
     reproduction: { evaluations: evals.filter((r) => r.evaluator_id === FORGE).map(ev),
       steps: steps.map((r) => ({ id: r.id, key: r.step_key, status: r.status, at: iso(r.created_at), completed_at: iso(r.completed_at) })) },
-    adjudication: [...reviews.filter((r) => r.reviewer_kind === "human").map((r) => ({ id: r.id, at: iso(r.created_at), by: r.reviewer_id, kind: r.review_mode, outcome: r.verdict, text: clip(r.rationale, 600) })),
+    adjudication: [...verdicts.map((r) => ({ id: r.id, at: iso(r.created_at), by: r.adjudicator, kind: "owner_verdict", outcome: r.verdict, text: clip(`${r.reasoning} ${detail(r)}`.trim(), 700) })),
+      ...reviews.filter((r) => r.reviewer_kind === "human" && !viaVerdict.has(r.id)).map((r) => ({ id: r.id, at: iso(r.created_at), by: r.reviewer_id, kind: r.review_mode, outcome: r.verdict, text: clip(r.rationale, 600) })),
       ...withdrawals.map((r) => ({ id: String(r.seq), at: iso(r.created_at), by: r.actor_id, kind: "withdrawal", outcome: "withdrawn", text: clip(r.reason, 600) }))].sort((a, b) => String(a.at).localeCompare(String(b.at))),
     other_reviews: reviews.filter((r) => r.reviewer_kind !== "human").map((r) => ({ id: r.id, at: iso(r.created_at), by: r.reviewer_id, kind: r.review_mode, outcome: r.verdict, text: clip(r.rationale, 600) })),
-    adjudication_vocabulary: adjudicationVocabulary(),
-    experience: { records: [], linked: false, note: "No experience record can be linked to a lead yet: the experience store is not built." },
+    adjudication_vocabulary: adjudicationVocabulary(full),
+    experience: full
+      ? { records: experience, linked: experience.length > 0, note: experience.length ? "Stored from the owner's verdict. Nothing reads these records to change behaviour yet: stored experience, not learning." : "No verdict has been given on this lead, so there is no experience record." }
+      : { records: [], linked: false, note: "No experience record can be linked to a lead yet: the experience store is not installed." },
   };
 }
 
@@ -321,11 +376,23 @@ export function registerBrainRoutes(app: FastifyInstance, pool: Pool | undefined
     if (!pool) return reply.code(503).send({ error: "database_not_configured" });
     const p = z.object({ id: z.string().uuid() }).safeParse(request.params);
     if (!p.success) return reply.code(400).send({ error: "invalid_id" });
+    const full = await fullVocabulary(pool);
     const named = (request.body as { verdict?: unknown } | null)?.verdict;
-    if (typeof named === "string" && (VERDICTS_NOT_YET as readonly string[]).includes(named)) return reply.code(409).send({ error: "verdict_not_storable_yet", message: adjudicationVocabulary().note });
-    const b = z.object({ verdict: z.enum(["confirmed", "false_positive", "insufficient_evidence", "unresolved"]), reasoning: text(10) }).strict().safeParse(request.body ?? {});
-    if (!b.success) return reply.code(400).send({ error: "invalid_request", message: "give a verdict (confirmed, false_positive, insufficient_evidence, unresolved) and your reasoning (at least 10 characters)" });
-    const done = await adjudicate(pool, p.data.id, b.data.verdict, b.data.reasoning);
+    if (!full && typeof named === "string" && (VERDICTS_NOT_YET as readonly string[]).includes(named)) return reply.code(409).send({ error: "verdict_not_storable_yet", message: adjudicationVocabulary().note });
+    const sev = z.enum(SEVERITIES).optional();
+    const b = z.object({ verdict: z.enum(["confirmed", "false_positive", "insufficient_evidence", "unresolved", ...(full ? VERDICTS_NOT_YET : [])] as [FullVerdict, ...FullVerdict[]]), reasoning: text(10),
+      severity_reported: sev, severity_judged: sev, duplicate_of_lead: z.string().uuid().optional(), duplicate_of_reference: z.string().trim().min(3).max(500).optional(), scope_basis: z.string().trim().min(3).max(2000).optional() }).strict()
+      .superRefine((d, c) => {
+        const bad = (message: string) => c.addIssue({ code: z.ZodIssueCode.custom, message });
+        if ((d.verdict === "valid_wrong_severity") !== (d.severity_judged !== undefined)) bad("severity_judged goes with valid_wrong_severity, and only with it");
+        if (d.severity_reported !== undefined && d.verdict !== "valid_wrong_severity") bad("severity_reported goes only with valid_wrong_severity");
+        if ((d.verdict === "duplicate") !== ((d.duplicate_of_lead !== undefined) !== (d.duplicate_of_reference !== undefined)) || (d.verdict !== "duplicate" && (d.duplicate_of_lead ?? d.duplicate_of_reference) !== undefined)) bad("a duplicate names exactly one of duplicate_of_lead and duplicate_of_reference; no other verdict names either");
+        if (d.duplicate_of_lead === p.data.id) bad("a lead cannot be a duplicate of itself");
+        if ((d.verdict === "out_of_scope") !== (d.scope_basis !== undefined)) bad("scope_basis goes with out_of_scope, and only with it");
+      }).safeParse(request.body ?? {});
+    if (!b.success) return reply.code(400).send({ error: "invalid_request", message: b.error.issues.find((i) => i.code === "custom")?.message ?? `give a verdict (${adjudicationVocabulary(full).available.join(", ")}) and your reasoning (at least 10 characters)` });
+    if (b.data.duplicate_of_lead && !(await pool.query("SELECT 1 FROM hypotheses WHERE id = $1", [b.data.duplicate_of_lead])).rows[0]) return reply.code(400).send({ error: "invalid_request", message: "duplicate_of_lead is not a known lead" });
+    const done = await adjudicate(pool, p.data.id, b.data);
     if (!done) return reply.code(404).send({ error: "not_found" });
     return reply.code(201).send({ ...done, verdict: b.data.verdict, adjudicator: ADJUDICATOR, trace: await leadTrace(pool, p.data.id) });
   });

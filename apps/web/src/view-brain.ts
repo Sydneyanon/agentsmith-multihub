@@ -45,7 +45,7 @@ export interface LeadTrace {
   investigation_id: string; lead_id: string; standing: string;
   lead: { at: string | null; claim: string; rationale: string; class: string; by: string; by_kind: string; version: string; repository: string | null; commit: string | null; evidence: Array<{ path: string; from: number; to: number; role: string }> };
   challenge: TraceRecord[]; reproduction: { evaluations: TraceRecord[]; steps: Array<{ id: string; key: string; status: string; at: string | null; completed_at: string | null }> };
-  adjudication: TraceRecord[]; other_reviews: TraceRecord[]; adjudication_vocabulary?: { available: string[]; not_yet: string[]; note: string }; experience: { records: TraceRecord[]; linked: boolean; note: string };
+  adjudication: TraceRecord[]; other_reviews: TraceRecord[]; adjudication_vocabulary?: { available: string[]; not_yet: string[]; note: string; severities?: string[] }; experience: { records: TraceRecord[]; linked: boolean; note: string };
 }
 
 export const STAGE_STATUS: Record<string, Word> = {
@@ -56,6 +56,7 @@ export const STAGE_STATUS: Record<string, Word> = {
   no_records: { label: "No records", tone: "grey", hint: "Nothing is stored for this stage." },
   not_operational: { label: "Not operational", tone: "grey", hint: "No reproduction has ever been recorded." },
   awaiting_outcomes: { label: "Awaiting outcomes", tone: "grey", hint: "No human verdict is recorded." },
+  storing_only: { label: "Storing, not learning", tone: "amber", hint: "Records are stored and linked; no model or policy has measurably improved from them." },
   not_learning: { label: "Not yet learning", tone: "grey", hint: "No lesson is stored and nothing is fed back." },
 };
 const DARK = new Set(["no_records", "not_operational", "awaiting_outcomes", "not_learning"]);
@@ -186,7 +187,9 @@ export function historyTable(b: Brain): HTMLElement {
     h("p", { class: "small muted" }, `${plural(b.history.length, "week")} of records. Improvement means "verified to date" rising while "wrong" falls as a share of leads; with fewer than a few weeks this is a record, not a trend.`));
 }
 
-const VERDICT_LABEL: Record<string, string> = { confirmed: "Confirmed vulnerability", false_positive: "False positive", insufficient_evidence: "Insufficient evidence", unresolved: "Unresolved (cannot be settled yet)" };
+const VERDICT_LABEL: Record<string, string> = { confirmed: "Confirmed vulnerability", false_positive: "False positive", insufficient_evidence: "Insufficient evidence", unresolved: "Unresolved (cannot be settled yet)",
+  out_of_scope: "Out of scope", valid_wrong_severity: "Valid, but the severity is wrong", duplicate: "Duplicate" };
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * The owner's verdict on a lead. Nothing is preselected and nothing is sent without written reasoning; the record is append-only, so a
@@ -196,14 +199,30 @@ export function verdictForm(t: LeadTrace, submit: (path: "adjudication" | "withd
   const vocab = t.adjudication_vocabulary ?? { available: Object.keys(VERDICT_LABEL), not_yet: [], note: "" };
   const select = h("select", { id: "bn-verdict", required: true }, h("option", { value: "" }, "Choose a verdict…"), ...vocab.available.map((v) => h("option", { value: v }, VERDICT_LABEL[v] ?? words(v))), h("option", { value: "withdraw" }, "Withdraw this lead (duplicate or recorded in error)")) as HTMLSelectElement;
   const why = h("textarea", { id: "bn-reasoning", rows: 4, required: true, minlength: 10, maxlength: 2000, placeholder: "Your reasoning and the evidence you relied on" }) as HTMLTextAreaElement;
+  const has = (v: string) => vocab.available.includes(v); const sevs = vocab.severities ?? ["critical", "high", "medium", "low", "informational"];
+  const sevSelect = (id: string, first: string) => h("select", { id }, h("option", { value: "" }, first), ...sevs.map((x) => h("option", { value: x }, words(x)))) as HTMLSelectElement;
+  const judged = sevSelect("bn-sev-judged", "Correct severity…"); const reported = sevSelect("bn-sev-reported", "Severity the lead claimed (optional)");
+  const dupOf = h("input", { id: "bn-dup", type: "text", maxlength: 500, placeholder: "Lead id, or a reference to the earlier report" }) as HTMLInputElement;
+  const scope = h("input", { id: "bn-scope", type: "text", maxlength: 2000, placeholder: "The scope rule or page that excludes it" }) as HTMLInputElement;
+  const extra = (verdict: string, ...kids: Node[]) => has(verdict) ? h("div", { class: "bn-extra", "data-for": verdict, hidden: true }, ...kids) : null;
+  const extras = [extra("valid_wrong_severity", h("label", { for: "bn-sev-judged" }, "Correct severity"), judged, h("label", { for: "bn-sev-reported" }, "Claimed severity"), reported),
+    extra("duplicate", h("label", { for: "bn-dup" }, "Duplicate of"), dupOf), extra("out_of_scope", h("label", { for: "bn-scope" }, "Scope basis"), scope)].flatMap((x) => (x ? [x as HTMLElement] : []));
+  select.addEventListener("change", () => { for (const e of extras) e.hidden = e.dataset["for"] !== select.value; });
+  const fields = (v: string): Record<string, string> | string => {
+    if (v === "valid_wrong_severity") return judged.value ? { severity_judged: judged.value, ...(reported.value ? { severity_reported: reported.value } : {}) } : "Choose the correct severity.";
+    if (v === "duplicate") { const d = dupOf.value.trim(); return d.length < 3 ? "Say what this duplicates: a lead id or a reference." : UUID.test(d) ? { duplicate_of_lead: d } : { duplicate_of_reference: d }; }
+    if (v === "out_of_scope") { const d = scope.value.trim(); return d.length < 3 ? "Give the scope rule or page that excludes it." : { scope_basis: d }; }
+    return {};
+  };
   const msg = h("p", { class: "small", role: "status", "aria-live": "polite" });
   const btn = h("button", { class: "btn btn-primary", type: "submit" }, "Record verdict") as HTMLButtonElement;
   return h("form", { class: "bn-verdict form", onsubmit: (e: Event) => { e.preventDefault(); const v = select.value; const text = why.value.trim();
       if (!v || text.length < 10) { msg.textContent = "Choose a verdict and write at least 10 characters of reasoning."; return; }
+      const more = fields(v); if (typeof more === "string") { msg.textContent = more; return; }
       btn.disabled = true; msg.textContent = "Recording…";
-      submit(v === "withdraw" ? "withdrawal" : "adjudication", v === "withdraw" ? { reason: text } : { verdict: v, reasoning: text }).catch((err: unknown) => { btn.disabled = false; msg.textContent = `Not recorded: ${describeError(err).title}.`; }); } },
+      submit(v === "withdraw" ? "withdrawal" : "adjudication", v === "withdraw" ? { reason: text } : { verdict: v, reasoning: text, ...more }).catch((err: unknown) => { btn.disabled = false; msg.textContent = `Not recorded: ${describeError(err).title}.`; }); } },
     h("h3", { class: "bn-h3" }, t.adjudication.length ? "Record a new verdict (the earlier ones stay on record)" : "Record your verdict"),
-    h("label", { for: "bn-verdict" }, "Verdict"), select, h("label", { for: "bn-reasoning" }, "Reasoning"), why, btn, msg,
+    h("label", { for: "bn-verdict" }, "Verdict"), select, ...extras, h("label", { for: "bn-reasoning" }, "Reasoning"), why, btn, msg,
     h("p", { class: "small muted" }, "Recorded under “owner”, with the time, against this lead's history as it stands now. It cannot be edited or deleted. Nothing is submitted to any bounty platform.",
       vocab.not_yet.length ? ` Not available yet: ${vocab.not_yet.map(words).join(", ")}. ${vocab.note}` : ""));
 }

@@ -1,0 +1,131 @@
+{
+ "investigation_id": "92db0ebe-d281-4879-90de-12721b56a18e",
+ "commit": "928df4a5f127fa97531a305059b6608dbc78bb1c",
+ "decision_id": "80a47431-b408-43fd-9755-36f70a3a36d7",
+ "tools_image": "verified local image (forge, pinned)",
+ "tables": "production migrations only; research_effort, research_decisions, hypothesis_outcomes absent",
+ "leads": [
+  {
+   "lead_id": "dfaf4e64-9bb6-4591-9d06-9dbb92d93a01",
+   "contract": "AcVuln",
+   "function": "Stake",
+   "class": "access-control",
+   "known_answer": "vulnerable",
+   "challenge": [
+    "supports"
+   ],
+   "reproduction": [
+    "supports"
+   ],
+   "reproduction_notes": [
+    "Preregistered T-AC-ROLE@1 (O-PRIV-B@1) FIRED in two identical pinned runs (forge 1.5.1, forge-std 1.9.7, offline, sandbox) against the ORIGINAL bytecode compiled by solc 0.4.26 from the sealed snapshot; controls C-NOOP, C-PRIV passed. Effect tier control: privilege gained (the attacker completed a call it could not complete before). This shows the local defect, not live exploitability. Observations: deployed=true, setupOk=true, mech=true, state=true, priv=true, noopPriv=false, cprivAnchor=true, cprivProbe=true, profit=true."
+   ],
+   "verdict": "confirmed",
+   "standing": "confirmed"
+  },
+  {
+   "lead_id": "028be6c8-bc6b-47a5-bb1d-4292041ea931",
+   "contract": "UcVuln",
+   "function": "withdraw",
+   "class": "unchecked-call",
+   "known_answer": "vulnerable",
+   "challenge": [
+    "supports"
+   ],
+   "reproduction": [
+    "supports"
+   ],
+   "reproduction_notes": [
+    "Preregistered T-UC-SEND@1 (O-SILENT@1) FIRED in two identical pinned runs (forge 1.5.1, forge-std 1.9.7, offline, sandbox) against the ORIGINAL bytecode compiled by solc 0.4.26 from the sealed snapshot; controls C-NOOP, C-HONEST passed. Effect tier loss: value lost or retained against the user (EVM-observable balances). This shows the local defect, not live exploitability. Observations: deployed=true, credit=true, noopGain=false, rejReverted=false, silent=true, lost=true."
+   ],
+   "verdict": "confirmed",
+   "standing": "confirmed"
+  }
+ ],
+ "contracts_with_no_lead": [
+  "AcSafe",
+  "UcSafe"
+ ],
+ "standings": {
+  "confirmed": 2,
+  "false_positive": 0,
+  "withdrawn": 0,
+  "refuted": 0,
+  "reproduced": 0,
+  "survived_challenge": 0,
+  "unresolved": 0,
+  "unchallenged": 0
+ },
+ "stages": [
+  {
+   "key": "lead",
+   "status": "active",
+   "records": 2,
+   "counts": {
+    "leads": 2,
+    "with_evidence": 2,
+    "runs": 1,
+    "sources": 1,
+    "non_production_excluded": 0
+   }
+  },
+  {
+   "key": "challenge",
+   "status": "limited",
+   "records": 2,
+   "counts": {
+    "evaluations": 2,
+    "leads_challenged": 2,
+    "passed": 2,
+    "refuted": 0,
+    "unresolved": 0,
+    "not_challenged": 0,
+    "blinded_independent_reviews": 0
+   }
+  },
+  {
+   "key": "reproduction",
+   "status": "active",
+   "records": 2,
+   "counts": {
+    "attempts": 2,
+    "leads_tested": 2,
+    "reproduced": 2,
+    "refuted_by_test": 0,
+    "failed_or_inconclusive": 0,
+    "steps_failed": 0,
+    "pending": 0
+   }
+  },
+  {
+   "key": "adjudication",
+   "status": "active",
+   "records": 2,
+   "counts": {
+    "human_reviews": 2,
+    "confirmed": 2,
+    "false_positives": 0,
+    "withdrawn": 0,
+    "unresolved": 0,
+    "awaiting_a_person": 0
+   }
+  },
+  {
+   "key": "experience",
+   "status": "not_learning",
+   "records": 0,
+   "counts": {
+    "records_stored": 0,
+    "linked_to_an_investigation": 0,
+    "used_for_calibration": 0,
+    "improvements_measured": 0,
+    "adjudicated_outcomes_to_learn_from": 2
+   }
+  }
+ ],
+ "learned": {
+  "stored": 0,
+  "improvements_measured": 0,
+  "note": "Stored counts records kept. Improvements counts models or policies that measurably got better because of them; there is no promotion record, so it is zero."
+ }
+}
