@@ -35,6 +35,9 @@ BUILT / CONNECTED / VERIFIED (tests) / MERGED / DEPLOYED / OPERATIONAL (seen wor
 
 ## Log
 
+- 2026-12-03: PR #64 merged (`7cdeb5a`), full verify PASS (6 checks), image `sha256:138a2b2e…bb2f1d` smoke 41/41, deployed to the API and
+  autopilot machines, verified live (both machines on the image, `/health/live` 200, `view-brain.js` hash-identical to the tested build).
+  The ledger code is DEPLOYED and INACTIVE: the b2 tables are not in production (owner gate).
 - 2026-12-03: decision ledger built as draft b2 with writers in the autopilot (target taken or refused), the reproduction rule and
   the owner's verdict; the lead trace shows each record's BEFORE and AFTER apart. No prediction is invented: the autopilot records
   "none made" with the reason.
