@@ -20,7 +20,10 @@ import { authorTest, type AbiEntry, type Authored, type TemplateAuthorInput } fr
  *   4. the preregistered derivation turns both runs into one outcome.
  * Every raw output, exit code, digest and tool hash is returned for the record.
  */
-export type CompiledTarget = { ok: true; abi: AbiEntry[]; bytecode: string; solc: string; solcSha256: string; sourceSha256: string; stdoutSha256: string; args: string[]; exitCode: number | null; failedAttempts: Array<{ solc: string; detail: string }> };
+export type CompiledTarget = { ok: true; abi: AbiEntry[]; bytecode: string; solc: string; solcSha256: string; sourceSha256: string; stdoutSha256: string; args: string[]; exitCode: number | null; failedAttempts: Array<{ solc: string; detail: string }>;
+  /** every contract of the same compilation ("path:Name" -> creation bytecode), present ONLY when the caller asked (`withContracts`): the
+   * measurement-only experiments @2 deploy linked libraries from it. Absent otherwise, so the template records keep their shape. */
+  contracts?: Record<string, { bin: string }> };
 /**
  * The compile context of a run with acquired dependencies (C3): the dependencies' Solidity files, each under its dependency path, and the
  * remappings whose target is really there (usableRemappings). Without it, every target that imports through a remapping (all of USX:
@@ -58,7 +61,7 @@ export function targetCompilePlan(input: { source: Buffer; image: VerifiedTools;
   return { ok: true, candidates: c.candidates, argsPrefix: [...(input.context?.remappings ?? [])] };
 }
 
-export async function compileTarget(input: { files: ReadonlyArray<{ path: string; content: Buffer }>; path: string; contract: string; image: VerifiedTools; timeoutMs?: number; context?: CompileContext }): Promise<CompiledTarget | { ok: false; failure: ToolFailure; failedAttempts: Array<{ solc: string; detail: string }> }> {
+export async function compileTarget(input: { files: ReadonlyArray<{ path: string; content: Buffer }>; path: string; contract: string; image: VerifiedTools; timeoutMs?: number; context?: CompileContext ; withContracts?: boolean }): Promise<CompiledTarget | { ok: false; failure: ToolFailure; failedAttempts: Array<{ solc: string; detail: string }> }> {
   const f = input.files.find((x) => x.path === input.path);
   const failedAttempts: Array<{ solc: string; detail: string }> = [];
   if (!f) return { ok: false, failure: { code: "input_invalid", detail: `${input.path} is not in the snapshot` }, failedAttempts };
@@ -78,7 +81,8 @@ export async function compileTarget(input: { files: ReadonlyArray<{ path: string
       const entry = doc?.contracts?.[`${input.path}:${input.contract}`];
       if (r.exitCode !== 0 || !entry) { failedAttempts.push({ solc: v, detail: (r.stderr.split(work.dir).join("<snapshot>").match(/^.*Error:.*$/m)?.[0] ?? `exit ${r.exitCode}; contract ${input.contract} not in the output`).slice(0, 300) }); continue; }
       const abi = (typeof entry.abi === "string" ? JSON.parse(entry.abi) : entry.abi) as AbiEntry[];
-      return { ok: true, abi, bytecode: String(entry.bin ?? ""), solc: v, solcSha256: input.image.manifest.find((m) => m.name === "solc" && m.version === v)!.sha256, sourceSha256: sha256(f.content), stdoutSha256: sha256(r.stdout), args, exitCode: r.exitCode, failedAttempts };
+      const contracts = input.withContracts ? { contracts: Object.fromEntries(Object.entries(doc?.contracts ?? {}).map(([k, c]) => [k, { bin: String(c.bin ?? "") }])) } : {};
+      return { ok: true, ...contracts, abi, bytecode: String(entry.bin ?? ""), solc: v, solcSha256: input.image.manifest.find((m) => m.name === "solc" && m.version === v)!.sha256, sourceSha256: sha256(f.content), stdoutSha256: sha256(r.stdout), args, exitCode: r.exitCode, failedAttempts };
     }
     return { ok: false, failure: { code: "compile_failed", detail: `${input.context?.profile ? `the recorded solc ${input.context.profile.solc_version}` : "no pinned solc the pragma allows"} compiled ${input.path}` }, failedAttempts };
   } finally { work.cleanup(); rmSync(home, { recursive: true, force: true }); }
