@@ -5,6 +5,7 @@ import type { RepositorySource } from "../acquisition/github-source.js";
 import { ANALYSIS_STEP_KEYS } from "../analysis/solidity/keys.js";
 import { dispatchAnalysisStep } from "../analysis/solidity/step.js";
 import { pinCommit, PinRefused } from "../approvals/pin-commit.js";
+import { engineProfiles, ROUTER_VERSION, routeEngines } from "../brain/engines.js";
 import { approveByPolicy, recordPolicyRefusal, startApprovedRun } from "../approvals/store.js";
 import { listPrograms, eligOf } from "../bounties/queries.js";
 import { WorkflowWorker } from "../worker.js";
@@ -20,6 +21,9 @@ import { evaluatePolicy, POLICY_VERSION, researchScore, type Candidate, type Con
  *    challenge, dossier: passive, no chain, no transaction); stop at the cap.
  * A repository refused in the last 24 hours is skipped, so failing candidates are not re-checked every hour.
  */
+
+/** The stages a policy approval covers: passive analysis and challenge. The router chooses among these and cannot add one. */
+const AUTOPILOT_STAGES = ["analyze_structure", "challenge_leads"] as const;
 
 export interface AutopilotDeps { pool: Pool; github: RepositorySource; workerId?: string; log?: (o: Record<string, unknown>) => void; execute?: boolean; maxEvaluations?: number }
 import { expectedSeconds, recordDecision, recordOutcome } from "../brain/ledger.js";
@@ -122,6 +126,7 @@ export async function runAutopilot(d: AutopilotDeps): Promise<AutopilotReport> {
   const ranked = (await gatherCandidates(d.pool)).filter((c) => !recentlyRefused.has(c.repository))
     .map((c) => ({ c, pre: researchScore(c, null).score })).sort((a, b) => b.pre - a.pre || a.c.repository.localeCompare(b.c.repository));
   const max = d.maxEvaluations ?? Math.max(3, (control.dailyCap - control.startedLast24h) * 3);
+  const profiles = await engineProfiles(null); // declared capability and availability on this machine; no stored history is needed to route
   for (const { c } of ranked.slice(0, max)) {
     let pin: Pin | PinFailure;
     try {
@@ -136,6 +141,7 @@ export async function runAutopilot(d: AutopilotDeps): Promise<AutopilotReport> {
     const observed = { research_score: score.score, score_components: score.components, queue_position: ranked.findIndex((x) => x.c === c) + 1, candidates_ranked: ranked.length,
       runs_started_last_24h: control.startedLast24h, daily_cap: control.dailyCap, commit_pinned: pin.ok, inventory: pin.ok && pin.inventory ? { kind: pin.inventory.kind, production_sources: pin.inventory.productionSources } : null,
       rules: verdict.rules.map((r) => ({ rule: r.rule, passed: r.passed })) };
+    const route = routeEngines({ solidityProductionSource: pin.ok && !!pin.inventory && (pin.inventory.productionSources > 0 || pin.inventory.truncated), approvedStages: AUTOPILOT_STAGES, unattended: true }, profiles);
     const ledger = async (take: boolean, runId?: string): Promise<string | null> => { try {
       const exp = take ? await expectedSeconds(d.pool, ["acquire_repository", "analyze_structure", "challenge_leads", "build_dossier"]) : { seconds: null, basis: "no action is taken" };
       return await recordDecision(d.pool, { stage: "target_selection", runId: runId ?? null, repository: c.repository, commit: pin.ok ? pin.commit : null, decidedBy: { kind: "policy", id: "autopilot", policyVersion: POLICY_VERSION }, observed,
@@ -144,9 +150,7 @@ export async function runAutopilot(d: AutopilotDeps): Promise<AutopilotReport> {
         expected: { seconds: exp.seconds, costUsd: take ? 0 : null, information: take ? "the production-code leads the structural engine raises on this commit, each challenged" : null, basis: `${exp.basis}; passive local engines have no paid cost` },
         rationale: score.explanation.join("; "),
         options: [{ kind: "target", ref: c.repository, selected: take, reason: take ? "passes every policy rule and is the highest-ranked eligible target with capacity left" : `refused: ${verdict.rules.filter((r) => !r.passed).map((r) => `${r.rule} (${r.detail})`).join("; ") || "commit could not be pinned"}` },
-          ...(take ? [{ kind: "engine" as const, ref: "analyze_structure", selected: true, reason: "the passive structural engine is the approved stage set" }, { kind: "engine" as const, ref: "challenge_leads", selected: true, reason: "every stored lead is challenged" },
-            { kind: "engine" as const, ref: "slither_scan", selected: false, reason: "not in the production image" }, { kind: "engine" as const, ref: "foundry_validate", selected: false, reason: "no isolated runner: reproduction cannot execute in production" },
-            { kind: "specialist" as const, ref: "specialist_review", selected: false, reason: "policy runs passive stages only; AI specialists are not approved for autonomous runs" }] : [])] });
+          ...(take ? route.map((r) => ({ kind: (r.engine === "claude" ? "specialist" : "engine") as "specialist" | "engine", ref: r.step, selected: r.selected, reason: `${ROUTER_VERSION} ${r.rule}: ${r.reason}` })) : [])] });
     } catch (e) { log({ msg: "ledger_write_failed", repository: c.repository, error: e instanceof Error ? e.message.slice(0, 200) : String(e) }); return null; } };
     if (!verdict.pass || !pin.ok) {
       await ledger(false);

@@ -172,6 +172,9 @@ describe.skipIf(skipIntegration)("decision ledger: the autopilot records each ta
     expect(l[0]!.before.prediction).toBeNull(); expect(l[0]!.before.prediction_absent_reason).toMatch(/no calibrated predictor/);
     expect(l[0]!.before.observed).toMatchObject({ queue_position: 1, commit_pinned: true }); expect(l[0]!.before.expected).toMatchObject({ seconds: null, cost_usd: 0 }); expect(l[0]!.before.expected.basis).toMatch(/three are needed/);
     expect(Object.fromEntries(l[0]!.before.options.map((o) => [o.ref, o.selected]))).toMatchObject({ "acme/vault": true, analyze_structure: true, challenge_leads: true, slither_scan: false, foundry_validate: false, specialist_review: false });
+    // the engine choices are the router's, each with its rule: the structural engine first, Slither and Foundry not available on this machine
+    const why = Object.fromEntries(l[0]!.before.options.filter((o) => o.kind !== "target").map((o) => [o.ref, o.reason]));
+    expect(why["analyze_structure"]).toMatch(/^brain-engine-router\/1 R6: first producer/); expect(why["slither_scan"]).toMatch(/^brain-engine-router\/1 R[34]: /); expect(why["foundry_validate"]).toMatch(/^brain-engine-router\/1 R[345]: /); expect(why["specialist_review"]).toMatch(/R2: no unattended role/);
     expect(l[0]!.after).toHaveLength(1); expect(l[0]!.after[0]).toMatchObject({ kind: "action_result", prediction_correct: null, actual_cost_usd: 0 }); expect(l[0]!.after[0]!.what_happened).toMatch(/^Run succeeded: \d+ lead\(s\) stored/);
     // the decision was stored before the first step started
     const first = (await db.pool.query("SELECT min(started_at) s FROM workflow_steps WHERE workflow_run_id = $1", [run.run_id])).rows[0].s as Date;
