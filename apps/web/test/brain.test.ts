@@ -1,6 +1,11 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { brainBody, fiveAnswers, historyTable, isBrain, loopDiagram, pulses, stageDetail, traceView, type Brain, type BrainStage, type LeadTrace, type StageKey, STAGE_STATUS, decisionsPanel, ledgerRecord, engineCalibrationPanel, independentChecks, brainHypothesesPanel } from "../src/view-brain.js";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { beforeAll } from "vitest";
+import { betterLines, brainBody, findingsFunnel, historyTable, isBrain, needsLines, nowSentences, pulses, stageDetail, traceView, type Brain, type BrainStage, type Forge, type LeadTrace, type StageKey, STAGE_STATUS, decisionsPanel, ledgerRecord, engineCalibrationPanel, independentChecks, brainHypothesesPanel } from "../src/view-brain.js";
+import { brainHero, FRAME_MS, heroModel, LIVE_CAP, REPLAY_CAP, replayFrames } from "../src/brain-hero.js";
+import type { Autopilot } from "../src/view-autopilot.js";
 import { parseHash } from "../src/router.js";
 import { NAV } from "../src/vocab.js";
 
@@ -24,6 +29,11 @@ const DAY = brain([
   { progress: [{ day: "2026-12-03", leads: 13, challenged: 13, wrong: 1, survived_challenge: 0, reproduced: 0, confirmed: 0, lessons: 0 }],
     sources: [{ source: "structural", kind: "deterministic_rule", leads: 13, refuted: 1, false_positive: 0, open: 12, reproduced: 0, confirmed: 0 }] });
 
+// The realistic snapshot the screenshots are made from (scripts/brain-screenshots.cjs); forge.json is kept equal to the API record by forge.test.ts.
+const fixture = <T,>(f: string): T => JSON.parse(readFileSync(join(import.meta.dirname, "fixtures", f), "utf8")) as T;
+const FIX = fixture<Brain>("brain.json"); const FORGE = fixture<Forge>("forge.json"); const AP = fixture<Autopilot>("autopilot.json");
+beforeAll(() => { HTMLCanvasElement.prototype.getContext = (() => null) as never; }); // jsdom has no canvas: the picture's logic is tested, not its pixels
+
 describe("Brain", () => {
   it("is a navigation tab with a route, and a stage is addressable", () => {
     expect(NAV.find((n) => n.id === "brain")).toMatchObject({ hash: "#/brain", label: "Brain" });
@@ -31,46 +41,117 @@ describe("Brain", () => {
     expect(parseHash("#/brain/challenge")).toMatchObject({ name: "brain", id: "challenge" });
   });
 
-  it("an empty database draws a still, dark loop: no pulse, no spark, no halo, and says nothing moved", () => {
-    const svg = loopDiagram(EMPTY, null, true);
-    expect(svg.querySelectorAll(".bn-node")).toHaveLength(5); expect(svg.querySelectorAll(".bn-node.bn-dark")).toHaveLength(5);
-    expect(svg.querySelectorAll(".bn-edge.bn-dark")).toHaveLength(5);
-    expect(svg.querySelectorAll(".bn-pulse, .bn-spark, .bn-halo, animate, animateMotion")).toHaveLength(0);
-    expect(svg.textContent).toContain("QUIET"); expect(svg.textContent).toContain("no feedback path yet");
-    expect(brainBody(EMPTY, null).textContent).toContain("Nothing was recorded in the last 24 hours, so nothing moves.");
+  it("an empty database draws a dark, quiet brain: every region dark, no spark on any path, no flash, and the caption says nothing moved", () => {
+    const m = heroModel(EMPTY, null);
+    expect(m.fired).toBe(0); expect(m.regions.every((r) => !r.lit)).toBe(true);
+    expect(m.tracts.map((t) => t.pulses)).toEqual([0, 0, 0, 0, 0, 0, 0]);
+    const hero = brainHero({ reducedMotion: false, raf: () => 1, caf: () => {} }); hero.update(EMPTY, null, null);
+    const st = hero.state(); expect(Object.values(st.tractPulses).every((n) => n === 0)).toBe(true); expect(Object.values(st.flashes).every((n) => n === 0)).toBe(true);
+    expect(hero.el.querySelectorAll(".bnh-chip.is-dark")).toHaveLength(7);
+    expect(hero.el.querySelector(".bnh-caption")!.textContent).toContain("Quiet: nothing was written in the last 24 hours, so no bright spark moves");
+    expect(hero.el.querySelector(".bnh-caption")!.textContent).toContain("faint flicker is only decoration");
+    expect((hero.el.querySelector(".bnh-replay") as HTMLButtonElement).disabled).toBe(true); // no stored week: nothing to replay
+    expect(nowSentences(EMPTY, null)[0]).toContain("Quiet: nothing new was written in the last 24 hours. No record has been written yet.");
   });
 
-  it("motion is exactly the recorded activity: pulses only on the connection that carried records, capped, and stages without records stay dark", () => {
+  it("motion is exactly the recorded activity: sparks only on paths that carried records in the window, capped; regions without records stay dark", () => {
     expect([pulses(0), pulses(1), pulses(14), pulses(-3)]).toEqual([0, 1, 6, 0]);
-    const svg = loopDiagram(DAY, null, true);
-    const edge = (k: string) => svg.querySelector(`[data-edge="${k}"]`)!;
-    expect(edge("lead-challenge").classList.contains("bn-firing")).toBe(true); expect(edge("lead-challenge").querySelectorAll(".bn-pulse")).toHaveLength(6);
-    for (const k of ["challenge-reproduction", "reproduction-adjudication", "adjudication-experience", "experience-lead"]) {
-      expect(edge(k).classList.contains("bn-dark"), k).toBe(true); expect(edge(k).querySelectorAll(".bn-pulse"), k).toHaveLength(0); }
-    const node = (k: string) => svg.querySelector(`[data-stage="${k}"]`)!;
-    expect(node("lead").classList.contains("bn-firing")).toBe(true); expect(node("lead").querySelectorAll(".bn-spark")).toHaveLength(8);
-    for (const k of ["reproduction", "adjudication", "experience"]) { expect(node(k).classList.contains("bn-dark"), k).toBe(true); expect(node(k).querySelectorAll(".bn-spark, .bn-halo"), k).toHaveLength(0); }
-    expect(node("challenge").getAttribute("href")).toBe("#/brain/challenge");
-    // reduced motion: the same picture with no animation element at all
-    const still = loopDiagram(DAY, null, false);
-    expect(still.querySelectorAll("animate, animateMotion, .bn-pulse")).toHaveLength(0); expect(still.querySelector('[data-stage="lead"]')!.classList.contains("bn-firing")).toBe(true);
+    const m = heroModel(DAY, null); const t = (k: string) => m.tracts.find((x) => x.key === k)!;
+    expect(t("lead-challenge").pulses).toBe(LIVE_CAP); expect(t("lead-challenge").fired).toBe(14); // the caption gives the true count
+    expect(t("engines-lead").pulses).toBe(6); // the lead stage wrote 13 in the window
+    for (const k of ["challenge-reproduction", "reproduction-adjudication", "adjudication-experience", "experience-lead"]) expect(t(k).pulses, k).toBe(0);
+    expect(t("forge-engines").pulses).toBe(0); expect(t("forge-engines").fired).toBeNull(); // the Forge's records carry no time: it never sparks
+    const r = (k: string) => m.regions.find((x) => x.key === k)!;
+    expect(r("lead").lit).toBe(true); expect(r("challenge").lit).toBe(true);
+    for (const k of ["reproduction", "adjudication", "experience", "forge"]) expect(r(k).lit, k).toBe(false);
+    expect(r("lead").caption).toBe("Lead · possible bugs the engines raised: 13 leads stored, 13 in the last 24 h.");
+    expect(r("adjudication").caption).toContain("nothing recorded yet");
   });
 
-  it("status and quality are shown separately: an active stage still says its quality is not measured", () => {
-    const body = brainBody(DAY, null);
-    const lead = body.querySelector('.bn-card[href="#/brain/lead"]')!;
-    expect(lead.textContent).toContain("Active"); expect(lead.textContent).toContain("QUALITY · NOT MEASURED");
-    expect(body.querySelector('.bn-card[href="#/brain/challenge"]')!.textContent).toContain("Limited");
-    expect(body.querySelector('.bn-card[href="#/brain/reproduction"]')!.textContent).toContain("Not operational");
-    expect(body.querySelector('.bn-card[href="#/brain/adjudication"]')!.textContent).toContain("Awaiting outcomes");
-    expect(body.querySelector('.bn-card[href="#/brain/experience"]')!.textContent).toContain("Not yet learning");
-    expect(body.textContent).not.toMatch(/\d+(\.\d+)?%/); // no percentage is shown without an engine measurement behind it
+  it("the animation loop runs only with motion allowed; reduced motion is a still picture with no loop at all", () => {
+    let calls = 0; const raf = () => { calls++; return calls; };
+    const moving = brainHero({ reducedMotion: false, raf, caf: () => {} }); moving.update(DAY, null, null);
+    expect(calls).toBe(1); expect(moving.state()).toMatchObject({ running: true, still: false, mode: "live" }); expect(moving.state().tractPulses["lead-challenge"]).toBe(6);
+    calls = 0; const timers: Array<() => void> = [];
+    const still = brainHero({ reducedMotion: true, raf, caf: () => {}, timeout: (cb) => { timers.push(cb); return 0; } }); still.update(DAY, null, null);
+    expect(calls).toBe(0); expect(still.state()).toMatchObject({ running: false, still: true }); expect(still.el.classList.contains("is-still")).toBe(true);
+    timers.forEach((cb) => cb()); expect(calls).toBe(0); // drawing the still picture schedules no frame
   });
 
-  it("the five answers give counts, and say 'not measured' for misses instead of zero", () => {
-    const t = fiveAnswers(EMPTY).textContent!;
-    for (const l of ["KNOWS", "SUSPECTS", "HAS VERIFIED", "GOT WRONG", "HAS LEARNED"]) expect(t).toContain(l);
-    expect(t).toContain("misses: not measured"); expect(t).toContain("storing is not learning");
+  it("the replay plays the stored weeks with their real counts, one frame per week, then returns to live", () => {
+    const frames = replayFrames(FIX);
+    expect(frames).toHaveLength(12); expect(frames.map((f) => f.week)).toEqual(FIX.history.map((w) => w.week));
+    FIX.history.forEach((w, i) => { expect(frames[i]!.tracts["engines-lead"]).toBe(w.leads); expect(frames[i]!.tracts["challenge-reproduction"]).toBe(w.verified);
+      expect(frames[i]!.tracts["reproduction-adjudication"]).toBe(w.adjudicated); expect(frames[i]!.wrong).toBe(w.wrong); });
+    // checks per week come only from the 30-day daily record, and only for weeks it covers whole
+    expect(frames[0]!.tracts["lead-challenge"]).toBeUndefined(); expect(frames[11]!.tracts["lead-challenge"]).toBe(10);
+    expect(frames[11]!.text).toBe("Week of 30 Nov 2026: 11 leads raised, 10 checked. Of them, so far: 3 proved wrong, 1 verified, 0 judged by a person. 0 lessons written.");
+    expect(frames.reduce((a, f) => a + (f.tracts["adjudication-experience"] ?? 0), 0)).toBe(FIX.history[11]!.cumulative_lessons);
+    let clock = 1000; let cb: ((t: number) => void) | null = null;
+    const hero = brainHero({ reducedMotion: false, now: () => clock, raf: (f) => { cb = f; return 1; }, caf: () => {} }); hero.update(FIX, null, null);
+    hero.startReplay();
+    expect(hero.state()).toMatchObject({ mode: "replay", frame: 0, frames: 12 }); expect(hero.state().tractPulses["engines-lead"]).toBe(FIX.history[0]!.leads);
+    expect(hero.el.querySelector(".bnh-date")!.textContent).toBe("Week of 14 Sep 2026");
+    clock += FRAME_MS * 11 + 10; cb!(clock);
+    expect(hero.state().frame).toBe(11); expect(hero.state().tractPulses["engines-lead"]).toBe(REPLAY_CAP); // 11 leads, at most 8 drawn
+    expect(hero.state().flashes["challenge"]).toBe(3); expect(hero.el.querySelector(".bnh-caption")!.textContent).toContain("11 leads raised");
+    clock += FRAME_MS; cb!(clock);
+    expect(hero.state()).toMatchObject({ mode: "live", frame: null }); expect(hero.state().tractPulses["engines-lead"]).toBe(LIVE_CAP);
+    // reduced motion: the replay steps through still frames on a timer, never an animation loop
+    const timers: Array<() => void> = []; let rafs = 0;
+    const still = brainHero({ reducedMotion: true, raf: () => ++rafs, caf: () => {}, timeout: (f) => { timers.push(f); return 0; } }); still.update(FIX, null, null);
+    still.startReplay(); expect(still.state().frame).toBe(0);
+    timers.splice(0).forEach((f) => f()); // the initial still draw
+    let guard = 0; while (still.state().mode === "replay" && guard++ < 20) timers.splice(0).forEach((f) => f());
+    expect(still.state().mode).toBe("live"); expect(rafs).toBe(0);
+  });
+
+  it("the page is the brain plus four short sections, each with its records behind one disclosure", () => {
+    const body = brainBody(FIX, null, { engines: null, autopilot: AP, forge: FORGE });
+    expect(body.firstElementChild!.classList.contains("bnh")).toBe(true);
+    expect([...body.querySelectorAll(".bn-section > h2")].map((x) => x.textContent)).toEqual(["What it's doing now", "What it has found", "How it's getting better", "What it needs from you"]);
+    expect([...body.querySelectorAll(".bn-section > details.bn-records")].map((d) => [(d as HTMLDetailsElement).open, d.querySelector("summary")!.textContent])).toEqual(Array(4).fill([false, "Show the records"]));
+    expect(body.textContent).not.toMatch(/\d+(\.\d+)?%/); // no percentage anywhere
+    const now = body.querySelector("#bn-now .bn-lines")!.textContent!;
+    expect(now).toContain("6 new leads (possible bugs) raised by the engines in the last 24 hours."); expect(now).toContain("2 test results from re-running leads as real exploits");
+    expect(now).toContain("22 leads still open: 4 not checked yet, 9 checked but unsettled, 9 passed the checks"); expect(now).toContain("Autopilot is on: it started 2 of up to 5");
+    expect(now).not.toContain("verdict recorded"); // no verdict was written in the window
+  });
+
+  it("what it has found is a funnel of real counts, with what was proved wrong, and misses and accuracy said to be not measured", () => {
+    const f = findingsFunnel(FIX);
+    expect([...f.querySelectorAll(".bn-fsteps li")].map((li) => [li.querySelector(".bn-fl")!.textContent, li.querySelector("b")!.textContent])).toEqual([
+      ["Possible bugs raised", "58"], ["Checked automatically", "49"], ["Verified", "3"], ["Confirmed by a person", "1"]]);
+    expect(f.textContent).toContain("Proved wrong: 33 · 31 disproved by a check · 2 false alarms found by a person · 0 withdrawn");
+    expect(f.textContent).toContain("Bugs it missed: not measured yet."); expect(f.textContent).toContain("How often it is right: not measured yet");
+    const empty = findingsFunnel(EMPTY); expect(empty.querySelectorAll("li.is-dark")).toHaveLength(4); expect(empty.textContent).toContain("Checked automatically—");
+  });
+
+  it("how it's getting better reads the Forge in plain words and never claims a promotion", () => {
+    const t = betterLines(FIX, FORGE).textContent!;
+    expect(t).toContain("11 lessons learned from its own mistakes; 0 shown to help on real code so far.");
+    expect(t).toContain("L1 · a mistake in how it reads code: Record a write under an unresolved call gate");
+    expect(t).toContain("Building 2 better engines: brain-hypotheses-state/2 on state-conditions/2, passed its practice tests; not yet measured on real code; X-STATE-SEQUENCE@2-experiment, built, not tested yet");
+    expect(t).toContain("Nothing promoted yet: the owner, an independent reviewer and a blind test must all agree first.");
+    expect(t).toContain("How far to trust each engine: not measured yet (3 verdicts by a person so far)."); expect(t).toContain("Its own questions about the code: 14 asked, 6 tested, 0 counted as a discovery.");
+    expect(t).toContain("Keeping records is not the same as learning.");
+    expect(betterLines(EMPTY, null).textContent).toContain("The Forge is not available from this release.");
+  });
+
+  it("what it needs from you lists the leads waiting for a verdict, each opening its trace; with nothing waiting it says so", () => {
+    const n = needsLines(FIX, AP, FORGE);
+    expect(n.textContent).toContain("11 leads wait for your verdict.");
+    expect([...n.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual(["#/brain/trace/a1000000-0000-4000-8000-000000000001", "#/brain/trace/a1000000-0000-4000-8000-000000000002", "#/brain/trace/a1000000-0000-4000-8000-000000000003"]);
+    expect(needsLines(EMPTY, null, null).textContent).toBe("Nothing is waiting for you right now.");
+    expect(needsLines(EMPTY, { ...AP, control: { ...AP.control!, enabled: false } }, null).textContent).toContain("Autopilot is off.");
+  });
+
+  it("status and quality stay separate in the stage rows, and a selected stage opens its records under the brain", () => {
+    const body = brainBody(DAY, "lead");
+    const row = (k: string) => body.querySelector(`.bn-row[href="#/brain/${k}"]`)!.textContent!;
+    expect(row("lead")).toContain("Active"); expect(row("lead")).toContain("Quality not measured yet."); expect(row("challenge")).toContain("Limited");
+    expect(row("reproduction")).toContain("Not operational"); expect(row("adjudication")).toContain("A person's verdict"); expect(row("experience")).toContain("Not yet learning");
+    expect(body.querySelector("#bn-detail")).not.toBeNull(); expect(brainBody(DAY, null).querySelector("#bn-detail")).toBeNull();
   });
 
   it("a stage's drill-down lists its real records as text (never markup), each opening its investigation; an empty stage says so", () => {
@@ -79,15 +160,18 @@ describe("Brain", () => {
     expect(a.getAttribute("href")).toBe("#/brain/trace/h1"); expect(a.textContent).toContain("<b>external call</b> before state update"); expect(d.querySelector(".bn-items b")).toBeNull();
     expect(a.textContent).toContain("refuted"); expect(a.textContent).toContain("2 evidence spans"); expect(a.textContent).toContain("acme/vault");
     expect(stageDetail(DAY.stages[2]!).textContent).toContain("No reproduction record is stored");
-    expect(brainBody(DAY, "lead").querySelector("#bn-detail")).not.toBeNull(); expect(brainBody(DAY, null).querySelector("#bn-detail")).toBeNull();
   });
 
-  it("progress and sources are tables of counts; decisions say what is not recorded; engines link to Sentinel", () => {
+  it("the records are still all there behind the disclosures: weeks, days, sources, decisions, engines, learning", () => {
     const body = brainBody(DAY, null);
     expect(body.textContent).toContain("2026-12-03"); expect(body.textContent).toContain("structural");
     expect(body.textContent).toContain("not recorded"); expect(body.textContent).toContain("Security Knowledge Library");
     expect(body.textContent).toContain("Engine evaluation could not be loaded"); // no registry passed: nothing is invented in its place
     expect(brainBody(EMPTY, null).textContent).toContain("there is no trend to show");
+    const fix = brainBody(FIX, null, { engines: null, autopilot: AP, forge: FORGE });
+    expect(fix.querySelectorAll("#bn-found details .bn-table")[0]!.querySelectorAll("tbody tr")).toHaveLength(12);
+    expect(fix.querySelector("#bn-better details")!.textContent).toContain("QUALIFIED ON SYNTHETIC TWINS");
+    expect(fix.querySelector("#bn-needs details")!.textContent).toContain("investigate");
   });
 
   it("one lead is followed through all five stages by investigation id; a stage with nothing recorded is shown dark, not skipped", () => {
@@ -201,7 +285,7 @@ describe("Brain", () => {
     expect(s).toContain("3 of 3 flagged · tuned"); expect(s).toContain("2 confirmed · 1 false positive"); expect(s).toContain("NOT MEASURED n = 3 < 30; codebase clusters not recorded");
     expect(s).not.toMatch(/0\.\d\d \(n =/); expect(s).toContain("development · development baseline: missed 1 of 8");
     const f = el.querySelector('[data-engine="foundry"]')!.textContent!;
-    expect(f).toContain("not available here"); expect(f).toContain("36 attempts: 2 supported, 1 weakened, 33 abstained"); expect(f).toContain("PRODUCTION · stored herenot read"); expect(f).toContain("No weakness is recorded.");
+    expect(f).toContain("not available here"); expect(f).toContain("36 attempts: 2 supported, 1 weakened, 33 couldn't test"); expect(f).toContain("PRODUCTION · stored herenot read"); expect(f).toContain("No weakness is recorded.");
     expect(text).toContain("brain-engine-router/1 · fixed rules, nothing learned"); expect(text).toContain("slither · skipped (R3): not available here"); expect(text).toContain("structural · selected (R6): first producer");
     expect(text).toContain("12 functions with leads · flagged by one engine only: structural 12 · flagged by engines of different families: 0");
     expect(engineCalibrationPanel(undefined).textContent).toContain("not available from this release");
@@ -253,7 +337,7 @@ describe("Brain", () => {
     expect(historyTable(EMPTY).textContent).toContain("there is no history yet");
     const learning = brainBody({ ...DAY, summary: { ...DAY.summary, learned: { stored: 4, improvements_measured: 0, note: "n" } } }, null).textContent!;
     expect(learning).toContain("STORED · experience records kept"); expect(learning).toContain("LEARNED · models or policies measurably improved by them");
-    expect(fiveAnswers({ ...DAY, summary: { ...DAY.summary, learned: { stored: 4, improvements_measured: 0, note: "n" } } }).querySelector(".tone-violet b")!.textContent).toBe("0");
+    expect(betterLines({ ...DAY, summary: { ...DAY.summary, learned: { stored: 4, improvements_measured: 0, note: "n" } } }, null).textContent).toContain("4 records kept; 0 measured improvements.");
   });
 
   it("rejects a response that is not a brain record", () => {
