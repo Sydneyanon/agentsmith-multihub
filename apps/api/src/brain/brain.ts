@@ -1,0 +1,293 @@
+import type { FastifyInstance } from "fastify";
+import type { Pool } from "pg";
+import { z } from "zod";
+
+/**
+ * The Brain tab's data (operator token, read-only): the truth loop as the records show it.
+ *
+ *   Lead -> Challenge -> Reproduction -> Adjudication -> Experience (-> back to Lead)
+ *
+ * Every number is a count of stored rows; nothing is estimated, simulated or carried over from a previous answer. A stage's STATUS says
+ * whether it operates (rows exist, rows are recent); its QUALITY says whether its correctness has been measured, which needs outcomes
+ * from a later stage. A stage can be active and unmeasured: both are reported, separately.
+ *
+ * A lead's standing uses the LATEST evaluation per (lead, evaluator) and the LATEST review per (lead, reviewer), as hypothesis_status
+ * does. It is a coarse, per-lead reading for this overview; the evidence tier of an investigation (agentsmith-finding-tier/1) stays the
+ * authority on Review and in the dossier. `reproduced` here means the lead's latest foundry-forge evaluation is `supports`. A person's
+ * open or disagreeing verdict keeps a lead `unresolved` whatever the tools said, unless a check refuted it.
+ */
+type Row = Record<string, any>;
+
+export const BRAIN_VERSION = "agentsmith-brain-view/1";
+export const STAGES = ["lead", "challenge", "reproduction", "adjudication", "experience"] as const;
+export type StageKey = (typeof STAGES)[number];
+export type Standing = "confirmed" | "false_positive" | "withdrawn" | "refuted" | "reproduced" | "survived_challenge" | "unresolved" | "unchallenged";
+export const STANDINGS: readonly Standing[] = ["confirmed", "false_positive", "withdrawn", "refuted", "reproduced", "survived_challenge", "unresolved", "unchallenged"];
+const FORGE = "foundry-forge";
+const REPRODUCTION_STEPS = ["specialist_reproduce", "foundry_validate"];
+const ACTIVE_DAYS = 7;
+const RECORDS = 40;
+
+/** One row per lead with its latest challenge, reproduction and human outcomes, and the standing derived from them. */
+const LEADS_CTE = `
+latest_eval AS (
+  SELECT DISTINCT ON (v.hypothesis_id, v.evaluator_id) v.hypothesis_id, v.evaluator_id, v.outcome
+    FROM hypothesis_evaluations v JOIN hypothesis_events e ON e.evaluation_id = v.id
+   ORDER BY v.hypothesis_id, v.evaluator_id, e.seq DESC
+), challenge AS (
+  SELECT hypothesis_id, count(*)::int AS n, bool_or(outcome IN ('weakens','contradicts')) AS refuted, bool_or(outcome = 'supports') AS supported
+    FROM latest_eval WHERE evaluator_id <> '${FORGE}' GROUP BY hypothesis_id
+), forge AS (
+  SELECT hypothesis_id, outcome FROM latest_eval WHERE evaluator_id = '${FORGE}'
+), latest_human AS (
+  SELECT DISTINCT ON (r.hypothesis_id, r.reviewer_id) r.hypothesis_id, r.verdict
+    FROM hypothesis_reviews r JOIN hypothesis_events e ON e.review_id = r.id WHERE r.reviewer_kind = 'human'
+   ORDER BY r.hypothesis_id, r.reviewer_id, e.seq DESC
+), human AS (
+  SELECT hypothesis_id, count(*)::int AS n, count(DISTINCT verdict)::int AS distinct_verdicts, min(verdict) AS verdict FROM latest_human GROUP BY hypothesis_id
+), withdrawn AS (
+  SELECT DISTINCT hypothesis_id FROM hypothesis_events WHERE event_type = 'withdrawn'
+), leads AS (
+  SELECT h.id, h.created_at, h.workflow_run_id, h.snapshot_id, h.family, h.generator_id, h.generator_kind, h.claim,
+         COALESCE(c.n, 0) AS challenges, f.outcome AS forge_outcome, COALESCE(hu.n, 0) AS human_reviews,
+         CASE WHEN w.hypothesis_id IS NOT NULL THEN 'withdrawn'
+              WHEN hu.n IS NOT NULL AND hu.distinct_verdicts = 1 AND hu.verdict = 'supports' THEN 'confirmed'
+              WHEN hu.n IS NOT NULL AND hu.distinct_verdicts = 1 AND hu.verdict = 'rejects' THEN 'false_positive'
+              WHEN COALESCE(c.refuted, false) OR f.outcome IN ('weakens','contradicts') THEN 'refuted'
+              WHEN hu.n IS NOT NULL THEN 'unresolved'
+              WHEN f.outcome = 'supports' THEN 'reproduced'
+              WHEN COALESCE(c.supported, false) THEN 'survived_challenge'
+              WHEN c.n IS NOT NULL OR f.outcome IS NOT NULL THEN 'unresolved'
+              ELSE 'unchallenged' END AS standing
+    FROM hypotheses h
+    LEFT JOIN challenge c ON c.hypothesis_id = h.id LEFT JOIN forge f ON f.hypothesis_id = h.id
+    LEFT JOIN human hu ON hu.hypothesis_id = h.id LEFT JOIN withdrawn w ON w.hypothesis_id = h.id
+)`;
+
+const zero = <K extends string>(keys: readonly K[]): Record<K, number> => Object.fromEntries(keys.map((k) => [k, 0])) as Record<K, number>;
+const iso = (v: unknown): string | null => (v ? new Date(v as string).toISOString() : null);
+const count = (rows: Row[], key: string, into: Record<string, number>): Record<string, number> => { for (const r of rows) into[String(r[key])] = Number(r.n); return into; };
+const clip = (s: unknown, n = 220): string => { const t = String(s ?? ""); return t.length > n ? `${t.slice(0, n - 1)}…` : t; };
+const recent = (at: string | null, now: number, days = ACTIVE_DAYS): boolean => !!at && now - Date.parse(at) <= days * 86_400_000;
+const exists = async (pool: Pool, table: string) => (await pool.query<{ ok: boolean }>("SELECT to_regclass($1) IS NOT NULL AS ok", [`public.${table}`])).rows[0]!.ok;
+
+export interface StageView {
+  key: StageKey; index: number; title: string; subtitle: string;
+  /** operational state, derived from rows by the rule in `status_rule` */
+  status: string; status_rule: string;
+  /** rows of this stage, ever, and in the last 24 hours (the only thing the animation shows) */
+  records: number; fired_24h: number; last_at: string | null;
+  counts: Record<string, number>;
+  /** measured correctness: `measured` is false until a later stage has produced outcomes to compare against */
+  quality: { measured: boolean; sample: number; text: string };
+  items: Array<Record<string, unknown>>;
+}
+
+export async function brainView(pool: Pool, now = Date.now()): Promise<Record<string, unknown>> {
+  const q = async (sql: string, params: unknown[] = []) => (await pool.query<Row>(sql, params)).rows;
+
+  // ---- leads and where each stands
+  const standings = count(await q(`WITH ${LEADS_CTE} SELECT standing, count(*)::int AS n FROM leads GROUP BY standing`), "standing", zero(STANDINGS)) as Record<Standing, number>;
+  const totalLeads = STANDINGS.reduce((a, k) => a + standings[k]!, 0);
+  const leadMeta = (await q(`SELECT count(*)::int AS n, max(created_at) AS last_at, count(*) FILTER (WHERE created_at > now() - interval '24 hours')::int AS d1,
+      count(DISTINCT workflow_run_id)::int AS runs, (SELECT count(DISTINCT hypothesis_id)::int FROM hypothesis_evidence) AS with_evidence FROM hypotheses`))[0]!;
+  const sources = await q(`WITH ${LEADS_CTE} SELECT generator_id, generator_kind, count(*)::int AS leads,
+      count(*) FILTER (WHERE standing = 'refuted')::int AS refuted, count(*) FILTER (WHERE standing = 'false_positive')::int AS false_positive,
+      count(*) FILTER (WHERE standing IN ('survived_challenge','unresolved','unchallenged'))::int AS open,
+      count(*) FILTER (WHERE standing = 'reproduced')::int AS reproduced, count(*) FILTER (WHERE standing = 'confirmed')::int AS confirmed
+    FROM leads GROUP BY generator_id, generator_kind ORDER BY leads DESC, generator_id LIMIT 30`);
+  const analysis = (await q(`SELECT count(*)::int AS targets, COALESCE(sum((output->>'contracts')::numeric), 0)::int AS contracts, COALESCE(sum((output->>'functions')::numeric), 0)::int AS functions,
+      COALESCE(sum((output#>>'{non_production_leads_excluded,total}')::numeric), 0)::int AS excluded
+    FROM workflow_steps WHERE step_key = 'analyze_structure' AND status = 'succeeded' AND output->>'contracts' ~ '^[0-9]+$' AND output->>'functions' ~ '^[0-9]+$'`))[0]!;
+  const leadItems = await q(`WITH ${LEADS_CTE} SELECT l.id, l.claim, l.family, l.generator_id, l.created_at, l.workflow_run_id, l.standing, s.repository,
+      (SELECT count(*)::int FROM hypothesis_evidence x WHERE x.hypothesis_id = l.id) AS evidence
+    FROM leads l LEFT JOIN repo_snapshots s ON s.id = l.snapshot_id ORDER BY l.created_at DESC, l.id LIMIT ${RECORDS}`);
+
+  // ---- challenge: every recorded evaluation that is not the reproduction evaluator
+  const chMeta = (await q(`SELECT count(*)::int AS n, max(created_at) AS last_at, count(*) FILTER (WHERE created_at > now() - interval '24 hours')::int AS d1,
+      count(DISTINCT hypothesis_id)::int AS leads FROM hypothesis_evaluations WHERE evaluator_id <> $1`, [FORGE]))[0]!;
+  const chLeads = (await q(`WITH ${LEADS_CTE} SELECT count(*) FILTER (WHERE c.refuted)::int AS refuted, count(*) FILTER (WHERE NOT c.refuted AND c.supported)::int AS passed,
+      count(*) FILTER (WHERE NOT c.refuted AND NOT c.supported)::int AS unresolved FROM challenge c`))[0]!;
+  const blinded = (await q("SELECT count(*)::int AS n FROM hypothesis_reviews WHERE review_mode = 'blinded_independent_assessment'"))[0]!;
+  const chItems = await q(`SELECT v.id, v.evaluator_id, v.outcome, v.created_at, v.workflow_run_id, v.hypothesis_id, h.claim, h.family FROM hypothesis_evaluations v
+      JOIN hypotheses h ON h.id = v.hypothesis_id WHERE v.evaluator_id <> $1 ORDER BY v.created_at DESC, v.id LIMIT ${RECORDS}`, [FORGE]);
+
+  // ---- reproduction: the reproduction steps and the foundry-forge evaluations they write
+  const rpSteps = count(await q("SELECT status, count(*)::int AS n FROM workflow_steps WHERE step_key = ANY($1) GROUP BY status", [REPRODUCTION_STEPS]), "status", {});
+  const rpMeta = (await q(`SELECT count(*)::int AS n, max(created_at) AS last_at, count(*) FILTER (WHERE created_at > now() - interval '24 hours')::int AS d1,
+      count(*) FILTER (WHERE outcome = 'supports')::int AS supports, count(*) FILTER (WHERE outcome IN ('weakens','contradicts'))::int AS weakens,
+      count(*) FILTER (WHERE outcome = 'inconclusive')::int AS inconclusive, count(DISTINCT hypothesis_id)::int AS leads FROM hypothesis_evaluations WHERE evaluator_id = $1`, [FORGE]))[0]!;
+  const rpStepMeta = (await q("SELECT count(*)::int AS n, max(created_at) AS last_at FROM workflow_steps WHERE step_key = ANY($1)", [REPRODUCTION_STEPS]))[0]!;
+  const rpItems = [
+    ...(await q(`SELECT v.id, v.outcome, v.created_at, v.workflow_run_id, v.hypothesis_id, h.claim FROM hypothesis_evaluations v JOIN hypotheses h ON h.id = v.hypothesis_id
+        WHERE v.evaluator_id = $1 ORDER BY v.created_at DESC, v.id LIMIT ${RECORDS}`, [FORGE])).map((r) => ({ kind: "forge_evaluation", id: r.id, at: iso(r.created_at), run_id: r.workflow_run_id, lead_id: r.hypothesis_id, outcome: r.outcome, text: clip(r.claim) })),
+    ...(await q(`SELECT id, step_key, status, created_at, workflow_run_id FROM workflow_steps WHERE step_key = ANY($1) ORDER BY created_at DESC, id LIMIT ${RECORDS}`, [REPRODUCTION_STEPS]))
+      .map((r) => ({ kind: "step", id: r.id, at: iso(r.created_at), run_id: r.workflow_run_id, outcome: r.status, text: r.step_key })),
+  ].sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, RECORDS);
+  const rpPending = (rpSteps["queued"] ?? 0) + (rpSteps["running"] ?? 0) + (rpSteps["awaiting_approval"] ?? 0);
+
+  // ---- adjudication: human reviews and human withdrawals
+  const adMeta = (await q(`SELECT count(*)::int AS n, max(created_at) AS last_at, count(*) FILTER (WHERE created_at > now() - interval '24 hours')::int AS d1,
+      count(*) FILTER (WHERE verdict = 'supports')::int AS supports, count(*) FILTER (WHERE verdict = 'rejects')::int AS rejects,
+      count(*) FILTER (WHERE verdict IN ('needs_more_evidence','inconclusive'))::int AS open FROM hypothesis_reviews WHERE reviewer_kind = 'human'`))[0]!;
+  const wdMeta = (await q("SELECT count(*)::int AS n, max(created_at) AS last_at, count(*) FILTER (WHERE created_at > now() - interval '24 hours')::int AS d1 FROM hypothesis_events WHERE event_type = 'withdrawn'"))[0]!;
+  const adItems = [
+    ...(await q(`SELECT r.id, r.verdict, r.review_mode, r.created_at, r.workflow_run_id, r.hypothesis_id, h.claim FROM hypothesis_reviews r JOIN hypotheses h ON h.id = r.hypothesis_id
+        WHERE r.reviewer_kind = 'human' ORDER BY r.created_at DESC, r.id LIMIT ${RECORDS}`)).map((r) => ({ kind: r.review_mode, id: r.id, at: iso(r.created_at), run_id: r.workflow_run_id, lead_id: r.hypothesis_id, outcome: r.verdict, text: clip(r.claim) })),
+    ...(await q(`SELECT e.seq, e.created_at, e.workflow_run_id, e.hypothesis_id, e.reason FROM hypothesis_events e WHERE e.event_type = 'withdrawn' ORDER BY e.seq DESC LIMIT ${RECORDS}`))
+      .map((r) => ({ kind: "withdrawal", id: String(r.seq), at: iso(r.created_at), run_id: r.workflow_run_id, lead_id: r.hypothesis_id, outcome: "withdrawn", text: clip(r.reason) })),
+  ].sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, RECORDS);
+  const adjudicatedLeads = standings.confirmed + standings.false_positive + standings.withdrawn;
+
+  // ---- experience: there is no experience-record store yet; knowledge_items is the only table a lesson could be in
+  const exMeta = (await q("SELECT count(*)::int AS n, max(created_at) AS last_at, count(*) FILTER (WHERE created_at > now() - interval '24 hours')::int AS d1 FROM knowledge_items"))[0]!;
+  const exTypes = count(await q("SELECT item_type, count(*)::int AS n FROM knowledge_items GROUP BY item_type"), "item_type", {});
+  const exItems = (await q(`SELECT id, item_type, title, created_at FROM knowledge_items ORDER BY created_at DESC, id LIMIT ${RECORDS}`))
+    .map((r) => ({ kind: r.item_type, id: r.id, at: iso(r.created_at), outcome: null, text: clip(r.title) }));
+
+  // ---- the decision ledger as far as it exists: the autopilot's recorded target decisions, including the refusals
+  const policy = (await exists(pool, "research_policy_verdicts"))
+    ? (await q("SELECT count(*) FILTER (WHERE verdict = 'pass')::int AS pass, count(*) FILTER (WHERE verdict = 'fail')::int AS fail, max(evaluated_at) AS last_at FROM research_policy_verdicts"))[0]!
+    : null;
+
+  // ---- progress: each day's leads (UTC) and where they stand now
+  const progress = (await q(`WITH ${LEADS_CTE} SELECT to_char(date_trunc('day', created_at AT TIME ZONE 'UTC'), 'YYYY-MM-DD') AS day, count(*)::int AS leads,
+      count(*) FILTER (WHERE challenges > 0)::int AS challenged, count(*) FILTER (WHERE standing IN ('refuted','false_positive','withdrawn'))::int AS wrong,
+      count(*) FILTER (WHERE standing = 'survived_challenge')::int AS survived_challenge, count(*) FILTER (WHERE standing = 'reproduced')::int AS reproduced,
+      count(*) FILTER (WHERE standing = 'confirmed')::int AS confirmed
+    FROM leads WHERE created_at > now() - interval '30 days' GROUP BY 1 ORDER BY 1`));
+  // ---- history: every week since the first lead (UTC, weeks start on Monday), with the running total of verified findings
+  const weeks = await q(`WITH ${LEADS_CTE} SELECT to_char(date_trunc('week', created_at AT TIME ZONE 'UTC'), 'YYYY-MM-DD') AS week, count(*)::int AS leads,
+      count(*) FILTER (WHERE standing IN ('refuted','false_positive','withdrawn'))::int AS wrong, count(*) FILTER (WHERE standing = 'reproduced')::int AS reproduced,
+      count(*) FILTER (WHERE standing = 'confirmed')::int AS confirmed, count(*) FILTER (WHERE standing IN ('confirmed','false_positive'))::int AS adjudicated
+    FROM leads GROUP BY 1 ORDER BY 1`);
+  const lessonsByWeek = count(await q("SELECT to_char(date_trunc('week', created_at AT TIME ZONE 'UTC'), 'YYYY-MM-DD') AS week, count(*)::int AS n FROM knowledge_items GROUP BY 1"), "week", {});
+  let runVerified = 0, runConfirmed = 0, runLessons = 0;
+  const history = weeks.map((r) => { const verified = Number(r.reproduced) + Number(r.confirmed); runVerified += verified; runConfirmed += Number(r.confirmed); runLessons += lessonsByWeek[r.week] ?? 0;
+    return { week: r.week, leads: Number(r.leads), wrong: Number(r.wrong), verified, reproduced: Number(r.reproduced), confirmed: Number(r.confirmed), adjudicated: Number(r.adjudicated),
+      cumulative_verified: runVerified, cumulative_confirmed: runConfirmed, cumulative_lessons: runLessons }; }).slice(-52);
+  const lessonsByDay = count(await q("SELECT to_char(date_trunc('day', created_at AT TIME ZONE 'UTC'), 'YYYY-MM-DD') AS day, count(*)::int AS n FROM knowledge_items WHERE created_at > now() - interval '30 days' GROUP BY 1"), "day", {});
+
+  const leadLast = iso(leadMeta.last_at), chLast = iso(chMeta.last_at);
+  const rpLast = [iso(rpMeta.last_at), iso(rpStepMeta.last_at)].filter(Boolean).sort().pop() ?? null;
+  const adLast = [iso(adMeta.last_at), iso(wdMeta.last_at)].filter(Boolean).sort().pop() ?? null;
+  const resolved = standings.refuted + standings.false_positive + standings.withdrawn + standings.reproduced + standings.confirmed;
+  const pct = (a: number, b: number) => `${a} of ${b}`;
+
+  const stages: StageView[] = [
+    { key: "lead", index: 1, title: "Lead", subtitle: "Hypotheses and evidence",
+      status: totalLeads === 0 ? "no_records" : recent(leadLast, now) ? "active" : "idle",
+      status_rule: `active: a lead was stored in the last ${ACTIVE_DAYS} days; idle: leads exist, none that recent; no_records: none stored`,
+      records: totalLeads, fired_24h: Number(leadMeta.d1), last_at: leadLast,
+      counts: { leads: totalLeads, with_evidence: Number(leadMeta.with_evidence), runs: Number(leadMeta.runs), sources: sources.length, non_production_excluded: Number(analysis.excluded) },
+      quality: adjudicatedLeads > 0
+        ? { measured: true, sample: adjudicatedLeads, text: `${pct(standings.confirmed, adjudicatedLeads)} adjudicated leads were confirmed by a person` }
+        : { measured: false, sample: 0, text: resolved ? `Unmeasured: no lead has a human verdict. ${pct(standings.refuted, totalLeads)} were refuted by a later check, which measures noise, not accuracy.` : "Unmeasured: no lead has an outcome yet." },
+      items: leadItems.map((r) => ({ kind: r.family, id: r.id, at: iso(r.created_at), run_id: r.workflow_run_id, lead_id: r.id, outcome: r.standing, text: clip(r.claim), source: r.generator_id, repository: r.repository ?? null, evidence: Number(r.evidence) })) },
+    { key: "challenge", index: 2, title: "Challenge", subtitle: "Independent verification",
+      status: Number(chMeta.n) === 0 ? "no_records" : Number(blinded.n) === 0 ? "limited" : recent(chLast, now) ? "active" : "idle",
+      status_rule: "limited: only deterministic validators have challenged leads (no blinded independent review is recorded); active/idle as for leads; no_records: no evaluation stored",
+      records: Number(chMeta.n), fired_24h: Number(chMeta.d1), last_at: chLast,
+      counts: { evaluations: Number(chMeta.n), leads_challenged: Number(chMeta.leads), passed: Number(chLeads.passed), refuted: Number(chLeads.refuted), unresolved: Number(chLeads.unresolved),
+        not_challenged: totalLeads - Number(chMeta.leads), blinded_independent_reviews: Number(blinded.n) },
+      quality: { measured: false, sample: 0, text: Number(rpMeta.leads) + adjudicatedLeads > 0
+        ? "Unmeasured: challenge verdicts have not been compared with reproduction or human outcomes yet."
+        : "Unmeasured: no challenged lead has been reproduced or adjudicated, so there is nothing to check a verdict against." },
+      items: chItems.map((r) => ({ kind: r.family, id: r.id, at: iso(r.created_at), run_id: r.workflow_run_id, lead_id: r.hypothesis_id, outcome: r.outcome, text: clip(r.claim), source: r.evaluator_id })) },
+    { key: "reproduction", index: 3, title: "Reproduction", subtitle: "Foundry execution",
+      status: Number(rpStepMeta.n) + Number(rpMeta.n) === 0 ? "not_operational" : rpPending > 0 ? "pending" : recent(rpLast, now) ? "active" : "idle",
+      status_rule: "not_operational: no reproduction step and no foundry-forge evaluation has ever been recorded; pending: a reproduction step is queued or running; active/idle as for leads",
+      records: Number(rpMeta.n), fired_24h: Number(rpMeta.d1), last_at: rpLast,
+      counts: { attempts: Number(rpStepMeta.n), leads_tested: Number(rpMeta.leads), reproduced: Number(rpMeta.supports), refuted_by_test: Number(rpMeta.weakens), failed_or_inconclusive: Number(rpMeta.inconclusive),
+        steps_failed: rpSteps["failed"] ?? 0, pending: rpPending },
+      quality: { measured: false, sample: 0, text: Number(rpMeta.n) ? "Unmeasured: no reproduction has been checked against a human verdict." : "Nothing to measure: no reproduction has run." },
+      items: rpItems },
+    { key: "adjudication", index: 4, title: "Adjudication", subtitle: "Human verdicts",
+      status: Number(adMeta.n) + Number(wdMeta.n) === 0 ? "awaiting_outcomes" : recent(adLast, now) ? "active" : "idle",
+      status_rule: "awaiting_outcomes: no human review or withdrawal is recorded; active/idle as for leads",
+      records: Number(adMeta.n) + Number(wdMeta.n), fired_24h: Number(adMeta.d1) + Number(wdMeta.d1), last_at: adLast,
+      counts: { human_reviews: Number(adMeta.n), confirmed: standings.confirmed, false_positives: standings.false_positive, withdrawn: standings.withdrawn,
+        unresolved: Number(adMeta.open), awaiting_a_person: standings.reproduced + standings.survived_challenge },
+      quality: { measured: false, sample: Number(adMeta.n), text: "Human verdicts are the reference the other stages are measured against; they are not themselves scored." },
+      items: adItems },
+    { key: "experience", index: 5, title: "Experience", subtitle: "Verified learning records",
+      status: Number(exMeta.n) === 0 ? "not_learning" : recent(iso(exMeta.last_at), now) ? "active" : "idle",
+      status_rule: "not_learning: no lesson is stored (there is no experience-record store yet; knowledge_items is counted); active/idle as for leads",
+      records: Number(exMeta.n), fired_24h: Number(exMeta.d1), last_at: iso(exMeta.last_at),
+      counts: { records_stored: Number(exMeta.n), ...exTypes, linked_to_an_investigation: 0, used_for_calibration: 0, improvements_measured: 0, adjudicated_outcomes_to_learn_from: adjudicatedLeads },
+      quality: { measured: false, sample: 0, text: "Storing a record is not learning. Learning is a model or policy that measurably improved because of stored records: none has. No calibration baseline exists and no learned component is in use." },
+      items: exItems },
+  ];
+
+  return {
+    version: BRAIN_VERSION, generated_at: new Date(now).toISOString(), window_hours: 24,
+    summary: {
+      knows: { targets_analysed: Number(analysis.targets), contracts: Number(analysis.contracts), functions: Number(analysis.functions) },
+      suspects: { open_leads: standings.unchallenged + standings.unresolved + standings.survived_challenge, unchallenged: standings.unchallenged, unresolved: standings.unresolved, survived_challenge: standings.survived_challenge },
+      verified: { total: standings.reproduced + standings.confirmed, reproduced: standings.reproduced, confirmed_by_a_person: standings.confirmed },
+      wrong: { total: standings.refuted + standings.false_positive + standings.withdrawn, refuted_by_a_check: standings.refuted, false_positives: standings.false_positive, withdrawn: standings.withdrawn,
+        non_production_leads_excluded: Number(analysis.excluded), missed_vulnerabilities: null, missed_note: "Misses cannot be counted yet: no target has an independently known answer recorded against it." },
+      learned: { stored: Number(exMeta.n), improvements_measured: 0, note: "Stored counts records kept. Improvements counts models or policies that measurably got better because of them; there is no promotion record, so it is zero." },
+    },
+    standings, stages,
+    /** edge i carries what moved from stage i to stage i+1 in the last 24 hours; the last edge is the feedback from experience to new leads */
+    flow: [
+      { from: "lead", to: "challenge", fired_24h: Number(chMeta.d1), ever: Number(chMeta.n) },
+      { from: "challenge", to: "reproduction", fired_24h: Number(rpMeta.d1), ever: Number(rpMeta.n) },
+      { from: "reproduction", to: "adjudication", fired_24h: Number(adMeta.d1) + Number(wdMeta.d1), ever: Number(adMeta.n) + Number(wdMeta.n) },
+      { from: "adjudication", to: "experience", fired_24h: Number(exMeta.d1), ever: Number(exMeta.n) },
+      { from: "experience", to: "lead", fired_24h: 0, ever: 0, note: "No learned feedback path exists." },
+    ],
+    sources: sources.map((r) => ({ source: r.generator_id, kind: r.generator_kind, leads: Number(r.leads), refuted: Number(r.refuted), false_positive: Number(r.false_positive), open: Number(r.open), reproduced: Number(r.reproduced), confirmed: Number(r.confirmed) })),
+    ledger: { target_decisions: policy ? { recorded: true, approved: Number(policy.pass), refused: Number(policy.fail), last_at: iso(policy.last_at) } : { recorded: false, approved: 0, refused: 0, last_at: null },
+      predictions_recorded: 0, note: "Only the autopilot's target decisions are recorded today. Predictions made before an outcome is known are not recorded yet." },
+    progress: progress.map((r) => ({ day: r.day, leads: Number(r.leads), challenged: Number(r.challenged), wrong: Number(r.wrong), survived_challenge: Number(r.survived_challenge), reproduced: Number(r.reproduced), confirmed: Number(r.confirmed), lessons: lessonsByDay[r.day] ?? 0 })),
+    history,
+    links: { sentinel: "#/engines", review: "#/review" },
+  };
+}
+
+/**
+ * One lead followed through the loop by its id: the claim and its evidence, every challenge, every reproduction record, every human
+ * verdict, and the experience written from it. A stage with nothing recorded for this lead is an empty list, never a guess.
+ */
+export async function leadTrace(pool: Pool, id: string): Promise<Record<string, unknown> | null> {
+  const q = async (sql: string, params: unknown[] = []) => (await pool.query<Row>(sql, params)).rows;
+  const l = (await q(`WITH ${LEADS_CTE} SELECT l.*, h.generator_version, h.rationale, s.repository, s.commit_sha FROM leads l JOIN hypotheses h ON h.id = l.id LEFT JOIN repo_snapshots s ON s.id = l.snapshot_id WHERE l.id = $1`, [id]))[0];
+  if (!l) return null;
+  const spans = await q("SELECT e.path, e.line_start, e.line_end, x.role FROM hypothesis_evidence x JOIN evidence_spans e ON e.id = x.span_id WHERE x.hypothesis_id = $1 ORDER BY x.role, e.path, e.line_start", [id]);
+  const evals = await q(`SELECT v.id, v.evaluator_id, v.evaluator_version, v.outcome, v.rationale, v.created_at, e.seq FROM hypothesis_evaluations v
+      JOIN hypothesis_events e ON e.evaluation_id = v.id WHERE v.hypothesis_id = $1 ORDER BY e.seq`, [id]);
+  const steps = await q("SELECT id, step_key, status, created_at, completed_at FROM workflow_steps WHERE workflow_run_id = $1 AND step_key = ANY($2) ORDER BY sequence", [l.workflow_run_id, REPRODUCTION_STEPS]);
+  const reviews = await q(`SELECT r.id, r.reviewer_kind, r.reviewer_id, r.review_mode, r.verdict, r.rationale, r.created_at, e.seq FROM hypothesis_reviews r
+      JOIN hypothesis_events e ON e.review_id = r.id WHERE r.hypothesis_id = $1 ORDER BY e.seq`, [id]);
+  const withdrawals = await q("SELECT seq, actor_id, reason, created_at FROM hypothesis_events WHERE hypothesis_id = $1 AND event_type = 'withdrawn' ORDER BY seq", [id]);
+  const ev = (r: Row) => ({ id: r.id, at: iso(r.created_at), by: r.evaluator_id, version: r.evaluator_version, outcome: r.outcome, text: clip(r.rationale, 600) });
+  return {
+    version: BRAIN_VERSION, investigation_id: l.workflow_run_id, lead_id: l.id, standing: l.standing,
+    lead: { at: iso(l.created_at), claim: l.claim, rationale: clip(l.rationale, 1200), class: l.family, by: l.generator_id, by_kind: l.generator_kind, version: l.generator_version,
+      repository: l.repository ?? null, commit: l.commit_sha ?? null, evidence: spans.map((s) => ({ path: s.path, from: Number(s.line_start), to: Number(s.line_end), role: s.role })) },
+    challenge: evals.filter((r) => r.evaluator_id !== FORGE).map(ev),
+    reproduction: { evaluations: evals.filter((r) => r.evaluator_id === FORGE).map(ev),
+      steps: steps.map((r) => ({ id: r.id, key: r.step_key, status: r.status, at: iso(r.created_at), completed_at: iso(r.completed_at) })) },
+    adjudication: [...reviews.filter((r) => r.reviewer_kind === "human").map((r) => ({ id: r.id, at: iso(r.created_at), by: r.reviewer_id, kind: r.review_mode, outcome: r.verdict, text: clip(r.rationale, 600) })),
+      ...withdrawals.map((r) => ({ id: String(r.seq), at: iso(r.created_at), by: r.actor_id, kind: "withdrawal", outcome: "withdrawn", text: clip(r.reason, 600) }))].sort((a, b) => String(a.at).localeCompare(String(b.at))),
+    other_reviews: reviews.filter((r) => r.reviewer_kind !== "human").map((r) => ({ id: r.id, at: iso(r.created_at), by: r.reviewer_id, kind: r.review_mode, outcome: r.verdict, text: clip(r.rationale, 600) })),
+    experience: { records: [], linked: false, note: "No experience record can be linked to a lead yet: the experience store is not built." },
+  };
+}
+
+export function registerBrainRoutes(app: FastifyInstance, pool: Pool | undefined): void {
+  app.get("/v1/brain", async (_request, reply) => {
+    reply.header("cache-control", "no-store");
+    if (!pool) return reply.code(503).send({ error: "database_not_configured" });
+    return brainView(pool);
+  });
+  app.get("/v1/brain/leads/:id", async (request, reply) => {
+    reply.header("cache-control", "no-store");
+    if (!pool) return reply.code(503).send({ error: "database_not_configured" });
+    const p = z.object({ id: z.string().uuid() }).safeParse(request.params);
+    if (!p.success) return reply.code(400).send({ error: "invalid_id" });
+    return (await leadTrace(pool, p.data.id)) ?? reply.code(404).send({ error: "not_found" });
+  });
+}
