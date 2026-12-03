@@ -1,0 +1,50 @@
+{
+ "schema": "agentsmith-dev-pool-enumeration/1",
+ "date": "2026-12-03",
+ "rest": "`gh api orgs/<org>/repos` refused for both organisations: \"This GitHub API path is not available: sessions are bound to their configured repositories. Use repository-scoped endpoints\" (HTTP 403). Direct HTTPS to github.com and api.github.com is refused by the session proxy; code4rena.com and Sherlock's contest API do not resolve in this session.",
+ "web": "WebFetch (the web-fetch tool) of the public GitHub organisation pages github.com/orgs/<org>/repositories. A small model renders each page, so the listing is the tool's reading of it, not an API response.",
+ "reserved_half_handling": "Every returned name was hashed with poolHalf (apps/api/src/brain/forge/selection.ts) before any fetch; reserved-half names were dropped at once and only their count is kept here. No reserved-half repository was cloned or read.",
+ "orgs": [
+  {
+   "org": "code-423n4",
+   "pages": [
+    "https://github.com/orgs/code-423n4/repositories?q=2026&type=all&sort=name (12 matches, one page)",
+    "https://github.com/orgs/code-423n4/repositories?type=all&sort=created (first page, ordered by last update)"
+   ],
+   "note": "No repository named 2026-05 or later is public; the newest contest names are 2026-04-*. Contest repositories are named <YYYY-MM>-<project> after the contest month.",
+   "development_half": [
+    "code-423n4/2026-01-olas",
+    "code-423n4/2026-02-jupiter-lend",
+    "code-423n4/2026-02-panoptic-next-core-mitigation",
+    "code-423n4/2026-02-panoptic-next-core-mitigation-round2",
+    "code-423n4/2026-03-swafe-mitigation",
+    "code-423n4/2026-03-swafe-mitigation-round2",
+    "code-423n4/2026-04-k2",
+    "code-423n4/2026-04-monetrix"
+   ],
+   "reserved_half_dropped": 4
+  },
+  {
+   "org": "sherlock-audit",
+   "pages": [
+    "https://github.com/orgs/sherlock-audit/repositories?q=2026&type=all&sort=name (2 matches)",
+    "https://github.com/orgs/sherlock-audit/repositories?type=all (first page of 460, ordered by last update: after the two 2026 repositories the next was last updated 2025-10-21)"
+   ],
+   "note": "Contest repositories are named <YYYY-MM>-<project>; judging repositories end in -judging and are never fetched.",
+   "development_half": [
+    "sherlock-audit/2026-01-fluid-dex-v2",
+    "sherlock-audit/2026-07-tare"
+   ],
+   "reserved_half_dropped": 0
+  }
+ ],
+ "contest_end_rule": "The README's `Ends <Month> <D>, <YYYY>` line when present. Otherwise the README's last change date is a lower bound for the end (a contest README is final no later than the contest's start) and counts when it is after the window; otherwise the name's contest month is recorded as the evidence.",
+ "fork_info": {
+  "sherlock-audit/2026-07-tare": {
+   "fork": false,
+   "parent": null,
+   "source": null,
+   "method": "WebFetch of https://github.com/sherlock-audit/2026-07-tare on 2026-12-03: no \"forked from\" line (shown as a public template repository); the organisation listing gives no fork flag"
+  }
+ }
+}
