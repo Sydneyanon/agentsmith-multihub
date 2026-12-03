@@ -150,7 +150,7 @@ export const COMPLETE_SCHEMAS: Record<string, z.ZodTypeAny> = {
         manifest: toolManifest.optional(), verified: z.boolean().optional(), sandbox: sandboxRecord.optional() }).strict(),
       compilations: z.array(compilation).max(2000).optional(), file_abstentions: count.optional(),
       hypothesis_ids: z.array(uuid).max(5000), leads: z.array(leadRef).max(5000), leads_by_class: z.record(count), lead_key_scheme: z.string().max(60).optional(), lead_keys: z.array(z.object({ hypothesis_id: uuid, lead_key: hex64 }).passthrough()).max(5000).optional(), detections_total: count, informational_detections: count, unmapped_detectors: z.record(count),
-      outside_snapshot_contracts: count, unanchored: count, leads_not_recorded: count, ...slitherBase }).strict()
+      outside_snapshot_contracts: count, unanchored: count, leads_not_recorded: count, non_production_leads_excluded: count.optional(), ...slitherBase }).strict()
       .superRefine((o, ctx) => {
         // review M4: the API looks every pointer up synchronously in its own sealed sources, so one request is bounded as a whole, and a
         // lead is named once (a duplicate would give one hypothesis two lead keys)

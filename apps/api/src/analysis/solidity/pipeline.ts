@@ -1,3 +1,4 @@
+import { nonProductionReason } from "../target-eligibility.js";
 import { createHash } from "node:crypto";
 import { bountyScopeOfSnapshot, scopeOfPath, type ScopeStatus } from "../../acquisition/bounty-scope.js";
 import type { Pool } from "pg";
@@ -106,6 +107,8 @@ export function rejectUncitableFindings(findings: Finding[], sources: ReadonlyAr
 export type ComputedStructure = {
   protocolModel: { json: string; sha256: string; components: number; functions: number; callEdges: number; unknowns: number };
   findings: Finding[]; problems: string[]; contracts: number; functions: number;
+  /** leads whose target was a test, mock, script or archived file: analysed as context, never stored as leads (by reason) */
+  nonProductionExcluded: { total: number; byReason: Record<string, number> };
   /** C1: present when the caller gave the snapshot identity (every repository_research analysis step does) */
   sharedModel?: { json: string; sha256: string; base_sha256: string; sections: Record<string, string>; dependency_manifest_digest: string | null };
   /** C2: one identity per finding, in the order of `findings`; present with the shared model */
@@ -120,18 +123,23 @@ export function computeStructuralAnalysis(sources: ReadonlyArray<{ path: string;
   const pm = buildProtocolModel(sources);
   const sm = shared ? buildSharedModel(sources, pm, shared) : null;
   const { findings, index, problems } = analyzeSources(sources);
-  const checked = rejectUncitableFindings(findings, sources);
+  const cited = rejectUncitableFindings(findings, sources);
+  // every source above fed the models and the analysis as context; only a lead's TARGET must be production code (target-eligibility.ts)
+  const excluded: Record<string, number> = {}; const kept: Finding[] = [];
+  for (const f of cited.kept) { const why = nonProductionReason(f.file); if (why) excluded[why] = (excluded[why] ?? 0) + 1; else kept.push(f); }
+  const checked = { kept, problems: cited.problems };
   const fns = [...index.contracts.values()].reduce((n, c) => n + c.functions.length, 0);
   return {
     protocolModel: { json: pm.json, sha256: pm.sha256, components: pm.model.components.length, functions: pm.model.functions.length, callEdges: pm.model.callEdges.length, unknowns: pm.model.unknowns.length },
     findings: checked.kept, problems: [...problems, ...checked.problems], contracts: index.contracts.size, functions: fns,
+    nonProductionExcluded: { total: cited.kept.length - kept.length, byReason: excluded },
     ...(sm ? { sharedModel: { json: sm.json, sha256: sm.sha256, base_sha256: pm.sha256, sections: sectionStatuses(sm.doc), dependency_manifest_digest: sm.doc.dependency_manifest_digest },
       leadIdentities: ((ix) => checked.kept.map((f) => identifyLead(ix, findingLocator(f))))(new LeadSourceIndex(sources, sm.doc, { model_sha256: sm.sha256, ...shared!.snapshot })) } : {}),
   };
 }
 
 /** Records a computed structural analysis under the step lease: the protocol model blob, evidence spans, hypotheses and finding payloads. */
-export async function writeStructuralAnalysis(store: Pick<ResearchStore, "putBlob" | "createEvidenceSpan" | "createHypothesis">, lease: StepLease, snapshotId: string, c: ComputedStructure, options: { include?: (f: Finding) => boolean } = {}): Promise<{ stored: StoredHypothesis[]; problems: string[]; contracts: number; functions: number; protocolModel: StoredProtocolModel; sharedModel?: StoredSharedModel }> {
+export async function writeStructuralAnalysis(store: Pick<ResearchStore, "putBlob" | "createEvidenceSpan" | "createHypothesis">, lease: StepLease, snapshotId: string, c: ComputedStructure, options: { include?: (f: Finding) => boolean } = {}): Promise<{ stored: StoredHypothesis[]; problems: string[]; contracts: number; functions: number; protocolModel: StoredProtocolModel; nonProductionExcluded: ComputedStructure["nonProductionExcluded"]; sharedModel?: StoredSharedModel }> {
   // P1: the protocol model is built from the same sealed sources and stored content-addressed; the step output links it (T-149 stage 4)
   const bytes = Buffer.from(c.protocolModel.json, "utf8");
   const storedModel = bytes.length <= MODEL_BLOB_LIMIT ? (await store.putBlob(lease, bytes)).sha256 === c.protocolModel.sha256 : false;
@@ -160,7 +168,7 @@ export async function writeStructuralAnalysis(store: Pick<ResearchStore, "putBlo
     const payload = await store.putBlob(lease, Buffer.from(canonicalJson(findingPayload(made.id, snapshotId, f)), "utf8"));
     stored.push({ id: made.id, finding: f, spanIds: spans.map((s) => s.spanId), payloadSha256: payload.sha256, ...(c.leadIdentities?.[index] ? { identity: c.leadIdentities[index] } : {}) });
   }
-  return { stored, problems: c.problems, contracts: c.contracts, functions: c.functions, protocolModel, ...(sharedModel ? { sharedModel } : {}) };
+  return { stored, problems: c.problems, contracts: c.contracts, functions: c.functions, protocolModel, nonProductionExcluded: c.nonProductionExcluded, ...(sharedModel ? { sharedModel } : {}) };
 }
 
 export async function runStructuralAnalysis(pool: PoolOrReads, store: Pick<ResearchStore, "putBlob" | "createEvidenceSpan" | "createHypothesis">, lease: StepLease, snapshotId: string, options: { include?: (f: Finding) => boolean } = {}): Promise<{ stored: StoredHypothesis[]; problems: string[]; contracts: number; functions: number; protocolModel: StoredProtocolModel }> {

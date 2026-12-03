@@ -1,10 +1,14 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { inventoryRepository } from "../analysis/target-eligibility.js";
 import { describe, expect, it } from "vitest";
 import { evaluatePolicy, researchScore, type Candidate, type Control, type Pin } from "./policy.js";
 
 const cand = (over: Partial<Candidate> = {}): Candidate => ({ programmeId: "p", project: "Vault", priority: 80, reward: 1_000_000, verification: "official_confirmed", status: "active",
   eligibility: { tier: "eligible", engineSuitable: true }, repository: "acme/vault", mapping: { verification_status: "official_documentation", confidence: "high", repository_github_id: 42 },
   history: { analysedCommits: [], openLeads: 0, activeRun: false }, ...over });
-const pin: Pin = { ok: true, commit: "a".repeat(40), repositoryId: 42, archived: false, fork: false, notes: [] };
+const tree = (name: string): string[] => JSON.parse(readFileSync(join(__dirname, "..", "analysis", "fixtures", `tree-${name}.json`), "utf8")).paths;
+const pin: Pin = { ok: true, commit: "a".repeat(40), repositoryId: 42, archived: false, fork: false, notes: [], inventory: inventoryRepository(["contracts/Vault.sol", "test/Vault.t.sol", "audits/2024.pdf"]) };
 const on: Control = { enabled: true, dailyCap: 5, startedLast24h: 0 };
 
 describe("research score (bug likelihood heuristic)", () => {
@@ -28,7 +32,7 @@ describe("autopilot policy (the automated sanity check)", () => {
   it("passes an official, eligible, verified, pinned, new target with passive stages", () => {
     const v = evaluatePolicy(cand(), pin, on);
     expect(v.pass).toBe(true); expect(v.rules.map((r) => r.rule)).toEqual(["autopilot_enabled", "daily_cap", "official_programme", "eligible_smart_contract_scope",
-      "repository_from_official_source", "not_reserved", "exact_commit_pinned", "not_already_analysed", "passive_stages_only"]);
+      "repository_from_official_source", "not_reserved", "exact_commit_pinned", "deployable_contract_source", "not_already_analysed", "passive_stages_only"]);
   });
   const failed = (c: Candidate, p: Parameters<typeof evaluatePolicy>[1] = pin, ctl: Control = on) => evaluatePolicy(c, p, ctl).rules.filter((r) => !r.passed).map((r) => r.rule);
   it("fails, naming the rule, on each unsafe condition", () => {
@@ -40,15 +44,27 @@ describe("autopilot policy (the automated sanity check)", () => {
     expect(failed(cand({ mapping: null }))).toEqual(["repository_from_official_source"]);
     expect(failed(cand({ mapping: { verification_status: "rejected", confidence: "low", repository_github_id: 42 } }))).toEqual(["repository_from_official_source"]);
     expect(failed(cand({ repository: "scroll-tech/usx-contracts" }))).toEqual(["not_reserved"]);
-    expect(failed(cand(), { ok: false, code: "repository_id_mismatch", message: "x" })).toEqual(["exact_commit_pinned"]);
+    expect(failed(cand(), { ok: false, code: "repository_id_mismatch", message: "x" })).toEqual(["exact_commit_pinned", "deployable_contract_source"]);
     expect(failed(cand(), { ...pin, archived: true })).toEqual(["exact_commit_pinned"]);
-    expect(failed(cand(), null)).toEqual(["exact_commit_pinned"]);
+    expect(failed(cand(), null)).toEqual(["exact_commit_pinned", "deployable_contract_source"]);
     expect(failed(cand({ history: { analysedCommits: [pin.commit], openLeads: 0, activeRun: false } }))).toEqual(["not_already_analysed"]);
     expect(failed(cand({ history: { analysedCommits: [], openLeads: 0, activeRun: true } }))).toEqual(["not_already_analysed"]);
   });
+  it("refuses the two audit-report mappings of 2026-12-03 by their file lists, before any approval or run slot", () => {
+    for (const [name, kind] of [["1inch_1inch-audits", "audit-report repository"], ["flyingtulipdotcom_security", "no supported contract source"]] as const) {
+      const v = evaluatePolicy(cand(), { ...pin, inventory: inventoryRepository(tree(name)) }, on);
+      expect(v.pass).toBe(false);
+      expect(v.rules.filter((r) => !r.passed).map((r) => r.rule)).toEqual(["deployable_contract_source"]);
+      expect(v.rules.find((r) => r.rule === "deployable_contract_source")!.detail).toContain(kind);
+    }
+    expect(evaluatePolicy(cand(), { ...pin, inventory: inventoryRepository(tree("cap-labs-dev_cap-contracts")) }, on).pass).toBe(true);
+    expect(failed(cand(), { ...pin, inventory: null })).toEqual(["deployable_contract_source"]);
+    expect(failed(cand(), { ...pin, inventory: inventoryRepository(["test/A.t.sol", "script/D.s.sol"]) })).toEqual(["deployable_contract_source"]);
+    expect(failed(cand(), { ...pin, inventory: { ...inventoryRepository([]), truncated: true } })).toEqual([]);
+  });
   it("records every rule even when several fail", () => {
     const v = evaluatePolicy(cand({ verification: "unverified", mapping: null }), null, { ...on, enabled: false });
-    expect(v.pass).toBe(false); expect(v.rules).toHaveLength(9);
-    expect(v.rules.filter((r) => !r.passed).map((r) => r.rule)).toEqual(["autopilot_enabled", "official_programme", "repository_from_official_source", "exact_commit_pinned"]);
+    expect(v.pass).toBe(false); expect(v.rules).toHaveLength(10);
+    expect(v.rules.filter((r) => !r.passed).map((r) => r.rule)).toEqual(["autopilot_enabled", "official_programme", "repository_from_official_source", "exact_commit_pinned", "deployable_contract_source"]);
   });
 });

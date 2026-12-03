@@ -1,3 +1,4 @@
+import { describeInventory, type RepositoryInventory } from "../analysis/target-eligibility.js";
 /**
  * The autopilot's two pure functions (owner decision 2026-12-03, migration 0036):
  * - researchScore: the order in which bounties are investigated, "most likely to have a bug" first. It is a transparent heuristic over
@@ -6,7 +7,7 @@
  * Neither function reads the database or the network: the runner gathers the facts, so both are tested exactly.
  */
 
-export const POLICY_VERSION = "agentsmith-autopilot/1";
+export const POLICY_VERSION = "agentsmith-autopilot/2"; // 2: deployable_contract_source (2026-12-03)
 
 /** Repositories the autopilot never investigates: the USX benchmark target and the analyzer's own evaluation material. */
 export const RESERVED_REPOSITORIES = new Set(["scroll-tech/usx-contracts", "crytic/not-so-smart-contracts", "smartbugs/smartbugs-curated", "sydneyanon/agentsmith-multihub"]);
@@ -23,7 +24,8 @@ export interface Candidate {
   history: { analysedCommits: string[]; openLeads: number; activeRun: boolean };
 }
 
-export interface Pin { ok: true; commit: string; repositoryId: number; archived: boolean; fork: boolean; notes: string[] }
+/** `inventory`: what the pinned commit's file list holds (null: the list could not be read) */
+export interface Pin { ok: true; commit: string; repositoryId: number; archived: boolean; fork: boolean; notes: string[]; inventory?: RepositoryInventory | null }
 export interface PinFailure { ok: false; code: string; message: string }
 export interface Control { enabled: boolean; dailyCap: number; startedLast24h: number }
 export interface Rule { rule: string; passed: boolean; detail: string }
@@ -64,9 +66,12 @@ export function evaluatePolicy(c: Candidate, pin: Pin | PinFailure | null, contr
     { rule: "not_reserved", passed: !RESERVED_REPOSITORIES.has(c.repository), detail: RESERVED_REPOSITORIES.has(c.repository) ? "reserved repository (benchmark or own material)" : "not reserved" },
     { rule: "exact_commit_pinned", passed: !!pin && pin.ok && !pin.archived,
       detail: !pin ? "not pinned" : pin.ok ? (pin.archived ? "archived repository" : `pinned ${pin.commit.slice(0, 12)} (GitHub id ${pin.repositoryId})${pin.notes.length ? `; ${pin.notes.join("; ")}` : ""}`) : `pin refused: ${pin.code}` },
+    // checked from the pinned commit's file list before any approval or run: an audit-report repository costs no run slot
+    { rule: "deployable_contract_source", passed: !!pin && pin.ok && !!pin.inventory && (pin.inventory.productionSources > 0 || pin.inventory.truncated),
+      detail: !pin || !pin.ok ? "not pinned" : !pin.inventory ? "the repository's file list could not be read" : describeInventory(pin.inventory) },
     { rule: "not_already_analysed", passed: !c.history.activeRun && !(pin?.ok && c.history.analysedCommits.includes(pin.commit)),
       detail: c.history.activeRun ? "a run of this repository is already active" : pin?.ok && c.history.analysedCommits.includes(pin.commit) ? "already analysed at this commit" : "new work" },
-    { rule: "passive_stages_only", passed: true, detail: "structural analysis, challenge and dossier only: no chain, no transactions, no network beyond fetching the pinned code" },
+    { rule: "passive_stages_only", passed: true, detail: "structural analysis, challenge and dossier only (leads only in production code; tests, mocks, scripts and archives are context): no chain, no transactions, no network beyond fetching the pinned code" },
   ];
   return { pass: rules.every((r) => r.passed), rules };
 }
