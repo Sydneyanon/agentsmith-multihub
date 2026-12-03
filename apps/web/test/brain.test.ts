@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { brainBody, fiveAnswers, historyTable, isBrain, loopDiagram, pulses, stageDetail, traceView, type Brain, type BrainStage, type LeadTrace, type StageKey, STAGE_STATUS, decisionsPanel, ledgerRecord, engineCalibrationPanel, independentChecks } from "../src/view-brain.js";
+import { brainBody, fiveAnswers, historyTable, isBrain, loopDiagram, pulses, stageDetail, traceView, type Brain, type BrainStage, type LeadTrace, type StageKey, STAGE_STATUS, decisionsPanel, ledgerRecord, engineCalibrationPanel, independentChecks, brainHypothesesPanel } from "../src/view-brain.js";
 import { parseHash } from "../src/router.js";
 import { NAV } from "../src/vocab.js";
 
@@ -215,6 +215,24 @@ describe("Brain", () => {
     const li = [...el.querySelectorAll("li")]; expect(li[0]!.className).toBe("no"); expect(li[1]!.className).toBe("ok");
     expect(li[0]!.textContent).toContain("corroboration only · available here"); expect(li[1]!.textContent).toContain("independent of the engine that raised the lead · not available here");
     expect(independentChecks(undefined)).toBeNull(); expect(independentChecks([])).toBeNull();
+  });
+
+  it("the Brain's own questions are shown as untested questions with their disproof and other explanations, never as findings", () => {
+    const hyp = { id: "H1:x", rule: "H1-open-writer-unlocks-guard", status: "untested", claim: "Any account may be able to pass the access check of T.sweep(address) by first calling T.register().",
+      target: { contract: "T", function: "T.sweep(address)", unlocked_by: "T.register()", variable: "T.approved" }, mechanism: ["register() can be called by anyone and writes approved."], preconditions: ["The value written is the one the check compares."],
+      expected_impact: "NOT ASSESSED.", supporting_evidence: [{ fact: "T.register() writes it", at: [{ file: "T.sol", line_start: 5, line_end: 5 }] }], alternative_explanations: ["Open enrolment by design."], disproved_by: ["The second call still reverts."],
+      proposed_experiment: { kind: "two_step_execution", steps: ["Control: sweep must revert."], runnable_here: false, why_not: "No approved execution oracle runs a two-call sequence." }, expected_cost: "NOT ESTIMATED.", expected_value: "NOT ESTIMATED.",
+      confidence: { value: "NOT CALIBRATED", justification: "No measured precision." }, prediction: { statement: "The second call passes.", probability: null, basis: "rule" }, engine_leads_on_these_functions: [] };
+    const el = brainHypothesesPanel({ version: "brain-hypotheses/1", investigations_read: 2, generated: 1, tested: 0, counted_as_discoveries: 0, stored_as_leads: 0, note: "Not leads and not findings.",
+      investigations: [{ run_id: "0b7f3c1e-0000", available: true, hypotheses: [hyp] }, { run_id: "1c8a4d2f-0000", available: false, reason: "the model was not stored", hypotheses: [] }] });
+    const text = el.textContent!;
+    expect(text).toContain("1 question asked"); expect(text).toContain("tested: 0 · counted as discoveries: 0 · stored as leads: 0");
+    expect(text).toContain("UNTESTED QUESTION"); expect(text).toContain("confidence NOT CALIBRATED"); expect(text).toContain("OTHER EXPLANATIONS"); expect(text).toContain("WHAT WOULD DISPROVE IT");
+    expect(text).toContain("CANNOT RUN HERE"); expect(text).toContain("(T.sol:5)"); expect(text).toContain("No probability (not calibrated)."); expect(text).toContain("No engine raised a lead on either function.");
+    expect(text).toContain("Investigation 1c8a4d2f: no questions, because the model was not stored.");
+    expect(text).not.toMatch(/\d+%/);
+    expect(brainHypothesesPanel(undefined).textContent).toContain("not available from this release");
+    expect(brainHypothesesPanel({ version: "v", investigations_read: 1, generated: 0, tested: 0, counted_as_discoveries: 0, stored_as_leads: 0, note: "n", investigations: [{ run_id: "a".repeat(8), available: true, hypotheses: [] }] }).textContent).toContain("not evidence they are safe");
   });
 
   it("history shows verified findings to date by week and refuses to state quality before a person has judged anything; stored is kept apart from learned", () => {

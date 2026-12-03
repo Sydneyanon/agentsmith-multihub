@@ -42,6 +42,12 @@ BUILT / CONNECTED / VERIFIED (tests) / MERGED / DEPLOYED / OPERATIONAL (seen wor
 
 ## Log
 
+- 2026-12-03: the Brain's own hypotheses, first rule (`brain-hypotheses/1`, H1: a function anyone can call writes the variable an
+  access check reads). Read from the stored shared protocol model, computed on read, never stored as leads, no number invented.
+  BUILT and tested (4 unit, 1 web, known-answer integration). Development observation on the eight NSSC key files, prediction made
+  before running: the key function named for K5 to K8, nothing on K1 to K4. Observed: K5 and K8 named; K6 (no authority role
+  derived for WalletLibrary) and K7 (Rubixi's owner check does not revert) not; two unpredicted questions on SpankChain. Prediction
+  FAILED (2 of 4). The rule is not changed. Session model verified by `get_session`: Fable 5.2, not the instructed Opus 5.5.
 - 2026-12-03: first Brain-directed engine improvement attempt, from the baseline's weakest link. Candidate template T-AC-ROLE@2
   (parameterised anchors; new files only, the three preregistered files untouched; measurement only) passed twin qualification on
   real forge, then was compared once under rules and a prediction committed first. **The prediction failed: 0 of 4 abstentions

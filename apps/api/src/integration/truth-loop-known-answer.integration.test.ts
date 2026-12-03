@@ -98,6 +98,17 @@ describe.skipIf(skipIntegration)("truth loop, known-answer cases: lead -> challe
     const ac = structural.by_class.find((c: any) => c.class === "access-control");
     expect(ac.adjudicated.confirmed).toBeGreaterThanOrEqual(1); expect(ac.reliability).toBe("NOT MEASURED"); expect(ac.reliability_missing.join(" ")).toMatch(/n = \d+ < 30/);
     expect(cal.reliability.measured).toBe(0); expect(cal.router).toMatchObject({ version: "brain-engine-router/1", learned: false });
+    // the Brain's own hypotheses are read from the same stored models; they are questions, never leads, and writing none of them changes a count
+    const bh = b.brain_hypotheses; const leadsBefore = Number((await db.ownerPool.query("SELECT count(*)::int AS n FROM hypotheses")).rows[0].n);
+    expect(bh).toMatchObject({ version: "brain-hypotheses/1", tested: 0, counted_as_discoveries: 0, stored_as_leads: 0 });
+    expect(bh.investigations_read).toBeGreaterThanOrEqual(1);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    expect(bh.investigations.every((i: any) => i.available === true && typeof i.model_sha256 === "string")).toBe(true);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const own = bh.investigations.flatMap((i: any) => i.hypotheses); expect(bh.generated).toBe(own.length);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    for (const h of own as any[]) { expect(h.status).toBe("untested"); expect(h.confidence.value).toBe("NOT CALIBRATED"); expect(Array.isArray(h.engine_leads_on_these_functions)).toBe(true); }
+    expect(Number((await db.ownerPool.query("SELECT count(*)::int AS n FROM hypotheses")).rows[0].n)).toBe(leadsBefore);
     expect(cal.cross_engine.functions_with_leads).toBeGreaterThanOrEqual(leads.length); expect(cal.cross_engine.cross_family_agreement).toBe(0);
     const tr = (await leadTrace(db.pool, leads[0]!.id)) as any;
     expect(tr.independent_checks.find((c: any) => c.engine === "challenge")).toMatchObject({ relation: "same-family" }); expect(tr.independent_checks.find((c: any) => c.engine === "foundry")).toMatchObject({ relation: "cross-family" });
