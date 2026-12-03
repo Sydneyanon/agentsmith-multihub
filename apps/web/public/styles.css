@@ -445,23 +445,31 @@ a.eval-card:hover, a.eval-card:focus-visible { border-color: var(--accent); }
 @keyframes mc-in { to { opacity: 1; transform: none; } }
 @keyframes mc-grow { from { transform: scaleX(0); } }
 .mc { display: grid; gap: .7rem; min-width: 0; }
-.mc-scout { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); align-items: center; gap: 1.2rem; padding: .9rem 1rem; border: 1px solid var(--line); border-radius: 14px; background: radial-gradient(circle at 25% 50%, rgba(58,214,240,.08), transparent 60%), linear-gradient(180deg, var(--panel2), var(--panel)); }
-@media (max-width: 760px) { .mc-scout { grid-template-columns: minmax(0, 1fr); } }
-.mc-scope { position: relative; width: 100%; max-width: 460px; aspect-ratio: 1; margin: 0 auto; }
-.mc-scope-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.mc-scope .ring { fill: none; stroke: var(--line2); stroke-width: 1.3; } .mc-scope .ring.dash { stroke: var(--line); stroke-dasharray: 2 5; }
+.mc-scout { display: grid; grid-template-columns: minmax(0, 1fr); gap: .4rem; padding: .6rem 1rem 1rem; border: 1px solid var(--line); border-radius: 14px; background: radial-gradient(ellipse at 50% 38%, rgba(30,70,170,.35), transparent 65%), linear-gradient(180deg, var(--panel2), var(--bg2)); }
+@media (min-width: 1100px) { .mc-scout { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; } }
+.mc-scope { position: relative; width: 100%; max-width: 640px; margin: 0 auto; }
+.mc-scope-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.mc-scope .ring { fill: none; stroke: var(--line); stroke-width: 1.5; } .mc-scope .ring.dash { stroke-width: 1; stroke-dasharray: 2 5; }
 .mc-scope .tick { stroke: #23306a; } .mc-scope .tick.major { stroke: #3a4a92; } .mc-scope .axis { stroke: var(--line); }
-.mc-scope .hub { fill: var(--panel); stroke: var(--cyan); stroke-width: 2; filter: drop-shadow(0 0 5px var(--cyan)); }
-.mc-scope .count { fill: var(--text); font-family: var(--hud); font-size: 12px; font-weight: 700; } .mc-scope .count-l { fill: var(--muted); font-family: var(--hud); font-size: 6px; letter-spacing: .18em; }
-.mc-scope .node text { fill: #bfe9f5; font-family: var(--hud); font-size: 8.5px; letter-spacing: .06em; }
-.mc-scope .node .core { fill: var(--green); filter: drop-shadow(0 0 4px var(--green)); } .mc-scope .node .ping { fill: var(--green); opacity: 0; transform-box: fill-box; transform-origin: center; }
-.mc-scope .node.warn .core, .mc-scope .node.warn .ping { fill: var(--amber); } .mc-scope .node.off .core { fill: var(--grey); filter: none; } .mc-scope .node.off text { fill: var(--grey); }
-.mc-scope .blip .dot { fill: var(--amber); filter: drop-shadow(0 0 5px var(--amber)); animation: mc-blink 1.4s infinite; } .mc-scope .blip .halo { fill: var(--amber); opacity: 0; transform-box: fill-box; transform-origin: center; }
+.mc-scope .age { fill: #3a4a92; font-family: var(--hud); font-size: 7px; }
+.mc-scope .trail { fill: var(--cyan); } .mc-scope .lead { stroke: #9ff1ff; stroke-width: 2; }
+.mc-scope .beam-g { opacity: 0; transform-box: view-box; transform-origin: 0 0; }
+.is-sweeping .mc-scope .beam-g, .is-alive .mc-scope .beam-g { opacity: 1; animation-name: mc-spin; animation-timing-function: linear; animation-iteration-count: infinite; }
+.mc-scope .hub { fill: var(--panel); stroke: var(--cyan); stroke-width: 2; } .mc-scope .hub-dot { fill: var(--cyan); }
+.mc-scope .caption { fill: var(--muted); font-family: var(--hud); font-size: 9px; letter-spacing: 2px; }
+.mc-scope .node text { fill: #8d96c9; font-family: var(--hud); font-size: 8.5px; letter-spacing: 1.2px; }
+.mc-scope .node .ring-n { fill: #231d63; stroke: var(--violet); stroke-width: 2; } .mc-scope .node .core { fill: var(--violet); }
+.mc-scope .node .ping { fill: var(--violet); opacity: 0; transform-box: fill-box; transform-origin: center; }
+.mc-scope .node.warn .ring-n { fill: #3a2a10; stroke: var(--amber); } .mc-scope .node.warn .core, .mc-scope .node.warn .ping { fill: var(--amber); } .mc-scope .node.warn text { fill: var(--amber); }
+.mc-scope .node.off .ring-n { fill: none; stroke: #2c3566; } .mc-scope .node.off .core { fill: #2c3566; } .mc-scope .node.off text { fill: #3d4776; }
+.mc-scope .blip .dot { fill: var(--amber); } .mc-scope .blip .halo { fill: none; stroke: var(--amber); opacity: 0; transform-box: fill-box; transform-origin: center; }
+.mc-scope .bl-n { font-family: var(--hud); font-size: 10px; letter-spacing: 1.2px; } .mc-scope .bl-s { font-family: var(--hud); font-size: 7.5px; letter-spacing: 1.5px; }
+.mc-scope .bl-n.new { fill: #ffe0b0; } .mc-scope .bl-s.new { fill: var(--amber); }
+.mc-scope .lock .dot { fill: var(--amber); } .mc-scope .reticle path { fill: none; stroke: var(--amber); stroke-width: 2; }
+.mc-scope .reticle { animation: mc-lock 2.4s ease-in-out infinite; } @keyframes mc-lock { 50% { opacity: .45; } }
+.mc-scope .bl-n.lock { fill: #ffe0b0; font-size: 11px; } .mc-scope .bl-s.lock { fill: var(--amber); }
 .is-sweeping .mc-scope .ping, .is-alive .mc-scope .ping, .is-sweeping .mc-scope .halo, .is-alive .mc-scope .halo { animation-name: mc-ping; animation-timing-function: ease-out; animation-iteration-count: infinite; }
-@keyframes mc-ping { 0% { opacity: .85; transform: scale(.4); } 14% { opacity: 0; transform: scale(2.2); } 100% { opacity: 0; } }
-.mc-scope .beam { position: absolute; inset: 19.23%; border-radius: 50%; background: conic-gradient(from -75deg, transparent, rgba(58,214,240,.5) 75deg, rgba(160,240,255,.9) 75deg 75.6deg, transparent 75.7deg); opacity: 0; pointer-events: none; }
-.is-sweeping .mc-scope .beam, .is-alive .mc-scope .beam { opacity: 1; animation-name: mc-spin; animation-timing-function: linear; animation-iteration-count: infinite; }
-.is-alive .mc-scope .beam { opacity: .75; }
+@keyframes mc-ping { 0% { opacity: .9; transform: scale(.6); } 14% { opacity: 0; transform: scale(2.4); } 100% { opacity: 0; } }
 .is-stale .mc-scope .ring { stroke: var(--amber); } .is-stale .st1 { color: var(--amber) !important; }
 .mc-feed { list-style: none; margin: .6rem 0 .3rem; padding: 0; display: grid; gap: 3px; }
 .mc-feed .fd { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: .6rem; padding: .28rem .5rem; border-radius: 8px; border: 1px solid transparent; font-size: .78rem; }
@@ -563,7 +571,7 @@ a.eval-card:hover, a.eval-card:focus-visible { border-color: var(--accent); }
 .iv-fill { position: absolute; left: 0; top: 18px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--accent), var(--amber), var(--red), var(--green)); }
 .iv-pl { position: absolute; top: 28px; font-family: var(--hud); font-size: .5rem; color: var(--muted); transform: translateX(-50%); letter-spacing: .08em; }
 @media (prefers-reduced-motion: reduce) {
-  .mc-scope .ping, .mc-scope .halo { animation: none !important; opacity: 0 !important; } .mc-scope .beam, .mc-feed .fd { animation: none !important; }
+  .mc-scope .ping, .mc-scope .halo { animation: none !important; opacity: 0 !important; } .mc-scope .beam-g, .mc-scope .reticle, .mc-feed .fd { animation: none !important; }
   .live-dot, .mc-scope .blip .dot, .mc-row, .mc-row.is-active, .mc-row .bar i, .mc-ph .run::after, .mc-sheet, .iv .ag.run, .iv-log .ln { animation: none !important; opacity: 1; transform: none; }
   .iv-scroll { transition: none; }
 }

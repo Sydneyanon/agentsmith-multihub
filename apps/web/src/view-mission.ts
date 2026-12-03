@@ -40,7 +40,7 @@ export function isMission(m: unknown): m is Mission {
 
 /** Sweep period by state; the angle is taken from the wall clock so a 15 s refresh never makes the beam jump. */
 export const SWEEP_MS = { sweeping: 4000, alive: 9000 } as const;
-const R = 120;
+const R = 165;
 const hashAngle = (id: string) => { let x = 7; for (const c of id) x = (x * 31 + c.charCodeAt(0)) % 3600; return x / 10; };
 /** A website the scout reads: its name carries the domain, "Sherlock (audits.sherlock.xyz)". Manual channels (pasted text, operator corrections) are not swept. */
 export const siteOf = (name: string) => { const m = /^(.*?)\s*\(([a-z0-9.-]+\.[a-z]{2,})\)$/i.exec(name); return m ? { label: m[1]!, domain: m[2]! } : null; };
@@ -69,22 +69,50 @@ export function scoutStrip(m: Mission, board: Board, now = Date.now()): HTMLElem
   const label = (x: MissionSource) => ringLabel(siteOf(x.name)?.label ?? x.name);
   const period = st === "stale" ? 0 : SWEEP_MS[st];
   const anim = (deg: number) => (period ? `animation-duration:${period}ms;animation-delay:${pingDelay(deg, period, now)}ms` : "");
-  const angle = (i: number) => (360 * i) / Math.max(1, sources.length) + 20;
+  const angle = (i: number) => (360 * i) / Math.max(1, sources.length);
 
-  const svg = s("svg", { class: "mc-scope-svg", viewBox: "-195 -195 390 390", "aria-hidden": "true" },
+  const blipR = (b: BoardItem) => R * (0.2 + 0.75 * Math.min(1, Math.max(0, (now - new Date(b.first_seen_at).getTime()) / NEW_MS)));
+  const target = board.items.find((b) => b.working);
+  // blips are spread by the golden angle in list order (from a per-page offset), so labels never pile up at one bearing
+  const shown = [...(target ? [target] : []), ...fresh.filter((b) => b !== target).slice(0, 8)];
+  const base = shown.length ? hashAngle(shown[0]!.id) : 0;
+  const bearing = (b: BoardItem) => (base + 137.5 * shown.indexOf(b) + 25) % 360;
+  const glow = (id: string, sd: number) => s("filter", { id, x: "-60%", y: "-60%", width: "220%", height: "220%" },
+    s("feGaussianBlur", { stdDeviation: sd, result: "b" }), s("feMerge", {}, s("feMergeNode", { in: "b" }), s("feMergeNode", { in: "SourceGraphic" })));
+  const tag = (x: number, y: number, name: string, sub: string, cls: string) => { const right = x >= 0;
+    return [s("text", { x: x + (right ? 10 : -10), y: y - 5, "text-anchor": right ? "start" : "end", class: `bl-n ${cls}` }, name),
+      s("text", { x: x + (right ? 10 : -10), y: y + 7, "text-anchor": right ? "start" : "end", class: `bl-s ${cls}` }, sub)]; };
+  // the beam: a leading line and a fading trail of 28 slices, drawn pointing up and rotated by CSS
+  const slice = (i: number) => { const [x0, y0] = polar(-i * 2.2, R); const [x1, y1] = polar(-(i + 1) * 2.2, R);
+    return s("path", { d: `M0,0 L${x0},${y0} A${R},${R} 0 0,0 ${x1},${y1} Z`, class: "trail", "fill-opacity": (0.32 * (1 - i / 28) ** 2).toFixed(3) }); };
+
+  const svg = s("svg", { class: "mc-scope-svg", viewBox: "-250 -232 500 476", "aria-hidden": "true" },
+    s("defs", {}, glow("mcGlow", 2.2), s("radialGradient", { id: "mcCore" }, s("stop", { offset: 0, "stop-color": "#3ad6f0", "stop-opacity": 0.35 }), s("stop", { offset: 1, "stop-color": "#3ad6f0", "stop-opacity": 0 }))),
+    s("circle", { cx: 0, cy: 0, r: R + 30, fill: "url(#mcCore)" }),
     ...[1, 0.75, 0.5, 0.25].map((k, i) => s("circle", { cx: 0, cy: 0, r: R * k, class: i ? "ring dash" : "ring" })),
-    ...Array.from({ length: 72 }, (_, i) => { const [x1, y1] = polar(i * 5, R + 3); const [x2, y2] = polar(i * 5, R + (i % 6 ? 7 : 12)); return s("line", { x1, y1, x2, y2, class: i % 6 ? "tick" : "tick major" }); }),
+    ...Array.from({ length: 120 }, (_, i) => { const [x1, y1] = polar(i * 3, R + 2); const [x2, y2] = polar(i * 3, R + 2 + (i % 10 ? 4 : 10)); return s("line", { x1, y1, x2, y2, class: i % 10 ? "tick" : "tick major" }); }),
     s("line", { x1: -R, y1: 0, x2: R, y2: 0, class: "axis" }), s("line", { x1: 0, y1: -R, x2: 0, y2: R, class: "axis" }),
-    ...fresh.slice(0, 12).map((b) => { const age = Math.min(1, Math.max(0, (now - new Date(b.first_seen_at).getTime()) / NEW_MS));
-      const [x, y] = polar(hashAngle(b.id), R * (0.22 + 0.68 * age));
-      return s("g", { class: "blip" }, s("title", {}, `${b.project} · ${money(b.reward)} · new`), s("circle", { cx: x, cy: y, r: 9, class: "halo", style: anim(hashAngle(b.id)) }), s("circle", { cx: x, cy: y, r: 3.4, class: "dot" })); }),
-    ...sources.map((src, i) => { const a = angle(i); const [x, y] = polar(a, R); const [lx, ly] = polar(a, R + 20); const state = sourceState(src);
+    ...["24H", "12H", "6H"].map((t, i) => s("text", { x: 4, y: -R * [1, 0.75, 0.5][i]! + 11, class: "age" }, t)),
+    s("g", { class: "beam-g", style: period ? `animation-duration:${period}ms;animation-delay:${-(now % period)}ms` : "" },
+      ...Array.from({ length: 28 }, (_, i) => slice(i)), s("line", { x1: 0, y1: 0, x2: 0, y2: -R, class: "lead", filter: "url(#mcGlow)" })),
+    ...shown.filter((b) => b !== target).map((b, i) => { const a = bearing(b); const [x, y] = polar(a, blipR(b));
+      return s("g", { class: "blip" }, s("title", {}, `${b.project} · ${money(b.reward)} · first seen ${relativeTime(b.first_seen_at)}`),
+        s("circle", { cx: x, cy: y, r: 6, class: "halo", style: anim(a) }), s("circle", { cx: x, cy: y, r: 4, class: "dot", filter: "url(#mcGlow)" }),
+        ...(i < 5 ? tag(x, y, b.project, `NEW · ${money(b.reward).toUpperCase()}`, "new") : [])); }),
+    ...(target ? (() => { const a = bearing(target); const [x, y] = polar(a, R * 0.42);
+      return [s("g", { class: "lock" }, s("title", {}, `${target.project}: being investigated`),
+        s("circle", { cx: x, cy: y, r: 5.5, class: "dot", filter: "url(#mcGlow)" }),
+        s("g", { class: "reticle", transform: `translate(${x} ${y})` }, ...[0, 90, 180, 270].map((r) => s("path", { d: "M-16,-8 L-16,-16 L-8,-16", transform: `rotate(${r})` }))),
+        ...tag(x + 8, y, target.project, `INVESTIGATING · ${money(target.reward).toUpperCase()}`, "lock"))]; })() : []),
+    ...sources.map((src, i) => { const a = angle(i); const [x, y] = polar(a, R); const state = sourceState(src); const sn = Math.sin((a * Math.PI) / 180); const cs = Math.cos((a * Math.PI) / 180);
+      const ly = y + (cs < -0.3 ? 24 : -16), lx = x + (Math.abs(sn) > 0.9 ? -Math.sign(sn) * 4 : 0);
       return s("g", { class: `node ${state}` }, s("title", {}, `${src.name}: ${src.last_check ? `${src.last_check.outcome}, ${relativeTime(src.last_check.started_at)}` : "never checked"}`),
-        s("circle", { cx: x, cy: y, r: 11, class: "ping", style: state === "off" ? "" : anim(a) }), s("circle", { cx: x, cy: y, r: 4.5, class: "core" }),
-        s("text", { x: lx, y: ly + 3, "text-anchor": Math.abs(lx) < 12 ? "middle" : lx > 0 ? "start" : "end" }, label(src))); }),
-    s("polygon", { points: Array.from({ length: 6 }, (_, i) => `${11 * Math.cos(i * Math.PI / 3 + Math.PI / 6)},${11 * Math.sin(i * Math.PI / 3 + Math.PI / 6)}`).join(" "), class: "hub" }),
-    s("text", { x: 0, y: 30, "text-anchor": "middle", class: "count" }, `${m.scout.totals.programmes}`),
-    s("text", { x: 0, y: 41, "text-anchor": "middle", class: "count-l" }, "PROGRAMMES"));
+        s("circle", { cx: x, cy: y, r: 13, class: "ping", style: state === "off" ? "" : anim(a) }),
+        s("circle", { cx: x, cy: y, r: 9, class: "ring-n" }), s("circle", { cx: x, cy: y, r: 3.5, class: "core" }),
+        s("text", { x: lx, y: ly, "text-anchor": sn > 0.9 ? "end" : sn < -0.9 ? "start" : "middle" }, label(src).toUpperCase())); }),
+    s("polygon", { points: Array.from({ length: 6 }, (_, i) => `${12 * Math.cos(i * Math.PI / 3 + Math.PI / 6)},${12 * Math.sin(i * Math.PI / 3 + Math.PI / 6)}`).join(" "), class: "hub", filter: "url(#mcGlow)" }),
+    s("circle", { cx: 0, cy: 0, r: 3, class: "hub-dot" }),
+    s("text", { x: 0, y: R + 52, "text-anchor": "middle", class: "caption" }, `SCOUT · HOURLY SWEEP · ${m.scout.totals.programmes} PROGRAMMES`));
 
   const feed = h("ul", { class: "mc-feed" }, ...sources.map((src, i) => { const c = src.last_check; const state = sourceState(src);
     return h("li", { class: `fd ${state}`, style: state === "off" ? "" : anim(angle(i)) },
@@ -94,7 +122,7 @@ export function scoutStrip(m: Mission, board: Board, now = Date.now()): HTMLElem
 
   return h("div", { class: `mc-scout is-${st}` },
     h("div", { class: "mc-scope", role: "img", "aria-label": st === "sweeping" ? "Scout collecting now" : st === "alive" ? "Scout on schedule" : "Scout stale" },
-      svg, h("i", { class: "beam", style: period ? `animation-duration:${period}ms;animation-delay:${-(now % period)}ms` : "" })),
+      svg),
     h("div", { class: "mc-scout-txt" },
       h("div", { class: "st1" }, st === "sweeping" ? `SCOUT · SWEEPING ${on} SOURCES` : st === "alive" ? `SCOUT · ${on} SOURCES · ON SCHEDULE` : "SCOUT · STALE"),
       h("div", { class: `st2${fresh.length ? " found" : ""}` }, fresh.length ? `+ new: ${fresh.slice(0, 2).map((b) => `${b.project} · ${money(b.reward)}`).join(" · ")}${fresh.length > 2 ? ` +${fresh.length - 2}` : ""}`

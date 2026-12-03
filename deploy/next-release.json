@@ -18,10 +18,10 @@
     "0017",
     "0034",
     "0035",
+    "0036",
     "0049"
   ],
   "since_current_candidate": {
-    "0034": "research approvals (human-approval gate): three append-only tables (proposals, decisions, run approvals), research_approver_roles, a deferred trigger refusing any repository_research run without an approval binding, and a binding trigger; widens repository_monitors.last_outcome to allow 'proposed'. Additive; promoted from db/drafts/r4-research-approvals; rollback db/rollbacks/0034_research_approvals.rollback.sql (drops approval history). NOT applied to production: application needs separate owner approval.",
-    "0035": "owner signatures of research approvals (activation gate 1 of 0034): one append-only table research_approval_signatures (statement, Ed25519 signature, public key) with an insert guard, an approver guard and immutability triggers. Requires 0034. Additive; rollback db/rollbacks/0035_research_approval_signatures.rollback.sql (run before 0034's; drops signatures). NOT applied to production: application needs separate owner approval."
+    "0035": "owner signatures of research approvals (activation gate 1 of 0034): one append-only table research_approval_signatures (statement, Ed25519 signature, public key) with an insert guard, an approver guard and immutability triggers. Requires 0034 (applied 2026-12-03 with 0036). Additive; rollback db/rollbacks/0035_research_approval_signatures.rollback.sql (run before 0034's; drops signatures). NOT applied to production: application needs separate owner approval."
   }
 }
