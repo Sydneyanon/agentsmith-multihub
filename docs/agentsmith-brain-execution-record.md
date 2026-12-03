@@ -49,6 +49,10 @@ BUILT / CONNECTED / VERIFIED (tests) / MERGED / DEPLOYED / OPERATIONAL (seen wor
 
 ## Log
 
+- 2026-12-03: PR #68 merged (`953179b`), full verify 6 of 6 (1773 unit; 653 integration, twice), image `sha256:3f041d75…a047ed1b`
+  smoke 41/41, deployed to the API and autopilot machines, verified live (`/health/live` 200, `/v1/brain` 401 unauthenticated,
+  `view-brain.js` hash-identical to the tested build). The two-call experiment runner is not in the image. In production the new
+  code is DEPLOYED and INACTIVE for predictions: no ledger tables, no tool host.
 - 2026-12-03: PR #67 merged (`053d00b`), image `sha256:399f64a7…b8ba7911` smoke 41/41, deployed to the API and autopilot machines
   (collector and bounty-enrich untouched), verified live. Full verify: one 5 s timeout under load in `scripts/next-release.test.ts`,
   which passes alone; the unit suite passed whole on rerun (1769).
