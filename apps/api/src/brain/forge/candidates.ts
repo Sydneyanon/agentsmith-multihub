@@ -25,8 +25,10 @@ export const CANDIDATES: readonly Candidate[] = [
     qualification_suite: "S-H2-STATE", measurement_only: false,
     note: "Version 1 stays in production and is pinned byte-identical (hypothesize-state.frozen.test.ts)." },
   { id: "C-X-STATE-SEQUENCE-2", kind: "experiment", version: "X-STATE-SEQUENCE@2-experiment", incumbent: "X-STATE-SEQUENCE@1-experiment",
-    acts_on: ["L3"], proposal: "P-REACH", built_in: [], qualification_suite: null, measurement_only: true,
-    note: "In progress on branch feat/experiment-reach: library linking, constructor-argument policy, fallback and receive writers, bytes and string arguments." },
+    acts_on: ["L3", "L9"], proposal: "P-REACH",
+    built_in: ["apps/api/src/engine/reproduction/brain-reach.ts", "apps/api/src/engine/reproduction/brain-state-sequence-2.ts", "apps/api/src/engine/reproduction/brain-two-call-2.ts", "apps/api/src/integration/brain-experiment-reach.integration.test.ts"],
+    qualification_suite: null, measurement_only: true,
+    note: "Library linking (both solc placeholder forms, nested libraries, plain CREATE), a fixed constructor-argument policy, fallback and receive writers, bytes and string arguments. Expected vs observed on 16 synthetic fixtures with real forge (LOOP-3); not yet in the static qualifier, so the stage stays BUILT. Compiler coverage is not addressed (L10). Not wired into any rule or route." },
 ];
 
 /** One turn of the research loop, with what it cost and what it returned. Figures are copied from committed results. */
@@ -44,6 +46,10 @@ export const LOOPS: readonly Loop[] = [
   { id: "LOOP-2", date: "2026-12-03", candidate: "C-H2-STATE-2", setting: "synthetic", record: "apps/api/src/brain/forge/qualification.generated.ts",
     metrics: { questions: null, brain_only: null, experiments_run: 0, supported: null, abstained: null, seconds_experiments: null, ai_cost_usd: 0 },
     outcome: "Qualification on synthetic twins: see the generated qualification record.", lessons: ["L7"] },
+  { id: "LOOP-3", date: "2026-12-03", candidate: "C-X-STATE-SEQUENCE-2", setting: "synthetic", record: "apps/api/src/integration/brain-experiment-reach.integration.test.ts",
+    metrics: { questions: null, brain_only: null, experiments_run: null, supported: null, abstained: null, seconds_experiments: null, ai_cost_usd: 0 },
+    outcome: "Expectations written before the first real-forge run. One failed (LibLinkedPauseOldGuarded abstained library_ambiguous), kept, and fixed by an amendment whose own expectations were committed before its run. Real code: NOT MEASURED.",
+    lessons: ["L9", "L10", "L11"] },
 ];
 
 /**

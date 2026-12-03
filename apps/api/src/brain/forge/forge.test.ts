@@ -25,8 +25,8 @@ describe("Forge: records are derived, never asserted", () => {
   });
   it("no lesson is 'helped' from synthetic evidence; statuses follow candidates and qualification", () => {
     const st = Object.fromEntries(LESSONS.map((l) => [l.id, lessonStatus(l).status]));
-    expect(st).toEqual({ L1: "fix-qualified-on-synthetic-twins", L2: "fix-qualified-on-synthetic-twins", L3: "fix-in-progress", L4: "open", L5: "open", L6: "open", L7: "fix-qualified-on-synthetic-twins", L8: "open" });
-    expect(forgeView().learning).toEqual({ lessons_recorded: 8, lessons_helped_on_real_code: 0, improvements_measured: 0 });
+    expect(st).toEqual({ L1: "fix-qualified-on-synthetic-twins", L2: "fix-qualified-on-synthetic-twins", L3: "fix-built", L4: "open", L5: "open", L6: "open", L7: "fix-qualified-on-synthetic-twins", L8: "open", L9: "fix-built", L10: "open", L11: "open" });
+    expect(forgeView().learning).toEqual({ lessons_recorded: 11, lessons_helped_on_real_code: 0, improvements_measured: 0 });
   });
   it("every lesson and weakness points at committed evidence, and every proposal cites what it acts on", () => {
     for (const l of LESSONS) for (const e of l.evidence) expect(existsSync(join(ROOT, e)), `${l.id}: ${e}`).toBe(true);

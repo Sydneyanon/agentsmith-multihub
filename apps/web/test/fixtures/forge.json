@@ -39,7 +39,7 @@
       ],
       "action": "Deploy linked libraries; a fixed constructor-argument policy; fallback and receive writers; bytes and string arguments.",
       "check": "Abstention rate of the experiment on the next real-code loop, by cause, against 59/60.",
-      "status": "fix-in-progress",
+      "status": "fix-built",
       "by": "C-X-STATE-SEQUENCE-2"
     },
     {
@@ -108,6 +108,46 @@
       "check": "Merges whose checks were read after the merge = 0.",
       "status": "open",
       "by": null
+    },
+    {
+      "id": "L9",
+      "loop": "LOOP-3",
+      "cause": "blind-spot",
+      "observed": "solc 0.4 names a link placeholder by the first 36 characters of 'path:Name'. With a long path every library in a file shares one placeholder, so the first reach build abstained library_ambiguous on a fixture it was written to handle.",
+      "evidence": [
+        "apps/api/src/engine/reproduction/brain-reach.ts",
+        "apps/api/src/integration/brain-experiment-reach.integration.test.ts"
+      ],
+      "action": "Resolve an ambiguous 0.4 placeholder with a second compile that links distinct marker addresses through solc --libraries; deploy the original bytecode.",
+      "check": "Abstentions with library_ambiguous in the next real-code loop; NOT MEASURED until it runs.",
+      "status": "fix-built",
+      "by": "C-X-STATE-SEQUENCE-2"
+    },
+    {
+      "id": "L10",
+      "loop": "LOOP-3",
+      "cause": "tooling",
+      "observed": "The pinned compilers are solc 0.4.15, 0.4.26, 0.8.28 and 0.8.30. A pragma that admits none of them cannot compile: in LOOP-1, 3 abstentions and the 23 WalletLibrary questions never run.",
+      "evidence": [
+        "eval/dev/brain-h2-nssc-1/RESULT.md"
+      ],
+      "action": "Propose added compilers to the owner; the tools lock changes only with the owner's approval.",
+      "check": "Questions not run for lack of a compiler in the next loop.",
+      "status": "open",
+      "by": null
+    },
+    {
+      "id": "L11",
+      "loop": "LOOP-3",
+      "cause": "process",
+      "observed": "Commit dafc613 went in after a type-check that printed 43 errors: the web test imported API code outside its rootDir. It was read only after the commit.",
+      "evidence": [
+        "apps/web/test/brain-forge.test.ts"
+      ],
+      "action": "Gate the commit on the check's exit status, not on reading its output; the web test reads a snapshot that forge.test.ts holds equal to the API record.",
+      "check": "Commits followed by a type-check fix for the same change = 0.",
+      "status": "open",
+      "by": null
     }
   ],
   "loops": [
@@ -144,6 +184,23 @@
       "ai_cost_usd": 0,
       "lessons": [
         "L7"
+      ]
+    },
+    {
+      "loop": "LOOP-3",
+      "setting": "synthetic",
+      "candidate": "C-X-STATE-SEQUENCE-2",
+      "questions": "NOT MEASURED",
+      "brain_only": "NOT MEASURED",
+      "graded_results": "NOT MEASURED",
+      "abstention": "NOT MEASURED",
+      "supported": "NOT MEASURED",
+      "seconds_per_graded_result": "NOT MEASURED",
+      "ai_cost_usd": 0,
+      "lessons": [
+        "L9",
+        "L10",
+        "L11"
       ]
     }
   ],
@@ -377,21 +434,27 @@
       "version": "X-STATE-SEQUENCE@2-experiment",
       "incumbent": "X-STATE-SEQUENCE@1-experiment",
       "acts_on": [
-        "L3"
+        "L3",
+        "L9"
       ],
       "proposal": "P-REACH",
-      "built_in": [],
+      "built_in": [
+        "apps/api/src/engine/reproduction/brain-reach.ts",
+        "apps/api/src/engine/reproduction/brain-state-sequence-2.ts",
+        "apps/api/src/engine/reproduction/brain-two-call-2.ts",
+        "apps/api/src/integration/brain-experiment-reach.integration.test.ts"
+      ],
       "qualification_suite": null,
       "measurement_only": true,
-      "note": "In progress on branch feat/experiment-reach: library linking, constructor-argument policy, fallback and receive writers, bytes and string arguments.",
-      "stage": "building",
+      "note": "Library linking (both solc placeholder forms, nested libraries, plain CREATE), a fixed constructor-argument policy, fallback and receive writers, bytes and string arguments. Expected vs observed on 16 synthetic fixtures with real forge (LOOP-3); not yet in the static qualifier, so the stage stays BUILT. Compiler coverage is not addressed (L10). Not wired into any rule or route.",
+      "stage": "built",
       "evidence": null,
       "promotion": {
         "candidate": "C-X-STATE-SEQUENCE-2",
         "granted": false,
         "ready": false,
         "missing": [
-          "stage is building: qualification first",
+          "stage is built: qualification first",
           "a preregistered measurement on a repository its author has not seen",
           "the owner's approval",
           "a review by someone other than the author"
@@ -418,7 +481,7 @@
   ],
   "promotions": [],
   "learning": {
-    "lessons_recorded": 8,
+    "lessons_recorded": 11,
     "lessons_helped_on_real_code": 0,
     "improvements_measured": 0
   }

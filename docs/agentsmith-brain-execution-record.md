@@ -114,3 +114,11 @@ BUILT / CONNECTED / VERIFIED (tests) / MERGED / DEPLOYED / OPERATIONAL (seen wor
 - 2026-12-03: audit of main (`642f36d`), production (API and autopilot on `30aa17f`), open PRs (#3 to #20, old stacked drafts, none
   current). Verdict release deployed and verified live. Known-answer truth loop run 1: two leads, both challenged, reproduced with
   forge, confirmed through the owner route, zero learned. Reproduction's effort row made optional. b1 draft written and tested.
+- 2026-12-03: The Forge (`GET /v1/brain/forge`, Brain tab panel) built on `feat/brain-forge`. It records lessons L1 to L11, loops
+  LOOP-1 to LOOP-3, weaknesses, proposals, candidates and their qualification. The promotion gate requires the owner, an independent
+  reviewer and a blind measurement; no promotion exists. Candidate C-H2-STATE-2 (H2/2 on state-conditions/2): qualified on synthetic
+  twins (incumbent 9/11, candidate 11/11, 0 regressions); real code NOT MEASURED. Candidate C-X-STATE-SEQUENCE-2 (experiment reach
+  @2: linking, constructor arguments, fallback/receive, bytes/string) merged from `feat/experiment-reach`: BUILT, 16 synthetic
+  fixtures expected = observed after one recorded failed expectation and an amendment; real code NOT MEASURED; frozen reproduction
+  files byte-identical to `88031fc`. Process slip L11: commit `dafc613` went in with 43 unread type errors (web test importing API
+  code); fixed in the next commit.
