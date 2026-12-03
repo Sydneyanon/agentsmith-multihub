@@ -137,3 +137,10 @@ BUILT / CONNECTED / VERIFIED (tests) / MERGED / DEPLOYED / OPERATIONAL (seen wor
      8-f half and lists every repository it uses in `eval/dev-pool/used.json`.
   Next build: DeFiHackLabs import, seven-part linked records, vulnerable/fixed pairs, G-KISO isolation checks, library to Forge.
   LOOP-3 stays the main priority.
+- 2026-12-03: PR #72 merged (`d2d7178`, Brain tab redesign) on the owner's word. Full local verify on 9a1e11d was clean: unit 1819
+  passed, integration 660 passed and restricted-role 660 passed. Image `sha256:7f6b4ce0…d969fcf09`, smoke 41/41, deployed to the API
+  machine and the autopilot machine (autopilot left stopped); collector and bounty-enrich untouched. Live on hub.agentsmithdesk.xyz:
+  `/health/live` 200, `/v1/brain` and `/v1/brain/forge` 401; served `view-brain.js` (`9c81751d…`) and `brain-hero.js` (`26f5c6ae…`)
+  equal the built files.
+- 2026-12-03: daily learning cycle scheduled (owner: "YES, daily"), 19:23 UTC, a fresh session each run. It stops at once until
+  `brain:cycle` is on main, and when nothing is new. It never merges, deploys, promotes, touches production or calls the AI API.

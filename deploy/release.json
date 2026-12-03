@@ -2,8 +2,8 @@
   "schema": "agentsmith-release/1",
   "note": "The ONE release baseline. Every production machine must run `candidate.image` once approved; scripts/release-check.ts compares production with this file and exits non-zero on any drift. Update this file in the same commit as a new release candidate; set `approved` only when the owner approves it.",
   "candidate": {
-    "commit": "263432d063aec33b63632d42945784d297a5003e",
-    "image": "registry.fly.io/agentsmith-hub@sha256:1b37199e8aaf5b2dee7d3ff1d438d96a5c4cb77bf4514620e70b7ee675a9b39f",
+    "commit": "d2d717845841f6ac69639bc5abd072ff3f95b5f7",
+    "image": "registry.fly.io/agentsmith-hub@sha256:7f6b4ce09f3d27bc1a41bf4fe80b052820b7c33217de6612202c7bf9d69fcf09",
     "smoke": "41/41",
     "built_on": "2026-12-03",
     "analyzer": "structural-solidity/2 (specialists 1 + storage-reference writes, execution validators 1)",
@@ -28,16 +28,16 @@
     ]
   },
   "approved": {
-    "commit": "263432d063aec33b63632d42945784d297a5003e",
-    "image": "registry.fly.io/agentsmith-hub@sha256:1b37199e8aaf5b2dee7d3ff1d438d96a5c4cb77bf4514620e70b7ee675a9b39f",
+    "commit": "d2d717845841f6ac69639bc5abd072ff3f95b5f7",
+    "image": "registry.fly.io/agentsmith-hub@sha256:7f6b4ce09f3d27bc1a41bf4fe80b052820b7c33217de6612202c7bf9d69fcf09",
     "approved_on": "2026-12-03",
-    "scope": "The Forge (GET /v1/brain/forge, Brain tab panel): lessons, loops, weaknesses, proposals, candidates, synthetic qualification, promotion gate with no promotion. Candidate H2/2 and experiment reach @2 are in the code but not promoted: production still uses H2/1 on state-conditions/1, and reach @2 is wired into no route. No migration. Owner mandate 2026-12-03 (big push on the Brain; continue through authorised deployment). API and autopilot machines only (autopilot stays stopped); collector and bounty-enrich untouched. Verification: typecheck, unit, build, integration pass; restricted-role integration had one load-related timeout that passed on rerun; three integration tests fail with the tools root set, identically on main; frozen-runner type-check exception still listed."
+    "scope": "Brain tab redesign (PR #72): a living brain driven by real records (sparks = records written in the last 24 h, region brightness = record counts, decoration labelled as decoration, replay of stored weeks with as-of-week totals), four plain-English sections with the detailed records behind Show the records. Web only; no API change, no migration. Owner: 'Let's push the new Brain live' (2026-12-03). API and autopilot machines only (autopilot stays stopped); collector and bounty-enrich untouched. Full local verify passed clean (no exceptions)."
   },
   "previous": {
     "api": {
-      "commit": "aee07debdf130f20ada7b5082d2773b773ef6c5e",
-      "image": "registry.fly.io/agentsmith-hub@sha256:61930ec2a8b994cb15c13ca957d350037a2ce78331b291d913eb2e748edce0c6",
-      "note": "Schema 2 and rule H2 (PR #70), replaced 2026-12-03 by 263432d"
+      "commit": "263432d063aec33b63632d42945784d297a5003e",
+      "image": "registry.fly.io/agentsmith-hub@sha256:1b37199e8aaf5b2dee7d3ff1d438d96a5c4cb77bf4514620e70b7ee675a9b39f",
+      "note": "The Forge (PR #71), replaced 2026-12-03 by d2d7178"
     },
     "collector": {
       "commit": "f578e93ff9e6ca8d2fcaa98552f74c8ec0a93775",
