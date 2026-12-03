@@ -252,8 +252,8 @@ export function importGraph(roots: ReadonlyArray<string>, read: (p: string) => s
 export function checkDependencies(g: ImportGraph & { unresolvedTransitive?: Array<{ file: string; import: string }> }, fetched: string): CheckResult {
   const t = g.unresolvedTransitive?.length ?? 0;
   return g.unresolved.length
-    ? { id: "S4", pass: false, reason: `${g.unresolved.length} import(s) of in-scope files do not resolve (${fetched}): ${g.unresolved.slice(0, 5).map((u) => `${u.file} -> ${u.import}`).join("; ")}` }
-    : { id: "S4", pass: true, reason: `every import of the in-scope files resolves (${fetched}); ${g.closure.length} files in the import closure${t ? `; ${t} import(s) of dependency files do not resolve (not part of S4)` : ""}` };
+    ? { id: "S4", pass: false, reason: `${g.unresolved.length} imports of in-scope files do not resolve (${fetched}): ${g.unresolved.slice(0, 5).map((u) => `${u.file} -> ${u.import}`).join("; ")}` }
+    : { id: "S4", pass: true, reason: `every import of the in-scope files resolves (${fetched}); ${g.closure.length} files in the import closure${t ? `; ${t} imports of dependency files do not resolve (not part of S4)` : ""}` };
 }
 
 // ------------------------------------------------------------------------------------------------------------ S5
