@@ -2,10 +2,10 @@
   "schema": "agentsmith-release/1",
   "note": "The ONE release baseline. Every production machine must run `candidate.image` once approved; scripts/release-check.ts compares production with this file and exits non-zero on any drift. Update this file in the same commit as a new release candidate; set `approved` only when the owner approves it.",
   "candidate": {
-    "commit": "8085e1b86935212395267c2770168a81e5cd7f96",
-    "image": "registry.fly.io/agentsmith-hub@sha256:bd2063fb19cf36f75f1e02b1f9009ab03fc4b290a324f58aa21bd9594a475d6a",
+    "commit": "b03b5522a2856c285a12f46702a597f0c84425ff",
+    "image": "registry.fly.io/agentsmith-hub@sha256:27476d17687add8d90ca2e477f6dce1b152a7cb84bc7b56583ac654900817538",
     "smoke": "41/41",
-    "built_on": "2026-12-02",
+    "built_on": "2026-12-03",
     "analyzer": "structural-solidity/2 (specialists 1 + storage-reference writes, execution validators 1)",
     "migrations": [
       "0001",
@@ -26,15 +26,15 @@
     ]
   },
   "approved": {
-    "commit": "8085e1b86935212395267c2770168a81e5cd7f96",
-    "image": "registry.fly.io/agentsmith-hub@sha256:bd2063fb19cf36f75f1e02b1f9009ab03fc4b290a324f58aa21bd9594a475d6a",
-    "approved_on": "2026-12-02",
-    "scope": "API ONLY (owner: 'Let's push it live', 2026-12-02). Mission Control main page, Bounties board with add-by-URL and active work, navy HUD theme, trimmed navigation (PR #44). Image ships exactly the applied migrations (0001-0007, 0011-0017, 0049; 0034/0035 and 0008 excluded); no migration run; no secret or config change (machine update --image only). Deployed on 2870320f99dd68. Collector 8ed972ea15d178 stays on the f578e93 image. Not approved: 0034/0035 migrations, worker endpoint, worker, scheduled research jobs, enrichment job."
+    "commit": "b03b5522a2856c285a12f46702a597f0c84425ff",
+    "image": "registry.fly.io/agentsmith-hub@sha256:27476d17687add8d90ca2e477f6dce1b152a7cb84bc7b56583ac654900817538",
+    "approved_on": "2026-12-03",
+    "scope": "API ONLY (owner: 'I want the new hub built and live', 2026-12-03). New hub (PR #46): Mission Control with scout sweep, priority list and live investigation view; Review tab; Sentinel cards and charts; read-only endpoints /v1/research/runs/:id/investigation and /v1/review/findings. Image ships exactly the applied migrations (0001-0007, 0011-0017, 0049; 0034/0035 and 0008 excluded); no migration run; no secret or config change (machine update --image only). Deployed on 2870320f99dd68. Collector 8ed972ea15d178 stays on the f578e93 image. Not approved: 0034/0035 migrations, worker endpoint, worker, scheduled research jobs, enrichment job."
   },
   "previous": {
     "api": {
-      "commit": "e5859b823b331495eb0b3f4a850f1b28ad232030",
-      "image": "registry.fly.io/agentsmith-hub@sha256:1e64a640c55dadc1f32397535dc775fc9a00fc3759cd74203fa133ba66b9d3b6"
+      "commit": "8085e1b86935212395267c2770168a81e5cd7f96",
+      "image": "registry.fly.io/agentsmith-hub@sha256:bd2063fb19cf36f75f1e02b1f9009ab03fc4b290a324f58aa21bd9594a475d6a"
     },
     "collector": {
       "commit": "f578e93ff9e6ca8d2fcaa98552f74c8ec0a93775",
