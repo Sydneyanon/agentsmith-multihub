@@ -15,11 +15,13 @@ BUILT / CONNECTED / VERIFIED (tests) / MERGED / DEPLOYED / OPERATIONAL (seen wor
 | Full verdict vocabulary (seven) and linked experience records | BUILT as a draft, VERIFIED on throwaway databases | `db/drafts/b1-brain-verdicts`, `brain.integration.test.ts` | production migration (owner gate) |
 | Foundry tools | VERIFIED locally | `deploy/tools/tools.lock.json`, verified image under `~/.cache/agentsmith-tools/image` (forge 1.5.1) | no container image for a runner; not in the production image by design |
 | Decisions of an investigation in the lead trace (target decision with policy rules and score, engines run and not run, reproduction decision) | DEPLOYED | PR #63, `investigationDecisions`, tests against a policy-approved run | predictions before acting are not recorded (decision ledger) |
+| Decision ledger (observed, believed, predicted, options, expectations before; result, cost, graded prediction, adjudicated outcome after) | BUILT as a draft, VERIFIED on throwaway databases | `db/drafts/b2-decision-ledger`, `apps/api/src/brain/ledger.ts`, `decision-ledger.integration.test.ts` (8 tests incl. adversarial) | production migration (owner gate); until then production records nothing in it |
+| Reproduction decision rule `brain-reproduction-rule/1` (selects leads with an evidence template that challenge did not refute; skips the rest with reasons; predicts, then is graded) | VERIFIED locally | `engine/reproduction/decide.ts` | local only: no runner in production |
 | Learning | none | Brain reports `improvements_measured: 0` | outcome labels, a baseline, a promotion record |
 
 ## Owner gates open
 
-1. Apply the b1 draft as a numbered production migration (full verdicts, experience records).
+1. Apply the b1 draft (full verdicts, experience records) and the b2 draft (decision ledger) as numbered production migrations.
 2. An isolated reproduction runner (new infrastructure) and its tools image.
 3. Cap rerun: the daily cap frees about 04:27 UTC on 2026-12-04; the autopilot refuses the already-analysed commit, so a rerun needs
    a new Cap commit or a one-off targeted approval.
@@ -33,6 +35,9 @@ BUILT / CONNECTED / VERIFIED (tests) / MERGED / DEPLOYED / OPERATIONAL (seen wor
 
 ## Log
 
+- 2026-12-03: decision ledger built as draft b2 with writers in the autopilot (target taken or refused), the reproduction rule and
+  the owner's verdict; the lead trace shows each record's BEFORE and AFTER apart. No prediction is invented: the autopilot records
+  "none made" with the reason.
 - 2026-12-03: PR #63 merged (`e3d5aec`), image `sha256:c57ecf17…a200b420` smoke 41/41, deployed to the API and autopilot machines and
   verified live (decisions panel served). This release-record update rides with the next verified change.
 - 2026-12-03: PR #62 merged (`a8681b9`), image `sha256:40fa1f77…836830d` smoke 41/41, deployed to the API and autopilot machines and
