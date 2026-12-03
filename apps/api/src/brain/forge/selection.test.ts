@@ -77,7 +77,7 @@ describe("S1 amendment S1-1: administrative records that only name a candidate (
     expect(checkNotSeen("acme/vault", { exposureText: "{}", used: { used: [{ repository: "acme/vault" }] }, hits: [lock], admin }).pass).toBe(false);
   });
   it("the amendment changes nothing about the split: poolHalf is untouched", () => {
-    expect(poolHalf("sherlock-audit/2026-07-tare")).toMatchObject({ half: "3", side: "development" });
+    expect(poolHalf("acme/vault")).toMatchObject({ half: "2", side: "development" }); // same value as before the amendment
   });
 });
 
