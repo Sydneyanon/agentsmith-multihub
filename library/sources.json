@@ -1,0 +1,30 @@
+{
+ "schema": "agentsmith-library-sources/1",
+ "note": "Pinned sources of the Security Knowledge Library (phase 1). Read-only clones at these commits are made by `npm run brain:cycle` into AGENTSMITH_LIBRARY_DIR/sources (default ~/.cache/agentsmith-library); library content lives in that store, outside this repository's tree (plan §4.2 item 3). This file holds names, pins, licences and decisions only.",
+ "retrieved": "2026-12-03",
+ "sources": [
+  { "id": "smartbugs-curated", "repository": "smartbugs/smartbugs-curated", "url": "https://github.com/smartbugs/smartbugs-curated", "commit": "230e649123477eff332742a59a1c7cc6dc286cab", "licence": "Apache-2.0",
+    "approval": "owner 2026-12-03: approved for the library; permanently no longer unseen evaluation material",
+    "earlier_exposure": "scored once by structural-solidity/2 (frozen 88031fc) in Layer 1 (eval/layer1/REGISTRATION.md, eval/layer1/RESULT.md; eval/exposure.json); weirdness-rules@0 held-out H2 (spent)" },
+  { "id": "defihacklabs", "repository": "sunweb3sec/defihacklabs", "url": "https://github.com/SunWeb3Sec/DeFiHackLabs", "commit": "2e8e2b333c9a4b1662a40f76ff3173a7df0aca41", "licence": "Apache-2.0 (with an educational-purposes disclaimer)",
+    "approval": "owner 2026-12-03: approved; import vulnerable code, explanation and fix; NEVER run exploits; no paid or archive RPC",
+    "earlier_exposure": "none recorded in eval/exposure.json before 2026-12-03" }
+ ],
+ "verified_source_fetch": {
+  "service": "Sourcify public repository (sourcify.dev server API and repo.sourcify.dev), no key",
+  "attempted": "2026-12-03",
+  "result": "refused by this session's network proxy (CONNECT 403) for both hosts; recorded and not routed around. No block-explorer API (keys) and no RPC were used. DeFiHackLabs incidents therefore have no vulnerable source unless the PoC itself pins a GitHub source."
+ },
+ "fix_review": [
+  { "poc": "src/test/2022-03/Agave_exp.sol", "repository": "agave-dao/protocol-v2", "commit": "31922797ba110ddb3e908936b940b40221b7e190", "verdict": "fix",
+    "evidence": "the commit the PoC cites as 'Vulnerable Contract Code'; its message reads 'CollateralManager CEF fix following the hack on 15th of march' (LendingPool.sol, LendingPoolCollateralManager.sol)",
+    "decision": "withheld: agave-dao/protocol-v2 is in the blind-reserved half (sha256 starts f; eval/dev-pool/POOL.md §1). The pair (parent = vulnerable, commit = fixed) is NOT imported; owner decision needed. Disclosure: before the half was checked, the repository was cloned without blobs and the commit's message and file list were read; the clone was then deleted." },
+  { "poc": "src/test/2023-03/Paraspace_exp_2.sol", "repository": "para-space/paraspace-core", "commit": "fd868b8", "verdict": "mitigation, not a fix",
+    "evidence": "the PoC cites pull request #368 under '@Update'; its merge is 'Timelock support weth/wpunk (#368)': a withdrawal/borrow timelock, not a change to the manipulated share-price logic",
+    "decision": "no pair" }
+ ],
+ "reference_only": [
+  { "repository": "polynetwork/eth-contracts", "commit": "d16252b2b857eecf8e558bd3e1f3bb14cff30e9b", "poc": "src/test/2021-08/PolyNetwork_exp.sol", "why": "no licence file and no SPDX identifier at the pinned commit: source not imported; no later commit names the incident" }
+ ],
+ "on_hold": [ { "source": "Code4rena findings", "why": "terms (owner 2026-12-03): not imported" } ]
+}

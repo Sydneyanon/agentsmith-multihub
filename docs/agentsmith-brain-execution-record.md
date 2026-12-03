@@ -52,6 +52,16 @@ BUILT / CONNECTED / VERIFIED (tests) / MERGED / DEPLOYED / OPERATIONAL (seen wor
 
 ## Log
 
+- 2026-12-03: development pool selection as code (`feat/loop3-mission`). Checks S1 to S7 of `eval/dev-pool/POOL.md` in
+  `brain/forge/selection.ts` (`poolHalf` is the only place the hash split is computed; S2 also refuses forks and copies of reserved
+  or seen repositories), committed before they were applied. Applied once: ten development-half contest repositories listed (GitHub
+  REST refused; public organisation pages through the web-fetch tool), one inside the date window, `sherlock-audit/2026-07-tare`,
+  which fails **S5** (every in-scope file pins solc 0.8.33; lesson L10). **No repository selected**; nothing ran on any candidate
+  except the name, hash, pragma, import and licence checks. Proposal `docs/proposals/tools-compilers-1.md` (solc 0.8.33 and 0.4.11)
+  awaits the owner. Forge: lesson L12 (selection, process) enforced by forge.test.ts, LOOP-3/1 registered as withdrawn before
+  running, explicit REJECTED and MEASURED-ON-REAL-CODE stages, engine comparison (structural, Slither) in every qualification
+  record, reach suite S-X-STATE-SEQUENCE generated on real forge (incumbent 0/19, candidate 19/19, no regression), shared
+  function-id parser registered against L5 (fix built). Real code: NOT MEASURED.
 - 2026-12-03: PR #70 merged (`aee07de`). Verify on `0ea59b8` 6 of 6 with one listed type-check exception (the frozen runner,
   checked under `tsconfig.frozen-runners.json` without `noUncheckedIndexedAccess`). GitHub CI shows three failures that end two
   seconds after starting with no output, the same as on `953179b` (Actions does not run on this account); they were read after the

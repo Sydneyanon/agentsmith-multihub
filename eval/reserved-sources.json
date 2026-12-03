@@ -1,0 +1,25 @@
+{
+ "schema": "agentsmith-reservations/1",
+ "note": "Reservation registry (security-knowledge-library-audit-and-plan.md §12 task 1, §3 reserved lists). Names, paths and rules only: no corpus content. A library item that names a reserved repository, lies under a reserved path, or derives (transitively) from a reserved item is never returned to an evaluation that reserves it (apps/api/src/library/reservations.ts). An unknown evaluation id is an error; an empty registry is an error, not 'nothing reserved'.",
+ "version": "2026-12-03",
+ "reservations": [
+  { "id": "usx-target", "kind": "repository", "match": ["scroll-tech/usx-contracts"], "note": "all commits, and any record that names it (plan D-7)" },
+  { "id": "usx-name", "kind": "name-token", "match": ["usx"], "note": "any record naming USX (Scroll's USX); the token is matched as a whole word" },
+  { "id": "usx-sealed", "kind": "named", "match": ["usx-vs S1", "usx-vs S2", "usx-vs D", "usx-vs EX01"], "note": "sealed USX sets by name; only commitments are in the repository; never reused with any library arm (prereg lines 965-966)" },
+  { "id": "sealed-paths", "kind": "path", "match": ["eval/heldout", "eval/heldout2", "eval/heldout3", "eval/heldout4", "eval/heldout5", "eval/benchmark-b", "eval/blind", "eval/dev-pool", "eval/usx-vs", "eval/adjudications"], "note": "sealed, held-out and development-pool folders: library material never enters them and nothing under them is library material" },
+  { "id": "grok-rediscovery-reference", "kind": "name-token", "match": ["alchemix"], "note": "ROADMAP §2 E: the Grok blind rediscovery reference stays hidden; the Alchemix V3 candidate must not enter the library" },
+  { "id": "amendment5-layer2", "kind": "repository", "match": [], "note": "Amendment 5 Layer 2 targets: not yet specified (empty until they are)" },
+  { "id": "dev-pool-used", "kind": "list-file", "match": ["eval/dev-pool/used.json"], "note": "repositories the development pool has used (names read from the file, never edited here)" },
+  { "id": "blind-half", "kind": "hash-half", "match": ["8-f"], "note": "eval/dev-pool/POOL.md §1: repositories whose sha256(lowercase owner/repository) starts 8-f are reserved for blind sets; no content from them enters the library" }
+ ],
+ "evaluations": [
+  { "id": "usx-vs", "reserves": ["usx-target", "usx-name", "usx-sealed", "sealed-paths", "grok-rediscovery-reference", "dev-pool-used", "blind-half"] },
+  { "id": "heldout5", "reserves": ["usx-target", "usx-name", "usx-sealed", "sealed-paths", "grok-rediscovery-reference", "dev-pool-used", "blind-half"] },
+  { "id": "amendment5-layer2", "reserves": ["amendment5-layer2", "usx-target", "usx-name", "sealed-paths", "grok-rediscovery-reference", "blind-half"] },
+  { "id": "dev-pool", "reserves": ["usx-target", "usx-name", "usx-sealed", "sealed-paths", "grok-rediscovery-reference", "blind-half"] }
+ ],
+ "not_reserved_by_owner_decision": [
+  { "corpus": "smartbugs-curated@230e649123477eff332742a59a1c7cc6dc286cab", "decision": "2026-12-03: approved for the library; permanently no longer unseen evaluation material (eval/exposure.json)" },
+  { "corpus": "SunWeb3Sec/DeFiHackLabs", "decision": "2026-12-03: approved for the library (Apache-2.0 + educational disclaimer); exploits never run; no paid or archive RPC" }
+ ]
+}

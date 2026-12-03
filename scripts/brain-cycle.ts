@@ -1,0 +1,141 @@
+/**
+ * `npm run brain:cycle [-- --state <file>] [--offline] [--main-sha <sha>]`: the Brain's deterministic learning cycle
+ * (docs/architecture/brain-continuous-learning.md): intake -> study -> understanding map -> weaknesses and ranked proposals -> candidate
+ * states. Deterministic and idempotent; no AI call, no chain, no exploit execution; never merges, pushes, deploys or promotes.
+ *
+ * Exits at once with "nothing new" when the checkout's commit, the library manifest hash and every candidate's stage equal the state
+ * file's. Otherwise it rebuilds the store, studies every version, writes the generated records, prints a change summary and updates
+ * the state file. The scheduled session keeps that file on the branch brain-cycle/state (the session commits it; this script does not).
+ */
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { candidateStage } from "../apps/api/src/brain/forge/forge.js";
+import { CANDIDATES } from "../apps/api/src/brain/forge/candidates.js";
+import { verifyToolsImage } from "../apps/api/src/engine/tools/tools-image.js";
+import { CLASS_RULES_VERSION } from "../apps/api/src/library/classes.js";
+import { sha256 } from "../apps/api/src/library/isolation.js";
+import { libraryProposals, libraryWeaknesses, PROPOSAL_RULES_VERSION } from "../apps/api/src/library/proposals.js";
+import type { Entry, StudyRecord } from "../apps/api/src/library/types.js";
+import { libraryViewOf } from "../apps/api/src/library/view-shape.js";
+import { libraryLessons, MIN_REAL_PAIRS, NEEDS_RESEARCH_BELOW, UNDERSTANDING_RULES_VERSION, UNDERSTOOD_AT_LEAST, understandingMap, type MapRow } from "../apps/api/src/library/understanding.js";
+import { ensureSources, imageKey, intake, libraryStore, readSources, SLITHER_LABEL, slitherRunner, STRUCTURAL_LABEL, study } from "./library/build.js";
+import { nothingNew, readState, writeState, type CandidateState, type CycleInputs } from "./brain-cycle/state.js";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+export const RECORDS_DIR = "library/records";
+export const GENERATED = "apps/api/src/library/library.generated.ts";
+export const LIBRARY_USED = "eval/library-used.json";
+/** the web panel's snapshot; library.test.ts holds it equal to GET /v1/brain/library */
+export const WEB_FIXTURE = "apps/web/test/fixtures/library.json";
+
+const NEXT_STEP: Record<string, string> = {
+  building: "build it on a branch (a builder session)", built: "write its qualification suite (synthetic twins and library pairs)",
+  "qualified-for-real-code-measurement": "a preregistered measurement on a development-pool repository whose selection checks S1-S7 all pass",
+  rejected: "none: rejected, kept on record", "measured-on-real-code": "a promotion request: owner approval, independent review, blind measurement",
+  "promotion-requested": "the owner's decision", promoted: "none",
+};
+export const candidateStates = (): CandidateState[] => CANDIDATES.map((c) => { const s = candidateStage(c).stage; return { id: c.id, stage: s, next_step: NEXT_STEP[s] ?? "unknown" }; });
+
+/** What makes the library "new": its pinned sources, its authored pairs, the reservation registry, the rule versions and which engines can run. */
+export function libraryManifestHash(root: string, slither: string): string {
+  const syn = join(root, "library/synthetic");
+  const files = readdirSync(syn).sort().flatMap((d) => readdirSync(join(syn, d)).sort().map((f) => `${d}/${f}:${sha256(readFileSync(join(syn, d, f)))}`));
+  return sha256(JSON.stringify({ sources: sha256(readFileSync(join(root, "library/sources.json"))), reservations: sha256(readFileSync(join(root, "eval/reserved-sources.json"))), synthetic: files,
+    rules: [CLASS_RULES_VERSION, UNDERSTANDING_RULES_VERSION, PROPOSAL_RULES_VERSION], engines: [STRUCTURAL_LABEL, slither] }));
+}
+
+const arg = (name: string): string | null => { const i = process.argv.indexOf(name); return i >= 0 ? process.argv[i + 1] ?? null : null; };
+const jsonLines = (key: string, rows: readonly unknown[], head: Record<string, unknown>) => `${JSON.stringify(head).slice(0, -1)},${JSON.stringify(key)}:[\n${rows.map((r) => JSON.stringify(r)).join(",\n")}\n]}\n`;
+
+export async function main(): Promise<number> {
+  const t0 = Date.now(); const log = (s: string) => console.log(s);
+  const store = libraryStore(); const statePath = arg("--state") ?? join(store, "state.json"); const offline = process.argv.includes("--offline");
+  const image = verifyToolsImage(process.env.AGENTSMITH_TOOLS_ROOT?.trim() || join(homedir(), ".cache", "agentsmith-tools", "image"));
+  const slitherLabel = image.ok ? imageKey(image) : `${SLITHER_LABEL} NOT RUN`;
+  const inputs: CycleInputs = { main_sha: arg("--main-sha") ?? execFileSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim(), library_manifest_hash: libraryManifestHash(ROOT, slitherLabel), candidates: candidateStates() };
+  const state = readState(statePath);
+  if (nothingNew(state, inputs)) {
+    log(`[brain:cycle] nothing new: commit ${inputs.main_sha.slice(0, 7)}, library manifest ${inputs.library_manifest_hash.slice(0, 12)}, ${inputs.candidates.length} candidate stages unchanged (${Date.now() - t0} ms)`);
+    return 0;
+  }
+  log(`[brain:cycle] inputs changed: commit ${state.main_sha.slice(0, 7) || "none"} -> ${inputs.main_sha.slice(0, 7)}; manifest ${state.library_manifest_hash.slice(0, 12) || "none"} -> ${inputs.library_manifest_hash.slice(0, 12)}`);
+
+  // intake
+  mkdirSync(store, { recursive: true }); ensureSources(readSources(ROOT), store, offline, log);
+  const { entries, manifest, counts } = intake(ROOT, store);
+  log(`[brain:cycle] intake: ${entries.length} entries (${Object.entries(counts).map(([k, v]) => `${k} ${v}`).join(", ")}); store manifest ${manifest.root.slice(0, 12)}`);
+  // study
+  if (image.ok) await import("../apps/api/src/engine/tools/tool-host/register.js"); // this cycle may run the pinned tools in their sandbox
+  else log(`[brain:cycle] Slither NOT RUN: ${image.reason}`);
+  const records: StudyRecord[] = await study(entries, store, image.ok ? { run: slitherRunner(image), key: slitherLabel } : { notRun: `NOT RUN: ${image.reason}` }, log);
+  // map, lessons, weaknesses, proposals (no development-pool loop supports any class yet: eval/dev-pool/pool.json selects nothing)
+  const map = understandingMap(entries, records, []); const lessons = libraryLessons(map); const weaknesses = libraryWeaknesses(map); const proposals = libraryProposals(map);
+  const previous = readPrevious(ROOT);
+  const written = writeRecords(ROOT, entries, records, manifest, map, lessons, weaknesses, proposals, image.ok ? SLITHER_LABEL : `${SLITHER_LABEL} NOT RUN: ${image.reason}`);
+  for (const line of changeSummary(previous, { entries, map, proposals })) log(line);
+  writeState(statePath, { schema: "agentsmith-brain-cycle-state/1", ...inputs, records_hash: written, open_proposals: proposals.slice(0, 5).map((p) => ({ id: p.id, ready: p.ready, next_step: p.next_step })), runs: state.runs + 1 });
+  log(`[brain:cycle] done in ${Math.round((Date.now() - t0) / 1000)} s; records ${written.slice(0, 12)}; state ${statePath}`);
+  return 0;
+}
+
+interface Previous { entries: string[]; levels: Record<string, string>; proposals: string[] }
+function readPrevious(root: string): Previous | null {
+  try {
+    const e = JSON.parse(readFileSync(join(root, RECORDS_DIR, "entries.json"), "utf8")) as { entries: Entry[] };
+    const m = JSON.parse(readFileSync(join(root, RECORDS_DIR, "map.json"), "utf8")) as { rows: MapRow[] };
+    const p = JSON.parse(readFileSync(join(root, RECORDS_DIR, "proposals.json"), "utf8")) as { proposals: Array<{ id: string; ready: boolean }> };
+    return { entries: e.entries.map((x) => x.id), levels: Object.fromEntries(m.rows.map((r) => [r.class, r.level])), proposals: p.proposals.map((x) => `${x.id}${x.ready ? " (ready)" : ""}`) };
+  } catch { return null; }
+}
+export function changeSummary(prev: Previous | null, now: { entries: Entry[]; map: MapRow[]; proposals: ReturnType<typeof libraryProposals> }): string[] {
+  const out: string[] = []; const ids = new Set(now.entries.map((e) => e.id));
+  if (!prev) out.push(`[brain:cycle] first map: ${now.map.length} classes; ${now.entries.length} entries; ${now.proposals.length} proposals (${now.proposals.filter((p) => p.ready).length} ready)`);
+  else {
+    const added = [...ids].filter((i) => !prev.entries.includes(i)); const removed = prev.entries.filter((i) => !ids.has(i));
+    out.push(`[brain:cycle] entries: +${added.length} -${removed.length}${added.length ? ` (${added.slice(0, 5).join(", ")}${added.length > 5 ? ", ..." : ""})` : ""}`);
+    const changed = now.map.filter((r) => prev.levels[r.class] !== r.level).map((r) => `${r.class}: ${prev.levels[r.class] ?? "new"} -> ${r.level}`);
+    out.push(changed.length ? `[brain:cycle] levels changed: ${changed.join("; ")}` : "[brain:cycle] levels: no change");
+    const ps = now.proposals.map((p) => `${p.id}${p.ready ? " (ready)" : ""}`);
+    out.push(JSON.stringify(ps) === JSON.stringify(prev.proposals) ? "[brain:cycle] proposals: no change" : `[brain:cycle] proposals now: ${ps.slice(0, 6).join(", ")}`);
+  }
+  for (const r of now.map) out.push(`[brain:cycle]   ${r.class.padEnd(19)} ${r.level.padEnd(22)} real pairs ${r.evidence.real_pairs}, synthetic ${r.evidence.synthetic_pairs}, supplementary ${r.supplementary.studied}/${r.supplementary.entries}`);
+  return out;
+}
+
+function writeRecords(root: string, entries: Entry[], records: StudyRecord[], manifest: { root: string; files: Array<{ path: string; sha256: string }> }, map: MapRow[], lessons: ReturnType<typeof libraryLessons>,
+  weaknesses: ReturnType<typeof libraryWeaknesses>, proposals: ReturnType<typeof libraryProposals>, slither: string): string {
+  const dir = join(root, RECORDS_DIR); mkdirSync(dir, { recursive: true });
+  const sources = readSources(root);
+  const tiers = (e: Entry) => e.labels.map((l) => l.tier).join("+");
+  const by = (f: (e: Entry) => string) => entries.reduce<Record<string, number>>((a, e) => ({ ...a, [f(e)]: (a[f(e)] ?? 0) + 1 }), {});
+  const summary = {
+    entries: entries.length, by_source_and_tier: by((e) => `${e.source} ${tiers(e)}`), by_partition: by((e) => e.partition), by_pair: by((e) => `${e.source} ${e.pair.status}`),
+    real_pairs: entries.filter((e) => e.pair.status === "pair" && e.partition === "library").length, synthetic_pairs: entries.filter((e) => e.pair.status === "pair" && e.partition === "synthetic").length,
+    withheld_pairs: entries.filter((e) => e.pair.status === "withheld").map((e) => ({ entry: e.id, note: e.pair.note })),
+    vulnerable_code_present: by((e) => `${e.source} ${e.parts.vulnerable_code.status}`),
+    study: { structural: STRUCTURAL_LABEL, slither, versions_studied: records.filter((r) => r.engine === "structural").length, slither_ran: records.filter((r) => r.engine === "slither" && r.status === "ran").length, slither_abstained: records.filter((r) => r.engine === "slither" && r.status.startsWith("abstained")).length },
+    sources: sources.sources.map((s) => ({ id: s.id, repository: s.repository, commit: s.commit, licence: s.licence })), verified_source_fetch: sources.verified_source_fetch.result,
+    store_manifest_root: manifest.root, rules: { classes: CLASS_RULES_VERSION, understanding: UNDERSTANDING_RULES_VERSION, proposals: PROPOSAL_RULES_VERSION, thresholds: { min_real_pairs: MIN_REAL_PAIRS, needs_research_below: NEEDS_RESEARCH_BELOW, understood_at_least: UNDERSTOOD_AT_LEAST } },
+  };
+  const head = { schema: "agentsmith-library-records/1", generated_by: "npm run brain:cycle" };
+  const files: Array<[string, string]> = [
+    [join(dir, "entries.json"), jsonLines("entries", entries, head)],
+    [join(dir, "study.json"), jsonLines("records", records, { ...head, engines: { structural: STRUCTURAL_LABEL, slither } })],
+    [join(dir, "store-manifest.json"), jsonLines("files", manifest.files, { ...head, root: manifest.root })],
+    [join(dir, "map.json"), `${JSON.stringify({ ...head, rules: summary.rules, rows: map, lessons }, null, 1)}\n`],
+    [join(dir, "proposals.json"), `${JSON.stringify({ ...head, rules: PROPOSAL_RULES_VERSION, weaknesses, proposals }, null, 1)}\n`],
+    [join(dir, "summary.json"), `${JSON.stringify({ ...head, ...summary }, null, 1)}\n`],
+  ];
+  const used = [...new Set([...sources.sources.map((s) => s.repository), ...entries.flatMap((e) => e.referenced_repositories.map((r) => r.name)), ...sources.fix_review.map((f) => f.repository), ...sources.reference_only.map((f) => f.repository)])].sort();
+  files.push([join(root, LIBRARY_USED), `${JSON.stringify({ schema: "agentsmith-library-used/1", note: "Every protocol or source repository the Security Knowledge Library references (names only, lowercase owner/repository), so a blind-set selector can exclude them. Generated by `npm run brain:cycle`; do not edit.", repositories: used }, null, 1)}\n`]);
+  const record = { summary, map: map.map(({ entries: es, ...r }) => ({ ...r, entries: es.slice(0, 40), entries_total: es.length })), lessons, weaknesses, proposals };
+  files.push([join(root, WEB_FIXTURE), `${JSON.stringify(libraryViewOf(JSON.parse(JSON.stringify(record)) as object), null, 1)}\n`]);
+  files.push([join(root, GENERATED), `// GENERATED by \`npm run brain:cycle\` from the library records (library/records). Do not edit; library.test.ts checks it.\n\nexport const LIBRARY_RECORD = ${JSON.stringify(record, null, 1)};\n`]);
+  for (const [p, t] of files) if (!existsSync(p) || readFileSync(p, "utf8") !== t) writeFileSync(p, t);
+  return sha256(files.map(([p, t]) => `${p.slice(root.length)}:${sha256(t)}`).join("\n"));
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exit(await main());

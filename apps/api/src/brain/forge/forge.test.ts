@@ -1,17 +1,20 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { CANDIDATES, PROMOTIONS, promotionValid } from "./candidates.js";
-import { candidateStage, forgeView, lessonStatus, promotionRequest, proposals, weaknesses } from "./forge.js";
+import { CANDIDATES, LOOPS, PROMOTIONS, promotionValid, type Candidate, type Loop } from "./candidates.js";
+import { candidateStage, forgeView, lessonStatus, promotionRequest, proposals, selectionValid, weaknesses, type PoolRecord } from "./forge.js";
 import { LESSONS } from "./lessons.js";
+import { REACH_QUALIFICATIONS } from "./qualification-reach.generated.js";
 import { QUALIFICATIONS } from "./qualification.generated.js";
-import { qualify, SUITES } from "./qualify.js";
+import { REACH_SUITE, reachFixtureId } from "../../../../../scripts/forge-reach-suite.js";
+import { H2_ANSWERERS, qualify, recordOf, SUITES, withoutSlither } from "./qualify.js";
 
 const ROOT = resolve(import.meta.dirname, "../../../../..");
 
 describe("Forge: records are derived, never asserted", () => {
   it("the committed qualification record is exactly what the suites produce now (no hand-edited results)", () => {
-    expect(SUITES.map((s) => qualify(ROOT, s))).toEqual(QUALIFICATIONS);
+    // Slither's cells come from the generator's run with the tools image; brain-forge-reach.integration.test.ts re-runs them
+    expect(SUITES.map((s) => qualify(ROOT, s))).toEqual(QUALIFICATIONS.map(withoutSlither));
   });
   it("the web panel's Forge snapshot (apps/web/test/fixtures/forge.json) is exactly the record the API serves now", () => {
     const snap = JSON.parse(readFileSync(join(ROOT, "apps/web/test/fixtures/forge.json"), "utf8")) as unknown;
@@ -20,13 +23,14 @@ describe("Forge: records are derived, never asserted", () => {
   it("candidate #1 (H2 v2) qualifies on synthetic twins: fixes both defect cases, loses none", () => {
     const q = QUALIFICATIONS.find((x) => x.suite === "S-H2-STATE")!;
     expect(q.summary).toMatchObject({ cases: 11, incumbent_pass: 9, candidate_pass: 11, regressions: [] });
+    expect(q.summary.engines.structural).toEqual({ overlap: 3, "candidate-only": 3, "engine-only": 1, neither: 4 });
     expect(q.summary.fixed.sort()).toEqual(["state2/InheritedLedgerLines.sol", "state2/MultiGateIndirect.sol"]);
     expect(q.verdict).toBe("qualified-for-real-code-measurement");
   });
   it("no lesson is 'helped' from synthetic evidence; statuses follow candidates and qualification", () => {
     const st = Object.fromEntries(LESSONS.map((l) => [l.id, lessonStatus(l).status]));
-    expect(st).toEqual({ L1: "fix-qualified-on-synthetic-twins", L2: "fix-qualified-on-synthetic-twins", L3: "fix-built", L4: "open", L5: "open", L6: "open", L7: "fix-qualified-on-synthetic-twins", L8: "open", L9: "fix-built", L10: "open", L11: "open" });
-    expect(forgeView().learning).toEqual({ lessons_recorded: 11, lessons_helped_on_real_code: 0, improvements_measured: 0 });
+    expect(st).toEqual({ L1: "fix-qualified-on-synthetic-twins", L2: "fix-qualified-on-synthetic-twins", L3: "fix-qualified-on-synthetic-twins", L4: "open", L5: "fix-built", L6: "open", L7: "fix-qualified-on-synthetic-twins", L8: "open", L9: "fix-qualified-on-synthetic-twins", L10: "open", L11: "open", L12: "fix-built" });
+    expect(forgeView().learning).toEqual({ lessons_recorded: 12, lessons_helped_on_real_code: 0, improvements_measured: 0 });
   });
   it("every lesson and weakness points at committed evidence, and every proposal cites what it acts on", () => {
     for (const l of LESSONS) for (const e of l.evidence) expect(existsSync(join(ROOT, e)), `${l.id}: ${e}`).toBe(true);
@@ -35,6 +39,72 @@ describe("Forge: records are derived, never asserted", () => {
     const ps = proposals(ws); for (const p of ps) { expect(p.addresses.length).toBeGreaterThan(0); for (const a of p.addresses) expect(ws.some((w) => w.id === a)).toBe(true); }
     expect(ps.map((p) => p.id)).toEqual(["P-MODEL-DEFECT", "P-REACH", "P-BLIND-K3", "P-OVERLAP"]);
     for (const c of CANDIDATES) { for (const l of c.acts_on) expect(LESSONS.some((x) => x.id === l)).toBe(true); if (c.proposal) expect(ps.some((p) => p.id === c.proposal)).toBe(true); }
+  });
+});
+
+describe("Forge: stages rejected and measured-on-real-code", () => {
+  const h2 = SUITES[0]!;
+  const fake = (over: Partial<Candidate> = {}): Candidate => ({ id: "C-SYNTHETIC", kind: "hypothesis-rule", version: "x", incumbent: "y", acts_on: [], proposal: null, built_in: ["x.ts"], qualification_suite: h2.id, measurement_only: true, note: "test only", ...over });
+  it("a deliberately bad candidate (asks nothing) loses cases the incumbent answers: regressions, REJECTED", () => {
+    const bad = qualify(ROOT, h2, { incumbent: H2_ANSWERERS.incumbent, candidate: () => [] });
+    expect(bad.summary.regressions.sort()).toEqual(["state/InitAgain.sol", "state/PauseCtorArgs.sol", "state/PauseOpen.sol", "state/StartByDesign.sol", "state2/InheritedPause.sol", "state2/MultiGateOpen.sol"]);
+    expect(bad.verdict).toBe("rejected");
+    expect(candidateStage(fake(), [bad], [])).toMatchObject({ stage: "rejected", evidence: expect.stringMatching(/regressions/) });
+  });
+  it("a regression rejects even when every case of the candidate is otherwise right (the stage never trusts the verdict alone)", () => {
+    const good = qualify(ROOT, h2); const tampered = { ...good, summary: { ...good.summary, regressions: ["state/PauseOpen.sol"] } };
+    expect(candidateStage(fake(), [tampered], []).stage).toBe("rejected");
+    expect(candidateStage(fake(), [good], []).stage).toBe("qualified-for-real-code-measurement");
+  });
+  const loop = (selection: Loop["selection"], over: Partial<Loop> = {}): Loop => ({ id: "LOOP-T", date: "2026-12-03", candidate: "C-SYNTHETIC", setting: "development", real_code: true, ran: true, selection, record: "x", metrics: { questions: null, brain_only: null, experiments_run: null, supported: null, abstained: null, seconds_experiments: null, ai_cost_usd: 0 }, outcome: "x", lessons: [], ...over });
+  it("measured-on-real-code needs a loop that ran on a selected development repository; a grandfathered or withdrawn loop is not one", () => {
+    const good = qualify(ROOT, h2);
+    expect(candidateStage(fake(), [good], [loop({ record: "eval/dev-pool/pool.json", repository: "o/r", head: "a".repeat(40) })])).toEqual({ stage: "measured-on-real-code", evidence: "x" });
+    expect(candidateStage(fake(), [good], [loop({ grandfathered: "old" })]).stage).toBe("qualified-for-real-code-measurement");
+    expect(candidateStage(fake(), [good], [loop({ record: "eval/dev-pool/pool.json", repository: "o/r", head: "a".repeat(40) }, { ran: false })]).stage).toBe("qualified-for-real-code-measurement");
+    expect(candidateStage(fake(), [good], [loop({ record: "eval/dev-pool/pool.json", repository: "o/r", head: "a".repeat(40) }, { setting: "synthetic" })]).stage).toBe("qualified-for-real-code-measurement");
+  });
+  it("candidate reach @2 is qualified on its real-forge suite: every case as labelled, no regression", () => {
+    const q = REACH_QUALIFICATIONS[0]!;
+    expect(q.suite).toBe(REACH_SUITE.id);
+    expect(q.cases.map((c) => c.fixture)).toEqual(REACH_SUITE.cases.map(reachFixtureId));
+    expect(q.cases.map((c) => c.expect)).toEqual(REACH_SUITE.cases.map((c) => [c.expect]));
+    // the summary and verdict are derived from the rows, never written by hand
+    expect(recordOf({ suite: q.suite, candidate: q.candidate, incumbent: q.incumbent }, q.cases.map(({ incumbent_pass: _a, candidate_pass: _b, ...r }) => r))).toEqual(q);
+    expect(q.summary).toMatchObject({ cases: 19, candidate_pass: 19, regressions: [] });
+    expect(candidateStage(CANDIDATES.find((c) => c.id === "C-X-STATE-SEQUENCE-2")!).stage).toBe("qualified-for-real-code-measurement");
+  });
+});
+
+describe("Forge: lesson L12 (a development loop on real code needs an all-pass selection record)", () => {
+  const pool = JSON.parse(readFileSync(join(ROOT, "eval/dev-pool/pool.json"), "utf8")) as PoolRecord;
+  /** loops that predate L12; adding one here is an owner-visible change */
+  const GRANDFATHERED = ["LOOP-1", "LOOP-3/1"];
+  it("every development loop on real code references a committed selection record whose checks all pass, or is explicitly grandfathered", () => {
+    for (const l of LOOPS.filter((x) => x.setting === "development" && x.real_code)) {
+      const v = selectionValid(l, l.selection && "record" in l.selection ? (existsSync(join(ROOT, l.selection.record)) ? JSON.parse(readFileSync(join(ROOT, l.selection.record), "utf8")) as PoolRecord : null) : null);
+      if (v.grandfathered) { expect(GRANDFATHERED, `${l.id} is grandfathered but postdates L12`).toContain(l.id); expect(v.why[0]!.length).toBeGreaterThan(40); }
+      else expect(v, l.id).toMatchObject({ valid: true });
+    }
+    for (const l of LOOPS) if (l.setting === "synthetic") expect(l.real_code, l.id).toBe(false);
+  });
+  it("selectionValid: an all-pass candidate is valid; a failed check, an unknown repository or a missing record is not", () => {
+    const checks = ["S1", "S2", "S3", "S4", "S5", "S6", "S7"].map((id) => ({ id, pass: true, reason: "" })) as NonNullable<NonNullable<PoolRecord["candidates"]>[number]["checks"]>;
+    const doc: PoolRecord = { candidates: [{ repository: "o/r", head: "h", checks }, { repository: "o/s", head: "h", checks: checks.map((c) => (c.id === "S5" ? { ...c, pass: false } : c)) }] };
+    const ref = (repository: string) => ({ selection: { record: "eval/dev-pool/pool.json", repository, head: "h" } });
+    expect(selectionValid(ref("o/r"), doc).valid).toBe(true);
+    expect(selectionValid(ref("o/s"), doc)).toMatchObject({ valid: false, why: [expect.stringMatching(/not every check/)] });
+    expect(selectionValid(ref("o/x"), doc).valid).toBe(false);
+    expect(selectionValid(ref("o/r"), null).valid).toBe(false);
+    expect(selectionValid({ selection: null }, doc).valid).toBe(false);
+  });
+  it("the committed pool record selects nothing yet, so no loop can claim a selected repository", () => {
+    expect((pool as { selected?: unknown }).selected).toBeNull();
+    expect(LOOPS.filter((l) => l.selection && "record" in l.selection)).toEqual([]);
+  });
+  it("LOOP-3/1 is registered as withdrawn before running, with lesson L12", () => {
+    expect(LOOPS.find((l) => l.id === "LOOP-3/1")).toMatchObject({ setting: "development", real_code: true, ran: false, outcome: "withdrawn before running", lessons: ["L12"] });
+    expect(LESSONS.find((l) => l.id === "L12")).toMatchObject({ loop: "LOOP-3/1", cause: "process" });
   });
 });
 

@@ -1,0 +1,8 @@
+{
+ "class": "reentrancy",
+ "tier": "S",
+ "explanation": "During the ether transfer in withdrawAll the caller still holds its credit, so it can move the same credit to another account with transfer before it is zeroed.",
+ "why_fix_works": "Zeroing the credit before the external call leaves nothing to move from inside the callback.",
+ "authored": "2026-12-03",
+ "note": "synthetic twin pair; labels are the author's, written before any engine ran on it"
+}

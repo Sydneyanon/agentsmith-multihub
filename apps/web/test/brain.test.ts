@@ -136,11 +136,11 @@ describe("Brain", () => {
 
   it("how it's getting better reads the Forge in plain words and never claims a promotion", () => {
     const t = betterLines(FIX, FORGE).textContent!;
-    expect(t).toContain("11 lessons learned from its own mistakes; 0 shown to help on real code so far.");
+    expect(t).toContain("12 lessons learned from its own mistakes; 0 shown to help on real code so far.");
     expect(t).toContain("It treated a multi-signature check as \"no check at all\"");
     expect(t).not.toContain("caller_guarded"); // the engineering wording stays behind "Show the records"
     expect(lessonPlain({ id: "L99", cause: "tooling", action: "Add a compiler." })).toBe("A tool limitation: Add a compiler."); // a new lesson is never hidden
-    expect(t).toContain("Building 2 better engines: a sharper version of its own question rule (knows multi-signature checks and inherited rules), passed its practice tests; not yet measured on real code; a test runner that can handle linked libraries, constructor values, fallback calls and byte arguments, built, not tested yet");
+    expect(t).toContain("Building 4 better engines: a sharper version of its own question rule (knows multi-signature checks and inherited rules), passed its practice tests; not yet measured on real code; a test runner that can handle linked libraries, constructor values, fallback calls and byte arguments, passed its practice tests; not yet measured on real code; shared function-id parser (apps/api/src/brain/function-id.ts), built, not tested yet; dev-pool-selection/1 (selection checks S1 to S7), built, not tested yet");
     expect(t).toContain("Nothing promoted yet: the owner, an independent reviewer and a blind test must all agree first.");
     expect(t).toContain("How far to trust each engine: not measured yet (3 verdicts by a person so far)."); expect(t).toContain("Its own questions about the code: 14 asked, 6 tested, 0 counted as a discovery.");
     expect(t).toContain("Keeping records is not the same as learning.");

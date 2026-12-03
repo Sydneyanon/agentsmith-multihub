@@ -1,0 +1,66 @@
+{
+ "schema": "agentsmith-library-records/1",
+ "generated_by": "npm run brain:cycle",
+ "entries": 1072,
+ "by_source_and_tier": {
+  "smartbugs-curated T3": 143,
+  "defihacklabs T3": 919,
+  "synthetic S+S": 10
+ },
+ "by_partition": {
+  "library": 1062,
+  "synthetic": 10
+ },
+ "by_pair": {
+  "smartbugs-curated no-pair": 143,
+  "defihacklabs no-pair": 918,
+  "defihacklabs withheld": 1,
+  "synthetic pair": 10
+ },
+ "real_pairs": 0,
+ "synthetic_pairs": 10,
+ "withheld_pairs": [
+  {
+   "entry": "dfhl-20220315-agave-finance",
+   "note": "withheld: agave-dao/protocol-v2 is in the blind-reserved half (sha256 starts f; eval/dev-pool/POOL.md §1). The pair (parent = vulnerable, commit = fixed) is NOT imported; owner decision needed. Disclosure: before the half was checked, the repository was cloned without blobs and the commit's message and file list were read; the clone was then deleted."
+  }
+ ],
+ "vulnerable_code_present": {
+  "smartbugs-curated present": 143,
+  "defihacklabs absent": 919,
+  "synthetic present": 10
+ },
+ "study": {
+  "structural": "solidity-structural-specialists@1 (computeStructuralAnalysis)",
+  "slither": "slither@0.11.3",
+  "versions_studied": 163,
+  "slither_ran": 155,
+  "slither_abstained": 8
+ },
+ "sources": [
+  {
+   "id": "smartbugs-curated",
+   "repository": "smartbugs/smartbugs-curated",
+   "commit": "230e649123477eff332742a59a1c7cc6dc286cab",
+   "licence": "Apache-2.0"
+  },
+  {
+   "id": "defihacklabs",
+   "repository": "sunweb3sec/defihacklabs",
+   "commit": "2e8e2b333c9a4b1662a40f76ff3173a7df0aca41",
+   "licence": "Apache-2.0 (with an educational-purposes disclaimer)"
+  }
+ ],
+ "verified_source_fetch": "refused by this session's network proxy (CONNECT 403) for both hosts; recorded and not routed around. No block-explorer API (keys) and no RPC were used. DeFiHackLabs incidents therefore have no vulnerable source unless the PoC itself pins a GitHub source.",
+ "store_manifest_root": "475436f61a0ba1e2444cf5754e7c67d6f05e82886588361e65fd311bd2bc8b95",
+ "rules": {
+  "classes": "library-classes/2026-12-03",
+  "understanding": "understanding-rules/2026-12-03",
+  "proposals": "library-proposals/2026-12-03",
+  "thresholds": {
+   "min_real_pairs": 3,
+   "needs_research_below": 0.5,
+   "understood_at_least": 0.8
+  }
+ }
+}

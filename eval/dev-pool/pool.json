@@ -1,0 +1,309 @@
+{
+ "schema": "agentsmith-dev-pool/1",
+ "rules": "eval/dev-pool/POOL.md",
+ "selection_code": {
+  "version": "dev-pool-selection/1",
+  "checks": "apps/api/src/brain/forge/selection.ts",
+  "driver": "scripts/dev-pool-select.ts"
+ },
+ "examined_at": "2026-12-03",
+ "split": "poolHalf (selection.ts): sha256 of the normalised lowercase owner/repo, first hex digit; 0-7 development",
+ "enumeration": {
+  "schema": "agentsmith-dev-pool-enumeration/1",
+  "date": "2026-12-03",
+  "rest": "`gh api orgs/<org>/repos` refused for both organisations: \"This GitHub API path is not available: sessions are bound to their configured repositories. Use repository-scoped endpoints\" (HTTP 403). Direct HTTPS to github.com and api.github.com is refused by the session proxy; code4rena.com and Sherlock's contest API do not resolve in this session.",
+  "web": "WebFetch (the web-fetch tool) of the public GitHub organisation pages github.com/orgs/<org>/repositories. A small model renders each page, so the listing is the tool's reading of it, not an API response.",
+  "reserved_half_handling": "Every returned name was hashed with poolHalf (apps/api/src/brain/forge/selection.ts) before any fetch; reserved-half names were dropped at once and only their count is kept here. No reserved-half repository was cloned or read.",
+  "orgs": [
+   {
+    "org": "code-423n4",
+    "pages": [
+     "https://github.com/orgs/code-423n4/repositories?q=2026&type=all&sort=name (12 matches, one page)",
+     "https://github.com/orgs/code-423n4/repositories?type=all&sort=created (first page, ordered by last update)"
+    ],
+    "note": "No repository named 2026-05 or later is public; the newest contest names are 2026-04-*. Contest repositories are named <YYYY-MM>-<project> after the contest month.",
+    "development_half": [
+     "code-423n4/2026-01-olas",
+     "code-423n4/2026-02-jupiter-lend",
+     "code-423n4/2026-02-panoptic-next-core-mitigation",
+     "code-423n4/2026-02-panoptic-next-core-mitigation-round2",
+     "code-423n4/2026-03-swafe-mitigation",
+     "code-423n4/2026-03-swafe-mitigation-round2",
+     "code-423n4/2026-04-k2",
+     "code-423n4/2026-04-monetrix"
+    ],
+    "reserved_half_dropped": 4
+   },
+   {
+    "org": "sherlock-audit",
+    "pages": [
+     "https://github.com/orgs/sherlock-audit/repositories?q=2026&type=all&sort=name (2 matches)",
+     "https://github.com/orgs/sherlock-audit/repositories?type=all (first page of 460, ordered by last update: after the two 2026 repositories the next was last updated 2025-10-21)"
+    ],
+    "note": "Contest repositories are named <YYYY-MM>-<project>; judging repositories end in -judging and are never fetched.",
+    "development_half": [
+     "sherlock-audit/2026-01-fluid-dex-v2",
+     "sherlock-audit/2026-07-tare"
+    ],
+    "reserved_half_dropped": 0
+   }
+  ],
+  "contest_end_rule": "The README's `Ends <Month> <D>, <YYYY>` line when present. Otherwise the README's last change date is a lower bound for the end (a contest README is final no later than the contest's start) and counts when it is after the window; otherwise the name's contest month is recorded as the evidence.",
+  "fork_info": {
+   "sherlock-audit/2026-07-tare": {
+    "fork": false,
+    "parent": null,
+    "source": null,
+    "method": "WebFetch of https://github.com/sherlock-audit/2026-07-tare on 2026-12-03: no \"forked from\" line (shown as a public template repository); the organisation listing gives no fork flag"
+   }
+  },
+  "window": "contest end after 2026-06-30",
+  "listed": [
+   {
+    "repository": "code-423n4/2026-01-olas",
+    "hash_half": "6",
+    "contest_end": {
+     "date": null,
+     "lower_bound": "2026-02-03",
+     "source": "README states no end date; contest month from the name: 2026-01; README last changed 2026-02-03 (the contest README is final no later than the contest's start, so the end is on or after that day)"
+    },
+    "in_window": false
+   },
+   {
+    "repository": "code-423n4/2026-02-jupiter-lend",
+    "hash_half": "1",
+    "contest_end": {
+     "date": "2026-03-13",
+     "lower_bound": null,
+     "source": "README `Ends` line"
+    },
+    "in_window": false
+   },
+   {
+    "repository": "code-423n4/2026-02-panoptic-next-core-mitigation",
+    "hash_half": "1",
+    "contest_end": {
+     "date": "2026-02-18",
+     "lower_bound": null,
+     "source": "README `Ends` line"
+    },
+    "in_window": false
+   },
+   {
+    "repository": "code-423n4/2026-02-panoptic-next-core-mitigation-round2",
+    "hash_half": "5",
+    "contest_end": {
+     "date": "2026-02-25",
+     "lower_bound": null,
+     "source": "README `Ends` line"
+    },
+    "in_window": false
+   },
+   {
+    "repository": "code-423n4/2026-03-swafe-mitigation",
+    "hash_half": "0",
+    "contest_end": {
+     "date": "2026-03-24",
+     "lower_bound": null,
+     "source": "README `Ends` line"
+    },
+    "in_window": false
+   },
+   {
+    "repository": "code-423n4/2026-03-swafe-mitigation-round2",
+    "hash_half": "1",
+    "contest_end": {
+     "date": "2026-04-01",
+     "lower_bound": null,
+     "source": "README `Ends` line"
+    },
+    "in_window": false
+   },
+   {
+    "repository": "code-423n4/2026-04-k2",
+    "hash_half": "2",
+    "contest_end": {
+     "date": "2026-05-27",
+     "lower_bound": null,
+     "source": "README `Ends` line"
+    },
+    "in_window": false
+   },
+   {
+    "repository": "code-423n4/2026-04-monetrix",
+    "hash_half": "2",
+    "contest_end": {
+     "date": "2026-05-04",
+     "lower_bound": null,
+     "source": "README `Ends` line"
+    },
+    "in_window": false
+   },
+   {
+    "repository": "sherlock-audit/2026-01-fluid-dex-v2",
+    "hash_half": "3",
+    "contest_end": {
+     "date": null,
+     "lower_bound": "2026-02-13",
+     "source": "README states no end date; contest month from the name: 2026-01; README last changed 2026-02-13 (the contest README is final no later than the contest's start, so the end is on or after that day)"
+    },
+    "in_window": false
+   },
+   {
+    "repository": "sherlock-audit/2026-07-tare",
+    "hash_half": "3",
+    "contest_end": {
+     "date": null,
+     "lower_bound": "2026-07-23",
+     "source": "README states no end date; contest month from the name: 2026-07; README last changed 2026-07-23 (the contest README is final no later than the contest's start, so the end is on or after that day)"
+    },
+    "in_window": true
+   }
+  ]
+ },
+ "fork_check": "S2 also fails a fork, or a candidate whose parent or source repository is in the reserved half or seen (heldout5 amendment 2, safeguard 2). Method per candidate in its S2 reason.",
+ "s2_comparison_set": {
+  "cloned": [
+   {
+    "repository": "crytic/not-so-smart-contracts",
+    "commit": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+    "recorded_in": "eval/exposure.json; docs/research-runs/local-real-run-1; eval/dev/brain-h2-nssc-1"
+   },
+   {
+    "repository": "smartbugs/smartbugs-curated",
+    "commit": "230e649123477eff332742a59a1c7cc6dc286cab",
+    "recorded_in": "eval/exposure.json"
+   }
+  ],
+  "this_repository": "every tracked .sol file outside the sealed folders",
+  "not_compared": [
+   {
+    "repository": "SunWeb3Sec/DeFiVulnLabs",
+    "why": "reserved hash half: never cloned by the development side (its extract eval/hunting/controlled-reentrancy/EtherStore.sol is compared as a file of this repository)"
+   },
+   {
+    "repository": "scroll-tech/usx-contracts",
+    "why": "reserved hash half: never cloned by the development side"
+   },
+   {
+    "repository": "cap-labs-dev/cap-contracts",
+    "why": "reserved hash half: never cloned by the development side"
+   },
+   {
+    "repository": "eval/heldout*, eval/benchmark-b corpora",
+    "why": "sealed: never read"
+   }
+  ]
+ },
+ "tools": {
+  "image": "~/.cache/agentsmith-tools/image",
+  "lock_sha256": "bbc15f205809b7d9e74ca3e1a706bf7e94b522287991fcb01bc68f3112852e3c",
+  "pinned_solc": [
+   "0.4.15",
+   "0.4.26",
+   "0.8.28",
+   "0.8.30"
+  ]
+ },
+ "s7_note": "S7 runs the structural analyzer's model builder (no specialist, so no lead exists) and Slither in per-file mode; only pass/fail and the failure text are recorded. Slither's detections were never read or stored.",
+ "candidates": [
+  {
+   "order": 1,
+   "repository": "sherlock-audit/2026-07-tare",
+   "hash_half": "3",
+   "contest_end": {
+    "date": null,
+    "lower_bound": "2026-07-23",
+    "source": "README states no end date; contest month from the name: 2026-07; README last changed 2026-07-23 (the contest README is final no later than the contest's start, so the end is on or after that day)"
+   },
+   "head": "abdf2a8e0ce8503e81c5b17430e00521e81a8a14",
+   "tree": "2ae89a6f6436bc08275d3f4ae627adbf18c6d21c",
+   "sol_files": 123,
+   "sol_manifest_sha256": "f94ca946baeabda1c5d8f0927c7315897cdc9a7aa0dcf96001ec8d513d6f1b6a",
+   "scope": {
+    "source": "README scope section",
+    "declared": 32,
+    "production": 32,
+    "non_production_excluded": {}
+   },
+   "project_root": "tare-io__tare-contracts",
+   "submodules": {
+    "fetched": [
+     "tare-io__tare-contracts/lib/createx-forge = radeksvarz/createx-forge@1d5ed80fabe164421228d7ce0fd5c7f3e3010300",
+     "tare-io__tare-contracts/lib/createx-forge/lib/forge-std = foundry-rs/forge-std@155d547c449afa8715f538d69454b83944117811",
+     "tare-io__tare-contracts/lib/createx-forge/lib/forge-std/lib/ds-test = dapphub/ds-test@e282159d5170298eb2455a6c05280ab5a73a4ef0",
+     "tare-io__tare-contracts/lib/forge-std = foundry-rs/forge-std@0844d7e1fc5e60d77b68e469bff60265f236c398",
+     "tare-io__tare-contracts/lib/openzeppelin-contracts = openzeppelin/openzeppelin-contracts@fcbae5394ae8ad52d8e580a3477db99814b9d565",
+     "tare-io__tare-contracts/lib/openzeppelin-contracts/lib/erc4626-tests = a16z/erc4626-tests@232ff9ba8194e406967f52ecc5cb52ed764209e9",
+     "tare-io__tare-contracts/lib/openzeppelin-contracts/lib/forge-std = foundry-rs/forge-std@3b20d60d14b343ee4f908cb8079495c07f5e8981",
+     "tare-io__tare-contracts/lib/openzeppelin-contracts/lib/halmos-cheatcodes = a16z/halmos-cheatcodes@7328abe100445fc53885c21d0e713b95293cf14c",
+     "tare-io__tare-contracts/lib/safe-smart-account = safe-global/safe-smart-account@21dc82410445637820f600c7399a804ad55841d5",
+     "tare-io__tare-contracts/lib/solmate = transmissions11/solmate@89365b880c4f3c786bdd453d4b8e8fe410344a69",
+     "tare-io__tare-contracts/lib/solmate/lib/ds-test = dapphub/ds-test@e282159d5170298eb2455a6c05280ab5a73a4ef0"
+    ],
+    "not_fetched": []
+   },
+   "remappings": {
+    "declared": [
+     "ds-test/=lib/solmate/lib/ds-test/src/ (remappings.txt)",
+     "forge-std/=lib/forge-std/src/ (remappings.txt)",
+     "solmate/=lib/solmate/src/ (remappings.txt)",
+     "safe-smart-account/=lib/safe-smart-account/contracts/ (remappings.txt)",
+     "createx-forge/=lib/createx-forge/ (remappings.txt)",
+     "src/=contracts/ (remappings.txt)",
+     "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/ (remappings.txt)"
+    ],
+    "automatic": [
+     "createx-forge/=lib/createx-forge/src/",
+     "forge-std/=lib/forge-std/src/",
+     "openzeppelin-contracts/=lib/openzeppelin-contracts/",
+     "safe-smart-account/=lib/safe-smart-account/src/",
+     "solmate/=lib/solmate/src/"
+    ]
+   },
+   "solc_admitted": [],
+   "in_scope_files": 32,
+   "licences": "licences: BUSL-1.1 (14 sources), GPL-2.0 (14 sources), MIT (5 sources); LICENSE file(s): tare-io__tare-contracts/LICENSE",
+   "checks": [
+    {
+     "id": "S1",
+     "pass": true,
+     "reason": "not in exposure.json or used.json; \"sherlock-audit/2026-07-tare\" and \"2026-07-tare\" appear in no file outside the sealed folders"
+    },
+    {
+     "id": "S2",
+     "pass": true,
+     "reason": "not a fork (WebFetch of https://github.com/sherlock-audit/2026-07-tare on 2026-12-03: no \"forked from\" line (shown as a public template repository); the organisation listing gives no fork flag); 123 .sol digests, none equal to any of this repository (186), crytic/not-so-smart-contracts@020dbdb (25), smartbugs/smartbugs-curated@230e649 (143)"
+    },
+    {
+     "id": "S3",
+     "pass": true,
+     "reason": "32 in-scope production .sol file(s) (scope: README scope section), 3287 lines of code"
+    },
+    {
+     "id": "S4",
+     "pass": true,
+     "reason": "every import of the in-scope files resolves (11 submodule(s) fetched read-only; 7 declared and 5 automatic remappings); 65 files in the import closure"
+    },
+    {
+     "id": "S5",
+     "pass": false,
+     "reason": "32 of 32 in-scope file(s) admit no pinned solc (0.4.15, 0.4.26, 0.8.28, 0.8.30), lesson L10: tare-io__tare-contracts/contracts/Loans.sol: no_pinned_solc (0.8.33); tare-io__tare-contracts/contracts/LoansExchange.sol: no_pinned_solc (0.8.33); tare-io__tare-contracts/contracts/LoansLedger.sol: no_pinned_solc (0.8.33); tare-io__tare-contracts/contracts/LoansNFT.sol: no_pinned_solc (0.8.33); tare-io__tare-contracts/contracts/NavCalculator.sol: no_pinned_solc (0.8.33)"
+    },
+    {
+     "id": "S6",
+     "pass": true,
+     "reason": "licences: BUSL-1.1 (14 sources), GPL-2.0 (14 sources), MIT (5 sources); LICENSE file(s): tare-io__tare-contracts/LICENSE"
+    },
+    {
+     "id": "S7",
+     "pass": false,
+     "reason": "not run: an earlier check failed (S7 runs tools only on a candidate that passed S1 to S6)"
+    }
+   ],
+   "selected": false
+  }
+ ],
+ "selected": null,
+ "stop": "Selection only. No Brain rule, hypothesis rule, experiment or measurement was run on any candidate."
+}
