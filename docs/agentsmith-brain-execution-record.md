@@ -25,8 +25,11 @@ BUILT / CONNECTED / VERIFIED (tests) / MERGED / DEPLOYED / OPERATIONAL (seen wor
 
 ## Owner gates open
 
+0. This session is served by Fable 5.2 although the mandate names Opus 5.5: only the owner can switch the session's model.
 1. Apply the b1 draft (full verdicts, experience records) and the b2 draft (decision ledger) as numbered production migrations.
 2. An isolated reproduction runner (new infrastructure) and its tools image.
+2a. Held-out evaluation decisions O1 to O8 (`eval/heldout5/PREREGISTRATION-PROPOSED.md`): without them no engine reliability figure can exist.
+2b. A reproduction oracle for access-control that needs no ABI-readable role (oracle proposal OD-1): the measured limit of template reproduction on old contracts.
 3. Cap rerun: the daily cap frees about 04:27 UTC on 2026-12-04; the autopilot refuses the already-analysed commit, so a rerun needs
    a new Cap commit or a one-off targeted approval.
 
@@ -38,6 +41,13 @@ BUILT / CONNECTED / VERIFIED (tests) / MERGED / DEPLOYED / OPERATIONAL (seen wor
 3. Knowledge Library source audit; Sentinel only after its I4 to I7 prerequisites.
 
 ## Log
+
+- 2026-12-03: first Brain-directed engine improvement attempt, from the baseline's weakest link. Candidate template T-AC-ROLE@2
+  (parameterised anchors; new files only, the three preregistered files untouched; measurement only) passed twin qualification on
+  real forge, then was compared once under rules and a prediction committed first. **The prediction failed: 0 of 4 abstentions
+  became measurements.** Cause: the frozen author names only the first failing condition; behind "takes parameters" sat "no role
+  getter" (including documented bug K5). The binding limit is the oracle's need for an ABI-readable role, which is an owner decision
+  (oracle proposal OD-1). The candidate is kept, not promoted and not iterated on that repository. `eval/dev/template-candidate-ac-role-2`.
 
 - 2026-12-03: PR #65 merged (`a3bcdaf`), full verify PASS (6 checks), image `sha256:72736e4e…c7aee7` smoke 41/41, deployed to the API and
   autopilot machines, verified live. Engine profiles, router 1 and cross-engine comparison are DEPLOYED; with real data they are
