@@ -10,14 +10,15 @@ const withPriv = (p: string) => Object.entries(manifest.tables).filter(([, v]) =
 describe("runtime grants manifest (reviewable pins)", () => {
   it("lets the runtime UPDATE only the mutable tables (queue/budget state, and the two discovery projections), plus row-lock-only hypotheses", () => {
     // 0011 bounty collection: state columns of its own tables (no DELETE anywhere; bounty_program_changes stays append-only).
-    expect(withPriv("UPDATE")).toEqual(["ai_budget_reservations", "bounty_collection_runs", "bounty_duplicate_candidates", "bounty_imports", "bounty_observations", "bounty_opportunities", "bounty_programs",
+    // 0036: the owner's autopilot switch (a singleton; every change is logged by trigger).
+    expect(withPriv("UPDATE")).toEqual(["ai_budget_reservations", "autopilot_control", "bounty_collection_runs", "bounty_duplicate_candidates", "bounty_imports", "bounty_observations", "bounty_opportunities", "bounty_programs",
       "bounty_repository_mappings", "bounty_scores", "bounty_source_checks", "bounty_sources", "discovery_sources", "hypotheses", "repo_snapshots", "repository_monitors", "workflow_runs", "workflow_steps"]);
     expect(withPriv("DELETE").filter((t) => t.startsWith("bounty_"))).toEqual([]);
   });
   it("lets the runtime INSERT only the tables the application writes", () => {
     expect(withPriv("INSERT")).toEqual([
-      "ai_budget_reservations", "audit_events", "bounty_collection_runs", "bounty_duplicate_candidates", "bounty_imports", "bounty_observations", "bounty_opportunities", "bounty_program_changes", "bounty_programs", "bounty_repository_mappings", "bounty_research_links", "bounty_scores", "bounty_source_checks", "council_messages", "council_participant_tokens", "council_settings", "council_thread_events", "council_threads", "council_token_revocations", "discovery_observations", "discovery_sources", "evaluation_evidence", "evaluation_provenance", "evidence_spans", "hypotheses", "hypothesis_evaluation_keys", "hypothesis_evaluations", "hypothesis_events",
-      "hypothesis_evidence", "hypothesis_reviews", "model_usage_events", "opportunity_events", "repo_snapshot_files", "repo_snapshots", "repository_monitor_checks", "repository_monitors", "research_approval_signatures", "research_blobs", "research_run_approvals", "research_target_decisions", "research_target_proposals", "source_snapshots",
+      "ai_budget_reservations", "audit_events", "autopilot_control_changes", "bounty_collection_runs", "bounty_duplicate_candidates", "bounty_imports", "bounty_observations", "bounty_opportunities", "bounty_program_changes", "bounty_programs", "bounty_repository_mappings", "bounty_research_links", "bounty_scores", "bounty_source_checks", "council_messages", "council_participant_tokens", "council_settings", "council_thread_events", "council_threads", "council_token_revocations", "discovery_observations", "discovery_sources", "evaluation_evidence", "evaluation_provenance", "evidence_spans", "hypotheses", "hypothesis_evaluation_keys", "hypothesis_evaluations", "hypothesis_events",
+      "hypothesis_evidence", "hypothesis_reviews", "model_usage_events", "opportunity_events", "repo_snapshot_files", "repo_snapshots", "repository_monitor_checks", "repository_monitors", "research_approval_signatures", "research_blobs", "research_policy_verdicts", "research_run_approvals", "research_target_decisions", "research_target_proposals", "source_snapshots",
       "workflow_runs", "workflow_steps",
     ]);
   });

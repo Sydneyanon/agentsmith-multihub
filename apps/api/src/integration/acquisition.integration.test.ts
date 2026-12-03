@@ -322,6 +322,8 @@ describe.skipIf(skipIntegration)("repository acquisition over real Postgres", ()
       // option D (D1-D7) and R3a, proposed for the release with the worker API; neither creates an acquisition table
       "0015_worker_api.sql", "0016_research_independence.sql", "0017_bounty_project_announced.sql",
       // the human-approval gate (0034) and its owner signatures (0035): approval records, no acquisition table
-      "0034_research_approvals.sql", "0035_research_approval_signatures.sql", "0049_council.sql"]);
+      "0034_research_approvals.sql", "0035_research_approval_signatures.sql",
+      // policy approvals for the autopilot (0036): records and a switch, no acquisition table
+      "0036_research_policy_approvals.sql", "0049_council.sql"]);
   });
 });
