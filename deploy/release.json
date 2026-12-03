@@ -1,65 +1,65 @@
 {
- "schema": "agentsmith-release/1",
- "note": "The ONE release baseline. Every production machine must run `candidate.image` once approved; scripts/release-check.ts compares production with this file and exits non-zero on any drift. Update this file in the same commit as a new release candidate; set `approved` only when the owner approves it.",
- "candidate": {
-  "commit": "642f36d7ef34f9776d297188d70f5e3cfa5321d7",
-  "image": "registry.fly.io/agentsmith-hub@sha256:b694677b142ecbadb42028d038cd908d9a91a8a454d3db3469213db230f6d0ee",
-  "smoke": "41/41",
-  "built_on": "2026-12-03",
-  "analyzer": "structural-solidity/2 (specialists 1 + storage-reference writes, execution validators 1)",
-  "migrations": [
-   "0001",
-   "0002",
-   "0003",
-   "0004",
-   "0005",
-   "0006",
-   "0007",
-   "0011",
-   "0012",
-   "0013",
-   "0014",
-   "0015",
-   "0016",
-   "0017",
-   "0034",
-   "0036",
-   "0049"
+  "schema": "agentsmith-release/1",
+  "note": "The ONE release baseline. Every production machine must run `candidate.image` once approved; scripts/release-check.ts compares production with this file and exits non-zero on any drift. Update this file in the same commit as a new release candidate; set `approved` only when the owner approves it.",
+  "candidate": {
+    "commit": "642f36d7ef34f9776d297188d70f5e3cfa5321d7",
+    "image": "registry.fly.io/agentsmith-hub@sha256:b694677b142ecbadb42028d038cd908d9a91a8a454d3db3469213db230f6d0ee",
+    "smoke": "41/41",
+    "built_on": "2026-12-03",
+    "analyzer": "structural-solidity/2 (specialists 1 + storage-reference writes, execution validators 1)",
+    "migrations": [
+      "0001",
+      "0002",
+      "0003",
+      "0004",
+      "0005",
+      "0006",
+      "0007",
+      "0011",
+      "0012",
+      "0013",
+      "0014",
+      "0015",
+      "0016",
+      "0017",
+      "0034",
+      "0036",
+      "0049"
+    ]
+  },
+  "approved": {
+    "commit": "642f36d7ef34f9776d297188d70f5e3cfa5321d7",
+    "image": "registry.fly.io/agentsmith-hub@sha256:b694677b142ecbadb42028d038cd908d9a91a8a454d3db3469213db230f6d0ee",
+    "approved_on": "2026-12-03",
+    "scope": "Owner verdict on a lead (owner: 'Complete and verify verdict deployment', 2026-12-03, PR #61): POST /v1/brain/leads/:id/adjudication and /withdrawal and the verdict form on the lead trace. No migration, no new database permission. Deployed to the API 2870320f99dd68 and the autopilot 48ed1eeb944028 (machine update --image; autopilot left stopped, its schedule unchanged). Verified live: both machines on the image, /health/live 200, view-brain.js identical to the smoke-tested build, the verdict route answers 401 without the operator token. Collector and bounty-enrich keep their images. Earlier scope: Brain tab (owner-requested 2026-12-03, PR #59): read-only GET /v1/brain and /v1/brain/leads/:id and the hub view; no migration, no write route, no engine or policy change. Earlier the same day: Noise filters (owner-approved 2026-12-03, PR #57): leads only in production code (tests, mocks, scripts and archives stay context) and autopilot policy agentsmith-autopilot/2 with deployable_contract_source (a repository with no production contract source is refused before any approval or run slot). Deployed to the API 2870320f99dd68 and the autopilot 48ed1eeb944028 (machine update --image; command, schedule and env unchanged; no migration or secret change). Verified: both machines on the image; the hub serves the new rule text; the autopilot pass after the update ended cap_reached (5/5), exit 0, nothing started. Cap rerun pending the daily cap (no bypass). Collector and bounty-enrich keep their images. Earlier scope: Cap stall fix (PR #55, 2026-12-03): call edges indexed by caller (analyze_structure on Cap 102 s -> 7.6 s, outputs unchanged) and the autopilot resumes its own unfinished runs. Deployed to the API 2870320f99dd68 and the autopilot 48ed1eeb944028 (machine update --image; command, schedule and env unchanged; no migration or secret change). Verified: the pass started 06:00 UTC resumed Cap run 95ecd807 to succeeded, then ran Flying Tulip and 3 x 1inch to succeeded; cap 5/5 reached; exit 0. Collector and bounty-enrich keep their images. Earlier scope: Mission Control radar in the style of design variation D (owner: 'Yes put it live', 2026-12-03). PR #53. API only: 2870320f99dd68 updated with machine update --image; no secret, config or migration change (same migration set as c535e38). Live check: /hub/assets/view-mission.js serves the new radar (beam-g, mcGlow). Autopilot, collector and bounty-enrich machines keep their images; autopilot switch still off (owner's). Earlier scope: Autopilot release (owner: 'Yes, build it (Recommended)', 2026-12-03: bounties ranked by bug likelihood, automated policy check instead of approval, hourly autopilot machine, 0034 applied in production, cap 5/day, submissions stay human). PR #49. Image ships 0001-0007, 0011-0017, 0034, 0036, 0049 (0008 and 0035 excluded). API deployed on 2870320f99dd68 (machine update --image only; no secret or config change). Migrations 0034 and 0036 applied 2026-12-03 03:26 UTC by a one-off machine on this image (output exactly 'Applied 0034_research_approvals.sql', 'Applied 0036_research_policy_approvals.sql'; exit 0). Autopilot machine 48ed1eeb944028 created (hourly); first run 03:27 UTC read the switch (off, cap 5) and exited 0. The switch is the owner's: turned on from the hub. Collector 8ed972ea15d178 stays on f578e93 and bounty-enrich 8d9269be207118 on b03b552. Not approved: 0035, worker endpoint, research worker, bounty-bridge, bounty-monitor."
+  },
+  "previous": {
+    "api": {
+      "commit": "30aa17fc1ea06d7dec49865bd1a8d16de459ac78",
+      "image": "registry.fly.io/agentsmith-hub@sha256:594715df98a4beae2ad33b85de4703f1a4ecbfb3fbb3e58ab532bb477ecb3410",
+      "note": "Brain tab (PR #59), replaced 2026-12-03 by 642f36d"
+    },
+    "collector": {
+      "commit": "f578e93ff9e6ca8d2fcaa98552f74c8ec0a93775",
+      "image": "registry.fly.io/agentsmith-hub@sha256:49a030c1205e9943abdd24d8838391763a151720be195df75a4553c263f44918"
+    }
+  },
+  "critical_fixes": [
+    {
+      "commit": "6f1fbc6",
+      "what": "enrichment honours eligibility; GitHub refusals recorded as deferred, never as verified"
+    },
+    {
+      "commit": "939e17c",
+      "what": "one uncitable finding no longer aborts a repository's analysis"
+    },
+    {
+      "commit": "5d6ccd1",
+      "what": "analyzer citation root cause (cross-file call-chain frames); dossiers state coverage"
+    },
+    {
+      "commit": "63a7e94",
+      "what": "GitHub token: single reader, malformed values never sent, auth failures explicit, redaction"
+    }
   ]
- },
- "approved": {
-  "commit": "642f36d7ef34f9776d297188d70f5e3cfa5321d7",
-  "image": "registry.fly.io/agentsmith-hub@sha256:b694677b142ecbadb42028d038cd908d9a91a8a454d3db3469213db230f6d0ee",
-  "approved_on": "2026-12-03",
-  "scope": "Owner verdict on a lead (owner: 'Complete and verify verdict deployment', 2026-12-03, PR #61): POST /v1/brain/leads/:id/adjudication and /withdrawal and the verdict form on the lead trace. No migration, no new database permission. Deployed to the API 2870320f99dd68 and the autopilot 48ed1eeb944028 (machine update --image; autopilot left stopped, its schedule unchanged). Verified live: both machines on the image, /health/live 200, view-brain.js identical to the smoke-tested build, the verdict route answers 401 without the operator token. Collector and bounty-enrich keep their images. Earlier scope: Brain tab (owner-requested 2026-12-03, PR #59): read-only GET /v1/brain and /v1/brain/leads/:id and the hub view; no migration, no write route, no engine or policy change. Earlier the same day: Noise filters (owner-approved 2026-12-03, PR #57): leads only in production code (tests, mocks, scripts and archives stay context) and autopilot policy agentsmith-autopilot/2 with deployable_contract_source (a repository with no production contract source is refused before any approval or run slot). Deployed to the API 2870320f99dd68 and the autopilot 48ed1eeb944028 (machine update --image; command, schedule and env unchanged; no migration or secret change). Verified: both machines on the image; the hub serves the new rule text; the autopilot pass after the update ended cap_reached (5/5), exit 0, nothing started. Cap rerun pending the daily cap (no bypass). Collector and bounty-enrich keep their images. Earlier scope: Cap stall fix (PR #55, 2026-12-03): call edges indexed by caller (analyze_structure on Cap 102 s -> 7.6 s, outputs unchanged) and the autopilot resumes its own unfinished runs. Deployed to the API 2870320f99dd68 and the autopilot 48ed1eeb944028 (machine update --image; command, schedule and env unchanged; no migration or secret change). Verified: the pass started 06:00 UTC resumed Cap run 95ecd807 to succeeded, then ran Flying Tulip and 3 x 1inch to succeeded; cap 5/5 reached; exit 0. Collector and bounty-enrich keep their images. Earlier scope: Mission Control radar in the style of design variation D (owner: 'Yes put it live', 2026-12-03). PR #53. API only: 2870320f99dd68 updated with machine update --image; no secret, config or migration change (same migration set as c535e38). Live check: /hub/assets/view-mission.js serves the new radar (beam-g, mcGlow). Autopilot, collector and bounty-enrich machines keep their images; autopilot switch still off (owner's). Earlier scope: Autopilot release (owner: 'Yes, build it (Recommended)', 2026-12-03: bounties ranked by bug likelihood, automated policy check instead of approval, hourly autopilot machine, 0034 applied in production, cap 5/day, submissions stay human). PR #49. Image ships 0001-0007, 0011-0017, 0034, 0036, 0049 (0008 and 0035 excluded). API deployed on 2870320f99dd68 (machine update --image only; no secret or config change). Migrations 0034 and 0036 applied 2026-12-03 03:26 UTC by a one-off machine on this image (output exactly 'Applied 0034_research_approvals.sql', 'Applied 0036_research_policy_approvals.sql'; exit 0). Autopilot machine 48ed1eeb944028 created (hourly); first run 03:27 UTC read the switch (off, cap 5) and exited 0. The switch is the owner's: turned on from the hub. Collector 8ed972ea15d178 stays on f578e93 and bounty-enrich 8d9269be207118 on b03b552. Not approved: 0035, worker endpoint, research worker, bounty-bridge, bounty-monitor."
- },
- "previous": {
-  "api": {
-   "commit": "30aa17fc1ea06d7dec49865bd1a8d16de459ac78",
-   "image": "registry.fly.io/agentsmith-hub@sha256:594715df98a4beae2ad33b85de4703f1a4ecbfb3fbb3e58ab532bb477ecb3410",
-   "note": "Brain tab (PR #59), replaced 2026-12-03 by 642f36d"
-  },
-  "collector": {
-   "commit": "f578e93ff9e6ca8d2fcaa98552f74c8ec0a93775",
-   "image": "registry.fly.io/agentsmith-hub@sha256:49a030c1205e9943abdd24d8838391763a151720be195df75a4553c263f44918"
-  }
- },
- "critical_fixes": [
-  {
-   "commit": "6f1fbc6",
-   "what": "enrichment honours eligibility; GitHub refusals recorded as deferred, never as verified"
-  },
-  {
-   "commit": "939e17c",
-   "what": "one uncitable finding no longer aborts a repository's analysis"
-  },
-  {
-   "commit": "5d6ccd1",
-   "what": "analyzer citation root cause (cross-file call-chain frames); dossiers state coverage"
-  },
-  {
-   "commit": "63a7e94",
-   "what": "GitHub token: single reader, malformed values never sent, auth failures explicit, redaction"
-  }
- ]
 }
