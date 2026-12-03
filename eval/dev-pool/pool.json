@@ -2,7 +2,7 @@
  "schema": "agentsmith-dev-pool/1",
  "rules": "eval/dev-pool/POOL.md",
  "selection_code": {
-  "version": "dev-pool-selection/2",
+  "version": "dev-pool-selection/3",
   "checks": "apps/api/src/brain/forge/selection.ts",
   "driver": "scripts/dev-pool-select.ts"
  },
@@ -266,6 +266,13 @@
    "solc_admitted": [
     "0.8.33"
    ],
+   "compiler_settings": {
+    "source": "tare-io__tare-contracts/foundry.toml [profile.default]",
+    "via_ir": true,
+    "optimizer_enabled": true,
+    "optimizer_runs": 20,
+    "evm_version": "cancun"
+   },
    "in_scope_files": 32,
    "licences": "licences: BUSL-1.1 (14 sources), GPL-2.0 (14 sources), MIT (5 sources); LICENSE file(s): tare-io__tare-contracts/LICENSE",
    "checks": [
@@ -301,13 +308,13 @@
     },
     {
      "id": "S7",
-     "pass": false,
-     "reason": "Slither: 5 of 32 in-scope file(s) did not compile: contracts/Loans.sol: compile_failed (solc 0.8.33) Error: Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n   --> contracts/Loans; contracts/SmartAccountFactory.sol: compile_failed (solc 0.8.33) Error: Source \"lib/safe-smart-account/src/proxies/SafeProxy.sol\" not found: File not found. Searched the following locations: \"\".\n --> contracts/SmartAccountFactory.sol:7:1:\n  |\n7 | import {SafeProxy}; contracts/TrustedCalls.sol: compile_failed (solc 0.8.33) Error: Source \"lib/safe-smart-account/src/common/Enum.sol\" not found: File not found. Searched the following locations: \"\".\n --> contracts/TrustedCalls.sol:4:1:\n  |\n4 | import {Enum} from \"safe-smart-"
+     "pass": true,
+     "reason": "structural analyzer: model built: 69 contracts, 652 functions; Slither: Slither 0.11.3 compiled all 32 in-scope files (solc 0.8.33, verified image 8a11093329f6)"
     }
    ],
-   "selected": false
+   "selected": true
   }
  ],
- "selected": null,
+ "selected": "sherlock-audit/2026-07-tare",
  "stop": "Selection only. No Brain rule, hypothesis rule, experiment or measurement was run on any candidate."
 }
