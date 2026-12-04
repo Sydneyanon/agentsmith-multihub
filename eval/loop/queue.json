@@ -1,0 +1,226 @@
+{
+ "schema": "agentsmith-loop-queue/1",
+ "updated_at": "2026-12-04T20:30:00Z",
+ "note": "Persistent work queue for the autonomous loop. Sessions take the highest-priority ready task whose dependencies are done (lower number = higher priority).",
+ "tasks": [
+  {
+   "id": "Q-001",
+   "priority": 1,
+   "title": "Bring the Loop branch up to date with main",
+   "reason": "main now has 0051 (autopilot cap) and the Sherlock collector; merging conflicts with this branch's 0050 research mode in autopilot.ts, approvals/store.ts and runtime-grants.json. Every later task builds on this branch.",
+   "evidence": [
+    "git merge origin/main conflicts (2026-12-04)"
+   ],
+   "assignee": "session",
+   "status": "ready",
+   "completion": "Branch merges origin/main; typecheck, unit and the autopilot/approvals integration suites pass on a disposable database; no frozen file changed.",
+   "depends_on": [],
+   "next_action": "start",
+   "history": [
+    {
+     "at": "2026-12-04T20:30:00Z",
+     "status": "ready",
+     "note": "queued from the owner's mission brief"
+    }
+   ]
+  },
+  {
+   "id": "Q-002",
+   "priority": 2,
+   "title": "Part B: audit the implementation against the understanding audit",
+   "reason": "Mission section 2. Part A (independent, eval/loop/audit-part-a.md) says Sentinel has no code on main, knowledge_items has no writer, the Loop evidence lives only on unmerged branches, and 'five engines' is inconsistent (5 vs 7 vs 8). Each claim must be checked against code, database, schedules, workers, tests and live state.",
+   "evidence": [
+    "eval/loop/audit-part-a.md"
+   ],
+   "assignee": "session",
+   "status": "ready",
+   "completion": "eval/loop/audit-part-b.md: built-and-working / built-not-running / incomplete / disconnected / manual / blockers / produced-but-unused / doc-vs-behaviour, each with evidence; follow-up tasks queued for every gap.",
+   "depends_on": [
+    "Q-001"
+   ],
+   "next_action": "start",
+   "history": [
+    {
+     "at": "2026-12-04T20:30:00Z",
+     "status": "ready",
+     "note": "queued from the owner's mission brief"
+    }
+   ]
+  },
+  {
+   "id": "Q-003",
+   "priority": 3,
+   "title": "G1: historical benchmark (verify the library inventory, labels, confidence, splits, exposure)",
+   "reason": "Mission section 3. The earlier library audit (1,072 entries, 143 code entries) exists; labels are not all independently confirmed. Re-verify, classify label confidence and confirmation, compiler compatibility, reproduction availability, lineage; define development / locked validation / independent splits by contract identity and lineage; record exposure.",
+   "evidence": [
+    "docs/research-runs/",
+    "eval/loop/AUDIT.md"
+   ],
+   "assignee": "session",
+   "status": "ready",
+   "completion": "Benchmark manifest with hashes and per-entry fields; split file committed before any tuning on it; exposure log; difficult examples retained.",
+   "depends_on": [
+    "Q-002"
+   ],
+   "next_action": "start",
+   "history": [
+    {
+     "at": "2026-12-04T20:30:00Z",
+     "status": "ready",
+     "note": "queued from the owner's mission brief"
+    }
+   ]
+  },
+  {
+   "id": "Q-004",
+   "priority": 4,
+   "title": "G2: frozen per-engine baselines (Structural, Slither, Weirdness, APEX, Foundry)",
+   "reason": "Mission section 4: detections, misses, FP/FN, precision/recall, fixed-version rejection, reproducibility, class coverage, failures, abstentions, cost \u2014 per engine, within its intended role.",
+   "evidence": [],
+   "assignee": "session",
+   "status": "ready",
+   "completion": "Five capability/weakness reports and a frozen baseline (code versions, configs, dataset version, results, hashes).",
+   "depends_on": [
+    "Q-003"
+   ],
+   "next_action": "start",
+   "history": [
+    {
+     "at": "2026-12-04T20:30:00Z",
+     "status": "ready",
+     "note": "queued from the owner's mission brief"
+    }
+   ]
+  },
+  {
+   "id": "Q-005",
+   "priority": 5,
+   "title": "G4: Brain coordination baseline vs each engine, all engines unselected, and fixed rules",
+   "reason": "Mission section 5. Do not assume combining engines helps.",
+   "evidence": [],
+   "assignee": "session",
+   "status": "ready",
+   "completion": "Preregistered comparison graded on the development split; Brain scorecard.",
+   "depends_on": [
+    "Q-004"
+   ],
+   "next_action": "start",
+   "history": [
+    {
+     "at": "2026-12-04T20:30:00Z",
+     "status": "ready",
+     "note": "queued from the owner's mission brief"
+    }
+   ]
+  },
+  {
+   "id": "Q-006",
+   "priority": 6,
+   "title": "Make the loop advance itself: queue runner, automatic Sentinel step, no owner gate for research",
+   "reason": "Mission sections 10-12. The Loop tab shows 'Waiting for the owner' at Apply; ordinary research must not wait. Promotion still needs the owner. Restart-safe, no duplicate concurrent work, honest idle state.",
+   "evidence": [
+    "eval/loop/ledger.json apply-await-owner-2"
+   ],
+   "assignee": "session",
+   "status": "ready",
+   "completion": "Runner + tests on a disposable database: unattended cycle, failed experiment -> new task, lessons retrieved, Sentinel automatic, restart resume, concurrency, blocker reporting, production gates intact, idle shown as idle.",
+   "depends_on": [
+    "Q-001"
+   ],
+   "next_action": "start",
+   "history": [
+    {
+     "at": "2026-12-04T20:30:00Z",
+     "status": "ready",
+     "note": "queued from the owner's mission brief"
+    }
+   ]
+  },
+  {
+   "id": "Q-007",
+   "priority": 7,
+   "title": "Per-contract investigation state",
+   "reason": "Mission section 7.",
+   "evidence": [],
+   "assignee": "session",
+   "status": "ready",
+   "completion": "Every benchmark contract has a state and history; re-audit eligibility rules tested.",
+   "depends_on": [
+    "Q-003"
+   ],
+   "next_action": "start",
+   "history": [
+    {
+     "at": "2026-12-04T20:30:00Z",
+     "status": "ready",
+     "note": "queued from the owner's mission brief"
+    }
+   ]
+  },
+  {
+   "id": "Q-008",
+   "priority": 8,
+   "title": "Plain-English Loop dashboard",
+   "reason": "Mission section 14: what Brain is doing, why, what failed, what it learned, whether detection improved, what's next, whether the owner is needed. Research activity separate from proven improvements.",
+   "evidence": [],
+   "assignee": "session",
+   "status": "ready",
+   "completion": "Loop tab rewritten from the queue and ledger; tests; screenshots. Deploy only on the owner's word.",
+   "depends_on": [
+    "Q-006"
+   ],
+   "next_action": "start",
+   "history": [
+    {
+     "at": "2026-12-04T20:30:00Z",
+     "status": "ready",
+     "note": "queued from the owner's mission brief"
+    }
+   ]
+  },
+  {
+   "id": "Q-009",
+   "priority": 9,
+   "title": "Propose G1-G8 thresholds from the verified benchmark",
+   "reason": "Mission section 13: measurable, justified, not invented to declare success.",
+   "evidence": [],
+   "assignee": "session",
+   "status": "ready",
+   "completion": "Threshold proposal with reasons, registered before G7/G8 grading.",
+   "depends_on": [
+    "Q-004"
+   ],
+   "next_action": "start",
+   "history": [
+    {
+     "at": "2026-12-04T20:30:00Z",
+     "status": "ready",
+     "note": "queued from the owner's mission brief"
+    }
+   ]
+  },
+  {
+   "id": "Q-010",
+   "priority": 10,
+   "title": "W7: unchecked-call misses discarded ERC-20 returns (LX-0006 failed its recall bar)",
+   "reason": "A retry needs new evidence (validator rule 12). Diagnose the 31 missed positives first.",
+   "evidence": [
+    "eval/loop/experiments/LX-0006-token-return-c1/result.md"
+   ],
+   "assignee": "session",
+   "status": "ready",
+   "completion": "Diagnosis of the misses; a new preregistered candidate only if the diagnosis gives new evidence.",
+   "depends_on": [
+    "Q-004"
+   ],
+   "next_action": "start",
+   "history": [
+    {
+     "at": "2026-12-04T20:30:00Z",
+     "status": "ready",
+     "note": "queued from the owner's mission brief"
+    }
+   ]
+  }
+ ]
+}
