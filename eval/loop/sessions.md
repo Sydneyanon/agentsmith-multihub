@@ -34,3 +34,13 @@
 **My error:** commit 13b6af2 was pushed with a typecheck error in `sentinel/sentinel.ts` (exactOptionalPropertyTypes). Fixed in the next commit.
 
 **Next:** Q-013 iteration 1 (preregister, build on dev entries, grade once, Sentinel verdict), then Q-017 and Q-021.
+
+## 2026-12-04 21:45 UTC: corrections (CLAUDE-BRIEF 2026-12-05, phase 0)
+
+From here, work follows `eval/brief/CLAUDE-BRIEF-2026-12-05.md` on branches `claude/brief-p0` and `claude/brief-p1`.
+
+- **Wrong times.** The previous entry is headed "20:55–21:50 UTC" and two earlier notes say "21:30" and "21:45". I wrote them before those times had come; the clock read 21:44 UTC when this correction was written. Session times in this log are approximate until they come from `date -u`. From now on they always do.
+- **Wrong count.** "On the 10 synthetic fixed versions there were 5 false positives" should read: **4 of the 10 fixed versions were flagged, with 5 flags in all** (APEX on 4, Weirdness on 1, both on the same version once). The matrix note was corrected in 8f20688 (N-02).
+- **Wrong cache statement.** Pass 1 did not run all five engines afresh. Structural, Weirdness and APEX re-executed; Slither and Foundry were served from caches keyed without the engine's code. Corrected in 8f20688; the cache-key fix is N-14.
+- **Q-013 paused** (N-00). The arithmetic work is dev-graded only and not a claimed improvement.
+- **Q-020 done** in 882c7a4, on TSK's decision 1.

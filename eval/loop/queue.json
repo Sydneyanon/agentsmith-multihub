@@ -1,7 +1,7 @@
 {
   "schema": "agentsmith-loop-queue/1",
-  "updated_at": "2026-12-04T21:25:00Z",
-  "note": "Persistent work queue for the autonomous loop. Sessions take the highest-priority ready task whose dependencies are done (lower number = higher priority).",
+  "updated_at": "2026-12-04T21:45:00Z",
+  "note": "Persistent work queue for the autonomous loop. Sessions take the highest-priority ready task whose dependencies are done (lower number = higher priority). | From 2026-12-05 the order of work follows eval/brief/CLAUDE-BRIEF-2026-12-05.md (phases 0 and 1 first; items N-00..N-04, Q-020, then Q-017, N-10..N-14, Q-021, Q-011, Q-004). Branches claude/brief-p<phase>.",
   "tasks": [
     {
       "id": "Q-001",
@@ -397,7 +397,7 @@
       "id": "Q-004",
       "priority": 12,
       "title": "G2: freeze per-engine baselines and capability reports from the calibration matrix",
-      "reason": "Mission section 4: detections, misses, FP/FN, precision/recall, fixed-version rejection, reproducibility, class coverage, failures, abstentions, cost \u2014 per engine, within its intended role.",
+      "reason": "Mission section 4: detections, misses, FP/FN, precision/recall, fixed-version rejection, reproducibility, class coverage, failures, abstentions, cost — per engine, within its intended role.",
       "evidence": [],
       "assignee": "session",
       "status": "ready",
@@ -558,15 +558,19 @@
       "evidence": [
         "commit 17cc739 message"
       ],
-      "assignee": "owner",
-      "status": "blocked",
+      "assignee": "claude",
+      "status": "done",
       "depends_on": [],
-      "completion": "Owner answers: allow a narrow exemption naming only that frozen file and its entry-id split, or another resolution",
-      "next_action": "Ask the owner; nothing waits on it",
+      "completion": "TSK decision 1 (CLAUDE-BRIEF 2026-12-05): exemption for exactly scripts/brain-cycle/experiments.ts by path and full sha256; implemented in 882c7a4, evidence eval/brief/Q-020/",
+      "next_action": "none",
       "history": [
         {
           "at": "2026-12-04T20:55:00Z",
           "event": "created"
+        },
+        {
+          "at": "2026-12-04T21:45:00Z",
+          "event": "done: 882c7a4 (TSK decision 1)"
         }
       ]
     }
