@@ -1,0 +1,28 @@
+$ git rev-parse HEAD
+50c9158fba626c4eb43994dde7441cdb616c5a82
+$ ls -A <cache> | wc -l   (before)
+815
+$ npx tsx scripts/calibration/run.ts --out <out-warm> --cache <cache>
+2026-12-04T22:41:45Z
+[calibration] cache <scratch>/calib-cache-0002 (opened); tools image verified
+[calibration] engine code: structural 8fe2cdd0f188 (63 files); slither 8fe2cdd0f188 (63 files); weirdness 3eb28b509085 (25 files); apex 6af2d4f77b5e (19 files); foundry 3211fda8feda (69 files)
+[calibration] 10 entries; cache 50 hits, 0 misses; 1s
+[calibration] 20 entries; cache 100 hits, 0 misses; 1s
+[calibration] 30 entries; cache 150 hits, 0 misses; 1s
+[calibration] 40 entries; cache 200 hits, 0 misses; 1s
+[calibration] 50 entries; cache 250 hits, 0 misses; 1s
+[calibration] 60 entries; cache 300 hits, 0 misses; 1s
+[calibration] 70 entries; cache 350 hits, 0 misses; 1s
+[calibration] 80 entries; cache 400 hits, 0 misses; 1s
+[calibration] 90 entries; cache 450 hits, 0 misses; 1s
+[calibration] 100 entries; cache 500 hits, 0 misses; 1s
+[calibration] 110 entries; cache 550 hits, 0 misses; 1s
+[calibration] 120 entries; cache 600 hits, 0 misses; 1s
+[calibration] 130 entries; cache 650 hits, 0 misses; 1s
+[calibration] 140 entries; cache 700 hits, 0 misses; 1s
+[calibration] 150 entries; cache 785 hits, 0 misses; 1s
+[calibration] done: 153 entries with code, 815 cells; cache {"hits":815,"misses":0}; 1s
+exit 0
+2026-12-04T22:41:46Z
+$ ls -A <cache> | wc -l   (after)
+815
