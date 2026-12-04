@@ -775,3 +775,36 @@ a.rv-card:hover, a.rv-card:focus-visible { border-color: var(--accent); }
 .lc-dots { display: inline-flex; gap: 4px; vertical-align: -2px; margin: 0 .4rem; } .lc-dots i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--grey); } .lc-dots i.on { background: var(--green); border-color: var(--green); }
 @media (prefers-reduced-motion: reduce) { .lc-grid td, .lc-mix i { animation: none; } }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ---------------------------------------------------------------- Loop tab: the self-improvement ring (view-loop.ts)
+   Colour is never the only signal: every segment carries a symbol and a word. Motion only where a stage is running (.conn-pulse,
+   rendered only then); idle, the ring is still. Under prefers-reduced-motion nothing moves (the global rule at the top + below). */
+.loop-top { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+@media (max-width: 860px) { .loop-top { grid-template-columns: 1fr; } }
+.loop-figure { margin: 0; } .loop-ring { width: 100%; max-width: 440px; height: auto; display: block; margin: 0 auto; overflow: visible; }
+.ring-core { fill: var(--panel2); stroke: var(--line2); stroke-width: 1.5; }
+.ring-core-text { fill: var(--text); font: 600 14px ui-monospace, monospace; } .ring-core-sub { fill: var(--muted); font: 9px system-ui, sans-serif; }
+.seg-working { --seg: var(--green); } .seg-running { --seg: var(--cyan); } .seg-waiting { --seg: var(--violet); } .seg-degraded { --seg: var(--amber); } .seg-broken { --seg: var(--red); } .seg-unverified { --seg: var(--grey); }
+.seg-arc { fill: none; stroke: var(--seg); stroke-width: 9; stroke-linecap: round; filter: drop-shadow(0 0 4px var(--seg)); }
+.seg-unverified .seg-arc { stroke-dasharray: 3 5; filter: none; } .seg-broken .seg-arc { stroke-dasharray: 10 4; }
+.seg-synapse { stroke: var(--seg); stroke-opacity: .22; stroke-width: 1; }
+.seg-node { fill: var(--bg2); stroke: var(--seg); stroke-width: 2; } .seg-symbol { fill: var(--seg); font: 700 12px system-ui, sans-serif; pointer-events: none; }
+.seg-label { fill: var(--text); font: 11px system-ui, sans-serif; pointer-events: none; }
+.ring-seg { cursor: pointer; outline: none; } .ring-seg:focus-visible .seg-node, .ring-seg.is-selected .seg-node { stroke-width: 4; fill: var(--panel2); }
+.ring-conn .conn-line { fill: none; stroke-width: 3; stroke: var(--green); stroke-opacity: .75; }
+.conn-broken .conn-line { stroke: var(--red); stroke-dasharray: 2 3; } .conn-waiting .conn-line { stroke: var(--violet); stroke-dasharray: 6 4; } .conn-unverified .conn-line { stroke: var(--grey); stroke-dasharray: 2 6; }
+.conn-mark { fill: var(--muted); font: 700 11px system-ui, sans-serif; } .conn-broken .conn-mark { fill: var(--red); font-size: 15px; } .conn-waiting .conn-mark { fill: var(--violet); }
+.conn-feedback .conn-line { stroke-width: 4; }
+.conn-pulse { fill: var(--cyan); filter: drop-shadow(0 0 5px var(--cyan)); }
+.seg-running .seg-node { animation: loop-breathe 1.8s ease-in-out infinite; }
+@keyframes loop-breathe { 50% { stroke-width: 4; } }
+@media (prefers-reduced-motion: reduce) { .conn-pulse { display: none; } .seg-running .seg-node { animation: none; } }
+.loop-bar { position: relative; height: 1.6rem; border: 1px solid var(--line2); border-radius: 8px; background: var(--bg2); overflow: hidden; }
+.loop-bar-fill { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, var(--cyan-dim), var(--cyan)); }
+.loop-bar-text { position: relative; display: block; text-align: center; line-height: 1.6rem; font: 600 .85rem ui-monospace, monospace; color: var(--text); }
+.loop-bar.is-empty { border-style: dashed; } .loop-bar.is-empty .loop-bar-text { color: var(--muted); }
+.loop-comps { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .6rem; } .loop-comp { border: 1px solid var(--line); border-radius: 9px; padding: .55rem .7rem; }
+.loop-pipe { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: .5rem; } .loop-pipe-col { border: 1px solid var(--line); border-radius: 8px; padding: .4rem .55rem; min-height: 4rem; }
+.loop-pipe-col h3 { font-size: .75rem; color: var(--muted); margin: 0 0 .3rem; } .loop-pipe-item { display: block; font: .8rem ui-monospace, monospace; }
+.loop-imp { border: 1px solid var(--line); border-radius: 9px; padding: .55rem .7rem; margin-bottom: .5rem; } .loop-imp summary { cursor: pointer; overflow-wrap: anywhere; }
+.loop-legend li { margin: .2rem 0; } .linklike { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font: inherit; text-decoration: underline; min-height: 32px; }
