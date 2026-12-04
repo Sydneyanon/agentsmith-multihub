@@ -1,0 +1,26 @@
+{
+ "schema": "agentsmith-loop-prereg/1",
+ "registered": "2026-12-04",
+ "files": {
+  "eval/loop/experiments/LX-0002-brain-select-slither/prereg.md": "5ceb8a150bf3021e4d0e4a9b9356a4208765f85583ab402e2e1690cf7355d443",
+  "apps/api/src/brain/loop/selection-learning.ts": "3bde62811e4efed8f66ddd17b2f20859d33d827af064874f73e431d4d3d8fd67",
+  "apps/api/src/brain/loop/selection-learning.test.ts": "b6695d3e9eef708196d82bd53dc54fc7d103a9e007e1520e3821737a0ad8e0cd",
+  "eval/loop/grade-selection.ts": "bc921644edbdfcecadb09d4928285d7a30955e148341241112226921edf9bb96",
+  "eval/loop/run-solidifi-slither.ts": "65c9c92fbd98494762147c9a4240881f9cf113fa6c81e936b074ad2a6c4a7f5f",
+  "docs/research-runs/brain-overnight-2026-12-04/recovered-run/run5-all.json": "3e74f4f835ffa97227dcd4a7a52408c13b8881fe19a080181a775af2c82b8d77",
+  "docs/research-runs/brain-overnight-2026-12-04/recovered-run/flat-index.json": "3129234058e65d7402efc446f8de2818d2327a2382774d55106901b052a525d4"
+ },
+ "id": "LX-0002",
+ "candidate": "brain-select/slither-compile/c1",
+ "baseline": "select Slither for every Solidity file",
+ "material": {
+  "part_a": "run5 unseen half (sha256(entry)[0] >= 8)",
+  "part_b": {
+   "repository": "SolidiFI-benchmark",
+   "commit": "72ab2fc54b3f69f86692bbbd327b42659fb73612",
+   "files": "buggy_contracts/*/buggy_1..50.sol, folders sorted"
+  }
+ },
+ "grader": "npx tsx eval/loop/grade-selection.ts <run5-all.json> <flat-index.json> <slither-outcomes.json>",
+ "promotion": "none automatic; owner decision"
+}
