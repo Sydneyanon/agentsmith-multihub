@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { ProgramIndex } from "../analysis/solidity/index.js";
 import { DEEP_DEFAULTS, exploreDeep, FP_RULE_DEFAULTS } from "./engine/deep-explorer.js";
-import { PROTOTYPE_GENERATOR, type ExploreOptions, type ExploreReport, type StepRecord } from "./engine/state-explorer-prototype.js";
+import { PROTOTYPE_GENERATOR, type ConstructorArgsMode, type DeploymentRecord, type ExploreOptions, type ExploreReport, type StepRecord } from "./engine/state-explorer-prototype.js";
 import type { Coverage } from "./engine/coverage.js";
 import { APEX_SHADOW_LABEL, APEX_SHADOW_VERSION } from "./shadow-target.js";
 
@@ -65,10 +65,12 @@ export type ShadowContract = {
   statements: { total: number; reached: number } | null; entry_points: { total: number; completed: number } | null;
   search: { accepting_depth: number; extension_depth: number | null; budget: number; honest_transitions: number; adversarial_transitions: number; random_transitions: number } | null;
   cost: { requested: number; interpreted: number; wall_ms: number };
+  /** only with the opt-in `constructorArgs: "synthesize"` (absent by default): the engine's deployment record (every constructor argument and its source) */
+  deployment?: DeploymentRecord;
 };
 export type ShadowResult = {
   schema: typeof APEX_SHADOW_SCHEMA; label: typeof APEX_SHADOW_LABEL; version: typeof APEX_SHADOW_VERSION;
-  engine: { generator: string; strategy: "deep"; options: { depth: number; per_search_budget: number; quality: "defaults"; fp_rules: Record<string, boolean>; minimise: true; memo: true }; limits: ShadowLimits };
+  engine: { generator: string; strategy: "deep"; options: { depth: number; per_search_budget: number; quality: "defaults"; fp_rules: Record<string, boolean>; minimise: true; memo: true; constructor_args?: "synthesize" }; limits: ShadowLimits };
   input_files: Array<{ path: string; sha256: string; bytes: number }>;
   in_scope_paths_missing: string[];
   contracts: ShadowContract[];
@@ -122,16 +124,21 @@ export function candidateRule(c: ExploreReport["candidates"][number]): string {
 const sha256 = (s: string) => createHash("sha256").update(s, "utf8").digest("hex");
 
 /** Runs APEX on every deployable contract of the in-scope sources. `sources` must already be ONLY the in-scope files of the sealed snapshot. */
-export function computeApexShadow(input: { sources: ReadonlyArray<{ path: string; text: string }>; inScopePaths: readonly string[]; limits?: Partial<ShadowLimits> }): ShadowResult {
+export function computeApexShadow(input: {
+  sources: ReadonlyArray<{ path: string; text: string }>; inScopePaths: readonly string[]; limits?: Partial<ShadowLimits>;
+  /** CANDIDATE, opt-in, default off (docs/apex-constructor-optin.md): absent or "refuse" gives the unchanged result, byte for byte */
+  constructorArgs?: ConstructorArgsMode;
+}): ShadowResult {
   const started = Date.now();
   const limits: ShadowLimits = { ...DEFAULT_SHADOW_LIMITS, ...(input.limits ?? {}) };
   const inScope = new Set(input.inScopePaths);
   const sources = input.sources.filter((s) => inScope.has(s.path)); // never anything outside the scope, whatever the caller passed
-  const options: ExploreOptions = { strategy: "deep", maxSequences: limits.perSearchBudget };
+  const synth = input.constructorArgs === "synthesize";
+  const options: ExploreOptions = synth ? { strategy: "deep", maxSequences: limits.perSearchBudget, constructorArgs: "synthesize" } : { strategy: "deep", maxSequences: limits.perSearchBudget };
   const ix = new ProgramIndex(sources);
   const out: ShadowResult = {
     schema: APEX_SHADOW_SCHEMA, label: APEX_SHADOW_LABEL, version: APEX_SHADOW_VERSION,
-    engine: { generator: PROTOTYPE_GENERATOR, strategy: "deep", options: { depth: DEEP_DEFAULTS.depth, per_search_budget: limits.perSearchBudget, quality: "defaults", fp_rules: { ...FP_RULE_DEFAULTS }, minimise: true, memo: true }, limits },
+    engine: { generator: PROTOTYPE_GENERATOR, strategy: "deep", options: { depth: DEEP_DEFAULTS.depth, per_search_budget: limits.perSearchBudget, quality: "defaults", fp_rules: { ...FP_RULE_DEFAULTS }, minimise: true, memo: true, ...(synth ? { constructor_args: "synthesize" as const } : {}) }, limits },
     input_files: sources.map((s) => ({ path: s.path, sha256: sha256(s.text), bytes: Buffer.byteLength(s.text, "utf8") })),
     in_scope_paths_missing: input.inScopePaths.filter((p) => !sources.some((s) => s.path === p)),
     contracts: [], not_deployable: [], abstentions: [], abstentions_by_feature: {}, suppressions: { total: 0, by_kind: {}, examples: [] }, withheld: [], candidates: [], invariant_decisions: [],
@@ -166,6 +173,7 @@ export function computeApexShadow(input: { sources: ReadonlyArray<{ path: string
     row.cost.wall_ms = Date.now() - t0;
     if (!result) continue;
     const { report: r, engine } = result;
+    if (r.deployment) row.deployment = r.deployment;
     row.cost = { requested: engine.executions + engine.memoHits, interpreted: engine.executions, wall_ms: row.cost.wall_ms };
     used += row.cost.requested; out.cost.transitions_requested += row.cost.requested; out.cost.transitions_interpreted += row.cost.interpreted;
     if (r.abstained) {

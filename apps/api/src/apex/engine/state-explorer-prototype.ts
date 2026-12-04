@@ -38,8 +38,10 @@ import { CoverageCollector, type Coverage } from "./coverage.js";
 import { exploreDeep } from "./deep-explorer.js";
 import type { FpRules, Reclassified } from "./fp-rules.js";
 import { ABSENT, classifyUnsupported, FidelityInterp, newTxLog, type Approximation, type ApproximationKind, type UnsupportedFeature } from "./fidelity.js";
+import { defaultAccepts, resolveConstructorArgs, type ConstructorArgsMode, type DeploymentRecord } from "./constructor-args.js";
 
 export type { Coverage } from "./coverage.js";
+export type { ConstructorArgRecord, ConstructorArgsMode, DeploymentRecord } from "./constructor-args.js";
 export const PROTOTYPE_GENERATOR = "apex-state-explorer@0-prototype";
 export const ETHER = 10n ** 18n;
 /** `attacker` is the interpreter's only actor whose ether receipts are counted (World.received); in the honest phase it behaves honestly */
@@ -88,6 +90,11 @@ export type ExploreReport = {
    * cycle) instead of reporting them as violations, with the rule's evidence. Never a hypothesis; listed so nothing is dropped silently.
    */
   reclassified?: Reclassified[];
+  /**
+   * only with the opt-in `constructorArgs: "synthesize"` (absent otherwise, so default reports are byte-identical): how the contract was
+   * deployed, and every constructor argument with its source (supplied by a derived contract, synthesized, or the proxy rule)
+   */
+  deployment?: DeploymentRecord;
   gate: {
     /** `abstained(<feature>@<file:line>)`, one per distinct feature and location */
     abstentions: AbstentionRecord[];
@@ -142,6 +149,12 @@ export type ExploreOptions = {
   minimise?: boolean;
   /** memoised transactions (Engine.memo, default true); `false` re-interprets every transition, only to measure that the reports are identical */
   memo?: boolean;
+  /**
+   * CANDIDATE, opt-in (docs/apex-constructor-optin.md). `refuse` (default): constructor parameters other than integer, address and bool
+   * make the deployment abstain, exactly as before. `synthesize`: for a deployment the default refuses (and only then), supplied base
+   * arguments are evaluated and the remaining ones synthesized (constructor-args.ts); every argument is recorded in `report.deployment`.
+   */
+  constructorArgs?: ConstructorArgsMode;
 };
 
 export type Node = { w: World; sentByAttacker: bigint; seq: StepRecord[]; moves: Move[]; approx: Approximation[] };
@@ -235,7 +248,9 @@ export class Engine {
   private readonly memoTable = new Map<string, MemoShape[]>(); private memoSize = 0;
   private readonly moveKeys = new WeakMap<Move, string>();
   private fnIndex = new Map<FunctionDef, number>();
-  constructor(readonly sources: ReadonlyArray<{ path: string; text: string }>, readonly contract: string) {
+  /** `constructorArgs: "synthesize"` only: how the contract was deployed and every constructor argument (null by default) */
+  deployment: DeploymentRecord | null = null;
+  constructor(readonly sources: ReadonlyArray<{ path: string; text: string }>, readonly contract: string, readonly options: { constructorArgs?: ConstructorArgsMode } = {}) {
     this.ix = new ProgramIndex(sources);
     this.fns = this.ix.deployedEntryPoints(contract);
     this.it = new FidelityInterp(this.ix, contract, { reenter: [], maxDepth: 0, callbacks: false }, new Set(ACTORS));
@@ -309,14 +324,21 @@ export class Engine {
     const { ix, contract, it } = this;
     it.beginTransaction();
     try {
+      // opt-in only: a deployment the default refuses (some constructor parameter `argsFor` does not accept) gets resolved arguments
+      const refused = ix.linearize(contract).some((c) => { const k = c.functions.find((f) => f.kind === "constructor"); return !!k?.body && !k.params.every(defaultAccepts); });
+      if (this.options.constructorArgs === "synthesize") this.deployment = { constructorArgs: "synthesize", path: refused ? "synthesized" : "default", arguments: [] };
+      const resolved = this.deployment && refused ? resolveConstructorArgs(ix, this.sources, contract, it, DEPLOYER, this.deployment) : null;
       for (const c of [...ix.linearize(contract)].reverse()) {
         const ctor = c.functions.find((f) => f.kind === "constructor"); if (!ctor?.body) continue;
+        if (resolved) { it.runFunction(ctor, contract, resolved.args.get(ctor) ?? [], DEPLOYER, 0n); continue; }
         const args = argsFor(ctor, DEPLOYER, EXPLORER_DOMAIN(false)); if (!args) throw new Unsupported(`constructor parameters of ${c.name}`);
         it.runFunction(ctor, contract, args[0]!, DEPLOYER, 0n);
       }
     } catch (e) {
       if (e instanceof Revert) { this.abstained = `deployment not modelled: ${e.why}`; return; }
       if (e instanceof Unsupported) { this.abstained = `deployment not modelled: ${e.why} (abstained(${classifyUnsupported(e.why)}@${it.whereOf(e)}))`; return; }
+      // opt-in only: a synthesized deployment whose values blow up the interpreter (e.g. `10 ** decimals` with a synthesized 1e18) abstains
+      if (this.deployment?.path === "synthesized" && e instanceof RangeError) { this.abstained = `deployment not modelled: synthesized constructor arguments led to a value the interpreter cannot hold (${e.message}) (abstained(other@unknown))`; return; }
       throw e;
     }
     const deployApprox = [...it.approximations];
@@ -599,12 +621,13 @@ export function finishReport(engine: Engine, sources: ReadonlyArray<{ path: stri
 export function exploreBaseline(sources: ReadonlyArray<{ path: string; text: string }>, contract: string, options: ExploreOptions = {}): ExploreReport {
   const depth = options.depth ?? 3; const maxSequences = options.maxSequences ?? 50_000;
   const q = options.quality === false ? null : { minSupport: 2, randomSequences: 200, randomLength: depth + 3, seed: 1, depthExtension: true, ...(options.quality ?? {}) };
-  const engine = new Engine(sources, contract); engine.memo = options.memo !== false;
+  const engine = new Engine(sources, contract, options.constructorArgs ? { constructorArgs: options.constructorArgs } : {}); engine.memo = options.memo !== false;
   const emptyCov = (): Coverage => CoverageCollector.empty(depth);
   const report: ExploreReport = {
     contract, abstained: engine.abstained, candidates: [], violations: [], hypotheses: [], coverage: { honest: emptyCov(), adversarial: emptyCov() },
     gate: { abstentions: [], suppressed: { total: 0, byKind: {}, examples: [] }, candidatesWithOnlySuppressedCounterexamples: [], withheld: [] },
   };
+  if (engine.deployment) report.deployment = engine.deployment;
   if (engine.abstained || !engine.root) return report;
   const { checks } = engine;
 
