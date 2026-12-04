@@ -72,3 +72,18 @@ Each is a yes/no. On a yes, enabling is one authenticated call; nothing is enabl
 
 Enabling Sherlock + Immunefi would, by itself, turn a large share of the 388 from leads into officially-confirmed, engine-eligible
 programmes — which is the real answer to "how many can AgentSmith legitimately hunt."
+
+## 2026-12-04: Sherlock moved its listing; the adapter is unchanged until the new host is checked
+
+- `audits.sherlock.xyz/bug-bounties` now answers 307 → `app.sherlock.xyz/bug-bounties`. The collector's 05:56 attempt failed with
+  "page structure not recognised" (non-retryable); the last success was 2026-12-03 10:57, so Sherlock's ~41 programmes are only
+  as fresh as that.
+- Access to the new host was **not verified**: from the development environment `app.sherlock.xyz` does not resolve (DNS), so
+  neither its `robots.txt` nor the page could be read. `audits.sherlock.xyz/robots.txt` still disallows nothing. Sherlock's current
+  Terms of Service (`sherlock.xyz/terms-of-service`, updated 2026-09-17) cover security engagements and contain no clause on
+  automated access or reproducing site content.
+- Decision taken: the adapter (`SHERLOCK_URL`, `parseSherlock`) is left as it is. No workaround was tried. Next step: read
+  `app.sherlock.xyz/robots.txt` and the page from an environment that can reach the host, then build and test a new parser on a
+  captured copy before any change ships.
+- Separately fixed: the source status now shows the last real attempt (fetched / empty / failed), so a failure is no longer hidden
+  behind later "not due" skips (`health().last_attempt`, public feed `last_outcome` / `last_attempt_at` / `failing`).

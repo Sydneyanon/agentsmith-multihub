@@ -1,6 +1,7 @@
 import { clear, h } from "./dom.js";
 import { ApiError, describeError } from "./api.js";
-import { badge, chip, empty, kv, loadInto, mono, pagerBar, panel, progressBar, stepper } from "./components.js";
+import { badge, chip, empty, kv, mono, pagerBar, panel, progressBar, stepper } from "./components.js";
+import { liveInto } from "./live.js";
 import { bytes, exactTime, relativeTime, shortHash } from "./format.js";
 import { link, linkWith } from "./router.js";
 import type { Ctx } from "./ctx.js";
@@ -47,7 +48,7 @@ function renderProjectList(ctx: Ctx, query: Record<string, string>): HTMLElement
   }));
   root.append(h("div", { class: "view-head" }, h("h1", {}, "Projects"), h("p", { class: "muted" }, "One project is one intake run.")),
     h("div", { class: "split" }, h("div", { class: "split-main" }, filters, body), panel("New project", [intakeForm(ctx)], { class: "split-side" })));
-  loadInto(body, () => ctx.api.get<Page<ProjectSummary>>("/v1/research/projects", { status, offset, limit: 25 }), (page) => {
+  liveInto(body, () => ctx.api.get<Page<ProjectSummary>>("/v1/research/projects", { status, offset, limit: 25 }), (page) => {
     if (page.items.length === 0) return empty(status ? "No projects with that status" : "No projects yet", "Create one with the form, or via POST /v1/intake.", "POST /v1/intake");
     return h("div", {}, h("ul", { class: "rows" }, ...page.items.map((p) => h("li", {}, h("a", { class: "row-link", href: link("projects", p.id) },
       h("span", { class: "row-main" }, h("strong", {}, projectTitle(p)), h("span", { class: "muted small" }, `${p.input.kind ?? "?"} · ${relativeTime(p.created_at)} · ${p.hypotheses.total} hypotheses · ${p.snapshots.total} snapshots`)),
@@ -61,7 +62,7 @@ function renderProject(ctx: Ctx, id: string): HTMLElement {
   const root = h("div", { class: "view" });
   const body = h("div", {});
   root.append(h("p", {}, h("a", { class: "link", href: link("projects") }, "← Projects")), body);
-  loadInto(body, () => ctx.api.get<ProjectDetail>(`/v1/research/projects/${id}`), (d) => {
+  liveInto(body, () => ctx.api.get<ProjectDetail>(`/v1/research/projects/${id}`), (d) => {
     const slots = stageStates(d);
     const steps = h("table", { class: "table" }, h("thead", {}, h("tr", {}, ...["#", "Step", "Role", "Status", "Attempt", "Finished"].map((t) => h("th", { scope: "col" }, t)))),
       h("tbody", {}, ...d.steps.map((s) => h("tr", {}, h("td", {}, String(s.sequence)), h("td", {}, stepLabel(s.step_key)), h("td", { class: "muted" }, s.role),
