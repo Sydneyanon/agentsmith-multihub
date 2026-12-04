@@ -1,5 +1,6 @@
 import { h, type Child } from "./dom.js";
-import { badge, chip, empty, kv, loadInto, mono, panel } from "./components.js";
+import { badge, chip, empty, kv, mono, panel } from "./components.js";
+import { liveInto } from "./live.js";
 import { exactTime, plural, relativeTime, shortHash } from "./format.js";
 import { link } from "./router.js";
 import type { Ctx } from "./ctx.js";
@@ -275,10 +276,10 @@ export function classChart(e: EngineEvaluation): SVGElement | null {
   return svg;
 }
 
-export function renderEngineOverview(e: EngineEvaluation, initial = "structural", library?: LibraryLoad): HTMLElement {
+export function renderEngineOverview(e: EngineEvaluation, initial = "structural", library?: LibraryLoad, onShow?: (id: string) => void): HTMLElement {
   const shown = e.components;
   const card = h("div", {}); const tabs = h("div", { class: "sn-tabs", role: "tablist" });
-  const show = (id: string) => { const c = shown.find((x) => x.component.id === id) ?? shown[0]!; card.replaceChildren(engineCard(e, c));
+  const show = (id: string) => { const c = shown.find((x) => x.component.id === id) ?? shown[0]!; card.replaceChildren(engineCard(e, c)); onShow?.(c.component.id);
     for (const b of tabs.children) b.classList.toggle("on", (b as HTMLElement).dataset.id === c.component.id); };
   for (const c of shown) { const b = h("button", { type: "button", role: "tab", "data-id": c.component.id }, c.component.name.replace(/ \(.*\)$/, "").toUpperCase()); b.addEventListener("click", () => show(c.component.id)); tabs.append(b); }
   show(initial);
@@ -318,10 +319,11 @@ export function renderEngineDetail(e: EngineEvaluation, id: string): HTMLElement
 
 export function renderEngines(ctx: Ctx, id?: string): HTMLElement {
   const body = h("div", {});
-  loadInto(body, async () => {
+  let selected = "structural"; // the engine tab the user picked survives each 15 s refresh
+  liveInto(body, async () => {
     const [e, library] = await Promise.all([ctx.api.get<EngineEvaluation>("/v1/engine/evaluation"), id ? Promise.resolve(undefined) : loadLibrary(() => ctx.api.get<unknown>("/v1/brain/library"))]);
     return { e, library };
-  }, ({ e, library }) => (id ? renderEngineDetail(e, id) : renderEngineOverview(e, "structural", library)));
+  }, ({ e, library }) => (id ? renderEngineDetail(e, id) : renderEngineOverview(e, selected, library, (s) => { selected = s; })), { generatedAt: ({ e }) => (e as { generated_at?: string }).generated_at ?? null });
   return h("div", { class: "view" }, h("div", { class: "view-head" }, h("h1", {}, "Sentinel"),
     h("p", { class: "muted" }, "How each engine and AI component performs, from evidence only. Read-only.")), body);
 }

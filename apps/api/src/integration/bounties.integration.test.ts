@@ -3,7 +3,7 @@ import { buildApp } from "../app.js";
 import { AuthFailureLimiter } from "../auth.js";
 import { runCollection } from "../bounties/collect.js";
 import { runImport } from "../bounties/import.js";
-import { publicFeed, researchCandidates } from "../bounties/queries.js";
+import { health, publicFeed, researchCandidates } from "../bounties/queries.js";
 import { addCorrection, decideDuplicate, setBountySourceEnabled } from "../bounties/store.js";
 import { BOARD_JSON, fakeHttp, fixture, standardRoutes, type Route } from "../bounties/testing/fixtures.js";
 import { migratedTestDatabase, skipIntegration, type TestDatabase } from "./harness.js";
@@ -66,6 +66,20 @@ describe.skipIf(skipIntegration)("bounty intelligence collection over real Postg
     expect(await count("SELECT count(*) AS n FROM bounty_observations WHERE source_key = 'sherlock' AND listed")).toBe(41); // nothing delisted by a failure
     const next = await runCollection(db.pool, { trigger: "test", startedBy: "test", http: fakeHttp(standardRoutes()), now: at(4.5), sleep: async () => undefined });
     expect(next.checks.find((c) => c.source === "sherlock")?.outcome).toBe("skipped_not_due");
+    // The later "not due" skip must not hide the failure (2026-12-04: Sherlock showed only skipped_not_due after its page moved).
+    const sherlockHealth = async () => ((await health(db.pool)).sources as Array<Record<string, any>>).find((x) => x.source_key === "sherlock")!;
+    const pub = async () => ((await publicFeed(db.pool)).sources as Array<Record<string, any>>).find((x) => x.key === "sherlock")!;
+    let sh = await sherlockHealth();
+    expect(sh.last_check.outcome).toBe("skipped_not_due");
+    expect(sh.last_attempt).toMatchObject({ outcome: "failed", error: "HTTP 503" });
+    expect(await pub()).toMatchObject({ last_outcome: "failed", failing: true });
+    expect((await pub()).last_attempt_at).not.toBeNull();
+    expect(JSON.stringify(await pub())).not.toContain("HTTP 503"); // the public feed carries no error text
+    // Recovery: the next real attempt succeeds and the failure clears everywhere.
+    await runCollection(db.pool, { trigger: "test", startedBy: "test", http: fakeHttp(standardRoutes()), now: at(4.6), force: true, sources: ["sherlock"], sleep: async () => undefined });
+    sh = await sherlockHealth();
+    expect(sh.last_attempt.outcome).toBe("fetched"); expect(sh.consecutive_failures).toBe(0);
+    expect(await pub()).toMatchObject({ last_outcome: "fetched", failing: false });
   });
 
   it("an empty answer delists nothing; a complete listing without a programme marks it no longer listed and records the change", async () => {
