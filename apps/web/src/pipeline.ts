@@ -1,4 +1,5 @@
-import { h, s, type Child } from "./dom.js";
+import { h, type Child } from "./dom.js";
+import { pipelineCanvas, type CanvasOpts, type PipelineCanvas, type Scene, type SceneNode } from "./pipeline-canvas.js";
 import { relativeTime, plural } from "./format.js";
 import { explain } from "./plain.js";
 import type { Ctx } from "./ctx.js";
@@ -27,7 +28,7 @@ export const PSTATUS: Record<PStatus, { label: string; tone: Tone; symbol: strin
   working: { label: "Has produced output", tone: "green", symbol: "✓", hint: "A stored record shows this stage produced something. It does not mean what it produced was right." },
   idle: { label: "Ready, not running", tone: "grey", symbol: "·", hint: "Connected, but nothing is running and no output is recorded." },
   partial: { label: "Only partly in use", tone: "amber", symbol: "!", hint: "Some of it runs or produces output, but part of it is off, manual or not connected." },
-  waiting: { label: "Waiting for you", tone: "violet", symbol: "⏸", hint: "Nothing is broken: a decision is waiting for the owner." },
+  waiting: { label: "Waiting for you", tone: "violet", symbol: "‖", hint: "Nothing is broken: a decision is waiting for the owner." },
   not_wired: { label: "Not wired in", tone: "grey", symbol: "┄", hint: "The code exists, but nothing runs it automatically." },
   not_built: { label: "Not built", tone: "grey", symbol: "○", hint: "Nothing exists for this yet." },
   failed: { label: "Failed", tone: "red", symbol: "✕", hint: "The latest record for this stage is a failure." },
@@ -193,71 +194,39 @@ export async function loadPipelineInputs(ctx: Ctx, preloaded: Partial<Pick<Pipel
 }
 
 // ------------------------------------------------------------------------------------------------ the picture (drawn like the Brain's neurons)
-const TONE_CSS: Record<Tone, string> = { cyan: "#3ad6f0", green: "#3be38a", amber: "#ffad3a", red: "#ff3f8e", grey: "#5d6a9c", violet: "#9a88ff" };
-export const toneColor = (t: Tone): string => TONE_CSS[t];
-function rng(seed: number): () => number { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+/** The palette variable for each tone: the same colours the Brain uses. */
+const TONE_VAR: Record<Tone, string> = { cyan: "--cyan", green: "--green", amber: "--amber", red: "--red", grey: "--grey", violet: "--violet" };
 interface Pt { x: number; y: number }
 
 /** Where node `i` of `n` sits: a snake across `cols` columns, so the last node sits under the first and the loop closes with one short curve. */
 export function layout(n: number, cols: number): { pts: Pt[]; w: number; h: number } {
-  const gx = cols === 4 ? 240 : 190, gy = cols === 4 ? 215 : 205, x0 = cols === 4 ? 140 : 105, y0 = 105; const rows = Math.ceil(n / cols);
+  const gx = cols === 4 ? 240 : 200, gy = cols === 4 ? 215 : 235, x0 = cols === 4 ? 140 : 150, y0 = 105; const rows = Math.ceil(n / cols);
   const pts = Array.from({ length: n }, (_, i) => { const r = Math.floor(i / cols); const c = i % cols; return { x: x0 + (r % 2 ? cols - 1 - c : c) * gx, y: y0 + r * gy }; });
   return { pts, w: x0 * 2 + (cols - 1) * gx, h: y0 + (rows - 1) * gy + 95 };
 }
-const arrowAt = (a: Pt, b: Pt, ctrl: Pt): string => { // arrowhead at b, pointing along the end of the curve
-  const dx = b.x - ctrl.x, dy = b.y - ctrl.y; const l = Math.hypot(dx, dy) || 1; const ux = dx / l, uy = dy / l; const p = (u: number, v: number) => `${(b.x - ux * u - uy * v).toFixed(1)} ${(b.y - uy * u + ux * v).toFixed(1)}`;
-  return `M ${p(10, 5)} L ${p(0, 0)} L ${p(10, -5)}`;
-};
-const NODE_R = 17;
-/** A glowing node with a small cluster of neurons around it, like a region of the Brain. */
-function neuronCluster(st: PipelineStage, p: Pt, tone: Tone, idx: number): SVGGElement {
-  const col = TONE_CSS[tone]; const g = s("g", { class: "pl-cluster" }); const r = rng(idx * 97 + 11); const n = 15; const pts: Pt[] = [];
-  for (let k = 0; k < n; k++) { const a = r() * Math.PI * 2; const d = 24 + 20 * Math.sqrt(r()); pts.push({ x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d * 0.85 }); }
-  pts.forEach((a, i) => pts.slice(i + 1).forEach((b) => { if (Math.hypot(a.x - b.x, a.y - b.y) < 24) g.append(s("line", { x1: a.x.toFixed(1), y1: a.y.toFixed(1), x2: b.x.toFixed(1), y2: b.y.toFixed(1), class: "pl-synapse", stroke: col })); }));
-  pts.forEach((a) => g.append(s("circle", { cx: a.x.toFixed(1), cy: a.y.toFixed(1), r: 1.9, fill: col, class: "pl-dot" })));
-  void st; return g;
-}
-export interface VisualOpts { cols?: number; selected?: string | null; onSelect?: (id: string) => void; compact?: boolean }
-/** The pipeline picture. Each node and link carries data-status / data-live so tests (and screen readers) read what is drawn. */
-export function pipelineVisual(model: PipelineModel, opts: VisualOpts = {}): SVGSVGElement {
-  const cols = opts.cols ?? 4; const L = layout(model.stages.length, cols); const idx = new Map(model.stages.map((x, i) => [x.id, i] as const));
-  const svg = s("svg", { viewBox: `0 0 ${L.w} ${L.h}`, class: "pipeline-visual", role: "group", "aria-label": "The system from finding a bounty to the next task. Each step shows whether it is running, has produced output, or is not wired in." });
-  const defs = s("defs", {}, s("filter", { id: "plGlow", x: "-80%", y: "-80%", width: "260%", height: "260%" }, s("feGaussianBlur", { stdDeviation: 4, result: "b" }), s("feMerge", {}, s("feMergeNode", { in: "b" }), s("feMergeNode", { in: "SourceGraphic" }))));
-  svg.append(defs);
-  // links first, so nodes sit on top
-  model.edges.forEach((e) => {
-    const a = L.pts[idx.get(e.from)!]!; const b = L.pts[idx.get(e.to)!]!; const src = model.stages[idx.get(e.from)!]!; const tone = e.live ? PSTATUS[src.status].tone : "grey";
-    const dx = b.x - a.x, dy = b.y - a.y; const d = Math.hypot(dx, dy) || 1; const ux = dx / d, uy = dy / d; const gap = NODE_R + 30;
-    const s0 = { x: a.x + ux * gap, y: a.y + uy * gap }; const e0 = { x: b.x - ux * (gap + 4), y: b.y - uy * (gap + 4) };
-    const bend = e.back ? (cols === 4 ? -70 : -85) : 0;
-    const ctrl = e.back ? { x: Math.min(a.x, b.x) + bend, y: (a.y + b.y) / 2 } : { x: (s0.x + e0.x) / 2 - uy * 12, y: (s0.y + e0.y) / 2 + ux * 12 };
-    const path = e.back ? `M ${a.x - 10} ${a.y - gap + 4 + (a.y > b.y ? 2 * gap - 8 : 0)} Q ${ctrl.x} ${ctrl.y} ${b.x - 10} ${b.y + gap - 4 + (a.y > b.y ? 0 : 0)}` : `M ${s0.x.toFixed(1)} ${s0.y.toFixed(1)} Q ${ctrl.x.toFixed(1)} ${ctrl.y.toFixed(1)} ${e0.x.toFixed(1)} ${e0.y.toFixed(1)}`;
-    const g = s("g", { class: `pl-link ${e.live ? "is-live" : "is-dashed"}`, "data-link": `${e.from}->${e.to}`, "data-live": String(e.live), "data-flowing": String(e.flowing) });
-    g.append(s("path", { d: path, class: "pl-line", stroke: TONE_CSS[tone], "stroke-dasharray": e.live ? "" : "4 6" }));
-    if (e.back) { const end = { x: b.x - 10, y: b.y + gap - 4 }; g.append(s("path", { d: arrowAt(end, end, { x: end.x - 6, y: end.y + 14 }), class: "pl-arrow", stroke: TONE_CSS[tone] })); }
-    else g.append(s("path", { d: arrowAt(s0, e0, ctrl), class: "pl-arrow", stroke: TONE_CSS[tone] }));
-    // motion only along a live link that touches a stage that is running right now
-    if (e.flowing) g.append(s("circle", { r: 3.6, class: "pl-pulse", fill: "#fff" }, s("animateMotion", { dur: "1.8s", repeatCount: "indefinite", path })));
-    g.append(s("title", {}, `${e.live ? "Connected" : "Not connected"}: ${e.note}`));
-    svg.append(g);
+
+/** How brightly a status glows. 0 = dormant (grey, dashed, no flicker). Only a stored record can raise it; nothing here is guessed. */
+export const GLOW: Record<PStatus, number> = { running: 1, working: 0.75, partial: 0.5, waiting: 0.5, failed: 0.45, idle: 0.22, unknown: 0, not_wired: 0, not_built: 0 };
+const DORMANT = new Set<PStatus>(["not_wired", "not_built", "unknown"]);
+
+/** The pipeline as the canvas draws it (see pipeline-canvas.ts). Pure, so the honesty rules are testable without a canvas. */
+export function pipelineScene(model: PipelineModel, cols: number): Scene {
+  const L = layout(model.stages.length, cols);
+  const nodes: SceneNode[] = model.stages.map((st) => { const w = PSTATUS[st.status];
+    return { id: st.id, step: st.step, name: st.name, label: `${w.symbol} ${w.label}`, status: st.status, tone: TONE_VAR[w.tone], glow: GLOW[st.status], fire: st.status === "running" || st.running, dashed: DORMANT.has(st.status),
+      aria: `${st.step}. ${st.name}: ${w.label}. ${st.now}`, title: `${st.name}: ${w.label}. ${st.now}`,
+      engines: st.engines?.map((en) => { const ew = PSTATUS[en.status]; return { id: en.id, abbr: en.name.slice(0, 3).toUpperCase(), glow: GLOW[en.status], fire: en.status === "running", dashed: DORMANT.has(en.status), tone: TONE_VAR[ew.tone], title: `${en.name}: ${ew.label}. ${en.line}` }; }) };
   });
-  model.stages.forEach((st, i) => {
-    const p = L.pts[i]!; const w = PSTATUS[st.status]; const col = TONE_CSS[w.tone]; const quiet = st.status === "not_wired" || st.status === "not_built" || st.status === "unknown";
-    const g = s("g", { class: `pl-node st-${st.status}${opts.selected === st.id ? " is-selected" : ""}`, "data-stage": st.id, "data-status": st.status, tabindex: 0, role: "button",
-      "aria-label": `${st.step}. ${st.name}: ${w.label}. ${st.now}`, onclick: () => opts.onSelect?.(st.id), onkeydown: (e: Event) => { const k = (e as KeyboardEvent).key; if (k === "Enter" || k === " ") { e.preventDefault(); opts.onSelect?.(st.id); } } });
-    g.append(s("circle", { cx: p.x, cy: p.y, r: 46, class: "pl-halo", fill: col, opacity: quiet ? 0.04 : 0.13 }), neuronCluster(st, p, w.tone, i),
-      s("circle", { cx: p.x, cy: p.y, r: NODE_R, class: "pl-core", fill: quiet ? "#0b1238" : col, stroke: col, "stroke-dasharray": quiet ? "3 3" : "", filter: quiet ? "" : "url(#plGlow)" }),
-      s("text", { x: p.x, y: p.y + 5, class: "pl-num", "text-anchor": "middle" }, String(st.step)),
-      s("text", { x: p.x, y: p.y + 66, class: "pl-name", "text-anchor": "middle" }, st.short),
-      s("text", { x: p.x, y: p.y + 83, class: "pl-state", "text-anchor": "middle", fill: col }, `${w.symbol} ${w.label}`));
-    if (st.engines) st.engines.forEach((en, k) => { const ex = p.x + (k - 2) * 32; const ey = p.y - 66; const ec = TONE_CSS[PSTATUS[en.status].tone]; const equiet = en.status === "not_wired" || en.status === "unknown";
-      g.append(s("g", { class: "pl-engine", "data-engine": en.id, "data-status": en.status }, s("circle", { cx: ex, cy: ey, r: 8, fill: equiet ? "#0b1238" : ec, stroke: ec, "stroke-dasharray": equiet ? "2 2" : "", class: "pl-eng-dot" }),
-        s("text", { x: ex, y: ey - 13, class: "pl-eng-t", "text-anchor": "middle" }, en.name.slice(0, 3).toUpperCase()), s("title", {}, `${en.name}: ${PSTATUS[en.status].label}. ${en.line}`))); });
-    g.append(s("title", {}, `${st.name}: ${w.label}. ${st.now}`));
-    svg.append(g);
-  });
-  return svg;
+  return { nodes, cols, pts: L.pts, w: L.w, h: L.h, links: model.edges.map((e) => ({ from: e.from, to: e.to, live: e.live, flowing: e.flowing, back: e.back, note: e.note })) };
 }
+
+export interface VisualOpts { cols?: number; selected?: string | null; onSelect?: (id: string) => void; compact?: boolean; reducedMotion?: boolean }
+/** The pipeline picture: a canvas of neuron clusters (the Brain's technique) with real buttons over each step, so it works with keyboard and screen reader. */
+export function pipelineVisualFull(model: PipelineModel, opts: VisualOpts = {}): PipelineCanvas {
+  const o: CanvasOpts = { selected: opts.selected ?? null }; if (opts.onSelect) o.onSelect = opts.onSelect; if (opts.reducedMotion !== undefined) o.reducedMotion = opts.reducedMotion;
+  return pipelineCanvas(pipelineScene(model, opts.cols ?? 4), o);
+}
+export const pipelineVisual = (model: PipelineModel, opts: VisualOpts = {}): HTMLElement => pipelineVisualFull(model, opts).el;
 
 export const pipelineLegend = (): HTMLElement => h("ul", { class: "pl-legend", "aria-label": "What the colours and symbols mean" },
   ...(["running", "working", "partial", "waiting", "not_wired", "unknown"] as PStatus[]).map((k) => h("li", { class: `tone-${PSTATUS[k].tone}`, title: PSTATUS[k].hint }, h("span", { class: "pl-sym", "aria-hidden": "true" }, PSTATUS[k].symbol), ` ${PSTATUS[k].label}`)),

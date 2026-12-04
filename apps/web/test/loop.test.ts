@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { loopChain, renderLoopData, renderLoopBody, HEALTH, type LoopData } from "../src/view-loop.js";
-import { pipelineVisual } from "../src/pipeline.js";
+import { pipelineScene, pipelineVisual, pipelineVisualFull } from "../src/pipeline.js";
 import { parseHash } from "../src/router.js";
 import { NAV } from "../src/vocab.js";
 
@@ -24,38 +24,39 @@ function view(health: Record<string, string> = {}, conn: Record<string, string> 
 const NOW = Date.parse("2026-12-04T20:00:00.000Z");
 const ring = (d: LoopData) => pipelineVisual(loopChain(d, NOW), { cols: 4 });
 const healthOf = (svg: Element, stage: string) => svg.querySelector(`[data-stage="${stage}"]`)!.getAttribute("data-status");
+const sceneOf = (d: LoopData) => pipelineScene(loopChain(d, NOW), 4);
+const nodeOf = (d: LoopData, id: string) => sceneOf(d).nodes.find((n) => n.id === id)!;
 
 describe("Loop page", () => {
   it("is in the navigation and routed", () => {
     expect(NAV.find((n) => n.id === "loop")).toMatchObject({ hash: "#/loop" }); expect(parseHash("#/loop").name).toBe("loop");
   });
-  it("draws eight stages and eight links in the neuron style; idle draws no moving element", () => {
+  it("draws eight stages and eight links on a canvas of neuron clusters; idle has no bright spark and nothing firing", () => {
     const svg = ring(view());
-    expect(svg.querySelectorAll(".pl-node")).toHaveLength(8); expect(svg.querySelectorAll(".pl-link")).toHaveLength(8);
-    expect(svg.querySelectorAll(".pl-cluster")).toHaveLength(8); // each stage is a small cluster of neurons, like a Brain region
-    expect(svg.querySelectorAll(".pl-pulse, animateMotion")).toHaveLength(0);
+    expect(svg.querySelector("canvas.plc-canvas")).not.toBeNull(); // the Brain technique: a canvas, not an SVG
+    expect(svg.querySelectorAll(".pl-hit")).toHaveLength(8); expect(svg.querySelectorAll("[data-link]")).toHaveLength(8);
+    const st = pipelineVisualFull(loopChain(view(), NOW), { cols: 4, reducedMotion: true }).state(); expect(st.sparks).toEqual({}); expect(st.firing).toEqual([]);
     expect(svg.querySelector('[data-link="apply->investigate"]')!.getAttribute("data-live")).toBe("true");
   });
   it("a failed stage is drawn failed with a symbol, not colour alone; a recovered ledger is whole again", () => {
     const svg = ring(view({ test: "broken" }, { "test->sentinel": "broken" }));
     expect(healthOf(svg, "test")).toBe("failed"); expect(svg.querySelector('[data-link="test->sentinel"]')!.getAttribute("data-live")).toBe("false");
-    expect(svg.querySelector('[data-stage="test"] .pl-state')!.textContent).toMatch(/✕ Failed/);
+    expect(svg.querySelector('[data-stage="test"]')!.getAttribute("aria-label")).toMatch(/Failed/); expect(nodeOf(view({ test: "broken" }, { "test->sentinel": "broken" }), "test").label).toMatch(/✕ Failed/);
     expect(healthOf(ring(view()), "test")).toBe("working");
   });
   it("waiting for approval is shown as Waiting for you with its own symbol", () => {
     const svg = ring(view({ apply: "waiting" }));
-    expect(healthOf(svg, "apply")).toBe("waiting"); expect(svg.querySelector('[data-stage="apply"] .pl-state')!.textContent).toContain(HEALTH.waiting.symbol);
+    expect(healthOf(svg, "apply")).toBe("waiting"); expect(nodeOf(view({ apply: "waiting" }), "apply").label).toContain(HEALTH.waiting.symbol);
   });
   it("only a running stage animates, and only along its live links", () => {
-    const svg = ring(view({ observe: "running" }));
-    const moving = [...svg.querySelectorAll(".pl-link")].filter((g) => g.querySelector(".pl-pulse")).map((g) => g.getAttribute("data-link"));
-    expect(moving.sort()).toEqual(["investigate->observe", "observe->learn"]);
+    const st = pipelineVisualFull(loopChain(view({ observe: "running" }), NOW), { cols: 4, reducedMotion: true }).state();
+    expect(Object.keys(st.sparks).sort()).toEqual(["investigate->observe", "observe->learn"]); expect(st.firing).toEqual(["observe"]);
   });
   it("a stage drawn green is one whose latest event completed; stages with no record are not green", () => {
     const d = view({ learn: "unverified" }); d.stages.find((x) => x.id === "learn")!.last = null;
     const svg = ring(d);
-    expect(healthOf(svg, "learn")).toBe("unknown"); expect(svg.querySelector('[data-stage="learn"] .pl-core')!.getAttribute("fill")).not.toBe("#3be38a");
-    expect(svg.querySelector('[data-stage="investigate"] .pl-core')!.getAttribute("fill")).toBe("#3be38a");
+    expect(healthOf(svg, "learn")).toBe("unknown"); expect(nodeOf(d, "learn").glow).toBe(0); expect(nodeOf(d, "learn").tone).not.toBe("--green");
+    expect(nodeOf(d, "investigate").tone).toBe("--green"); expect(nodeOf(d, "investigate").glow).toBeGreaterThan(0.5);
   });
   it("clicking a stage selects it; its evidence shows in the improvement-loop fold; stale data is announced", () => {
     let picked = ""; const svg = pipelineVisual(loopChain(view(), NOW), { cols: 4, onSelect: (id) => { picked = id; } });
@@ -78,6 +79,6 @@ describe("Loop page", () => {
   });
   it("styles stop all motion under prefers-reduced-motion", () => {
     const css = readFileSync(join(__dirname, "../public/styles.css"), "utf8");
-    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{ \.pl-pulse \{ display: none; \}/);
+    expect(css).toMatch(/prefers-reduced-motion: reduce/); expect(readFileSync(join(__dirname, "../src/pipeline-canvas.ts"), "utf8")).toMatch(/prefersReduced\(\)/);
   });
 });

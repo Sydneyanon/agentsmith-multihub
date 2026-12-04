@@ -36,14 +36,14 @@ export interface LoopData {
 export const HEALTH: Record<Health, Word & { symbol: string }> = {
   working: { label: "Last step done", tone: "green", hint: "The latest recorded event for this step completed. It does not mean the step found anything.", symbol: "✓" },
   running: { label: "Running", tone: "cyan", hint: "A run of this stage started and has not finished.", symbol: "▶" },
-  waiting: { label: "Waiting for you", tone: "violet", hint: "Waiting for a person (for example the owner's approval). Not a failure.", symbol: "⏸" },
+  waiting: { label: "Waiting for you", tone: "violet", hint: "Waiting for a person (for example the owner's approval). Not a failure.", symbol: "‖" },
   degraded: { label: "Degraded", tone: "amber", hint: "Partial, or started and stalled.", symbol: "!" },
   broken: { label: "Broken", tone: "red", hint: "The latest recorded event for this stage failed.", symbol: "✕" },
   unverified: { label: "Unverified", tone: "grey", hint: "No recorded evidence for this stage.", symbol: "?" },
 };
 const CONN: Record<LoopConnection["health"], { label: string; tone: Tone; symbol: string }> = {
   healthy: { label: "Connected", tone: "green", symbol: "─" }, broken: { label: "Broken", tone: "red", symbol: "✕" },
-  waiting: { label: "Waiting", tone: "violet", symbol: "⏸" }, unverified: { label: "No hand-off recorded", tone: "grey", symbol: "┄" },
+  waiting: { label: "Waiting", tone: "violet", symbol: "‖" }, unverified: { label: "No hand-off recorded", tone: "grey", symbol: "┄" },
 };
 export const OVERALL: Record<string, Word> = {
   closed: { label: "Every step has a record", tone: "green", hint: "Every step has a recorded event and every hand-off is recorded. That says the process ran, not that bug finding improved." },

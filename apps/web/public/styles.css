@@ -778,7 +778,7 @@ a.rv-card:hover, a.rv-card:focus-visible { border-color: var(--accent); }
 
 /* ---------------------------------------------------------------- Loop page and the shared pipeline (pipeline.ts, headline.ts, plain.ts)
    Drawn like the Brain's neurons: glowing cores, small neuron clusters, thin synapse lines. Colour is never the only signal: every step
-   carries a symbol and a word. Motion (.pl-pulse) is drawn only along a live link that touches a running step; under
+   carries a symbol and a word. Bright sparks travel only along a live link that touches a running step; under
    prefers-reduced-motion nothing moves. Dashed links and hollow dashed cores mean "not connected / not wired in". */
 .loop { display: grid; gap: 1rem; min-width: 0; }
 .loop-detail { padding: .8rem 1rem; gap: .35rem; } .loop-detail h2 { margin: 0; }
@@ -793,18 +793,18 @@ a.rv-card:hover, a.rv-card:focus-visible { border-color: var(--accent); }
 .score { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; } @media (max-width: 900px) { .score { grid-template-columns: repeat(2, minmax(0, 1fr)); } } @media (max-width: 520px) { .score { grid-template-columns: 1fr; } }
 .score-card { display: grid; gap: .2rem; align-content: start; padding: .8rem .95rem; border: 1px solid var(--line); border-top: 3px solid var(--tone, var(--grey)); border-radius: var(--radius); background: linear-gradient(180deg, var(--panel2), var(--panel)); min-width: 0; }
 .score-l { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--cyan); } .score-v { font: 700 1.6rem/1.15 ui-monospace, monospace; color: var(--text); } .score-v.is-none { font-size: 1.05rem; color: var(--muted); font-weight: 600; } .score-p { color: var(--text); }
-.pl-wrap { border: 1px solid var(--line); border-radius: var(--radius); background: radial-gradient(900px 340px at 50% 0%, rgba(30,60,160,.18), transparent 70%), var(--bg2); padding: .4rem; overflow: hidden; }
-.pipeline-visual { width: 100%; height: auto; display: block; }
-.pl-line { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-opacity: .85; } .pl-link.is-dashed .pl-line { stroke-opacity: .55; stroke-width: 1.8; }
-.pl-arrow { fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.pl-pulse { filter: drop-shadow(0 0 5px var(--cyan)); }
-.pl-halo { pointer-events: none; } .pl-synapse { stroke-opacity: .28; stroke-width: .8; } .pl-dot { opacity: .8; }
-.pl-core { stroke-width: 2.5; } .pl-num { fill: #050817; font: 700 14px ui-monospace, monospace; pointer-events: none; } .st-not_wired .pl-num, .st-not_built .pl-num, .st-unknown .pl-num, .st-idle .pl-num { fill: var(--text); }
-.pl-name { fill: var(--text); font: 700 13px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; pointer-events: none; } .pl-state { font: 600 11.5px system-ui, sans-serif; pointer-events: none; }
-.pl-eng-t { fill: var(--muted); font: 600 9px ui-monospace, monospace; pointer-events: none; } .pl-eng-dot { stroke-width: 1.5; }
-.pl-node { cursor: pointer; outline: none; } .pl-node:focus-visible .pl-core, .pl-node.is-selected .pl-core { stroke-width: 5; } .pl-node.st-running .pl-core { animation: pl-breathe 1.8s ease-in-out infinite; }
-@keyframes pl-breathe { 50% { stroke-width: 5; } }
-@media (prefers-reduced-motion: reduce) { .pl-pulse { display: none; } .pl-node.st-running .pl-core { animation: none; } }
+.pl-wrap { position: relative; border: 1px solid var(--line2); border-radius: var(--radius); overflow: hidden; min-width: 0;
+  background: radial-gradient(60% 70% at 50% 44%, rgba(58,214,240,.10), transparent 70%), radial-gradient(40% 50% at 78% 70%, rgba(255,138,58,.06), transparent 70%), radial-gradient(120% 90% at 50% 0%, #0b1440, #040716 75%);
+  box-shadow: inset 0 0 80px rgba(3,5,16,.9), 0 10px 40px rgba(3,5,16,.55); }
+/* the pipeline picture: a canvas of neuron clusters (pipeline-canvas.ts, same technique as the Brain) with real buttons laid over each step */
+.plc { display: grid; min-width: 0; }
+.plc-stage { position: relative; min-width: 0; }
+.plc-canvas { display: block; width: 100%; height: 420px; touch-action: pan-y; }
+.pl-hit { position: absolute; width: 84px; height: 84px; margin: -42px 0 0 -42px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+.pl-hit:focus-visible { outline: 2px solid var(--cyan); outline-offset: -6px; } .pl-hit.is-selected { outline: 1px dashed color-mix(in srgb, var(--text) 40%, transparent); outline-offset: -2px; }
+.pl-eng-hit { position: absolute; width: 30px; height: 36px; margin: -20px 0 0 -15px; }
+.pl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; padding: 0; list-style: none; }
+.plc-caption { margin: 0; padding: .6rem .85rem; border-top: 1px solid var(--line); background: rgba(5,8,23,.72); font-size: .82rem; line-height: 1.45; color: var(--text); }
 .pl-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem .9rem; font-size: .8rem; color: var(--muted); } .pl-legend li { color: var(--tone, var(--muted)); } .pl-sym { font-weight: 700; }
 .pl-cards { align-items: start; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; } @media (max-width: 800px) { .pl-cards { grid-template-columns: 1fr; } }
 .pl-card { display: grid; gap: .45rem; align-content: start; padding: .8rem 1rem; border: 1px solid var(--line); border-left: 4px solid var(--tone, var(--grey)); border-radius: var(--radius); background: linear-gradient(180deg, var(--panel2), var(--panel)); min-width: 0; scroll-margin-top: 1rem; }
