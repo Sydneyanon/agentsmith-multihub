@@ -44,3 +44,29 @@ From here, work follows `eval/brief/CLAUDE-BRIEF-2026-12-05.md` on branches `cla
 - **Wrong cache statement.** Pass 1 did not run all five engines afresh. Structural, Weirdness and APEX re-executed; Slither and Foundry were served from caches keyed without the engine's code. Corrected in 8f20688; the cache-key fix is N-14.
 - **Q-013 paused** (N-00). The arithmetic work is dev-graded only and not a claimed improvement.
 - **Q-020 done** in 882c7a4, on TSK's decision 1.
+
+## 2026-12-04 23:19 UTC (date -u): interactive session, CLAUDE-BRIEF phase 1 on `claude/brief-p1`
+
+All results below are graded on dev; none is "improved". Evidence is in `eval/brief/<item>/`.
+
+- **Phase 0 follow-ups (TSK, 5 Dec):**
+  - Ed25519 guard test split into three: the 14 weak keys checked unconditionally, a visible platform premise, and an end-to-end forgery rejection (15f8917).
+  - `TSK-DECISIONS.md` added and MISSION.md updated (c45eea7).
+  - Correction in `exposure.json` (6caa0bb).
+  - Local paths redacted (1a43348).
+  - Per-file skip list (50c9158).
+- **N-14 and Q-021:** a keyed cache and a calibration runner. Cold run 815 misses, warm run 815 hits, identical cells. matrix-0002 equals matrix-0001 on every result (27ff931).
+- **N-11:** location scoring. Union of Structural and Slither: file 102, line 101 (Grok: 102 and 97; the 4-entry difference is not yet explained) (27ff931).
+- **N-12 (a):** burned sets declared, split rule committed before any candidate existed (3644bd3).
+- **N-13:** 139 mutation controls. False alarms: Slither 38.7%, Structural 5.0% (e91aa4c).
+- **Q-017:** 46 hash-verified real pairs from 17 projects. 15 are a sealed held-out set outside the repo; 31 are dev pairs (8c1b1e7).
+- **N-10:** confirmation and exposure levels on every entry; 0 confirmed (835f693).
+
+**My errors:**
+- An unquoted heredoc ran `npm ci` in wt-p1 at 22:40 UTC. It emptied the scratch worktrees' shared node_modules, which are now reinstalled. The cold run in progress was unaffected: no error cells, every row matches matrix-0001.
+- Before the split, I printed one candidate record. It went to dev.
+
+**Open for TSK:**
+- Where the held-out copy lives; it is in this container only.
+- What "classes APEX claims" means for the 5% threshold.
+- Whether to replace the held-out rule with a `/2` that uses TSK's own salt.
