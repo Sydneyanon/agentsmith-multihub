@@ -8,6 +8,44 @@ Make AgentSmith measurably better at finding real smart-contract vulnerabilities
 
 "Passing unit tests, producing more reports or making the dashboard look active does not demonstrate improved security capability."
 
+## Owner direction, 2026-12-04 20:25 UTC (overrides earlier ordering)
+
+The Part A gaps are real implementation problems, not documentation issues.
+
+**Highest research priority:** actively re-examine the historical vulnerability library and use it to improve the five engines and the Brain. G1 and G2 are not documentation exercises. Every cycle does actual work on the historical contracts:
+
+1. Verify the vulnerable and fixed examples.
+2. Run every appropriate engine against them.
+3. Identify every confirmed vulnerability that is missed, and diagnose why.
+4. Develop improvements to the relevant engines and the Brain.
+5. Re-test against the historical examples and measure whether detection genuinely improved.
+6. Have Sentinel independently verify the claimed improvements.
+7. Revisit the historical contracts whenever new capability exists.
+
+Every confirmed vulnerability has an accounted-for detection result, or a documented reason why it remains undetected. Do not let the programme become a sequence of reports without actual engine improvement.
+
+**Order of work:**
+
+1. Loop branch conflicts with main (Q-001).
+2. Pipeline audit (Q-002).
+3. Authoritative engine inventory (Q-011).
+4. Historical calibration and measured engine performance (Q-003, Q-012, Q-013).
+5. Genuine independent Sentinel (Q-014).
+6. Verified lessons into persistent memory (Q-015).
+7. Brain selects and starts the next research task (Q-006).
+8. Loop dashboard showing actual activity (Q-008).
+
+Do not claim that Sentinel, memory learning or continuous operation works until code and unattended tests demonstrate it.
+
+A completed task or a failed experiment leads to the next justified task, never to waiting on the owner. No merges or deploys without explicit approval. Production autopilot stays OFF. No live bounty research.
+
+**Each session's `sessions.md` entry reports:**
+- actual progress;
+- blockers;
+- evidence paths.
+
+Scheduled sessions continue every four hours until the historical calibration and qualification criteria are met.
+
 ## Session protocol (every scheduled session)
 
 1. Work on branch `claude/autonomous-loop`.
