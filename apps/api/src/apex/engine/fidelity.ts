@@ -22,7 +22,8 @@ import type { ProgramIndex } from "../../analysis/solidity/index.js";
 import { exprText, type Expr, type FunctionDef, type Stmt } from "../../analysis/solidity/parser.js";
 import { Interp, Revert, Unsupported, type Frame, type Plan, type Value } from "../../analysis/solidity/simulate.js";
 
-export const APPROXIMATION_KINDS = ["loop-cap", "narrow-integer", "cast", "string-literal", "tx-origin", "foreign-balance"] as const;
+/** `synthesized-argument` is emitted only under the opt-in `constructorArgs: "synthesize"` (constructor-args.ts), never by default */
+export const APPROXIMATION_KINDS = ["loop-cap", "narrow-integer", "cast", "string-literal", "tx-origin", "foreign-balance", "synthesized-argument"] as const;
 export type ApproximationKind = (typeof APPROXIMATION_KINDS)[number];
 export const UNSUPPORTED_FEATURES = ["external-call", "other-contract", "block", "struct", "array", "hashing", "try", "proxy", "inline-assembly", "step-limit", "other"] as const;
 export type UnsupportedFeature = (typeof UNSUPPORTED_FEATURES)[number];

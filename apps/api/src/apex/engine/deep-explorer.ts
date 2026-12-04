@@ -296,12 +296,13 @@ export function exploreDeep(sources: ReadonlyArray<{ path: string; text: string 
   const q = options.quality === false ? null : { minSupport: 2, randomSequences: 200, seed: 1, depthExtension: true, refinement: true, direction: true, ...(options.quality ?? {}) };
   const rules: Required<FpRules> = q && q.fpRules !== false ? { ...FP_RULE_DEFAULTS, ...(q.fpRules ?? {}) } : { ...ALL_RULES_OFF };
   const anyReporting = rules.privilegedBreaker || rules.privilegedFunding || rules.designedCycle || rules.residualBreaker;
-  const engine = new Engine(sources, contract); engine.memo = options.memo !== false;
+  const engine = new Engine(sources, contract, options.constructorArgs ? { constructorArgs: options.constructorArgs } : {}); engine.memo = options.memo !== false;
   const empty = () => CoverageCollector.empty(depth);
   const report: ExploreReport = {
     contract, abstained: engine.abstained, candidates: [], violations: [], hypotheses: [], coverage: { honest: empty(), adversarial: empty() },
     gate: { abstentions: [], suppressed: { total: 0, byKind: {}, examples: [] }, candidatesWithOnlySuppressedCounterexamples: [], withheld: [] },
   };
+  if (engine.deployment) report.deployment = engine.deployment;
   if (engine.abstained || !engine.root) return { report, engine, collectors: [] };
 
   const narrow = engine.checks; const parts = q?.refinement ? partitionChecks(engine) : [];
