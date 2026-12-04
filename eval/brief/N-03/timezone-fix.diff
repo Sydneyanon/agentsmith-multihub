@@ -1,0 +1,52 @@
+diff --git a/apps/api/src/bounties/adapters.ts b/apps/api/src/bounties/adapters.ts
+index d03fe13..928da8c 100644
+--- a/apps/api/src/bounties/adapters.ts
++++ b/apps/api/src/bounties/adapters.ts
+@@ -42,9 +42,12 @@ export function uniqCI(values: readonly string[]): string[] {
+   return out;
+ }
+ 
+-const isoDate = (v: unknown): string | null => {
++/** a stated calendar date as YYYY-MM-DD. Text without a zone ("22 Oct 2026") is read as UTC, so the result does not depend on the
++ *  host's time zone (it moved a day east of UTC before; CLAUDE-BRIEF N-03). Text with a zone or time is parsed as written. */
++export const isoDate = (v: unknown): string | null => {
+   if (typeof v !== "string" || !v.trim()) return null;
+-  const t = Date.parse(v); return Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : null;
++  const utc = Date.parse(`${v.trim()} UTC`);
++  const t = Number.isFinite(utc) ? utc : Date.parse(v); return Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : null;
+ };
+ 
+ // ---------------------------------------------------------------------------------------------------------------------------
+diff --git a/apps/api/src/bounties/bounties.test.ts b/apps/api/src/bounties/bounties.test.ts
+index a979b42..2f5a7fe 100644
+--- a/apps/api/src/bounties/bounties.test.ts
++++ b/apps/api/src/bounties/bounties.test.ts
+@@ -1,5 +1,5 @@
+ import { describe, expect, it } from "vitest";
+-import { classifyTags, communityBoard, hackenproof, immunefi, parseBoard, parseHackenproofPage, parseImmunefi, parseSherlock, sherlock, ADAPTERS } from "./adapters.js";
++import { classifyTags, communityBoard, isoDate, hackenproof, immunefi, parseBoard, parseHackenproofPage, parseImmunefi, parseSherlock, sherlock, ADAPTERS } from "./adapters.js";
+ import { canonicalFromUrl, nameKey, normaliseUrl } from "./canonical.js";
+ import { classifyXUrl, cleanTitle, embeddedData, extractOpportunities, htmlToDocument, parseOembed } from "./extract.js";
+ import { assertPublicHttpUrl, createHttpGet, robotsAllows } from "./http.js";
+@@ -50,6 +50,21 @@ describe("source adapters on real captured content (2026-11-27)", () => {
+     expect(h.find((x) => x.sourceRef === "hackenproof:redstone-smart-contracts")).toMatchObject({ projectName: "RedStone", maxReward: 250000, statusClaim: "active", launchedAt: "2026-10-22", sourceUpdatedAt: "2026-10-30" });
+     expect(parseHackenproofPage(EMPTY_HP_PAGE)).toEqual([]);
+   });
++  it("stated dates do not depend on the host's time zone (CLAUDE-BRIEF N-03)", () => {
++    const before = process.env.TZ;
++    try {
++      for (const tz of ["UTC", "Australia/Sydney", "America/Los_Angeles", "Pacific/Kiritimati"]) {
++        process.env.TZ = tz;
++        expect(isoDate("22 Oct 2026"), tz).toBe("2026-10-22");
++        expect(isoDate("Oct 30, 2026"), tz).toBe("2026-10-30");
++        expect(isoDate("2026-10-22"), tz).toBe("2026-10-22");
++        expect(isoDate("2026-10-22T23:30:00Z"), tz).toBe("2026-10-22");
++        expect(isoDate("2026-10-22T23:30:00-05:00"), tz).toBe("2026-10-23");
++        expect(isoDate("not a date"), tz).toBeNull();
++        expect(parseHackenproofPage(HACKENPROOF_HTML()).find((x) => x.sourceRef === "hackenproof:redstone-smart-contracts"), tz).toMatchObject({ launchedAt: "2026-10-22", sourceUpdatedAt: "2026-10-30" });
++      }
++    } finally { if (before === undefined) delete process.env.TZ; else process.env.TZ = before; }
++  });
+   it("tags are split into chains, asset types and technologies without dropping unknown ones", () => {
+     expect(classifyTags(["ETH", "Arbitrum", "Smart Contracts", "Websites & apps", "Solidity", "Lending", "smart contracts"])).toEqual({ chains: ["Ethereum", "Arbitrum"], assetTypes: ["Smart Contracts", "Websites & apps"], technologies: ["Solidity", "Lending"] });
+   });

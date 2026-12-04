@@ -42,9 +42,12 @@ export function uniqCI(values: readonly string[]): string[] {
   return out;
 }
 
-const isoDate = (v: unknown): string | null => {
+/** a stated calendar date as YYYY-MM-DD. Text without a zone ("22 Oct 2026") is read as UTC, so the result does not depend on the
+ *  host's time zone (it moved a day east of UTC before; CLAUDE-BRIEF N-03). Text with a zone or time is parsed as written. */
+export const isoDate = (v: unknown): string | null => {
   if (typeof v !== "string" || !v.trim()) return null;
-  const t = Date.parse(v); return Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : null;
+  const utc = Date.parse(`${v.trim()} UTC`);
+  const t = Number.isFinite(utc) ? utc : Date.parse(v); return Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : null;
 };
 
 // ---------------------------------------------------------------------------------------------------------------------------

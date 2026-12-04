@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classifyTags, communityBoard, hackenproof, immunefi, parseBoard, parseHackenproofPage, parseImmunefi, parseSherlock, sherlock, ADAPTERS } from "./adapters.js";
+import { classifyTags, communityBoard, isoDate, hackenproof, immunefi, parseBoard, parseHackenproofPage, parseImmunefi, parseSherlock, sherlock, ADAPTERS } from "./adapters.js";
 import { canonicalFromUrl, nameKey, normaliseUrl } from "./canonical.js";
 import { classifyXUrl, cleanTitle, embeddedData, extractOpportunities, htmlToDocument, parseOembed } from "./extract.js";
 import { assertPublicHttpUrl, createHttpGet, robotsAllows } from "./http.js";
@@ -49,6 +49,21 @@ describe("source adapters on real captured content (2026-11-27)", () => {
     expect(h).toHaveLength(10);
     expect(h.find((x) => x.sourceRef === "hackenproof:redstone-smart-contracts")).toMatchObject({ projectName: "RedStone", maxReward: 250000, statusClaim: "active", launchedAt: "2026-10-22", sourceUpdatedAt: "2026-10-30" });
     expect(parseHackenproofPage(EMPTY_HP_PAGE)).toEqual([]);
+  });
+  it("stated dates do not depend on the host's time zone (CLAUDE-BRIEF N-03)", () => {
+    const before = process.env.TZ;
+    try {
+      for (const tz of ["UTC", "Australia/Sydney", "America/Los_Angeles", "Pacific/Kiritimati"]) {
+        process.env.TZ = tz;
+        expect(isoDate("22 Oct 2026"), tz).toBe("2026-10-22");
+        expect(isoDate("Oct 30, 2026"), tz).toBe("2026-10-30");
+        expect(isoDate("2026-10-22"), tz).toBe("2026-10-22");
+        expect(isoDate("2026-10-22T23:30:00Z"), tz).toBe("2026-10-22");
+        expect(isoDate("2026-10-22T23:30:00-05:00"), tz).toBe("2026-10-23");
+        expect(isoDate("not a date"), tz).toBeNull();
+        expect(parseHackenproofPage(HACKENPROOF_HTML()).find((x) => x.sourceRef === "hackenproof:redstone-smart-contracts"), tz).toMatchObject({ launchedAt: "2026-10-22", sourceUpdatedAt: "2026-10-30" });
+      }
+    } finally { if (before === undefined) delete process.env.TZ; else process.env.TZ = before; }
   });
   it("tags are split into chains, asset types and technologies without dropping unknown ones", () => {
     expect(classifyTags(["ETH", "Arbitrum", "Smart Contracts", "Websites & apps", "Solidity", "Lending", "smart contracts"])).toEqual({ chains: ["Ethereum", "Arbitrum"], assetTypes: ["Smart Contracts", "Websites & apps"], technologies: ["Solidity", "Lending"] });
