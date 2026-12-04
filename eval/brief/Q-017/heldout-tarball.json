@@ -1,0 +1,18 @@
+{
+ "schema": "agentsmith-heldout-transfer/1",
+ "rule": "agentsmith-n12-heldout/1",
+ "label": "dev-grade held-out, not fully blind (Grok, Phase 1 verification)",
+ "custodian": "Grok (lead), per Grok's Phase 1 verification relayed by TSK on 2026-12-04",
+ "manifest_sha256": "dba1c96ad77e5e484135cc885d1863a6907f549d55e51faf142e42b69b6b92b5",
+ "tarball": "heldout.tar.gz",
+ "tarball_command": "tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -cf - n12-heldout | gzip -n > heldout.tar.gz",
+ "tarball_sha256": "b7f0f8882649385ac4b386b86bc5a7525524998e71204efab523ebc5d86e8e75",
+ "tarball_entries": 64,
+ "encrypted": "heldout-agentsmith-n12-heldout-1.tar.gz.cms",
+ "encryption_command": "openssl cms -encrypt -binary -aes256 -outform DER -in heldout.tar.gz -out heldout-agentsmith-n12-heldout-1.tar.gz.cms grok-heldout.crt",
+ "recipient_certificate_sha256": "81c50dd4ff601977a76c445995ddba6f31608fd07fe7c84ca0595e29979c385f",
+ "recipient_subject": "CN = Grok heldout custody",
+ "encrypted_sha256": "f5c59ef1896151c49b9d484a021afcc99a016d69ed4c571b5d6cf6d7514b46c3",
+ "transfer_branch": "claude/heldout-transfer (the .cms file only; deleted after Grok confirms)",
+ "note": "CMS encryption is randomised: re-encrypting gives a different encrypted_sha256; tarball_sha256 is the stable identity. Plaintext copies are deleted once Grok confirms receipt."
+}
