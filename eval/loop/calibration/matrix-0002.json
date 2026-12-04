@@ -8,7 +8,7 @@
   "any engine on fixed: ran+(false-alarm|flagged|fired|supports) -> false_positive; ran+any other outcome -> rejected_fixed",
   "any engine, any version: abstained|failed|not_run -> not_analysed with the cell's code; no fixed cell -> no_fixed_version",
   "entry status: detected if any engine detected or reproduced; flagged_only if only unclassified flags; missed if at least one engine analysed it and none flagged; not_analysed otherwise",
-  "location (N-11, Structural and Slither, vulnerable version, entries with a line label): a finding matches when its class counts for the entry's class (apps/api/src/library/classes.ts ENGINE_CLASSES); hit_file = any matching finding; hit_line = a matching finding on a line within 5 of a labelled line, or in a labelled function; hit_function = a matching finding in a labelled function",
+  "location (N-11, Structural and Slither, vulnerable version, entries with a line label): a finding matches when its class counts for the entry's class (apps/api/src/library/classes.ts ENGINE_CLASSES); hit_file = any matching finding; hit_line = a matching finding on a line within 5 of a labelled line, or in a labelled function (line-or-function); hit_line_strict = a matching finding on a line within 5 of a labelled line, no function fallback; hit_function = a matching finding in a labelled function",
   "class_match: strict when a matching finding's class is the entry's own class (STRICT_CLASS), broadened when only another class that counts for it matched (for example tx-origin for access-control), null when nothing matched",
   "unmapped_signal: Slither detectors that fired on the vulnerable version and are mapped to no class (never counted as a detection)"
  ],
@@ -154,6 +154,7 @@
      "scored": 143,
      "file": 91,
      "line": 90,
+     "line_strict": 87,
      "function": 88,
      "strict": 86,
      "broadened": 5
@@ -162,6 +163,7 @@
      "scored": 135,
      "file": 87,
      "line": 87,
+     "line_strict": 87,
      "function": 87,
      "strict": 84,
      "broadened": 3
@@ -170,6 +172,7 @@
      "scored": 143,
      "file": 102,
      "line": 101,
+     "line_strict": 99,
      "function": 101,
      "strict": 99,
      "broadened": 3
@@ -280,18 +283,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": true,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": "strict"
     }
@@ -373,18 +379,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -470,18 +479,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -564,18 +576,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -657,18 +672,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -750,18 +768,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -845,18 +866,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -937,18 +961,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "broadened"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -1029,6 +1056,7 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": false,
      "hit_function": true,
      "class_match": "strict"
     },
@@ -1036,6 +1064,7 @@
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": false,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -1115,18 +1144,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "broadened"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -1216,18 +1248,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "broadened"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -1308,18 +1343,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "broadened"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "broadened"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "broadened"
     }
@@ -1403,18 +1441,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -1501,18 +1542,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "broadened"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "broadened"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "broadened"
     }
@@ -1591,18 +1635,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -1683,18 +1730,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -1775,18 +1825,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "broadened"
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "broadened"
     }
@@ -1865,18 +1918,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -1953,18 +2009,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -2045,18 +2104,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -2135,18 +2197,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -2223,18 +2288,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -2311,18 +2379,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -2400,18 +2471,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -2488,18 +2562,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -2576,18 +2653,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -2664,18 +2744,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -2752,18 +2835,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -2840,6 +2926,7 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
@@ -2847,6 +2934,7 @@
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -2921,18 +3009,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -3009,18 +3100,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -3099,18 +3193,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -3189,18 +3286,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -3279,18 +3379,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -3374,18 +3477,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -3465,18 +3571,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -3555,18 +3664,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -3650,18 +3762,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -3743,18 +3858,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -3834,18 +3952,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -3925,18 +4046,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -4024,18 +4148,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -4112,18 +4239,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -4201,18 +4331,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -4290,18 +4423,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -4380,18 +4516,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -4473,6 +4612,7 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
@@ -4480,6 +4620,7 @@
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -4554,18 +4695,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -4644,18 +4788,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -4733,18 +4880,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -4823,18 +4973,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -4912,18 +5065,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -5004,18 +5160,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -5096,18 +5255,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -5192,18 +5354,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -5287,18 +5452,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -5383,18 +5551,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -5478,18 +5649,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -5573,18 +5747,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -5671,18 +5848,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -5766,18 +5946,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -5863,18 +6046,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -5958,18 +6144,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -6055,18 +6244,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -6150,18 +6342,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -6247,18 +6442,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -6342,18 +6540,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -6439,18 +6640,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -6535,18 +6739,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -6631,18 +6838,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -6727,18 +6937,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -6822,18 +7035,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -6918,18 +7134,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -7014,18 +7233,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -7111,18 +7333,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -7204,18 +7429,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -7299,18 +7527,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": false,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -7394,18 +7625,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -7487,6 +7721,7 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": false,
      "hit_function": true,
      "class_match": "strict"
     },
@@ -7494,6 +7729,7 @@
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": false,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -7570,6 +7806,7 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
@@ -7577,6 +7814,7 @@
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -7654,18 +7892,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -7745,6 +7986,7 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
@@ -7752,6 +7994,7 @@
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -7829,18 +8072,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -7924,18 +8170,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -8016,18 +8265,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -8113,18 +8365,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -8201,18 +8456,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -8291,18 +8549,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -8384,18 +8645,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -8474,18 +8738,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -8563,18 +8830,21 @@
     "structural": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "slither": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     },
     "union": {
      "hit_file": false,
      "hit_line": false,
+     "hit_line_strict": false,
      "hit_function": false,
      "class_match": null
     }
@@ -8657,18 +8927,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": false,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -8752,18 +9025,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -8846,18 +9122,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -8947,18 +9226,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -9044,18 +9326,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -9142,18 +9427,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -9240,18 +9528,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -9336,18 +9627,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -9430,18 +9724,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -9525,18 +9822,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -9622,18 +9922,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -9719,18 +10022,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -9813,18 +10119,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -9908,18 +10217,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -10004,18 +10316,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -10100,18 +10415,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -10198,18 +10516,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -10300,18 +10621,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -10396,18 +10720,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -10490,18 +10817,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -10586,18 +10916,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": false,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -10681,18 +11014,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -10775,18 +11111,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -10873,6 +11212,7 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
@@ -10880,6 +11220,7 @@
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -10959,18 +11300,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -11057,18 +11401,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -11155,18 +11502,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -11252,18 +11602,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -11347,18 +11700,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -11444,18 +11800,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -11544,18 +11903,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -11643,18 +12005,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -11740,18 +12105,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -11837,18 +12205,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -11932,18 +12303,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -12031,18 +12405,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -12128,18 +12505,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -12222,18 +12602,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -12317,18 +12700,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -12413,18 +12799,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -12508,18 +12897,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -12602,18 +12994,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -12696,18 +13091,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -12791,18 +13189,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -12893,18 +13294,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -12988,18 +13392,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -13080,18 +13487,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -13174,18 +13584,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -13267,18 +13680,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -13365,18 +13781,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -13457,18 +13876,21 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "slither": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }
@@ -13549,6 +13971,7 @@
     "structural": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     },
@@ -13556,6 +13979,7 @@
     "union": {
      "hit_file": true,
      "hit_line": true,
+     "hit_line_strict": true,
      "hit_function": true,
      "class_match": "strict"
     }

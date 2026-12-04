@@ -61,11 +61,11 @@ describe("N-11: line, function and class-match scoring", () => {
     ];
     const m = buildMatrix(cells, [{ id: "a", source: "smartbugs-curated", class: "access-control" }], { cells_sha256: "x", entries_sha256: "y" }, null, { a: { lines: [31], functions: ["withdraw"] } });
     const r = m.rows[0]!;
-    expect(r.location!.structural).toEqual({ hit_file: true, hit_line: false, hit_function: false, class_match: "broadened" });
-    expect(r.location!.slither).toEqual({ hit_file: true, hit_line: true, hit_function: true, class_match: "strict" });
-    expect(r.location!.union).toEqual({ hit_file: true, hit_line: true, hit_function: true, class_match: "strict" });
+    expect(r.location!.structural).toEqual({ hit_file: true, hit_line: false, hit_line_strict: false, hit_function: false, class_match: "broadened" });
+    expect(r.location!.slither).toEqual({ hit_file: true, hit_line: true, hit_line_strict: true, hit_function: true, class_match: "strict" });
+    expect(r.location!.union).toEqual({ hit_file: true, hit_line: true, hit_line_strict: true, hit_function: true, class_match: "strict" });
     expect(r.unmapped_signal).toEqual(["timestamp"]);
-    expect(m.totals.location.by.structural).toMatchObject({ scored: 1, file: 1, line: 0, function: 0, broadened: 1 });
+    expect(m.totals.location.by.structural).toMatchObject({ scored: 1, file: 1, line: 0, line_strict: 0, function: 0, broadened: 1 });
     expect(m.totals.unmapped_signal).toEqual({ timestamp: 1 });
   });
   it("a line within 5 counts, 6 away does not; no label means no location score", () => {
@@ -73,5 +73,12 @@ describe("N-11: line, function and class-match scoring", () => {
       [{ id: "b", source: "s", class: "reentrancy" }], { b: { lines: [20], functions: ["withdraw"] } })[0]!.location!.structural!.hit_line;
     expect([at(15), at(25), at(14), at(26)]).toEqual([true, true, false, false]);
     expect(buildRows([cell("c", "vulnerable", "structural", "ran", "missed")], [{ id: "c", source: "s", class: "reentrancy" }])[0]!.location).toBeNull();
+  });
+  it("hit_line is line-or-function; hit_line_strict needs a line within 5 (Grok, Phase 1 verification)", () => {
+    const loc = (line: number, fn: string) => buildRows([{ ...cell("d", "vulnerable", "structural", "ran", "detected"), findings: [{ class: "reentrancy", function: fn, lines: [line] }] }],
+      [{ id: "d", source: "s", class: "reentrancy" }], { d: { lines: [20], functions: ["withdraw"] } })[0]!.location!.structural!;
+    expect(loc(90, "withdraw")).toMatchObject({ hit_line: true, hit_line_strict: false, hit_function: true });
+    expect(loc(22, "other")).toMatchObject({ hit_line: true, hit_line_strict: true, hit_function: false });
+    expect(loc(90, "other")).toMatchObject({ hit_line: false, hit_line_strict: false, hit_function: false });
   });
 });

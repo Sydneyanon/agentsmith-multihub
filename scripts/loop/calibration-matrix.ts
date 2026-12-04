@@ -30,7 +30,7 @@ export const MATRIX_RULES = [
   "any engine on fixed: ran+(false-alarm|flagged|fired|supports) -> false_positive; ran+any other outcome -> rejected_fixed",
   "any engine, any version: abstained|failed|not_run -> not_analysed with the cell's code; no fixed cell -> no_fixed_version",
   "entry status: detected if any engine detected or reproduced; flagged_only if only unclassified flags; missed if at least one engine analysed it and none flagged; not_analysed otherwise",
-  "location (N-11, Structural and Slither, vulnerable version, entries with a line label): a finding matches when its class counts for the entry's class (apps/api/src/library/classes.ts ENGINE_CLASSES); hit_file = any matching finding; hit_line = a matching finding on a line within 5 of a labelled line, or in a labelled function; hit_function = a matching finding in a labelled function",
+  "location (N-11, Structural and Slither, vulnerable version, entries with a line label): a finding matches when its class counts for the entry's class (apps/api/src/library/classes.ts ENGINE_CLASSES); hit_file = any matching finding; hit_line = a matching finding on a line within 5 of a labelled line, or in a labelled function (line-or-function); hit_line_strict = a matching finding on a line within 5 of a labelled line, no function fallback; hit_function = a matching finding in a labelled function",
   "class_match: strict when a matching finding's class is the entry's own class (STRICT_CLASS), broadened when only another class that counts for it matched (for example tx-origin for access-control), null when nothing matched",
   "unmapped_signal: Slither detectors that fired on the vulnerable version and are mapped to no class (never counted as a detection)",
 ] as const;
@@ -42,7 +42,7 @@ export const LINE_WINDOW = 5;
 export interface FindingLike { class: string | null; check?: string; function: string | null; lines: number[] }
 export interface CellLike { entry: string; version: string; engine: string; state: string; code: string | null; outcome: string | null; detail?: string | null; findings?: FindingLike[] }
 export interface LabelLike { lines: number[]; functions: string[] }
-export interface Location { hit_file: boolean; hit_line: boolean; hit_function: boolean; class_match: "strict" | "broadened" | null }
+export interface Location { hit_file: boolean; hit_line: boolean; hit_line_strict: boolean; hit_function: boolean; class_match: "strict" | "broadened" | null }
 export interface EntryLike { id: string; source: string; class: string; partition?: string }
 export interface EngineResult<R> { result: R; reason: string | null; detail: string | null }
 export interface Row {
@@ -93,11 +93,11 @@ export function locationOf(engine: "structural" | "slither", libraryClass: strin
   const inFn = (f: FindingLike) => f.function !== null && label.functions.includes(f.function);
   const near = (f: FindingLike) => f.lines.some((l) => label.lines.some((x) => Math.abs(l - x) <= LINE_WINDOW));
   const strict = matching.some((f) => f.class === STRICT_CLASS[libraryClass]);
-  return { hit_file: matching.length > 0, hit_line: matching.some((f) => near(f) || inFn(f)), hit_function: matching.some(inFn), class_match: matching.length ? (strict ? "strict" : "broadened") : null };
+  return { hit_file: matching.length > 0, hit_line: matching.some((f) => near(f) || inFn(f)), hit_line_strict: matching.some(near), hit_function: matching.some(inFn), class_match: matching.length ? (strict ? "strict" : "broadened") : null };
 }
 const unionOf = (a: Location | null, b: Location | null): Location | null => {
   if (!a && !b) return null; const x = a ?? b!, y = b ?? a!;
-  return { hit_file: x.hit_file || y.hit_file, hit_line: x.hit_line || y.hit_line, hit_function: x.hit_function || y.hit_function,
+  return { hit_file: x.hit_file || y.hit_file, hit_line: x.hit_line || y.hit_line, hit_line_strict: x.hit_line_strict || y.hit_line_strict, hit_function: x.hit_function || y.hit_function,
     class_match: x.class_match === "strict" || y.class_match === "strict" ? "strict" : x.class_match ?? y.class_match };
 };
 
@@ -136,7 +136,7 @@ export interface Matrix {
     fixed_versions: number; fixed_rejected_by_all_analysing: number; fixed_false_positive: number;
     by_class: Record<string, { entries: number; detected: number; flagged_only: number; missed: number; not_analysed: number }>;
     /** N-11, over rows with a line label: how many each of Structural, Slither and their union hit at file, line and function level */
-    location: { labelled: number; by: Record<"structural" | "slither" | "union", { scored: number; file: number; line: number; function: number; strict: number; broadened: number }> };
+    location: { labelled: number; by: Record<"structural" | "slither" | "union", { scored: number; file: number; line: number; line_strict: number; function: number; strict: number; broadened: number }> };
     unmapped_signal: Record<string, number>;
   };
   rows: Row[];
@@ -162,7 +162,7 @@ export function buildMatrix(cells: readonly CellLike[], entries: readonly EntryL
       location: (() => {
         const lab = rows.filter((r) => r.location);
         const tally = (k: "structural" | "slither" | "union") => { const xs = lab.map((r) => r.location![k]).filter((x): x is Location => !!x);
-          return { scored: xs.length, file: xs.filter((x) => x.hit_file).length, line: xs.filter((x) => x.hit_line).length, function: xs.filter((x) => x.hit_function).length, strict: xs.filter((x) => x.class_match === "strict").length, broadened: xs.filter((x) => x.class_match === "broadened").length }; };
+          return { scored: xs.length, file: xs.filter((x) => x.hit_file).length, line: xs.filter((x) => x.hit_line).length, line_strict: xs.filter((x) => x.hit_line_strict).length, function: xs.filter((x) => x.hit_function).length, strict: xs.filter((x) => x.class_match === "strict").length, broadened: xs.filter((x) => x.class_match === "broadened").length }; };
         return { labelled: lab.length, by: { structural: tally("structural"), slither: tally("slither"), union: tally("union") } };
       })(),
       unmapped_signal: count(rows.flatMap((r) => r.unmapped_signal)),
