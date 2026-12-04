@@ -23,9 +23,12 @@ import { libraryViewOf } from "../apps/api/src/library/view-shape.js";
 import { libraryLessons, MIN_REAL_PAIRS, NEEDS_RESEARCH_BELOW, UNDERSTANDING_RULES_VERSION, UNDERSTOOD_AT_LEAST, understandingMap, type MapRow } from "../apps/api/src/library/understanding.js";
 import { ensureSources, imageKey, intake, libraryStore, readSources, SLITHER_LABEL, slitherRunner, STRUCTURAL_LABEL, study } from "./library/build.js";
 import { nothingNew, readState, writeState, type CandidateState, type CycleInputs, type CycleState } from "./brain-cycle/state.js";
-import { buildRunReport, nothingNewEngines, renderReport, reportJson, type RunFacts } from "./brain-cycle/report.js";
+import { brainFacts, buildRunReport, nothingNewEngines, renderReport, reportJson, type RunFacts } from "./brain-cycle/report.js";
 import { applyFailures, buildCells, checkCells, engineCells, libraryInputs, readCells, slitherRawRunner, unmappedSlither, writeCells, type Cell, type ProvenanceFailure, type RawStore } from "./brain-cycle/cells.js";
 import { ENGINE_REGISTRY, ENGINE_REGISTRY_VERSION } from "./brain-cycle/engines.js";
+import { FOUNDRY_CYCLE_TIMEOUT_MS, foundryRunner } from "./brain-cycle/foundry.js";
+import { investigate, writeBrain } from "./brain-cycle/investigate.js";
+import type { CandidateRunner } from "./brain-cycle/experiments.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const RECORDS_DIR = "library/records";
@@ -84,7 +87,9 @@ export async function main(): Promise<number> {
   const written = writeRecords(ROOT, entries, records, manifest, map, lessons, weaknesses, proposals, image.ok ? SLITHER_LABEL : `${SLITHER_LABEL} NOT RUN: ${image.reason}`);
   for (const line of changeSummary(previous, { entries, map, proposals })) log(line);
   // stage 2: one cell per (entry, version, engine), raw output with provenance, checked before writing and again as read back (AM-3)
-  const built = await buildCells({ entries, records, store, slither: image.ok ? { run: slitherRawRunner(image), lockSha256: image.lockSha256 } : null, log });
+  const tool = (name: string, version?: string) => { const m = image.ok ? image.manifest.find((t) => t.name === name && (!version || t.version === version)) : undefined; return m ? { name, version: m.version, sha256: m.sha256 } : null; };
+  const foundry = image.ok ? { run: foundryRunner(image), lockSha256: image.lockSha256, tools: [tool("forge"), tool("forge-std")].filter((t): t is NonNullable<typeof t> => !!t), solc: (v: string) => tool("solc", v) } : null;
+  const built = await buildCells({ entries, records, store, slither: image.ok ? { run: slitherRawRunner(image), lockSha256: image.lockSha256 } : null, foundry, log });
   const ctx = { registry: ENGINE_REGISTRY, lock: readToolsLock(), inputFiles: libraryInputs(entries, store) };
   const before = checkCells(built.cells, { ...ctx, raw: built.raw });
   const cells = applyFailures(built.cells, before);
@@ -93,8 +98,12 @@ export async function main(): Promise<number> {
   const back = readCells(results); const after = checkCells(back.cells, { ...ctx, raw: back.raw });
   const failures = [...before, ...after.filter((f) => !before.some((b) => b.cell === f.cell && b.check === f.check))];
   log(`[brain:cycle] cells: ${cells.length} (${cells.filter((c) => c.state === "ran" || c.state === "abstained").length} executed); provenance failures ${failures.length}`);
+  // stage 3: the Brain's investigation over the checked cells (selection, comparison, weaknesses, hypotheses, experiments, Sentinel, lessons)
+  const candidateRun = image.ok ? async (i: Parameters<CandidateRunner>[0]) => (await import("../apps/api/src/engine/reproduction/candidate-ac-role-2.js")).runCandidate({ ...i, image, timeoutMs: FOUNDRY_CYCLE_TIMEOUT_MS }) : null;
+  const brain = await investigate({ entries, cells: back.cells.filter((c) => !failures.some((f) => f.cell === c.id)), raw: back.raw, store, candidateRun, lockSha256: image.ok ? image.lockSha256 : null, log });
+  writeBrain(results, brain);
   writeState(statePath, { schema: "agentsmith-brain-cycle-state/1", ...inputs, records_hash: written, open_proposals: proposals.slice(0, 5).map((p) => ({ id: p.id, ready: p.ready, next_step: p.next_step })), runs: state.runs + 1 });
-  writeRunReport(reportDir, runFacts(state, inputs, date, previous, entries, records, map, proposals, { cells, raw: back.raw, failures }), log);
+  writeRunReport(reportDir, { ...runFacts(state, inputs, date, previous, entries, records, map, proposals, { cells, raw: back.raw, failures }), brain: brainFacts(brain) }, log);
   log(`[brain:cycle] done in ${Math.round((Date.now() - t0) / 1000)} s; records ${written.slice(0, 12)}; state ${statePath}`);
   return 0;
 }

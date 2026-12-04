@@ -14,7 +14,9 @@
  * 2026-12-04), never into the source tree; the existing study records (library/records) are not touched.
  *
  * Stage 2 collects evidence only (AM-4): this module draws no conclusion from the raw output and writes no hypothesis, proposal or request.
- * Foundry and APEX are not enabled: their cells are `not_run:not_enabled_yet` and nothing here starts either of them.
+ * Stage 3 adds two engines, both still evidence collection: APEX runs on every version as a MEASUREMENT (apex.ts; every violation it
+ * raises is labelled unvalidated) and Foundry reproduces the other engines' leads with the frozen templates, on the vulnerable version and
+ * on its fixed twin (foundry.ts). Conclusions are drawn only in brain.ts, from these cells.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -28,14 +30,16 @@ import { enginesClaiming } from "../../apps/api/src/library/classes.js";
 import { sha256 } from "../../apps/api/src/library/isolation.js";
 import type { Entry, StudyRecord } from "../../apps/api/src/library/types.js";
 import { ENGINE_IDS, ENGINE_REGISTRY, registryEntry, SLITHER_TIME_CAP_MS, type EngineId, type RegistryEntry } from "./engines.js";
+import { APEX_CONFIG, apexDetail, apexRaw, type ApexViolation } from "./apex.js";
+import { anchorsOf, apexLeads, FOUNDRY_CONFIG, foundryCellOf, readFoundryCache, reproduceVersion, slitherLeads, structuralLeads, templateClass, writeFoundryCache, type Anchor, type FoundryRunner } from "./foundry.js";
 
 export const CELLS_SCHEMA = "agentsmith-brain-cycle-cells/1";
 export const RAW_SCHEMA = "agentsmith-brain-cycle-raw/1";
 /** relative to the results directory (by default `engine-results/` beside the state file) */
 export const CELLS_FILE = "cells.json";
 export const RAW_DIR = "raw";
-/** engines whose raw output is kept (the others never execute in stage 2) */
-export const RAW_ENGINES = ["structural", "slither", "weirdness"] as const;
+/** engines whose raw output is kept: all five from stage 3 */
+export const RAW_ENGINES = ["structural", "slither", "weirdness", "apex", "foundry"] as const;
 
 export type CellState = "ran" | "abstained" | "not_run" | "not_applicable" | "failed";
 export type Version = "vulnerable" | "fixed" | "none";
@@ -56,15 +60,17 @@ export interface Cell {
   state: CellState;
   /** the abstention code, the not-run reason or the failed check; null when it ran */
   code: string | null;
-  /** for a `ran` cell: Structural and Slither copy the study record's outcome (detected / missed / quiet / false-alarm); Weirdness says flagged or quiet */
+  /** for a `ran` cell: Structural and Slither copy the study record's outcome (detected / missed / quiet / false-alarm); Weirdness says flagged or
+   * quiet; APEX fired or quiet (unvalidated); Foundry the strongest lead verdict (supports, weakens, measurement, inconclusive) */
   outcome: string | null;
   detail: string | null;
-  /** does the engine claim a class that covers the entry's Library class? null when the engine claims no Library class (Weirdness, APEX) */
+  /** does the engine claim a class that covers the entry's Library class? null when the engine claims no Library class (Weirdness, APEX);
+   * for Foundry: whether a frozen template covers the Library class */
   in_scope: boolean | null;
   provenance: Provenance;
 }
 export type RawStore = Record<(typeof RAW_ENGINES)[number], Map<string, string>>;
-export const emptyRaw = (): RawStore => ({ structural: new Map(), slither: new Map(), weirdness: new Map() });
+export const emptyRaw = (): RawStore => ({ structural: new Map(), slither: new Map(), weirdness: new Map(), apex: new Map(), foundry: new Map() });
 
 const PROVENANCE_FIELDS: Array<[string, (p: Provenance) => unknown]> = [
   ["engine.id", (p) => p.engine?.id], ["engine.version", (p) => p.engine?.version], ["tools", (p) => p.tools], ["tools_lock_sha256", (p) => p.tools_lock_sha256 === undefined ? undefined : true],
@@ -130,6 +136,8 @@ export interface CellsInput {
   entries: Entry[]; records: StudyRecord[]; store: string;
   /** null when the tools image is not verified (its cells are `not_run:tools_image_unverified`) */
   slither: { run: SlitherRawRun; lockSha256: string } | null;
+  /** null when the tools image is not verified (Foundry cells are `not_run:tools_image_unverified`); tools: forge and forge-std from the image */
+  foundry: { run: FoundryRunner; lockSha256: string; tools: Tool[]; solc: (version: string) => Tool | null } | null;
   log: (s: string) => void;
 }
 /** The library-relative input path, as the study used it (scripts/library/build.ts). */
@@ -137,17 +145,17 @@ const studyPath = (where: string): string => `contracts/${where.split("/").slice
 const sameList = (a: readonly string[], b: readonly string[]) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
 
 export async function buildCells(input: CellsInput): Promise<{ cells: Cell[]; raw: RawStore }> {
-  const { entries, records, store, slither, log } = input;
+  const { entries, records, store, slither, foundry, log } = input;
   const study = new Map(records.map((r) => [r.id, r]));
   const raw = emptyRaw(); const cells: Cell[] = [];
   const cacheFile = join(store, "raw-cache-slither.json");
   const cache = existsSync(cacheFile) ? (JSON.parse(readFileSync(cacheFile, "utf8")) as Record<string, Awaited<ReturnType<SlitherRawRun>>>) : {};
-  let fresh = 0;
+  let fresh = 0; let freshFoundry = 0; const fcache = foundry ? readFoundryCache(store) : {};
   for (const e of entries) {
     const versions = (["vulnerable", "fixed"] as const).flatMap((v) => { const p = v === "vulnerable" ? e.parts.vulnerable_code : e.parts.fixed_code; return p.status === "present" && p.where?.endsWith(".sol") ? [{ v, where: p.where }] : []; });
     const scope = new Set(enginesClaiming(e.class));
     const base = (engine: EngineId, version: Version, files: Array<{ path: string; sha256: string }>): Pick<Cell, "id" | "entry" | "version" | "engine" | "in_scope"> & { files: typeof files } =>
-      ({ id: `${e.id}/${version}/${engine}`, entry: e.id, version, engine, in_scope: engine === "structural" || engine === "slither" ? scope.has(engine) : null, files });
+      ({ id: `${e.id}/${version}/${engine}`, entry: e.id, version, engine, in_scope: engine === "structural" || engine === "slither" ? scope.has(engine) : engine === "foundry" ? templateClass(e.class) !== null : null, files });
     const cell = (b: ReturnType<typeof base>, state: CellState, code: string | null, x: { outcome?: string | null; detail?: string | null; tools?: Tool[]; lock?: string | null; config: Record<string, unknown>; output: string | null; note: string }): Cell => {
       const reg = registryEntry(b.engine);
       return sealCell({ id: b.id, entry: b.entry, version: b.version, engine: b.engine, state, code, outcome: x.outcome ?? null, detail: x.detail ?? null, in_scope: b.in_scope,
@@ -164,9 +172,11 @@ export async function buildCells(input: CellsInput): Promise<{ cells: Cell[]; ra
       }
       continue;
     }
+    let twin: Anchor[] = []; // the vulnerable version's anchors, re-run on the fixed version
     for (const { v, where } of versions) {
       const text = readFileSync(join(store, where), "utf8"); const path = studyPath(where);
       const files = [{ path, sha256: sha256(text) }]; const im = manifestOf(files);
+      let structuralText: string | null = null; let slitherText: string | null = null; let apexViolations: ApexViolation[] = [];
       // Structural: the study record is the outcome; the raw run must agree with it
       {
         const b = base("structural", v, files); const s = study.get(b.id);
@@ -175,7 +185,7 @@ export async function buildCells(input: CellsInput): Promise<{ cells: Cell[]; ra
         else if (s.status !== "ran") cells.push(cell(b, "abstained", s.status.replace(/^abstained:\s*/, ""), { config: STRUCTURAL_CONFIG, output: null, note: "the engine abstained before producing output" }));
         else if (!r.ok) cells.push(cell(b, "failed", "raw run crashed where the study ran", { config: STRUCTURAL_CONFIG, output: null, note: "no raw output" }));
         else {
-          const h = sha256(r.raw); raw.structural.set(h, r.raw);
+          const h = sha256(r.raw); raw.structural.set(h, r.raw); structuralText = r.raw;
           if (!sameList(r.classes, s.raised)) cells.push(cell(b, "failed", "raw output disagrees with the study record", { config: STRUCTURAL_CONFIG, output: h, note: `raw classes ${r.classes.join(",") || "none"}; study ${s.raised.join(",") || "none"}` }));
           else cells.push(cell(b, "ran", null, { outcome: s.outcome, detail: s.raised.length ? `raised ${s.raised.join(", ")}` : "raised nothing", config: STRUCTURAL_CONFIG, output: h, note: "computeStructuralAnalysis findings and problems, JSON" }));
         }
@@ -194,9 +204,9 @@ export async function buildCells(input: CellsInput): Promise<{ cells: Cell[]; ra
             const agrees = s.status === `abstained: ${r.code}`;
             cells.push(cell(b, agrees ? "abstained" : "failed", agrees ? r.code : `raw run abstained (${r.code}) where the study says ${s.status}`, { tools: r.tools, lock: lockOf, config: SLITHER_BASE_CONFIG, output: null, note: "Slither produced no output" }));
           } else {
-            const h = r.rawOutputSha256; raw.slither.set(h, r.rawOutput);
-            const config = { ...SLITHER_BASE_CONFIG, args: r.args };
             const bad = r.compilations.filter((c) => c.outcome !== "compiled").map((c) => c.outcome);
+            const h = r.rawOutputSha256; raw.slither.set(h, r.rawOutput); if (!bad.length) slitherText = r.rawOutput;
+            const config = { ...SLITHER_BASE_CONFIG, args: r.args };
             const mapped = [...new Set(r.detections.map((d) => d.bugClass).filter((c): c is string => !!c))].sort();
             const unmapped = r.detections.filter((d) => !d.bugClass).length;
             if (bad.length) {
@@ -217,11 +227,38 @@ export async function buildCells(input: CellsInput): Promise<{ cells: Cell[]; ra
           cells.push(cell(b, "ran", null, { outcome: r.questions.length ? "flagged" : "quiet", detail: r.questions.length ? `${r.questions.length} question(s): ${[...by].sort().map(([k, n]) => `${k} ${n}`).join(", ")}` : "no question", config: WEIRDNESS_CONFIG, output: h, note: "weirdnessQuestions result, JSON" }));
         } else cells.push(cell(b, r.state, r.code, { config: WEIRDNESS_CONFIG, output: null, note: r.state === "not_run" ? "the models could not be built" : "the rules failed" }));
       }
-      cells.push(notEnabled("apex", v, files), notEnabled("foundry", v, files));
+      // APEX: measurement only, offline, on this version's file (stage 3A)
+      {
+        const b = base("apex", v, files); const r = apexRaw(path, text);
+        if (r.state === "failed") cells.push(cell(b, "abstained", r.code, { config: APEX_CONFIG, output: null, note: "the engine threw before producing output" }));
+        else {
+          const h = sha256(r.raw); raw.apex.set(h, r.raw); apexViolations = r.summary.violations;
+          cells.push(cell(b, r.state, r.code, { outcome: r.state === "ran" ? (r.summary.violations.length ? "fired" : "quiet") : null, detail: apexDetail(r.summary), config: APEX_CONFIG, output: h, note: "the APEX shadow result, JSON, without machine-dependent cost fields; every violation unvalidated" }));
+        }
+      }
+      // Foundry: reproduces the leads of Structural, Slither and APEX with the frozen templates; the fixed version re-runs the vulnerable anchors (stage 3B)
+      {
+        const b = base("foundry", v, files);
+        const own = [...structuralLeads(structuralText), ...slitherLeads(slitherText), ...apexLeads(apexViolations)];
+        if (!foundry) cells.push(cell(b, "not_run", "tools_image_unverified", { config: FOUNDRY_CONFIG, output: null, note: "forge cannot run without the verified tools image" }));
+        else {
+          const rec = await reproduceVersion({ path, text, inputManifest: im, own, twin: v === "fixed" ? twin : [], run: foundry.run, lockSha256: foundry.lockSha256, cache: fcache,
+            onFresh: () => { freshFoundry++; if (freshFoundry % 10 === 0) { log(`[brain:cycle] foundry: ${freshFoundry} new reproductions`); writeFoundryCache(store, fcache); } } });
+          if (v === "vulnerable") twin = anchorsOf(own).anchors;
+          const fc = foundryCellOf(rec); const text2 = JSON.stringify(rec);
+          const solcs = [...new Set(rec.leads.map((l) => (l.run.compile && "solc" in l.run.compile ? l.run.compile.solc : null)).filter((x): x is string => !!x))].sort();
+          const forged = rec.leads.some((l) => l.run.forge);
+          const tools = [...(forged ? foundry.tools : []), ...solcs.map((s) => foundry.solc(s)).filter((t): t is Tool => !!t)];
+          if (fc.state === "not_applicable") cells.push(cell(b, "not_applicable", null, { detail: fc.detail, config: FOUNDRY_CONFIG, output: null, note: "no lead a frozen template covers; nothing was compiled or run" }));
+          else { const h = sha256(text2); raw.foundry.set(h, text2); cells.push(cell(b, fc.state, fc.code, { outcome: fc.outcome, detail: fc.detail, tools, lock: tools.length ? foundry.lockSha256 : null, config: FOUNDRY_CONFIG, output: h, note: "per anchor: the leads, the compile record, the authored test, forge JSON of both runs, the derivation" })); }
+        }
+      }
     }
   }
   if (slither) writeFileSync(cacheFile, JSON.stringify(cache));
   if (fresh) log(`[brain:cycle] slither raw: ${fresh} new runs (others from the raw cache)`);
+  if (foundry) writeFoundryCache(store, fcache);
+  if (freshFoundry) log(`[brain:cycle] foundry: ${freshFoundry} new reproductions (others from the cache)`);
   return { cells, raw };
 }
 
@@ -239,6 +276,8 @@ export function checkCells(cells: readonly Cell[], ctx: CheckContext): Provenanc
   const out: ProvenanceFailure[] = []; const fail = (c: Cell, check: string, detail: string) => out.push({ cell: c.id, check, detail });
   const solcLock = new Map(ctx.lock.lock.artifacts.filter((a) => a.name === "solc").map((a) => [a.version, (a as { install?: { sha256?: string } }).install?.sha256 ?? a.sha256]));
   const py = (ctx.lock.lock as unknown as { python_packages?: { install?: { tree_sha256?: string } } }).python_packages?.install?.tree_sha256;
+  const locked = new Map(ctx.lock.lock.artifacts.map((a) => [`${a.name}@${a.version}`, a.install.sha256 ?? a.install.tree_sha256 ?? a.sha256]));
+  const TOOLS_OF: Partial<Record<EngineId, string[]>> = { slither: ["slither", "solc"], foundry: ["forge", "forge-std", "solc"] };
   for (const c of cells) {
     const p = c.provenance; const missing = missingProvenance(p);
     if (missing.length) { fail(c, "missing field", missing.join(", ")); continue; }
@@ -263,7 +302,9 @@ export function checkCells(cells: readonly Cell[], ctx: CheckContext): Provenanc
     if (p.tools.length && p.tools_lock_sha256 !== ctx.lock.sha256) fail(c, "tools lock", "the tools-lock sha256 is not the current lock's");
     if (!p.tools.length && p.tools_lock_sha256 !== null) fail(c, "tools lock", "a tools-lock hash without any tool");
     for (const t of p.tools) {
-      if (t.name === "slither") { if (t.version !== SLITHER_VERSION || t.sha256 !== py) fail(c, "tool version", `slither ${t.version} ${t.sha256.slice(0, 12)} is not the lock's ${SLITHER_VERSION}`); }
+      if (!(TOOLS_OF[c.engine] ?? []).includes(t.name)) { fail(c, "tool version", `${t.name} is not a tool of this engine`); continue; }
+      if (t.name === "forge" || t.name === "forge-std") { if (locked.get(`${t.name}@${t.version}`) !== t.sha256) fail(c, "tool version", `${t.name} ${t.version} ${t.sha256.slice(0, 12)} is not in the lock`); }
+      else if (t.name === "slither") { if (t.version !== SLITHER_VERSION || t.sha256 !== py) fail(c, "tool version", `slither ${t.version} ${t.sha256.slice(0, 12)} is not the lock's ${SLITHER_VERSION}`); }
       else if (t.name === "solc") { if (solcLock.get(t.version) !== t.sha256) fail(c, "tool version", `solc ${t.version} ${t.sha256.slice(0, 12)} is not in the lock`); }
       else fail(c, "tool version", `${t.name} is not a tool of this engine`);
     }

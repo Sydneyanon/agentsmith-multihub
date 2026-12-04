@@ -1,0 +1,71 @@
+{
+ "schema": "agentsmith-brain-prereg/1",
+ "id": "brain-stage3-experiments/1",
+ "registered": "2026-12-04",
+ "status": "REGISTERED BEFORE ANY GRADING. Never edited: a change to any field below makes a new experiment under a new id; this one keeps its result.",
+ "registered_on_top_of": "origin/main 987e4e2",
+ "split": {
+  "rule": "the first hex digit of sha256(Library entry id): 0-7 = development (dev), 8-f = evaluation (eval)",
+  "use": "candidates are derived and tuned on dev only; pass and fail are decided on eval only; dev results are reported as development measurements",
+  "known_before_registration": "sample sizes only: 88 dev and 65 eval entries with code; 7 dev and 3 eval synthetic pairs; 0 real pairs"
+ },
+ "baselines": {
+  "apex": "apex-shadow/1 as on 987e4e2, run by scripts/brain-cycle/apex.ts with APEX_CYCLE_LIMITS (60000 transitions, 20 s soft wall)",
+  "slither": "slither 0.11.3 with SLITHER_DETECTOR_CLASS exactly as on 987e4e2 (apps/api/src/engine/capabilities.ts)",
+  "foundry": "the frozen templates T-AC-ROLE@1, T-UC-SEND@1, T-OVF-WRAP@1 (registry.ts, template-author.ts, derive.ts byte-identical to 88031fc)"
+ },
+ "declared_exposure": [
+  {"experiment": "E-C1", "what": "Before writing apex-gift-filter/c1 the author read APEX's minimised counterexamples for all 10 synthetic fixed versions (4 fired: unchecked-send, unchecked-call-return, reentrancy-cross-function, initializer-reinit). Every eval pair is therefore exposed.", "entries": ["syn-access-delegatecall", "syn-access-open-setter", "syn-access-tx-origin", "syn-arithmetic-unchecked-block", "syn-initializer-reinit", "syn-randomness-blockhash", "syn-reentrancy-cross-function", "syn-reentrancy-withdraw", "syn-unchecked-call-return", "syn-unchecked-send"]},
+  {"experiment": "E-C2", "what": "Before registering E-C2 the author saw aggregate counts of unmapped Slither detectors per Library class over all 163 versions (stage 2 report; the W-UNMAPPED rule output on 2026-12-04). No per-entry or per-half result was read. The derivation rule below is mechanical.", "entries": []},
+  {"experiment": "E-C3", "what": "T-AC-ROLE@2-candidate was written earlier on development baseline 1 (eval/dev/template-candidate-ac-role-2), not on Library entries. The author saw Foundry template-reach counts over all Library versions (probe, 2026-12-04) and the cycle's abstention reasons over all anchors, but no candidate run on a Library entry.", "entries": []}
+ ],
+ "experiments": [
+  {
+   "id": "E-C1",
+   "hypothesis": "H-APEX-GIFT",
+   "candidate": "apex-gift-filter/c1 (scripts/brain-cycle/candidates.ts giftFilterC1); a filter over APEX's recorded violations; APEX itself unchanged",
+   "universe": "every Library version where the APEX cell ran",
+   "features": "the violation's invariant id and its minimised counterexample path (actor, call, value) only",
+   "rule": "an actor-value violation is reclassified (not raised) when some step of its minimised path is taken by an actor other than `attacker` and that step's call passes `attacker` as an argument",
+   "metric": "on eval: fixed versions where APEX raises at least one violation (baseline vs candidate); vulnerable versions where it raises at least one; Foundry-supported APEX anchors whose violation the candidate removes (all halves)",
+   "pass": "ALL of: eval fixed versions raised: candidate < baseline; Foundry-supported APEX anchors removed = 0; eval pairs separated (vulnerable raised, fixed not): candidate >= baseline",
+   "fail": "any of: eval fixed versions raised: candidate >= baseline while baseline > 0; a Foundry-supported APEX anchor removed; eval pairs separated: candidate < baseline",
+   "insufficient": "fewer than 3 eval fixed versions where the baseline raises a violation (the result is then reported, not graded)",
+   "min_sample": {"eval_fixed_versions_with_baseline_violation": 3},
+   "nulls": "baseline APEX unchanged",
+   "cost_model": "none: a pure filter over stored output; no execution"
+  },
+  {
+   "id": "E-C2",
+   "hypothesis": "H-SLITHER-MAP",
+   "candidate": "slither-class-map/c1 (scripts/brain-cycle/candidates.ts deriveSlitherMapC1): extra detector-to-class mappings derived mechanically on dev",
+   "universe": "every vulnerable Library version, and every fixed version, where the Slither cell ran",
+   "features": "the set of Slither detectors that fired on the version (raw output) and the version's Library class",
+   "rule": "on dev vulnerable versions only: for each detector not in SLITHER_DETECTOR_CLASS, take the Library class c where its share of c's versions is highest; map it to c when it fires on at least 2 dev versions of c, on at least 20% of them, and on c's versions at least twice as often (as a share) as on all other dev versions; one class per detector",
+   "metric": "on eval: added true positives (vulnerable versions of class c that Slither's baseline missed and a detector newly mapped to c fires on); added false positives (eval vulnerable versions of another class, and eval fixed versions, where a newly mapped detector fires: a proxy, since a version can hold more than one bug); precision of the added mappings",
+   "pass": "ALL of: added true positives >= 3; precision of the added mappings >= 0.5; added false positives on fixed versions = 0",
+   "fail": "a mapping was derived and any pass condition is not met",
+   "insufficient": "no mapping derived on dev, or fewer than 5 eval vulnerable versions in the mapped classes",
+   "min_sample": {"eval_vulnerable_versions_in_mapped_classes": 5},
+   "nulls": "baseline mapping (SLITHER_DETECTOR_CLASS unchanged)",
+   "cost_model": "none: a re-reading of stored Slither output; no execution"
+  },
+  {
+   "id": "E-C3",
+   "hypothesis": "H-FOUNDRY-ARGS",
+   "candidate": "T-AC-ROLE@2-candidate (apps/api/src/engine/reproduction/candidate-ac-role-2.ts, existing, measurement only, never evidence)",
+   "universe": "access-control anchors from the cycle's leads where frozen T-AC-ROLE@1 abstained with 'the anchor takes parameters (T-AC-ROLE@1 calls no-input anchors only)', on their version and on the fixed twin when the entry stores one; regression set: anchors where T-AC-ROLE@1 ran",
+   "features": "the anchor (file, contract, function), the class, the compiler ABI and bytecode (the frozen author's inputs only)",
+   "rule": "the candidate's fixed argument policy (address = caller; uintN, intN = 1; bool = true; bytesN = 0x01; anything else abstains); the frozen derivation gives `would_be`",
+   "metric": "on eval: anchors measured (a harness authored and run twice); would_be outcomes; would_be supports on fixed twins; regressions (a regression-set anchor where the candidate does not answer not_applicable)",
+   "pass": "ALL of: eval anchors measured >= 3; would_be supports on any fixed twin = 0; regressions = 0",
+   "fail": "any of: a would_be supports on a fixed twin; a regression; eval anchors eligible >= 3 and measured < 3",
+   "insufficient": "fewer than 3 eligible eval anchors",
+   "min_sample": {"eval_eligible_anchors": 3},
+   "nulls": "frozen T-AC-ROLE@1 (abstains on every eligible anchor by definition)",
+   "cost_model": "forge, offline in the sandbox: two runs per measured anchor, about 3 s each on this machine; no network, no chain"
+  }
+ ],
+ "sentinel": "Sentinel (scripts/brain-cycle/sentinel.ts) reviews every hypothesis and graded result with fixed checks (evidence quality, sample size, duplicates, shared parser, contamination, false positives and misses, unsupported conclusions, baseline, reproducibility). It can reject; rejections stay on record. It cannot change any policy, engine setting, threshold or promotion.",
+ "promotion": "none: no result here promotes anything. A pass makes a candidate ready for the owner's review only."
+}

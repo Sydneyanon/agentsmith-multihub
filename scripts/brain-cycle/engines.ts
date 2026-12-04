@@ -10,9 +10,12 @@
 import { ENGINES as BRAIN_ENGINES } from "../../apps/api/src/brain/engines.js";
 import { capabilityById, SLITHER_VERSION } from "../../apps/api/src/engine/capabilities.js";
 import { RULE_CLASS, RULES_SHA256, WEIRDNESS_IDENTITY } from "../../apps/api/src/engine/weirdness/rules.js";
+import { REGISTRY_SHA256, TEMPLATES } from "../../apps/api/src/engine/reproduction/registry.js";
 import { STRUCTURAL_LABEL } from "../library/build.js";
+import { APEX_CYCLE_LIMITS } from "./apex.js";
+import { FOUNDRY_CYCLE_TIMEOUT_MS } from "./foundry.js";
 
-export const ENGINE_REGISTRY_VERSION = "brain-cycle-engines/1";
+export const ENGINE_REGISTRY_VERSION = "brain-cycle-engines/2";
 export const ENGINE_IDS = ["structural", "slither", "weirdness", "apex", "foundry"] as const;
 export type EngineId = (typeof ENGINE_IDS)[number];
 
@@ -51,10 +54,12 @@ export const ENGINE_REGISTRY: readonly RegistryEntry[] = [
     classes: [...new Set(Object.values(RULE_CLASS))].sort(), applies_to: "every Library version with Solidity source (questions, never findings; development only)",
     inputs: ["the version's Solidity source", "its protocol and shared models, built offline"], time_cap_ms: null, time_cap_note: "in-process rules, no cap (milliseconds per file)", executes: "yes", enabled_from: "stage 2" },
   { id: "apex", name: "APEX", version: "apex-shadow/1", brain_engine: brain("apex"), capability: null, classes: [],
-    applies_to: "not enabled in the cycle (stage 6, measurement only)", inputs: ["the version's Solidity source"], time_cap_ms: null, time_cap_note: "not enabled", executes: "not_enabled_yet", enabled_from: "stage 6" },
-  { id: "foundry", name: "Foundry", version: `foundry-forge@${capabilityById("foundry-forge").version}`, brain_engine: brain("foundry"), capability: "foundry-forge",
-    classes: [...capabilityById("foundry-forge").classes], applies_to: "not enabled in the cycle (stage 6, sandbox only)", inputs: ["a template for the class", "the verified tools image"],
-    time_cap_ms: null, time_cap_note: "not enabled", executes: "not_enabled_yet", enabled_from: "stage 6" },
+    applies_to: "every Library version with Solidity source (measurement only: every violation is unvalidated)", inputs: ["the version's Solidity source"],
+    time_cap_ms: APEX_CYCLE_LIMITS.softWallMs, time_cap_note: `in-process, bounded by ${APEX_CYCLE_LIMITS.maxTransitions} transitions and a ${APEX_CYCLE_LIMITS.softWallMs / 1000} s soft wall per contract`, executes: "yes", enabled_from: "stage 3" },
+  { id: "foundry", name: "Foundry", version: `foundry-forge@${capabilityById("foundry-forge").version} templates ${REGISTRY_SHA256.slice(0, 12)}`, brain_engine: brain("foundry"), capability: "foundry-forge",
+    classes: [...new Set(Object.values(TEMPLATES).flatMap((t) => t.classes))].sort(),
+    applies_to: "versions where Structural, Slither or APEX left a lead a frozen template covers, and the fixed twin of each; needs the verified tools image", inputs: ["the leads' anchors (contract, function, class) and nothing else of the lead", "the version's Solidity source", "the frozen templates", "the verified tools image (forge, forge-std, solc)"],
+    time_cap_ms: FOUNDRY_CYCLE_TIMEOUT_MS, time_cap_note: "per forge run, in the sandbox with no network; two runs per anchor", executes: "yes", enabled_from: "stage 3" },
 ];
 
 export const registryEntry = (id: EngineId): RegistryEntry => ENGINE_REGISTRY.find((e) => e.id === id)!;

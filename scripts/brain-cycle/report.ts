@@ -14,6 +14,7 @@
  * its cells there ran or abstained (it produced its own output); `not_run`, `not_applicable` and `failed` cells are never counted.
  */
 import type { EngineCells, ProvenanceFailure } from "./cells.js";
+import type { BrainRecord } from "./investigate.js";
 import type { CandidateState } from "./state.js";
 
 export const RUN_REPORT_SCHEMA = "agentsmith-brain-cycle-run/2";
@@ -25,7 +26,15 @@ const REASON: Record<string, string> = {
   no_source: "the entry stores no source code", not_enabled_yet: "not enabled yet", tools_image_unverified: "the tools image is not verified",
   model_build_failed: "its models could not be built", "nothing new since the last run": "nothing new since the last run",
 };
-const ENABLED_FROM: Partial<Record<EngineId, string>> = { apex: "stage 6, measurement only", foundry: "stage 6, sandbox only" };
+const ENABLED_FROM: Partial<Record<EngineId, string>> = {};
+/** fixed words per engine for the Engines section: what it can do and what it cannot (measured numbers come from the run) */
+const CAPABILITY: Record<EngineId, { can: string; limits: string }> = {
+  structural: { can: "parses Solidity and raises findings for 7 classes (reentrancy, access control, initializer, delegatecall, unchecked call, selfdestruct, tx.origin) at a contract and function", limits: "pattern rules over one parse; no execution; shares the parser family with Weirdness and APEX" },
+  slither: { can: "Slither 0.11.3 in the sandbox, every default detector; detectors mapped to a class become leads, the rest are kept and counted", limits: "needs the verified tools image and a pinned solc the pragma accepts; no arithmetic detector for old Solidity" },
+  weirdness: { can: "asks questions where a function differs from its peers (guard, co-write, bound, return, name and twin gaps)", limits: "questions only, never findings; development only; same parser family as Structural and APEX" },
+  apex: { can: "deploys each contract in its own interpreter and searches transaction sequences for broken value and state invariants (measurement only)", limits: "every violation is unvalidated; abstains on features it does not model (external calls, other contracts, arrays, hashing, structs); its value invariant also fires on deliberate gifts; same parser family as Structural and Weirdness" },
+  foundry: { can: "compiles the version with the pinned solc and runs a frozen template test (T-AC-ROLE@1, T-UC-SEND@1, T-OVF-WRAP@1) twice on the original bytecode, offline: an independent execution check of another engine's lead", limits: "only three templates; anchors with parameters, payable anchors, constructors with parameters and contracts with no role getter are out of reach; a passing test shows the local defect, not live exploitability" },
+};
 
 export interface ClassLine { class: string; level: string; real_pairs: number; synthetic_pairs: number; studied: number; structural: { detected: number; missed: number }; slither: { detected: number; missed: number } }
 export interface RunFacts {
@@ -49,6 +58,22 @@ export interface RunFacts {
   /** the Library's existing proposal list (phase 1 rule, unchanged by stage 2) */
   proposals: Array<{ id: string; class: string; ready: boolean; next_step: string }>;
   min_real_pairs: number;
+  /** stage 3: the Brain's investigation (investigate.ts), summarised; null when nothing was new */
+  brain?: BrainFacts | null;
+}
+/** what the report shows of brain.json: everything but the full unit list (the examples are a fixed selection of it) */
+export type BrainFacts = Omit<BrainRecord, "units" | "rules" | "hypotheses" | "grades"> & {
+  units: { total: number; by_status: BrainRecord["units"]["by_status"]; confirmed_findings: 0; examples: Array<{ key: string; status: string; why: string }> };
+  hypotheses: Array<Omit<BrainRecord["hypotheses"][number], "evidence"> & { evidence: { summary: string; cells: number } }>;
+  grades: Array<Omit<BrainRecord["grades"][number], "detail" | "eval_units" | "eval_sources"> & { eval_units: number }>;
+};
+export function brainFacts(b: BrainRecord): BrainFacts {
+  const pick = (st: string, k: number) => b.units.list.filter((u) => u.status === st).slice(0, k).map((u) => ({ key: u.key, status: u.status, why: u.why }));
+  return { schema: b.schema, selection: b.selection, scores: b.scores, reproduction_by_source: b.reproduction_by_source, weaknesses: b.weaknesses.map((w) => ({ ...w, evidence: w.evidence.slice(0, 5) })),
+    preregistration: b.preregistration, sentinel: b.sentinel, lessons: b.lessons,
+    units: { total: b.units.total, by_status: b.units.by_status, confirmed_findings: 0, examples: [...pick("reproduced vulnerability", 5), ...pick("unresolved result", 5), ...pick("false positive", 5), ...pick("suspected vulnerability", 3)] },
+    hypotheses: b.hypotheses.map((h) => ({ ...h, evidence: { summary: h.evidence.summary, cells: h.evidence.cells.length } })),
+    grades: b.grades.map(({ detail: _d, eval_units, eval_sources: _s, ...g }) => ({ ...g, eval_units: eval_units.length })) };
 }
 export interface RunReport extends RunFacts { schema: typeof RUN_REPORT_SCHEMA; engines_executed: number; outcome: string }
 
@@ -67,7 +92,11 @@ export function outcomeOf(f: RunFacts, enginesExecuted: number): string {
   if (failed || checked) s.push(`FAILURE: ${n(Math.max(failed, checked), "engine result")} failed (${checked} on the provenance checks, the rest because the study record and the fresh run disagreed or the run broke; see the Engines section).`);
   if (f.nothing_new) s.push("Nothing new since the last run: the same code, the same Library and the same candidate stages. No engine was run.");
   else s.push(`Engines executed this run: ${enginesExecuted} of 5.`);
-  s.push("Investigation is not built yet (stage 3): no weakness is under investigation and the Brain has proposed no improvement.");
+  if (f.brain) {
+    const b = f.brain; const graded = b.grades.filter((g) => g.result !== "not_run");
+    s.push(`Investigation: ${n(b.units.total, "location")} compared across the five engines; ${n(b.units.by_status["reproduced vulnerability"], "reproduced vulnerability", "reproduced vulnerabilities")}, ${n(b.units.by_status["false positive"], "false positive")} on fixed versions, ${n(b.units.by_status["unresolved result"], "unresolved result")}; no confirmed finding (that needs you).`);
+    s.push(`${n(b.weaknesses.length, "weakness", "weaknesses")} detected, ${n(b.hypotheses.length, "hypothesis", "hypotheses")} on record (${b.hypotheses.filter((h) => h.experiment).length} with a preregistered experiment); ${graded.length ? `graded: ${graded.map((g) => `${g.experiment} ${g.result}`).join(", ")}` : "nothing graded"}; lessons measured: ${b.lessons.filter((l) => l.status === "measured").length}.`);
+  } else s.push(f.nothing_new ? "Investigation did not run (nothing new), so no weakness was re-examined." : "Investigation did not run: this run has no Brain record.");
   const ready = f.proposals.filter((p) => p.ready);
   if (ready.length) s.push(`The Library's existing proposal list marks ${ready.length} as ready to build (${ready.map((p) => p.id).join(", ")}).`);
   if (f.library) s.push(`No improvement can be called successful: the Library has ${n(f.library.real_pairs, "real before-and-after pair")}, and each kind of bug needs at least ${f.min_real_pairs}.`);
@@ -111,10 +140,7 @@ export function renderReport(r: RunReport): string {
   if (r.library) L.push(`- The Library now holds ${n(r.library.entries, "entry", "entries")}: ${n(r.library.real_pairs, "real before-and-after pair")} and ${n(r.library.synthetic_pairs, "practice pair")} written by us. ${versionsLine(r.library)}`);
   L.push("");
 
-  L.push("## 2. Investigation", "");
-  L.push("- Not built yet (stage 3). No weakness is under investigation and no diagnostic ran. The engine counts in section 8 are evidence collected, not a diagnosis.", "");
-  L.push("## 3. Hypotheses", "");
-  L.push("- Not built yet (stage 3). None generated, refuted or withdrawn.", "");
+  renderInvestigation(L, r);
 
   L.push("## 4. Proposals", "");
   L.push("- Engine-improvement proposals from the Brain: not built yet (stage 4). None awaits your decision.");
@@ -131,7 +157,16 @@ export function renderReport(r: RunReport): string {
   L.push("");
 
   L.push("## 6. Grading", "");
-  L.push("- Not built yet (stage 5). No result has been graded. When grading exists, every grade will say \"auditable restriction, not isolated\" until a separate grading environment is built and verified.", "");
+  if (!r.brain || !r.brain.grades.length) L.push(`- No result was graded this run${r.brain && !r.brain.preregistration.ok ? `: ${r.brain.preregistration.reason}` : ""}. Every grade, when there is one, says "auditable restriction, not isolated": the grader runs in the cycle's own process, not in a separate grading environment.`, "");
+  else {
+    L.push(`Every grade here is **auditable restriction, not isolated**: the grader runs in the same process as the cycle, under the preregistration \`${r.brain.preregistration.file}\` (sha256 \`${(r.brain.preregistration.sha256 ?? "").slice(0, 12)}…\`), on the evaluation half of the Library (entries whose sha256 starts 8-f). Results are kept whether they pass or not.`, "");
+    for (const g of r.brain.grades) {
+      L.push(`- **${g.experiment}** (${g.candidate}, for ${g.hypothesis}): **${g.result}**. ${g.why}.`);
+      L.push(`  - Evaluation: ${Object.entries(g.eval).map(([k, v]) => `${k.replace(/_/g, " ")} ${v}`).join("; ") || "none"}.`);
+      L.push(`  - Development (not graded): ${Object.entries(g.dev).map(([k, v]) => `${k.replace(/_/g, " ")} ${v}`).join("; ") || "none"}.`);
+    }
+    L.push("");
+  }
 
   L.push("## 7. Promotion", "");
   const awaiting = r.candidates.filter((c) => c.stage === "promotion-requested");
@@ -139,6 +174,18 @@ export function renderReport(r: RunReport): string {
   L.push("- Promoted this run: none. Nothing is ever promoted automatically.", "");
 
   L.push("## 8. Engines", "");
+  if (r.brain) {
+    L.push("Capability, coverage, reliability and limitations, per engine. Coverage and reliability are measured this run; capability and limitations are fixed descriptions.", "");
+    for (const sc of r.brain.scores) {
+      const e = r.engines.find((x) => x.engine === sc.engine)!; const id = sc.engine as EngineId;
+      const cls = sc.by_class.filter((k) => k.tp + k.fn + k.fp > 0).map((k) => `${k.class} ${k.tp} caught, ${k.fn} missed${k.fp ? `, ${k.fp} on fixed versions` : ""}`).join("; ");
+      L.push(`- **${ENGINE_NAME[id]}** (independence family: ${sc.family}). Can: ${CAPABILITY[id].can}.`);
+      L.push(`  - Coverage: ran or declined on ${sc.executed} code versions (${sc.abstained} declined); raised something on ${sc.fired_vulnerable} vulnerable and ${sc.fired_fixed} fixed versions; practice pairs: ${sc.pairs.separates} told apart, ${sc.pairs.both} raised on both, ${sc.pairs.neither} on neither${sc.pairs.not_executed ? `, ${sc.pairs.not_executed} not executed on both sides` : ""}.${cls ? ` Against the Library labels: ${cls}.` : ""}`);
+      L.push(`  - Reliability: ${e.failed} failed result(s); every kept result passed the provenance checks${id === "apex" || id === "foundry" ? "; repeat runs give identical raw bytes (timings removed)" : ""}.`);
+      L.push(`  - Limitations: ${CAPABILITY[id].limits}.`);
+    }
+    L.push("");
+  }
   L.push(`Engines that executed this run: **${r.engines_executed} of 5**. An engine counts as executed on an entry only when it ran there or declined with its own reason; "not run" is never counted.`, "");
   L.push("| engine | executed on | ran | declined | not run | failed |", "|---|---|---|---|---|---|");
   for (const e of r.engines) {
@@ -148,8 +195,8 @@ export function renderReport(r: RunReport): string {
   }
   L.push("");
   L.push(`Entries and code versions are different counts. "Executed on" counts Library entries; the other columns count results, one per code version, or one for an entry that stores no code.${r.library ? ` ${versionsLine(r.library)}` : ""}`);
-  for (const id of ["apex", "foundry"] as const) { const e = r.engines.find((x) => x.engine === id)!; if (executed(e) === 0 && ENABLED_FROM[id]) L.push(`${ENGINE_NAME[id]} did not run: it is not enabled in the cycle (${ENABLED_FROM[id]}). No ${ENGINE_NAME[id]} process was started.`); }
-  if (!r.nothing_new) L.push("Weirdness raises questions from its rules, for development only. A Weirdness flag is not a detected or reproduced vulnerability: reproduction is a separate standard (a Foundry test that demonstrates the issue), and Foundry is not enabled in the cycle.");
+  for (const id of ENGINES) { const e = r.engines.find((x) => x.engine === id)!; if (executed(e) === 0 && e.not_run.some((x) => x.reason === "not_enabled_yet")) L.push(`${ENGINE_NAME[id]} did not run: it is not enabled in the cycle${ENABLED_FROM[id] ? ` (${ENABLED_FROM[id]})` : ""}. No ${ENGINE_NAME[id]} process was started.`); }
+  if (!r.nothing_new) L.push("Weirdness raises questions from its rules, for development only. A Weirdness flag is not a detected or reproduced vulnerability: reproduction is a separate standard (a Foundry test that demonstrates the issue). APEX output is measurement only: every APEX violation is unvalidated until Foundry or another family supports it.");
   L.push("");
   if (r.provenance) {
     const fl = r.provenance.failures;
@@ -181,8 +228,56 @@ export function renderReport(r: RunReport): string {
   if (r.library) L.push(`- No improvement can be called successful: the Library has ${n(r.library.real_pairs, "real before-and-after pair")}; each kind of bug needs at least ${r.min_real_pairs}.`);
   L.push("- Practice pairs are written by us; they never count as real evidence. There are no real before-and-after pairs, so nothing here measures false alarms on real fixed code.");
   L.push("- No false-alarm rate is stated for any engine: that needs at least 30 safe real examples from 10 independent projects.");
-  L.push("- Raw engine output is kept but no rule reads it yet (stage 3).");
+  L.push(r.brain ? "- A hypothesis is not knowledge, and a graded pass is not a promotion: the Brain records lessons only from graded results Sentinel did not reject, and only you can promote." : "- Investigation did not run this run.");
   L.push("- Nothing here changes a production engine, promotes anything or runs on a live chain.");
   L.push("- This report is generated from the run's records by fixed templates, not by an AI.");
   return `${L.join("\n")}\n`;
+}
+
+/** sections 2 and 3: what the Brain compared, the weaknesses it found, its hypotheses and Sentinel's verdicts, and the lessons */
+function renderInvestigation(L: string[], r: RunReport): void {
+  L.push("## 2. Investigation", "");
+  const b = r.brain;
+  if (!b) { L.push(`- Did not run this run (${r.nothing_new ? "nothing new; the last run's investigation stands" : "no Brain record"}).`, ""); L.push("## 3. Hypotheses", "", "- None examined this run.", ""); return; }
+  L.push(`The Brain compared what the five engines said at ${n(b.units.total, "location")} (a contract and function in one code version). Each location gets one plain status:`, "");
+  const DEF: Record<string, string> = {
+    lead: "one independent family raised it; not reproduced", question: "only Weirdness asked about it; a question is not a claim",
+    "suspected vulnerability": "two independent families raised it (the parser family and Slither); not reproduced",
+    "reproduced vulnerability": "a frozen Foundry template supports it on the vulnerable version and not on the fixed one",
+    "false positive": "raised on a fixed version, which the Library labels free of that bug", "unresolved result": "Foundry tried and could not decide, or its test also passes on the fixed version",
+  };
+  L.push("| status | locations | meaning |", "|---|---|---|");
+  for (const [k, v] of Object.entries(b.units.by_status)) L.push(`| ${k} | ${v} | ${DEF[k]} |`);
+  L.push(`| confirmed finding | 0 | needs your review; the cycle never confirms one |`, "");
+  L.push("Independence: Structural, Weirdness and APEX read code through the same parser family and count as one source; Slither is a second; Foundry (execution) a third. No location is counted twice for agreement within one family.", "");
+  if (b.units.examples.length) { L.push("Examples:", ""); for (const u of b.units.examples) L.push(`- ${u.status}: \`${u.key}\`. ${u.why}.`); L.push(""); }
+  L.push("Foundry reproduction of each engine's leads (anchors; one anchor can come from several engines):", "");
+  L.push("| leads from | version | anchors | supports | weakens | inconclusive | template could not apply | tool failed | no template for the class |", "|---|---|---|---|---|---|---|---|---|");
+  for (const x of b.reproduction_by_source) L.push(`| ${x.source} | ${x.version} | ${x.anchors} | ${x.supports} | ${x.weakens} | ${x.inconclusive} | ${x.abstained} | ${x.tool_failed} | ${x.unrunnable} |`);
+  L.push("");
+  L.push("Engine selection (why each engine ran, was skipped or could not run), by code version:", "");
+  for (const s2 of b.selection.filter((x) => x.decision !== "skipped" || x.engine === "foundry").slice(0, 20)) L.push(`- ${ENGINE_NAME[s2.engine as EngineId] ?? s2.engine}: ${s2.decision} on ${s2.versions}: ${s2.reason}.`);
+  L.push("");
+  L.push(`Weaknesses found by the fixed rules: ${b.weaknesses.length}.`, "");
+  for (const w of b.weaknesses.slice(0, 30)) L.push(`- ${w.id}: ${w.summary}.`);
+  if (b.weaknesses.length > 30) L.push(`- and ${b.weaknesses.length - 30} more (in the run's JSON).`);
+  L.push("");
+  L.push("### Lessons", "");
+  if (!b.lessons.length) L.push("- None: no experiment was graded.");
+  for (const l of b.lessons) L.push(`- ${l.id} (${l.status}): ${l.statement}`);
+  L.push("");
+  L.push("## 3. Hypotheses", "");
+  L.push(`${n(b.hypotheses.length, "hypothesis", "hypotheses")}. Generating a hypothesis is not learning: only a graded result that Sentinel does not reject becomes a lesson.`, "");
+  for (const h of b.hypotheses.filter((x) => x.experiment)) {
+    const sv = b.sentinel.find((x) => x.hypothesis === h.id);
+    L.push(`### ${h.id}: ${h.status}`, "");
+    L.push(`1. Weakness: ${h.weakness}.`, `2. Evidence: ${h.evidence.summary} (${h.evidence.cells} cell(s) cited).`, `3. Engines affected: ${h.engines_affected.join(", ")}.`, `4. Suspected reason: ${h.suspected_reason}`,
+      `5. Proposed improvement: ${h.proposed_improvement}.`, `6. Experiment: ${h.experiment}.`, `7. Baseline: ${h.baseline}.`,
+      `8. Examples: vulnerable ${h.examples.vulnerable.slice(0, 3).map((x) => `\`${x}\``).join(", ") || "none"}; fixed ${h.examples.fixed.slice(0, 3).map((x) => `\`${x}\``).join(", ") || "none"}.`,
+      `9. Expected outcome: ${h.expected_outcome}.`, `10. Criteria (registered in \`${h.criteria.registered_in ?? "nowhere"}\` before grading): success: ${h.criteria.success}. Failure: ${h.criteria.failure}.${h.criteria.insufficient ? ` Insufficient: ${h.criteria.insufficient}.` : ""}`, "");
+    if (h.result) L.push(`Result: **${h.result.grade}**. ${h.result.why}.`, "");
+    if (sv) L.push(`Sentinel: **${sv.verdict}**.${sv.reasons.length ? ` ${sv.reasons.join("; ")}.` : ""}`, "");
+  }
+  const open = b.hypotheses.filter((x) => !x.experiment);
+  if (open.length) { L.push(`Proposed only (no experiment built, nothing graded): ${open.length}.`, ""); for (const h of open.slice(0, 15)) L.push(`- ${h.id}: ${h.weakness}.`); if (open.length > 15) L.push(`- and ${open.length - 15} more (in the run's JSON).`); L.push(""); }
 }

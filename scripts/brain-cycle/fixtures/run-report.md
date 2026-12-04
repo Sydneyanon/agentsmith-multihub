@@ -1,6 +1,6 @@
 # AgentSmith Brain: daily run 2 (2026-12-04)
 
-**1. Outcome.** Engines executed this run: 3 of 5. Investigation is not built yet (stage 3): no weakness is under investigation and the Brain has proposed no improvement. No improvement can be called successful: the Library has 0 real before-and-after pairs, and each kind of bug needs at least 3.
+**1. Outcome.** Engines executed this run: 3 of 5. Investigation did not run: this run has no Brain record. No improvement can be called successful: the Library has 0 real before-and-after pairs, and each kind of bug needs at least 3.
 
 Code: commit `aaaaaaa` (previous run: `bbbbbbb`).
 
@@ -15,11 +15,11 @@ Code: commit `aaaaaaa` (previous run: `bbbbbbb`).
 
 ## 2. Investigation
 
-- Not built yet (stage 3). No weakness is under investigation and no diagnostic ran. The engine counts in section 8 are evidence collected, not a diagnosis.
+- Did not run this run (no Brain record).
 
 ## 3. Hypotheses
 
-- Not built yet (stage 3). None generated, refuted or withdrawn.
+- None examined this run.
 
 ## 4. Proposals
 
@@ -36,7 +36,7 @@ Code: commit `aaaaaaa` (previous run: `bbbbbbb`).
 
 ## 6. Grading
 
-- Not built yet (stage 5). No result has been graded. When grading exists, every grade will say "auditable restriction, not isolated" until a separate grading environment is built and verified.
+- No result was graded this run. Every grade, when there is one, says "auditable restriction, not isolated": the grader runs in the cycle's own process, not in a separate grading environment.
 
 ## 7. Promotion
 
@@ -56,9 +56,9 @@ Engines that executed this run: **3 of 5**. An engine counts as executed on an e
 | Foundry | 0 of 5 entries | 0 | 0 | 5: not enabled yet | 0 |
 
 Entries and code versions are different counts. "Executed on" counts Library entries; the other columns count results, one per code version, or one for an entry that stores no code. Of 5 entries, 4 store code: 4 hold one version and 0 hold two (vulnerable and fixed), so 4 code versions were studied. The other entry stores no code.
-APEX did not run: it is not enabled in the cycle (stage 6, measurement only). No APEX process was started.
-Foundry did not run: it is not enabled in the cycle (stage 6, sandbox only). No Foundry process was started.
-Weirdness raises questions from its rules, for development only. A Weirdness flag is not a detected or reproduced vulnerability: reproduction is a separate standard (a Foundry test that demonstrates the issue), and Foundry is not enabled in the cycle.
+APEX did not run: it is not enabled in the cycle. No APEX process was started.
+Foundry did not run: it is not enabled in the cycle. No Foundry process was started.
+Weirdness raises questions from its rules, for development only. A Weirdness flag is not a detected or reproduced vulnerability: reproduction is a separate standard (a Foundry test that demonstrates the issue). APEX output is measurement only: every APEX violation is unvalidated until Foundry or another family supports it.
 
 Provenance: all 25 engine results passed the checks (engine and tool versions, input hash, configuration hash, outcome, output hash).
 
@@ -80,6 +80,6 @@ What Structural and Slither caught. "Caught" means the engine flagged a vulnerab
 - No improvement can be called successful: the Library has 0 real before-and-after pairs; each kind of bug needs at least 3.
 - Practice pairs are written by us; they never count as real evidence. There are no real before-and-after pairs, so nothing here measures false alarms on real fixed code.
 - No false-alarm rate is stated for any engine: that needs at least 30 safe real examples from 10 independent projects.
-- Raw engine output is kept but no rule reads it yet (stage 3).
+- Investigation did not run this run.
 - Nothing here changes a production engine, promotes anything or runs on a live chain.
 - This report is generated from the run's records by fixed templates, not by an AI.

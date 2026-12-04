@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { capabilityById, SLITHER_DETECTOR_CLASS, SLITHER_VERSION } from "../apps/api/src/engine/capabilities.js";
+import { REGISTRY_SHA256, TEMPLATES } from "../apps/api/src/engine/reproduction/registry.js";
 import { readToolsLock } from "../apps/api/src/engine/tools/tools-image.js";
 import { RULE_CLASS } from "../apps/api/src/engine/weirdness/rules.js";
 import { outcomeOf } from "../apps/api/src/library/classes.js";
@@ -56,7 +57,7 @@ function studyOf(entries: Entry[]): StudyRecord[] {
   return out;
 }
 const RECORDS = studyOf(ENTRIES);
-const build = (slither: { run: SlitherRawRun; lockSha256: string } | null = { run: fakeSlither, lockSha256: lock.sha256 }) => buildCells({ entries: ENTRIES, records: RECORDS, store, slither, log: () => {} });
+const build = (slither: { run: SlitherRawRun; lockSha256: string } | null = { run: fakeSlither, lockSha256: lock.sha256 }) => buildCells({ entries: ENTRIES, records: RECORDS, store, slither, foundry: null, log: () => {} });
 const ctxOf = (raw: RawStore): CheckContext => ({ registry: ENGINE_REGISTRY, lock, inputFiles: libraryInputs(ENTRIES, store), raw });
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 
@@ -68,13 +69,13 @@ describe("stage 2.2: the engine registry", () => {
   it("claimed classes are copied from their definitions, unchanged", () => {
     expect(registryEntry("structural").classes).toEqual([...capabilityById("solidity-structural-specialists").classes]);
     expect(registryEntry("slither").classes).toEqual([...capabilityById("slither").classes]);
-    expect(registryEntry("foundry").classes).toEqual([...capabilityById("foundry-forge").classes]);
+    expect(registryEntry("foundry").classes).toEqual([...new Set(Object.values(TEMPLATES).flatMap((t) => t.classes))].sort()); // the frozen templates' classes
     expect(registryEntry("weirdness").classes).toEqual([...new Set(Object.values(RULE_CLASS))].sort());
     expect(registryEntry("apex").classes).toEqual([]);
   });
-  it("only Structural, Slither and Weirdness execute; Foundry and APEX are not enabled yet", () => {
-    expect(ENGINE_REGISTRY.filter((e) => e.executes === "yes").map((e) => e.id)).toEqual(["structural", "slither", "weirdness"]);
-    expect(registryEntry("foundry").executes).toBe("not_enabled_yet"); expect(registryEntry("apex").executes).toBe("not_enabled_yet");
+  it("stage 3: all five execute; APEX is measurement only and Foundry's version carries the frozen templates' registry hash", () => {
+    expect(ENGINE_REGISTRY.filter((e) => e.executes === "yes").map((e) => e.id)).toEqual(["structural", "slither", "weirdness", "apex", "foundry"]);
+    expect(registryEntry("apex").applies_to).toMatch(/measurement only/); expect(registryEntry("foundry").version).toContain(REGISTRY_SHA256.slice(0, 12));
   });
   it("the Slither mapping is unchanged: detectors outside the map stay unmapped (they are counted, never mapped here)", () => {
     for (const d of ["timestamp", "calls-loop", "solc-version", "naming-convention"]) expect(SLITHER_DETECTOR_CLASS[d]).toBeUndefined();
@@ -94,10 +95,15 @@ describe("stage 2.3 to 2.5: five-by-entry cells", async () => {
     const x = cells.filter((c) => c.entry === "dfhl-x");
     expect(x.filter((c) => ["structural", "slither", "weirdness"].includes(c.engine)).every((c) => c.state === "not_run" && c.code === "no_source" && c.version === "none")).toBe(true);
   });
-  it("Foundry and APEX: every cell is not_run:not_enabled_yet, with no output", () => {
-    for (const c of cells.filter((x) => x.engine === "foundry" || x.engine === "apex")) { expect(c.state).toBe("not_run"); expect(c.code).toBe("not_enabled_yet"); expect(c.provenance.output.sha256).toBeNull(); }
-    const by = engineCells(cells, ENTRIES.length);
-    for (const g of ["foundry", "apex"] as const) expect(by.find((e) => e.engine === g)!.executed_entries).toBe(0);
+  it("APEX runs on every stored version, measurement only: fired or quiet, raw output kept, abstentions with their reason", () => {
+    const a = cells.filter((c) => c.engine === "apex" && c.version !== "none");
+    expect(a.length).toBe(4);
+    for (const c of a) { expect(["ran", "abstained"]).toContain(c.state); expect(c.provenance.output.sha256).not.toBeNull(); expect(c.detail).toMatch(/\(unvalidated\)$/); }
+    expect(a.filter((c) => c.state === "ran").every((c) => c.outcome === "fired" || c.outcome === "quiet")).toBe(true);
+    expect(a.find((c) => c.id === "syn-b/fixed/apex")!.state).toBe("abstained"); // the fixed file does not parse: APEX explores nothing and says so
+  });
+  it("Foundry with no verified tools image: every cell with source is not_run:tools_image_unverified, nothing started", () => {
+    for (const c of cells.filter((x) => x.engine === "foundry" && x.version !== "none")) { expect(c.state).toBe("not_run"); expect(c.code).toBe("tools_image_unverified"); expect(c.provenance.output.sha256).toBeNull(); }
   });
   it("Weirdness executes on every stored version that parses; its abstentions are its own", () => {
     const w = cells.filter((c) => c.engine === "weirdness" && c.version !== "none");
@@ -117,7 +123,7 @@ describe("stage 2.3 to 2.5: five-by-entry cells", async () => {
   });
   it("with an unverified tools image every Slither cell is not_run:tools_image_unverified, and Slither is never called", async () => {
     const before = slitherCalls; const records = RECORDS.map((r) => (r.engine === "slither" ? { ...r, status: "NOT RUN: tools image not verified", raised: [], outcome: null } : r));
-    const r = await buildCells({ entries: ENTRIES, records, store, slither: null, log: () => {} });
+    const r = await buildCells({ entries: ENTRIES, records, store, slither: null, foundry: null, log: () => {} });
     expect(r.cells.filter((c) => c.engine === "slither" && c.version !== "none").every((c) => c.state === "not_run" && c.code === "tools_image_unverified")).toBe(true);
     expect(slitherCalls).toBe(before);
   });
@@ -184,7 +190,7 @@ describe("stage 2.6: provenance of every raw result (AM-3)", async () => {
   });
 });
 
-describe("stage 2 boundaries (AM-4; Foundry and APEX not started)", () => {
+describe("stage 2 and 3 boundaries (AM-4)", () => {
   const code = ["scripts/brain-cycle/cells.ts", "scripts/brain-cycle/engines.ts"].map((f) => readFileSync(f, "utf8").split("\n").filter((l) => !/^\s*(\*|\/\/|\/\*\*)/.test(l)).join("\n")).join("\n");
   it("stage 2 code writes nothing to the hypothesis ledger, proposals or requests", () => {
     for (const bad of [/eval\/forge/, /ledger/i, /hypotheses?\.json/, /proposals\//, /requests\//]) expect(bad.test(code), String(bad)).toBe(false);
@@ -194,7 +200,7 @@ describe("stage 2 boundaries (AM-4; Foundry and APEX not started)", () => {
     expect(cycle).toMatch(/writeCells\(results,/); expect(cycle).not.toMatch(/writeCells\(ROOT/);
     expect(cycle).toContain('join(dirname(statePath), "engine-results")');
   });
-  it("no Foundry or APEX runner is imported or started", () => {
-    for (const bad of [/forgeBin/, /reproduction\//, /run-template/, /apex\//i, /computeApexShadow/, /spawn|execFile/]) expect(bad.test(code), String(bad)).toBe(false);
+  it("the cells start no process themselves: Foundry runs only through the injected runner (foundry.ts), APEX only through apex.ts", () => {
+    for (const bad of [/forgeBin/, /run-template/, /computeApexShadow/, /spawn|execFile/]) expect(bad.test(code), String(bad)).toBe(false);
   });
 });

@@ -62,17 +62,17 @@ describe("brain:cycle run report (plain English, deterministic)", () => {
     const md = renderReport(buildRunReport(FACTS));
     const at = ["**1. Outcome.**", "## 2. Investigation", "## 3. Hypotheses", "## 4. Proposals", "## 5. Builds", "## 6. Grading", "## 7. Promotion", "## 8. Engines", "## 9. What the Brain cannot yet claim"].map((h) => md.indexOf(h));
     expect(at.every((i) => i >= 0)).toBe(true); expect([...at].sort((a, b) => a - b)).toEqual(at);
-    expect(md).toContain("Not built yet (stage 3). No weakness"); expect(md).toContain("Not built yet (stage 3). None generated");
-    expect(md).toContain("proposals from the Brain: not built yet (stage 4)"); expect(md).toContain("Not built yet (stage 5)");
+    expect(md).toContain("- Did not run this run (no Brain record)."); expect(md).toContain("- None examined this run."); // a run without a Brain record (stage 3 adds it: brain-cycle-stage3.test.ts)
+    expect(md).toContain("proposals from the Brain: not built yet (stage 4)"); expect(md).toContain("No result was graded this run.");
     expect(md).toContain("auditable restriction, not isolated");
     expect(md).toContain("| reentrancy | timestamp 3, calls-loop 1 |"); // unmapped detectors counted, not interpreted
   });
-  it("the outcome is never \"No action\": it says what ran, that investigation is not built yet, and what may not be claimed", () => {
+  it("the outcome is never \"No action\": it says what ran, whether the investigation ran, and what may not be claimed", () => {
     const o = buildRunReport(FACTS).outcome;
-    expect(o).toBe("Engines executed this run: 3 of 5. Investigation is not built yet (stage 3): no weakness is under investigation and the Brain has proposed no improvement. No improvement can be called successful: the Library has 0 real before-and-after pairs, and each kind of bug needs at least 3.");
+    expect(o).toBe("Engines executed this run: 3 of 5. Investigation did not run: this run has no Brain record. No improvement can be called successful: the Library has 0 real before-and-after pairs, and each kind of bug needs at least 3.");
     const variants: RunFacts[] = [FACTS, { ...FACTS, proposals: [{ ...FACTS.proposals[0]!, ready: true }] }, { ...FACTS, library: { ...FACTS.library!, real_pairs: 30 } },
       { ...FACTS, nothing_new: true, changes: null, library: null, engines: nothingNewEngines(), provenance: null, slither_unmapped: [], classes: [] }];
-    for (const v of variants) { const r = buildRunReport(v); expect(r.outcome).not.toMatch(/no action/i); expect(renderReport(r)).not.toMatch(/no action/i); expect(r.outcome).toContain("Investigation is not built yet (stage 3)"); }
+    for (const v of variants) { const r = buildRunReport(v); expect(r.outcome).not.toMatch(/no action/i); expect(renderReport(r)).not.toMatch(/no action/i); expect(r.outcome).toMatch(/Investigation did not run/); }
     expect(buildRunReport(variants[1]!).outcome).toContain("The Library's existing proposal list marks 1 as ready to build (P-LIB-01-arithmetic).");
     const quiet = buildRunReport(variants[3]!);
     expect(quiet.outcome).toMatch(/^Nothing new since the last run/); expect(quiet.engines_executed).toBe(0);
