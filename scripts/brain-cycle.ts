@@ -14,7 +14,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { candidateStage } from "../apps/api/src/brain/forge/forge.js";
 import { CANDIDATES } from "../apps/api/src/brain/forge/candidates.js";
-import { verifyToolsImage } from "../apps/api/src/engine/tools/tools-image.js";
+import { readToolsLock, verifyToolsImage } from "../apps/api/src/engine/tools/tools-image.js";
 import { CLASS_RULES_VERSION } from "../apps/api/src/library/classes.js";
 import { sha256 } from "../apps/api/src/library/isolation.js";
 import { libraryProposals, libraryWeaknesses, PROPOSAL_RULES_VERSION } from "../apps/api/src/library/proposals.js";
@@ -23,7 +23,9 @@ import { libraryViewOf } from "../apps/api/src/library/view-shape.js";
 import { libraryLessons, MIN_REAL_PAIRS, NEEDS_RESEARCH_BELOW, UNDERSTANDING_RULES_VERSION, UNDERSTOOD_AT_LEAST, understandingMap, type MapRow } from "../apps/api/src/library/understanding.js";
 import { ensureSources, imageKey, intake, libraryStore, readSources, SLITHER_LABEL, slitherRunner, STRUCTURAL_LABEL, study } from "./library/build.js";
 import { nothingNew, readState, writeState, type CandidateState, type CycleInputs, type CycleState } from "./brain-cycle/state.js";
-import { buildRunReport, engineRunsFrom, nothingNewEngines, renderReport, reportJson, type RunFacts } from "./brain-cycle/report.js";
+import { buildRunReport, nothingNewEngines, renderReport, reportJson, type RunFacts } from "./brain-cycle/report.js";
+import { applyFailures, buildCells, checkCells, engineCells, libraryInputs, readCells, slitherRawRunner, unmappedSlither, writeCells, type Cell, type ProvenanceFailure, type RawStore } from "./brain-cycle/cells.js";
+import { ENGINE_REGISTRY, ENGINE_REGISTRY_VERSION } from "./brain-cycle/engines.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const RECORDS_DIR = "library/records";
@@ -40,12 +42,13 @@ const NEXT_STEP: Record<string, string> = {
 };
 export const candidateStates = (): CandidateState[] => CANDIDATES.map((c) => { const s = candidateStage(c).stage; return { id: c.id, stage: s, next_step: NEXT_STEP[s] ?? "unknown" }; });
 
-/** What makes the library "new": its pinned sources, its authored pairs, the reservation registry, the rule versions and which engines can run. */
+/** What makes the library "new": its pinned sources, its authored pairs, the reservation registry, the rule versions and which engines can run (the stage 2 registry included). */
 export function libraryManifestHash(root: string, slither: string): string {
   const syn = join(root, "library/synthetic");
   const files = readdirSync(syn).sort().flatMap((d) => readdirSync(join(syn, d)).sort().map((f) => `${d}/${f}:${sha256(readFileSync(join(syn, d, f)))}`));
   return sha256(JSON.stringify({ sources: sha256(readFileSync(join(root, "library/sources.json"))), reservations: sha256(readFileSync(join(root, "eval/reserved-sources.json"))), synthetic: files,
-    rules: [CLASS_RULES_VERSION, UNDERSTANDING_RULES_VERSION, PROPOSAL_RULES_VERSION], engines: [STRUCTURAL_LABEL, slither] }));
+    rules: [CLASS_RULES_VERSION, UNDERSTANDING_RULES_VERSION, PROPOSAL_RULES_VERSION], engines: [STRUCTURAL_LABEL, slither],
+    registry: [ENGINE_REGISTRY_VERSION, ...ENGINE_REGISTRY.map((e) => `${e.id}:${e.version}:${e.executes}`)] }));
 }
 
 const arg = (name: string): string | null => { const i = process.argv.indexOf(name); return i >= 0 ? process.argv[i + 1] ?? null : null; };
@@ -62,7 +65,7 @@ export async function main(): Promise<number> {
   if (nothingNew(state, inputs)) {
     log(`[brain:cycle] nothing new: commit ${inputs.main_sha.slice(0, 7)}, library manifest ${inputs.library_manifest_hash.slice(0, 12)}, ${inputs.candidates.length} candidate stages unchanged (${Date.now() - t0} ms)`);
     writeRunReport(reportDir, { run: state.runs, date, main_sha: inputs.main_sha, previous_main_sha: state.main_sha || null, nothing_new: true, changes: null, library: null,
-      engines: nothingNewEngines(), classes: [], candidates: inputs.candidates, proposals: state.open_proposals.map((p) => ({ id: p.id, class: "", ready: p.ready, next_step: p.next_step })), min_real_pairs: MIN_REAL_PAIRS }, log);
+      engines: nothingNewEngines(), provenance: null, slither_unmapped: [], classes: [], candidates: inputs.candidates, proposals: state.open_proposals.map((p) => ({ id: p.id, class: "", ready: p.ready, next_step: p.next_step })), min_real_pairs: MIN_REAL_PAIRS }, log);
     return 0;
   }
   log(`[brain:cycle] inputs changed: commit ${state.main_sha.slice(0, 7) || "none"} -> ${inputs.main_sha.slice(0, 7)}; manifest ${state.library_manifest_hash.slice(0, 12) || "none"} -> ${inputs.library_manifest_hash.slice(0, 12)}`);
@@ -80,14 +83,26 @@ export async function main(): Promise<number> {
   const previous = readPrevious(ROOT);
   const written = writeRecords(ROOT, entries, records, manifest, map, lessons, weaknesses, proposals, image.ok ? SLITHER_LABEL : `${SLITHER_LABEL} NOT RUN: ${image.reason}`);
   for (const line of changeSummary(previous, { entries, map, proposals })) log(line);
+  // stage 2: one cell per (entry, version, engine), raw output with provenance, checked before writing and again as read back (AM-3)
+  const built = await buildCells({ entries, records, store, slither: image.ok ? { run: slitherRawRunner(image), lockSha256: image.lockSha256 } : null, log });
+  const ctx = { registry: ENGINE_REGISTRY, lock: readToolsLock(), inputFiles: libraryInputs(entries, store) };
+  const before = checkCells(built.cells, { ...ctx, raw: built.raw });
+  const cells = applyFailures(built.cells, before);
+  const results = arg("--results-dir") ?? join(dirname(statePath), "engine-results"); // beside the state: the brain-cycle/state branch, never the source tree
+  writeCells(results, cells, built.raw);
+  const back = readCells(results); const after = checkCells(back.cells, { ...ctx, raw: back.raw });
+  const failures = [...before, ...after.filter((f) => !before.some((b) => b.cell === f.cell && b.check === f.check))];
+  log(`[brain:cycle] cells: ${cells.length} (${cells.filter((c) => c.state === "ran" || c.state === "abstained").length} executed); provenance failures ${failures.length}`);
   writeState(statePath, { schema: "agentsmith-brain-cycle-state/1", ...inputs, records_hash: written, open_proposals: proposals.slice(0, 5).map((p) => ({ id: p.id, ready: p.ready, next_step: p.next_step })), runs: state.runs + 1 });
-  writeRunReport(reportDir, runFacts(state, inputs, date, previous, entries, records, map, proposals), log);
+  writeRunReport(reportDir, runFacts(state, inputs, date, previous, entries, records, map, proposals, { cells, raw: back.raw, failures }), log);
   log(`[brain:cycle] done in ${Math.round((Date.now() - t0) / 1000)} s; records ${written.slice(0, 12)}; state ${statePath}`);
   return 0;
 }
 
 /** The facts of a run that rebuilt the records, for the English report (scripts/brain-cycle/report.ts). */
-export function runFacts(state: CycleState, inputs: CycleInputs, date: string, previous: Previous | null, entries: Entry[], records: StudyRecord[], map: MapRow[], proposals: ReturnType<typeof libraryProposals>): RunFacts {
+export function runFacts(state: CycleState, inputs: CycleInputs, date: string, previous: Previous | null, entries: Entry[], records: StudyRecord[], map: MapRow[], proposals: ReturnType<typeof libraryProposals>,
+  stage2: { cells: Cell[]; raw: RawStore; failures: ProvenanceFailure[] }): RunFacts {
+  const classOf = new Map(entries.map((e) => [e.id, e.class]));
   const ids = new Set(entries.map((e) => e.id)); const before = new Map(state.candidates.map((c) => [c.id, c.stage]));
   const tally = (r: MapRow, e: "structural" | "slither") => ({ detected: r.engines[e].detected, missed: r.engines[e].missed });
   return {
@@ -96,9 +111,11 @@ export function runFacts(state: CycleState, inputs: CycleInputs, date: string, p
       candidates_changed: inputs.candidates.filter((c) => before.get(c.id) !== c.stage).map((c) => c.id),
       entries_added: previous ? [...ids].filter((i) => !previous.entries.includes(i)).length : ids.size, entries_removed: previous ? previous.entries.filter((i) => !ids.has(i)).length : 0,
       levels_changed: previous ? map.filter((r) => previous.levels[r.class] !== undefined && previous.levels[r.class] !== r.level).map((r) => ({ class: r.class, from: previous.levels[r.class]!, to: r.level })) : [] },
-    library: { entries: entries.length, real_pairs: entries.filter((e) => e.pair.status === "pair" && e.partition === "library").length, synthetic_pairs: entries.filter((e) => e.pair.status === "pair" && e.partition === "synthetic").length,
+    library: { entries: entries.length, with_code: new Set(records.map((r) => r.entry)).size,
+      two_versions: [...new Set(records.map((r) => r.entry))].filter((id) => records.some((r) => r.entry === id && r.version === "fixed")).length, real_pairs: entries.filter((e) => e.pair.status === "pair" && e.partition === "library").length, synthetic_pairs: entries.filter((e) => e.pair.status === "pair" && e.partition === "synthetic").length,
       versions_studied: new Set(records.map((r) => `${r.entry}\u0000${r.version}`)).size },
-    engines: engineRunsFrom(records),
+    engines: engineCells(stage2.cells, entries.length), provenance: { cells: stage2.cells.length, failures: stage2.failures },
+    slither_unmapped: unmappedSlither(stage2.cells, stage2.raw, (id) => classOf.get(id) ?? "unknown"),
     classes: map.filter((r) => r.engines.structural.detected + r.engines.structural.missed + r.engines.slither.detected + r.engines.slither.missed > 0).map((r) => ({
       class: r.class, level: r.level, real_pairs: r.evidence.real_pairs, synthetic_pairs: r.evidence.synthetic_pairs,
       studied: Math.max(r.engines.structural.detected + r.engines.structural.missed, r.engines.slither.detected + r.engines.slither.missed), structural: tally(r, "structural"), slither: tally(r, "slither") })),

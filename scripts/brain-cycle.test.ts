@@ -31,7 +31,7 @@ describe("brain:cycle state (branch brain-cycle/state, file state.json)", () => 
 });
 
 describe("brain:cycle never merges, pushes, deploys, promotes or calls an AI API", () => {
-  const files = ["scripts/brain-cycle.ts", "scripts/brain-cycle/state.ts", "scripts/brain-cycle/report.ts", ...readdirSync("scripts/library").map((f) => `scripts/library/${f}`)];
+  const files = ["scripts/brain-cycle.ts", "scripts/brain-cycle/state.ts", "scripts/brain-cycle/report.ts", "scripts/brain-cycle/cells.ts", "scripts/brain-cycle/engines.ts", ...readdirSync("scripts/library").map((f) => `scripts/library/${f}`)];
   it.each(files)("%s", (f) => {
     const t = readFileSync(f, "utf8").split("\n").filter((l) => !/^\s*(\*|\/\/|\/\*\*)/.test(l)).join("\n");
     for (const bad of [/"merge"/, /"push"/, /"commit"/, /flyctl|fly deploy|"deploy"/, /PROMOTIONS/, /anthropic|openai|claude\.ai|api\.anthropic/i, /\bfetch\(/, /createSelectFork|"forge", *\["test"/, /rpc_?url/i])
