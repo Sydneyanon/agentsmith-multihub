@@ -13,6 +13,7 @@
  * - starting twice returns the same run; the database refuses a repository_research run without an approval binding.
  * Nothing here fetches anything, calls a model or touches a target: a run is only QUEUED (passive reading), as before.
  */
+import { assertResearchAllowed } from "./research-mode.js";
 import type { Pool, PoolClient } from "pg";
 import { z } from "zod";
 import { createRepositoryResearchRunIn } from "../acquisition/step.js";
@@ -247,6 +248,7 @@ async function insertVerdict(db: Pick<Pool, "query">, v: PolicyVerdictInput, ver
  */
 export async function startApprovedRun(pool: Pool, decisionId: string, actor: string): Promise<{ run_id: string; reused: boolean; reason: string }> {
   await requireInstalled(pool);
+  await assertResearchAllowed(pool, `starting the run of approval ${decisionId}`); // migration 0050; the database refuses it as well
   return tx(pool, async (c) => {
     await lockRecord(c, decisionId);
     const d = (await c.query<{ id: string; kind: string; decision: string; repository: string; ref: string | null; stages: Partial<ApprovedStages>; scope: Record<string, unknown>; bounty_program_id: string | null; proposal_id: string | null; run: string | null }>(

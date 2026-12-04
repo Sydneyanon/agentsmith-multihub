@@ -14,7 +14,7 @@ import { dispatchAnalysisStep } from "../analysis/solidity/step.js";
 import { assessConnectedRole } from "../db-roles.js";
 import { WorkflowWorker } from "../worker.js";
 import { workerSettings } from "../worker-settings.js";
-import { assertIntegrationConfigured, createTestDatabase, REPO_ROOT, runMigrate, runScript, skipIntegration, type TestDatabase } from "./harness.js";
+import { assertIntegrationConfigured, createTestDatabase, enableResearchForTest, REPO_ROOT, runMigrate, runScript, skipIntegration, type TestDatabase } from "./harness.js";
 
 /**
  * R1 in the production profile, on a disposable database:
@@ -41,9 +41,12 @@ describe.skipIf(skipIntegration)("R1: restricted worker role in the production p
     assertIntegrationConfigured();
     db = await createTestDatabase();
     migDir = mkdtempSync(join(tmpdir(), "r1-migrations-")); mkdirSync(join(migDir, "db", "migrations"), { recursive: true });
-    for (const f of readdirSync(join(REPO_ROOT, "db", "migrations")).filter((n) => /^000[1-7]_/.test(n))) copyFileSync(join(REPO_ROOT, "db", "migrations", f), join(migDir, "db", "migrations", f));
+    // the production profile 0001-0007, plus 0050 (the research mode): since 0050 the code creates no research run on a database without it
+    // (it fails closed), so 0050 ships with that code; the owner then enables research on this throwaway database for the approved chain
+    for (const f of readdirSync(join(REPO_ROOT, "db", "migrations")).filter((n) => /^000[1-7]_/.test(n) || n === "0050_research_mode.sql")) copyFileSync(join(REPO_ROOT, "db", "migrations", f), join(migDir, "db", "migrations", f));
     const m = await runMigrate({ directUrl: db.url, cwd: migDir });
     if (m.code !== 0) throw new Error(m.stderr);
+    await enableResearchForTest(db.pool, "r1-runtime-role: the approved chain on the production profile");
     // Production has an extension-owned monitoring view in public that PUBLIC can read (pg_stat_monitor on Fly Managed Postgres,
     // found by the read-only production check). Reproduce it: a view that belongs to an extension, with SELECT granted to PUBLIC.
     await db.pool.query("CREATE VIEW pg_stat_monitor AS SELECT 1 AS probe");

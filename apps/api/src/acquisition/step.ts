@@ -1,4 +1,5 @@
 import type { Pool, PoolClient } from "pg";
+import { assertResearchAllowed } from "../approvals/research-mode.js";
 import { z } from "zod";
 import { ANALYZE_STEP_KEY, CHALLENGE_STEP_KEY, DOSSIER_STEP_KEY, SLITHER_STEP_KEY } from "../analysis/solidity/keys.js";
 import { slitherScanStepInput } from "../analysis/solidity/slither-record.js";
@@ -82,6 +83,8 @@ export async function createRepositoryResearchRunIn(client: Pick<PoolClient, "qu
     assertApexShadowRequestAllowed(parsed, { ...(options.structuralAnalysis !== undefined ? { structuralAnalysis: options.structuralAnalysis } : {}), bountyScope: scope, approvedBy: options.apexShadow.approvedBy });
     apex = { approved_by: options.apexShadow.approvedBy.trim().slice(0, 200), approved_commit: parsed.ref!, approved_at: new Date().toISOString(), basis: "targeted promotion --apex-shadow (measurement only; output is never evidence)" };
   }
+  // migration 0050: no repository_research run while the owner's research mode is collection_only (the database refuses it as well)
+  await assertResearchAllowed(client, `creating a repository_research run of ${parsed.repository}`);
   // Step 4: the approval gate (a no-op on a database without the draft 0034 tables)
   const gate = await checkRunApproval(client, parsed, { structuralAnalysis: options.structuralAnalysis === true, slitherScan: options.slitherScan === true, dependencies: options.dependencies === true, apexShadow: Boolean(options.apexShadow), ...(scope ? { bountyScope: scope } : {}) }, options.approval);
   const run = await client.query<{ id: string; correlation_id: string }>(

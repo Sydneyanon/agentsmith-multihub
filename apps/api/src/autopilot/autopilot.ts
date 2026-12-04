@@ -9,6 +9,7 @@ import { engineProfiles, ROUTER_VERSION, routeEngines } from "../brain/engines.j
 import { approveByPolicy, recordPolicyRefusal, startApprovedRun } from "../approvals/store.js";
 import { listPrograms, eligOf } from "../bounties/queries.js";
 import { WorkflowWorker } from "../worker.js";
+import { readResearchMode, ResearchModeError } from "../approvals/research-mode.js";
 import { evaluatePolicy, POLICY_VERSION, researchScore, type Candidate, type Control, type Pin, type PinFailure } from "./policy.js";
 
 /**
@@ -27,7 +28,7 @@ const AUTOPILOT_STAGES = ["analyze_structure", "challenge_leads"] as const;
 
 export interface AutopilotDeps { pool: Pool; github: RepositorySource; workerId?: string; log?: (o: Record<string, unknown>) => void; execute?: boolean; maxEvaluations?: number }
 import { expectedSeconds, recordDecision, recordOutcome } from "../brain/ledger.js";
-export interface AutopilotReport { status: "off" | "cap_reached" | "ran"; control: Control; evaluated: Array<{ repository: string; programme: string; score: number; verdict: "pass" | "fail"; failed: string[]; run_id?: string; run_status?: string }>; resumed?: Array<{ run_id: string; run_status: string }> }
+export interface AutopilotReport { status: "off" | "cap_reached" | "ran" | "collection_only"; control: Control; evaluated: Array<{ repository: string; programme: string; score: number; verdict: "pass" | "fail"; failed: string[]; run_id?: string; run_status?: string }>; resumed?: Array<{ run_id: string; run_status: string }> }
 
 export async function readControl(pool: Pool): Promise<Control> {
   const c = (await pool.query<{ enabled: boolean; daily_cap: number }>("SELECT enabled, daily_cap FROM autopilot_control")).rows[0];
@@ -59,6 +60,8 @@ export async function gatherCandidates(pool: Pool): Promise<Candidate[]> {
 
 /** Executes every step of one run in this process, in order (one step at a time; the worker claims only this run). */
 export async function executeRun(pool: Pool, github: RepositorySource, runId: string, workerId: string): Promise<string> {
+  const mode = await readResearchMode(pool); // migration 0050; the claim filter and the database refuse it as well
+  if (mode.mode !== "research_enabled") throw new ResearchModeError(`executing run ${runId}`, mode);
   const worker = new WorkflowWorker(pool, workerId, 900, 3);
   const ctx = { pool, worker, workerId, heartbeatMs: 15_000 };
   for (;;) {
@@ -113,9 +116,13 @@ export async function runAutopilot(d: AutopilotDeps): Promise<AutopilotReport> {
   const log = d.log ?? (() => undefined);
   let control = await readControl(d.pool);
   const report: AutopilotReport = { status: "ran", control, evaluated: [] };
+  // migration 0050: nothing at all while the owner's research mode is collection_only (checked before the switch, and again before each run)
+  const allowed = async () => (await readResearchMode(d.pool)).mode === "research_enabled";
+  if (!(await allowed())) { log({ msg: "autopilot_collection_only", reason: (await readResearchMode(d.pool)).reason }); return { ...report, status: "collection_only" }; }
   if (!control.enabled) { log({ msg: "autopilot_off" }); return { ...report, status: "off" }; }
   // finish what earlier passes started before starting anything new (resuming does not count against the cap: the run already did)
   if (d.execute !== false) for (const runId of await unfinishedPolicyRuns(d.pool)) {
+    if (!(await allowed())) return { ...report, control, status: "collection_only" };
     log({ msg: "autopilot_run_resumed", run_id: runId });
     const status = await executeLogged(d, runId, log); log({ msg: "autopilot_run_finished", run_id: runId, status, resumed: true });
     (report.resumed ??= []).push({ run_id: runId, run_status: status });
@@ -159,6 +166,7 @@ export async function runAutopilot(d: AutopilotDeps): Promise<AutopilotReport> {
       log({ msg: "autopilot_refused", repository: c.repository, score: score.score, failed: verdict.rules.filter((r) => !r.passed).map((r) => r.rule) });
       continue;
     }
+    if (!(await allowed())) { report.control = control; return { ...report, status: "collection_only" }; }
     const { decision_id } = await approveByPolicy(d.pool, { ...v, commit: pin.commit });
     const { run_id } = await startApprovedRun(d.pool, decision_id, POLICY_VERSION);
     const ledgerId = await ledger(true, run_id); // the run is queued, nothing has executed: the decision is on record before any step starts
