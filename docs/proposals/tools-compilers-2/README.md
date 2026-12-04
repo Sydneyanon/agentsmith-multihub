@@ -41,3 +41,17 @@ The `list.json` used has sha256 `a2e356d3…311609`. That is **the same file**, 
 ## Not proposed here
 
 0.6.12 and 0.7.6 have published entries in the same `list.json`. 0.6.12 has sha256 `f6cb519b…f09a`; 0.7.6 has `bd69ea85…a6bb`. They would cover more files and can be measured the same way, but each is a separate decision.
+
+## Pre-approval check (2026-12-04, 19:17 UTC)
+
+The binary was downloaded once to a scratch folder, outside the tools image, from the URL in the table above.
+
+- **Size:** 8,007,752 bytes.
+- **sha256:** `a15f01700ec7e02f91bbdfd4b6ff4450b3c2decae173e4f41910a3cfbaf5d3d3`. This matches the published checksum and the patch, byte for byte.
+- **Not executed.** Running it (`--version`) is step 3 of the verification above and goes through the sandboxed runner after approval.
+
+The image, the lock, the tests and every frozen file are unchanged.
+
+What this compiler would add on the new evidence:
+
+- **LX-0004.** 52 of the 56 unseen self-contained DAppSCAN files that failed to compile had no pinned compiler for their pragma (R0 skipped them). 0.5.16 would make the `^0.5.x` share of those selectable. The exact count needs the pragma-only impact script (`impact-recovered-run.json` method), and none is claimed here.
