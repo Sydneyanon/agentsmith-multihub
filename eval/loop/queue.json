@@ -1,6 +1,6 @@
 {
   "schema": "agentsmith-loop-queue/1",
-  "updated_at": "2026-12-04T21:30:00Z",
+  "updated_at": "2026-12-04T21:45:00Z",
   "note": "Persistent work queue for the autonomous loop. Sessions take the highest-priority ready task whose dependencies are done (lower number = higher priority).",
   "tasks": [
     {
@@ -173,10 +173,13 @@
       "priority": 5,
       "title": "Genuine independent Sentinel verification",
       "reason": "Part A: Sentinel is design-only, no code on main. Owner priority 5; do not claim it works until demonstrated",
-      "evidence": [],
+      "evidence": [
+        "sentinel/sentinel.ts",
+        "sentinel/sentinel.test.ts (7 tests)"
+      ],
       "assignee": "scheduled session",
-      "status": "in_progress",
-      "completion": "Code + tests: Sentinel re-computes a claimed delta from raw outputs and rejects a planted false claim",
+      "status": "done",
+      "completion": "Code + tests: Sentinel re-computes a claimed delta from raw outputs and rejects a planted false claim | Status: BUILT and tested on planted claims (true gain confirmed; inflated numbers, fixed-version FP rise, regression, tampered file, dev/eval overlap, prereg after results, uncommitted prereg all rejected; small sample -> insufficient). NOT YET CONNECTED: no real experiment has passed through it; Q-013 iteration 1 is the first.",
       "depends_on": [
         "Q-001"
       ],
@@ -193,6 +196,10 @@
         {
           "at": "2026-12-04T21:30:00Z",
           "event": "started"
+        },
+        {
+          "at": "2026-12-04T21:45:00Z",
+          "event": "done (built + unit-tested); connection is proven only when Q-013 iteration 1 is verified by it"
         }
       ]
     },
@@ -257,10 +264,11 @@
       "reason": "Owner: develop improvements, re-test, measure genuine improvement; repeat as capability grows",
       "evidence": [],
       "assignee": "scheduled session",
-      "status": "ready",
+      "status": "in_progress",
       "completion": "Each iteration: prereg, frozen baseline vs candidate, measured delta on locked material, Sentinel verdict; next iteration queued. An improvement is \"proven\" only after a Sentinel verdict; before that it is \"candidate\".",
       "depends_on": [
-        "Q-012"
+        "Q-012",
+        "Q-014"
       ],
       "next_action": "Iteration 1 (D1 wrapping arithmetic, Structural candidate), then 2 (D2 timestamp map), 3 (D3 block-value randomness), 4 (D6 reclassify + map): see eval/loop/calibration/misses-0001.md. Development work may start before Q-014; grading waits for Sentinel.",
       "history": [
@@ -275,6 +283,10 @@
         {
           "at": "2026-12-04T21:30:00Z",
           "event": "development may proceed in parallel with Q-014; nothing is graded or called proven before Sentinel exists"
+        },
+        {
+          "at": "2026-12-04T21:45:00Z",
+          "event": "iteration 1 (D1 wrapping arithmetic) started"
         }
       ]
     },
