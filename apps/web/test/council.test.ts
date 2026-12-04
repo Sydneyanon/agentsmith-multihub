@@ -156,3 +156,16 @@ describe("public pages carry no Council content or routes (leak test)", () => {
     expect(read("src/dom.ts")).not.toMatch(/council/i);
   });
 });
+
+describe("Council work threads (0052)", () => {
+  it("lists a work thread with its message count against the 40 cap, and the detail names its opener", async () => {
+    const w = thread({ kind: "work", created_by: "claude", title: "SYNTHETIC phase 1", message_count: 7, limits: { max_ai_streak: 3, max_refine_exchanges: 8, max_work_messages: 40 } });
+    const list = renderCouncil(fakeCtx((_m, p) => (p === "/v1/council/threads" ? { installed: true, global_kill: false, items: [{ ...w, waiting_for: ["grok"], exchanges: 0, last_author: "claude" }] } : { items: [] })), undefined);
+    document.body.append(list);
+    await settled(list, /work 7\/40/);
+    const d = renderCouncil(fakeCtx((_m, p) => (p === `/v1/council/threads/${T}` ? detail({ waiting_for: ["grok"] }, { kind: "work", created_by: "claude", message_count: 7, limits: { max_ai_streak: 3, max_refine_exchanges: 8, max_work_messages: 40 } }) : { items: [] })), T);
+    document.body.append(d);
+    await settled(d, /work · Claude and Grok · 7\/40 messages, then a closing summary · opened by claude/);
+    list.remove(); d.remove();
+  });
+});

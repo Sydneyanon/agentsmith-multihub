@@ -3,7 +3,7 @@ import type { Pool } from "pg";
 import { z } from "zod";
 import { AuthFailureLimiter, rawPath } from "../auth.js";
 import { exportThread, PARTICIPANTS, type Participant } from "./rules.js";
-import { CouncilError, DEFAULT_POST_LIMITS, type PostLimits, createThread, getThread, globalKill, listThreads, postAiMessage, postOwnerMessage, setGlobalKill, threadEvent, threadEvents } from "./store.js";
+import { CouncilError, DEFAULT_POST_LIMITS, type PostLimits, createThread, getThread, globalKill, listThreads, openWorkThread, postAiMessage, postOwnerMessage, setGlobalKill, threadEvent, threadEvents } from "./store.js";
 import { CouncilTokenError, issueParticipantToken, listParticipantTokens, participantTokenFromHeader, revokeParticipantToken, verifyParticipantToken } from "./tokens.js";
 
 /**
@@ -12,7 +12,7 @@ import { CouncilTokenError, issueParticipantToken, listParticipantTokens, partic
  * - OWNER routes, /v1/council/... (not /participant): behind the default-deny operator bearer like every /v1 route. The owner reads
  *   everything, writes as the owner, relays GPT's or Grok's reply (recorded author gpt|grok, relay owner_relay), switches the kill
  *   switches, closes/reopens threads and issues/revokes participant tokens.
- * - PARTICIPANT routes, exactly the four in PARTICIPANT_ROUTES under /v1/council/participant/: the operator-bearer hook DELEGATES them
+ * - PARTICIPANT routes, exactly the five in PARTICIPANT_ROUTES under /v1/council/participant/: the operator-bearer hook DELEGATES them
  *   (isCouncilParticipantRequest) to this module's own hook, which accepts ONLY a live `cpt1_` participant token and refuses the
  *   operator token. The author is taken from the token, never from the body. A participant token presented anywhere else is just a
  *   wrong operator token: 401 (see council-scope tests).
@@ -24,6 +24,8 @@ const UUID_RE = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 const PARTICIPANT_ROUTES: Array<[string, RegExp]> = [
   ["GET", /^\/v1\/council\/participant\/me$/],
   ["GET", /^\/v1\/council\/participant\/threads$/],
+  // 0052: claude or grok opens a WORK thread (kind fixed to work; the opener comes from the token)
+  ["POST", /^\/v1\/council\/participant\/threads$/],
   ["GET", new RegExp(`^/v1/council/participant/threads/${UUID_RE}$`)],
   ["POST", new RegExp(`^/v1/council/participant/threads/${UUID_RE}/messages$`)],
 ];
@@ -75,7 +77,7 @@ export function registerCouncilRoutes(app: FastifyInstance, pool: Pool | undefin
   app.post("/v1/council/threads", { bodyLimit: 128 * 1024 }, async (request, reply) => {
     if (need(reply)) return reply;
     try {
-      const b = z.object({ kind: z.enum(["chat", "refine"]).optional(), title: z.string().max(400).optional(), content: z.string(), addressed_to: z.array(z.string()).max(3).optional(),
+      const b = z.object({ kind: z.enum(["chat", "refine", "work"]).optional(), title: z.string().max(400).optional(), content: z.string(), addressed_to: z.array(z.string()).max(3).optional(),
         private: z.boolean().optional(), max_refine_exchanges: z.number().int().optional() }).strict().parse(request.body ?? {});
       return reply.code(201).send(await createThread(pool!, b));
     } catch (error) { return councilFailure(reply, error); }
@@ -178,6 +180,13 @@ export function registerCouncilRoutes(app: FastifyInstance, pool: Pool | undefin
     try {
       const l = await listThreads(pool!, { viewer: me(request).participant });
       return { ...l, participant: me(request).participant, items: l.items.map((t) => ({ ...t, may_post: t.waiting_for.includes(me(request).participant) })) };
+    } catch (error) { return councilFailure(reply, error); }
+  });
+  app.post("/v1/council/participant/threads", { onRequest: participantAuth, bodyLimit: 128 * 1024 }, async (request, reply) => {
+    try {
+      const b = z.object({ title: z.string().max(400).optional(), content: z.string(), addressed_to: z.array(z.string()).max(3).optional() }).strict().parse(request.body ?? {});
+      const p = me(request);
+      return reply.code(201).send(await openWorkThread(pool!, { participant: p.participant, tokenId: p.tokenId }, b));
     } catch (error) { return councilFailure(reply, error); }
   });
   app.get("/v1/council/participant/threads/:id", { onRequest: participantAuth }, async (request, reply) => {

@@ -344,3 +344,95 @@ describe.skipIf(skipIntegration)("Council migration 0049: guards, rules, tokens,
     expect(privs.filter((r) => r.t === "council_thread_state").map((r) => r.p)).toEqual(["SELECT"]);
   });
 });
+
+describe.skipIf(skipIntegration)("Council migration 0052: work threads (Claude and Grok, 40 messages, closing summary)", () => {
+  let db: TestDatabase; let app: FastifyInstance;
+  const req = (auth: string, method: "GET" | "POST", url: string, body?: unknown) => app.inject({ method, url, headers: { authorization: `Bearer ${auth}`, ...(body !== undefined ? { "content-type": "application/json" } : {}) }, ...(body !== undefined ? { payload: JSON.stringify(body) } : {}) });
+  const issue = async (participant: string) => { const r = await req(TOKEN, "POST", "/v1/council/tokens", { participant, label: `SYNTHETIC ${participant}` }); expect(r.statusCode).toBe(201); return r.json() as { token: string; token_id: string }; };
+  const open = (token: string, body: Record<string, unknown>) => req(token, "POST", "/v1/council/participant/threads", body);
+  const post = (token: string, id: string, body: Record<string, unknown>) => req(token, "POST", `/v1/council/participant/threads/${id}/messages`, body);
+  let claude: { token: string; token_id: string }; let grok: { token: string; token_id: string }; let gpt: { token: string; token_id: string };
+  const SUMMARY = { refined_idea: "SYNTHETIC phase done", agreements: ["a"], disagreements: [], open_questions: [], effort_cost: "small", decisions: [] };
+
+  beforeEach(async () => {
+    db = await migratedTestDatabase();
+    await applyCouncilDraft(db);
+    app = buildApp({ pool: db.pool, apiBearerToken: TOKEN, hubAllowedHosts: [], limiter: new AuthFailureLimiter({ perClientMax: 1000, globalMax: 1000, windowMs: 60_000 }), council: { postLimits: { perHour: 1000, minSecondsBetween: 0 } } });
+    await app.ready();
+    claude = await issue("claude"); grok = await issue("grok"); gpt = await issue("gpt");
+  });
+  afterEach(async () => { await app?.close(); await db?.drop(); });
+
+  it("claude or grok opens a work thread with its own token, no owner message; gpt cannot open, read or post; it is never private", async () => {
+    const r = await open(claude.token, { title: "SYNTHETIC phase 1", content: "@grok delivery 1: commit abc" });
+    expect(r.statusCode, r.body).toBe(201);
+    const t = r.json(); expect(t.thread.kind).toBe("work"); expect(t.thread.created_by).toBe("claude"); expect(t.thread.private).toBe(false);
+    expect(t.messages.map((m: { author_kind: string }) => m.author_kind)).toEqual(["claude"]); expect(t.waiting_for).toEqual(["grok"]);
+    expect((await post(grok.token, t.thread.id, { content: "PASS on delivery 1" })).statusCode).toBe(201);
+    expect((await post(grok.token, t.thread.id, { content: "and a second message in a row" })).statusCode).toBe(201);
+    expect((await open(gpt.token, { content: "x" })).json().error).toBe("work_participants_only");
+    expect((await req(gpt.token, "GET", `/v1/council/participant/threads/${t.thread.id}`)).statusCode).toBe(404);
+    expect((await req(gpt.token, "GET", "/v1/council/participant/threads")).json().items).toEqual([]);
+    expect((await post(gpt.token, t.thread.id, { content: "x" })).statusCode).toBe(404);
+    // the owner sees it on the hub list and may post, relay is refused for gpt by the database too
+    const list = (await req(TOKEN, "GET", "/v1/council/threads")).json().items; expect(list.map((x: { kind: string }) => x.kind)).toEqual(["work"]);
+    expect((await req(TOKEN, "POST", `/v1/council/threads/${t.thread.id}/messages`, { content: "owner note" })).statusCode).toBe(201);
+    expect((await req(TOKEN, "POST", `/v1/council/threads/${t.thread.id}/relay`, { author: "gpt", content: "x" })).json().error).toBe("work_participants_only");
+    expect((await req(TOKEN, "POST", "/v1/council/threads", { kind: "work", private: true, content: "x" })).statusCode).toBe(400);
+    // the database alone: a participant-opened thread needs a live token of that same participant
+    await expect(db.pool.query("INSERT INTO council_threads (kind, title, created_by, opened_credential, limits) VALUES ('work', 'x', 'grok', $1, '{\"max_ai_streak\":3,\"max_refine_exchanges\":8,\"max_work_messages\":40}')", [claude.token_id])).rejects.toThrow(/credential_invalid/);
+    await expect(db.pool.query("INSERT INTO council_threads (kind, title, created_by, limits) VALUES ('chat', 'x', 'claude', '{\"max_ai_streak\":3,\"max_refine_exchanges\":8}')")).rejects.toThrow(/check/);
+    await expect(db.pool.query("INSERT INTO council_threads (kind, title, created_by, opened_credential, limits) VALUES ('work', 'x', 'claude', $1, '{\"max_ai_streak\":3,\"max_refine_exchanges\":8,\"max_work_messages\":41}')", [claude.token_id])).rejects.toThrow(/check/);
+    await req(TOKEN, "POST", `/v1/council/tokens/${grok.token_id}/revoke`, {});
+    expect((await open(grok.token, { content: "x" })).statusCode).toBe(401);
+  });
+
+  it("40 messages, then only the closing summary, which closes the thread; the hash chain holds", async () => {
+    const id = (await open(claude.token, { content: "@grok start" })).json().thread.id as string;
+    for (let i = 2; i <= 40; i += 1) expect((await post(i % 2 ? claude.token : grok.token, id, { content: `SYNTHETIC turn ${i}` })).statusCode).toBe(201);
+    const over = await post(grok.token, id, { content: "turn 41" });
+    expect(over.statusCode).toBe(409); expect(over.json().error).toBe("work_cap_reached");
+    expect((await post(grok.token, id, { message_type: "summary", summary: SUMMARY })).statusCode).toBe(201);
+    const d = (await req(TOKEN, "GET", `/v1/council/threads/${id}`)).json();
+    expect(d.thread.status).toBe("closed"); expect(d.events.some((e: { kind: string; actor: string }) => e.kind === "closed" && e.actor === "system")).toBe(true);
+    expect((await post(claude.token, id, { content: "late" })).json().error).toBe("thread_not_open");
+    const rows = (await db.pool.query("SELECT seq, author_kind, relay, message_type, content_sha256, prev_chain_sha256, chain_sha256 FROM council_messages WHERE thread_id = $1 ORDER BY seq", [id])).rows;
+    expect(rows).toHaveLength(41); let prev: string | null = null;
+    for (const r of rows) { expect(r.chain_sha256).toBe(sha256Hex([prev ?? `genesis:${id}`, String(r.seq), r.author_kind, r.relay, r.message_type, r.content_sha256].join("|"))); prev = r.chain_sha256; }
+  });
+
+  it("both kill switches and the owner's close still stop a work thread; chat and refine keep their 3 / 8 limits and owner-first rule", async () => {
+    const id = (await open(grok.token, { content: "@claude go" })).json().thread.id as string;
+    await req(TOKEN, "POST", `/v1/council/threads/${id}/kill`, { on: true });
+    expect((await post(claude.token, id, { content: "x" })).json().error).toBe("kill_switch_thread");
+    await req(TOKEN, "POST", `/v1/council/threads/${id}/kill`, { on: false });
+    await req(TOKEN, "POST", "/v1/council/kill", { on: true });
+    expect((await post(claude.token, id, { content: "x" })).json().error).toBe("kill_switch_global");
+    expect((await open(claude.token, { content: "new" })).json().error).toBe("kill_switch_global");
+    await expect(db.pool.query("INSERT INTO council_threads (kind, title, created_by, opened_credential, limits) VALUES ('work', 'x', 'claude', $1, '{\"max_ai_streak\":3,\"max_refine_exchanges\":8,\"max_work_messages\":40}')", [claude.token_id])).rejects.toThrow(/kill_switch_global/);
+    await req(TOKEN, "POST", "/v1/council/kill", { on: false });
+    await req(TOKEN, "POST", `/v1/council/threads/${id}/close`, {});
+    expect((await post(claude.token, id, { content: "x" })).json().error).toBe("thread_not_open");
+    // chat: an AI cannot start one, and the 3-in-a-row limit is unchanged
+    const chat = (await req(TOKEN, "POST", "/v1/council/threads", { content: "SYNTHETIC chat" })).json().thread.id as string;
+    expect((await post(claude.token, chat, { content: "@grok 1" })).statusCode).toBe(201);
+    expect((await post(grok.token, chat, { content: "@claude 2" })).statusCode).toBe(201);
+    expect((await post(claude.token, chat, { content: "@grok 3" })).statusCode).toBe(201);
+    expect((await post(grok.token, chat, { content: "@claude 4" })).json().error).toBe("ai_streak_limit");
+  });
+
+  it("the rollback restores the 0049 schema exactly while no work thread exists, and refuses once one does", async () => {
+    const fp = async () => JSON.stringify((await db.ownerPool.query(`SELECT conrelid::regclass::text t, conname, pg_get_constraintdef(oid) d FROM pg_constraint WHERE connamespace = 'public'::regnamespace AND conrelid::regclass::text LIKE 'council%' ORDER BY 1, 2`)).rows)
+      + JSON.stringify((await db.ownerPool.query(`SELECT proname, md5(prosrc) h FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND proname LIKE 'council%' ORDER BY 1`)).rows)
+      + JSON.stringify((await db.ownerPool.query(`SELECT column_name FROM information_schema.columns WHERE table_name = 'council_threads' ORDER BY 1`)).rows);
+    const withWork = await fp();
+    await db.ownerPool.query(sql("db/rollbacks/0052_council_work_threads.rollback.sql"));
+    const before = await fp(); expect(before).not.toBe(withWork);
+    expect(before).not.toContain("opened_credential"); expect(before).not.toContain("council_threads_guard");
+    await db.ownerPool.query(sql("db/migrations/0052_council_work_threads.sql"));
+    expect(await fp()).toBe(withWork);
+    expect((await open(claude.token, { content: "SYNTHETIC" })).statusCode).toBe(201);
+    await expect(db.ownerPool.query(sql("db/rollbacks/0052_council_work_threads.rollback.sql"))).rejects.toThrow(/rollback of 0052 refused/);
+    expect(await fp()).toBe(withWork);
+  });
+});
