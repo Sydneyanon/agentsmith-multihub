@@ -89,9 +89,11 @@ export async function coverageMetrics(pool: Pool): Promise<Record<string, unknow
  * Deploy-safe: returns available=false with zeros when 0014 is absent. Mapping statuses are the DB source of truth; per-attempt fetch
  * outcomes (robots/no-repo/HTTP errors) are in the enrichment job logs, not persisted as metrics.
  */
-export async function enrichmentMetrics(pool: Pool): Promise<Record<string, unknown>> {
+/** The enrichment pass is scheduled daily; a day plus two hours of slack before the hub flags it. */
+export const ENRICH_OVERDUE_HOURS = 26;
+export async function enrichmentMetrics(pool: Pool, now: Date = new Date()): Promise<Record<string, unknown>> {
   if (!(await tableExists(pool, "bounty_repository_mappings"))) {
-    return { available: false, by_status: {}, programmes_mapped: 0, repositories_verified: 0, scope_changed: 0 };
+    return { available: false, by_status: {}, programmes_mapped: 0, repositories_verified: 0, scope_changed: 0, last_mapping_checked_at: null, overdue: false };
   }
   const by = (await pool.query<{ s: string; n: number }>("SELECT verification_status AS s, count(*)::int AS n FROM bounty_repository_mappings GROUP BY 1")).rows;
   const n = (s: string) => by.find((r) => r.s === s)?.n ?? 0;
@@ -102,8 +104,14 @@ export async function enrichmentMetrics(pool: Pool): Promise<Record<string, unkn
     `SELECT count(*)::int AS n FROM bounty_repository_mappings m
        WHERE m.verification_status = 'official_documentation' AND m.last_seen_at IS NOT NULL
          AND m.last_seen_at < (SELECT max(last_seen_at) FROM bounty_repository_mappings m2 WHERE m2.bounty_program_id = m.bounty_program_id)`)).rows[0]!.n);
+  // The enrichment pass runs daily and persists no run record: the newest mapping it checked is the only trace in the database. A pass that
+  // found nothing writes nothing, so this is "the last mapping written", not proof of the last pass; older than ENRICH_OVERDUE_HOURS is a
+  // prompt to look at the job's logs, never a claim that it failed.
+  const lastRaw = (await pool.query<{ t: Date | null }>("SELECT max(last_checked_at) AS t FROM bounty_repository_mappings")).rows[0]?.t ?? null;
+  const last_mapping_checked_at = lastRaw ? new Date(lastRaw).toISOString() : null;
+  const overdue = last_mapping_checked_at !== null && now.getTime() - Date.parse(last_mapping_checked_at) > ENRICH_OVERDUE_HOURS * 3_600_000;
   return {
-    available: true,
+    available: true, last_mapping_checked_at, overdue, overdue_after_hours: ENRICH_OVERDUE_HOURS,
     by_status: {
       officially_confirmed: n("officially_confirmed"), official_documentation: n("official_documentation"),
       inferred_unverified: n("inferred_unverified"), rejected: n("rejected"), unavailable: n("unavailable"),
@@ -252,7 +260,11 @@ export async function health(pool: Pool): Promise<Record<string, unknown>> {
       (SELECT count(*)::int FROM bounty_observations o WHERE o.source_key = s.source_key AND o.listed) AS listed,
       (SELECT count(DISTINCT o.program_id)::int FROM bounty_observations o JOIN bounty_programs p ON p.id = o.program_id AND p.merged_into IS NULL WHERE o.source_key = s.source_key) AS programs_shown,
       (SELECT row_to_json(c) FROM (SELECT outcome, started_at, finished_at, http_status, bytes, pages, listings_extracted, programs_added, programs_updated, observations_unchanged, duplicates_matched, needs_verification, delisted, error
-         FROM bounty_source_checks WHERE source_key = s.source_key ORDER BY started_at DESC LIMIT 1) c) AS last_check
+         FROM bounty_source_checks WHERE source_key = s.source_key ORDER BY started_at DESC LIMIT 1) c) AS last_check,
+      -- The last check that actually tried the source. A daily source is skipped as not due every hour in between, and the newest check
+      -- alone would hide a failed attempt behind those skips; this keeps the failure visible until a later attempt succeeds.
+      (SELECT row_to_json(a) FROM (SELECT outcome, started_at, finished_at, http_status, error
+         FROM bounty_source_checks WHERE source_key = s.source_key AND outcome IN ('fetched', 'empty', 'failed') ORDER BY started_at DESC LIMIT 1) a) AS last_attempt
     FROM bounty_sources s ORDER BY s.authority, s.source_key`);
   const runs = await pool.query("SELECT id, trigger, started_by, started_at, finished_at, status, summary FROM bounty_collection_runs ORDER BY started_at DESC LIMIT 20");
   return { sources: sources.rows, runs: runs.rows };
@@ -309,7 +321,12 @@ export async function publicFeed(pool: Pool): Promise<Record<string, unknown>> {
   return {
     generated_at: new Date().toISOString(), scoring_version: SCORING_VERSION, overview: await overview(pool), eligibility: eligibilitySummary(pub.map((x) => x.eligibility)), programmes: pub,
     sources: (h.sources as Array<Record<string, unknown>>).map((s) => ({ key: s.source_key, name: s.display_name, kind: s.kind, enabled: s.enabled, access_status: s.access_status, access_note: s.access_note,
-      last_success_at: s.last_success_at, programmes: s.programs_shown, last_outcome: (s.last_check as { outcome?: string } | null)?.outcome ?? null })),
+      last_success_at: s.last_success_at, programmes: s.programs_shown,
+      // The outcome of the last real attempt (fetched, empty or failed), never a "not due" skip that came after it. No error text: the public
+      // feed carries no errors.
+      last_outcome: (s.last_attempt as { outcome?: string } | null)?.outcome ?? (s.last_check as { outcome?: string } | null)?.outcome ?? null,
+      last_attempt_at: (s.last_attempt as { started_at?: string } | null)?.started_at ?? null,
+      failing: Number(s.consecutive_failures) > 0 })),
   };
 }
 

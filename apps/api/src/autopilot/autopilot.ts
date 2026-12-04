@@ -6,7 +6,8 @@ import { ANALYSIS_STEP_KEYS } from "../analysis/solidity/keys.js";
 import { dispatchAnalysisStep } from "../analysis/solidity/step.js";
 import { pinCommit, PinRefused } from "../approvals/pin-commit.js";
 import { engineProfiles, ROUTER_VERSION, routeEngines } from "../brain/engines.js";
-import { approveByPolicy, recordPolicyRefusal, startApprovedRun } from "../approvals/store.js";
+import { approveByPolicy, recordPolicyRefusal } from "../approvals/store.js";
+import { startAutopilotRun, startsInstalled, startsLast24h } from "./starts.js";
 import { listPrograms, eligOf } from "../bounties/queries.js";
 import { WorkflowWorker } from "../worker.js";
 import { readResearchMode, ResearchModeError } from "../approvals/research-mode.js";
@@ -20,6 +21,8 @@ import { evaluatePolicy, POLICY_VERSION, researchScore, type Candidate, type Con
  * 4. for each, in order: pin the head commit on GitHub, evaluate the policy, record the verdict (pass or fail, every rule);
  * 5. on a pass: approve by policy, start the one run the approval allows, and execute it here, step by step (acquire, analyse,
  *    challenge, dossier: passive, no chain, no transaction); stop at the cap.
+ * The cap counts runs actually started (autopilot_starts, migration 0051), whatever decision each used, and the database refuses a start
+ * past it under a lock, so a reused approval or a concurrent pass cannot exceed it.
  * A repository refused in the last 24 hours is skipped, so failing candidates are not re-checked every hour.
  */
 
@@ -28,12 +31,11 @@ const AUTOPILOT_STAGES = ["analyze_structure", "challenge_leads"] as const;
 
 export interface AutopilotDeps { pool: Pool; github: RepositorySource; workerId?: string; log?: (o: Record<string, unknown>) => void; execute?: boolean; maxEvaluations?: number }
 import { expectedSeconds, recordDecision, recordOutcome } from "../brain/ledger.js";
-export interface AutopilotReport { status: "off" | "cap_reached" | "ran" | "collection_only"; control: Control; evaluated: Array<{ repository: string; programme: string; score: number; verdict: "pass" | "fail"; failed: string[]; run_id?: string; run_status?: string }>; resumed?: Array<{ run_id: string; run_status: string }> }
+export interface AutopilotReport { status: "off" | "cap_reached" | "ran" | "collection_only" | "not_installed"; control: Control; evaluated: Array<{ repository: string; programme: string; score: number; verdict: "pass" | "fail"; failed: string[]; run_id?: string; run_status?: string; start?: string }>; resumed?: Array<{ run_id: string; run_status: string }> }
 
 export async function readControl(pool: Pool): Promise<Control> {
   const c = (await pool.query<{ enabled: boolean; daily_cap: number }>("SELECT enabled, daily_cap FROM autopilot_control")).rows[0];
-  const n = (await pool.query<{ n: number }>("SELECT count(*)::int AS n FROM research_target_decisions WHERE decided_by_kind = 'policy' AND decided_at > now() - interval '24 hours'")).rows[0]!.n;
-  return { enabled: c?.enabled === true, dailyCap: c?.daily_cap ?? 0, startedLast24h: n };
+  return { enabled: c?.enabled === true, dailyCap: c?.daily_cap ?? 0, startedLast24h: (await startsLast24h(pool)).n };
 }
 
 export async function gatherCandidates(pool: Pool): Promise<Candidate[]> {
@@ -80,7 +82,7 @@ export async function executeRun(pool: Pool, github: RepositorySource, runId: st
 export async function unfinishedPolicyRuns(pool: Pool): Promise<string[]> {
   return (await pool.query<{ id: string }>(`SELECT r.id FROM workflow_runs r
       JOIN research_run_approvals a ON a.workflow_run_id = r.id JOIN research_target_decisions d ON d.id = a.decision_id
-     WHERE d.decided_by_kind = 'policy' AND r.status IN ('queued', 'running')
+     WHERE (d.decided_by_kind = 'policy' OR EXISTS (SELECT 1 FROM autopilot_starts st WHERE st.workflow_run_id = r.id)) AND r.status IN ('queued', 'running')
        AND EXISTS (SELECT 1 FROM workflow_steps s WHERE s.workflow_run_id = r.id
                     AND (s.status = 'queued' OR (s.status = 'running' AND s.lease_expires_at < now())))
        AND NOT EXISTS (SELECT 1 FROM workflow_steps s WHERE s.workflow_run_id = r.id AND s.status = 'running' AND s.lease_expires_at >= now())
@@ -120,6 +122,7 @@ export async function runAutopilot(d: AutopilotDeps): Promise<AutopilotReport> {
   const allowed = async () => (await readResearchMode(d.pool)).mode === "research_enabled";
   if (!(await allowed())) { log({ msg: "autopilot_collection_only", reason: (await readResearchMode(d.pool)).reason }); return { ...report, status: "collection_only" }; }
   if (!control.enabled) { log({ msg: "autopilot_off" }); return { ...report, status: "off" }; }
+  if (!(await startsInstalled(d.pool))) { log({ msg: "autopilot_not_installed", detail: "migration 0051 (autopilot_starts) is not applied; no run is started without being counted" }); return { ...report, status: "not_installed" }; }
   // finish what earlier passes started before starting anything new (resuming does not count against the cap: the run already did)
   if (d.execute !== false) for (const runId of await unfinishedPolicyRuns(d.pool)) {
     if (!(await allowed())) return { ...report, control, status: "collection_only" };
@@ -167,11 +170,23 @@ export async function runAutopilot(d: AutopilotDeps): Promise<AutopilotReport> {
       continue;
     }
     if (!(await allowed())) { report.control = control; return { ...report, status: "collection_only" }; }
-    const { decision_id } = await approveByPolicy(d.pool, { ...v, commit: pin.commit });
-    const { run_id } = await startApprovedRun(d.pool, decision_id, POLICY_VERSION);
+    const { decision_id, idempotent } = await approveByPolicy(d.pool, { ...v, commit: pin.commit });
+    const start = await startAutopilotRun(d.pool, { decisionId: decision_id, decisionReused: idempotent, policyVersion: POLICY_VERSION, repository: c.repository, commit: pin.commit });
+    if (start.status === "off" || start.status === "cap_reached") { // another pass, or the owner, got there first: nothing was started
+      log({ msg: start.status === "off" ? "autopilot_off" : "autopilot_cap_reached", repository: c.repository, started_last_24h: start.started_last_24h, daily_cap: start.daily_cap });
+      report.evaluated.push({ repository: c.repository, programme: c.project, score: score.score, verdict: "pass", failed: [], start: start.status });
+      control = await readControl(d.pool); break;
+    }
+    if (start.status === "already_started") { // this approval's run was started by an earlier pass: counted then, resumed by the resume step, never restarted
+      log({ msg: "autopilot_run_already_started", repository: c.repository, run_id: start.run_id });
+      report.evaluated.push({ repository: c.repository, programme: c.project, score: score.score, verdict: "pass", failed: [], run_id: start.run_id, start: "already_started" });
+      continue;
+    }
+    if (start.status !== "started") continue; // unreachable: every other outcome is handled above
+    const run_id = start.run_id;
     const ledgerId = await ledger(true, run_id); // the run is queued, nothing has executed: the decision is on record before any step starts
-    log({ msg: "autopilot_run_started", repository: c.repository, commit: pin.commit, score: score.score, run_id });
-    const entry: AutopilotReport["evaluated"][number] = { repository: c.repository, programme: c.project, score: score.score, verdict: "pass", failed: [], run_id };
+    log({ msg: "autopilot_run_started", repository: c.repository, commit: pin.commit, score: score.score, run_id, decision_reused: start.decision_reused, run_reused: start.run_reused, decision_kind: start.decision_kind, started_last_24h: start.started_last_24h });
+    const entry: AutopilotReport["evaluated"][number] = { repository: c.repository, programme: c.project, score: score.score, verdict: "pass", failed: [], run_id, start: "started" };
     if (d.execute !== false) { const t0 = Date.now(); entry.run_status = await executeLogged(d, run_id, log); log({ msg: "autopilot_run_finished", run_id, status: entry.run_status });
       await recordRunOutcome(d.pool, ledgerId, run_id, entry.run_status, (Date.now() - t0) / 1000).catch((e: unknown) => log({ msg: "ledger_write_failed", run_id, error: e instanceof Error ? e.message.slice(0, 200) : String(e) })); }
     report.evaluated.push(entry);

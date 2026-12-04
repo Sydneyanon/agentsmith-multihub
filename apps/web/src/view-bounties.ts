@@ -1,6 +1,7 @@
 import { clear, h, type Child } from "./dom.js";
 import { ApiError } from "./api.js";
-import { chip, empty, errorState, kv, loadInto, panel, statCard } from "./components.js";
+import { chip, empty, errorState, kv, panel, statCard } from "./components.js";
+import { liveInto, liveLoader } from "./live.js";
 import type { Ctx } from "./ctx.js";
 import { link } from "./router.js";
 import { exactTime, relativeTime } from "./format.js";
@@ -15,7 +16,8 @@ type Report = { importId: string; status: string; urlKind: string; retrieved: bo
   items: Array<{ programId: string; project: string; outcome: string; matchBasis: string; verification: string; status: string; maxReward: unknown; officialUrl: unknown }>; limitations: string[]; unresolvedLinks: string[]; ignoredSegments: number };
 type Source = { source_key: string; display_name: string; kind: string; enabled: boolean; access_status: string; access_note: string; collection_method: string; last_success_at: string | null; last_attempt_at: string | null;
   last_error: string | null; consecutive_failures: number; next_attempt_at: string | null; observations: number; listed: number; programs_shown: number;
-  last_check: { outcome: string; started_at: string; listings_extracted: number; programs_added: number; programs_updated: number; observations_unchanged: number; duplicates_matched: number; needs_verification: number; delisted: number; error: string | null; http_status: number | null; pages: number } | null };
+  last_check: { outcome: string; started_at: string; listings_extracted: number; programs_added: number; programs_updated: number; observations_unchanged: number; duplicates_matched: number; needs_verification: number; delisted: number; error: string | null; http_status: number | null; pages: number } | null;
+  last_attempt?: { outcome: string; started_at: string; finished_at: string | null; http_status: number | null; error: string | null } | null };
 
 const TABS: Array<[string, string]> = [["priority", "By priority"], ["import", "Import (text, history)"], ["proposals", "Research proposals"], ["health", "Collection health"], ["coverage", "Research coverage"], ["discovery", "Repository discovery"], ["lifecycle", "Programme lifecycle"], ["duplicates", "Possible duplicates"], ["records", "Records"]];
 
@@ -73,7 +75,7 @@ function importTab(ctx: Ctx): HTMLElement {
   const thread = h("input", { id: "imp-thread", type: "checkbox" });
   const out = h("div", {}); const history = h("div", {});
   const button = h("button", { class: "btn btn-primary", type: "submit" }, "Import");
-  const loadHistory = () => loadInto(history, () => ctx.api.get<{ imports: Array<{ id: string; submitted_url: string | null; url_kind: string; submitted_at: string; status: string; report: Report }> }>("/v1/bounties/imports"),
+  const loadHistory: () => void = liveLoader(history, () => ctx.api.get<{ imports: Array<{ id: string; submitted_url: string | null; url_kind: string; submitted_at: string; status: string; report: Report }> }>("/v1/bounties/imports"),
     (d) => d.imports.length ? h("table", { class: "table" }, h("thead", {}, h("tr", {}, ...["Submitted", "URL / text", "Kind", "Result", "Found / added"].map((t) => h("th", {}, t)))),
       h("tbody", {}, ...d.imports.map((i) => h("tr", {}, h("td", { title: exactTime(i.submitted_at) }, relativeTime(i.submitted_at)), h("td", { class: "mono" }, (i.submitted_url ?? "(pasted text)").slice(0, 90)),
         h("td", {}, i.url_kind.replace(/_/g, " ")), h("td", {}, chip(i.status, toneOf(i.status) as never)), h("td", {}, `${i.report?.discovered ?? 0} / ${i.report?.added ?? 0}`))))) : empty("No imports yet", "Imports you submit appear here with what each one found."));
@@ -98,14 +100,30 @@ function importTab(ctx: Ctx): HTMLElement {
   return h("div", {}, panel("Add bounty / Import URL", [form, out]), panel("Recent imports", [history]));
 }
 
+/**
+ * The newest check, plus the last real attempt when they differ. A daily source is skipped as "not due" every hour in between; showing only
+ * the newest check would hide a failed attempt behind those skips until the next success.
+ */
+export function lastCheckCell(s: Pick<Source, "last_check" | "last_attempt">): HTMLElement | string {
+  const c = s.last_check; const a = s.last_attempt ?? null;
+  if (!c && !a) return "—";
+  const wrap = h("span", {});
+  if (c) wrap.append(chip(c.outcome, toneOf(c.outcome) as never));
+  if (a && (!c || a.started_at !== c.started_at)) {
+    wrap.append(h("div", { class: `small ${a.outcome === "failed" ? "tone-red-text" : "muted"}`, title: exactTime(a.started_at) },
+      `last attempt ${a.outcome} ${relativeTime(a.started_at)}${a.outcome === "failed" && a.error ? `: ${a.error.slice(0, 160)}` : ""}`));
+  }
+  return wrap;
+}
+
 function healthTab(ctx: Ctx): HTMLElement {
   const box = h("div", {}); const out = h("div", {});
-  const load = () => loadInto(box, () => ctx.api.get<{ sources: Source[]; runs: Array<{ id: string; trigger: string; started_at: string; finished_at: string | null; status: string }> }>("/v1/bounties/health"), (d) => h("div", {},
+  const load: () => void = liveLoader(box, () => ctx.api.get<{ sources: Source[]; runs: Array<{ id: string; trigger: string; started_at: string; finished_at: string | null; status: string }> }>("/v1/bounties/health"), (d) => h("div", {},
     h("table", { class: "table" }, h("thead", {}, h("tr", {}, ...["Source", "Access", "Collected", "Last check", "Extracted / added / updated / unchanged", "Delisted", "Shown", "Error / next attempt"].map((t) => h("th", {}, t)))),
       h("tbody", {}, ...d.sources.map((s) => h("tr", {},
         h("td", { title: s.collection_method }, s.display_name), h("td", { title: s.access_note }, chip(`${s.access_status.replace(/_/g, " ")}${s.enabled ? "" : " · off"}`, (s.access_status === "permitted" && s.enabled ? "green" : s.access_status.startsWith("blocked") ? "grey" : "amber") as never)),
         h("td", { title: exactTime(s.last_success_at) }, s.last_success_at ? relativeTime(s.last_success_at) : "never"),
-        h("td", {}, s.last_check ? chip(s.last_check.outcome, toneOf(s.last_check.outcome) as never) : "—"),
+        h("td", {}, lastCheckCell(s)),
         h("td", {}, s.last_check ? `${s.last_check.listings_extracted} / ${s.last_check.programs_added} / ${s.last_check.programs_updated} / ${s.last_check.observations_unchanged}` : "—"),
         h("td", {}, s.last_check ? String(s.last_check.delisted) : "—"), h("td", {}, String(s.programs_shown)),
         h("td", { class: "small" }, s.last_error ?? (s.next_attempt_at ? `next ${relativeTime(s.next_attempt_at)}` : ""), s.consecutive_failures ? ` (${s.consecutive_failures} failures)` : null))))),
@@ -122,13 +140,18 @@ function healthTab(ctx: Ctx): HTMLElement {
   return panel("Collection health", [h("p", { class: "muted small" }, "Configured is not fetched; fetched is not saved; saved is not shown. Each column below is counted separately."), box, h("div", { class: "toolbar" }, run), out]);
 }
 
-type Enrichment = { available: boolean; by_status: Record<string, number>; programmes_mapped: number; repositories_verified: number; scope_changed: number; research_ready: number };
+type Enrichment = { available: boolean; by_status: Record<string, number>; programmes_mapped: number; repositories_verified: number; scope_changed: number; research_ready: number;
+  last_mapping_checked_at?: string | null; overdue?: boolean; overdue_after_hours?: number };
 function enrichmentTab(ctx: Ctx): HTMLElement {
   const box = h("div", {});
-  loadInto(box, () => ctx.api.get<Enrichment>("/v1/bounties/enrichment"), (e) => {
+  liveInto(box, () => ctx.api.get<Enrichment>("/v1/bounties/enrichment"), (e) => {
     if (!e.available) return empty("Repository discovery not yet available", "The enrichment store (migration 0014) is not present in this environment. Metrics appear once it is applied.");
     const s = e.by_status;
+    const last = e.last_mapping_checked_at ?? null;
     return h("div", { class: "stack" },
+      h("p", { class: e.overdue ? "tone-amber-text" : "muted small", role: e.overdue ? "alert" : null },
+        last ? `Last mapping checked ${relativeTime(last)}.` : "No mapping has been checked yet.",
+        e.overdue ? ` The daily pass has written nothing for over ${e.overdue_after_hours ?? 26} hours: check the enrichment job's logs (a pass that finds nothing new also writes nothing).` : null),
       h("div", { class: "stats" },
         statCard("programmes mapped", e.programmes_mapped, "have a verified repository", "green"),
         statCard("repositories verified", e.repositories_verified, "distinct, identity-checked", "cyan"),
@@ -148,7 +171,7 @@ function enrichmentTab(ctx: Ctx): HTMLElement {
 type Coverage = { programmes: Record<string, number>; repositories: Record<string, number>; rescans: Record<string, number>; failures: Record<string, number>; coverage_pct: Record<string, number | null> };
 function coverageTab(ctx: Ctx): HTMLElement {
   const box = h("div", {});
-  loadInto(box, () => ctx.api.get<Coverage>("/v1/bounties/coverage"), (c) => {
+  liveInto(box, () => ctx.api.get<Coverage>("/v1/bounties/coverage"), (c) => {
     const pc = (v: number | null | undefined) => (v === null || v === undefined ? "—" : `${v}%`);
     return h("div", { class: "stack" },
       h("div", { class: "stats" },
@@ -176,7 +199,7 @@ function coverageTab(ctx: Ctx): HTMLElement {
 
 function lifecycleTab(ctx: Ctx): HTMLElement {
   const box = h("div", {});
-  loadInto(box, () => ctx.api.get<{ total: number; counts: Record<string, number> }>("/v1/bounties/lifecycle"), (d) => {
+  liveInto(box, () => ctx.api.get<{ total: number; counts: Record<string, number> }>("/v1/bounties/lifecycle"), (d) => {
     const n = (k: string) => d.counts[k] ?? 0;
     const ladder = h("ol", { class: "rows lifecycle-ladder" }, ...LIFECYCLE.map(([k, label, tone]) =>
       h("li", { class: "row-static" }, h("span", { class: "row-main" }, h("strong", {}, label)), chip(String(n(k)), n(k) > 0 ? (tone as never) : "grey"))));
@@ -193,22 +216,22 @@ function lifecycleTab(ctx: Ctx): HTMLElement {
 }
 
 function duplicatesTab(ctx: Ctx): HTMLElement {
-  const box = h("div", {});
-  const load = () => loadInto(box, () => ctx.api.get<{ candidates: Array<{ id: string; reason: string; a_id: string; a_name: string; a_key: string | null; b_id: string; b_name: string; b_key: string | null }> }>("/v1/bounties/duplicates"),
+  const box = h("div", {}); const msg = h("div", {});
+  const load: () => void = liveLoader(box, () => ctx.api.get<{ candidates: Array<{ id: string; reason: string; a_id: string; a_name: string; a_key: string | null; b_id: string; b_name: string; b_key: string | null }> }>("/v1/bounties/duplicates"),
     (d) => d.candidates.length ? h("table", { class: "table" }, h("tbody", {}, ...d.candidates.map((c) => {
-      const act = (decision: "merge" | "reject") => () => { ctx.api.post(`/v1/bounties/duplicates/${c.id}/${decision}`, {}).then(load, (e: unknown) => { clear(box); box.append(errorState(e, load)); }); };
+      const act = (decision: "merge" | "reject") => () => { ctx.api.post(`/v1/bounties/duplicates/${c.id}/${decision}`, {}).then(() => { clear(msg); load(); }, (e: unknown) => { clear(msg); msg.append(errorState(e)); }); };
       return h("tr", {}, h("td", {}, h("a", { class: "link", href: link("bounties", "records", c.a_id) }, c.a_name), h("div", { class: "muted small mono" }, c.a_key ?? "no platform link")),
         h("td", {}, h("a", { class: "link", href: link("bounties", "records", c.b_id) }, c.b_name), h("div", { class: "muted small mono" }, c.b_key ?? "no platform link")),
         h("td", { class: "small" }, c.reason), h("td", {}, h("button", { class: "btn", type: "button", onclick: act("merge") }, "Merge"), " ", h("button", { class: "btn btn-quiet", type: "button", onclick: act("reject") }, "Not the same")));
     }))) : empty("No open possible duplicates", "Records with the same project name on different platforms appear here for a decision. Nothing is merged automatically except identical platform programme URLs."));
   load();
-  return panel("Possible duplicates", [box]);
+  return panel("Possible duplicates", [msg, box]);
 }
 
 function recordsTab(ctx: Ctx, query: Record<string, string>): HTMLElement {
   const box = h("div", {});
   const q = h("input", { type: "search", placeholder: "Search", value: query.q ?? "" });
-  const load = () => loadInto(box, () => ctx.api.get<{ total: number; items: Array<{ id: string; project_name: string; canonical_key: string | null; verification: string; status: string; reward: string | null; priority: string | null }> }>("/v1/bounties", { q: q.value || undefined, sort: "priority", limit: 100 }),
+  const load: () => void = liveLoader(box, () => ctx.api.get<{ total: number; items: Array<{ id: string; project_name: string; canonical_key: string | null; verification: string; status: string; reward: string | null; priority: string | null }> }>("/v1/bounties", { q: q.value || undefined, sort: "priority", limit: 100 }),
     (d) => d.items.length ? h("table", { class: "table" }, h("thead", {}, h("tr", {}, ...["Project", "Key", "Status", "Verification", "Max reward", "Priority"].map((t) => h("th", {}, t)))),
       h("tbody", {}, ...d.items.map((r) => h("tr", {}, h("td", {}, h("a", { class: "link", href: link("bounties", "records", r.id) }, r.project_name)), h("td", { class: "mono small" }, r.canonical_key ?? "—"),
         h("td", {}, r.status.replace(/_/g, " ")), h("td", {}, chip(r.verification.replace(/_/g, " "), toneOf(r.verification) as never)), h("td", {}, r.reward ?? "not stated"), h("td", {}, r.priority ?? "—"))))) : empty("No records", "Nothing matches, or nothing has been collected yet."));
@@ -239,7 +262,7 @@ function recordDetail(ctx: Ctx, id: string): HTMLElement {
     eligibility?: { tier: string; engineSuitable: boolean; reasons?: string[] };
     repositories?: { from_programme_facts: string[]; mapped: Array<{ repository: string; verification_status: string; confidence: string }> };
     research?: Array<{ run_id: string; status: string; repository: string; reason: string; created_at: string; completed_at: string | null; step: string | null; live: boolean | null }> };
-  const load = () => loadInto(box, () => ctx.api.get<Detail>(`/v1/bounties/${encodeURIComponent(id)}`), (d) => {
+  const load: () => void = liveLoader(box, () => ctx.api.get<Detail>(`/v1/bounties/${encodeURIComponent(id)}`), (d) => {
     if (d.merged_into) return h("p", {}, "This record was merged into ", h("a", { class: "link", href: link("bounties", "records", d.merged_into) }, "another record"), ".");
     const field = h("select", {}, ...["maxReward", "rewardCurrency", "officialUrl", "projectName", "programmeName", "chains", "assetTypes", "kycRequired", "statusClaim"].map((f) => h("option", { value: f }, f)));
     const value = h("input", { type: "text", placeholder: "new value (numbers as numbers; lists comma-separated; true/false)" });

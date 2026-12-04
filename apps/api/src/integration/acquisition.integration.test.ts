@@ -326,6 +326,8 @@ describe.skipIf(skipIntegration)("repository acquisition over real Postgres", ()
       // policy approvals for the autopilot (0036): records and a switch, no acquisition table
       "0036_research_policy_approvals.sql", "0049_council.sql",
       // the owner's research mode (0050): one setting row, its history and guard triggers, no acquisition table
-      "0050_research_mode.sql"]);
+      "0050_research_mode.sql",
+      // counted autopilot starts (0051): one record table, no acquisition table
+      "0051_autopilot_starts.sql"]);
   });
 });

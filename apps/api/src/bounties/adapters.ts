@@ -116,9 +116,15 @@ export const communityBoard: SourceAdapter = {
 };
 
 // ---------------------------------------------------------------------------------------------------------------------------
-// Sherlock: https://audits.sherlock.xyz/bug-bounties. The public page embeds its own listing data (React Server Components stream).
+// Sherlock. Since Dec 2026 the public listing is https://app.sherlock.xyz/bug-bounties (audits.sherlock.xyz/bug-bounties answers 307 to it,
+// and an old programme URL to /legacy/...). The page embeds the listing as a `programs` array in its React Server Components stream.
+// Access check (2026-12-04, docs/sherlock-collector.md): app.sherlock.xyz publishes no robots.txt (404, so nothing is disallowed); the
+// listing answers 200 without signing in; the Terms of Service do not forbid reading public pages. Sherlock's separate data server
+// (api-audit-engine.sherlock.xyz) is NOT used: only the public page is read, once per run.
 
-export const SHERLOCK_URL = "https://audits.sherlock.xyz/bug-bounties";
+export const SHERLOCK_URL = "https://app.sherlock.xyz/bug-bounties";
+/** The listing before Dec 2026 (legacy ids); kept for parsing old captures only. */
+export const SHERLOCK_LEGACY_URL = "https://audits.sherlock.xyz/bug-bounties";
 
 /** Reassembles the RSC flight data from the page's `self.__next_f.push([1,"..."])` chunks. */
 export function rscFlight(html: string): string {
@@ -165,6 +171,52 @@ export function sherlockTiers(markdown: string): ExtractedOpportunity["tiers"] {
   return out;
 }
 
+type SherlockAppProgram = { number: number; title: string; max_payout_cents?: number | null; display_currency?: string | null; categories?: Array<{ name?: string }>;
+  live_since?: string | null; last_updated?: string | null; ready?: boolean; severities?: Array<{ severity?: string; deposit_amount_cents?: number | null }> };
+
+/** The array that starts at `from` (bracket matching, strings respected). */
+function jsonArrayAt(s: string, from: number): unknown {
+  let depth = 0; let inStr = false; let esc = false;
+  for (let i = from; i < s.length; i += 1) {
+    const c = s[i]!;
+    if (inStr) { if (esc) esc = false; else if (c === "\\") esc = true; else if (c === '"') inStr = false; continue; }
+    if (c === '"') inStr = true; else if (c === "[") depth += 1; else if (c === "]") { depth -= 1; if (depth === 0) return JSON.parse(s.slice(from, i + 1)); }
+  }
+  throw new Error("unterminated JSON array");
+}
+
+/**
+ * The app.sherlock.xyz listing (Dec 2026 onwards). Amounts are in cents. The listing has no programme text, so tiers, chains and asset types
+ * are left unresolved here (the enricher reads each programme's own page for its repositories). A programme not marked ready is kept and noted.
+ */
+export function parseSherlockApp(html: string): { items: ExtractedOpportunity[]; problems: string[] } {
+  const flight = rscFlight(html);
+  const at = flight.indexOf('"programs":[');
+  if (at < 0) throw new Error("the page does not contain the programs listing data");
+  if (flight.indexOf('"programs":[', at + 1) >= 0) throw new Error("more than one programs array: layout not recognised");
+  const list = jsonArrayAt(flight, at + '"programs":'.length);
+  if (!Array.isArray(list)) throw new Error("programs is not an array");
+  const problems: string[] = [];
+  const items = (list as SherlockAppProgram[]).flatMap((it): ExtractedOpportunity[] => {
+    if (!Number.isInteger(it?.number) || typeof it.title !== "string" || !it.title.trim()) { problems.push("skipped an item without number or title"); return []; }
+    const o = emptyOpportunity(`sherlock:app-${it.number}`, it.title.trim());
+    o.programmeName = it.title.trim(); o.platform = "Sherlock"; o.officialUrl = `https://app.sherlock.xyz/bug-bounties/${it.number}`;
+    o.maxReward = typeof it.max_payout_cents === "number" && it.max_payout_cents > 0 ? it.max_payout_cents / 100 : null;
+    o.rewardCurrency = it.display_currency ?? null; o.rewardType = o.maxReward !== null ? "up_to" : null;
+    const deposits = (it.severities ?? []).map((x) => x.deposit_amount_cents).filter((d): d is number => typeof d === "number" && d > 0);
+    o.submissionFee = deposits.length ? { amount: Math.max(...deposits) / 100, note: "refundable stake per report" } : null;
+    o.categories = (it.categories ?? []).map((c) => c?.name ?? "").filter(Boolean);
+    const updated = it.last_updated ?? it.live_since ?? null;
+    o.sourceUpdatedAt = typeof updated === "string" && /^\d{4}-\d{2}-\d{2}/.test(updated) ? updated.slice(0, 10) : null;
+    o.sourceTitle = it.title;
+    if (it.ready === false) problems.push(`programme ${it.number} (${it.title.trim()}) is listed but not marked ready`);
+    if (o.maxReward === null) o.unresolved.push("maxReward");
+    return [o];
+  });
+  return { items, problems };
+}
+
+/** The audits.sherlock.xyz listing (legacy ids, before Dec 2026). Not fetched any more; kept so old captures stay readable. */
 export function parseSherlock(html: string): { items: ExtractedOpportunity[]; problems: string[] } {
   const flight = rscFlight(html);
   const keyAt = flight.indexOf('"queryKey":["bug-bounties","all"]');
@@ -198,15 +250,16 @@ export function parseSherlock(html: string): { items: ExtractedOpportunity[]; pr
 }
 
 export const sherlock: SourceAdapter = {
-  key: "sherlock", hosts: ["audits.sherlock.xyz"],
+  key: "sherlock", hosts: ["app.sherlock.xyz"],
   async retrieve(get, ctx) {
     const robots = await checkRobots(get, SHERLOCK_URL, ctx.robots);
     if (!robots.allowed) return { ok: false, httpStatus: null, error: `robots.txt: ${robots.reason}`, retryable: true, retryAfterSeconds: 3600 };
     const r = await get(SHERLOCK_URL, { maxBytes: 8 * 1024 * 1024 });
     if (r.status === 429 || r.status >= 500) return { ok: false, httpStatus: r.status, error: `HTTP ${r.status}`, retryable: true, retryAfterSeconds: r.retryAfterSeconds };
     if (r.status !== 200) return { ok: false, httpStatus: r.status, error: `HTTP ${r.status}`, retryable: false, retryAfterSeconds: null };
+    // a failure leaves every stored programme and observation as it was (collect.ts): only a complete, parsed listing changes anything
     try {
-      const { items, problems } = parseSherlock(r.body);
+      const { items, problems } = parseSherlockApp(r.body);
       return { ok: true, complete: items.length > 0, httpStatus: r.status, bytes: r.bytes, contentSha256: r.sha256, pages: 1, items, notes: problems };
     } catch (e) { return { ok: false, httpStatus: r.status, error: `page structure not recognised: ${(e as Error).message}`, retryable: false, retryAfterSeconds: null }; }
   },

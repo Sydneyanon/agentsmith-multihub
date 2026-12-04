@@ -18,7 +18,7 @@ export type Programme = {
   eligibility?: { tier: string; engineSuitable: boolean; confirmable: string; reasons: string[] };
 };
 export type Feed = { generated_at: string; scoring_version: string; overview: Record<string, unknown>; eligibility?: Record<string, number>; programmes: Programme[];
-  sources: Array<{ key: string; name: string; kind: string; enabled: boolean; access_status: string; access_note: string; last_success_at: string | null; programmes: number; last_outcome: string | null }> };
+  sources: Array<{ key: string; name: string; kind: string; enabled: boolean; access_status: string; access_note: string; last_success_at: string | null; programmes: number; last_outcome: string | null; last_attempt_at?: string | null; failing?: boolean }> };
 export type Filters = { q: string; chain: string; tech: string; source: string; status: string; verification: string; eligibility: string; minReward: number; sort: string; includeRecovery: boolean };
 export const DEFAULT_FILTERS: Filters = { q: "", chain: "", tech: "", source: "", status: "", verification: "", eligibility: "", minReward: 0, sort: "priority", includeRecovery: false };
 
@@ -177,7 +177,8 @@ export function render(root: HTMLElement, feed: Feed, filters: Filters, setFilte
       h("table", { class: "srctable" }, h("tbody", {}, ...feed.sources.filter((s) => s.kind !== "operator" && s.kind !== "manual").map((s) => h("tr", {},
         h("td", {}, SOURCE_NAME[s.key] ?? s.name),
         h("td", {}, chip(s.access_status.replace(/_/g, " "), s.access_status === "permitted" ? "ok" : s.access_status.startsWith("blocked") ? "seen" : "waiting", s.access_note)),
-        h("td", {}, s.enabled ? (s.last_success_at ? `collected ${when(s.last_success_at)}` : "not collected yet") : "not collected automatically"),
+        h("td", {}, s.enabled ? (s.last_success_at ? `collected ${when(s.last_success_at)}` : "not collected yet") : "not collected automatically",
+          s.enabled && s.last_outcome === "failed" && s.last_attempt_at ? h("div", { class: "warn" }, `last attempt failed ${when(s.last_attempt_at)}; showing the data from the last success`) : null),
         h("td", { class: "muted" }, `${s.programmes} programmes`)))))),
     h("footer", { class: "foot muted" }, `Programme information only, from public listings. Rewards and scope are as the sources state them; nothing is estimated. Feed generated ${feed.generated_at.slice(0, 16).replace("T", " ")} UTC · ${feed.scoring_version}`),
     selected ? detail(selected, () => open(null)) : null);

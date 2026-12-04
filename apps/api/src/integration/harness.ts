@@ -148,7 +148,8 @@ export async function migratedTestDatabase(opts: { approvalsGate?: boolean; coll
   // the harness switches the throwaway database to research_enabled as its owner (logged in research_mode_changes like any change);
   // the collection-only suites pass collectionOnly: true and keep the migration's default.
   if (!opts.collectionOnly) await enableResearchForTest(db.ownerPool ?? db.pool, "throwaway test database: research pipeline suites");
-  if (!opts.approvalsGate) for (const f of ["0036_research_policy_approvals", "0035_research_approval_signatures", "0034_research_approvals"]) await (db.ownerPool ?? db.pool).query(readFileSync(join(REPO_ROOT, "db", "rollbacks", `${f}.rollback.sql`), "utf8"));
+  // 0051 (counted autopilot starts) depends on 0036, so its rollback runs first
+  if (!opts.approvalsGate) for (const f of ["0051_autopilot_starts", "0036_research_policy_approvals", "0035_research_approval_signatures", "0034_research_approvals"]) await (db.ownerPool ?? db.pool).query(readFileSync(join(REPO_ROOT, "db", "rollbacks", `${f}.rollback.sql`), "utf8"));
   return db;
 }
 

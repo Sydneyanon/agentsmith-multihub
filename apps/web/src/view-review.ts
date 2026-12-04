@@ -1,6 +1,6 @@
 import { h } from "./dom.js";
 import { ApiError } from "./api.js";
-import { errorState } from "./components.js";
+import { liveInto } from "./live.js";
 import { relativeTime, shortHash } from "./format.js";
 import type { Ctx } from "./ctx.js";
 import { shortWho, type InvLead, type Tier } from "./view-investigation.js";
@@ -55,11 +55,13 @@ function proposalsBody(list: Proposal[]): HTMLElement {
 }
 
 export function renderReview(ctx: Ctx): HTMLElement {
-  const props = h("div", {}, h("p", { class: "muted" }, "Loading…")); const finds = h("div", {}, h("p", { class: "muted" }, "Loading…"));
+  const props = h("div", {}); const finds = h("div", {});
   const notActive = () => h("p", { class: "callout callout-warn" }, "Approvals are not activated in production yet: migration 0034 (and 0035, signatures) needs your approval to apply. Until then nothing can be proposed or approved, and no research runs.");
-  void ctx.api.get<{ installed?: boolean; items?: Proposal[] }>("/v1/research/proposals?state=open").then((d) => props.replaceChildren(d.installed === false ? notActive() : proposalsBody(d.items ?? [])),
-    (e: unknown) => { const b = e instanceof ApiError ? (e.body as { error?: string } | undefined) : undefined; props.replaceChildren(b?.error === "approvals_not_installed" ? notActive() : errorState(e)); });
-  void ctx.api.get<ReviewFindings>("/v1/review/findings").then((f) => finds.replaceChildren(findingsBody(f)), (e: unknown) => finds.replaceChildren(errorState(e)));
+  // both sections refresh live (15 s); "approvals not installed" is a state to show, not a failure
+  liveInto(props, () => ctx.api.get<{ installed?: boolean; items?: Proposal[] }>("/v1/research/proposals?state=open").then((d) => (d.installed === false ? null : d.items ?? []),
+    (e: unknown) => { const b = e instanceof ApiError ? (e.body as { error?: string } | undefined) : undefined; if (b?.error === "approvals_not_installed") return null; throw e; }),
+  (items) => (items === null ? notActive() : proposalsBody(items)));
+  liveInto(finds, () => ctx.api.get<ReviewFindings>("/v1/review/findings"), (f) => findingsBody(f));
   return h("div", { class: "view" }, h("div", { class: "view-head" }, h("h1", {}, "Review"), h("p", { class: "muted small" }, "What is waiting for you: approvals to sign, and findings to confirm.")),
     h("h2", {}, "Waiting for your approval"), props, h("h2", { class: "rv-h" }, "Findings · evidence ladder"), finds);
 }
