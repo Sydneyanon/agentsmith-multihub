@@ -134,7 +134,8 @@ if (isMain) {
   const claimPath = process.argv[2];
   if (!claimPath) { console.error("usage: sentinel.ts <claim.json> [--repo <dir>] [--out <verdict.json>]"); process.exit(2); }
   const arg = (n: string) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : undefined; };
-  const v = verify(claimPath, { repo: arg("--repo") });
+  const repo = arg("--repo");
+  const v = verify(claimPath, repo ? { repo } : {});
   const out = arg("--out"); if (out) writeFileSync(out, `${JSON.stringify(v, null, 1)}\n`);
   console.log(`[sentinel] ${v.experiment}: ${v.verdict.toUpperCase()}`);
   for (const c of v.checks) console.log(`  ${c.ok ? "ok  " : "FAIL"} ${c.check}: ${c.detail}`);

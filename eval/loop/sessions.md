@@ -18,3 +18,19 @@
 - **Key finding:** the library holds no real vulnerable/fixed pair; the only 10 pairs are synthetic. Q-017 now builds real pairs from public sources, alongside Q-003.
 - **New tasks:** Q-017 (real pairs), Q-018 (solc coverage: 241 of 466 Slither runs failed to compile), Q-019 (stale records), Q-020 (owner decision).
 - **Next:** Q-003 pass 1. A committed calibration runner over the five engines, built from run5.mts; a measured matrix over the 10 synthetic pairs, 143 SmartBugs contracts and the recovered DeFiHackLabs contracts.
+
+## 2026-12-04 20:55–21:50 UTC: interactive session, continued
+
+**Progress (measured):**
+- **Q-003 pass 1 done.** `calibration/matrix-0001.json` is a measured five-engine matrix over the 153 library vulnerabilities with code: 111 detected, 7 flagged only, 35 missed. On the 10 synthetic fixed versions there were 5 false positives: APEX on 4 and Weirdness on 1.
+- **Q-012 done.** Every undetected vulnerability has a cause, D1–D10 (`calibration/misses-0001.md`). Largest: arithmetic, 16 of 16 missed, because no engine has the capability. Next: time-manipulation, where Slither `timestamp` fires on 5 of 5 but is mapped to no class.
+- **Q-014 built.** `sentinel/` is an independent verifier, tested on planted claims. It is not yet connected to a real experiment; the first will be Q-013 iteration 1.
+- **Q-013 iteration 1 started:** D1, wrapping arithmetic.
+
+**Blockers:**
+- **Q-020** (owner decision): the split-guard test against the frozen `experiments.ts`.
+- **Validation sample:** SmartBugs has 1–8 eval entries per class. A generalisation claim needs Q-017 (real pairs) or Q-021 (recovered DeFiHackLabs).
+
+**My error:** commit 13b6af2 was pushed with a typecheck error in `sentinel/sentinel.ts` (exactOptionalPropertyTypes). Fixed in the next commit.
+
+**Next:** Q-013 iteration 1 (preregister, build on dev entries, grade once, Sentinel verdict), then Q-017 and Q-021.
