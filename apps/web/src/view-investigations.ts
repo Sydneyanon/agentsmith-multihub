@@ -1,5 +1,6 @@
 import { h, type Child } from "./dom.js";
-import { chip, empty, kv, loadInto, panel, statCard } from "./components.js";
+import { chip, empty, kv, panel, statCard } from "./components.js";
+import { liveInto } from "./live.js";
 import type { Ctx } from "./ctx.js";
 import { link, linkWith } from "./router.js";
 
@@ -38,7 +39,7 @@ export function renderInvestigations(ctx: Ctx, query: Record<string, string>): H
   const view = h("div", { class: "view" }, h("div", { class: "view-head" }, h("h1", {}, "Investigations by tier"),
     h("p", { class: "muted" }, "One investigation per lead identity across every engine. The tier is read mechanically from the stored records by the stated rule; it is never a confirmation, and leads are not findings.")), body);
   // the given snapshot, or the most recent one
-  loadInto(body, async () => {
+  liveInto(body, async () => {
     const snapshotId = query.snapshot ?? (await ctx.api.get<{ items: Array<{ id: string }> }>("/v1/research/snapshots", { limit: 1 })).items[0]?.id;
     return snapshotId ? { snapshotId, data: await ctx.api.get<{ summary: Summary; items: Rec[] }>(`/v1/research/snapshots/${encodeURIComponent(snapshotId)}/investigations`) } : null;
   }, (x) => x ? content(x.data, x.snapshotId, query.tier as Tier | undefined) : empty("No repository snapshots", "No repository has been analysed, so there is no investigation to show."));

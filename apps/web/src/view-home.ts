@@ -1,5 +1,6 @@
-import { h } from "./dom.js";
-import { badge, donut, empty, loadInto, mono, panel, pipelineChart, progressBar, statCard, stepper } from "./components.js";
+import { clear, h } from "./dom.js";
+import { type LiveHandle, livePanel } from "./live.js";
+import { badge, donut, empty, errorState, loadInto, loading, mono, panel, pipelineChart, progressBar, statCard, stepper } from "./components.js";
 import { duration, exactTime, plural, relativeTime, shortHash, hostOf } from "./format.js";
 import { link } from "./router.js";
 import type { Ctx } from "./ctx.js";
@@ -24,12 +25,26 @@ export function renderHome(ctx: Ctx): HTMLElement {
         h("p", { class: "muted" }, "Investigate smart contracts, discover risks, and produce evidence-backed security research. Every count here is live from the backend — nothing is sample data.")),
       h("a", { class: "btn btn-primary new-inv", href: link("projects") }, h("span", { "aria-hidden": "true" }, "＋"), "New investigation")),
     overviewBox);
-  loadInto(overviewBox, () => Promise.all([
-    ctx.api.get<Overview>("/v1/research/overview"),
-    ctx.api.get<Page<ProjectSummary>>("/v1/research/projects", { limit: 12 }),
-    ctx.api.get<ActivityPage>("/v1/research/activity", { limit: 6 }),
-  ]), ([overview, projects, activity]) => homeBody(ctx, overview, projects.items, activity));
+  // live (15 s). The selected investigation survives each refresh, and its detail is fetched in the same refresh so the pane never
+  // flashes "Loading"; a click shows the new selection at once and refreshes.
+  const state: { selectedId: string | null } = { selectedId: null };
+  const live: LiveHandle = { refresh: () => {} };
+  overviewBox.append(livePanel(async () => {
+    const [overview, projects, activity] = await Promise.all([
+      ctx.api.get<Overview>("/v1/research/overview"),
+      ctx.api.get<Page<ProjectSummary>>("/v1/research/projects", { limit: 12 }),
+      ctx.api.get<ActivityPage>("/v1/research/activity", { limit: 6 }),
+    ]);
+    const items = projects.items;
+    const chosen = items.find((p) => p.id === state.selectedId) ?? featuredOf(items);
+    const detail = chosen ? await ctx.api.get<ProjectDetail>(`/v1/research/projects/${chosen.id}`).then((d) => ({ ok: true as const, d }), (error: unknown) => ({ ok: false as const, error })) : null;
+    return { overview, items, activity, selectedId: chosen?.id ?? null, detail };
+  }, (x) => { state.selectedId = x.selectedId; return homeBody(ctx, x.overview, x.items, x.activity, state, x.detail, () => live.refresh()); }, { handle: live, generatedAt: (x) => (x.overview as { generated_at?: string }).generated_at ?? null }));
   return root;
+}
+
+function featuredOf(projects: ProjectSummary[]): ProjectSummary | undefined {
+  return projects.find((p) => p.status === "running") ?? projects.find((p) => ACTIVE.includes(p.status)) ?? projects[0];
 }
 
 /** One investigation row: title, a real subtitle (kind + current step), status badge and workflow progress. */
@@ -42,7 +57,8 @@ function investigationRow(p: ProjectSummary, onSelect: (id: string) => void, sel
       progressBar(p.progress.steps_succeeded, p.progress.steps_total, "workflow steps")));
 }
 
-function homeBody(ctx: Ctx, o: Overview, projects: ProjectSummary[], activity: ActivityPage): HTMLElement {
+function homeBody(ctx: Ctx, o: Overview, projects: ProjectSummary[], activity: ActivityPage, state: { selectedId: string | null } = { selectedId: null },
+  detail: { ok: true; d: ProjectDetail } | { ok: false; error: unknown } | null = null, refresh?: () => void): HTMLElement {
   const active = ACTIVE.reduce((n, k) => n + (o.projects.by_status[k] ?? 0), 0);
   const awaiting = o.research.hypotheses.by_status["unreviewed"] ?? 0;
   const health = word(HEALTH, o.pipeline.health.state);
@@ -53,22 +69,24 @@ function homeBody(ctx: Ctx, o: Overview, projects: ProjectSummary[], activity: A
     statCard("Under review", awaiting, "awaiting a blinded review", "amber", "◷"),
     statCard("Findings", 0, `0 confirmed · ${o.research.evidence_spans} evidence spans`, "green", "❖"));
 
-  // Featured investigation (right): prefer the most active one so the detail panel shows live progress.
-  const featured = projects.find((p) => p.status === "running") ?? projects.find((p) => ACTIVE.includes(p.status)) ?? projects[0];
-  let selectedId: string | null = featured?.id ?? null;
+  const featured = projects.find((p) => p.id === state.selectedId) ?? featuredOf(projects);
+  const selectedId: string | null = featured?.id ?? null;
   const detailBox = h("div", { class: "project-detail" });
   const invListBox = h("ul", { class: "rows inv-list" });
   const select = (id: string) => {
-    selectedId = id;
+    state.selectedId = id;
     for (const b of invListBox.querySelectorAll(".inv-item")) b.classList.toggle("is-selected", b.getAttribute("data-id") === id);
-    loadInto(detailBox, () => ctx.api.get<ProjectDetail>(`/v1/research/projects/${id}`), (d) => projectPane(d));
+    if (refresh) { clear(detailBox); detailBox.append(loading()); refresh(); }
+    else loadInto(detailBox, () => ctx.api.get<ProjectDetail>(`/v1/research/projects/${id}`), (d) => projectPane(d));
   };
 
-  // Active investigations (left): real projects, or an honest empty state.
   const invList = projects.length === 0
     ? empty("No investigations yet", "An investigation starts when a lead is submitted through intake. They appear here with live stage progress.", "POST /v1/intake")
     : (() => { for (const p of projects) invListBox.append(investigationRow(p, select, selectedId)); return invListBox; })();
-  if (featured) select(featured.id); else detailBox.append(empty("Select an investigation", "Pick an investigation on the left to see its stage pipeline, current activity and what runs next."));
+  if (!featured) detailBox.append(empty("Select an investigation", "Pick an investigation on the left to see its stage pipeline, current activity and what runs next."));
+  else if (detail?.ok) detailBox.append(projectPane(detail.d));
+  else if (detail && !detail.ok) detailBox.append(errorState(detail.error, refresh));
+  else select(featured.id);
 
   const hyp = o.research.hypotheses;
   const recent = activity.items.length === 0
