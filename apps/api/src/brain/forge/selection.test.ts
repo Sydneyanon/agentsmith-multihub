@@ -9,6 +9,8 @@ import {
 } from "./selection.js";
 
 const ROOT = resolve(import.meta.dirname, "../../../../..");
+/** Q-020: the only exemption from the split guard (no other file may be added; the regexes are unchanged) */
+const GRANDFATHERED = { path: "scripts/brain-cycle/experiments.ts", sha256: "d0ddce832ab561ffc5c9ec2c7b96866305a09cc937d0c4fb423eb09b777765c0" } as const;
 const PINNED = ["0.4.15", "0.4.26", "0.8.28", "0.8.30"];
 /** a synthetic production contract of `n` code lines */
 const contract = (name: string, n: number, head = "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n") =>
@@ -39,7 +41,10 @@ describe("the split: poolHalf is the only place it is computed", () => {
     const shell = /sha256sum[^\n]*(?:cut -c ?1(?![-\d])|head -c ?1(?!\d))/;
     const offenders = ["apps", "scripts", "deploy", "db"].flatMap((d) => files(join(ROOT, d))).map((f) => relative(ROOT, f))
       .filter((f) => f !== "apps/api/src/brain/forge/selection.ts" && f !== "apps/api/src/brain/forge/selection.test.ts")
-      .filter((f) => { const t = readFileSync(join(ROOT, f), "utf8"); return ofName.test(t) || firstDigit.test(t) || shell.test(t); });
+      .filter((f) => { const t = readFileSync(join(ROOT, f), "utf8"); return ofName.test(t) || firstDigit.test(t) || shell.test(t); })
+      // Q-020 (TSK, 2026-12-05): exactly one grandfathered file, by path AND full sha256. The frozen stage 3-5 grader splits library ENTRY ids,
+      // not repository names; it is pinned by scripts/brain-cycle/prereg/stage{3,4,5}-experiments-1.frozen.json. Any change to its bytes fails here again.
+      .filter((f) => !(f === GRANDFATHERED.path && sha256Hex(readFileSync(join(ROOT, f))) === GRANDFATHERED.sha256));
     expect(offenders).toEqual([]);
     // the search does find the one place that computes it, and the usual ways of writing it elsewhere
     expect(firstDigit.test(readFileSync(join(ROOT, "apps/api/src/brain/forge/selection.ts"), "utf8"))).toBe(true);
