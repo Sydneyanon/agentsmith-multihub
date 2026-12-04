@@ -16,8 +16,8 @@
  *  - `proxy-implementation` / `proxy-data`: an ERC1967Proxy-shaped constructor (see `isProxyShaped`).
  *
  * Synthesized values (deterministic, documented; the same for every contract):
- *    uintN / intN  -> 1e18 (the explorer's honest amount, as `argsFor` gives it); a type that cannot hold 1e18 gets its largest value
- *                     (uint8 -> 255; the default gives 1e18 to every integer type)       not an approximation (a narrow integer
+ *    uintN / intN  -> 1e18 (the explorer's honest amount, as `argsFor` gives it); a type that cannot hold 1e18 gets 18
+ *                     (uint8 -> 18; the default gives 1e18 to every integer type)        not an approximation (a narrow integer
  *                                                                                          parameter is one already, by the gate)
  *    address       -> "owner0" (the deployer, as `argsFor` gives it)                      not an approximation (the default does the same)
  *    bool          -> true (as `argsFor` gives it)                                        not an approximation (the default does the same)
@@ -65,7 +65,7 @@ export type DeploymentRecord = {
 };
 
 const ETHER = 10n ** 18n;
-export const SYNTH = { uint: ETHER, address: "owner0", bool: true, string: "<str>", bytes: "0x", bytesN: 0n, array: [] as Value[] } as const;
+export const SYNTH = { uint: ETHER, narrow: 18n, address: "owner0", bool: true, string: "<str>", bytes: "0x", bytesN: 0n, array: [] as Value[] } as const;
 const ELEMENT = /^(u?int\d*|bool|address(\s+payable)?|bytes\d*|string|bytes)$/;
 const plain = (name: string): string => name.split("@")[0]!;
 const isProxyName = (name: string): boolean => /Proxy$/.test(plain(name));
@@ -84,9 +84,10 @@ export function synthesize(type: string): Synth {
   }
   const int = /^(u?)int(\d*)$/.exec(t);
   if (int) {
-    // 1e18 (the default amount) when the type can hold it, else the type's largest value: never a value the type cannot represent
+    // 1e18 (the default amount) when the type can hold it, else 18 (fits every integer type; the usual token `decimals`): never a value
+    // the type cannot represent (the type's largest value was tried first and made `10 ** decimals` overflow at deployment)
     const bits = BigInt(int[2] === "" ? 256 : Number(int[2])); const max = int[1] === "u" ? 2n ** bits - 1n : 2n ** (bits - 1n) - 1n;
-    return max >= SYNTH.uint ? { value: SYNTH.uint, approximation: false, rule: "integer: 1e18 (the default amount)" } : { value: max, approximation: false, rule: `integer: ${t} cannot hold 1e18, so its largest value` };
+    return max >= SYNTH.uint ? { value: SYNTH.uint, approximation: false, rule: "integer: 1e18 (the default amount)" } : { value: SYNTH.narrow, approximation: false, rule: `integer: ${t} cannot hold 1e18, so 18` };
   }
   if (/^address( payable)?$/.test(t)) return { value: SYNTH.address, approximation: false, rule: "address: the deployer (as the default)" };
   if (t === "bool") return { value: SYNTH.bool, approximation: false, rule: "bool: true (as the default)" };

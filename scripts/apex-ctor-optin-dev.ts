@@ -2,20 +2,19 @@
  * Measurement of the CANDIDATE opt-in `constructorArgs: "synthesize"` (docs/apex-constructor-optin.md) on DEVELOPMENT data only.
  *
  * Input: the recovered-run index (docs/research-runs/brain-overnight-2026-12-04/recovered-run/flat-index.json) and its flattened sources.
- * Rows are split by the Stage 3 rule used in eval/loop/grade-selection.ts (`half`): first hex digit of sha256(entry) <= 7 is dev. Only dev
+ * Rows are split by the Stage 3 rule, imported from eval/loop/grade-selection.ts (`half`): first hex digit of sha256(entry) <= 7 is dev. Only dev
  * rows are opened; an unseen row's source path is never read. Each dev file runs twice through `computeApexShadow`, exactly as
  * `scripts/brain-cycle/apex.ts: apexRaw` runs it (path `contracts/x.sol`, APEX_CYCLE_LIMITS), once with the option absent (default) and
  * once with it on. Output: one JSON document on stdout (per-row outcomes and totals). Offline; writes nothing.
  *
  *   npx tsx scripts/apex-ctor-optin-dev.ts <flat-index.json> [shard] [shards]
  */
-import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { computeApexShadow, type ShadowResult } from "../apps/api/src/apex/shadow.js";
+import { half } from "../eval/loop/grade-selection.js";
 import { APEX_CYCLE_LIMITS } from "./brain-cycle/apex.js";
 
-/** identical to eval/loop/grade-selection.ts: half */
-export const half = (entry: string): "dev" | "unseen" => (parseInt(createHash("sha256").update(entry).digest("hex")[0]!, 16) <= 7 ? "dev" : "unseen");
+// the split is NOT recomputed here: `half` is the Stage 3 rule as eval/loop/grade-selection.ts defines it (imported, not copied)
 /** the reason normalisation of docs/research-runs/brain-overnight-2026-12-04/scripts/apexwhy.mts */
 export const reasonKey = (r: unknown): string => String(r).replace(/0x[0-9a-f]+|\d+/gi, "N").replace(/@.*$/, "").slice(0, 140);
 

@@ -337,6 +337,8 @@ export class Engine {
     } catch (e) {
       if (e instanceof Revert) { this.abstained = `deployment not modelled: ${e.why}`; return; }
       if (e instanceof Unsupported) { this.abstained = `deployment not modelled: ${e.why} (abstained(${classifyUnsupported(e.why)}@${it.whereOf(e)}))`; return; }
+      // opt-in only: a synthesized deployment whose values blow up the interpreter (e.g. `10 ** decimals` with a synthesized 1e18) abstains
+      if (this.deployment?.path === "synthesized" && e instanceof RangeError) { this.abstained = `deployment not modelled: synthesized constructor arguments led to a value the interpreter cannot hold (${e.message}) (abstained(other@unknown))`; return; }
       throw e;
     }
     const deployApprox = [...it.approximations];

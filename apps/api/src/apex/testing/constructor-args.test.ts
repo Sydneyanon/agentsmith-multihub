@@ -5,7 +5,7 @@ import { Engine, exploreStateInvariants } from "../engine/state-explorer-prototy
 import { ProgramIndex } from "../../analysis/solidity/index.js";
 import { computeApexShadow, type ShadowResult } from "../shadow.js";
 import { shadowResultSchema } from "../shadow-record.js";
-import { DERIVED_TOKEN, ERC20_LIKE, PLAIN_PARAMS, PROXY_ALONE, PROXY_WITH_IMPL, STRUCT_PARAM, type Src } from "./constructor-args-fixtures.js";
+import { DERIVED_TOKEN, ERC20_LIKE, HUGE_POWER, PLAIN_PARAMS, PROXY_ALONE, PROXY_WITH_IMPL, STRUCT_PARAM, type Src } from "./constructor-args-fixtures.js";
 
 /**
  * The opt-in constructor-argument candidate (engine/constructor-args.ts, docs/apex-constructor-optin.md). CANDIDATE, NOT ACTIVE: nothing
@@ -68,7 +68,7 @@ describe("APEX constructor arguments, option ON (`constructorArgs: \"synthesize\
     expect(c.deployment).toEqual({ constructorArgs: "synthesize", path: "synthesized", arguments: [
       { contract: "Erc20Like", index: 0, parameter: "name_", type: "string", value: "<str>", source: "synthesized", by: "string: the string-literal placeholder", approximation: true },
       { contract: "Erc20Like", index: 1, parameter: "symbol_", type: "string", value: "<str>", source: "synthesized", by: "string: the string-literal placeholder", approximation: true },
-      { contract: "Erc20Like", index: 2, parameter: "decimals_", type: "uint8", value: "255", source: "synthesized", by: "integer: uint8 cannot hold 1e18, so its largest value", approximation: false },
+      { contract: "Erc20Like", index: 2, parameter: "decimals_", type: "uint8", value: "18", source: "synthesized", by: "integer: uint8 cannot hold 1e18, so 18", approximation: false },
     ] });
     // the explorer ran: entry points completed, state reached
     expect(c.entry_points!.completed).toBe(3);
@@ -112,6 +112,14 @@ describe("APEX constructor arguments, option ON (`constructorArgs: \"synthesize\
     expect(r.contracts[0]!.reason).toBe("deployment not modelled: constructor parameters of StructParam (cannot synthesize c (Config): type not synthesized (struct, enum, contract, function or mapping type)) (abstained(other@unknown))");
   }, 60_000);
 
+  it("a synthesized value the interpreter cannot hold (10 ** 1e18) abstains with a stated reason instead of an engine error", () => {
+    const r = shadow(HUGE_POWER, "synthesize");
+    expect(r.contracts[0]!.status).toBe("abstained_at_deployment");
+    expect(r.contracts[0]!.reason).toMatch(/^deployment not modelled: synthesized constructor arguments led to a value the interpreter cannot hold \(.*\) \(abstained\(other@unknown\)\)$/);
+    expect(r.contracts[0]!.deployment!.arguments.map((a) => a.value)).toEqual(["<str>", "1e18"]);
+    expect(shadow(HUGE_POWER).contracts[0]!.reason).toBe("deployment not modelled: constructor parameters of HugePower (abstained(other@unknown))");
+  }, 60_000);
+
   it("leaves a contract the default already deploys untouched (same report, apart from the deployment record)", () => {
     const off = exploreStateInvariants([PLAIN_PARAMS], "Plain", {});
     const on = exploreStateInvariants([PLAIN_PARAMS], "Plain", { constructorArgs: "synthesize" });
@@ -130,7 +138,8 @@ describe("APEX constructor arguments, option ON (`constructorArgs: \"synthesize\
     expect(synthesize("bytes32")).toMatchObject({ value: 0n, approximation: true });
     expect(synthesize("address[]")).toMatchObject({ value: [], approximation: true });
     expect(synthesize("uint256")).toMatchObject({ value: 10n ** 18n, approximation: false });
-    expect(synthesize("int8")).toMatchObject({ value: 127n });
+    expect(synthesize("int8")).toMatchObject({ value: 18n });
+    expect(synthesize("uint64")).toMatchObject({ value: 10n ** 18n });
     expect(synthesize("address payable")).toMatchObject({ value: "owner0", approximation: false });
     expect(synthesize("bool")).toMatchObject({ value: true });
     for (const t of ["uint256[3]", "uint256[][]", "IERC20", "Config", "IERC20[]"]) expect(synthesize(t)).toHaveProperty("refuse");

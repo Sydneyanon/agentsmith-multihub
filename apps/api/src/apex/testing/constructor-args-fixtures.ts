@@ -152,3 +152,18 @@ contract Plain {
     function withdraw(uint256 amount) external { balanceOf[msg.sender] -= amount; total -= amount; }
 }
 ` };
+
+/** `10 ** decimals_` with a synthesized uint256 (1e18): the interpreter cannot hold the value; under the option this abstains */
+export const HUGE_POWER: Src = { path: "contracts/HugePower.sol", text: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract HugePower {
+    string public name;
+    uint256 public totalSupply;
+    constructor(string memory name_, uint256 decimals_) {
+        name = name_;
+        totalSupply = 10 ** decimals_;
+    }
+    function burn(uint256 amount) external { totalSupply -= amount; }
+}
+` };
