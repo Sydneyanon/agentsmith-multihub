@@ -9,7 +9,7 @@ import { type Word, word } from "./vocab.js";
 import { headline, INTEGRATION, MACHINE_STATE, valueText } from "./view-engines.js";
 import { isAutopilot, ruleText, type Autopilot } from "./view-autopilot.js";
 import { brainHero, type BrainHero } from "./brain-hero.js";
-import { libraryLoadError, libraryPanel, loadLibrary, understandingLines, type Library, type LibraryLoad } from "./view-library.js";
+import { libraryLoadError, libraryMakeup, libraryPanel, loadLibrary, understandingLines, type Library, type LibraryLoad } from "./view-library.js";
 
 /**
  * AgentSmith Brain: the truth loop as the records show it (GET /v1/brain). Read-only, except the owner's own verdict on a lead.
@@ -428,7 +428,7 @@ export const STAGE_PLAIN: Record<StageKey, string> = { lead: "Leads raised", cha
 
 /** The Security Knowledge Library: its own section and heading. When its record fails to load, the section stays and shows the error. */
 export function librarySection(load: LibraryLoad): HTMLElement {
-  return load.ok ? brainSection("library", "Security Knowledge Library", [understandingLines(load.library)], libraryPanel(load.library))
+  return load.ok ? brainSection("library", "Security Knowledge Library", [libraryMakeup(load.library), understandingLines(load.library)], libraryPanel(load.library))
     : brainSection("library", "Security Knowledge Library", [libraryLoadError(load)]);
 }
 

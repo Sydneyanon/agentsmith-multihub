@@ -754,3 +754,24 @@ a.rv-card:hover, a.rv-card:focus-visible { border-color: var(--accent); }
 .bn-row-name { font-size: .86rem; } .bn-row-name small { color: var(--muted); } .bn-row b { font-family: var(--hud); }
 .bn-row-q { grid-column: 1 / -1; color: var(--muted); font-size: .72rem; }
 @media (max-width: 620px) { .bn-detail, .bn-section { padding: .75rem .7rem; } .bnh-bar { padding: .6rem .7rem; } .bnh-chips { padding: 0 .7rem .7rem; } .bnh-date { font-size: .9rem; top: 2rem; left: .85rem; right: auto; } }
+
+/* Sentinel: who catches what (library study) and the evidence requirements; Brain: the Library's make-up */
+.lc { display: grid; gap: .5rem; min-width: 0; } .lc > *, .lc .sn-chart > * { min-width: 0; max-width: 100%; }
+.lc-scroll { overflow-x: auto; }
+.lc-grid { width: 100%; min-width: 560px; border-collapse: separate; border-spacing: 4px; font-family: var(--hud); font-size: .68rem; }
+.lc-grid th { color: var(--muted); font-weight: 500; font-size: .58rem; letter-spacing: .06em; text-align: center; padding: 2px; }
+.lc-grid th.r { text-align: left; color: var(--text); font-size: .66rem; white-space: nowrap; }
+.lc-grid td { height: 34px; text-align: center; border-radius: 6px; color: var(--text); animation: mc-in .5s both; }
+.lc-grid td.lc-no { background: repeating-linear-gradient(45deg, #141d4f 0 5px, #0b1238 5px 10px); }
+.lc-grid td.lc-nr { color: var(--muted); border: 1px dashed var(--line2); }
+.lc-grid tr.lc-off td { text-align: left; padding: 0 .7rem; color: var(--muted); border: 1px dashed var(--line); }
+.lc-key-on { background: #3ad6f0; } .lc-key-no { background: repeating-linear-gradient(45deg, #141d4f 0 3px, #0b1238 3px 6px); }
+.lc-req { margin: .4rem 0 .6rem; }
+.lc-makeup { display: grid; gap: .6rem; margin: .2rem 0 .8rem; min-width: 0; }
+.lc-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; }
+@media (max-width: 760px) { .lc-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.lc-mix { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: #141d4f; }
+.lc-mix i { display: block; height: 100%; transform-origin: left; animation: mc-grow 1.2s cubic-bezier(.2,.8,.2,1) both; }
+.lc-dots { display: inline-flex; gap: 4px; vertical-align: -2px; margin: 0 .4rem; } .lc-dots i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--grey); } .lc-dots i.on { background: var(--green); border-color: var(--green); }
+@media (prefers-reduced-motion: reduce) { .lc-grid td, .lc-mix i { animation: none; } }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
