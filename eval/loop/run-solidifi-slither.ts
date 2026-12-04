@@ -20,6 +20,8 @@ export function solidifiOrder(root: string): Array<{ id: string; path: string }>
 
 if (process.argv[1]?.endsWith("run-solidifi-slither.ts")) {
   const [root, out] = process.argv.slice(2); if (!root || !out) { console.error("usage: run-solidifi-slither.ts <SolidiFI checkout> <out.json>"); process.exit(2); }
+  // Amendment A1 (LX-0002): an entry point that runs tools must register the process host first; without it every run is tool_unavailable.
+  await import("../../apps/api/src/engine/tools/tool-host/register.js");
   const image = verifyToolsImage(process.env.AGENTSMITH_TOOLS_ROOT?.trim() || join(homedir(), ".cache", "agentsmith-tools", "image"));
   if (!image.ok) { console.error(`[loop] tools image not verified: ${image.reason}`); process.exit(1); }
   const run = slitherRawRunner(image);
@@ -33,5 +35,6 @@ if (process.argv[1]?.endsWith("run-solidifi-slither.ts")) {
     files.push({ id: f.id, path: f.path, sha256: sha, ok: r.ok, ...(r.ok ? { solc: [...new Set(r.compilations.map((c) => c.solc))] } : { code: r.code }) });
     writeFileSync(`${out}.tmp`, JSON.stringify({ runner: "slitherRawRunner (verified tools image, sandbox, no network)", files }, null, 1)); renameSync(`${out}.tmp`, out);
     console.error(`[loop] ${f.id} ${r.ok ? "ran" : r.code}`);
+    if (!r.ok && r.code === "tool_unavailable") { console.error("[loop] the tool host is unavailable: stopping (an infrastructure failure is not an outcome)"); process.exit(1); }
   }
 }
