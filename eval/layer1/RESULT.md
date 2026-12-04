@@ -16,6 +16,8 @@
 | unchecked_low_level_calls | 52 | 52 | **1.000** |
 | **pooled (4 in-scope)** | **116** | **90** | **0.776** |
 
+> **Correction, 2026-12-05 (CLAUDE-BRIEF N-02).** No `overflow` or `unchecked` arithmetic detector exists. None of the 8 commits that ever changed `apps/api/src/analysis/solidity/specialists.ts` (0a5293d to 53301db) contains the word "overflow". `ENGINE_CLASSES` gives arithmetic to no engine (`apps/api/src/library/classes.ts`). The only "overflow" in the analyser is the execution simulator's checked-arithmetic revert (`simulate.ts:58`), which raises no finding. Read arithmetic 0.000 as **no arithmetic capability**, not as "a 0.8-era detector that does not transfer to 0.4.x". The original text is kept below.
+
 † **arithmetic 0.000 is a version-semantics gap, pre-registered, not a pure detector failure:** SmartBugs is 0.4.x where overflow is
 silent; the engine's `overflow` detector targets 0.8.x `unchecked{}` semantics (e.g. it did not flag BECToken's batch overflow). Read as
 "the 0.8-era overflow detector does not transfer to 0.4.x", not "the engine cannot find arithmetic bugs".

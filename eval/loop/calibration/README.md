@@ -6,7 +6,7 @@ provenance-checked engine cells. The rules are in the file and in the matrix's o
 ## Pass 1: matrix-0001 (2026-12-04)
 
 **Input:** `npm run brain:cycle -- --offline` at 8a85222, five engines, 5,410 cells, 751 executed, 0 provenance failures.
-- Engine outputs came from the library's raw caches, keyed by input sha256 and tools lock 8a110933. These are the same frozen engines on the same bytes, so the outputs are measured, not re-executed in this run.
+- Structural, Weirdness and APEX run in-process and were re-executed in this run. Slither and Foundry outputs came from the library's raw caches, keyed by input content and tools lock 8a110933 but not by engine code. N-14 replaces the key and re-runs the matrix from a cold cache. (Corrected 2026-12-05, CLAUDE-BRIEF N-02; the earlier text said every output came from caches.)
 - Cycle report: `cycle-report-0001.md`.
 
 **Coverage:** 153 of the 1,072 library entries have code: 143 SmartBugs-curated (vulnerable version only) and 10 synthetic pairs.
@@ -33,7 +33,7 @@ provenance-checked engine cells. The rules are in the file and in the matrix's o
 
 **Fixed versions (10, all synthetic):**
 - Structural and Slither rejected all 10.
-- False positives: APEX on 4 (reinit, cross-function reentrancy, unchecked call, unchecked send) and Weirdness on 1 (cross-function reentrancy).
+- **4 of 10 fixed versions were flagged, with 5 flags in total.** APEX flagged 4 (reinit, cross-function reentrancy, unchecked call, unchecked send). Weirdness flagged 1, the cross-function reentrancy version that APEX also flagged.
 
 **Misses by class:**
 

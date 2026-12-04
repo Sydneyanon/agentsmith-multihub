@@ -6,7 +6,7 @@
 
 A detector counts as **specific** to a class when it fires on at least 50% of that class's vulnerable versions and on at most 20% of other classes' versions. Specific is not the same as validated.
 
-**Scope:** 42 entries are not detected, 35 missed and 7 flagged only. Each has a cause below. There are also 5 fixed-version false positives.
+**Scope:** 42 entries are not detected, 35 missed and 7 flagged only. Each has a cause below. There are also false positives on 4 of the 10 fixed versions, 5 flags in all (APEX 4, Weirdness 1 on a version APEX also flagged).
 
 | Id | Cause | Entries | Evidence | Improvement route |
 |---|---|---|---|---|
@@ -19,7 +19,7 @@ A detector counts as **specific** to a class when it fires on at least 50% of th
 | D7 | **Obsolete EVM behaviour.** | short-addresses 1 | Nothing fires. | Documented as not pursued: modern clients and ABI decoding reject short addresses. |
 | D8 | **Access-control variants not modelled.** Refund without subtraction; confused signature check. | access-control 2, flagged only | Only APEX or Weirdness raised anything; Structural and Slither stayed quiet. | Study both versions. Possibly the H2 state-conditions rule (`brain/hypothesize-state.ts`). |
 | D9 | **Foundry only reproduces other engines' leads.** | 131 of 153 vulnerable versions not reproduced | 69 `unsupported_by_model`, 62 with no lead. 1 reproduced, 18 weakened or inconclusive. | Foundry gains follow D1–D3: each new lead class needs a template. T-ARITH@1c and T-RAND@2c exist on the stage-5 branch as development candidates. |
-| D10 | **APEX raises on fixed versions.** | 4 synthetic fixed versions | Hypothesis H-APEX-GIFT. E-C1 was graded insufficient: 1 eval fixed version, against the 3 needed. | Retry needs more fixed versions (Q-017 real pairs). |
+| D10 | **APEX raises on fixed versions** (Weirdness also raises on 1 of them). | 4 of 10 synthetic fixed versions | Hypothesis H-APEX-GIFT. E-C1 was graded insufficient: 1 eval fixed version, against the 3 needed. | Retry needs more fixed versions (Q-017 real pairs). |
 
 ## Validation constraint (measured, important)
 
