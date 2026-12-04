@@ -1,0 +1,52 @@
+import { describe, expect, it } from "vitest";
+import { buildMatrix, buildRows, ENGINES, fixedResult, vulnResult, type CellLike } from "./calibration-matrix.js";
+
+const cell = (entry: string, version: string, engine: string, state: string, outcome: string | null, code: string | null = null): CellLike => ({ entry, version, engine, state, outcome, code });
+const all = (entry: string, version: string, spec: Record<string, [string, string | null, string?]>): CellLike[] =>
+  ENGINES.map((g) => { const [s, o, c] = spec[g] ?? ["not_run", null, "x"]; return cell(entry, version, g, s, o, c ?? null); });
+
+describe("calibration matrix", () => {
+  it("maps each engine's cell to the fixed vocabulary", () => {
+    expect(vulnResult(cell("a", "vulnerable", "slither", "ran", "detected")).result).toBe("detected");
+    expect(vulnResult(cell("a", "vulnerable", "structural", "ran", "missed")).result).toBe("missed");
+    expect(vulnResult(cell("a", "vulnerable", "weirdness", "ran", "flagged")).result).toBe("flagged_unclassified");
+    expect(vulnResult(cell("a", "vulnerable", "apex", "ran", "quiet")).result).toBe("missed");
+    expect(vulnResult(cell("a", "vulnerable", "foundry", "ran", "supports")).result).toBe("reproduced");
+    expect(vulnResult(cell("a", "vulnerable", "foundry", "ran", "weakens"))).toMatchObject({ result: "not_reproduced", reason: "weakens" });
+    expect(vulnResult(cell("a", "vulnerable", "slither", "abstained", null, "compile_failed"))).toMatchObject({ result: "not_analysed", reason: "abstained:compile_failed" });
+    expect(vulnResult(cell("a", "vulnerable", "foundry", "not_applicable", null)).result).toBe("not_applicable");
+    expect(vulnResult(undefined).result).toBe("not_analysed");
+    expect(fixedResult(cell("a", "fixed", "slither", "ran", "false-alarm")).result).toBe("false_positive");
+    expect(fixedResult(cell("a", "fixed", "apex", "ran", "fired")).result).toBe("false_positive");
+    expect(fixedResult(cell("a", "fixed", "structural", "ran", "quiet")).result).toBe("rejected_fixed");
+    expect(fixedResult(undefined).result).toBe("no_fixed_version");
+  });
+
+  it("never counts a class-less flag as a detection", () => {
+    const rows = buildRows(all("w", "vulnerable", { structural: ["ran", "missed"], slither: ["ran", "missed"], weirdness: ["ran", "flagged"], apex: ["ran", "fired"], foundry: ["not_applicable", null] }),
+      [{ id: "w", source: "s", class: "reentrancy" }]);
+    expect(rows[0]).toMatchObject({ status: "flagged_only", detected_by: [], flagged_by: ["weirdness", "apex"] });
+  });
+
+  it("separates missed from not analysed, and reports false positives on fixed versions", () => {
+    const cells = [
+      ...all("m", "vulnerable", { structural: ["ran", "missed"], slither: ["abstained", null, "compile_failed"], weirdness: ["ran", "quiet"], apex: ["ran", "quiet"], foundry: ["not_applicable", null] }),
+      ...all("n", "vulnerable", {}),
+      ...all("d", "vulnerable", { slither: ["ran", "detected"], foundry: ["ran", "supports"] }),
+      ...all("d", "fixed", { slither: ["ran", "false-alarm"], structural: ["ran", "quiet"] }),
+    ];
+    const m = buildMatrix(cells, [{ id: "m", source: "s", class: "c" }, { id: "n", source: "s", class: "c" }, { id: "d", source: "syn", class: "c" }, { id: "z", source: "dfhl", class: "c" }], { cells_sha256: "x", entries_sha256: "y" });
+    const r = Object.fromEntries(m.rows.map((x) => [x.entry, x]));
+    expect(r.m!.status).toBe("missed");
+    expect(r.n!.status).toBe("not_analysed");
+    expect(r.d).toMatchObject({ status: "detected", detected_by: ["slither"], reproduced_by: ["foundry"], false_positive_by: ["slither"], has_fixed: true });
+    expect(m.totals).toMatchObject({ fixed_versions: 1, fixed_false_positive: 1, by_status: { missed: 1, not_analysed: 1, detected: 1 } });
+    expect(m.library).toEqual({ entries: 4, with_code: 3, without_code: { dfhl: 1 } });
+  });
+
+  it("refuses duplicate cells and unknown outcomes rather than guessing", () => {
+    const c = cell("a", "vulnerable", "slither", "ran", "detected");
+    expect(() => buildRows([c, c], [{ id: "a", source: "s", class: "c" }])).toThrow(/duplicate/);
+    expect(() => vulnResult(cell("a", "vulnerable", "slither", "ran", "maybe"))).toThrow(/unexpected/);
+  });
+});
