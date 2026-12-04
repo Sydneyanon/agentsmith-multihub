@@ -34,7 +34,9 @@ export interface Improvement { id: string; title: string; target: string; proble
   prereg: { path: string; commit: string } | null; state: ImprovementState; maturity: Maturity; verdict: "pass" | "fail" | "insufficient" | "inconclusive" | null;
   security_capability: boolean; metrics: Record<string, number | string | boolean>; result_path: string | null;
   sentinel: { verdict: string; path: string; reviewer: string } | null; approval: "not_requested" | "awaiting" | "approved" | "rejected"; blocked_by: string | null;
-  history: Array<{ at: string; state: ImprovementState; note: string }>; notes: string[] }
+  history: Array<{ at: string; state: ImprovementState; note: string }>; notes: string[];
+  /** a repeat of an earlier improvement that failed or was insufficient: allowed only with new evidence named here */
+  retry_of?: string; new_evidence?: string }
 export interface Experience { id: string; recorded_at: string; source: string; summary: string; path: string }
 export interface Retrieval { id: string; at: string; experience: string; used_by: string; decision: string; changed_decision: boolean; measured: string }
 export interface Weakness { id: string; rank: number; title: string; component: string; evidence: string; impact: string; status: string }

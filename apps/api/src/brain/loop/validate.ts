@@ -20,5 +20,10 @@ export function validateLedger(l: Ledger): string[] {
     if (i.state === "active" && !(i.verdict === "pass" && i.sentinel && i.maturity === "active")) p.push(`${i.id}: active without a pass and a Sentinel review`);
     if (i.verdict && !i.prereg) p.push(`${i.id}: a verdict without a preregistration`);
   }
+  // a failed experiment is not repeated without new evidence: the same candidate again needs retry_of + new_evidence
+  l.improvements.forEach((i, k) => {
+    const earlier = l.improvements.slice(0, k).find((e) => e.candidate === i.candidate && (e.verdict === "fail" || e.verdict === "insufficient"));
+    if (earlier && !(i.retry_of === earlier.id && (i.new_evidence ?? "").trim().length >= 20)) p.push(`${i.id}: repeats ${earlier.id} (${earlier.verdict}) without naming new evidence`);
+  });
   return p;
 }

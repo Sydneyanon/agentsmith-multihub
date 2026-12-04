@@ -67,8 +67,8 @@ function arc(a0: number, a1: number, r = R): string { const [x0, y0] = pt(a0, r)
 /** The ring as SVG. Exported for tests: every segment and connection carries data-health so tests read what is drawn. */
 export function loopRing(d: Pick<LoopData, "stages" | "connections" | "overall" | "idle">, onSelect: (id: string) => void, selected: string | null = null): SVGSVGElement {
   const n = d.stages.length; const step = (2 * Math.PI) / n; const gap = 0.16;
-  const svg = s("svg", { viewBox: "0 0 320 320", class: `loop-ring overall-${d.overall}${d.idle ? " is-idle" : ""}`, role: "group", "aria-label": `Self-improvement loop: ${OVERALL[d.overall]?.label ?? d.overall}` });
-  svg.append(s("circle", { cx: CX, cy: CY, r: 46, class: "ring-core" }), s("text", { x: CX, y: CY - 4, class: "ring-core-text", "text-anchor": "middle" }, "Brain"),
+  const svg = s("svg", { viewBox: "-34 -8 388 336", class: `loop-ring overall-${d.overall}${d.idle ? " is-idle" : ""}`, role: "group", "aria-label": `Self-improvement loop: ${OVERALL[d.overall]?.label ?? d.overall}` });
+  svg.append(s("circle", { cx: CX, cy: CY, r: 54, class: "ring-core" }), s("text", { x: CX, y: CY - 4, class: "ring-core-text", "text-anchor": "middle" }, "Brain"),
     s("text", { x: CX, y: CY + 14, class: "ring-core-sub", "text-anchor": "middle" }, OVERALL[d.overall]?.label ?? d.overall));
   d.connections.forEach((c, i) => {
     const a = angle(i, n) + step / 2 - gap; const b = angle(i + 1, n) - step / 2 + gap; const mid = (angle(i, n) + angle(i + 1, n)) / 2;

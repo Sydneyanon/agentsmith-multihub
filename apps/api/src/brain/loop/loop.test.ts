@@ -77,6 +77,11 @@ describe("loop acceptance tests", () => {
     expect(validateLedger(ledger())).toEqual([]);
     expect(validateLedger(add(ledger(), { id: "old", stage: "test", kind: "completed", at: at(1) }))[0]).toMatch(/append-only/);
   });
+  it("12. a failed experiment is not repeated without new evidence", () => {
+    const failed = imp("LX-F", { candidate: "same", verdict: "fail", state: "failed" });
+    expect(validateLedger(ledger({ improvements: [failed, imp("LX-G", { candidate: "same" })] }))).toEqual(["LX-G: repeats LX-F (fail) without naming new evidence"]);
+    expect(validateLedger(ledger({ improvements: [failed, imp("LX-G", { candidate: "same", retry_of: "LX-F", new_evidence: "12 newly pinned compilers unblock 156 files" })] }))).toEqual([]);
+  });
 });
 
 describe("planner uses loop memory (and only cites what it used)", () => {
