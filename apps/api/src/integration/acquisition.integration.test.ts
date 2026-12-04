@@ -328,6 +328,8 @@ describe.skipIf(skipIntegration)("repository acquisition over real Postgres", ()
       // the owner's research mode (0050): one setting row, its history and guard triggers, no acquisition table
       "0050_research_mode.sql",
       // counted autopilot starts (0051): one record table, no acquisition table
-      "0051_autopilot_starts.sql"]);
+      "0051_autopilot_starts.sql",
+      // council work threads (0052): council checks and guards only, no acquisition table
+      "0052_council_work_threads.sql"]);
   });
 });
