@@ -1,0 +1,39 @@
+# TSK decisions (record)
+
+TSK's decisions for the CLAUDE-BRIEF work, quoted or restated from what TSK sent. Newer decisions are added at the end. An entry is never edited; a later entry can supersede it.
+
+## 2026-12-05, 8:13am Sydney: the brief header (`eval/brief/CLAUDE-BRIEF-2026-12-05.md`)
+
+1. **Q-020 exemption: approved.** The split guard (`apps/api/src/brain/forge/selection.test.ts`) exempts exactly one file, by path and full sha256:
+   - path `scripts/brain-cycle/experiments.ts`;
+   - sha256 `d0ddce832ab561ffc5c9ec2c7b96866305a09cc937d0c4fb423eb09b777765c0`.
+
+   No regex change, no frozen-file edit, no new uses of first-character hash splitting. Implemented in 882c7a4.
+2. **N-12:** TSK holds the private held-out set outside the repository. Only a hash manifest is committed.
+3. `eval/heldout3`, `eval/heldout4` and `eval/layer1` are **burned** for blind use. No git history rewrite.
+4. **Q-018:** the tools image rebuild is approved for calibration. Production use and deploy stay with TSK.
+5. **Thresholds, locked before any results:**
+   - at least 30 real pairs from at least 10 projects;
+   - at least 3 pairs per class in at least 6 classes;
+   - 100 mutation controls;
+   - APEX at most 5% false alarms on the classes it claims;
+   - arithmetic recall at least 40% on held-out.
+
+   Changing them after results voids the experiment.
+6. **N-04** (autopilot cap fix) and **migration 0050** (research mode): no deploy or apply until Claude reports and TSK decides.
+
+## 2026-12-05: after Grok's Phase 0 verification (VERIFY-P0, Grok's note at d785016)
+
+7. **The 0051 deploy of 4 Dec stands.** That is the autopilot cap fix (0051 plus `starts.ts`, bd3151b via PR #83), applied 2026-12-04 20:13 UTC.
+8. **No reading of production logs or the production database without asking TSK first.**
+9. **Ed25519 guard test (`signed.test.ts`, review F4): change approved on conditions:**
+   - all 14 weak-key refusal checks run unconditionally on every Node version;
+   - the platform premise (whether Node accepts the identity-key forgery) becomes its own visible test, never silently skipped;
+   - no key is removed;
+   - ideally, an end-to-end check that a forged signature is rejected.
+10. **Branches:**
+    - scheduled sessions work on the current phase branch only (`claude/brief-p1` now);
+    - one branch and one `queue.json` writer at a time;
+    - brief branches merge back into `claude/autonomous-loop` only at the end of a phase.
+11. **PR #84 (Grok's dashboard)** is exempt from the Q-008 dashboard freeze. Claude does not build on it or change it.
+12. **The `adapters.ts` time-zone fix (N-03)** may merge with the next batch. TSK merges.

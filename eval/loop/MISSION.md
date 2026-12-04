@@ -48,7 +48,7 @@ Scheduled sessions continue every four hours until the historical calibration an
 
 ## CLAUDE-BRIEF 2026-12-05 (Grok audit; TSK approved, decisions at the top of `eval/brief/CLAUDE-BRIEF-2026-12-05.md`)
 
-The brief is the work order. It overrides the queue order above wherever they differ:
+The brief is the work order. It overrides the queue order above wherever they differ. TSK's decisions are recorded in `eval/brief/TSK-DECISIONS.md`; read them before working. They include: no reading of production logs or the production database without asking TSK first.
 
 1. Phase 0.
 2. Phase 1: the honest scoreboard.
@@ -70,7 +70,8 @@ Docs and dashboard changes only when an item in CLAUDE-BRIEF requires them.
 
 ## Session protocol (every scheduled session)
 
-1. Work on branch `claude/autonomous-loop`.
+1. Work on the current CLAUDE-BRIEF phase branch, `claude/brief-p1` now (TSK, 2026-12-05; `eval/brief/TSK-DECISIONS.md` item 10).
+   - One branch and one `queue.json` writer at a time. A brief branch merges into `claude/autonomous-loop` only at the end of its phase.
    - Fetch it, read `eval/loop/queue.json` and the last entries of `eval/loop/sessions.md`.
    - Read this file.
 2. **Lock.** Write `eval/loop/lock.json` with your session URL and start time, commit, and push.
