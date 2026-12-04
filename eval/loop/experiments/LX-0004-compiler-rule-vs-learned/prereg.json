@@ -1,0 +1,29 @@
+{
+ "schema": "agentsmith-loop-prereg/1",
+ "registered": "2026-12-04",
+ "files": {
+  "eval/loop/experiments/LX-0004-compiler-rule-vs-learned/prereg.md": "276a3e29bafec9ea21535a6e82c4c8e8da541ad41b073309f0bc746709964d14",
+  "eval/loop/grade-compiler-rule.ts": "b781a4aa458e5f10e71a3ebbeecb1146313d44a02c081575be7e860d17debf02",
+  "eval/loop/grade-dappscan.ts": "6056f99777fc0b9270b07111a0b3bc135ff72e093b6ede2b53718b1db06fdd44",
+  "apps/api/src/brain/loop/selection-learning.ts": "3bde62811e4efed8f66ddd17b2f20859d33d827af064874f73e431d4d3d8fd67",
+  "apps/api/src/engine/tools/solc-select.ts": "9562d0e7f904f4520d7b819aa52547056bb717a0e2ef87a2883567e6f7d4b9db",
+  "apps/api/src/engine/tools/slither.ts": "fe8521032389cbe4ef502ad6fa83429f79ef0a16c6df51c8eb952b6a7919058c",
+  "scripts/brain-cycle/cells.ts": "0bff0a1d4a2819f39d0aeabe9f353a6dc7776b22d589218580410cd3da351647",
+  "deploy/tools/tools.lock.json": "8a11093329f64b4bf87bdc56557a75f8427428d307735f91c86e5727eec99c3a",
+  "eval/loop/memory/EXP-0002-slither-compile-experience.json": "1383fec68048dc400751ef0e0abdd377fe1ca8c0f36c7bc8be9f6045bfd47fa5",
+  "eval/loop/experiments/LX-0004-compiler-rule-vs-learned/harness-smoke-dev.json": "77f679893b8504263f35d58b0520ad31fe115eb941aea157ba79c843cec2e2c5",
+  "eval/exposure.json": "650d9ee636ebfd6101bb4f976b5be809f6e9659e6f0d13de833c1b55cf040f12"
+ },
+ "id": "LX-0004",
+ "candidate": "L1 brain-select/slither-compile/c1 and L2 (R0 then L1)",
+ "baseline": "R0: skip when no pinned solc satisfies the pragma (and B: always run)",
+ "material": {
+  "repository": "InPlusLab/DAppSCAN",
+  "commit": "66a56619c44770e05c2db600fa6468115ff0dcd5",
+  "split": "sha256(raw UTF-8 DApp folder name)[0]: 0-7 development, 8-f unseen; parts by [1]: 0-7 A, 8-f B",
+  "unseen_opened_before_registration": false,
+  "files": "unseen-half label-named source files without an import line, distinct by content, sorted by sha256, first 200"
+ },
+ "grader": "npx tsx eval/loop/grade-compiler-rule.ts <dappscan> <cache.json>",
+ "promotion": "none automatic; owner decision"
+}

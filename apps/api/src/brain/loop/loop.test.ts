@@ -99,6 +99,38 @@ describe("planner uses loop memory (and only cites what it used)", () => {
     expect(p.shadow_leads.map((l) => `${l.line}:${l.kind}`).sort()).toEqual(["3:exact-time", "3:time-as-chance"]); // `now % 2 == 0` is both
     expect(p.retrieved.sort()).toEqual(["EXP-0001", "EXP-0002"]);
   });
+  it("a later FAILED lesson stops the candidate: no shadow leads, and the plan says which failure it learned from", () => {
+    const failed: MemoryRecord = { id: "EXP-0003", kind: "lesson", recorded_at: at(1), source: "LX-0003", summary: "s",
+      lesson: { blind_spot: "no time rule", candidate: "structural-time/c1", candidate_state: "failed", claim_limit: "0 of 40 real labels", verdict: "fail", evidence: "real audited contracts", experiment: "LX-0003" } };
+    const p = planInvestigation(file, [...mem, failed]);
+    expect(p.shadow_leads).toEqual([]);
+    expect(p.steps.find((s) => s.engine === "structural-time/c1")).toMatchObject({ action: "skip", cites: ["EXP-0001", "EXP-0003"] });
+    expect(p.avoided).toEqual([{ what: "structural-time/c1", cites: ["EXP-0001", "EXP-0003"], why: "LX-0003 fail" }]);
+  });
+  it("order matters: a pass recorded after a failure is the one that counts", () => {
+    const failed: MemoryRecord = { id: "EXP-0003", kind: "lesson", recorded_at: at(0), source: "LX-0003", summary: "s",
+      lesson: { blind_spot: "b", candidate: "structural-time/c1", candidate_state: "failed", claim_limit: "c", verdict: "fail" } };
+    const passed: MemoryRecord = { id: "EXP-0009", kind: "lesson", recorded_at: at(2), source: "LX-0009", summary: "s",
+      lesson: { blind_spot: "b", candidate: "structural-time/c1", candidate_state: "passed", claim_limit: "c", verdict: "pass" } };
+    expect(planInvestigation(file, [failed, passed]).steps.find((s) => s.engine === "structural-time/c1")?.action).toBe("shadow");
+  });
+  it("a passed token-return lesson adds labelled shadow leads on discarded token returns only", () => {
+    const tok: MemoryRecord = { id: "EXP-0005", kind: "lesson", recorded_at: at(1), source: "LX-0005", summary: "s",
+      lesson: { blind_spot: "unchecked-call misses token returns", candidate: "unchecked-call/token-return/c1", candidate_state: "passed, awaiting the owner", claim_limit: "c", verdict: "pass" } };
+    const f = { path: "t.sol", text: "pragma solidity ^0.8.0;\ninterface I { function transfer(address,uint) external returns (bool); }\ncontract T { I t;\n function a(uint v) external { t.transfer(msg.sender, v); }\n function b(uint v) external { require(t.transfer(msg.sender, v)); }\n function c(uint v) external { payable(msg.sender).transfer(v); } }" };
+    const p = planInvestigation(f, [tok]);
+    expect(p.shadow_leads).toEqual([{ line: 4, kind: "unchecked-transfer", candidate: "unchecked-call/token-return/c1" }]);
+    expect(planInvestigation(f, []).shadow_leads).toEqual([]);
+  });
+  it("a graded policy lesson replaces the learned table: R0 skips only when no pinned compiler fits, and the plan records what it avoided", () => {
+    const pol: MemoryRecord = { id: "EXP-0004", kind: "policy-lesson", recorded_at: at(1), source: "LX-0004", summary: "s",
+      policy: { experiment: "LX-0004", verdict: "fail", use: "R0", pinned_solc: ["0.4.26", "0.8.30"], finding: "the learned policies did not beat the fixed rule" } };
+    const p = planInvestigation(file, [...mem, pol]); // ^0.5.0: no pinned 0.5 compiler
+    expect(p.steps.find((s) => s.engine === "slither")).toMatchObject({ action: "skip", cites: ["EXP-0004"] });
+    const p8 = planInvestigation({ path: "b.sol", text: "pragma solidity ^0.8.0; contract B {}" }, [...mem, pol]);
+    expect(p8.steps.find((s) => s.engine === "slither")?.action).toBe("run");
+    expect(p.avoided[0]).toMatchObject({ what: "brain-select/slither-compile/c1 alone (LX-0002)", cites: ["EXP-0004"] });
+  });
 });
 
 describe("the served ledger", () => {
