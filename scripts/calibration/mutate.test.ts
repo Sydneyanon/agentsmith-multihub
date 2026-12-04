@@ -46,3 +46,19 @@ describe("mutation fixed controls (CLAUDE-BRIEF N-13)", () => {
     }
   });
 });
+
+describe("false-alarm rates (CLAUDE-BRIEF N-13 c)", () => {
+  it("counts fixed versions flagged with the claimed class over fixed versions analysed, per group, never pooled", async () => {
+    const { rates } = await import("./false-alarms.js");
+    const c = (entry: string, version: string, engine: string, state: string, outcome: string | null) => ({ entry, version, engine, state, outcome });
+    const r = rates([
+      c("m1", "vulnerable", "slither", "ran", "detected"), c("m1", "fixed", "slither", "ran", "false-alarm"),
+      c("m2", "vulnerable", "slither", "ran", "missed"), c("m2", "fixed", "slither", "ran", "quiet"),
+      c("m3", "fixed", "slither", "abstained", null),
+      c("s1", "fixed", "slither", "ran", "quiet"), c("s1", "fixed", "apex", "ran", "fired"),
+    ], [{ id: "m1", source: "synthetic-mutation", class: "x" }, { id: "m2", source: "synthetic-mutation", class: "x" }, { id: "m3", source: "synthetic-mutation", class: "x" }, { id: "s1", source: "synthetic", class: "x" }]);
+    expect(r.mutation!.slither).toMatchObject({ analysed: 2, flagged: 1, rate: 0.5, given_detected: { analysed: 1, flagged: 1, rate: 1 } });
+    expect(r.synthetic!.slither).toMatchObject({ analysed: 1, flagged: 0, rate: 0 });
+    expect(r.synthetic!.apex).toMatchObject({ kind: "any-flag", analysed: 1, flagged: 1 });
+  });
+});
