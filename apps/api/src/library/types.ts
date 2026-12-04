@@ -36,6 +36,16 @@ export interface ReferencedRepository {
   cited_in: string;
 }
 
+export type ExposureLevel = "public" | "authored";
+/** none: authored, nothing outside; dataset: only the dataset that supplied the label; report / fix-commit / poc: evidence from elsewhere */
+export type ConfirmationLevel = "none" | "dataset" | "report" | "fix-commit" | "poc";
+export interface Confirmation { level: ConfirmationLevel; /** URL or commit; null for none and dataset */ evidence: string | null; /** who published the evidence */ by: string | null; note: string }
+/** N-10 rule: a label is confirmed only by a report, fix commit or PoC, published by a source other than the dataset that supplied the label. */
+export function isConfirmed(e: Pick<Entry, "source" | "provenance" | "confirmation">): boolean {
+  const c = e.confirmation; if (!c || !["report", "fix-commit", "poc"].includes(c.level) || !c.evidence || !c.by) return false;
+  return c.by.toLowerCase() !== e.provenance.repository.toLowerCase() && c.by.toLowerCase() !== e.source.toLowerCase();
+}
+
 export interface Entry {
   schema: typeof ENTRY_SCHEMA;
   id: string;
@@ -47,6 +57,10 @@ export interface Entry {
   labels: Array<{ label: "vulnerable" | "fixed"; tier: Tier }>;
   provenance: { repository: string; url: string; licence: string; commit: string; path: string; retrieved: string };
   exposure: string;
+  /** CLAUDE-BRIEF N-12 (a): "public" = burned for blind use (eval/README-burned.md); "authored" = written by the development side */
+  exposure_level?: ExposureLevel;
+  /** CLAUDE-BRIEF N-10: who, other than the labelling dataset, confirms the label (isConfirmed) */
+  confirmation?: Confirmation;
   partition: Partition;
   referenced_repositories: ReferencedRepository[];
   parts: {

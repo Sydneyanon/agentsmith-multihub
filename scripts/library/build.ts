@@ -82,6 +82,7 @@ export function intake(root: string, store: string): Intake {
       labels: [{ label: "vulnerable", tier: "T3" }],
       provenance: { repository: sb.repository, url: `${sb.url}/blob/${sb.commit}/${v.path}`, licence: sb.licence, commit: sb.commit, path: v.path, retrieved: doc.retrieved },
       exposure: `public dataset; ${sb.earlier_exposure}; library since 2026-12-03 (permanently no longer unseen evaluation material); may be in model training data`,
+      exposure_level: "public", confirmation: { level: "dataset", evidence: null, by: null, note: "label from SmartBugs-curated vulnerabilities.json only; no report, fix commit or PoC from another source" },
       partition: partitionOf(sb.repository, [v.path]), referenced_repositories: refRepo ? [referenced(refRepo, null, `${v.path} (vulnerabilities.json source)`)] : [],
       parts: {
         vulnerable_code: put(store, files, `entries/${id}/vulnerable.sol`, readFileSync(join(sbDir, v.path), "utf8"), "T3", canary),
@@ -120,6 +121,7 @@ export function intake(root: string, store: string): Intake {
         labels: [{ label: "vulnerable", tier: "T3" }],
         provenance: { repository: dh.repository, url: `${dh.url}/blob/${dh.commit}/${rm}`, licence: dh.licence, commit: dh.commit, path: rm, retrieved: doc.retrieved },
         exposure: "public incident with a public PoC; first recorded exposure 2026-12-03 (library); very likely in model training data",
+        exposure_level: "public", confirmation: { level: "dataset", evidence: null, by: null, note: "class from a keyword rule on the DeFiHackLabs title; its PoC comes from the same source as the label, so it does not confirm it" },
         partition: partitionOf(dh.repository, [name, what]), referenced_repositories: [...repos.values()].sort((a, b) => a.name.localeCompare(b.name)),
         parts: {
           vulnerable_code: absent(refOnly ? `source pinned at ${refOnly.repository}@${refOnly.commit.slice(0, 7)} but not imported: ${refOnly.why}` : `the PoC cites on-chain address(es)${vulnLines.length ? ` (${vulnLines.slice(0, 3).join("; ").slice(0, 300)})` : ""}; verified source not fetched: ${doc.verified_source_fetch.result.split(";")[0]}`),
@@ -144,7 +146,8 @@ export function intake(root: string, store: string): Intake {
       schema: ENTRY_SCHEMA, id, source: "synthetic", title: `Synthetic twin pair ${d}`, class: meta.class, class_rule: `${CLASS_RULES_VERSION}: authored label`,
       labels: [{ label: "vulnerable", tier: "S" }, { label: "fixed", tier: "S" }],
       provenance: { repository: "agentsmith-multihub (authored)", url: `library/synthetic/${d}`, licence: "MIT (authored for this repository)", commit: "this repository", path: `library/synthetic/${d}`, retrieved: meta.authored },
-      exposure: "authored by the development side (same model family as the builder); SYNTHETIC: never evidence on real code", partition: "synthetic", referenced_repositories: [],
+      exposure: "authored by the development side (same model family as the builder); SYNTHETIC: never evidence on real code",
+      exposure_level: "authored", confirmation: { level: "none", evidence: null, by: null, note: "authored twin pair; nothing outside confirms it" }, partition: "synthetic", referenced_repositories: [],
       parts: {
         vulnerable_code: put(store, files, `entries/${id}/vulnerable.sol`, readFileSync(join(synRoot, d, "vulnerable.sol"), "utf8"), "S", canary),
         explanation: put(store, files, `entries/${id}/explanation.md`, meta.explanation, "S", canary),

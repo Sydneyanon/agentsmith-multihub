@@ -87,3 +87,26 @@ describe.skipIf(!existsSync(join(STORE, "manifest.json")))("the library store (o
     for (const e of entries) for (const p of [e.parts.vulnerable_code, e.parts.explanation, e.parts.fixed_code, e.parts.why_fix_works]) if (p.status === "present") expect(m.files.find((f) => f.path === p.where)?.sha256, p.where!).toBe(p.sha256);
   });
 });
+
+describe("N-10 confirmation and N-12 (a) exposure level (CLAUDE-BRIEF)", () => {
+  const base = { source: "smartbugs-curated", provenance: { repository: "smartbugs/smartbugs-curated", url: "", licence: "", commit: "", path: "", retrieved: "" } } as const;
+  it("confirms a label only by a report, fix commit or PoC with evidence, from a source other than the labelling dataset", async () => {
+    const { isConfirmed } = await import("./types.js");
+    expect(isConfirmed({ ...base })).toBe(false);
+    expect(isConfirmed({ ...base, confirmation: { level: "dataset", evidence: null, by: null, note: "" } })).toBe(false);
+    expect(isConfirmed({ ...base, confirmation: { level: "fix-commit", evidence: null, by: "owner/project", note: "" } })).toBe(false);
+    expect(isConfirmed({ ...base, confirmation: { level: "poc", evidence: "u", by: "smartbugs/smartbugs-curated", note: "" } })).toBe(false);
+    expect(isConfirmed({ ...base, confirmation: { level: "fix-commit", evidence: "https://github.com/o/p/commit/abc", by: "o/p", note: "" } })).toBe(true);
+    expect(isConfirmed({ ...base, confirmation: { level: "report", evidence: "https://code4rena.com/reports/x", by: "code4rena", note: "" } })).toBe(true);
+  });
+  it("every built entry carries an exposure level and a confirmation; public sets are public, synthetic is authored, and nothing is confirmed yet", async () => {
+    const { readFileSync } = await import("node:fs"); const { isConfirmed } = await import("./types.js");
+    const entries = (JSON.parse(readFileSync(new URL("../../../../library/records/entries.json", import.meta.url), "utf8")) as { entries: Array<import("./types.js").Entry> }).entries;
+    expect(entries.length).toBeGreaterThan(0);
+    for (const e of entries) {
+      expect(e.exposure_level, e.id).toBe(e.source === "synthetic" ? "authored" : "public");
+      expect(e.confirmation?.level, e.id).toBe(e.source === "synthetic" ? "none" : "dataset");
+      expect(isConfirmed(e), e.id).toBe(false);
+    }
+  });
+});
