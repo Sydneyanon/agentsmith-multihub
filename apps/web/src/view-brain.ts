@@ -1,4 +1,5 @@
 import { h, s } from "./dom.js";
+import { blurb } from "./plain.js";
 import { badge, errorState } from "./components.js";
 import { exactTime, plural, relativeTime } from "./format.js";
 import { livePanel } from "./live.js";
@@ -596,6 +597,6 @@ export function renderBrain(ctx: Ctx, stage?: string, sub?: string): HTMLElement
     return { b, engines: engines && Array.isArray(engines.components) ? engines : null, autopilot: isAutopilot(autopilot) ? autopilot : null, forge: isForge(forge) ? forge : null, libraryLoad: library };
   }, (d) => brainBody(d.b, selected, { engines: d.engines, autopilot: d.autopilot, forge: d.forge, libraryLoad: d.libraryLoad }, hero ??= brainHero()), { generatedAt: (d) => d.b.generated_at, intervalMs: 30_000 });
   return h("div", { class: "view" }, h("div", { class: "view-head" }, h("h1", {}, "AgentSmith Brain"),
-    h("p", { class: "muted small" }, "What it is doing, what it has found and how it is getting better. Every number is a count of stored records: no score, no simulation.")), live);
+    blurb("brain"), h("p", { class: "muted small" }, "Every number is a count of stored records: no score, no simulation. For the whole pipeline around the Brain, see ", h("a", { href: "#/loop" }, "Loop"), ".")), live);
 }
 
