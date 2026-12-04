@@ -9,7 +9,9 @@ export const fixture = (name: string): string => {
   return (name.endsWith(".gz") ? gunzipSync(buf) : buf).toString("utf8");
 };
 export const BOARD_JSON = () => fixture("board-programs-2026-11-27.json.gz");
-export const SHERLOCK_HTML = () => fixture("sherlock-bug-bounties-2026-11-27.html.gz");
+export const SHERLOCK_HTML = () => fixture("sherlock-bug-bounties-2026-11-27.html.gz"); // legacy audits.sherlock.xyz listing
+export const SHERLOCK_APP_HTML = () => fixture("sherlock-app-bug-bounties-2026-12-04.html.gz"); // app.sherlock.xyz listing (renumbered)
+export const SHERLOCK_APP_DETAIL_9 = () => fixture("sherlock-app-bug-bounty-9-2026-12-04.html.gz"); // app.sherlock.xyz programme 9 (Cap)
 export const HACKENPROOF_HTML = () => fixture("hackenproof-programs-p1-2026-11-27.html.gz");
 export const IMMUNEFI_JSON = () => fixture("immunefi-public-api-2026-11-27.json.gz");
 // Representative (hand-written, not scraped) programme detail pages for enrichment, mirroring the real structure observed on
@@ -41,6 +43,9 @@ export const EMPTY_HP_PAGE = "<html><body><main><p>No programs</p></main></body>
 export const standardRoutes = (): Record<string, Route> => ({
   "https://bug-bounty-board.vercel.app/robots.txt": { status: 404, body: "not found", contentType: "text/plain" },
   "https://bug-bounty-board.vercel.app/programs.json": { body: BOARD_JSON(), contentType: "application/json" },
+  "https://app.sherlock.xyz/robots.txt": { status: 404, body: "not found", contentType: "text/html" },
+  "https://app.sherlock.xyz/bug-bounties": { body: SHERLOCK_APP_HTML() },
+  // the legacy listing stays served so that older code under test (migration rehearsals load an earlier commit) still sees its source
   "https://audits.sherlock.xyz/robots.txt": { body: "User-Agent: *\n", contentType: "text/plain" },
   "https://audits.sherlock.xyz/bug-bounties": { body: SHERLOCK_HTML() },
   "https://hackenproof.com/robots.txt": { body: "User-agent: *\nAllow: /\n", contentType: "text/plain" },

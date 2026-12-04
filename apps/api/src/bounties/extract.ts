@@ -1,5 +1,5 @@
 import { rscFlight } from "./adapters.js";
-import { canonicalFromUrl, nameKey, normaliseUrl, PLATFORM_HOSTS } from "./canonical.js";
+import { canonicalFromUrl, isSherlockAppId, nameKey, normaliseUrl, PLATFORM_HOSTS } from "./canonical.js";
 import { amountsIn } from "./money.js";
 import { ATTRIBUTION_RULES, emptyOpportunity, type ExtractedOpportunity, type PosterRole } from "./types.js";
 
@@ -17,7 +17,7 @@ export type TextDocument = {
 
 const BOUNTY_WORD = /\b(bug ?bount(y|ies)|bounty|bounties|reward|payout|up to|max(imum)? (reward|payout)|whitehat|white-hat|security program(me)?|audit contest)\b/i;
 const URL_IN_TEXT = /\bhttps?:\/\/[^\s<>"')\]]+/gi;
-const BARE_PLATFORM = /\b((?:www\.)?(?:immunefi\.com|cantina\.xyz|audits\.sherlock\.xyz|hackenproof\.com|code4rena\.com|mantis\.inverse\.finance)\/[^\s<>"')\]]+)/gi;
+const BARE_PLATFORM = /\b((?:www\.)?(?:immunefi\.com|cantina\.xyz|(?:audits|app)\.sherlock\.xyz|hackenproof\.com|code4rena\.com|mantis\.inverse\.finance)\/[^\s<>"')\]]+)/gi;
 /** Phrases that are never a project name. */
 const GENERIC_NAME = /^(up to|max(imum)?|rewards?|paid|total|pool|prize|bount(y|ies)|bug bount(y|ies)|submissions?|critical|high|medium|low|severity|top|new|this week|weekly|today|program(me)?s?|details|apply|scope|in scope)\b/i;
 const SECURITY_PATH = /(security|bug-?bounty|bounty|responsible-disclosure|vulnerability-disclosure|whitehat)/i;
@@ -158,7 +158,7 @@ export function extractOpportunities(doc: TextDocument, refPrefix: string, opts:
       .filter((t) => t.length >= 2 && t.length <= 60 && /\p{L}/u.test(t) && !/[/]|\.(com|xyz|io)\b|^(here|link|apply|details|view|program(me)?|learn more|read more|submit( a)?( report| bug)?|report( a)? (bug|vulnerability)|open|visit|go|more|scope|rewards?)$/i.test(t) && !GENERIC_NAME.test(t)).sort((a, b) => a.length - b.length)[0];
     const name = anchorName ?? nameFrom(seg) ?? (c.platform === "immunefi" || c.platform === "hackenproof" ? c.programmeId.replace(/-/g, " ") : null) ?? c.key;
     const o = add(attribution(emptyOpportunity(`${refPrefix}#${c.key}`, titleCase(name))), c.key);
-    o.officialUrl = url && canonicalFromUrl(url)?.key === c.key ? url.split(/[?#]/)[0]! : `https://${platformHost(c.platform)}/${c.platform === "sherlock" ? "bug-bounties" : c.platform === "hackenproof" ? "programs" : c.platform === "immunefi" ? "bug-bounty" : "bounties"}/${c.programmeId}`;
+    o.officialUrl = url && canonicalFromUrl(url)?.key === c.key ? url.split(/[?#]/)[0]! : c.platform === "sherlock" && isSherlockAppId(c.programmeId) ? `https://app.sherlock.xyz/bug-bounties/${c.programmeId.slice(4)}` : `https://${platformHost(c.platform)}/${c.platform === "sherlock" ? "bug-bounties" : c.platform === "hackenproof" ? "programs" : c.platform === "immunefi" ? "bug-bounty" : "bounties"}/${c.programmeId}`;
     o.platform = platformName(c.platform);
     const amounts = seg ? amountsIn(seg) : [];
     if (amounts.length && o.maxReward === null) { o.maxReward = Math.max(...amounts); o.rewardCurrency = "USD"; o.rewardType = /up to|max/i.test(seg) ? "up_to" : "fixed"; o.rewardText = seg.slice(0, 200); }
