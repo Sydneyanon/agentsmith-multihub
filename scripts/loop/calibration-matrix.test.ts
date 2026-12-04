@@ -50,3 +50,28 @@ describe("calibration matrix", () => {
     expect(() => vulnResult(cell("a", "vulnerable", "slither", "ran", "maybe"))).toThrow(/unexpected/);
   });
 });
+
+describe("N-11: line, function and class-match scoring", () => {
+  it("separates a file-level hit from a line and function hit, strict from broadened, and lists unmapped Slither signal", () => {
+    const f = (cls: string | null, fn: string | null, lines: number[], check?: string) => ({ class: cls, function: fn, lines, ...(check ? { check } : {}) });
+    const cells: CellLike[] = [
+      { ...cell("a", "vulnerable", "structural", "ran", "detected"), findings: [f("tx-origin", "other", [80])] },                       // broadened, far away
+      { ...cell("a", "vulnerable", "slither", "ran", "detected"), findings: [f("access-control", "withdraw", [30, 31, 32]), f(null, "play", [5], "timestamp")] },
+      ...all("a", "vulnerable", { weirdness: ["ran", "quiet"], apex: ["ran", "quiet"], foundry: ["not_applicable", null] }).filter((c) => !["structural", "slither"].includes(c.engine)),
+    ];
+    const m = buildMatrix(cells, [{ id: "a", source: "smartbugs-curated", class: "access-control" }], { cells_sha256: "x", entries_sha256: "y" }, null, { a: { lines: [31], functions: ["withdraw"] } });
+    const r = m.rows[0]!;
+    expect(r.location!.structural).toEqual({ hit_file: true, hit_line: false, hit_function: false, class_match: "broadened" });
+    expect(r.location!.slither).toEqual({ hit_file: true, hit_line: true, hit_function: true, class_match: "strict" });
+    expect(r.location!.union).toEqual({ hit_file: true, hit_line: true, hit_function: true, class_match: "strict" });
+    expect(r.unmapped_signal).toEqual(["timestamp"]);
+    expect(m.totals.location.by.structural).toMatchObject({ scored: 1, file: 1, line: 0, function: 0, broadened: 1 });
+    expect(m.totals.unmapped_signal).toEqual({ timestamp: 1 });
+  });
+  it("a line within 5 counts, 6 away does not; no label means no location score", () => {
+    const at = (line: number) => buildRows([{ ...cell("b", "vulnerable", "structural", "ran", "detected"), findings: [{ class: "reentrancy", function: "x", lines: [line] }] }],
+      [{ id: "b", source: "s", class: "reentrancy" }], { b: { lines: [20], functions: ["withdraw"] } })[0]!.location!.structural!.hit_line;
+    expect([at(15), at(25), at(14), at(26)]).toEqual([true, true, false, false]);
+    expect(buildRows([cell("c", "vulnerable", "structural", "ran", "missed")], [{ id: "c", source: "s", class: "reentrancy" }])[0]!.location).toBeNull();
+  });
+});
