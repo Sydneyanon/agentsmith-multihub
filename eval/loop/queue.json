@@ -1,6 +1,6 @@
 {
   "schema": "agentsmith-loop-queue/1",
-  "updated_at": "2026-12-04T20:55:00Z",
+  "updated_at": "2026-12-04T21:00:00Z",
   "note": "Persistent work queue for the autonomous loop. Sessions take the highest-priority ready task whose dependencies are done (lower number = higher priority).",
   "tasks": [
     {
@@ -38,7 +38,7 @@
         "library/records/entries.json: 1072 entries; real code with a fixed version: 0. 10 synthetic pairs; 143 SmartBugs vulnerable-only; 919 DeFiHackLabs with no code in the entry (397 recovered via Sourcify on claude/brain-stage5-1796376962)"
       ],
       "assignee": "scheduled session",
-      "status": "ready",
+      "status": "in_progress",
       "completion": "eval/loop/calibration/matrix-0001.json, measured not estimated: for every confirmed vulnerable/fixed pair x each of the five engines (Structural, Slither, Weirdness, APEX, Foundry) one outcome from {detected, missed, reproduced, false_positive (flag on the fixed version), not_applicable(reason)}, with raw engine output paths and the frozen engine commit. Pairs that fail verification are listed with the reason, not dropped.",
       "depends_on": [
         "Q-001"
@@ -56,6 +56,10 @@
         {
           "at": "2026-12-04T20:40:00Z",
           "event": "finding: library has no real vulnerable/fixed pair; pass 1 runs on what exists, Q-017 builds real pairs in parallel"
+        },
+        {
+          "at": "2026-12-04T21:00:00Z",
+          "event": "started pass 1: fresh offline brain:cycle (five engines, vulnerable and fixed versions, provenance-checked cells) into a calibration folder; matrix builder reads the cells"
         }
       ]
     },
