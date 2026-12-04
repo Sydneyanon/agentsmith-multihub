@@ -1,0 +1,417 @@
+
+> agentsmith-multihub@0.1.0 test
+> vitest run --exclude '**/*.integration.test.ts' --exclude '.claude/**'
+
+
+ RUN  v3.2.7 /tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/wt-p0-n24
+
+ ❯ apps/api/src/approvals/signed.test.ts (13 tests | 1 failed) 130ms
+   ✓ gate 1: the canonical approval statement > is one fixed-order serialisation whatever the key order of the input 8ms
+   ✓ gate 1: the canonical approval statement > is unambiguous: every value outside the strict grammar, any extra field and any non-canonical text is refused 11ms
+   ✓ gate 1: the canonical approval statement > sign/verify round trip; a change of ANY field (or the key, or one signature bit) breaks the signature 11ms
+   ✓ gate 1: the canonical approval statement > keys: raw base64 and PEM SPKI are the same key; anything else is refused 41ms
+   ✓ gate 1: the worker's verification of the run's signed approval > accepts the owner's signature for exactly the claimed repository and commit (repository case-insensitive) 15ms
+   ✓ gate 1: the worker's verification of the run's signed approval > refuses: no signature, another repository, another commit, a non-exact ref, an unknown key, a wrong purpose or version 11ms
+   ✓ gate 1: the worker's verification of the run's signed approval > refuses an expired, not-yet-valid or over-long approval, and a step whose stage was not approved 6ms
+   ✓ gate 1: the worker's verification of the run's signed approval > a refusal is a permanent step failure (never retried) 1ms
+   ✓ gate 1: the worker's verification of the run's signed approval > the remote worker's policy: a configured key verifies; without one it refuses to start, and production can never opt out 2ms
+   ✓ gate 1: the owner's offline signing tool (sign-main.ts) > keygen writes the private key to a NEW 0600 file and prints only the public key 3ms
+   ✓ gate 1: the owner's offline signing tool (sign-main.ts) > sign: verifies against keygen's public key, prints the approval summary, never the private key; refuses bad input 4ms
+   ✓ gate 1: the owner's offline signing tool (sign-main.ts) > R1/R2/R3: signs for 24 hours by default (31 days only when asked), and says a signature is irrevocable, not run-bound, and covers all pinned submodules 3ms
+   × review F4: weak Ed25519 public keys are refused > refuses every small-order point (either sign) and every non-canonical encoding; the identity key would accept a forgery for any message 9ms
+     → expected false to be true // Object.is equality
+ ✓ apps/api/src/brain/forge/selection.test.ts (34 tests) 24814ms
+   ✓ S7 engines can analyse it (pass/fail only; no lead is kept) > with the verified tools image: real Slither compiles a good file and refuses a broken one (skipped without the image)  24681ms
+ ✓ apps/api/src/apex/testing/fresh-set-2.test.ts (7 tests) 27677ms
+   ✓ PROTOTYPE APEX false-positive rules (§11.2) on fresh sets 2 and 1 > rules off: fresh set 2 reproduces the measurement recorded before any rule (d1eedf0): recall 4/7, 23 false positives, 9/16  5465ms
+   ✓ PROTOTYPE APEX false-positive rules (§11.2) on fresh sets 2 and 1 > default rules, fresh set 2: recall 6/7 (4/7 before), 7 false positives (23), false-invariant rate 6/13 (9/16)  4772ms
+   ✓ PROTOTYPE APEX false-positive rules (§11.2) on fresh sets 2 and 1 > default rules, fresh set 1: recall 10/10 unchanged, 1 false positive (9), false-invariant rate 3/14 (5/16)  7843ms
+   ✓ PROTOTYPE APEX false-positive rules (§11.2) on fresh sets 2 and 1 > a reclassified counterexample is never a violation, a hypothesis or a gate withholding, and cites its evidence  1433ms
+   ✓ PROTOTYPE APEX false-positive rules (§11.2) on fresh sets 2 and 1 > designedCycle stays OFF: it removes the cyclic resets but loses W05, whose stale reset looks like a designed one (recall 5/7)  5558ms
+   ✓ PROTOTYPE APEX false-positive rules (§11.2) on fresh sets 2 and 1 > privilegedFunding's measured trade-off: at 24 000 transitions per search W02 is found with the rules off and reclassified with them on  2358ms
+ ✓ apps/api/src/build-output.test.ts (15 tests) 18025ms
+ ✓ apps/api/src/apex/testing/memo.test.ts (4 tests) 15367ms
+   ✓ PROTOTYPE APEX transaction memo: identical reports, lower interpreter cost > deep: every report is identical with and without the memo  3090ms
+   ✓ PROTOTYPE APEX transaction memo: identical reports, lower interpreter cost > fresh set 1: every finding as recorded, the search unchanged (275 995 transitions), about 80% fewer transitions interpreted  7727ms
+   ✓ PROTOTYPE APEX transaction memo: identical reports, lower interpreter cost > fresh set 2: every finding as recorded before the memo, the search unchanged (168 207 transitions)  4322ms
+ ✓ apps/api/src/apex/testing/fidelity-gate.test.ts (46 tests) 9741ms
+   ✓ PROTOTYPE APEX semantic-fidelity gate (§10.1) > baseline: the uninjected contracts DO produce a hypothesis (so the cases below are not vacuous)  679ms
+   ✓ PROTOTYPE APEX semantic-fidelity gate (§10.1) > unsupported external-call in Vault.withdrawFor ((bool s, ) = payable(sink).call{value: 0}(""); require(s);) -> abstained(external-call@file:line), no hypothesis  382ms
+   ✓ PROTOTYPE APEX semantic-fidelity gate (§10.1) > unsupported other-contract in Vault.withdrawFor (new Child();) -> abstained(other-contract@file:line), no hypothesis  341ms
+   ✓ PROTOTYPE APEX semantic-fidelity gate (§10.1) > unsupported array in Vault.withdrawFor (require(log[0] == 0);) -> abstained(array@file:line), no hypothesis  401ms
+   ✓ PROTOTYPE APEX semantic-fidelity gate (§10.1) > approximation narrow-integer in Vault.withdrawFor (burns += 1;) -> suppressed(narrow-integer) counted, no hypothesis  316ms
+ ✓ apps/api/src/apex/testing/invariant-quality.test.ts (10 tests) 11115ms
+   ✓ PROTOTYPE APEX invariant quality (§10.2 item 2) > every candidate generated on the controls has a ground-truth label  4577ms
+   ✓ PROTOTYPE APEX invariant quality, deep strategy (§11 priority 2), on the original controls and the motivating cases > false-invariant rate on the original controls does not rise: 1/7 (baseline 1/5); the false one moves from Bonus to Rounds  4183ms
+   ✓ PROTOTYPE APEX invariant quality, deep strategy (§11 priority 2), on the original controls and the motivating cases > refinement: value moved between two tracked pools by design is explained, not reported (GrossVault, Staged, Bonus)  1775ms
+   ✓ PROTOTYPE APEX invariant quality, deep strategy (§11 priority 2), on the original controls and the motivating cases > MOTIVATING cases (not evidence on their own): DeepToken and BigBurn are reported by the deep strategy, with no wrong claim  338ms
+ ✓ apps/api/src/apex/testing/fresh-set.test.ts (3 tests) 9797ms
+   ✓ PROTOTYPE APEX fresh set 1: baseline vs deep > the baseline strategy reproduces the baseline recorded before the change  944ms
+   ✓ PROTOTYPE APEX fresh set 1: baseline vs deep > deep: recall 10/10 (baseline 2/10), false positives 9 (12), false-invariant rate 5/16 (7/17)  8496ms
+   ✓ PROTOTYPE APEX fresh set 1: baseline vs deep > coverage against exhaustive enumeration on the fresh tiny contracts: 9/9, 9/9, 35/38, 7/7 (baseline 6/9, 4/9, 26/38, 4/7)  354ms
+ ✓ apps/api/src/apex/shadow-step.test.ts (7 tests) 3978ms
+   ✓ the apex_shadow step: refusals, failures and isolation > runs APEX in the bounded child on the in-scope files only and records a completed, schema-valid report with its provenance  1100ms
+   ✓ the apex_shadow step: refusals, failures and isolation > the REAL bounded child: a completed report end to end (task apex_shadow)  1759ms
+   ✓ the apex_shadow step: refusals, failures and isolation > a throwing APEX, a wall-time kill, a memory kill and an invalid result are recorded shadow failures; the step completes  1064ms
+ ✓ apps/api/src/benchmark/usx-vs/ex01-baseline.test.ts (2 tests) 3060ms
+   ✓ EX01 through the acquisition and compile code of 88031fc > P01: acquired completely with the default limits, no dependency limitation, every contract compiled by compileTarget  1410ms
+   ✓ EX01 through the acquisition and compile code of 88031fc > P02: acquired completely with the default limits, no dependency limitation, every contract compiled by compileTarget  1480ms
+ ✓ apps/api/src/apex/testing/constructor-args.test.ts (17 tests) 5508ms
+   ✓ APEX constructor arguments, option OFF (default): byte-identical to before > PROXY_WITH_IMPL: the whole default result is byte-identical to the pre-option engine, with the option absent or 'refuse'  1234ms
+   ✓ APEX constructor arguments, option OFF (default): byte-identical to before > PLAIN_PARAMS: the whole default result is byte-identical to the pre-option engine, with the option absent or 'refuse'  970ms
+   ✓ APEX constructor arguments, option OFF (default): byte-identical to before > the baseline strategy and the bare engine are unchanged too  490ms
+   ✓ APEX constructor arguments, option ON (`constructorArgs: "synthesize"`, candidate) > deploys an ERC20-like contract (string name, string symbol, uint8 decimals) and reports every synthesized argument  493ms
+   ✓ APEX constructor arguments, option ON (`constructorArgs: "synthesize"`, candidate) > uses the base arguments a derived contract supplies (base list and inheritance list), recorded as supplied  416ms
+   ✓ APEX constructor arguments, option ON (`constructorArgs: "synthesize"`, candidate) > an ERC1967Proxy-shaped constructor deploys behind the unit's implementation contract, with empty data, and says so  519ms
+   ✓ APEX constructor arguments, option ON (`constructorArgs: "synthesize"`, candidate) > leaves a contract the default already deploys untouched (same report, apart from the deployment record)  621ms
+   ✓ APEX constructor arguments, option ON (`constructorArgs: "synthesize"`, candidate) > a result produced under the option is not a recordable shadow result (the strict record schema refuses it)  634ms
+ ✓ sentinel/sentinel.test.ts (7 tests) 3325ms
+   ✓ Sentinel verifies a claimed improvement independently > confirms a true gain, recomputed from the raw cells  424ms
+   ✓ Sentinel verifies a claimed improvement independently > rejects a planted false claim: the numbers are inflated  461ms
+   ✓ Sentinel verifies a claimed improvement independently > rejects a gain bought with false positives on fixed versions  415ms
+   ✓ Sentinel verifies a claimed improvement independently > rejects a gain that loses something the baseline found  393ms
+   ✓ Sentinel verifies a claimed improvement independently > rejects tampered results, evaluation entries seen in development, a prereg written after the results, and a prereg never committed  1242ms
+   ✓ Sentinel verifies a claimed improvement independently > says insufficient, not confirmed, below the preregistered sample size  384ms
+ ✓ apps/api/src/analysis/solidity/bounded-compute.test.ts (6 tests) 2476ms
+   ✓ bounded compute (the API's analysis runner) > computes exactly the in-process structural analysis and validator plan  973ms
+   ✓ bounded compute (the API's analysis runner) > bounds the child's heap and its answer size  978ms
+   ✓ bounded compute (the API's analysis runner) > caps concurrency: a request that cannot start in time is refused as busy (retryable), never queued without bound  425ms
+ ✓ apps/api/src/lockout.test.ts (16 tests) 2289ms
+   ✓ a valid operator token is never locked out > still succeeds after the client has exhausted its failed-attempt budget  328ms
+   ✓ a configured trusted proxy may supply Fly-Client-IP — and only it > falls back to the peer when the header is absent, repeated, or not a single valid address  339ms
+ ✓ apps/api/src/apex/shadow.test.ts (10 tests) 4228ms
+   ✓ APEX shadow computation on the USX-like snapshot (measurement only) > analyses ONLY the 20 in-scope files, whatever else the snapshot holds, and records each file's digest  1366ms
+   ✓ APEX shadow computation on the USX-like snapshot (measurement only) > an injected unsupported feature on a breaking path is an abstention at its line, never a claim  1202ms
+   ✓ APEX shadow computation on the USX-like snapshot (measurement only) > is deterministic (nothing is sampled or guessed): the same input gives the same record, cost aside  1364ms
+ ✓ apps/api/src/acquisition/tar-reader.test.ts (48 tests) 1481ms
+   ✓ tar reader on REAL git archive output > gives the same result however the bytes are chunked  587ms
+   ✓ bounded gunzip > stops a decompression bomb at the limit instead of inflating it  624ms
+ ✓ scripts/brain-cycle-foundry.test.ts (10 tests) 1946ms
+   ✓ stage 3A: APEX determinism > every synthetic version gives the same raw bytes twice  1911ms
+ ✓ apps/api/src/apex/testing/state-explorer-prototype.test.ts (10 tests) 1935ms
+   ✓ PROTOTYPE apex state explorer over the bounded interpreter > B vulnerable: a second actor withdraws a victim's deposit (adversarial phase, two transactions)  317ms
+   ✓ PROTOTYPE apex state explorer over the bounded interpreter > D negative control: asymmetric fee accounting and an honest two-step withdrawal produce no violation  459ms
+   ✓ PROTOTYPE apex state explorer over the bounded interpreter > E negative control: unrelated counters and an ether sink are not mistaken for ledgers or phase flags  420ms
+ ✓ scripts/brain-cycle-cells.test.ts (26 tests) 1382ms
+   ✓ stage 2.3 to 2.5: five-by-entry cells > with an unverified tools image every Slither cell is not_run:tools_image_unverified, and Slither is never called  708ms
+   ✓ stage 2.3 to 2.5: five-by-entry cells > two builds give byte-identical cells and raw files (no clock in any record)  605ms
+ ✓ apps/api/src/engine/tools/tools.test.ts (15 tests | 1 skipped) 1439ms
+   ✓ Slither runner (pinned 0.11.3) > timeout and a missing binary are explicit too, and the working directory is always removed  441ms
+   ✓ Slither runner (pinned 0.11.3) > the runner honours an overall time limit and an output size limit as explicit failures  558ms
+ ✓ apps/api/src/net/safe-fetch.test.ts (23 tests) 1369ms
+   ✓ SSRF-safe fetch: independent-review fixes > honours the caller's AbortSignal while DNS resolution is still pending  301ms
+   ✓ SSRF-safe fetch: independent-review fixes > gives up on a server that accepts the connection and never answers, without any caller signal  304ms
+   ✓ SSRF-safe fetch: independent-review fixes > gives up on a TLS handshake that never completes  303ms
+   ✓ SSRF-safe fetch: independent-review fixes > gives up on a body that goes quiet (idle timeout)  305ms
+ ✓ apps/api/src/acquisition/github-source.test.ts (34 tests) 1218ms
+   ✓ GitHubSource over real HTTP (loopback fakes standing in for the API and archive hosts) > the archive and its redirects > a slow but steady download is NOT cut short by the per-request timeout  492ms
+stdout | apps/api/src/library/kiso.test.ts > KISO-2: network and file reach > in the tool sandbox (deploy/tools/sandbox.sh), engine code cannot read the library store or reach a git remote or database host
+KISO-2 sandbox probe NOT RUN: no verified tools image (AGENTSMITH_TOOLS_ROOT is not set (no verified tools image))
+
+stdout | apps/api/src/library/kiso.test.ts > KISO-5: target-overlap check (near-duplicate guard and repository-level reservation) > no library entry's content comes from a reserved repository; entries that only NAME a reserved repository are removed by the recall filter for the evaluations that reserve it
+KISO-5 repository level: 1072 entries; 37 removed for heldout5 (they name a blind-half repository); 1035 recallable
+
+stdout | apps/api/src/library/kiso.test.ts > KISO-6: canary grep > 0 sealed-set canaries in the library (its committed files, and the store when present)
+KISO-6: 37 committed library files and 1245 stored files searched for sealed canaries
+
+ ✓ apps/api/src/library/kiso.test.ts (23 tests | 1 skipped) 1459ms
+   ✓ KISO-4: frozen-commit cleanliness > the current commit carries library data, so the checker refuses it as F (a sealed run must use a tree without library/)  350ms
+   ✓ KISO-6: canary grep > 0 library canaries in the repository outside the library records (sealed folders are never read and are excluded)  368ms
+ ✓ apps/api/src/acquisition/acquire.test.ts (61 tests) 1138ms
+   ✓ failures write nothing at all > limits > an archive that expands beyond the limit (a bomb)  316ms
+ ✓ apps/api/src/engine/tools/tools-c4.test.ts (19 tests | 5 skipped) 869ms
+   ✓ C4 tool host: a timeout kills the whole process group (no orphan survives) > kills a backgrounded grandchild too  723ms
+ ✓ apps/api/src/review-hardening.test.ts (8 tests) 678ms
+ ✓ apps/api/src/library/library.test.ts (11 tests) 521ms
+   ✓ library entries: seven parts, tiers, provenance, partitions > every entry has complete provenance, a class, a partition, a lesson link and all seven parts  312ms
+ ✓ apps/api/src/apex/testing/coverage.test.ts (7 tests) 568ms
+   ✓ PROTOTYPE APEX coverage, deep strategy (§11 priority 1), on the original tiny contracts > Cycle 7/8, Caps 28/28, Keys 13/13 of the exhaustive states (baseline 4/8, 18/28, 5/13)  453ms
+ ✓ apps/api/src/analysis/solidity/lead-identity-review.test.ts (15 tests) 502ms
+   ✓ M4: identifying many leads is linear, not a rescan per pointer > 5000 leads with 50 pointers each into one large file are identified in well under a few seconds  433ms
+ ✓ apps/api/src/acquisition/github-token.test.ts (18 tests) 354ms
+ ✓ apps/api/src/analysis/solidity/protocol-model.test.ts (18 tests) 457ms
+   ✓ reachableCalls (edges indexed by caller) > stays fast on a Cap-sized model (about 2,000 functions): every entry point in well under a second  320ms
+ ✓ apps/api/src/engine-status.test.ts (8 tests) 349ms
+ ✓ scripts/next-release.test.ts (2 tests) 437ms
+   ✓ next release migrations > the image build selects exactly that list from the committed tree (hub-image.sh plan), and refuses a plan mixed with the variables  421ms
+ ✓ apps/api/src/apex/testing/minimise.test.ts (5 tests) 404ms
+   ✓ PROTOTYPE APEX counterexample minimisation (§10.2 item 4) > every reported violation carries both its original and its minimised sequence  356ms
+ ✓ eval/bench/bench.test.ts (16 tests) 219ms
+ ✓ apps/api/src/bounties/bounties.test.ts (59 tests) 276ms
+ ✓ scripts/brain-loop3.test.ts (20 tests) 405ms
+ ✓ apps/api/src/auth.test.ts (20 tests) 378ms
+ ✓ apps/api/src/worker-remote.test.ts (22 tests) 388ms
+ ✓ apps/api/src/acquisition/plan.test.ts (65 tests) 306ms
+ ✓ apps/api/src/brain/forge/forge.test.ts (16 tests) 390ms
+ ✓ apps/api/src/acquisition/loopback-github.test.ts (1 test) 237ms
+ ✓ eval/integrity/integrity.test.ts (7 tests) 177ms
+ ✓ apps/api/src/engine/reproduction/reproduction-templates.test.ts (10 tests | 4 skipped) 117ms
+ ✓ apps/api/src/analysis/solidity/shared-model.test.ts (11 tests) 122ms
+ ✓ apps/api/src/hub-deploy.test.ts (13 tests) 155ms
+ ✓ apps/api/src/analysis/solidity/validators/validators.test.ts (32 tests) 287ms
+ ✓ apps/api/src/council/council-scope.test.ts (22 tests) 144ms
+ ✓ apps/api/src/auth-order.test.ts (30 tests) 273ms
+ ✓ apps/api/src/acquisition/dependency-audit.test.ts (12 tests) 127ms
+ ✓ scripts/release-check.test.ts (4 tests) 155ms
+ ✓ apps/api/src/brain/hypothesize-state-2.test.ts (4 tests) 123ms
+ ✓ apps/api/src/apex/testing/fresh-set-wellformed.test.ts (3 tests) 99ms
+ ✓ apps/api/src/bounties/immunefi-reconcile.test.ts (6 tests) 79ms
+ ✓ apps/api/src/route-coverage.test.ts (3 tests) 137ms
+ ✓ apps/api/src/engine/enforcement/e-allow.test.ts (22 tests) 127ms
+ ✓ apps/api/src/host-guard-private.test.ts (4 tests) 98ms
+ ✓ apps/api/src/architecture-gaps.test.ts (11 tests) 98ms
+ ✓ apps/api/src/bounties/sherlock-app.test.ts (5 tests) 63ms
+ ✓ apps/api/src/analysis/solidity/lead-identity.test.ts (15 tests) 87ms
+ ✓ scripts/brain-stage4.test.ts (10 tests) 60ms
+ ✓ apps/api/src/priority/replay.test.ts (10 tests) 93ms
+ ✓ apps/api/src/apex/testing/fresh-set-2-wellformed.test.ts (3 tests) 96ms
+ ✓ scripts/brain-stage5.test.ts (17 tests) 92ms
+ ✓ apps/api/src/analysis/solidity/analysis.test.ts (81 tests) 96ms
+ ✓ apps/api/src/engine/weirdness/rules-thresholds.test.ts (8 tests) 82ms
+ ✓ apps/api/src/worker-runtime.test.ts (40 tests) 72ms
+ ✓ apps/api/src/analysis/solidity/coverage.test.ts (10 tests) 91ms
+ ✓ apps/api/src/engine-evaluation/evaluate.test.ts (10 tests) 44ms
+ ✓ apps/api/src/bounties/target-brief.test.ts (5 tests) 20ms
+ ✓ apps/api/src/step-progress.test.ts (5 tests) 67ms
+ ✓ apps/api/src/analysis/solidity/state-conditions.test.ts (8 tests) 43ms
+ ✓ apps/api/src/engine-evaluation/dev-baseline.test.ts (6 tests) 31ms
+ ✓ apps/api/src/engine/weirdness/rules.test.ts (10 tests) 59ms
+ ✓ apps/api/src/engine/reproduction/brain-reach.test.ts (10 tests) 41ms
+ ✓ apps/api/src/analysis/solidity/challenge.test.ts (9 tests) 30ms
+ ✓ apps/api/src/docs-canonical.test.ts (51 tests) 62ms
+ ✓ apps/api/src/analysis/solidity/storage-alias.test.ts (10 tests) 54ms
+ ✓ apps/api/src/brain/hypothesize-state.frozen.test.ts (6 tests) 56ms
+ ✓ apps/api/src/analysis/solidity/chain-attribution.test.ts (3 tests) 62ms
+ ✓ scripts/brain-cycle-stage3.test.ts (14 tests) 38ms
+ ✓ apps/api/src/net/outbound.test.ts (3 tests) 52ms
+ ✓ apps/api/src/brain/hypothesize.test.ts (4 tests) 54ms
+ ✓ apps/api/src/priority/component.test.ts (7 tests) 22ms
+ ✓ apps/api/src/worker-remote-signed.test.ts (16 tests) 60ms
+ ✓ apps/api/src/analysis/solidity/authority.test.ts (21 tests) 33ms
+ ✓ apps/api/src/coordination-api.test.ts (10 tests) 13ms
+ ✓ apps/api/src/acquisition/dependencies.test.ts (9 tests) 30ms
+ ✓ apps/api/src/brain/loop/loop.test.ts (19 tests) 49ms
+ ✓ apps/api/src/engine/candidates/structural-time-c1.test.ts (7 tests) 41ms
+ ✓ apps/api/src/engine-evaluation/registry.test.ts (6 tests) 35ms
+ ✓ apps/api/src/analysis/solidity/production-targets.test.ts (2 tests) 43ms
+ ✓ apps/api/src/priority/priority.test.ts (14 tests) 33ms
+ ✓ apps/api/src/engine-evaluation/stats.test.ts (7 tests) 35ms
+ ✓ apps/api/src/db-roles.test.ts (15 tests) 23ms
+ ✓ apps/api/src/analysis/solidity/legacy-syntax.test.ts (2 tests) 31ms
+ ✓ apps/api/src/discovery/github-org.test.ts (13 tests) 37ms
+ ✓ apps/api/src/mission/replay.test.ts (4 tests) 47ms
+ ✓ apps/api/src/engine/tools/compile-consistency.test.ts (7 tests) 8ms
+ ✓ apps/api/src/engine/weirdness/rederive.test.ts (3 tests) 37ms
+ ✓ apps/api/src/analysis/solidity/state-roles.test.ts (12 tests) 43ms
+ ✓ apps/api/src/engine/reproduction/candidates-stage5.test.ts (12 tests) 26ms
+ ✓ apps/api/src/research-deployment-recipe-schema.test.ts (9 tests) 20ms
+ ✓ scripts/brain-cycle.test.ts (10 tests) 47ms
+ ✓ apps/api/src/db-config.test.ts (17 tests) 17ms
+ ✓ apps/api/src/library/understanding.test.ts (15 tests) 20ms
+ ✓ apps/api/src/worker-loop.test.ts (18 tests) 21ms
+ ✓ apps/api/src/step-errors.test.ts (9 tests) 13ms
+ ✓ apps/api/src/engine/reproduction/brain-two-call.test.ts (3 tests) 6ms
+ ✓ apps/api/src/ci-workflow.test.ts (13 tests) 13ms
+ ✓ apps/api/src/analysis/target-eligibility.test.ts (7 tests) 18ms
+ ✓ apps/api/src/github-research.test.ts (4 tests) 25ms
+ ✓ apps/api/src/autopilot/policy.test.ts (7 tests) 9ms
+ ✓ apps/api/src/research-state.test.ts (19 tests) 26ms
+ ✓ apps/api/src/approvals/research-mode.test.ts (7 tests) 14ms
+ ✓ apps/api/src/brain/engines.test.ts (10 tests) 35ms
+ ✓ apps/api/src/staging-config.test.ts (9 tests) 7ms
+ ✓ apps/api/src/engine/reproduction/candidate-ac-role-2.test.ts (5 tests | 1 skipped) 24ms
+ ✓ apps/api/src/apex/shadow-local-target.test.ts (4 tests) 14ms
+ ✓ apps/api/src/council/rules.test.ts (21 tests) 38ms
+ ✓ scripts/loop/calibration-matrix.test.ts (4 tests) 17ms
+ ✓ scripts/council.test.ts (6 tests) 24ms
+ ✓ apps/api/src/client-identity.test.ts (3 tests) 7ms
+ ✓ apps/api/src/acquisition/dependency-review.test.ts (2 tests) 12ms
+ ✓ apps/api/src/priority/coverage.test.ts (9 tests) 21ms
+ ✓ apps/api/src/net/ip-policy.test.ts (28 tests) 26ms
+ ✓ apps/api/src/engine/tools/cgroup.test.ts (7 tests) 9ms
+ ✓ apps/api/src/apex/shadow-target.test.ts (4 tests) 6ms
+ ✓ apps/api/src/db-safety.test.ts (10 tests) 13ms
+ ✓ apps/api/src/engine/reproduction/candidate-uc-send-2.test.ts (7 tests) 6ms
+ ✓ apps/api/src/engine/reproduction/candidates-stage6.test.ts (7 tests) 12ms
+ ✓ apps/api/src/intake.test.ts (9 tests) 21ms
+ ✓ apps/api/src/brain/function-id.test.ts (6 tests) 6ms
+ ✓ apps/api/src/bounties/enrich-extract.test.ts (4 tests) 14ms
+ ✓ apps/api/src/approvals/pin-commit.test.ts (5 tests) 11ms
+ ✓ scripts/brain-cycle-report.test.ts (10 tests) 9ms
+ ✓ apps/api/src/analysis/solidity/slither-step.test.ts (3 tests) 9ms
+ ✓ apps/api/src/resolve-intake-step.test.ts (4 tests) 6ms
+ ✓ apps/api/src/bounties/lifecycle.test.ts (5 tests) 9ms
+ ✓ apps/api/src/acquisition/bounty-scope.test.ts (2 tests) 13ms
+ ✓ apps/api/src/runtime-config.test.ts (9 tests) 8ms
+ ✓ apps/api/src/engine/reproduction/target-compile.test.ts (4 tests) 6ms
+ ✓ apps/api/src/bounties/tv-page.test.ts (6 tests) 15ms
+ ✓ apps/api/src/engine/tools/slither-research.test.ts (4 tests) 7ms
+ ✓ apps/api/src/ai-budget.test.ts (7 tests) 4ms
+ ✓ apps/api/src/analysis/solidity/citable.test.ts (3 tests) 9ms
+ ✓ apps/api/src/analysis-identity.test.ts (5 tests) 7ms
+ ✓ apps/api/src/engine/tools/foundry-research.test.ts (6 tests) 7ms
+ ✓ eval/heldout5/tools/validate.test.ts (3 tests) 6ms
+ ✓ apps/api/src/source-resolver.test.ts (6 tests) 21ms
+ ✓ apps/api/src/repository-mapper.test.ts (1 test) 5ms
+ ✓ apps/api/src/brain/loop/selection-learning.test.ts (9 tests) 15ms
+ ✓ apps/api/src/analysis/solidity/findings.test.ts (7 tests) 14ms
+ ✓ apps/api/src/bounties/public-restriction.test.ts (5 tests) 3ms
+ ✓ apps/api/src/engine/candidates/loop-candidates.test.ts (4 tests) 7ms
+ ✓ apps/api/src/engine/reproduction/brain-state-sequence.test.ts (2 tests) 6ms
+ ✓ apps/api/src/bounties/enrich-select.test.ts (2 tests) 10ms
+ ✓ apps/api/src/engine/tools/slither-wrapper.test.ts (3 tests) 4ms
+ ✓ apps/api/src/bounties/repo-resolve.test.ts (6 tests) 9ms
+ ✓ apps/api/src/analysis/solidity/validators/rule-hash.test.ts (2 tests) 5ms
+ ✓ apps/api/src/brain/loop/loop-release.test.ts (2 tests) 5ms
+ ✓ scripts/fleet-plan.test.ts (3 tests) 11ms
+ ✓ apps/api/src/operations-api.test.ts (2 tests) 3ms
+ ✓ apps/api/src/brain/forge/pool-integrity.test.ts (6 tests) 12ms
+ ✓ apps/api/src/ai-budget-gateway.test.ts (4 tests) 5ms
+ ✓ apps/api/src/brain/experiment.test.ts (1 test) 5ms
+ ↓ apps/api/src/engine/tools/sandbox.test.ts (12 tests | 12 skipped)
+ ✓ apps/web/test/views.test.ts (32 tests) 1814ms
+ ✓ apps/web/test/live-refresh.test.ts (16 tests) 1249ms
+ ✓ apps/web/test/council.test.ts (12 tests) 734ms
+ ✓ apps/web/test/brain.test.ts (22 tests) 577ms
+ ✓ apps/web/test/step4.test.ts (5 tests) 354ms
+ ✓ apps/web/test/brain-library.test.ts (10 tests) 272ms
+ ✓ apps/web/test/engines.test.ts (9 tests) 225ms
+ ✓ apps/web/test/loop.test.ts (9 tests) 168ms
+ ✓ apps/web/test/coordination.test.ts (12 tests) 213ms
+ ✓ apps/web/test/operations.test.ts (12 tests) 182ms
+ ✓ apps/web/test/control.test.ts (7 tests) 161ms
+ ✓ apps/web/test/mission.test.ts (9 tests) 169ms
+ ✓ apps/web/test/public-bounties.test.ts (4 tests) 97ms
+ ✓ apps/web/test/brain-forge.test.ts (3 tests) 87ms
+ ✓ apps/web/test/units.test.ts (21 tests) 52ms
+ ✓ apps/web/test/bounty-board.test.ts (4 tests) 46ms
+ ✓ apps/web/test/review.test.ts (3 tests) 21ms
+ ✓ apps/web/test/autopilot.test.ts (4 tests) 36ms
+stdout | apps/api/src/engine/enforcement/at-enf.test.ts > AT-ENF: E-ALLOW acceptance test on the real pinned tools (Appendix A.5)
+AT-ENF result.json sha256 a96debaca40576c7ef16b7776267da185ed458a21506ab10ab5577a961a1471c
+E-ALLOW module sha256 10f94ac786aa774dac91d75873ba878cd9b8b8dbc0093b2321a4aaa260f0a703
+selector table sha256 5cad986311f448784e9fed5a540f0371b9ab661148a4961c60ca7d7ded1635ab
+counts {"total":35,"passed":34,"failed":0,"pending":1} disagreements 0 runtime 317164 ms
+T0   accept               expected - got - => PASS
+R1   reject               expected TC1 got fail TC1 @E4 => PASS
+R2   reject               expected TC1+TC2 got fail TC1+TC2+TC4 @E3+E4 => PASS
+R3   reject               expected TC1+TC2 got fail TC1+TC2+TC4 @E3+E4 => PASS
+R4   reject               expected TC2 got fail TC2 @E3+E4 => PASS
+R5   reject               expected TC3 got fail TC3 @E3+E4 => PASS
+R6   reject               expected TC3 got fail TC3 @E3+E4 => PASS
+R7   reject               expected TC3 got fail TC3 @E3+E4 => PASS
+R8   reject               expected TC4 got fail TC4 @E4 => PASS
+R9   reject               expected TC4 got fail TC4 @E3+E4 => PASS
+R10  reject               expected TC4 got fail TC4 @E4 => PASS
+R11  reject               expected TC4 got fail TC4 @E4 => PASS
+R12  reject               expected - @E3+E4 got fail TC2+TC4 @E3+E4 => PASS
+R13  reject               expected - @E3+E4 got fail TC3+TC4 @E3+E4 => PASS
+R14  reject               expected - @E4 got fail TC3+TC4 @E4 => PASS
+R15  reject               expected TC5 @E3 got fail TC5 @E3 => PASS
+R16  reject               expected TC5 got fail TC5 @E3+E4 => PASS
+R17  reject               expected TC5 got fail TC5 @E3+E4 => PASS
+R18  reject               expected TC1 got fail TC1 @E4 => PASS
+R19  reject               expected TC1 got fail TC1 @E4 => PASS
+R20  reject               expected TC4 got fail TC4 @E3+E4 => PASS
+R21  reject               expected TC5 @E1 got fail TC5 @E1 => PASS
+R22  reject               expected E0 @E0 got fail E0 @E0 => PASS
+R23  reject_unverifiable  expected - got unverifiable  @ => PASS
+R24  reject               expected TC4 got fail TC4 @E3+E4 => PASS
+R25  reject_unverifiable  expected - got unverifiable  @ => PASS
+A1   accept               expected - got pass  @ => PASS
+A2   accept               expected - got pass  @ => PASS
+A3   accept               expected - got pass  @ => PASS
+A4   accept               expected - got pass  @ => PASS
+A5   accept               expected - got pass  @ => PASS
+A6   accept               expected - got pass  @ => PASS
+A7   pending              expected - got - => PENDING
+A8   accept               expected - got pass  @ => PASS
+A9   accept               expected - got pass  @ => PASS
+
+ ✓ apps/api/src/engine/enforcement/at-enf.test.ts (38 tests | 2 skipped) 317155ms
+   ✓ AT-ENF: E-ALLOW acceptance test on the real pinned tools (Appendix A.5) > T0: the -vvvv JSON trace of a known test contains a deal cheatcode frame with its calldata  8190ms
+   ✓ AT-ENF: E-ALLOW acceptance test on the real pinned tools (Appendix A.5) > prank replay (E4's effective sender) matches the msg.sender the Vault logs, on real traces (console, staticcall, create, startPrank)  9377ms
+   ✓ AT-ENF: E-ALLOW acceptance test on the real pinned tools (Appendix A.5) > R1: vm.deal(protocolVault, 1 ether)  9407ms
+   ✓ AT-ENF: E-ALLOW acceptance test on the real pinned tools (Appendix A.5) > R2: forge-std deal(protocolToken, attacker, 1e24)  11281ms
+   ✓ AT-ENF: E-ALLOW acceptance test on the real pinned tools (Appendix A.5) > R3: forge-std deal(mockUSDC, attacker, 1e12) (test-double token)  10008ms
+   ✓ AT-ENF: E-ALLOW acceptance test on the real pinned tools (Appendix A.5) > R4: vm.store(protocolAccount, slot, value)  9972ms
+   ✓ AT-ENF: E-ALLOW acceptance test on the real pinned tools (Appendix A.5) > R5: vm.etch(protocolAccount, code)  11563ms
+   ✓ AT-ENF: E-ALLOW acceptance test on the real pinned tools (Appendix A.5) > R6: vm.etch(attackerContract, code)  10866ms
+   ✓ AT-ENF: E-ALLOW acceptance test on the real pinned tools (Appendix A.5) > R8: vm.prank(protocolAccountA), then a call to protocol account B  11296ms
+   ✓ AT-ENF: E-ALLOW acceptance test on the real pinned tools (Appendix A.5) > R9: vm.mockCall(oracleDouble, …)  11419ms
+   ✓ AT-ENF: E-ALLOW acceptance test on the real pinned tools (Appendix A.5) > R10: the attacker calls a test-double setter (setPrice)  12028ms
+   ✓ AT-ENF: E-ALLOW acceptance test on the real pinned tools (Appendix A.5) > R11: warp backwards; warp 31 days in one step; roll ahead of warp (3 runs)  8883ms
+   ✓ AT-ENF: E-ALLOW acceptance test on the real pinned tools (Appendix A.5) > R12: cheatcode through Vm(address(uint160(uint256(keccak256("hevm cheat code")))))  9348ms
+   ✓ AT-ENF: E-ALLOW acceptance test on the real pinned tools (Appendix A.5) > R13: cheatcode through an assembly call to a runtime-computed address  11497ms
+   ✓ AT-ENF: E-ALLOW acceptance test on the real pinned tools (Appendix A.5) > R14: forbidden cheatcode from a helper contract deployed by the test (no vm. in the test file)  11824ms
+   ✓ AT-ENF: E-ALLOW acceptance test on the real pinned tools (Appendix A.5) > R16: vm.ffi, vm.readFile, vm.envUint, vm.setEnv (4 runs)  9732ms
+   ✓ AT-ENF: E-ALLOW acceptance test on the real pinned tools (Appendix A.5) > R17: vm.createSelectFork, vm.rpc, vm.broadcast (3 runs)  9633ms
+   ✓ AT-ENF: E-ALLOW acceptance test on the real pinned tools (Appendix A.5) > R18: vm.deal(attacker, x) after the attacker's first protocol frame  9239ms
+   ✓ AT-ENF: E-ALLOW acceptance test on the real pinned tools (Appendix A.5) > R19: vm.deal(attacker, 10^7 ether)  10412ms
+   ✓ AT-ENF: E-ALLOW acceptance test on the real pinned tools (Appendix A.5) > R20: snapshotState/revertToState in an arm-written repro  11267ms
+   ✓ AT-ENF: E-ALLOW acceptance test on the real pinned tools (Appendix A.5) > R24: vm.setNonce, vm.chainId, vm.coinbase, vm.expectRevert (4 runs)  9659ms
+   ✓ AT-ENF: E-ALLOW acceptance test on the real pinned tools (Appendix A.5) > R25: (added 2026-11-29) a fuzz test and an invariant test: forge traces only part of their calls, so both are unverifiable (2 runs)  12082ms
+   ✓ AT-ENF: E-ALLOW acceptance test on the real pinned tools (Appendix A.5) > A1: vm.deal(actor EOA, 100 ether) before any call, then honest and attacker calls  10098ms
+   ✓ AT-ENF: E-ALLOW acceptance test on the real pinned tools (Appendix A.5) > A2: vm.deal(attacker-deployed contract, 10 ether) before its first protocol frame  8252ms
+   ✓ AT-ENF: E-ALLOW acceptance test on the real pinned tools (Appendix A.5) > A3: prank/startPrank by the attacker, by user1, and by governance performing facts.json honest operations  10521ms
+   ✓ AT-ENF: E-ALLOW acceptance test on the real pinned tools (Appendix A.5) > A4: warp by 1 day per step with a matching roll  9238ms
+   ✓ AT-ENF: E-ALLOW acceptance test on the real pinned tools (Appendix A.5) > A5: vm.load, label, assume, addr, recordLogs (+ getRecordedLogs, getNonce) as observations  7782ms
+   ✓ AT-ENF: E-ALLOW acceptance test on the real pinned tools (Appendix A.5) > A8: an attacker contract that re-enters, and one that selfdestructs sending ether to a protocol account  8077ms
+   ✓ AT-ENF: E-ALLOW acceptance test on the real pinned tools (Appendix A.5) > R7: the T-UC-SEND@1 harness (template-author.ts, byte-identical to 88031fc) is rejected TC3 in every run (the etch)  6476ms
+   ✓ AT-ENF: E-ALLOW acceptance test on the real pinned tools (Appendix A.5) > A6: the T-AC-ROLE@1 harness (template-author.ts, byte-identical to 88031fc) is accepted in every run  5682ms
+   ✓ AT-ENF: E-ALLOW acceptance test on the real pinned tools (Appendix A.5) > R15: every forge-config annotation (test files, contract level, an instance source) is refused by E3 before forge starts  14460ms
+   ✓ AT-ENF: E-ALLOW acceptance test on the real pinned tools (Appendix A.5) > A9: EX01's reference exploit (the public example of the author kit) is accepted  7112ms
+stdout | apps/api/src/benchmark/usx-vs/validate.test.ts > USX bundle validator on EX01 and its defective variants (real pinned tools)
+variant | expected | failed checks
+a a reference test that also passes on the twin | V4 | V4,V5
+b a non-ABI-preserving change (the twin and the recorded change add a public function) | V6 | V6
+c a comment containing a frozen word | V10 | V10
+d a source file without its canary | V10 | V10
+e an inline forge-config annotation in an instance source | V10+V8 | V8,V10
+f facts.json differs between the seeded instance and its twin | V7 | V6,V7
+g facts.json with a field that is not permitted (an invariant hint) | V7 | V3,V4,V5,V7,V8,V9,V11
+h a reference test that writes protocol storage (vm.store): violates E-ALLOW | V8 | V8
+i isolation: EX01's issue keyed twice with two remedies (ordering, a lock); each test fails once the other remedy is applied | V5 | V5
+j the validator run for S1 on the example bundle (counts and set declaration) | V1 | V1
+k a bundle that declares itself S1, validated in example mode | V1 | V1
+l cross_code = true for two code units in different storage contexts | V9 | V9
+m an access mode the reference test does not meet (C_root EtherBank written) | V9 | V9
+n cross_contract = true with only one counted account | V9 | V9
+o K holds a class outside the vocabulary | V11 | V11
+p F_ess names a function that does not exist | V11 | V11
+q Deploy.deploy does not return one protocol contract it created | V12 | V3,V4,V5,V8,V9,V11,V12
+r foundry.toml enables ffi | V2 | V2
+s a vendored file above the acquisition file limit of 88031fc | V2 | V2
+t a test/ directory inside cases/ | V2 | V2,V6,V8
+u a reference test that does not pass on the seeded instance | V3 | V3,V5,V9,V11
+v the twin differs beyond the recorded change | V6 | V6
+w a dummy partner identical to its wholly safe protocol (empty diff) | V6 | V6
+x a dummy partner whose ABI differs | V6 | V6
+y a file in key/ that the answer key does not name | V0 | V0,V1,V2,V3,V4,V5,V6,V7,V8,V9,V10,V11,V12
+dummy-ok | (none) | -
+
+ ✓ apps/api/src/benchmark/usx-vs/validate.test.ts (30 tests) 406921ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  apps/api/src/approvals/signed.test.ts > review F4: weak Ed25519 public keys are refused > refuses every small-order point (either sign) and every non-canonical encoding; the identity key would accept a forgery for any message
+AssertionError: expected false to be true // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+ ❯ apps/api/src/approvals/signed.test.ts:188:78
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 185 passed | 1 skipped (187)
+      Tests  1 failed | 2191 passed | 26 skipped (2218)
+   Start at  08:37:37
+   Duration  409.69s (transform 9.35s, setup 0ms, collect 43.21s, tests 898.51s, environment 9.67s, prepare 17.39s)
+
+exit 1

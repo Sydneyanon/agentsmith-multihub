@@ -1,0 +1,18 @@
+
+ RUN  v3.2.7 /tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/wt-p0
+
+ ✓ apps/api/src/integration/autopilot-cap.integration.test.ts (5 tests) 7175ms
+   ✓ autopilot cap: counted starts (0051) > concurrent starts cannot exceed the cap: one starts, the other is refused and leaves no run  691ms
+   ✓ autopilot cap: counted starts (0051) > the database itself refuses a start past the cap or with the switch off, even from raw SQL, and two raw inserts racing for one slot  448ms
+   ✓ autopilot cap: counted starts (0051) > the rollback restores the schema before 0051, and the autopilot then refuses to start uncounted runs  380ms
+ ✓ apps/api/src/integration/autopilot-resume.integration.test.ts (3 tests) 7019ms
+   ✓ autopilot: resumes its own unfinished runs (real pipeline, real Postgres) > the next pass finishes it before anything new, without a second approval or counting against the cap again  2071ms
+ ✓ apps/api/src/integration/autopilot.integration.test.ts (6 tests) 8009ms
+   ✓ autopilot: ranked, checked, approved by policy, investigated (real pipeline, real Postgres) > on: the policy passes, approves by policy at the exact commit, and the real pipeline investigates it to the dossier  2111ms
+
+ Test Files  3 passed (3)
+      Tests  14 passed (14)
+   Start at  21:30:53
+   Duration  14.28s (transform 6.03s, setup 0ms, collect 14.73s, tests 22.20s, environment 1ms, prepare 981ms)
+
+exit 0

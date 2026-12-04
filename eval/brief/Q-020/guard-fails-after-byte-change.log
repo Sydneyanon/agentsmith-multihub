@@ -1,0 +1,70 @@
+
+ RUN  v3.2.7 /tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/wt-p0
+
+ ❯ apps/api/src/brain/forge/selection.test.ts (34 tests | 1 failed) 32563ms
+   ✓ the split: poolHalf is the only place it is computed > normalises scheme, host, .git, trailing slashes and case to one key and one half 2ms
+   ✓ the split: poolHalf is the only place it is computed > fixed known-hash vectors (sha256 of the lowercase key) 0ms
+   ✓ the split: poolHalf is the only place it is computed > refuses anything that is not exactly owner/repo 1ms
+   × the split: poolHalf is the only place it is computed > no other file computes a sha256 of a repository name for the split 59ms
+     → expected [ Array(1) ] to deeply equal []
+   ✓ S1 amendment S1-1: administrative records that only name a candidate (owner approval 2026-12-03) > the exempt list is closed and exact; the version names the amendment; exposure.json, used.json and eval/ are not on it 0ms
+   ✓ S1 amendment S1-1: administrative records that only name a candidate (owner approval 2026-12-03) > candidateCodeIn finds a code line of the candidate in a record (whitespace ignored) and ignores pragma, import, comments and short lines 0ms
+   ✓ S1 amendment S1-1: administrative records that only name a candidate (owner approval 2026-12-03) > a hit in a listed record with no candidate code is exempt and recorded with its sha256; S1 passes 0ms
+   ✓ S1 amendment S1-1: administrative records that only name a candidate (owner approval 2026-12-03) > a listed record that carries candidate code is NOT exempt 0ms
+   ✓ S1 amendment S1-1: administrative records that only name a candidate (owner approval 2026-12-03) > a file not on the list is never exempt, even with an admin entry claiming no code 0ms
+   ✓ S1 amendment S1-1: administrative records that only name a candidate (owner approval 2026-12-03) > exposure.json and used.json still fail regardless of the exemption 0ms
+   ✓ S1 amendment S1-1: administrative records that only name a candidate (owner approval 2026-12-03) > the amendment changes nothing about the split: poolHalf is untouched 1ms
+   ✓ S1 not seen > passes when the name appears nowhere (sealed folders and the pool record are not searched) 0ms
+   ✓ S1 not seen > fails on a name in this repository, in exposure.json, or in used.json; the name without the organisation counts too 0ms
+   ✓ S2 not a copy > passes with no shared digest and a non-fork 0ms
+   ✓ S2 not a copy > fails on a byte-identical file 0ms
+   ✓ S2 not a copy > fails on a fork, on an upstream in the reserved half, and on a seen upstream 0ms
+   ✓ scope and S3 real contract code > reads the declared scope from scope.txt or the README scope section, stopping at out of scope 1ms
+   ✓ scope and S3 real contract code > passes with 5 production files and 500 lines; counts code lines only 0ms
+   ✓ scope and S3 real contract code > fails on test-only scope, too few files or too few lines 1ms
+   ✓ S4 dependencies > forge's automatic lib remappings 0ms
+   ✓ S4 dependencies > passes when every import of an in-scope file resolves (relative, declared, automatic, project root) 1ms
+   ✓ S4 dependencies > fails on an import nothing provides 0ms
+   ✓ S5 compiler > passes when every pragma admits a pinned solc 1ms
+   ✓ S5 compiler > fails (lesson L10) when a pragma admits none, or has no pragma 1ms
+   ✓ S6 licence > reads SPDX expressions and LICENSE texts 1ms
+   ✓ S6 licence > passes on allowed SPDX identifiers, or a LICENSE file covering files without one 0ms
+   ✓ S6 licence > fails on UNLICENSED, on no licence at all, and on an unrecognised LICENSE 0ms
+   ✓ S7 engines can analyse it (pass/fail only; no lead is kept) > passes when the structural model builds and the compile check passes 14ms
+   ✓ S7 engines can analyse it (pass/fail only; no lead is kept) > fails on a compile failure, on a parse failure, and when Slither cannot be run 2ms
+   ✓ S7 engines can analyse it (pass/fail only; no lead is kept) > with the verified tools image: real Slither compiles a good file and refuses a broken one (skipped without the image)  32470ms
+   ✓ order and selection > orders by contest end, newest first, then name; selects only when S1 to S7 all pass 1ms
+   ✓ S7 remapping precedence (owner approval 2026-12-03) > keeps every declared remapping, adds an automatic one only for a prefix nobody declared, and strips ./ 0ms
+   ✓ S7 remapping precedence (owner approval 2026-12-03) > a context-limited declaration does not hide the automatic remapping for other files 0ms
+   ✓ S7 remapping precedence (owner approval 2026-12-03) > the selection version records the change 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  apps/api/src/brain/forge/selection.test.ts > the split: poolHalf is the only place it is computed > no other file computes a sha256 of a repository name for the split
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "scripts/brain-cycle/experiments.ts",[39m
+[31m+ ][39m
+
+ ❯ apps/api/src/brain/forge/selection.test.ts:48:23
+     46|       // not repository names; it is pinned by scripts/brain-cycle/pre…
+     47|       .filter((f) => !(f === GRANDFATHERED.path && sha256Hex(readFileS…
+     48|     expect(offenders).toEqual([]);
+       |                       ^
+     49|     // the search does find the one place that computes it, and the us…
+     50|     expect(firstDigit.test(readFileSync(join(ROOT, "apps/api/src/brain…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 33 passed (34)
+   Start at  21:34:24
+   Duration  34.47s (transform 697ms, setup 0ms, collect 1.47s, tests 32.56s, environment 0ms, prepare 127ms)
+
+exit 1
