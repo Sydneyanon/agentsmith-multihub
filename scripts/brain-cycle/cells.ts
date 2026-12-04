@@ -273,7 +273,7 @@ export function checkCells(cells: readonly Cell[], ctx: CheckContext): Provenanc
 /** Marks every cell that failed a check as `failed` (it stays in the records with the check named). */
 export function applyFailures(cells: Cell[], failures: readonly ProvenanceFailure[]): Cell[] {
   const by = new Map<string, string[]>(); for (const f of failures) by.set(f.cell, [...(by.get(f.cell) ?? []), `${f.check}: ${f.detail}`]);
-  return cells.map((c) => (by.has(c.id) && c.state !== "failed" ? { ...c, state: "failed" as const, code: by.get(c.id)!.join("; "), outcome: null, provenance: { ...c.provenance, outcome: "failed:provenance check" } } : c));
+  return cells.map((c) => { if (!by.has(c.id) || c.state === "failed") return c; const code = by.get(c.id)!.join("; "); return { ...c, state: "failed" as const, code, outcome: null, provenance: { ...c.provenance, outcome: outcomeText("failed", code) } }; });
 }
 
 // ------------------------------------------------------------------------------------------------ files

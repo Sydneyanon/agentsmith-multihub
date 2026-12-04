@@ -87,9 +87,15 @@ describe("brain:cycle run report (plain English, deterministic)", () => {
   it("provenance failures are visible: first in the outcome, listed under Engines, counted as failed", () => {
     const failures = [{ cell: "a/vulnerable/slither", check: "output hash", detail: "the stored raw output does not hash to the recorded sha256" }];
     const r = buildRunReport({ ...FACTS, provenance: { cells: cells.length, failures } });
-    expect(r.outcome).toMatch(/^FAILURE: 1 engine result failed its provenance checks/);
-    const md = renderReport(r); expect(md).toContain("**Provenance failures: 1 check failed.**"); expect(md).toContain("- a/vulnerable/slither: output hash: the stored raw output");
+    expect(r.outcome).toMatch(/^FAILURE: 1 engine result failed \(1 on the provenance checks/);
+    const md = renderReport(r); expect(md).toContain("**Provenance failures: 1 engine result failed 1 check.**"); expect(md).toContain("- a/vulnerable/slither: output hash: the stored raw output");
     expect(renderReport(buildRunReport(FACTS))).toContain("Provenance: all 25 engine results passed the checks");
+  });
+  it("a result failed by the study-versus-fresh-run comparison leads the outcome too", () => {
+    const engines = FACTS.engines.map((e) => (e.engine === "slither" ? { ...e, failed: e.failed + 1 } : e));
+    const r = buildRunReport({ ...FACTS, engines, provenance: { cells: cells.length, failures: [] } });
+    expect(r.outcome).toMatch(/^FAILURE: 1 engine result failed \(0 on the provenance checks/);
+    const md = renderReport(r); expect(md).toContain("failed before them"); expect(md).not.toContain("passed the checks (engine");
   });
   it("the report states its limits: practice pairs are not real evidence, no false-alarm rate, not written by an AI", () => {
     const md = renderReport(buildRunReport(FACTS));

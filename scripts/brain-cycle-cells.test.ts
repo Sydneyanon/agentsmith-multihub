@@ -179,6 +179,8 @@ describe("stage 2.6: provenance of every raw result (AM-3)", async () => {
     const f = all.find((x) => x.id === ran.id)!; expect(f.state).toBe("failed"); expect(f.code).toMatch(/config hash/);
     expect(all.length).toBe(cells.length);
     expect(engineCells(all, ENTRIES.length).find((e) => e.engine === "slither")!.failed).toBe(1);
+    expect(f.provenance.outcome).toBe(`failed:${f.code}`);
+    expect(checkCells([f], ctxOf(raw)).filter((x) => x.check === "outcome")).toEqual([]); // a failed cell still passes its own outcome check when read back
   });
 });
 

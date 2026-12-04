@@ -62,8 +62,9 @@ const n = (k: number, one: string, many = `${one}s`): string => `${k} ${k === 1 
 /** The outcome line, by fixed rules: failures first, then what ran, then what is open, then what may not be claimed. Never "No action". */
 export function outcomeOf(f: RunFacts, enginesExecuted: number): string {
   const s: string[] = [];
-  const failed = f.provenance?.failures.length ?? 0;
-  if (failed) s.push(`FAILURE: ${n(failed, "engine result")} failed ${failed === 1 ? "its" : "their"} provenance checks (listed in section 8).`);
+  const failed = f.engines.reduce((a, e) => a + e.failed, 0); // failed cells, whether a check or the study-versus-fresh-run comparison failed them
+  const checked = new Set((f.provenance?.failures ?? []).map((x) => x.cell)).size;
+  if (failed || checked) s.push(`FAILURE: ${n(Math.max(failed, checked), "engine result")} failed (${checked} on the provenance checks, the rest because the study record and the fresh run disagreed or the run broke; see the Engines section).`);
   if (f.nothing_new) s.push("Nothing new since the last run: the same code, the same Library and the same candidate stages. No engine was run.");
   else s.push(`Engines executed this run: ${enginesExecuted} of 5.`);
   s.push("Investigation is not built yet (stage 3): no weakness is under investigation and the Brain has proposed no improvement.");
@@ -152,9 +153,11 @@ export function renderReport(r: RunReport): string {
   L.push("");
   if (r.provenance) {
     const fl = r.provenance.failures;
-    if (!fl.length) L.push(`Provenance: all ${n(r.provenance.cells, "engine result")} passed the checks (engine and tool versions, input hash, configuration hash, outcome, output hash).`, "");
+    const builtFailed = r.engines.reduce((a, e) => a + e.failed, 0) - new Set(fl.map((x) => x.cell)).size;
+    if (!fl.length && builtFailed <= 0) L.push(`Provenance: all ${n(r.provenance.cells, "engine result")} passed the checks (engine and tool versions, input hash, configuration hash, outcome, output hash).`, "");
+    else if (!fl.length) L.push(`Provenance: no result failed the checks, but ${n(builtFailed, "engine result")} failed before them: the study record and the fresh run disagreed, or the run broke (the "failed" column above). Each is kept and counted as failed, never as executed.`, "");
     else {
-      L.push(`**Provenance failures: ${n(fl.length, "check")} failed.** Each failed result is kept and counted as failed, never as executed.`, "");
+      L.push(`**Provenance failures: ${n(new Set(fl.map((x) => x.cell)).size, "engine result")} failed ${n(fl.length, "check")}.**${builtFailed > 0 ? ` A further ${n(builtFailed, "result")} failed before the checks (study and fresh run disagreed, or the run broke).` : ""} Each failed result is kept and counted as failed, never as executed.`, "");
       for (const x of fl.slice(0, 25)) L.push(`- ${x.cell}: ${x.check}: ${x.detail}`);
       if (fl.length > 25) L.push(`- and ${fl.length - 25} more (in the run's JSON)`);
       L.push("");
