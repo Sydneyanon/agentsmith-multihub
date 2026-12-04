@@ -1,5 +1,5 @@
 {
- "schema": "agentsmith-brain-cycle-run/1",
+ "schema": "agentsmith-brain-cycle-run/2",
  "run": 2,
  "date": "2026-12-04",
  "main_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -14,7 +14,9 @@
   "levels_changed": []
  },
  "library": {
-  "entries": 1072,
+  "entries": 5,
+  "with_code": 4,
+  "two_versions": 0,
   "real_pairs": 0,
   "synthetic_pairs": 10,
   "versions_studied": 4
@@ -22,56 +24,114 @@
  "engines": [
   {
    "engine": "structural",
-   "versions": 4,
+   "entries": 5,
+   "executed_entries": 4,
+   "cells": 5,
    "ran": 4,
    "abstained": 0,
-   "not_run": []
+   "failed": 0,
+   "not_applicable": 0,
+   "not_run": [
+    {
+     "reason": "no_source",
+     "count": 1
+    }
+   ],
+   "abstained_codes": []
   },
   {
    "engine": "slither",
-   "versions": 4,
+   "entries": 5,
+   "executed_entries": 3,
+   "cells": 5,
    "ran": 2,
    "abstained": 1,
+   "failed": 0,
+   "not_applicable": 0,
    "not_run": [
     {
-     "reason": "tools image not verified",
+     "reason": "no_source",
+     "count": 1
+    },
+    {
+     "reason": "tools_image_unverified",
+     "count": 1
+    }
+   ],
+   "abstained_codes": [
+    {
+     "code": "compile_failed",
      "count": 1
     }
    ]
   },
   {
    "engine": "weirdness",
-   "versions": 4,
-   "ran": 0,
+   "entries": 5,
+   "executed_entries": 4,
+   "cells": 5,
+   "ran": 4,
    "abstained": 0,
+   "failed": 0,
+   "not_applicable": 0,
    "not_run": [
     {
-     "reason": "not part of the cycle yet (added in stage 2)",
-     "count": 4
+     "reason": "no_source",
+     "count": 1
     }
-   ]
+   ],
+   "abstained_codes": []
   },
   {
    "engine": "apex",
-   "versions": 4,
+   "entries": 5,
+   "executed_entries": 0,
+   "cells": 5,
    "ran": 0,
    "abstained": 0,
+   "failed": 0,
+   "not_applicable": 0,
    "not_run": [
     {
-     "reason": "not part of the cycle yet (added in stage 6, measurement only)",
-     "count": 4
+     "reason": "not_enabled_yet",
+     "count": 5
     }
-   ]
+   ],
+   "abstained_codes": []
   },
   {
    "engine": "foundry",
-   "versions": 4,
+   "entries": 5,
+   "executed_entries": 0,
+   "cells": 5,
    "ran": 0,
    "abstained": 0,
+   "failed": 0,
+   "not_applicable": 0,
    "not_run": [
     {
-     "reason": "not part of the cycle yet (added in stage 6, sandbox only)",
-     "count": 4
+     "reason": "not_enabled_yet",
+     "count": 5
+    }
+   ],
+   "abstained_codes": []
+  }
+ ],
+ "provenance": {
+  "cells": 25,
+  "failures": []
+ },
+ "slither_unmapped": [
+  {
+   "class": "reentrancy",
+   "detectors": [
+    {
+     "check": "timestamp",
+     "versions": 3
+    },
+    {
+     "check": "calls-loop",
+     "versions": 1
     }
    ]
   }
@@ -124,6 +184,6 @@
   }
  ],
  "min_real_pairs": 3,
- "engines_executed": 2,
- "outcome": "No action: no kind of bug has enough evidence to justify building an improvement. The Library has 0 real before-and-after pairs; each kind needs at least 3."
+ "engines_executed": 3,
+ "outcome": "Engines executed this run: 3 of 5. Investigation is not built yet (stage 3): no weakness is under investigation and the Brain has proposed no improvement. No improvement can be called successful: the Library has 0 real before-and-after pairs, and each kind of bug needs at least 3."
 }

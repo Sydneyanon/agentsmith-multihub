@@ -1,19 +1,23 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { buildRunReport, engineRunsFrom, ENGINES, executed, nothingNewEngines, renderReport, reportJson, RUN_REPORT_SCHEMA, type RunFacts, type RunReport } from "./brain-cycle/report.js";
+import { engineCells, type Cell } from "./brain-cycle/cells.js";
+import { buildRunReport, ENGINES, executed, nothingNewEngines, renderReport, reportJson, RUN_REPORT_SCHEMA, type RunFacts, type RunReport } from "./brain-cycle/report.js";
 
 const FIX = "scripts/brain-cycle/fixtures";
-/** A fixed run: two engines ran (one declined on some versions), three were not part of the cycle. */
-const records = [
-  ...["a", "b", "c", "d"].map((entry) => ({ entry, version: "vulnerable", engine: "structural", status: "ran" })),
-  { entry: "a", version: "vulnerable", engine: "slither", status: "ran" }, { entry: "b", version: "vulnerable", engine: "slither", status: "ran" },
-  { entry: "c", version: "vulnerable", engine: "slither", status: "abstained: compile_failed" }, { entry: "d", version: "vulnerable", engine: "slither", status: "NOT RUN: tools image not verified" },
+/** A fixed run over five entries (four with code, one without): three engines executed (Slither declined on one version and was not
+ *  run on another), Foundry and APEX are not enabled. Only the fields the counts read are filled. */
+const c = (entry: string, engine: Cell["engine"], state: Cell["state"], code: string | null = null) => ({ id: `${entry}/${engine}`, entry, engine, state, code }) as Cell;
+const cells: Cell[] = [
+  ...["a", "b", "c", "d"].flatMap((e) => [c(e, "structural", "ran"), c(e, "weirdness", "ran"), c(e, "apex", "not_run", "not_enabled_yet"), c(e, "foundry", "not_run", "not_enabled_yet")]),
+  c("a", "slither", "ran"), c("b", "slither", "ran"), c("c", "slither", "abstained", "compile_failed"), c("d", "slither", "not_run", "tools_image_unverified"),
+  ...(["structural", "slither", "weirdness"] as const).map((g) => c("e", g, "not_run", "no_source")), c("e", "apex", "not_run", "not_enabled_yet"), c("e", "foundry", "not_run", "not_enabled_yet"),
 ];
 const FACTS: RunFacts = {
   run: 2, date: "2026-12-04", main_sha: "a".repeat(40), previous_main_sha: "b".repeat(40), nothing_new: false,
   changes: { commit_changed: true, library_changed: false, candidates_changed: [], entries_added: 0, entries_removed: 0, levels_changed: [] },
-  library: { entries: 1072, real_pairs: 0, synthetic_pairs: 10, versions_studied: 4 },
-  engines: engineRunsFrom(records),
+  library: { entries: 5, with_code: 4, two_versions: 0, real_pairs: 0, synthetic_pairs: 10, versions_studied: 4 },
+  engines: engineCells(cells, 5), provenance: { cells: cells.length, failures: [] },
+  slither_unmapped: [{ class: "reentrancy", detectors: [{ check: "timestamp", versions: 3 }, { check: "calls-loop", versions: 1 }] }],
   classes: [{ class: "arithmetic", level: "insufficient evidence", real_pairs: 0, synthetic_pairs: 1, studied: 16, structural: { detected: 0, missed: 16 }, slither: { detected: 0, missed: 15 } },
     { class: "reentrancy", level: "insufficient evidence", real_pairs: 0, synthetic_pairs: 2, studied: 33, structural: { detected: 26, missed: 7 }, slither: { detected: 30, missed: 0 } }],
   candidates: [{ id: "C-H2-STATE-2", stage: "qualified-for-real-code-measurement", next_step: "a preregistered measurement on a development-pool repository" }],
@@ -38,20 +42,54 @@ describe("brain:cycle run report (plain English, deterministic)", () => {
     const r = buildRunReport(FACTS);
     expect(r.engines.map((e) => e.engine)).toEqual([...ENGINES]);
     const sl = r.engines.find((e) => e.engine === "slither")!;
-    expect(sl).toMatchObject({ versions: 4, ran: 2, abstained: 1, not_run: [{ reason: "tools image not verified", count: 1 }] });
-    for (const id of ["weirdness", "apex", "foundry"] as const) { const e = r.engines.find((x) => x.engine === id)!; expect(executed(e)).toBe(0); expect(e.not_run[0]!.count).toBe(4); expect(e.not_run[0]!.reason).toMatch(/not part of the cycle yet/); }
-    expect(r.engines_executed).toBe(2);
-    for (const e of r.engines) expect(e.ran + e.abstained + e.not_run.reduce((s, x) => s + x.count, 0)).toBe(e.versions);
+    expect(sl).toMatchObject({ entries: 5, executed_entries: 3, ran: 2, abstained: 1, not_run: [{ reason: "no_source", count: 1 }, { reason: "tools_image_unverified", count: 1 }] });
+    for (const id of ["apex", "foundry"] as const) { const e = r.engines.find((x) => x.engine === id)!; expect(executed(e)).toBe(0); expect(e.not_run).toEqual([{ reason: "not_enabled_yet", count: 5 }]); }
+    expect(r.engines.find((e) => e.engine === "weirdness")!.executed_entries).toBe(4);
+    expect(r.engines_executed).toBe(3);
+    for (const e of r.engines) { // totals checked against the cells
+      const mine = cells.filter((x) => x.engine === e.engine);
+      expect(e.ran + e.abstained + e.failed + e.not_applicable + e.not_run.reduce((s, x) => s + x.count, 0)).toBe(mine.length);
+      expect(e.executed_entries).toBe(new Set(mine.filter((x) => x.state === "ran" || x.state === "abstained").map((x) => x.entry)).size);
+    }
     const md = renderReport(r);
-    expect(md).toContain("Engines that executed this run: **2 of 5**");
+    expect(md).toContain("Engines that executed this run: **3 of 5**");
+    expect(md).toContain("| Slither | 3 of 5 entries | 2 | 1: compile_failed | 1: the entry stores no source code; 1: the tools image is not verified | 0 |");
+    expect(md).toContain("| Foundry | 0 of 5 entries | 0 | 0 | 5: not enabled yet | 0 |");
+    expect(md).toContain("No Foundry process was started"); expect(md).toContain("No APEX process was started");
     for (const name of ["Structural Analysis", "Slither", "Weirdness", "APEX", "Foundry"]) expect(md).toContain(`| ${name} |`);
   });
-  it("outcome sentences follow fixed rules: no action, action, nothing new", () => {
-    expect(buildRunReport(FACTS).outcome).toBe("No action: no kind of bug has enough evidence to justify building an improvement. The Library has 0 real before-and-after pairs; each kind needs at least 3.");
-    expect(buildRunReport({ ...FACTS, proposals: [{ ...FACTS.proposals[0]!, ready: true }] }).outcome).toBe("Action: 1 improvement proposal has enough evidence to build (P-LIB-01-arithmetic).");
-    const quiet = buildRunReport({ ...FACTS, nothing_new: true, changes: null, library: null, engines: nothingNewEngines(), classes: [] });
+  it("the nine sections appear in the fixed order; sources not built yet say so with their stage", () => {
+    const md = renderReport(buildRunReport(FACTS));
+    const at = ["**1. Outcome.**", "## 2. Investigation", "## 3. Hypotheses", "## 4. Proposals", "## 5. Builds", "## 6. Grading", "## 7. Promotion", "## 8. Engines", "## 9. What the Brain cannot yet claim"].map((h) => md.indexOf(h));
+    expect(at.every((i) => i >= 0)).toBe(true); expect([...at].sort((a, b) => a - b)).toEqual(at);
+    expect(md).toContain("Not built yet (stage 3). No weakness"); expect(md).toContain("Not built yet (stage 3). None generated");
+    expect(md).toContain("proposals from the Brain: not built yet (stage 4)"); expect(md).toContain("Not built yet (stage 5)");
+    expect(md).toContain("auditable restriction, not isolated");
+    expect(md).toContain("| reentrancy | timestamp 3, calls-loop 1 |"); // unmapped detectors counted, not interpreted
+  });
+  it("the outcome is never \"No action\": it says what ran, that investigation is not built yet, and what may not be claimed", () => {
+    const o = buildRunReport(FACTS).outcome;
+    expect(o).toBe("Engines executed this run: 3 of 5. Investigation is not built yet (stage 3): no weakness is under investigation and the Brain has proposed no improvement. No improvement can be called successful: the Library has 0 real before-and-after pairs, and each kind of bug needs at least 3.");
+    const variants: RunFacts[] = [FACTS, { ...FACTS, proposals: [{ ...FACTS.proposals[0]!, ready: true }] }, { ...FACTS, library: { ...FACTS.library!, real_pairs: 30 } },
+      { ...FACTS, nothing_new: true, changes: null, library: null, engines: nothingNewEngines(), provenance: null, slither_unmapped: [], classes: [] }];
+    for (const v of variants) { const r = buildRunReport(v); expect(r.outcome).not.toMatch(/no action/i); expect(renderReport(r)).not.toMatch(/no action/i); expect(r.outcome).toContain("Investigation is not built yet (stage 3)"); }
+    expect(buildRunReport(variants[1]!).outcome).toContain("The Library's existing proposal list marks 1 as ready to build (P-LIB-01-arithmetic).");
+    const quiet = buildRunReport(variants[3]!);
     expect(quiet.outcome).toMatch(/^Nothing new since the last run/); expect(quiet.engines_executed).toBe(0);
-    const md = renderReport(quiet); expect(md).toContain("**0 of 5**"); expect(md).toContain("nothing new since the last run"); expect(md).toContain("None this run (nothing new).");
+    const md = renderReport(quiet); expect(md).toContain("**0 of 5**"); expect(md).toContain("nothing new since the last run"); expect(md).toContain("not rebuilt this run (nothing new)");
+  });
+  it("entries and code versions are explained as different counts; a Weirdness flag is never called a reproduced vulnerability", () => {
+    const md = renderReport(buildRunReport({ ...FACTS, library: { ...FACTS.library!, entries: 1072, with_code: 153, two_versions: 10, versions_studied: 163 } }));
+    expect(md).toContain("Of 1072 entries, 153 store code: 143 hold one version and 10 hold two (vulnerable and fixed), so 163 code versions were studied. The other 919 store no code.");
+    expect(md).toContain("A Weirdness flag is not a detected or reproduced vulnerability");
+    expect(md).not.toMatch(/Weirdness[^.\n]*\b(confirmed|reproduced (it|the))/i);
+  });
+  it("provenance failures are visible: first in the outcome, listed under Engines, counted as failed", () => {
+    const failures = [{ cell: "a/vulnerable/slither", check: "output hash", detail: "the stored raw output does not hash to the recorded sha256" }];
+    const r = buildRunReport({ ...FACTS, provenance: { cells: cells.length, failures } });
+    expect(r.outcome).toMatch(/^FAILURE: 1 engine result failed its provenance checks/);
+    const md = renderReport(r); expect(md).toContain("**Provenance failures: 1 check failed.**"); expect(md).toContain("- a/vulnerable/slither: output hash: the stored raw output");
+    expect(renderReport(buildRunReport(FACTS))).toContain("Provenance: all 25 engine results passed the checks");
   });
   it("the report states its limits: practice pairs are not real evidence, no false-alarm rate, not written by an AI", () => {
     const md = renderReport(buildRunReport(FACTS));

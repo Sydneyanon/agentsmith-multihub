@@ -52,6 +52,22 @@ BUILT / CONNECTED / VERIFIED (tests) / MERGED / DEPLOYED / OPERATIONAL (seen wor
 
 ## Log
 
+- 2026-12-04: **Brain Stage 2 built and verified locally** (`feat/brain-stage2`, from `de7297f`; owner approval of Stage 2 and of
+  the commit for review; not merged, not deployed, no migration). Five-engine registry (a view over `brain/engines.ts` and
+  `capabilities.ts`), one result per entry, version and engine (5410), Weirdness in the cycle (development only), Foundry and APEX
+  `not_run:not_enabled_yet`, raw output with AM-3 provenance checked before writing and as read back, revised daily report (nine
+  sections, never "No action"). Engines executed: 3 of 5 (Structural, Slither, Weirdness on 153 of 1072 entries; those 153 entries
+  hold 163 code versions: 143 one version, 10 practice pairs two; the other 919 store no code). Slither declined on 8 versions
+  (compile_failed). Provenance failures: 0. Two runs with the Slither raw cache cleared: byte-identical results, raw output, reports
+  and state; the nine existing record files byte-identical before and after. Results stored on the `brain-cycle/state` branch under
+  `stage2-verification/2026-12-04/` (owner decision: generated results and raw output stay off the source branch), with sha256:
+  `cells.json` dde05430…, `raw/slither.json` 27b29e87…, `raw/structural.json` a1b04d87…, `raw/weirdness.json` 33ae89c7…, report
+  `.json` d59e3a56…, `.md` 92a77f6e…. Weirdness's two documented questions (weirdness-v0, H2 set): `Wallet.refund` W5a is raised
+  again (a rule's question, not a detected or reproduced vulnerability; reproduction is Foundry's separate standard, not run here);
+  `Overflow.add` is **not testable** on the Library's copy: SmartBugs' `integer_overflow_1.sol` has the safe comparison `safe_add`
+  commented out, so rules W3 and W5b have no comparison to make (neither a miss nor a confirmed absence). Full suite: 1993 passed,
+  26 skipped (one earlier run had a 5 s timeout in the frozen-commit KISO-4 test under load, then two clean runs).
+
 - 2026-12-03: development pool selection as code (`feat/loop3-mission`). Checks S1 to S7 of `eval/dev-pool/POOL.md` in
   `brain/forge/selection.ts` (`poolHalf` is the only place the hash split is computed; S2 also refuses forks and copies of reserved
   or seen repositories), committed before they were applied. Applied once: ten development-half contest repositories listed (GitHub
