@@ -46,6 +46,28 @@ A completed task or a failed experiment leads to the next justified task, never 
 
 Scheduled sessions continue every four hours until the historical calibration and qualification criteria are met.
 
+## CLAUDE-BRIEF 2026-12-05 (Grok audit; TSK approved, decisions at the top of `eval/brief/CLAUDE-BRIEF-2026-12-05.md`)
+
+The brief is the work order. It overrides the queue order above wherever they differ:
+
+1. Phase 0.
+2. Phase 1: the honest scoreboard.
+3. Phase 2: the toolchain.
+4. Phase 3: engine candidates, and only after the N-12 held-out set is sealed.
+5. Phase 4: the Brain.
+6. Phase 5: Sentinel as a gate.
+7. Phase 6: memory.
+8. Phase 7: the app-level loop.
+
+Rules:
+- One branch per phase, `claude/brief-p<phase>`, and one commit series per item.
+- Raw outputs go under `eval/brief/<item>/`.
+- Report every item with its commit sha, files, exact commands and raw output paths. The summary is not evidence; Grok re-runs.
+- Nothing is called "improved" until it is preregistered, dev-tuned, graded on the sealed source-disjoint held-out set, shows no new false alarms on fixed controls and no lost detections, is confirmed by Sentinel, and is re-run by Grok. Until then the wording is "graded on dev" or "claimed".
+- The thresholds were locked by TSK on 2026-12-05, before any results. Changing them after results voids the experiment.
+
+Docs and dashboard changes only when an item in CLAUDE-BRIEF requires them.
+
 ## Session protocol (every scheduled session)
 
 1. Work on branch `claude/autonomous-loop`.
