@@ -1,6 +1,6 @@
 {
   "schema": "agentsmith-loop-queue/1",
-  "updated_at": "2026-12-04T21:45:00Z",
+  "updated_at": "2026-12-04T21:25:00Z",
   "note": "Persistent work queue for the autonomous loop. Sessions take the highest-priority ready task whose dependencies are done (lower number = higher priority).",
   "tasks": [
     {
@@ -264,7 +264,7 @@
       "reason": "Owner: develop improvements, re-test, measure genuine improvement; repeat as capability grows",
       "evidence": [],
       "assignee": "scheduled session",
-      "status": "in_progress",
+      "status": "paused",
       "completion": "Each iteration: prereg, frozen baseline vs candidate, measured delta on locked material, Sentinel verdict; next iteration queued. An improvement is \"proven\" only after a Sentinel verdict; before that it is \"candidate\".",
       "depends_on": [
         "Q-012",
@@ -287,8 +287,13 @@
         {
           "at": "2026-12-04T21:45:00Z",
           "event": "iteration 1 (D1 wrapping arithmetic) started"
+        },
+        {
+          "at": "2026-12-04T21:25:00Z",
+          "event": "paused by N-00; arithmetic claim dev-only, unproven"
         }
-      ]
+      ],
+      "note": "N-00 (CLAUDE-BRIEF 2026-12-05): arithmetic work (iteration 1, D1) is dev-only, unproven. No candidate was built or graded. No file may say \"improved\". Phase 3 candidates wait for N-12 (sealed held-out) per brief appendix D."
     },
     {
       "id": "Q-016",
@@ -365,7 +370,7 @@
       "reason": "Mission section 14: what Brain is doing, why, what failed, what it learned, whether detection improved, what's next, whether the owner is needed. Research activity separate from proven improvements.",
       "evidence": [],
       "assignee": "session",
-      "status": "ready",
+      "status": "parked",
       "completion": "Loop tab rewritten from the queue and ledger; tests; screenshots. Deploy only on the owner's word.",
       "depends_on": [
         "Q-006"
@@ -380,8 +385,13 @@
         {
           "at": "2026-12-04T20:25:00Z",
           "event": "re-prioritised per owner direction 2026-12-04 20:25"
+        },
+        {
+          "at": "2026-12-04T21:25:00Z",
+          "event": "parked: N-01: dashboard work only when a CLAUDE-BRIEF item requires it (unparked after Phase 6)"
         }
-      ]
+      ],
+      "note": "N-01: dashboard work only when a CLAUDE-BRIEF item requires it (unparked after Phase 6)"
     },
     {
       "id": "Q-004",
@@ -465,7 +475,7 @@
       "reason": "Mission section 13: measurable, justified, not invented to declare success.",
       "evidence": [],
       "assignee": "session",
-      "status": "ready",
+      "status": "parked",
       "completion": "Threshold proposal with reasons, registered before G7/G8 grading.",
       "depends_on": [
         "Q-004"
@@ -480,8 +490,13 @@
         {
           "at": "2026-12-04T20:25:00Z",
           "event": "re-prioritised per owner direction 2026-12-04 20:25"
+        },
+        {
+          "at": "2026-12-04T21:25:00Z",
+          "event": "parked: N-01: thresholds were locked by TSK on 2026-12-05 (brief decision 5); G1-G8 proposal only after a real-pair benchmark exists"
         }
-      ]
+      ],
+      "note": "N-01: thresholds were locked by TSK on 2026-12-05 (brief decision 5); G1-G8 proposal only after a real-pair benchmark exists"
     },
     {
       "id": "Q-010",
@@ -513,11 +528,15 @@
     {
       "evidence": [],
       "assignee": "scheduled session",
-      "status": "ready",
+      "status": "parked",
       "history": [
         {
           "at": "2026-12-04T20:50:00Z",
           "event": "created from Q-002 (audit-part-b.md)"
+        },
+        {
+          "at": "2026-12-04T21:25:00Z",
+          "event": "parked: N-01: docs work only when a CLAUDE-BRIEF item requires it"
         }
       ],
       "id": "Q-019",
@@ -528,7 +547,8 @@
         "Q-011"
       ],
       "completion": "0034 header note added in a new doc (applied files are not edited), docs point to the inventory",
-      "next_action": "After Q-011"
+      "next_action": "After Q-011",
+      "note": "N-01: docs work only when a CLAUDE-BRIEF item requires it"
     },
     {
       "id": "Q-020",

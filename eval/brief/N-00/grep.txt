@@ -1,0 +1,29 @@
+$ rg -i "improv" eval/loop/experiments/*/result.md eval/loop/calibration/*.md
+eval/loop/calibration/cycle-report-0001.md:3:**1. Outcome.** Engines executed this run: 5 of 5. Investigation: 530 locations compared across the five engines; 1 reproduced vulnerability, 4 false positives on fixed versions, 4 unresolved results; no confirmed finding (that needs you). 25 weaknesses detected, 5 hypotheses on record (3 with a preregistered experiment); graded: E-C1 insufficient, E-C2 insufficient, E-C3 pass; lessons measured: 1. No improvement can be called successful: the Library has 0 real before-and-after pairs, and each kind of bug needs at least 3.
+eval/loop/calibration/cycle-report-0001.md:125:5. Proposed improvement: apex-gift-filter/c1: do not raise an actor-value violation whose minimised path has a step by another actor that passes `attacker` as an argument (a filter over APEX's output; APEX itself unchanged).
+eval/loop/calibration/cycle-report-0001.md:142:5. Proposed improvement: slither-class-map/c1: extra mappings derived mechanically on the development half only (preregistered rule), never used by the engine.
+eval/loop/calibration/cycle-report-0001.md:159:5. Proposed improvement: T-AC-ROLE@2-candidate (existing, measurement only): the same frozen harness with the anchor's arguments filled by a fixed policy.
+eval/loop/calibration/cycle-report-0001.md:177:- Engine-improvement proposals from the Brain: not built yet (stage 4). None awaits your decision.
+eval/loop/calibration/cycle-report-0001.md:288:- No improvement can be called successful: the Library has 0 real before-and-after pairs; each kind of bug needs at least 3.
+eval/loop/experiments/LX-0004-compiler-rule-vs-learned/result.md:25:This is an operational efficiency lesson, not a security improvement. Production engine selection is unchanged.
+eval/loop/experiments/LX-0002-brain-select-slither/result.md:33:  - that it is a security improvement (it is operational only).
+eval/loop/experiments/D-0002-later-investigation/result.md:48:| The Brain retrieves lessons from failed experiments and reuses them in a later investigation. | No security capability improvement was verified this cycle, so the Brain could not apply one. |
+eval/loop/experiments/LX-0005-structural-time-c1-real/result.md:22:- LX-0001 stays unpromoted. Its improvement record now also carries this failure.
+eval/loop/experiments/LX-0006-token-return-c1/result.md:23:| It does so at 2.3 times the precision of a text search, in both parts. | That it is a verified improvement. |
+eval/loop/experiments/LX-0006-token-return-c1/result.md:26:The improvement over the active rule is real, but the rule recovers fewer than half of the labelled cases. The registered claim was that it would recover at least half, so the claim fails.
+eval/loop/calibration/misses-0001.md:11:| Id | Cause | Entries | Evidence | Improvement route |
+eval/loop/calibration/misses-0001.md:36:## Queued improvement iterations (Q-013)
+
+$ rg -i "arithmetic" -l eval/loop/experiments eval/loop/calibration
+eval/loop/calibration/misses-0001.md
+eval/loop/calibration/misses-0001.json
+eval/loop/calibration/matrix-0001.json
+eval/loop/experiments/LX-0001-structural-time-c1/sentinel-review.md
+eval/loop/calibration/README.md
+eval/loop/calibration/cycle-report-0001.md
+eval/loop/experiments/D-0002-later-investigation/result.json
+eval/loop/experiments/D-0002-later-investigation/result.md
+eval/loop/experiments/D-0001-later-investigation/result.json
+
+$ rg -i "arithmetic.{0,80}improv|improv.{0,80}arithmetic" eval/loop
+(no match)
