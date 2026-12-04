@@ -1,6 +1,6 @@
 {
  "schema": "agentsmith-loop-ledger/1",
- "generated_at": "2026-12-04T17:29:48Z",
+ "generated_at": "2026-12-04T19:20:00Z",
  "events": [
   {
    "id": "investigate-run5",
@@ -188,6 +188,170 @@
    "inputs": [
     "apply-memory"
    ]
+  },
+  {
+   "id": "observe-dappscan-dev",
+   "at": "2026-12-04T18:58:00Z",
+   "stage": "observe",
+   "kind": "completed",
+   "detail": "DAppSCAN development half (283 DApps, 443 evaluable files): active analyzer and candidates measured against real auditor labels. Active reentrancy no better than a text search; active unchecked-call finds 1 of 52 SWC-104 labels.",
+   "evidence": [
+    "eval/loop/experiments/LX-0006-token-return-c1/dev-run.json",
+    "eval/loop/dev-notes/unbounded-loop-c1.md"
+   ],
+   "inputs": [
+    "investigate-d0001"
+   ]
+  },
+  {
+   "id": "learn-dappscan-dev",
+   "at": "2026-12-04T18:59:00Z",
+   "stage": "learn",
+   "kind": "completed",
+   "detail": "Learned from the dev half and from the LX-0002 failure: ERC-20 return values are the main unchecked-call gap; DAppSCAN SWC-128 labels cannot separate a loop rule from a text search (not registered); R0 should be graded against the learned Slither policy.",
+   "evidence": [
+    "eval/loop/experiments/LX-0006-token-return-c1/prereg.md",
+    "eval/loop/dev-notes/unbounded-loop-c1.md"
+   ],
+   "inputs": [
+    "observe-dappscan-dev"
+   ]
+  },
+  {
+   "id": "weaknesses-phase2",
+   "at": "2026-12-04T19:00:00Z",
+   "stage": "weaknesses",
+   "kind": "completed",
+   "detail": "Weaknesses updated: W7 unchecked-call misses token returns (recall 0.02 on real labels); W6 addressed by controls and text nulls.",
+   "evidence": [
+    "eval/loop/ledger.json"
+   ],
+   "inputs": [
+    "learn-dappscan-dev"
+   ]
+  },
+  {
+   "id": "improve-register-2",
+   "at": "2026-12-04T19:05:00Z",
+   "stage": "improve",
+   "kind": "completed",
+   "detail": "LX-0004, LX-0005 and LX-0006 registered and pushed before any unseen file was opened (8cb6798).",
+   "evidence": [
+    "eval/loop/experiments/LX-0004-compiler-rule-vs-learned/prereg.md",
+    "eval/loop/experiments/LX-0005-structural-time-c1-real/prereg.md",
+    "eval/loop/experiments/LX-0006-token-return-c1/prereg.md"
+   ],
+   "inputs": [
+    "weaknesses-phase2"
+   ]
+  },
+  {
+   "id": "test-lx5-lx6",
+   "at": "2026-12-04T19:10:01Z",
+   "stage": "test",
+   "kind": "completed",
+   "detail": "LX-0005 graded once: FAIL (0 of 27 real labels). LX-0006 graded once: FAIL on recall (0.456; part B 0.394) with every other check passing.",
+   "evidence": [
+    "eval/loop/experiments/LX-0005-structural-time-c1-real/result.json",
+    "eval/loop/experiments/LX-0006-token-return-c1/result.json"
+   ],
+   "inputs": [
+    "improve-register-2"
+   ]
+  },
+  {
+   "id": "test-lx4",
+   "at": "2026-12-04T19:13:07Z",
+   "stage": "test",
+   "kind": "completed",
+   "detail": "LX-0004 graded once: FAIL (R0 avoids 52 of 56 wasted runs, L1 37, L2 53; no good run lost).",
+   "evidence": [
+    "eval/loop/experiments/LX-0004-compiler-rule-vs-learned/result.json"
+   ],
+   "inputs": [
+    "improve-register-2"
+   ]
+  },
+  {
+   "id": "apply-memory-2",
+   "at": "2026-12-04T19:15:00Z",
+   "stage": "apply",
+   "kind": "completed",
+   "detail": "Lessons stored: EXP-0004 (use R0 for Slither), EXP-0005 (structural-time/c1 failed on real code), EXP-0006 (token-return/c1 failed its recall bar).",
+   "evidence": [
+    "eval/loop/memory/EXP-0004-slither-policy-lesson.json",
+    "eval/loop/memory/EXP-0005-structural-time-real-lesson.json",
+    "eval/loop/memory/EXP-0006-token-return-lesson.json"
+   ],
+   "inputs": [
+    "test-lx4",
+    "test-lx5-lx6"
+   ]
+  },
+  {
+   "id": "sentinel-lx-0005",
+   "at": "2026-12-04T19:16:30Z",
+   "stage": "sentinel",
+   "kind": "completed",
+   "detail": "Fresh independent reviewer on LX-0005: confirmed-with-limits.",
+   "evidence": [
+    "eval/loop/experiments/LX-0005-structural-time-c1-real/sentinel-review.md"
+   ],
+   "inputs": [
+    "test-lx5-lx6"
+   ]
+  },
+  {
+   "id": "sentinel-lx-0006",
+   "at": "2026-12-04T19:16:31Z",
+   "stage": "sentinel",
+   "kind": "completed",
+   "detail": "Fresh independent reviewer on LX-0006: confirmed-with-limits.",
+   "evidence": [
+    "eval/loop/experiments/LX-0006-token-return-c1/sentinel-review.md"
+   ],
+   "inputs": [
+    "test-lx5-lx6"
+   ]
+  },
+  {
+   "id": "investigate-d0002",
+   "at": "2026-12-04T19:17:00Z",
+   "stage": "investigate",
+   "kind": "completed",
+   "detail": "Later investigation D-0002: with the new lessons the planner skips 4 more compile failures (7 -> 3 wasted, 0 good lost) and stops both failed candidates (6 shadow leads -> 0); 8 of 163 plans changed, each citing its record.",
+   "evidence": [
+    "eval/loop/experiments/D-0002-later-investigation/result.json",
+    "eval/loop/later-investigation-2.ts"
+   ],
+   "inputs": [
+    "apply-memory-2"
+   ]
+  },
+  {
+   "id": "sentinel-lx-0004",
+   "at": "2026-12-04T19:19:30Z",
+   "stage": "sentinel",
+   "kind": "completed",
+   "detail": "Fresh independent reviewer on LX-0004: confirmed-with-limits.",
+   "evidence": [
+    "eval/loop/experiments/LX-0004-compiler-rule-vs-learned/sentinel-review.md"
+   ],
+   "inputs": [
+    "test-lx4"
+   ]
+  },
+  {
+   "id": "apply-await-owner-2",
+   "at": "2026-12-04T19:20:00Z",
+   "stage": "apply",
+   "kind": "waiting",
+   "detail": "No security improvement passed this cycle. Owner decisions pending: LX-0001 (now also failed on real code, LX-0005), solc 0.5.16 proposal, APEX constructor opt-in candidate.",
+   "evidence": [
+    "eval/loop/experiments/LX-0006-token-return-c1/result.md",
+    "docs/proposals/tools-compilers-2/README.md",
+    "docs/apex-constructor-optin.md"
+   ]
   }
  ],
  "improvements": [
@@ -255,7 +419,8 @@
    ],
    "notes": [
     "Claim limited to injected exact-time and % patterns; a text search would also pass this benchmark (Sentinel).",
-    "Not shown on real-world code; development half found 1 of 5 real cases."
+    "Not shown on real-world code; development half found 1 of 5 real cases.",
+    "LX-0005 (2026-12-04): the same rule FAILED on real audited contracts (0 of 27 labels; 8 of 15 harmless controls flagged)."
    ]
   },
   {
@@ -354,6 +519,154 @@
    "notes": [
     "Not registered: registering a test that cannot run would only manufacture an 'insufficient'."
    ]
+  },
+  {
+   "id": "LX-0004",
+   "title": "Fixed compiler rule against learned Slither selection",
+   "target": "Brain engine selection",
+   "problem": "LX-0002's learned policy failed; its Sentinel suggested a fixed compiler-availability rule might do better (post hoc).",
+   "hypothesis": "A learned policy avoids clearly more wasted Slither runs than the fixed rule R0 without losing more good runs.",
+   "candidate": "brain-select/slither-compile/c1 (L1) and R0+L1 (L2)",
+   "baseline": "R0: skip when no pinned solc satisfies the pragma",
+   "prereg": {
+    "path": "eval/loop/experiments/LX-0004-compiler-rule-vs-learned/prereg.md",
+    "commit": "8cb6798"
+   },
+   "state": "failed",
+   "maturity": "evaluated_on_unseen_data",
+   "verdict": "fail",
+   "security_capability": false,
+   "metrics": {
+    "files": 94,
+    "wasted_runs": 56,
+    "good_runs": 38,
+    "r0_avoided": 52,
+    "l1_avoided": 37,
+    "l2_avoided": 53,
+    "good_runs_lost": 0
+   },
+   "result_path": "eval/loop/experiments/LX-0004-compiler-rule-vs-learned/result.md",
+   "sentinel": {
+    "verdict": "confirmed-with-limits",
+    "path": "eval/loop/experiments/LX-0004-compiler-rule-vs-learned/sentinel-review.md",
+    "reviewer": "fresh independent reviewer (no author reasoning)"
+   },
+   "approval": "not_requested",
+   "blocked_by": null,
+   "history": [
+    {
+     "at": "2026-12-04T19:05:00Z",
+     "state": "testing",
+     "note": "registered and pushed (8cb6798)"
+    },
+    {
+     "at": "2026-12-04T19:13:07Z",
+     "state": "failed",
+     "note": "graded once on the DAppSCAN unseen half"
+    }
+   ],
+   "notes": [
+    "Lesson EXP-0004: the planner uses R0.",
+    "Sentinel: 52 of the 56 wasted runs are R0's own check (no pinned compiler fits the pragma), so R0 wins them by construction; only 4 were real compile failures, so no learned policy could reach the +6 bar. R0 is preferred for simplicity, not compute saved."
+   ]
+  },
+  {
+   "id": "LX-0005",
+   "title": "structural-time/c1 on real audited contracts",
+   "target": "Structural engine",
+   "problem": "LX-0001 passed only on injected snippets; a text search would also pass; harmless uses and real code were untested.",
+   "hypothesis": "c1 finds real SWC-116 issues better than a text search and stays quiet on harmless ==/% uses.",
+   "candidate": "structural-time/c1 (unchanged)",
+   "baseline": "active analyzeSources (no time class); text null; random null",
+   "prereg": {
+    "path": "eval/loop/experiments/LX-0005-structural-time-c1-real/prereg.md",
+    "commit": "8cb6798"
+   },
+   "state": "failed",
+   "maturity": "evaluated_on_unseen_data",
+   "verdict": "fail",
+   "security_capability": true,
+   "metrics": {
+    "positives": 27,
+    "candidate_tp": 0,
+    "text_null_tp": 24,
+    "harmless_controls_flagged": 8,
+    "harmless_controls": 15
+   },
+   "result_path": "eval/loop/experiments/LX-0005-structural-time-c1-real/result.md",
+   "sentinel": {
+    "verdict": "confirmed-with-limits",
+    "path": "eval/loop/experiments/LX-0005-structural-time-c1-real/sentinel-review.md",
+    "reviewer": "fresh independent reviewer (no author reasoning)"
+   },
+   "approval": "not_requested",
+   "blocked_by": null,
+   "history": [
+    {
+     "at": "2026-12-04T19:05:00Z",
+     "state": "testing",
+     "note": "registered and pushed (8cb6798)"
+    },
+    {
+     "at": "2026-12-04T19:10:01Z",
+     "state": "failed",
+     "note": "graded once on the DAppSCAN unseen half"
+    }
+   ],
+   "notes": [
+    "Expected to fail, declared before grading.",
+    "LX-0001 stays unpromoted."
+   ]
+  },
+  {
+   "id": "LX-0006",
+   "title": "Discarded ERC-20 return values (unchecked-call)",
+   "target": "Structural engine",
+   "problem": "The active unchecked-call rule finds 1 of 52 real SWC-104 labels on the dev half: it ignores token returns.",
+   "hypothesis": "Adding a token-return rule raises recall well above the active rule at a precision above a text search, replicated in two parts.",
+   "candidate": "unchecked-call/token-return/c1",
+   "baseline": "active analyzeSources, class unchecked-call; text null; random null",
+   "prereg": {
+    "path": "eval/loop/experiments/LX-0006-token-return-c1/prereg.md",
+    "commit": "8cb6798"
+   },
+   "state": "failed",
+   "maturity": "evaluated_on_unseen_data",
+   "verdict": "fail",
+   "security_capability": true,
+   "metrics": {
+    "positives": 57,
+    "recall": 0.456,
+    "recall_part_b": 0.394,
+    "active_recall": 0.018,
+    "precision": 0.113,
+    "text_null_precision": 0.049,
+    "harmless_controls_flagged": 0
+   },
+   "result_path": "eval/loop/experiments/LX-0006-token-return-c1/result.md",
+   "sentinel": {
+    "verdict": "confirmed-with-limits",
+    "path": "eval/loop/experiments/LX-0006-token-return-c1/sentinel-review.md",
+    "reviewer": "fresh independent reviewer (no author reasoning)"
+   },
+   "approval": "not_requested",
+   "blocked_by": null,
+   "history": [
+    {
+     "at": "2026-12-04T19:05:00Z",
+     "state": "testing",
+     "note": "registered and pushed (8cb6798)"
+    },
+    {
+     "at": "2026-12-04T19:10:01Z",
+     "state": "failed",
+     "note": "graded once on the DAppSCAN unseen half"
+    }
+   ],
+   "notes": [
+    "Failed only the recall check (P1); P2-P5 held.",
+    "Not run in shadow by the planner (failed lesson EXP-0006)."
+   ]
   }
  ],
  "experience": [
@@ -370,6 +683,27 @@
    "source": "LX-0002",
    "summary": "308 Slither compile outcomes by pragma family; the policy built on them failed LX-0002 and is used only as a labelled recommendation.",
    "path": "eval/loop/memory/EXP-0002-slither-compile-experience.json"
+  },
+  {
+   "id": "EXP-0004",
+   "recorded_at": "2026-12-04T19:15:00Z",
+   "source": "LX-0004",
+   "summary": "Policy lesson: use the fixed compiler rule R0 for Slither selection (learned policies did not beat it).",
+   "path": "eval/loop/memory/EXP-0004-slither-policy-lesson.json"
+  },
+  {
+   "id": "EXP-0005",
+   "recorded_at": "2026-12-04T19:15:00Z",
+   "source": "LX-0005",
+   "summary": "structural-time/c1 failed on real code; stop running it in shadow.",
+   "path": "eval/loop/memory/EXP-0005-structural-time-real-lesson.json"
+  },
+  {
+   "id": "EXP-0006",
+   "recorded_at": "2026-12-04T19:15:00Z",
+   "source": "LX-0006",
+   "summary": "token-return/c1 failed its recall bar; not used; a retry needs new evidence.",
+   "path": "eval/loop/memory/EXP-0006-token-return-lesson.json"
   }
  ],
  "retrievals": [
@@ -390,6 +724,33 @@
    "decision": "add structural-time/c1 shadow leads (labelled candidate, not counted)",
    "changed_decision": true,
    "measured": "6 shadow leads on 4 versions; unverified leads, not findings"
+  },
+  {
+   "id": "R-0003",
+   "at": "2026-12-04T19:17:00Z",
+   "experience": "EXP-0004",
+   "used_by": "investigate-d0002",
+   "decision": "Slither selection by R0 instead of the learned table",
+   "changed_decision": true,
+   "measured": "4 more compile failures skipped (7 -> 3 wasted), 0 good runs lost"
+  },
+  {
+   "id": "R-0004",
+   "at": "2026-12-04T19:17:01Z",
+   "experience": "EXP-0005",
+   "used_by": "investigate-d0002",
+   "decision": "stop running structural-time/c1 in shadow",
+   "changed_decision": true,
+   "measured": "6 shadow leads on 4 versions removed (3 of them on 2 toy time-manipulation entries)"
+  },
+  {
+   "id": "R-0005",
+   "at": "2026-12-04T19:17:02Z",
+   "experience": "EXP-0006",
+   "used_by": "investigate-d0002",
+   "decision": "do not run token-return/c1 in shadow (failed)",
+   "changed_decision": false,
+   "measured": "recorded in plan.avoided; no earlier plan ran it"
   }
  ],
  "weaknesses": [
@@ -445,6 +806,15 @@
    "component": "Evaluation",
    "evidence": "eval/loop/experiments/LX-0001-structural-time-c1/sentinel-review.md",
    "impact": "A pass on SolidiFI says little about real code; needs harmless controls and a text-search null.",
+   "status": "addressed in LX-0005/LX-0006 (controls, text null, random null)"
+  },
+  {
+   "id": "W7",
+   "rank": 7,
+   "title": "unchecked-call misses discarded token returns",
+   "component": "Structural engine",
+   "evidence": "eval/loop/experiments/LX-0006-token-return-c1/result.md",
+   "impact": "Active recall 0.018 on real SWC-104 labels; a narrow fix reaches 0.456, below its registered bar.",
    "status": "open"
   }
  ],

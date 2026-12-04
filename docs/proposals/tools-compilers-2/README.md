@@ -54,4 +54,4 @@ The image, the lock, the tests and every frozen file are unchanged.
 
 What this compiler would add on the new evidence:
 
-- **LX-0004.** 52 of the 56 unseen self-contained DAppSCAN files that failed to compile had no pinned compiler for their pragma (R0 skipped them). 0.5.16 would make the `^0.5.x` share of those selectable. The exact count needs the pragma-only impact script (`impact-recovered-run.json` method), and none is claimed here.
+- **LX-0004.** 52 of the 56 unseen self-contained DAppSCAN files that failed to compile had no pinned compiler for their pragma (R0 skipped them). Computed from the pragmas only (`selectSolc`, no compilation): 0.5.16 would make **12 of the 56** selectable, as an upper bound on new Slither results. **1 of the 38** files that ran would switch compiler, from 0.4.26 to 0.5.16, because its range admits both.
