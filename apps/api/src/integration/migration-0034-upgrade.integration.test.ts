@@ -6,11 +6,11 @@ import { ACQUIRE_STEP_KEY, createRepositoryResearchRun } from "../acquisition/st
 import { requireApprovalGate } from "../approvals/require-gate.js";
 import { listUnapprovedResearchRuns } from "../approvals/unapproved-runs.js";
 import { WorkflowWorker } from "../worker.js";
-import { createTestDatabase, REPO_ROOT, runMigrate, skipIntegration, type TestDatabase } from "./harness.js";
+import { createTestDatabase, enableResearchForTest, REPO_ROOT, runMigrate, skipIntegration, withLegacyResearchWrites, type TestDatabase } from "./harness.js";
 
 /**
  * The production upgrade path for migration 0034, on a THROWAWAY database: first exactly the set production has applied (every file in
- * db/migrations except 0034-0036, which includes 0049), then the real runner with the real db/migrations, as `db:migrate` would run it.
+ * db/migrations except 0034-0036 and 0050, which includes 0049), then the real runner with the real db/migrations, as `db:migrate` would run it.
  */
 vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
 const PIN = "a".repeat(40);
@@ -19,15 +19,16 @@ describe.skipIf(skipIntegration)("migration 0034: the production upgrade path", 
   let db: TestDatabase | undefined; let dir = "";
   afterEach(async () => { await db?.drop(); db = undefined; if (dir) rmSync(dir, { recursive: true, force: true }); dir = ""; });
 
-  /** A copy of the repository's migrations without 0034 and the migrations that depend on it (0035, 0036): the set production has applied today. */
+  /** A copy of the repository's migrations without 0034 and the migrations that depend on it (0035, 0036), and without 0050 (the research
+   *  mode, newer than production): the set production has applied today. */
   const withoutGate = () => {
     dir = mkdtempSync(join(tmpdir(), "mig-0034-"));
-    cpSync(join(REPO_ROOT, "db", "migrations"), join(dir, "db", "migrations"), { recursive: true, filter: (src) => !src.endsWith("0034_research_approvals.sql") && !src.endsWith("0035_research_approval_signatures.sql") && !src.endsWith("0036_research_policy_approvals.sql") });
+    cpSync(join(REPO_ROOT, "db", "migrations"), join(dir, "db", "migrations"), { recursive: true, filter: (src) => !src.endsWith("0034_research_approvals.sql") && !src.endsWith("0035_research_approval_signatures.sql") && !src.endsWith("0036_research_policy_approvals.sql") && !src.endsWith("0050_research_mode.sql") });
     return dir;
   };
   const applied = async () => (await db!.pool.query<{ name: string }>("SELECT name FROM schema_migrations ORDER BY name")).rows.map((r) => r.name);
 
-  it("applies exactly 0034, 0035 and 0036 after 0049; the gate is then installed and mandatory, and a pre-0034 run is reported and never claimed", async () => {
+  it("applies exactly 0034, 0035, 0036 and 0050 after 0049; the gate is then installed and mandatory, and a pre-0034 run is reported and never claimed", async () => {
     db = await createTestDatabase();
     const before = await runMigrate({ directUrl: db.url, cwd: withoutGate() });
     expect(before.code, before.stderr).toBe(0);
@@ -36,21 +37,30 @@ describe.skipIf(skipIntegration)("migration 0034: the production upgrade path", 
     expect(pre).not.toContain("0034_research_approvals.sql");
     await expect(requireApprovalGate(db.pool, "test")).rejects.toMatchObject({ code: "approvals_not_installed" });
 
-    // a research run created BEFORE the gate exists (as intake could create one today)
-    const legacy = await createRepositoryResearchRun(db.pool, { repository: "acme/legacy", ref: PIN }, "operator");
+    // today's code on this pre-0050 schema cannot read the research mode and fails closed: it creates no research run
+    await expect(createRepositoryResearchRun(db.pool, { repository: "acme/refused", ref: PIN }, "operator")).rejects.toThrow(/collection_only/);
+    expect(Number((await db.pool.query("SELECT count(*) FROM workflow_runs WHERE workflow_type = 'repository_research'")).rows[0].count)).toBe(0);
+    // a research run created BEFORE the gate exists (as intake could create one before 0050), written by the real code path
+    const legacy = await withLegacyResearchWrites(db.ownerPool, () => createRepositoryResearchRun(db!.pool, { repository: "acme/legacy", ref: PIN }, "operator"));
+    expect(pre).toEqual((await applied()));
 
     const upgrade = await runMigrate({ directUrl: db.url });
     expect(upgrade.code, upgrade.stderr).toBe(0);
-    expect(upgrade.stdout.trim().split("\n")).toEqual(["Applied 0034_research_approvals.sql", "Applied 0035_research_approval_signatures.sql", "Applied 0036_research_policy_approvals.sql"]);
-    expect(await applied()).toEqual([...pre, "0034_research_approvals.sql", "0035_research_approval_signatures.sql", "0036_research_policy_approvals.sql"].sort());
+    expect(upgrade.stdout.trim().split("\n")).toEqual(["Applied 0034_research_approvals.sql", "Applied 0035_research_approval_signatures.sql", "Applied 0036_research_policy_approvals.sql", "Applied 0050_research_mode.sql"]);
+    expect(await applied()).toEqual([...pre, "0034_research_approvals.sql", "0035_research_approval_signatures.sql", "0036_research_policy_approvals.sql", "0050_research_mode.sql"].sort());
     const files = readdirSync(join(REPO_ROOT, "db", "migrations")).filter((f) => f.endsWith(".sql")).sort();
     expect(await applied()).toEqual(files);
 
     // installed: tables and both run triggers, enabled
     await expect(requireApprovalGate(db.pool, "test")).resolves.toBeUndefined();
 
+    // after the upgrade the research mode is collection_only: no research run can even be inserted
+    expect((await db.pool.query("SELECT mode FROM research_mode")).rows).toEqual([{ mode: "collection_only" }]);
+    await expect(db.pool.query("INSERT INTO workflow_runs (workflow_type, status, input) VALUES ('repository_research', 'queued', $1::jsonb)", [JSON.stringify({ kind: "repository", value: "acme/raw", ref: PIN })])).rejects.toThrow(/research_collection_only/);
+    // with research enabled by the owner, the 0034 gate still holds on its own:
     // a NEW repository_research run without an approval cannot commit
     // the application refuses first; the database refuses too, whoever inserts the row (the deferred trigger, at COMMIT)
+    await enableResearchForTest(db.ownerPool, "migration-0034-upgrade: the approval gate tested on its own");
     await expect(createRepositoryResearchRun(db.pool, { repository: "acme/new", ref: PIN }, "operator")).rejects.toThrow();
     const c = await db.pool.connect();
     try {
@@ -80,7 +90,7 @@ describe.skipIf(skipIntegration)("migration 0034: the production upgrade path", 
       cpSync(join(REPO_ROOT, "db", "migrations"), join(release, "db", "migrations"), { recursive: true, filter: (src) => !src.endsWith("0035_research_approval_signatures.sql") });
       const up = await runMigrate({ directUrl: db.url, cwd: release });
       expect(up.code, up.stderr).toBe(0);
-      expect(up.stdout.trim().split("\n")).toEqual(["Applied 0034_research_approvals.sql", "Applied 0036_research_policy_approvals.sql"]);
+      expect(up.stdout.trim().split("\n")).toEqual(["Applied 0034_research_approvals.sql", "Applied 0036_research_policy_approvals.sql", "Applied 0050_research_mode.sql"]);
     } finally { rmSync(release, { recursive: true, force: true }); }
     await expect(requireApprovalGate(db.pool, "test")).resolves.toBeUndefined();
     expect((await db.pool.query("SELECT enabled, daily_cap FROM autopilot_control")).rows).toEqual([{ enabled: false, daily_cap: 5 }]);

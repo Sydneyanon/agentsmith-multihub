@@ -127,7 +127,7 @@ export function runScript(script: string, env: Record<string, string>): Promise<
  * pipeline itself and create research runs directly, as a database before 0034 allows. The gate's own suites (research-approvals, worker-approval-gate, approval-gate-mandatory, migration-0034-upgrade)
  * keep or re-install it, so the gate is always tested against the real migration file.
  */
-export async function migratedTestDatabase(opts: { approvalsGate?: boolean } = {}): Promise<TestDatabase> {
+export async function migratedTestDatabase(opts: { approvalsGate?: boolean; collectionOnly?: boolean } = {}): Promise<TestDatabase> {
   const db = await createTestDatabase();
   const result = await runMigrate({ directUrl: db.url });
   if (result.code !== 0) {
@@ -144,8 +144,32 @@ export async function migratedTestDatabase(opts: { approvalsGate?: boolean } = {
   // after the runtime role's grants (the grants script requires the manifest, which lists 0034's tables, to match the schema exactly)
   // 0035 (owner signatures) depends on 0034, so its rollback runs first
   // 0036 (policy approvals, the autopilot) extends 0034, so its rollback runs before 0035's and 0034's
+  // Migration 0050 starts every database in collection-only mode. The suites that exercise the research pipeline need research runs, so
+  // the harness switches the throwaway database to research_enabled as its owner (logged in research_mode_changes like any change);
+  // the collection-only suites pass collectionOnly: true and keep the migration's default.
+  if (!opts.collectionOnly) await enableResearchForTest(db.ownerPool ?? db.pool, "throwaway test database: research pipeline suites");
   if (!opts.approvalsGate) for (const f of ["0036_research_policy_approvals", "0035_research_approval_signatures", "0034_research_approvals"]) await (db.ownerPool ?? db.pool).query(readFileSync(join(REPO_ROOT, "db", "rollbacks", `${f}.rollback.sql`), "utf8"));
   return db;
+}
+
+/** The owner switches a THROWAWAY database (migration 0050 applied) to research_enabled; logged in research_mode_changes like any change. */
+export async function enableResearchForTest(ownerPool: pg.Pool, note: string): Promise<void> {
+  await ownerPool.query("UPDATE research_mode SET mode = 'research_enabled', changed_by = 'integration harness', changed_at = now(), note = $1", [note]);
+}
+
+/**
+ * For upgrade tests on a PRE-0050 (production-shaped) throwaway database: today's code refuses to create research runs there (the research
+ * mode is unreadable, so it fails closed). To write legacy research data with the real code paths, this installs 0050 from its file,
+ * enables research, runs `write`, and removes 0050 again with its own rollback, so the schema and schema_migrations are as before.
+ */
+export async function withLegacyResearchWrites<T>(ownerPool: pg.Pool, write: () => Promise<T>): Promise<T> {
+  await ownerPool.query(readFileSync(join(REPO_ROOT, "db", "migrations", "0050_research_mode.sql"), "utf8"));
+  try {
+    await enableResearchForTest(ownerPool, "legacy fixture on a pre-0050 schema (removed again by the 0050 rollback)");
+    return await write();
+  } finally {
+    await ownerPool.query(readFileSync(join(REPO_ROOT, "db", "rollbacks", "0050_research_mode.rollback.sql"), "utf8"));
+  }
 }
 
 /** Insert a workflow run with ordered steps; returns their ids. */

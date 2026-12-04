@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyReply } from "fastify";
+import { ResearchModeError } from "./research-mode.js";
 import type { Pool } from "pg";
 import { z } from "zod";
 import { approvalOfRun } from "./gate.js";
@@ -17,6 +18,7 @@ const NOT_FOUND = new Set(["proposal_not_found", "approval_not_found"]);
 const CONFLICT = new Set(["already_decided", "approval_already_used", "approval_rejected", "approval_expired", "proposal_expired", "approval_commit_mismatch", "approval_repository_mismatch", "approval_stage_not_approved", "approval_scope_mismatch", "not_approvable"]);
 
 export function approvalFailure(reply: FastifyReply, error: unknown) {
+  if (error instanceof ResearchModeError) return reply.code(409).send({ error: error.code, message: error.message });
   if (error instanceof ApprovalError) {
     const status = error.code === "approvals_not_installed" ? 503 : NOT_FOUND.has(error.code) ? 404 : CONFLICT.has(error.code) ? 409 : 400;
     return reply.code(status).send({ error: error.code, message: error.message });
@@ -24,7 +26,7 @@ export function approvalFailure(reply: FastifyReply, error: unknown) {
   if (error instanceof z.ZodError) return reply.code(400).send({ error: "invalid_request", details: error.flatten() });
   const e = error as { code?: unknown; message?: unknown } | null;
   // the database's own guard (0034) refused: the same rule as the code, reported as a conflict, never as a 500
-  if (e?.code === "23514" && /research approval refused/.test(String(e.message))) return reply.code(409).send({ error: /\((\w+)\)/.exec(String(e.message))?.[1] ?? "approval_refused", message: String(e.message) });
+  if (e?.code === "23514" && /research (approval|mode) refused/.test(String(e.message))) return reply.code(409).send({ error: /\((\w+)\)/.exec(String(e.message))?.[1] ?? "approval_refused", message: String(e.message) });
   throw error;
 }
 

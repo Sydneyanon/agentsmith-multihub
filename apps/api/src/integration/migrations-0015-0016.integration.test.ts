@@ -9,7 +9,7 @@ import { buildGitFixture, type GitFixture } from "../acquisition/testing/git-fix
 import { dispatchAnalysisStep } from "../analysis/solidity/step.js";
 import { sha256Hex } from "../research-state.js";
 import { WorkflowWorker } from "../worker.js";
-import { assertIntegrationConfigured, createTestDatabase, REPO_ROOT, runMigrate, skipIntegration, type TestDatabase } from "./harness.js";
+import { assertIntegrationConfigured, createTestDatabase, REPO_ROOT, runMigrate, skipIntegration, withLegacyResearchWrites, type TestDatabase } from "./harness.js";
 
 /**
  * The UPGRADE of the actual production schema to 0015 and 0016, on a disposable database holding realistic existing research data.
@@ -66,9 +66,11 @@ describe.skipIf(skipIntegration)("migrations 0015 and 0016: upgrade from the PRO
     const out = await migrate(PRODUCTION);
     expect(out.match(/Applied (\d{4})/g)!.map((x) => x.slice(-4))).toEqual(PRODUCTION);
     expect((await db.ownerPool.query("SELECT to_regclass('discovery_sources') AS t")).rows[0].t).toBeNull(); // 0008 absent
-    // 2. realistic research data written by the code paths that run in production today (direct worker, no 0015 yet)
+    // 2. realistic research data written by the code paths that run in production today (direct worker, no 0015 yet). Since 0050 that
+    //    code refuses research runs on a schema without the research mode (it fails closed), so 0050 is installed for the writes and
+    //    removed again by its own rollback: the schema and schema_migrations are the production set's when the catalog is taken below.
     process.env.STRUCTURAL_ANALYSIS_ENABLED = "true";
-    try {
+    try { await withLegacyResearchWrites(db.ownerPool, async () => {
       const { runId } = await createRepositoryResearchRun(db.ownerPool, { repository: "acme/prod-like", ref: "main" }, "operator", { structuralAnalysis: true });
       const worker = new WorkflowWorker(db.ownerPool, "prod-worker", 120, 3);
       const acq = (await worker.claimNext(["acquire_repository"], runId))!;
@@ -82,7 +84,8 @@ describe.skipIf(skipIntegration)("migrations 0015 and 0016: upgrade from the PRO
       await db.ownerPool.query(`INSERT INTO hypothesis_evaluations (workflow_run_id, hypothesis_id, produced_by_step_id, evaluator_id, evaluator_version, outcome, rationale, input_sha256) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
         [e.workflow_run_id, e.hypothesis_id, e.produced_by_step_id, e.evaluator_id, e.evaluator_version, e.outcome, e.rationale, e.input_sha256]);
       await db.ownerPool.query(`INSERT INTO bounty_programs (canonical_key, project_name, name_key, resolved, status, verification) VALUES ('sherlock:prod', 'prod', 'prod', '{}'::jsonb, 'active', 'official_confirmed')`);
-    } finally { delete process.env.STRUCTURAL_ANALYSIS_ENABLED; }
+    }); } finally { delete process.env.STRUCTURAL_ANALYSIS_ENABLED; }
+    expect((await db.ownerPool.query("SELECT to_regclass('research_mode') AS t")).rows[0].t).toBeNull(); // 0050 removed again
     const counts = (await db.ownerPool.query("SELECT (SELECT count(*) FROM hypotheses)::int AS h, (SELECT count(*) FROM hypothesis_evaluations)::int AS e, (SELECT count(*) FROM evidence_spans)::int AS s, (SELECT count(*) FROM research_blobs)::int AS b")).rows[0];
     const reentrancy = Number((await db.ownerPool.query("SELECT count(*)::int AS n FROM hypotheses WHERE family = 'solidity-reentrancy'")).rows[0].n); // + the gas-stipend condition validator's
     expect(counts.h).toBeGreaterThan(10); expect(counts.e).toBe(counts.h + reentrancy + 1); expect(counts.s).toBeGreaterThan(10);
@@ -133,9 +136,9 @@ describe.skipIf(skipIntegration)("migrations 0015 and 0016: upgrade from the PRO
     expect((await db.ownerPool.query("SELECT count(*)::int AS n FROM hypothesis_evaluation_keys")).rows[0].n).toBe(counts.e - 1);
   });
 
-  it("the shipped migration list is 0001-0008, 0011-0017, 0034-0036 and 0049; the drafts stay out; every migration from 0015 has a rollback", () => {
-    expect(all.map((f) => f.slice(0, 4))).toEqual(["0001", "0002", "0003", "0004", "0005", "0006", "0007", "0008", "0011", "0012", "0013", "0014", "0015", "0016", "0017", "0034", "0035", "0036", "0049"]);
-    for (const n of ["0015_worker_api", "0016_research_independence", "0017_bounty_project_announced", "0034_research_approvals", "0035_research_approval_signatures", "0036_research_policy_approvals", "0049_council"]) expect(readdirSync(join(REPO_ROOT, "db", "rollbacks"))).toContain(`${n}.rollback.sql`);
+  it("the shipped migration list is 0001-0008, 0011-0017, 0034-0036, 0049 and 0050; the drafts stay out; every migration from 0015 has a rollback", () => {
+    expect(all.map((f) => f.slice(0, 4))).toEqual(["0001", "0002", "0003", "0004", "0005", "0006", "0007", "0008", "0011", "0012", "0013", "0014", "0015", "0016", "0017", "0034", "0035", "0036", "0049", "0050"]);
+    for (const n of ["0015_worker_api", "0016_research_independence", "0017_bounty_project_announced", "0034_research_approvals", "0035_research_approval_signatures", "0036_research_policy_approvals", "0049_council", "0050_research_mode"]) expect(readdirSync(join(REPO_ROOT, "db", "rollbacks"))).toContain(`${n}.rollback.sql`);
     expect(readFileSync(join(REPO_ROOT, "db", "migrations", "0016_research_independence.sql"), "utf8").replace(/--.*$/gm, "")).not.toMatch(/hypothesis_outcome|missed_in_runs/); // R3b stays a draft
   });
 });

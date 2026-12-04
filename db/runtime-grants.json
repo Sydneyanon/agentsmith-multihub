@@ -240,6 +240,12 @@
    "SELECT",
    "INSERT"
   ],
+  "research_mode": [
+   "SELECT"
+  ],
+  "research_mode_changes": [
+   "SELECT"
+  ],
   "research_policy_verdicts": [
    "SELECT",
    "INSERT"
@@ -286,6 +292,7 @@
   ]
  },
  "functions_executable": [
+  "research_execution_allowed",
   "verify_repo_snapshot",
   "verify_evidence_span",
   "repo_snapshot_manifest",
@@ -306,6 +313,7 @@
   "research independence (0016)": "analysis_identities is a seeded, append-only reference table; the views and analysis_generator_family are read-only.",
   "research approvals (0034)": "Append-only: the runtime role may read and insert proposals, decisions and run approvals, never update or delete; research_approver_roles is SELECT only (the owner lists approver roles). Promoted from the draft overlay unchanged. research_is_approver() is executable: the approver triggers call it as the invoking role; it only reads whether current_user is the owner or owner-listed, so EXECUTE grants nothing.",
   "owner-signed approvals (0035)": "Append-only: the runtime role may read and insert owner signatures (the API relays them); it never updates or deletes one (research_reject_mutation). Only an approver inserts (research_require_approver, as 0034). The worker profile gets SELECT only. The signatures are verified by the credential-less remote worker, not by these grants.",
+  "research mode (0050)": "research_mode is the owner's collection-only switch: the runtime role may only SELECT it and its history, so neither the API nor any worker can change it. research_execution_allowed() is executable because the guard triggers call it as the invoking role.",
   "autopilot policy approvals (0036)": "Verdicts are append-only (SELECT, INSERT; only an approver inserts). autopilot_control is the owner's singleton switch (SELECT, UPDATE; never INSERT or DELETE), and every change is logged to autopilot_control_changes by trigger. The database itself confines a policy decision to an exact commit, a bounty proposal and passive stages."
  }
 }

@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { COLLECTION_WORKFLOW_TYPES, readResearchMode } from "./approvals/research-mode.js";
 import type { Pool } from "pg";
 import { LeaseLostError } from "./step-errors.js";
 import { recordStepProgress, type ProgressWrite, type StepProgress } from "./step-progress.js";
@@ -73,6 +74,10 @@ export class WorkflowWorker {
     if (allowedStepKeys && allowedStepKeys.length === 0) return null;
     const client = await this.pool.connect();
     try {
+      // migration 0050: while the owner's research mode is collection_only (or cannot be read), only collection work is claimable; the
+      // database refuses the rest again by trigger. Read before BEGIN so a failed read cannot abort the claim's transaction.
+      const mode = await readResearchMode(client);
+      const onlyWorkflows = mode.mode === "research_enabled" ? null : [...COLLECTION_WORKFLOW_TYPES];
       await client.query("BEGIN");
       const gate = (await client.query<{ tables: boolean; triggers: boolean }>(
         `SELECT to_regclass('research_run_approvals') IS NOT NULL AND to_regclass('research_target_decisions') IS NOT NULL AS tables,
@@ -99,6 +104,7 @@ export class WorkflowWorker {
              ${approved}
              AND NOT (s.step_key = ANY($6::text[]))
              AND ($7::text[] IS NULL OR s.step_key = ANY($7::text[]))
+             AND ($8::text[] IS NULL OR r.workflow_type = ANY($8::text[]))
              ${this.refusedStepKeys.length ? "AND r.workflow_type <> 'repository_research'" : ""}
              AND NOT EXISTS (
                SELECT 1 FROM workflow_steps prior
@@ -121,7 +127,7 @@ export class WorkflowWorker {
          RETURNING s.id, s.workflow_run_id, s.step_key, s.sequence, s.role,
                    s.attempt, s.input,
                    (SELECT r.correlation_id FROM workflow_runs r WHERE r.id = s.workflow_run_id) AS correlation_id`,
-        [this.workerId, this.leaseSeconds, this.maxAttempts, allowedStepKeys ? [...allowedStepKeys] : null, onlyRunId ?? null, [...this.refusedStepKeys], this.onlyStepKeys ? [...this.onlyStepKeys] : null],
+        [this.workerId, this.leaseSeconds, this.maxAttempts, allowedStepKeys ? [...allowedStepKeys] : null, onlyRunId ?? null, [...this.refusedStepKeys], this.onlyStepKeys ? [...this.onlyStepKeys] : null, onlyWorkflows],
       );
       if (!claimed.rowCount) {
         await client.query("COMMIT");
