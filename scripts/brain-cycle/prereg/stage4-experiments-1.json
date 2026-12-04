@@ -1,0 +1,59 @@
+{
+ "schema": "agentsmith-brain-prereg/1",
+ "id": "brain-stage4-experiments/1",
+ "registered": "2026-12-04",
+ "status": "REGISTERED BEFORE ANY GRADING. Never edited: a change to any field below makes a new experiment under a new id; this one keeps its result.",
+ "registered_on_top_of": "feat/brain-stage3 e75d67a (draft PR #79, not merged); the Stage 3 preregistration brain-stage3-experiments/1 and its frozen files are unchanged",
+ "split": {
+  "rule": "the Stage 3 split, reused unchanged (scripts/brain-cycle/experiments.ts half): the first hex digit of sha256(Library entry id), 0-7 = development (dev), 8-f = evaluation (eval)",
+  "use": "the candidates were designed and tuned on dev only; pass and fail are decided on eval only; dev figures are development measurements",
+  "known_before_registration": "153 Library entries with vulnerable code: 88 dev, 65 eval. Unchecked-call: no fixed twin in the eval half (both synthetic unchecked-call pairs are dev). Eval synthetic entries: syn-access-delegatecall, syn-access-tx-origin, syn-initializer-reinit."
+ },
+ "inputs": {
+  "cycle": "a finished Brain cycle's engine-results folder (cells.json, raw/*, brain.json); the cycle's record hashes are written into stage4.json",
+  "library": "the Library intake of the same commit (scripts/library/build.ts); sealed paths are never read"
+ },
+ "baselines": {
+  "foundry": "the frozen T-UC-SEND@1 (registry.ts, template-author.ts, derive.ts byte-identical to 88031fc) as recorded in the cycle's Foundry cells",
+  "retrieval": "two nulls computed on the same pool: random (the expected precision of a uniform draw from the eligible pool) and words (Jaccard over the code's identifier and keyword tokens)"
+ },
+ "experiments": [
+  {
+   "id": "E-M1",
+   "hypothesis": "H-MEMORY-BEHAVIOUR: retrieval of past investigations by the code's BEHAVIOUR (behaviour-features/1: per entry-point function kind, visibility, mutability, guard, state writes, call kinds and their guard and write combinations, used globals, upgradeability and privileged-role markers; no identifier names) finds investigations of the same kind of bug better than chance and no worse than retrieval by the code's words",
+   "candidate": "behaviour-features/1 retrieval (scripts/brain-cycle/stage4/memory.ts)",
+   "universe": "queries: the eval half's vulnerable versions, less the entries declared as seen below; pool: every Library vulnerable version with code (both halves), less the query itself and its near-duplicates (identical code, or word Jaccard >= 0.8)",
+   "features": "behaviour-features/1 only; the query's own label is never read",
+   "metric": "precision@3: the share of the 3 nearest pool cases whose Library class equals the query's, averaged over queries; the same for words and for the random null",
+   "pass": "ALL of: at least 30 eval queries; behaviour precision@3 >= random + 0.15; behaviour precision@3 >= words precision@3 - 0.05",
+   "fail": "30 or more eval queries and either inequality fails",
+   "insufficient": "fewer than 30 eval queries",
+   "min_sample": { "eval_queries": 30 },
+   "nulls": "random; words",
+   "cost_model": "none: pure computation over stored code; no execution, no AI call"
+  },
+  {
+   "id": "E-F1",
+   "hypothesis": "H-FOUNDRY-UC-ARGS: encoding the anchor's arguments by a fixed policy (address = the caller, integers = 1, bool = true, bytesN = 0x01 repeated, anything else abstains) and treating payable functions with policy-covered inputs as credit functions lets the frozen T-UC-SEND@1 harness measure unchecked-call anchors it abstains on, without supporting a fixed version and without changing any anchor the frozen template runs",
+   "candidate": "T-UC-SEND@2-candidate (apps/api/src/engine/reproduction/candidate-uc-send-2.ts); the frozen author and the frozen derivation are called unchanged",
+   "universe": "eligible: unchecked-call anchors on vulnerable versions where the cycle's frozen T-UC-SEND@1 abstained with unsupported_by_model; twins: the same anchor on the entry's fixed version where one exists; regression set: unchecked-call anchors where the frozen template executed",
+   "features": "the compiler ABI and creation bytecode of the anchor's contract (the frozen author's inputs); no label, claim or description",
+   "metric": "on eval: eligible anchors; anchors measured (the candidate harness ran and the frozen derivation returned a verdict); would_be supports on vulnerable versions; would_be supports on fixed twins; regressions; all halves are reported",
+   "pass": "ALL of: no would_be support on any fixed twin (any half); no regression (any half); at least 3 eligible eval anchors; at least 3 eval anchors measured",
+   "fail": "any would_be support on a fixed twin; any regression; or 3 or more eligible eval anchors with fewer than 3 measured",
+   "insufficient": "fewer than 3 eligible eval anchors",
+   "min_sample": { "eval_eligible_anchors": 3 },
+   "nulls": "the frozen T-UC-SEND@1 (abstains on every eligible anchor by construction)",
+   "cost_model": "local forge runs in the pinned tools image (tools.lock sha256 in stage4.json); no network, no chain, no AI call; results cached by tools lock, source sha256 and anchor",
+   "known_limits": "the eval half has no unchecked-call fixed twin, so twin discrimination can only be shown on dev pairs; the regression set was empty in Stage 3 (every unchecked-call anchor abstained), so the regression check is vacuous on this cycle and the candidate's not_applicable rule is tested by unit tests instead; 'measured' includes inconclusive verdicts (attack_not_executed) and says nothing about correctness"
+  }
+ ],
+ "declared_exposure": [
+  { "experiment": "E-M1", "aggregate_over_eval": false, "entries": ["syn-access-delegatecall", "syn-access-tx-origin", "syn-initializer-reinit"], "what": "synthetic entries written or read by the author in earlier stages; excluded from the E-M1 eval queries (kept in the pool)" },
+  { "experiment": "E-M1", "aggregate_over_eval": true, "entries": [], "what": "on 2026-12-04, before registration, a development run printed the investigation plans' top-1 class accuracy on the eval half (43 of 65; 41 of 51 decided): a k=5 similarity-weighted vote by behaviour, not precision@3, with no null comparison. Nothing was changed after it" },
+  { "experiment": "E-M1", "aggregate_over_eval": false, "entries": [], "what": "the behaviour features, near-duplicate threshold, k and pass margins were set on dev: behaviour 0.693, words 0.67, random 0.219 precision@3 over 88 dev queries" },
+  { "experiment": "E-F1", "aggregate_over_eval": false, "entries": [], "what": "Stage 3 aggregate abstention counts for unchecked-call on the eval half (36 unsupported_by_model), the universe size only; per-anchor eval details were not read. Dev: every unchecked-call anchor's signature and abstention reason, and the candidate's dev run (64 eligible anchors, 12 measured, 2 would_be supports, both dev synthetic pairs separated)" }
+ ],
+ "sentinel": "Sentinel (scripts/brain-cycle/stage4/sentinel4.ts) reviews each graded result with fixed checks: sample size, duplicates, independent judge, contamination, aggregate exposure, false positives and regressions, baseline, twin discrimination on independent pairs, real-world evidence, per-class carry, reproducibility. It can reject; rejections stay on record. Its strongest verdict is 'accepted for the owner's review'. It cannot change any policy, engine setting, threshold, candidate or promotion.",
+ "promotion": "none: no result here promotes anything. T-UC-SEND@2-candidate stays a measurement; behaviour retrieval stays advisory. A pass makes a candidate ready for the owner's review only."
+}
