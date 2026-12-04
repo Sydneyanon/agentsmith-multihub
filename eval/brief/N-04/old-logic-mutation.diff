@@ -1,0 +1,22 @@
+diff --git a/apps/api/src/autopilot/starts.ts b/apps/api/src/autopilot/starts.ts
+index 09d0045..3d3e4f2 100644
+--- a/apps/api/src/autopilot/starts.ts
++++ b/apps/api/src/autopilot/starts.ts
+@@ -24,7 +24,7 @@ export async function startsInstalled(db: Pick<Pool, "query">): Promise<boolean>
+ 
+ /** Runs the autopilot started in the last 24 hours (0051); before 0051, the policy decisions of the last 24 hours (the old, undercounting basis). */
+ export async function startsLast24h(db: Pick<Pool, "query">): Promise<{ n: number; basis: "autopilot_starts" | "policy_decisions" }> {
+-  if (await startsInstalled(db)) return { n: (await db.query<{ n: number }>("SELECT count(*)::int AS n FROM autopilot_starts WHERE started_at > now() - interval '24 hours'")).rows[0]!.n, basis: "autopilot_starts" };
++  /* N-04 mutation: pre-0051 basis */
+   return { n: (await db.query<{ n: number }>("SELECT count(*)::int AS n FROM research_target_decisions WHERE decided_by_kind = 'policy' AND decided_at > now() - interval '24 hours'")).rows[0]!.n, basis: "policy_decisions" };
+ }
+ 
+@@ -47,7 +47,7 @@ export async function startAutopilotRun(pool: Pool, a: { decisionId: string; dec
+   if (!(await startsInstalled(pool))) throw new AutopilotStartsNotInstalled();
+   return tx(pool, async (c) => {
+     const ctl = (await c.query<{ enabled: boolean; daily_cap: number }>("SELECT enabled, daily_cap FROM autopilot_control FOR UPDATE")).rows[0];
+-    const n = (await c.query<{ n: number }>("SELECT count(*)::int AS n FROM autopilot_starts WHERE started_at > now() - interval '24 hours'")).rows[0]!.n;
++    const n = (await c.query<{ n: number }>("SELECT count(*)::int AS n FROM research_target_decisions WHERE decided_by_kind = 'policy' AND decided_at > now() - interval '24 hours'")).rows[0]!.n; /* N-04 mutation: pre-0051 basis */
+     if (!ctl?.enabled) return { status: "off", started_last_24h: n, daily_cap: ctl?.daily_cap ?? 0 };
+     if (n >= ctl.daily_cap) return { status: "cap_reached", started_last_24h: n, daily_cap: ctl.daily_cap };
+     const kind = (await c.query<{ k: "human" | "policy" }>("SELECT decided_by_kind AS k FROM research_target_decisions WHERE id = $1", [a.decisionId])).rows[0]?.k ?? "human";
