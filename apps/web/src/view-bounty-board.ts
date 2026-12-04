@@ -3,7 +3,7 @@ import { ApiError } from "./api.js";
 import { chip, empty, errorState } from "./components.js";
 import type { Ctx } from "./ctx.js";
 import { link } from "./router.js";
-import { REFRESH_MS } from "./live.js";
+import { type LiveHandle, livePanel } from "./live.js";
 
 /**
  * The Bounties page's main tab: add a bounty by URL, then every programme in priority order. Programmes with an active research run
@@ -85,14 +85,10 @@ export function boardBody(d: Board, flash: Set<string>): HTMLElement {
 }
 
 export function boardTab(ctx: Ctx): HTMLElement {
-  const list = h("div", {}, h("p", { class: "muted" }, "Loading…"));
   let flash = new Set<string>();
-  const root = h("div", { class: "bb-wrap" });
-  let started = false;
-  const load = () => ctx.api.get<Board>("/v1/bounties/board").then((d) => list.replaceChildren(boardBody(d, flash)), (e: unknown) => list.replaceChildren(errorState(e, load)));
-  const tick = () => { if (started && !root.isConnected) return; if (root.isConnected) started = true; if (document.visibilityState !== "hidden") void load(); setTimeout(tick, REFRESH_MS); };
-  root.append(addBox(ctx, (ids) => { flash = new Set(ids); void load(); }), list);
-  tick();
-  return root;
+  const live: LiveHandle = { refresh: () => {} };
+  // live (15 s) with the shared Live/Stale line: a failed refresh keeps the last board and says it is stale
+  const list = livePanel(() => ctx.api.get<Board>("/v1/bounties/board"), (d) => boardBody(d, flash), { handle: live, generatedAt: (d) => (d as { generated_at?: string }).generated_at ?? null });
+  return h("div", { class: "bb-wrap" }, addBox(ctx, (ids) => { flash = new Set(ids); live.refresh(); }), list);
 }
 

@@ -30,6 +30,15 @@ describe.skipIf(skipIntegration)("enrichment metrics over real Postgres", () => 
     expect(e.scope_changed).toBe(1);            // acme/two last_seen older than latest check
   });
 
+  it("reports when the daily pass last wrote a mapping, and flags it once that is over 26 hours old (2026-12-04: a missed start was invisible)", async () => {
+    const latest = (await owner().query("SELECT max(last_checked_at) AS t FROM bounty_repository_mappings")).rows[0].t as Date;
+    const fresh = await enrichmentMetrics(db.pool, new Date(latest.getTime() + 25 * 3_600_000)) as any;
+    expect(fresh.last_mapping_checked_at).toBe(latest.toISOString());
+    expect(fresh.overdue).toBe(false);
+    const late = await enrichmentMetrics(db.pool, new Date(latest.getTime() + 27 * 3_600_000)) as any;
+    expect(late.overdue).toBe(true); expect(late.overdue_after_hours).toBe(26);
+  });
+
   it("coverage counts a verified-mapped programme as having a repository", async () => {
     const c = await coverageMetrics(db.pool) as any;
     expect(c.programmes.with_repositories).toBe(1);               // programme a has a verified mapping
