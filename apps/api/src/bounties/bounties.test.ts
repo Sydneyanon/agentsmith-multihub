@@ -63,17 +63,17 @@ describe("adapter fetch behaviour", () => {
     expect(empty).toMatchObject({ ok: true, complete: false, items: [] });
   });
   it("server errors and rate limits are retryable failures; a changed page layout is a non-retryable failure", async () => {
-    const r500 = await sherlock.retrieve(fakeHttp({ ...standardRoutes(), "https://audits.sherlock.xyz/bug-bounties": { status: 503, body: "" } }), ctx());
+    const r500 = await sherlock.retrieve(fakeHttp({ ...standardRoutes(), "https://app.sherlock.xyz/bug-bounties": { status: 503, body: "" } }), ctx());
     expect(r500).toMatchObject({ ok: false, httpStatus: 503, retryable: true });
     const r429 = await communityBoard.retrieve(fakeHttp({ ...standardRoutes(), "https://bug-bounty-board.vercel.app/programs.json": { status: 429, body: "" } }), ctx());
     expect(r429).toMatchObject({ ok: false, retryable: true });
-    const changed = await sherlock.retrieve(fakeHttp({ ...standardRoutes(), "https://audits.sherlock.xyz/bug-bounties": { body: "<html></html>" } }), ctx());
+    const changed = await sherlock.retrieve(fakeHttp({ ...standardRoutes(), "https://app.sherlock.xyz/bug-bounties": { body: "<html></html>" } }), ctx());
     expect(changed).toMatchObject({ ok: false, retryable: false });
   });
   it("robots.txt is honoured before fetching: a disallow stops the request", async () => {
-    const http = fakeHttp({ ...standardRoutes(), "https://audits.sherlock.xyz/robots.txt": { body: "User-agent: *\nDisallow: /bug-bounties\n", contentType: "text/plain" } });
+    const http = fakeHttp({ ...standardRoutes(), "https://app.sherlock.xyz/robots.txt": { body: "User-agent: *\nDisallow: /bug-bounties\n", contentType: "text/plain" } });
     expect(await sherlock.retrieve(http, ctx())).toMatchObject({ ok: false });
-    expect(http.calls).toEqual(["https://audits.sherlock.xyz/robots.txt"]);
+    expect(http.calls).toEqual(["https://app.sherlock.xyz/robots.txt"]);
   });
   it("HackenProof paginates politely until a page has no new programmes", async () => {
     const sleeps: number[] = [];

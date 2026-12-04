@@ -324,6 +324,8 @@ describe.skipIf(skipIntegration)("repository acquisition over real Postgres", ()
       // the human-approval gate (0034) and its owner signatures (0035): approval records, no acquisition table
       "0034_research_approvals.sql", "0035_research_approval_signatures.sql",
       // policy approvals for the autopilot (0036): records and a switch, no acquisition table
-      "0036_research_policy_approvals.sql", "0049_council.sql"]);
+      "0036_research_policy_approvals.sql", "0049_council.sql",
+      // counted autopilot starts (0051): one record table, no acquisition table
+      "0051_autopilot_starts.sql"]);
   });
 });

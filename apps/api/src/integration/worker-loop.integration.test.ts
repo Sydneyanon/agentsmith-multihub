@@ -82,25 +82,37 @@ describe.skipIf(skipIntegration)("worker loop over the real queue SQL", () => {
     const keys = ["loop_backend_kill"];
     const a = await seedRun(db.pool, keys);
     const b = await seedRun(db.pool, keys);
+    // The roles the worker's pool (and, in restricted mode, the owner pool) log in as: exactly the connections this test must sever.
+    const loginOf = async (pool: typeof db.pool) => (await pool.query<{ u: string }>("SELECT current_user AS u")).rows[0]!.u;
+    const workerRole = await loginOf(db.pool);
+    const roles = [...new Set([workerRole, await loginOf(db.ownerPool)])];
     let killed = false;
+    let targeted = -1;
     let terminated = 0;
+    let workerTerminated = 0;
     const { logs } = await drive(keys, async (worker, step) => {
       if (!killed) {
         killed = true;
-        // Only non-superuser backends: a superuser-owned backend on this database (an autovacuum worker, typically just after the server
-        // restarts) cannot be terminated by the test login, and PostgreSQL then refuses the WHOLE statement ("permission denied to
-        // terminate process"), so nothing was killed and the test failed intermittently. Every connection the worker and the API hold
-        // belongs to a non-superuser role, so this still terminates all of them; the count below proves it did.
-        const r = await db.adminPool.query<{ ok: boolean }>(
-          `SELECT pg_terminate_backend(a.pid) AS ok FROM pg_stat_activity a JOIN pg_roles r ON r.oid = a.usesysid
-            WHERE a.datname = $1 AND a.pid <> pg_backend_pid() AND NOT r.rolsuper`, [db.name],
+        // Target the connections of the roles the pools log in as, on this database only. Selecting by "not a superuser" (the previous
+        // version) selected nothing when TEST_DATABASE_URL logs in as a superuser (postgres, or any superuser test login): the pools' own
+        // connections were then superuser-owned, nothing was terminated and the recovery path was never exercised. Selecting by login
+        // role keeps what that version fixed: a superuser-owned backend that is not ours (an autovacuum worker, a psql session) is never
+        // selected, so PostgreSQL cannot refuse the whole statement with "permission denied to terminate process". (No backend_type
+        // filter: without pg_read_all_stats a login sees backend_type as NULL for other roles' backends, e.g. the restricted runtime role.)
+        const r = await db.adminPool.query<{ ok: boolean; usename: string }>(
+          `SELECT pg_terminate_backend(a.pid) AS ok, a.usename FROM pg_stat_activity a
+            WHERE a.datname = $1 AND a.pid <> pg_backend_pid() AND a.usename = ANY($2::text[])`,
+          [db.name, roles],
         );
+        targeted = r.rows.length;
         terminated = r.rows.filter((row) => row.ok).length;
+        workerTerminated = r.rows.filter((row) => row.ok && row.usename === workerRole).length;
         await new Promise((resolve) => setTimeout(resolve, 200));
       }
       await worker.complete(step.id, { ok: true });
     });
-    expect(terminated).toBeGreaterThan(0);
+    expect(workerTerminated).toBeGreaterThan(0); // the worker's own pool lost its connections
+    expect(terminated).toBe(targeted); // every targeted connection was terminated, none refused
     expect((await runRow(db.pool, a.runId)).status).toBe("succeeded");
     expect((await runRow(db.pool, b.runId)).status).toBe("succeeded");
     expect(logs.filter((entry) => entry.message === "step_failed" && entry.level === "error")).toHaveLength(0);

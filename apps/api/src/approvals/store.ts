@@ -247,7 +247,12 @@ async function insertVerdict(db: Pick<Pool, "query">, v: PolicyVerdictInput, ver
  */
 export async function startApprovedRun(pool: Pool, decisionId: string, actor: string): Promise<{ run_id: string; reused: boolean; reason: string }> {
   await requireInstalled(pool);
-  return tx(pool, async (c) => {
+  return tx(pool, (c) => startApprovedRunIn(c, decisionId, actor));
+}
+
+/** startApprovedRun inside the caller's transaction (the autopilot records its start, under the cap, in the same transaction: 0051). */
+export async function startApprovedRunIn(c: PoolClient, decisionId: string, actor: string): Promise<{ run_id: string; reused: boolean; reason: string }> {
+  {
     await lockRecord(c, decisionId);
     const d = (await c.query<{ id: string; kind: string; decision: string; repository: string; ref: string | null; stages: Partial<ApprovedStages>; scope: Record<string, unknown>; bounty_program_id: string | null; proposal_id: string | null; run: string | null }>(
       `SELECT d.id, d.kind, d.decision, d.repository, d.ref, d.stages, d.scope, d.bounty_program_id, d.proposal_id, a.workflow_run_id AS run
@@ -263,7 +268,7 @@ export async function startApprovedRun(pool: Pool, decisionId: string, actor: st
       `INSERT INTO bounty_research_links (bounty_program_id, repository, ref, workflow_run_id, reason, created_by) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (bounty_program_id, repository, ref) DO NOTHING`,
       [d.bounty_program_id, d.repository, d.ref, runId, `approved research target (proposal ${d.proposal_id}, approval ${d.id})`, actor]);
     return { run_id: runId, reused: false, reason: "created under the approval" };
-  });
+  }
 }
 
 // ------------------------------------------------------------------------------------------------------------------- reads
