@@ -150,3 +150,41 @@ describe("the relay export", () => {
     expect(text).toMatch(/#2 GROK \(relayed by owner\) to @claude/); expect(text).toMatch(/Exchange 1 of at most 8/); expect(text).toMatch(/Your reply as GPT/);
   });
 });
+
+describe("work threads (0052): Claude and Grok only, no owner message, 40 messages then the closing summary", () => {
+  const work = (o: Partial<ThreadFacts> = {}): ThreadFacts => chat({ kind: "work", limits: { max_ai_streak: 3, max_refine_exchanges: 8, max_work_messages: 40 }, ...o });
+  it("lets claude and grok post without any owner message, any number of turns in a row, and refuses gpt", () => {
+    expect(code(evaluatePost(work(), [], say("claude")))).toBe("ok");
+    const run = [ai("claude", ["grok"]), ai("claude"), ai("claude"), ai("claude")];
+    expect(code(evaluatePost(work(), run, say("claude")))).toBe("ok");
+    expect(code(evaluatePost(work(), run, say("grok")))).toBe("ok");
+    expect(code(evaluatePost(work(), run, say("gpt")))).toBe("work_participants_only");
+    expect(code(evaluatePost(chat(), run, say("claude")))).toBe("no_owner_message");   // chat unchanged
+  });
+  it("stops at 40 messages (owner messages counted): then only a summary, which needs one AI message", () => {
+    const forty = Array.from({ length: 40 }, (_, i) => (i % 5 === 0 ? owner() : ai(i % 2 ? "claude" : "grok")));
+    expect(code(evaluatePost(work(), forty.slice(0, 39), say("grok")))).toBe("ok");
+    expect(code(evaluatePost(work(), forty, say("grok")))).toBe("work_cap_reached");
+    expect(code(evaluatePost(work(), forty, say("grok", { message_type: "summary" })))).toBe("ok");
+    expect(code(evaluatePost(work(), [owner()], say("grok", { message_type: "summary" })))).toBe("summary_too_early");
+    expect(waitingFor(work(), forty)).toEqual(["grok"]);   // the summary is due; claude wrote the 40th
+  });
+  it("keeps both kill switches, the closed state and the private rule", () => {
+    expect(code(evaluatePost(work({ global_kill: true }), [], say("claude")))).toBe("kill_switch_global");
+    expect(code(evaluatePost(work({ killed: true }), [], say("grok")))).toBe("kill_switch_thread");
+    expect(code(evaluatePost(work({ status: "closed" }), [], say("claude")))).toBe("thread_not_open");
+    expect(waitingFor(work({ killed: true }), [])).toEqual(["owner"]);
+  });
+  it("shows who is expected next: the one addressed, else the one who did not write last", () => {
+    expect(waitingFor(work(), [])).toEqual(["claude", "grok"]);
+    expect(waitingFor(work(), [ai("claude", ["grok"])])).toEqual(["grok"]);
+    expect(waitingFor(work(), [ai("grok")])).toEqual(["claude"]);
+    expect(waitingFor(work(), [owner(["claude"])])).toEqual(["claude"]);
+  });
+  it("leaves the chat (3) and refine (8) limits as they were", () => {
+    const three = [owner(), ai("claude", ["grok"]), ai("grok", ["claude"]), ai("claude", ["grok"])];
+    expect(code(evaluatePost(chat(), three, say("grok")))).toBe("ai_streak_limit");
+    const eight = [owner(), ...Array.from({ length: 8 }, (_, i) => ai(i % 2 ? "grok" : "claude", [], `point ${i} new`))];
+    expect(code(evaluatePost(refine(), eight, say("claude", { adds_key: "another point" })))).toBe("summary_required");
+  });
+});

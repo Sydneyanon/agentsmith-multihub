@@ -18,7 +18,7 @@ export type CouncilMessage = {
   id: string; seq: number; author_kind: CouncilAuthor; author_label: string; relay: "direct" | "owner_relay"; addressed_to: string[]; message_type: "message" | "summary";
   summary: CouncilSummary | null; adds: string | null; content: string; content_sha256: string; chain_sha256: string; created_at: string;
 };
-export type CouncilThread = { id: string; kind: "chat" | "refine"; title: string; private: boolean; limits: { max_ai_streak: number; max_refine_exchanges: number }; created_at: string; status: "open" | "closed" | "stopped"; killed: boolean; last_message_at: string | null; message_count: number };
+export type CouncilThread = { id: string; kind: "chat" | "refine" | "work"; created_by?: string; title: string; private: boolean; limits: { max_ai_streak: number; max_refine_exchanges: number; max_work_messages?: number }; created_at: string; status: "open" | "closed" | "stopped"; killed: boolean; last_message_at: string | null; message_count: number };
 export type ThreadListItem = CouncilThread & { waiting_for: string[]; exchanges: number; last_author: string | null };
 export type ThreadDetail = { thread: CouncilThread; messages: CouncilMessage[]; waiting_for: string[]; exchanges: number; global_kill: boolean; chain_head: string | null; events?: Array<{ kind: string; actor: string; reason: string | null; created_at: string }> };
 type Token = { token_id: string; participant: string; label: string; state: string; expires_at: string; created_at: string };
@@ -79,10 +79,13 @@ function listView(ctx: Ctx): HTMLElement {
   return root;
 }
 
+/** chat cyan, refine violet, work (0052: Claude and Grok run a brief phase) green */
+const kindChip = (t: Pick<CouncilThread, "kind">, text: string) => chip(text, t.kind === "refine" ? "violet" : t.kind === "work" ? "green" : "cyan");
+
 function threadRow(t: ThreadListItem): HTMLElement {
   return h("li", {}, h("a", { class: "row-link council-row", href: link("council", t.id) },
     h("span", { class: "council-row-title" }, t.title),
-    h("span", { class: "council-row-meta" }, chip(t.kind === "refine" ? `refine ${t.exchanges}/${t.limits.max_refine_exchanges}` : "chat", t.kind === "refine" ? "violet" : "cyan"), " ",
+    h("span", { class: "council-row-meta" }, kindChip(t, t.kind === "refine" ? `refine ${t.exchanges}/${t.limits.max_refine_exchanges}` : t.kind === "work" ? `work ${t.message_count}/${t.limits.max_work_messages ?? 40}` : "chat"), " ",
       chip(t.status, STATUS_TONE[t.status] ?? "grey"), " ", t.private ? chip("private", "amber") : null, t.private ? " " : null, t.killed ? chip("AI stopped", "red") : null, t.killed ? " " : null,
       h("span", { class: "muted small", title: exactTime(t.last_message_at) }, `${relativeTime(t.last_message_at)} · ${t.message_count} messages · ${waitingText(t.waiting_for)}`))));
 }
@@ -163,7 +166,9 @@ function threadHead(ctx: Ctx, d: ThreadDetail, reload: () => void): HTMLElement 
   const act = (path: string, body: unknown) => () => ctx.api.post(`/v1/council/threads/${t.id}/${path}`, body).then(reload, failure(msg));
   return h("section", { class: "panel council-head" }, h("div", { class: "panel-body" },
     h("h2", { class: "council-title" }, t.title),
-    h("p", {}, chip(t.kind === "refine" ? `refine · exchange ${d.exchanges}/${t.limits.max_refine_exchanges}` : `chat · at most ${t.limits.max_ai_streak} AI in a row`, t.kind === "refine" ? "violet" : "cyan"), " ",
+    h("p", {}, kindChip(t, t.kind === "refine" ? `refine · exchange ${d.exchanges}/${t.limits.max_refine_exchanges}`
+      : t.kind === "work" ? `work · Claude and Grok · ${t.message_count}/${t.limits.max_work_messages ?? 40} messages, then a closing summary${t.created_by && t.created_by !== "owner" ? ` · opened by ${t.created_by}` : ""}`
+      : `chat · at most ${t.limits.max_ai_streak} AI in a row`), " ",
       chip(t.status, STATUS_TONE[t.status] ?? "grey"), " ", t.private ? chip("private: owner and Claude only", "amber") : null, t.private ? " " : null,
       d.global_kill ? chip("global kill switch on", "red") : null, d.global_kill ? " " : null, t.killed ? chip("AI stopped in this thread", "red") : null),
     h("p", { class: "council-waiting" }, h("strong", {}, waitingText(d.waiting_for))),

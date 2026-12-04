@@ -71,4 +71,14 @@ describe("council CLI", () => {
     expect(await h.run(["list"])).toBe(1);
     expect(h.err.join("")).toMatch(/refused \(unknown, revoked or expired\)/); expect(h.err.join("")).not.toContain("QQQQ");
   });
+  it("open (0052) posts the title and first message to the participant open route; a refusal exits 5", async () => {
+    const h = harness((m, p) => (m === "POST" && p === "/v1/council/participant/threads" ? { status: 201, body: { thread: { id: ID } } } : { status: 404, body: {} }), { "/first.md": "@grok delivery 1" });
+    expect(await h.run(["open", "--title", "SYNTHETIC phase", "--file", "/first.md"])).toBe(0);
+    expect(h.out.join("")).toContain(`opened work thread ${ID}`);
+    expect(JSON.parse(String(h.requests[0]!.init.body))).toEqual({ title: "SYNTHETIC phase", content: "@grok delivery 1" });
+    expect(await h.run(["open", "--file", "/first.md"])).toBe(2);
+    const g = harness(() => ({ status: 403, body: { error: "work_participants_only" } }), { "/first.md": "x" });
+    expect(await g.run(["open", "--title", "t", "--file", "/first.md"])).toBe(5);
+    expect(g.err.join("")).toMatch(/work_participants_only/);
+  });
 });

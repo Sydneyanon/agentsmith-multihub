@@ -1,8 +1,8 @@
 import type { Pool, PoolClient } from "pg";
 import {
   DEFAULT_LIMITS, evaluatePost, exchangesInRound, extractAdds, addsKey, isParticipant, LABEL, MAX_AI_POSTS_PER_HOUR, MAX_CONTENT_BYTES, MAX_CONTENT_CHARS, MAX_TITLE_CHARS,
-  MIN_SECONDS_BETWEEN_POSTS, parseMentions, parseSummaryMarkdown, checkSummary, renderSummary, sha256Hex, SummaryError, waitingFor,
-  type CouncilMessage, type MessageType, type Participant, type Summary, type ThreadFacts,
+  MAX_WORK_MESSAGES, MIN_SECONDS_BETWEEN_POSTS, WORK_PARTICIPANTS, parseMentions, parseSummaryMarkdown, checkSummary, renderSummary, sha256Hex, SummaryError, waitingFor,
+  type CouncilMessage, type MessageType, type Participant, type Summary, type ThreadFacts, type ThreadKind,
 } from "./rules.js";
 
 /**
@@ -42,17 +42,17 @@ async function inTx<T>(pool: Pool, threadId: string | null, f: (c: PoolClient) =
   } catch (error) { await c.query("ROLLBACK").catch(() => undefined); throw error; } finally { c.release(); }
 }
 
-export type ThreadRow = { id: string; kind: "chat" | "refine"; title: string; private: boolean; limits: { max_ai_streak: number; max_refine_exchanges: number }; created_at: string; status: "open" | "closed" | "stopped"; killed: boolean; last_message_at: string | null; message_count: number };
+export type ThreadRow = { id: string; kind: ThreadKind; created_by: "owner" | Participant; title: string; private: boolean; limits: { max_ai_streak: number; max_refine_exchanges: number; max_work_messages?: number }; created_at: string; status: "open" | "closed" | "stopped"; killed: boolean; last_message_at: string | null; message_count: number };
 export type MessageRow = {
   id: string; seq: number; author_kind: "owner" | Participant; author_label: string; relay: "direct" | "owner_relay"; addressed_to: Participant[]; message_type: MessageType;
   summary: Summary | null; adds: string | null; adds_key: string | null; content: string; content_sha256: string; chain_sha256: string; prev_chain_sha256: string | null; created_at: string;
 };
 const iso = (v: unknown) => (v instanceof Date ? v.toISOString() : v === null || v === undefined ? null : String(v));
-const threadOf = (r: Record<string, unknown>): ThreadRow => ({ id: String(r.id), kind: r.kind as ThreadRow["kind"], title: String(r.title), private: Boolean(r.private), limits: r.limits as ThreadRow["limits"],
+const threadOf = (r: Record<string, unknown>): ThreadRow => ({ id: String(r.id), kind: r.kind as ThreadRow["kind"], created_by: (r.created_by ?? "owner") as ThreadRow["created_by"], title: String(r.title), private: Boolean(r.private), limits: r.limits as ThreadRow["limits"],
   created_at: iso(r.created_at)!, status: r.status as ThreadRow["status"], killed: Boolean(r.killed), last_message_at: iso(r.last_message_at), message_count: Number(r.message_count) });
 const messageOf = (r: Record<string, unknown>): MessageRow => ({ ...(r as unknown as MessageRow), created_at: iso(r.created_at)!, seq: Number(r.seq), addressed_to: (r.addressed_to as Participant[]) ?? [] });
 
-const THREAD_SELECT = `SELECT t.id, t.kind, t.title, t.private, t.limits, t.created_at, s.status, s.killed, s.last_message_at, s.message_count
+const THREAD_SELECT = `SELECT t.id, t.kind, t.created_by, t.title, t.private, t.limits, t.created_at, s.status, s.killed, s.last_message_at, s.message_count
   FROM council_threads t JOIN council_thread_state s ON s.thread_id = t.id`;
 const MESSAGE_COLUMNS = "id, thread_id, seq, author_kind, author_label, relay, addressed_to, message_type, summary, adds, adds_key, content, content_sha256, chain_sha256, prev_chain_sha256, created_at";
 
@@ -73,11 +73,15 @@ async function readThread(db: Q, id: string): Promise<{ thread: ThreadRow; messa
   return { thread: threadOf(t), messages };
 }
 
+/** What a participant's token may read: private threads are Claude's only; work threads are Claude's and Grok's only. */
+export const visibleTo = (t: Pick<ThreadRow, "private" | "kind">, viewer: Participant): boolean =>
+  (!t.private || viewer === "claude") && (t.kind !== "work" || (WORK_PARTICIPANTS as readonly string[]).includes(viewer));
+
 /** `viewer`: the participant reading through its token (private threads are hidden from grok and gpt). */
 export async function getThread(db: Q, id: string, viewer?: Participant): Promise<ThreadDetail | null> {
   await need(db);
   const r = await readThread(db, id);
-  if (!r || (viewer && r.thread.private && viewer !== "claude")) return null;
+  if (!r || (viewer && !visibleTo(r.thread, viewer))) return null;
   const g = (await globalKill(db)).on;
   return { ...r, waiting_for: waitingFor(factsOf(r.thread, g), r.messages.map(asRule)), exchanges: r.thread.kind === "refine" ? exchangesInRound(r.messages.map(asRule)) : 0, global_kill: g, chain_head: r.messages.at(-1)?.chain_sha256 ?? null };
 }
@@ -85,7 +89,7 @@ export async function getThread(db: Q, id: string, viewer?: Participant): Promis
 export async function listThreads(db: Q, opts: { viewer?: Participant; status?: "open" | "closed" | "stopped"; limit?: number } = {}): Promise<{ installed: boolean; global_kill: boolean; items: Array<ThreadRow & { waiting_for: Array<Participant | "owner">; exchanges: number; last_author: string | null }> }> {
   if (!(await councilInstalled(db))) return { installed: false, global_kill: false, items: [] };
   const rows = (await db.query(`${THREAD_SELECT} ${opts.viewer && opts.viewer !== "claude" ? "WHERE NOT t.private" : ""} ORDER BY COALESCE(s.last_message_at, t.created_at) DESC LIMIT $1`, [opts.limit ?? 200])).rows.map(threadOf)
-    .filter((t) => !opts.status || t.status === opts.status);
+    .filter((t) => (!opts.status || t.status === opts.status) && (!opts.viewer || visibleTo(t, opts.viewer)));
   const g = (await globalKill(db)).on;
   const ids = rows.map((t) => t.id);
   const msgs = ids.length ? (await db.query(`SELECT ${MESSAGE_COLUMNS} FROM council_messages WHERE thread_id = ANY($1::uuid[]) ORDER BY thread_id, seq`, [ids])).rows : [];
@@ -122,7 +126,8 @@ async function insertMessage(c: Q, m: { threadId: string; author: "owner" | Part
 export async function createThread(pool: Pool, raw: { kind?: unknown; title?: unknown; content?: unknown; addressed_to?: unknown; private?: unknown; max_refine_exchanges?: unknown }): Promise<ThreadDetail> {
   await need(pool);
   const kind = raw.kind ?? "chat";
-  if (kind !== "chat" && kind !== "refine") throw new CouncilError("invalid_thread", "kind is chat or refine", 400);
+  if (kind !== "chat" && kind !== "refine" && kind !== "work") throw new CouncilError("invalid_thread", "kind is chat, refine or work", 400);
+  if (kind === "work" && raw.private === true) throw new CouncilError("invalid_thread", "a work thread is never private", 400);
   const content = checkContent(raw.content);
   const title = (typeof raw.title === "string" && raw.title.trim() ? raw.title.trim() : content.split("\n")[0]!).slice(0, MAX_TITLE_CHARS);
   const addressed = checkAddressed(raw.addressed_to, content);
@@ -131,10 +136,37 @@ export async function createThread(pool: Pool, raw: { kind?: unknown; title?: un
   if (raw.private !== undefined && typeof raw.private !== "boolean") throw new CouncilError("invalid_thread", "private is true or false", 400);
   const id = await inTx(pool, null, async (c) => {
     const t = (await c.query<{ id: string }>("INSERT INTO council_threads (kind, title, private, limits) VALUES ($1, $2, $3, $4::jsonb) RETURNING id",
-      [kind, title, raw.private === true, JSON.stringify({ max_ai_streak: DEFAULT_LIMITS.max_ai_streak, max_refine_exchanges: exchanges })])).rows[0]!.id;
+      [kind, title, raw.private === true, JSON.stringify(limitsFor(kind, exchanges))])).rows[0]!.id;
     await insertMessage(c, { threadId: t, author: "owner", label: "owner", relay: "direct", credentialId: null, addressed, type: "message", summary: null, adds: null, content });
     return t;
   });
+  return (await getThread(pool, id))!;
+}
+
+const limitsFor = (kind: ThreadKind, exchanges: number = DEFAULT_LIMITS.max_refine_exchanges) =>
+  ({ max_ai_streak: DEFAULT_LIMITS.max_ai_streak, max_refine_exchanges: exchanges, ...(kind === "work" ? { max_work_messages: MAX_WORK_MESSAGES } : {}) });
+
+/**
+ * A participant (claude or grok, through its own token) opens a WORK thread (0052) with its first message. No owner message is
+ * needed; the database checks again that the token is a live token of that participant and that the global kill switch is off.
+ */
+export async function openWorkThread(pool: Pool, opener: { participant: Participant; tokenId: string }, raw: { title?: unknown; content?: unknown; addressed_to?: unknown }): Promise<ThreadDetail> {
+  await need(pool);
+  if (!(WORK_PARTICIPANTS as readonly string[]).includes(opener.participant)) throw new CouncilError("work_participants_only", "only Claude and Grok open work threads", 403);
+  const content = checkContent(raw.content);
+  const title = (typeof raw.title === "string" && raw.title.trim() ? raw.title.trim() : content.split("\n")[0]!).slice(0, MAX_TITLE_CHARS);
+  const addressed = checkAddressed(raw.addressed_to, content, opener.participant);
+  if (addressed.some((p) => !(WORK_PARTICIPANTS as readonly string[]).includes(p))) throw new CouncilError("work_participants_only", "a work thread addresses claude or grok only", 400);
+  if ((await globalKill(pool)).on) throw new CouncilError("kill_switch_global", "the global kill switch is on");
+  let id: string;
+  try {
+    id = await inTx(pool, null, async (c) => {
+      const t = (await c.query<{ id: string }>("INSERT INTO council_threads (kind, title, created_by, opened_credential, limits) VALUES ('work', $1, $2, $3, $4::jsonb) RETURNING id",
+        [title, opener.participant, opener.tokenId, JSON.stringify(limitsFor("work"))])).rows[0]!.id;
+      await insertMessage(c, { threadId: t, author: opener.participant, label: LABEL[opener.participant], relay: "direct", credentialId: opener.tokenId, addressed, type: "message", summary: null, adds: null, content });
+      return t;
+    });
+  } catch (error) { return dbRefusal(error); }
   return (await getThread(pool, id))!;
 }
 

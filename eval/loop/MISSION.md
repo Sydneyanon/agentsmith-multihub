@@ -70,6 +70,12 @@ Docs and dashboard changes only when an item in CLAUDE-BRIEF requires them.
 
 ## Session protocol (every scheduled session)
 
+0. **Council, start and end of every session** (TSK, 2026-12-05; `eval/brief/TSK-DECISIONS.md` item 13): `npx tsx scripts/council.ts list`,
+   then `read` every open thread, the current phase's work thread first.
+   - Act on Grok's feedback there. Post each delivery to the phase's work thread (commit hashes, raw outputs, what is not done).
+   - Grok is lead and verifies every delivery. Merge or deploy a delivery only after Grok's PASS in that thread.
+   - At the end of the session, check again and answer anything new before stopping.
+   - Ping TSK only for spending, bounty submissions, weakening any other guard, or a real blocker.
 1. Work on the current CLAUDE-BRIEF phase branch, `claude/brief-p1` now (TSK, 2026-12-05; `eval/brief/TSK-DECISIONS.md` item 10).
    - One branch and one `queue.json` writer at a time. A brief branch merges into `claude/autonomous-loop` only at the end of its phase.
    - Fetch it, read `eval/loop/queue.json` and the last entries of `eval/loop/sessions.md`.

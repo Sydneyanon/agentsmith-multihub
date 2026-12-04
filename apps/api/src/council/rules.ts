@@ -16,6 +16,10 @@ export const MAX_CONTENT_CHARS = 16_000;
 export const MAX_CONTENT_BYTES = 65_536;
 export const MAX_TITLE_CHARS = 200;
 export const DEFAULT_LIMITS = { max_ai_streak: 3, max_refine_exchanges: 8 } as const;
+/** Work threads (0052): claude and grok only, at most 40 messages, then only the closing summary, which closes the thread. */
+export const MAX_WORK_MESSAGES = 40;
+export const WORK_PARTICIPANTS = ["claude", "grok"] as const;
+export type ThreadKind = "chat" | "refine" | "work";
 /** Per participant (author kind) across all threads, direct or relayed. */
 export const MAX_AI_POSTS_PER_HOUR = 60;
 /** Per participant per thread. */
@@ -29,15 +33,15 @@ export type CouncilMessage = {
   seq: number; author_kind: AuthorKind; addressed_to: Participant[]; message_type: MessageType; adds_key: string | null; created_at?: string;
 };
 export type ThreadFacts = {
-  kind: "chat" | "refine"; status: "open" | "closed" | "stopped"; killed: boolean; global_kill: boolean; private: boolean;
-  limits: { max_ai_streak: number; max_refine_exchanges: number };
+  kind: ThreadKind; status: "open" | "closed" | "stopped"; killed: boolean; global_kill: boolean; private: boolean;
+  limits: { max_ai_streak: number; max_refine_exchanges: number; max_work_messages?: number };
 };
 export type Candidate = { author: Participant; message_type: MessageType; adds_key: string | null };
 export type Verdict = { ok: true } | { ok: false; code: RuleCode; reason: string };
 export type RuleCode =
   | "kill_switch_global" | "kill_switch_thread" | "thread_not_open" | "thread_private" | "no_owner_message" | "summary_refine_only"
   | "ai_streak_limit" | "not_addressed" | "already_replied" | "summary_required" | "summary_too_early" | "wait_for_other"
-  | "adds_required" | "adds_repeated";
+  | "adds_required" | "adds_repeated" | "work_participants_only" | "work_cap_reached";
 
 /** "@claude", "@Grok", "@gpt" anywhere in the text (not inside a word or an e-mail address). */
 export function parseMentions(content: string): Participant[] {
@@ -65,7 +69,9 @@ const no = (code: RuleCode, reason: string): Verdict => ({ ok: false, code, reas
  * refine thread: the participants the owner invited (all, or those tagged) debate: no participant posts twice in a row (unless it is the
  *               only one invited), each turn names a NEW "adds" item, up to `max_refine_exchanges` (8) turns; then only a SUMMARY is
  *               accepted, which stops the thread for the owner. A summary needs at least one exchange.
- * both:         either kill switch, a thread that is not open, and a private thread (owner and Claude only) refuse every AI post.
+ * work thread:  (0052) only claude and grok; no owner message needed; any number of turns up to `max_work_messages` (40) messages in
+ *               the thread (every author counted); then only a SUMMARY is accepted, which CLOSES the thread. A summary needs one AI message.
+ * all:          either kill switch, a thread that is not open, and a private thread (owner and Claude only) refuse every AI post.
  * `ignoreAdds` evaluates turn-taking only (used to compute who the thread is waiting for).
  */
 export function evaluatePost(t: ThreadFacts, messages: readonly CouncilMessage[], c: Candidate, opts: { ignoreAdds?: boolean } = {}): Verdict {
@@ -73,6 +79,13 @@ export function evaluatePost(t: ThreadFacts, messages: readonly CouncilMessage[]
   if (t.killed) return no("kill_switch_thread", "this thread's kill switch is on");
   if (t.status !== "open") return no("thread_not_open", t.status === "stopped" ? "the refine round ended with its summary; it waits for the owner" : "the thread is closed");
   if (t.private && c.author !== "claude") return no("thread_private", "only the owner and Claude take part in a private thread");
+  if (t.kind === "work") {
+    if (!(WORK_PARTICIPANTS as readonly string[]).includes(c.author)) return no("work_participants_only", "only the owner, Claude and Grok take part in a work thread");
+    const cap = t.limits.max_work_messages ?? MAX_WORK_MESSAGES;
+    if (c.message_type === "summary") return messages.some((m) => m.author_kind !== "owner") ? { ok: true } : no("summary_too_early", "no exchange to summarise yet");
+    if (messages.length >= cap) return no("work_cap_reached", `${messages.length} messages reached; only the closing summary is accepted`);
+    return { ok: true };
+  }
   let lastOwner = -1;
   for (let i = messages.length - 1; i >= 0; i -= 1) if (messages[i]!.author_kind === "owner") { lastOwner = i; break; }
   if (lastOwner < 0) return no("no_owner_message", "the thread has no owner message");
@@ -107,6 +120,15 @@ export function evaluatePost(t: ThreadFacts, messages: readonly CouncilMessage[]
 
 /** Who may post now: the participants whose next message (or summary, when only a summary is accepted) would pass; else the owner. */
 export function waitingFor(t: ThreadFacts, messages: readonly CouncilMessage[]): Array<Participant | "owner"> {
+  if (t.kind === "work") {
+    // display only (both may post): the participant addressed by the last message, else the one who did not write it
+    const ok = WORK_PARTICIPANTS.filter((p) => evaluatePost(t, messages, { author: p, message_type: "message", adds_key: null }).ok || evaluatePost(t, messages, { author: p, message_type: "summary", adds_key: null }).ok);
+    if (!ok.length) return ["owner"];
+    const last = messages.at(-1);
+    const next = last?.addressed_to.filter((p): p is (typeof WORK_PARTICIPANTS)[number] => ok.includes(p as never)) ?? [];
+    if (next.length) return next;
+    return last && last.author_kind !== "owner" ? ok.filter((p) => p !== last.author_kind) : [...ok];
+  }
   const out: Participant[] = [];
   for (const p of PARTICIPANTS) {
     const m = evaluatePost(t, messages, { author: p, message_type: "message", adds_key: null }, { ignoreAdds: true });
@@ -214,7 +236,7 @@ export function renderSummary(s: Summary): string {
 // ----- the copy-out export for a manual relay (GPT, or Grok until it has its own token) -----
 
 export type ExportMessage = { seq: number; author_kind: AuthorKind; relay: "direct" | "owner_relay"; addressed_to: Participant[]; message_type: MessageType; content: string; created_at: string };
-export type ExportThread = { id: string; kind: "chat" | "refine"; title: string; status: string; limits: { max_ai_streak: number; max_refine_exchanges: number } };
+export type ExportThread = { id: string; kind: ThreadKind; title: string; status: string; limits: { max_ai_streak: number; max_refine_exchanges: number } };
 
 export function exportHeader(t: ExportThread, forWhom: "gpt" | "grok", exchanges: number): string {
   const name = LABEL[forWhom];
@@ -230,7 +252,7 @@ export function exportHeader(t: ExportThread, forWhom: "gpt" | "grok", exchanges
       ? `5. REFINE thread: start your reply with one line "ADDS: <the new item, one line>". Exchange ${exchanges} of at most ${t.limits.max_refine_exchanges}. ` +
         "If the limit is reached (or the idea has converged), reply instead with the closing SUMMARY using exactly these headings: " +
         "## Refined idea / ## Agreements / ## Disagreements (each item 'point: reasons') / ## Open questions / ## Effort and cost / ## Decisions."
-      : `5. CHAT thread: at most ${t.limits.max_ai_streak} AI messages in a row without the owner; keep it short.`,
+      : t.kind === "work" ? "5. WORK thread (Claude and Grok): at most 40 messages, then only the closing summary." : `5. CHAT thread: at most ${t.limits.max_ai_streak} AI messages in a row without the owner; keep it short.`,
     "",
     `THREAD: ${t.title}  [${t.kind}, ${t.status}]`,
   ].join("\n");

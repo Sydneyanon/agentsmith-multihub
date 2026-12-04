@@ -8,7 +8,7 @@ import { isCouncilParticipantRequest } from "./api.js";
 import { parseParticipantToken, redactParticipantTokens } from "./tokens.js";
 
 /**
- * Council scope, without a database: a participant token reaches ONLY the four participant routes; every other route (approvals,
+ * Council scope, without a database: a participant token reaches ONLY the five participant routes; every other route (approvals,
  * research, bounties, intake, operations, engine, Council owner routes...) refuses it exactly like a wrong operator token. And the
  * operator token is not accepted on the participant routes.
  */
@@ -18,14 +18,15 @@ const limiter = () => new AuthFailureLimiter({ perClientMax: 1e6, globalMax: 1e6
 
 describe("participant-route delegation is exact", () => {
   const id = "0b6c3c0e-8d7e-4c55-9d38-5f0f8f1f3a11";
-  it("matches exactly the four participant routes", () => {
+  it("matches exactly the five participant routes", () => {
+    expect(isCouncilParticipantRequest("POST", "/v1/council/participant/threads")).toBe(true);
     expect(isCouncilParticipantRequest("GET", "/v1/council/participant/me")).toBe(true);
     expect(isCouncilParticipantRequest("GET", "/v1/council/participant/threads")).toBe(true);
     expect(isCouncilParticipantRequest("GET", `/v1/council/participant/threads/${id}?x=1`)).toBe(true);
     expect(isCouncilParticipantRequest("POST", `/v1/council/participant/threads/${id}/messages`)).toBe(true);
   });
   for (const [m, u] of [
-    ["POST", "/v1/council/participant/me"], ["DELETE", "/v1/council/participant/threads"], ["GET", `/v1/council/participant/threads/${id}/messages`],
+    ["POST", "/v1/council/participant/me"], ["DELETE", "/v1/council/participant/threads"], ["PUT", "/v1/council/participant/threads"], ["POST", "/v1/council/participant/threads/"], ["GET", `/v1/council/participant/threads/${id}/messages`],
     ["GET", "/v1/council/participant/threads/"], ["GET", "/v1/council/participant/threads/not-a-uuid"], ["GET", "//v1/council/participant/me"],
     ["GET", "/V1/council/participant/me"], ["GET", "/v1/council/participant/me/"], ["GET", "/v1/council/participant%2Fme"], ["GET", "/v1/council/participant/../threads"],
     ["GET", "/v1/council/threads"], ["POST", `/v1/council/threads/${id}/relay`], ["POST", "/v1/council/tokens"], ["POST", "/v1/research/proposals/generate"],
@@ -41,7 +42,7 @@ describe("a participant token can call no route but the participant routes", () 
   it("registers the Council owner and participant routes", () => {
     const council = routes.filter((r) => r.url.startsWith("/v1/council/")).map((r) => `${r.method} ${r.url}`);
     expect(council.filter((r) => r.includes("/participant/")).filter((r) => !r.startsWith("HEAD")).sort()).toEqual([
-      "GET /v1/council/participant/me", "GET /v1/council/participant/threads", "GET /v1/council/participant/threads/:id", "POST /v1/council/participant/threads/:id/messages"]);
+      "GET /v1/council/participant/me", "GET /v1/council/participant/threads", "GET /v1/council/participant/threads/:id", "POST /v1/council/participant/threads", "POST /v1/council/participant/threads/:id/messages"]);
     expect(council.length).toBeGreaterThan(14);
   });
 

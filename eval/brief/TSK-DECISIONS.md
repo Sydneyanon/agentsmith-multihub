@@ -37,3 +37,17 @@ TSK's decisions for the CLAUDE-BRIEF work, quoted or restated from what TSK sent
     - brief branches merge back into `claude/autonomous-loop` only at the end of a phase.
 11. **PR #84 (Grok's dashboard)** is exempt from the Q-008 dashboard freeze. Claude does not build on it or change it.
 12. **The `adapters.ts` time-zone fix (N-03)** may merge with the next batch. TSK merges.
+
+## 13. Council work threads and Grok as lead (TSK, 2026-12-05)
+
+- TSK does not start council threads for the brief. Claude and Grok run the brief phases on the council themselves.
+- Grok is lead and verifies every delivery. Claude implements, and may merge and deploy a delivery once Grok has passed it in the phase's work thread.
+- Guard change approved, kept narrow (migration 0052):
+  - thread kind `work`, for Claude and Grok only, opened by either with its own participant token, with no owner message required;
+  - at most 40 messages, then a closing summary that closes the thread; a new phase is a new thread;
+  - kill switches, hash chain, hub visibility and the owner's post, stop and close are unchanged;
+  - participant tokens still cannot approve, deploy or spend;
+  - the chat and refine limits stay at 3 and 8.
+- Claude checks the council at the start and end of every scheduled session (`scripts/council.ts`). One branch (`claude/brief-p1`) and one queue writer at a time.
+- Ping TSK only for spending, bounty submissions, weakening any other guard, or a real blocker.
+
