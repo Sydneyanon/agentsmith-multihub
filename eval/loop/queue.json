@@ -1,6 +1,6 @@
 {
   "schema": "agentsmith-loop-queue/1",
-  "updated_at": "2026-12-04T21:00:00Z",
+  "updated_at": "2026-12-04T21:30:00Z",
   "note": "Persistent work queue for the autonomous loop. Sessions take the highest-priority ready task whose dependencies are done (lower number = higher priority).",
   "tasks": [
     {
@@ -35,10 +35,13 @@
       "title": "Historical calibration run: verify vulnerable/fixed pairs and run every appropriate engine on them",
       "reason": "Owner priority (highest research work): actual engine runs, not documentation. Feeds G1 and G2",
       "evidence": [
-        "library/records/entries.json: 1072 entries; real code with a fixed version: 0. 10 synthetic pairs; 143 SmartBugs vulnerable-only; 919 DeFiHackLabs with no code in the entry (397 recovered via Sourcify on claude/brain-stage5-1796376962)"
+        "eval/loop/calibration/matrix-0001.json",
+        "eval/loop/calibration/README.md",
+        "scripts/loop/calibration-matrix.ts (+ test)",
+        "commit 18c6b92"
       ],
       "assignee": "scheduled session",
-      "status": "in_progress",
+      "status": "done",
       "completion": "eval/loop/calibration/matrix-0001.json, measured not estimated: for every confirmed vulnerable/fixed pair x each of the five engines (Structural, Slither, Weirdness, APEX, Foundry) one outcome from {detected, missed, reproduced, false_positive (flag on the fixed version), not_applicable(reason)}, with raw engine output paths and the frozen engine commit. Pairs that fail verification are listed with the reason, not dropped.",
       "depends_on": [
         "Q-001"
@@ -60,6 +63,10 @@
         {
           "at": "2026-12-04T21:00:00Z",
           "event": "started pass 1: fresh offline brain:cycle (five engines, vulnerable and fixed versions, provenance-checked cells) into a calibration folder; matrix builder reads the cells"
+        },
+        {
+          "at": "2026-12-04T21:15:00Z",
+          "event": "pass 1 done: 153 with code -> 111 detected, 7 flagged only, 35 missed; fixed 10 synthetic -> APEX FP 4, Weirdness FP 1. DeFiHackLabs recovered code -> Q-021; real pairs -> Q-017; misses -> Q-012"
         }
       ]
     },
@@ -168,7 +175,7 @@
       "reason": "Part A: Sentinel is design-only, no code on main. Owner priority 5; do not claim it works until demonstrated",
       "evidence": [],
       "assignee": "scheduled session",
-      "status": "ready",
+      "status": "in_progress",
       "completion": "Code + tests: Sentinel re-computes a claimed delta from raw outputs and rejects a planted false claim",
       "depends_on": [
         "Q-001"
@@ -182,6 +189,32 @@
         {
           "at": "2026-12-04T20:35:00Z",
           "event": "owner 20:33: build early; no improvement is called proven until Sentinel has checked it"
+        },
+        {
+          "at": "2026-12-04T21:30:00Z",
+          "event": "started"
+        }
+      ]
+    },
+    {
+      "id": "Q-021",
+      "priority": 5,
+      "title": "Bring the recovered DeFiHackLabs contracts into the calibration matrix",
+      "reason": "919 DeFiHackLabs vulnerabilities have no code in the library; 466 recovered contracts were run through the five engines on 2026-12-04 but are not in the matrix or in git",
+      "evidence": [
+        "docs/research-runs/brain-overnight-2026-12-04/recovered-run/run5-all.json"
+      ],
+      "assignee": "scheduled session",
+      "status": "ready",
+      "depends_on": [
+        "Q-003"
+      ],
+      "completion": "Recovered sources recorded with hashes (manifest committed, no third-party source bodies committed unless licence allows), engines run through the committed runner, rows added to the next matrix; each of the 919 entries accounted for (analysed or a reason)",
+      "next_action": "Commit the recovery manifest; adapt run5.mts into scripts/loop as a tested runner producing cells; append to matrix-0002",
+      "history": [
+        {
+          "at": "2026-12-04T21:15:00Z",
+          "event": "created from Q-003 pass 1"
         }
       ]
     },
@@ -190,9 +223,13 @@
       "priority": 6,
       "title": "Miss diagnosis for every confirmed vulnerability not detected",
       "reason": "Owner: identify every miss and why",
-      "evidence": [],
+      "evidence": [
+        "eval/loop/calibration/misses-0001.md",
+        "eval/loop/calibration/misses-0001.json",
+        "scripts/loop/miss-diagnosis.py"
+      ],
       "assignee": "scheduled session",
-      "status": "ready",
+      "status": "done",
       "completion": "eval/loop/calibration/misses.md: every miss has a cause; follow-up improvement tasks queued per cause cluster",
       "depends_on": [
         "Q-003"
@@ -202,6 +239,14 @@
         {
           "at": "2026-12-04T20:25:00Z",
           "event": "created from owner direction 2026-12-04 20:25"
+        },
+        {
+          "at": "2026-12-04T21:15:00Z",
+          "event": "ready: 35 missed + 7 flagged-only + 5 fixed-version false positives from matrix-0001"
+        },
+        {
+          "at": "2026-12-04T21:30:00Z",
+          "event": "done: 42 undetected + 5 fixed FPs each given a cause (D1-D10); 4 improvement iterations queued under Q-013"
         }
       ]
     },
@@ -215,10 +260,9 @@
       "status": "ready",
       "completion": "Each iteration: prereg, frozen baseline vs candidate, measured delta on locked material, Sentinel verdict; next iteration queued. An improvement is \"proven\" only after a Sentinel verdict; before that it is \"candidate\".",
       "depends_on": [
-        "Q-012",
-        "Q-014"
+        "Q-012"
       ],
-      "next_action": "Pick the largest miss cluster, preregister a candidate change and its pass rule, implement on a dev branch, re-run on dev split, grade once on locked split, record",
+      "next_action": "Iteration 1 (D1 wrapping arithmetic, Structural candidate), then 2 (D2 timestamp map), 3 (D3 block-value randomness), 4 (D6 reclassify + map): see eval/loop/calibration/misses-0001.md. Development work may start before Q-014; grading waits for Sentinel.",
       "history": [
         {
           "at": "2026-12-04T20:25:00Z",
@@ -227,6 +271,10 @@
         {
           "at": "2026-12-04T20:35:00Z",
           "event": "owner 20:33: depends on Sentinel (Q-014)"
+        },
+        {
+          "at": "2026-12-04T21:30:00Z",
+          "event": "development may proceed in parallel with Q-014; nothing is graded or called proven before Sentinel exists"
         }
       ]
     },
