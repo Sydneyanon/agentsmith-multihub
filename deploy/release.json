@@ -2,8 +2,8 @@
   "schema": "agentsmith-release/1",
   "note": "The ONE release baseline. Every production machine must run `candidate.image` once approved; scripts/release-check.ts compares production with this file and exits non-zero on any drift. Update this file in the same commit as a new release candidate; set `approved` only when the owner approves it.",
   "candidate": {
-    "commit": "6f6aefcd457100fe83238457423001e2ce3f5b8a",
-    "image": "registry.fly.io/agentsmith-hub@sha256:6857ff4e8d314b6f278ade6e57d8f2be04e0c57fd83b8e4cc2a0e66694c651d8",
+    "commit": "af8109811cf8034c095fe5d4bff30b56c4a3af56",
+    "image": "registry.fly.io/agentsmith-hub@sha256:516dbb33d7743357d9fe7d037167eceb6c257fe348ac3529d02e5aaa579c0834",
     "smoke": "41/41",
     "built_on": "2026-12-04",
     "analyzer": "structural-solidity/2 (specialists 1 + storage-reference writes, execution validators 1)",
@@ -28,16 +28,16 @@
     ]
   },
   "approved": {
-    "commit": "6f6aefcd457100fe83238457423001e2ce3f5b8a",
-    "image": "registry.fly.io/agentsmith-hub@sha256:6857ff4e8d314b6f278ade6e57d8f2be04e0c57fd83b8e4cc2a0e66694c651d8",
+    "commit": "af8109811cf8034c095fe5d4bff30b56c4a3af56",
+    "image": "registry.fly.io/agentsmith-hub@sha256:516dbb33d7743357d9fe7d037167eceb6c257fe348ac3529d02e5aaa579c0834",
     "approved_on": "2026-12-04",
-    "scope": "Owner instruction 2026-12-04 \"I insist we push it live\" (branch claude/hub-live-refresh-1796401097, not yet on main). Hub pages Home, Review, Bounties, Investigations, Activity, Engines and Projects refresh every 15 s with a Live/Stale line; bounty source status shows the last real attempt so a failure is not hidden by later 'not due' skips; enrichment metrics flag a missed daily pass. API read queries and web only: no migration applied, no schedule or setting change, Sherlock adapter unchanged. API and autopilot machines only (autopilot stays stopped and switched off); collector and bounty-enrich untouched."
+    "scope": "Owner instruction 2026-12-04 \"Deploy once the tests pass\" (Loop tab live). Release = production commit 6f6aefc + the Loop page only: read-only GET /v1/loop from the committed ledger snapshot, the Loop view, navigation and CSS. No migration (same list as 6f6aefc), no worker, autopilot, approval or engine change; the Loop branch's migration 0050 and candidate engines are NOT shipped. API and autopilot machines only (autopilot stays stopped and switched off); collector and bounty-enrich untouched."
   },
   "previous": {
     "api": {
-      "commit": "f1187c96393ef5705310d61d9d7b529a8b7f198d",
-      "image": "registry.fly.io/agentsmith-hub@sha256:d666522fdd4b426ddeb864cb06f0f59306c09f33676c963ae31d8ee7b07e12cc",
-      "note": "replaced 2026-12-04 by 6f6aefc (hub live refresh, source status)"
+      "commit": "6f6aefcd457100fe83238457423001e2ce3f5b8a",
+      "image": "registry.fly.io/agentsmith-hub@sha256:6857ff4e8d314b6f278ade6e57d8f2be04e0c57fd83b8e4cc2a0e66694c651d8",
+      "note": "replaced 2026-12-04 by af81098 (Loop tab live)"
     },
     "collector": {
       "commit": "f578e93ff9e6ca8d2fcaa98552f74c8ec0a93775",
