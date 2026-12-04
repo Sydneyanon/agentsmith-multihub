@@ -1,0 +1,242 @@
+{
+  "id": "brain-stage5-experiments/1",
+  "registered": "2026-12-04",
+  "status": "registered before any run of a Stage 5 candidate on the validation half (Library 8-f) and before any run of a candidate, the frozen pipeline or retrieval on the independent set",
+  "graders": "scripts/brain-cycle/stage5/evaluate5.ts (embeds this file's sha256; refuses any other bytes and any changed frozen file listed in stage5-experiments-1.frozen.json)",
+  "runner": "npx tsx scripts/brain-stage5.ts --swc <clone> --nssc <clone> --stage3 <stage 3 engine-results> --stage4 <stage 4 evidence folder> --out <dir>",
+  "datasets": {
+    "swc-registry": {
+      "repository": "SmartContractSecurity/SWC-registry",
+      "commit": "3b6a6773592d07ca997df26dd63068d964f46d50",
+      "licence": "MIT",
+      "root": "test_cases/solidity",
+      "labels": "the test case's YAML: SWC id, count (0 on a fixed version), line numbers",
+      "use": "offline local clone, as the licence permits"
+    },
+    "not-so-smart-contracts": {
+      "repository": "crytic/not-so-smart-contracts",
+      "commit": "020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+      "licence": "Apache-2.0",
+      "labels": "the dataset's folder (its own class); *_source_code folders are taken from real deployed contracts; honeypots are traps and never positives",
+      "use": "offline local clone, as the licence permits"
+    }
+  },
+  "inventory_rules": {
+    "duplicate": "a version whose code is identical after removing comments and whitespace, or whose word Jaccard with any Library version is >= 0.8, duplicates the Library (dup_of); computed by datasets.ts, nobody reads the code to decide it",
+    "excluded": [
+      "swc-base (test_cases/.../unused_state_variables/base.sol and base_fixed.sol: no YAML label)",
+      "SWC ECDSA.sol (no YAML label)",
+      "not-so-smart-contracts non-targets: reentrancy/ReentrancyExploit.sol, incorrect_interface/Alice.sol and Bob.sol, reentrancy/SpankChain_source_code/SpankChain.sol"
+    ],
+    "class_map": "datasets.ts SWC_CLASS and NSSC_CLASS, fixed before this registration; an SWC id outside the table is class 'other'"
+  },
+  "sets": {
+    "development": "the Library development half (Stage 3 split, experiments.ts half(), sha256(entry id) first hex digit 0-7): synthetic pairs and SmartBugs-curated entries. The candidates were designed and changed on it only.",
+    "validation": "the Library evaluation half (half() 8-f): SmartBugs-curated vulnerable versions (tier T3) and synthetic fixed twins. Never run by a Stage 5 candidate before registration; its aggregate was graded in Stages 3 and 4. Graded as E-V5 for T-REENT@1c and T-RAND@1c (their classes are Library classes); Sentinel can never accept a validation grade on its own.",
+    "independent": "SWC-registry versions that duplicate no Library entry, with the fixed version of every such pair: 65 vulnerable, 20 fixed (counts from the automated inventory). The only set that can validate a candidate.",
+    "exposed": "(a) SWC-registry vulnerable versions that duplicate a Library entry and the fixed versions of those pairs; (b) every not-so-smart-contracts version: this project used that repository as a development input before Stage 5 (evaluate5.ts PRIOR_DEVELOPMENT: eval/real-runs/not-so-smart-contracts, eval/dev/engine-baseline-nssc-1, eval/dev/brain-h2-nssc-1, eval/layer1 'burned dev input'). Reported, never graded.",
+    "honeypot": "6 not-so-smart-contracts honeypots: diagnostic, never graded",
+    "also_excluded": "SunWeb3Sec/DeFiVulnLabs (cloned, but used by earlier stages: eval/hunting/controlled-reentrancy, eval/dev-pool) is not used"
+  },
+  "candidates": {
+    "T-REENT@1c": {
+      "oracle": "O-DRAIN@1c",
+      "class": "reentrancy",
+      "positives": "SWC-107 count > 0; not-so-smart-contracts folder reentrancy"
+    },
+    "T-TXORIGIN@1c": {
+      "oracle": "O-PHISH@1c",
+      "class": "access-control (tx.origin)",
+      "positives": "SWC-115 count > 0"
+    },
+    "T-RAND@1c": {
+      "oracle": "O-RAND@1c",
+      "class": "bad-randomness",
+      "positives": "SWC-120 count > 0; not-so-smart-contracts folder bad_randomness"
+    },
+    "T-DELEGATE@1c": {
+      "oracle": "O-HIJACK@1c",
+      "class": "access-control (delegatecall to an attacker address)",
+      "positives": "SWC-112 count > 0"
+    },
+    "definition": "apps/api/src/engine/reproduction/candidates-stage5.ts (STAGE5_CANDIDATES: preconditions, vulnerable and fixed behaviour, controls); measurement only, not registered in registry.ts, never evidence",
+    "cheatcodes": "the frozen allow-list (deal, prank, etch, snapshotState, revertToState, load) plus roll and warp, used only to start every test at a realistic block (number 18,000,000, timestamp 1,700,000,000); T-RAND@1c also prevrandao (8 fixed block contexts); nothing else",
+    "outcome_per_version": "the strongest outcome over the version's anchors: supports > weakens > inconclusive; abstained when no anchor could be authored"
+  },
+  "baselines": {
+    "frozen_pipeline": "Structural (computeStructuralAnalysis), Slither (pinned tools, default detectors) and APEX (apex-shadow/1, Stage 3 limits) leads -> frozen Foundry templates T-AC-ROLE@1, T-UC-SEND@1, T-OVF-WRAP@1 (registry.ts, template-author.ts, derive.ts byte-identical to 88031fc); a fixed version re-runs its vulnerable version's anchors; evidence rule of Stage 3 (brain.ts evidenceOf: supports, not T-OVF-WRAP@1, not APEX alone)",
+    "retrieval_nulls": "words (word-set Jaccard) and random (expected precision of a uniform draw), both from stage4/memory.ts, unchanged"
+  },
+  "experiments": [
+    {
+      "id": "E-F5-REENT",
+      "hypothesis": "H-FOUNDRY-REENT: T-REENT@1c reproduces independently labelled reentrancy and rejects or abstains on fixed versions",
+      "units": "independent set (SWC-registry)",
+      "metric": "supports on positives; supports on fixed versions; off-target supports; precision = TP / (TP + off-target); pairs separated; frozen-pipeline supports on the same positives",
+      "min_sample": {
+        "positives": 3
+      },
+      "pass": "0 supports on any fixed version AND TP >= ceil(positives / 2) AND TP > the frozen pipeline's supports on the positives AND precision >= 0.5 AND at least one support in every dataset that has positives (only SWC-registry is independent)",
+      "fail": "any support on a fixed version, or the pass rule not met",
+      "insufficient": "fewer than 3 positives (a support on a fixed version still fails)",
+      "expected": "insufficient: 2 independent SWC-107 positives (simple-dao, modifier-reentrancy); registered anyway so the result is recorded"
+    },
+    {
+      "id": "E-F5-TXORIGIN",
+      "hypothesis": "H-FOUNDRY-TXORIGIN",
+      "units": "independent set (SWC-registry)",
+      "metric": "as E-F5-REENT",
+      "min_sample": {
+        "positives": 3
+      },
+      "pass": "as E-F5-REENT",
+      "expected": "insufficient: the inventory holds 1 independent SWC-115 positive (known from the automated inventory before registration)"
+    },
+    {
+      "id": "E-F5-RAND",
+      "hypothesis": "H-FOUNDRY-RAND",
+      "units": "independent set (SWC-registry)",
+      "metric": "as E-F5-REENT",
+      "min_sample": {
+        "positives": 3
+      },
+      "pass": "as E-F5-REENT",
+      "expected": "insufficient: 1 independent positive (the SWC-120 cases duplicate the Library)"
+    },
+    {
+      "id": "E-F5-DELEGATE",
+      "hypothesis": "H-FOUNDRY-DELEGATE",
+      "units": "independent set (SWC-registry)",
+      "metric": "as E-F5-REENT",
+      "min_sample": {
+        "positives": 3
+      },
+      "pass": "as E-F5-REENT",
+      "expected": "insufficient: 0 independent SWC-112 positives (the proxy pair duplicates the Library)"
+    },
+    {
+      "id": "E-V5-REENT",
+      "hypothesis": "H-FOUNDRY-REENT (validation)",
+      "units": "validation set",
+      "metric": "supports on SmartBugs-curated reentrancy vulnerable versions; off-target supports on other classes; supports on synthetic fixed twins",
+      "min_sample": {
+        "positives": 5
+      },
+      "pass": "0 supports on a fixed twin AND recall >= 0.25 AND precision >= 0.5 (the frozen Foundry has no reentrancy template: baseline 0 by construction)",
+      "sentinel": "never 'accepted' on its own (T3 labels, set graded before)"
+    },
+    {
+      "id": "E-V5-RAND",
+      "hypothesis": "H-FOUNDRY-RAND (validation)",
+      "units": "validation set",
+      "metric": "as E-V5-REENT for bad-randomness",
+      "min_sample": {
+        "positives": 5
+      },
+      "pass": "as E-V5-REENT"
+    },
+    {
+      "id": "E-D5",
+      "hypothesis": "H-BRAIN-DISCRIMINATION: adding the Stage 5 candidates to the frozen pipeline separates more independent vulnerable/fixed pairs without supporting a fixed version",
+      "units": "independent SWC pairs whose vulnerable version carries a weakness label (count > 0)",
+      "metric": "pairs where the vulnerable version has a reproduction support and the fixed version does not: frozen pipeline alone vs frozen pipeline + candidates",
+      "min_sample": {
+        "pairs": 3
+      },
+      "pass": "0 candidate supports on fixed versions AND (separated with candidates) - (separated by the frozen pipeline) >= 2",
+      "fail": "otherwise"
+    },
+    {
+      "id": "E-M2",
+      "hypothesis": "H-MEMORY-BEHAVIOUR retested: behaviour retrieval finds past cases of the same class better than words and random on genuinely unseen code",
+      "method": "E-M1's retrieval, unchanged (behaviour-features/1, k = 3, near-duplicates excluded); pool = the Library's vulnerable versions with Solidity code (153); queries = independent (SWC-registry) vulnerable versions whose class is not 'other' and has >= 3 pool cases",
+      "metric": "precision@3 per query; paired percentile bootstrap of the mean difference, 10000 resamples, seed 5 (words) and 6 (random), 95%",
+      "min_sample": {
+        "queries": 20
+      },
+      "pass": "the 95% interval of (behaviour - words) AND of (behaviour - random) both have lower bounds > 0",
+      "fail": "otherwise",
+      "note": "E-M1 (Stage 4) stays as graded; E-M2 is a new experiment",
+      "expected": "insufficient: 12 queries (access-control 7, reentrancy 2, time-manipulation 2, arithmetic 1). A pooled figure with the exposed not-so-smart-contracts versions is reported for scale, never graded"
+    }
+  ],
+  "grading": {
+    "reproducibility": "every experiment is graded twice from the same records; Sentinel (sentinel-stage5-checks/1) reviews every grade; candidates run twice in forge per anchor (identical observations required)",
+    "promotion": "none: no grade promotes anything; promotion needs the owner"
+  },
+  "reported_not_graded": [
+    "validation set per candidate",
+    "exposed set",
+    "honeypots",
+    "per-engine frozen baseline on the independent set (detection, raised on fixed)",
+    "APEX exploration categories (evaluate5.ts apexCategories) on the Library Stage 3 records and the independent set",
+    "learning records for every miss and false positive",
+    "the demonstration"
+  ],
+  "demonstration": {
+    "target": "nssc-reentrancy-dao-source-code-dao (not-so-smart-contracts reentrancy/DAO_source_code/DAO.sol: the DAO contract of the 2016 incident; real-world incident code, independently documented). Exposed: the repository was a development input before, and eval/real-runs/not-so-smart-contracts records that the structural analyzer missed its splitDAO path. A demonstration, not an evaluation.",
+    "fallback": "swc-simple-dao (SWC-107 pair, independent) if the target cannot be compiled or run",
+    "chosen": "before any run"
+  },
+  "cost_model": "local CPU only; no API call, no paid service, no chain; on-chain execution cost is not modelled (offline, no live target): the 'real execution cost' step is NOT TESTED",
+  "evidence_levels": {
+    "BUILT": "code and tests exist",
+    "CONNECTED": "it runs inside the Stage 5 runner on real inputs",
+    "VALIDATED": "a preregistered independent grade passed and Sentinel accepted it for the owner's review",
+    "DEMONSTRATED": "shown end to end on one preregistered real example"
+  },
+  "declared_exposure": [
+    {
+      "what": "not-so-smart-contracts as a whole: used by earlier stages as a development input (records listed under sets.exposed); the author of the candidates has read those records (they describe the DAO, SpankChain, Rubixi, KotET and Parity wallet examples)",
+      "experiments": [
+        "all"
+      ]
+    },
+    {
+      "what": "directory listings (file and folder names) of both datasets at the pinned commits",
+      "experiments": [
+        "all"
+      ]
+    },
+    {
+      "what": "two SWC YAML files read to write the parser (delegate_call_to_untrusted_callee/proxy/proxy.yaml and proxy_fixed/proxy_fixed.yaml: a pair whose vulnerable side duplicates the Library)",
+      "experiments": [
+        "all"
+      ]
+    },
+    {
+      "what": "the automated inventory summary: counts by dataset, set, class and SWC label of the independent vulnerable versions, the list of pairs and of duplicates (no code read)",
+      "experiments": [
+        "all"
+      ]
+    },
+    {
+      "what": "development runs of the candidates on the Library development half (synthetic and SmartBugs-curated, including the exposed duplicates of SWC cases in that half); the candidates were changed after them (T-RAND@1c block contexts, constructor-argument policy)",
+      "experiments": [
+        "E-F5-*",
+        "E-D5"
+      ]
+    },
+    {
+      "what": "E-M1's graded Stage 4 results over the Library evaluation half (the retrieval method is unchanged since)",
+      "experiments": [
+        "E-M2"
+      ]
+    },
+    "Library audit 2026-12-04 (scratchpad audit/inventory-1072.json, audit/per-engine.json): read the Stage 3 frozen-engine cells (structural, slither, weirdness, APEX, frozen Foundry templates) for all 163 Library code versions, validation half included, as per-entry and per-class counts. These are results of the frozen baseline already graded in Stages 3 and 4; no Stage 5 candidate output on the validation half exists or was read.",
+    "Development runs of the final candidate code on the development half only (dev5-final.json, sha256 26437573b29e576e7f3a5cb633a8bd240ceb022dc32f0e85a0d7d37c80010f47), plus the earlier runs frozen read-only (audit/dev5-frozen.sha256)."
+  ],
+  "not_seen": "no candidate, frozen-pipeline engine or retrieval has run on any SWC-registry version before registration, and no SWC-registry source code has been read in this session (the two YAML label files of one exposed pair, proxy and proxy_fixed, and file names, only)",
+  "development_findings": [
+    {
+      "recorded": "2026-12-04, before any graded run (owner decision: keep the final code, no further tuning on these results)",
+      "finding": "Realistic block (roll 18,000,000; warp 1,700,000,000) added to all candidates after the constructor-argument policy. On the Library dev half it changed T-RAND@1c and T-REENT@1c outcomes: constructor policy alone reproduced 10 vulnerable versions; constructor + realistic block (final code) reproduced 9. Lost: sb-other-open-address-lottery (T-RAND@1c) and syn-randomness-blockhash (T-RAND@1c); gained: sb-reentrancy-etherstore (T-REENT@1c). Fixed versions supported: 0 in both runs.",
+      "consequence": "T-RAND@1c is expected to under-reproduce bad randomness that depends on block values the realistic block fixes; this is a known regression of the frozen code, not a reason to tune it after grading.",
+      "evidence": {
+        "constructor_only": "dev5-after.json",
+        "final": "dev5-final.json",
+        "before": "dev5-sb.json + dev5.json"
+      }
+    }
+  ]
+}
