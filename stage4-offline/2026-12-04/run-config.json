@@ -1,0 +1,37 @@
+{
+ "schema": "agentsmith-brain-stage4-run/1",
+ "date": "2026-12-04",
+ "command": "npx tsx scripts/brain-stage4.ts --run <stage 3 engine-results> --out <dir> --date 2026-12-04",
+ "code_commit": "874cf5b (branch claude/brain-stage4-179637290725786; preregistration pushed before grading)",
+ "preregistration": {
+  "file": "scripts/brain-cycle/prereg/stage4-experiments-1.json",
+  "sha256": "01c9bcb63a34eceb16692a7a7c368e4379a800ef52f5ed2629181f4d847c52a2"
+ },
+ "inputs": {
+  "run": {
+   "cells.json": "171f36816952d8c0513bcead025f51b3c346e34f9185c9c39dc2c26b8f1643b6",
+   "brain.json": "4d80842e94f7d1a81d6670b9c39137a911ae2a38b2e485df642f545cf830bcbe",
+   "raw/structural.json": "a1b04d87e424159b88be24c81f81cce83e091e2d4db6d3d16615a338aa7867b3",
+   "raw/slither.json": "27b29e8713367954462e9f50bd0f337230ee084c30b904e212d3f977f89b6d6a",
+   "raw/weirdness.json": "33ae89c7c4de169e99762831758c7227c242a1da430dc6f1bfd5a0da21d021e0",
+   "raw/apex.json": "3e3c962ad8fa4336a66dae379b7b8f00b1c9ab6e30566cfea4f577085a788844",
+   "raw/foundry.json": "b50f540ed3480e8bd8daace24c84a36e9ce16960d5c36da4aeca2808d63a2f9c"
+  },
+  "memory_rules": "memory-rules/1",
+  "behaviour": "behaviour-features/1",
+  "tools_lock_sha256": "8a11093329f64b4bf87bdc56557a75f8427428d307735f91c86e5727eec99c3a"
+ },
+ "stage3_records": "../../stage3-offline/2026-12-04/engine-results (cells.json, brain.json, raw/apex.json, raw/foundry.json) and ../../stage2-verification/2026-12-04/engine-results/raw (structural, slither, weirdness)",
+ "dataset": {
+  "library": "Security Knowledge Library intake at the same commit; 153 entries with vulnerable code (88 dev, 65 eval)",
+  "split": "sha256(entry id) first hex digit 0-7 dev, 8-f eval (Stage 3 half(), reused)",
+  "sealed_paths_read": false
+ },
+ "baselines": {
+  "foundry": "T-UC-SEND@1 frozen (registry.ts, template-author.ts, derive.ts byte-identical to 88031fc)",
+  "retrieval": "random and words nulls"
+ },
+ "network": "none",
+ "ai_calls": 0,
+ "chain": "none"
+}
