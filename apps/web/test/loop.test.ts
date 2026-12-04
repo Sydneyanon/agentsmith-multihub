@@ -55,6 +55,14 @@ describe("Loop tab", () => {
     expect(renderLoopData(view(), "sentinel", () => {}).querySelector('[data-detail="sentinel"]')!.textContent).toContain("ev/sentinel.json");
     expect(renderLoopData(view({}, {}, { stale: true, age_hours: 130 }), null, () => {}).querySelector('[role="alert"]')!.textContent).toMatch(/Stale/);
   });
+  it("keeps 'connected' apart from 'proven': the ring core shows both, and graded attempts are listed but never counted", () => {
+    const d = view({}, {}, { efficiency: { ...view().efficiency, security: { active: 0, awaiting_approval: ["LX-0001"], graded: { pass: ["LX-0001"], fail: ["LX-0005", "LX-0006"], insufficient: [], inconclusive: [] }, rule: "r" } } });
+    const svg = loopRing(d, () => {});
+    expect(svg.querySelector('[data-core="operational"]')!.textContent).toBe("8 of 8 links carry output");
+    expect(svg.querySelector('[data-core="security"]')!.textContent).toBe("0 proven security improvements");
+    const g = renderLoopData(d, null, () => {}).querySelector(".loop-graded")!;
+    expect(g.getAttribute("data-graded")).toBe("3"); expect(g.textContent).toMatch(/1 pass.*2 fail/); expect(g.textContent).toMatch(/Graded is not proven/);
+  });
   it("efficiency says 'Not enough data' rather than a number when thin", () => {
     expect(renderLoopData(view(), null, () => {}).querySelector(".loop-bar")!.textContent).toBe("Not enough data");
   });

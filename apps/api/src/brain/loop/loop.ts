@@ -104,6 +104,9 @@ export function efficiency(l: Pick<Ledger, "improvements" | "retrievals" | "expe
       calculation: "closed / registered; closed = recorded verdict AND Sentinel review AND result persisted AND what it taught was retrieved and changed a later decision", parts },
     security: { active: l.improvements.filter((i) => i.state === "active" && i.security_capability).length,
       awaiting_approval: l.improvements.filter((i) => i.state === "awaiting_human_approval" && i.security_capability).map((i) => i.id),
+      /** security candidates that were graded on unseen data, by verdict: attempts, never counted as improvements */
+      graded: (["pass", "fail", "insufficient", "inconclusive"] as const).reduce<Record<string, string[]>>((a, v) => ({ ...a,
+        [v]: l.improvements.filter((i) => i.security_capability && i.prereg && i.verdict === v).map((i) => i.id) }), {}),
       rule: "A security capability improvement counts only when it passed on unseen data, Sentinel confirmed it and the owner approved it. Awaiting approval is listed, not counted." },
   };
 }

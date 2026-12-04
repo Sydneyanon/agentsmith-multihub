@@ -68,6 +68,9 @@ describe("loop acceptance tests", () => {
     const e = efficiency(ledger());
     expect(e.operational).toMatchObject({ registered: 3, closed: 1, enough_data: true }); expect(e.operational.value).toBeCloseTo(1 / 3);
     expect(e.security).toMatchObject({ active: 0, awaiting_approval: ["LX-A", "LX-B"] }); // awaiting approval is never counted as proven
+    // graded attempts are listed by verdict and never added to the proven count
+    const g = efficiency(ledger({ improvements: [imp("LX-A"), imp("LX-F", { verdict: "fail", state: "failed" })] })).security;
+    expect(g.graded).toMatchObject({ pass: ["LX-A"], fail: ["LX-F"] }); expect(g.active).toBe(0);
   });
   it("10. stale: a ledger older than the limit is flagged", () => {
     expect(loopView(ledger(), new Date("2026-12-09T00:00:00Z")).stale).toBe(true); expect(loopView(ledger(), NOW).stale).toBe(false);

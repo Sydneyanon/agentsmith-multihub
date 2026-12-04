@@ -1,0 +1,8486 @@
+{
+ "demonstration": "D-0002",
+ "kind": "measured demonstration, not a graded experiment",
+ "memory_M1": [
+  "EXP-0001",
+  "EXP-0002"
+ ],
+ "memory_M2": [
+  "EXP-0001",
+  "EXP-0002",
+  "EXP-0004",
+  "EXP-0005",
+  "EXP-0006"
+ ],
+ "versions": 163,
+ "compile_failures": 8,
+ "successful_runs": 155,
+ "slither": {
+  "M0": {
+   "wasted": 8,
+   "good_lost": 0
+  },
+  "M1": {
+   "wasted": 7,
+   "good_lost": 0
+  },
+  "M2": {
+   "wasted": 3,
+   "good_lost": 0
+  }
+ },
+ "shadow_leads": {
+  "M1": 6,
+  "M2": 0,
+  "M1_versions": 4,
+  "M2_versions": 0
+ },
+ "plans_changed_M1_to_M2": 8,
+ "plans_citing_a_failed_lesson": 163,
+ "rows": [
+  {
+   "id": "sb-access-control-arbitrary-location-write-simple/vulnerable.sol",
+   "entry_class": "sb-access-control-arbitrary-location-write-simple",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-access-control-fibonaccibalance/vulnerable.sol",
+   "entry_class": "sb-access-control-fibonaccibalance",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-access-control-incorrect-constructor-name1/vulnerable.sol",
+   "entry_class": "sb-access-control-incorrect-constructor-name1",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-access-control-incorrect-constructor-name2/vulnerable.sol",
+   "entry_class": "sb-access-control-incorrect-constructor-name2",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-access-control-incorrect-constructor-name3/vulnerable.sol",
+   "entry_class": "sb-access-control-incorrect-constructor-name3",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-access-control-mapping-write/vulnerable.sol",
+   "entry_class": "sb-access-control-mapping-write",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-access-control-multiowned-vulnerable/vulnerable.sol",
+   "entry_class": "sb-access-control-multiowned-vulnerable",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-access-control-mycontract/vulnerable.sol",
+   "entry_class": "sb-access-control-mycontract",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-access-control-parity-wallet-bug-1/vulnerable.sol",
+   "entry_class": "sb-access-control-parity-wallet-bug-1",
+   "truth": "compile_failed",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "skip",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "skip",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-access-control-parity-wallet-bug-2/vulnerable.sol",
+   "entry_class": "sb-access-control-parity-wallet-bug-2",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-access-control-phishable/vulnerable.sol",
+   "entry_class": "sb-access-control-phishable",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-access-control-proxy/vulnerable.sol",
+   "entry_class": "sb-access-control-proxy",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-access-control-rubixi/vulnerable.sol",
+   "entry_class": "sb-access-control-rubixi",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-access-control-simple-suicide/vulnerable.sol",
+   "entry_class": "sb-access-control-simple-suicide",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-access-control-unprotected0/vulnerable.sol",
+   "entry_class": "sb-access-control-unprotected0",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-access-control-wallet-02-refund-nosub/vulnerable.sol",
+   "entry_class": "sb-access-control-wallet-02-refund-nosub",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-access-control-wallet-03-wrong-constructor/vulnerable.sol",
+   "entry_class": "sb-access-control-wallet-03-wrong-constructor",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-access-control-wallet-04-confused-sign/vulnerable.sol",
+   "entry_class": "sb-access-control-wallet-04-confused-sign",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-arithmetic-bectoken/vulnerable.sol",
+   "entry_class": "sb-arithmetic-bectoken",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-arithmetic-insecure-transfer/vulnerable.sol",
+   "entry_class": "sb-arithmetic-insecure-transfer",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-arithmetic-integer-overflow-1/vulnerable.sol",
+   "entry_class": "sb-arithmetic-integer-overflow-1",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-arithmetic-integer-overflow-add/vulnerable.sol",
+   "entry_class": "sb-arithmetic-integer-overflow-add",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-arithmetic-integer-overflow-benign-1/vulnerable.sol",
+   "entry_class": "sb-arithmetic-integer-overflow-benign-1",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-arithmetic-integer-overflow-mapping-sym-1/vulnerable.sol",
+   "entry_class": "sb-arithmetic-integer-overflow-mapping-sym-1",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-arithmetic-integer-overflow-minimal/vulnerable.sol",
+   "entry_class": "sb-arithmetic-integer-overflow-minimal",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-arithmetic-integer-overflow-mul/vulnerable.sol",
+   "entry_class": "sb-arithmetic-integer-overflow-mul",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-arithmetic-integer-overflow-multitx-multifunc-feasible/vulnerable.sol",
+   "entry_class": "sb-arithmetic-integer-overflow-multitx-multifunc-feasible",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-arithmetic-integer-overflow-multitx-onefunc-feasible/vulnerable.sol",
+   "entry_class": "sb-arithmetic-integer-overflow-multitx-onefunc-feasible",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-arithmetic-overflow-simple-add/vulnerable.sol",
+   "entry_class": "sb-arithmetic-overflow-simple-add",
+   "truth": "compile_failed",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "skip",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "skip",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-arithmetic-overflow-single-tx/vulnerable.sol",
+   "entry_class": "sb-arithmetic-overflow-single-tx",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-arithmetic-timelock/vulnerable.sol",
+   "entry_class": "sb-arithmetic-timelock",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-arithmetic-token/vulnerable.sol",
+   "entry_class": "sb-arithmetic-token",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-arithmetic-tokensalechallenge/vulnerable.sol",
+   "entry_class": "sb-arithmetic-tokensalechallenge",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-bad-randomness-blackjack/vulnerable.sol",
+   "entry_class": "sb-bad-randomness-blackjack",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-bad-randomness-etheraffle/vulnerable.sol",
+   "entry_class": "sb-bad-randomness-etheraffle",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-bad-randomness-guess-the-random-number/vulnerable.sol",
+   "entry_class": "sb-bad-randomness-guess-the-random-number",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-bad-randomness-lottery/vulnerable.sol",
+   "entry_class": "sb-bad-randomness-lottery",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-bad-randomness-lucky-doubler/vulnerable.sol",
+   "entry_class": "sb-bad-randomness-lucky-doubler",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-bad-randomness-old-blockhash/vulnerable.sol",
+   "entry_class": "sb-bad-randomness-old-blockhash",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-bad-randomness-random-number-generator/vulnerable.sol",
+   "entry_class": "sb-bad-randomness-random-number-generator",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-bad-randomness-smart-billions/vulnerable.sol",
+   "entry_class": "sb-bad-randomness-smart-billions",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-denial-of-service-auction/vulnerable.sol",
+   "entry_class": "sb-denial-of-service-auction",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-denial-of-service-dos-address/vulnerable.sol",
+   "entry_class": "sb-denial-of-service-dos-address",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-denial-of-service-dos-number/vulnerable.sol",
+   "entry_class": "sb-denial-of-service-dos-number",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-denial-of-service-dos-simple/vulnerable.sol",
+   "entry_class": "sb-denial-of-service-dos-simple",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-denial-of-service-list-dos/vulnerable.sol",
+   "entry_class": "sb-denial-of-service-list-dos",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-denial-of-service-send-loop/vulnerable.sol",
+   "entry_class": "sb-denial-of-service-send-loop",
+   "truth": "compile_failed",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "skip",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "skip",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-front-running-erc20/vulnerable.sol",
+   "entry_class": "sb-front-running-erc20",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-front-running-eth-tx-order-dependence-minimal/vulnerable.sol",
+   "entry_class": "sb-front-running-eth-tx-order-dependence-minimal",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-front-running-findthishash/vulnerable.sol",
+   "entry_class": "sb-front-running-findthishash",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-front-running-odds-and-evens/vulnerable.sol",
+   "entry_class": "sb-front-running-odds-and-evens",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-other-crypto-roulette/vulnerable.sol",
+   "entry_class": "sb-other-crypto-roulette",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-other-name-registrar/vulnerable.sol",
+   "entry_class": "sb-other-name-registrar",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-other-open-address-lottery/vulnerable.sol",
+   "entry_class": "sb-other-open-address-lottery",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-reentrancy-0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f/vulnerable.sol",
+   "entry_class": "sb-reentrancy-0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-reentrancy-0x23a91059fdc9579a9fbd0edc5f2ea0bfdb70deb4/vulnerable.sol",
+   "entry_class": "sb-reentrancy-0x23a91059fdc9579a9fbd0edc5f2ea0bfdb70deb4",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-reentrancy-0x4320e6f8c05b27ab4707cd1f6d5ce6f3e4b3a5a1/vulnerable.sol",
+   "entry_class": "sb-reentrancy-0x4320e6f8c05b27ab4707cd1f6d5ce6f3e4b3a5a1",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-reentrancy-0x4e73b32ed6c35f570686b89848e5f39f20ecc106/vulnerable.sol",
+   "entry_class": "sb-reentrancy-0x4e73b32ed6c35f570686b89848e5f39f20ecc106",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-reentrancy-0x561eac93c92360949ab1f1403323e6db345cbf31/vulnerable.sol",
+   "entry_class": "sb-reentrancy-0x561eac93c92360949ab1f1403323e6db345cbf31",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-reentrancy-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839/vulnerable.sol",
+   "entry_class": "sb-reentrancy-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-reentrancy-0x7541b76cb60f4c60af330c208b0623b7f54bf615/vulnerable.sol",
+   "entry_class": "sb-reentrancy-0x7541b76cb60f4c60af330c208b0623b7f54bf615",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-reentrancy-0x7a8721a9d64c74da899424c1b52acbf58ddc9782/vulnerable.sol",
+   "entry_class": "sb-reentrancy-0x7a8721a9d64c74da899424c1b52acbf58ddc9782",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-reentrancy-0x7b368c4e805c3870b6c49a3f1f49f69af8662cf3/vulnerable.sol",
+   "entry_class": "sb-reentrancy-0x7b368c4e805c3870b6c49a3f1f49f69af8662cf3",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-reentrancy-0x8c7777c45481dba411450c228cb692ac3d550344/vulnerable.sol",
+   "entry_class": "sb-reentrancy-0x8c7777c45481dba411450c228cb692ac3d550344",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-reentrancy-0x93c32845fae42c83a70e5f06214c8433665c2ab5/vulnerable.sol",
+   "entry_class": "sb-reentrancy-0x93c32845fae42c83a70e5f06214c8433665c2ab5",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-reentrancy-0x941d225236464a25eb18076df7da6a91d0f95e9e/vulnerable.sol",
+   "entry_class": "sb-reentrancy-0x941d225236464a25eb18076df7da6a91d0f95e9e",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-reentrancy-0x96edbe868531bd23a6c05e9d0c424ea64fb1b78b/vulnerable.sol",
+   "entry_class": "sb-reentrancy-0x96edbe868531bd23a6c05e9d0c424ea64fb1b78b",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-reentrancy-0xaae1f51cf3339f18b6d3f3bdc75a5facd744b0b8/vulnerable.sol",
+   "entry_class": "sb-reentrancy-0xaae1f51cf3339f18b6d3f3bdc75a5facd744b0b8",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-reentrancy-0xb5e1b1ee15c6fa0e48fce100125569d430f1bd12/vulnerable.sol",
+   "entry_class": "sb-reentrancy-0xb5e1b1ee15c6fa0e48fce100125569d430f1bd12",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-reentrancy-0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e/vulnerable.sol",
+   "entry_class": "sb-reentrancy-0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-reentrancy-0xbaf51e761510c1a11bf48dd87c0307ac8a8c8a4f/vulnerable.sol",
+   "entry_class": "sb-reentrancy-0xbaf51e761510c1a11bf48dd87c0307ac8a8c8a4f",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-reentrancy-0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888/vulnerable.sol",
+   "entry_class": "sb-reentrancy-0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-reentrancy-0xcead721ef5b11f1a7b530171aab69b16c5e66b6e/vulnerable.sol",
+   "entry_class": "sb-reentrancy-0xcead721ef5b11f1a7b530171aab69b16c5e66b6e",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-reentrancy-0xf015c35649c82f5467c9c74b7f28ee67665aad68/vulnerable.sol",
+   "entry_class": "sb-reentrancy-0xf015c35649c82f5467c9c74b7f28ee67665aad68",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-reentrancy-etherbank/vulnerable.sol",
+   "entry_class": "sb-reentrancy-etherbank",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-reentrancy-etherstore/vulnerable.sol",
+   "entry_class": "sb-reentrancy-etherstore",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-reentrancy-modifier-reentrancy/vulnerable.sol",
+   "entry_class": "sb-reentrancy-modifier-reentrancy",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-reentrancy-reentrance/vulnerable.sol",
+   "entry_class": "sb-reentrancy-reentrance",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-reentrancy-reentrancy-bonus/vulnerable.sol",
+   "entry_class": "sb-reentrancy-reentrancy-bonus",
+   "truth": "compile_failed",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-reentrancy-reentrancy-cross-function/vulnerable.sol",
+   "entry_class": "sb-reentrancy-reentrancy-cross-function",
+   "truth": "compile_failed",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-reentrancy-reentrancy-dao/vulnerable.sol",
+   "entry_class": "sb-reentrancy-reentrancy-dao",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-reentrancy-reentrancy-insecure/vulnerable.sol",
+   "entry_class": "sb-reentrancy-reentrancy-insecure",
+   "truth": "compile_failed",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "skip",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "skip",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "skip",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-reentrancy-reentrancy-simple/vulnerable.sol",
+   "entry_class": "sb-reentrancy-reentrancy-simple",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-reentrancy-simple-dao/vulnerable.sol",
+   "entry_class": "sb-reentrancy-simple-dao",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-reentrancy-spank-chain-payment/vulnerable.sol",
+   "entry_class": "sb-reentrancy-spank-chain-payment",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-short-addresses-short-address-example/vulnerable.sol",
+   "entry_class": "sb-short-addresses-short-address-example",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-time-manipulation-ether-lotto/vulnerable.sol",
+   "entry_class": "sb-time-manipulation-ether-lotto",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [
+     "structural-time/c1@43"
+    ],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-time-manipulation-governmental-survey/vulnerable.sol",
+   "entry_class": "sb-time-manipulation-governmental-survey",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-time-manipulation-lottopollo/vulnerable.sol",
+   "entry_class": "sb-time-manipulation-lottopollo",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-time-manipulation-roulette/vulnerable.sol",
+   "entry_class": "sb-time-manipulation-roulette",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [
+     "structural-time/c1@21",
+     "structural-time/c1@21"
+    ],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-time-manipulation-timed-crowdsale/vulnerable.sol",
+   "entry_class": "sb-time-manipulation-timed-crowdsale",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x07f7ecb66d788ab01dc93b9b71a88401de7d0f2e/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0x07f7ecb66d788ab01dc93b9b71a88401de7d0f2e",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x0cbe050f75bc8f8c2d6c0d249fea125fd6e1acc9/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0x0cbe050f75bc8f8c2d6c0d249fea125fd6e1acc9",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x19cf8481ea15427a98ba3cdd6d9e14690011ab10/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0x19cf8481ea15427a98ba3cdd6d9e14690011ab10",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x2972d548497286d18e92b5fa1f8f9139e5653fd2/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0x2972d548497286d18e92b5fa1f8f9139e5653fd2",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x39cfd754c85023648bf003bea2dd498c5612abfa/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0x39cfd754c85023648bf003bea2dd498c5612abfa",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x3a0e9acd953ffc0dd18d63603488846a6b8b2b01/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0x3a0e9acd953ffc0dd18d63603488846a6b8b2b01",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x3e013fc32a54c4c5b6991ba539dcd0ec4355c859/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0x3e013fc32a54c4c5b6991ba539dcd0ec4355c859",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x3f2ef511aa6e75231e4deafc7a3d2ecab3741de2/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0x3f2ef511aa6e75231e4deafc7a3d2ecab3741de2",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x4051334adc52057aca763453820cb0e045076ef3/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0x4051334adc52057aca763453820cb0e045076ef3",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x4a66ad0bca2d700f11e1f2fc2c106f7d3264504c/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0x4a66ad0bca2d700f11e1f2fc2c106f7d3264504c",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x4b71ad9c1a84b9b643aa54fdd66e2dec96e8b152/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0x4b71ad9c1a84b9b643aa54fdd66e2dec96e8b152",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x524960d55174d912768678d8c606b4d50b79d7b1/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0x524960d55174d912768678d8c606b4d50b79d7b1",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x52d2e0f9b01101a59b38a3d05c80b7618aeed984/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0x52d2e0f9b01101a59b38a3d05c80b7618aeed984",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x5aa88d2901c68fda244f1d0584400368d2c8e739/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0x5aa88d2901c68fda244f1d0584400368d2c8e739",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x610495793564aed0f9c7fc48dc4c7c9151d34fd6/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0x610495793564aed0f9c7fc48dc4c7c9151d34fd6",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x663e4229142a27f00bafb5d087e1e730648314c3/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0x663e4229142a27f00bafb5d087e1e730648314c3",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [
+     "structural-time/c1@1131"
+    ],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x70f9eddb3931491aab1aeafbc1e7f1ca2a012db4/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0x70f9eddb3931491aab1aeafbc1e7f1ca2a012db4",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x78c2a1e91b52bca4130b6ed9edd9fbcfd4671c37/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0x78c2a1e91b52bca4130b6ed9edd9fbcfd4671c37",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x7a4349a749e59a5736efb7826ee3496a2dfd5489/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0x7a4349a749e59a5736efb7826ee3496a2dfd5489",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x7d09edb07d23acb532a82be3da5c17d9d85806b4/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0x7d09edb07d23acb532a82be3da5c17d9d85806b4",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x806a6bd219f162442d992bdc4ee6eba1f2c5a707/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0x806a6bd219f162442d992bdc4ee6eba1f2c5a707",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x84d9ec85c9c568eb332b7226a8f826d897e0a4a8/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0x84d9ec85c9c568eb332b7226a8f826d897e0a4a8",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x89c1b3807d4c67df034fffb62f3509561218d30b/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0x89c1b3807d4c67df034fffb62f3509561218d30b",
+   "truth": "compile_failed",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x8fd1e427396ddb511533cf9abdbebd0a7e08da35/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0x8fd1e427396ddb511533cf9abdbebd0a7e08da35",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x958a8f594101d2c0485a52319f29b2647f2ebc06/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0x958a8f594101d2c0485a52319f29b2647f2ebc06",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x9d06cbafa865037a01d322d3f4222fa3e04e5488/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0x9d06cbafa865037a01d322d3f4222fa3e04e5488",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xa1fceeff3acc57d257b917e30c4df661401d6431/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0xa1fceeff3acc57d257b917e30c4df661401d6431",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xa46edd6a9a93feec36576ee5048146870ea2c3ae/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0xa46edd6a9a93feec36576ee5048146870ea2c3ae",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xb0510d68f210b7db66e8c7c814f22680f2b8d1d6/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0xb0510d68f210b7db66e8c7c814f22680f2b8d1d6",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xb11b2fed6c9354f7aa2f658d3b4d7b31d8a13b77/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0xb11b2fed6c9354f7aa2f658d3b4d7b31d8a13b77",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xb37f18af15bafb869a065b61fc83cfc44ed9cc27/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0xb37f18af15bafb869a065b61fc83cfc44ed9cc27",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xb620cee6b52f96f3c6b253e6eea556aa2d214a99/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0xb620cee6b52f96f3c6b253e6eea556aa2d214a99",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xb7c5c5aa4d42967efe906e1b66cb8df9cebf04f7/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0xb7c5c5aa4d42967efe906e1b66cb8df9cebf04f7",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xbaa3de6504690efb064420d89e871c27065cdd52/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0xbaa3de6504690efb064420d89e871c27065cdd52",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xbebbfe5b549f5db6e6c78ca97cac19d1fb03082c/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0xbebbfe5b549f5db6e6c78ca97cac19d1fb03082c",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xd2018bfaa266a9ec0a1a84b061640faa009def76/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0xd2018bfaa266a9ec0a1a84b061640faa009def76",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xd5967fed03e85d1cce44cab284695b41bc675b5c/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0xd5967fed03e85d1cce44cab284695b41bc675b5c",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xdb1c55f6926e7d847ddf8678905ad871a68199d2/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0xdb1c55f6926e7d847ddf8678905ad871a68199d2",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xe09b1ab8111c2729a76f16de96bc86a7af837928/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0xe09b1ab8111c2729a76f16de96bc86a7af837928",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xe4eabdca81e31d9acbc4af76b30f532b6ed7f3bf/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0xe4eabdca81e31d9acbc4af76b30f532b6ed7f3bf",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xe82f0742a71a02b9e9ffc142fdcb6eb1ed06fb87/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0xe82f0742a71a02b9e9ffc142fdcb6eb1ed06fb87",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xe894d54dca59cb53fe9cbc5155093605c7068220/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0xe894d54dca59cb53fe9cbc5155093605c7068220",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xec329ffc97d75fe03428ae155fc7793431487f63/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0xec329ffc97d75fe03428ae155fc7793431487f63",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xf2570186500a46986f3139f65afedc2afe4f445d/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0xf2570186500a46986f3139f65afedc2afe4f445d",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xf29ebe930a539a60279ace72c707cba851a57707/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0xf29ebe930a539a60279ace72c707cba851a57707",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xf70d589d76eebdd7c12cc5eec99f8f6fa4233b9e/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-0xf70d589d76eebdd7c12cc5eec99f8f6fa4233b9e",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-etherpot-lotto/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-etherpot-lotto",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-king-of-the-ether-throne/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-king-of-the-ether-throne",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-lotto/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-lotto",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-mishandled/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-mishandled",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-unchecked-return-value/vulnerable.sol",
+   "entry_class": "sb-unchecked-low-level-calls-unchecked-return-value",
+   "truth": "compile_failed",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "skip",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "skip",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "syn-access-delegatecall/fixed.sol",
+   "entry_class": "syn-access-delegatecall",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "syn-access-delegatecall/vulnerable.sol",
+   "entry_class": "syn-access-delegatecall",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "syn-access-open-setter/fixed.sol",
+   "entry_class": "syn-access-open-setter",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "syn-access-open-setter/vulnerable.sol",
+   "entry_class": "syn-access-open-setter",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "syn-access-tx-origin/fixed.sol",
+   "entry_class": "syn-access-tx-origin",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "syn-access-tx-origin/vulnerable.sol",
+   "entry_class": "syn-access-tx-origin",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "syn-arithmetic-unchecked-block/fixed.sol",
+   "entry_class": "syn-arithmetic-unchecked-block",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "syn-arithmetic-unchecked-block/vulnerable.sol",
+   "entry_class": "syn-arithmetic-unchecked-block",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "syn-initializer-reinit/fixed.sol",
+   "entry_class": "syn-initializer-reinit",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "syn-initializer-reinit/vulnerable.sol",
+   "entry_class": "syn-initializer-reinit",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "syn-randomness-blockhash/fixed.sol",
+   "entry_class": "syn-randomness-blockhash",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "syn-randomness-blockhash/vulnerable.sol",
+   "entry_class": "syn-randomness-blockhash",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [
+     "structural-time/c1@8",
+     "structural-time/c1@8"
+    ],
+    "retrieved": [
+     "EXP-0002",
+     "EXP-0001"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002",
+     "EXP-0001",
+     "EXP-0005",
+     "EXP-0006"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     },
+     {
+      "what": "structural-time/c1",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ],
+      "why": "LX-0005 fail"
+     },
+     {
+      "what": "unchecked-call/token-return/c1",
+      "cites": [
+       "EXP-0006"
+      ],
+      "why": "LX-0006 fail"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     },
+     {
+      "engine": "structural-time/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0001",
+       "EXP-0005"
+      ]
+     },
+     {
+      "engine": "unchecked-call/token-return/c1",
+      "action": "skip",
+      "cites": [
+       "EXP-0006"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "syn-reentrancy-cross-function/fixed.sol",
+   "entry_class": "syn-reentrancy-cross-function",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "syn-reentrancy-cross-function/vulnerable.sol",
+   "entry_class": "syn-reentrancy-cross-function",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "syn-reentrancy-withdraw/fixed.sol",
+   "entry_class": "syn-reentrancy-withdraw",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "syn-reentrancy-withdraw/vulnerable.sol",
+   "entry_class": "syn-reentrancy-withdraw",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "syn-unchecked-call-return/fixed.sol",
+   "entry_class": "syn-unchecked-call-return",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "syn-unchecked-call-return/vulnerable.sol",
+   "entry_class": "syn-unchecked-call-return",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "syn-unchecked-send/fixed.sol",
+   "entry_class": "syn-unchecked-send",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "syn-unchecked-send/vulnerable.sol",
+   "entry_class": "syn-unchecked-send",
+   "truth": "ran",
+   "M0": {
+    "slither": "run"
+   },
+   "M1": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0002"
+    ]
+   },
+   "M2": {
+    "slither": "run",
+    "leads": [],
+    "retrieved": [
+     "EXP-0004",
+     "EXP-0002"
+    ],
+    "avoided": [
+     {
+      "what": "brain-select/slither-compile/c1 alone (LX-0002)",
+      "cites": [
+       "EXP-0004"
+      ],
+      "why": "LX-0004: the learned policies did not beat the fixed compiler-availability rule on unseen real contracts (R0 52/56, L1 37/56, L2 53/56, 0 good runs lost)"
+     }
+    ],
+    "steps": [
+     {
+      "engine": "slither",
+      "action": "run",
+      "cites": [
+       "EXP-0004"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -22,7 +22,7 @@ export interface LoopData {
   generated_at: string; now: string; stale: boolean; age_hours: number; overall: string; idle: boolean; broken_at: { stages: string[]; connections: string[] };
   stages: LoopStage[]; connections: LoopConnection[];
   efficiency: { operational: { registered: number; closed: number; value: number | null; enough_data: boolean; label: string; calculation: string; parts: Array<Record<string, unknown>> };
-    security: { active: number; awaiting_approval: string[]; rule: string } };
+    security: { active: number; awaiting_approval: string[]; graded?: Record<string, string[]>; rule: string } };
   improvements: LoopImprovement[]; experience: Array<{ id: string; recorded_at: string; source: string; summary: string; path: string }>;
   retrievals: Array<{ id: string; at: string; experience: string; used_by: string; decision: string; changed_decision: boolean; measured: string }>;
   weaknesses: Array<{ id: string; rank: number; title: string; component: string; evidence: string; impact: string; status: string }>;
@@ -79,7 +79,7 @@ function mesh(): SVGGElement {
 }
 
 /** The ring as SVG. Exported for tests: every stage node and connection carries data-health so tests read what is drawn. */
-export function loopRing(d: Pick<LoopData, "stages" | "connections" | "overall" | "idle">, onSelect: (id: string) => void, selected: string | null = null): SVGSVGElement {
+export function loopRing(d: Pick<LoopData, "stages" | "connections" | "overall" | "idle"> & { efficiency?: LoopData["efficiency"] }, onSelect: (id: string) => void, selected: string | null = null): SVGSVGElement {
   const n = d.stages.length; const off = (NODE + 6) / R;
   const ov = OVERALL[d.overall];
   const svg = s("svg", { viewBox: "0 0 440 440", class: `loop-ring overall-${d.overall} tone-${ov?.tone ?? "grey"}${d.idle ? " is-idle" : ""}`, role: "group", "aria-label": `Self-improvement loop: ${ov?.label ?? d.overall}` });
@@ -87,7 +87,9 @@ export function loopRing(d: Pick<LoopData, "stages" | "connections" | "overall" 
   svg.append(s("circle", { cx: CX, cy: CY, r: R, class: "ring-track" }), s("circle", { cx: CX, cy: CY, r: CORE, class: "ring-core" }), mesh(),
     s("text", { x: CX, y: CY + 30, class: "ring-core-text", "text-anchor": "middle" }, "Brain"),
     s("text", { x: CX, y: CY + 46, class: "ring-core-sub", "text-anchor": "middle" }, ov?.label ?? d.overall),
-    s("text", { x: CX, y: CY + 59, class: "ring-core-sub", "text-anchor": "middle" }, `${healthy} of ${d.connections.length} links carry output`));
+    s("text", { x: CX, y: CY + 59, class: "ring-core-sub", "text-anchor": "middle", "data-core": "operational" }, `${healthy} of ${d.connections.length} links carry output`),
+    // connected is not improved: the proven security count sits under the link count, so the ring never reads as a security claim
+    ...(d.efficiency ? [s("text", { x: CX, y: CY + 72, class: "ring-core-sub", "text-anchor": "middle", "data-core": "security" }, `${d.efficiency.security.active} proven security improvement${d.efficiency.security.active === 1 ? "" : "s"}`)] : []));
   d.connections.forEach((c, i) => {
     const a = angle(i, n) + off; const b = angle(i + 1, n) - off; const mid = (a + b) / 2; const cut = c.health === "broken" ? 0.07 : 0;
     const g = s("g", { class: `ring-conn conn-${c.health}${c.feedback ? " conn-feedback" : ""}`, "data-conn": `${c.from}->${c.to}`, "data-health": c.health });
@@ -117,6 +119,14 @@ export function loopRing(d: Pick<LoopData, "stages" | "connections" | "overall" 
 }
 
 // ------------------------------------------------------------------------------------------------ panels
+/** security candidates graded on unseen data, by verdict: attempts, shown apart from the proven count and never added to it */
+function gradedLine(g: Record<string, string[]> | undefined): HTMLElement | null {
+  if (!g) return null; const all = Object.values(g).flat(); if (!all.length) return null;
+  const tone: Record<string, Tone> = { pass: "green", fail: "red", insufficient: "grey", inconclusive: "grey" };
+  return h("p", { class: "small loop-graded", "data-graded": String(all.length) }, `Security candidates graded on unseen data: ${all.length}. `,
+    ...Object.entries(g).filter(([, ids]) => ids.length).map(([v, ids]) => chip(`${ids.length} ${v}`, tone[v] ?? "grey")),
+    " Graded is not proven: a pass still needs Sentinel and your approval.");
+}
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 export function efficiencyPanel(e: LoopData["efficiency"]): HTMLElement {
   const op = e.operational;
@@ -128,6 +138,7 @@ export function efficiencyPanel(e: LoopData["efficiency"]): HTMLElement {
     bar, h("p", { class: "small" }, op.label),
     h("p", { class: "loop-sec" }, h("span", {}, "Proven security improvement"), h("strong", {}, String(e.security.active))),
     h("p", { class: "small muted" }, e.security.awaiting_approval.length ? h("span", {}, "Awaiting your approval, not counted: ", ...e.security.awaiting_approval.map((x) => mono(x))) : "None awaiting approval."),
+    gradedLine(e.security.graded),
     h("details", { class: "small" }, h("summary", {}, "How these are calculated"), h("p", {}, "Operational: ", op.calculation),
       h("ul", {}, ...op.parts.map((p) => h("li", {}, mono(String(p.id)), ": ", ...(["verdict", "sentinel", "persisted", "learning_used"] as const).map((k) => chip(`${p[k] ? "✓" : "✕"} ${k.replace("_", " ")}`, p[k] ? "green" : "grey"))))),
       h("p", {}, "Security: ", e.security.rule, " Operational efficiency says the loop runs; it is not evidence that any engine got better.")),
