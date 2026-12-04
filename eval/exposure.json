@@ -147,7 +147,8 @@
    "corpus": "smartbugs-curated@230e649123477eff332742a59a1c7cc6dc286cab",
    "status": "scored",
    "evidence": "Layer 1 capability check (eval/layer1/REGISTRATION.md, RESULT.md), scored once 2026-11-30: pooled in-scope recall 0.776 (reentrancy 0.774, access_control 0.778, unchecked 1.000, arithmetic 0.000 [0.4.x vs 0.8.x overflow semantics]); 0 parse problems/143. Capability claim only, NOT blind. Any later structural version on this set is regression (seen).",
-   "trainingExposure": "n/a (deterministic analyzer; public dataset does not aid it)"
+   "trainingExposure": "n/a (deterministic analyzer; public dataset does not aid it)",
+   "correction": "2026-12-05 (CLAUDE-BRIEF N-02, eval/layer1/CORRECTION-2026-12-05.md): the bracket '[0.4.x vs 0.8.x overflow semantics]' is wrong. No overflow detector ever existed in structural-solidity (0 mentions in the 8 commits of specialists.ts); arithmetic 0.000 means the engine has no arithmetic capability, not a compiler-semantics mismatch. The evidence text above is kept as written."
   },
   {
    "capability": "security-knowledge-library@1 (phase 1)",
