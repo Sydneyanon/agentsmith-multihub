@@ -80,6 +80,8 @@ export const NAV: Array<{ id: string; label: string; hash: string; later?: strin
   { id: "engines", label: "Sentinel", hash: "#/engines", short: "Sentinel" },
   // the truth loop as the records show it: lead, challenge, reproduction, adjudication, experience (read-only)
   { id: "brain", label: "Brain", hash: "#/brain", short: "Brain" },
+  // the self-improvement loop: ring, efficiency, pipeline, history (read-only, from the loop ledger)
+  { id: "loop", label: "Loop", hash: "#/loop", short: "Loop" },
   // private chat with Claude, Grok and GPT (draft 0049)
   { id: "council", label: "Council", hash: "#/council", short: "Council" },
   { id: "control", label: "Engine room", hash: "#/control", short: "Engine", hidden: true },

@@ -1,6 +1,7 @@
 import { clear, h } from "./dom.js";
 import { ApiError } from "./api.js";
-import { chip, empty, errorState, kv, loadInto, panel, statCard } from "./components.js";
+import { chip, empty, errorState, kv, panel, statCard } from "./components.js";
+import { liveInto, liveLoader } from "./live.js";
 import type { Ctx } from "./ctx.js";
 import { exactTime, relativeTime } from "./format.js";
 import { linkWith } from "./router.js";
@@ -25,7 +26,7 @@ const COMMIT = /^[0-9a-f]{40}$/;
 export function proposalsTab(ctx: Ctx): HTMLElement {
   const box = h("div", {}); const out = h("div", {});
   const who = h("input", { id: "prop-who", type: "text", placeholder: "your name (recorded with every decision)", autocomplete: "off", value: "owner" });
-  const load = () => loadInto(box, () => ctx.api.get<{ installed: boolean; items: Proposal[] }>("/v1/research/proposals"), (d) => {
+  const load: () => void = liveLoader(box, () => ctx.api.get<{ installed: boolean; items: Proposal[] }>("/v1/research/proposals"), (d) => {
     if (!d.installed) return empty("Approval records are not installed here", "Draft migration 0034 (research approvals) is not applied in this environment, so no proposal can be recorded and the legacy behaviour applies.");
     const n = (s: string) => d.items.filter((p) => p.state === s).length;
     return h("div", { class: "stack" },
