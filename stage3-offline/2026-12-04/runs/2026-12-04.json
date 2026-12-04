@@ -1,0 +1,2798 @@
+{
+ "schema": "agentsmith-brain-cycle-run/2",
+ "run": 1,
+ "date": "2026-12-04",
+ "main_sha": "2f5996cccaed90e64ea0be87c6c3f9e292c0980d",
+ "previous_main_sha": null,
+ "nothing_new": false,
+ "changes": {
+  "commit_changed": true,
+  "library_changed": true,
+  "candidates_changed": [
+   "C-H2-STATE-2",
+   "C-X-STATE-SEQUENCE-2",
+   "C-FUNCTION-ID-1",
+   "C-SELECTION-1"
+  ],
+  "entries_added": 0,
+  "entries_removed": 0,
+  "levels_changed": []
+ },
+ "library": {
+  "entries": 1072,
+  "with_code": 153,
+  "two_versions": 10,
+  "real_pairs": 0,
+  "synthetic_pairs": 10,
+  "versions_studied": 163
+ },
+ "engines": [
+  {
+   "engine": "structural",
+   "entries": 1072,
+   "executed_entries": 153,
+   "cells": 1082,
+   "ran": 163,
+   "abstained": 0,
+   "failed": 0,
+   "not_applicable": 0,
+   "not_run": [
+    {
+     "reason": "no_source",
+     "count": 919
+    }
+   ],
+   "abstained_codes": []
+  },
+  {
+   "engine": "slither",
+   "entries": 1072,
+   "executed_entries": 153,
+   "cells": 1082,
+   "ran": 155,
+   "abstained": 8,
+   "failed": 0,
+   "not_applicable": 0,
+   "not_run": [
+    {
+     "reason": "no_source",
+     "count": 919
+    }
+   ],
+   "abstained_codes": [
+    {
+     "code": "compile_failed",
+     "count": 8
+    }
+   ]
+  },
+  {
+   "engine": "weirdness",
+   "entries": 1072,
+   "executed_entries": 153,
+   "cells": 1082,
+   "ran": 163,
+   "abstained": 0,
+   "failed": 0,
+   "not_applicable": 0,
+   "not_run": [
+    {
+     "reason": "no_source",
+     "count": 919
+    }
+   ],
+   "abstained_codes": []
+  },
+  {
+   "engine": "apex",
+   "entries": 1072,
+   "executed_entries": 153,
+   "cells": 1082,
+   "ran": 150,
+   "abstained": 13,
+   "failed": 0,
+   "not_applicable": 0,
+   "not_run": [
+    {
+     "reason": "no_source",
+     "count": 919
+    }
+   ],
+   "abstained_codes": [
+    {
+     "code": "abstained_at_deployment",
+     "count": 11
+    },
+    {
+     "code": "no_entry_points",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "engine": "foundry",
+   "entries": 1072,
+   "executed_entries": 91,
+   "cells": 1082,
+   "ran": 19,
+   "abstained": 80,
+   "failed": 0,
+   "not_applicable": 64,
+   "not_run": [
+    {
+     "reason": "no_source",
+     "count": 919
+    }
+   ],
+   "abstained_codes": [
+    {
+     "code": "input_invalid",
+     "count": 1
+    },
+    {
+     "code": "old_solidity_not_compiled",
+     "count": 2
+    },
+    {
+     "code": "unsupported_by_model",
+     "count": 77
+    }
+   ]
+  }
+ ],
+ "provenance": {
+  "cells": 5410,
+  "failures": []
+ },
+ "slither_unmapped": [
+  {
+   "class": "access-control",
+   "detectors": [
+    {
+     "check": "solc-version",
+     "versions": 23
+    },
+    {
+     "check": "naming-convention",
+     "versions": 10
+    },
+    {
+     "check": "low-level-calls",
+     "versions": 5
+    },
+    {
+     "check": "immutable-states",
+     "versions": 4
+    },
+    {
+     "check": "controlled-array-length",
+     "versions": 3
+    },
+    {
+     "check": "deprecated-standards",
+     "versions": 3
+    },
+    {
+     "check": "constable-states",
+     "versions": 2
+    },
+    {
+     "check": "external-function",
+     "versions": 2
+    },
+    {
+     "check": "incorrect-modifier",
+     "versions": 2
+    },
+    {
+     "check": "calls-loop",
+     "versions": 1
+    },
+    {
+     "check": "events-access",
+     "versions": 1
+    },
+    {
+     "check": "events-maths",
+     "versions": 1
+    },
+    {
+     "check": "missing-inheritance",
+     "versions": 1
+    },
+    {
+     "check": "tautology",
+     "versions": 1
+    },
+    {
+     "check": "timestamp",
+     "versions": 1
+    },
+    {
+     "check": "unused-state",
+     "versions": 1
+    }
+   ]
+  },
+  {
+   "class": "arithmetic",
+   "detectors": [
+    {
+     "check": "solc-version",
+     "versions": 16
+    },
+    {
+     "check": "naming-convention",
+     "versions": 4
+    },
+    {
+     "check": "constable-states",
+     "versions": 2
+    },
+    {
+     "check": "erc20-interface",
+     "versions": 1
+    },
+    {
+     "check": "external-function",
+     "versions": 1
+    },
+    {
+     "check": "tautology",
+     "versions": 1
+    },
+    {
+     "check": "timestamp",
+     "versions": 1
+    },
+    {
+     "check": "too-many-digits",
+     "versions": 1
+    }
+   ]
+  },
+  {
+   "class": "bad-randomness",
+   "detectors": [
+    {
+     "check": "solc-version",
+     "versions": 10
+    },
+    {
+     "check": "deprecated-standards",
+     "versions": 5
+    },
+    {
+     "check": "controlled-array-length",
+     "versions": 4
+    },
+    {
+     "check": "naming-convention",
+     "versions": 4
+    },
+    {
+     "check": "cache-array-length",
+     "versions": 2
+    },
+    {
+     "check": "constable-states",
+     "versions": 2
+    },
+    {
+     "check": "costly-loop",
+     "versions": 2
+    },
+    {
+     "check": "events-access",
+     "versions": 2
+    },
+    {
+     "check": "events-maths",
+     "versions": 2
+    },
+    {
+     "check": "timestamp",
+     "versions": 2
+    },
+    {
+     "check": "calls-loop",
+     "versions": 1
+    },
+    {
+     "check": "dead-code",
+     "versions": 1
+    },
+    {
+     "check": "erc20-interface",
+     "versions": 1
+    },
+    {
+     "check": "incorrect-modifier",
+     "versions": 1
+    },
+    {
+     "check": "shadowing-local",
+     "versions": 1
+    },
+    {
+     "check": "tautology",
+     "versions": 1
+    },
+    {
+     "check": "too-many-digits",
+     "versions": 1
+    }
+   ]
+  },
+  {
+   "class": "denial-of-service",
+   "detectors": [
+    {
+     "check": "solc-version",
+     "versions": 5
+    },
+    {
+     "check": "controlled-array-length",
+     "versions": 2
+    },
+    {
+     "check": "cache-array-length",
+     "versions": 1
+    },
+    {
+     "check": "costly-loop",
+     "versions": 1
+    },
+    {
+     "check": "timestamp",
+     "versions": 1
+    }
+   ]
+  },
+  {
+   "class": "front-running",
+   "detectors": [
+    {
+     "check": "solc-version",
+     "versions": 4
+    },
+    {
+     "check": "deprecated-standards",
+     "versions": 2
+    },
+    {
+     "check": "constable-states",
+     "versions": 1
+    },
+    {
+     "check": "events-maths",
+     "versions": 1
+    },
+    {
+     "check": "external-function",
+     "versions": 1
+    },
+    {
+     "check": "unused-state",
+     "versions": 1
+    }
+   ]
+  },
+  {
+   "class": "initializer",
+   "detectors": [
+    {
+     "check": "solc-version",
+     "versions": 2
+    }
+   ]
+  },
+  {
+   "class": "other",
+   "detectors": [
+    {
+     "check": "constable-states",
+     "versions": 3
+    },
+    {
+     "check": "solc-version",
+     "versions": 3
+    },
+    {
+     "check": "deprecated-standards",
+     "versions": 2
+    },
+    {
+     "check": "naming-convention",
+     "versions": 2
+    },
+    {
+     "check": "timestamp",
+     "versions": 2
+    },
+    {
+     "check": "boolean-equal",
+     "versions": 1
+    },
+    {
+     "check": "controlled-array-length",
+     "versions": 1
+    }
+   ]
+  },
+  {
+   "class": "reentrancy",
+   "detectors": [
+    {
+     "check": "solc-version",
+     "versions": 32
+    },
+    {
+     "check": "low-level-calls",
+     "versions": 31
+    },
+    {
+     "check": "naming-convention",
+     "versions": 24
+    },
+    {
+     "check": "external-function",
+     "versions": 20
+    },
+    {
+     "check": "controlled-array-length",
+     "versions": 19
+    },
+    {
+     "check": "constable-states",
+     "versions": 14
+    },
+    {
+     "check": "timestamp",
+     "versions": 9
+    },
+    {
+     "check": "deprecated-standards",
+     "versions": 7
+    },
+    {
+     "check": "erc20-interface",
+     "versions": 2
+    },
+    {
+     "check": "assembly",
+     "versions": 1
+    },
+    {
+     "check": "boolean-equal",
+     "versions": 1
+    },
+    {
+     "check": "constant-function-asm",
+     "versions": 1
+    },
+    {
+     "check": "incorrect-modifier",
+     "versions": 1
+    },
+    {
+     "check": "redundant-statements",
+     "versions": 1
+    },
+    {
+     "check": "shadowing-state",
+     "versions": 1
+    },
+    {
+     "check": "tautology",
+     "versions": 1
+    },
+    {
+     "check": "unused-state",
+     "versions": 1
+    }
+   ]
+  },
+  {
+   "class": "short-addresses",
+   "detectors": [
+    {
+     "check": "solc-version",
+     "versions": 1
+    }
+   ]
+  },
+  {
+   "class": "time-manipulation",
+   "detectors": [
+    {
+     "check": "solc-version",
+     "versions": 5
+    },
+    {
+     "check": "timestamp",
+     "versions": 5
+    },
+    {
+     "check": "deprecated-standards",
+     "versions": 2
+    },
+    {
+     "check": "naming-convention",
+     "versions": 2
+    },
+    {
+     "check": "constable-states",
+     "versions": 1
+    },
+    {
+     "check": "tautology",
+     "versions": 1
+    }
+   ]
+  },
+  {
+   "class": "unchecked-call",
+   "detectors": [
+    {
+     "check": "solc-version",
+     "versions": 54
+    },
+    {
+     "check": "low-level-calls",
+     "versions": 46
+    },
+    {
+     "check": "naming-convention",
+     "versions": 42
+    },
+    {
+     "check": "external-function",
+     "versions": 29
+    },
+    {
+     "check": "calls-loop",
+     "versions": 11
+    },
+    {
+     "check": "constable-states",
+     "versions": 11
+    },
+    {
+     "check": "deprecated-standards",
+     "versions": 11
+    },
+    {
+     "check": "incorrect-modifier",
+     "versions": 9
+    },
+    {
+     "check": "events-access",
+     "versions": 7
+    },
+    {
+     "check": "shadowing-state",
+     "versions": 7
+    },
+    {
+     "check": "controlled-array-length",
+     "versions": 5
+    },
+    {
+     "check": "events-maths",
+     "versions": 4
+    },
+    {
+     "check": "shadowing-local",
+     "versions": 4
+    },
+    {
+     "check": "too-many-digits",
+     "versions": 4
+    },
+    {
+     "check": "unused-state",
+     "versions": 4
+    },
+    {
+     "check": "timestamp",
+     "versions": 3
+    },
+    {
+     "check": "assembly",
+     "versions": 2
+    },
+    {
+     "check": "constant-function-asm",
+     "versions": 2
+    },
+    {
+     "check": "dead-code",
+     "versions": 2
+    },
+    {
+     "check": "boolean-equal",
+     "versions": 1
+    },
+    {
+     "check": "missing-inheritance",
+     "versions": 1
+    },
+    {
+     "check": "return-bomb",
+     "versions": 1
+    },
+    {
+     "check": "shadowing-builtin",
+     "versions": 1
+    },
+    {
+     "check": "unused-return",
+     "versions": 1
+    }
+   ]
+  }
+ ],
+ "classes": [
+  {
+   "class": "reentrancy",
+   "level": "insufficient evidence",
+   "real_pairs": 0,
+   "synthetic_pairs": 2,
+   "studied": 33,
+   "structural": {
+    "detected": 26,
+    "missed": 7
+   },
+   "slither": {
+    "detected": 30,
+    "missed": 0
+   }
+  },
+  {
+   "class": "access-control",
+   "level": "insufficient evidence",
+   "real_pairs": 0,
+   "synthetic_pairs": 3,
+   "studied": 21,
+   "structural": {
+    "detected": 18,
+    "missed": 3
+   },
+   "slither": {
+    "detected": 8,
+    "missed": 12
+   }
+  },
+  {
+   "class": "initializer",
+   "level": "insufficient evidence",
+   "real_pairs": 0,
+   "synthetic_pairs": 1,
+   "studied": 1,
+   "structural": {
+    "detected": 1,
+    "missed": 0
+   },
+   "slither": {
+    "detected": 0,
+    "missed": 1
+   }
+  },
+  {
+   "class": "unchecked-call",
+   "level": "insufficient evidence",
+   "real_pairs": 0,
+   "synthetic_pairs": 2,
+   "studied": 54,
+   "structural": {
+    "detected": 54,
+    "missed": 0
+   },
+   "slither": {
+    "detected": 52,
+    "missed": 0
+   }
+  },
+  {
+   "class": "arithmetic",
+   "level": "insufficient evidence",
+   "real_pairs": 0,
+   "synthetic_pairs": 1,
+   "studied": 16,
+   "structural": {
+    "detected": 0,
+    "missed": 16
+   },
+   "slither": {
+    "detected": 0,
+    "missed": 15
+   }
+  },
+  {
+   "class": "bad-randomness",
+   "level": "insufficient evidence",
+   "real_pairs": 0,
+   "synthetic_pairs": 1,
+   "studied": 9,
+   "structural": {
+    "detected": 0,
+    "missed": 9
+   },
+   "slither": {
+    "detected": 4,
+    "missed": 5
+   }
+  },
+  {
+   "class": "denial-of-service",
+   "level": "insufficient evidence",
+   "real_pairs": 0,
+   "synthetic_pairs": 0,
+   "studied": 6,
+   "structural": {
+    "detected": 0,
+    "missed": 6
+   },
+   "slither": {
+    "detected": 0,
+    "missed": 5
+   }
+  },
+  {
+   "class": "front-running",
+   "level": "insufficient evidence",
+   "real_pairs": 0,
+   "synthetic_pairs": 0,
+   "studied": 4,
+   "structural": {
+    "detected": 0,
+    "missed": 4
+   },
+   "slither": {
+    "detected": 0,
+    "missed": 4
+   }
+  },
+  {
+   "class": "time-manipulation",
+   "level": "insufficient evidence",
+   "real_pairs": 0,
+   "synthetic_pairs": 0,
+   "studied": 5,
+   "structural": {
+    "detected": 0,
+    "missed": 5
+   },
+   "slither": {
+    "detected": 0,
+    "missed": 5
+   }
+  },
+  {
+   "class": "short-addresses",
+   "level": "insufficient evidence",
+   "real_pairs": 0,
+   "synthetic_pairs": 0,
+   "studied": 1,
+   "structural": {
+    "detected": 0,
+    "missed": 1
+   },
+   "slither": {
+    "detected": 0,
+    "missed": 1
+   }
+  },
+  {
+   "class": "other",
+   "level": "insufficient evidence",
+   "real_pairs": 0,
+   "synthetic_pairs": 0,
+   "studied": 3,
+   "structural": {
+    "detected": 0,
+    "missed": 3
+   },
+   "slither": {
+    "detected": 0,
+    "missed": 3
+   }
+  }
+ ],
+ "candidates": [
+  {
+   "id": "C-H2-STATE-2",
+   "stage": "qualified-for-real-code-measurement",
+   "next_step": "a preregistered measurement on a development-pool repository whose selection checks S1-S7 all pass"
+  },
+  {
+   "id": "C-X-STATE-SEQUENCE-2",
+   "stage": "qualified-for-real-code-measurement",
+   "next_step": "a preregistered measurement on a development-pool repository whose selection checks S1-S7 all pass"
+  },
+  {
+   "id": "C-FUNCTION-ID-1",
+   "stage": "built",
+   "next_step": "write its qualification suite (synthetic twins and library pairs)"
+  },
+  {
+   "id": "C-SELECTION-1",
+   "stage": "built",
+   "next_step": "write its qualification suite (synthetic twins and library pairs)"
+  }
+ ],
+ "proposals": [
+  {
+   "id": "P-LIB-01-arithmetic",
+   "class": "arithmetic",
+   "ready": false,
+   "next_step": "intake: seek arithmetic pairs (fix commit or reproduced test) from an approved source"
+  },
+  {
+   "id": "P-LIB-02-access-control",
+   "class": "access-control",
+   "ready": false,
+   "next_step": "intake: seek access-control pairs (fix commit or reproduced test) from an approved source"
+  },
+  {
+   "id": "P-LIB-03-bad-randomness",
+   "class": "bad-randomness",
+   "ready": false,
+   "next_step": "intake: seek bad-randomness pairs (fix commit or reproduced test) from an approved source"
+  },
+  {
+   "id": "P-LIB-04-denial-of-service",
+   "class": "denial-of-service",
+   "ready": false,
+   "next_step": "intake: seek denial-of-service pairs (fix commit or reproduced test) from an approved source"
+  },
+  {
+   "id": "P-LIB-05-time-manipulation",
+   "class": "time-manipulation",
+   "ready": false,
+   "next_step": "intake: seek time-manipulation pairs (fix commit or reproduced test) from an approved source"
+  }
+ ],
+ "min_real_pairs": 3,
+ "brain": {
+  "schema": "agentsmith-brain-cycle-brain/1",
+  "selection": [
+   {
+    "engine": "apex",
+    "decision": "selected",
+    "reason": "selected: every version with source",
+    "versions": 150
+   },
+   {
+    "engine": "apex",
+    "decision": "selected",
+    "reason": "selected: every version with source; the engine abstained (abstained_at_deployment)",
+    "versions": 11
+   },
+   {
+    "engine": "apex",
+    "decision": "selected",
+    "reason": "selected: every version with source; the engine abstained (no_entry_points)",
+    "versions": 2
+   },
+   {
+    "engine": "apex",
+    "decision": "skipped",
+    "reason": "the entry stores no Solidity source",
+    "versions": 919
+   },
+   {
+    "engine": "foundry",
+    "decision": "selected",
+    "reason": "selected for its leads: 1 anchor(s): abstained 1; the engine abstained (unsupported_by_model)",
+    "versions": 27
+   },
+   {
+    "engine": "foundry",
+    "decision": "selected",
+    "reason": "selected for its leads: 2 anchor(s): weakens 1, abstained 1",
+    "versions": 13
+   },
+   {
+    "engine": "foundry",
+    "decision": "selected",
+    "reason": "selected for its leads: 2 anchor(s): abstained 2; the engine abstained (unsupported_by_model)",
+    "versions": 10
+   },
+   {
+    "engine": "foundry",
+    "decision": "selected",
+    "reason": "selected for its leads: 2 anchor(s): abstained 2; 1 lead(s) with no template (reentrancy); the engine abstained (unsupported_by_model)",
+    "versions": 4
+   },
+   {
+    "engine": "foundry",
+    "decision": "selected",
+    "reason": "selected for its leads: 1 anchor(s): abstained 1; 2 lead(s) with no template (reentrancy); the engine abstained (unsupported_by_model)",
+    "versions": 3
+   },
+   {
+    "engine": "foundry",
+    "decision": "selected",
+    "reason": "selected for its leads: 1 anchor(s): abstained 1; 2 lead(s) with no template (tx-origin); the engine abstained (unsupported_by_model)",
+    "versions": 3
+   },
+   {
+    "engine": "foundry",
+    "decision": "selected",
+    "reason": "selected for its leads: 2 anchor(s): abstained 2; 3 lead(s) with no template (initializer, locked-ether, reentrancy); the engine abstained (unsupported_by_model)",
+    "versions": 3
+   },
+   {
+    "engine": "foundry",
+    "decision": "selected",
+    "reason": "selected for its leads: 1 anchor(s): abstained 1; 1 lead(s) with no template (reentrancy); the engine abstained (unsupported_by_model)",
+    "versions": 2
+   },
+   {
+    "engine": "foundry",
+    "decision": "selected",
+    "reason": "selected for its leads: 1 anchor(s): abstained 1; 2 lead(s) with no template (strict-equality, weak-randomness); the engine abstained (unsupported_by_model)",
+    "versions": 2
+   },
+   {
+    "engine": "foundry",
+    "decision": "selected",
+    "reason": "selected for its leads: 2 anchor(s): abstained 2; 3 lead(s) with no template (initializer, reentrancy); the engine abstained (unsupported_by_model)",
+    "versions": 2
+   },
+   {
+    "engine": "foundry",
+    "decision": "selected",
+    "reason": "selected for its leads: 3 anchor(s): abstained 3; 1 lead(s) with no template (reentrancy); the engine abstained (unsupported_by_model)",
+    "versions": 2
+   },
+   {
+    "engine": "foundry",
+    "decision": "selected",
+    "reason": "selected for its leads: 3 anchor(s): abstained 3; the engine abstained (unsupported_by_model)",
+    "versions": 2
+   },
+   {
+    "engine": "foundry",
+    "decision": "selected",
+    "reason": "selected for its leads: 4 anchor(s): abstained 4; the engine abstained (unsupported_by_model)",
+    "versions": 2
+   },
+   {
+    "engine": "foundry",
+    "decision": "selected",
+    "reason": "selected for its leads: 6 anchor(s): abstained 6; 4 lead(s) with no template (reentrancy, weak-randomness); the engine abstained (unsupported_by_model)",
+    "versions": 2
+   },
+   {
+    "engine": "foundry",
+    "decision": "selected",
+    "reason": "selected for its leads: 1 anchor(s): abstained 1; 1 lead(s) with no template (initializer); the engine abstained (unsupported_by_model)",
+    "versions": 1
+   },
+   {
+    "engine": "foundry",
+    "decision": "selected",
+    "reason": "selected for its leads: 1 anchor(s): abstained 1; 1 lead(s) with no template (uninitialized-state); the engine abstained (unsupported_by_model)",
+    "versions": 1
+   },
+   {
+    "engine": "foundry",
+    "decision": "selected",
+    "reason": "selected for its leads: 1 anchor(s): abstained 1; 2 lead(s) with no template (initializer, reentrancy); the engine abstained (unsupported_by_model)",
+    "versions": 1
+   },
+   {
+    "engine": "foundry",
+    "decision": "selected",
+    "reason": "selected for its leads: 1 anchor(s): abstained 1; 2 lead(s) with no template (strict-equality); the engine abstained (unsupported_by_model)",
+    "versions": 1
+   },
+   {
+    "engine": "foundry",
+    "decision": "selected",
+    "reason": "selected for its leads: 1 anchor(s): abstained 1; 3 lead(s) with no template (delegatecall, uninitialized-state); the engine abstained (unsupported_by_model)",
+    "versions": 1
+   },
+   {
+    "engine": "foundry",
+    "decision": "selected",
+    "reason": "selected for its leads: 1 anchor(s): abstained 1; 6 lead(s) with no template (initializer, reentrancy, selfdestruct); the engine abstained (unsupported_by_model)",
+    "versions": 1
+   },
+   {
+    "engine": "foundry",
+    "decision": "selected",
+    "reason": "selected for its leads: 1 anchor(s): abstained 1; the engine abstained (old_solidity_not_compiled)",
+    "versions": 1
+   },
+   {
+    "engine": "foundry",
+    "decision": "selected",
+    "reason": "selected for its leads: 1 anchor(s): inconclusive 1; 3 lead(s) with no template (reentrancy, strict-equality, weak-randomness)",
+    "versions": 1
+   },
+   {
+    "engine": "foundry",
+    "decision": "selected",
+    "reason": "selected for its leads: 2 anchor(s): abstained 2; 2 lead(s) with no template (reentrancy); the engine abstained (unsupported_by_model)",
+    "versions": 1
+   },
+   {
+    "engine": "foundry",
+    "decision": "selected",
+    "reason": "selected for its leads: 2 anchor(s): abstained 2; 4 lead(s) with no template (reentrancy, weak-randomness); the engine abstained (unsupported_by_model)",
+    "versions": 1
+   },
+   {
+    "engine": "foundry",
+    "decision": "selected",
+    "reason": "selected for its leads: 2 anchor(s): abstained 2; 5 lead(s) with no template (initializer, reentrancy, selfdestruct); the engine abstained (old_solidity_not_compiled)",
+    "versions": 1
+   },
+   {
+    "engine": "foundry",
+    "decision": "selected",
+    "reason": "selected for its leads: 3 anchor(s): abstained 3; 2 lead(s) with no template (divide-before-multiply, reentrancy); the engine abstained (unsupported_by_model)",
+    "versions": 1
+   },
+   {
+    "engine": "foundry",
+    "decision": "selected",
+    "reason": "selected for its leads: 3 anchor(s): inconclusive 1, abstained 2; 1 lead(s) with no template (reentrancy)",
+    "versions": 1
+   },
+   {
+    "engine": "foundry",
+    "decision": "selected",
+    "reason": "selected for its leads: 3 anchor(s): inconclusive 1, abstained 2; 2 lead(s) with no template (reentrancy, uninitialized-state)",
+    "versions": 1
+   },
+   {
+    "engine": "foundry",
+    "decision": "selected",
+    "reason": "selected for its leads: 3 anchor(s): weakens 1, abstained 2",
+    "versions": 1
+   },
+   {
+    "engine": "foundry",
+    "decision": "selected",
+    "reason": "selected for its leads: 4 anchor(s): abstained 4; 2 lead(s) with no template (reentrancy, weak-randomness); the engine abstained (unsupported_by_model)",
+    "versions": 1
+   },
+   {
+    "engine": "foundry",
+    "decision": "selected",
+    "reason": "selected for its leads: 4 anchor(s): abstained 4; 9 lead(s) with no template (reentrancy, weak-randomness); the engine abstained (unsupported_by_model)",
+    "versions": 1
+   },
+   {
+    "engine": "foundry",
+    "decision": "selected",
+    "reason": "selected for its leads: 5 anchor(s): supports 1, weakens 1, abstained 3; 2 lead(s) with no template (strict-equality, weak-randomness)",
+    "versions": 1
+   },
+   {
+    "engine": "foundry",
+    "decision": "selected",
+    "reason": "selected for its leads: 6 anchor(s): abstained 6; 5 lead(s) with no template (divide-before-multiply, reentrancy); the engine abstained (unsupported_by_model)",
+    "versions": 1
+   },
+   {
+    "engine": "foundry",
+    "decision": "selected",
+    "reason": "selected for its leads: 7 anchor(s): abstained 7; 14 lead(s) with no template (reentrancy, strict-equality); the engine abstained (input_invalid)",
+    "versions": 1
+   },
+   {
+    "engine": "foundry",
+    "decision": "selected",
+    "reason": "selected for its leads: 7 anchor(s): inconclusive 1, abstained 6; 2 lead(s) with no template (reentrancy)",
+    "versions": 1
+   },
+   {
+    "engine": "foundry",
+    "decision": "selected",
+    "reason": "selected for its leads: 8 anchor(s): abstained 8; 25 lead(s) with no template (reentrancy, strict-equality, weak-randomness); the engine abstained (unsupported_by_model)",
+    "versions": 1
+   },
+   {
+    "engine": "foundry",
+    "decision": "skipped",
+    "reason": "the entry stores no Solidity source",
+    "versions": 919
+   },
+   {
+    "engine": "foundry",
+    "decision": "skipped",
+    "reason": "no lead a frozen template covers",
+    "versions": 22
+   },
+   {
+    "engine": "foundry",
+    "decision": "skipped",
+    "reason": "no lead a frozen template covers; 2 lead(s) with no template (reentrancy)",
+    "versions": 12
+   },
+   {
+    "engine": "foundry",
+    "decision": "skipped",
+    "reason": "no lead a frozen template covers; 1 lead(s) with no template (reentrancy)",
+    "versions": 8
+   },
+   {
+    "engine": "foundry",
+    "decision": "skipped",
+    "reason": "no lead a frozen template covers; 3 lead(s) with no template (initializer, reentrancy)",
+    "versions": 5
+   },
+   {
+    "engine": "foundry",
+    "decision": "skipped",
+    "reason": "no lead a frozen template covers; 1 lead(s) with no template (initializer)",
+    "versions": 2
+   },
+   {
+    "engine": "foundry",
+    "decision": "skipped",
+    "reason": "no lead a frozen template covers; 2 lead(s) with no template (delegatecall)",
+    "versions": 2
+   },
+   {
+    "engine": "foundry",
+    "decision": "skipped",
+    "reason": "no lead a frozen template covers; 2 lead(s) with no template (initializer, reentrancy)",
+    "versions": 2
+   },
+   {
+    "engine": "foundry",
+    "decision": "skipped",
+    "reason": "no lead a frozen template covers; 3 lead(s) with no template (reentrancy, strict-equality, weak-randomness)",
+    "versions": 2
+   },
+   {
+    "engine": "foundry",
+    "decision": "skipped",
+    "reason": "no lead a frozen template covers; 3 lead(s) with no template (reentrancy)",
+    "versions": 2
+   },
+   {
+    "engine": "foundry",
+    "decision": "skipped",
+    "reason": "no lead a frozen template covers; 1 lead(s) with no template (strict-equality)",
+    "versions": 1
+   },
+   {
+    "engine": "foundry",
+    "decision": "skipped",
+    "reason": "no lead a frozen template covers; 1 lead(s) with no template (weak-randomness)",
+    "versions": 1
+   },
+   {
+    "engine": "foundry",
+    "decision": "skipped",
+    "reason": "no lead a frozen template covers; 13 lead(s) with no template (divide-before-multiply, reentrancy, strict-equality)",
+    "versions": 1
+   },
+   {
+    "engine": "foundry",
+    "decision": "skipped",
+    "reason": "no lead a frozen template covers; 2 lead(s) with no template (reentrancy, weak-randomness)",
+    "versions": 1
+   },
+   {
+    "engine": "foundry",
+    "decision": "skipped",
+    "reason": "no lead a frozen template covers; 2 lead(s) with no template (selfdestruct)",
+    "versions": 1
+   },
+   {
+    "engine": "foundry",
+    "decision": "skipped",
+    "reason": "no lead a frozen template covers; 3 lead(s) with no template (reentrancy, tx-origin)",
+    "versions": 1
+   },
+   {
+    "engine": "foundry",
+    "decision": "skipped",
+    "reason": "no lead a frozen template covers; 4 lead(s) with no template (reentrancy)",
+    "versions": 1
+   },
+   {
+    "engine": "slither",
+    "decision": "selected",
+    "reason": "selected: every version with source",
+    "versions": 155
+   },
+   {
+    "engine": "slither",
+    "decision": "selected",
+    "reason": "selected: every version with source; the engine abstained (compile_failed)",
+    "versions": 8
+   },
+   {
+    "engine": "slither",
+    "decision": "skipped",
+    "reason": "the entry stores no Solidity source",
+    "versions": 919
+   },
+   {
+    "engine": "structural",
+    "decision": "selected",
+    "reason": "selected: every version with source",
+    "versions": 163
+   },
+   {
+    "engine": "structural",
+    "decision": "skipped",
+    "reason": "the entry stores no Solidity source",
+    "versions": 919
+   },
+   {
+    "engine": "weirdness",
+    "decision": "selected",
+    "reason": "selected: every version with source",
+    "versions": 163
+   },
+   {
+    "engine": "weirdness",
+    "decision": "skipped",
+    "reason": "the entry stores no Solidity source",
+    "versions": 919
+   }
+  ],
+  "scores": [
+   {
+    "engine": "structural",
+    "family": "parser",
+    "executed": 163,
+    "abstained": 0,
+    "not_run": 0,
+    "by_class": [
+     {
+      "class": "access-control",
+      "tp": 18,
+      "fn": 3,
+      "fp": 0,
+      "tn": 3,
+      "abstained": 0,
+      "out_of_scope": 0
+     },
+     {
+      "class": "arithmetic",
+      "tp": 0,
+      "fn": 0,
+      "fp": 0,
+      "tn": 1,
+      "abstained": 0,
+      "out_of_scope": 16
+     },
+     {
+      "class": "bad-randomness",
+      "tp": 0,
+      "fn": 0,
+      "fp": 0,
+      "tn": 1,
+      "abstained": 0,
+      "out_of_scope": 9
+     },
+     {
+      "class": "denial-of-service",
+      "tp": 0,
+      "fn": 0,
+      "fp": 0,
+      "tn": 0,
+      "abstained": 0,
+      "out_of_scope": 6
+     },
+     {
+      "class": "front-running",
+      "tp": 0,
+      "fn": 0,
+      "fp": 0,
+      "tn": 0,
+      "abstained": 0,
+      "out_of_scope": 4
+     },
+     {
+      "class": "initializer",
+      "tp": 1,
+      "fn": 0,
+      "fp": 0,
+      "tn": 1,
+      "abstained": 0,
+      "out_of_scope": 0
+     },
+     {
+      "class": "other",
+      "tp": 0,
+      "fn": 0,
+      "fp": 0,
+      "tn": 0,
+      "abstained": 0,
+      "out_of_scope": 3
+     },
+     {
+      "class": "reentrancy",
+      "tp": 26,
+      "fn": 7,
+      "fp": 0,
+      "tn": 2,
+      "abstained": 0,
+      "out_of_scope": 0
+     },
+     {
+      "class": "short-addresses",
+      "tp": 0,
+      "fn": 0,
+      "fp": 0,
+      "tn": 0,
+      "abstained": 0,
+      "out_of_scope": 1
+     },
+     {
+      "class": "time-manipulation",
+      "tp": 0,
+      "fn": 0,
+      "fp": 0,
+      "tn": 0,
+      "abstained": 0,
+      "out_of_scope": 5
+     },
+     {
+      "class": "unchecked-call",
+      "tp": 54,
+      "fn": 0,
+      "fp": 0,
+      "tn": 2,
+      "abstained": 0,
+      "out_of_scope": 0
+     }
+    ],
+    "fired_vulnerable": 99,
+    "fired_fixed": 0,
+    "pairs": {
+     "separates": 8,
+     "both": 0,
+     "neither": 2,
+     "fixed_only": 0,
+     "not_executed": 0
+    }
+   },
+   {
+    "engine": "slither",
+    "family": "slither",
+    "executed": 163,
+    "abstained": 8,
+    "not_run": 0,
+    "by_class": [
+     {
+      "class": "access-control",
+      "tp": 8,
+      "fn": 12,
+      "fp": 0,
+      "tn": 3,
+      "abstained": 1,
+      "out_of_scope": 0
+     },
+     {
+      "class": "arithmetic",
+      "tp": 0,
+      "fn": 0,
+      "fp": 0,
+      "tn": 1,
+      "abstained": 1,
+      "out_of_scope": 15
+     },
+     {
+      "class": "bad-randomness",
+      "tp": 4,
+      "fn": 5,
+      "fp": 0,
+      "tn": 1,
+      "abstained": 0,
+      "out_of_scope": 0
+     },
+     {
+      "class": "denial-of-service",
+      "tp": 0,
+      "fn": 0,
+      "fp": 0,
+      "tn": 0,
+      "abstained": 1,
+      "out_of_scope": 5
+     },
+     {
+      "class": "front-running",
+      "tp": 0,
+      "fn": 0,
+      "fp": 0,
+      "tn": 0,
+      "abstained": 0,
+      "out_of_scope": 4
+     },
+     {
+      "class": "initializer",
+      "tp": 0,
+      "fn": 0,
+      "fp": 0,
+      "tn": 1,
+      "abstained": 0,
+      "out_of_scope": 1
+     },
+     {
+      "class": "other",
+      "tp": 0,
+      "fn": 0,
+      "fp": 0,
+      "tn": 0,
+      "abstained": 0,
+      "out_of_scope": 3
+     },
+     {
+      "class": "reentrancy",
+      "tp": 30,
+      "fn": 0,
+      "fp": 0,
+      "tn": 2,
+      "abstained": 3,
+      "out_of_scope": 0
+     },
+     {
+      "class": "short-addresses",
+      "tp": 0,
+      "fn": 0,
+      "fp": 0,
+      "tn": 0,
+      "abstained": 0,
+      "out_of_scope": 1
+     },
+     {
+      "class": "time-manipulation",
+      "tp": 0,
+      "fn": 0,
+      "fp": 0,
+      "tn": 0,
+      "abstained": 0,
+      "out_of_scope": 5
+     },
+     {
+      "class": "unchecked-call",
+      "tp": 52,
+      "fn": 0,
+      "fp": 0,
+      "tn": 2,
+      "abstained": 2,
+      "out_of_scope": 0
+     }
+    ],
+    "fired_vulnerable": 94,
+    "fired_fixed": 0,
+    "pairs": {
+     "separates": 7,
+     "both": 0,
+     "neither": 3,
+     "fixed_only": 0,
+     "not_executed": 0
+    }
+   },
+   {
+    "engine": "weirdness",
+    "family": "parser",
+    "executed": 163,
+    "abstained": 0,
+    "not_run": 0,
+    "by_class": [],
+    "fired_vulnerable": 44,
+    "fired_fixed": 1,
+    "pairs": {
+     "separates": 0,
+     "both": 1,
+     "neither": 9,
+     "fixed_only": 0,
+     "not_executed": 0
+    }
+   },
+   {
+    "engine": "apex",
+    "family": "parser",
+    "executed": 163,
+    "abstained": 13,
+    "not_run": 0,
+    "by_class": [],
+    "fired_vulnerable": 15,
+    "fired_fixed": 4,
+    "pairs": {
+     "separates": 1,
+     "both": 4,
+     "neither": 5,
+     "fixed_only": 0,
+     "not_executed": 0
+    }
+   },
+   {
+    "engine": "foundry",
+    "family": "execution",
+    "executed": 99,
+    "abstained": 80,
+    "not_run": 64,
+    "by_class": [],
+    "fired_vulnerable": 1,
+    "fired_fixed": 0,
+    "pairs": {
+     "separates": 0,
+     "both": 0,
+     "neither": 8,
+     "fixed_only": 0,
+     "not_executed": 2
+    }
+   }
+  ],
+  "reproduction_by_source": [
+   {
+    "source": "apex",
+    "version": "fixed",
+    "anchors": 5,
+    "supports": 0,
+    "weakens": 0,
+    "inconclusive": 0,
+    "measurement": 0,
+    "abstained": 5,
+    "tool_failed": 0,
+    "unrunnable": 0
+   },
+   {
+    "source": "apex",
+    "version": "vulnerable",
+    "anchors": 16,
+    "supports": 0,
+    "weakens": 1,
+    "inconclusive": 0,
+    "measurement": 0,
+    "abstained": 15,
+    "tool_failed": 0,
+    "unrunnable": 0
+   },
+   {
+    "source": "slither",
+    "version": "fixed",
+    "anchors": 4,
+    "supports": 0,
+    "weakens": 0,
+    "inconclusive": 0,
+    "measurement": 0,
+    "abstained": 4,
+    "tool_failed": 0,
+    "unrunnable": 0
+   },
+   {
+    "source": "slither",
+    "version": "vulnerable",
+    "anchors": 110,
+    "supports": 0,
+    "weakens": 10,
+    "inconclusive": 4,
+    "measurement": 0,
+    "abstained": 96,
+    "tool_failed": 0,
+    "unrunnable": 108
+   },
+   {
+    "source": "structural",
+    "version": "fixed",
+    "anchors": 4,
+    "supports": 0,
+    "weakens": 0,
+    "inconclusive": 0,
+    "measurement": 0,
+    "abstained": 4,
+    "tool_failed": 0,
+    "unrunnable": 0
+   },
+   {
+    "source": "structural",
+    "version": "vulnerable",
+    "anchors": 127,
+    "supports": 1,
+    "weakens": 4,
+    "inconclusive": 1,
+    "measurement": 0,
+    "abstained": 121,
+    "tool_failed": 0,
+    "unrunnable": 32
+   }
+  ],
+  "weaknesses": [
+   {
+    "id": "W-FIXED-FIRES/apex",
+    "kind": "W-FIXED-FIRES",
+    "engine": "apex",
+    "class": null,
+    "summary": "apex raised something on 4 fixed version(s)",
+    "numbers": {
+     "fixed_versions_raised": 4,
+     "pairs_separated": 1
+    },
+    "evidence": [
+     "syn-initializer-reinit/fixed/apex",
+     "syn-reentrancy-cross-function/fixed/apex",
+     "syn-unchecked-call-return/fixed/apex",
+     "syn-unchecked-send/fixed/apex"
+    ]
+   },
+   {
+    "id": "W-FIXED-FIRES/weirdness",
+    "kind": "W-FIXED-FIRES",
+    "engine": "weirdness",
+    "class": null,
+    "summary": "weirdness raised something on 1 fixed version(s)",
+    "numbers": {
+     "fixed_versions_raised": 1,
+     "pairs_separated": 0
+    },
+    "evidence": [
+     "syn-reentrancy-cross-function/fixed/weirdness"
+    ]
+   },
+   {
+    "id": "W-FOUNDRY-REACH/foundry",
+    "kind": "W-FOUNDRY-REACH",
+    "engine": "foundry",
+    "class": null,
+    "summary": "the frozen templates could not be applied to 180 of 200 anchors; most often: the anchor takes parameters or is payable (T-UC-SEND@1 calls no-input, non-payable anchors only) (64); the anchor takes parameters (T-AC-ROLE@1 calls no-input anchors only) (35); the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup (23)",
+    "numbers": {
+     "anchors": 200,
+     "blocked": 180,
+     "reason: the anchor takes parameters or is payable (T-UC-SEND@1 calls no-input, non-payable anchors only)": 64,
+     "reason: the anchor takes parameters (T-AC-ROLE@1 calls no-input anchors only)": 35,
+     "reason: the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup": 23,
+     "reason: no role getter (a view with no inputs returning address) to read": 17,
+     "reason: no payable no-input function to create a credit for the recipient": 15,
+     "reason: the compiler ABI has no external function fallback (internal, a fallback, or misnamed)": 9,
+     "reason: the artefact has no creation bytecode (abstract contract, or a library or link reference)": 7,
+     "reason: no_pinned_solc: no pinned solc (0.8.28, 0.8.30, 0.4.26, 0.4.15, 0.8.33, 0.4.11) satisfies 0.4.9": 2,
+     "reason: the compiler ABI has no external function payOut (internal, a fallback, or misnamed)": 2,
+     "reason: no_pinned_solc: no pinned solc (0.8.28, 0.8.30, 0.4.26, 0.4.15, 0.8.33, 0.4.11) satisfies 0.4.25": 1,
+     "reason: the compiler ABI has no external function _bid (internal, a fallback, or misnamed)": 1,
+     "reason: the compiler ABI has no external function addPayout (internal, a fallback, or misnamed)": 1,
+     "reason: the compiler ABI has no external function andTheWinnerIs (internal, a fallback, or misnamed)": 1,
+     "reason: the compiler ABI has no external function init (internal, a fallback, or misnamed)": 1,
+     "reason: the compiler ABI has no external function join (internal, a fallback, or misnamed)": 1
+    },
+    "evidence": [
+     "sb-access-control-fibonaccibalance/vulnerable/foundry#FibonacciBalance.withdraw",
+     "sb-access-control-arbitrary-location-write-simple/vulnerable/foundry#Wallet.UpdateBonusCodeAt",
+     "sb-access-control-incorrect-constructor-name1/vulnerable/foundry#Missing.IamMissing",
+     "sb-access-control-incorrect-constructor-name1/vulnerable/foundry#Missing.withdraw",
+     "sb-access-control-incorrect-constructor-name2/vulnerable/foundry#Missing.missing"
+    ]
+   },
+   {
+    "id": "W-MISS/slither/access-control",
+    "kind": "W-MISS",
+    "engine": "slither",
+    "class": "access-control",
+    "summary": "slither missed access-control on 12 of 20 in-scope vulnerable versions",
+    "numbers": {
+     "tp": 8,
+     "fn": 12
+    },
+    "evidence": [
+     "sb-access-control-arbitrary-location-write-simple/vulnerable/slither",
+     "sb-access-control-incorrect-constructor-name1/vulnerable/slither",
+     "sb-access-control-incorrect-constructor-name2/vulnerable/slither",
+     "sb-access-control-incorrect-constructor-name3/vulnerable/slither",
+     "sb-access-control-mapping-write/vulnerable/slither"
+    ]
+   },
+   {
+    "id": "W-MISS/slither/bad-randomness",
+    "kind": "W-MISS",
+    "engine": "slither",
+    "class": "bad-randomness",
+    "summary": "slither missed bad-randomness on 5 of 9 in-scope vulnerable versions",
+    "numbers": {
+     "tp": 4,
+     "fn": 5
+    },
+    "evidence": [
+     "sb-bad-randomness-etheraffle/vulnerable/slither",
+     "sb-bad-randomness-guess-the-random-number/vulnerable/slither",
+     "sb-bad-randomness-lottery/vulnerable/slither",
+     "sb-bad-randomness-old-blockhash/vulnerable/slither",
+     "sb-bad-randomness-smart-billions/vulnerable/slither"
+    ]
+   },
+   {
+    "id": "W-NO-SEPARATION/apex",
+    "kind": "W-NO-SEPARATION",
+    "engine": "apex",
+    "class": null,
+    "summary": "apex raised on both versions in 4 of 5 pairs where it raised anything",
+    "numbers": {
+     "separates": 1,
+     "both": 4,
+     "neither": 5,
+     "fixed_only": 0,
+     "not_executed": 0
+    },
+    "evidence": [
+     "syn-initializer-reinit/fixed/apex",
+     "syn-reentrancy-cross-function/fixed/apex",
+     "syn-unchecked-call-return/fixed/apex",
+     "syn-unchecked-send/fixed/apex"
+    ]
+   },
+   {
+    "id": "W-NO-SEPARATION/weirdness",
+    "kind": "W-NO-SEPARATION",
+    "engine": "weirdness",
+    "class": null,
+    "summary": "weirdness raised on both versions in 1 of 1 pairs where it raised anything",
+    "numbers": {
+     "separates": 0,
+     "both": 1,
+     "neither": 9,
+     "fixed_only": 0,
+     "not_executed": 0
+    },
+    "evidence": [
+     "syn-reentrancy-cross-function/fixed/weirdness"
+    ]
+   },
+   {
+    "id": "W-UNMAPPED/slither/bad-randomness/controlled-array-length",
+    "kind": "W-UNMAPPED",
+    "engine": "slither",
+    "class": "bad-randomness",
+    "summary": "Slither detector controlled-array-length fires on 4 of 9 vulnerable bad-randomness versions (44%; 22% of other classes' versions) but is mapped to no class",
+    "numbers": {
+     "versions": 4,
+     "class_versions": 9,
+     "share_pct": 44,
+     "other_share_pct": 22
+    },
+    "evidence": [
+     "sb-bad-randomness-blackjack/vulnerable/slither",
+     "sb-bad-randomness-lottery/vulnerable/slither",
+     "sb-bad-randomness-lucky-doubler/vulnerable/slither",
+     "sb-bad-randomness-smart-billions/vulnerable/slither"
+    ]
+   },
+   {
+    "id": "W-UNMAPPED/slither/bad-randomness/deprecated-standards",
+    "kind": "W-UNMAPPED",
+    "engine": "slither",
+    "class": "bad-randomness",
+    "summary": "Slither detector deprecated-standards fires on 5 of 9 vulnerable bad-randomness versions (56%; 20% of other classes' versions) but is mapped to no class",
+    "numbers": {
+     "versions": 5,
+     "class_versions": 9,
+     "share_pct": 56,
+     "other_share_pct": 20
+    },
+    "evidence": [
+     "sb-bad-randomness-blackjack/vulnerable/slither",
+     "sb-bad-randomness-guess-the-random-number/vulnerable/slither",
+     "sb-bad-randomness-lottery/vulnerable/slither",
+     "sb-bad-randomness-lucky-doubler/vulnerable/slither",
+     "sb-bad-randomness-smart-billions/vulnerable/slither"
+    ]
+   },
+   {
+    "id": "W-UNMAPPED/slither/other/constable-states",
+    "kind": "W-UNMAPPED",
+    "engine": "slither",
+    "class": "other",
+    "summary": "Slither detector constable-states fires on 3 of 3 vulnerable other versions (100%; 23% of other classes' versions) but is mapped to no class",
+    "numbers": {
+     "versions": 3,
+     "class_versions": 3,
+     "share_pct": 100,
+     "other_share_pct": 23
+    },
+    "evidence": [
+     "sb-other-crypto-roulette/vulnerable/slither",
+     "sb-other-name-registrar/vulnerable/slither",
+     "sb-other-open-address-lottery/vulnerable/slither"
+    ]
+   },
+   {
+    "id": "W-UNMAPPED/slither/reentrancy/constable-states",
+    "kind": "W-UNMAPPED",
+    "engine": "slither",
+    "class": "reentrancy",
+    "summary": "Slither detector constable-states fires on 14 of 30 vulnerable reentrancy versions (47%; 19% of other classes' versions) but is mapped to no class",
+    "numbers": {
+     "versions": 14,
+     "class_versions": 30,
+     "share_pct": 47,
+     "other_share_pct": 19
+    },
+    "evidence": [
+     "sb-reentrancy-0x23a91059fdc9579a9fbd0edc5f2ea0bfdb70deb4/vulnerable/slither",
+     "sb-reentrancy-0x7541b76cb60f4c60af330c208b0623b7f54bf615/vulnerable/slither",
+     "sb-reentrancy-0x7a8721a9d64c74da899424c1b52acbf58ddc9782/vulnerable/slither",
+     "sb-reentrancy-0x7b368c4e805c3870b6c49a3f1f49f69af8662cf3/vulnerable/slither",
+     "sb-reentrancy-0x8c7777c45481dba411450c228cb692ac3d550344/vulnerable/slither"
+    ]
+   },
+   {
+    "id": "W-UNMAPPED/slither/reentrancy/controlled-array-length",
+    "kind": "W-UNMAPPED",
+    "engine": "slither",
+    "class": "reentrancy",
+    "summary": "Slither detector controlled-array-length fires on 19 of 30 vulnerable reentrancy versions (63%; 13% of other classes' versions) but is mapped to no class",
+    "numbers": {
+     "versions": 19,
+     "class_versions": 30,
+     "share_pct": 63,
+     "other_share_pct": 13
+    },
+    "evidence": [
+     "sb-reentrancy-0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f/vulnerable/slither",
+     "sb-reentrancy-0x23a91059fdc9579a9fbd0edc5f2ea0bfdb70deb4/vulnerable/slither",
+     "sb-reentrancy-0x4320e6f8c05b27ab4707cd1f6d5ce6f3e4b3a5a1/vulnerable/slither",
+     "sb-reentrancy-0x4e73b32ed6c35f570686b89848e5f39f20ecc106/vulnerable/slither",
+     "sb-reentrancy-0x561eac93c92360949ab1f1403323e6db345cbf31/vulnerable/slither"
+    ]
+   },
+   {
+    "id": "W-UNMAPPED/slither/reentrancy/external-function",
+    "kind": "W-UNMAPPED",
+    "engine": "slither",
+    "class": "reentrancy",
+    "summary": "Slither detector external-function fires on 20 of 30 vulnerable reentrancy versions (67%; 29% of other classes' versions) but is mapped to no class",
+    "numbers": {
+     "versions": 20,
+     "class_versions": 30,
+     "share_pct": 67,
+     "other_share_pct": 29
+    },
+    "evidence": [
+     "sb-reentrancy-0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f/vulnerable/slither",
+     "sb-reentrancy-0x23a91059fdc9579a9fbd0edc5f2ea0bfdb70deb4/vulnerable/slither",
+     "sb-reentrancy-0x4320e6f8c05b27ab4707cd1f6d5ce6f3e4b3a5a1/vulnerable/slither",
+     "sb-reentrancy-0x4e73b32ed6c35f570686b89848e5f39f20ecc106/vulnerable/slither",
+     "sb-reentrancy-0x561eac93c92360949ab1f1403323e6db345cbf31/vulnerable/slither"
+    ]
+   },
+   {
+    "id": "W-UNMAPPED/slither/reentrancy/low-level-calls",
+    "kind": "W-UNMAPPED",
+    "engine": "slither",
+    "class": "reentrancy",
+    "summary": "Slither detector low-level-calls fires on 29 of 30 vulnerable reentrancy versions (97%; 43% of other classes' versions) but is mapped to no class",
+    "numbers": {
+     "versions": 29,
+     "class_versions": 30,
+     "share_pct": 97,
+     "other_share_pct": 43
+    },
+    "evidence": [
+     "sb-reentrancy-0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f/vulnerable/slither",
+     "sb-reentrancy-0x23a91059fdc9579a9fbd0edc5f2ea0bfdb70deb4/vulnerable/slither",
+     "sb-reentrancy-0x4320e6f8c05b27ab4707cd1f6d5ce6f3e4b3a5a1/vulnerable/slither",
+     "sb-reentrancy-0x4e73b32ed6c35f570686b89848e5f39f20ecc106/vulnerable/slither",
+     "sb-reentrancy-0x561eac93c92360949ab1f1403323e6db345cbf31/vulnerable/slither"
+    ]
+   },
+   {
+    "id": "W-UNMAPPED/slither/reentrancy/timestamp",
+    "kind": "W-UNMAPPED",
+    "engine": "slither",
+    "class": "reentrancy",
+    "summary": "Slither detector timestamp fires on 9 of 30 vulnerable reentrancy versions (30%; 13% of other classes' versions) but is mapped to no class",
+    "numbers": {
+     "versions": 9,
+     "class_versions": 30,
+     "share_pct": 30,
+     "other_share_pct": 13
+    },
+    "evidence": [
+     "sb-reentrancy-0x7541b76cb60f4c60af330c208b0623b7f54bf615/vulnerable/slither",
+     "sb-reentrancy-0x7b368c4e805c3870b6c49a3f1f49f69af8662cf3/vulnerable/slither",
+     "sb-reentrancy-0x93c32845fae42c83a70e5f06214c8433665c2ab5/vulnerable/slither",
+     "sb-reentrancy-0x96edbe868531bd23a6c05e9d0c424ea64fb1b78b/vulnerable/slither",
+     "sb-reentrancy-0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888/vulnerable/slither"
+    ]
+   },
+   {
+    "id": "W-UNMAPPED/slither/time-manipulation/timestamp",
+    "kind": "W-UNMAPPED",
+    "engine": "slither",
+    "class": "time-manipulation",
+    "summary": "Slither detector timestamp fires on 5 of 5 vulnerable time-manipulation versions (100%; 14% of other classes' versions) but is mapped to no class",
+    "numbers": {
+     "versions": 5,
+     "class_versions": 5,
+     "share_pct": 100,
+     "other_share_pct": 14
+    },
+    "evidence": [
+     "sb-time-manipulation-ether-lotto/vulnerable/slither",
+     "sb-time-manipulation-governmental-survey/vulnerable/slither",
+     "sb-time-manipulation-lottopollo/vulnerable/slither",
+     "sb-time-manipulation-roulette/vulnerable/slither",
+     "sb-time-manipulation-timed-crowdsale/vulnerable/slither"
+    ]
+   },
+   {
+    "id": "W-UNMAPPED/slither/unchecked-call/calls-loop",
+    "kind": "W-UNMAPPED",
+    "engine": "slither",
+    "class": "unchecked-call",
+    "summary": "Slither detector calls-loop fires on 11 of 52 vulnerable unchecked-call versions (21%; 2% of other classes' versions) but is mapped to no class",
+    "numbers": {
+     "versions": 11,
+     "class_versions": 52,
+     "share_pct": 21,
+     "other_share_pct": 2
+    },
+    "evidence": [
+     "sb-unchecked-low-level-calls-0x2972d548497286d18e92b5fa1f8f9139e5653fd2/vulnerable/slither",
+     "sb-unchecked-low-level-calls-0x4051334adc52057aca763453820cb0e045076ef3/vulnerable/slither",
+     "sb-unchecked-low-level-calls-0x4a66ad0bca2d700f11e1f2fc2c106f7d3264504c/vulnerable/slither",
+     "sb-unchecked-low-level-calls-0x4b71ad9c1a84b9b643aa54fdd66e2dec96e8b152/vulnerable/slither",
+     "sb-unchecked-low-level-calls-0x52d2e0f9b01101a59b38a3d05c80b7618aeed984/vulnerable/slither"
+    ]
+   },
+   {
+    "id": "W-UNMAPPED/slither/unchecked-call/events-access",
+    "kind": "W-UNMAPPED",
+    "engine": "slither",
+    "class": "unchecked-call",
+    "summary": "Slither detector events-access fires on 7 of 52 vulnerable unchecked-call versions (13%; 3% of other classes' versions) but is mapped to no class",
+    "numbers": {
+     "versions": 7,
+     "class_versions": 52,
+     "share_pct": 13,
+     "other_share_pct": 3
+    },
+    "evidence": [
+     "sb-unchecked-low-level-calls-0x663e4229142a27f00bafb5d087e1e730648314c3/vulnerable/slither",
+     "sb-unchecked-low-level-calls-0xb11b2fed6c9354f7aa2f658d3b4d7b31d8a13b77/vulnerable/slither",
+     "sb-unchecked-low-level-calls-0xbaa3de6504690efb064420d89e871c27065cdd52/vulnerable/slither",
+     "sb-unchecked-low-level-calls-0xbebbfe5b549f5db6e6c78ca97cac19d1fb03082c/vulnerable/slither",
+     "sb-unchecked-low-level-calls-0xe09b1ab8111c2729a76f16de96bc86a7af837928/vulnerable/slither"
+    ]
+   },
+   {
+    "id": "W-UNMAPPED/slither/unchecked-call/external-function",
+    "kind": "W-UNMAPPED",
+    "engine": "slither",
+    "class": "unchecked-call",
+    "summary": "Slither detector external-function fires on 29 of 52 vulnerable unchecked-call versions (56%; 26% of other classes' versions) but is mapped to no class",
+    "numbers": {
+     "versions": 29,
+     "class_versions": 52,
+     "share_pct": 56,
+     "other_share_pct": 26
+    },
+    "evidence": [
+     "sb-unchecked-low-level-calls-0x19cf8481ea15427a98ba3cdd6d9e14690011ab10/vulnerable/slither",
+     "sb-unchecked-low-level-calls-0x2972d548497286d18e92b5fa1f8f9139e5653fd2/vulnerable/slither",
+     "sb-unchecked-low-level-calls-0x3e013fc32a54c4c5b6991ba539dcd0ec4355c859/vulnerable/slither",
+     "sb-unchecked-low-level-calls-0x3f2ef511aa6e75231e4deafc7a3d2ecab3741de2/vulnerable/slither",
+     "sb-unchecked-low-level-calls-0x4051334adc52057aca763453820cb0e045076ef3/vulnerable/slither"
+    ]
+   },
+   {
+    "id": "W-UNMAPPED/slither/unchecked-call/incorrect-modifier",
+    "kind": "W-UNMAPPED",
+    "engine": "slither",
+    "class": "unchecked-call",
+    "summary": "Slither detector incorrect-modifier fires on 9 of 52 vulnerable unchecked-call versions (17%; 4% of other classes' versions) but is mapped to no class",
+    "numbers": {
+     "versions": 9,
+     "class_versions": 52,
+     "share_pct": 17,
+     "other_share_pct": 4
+    },
+    "evidence": [
+     "sb-unchecked-low-level-calls-0x39cfd754c85023648bf003bea2dd498c5612abfa/vulnerable/slither",
+     "sb-unchecked-low-level-calls-0x3a0e9acd953ffc0dd18d63603488846a6b8b2b01/vulnerable/slither",
+     "sb-unchecked-low-level-calls-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839/vulnerable/slither",
+     "sb-unchecked-low-level-calls-0x8fd1e427396ddb511533cf9abdbebd0a7e08da35/vulnerable/slither",
+     "sb-unchecked-low-level-calls-0xb11b2fed6c9354f7aa2f658d3b4d7b31d8a13b77/vulnerable/slither"
+    ]
+   },
+   {
+    "id": "W-UNMAPPED/slither/unchecked-call/low-level-calls",
+    "kind": "W-UNMAPPED",
+    "engine": "slither",
+    "class": "unchecked-call",
+    "summary": "Slither detector low-level-calls fires on 45 of 52 vulnerable unchecked-call versions (87%; 35% of other classes' versions) but is mapped to no class",
+    "numbers": {
+     "versions": 45,
+     "class_versions": 52,
+     "share_pct": 87,
+     "other_share_pct": 35
+    },
+    "evidence": [
+     "sb-unchecked-low-level-calls-0x07f7ecb66d788ab01dc93b9b71a88401de7d0f2e/vulnerable/slither",
+     "sb-unchecked-low-level-calls-0x0cbe050f75bc8f8c2d6c0d249fea125fd6e1acc9/vulnerable/slither",
+     "sb-unchecked-low-level-calls-0x2972d548497286d18e92b5fa1f8f9139e5653fd2/vulnerable/slither",
+     "sb-unchecked-low-level-calls-0x39cfd754c85023648bf003bea2dd498c5612abfa/vulnerable/slither",
+     "sb-unchecked-low-level-calls-0x3a0e9acd953ffc0dd18d63603488846a6b8b2b01/vulnerable/slither"
+    ]
+   },
+   {
+    "id": "W-UNMAPPED/slither/unchecked-call/shadowing-local",
+    "kind": "W-UNMAPPED",
+    "engine": "slither",
+    "class": "unchecked-call",
+    "summary": "Slither detector shadowing-local fires on 4 of 52 vulnerable unchecked-call versions (8%; 1% of other classes' versions) but is mapped to no class",
+    "numbers": {
+     "versions": 4,
+     "class_versions": 52,
+     "share_pct": 8,
+     "other_share_pct": 1
+    },
+    "evidence": [
+     "sb-unchecked-low-level-calls-0x84d9ec85c9c568eb332b7226a8f826d897e0a4a8/vulnerable/slither",
+     "sb-unchecked-low-level-calls-0x9d06cbafa865037a01d322d3f4222fa3e04e5488/vulnerable/slither",
+     "sb-unchecked-low-level-calls-0xb0510d68f210b7db66e8c7c814f22680f2b8d1d6/vulnerable/slither",
+     "sb-unchecked-low-level-calls-0xb620cee6b52f96f3c6b253e6eea556aa2d214a99/vulnerable/slither"
+    ]
+   },
+   {
+    "id": "W-UNMAPPED/slither/unchecked-call/shadowing-state",
+    "kind": "W-UNMAPPED",
+    "engine": "slither",
+    "class": "unchecked-call",
+    "summary": "Slither detector shadowing-state fires on 7 of 52 vulnerable unchecked-call versions (13%; 1% of other classes' versions) but is mapped to no class",
+    "numbers": {
+     "versions": 7,
+     "class_versions": 52,
+     "share_pct": 13,
+     "other_share_pct": 1
+    },
+    "evidence": [
+     "sb-unchecked-low-level-calls-0x39cfd754c85023648bf003bea2dd498c5612abfa/vulnerable/slither",
+     "sb-unchecked-low-level-calls-0x3a0e9acd953ffc0dd18d63603488846a6b8b2b01/vulnerable/slither",
+     "sb-unchecked-low-level-calls-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839/vulnerable/slither",
+     "sb-unchecked-low-level-calls-0x8fd1e427396ddb511533cf9abdbebd0a7e08da35/vulnerable/slither",
+     "sb-unchecked-low-level-calls-0xb11b2fed6c9354f7aa2f658d3b4d7b31d8a13b77/vulnerable/slither"
+    ]
+   },
+   {
+    "id": "W-UNMAPPED/slither/unchecked-call/too-many-digits",
+    "kind": "W-UNMAPPED",
+    "engine": "slither",
+    "class": "unchecked-call",
+    "summary": "Slither detector too-many-digits fires on 4 of 52 vulnerable unchecked-call versions (8%; 2% of other classes' versions) but is mapped to no class",
+    "numbers": {
+     "versions": 4,
+     "class_versions": 52,
+     "share_pct": 8,
+     "other_share_pct": 2
+    },
+    "evidence": [
+     "sb-unchecked-low-level-calls-0x4a66ad0bca2d700f11e1f2fc2c106f7d3264504c/vulnerable/slither",
+     "sb-unchecked-low-level-calls-0xb0510d68f210b7db66e8c7c814f22680f2b8d1d6/vulnerable/slither",
+     "sb-unchecked-low-level-calls-0xec329ffc97d75fe03428ae155fc7793431487f63/vulnerable/slither",
+     "sb-unchecked-low-level-calls-etherpot-lotto/vulnerable/slither"
+    ]
+   },
+   {
+    "id": "W-UNMAPPED/slither/unchecked-call/unused-state",
+    "kind": "W-UNMAPPED",
+    "engine": "slither",
+    "class": "unchecked-call",
+    "summary": "Slither detector unused-state fires on 4 of 52 vulnerable unchecked-call versions (8%; 3% of other classes' versions) but is mapped to no class",
+    "numbers": {
+     "versions": 4,
+     "class_versions": 52,
+     "share_pct": 8,
+     "other_share_pct": 3
+    },
+    "evidence": [
+     "sb-unchecked-low-level-calls-0x07f7ecb66d788ab01dc93b9b71a88401de7d0f2e/vulnerable/slither",
+     "sb-unchecked-low-level-calls-0x19cf8481ea15427a98ba3cdd6d9e14690011ab10/vulnerable/slither",
+     "sb-unchecked-low-level-calls-0x7d09edb07d23acb532a82be3da5c17d9d85806b4/vulnerable/slither",
+     "sb-unchecked-low-level-calls-0xb0510d68f210b7db66e8c7c814f22680f2b8d1d6/vulnerable/slither"
+    ]
+   }
+  ],
+  "preregistration": {
+   "file": "scripts/brain-cycle/prereg/stage3-experiments-1.json",
+   "sha256": "761226c3c00308508253ff409b22c7a7d38fff38f7df2bbb51363890e70dcc8d",
+   "ok": true,
+   "reason": null
+  },
+  "sentinel": [
+   {
+    "hypothesis": "H-APEX-GIFT",
+    "verdict": "rejected",
+    "reasons": [
+     "sample_size: 1 evaluation unit(s); the preregistered minimum is 3",
+     "duplicates: 1 unit(s), 1 distinct source(s) after collapsing identical code",
+     "contamination: 1 of 1 evaluation unit(s) were declared as seen by the author before registration (syn-initializer-reinit/fixed)",
+     "beats_baseline: graded insufficient: only 1 eval fixed version(s) where the baseline raises a violation; the preregistration needs 3"
+    ],
+    "checks": [
+     {
+      "check": "evidence_quality",
+      "result": "pass",
+      "detail": "4 cited cell(s), all present and valid"
+     },
+     {
+      "check": "sample_size",
+      "result": "fail",
+      "detail": "1 evaluation unit(s); the preregistered minimum is 3"
+     },
+     {
+      "check": "duplicates",
+      "result": "fail",
+      "detail": "1 unit(s), 1 distinct source(s) after collapsing identical code"
+     },
+     {
+      "check": "shared_parser",
+      "result": "pass",
+      "detail": "judged against library labels (fixed version is free of the entry's bug), foundry (execution), outside the candidate's family (parser)"
+     },
+     {
+      "check": "contamination",
+      "result": "fail",
+      "detail": "1 of 1 evaluation unit(s) were declared as seen by the author before registration (syn-initializer-reinit/fixed)"
+     },
+     {
+      "check": "false_positives_and_misses",
+      "result": "pass",
+      "detail": "0 false positive(s) added on fixed versions; 0 reproduced detection(s) or separation(s) lost"
+     },
+     {
+      "check": "beats_baseline",
+      "result": "fail",
+      "detail": "graded insufficient: only 1 eval fixed version(s) where the baseline raises a violation; the preregistration needs 3"
+     },
+     {
+      "check": "reproducibility",
+      "result": "pass",
+      "detail": "graded twice from the same records: identical"
+     },
+     {
+      "check": "unsupported_conclusions",
+      "result": "pass",
+      "detail": "the hypothesis states its graded result (insufficient) and claims nothing more"
+     }
+    ],
+    "cannot": "Sentinel cannot change policies, engine settings, thresholds, candidates or promotion; its verdict is a record for the owner."
+   },
+   {
+    "hypothesis": "H-SLITHER-MAP",
+    "verdict": "insufficient evidence",
+    "reasons": [
+     "sample_size: 1 evaluation unit(s); the preregistered minimum is 5",
+     "duplicates: 1 unit(s), 1 distinct source(s) after collapsing identical code",
+     "beats_baseline: graded insufficient: only 1 eval vulnerable versions in the mapped classes; the preregistration needs 5"
+    ],
+    "checks": [
+     {
+      "check": "evidence_quality",
+      "result": "pass",
+      "detail": "105 cited cell(s), all present and valid"
+     },
+     {
+      "check": "sample_size",
+      "result": "fail",
+      "detail": "1 evaluation unit(s); the preregistered minimum is 5"
+     },
+     {
+      "check": "duplicates",
+      "result": "fail",
+      "detail": "1 unit(s), 1 distinct source(s) after collapsing identical code"
+     },
+     {
+      "check": "shared_parser",
+      "result": "pass",
+      "detail": "judged against library labels, outside the candidate's family (slither)"
+     },
+     {
+      "check": "contamination",
+      "result": "pass",
+      "detail": "no evaluation unit in the declared exposure (declared: Before registering E-C2 the author saw aggregate counts of unmapped Slither detectors per Library class over all 163 versions (stage 2 report; the W-UNMAPPED rule output on 2026-12-04). No per-entry o)"
+     },
+     {
+      "check": "false_positives_and_misses",
+      "result": "pass",
+      "detail": "0 false positive(s) added on fixed versions; 0 reproduced detection(s) or separation(s) lost"
+     },
+     {
+      "check": "beats_baseline",
+      "result": "fail",
+      "detail": "graded insufficient: only 1 eval vulnerable versions in the mapped classes; the preregistration needs 5"
+     },
+     {
+      "check": "reproducibility",
+      "result": "pass",
+      "detail": "graded twice from the same records: identical"
+     },
+     {
+      "check": "unsupported_conclusions",
+      "result": "pass",
+      "detail": "the hypothesis states its graded result (insufficient) and claims nothing more"
+     }
+    ],
+    "cannot": "Sentinel cannot change policies, engine settings, thresholds, candidates or promotion; its verdict is a record for the owner."
+   },
+   {
+    "hypothesis": "H-FOUNDRY-ARGS",
+    "verdict": "accepted for the owner's review",
+    "reasons": [],
+    "checks": [
+     {
+      "check": "evidence_quality",
+      "result": "pass",
+      "detail": "180 cited cell(s), all present and valid"
+     },
+     {
+      "check": "sample_size",
+      "result": "pass",
+      "detail": "13 evaluation unit(s); the preregistered minimum is 3"
+     },
+     {
+      "check": "duplicates",
+      "result": "pass",
+      "detail": "13 unit(s), 13 distinct source(s) after collapsing identical code"
+     },
+     {
+      "check": "shared_parser",
+      "result": "pass",
+      "detail": "judged against foundry (execution), frozen derivation, outside the candidate's family (execution)"
+     },
+     {
+      "check": "contamination",
+      "result": "pass",
+      "detail": "no evaluation unit in the declared exposure (declared: T-AC-ROLE@2-candidate was written earlier on development baseline 1 (eval/dev/template-candidate-ac-role-2), not on Library entries. The author saw Foundry template-reach counts over all Library versi)"
+     },
+     {
+      "check": "false_positives_and_misses",
+      "result": "pass",
+      "detail": "0 false positive(s) added on fixed versions; 0 reproduced detection(s) or separation(s) lost"
+     },
+     {
+      "check": "beats_baseline",
+      "result": "pass",
+      "detail": "graded pass: 8 eval anchors measured, no supports on a fixed twin, no regression"
+     },
+     {
+      "check": "reproducibility",
+      "result": "pass",
+      "detail": "graded twice from the same records: identical"
+     },
+     {
+      "check": "unsupported_conclusions",
+      "result": "pass",
+      "detail": "the hypothesis states its graded result (pass) and claims nothing more"
+     }
+    ],
+    "cannot": "Sentinel cannot change policies, engine settings, thresholds, candidates or promotion; its verdict is a record for the owner."
+   },
+   {
+    "hypothesis": "H-W-FIXED-FIRES-weirdness",
+    "verdict": "nothing to review",
+    "reasons": [],
+    "checks": [
+     {
+      "check": "evidence_quality",
+      "result": "pass",
+      "detail": "1 cited cell(s), all present and valid"
+     },
+     {
+      "check": "unsupported_conclusions",
+      "result": "pass",
+      "detail": "status \"proposed\" claims nothing beyond the evidence of a weakness"
+     },
+     {
+      "check": "sample_size",
+      "result": "not_applicable",
+      "detail": "no graded result"
+     },
+     {
+      "check": "duplicates",
+      "result": "not_applicable",
+      "detail": "no graded result"
+     },
+     {
+      "check": "shared_parser",
+      "result": "not_applicable",
+      "detail": "no graded result"
+     },
+     {
+      "check": "contamination",
+      "result": "not_applicable",
+      "detail": "no graded result"
+     },
+     {
+      "check": "false_positives_and_misses",
+      "result": "not_applicable",
+      "detail": "no graded result"
+     },
+     {
+      "check": "beats_baseline",
+      "result": "not_applicable",
+      "detail": "no graded result"
+     },
+     {
+      "check": "reproducibility",
+      "result": "not_applicable",
+      "detail": "no graded result"
+     }
+    ],
+    "cannot": "Sentinel cannot change policies, engine settings, thresholds, candidates or promotion; its verdict is a record for the owner."
+   },
+   {
+    "hypothesis": "H-W-NO-SEPARATION-weirdness",
+    "verdict": "nothing to review",
+    "reasons": [],
+    "checks": [
+     {
+      "check": "evidence_quality",
+      "result": "pass",
+      "detail": "1 cited cell(s), all present and valid"
+     },
+     {
+      "check": "unsupported_conclusions",
+      "result": "pass",
+      "detail": "status \"proposed\" claims nothing beyond the evidence of a weakness"
+     },
+     {
+      "check": "sample_size",
+      "result": "not_applicable",
+      "detail": "no graded result"
+     },
+     {
+      "check": "duplicates",
+      "result": "not_applicable",
+      "detail": "no graded result"
+     },
+     {
+      "check": "shared_parser",
+      "result": "not_applicable",
+      "detail": "no graded result"
+     },
+     {
+      "check": "contamination",
+      "result": "not_applicable",
+      "detail": "no graded result"
+     },
+     {
+      "check": "false_positives_and_misses",
+      "result": "not_applicable",
+      "detail": "no graded result"
+     },
+     {
+      "check": "beats_baseline",
+      "result": "not_applicable",
+      "detail": "no graded result"
+     },
+     {
+      "check": "reproducibility",
+      "result": "not_applicable",
+      "detail": "no graded result"
+     }
+    ],
+    "cannot": "Sentinel cannot change policies, engine settings, thresholds, candidates or promotion; its verdict is a record for the owner."
+   }
+  ],
+  "lessons": [
+   {
+    "id": "L-E-C1",
+    "from": "E-C1 (apex-gift-filter/c1)",
+    "status": "not established",
+    "statement": "apex-gift-filter/c1: graded insufficient (only 1 eval fixed version(s) where the baseline raises a violation; the preregistration needs 3). Sentinel: rejected (sample_size: 1 evaluation unit(s); the preregistered minimum is 3; duplicates: 1 unit(s), 1 distinct source(s) after collapsing identical code; contamination: 1 of 1 evaluation unit(s) were declared as seen by the author before registration (syn-initializer-reinit/fixed); beats_baseline: graded insufficient: only 1 eval fixed version(s) where the baseline raises a violation; the preregistration needs 3). Nothing is learned from this result yet."
+   },
+   {
+    "id": "L-E-C2",
+    "from": "E-C2 (slither-class-map/c1)",
+    "status": "not established",
+    "statement": "slither-class-map/c1: graded insufficient (only 1 eval vulnerable versions in the mapped classes; the preregistration needs 5). Sentinel: insufficient evidence (sample_size: 1 evaluation unit(s); the preregistered minimum is 5; duplicates: 1 unit(s), 1 distinct source(s) after collapsing identical code; beats_baseline: graded insufficient: only 1 eval vulnerable versions in the mapped classes; the preregistration needs 5). Nothing is learned from this result yet."
+   },
+   {
+    "id": "L-E-C3",
+    "from": "E-C3 (T-AC-ROLE@2-candidate)",
+    "status": "measured",
+    "statement": "T-AC-ROLE@2-candidate met its preregistered criteria on unseen evaluation entries (8 eval anchors measured, no supports on a fixed twin, no regression); Sentinel found no reason to reject it. Ready for the owner's review; nothing was promoted."
+   }
+  ],
+  "units": {
+   "total": 530,
+   "by_status": {
+    "lead": 336,
+    "question": 42,
+    "suspected vulnerability": 143,
+    "reproduced vulnerability": 1,
+    "false positive": 4,
+    "unresolved result": 4
+   },
+   "confirmed_findings": 0,
+   "examples": [
+    {
+     "key": "sb-unchecked-low-level-calls-0xb620cee6b52f96f3c6b253e6eea556aa2d214a99/vulnerable/DrainMe.DranMe",
+     "status": "reproduced vulnerability",
+     "why": "Foundry's frozen template supports it on the vulnerable version (the entry stores no fixed version to check); independent analysis families: parser, slither"
+    },
+    {
+     "key": "sb-time-manipulation-ether-lotto/vulnerable/EtherLotto.play",
+     "status": "unresolved result",
+     "why": "Foundry tried and could not decide (attack_not_executed)"
+    },
+    {
+     "key": "sb-time-manipulation-governmental-survey/vulnerable/Governmental.resetInvestment",
+     "status": "unresolved result",
+     "why": "Foundry tried and could not decide (harness_failed)"
+    },
+    {
+     "key": "sb-unchecked-low-level-calls-0x19cf8481ea15427a98ba3cdd6d9e14690011ab10/vulnerable/daoPOLSKAtokens.FundsTransfer",
+     "status": "unresolved result",
+     "why": "Foundry tried and could not decide (attack_not_executed)"
+    },
+    {
+     "key": "sb-unchecked-low-level-calls-lotto/vulnerable/Lotto.withdrawLeftOver",
+     "status": "unresolved result",
+     "why": "Foundry tried and could not decide (attack_not_executed)"
+    },
+    {
+     "key": "syn-initializer-reinit/fixed/Pool.drain",
+     "status": "false positive",
+     "why": "raised on the fixed version, which the Library labels free of the initializer bug (apex)"
+    },
+    {
+     "key": "syn-reentrancy-cross-function/fixed/Bank.withdrawAll",
+     "status": "false positive",
+     "why": "raised on the fixed version, which the Library labels free of the reentrancy bug (apex)"
+    },
+    {
+     "key": "syn-unchecked-call-return/fixed/Payout.claim",
+     "status": "false positive",
+     "why": "raised on the fixed version, which the Library labels free of the unchecked-call bug (apex)"
+    },
+    {
+     "key": "syn-unchecked-send/fixed/Refunds.take",
+     "status": "false positive",
+     "why": "raised on the fixed version, which the Library labels free of the unchecked-call bug (apex)"
+    },
+    {
+     "key": "sb-access-control-arbitrary-location-write-simple/vulnerable/Wallet.UpdateBonusCodeAt",
+     "status": "suspected vulnerability",
+     "why": "2 independent analysis families (parser, slither); Foundry could not apply a template"
+    },
+    {
+     "key": "sb-access-control-incorrect-constructor-name1/vulnerable/Missing.IamMissing",
+     "status": "suspected vulnerability",
+     "why": "2 independent analysis families (parser, slither); Foundry could not apply a template"
+    },
+    {
+     "key": "sb-access-control-incorrect-constructor-name3/vulnerable/Missing.Constructor",
+     "status": "suspected vulnerability",
+     "why": "2 independent analysis families (parser, slither); Foundry could not apply a template"
+    }
+   ]
+  },
+  "hypotheses": [
+   {
+    "id": "H-APEX-GIFT",
+    "weakness": "APEX raises value violations on fixed versions and does not separate a bug from its fix",
+    "weakness_ids": [
+     "W-FIXED-FIRES/apex",
+     "W-NO-SEPARATION/apex"
+    ],
+    "evidence": {
+     "summary": "apex raised something on 4 fixed version(s); apex raised on both versions in 4 of 5 pairs where it raised anything",
+     "cells": 4
+    },
+    "engines_affected": [
+     "apex"
+    ],
+    "suspected_reason": "the actor-value invariant ('the attacker never receives more ether than it sent') also breaks when another actor deliberately gives the attacker value (it names the attacker as beneficiary, then the attacker collects). A fix that guards the attacker's own path does not remove such gifts, so APEX fires on both versions.",
+    "proposed_improvement": "apex-gift-filter/c1: do not raise an actor-value violation whose minimised path has a step by another actor that passes `attacker` as an argument (a filter over APEX's output; APEX itself unchanged)",
+    "experiment": "E-C1",
+    "baseline": "apex-shadow/1 unchanged",
+    "examples": {
+     "vulnerable": [
+      "sb-access-control-incorrect-constructor-name1/vulnerable/Missing.withdraw",
+      "sb-access-control-incorrect-constructor-name2/vulnerable/Missing.withdraw",
+      "sb-access-control-incorrect-constructor-name3/vulnerable/Missing.withdraw",
+      "sb-access-control-multiowned-vulnerable/vulnerable/TestContract.withdrawAll",
+      "sb-access-control-wallet-02-refund-nosub/vulnerable/Wallet.refund"
+     ],
+     "fixed": [
+      "syn-initializer-reinit/fixed/Pool.drain",
+      "syn-reentrancy-cross-function/fixed/Bank.withdrawAll",
+      "syn-unchecked-call-return/fixed/Payout.claim",
+      "syn-unchecked-send/fixed/Refunds.take"
+     ]
+    },
+    "expected_outcome": "fewer fixed versions raised, the same pairs separated, no Foundry-supported APEX anchor lost",
+    "criteria": {
+     "registered_in": "scripts/brain-cycle/prereg/stage3-experiments-1.json",
+     "success": "ALL of: eval fixed versions raised: candidate < baseline; Foundry-supported APEX anchors removed = 0; eval pairs separated (vulnerable raised, fixed not): candidate >= baseline",
+     "failure": "any of: eval fixed versions raised: candidate >= baseline while baseline > 0; a Foundry-supported APEX anchor removed; eval pairs separated: candidate < baseline",
+     "insufficient": "fewer than 3 eval fixed versions where the baseline raises a violation (the result is then reported, not graded)"
+    },
+    "status": "graded: insufficient",
+    "result": {
+     "grade": "insufficient",
+     "why": "only 1 eval fixed version(s) where the baseline raises a violation; the preregistration needs 3"
+    }
+   },
+   {
+    "id": "H-SLITHER-MAP",
+    "weakness": "Slither misses Library classes it has detectors for: slither missed access-control on 12 of 20 in-scope vulnerable versions; slither missed bad-randomness on 5 of 9 in-scope vulnerable versions; 18 unmapped detector(s) fire specifically on one class",
+    "weakness_ids": [
+     "W-UNMAPPED/slither/bad-randomness/controlled-array-length",
+     "W-UNMAPPED/slither/bad-randomness/deprecated-standards",
+     "W-UNMAPPED/slither/other/constable-states",
+     "W-UNMAPPED/slither/reentrancy/constable-states",
+     "W-UNMAPPED/slither/reentrancy/controlled-array-length",
+     "W-UNMAPPED/slither/reentrancy/external-function",
+     "W-UNMAPPED/slither/reentrancy/low-level-calls",
+     "W-UNMAPPED/slither/reentrancy/timestamp",
+     "W-UNMAPPED/slither/time-manipulation/timestamp",
+     "W-UNMAPPED/slither/unchecked-call/calls-loop",
+     "W-UNMAPPED/slither/unchecked-call/events-access",
+     "W-UNMAPPED/slither/unchecked-call/external-function",
+     "W-UNMAPPED/slither/unchecked-call/incorrect-modifier",
+     "W-UNMAPPED/slither/unchecked-call/low-level-calls",
+     "W-UNMAPPED/slither/unchecked-call/shadowing-local",
+     "W-UNMAPPED/slither/unchecked-call/shadowing-state",
+     "W-UNMAPPED/slither/unchecked-call/too-many-digits",
+     "W-UNMAPPED/slither/unchecked-call/unused-state",
+     "W-MISS/slither/access-control",
+     "W-MISS/slither/bad-randomness"
+    ],
+    "evidence": {
+     "summary": "Slither detector controlled-array-length fires on 4 of 9 vulnerable bad-randomness versions (44%; 22% of other classes' versions) but is mapped to no class; Slither detector deprecated-standards fires on 5 of 9 vulnerable bad-randomness versions (56%; 20% of other classes' versions) but is mapped to no class; Slither detector constable-states fires on 3 of 3 vulnerable other versions (100%; 23% of other classes' versions) but is mapped to no class; Slither detector constable-states fires on 14 of 30 vulnerable reentrancy versions (47%; 19% of other classes' versions) but is mapped to no class; Slither detector controlled-array-length fires on 19 of 30 vulnerable reentrancy versions (63%; 13% of other classes' versions) but is mapped to no class; Slither detector external-function fires on 20 of 30 vulnerable reentrancy versions (67%; 29% of other classes' versions) but is mapped to no class",
+     "cells": 105
+    },
+    "engines_affected": [
+     "slither"
+    ],
+    "suspected_reason": "the detector-to-class map (capabilities.ts) lists only detectors judged to be bug classes; some unmapped detectors (for example `timestamp`, `low-level-calls`) may still indicate a Library class in this corpus. They may equally be style signals that correlate with the corpus, not with the bug.",
+    "proposed_improvement": "slither-class-map/c1: extra mappings derived mechanically on the development half only (preregistered rule), never used by the engine",
+    "experiment": "E-C2",
+    "baseline": "SLITHER_DETECTOR_CLASS unchanged",
+    "examples": {
+     "vulnerable": [
+      "sb-bad-randomness-blackjack/vulnerable/slither",
+      "sb-bad-randomness-blackjack/vulnerable/slither",
+      "sb-other-crypto-roulette/vulnerable/slither",
+      "sb-reentrancy-0x23a91059fdc9579a9fbd0edc5f2ea0bfdb70deb4/vulnerable/slither",
+      "sb-reentrancy-0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f/vulnerable/slither"
+     ],
+     "fixed": []
+    },
+    "expected_outcome": "if the signal is real: at least 3 added true positives on eval at 50% precision or better, none on fixed versions; if it is corpus correlation: precision below 50%",
+    "criteria": {
+     "registered_in": "scripts/brain-cycle/prereg/stage3-experiments-1.json",
+     "success": "ALL of: added true positives >= 3; precision of the added mappings >= 0.5; added false positives on fixed versions = 0",
+     "failure": "a mapping was derived and any pass condition is not met",
+     "insufficient": "no mapping derived on dev, or fewer than 5 eval vulnerable versions in the mapped classes"
+    },
+    "status": "graded: insufficient",
+    "result": {
+     "grade": "insufficient",
+     "why": "only 1 eval vulnerable versions in the mapped classes; the preregistration needs 5"
+    }
+   },
+   {
+    "id": "H-FOUNDRY-ARGS",
+    "weakness": "the frozen templates could not be applied to 180 of 200 anchors; most often: the anchor takes parameters or is payable (T-UC-SEND@1 calls no-input, non-payable anchors only) (64); the anchor takes parameters (T-AC-ROLE@1 calls no-input anchors only) (35); the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup (23)",
+    "weakness_ids": [
+     "W-FOUNDRY-REACH/foundry"
+    ],
+    "evidence": {
+     "summary": "35 access-control anchor(s) abstained with \"the anchor takes parameters (T-AC-ROLE@1 calls no-input anchors only)\"",
+     "cells": 180
+    },
+    "engines_affected": [
+     "foundry"
+    ],
+    "suspected_reason": "T-AC-ROLE@1 calls only anchors without inputs; most access-control anchors in the corpus take an address or an amount",
+    "proposed_improvement": "T-AC-ROLE@2-candidate (existing, measurement only): the same frozen harness with the anchor's arguments filled by a fixed policy",
+    "experiment": "E-C3",
+    "baseline": "frozen T-AC-ROLE@1",
+    "examples": {
+     "vulnerable": [
+      "sb-access-control-fibonaccibalance/vulnerable/foundry#FibonacciBalance.withdraw",
+      "sb-access-control-arbitrary-location-write-simple/vulnerable/foundry#Wallet.UpdateBonusCodeAt",
+      "sb-access-control-incorrect-constructor-name1/vulnerable/foundry#Missing.IamMissing",
+      "sb-access-control-incorrect-constructor-name1/vulnerable/foundry#Missing.withdraw",
+      "sb-access-control-incorrect-constructor-name2/vulnerable/foundry#Missing.missing"
+     ],
+     "fixed": []
+    },
+    "expected_outcome": "at least 3 eval anchors measured, no would-be support on a fixed twin, no change where T-AC-ROLE@1 already applies",
+    "criteria": {
+     "registered_in": "scripts/brain-cycle/prereg/stage3-experiments-1.json",
+     "success": "ALL of: eval anchors measured >= 3; would_be supports on any fixed twin = 0; regressions = 0",
+     "failure": "any of: a would_be supports on a fixed twin; a regression; eval anchors eligible >= 3 and measured < 3",
+     "insufficient": "fewer than 3 eligible eval anchors"
+    },
+    "status": "graded: pass",
+    "result": {
+     "grade": "pass",
+     "why": "8 eval anchors measured, no supports on a fixed twin, no regression"
+    }
+   },
+   {
+    "id": "H-W-FIXED-FIRES-weirdness",
+    "weakness": "weirdness raised something on 1 fixed version(s)",
+    "weakness_ids": [
+     "W-FIXED-FIRES/weirdness"
+    ],
+    "evidence": {
+     "summary": "weirdness raised something on 1 fixed version(s)",
+     "cells": 1
+    },
+    "engines_affected": [
+     "weirdness"
+    ],
+    "suspected_reason": "not investigated: the engine's rule may not see the check the fix added",
+    "proposed_improvement": "none built yet",
+    "experiment": null,
+    "baseline": "weirdness as registered in the cycle",
+    "examples": {
+     "vulnerable": [],
+     "fixed": [
+      "syn-reentrancy-cross-function/fixed/weirdness"
+     ]
+    },
+    "expected_outcome": "not stated: no experiment exists",
+    "criteria": {
+     "registered_in": null,
+     "success": "not registered: no experiment exists, so nothing is graded",
+     "failure": "not registered",
+     "insufficient": null
+    },
+    "status": "proposed",
+    "result": null
+   },
+   {
+    "id": "H-W-NO-SEPARATION-weirdness",
+    "weakness": "weirdness raised on both versions in 1 of 1 pairs where it raised anything",
+    "weakness_ids": [
+     "W-NO-SEPARATION/weirdness"
+    ],
+    "evidence": {
+     "summary": "weirdness raised on both versions in 1 of 1 pairs where it raised anything",
+     "cells": 1
+    },
+    "engines_affected": [
+     "weirdness"
+    ],
+    "suspected_reason": "not investigated: the engine may be raising something the fix does not touch",
+    "proposed_improvement": "none built yet",
+    "experiment": null,
+    "baseline": "weirdness as registered in the cycle",
+    "examples": {
+     "vulnerable": [],
+     "fixed": [
+      "syn-reentrancy-cross-function/fixed/weirdness"
+     ]
+    },
+    "expected_outcome": "not stated: no experiment exists",
+    "criteria": {
+     "registered_in": null,
+     "success": "not registered: no experiment exists, so nothing is graded",
+     "failure": "not registered",
+     "insufficient": null
+    },
+    "status": "proposed",
+    "result": null
+   }
+  ],
+  "grades": [
+   {
+    "experiment": "E-C1",
+    "hypothesis": "H-APEX-GIFT",
+    "candidate": "apex-gift-filter/c1",
+    "prereg_sha256": "761226c3c00308508253ff409b22c7a7d38fff38f7df2bbb51363890e70dcc8d",
+    "result": "insufficient",
+    "why": "only 1 eval fixed version(s) where the baseline raises a violation; the preregistration needs 3",
+    "eval": {
+     "fixed_versions": 3,
+     "fixed_raised_baseline": 1,
+     "fixed_raised_candidate": 1,
+     "vulnerable_versions": 59,
+     "vulnerable_raised_baseline": 5,
+     "vulnerable_raised_candidate": 4,
+     "pairs": 3,
+     "pairs_separated_baseline": 0,
+     "pairs_separated_candidate": 0,
+     "foundry_supported_apex_anchors_removed": 0
+    },
+    "dev": {
+     "fixed_versions": 6,
+     "fixed_raised_baseline": 3,
+     "fixed_raised_candidate": 0,
+     "vulnerable_versions": 82,
+     "vulnerable_raised_baseline": 10,
+     "vulnerable_raised_candidate": 6,
+     "pairs": 6,
+     "pairs_separated_baseline": 1,
+     "pairs_separated_candidate": 1
+    },
+    "judged_by": [
+     "library labels (fixed version is free of the entry's bug)",
+     "foundry (execution)"
+    ],
+    "eval_units": 1
+   },
+   {
+    "experiment": "E-C2",
+    "hypothesis": "H-SLITHER-MAP",
+    "candidate": "slither-class-map/c1",
+    "prereg_sha256": "761226c3c00308508253ff409b22c7a7d38fff38f7df2bbb51363890e70dcc8d",
+    "result": "insufficient",
+    "why": "only 1 eval vulnerable versions in the mapped classes; the preregistration needs 5",
+    "eval": {
+     "added_true_positives": 1,
+     "added_false_positives": 29,
+     "added_false_positives_on_fixed": 0,
+     "precision_pct": 3,
+     "precision_at_least_half": 0,
+     "vulnerable_versions_in_mapped_classes": 1
+    },
+    "dev": {
+     "added_true_positives": 2,
+     "added_false_positives": 33,
+     "added_false_positives_on_fixed": 0,
+     "precision_pct": 6,
+     "precision_at_least_half": 0,
+     "vulnerable_versions_in_mapped_classes": 2
+    },
+    "judged_by": [
+     "library labels"
+    ],
+    "eval_units": 1
+   },
+   {
+    "experiment": "E-C3",
+    "hypothesis": "H-FOUNDRY-ARGS",
+    "candidate": "T-AC-ROLE@2-candidate",
+    "prereg_sha256": "761226c3c00308508253ff409b22c7a7d38fff38f7df2bbb51363890e70dcc8d",
+    "result": "pass",
+    "why": "8 eval anchors measured, no supports on a fixed twin, no regression",
+    "eval": {
+     "eligible_anchors": 13,
+     "measured": 8,
+     "would_be_supports_vulnerable": 0,
+     "twin_runs": 2,
+     "would_be_supports_fixed": 0,
+     "regression_checked": 5,
+     "regressions": 0,
+     "n: would_be weakens (consequence_not_demonstrated)": 3,
+     "n: would_be inconclusive (attack_not_executed)": 5,
+     "n: abstained: unsupported_by_model": 5
+    },
+    "dev": {
+     "eligible_anchors": 17,
+     "measured": 4,
+     "would_be_supports_vulnerable": 1,
+     "twin_runs": 3,
+     "would_be_supports_fixed": 0,
+     "regression_checked": 15,
+     "regressions": 0,
+     "n: would_be weakens (consequence_not_demonstrated)": 1,
+     "n: would_be inconclusive (attack_not_executed)": 1,
+     "n: would_be supports (oracle_fired)": 1,
+     "n: would_be weakens (mechanism_rejected_by_contract)": 1,
+     "n: abstained: unsupported_by_model": 11,
+     "n: abstained: unsupported_parameter": 2
+    },
+    "judged_by": [
+     "foundry (execution)",
+     "frozen derivation"
+    ],
+    "eval_units": 13
+   }
+  ]
+ },
+ "engines_executed": 5,
+ "outcome": "Engines executed this run: 5 of 5. Investigation: 530 locations compared across the five engines; 1 reproduced vulnerability, 4 false positives on fixed versions, 4 unresolved results; no confirmed finding (that needs you). 25 weaknesses detected, 5 hypotheses on record (3 with a preregistered experiment); graded: E-C1 insufficient, E-C2 insufficient, E-C3 pass; lessons measured: 1. No improvement can be called successful: the Library has 0 real before-and-after pairs, and each kind of bug needs at least 3."
+}
