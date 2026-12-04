@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Library } from "../src/view-library.js";
-import { gateText, renderEngineDetail, renderEngineOverview, summaryLine, valueText } from "../src/view-engines.js";
+import { gateText, renderEngineDetail, renderEngineOverview, renderEngines, summaryLine, valueText } from "../src/view-engines.js";
+import { REFRESH_MS } from "../src/live.js";
 import { parseHash } from "../src/router.js";
 import type { EngineEvaluation, EvalMeasurement } from "../src/types.js";
 
@@ -110,5 +111,23 @@ describe("Sentinel overview with the Security Knowledge Library study", () => {
     expect(ok.querySelector(".lc-grid")).not.toBeNull(); expect(ok.querySelector(".lc-req")).not.toBeNull();
     const bad = renderEngineOverview(e, "structural", { ok: false, title: "Network error", detail: "x" });
     expect(bad.querySelector("[role=alert]")!.textContent).toContain("could not be loaded"); expect(bad.querySelector(".lc-grid")).toBeNull();
+  });
+});
+
+describe("Sentinel page refresh", () => {
+  it("reloads every 15 s with a Live line and keeps the engine tab the user picked", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] }); vi.setSystemTime(new Date("2026-12-02T19:00:05Z"));
+    try {
+      let n = 0;
+      const ctx = { go: vi.fn(), api: { get: async (p: string) => { if (p === "/v1/engine/evaluation") { n += 1; return E; } throw new Error(p); }, post: async () => ({}) } } as never;
+      const el = renderEngines(ctx); document.body.append(el);
+      await vi.waitFor(() => expect(el.querySelector(".sn-tabs [role=tab]")).not.toBeNull());
+      const tabs = [...el.querySelectorAll<HTMLButtonElement>(".sn-tabs [role=tab]")];
+      const other = tabs.find((b) => b.dataset.id !== "structural")!; other.click();
+      await vi.advanceTimersByTimeAsync(REFRESH_MS); await vi.waitFor(() => expect(n).toBe(2));
+      await vi.waitFor(() => expect(el.querySelector(".sn-tabs .on")?.getAttribute("data-id")).toBe(other.dataset.id));
+      expect(el.querySelector(".freshness")!.className).toContain("is-live");
+      el.remove();
+    } finally { vi.useRealTimers(); }
   });
 });

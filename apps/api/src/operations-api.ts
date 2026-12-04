@@ -602,14 +602,14 @@ export async function systemComponents(pool: Pool, opts: { env?: Record<string, 
     const runs = (await q("SELECT status, finished_at FROM bounty_collection_runs WHERE status IN ('succeeded','partial') ORDER BY finished_at DESC NULLS LAST LIMIT 1"))[0];
     comps.push({ id: "bounty_collector", label: "Programme collector", state: runs ? "operational" : "available", evidence: [{ source: "bounty_collection_runs", detail: runs ? `last ${runs.status} collection finished` : "no successful collection recorded", at: iso(runs?.finished_at) }] });
     for (const s of await q(`SELECT s.source_key, s.display_name, s.enabled, s.access_status, s.last_success_at, s.consecutive_failures, s.next_attempt_at, s.last_error,
-         (SELECT c.outcome FROM bounty_source_checks c WHERE c.source_key = s.source_key ORDER BY c.started_at DESC LIMIT 1) AS last_outcome,
-         (SELECT c.error FROM bounty_source_checks c WHERE c.source_key = s.source_key ORDER BY c.started_at DESC LIMIT 1) AS last_check_error
+         (SELECT c.outcome FROM bounty_source_checks c WHERE c.source_key = s.source_key AND c.outcome IN ('fetched','empty','failed') ORDER BY c.started_at DESC LIMIT 1) AS last_outcome,
+         (SELECT c.error FROM bounty_source_checks c WHERE c.source_key = s.source_key AND c.outcome IN ('fetched','empty','failed') ORDER BY c.started_at DESC LIMIT 1) AS last_check_error
        FROM bounty_sources s ORDER BY s.source_key`)) {
       const failing = s.last_outcome === "failed" || Number(s.consecutive_failures) > 0;
       const state: ComponentState = !s.enabled ? "unavailable" : failing ? "blocked" : s.last_success_at ? "operational" : "available";
       comps.push({ id: `source:${s.source_key}`, label: `Source: ${s.display_name}`, state, evidence: [
         { source: "bounty_sources", detail: `${s.enabled ? "enabled" : "disabled"}; access ${s.access_status}; ${Number(s.consecutive_failures)} consecutive failures${s.next_attempt_at ? `; next attempt ${iso(s.next_attempt_at)}` : ""}`, at: iso(s.last_success_at) },
-        ...(failing ? [{ source: "bounty_source_checks", detail: `last check ${s.last_outcome ?? "none"}: ${redactText(shapeError({ message: String(s.last_check_error ?? s.last_error ?? "") }).message)}` }] : []),
+        ...(failing ? [{ source: "bounty_source_checks", detail: `last attempt ${s.last_outcome ?? "none"}: ${redactText(shapeError({ message: String(s.last_check_error ?? s.last_error ?? "") }).message)}` }] : []),
       ] });
     }
   }
