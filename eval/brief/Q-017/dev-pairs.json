@@ -1,0 +1,1280 @@
+{
+ "schema": "agentsmith-real-pairs/1/dev",
+ "rule": "agentsmith-n12-heldout/1",
+ "store": "<store>/pairs/<id>/{vulnerable,fixed}.sol (not committed: third-party sources)",
+ "pairs": [
+  {
+   "id": "angle-transmuter-libgetters-unsafe-cast",
+   "project": "angleprotocol/angle-transmuter",
+   "class": "arithmetic",
+   "title": "Unsafe cast in `getCollateralRatio()`",
+   "severity": "Medium",
+   "location": {
+    "contract": "LibGetters",
+    "function": "getCollateralRatio",
+    "lines": [
+     29,
+     89
+    ]
+   },
+   "provenance": {
+    "repository": "https://github.com/AngleProtocol/angle-transmuter",
+    "path": "contracts/transmuter/libraries/LibGetters.sol",
+    "vulnerable_commit": "5f7635cdab52b75416309d45f8cd253609c705ff",
+    "fixed_commit": "6f2ffcb1e89e3bba05c9aa2133ef94347aa42c28",
+    "licence": "BUSL-1.1",
+    "pragma": "solidity ^0.8.19",
+    "retrieved": "2026-12-04"
+   },
+   "confirmation": {
+    "levels": [
+     "report",
+     "fix-commit"
+    ],
+    "finding": "https://github.com/code-423n4/2023-06-angle-findings/issues/31",
+    "fix": "https://github.com/AngleProtocol/angle-transmuter/commit/6f2ffcb1e89e3bba05c9aa2133ef94347aa42c28",
+    "urls": [
+     "https://github.com/code-423n4/2023-06-angle-findings/issues/31",
+     "https://github.com/code-423n4/2023-07-angle-mitigation"
+    ],
+    "by": "angleprotocol/angle-transmuter"
+   },
+   "vulnerable_sha256": "7adc050b5e446f4e1559e2e80ed205fe8d0531357b432d2f82463963cec2eee4",
+   "fixed_sha256": "1a929a40493be9529afe179c4ea1ead7daa528d62aa045044056394a30827125",
+   "notes": "Fix commit message \"M-02\". File lines: vulnerable 90, fixed 92."
+  },
+  {
+   "id": "angle-transmuter-redeemer-reentrancy",
+   "project": "angleprotocol/angle-transmuter",
+   "class": "reentrancy",
+   "title": "Possible reentrancy during redemption/swap",
+   "severity": "High",
+   "location": {
+    "contract": "Redeemer",
+    "function": "_redeem",
+    "lines": [
+     102,
+     136
+    ]
+   },
+   "provenance": {
+    "repository": "https://github.com/AngleProtocol/angle-transmuter",
+    "path": "contracts/transmuter/facets/Redeemer.sol",
+    "vulnerable_commit": "9707ee4ed3d221e02dcfcd2ebaa4b4d38d280936",
+    "fixed_commit": "864c1c47cb550f8e337244f0f70409a171a4e671",
+    "licence": "BUSL-1.1",
+    "pragma": "solidity ^0.8.19",
+    "retrieved": "2026-12-04"
+   },
+   "confirmation": {
+    "levels": [
+     "report",
+     "fix-commit"
+    ],
+    "finding": "https://github.com/code-423n4/2023-06-angle-findings/issues/24",
+    "fix": "https://github.com/AngleProtocol/angle-transmuter/commit/864c1c47cb550f8e337244f0f70409a171a4e671",
+    "urls": [
+     "https://github.com/code-423n4/2023-06-angle-findings/issues/24",
+     "https://github.com/code-423n4/2023-07-angle-mitigation"
+    ],
+    "by": "angleprotocol/angle-transmuter"
+   },
+   "vulnerable_sha256": "f1fcac205e16c1776ecc5b167153556422a6e859d3701eb4d51a1c1a52a3ca60",
+   "fixed_sha256": "597d3d1ef59f7fc253e2c2cd5fd5c356b4e9d64c95016afcb3f1bb863ac1d68d",
+   "notes": "Fix commit message \"H-01 + M-03\". Diamond facet; nonReentrant comes from new AccessControlModifiers code in same commit. File lines: vulnerable 213, fixed 214."
+  },
+  {
+   "id": "angle-transmuter-swapper-reentrancy",
+   "project": "angleprotocol/angle-transmuter",
+   "class": "reentrancy",
+   "title": "Possible reentrancy during redemption/swap",
+   "severity": "High",
+   "location": {
+    "contract": "Swapper",
+    "function": "_swap",
+    "lines": [
+     176,
+     222
+    ]
+   },
+   "provenance": {
+    "repository": "https://github.com/AngleProtocol/angle-transmuter",
+    "path": "contracts/transmuter/facets/Swapper.sol",
+    "vulnerable_commit": "9707ee4ed3d221e02dcfcd2ebaa4b4d38d280936",
+    "fixed_commit": "864c1c47cb550f8e337244f0f70409a171a4e671",
+    "licence": "BUSL-1.1",
+    "pragma": "solidity ^0.8.19",
+    "retrieved": "2026-12-04"
+   },
+   "confirmation": {
+    "levels": [
+     "report",
+     "fix-commit"
+    ],
+    "finding": "https://github.com/code-423n4/2023-06-angle-findings/issues/24",
+    "fix": "https://github.com/AngleProtocol/angle-transmuter/commit/864c1c47cb550f8e337244f0f70409a171a4e671",
+    "urls": [
+     "https://github.com/code-423n4/2023-06-angle-findings/issues/24",
+     "https://github.com/code-423n4/2023-07-angle-mitigation"
+    ],
+    "by": "angleprotocol/angle-transmuter"
+   },
+   "vulnerable_sha256": "4db6ce5a884ab919a40a41b2d228a596a9798ab1b74f4a2a34bcce64337039c6",
+   "fixed_sha256": "c5993cb01655ebd63bcc087deed45e29db6285a2e92f9087271a59e87b80c344",
+   "notes": "Same finding/commit as angle-transmuter-redeemer-reentrancy (swap side). Not independent of that pair. File lines: vulnerable 579, fixed 580."
+  },
+  {
+   "id": "asymmetry-reth-div-before-mul",
+   "project": "asymmetryfinance/smart-contracts",
+   "class": "arithmetic",
+   "title": "Division before multiplication truncate minOut and incurs heavy precision loss and result in insufficient slippage protection",
+   "severity": "Medium",
+   "location": {
+    "contract": "Reth",
+    "function": "withdraw, deposit",
+    "lines": [
+     110,
+     168
+    ]
+   },
+   "provenance": {
+    "repository": "https://github.com/asymmetryfinance/smart-contracts",
+    "path": "contracts/SafEth/derivatives/Reth.sol",
+    "vulnerable_commit": "15e60a433ce07024e1c07f2fc721de48c3645ebf",
+    "fixed_commit": "1e28e241dcdff6993a036d0fc2d4e84be417387c",
+    "licence": "MIT",
+    "pragma": "solidity 0.8.19",
+    "retrieved": "2026-12-04"
+   },
+   "confirmation": {
+    "levels": [
+     "report",
+     "fix-commit"
+    ],
+    "finding": "https://github.com/code-423n4/2023-03-asymmetry-findings/issues/1078",
+    "fix": "https://github.com/asymmetryfinance/smart-contracts/pull/276",
+    "urls": [
+     "https://github.com/code-423n4/2023-03-asymmetry-findings/issues/1078",
+     "https://github.com/code-423n4/2023-05-asymmetry-mitigation-contest"
+    ],
+    "by": "asymmetryfinance/smart-contracts"
+   },
+   "vulnerable_sha256": "9372013e088a983af85da23fcb1868ea8f615762b6f4b124c789b2007a7a7aa6",
+   "fixed_sha256": "b725a8b78754d35402c9fe287600a57e08d068df844f0d894c48b35406e557a7",
+   "notes": "Same PR also fixes SfrxEth.sol/Ankr.sol. Repo has no LICENSE file; SPDX MIT in file. File lines: vulnerable 187, fixed 186."
+  },
+  {
+   "id": "caviar-ethrouter-approval-dos",
+   "project": "outdoteth/caviar-private-pools",
+   "class": "denial-of-service",
+   "title": "`EthRouter.sell`, `EthRouter.deposit`, and `EthRouter.change` functions can be DOS'ed for some ERC721 tokens",
+   "severity": "Medium",
+   "location": {
+    "contract": "EthRouter",
+    "function": "sell, deposit, change",
+    "lines": [
+     152,
+     299
+    ]
+   },
+   "provenance": {
+    "repository": "https://github.com/outdoteth/caviar-private-pools",
+    "path": "src/EthRouter.sol",
+    "vulnerable_commit": "b34f3d5ae86f1736248f3e3f324b44d6dd81cf4b",
+    "fixed_commit": "910effcb504386d93b5cd93ec3b2163cf21c142d",
+    "licence": "MIT",
+    "pragma": "solidity ^0.8.19",
+    "retrieved": "2026-12-04"
+   },
+   "confirmation": {
+    "levels": [
+     "report",
+     "fix-commit"
+    ],
+    "finding": "https://github.com/code-423n4/2023-04-caviar-findings/issues/776",
+    "fix": "https://github.com/outdoteth/caviar-private-pools/pull/7",
+    "urls": [
+     "https://github.com/code-423n4/2023-04-caviar-findings/issues/776",
+     "https://github.com/code-423n4/2023-05-caviar-mitigation-contest"
+    ],
+    "by": "outdoteth/caviar-private-pools"
+   },
+   "vulnerable_sha256": "93b7fbf992a12ab21d862a55d17444519121ae6699b2ed987734c1744b24eaa2",
+   "fixed_sha256": "8e7ac0d91e63aba6c557801d2d077672ce706aa1bb8673f3ea4fda145c2e8b3f",
+   "notes": "Mitigation README maps PR #7 to M-05 (\"skip the approval step if already approved\"), matching #776. DoS here is a revert on repeated setApprovalForAll for some NFTs, not gas exhaustion. File lines: vulnerable 323, fixed 331."
+  },
+  {
+   "id": "caviar-factory-predictable-salt",
+   "project": "outdoteth/caviar-private-pools",
+   "class": "front-running",
+   "title": "`Factory.create`: Predictability of pool address creates multiple issues.",
+   "severity": "Medium",
+   "location": {
+    "contract": "Factory",
+    "function": "create",
+    "lines": [
+     71,
+     125
+    ]
+   },
+   "provenance": {
+    "repository": "https://github.com/outdoteth/caviar-private-pools",
+    "path": "src/Factory.sol",
+    "vulnerable_commit": "f8d96068dcc558985d2d781baea9944e3ea26554",
+    "fixed_commit": "83e400ce8becbe717406bce22f167ae989aef094",
+    "licence": "MIT",
+    "pragma": "solidity ^0.8.19",
+    "retrieved": "2026-12-04"
+   },
+   "confirmation": {
+    "levels": [
+     "report",
+     "fix-commit"
+    ],
+    "finding": "https://github.com/code-423n4/2023-04-caviar-findings/issues/419",
+    "fix": "https://github.com/outdoteth/caviar-private-pools/pull/9",
+    "urls": [
+     "https://github.com/code-423n4/2023-04-caviar-findings/issues/419",
+     "https://github.com/code-423n4/2023-05-caviar-mitigation-contest"
+    ],
+    "by": "outdoteth/caviar-private-pools"
+   },
+   "vulnerable_sha256": "93a04844e2776fb34f8f1c744dd74c7ffe68d5fef56358236e67b7cf037fcce6",
+   "fixed_sha256": "96ffb4d201bf72d614ca2d0e9cf29b588960ea944378d88adcc5313d2c0af43a",
+   "notes": "PR branch name \"creation-deposit-can-be-frontrun\". File lines: vulnerable 171, fixed 172."
+  },
+  {
+   "id": "caviar-privatepool-uint128-overflow",
+   "project": "outdoteth/caviar-private-pools",
+   "class": "arithmetic",
+   "title": "Risk of silent overflow in reserves update",
+   "severity": "High",
+   "location": {
+    "contract": "PrivatePool",
+    "function": "buy, sell",
+    "lines": [
+     212,
+     374
+    ]
+   },
+   "provenance": {
+    "repository": "https://github.com/outdoteth/caviar-private-pools",
+    "path": "src/PrivatePool.sol",
+    "vulnerable_commit": "83e400ce8becbe717406bce22f167ae989aef094",
+    "fixed_commit": "4e9c54b5d0fb291bd9208a6d1b4005cc0fe531ca",
+    "licence": "MIT",
+    "pragma": "solidity ^0.8.19",
+    "retrieved": "2026-12-04"
+   },
+   "confirmation": {
+    "levels": [
+     "report",
+     "fix-commit"
+    ],
+    "finding": "https://github.com/code-423n4/2023-04-caviar-findings/issues/167",
+    "fix": "https://github.com/outdoteth/caviar-private-pools/pull/10",
+    "urls": [
+     "https://github.com/code-423n4/2023-04-caviar-findings/issues/167",
+     "https://github.com/code-423n4/2023-05-caviar-mitigation-contest"
+    ],
+    "by": "outdoteth/caviar-private-pools"
+   },
+   "vulnerable_sha256": "85b7c7938ffa0b9fdea9d7280c501563f4c2ee6895f656470ff864ebb583c6bc",
+   "fixed_sha256": "175670a052ad63207db01ccb6e9d99eff3842701cb52c6d6ba480db26d9504d0",
+   "notes": "No LICENSE file in repo; SPDX in file used. File lines: vulnerable 817, fixed 818."
+  },
+  {
+   "id": "coinbase-multiownable-remove-owner-replay",
+   "project": "coinbase/smart-wallet",
+   "class": "signature",
+   "title": "Users making specific chain account ownership upgrades will likely cause issues when later using cross-chain replay-able ownership upgrades",
+   "severity": "High",
+   "location": {
+    "contract": "MultiOwnable",
+    "function": "removeOwnerAtIndex",
+    "lines": [
+     102,
+     110
+    ]
+   },
+   "provenance": {
+    "repository": "https://github.com/coinbase/smart-wallet",
+    "path": "src/MultiOwnable.sol",
+    "vulnerable_commit": "073eeae7ea1e7be044090a57a2dbbaf05f2746d4",
+    "fixed_commit": "e77e62e4dac687f92f4d51eaf815b12aadb770d2",
+    "licence": "MIT",
+    "pragma": "solidity ^0.8.4",
+    "retrieved": "2026-12-04"
+   },
+   "confirmation": {
+    "levels": [
+     "report",
+     "fix-commit"
+    ],
+    "finding": "https://github.com/code-423n4/2024-03-coinbase-findings/issues/114",
+    "fix": "https://github.com/coinbase/smart-wallet/pull/42",
+    "urls": [
+     "https://github.com/code-423n4/2024-03-coinbase-findings/issues/114",
+     "https://github.com/code-423n4/2024-04-coinbase-mitigation"
+    ],
+    "by": "coinbase/smart-wallet"
+   },
+   "vulnerable_sha256": "bdc489f6caa531bbf7162e2dc761d000cb87e8a0a51fa496849b6382aab666ae",
+   "fixed_sha256": "8f2d0af8f733d9373a52fa4e037c64408d6a62cab945180757ebbac5bf0c7292",
+   "notes": "Cross-chain replayable owner-removal userOps remove whichever owner sits at an index; fix binds the call to the expected owner bytes. Signature-replay semantics, but the code change is in an onlyOwner function, not in signature verification. No sponsor-confirmed label seen on #114. File lines: vulnerable 217, fixed 225."
+  },
+  {
+   "id": "goodentry-gevault-pricex8-overflow",
+   "project": "goodentry-io/ge",
+   "class": "arithmetic",
+   "title": "Overflow can still happened when calculating `priceX8` inside `poolMatchesOracle` operation",
+   "severity": "High",
+   "location": {
+    "contract": "GeVault",
+    "function": "poolMatchesOracle",
+    "lines": [
+     367,
+     378
+    ]
+   },
+   "provenance": {
+    "repository": "https://github.com/GoodEntry-io/ge",
+    "path": "contracts/GeVault.sol",
+    "vulnerable_commit": "f3cb830d1ed37c7aea9524772e48b4e810c34aba",
+    "fixed_commit": "cdf902bc06e9832120b4252bc3b1e918d46c7c1c",
+    "licence": "UNLICENSED",
+    "pragma": "solidity 0.8.19",
+    "retrieved": "2026-12-04"
+   },
+   "confirmation": {
+    "levels": [
+     "report",
+     "fix-commit"
+    ],
+    "finding": "https://github.com/code-423n4/2023-08-goodentry-findings/issues/140",
+    "fix": "https://github.com/GoodEntry-io/ge/pull/3",
+    "urls": [
+     "https://github.com/code-423n4/2023-08-goodentry-findings/issues/140",
+     "https://github.com/code-423n4/2023-09-goodentry-mitigation"
+    ],
+    "by": "goodentry-io/ge"
+   },
+   "vulnerable_sha256": "78c7cb4f44a3315894bc6c295dfdea165019b1ca5890b3bbf0f1084a07299607",
+   "fixed_sha256": "58df4b53eac0ffc985f94119456bb039e79a55c385dfa37d3dd39c533eb62fb1",
+   "notes": "PR #3 also replaces transfer() with checked call in withdraw(). SPDX UNLICENSED in vulnerable file; repo has no LICENSE file (a later commit \"fix: license\" changes it). File lines: vulnerable 468, fixed 480."
+  },
+  {
+   "id": "goodentry-v3proxy-unchecked-call",
+   "project": "goodentry-io/ge",
+   "class": "unchecked-call",
+   "title": "Return value of low level `call` not checked.",
+   "severity": "Medium",
+   "location": {
+    "contract": "V3Proxy",
+    "function": "swapETHForExactTokens, swapTokensForExactETH, swapExactTokensForETH",
+    "lines": [
+     150,
+     201
+    ]
+   },
+   "provenance": {
+    "repository": "https://github.com/GoodEntry-io/ge",
+    "path": "contracts/helper/V3Proxy.sol",
+    "vulnerable_commit": "c7c7de57902e11e66c8186d93c5bb511b53a45b8",
+    "fixed_commit": "8da2e46fc791b5d2150c980810f42628da83b41e",
+    "licence": "UNLICENSED",
+    "pragma": "solidity 0.8.19",
+    "retrieved": "2026-12-04"
+   },
+   "confirmation": {
+    "levels": [
+     "report",
+     "fix-commit"
+    ],
+    "finding": "https://github.com/code-423n4/2023-08-goodentry-findings/issues/83",
+    "fix": "https://github.com/GoodEntry-io/ge/commit/5684276d0a68660841b39aa3c20ecb25469683ec",
+    "urls": [
+     "https://github.com/code-423n4/2023-08-goodentry-findings/issues/83",
+     "https://github.com/code-423n4/2023-09-goodentry-mitigation"
+    ],
+    "by": "goodentry-io/ge"
+   },
+   "vulnerable_sha256": "d943562e5493cabf11c5dff5ac7c162d266fb21dcd89b2a03f26695fcb3be542",
+   "fixed_sha256": "be85a8613f7345cd611c61cad365fabd8293f8c6c612009ea37ceca4207e8417",
+   "notes": "Fix commit 5684276 \"fix: Check ETH trsf success\" left the old unchecked call in swapExactTokensForETH (double send); 8da2e46 \"fix: duplicate ETH transfer\" removed it, so fixed_commit=8da2e46. Between them ee7ea9c changed the licence header (UNLICENSED to another id). Not linked from the mitigation README by URL (README maps M-06 \"Added return value check\" to PR #3); the fix commit was matched by content. File lines: vulnerable 203, fixed 206."
+  },
+  {
+   "id": "nextgen-auction-timestamp-boundary",
+   "project": "6529-collections/nextgen",
+   "class": "time-manipulation",
+   "title": "Attacker can drain all ETH from AuctionDemo when block.timestamp == auctionEndTime",
+   "severity": "High",
+   "location": {
+    "contract": "auctionDemo",
+    "function": "claimAuction, cancelBid, cancelAllBids",
+    "lines": [
+     104,
+     143
+    ]
+   },
+   "provenance": {
+    "repository": "https://github.com/6529-Collections/nextgen",
+    "path": "smart-contracts/AuctionDemo.sol",
+    "vulnerable_commit": "eccdfe14ee18656c43ed2d524622d3040ba28e17",
+    "fixed_commit": "3a22af848e6eb0ba1cf1e3f5d0a0a65751c67f17",
+    "licence": "MIT",
+    "pragma": "solidity ^0.8.19",
+    "retrieved": "2026-12-04"
+   },
+   "confirmation": {
+    "levels": [
+     "report",
+     "fix-commit"
+    ],
+    "finding": "https://github.com/code-423n4/2023-10-nextgen-findings/issues/1323",
+    "fix": "https://github.com/6529-Collections/nextgen/pull/11",
+    "urls": [
+     "https://github.com/code-423n4/2023-10-nextgen-findings/issues/1323"
+    ],
+    "by": "6529-collections/nextgen"
+   },
+   "vulnerable_sha256": "c09d24bfb67a580c8f4149bcb1e61977f23df77f5d22ae47ebe253190d551431",
+   "fixed_sha256": "7fc46003bad5244ec8ee8ced8fa8ca8cc02c64b5928ae281fe7dde2174956932",
+   "notes": "Fix is PR #11 \"Post-Audit\", a large rewrite of AuctionDemo (claimAuction now requires block.timestamp > end, plus refund bookkeeping); no explicit issue reference in the commit. Repo LICENSE is Apache-2.0, file SPDX MIT. Vulnerable commit predates contest snapshot date by a few days; equality with the audited code not checked byte-for-byte. File lines: vulnerable 150, fixed 248."
+  },
+  {
+   "id": "nextgen-core-mint-reentrancy",
+   "project": "6529-collections/nextgen",
+   "class": "reentrancy",
+   "title": "Attacker can reenter to mint all the collection supply",
+   "severity": "High",
+   "location": {
+    "contract": "NextGenCore",
+    "function": "mint",
+    "lines": [
+     189,
+     200
+    ]
+   },
+   "provenance": {
+    "repository": "https://github.com/6529-Collections/nextgen",
+    "path": "smart-contracts/NextGenCore.sol",
+    "vulnerable_commit": "eccdfe14ee18656c43ed2d524622d3040ba28e17",
+    "fixed_commit": "3a22af848e6eb0ba1cf1e3f5d0a0a65751c67f17",
+    "licence": "MIT",
+    "pragma": "solidity ^0.8.19",
+    "retrieved": "2026-12-04"
+   },
+   "confirmation": {
+    "levels": [
+     "report",
+     "fix-commit"
+    ],
+    "finding": "https://github.com/code-423n4/2023-10-nextgen-findings/issues/1517",
+    "fix": "https://github.com/6529-Collections/nextgen/pull/11",
+    "urls": [
+     "https://github.com/code-423n4/2023-10-nextgen-findings/issues/1517"
+    ],
+    "by": "6529-collections/nextgen"
+   },
+   "vulnerable_sha256": "7f9437b1f96de0ba4e0df8517c1141c554903e98dd1e37d915a018d647def11e",
+   "fixed_sha256": "e4e913ee3d974dc86ebc1a022238210b723c1a372df6465f0b43b2eff0d8b9df",
+   "notes": "_mintProcessing (safeMint callback) was called before tokensMinted* counters were updated; fix reorders (CEI). Fix is bundled in large \"Post-Audit\" PR #11 touching many functions. Repo LICENSE Apache-2.0, file SPDX MIT. File lines: vulnerable 470, fixed 473."
+  },
+  {
+   "id": "nextgen-randomizer-rng-tokenhash",
+   "project": "6529-collections/nextgen",
+   "class": "bad-randomness",
+   "title": "The RandomizerVRF and RandomizerRNG not produce hash value.",
+   "severity": "Medium",
+   "location": {
+    "contract": "NextGenRandomizerRNG",
+    "function": "fulfillRandomWords",
+    "lines": [
+     48,
+     50
+    ]
+   },
+   "provenance": {
+    "repository": "https://github.com/6529-Collections/nextgen",
+    "path": "smart-contracts/RandomizerRNG.sol",
+    "vulnerable_commit": "eccdfe14ee18656c43ed2d524622d3040ba28e17",
+    "fixed_commit": "3a22af848e6eb0ba1cf1e3f5d0a0a65751c67f17",
+    "licence": "MIT",
+    "pragma": "solidity ^0.8.19",
+    "retrieved": "2026-12-04"
+   },
+   "confirmation": {
+    "levels": [
+     "report",
+     "fix-commit"
+    ],
+    "finding": "https://github.com/code-423n4/2023-10-nextgen-findings/issues/1627",
+    "fix": "https://github.com/6529-Collections/nextgen/pull/11",
+    "urls": [
+     "https://github.com/code-423n4/2023-10-nextgen-findings/issues/1627"
+    ],
+    "by": "6529-collections/nextgen"
+   },
+   "vulnerable_sha256": "bfc4d420060b478f0a927613f128eaeed895aa9087773ddf760e5f6e81f99df6",
+   "fixed_sha256": "f82cd10a09a016212c0959fb3593fdaaf151a2ebf5fc0f18a5088d4711773f9b",
+   "notes": "Weak fit for bad-randomness: token hash was bytes32(abi.encodePacked(numbers,...)) (truncation, not hashed) instead of keccak256; not a predictable-source issue. Same commit adds an unrelated require(success) in emergencyWithdraw. RandomizerVRF.sol has the same fix. File lines: vulnerable 92, fixed 92."
+  },
+  {
+   "id": "oz-ecdsa-compact-malleability",
+   "project": "openzeppelin/openzeppelin-contracts",
+   "class": "signature",
+   "title": "ECDSA signature malleability via compact (EIP-2098) signatures",
+   "severity": "High",
+   "location": {
+    "contract": "ECDSA",
+    "function": "tryRecover",
+    "lines": [
+     57,
+     88
+    ]
+   },
+   "provenance": {
+    "repository": "https://github.com/OpenZeppelin/openzeppelin-contracts",
+    "path": "contracts/utils/cryptography/ECDSA.sol",
+    "vulnerable_commit": "64e48203cecad94f02de9891ecdeed4d629c6dae",
+    "fixed_commit": "e1878ace8c2908b85d39f9925c68c6f738cf3325",
+    "licence": "MIT",
+    "pragma": "solidity ^0.8.0",
+    "retrieved": "2026-12-04"
+   },
+   "confirmation": {
+    "levels": [
+     "report",
+     "fix-commit"
+    ],
+    "finding": "https://github.com/OpenZeppelin/openzeppelin-contracts/security/advisories/GHSA-4h98-2769-gh6h",
+    "fix": "https://github.com/OpenZeppelin/openzeppelin-contracts/pull/3610",
+    "urls": [
+     "https://github.com/OpenZeppelin/openzeppelin-contracts/security/advisories/GHSA-4h98-2769-gh6h",
+     "https://github.com/OpenZeppelin/openzeppelin-contracts/pull/3610"
+    ],
+    "by": "openzeppelin/openzeppelin-contracts"
+   },
+   "vulnerable_sha256": "a1168b6c6836cd79990146bd2888e95db35c9d3161a522e3087806423894ba6c",
+   "fixed_sha256": "7e14786f691021de4ffc5a6bee19a745bb948e9d65702085f30517e86665bdca",
+   "notes": "First tryRecover overload (bytes signature). Library; severity from memory. File lines: vulnerable 232, fixed 218."
+  },
+  {
+   "id": "oz-erc1155supply-reentrancy",
+   "project": "openzeppelin/openzeppelin-contracts",
+   "class": "reentrancy",
+   "title": "ERC1155Supply vulnerability: totalSupply inconsistent during onERC1155Received callback",
+   "severity": "High",
+   "location": {
+    "contract": "ERC1155Supply",
+    "function": "_mint, _mintBatch",
+    "lines": [
+     35,
+     58
+    ]
+   },
+   "provenance": {
+    "repository": "https://github.com/OpenZeppelin/openzeppelin-contracts",
+    "path": "contracts/token/ERC1155/extensions/ERC1155Supply.sol",
+    "vulnerable_commit": "0c4de6721d9668d7b5b2c5a9400fd0b2a5e8de90",
+    "fixed_commit": "c9acfb3c238e2d8bbd1bbfacc97c8322f65ab82a",
+    "licence": "MIT",
+    "pragma": "solidity ^0.8.0",
+    "retrieved": "2026-12-04"
+   },
+   "confirmation": {
+    "levels": [
+     "report",
+     "fix-commit"
+    ],
+    "finding": "https://github.com/OpenZeppelin/openzeppelin-contracts/security/advisories/GHSA-wmpv-c2jp-j2xg",
+    "fix": "https://github.com/OpenZeppelin/openzeppelin-contracts/pull/2956",
+    "urls": [
+     "https://github.com/OpenZeppelin/openzeppelin-contracts/security/advisories/GHSA-wmpv-c2jp-j2xg",
+     "https://github.com/code-423n4/2021-11-overlay-findings/issues/127"
+    ],
+    "by": "openzeppelin/openzeppelin-contracts"
+   },
+   "vulnerable_sha256": "d6ec321680d46358819d59eba09447136dd5e3d6f15a5a8ca7bb63e719d1e77f",
+   "fixed_sha256": "669cadb1411e85a678da65c612537663bde719ec73853402003ba3ac6b4471e8",
+   "notes": "Read-only/cross-function reentrancy: supply updated after the receiver hook. Fixed in v4.3.3 by hooking _beforeTokenTransfer. Severity from memory, advisory page not fetched. File lines: vulnerable 85, fixed 57."
+  },
+  {
+   "id": "oz-governor-proposal-frontrun",
+   "project": "openzeppelin/openzeppelin-contracts",
+   "class": "front-running",
+   "title": "Governor proposal creation may be blocked by frontrunning",
+   "severity": "Medium",
+   "location": {
+    "contract": "Governor",
+    "function": "propose",
+    "lines": [
+     268,
+     315
+    ]
+   },
+   "provenance": {
+    "repository": "https://github.com/OpenZeppelin/openzeppelin-contracts",
+    "path": "contracts/governance/Governor.sol",
+    "vulnerable_commit": "fa3a30a580e87dbc4f3a7693296901c0b83f06aa",
+    "fixed_commit": "33ff9b086dab790e87948f6007aa4b00bf5252cc",
+    "licence": "MIT",
+    "pragma": "solidity ^0.8.0",
+    "retrieved": "2026-12-04"
+   },
+   "confirmation": {
+    "levels": [
+     "report",
+     "fix-commit"
+    ],
+    "finding": "https://github.com/OpenZeppelin/openzeppelin-contracts/security/advisories/GHSA-5h3x-9wvq-w4m2",
+    "fix": "https://github.com/OpenZeppelin/openzeppelin-contracts/commit/33ff9b08",
+    "urls": [
+     "https://github.com/OpenZeppelin/openzeppelin-contracts/security/advisories/GHSA-5h3x-9wvq-w4m2"
+    ],
+    "by": "openzeppelin/openzeppelin-contracts"
+   },
+   "vulnerable_sha256": "4a4ffb4dcd76d0155c6cad1545c827dc7ebf27d2bea98e4ca099336ac73e8c4e",
+   "fixed_sha256": "ab151e2904449134b3f4ea0d0799998110dd89d7038a790968b9d20dd47c1c67",
+   "notes": "Fix commit is \"Merge pull request from GHSA-5h3x-9wvq-w4m2\" (GHSA id verified from commit message). Fix adds proposer-suffix restriction in descriptions. Severity from memory. File lines: vulnerable 637, fixed 723."
+  },
+  {
+   "id": "oz-initializable-reentrancy",
+   "project": "openzeppelin/openzeppelin-contracts",
+   "class": "initializer",
+   "title": "Initializer reentrancy may lead to double initialization (CVE-2022-39384)",
+   "severity": "Low",
+   "location": {
+    "contract": "Initializable",
+    "function": "initializer",
+    "lines": [
+     47,
+     61
+    ]
+   },
+   "provenance": {
+    "repository": "https://github.com/OpenZeppelin/openzeppelin-contracts",
+    "path": "contracts/proxy/utils/Initializable.sol",
+    "vulnerable_commit": "4961a51cc736c7d4aa9bd2e11e4cbbaff73efee9",
+    "fixed_commit": "553c8fdec708ea10dd5f4a2977364af7a562566f",
+    "licence": "MIT",
+    "pragma": "solidity ^0.8.0",
+    "retrieved": "2026-12-04"
+   },
+   "confirmation": {
+    "levels": [
+     "report",
+     "fix-commit"
+    ],
+    "finding": "https://github.com/OpenZeppelin/openzeppelin-contracts/security/advisories/GHSA-9c22-pwxw-p6hx",
+    "fix": "https://github.com/OpenZeppelin/openzeppelin-contracts/pull/3006",
+    "urls": [
+     "https://github.com/OpenZeppelin/openzeppelin-contracts/security/advisories/GHSA-9c22-pwxw-p6hx",
+     "https://github.com/OpenZeppelin/openzeppelin-contracts/pull/3006"
+    ],
+    "by": "openzeppelin/openzeppelin-contracts"
+   },
+   "vulnerable_sha256": "c14ba1e234c57d43f54814296657f72287b228a51a70198babe29b7211dfee04",
+   "fixed_sha256": "0a4acd462f7041c77e822487f4b1eac920a7dd641a8a22045826356bff3d4e12",
+   "notes": "Severity from memory (not fetched). Fixed version adds onlyInitializing modifier; released v4.4.1 (separate version-bump commit not included). File lines: vulnerable 62, fixed 80."
+  },
+  {
+   "id": "oz-multicall-erc2771-spoofing",
+   "project": "openzeppelin/openzeppelin-contracts",
+   "class": "access-control",
+   "title": "Address spoofing when Multicall is combined with ERC2771Context",
+   "severity": "High",
+   "location": {
+    "contract": "Multicall",
+    "function": "multicall",
+    "lines": [
+     18,
+     24
+    ]
+   },
+   "provenance": {
+    "repository": "https://github.com/OpenZeppelin/openzeppelin-contracts",
+    "path": "contracts/utils/Multicall.sol",
+    "vulnerable_commit": "9329cfacd4c7d20bcb43d772d947ff9e39b65df9",
+    "fixed_commit": "ccfffe13e815f2e8eba20d3ab16d568557e97dd6",
+    "licence": "MIT",
+    "pragma": "solidity ^0.8.0",
+    "retrieved": "2026-12-04"
+   },
+   "confirmation": {
+    "levels": [
+     "report",
+     "fix-commit"
+    ],
+    "finding": "https://blog.openzeppelin.com/arbitrary-address-spoofing-vulnerability-erc2771context-multicall-public-disclosure",
+    "fix": "https://github.com/OpenZeppelin/openzeppelin-contracts/commit/ccfffe13e815f2e8eba20d3ab16d568557e97dd6",
+    "urls": [
+     "https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v4.9.4/CHANGELOG.md"
+    ],
+    "by": "openzeppelin/openzeppelin-contracts"
+   },
+   "vulnerable_sha256": "81905880acf216c8d3e5bad3bbfb63f46127377cea52a1f6cb988a55dbc302c0",
+   "fixed_sha256": "3d3b3f2dda4c3d0dc304268ae6eb521870b92fb8edbf176978f26578803446a6",
+   "notes": "GHSA id not verified (not in commit messages); blog URL from memory, not fetched. The bug only manifests together with ERC2771Context (fixed file needs Context._contextSuffixLength from the 4.9.4 line). Weak as a single-file detection target. File lines: vulnerable 25, fixed 40."
+  },
+  {
+   "id": "oz-timelockcontroller-reentrancy",
+   "project": "openzeppelin/openzeppelin-contracts",
+   "class": "reentrancy",
+   "title": "TimelockController vulnerability (executor can re-enter to escalate privileges; CVE-2021-39167)",
+   "severity": "Critical",
+   "location": {
+    "contract": "TimelockController",
+    "function": "execute, executeBatch, _beforeCall",
+    "lines": [
+     263,
+     308
+    ]
+   },
+   "provenance": {
+    "repository": "https://github.com/OpenZeppelin/openzeppelin-contracts",
+    "path": "contracts/governance/TimelockController.sol",
+    "vulnerable_commit": "1d2e15fbd7314f4f60b47d97d9b852aacd5404f7",
+    "fixed_commit": "0ec7f4c25d60437e0ae5bb72cb4549a58e53a387",
+    "licence": "MIT",
+    "pragma": "solidity ^0.8.0",
+    "retrieved": "2026-12-04"
+   },
+   "confirmation": {
+    "levels": [
+     "report",
+     "fix-commit"
+    ],
+    "finding": "https://github.com/OpenZeppelin/openzeppelin-contracts/security/advisories/GHSA-fg47-3c2x-m2wr",
+    "fix": "https://github.com/OpenZeppelin/openzeppelin-contracts/commit/0ec7f4c25d60437e0ae5bb72cb4549a58e53a387",
+    "urls": [
+     "https://github.com/OpenZeppelin/openzeppelin-contracts/security/advisories/GHSA-fg47-3c2x-m2wr",
+     "https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v4.3.1/CHANGELOG.md"
+    ],
+    "by": "openzeppelin/openzeppelin-contracts"
+   },
+   "vulnerable_sha256": "03fe039d56bc383454fcf335b6c47d804cfeae3520f574c1a41a59b969243105",
+   "fixed_sha256": "e086fe599e32b6c52a5e53a2d909af32e41f5e4a1dc1272812df64f8b51561e4",
+   "notes": "Severity and GHSA id from memory; the GHSA id appears in third-party issues titled CVE-2021-39167 (found via GitHub search), advisory page not fetched. Fix: isOperationReady re-checked in _beforeCall (released in v4.3.1). File lines: vulnerable 351, fixed 352."
+  },
+  {
+   "id": "oz-uupsupgradeable-onlyproxy",
+   "project": "openzeppelin/openzeppelin-contracts",
+   "class": "initializer",
+   "title": "UUPSUpgradeable vulnerability: uninitialized implementation can be upgraded/destroyed (upgradeTo callable on the implementation)",
+   "severity": "Critical",
+   "location": {
+    "contract": "UUPSUpgradeable",
+    "function": "upgradeTo, upgradeToAndCall",
+    "lines": [
+     27,
+     43
+    ]
+   },
+   "provenance": {
+    "repository": "https://github.com/OpenZeppelin/openzeppelin-contracts",
+    "path": "contracts/proxy/utils/UUPSUpgradeable.sol",
+    "vulnerable_commit": "6edb6dd1ca43d05a762d84c688116b3327f5e490",
+    "fixed_commit": "024cc50df478d2e8f78539819749e94d6df60592",
+    "licence": "MIT",
+    "pragma": "solidity ^0.8.0",
+    "retrieved": "2026-12-04"
+   },
+   "confirmation": {
+    "levels": [
+     "report",
+     "fix-commit"
+    ],
+    "finding": "https://github.com/OpenZeppelin/openzeppelin-contracts/security/advisories/GHSA-5vp3-v4hc-gx76",
+    "fix": "https://github.com/OpenZeppelin/openzeppelin-contracts/commit/024cc50df478d2e8f78539819749e94d6df60592",
+    "urls": [
+     "https://github.com/OpenZeppelin/openzeppelin-contracts/security/advisories/GHSA-5vp3-v4hc-gx76",
+     "https://github.com/github/advisory-database/pull/11633"
+    ],
+    "by": "openzeppelin/openzeppelin-contracts"
+   },
+   "vulnerable_sha256": "40604f24d8f86abcda8bac9e922bbecf3d042a99b03f3b588b94fcf81d3a7d51",
+   "fixed_sha256": "b0c97da0d43542ab3e9148095d0fe8e336bdd1b949acd5be1f24fabf0c1d7ada",
+   "notes": "Root cause is an implementation left uninitialized (attacker initializes, then upgradeToAndCall to selfdestruct); the library fix is an onlyProxy guard, so this is initializer-adjacent / access-control. Severity from memory. File lines: vulnerable 56, fixed 72."
+  },
+  {
+   "id": "parity-walletlibrary-initwallet",
+   "project": "openethereum/parity-ethereum",
+   "class": "initializer",
+   "title": "Parity multisig WalletLibrary initWallet could be re-called by anyone (July 2017 hack)",
+   "severity": "Critical",
+   "location": {
+    "contract": "WalletLibrary",
+    "function": "initWallet, initMultiowned, initDaylimit",
+    "lines": [
+     107,
+     219
+    ]
+   },
+   "provenance": {
+    "repository": "https://github.com/openethereum/parity-ethereum",
+    "path": "js/src/contracts/snippets/enhanced-wallet.sol",
+    "vulnerable_commit": "4c32177ef3f4521c663113749400f5a8b6f0e0d4",
+    "fixed_commit": "b640df8fbb964da7538eef268dffc125b081a82f",
+    "licence": "GPL-3.0",
+    "pragma": "solidity ^0.4.9",
+    "retrieved": "2026-12-04"
+   },
+   "confirmation": {
+    "levels": [
+     "report",
+     "fix-commit"
+    ],
+    "finding": "https://www.parity.io/blog/the-multi-sig-hack-a-postmortem",
+    "fix": "https://github.com/openethereum/parity-ethereum/pull/6102",
+    "urls": [
+     "https://www.parity.io/blog/the-multi-sig-hack-a-postmortem",
+     "https://github.com/openethereum/parity-ethereum/pull/6102"
+    ],
+    "by": "openethereum/parity-ethereum"
+   },
+   "vulnerable_sha256": "5fe66d969af4d80ad50129cbb009fae6c4765da5828dfe7a53ad72b0f0ae29e0",
+   "fixed_sha256": "b37a5440b77613d69b4017ffb9d93e1197f152d23364150b926485d85ab20618",
+   "notes": "Real incident (~150k ETH). Fix commit \"Fix initialisation bug. (#6102)\". Post-mortem URL from memory, not fetched. Solidity ^0.4.9 (needs an old compiler). Repo licence GPL-3.0 (LICENSE file); no SPDX header in file. A follow-up commit 02d462e (#6103) changed modifiers further. File lines: vulnerable 461, fixed 464."
+  },
+  {
+   "id": "renft-create-erc1155-reentrancy",
+   "project": "re-nft/smart-contracts",
+   "class": "reentrancy",
+   "title": "An attacker can hijack any ERC1155 token he rents due to a design issue in reNFT via reentrancy exploitation",
+   "severity": "High",
+   "location": {
+    "contract": "Create",
+    "function": "_rentFromZone",
+    "lines": [
+     570,
+     667
+    ]
+   },
+   "provenance": {
+    "repository": "https://github.com/re-nft/smart-contracts",
+    "path": "src/policies/Create.sol",
+    "vulnerable_commit": "9bcee7b5f18c2ef2323551eebcbcbe258672fac8",
+    "fixed_commit": "e4cdac74c7565d41dc7882d3837dde2cf930e9d7",
+    "licence": "BUSL-1.1",
+    "pragma": "solidity ^0.8.20",
+    "retrieved": "2026-12-04"
+   },
+   "confirmation": {
+    "levels": [
+     "report",
+     "fix-commit"
+    ],
+    "finding": "https://github.com/code-423n4/2024-01-renft-findings/issues/588",
+    "fix": "https://github.com/re-nft/smart-contracts/pull/14",
+    "urls": [
+     "https://github.com/code-423n4/2024-01-renft-findings/issues/588",
+     "https://github.com/code-423n4/2024-02-renft-mitigation"
+    ],
+    "by": "re-nft/smart-contracts"
+   },
+   "vulnerable_sha256": "6865956ec58123e6e104d6182a6a87e876daa8279c46783e6e6c0de8dbc9b26f",
+   "fixed_sha256": "c4732b7688d9f3df087f07f1eb4f943506bef16cca7024764ff3ae1200eb70ce",
+   "notes": "Reentrancy window is opened by Seaport transferring ERC1155 to the safe before Create registers the rental; the callback is outside this file. Fix = intermediary transfer through Create. Detectors working per-file may not see it. PR #14 also covers H-06. File lines: vulnerable 882, fixed 878."
+  },
+  {
+   "id": "renft-create-rentpayload-replay",
+   "project": "re-nft/smart-contracts",
+   "class": "signature",
+   "title": "`RentPayload`'s signature can be replayed",
+   "severity": "Medium",
+   "location": {
+    "contract": "Create",
+    "function": "_rentFromZone, validateOrder",
+    "lines": [
+     565,
+     841
+    ]
+   },
+   "provenance": {
+    "repository": "https://github.com/re-nft/smart-contracts",
+    "path": "src/policies/Create.sol",
+    "vulnerable_commit": "a4000839b111a3dc2e7b191e8fd098a6130b6151",
+    "fixed_commit": "2e3e8dbca1330ca66d32a8bb9d3509abf043a758",
+    "licence": "BUSL-1.1",
+    "pragma": "solidity ^0.8.20",
+    "retrieved": "2026-12-04"
+   },
+   "confirmation": {
+    "levels": [
+     "report",
+     "fix-commit"
+    ],
+    "finding": "https://github.com/code-423n4/2024-01-renft-findings/issues/162",
+    "fix": "https://github.com/re-nft/smart-contracts/pull/10",
+    "urls": [
+     "https://github.com/code-423n4/2024-01-renft-findings/issues/162",
+     "https://github.com/code-423n4/2024-01-renft-findings/issues/203",
+     "https://github.com/code-423n4/2024-02-renft-mitigation"
+    ],
+    "by": "re-nft/smart-contracts"
+   },
+   "vulnerable_sha256": "012079bd2b3f8a094f973f60a851659c490de50dd4d98fae7fa102eb6a8e5026",
+   "fixed_sha256": "6865956ec58123e6e104d6182a6a87e876daa8279c46783e6e6c0de8dbc9b26f",
+   "notes": "PR #10 addresses H-07 and M-13; also edits RentalStructs.sol/Signer.sol (payload gains orderHash) and adds import \"forge-std/console.sol\". File lines: vulnerable 842, fixed 882."
+  },
+  {
+   "id": "renft-guard-fallback-handler",
+   "project": "re-nft/smart-contracts",
+   "class": "access-control",
+   "title": "An attacker is able to hijack any ERC721 / ERC1155 he borrows because guard is missing validation on the address supplied to function call `setFallbackHandler()`",
+   "severity": "High",
+   "location": {
+    "contract": "Guard",
+    "function": "_checkTransaction",
+    "lines": [
+     195,
+     293
+    ]
+   },
+   "provenance": {
+    "repository": "https://github.com/re-nft/smart-contracts",
+    "path": "src/policies/Guard.sol",
+    "vulnerable_commit": "fb0a8c6723399dabf950073a5f5bdf3137cb8f7b",
+    "fixed_commit": "b917057e20b25db8a592991cd7a50e50205ec5e8",
+    "licence": "BUSL-1.1",
+    "pragma": "solidity ^0.8.20",
+    "retrieved": "2026-12-04"
+   },
+   "confirmation": {
+    "levels": [
+     "report",
+     "fix-commit"
+    ],
+    "finding": "https://github.com/code-423n4/2024-01-renft-findings/issues/593",
+    "fix": "https://github.com/re-nft/smart-contracts/pull/4",
+    "urls": [
+     "https://github.com/code-423n4/2024-01-renft-findings/issues/593",
+     "https://github.com/code-423n4/2024-02-renft-mitigation"
+    ],
+    "by": "re-nft/smart-contracts"
+   },
+   "vulnerable_sha256": "ca580a6b1427ae3a1f914fee34ec0551c87909d60930c4b158c80989f7968b52",
+   "fixed_sha256": "80135efb2bf9520d01f4b2c6a1d0669b5665074f43acf3e9bdf5dd8218354148",
+   "notes": "Fixed version imports new constant gnosis_safe_set_fallback_handler_selector from RentalConstants.sol (changed in same PR). File lines: vulnerable 379, fixed 387."
+  },
+  {
+   "id": "renft-signer-eip712",
+   "project": "re-nft/smart-contracts",
+   "class": "signature",
+   "title": "Protocol does not implement EIP712 correctly on multiple occasions",
+   "severity": "Medium",
+   "location": {
+    "contract": "Signer",
+    "function": "_deriveHookHash, _deriveRentalOrderHash, _deriveOrderMetadataHash, _deriveRentalTypehashes",
+    "lines": [
+     147,
+     408
+    ]
+   },
+   "provenance": {
+    "repository": "https://github.com/re-nft/smart-contracts",
+    "path": "src/packages/Signer.sol",
+    "vulnerable_commit": "f358c1738dae359d83f7f5e1c074c988a9577e80",
+    "fixed_commit": "6c4124bdb7acc52a84d008d6d3cf62b01c85a933",
+    "licence": "BUSL-1.1",
+    "pragma": "solidity ^0.8.20",
+    "retrieved": "2026-12-04"
+   },
+   "confirmation": {
+    "levels": [
+     "report",
+     "fix-commit"
+    ],
+    "finding": "https://github.com/code-423n4/2024-01-renft-findings/issues/239",
+    "fix": "https://github.com/re-nft/smart-contracts/pull/2",
+    "urls": [
+     "https://github.com/code-423n4/2024-01-renft-findings/issues/239",
+     "https://github.com/code-423n4/2024-02-renft-mitigation"
+    ],
+    "by": "re-nft/smart-contracts"
+   },
+   "vulnerable_sha256": "f4ced73c406d4deaa89611a1417cbee6031afa6baffe728ec91fbe3137ad485e",
+   "fixed_sha256": "f79405e26501c7ef465b7d96ff3dc6e53330f5896449863dd2e8c41cd1f60366",
+   "notes": "Abstract contract. Branch name of PR #2 references M-11. Hash-encoding errors rather than classic replay/malleability. File lines: vulnerable 409, fixed 412."
+  },
+  {
+   "id": "renft-stop-hook-dos",
+   "project": "re-nft/smart-contracts",
+   "class": "denial-of-service",
+   "title": "DoS of Rental stopping mechanism",
+   "severity": "Medium",
+   "location": {
+    "contract": "Stop",
+    "function": "_removeHooks",
+    "lines": [
+     194,
+     250
+    ]
+   },
+   "provenance": {
+    "repository": "https://github.com/re-nft/smart-contracts",
+    "path": "src/policies/Stop.sol",
+    "vulnerable_commit": "45ef41123b65d67b7f83cad8bc9d35917b9da30f",
+    "fixed_commit": "a4000839b111a3dc2e7b191e8fd098a6130b6151",
+    "licence": "BUSL-1.1",
+    "pragma": "solidity ^0.8.20",
+    "retrieved": "2026-12-04"
+   },
+   "confirmation": {
+    "levels": [
+     "report",
+     "fix-commit"
+    ],
+    "finding": "https://github.com/code-423n4/2024-01-renft-findings/issues/501",
+    "fix": "https://github.com/re-nft/smart-contracts/pull/9",
+    "urls": [
+     "https://github.com/code-423n4/2024-01-renft-findings/issues/501",
+     "https://github.com/code-423n4/2024-02-renft-mitigation"
+    ],
+    "by": "re-nft/smart-contracts"
+   },
+   "vulnerable_sha256": "f07b604714ae060544d1d5a0954d6520dd5bba49a6a7e239aca77734baf553e9",
+   "fixed_sha256": "067531a8da2652f253c17a976c7de16cb2a7c6362cdd5585296dea58a645d74c",
+   "notes": " File lines: vulnerable 365, fixed 363."
+  },
+  {
+   "id": "revert-lend-deadline-block-timestamp",
+   "project": "revert-finance/lend",
+   "class": "time-manipulation",
+   "title": "Dangerous use of deadline parameter",
+   "severity": "Medium",
+   "location": {
+    "contract": "V3Vault",
+    "function": "liquidate, _sendPositionValue",
+    "lines": [
+     722,
+     1163
+    ]
+   },
+   "provenance": {
+    "repository": "https://github.com/revert-finance/lend",
+    "path": "src/V3Vault.sol",
+    "vulnerable_commit": "85bc35703449b39c36a4881a8a6c14e97c8fce16",
+    "fixed_commit": "713610d13f7efa9b1ae35b913ef3e9c479c6931b",
+    "licence": "BUSL-1.1",
+    "pragma": "solidity ^0.8.0",
+    "retrieved": "2026-12-04"
+   },
+   "confirmation": {
+    "levels": [
+     "report",
+     "fix-commit"
+    ],
+    "finding": "https://github.com/code-423n4/2024-03-revert-lend-findings/issues/147",
+    "fix": "https://github.com/revert-finance/lend/pull/24",
+    "urls": [
+     "https://github.com/code-423n4/2024-03-revert-lend-findings/issues/147",
+     "https://github.com/code-423n4/2024-04-revert-mitigation"
+    ],
+    "by": "revert-finance/lend"
+   },
+   "vulnerable_sha256": "a929c44e3278489b2838ccca37e850f63d1becab0daf776feaf5ebf2c1815ae6",
+   "fixed_sha256": "2756304e4a8ca7fb04fa78fb97574b9bbd16e4f38dd909156c2d076eabbbf02d",
+   "notes": "Pattern: block.timestamp passed as Uniswap deadline. Could equally be classed front-running/MEV; timestamp dependence is the code pattern. PR #24 also touches AutoCompound/AutoRange/AutoExit/FlashloanLiquidator. File lines: vulnerable 1408, fixed 1409."
+  },
+  {
+   "id": "revert-lend-v3oracle-decimals-overflow",
+   "project": "revert-finance/lend",
+   "class": "arithmetic",
+   "title": "Large decimal of referenceToken causes overflow at oracle price calculation",
+   "severity": "Medium",
+   "location": {
+    "contract": "V3Oracle",
+    "function": "_getReferenceTokenPriceX96",
+    "lines": [
+     266,
+     320
+    ]
+   },
+   "provenance": {
+    "repository": "https://github.com/revert-finance/lend",
+    "path": "src/V3Oracle.sol",
+    "vulnerable_commit": "e741d2b78f59c42d279c1d0701aa1759ce3ed175",
+    "fixed_commit": "57a11bb382293559b9377f7acf6063441083e315",
+    "licence": "BUSL-1.1",
+    "pragma": "solidity ^0.8.0",
+    "retrieved": "2026-12-04"
+   },
+   "confirmation": {
+    "levels": [
+     "report",
+     "fix-commit"
+    ],
+    "finding": "https://github.com/code-423n4/2024-03-revert-lend-findings/issues/409",
+    "fix": "https://github.com/revert-finance/lend/pull/21",
+    "urls": [
+     "https://github.com/code-423n4/2024-03-revert-lend-findings/issues/409",
+     "https://github.com/code-423n4/2024-04-revert-mitigation"
+    ],
+    "by": "revert-finance/lend"
+   },
+   "vulnerable_sha256": "e116dc3852304ec4cf2fc7bc2dbd8f0c5a1a0b5226d4ebfe645211fb9e5fd3a1",
+   "fixed_sha256": "98133555ccd8a79e99cf7dc1611708f9b3509a86bf5bd0fefa2dfebb7a314bc4",
+   "notes": " File lines: vulnerable 497, fixed 502."
+  },
+  {
+   "id": "revert-lend-v3utils-execute-caller",
+   "project": "revert-finance/lend",
+   "class": "access-control",
+   "title": "V3Utils.execute() does not have caller validation, leading to stolen NFT positions from users",
+   "severity": "High",
+   "location": {
+    "contract": "V3Utils",
+    "function": "execute",
+    "lines": [
+     115,
+     352
+    ]
+   },
+   "provenance": {
+    "repository": "https://github.com/revert-finance/lend",
+    "path": "src/transformers/V3Utils.sol",
+    "vulnerable_commit": "03c25d226691e6395afa6333c31332d7e4f3fc40",
+    "fixed_commit": "079143d6001d9abb7d19cead2c459156c5d6e274",
+    "licence": "BUSL-1.1",
+    "pragma": "solidity ^0.8.0",
+    "retrieved": "2026-12-04"
+   },
+   "confirmation": {
+    "levels": [
+     "report",
+     "fix-commit"
+    ],
+    "finding": "https://github.com/code-423n4/2024-03-revert-lend-findings/issues/141",
+    "fix": "https://github.com/revert-finance/lend/pull/29",
+    "urls": [
+     "https://github.com/code-423n4/2024-03-revert-lend-findings/issues/141",
+     "https://github.com/code-423n4/2024-04-revert-mitigation"
+    ],
+    "by": "revert-finance/lend"
+   },
+   "vulnerable_sha256": "e0072bd2e643726ad5d9b89b49bbd2ed30641ad20dd8cf3e11ef7597cff84440",
+   "fixed_sha256": "b08f1c5fcac16985ba26468810d1732ac9ef1e5cd16fe66a9c4ff3ded0462464",
+   "notes": "Fixed version imports a new file src/transformers/Transformer.sol (added in the same PR) providing _validateCaller; compile with the repo at the fixed commit. File lines: vulnerable 919, fixed 923."
+  },
+  {
+   "id": "revert-lend-v3vault-onerc721-reentrancy",
+   "project": "revert-finance/lend",
+   "class": "reentrancy",
+   "title": "Risk of reentrancy `onERC721Received` function to manipulate collateral token configs shares",
+   "severity": "High",
+   "location": {
+    "contract": "V3Vault",
+    "function": "_cleanupLoan",
+    "lines": [
+     1080,
+     1088
+    ]
+   },
+   "provenance": {
+    "repository": "https://github.com/revert-finance/lend",
+    "path": "src/V3Vault.sol",
+    "vulnerable_commit": "2a8c230eb7718eccb9ea549fa825746fd52252a9",
+    "fixed_commit": "d9c5004978aa5b6c952dd13588f260585fed1c81",
+    "licence": "BUSL-1.1",
+    "pragma": "solidity ^0.8.0",
+    "retrieved": "2026-12-04"
+   },
+   "confirmation": {
+    "levels": [
+     "report",
+     "fix-commit"
+    ],
+    "finding": "https://github.com/code-423n4/2024-03-revert-lend-findings/issues/323",
+    "fix": "https://github.com/revert-finance/lend/pull/8",
+    "urls": [
+     "https://github.com/code-423n4/2024-03-revert-lend-findings/issues/323",
+     "https://github.com/code-423n4/2024-03-revert-lend-findings/issues/54",
+     "https://github.com/code-423n4/2024-04-revert-mitigation"
+    ],
+    "by": "revert-finance/lend"
+   },
+   "vulnerable_sha256": "bdfacc5ab6fa687eb3bb9a0a9f3bf43b0884dc246dc3603d22d2a547e2fda30e",
+   "fixed_sha256": "9392cfa4ede16be4dbfabc2d471e97bccde7ceebb7831ad6dbbd3959a7f2c52e",
+   "notes": "Mitigation README lists PR #8 and PR #32 for H-02/H-06; this pair uses PR #8 (removes safeTransferFrom from _cleanupLoan; adds remove()). PR #32 is a follow-up not included. H-02 had no sponsor-confirmed label in search results; H-06 (#54, same root cause) is confirmed. File lines: vulnerable 1324, fixed 1346."
+  },
+  {
+   "id": "revert-lend-v3vault-permit-token",
+   "project": "revert-finance/lend",
+   "class": "signature",
+   "title": "V3Vault.sol permit signature does not check receiving token address is USDC",
+   "severity": "High",
+   "location": {
+    "contract": "V3Vault",
+    "function": "liquidate, _deposit, _repay",
+    "lines": [
+     722,
+     1090
+    ]
+   },
+   "provenance": {
+    "repository": "https://github.com/revert-finance/lend",
+    "path": "src/V3Vault.sol",
+    "vulnerable_commit": "425b40cd562d767678b0ea8b8d07d507b8c661d0",
+    "fixed_commit": "bd67b39d5d69047757ffddac9e9e56be9ba1674d",
+    "licence": "BUSL-1.1",
+    "pragma": "solidity ^0.8.0",
+    "retrieved": "2026-12-04"
+   },
+   "confirmation": {
+    "levels": [
+     "report",
+     "fix-commit"
+    ],
+    "finding": "https://github.com/code-423n4/2024-03-revert-lend-findings/issues/368",
+    "fix": "https://github.com/revert-finance/lend/pull/19",
+    "urls": [
+     "https://github.com/code-423n4/2024-03-revert-lend-findings/issues/368",
+     "https://github.com/code-423n4/2024-04-revert-mitigation"
+    ],
+    "by": "revert-finance/lend"
+   },
+   "vulnerable_sha256": "333735ca4a57b4a42119ec893fd7c3ab7ddc6b0a549a0dbf87dec46d5ead407c",
+   "fixed_sha256": "9e6c0d0102694267bc23fb9473df0e44f13574884d6a0da804c1452b145b3fed",
+   "notes": "Permit2 signature for an arbitrary token is accepted as payment (signature-misuse, not replay/malleability). Fix PR #19 listed for H-01 in C4 mitigation README. Location spans three functions that decode permitData. File lines: vulnerable 1391, fixed 1406."
+  }
+ ],
+ "unverified": [],
+ "counts": {
+  "pairs": 31,
+  "projects": 10,
+  "by_class": {
+   "access-control": 3,
+   "arithmetic": 5,
+   "bad-randomness": 1,
+   "denial-of-service": 2,
+   "front-running": 2,
+   "initializer": 3,
+   "reentrancy": 7,
+   "signature": 5,
+   "time-manipulation": 2,
+   "unchecked-call": 1
+  },
+  "by_project": {
+   "6529-collections/nextgen": 3,
+   "angleprotocol/angle-transmuter": 3,
+   "asymmetryfinance/smart-contracts": 1,
+   "coinbase/smart-wallet": 1,
+   "goodentry-io/ge": 2,
+   "openethereum/parity-ethereum": 1,
+   "openzeppelin/openzeppelin-contracts": 7,
+   "outdoteth/caviar-private-pools": 3,
+   "re-nft/smart-contracts": 5,
+   "revert-finance/lend": 5
+  },
+  "classes_under_3": [
+   "bad-randomness",
+   "denial-of-service",
+   "front-running",
+   "time-manipulation",
+   "unchecked-call"
+  ]
+ }
+}
