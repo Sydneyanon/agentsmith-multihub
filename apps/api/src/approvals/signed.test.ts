@@ -180,16 +180,19 @@ describe("gate 1: the owner's offline signing tool (sign-main.ts)", () => {
 });
 
 describe("review F4: weak Ed25519 public keys are refused", () => {
-  it("refuses every small-order point (either sign) and every non-canonical encoding; the identity key would accept a forgery for any message", () => {
-    // the identity key really is dangerous: R = identity, s = 0 verifies for every message under it
-    const identity = "01" + "00".repeat(31);
-    const spki = (hex: string) => createPublicKey({ key: Buffer.concat([Buffer.from("302a300506032b6570032100", "hex"), Buffer.from(hex, "hex")]), format: "der", type: "spki" });
-    const forged = Buffer.concat([Buffer.from(identity, "hex"), Buffer.alloc(32)]);
-    expect(verify(null, Buffer.from("any message"), spki(identity), forged)).toBe(true);
+  // the identity key is the dangerous one: R = identity, s = 0 is a valid signature for every message under it (on a platform that
+  // does not refuse it itself). These checks never depend on the platform: they run on every Node version (TSK, 2026-12-05).
+  const identity = "01" + "00".repeat(31);
+  const spki = (hex: string) => createPublicKey({ key: Buffer.concat([Buffer.from("302a300506032b6570032100", "hex"), Buffer.from(hex, "hex")]), format: "der", type: "spki" });
+  const forged = Buffer.concat([Buffer.from(identity, "hex"), Buffer.alloc(32)]);
+
+  it("refuses every small-order point (either sign) and every non-canonical encoding, on every platform", () => {
     const small = [identity, "00".repeat(32), "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05", "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a", "ec" + "ff".repeat(30) + "7f"];
     const withSign = (hex: string) => { const b = Buffer.from(hex, "hex"); b[31] = b[31]! | 0x80; return b.toString("hex"); };
     const nonCanonical = ["ed" + "ff".repeat(30) + "7f", "ee" + "ff".repeat(30) + "7f", "ff".repeat(32), "f0" + "ff".repeat(30) + "7f"];
-    for (const hex of [...small, ...small.map(withSign), ...nonCanonical]) {
+    const weak = [...small, ...small.map(withSign), ...nonCanonical];
+    expect(weak).toHaveLength(14);
+    for (const hex of weak) {
       const b64 = Buffer.from(hex, "hex").toString("base64");
       expect(() => parseApprovalPublicKey(b64), hex).toThrow(/not an (acceptable )?Ed25519 public key/);
       expect(weakPublicKeyReason(Buffer.from(hex, "hex")), hex).not.toBeNull();
@@ -198,5 +201,26 @@ describe("review F4: weak Ed25519 public keys are refused", () => {
     expect(() => signedApprovalPolicy({ WORKER_APPROVAL_PUBLIC_KEY: "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=" })).toThrow(/WORKER_APPROVAL_PUBLIC_KEY is not an acceptable Ed25519 public key/);
     // ordinary keys are untouched
     for (let i = 0; i < 20; i++) { const k = pair(); expect(parseApprovalPublicKey(k.raw).raw).toBe(k.raw); expect(weakPublicKeyReason(Buffer.from(k.raw, "base64"))).toBeNull(); }
+  });
+
+  it("platform premise (recorded, never skipped): whether this Node's Ed25519 accepts the identity-key forgery", () => {
+    // Node 22 accepts it (so the refusals above are the only defence); Node 24 refuses it itself. A major version whose behaviour is not
+    // recorded here fails, so a change in the platform is seen, not assumed (CLAUDE-BRIEF N-03, eval/brief/N-03/tests.md).
+    const KNOWN: Record<string, boolean> = { "22": true, "24": false };
+    const major = process.versions.node.split(".")[0]!;
+    const accepts = verify(null, Buffer.from("any message"), spki(identity), forged);
+    console.info(`[F4 premise] node ${process.versions.node} (OpenSSL ${process.versions.openssl}): platform accepts the identity-key forgery = ${accepts}`);
+    expect(major in KNOWN, `node ${major}: record whether this platform accepts the identity-key forgery (${accepts})`).toBe(true);
+    expect(accepts).toBe(KNOWN[major]);
+  });
+
+  it("end to end: a forged approval under the identity key is refused by the worker, whatever the platform does", () => {
+    // the attacker's key never becomes trusted: the policy refuses it at configuration time...
+    expect(() => signedApprovalPolicy({ WORKER_APPROVAL_PUBLIC_KEY: Buffer.from(identity, "hex").toString("base64") })).toThrow(/not an acceptable Ed25519 public key/);
+    // ...and a run that reports the forged signature with the identity key is refused against the owner's real key
+    const forgedReport: ReportedSignedApproval = { ...base, signature: forged.toString("base64"), public_key: Buffer.from(identity, "hex").toString("base64") };
+    expect(refusal(() => verifySignedApproval(target, forgedReport, trusted, { now: NOW }))).toBe("approval_unknown_key");
+    expect(refusal(() => verifySignedApproval(target, { ...forgedReport, public_key: trusted.raw }, trusted, { now: NOW }))).toBe("approval_signature_invalid");
+    expect(signatureMatches(base, forged.toString("base64"), trusted)).toBe(false);
   });
 });

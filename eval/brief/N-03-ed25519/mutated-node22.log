@@ -1,0 +1,72 @@
+
+ RUN  v3.2.7 <worktree>
+
+stdout | apps/api/src/approvals/signed.test.ts > review F4: weak Ed25519 public keys are refused > platform premise (recorded, never skipped): whether this Node's Ed25519 accepts the identity-key forgery
+[F4 premise] node 22.23.5 (OpenSSL 3.5.9): platform accepts the identity-key forgery = true
+
+ ❯ apps/api/src/approvals/signed.test.ts (15 tests | 2 failed) 144ms
+   ✓ gate 1: the canonical approval statement > is one fixed-order serialisation whatever the key order of the input 6ms
+   ✓ gate 1: the canonical approval statement > is unambiguous: every value outside the strict grammar, any extra field and any non-canonical text is refused 7ms
+   ✓ gate 1: the canonical approval statement > sign/verify round trip; a change of ANY field (or the key, or one signature bit) breaks the signature 8ms
+   ✓ gate 1: the canonical approval statement > keys: raw base64 and PEM SPKI are the same key; anything else is refused 71ms
+   ✓ gate 1: the worker's verification of the run's signed approval > accepts the owner's signature for exactly the claimed repository and commit (repository case-insensitive) 2ms
+   ✓ gate 1: the worker's verification of the run's signed approval > refuses: no signature, another repository, another commit, a non-exact ref, an unknown key, a wrong purpose or version 9ms
+   ✓ gate 1: the worker's verification of the run's signed approval > refuses an expired, not-yet-valid or over-long approval, and a step whose stage was not approved 4ms
+   ✓ gate 1: the worker's verification of the run's signed approval > a refusal is a permanent step failure (never retried) 1ms
+   ✓ gate 1: the worker's verification of the run's signed approval > the remote worker's policy: a configured key verifies; without one it refuses to start, and production can never opt out 3ms
+   ✓ gate 1: the owner's offline signing tool (sign-main.ts) > keygen writes the private key to a NEW 0600 file and prints only the public key 5ms
+   ✓ gate 1: the owner's offline signing tool (sign-main.ts) > sign: verifies against keygen's public key, prints the approval summary, never the private key; refuses bad input 5ms
+   ✓ gate 1: the owner's offline signing tool (sign-main.ts) > R1/R2/R3: signs for 24 hours by default (31 days only when asked), and says a signature is irrevocable, not run-bound, and covers all pinned submodules 3ms
+   × review F4: weak Ed25519 public keys are refused > refuses every small-order point (either sign) and every non-canonical encoding, on every platform 11ms
+     → 0100000000000000000000000000000000000000000000000000000000000000: expected [Function] to throw an error
+   ✓ review F4: weak Ed25519 public keys are refused > platform premise (recorded, never skipped): whether this Node's Ed25519 accepts the identity-key forgery 2ms
+   × review F4: weak Ed25519 public keys are refused > end to end: a forged approval under the identity key is refused by the worker, whatever the platform does 2ms
+     → expected [Function] to throw an error
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  apps/api/src/approvals/signed.test.ts > review F4: weak Ed25519 public keys are refused > refuses every small-order point (either sign) and every non-canonical encoding, on every platform
+AssertionError: 0100000000000000000000000000000000000000000000000000000000000000: expected [Function] to throw an error
+
+[32m- Expected:[39m 
+null
+
+[31m+ Received:[39m 
+undefined
+
+ ❯ apps/api/src/approvals/signed.test.ts:197:54
+    195|     for (const hex of weak) {
+    196|       const b64 = Buffer.from(hex, "hex").toString("base64");
+    197|       expect(() => parseApprovalPublicKey(b64), hex).toThrow(/not an (…
+       |                                                      ^
+    198|       expect(weakPublicKeyReason(Buffer.from(hex, "hex")), hex).not.to…
+    199|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  apps/api/src/approvals/signed.test.ts > review F4: weak Ed25519 public keys are refused > end to end: a forged approval under the identity key is refused by the worker, whatever the platform does
+AssertionError: expected [Function] to throw an error
+
+[32m- Expected:[39m 
+null
+
+[31m+ Received:[39m 
+undefined
+
+ ❯ apps/api/src/approvals/signed.test.ts:219:121
+    217|   it("end to end: a forged approval under the identity key is refused …
+    218|     // the attacker's key never becomes trusted: the policy refuses it…
+    219|     expect(() => signedApprovalPolicy({ WORKER_APPROVAL_PUBLIC_KEY: Bu…
+       |                                                                                                                         ^
+    220|     // ...and a run that reports the forged signature with the identit…
+    221|     const forgedReport: ReportedSignedApproval = { ...base, signature:…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 13 passed (15)
+   Start at  22:14:54
+   Duration  2.05s (transform 1.17s, setup 0ms, collect 1.61s, tests 144ms, environment 0ms, prepare 71ms)
+
+exit 1

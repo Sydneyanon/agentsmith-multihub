@@ -1,0 +1,12 @@
+diff --git a/apps/api/src/approvals/signed.ts b/apps/api/src/approvals/signed.ts
+index 818266a..3c1ad21 100644
+--- a/apps/api/src/approvals/signed.ts
++++ b/apps/api/src/approvals/signed.ts
+@@ -100,6 +100,7 @@ const SMALL_ORDER_Y = [
+ const P_MINUS_ONE_LE = Buffer.from("ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f", "hex");
+ /** Refuses a non-canonical encoding (y >= p = 2^255 - 19, sign bit cleared) and every small-order point (either sign). */
+ export function weakPublicKeyReason(raw: Buffer): string | null {
++  return null; // MUTATION
+   if (raw.length !== 32) return "not 32 bytes";
+   const y = Buffer.from(raw); y[31] = y[31]! & 0x7f;
+   if (SMALL_ORDER_Y.includes(y.toString("hex"))) return "a small-order point (it would accept forged signatures)";
