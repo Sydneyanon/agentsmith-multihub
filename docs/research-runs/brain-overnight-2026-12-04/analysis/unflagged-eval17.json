@@ -1,0 +1,119 @@
+{
+ "schema": "agentsmith-unflagged-eval/1",
+ "read_after": "Stage 5 graded run finished and recorded (s5graded, prereg 088c0428)",
+ "exposure": "these 17 validation-half sources were read on 2026-12-04 after Stage 5 grading: they are no longer unseen for any later experiment (Stage 6 must declare this)",
+ "method": "source reading + frozen Stage 3 cells + raw Slither output + frozen Stage 5 validation outcomes; no new candidate was run on them",
+ "counts": {
+  "engine missed a plausible vulnerability": 4,
+  "label supported (mechanism only)": 5,
+  "label unsupported": 1,
+  "inconclusive": 1,
+  "label supported (gas model required)": 2,
+  "requires independent review": 2,
+  "engine detected the mechanism; mapping gap": 2
+ },
+ "cases": [
+  {
+   "entry": "sb-arithmetic-bectoken",
+   "category": "engine missed a plausible vulnerability",
+   "evidence": "batchTransfer: uint256(cnt) * _value overflows (the real 2018 BEC exploit); the SafeMath sub on the wrapped small amount passes and every receiver is credited _value",
+   "engines_and_lesson": "no engine has an arithmetic lead for <0.8 (B1); Slither 27 detections, none for this; Stage 6 T-ARITH@1c would ABSTAIN (address[] input outside its preconditions)"
+  },
+  {
+   "entry": "sb-arithmetic-integer-overflow-1",
+   "category": "label supported (mechanism only)",
+   "evidence": "sellerBalance += value wraps; a plain slot, no attacker-keyed credit and no withdrawal path in this code",
+   "engines_and_lesson": "B1; a wrap without impact is not exploitable here"
+  },
+  {
+   "entry": "sb-arithmetic-integer-overflow-benign-1",
+   "category": "label unsupported",
+   "evidence": "the source (SWC-registry) names this case 'benign': the wrapped result is a local and never reaches state",
+   "engines_and_lesson": "engines correctly abstained: silence is right"
+  },
+  {
+   "entry": "sb-arithmetic-integer-overflow-minimal",
+   "category": "label supported (mechanism only)",
+   "evidence": "count -= input on a plain slot",
+   "engines_and_lesson": "B1"
+  },
+  {
+   "entry": "sb-arithmetic-integer-overflow-mul",
+   "category": "label supported (mechanism only)",
+   "evidence": "count *= input on a plain slot",
+   "engines_and_lesson": "B1"
+  },
+  {
+   "entry": "sb-arithmetic-integer-overflow-multitx-multifunc-feasible",
+   "category": "label supported (mechanism only)",
+   "evidence": "count -= input after init(): needs a 2-call sequence",
+   "engines_and_lesson": "B1 + multi-transaction"
+  },
+  {
+   "entry": "sb-arithmetic-integer-overflow-multitx-onefunc-feasible",
+   "category": "label supported (mechanism only)",
+   "evidence": "count -= input on the second call of run()",
+   "engines_and_lesson": "B1 + multi-transaction"
+  },
+  {
+   "entry": "sb-arithmetic-overflow-simple-add",
+   "category": "inconclusive",
+   "evidence": "balance += deposit (mechanism), but pragma 0.4.25 exact: no pinned solc, so Slither and every Foundry candidate are compile-blocked",
+   "engines_and_lesson": "compiler coverage: one pin (0.4.25) unblocks it"
+  },
+  {
+   "entry": "sb-arithmetic-timelock",
+   "category": "engine missed a plausible vulnerability",
+   "evidence": "increaseLockTime overflows lockTime[msg.sender] back past 'now', so withdraw() runs before the lock ends (self-owned funds: the impact is bypassing a time lock)",
+   "engines_and_lesson": "Slither raised 'timestamp' (unmapped, and not the labelled class); needs a 2-step oracle (wrap then withdraw); T-ARITH@1c's inflation oracle would not fire (the wrap goes DOWN to a small value)"
+  },
+  {
+   "entry": "sb-bad-randomness-old-blockhash",
+   "category": "engine missed a plausible vulnerability",
+   "evidence": "settle() uses blockhash(guess.block); after 256 blocks it returns 0, so a guess of 0 always wins",
+   "engines_and_lesson": "needs a > 256-block advance between two calls; T-RAND@1c abstained (lockInGuess takes bytes32); APEX gave up at deployment"
+  },
+  {
+   "entry": "sb-denial-of-service-auction",
+   "category": "engine missed a plausible vulnerability",
+   "evidence": "require(currentFrontrunner.send(currentBid)): a bidder contract that rejects ether blocks every later bid",
+   "engines_and_lesson": "needs a 'later honest action reverts' DoS oracle (none exists); Slither raised reentrancy-unlimited-gas (not DoS)"
+  },
+  {
+   "entry": "sb-denial-of-service-dos-number",
+   "category": "label supported (gas model required)",
+   "evidence": "unbounded array growth; clear() loops over > 1500 elements",
+   "engines_and_lesson": "needs a gas model (B3); Slither raised 'costly-loop' (unmapped)"
+  },
+  {
+   "entry": "sb-denial-of-service-dos-simple",
+   "category": "label supported (gas model required)",
+   "evidence": "a loop pushes until 1500 addresses; a later loop over them runs out of gas",
+   "engines_and_lesson": "B3"
+  },
+  {
+   "entry": "sb-front-running-erc20",
+   "category": "requires independent review",
+   "evidence": "the standard ERC20 approve race: a property of the ERC20 interface, not of this code",
+   "engines_and_lesson": "whether this counts as a vulnerability is a definition question; no engine models ordering (B3)"
+  },
+  {
+   "entry": "sb-other-name-registrar",
+   "category": "engine detected the mechanism; mapping gap",
+   "evidence": "an uninitialised storage struct (0.4.15) overwrites slot 0 'unlocked', so anyone unlocks registration",
+   "engines_and_lesson": "Slither RAISED uninitialized-storage, mapped to 'uninitialized-state', while the label class is 'other': a taxonomy gap, not a detection gap (B2)"
+  },
+  {
+   "entry": "sb-time-manipulation-roulette",
+   "category": "engine detected the mechanism; mapping gap",
+   "evidence": "the fallback pays the whole balance when now % 15 == 0; a block producer chooses the timestamp",
+   "engines_and_lesson": "Slither RAISED timestamp (unmapped) and weak-prng (mapped to weak-randomness, not time-manipulation) (B2); T-RAND@1c abstained: the bet is the FALLBACK, outside its preconditions"
+  },
+  {
+   "entry": "sb-time-manipulation-timed-crowdsale",
+   "category": "requires independent review",
+   "evidence": "isSaleFinished() compares block.timestamp to a constant; a block producer can move the end by seconds",
+   "engines_and_lesson": "Slither raised timestamp (unmapped); impact is marginal, so whether it is a vulnerability is a judgement"
+  }
+ ]
+}

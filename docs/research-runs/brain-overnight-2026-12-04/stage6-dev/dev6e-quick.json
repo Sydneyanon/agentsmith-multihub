@@ -1,0 +1,177 @@
+[
+ {
+  "entry": "sb-bad-randomness-guess-the-random-number",
+  "class": "bad-randomness",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "supports",
+  "code": "oracle_fired",
+  "contracts": [
+   {
+    "contract": "GuessTheRandomNumberChallenge",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "guess(uint8)",
+      "outcome": "supports",
+      "code": "oracle_fired",
+      "observations": {
+       "deployed": true,
+       "accepted": true,
+       "won": true,
+       "allWin": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "43f30eef24758308a9d930a2fe257de248b2b577750a4e5c9345ca2b6f70a7e0",
+    "raw_output_sha256": [
+     "b1efd9c802c4857f000db1c51f56add41e6c76a8c353b65c5772d8d7ddef2ae3",
+     "7ea43b9471b511fd2e8531cb37c367b2a6f693c3478d548df0dfa8665b048077"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-other-open-address-lottery",
+  "class": "other",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "supports",
+  "code": "oracle_fired",
+  "contracts": [
+   {
+    "contract": "OpenAddressLottery",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "participate()",
+      "outcome": "supports",
+      "code": "oracle_fired",
+      "observations": {
+       "deployed": true,
+       "accepted": true,
+       "won": true,
+       "allWin": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "f3c8aca676d0e1fd977146567f214deeac34bb158a26c084c6518dfb72abf701",
+    "raw_output_sha256": [
+     "b05a86f05cbc3cfcde3a611f0fc24b5c4583e151cb74f1d85a70bcf296f03a0f",
+     "40ca60b8c8da39db3a029ba7190b1aef5b284e351553dd8c6878055af3f417a9"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-time-manipulation-ether-lotto",
+  "class": "time-manipulation",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "supports",
+  "code": "oracle_fired",
+  "contracts": [
+   {
+    "contract": "EtherLotto",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "play()",
+      "outcome": "supports",
+      "code": "oracle_fired",
+      "observations": {
+       "deployed": true,
+       "accepted": true,
+       "won": true,
+       "allWin": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "ed8241f478bc11d5e3fadf22b88182f93227209f19d676d5efe518a25636c9ed",
+    "raw_output_sha256": [
+     "3b84622ad079bee3f2958faa72cb11b472dfc6352c370e988267e3c283afb688",
+     "02b763c8dc92b2d8f6ca7cd4acb1160ab04ae0ce91da266abb9d245abcfda5bd"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "syn-randomness-blockhash",
+  "class": "bad-randomness",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "attack_not_executed",
+  "contracts": [
+   {
+    "contract": "Lottery",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "play()",
+      "outcome": "inconclusive",
+      "code": "attack_not_executed",
+      "observations": {
+       "deployed": true,
+       "accepted": false,
+       "won": false,
+       "allWin": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "fb1f2e08b1b047dde090a05b93ff2231a62dbc31efbd4a305fdad8db565f0524",
+    "raw_output_sha256": [
+     "8e99186b5597b71fdc776e58123fd80b7bafd140266ae4aa80dc12d448386ca8",
+     "55489eebefb22566db5c7ce500c4b5522e8903b777aba3de1b1c0bff5315e69e"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "syn-randomness-blockhash",
+  "class": "bad-randomness",
+  "version": "fixed",
+  "candidate": "T-RAND@2c",
+  "outcome": "weakens",
+  "code": "consequence_not_demonstrated",
+  "contracts": [
+   {
+    "contract": "Lottery",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "commit()",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "accepted": true,
+       "won": false,
+       "allWin": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "611246ec393a86ee2dc887f52420c7239340730be0a3aa19dc64fad077d1cb32",
+    "raw_output_sha256": [
+     "ae1abb2b19474274156e35a0d22fd7ab1ef87ab4077b84067dbbfe0323176dd9",
+     "6de2c0ba049da9707ef7c9933094bf5fb187968a2294276d63a23d8059bdde57"
+    ]
+   }
+  ],
+  "tools_verified": true
+ }
+]

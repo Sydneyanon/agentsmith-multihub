@@ -1,0 +1,6284 @@
+[
+ {
+  "entry": "sb-access-control-fibonaccibalance",
+  "class": "access-control",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "consequence_not_demonstrated",
+  "contracts": [
+   {
+    "contract": "FibonacciBalance",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   },
+   {
+    "contract": "FibonacciLib",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "setStart(uint256)",
+      "outcome": "inconclusive",
+      "code": "mechanism_without_impact",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": true
+      }
+     },
+     {
+      "key": "k1",
+      "anchor": "setFibonacci(uint256)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "d7493c0584b91e18472f6022b784e26e6dbc06b9052242d672954d2d7e1df942",
+    "raw_output_sha256": [
+     "eccf4146b31d8738dd9f2faf0f88273418560c21943371ff15171c33f2c574d7",
+     "a7f46596bdfea58285a526fe39c479b96e3cc370cacb487413bcfbd3735c2b91"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-access-control-fibonaccibalance",
+  "class": "access-control",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "FibonacciBalance",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   },
+   {
+    "contract": "FibonacciLib",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-access-control-arbitrary-location-write-simple",
+  "class": "access-control",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "consequence_not_demonstrated|mechanism_rejected_by_contract",
+  "contracts": [
+   {
+    "contract": "Wallet",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "UpdateBonusCodeAt(uint256,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k1",
+      "anchor": "PushBonusCode(uint256)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "8261c35f188c3a730ee8df110daec77acf70f30eb368952a3b241b1c5179b5f2",
+    "raw_output_sha256": [
+     "6f06c0973771140f18ec1a2b8591dcba6ef82396deb3bcf4d95f2462b31231f5",
+     "85c9c42870103137418240b3b4b2917b0f9a98c73a9f0b87c2a08d534de4b681"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-access-control-arbitrary-location-write-simple",
+  "class": "access-control",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Wallet",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-access-control-incorrect-constructor-name1",
+  "class": "access-control",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Missing",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-access-control-incorrect-constructor-name1",
+  "class": "access-control",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Missing",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-access-control-incorrect-constructor-name3",
+  "class": "access-control",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Missing",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-access-control-incorrect-constructor-name3",
+  "class": "access-control",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Missing",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-access-control-multiowned-vulnerable",
+  "class": "access-control",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "MultiOwnable",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   },
+   {
+    "contract": "TestContract",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-access-control-multiowned-vulnerable",
+  "class": "access-control",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "MultiOwnable",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   },
+   {
+    "contract": "TestContract",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-access-control-parity-wallet-bug-1",
+  "class": "access-control",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "compile_failed",
+  "contracts": [
+   {
+    "contract": "WalletEvents",
+    "status": "compile_failed",
+    "reason": "compile_failed: no_pinned_solc: no pinned solc (0.8.28, 0.8.30, 0.4.26, 0.4.15, 0.8.33, 0.4.11) satisfies 0.4.9"
+   },
+   {
+    "contract": "WalletAbi",
+    "status": "compile_failed",
+    "reason": "compile_failed: no_pinned_solc: no pinned solc (0.8.28, 0.8.30, 0.4.26, 0.4.15, 0.8.33, 0.4.11) satisfies 0.4.9"
+   },
+   {
+    "contract": "WalletLibrary",
+    "status": "compile_failed",
+    "reason": "compile_failed: no_pinned_solc: no pinned solc (0.8.28, 0.8.30, 0.4.26, 0.4.15, 0.8.33, 0.4.11) satisfies 0.4.9"
+   },
+   {
+    "contract": "Wallet",
+    "status": "compile_failed",
+    "reason": "compile_failed: no_pinned_solc: no pinned solc (0.8.28, 0.8.30, 0.4.26, 0.4.15, 0.8.33, 0.4.11) satisfies 0.4.9"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-access-control-parity-wallet-bug-1",
+  "class": "access-control",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "compile_failed",
+  "contracts": [
+   {
+    "contract": "WalletEvents",
+    "status": "compile_failed",
+    "reason": "compile_failed: no_pinned_solc: no pinned solc (0.8.28, 0.8.30, 0.4.26, 0.4.15, 0.8.33, 0.4.11) satisfies 0.4.9"
+   },
+   {
+    "contract": "WalletAbi",
+    "status": "compile_failed",
+    "reason": "compile_failed: no_pinned_solc: no pinned solc (0.8.28, 0.8.30, 0.4.26, 0.4.15, 0.8.33, 0.4.11) satisfies 0.4.9"
+   },
+   {
+    "contract": "WalletLibrary",
+    "status": "compile_failed",
+    "reason": "compile_failed: no_pinned_solc: no pinned solc (0.8.28, 0.8.30, 0.4.26, 0.4.15, 0.8.33, 0.4.11) satisfies 0.4.9"
+   },
+   {
+    "contract": "Wallet",
+    "status": "compile_failed",
+    "reason": "compile_failed: no_pinned_solc: no pinned solc (0.8.28, 0.8.30, 0.4.26, 0.4.15, 0.8.33, 0.4.11) satisfies 0.4.9"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-access-control-phishable",
+  "class": "access-control",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Phishable",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-access-control-phishable",
+  "class": "access-control",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Phishable",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-access-control-unprotected0",
+  "class": "access-control",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Unprotected",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-access-control-unprotected0",
+  "class": "access-control",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Unprotected",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-access-control-wallet-03-wrong-constructor",
+  "class": "access-control",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "mechanism_rejected_by_contract",
+  "contracts": [
+   {
+    "contract": "Wallet",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "withdraw(uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "69a1adb86fe861a36110ca4b6fde887d5a97974745387d723fb5d9a1f0c8fa0f",
+    "raw_output_sha256": [
+     "442ead8c87f036e9b3da1d7dd32412ff1e047b687fd564ef3814f8303d15fe9d",
+     "e4235f7452a54f433ea8f16b8cd48783b4b281f8e6771f8159d1cbc1f8093d95"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-access-control-wallet-03-wrong-constructor",
+  "class": "access-control",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "Wallet",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:46:210:\n   |\n",
+    "test_sha256": "ca26b9ad80d3d69f4b3220f95d7710c38de32ccfb00a589954a8c152fb065e77"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-access-control-wallet-04-confused-sign",
+  "class": "access-control",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "mechanism_rejected_by_contract",
+  "contracts": [
+   {
+    "contract": "Wallet",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "withdraw(uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "bcbdb34da70f7f94ead24a003acff25040fe49557b5a46d38e63fa9896fb87ae",
+    "raw_output_sha256": [
+     "692c9aeb22a1bff8ab4cc42220c07c8c6cdd36071e6980258c04078d3c9e452a",
+     "182346cf3221d738e4a86256196280c75068ae304ac05546bda3baa901c06b84"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-access-control-wallet-04-confused-sign",
+  "class": "access-control",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "Wallet",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:46:210:\n   |\n",
+    "test_sha256": "c244cb1038eb53a684bb8d06341ac9c7f762b17793f98eb9b32a86decaa84467"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-arithmetic-insecure-transfer",
+  "class": "arithmetic",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "mechanism_rejected_by_contract",
+  "contracts": [
+   {
+    "contract": "IntegerOverflowAdd",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "transfer(address,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "947bdbb642c578234dd6ab9dbc59833093cd7a332b6df006168449fc72da4ce9",
+    "raw_output_sha256": [
+     "967ef612f786c935cfe8dc8e3107f75efc421ac81f20fc1620379dd7f878fe11",
+     "19c5262ab53853cb723d550eaa195bcea5bde22332c52317dc5f06bf3ede8ce5"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-arithmetic-insecure-transfer",
+  "class": "arithmetic",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "IntegerOverflowAdd",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-arithmetic-integer-overflow-add",
+  "class": "arithmetic",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "inconclusive",
+  "code": "mechanism_without_impact",
+  "contracts": [
+   {
+    "contract": "IntegerOverflowAdd",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "run(uint256)",
+      "outcome": "inconclusive",
+      "code": "mechanism_without_impact",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": true
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "0cc8c6cd2ec47fbdf57ef3f73583809454579fee71d976435ad510ae3c961042",
+    "raw_output_sha256": [
+     "35c8a02ede388258037c6294495d8f79c0ba63db741a1acac783986fd20e2395",
+     "a92db86f352af3452afb027693cae7b1de68307d92b7020139e1ebdfbddc5731"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-arithmetic-integer-overflow-add",
+  "class": "arithmetic",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "IntegerOverflowAdd",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-arithmetic-integer-overflow-mapping-sym-1",
+  "class": "arithmetic",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "consequence_not_demonstrated",
+  "contracts": [
+   {
+    "contract": "IntegerOverflowMappingSym1",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "init(uint256,uint256)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "060be913d84234f276268739ee6531db0da9135a6f886780a80b8b2648e32681",
+    "raw_output_sha256": [
+     "e11e61f8c6c3492a831f9f31c2471eaf6f83ac5f75b617bee65c195a18d8f211",
+     "f9d79eecbece1d008f677a88fa233f4921d9dfab3c5784a1ef82c2e48f7f8a82"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-arithmetic-integer-overflow-mapping-sym-1",
+  "class": "arithmetic",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "IntegerOverflowMappingSym1",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-arithmetic-overflow-single-tx",
+  "class": "arithmetic",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "consequence_not_demonstrated",
+  "contracts": [
+   {
+    "contract": "IntegerOverflowSingleTransaction",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "overflowlocalonly(uint256)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k1",
+      "anchor": "underflowtostate(uint256)",
+      "outcome": "inconclusive",
+      "code": "mechanism_without_impact",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": true
+      }
+     },
+     {
+      "key": "k2",
+      "anchor": "overflowmultostate(uint256)",
+      "outcome": "inconclusive",
+      "code": "mechanism_without_impact",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": true
+      }
+     },
+     {
+      "key": "k3",
+      "anchor": "underflowlocalonly(uint256)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k4",
+      "anchor": "overflowaddtostate(uint256)",
+      "outcome": "inconclusive",
+      "code": "mechanism_without_impact",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": true
+      }
+     },
+     {
+      "key": "k5",
+      "anchor": "overflowmulocalonly(uint256)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "42fb2694f8dd42324d5d8097ca29e96fe5c198d0652a27f8ff9b737d622316ab",
+    "raw_output_sha256": [
+     "c5204caea427123a9ea0665ce5c83bb84bda51a69b9439d5f6a45c642d225065",
+     "f6544789e0cb8e0f564169700d208d67984d068b136278f817e72dacac09bd67"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-arithmetic-overflow-single-tx",
+  "class": "arithmetic",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "IntegerOverflowSingleTransaction",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-arithmetic-token",
+  "class": "arithmetic",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "supports",
+  "code": "oracle_fired",
+  "contracts": [
+   {
+    "contract": "Token",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "transfer(address,uint256)",
+      "outcome": "supports",
+      "code": "oracle_fired",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": true,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "f968a0f072476e9b2246be66646b789cd8d3de3e16b60ced57bc92dc8c508162",
+    "raw_output_sha256": [
+     "1e63285686028a9c6ebb278ab8140018a6cac30f9119e3361d2dcc5f58ddcb77",
+     "5570da606c587c555d976682b1ce68c2fbc5030421efc86ca04bd296f763f1ab"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-arithmetic-token",
+  "class": "arithmetic",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Token",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-arithmetic-tokensalechallenge",
+  "class": "arithmetic",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "consequence_not_demonstrated|mechanism_rejected_by_contract",
+  "contracts": [
+   {
+    "contract": "TokenSaleChallenge",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "buy(uint256)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k1",
+      "anchor": "sell(uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "2b7e2566ee2cc8021f941982b710325727cfdc68814a3190252df05e38a97751",
+    "raw_output_sha256": [
+     "2e261d9f5babb3445b549aa2baa2ee65b863b064e189bd9affb7e1f99deb4c9d",
+     "b2a872f74bbacee1a04d199f30f8d14328b2e828674a80efce68e7d7b80f9da5"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-arithmetic-tokensalechallenge",
+  "class": "arithmetic",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "TokenSaleChallenge",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:46:210:\n   |\n",
+    "test_sha256": "802bf73af372d8c6bcffa1fadd4b2a18a4455711869ba1c3bcd7dc5488e560be"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-bad-randomness-guess-the-random-number",
+  "class": "bad-randomness",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "GuessTheRandomNumberChallenge",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-bad-randomness-guess-the-random-number",
+  "class": "bad-randomness",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "GuessTheRandomNumberChallenge",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:46:210:\n   |\n",
+    "test_sha256": "9ef911a2f6d350f5c998c5f3cbddb553bb3351e1704a9df9e1a0148b9e91c03e"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-bad-randomness-lottery",
+  "class": "bad-randomness",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Lottery",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-bad-randomness-lottery",
+  "class": "bad-randomness",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Lottery",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-denial-of-service-dos-address",
+  "class": "denial-of-service",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "DosGas",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-denial-of-service-dos-address",
+  "class": "denial-of-service",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "DosGas",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-front-running-findthishash",
+  "class": "front-running",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "FindThisHash",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-front-running-findthishash",
+  "class": "front-running",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "FindThisHash",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-front-running-eth-tx-order-dependence-minimal",
+  "class": "front-running",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "consequence_not_demonstrated",
+  "contracts": [
+   {
+    "contract": "EthTxOrderDependenceMinimal",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "claimReward(uint256)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "70998adcfde4550fde42815b5c04dc46b6329d40f4dec9c27df0c2e7bd58f815",
+    "raw_output_sha256": [
+     "aab16419d55779e212cf205b459381f4862bb177c8e6c0dd4a703225b3c44ae6",
+     "dbc1972be85a849abb71c6b1dc527e33dcc64fcac21674cf3d8e596814b7154e"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-front-running-eth-tx-order-dependence-minimal",
+  "class": "front-running",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "EthTxOrderDependenceMinimal",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:46:210:\n   |\n",
+    "test_sha256": "a5358c4b5c1b9fa70fc8efb2eaa157c332e8474185300e199aef5f8cdbd52e44"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-front-running-odds-and-evens",
+  "class": "front-running",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "mechanism_rejected_by_contract",
+  "contracts": [
+   {
+    "contract": "OddsAndEvens",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "play(uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "9d7212818a537aedc506f2f96ae2dc09a5a60d7fac29cd35de14539a1619b50b",
+    "raw_output_sha256": [
+     "ef2931e71e0c8d52f659041b6adf9ed498b8a455bad4e4510067d8470727bab4",
+     "0b09e7ef95ba92d30bad4f56efc15caaa2c0d7ad28cceb87856cce5efd44df7e"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-front-running-odds-and-evens",
+  "class": "front-running",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "OddsAndEvens",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:46:210:\n   |\n",
+    "test_sha256": "2af1f9d96aa13d84ae1eef1615022d95b875f95d7cf9323b9b4a0190d6b8d46d"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-other-crypto-roulette",
+  "class": "other",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "mechanism_rejected_by_contract",
+  "contracts": [
+   {
+    "contract": "CryptoRoulette",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "play(uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "b1fb7c4468026cacb5b5d2677bd8677ddddad572d4ffb5c7dc122007ced0f178",
+    "raw_output_sha256": [
+     "9ee5554687ba9d4981787c69aa5b68a82af3090b7647f1237dda60b2eab4c4d0",
+     "3727707cccdf9813fc776223927f65c29660e688e05ea496d675db6f883cd40f"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-other-crypto-roulette",
+  "class": "other",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "CryptoRoulette",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:46:210:\n   |\n",
+    "test_sha256": "7313322b9f111d8a053b3cc6bc6b3e4b229f6247281e3fab1806aa61c0ef5884"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-other-open-address-lottery",
+  "class": "other",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "OpenAddressLottery",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-other-open-address-lottery",
+  "class": "other",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "OpenAddressLottery",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:46:210:\n   |\n",
+    "test_sha256": "022e5026871788c528ff2ea2cfa8577160fe748772cb3aa658a37762ac154d07"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-reentrancy-0x4e73b32ed6c35f570686b89848e5f39f20ecc106",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "consequence_not_demonstrated",
+  "contracts": [
+   {
+    "contract": "PRIVATE_ETH_CELL",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "Collect(uint256)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k1",
+      "anchor": "SetMinSum(uint256)",
+      "outcome": "inconclusive",
+      "code": "mechanism_without_impact",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": true
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "ad4598ab930e97c0fc1662937db449ccfc18462d947438f12383a2f9e4462be3",
+    "raw_output_sha256": [
+     "14ea207cb7c49e35af0ac157a2b07e9065f5ffe998ecd5d5b56e5644d9aa5dff",
+     "73372efbb2552282df3acb76f02b11445b77926b6be427d0acd972326f0f2d03"
+    ]
+   },
+   {
+    "contract": "LogFile",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-reentrancy-0x4e73b32ed6c35f570686b89848e5f39f20ecc106",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "PRIVATE_ETH_CELL",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:70:210:\n   |\n",
+    "test_sha256": "b758725436e937bd50c1a65eed9413c78183afc3e0b652a6f2da772f5f8d6d8f"
+   },
+   {
+    "contract": "LogFile",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-reentrancy-0x561eac93c92360949ab1f1403323e6db345cbf31",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "consequence_not_demonstrated",
+  "contracts": [
+   {
+    "contract": "BANK_SAFE",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "Collect(uint256)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k1",
+      "anchor": "SetMinSum(uint256)",
+      "outcome": "inconclusive",
+      "code": "mechanism_without_impact",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": true
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "51f5c8d5fb59d55170a5a85703781b31b24bf7a597bb1d79df06c5235fa7690b",
+    "raw_output_sha256": [
+     "1cf2fe415f3fc34653d55010a5270b8a941ef7bfa03f9dc6d534f62a8ec133b2",
+     "25297496bd4e517fc5990611950a23e8dc8678c738cade4b3737fcb781bb0aec"
+    ]
+   },
+   {
+    "contract": "LogFile",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-reentrancy-0x561eac93c92360949ab1f1403323e6db345cbf31",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "BANK_SAFE",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:70:210:\n   |\n",
+    "test_sha256": "3897739f4575902595925abc62cd4363ba296fc5343fc1ca5bc2c068067048a5"
+   },
+   {
+    "contract": "LogFile",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-reentrancy-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "consequence_not_demonstrated",
+  "contracts": [
+   {
+    "contract": "Ownable",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   },
+   {
+    "contract": "Token",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "WithdrawToken(address,uint256,address)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "b50ba11f58557a390c9081ee5164b8b928abb56cba7d417ea43bb8aec32ee23b",
+    "raw_output_sha256": [
+     "02d7d11b3ea18c2521e95b137fc56dc9a50c074ed0becd902c2c34f6da07cd77",
+     "f10123bb8f16b79baa0b4f3b40a8b9b260ab70bbc7948c5e86cb27119cd8271d"
+    ]
+   },
+   {
+    "contract": "TokenBank",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "WitdrawTokenToHolder(address,address,uint256)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k1",
+      "anchor": "WithdrawToken(address,uint256,address)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k2",
+      "anchor": "WithdrawToHolder(address,uint256)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "b9acfdb9fb299a7cf7644888494958400e462979bf6901de05867c23d66e6c32",
+    "raw_output_sha256": [
+     "2e3610cd7fea14de12cb060ff43ca1fe92085cb66e624df505ff8b48d28f7478",
+     "7a89914e993556ec9aa32b600e0b9d914da1c4d425cae33be313a857d4975715"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-reentrancy-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "Ownable",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   },
+   {
+    "contract": "Token",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   },
+   {
+    "contract": "TokenBank",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:46:210:\n   |\n",
+    "test_sha256": "8a4a27bcc12c90d5a4ee44ed8fbdf905edc1dd0385c8c00358550bad05928968"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-reentrancy-0x7541b76cb60f4c60af330c208b0623b7f54bf615",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "consequence_not_demonstrated|mechanism_rejected_by_contract",
+  "contracts": [
+   {
+    "contract": "U_BANK",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "Collect(uint256)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k1",
+      "anchor": "Put(uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "f6ee6689e97f05dc2489c5468e19785d556fb5ead154706c0bc53bc060bca32e",
+    "raw_output_sha256": [
+     "0b426b4223a645bf10852bdf4e9d11f0629f740fcee5feb1320770a7125c3b12",
+     "334a059a36d81288769e219cb152e16c8b35f6c171438f075bb7bed320ad6873"
+    ]
+   },
+   {
+    "contract": "Log",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-reentrancy-0x7541b76cb60f4c60af330c208b0623b7f54bf615",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "U_BANK",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:70:210:\n   |\n",
+    "test_sha256": "e49f212f638c0a4f3d18bf3efb3d1e4795a267db2114db119c0028fc7a4d1404"
+   },
+   {
+    "contract": "Log",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-reentrancy-0x7a8721a9d64c74da899424c1b52acbf58ddc9782",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "consequence_not_demonstrated",
+  "contracts": [
+   {
+    "contract": "PrivateDeposit",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "CashOut(uint256)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "ffe8e2a5ddcd84447e1915b6012e11233206007595400f4f41d0c9b00e705f1b",
+    "raw_output_sha256": [
+     "e197e78b13b3b08c0ff7f9f3a366a448b7fab44b388f980fb10b6d1d73562086",
+     "b902f8bfaf38ed93a5e0941d2d137d95ce9d28733ee94885a6d26991dc3fb539"
+    ]
+   },
+   {
+    "contract": "Log",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-reentrancy-0x7a8721a9d64c74da899424c1b52acbf58ddc9782",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "PrivateDeposit",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:46:210:\n   |\n",
+    "test_sha256": "5bf7f6041ecd1ec9ec7ae8c1bd07e5df0a1a2147f1ca91ee7669a12c022eaa6d"
+   },
+   {
+    "contract": "Log",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-reentrancy-0xaae1f51cf3339f18b6d3f3bdc75a5facd744b0b8",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "consequence_not_demonstrated",
+  "contracts": [
+   {
+    "contract": "DEP_BANK",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "Collect(uint256)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k1",
+      "anchor": "SetMinSum(uint256)",
+      "outcome": "inconclusive",
+      "code": "mechanism_without_impact",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": true
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "328dc9ae1dc1dfb4449b1ad51d3b983d987908a2e26ff8e361247c1ccc7cea44",
+    "raw_output_sha256": [
+     "96172c20015d158930513cf8b69c400e5b21b891126878a6f59dcfeb167ce263",
+     "3214744253de332b6f6456130b83f3a3ad88bd4e6d914d46bcd86b74cef9dd47"
+    ]
+   },
+   {
+    "contract": "LogFile",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-reentrancy-0xaae1f51cf3339f18b6d3f3bdc75a5facd744b0b8",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "DEP_BANK",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:70:210:\n   |\n",
+    "test_sha256": "6bab02c225b84238466024710667583695a0f5fdd28df0e8805f0eaea62df704"
+   },
+   {
+    "contract": "LogFile",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-reentrancy-0xb5e1b1ee15c6fa0e48fce100125569d430f1bd12",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "consequence_not_demonstrated",
+  "contracts": [
+   {
+    "contract": "Private_Bank",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "CashOut(uint256)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "8ad4752eb22df5201cdbcbc2eea84a4df228a1a849dcdb99641349c635f54d31",
+    "raw_output_sha256": [
+     "cb600a2c91cc471089bc532218bcb869e6028308887715f9ddd60b5cdd56ed63",
+     "4f81df2649a9aacda5b968fdd0a3f71d7252ff42f52ea8216f7f68f700b42462"
+    ]
+   },
+   {
+    "contract": "Log",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-reentrancy-0xb5e1b1ee15c6fa0e48fce100125569d430f1bd12",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "Private_Bank",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:70:210:\n   |\n",
+    "test_sha256": "8acaf50ec647f5b7f8473cf3195055d983cefe19ee4b4c8c18a196224e472260"
+   },
+   {
+    "contract": "Log",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-reentrancy-0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "consequence_not_demonstrated",
+  "contracts": [
+   {
+    "contract": "PrivateBank",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "CashOut(uint256)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "136579becf3f4e910fc865a7e6b2528c07f24044f1be560d51b9b91970346699",
+    "raw_output_sha256": [
+     "a9c0c4a3afba4af5e5b0dffddeaac037294fdd0089efdf8fc985f5eee3d1209e",
+     "ec3f538545f3bec67e85958c2fe42f0a2f7c66f7170c636e0eb628b01f78fb12"
+    ]
+   },
+   {
+    "contract": "Log",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-reentrancy-0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "PrivateBank",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:46:210:\n   |\n",
+    "test_sha256": "084a0fc87dfe968fd37f9d0f3ac6bdeb26ac24742a74e947e2973d08b3b8a91b"
+   },
+   {
+    "contract": "Log",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-reentrancy-0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "consequence_not_demonstrated|mechanism_rejected_by_contract",
+  "contracts": [
+   {
+    "contract": "MONEY_BOX",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "Collect(uint256)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k1",
+      "anchor": "SetMinSum(uint256)",
+      "outcome": "inconclusive",
+      "code": "mechanism_without_impact",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": true
+      }
+     },
+     {
+      "key": "k2",
+      "anchor": "Put(uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "d0ebcff348361184c2f38c4a7cf406a808d6d9ef81a0aa0e5e6265dfde120ca1",
+    "raw_output_sha256": [
+     "679d77dc57d5f75c0c5212246f126889cce91a4d72d2ccc6f3eb4f9335c58c69",
+     "625cf2927944ccad8222111a263b7d79220fd835b4cb3b402d6d7e35c873d71d"
+    ]
+   },
+   {
+    "contract": "Log",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-reentrancy-0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "MONEY_BOX",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:70:210:\n   |\n",
+    "test_sha256": "78265285e20b344394be280288e98d732338d753a762bf82e1ee3cde0aa2fc40"
+   },
+   {
+    "contract": "Log",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-reentrancy-0xf015c35649c82f5467c9c74b7f28ee67665aad68",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "consequence_not_demonstrated|mechanism_rejected_by_contract",
+  "contracts": [
+   {
+    "contract": "MY_BANK",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "Collect(uint256)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k1",
+      "anchor": "Put(uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "19021fd9691ff774d1160a7504267130f10a022a58415a7b41eef0e6ffdb48f1",
+    "raw_output_sha256": [
+     "e4cb17dabffac64c881fca0d8b47ea9d93e70ae42a5047fdc4a8c6df3228a4b0",
+     "9931c9f45d157cb1ed13d9e8b632e314c07b2a947f7c8aae6b6e7d7a9afffdba"
+    ]
+   },
+   {
+    "contract": "Log",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-reentrancy-0xf015c35649c82f5467c9c74b7f28ee67665aad68",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "MY_BANK",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:70:210:\n   |\n",
+    "test_sha256": "9f5fa0840c4cb9c21c7f94647a7888e537f1c0166ae6cfe00d2d942697b7b389"
+   },
+   {
+    "contract": "Log",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-reentrancy-etherbank",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "EtherBank",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-reentrancy-etherbank",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "EtherBank",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-reentrancy-etherstore",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "mechanism_rejected_by_contract",
+  "contracts": [
+   {
+    "contract": "EtherStore",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "withdrawFunds(uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "32b5756d68082161d27fc64f4ed5982bf3307ed2168a96690c90cadd401ab08f",
+    "raw_output_sha256": [
+     "aadf4e72c05d4173a754a9251f41a13dec63600dc8161077dd945dcb2dcc7ebc",
+     "16e790e31b6236a528b33bd381177a83396823d274ad1e7f76186938a789deef"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-reentrancy-etherstore",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "EtherStore",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:46:210:\n   |\n",
+    "test_sha256": "77ab99ac2ec116d0a82704c310ca5d97b459e89f0e56a0e13c22cdd148326e38"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-reentrancy-modifier-reentrancy",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "ModifierEntrancy",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   },
+   {
+    "contract": "Bank",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   },
+   {
+    "contract": "attack",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-reentrancy-modifier-reentrancy",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "ModifierEntrancy",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   },
+   {
+    "contract": "Bank",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   },
+   {
+    "contract": "attack",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-reentrancy-reentrance",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "consequence_not_demonstrated",
+  "contracts": [
+   {
+    "contract": "Reentrance",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "withdraw(uint256)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "2f90f83a8c40ac37623d8b5db42b0371b4cb89afbb06a68db251fa85ff595cb7",
+    "raw_output_sha256": [
+     "33ae6e159be92ba2ec4f95a629676d1c536c4c743c1e491c1efb2cbb1dfe3566",
+     "aa5200f729b59ca45fb1d7588626a80688ba9c182215873dab4c12c78d5bf875"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-reentrancy-reentrance",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Reentrance",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-reentrancy-reentrancy-bonus",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Reentrancy_bonus",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-reentrancy-reentrancy-bonus",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Reentrancy_bonus",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-reentrancy-reentrancy-dao",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "ReentrancyDAO",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-reentrancy-reentrancy-dao",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "ReentrancyDAO",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:46:210:\n   |\n",
+    "test_sha256": "4c5cb072c6f1a96768f0985a492951bd1763c8b4dc8b7e5848672784f5cef49c"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-reentrancy-reentrancy-simple",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Reentrance",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-reentrancy-reentrancy-simple",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "Reentrance",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:46:210:\n   |\n",
+    "test_sha256": "f17f8c97d8f3e51502899d621279dca471d0f3722bb1016f44450482c94621ac"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-reentrancy-spank-chain-payment",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "consequence_not_demonstrated|mechanism_rejected_by_contract",
+  "contracts": [
+   {
+    "contract": "Token",
+    "status": "abstained",
+    "reason": "no creation bytecode (abstract contract, interface or library)"
+   },
+   {
+    "contract": "StandardToken",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "approve(address,uint256)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k1",
+      "anchor": "transferFrom(address,address,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k2",
+      "anchor": "transfer(address,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "f08c7f6db164d248a66bdc382e5bed48c8c36ee4e84402f6404c5e1fc098c621",
+    "raw_output_sha256": [
+     "dd98cce949f1332ac6bbfe73460c9d0d812070dbc882b87e3eba718c87efa415",
+     "002f37df908274c30d63ffd49c898a50d13b7bd762296fc501acaa033b53c770"
+    ]
+   },
+   {
+    "contract": "HumanStandardToken",
+    "status": "abstained",
+    "reason": "the constructor takes a parameter type outside the policy (address, integer, bool)"
+   },
+   {
+    "contract": "LedgerChannel",
+    "status": "abstained",
+    "reason": "no creation bytecode (abstract contract, interface or library)"
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-reentrancy-spank-chain-payment",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Token",
+    "status": "abstained",
+    "reason": "no creation bytecode (abstract contract, interface or library)"
+   },
+   {
+    "contract": "StandardToken",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   },
+   {
+    "contract": "HumanStandardToken",
+    "status": "abstained",
+    "reason": "the constructor takes a parameter type outside the policy (address, integer, bool)"
+   },
+   {
+    "contract": "LedgerChannel",
+    "status": "abstained",
+    "reason": "no creation bytecode (abstract contract, interface or library)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-short-addresses-short-address-example",
+  "class": "short-addresses",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "consequence_not_demonstrated",
+  "contracts": [
+   {
+    "contract": "MyToken",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "sendCoin(address,uint256)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "4a122a6c9c561977d4323a4894e48d51ea181a47209654e945affd037c439376",
+    "raw_output_sha256": [
+     "d2e8cc884a3502c218adc8ea8d4ecca167e4ccdfe6380b774e472aa809dcadc1",
+     "c940ac8945fbde54ff296222330e07247f584d7ca3a87af9176ab6409df72f01"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-short-addresses-short-address-example",
+  "class": "short-addresses",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "MyToken",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-time-manipulation-ether-lotto",
+  "class": "time-manipulation",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "EtherLotto",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-time-manipulation-ether-lotto",
+  "class": "time-manipulation",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "EtherLotto",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:46:210:\n   |\n",
+    "test_sha256": "450a486e31b9a171580d6262b3ecd169b2f5ce09353b46e763f6056833a6c478"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-time-manipulation-governmental-survey",
+  "class": "time-manipulation",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "mechanism_rejected_by_contract",
+  "contracts": [
+   {
+    "contract": "Governmental",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   },
+   {
+    "contract": "Attacker",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "attack(address,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "8c7c8952832e29890e7e032e15e2e95b2ec37bdd8a61d3db1c3343b1f80ecb5e",
+    "raw_output_sha256": [
+     "237e383d220ae4b117f49befcb22057f7511c59d0009269b675d967d6fe0b1ea",
+     "fbd4d88d564d2304fe48e033be95e891672f4121bd38a2f9dfccdf57dbfe2540"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-time-manipulation-governmental-survey",
+  "class": "time-manipulation",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Governmental",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   },
+   {
+    "contract": "Attacker",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-time-manipulation-lottopollo",
+  "class": "time-manipulation",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "consequence_not_demonstrated",
+  "contracts": [
+   {
+    "contract": "lottopollo",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "draw(uint256)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "44ce86b965a0eed390a69ceeaa4a049dd1a13f1fcabb28b4ffafeedbf833428c",
+    "raw_output_sha256": [
+     "8b1b8778c95857d994ce3b68249057f2a8a4b8becb2ad6a2af1095a6e7a7d081",
+     "89b17b8befeba5f06edb077904c3b70fee42fb1fb136c5d30e8eb43a8aeaec3f"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-time-manipulation-lottopollo",
+  "class": "time-manipulation",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "lottopollo",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0x07f7ecb66d788ab01dc93b9b71a88401de7d0f2e",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "inconclusive",
+  "code": "harness_failed",
+  "contracts": [
+   {
+    "contract": "PoCGame",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "AdjustDifficulty(uint256)",
+      "outcome": "inconclusive",
+      "code": "harness_failed",
+      "observations": {
+       "deployed": false,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k1",
+      "anchor": "AdjustBetAmounts(uint256)",
+      "outcome": "inconclusive",
+      "code": "harness_failed",
+      "observations": {
+       "deployed": false,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k2",
+      "anchor": "transferAnyERC20Token(address,address,uint256)",
+      "outcome": "inconclusive",
+      "code": "harness_failed",
+      "observations": {
+       "deployed": false,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "fc807bff7bf57dbb03caf2de58de9ddfef88721dc611694f509cbb7d18809993",
+    "raw_output_sha256": [
+     "fa89af8c45abee72d627094bc6d2b8a9bcc0b9d18e5917a291db671f70a84bf0",
+     "18c0fad23958ad9a5228f4baeb33e32956c1c0cce615bc4c2b36e35dfe316576"
+    ]
+   },
+   {
+    "contract": "ERC20Interface",
+    "status": "abstained",
+    "reason": "no creation bytecode (abstract contract, interface or library)"
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0x07f7ecb66d788ab01dc93b9b71a88401de7d0f2e",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "PoCGame",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:70:210:\n   |\n",
+    "test_sha256": "8ed64c701b65ae23e30f0f5b8a05963a872dde5aaa7006e7e1c8e2b383b42c6f"
+   },
+   {
+    "contract": "ERC20Interface",
+    "status": "abstained",
+    "reason": "no creation bytecode (abstract contract, interface or library)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0x0cbe050f75bc8f8c2d6c0d249fea125fd6e1acc9",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Caller",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0x0cbe050f75bc8f8c2d6c0d249fea125fd6e1acc9",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Caller",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0x39cfd754c85023648bf003bea2dd498c5612abfa",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "consequence_not_demonstrated",
+  "contracts": [
+   {
+    "contract": "Ownable",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   },
+   {
+    "contract": "Token",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "WithdrawToken(address,uint256,address)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "54ccce0f199fae8bac47b6ea2c46b6779074259b7cd1651c087e13922293019e",
+    "raw_output_sha256": [
+     "24981e4f5ca038e55bb637103133eda5b1f678eab7a1164af9bfea3c3873cbe3",
+     "3ac9b7c74dcd875bebe60b061e73b6f7e702de6cd3da6c39e73a34758c593fd4"
+    ]
+   },
+   {
+    "contract": "TokenBank",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "WitdrawTokenToHolder(address,address,uint256)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k1",
+      "anchor": "WithdrawToken(address,uint256,address)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k2",
+      "anchor": "WithdrawToHolder(address,uint256)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "8d5421486cd79ed7749a339fe7a471a973372ca8825add1997805176ca049ca6",
+    "raw_output_sha256": [
+     "f0258bd39c735c13b38bcf542b0774c82f091d94a7dafe8f19073b723b4c9ef1",
+     "40fa63a983b1e6841d89510200f2b9d8b090040cfd4bfd23052c0914c068dd1b"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0x39cfd754c85023648bf003bea2dd498c5612abfa",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "Ownable",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   },
+   {
+    "contract": "Token",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   },
+   {
+    "contract": "TokenBank",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:46:210:\n   |\n",
+    "test_sha256": "94cea382b4f9b982c8e9d43757bc40f6b6f1da1963ff504a5feb5f7349a548ce"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0x3e013fc32a54c4c5b6991ba539dcd0ec4355c859",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "MultiplicatorX4",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0x3e013fc32a54c4c5b6991ba539dcd0ec4355c859",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "MultiplicatorX4",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:46:210:\n   |\n",
+    "test_sha256": "0d1a9060da360188e2e92b4e3f998b0424735c50437866d263199259f8930faf"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0x3f2ef511aa6e75231e4deafc7a3d2ecab3741de2",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "WhaleGiveaway2",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0x3f2ef511aa6e75231e4deafc7a3d2ecab3741de2",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "WhaleGiveaway2",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:70:210:\n   |\n",
+    "test_sha256": "a0abbedf927a526237ac0e1128ac81fc139cf52ee584aae587df66e7ab662921"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0x52d2e0f9b01101a59b38a3d05c80b7618aeed984",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "consequence_not_demonstrated",
+  "contracts": [
+   {
+    "contract": "Token",
+    "status": "abstained",
+    "reason": "no creation bytecode (abstract contract, interface or library)"
+   },
+   {
+    "contract": "EtherGet",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "getTokens(uint256,address)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "d09946f2d3c8f9807728362d09e4aaecbf9a4bd603bc9225ec12fdfa2b0d512c",
+    "raw_output_sha256": [
+     "7d8b51ab8620416b36e8aabcdf0fdfad812d42714a44fbc702804cac26647fc1",
+     "db4ffeebbe28ca851f56b9b2467f2b093b0bac76a30808051f0cddd923999c38"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0x52d2e0f9b01101a59b38a3d05c80b7618aeed984",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Token",
+    "status": "abstained",
+    "reason": "no creation bytecode (abstract contract, interface or library)"
+   },
+   {
+    "contract": "EtherGet",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0x5aa88d2901c68fda244f1d0584400368d2c8e739",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "MultiplicatorX3",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0x5aa88d2901c68fda244f1d0584400368d2c8e739",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "MultiplicatorX3",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:46:210:\n   |\n",
+    "test_sha256": "6cb18298d4f47522c99959cfdb5427e4e68355af098d183baa93e6bfe7d9f3b4"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0x610495793564aed0f9c7fc48dc4c7c9151d34fd6",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "mechanism_rejected_by_contract",
+  "contracts": [
+   {
+    "contract": "SimpleWallet",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "withdraw(uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "cfa76113eed54da8fb5ef4dbbe2bba48da57a8185312633e85789860e39718d5",
+    "raw_output_sha256": [
+     "546f4c0e03b4270027540105d9262e2d989dd1b992dfda031a12248ffe7feaac",
+     "8e69bf0124260643cf417b758f0173dc2a14760b213944d10e20ae5a9412c186"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0x610495793564aed0f9c7fc48dc4c7c9151d34fd6",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "SimpleWallet",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "consequence_not_demonstrated",
+  "contracts": [
+   {
+    "contract": "Ownable",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   },
+   {
+    "contract": "Token",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "WithdrawToken(address,uint256,address)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "8a0d9081eb3cbf88233522b7ebfb7a9318685191146a7f353c8f24900d245e61",
+    "raw_output_sha256": [
+     "b8e3e182a4539f9356d5450bbca6b13343213264886173939e9a9501e0824117",
+     "b168bac2c41dc2d5cb33894ef04e0d5c8351c12a63e4ca2edd920f67f8b00a7d"
+    ]
+   },
+   {
+    "contract": "TokenBank",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "WitdrawTokenToHolder(address,address,uint256)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k1",
+      "anchor": "WithdrawToken(address,uint256,address)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k2",
+      "anchor": "WithdrawToHolder(address,uint256)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "a6a17a0828b1dc8a3e98918caf82d7643483fd39817cc7c5c42929cee2c389e6",
+    "raw_output_sha256": [
+     "424026abf6b0e202d6b96552d92c958ea03bbcadc388ba534eea69cf4719d78d",
+     "bd9324ae638ea600f72136fcda5ac486b78cc8f598222a0cd40fb417e8d2ce51"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "Ownable",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   },
+   {
+    "contract": "Token",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   },
+   {
+    "contract": "TokenBank",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:46:210:\n   |\n",
+    "test_sha256": "82ab31f5f033fec01014ee13cb2367a5cf2fbc54fbf6e9d2708a096c7f7bb7fe"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0x663e4229142a27f00bafb5d087e1e730648314c3",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "mechanism_rejected_by_contract",
+  "contracts": [
+   {
+    "contract": "ERC20",
+    "status": "abstained",
+    "reason": "no creation bytecode (abstract contract, interface or library)"
+   },
+   {
+    "contract": "Ownable",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   },
+   {
+    "contract": "ERC721",
+    "status": "abstained",
+    "reason": "no creation bytecode (abstract contract, interface or library)"
+   },
+   {
+    "contract": "GeneScienceInterface",
+    "status": "abstained",
+    "reason": "no creation bytecode (abstract contract, interface or library)"
+   },
+   {
+    "contract": "PandaAccessControl",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   },
+   {
+    "contract": "PandaBase",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "setSecondsPerBlock(uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k1",
+      "anchor": "setTotalWizzPandaOf(uint256,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "16e955838cdb86273e899c7caf1c53f0ad12294cdbed4043ac701f89532c7964",
+    "raw_output_sha256": [
+     "d135f3e378275dc1e7dea1c1aca01a7849af8f422e494896896ec2c19299cc80",
+     "458d2bdaa5ea6f523a9251387244f5f97bccc0b894f52f1359a1c17fea3fce2c"
+    ]
+   },
+   {
+    "contract": "ERC721Metadata",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   },
+   {
+    "contract": "PandaOwnership",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "approve(address,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k1",
+      "anchor": "transferFrom(address,address,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k2",
+      "anchor": "setSecondsPerBlock(uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k3",
+      "anchor": "transfer(address,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k4",
+      "anchor": "setTotalWizzPandaOf(uint256,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "d9bc94143077d2b3eeba0e69a8b22f65dcfc50e0e96ffcb1fe50b1ed137c4d97",
+    "raw_output_sha256": [
+     "a37d7cd60194e52e779090958dcbef65647c1729bea8f1ba23320d4eb6f4961f",
+     "9f52d994d4967c329e98555525443961f9ca984303e0ee03ddce2b2e9f6c6b55"
+    ]
+   },
+   {
+    "contract": "PandaBreeding",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "approve(address,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k1",
+      "anchor": "transferFrom(address,address,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k2",
+      "anchor": "setAutoBirthFee(uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k3",
+      "anchor": "approveSiring(address,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k4",
+      "anchor": "setSecondsPerBlock(uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k5",
+      "anchor": "transfer(address,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k6",
+      "anchor": "setTotalWizzPandaOf(uint256,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k7",
+      "anchor": "breedWithAuto(uint256,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "2fcf17d9a2fb1864393413a69bbfc2bf85d07e609edc9b5399d7ab36b7560981",
+    "raw_output_sha256": [
+     "805370d8d4d35af0b804eae4faf13146d824444353510535f4094e8397454c12",
+     "b6fc2574f105797a44189a5529a31060e1406a636d1050737acb922254d3f122"
+    ]
+   },
+   {
+    "contract": "ClockAuctionBase",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   },
+   {
+    "contract": "Pausable",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   },
+   {
+    "contract": "ClockAuction",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "createAuction(uint256,uint256,uint256,uint256,address)",
+      "outcome": "inconclusive",
+      "code": "harness_failed",
+      "observations": {
+       "deployed": false,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k1",
+      "anchor": "bid(uint256)",
+      "outcome": "inconclusive",
+      "code": "harness_failed",
+      "observations": {
+       "deployed": false,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k2",
+      "anchor": "cancelAuctionWhenPaused(uint256)",
+      "outcome": "inconclusive",
+      "code": "harness_failed",
+      "observations": {
+       "deployed": false,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k3",
+      "anchor": "cancelAuction(uint256)",
+      "outcome": "inconclusive",
+      "code": "harness_failed",
+      "observations": {
+       "deployed": false,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "54c787bb1809cf77232e921dc038989a447e6b851ac22c00fcb6b1ff1bd67e42",
+    "raw_output_sha256": [
+     "e3f7c9cdc80a39b330138c724a15891d1ecb8a057ee18b69f60655bfb800ce4b",
+     "8a15f36296ad1bd9cd2dd2efa3e359b0f970a032f8d734ff99a0578469dc534c"
+    ]
+   },
+   {
+    "contract": "SiringClockAuction",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "createAuction(uint256,uint256,uint256,uint256,address)",
+      "outcome": "inconclusive",
+      "code": "harness_failed",
+      "observations": {
+       "deployed": false,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k1",
+      "anchor": "bid(uint256)",
+      "outcome": "inconclusive",
+      "code": "harness_failed",
+      "observations": {
+       "deployed": false,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k2",
+      "anchor": "cancelAuctionWhenPaused(uint256)",
+      "outcome": "inconclusive",
+      "code": "harness_failed",
+      "observations": {
+       "deployed": false,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k3",
+      "anchor": "cancelAuction(uint256)",
+      "outcome": "inconclusive",
+      "code": "harness_failed",
+      "observations": {
+       "deployed": false,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "c4155230470503a899e694c699588d667ef4427e8bf04cdd9b8ef802bffbcf8e",
+    "raw_output_sha256": [
+     "08a811f75800b896fd17d60cb6e600e721717c263a84757a77c9c07f826992dd",
+     "c6df8169fd12e5fcbff45b1a15c42d955e499433720e8d205c6ede64a9db8842"
+    ]
+   },
+   {
+    "contract": "SaleClockAuction",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "createAuction(uint256,uint256,uint256,uint256,address)",
+      "outcome": "inconclusive",
+      "code": "harness_failed",
+      "observations": {
+       "deployed": false,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k1",
+      "anchor": "createPanda(uint256,uint256)",
+      "outcome": "inconclusive",
+      "code": "harness_failed",
+      "observations": {
+       "deployed": false,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k2",
+      "anchor": "bid(uint256)",
+      "outcome": "inconclusive",
+      "code": "harness_failed",
+      "observations": {
+       "deployed": false,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k3",
+      "anchor": "cancelAuctionWhenPaused(uint256)",
+      "outcome": "inconclusive",
+      "code": "harness_failed",
+      "observations": {
+       "deployed": false,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k4",
+      "anchor": "cancelAuction(uint256)",
+      "outcome": "inconclusive",
+      "code": "harness_failed",
+      "observations": {
+       "deployed": false,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k5",
+      "anchor": "createGen0Auction(uint256,uint256,uint256,uint256,address)",
+      "outcome": "inconclusive",
+      "code": "harness_failed",
+      "observations": {
+       "deployed": false,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "0af52039380080cd44f4c568065ef45e21ff13ddc2fb7629f4f8cf6d1aa4fc78",
+    "raw_output_sha256": [
+     "bdc5b32645cdb73730e487bba66341345e3d8a0465b40f181a75b82c6dff35f8",
+     "a0acbb57501f7eb5291b057093e6248ab621700ea2a967c76050290cdadcdf05"
+    ]
+   },
+   {
+    "contract": "SaleClockAuctionERC20",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "bid(uint256)",
+      "outcome": "inconclusive",
+      "code": "harness_failed",
+      "observations": {
+       "deployed": false,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k1",
+      "anchor": "cancelAuctionWhenPaused(uint256)",
+      "outcome": "inconclusive",
+      "code": "harness_failed",
+      "observations": {
+       "deployed": false,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k2",
+      "anchor": "cancelAuction(uint256)",
+      "outcome": "inconclusive",
+      "code": "harness_failed",
+      "observations": {
+       "deployed": false,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k3",
+      "anchor": "erc20ContractSwitch(address,uint256)",
+      "outcome": "inconclusive",
+      "code": "harness_failed",
+      "observations": {
+       "deployed": false,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k4",
+      "anchor": "bidERC20(uint256,uint256)",
+      "outcome": "inconclusive",
+      "code": "harness_failed",
+      "observations": {
+       "deployed": false,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "6d6b7c1b75c33a16a0c281fb879b89a2d823ea272d98bd1eb4c32abbd4ba734d",
+    "raw_output_sha256": [
+     "c14e90a922824e1d33e18f8e0f229e493034648c523f097b9d440dd8ec70da43",
+     "66f129244d7d55e4f26933762c88e2af0dd68f1b2864f157b509970dbd3f288a"
+    ]
+   },
+   {
+    "contract": "PandaAuction",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "approve(address,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k1",
+      "anchor": "transferFrom(address,address,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k2",
+      "anchor": "createSaleAuction(uint256,uint256,uint256,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k3",
+      "anchor": "createSiringAuction(uint256,uint256,uint256,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k4",
+      "anchor": "setAutoBirthFee(uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k5",
+      "anchor": "approveSiring(address,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k6",
+      "anchor": "setSecondsPerBlock(uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k7",
+      "anchor": "createSaleAuctionERC20(uint256,address,uint256,uint256,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k8",
+      "anchor": "switchSaleAuctionERC20For(address,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k9",
+      "anchor": "transfer(address,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k10",
+      "anchor": "setTotalWizzPandaOf(uint256,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k11",
+      "anchor": "bidOnSiringAuction(uint256,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 1,
+    "test_sha256": "758aaef618472520e1249c82c5af7ab7fb23daa84d53baaa3879a22517a6fa4e",
+    "raw_output_sha256": [
+     "6901cd768065a2a54ff50e986e553b775ec431a1cee5e71805cdaa39af5663be",
+     "49a39bed1363970f6a28ae6d7713f99c71e10f9270af6814dd1d67c83b9d1723"
+    ]
+   },
+   {
+    "contract": "PandaMinting",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "approve(address,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k1",
+      "anchor": "transferFrom(address,address,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k2",
+      "anchor": "createSaleAuction(uint256,uint256,uint256,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k3",
+      "anchor": "createSiringAuction(uint256,uint256,uint256,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k4",
+      "anchor": "setAutoBirthFee(uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k5",
+      "anchor": "approveSiring(address,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k6",
+      "anchor": "setSecondsPerBlock(uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k7",
+      "anchor": "createSaleAuctionERC20(uint256,address,uint256,uint256,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k8",
+      "anchor": "switchSaleAuctionERC20For(address,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k9",
+      "anchor": "transfer(address,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k10",
+      "anchor": "setTotalWizzPandaOf(uint256,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k11",
+      "anchor": "createGen0Auction(uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 2,
+    "test_sha256": "db96c4bf82d38e86ab8fac82968523b87859932cfd77102b9f8656919a5e6742",
+    "raw_output_sha256": [
+     "c8806b79bc35553533389ded95525a9a8c295973312009b491837fd3229a0275",
+     "b37b56576dd71fbc9955b0efae479d47dd4305b03ca36cc8f6a4bde525a5d955"
+    ]
+   },
+   {
+    "contract": "PandaCore",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "approve(address,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k1",
+      "anchor": "transferFrom(address,address,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k2",
+      "anchor": "createSaleAuction(uint256,uint256,uint256,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k3",
+      "anchor": "createSiringAuction(uint256,uint256,uint256,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k4",
+      "anchor": "setAutoBirthFee(uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k5",
+      "anchor": "approveSiring(address,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k6",
+      "anchor": "setSecondsPerBlock(uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k7",
+      "anchor": "createSaleAuctionERC20(uint256,address,uint256,uint256,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k8",
+      "anchor": "switchSaleAuctionERC20For(address,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k9",
+      "anchor": "transfer(address,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k10",
+      "anchor": "setTotalWizzPandaOf(uint256,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k11",
+      "anchor": "createGen0Auction(uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 2,
+    "test_sha256": "200f20920af91b29cbca1343fd13b1082b6643e7ef15a7557177d17145cb1939",
+    "raw_output_sha256": [
+     "659f27cd86c7ea73fbb403de54ecf05c59284055262d5e397599d0f940da40ff",
+     "30c1f0ad5b31e4fcc68f60c68247035c1786af36de2601cda27af7c1d3b97c22"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0x663e4229142a27f00bafb5d087e1e730648314c3",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "ERC20",
+    "status": "abstained",
+    "reason": "no creation bytecode (abstract contract, interface or library)"
+   },
+   {
+    "contract": "Ownable",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   },
+   {
+    "contract": "ERC721",
+    "status": "abstained",
+    "reason": "no creation bytecode (abstract contract, interface or library)"
+   },
+   {
+    "contract": "GeneScienceInterface",
+    "status": "abstained",
+    "reason": "no creation bytecode (abstract contract, interface or library)"
+   },
+   {
+    "contract": "PandaAccessControl",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   },
+   {
+    "contract": "PandaBase",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   },
+   {
+    "contract": "ERC721Metadata",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   },
+   {
+    "contract": "PandaOwnership",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   },
+   {
+    "contract": "PandaBreeding",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   },
+   {
+    "contract": "ClockAuctionBase",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   },
+   {
+    "contract": "Pausable",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   },
+   {
+    "contract": "ClockAuction",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:46:210:\n   |\n",
+    "test_sha256": "afb38391a37e4fc35c98b9b6423d33b5f730907013722e049ff4c4b9ff9e92c9"
+   },
+   {
+    "contract": "SiringClockAuction",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:46:210:\n   |\n",
+    "test_sha256": "c200310ceb1aaf0e684a3ef47d82c6dffeb09582e800aa52a7f4c1edd2d12795"
+   },
+   {
+    "contract": "SaleClockAuction",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:70:210:\n   |\n",
+    "test_sha256": "bdf68384a2824728a6f1628fbb0eda25d850f5c80d74fb520d2b6a898ad652ea"
+   },
+   {
+    "contract": "SaleClockAuctionERC20",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:46:210:\n   |\n",
+    "test_sha256": "0f126f2777e9e9515d1e31ad0c8749ab9d468ae05f5dc9576949a34656cd0661"
+   },
+   {
+    "contract": "PandaAuction",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   },
+   {
+    "contract": "PandaMinting",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   },
+   {
+    "contract": "PandaCore",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0x70f9eddb3931491aab1aeafbc1e7f1ca2a012db4",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "HomeyJar",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0x70f9eddb3931491aab1aeafbc1e7f1ca2a012db4",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "HomeyJar",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:70:210:\n   |\n",
+    "test_sha256": "2a5bf72dd372f55e2bb196fee9f0267d02b04ffc39f540c40b593015ccab54ec"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0x7a4349a749e59a5736efb7826ee3496a2dfd5489",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "WhaleGiveaway1",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0x7a4349a749e59a5736efb7826ee3496a2dfd5489",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "WhaleGiveaway1",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:70:210:\n   |\n",
+    "test_sha256": "f16a916aa5d33140f49c69625ec0adcb2361fa0de6dc871dd3656f5c8b4f4fe3"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0x7d09edb07d23acb532a82be3da5c17d9d85806b4",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "inconclusive",
+  "code": "harness_failed",
+  "contracts": [
+   {
+    "contract": "PoCGame",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "AdjustDifficulty(uint256)",
+      "outcome": "inconclusive",
+      "code": "harness_failed",
+      "observations": {
+       "deployed": false,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k1",
+      "anchor": "AdjustBetAmounts(uint256)",
+      "outcome": "inconclusive",
+      "code": "harness_failed",
+      "observations": {
+       "deployed": false,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k2",
+      "anchor": "transferAnyERC20Token(address,address,uint256)",
+      "outcome": "inconclusive",
+      "code": "harness_failed",
+      "observations": {
+       "deployed": false,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "5b629681707f0d82a94f5bb6040f74ae2b01d87522f90772e7f50a2542d2a68b",
+    "raw_output_sha256": [
+     "f3c0ca4d2ca2c64f0ea9536e776b5a6fcf96df74298dc256f08b2763de7c7e2a",
+     "fefb9c3b83f0745252c071ed0ce964eb3ba4e96c8ca08953ff21dc2bef39dc69"
+    ]
+   },
+   {
+    "contract": "ERC20Interface",
+    "status": "abstained",
+    "reason": "no creation bytecode (abstract contract, interface or library)"
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0x7d09edb07d23acb532a82be3da5c17d9d85806b4",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "PoCGame",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:70:210:\n   |\n",
+    "test_sha256": "01ea8cd43590924a70defc718017fbc12dfce20e4d7184b5154995133eb34e5f"
+   },
+   {
+    "contract": "ERC20Interface",
+    "status": "abstained",
+    "reason": "no creation bytecode (abstract contract, interface or library)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0x84d9ec85c9c568eb332b7226a8f826d897e0a4a8",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Owned",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   },
+   {
+    "contract": "WedIndex",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0x84d9ec85c9c568eb332b7226a8f826d897e0a4a8",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Owned",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   },
+   {
+    "contract": "WedIndex",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0x89c1b3807d4c67df034fffb62f3509561218d30b",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "consequence_not_demonstrated",
+  "contracts": [
+   {
+    "contract": "TownCrier",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "reset(uint256,uint256,uint256)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "ca4533236275d92ae4b5c17e9d875d9b31003d1255a5492f478d7a2b55af620e",
+    "raw_output_sha256": [
+     "76ab24c3a59029bf621f1bb797b6311ed6e019ce2c604f0df8fcc413c63f39b0",
+     "85c61e34595e0b55e7217365b2fd430e41f82e3b8e46a0f22f43d983eb77d2d7"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0x89c1b3807d4c67df034fffb62f3509561218d30b",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "TownCrier",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0x958a8f594101d2c0485a52319f29b2647f2ebc06",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Owned",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   },
+   {
+    "contract": "Marriage",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0x958a8f594101d2c0485a52319f29b2647f2ebc06",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Owned",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   },
+   {
+    "contract": "Marriage",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0x9d06cbafa865037a01d322d3f4222fa3e04e5488",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "mechanism_rejected_by_contract",
+  "contracts": [
+   {
+    "contract": "Delta",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "change_active(uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k1",
+      "anchor": "withdraw(uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k2",
+      "anchor": "change_token_price(uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "ab7ce379d2596cb4223eb55d40302f8f9227f4575850f540b89aec6057176b54",
+    "raw_output_sha256": [
+     "9f32fb27fae0541081501e4825e038ac9ac7f7626e2506269389f55331c1b079",
+     "1569b57b2e48d28dfc5f19f8204931af0ab2501ff3278af7a4d26feb4349c7ab"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0x9d06cbafa865037a01d322d3f4222fa3e04e5488",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "Delta",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:46:210:\n   |\n",
+    "test_sha256": "cfe1d586bfd9d77ce2b5dd246dc011b52e9f48ca1c0fa986990c069375429810"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0xa1fceeff3acc57d257b917e30c4df661401d6431",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "AirDropContract",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0xa1fceeff3acc57d257b917e30c4df661401d6431",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "AirDropContract",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0xb11b2fed6c9354f7aa2f658d3b4d7b31d8a13b77",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "consequence_not_demonstrated",
+  "contracts": [
+   {
+    "contract": "Proxy",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   },
+   {
+    "contract": "DepositProxy",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "withdraw(uint256)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "1029839b5da6ed8eb3ae8a4bfaf473dfe328363ca46b6c66bc7da4632c1eed88",
+    "raw_output_sha256": [
+     "644277345292e0757ff1048fe0ebec47b9435e337943c36c3dba29871b7f48a8",
+     "799911079a7adfba6baa84809e0852cdfdb36a45ef79cda87e72c925e1b2ef89"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0xb11b2fed6c9354f7aa2f658d3b4d7b31d8a13b77",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "Proxy",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   },
+   {
+    "contract": "DepositProxy",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:70:210:\n   |\n",
+    "test_sha256": "9483fdcbba254db0e626adf3af94e0babc9616fb0a9e5f83cc25ca08e5055d93"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0xb37f18af15bafb869a065b61fc83cfc44ed9cc27",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "mechanism_rejected_by_contract",
+  "contracts": [
+   {
+    "contract": "SimpleWallet",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "withdraw(uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k1",
+      "anchor": "sendMoney(address,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "84a2bd657e060a5abc788f853104fe54145f209d312762dc7495f67bf7457657",
+    "raw_output_sha256": [
+     "536746f9ad10434d56fea80919749cb2c605f16b9cbca24df24440215778378d",
+     "ba544671dde8c4a9b608ed93b9cb9a0721e627e92e0bf962cee05a4f835c628c"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0xb37f18af15bafb869a065b61fc83cfc44ed9cc27",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "SimpleWallet",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0xb620cee6b52f96f3c6b253e6eea556aa2d214a99",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "mechanism_rejected_by_contract",
+  "contracts": [
+   {
+    "contract": "DrainMe",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "setSeed(uint256,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k1",
+      "anchor": "setSecret(uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k2",
+      "anchor": "guessSeed(uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k3",
+      "anchor": "addSeed(uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "703e5560851ee716a6485dfe0c5c70839598ada6fe346f1469f49605a1905089",
+    "raw_output_sha256": [
+     "c530847ba510d9f68543e8ea2905b644633e3d1fd23965a0e82f41a84d2a78b9",
+     "bb3be246e1d626686d5a255c2927b717e51b561e45c5b3459a5c188b748588f3"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0xb620cee6b52f96f3c6b253e6eea556aa2d214a99",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "DrainMe",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n   --> test/S6.t.sol:190:210:\n   ",
+    "test_sha256": "bb9170397fa87ef58f7a5d059d61032d6995137b6493792d271342d6e3ef3689"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0xb7c5c5aa4d42967efe906e1b66cb8df9cebf04f7",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "keepMyEther",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0xb7c5c5aa4d42967efe906e1b66cb8df9cebf04f7",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "keepMyEther",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0xbaa3de6504690efb064420d89e871c27065cdd52",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "consequence_not_demonstrated",
+  "contracts": [
+   {
+    "contract": "Proxy",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   },
+   {
+    "contract": "VaultProxy",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "withdraw(uint256)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "023031695f39049bb14c9cc5cd8cec7c0517f5170c473da3fb1f7430fd44825f",
+    "raw_output_sha256": [
+     "2c13fdafafd706b029dc6fea8163b0536e44668e95fd86dae17d0079dab43a90",
+     "9354ef01c34a56ea6b317aea5f4749d7a5872788b0aefe485ca7300a3f1487b7"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0xbaa3de6504690efb064420d89e871c27065cdd52",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "Proxy",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   },
+   {
+    "contract": "VaultProxy",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:70:210:\n   |\n",
+    "test_sha256": "da7506a1dd989beded41b0a14856f3b54d0aac3c7ea5e4fe4b0b125feee05762"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0xd2018bfaa266a9ec0a1a84b061640faa009def76",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Pie",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0xd2018bfaa266a9ec0a1a84b061640faa009def76",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "Pie",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:70:210:\n   |\n",
+    "test_sha256": "ccf69f6df8d046fec07c5848fad6a08696470edd8fad0f22fc61f2a4079dc3a4"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0xd5967fed03e85d1cce44cab284695b41bc675b5c",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "demo",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0xd5967fed03e85d1cce44cab284695b41bc675b5c",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "demo",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0xdb1c55f6926e7d847ddf8678905ad871a68199d2",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "FreeEth",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0xdb1c55f6926e7d847ddf8678905ad871a68199d2",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "FreeEth",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:70:210:\n   |\n",
+    "test_sha256": "b4a3a777bc12f0ca488fe1a352f8c623af7e7c420c9c14b276a17edae0a04492"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0xe09b1ab8111c2729a76f16de96bc86a7af837928",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "mechanism_rejected_by_contract",
+  "contracts": [
+   {
+    "contract": "FiftyFlip",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "refund(uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k1",
+      "anchor": "play(uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k2",
+      "anchor": "withdrawDevFee(address,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k3",
+      "anchor": "withdrawDonation(uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k4",
+      "anchor": "withdrawBotFee(uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k5",
+      "anchor": "transferAnyERC20Token(address,address,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "91a438bde5203782ffe8957b15e4bc9df5da2d17783f0d960c85cb187c649239",
+    "raw_output_sha256": [
+     "c6392f92683bb441e4220417b40171a269db97af7cf121e725bc25c0531eefb6",
+     "80f81807e4cf4193c3c0e7b1945afa4dfb337ec71536ec00cacff966b6dd7ec1"
+    ]
+   },
+   {
+    "contract": "doesn",
+    "status": "compile_failed",
+    "reason": "compile_failed: no pinned solc the pragma allows compiled contracts/sb-unchecked-low-level-calls-0xe09b1ab8111c2729a76f16de96bc86a7af837928.sol"
+   },
+   {
+    "contract": "will",
+    "status": "compile_failed",
+    "reason": "compile_failed: no pinned solc the pragma allows compiled contracts/sb-unchecked-low-level-calls-0xe09b1ab8111c2729a76f16de96bc86a7af837928.sol"
+   },
+   {
+    "contract": "ERC20Interface",
+    "status": "abstained",
+    "reason": "no creation bytecode (abstract contract, interface or library)"
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0xe09b1ab8111c2729a76f16de96bc86a7af837928",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "FiftyFlip",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:46:210:\n   |\n",
+    "test_sha256": "a8dd650bfe7972ef2ec6273c9ada0f3700135cc8f34beddb6bf65352292f5483"
+   },
+   {
+    "contract": "doesn",
+    "status": "compile_failed",
+    "reason": "compile_failed: no pinned solc the pragma allows compiled contracts/sb-unchecked-low-level-calls-0xe09b1ab8111c2729a76f16de96bc86a7af837928.sol"
+   },
+   {
+    "contract": "will",
+    "status": "compile_failed",
+    "reason": "compile_failed: no pinned solc the pragma allows compiled contracts/sb-unchecked-low-level-calls-0xe09b1ab8111c2729a76f16de96bc86a7af837928.sol"
+   },
+   {
+    "contract": "ERC20Interface",
+    "status": "abstained",
+    "reason": "no creation bytecode (abstract contract, interface or library)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0xe4eabdca81e31d9acbc4af76b30f532b6ed7f3bf",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Honey",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0xe4eabdca81e31d9acbc4af76b30f532b6ed7f3bf",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "Honey",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:70:210:\n   |\n",
+    "test_sha256": "bf29d29c566002864aee6943aa50d54f8772a3d0366d74cd2af2ff3b0509b29c"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0xe82f0742a71a02b9e9ffc142fdcb6eb1ed06fb87",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Freebie",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0xe82f0742a71a02b9e9ffc142fdcb6eb1ed06fb87",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "Freebie",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:70:210:\n   |\n",
+    "test_sha256": "726aad0b6cc6270da1a3efc0e7611a405496edef4b8dc3cb98d52cacb5ac0096"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0xf2570186500a46986f3139f65afedc2afe4f445d",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "RealOldFuckMaker",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0xf2570186500a46986f3139f65afedc2afe4f445d",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "RealOldFuckMaker",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0xf29ebe930a539a60279ace72c707cba851a57707",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "B",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0xf29ebe930a539a60279ace72c707cba851a57707",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "B",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:46:210:\n   |\n",
+    "test_sha256": "5e19848906136d703cb1484174c7b96818b67845fabb4016fae2bfdabcb563f4"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0xf70d589d76eebdd7c12cc5eec99f8f6fa4233b9e",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "WhaleGiveaway2",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-0xf70d589d76eebdd7c12cc5eec99f8f6fa4233b9e",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "WhaleGiveaway2",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:70:210:\n   |\n",
+    "test_sha256": "b0da64ae90551a48894988b59ea40d27ddd0d31bdb65b0af151718b3e36926f0"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-etherpot-lotto",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "consequence_not_demonstrated",
+  "contracts": [
+   {
+    "contract": "Lotto",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "cash(uint256,uint256)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "f46d50b5e302443f1a61aff0d715febaefb488a18d5ab80cc185e82e3dea3086",
+    "raw_output_sha256": [
+     "59f8e2b115569b22946c4dc0d3bb9dfd79e2541918c469aa6146c4e06b6fa2d0",
+     "b14437ff5a269cd5ac5319c4c5270d5147bb0874b7c5d354a9b1081fa1046898"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-etherpot-lotto",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Lotto",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-mishandled",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "SendBack",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-mishandled",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "SendBack",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-unchecked-return-value",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "compile_failed",
+  "contracts": [
+   {
+    "contract": "ReturnValue",
+    "status": "compile_failed",
+    "reason": "compile_failed: no_pinned_solc: no pinned solc (0.8.28, 0.8.30, 0.4.26, 0.4.15, 0.8.33, 0.4.11) satisfies 0.4.25"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "sb-unchecked-low-level-calls-unchecked-return-value",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "compile_failed",
+  "contracts": [
+   {
+    "contract": "ReturnValue",
+    "status": "compile_failed",
+    "reason": "compile_failed: no_pinned_solc: no pinned solc (0.8.28, 0.8.30, 0.4.26, 0.4.15, 0.8.33, 0.4.11) satisfies 0.4.25"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "syn-access-open-setter",
+  "class": "access-control",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Treasury",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "syn-access-open-setter",
+  "class": "access-control",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Treasury",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "syn-access-open-setter",
+  "class": "access-control",
+  "version": "fixed",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Treasury",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "syn-access-open-setter",
+  "class": "access-control",
+  "version": "fixed",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Treasury",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "syn-arithmetic-unchecked-block",
+  "class": "arithmetic",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "supports",
+  "code": "oracle_fired",
+  "contracts": [
+   {
+    "contract": "Points",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "grant(address,uint256)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k1",
+      "anchor": "spend(uint256)",
+      "outcome": "supports",
+      "code": "oracle_fired",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": true,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "d17311d17a8a40e317c0ff05e987ec1d7c58ad2a2a6fc1b9a7217efa9f0aab7b",
+    "raw_output_sha256": [
+     "a27d06d976585b283dc67139ce3bb892d6203d2b5f27e27f46ae8c7d6cdcc9f3",
+     "faaa9e200c914d81f5ec78743885e399cfcd2f0acb24a25d6c3e5a001510d7ad"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "syn-arithmetic-unchecked-block",
+  "class": "arithmetic",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Points",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "syn-arithmetic-unchecked-block",
+  "class": "arithmetic",
+  "version": "fixed",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "consequence_not_demonstrated|mechanism_rejected_by_contract",
+  "contracts": [
+   {
+    "contract": "Points",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "grant(address,uint256)",
+      "outcome": "weakens",
+      "code": "consequence_not_demonstrated",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": true,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     },
+     {
+      "key": "k1",
+      "anchor": "spend(uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "e1ce52af30a9d942e2c5aff9a08d0746c95a7b99da7b6425f261b50a8453a043",
+    "raw_output_sha256": [
+     "152b11492f82e3c78240bd418ac3df49b457ad5060e823ae9136c1eca6bdada7",
+     "969c2ac96dea4116a092cfa20a312c78cf58ed470249a597755ad38d1a193c19"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "syn-arithmetic-unchecked-block",
+  "class": "arithmetic",
+  "version": "fixed",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Points",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "syn-randomness-blockhash",
+  "class": "bad-randomness",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Lottery",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "syn-randomness-blockhash",
+  "class": "bad-randomness",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "Lottery",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:46:210:\n   |\n",
+    "test_sha256": "bff9f2934993805f9449f89d46e02d27caa2515e140c6d2eaa33d3b486002935"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "syn-randomness-blockhash",
+  "class": "bad-randomness",
+  "version": "fixed",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Lottery",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "syn-randomness-blockhash",
+  "class": "bad-randomness",
+  "version": "fixed",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "Lottery",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:46:210:\n   |\n",
+    "test_sha256": "4aec75010931c28b9f45b05f09874015ec61c6fb5df39199ea126f5cf0ff91ad"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "syn-reentrancy-cross-function",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "mechanism_rejected_by_contract",
+  "contracts": [
+   {
+    "contract": "Bank",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "transfer(address,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "52ab5d486d88eb6f28e055e06946efc2500a6480e1ee36fdc55942c1bc5b5fe5",
+    "raw_output_sha256": [
+     "4a95a40dcb068d738790061311fca0923dc39284b68e437536fc3cee80a9775b",
+     "a7ab5d7e089ca80e671e16f1b4876e7b1f4aff87be1c158168e1efe6ef9b0d96"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "syn-reentrancy-cross-function",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "Bank",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:46:210:\n   |\n",
+    "test_sha256": "478eaab901fe83b14f9a29d59dd3d9b2e49bf864a069448ec401e761b79ba208"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "syn-reentrancy-cross-function",
+  "class": "reentrancy",
+  "version": "fixed",
+  "candidate": "T-ARITH@1c",
+  "outcome": "weakens",
+  "code": "mechanism_rejected_by_contract",
+  "contracts": [
+   {
+    "contract": "Bank",
+    "status": "measured",
+    "anchors": [
+     {
+      "key": "k0",
+      "anchor": "transfer(address,uint256)",
+      "outcome": "weakens",
+      "code": "mechanism_rejected_by_contract",
+      "observations": {
+       "deployed": true,
+       "preHuge": false,
+       "accepted": false,
+       "zeroHuge": false,
+       "inflated": false,
+       "wrapped": false
+      }
+     }
+    ],
+    "capped": 0,
+    "test_sha256": "be5b1e54ce5b88f05a151662c521727e95fd7dddbe0257841757f2ec6b684e07",
+    "raw_output_sha256": [
+     "d0322f4abc3d71942f224c03976c9544b5a05bae7239e2357c8daad333056ce4",
+     "6ca7a0c8b56e0805832eb1dee877651ddaae12f4dc5e49769acaff13468da0d4"
+    ]
+   }
+  ],
+  "tools_verified": true
+ },
+ {
+  "entry": "syn-reentrancy-cross-function",
+  "class": "reentrancy",
+  "version": "fixed",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "Bank",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:46:210:\n   |\n",
+    "test_sha256": "cf96f59e61460815abace8e576438314b94574e4b8a27d5f3e871f4357be70b3"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "syn-reentrancy-withdraw",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Vault",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "syn-reentrancy-withdraw",
+  "class": "reentrancy",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "Vault",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:46:210:\n   |\n",
+    "test_sha256": "bdef2890864dcb0fc2585e6dbca67dd44b0277e6b371ff77f89ad3cd5e713e72"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "syn-reentrancy-withdraw",
+  "class": "reentrancy",
+  "version": "fixed",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Vault",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "syn-reentrancy-withdraw",
+  "class": "reentrancy",
+  "version": "fixed",
+  "candidate": "T-RAND@2c",
+  "outcome": "inconclusive",
+  "code": "tool_failed",
+  "contracts": [
+   {
+    "contract": "Vault",
+    "status": "tool_failed",
+    "reason": "compile_failed: Error: Compiler run failed:\nError: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50):Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n  --> test/S6.t.sol:46:210:\n   |\n",
+    "test_sha256": "f7097d9319997902c4041eb2e066982193a0e44e31463350c338e68dd71905f5"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "syn-unchecked-call-return",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Payout",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "syn-unchecked-call-return",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Payout",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "syn-unchecked-call-return",
+  "class": "unchecked-call",
+  "version": "fixed",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Payout",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "syn-unchecked-call-return",
+  "class": "unchecked-call",
+  "version": "fixed",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Payout",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "syn-unchecked-send",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Refunds",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "syn-unchecked-send",
+  "class": "unchecked-call",
+  "version": "vulnerable",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Refunds",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "syn-unchecked-send",
+  "class": "unchecked-call",
+  "version": "fixed",
+  "candidate": "T-ARITH@1c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Refunds",
+    "status": "abstained",
+    "reason": "no non-view function whose inputs are uint256 (and address) only"
+   }
+  ],
+  "tools_verified": null
+ },
+ {
+  "entry": "syn-unchecked-send",
+  "class": "unchecked-call",
+  "version": "fixed",
+  "candidate": "T-RAND@2c",
+  "outcome": "abstained",
+  "code": "preconditions_not_met",
+  "contracts": [
+   {
+    "contract": "Refunds",
+    "status": "abstained",
+    "reason": "no payable function with no input or one integer or bool input (a bet)"
+   }
+  ],
+  "tools_verified": null
+ }
+]
