@@ -1,206 +1,211 @@
 {
- "schema": "agentsmith-exposure/1",
- "note": "T-205. Every score names the capability's exposure to the corpus. tuned: developed or configured against the corpus or its labels; blind: never saw the corpus before scoring; blind-labels: saw the code (to analyse it) but never the labels; seen: inspected, not tuned; same-family-authored: the corpus was written by the same model family as the capability. trainingExposure: whether the corpus could be in a model's training data. A capability with no entry here is not scored.",
- "entries": [
-  {
-   "capability": "solidity-structural-specialists@1",
-   "corpus": "dev",
-   "status": "tuned",
-   "evidence": "eval/dev is development data: the structural analyzer was developed and corrected against these labels (docs/evaluation-protocol.md section 3: 'dev = development data (inspected; not a measurement)')",
-   "trainingExposure": "n/a (deterministic code)"
-  },
-  {
-   "capability": "solidity-structural-specialists@1",
-   "corpus": "heldout",
-   "status": "tuned",
-   "evidence": "Corrected 2026-11-29 (owner-approved register completion). Corpus 1 was blind for candidate 1's first scoring (18/1/0, eval/results/heldout-run1-*), then became development data: the analyzer was fixed against it (eval/results/heldout-run2-after-fixes*, heldout-run2-after-modarg-fix*) and docs/evaluation-protocol.md section 3 marks every later stage's corpus-1 score '(dev)'. The version label '@1' did not change across these analyzers (docs/architecture/sentinel-plan.md audit), so this entry describes the current analyzer.",
-   "trainingExposure": "n/a (deterministic code)",
-   "history": [
+  "schema": "agentsmith-exposure/1",
+  "note": "T-205. Every score names the capability's exposure to the corpus. tuned: developed or configured against the corpus or its labels; blind: never saw the corpus before scoring; blind-labels: saw the code (to analyse it) but never the labels; seen: inspected, not tuned; same-family-authored: the corpus was written by the same model family as the capability. trainingExposure: whether the corpus could be in a model's training data. A capability with no entry here is not scored.",
+  "entries": [
     {
-     "until": "2026-11-26",
-     "status": "blind",
-     "evidence": "eval/heldout/FROZEN.md: frozen 2026-11-26 before the structural analyzer was written; scored once per milestone"
-    }
-   ]
-  },
-  {
-   "capability": "slither@0.11.3",
-   "corpus": "dev",
-   "status": "blind-labels",
-   "evidence": "third-party tool, not configured against these labels; AgentSmith's detector-to-class map (engine/capabilities.ts) was written in T-201 before the T-203 label scoring",
-   "trainingExposure": "n/a (deterministic tool)"
-  },
-  {
-   "capability": "claude-hunter@1",
-   "corpus": "dev",
-   "status": "blind-labels",
-   "evidence": "T-203 round 2: the hunter was given a copy of eval/dev/contracts only, never labels.json; verdicts in eval/dev/specialist-probe/outputs/round2/devhunt.json",
-   "trainingExposure": "none possible: the corpus was created on 2026-11-26, after the model's training cutoff"
-  },
-  {
-   "capability": "claude-accounting@1",
-   "corpus": "dev/specialist-probe",
-   "status": "same-family-authored",
-   "evidence": "the probe fixture and its answer key were written by the orchestrating Claude session; the specialist saw the fixture, never the key",
-   "trainingExposure": "none possible: written 2026-11-27"
-  },
-  {
-   "capability": "solidity-structural-specialists@1",
-   "corpus": "benchmark-b",
-   "status": "blind",
-   "evidence": "eval/benchmark-b/FROZEN.md: Priority-B expansion corpus, frozen 2026-11-27; the deterministic analyzer predates it and was never tuned against it. v2 scored once: recall 0 on 4 classes (eval/results/benchmark-b-structural.txt). v3 (8 classes, AMENDMENTS.md) scored once: recall 0 on all 8, 0 false positives, 0 collisions, 0 unscored (eval/results/benchmark-b-v3-structural.txt). Raw files carry answer-revealing comments/names: model-based capabilities are blind only through eval/bench/model-view.ts",
-   "trainingExposure": "n/a (deterministic code)"
-  },
-  {
-   "capability": "solidity-structural-specialists@1",
-   "corpus": "heldout2",
-   "status": "tuned",
-   "evidence": "Blind for candidate 1's single scoring (27/10/10, eval/results/heldout2-run1-*); afterwards development data: eval/results/heldout2-after-tuning-DEVELOPMENT-not-heldout*, heldout2-after-cycle4-DEVELOPMENT-not-heldout*; docs/evaluation-protocol.md section 3 marks later scores '(dev)'.",
-   "trainingExposure": "n/a (deterministic code)",
-   "history": [
+      "capability": "solidity-structural-specialists@1",
+      "corpus": "dev",
+      "status": "tuned",
+      "evidence": "eval/dev is development data: the structural analyzer was developed and corrected against these labels (docs/evaluation-protocol.md section 3: 'dev = development data (inspected; not a measurement)')",
+      "trainingExposure": "n/a (deterministic code)"
+    },
     {
-     "until": "2026-11-26",
-     "status": "blind",
-     "evidence": "eval/heldout2 frozen before scoring (067964d); scored once by candidate 1"
-    }
-   ]
-  },
-  {
-   "capability": "solidity-structural-specialists@1",
-   "corpus": "heldout3",
-   "status": "tuned",
-   "evidence": "Blind for candidates 1 and 2's single scoring (41bc0ff); afterwards development data: P3's failure class C was identified from these files and two labels were adjudicated (eval/adjudications/heldout3-*); eval/results/heldout3-after-cycle4-DEVELOPMENT-not-heldout*; docs/evaluation-protocol.md section 3 marks later scores '(dev)'.",
-   "trainingExposure": "n/a (deterministic code)",
-   "history": [
+      "capability": "solidity-structural-specialists@1",
+      "corpus": "heldout",
+      "status": "tuned",
+      "evidence": "Corrected 2026-11-29 (owner-approved register completion). Corpus 1 was blind for candidate 1's first scoring (18/1/0, eval/results/heldout-run1-*), then became development data: the analyzer was fixed against it (eval/results/heldout-run2-after-fixes*, heldout-run2-after-modarg-fix*) and docs/evaluation-protocol.md section 3 marks every later stage's corpus-1 score '(dev)'. The version label '@1' did not change across these analyzers (docs/architecture/sentinel-plan.md audit), so this entry describes the current analyzer.",
+      "trainingExposure": "n/a (deterministic code)",
+      "history": [
+        {
+          "until": "2026-11-26",
+          "status": "blind",
+          "evidence": "eval/heldout/FROZEN.md: frozen 2026-11-26 before the structural analyzer was written; scored once per milestone"
+        }
+      ]
+    },
     {
-     "until": "2026-11-26",
-     "status": "blind",
-     "evidence": "eval/heldout3 frozen before scoring (912bda2); scored once by candidates 1 and 2 (41bc0ff)"
+      "capability": "slither@0.11.3",
+      "corpus": "dev",
+      "status": "blind-labels",
+      "evidence": "third-party tool, not configured against these labels; AgentSmith's detector-to-class map (engine/capabilities.ts) was written in T-201 before the T-203 label scoring",
+      "trainingExposure": "n/a (deterministic tool)"
+    },
+    {
+      "capability": "claude-hunter@1",
+      "corpus": "dev",
+      "status": "blind-labels",
+      "evidence": "T-203 round 2: the hunter was given a copy of eval/dev/contracts only, never labels.json; verdicts in eval/dev/specialist-probe/outputs/round2/devhunt.json",
+      "trainingExposure": "none possible: the corpus was created on 2026-11-26, after the model's training cutoff"
+    },
+    {
+      "capability": "claude-accounting@1",
+      "corpus": "dev/specialist-probe",
+      "status": "same-family-authored",
+      "evidence": "the probe fixture and its answer key were written by the orchestrating Claude session; the specialist saw the fixture, never the key",
+      "trainingExposure": "none possible: written 2026-11-27"
+    },
+    {
+      "capability": "solidity-structural-specialists@1",
+      "corpus": "benchmark-b",
+      "status": "blind",
+      "evidence": "eval/benchmark-b/FROZEN.md: Priority-B expansion corpus, frozen 2026-11-27; the deterministic analyzer predates it and was never tuned against it. v2 scored once: recall 0 on 4 classes (eval/results/benchmark-b-structural.txt). v3 (8 classes, AMENDMENTS.md) scored once: recall 0 on all 8, 0 false positives, 0 collisions, 0 unscored (eval/results/benchmark-b-v3-structural.txt). Raw files carry answer-revealing comments/names: model-based capabilities are blind only through eval/bench/model-view.ts",
+      "trainingExposure": "n/a (deterministic code)"
+    },
+    {
+      "capability": "solidity-structural-specialists@1",
+      "corpus": "heldout2",
+      "status": "tuned",
+      "evidence": "Blind for candidate 1's single scoring (27/10/10, eval/results/heldout2-run1-*); afterwards development data: eval/results/heldout2-after-tuning-DEVELOPMENT-not-heldout*, heldout2-after-cycle4-DEVELOPMENT-not-heldout*; docs/evaluation-protocol.md section 3 marks later scores '(dev)'.",
+      "trainingExposure": "n/a (deterministic code)",
+      "history": [
+        {
+          "until": "2026-11-26",
+          "status": "blind",
+          "evidence": "eval/heldout2 frozen before scoring (067964d); scored once by candidate 1"
+        }
+      ]
+    },
+    {
+      "capability": "solidity-structural-specialists@1",
+      "corpus": "heldout3",
+      "status": "tuned",
+      "evidence": "Blind for candidates 1 and 2's single scoring (41bc0ff); afterwards development data: P3's failure class C was identified from these files and two labels were adjudicated (eval/adjudications/heldout3-*); eval/results/heldout3-after-cycle4-DEVELOPMENT-not-heldout*; docs/evaluation-protocol.md section 3 marks later scores '(dev)'.",
+      "trainingExposure": "n/a (deterministic code)",
+      "history": [
+        {
+          "until": "2026-11-26",
+          "status": "blind",
+          "evidence": "eval/heldout3 frozen before scoring (912bda2); scored once by candidates 1 and 2 (41bc0ff)"
+        }
+      ]
+    },
+    {
+      "capability": "solidity-structural-specialists@1",
+      "corpus": "heldout4",
+      "status": "blind",
+      "evidence": "Sealed (b9df4e5), candidate 3 registered before scoring (aa6119d), scored once (f0ef971; eval/results/heldout4-run1-*). SPENT as a held-out measurement (docs/backlog.md): later stages (P1-P3) were only checked for per-label identity with the frozen candidate-3 record; no label was read and nothing was tuned (docs/evaluation-protocol.md section 3). Any further score on it is not a fresh held-out measurement.",
+      "trainingExposure": "n/a (deterministic code)"
+    },
+    {
+      "capability": "weirdness-rules@0",
+      "corpus": "smartbugs-curated@230e649123477eff332742a59a1c7cc6dc286cab",
+      "status": "blind",
+      "evidence": "Preregistered held-out set H2 (apps/api/src/engine/weirdness/PREREGISTRATION.md): only directory names and counts were listed before the rules were frozen; vulnerabilities.json opened only for scoring. Scored once (result: 'mostly noise', 0.802). SPENT for weirdness-rules: any later weirdness version is 'seen' on it (regression use only).",
+      "trainingExposure": "possible: a public dataset on GitHub (applies to model-based capabilities only; weirdness-rules is deterministic)"
+    },
+    {
+      "capability": "weirdness-rules@0",
+      "corpus": "crytic-not-so-smart-contracts@020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+      "status": "seen",
+      "evidence": "Preregistration H1 'partially contaminated': three files were read in full during development (denial_of_service/auction.sol, integer_overflow/integer_overflow_1.sol, reentrancy/Reentrancy.sol) and docs/research-runs/local-real-run-2/README.md names other engines' results on several others. No line-level ground truth.",
+      "trainingExposure": "n/a (deterministic code)"
+    },
+    {
+      "capability": "weirdness-rules@0",
+      "corpus": "dev",
+      "status": "seen",
+      "evidence": "Preregistration 'Development exposure': eval/dev labels.json (function names and labels) was read; the contract sources were not.",
+      "trainingExposure": "n/a (deterministic code)"
+    },
+    {
+      "capability": "apex-state-explorer@0-prototype",
+      "corpus": "crytic-not-so-smart-contracts@020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+      "status": "tuned",
+      "evidence": "The owner-approved local-development target of the APEX shadow (shadow-target.ts; docs/research-runs/local-real-run-2/README.md). Developed and measured on it; measurement only, never scored as detection.",
+      "trainingExposure": "n/a (deterministic code)"
+    },
+    {
+      "capability": "solidity-structural-specialists@1",
+      "corpus": "crytic-not-so-smart-contracts@020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+      "status": "seen",
+      "evidence": "Used for every local real run (runs 1-4) and stage reproducibility checks; docs/evaluation-protocol.md section 4 classes it as 'development, not held-out'. Whether any analyzer change was informed by it is not recorded, so treat it as development data. No labels exist.",
+      "trainingExposure": "n/a (deterministic code)"
+    },
+    {
+      "capability": "slither@0.11.3",
+      "corpus": "crytic-not-so-smart-contracts@020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+      "status": "seen",
+      "evidence": "Run in local real runs 2-4. The AgentSmith detector-to-class map and informational filter are not versioned (sentinel-plan audit), so whether they were adjusted after seeing these results cannot be excluded: treat as development data. No labels exist.",
+      "trainingExposure": "n/a (deterministic tool)"
+    },
+    {
+      "capability": "template-reproducer@1",
+      "corpus": "crytic-not-so-smart-contracts@020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
+      "status": "seen",
+      "evidence": "T-AC-ROLE@1, T-UC-SEND@1 and T-OVF-WRAP@1 (apps/api/src/engine/reproduction/registry.ts, frozen at 88031fc) were run on it in runs 2-4 (SecureAuction supports, KotET weakened). Whether template authoring was informed by these files is not recorded: treat as development data.",
+      "trainingExposure": "n/a (deterministic code)"
+    },
+    {
+      "capability": "development side (the coordinator session)",
+      "corpus": "usx-vs S1 first draft (2026-11-30; never validated, never sealed; DISCARDED)",
+      "status": "seen",
+      "evidence": "The owner pasted the author session's status text into the coordinator session on 2026-11-30 (~17:20 UTC). Seen: instance id P08 is a seeded protocol; its design involved a vault and a governor with deploy-time wiring; the pairing plan (9 seeded/twin pairs, 5 safe/dummy pairs, 28 instances); that the id shuffle and canary list had been generated. No contract source, exploit, answer key or canary value was seen. Consequence: that draft is discarded entirely (owner decision 2026-11-30) and must not be reused; any later S1 is a fresh draft with a new id shuffle, new canaries and new protocols, and its author is told nothing of this draft. Authoring is paused (an Anthropic safety classifier stopped the AI author; the owner chose to amend the benchmark design rather than retry).",
+      "trainingExposure": "n/a (status text only)"
+    },
+    {
+      "capability": "structural-solidity/2 (analyzeSources, frozen 88031fc)",
+      "corpus": "smartbugs-curated@230e649123477eff332742a59a1c7cc6dc286cab",
+      "status": "scored",
+      "evidence": "Layer 1 capability check (eval/layer1/REGISTRATION.md, RESULT.md), scored once 2026-11-30: pooled in-scope recall 0.776 (reentrancy 0.774, access_control 0.778, unchecked 1.000, arithmetic 0.000 [0.4.x vs 0.8.x overflow semantics]); 0 parse problems/143. Capability claim only, NOT blind. Any later structural version on this set is regression (seen).",
+      "trainingExposure": "n/a (deterministic analyzer; public dataset does not aid it)"
+    },
+    {
+      "capability": "security-knowledge-library@1 (phase 1)",
+      "corpus": "smartbugs-curated@230e649123477eff332742a59a1c7cc6dc286cab",
+      "status": "library",
+      "evidence": "Owner decision 2026-12-03: SmartBugs-curated approved for the Security Knowledge Library and PERMANENTLY no longer unseen evaluation material for any capability. It had already been scored once by the frozen structural analyzer in Layer 1 (entry 'structural-solidity/2 (analyzeSources, frozen 88031fc)' above; eval/layer1/REGISTRATION.md, eval/layer1/RESULT.md) and spent for weirdness-rules@0 (held-out H2). All 143 files are library entries (tier T3 labels; library/records/entries.json).",
+      "trainingExposure": "possible: a public dataset on GitHub"
+    },
+    {
+      "capability": "solidity-structural-specialists@1",
+      "corpus": "smartbugs-curated@230e649123477eff332742a59a1c7cc6dc286cab",
+      "status": "seen",
+      "evidence": "Library study (npm run brain:cycle, 2026-12-03): run on every SmartBugs-curated file; detected/missed recorded per entry in library/records/study.json. Regression use only.",
+      "trainingExposure": "n/a (deterministic code)"
+    },
+    {
+      "capability": "slither@0.11.3",
+      "corpus": "smartbugs-curated@230e649123477eff332742a59a1c7cc6dc286cab",
+      "status": "seen",
+      "evidence": "Library study (npm run brain:cycle, 2026-12-03) with the verified tools image: run on every SmartBugs-curated file; results in library/records/study.json. Regression use only.",
+      "trainingExposure": "n/a (deterministic tool)"
+    },
+    {
+      "capability": "security-knowledge-library@1 (phase 1)",
+      "corpus": "sunweb3sec/defihacklabs@2e8e2b333c9a4b1662a40f76ff3173a7df0aca41",
+      "status": "library",
+      "evidence": "Owner decision 2026-12-03 (Apache-2.0 + educational disclaimer): READMEs and PoC headers read for intake (library/records/entries.json); PoCs never executed; no RPC. Every protocol repository the entries name is listed in eval/library-used.json.",
+      "trainingExposure": "very likely: public incidents and PoCs"
+    },
+    {
+      "capability": "solidity-structural-specialists@1, slither@0.11.3",
+      "corpus": "library/synthetic (10 authored twin pairs, tier S)",
+      "status": "same-family-authored",
+      "evidence": "Authored 2026-12-03 by the development session that built the library study; labels written before any engine ran on them. Never evidence on real code.",
+      "trainingExposure": "none possible: written 2026-12-03"
     }
-   ]
-  },
-  {
-   "capability": "solidity-structural-specialists@1",
-   "corpus": "heldout4",
-   "status": "blind",
-   "evidence": "Sealed (b9df4e5), candidate 3 registered before scoring (aa6119d), scored once (f0ef971; eval/results/heldout4-run1-*). SPENT as a held-out measurement (docs/backlog.md): later stages (P1-P3) were only checked for per-label identity with the frozen candidate-3 record; no label was read and nothing was tuned (docs/evaluation-protocol.md section 3). Any further score on it is not a fresh held-out measurement.",
-   "trainingExposure": "n/a (deterministic code)"
-  },
-  {
-   "capability": "weirdness-rules@0",
-   "corpus": "smartbugs-curated@230e649123477eff332742a59a1c7cc6dc286cab",
-   "status": "blind",
-   "evidence": "Preregistered held-out set H2 (apps/api/src/engine/weirdness/PREREGISTRATION.md): only directory names and counts were listed before the rules were frozen; vulnerabilities.json opened only for scoring. Scored once (result: 'mostly noise', 0.802). SPENT for weirdness-rules: any later weirdness version is 'seen' on it (regression use only).",
-   "trainingExposure": "possible: a public dataset on GitHub (applies to model-based capabilities only; weirdness-rules is deterministic)"
-  },
-  {
-   "capability": "weirdness-rules@0",
-   "corpus": "crytic-not-so-smart-contracts@020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
-   "status": "seen",
-   "evidence": "Preregistration H1 'partially contaminated': three files were read in full during development (denial_of_service/auction.sol, integer_overflow/integer_overflow_1.sol, reentrancy/Reentrancy.sol) and docs/research-runs/local-real-run-2/README.md names other engines' results on several others. No line-level ground truth.",
-   "trainingExposure": "n/a (deterministic code)"
-  },
-  {
-   "capability": "weirdness-rules@0",
-   "corpus": "dev",
-   "status": "seen",
-   "evidence": "Preregistration 'Development exposure': eval/dev labels.json (function names and labels) was read; the contract sources were not.",
-   "trainingExposure": "n/a (deterministic code)"
-  },
-  {
-   "capability": "apex-state-explorer@0-prototype",
-   "corpus": "crytic-not-so-smart-contracts@020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
-   "status": "tuned",
-   "evidence": "The owner-approved local-development target of the APEX shadow (shadow-target.ts; docs/research-runs/local-real-run-2/README.md). Developed and measured on it; measurement only, never scored as detection.",
-   "trainingExposure": "n/a (deterministic code)"
-  },
-  {
-   "capability": "solidity-structural-specialists@1",
-   "corpus": "crytic-not-so-smart-contracts@020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
-   "status": "seen",
-   "evidence": "Used for every local real run (runs 1-4) and stage reproducibility checks; docs/evaluation-protocol.md section 4 classes it as 'development, not held-out'. Whether any analyzer change was informed by it is not recorded, so treat it as development data. No labels exist.",
-   "trainingExposure": "n/a (deterministic code)"
-  },
-  {
-   "capability": "slither@0.11.3",
-   "corpus": "crytic-not-so-smart-contracts@020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
-   "status": "seen",
-   "evidence": "Run in local real runs 2-4. The AgentSmith detector-to-class map and informational filter are not versioned (sentinel-plan audit), so whether they were adjusted after seeing these results cannot be excluded: treat as development data. No labels exist.",
-   "trainingExposure": "n/a (deterministic tool)"
-  },
-  {
-   "capability": "template-reproducer@1",
-   "corpus": "crytic-not-so-smart-contracts@020dbdbde3e0c2e8de5f3944e7455e438b0995d5",
-   "status": "seen",
-   "evidence": "T-AC-ROLE@1, T-UC-SEND@1 and T-OVF-WRAP@1 (apps/api/src/engine/reproduction/registry.ts, frozen at 88031fc) were run on it in runs 2-4 (SecureAuction supports, KotET weakened). Whether template authoring was informed by these files is not recorded: treat as development data.",
-   "trainingExposure": "n/a (deterministic code)"
-  },
-  {
-   "capability": "development side (the coordinator session)",
-   "corpus": "usx-vs S1 first draft (2026-11-30; never validated, never sealed; DISCARDED)",
-   "status": "seen",
-   "evidence": "The owner pasted the author session's status text into the coordinator session on 2026-11-30 (~17:20 UTC). Seen: instance id P08 is a seeded protocol; its design involved a vault and a governor with deploy-time wiring; the pairing plan (9 seeded/twin pairs, 5 safe/dummy pairs, 28 instances); that the id shuffle and canary list had been generated. No contract source, exploit, answer key or canary value was seen. Consequence: that draft is discarded entirely (owner decision 2026-11-30) and must not be reused; any later S1 is a fresh draft with a new id shuffle, new canaries and new protocols, and its author is told nothing of this draft. Authoring is paused (an Anthropic safety classifier stopped the AI author; the owner chose to amend the benchmark design rather than retry).",
-   "trainingExposure": "n/a (status text only)"
-  },
-  {
-   "capability": "structural-solidity/2 (analyzeSources, frozen 88031fc)",
-   "corpus": "smartbugs-curated@230e649123477eff332742a59a1c7cc6dc286cab",
-   "status": "scored",
-   "evidence": "Layer 1 capability check (eval/layer1/REGISTRATION.md, RESULT.md), scored once 2026-11-30: pooled in-scope recall 0.776 (reentrancy 0.774, access_control 0.778, unchecked 1.000, arithmetic 0.000 [0.4.x vs 0.8.x overflow semantics]); 0 parse problems/143. Capability claim only, NOT blind. Any later structural version on this set is regression (seen).",
-   "trainingExposure": "n/a (deterministic analyzer; public dataset does not aid it)"
-  },
-  {
-   "capability": "security-knowledge-library@1 (phase 1)",
-   "corpus": "smartbugs-curated@230e649123477eff332742a59a1c7cc6dc286cab",
-   "status": "library",
-   "evidence": "Owner decision 2026-12-03: SmartBugs-curated approved for the Security Knowledge Library and PERMANENTLY no longer unseen evaluation material for any capability. It had already been scored once by the frozen structural analyzer in Layer 1 (entry 'structural-solidity/2 (analyzeSources, frozen 88031fc)' above; eval/layer1/REGISTRATION.md, eval/layer1/RESULT.md) and spent for weirdness-rules@0 (held-out H2). All 143 files are library entries (tier T3 labels; library/records/entries.json).",
-   "trainingExposure": "possible: a public dataset on GitHub"
-  },
-  {
-   "capability": "solidity-structural-specialists@1",
-   "corpus": "smartbugs-curated@230e649123477eff332742a59a1c7cc6dc286cab",
-   "status": "seen",
-   "evidence": "Library study (npm run brain:cycle, 2026-12-03): run on every SmartBugs-curated file; detected/missed recorded per entry in library/records/study.json. Regression use only.",
-   "trainingExposure": "n/a (deterministic code)"
-  },
-  {
-   "capability": "slither@0.11.3",
-   "corpus": "smartbugs-curated@230e649123477eff332742a59a1c7cc6dc286cab",
-   "status": "seen",
-   "evidence": "Library study (npm run brain:cycle, 2026-12-03) with the verified tools image: run on every SmartBugs-curated file; results in library/records/study.json. Regression use only.",
-   "trainingExposure": "n/a (deterministic tool)"
-  },
-  {
-   "capability": "security-knowledge-library@1 (phase 1)",
-   "corpus": "sunweb3sec/defihacklabs@2e8e2b333c9a4b1662a40f76ff3173a7df0aca41",
-   "status": "library",
-   "evidence": "Owner decision 2026-12-03 (Apache-2.0 + educational disclaimer): READMEs and PoC headers read for intake (library/records/entries.json); PoCs never executed; no RPC. Every protocol repository the entries name is listed in eval/library-used.json.",
-   "trainingExposure": "very likely: public incidents and PoCs"
-  },
-  {
-   "capability": "solidity-structural-specialists@1, slither@0.11.3",
-   "corpus": "library/synthetic (10 authored twin pairs, tier S)",
-   "status": "same-family-authored",
-   "evidence": "Authored 2026-12-03 by the development session that built the library study; labels written before any engine ran on them. Never evidence on real code.",
-   "trainingExposure": "none possible: written 2026-12-03"
-  }
- ],
- "reservations": [
-  {
-   "corpus": "usx-vs S1, S2 (sealed USX benchmark)",
-   "status": "reserved for evaluation only",
-   "rule": "not yet authored (G0 approved 2026-11-29; authoring after G-ISO). No capability may be developed, configured or tuned on them; they are read only by the evaluator after decryption; entries are added here at scoring, never before."
-  },
-  {
-   "corpus": "heldout5 (corpus 5)",
-   "status": "not acquired",
-   "rule": "brief approved, nothing selected or fetched (docs/heldout5-b4-assessment.md); reserved for evaluation."
-  },
-  {
-   "corpus": "SolidiFI-benchmark @72ab2fc54b3f69f86692bbbd327b42659fb73612 (buggy_contracts/*, BugLog_*.csv)",
-   "status": "reserved for evaluation only (loop experiments LX-0001, LX-0002)",
-   "rule": "Registered 2026-12-04 before any snippet or label was opened (the development side saw only the folder listing, the bug-log header line and pragma counts). LX-0001 grades structural-time/c1 once on Timestamp-Dependency; LX-0002 part B runs Slither on every buggy file (no labels read). Not committed: the files keep their original licences; only ids and hashes are recorded. The published tool results in results/ are never read. Status moves to 'scored' with the result."
-  }
- ],
- "completed": "2026-11-29: register completed by owner decision (Sentinel plan OD6). Changed entries keep their earlier status under 'history'. An entry's capability id is the emitted version label, which did not track behaviour for the structural analyzer, Slither's class map or Weirdness rule code (docs/architecture/sentinel-plan.md); statuses therefore describe the CURRENT code."
+  ],
+  "reservations": [
+    {
+      "corpus": "usx-vs S1, S2 (sealed USX benchmark)",
+      "status": "reserved for evaluation only",
+      "rule": "not yet authored (G0 approved 2026-11-29; authoring after G-ISO). No capability may be developed, configured or tuned on them; they are read only by the evaluator after decryption; entries are added here at scoring, never before."
+    },
+    {
+      "corpus": "heldout5 (corpus 5)",
+      "status": "not acquired",
+      "rule": "brief approved, nothing selected or fetched (docs/heldout5-b4-assessment.md); reserved for evaluation."
+    },
+    {
+      "corpus": "SolidiFI-benchmark @72ab2fc54b3f69f86692bbbd327b42659fb73612 (buggy_contracts/*, BugLog_*.csv)",
+      "status": "reserved for evaluation only (loop experiments LX-0001, LX-0002)",
+      "rule": "Registered 2026-12-04 before any snippet or label was opened (the development side saw only the folder listing, the bug-log header line and pragma counts). LX-0001 grades structural-time/c1 once on Timestamp-Dependency; LX-0002 part B runs Slither on every buggy file (no labels read). Not committed: the files keep their original licences; only ids and hashes are recorded. The published tool results in results/ are never read. Status moves to 'scored' with the result."
+    },
+    {
+      "corpus": "InPlusLab/DAppSCAN @66a56619c44770e05c2db600fa6468115ff0dcd5 (DAppSCAN-source/contracts, DAppSCAN-source/SWCsource)",
+      "status": "split fixed; development half open for development, unseen half reserved for evaluation only (loop experiments LX-0003, LX-0004)",
+      "rule": "Registered 2026-12-04 before any SWC label or contract file was opened: the development side had seen only the README (dataset description and SWC counts) and the folder names. Unit of the split = the DApp folder name directly under DAppSCAN-source/SWCsource (and contracts): DEVELOPMENT when the first hex digit of sha256(folder name, UTF-8) is 0-7, UNSEEN otherwise (606 folders with SWC files: 286 development, 320 unseen). The unseen half's labels and sources are opened only by the frozen graders of registered experiments, after their preregistration is committed and pushed. audit_report PDFs are not read on either half. Not committed: the files keep their original licences; only ids and hashes are recorded. Public since 2023, so model training-data exposure is possible and is declared in every registration."
+    }
+  ],
+  "completed": "2026-11-29: register completed by owner decision (Sentinel plan OD6). Changed entries keep their earlier status under 'history'. An entry's capability id is the emitted version label, which did not track behaviour for the structural analyzer, Slither's class map or Weirdness rule code (docs/architecture/sentinel-plan.md); statuses therefore describe the CURRENT code."
 }
