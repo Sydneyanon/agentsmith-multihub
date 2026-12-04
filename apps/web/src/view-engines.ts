@@ -5,6 +5,7 @@ import { link } from "./router.js";
 import type { Ctx } from "./ctx.js";
 import type { EngineEvaluation, EvalBreakdown, EvalComponent, EvalMachine, EvalMeasurement, EvalMetricDef } from "./types.js";
 import { type Word, word } from "./vocab.js";
+import { evidenceRequired, libraryLoadError, loadLibrary, whoCatchesWhat, type LibraryLoad } from "./view-library.js";
 
 /**
  * Engine Control Room (Engine Evaluation): read-only. Every value comes from GET /v1/engine/evaluation, which takes engine
@@ -274,7 +275,7 @@ export function classChart(e: EngineEvaluation): SVGElement | null {
   return svg;
 }
 
-export function renderEngineOverview(e: EngineEvaluation, initial = "structural"): HTMLElement {
+export function renderEngineOverview(e: EngineEvaluation, initial = "structural", library?: LibraryLoad): HTMLElement {
   const shown = e.components;
   const card = h("div", {}); const tabs = h("div", { class: "sn-tabs", role: "tablist" });
   const show = (id: string) => { const c = shown.find((x) => x.component.id === id) ?? shown[0]!; card.replaceChildren(engineCard(e, c));
@@ -284,6 +285,8 @@ export function renderEngineOverview(e: EngineEvaluation, initial = "structural"
   const cls = classChart(e); const base = (e.breakdowns ?? []).find((b) => b.kind === "per_class" && b.component === "structural");
   return h("div", { class: "eval sn" },
     h("p", { class: "sn-sub" }, `Evidence only · ${summaryLine(e)} · no overall score · greyed = not enough evidence for a verdict`),
+    ...(library ? library.ok ? [whoCatchesWhat(library.library), evidenceRequired(library.library)] : [libraryLoadError(library)] : []),
+    h("h2", { class: "sn-h" }, "Engines · measured on the evidence registry"),
     tabs, card,
     h("h2", { class: "sn-h" }, "Calibration · does stated confidence match reality?"),
     h("div", { class: "sn-chart" }, h("p", {}, "For each engine, the share of its findings a check supported, grouped by the confidence the engine gave them. A well-calibrated engine's bars rise from low to high (dashed outline). Only engines that record a confidence next to an outcome can be measured; the rest wait for heldout5."),
@@ -315,7 +318,10 @@ export function renderEngineDetail(e: EngineEvaluation, id: string): HTMLElement
 
 export function renderEngines(ctx: Ctx, id?: string): HTMLElement {
   const body = h("div", {});
-  loadInto(body, () => ctx.api.get<EngineEvaluation>("/v1/engine/evaluation"), (e) => (id ? renderEngineDetail(e, id) : renderEngineOverview(e)));
+  loadInto(body, async () => {
+    const [e, library] = await Promise.all([ctx.api.get<EngineEvaluation>("/v1/engine/evaluation"), id ? Promise.resolve(undefined) : loadLibrary(() => ctx.api.get<unknown>("/v1/brain/library"))]);
+    return { e, library };
+  }, ({ e, library }) => (id ? renderEngineDetail(e, id) : renderEngineOverview(e, "structural", library)));
   return h("div", { class: "view" }, h("div", { class: "view-head" }, h("h1", {}, "Sentinel"),
     h("p", { class: "muted" }, "How each engine and AI component performs, from evidence only. Read-only.")), body);
 }

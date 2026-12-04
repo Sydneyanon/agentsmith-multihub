@@ -1,5 +1,8 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import type { Library } from "../src/view-library.js";
 import { gateText, renderEngineDetail, renderEngineOverview, summaryLine, valueText } from "../src/view-engines.js";
 import { parseHash } from "../src/router.js";
 import type { EngineEvaluation, EvalMeasurement } from "../src/types.js";
@@ -96,5 +99,16 @@ describe("Engine Evaluation view", () => {
     const c = E.components[0]!;
     const picked = headline(c);
     expect(picked.find((m) => m.metric === "recall.strict")!.engine_version).toBe("structural-candidate-3@48d9a38");
+  });
+});
+
+describe("Sentinel overview with the Security Knowledge Library study", () => {
+  const LIB = JSON.parse(readFileSync(join(import.meta.dirname, "fixtures", "library.json"), "utf8")) as Library;
+  it("the Sentinel overview leads with both sections, and shows a loading error in their place when the library fails", () => {
+    const e = E;
+    const ok = renderEngineOverview(e, "structural", { ok: true, library: LIB });
+    expect(ok.querySelector(".lc-grid")).not.toBeNull(); expect(ok.querySelector(".lc-req")).not.toBeNull();
+    const bad = renderEngineOverview(e, "structural", { ok: false, title: "Network error", detail: "x" });
+    expect(bad.querySelector("[role=alert]")!.textContent).toContain("could not be loaded"); expect(bad.querySelector(".lc-grid")).toBeNull();
   });
 });

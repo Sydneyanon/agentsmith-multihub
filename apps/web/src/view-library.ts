@@ -1,4 +1,5 @@
 import { h } from "./dom.js";
+import { statCard } from "./components.js";
 import { plural } from "./format.js";
 import { describeError } from "./api.js";
 
@@ -70,11 +71,13 @@ export function understandingLines(l: Library): HTMLElement {
       : `It cannot yet judge any kind of bug in its library: for every kind it has fewer than ${min} real before-and-after examples (a vulnerable version and its fix) to learn from.`,
     ` Real before-and-after examples: ${s.real_pairs}. Practice pairs we wrote ourselves: ${s.synthetic_pairs} (they never count as real).`));
   const bits = Object.entries(s.by_source_and_tier).map(([k, n]) => `${n} ${k.startsWith("smartbugs") ? "SmartBugs contracts (vulnerable version only)" : k.startsWith("defihacklabs") ? "DeFiHackLabs incidents (explanations; the exploit code is a reference and is never run)" : k.startsWith("synthetic") ? "practice pairs" : k}`);
-  out.push(h("p", { class: "bn-text" }, `Its library: ${plural(s.entries, "entry")}: ${bits.join(", ")}.`));
+  out.push(h("p", { class: "bn-text" }, `Its library: ${s.entries} ${s.entries === 1 ? "entry" : "entries"}: ${bits.join(", ")}.`));
   const seen = l.map.filter((r) => r.supplementary.studied > 0 && r.engines_claiming.length).sort((a, b) => b.supplementary.studied - a.supplementary.studied).slice(0, 4);
   const items = l.map.filter((r) => r.level !== "insufficient evidence").map((r) => `${upper(plainClass(r.class))}: ${LEVEL_PLAIN[r.level] ?? r.level}.`);
-  for (const r of seen) { const st = r.engines.structural; const sl = r.engines.slither; const sv = st.detected + st.missed; const lv = sl.detected + sl.missed;
-    items.push(`${upper(plainClass(r.class))}: on ${plural(r.supplementary.studied, "vulnerable library contract")} the structural analyzer flagged ${st.detected} of ${sv}${lv ? ` and Slither ${sl.detected} of ${lv}` : ", Slither not run"}. Without fixed versions this cannot show understanding.`); }
+  // only an engine that looks for the kind is quoted; one that does not look has no catch rate to report
+  for (const r of seen) { const said = (["structural", "slither"] as const).filter((k) => r.engines_claiming.includes(k)).map((k) => { const x = r.engines[k]; const n = x.detected + x.missed;
+      return `${k === "structural" ? "the structural analyzer" : "Slither"} ${n ? `flagged ${x.detected} of ${n}` : "was not run"}`; });
+    items.push(`${upper(plainClass(r.class))}: on ${plural(r.supplementary.studied, "vulnerable library contract")} ${said.join(" and ")}. Without fixed versions this cannot show understanding.`); }
   const none = l.map.filter((r) => !r.engines_claiming.length && r.class !== "unclassified" && r.entries_total > 0).map((r) => plainClass(r.class));
   if (none.length) items.push(`No engine even looks for: ${none.slice(0, 5).join("; ")}${none.length > 5 ? `; and ${none.length - 5} more` : ""}.`);
   if (items.length) out.push(h("ul", { class: "bn-lines" }, ...items.map((t) => h("li", {}, t))));
@@ -109,4 +112,75 @@ export function libraryPanel(l: Library | null | undefined): HTMLElement {
     h("p", { class: "small muted" }, `Verified contract source: ${s.verified_source_fetch}`),
     ...s.withheld_pairs.map((w) => h("p", { class: "small muted" }, `Withheld pair ${w.entry}: ${w.note}`)),
     h("p", { class: "small muted" }, `Studied ${plural(s.study.versions_studied, "contract version")} with ${s.study.structural}; ${s.study.slither}: ${s.study.slither_ran} ran, ${s.study.slither_abstained} could not compile.`));
+}
+
+// ---------------- Library study for the Sentinel tab, and the Library's make-up for the Brain tab ----------------
+/** The engines the library study covers; the others are named with the reason they have no row of counts. */
+const STUDIED = [["structural", "Structural"], ["slither", "Slither"]] as const;
+const NOT_STUDIED: Array<[string, string]> = [["Weirdness", "its results are not published to the hub yet"], ["Foundry", "not part of the library study"], ["APEX", "not part of the library study"]];
+const kindLabel = (c: string) => upper(c.replace(/-/g, " "));
+
+/**
+ * "Who catches what": for each kind some engine looks for, the vulnerable library contracts each engine flagged out of those studied.
+ * A kind the engine does not look for is striped (a gap, not a miss). These are study counts on library examples that are not blind,
+ * not measured accuracy.
+ */
+export function whoCatchesWhat(l: Library): HTMLElement {
+  const kinds = l.map.filter((r) => r.engines_claiming.length && r.class !== "unclassified");
+  const cell = (r: LibraryRow, k: "structural" | "slither", i: number) => {
+    const delay = `animation-delay:${(0.05 * i).toFixed(2)}s`;
+    if (!r.engines_claiming.includes(k)) return h("td", { class: "lc-no", title: `${k} does not look for ${kindLabel(r.class).toLowerCase()}`, style: delay }, h("span", { class: "sr-only" }, "does not look"));
+    const x = r.engines[k]; const n = x.detected + x.missed;
+    if (!n) return h("td", { class: "lc-nr", style: delay }, "not run");
+    return h("td", { style: `${delay};background:rgba(58,214,240,${(0.1 + 0.5 * x.detected / n).toFixed(2)})`, title: `${x.detected} of ${n} vulnerable versions flagged; ${x.false_alarm} false alarms on ${x.quiet + x.false_alarm} fixed versions` }, `${x.detected}/${n}`);
+  };
+  const fixed = STUDIED.map(([k, name]) => { const rows = kinds.filter((r) => r.engines_claiming.includes(k)); const fa = rows.reduce((a, r) => a + r.engines[k].false_alarm, 0); const of = rows.reduce((a, r) => a + r.engines[k].quiet + r.engines[k].false_alarm, 0);
+    return `${name} ${plural(fa, "false alarm")} on ${plural(of, "fixed practice version")}`; });
+  const none = l.map.filter((r) => !r.engines_claiming.length && r.class !== "unclassified" && r.entries_total > 0).length;
+  return h("div", { class: "lc" },
+    h("h2", { class: "sn-h" }, "Who catches what · vulnerable Library examples"),
+    h("div", { class: "sn-chart" },
+      h("p", {}, `Each square is flagged ÷ studied, on the ${plural(l.summary.study.versions_studied, "contract version")} of the Security Knowledge Library study, for one engine and one kind of bug. Striped: the engine does not look for that kind (a gap, not a miss). These are counts on labelled library examples the engines were not blind to, not measured accuracy on real code.`),
+      h("div", { class: "lc-scroll" }, h("table", { class: "lc-grid" },
+        h("thead", {}, h("tr", {}, h("th", {}, h("span", { class: "sr-only" }, "engine")), ...kinds.map((r) => h("th", { scope: "col" }, kindLabel(r.class))))),
+        h("tbody", {},
+          ...STUDIED.map(([k, name], ri) => h("tr", {}, h("th", { class: "r", scope: "row" }, name), ...kinds.map((r, ci) => cell(r, k, ri * kinds.length + ci)))),
+          ...NOT_STUDIED.map(([name, why]) => h("tr", { class: "lc-off" }, h("th", { class: "r", scope: "row" }, name), h("td", { colspan: kinds.length }, why)))))),
+      h("p", { class: "small muted" }, `On the fixed practice versions: ${fixed.join("; ")}. No engine looks for ${plural(none, "other kind")} of bug in the library.`),
+      h("div", { class: "sn-legend" }, h("span", {}, h("i", { class: "lc-key-on" }), "flagged"), h("span", {}, h("i", { class: "lc-key-no" }), "does not look"))));
+}
+
+/**
+ * What must exist before any engine's accuracy is shown. These are requirements, not progress targets: the counts beside them are
+ * what is recorded, never a percentage of the way there.
+ */
+export function evidenceRequired(l: Library): HTMLElement {
+  const min = l.summary.rules.thresholds.min_real_pairs;
+  const withPairs = l.map.filter((r) => r.evidence.real_pairs > 0);
+  return h("div", { class: "sn-card lc-req" },
+    h("h3", {}, "EVIDENCE REQUIRED BEFORE ANY ENGINE IS TRUSTED · REQUIREMENTS, NOT PROGRESS"),
+    h("div", { class: "sn-lines" },
+      h("div", { class: "weak" }, h("span", {}, "REQUIRED"), h("span", {}, "A rate for an engine and a kind of bug: 30 or more checked results from 5 or more codebases, on examples the engine was not tuned on (Sentinel plan SUFF-1). The library study above is not blind, so none of it counts.")),
+      h("div", { class: "weak" }, h("span", {}, "REQUIRED"), h("span", {}, `A kind of bug is judged only with at least ${min} real before-and-after ${min === 1 ? "fix" : "fixes"} studied. Recorded: ${withPairs.length ? withPairs.map((r) => `${r.class} ${r.evidence.real_pairs}`).join(", ") : "0 for every kind"}.`)),
+      h("div", { class: "next" }, h("span", {}, "NOTE"), h("span", {}, "A larger number of runs does not automatically mean better detection. Until the evidence above exists, accuracy is shown as not measured."))));
+}
+
+/** The Library's make-up, for the Brain tab: what it holds, and how many real before-and-after fixes it has against the number required. */
+export function libraryMakeup(l: Library): HTMLElement {
+  const s = l.summary; const t = s.by_source_and_tier; const min = s.rules.thresholds.min_real_pairs;
+  const of = (p: string) => Object.entries(t).filter(([k]) => k.startsWith(p)).reduce((a, [, n]) => a + n, 0);
+  const code = of("smartbugs"); const written = of("defihacklabs"); const practice = of("synthetic");
+  const best = l.map.reduce((a, r) => Math.max(a, r.evidence.real_pairs), 0);
+  const share = (n: number) => `${s.entries ? (100 * n / s.entries).toFixed(2) : 0}%`;
+  return h("div", { class: "lc-makeup" },
+    h("div", { class: "lc-stats" },
+      statCard("Library entries", s.entries, "everything it can learn from"),
+      statCard("Bug examples with code", code, "engines can run on these"),
+      statCard("Written accounts of hacks", written, "no code yet: engines cannot test them", "grey"),
+      statCard("Practice pairs we wrote", practice, "never count as real evidence", "amber")),
+    h("div", { class: "lc-mix", role: "img", "aria-label": `${code} with code, ${written} written accounts, ${practice} practice pairs` },
+      h("i", { style: `width:${share(code)};background:var(--cyan)` }), h("i", { style: `width:${share(written)};background:var(--grey);animation-delay:.2s` }), h("i", { style: `width:${share(practice)};background:var(--amber);animation-delay:.4s` })),
+    h("p", { class: "bn-text" }, "Real before-and-after fixes, per kind of bug:",
+      h("span", { class: "lc-dots", "aria-hidden": "true" }, ...Array.from({ length: min }, (_, i) => h("i", { class: i < best ? "on" : "" }))),
+      best ? `the best-covered kind has ${best} of the ${min} required.` : `0 of the ${min} required, for every kind.`, " This is a requirement, not a progress score."));
 }

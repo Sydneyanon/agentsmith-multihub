@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { brainBody, type Brain, type Forge } from "../src/view-brain.js";
-import { isLibrary, libraryPanel, loadLibrary, understandingLines, type Library } from "../src/view-library.js";
+import { evidenceRequired, isLibrary, libraryMakeup, libraryPanel, loadLibrary, understandingLines, whoCatchesWhat, type Library } from "../src/view-library.js";
 import { ApiError } from "../src/api.js";
 
 const fixture = <T,>(f: string): T => JSON.parse(readFileSync(join(import.meta.dirname, "fixtures", f), "utf8")) as T;
@@ -76,5 +76,43 @@ describe("Brain tab: what it doesn't understand yet (the library's understanding
   it("a successful load is passed through unchanged", async () => {
     const load = await loadLibrary(() => Promise.resolve(LIB));
     expect(load).toEqual({ ok: true, library: LIB });
+  });
+});
+
+describe("Sentinel tab: who catches what, and the evidence required (from the library record only)", () => {
+  const claimed = LIB.map.filter((r) => r.engines_claiming.length && r.class !== "unclassified");
+  it("one column per kind some engine looks for; a kind an engine does not look for is striped, never a count", () => {
+    const el = whoCatchesWhat(LIB);
+    expect(el.querySelectorAll("thead th").length).toBe(claimed.length + 1);
+    const [st, sl] = [...el.querySelectorAll("tbody tr")].slice(0, 2);
+    claimed.forEach((r, i) => {
+      for (const [row, k] of [[st!, "structural"], [sl!, "slither"]] as const) {
+        const td = row.querySelectorAll("td")[i]!; const x = r.engines[k];
+        if (!r.engines_claiming.includes(k)) { expect(td.className).toBe("lc-no"); expect(td.textContent).toBe("does not look"); }
+        else expect(td.textContent).toBe(`${x.detected}/${x.detected + x.missed}`);
+      }
+    });
+    const t = el.textContent ?? "";
+    expect(t).toContain("not measured accuracy"); expect(t).toContain("its results are not published to the hub yet");
+  });
+  it("evidence is shown as requirements with what is recorded, never as a percentage or progress bar", () => {
+    const el = evidenceRequired(LIB); const t = el.textContent ?? "";
+    expect(t).toContain("REQUIREMENTS, NOT PROGRESS");
+    expect(t).toContain("A larger number of runs does not automatically mean better detection.");
+    expect(t).toContain(`at least ${LIB.summary.rules.thresholds.min_real_pairs} real before-and-after fixes`);
+    if (LIB.map.every((r) => r.evidence.real_pairs === 0)) expect(t).toContain("Recorded: 0 for every kind.");
+    expect(el.querySelector(".progress, [role=progressbar]")).toBeNull(); expect(t).not.toMatch(/\d%/);
+  });
+  it("Brain tab: the library's make-up counts its entries by source, and real fixes against the number required", () => {
+    const el = libraryMakeup(LIB); const v = [...el.querySelectorAll(".stat-value")].map((x) => Number(x.textContent));
+    const t = LIB.summary.by_source_and_tier; const of = (p: string) => Object.entries(t).filter(([k]) => k.startsWith(p)).reduce((a, [, n]) => a + n, 0);
+    expect(v).toEqual([LIB.summary.entries, of("smartbugs"), of("defihacklabs"), of("synthetic")]);
+    expect(el.querySelectorAll(".lc-dots i").length).toBe(LIB.summary.rules.thresholds.min_real_pairs);
+    expect(el.textContent).toContain("a requirement, not a progress score");
+  });
+  it("plain lines quote a catch rate only for an engine that looks for the kind", () => {
+    const t = understandingLines(LIB).textContent ?? "";
+    for (const r of LIB.map) if (!r.engines_claiming.includes("structural") && r.supplementary.studied > 0 && r.engines_claiming.length)
+      expect(t).not.toMatch(new RegExp(`${r.class.replace("-", " ")}[^.]*structural analyzer flagged`, "i"));
   });
 });
