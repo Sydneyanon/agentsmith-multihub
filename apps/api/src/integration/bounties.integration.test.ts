@@ -30,42 +30,75 @@ describe.skipIf(skipIntegration)("bounty intelligence collection over real Postg
     expect(r.status).toBe("succeeded");
     const by = Object.fromEntries(r.checks.map((c) => [c.source, c]));
     expect(by["community-board"]).toMatchObject({ outcome: "fetched", listings: 388, added: 388 });
-    expect(by.sherlock).toMatchObject({ outcome: "fetched", listings: 41, added: 0, matched: 41 }); // every Sherlock programme was already known from the board
-    expect(by.hackenproof).toMatchObject({ outcome: "fetched", listings: 10 });
+    // Sherlock renumbered its programmes when it moved to app.sherlock.xyz (capture of 2026-12-04); the board capture (2026-11-27) links
+    // the legacy ids. No canonical key matches, so every app programme is new; same-name legacy records go to duplicate review below.
+    expect(by.sherlock).toMatchObject({ outcome: "fetched", listings: 40, added: 40, matched: 0 });
+    expect(by.hackenproof).toMatchObject({ outcome: "fetched", listings: 10, added: 0, matched: 10 }); // every HackenProof programme was already known from the board
     expect(by.immunefi?.outcome).toBe("skipped_blocked"); expect(by.cantina?.outcome).toBe("skipped_blocked");
     expect(http.calls.some((u) => /immunefi|cantina/.test(u))).toBe(false);
-    expect(await count("SELECT count(*) AS n FROM bounty_programs")).toBe(388);
+    expect(http.calls.some((u) => u.startsWith("https://audits.sherlock.xyz/"))).toBe(false);
+    expect(await count("SELECT count(*) AS n FROM bounty_programs")).toBe(388 + 40);
     expect(await count("SELECT count(*) AS n FROM bounty_source_checks WHERE run_id = $1", [r.runId])).toBe(5);
   });
 
   it("deduplicates across sources: one programme, every source kept, official data over community data", async () => {
-    const p = (await owner().query("SELECT id, verification, status, resolved FROM bounty_programs WHERE canonical_key = 'sherlock:56'")).rows[0];
+    const p = (await owner().query("SELECT id, verification, status, resolved FROM bounty_programs WHERE canonical_key = 'hackenproof:redstone-smart-contracts'")).rows[0];
     expect(p.verification).toBe("official_confirmed"); expect(p.status).toBe("active");
-    expect(p.resolved.maxReward).toMatchObject({ value: 16000000, source: "sherlock" });
+    expect(p.resolved.maxReward).toMatchObject({ value: 250000, source: "hackenproof" });
     const srcs = (await owner().query("SELECT source_key FROM bounty_observations WHERE program_id = $1 ORDER BY source_key", [p.id])).rows.map((x) => x.source_key);
-    expect(srcs).toEqual(["community-board", "sherlock"]);
+    expect(srcs).toEqual(["community-board", "hackenproof"]);
     const immunefi = (await owner().query("SELECT verification, status FROM bounty_programs WHERE canonical_key = 'immunefi:hyperlane'")).rows[0];
     expect(immunefi).toEqual({ verification: "community_reported", status: "reported_active" }); // Immunefi is never fetched, so never "confirmed"
+  });
+
+  it("Sherlock's renumbering: a legacy record and its same-name app record are paired for review, never merged automatically", async () => {
+    const pair = (await owner().query(`SELECT a.canonical_key AS a, b.canonical_key AS b, d.status, d.reason FROM bounty_duplicate_candidates d
+      JOIN bounty_programs a ON a.id = d.program_a JOIN bounty_programs b ON b.id = d.program_b
+      WHERE d.reason LIKE '%Sherlock renumbered%' AND 'sherlock:app-9' IN (a.canonical_key, b.canonical_key)`)).rows;
+    expect(pair).toHaveLength(1);
+    expect([pair[0].a, pair[0].b].sort()).toEqual(["sherlock:114", "sherlock:app-9"]); // Cap: legacy 114, app 9
+    expect(pair[0].status).toBe("open");
+    const renumbered = await count("SELECT count(*) AS n FROM bounty_duplicate_candidates WHERE reason LIKE '%Sherlock renumbered%'");
+    expect(renumbered).toBeGreaterThan(0);
+    expect(await count("SELECT count(*) AS n FROM bounty_programs WHERE merged_into IS NOT NULL")).toBe(0);
+    const app9 = (await owner().query("SELECT verification, resolved FROM bounty_programs WHERE canonical_key = 'sherlock:app-9'")).rows[0];
+    expect(app9.verification).toBe("official_confirmed");
+    expect(app9.resolved.officialUrl).toMatchObject({ value: "https://app.sherlock.xyz/bug-bounties/9", source: "sherlock" });
+    const legacy = (await owner().query("SELECT verification FROM bounty_programs WHERE canonical_key = 'sherlock:114'")).rows[0];
+    expect(legacy.verification).toBe("community_reported"); // the legacy id is no longer confirmed by Sherlock itself
   });
 
   it("is idempotent: running again over the same content adds nothing", async () => {
     const r = await runCollection(db.pool, { trigger: "test", startedBy: "test", http: fakeHttp(standardRoutes()), now: at(2), force: true, sleep: async () => undefined });
     expect(r.checks.find((c) => c.source === "community-board")).toMatchObject({ added: 0, updated: 0, unchanged: 388 });
-    expect(await count("SELECT count(*) AS n FROM bounty_programs")).toBe(388);
-    expect(await count("SELECT count(*) AS n FROM bounty_observations")).toBe(388 + 41 + 10);
+    expect(r.checks.find((c) => c.source === "sherlock")).toMatchObject({ added: 0, updated: 0, unchanged: 40 });
+    expect(await count("SELECT count(*) AS n FROM bounty_programs")).toBe(388 + 40);
+    expect(await count("SELECT count(*) AS n FROM bounty_observations")).toBe(388 + 40 + 10);
   });
 
   it("a failing source does not stop the others, backs off, and is reported as failed rather than empty", async () => {
-    const routes = { ...standardRoutes(), "https://audits.sherlock.xyz/bug-bounties": { status: 503, body: "down" } as Route };
+    const routes = { ...standardRoutes(), "https://app.sherlock.xyz/bug-bounties": { status: 503, body: "down" } as Route };
     const r = await runCollection(db.pool, { trigger: "test", startedBy: "test", http: fakeHttp(routes), now: at(4), force: true, sleep: async () => undefined });
     expect(r.status).toBe("partial");
     expect(r.checks.find((c) => c.source === "sherlock")).toMatchObject({ outcome: "failed", error: "HTTP 503" });
     expect(r.checks.find((c) => c.source === "community-board")?.outcome).toBe("fetched");
     const s = (await owner().query("SELECT consecutive_failures, next_attempt_at FROM bounty_sources WHERE source_key = 'sherlock'")).rows[0];
     expect(s.consecutive_failures).toBe(1); expect(s.next_attempt_at.getTime()).toBeGreaterThan(at(4)().getTime());
-    expect(await count("SELECT count(*) AS n FROM bounty_observations WHERE source_key = 'sherlock' AND listed")).toBe(41); // nothing delisted by a failure
+    expect(await count("SELECT count(*) AS n FROM bounty_observations WHERE source_key = 'sherlock' AND listed")).toBe(40); // nothing delisted by a failure
     const next = await runCollection(db.pool, { trigger: "test", startedBy: "test", http: fakeHttp(standardRoutes()), now: at(4.5), sleep: async () => undefined });
     expect(next.checks.find((c) => c.source === "sherlock")?.outcome).toBe("skipped_not_due");
+  });
+
+  it("a changed Sherlock page layout is a failure that keeps the last successful collection, never an empty listing", async () => {
+    const before = (await owner().query("SELECT program_id, listed, content_sha256 FROM bounty_observations WHERE source_key = 'sherlock' ORDER BY program_id")).rows;
+    const layout = { ...standardRoutes(), "https://app.sherlock.xyz/bug-bounties": { body: "<html><body><main>Bug bounties</main></body></html>" } as Route };
+    const r = await runCollection(db.pool, { trigger: "test", startedBy: "test", http: fakeHttp(layout), now: at(5), force: true, sources: ["sherlock"], sleep: async () => undefined });
+    expect(r.checks[0]).toMatchObject({ outcome: "failed", delisted: 0 });
+    expect(r.checks[0]!.error).toMatch(/programs/i);
+    const after = (await owner().query("SELECT program_id, listed, content_sha256 FROM bounty_observations WHERE source_key = 'sherlock' ORDER BY program_id")).rows;
+    expect(after).toEqual(before);
+    expect(await count("SELECT count(*) AS n FROM bounty_programs WHERE canonical_key LIKE 'sherlock:app-%' AND status = 'active'")).toBe(
+      await count("SELECT count(*) AS n FROM bounty_programs WHERE canonical_key LIKE 'sherlock:app-%'"));
   });
 
   it("an empty answer delists nothing; a complete listing without a programme marks it no longer listed and records the change", async () => {
@@ -90,11 +123,11 @@ describe.skipIf(skipIntegration)("bounty intelligence collection over real Postg
 
   it("a changed reward is recorded in history, and a conflicting community figure is kept and flagged", async () => {
     const board = JSON.parse(BOARD_JSON()) as { programs: Array<{ p: string; id: string; max: number }> };
-    board.programs.find((x) => x.p === "Sherlock" && x.id === "56")!.max = 20000000;
+    board.programs.find((x) => x.p === "HackenProof" && x.id === "redstone-smart-contracts")!.max = 300000;
     await runCollection(db.pool, { trigger: "test", startedBy: "test", http: fakeHttp({ ...standardRoutes(), "https://bug-bounty-board.vercel.app/programs.json": { body: JSON.stringify(board), contentType: "application/json" } }), now: at(10), force: true, sources: ["community-board"], sleep: async () => undefined });
-    const p = (await owner().query("SELECT verification, resolved FROM bounty_programs WHERE canonical_key = 'sherlock:56'")).rows[0];
+    const p = (await owner().query("SELECT verification, resolved FROM bounty_programs WHERE canonical_key = 'hackenproof:redstone-smart-contracts'")).rows[0];
     expect(p.verification).toBe("conflicting");
-    expect(p.resolved.maxReward).toMatchObject({ value: 16000000, source: "sherlock", conflicts: [{ value: 20000000, source: "community-board" }] });
+    expect(p.resolved.maxReward).toMatchObject({ value: 250000, source: "hackenproof", conflicts: [{ value: 300000, source: "community-board" }] });
   });
 
   describe("manual import", () => {

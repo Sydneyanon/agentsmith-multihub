@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
-import { canonicalFromUrl, nameKey } from "./canonical.js";
+import { canonicalFromUrl, isSherlockAppId, nameKey } from "./canonical.js";
 import { scoreProgramme, SCORING_VERSION } from "./rank.js";
 import { resolveProgramme, type ObservationInput, type Resolution, type SourceKind } from "./resolve.js";
 import { ATTRIBUTION_RULES, BountyError, type ExtractedOpportunity } from "./types.js";
@@ -76,7 +76,11 @@ export async function upsertObservation(q: Q, input: { sourceKey: string; item: 
     const same = await q.query<{ id: string; canonical_key: string | null }>("SELECT id, canonical_key FROM bounty_programs WHERE name_key = $1 AND id <> $2 AND merged_into IS NULL", [nk, programId]);
     for (const other of same.rows) {
       const otherPlatform = other.canonical_key?.split(":")[0] ?? null;
-      if (canonical && otherPlatform === canonical.platform) continue; // two programmes on one platform are distinct by their ids
+      // two programmes on one platform are distinct by their ids, except across Sherlock's renumbering (legacy id vs app.sherlock.xyz
+      // number): the same name there is very likely the same programme, so it goes to review (never merged automatically)
+      const renumbered = canonical?.platform === "sherlock" && otherPlatform === "sherlock" && isSherlockAppId(canonical.programmeId) !== isSherlockAppId(other.canonical_key!.slice("sherlock:".length));
+      if (canonical && otherPlatform === canonical.platform && !renumbered) continue;
+      if (renumbered) { await addDuplicateCandidate(q, programId, other.id, `same project name "${item.projectName}": Sherlock renumbered its programmes (app.sherlock.xyz), the other record has the legacy id (${other.canonical_key})`); continue; }
       await addDuplicateCandidate(q, programId, other.id, canonical && otherPlatform ? `same project name "${item.projectName}" on ${canonical.platform} and ${otherPlatform}` : `same project name "${item.projectName}"; one of them has no platform link`);
     }
   }
