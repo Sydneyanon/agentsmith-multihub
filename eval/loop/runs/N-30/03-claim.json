@@ -1,0 +1,42 @@
+{
+ "schema": "agentsmith-loop-stage/1",
+ "version": "b11-loop/1",
+ "code_sha256": "e279efada5433150e87a7e234146e4a8e214ed3189caa8ce29cafcf9a13ff70f",
+ "candidate": "N-30",
+ "stage": "03-claim",
+ "inputs": {
+  "stage:02-dev-cells": "18052f1c7062102f81ba38871e2c09ab5832d2eb127f1cca7092539834e15220"
+ },
+ "input_sha256": "352ff565d60733ad60a0287255de106d3ca8aafa9325a6bb2ef33b14719d11a9",
+ "output": {
+  "label": "DEV",
+  "maturity": "tested_on_development_data",
+  "validated": false,
+  "claims": [
+   "time-manipulation recall on the library (SmartBugs-curated, burned: development only): incumbent 0/5 (95% CP 0.000-0.522), candidate 5/5 (95% CP 0.478-1.000)",
+   "class precision of the mapping: 5/24 (95% CP 0.071-0.422) of library vulnerable files that `timestamp` marks are time-manipulation",
+   "real dev pairs, candidate: recall 0/0 (no cases), fixed false alarms 0/1 (95% CP 0.000-0.975)"
+  ],
+  "checks": [
+   {
+    "rule": "class precision >= 0.5",
+    "source": "eval/loop/README.md (Preregistration rules)",
+    "result": "not_met",
+    "detail": "5/24 (95% CP 0.071-0.422)"
+   },
+   {
+    "rule": "a fixed control of the mapped class exists to measure false alarms",
+    "source": "eval/brief/N-30/result.md limit 1",
+    "result": "not_measurable",
+    "detail": "0 time-manipulation fixed versions analysed"
+   }
+  ],
+  "limits": [
+   "development data only; never VALIDATED",
+   "the library files were seen before (the brief's own run)",
+   "mutation cells (sha256 380bc66c..., not committed): the mutation fixed false-alarm rate is not recomputed here"
+  ]
+ },
+ "output_sha256": "4481f18f45c8aca99a5baebf60a17e6183f393fca4abcba203db2f92080a0a2d",
+ "computed_at": "2026-12-05T18:03:31.952Z"
+}

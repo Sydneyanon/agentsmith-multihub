@@ -1,0 +1,53 @@
+{
+ "schema": "agentsmith-loop-sentinel-packet/1",
+ "candidate": "N-30",
+ "checks_version": "sentinel-brain-checks/1",
+ "checks": {
+  "evidence_quality": "every cell the hypothesis cites exists and is not a failed record",
+  "sample_size": "the graded result rests on at least the preregistered minimum of evaluation units",
+  "duplicates": "evaluation units with identical source code count once; the minimum must hold after collapsing them",
+  "shared_parser": "the result is judged against something outside the candidate's own analysis family (Library labels, Slither, Foundry); parser-family engines never confirm each other",
+  "contamination": "no evaluation unit was declared as seen by the candidate's author before registration; development and evaluation halves do not overlap",
+  "false_positives_and_misses": "the candidate adds no false positive on a fixed version and loses no reproduced detection",
+  "unsupported_conclusions": "the hypothesis claims no more than its status: proposed and registered hypotheses claim nothing; only a graded pass can be offered for review",
+  "beats_baseline": "the graded result beats the frozen baseline by the preregistered rule",
+  "reproducibility": "grading the same records twice gives the same bytes"
+ },
+ "frozen": [
+  {
+   "path": "eval/brief/N-30/prereg.json",
+   "sha256": "6fdfc324c1398710c679c47034fa0900695b20fc22da85baa50d16f6c47da33c"
+  },
+  {
+   "path": "eval/brief/N-30/prereg.md",
+   "sha256": "b419073fef6e85142c3449ba2ca209e12eedc8b106e44ec6332b8e1d6a8ae17a"
+  },
+  {
+   "path": "scripts/calibration/n30.ts",
+   "sha256": "d9519e2038a9aa8751a21ba0555f0706fe5b94ef2f3143b472adb2479c01843f"
+  }
+ ],
+ "raw_outputs": [
+  {
+   "path": "eval/loop/runs/N-30/02-dev-cells.json",
+   "output_sha256": "18052f1c7062102f81ba38871e2c09ab5832d2eb127f1cca7092539834e15220",
+   "inputs": {
+    "stage:01-resolve": "47937a8eaac9f6dd992d2dddf97899c09ef742de632ff47dfd68ea784cd97f0b",
+    "eval/loop/calibration/matrix-0002.json": "3261248063bf6954909c73af62403ee2d42b3ce80622f3239f87c08faf552d77",
+    "eval/brief/P1-dev-pairs/cells.json": "7abf382c97e85dab13c8c8343d6eb80553f5a775ddde8451cdd65b8d6055ecd7",
+    "eval/brief/P1-dev-pairs/entries.json": "3f27654d24f4325f6c97b7adbab688ee46cc25eced548ed3fd7bbaec84bcf2bc",
+    "matrix.inputs.cells_sha256 (library cells)": "f1375320674e02a5fe7d86c74e9d83d574c7fe3a3c371b48bffb10c2481aa87e"
+   }
+  }
+ ],
+ "sealed_gate": {
+  "allowed": false,
+  "record": "eval/loop/runs/N-30/04-sealed-gate.json",
+  "output_sha256": "bdb9e85483c3fba7709612fe946ba49ac06fb6d0bbc4db4de0d71e16b241223c"
+ },
+ "withheld": [
+  "03-claim.json (the author's claim and reasoning)",
+  "decision and notes files"
+ ],
+ "instruction": "Recompute the development cells from the raw inputs at the listed sha256 and decide independently. No agent is spawned by this increment."
+}
