@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { AGENT_STAGES, currentStep, liveInvestigationSection, pickRun, runLabel, stepRecord } from "../src/live-investigation.js";
 import type { Ctx } from "../src/ctx.js";
@@ -68,5 +70,15 @@ describe("Live investigation section (Grok b06039ef #15, #17)", () => {
   it("the run list failing shows no data, not a stale number", async () => {
     const ctx = { api: { get: () => Promise.reject(new Error("down")) }, go: () => {} } as unknown as Ctx; const { el } = mount(ctx); await flush(); await flush();
     expect(el.querySelector(".lv-state")!.textContent).toMatch(/^No data: the run list could not be loaded/);
+  });
+  it("motion is CSS only and reduced motion turns it off (Grok #17 (i), #22)", () => {
+    const src = readFileSync(join(import.meta.dirname, "../src/live-investigation.ts"), "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
+    expect(src).not.toMatch(/setInterval|requestAnimationFrame/); // the only timer is the poll scheduler
+    expect(src.match(/setTimeout\(/g) ?? []).toHaveLength(1);
+    const css = readFileSync(join(import.meta.dirname, "../public/styles.css"), "utf8");
+    const run = /\.iv \.ag\.run \{[^}]*animation:\s*([\w-]+)/.exec(css); expect(run).not.toBeNull();
+    expect(css).toContain(`@keyframes ${run![1]} {`);
+    const reduced = [...css.matchAll(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\}\s*\}/g)].map((m) => m[1]!);
+    expect(reduced.some((r) => r.includes(".iv .ag.run") && /animation:\s*none\s*!important/.test(r))).toBe(true);
   });
 });
