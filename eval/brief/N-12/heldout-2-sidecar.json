@@ -34,7 +34,8 @@
   "manifest_sha256": "15351efef3eab92dc013ae42dffb18c73c80d872a8a476529ccf812c86d3d633",
   "stderr_note": "git printed 'ambiguous argument :' twice: show() was called with an empty commit and path for two candidates; the error is caught and those candidates count as not verified.",
   "verified_reconciliation": "The search reported 17 passed and verified (reentrancy 10, signature-replay 7); the builder verified 17. They match.",
-  "defect": "show() is called with an empty commit and path for two candidates (fails safe: counted as not verified). To be fixed after the build, with a test; the builder is not re-run."
+  "defect": "show() is called with an empty commit and path for two candidates (fails safe: counted as not verified). To be fixed after the build, with a test; the builder is not re-run.",
+  "gitshow_fix_effect": "66ec99e (fix 1): of 60 candidates, 18 carry 7-64 hex shas for both commits and a path; 42 have empty commits and no path and were already unverified under the old code (40 had no clone; 2 reached git show and failed). No candidate carried a non-hex ref, so the guard changes no verified result."
  },
  "q017_candidates": {
   "path": "outside the repository (scratch q017/candidates.json)",

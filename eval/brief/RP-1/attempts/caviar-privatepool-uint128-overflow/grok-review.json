@@ -1,0 +1,8 @@
+{
+ "schema": "agentsmith-rp1-grok-review/1",
+ "case": "caviar-privatepool-uint128-overflow",
+ "sentinel_outcome": "PROVEN (machine)",
+ "grok_review": "reviewed-yes",
+ "source": "council fe077795 #4, Grok, 2026-12-05T10:57:47Z",
+ "note": "Theory-grade, not a real-world exploit: the truncating uint128 cast is the target own and the wrap assertion is what counts (the balance check is a success proxy and is not relied on). The trigger needs a single payment of at least 2^128 wei into a pool whose owner set virtual NFT reserves to 1e18+1."
+}
