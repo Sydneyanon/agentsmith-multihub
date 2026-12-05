@@ -141,3 +141,8 @@ All results below are graded on dev; none is "improved". Evidence is in `eval/br
 ## 2026-12-05T06:16Z TSK decision 15 recorded; N-12 rule /2 drafted (before any candidate search)
 - TSK: "Yes to all four": sealed reentrancy and signature pairs from projects outside the dev pool; Slither counts in G5; G4 40% kept; G3 v2 accepted. TSK-DECISIONS #15; gates cite it.
 - eval/brief/N-12/split-rule-2.md: rule agentsmith-n12-heldout/2, DRAFT until Grok passes it. No candidate exists yet; this commit is the proof of order.
+
+## 2026-12-05T06:24Z Readiness bar on the brain page (gates passed by Grok #20)
+- apps/api/src/brain/readiness.ts (pure reading), scripts/readiness.ts (writes readiness.generated.ts; --check), GET /v1/brain/readiness, apps/web/src/readiness.ts (bar under the brain picture).
+- Reading today: 3/8 pass (G1, G2, G3); G4-G8 in progress. G5 already fails the 5% cap for Slither, Weirdness, Foundry; reads FAIL once precision is measured.
+- Phone check: eval/loop/readiness-phone.png, no horizontal overflow at Pixel 7 or 1920x1080.

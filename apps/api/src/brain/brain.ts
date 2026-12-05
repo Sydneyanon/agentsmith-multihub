@@ -1,3 +1,4 @@
+import { readinessView } from "./readiness.js";
 import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import { brainHypotheses } from "./hypothesize.js";
@@ -441,6 +442,8 @@ export function registerBrainRoutes(app: FastifyInstance, pool: Pool | undefined
   // the self-improvement loop, derived from the committed loop ledger (read-only; nothing promotes)
   app.get("/v1/loop", async (_request, reply) => { reply.header("cache-control", "no-store"); return loopView(LEDGER); });
   app.get("/v1/brain/library", async (_request, reply) => { reply.header("cache-control", "no-store"); return libraryView(); });
+  // readiness to go live: eight gates read from committed files (eval/loop/READINESS-GATES.md); never set by hand
+  app.get("/v1/brain/readiness", async (_request, reply) => { reply.header("cache-control", "no-store"); return readinessView(); });
   app.get("/v1/brain", async (_request, reply) => {
     reply.header("cache-control", "no-store");
     if (!pool) return reply.code(503).send({ error: "database_not_configured" });

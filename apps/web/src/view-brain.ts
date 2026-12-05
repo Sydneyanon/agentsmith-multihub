@@ -9,6 +9,7 @@ import { type Word, word } from "./vocab.js";
 import { headline, INTEGRATION, MACHINE_STATE, valueText } from "./view-engines.js";
 import { isAutopilot, ruleText, type Autopilot } from "./view-autopilot.js";
 import { brainHero, type BrainHero } from "./brain-hero.js";
+import { isReadiness, readinessBar, type Readiness } from "./readiness.js";
 import { libraryLoadError, libraryMakeup, libraryPanel, loadLibrary, understandingLines, type Library, type LibraryLoad } from "./view-library.js";
 
 /**
@@ -516,13 +517,14 @@ export function stageRow(st: BrainStage, selected: boolean): HTMLElement {
     h("small", { class: "bn-row-q" }, st.quality.measured ? `Quality measured on ${st.quality.sample}.` : "Quality not measured yet.", st.last_at ? ` Last record ${relativeTime(st.last_at)}.` : " No record yet."));
 }
 
-export function brainBody(b: Brain, selected: StageKey | null, extra: { engines: EngineEvaluation | null; autopilot: Autopilot | null; forge?: Forge | null; library?: Library | null; libraryLoad?: LibraryLoad } = { engines: null, autopilot: null }, hero?: BrainHero): HTMLElement {
+export function brainBody(b: Brain, selected: StageKey | null, extra: { engines: EngineEvaluation | null; autopilot: Autopilot | null; forge?: Forge | null; library?: Library | null; libraryLoad?: LibraryLoad; readiness?: Readiness | null } = { engines: null, autopilot: null }, hero?: BrainHero): HTMLElement {
   const sel = b.stages.find((x) => x.key === selected) ?? null; const forge = extra.forge ?? null;
   const load: LibraryLoad = extra.libraryLoad ?? (extra.library ? { ok: true, library: extra.library } : { ok: false, title: "Not loaded", detail: "No library record was requested for this page." });
   const library = load.ok ? load.library : null;
   const pic = hero ?? brainHero(); pic.update(b, forge, selected);
   return h("div", { class: "bn" },
     pic.el,
+    readinessBar(extra.readiness ?? null),
     sel ? stageDetail(sel) : null,
     brainSection("now", "What it's doing now", [lineList(nowSentences(b, extra.autopilot))],
       h("div", { class: "bn-rows" }, ...b.stages.map((st) => stageRow(st, st.key === selected))),
@@ -592,10 +594,10 @@ export function renderBrain(ctx: Ctx, stage?: string, sub?: string): HTMLElement
   const quiet = <T,>(p: Promise<T>): Promise<T | null> => p.then((v) => v, () => null);
   let hero: BrainHero | null = null; // one picture per visit: a refresh updates it in place, so a running replay is not cut off
   const live = livePanel(async () => {
-    const [b, engines, autopilot, forge, library] = await Promise.all([ctx.api.get<unknown>("/v1/brain"), quiet(ctx.api.get<EngineEvaluation>("/v1/engine/evaluation")), quiet(ctx.api.get<unknown>("/v1/autopilot")), quiet(ctx.api.get<unknown>("/v1/brain/forge")), loadLibrary(() => ctx.api.get<unknown>("/v1/brain/library"))]);
+    const [b, engines, autopilot, forge, library, readiness] = await Promise.all([ctx.api.get<unknown>("/v1/brain"), quiet(ctx.api.get<EngineEvaluation>("/v1/engine/evaluation")), quiet(ctx.api.get<unknown>("/v1/autopilot")), quiet(ctx.api.get<unknown>("/v1/brain/forge")), loadLibrary(() => ctx.api.get<unknown>("/v1/brain/library")), quiet(ctx.api.get<unknown>("/v1/brain/readiness"))]);
     if (!isBrain(b)) throw new Error("the server returned no brain record");
-    return { b, engines: engines && Array.isArray(engines.components) ? engines : null, autopilot: isAutopilot(autopilot) ? autopilot : null, forge: isForge(forge) ? forge : null, libraryLoad: library };
-  }, (d) => brainBody(d.b, selected, { engines: d.engines, autopilot: d.autopilot, forge: d.forge, libraryLoad: d.libraryLoad }, hero ??= brainHero()), { generatedAt: (d) => d.b.generated_at, intervalMs: 30_000 });
+    return { b, engines: engines && Array.isArray(engines.components) ? engines : null, autopilot: isAutopilot(autopilot) ? autopilot : null, forge: isForge(forge) ? forge : null, libraryLoad: library, readiness: isReadiness(readiness) ? readiness : null };
+  }, (d) => brainBody(d.b, selected, { engines: d.engines, autopilot: d.autopilot, forge: d.forge, libraryLoad: d.libraryLoad, readiness: d.readiness }, hero ??= brainHero()), { generatedAt: (d) => d.b.generated_at, intervalMs: 30_000 });
   return h("div", { class: "view" }, h("div", { class: "view-head" }, h("h1", {}, "AgentSmith Brain"),
     h("p", { class: "muted small" }, "What it is doing, what it has found and how it is getting better. Every number is a count of stored records: no score, no simulation.")), live);
 }

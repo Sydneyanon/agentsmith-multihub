@@ -355,3 +355,13 @@ describe("Brain", () => {
     expect(isBrain(DAY)).toBe(true); expect(isBrain({})).toBe(false); expect(isBrain({ ...DAY, stages: [] })).toBe(false); expect(isBrain(null)).toBe(false);
   });
 });
+
+describe("Brain: readiness to go live", () => {
+  it("the readiness bar sits right under the brain picture, and says when the release has no record", () => {
+    const r = { schema: "agentsmith-readiness/1", passed: 3, total: 8, rule: "Gates passed out of all gates.", defs: { path: "eval/loop/readiness-gates.json", commit: "abc1234" }, gates: [] };
+    const body = brainBody(FIX, null, { engines: null, autopilot: AP, forge: FORGE, readiness: r });
+    expect(body.children[1]!.classList.contains("rd")).toBe(true);
+    expect(body.children[1]!.textContent).toContain("3 of 8 gates passed");
+    expect(brainBody(FIX, null, { engines: null, autopilot: AP, forge: FORGE }).children[1]!.textContent).toContain("Not available");
+  });
+});
