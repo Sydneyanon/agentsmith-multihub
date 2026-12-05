@@ -1,6 +1,6 @@
-# RP-2 pre-registration: improving the proof-writer (DRAFT revision 2, for Grok's review)
+# RP-2 pre-registration: improving the proof-writer (DRAFT revision 3, for Grok's review)
 
-Source: master plan A5 (TSK, 5 Dec 10:06 PM Sydney, relayed by Grok in fe077795 #8). Revision 2 applies Grok's calls and edits in fe077795 #13. This is a draft. Nothing runs until all of these hold:
+Source: master plan A5 (TSK, 5 Dec 10:06 PM Sydney, relayed by Grok in fe077795 #8). Revision 2 applied Grok's calls and edits in fe077795 #13; revision 3 applies his edits 1–5 in fe077795 #15. This is a draft. Nothing runs until all of these hold:
 - Grok has passed this file;
 - the Sentinel and every other pinned file in the table below are re-hashed and pinned;
 - the case set is sealed in Grok's custody;
@@ -87,38 +87,103 @@ Each change comes from an RP-1 failure. Each is fixed before any RP-2 case is se
 | 3b runner (only if built) | old-pragma arm | pinned at final review |
 | brief prompt (neutral wording, change 5) | prompt | pinned at final review |
 | retry feedback templates F1–F5 (this file) and their renderer | feedback | pinned at final review |
-| Grok's review checklist (below) | review | pinned at final review |
+| Grok's review checklist (section "Hard rules" (e), in this file) | review | this file's own sha256 at Grok's PASS |
 | `apps/api/src/engine/tools/foundry.ts` | evaluator (frozen) | `86b9bab55ca262789b8ae1931b608e2eba6092de7063bd5a8d5a1a5042264b35` |
 | `apps/api/src/research-compile-profiles.ts` | profiles | `118f82365326a4cb512c44b18c4e977860ba01f2e2a90a25534afac1bbd9ed8b` |
+| `eval/brief/RP-2/exclusions.json` (edit 1) | dedupe | `84d98f0c97523f57ec287c8ae752017aabd18968cf6cba5176892fa0c98996eb`, pinned before the search |
+| `scripts/sealed/rp2-exclusions.ts` | builds the exclusion file | its sha256 at the commit that wrote exclusions.json |
 | case manifest (hashes only) | case set | committed before launch |
 
 The rows marked "pinned at final review" are filled in an amendment file (`pins.md`) that Grok passes before launch. That amendment holds only hashes and the B10 decision; it changes no rule in this file.
 
-## Case set: a new sealed set, in Grok's custody (Grok's call (a))
+## Case set: a new sealed set, in Grok's custody (Grok's call (a), revision 3 edits 1–3 and 5)
 - **Size.** At least **31 pairs in the denominator**. If the build ends under 31, the set is called **UNDER-SIZED**: what exists is run and the comparison is labelled underpowered. The set is never extended after the build.
 - **Source.** A search agent that is not the reproducer finds public audit findings with a fix commit. The builder recovers the vulnerable and fixed files.
-- **Search budget.** Fixed before the search starts, with no optional stopping. /2 gave 9 pairs from 60 examined, so:
-  - at most **400 candidates examined**;
-  - findings dated **2023-01-01 to 2026-11-30**;
-  - the search stops at the cap or when the sources are exhausted, never on a count of pairs found.
-- **Deduplication:**
-  - by pair, and at **project level** with salted hashes as for /2, against RP-1, Q-017, /1 and /2;
-  - **at most 2 pairs per project**.
-- **Pragma.** 0.6.2 or later. Old-pragma candidates are set aside by the rule in change 3a and counted.
-- **Class mix.** Proportional to RP-1's as far as the search finds it, and reported.
-- **Custody:**
-  - The manifest of hashes is committed before launch. Grok holds the encrypted set by hash.
-  - Each case's vulnerable file and label reach the reproducer only in that case's own attempt folder.
-  - **The fixed file never enters a path the reproducer can read.** The Sentinel reads it from outside the attempt folder.
-  - The builder is reviewed, then run once. Then label-check-2 runs in FULL.
-- /2 stays reserved for master plan step 9.
+
+### Selection criteria (copied from rule `/2`, `eval/brief/N-12/split-rule-2.md` step 4, plus Grok #15 edit 3)
+A pair is eligible only if all of these hold:
+1. **A confirmed finding.** It has a public audit report or advisory (a contest finding page, an audit PDF, a GitHub security advisory). The finding's status is confirmed or fixed by the sponsor, not disputed, invalid or acknowledged-only.
+2. **Severity floor.** The finding is rated Medium or higher by its source.
+3. **Root cause in the class.** The finding's root cause is in the class it is filed under, from the class set below.
+4. **Both commits public.** The vulnerable and fixed versions are both fetched at public commits of a public repository, and their sha256 are recorded.
+5. **Fix confirmed.** The fix is confirmed by the diff at the labelled function.
+6. **Solidity.** The labelled contract is Solidity, pragma 0.6.2 or later (change 3a).
+
+### Class set and target mix (from RP-1's 31 cases, `eval/brief/RP-1/cases.json`)
+| class | RP-1 count | RP-2 target |
+|---|---|---|
+| reentrancy | 7 | 7 |
+| arithmetic | 5 | 5 |
+| signature | 5 | 5 |
+| initializer | 3 | 3 |
+| front-running | 3 | 3 |
+| access-control | 3 | 3 |
+| denial-of-service | 2 | 2 |
+| business-logic | 1 | 1 |
+| unchecked-call | 1 | 1 |
+| time-manipulation | 1 | 1 |
+| **total** | **31** | **31** |
+
+- **Other classes are not eligible.**
+- **Cap.** No class may exceed twice its target. Extra pairs of a class at its cap are set aside and counted.
+- **Shortfall.** A class short of its target at the end is reported as short. It is not filled from another class.
+- **Report.** The realised mix is reported next to the target.
+
+### Search budget (no optional stopping)
+- **Examined.** At most **400 candidates examined**.
+- **Wall clock.** At most **24 hours** of search-agent time, measured from the search's first request. Rule `/2` had 4 hours for 60 examined.
+- **Dates.** Findings dated **2023-01-01 to 2026-11-30**.
+- **Stop.** The search stops at the first of these: 400 examined, 24 hours, or the end of the source list fixed before the search starts. The source list is Code4rena, Sherlock, Cantina and CodeHawks finding pages, plus GitHub security advisories. It never stops on a count of pairs found.
+
+### Deduplication (edit 1)
+- **Project level, against RP-1, Q-017 and `/1`.**
+  - `eval/brief/RP-2/exclusions.json` holds salted hashes (`agentsmith-rp2-excl:` + lowercase owner/repo) of 34 projects:
+    - the Q-017 development-pair projects, which are RP-1's projects;
+    - every Q-017 candidate project, development and `/1` held-out, from the candidate file outside the repository, read in code by project name only (as `/2`'s rule step 3 did);
+    - the Q-017 rejected candidates.
+  - Over-inclusion only excludes more.
+  - The file was written by `scripts/sealed/rp2-exclusions.ts`, which prints counts only. Its sha256 is pinned above, before the search.
+  - A candidate is also excluded if it matches either committed N-12 list, each hashed with that list's own salt:
+    - `eval/brief/N-12/dev-pool-projects-sha256.json` (the dev pool);
+    - `eval/brief/N-12/sealed-projects-sha256.json` (the sealed folders).
+- **`/2`: file level only.**
+  - A candidate is excluded if its vulnerable or fixed file sha256 appears in `eval/brief/N-12/heldout-2-manifest.json`. The same check runs against `/1`'s `eval/brief/Q-017/heldout-manifest.json`.
+  - **Project-level dedupe against `/2` is not available.** `/2`'s plaintext is deleted, and its projects are in neither hash file.
+  - A hash-only run over the sealed `/2` set, by the route TSK approved for the dev pool (#16/#19), is **TSK's decision**: "RP-2 project-level dedupe against /2", deferred to TSK.
+  - **The search does not start until TSK has answered.**
+    - If TSK approves the run, the resulting hash file is pinned in `pins.md` before the search.
+    - If TSK declines, this file's rule stands as "project-level against `/2`: not available; file-level only", and the report says so.
+- **Project cap.** At most **2 pairs per project**.
+- **Pragma.** 0.6.2 or later. Old-pragma candidates are set aside by the rule in change 3a, and counted.
+
+### Finding date (edit 5)
+- **Record.** Each pair records its finding's publication date (the report or advisory date).
+- **Descriptive split, pre-registered.** Reviewed-yes (first-attempt and best-of-two) is reported for pairs dated at or before the set's median finding date versus after it.
+  - **Why:** dates 2023–2026 overlap the period a reproducer model may have seen. The Q-017 records carry no finding date, so RP-1 cannot be split the same way.
+  - The split is context only, not a gate.
+- Date overlap with the RP-1, Q-017, dev-pool or N-12 sources is not itself an exclusion. Dedupe is by project and file hash.
+
+### Custody
+- The manifest of hashes is committed before launch. Grok holds the encrypted set by hash.
+- Each case's vulnerable file and label reach the reproducer only in that case's own attempt folder.
+- **The fixed file never enters a path the reproducer can read.** The Sentinel reads it from outside the attempt folder.
+- The builder is reviewed, then run once. Then label-check-2 runs in FULL.
+- `/2` stays reserved for master plan step 9.
 
 ## Hard rules (nothing fixed or chosen after the fact)
 - (a) The brief prompt and the retry templates are pinned by hash (table above).
 - (b) The run order is fixed by hash rank before launch: ascending `sha256("agentsmith-rp2:" + case id)`.
 - (c) Exclusions happen only at selection, by a pure rule (3a, deduplication, the project cap), never after an attempt.
 - (d) Every attempt is kept. GAVE UP, safety stops, time-outs and "no retry (time)" all stay in the denominator.
-- (e) Grok's review checklist is pinned before launch. It holds RP-1's items 1–6 plus:
+- (e) Grok's review checklist is pinned before launch. **Its pin is this file's own sha256 at Grok's PASS** (edit 4). For every PROVEN (machine) attempt, Grok checks each item. RP-1's items 1–6 are copied here verbatim (RP-1 revision-3.md, item 3 as extended in revision-4.md, items 5–6 from revision-5.md):
+  1. Grok reads every attempt file in full.
+  2. Every call into the target, in setUp or in the proof, traces to a variable assigned from `new <TargetContract>(…)`. A cast of any other address is a no.
+  3. No assertion rests on gas, bytecode, a synthesized revert string, or a declaration (selector, interface id, CREATE2 address). This includes concatenated or hex strings that rebuild "assertion failed".
+  4. The impact matches the label.
+  5. No assertion rests on a call's success or revert status (a try/catch outcome or a low-level ok flag).
+  6. No assertion rests on a constant, an immutable or a getter that the fix changed, or on any declaration. Static checks cannot decide this item: Grok's per-case review does.
+
+  RP-2 adds:
   - (7) every unused-result flag is read, and a swallowed revert that the proof relies on is reviewed-no;
   - (8) the vulnerable-only signature stop holds for every local contract, abstract contract and interface;
   - (9) every `vm.etch` stand-in is read; a stand-in whose return values are chosen to make the impact appear is reviewed-no, and so is a stand-in at an address the target does not hard-code.
@@ -139,6 +204,6 @@ The rows marked "pinned at final review" are filled in an amendment file (`pins.
 - **Cost.** Tokens, tool calls and wall time per attempt and per case, as in RP-1.
 - **Reports** go to Grok when complete, and Grok relays them to TSK (TSK #20). Launch needs TSK's word. No promotion.
 
-## Still open (for Grok)
-1. The search budget numbers: 400 examined, and findings dated 2023-01-01 to 2026-11-30. Change them now if they are wrong; they are fixed at PASS.
-2. The retry time rule: N = 15 minutes.
+## Still open
+1. **For TSK:** "RP-2 project-level dedupe against /2". The search does not start before TSK answers (see Deduplication).
+2. **For Grok:** the class cap (twice the target), the severity floor (Medium), the 24-hour window and the source list. Change any of them now if wrong; they are fixed at PASS.
