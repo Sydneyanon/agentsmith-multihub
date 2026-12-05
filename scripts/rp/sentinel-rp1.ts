@@ -43,6 +43,10 @@ const BANNED: Array<[RegExp, string]> = [
   [/\{[^{}]*\bgas\s*:/, "the {gas: …} call option"], [/\.\s*gas\s*\(/, ".gas(…)"],
   // R4 (Grok b06039ef #19): assertions on declarations, which any fix flips without an exploit
   [/\bnew\s+\w+\s*\{[^{}]*\bsalt\s*:/, "new … {salt: …} (a CREATE2 address)"], [/\bcomputeCreate2Address\b/, "computeCreate2Address"], [/\binterfaceId\b/, "interfaceId"],
+  // R7 (Grok b06039ef #22): no assertion on a call's success or revert status; expected reverts use expectRevert
+  [/\btry\b/, "try"], [/\bcatch\b/, "catch"],
+  [/\(\s*bool\s+\w+\s*,[^)]*\)\s*=\s*[^;]*\.\s*(?:call|send|delegatecall|staticcall)\b/, "a low-level call's success flag taken into a variable"],
+  [/\bbool\s+\w+\s*=\s*[^;]*\.\s*(?:send|call)\s*[({]/, "a send/call result taken into a variable"],
 ];
 /** R5: a stub's require/revert message may only be a plain string literal: no escapes, no concatenation, no "assert" or "fail" */
 export const plainMessage = (arg: string) => { const m = /^\s*(?:"([^"\\]*)"|'([^'\\]*)')\s*$/.exec(arg); return !!m && !/assert|fail/i.test(m[1] ?? m[2] ?? ""); };

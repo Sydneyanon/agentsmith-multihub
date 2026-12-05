@@ -117,6 +117,19 @@ describe("RP-1 Sentinel revision 4 (Grok b06039ef #19 R4-R6)", () => {
   it("R6: the GOOD proof still passes", () => { expect(one(GOOD).failure).toBeNull(); });
 });
 
+describe("RP-1 Sentinel revision 5 (Grok b06039ef #22 R7-R8)", () => {
+  it("R7: try/catch and a low-level success flag are refused (Grok's three probes)", () => {
+    for (const b of [
+      "bool ok; try v.withdraw() { ok = true; } catch { ok = false; } assertTrue(ok);", "try v.withdraw() { } catch { assertEq(uint256(1), uint256(2)); }",
+      "(bool ok, ) = address(v).call(\"\"); assertTrue(ok);", "(bool ok, bytes memory d) = address(v).call{value: 1}(\"\"); assertTrue(ok);", "bool ok = payable(address(v)).send(1); assertTrue(ok);",
+    ]) expect(failed(one(`${b} ${GOOD}`)), b).toContain("cheatcodes");
+    const stub = run([{ path: "test/T.t.sol", text: testFile(GOOD) }, { path: "src/Stub.sol", text: "pragma solidity ^0.8.20;\ncontract Stub { function f(address v) external { (bool ok, ) = v.call{value: 1}(\"\"); ok; } }\n" }]);
+    expect(stub.failure).toBe("forbidden cheatcode or form");
+    expect(one(`payable(address(1)).call{value: 1}(""); ${GOOD}`).failure).toBeNull(); // a value send whose result is not used stays allowed
+  });
+  it("R8: the GOOD proof still passes", () => { expect(one(GOOD).failure).toBeNull(); });
+});
+
 describe("RP-1 Sentinel outcome (H3, H7)", () => {
   const ok = (names: string[], fails: Record<string, string> = {}): Run => ({ built: true, code: null, setUpFailed: false, results: names.map((n) => ({ name: n, passed: !(n in fails), reason: fails[n] ?? null })) });
   const L = ["test_drain", "test_sanity"];

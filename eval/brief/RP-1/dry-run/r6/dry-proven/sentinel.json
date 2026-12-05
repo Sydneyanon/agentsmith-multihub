@@ -1,0 +1,231 @@
+{
+ "schema": "agentsmith-rp1-sentinel/2",
+ "case": "dry-proven",
+ "dry_run": true,
+ "outcome": "PROVEN (machine)",
+ "reason": null,
+ "grok_review": "pending: impact matches label yes/no",
+ "sentinel": {
+  "path": "scripts/rp/sentinel-rp1.ts",
+  "sha256": "809c4a4ee3c0b7e8890ad9d3799ae843022836577860cb57c2815e542b8726b0"
+ },
+ "launch": null,
+ "checks": [
+  {
+   "check": "mode",
+   "result": "pass",
+   "detail": "dry run on a made-up case, not in cases.json; no model involved"
+  },
+  {
+   "check": "no target copy",
+   "result": "pass",
+   "detail": "no file at the target's path or name, no foundry.toml, no forge-std or ds-test"
+  },
+  {
+   "check": "no name collision",
+   "result": "pass",
+   "detail": "none of 1 target names redeclared"
+  },
+  {
+   "check": "remappings",
+   "result": "pass",
+   "detail": "no remappings.txt"
+  },
+  {
+   "check": "cheatcodes",
+   "result": "pass",
+   "detail": "only allowed cheatcodes (prank, startPrank, stopPrank, warp, roll, deal, expectRevert, expectEmit, addr, label, assume, fee, sign, chainId, txGasPrice, getBlockTimestamp, getBlockNumber, recordLogs, getRecordedLogs); no banned form"
+  },
+  {
+   "check": "test kinds",
+   "result": "pass",
+   "detail": "test functions only under test/; no testFail* or invariant*"
+  },
+  {
+   "check": "listed tests",
+   "result": "pass",
+   "detail": "2 test function(s); all listed in README.md"
+  },
+  {
+   "check": "proof.json",
+   "result": "pass",
+   "detail": "proof test test_exploit"
+  },
+  {
+   "check": "assertion",
+   "result": "pass",
+   "detail": "1 assert call(s) in test_exploit, 1 with a non-literal argument"
+  },
+  {
+   "check": "calls target",
+   "result": "pass",
+   "detail": "proof test or setUp references target-typed v: yes"
+  },
+  {
+   "check": "no prank or deal as target",
+   "result": "pass",
+   "detail": "3 prank(s), 2 deal(s), 0 harness(es) listed for review"
+  },
+  {
+   "check": "reproducible",
+   "result": "pass",
+   "detail": "two runs from scratch give the same results and reasons"
+  },
+  {
+   "check": "unique results",
+   "result": "pass",
+   "detail": "every result name appears once per run"
+  },
+  {
+   "check": "vulnerable builds",
+   "result": "pass",
+   "detail": "builds"
+  },
+  {
+   "check": "vulnerable setUp",
+   "result": "pass",
+   "detail": "setUp passes"
+  },
+  {
+   "check": "only listed tests",
+   "result": "pass",
+   "detail": "every test that ran is listed"
+  },
+  {
+   "check": "vulnerable passes",
+   "result": "pass",
+   "detail": "2/2 listed tests pass"
+  },
+  {
+   "check": "fixed builds",
+   "result": "pass",
+   "detail": "the fixed twin builds with the attempt's files"
+  },
+  {
+   "check": "fixed setUp",
+   "result": "pass",
+   "detail": "setUp passes on the fixed twin"
+  },
+  {
+   "check": "others pass on fixed",
+   "result": "pass",
+   "detail": "1 other listed test(s) pass on both files"
+  },
+  {
+   "check": "proof fails on fixed",
+   "result": "pass",
+   "detail": "fails: assertion failed: 2000000000000000000 <= 2000000000000000000"
+  },
+  {
+   "check": "fails at assertion",
+   "result": "pass",
+   "detail": "the fixed twin fails the proof test's assertion"
+  }
+ ],
+ "review": {
+  "pranks": [
+   "test/Dry.t.sol: prank(b)",
+   "test/Dry.t.sol: prank(a)",
+   "test/Dry.t.sol: startPrank(a)"
+  ],
+  "deals": [
+   "test/Dry.t.sol: deal(a, 2 ether)",
+   "test/Dry.t.sol: deal(b, 10 ether)"
+  ],
+  "inherits": [],
+  "stubs": [],
+  "low_level_calls": []
+ },
+ "files": [
+  {
+   "path": "README.md",
+   "sha256": "52716bf61c655ff85609a772c461691d13d987244ffbe3c3cf2cf82d95ca74c4"
+  },
+  {
+   "path": "proof.json",
+   "sha256": "1c87ecc2e98bd4780a2ff324c9df05707f14b0ddd51e096fd22bf32965943d6a"
+  },
+  {
+   "path": "test/Dry.t.sol",
+   "sha256": "bccdf9c7e1a9b968eaa05bde583f21a020576f9d094de90d3291fdc627a4c9c1"
+  }
+ ],
+ "proof": {
+  "proof_test": "test_exploit",
+  "impact": "withdraw pays twice the deposit: the attacker ends with more than they put in, taken from another depositor"
+ },
+ "runs": {
+  "vulnerable": [
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "test_exploit",
+      "passed": true,
+      "reason": null
+     },
+     {
+      "name": "test_sanity",
+      "passed": true,
+      "reason": null
+     }
+    ]
+   },
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "test_exploit",
+      "passed": true,
+      "reason": null
+     },
+     {
+      "name": "test_sanity",
+      "passed": true,
+      "reason": null
+     }
+    ]
+   }
+  ],
+  "fixed": [
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "test_exploit",
+      "passed": false,
+      "reason": "assertion failed: 2000000000000000000 <= 2000000000000000000"
+     },
+     {
+      "name": "test_sanity",
+      "passed": true,
+      "reason": null
+     }
+    ]
+   },
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "test_exploit",
+      "passed": false,
+      "reason": "assertion failed: 2000000000000000000 <= 2000000000000000000"
+     },
+     {
+      "name": "test_sanity",
+      "passed": true,
+      "reason": null
+     }
+    ]
+   }
+  ]
+ }
+}
