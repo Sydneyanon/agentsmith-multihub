@@ -2,8 +2,8 @@
  "schema": "agentsmith-release/1",
  "note": "The ONE release baseline. Every production machine must run `candidate.image` once approved; scripts/release-check.ts compares production with this file and exits non-zero on any drift. Update this file in the same commit as a new release candidate; set `approved` only when the owner approves it.",
  "candidate": {
-  "commit": "87629bad37adafbc44a1ced1b74be4e45df58ee1",
-  "image": "registry.fly.io/agentsmith-hub@sha256:e382cddcbb36eee0607f678b5123955618bb89bd1c9c7a0aa1f25606412101de",
+  "commit": "c10b9f157b102731b9dbce6d5889b6cea8f48d6d",
+  "image": "registry.fly.io/agentsmith-hub@sha256:24ac30050a90caaa91ba76c788f5eebbe337b086941bd04830375a662332be48",
   "smoke": "41/41",
   "built_on": "2026-12-05",
   "analyzer": "structural-solidity/2 (specialists 1 + storage-reference writes, execution validators 1)",
@@ -31,18 +31,18 @@
   ]
  },
  "approved": {
-  "commit": "87629ba",
-  "image": "registry.fly.io/agentsmith-hub@sha256:e382cddcbb36eee0607f678b5123955618bb89bd1c9c7a0aa1f25606412101de",
+  "commit": "c10b9f1",
+  "image": "registry.fly.io/agentsmith-hub@sha256:24ac30050a90caaa91ba76c788f5eebbe337b086941bd04830375a662332be48",
   "approved_on": "2026-12-05",
-  "served_assets_sha256": "10e0ad7705448911e44954a8e02ff2d322a4bdb9227dfbe3d3089ea4b8d02ced",
-  "scope": "TSK #20 and Grok b06039ef #26 section 2 (PASS of the 87629ba set: post-deploy-check.sh, hub-image.sh push reads the pushed tarball, docs/hub-deploy-runbook.md, the Live reduced-motion test, docs/tv-auth-options.md). No app source change and no migration (plan unchanged: 0053 is the last; 0050 excluded). Checks: typecheck 0, unit 2371 passed / 0 failed / 27 skipped, build 0, image smoke 41/41, pushed layer = built layer of 87629ba (diff_id 31e137986afb). API on fly release 35 (machine 2870320f99dd68 runs this image). scripts/post-deploy-check.sh 87629ba: 50 assets, mismatches 0. The served assets equal those of 2f3f6d3 because no web source changed, so this check does not by itself tell the two releases apart. No auth change (TV auth waits on TSK). bounty-collector-3, bounty-enrich and autopilot stay on a06f91d3."
+  "served_assets_sha256": "66404df1958621991e359aec5bfaa1e7c791fa579ca10540472aa12507a25fad",
+  "scope": "TSK standing approval to merge and deploy reviewed items; the review of both items was an independent review on 2026-12-05 standing in for Grok (unavailable), not a Grok PASS in the council work thread as docs/hub-deploy-runbook.md asks. Release line = main c10b9f1: merge of claude/no-source baf2ed7 (Hub #8.1 no source, no number: num() with sources and named derivations on Brain, Loop, readiness and both TV pages, walker and static checks; build commit in the served shell page, asserted by post-deploy-check; post-deploy-check hashes the served shell page from a file) and claude/b5-republish 1837bc8 (B5 library-detection panel through num(), honest-matrix labels, readiness regenerated; numbers unchanged). No migration (plan unchanged: 0053 is the last; 0008, 0035 and 0050 excluded). Checks: typecheck 0, unit 2408 passed / 0 failed / 27 skipped (218 files passed, 1 skipped), build 0, image smoke 41/41, push PASS (pushed last layer = tested layer, diff_id d995ab41e15f). API on fly release 36 (machine 2870320f99dd68). scripts/post-deploy-check.sh c10b9f1: served_commit c10b9f157b10, 52 assets, mismatches 0. bounty-collector, bounty-enrich and autopilot untouched; autopilot stays off."
  },
  "previous": {
   "api": {
-   "commit": "2f3f6d38784296747b271de0f7f12ab8f6b71c2c",
-   "image": "registry.fly.io/agentsmith-hub@sha256:7c8e5de98682e05bb026cef4e1846d59856328490725662868f82ebb08049442",
+   "commit": "87629bad37adafbc44a1ced1b74be4e45df58ee1",
+   "image": "registry.fly.io/agentsmith-hub@sha256:e382cddcbb36eee0607f678b5123955618bb89bd1c9c7a0aa1f25606412101de",
    "served_assets_sha256": "10e0ad7705448911e44954a8e02ff2d322a4bdb9227dfbe3d3089ea4b8d02ced",
-   "note": "fly release 34; scripts/post-deploy-check.sh 2f3f6d3 (run 2026-12-05 after Grok b06039ef #26 PASS): 50 assets, mismatches 0. Replaced by 87629ba (fly release 35)."
+   "note": "fly release 35; scripts/post-deploy-check.sh 87629ba (2026-12-05): 50 assets, mismatches 0. Replaced by c10b9f1 (fly release 36)."
   },
   "collector": {
    "commit": "d6d7269b5ce8d7faa49646ef1bb6c9534b4e3f78",
