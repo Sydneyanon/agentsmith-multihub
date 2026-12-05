@@ -1,0 +1,95 @@
+{
+ "illustration": "ILLUSTRATION ONLY, not a standing: development library (SmartBugs-curated, burned), class-naming engines, B5 class-correct line-level hits. Decision is TSK's.",
+ "schema": "agentsmith-engine-standing/2",
+ "cases": "eval/loop/calibration/matrix-0002.json: 143 vulnerable versions with a line label (not analysed = miss); 10 fixed versions; hit = class-correct line-level (B5: a finding of a class that counts for the entry's class within 5 lines of a labelled line, hit_line_strict, AND the strict class matched, class_match strict; from the matrix these are two row flags, so the same finding is not guaranteed); only entries with a line label; class-naming engines only",
+ "hit_definition": "class-line-strict",
+ "hit_definition_text": "hit = class-correct line-level (B5: a finding of a class that counts for the entry's class within 5 lines of a labelled line, hit_line_strict, AND the strict class matched, class_match strict; from the matrix these are two row flags, so the same finding is not guaranteed); only entries with a line label; class-naming engines only",
+ "role": "class-naming",
+ "n_cases": 143,
+ "n_fixed": 10,
+ "guard": "false-alarm guard measurable for every pair (non-inferiority margin 0.1)",
+ "rules": [
+  "recall = hits / all cases on the same paired cases; a case the engine did not analyse counts as a miss (coverage is reported, never dropped)",
+  "recall comparison: exact two-sided McNemar test on discordant paired cases, Holm-corrected across all pairs, alpha 0.05",
+  "false-alarm guard (non-inferiority): on fixed cases both engines analysed (at least 10), upper 95% bound of (winner's - loser's false-alarm rate) <= 0.1; fewer than 10 -> not measurable",
+  "candidate engine that beats at least one active engine with the guard met -> candidate-for-promotion; guard not measurable or not met -> keep",
+  "active engine beaten by another engine whose guard is not failed -> candidate-for-demotion (a guard that is not measurable is stated)",
+  "only engines of the same role are compared (class-naming vs class-less is refused); otherwise keep; fewer than 5 cases -> keep (insufficient)"
+ ],
+ "pairs": [
+  {
+   "a": "structural",
+   "b": "slither",
+   "only_a": 12,
+   "only_b": 14,
+   "p": 0.8450189828872652,
+   "p_holm": 0.8450189828872652,
+   "significant": false,
+   "winner": null,
+   "guard": null
+  }
+ ],
+ "engines": [
+  {
+   "engine": "structural",
+   "status": "active",
+   "recall": {
+    "k": 82,
+    "n": 143,
+    "rate": 0.5734265734265734,
+    "lower": 0.48805970644690433,
+    "upper": 0.655687399663708
+   },
+   "coverage": {
+    "analysed": 143,
+    "n": 143
+   },
+   "false_alarms": {
+    "k": 0,
+    "n": 10,
+    "rate": 0,
+    "lower": 0,
+    "upper": 0.30849710781876083
+   },
+   "fixed_coverage": {
+    "analysed": 10,
+    "n": 10
+   },
+   "beaten_by": [],
+   "beats": [],
+   "standing": "keep",
+   "reason": "no engine separates from it (exact McNemar, Holm, alpha 0.05) on these cases"
+  },
+  {
+   "engine": "slither",
+   "status": "active",
+   "recall": {
+    "k": 84,
+    "n": 143,
+    "rate": 0.5874125874125874,
+    "lower": 0.502116543972525,
+    "upper": 0.6690100941339368
+   },
+   "coverage": {
+    "analysed": 135,
+    "n": 143
+   },
+   "false_alarms": {
+    "k": 0,
+    "n": 10,
+    "rate": 0,
+    "lower": 0,
+    "upper": 0.30849710781876083
+   },
+   "fixed_coverage": {
+    "analysed": 10,
+    "n": 10
+   },
+   "beaten_by": [],
+   "beats": [],
+   "standing": "keep",
+   "reason": "no engine separates from it (exact McNemar, Holm, alpha 0.05) on these cases"
+  }
+ ],
+ "decision": "Recommendation only. Promotion or demotion of any engine to live is TSK's decision; nothing here changes an engine."
+}

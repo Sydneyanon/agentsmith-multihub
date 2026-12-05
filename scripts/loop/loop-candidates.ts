@@ -9,29 +9,50 @@
  *  - the loop ledger (eval/loop/ledger.json improvements, LX-*): the experiment folder's dev-run.json is the dev record, its prereg.json
  *    `grader` is the sealed command. No dev number is recomputed for these; the recorded dev-run is hashed and summarised.
  *
- * Every read goes through `readRepoFile`, which refuses the sealed paths (SEALED_PREFIXES) before opening anything.
+ * Every read goes through `readRepoFile`, which refuses the sealed paths (SEALED_PREFIXES), by name and by real path after
+ * resolving symlinks, before opening anything.
  */
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
-import { join, normalize } from "node:path";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { isAbsolute, join, normalize, relative } from "node:path";
 import { clopperPearson } from "../../apps/api/src/engine-evaluation/stats.js";
 import type { Improvement, Ledger } from "../../apps/api/src/brain/loop/loop.js";
 import { CANDIDATE, INCUMBENT, measure, type Cell } from "../calibration/n30.js";
 
 export const sha256 = (b: string | Buffer) => createHash("sha256").update(b).digest("hex");
 
-/** Paths this loop never opens (held-out, sealed, blind and custody material). Matched on the repo-relative path. */
+/**
+ * Paths this loop never opens (held-out, sealed, blind and custody material). Matched on the repo-relative path, AND (readRepoFile,
+ * existsRepo, repoRealPath) on the real path after every symlink is resolved, so a link into a sealed directory, or out of the repo,
+ * is refused like the sealed path itself.
+ */
 export const SEALED_PREFIXES = ["eval/heldout", "eval/benchmark-b", "eval/adjudications", "eval/blind", "eval/dev-pool", "eval/usx-vs"] as const;
 export function isSealedPath(rel: string): boolean {
-  const p = normalize(rel).replace(/^\.\/+/, "").replace(/\\/g, "/");
-  if (p.startsWith("..") || p.startsWith("/")) return true; // outside the repo: never
+  const p = normalize(rel).replace(/\\/g, "/").replace(/^\.\/+/, "");
+  if (p.startsWith("..") || isAbsolute(p) || p.startsWith("/")) return true; // outside the repo: never
   return SEALED_PREFIXES.some((x) => p === x || p.startsWith(x));
 }
-export function readRepoFile(root: string, rel: string): Buffer {
+/**
+ * The real (symlink-free) absolute path of a repo file, after checking BOTH the given relative path and the real path relative to
+ * realpathSync(root) against the sealed prefixes and the repo boundary. Throws on a refusal; ENOENT propagates for an absent file.
+ */
+export function repoRealPath(root: string, rel: string): string {
   if (isSealedPath(rel)) throw new Error(`[loop] refused: ${rel} is a sealed path; this loop never opens it`);
-  return readFileSync(join(root, rel));
+  const realRoot = realpathSync(root);
+  const real = realpathSync(join(root, rel)); // follows every link, in every component
+  const r = relative(realRoot, real);
+  if (r === "" || r.startsWith("..") || isAbsolute(r)) throw new Error(`[loop] refused: ${rel} resolves outside the repo`);
+  if (isSealedPath(r)) throw new Error(`[loop] refused: ${rel} resolves (through a symlink) to the sealed path ${r}; this loop never opens it`);
+  return real;
 }
-export const existsRepo = (root: string, rel: string) => !isSealedPath(rel) && existsSync(join(root, rel));
+export function readRepoFile(root: string, rel: string): Buffer {
+  return readFileSync(repoRealPath(root, rel));
+}
+/** false when absent or sealed by name; THROWS when present but resolving (through a symlink) into a sealed path or out of the repo */
+export const existsRepo = (root: string, rel: string): boolean => {
+  if (isSealedPath(rel) || !existsSync(join(root, rel))) return false;
+  repoRealPath(root, rel); return true;
+};
 
 /** "k/n" with its exact two-sided 95% Clopper-Pearson interval; n = 0 gives no interval. */
 export interface Rate { k: number; n: number; rate: number | null; cp95: { lower: number; upper: number } | null }
@@ -153,7 +174,7 @@ function fromLedger(root: string, id: string, ledger: Ledger): ResolvedCandidate
 export function loadLedger(root: string): Ledger { return JSON.parse(readRepoFile(root, "eval/loop/ledger.json").toString("utf8")) as Ledger; }
 
 export function resolveCandidate(root: string, id: string, adapters: Readonly<Record<string, ResolvedCandidate>> = ADAPTERS): ResolvedCandidate {
-  const a = adapters[id]; if (a) return a;
+  const a = Object.prototype.hasOwnProperty.call(adapters, id) ? adapters[id] : undefined; if (a) return a;
   const l = fromLedger(root, id, loadLedger(root)); if (l) return l;
   const known = [...Object.keys(adapters), ...loadLedger(root).improvements.map((i) => i.id)];
   throw new Error(`[loop] unknown candidate ${id}; known: ${known.join(", ")}`);

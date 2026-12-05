@@ -1,7 +1,10 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { STAGES, efficiency, loopView, stageHealth, type Improvement, type Ledger, type LoopEvent, type StageId } from "./loop.js";
 import { validateLedger } from "./validate.js";
-import { planInvestigation, type MemoryRecord } from "./planner.js";
+import { LEGACY_UNVERDICTED_PASS, lessonVerdict, planInvestigation, type MemoryRecord } from "./planner.js";
 import { LEDGER } from "./ledger.generated.js";
 
 // Fixture ledgers only; the served ledger is eval/loop/ledger.json (checked at the end of this file).
@@ -133,6 +136,33 @@ describe("planner uses loop memory (and only cites what it used)", () => {
     const p8 = planInvestigation({ path: "b.sol", text: "pragma solidity ^0.8.0; contract B {}" }, [...mem, pol]);
     expect(p8.steps.find((s) => s.engine === "slither")?.action).toBe("run");
     expect(p.avoided[0]).toMatchObject({ what: "brain-select/slither-compile/c1 alone (LX-0002)", cites: ["EXP-0004"] });
+  });
+  it("a lesson without a verdict is NOT a pass, unless it is on the legacy allow-list (EXP-0001 from LX-0001)", () => {
+    const lesson = { blind_spot: "b", candidate: "structural-time/c1", candidate_state: "s", claim_limit: "c" };
+    const noVerdict: MemoryRecord = { id: "EXP-0099", kind: "lesson", recorded_at: at(3), source: "LX-0099", summary: "s", lesson };
+    expect(lessonVerdict(noVerdict)).toBe("no_verdict");
+    const p = planInvestigation(file, [noVerdict]);
+    expect(p.shadow_leads).toEqual([]); expect(p.steps.find((s) => s.engine === "structural-time/c1")?.action).toBe("skip");
+    // the exemption is keyed on id AND source: a new record cannot borrow it
+    expect(lessonVerdict({ ...noVerdict, id: "EXP-0001" })).toBe("no_verdict");
+    expect(lessonVerdict({ ...noVerdict, id: "EXP-0001", source: "LX-0001" })).toBe("pass");
+    // a B11 memory proposal carries verdict not_graded: never a pass
+    const proposal: MemoryRecord = { ...noVerdict, lesson: { ...lesson, verdict: "not_graded" } };
+    expect(planInvestigation(file, [proposal]).steps.find((s) => s.engine === "structural-time/c1")?.action).toBe("skip");
+  });
+  it("a record with recorded_at null sorts as the oldest and never overrides a dated lesson", () => {
+    const dated: MemoryRecord = { id: "EXP-0003", kind: "lesson", recorded_at: at(1), source: "LX-0003", summary: "s",
+      lesson: { blind_spot: "b", candidate: "structural-time/c1", candidate_state: "failed", claim_limit: "c", verdict: "fail" } };
+    const undated: MemoryRecord = { id: "EXP-0009", kind: "lesson", recorded_at: null, source: "LX-0009", summary: "s",
+      lesson: { blind_spot: "b", candidate: "structural-time/c1", candidate_state: "passed", claim_limit: "c", verdict: "pass" } };
+    expect(planInvestigation(file, [undated, dated]).steps.find((s) => s.engine === "structural-time/c1")?.action).toBe("skip");
+  });
+  it("committed loop memory: every lesson without a verdict is on the legacy allow-list, so current behaviour is unchanged", () => {
+    const dir = join(dirname(fileURLToPath(import.meta.url)), "../../../../../eval/loop/memory");
+    const recs = readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")) as MemoryRecord);
+    const unverdicted = recs.filter((m) => m.kind === "lesson" && !m.lesson?.verdict).map((m) => `${m.id}|${m.source}`);
+    expect(unverdicted).toEqual(["EXP-0001|LX-0001"]);
+    expect(unverdicted.every((k) => LEGACY_UNVERDICTED_PASS.has(k))).toBe(true);
   });
 });
 
