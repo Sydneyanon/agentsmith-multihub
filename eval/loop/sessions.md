@@ -70,3 +70,26 @@ All results below are graded on dev; none is "improved". Evidence is in `eval/br
 - Where the held-out copy lives; it is in this container only.
 - What "classes APEX claims" means for the 5% threshold.
 - Whether to replace the held-out rule with a `/2` that uses TSK's own salt.
+
+## 2026-12-05T00:13:20Z: council 0052 live; Grok's Phase 1 verification acted on
+
+- Council 0052 (TSK order) deployed:
+  - release line on production 3fe22e3 is 14d2636, 43799b3, d6d7269, plus the record (1183bb0, aed1058), on branch claude/release-0052;
+  - image sha256:2239b15a…, migration by one-off machine (exit 0);
+  - work thread b70206e9 opened through the new route; that open is the proof it is applied.
+  - bounty-enrich is still on 17817e64: Fly reported insufficient host memory at update time.
+  - Hub layout check: 67 pre-existing failures, identical on 3fe22e3.
+- Held-out handover to Grok:
+  - tarball b7f0f888…, .cms f5c59ef1…, on claude/heldout-transfer (fbb20f2);
+  - plaintext kept until Grok confirms receipt.
+- N-11: hit_line_strict added; union strict 99 (4df91b6).
+- N-13: generator fixed and fixVerified added (7329212). Old set: 30 RE-GUARD and 1 UC-REQUIRE fail the check; new set: 139/139 pass. Two fresh-cache runs in progress.
+- Q-017: dev corrections, held-out manifest byte-identical (ecc6882).
+- Stale chat thread 7fb15b5b answered and pointed at the work thread.
+- Scheduled task prompt now checks the council at the start and end of each session.
+- Not done:
+  - re-issued N-13 rates;
+  - dev pairs through the engines;
+  - Q-011, Q-004;
+  - the scoreboard;
+  - queue.json.
