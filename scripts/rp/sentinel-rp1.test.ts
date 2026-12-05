@@ -233,7 +233,10 @@ describe("RP-1 Sentinel RP-2 items (Grok fe077795 #7 §2)", () => {
     const bad = run2("interface IOld { function removeOwnerAtIndex(uint256) external; }");
     expect(bad.failure).toBe("local interface names a function absent from the fixed target");
     expect(bad.checks.find((c) => c.check === "no vulnerable-only interface")!.detail).toMatch(/removeOwnerAtIndex\(uint256\) in interface IOld/);
-    for (const decl of ["abstract contract IOld { function removeOwnerAtIndex(uint256) external virtual; }", "contract IOld { function removeOwnerAtIndex(uint256 i) external {} }"])
+    for (const decl of ["abstract contract IOld { function removeOwnerAtIndex(uint256) external virtual; }", "contract IOld { function removeOwnerAtIndex(uint256 i) external {} }",
+      // Grok fe077795 #13 edit C: no skip for a contract that inherits Test
+      "contract X is Test { function removeOwnerAtIndex(uint256 i) external {} }", "abstract contract X is Test { function removeOwnerAtIndex(uint256) external virtual; }",
+      "interface X is Test { function removeOwnerAtIndex(uint256) external; }", "contract X is Base, Test { function removeOwnerAtIndex(uint256 i) external {} }"])
       expect(run2(decl).failure, decl).toBe("local interface names a function absent from the fixed target"); // Grok fe077795 #10 edit A
     const ok = run2("interface IOwn { function owner() external; }");
     expect(ok.failure).toBeNull(); expect(ok.review.local_interfaces.length).toBe(1);
