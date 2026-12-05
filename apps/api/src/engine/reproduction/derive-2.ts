@@ -17,7 +17,6 @@ export function derive2(t: TemplateDef | TemplateDef2, run1: readonly ForgeResul
   const w = (code: string, tier: string): Derived => ({ outcome: "weakens", code, effectTier: tier, observations: o });
   const s = (tier: string): Derived => (ctx.toolsVerified ? { outcome: "supports", code: "oracle_fired", effectTier: tier, observations: o } : { outcome: "inconclusive", code: "tool_unverified", effectTier: tier, observations: o });
   if (!o["honestPaid"]) return inc("attack_not_executed");
-  if (o["noopGain"]) return inc("oracle_fires_in_control");
   if (!o["mech"]) return w("mechanism_rejected_by_contract", "loss");
   if (!o["reentered"]) return o["innerReverted"] ? w("mechanism_rejected_by_contract", "loss") : w("consequence_not_demonstrated", "loss");
   if (o["extra"]) return s(o["profit"] ? "loss" : "state_change");

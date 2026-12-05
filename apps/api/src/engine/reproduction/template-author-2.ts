@@ -13,7 +13,7 @@ export type Authored2 = { ok: true; template: TemplateDef | TemplateDef2; files:
   | { ok: false; code: "unsupported_by_model" | "no_template" | "input_invalid"; reason: string };
 
 export const RE_TEMPLATE_ID = "T-RE-CALLBACK@1";
-export const RE_OBSERVATIONS = ["deployed", "honestPaid", "noopGain", "mech", "reentered", "innerReverted", "extra", "profit"] as const;
+export const RE_OBSERVATIONS = ["deployed", "honestPaid", "mech", "reentered", "innerReverted", "extra", "profit"] as const;
 
 const isPayable = (e: AbiEntry) => e.stateMutability === "payable" || e.payable === true;
 const isView = (e: AbiEntry) => e.stateMutability === "view" || e.stateMutability === "pure" || e.constant === true;
@@ -146,7 +146,6 @@ ${setup}
         ReentrantReceiver r = new ReentrantReceiver(); vm.deal(address(r), 10 ether); _credit(t, address(r));
         r.arm(t, _anchorFor(address(r), CREDIT));
         uint256 b0 = address(r).balance;
-        { uint256 s2 = vm.snapshotState(); o.noopGain = address(r).balance > b0; vm.revertToState(s2); }  // C-NOOP: no anchor call
         o.mech = r.act(t, _anchorFor(address(r), CREDIT), 0);
         o.reentered = r.completed() > 0;
         o.innerReverted = r.reverted() > 0;

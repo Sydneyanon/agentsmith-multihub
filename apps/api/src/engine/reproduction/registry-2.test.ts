@@ -126,7 +126,7 @@ describe("B10 routing: reentrancy to registry 2, every other class to the frozen
 describe("B10 derivation (derive2)", () => {
   const T = TEMPLATES_2[RE_TEMPLATE_ID]!; const names = [...RE_OBSERVATIONS];
   const res = (o: Record<string, boolean | null>) => names.flatMap((n) => [{ test: `T::test_${n}_yes()`, passed: o[n] === true, reason: null }, { test: `T::test_${n}_no()`, passed: o[n] === false, reason: null }]);
-  const vuln = { deployed: true, honestPaid: true, noopGain: false, mech: true, reentered: true, innerReverted: false, extra: true, profit: true };
+  const vuln = { deployed: true, honestPaid: true, mech: true, reentered: true, innerReverted: false, extra: true, profit: true };
   const d = (o: Record<string, boolean | null>, verified = true) => derive2(T, res(o), res(o), names, { toolsVerified: verified });
   it("supports only when re-entry completes and extra value moves; every other path is weakens or inconclusive", () => {
     expect(d(vuln)).toMatchObject({ outcome: "supports", code: "oracle_fired", effectTier: "loss" });
@@ -137,7 +137,6 @@ describe("B10 derivation (derive2)", () => {
     expect(d({ ...vuln, reentered: false, extra: false, profit: false })).toMatchObject({ outcome: "weakens", code: "consequence_not_demonstrated" });
     expect(d({ ...vuln, extra: false, profit: false })).toMatchObject({ outcome: "weakens", code: "consequence_not_demonstrated" });
     expect(d({ ...vuln, honestPaid: false })).toMatchObject({ outcome: "inconclusive", code: "attack_not_executed" });
-    expect(d({ ...vuln, noopGain: true })).toMatchObject({ outcome: "inconclusive", code: "oracle_fires_in_control" });
     expect(d({ ...vuln, deployed: false })).toMatchObject({ outcome: "inconclusive", code: "harness_failed" });
     expect(d({ ...vuln, extra: null })).toMatchObject({ outcome: "inconclusive", code: "harness_failed" });
     expect(derive2(T, res(vuln), res({ ...vuln, extra: false }), names, { toolsVerified: true })).toMatchObject({ outcome: "inconclusive", code: "non_deterministic" });

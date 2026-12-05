@@ -37,7 +37,7 @@ Source: master plan B10. Grok said yes in grok15 F: "registry-2.ts beside the fr
 **Controls.**
 - **C-HONEST.** An accepting receiver with the same credit calls the anchor once. It must be paid, which shows a value path exists.
 - **C-SEQ.** The same accepting receiver then calls the anchor 2 more times, one after another. Its total gain over the 3 calls is the sequential total.
-- **C-NOOP.** The armed re-entrant receiver gains nothing without an anchor call.
+- **No C-NOOP (removed in review).** The first draft compared the receiver's balance with itself with no code in between, so it could never fire. Gain is measured from a baseline taken after crediting, and C-HONEST plus the matched 3-call sequential control (C-SEQ) carry the control role. Note: the frozen T-UC-SEND@1 in template-author.ts has the same vacuous C-NOOP line; it is frozen and left unchanged, flagged for the lead.
 
 **Attack.** A `ReentrantReceiver` is credited the same way, armed with its own anchor call data, and calls the anchor with value 0. Each time it receives ether, its receive or fallback calls the anchor again with the same data and all remaining gas, up to `REENTRY_DEPTH = 2` times. A re-entrant call that reverts is caught and counted. It is never passed up.
 
@@ -55,7 +55,6 @@ The effect tier is `loss` when that gain is also more than the receiver's own cr
 | The two runs differ | inconclusive | `non_deterministic` |
 | Not deployed, or an observation pair is broken | inconclusive | `harness_failed` |
 | C-HONEST: the accepting receiver is not paid | inconclusive | `attack_not_executed` |
-| C-NOOP fires | inconclusive | `oracle_fires_in_control` |
 | The attack call reverted (C-HONEST succeeded: the witness) | weakens | `mechanism_rejected_by_contract` |
 | No re-entrant call completed and at least 1 reverted | weakens | `mechanism_rejected_by_contract` |
 | No re-entrant call completed and none reverted | weakens | `consequence_not_demonstrated` |
@@ -109,11 +108,11 @@ The frozen values are unchanged: `REGISTRY_SHA256` = da56c71fc8c3a2bbe374ebe43eb
 
 | Item | sha256 |
 |---|---|
-| `REGISTRY_2_SHA256` | eba340d0d50aee023a67e699168f03f07698060bd0a8f07f345739f36764e834 |
-| `preregistrationDigest2()` | 951078b013c43999cfb382fa0ca216a6950b17b0dc94dac1b62cb321d8da40ff |
-| registry-2.ts | 8f5d01e267ff53c58819324944303384ee196afcfb3d59063d969786bf22cc6e |
-| template-author-2.ts | 7a79fddf88221f8cb9c3513086bd34bbfe49cb1ac4570665d375c02d4780f581 |
-| derive-2.ts | 26f7beedb86ea625eca42e1897338c7d178a155a5c23d9ac60d57835fab847c9 |
+| `REGISTRY_2_SHA256` | feb04ede837c3d1af067b2acb70f4883ed39918d2480659d476248d0dc07f328 |
+| `preregistrationDigest2()` | aa833d5c7709561bbf7c869e87a2c23213b1094f77bbd9fbf3592aad5e79bb8d |
+| registry-2.ts | 2ac02f67686c4ee8bc8b0210c6ff1540d63b5086632323e418cf857bb47cb000 |
+| template-author-2.ts | 3a4973bdec015fd616919a180fdb9b6cc295a679dc302eaa5a88d6810ce5357c |
+| derive-2.ts | 1697637cbedf8ec32450ce049deef00c688744e91f9f87a47f8575a3e33afb74 |
 | candidate-2.ts | 7030c4d78dafe96d56bfd81a1787dd9ccd0a74c9235b65eb8e52bc6fedd63b25 |
 | scripts/brain-cycle/foundry-2.ts | 96cb26d2c9d7ed4c7917440a43eb3cab68080919b0d5bfc60c09080df812ef95 |
 

@@ -46,11 +46,11 @@ export const ORACLES_2: Readonly<Record<string, OracleDef>> = {
     threshold: "re-entrant total > sequential total (strictly, in wei), with >= 1 completed re-entrant call. effectTier loss when the re-entrant total also exceeds the attacker's own credit, else state_change" },
 };
 
-export type ControlId2 = "C-NOOP" | "C-HONEST" | "C-SEQ";
+export type ControlId2 = "C-HONEST" | "C-SEQ";
 export type TemplateDef2 = Omit<TemplateDef, "controls"> & { controls: ControlId2[] };
 export const TEMPLATES_2: Readonly<Record<string, TemplateDef | TemplateDef2>> = {
   ...TEMPLATES,
-  "T-RE-CALLBACK@1": { id: "T-RE-CALLBACK@1", classes: ["reentrancy"], primary: "O-REENTER@1", secondary: [], controls: ["C-NOOP", "C-HONEST", "C-SEQ"], useAs: "evidence",
+  "T-RE-CALLBACK@1": { id: "T-RE-CALLBACK@1", classes: ["reentrancy"], primary: "O-REENTER@1", secondary: [], controls: ["C-HONEST", "C-SEQ"], useAs: "evidence",
     applicability: "the constructor has no inputs; the anchor is a single (not overloaded), non-view external function whose inputs the argument policy covers; at least one OTHER payable function whose inputs the policy covers exists (to create a credit)",
     setup: `vm.warp(${BLOCK_TIMESTAMP}); deploy as deployer; credit strategy (the frozen T-UC-SEND@1 strategy, with the argument policy): for every credit function P in ABI order, the receiver calls P with 1 ether, then the honest account calls P with 2 ether`,
     attack: `the receiver, armed with its own anchor call data, calls the anchor (value 0); on each ether receipt its receive/fallback re-enters the anchor with the same call data (value 0, all gas), up to ${REENTRY_DEPTH} times; a reverting re-entrant call is caught and counted, never propagated`,
@@ -58,7 +58,6 @@ export const TEMPLATES_2: Readonly<Record<string, TemplateDef | TemplateDef2>> =
     outcomes: [
       "not deployed, a broken observation pair or two runs that differ -> inconclusive harness_failed / non_deterministic",
       "an accepting receiver with the same credit is not paid by one anchor call (C-HONEST) -> inconclusive attack_not_executed (no value path)",
-      "the armed receiver gains ether without any anchor call (C-NOOP) -> inconclusive oracle_fires_in_control",
       "the attack call reverted (witness: C-HONEST succeeded) -> weakens mechanism_rejected_by_contract",
       "no re-entrant call completed and at least one reverted -> weakens mechanism_rejected_by_contract",
       "no re-entrant call completed and none reverted (no callback reached the receiver with enough gas) -> weakens consequence_not_demonstrated",
