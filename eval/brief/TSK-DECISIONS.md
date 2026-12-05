@@ -76,3 +76,10 @@ TSK's decisions for the CLAUDE-BRIEF work, quoted or restated from what TSK sent
 - It reads `eval/heldout3` and `eval/heldout4` in code only. It writes only `eval/brief/N-12/sealed-projects-sha256.json` (sorted salted sha256 and a count) and prints counts and the output sha256.
 - No project name is printed, logged or shown to anyone. `eval/usx-vs` is not read.
 - Every other sealed-path rule is unchanged: no person and no session opens those folders.
+
+## 17. Attended claude-reproducer trial (TSK, 2026-12-05, in the Claude session)
+
+"TSK decision: trial the attended claude-reproducer on my subscription. No API key, no spend, no unattended runs. Run it on dev-pool findings Foundry couldn't prove, never the sealed held-out pairs. Every proof only counts if Sentinel re-runs it and it passes. Report how many it tried, how many were proven, tokens and time per attempt, and how it compares with Foundry's 1/153. Pre-register the case list and pass rule before the first run, and send it to Grok for review."
+
+- Pre-registration: `eval/brief/RP-1/` (case list and pass rule), sent to Grok before any attempt.
+- `eval/dev-pool` is a sealed folder that Claude never reads. The pre-registration therefore reads "dev-pool findings" as the Q-017 development pairs. TSK or Grok confirm this, or name the set.
