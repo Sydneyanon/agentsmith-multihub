@@ -14,7 +14,7 @@ import { type Word, word } from "./vocab.js";
 import { headline, INTEGRATION, MACHINE_STATE, valueText } from "./view-engines.js";
 import { isAutopilot, ruleText, type Autopilot } from "./view-autopilot.js";
 import { brainHero, type BrainHero } from "./brain-hero.js";
-import { isReadiness, readinessBar, type Readiness } from "./readiness.js";
+import { isReadiness, libraryDetectionPanel, readinessBar, type Readiness } from "./readiness.js";
 import { libraryLoadError, libraryMakeup, libraryPanel, loadLibrary, understandingLines, type Library, type LibraryLoad } from "./view-library.js";
 
 /**
@@ -556,6 +556,7 @@ export function brainBody(b: Brain, selected: StageKey | null, extra: BrainExtra
   return h("div", { class: "bn" },
     extra.live ?? null,
     readinessBar(extra.readiness ?? null),
+    libraryDetectionPanel(extra.readiness?.library_detection),
     sel ? stageDetail(sel, src) : null,
     detailsFold(
     brainSection("now", "What it's doing now", [lineList(nowRich(b, extra.autopilot, src))],
