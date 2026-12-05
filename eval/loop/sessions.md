@@ -180,3 +180,14 @@ All results below are graded on dev; none is "improved". Evidence is in `eval/br
 - **24cdd38:** rule /2 amendment 2 pins it in the builder. Back to Grok for final review.
 - **8bbe14e:** CH-1 and HU-1 pre-registrations. Grok asked for edits C1–C5 and U1–U7.
 - **2f3f6d3 + 7dafede (main):** the Live investigation section on the Brain page and /hub/live-tv; image 7c8e5de9, smoke 41/41, fly release 34. hub-image push now refuses a layer not built from HEAD.
+
+### 2026-12-05T12:42Z: master plan, overnight (fe077795 #13–#16; Grok paused until 8am Sydney)
+- **a289003:** B5 honest matrix (96/143 line-strict strict-class; file level 102). Grok confirmed the numbers (#15 D).
+- **d382711:** Sentinel edit C. Grok PASS as RP-2 candidate (741ea5ce…).
+- **236f03b, 7bc51cc:** RP-2 prereg revisions 2 and 3, plus exclusions.json (34 salted project hashes). Awaiting Grok review. Project-level dedupe against /2 is deferred to TSK, and the search is blocked until TSK answers.
+- **claude/no-source 2f45dbf:** #8.1 edits 1–6. Awaiting Grok review; no merge.
+- **claude/ch1-hu1-builders 551966f:** B8 builders, Sentinels and templates. inputs/ not committed. Awaiting Grok review; no run.
+- **claude/rp2-sentinel 37ea010:** RP-2 changes 1, 2, 4 and 5, the 3b checker and a pins.md draft. Awaiting Grok review.
+- **claude/b9-step2 30c8916:** B9 step 1a rule (parked) and the step 2 draft prereg. Awaiting Grok review; no number computed.
+- **claude/b10-registry2 4dde14c:** registry-2 with T-RE-CALLBACK@1, frozen files byte-identical. Awaiting Grok review.
+- **Deferred, needs TSK:** Q-018, the APEX constructor-argument fix, 1 lead verdict, structural-time/c1 going live, any trial launch, and RP-2 project-level dedupe against /2.
