@@ -1,0 +1,38 @@
+{
+ "schema": "agentsmith-sk-run-record/2",
+ "skeleton": "SK-signature-1",
+ "run": 1,
+ "commit": "1665e488df27d1609b812c89fc55ac32203be3b6",
+ "started_at": "2026-12-05T07:41:28.508Z",
+ "restart": null,
+ "script": {
+  "path": "scripts/sk/run-1.ts",
+  "sha256": "ec1d2cb7868db7aec2d9f5d1e1a90bcd0e08fa7ba6b9d2b1cd2a4e2eb46f6ec9"
+ },
+ "detector_files": {
+  "apps/api/src/analysis/solidity/sk/signature.ts": "b8f98ce66a0b4bc5fb46e0e5c4adbeff3da52b038874bbc66bea7b92948be15a",
+  "eval/brief/SK-signature-1/run-decisions.md": "1603593af5f8e476a3aad134d27e2243d87c50aa44493a0fa5e9ce73b895933a"
+ },
+ "inputs_sha256": "d3c8609f2afb092ed88769cbdcd82d793f86d2d033ccf6574ef566211b4fd36f",
+ "interpretation": {
+  "F": "fires: at least one finding of the class whose contract and function equal the fixture's; silent: no finding of the class anywhere in the file",
+  "P(a)": "SmartBugs-curated library entries, vulnerable version (the only version they have), each checked against parts.vulnerable_code.sha256. Marked: the candidate raises the class anywhere in the file. Share: marked files whose Library class (canonicalClass) is the class. Reported only",
+  "P(b)": "DeFiHackLabs library entries with a fixed version (none exist: see notes) and the 31 Q-017 development pairs. Unit: the VULNERABLE file of each pair (the label belongs to it). Fixed files marked are a separate count, never pooled. Fewer than 5 marked: NOT MEASURABLE. The design inputs are dev pairs: they stay in P(b) as frozen; the share without them is reported beside it, and a pass with them is printed 'pass (with seen design inputs)'",
+  "A": "the 132 included N-13 fixed controls. Analysed: the candidate returned without throwing. Flagged: it raises the class anywhere in the file. Rate = flagged / analysed. Cap: 6/128 (APEX, any-flag) as a rate; at least 120 of 132 analysed",
+  "A-structural (reentrancy only)": "claimed-class rate of the extended structural (incumbent + hook findings) on the controls, outcomeOf('structural', control class, 'fixed', raised) == 'false-alarm', over analysed; cap 3/132 as a rate. The incumbent's rate is recomputed in this run and compared with rates.json 3/132; any drift is printed",
+  "R": "each design input's vulnerable version: fires at any of its labelled functions. Reported, never graded",
+  "H": "NOT MEASURABLE (frozen). Not computed in this run",
+  "no-regression": "reentrancy: over every input processed (fixtures, P(a), P(b), controls) every incumbent finding is kept by the candidate (class, contract, function). This is a lenient reading of the frozen item: the scoreboard re-score is not part of this run. Signature: n/a, a new engine not in the pipeline"
+ },
+ "notes": [
+  "P(b) is mostly seen data, so P is weak evidence: the DeFiHackLabs half is empty and the dev pairs include every design input",
+  "DeFiHackLabs: all 919 Library entries are absent/absent. They are README rows with a title-keyword class (T3, unchecked) and a PoC link, not source. Vulnerable source would be on-chain verified code (block explorers), which the session proxy refused (CONNECT 403); it is not routed around. DeFiHackLabs holds no fixed version at all, so the DeFiHackLabs half of P(b) is empty by structure, not only by environment",
+  "r1-r3: eval/brief/SK-signature-1/run-decisions.md"
+ ],
+ "finished_at": "2026-12-05T07:41:28.811Z",
+ "outputs": {
+  "results.json": "85b5192f455818c392f43b4e4504b8425beb5f32dca8aba331ad6425025be71e",
+  "grade.json": "a1d11aa62e05f5d1d50b6efca152b6cded6090593e9613d852acc71cf7004d9a",
+  "summary.txt": "7d007ec6fb7b22c1b7f002f3e426052ca6ee8549f7f5b859b41e3b489af6c408"
+ }
+}

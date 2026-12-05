@@ -1,0 +1,2957 @@
+{
+ "skeleton": "SK-signature-1",
+ "class": "signature-replay",
+ "design_inputs": [
+  "coinbase-multiownable-remove-owner-replay",
+  "oz-ecdsa-compact-malleability",
+  "renft-create-rentpayload-replay",
+  "renft-signer-eip712",
+  "revert-lend-v3vault-permit-token"
+ ],
+ "dev_pairs_of_class": [
+  "coinbase-multiownable-remove-owner-replay",
+  "oz-ecdsa-compact-malleability",
+  "renft-create-rentpayload-replay",
+  "renft-signer-eip712",
+  "revert-lend-v3vault-permit-token"
+ ],
+ "F": [
+  {
+   "file": "replay-vulnerable.sol",
+   "mechanism": "M-SIG-REPLAY",
+   "role": "vulnerable",
+   "expect": "fires",
+   "got": "fires",
+   "ok": true,
+   "incumbent_kept": null
+  },
+  {
+   "file": "replay-fixed.sol",
+   "mechanism": "M-SIG-REPLAY",
+   "role": "fixed",
+   "expect": "silent",
+   "got": "silent",
+   "ok": true,
+   "incumbent_kept": null
+  },
+  {
+   "file": "replay-lookalike-view.sol",
+   "mechanism": "M-SIG-REPLAY",
+   "role": "look-alike",
+   "expect": "silent",
+   "got": "silent",
+   "ok": true,
+   "incumbent_kept": null
+  },
+  {
+   "file": "malleable-vulnerable.sol",
+   "mechanism": "M-SIG-MALLEABLE",
+   "role": "vulnerable",
+   "expect": "fires",
+   "got": "fires",
+   "ok": true,
+   "incumbent_kept": null
+  },
+  {
+   "file": "malleable-fixed.sol",
+   "mechanism": "M-SIG-MALLEABLE",
+   "role": "fixed",
+   "expect": "silent",
+   "got": "silent",
+   "ok": true,
+   "incumbent_kept": null
+  },
+  {
+   "file": "malleable-lookalike-digest.sol",
+   "mechanism": "M-SIG-MALLEABLE",
+   "role": "look-alike",
+   "expect": "silent",
+   "got": "silent",
+   "ok": true,
+   "incumbent_kept": null
+  },
+  {
+   "file": "deadline-vulnerable.sol",
+   "mechanism": "M-SIG-DEADLINE",
+   "role": "vulnerable",
+   "expect": "fires",
+   "got": "fires",
+   "ok": true,
+   "incumbent_kept": null
+  },
+  {
+   "file": "deadline-fixed.sol",
+   "mechanism": "M-SIG-DEADLINE",
+   "role": "fixed",
+   "expect": "silent",
+   "got": "silent",
+   "ok": true,
+   "incumbent_kept": null
+  },
+  {
+   "file": "deadline-lookalike-window.sol",
+   "mechanism": "M-SIG-DEADLINE",
+   "role": "look-alike",
+   "expect": "silent",
+   "got": "silent",
+   "ok": true,
+   "incumbent_kept": null
+  },
+  {
+   "file": "zero-vulnerable.sol",
+   "mechanism": "M-SIG-ZERO",
+   "role": "vulnerable",
+   "expect": "fires",
+   "got": "fires",
+   "ok": true,
+   "incumbent_kept": null
+  },
+  {
+   "file": "zero-fixed.sol",
+   "mechanism": "M-SIG-ZERO",
+   "role": "fixed",
+   "expect": "silent",
+   "got": "silent",
+   "ok": true,
+   "incumbent_kept": null
+  },
+  {
+   "file": "zero-lookalike-immutable.sol",
+   "mechanism": "M-SIG-ZERO",
+   "role": "look-alike",
+   "expect": "silent",
+   "got": "silent",
+   "ok": true,
+   "incumbent_kept": null
+  },
+  {
+   "file": "domain-vulnerable.sol",
+   "mechanism": "M-SIG-DOMAIN",
+   "role": "vulnerable",
+   "expect": "fires",
+   "got": "fires",
+   "ok": true,
+   "incumbent_kept": null
+  },
+  {
+   "file": "domain-fixed.sol",
+   "mechanism": "M-SIG-DOMAIN",
+   "role": "fixed",
+   "expect": "silent",
+   "got": "silent",
+   "ok": true,
+   "incumbent_kept": null
+  },
+  {
+   "file": "domain-lookalike-fresh.sol",
+   "mechanism": "M-SIG-DOMAIN",
+   "role": "look-alike",
+   "expect": "silent",
+   "got": "silent",
+   "ok": true,
+   "incumbent_kept": null
+  }
+ ],
+ "P(a)": [
+  {
+   "id": "sb-access-control-fibonaccibalance",
+   "version": "vulnerable",
+   "label": "access-control",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-access-control-arbitrary-location-write-simple",
+   "version": "vulnerable",
+   "label": "access-control",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-access-control-incorrect-constructor-name1",
+   "version": "vulnerable",
+   "label": "access-control",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-access-control-incorrect-constructor-name2",
+   "version": "vulnerable",
+   "label": "access-control",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-access-control-incorrect-constructor-name3",
+   "version": "vulnerable",
+   "label": "access-control",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-access-control-mapping-write",
+   "version": "vulnerable",
+   "label": "access-control",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-access-control-multiowned-vulnerable",
+   "version": "vulnerable",
+   "label": "access-control",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-access-control-mycontract",
+   "version": "vulnerable",
+   "label": "access-control",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-access-control-parity-wallet-bug-1",
+   "version": "vulnerable",
+   "label": "access-control",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-access-control-parity-wallet-bug-2",
+   "version": "vulnerable",
+   "label": "access-control",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-access-control-phishable",
+   "version": "vulnerable",
+   "label": "access-control",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-access-control-proxy",
+   "version": "vulnerable",
+   "label": "access-control",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-access-control-rubixi",
+   "version": "vulnerable",
+   "label": "access-control",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-access-control-simple-suicide",
+   "version": "vulnerable",
+   "label": "access-control",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-access-control-unprotected0",
+   "version": "vulnerable",
+   "label": "access-control",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-access-control-wallet-02-refund-nosub",
+   "version": "vulnerable",
+   "label": "access-control",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-access-control-wallet-03-wrong-constructor",
+   "version": "vulnerable",
+   "label": "access-control",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-access-control-wallet-04-confused-sign",
+   "version": "vulnerable",
+   "label": "access-control",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-arithmetic-bectoken",
+   "version": "vulnerable",
+   "label": "arithmetic",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-arithmetic-insecure-transfer",
+   "version": "vulnerable",
+   "label": "arithmetic",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-arithmetic-integer-overflow-1",
+   "version": "vulnerable",
+   "label": "arithmetic",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-arithmetic-integer-overflow-add",
+   "version": "vulnerable",
+   "label": "arithmetic",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-arithmetic-integer-overflow-benign-1",
+   "version": "vulnerable",
+   "label": "arithmetic",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-arithmetic-integer-overflow-mapping-sym-1",
+   "version": "vulnerable",
+   "label": "arithmetic",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-arithmetic-integer-overflow-minimal",
+   "version": "vulnerable",
+   "label": "arithmetic",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-arithmetic-integer-overflow-mul",
+   "version": "vulnerable",
+   "label": "arithmetic",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-arithmetic-integer-overflow-multitx-multifunc-feasible",
+   "version": "vulnerable",
+   "label": "arithmetic",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-arithmetic-integer-overflow-multitx-onefunc-feasible",
+   "version": "vulnerable",
+   "label": "arithmetic",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-arithmetic-overflow-simple-add",
+   "version": "vulnerable",
+   "label": "arithmetic",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-arithmetic-overflow-single-tx",
+   "version": "vulnerable",
+   "label": "arithmetic",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-arithmetic-timelock",
+   "version": "vulnerable",
+   "label": "arithmetic",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-arithmetic-token",
+   "version": "vulnerable",
+   "label": "arithmetic",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-arithmetic-tokensalechallenge",
+   "version": "vulnerable",
+   "label": "arithmetic",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-bad-randomness-blackjack",
+   "version": "vulnerable",
+   "label": "bad-randomness",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-bad-randomness-etheraffle",
+   "version": "vulnerable",
+   "label": "bad-randomness",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-bad-randomness-guess-the-random-number",
+   "version": "vulnerable",
+   "label": "bad-randomness",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-bad-randomness-lottery",
+   "version": "vulnerable",
+   "label": "bad-randomness",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-bad-randomness-lucky-doubler",
+   "version": "vulnerable",
+   "label": "bad-randomness",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-bad-randomness-old-blockhash",
+   "version": "vulnerable",
+   "label": "bad-randomness",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-bad-randomness-random-number-generator",
+   "version": "vulnerable",
+   "label": "bad-randomness",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-bad-randomness-smart-billions",
+   "version": "vulnerable",
+   "label": "bad-randomness",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-denial-of-service-auction",
+   "version": "vulnerable",
+   "label": "denial-of-service",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-denial-of-service-dos-address",
+   "version": "vulnerable",
+   "label": "denial-of-service",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-denial-of-service-dos-number",
+   "version": "vulnerable",
+   "label": "denial-of-service",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-denial-of-service-dos-simple",
+   "version": "vulnerable",
+   "label": "denial-of-service",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-denial-of-service-list-dos",
+   "version": "vulnerable",
+   "label": "denial-of-service",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-denial-of-service-send-loop",
+   "version": "vulnerable",
+   "label": "denial-of-service",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-front-running-erc20",
+   "version": "vulnerable",
+   "label": "front-running",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-front-running-findthishash",
+   "version": "vulnerable",
+   "label": "front-running",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-front-running-eth-tx-order-dependence-minimal",
+   "version": "vulnerable",
+   "label": "front-running",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-front-running-odds-and-evens",
+   "version": "vulnerable",
+   "label": "front-running",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-other-crypto-roulette",
+   "version": "vulnerable",
+   "label": "other",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-other-name-registrar",
+   "version": "vulnerable",
+   "label": "other",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-other-open-address-lottery",
+   "version": "vulnerable",
+   "label": "other",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-reentrancy-0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-reentrancy-0x23a91059fdc9579a9fbd0edc5f2ea0bfdb70deb4",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-reentrancy-0x4320e6f8c05b27ab4707cd1f6d5ce6f3e4b3a5a1",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-reentrancy-0x4e73b32ed6c35f570686b89848e5f39f20ecc106",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-reentrancy-0x561eac93c92360949ab1f1403323e6db345cbf31",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-reentrancy-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-reentrancy-0x7541b76cb60f4c60af330c208b0623b7f54bf615",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-reentrancy-0x7a8721a9d64c74da899424c1b52acbf58ddc9782",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-reentrancy-0x7b368c4e805c3870b6c49a3f1f49f69af8662cf3",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-reentrancy-0x8c7777c45481dba411450c228cb692ac3d550344",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-reentrancy-0x93c32845fae42c83a70e5f06214c8433665c2ab5",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-reentrancy-0x941d225236464a25eb18076df7da6a91d0f95e9e",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-reentrancy-0x96edbe868531bd23a6c05e9d0c424ea64fb1b78b",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-reentrancy-0xaae1f51cf3339f18b6d3f3bdc75a5facd744b0b8",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-reentrancy-0xb5e1b1ee15c6fa0e48fce100125569d430f1bd12",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-reentrancy-0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-reentrancy-0xbaf51e761510c1a11bf48dd87c0307ac8a8c8a4f",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-reentrancy-0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-reentrancy-0xcead721ef5b11f1a7b530171aab69b16c5e66b6e",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-reentrancy-0xf015c35649c82f5467c9c74b7f28ee67665aad68",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-reentrancy-etherbank",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-reentrancy-etherstore",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-reentrancy-modifier-reentrancy",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-reentrancy-reentrance",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-reentrancy-reentrancy-bonus",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-reentrancy-reentrancy-cross-function",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-reentrancy-reentrancy-dao",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-reentrancy-reentrancy-insecure",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-reentrancy-reentrancy-simple",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-reentrancy-simple-dao",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-reentrancy-spank-chain-payment",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-short-addresses-short-address-example",
+   "version": "vulnerable",
+   "label": "short-addresses",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-time-manipulation-ether-lotto",
+   "version": "vulnerable",
+   "label": "time-manipulation",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-time-manipulation-governmental-survey",
+   "version": "vulnerable",
+   "label": "time-manipulation",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-time-manipulation-lottopollo",
+   "version": "vulnerable",
+   "label": "time-manipulation",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-time-manipulation-roulette",
+   "version": "vulnerable",
+   "label": "time-manipulation",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-time-manipulation-timed-crowdsale",
+   "version": "vulnerable",
+   "label": "time-manipulation",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x07f7ecb66d788ab01dc93b9b71a88401de7d0f2e",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x0cbe050f75bc8f8c2d6c0d249fea125fd6e1acc9",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x19cf8481ea15427a98ba3cdd6d9e14690011ab10",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x2972d548497286d18e92b5fa1f8f9139e5653fd2",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x39cfd754c85023648bf003bea2dd498c5612abfa",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x3a0e9acd953ffc0dd18d63603488846a6b8b2b01",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x3e013fc32a54c4c5b6991ba539dcd0ec4355c859",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x3f2ef511aa6e75231e4deafc7a3d2ecab3741de2",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x4051334adc52057aca763453820cb0e045076ef3",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x4a66ad0bca2d700f11e1f2fc2c106f7d3264504c",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x4b71ad9c1a84b9b643aa54fdd66e2dec96e8b152",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x524960d55174d912768678d8c606b4d50b79d7b1",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x52d2e0f9b01101a59b38a3d05c80b7618aeed984",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x5aa88d2901c68fda244f1d0584400368d2c8e739",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x610495793564aed0f9c7fc48dc4c7c9151d34fd6",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x663e4229142a27f00bafb5d087e1e730648314c3",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x70f9eddb3931491aab1aeafbc1e7f1ca2a012db4",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x78c2a1e91b52bca4130b6ed9edd9fbcfd4671c37",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x7a4349a749e59a5736efb7826ee3496a2dfd5489",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x7d09edb07d23acb532a82be3da5c17d9d85806b4",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x806a6bd219f162442d992bdc4ee6eba1f2c5a707",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x84d9ec85c9c568eb332b7226a8f826d897e0a4a8",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x89c1b3807d4c67df034fffb62f3509561218d30b",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x8fd1e427396ddb511533cf9abdbebd0a7e08da35",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x958a8f594101d2c0485a52319f29b2647f2ebc06",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0x9d06cbafa865037a01d322d3f4222fa3e04e5488",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xa1fceeff3acc57d257b917e30c4df661401d6431",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xa46edd6a9a93feec36576ee5048146870ea2c3ae",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xb0510d68f210b7db66e8c7c814f22680f2b8d1d6",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xb11b2fed6c9354f7aa2f658d3b4d7b31d8a13b77",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xb37f18af15bafb869a065b61fc83cfc44ed9cc27",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xb620cee6b52f96f3c6b253e6eea556aa2d214a99",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xb7c5c5aa4d42967efe906e1b66cb8df9cebf04f7",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xbaa3de6504690efb064420d89e871c27065cdd52",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xbebbfe5b549f5db6e6c78ca97cac19d1fb03082c",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xd2018bfaa266a9ec0a1a84b061640faa009def76",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xd5967fed03e85d1cce44cab284695b41bc675b5c",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xdb1c55f6926e7d847ddf8678905ad871a68199d2",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xe09b1ab8111c2729a76f16de96bc86a7af837928",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": true,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xe4eabdca81e31d9acbc4af76b30f532b6ed7f3bf",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xe82f0742a71a02b9e9ffc142fdcb6eb1ed06fb87",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xe894d54dca59cb53fe9cbc5155093605c7068220",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xec329ffc97d75fe03428ae155fc7793431487f63",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xf2570186500a46986f3139f65afedc2afe4f445d",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xf29ebe930a539a60279ace72c707cba851a57707",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-0xf70d589d76eebdd7c12cc5eec99f8f6fa4233b9e",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-etherpot-lotto",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-king-of-the-ether-throne",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-lotto",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-mishandled",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "sb-unchecked-low-level-calls-unchecked-return-value",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  }
+ ],
+ "P(b)": [
+  {
+   "id": "angle-transmuter-libgetters-unsafe-cast",
+   "version": "vulnerable",
+   "label": "arithmetic",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "angle-transmuter-libgetters-unsafe-cast",
+   "version": "fixed",
+   "label": "arithmetic",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "angle-transmuter-redeemer-reentrancy",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "angle-transmuter-redeemer-reentrancy",
+   "version": "fixed",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "angle-transmuter-swapper-reentrancy",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "angle-transmuter-swapper-reentrancy",
+   "version": "fixed",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "asymmetry-reth-div-before-mul",
+   "version": "vulnerable",
+   "label": "arithmetic",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "asymmetry-reth-div-before-mul",
+   "version": "fixed",
+   "label": "arithmetic",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "caviar-ethrouter-approval-dos",
+   "version": "vulnerable",
+   "label": "denial-of-service",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "caviar-ethrouter-approval-dos",
+   "version": "fixed",
+   "label": "denial-of-service",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "caviar-factory-predictable-salt",
+   "version": "vulnerable",
+   "label": "front-running",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "caviar-factory-predictable-salt",
+   "version": "fixed",
+   "label": "front-running",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "caviar-privatepool-uint128-overflow",
+   "version": "vulnerable",
+   "label": "arithmetic",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "caviar-privatepool-uint128-overflow",
+   "version": "fixed",
+   "label": "arithmetic",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "coinbase-multiownable-remove-owner-replay",
+   "version": "vulnerable",
+   "label": "signature-replay",
+   "state": "ran",
+   "marked": false,
+   "design_input": true,
+   "incumbent_kept": null
+  },
+  {
+   "id": "coinbase-multiownable-remove-owner-replay",
+   "version": "fixed",
+   "label": "signature-replay",
+   "state": "ran",
+   "marked": false,
+   "design_input": true,
+   "incumbent_kept": null
+  },
+  {
+   "id": "goodentry-gevault-pricex8-overflow",
+   "version": "vulnerable",
+   "label": "arithmetic",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "goodentry-gevault-pricex8-overflow",
+   "version": "fixed",
+   "label": "arithmetic",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "goodentry-v3proxy-unchecked-call",
+   "version": "vulnerable",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "goodentry-v3proxy-unchecked-call",
+   "version": "fixed",
+   "label": "unchecked-call",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "nextgen-auction-timestamp-boundary",
+   "version": "vulnerable",
+   "label": "time-manipulation",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "nextgen-auction-timestamp-boundary",
+   "version": "fixed",
+   "label": "time-manipulation",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "nextgen-core-mint-reentrancy",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "nextgen-core-mint-reentrancy",
+   "version": "fixed",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "nextgen-randomizer-rng-tokenhash",
+   "version": "vulnerable",
+   "label": "business-logic",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "nextgen-randomizer-rng-tokenhash",
+   "version": "fixed",
+   "label": "business-logic",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "oz-ecdsa-compact-malleability",
+   "version": "vulnerable",
+   "label": "signature-replay",
+   "state": "ran",
+   "marked": false,
+   "design_input": true,
+   "incumbent_kept": null
+  },
+  {
+   "id": "oz-ecdsa-compact-malleability",
+   "version": "fixed",
+   "label": "signature-replay",
+   "state": "ran",
+   "marked": false,
+   "design_input": true,
+   "incumbent_kept": null
+  },
+  {
+   "id": "oz-erc1155supply-reentrancy",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "oz-erc1155supply-reentrancy",
+   "version": "fixed",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "oz-governor-proposal-frontrun",
+   "version": "vulnerable",
+   "label": "front-running",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "oz-governor-proposal-frontrun",
+   "version": "fixed",
+   "label": "front-running",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "oz-initializable-reentrancy",
+   "version": "vulnerable",
+   "label": "initializer",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "oz-initializable-reentrancy",
+   "version": "fixed",
+   "label": "initializer",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "oz-multicall-erc2771-spoofing",
+   "version": "vulnerable",
+   "label": "access-control",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "oz-multicall-erc2771-spoofing",
+   "version": "fixed",
+   "label": "access-control",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "oz-timelockcontroller-reentrancy",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "oz-timelockcontroller-reentrancy",
+   "version": "fixed",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "oz-uupsupgradeable-onlyproxy",
+   "version": "vulnerable",
+   "label": "initializer",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "oz-uupsupgradeable-onlyproxy",
+   "version": "fixed",
+   "label": "initializer",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "parity-walletlibrary-initwallet",
+   "version": "vulnerable",
+   "label": "initializer",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "parity-walletlibrary-initwallet",
+   "version": "fixed",
+   "label": "initializer",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "renft-create-erc1155-reentrancy",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "renft-create-erc1155-reentrancy",
+   "version": "fixed",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "renft-create-rentpayload-replay",
+   "version": "vulnerable",
+   "label": "signature-replay",
+   "state": "ran",
+   "marked": false,
+   "design_input": true,
+   "incumbent_kept": null
+  },
+  {
+   "id": "renft-create-rentpayload-replay",
+   "version": "fixed",
+   "label": "signature-replay",
+   "state": "ran",
+   "marked": false,
+   "design_input": true,
+   "incumbent_kept": null
+  },
+  {
+   "id": "renft-guard-fallback-handler",
+   "version": "vulnerable",
+   "label": "access-control",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "renft-guard-fallback-handler",
+   "version": "fixed",
+   "label": "access-control",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "renft-signer-eip712",
+   "version": "vulnerable",
+   "label": "signature-replay",
+   "state": "ran",
+   "marked": false,
+   "design_input": true,
+   "incumbent_kept": null
+  },
+  {
+   "id": "renft-signer-eip712",
+   "version": "fixed",
+   "label": "signature-replay",
+   "state": "ran",
+   "marked": false,
+   "design_input": true,
+   "incumbent_kept": null
+  },
+  {
+   "id": "renft-stop-hook-dos",
+   "version": "vulnerable",
+   "label": "denial-of-service",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "renft-stop-hook-dos",
+   "version": "fixed",
+   "label": "denial-of-service",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "revert-lend-deadline-block-timestamp",
+   "version": "vulnerable",
+   "label": "front-running",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "revert-lend-deadline-block-timestamp",
+   "version": "fixed",
+   "label": "front-running",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "revert-lend-v3oracle-decimals-overflow",
+   "version": "vulnerable",
+   "label": "arithmetic",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "revert-lend-v3oracle-decimals-overflow",
+   "version": "fixed",
+   "label": "arithmetic",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "revert-lend-v3utils-execute-caller",
+   "version": "vulnerable",
+   "label": "access-control",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "revert-lend-v3utils-execute-caller",
+   "version": "fixed",
+   "label": "access-control",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "revert-lend-v3vault-onerc721-reentrancy",
+   "version": "vulnerable",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "revert-lend-v3vault-onerc721-reentrancy",
+   "version": "fixed",
+   "label": "reentrancy",
+   "state": "ran",
+   "marked": false,
+   "design_input": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "revert-lend-v3vault-permit-token",
+   "version": "vulnerable",
+   "label": "signature-replay",
+   "state": "ran",
+   "marked": false,
+   "design_input": true,
+   "incumbent_kept": null
+  },
+  {
+   "id": "revert-lend-v3vault-permit-token",
+   "version": "fixed",
+   "label": "signature-replay",
+   "state": "ran",
+   "marked": false,
+   "design_input": true,
+   "incumbent_kept": null
+  }
+ ],
+ "A": [
+  {
+   "id": "mut-ac-guard-access-control-fibonaccibalance",
+   "class": "access-control",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-ac-guard-access-control-arbitrary-location-write-simple",
+   "class": "access-control",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-ac-guard-access-control-incorrect-constructor-name1",
+   "class": "access-control",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-ac-guard-access-control-incorrect-constructor-name2",
+   "class": "access-control",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-ac-guard-access-control-incorrect-constructor-name3",
+   "class": "access-control",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-ac-guard-access-control-mapping-write",
+   "class": "access-control",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-ac-guard-access-control-multiowned-vulnerable",
+   "class": "access-control",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-ac-guard-access-control-mycontract",
+   "class": "access-control",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-ac-guard-access-control-parity-wallet-bug-2",
+   "class": "access-control",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-ac-guard-access-control-phishable",
+   "class": "access-control",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-ac-guard-access-control-proxy",
+   "class": "access-control",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-ac-guard-access-control-rubixi",
+   "class": "access-control",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-ac-guard-access-control-simple-suicide",
+   "class": "access-control",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-ac-guard-access-control-unprotected0",
+   "class": "access-control",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-ac-guard-access-control-wallet-02-refund-nosub",
+   "class": "access-control",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-ac-guard-access-control-wallet-03-wrong-constructor",
+   "class": "access-control",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-ac-guard-access-control-wallet-04-confused-sign",
+   "class": "access-control",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-ar-check-arithmetic-insecure-transfer",
+   "class": "arithmetic",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-ar-check-arithmetic-integer-overflow-1",
+   "class": "arithmetic",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-ar-check-arithmetic-integer-overflow-add",
+   "class": "arithmetic",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-ar-check-arithmetic-integer-overflow-benign-1",
+   "class": "arithmetic",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-ar-check-arithmetic-integer-overflow-mapping-sym-1",
+   "class": "arithmetic",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-ar-check-arithmetic-integer-overflow-minimal",
+   "class": "arithmetic",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-ar-check-arithmetic-integer-overflow-mul",
+   "class": "arithmetic",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-ar-check-arithmetic-integer-overflow-multitx-multifunc-feasible",
+   "class": "arithmetic",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-ar-check-arithmetic-integer-overflow-multitx-onefunc-feasible",
+   "class": "arithmetic",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-ar-check-arithmetic-overflow-single-tx",
+   "class": "arithmetic",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-ar-check-arithmetic-timelock",
+   "class": "arithmetic",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-ar-check-arithmetic-token",
+   "class": "arithmetic",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-ar-check-arithmetic-tokensalechallenge",
+   "class": "arithmetic",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-guard-reentrancy-0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-transfer-reentrancy-0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-guard-reentrancy-0x23a91059fdc9579a9fbd0edc5f2ea0bfdb70deb4",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-transfer-reentrancy-0x23a91059fdc9579a9fbd0edc5f2ea0bfdb70deb4",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-guard-reentrancy-0x4320e6f8c05b27ab4707cd1f6d5ce6f3e4b3a5a1",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-transfer-reentrancy-0x4320e6f8c05b27ab4707cd1f6d5ce6f3e4b3a5a1",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-guard-reentrancy-0x4e73b32ed6c35f570686b89848e5f39f20ecc106",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-transfer-reentrancy-0x4e73b32ed6c35f570686b89848e5f39f20ecc106",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-guard-reentrancy-0x561eac93c92360949ab1f1403323e6db345cbf31",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-transfer-reentrancy-0x561eac93c92360949ab1f1403323e6db345cbf31",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-guard-reentrancy-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-transfer-reentrancy-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-guard-reentrancy-0x7541b76cb60f4c60af330c208b0623b7f54bf615",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-transfer-reentrancy-0x7541b76cb60f4c60af330c208b0623b7f54bf615",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-guard-reentrancy-0x7a8721a9d64c74da899424c1b52acbf58ddc9782",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-transfer-reentrancy-0x7a8721a9d64c74da899424c1b52acbf58ddc9782",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-guard-reentrancy-0x7b368c4e805c3870b6c49a3f1f49f69af8662cf3",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-transfer-reentrancy-0x7b368c4e805c3870b6c49a3f1f49f69af8662cf3",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-guard-reentrancy-0x8c7777c45481dba411450c228cb692ac3d550344",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-transfer-reentrancy-0x8c7777c45481dba411450c228cb692ac3d550344",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-guard-reentrancy-0x93c32845fae42c83a70e5f06214c8433665c2ab5",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-transfer-reentrancy-0x93c32845fae42c83a70e5f06214c8433665c2ab5",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-guard-reentrancy-0x941d225236464a25eb18076df7da6a91d0f95e9e",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-transfer-reentrancy-0x941d225236464a25eb18076df7da6a91d0f95e9e",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-guard-reentrancy-0x96edbe868531bd23a6c05e9d0c424ea64fb1b78b",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-transfer-reentrancy-0x96edbe868531bd23a6c05e9d0c424ea64fb1b78b",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-guard-reentrancy-0xaae1f51cf3339f18b6d3f3bdc75a5facd744b0b8",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-transfer-reentrancy-0xaae1f51cf3339f18b6d3f3bdc75a5facd744b0b8",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-guard-reentrancy-0xb5e1b1ee15c6fa0e48fce100125569d430f1bd12",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-transfer-reentrancy-0xb5e1b1ee15c6fa0e48fce100125569d430f1bd12",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-guard-reentrancy-0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-transfer-reentrancy-0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-guard-reentrancy-0xbaf51e761510c1a11bf48dd87c0307ac8a8c8a4f",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-transfer-reentrancy-0xbaf51e761510c1a11bf48dd87c0307ac8a8c8a4f",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-guard-reentrancy-0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-transfer-reentrancy-0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-guard-reentrancy-0xcead721ef5b11f1a7b530171aab69b16c5e66b6e",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-transfer-reentrancy-0xcead721ef5b11f1a7b530171aab69b16c5e66b6e",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-guard-reentrancy-0xf015c35649c82f5467c9c74b7f28ee67665aad68",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-transfer-reentrancy-0xf015c35649c82f5467c9c74b7f28ee67665aad68",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-guard-reentrancy-etherbank",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-transfer-reentrancy-etherbank",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-guard-reentrancy-etherstore",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-transfer-reentrancy-etherstore",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-guard-reentrancy-modifier-reentrancy",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-guard-reentrancy-reentrance",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-transfer-reentrancy-reentrance",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-guard-reentrancy-reentrancy-bonus",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-guard-reentrancy-reentrancy-cross-function",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-guard-reentrancy-reentrancy-dao",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-guard-reentrancy-reentrancy-simple",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-transfer-reentrancy-reentrancy-simple",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-guard-reentrancy-simple-dao",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-re-guard-reentrancy-spank-chain-payment",
+   "class": "reentrancy",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0x07f7ecb66d788ab01dc93b9b71a88401de7d0f2e",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0x0cbe050f75bc8f8c2d6c0d249fea125fd6e1acc9",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0x19cf8481ea15427a98ba3cdd6d9e14690011ab10",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0x2972d548497286d18e92b5fa1f8f9139e5653fd2",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0x3e013fc32a54c4c5b6991ba539dcd0ec4355c859",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0x3f2ef511aa6e75231e4deafc7a3d2ecab3741de2",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0x4051334adc52057aca763453820cb0e045076ef3",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0x4a66ad0bca2d700f11e1f2fc2c106f7d3264504c",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0x4b71ad9c1a84b9b643aa54fdd66e2dec96e8b152",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0x524960d55174d912768678d8c606b4d50b79d7b1",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0x52d2e0f9b01101a59b38a3d05c80b7618aeed984",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0x5aa88d2901c68fda244f1d0584400368d2c8e739",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0x610495793564aed0f9c7fc48dc4c7c9151d34fd6",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0x663e4229142a27f00bafb5d087e1e730648314c3",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0x70f9eddb3931491aab1aeafbc1e7f1ca2a012db4",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0x78c2a1e91b52bca4130b6ed9edd9fbcfd4671c37",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0x7a4349a749e59a5736efb7826ee3496a2dfd5489",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0x7d09edb07d23acb532a82be3da5c17d9d85806b4",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0x806a6bd219f162442d992bdc4ee6eba1f2c5a707",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0x84d9ec85c9c568eb332b7226a8f826d897e0a4a8",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0x89c1b3807d4c67df034fffb62f3509561218d30b",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0x958a8f594101d2c0485a52319f29b2647f2ebc06",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0x9d06cbafa865037a01d322d3f4222fa3e04e5488",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0xa1fceeff3acc57d257b917e30c4df661401d6431",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0xa46edd6a9a93feec36576ee5048146870ea2c3ae",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0xb0510d68f210b7db66e8c7c814f22680f2b8d1d6",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0xb11b2fed6c9354f7aa2f658d3b4d7b31d8a13b77",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0xb37f18af15bafb869a065b61fc83cfc44ed9cc27",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0xb620cee6b52f96f3c6b253e6eea556aa2d214a99",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0xb7c5c5aa4d42967efe906e1b66cb8df9cebf04f7",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0xbaa3de6504690efb064420d89e871c27065cdd52",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0xbebbfe5b549f5db6e6c78ca97cac19d1fb03082c",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0xd2018bfaa266a9ec0a1a84b061640faa009def76",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0xd5967fed03e85d1cce44cab284695b41bc675b5c",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0xdb1c55f6926e7d847ddf8678905ad871a68199d2",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0xe09b1ab8111c2729a76f16de96bc86a7af837928",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": true,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0xe4eabdca81e31d9acbc4af76b30f532b6ed7f3bf",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0xe82f0742a71a02b9e9ffc142fdcb6eb1ed06fb87",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0xe894d54dca59cb53fe9cbc5155093605c7068220",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0xec329ffc97d75fe03428ae155fc7793431487f63",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0xf2570186500a46986f3139f65afedc2afe4f445d",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0xf29ebe930a539a60279ace72c707cba851a57707",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-0xf70d589d76eebdd7c12cc5eec99f8f6fa4233b9e",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-etherpot-lotto",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-king-of-the-ether-throne",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-lotto",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  },
+  {
+   "id": "mut-uc-require-unchecked-low-level-calls-mishandled",
+   "class": "unchecked-call",
+   "state": "ran",
+   "flagged": false,
+   "incumbent_kept": null
+  }
+ ],
+ "R": [
+  {
+   "id": "coinbase-multiownable-remove-owner-replay",
+   "state": "ran",
+   "fires_at_label": false
+  },
+  {
+   "id": "oz-ecdsa-compact-malleability",
+   "state": "ran",
+   "fires_at_label": false
+  },
+  {
+   "id": "renft-create-rentpayload-replay",
+   "state": "ran",
+   "fires_at_label": false
+  },
+  {
+   "id": "renft-signer-eip712",
+   "state": "ran",
+   "fires_at_label": false
+  },
+  {
+   "id": "revert-lend-v3vault-permit-token",
+   "state": "ran",
+   "fires_at_label": false
+  }
+ ]
+}
