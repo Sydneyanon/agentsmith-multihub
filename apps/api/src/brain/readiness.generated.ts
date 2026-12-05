@@ -9,7 +9,7 @@ export const READINESS_RECORD: Readiness = {
   "commit": "435a29d",
   "sha256": "74f9de78639670358559fab0195f367887704fca9a97364eed355851e76c022a"
  },
- "passed": 2,
+ "passed": 1,
  "total": 8,
  "gates": [
   {
@@ -125,35 +125,30 @@ export const READINESS_RECORD: Readiness = {
    "id": "G3",
    "label": "Tools can read the code",
    "version": 2,
-   "status": "pass",
-   "live": "SmartBugs 4/143 (4 listed) · recovered 18.5%",
+   "status": "in progress",
+   "live": "no coverage run on the verified active image yet",
    "source": [
     {
      "path": "deploy/tools/tools.lock.json",
-     "commit": "c100185",
-     "sha256": "f567d6ef9c68e842126019afd3f372747599eea2f89005799406b2c5cee3f498"
-    },
-    {
-     "path": "eval/brief/Q-018/active-image-run-2.json",
-     "commit": "1f8c767",
-     "sha256": "f53bc60b46d019b32c9a051bafd571ea561ceaea697ba8eec483638367fc407a"
+     "commit": "1d1ee63",
+     "sha256": "f0bb47807d03b37256843db86fb6725990e721ef28ab17429c71f860c19724a6"
     }
    ],
    "thresholds": [
     {
      "rule": "smartbugs not_analysed <= 0, not counting the listed non-blocking files",
      "set_by": "Grok 0bd36050 #17 (G3 v2); accepted by TSK-DECISIONS #15",
-     "holds": true,
-     "reading": "SmartBugs: 4 of 143 not analysed; 4 of 4 listed non-blocking files with the same reason, 0 other"
+     "holds": null,
+     "reading": "not measured"
     },
     {
      "rule": "recovered failure_rate <= 0.25",
      "set_by": "CLAUDE-BRIEF Q-018",
-     "holds": true,
-     "reading": "recovered: 86 of 466 not analysed (18.5%)"
+     "holds": null,
+     "reading": "not measured"
     }
    ],
-   "note": "Image 98366914d31e…. Non-blocking, always listed: parity_wallet_bug_1 (pragma 0.4.9); reentrancy_bonus; reentrancy_cross_function; 0x89c1b380… (constants_folding NotConstant). Matched by file id."
+   "note": "G3 reads in progress until a coverage run on the rebuilt, verified active image lands (its record carries image_id and the lock sha256)."
   },
   {
    "id": "G4",
