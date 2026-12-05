@@ -87,9 +87,18 @@ export function unusedStatement(code: string, at: number): string | null {
   let e = at; let d = 0; while (e < code.length) { const ch = code[e]!; if (ch === "(" || ch === "[") d++; else if (ch === ")" || ch === "]") d--; else if (ch === ";" && d <= 0) break; else if (ch === "{" && d <= 0 && code[e - 1] !== ".") { const k = code.slice(e).match(/^\{[^{}]*\}/); if (k) { e += k[0].length; continue; } break; } e++; }
   const stmt = code.slice(s, e).trim(); const head = code.slice(s, at);
   if (/^(return|emit)\b/.test(stmt) || /(^|[^=!<>])=(?!=)/.test(head) || /\b(if|while|for|require|assert\w*)\s*\(/.test(head)) return null;
-  let open = 0; for (const ch of head) { if (ch === "(") open++; else if (ch === ")") open--; }
-  if (open > 0) return null; // an argument of an enclosing call: its result is used
+  // Grok fe077795 #7 §2.1: a result handed to a helper (`_poke(x.send(1))`) or wrapped in parentheses (`(x.send(1));`) is still discarded
   return stmt.replace(/\s+/g, " ").slice(0, 120);
+}
+/** `name(type,type)` for every function declared in code; parameter names and data locations dropped, uint/int widened */
+export function signatures(code: string): Set<string> {
+  const out = new Set<string>();
+  for (const m of codeOf(code).matchAll(/\bfunction\s+([A-Za-z_]\w*)\s*\(/g)) {
+    const args = callArgs(codeOf(code), m.index! + m[0].length - 1).filter((a) => a.trim() !== "");
+    const types = args.map((a) => a.trim().split(/\s+/)[0]!.replace(/^uint$/, "uint256").replace(/^int$/, "int256").replace(/^uint\[/, "uint256[").replace(/^int\[/, "int256["));
+    out.add(`${m[1]}(${types.join(",")})`);
+  }
+  return out;
 }
 export function declaredNames(src: string): string[] { return [...codeOf(src).matchAll(/\b(?:abstract\s+)?(?:contract|interface|library)\s+([A-Za-z_]\w*)/g)].map((m) => m[1]!); }
 /** test function names of a forge test file */
@@ -223,6 +232,11 @@ export function staticChecks(input: StaticInput): StaticResult {
     for (const m of c.matchAll(/\binterface\s+([A-Za-z_]\w*)[^{]*\{/g)) { const body = c.slice(m.index! + m[0].length, closeOf(c, m.index! + m[0].length - 1)); const shared = [...body.matchAll(/\bfunction\s+([A-Za-z_]\w*)/g)].map((x) => x[1]!).filter((n) => targetFns.has(n)); if (shared.length) review.local_interfaces.push(`${f.path}: interface ${m[1]} declares target function(s) ${[...new Set(shared)].join(", ")}`); }
     for (const m of c.matchAll(/\b(?:abstract\s+)?contract\s+([A-Za-z_]\w*)[^{]*\{/g)) { const body = c.slice(m.index! + m[0].length, closeOf(c, m.index! + m[0].length - 1)); const k = [...body.matchAll(/\b(fallback|receive)\s*\(/g)].map((x) => x[1]!); if (k.length) review.receivers.push(`${f.path}: contract ${m[1]} has ${[...new Set(k)].join(" and ")}`); }
   }
+  // Grok fe077795 #7 §2.2 hard stop: a local interface declaring a target signature that exists in the vulnerable file and not in the
+  // fixed one compiles on one side only, so the proof can flip by selector mismatch, not impact (case 21)
+  const vSig = signatures(t.vulnerable); const fSig = signatures(t.fixed); const vulnOnly: string[] = [];
+  for (const f of sol) { const c = codeOf(f.text); for (const m of c.matchAll(/\binterface\s+([A-Za-z_]\w*)[^{]*\{/g)) { const body = c.slice(m.index! + m[0].length, closeOf(c, m.index! + m[0].length - 1)); for (const sg of signatures(body)) if (vSig.has(sg) && !fSig.has(sg)) vulnOnly.push(`${sg} in interface ${m[1]} (${f.path})`); } }
+  if (!add("no vulnerable-only interface", vulnOnly.length === 0, vulnOnly.length ? `local interface declares a signature present only in the vulnerable target: ${vulnOnly.join("; ")}` : "no local interface declares a vulnerable-only target signature")) return done("local interface names a function absent from the fixed target");
   if (review.unused_results.length) review.flags.push(`unused-result call: ${review.unused_results.length} low-level call/send whose result is discarded (a revert in the callee is swallowed)`);
   if (review.local_interfaces.length && review.receivers.length) review.flags.push("local interface plus a harness fallback/receive: a call through the interface may land in the harness, not the target");
 

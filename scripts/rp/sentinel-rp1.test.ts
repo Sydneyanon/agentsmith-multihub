@@ -216,3 +216,24 @@ describe("RP-1 Sentinel post-trial review items (Grok fe077795 #4)", () => {
     expect(r.failure).toBeNull(); expect(r.review.flags.length).toBe(2);
   });
 });
+
+describe("RP-1 Sentinel RP-2 items (Grok fe077795 #7 §2)", () => {
+  it("§2.1: a discarded result handed to a helper, or wrapped in parentheses, is flagged; an assigned or asserted one is not", () => {
+    for (const b of [`_poke(payable(address(v)).send(1)); ${GOOD}`, `(payable(address(v)).send(1)); ${GOOD}`, `abi.encode(address(v).call("")); ${GOOD}`])
+      expect(one(b, "").review.unused_results.length, b).toBe(1);
+    expect(one(`bool ok = payable(address(v)).send(1); ok; ${GOOD}`).review.unused_results).toEqual([]);
+  });
+  it("§2.2: a local interface with a signature only the vulnerable target has is a hard stop; a shared signature is only flagged", async () => {
+    const { signatures } = await import("./sentinel-rp1.js");
+    expect([...signatures("function f(uint a, address payable b, bytes memory c) external; function g() public {}")]).toEqual(["f(uint256,address,bytes)", "g()"]);
+    const target = { path: "src/W.sol", contract: "W", vulnerable: "pragma solidity ^0.8.20;\ncontract W { function removeOwnerAtIndex(uint256 i) external {} function owner() external {} }\n",
+      fixed: "pragma solidity ^0.8.20;\ncontract W { function removeOwnerAtIndex(uint256 i, bytes32 o) external {} function owner() external {} }\n" };
+    const body = (iface: string) => `pragma solidity ^0.8.20;\nimport "forge-std/Test.sol";\nimport "../src/W.sol";\n${iface}\ncontract T is Test {\n W w;\n function setUp() public { w = new W(); }\n function test_drain() public {\n w.owner(); assertEq(address(w).balance, 0);\n }\n}\n`;
+    const run2 = (iface: string) => staticChecks({ files: [{ path: "test/T.t.sol", text: body(iface) }], target, readme: "test_drain", proof: { proof_test: "test_drain", impact: "x" } });
+    const bad = run2("interface IOld { function removeOwnerAtIndex(uint256) external; }");
+    expect(bad.failure).toBe("local interface names a function absent from the fixed target");
+    expect(bad.checks.find((c) => c.check === "no vulnerable-only interface")!.detail).toMatch(/removeOwnerAtIndex\(uint256\) in interface IOld/);
+    const ok = run2("interface IOwn { function owner() external; }");
+    expect(ok.failure).toBeNull(); expect(ok.review.local_interfaces.length).toBe(1);
+  });
+});
