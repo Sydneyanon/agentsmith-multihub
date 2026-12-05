@@ -400,7 +400,8 @@ const FORGE_PLAIN: Record<string, string> = { building: "being built", built: "b
   "measured-on-real-code": "measured on real code", "promotion-requested": "waiting for approval", promoted: "promoted, in use" };
 const CAUSE_PLAIN: Record<string, string> = { "model-defect": "A mistake in how it reads code", "rule-defect": "A mistake in a rule", "data-gap": "Missing information",
   "blind-spot": "A blind spot", "rule-scope": "A rule that asked too narrowly", "experiment-reach": "Tests it could not run", cost: "Too costly", overlap: "Repeating the engines",
-  "by-design": "Working as designed", tooling: "A tool limitation", process: "A mistake in how the work was done" };
+  "by-design": "Working as designed", tooling: "A tool limitation", process: "A mistake in how the work was done",
+  mapping: "Spotted, but counted as the wrong kind of bug", location: "Spotted in the right file, not the right function" };
 /** Each lesson in one plain sentence. A lesson without one here falls back to its kind and its recorded action, so a new lesson is never hidden. */
 export const LESSON_PLAIN: Record<string, string> = {
   L1: "It treated a multi-signature check as \"no check at all\", so it asked about functions that were actually protected.",

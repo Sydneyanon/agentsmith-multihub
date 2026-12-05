@@ -1,7 +1,7 @@
 // GENERATED from eval/brief/P2-misses/misses.json by `npx tsx scripts/calibration/misses.ts --module`. Do not edit.
 import type { RealMisses } from "./sources.js";
 
-export const REAL_MISSES_META = { path: "eval/brief/P2-misses/misses.json", sha256: "cd7f3fbb890e7e7dd564646284f47ea71b881a9b060af6a0f8691c0b36c1ce0a" } as const;
+export const REAL_MISSES_META = { path: "eval/brief/P2-misses/misses.json", sha256: "bfc14eada34fae52793cfa048033290a4f8ecb8289941ae8bded34a762d5c68e" } as const;
 export const REAL_MISSES: RealMisses = {
   "schema": "agentsmith-p2-misses/1",
   "data_kind": "dev",
@@ -112,8 +112,10 @@ export const REAL_MISSES: RealMisses = {
   ],
   "n30": [
     "coinbase-multiownable-remove-owner-replay",
+    "oz-initializable-reentrancy"
+  ],
+  "function_attribution": [
     "nextgen-core-mint-reentrancy",
-    "oz-initializable-reentrancy",
     "revert-lend-v3vault-onerc721-reentrancy"
   ],
   "misses": [
@@ -370,7 +372,7 @@ export const REAL_MISSES: RealMisses = {
         "why": "a finding of a counting class was in the file, not in the labelled function"
       },
       "needed_capability": "solidity-reentrancy",
-      "route": "N-30",
+      "route": "function-attribution",
       "engines": {
         "structural": "detected",
         "slither": "not_analysed (abstained:compile_failed)",
@@ -720,7 +722,7 @@ export const REAL_MISSES: RealMisses = {
         "why": "a finding of a counting class was in the file, not in the labelled function"
       },
       "needed_capability": "solidity-reentrancy",
-      "route": "N-30",
+      "route": "function-attribution",
       "engines": {
         "structural": "detected",
         "slither": "not_analysed (abstained:compile_failed)",

@@ -33,7 +33,7 @@ describe("Phase 2 miss table", () => {
     expect(by["f-unmapped"]!.closest.engines).toEqual(["solc-version"]);
     expect(by["g-file"]!.closest.engines).toEqual(["structural"]);
     expect(by["b-silent-reentrancy"]!.pragma).toBe("^0.8.20");
-    expect(ms.map((m) => m.route)).toEqual(["engine-candidate", "engine-candidate", "engine-candidate", "engine-candidate", "N-30", "N-30"]);
+    expect(ms.map((m) => m.route)).toEqual(["engine-candidate", "engine-candidate", "engine-candidate", "engine-candidate", "N-30", "function-attribution"]);
     expect(by["c-silent-signature"]!.needed_capability).toBe("solidity-signature");
   });
   it("no_capability groups: biggest first, then by name; a pair without a record is an error", () => {

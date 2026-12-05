@@ -12,6 +12,7 @@ export type LessonCause =
   | "cost"              // too slow or too expensive for what it returns
   | "overlap"           // an existing engine already raises it
   | "mapping"           // an engine fired at the bug, but its finding's class does not count for the label (route: N-30)
+  | "location"          // a finding of a counting class was in the file, not in the labelled function (route: function attribution)
   | "by-design"         // the behaviour is intended, not a bug
   | "tooling"           // the measurement instrument itself was wrong
   | "process";          // how the work was done, not what the Brain knows

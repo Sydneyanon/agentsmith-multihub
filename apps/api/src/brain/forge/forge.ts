@@ -64,18 +64,22 @@ export function weaknesses(): Weakness[] {
       statement: `${ms.length} confirmed real ${ms.length === 1 ? "bug" : "bugs"} of class ${ms[0]!.class} missed: ${none} with nothing fired, ${ms.length - none} flagged only without a class; ${claimed.length ? `the class is claimed by ${claimed.join(" and ")}, which raised nothing that counts` : "no engine claims the class"} (${ms.map((m) => m.id).join(", ")}).`,
       metric: { name: `missed of ${rm.n} confirmed dev pairs`, value: `${ms.length} (nothing fired ${none})` } });
   }
-  // W6 mapping: an engine fired at the bug (unmapped detector, or a counting finding in the file but not the function); the fix is
-  // the class map or the location rule, not a new engine (route N-30).
+  // W6 mapping: a detector fired but its class does not count for the label; the fix is the class map, not a new engine (route N-30).
   for (const m of rm.misses.filter((x) => x.route === "N-30"))
     out.push({ id: `W-MAP-${m.id}`, kind: "mapping", evidence: [src.path], lessons: [],
       statement: `${m.id} (${m.class}): ${m.closest.engines.join(", ")} ${m.closest.why}.`, metric: { name: "miss reason", value: m.reason } });
+  // W7 location: a counting finding was in the file but not in the labelled function; the fix is function attribution, not a class
+  // map (Grok, thread 0bd36050 #4).
+  for (const m of rm.misses.filter((x) => x.route === "function-attribution"))
+    out.push({ id: `W-LOC-${m.id}`, kind: "location", evidence: [src.path], lessons: [],
+      statement: `${m.id} (${m.class}): ${m.closest.engines.join(", ")}: ${m.closest.why}.`, metric: { name: "miss reason", value: m.reason } });
   return out;
 }
 
 export interface Proposal { id: string; rule: string; addresses: string[]; lessons: string[]; idea: string;
   /** PR3 only: extend-existing when an engine's class map already claims the class (it should have found these), else new-engine */
   engine_change?: { kind: "extend-existing" | "new-engine"; engines: string[] }; preregistration_draft: { fixtures: string; comparison: string; pass_rule: string; real_code: string } }
-/** Fixed proposal rules (PR1 to PR5): each weakness kind has one kind of answer, and every proposal cites what it acts on. */
+/** Fixed proposal rules (PR1 to PR6): each weakness kind has one kind of answer, and every proposal cites what it acts on. */
 export function proposals(ws: Weakness[] = weaknesses()): Proposal[] {
   const by = (k: Weakness["kind"]) => ws.filter((w) => w.kind === k);
   const out: Proposal[] = [];
@@ -101,8 +105,13 @@ export function proposals(ws: Weakness[] = weaknesses()): Proposal[] {
       preregistration_draft: { fixtures: "each mechanism, its fixed version, and a safe look-alike", comparison: "every existing producer on the same fixtures", pass_rule: "fires on the mechanism, not on the fix or the look-alike", real_code: "unseen repositories only: the items that exposed the gap are seen and cannot grade it" } }); }
   const mapping = by("mapping");
   if (mapping.length) out.push({ id: "P-MAP-N30", rule: "PR5", addresses: mapping.map((w) => w.id), lessons: [],
-    idea: "Route to N-30: fix the class map or the location rule for detectors that fired at the bug; no new engine.",
-    preregistration_draft: { fixtures: "not needed: a mapping change, checked on the fixed versions for new false alarms", comparison: "the scoreboard before and after the mapping change", pass_rule: "the routed items count at their location; no new false alarm on fixed versions", real_code: "re-score the dev pairs; the held-out set only through Grok" } });
+    idea: "Route to N-30: fix the class map for detectors that fired at the bug; no new engine.",
+    // the class-precision bound is required in every class-map prereg (Grok, thread 0bd36050 #4: n30-class-map/1 passed recall at 5/24 precision)
+    preregistration_draft: { fixtures: "not needed: a mapping change, checked on the fixed versions for new false alarms", comparison: "the scoreboard before and after the mapping change", pass_rule: "the routed items count at their location; no new false alarm on fixed versions; class precision (files of the mapped class among all library vulnerable files the detector marks) at least a preregistered bound, 50% by default", real_code: "re-score the dev pairs; the held-out set only through Grok" } });
+  const location = by("location");
+  if (location.length) out.push({ id: "P-LOC-FUNCTION", rule: "PR6", addresses: location.map((w) => w.id), lessons: [],
+    idea: "Function attribution: a finding of a counting class was in the file but not in the labelled function; attribute findings to the function they belong to (call graph, modifiers, inherited code) before counting location. No class-map change, no new engine.",
+    preregistration_draft: { fixtures: "a finding in a helper or modifier reached from the labelled function, and a twin where the helper is not reached", comparison: "the location rule before and after, on the same stored cells", pass_rule: "the routed items count at their location; the twin does not; no item that counted before stops counting", real_code: "re-score the dev pairs; the held-out set only through Grok" } });
   const overlap = by("overlap");
   if (overlap.length) out.push({ id: "P-OVERLAP", rule: "PR4", addresses: overlap.map((w) => w.id), lessons: [...new Set(overlap.flatMap((w) => w.lessons))],
     idea: "Rank and report Brain-only questions first; measure contribution only on them.",

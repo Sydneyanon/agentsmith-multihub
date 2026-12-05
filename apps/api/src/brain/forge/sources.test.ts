@@ -35,11 +35,12 @@ describe("Forge weakness sources: registered, pinned, read", () => {
     expect(REAL_MISSES.by_reason).toEqual(want);
     expect(REAL_MISSES.missed).toBe(sb.metrics["2_still_missed"].missed);
   });
-  it("every engine-candidate miss lands in exactly one capability-gap weakness, every N-30 miss in one mapping weakness", () => {
+  it("every engine-candidate miss lands in one capability-gap weakness, every N-30 miss in one mapping weakness, every location miss in one location weakness", () => {
     const ws = weaknesses();
+    const want = (m: (typeof REAL_MISSES.misses)[number]) => (m.route === "N-30" ? `W-MAP-${m.id}` : m.route === "function-attribution" ? `W-LOC-${m.id}` : `W-GAP-${m.needed_capability}`);
     for (const m of REAL_MISSES.misses) {
-      const hits = ws.filter((w) => w.statement.includes(m.id) && (m.route === "N-30" ? w.kind === "mapping" : w.id.startsWith("W-GAP-")));
-      expect(hits.map((w) => w.id), m.id).toEqual([m.route === "N-30" ? `W-MAP-${m.id}` : `W-GAP-${m.needed_capability}`]);
+      const hits = ws.filter((w) => w.statement.includes(m.id) && (w.id.startsWith("W-GAP-") || w.kind === "mapping" || w.kind === "location"));
+      expect(hits.map((w) => w.id), m.id).toEqual([want(m)]);
     }
   });
 });

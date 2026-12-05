@@ -254,9 +254,9 @@
       "id": "P1-real-pairs",
       "kind": "real-pair-misses",
       "path": "eval/brief/P2-misses/misses.json",
-      "sha256": "cd7f3fbb890e7e7dd564646284f47ea71b881a9b060af6a0f8691c0b36c1ce0a",
+      "sha256": "bfc14eada34fae52793cfa048033290a4f8ecb8289941ae8bded34a762d5c68e",
       "data_kind": "dev",
-      "read_by": "weaknesses() W5 capability gaps, W6 mapping"
+      "read_by": "weaknesses() W5 capability gaps, W6 mapping, W7 location"
     }
   ],
   "weaknesses": [
@@ -517,19 +517,6 @@
       }
     },
     {
-      "id": "W-MAP-nextgen-core-mint-reentrancy",
-      "kind": "mapping",
-      "evidence": [
-        "eval/brief/P2-misses/misses.json"
-      ],
-      "lessons": [],
-      "statement": "nextgen-core-mint-reentrancy (reentrancy): structural a finding of a counting class was in the file, not in the labelled function.",
-      "metric": {
-        "name": "miss reason",
-        "value": "file_level_only"
-      }
-    },
-    {
       "id": "W-MAP-oz-initializable-reentrancy",
       "kind": "mapping",
       "evidence": [
@@ -543,13 +530,26 @@
       }
     },
     {
-      "id": "W-MAP-revert-lend-v3vault-onerc721-reentrancy",
-      "kind": "mapping",
+      "id": "W-LOC-nextgen-core-mint-reentrancy",
+      "kind": "location",
       "evidence": [
         "eval/brief/P2-misses/misses.json"
       ],
       "lessons": [],
-      "statement": "revert-lend-v3vault-onerc721-reentrancy (reentrancy): structural a finding of a counting class was in the file, not in the labelled function.",
+      "statement": "nextgen-core-mint-reentrancy (reentrancy): structural: a finding of a counting class was in the file, not in the labelled function.",
+      "metric": {
+        "name": "miss reason",
+        "value": "file_level_only"
+      }
+    },
+    {
+      "id": "W-LOC-revert-lend-v3vault-onerc721-reentrancy",
+      "kind": "location",
+      "evidence": [
+        "eval/brief/P2-misses/misses.json"
+      ],
+      "lessons": [],
+      "statement": "revert-lend-v3vault-onerc721-reentrancy (reentrancy): structural: a finding of a counting class was in the file, not in the labelled function.",
       "metric": {
         "name": "miss reason",
         "value": "file_level_only"
@@ -782,16 +782,30 @@
       "rule": "PR5",
       "addresses": [
         "W-MAP-coinbase-multiownable-remove-owner-replay",
-        "W-MAP-nextgen-core-mint-reentrancy",
-        "W-MAP-oz-initializable-reentrancy",
-        "W-MAP-revert-lend-v3vault-onerc721-reentrancy"
+        "W-MAP-oz-initializable-reentrancy"
       ],
       "lessons": [],
-      "idea": "Route to N-30: fix the class map or the location rule for detectors that fired at the bug; no new engine.",
+      "idea": "Route to N-30: fix the class map for detectors that fired at the bug; no new engine.",
       "preregistration_draft": {
         "fixtures": "not needed: a mapping change, checked on the fixed versions for new false alarms",
         "comparison": "the scoreboard before and after the mapping change",
-        "pass_rule": "the routed items count at their location; no new false alarm on fixed versions",
+        "pass_rule": "the routed items count at their location; no new false alarm on fixed versions; class precision (files of the mapped class among all library vulnerable files the detector marks) at least a preregistered bound, 50% by default",
+        "real_code": "re-score the dev pairs; the held-out set only through Grok"
+      }
+    },
+    {
+      "id": "P-LOC-FUNCTION",
+      "rule": "PR6",
+      "addresses": [
+        "W-LOC-nextgen-core-mint-reentrancy",
+        "W-LOC-revert-lend-v3vault-onerc721-reentrancy"
+      ],
+      "lessons": [],
+      "idea": "Function attribution: a finding of a counting class was in the file but not in the labelled function; attribute findings to the function they belong to (call graph, modifiers, inherited code) before counting location. No class-map change, no new engine.",
+      "preregistration_draft": {
+        "fixtures": "a finding in a helper or modifier reached from the labelled function, and a twin where the helper is not reached",
+        "comparison": "the location rule before and after, on the same stored cells",
+        "pass_rule": "the routed items count at their location; the twin does not; no item that counted before stops counting",
         "real_code": "re-score the dev pairs; the held-out set only through Grok"
       }
     },

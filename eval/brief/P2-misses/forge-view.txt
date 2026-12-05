@@ -1,7 +1,7 @@
 $ npx tsx scripts/forge-view-text.ts   (forgeView(): sources, weaknesses and proposals only)
 
 sources:
-  P1-real-pairs real-pair-misses eval/brief/P2-misses/misses.json sha256 cd7f3fbb890e7e7dd564646284f47ea71b881a9b060af6a0f8691c0b36c1ce0a (dev; weaknesses() W5 capability gaps, W6 mapping)
+  P1-real-pairs real-pair-misses eval/brief/P2-misses/misses.json sha256 bfc14eada34fae52793cfa048033290a4f8ecb8289941ae8bded34a762d5c68e (dev; weaknesses() W5 capability gaps, W6 mapping, W7 location)
 
 weaknesses:
   W-BLIND-K3 [blind-spot solidity-reentrancy] producers locating it: 0 of 2
@@ -40,12 +40,12 @@ weaknesses:
       1 confirmed real bug of class initializer missed: 1 with nothing fired, 0 flagged only without a class; the class is claimed by structural, which raised nothing that counts (oz-uupsupgradeable-onlyproxy).
   W-MAP-coinbase-multiownable-remove-owner-replay [mapping] miss reason: unmapped_detector_fired
       coinbase-multiownable-remove-owner-replay (signature): assembly, dead-code, solc-version fired, but its class does not count for the label.
-  W-MAP-nextgen-core-mint-reentrancy [mapping] miss reason: file_level_only
-      nextgen-core-mint-reentrancy (reentrancy): structural a finding of a counting class was in the file, not in the labelled function.
   W-MAP-oz-initializable-reentrancy [mapping] miss reason: unmapped_detector_fired
       oz-initializable-reentrancy (initializer): solc-version fired, but its class does not count for the label.
-  W-MAP-revert-lend-v3vault-onerc721-reentrancy [mapping] miss reason: file_level_only
-      revert-lend-v3vault-onerc721-reentrancy (reentrancy): structural a finding of a counting class was in the file, not in the labelled function.
+  W-LOC-nextgen-core-mint-reentrancy [location] miss reason: file_level_only
+      nextgen-core-mint-reentrancy (reentrancy): structural: a finding of a counting class was in the file, not in the labelled function.
+  W-LOC-revert-lend-v3vault-onerc721-reentrancy [location] miss reason: file_level_only
+      revert-lend-v3vault-onerc721-reentrancy (reentrancy): structural: a finding of a counting class was in the file, not in the labelled function.
 
 proposals:
   P-MODEL-DEFECT PR1 <- W-MODEL-L1, W-MODEL-L2, W-MODEL-L7
@@ -70,7 +70,9 @@ proposals:
       An engine candidate for solidity-initializer: 1 known bug no engine located, 1 with nothing fired (W-GAP-solidity-initializer).
   P-CAP-solidity-time-manipulation PR3 [new-engine] <- W-GAP-solidity-time-manipulation
       An engine candidate for solidity-time-manipulation: 1 known bug no engine located, 0 with nothing fired (W-GAP-solidity-time-manipulation).
-  P-MAP-N30 PR5 <- W-MAP-coinbase-multiownable-remove-owner-replay, W-MAP-nextgen-core-mint-reentrancy, W-MAP-oz-initializable-reentrancy, W-MAP-revert-lend-v3vault-onerc721-reentrancy
-      Route to N-30: fix the class map or the location rule for detectors that fired at the bug; no new engine.
+  P-MAP-N30 PR5 <- W-MAP-coinbase-multiownable-remove-owner-replay, W-MAP-oz-initializable-reentrancy
+      Route to N-30: fix the class map for detectors that fired at the bug; no new engine.
+  P-LOC-FUNCTION PR6 <- W-LOC-nextgen-core-mint-reentrancy, W-LOC-revert-lend-v3vault-onerc721-reentrancy
+      Function attribution: a finding of a counting class was in the file but not in the labelled function; attribute findings to the function they belong to (call graph, modifiers, inherited code) before counting location. No class-map change, no new engine.
   P-OVERLAP PR4 <- W-OVERLAP-LOOP-1
       Rank and report Brain-only questions first; measure contribution only on them.

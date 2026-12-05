@@ -15,7 +15,7 @@ Inputs: cells 7abf382c97e8…, entries 3f27654d24f4…, dev-pairs 92bc5e759cfa�
 | 8 | coinbase-multiownable-remove-owner-replay | signature | unmapped_detector_fired | ^0.8.4 | assembly, dead-code, solc-version: fired, but its class does not count for the label | N-30 |
 | 9 | goodentry-gevault-pricex8-overflow | arithmetic | flagged_without_class | 0.8.19 | weirdness: flagged the version without a class | engine-candidate |
 | 10 | nextgen-auction-timestamp-boundary | time-manipulation | flagged_without_class | ^0.8.19 | weirdness: flagged the version without a class | engine-candidate |
-| 11 | nextgen-core-mint-reentrancy | reentrancy | file_level_only | ^0.8.19 | structural: a finding of a counting class was in the file, not in the labelled function | N-30 |
+| 11 | nextgen-core-mint-reentrancy | reentrancy | file_level_only | ^0.8.19 | structural: a finding of a counting class was in the file, not in the labelled function | function-attribution |
 | 12 | nextgen-randomizer-rng-tokenhash | business-logic | no_capability | ^0.8.19 | none: no engine claims this class | engine-candidate |
 | 13 | oz-ecdsa-compact-malleability | signature | no_capability | ^0.8.0 | none: no engine claims this class | engine-candidate |
 | 14 | oz-erc1155supply-reentrancy | reentrancy | no_capability | ^0.8.0 | structural, slither: claims this class but raised nothing that counts | engine-candidate |
@@ -30,7 +30,7 @@ Inputs: cells 7abf382c97e8…, entries 3f27654d24f4…, dev-pairs 92bc5e759cfa�
 | 23 | renft-stop-hook-dos | denial-of-service | no_capability | ^0.8.20 | none: no engine claims this class | engine-candidate |
 | 24 | revert-lend-deadline-block-timestamp | front-running | flagged_without_class | ^0.8.0 | weirdness: flagged the version without a class | engine-candidate |
 | 25 | revert-lend-v3oracle-decimals-overflow | arithmetic | no_capability | ^0.8.0 | none: no engine claims this class | engine-candidate |
-| 26 | revert-lend-v3vault-onerc721-reentrancy | reentrancy | file_level_only | ^0.8.0 | structural: a finding of a counting class was in the file, not in the labelled function | N-30 |
+| 26 | revert-lend-v3vault-onerc721-reentrancy | reentrancy | file_level_only | ^0.8.0 | structural: a finding of a counting class was in the file, not in the labelled function | function-attribution |
 | 27 | revert-lend-v3vault-permit-token | signature | flagged_without_class | ^0.8.0 | weirdness: flagged the version without a class | engine-candidate |
 
 ## no_capability misses by needed capability (biggest first)
@@ -46,4 +46,5 @@ Inputs: cells 7abf382c97e8…, entries 3f27654d24f4…, dev-pairs 92bc5e759cfa�
 | solidity-business-logic | 1 | none | nextgen-randomizer-rng-tokenhash |
 | solidity-initializer | 1 | structural | oz-uupsupgradeable-onlyproxy |
 
-Routed to N-30 (mapping): coinbase-multiownable-remove-owner-replay, nextgen-core-mint-reentrancy, oz-initializable-reentrancy, revert-lend-v3vault-onerc721-reentrancy.
+Routed to N-30 (mapping): coinbase-multiownable-remove-owner-replay, oz-initializable-reentrancy.
+Routed to function attribution (location): nextgen-core-mint-reentrancy, revert-lend-v3vault-onerc721-reentrancy.
