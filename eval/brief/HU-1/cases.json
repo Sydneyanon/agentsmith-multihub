@@ -1,0 +1,698 @@
+{
+ "schema": "agentsmith-hu1-cases/1",
+ "inputs": {
+  "eval/brief/P2-misses/misses.json": "bda4cba7f0a4175ab0810a07e198ad94aa03817783877bf0e08c3da0d93ba51d",
+  "eval/brief/Q-004/baseline-apex.json": "7e2f25092596f95cbe31cf735e8a8b6e4594ad670a53b4fc2d51436808a2f732",
+  "eval/brief/Q-004/baseline-foundry.json": "586410351d966bfc9f55bf6be3b9921ac090a1ec21f9bffbfc09a73f16e13bda",
+  "eval/brief/Q-004/baseline-slither.json": "ff94397953b1c9aa47365b463caa13fe2af70559686bae378b7f6ff6a62f5a03",
+  "eval/brief/Q-004/baseline-structural.json": "78eb74d245f265de17f997c3e61c91010033dfc3d58c75eebb7896a6afd35a06",
+  "eval/brief/Q-017/dev-pairs.json": "92bc5e759cfa6e698981f1e47b81269dd4514ec10dcc31a0b4ad33d1640b4c1e",
+  "library/records/entries.json": "9b1b8d921edf13cbacc9ad1f4b307fe30807b660b74e83175c4e4f55261377e9"
+ },
+ "data_kind": "development and practice only; no sealed path",
+ "rule": "group 1: the 17 no-capability misses; group 2: the other 10 misses; group 3: SmartBugs/synthetic entries of arithmetic, time-manipulation, denial-of-service, front-running that no engine detected in Q-004. Within a group, ascending sha256(\"agentsmith-hu1:\" + id).",
+ "count": 58,
+ "by_group": {
+  "1 no-capability miss": 17,
+  "2 other miss": 10,
+  "3 library blind spot": 31
+ },
+ "runs": 85,
+ "cases": [
+  {
+   "id": "renft-guard-fallback-handler",
+   "group": "1 no-capability miss",
+   "set": "real",
+   "class": "access-control",
+   "label_function": "_checkTransaction",
+   "runs": [
+    "vulnerable",
+    "fixed"
+   ],
+   "order": 1
+  },
+  {
+   "id": "angle-transmuter-libgetters-unsafe-cast",
+   "group": "1 no-capability miss",
+   "set": "real",
+   "class": "arithmetic",
+   "label_function": "getCollateralRatio",
+   "runs": [
+    "vulnerable",
+    "fixed"
+   ],
+   "order": 2
+  },
+  {
+   "id": "oz-uupsupgradeable-onlyproxy",
+   "group": "1 no-capability miss",
+   "set": "real",
+   "class": "initializer",
+   "label_function": "upgradeTo, upgradeToAndCall",
+   "runs": [
+    "vulnerable",
+    "fixed"
+   ],
+   "order": 3
+  },
+  {
+   "id": "revert-lend-v3oracle-decimals-overflow",
+   "group": "1 no-capability miss",
+   "set": "real",
+   "class": "arithmetic",
+   "label_function": "_getReferenceTokenPriceX96",
+   "runs": [
+    "vulnerable",
+    "fixed"
+   ],
+   "order": 4
+  },
+  {
+   "id": "caviar-factory-predictable-salt",
+   "group": "1 no-capability miss",
+   "set": "real",
+   "class": "front-running",
+   "label_function": "create",
+   "runs": [
+    "vulnerable",
+    "fixed"
+   ],
+   "order": 5
+  },
+  {
+   "id": "oz-ecdsa-compact-malleability",
+   "group": "1 no-capability miss",
+   "set": "real",
+   "class": "signature",
+   "label_function": "tryRecover",
+   "runs": [
+    "vulnerable",
+    "fixed"
+   ],
+   "order": 6
+  },
+  {
+   "id": "angle-transmuter-redeemer-reentrancy",
+   "group": "1 no-capability miss",
+   "set": "real",
+   "class": "reentrancy",
+   "label_function": "_redeem",
+   "runs": [
+    "vulnerable",
+    "fixed"
+   ],
+   "order": 7
+  },
+  {
+   "id": "renft-signer-eip712",
+   "group": "1 no-capability miss",
+   "set": "real",
+   "class": "signature",
+   "label_function": "_deriveHookHash, _deriveRentalOrderHash, _deriveOrderMetadataHash, _deriveRentalTypehashes",
+   "runs": [
+    "vulnerable",
+    "fixed"
+   ],
+   "order": 8
+  },
+  {
+   "id": "angle-transmuter-swapper-reentrancy",
+   "group": "1 no-capability miss",
+   "set": "real",
+   "class": "reentrancy",
+   "label_function": "_swap",
+   "runs": [
+    "vulnerable",
+    "fixed"
+   ],
+   "order": 9
+  },
+  {
+   "id": "oz-erc1155supply-reentrancy",
+   "group": "1 no-capability miss",
+   "set": "real",
+   "class": "reentrancy",
+   "label_function": "_mint, _mintBatch",
+   "runs": [
+    "vulnerable",
+    "fixed"
+   ],
+   "order": 10
+  },
+  {
+   "id": "renft-create-erc1155-reentrancy",
+   "group": "1 no-capability miss",
+   "set": "real",
+   "class": "reentrancy",
+   "label_function": "_rentFromZone",
+   "runs": [
+    "vulnerable",
+    "fixed"
+   ],
+   "order": 11
+  },
+  {
+   "id": "caviar-ethrouter-approval-dos",
+   "group": "1 no-capability miss",
+   "set": "real",
+   "class": "denial-of-service",
+   "label_function": "sell, deposit, change",
+   "runs": [
+    "vulnerable",
+    "fixed"
+   ],
+   "order": 12
+  },
+  {
+   "id": "renft-stop-hook-dos",
+   "group": "1 no-capability miss",
+   "set": "real",
+   "class": "denial-of-service",
+   "label_function": "_removeHooks",
+   "runs": [
+    "vulnerable",
+    "fixed"
+   ],
+   "order": 13
+  },
+  {
+   "id": "oz-governor-proposal-frontrun",
+   "group": "1 no-capability miss",
+   "set": "real",
+   "class": "front-running",
+   "label_function": "propose",
+   "runs": [
+    "vulnerable",
+    "fixed"
+   ],
+   "order": 14
+  },
+  {
+   "id": "renft-create-rentpayload-replay",
+   "group": "1 no-capability miss",
+   "set": "real",
+   "class": "signature",
+   "label_function": "_rentFromZone, validateOrder",
+   "runs": [
+    "vulnerable",
+    "fixed"
+   ],
+   "order": 15
+  },
+  {
+   "id": "nextgen-randomizer-rng-tokenhash",
+   "group": "1 no-capability miss",
+   "set": "real",
+   "class": "business-logic",
+   "label_function": "fulfillRandomWords",
+   "runs": [
+    "vulnerable",
+    "fixed"
+   ],
+   "order": 16
+  },
+  {
+   "id": "oz-multicall-erc2771-spoofing",
+   "group": "1 no-capability miss",
+   "set": "real",
+   "class": "access-control",
+   "label_function": "multicall",
+   "runs": [
+    "vulnerable",
+    "fixed"
+   ],
+   "order": 17
+  },
+  {
+   "id": "nextgen-core-mint-reentrancy",
+   "group": "2 other miss",
+   "set": "real",
+   "class": "reentrancy",
+   "miss_reason": "file_level_only",
+   "label_function": "mint",
+   "runs": [
+    "vulnerable",
+    "fixed"
+   ],
+   "order": 18
+  },
+  {
+   "id": "caviar-privatepool-uint128-overflow",
+   "group": "2 other miss",
+   "set": "real",
+   "class": "arithmetic",
+   "miss_reason": "flagged_without_class",
+   "label_function": "buy, sell",
+   "runs": [
+    "vulnerable",
+    "fixed"
+   ],
+   "order": 19
+  },
+  {
+   "id": "asymmetry-reth-div-before-mul",
+   "group": "2 other miss",
+   "set": "real",
+   "class": "arithmetic",
+   "miss_reason": "flagged_without_class",
+   "label_function": "withdraw, deposit",
+   "runs": [
+    "vulnerable",
+    "fixed"
+   ],
+   "order": 20
+  },
+  {
+   "id": "revert-lend-v3vault-onerc721-reentrancy",
+   "group": "2 other miss",
+   "set": "real",
+   "class": "reentrancy",
+   "miss_reason": "file_level_only",
+   "label_function": "_cleanupLoan",
+   "runs": [
+    "vulnerable",
+    "fixed"
+   ],
+   "order": 21
+  },
+  {
+   "id": "oz-initializable-reentrancy",
+   "group": "2 other miss",
+   "set": "real",
+   "class": "initializer",
+   "miss_reason": "unmapped_detector_fired",
+   "label_function": "initializer",
+   "runs": [
+    "vulnerable",
+    "fixed"
+   ],
+   "order": 22
+  },
+  {
+   "id": "revert-lend-deadline-block-timestamp",
+   "group": "2 other miss",
+   "set": "real",
+   "class": "front-running",
+   "miss_reason": "flagged_without_class",
+   "label_function": "liquidate, _sendPositionValue",
+   "runs": [
+    "vulnerable",
+    "fixed"
+   ],
+   "order": 23
+  },
+  {
+   "id": "nextgen-auction-timestamp-boundary",
+   "group": "2 other miss",
+   "set": "real",
+   "class": "time-manipulation",
+   "miss_reason": "flagged_without_class",
+   "label_function": "claimAuction, cancelBid, cancelAllBids",
+   "runs": [
+    "vulnerable",
+    "fixed"
+   ],
+   "order": 24
+  },
+  {
+   "id": "goodentry-gevault-pricex8-overflow",
+   "group": "2 other miss",
+   "set": "real",
+   "class": "arithmetic",
+   "miss_reason": "flagged_without_class",
+   "label_function": "poolMatchesOracle",
+   "runs": [
+    "vulnerable",
+    "fixed"
+   ],
+   "order": 25
+  },
+  {
+   "id": "coinbase-multiownable-remove-owner-replay",
+   "group": "2 other miss",
+   "set": "real",
+   "class": "signature",
+   "miss_reason": "unmapped_detector_fired",
+   "label_function": "removeOwnerAtIndex",
+   "runs": [
+    "vulnerable",
+    "fixed"
+   ],
+   "order": 26
+  },
+  {
+   "id": "revert-lend-v3vault-permit-token",
+   "group": "2 other miss",
+   "set": "real",
+   "class": "signature",
+   "miss_reason": "flagged_without_class",
+   "label_function": "liquidate, _deposit, _repay",
+   "runs": [
+    "vulnerable",
+    "fixed"
+   ],
+   "order": 27
+  },
+  {
+   "id": "sb-arithmetic-integer-overflow-mul",
+   "group": "3 library blind spot",
+   "set": "library",
+   "class": "arithmetic",
+   "label_lines": "the file's <yes> <report> annotations (read by Sentinel only)",
+   "runs": [
+    "vulnerable"
+   ],
+   "order": 28
+  },
+  {
+   "id": "sb-front-running-findthishash",
+   "group": "3 library blind spot",
+   "set": "library",
+   "class": "front-running",
+   "label_lines": "the file's <yes> <report> annotations (read by Sentinel only)",
+   "runs": [
+    "vulnerable"
+   ],
+   "order": 29
+  },
+  {
+   "id": "sb-arithmetic-integer-overflow-add",
+   "group": "3 library blind spot",
+   "set": "library",
+   "class": "arithmetic",
+   "label_lines": "the file's <yes> <report> annotations (read by Sentinel only)",
+   "runs": [
+    "vulnerable"
+   ],
+   "order": 30
+  },
+  {
+   "id": "sb-arithmetic-integer-overflow-benign-1",
+   "group": "3 library blind spot",
+   "set": "library",
+   "class": "arithmetic",
+   "label_lines": "the file's <yes> <report> annotations (read by Sentinel only)",
+   "runs": [
+    "vulnerable"
+   ],
+   "order": 31
+  },
+  {
+   "id": "sb-arithmetic-integer-overflow-multitx-multifunc-feasible",
+   "group": "3 library blind spot",
+   "set": "library",
+   "class": "arithmetic",
+   "label_lines": "the file's <yes> <report> annotations (read by Sentinel only)",
+   "runs": [
+    "vulnerable"
+   ],
+   "order": 32
+  },
+  {
+   "id": "sb-arithmetic-integer-overflow-mapping-sym-1",
+   "group": "3 library blind spot",
+   "set": "library",
+   "class": "arithmetic",
+   "label_lines": "the file's <yes> <report> annotations (read by Sentinel only)",
+   "runs": [
+    "vulnerable"
+   ],
+   "order": 33
+  },
+  {
+   "id": "sb-arithmetic-bectoken",
+   "group": "3 library blind spot",
+   "set": "library",
+   "class": "arithmetic",
+   "label_lines": "the file's <yes> <report> annotations (read by Sentinel only)",
+   "runs": [
+    "vulnerable"
+   ],
+   "order": 34
+  },
+  {
+   "id": "sb-arithmetic-overflow-single-tx",
+   "group": "3 library blind spot",
+   "set": "library",
+   "class": "arithmetic",
+   "label_lines": "the file's <yes> <report> annotations (read by Sentinel only)",
+   "runs": [
+    "vulnerable"
+   ],
+   "order": 35
+  },
+  {
+   "id": "syn-arithmetic-unchecked-block",
+   "group": "3 library blind spot",
+   "set": "library",
+   "class": "arithmetic",
+   "label_lines": "the file's <yes> <report> annotations (read by Sentinel only)",
+   "runs": [
+    "vulnerable"
+   ],
+   "order": 36
+  },
+  {
+   "id": "sb-arithmetic-token",
+   "group": "3 library blind spot",
+   "set": "library",
+   "class": "arithmetic",
+   "label_lines": "the file's <yes> <report> annotations (read by Sentinel only)",
+   "runs": [
+    "vulnerable"
+   ],
+   "order": 37
+  },
+  {
+   "id": "sb-denial-of-service-dos-address",
+   "group": "3 library blind spot",
+   "set": "library",
+   "class": "denial-of-service",
+   "label_lines": "the file's <yes> <report> annotations (read by Sentinel only)",
+   "runs": [
+    "vulnerable"
+   ],
+   "order": 38
+  },
+  {
+   "id": "sb-denial-of-service-auction",
+   "group": "3 library blind spot",
+   "set": "library",
+   "class": "denial-of-service",
+   "label_lines": "the file's <yes> <report> annotations (read by Sentinel only)",
+   "runs": [
+    "vulnerable"
+   ],
+   "order": 39
+  },
+  {
+   "id": "sb-arithmetic-insecure-transfer",
+   "group": "3 library blind spot",
+   "set": "library",
+   "class": "arithmetic",
+   "label_lines": "the file's <yes> <report> annotations (read by Sentinel only)",
+   "runs": [
+    "vulnerable"
+   ],
+   "order": 40
+  },
+  {
+   "id": "sb-time-manipulation-governmental-survey",
+   "group": "3 library blind spot",
+   "set": "library",
+   "class": "time-manipulation",
+   "label_lines": "the file's <yes> <report> annotations (read by Sentinel only)",
+   "runs": [
+    "vulnerable"
+   ],
+   "order": 41
+  },
+  {
+   "id": "sb-front-running-eth-tx-order-dependence-minimal",
+   "group": "3 library blind spot",
+   "set": "library",
+   "class": "front-running",
+   "label_lines": "the file's <yes> <report> annotations (read by Sentinel only)",
+   "runs": [
+    "vulnerable"
+   ],
+   "order": 42
+  },
+  {
+   "id": "sb-time-manipulation-lottopollo",
+   "group": "3 library blind spot",
+   "set": "library",
+   "class": "time-manipulation",
+   "label_lines": "the file's <yes> <report> annotations (read by Sentinel only)",
+   "runs": [
+    "vulnerable"
+   ],
+   "order": 43
+  },
+  {
+   "id": "sb-denial-of-service-list-dos",
+   "group": "3 library blind spot",
+   "set": "library",
+   "class": "denial-of-service",
+   "label_lines": "the file's <yes> <report> annotations (read by Sentinel only)",
+   "runs": [
+    "vulnerable"
+   ],
+   "order": 44
+  },
+  {
+   "id": "sb-time-manipulation-timed-crowdsale",
+   "group": "3 library blind spot",
+   "set": "library",
+   "class": "time-manipulation",
+   "label_lines": "the file's <yes> <report> annotations (read by Sentinel only)",
+   "runs": [
+    "vulnerable"
+   ],
+   "order": 45
+  },
+  {
+   "id": "sb-arithmetic-overflow-simple-add",
+   "group": "3 library blind spot",
+   "set": "library",
+   "class": "arithmetic",
+   "label_lines": "the file's <yes> <report> annotations (read by Sentinel only)",
+   "runs": [
+    "vulnerable"
+   ],
+   "order": 46
+  },
+  {
+   "id": "sb-time-manipulation-roulette",
+   "group": "3 library blind spot",
+   "set": "library",
+   "class": "time-manipulation",
+   "label_lines": "the file's <yes> <report> annotations (read by Sentinel only)",
+   "runs": [
+    "vulnerable"
+   ],
+   "order": 47
+  },
+  {
+   "id": "sb-arithmetic-integer-overflow-1",
+   "group": "3 library blind spot",
+   "set": "library",
+   "class": "arithmetic",
+   "label_lines": "the file's <yes> <report> annotations (read by Sentinel only)",
+   "runs": [
+    "vulnerable"
+   ],
+   "order": 48
+  },
+  {
+   "id": "sb-denial-of-service-send-loop",
+   "group": "3 library blind spot",
+   "set": "library",
+   "class": "denial-of-service",
+   "label_lines": "the file's <yes> <report> annotations (read by Sentinel only)",
+   "runs": [
+    "vulnerable"
+   ],
+   "order": 49
+  },
+  {
+   "id": "sb-denial-of-service-dos-simple",
+   "group": "3 library blind spot",
+   "set": "library",
+   "class": "denial-of-service",
+   "label_lines": "the file's <yes> <report> annotations (read by Sentinel only)",
+   "runs": [
+    "vulnerable"
+   ],
+   "order": 50
+  },
+  {
+   "id": "sb-denial-of-service-dos-number",
+   "group": "3 library blind spot",
+   "set": "library",
+   "class": "denial-of-service",
+   "label_lines": "the file's <yes> <report> annotations (read by Sentinel only)",
+   "runs": [
+    "vulnerable"
+   ],
+   "order": 51
+  },
+  {
+   "id": "sb-arithmetic-integer-overflow-multitx-onefunc-feasible",
+   "group": "3 library blind spot",
+   "set": "library",
+   "class": "arithmetic",
+   "label_lines": "the file's <yes> <report> annotations (read by Sentinel only)",
+   "runs": [
+    "vulnerable"
+   ],
+   "order": 52
+  },
+  {
+   "id": "sb-time-manipulation-ether-lotto",
+   "group": "3 library blind spot",
+   "set": "library",
+   "class": "time-manipulation",
+   "label_lines": "the file's <yes> <report> annotations (read by Sentinel only)",
+   "runs": [
+    "vulnerable"
+   ],
+   "order": 53
+  },
+  {
+   "id": "sb-arithmetic-integer-overflow-minimal",
+   "group": "3 library blind spot",
+   "set": "library",
+   "class": "arithmetic",
+   "label_lines": "the file's <yes> <report> annotations (read by Sentinel only)",
+   "runs": [
+    "vulnerable"
+   ],
+   "order": 54
+  },
+  {
+   "id": "sb-front-running-odds-and-evens",
+   "group": "3 library blind spot",
+   "set": "library",
+   "class": "front-running",
+   "label_lines": "the file's <yes> <report> annotations (read by Sentinel only)",
+   "runs": [
+    "vulnerable"
+   ],
+   "order": 55
+  },
+  {
+   "id": "sb-front-running-erc20",
+   "group": "3 library blind spot",
+   "set": "library",
+   "class": "front-running",
+   "label_lines": "the file's <yes> <report> annotations (read by Sentinel only)",
+   "runs": [
+    "vulnerable"
+   ],
+   "order": 56
+  },
+  {
+   "id": "sb-arithmetic-timelock",
+   "group": "3 library blind spot",
+   "set": "library",
+   "class": "arithmetic",
+   "label_lines": "the file's <yes> <report> annotations (read by Sentinel only)",
+   "runs": [
+    "vulnerable"
+   ],
+   "order": 57
+  },
+  {
+   "id": "sb-arithmetic-tokensalechallenge",
+   "group": "3 library blind spot",
+   "set": "library",
+   "class": "arithmetic",
+   "label_lines": "the file's <yes> <report> annotations (read by Sentinel only)",
+   "runs": [
+    "vulnerable"
+   ],
+   "order": 58
+  }
+ ]
+}
