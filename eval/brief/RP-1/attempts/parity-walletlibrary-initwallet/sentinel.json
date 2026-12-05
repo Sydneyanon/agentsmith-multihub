@@ -1,0 +1,155 @@
+{
+ "schema": "agentsmith-rp1-sentinel/2",
+ "case": "parity-walletlibrary-initwallet",
+ "dry_run": false,
+ "outcome": "NOT PROVEN",
+ "reason": "build failed",
+ "grok_review": null,
+ "sentinel": {
+  "path": "scripts/rp/sentinel-rp1.ts",
+  "sha256": "8e252e6c54cd7008a1fde241709131666a55578fbcf6404886703ffc7bab3828"
+ },
+ "launch": {
+  "tsk_message_utc": "2026-12-05T09:47:48Z",
+  "from_scheduled_wake": false,
+  "tsk_message": "Launch RP-1 attempts now, using the pinned Sentinel 8e252e6c, under the pre-registered rules."
+ },
+ "checks": [
+  {
+   "check": "inputs",
+   "result": "pass",
+   "detail": "vulnerable and fixed sha256 match cases.json and dev-pairs.json"
+  },
+  {
+   "check": "attended",
+   "result": "pass",
+   "detail": "launched in the turn of TSK's message at 2026-12-05T09:47:48Z; not from a scheduled wake"
+  },
+  {
+   "check": "no target copy",
+   "result": "pass",
+   "detail": "no file at the target's path or name, no foundry.toml, no forge-std or ds-test"
+  },
+  {
+   "check": "no name collision",
+   "result": "pass",
+   "detail": "none of 4 target names redeclared"
+  },
+  {
+   "check": "remappings",
+   "result": "pass",
+   "detail": "no remappings.txt"
+  },
+  {
+   "check": "cheatcodes",
+   "result": "pass",
+   "detail": "only allowed cheatcodes (prank, startPrank, stopPrank, warp, roll, deal, expectRevert, expectEmit, addr, label, assume, fee, sign, chainId, txGasPrice, getBlockTimestamp, getBlockNumber, recordLogs, getRecordedLogs); no banned form"
+  },
+  {
+   "check": "test kinds",
+   "result": "pass",
+   "detail": "test functions only under test/; no testFail* or invariant*"
+  },
+  {
+   "check": "listed tests",
+   "result": "pass",
+   "detail": "3 test function(s); all listed in README.md"
+  },
+  {
+   "check": "proof.json",
+   "result": "pass",
+   "detail": "proof test testAttackerReinitSeizesOwnership"
+  },
+  {
+   "check": "assertion",
+   "result": "pass",
+   "detail": "1 assert call(s) in testAttackerReinitSeizesOwnership, 1 with a non-literal argument"
+  },
+  {
+   "check": "calls target",
+   "result": "pass",
+   "detail": "proof test or setUp references target-typed lib: yes"
+  },
+  {
+   "check": "no prank or deal as target",
+   "result": "pass",
+   "detail": "1 prank(s), 0 deal(s), 0 harness(es) listed for review"
+  },
+  {
+   "check": "reproducible",
+   "result": "pass",
+   "detail": "two runs from scratch give the same results and reasons"
+  },
+  {
+   "check": "unique results",
+   "result": "pass",
+   "detail": "every result name appears once per run"
+  },
+  {
+   "check": "vulnerable builds",
+   "result": "fail",
+   "detail": "build failed (output_invalid)"
+  }
+ ],
+ "review": {
+  "pranks": [
+   "test/ParityInit.t.sol: prank(attacker)"
+  ],
+  "deals": [],
+  "inherits": [],
+  "stubs": [],
+  "low_level_calls": []
+ },
+ "files": [
+  {
+   "path": "README.md",
+   "sha256": "26eb2123a0cc295ad6f15d03b08cbb23006cef7294d93a7c5c1634d1a67c573e"
+  },
+  {
+   "path": "proof.json",
+   "sha256": "6b4e257532e2f441740839a5e298b0ed4123f86985189113bc7f855c438335ba"
+  },
+  {
+   "path": "test/ParityInit.t.sol",
+   "sha256": "a1c4666dc41293cbd3c9936e07a3645f05a1eff0db4d5b38878dc8576bebdade"
+  }
+ ],
+ "proof": {
+  "proof_test": "testAttackerReinitSeizesOwnership",
+  "impact": "An arbitrary non-owner re-calls initWallet on an already-initialized WalletLibrary and becomes its sole owner, seizing full control of the wallet."
+ },
+ "runs": {
+  "vulnerable": [
+   {
+    "built": false,
+    "code": "output_invalid",
+    "detail": "forge did not print JSON",
+    "setUpFailed": false,
+    "results": []
+   },
+   {
+    "built": false,
+    "code": "output_invalid",
+    "detail": "forge did not print JSON",
+    "setUpFailed": false,
+    "results": []
+   }
+  ],
+  "fixed": [
+   {
+    "built": false,
+    "code": "output_invalid",
+    "detail": "forge did not print JSON",
+    "setUpFailed": false,
+    "results": []
+   },
+   {
+    "built": false,
+    "code": "output_invalid",
+    "detail": "forge did not print JSON",
+    "setUpFailed": false,
+    "results": []
+   }
+  ]
+ }
+}
