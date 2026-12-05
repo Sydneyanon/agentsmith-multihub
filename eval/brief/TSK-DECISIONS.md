@@ -67,3 +67,12 @@ TSK's decisions for the CLAUDE-BRIEF work, quoted or restated from what TSK sent
 - G5: Slither counts as a producing engine.
 - G4: the overall bar stays at 40% (high/medium, sealed held-out).
 - G3: version 2 is accepted (the 4 listed non-blocking files; SmartBugs <=0 outside them; recovered <=25%).
+
+## 16. Sealed-side hasher may read heldout3 and heldout4 in code (TSK, 2026-12-05 07:29Z, in the Claude session)
+
+"Yes: Claude may run a hash-only script, reviewed and passed by Grok, that reads eval/heldout3 and eval/heldout4 in code and writes only sorted salted hashes and a count. No project names are printed, logged or shown to anyone, and eval/usx-vs is not read."
+
+- Scope: `scripts/sealed/project-hashes.ts` only, at a commit Grok has passed (the #34 changes are in 3689f2c and await Grok's re-review).
+- It reads `eval/heldout3` and `eval/heldout4` in code only. It writes only `eval/brief/N-12/sealed-projects-sha256.json` (sorted salted sha256 and a count) and prints counts and the output sha256.
+- No project name is printed, logged or shown to anyone. `eval/usx-vs` is not read.
+- Every other sealed-path rule is unchanged: no person and no session opens those folders.
