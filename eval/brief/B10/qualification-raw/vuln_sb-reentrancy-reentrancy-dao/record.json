@@ -1,0 +1,45 @@
+{
+ "case_id": "vuln:sb-reentrancy-reentrancy-dao",
+ "side": "vulnerable",
+ "entry": "sb-reentrancy-reentrancy-dao",
+ "kind": null,
+ "control_ids": [
+  "mut-re-guard-reentrancy-reentrancy-dao"
+ ],
+ "n13_included": true,
+ "source_sha256": "137e586c4d83f313941cda44dd428bd6ea95f39923770acd5b787b331833de9b",
+ "anchor": {
+  "file": "R.sol",
+  "contract": "ReentrancyDAO",
+  "function": "withdrawAll"
+ },
+ "status": "derived",
+ "outcome": "supports",
+ "code": "oracle_fired",
+ "effect_tier": "loss",
+ "observations": {
+  "deployed": true,
+  "honestPaid": true,
+  "mech": true,
+  "reentered": true,
+  "innerReverted": false,
+  "extra": true,
+  "profit": true
+ },
+ "abstention": null,
+ "failure": null,
+ "forge_runs": 2,
+ "tools_verified": true,
+ "solc": "0.4.26",
+ "test_sha256": "360bb0088b0b192856366162037acd25ea407845a2dfd383d8f9e0a5677c978b",
+ "template": "T-RE-CALLBACK@1",
+ "raw_output_sha256": [
+  "3e48dcb9fb2b6f1ecbc95125193e1573363f7349f6a5dbc183ba11d270873e8b",
+  "fa199cc91d875cc848f5d91ab206bef96fa900c1bb18487e5ce2f7f97b43124e"
+ ],
+ "raw_outputs": [
+  "eval/brief/B10/qualification-raw/vuln_sb-reentrancy-reentrancy-dao/forge-run-1.txt",
+  "eval/brief/B10/qualification-raw/vuln_sb-reentrancy-reentrancy-dao/forge-run-2.txt"
+ ],
+ "wall_ms": 3353
+}

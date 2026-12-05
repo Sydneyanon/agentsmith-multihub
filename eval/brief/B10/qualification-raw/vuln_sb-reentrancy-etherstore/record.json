@@ -1,0 +1,46 @@
+{
+ "case_id": "vuln:sb-reentrancy-etherstore",
+ "side": "vulnerable",
+ "entry": "sb-reentrancy-etherstore",
+ "kind": null,
+ "control_ids": [
+  "mut-re-guard-reentrancy-etherstore",
+  "mut-re-transfer-reentrancy-etherstore"
+ ],
+ "n13_included": true,
+ "source_sha256": "33b3dbde3e8bdcd972a3803792e111b750774b66bee5eafacbe661226ad44a0a",
+ "anchor": {
+  "file": "R.sol",
+  "contract": "EtherStore",
+  "function": "withdrawFunds"
+ },
+ "status": "derived",
+ "outcome": "supports",
+ "code": "oracle_fired",
+ "effect_tier": "loss",
+ "observations": {
+  "deployed": true,
+  "honestPaid": true,
+  "mech": true,
+  "reentered": true,
+  "innerReverted": false,
+  "extra": true,
+  "profit": true
+ },
+ "abstention": null,
+ "failure": null,
+ "forge_runs": 2,
+ "tools_verified": true,
+ "solc": "0.4.26",
+ "test_sha256": "519be9fc5d42a43274abf2d446441daf0bbe50e6485f47bbf1b00d8372dd1e89",
+ "template": "T-RE-CALLBACK@1",
+ "raw_output_sha256": [
+  "3b7962e5e0443ecd3a92f9f29d4934f336a45625636b855fe01250b5c7c1280e",
+  "65a14c5203c1e00b086f80c8269d7fd6c21535c364b2f3497465167daf17dfd6"
+ ],
+ "raw_outputs": [
+  "eval/brief/B10/qualification-raw/vuln_sb-reentrancy-etherstore/forge-run-1.txt",
+  "eval/brief/B10/qualification-raw/vuln_sb-reentrancy-etherstore/forge-run-2.txt"
+ ],
+ "wall_ms": 3116
+}
