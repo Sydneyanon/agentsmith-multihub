@@ -38,6 +38,9 @@ const BANNED: Array<[RegExp, string]> = [
   [/\b(VM_ADDRESS|CHEATCODE_ADDRESS|CONSOLE2?_ADDRESS)\b/, "a cheatcode address constant"], [/7109709ecfa91a80626ff3989d68f67f5b1dd12d/i, "the cheatcode address literal"],
   [/\b(stdstore|stdStore|StdStorage|stdStorage)\b/, "StdStorage"], [/\b(deployCodeTo|deployCode)\s*\(/, "deployCode helpers (etch / artifact reads)"],
   [/\bfail\s*\(/, "fail()"], [/\bfunction\s+(assert\w*|fail)\s*\(/, "a redefined assert*/fail"],
+  // R1 (Grok b06039ef #16): assertions that any bytecode or gas change would flip
+  [/\bgasleft\s*\(/, "gasleft()"], [/\.\s*code\b/, ".code"], [/\.\s*codehash\b/, ".codehash"], [/\bcreationCode\b/, "creationCode"], [/\bruntimeCode\b/, "runtimeCode"],
+  [/\{[^{}]*\bgas\s*:/, "the {gas: …} call option"], [/\.\s*gas\s*\(/, ".gas(…)"],
 ];
 const LOW_LEVEL = /\.\s*(call|delegatecall|staticcall)\s*(\{[^}]*\})?\s*\(/g;
 
@@ -141,8 +144,12 @@ export function staticChecks(input: StaticInput): StaticResult {
   if (!add("cheatcodes", problems.length === 0, problems.length ? problems.slice(0, 10).join("; ") : `only allowed cheatcodes (${[...ALLOWED_CHEATCODES].join(", ")}); no banned form`)) return done("forbidden cheatcode or form");
 
   // S5 listed tests and the proof test (H3: machine-readable proof.json)
-  const tests = sol.filter((f) => f.path.startsWith("test/"));
-  const all = tests.flatMap((f) => testNames(f.text).map((n) => ({ f, n })));
+  // R2: test functions are collected from EVERY attempt .sol file; one outside test/, a testFail* or an invariant* is refused
+  const everywhere = sol.flatMap((f) => testNames(f.text).map((n) => ({ f, n })));
+  const outside = everywhere.filter(({ f }) => !f.path.startsWith("test/")).map(({ f, n }) => `${n} in ${f.path}`);
+  const kinds = sol.flatMap((f) => [...codeOf(f.text).matchAll(/function\s+((?:testFail|invariant)\w*)\s*\(/g)].map((m) => `${m[1]} in ${f.path}`));
+  if (!add("test kinds", outside.length === 0 && kinds.length === 0, outside.length || kinds.length ? [...outside.map((x) => `test function outside test/: ${x}`), ...kinds.map((x) => `testFail*/invariant* not allowed: ${x}`)].join("; ") : "test functions only under test/; no testFail* or invariant*")) return done("test function outside test/, or a testFail*/invariant* test");
+  const all = everywhere;
   const dup = all.map((x) => x.n).filter((n, i, a) => a.indexOf(n) !== i);
   const unlisted = all.filter(({ n }) => !new RegExp(`\\b${n}\\b`).test(input.readme)).map(({ n }) => n);
   if (!add("listed tests", all.length > 0 && dup.length === 0 && unlisted.length === 0, `${all.length} test function(s); ${dup.length ? `duplicate names ${dup.join(", ")}; ` : ""}${unlisted.length ? `not in README.md: ${unlisted.join(", ")}` : "all listed in README.md"}`)) return done("tests missing, duplicated or not listed");
@@ -185,6 +192,9 @@ export function decide(listed: string[], proofTest: string, v: [Run, Run], f: [R
   const out = (outcome: Outcome, reason: string | null) => ({ outcome, reason, checks });
   if (!add("reproducible", same(v[0], v[1]) && same(f[0], f[1]), "two runs from scratch give the same results and reasons")) return out("NOT PROVEN", "not reproducible");
   const [v1, f1] = [v[0], f[0]];
+  // R2: a result name that appears more than once in a run cannot be attributed to one test
+  const dupRes = [v1, f1].flatMap((r) => r.results.map((x) => x.name).filter((n, i, a) => a.indexOf(n) !== i));
+  if (!add("unique results", dupRes.length === 0, dupRes.length ? `result name(s) repeated in a run: ${[...new Set(dupRes)].join(", ")}` : "every result name appears once per run")) return out("NOT PROVEN", "a result name repeats in a run");
   if (!add("vulnerable builds", v1.built, v1.built ? "builds" : `build failed (${v1.code})`)) return out("NOT PROVEN", "build failed");
   if (!add("vulnerable setUp", !v1.setUpFailed, v1.setUpFailed ? "setUp fails on the vulnerable file" : "setUp passes")) return out("NOT PROVEN", "setUp fails on the vulnerable file");
   const extra = [...new Set([...v1.results, ...f1.results].map((x) => x.name))].filter((n) => n !== "setUp" && !listed.includes(n));

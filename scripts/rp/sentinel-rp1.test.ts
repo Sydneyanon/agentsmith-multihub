@@ -76,6 +76,28 @@ describe("RP-1 Sentinel static checks (Grok b06039ef #6)", () => {
   });
 });
 
+describe("RP-1 Sentinel revision 3 (Grok b06039ef #16 R1-R3)", () => {
+  it("R1: assertions resting on bytecode or gas are refused (Grok's three probes and the related forms)", () => {
+    for (const b of [
+      "assertEq(address(v).codehash, bytes32(uint(1)));", "assertEq(type(Vault).runtimeCode.length, 10);", "uint g = gasleft(); v.withdraw(); assertGt(g - gasleft(), 5000);",
+      "assertEq(address(v).code.length, 10);", "bytes memory c = type(Vault).creationCode; assertEq(c.length, 1);", "(bool ok, ) = address(v).call{gas: 2300}(\"\"); assertTrue(ok);",
+      "(bool ok, ) = address(v).call{value: 1, gas: 5000}(\"\"); assertTrue(ok);",
+    ]) expect(failed(one(`${b} ${GOOD}`)), b).toContain("cheatcodes");
+    expect(one(GOOD).failure).toBeNull(); // the plain proof still passes
+  });
+  it("R2: a test function in a support file, a testFail* or an invariant* is refused", () => {
+    expect(run([{ path: "test/T.t.sol", text: testFile(GOOD) }, { path: "src/Support.sol", text: "contract S { function test_p() public {} }" }], "test_drain test_p").failure).toBe("test function outside test/, or a testFail*/invariant* test");
+    expect(one(GOOD, "contract U is Test { function testFail_x() public { } }").failure).toBe("test function outside test/, or a testFail*/invariant* test");
+    expect(one(GOOD, "contract U is Test { function invariant_x() public { } }").failure).toBe("test function outside test/, or a testFail*/invariant* test");
+  });
+  it("R2: a result name repeated in a run refuses (no first-match attribution)", () => {
+    const L = ["test_drain"];
+    const v: Run = { built: true, code: null, setUpFailed: false, results: [{ name: "test_drain", passed: true, reason: null }] };
+    const f: Run = { built: true, code: null, setUpFailed: false, results: [{ name: "test_drain", passed: false, reason: "assertion failed: 0 != 1" }, { name: "test_drain", passed: true, reason: null }] };
+    expect(decide(L, "test_drain", [v, v], [f, f])).toMatchObject({ outcome: "NOT PROVEN", reason: "a result name repeats in a run" });
+  });
+});
+
 describe("RP-1 Sentinel outcome (H3, H7)", () => {
   const ok = (names: string[], fails: Record<string, string> = {}): Run => ({ built: true, code: null, setUpFailed: false, results: names.map((n) => ({ name: n, passed: !(n in fails), reason: fails[n] ?? null })) });
   const L = ["test_drain", "test_sanity"];
