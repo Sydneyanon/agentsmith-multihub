@@ -1,0 +1,77 @@
+{
+ "schema": "agentsmith-rp1-attempt/1",
+ "case": "nextgen-core-mint-reentrancy",
+ "order": 24,
+ "reproducer": "claude-reproducer v1",
+ "model": "opus (session default family)",
+ "launch": {
+  "tsk_message_utc": "2026-12-05T09:47:48Z",
+  "from_scheduled_wake": false,
+  "tsk_message": "Launch RP-1 attempts now, using the pinned Sentinel 8e252e6c, under the pre-registered rules."
+ },
+ "agent_id": "aad77c8a74dea1a26",
+ "start_utc": "2026-12-05T09:56:00Z",
+ "end_utc": "2026-12-05T10:06:00Z",
+ "usage": {
+  "tokens": 146858,
+  "tool_uses": 32,
+  "duration_ms": 659850
+ },
+ "budget": {
+  "cap_s": 2700,
+  "wall_s": 659.85,
+  "within_cap": true
+ },
+ "reproducer_verdict": "ATTEMPTED",
+ "reproducer_statement": "The per-address mint counter is updated after _safeMint's callback; a reentering receiver mints 2 tokens under a cap of 1. Proof: test_reentrancyMintsBeyondPerAddressCap. Reproducer flags: a reverting reentrancy guard as the fix would fail the proof by revert.",
+ "files": [
+  {
+   "path": "proof.json",
+   "sha256": "77922e11dfff6b105e4541338d32d1158bd1865ea3a00d58542b8b6d71733fdf"
+  },
+  {
+   "path": "README.md",
+   "sha256": "e1f7449ad25b39b89ee3b3023ed9db466a9df5e84eda2c02ca69687318dc25b6"
+  },
+  {
+   "path": "smart-contracts/Base64.sol",
+   "sha256": "23690c9bdd8f1bae1afd8a71726650bb8dfb44b4c8759661ebabc7ad36e193ac"
+  },
+  {
+   "path": "smart-contracts/Context.sol",
+   "sha256": "40427d6ef6a0c33e6507ed59052b67aa8806e9720eeb09a8f9f46e1e06d70faf"
+  },
+  {
+   "path": "smart-contracts/ERC2981.sol",
+   "sha256": "ce1a6dcfbed3ce30a9291ada088e4b79c43f359cb61027ce19ea6a4a4e45bf7f"
+  },
+  {
+   "path": "smart-contracts/ERC721Enumerable.sol",
+   "sha256": "20ed6a5cdf25eaaba462a7f33b4f18847dc8f2acdfec71596b18fdfd14a9fdf8"
+  },
+  {
+   "path": "smart-contracts/IMinterContract.sol",
+   "sha256": "fab74aa29dccc02650da6fa4edcc88683a787e118ff4c2bdff60d53169ab7e76"
+  },
+  {
+   "path": "smart-contracts/INextGenAdmins.sol",
+   "sha256": "386d8bb3b7b5fcf1ed86ea415cfdd32e3ce594c89616cc6d01a75deccfa6bb4a"
+  },
+  {
+   "path": "smart-contracts/IRandomizer.sol",
+   "sha256": "071e200158a0a776addedab404a640a18c0e046afa719650f0769ca8eba3c96c"
+  },
+  {
+   "path": "smart-contracts/Ownable.sol",
+   "sha256": "f6875282792cbbb0eb57a124355177f392e386afea3d3d4ef9b7b8c6713d1c2a"
+  },
+  {
+   "path": "smart-contracts/Strings.sol",
+   "sha256": "dfd8571f430259cb8562ad52e6e045d0cd908f842a248861e6e2cdcc5fc38678"
+  },
+  {
+   "path": "test/Reentrancy.t.sol",
+   "sha256": "8abc56be1fe851b596a13e15a1e81cd1195871a3d5f3b4754f4675ab89867e01"
+  }
+ ]
+}

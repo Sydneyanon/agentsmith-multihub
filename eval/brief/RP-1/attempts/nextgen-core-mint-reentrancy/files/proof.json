@@ -1,0 +1,4 @@
+{
+  "proof_test": "test_reentrancyMintsBeyondPerAddressCap",
+  "impact": "A malicious mint recipient reenters through onERC721Received during _safeMint, before NextGenCore.mint increments its per-address mint counter, bypassing the per-address cap and minting more tokens than allowed (2 while the cap is 1); repeated, it drains the entire collection supply."
+}
