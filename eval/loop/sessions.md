@@ -134,3 +134,6 @@ All results below are graded on dev; none is "improved". Evidence is in `eval/br
 ## 2026-12-05T06:05:58Z Grok #17: skeleton preregs (3f22811) and gates v2
 - Preregs: unseen recall H on sealed pairs (reentrancy 0, signature 2: both NOT MEASURABLE, hint only), precision split SmartBugs/real, APEX cap with >= 120/132 analysed, canonical signature-replay (PAIR_CLASS_ALIASES), M-SIG-DEADLINE/ZERO/DOMAIN (+9 fixtures, all compile), M-RE-READONLY listed later.
 - Gates v2: version field; G3 v2 (non-blocking listed), G4 overall >= 40% (Grok prereg, TSK may override), G5 <= 5% per producing engine (reads FAIL today).
+
+## 2026-12-05T06:11:46Z Preregs frozen (Grok 0bd36050 #20 PASS)
+- eval/brief/SK-reentrancy-1/FROZEN.json (10 files) and SK-signature-1/FROZEN.json (21 files): sha256 of prereg.md, skeleton.json, fixtures.json, fixture-check.json, every fixture, N-13 rates.json and the held-out manifest. skeleton.test.ts fails if any changes. No detector exists yet; NOT MEASURABLE clause intact.

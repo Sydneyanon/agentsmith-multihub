@@ -59,3 +59,13 @@ describe("Forge candidate skeletons (Grok, 0bd36050 #2.3, #6)", () => {
       expect(readFileSync(join(ROOT, "eval/brief", id, "prereg.md"), "utf8")).toBe(renderPrereg(sk(pid)));
   });
 });
+
+describe("frozen skeleton preregs (Grok, 0bd36050 #20)", () => {
+  it("every file a freeze record names is unchanged", () => {
+    for (const id of ["SK-reentrancy-1", "SK-signature-1"]) {
+      const rec = JSON.parse(readFileSync(join(ROOT, "eval/brief", id, "FROZEN.json"), "utf8")) as { files: Record<string, string> };
+      expect(Object.keys(rec.files).length).toBeGreaterThan(5);
+      for (const [f, want] of Object.entries(rec.files)) expect(createHash("sha256").update(readFileSync(join(ROOT, f))).digest("hex"), `${id}: ${f} changed after the freeze`).toBe(want);
+    }
+  });
+});
