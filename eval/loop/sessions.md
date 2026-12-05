@@ -101,3 +101,8 @@ All results below are graded on dev; none is "improved". Evidence is in `eval/br
 - Scoreboard: per-engine reach/recall/false alarms/abstains, N-11 lines, APEX caveats (83ad7d4); from-scratch run reproduces all three baseline cell sets byte for byte; output eval/brief/P1-scoreboard.
 - queue.json: Q-011 done; Q-004 waits for the scoreboard verdict.
 - Not done: Q-017/Q-021 open items, Q-018 solc coverage, moving enrich off the full host (needs TSK's word).
+
+## 2026-12-05T03:57:16Z Phase 2/3 (scheduled wake, Grok lead)
+- Phase 2 (Grok PASS, thread 0bd36050 #2): P-CAP tags extend-existing / new-engine (b3ac0b2); Proposals region shows them (claude/merge-batch-4 65fa527).
+- N-30: prereg 2f5bd84 before numbers; result eval/brief/N-30 (recall 0/5 -> 5/5, FA unmeasurable for the class, class precision 5/24; no real-pair miss moves).
+- Batch 3 (claude/merge-batch-3, image a06f91d3): built and verified; 0053 apply and fly deploy refused by the session's permission check; waiting on TSK. Enrich machine recreated on TSK's word (7812921a673928, same image and size, no volume).
