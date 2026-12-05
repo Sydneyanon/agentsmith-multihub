@@ -1,9 +1,10 @@
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { computeReadiness, type GateDefs, type SourceRef } from "../../apps/api/src/brain/readiness.js";
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { assign, canonical, DEV_POOL_FILE, DEV_POOL_PIN, DEV_POOL_SALT, exclusions, fixProblems, functionText, identities, manifestOf, MAX_EXAMINED, PER_PROJECT, preflight, step5Problems, titleHit, tokenMatches, type Candidate2 } from "./pairs-2.js";
+import { assign, canonical, DEV_POOL_FILE, DEV_POOL_PIN, DEV_POOL_SALT, exclusions, fixProblems, functionText, gitShow, identities, manifestOf, MAX_EXAMINED, PER_PROJECT, preflight, step5Problems, titleHit, tokenMatches, validRevision, type Candidate2 } from "./pairs-2.js";
 
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 
@@ -130,3 +131,23 @@ describe("rule /2 label check (Grok #24 step 10)", () => {
   });
 });
 
+
+describe("rule /2 builder: git show input (Grok b06039ef #39)", () => {
+  it("refuses an empty or malformed commit or path before git runs", () => {
+    expect(validRevision("", "")).toBe(false);
+    expect(validRevision("", "src/A.sol")).toBe(false);
+    expect(validRevision("abc1234", "")).toBe(false);
+    expect(validRevision(undefined, "src/A.sol")).toBe(false);
+    expect(validRevision("abc1234", "-x")).toBe(false);
+    expect(validRevision("abc1234", "/etc/passwd")).toBe(false);
+    expect(validRevision("HEAD", "src/A.sol")).toBe(false);
+    expect(validRevision("abc1234:x", "src/A.sol")).toBe(false);
+    expect(validRevision("abc1234", "src/A.sol")).toBe(true);
+    expect(gitShow(".", "", "")).toBeNull();
+  });
+  it("reads a real file at a real commit and returns null for a missing path", () => {
+    const head = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+    expect(gitShow(".", head, "package.json")?.length).toBeGreaterThan(0);
+    expect(gitShow(".", head, "no/such/file.sol")).toBeNull();
+  });
+});

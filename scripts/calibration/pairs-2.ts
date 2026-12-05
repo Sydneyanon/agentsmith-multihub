@@ -35,6 +35,14 @@ export const DEV_POOL_FILE = "eval/brief/N-12/dev-pool-projects-sha256.json";
 export const DEV_POOL_PIN = "61e152a545f3217da6ddf888222efa91c7ffe8c77f04243a5710249ed23e91e7"; // amendment 2 (Grok b06039ef #19 custody PASS); empty = the builder refuses
 export const DEV_POOL_SALT = "agentsmith-n12-devpool:";
 export const PER_PROJECT = 2;
+/** a file at a commit, or null. An empty or malformed commit or path is refused before git runs (Grok b06039ef #39: two empty candidates
+ *  reached `git show :`); git's own stderr is not passed through. */
+export const validRevision = (commit: unknown, path: unknown): boolean =>
+  typeof commit === "string" && /^[0-9a-f]{7,64}$/i.test(commit) && typeof path === "string" && path.length > 0 && !path.startsWith("-") && !path.startsWith("/") && !path.includes(":");
+export function gitShow(dir: string, commit: string, path: string): Buffer | null {
+  if (!validRevision(commit, path)) return null;
+  try { return execFileSync("git", ["-C", dir, "show", `${commit}:${path}`], { maxBuffer: 1 << 26, stdio: ["ignore", "pipe", "ignore"] }); } catch { return null; }
+}
 export const MAX_EXAMINED = 60;
 export const WINDOW_HOURS = 4;
 export const CLASSES = new Map([["reentrancy", "reentrancy"], ["signature-replay", "signature-replay"], ["signature", "signature-replay"]]);
@@ -183,7 +191,7 @@ if (isMain) {
     const pre = preflight(cands.length, firstAt, existsSync(join(heldoutDir!, "pairs"))); if (pre) fail(pre);
     const cloneOf = new Map<string, string>();
     for (const d of readdirSync(clones!)) { try { const u = execFileSync("git", ["-C", join(clones!, d), "remote", "get-url", "origin"], { encoding: "utf8" }).trim(); cloneOf.set(projectOf({ repo_url: u }), join(clones!, d)); } catch { /* not a clone */ } }
-    const show = (dir: string, commit: string, path: string) => { try { return execFileSync("git", ["-C", dir, "show", `${commit}:${path}`], { maxBuffer: 1 << 26 }); } catch { return null; } };
+    const show = gitShow;
     const ancestor = (dir: string) => (x: string, y: string) => { try { execFileSync("git", ["-C", dir, "merge-base", "--is-ancestor", x, y]); return true; } catch { return false; } };
     const excludedBy = new Map<string, number>();
     const rows = cands.map((c) => {
