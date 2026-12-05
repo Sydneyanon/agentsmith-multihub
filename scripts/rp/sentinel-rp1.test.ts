@@ -1,15 +1,106 @@
 import { describe, expect, it } from "vitest";
-import { ASSERTION, FORBIDDEN, functionBody, testNames } from "./sentinel-rp1.js";
+import { callArgs, codeOf, decide, declaredNames, functionBody, nameOf, type Run, type SourceFile, staticChecks, stripComments, testNames, typedVars } from "./sentinel-rp1.js";
 
-describe("RP-1 Sentinel static checks", () => {
-  it("flags forbidden cheatcodes and allows ordinary ones", () => {
-    for (const c of ["vm.store(a, s, v);", "vm.etch(a, code);", "vm.mockCall(a, d, r);", "vm.mockCallRevert(a, d, r);", "vm.ffi(cmd);", "vm.setEnv(k, v);", "vm.readFile(p);"]) expect(FORBIDDEN.test(c)).toBe(true);
-    for (const c of ["vm.prank(a);", "vm.warp(1);", "deal(address(t), a, 1);", "vm.expectRevert();", "vm.roll(2);"]) expect(FORBIDDEN.test(c)).toBe(false);
+const TARGET = { path: "src/Vault.sol", contract: "Vault", vulnerable: "pragma solidity ^0.8.20;\ncontract Vault { mapping(address=>uint) public bal; function withdraw() external { } }\ninterface IVault {}\n", fixed: "pragma solidity ^0.8.20;\ncontract Vault { mapping(address=>uint) public bal; function withdraw() external { require(true); } }\ninterface IVault {}\n" };
+const testFile = (body: string, extra = "") => `pragma solidity ^0.8.20;\nimport "forge-std/Test.sol";\nimport "../src/Vault.sol";\n${extra}\ncontract T is Test {\n Vault v;\n function setUp() public { v = new Vault(); }\n function test_drain() public {\n ${body}\n }\n}\n`;
+const GOOD = "v.withdraw(); assertEq(address(v).balance, 0);";
+const run = (files: SourceFile[], readme = "test_drain: impact", proof: object | null = { proof_test: "test_drain", impact: "drains the vault" }) => staticChecks({ files, target: TARGET, readme, proof });
+const one = (body: string, extra = "") => run([{ path: "test/T.t.sol", text: testFile(body, extra) }]);
+const failed = (r: ReturnType<typeof run>) => r.checks.filter((c) => c.result === "fail").map((c) => c.check);
+
+describe("RP-1 Sentinel parsing helpers", () => {
+  it("strips comments but keeps strings and offsets", () => {
+    const s = 'a // assertEq(1,2);\nb /* x */ "//not"';
+    expect(stripComments(s)).toHaveLength(s.length);
+    expect(stripComments(s)).not.toContain("assertEq");
+    expect(stripComments(s)).toContain('"//not"');
+    expect(codeOf('x("hevm cheat code")')).toBe(`x("${" ".repeat(15)}")`);
   });
-  it("finds test names and requires an assertion inside the listed test", () => {
-    const src = "contract T { function setUp() public {} function test_drain() public { x(); assertEq(a, b); } function testRevertOnly() public { vm.expectRevert(); x(); } }";
-    expect(testNames(src)).toEqual(["test_drain", "testRevertOnly"]);
-    expect(ASSERTION.test(functionBody(src, "test_drain"))).toBe(true);
-    expect(ASSERTION.test(functionBody(src, "testRevertOnly"))).toBe(false);
+  it("reads names, bodies, arguments and typed variables", () => {
+    expect(declaredNames(TARGET.vulnerable)).toEqual(["Vault", "IVault"]);
+    expect(testNames("function test_a() {} // function test_b()")).toEqual(["test_a"]);
+    const code = "function f() { g(a, h(b, c), {x: 1}); }";
+    expect(functionBody(code, "f")).toBe("{ g(a, h(b, c), {x: 1}); }");
+    expect(callArgs(code, code.indexOf("g(") + 1)).toEqual(["a", "h(b, c)", "{x: 1}"]);
+    expect(typedVars("Vault v; Vault public w = x; function f(Vault memory z) {}", ["Vault"])).toEqual(["v", "w", "z"]);
+    expect(nameOf("test/T.t.sol:T::test_drain()")).toBe("test_drain");
+  });
+});
+
+describe("RP-1 Sentinel static checks (Grok b06039ef #6)", () => {
+  it("passes a well-formed attempt and lists it for review", () => {
+    const r = one(GOOD, "");
+    expect(r.failure).toBeNull(); expect(r.proofTest).toBe("test_drain"); expect(r.listed).toEqual(["test_drain"]);
+  });
+  it("H1: a commented, trivial or self-defined assertion is not an assertion", () => {
+    expect(one("v.withdraw(); // assertEq(address(v).balance, 0);").failure).toBe("revert only");
+    expect(one("v.withdraw(); /* assertEq(x, 1); */").failure).toBe("revert only");
+    expect(one("v.withdraw(); assertTrue(true); assertEq(1, 1);").failure).toBe("trivial assertion only");
+    expect(failed(one(GOOD, "function assertEq(uint a, uint b) pure { }"))).toContain("cheatcodes");
+    expect(failed(one(`${GOOD} require(false, "assertion failed: forged");`))).toContain("cheatcodes");
+    expect(failed(one(`${GOOD} fail();`))).toContain("cheatcodes");
+  });
+  it("H2: every aliased or non-allowed cheatcode form is refused", () => {
+    for (const b of [
+      "vm.store(address(v), bytes32(0), bytes32(uint(1)));", "vm.etch(address(v), hex\"00\");", "vm.mockCall(address(v), \"\", \"\");", "vm.mockCalls(address(v), \"\", new bytes[](0));",
+      "vm.mockFunction(address(v), address(1), \"\");", "vm.deployCode(\"X\");", "vm.allowCheatcodes(address(1));", "vm.skip(true);", "vm.envUint(\"K\");", "vm.ffi(new string[](0));", "vm.load(address(v), 0);",
+      "Vm(0x7109709ECfa91a80626fF3989D68f67F5b1DD12D).store(address(v), 0, 0);", "address(vm).call(abi.encodeWithSignature(\"store(address,bytes32,bytes32)\", v, 0, 0));",
+      "address c = address(uint160(uint256(keccak256(\"hevm cheat code\"))));", "stdstore.target(address(v)).sig(\"bal(address)\").checked_write(1);", "deal(address(tok), address(this), 1);",
+      "assembly { sstore(0, 1) }", "deployCodeTo(\"X\", address(v));", "address(v).call(abi.encodeWithSelector(0x70ca10bb));", "Cheats(VM_ADDRESS).store(address(v), 0, 0);",
+    ]) expect(failed(one(`${b} ${GOOD}`)), b).toContain("cheatcodes");
+    for (const ok of ["vm.prank(address(1));", "vm.warp(100);", "vm.roll(2);", "vm.deal(address(1), 1 ether);", "deal(address(1), 1 ether);", "vm.expectEmit();", "(uint8 a, bytes32 r, bytes32 s) = vm.sign(1, bytes32(0));", "payable(address(1)).call{value: 1}(\"\");"])
+      expect(one(`${ok} ${GOOD}`).failure, ok).toBeNull();
+  });
+  it("H5: no file or declaration may shadow the target, no remapping of forge-std or the target", () => {
+    expect(run([{ path: "test/T.t.sol", text: testFile(GOOD) }, { path: "src/Vault.sol", text: "contract Vault {}" }]).failure).toMatch(/target copy/);
+    expect(run([{ path: "test/T.t.sol", text: testFile(GOOD) }, { path: "lib/forge-std/src/Test.sol", text: "" }]).failure).toMatch(/target copy/);
+    expect(run([{ path: "test/T.t.sol", text: testFile(GOOD) }, { path: "test/Helper.sol", text: "interface IVault { }" }]).failure).toMatch(/redeclares/);
+    for (const m of ["forge-std/=test/fake/", "src/=test/stubs/", "x/=src/", "@a/=lib/x/Vault.sol"]) expect(run([{ path: "test/T.t.sol", text: testFile(GOOD) }, { path: "remappings.txt", text: m }]).failure, m).toMatch(/remapping/);
+    expect(run([{ path: "test/T.t.sol", text: testFile(GOOD) }, { path: "remappings.txt", text: "@openzeppelin/=lib/oz/contracts/" }]).failure).toBeNull();
+  });
+  it("H3: a proof test must be designated in proof.json, and every test listed", () => {
+    expect(run([{ path: "test/T.t.sol", text: testFile(GOOD) }], "test_drain", null).failure).toBe("no designated proof test");
+    expect(run([{ path: "test/T.t.sol", text: testFile(GOOD) }], "test_drain", { proof_test: "test_other", impact: "x" }).failure).toBe("no designated proof test");
+    expect(run([{ path: "test/T.t.sol", text: testFile(GOOD) }], "nothing").failure).toMatch(/not listed/);
+    expect(run([{ path: "test/T.t.sol", text: testFile(GOOD) }, { path: "test/Helper.sol", text: "contract H { function test_hidden() public {} }" }]).failure).toMatch(/not listed/);
+  });
+  it("H4: the proof test must reference the target", () => {
+    const own = "pragma solidity ^0.8.20;\nimport \"forge-std/Test.sol\";\ncontract Mock { uint public x; }\ncontract T is Test { Mock m; function setUp() public { m = new Mock(); } function test_drain() public { assertEq(m.x(), 0); } }";
+    expect(run([{ path: "test/T.t.sol", text: own }]).failure).toBe("proof test does not reference the target");
+  });
+  it("H6: no prank or deal as the target; pranks, deals and harnesses are listed", () => {
+    expect(one(`vm.prank(address(v)); ${GOOD}`).failure).toBe("prank or deal as the target");
+    expect(one(`vm.deal(address(v), 1); ${GOOD}`).failure).toBe("prank or deal as the target");
+    const r = one(`vm.prank(address(0xBEEF)); ${GOOD}`, "contract H is Vault { }");
+    expect(r.failure).toBeNull(); expect(r.review.pranks).toHaveLength(1); expect(r.review.inherits).toEqual(["test/T.t.sol: H is Vault"]);
+  });
+});
+
+describe("RP-1 Sentinel outcome (H3, H7)", () => {
+  const ok = (names: string[], fails: Record<string, string> = {}): Run => ({ built: true, code: null, setUpFailed: false, results: names.map((n) => ({ name: n, passed: !(n in fails), reason: fails[n] ?? null })) });
+  const L = ["test_drain", "test_sanity"];
+  it("PROVEN only when the proof test fails at an assertion and everything else passes on both", () => {
+    const f = ok(L, { test_drain: "assertion failed: 0 != 1" });
+    expect(decide(L, "test_drain", [ok(L), ok(L)], [f, f]).outcome).toBe("PROVEN (machine)");
+  });
+  it("a setUp failure on the fixed twin is not a proof", () => {
+    const f: Run = { built: true, code: null, setUpFailed: true, results: [{ name: "setUp", passed: false, reason: "ctor" }] };
+    expect(decide(L, "test_drain", [ok(L), ok(L)], [f, f])).toMatchObject({ outcome: "NOT PROVEN", reason: "setUp fails on the fixed twin" });
+  });
+  it("a revert on the fixed twin is a differential, not shown impact", () => {
+    const f = ok(L, { test_drain: "not owner" });
+    expect(decide(L, "test_drain", [ok(L), ok(L)], [f, f]).outcome).toBe("DIFFERENTIAL REPRODUCTION");
+  });
+  it("an unlisted test in the results refuses", () => {
+    const f = ok([...L, "test_hidden"], { test_drain: "assertion failed: 0 != 1" });
+    expect(decide(L, "test_drain", [ok(L), ok(L)], [f, f]).reason).toBe("an unlisted test ran");
+  });
+  it("a sanity test failing on the fixed twin, or a non-reproducible run, refuses", () => {
+    const f = ok(L, { test_drain: "assertion failed: 0 != 1", test_sanity: "assertion failed" });
+    expect(decide(L, "test_drain", [ok(L), ok(L)], [f, f]).reason).toBe("a non-proof test fails on the fixed twin");
+    const g = ok(L, { test_drain: "assertion failed: 0 != 1" });
+    expect(decide(L, "test_drain", [ok(L), ok(L, { test_drain: "x" })], [g, g]).reason).toBe("not reproducible");
+    const nb: Run = { built: false, code: "compile_failed", setUpFailed: false, results: [] };
+    expect(decide(L, "test_drain", [ok(L), ok(L)], [nb, nb]).outcome).toBe("VULNERABLE-ONLY");
   });
 });
