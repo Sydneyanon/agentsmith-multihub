@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 /**
  * rp1-try's case-folder guard (post-trial fix, Grok fe077795 #4). The runner never reads a fixed file, so it refuses a case folder
  * that could hold one. Trial version: any path whose last component starts with "fixed" — that also refused reproducer libraries
@@ -20,6 +21,15 @@ export function fixedHashRefusal(files: Array<{ path: string; sha256: string }>,
   const set = new Set([...fixedShas].map((s) => s.toLowerCase()));
   const hit = files.find((f) => set.has(f.sha256.toLowerCase()));
   return hit ? `a file matches a recorded fixed-file hash: ${hit.path}` : null;
+}
+
+/** the recorded fixed-file hashes, or null when cases.json is missing, unreadable or has a case without one (fail closed, Grok fe077795 #10 §2) */
+export function recordedFixedShas(casesPath: string): string[] | null {
+  try {
+    const cases = (JSON.parse(readFileSync(casesPath, "utf8")) as { cases?: Array<{ fixed_sha256?: unknown }> }).cases;
+    if (!Array.isArray(cases) || !cases.length) return null;
+    const shas = cases.map((c) => c.fixed_sha256); return shas.every((x) => typeof x === "string" && /^[0-9a-f]{64}$/i.test(x)) ? (shas as string[]) : null;
+  } catch { return null; }
 }
 
 /**

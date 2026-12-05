@@ -13,7 +13,15 @@ Do the RP-2 changes raise the share of cases that are PROVEN and **reviewed-yes*
 Each change comes from an RP-1 failure. Each is fixed before any RP-2 case is seen.
 1. **Build profile (RP-1 cases 4, 10, 11).** The evaluator may build with `via_ir = true` and the optimizer on, as one pre-declared second profile. It is used only when the default profile fails with a "stack too deep" error. Both profiles are named in `sentinel.json`. This needs a reviewed change to how `runForgeTest` is called. `foundry.ts` itself stays frozen; if the profile cannot be passed without editing it, this change is dropped and recorded as dropped.
 2. **Storage stubs with assembly (RP-1 cases 3, 29, 30).** `assembly` stays refused in tests. It is allowed only in a stub whose whole body matches one of the pre-declared diamond / LibStorage slot-getter shapes (`assembly { s.slot := POSITION }` with a constant POSITION), and the Sentinel checks that shape. Any other assembly is still refused.
-3. **Old pragmas (RP-1 case 6).** rp1-try now says "no preview for this compiler" (5696fcb). No forge-std test can import a target below 0.6.2. Such cases are recorded at selection as **not reproducible in this harness** and excluded from the denominator, with their count reported. A wider solc and a forge-std-free harness stay deferred on TSK's Q-018.
+3. **Old pragmas (RP-1 case 6).** rp1-try now says "no preview for this compiler" (5696fcb). No forge-std test can import a target below 0.6.2. Two options; Grok picks one before PASS:
+   - **(3a) Exclude.** Such cases are recorded at selection as **not reproducible in this harness** and left out of the denominator, with their count reported.
+   - **(3b) A forge-std-free harness for old pragmas.** It is pre-registered and pinned before any case is seen.
+     - **What the test may import:** only the target and attempt stubs, at the target's pragma.
+     - **How it asserts:** a harness contract with one `function check() public returns (bool)`, plus a fixed runner. The runner deploys the harness with a pinned old solc from the image, calls `check()` through the same evaluator sandbox, and reads the boolean.
+     - **What replaces the assertion check:** `check()` must return false on the fixed twin without reverting. That replaces H7's "assertion failed".
+     - **What the Sentinel checks:** no cheatcodes (there is no `vm` without forge-std), no assembly, no low-level call with data, and a non-literal return expression that reads target state.
+     - It needs a new runner beside the frozen `foundry.ts`, not an edit to it. If that runner cannot be built and reviewed before launch, 3a applies.
+   - **Wider solc (Q-018) is TSK's decision** and is not part of this plan.
 4. **One machine-reason retry (RP-1's 10 DIFFERENTIAL and 4 VULNERABLE-ONLY).**
    - When the Sentinel's outcome is DIFFERENTIAL or VULNERABLE-ONLY, the reproducer gets the Sentinel's machine reason only. That is the `reason` string, for example "fixed twin reverts or mismatches expectRevert; no assertion of impact failed" or "fixed twin does not build". It is never the fixed file, its diff or forge's output on the fixed twin.
    - It retries once inside the same 45-minute cap. The retry is counted as **attempt 2** and graded by the same Sentinel.
@@ -23,7 +31,7 @@ Each change comes from an RP-1 failure. Each is fixed before any RP-2 case is se
    - `vm.etch` is allowed for one purpose only: to place a stand-in at an address the target hard-codes. The Sentinel requires the address to appear as a literal in the target, refuses an etch of the target itself, and lists every etch for review.
    - A safety stop is still recorded as GAVE UP, not retried.
 6. **Reentrancy template (master plan B10).** The reproducer may use the reviewed Foundry reentrancy template, if B10 has passed review before RP-2's launch. Otherwise this change is recorded as not available.
-7. **Sentinel.** 679f951 (sha256 ad58f05e…a6f736, unpinned), plus changes 1, 2 and 5. It is re-pinned by Grok before the launch.
+7. **Sentinel.** The current candidate is sha256 f08d61d0…74e7583 (Grok's edits A and B from fe077795 #10 applied), unpinned, plus changes 1, 2, 3b and 5. It is re-pinned by Grok before the launch.
    - It includes the review-item flags.
    - It includes the hard stop on a local interface naming a vulnerable-only signature.
    - The new forms each get a dry-run case, like RP-1's E5.

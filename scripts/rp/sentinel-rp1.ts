@@ -86,7 +86,7 @@ export function unusedStatement(code: string, at: number): string | null {
   let s = at; while (s > 0 && !";{}".includes(code[s - 1]!)) s--;
   let e = at; let d = 0; while (e < code.length) { const ch = code[e]!; if (ch === "(" || ch === "[") d++; else if (ch === ")" || ch === "]") d--; else if (ch === ";" && d <= 0) break; else if (ch === "{" && d <= 0 && code[e - 1] !== ".") { const k = code.slice(e).match(/^\{[^{}]*\}/); if (k) { e += k[0].length; continue; } break; } e++; }
   const stmt = code.slice(s, e).trim(); const head = code.slice(s, at);
-  if (/^(return|emit)\b/.test(stmt) || /(^|[^=!<>])=(?!=)/.test(head) || /\b(if|while|for|require|assert\w*)\s*\(/.test(head)) return null;
+  if (/^return\b/.test(stmt) || /(^|[^=!<>])=(?!=)/.test(head) || /\b(if|while|for|require|assert\w*)\s*\(/.test(head)) return null;
   // Grok fe077795 #7 §2.1: a result handed to a helper (`_poke(x.send(1))`) or wrapped in parentheses (`(x.send(1));`) is still discarded
   return stmt.replace(/\s+/g, " ").slice(0, 120);
 }
@@ -235,7 +235,7 @@ export function staticChecks(input: StaticInput): StaticResult {
   // Grok fe077795 #7 §2.2 hard stop: a local interface declaring a target signature that exists in the vulnerable file and not in the
   // fixed one compiles on one side only, so the proof can flip by selector mismatch, not impact (case 21)
   const vSig = signatures(t.vulnerable); const fSig = signatures(t.fixed); const vulnOnly: string[] = [];
-  for (const f of sol) { const c = codeOf(f.text); for (const m of c.matchAll(/\binterface\s+([A-Za-z_]\w*)[^{]*\{/g)) { const body = c.slice(m.index! + m[0].length, closeOf(c, m.index! + m[0].length - 1)); for (const sg of signatures(body)) if (vSig.has(sg) && !fSig.has(sg)) vulnOnly.push(`${sg} in interface ${m[1]} (${f.path})`); } }
+  for (const f of sol) { const c = codeOf(f.text); for (const m of c.matchAll(/\b(interface|abstract\s+contract|contract)\s+([A-Za-z_]\w*)([^{]*)\{/g)) { if (/\bis\b[^{]*\bTest\b/.test(m[3]!)) continue; const body = c.slice(m.index! + m[0].length, closeOf(c, m.index! + m[0].length - 1)); for (const sg of signatures(body)) if (vSig.has(sg) && !fSig.has(sg)) vulnOnly.push(`${sg} in ${m[1]!.replace(/\s+/, " ")} ${m[2]} (${f.path})`); } }
   if (!add("no vulnerable-only interface", vulnOnly.length === 0, vulnOnly.length ? `local interface declares a signature present only in the vulnerable target: ${vulnOnly.join("; ")}` : "no local interface declares a vulnerable-only target signature")) return done("local interface names a function absent from the fixed target");
   if (review.unused_results.length) review.flags.push(`unused-result call: ${review.unused_results.length} low-level call/send whose result is discarded (a revert in the callee is swallowed)`);
   if (review.local_interfaces.length && review.receivers.length) review.flags.push("local interface plus a harness fallback/receive: a call through the interface may land in the harness, not the target");

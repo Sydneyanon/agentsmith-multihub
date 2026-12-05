@@ -39,3 +39,16 @@ describe("rp1-try fixed-hash guard and compiler preview (Grok fe077795 #7 §3, �
     expect(commonVersions(["^0.8.0", "^0.8.13", ">=0.6.2 <0.9.0", null], image)).toEqual(["0.8.13", "0.8.20"]);
   });
 });
+
+describe("rp1-try fails closed without cases.json (Grok fe077795 #10 §2)", () => {
+  it("missing, unreadable, empty or hash-less cases.json gives null; a good one gives the hashes", async () => {
+    const { recordedFixedShas } = await import("./rp1-guard.js");
+    const { mkdtempSync, writeFileSync } = await import("node:fs"); const { join } = await import("node:path"); const { tmpdir } = await import("node:os");
+    const d = mkdtempSync(join(tmpdir(), "rp1g-")); const w = (n: string, t: string) => { writeFileSync(join(d, n), t); return join(d, n); };
+    expect(recordedFixedShas(join(d, "none.json"))).toBeNull();
+    expect(recordedFixedShas(w("bad.json", "{"))).toBeNull();
+    expect(recordedFixedShas(w("empty.json", '{"cases":[]}'))).toBeNull();
+    expect(recordedFixedShas(w("nohash.json", '{"cases":[{"id":"x"}]}'))).toBeNull();
+    expect(recordedFixedShas(w("ok.json", JSON.stringify({ cases: [{ fixed_sha256: "ab".repeat(32) }] })))).toEqual(["ab".repeat(32)]);
+  });
+});

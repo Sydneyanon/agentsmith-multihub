@@ -10,7 +10,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import { createHash } from "node:crypto";
-import { caseFolderRefusal, commonVersions, fixedHashRefusal, pragmaRange } from "./rp1-guard.js";
+import { caseFolderRefusal, commonVersions, fixedHashRefusal, pragmaRange, recordedFixedShas } from "./rp1-guard.js";
 import { nameOf, staticChecks, type SourceFile } from "./sentinel-rp1.js";
 
 const walk = (d: string, base = d): string[] => readdirSync(d).flatMap((e) => { const p = join(d, e); return statSync(p).isDirectory() ? walk(p, base) : [relative(base, p)]; });
@@ -20,7 +20,8 @@ async function main(): Promise<void> {
   const refusal = caseFolderRefusal(walk(dir).map((p) => p.split(sep).join("/"))); if (refusal) { console.error(`refused: ${refusal}`); process.exit(2); }
   const label = JSON.parse(readFileSync(join(dir, "label.json"), "utf8")) as { path: string; contract: string };
   const vulnerable = readFileSync(join(dir, "target", label.path));
-  const recorded = (() => { try { return (JSON.parse(readFileSync(resolve(import.meta.dirname, "../../eval/brief/RP-1/cases.json"), "utf8")) as { cases: Array<{ fixed_sha256: string }> }).cases.map((c) => c.fixed_sha256); } catch { return []; } })();
+  const recorded = recordedFixedShas(resolve(import.meta.dirname, "../../eval/brief/RP-1/cases.json"));
+  if (!recorded) { console.error("refused: cases.json is missing or unreadable, so the fixed-file hashes cannot be checked"); process.exit(2); }
   const hashRefusal = fixedHashRefusal(walk(dir).map((p) => ({ path: p, sha256: createHash("sha256").update(readFileSync(join(dir, p))).digest("hex") })), recorded);
   if (hashRefusal) { console.error(`refused: ${hashRefusal}`); process.exit(2); }
   const filesDir = join(dir, "files"); const attempt = existsSync(filesDir) ? walk(filesDir).sort() : [];

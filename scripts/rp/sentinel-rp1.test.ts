@@ -233,7 +233,16 @@ describe("RP-1 Sentinel RP-2 items (Grok fe077795 #7 §2)", () => {
     const bad = run2("interface IOld { function removeOwnerAtIndex(uint256) external; }");
     expect(bad.failure).toBe("local interface names a function absent from the fixed target");
     expect(bad.checks.find((c) => c.check === "no vulnerable-only interface")!.detail).toMatch(/removeOwnerAtIndex\(uint256\) in interface IOld/);
+    for (const decl of ["abstract contract IOld { function removeOwnerAtIndex(uint256) external virtual; }", "contract IOld { function removeOwnerAtIndex(uint256 i) external {} }"])
+      expect(run2(decl).failure, decl).toBe("local interface names a function absent from the fixed target"); // Grok fe077795 #10 edit A
     const ok = run2("interface IOwn { function owner() external; }");
     expect(ok.failure).toBeNull(); expect(ok.review.local_interfaces.length).toBe(1);
+  });
+});
+
+describe("RP-1 Sentinel RP-2 edit B (Grok fe077795 #10)", () => {
+  it("a call result passed into an emit is flagged as discarded", () => {
+    const r = one(`emit Log(address(v).call("")); ${GOOD}`, "");
+    expect(r.review.unused_results.length).toBe(1); expect(r.review.flags.join(" ")).toMatch(/unused-result call/);
   });
 });
