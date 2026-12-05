@@ -36,7 +36,10 @@ describe("B10 registry 2: frozen files and hashes", () => {
   });
   it("is imported only by the candidate path (no production, workflow or frozen brain-cycle importer)", () => {
     const allowed = new Set(["apps/api/src/engine/reproduction/registry-2.ts", "apps/api/src/engine/reproduction/template-author-2.ts", "apps/api/src/engine/reproduction/derive-2.ts",
-      "apps/api/src/engine/reproduction/candidate-2.ts", "apps/api/src/engine/reproduction/registry-2.test.ts", "scripts/brain-cycle/foundry-2.ts"]);
+      "apps/api/src/engine/reproduction/candidate-2.ts", "apps/api/src/engine/reproduction/registry-2.test.ts", "scripts/brain-cycle/foundry-2.ts",
+      // registry 3 (B10, constructor arguments) builds on registry 2; it is candidate-only itself (registry-3.test.ts checks its importers)
+      "apps/api/src/engine/reproduction/registry-3.ts", "apps/api/src/engine/reproduction/template-author-3.ts", "apps/api/src/engine/reproduction/derive-3.ts",
+      "apps/api/src/engine/reproduction/candidate-3.ts", "apps/api/src/engine/reproduction/registry-3.test.ts"]);
     const walk = (d: string): string[] => readdirSync(d).flatMap((n) => { const p = join(d, n); if (n === "node_modules" || n.startsWith(".")) return []; return statSync(p).isDirectory() ? walk(p) : /\.(ts|mts|js|mjs)$/.test(n) ? [p] : []; });
     const importers = [...walk(join(ROOT, "apps")), ...walk(join(ROOT, "scripts"))].map((p) => relative(ROOT, p))
       .filter((p) => /(registry-2|template-author-2|derive-2|candidate-2|foundry-2)\.js["']/.test(readFileSync(join(ROOT, p), "utf8")));
