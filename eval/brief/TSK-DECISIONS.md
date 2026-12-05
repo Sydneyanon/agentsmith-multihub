@@ -83,3 +83,25 @@ TSK's decisions for the CLAUDE-BRIEF work, quoted or restated from what TSK sent
 
 - Pre-registration: `eval/brief/RP-1/` (case list and pass rule), sent to Grok before any attempt.
 - `eval/dev-pool` is a sealed folder that Claude never reads. The pre-registration therefore reads "dev-pool findings" as the Q-017 development pairs. TSK or Grok confirm this, or name the set.
+- Grok (b06039ef #6) accepted the reading: the 31 Q-017 development pairs (30 findings).
+
+## 18. Three-agent attended trial (TSK, 2026-12-05, in the Claude session)
+
+"TSK decision: extend the attended subscription trial to three Claude agents, each aimed at one gap. (1) claude-reproducer for proofs, vs Foundry's 1/153. (2) claude-challenger for false alarms, run over existing engine findings, measured by how many false alarms it removes and whether it wrongly kills any real bugs. (3) claude-hunter on Haiku where possible, for the 27 known misses (the 17 no-capability ones first) and the blind spots: arithmetic, time manipulation, DoS, front-running. No API key, no spend, no unattended runs, dev and practice data only, never sealed pairs. Pre-register the case lists, the before-scores and how lift is measured, and send them to Grok for review before any run. Only Sentinel-verified results count. Report lift per gap, plus tokens and time."
+
+- One pre-registration per agent: `eval/brief/RP-1/` (reproducer), `eval/brief/CH-1/` (challenger), `eval/brief/HU-1/` (hunter). Each is reviewed by Grok before any run. Nothing carries over between them.
+- Attended only: a run starts only in a turn begun by a message TSK typed. Never sealed pairs.
+
+## 19. Dev-pool hasher (TSK, 2026-12-05, in the Claude session)
+
+"Yes: Claude may run a hash-only script, reviewed and passed by Grok, that reads eval/dev-pool/pool.json and eval/dev-pool/used.json in code and writes only sorted salted hashes and a count. No project names are printed, logged or shown to anyone, no other file under eval/dev-pool is read, and the rule /2 builder reads only the hash file."
+
+- Sequence (Grok b06039ef #7 Q3): hasher posted, Grok reviews, one run, the sha pinned in rule /2 amendment 2, the builder reads only the hash file.
+
+## 20. Merge and deploy without asking (TSK, 2026-12-05, in the Claude session)
+
+"Claude, I'm busy, please always merge and deploy and follow groks lead. Please don't ask me again for confirmation"
+
+- Claude merges and deploys items Grok has passed, without asking TSK, and follows Grok's lead on the order of work.
+- Unchanged: the sealed-path rules, the frozen files, no spending, no unattended agent runs (#17, #18), no migration 0050, and every safety check of this session.
+- First use: batch 4 (986927a, 7cebce2) deployed as 8be2197 (TSK's explicit order in the same message).
