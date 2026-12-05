@@ -1,0 +1,42 @@
+Phase 1 scoreboard (agentsmith-phase1-scoreboard/1)
+1 confirmed historical vulns detected: 4/31 at labelled location (strict class 4, broadened 0); file level 6/31  [real pairs: function-level (labelled function); no exact-line label exists for them]
+2 still missed: 27/31  {"did_not_run":0,"file_level_only":2,"unmapped_detector_fired":2,"flagged_without_class":6,"no_capability":17}
+3 false positives on fixed (flagged/analysed):
+    real     structural claimed-class     4/31 = 12.9%
+    real     slither    claimed-class     0/1 = 0.0%
+    real     weirdness  any-flag          9/31 = 29.0%
+    real     apex       any-flag          0/7 = 0.0%
+    real     foundry    template-supports 0/0
+    mutation structural claimed-class     3/132 = 2.3%
+    mutation slither    claimed-class     56/129 = 43.4%
+    mutation weirdness  any-flag          35/132 = 26.5%
+    mutation apex       any-flag          6/128 = 4.7%
+    mutation foundry    template-supports 1/17 = 5.9%
+4 vulns reproduced (real): 0/31 (Foundry ran on 0; fixed twin also supported 0)
+4 vulns reproduced (library): 1/153 (Foundry ran on 19; fixed twin also supported 0)
+4 vulns reproduced (mutation_synthetic): 0/132 (Foundry ran on 17; fixed twin also supported 1)
+5 improvements independently verified (n=6 candidates): graded 5, Sentinel confirmed on held-out with fixed controls 0, Grok verified 0, TSK merged 0
+6 previously missed now detected (apex): 0 of 276 comparable
+6 previously missed now detected (foundry): 0 of 36 comparable
+6 previously missed now detected (slither): 0 of 276 comparable
+6 previously missed now detected (structural): 0 of 316 comparable
+6 previously missed now detected (weirdness): 0 of 316 comparable
+N-11 location, library (143 labelled): structural loose 90/143, strict 87/143; slither loose 87/135, strict 87/135; union loose 101/143, strict 99/143
+per engine and set: reach = ran/cells; recall = vulnerable detected/vulnerable ran (of all vulnerable); false alarms = fixed flagged/fixed ran [95% CI]; abstains
+    structural library  reach 163/163 = 100.0%; recall 99/153 (of 153); false alarms 0/10 = 0.0% [0.0%-27.8%]; abstains {}
+    structural mutation reach 264/264 = 100.0%; recall 102/132 (of 132); false alarms 3/132 = 2.3% [0.8%-6.5%]; abstains {}
+    structural real     reach 62/62 = 100.0%; recall 6/31 (of 31); false alarms 4/31 = 12.9% [5.1%-28.9%]; abstains {}
+    slither    library  reach 155/163 = 95.1%; recall 94/145 (of 153); false alarms 0/10 = 0.0% [0.0%-27.8%]; abstains {"abstained:compile_failed":8}
+    slither    mutation reach 258/264 = 97.7%; recall 105/129 (of 132); false alarms 56/129 = 43.4% [35.2%-52.0%]; abstains {"abstained:compile_failed":6}
+    slither    real     reach 3/62 = 4.8%; recall 0/2 (of 31); false alarms 0/1 = 0.0% [0.0%-79.3%]; abstains {"abstained:compile_failed":59}
+    weirdness  library  reach 163/163 = 100.0%; recall 44/153 (of 153); false alarms 1/10 = 10.0% [1.8%-40.4%]; abstains {}
+    weirdness  mutation reach 264/264 = 100.0%; recall 34/132 (of 132); false alarms 35/132 = 26.5% [19.7%-34.6%]; abstains {}
+    weirdness  real     reach 62/62 = 100.0%; recall 9/31 (of 31); false alarms 9/31 = 29.0% [16.1%-46.6%]; abstains {}
+    apex       library  reach 150/163 = 92.0%; recall 15/141 (of 153); false alarms 4/9 = 44.4% [18.9%-73.3%]; abstains {"abstained:abstained_at_deployment":11,"abstained:no_entry_points":2}
+    apex       mutation reach 256/264 = 97.0%; recall 10/128 (of 132); false alarms 6/128 = 4.7% [2.2%-9.8%]; abstains {"abstained:abstained_at_deployment":8}
+    apex       real     reach 14/62 = 22.6%; recall 0/7 (of 31); false alarms 0/7 = 0.0% [0.0%-35.4%]; abstains {"abstained:abstained_at_deployment":32,"abstained:no_deployable_contract":16}
+    foundry    library  reach 19/163 = 11.7%; recall 1/19 (of 153); false alarms 0/0; abstains {"abstained:input_invalid":1,"abstained:old_solidity_not_compiled":2,"abstained:unsupported_by_model":77,"not_applicable:-":64}
+    foundry    mutation reach 34/264 = 12.9%; recall 1/17 (of 132); false alarms 1/17 = 5.9% [1.0%-27.0%]; abstains {"abstained:input_invalid":2,"abstained:unsupported_by_model":106,"not_applicable:-":122}
+    foundry    real     reach 0/62 = 0.0%; recall 0/0 (of 31); false alarms 0/0; abstains {"abstained:old_solidity_not_compiled":20,"not_applicable:-":42}
+APEX caveats (Grok #12): mutation false alarms 6/128; 1 more flag(s) would reach 5% (7/128); 95% CI 2.2%-9.8%. Reach: fired on 10 of 128 vulnerable versions that ran; read the false-alarm rate with this reach, never alone.
+unmeasured engines: challenge, claude
