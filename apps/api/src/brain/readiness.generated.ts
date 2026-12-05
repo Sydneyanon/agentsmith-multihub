@@ -21,7 +21,7 @@ export const READINESS_RECORD: Readiness = {
    "source": [
     {
      "path": "eval/brief/P1-scoreboard/scoreboard.json",
-     "commit": "99e82c5",
+     "commit": "5ea4cf5",
      "sha256": "4bf576fb0728ee4d2a685484b6aa5523d9e9cfe76847e82469bd4898e5efe5ff"
     },
     {
