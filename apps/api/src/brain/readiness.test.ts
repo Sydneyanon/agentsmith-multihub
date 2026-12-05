@@ -9,10 +9,11 @@ const defs = (): GateDefs => JSON.parse(readFileSync(join(ROOT, "eval/loop/readi
 const base = (over: Partial<ReadinessInputs> = {}): ReadinessInputs => ({ defs: { ref: ref("eval/loop/readiness-gates.json"), value: defs() }, ...over });
 
 describe("readiness status rule", () => {
-  it("threshold not set beats everything; a missing source or an unmeasured threshold is in progress", () => {
+  it("threshold not set beats everything; one failing threshold fails the gate; otherwise a missing source or an unmeasured threshold is in progress", () => {
     expect(statusOf([{ rule: "r", set_by: null, holds: true, reading: "" }], true)).toBe("threshold not set");
     expect(statusOf([{ rule: "r", set_by: "TSK", holds: true, reading: "" }], false)).toBe("in progress");
-    expect(statusOf([{ rule: "r", set_by: "TSK", holds: false, reading: "" }, { rule: "s", set_by: "TSK", holds: null, reading: "" }], true)).toBe("in progress");
+    expect(statusOf([{ rule: "r", set_by: "TSK", holds: false, reading: "" }, { rule: "s", set_by: "TSK", holds: null, reading: "" }], true)).toBe("fail");
+    expect(statusOf([{ rule: "r", set_by: "TSK", holds: true, reading: "" }, { rule: "s", set_by: "TSK", holds: null, reading: "" }], true)).toBe("in progress");
     expect(statusOf([{ rule: "r", set_by: "TSK", holds: false, reading: "" }, { rule: "s", set_by: "TSK", holds: true, reading: "" }], true)).toBe("fail");
     expect(statusOf([{ rule: "r", set_by: "TSK", holds: true, reading: "" }], true)).toBe("pass");
   });
@@ -23,15 +24,29 @@ describe("readiness status rule", () => {
     expect(new Set(r.gates.map((g) => g.status))).toEqual(new Set(["in progress"]));
   });
 
-  it("G3 reads only a coverage run made with the active tools lock, and counts the listed non-blocking files by reason", () => {
+  it("G3 reads only a run record of the verified active image, and matches the listed non-blocking files by id", () => {
     const lock = { ...ref("deploy/tools/tools.lock.json"), sha256: "f".repeat(64) };
-    const run = (lockSha: string, sbNot: number, reasons: Record<string, number>, rate: number) => ({ ref: ref("eval/brief/Q-018/x.json"),
-      value: { tools_lock_sha256: lockSha, summary: { smartbugs: { files: 143, not_analysed: sbNot, by_reason: reasons }, recovered: { files: 466, not_analysed: 86, failure_rate: rate } } } });
+    const listed = [["sb-access-control-parity-wallet-bug-1|vulnerable", "no_pinned_solc"], ["sb-reentrancy-reentrancy-bonus|vulnerable", "slither_crashed"],
+      ["sb-reentrancy-reentrancy-cross-function|vulnerable", "slither_crashed"], ["sb-unchecked-low-level-calls-0x89c1b3807d4c67df034fffb62f3509561218d30b|vulnerable", "slither_crashed"]] as const;
+    const row = (id: string, reason: string | null) => ({ set: "smartbugs", id, analysed: reason === null, reason });
+    const run = (o: { lockSha?: string; image?: string | undefined; rows?: ReturnType<typeof row>[]; rate?: number }) => ({ ref: ref("eval/brief/Q-018/x.json"),
+      value: { tools_lock_sha256: o.lockSha ?? lock.sha256, ...(o.image === undefined ? {} : { image_id: o.image }), rows: o.rows ?? [...listed.map(([id, r]) => row(id, r)), row("sb-ok|vulnerable", null)],
+        summary: { recovered: { files: 466, not_analysed: 86, failure_rate: o.rate ?? 0.185 } } } });
     const g3 = (cov: ReturnType<typeof run>[]) => computeReadiness(base({ toolsLock: lock, coverage: cov })).gates.find((g) => g.id === "G3")!;
-    expect(g3([run("e".repeat(64), 0, {}, 0)]).status).toBe("in progress");
-    expect(g3([run(lock.sha256, 4, { no_pinned_solc: 1, slither_crashed: 3 }, 0.185)]).status).toBe("pass");
-    expect(g3([run(lock.sha256, 5, { no_pinned_solc: 1, slither_crashed: 3, compiler_error: 1 }, 0.185)]).status).toBe("fail");
-    expect(g3([run(lock.sha256, 4, { no_pinned_solc: 1, slither_crashed: 3 }, 0.26)]).status).toBe("fail");
+    expect(g3([run({ image: undefined })]).status).toBe("in progress"); // the lock matches by value, but no image_id: not a run on the active image
+    expect(g3([run({ lockSha: "e".repeat(64), image: "i" })]).status).toBe("in progress");
+    expect(g3([run({ image: "i" })]).status).toBe("pass");
+    // the same count of crashes, but a different file: never accepted by count
+    const swapped = [...listed.slice(0, 3).map(([id, r]) => row(id, r)), row("sb-other|vulnerable", "slither_crashed"), row(listed[3][0], null)];
+    expect(g3([run({ image: "i", rows: swapped })]).status).toBe("fail");
+    expect(g3([run({ image: "i", rate: 0.26 })]).status).toBe("fail");
+  });
+
+  it("G5 fails now: a measured false-alarm rate over 5% fails the gate even while precision is unmeasured", () => {
+    const rates = { ref: ref("eval/brief/N-13/rates.json"), value: { rates: { mutation: { structural: { analysed: 132, flagged: 3, rate: 0.023, kind: "claimed-class" }, slither: { analysed: 129, flagged: 56, rate: 0.434, kind: "claimed-class" } } } } };
+    expect(computeReadiness(base({ rates })).gates.find((g) => g.id === "G5")!.status).toBe("fail");
+    rates.value.rates.mutation.slither.rate = 0.04;
+    expect(computeReadiness(base({ rates })).gates.find((g) => g.id === "G5")!.status).toBe("in progress");
   });
 
   it("G2 fails when a sealed file's hash is found in the repository tree", () => {

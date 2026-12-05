@@ -1,6 +1,6 @@
 {
  "schema": "agentsmith-readiness-gates/2",
- "status": "draft v2: definitions after Grok's review (thread 0bd36050 #17); no UI, no numbers",
+ "status": "v2: definitions after Grok's review (thread 0bd36050 #17, #27); read by scripts/readiness.ts",
  "statuses": [
   "pass",
   "fail",
@@ -57,7 +57,7 @@
   {
    "id": "G3",
    "label": "Tools can read the code",
-   "source": "latest eval/brief/Q-018/*.json with tools_lock_sha256 = sha256(deploy/tools/tools.lock.json)",
+   "source": "latest eval/brief/Q-018/*.json whose run record carries image_id (the verified active image) and tools_lock_sha256 = sha256(deploy/tools/tools.lock.json) (Grok #27)",
    "thresholds": [
     {
      "rule": "smartbugs not_analysed <= 0, not counting the listed non-blocking files",
@@ -89,6 +89,12 @@
      "reason": "no Linux solc build for the pragma",
      "files": [
       "parity_wallet_bug_1 (pragma 0.4.9)"
+     ],
+     "ids": [
+      {
+       "id": "sb-access-control-parity-wallet-bug-1|vulnerable",
+       "reason": "no_pinned_solc"
+      }
      ]
     },
     {
@@ -96,7 +102,21 @@
      "files": [
       "reentrancy_bonus",
       "reentrancy_cross_function",
-      "0x89c1b380\u2026 (constants_folding NotConstant)"
+      "0x89c1b380… (constants_folding NotConstant)"
+     ],
+     "ids": [
+      {
+       "id": "sb-reentrancy-reentrancy-bonus|vulnerable",
+       "reason": "slither_crashed"
+      },
+      {
+       "id": "sb-reentrancy-reentrancy-cross-function|vulnerable",
+       "reason": "slither_crashed"
+      },
+      {
+       "id": "sb-unchecked-low-level-calls-0x89c1b3807d4c67df034fffb62f3509561218d30b|vulnerable",
+       "reason": "slither_crashed"
+      }
      ]
     }
    ]
@@ -230,6 +250,6 @@
    "version": 1
   }
  ],
- "status_rule": "threshold not set if any threshold has set_by null; else in progress if source is null or unmeasurable; else pass when every threshold holds, fail otherwise",
+ "status_rule": "threshold not set if any threshold has set_by null; else fail if any measured threshold does not hold; else in progress if the source is null or any threshold is unmeasured; else pass (Grok 0bd36050 #27)",
  "versioning": "each gate carries a version; a changed threshold is a new version, and the readings under earlier versions are kept"
 }

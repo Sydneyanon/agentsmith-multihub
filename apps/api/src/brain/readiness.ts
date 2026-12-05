@@ -4,16 +4,17 @@
  *
  * Status rule (readiness-gates.json, status_rule):
  *   threshold not set  some threshold has no set_by
- *   in progress        the source is missing, or some threshold cannot be measured from it
+ *   fail               some measured threshold does not hold (a gate is conjunctive: one failing threshold fails it, whatever
+ *                      else is unmeasured; Grok 0bd36050 #27)
+ *   in progress        otherwise, if the source is missing or some threshold cannot be measured from it
  *   pass               every threshold holds
- *   fail               every threshold is measured and at least one does not hold
  *
  * computeReadiness is pure: scripts/readiness.ts reads the files and git, and writes readiness.generated.ts.
  */
 import { createHash } from "node:crypto";
 
 export type GateStatus = "pass" | "fail" | "in progress" | "threshold not set";
-export interface GateDef { id: string; label: string; version: number; source: string | null; thresholds: Array<{ rule: string; set_by: string | null }>; non_blocking_listed?: Array<{ reason: string; files: string[] }> }
+export interface GateDef { id: string; label: string; version: number; source: string | null; thresholds: Array<{ rule: string; set_by: string | null }>; non_blocking_listed?: Array<{ reason: string; files: string[]; ids?: Array<{ id: string; reason: string }> }> }
 export interface GateDefs { schema: string; gates: GateDef[] }
 export interface SourceRef { path: string; commit: string | null; sha256: string }
 export interface ThresholdReading { rule: string; set_by: string | null; holds: boolean | null; reading: string }
@@ -44,8 +45,9 @@ const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 
 export function statusOf(t: ThresholdReading[], hasSource: boolean): GateStatus {
   if (t.some((x) => x.set_by === null)) return "threshold not set";
+  if (t.some((x) => x.holds === false)) return "fail";
   if (!hasSource || t.some((x) => x.holds === null)) return "in progress";
-  return t.every((x) => x.holds === true) ? "pass" : "fail";
+  return "pass";
 }
 
 function gate(d: GateDef, source: SourceRef[], readings: Array<{ holds: boolean | null; reading: string }>, live: string, note?: string): GateReading {
@@ -77,28 +79,34 @@ function g2(d: GateDef, i: ReadinessInputs): GateReading {
   const n = Number(m.value.counts?.pairs ?? 0);
   // Hash comparison only: the sealed pair files are never opened; the manifest's own hash fields are compared to the tree's hashes.
   const sealed: string[] = (m.value.pairs as J[] ?? []).flatMap((p) => Object.entries(p).filter(([k, v]) => k.endsWith("sha256") && typeof v === "string").map(([, v]) => String(v)));
-  const inTree = i.trackedSha256 ? sealed.filter((h) => i.trackedSha256!.has(h)).length : null;
+  const distinct = [...new Set(sealed)];
+  const inTree = i.trackedSha256 ? distinct.filter((h) => i.trackedSha256!.has(h)).length : null;
   return gate(d, [m.ref], [
     { holds: n >= 15, reading: `${n} verified held-out pairs from ${m.value.counts?.projects ?? "?"} projects` },
     { holds: sha(JSON.stringify(body)) === claimed, reading: sha(JSON.stringify(body)) === claimed ? "the manifest's own sha256 matches" : "the manifest's own sha256 does not match" },
-    { holds: inTree === null ? null : inTree === 0, reading: inTree === null ? "the repository tree was not hashed" : `${inTree} of ${sealed.length} sealed file hashes found in the repository tree` },
-  ], `${n} sealed pairs`, "Grok holds the set (custody). Only hashes and counts are read here.");
+    { holds: inTree === null ? null : inTree === 0, reading: inTree === null ? "the repository tree was not hashed" : `${inTree} of ${distinct.length} distinct sealed file hashes (${sealed.length} hash fields) found in the repository tree` },
+  ], `${n} sealed pairs`, `Grok holds the set (custody). Only hashes and counts are read here.${distinct.length < sealed.length ? ` ${sealed.length - distinct.length} file is used in more than one role, so there are ${distinct.length} distinct files behind ${sealed.length} hash fields.` : ""}`);
 }
 
 function g3(d: GateDef, i: ReadinessInputs): GateReading {
   const lock = i.toolsLock;
-  const run = lock ? (i.coverage ?? []).find((c) => c.value.tools_lock_sha256 === lock.sha256) : undefined;
-  if (!lock || !run) return gate(d, lock ? [lock] : [], [], "no coverage run on the active tools lock", "A coverage run made with the active tools lock is needed.");
-  const sb = run.value.summary.smartbugs as { files: number; not_analysed: number; by_reason: Record<string, number> };
+  // Only a run on the verified active image counts: its record carries image_id and the active lock's sha256 (Grok #27).
+  const run = lock ? (i.coverage ?? []).find((c) => c.value.tools_lock_sha256 === lock.sha256 && typeof c.value.image_id === "string") : undefined;
+  if (!lock || !run) return gate(d, lock ? [lock] : [], [], "no coverage run on the verified active image yet", "G3 reads in progress until a coverage run on the rebuilt, verified active image lands (its record carries image_id and the lock sha256).");
+  type Row = { set: string; id: string; analysed: boolean; reason: string | null };
+  const rows = (run.value.rows ?? []) as Row[];
+  const listed = (d.non_blocking_listed ?? []).flatMap((x) => x.ids ?? []);
+  const sbNot = rows.filter((r) => r.set === "smartbugs" && !r.analysed);
+  // matched by file id, never by reason count: a different crash is never silently accepted
+  const same = listed.filter((l) => sbNot.some((r) => r.id === l.id && r.reason === l.reason));
+  const other = sbNot.filter((r) => !listed.some((l) => l.id === r.id));
   const rec = run.value.summary.recovered as { files: number; not_analysed: number; failure_rate: number };
-  // the listed non-blocking files, matched by reason: parity_wallet_bug_1 (no pinned solc) and the 3 Slither crashes of lesson L13
-  const listed = Math.min(sb.by_reason.no_pinned_solc ?? 0, 1) + Math.min(sb.by_reason.slither_crashed ?? 0, 3);
-  const other = sb.not_analysed - listed;
+  const sbFiles = rows.filter((r) => r.set === "smartbugs").length;
   return gate(d, [lock, run.ref], [
-    { holds: other <= 0, reading: `SmartBugs: ${sb.not_analysed} of ${sb.files} not analysed; ${listed} are the listed non-blocking files, ${other} other` },
+    { holds: rows.length ? other.length === 0 : null, reading: rows.length ? `SmartBugs: ${sbNot.length} of ${sbFiles} not analysed; ${same.length} of ${listed.length} listed non-blocking files with the same reason, ${other.length} other${other.length ? ` (${other.map((r) => `${r.id}: ${r.reason}`).join("; ")})` : ""}` : "the run record has no per-file rows" },
     { holds: rec.failure_rate <= 0.25, reading: `recovered: ${rec.not_analysed} of ${rec.files} not analysed (${pct(rec.failure_rate)})` },
-  ], `SmartBugs ${sb.not_analysed}/${sb.files} (${listed} listed) · recovered ${pct(rec.failure_rate)}`,
-  `Non-blocking, always listed: ${(d.non_blocking_listed ?? []).flatMap((x) => x.files).join("; ")}. Matched by reason count; the summary has no per-file list.`);
+  ], `SmartBugs ${sbNot.length}/${sbFiles} (${same.length} listed) · recovered ${pct(rec.failure_rate)}`,
+  `Image ${String(run.value.image_id).slice(0, 12)}…. Non-blocking, always listed: ${(d.non_blocking_listed ?? []).flatMap((x) => x.files).join("; ")}. Matched by file id.`);
 }
 
 function g5(d: GateDef, i: ReadinessInputs): GateReading {
@@ -121,7 +129,7 @@ function g7(d: GateDef, i: ReadinessInputs): GateReading {
   return gate(d, [...wf.map((w) => w.ref), ...(i.forgeView ? [i.forgeView.ref] : [])], [
     { holds: null, reading: onMerge.length ? "a workflow re-scores on merge; no run record is committed" : "no workflow re-scores on merge yet (the source does not exist)" },
     { holds: null, reading: nightly.length ? "a nightly re-score exists; no run record is committed" : "no nightly re-score workflow yet (the source does not exist)" },
-    { holds: forge.length > 0, reading: `${new Set(forge).size} engine proposals from misses in the Forge view` },
+    { holds: i.forgeView ? forge.length > 0 : null, reading: i.forgeView ? `${new Set(forge).size} engine proposals from misses in the Forge view` : "no Forge view" },
   ], `${new Set(forge).size} Forge proposals · ${onMerge.length ? "" : "no "}re-score on merge · ${nightly.length ? "" : "no "}nightly`);
 }
 

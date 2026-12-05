@@ -50,14 +50,14 @@ async function main(): Promise<void> {
   const entriesPath = arg("--entries") ?? join(repo, "library/records/entries.json");
   const store = arg("--store") ?? (process.env.AGENTSMITH_LIBRARY_DIR?.trim() || join(homedir(), ".cache", "agentsmith-library"));
   const limit = Number(arg("--limit") ?? Infinity);
-  const { verifyToolsImage, readToolsLock } = await import("../../apps/api/src/engine/tools/tools-image.js");
+  const { verifyToolsImage, readToolsLock, toolsImageId } = await import("../../apps/api/src/engine/tools/tools-image.js");
   const image = verifyToolsImage(process.env.AGENTSMITH_TOOLS_ROOT?.trim() || join(homedir(), ".cache", "agentsmith-tools", "image"));
   if (!image.ok) throw new Error(`tools image not verified: ${image.reason}`);
   await import("../../apps/api/src/engine/tools/tool-host/register.js");
   const { runSlither } = await import("../../apps/api/src/engine/tools/slither.js");
   const { runFixed } = await import("../../apps/api/src/engine/tools/run-tool.js");
   const { SLITHER_TIME_CAP_MS } = await import("../brain-cycle/engines.js");
-  const pinned = [...image.solc.keys()];
+  const pinned = [...image.solc.keys()]; const startedAt = new Date().toISOString();
 
   type Item = { set: CoverageRow["set"]; id: string; path: string; text: string };
   const items: Item[] = [];
@@ -86,7 +86,7 @@ async function main(): Promise<void> {
     rows.push(row);
     if (++i % 50 === 0) console.log(`[q018] ${i}/${Math.min(items.length, limit)} files; ${Math.round((Date.now() - t0) / 1000)}s`);
   }
-  const result = { schema: "agentsmith-q018-slither-coverage/1", data_kind: "dev", heldout: false, tools_lock_sha256: readToolsLock().sha256, pinned_solc: pinned.sort(),
+  const result = { schema: "agentsmith-q018-slither-coverage/1", data_kind: "dev", heldout: false, tools_lock_sha256: readToolsLock().sha256, image_id: toolsImageId(image), started_at: startedAt, finished_at: new Date().toISOString(), pinned_solc: pinned.sort(),
     inputs: { entries_sha256: sha(readFileSync(entriesPath, "utf8")), recovered_index_sha256: sha(readFileSync(recovered, "utf8")) }, summary: summarise(rows), rows };
   writeFileSync(out, `${JSON.stringify(result, null, 1)}\n`);
   console.log(JSON.stringify(result.summary));

@@ -100,3 +100,10 @@ export function toolSource(env: Record<string, string | undefined>): { mode: "im
   const v = verifiedTools(env);
   return v.ok ? { mode: "image", image: v } : { mode: "refused", reason: v.reason };
 }
+
+/** The identity of a verified image: sha256 over its verified artifacts (name, version, sha256), sorted by name. A rebuilt image with the
+ *  same lock and the same artifact hashes has the same id; any changed artifact changes it. */
+export function toolsImageId(v: Pick<VerifiedTools, "manifest" | "lockSha256">): string {
+  const rows = [...v.manifest].map((m) => `${m.name}@${m.version}:${m.sha256}`).sort();
+  return createHash("sha256").update(JSON.stringify({ lock: v.lockSha256, artifacts: rows })).digest("hex");
+}
