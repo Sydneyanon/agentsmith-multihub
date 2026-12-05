@@ -11,8 +11,11 @@
  * hash manifest (per pair: sha256 of vulnerable, fixed and label record; counts by class; one sha256 over the manifest). Development
  * pairs go to --store (outside the repository: sources are not committed) with a committed manifest that carries their labels.
  * The console prints counts only.
+ * --corrections <file> (optional, committed): label corrections and finding groups for DEVELOPMENT pairs only (a correction that names a
+ * held-out pair is refused). Each correction keeps the original value beside the new one; a finding group counts several pairs that
+ * fix one reported finding as one finding.
  *
- *   npx tsx scripts/calibration/pairs.ts <candidates.json> --clones <dir> --store <dir> --heldout <dir> --manifests <dir in repo>
+ *   npx tsx scripts/calibration/pairs.ts <candidates.json> --clones <dir> --store <dir> --heldout <dir> --manifests <dir in repo> [--corrections <file>]
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -23,6 +26,25 @@ export const RULE = "agentsmith-n12-heldout/1";
 export const HELDOUT_TARGET = 15;
 export const PAIRS_SCHEMA = "agentsmith-real-pairs/1";
 const sha = (b: Buffer | string) => createHash("sha256").update(b).digest("hex");
+
+export interface Corrections {
+  corrections: Array<{ id: string; field: "class"; from: string; to: string; reason: string; by: string }>;
+  finding_groups: Array<{ ids: string[]; finding: string; reason: string; by: string }>;
+}
+/** Applies corrections to development records (never held-out); returns the records and the finding count. */
+export function applyCorrections<R extends { id: string; class: string; confirmation: { finding: string } }>(rows: R[], k: Corrections, heldoutIds: ReadonlySet<string>):
+  { rows: Array<R & { class_original?: string; correction?: string; finding_group?: string }>; findings: number } {
+  const ids = new Set(rows.map((r) => r.id));
+  for (const c of k.corrections) { if (heldoutIds.has(c.id)) throw new Error("a correction names a held-out pair"); if (!ids.has(c.id)) throw new Error(`correction for unknown development pair ${c.id}`); }
+  for (const g of k.finding_groups) for (const id of g.ids) { if (heldoutIds.has(id)) throw new Error("a finding group names a held-out pair"); if (!ids.has(id)) throw new Error(`finding group names unknown pair ${id}`); }
+  const out = rows.map((r) => {
+    const c = k.corrections.find((x) => x.id === r.id); const g = k.finding_groups.find((x) => x.ids.includes(r.id));
+    if (c && r[c.field] !== c.from) throw new Error(`correction for ${r.id}: ${c.field} is ${r[c.field]}, not ${c.from}`);
+    return { ...r, ...(c ? { class: c.to, class_original: c.from, correction: `${c.reason} (${c.by})` } : {}), ...(g ? { finding_group: g.finding } : {}) };
+  });
+  const findings = new Set(out.map((r) => r.finding_group ?? `pair:${r.id}`)).size;
+  return { rows: out, findings };
+}
 
 export interface Candidate {
   id: string; project: string; class: string; title: string; severity: string; finding_url: string; confirmation: string[]; confirmation_urls: string;
@@ -45,7 +67,7 @@ const canonical = (o: unknown) => JSON.stringify(o, Object.keys(o as object).sor
 const isMain = process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href;
 if (isMain) {
   const a = process.argv.slice(2); const opt = (k: string) => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : undefined; };
-  const [candPath] = a; const clones = opt("--clones"), store = opt("--store"), heldoutDir = opt("--heldout"), manifests = opt("--manifests");
+  const [candPath] = a; const clones = opt("--clones"), store = opt("--store"), heldoutDir = opt("--heldout"), manifests = opt("--manifests"), corrPath = opt("--corrections");
   if (!candPath || !clones || !store || !heldoutDir || !manifests) { console.error("usage: pairs.ts <candidates.json> --clones <dir> --store <dir> --heldout <dir> --manifests <dir>"); process.exit(2); }
   const ROOT = resolve(new URL("../..", import.meta.url).pathname);
   if (resolve(heldoutDir).startsWith(ROOT + "/") || resolve(store).startsWith(ROOT + "/")) { console.error("[pairs] --heldout and --store must be outside the repository"); process.exit(2); }
@@ -92,13 +114,16 @@ if (isMain) {
   // development: code to the store, labels in the committed manifest
   const dev = pairs.filter((p) => !H.has(p.project));
   for (const p of dev.filter((x) => x.verified)) { const dir = join(store, "pairs", p.c.id); mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, "vulnerable.sol"), p.v!); writeFileSync(join(dir, "fixed.sol"), p.f!); }
-  const dRows = dev.filter((p) => p.verified).map(record).sort((x, y) => x.id.localeCompare(y.id));
+  const corr: Corrections = corrPath ? JSON.parse(readFileSync(corrPath, "utf8")) : { corrections: [], finding_groups: [] };
+  const { rows: dRows, findings: dFindings } = applyCorrections(dev.filter((p) => p.verified).map(record).sort((x, y) => x.id.localeCompare(y.id)), corr,
+    new Set(pairs.filter((p) => H.has(p.project)).map((p) => p.c.id)));
   const devProjects = [...new Set(dRows.map((r) => r.project))];
   writeFileSync(join(manifests, "dev-pairs.json"), `${JSON.stringify({ schema: `${PAIRS_SCHEMA}/dev`, rule: RULE, store: "<store>/pairs/<id>/{vulnerable,fixed}.sol (not committed: third-party sources)", pairs: dRows,
     unverified: dev.filter((p) => !p.verified).map((p) => ({ id: p.c.id, project: p.project, problems: p.problems })),
-    counts: { pairs: dRows.length, projects: devProjects.length, by_class: byClass(dRows), by_project: byClass(dRows.map((r) => ({ class: r.project }))), classes_under_3: Object.entries(byClass(dRows)).filter(([, n]) => n < 3).map(([k]) => k) } }, null, 1)}\n`);
+    corrections: corrPath ? { file: corrPath.replace(/^.*\/eval\//, "eval/"), sha256: sha(readFileSync(corrPath)), applied: corr.corrections.length, finding_groups: corr.finding_groups.length } : null,
+    counts: { pairs: dRows.length, findings: dFindings, projects: devProjects.length, by_class: byClass(dRows), by_project: byClass(dRows.map((r) => ({ class: r.project }))), classes_under_3: Object.entries(byClass(dRows)).filter(([, n]) => n < 3).map(([k]) => k) } }, null, 1)}\n`);
   console.log(`[pairs] candidates ${pairs.length}; verified ${pairs.filter((p) => p.verified).length}; projects ${new Set(pairs.map((p) => p.project)).size}; ineligible ${ineligible.size}`);
   console.log(`[pairs] held-out: ${hRows.length} verified pairs from ${heldout.length} projects; sealed ${sealed}; written outside the repository only`);
-  console.log(`[pairs] development: ${dRows.length} verified pairs from ${devProjects.length} projects; ${dev.filter((p) => !p.verified).length} unverified`);
+  console.log(`[pairs] development: ${dRows.length} verified pairs (${dFindings} findings) from ${devProjects.length} projects; ${dev.filter((p) => !p.verified).length} unverified; ${corr.corrections.length} label corrections`);
   if (!existsSync(join(heldoutDir, "heldout-manifest.json"))) process.exit(1);
 }

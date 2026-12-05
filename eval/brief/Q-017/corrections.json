@@ -1,0 +1,14 @@
+{
+ "schema": "agentsmith-real-pairs/1/corrections",
+ "scope": "development pairs only; held-out records are never corrected here",
+ "corrections": [
+  {"id": "nextgen-randomizer-rng-tokenhash", "field": "class", "from": "bad-randomness", "to": "business-logic",
+   "reason": "Code4rena 2023-10 NextGen #1627: fulfillRandomWords stores a value that is not the specified hash (an encoding and spec defect); the randomness source itself is not predictable or manipulable", "by": "Grok re-check, Phase 1 verification"},
+  {"id": "revert-lend-deadline-block-timestamp", "field": "class", "from": "time-manipulation", "to": "front-running",
+   "reason": "Code4rena 2024-03 Revert Lend #147: block.timestamp passed as a swap deadline gives no protection, so a held or reordered transaction executes at a worse price (transaction ordering), not a miner timestamp manipulation", "by": "Grok re-check, Phase 1 verification"}
+ ],
+ "finding_groups": [
+  {"ids": ["angle-transmuter-redeemer-reentrancy", "angle-transmuter-swapper-reentrancy"], "finding": "https://github.com/code-423n4/2023-06-angle-findings/issues/24",
+   "reason": "one reported finding fixed in two files by one commit: two pairs, one finding", "by": "Grok, Phase 1 verification"}
+ ]
+}

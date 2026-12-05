@@ -81,7 +81,8 @@
    },
    "vulnerable_sha256": "f1fcac205e16c1776ecc5b167153556422a6e859d3701eb4d51a1c1a52a3ca60",
    "fixed_sha256": "597d3d1ef59f7fc253e2c2cd5fd5c356b4e9d64c95016afcb3f1bb863ac1d68d",
-   "notes": "Fix commit message \"H-01 + M-03\". Diamond facet; nonReentrant comes from new AccessControlModifiers code in same commit. File lines: vulnerable 213, fixed 214."
+   "notes": "Fix commit message \"H-01 + M-03\". Diamond facet; nonReentrant comes from new AccessControlModifiers code in same commit. File lines: vulnerable 213, fixed 214.",
+   "finding_group": "https://github.com/code-423n4/2023-06-angle-findings/issues/24"
   },
   {
    "id": "angle-transmuter-swapper-reentrancy",
@@ -121,7 +122,8 @@
    },
    "vulnerable_sha256": "4db6ce5a884ab919a40a41b2d228a596a9798ab1b74f4a2a34bcce64337039c6",
    "fixed_sha256": "c5993cb01655ebd63bcc087deed45e29db6285a2e92f9087271a59e87b80c344",
-   "notes": "Same finding/commit as angle-transmuter-redeemer-reentrancy (swap side). Not independent of that pair. File lines: vulnerable 579, fixed 580."
+   "notes": "Same finding/commit as angle-transmuter-redeemer-reentrancy (swap side). Not independent of that pair. File lines: vulnerable 579, fixed 580.",
+   "finding_group": "https://github.com/code-423n4/2023-06-angle-findings/issues/24"
   },
   {
    "id": "asymmetry-reth-div-before-mul",
@@ -484,7 +486,7 @@
   {
    "id": "nextgen-randomizer-rng-tokenhash",
    "project": "6529-collections/nextgen",
-   "class": "bad-randomness",
+   "class": "business-logic",
    "title": "The RandomizerVRF and RandomizerRNG not produce hash value.",
    "severity": "Medium",
    "location": {
@@ -518,7 +520,9 @@
    },
    "vulnerable_sha256": "bfc4d420060b478f0a927613f128eaeed895aa9087773ddf760e5f6e81f99df6",
    "fixed_sha256": "f82cd10a09a016212c0959fb3593fdaaf151a2ebf5fc0f18a5088d4711773f9b",
-   "notes": "Weak fit for bad-randomness: token hash was bytes32(abi.encodePacked(numbers,...)) (truncation, not hashed) instead of keccak256; not a predictable-source issue. Same commit adds an unrelated require(success) in emergencyWithdraw. RandomizerVRF.sol has the same fix. File lines: vulnerable 92, fixed 92."
+   "notes": "Weak fit for bad-randomness: token hash was bytes32(abi.encodePacked(numbers,...)) (truncation, not hashed) instead of keccak256; not a predictable-source issue. Same commit adds an unrelated require(success) in emergencyWithdraw. RandomizerVRF.sol has the same fix. File lines: vulnerable 92, fixed 92.",
+   "class_original": "bad-randomness",
+   "correction": "Code4rena 2023-10 NextGen #1627: fulfillRandomWords stores a value that is not the specified hash (an encoding and spec defect); the randomness source itself is not predictable or manipulable (Grok re-check, Phase 1 verification)"
   },
   {
    "id": "oz-ecdsa-compact-malleability",
@@ -1042,7 +1046,7 @@
   {
    "id": "revert-lend-deadline-block-timestamp",
    "project": "revert-finance/lend",
-   "class": "time-manipulation",
+   "class": "front-running",
    "title": "Dangerous use of deadline parameter",
    "severity": "Medium",
    "location": {
@@ -1077,7 +1081,9 @@
    },
    "vulnerable_sha256": "a929c44e3278489b2838ccca37e850f63d1becab0daf776feaf5ebf2c1815ae6",
    "fixed_sha256": "2756304e4a8ca7fb04fa78fb97574b9bbd16e4f38dd909156c2d076eabbbf02d",
-   "notes": "Pattern: block.timestamp passed as Uniswap deadline. Could equally be classed front-running/MEV; timestamp dependence is the code pattern. PR #24 also touches AutoCompound/AutoRange/AutoExit/FlashloanLiquidator. File lines: vulnerable 1408, fixed 1409."
+   "notes": "Pattern: block.timestamp passed as Uniswap deadline. Could equally be classed front-running/MEV; timestamp dependence is the code pattern. PR #24 also touches AutoCompound/AutoRange/AutoExit/FlashloanLiquidator. File lines: vulnerable 1408, fixed 1409.",
+   "class_original": "time-manipulation",
+   "correction": "Code4rena 2024-03 Revert Lend #147: block.timestamp passed as a swap deadline gives no protection, so a held or reordered transaction executes at a worse price (transaction ordering), not a miner timestamp manipulation (Grok re-check, Phase 1 verification)"
   },
   {
    "id": "revert-lend-v3oracle-decimals-overflow",
@@ -1242,19 +1248,26 @@
   }
  ],
  "unverified": [],
+ "corrections": {
+  "file": "eval/brief/Q-017/corrections.json",
+  "sha256": "6d2badda6003f1206f3f626848d7efb1b4a94a414baba88182b22877aa60a5f3",
+  "applied": 2,
+  "finding_groups": 1
+ },
  "counts": {
   "pairs": 31,
+  "findings": 30,
   "projects": 10,
   "by_class": {
    "access-control": 3,
    "arithmetic": 5,
-   "bad-randomness": 1,
+   "business-logic": 1,
    "denial-of-service": 2,
-   "front-running": 2,
+   "front-running": 3,
    "initializer": 3,
    "reentrancy": 7,
    "signature": 5,
-   "time-manipulation": 2,
+   "time-manipulation": 1,
    "unchecked-call": 1
   },
   "by_project": {
@@ -1270,9 +1283,8 @@
    "revert-finance/lend": 5
   },
   "classes_under_3": [
-   "bad-randomness",
+   "business-logic",
    "denial-of-service",
-   "front-running",
    "time-manipulation",
    "unchecked-call"
   ]

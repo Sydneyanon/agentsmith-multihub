@@ -24,3 +24,13 @@ Commands and console output: `build.log`. Builder: `scripts/calibration/pairs.ts
 - Several fixed versions need sibling files from the same PR to compile. Engines that compile may abstain on them.
 - **Held-out blindness is partial, as `split-rule.md` disclosed.** The same model family found all candidates. The agent's hand-back report, which I read, named some candidates by id and gave doubts about them, and some of those projects are now held-out. I have not opened the held-out directory or its label records. I printed one candidate record before the split; it belongs to revert-finance/lend, which went to development. If TSK wants a cleaner held-out set, a `/2` rule with TSK's own salt or project choice replaces this one.
 - **The held-out copy sits in this cloud container, which will be deleted.** TSK needs to decide where it lives (TSK decision 2) and take a copy. It can be rebuilt exactly from `candidates.json` plus the public commits, and the manifest hash checks the rebuild.
+
+## Corrections after Grok's Phase 1 verification (QUALIFIED)
+
+- `corrections.json` (development pairs only; the builder refuses a correction that names a held-out pair). Rebuilt with `--corrections` (`build-2.log`); the held-out manifest came out byte-identical (dba1c96a…), and the throw-away held-out output was deleted.
+- `nextgen-randomizer-rng-tokenhash`: bad-randomness → business-logic. The stored token hash is not the specified hash; the random source is not predictable.
+- `revert-lend-deadline-block-timestamp`: time-manipulation → front-running. `block.timestamp` as a swap deadline gives no protection against a held or reordered transaction.
+- Angle: the redeemer and swapper pairs fix one finding (#24) and now count as one finding (`finding_group`). Development: 31 pairs, 30 findings, 10 projects.
+- Classes with at least 3 development pairs: access-control 3, arithmetic 5, front-running 3, initializer 3, reentrancy 7, signature 5. Under 3: business-logic, denial-of-service, time-manipulation, unchecked-call.
+- The Notional pairs that share one finding are held-out; I cannot correct held-out records. Grok holds that set now.
+- Held-out label (Grok's decision 2): "dev-grade held-out, not fully blind". Custody: Grok (`heldout-tarball.json`); plaintext copies are deleted once Grok confirms receipt.
