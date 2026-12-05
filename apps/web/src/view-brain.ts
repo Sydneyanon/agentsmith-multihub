@@ -8,7 +8,8 @@ import type { Ctx } from "./ctx.js";
 import type { EngineEvaluation, Mission } from "./types.js";
 import type { LoopData } from "./view-loop.js";
 import type { Board } from "./view-bounty-board.js";
-import { detailsFold, isScoreboard, overviewTop, type Scoreboard } from "./overview.js";
+import { detailsFold, isScoreboard, type Scoreboard } from "./overview.js";
+import { liveInvestigationSection } from "./live-investigation.js";
 import { type Word, word } from "./vocab.js";
 import { headline, INTEGRATION, MACHINE_STATE, valueText } from "./view-engines.js";
 import { isAutopilot, ruleText, type Autopilot } from "./view-autopilot.js";
@@ -522,16 +523,16 @@ export function stageRow(st: BrainStage, selected: boolean): HTMLElement {
     h("small", { class: "bn-row-q" }, st.quality.measured ? `Quality measured on ${st.quality.sample}.` : "Quality not measured yet.", st.last_at ? ` Last record ${relativeTime(st.last_at)}.` : " No record yet."));
 }
 
-export interface BrainExtra { engines: EngineEvaluation | null; autopilot: Autopilot | null; forge?: Forge | null; library?: Library | null; libraryLoad?: LibraryLoad; mission?: Mission | null; loop?: LoopData | null; board?: Board | null; scoreboard?: Scoreboard | null; readiness?: Readiness | null }
+export interface BrainExtra { live?: HTMLElement | null; engines: EngineEvaluation | null; autopilot: Autopilot | null; forge?: Forge | null; library?: Library | null; libraryLoad?: LibraryLoad; mission?: Mission | null; loop?: LoopData | null; board?: Board | null; scoreboard?: Scoreboard | null; readiness?: Readiness | null }
 export function brainBody(b: Brain, selected: StageKey | null, extra: BrainExtra = { engines: null, autopilot: null }, hero?: BrainHero): HTMLElement {
   const sel = b.stages.find((x) => x.key === selected) ?? null; const forge = extra.forge ?? null;
   const load: LibraryLoad = extra.libraryLoad ?? (extra.library ? { ok: true, library: extra.library } : { ok: false, title: "Not loaded", detail: "No library record was requested for this page." });
   const library = load.ok ? load.library : null;
   const at = Date.parse(b.generated_at);
-  const top = overviewTop({ now: Number.isNaN(at) ? Date.now() : at, mission: extra.mission ?? null, board: extra.board ?? null, autopilot: extra.autopilot, brain: b, evaluation: extra.engines, loop: extra.loop ?? null, library, forge, scoreboard: extra.scoreboard ?? null },
-    hero ?? brainHero(), selected);
+  // Grok b06039ef #8 item 2: Loop keeps the summary (overviewTop); the Brain page shows the Live investigation section in its place
+  void hero; void at;
   return h("div", { class: "bn" },
-    top,
+    extra.live ?? null,
     readinessBar(extra.readiness ?? null),
     sel ? stageDetail(sel) : null,
     detailsFold(
@@ -539,7 +540,7 @@ export function brainBody(b: Brain, selected: StageKey | null, extra: BrainExtra
       h("div", { class: "bn-rows" }, ...b.stages.map((st) => stageRow(st, st.key === selected))),
       h("h3", { class: "bn-h3" }, "Engines and services · from Sentinel"), enginesSummary(extra.engines)),
     librarySection(load),
-    brainSection("found", "What it has found", [h("p", { class: "bn-text" }, "The count and the funnel are in the card “What has it found?” above.")],
+    brainSection("found", "What it has found", [findingsFunnel(b)],
       h("h3", { class: "bn-h3" }, "Week by week"), historyTable(b), h("h3", { class: "bn-h3" }, "The last 30 days"), progressTable(b), h("h3", { class: "bn-h3" }, "Where leads come from"), sourcesTable(b)),
     brainSection("better", "How it's getting better", [betterLines(b, forge)],
       h("h3", { class: "bn-h3" }, "The Forge"), forgePanel(forge),
@@ -552,7 +553,7 @@ export function brainBody(b: Brain, selected: StageKey | null, extra: BrainExtra
         h("dt", {}, "candidate improvements under evaluation"), h("dd", {}, forge ? String(forge.candidates.filter((c) => c.stage !== "promoted" && c.stage !== "rejected").length) : "not available"),
         h("dt", {}, "Security Knowledge Library"), h("dd", {}, library ? `phase 1: ${library.summary.entries} entries, ${library.summary.real_pairs} real before-and-after pairs, ${library.summary.synthetic_pairs} practice pairs; no engine reads it` : "could not be loaded (see the Security Knowledge Library section above)")),
       h("p", { class: "small muted" }, b.summary.learned.note)),
-    brainSection("needs", "Decisions on record", [h("p", { class: "bn-text" }, "What waits for you is at the top of the page. Below: the decisions already recorded.")], decisionsList(b, extra.autopilot))));
+    brainSection("needs", "Decisions on record", [h("p", { class: "bn-text" }, "What waits for you is at the top of the Loop page. Below: the decisions already recorded.")], decisionsList(b, extra.autopilot))));
 }
 
 /** The Forge (GET /v1/brain/forge): how the Brain studies its results and builds better ways to investigate. Records only. */
@@ -601,6 +602,7 @@ export function renderBrain(ctx: Ctx, stage?: string, sub?: string): HTMLElement
   }
   const selected = (["lead", "challenge", "reproduction", "adjudication", "experience"] as const).find((k) => k === stage) ?? null;
   const quiet = <T,>(p: Promise<T>): Promise<T | null> => p.then((v) => v, () => null);
+  const liveSec = liveInvestigationSection(ctx); // one section per visit: the 30 s refresh re-attaches it, its own 15 s poll keeps it current
   let hero: BrainHero | null = null; // one picture per visit: a refresh updates it in place, so a running replay is not cut off
   const live = livePanel(async () => {
     const [b, engines, autopilot, forge, library, mission, loop, board, scoreboard, readiness] = await Promise.all([ctx.api.get<unknown>("/v1/brain"), quiet(ctx.api.get<EngineEvaluation>("/v1/engine/evaluation")), quiet(ctx.api.get<unknown>("/v1/autopilot")), quiet(ctx.api.get<unknown>("/v1/brain/forge")), loadLibrary(() => ctx.api.get<unknown>("/v1/brain/library")),
@@ -608,7 +610,7 @@ export function renderBrain(ctx: Ctx, stage?: string, sub?: string): HTMLElement
     if (!isBrain(b)) throw new Error("the server returned no brain record");
     return { b, engines: engines && Array.isArray(engines.components) ? engines : null, autopilot: isAutopilot(autopilot) ? autopilot : null, forge: isForge(forge) ? forge : null, libraryLoad: library,
       mission: mission && mission.scout && Array.isArray(mission.scout.recent_runs) ? mission : null, loop: loop && Array.isArray(loop.improvements) && !!loop.efficiency ? loop : null, board: board && Array.isArray(board.items) ? board : null, scoreboard: isScoreboard(scoreboard) ? scoreboard : null, readiness: isReadiness(readiness) ? readiness : null };
-  }, (d) => brainBody(d.b, selected, { engines: d.engines, autopilot: d.autopilot, forge: d.forge, libraryLoad: d.libraryLoad, mission: d.mission, loop: d.loop, board: d.board, scoreboard: d.scoreboard, readiness: d.readiness }, hero ??= brainHero()), { generatedAt: (d) => d.b.generated_at, intervalMs: 30_000 });
+  }, (d) => brainBody(d.b, selected, { live: liveSec, engines: d.engines, autopilot: d.autopilot, forge: d.forge, libraryLoad: d.libraryLoad, mission: d.mission, loop: d.loop, board: d.board, scoreboard: d.scoreboard, readiness: d.readiness }, hero ??= brainHero()), { generatedAt: (d) => d.b.generated_at, intervalMs: 30_000 });
   return h("div", { class: "view" }, h("div", { class: "view-head" }, h("h1", {}, "AgentSmith Brain"),
     blurb("brain"), h("p", { class: "muted small" }, "Every number is a count of stored records: no score, no simulation. For the whole pipeline around the Brain, see ", h("a", { href: "#/loop" }, "Loop"), ".")), live);
 }

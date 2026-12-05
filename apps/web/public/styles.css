@@ -878,3 +878,17 @@ a.rv-card:hover, a.rv-card:focus-visible { border-color: var(--accent); }
 .rd-status { color: var(--tone); font-weight: 600; }
 .rd-live { flex: 1 1 100%; padding-left: 1.85em; overflow-wrap: anywhere; }
 .rd-thresholds { margin: .25rem 0; padding-left: 1.5rem; overflow-wrap: anywhere; }
+
+/* Live investigation section on the Brain page (apps/web/src/live-investigation.ts); the running step pulses by CSS only
+   (.iv .ag.run above), and prefers-reduced-motion turns it off (rule above) */
+.lv { margin-bottom: 1rem; }
+.lv-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .5rem; }
+.lv-pick { display: flex; flex-wrap: wrap; gap: .4rem; margin: .4rem 0; }
+.lv-chip.is-on { border-color: var(--accent); color: var(--text); }
+.lv-chip.is-live b { color: var(--amber); } .lv-chip.is-test b { color: var(--cyan); }
+.lv-agents { display: flex; gap: 5px; flex-wrap: wrap; margin-top: .5rem; }
+.lv-agents .ag, .lv .iv .ag { cursor: default; }
+.lv .iv .ag[data-step] { cursor: pointer; }
+.lv-agents .ag { flex: none; border: 1px dashed var(--line); border-radius: 9px; padding: .25rem .45rem; min-width: 86px; opacity: .45; font-family: var(--hud); font-size: .58rem; letter-spacing: .08em; color: var(--muted); }
+.lv-agents .ag b { display: block; font-size: .64rem; letter-spacing: .1em; } .lv-agents .ag small { display: block; font-size: .52rem; margin-top: 2px; }
+.lv-record:empty { display: none; } .lv-record { margin-top: .6rem; }

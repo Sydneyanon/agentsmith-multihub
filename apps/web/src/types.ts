@@ -296,6 +296,6 @@ export interface Mission {
     recent_runs: Array<{ id: string; status: string; started_at: string; finished_at: string | null; started_by: string }>; next_due_at: string | null; sources: MissionSource[];
     totals: { programmes: number; active_or_reported: number; new_7d: number } };
   bounties: { order: string; suitable: number; top: MissionBounty[] };
-  current: { active: MissionRun[]; last_finished: { id: string; status: string; ended_at: string; repository: string | null; project_name: string | null } | null };
+  current: { active: MissionRun[]; last_finished: { id: string; status: string; ended_at: string; repository: string | null; bounty_id?: string | null; project_name: string | null } | null };
   replay: { source: { path: string; sha256: string; recorded_at: string; result: string }; label: string; target: { programme: string; repository: string; commit: string }; stages: ReplayStage[]; investigation?: { leads: unknown[] } };
 }

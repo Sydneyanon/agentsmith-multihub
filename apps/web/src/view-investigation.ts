@@ -111,7 +111,7 @@ export function investigationPanel(m: InvModel): { el: HTMLElement; update: (t: 
       const phaseIdx = t === null ? -1 : PHASES.findIndex(([p]) => p === fr.phase);
       const st = t === null ? (s.live ? "run" : s.status === "succeeded" ? "done" : s.status === "failed" ? "fail" : "") : i < phaseIdx || t >= T_END - .02 ? "done" : i === phaseIdx ? "run" : "";
       const small = st === "done" ? `✓ ${s.ms !== null ? `${s.ms} ms` : "done"}` : st === "run" ? (t === null ? `running · ${s.worker ?? "worker"}` : `running · ${(t - PHASES[phaseIdx]![1]).toFixed(1)}s`) : st === "fail" ? "failed" : "queued";
-      return h("div", { class: `ag ${st}` }, h("b", {}, k), h("small", {}, small));
+      return h("div", { class: `ag ${st}`, "data-step": s.key, role: "button", tabindex: "0", "aria-label": `${k}: ${small}` }, h("b", {}, k), h("small", {}, small));
     }), ...OFF.filter(([key]) => !steps.some((s) => s.key === key)).map(([, k, why]) => h("div", { class: "ag off" }, h("b", {}, k), h("small", {}, why))));
     const runEl = lane.querySelector(".ag.run") as HTMLElement | null; if (runEl) lane.scrollLeft = Math.max(0, runEl.offsetLeft - 8);
     const classes = [...new Set(model.leads.map((l) => l.class ?? "other"))]; const validators = [...new Set(model.leads.flatMap((l) => l.evals.map((e) => shortWho(e.who))))];

@@ -7,4 +7,5 @@ await cp("apps/web/public/bounties.html", "dist/web/bounties.html");
 await cp("apps/web/public/bounties.css", "dist/web/assets/bounties.css");
 await cp("apps/web/public/tv.css", "dist/web/assets/tv.css");
 await cp("apps/web/public/readiness-tv.css", "dist/web/assets/readiness-tv.css");
+await cp("apps/web/public/live-tv.css", "dist/web/assets/live-tv.css");
 console.log("copied hub static files to dist/web");
