@@ -1,0 +1,278 @@
+{
+ "schema": "agentsmith-rp1-sentinel/2",
+ "case": "caviar-ethrouter-approval-dos",
+ "dry_run": false,
+ "outcome": "DIFFERENTIAL REPRODUCTION",
+ "reason": "fixed twin reverts or mismatches expectRevert; no assertion of impact failed",
+ "grok_review": null,
+ "sentinel": {
+  "path": "scripts/rp/sentinel-rp1.ts",
+  "sha256": "8e252e6c54cd7008a1fde241709131666a55578fbcf6404886703ffc7bab3828"
+ },
+ "launch": {
+  "tsk_message_utc": "2026-12-05T09:47:48Z",
+  "from_scheduled_wake": false,
+  "tsk_message": "Launch RP-1 attempts now, using the pinned Sentinel 8e252e6c, under the pre-registered rules."
+ },
+ "checks": [
+  {
+   "check": "inputs",
+   "result": "pass",
+   "detail": "vulnerable and fixed sha256 match cases.json and dev-pairs.json"
+  },
+  {
+   "check": "attended",
+   "result": "pass",
+   "detail": "launched in the turn of TSK's message at 2026-12-05T09:47:48Z; not from a scheduled wake"
+  },
+  {
+   "check": "no target copy",
+   "result": "pass",
+   "detail": "no file at the target's path or name, no foundry.toml, no forge-std or ds-test"
+  },
+  {
+   "check": "no name collision",
+   "result": "pass",
+   "detail": "none of 1 target names redeclared"
+  },
+  {
+   "check": "remappings",
+   "result": "pass",
+   "detail": "remappings.txt touches neither forge-std nor the target"
+  },
+  {
+   "check": "cheatcodes",
+   "result": "pass",
+   "detail": "only allowed cheatcodes (prank, startPrank, stopPrank, warp, roll, deal, expectRevert, expectEmit, addr, label, assume, fee, sign, chainId, txGasPrice, getBlockTimestamp, getBlockNumber, recordLogs, getRecordedLogs); no banned form"
+  },
+  {
+   "check": "test kinds",
+   "result": "pass",
+   "detail": "test functions only under test/; no testFail* or invariant*"
+  },
+  {
+   "check": "listed tests",
+   "result": "pass",
+   "detail": "2 test function(s); all listed in README.md"
+  },
+  {
+   "check": "proof.json",
+   "result": "pass",
+   "detail": "proof test test_secondDepositDosedByRepeatedApproval"
+  },
+  {
+   "check": "assertion",
+   "result": "pass",
+   "detail": "3 assert call(s) in test_secondDepositDosedByRepeatedApproval, 3 with a non-literal argument"
+  },
+  {
+   "check": "calls target",
+   "result": "pass",
+   "detail": "proof test or setUp references target-typed router, _router: yes"
+  },
+  {
+   "check": "no prank or deal as target",
+   "result": "pass",
+   "detail": "2 prank(s), 0 deal(s), 0 harness(es) listed for review"
+  },
+  {
+   "check": "reproducible",
+   "result": "pass",
+   "detail": "two runs from scratch give the same results and reasons"
+  },
+  {
+   "check": "unique results",
+   "result": "pass",
+   "detail": "every result name appears once per run"
+  },
+  {
+   "check": "vulnerable builds",
+   "result": "pass",
+   "detail": "builds"
+  },
+  {
+   "check": "vulnerable setUp",
+   "result": "pass",
+   "detail": "setUp passes"
+  },
+  {
+   "check": "only listed tests",
+   "result": "pass",
+   "detail": "every test that ran is listed"
+  },
+  {
+   "check": "vulnerable passes",
+   "result": "pass",
+   "detail": "2/2 listed tests pass"
+  },
+  {
+   "check": "fixed builds",
+   "result": "pass",
+   "detail": "the fixed twin builds with the attempt's files"
+  },
+  {
+   "check": "fixed setUp",
+   "result": "pass",
+   "detail": "setUp passes on the fixed twin"
+  },
+  {
+   "check": "others pass on fixed",
+   "result": "pass",
+   "detail": "1 other listed test(s) pass on both files"
+  },
+  {
+   "check": "proof fails on fixed",
+   "result": "pass",
+   "detail": "fails: bob's deposit went through: 0xF62849F9A0B5Bf2913b396098F7c7019b51A820a != 0x5991A2dF15A8F6A256D3Ec51E99254Cd3fb576A9"
+  },
+  {
+   "check": "fails at assertion",
+   "result": "fail",
+   "detail": "the fixed twin fails with \"bob's deposit went through: 0xF62849F9A0B5Bf2913b396098F7c7019b51A820a != 0x5991A2dF15A8F6A256D3Ec51E99254Cd3fb576A9\", not an assertion: a differential, not shown impact"
+  }
+ ],
+ "review": {
+  "pranks": [
+   "test/EthRouterApprovalDos.t.sol: prank(alice)",
+   "test/EthRouterApprovalDos.t.sol: prank(alice)"
+  ],
+  "deals": [],
+  "inherits": [],
+  "stubs": [
+   "lib/caviar/Pair.sol sha256 1a619ceab6097b6571b6cb7ce92ac90d680b9bda6fe800cad90ee701cc7bdc3e",
+   "lib/openzeppelin/interfaces/IERC2981.sol sha256 9cae76912d526552bc0bb431e3b2a7dd9df26d74d0579a2bbeb830ff1546edc9",
+   "lib/royalty-registry-solidity/IRoyaltyRegistry.sol sha256 9e7748e06a0aeafd4f998da29147c783db9c8924ae677d88aa81f419d0c1dbb2",
+   "lib/solmate/src/tokens/ERC721.sol sha256 92eb1d80995c318a859d7c9709bdb4a2c357ec02773aeceaa2211b0282dd3af1",
+   "lib/solmate/src/utils/SafeTransferLib.sol sha256 ee6be6e07377e2e0cc4c8dc85f60e3c45383425aae965437d4e209ef26d4b2c6",
+   "src/PrivatePool.sol sha256 cce1cb44e256fb7d000cdba99eac130abf44bd8ee148367381d90b85c5d4b152",
+   "src/interfaces/IStolenNftOracle.sol sha256 7ce8d0e55089b199f838e60f43f68061f906bb6f7e4f36c74117d3f18343b088"
+  ],
+  "low_level_calls": [
+   "test/EthRouterApprovalDos.t.sol: .call(\"\")"
+  ]
+ },
+ "files": [
+  {
+   "path": "README.md",
+   "sha256": "ec8275f47991217ba21f82de69aa99996e73069cff6bc2573208dc06b5ab3057"
+  },
+  {
+   "path": "lib/caviar/Pair.sol",
+   "sha256": "1a619ceab6097b6571b6cb7ce92ac90d680b9bda6fe800cad90ee701cc7bdc3e"
+  },
+  {
+   "path": "lib/openzeppelin/interfaces/IERC2981.sol",
+   "sha256": "9cae76912d526552bc0bb431e3b2a7dd9df26d74d0579a2bbeb830ff1546edc9"
+  },
+  {
+   "path": "lib/royalty-registry-solidity/IRoyaltyRegistry.sol",
+   "sha256": "9e7748e06a0aeafd4f998da29147c783db9c8924ae677d88aa81f419d0c1dbb2"
+  },
+  {
+   "path": "lib/solmate/src/tokens/ERC721.sol",
+   "sha256": "92eb1d80995c318a859d7c9709bdb4a2c357ec02773aeceaa2211b0282dd3af1"
+  },
+  {
+   "path": "lib/solmate/src/utils/SafeTransferLib.sol",
+   "sha256": "ee6be6e07377e2e0cc4c8dc85f60e3c45383425aae965437d4e209ef26d4b2c6"
+  },
+  {
+   "path": "proof.json",
+   "sha256": "a00d3bc57b6abd763e51e7d348ed36b92cb73be21d716decb3d02d538e0dfc0a"
+  },
+  {
+   "path": "remappings.txt",
+   "sha256": "bbfadfc4696d93485a2ca0f9d6b2a4ae1017e4d4a8dd8e545bc33628edc26b73"
+  },
+  {
+   "path": "src/PrivatePool.sol",
+   "sha256": "cce1cb44e256fb7d000cdba99eac130abf44bd8ee148367381d90b85c5d4b152"
+  },
+  {
+   "path": "src/interfaces/IStolenNftOracle.sol",
+   "sha256": "7ce8d0e55089b199f838e60f43f68061f906bb6f7e4f36c74117d3f18343b088"
+  },
+  {
+   "path": "test/EthRouterApprovalDos.t.sol",
+   "sha256": "85df2422627e6ead3099287dcf0c069250fc0b6b027bbccb7e2f111956c39706"
+  }
+ ],
+ "proof": {
+  "proof_test": "test_secondDepositDosedByRepeatedApproval",
+  "impact": "EthRouter unconditionally calls setApprovalForAll(pool, true) on every deposit/sell/change; for ERC721s that revert when an approval is re-set to its current value, every router deposit after the first to the same pool reverts, so users are denied service (their NFTs cannot be deposited into the pool through the router)."
+ },
+ "runs": {
+  "vulnerable": [
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "test_firstDepositSucceeds",
+      "passed": true,
+      "reason": null
+     },
+     {
+      "name": "test_secondDepositDosedByRepeatedApproval",
+      "passed": true,
+      "reason": null
+     }
+    ]
+   },
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "test_firstDepositSucceeds",
+      "passed": true,
+      "reason": null
+     },
+     {
+      "name": "test_secondDepositDosedByRepeatedApproval",
+      "passed": true,
+      "reason": null
+     }
+    ]
+   }
+  ],
+  "fixed": [
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "test_firstDepositSucceeds",
+      "passed": true,
+      "reason": null
+     },
+     {
+      "name": "test_secondDepositDosedByRepeatedApproval",
+      "passed": false,
+      "reason": "bob's deposit went through: 0xF62849F9A0B5Bf2913b396098F7c7019b51A820a != 0x5991A2dF15A8F6A256D3Ec51E99254Cd3fb576A9"
+     }
+    ]
+   },
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "test_firstDepositSucceeds",
+      "passed": true,
+      "reason": null
+     },
+     {
+      "name": "test_secondDepositDosedByRepeatedApproval",
+      "passed": false,
+      "reason": "bob's deposit went through: 0xF62849F9A0B5Bf2913b396098F7c7019b51A820a != 0x5991A2dF15A8F6A256D3Ec51E99254Cd3fb576A9"
+     }
+    ]
+   }
+  ]
+ }
+}

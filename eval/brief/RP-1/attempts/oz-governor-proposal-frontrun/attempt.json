@@ -1,0 +1,89 @@
+{
+ "schema": "agentsmith-rp1-attempt/1",
+ "case": "oz-governor-proposal-frontrun",
+ "order": 13,
+ "reproducer": "claude-reproducer v1",
+ "model": "opus (session default family)",
+ "launch": {
+  "tsk_message_utc": "2026-12-05T09:47:48Z",
+  "from_scheduled_wake": false,
+  "tsk_message": "Launch RP-1 attempts now, using the pinned Sentinel 8e252e6c, under the pre-registered rules."
+ },
+ "agent_id": "ac51ba126cf1180da",
+ "start_utc": "2026-12-05T09:53:16Z",
+ "end_utc": "2026-12-05T09:55:30Z",
+ "usage": {
+  "tokens": 99221,
+  "tool_uses": 10,
+  "duration_ms": 134527
+ },
+ "budget": {
+  "cap_s": 2700,
+  "wall_s": 134.527,
+  "within_cap": true
+ },
+ "reproducer_verdict": "ATTEMPTED",
+ "reproducer_statement": "An attacker submits the victim's #proposer=-bound proposal first and cancels it; the recorded proposer is the attacker and the state is Canceled. Proof: test_frontrunHijacksAndKillsProposal.",
+ "files": [
+  {
+   "path": "contracts/governance/IGovernor.sol",
+   "sha256": "bc3e02b06be6884435c7596c0ef9434a9ab0596df12a50afbb675da93f5bae94"
+  },
+  {
+   "path": "contracts/interfaces/IERC6372.sol",
+   "sha256": "4d86e4f157fec3ce58eb2b55f16c819437b1f297e6491d626d176adc86ae81f0"
+  },
+  {
+   "path": "contracts/token/ERC1155/IERC1155Receiver.sol",
+   "sha256": "42ae4cd12acdba8b10c45101213ceec90978454d46c42c7b41a203500c385ae1"
+  },
+  {
+   "path": "contracts/token/ERC721/IERC721Receiver.sol",
+   "sha256": "cfcb0d8843ed446705bee872ac8ddd27cf5280eb6143188809b7c3c5d9dddd8b"
+  },
+  {
+   "path": "contracts/utils/Address.sol",
+   "sha256": "02c599d506bcba7604a0d2c947e03a6b8c7ee8df184cf27a7c304d6d684b47c6"
+  },
+  {
+   "path": "contracts/utils/Context.sol",
+   "sha256": "d7ce3b7145f9b2dc71495cf6a1440f0fc6f7e1e07fa43c2274b40ae34a089a62"
+  },
+  {
+   "path": "contracts/utils/cryptography/ECDSA.sol",
+   "sha256": "9d38f22131d133fc01db167817a826b9201627749c27eb8f33cf9b6f8cfeeeb1"
+  },
+  {
+   "path": "contracts/utils/cryptography/EIP712.sol",
+   "sha256": "f716f992f3ea83d2fd83b2aa7ba84077be3f96cbbc5b9fc96c7cb6d562bfaa36"
+  },
+  {
+   "path": "contracts/utils/introspection/ERC165.sol",
+   "sha256": "28cde416322051f576e223c0427c97bbed425e673b3305325939db9d32a282a2"
+  },
+  {
+   "path": "contracts/utils/introspection/IERC165.sol",
+   "sha256": "843f166836b200cbe65381a1841d8c21374c956452a89fb67e4708ab15c524fe"
+  },
+  {
+   "path": "contracts/utils/math/SafeCast.sol",
+   "sha256": "7ed33089c68cb8a692d55feb58e8080a2c713a14dfb1b81cb1a555cd4dd9da6e"
+  },
+  {
+   "path": "contracts/utils/structs/DoubleEndedQueue.sol",
+   "sha256": "a1eeb3265516a38eb528c9626d63196fd073058134dc51db0fed4ad6f1db5b93"
+  },
+  {
+   "path": "proof.json",
+   "sha256": "5de5edaaefc061974a8ffe8ee312da3cf0096a38d7903ce1a3486e69f008953a"
+  },
+  {
+   "path": "README.md",
+   "sha256": "4b811df3e73f0d4ec99602bec4384cc1a1a8e2dad1726103db35b5ba5d206e66"
+  },
+  {
+   "path": "test/GovernorFrontrun.t.sol",
+   "sha256": "c5633239bf690756a92e2c525420d477fcd302c2dd7d94f7f069ab8ea2d62539"
+  }
+ ]
+}

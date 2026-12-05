@@ -1,0 +1,93 @@
+{
+ "schema": "agentsmith-rp1-attempt/1",
+ "case": "revert-lend-v3oracle-decimals-overflow",
+ "order": 1,
+ "reproducer": "claude-reproducer v1",
+ "model": "opus (session default family)",
+ "launch": {
+  "tsk_message_utc": "2026-12-05T09:47:48Z",
+  "from_scheduled_wake": false,
+  "tsk_message": "Launch RP-1 attempts now, using the pinned Sentinel 8e252e6c, under the pre-registered rules."
+ },
+ "agent_id": "a802babe09108bf79",
+ "start_utc": "2026-12-05T09:51:39Z",
+ "end_utc": "2026-12-05T09:57:00Z",
+ "usage": {
+  "tokens": 121094,
+  "tool_uses": 13,
+  "duration_ms": 328695
+ },
+ "budget": {
+  "cap_s": 2700,
+  "wall_s": 328.695,
+  "within_cap": true
+ },
+ "reproducer_verdict": "ATTEMPTED",
+ "reproducer_statement": "With an 18-decimal reference token, (10**18)*chainlinkPriceX96*Q96 overflows and getValue reverts; a consumer's stored collateral value stays 0 below the true 3000e18. Proof: test_proof_largeReferenceDecimalsOverflow. Reproducer flags review risk: the impact is a revert.",
+ "files": [
+  {
+   "path": "lib/AggregatorV3Interface.sol",
+   "sha256": "61eed922d44a50422d9b7c9bb754575e083b2195aa46f77197b96779a297f5b5"
+  },
+  {
+   "path": "lib/openzeppelin/contracts/access/Ownable.sol",
+   "sha256": "2e6c0c0b2112ffbbe1274195f826f7065f7fc5fa9e0417a0571c7be7164c8f1f"
+  },
+  {
+   "path": "lib/openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol",
+   "sha256": "f847f8df0fe16de2cca7eb03bc6bf6bc10d7c619f7c179fca39f27e92c7bc8ee"
+  },
+  {
+   "path": "lib/v3-core/interfaces/IUniswapV3Factory.sol",
+   "sha256": "8736c5a573f6985b6c4559dbb8302494580dc23fecc87bd6685fd2e6a8e9e456"
+  },
+  {
+   "path": "lib/v3-core/interfaces/IUniswapV3Pool.sol",
+   "sha256": "e38147f365948600308af42a22f7ddb9b1ed72805ec8e6934ca44232c799490f"
+  },
+  {
+   "path": "lib/v3-core/libraries/FullMath.sol",
+   "sha256": "ec9afbb5aaf99af60f822da37f577dc960435e7b3a025b9a683fd1b99b43482a"
+  },
+  {
+   "path": "lib/v3-core/libraries/TickMath.sol",
+   "sha256": "44f45cfe165c46570d39cd2a3406c9e9dc5a49ecdf4b4f89842870c09fa359a5"
+  },
+  {
+   "path": "lib/v3-periphery/interfaces/INonfungiblePositionManager.sol",
+   "sha256": "c8ea76b76ac3290c311d17c3feaf7e0ecfed01210ccd13f064cf251e4e7dc8f8"
+  },
+  {
+   "path": "lib/v3-periphery/libraries/LiquidityAmounts.sol",
+   "sha256": "aa0f5df7fe1a531890d43841048dc50cf1894d4b0a3d3237d24140b7db53ba9f"
+  },
+  {
+   "path": "lib/v3-periphery/libraries/PoolAddress.sol",
+   "sha256": "fa637c8a045185e9fe1e6d710dfee9abf829b38786a28d5120610d1dfbc24058"
+  },
+  {
+   "path": "proof.json",
+   "sha256": "28a02e356bcd3b1191ab7803a2aec13d70753908687c987c1f3d5ceb0c46bc3b"
+  },
+  {
+   "path": "README.md",
+   "sha256": "2bda07411dcc4d1f80a89d174cc1e9f1c0720fe4511d5707f4a02702265080cf"
+  },
+  {
+   "path": "remappings.txt",
+   "sha256": "beb1a6b362c12594dc60e82e3f336ab0e2da7c6e29a33bd7c24db8ee5bbc45df"
+  },
+  {
+   "path": "src/interfaces/IErrors.sol",
+   "sha256": "d15008e0c54b327c1ea20451a984ce054eeaddb6820c3b40cf9827f0cce782a9"
+  },
+  {
+   "path": "src/interfaces/IV3Oracle.sol",
+   "sha256": "e996bd58b75d058c61f1d28bc0f463a0c079928bcc92fdda5664cb5febc3c7fb"
+  },
+  {
+   "path": "test/DecimalsOverflow.t.sol",
+   "sha256": "6f6a80421c18a6f1f63864402019e9609874874ede9cde92fd056af064abfc14"
+  }
+ ]
+}

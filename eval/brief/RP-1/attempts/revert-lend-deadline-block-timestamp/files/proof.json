@@ -1,0 +1,1 @@
+{"proof_test": "test_liquidateDeadlineIsBlockTimestamp", "impact": "liquidate() passes block.timestamp as the decreaseLiquidity deadline, so the liquidator-supplied deadline is ignored and the position manager's deadline check can never fail: a delayed/held liquidation transaction executes at any later time chosen by the block builder (front-running / stale execution)."}

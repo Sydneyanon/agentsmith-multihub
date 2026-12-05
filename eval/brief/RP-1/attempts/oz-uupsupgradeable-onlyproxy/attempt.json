@@ -1,0 +1,49 @@
+{
+ "schema": "agentsmith-rp1-attempt/1",
+ "case": "oz-uupsupgradeable-onlyproxy",
+ "order": 17,
+ "reproducer": "claude-reproducer v1",
+ "model": "opus (session default family)",
+ "launch": {
+  "tsk_message_utc": "2026-12-05T09:47:48Z",
+  "from_scheduled_wake": false,
+  "tsk_message": "Launch RP-1 attempts now, using the pinned Sentinel 8e252e6c, under the pre-registered rules."
+ },
+ "agent_id": "aeac8433faf45b05b",
+ "start_utc": "2026-12-05T09:55:58Z",
+ "end_utc": "2026-12-05T10:00:44Z",
+ "usage": {
+  "tokens": 99658,
+  "tool_uses": 8,
+  "duration_ms": 306131
+ },
+ "budget": {
+  "cap_s": 2700,
+  "wall_s": 306.131,
+  "within_cap": true
+ },
+ "reproducer_verdict": "ATTEMPTED",
+ "reproducer_statement": "upgradeTo called directly on the implementation (not through a proxy) overwrites its stored implementation pointer. Proof: test_implementationUpgradedDirectly.",
+ "files": [
+  {
+   "path": "contracts/interfaces/draft-IERC1822.sol",
+   "sha256": "d590ac9e57241daa9982476e19db80ab47a49844689683afa44c3e2f392543a4"
+  },
+  {
+   "path": "contracts/proxy/ERC1967/ERC1967Upgrade.sol",
+   "sha256": "5041066919a542fb73fcb35e442b65a9469fa8776b6dd0036284fa2e55cc2bae"
+  },
+  {
+   "path": "proof.json",
+   "sha256": "6323b2589001303e6da293b0cf153e8ac8bc9ddabc517a64bfd4a46dd2bfbec7"
+  },
+  {
+   "path": "README.md",
+   "sha256": "59b4fe8b2ff396a3a9380bc93a8285bb4a8cd6a2c5bb4286734a59b1d4a77581"
+  },
+  {
+   "path": "test/OnlyProxy.t.sol",
+   "sha256": "283eeae3d37e4642db471fcd1315fa6e9cc2d93d446dbc55adf412f4fceec4ec"
+  }
+ ]
+}

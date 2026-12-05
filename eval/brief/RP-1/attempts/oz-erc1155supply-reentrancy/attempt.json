@@ -1,0 +1,45 @@
+{
+ "schema": "agentsmith-rp1-attempt/1",
+ "case": "oz-erc1155supply-reentrancy",
+ "order": 8,
+ "reproducer": "claude-reproducer v1",
+ "model": "opus (session default family)",
+ "launch": {
+  "tsk_message_utc": "2026-12-05T09:47:48Z",
+  "from_scheduled_wake": false,
+  "tsk_message": "Launch RP-1 attempts now, using the pinned Sentinel 8e252e6c, under the pre-registered rules."
+ },
+ "agent_id": "a5e54238739d8afc7",
+ "start_utc": "2026-12-05T09:51:40Z",
+ "end_utc": "2026-12-05T09:52:45Z",
+ "usage": {
+  "tokens": 84083,
+  "tool_uses": 6,
+  "duration_ms": 77554
+ },
+ "budget": {
+  "cap_s": 2700,
+  "wall_s": 77.554,
+  "within_cap": true
+ },
+ "reproducer_verdict": "ATTEMPTED",
+ "reproducer_statement": "During the mint receiver callback totalSupply(7) reads 0 while the receiver already holds 10 (read-only reentrancy on stale supply). Proof: test_mintCallbackSeesStaleTotalSupply.",
+ "files": [
+  {
+   "path": "contracts/token/ERC1155/ERC1155.sol",
+   "sha256": "ecb607881d6116e1a9050defe48cea8d1ea2ac6ce4aed9ed8b08079a81e819cc"
+  },
+  {
+   "path": "proof.json",
+   "sha256": "a443a90d3fb6c9a343ec45f5d021a1ddd6230a527c8597ae5c7a01dedba22892"
+  },
+  {
+   "path": "README.md",
+   "sha256": "13b05ebc70e50cfdeb5d1c8693a60a40980ad8cae4a5a7764cfe0f25914ae22b"
+  },
+  {
+   "path": "test/SupplyCallback.t.sol",
+   "sha256": "0d7e535cf25290c84813043e774d3ae4ffdefccf4b97b5bfc0150571e91bbd67"
+  }
+ ]
+}

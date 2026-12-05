@@ -1,0 +1,73 @@
+{
+ "schema": "agentsmith-rp1-attempt/1",
+ "case": "caviar-ethrouter-approval-dos",
+ "order": 28,
+ "reproducer": "claude-reproducer v1",
+ "model": "opus (session default family)",
+ "launch": {
+  "tsk_message_utc": "2026-12-05T09:47:48Z",
+  "from_scheduled_wake": false,
+  "tsk_message": "Launch RP-1 attempts now, using the pinned Sentinel 8e252e6c, under the pre-registered rules."
+ },
+ "agent_id": "afd8c49051ce89586",
+ "start_utc": "2026-12-05T09:58:11Z",
+ "end_utc": "2026-12-05T09:59:40Z",
+ "usage": {
+  "tokens": 92022,
+  "tool_uses": 6,
+  "duration_ms": 101048
+ },
+ "budget": {
+  "cap_s": 2700,
+  "wall_s": 101.048,
+  "within_cap": true
+ },
+ "reproducer_verdict": "ATTEMPTED",
+ "reproducer_statement": "With a collection that rejects a repeated setApprovalForAll, a second router deposit fails: Bob keeps token 2 and the pool holds one NFT. Proof: test_secondDepositDosedByRepeatedApproval.",
+ "files": [
+  {
+   "path": "lib/caviar/Pair.sol",
+   "sha256": "1a619ceab6097b6571b6cb7ce92ac90d680b9bda6fe800cad90ee701cc7bdc3e"
+  },
+  {
+   "path": "lib/openzeppelin/interfaces/IERC2981.sol",
+   "sha256": "9cae76912d526552bc0bb431e3b2a7dd9df26d74d0579a2bbeb830ff1546edc9"
+  },
+  {
+   "path": "lib/royalty-registry-solidity/IRoyaltyRegistry.sol",
+   "sha256": "9e7748e06a0aeafd4f998da29147c783db9c8924ae677d88aa81f419d0c1dbb2"
+  },
+  {
+   "path": "lib/solmate/src/tokens/ERC721.sol",
+   "sha256": "92eb1d80995c318a859d7c9709bdb4a2c357ec02773aeceaa2211b0282dd3af1"
+  },
+  {
+   "path": "lib/solmate/src/utils/SafeTransferLib.sol",
+   "sha256": "ee6be6e07377e2e0cc4c8dc85f60e3c45383425aae965437d4e209ef26d4b2c6"
+  },
+  {
+   "path": "proof.json",
+   "sha256": "a00d3bc57b6abd763e51e7d348ed36b92cb73be21d716decb3d02d538e0dfc0a"
+  },
+  {
+   "path": "README.md",
+   "sha256": "ec8275f47991217ba21f82de69aa99996e73069cff6bc2573208dc06b5ab3057"
+  },
+  {
+   "path": "remappings.txt",
+   "sha256": "bbfadfc4696d93485a2ca0f9d6b2a4ae1017e4d4a8dd8e545bc33628edc26b73"
+  },
+  {
+   "path": "src/interfaces/IStolenNftOracle.sol",
+   "sha256": "7ce8d0e55089b199f838e60f43f68061f906bb6f7e4f36c74117d3f18343b088"
+  },
+  {
+   "path": "src/PrivatePool.sol",
+   "sha256": "cce1cb44e256fb7d000cdba99eac130abf44bd8ee148367381d90b85c5d4b152"
+  },
+  {
+   "path": "test/EthRouterApprovalDos.t.sol",
+   "sha256": "85df2422627e6ead3099287dcf0c069250fc0b6b027bbccb7e2f111956c39706"
+  }
+ ]
+}
