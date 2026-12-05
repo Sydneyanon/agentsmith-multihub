@@ -149,6 +149,22 @@ describe("RP-1 Sentinel revision 6 (Grok b06039ef #26 R9-R10)", () => {
   });
 });
 
+describe("RP-1 Sentinel revision 7 (Grok b06039ef #30 R11-R12)", () => {
+  it("R11: a helper returning a call or send result, and a send in a for condition, are refused (Grok's three probes)", () => {
+    const probes = [
+      "function flag() internal returns (bool, bytes memory) { return address(v).call(\"\"); } function test_p() public { (bool ok,) = flag(); assertTrue(ok); }",
+      "function flag() internal returns (bool) { return payable(address(v)).send(0); } function test_p() public { assertTrue(flag()); }",
+    ];
+    for (const fn of probes) { const r = run([{ path: "test/T.t.sol", text: testFile(GOOD).replace(/\n}\s*$/, `\n  ${fn}\n}\n`) }]); expect(failed(r), fn).toContain("cheatcodes"); expect(r.checks.map((c) => c.detail).join(" | "), fn).toMatch(/low-level/); }
+    const b = "for (; payable(address(v)).send(1 ether); ) { assertEq(uint256(1), uint256(2)); }";
+    expect(failed(one(`${b} ${GOOD}`)), b).toContain("cheatcodes"); expect(one(`${b} ${GOOD}`).checks.map((c) => c.detail).join(" | ")).toMatch(/low-level/);
+  });
+  it("R12: a plain for loop, a returned non-call value and GOOD still pass", () => {
+    for (const ok of ["for (uint256 i = 0; i < 2; i++) { }", "payable(address(1)).call{value: 1}(\"\");"]) expect(one(`${ok} ${GOOD}`).failure, ok).toBeNull();
+    expect(one(GOOD).failure).toBeNull();
+  });
+});
+
 describe("RP-1 Sentinel outcome (H3, H7)", () => {
   const ok = (names: string[], fails: Record<string, string> = {}): Run => ({ built: true, code: null, setUpFailed: false, results: names.map((n) => ({ name: n, passed: !(n in fails), reason: fails[n] ?? null })) });
   const L = ["test_drain", "test_sanity"];
