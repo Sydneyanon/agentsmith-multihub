@@ -1,7 +1,7 @@
 import { h } from "./dom.js";
 import { statCard } from "./components.js";
 import { plural } from "./format.js";
-import { describeError } from "./api.js";
+import { derived, I, ident, joinR, live, N, nodes, num, pl, R, recText, T, type Rich, type Source } from "./num.js";import { describeError } from "./api.js";
 
 /**
  * "What it doesn't understand yet": the understanding map of the Security Knowledge Library (GET /v1/brain/library), in plain English,
@@ -60,27 +60,31 @@ export const LEVEL_PLAIN: Record<string, string> = {
   "understood (synthetic and library)": "catches it on library examples (not yet shown on real code)", "understood on real code": "catches it on real development code (no blind test yet)",
 };
 const plainClass = (c: string) => CLASS_PLAIN[c] ?? c;
+/** the Library record's source (GET /v1/brain/library) */
+export const librarySrc = (l: unknown): Source => live("GET /v1/brain/library", l);
+/** "No engine even looks for" lists this many kinds by name; the rest are counted */
+const NONE_NAMED = 5;
 
 /** A few plain lines for "How it's getting better". */
-export function understandingLines(l: Library): HTMLElement {
-  const s = l.summary; const min = s.rules.thresholds.min_real_pairs;
+export function understandingLines(l: Library, src: Source = librarySrc(l)): HTMLElement {
+  const s = l.summary; const min = N(s.rules.thresholds.min_real_pairs, src);
   const judged = l.map.filter((r) => r.level !== "insufficient evidence" && r.class !== "unclassified");
   const out: HTMLElement[] = [];
   out.push(h("p", { class: "bn-text" }, h("b", {}, "What it doesn't understand yet. "),
-    judged.length ? `${plural(judged.length, "kind")} of bug can be judged; the rest need more real examples.`
-      : `It cannot yet judge any kind of bug in its library: for every kind it has fewer than ${min} real before-and-after examples (a vulnerable version and its fix) to learn from.`,
-    ` Real before-and-after examples: ${s.real_pairs}. Practice pairs we wrote ourselves: ${s.synthetic_pairs} (they never count as real).`));
-  const bits = Object.entries(s.by_source_and_tier).map(([k, n]) => `${n} ${k.startsWith("smartbugs") ? "SmartBugs contracts (vulnerable version only)" : k.startsWith("defihacklabs") ? "DeFiHackLabs incidents (explanations; the exploit code is a reference and is never run)" : k.startsWith("synthetic") ? "practice pairs" : k}`);
-  out.push(h("p", { class: "bn-text" }, `Its library: ${s.entries} ${s.entries === 1 ? "entry" : "entries"}: ${bits.join(", ")}.`));
+    ...nodes(judged.length ? R`${pl(N(judged.length, derived(src, "count of map rows judged (level not insufficient evidence, not unclassified)")), "kind")} of bug can be judged; the rest need more real examples.`
+      : R`It cannot yet judge any kind of bug in its library: for every kind it has fewer than ${min} real before-and-after examples (a vulnerable version and its fix) to learn from.`),
+    ...nodes(R` Real before-and-after examples: ${N(s.real_pairs, src)}. Practice pairs we wrote ourselves: ${N(s.synthetic_pairs, src)} (they never count as real).`)));
+  const bits = Object.entries(s.by_source_and_tier).map(([k, n]): Rich => R`${N(n, src)} ${k.startsWith("smartbugs") ? "SmartBugs contracts (vulnerable version only)" : k.startsWith("defihacklabs") ? "DeFiHackLabs incidents (explanations; the exploit code is a reference and is never run)" : k.startsWith("synthetic") ? "practice pairs" : [I(k)]}`);
+  out.push(h("p", { class: "bn-text" }, ...nodes(R`Its library: ${N(s.entries, src)} ${s.entries === 1 ? "entry" : "entries"}: ${joinR(bits, ", ")}.`)));
   const seen = l.map.filter((r) => r.supplementary.studied > 0 && r.engines_claiming.length).sort((a, b) => b.supplementary.studied - a.supplementary.studied).slice(0, 4);
-  const items = l.map.filter((r) => r.level !== "insufficient evidence").map((r) => `${upper(plainClass(r.class))}: ${LEVEL_PLAIN[r.level] ?? r.level}.`);
+  const items: Rich[] = l.map.filter((r) => r.level !== "insufficient evidence").map((r) => [`${upper(plainClass(r.class))}: ${LEVEL_PLAIN[r.level] ?? r.level}.`]);
   // only an engine that looks for the kind is quoted; one that does not look has no catch rate to report
-  for (const r of seen) { const said = (["structural", "slither"] as const).filter((k) => r.engines_claiming.includes(k)).map((k) => { const x = r.engines[k]; const n = x.detected + x.missed;
-      return `${k === "structural" ? "the structural analyzer" : "Slither"} ${n ? `flagged ${x.detected} of ${n}` : "was not run"}`; });
-    items.push(`${upper(plainClass(r.class))}: on ${plural(r.supplementary.studied, "vulnerable library contract")} ${said.join(" and ")}. Without fixed versions this cannot show understanding.`); }
+  for (const r of seen) { const said = (["structural", "slither"] as const).filter((k) => r.engines_claiming.includes(k)).map((k): Rich => { const x = r.engines[k]; const n = x.detected + x.missed;
+      return R`${k === "structural" ? "the structural analyzer" : "Slither"} ${n ? R`flagged ${N(x.detected, src)} of ${N(n, derived(src, `engines.${k}.detected + missed`))}` : "was not run"}`; });
+    items.push(R`${upper(plainClass(r.class))}: on ${pl(N(r.supplementary.studied, src), "vulnerable library contract")} ${joinR(said, " and ")}. Without fixed versions this cannot show understanding.`); }
   const none = l.map.filter((r) => !r.engines_claiming.length && r.class !== "unclassified" && r.entries_total > 0).map((r) => plainClass(r.class));
-  if (none.length) items.push(`No engine even looks for: ${none.slice(0, 5).join("; ")}${none.length > 5 ? `; and ${none.length - 5} more` : ""}.`);
-  if (items.length) out.push(h("ul", { class: "bn-lines" }, ...items.map((t) => h("li", {}, t))));
+  if (none.length) items.push(R`No engine even looks for: ${none.slice(0, NONE_NAMED).join("; ")}${none.length > NONE_NAMED ? R`; and ${N(none.length - NONE_NAMED, derived(src, "count of kinds no engine looks for, minus the ones named"))} more` : null}.`);
+  if (items.length) out.push(h("ul", { class: "bn-lines" }, ...items.map((t) => h("li", {}, ...nodes(t)))));
   const top = l.proposals.slice(0, 3);
   if (top.length) out.push(h("p", { class: "bn-text" }, h("b", {}, "What it needs most: "), top.map((p) => `${p.kind === "intake" ? "real before-and-after examples of" : p.kind === "specialist" ? "a new specialist for" : "better rules for"} ${plainClass(p.class)}${p.ready ? " (enough evidence to build)" : ""}`).join("; "), "."));
   return h("div", { class: "bn-understanding" }, ...out);
@@ -90,31 +94,32 @@ const upper = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 /** The records behind the lines: the map, the proposals, and where the material came from. */
 export function libraryPanel(l: Library | null | undefined): HTMLElement {
   if (!l) return h("p", { class: "bn-none" }, "The library's understanding map is not available from this release.");
-  const t = l.summary.rules.thresholds; const s = l.summary;
+  const t = l.summary.rules.thresholds; const s = l.summary; const src = librarySrc(l);
+  const of = (x: { detected: number; missed: number }, k: string): Rich => R`${N(x.detected, src)}/${N(x.detected + x.missed, derived(src, `engines.${k}.detected + missed`))}`;
   return h("div", { class: "bn-library" },
-    h("p", { class: "bn-text" }, h("b", {}, l.rule)),
-    h("p", { class: "small muted" }, `Rules ${s.rules.understanding}: a kind of bug needs at least ${t.min_real_pairs} studied real pairs (tier T1 reproduced or T2 accepted with a fix) before it is judged; "needs research" below ${t.needs_research_below * 100}% caught; "understood" at ${t.understood_at_least * 100}% caught with no false alarm on a fixed version.`),
+    h("p", { class: "bn-text" }, h("b", {}, recText(l.rule, src))),
+    h("p", { class: "small muted" }, ...nodes(R`Rules ${I(s.rules.understanding)}: a kind of bug needs at least ${N(t.min_real_pairs, src)} studied real pairs (tier ${I("T1")} reproduced or ${I("T2")} accepted with a fix) before it is judged; "needs research" below ${N(t.needs_research_below, src, "pct")} caught; "understood" at ${N(t.understood_at_least, src, "pct")} caught with no false alarm on a fixed version.`)),
     h("h4", {}, "Understanding map · one row per kind of bug"),
     h("div", { class: "table-wrap" }, h("table", { class: "bn-table" },
       h("thead", {}, h("tr", {}, ...["kind", "level", "real pairs", "practice pairs", "structural on vulnerable", "Slither on vulnerable", "entries"].map((x) => h("th", {}, x)))),
       h("tbody", {}, ...l.map.map((r) => h("tr", { "data-class": r.class },
-        h("td", {}, r.class), h("td", {}, h("span", { class: "badge" }, r.level)), h("td", {}, String(r.evidence.real_pairs)), h("td", {}, String(r.evidence.synthetic_pairs)),
-        h("td", {}, r.engines_claiming.includes("structural") ? `${r.engines.structural.detected}/${r.engines.structural.detected + r.engines.structural.missed}` : "does not look"),
-        h("td", {}, r.engines_claiming.includes("slither") ? (r.engines.slither.detected + r.engines.slither.missed ? `${r.engines.slither.detected}/${r.engines.slither.detected + r.engines.slither.missed}` : "NOT RUN") : "does not look"),
-        h("td", {}, String(r.entries_total))))))),
+        h("td", {}, ident(r.class)), h("td", {}, h("span", { class: "badge" }, r.level)), h("td", {}, num(r.evidence.real_pairs, src)), h("td", {}, num(r.evidence.synthetic_pairs, src)),
+        h("td", {}, ...(r.engines_claiming.includes("structural") ? nodes(of(r.engines.structural, "structural")) : ["does not look"])),
+        h("td", {}, ...(r.engines_claiming.includes("slither") ? (r.engines.slither.detected + r.engines.slither.missed ? nodes(of(r.engines.slither, "slither")) : ["NOT RUN"]) : ["does not look"])),
+        h("td", {}, num(r.entries_total, src))))))),
     h("h4", {}, "Proposals · ranked by fixed rules, each citing entries and a lesson"),
-    ...l.proposals.map((p) => h("p", { class: "small" }, h("b", {}, `${p.rank}. ${p.id} `), h("span", { class: "badge" }, p.ready ? "READY TO BUILD" : "NOT READY"), ` ${p.idea}`,
-      h("span", { class: "muted" }, ` · next: ${p.next_step} · cites ${p.entries.slice(0, 4).join(", ")}${p.entries.length > 4 ? ", ..." : ""} · lesson ${p.lessons.join(", ")}`))),
+    ...l.proposals.map((p) => h("p", { class: "small" }, h("b", {}, num(p.rank, src), ". ", ident(p.id), " "), h("span", { class: "badge" }, p.ready ? "READY TO BUILD" : "NOT READY"), " ", recText(p.idea, src),
+      h("span", { class: "muted" }, " · next: ", recText(p.next_step, src), " · cites ", ident(`${p.entries.slice(0, 4).join(", ")}${p.entries.length > 4 ? ", ..." : ""}`), " · lesson ", ident(p.lessons.join(", "))))),
     h("h4", {}, "Lessons · what the records say, with how a later map will show progress"),
-    ...l.lessons.map((x) => h("p", { class: "small" }, h("b", {}, `${x.id} `), x.observed, h("span", { class: "muted" }, ` · next: ${x.action} · check: ${x.check}`))),
+    ...l.lessons.map((x) => h("p", { class: "small" }, h("b", {}, ident(x.id), " "), recText(x.observed, src), h("span", { class: "muted" }, " · next: ", recText(x.action, src), " · check: ", recText(x.check, src)))),
     h("h4", {}, "Where the material came from"),
-    ...s.sources.map((x) => h("p", { class: "small" }, `${x.repository} @ ${x.commit.slice(0, 7)} (${x.licence})`)),
-    h("p", { class: "small muted" }, `Verified contract source: ${s.verified_source_fetch}`),
-    ...s.withheld_pairs.map((w) => h("p", { class: "small muted" }, `Withheld pair ${w.entry}: ${w.note}`)),
-    h("p", { class: "small muted" }, `Studied ${plural(s.study.versions_studied, "contract version")} with ${s.study.structural}; ${s.study.slither}: ${s.study.slither_ran} ran, ${s.study.slither_abstained} could not compile.`));
+    ...s.sources.map((x) => h("p", { class: "small" }, ident(`${x.repository} @ ${x.commit.slice(0, 7)}`), " (", ident(x.licence), ")")),
+    h("p", { class: "small muted" }, "Verified contract source: ", recText(s.verified_source_fetch, src)),
+    ...s.withheld_pairs.map((w) => h("p", { class: "small muted" }, "Withheld pair ", ident(w.entry), ": ", recText(w.note, src))),
+    h("p", { class: "small muted" }, ...nodes(R`Studied ${pl(N(s.study.versions_studied, src), "contract version")} with ${T(s.study.structural, src)}; ${T(s.study.slither, src)}: ${N(s.study.slither_ran, src)} ran, ${N(s.study.slither_abstained, src)} could not compile.`)));
 }
 
-// ---------------- Library study for the Sentinel tab, and the Library's make-up for the Brain tab ----------------
+/* no-source-scan: off · the Sentinel tab's library charts (whoCatchesWhat, evidenceRequired) are outside #8.1 part 2 (Brain, Loop, readiness) */// ---------------- Library study for the Sentinel tab, and the Library's make-up for the Brain tab ----------------
 /** The engines the library study covers; the others are named with the reason they have no row of counts. */
 const STUDIED = [["structural", "Structural"], ["slither", "Slither"]] as const;
 const NOT_STUDIED: Array<[string, string]> = [["Weirdness", "its results are not published to the hub yet"], ["Foundry", "not part of the library study"], ["APEX", "not part of the library study"]];
@@ -165,22 +170,25 @@ export function evidenceRequired(l: Library): HTMLElement {
       h("div", { class: "next" }, h("span", {}, "NOTE"), h("span", {}, "A larger number of runs does not automatically mean better detection. Until the evidence above exists, accuracy is shown as not measured."))));
 }
 
+/* no-source-scan: on */
+
 /** The Library's make-up, for the Brain tab: what it holds, and how many real before-and-after fixes it has against the number required. */
-export function libraryMakeup(l: Library): HTMLElement {
+export function libraryMakeup(l: Library, src: Source = librarySrc(l)): HTMLElement {
   const s = l.summary; const t = s.by_source_and_tier; const min = s.rules.thresholds.min_real_pairs;
   const of = (p: string) => Object.entries(t).filter(([k]) => k.startsWith(p)).reduce((a, [, n]) => a + n, 0);
   const code = of("smartbugs"); const written = of("defihacklabs"); const practice = of("synthetic");
+  const tiers = (p: string) => derived(src, `sum of summary.by_source_and_tier entries starting "${p}"`);
   const best = l.map.reduce((a, r) => Math.max(a, r.evidence.real_pairs), 0);
   const share = (n: number) => `${s.entries ? (100 * n / s.entries).toFixed(2) : 0}%`;
   return h("div", { class: "lc-makeup" },
     h("div", { class: "lc-stats" },
-      statCard("Library entries", s.entries, "everything it can learn from"),
-      statCard("Bug examples with code", code, "engines can run on these"),
-      statCard("Written accounts of hacks", written, "no code yet: engines cannot test them", "grey"),
-      statCard("Practice pairs we wrote", practice, "never count as real evidence", "amber")),
+      statCard("Library entries", num(s.entries, src), "everything it can learn from"),
+      statCard("Bug examples with code", num(code, tiers("smartbugs")), "engines can run on these"),
+      statCard("Written accounts of hacks", num(written, tiers("defihacklabs")), "no code yet: engines cannot test them", "grey"),
+      statCard("Practice pairs we wrote", num(practice, tiers("synthetic")), "never count as real evidence", "amber")),
     h("div", { class: "lc-mix", role: "img", "aria-label": `${code} with code, ${written} written accounts, ${practice} practice pairs` },
       h("i", { style: `width:${share(code)};background:var(--cyan)` }), h("i", { style: `width:${share(written)};background:var(--grey);animation-delay:.2s` }), h("i", { style: `width:${share(practice)};background:var(--amber);animation-delay:.4s` })),
     h("p", { class: "bn-text" }, "Real before-and-after fixes, per kind of bug:",
       h("span", { class: "lc-dots", "aria-hidden": "true" }, ...Array.from({ length: min }, (_, i) => h("i", { class: i < best ? "on" : "" }))),
-      best ? `the best-covered kind has ${best} of the ${min} required.` : `0 of the ${min} required, for every kind.`, " This is a requirement, not a progress score."));
+      ...nodes(best ? R`the best-covered kind has ${N(best, derived(src, "max of map[].evidence.real_pairs"))} of the ${N(min, src)} required.` : R`${N(best, derived(src, "max of map[].evidence.real_pairs"))} of the ${N(min, src)} required, for every kind.`), " This is a requirement, not a progress score."));
 }

@@ -1,11 +1,23 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { brainBody, findingsFunnel, forgePanel, needsLines, type Brain, type Forge } from "../src/view-brain.js";
+import { renderLoopBody, type LoopData, type LoopImprovement } from "../src/view-loop.js";
+import { readinessBar, type Readiness, type ReadinessGate } from "../src/readiness.js";
+import { brainHero } from "../src/brain-hero.js";
+import type { Autopilot } from "../src/view-autopilot.js";
+import type { Library } from "../src/view-library.js";
+import type { PipelineInputs } from "../src/pipeline.js";
+import type { Board, BoardItem } from "../src/view-bounty-board.js";
+import type { EngineEvaluation, EvalMeasurement } from "../src/types.js";
 import { liveInvestigationSection } from "../src/live-investigation.js";
 import { num, staleSince, updatedText } from "../src/num.js";
 import type { Ctx } from "../src/ctx.js";
 import type { InvModel } from "../src/view-investigation.js";
 import type { Mission, MissionRun } from "../src/types.js";
-import { strayDigits } from "./no-source-walk.js";
+import { CONSTANT, constantsCited, strayDigits } from "./no-source-walk.js";
+import { scan } from "./no-source-static.js";
 
 // "No source, no number" (Grok b06039ef #8 item 1, #15 section 8). Fixtures are made-up records in the real shapes.
 const flush = () => new Promise((r) => setTimeout(r, 0));
@@ -65,4 +77,170 @@ describe("Live investigation section: no source, no number", () => {
     const el = await mount(ctxOf(() => ({ generated_at: "2026-12-05T08:00:00Z", current: { active: [], last_finished: null } }) as unknown as Mission)), up = el.querySelector(".lv-upd")!.textContent!;
     expect(up).toBe("updated 2026-12-05 08:00:00 UTC · stale since 2026-12-05 08:00:30 UTC");
   });
+});
+
+// ---- #8.1 part 2: the Brain page, the Loop page, the readiness bar and the two server TV pages --------------------------------------
+const fx = <T,>(f: string): T => JSON.parse(readFileSync(join(import.meta.dirname, "fixtures", f), "utf8")) as T;
+const BRAIN = fx<Brain>("brain.json"); const FORGE = fx<Forge>("forge.json"); const AP = fx<Autopilot>("autopilot.json"); const LIB = fx<Library>("library.json");
+const NOW = Date.parse("2026-12-05T08:30:00Z"); const iso = (hoursAgo: number) => new Date(NOW - hoursAgo * 3600_000).toISOString();
+const B_SRC = `GET /v1/brain @ ${BRAIN.generated_at}`;
+const quiet = () => brainHero({ reducedMotion: true, raf: () => 1, caf: () => {}, timeout: () => 0 });
+beforeAll(() => { HTMLCanvasElement.prototype.getContext = (() => null) as never; }); // jsdom has no canvas
+
+// a gate whose texts hold digits, as the committed definitions do ("12 of 38", "v2", "0.5.16")
+const gate = (id: string, status: ReadinessGate["status"], version = 2): ReadinessGate => ({ id, label: `Gate ${id}: 3 engines agree`, version, status, live: `12 of 38 cases (${id})`, note: "re-read on 5 Dec 2026",
+  source: status === "in progress" ? [] : [{ path: "eval/loop/run-2026-12-01.json", commit: "abc1234", sha256: "0".repeat(64) }],
+  thresholds: [{ rule: "at least 30 verdicts by a person", set_by: status === "threshold not set" ? null : "TSK", holds: status === "pass" ? true : status === "fail" ? false : null, reading: "12 so far" }] });
+const READY: Readiness = { schema: "agentsmith-readiness/1", passed: 2, total: 5, rule: "Gates passed out of all 8 gates; threshold not set never counts.", defs: { path: "eval/loop/readiness-gates.json", commit: "abc1234" },
+  generated_at: "2026-12-05T08:00:00Z", gates: [gate("G1", "pass"), gate("G2", "pass"), gate("G3", "fail"), gate("G4", "in progress"), gate("G5", "threshold not set")] };
+const R_SRC = "GET /v1/brain/readiness @ 2026-12-05T08:00:00Z";
+
+const meas = (over: Partial<EvalMeasurement> = {}): EvalMeasurement => ({ id: "m1", component: "structural", metric: "recall", set: { id: "q004", description: "31 real bugs", kind: "real" }, numerator: 12, denominator: 38, clusters: null,
+  exposure: "e", exposure_evidence: "e", basis: "b", engine_version: "structural-2.3.1", recorded_on: "2026-12-01", source: { path: "eval/engines/structural-2.3.1.json", sha256: "0".repeat(64), pointer: "/0" }, note: null,
+  value: 12 / 38, interval95: { lower: 0.175, upper: 0.487 }, one_sided95: { lower: 0.19, upper: 0.46 }, sufficiency: { sufficient: true, missing: [] }, label: "ESTIMATE", band: "needs_improvement", band_reason: "below 50%", progress: null, ...over });
+const comp = (id: string, integration: string, measured: boolean) => ({ component: { id, name: `${id}-v2`, kinds: [], deterministic: true, identities: [], stepKeys: [], integration, status: "status 3 of 4", evidence: "e" },
+  metrics: [{ metric: "recall", applicable: true, status: measured ? "measured" as const : "not_measured" as const, measurements: measured ? [meas({ component: id })] : [] }], measured: measured ? 1 : 0,
+  activity_in_this_database: [{ step_key: "analyze_structure", status: "succeeded", steps: 3, last_at: iso(2) }] });
+const EVAL: EngineEvaluation = { version: "eval/3", generated_at: iso(0), read_only: true, thresholds_source: "t", registry: { version: "registry-7", measurements: 42, sources: [], generator: "g" },
+  metrics: [{ id: "recall", label: "Real bugs found (recall)", definition: "d", direction: "up", kinds: [], gate: null, gateSource: null }],
+  components: [comp("structural", "integrated", true), comp("slither", "optional_stage", false), comp("weirdness", "development_only", false), comp("apex", "restricted_target", false), comp("foundry", "attended_only", false)] as never,
+  comparisons: [], questions: [], machines: [{ id: "w1", name: "worker-2", state: "running", detail: "2 sessions on 1 machine", source: "fly/worker-2", build: { commit: "d".repeat(40), image: null, built_at: null },
+    last_run: { started_at: iso(1), finished_at: null, status: "running", trigger: "schedule", started_by: "scheduler" } }] };
+const SB = { headline: { caught: 4, of: 31, label: "real past bugs caught", basis: "metric 1 on 31 bugs" }, generated_at: "2026-12-05T01:58:40Z", commit: "99e82c5040e31b02364e5f28375a342370fdf319", q004_index_sha256: "2fc9e3f3c8be", heldout: false };
+const imp = (over: Partial<LoopImprovement> = {}): LoopImprovement => ({ id: "LX-0001", title: "Time rule 2", target: "solc 0.8.19 vaults", problem: "missed 3 of 7", hypothesis: "h 1", candidate: "structural-time/c1", baseline: "structural-2.3.1", prereg: null,
+  state: "failed", maturity: "evaluated_on_unseen_data", verdict: "fail", security_capability: true, metrics: { recall: 0.25 } as never, result_path: "eval/loop/LX-0001/result.json", sentinel: { verdict: "confirmed-with-limits", path: "eval/sentinel/LX-0001.md", reviewer: "r2" },
+  approval: "not_requested", blocked_by: null, history: [{ at: iso(5), state: "failed", note: "graded once on 12 cases" }], notes: ["It failed on 2 of 3 repositories."], ...over });
+const IDS = ["investigate", "observe", "learn", "weaknesses", "improve", "test", "sentinel", "apply"];
+const LOOP: LoopData = { generated_at: iso(13), now: iso(0), stale: true, age_hours: 13, overall: "waiting", idle: true, broken_at: { stages: [], connections: [] },
+  stages: IDS.map((id, i) => ({ id, label: id, short: id, health: "working" as const, since: iso(13), reason: `${id}: 3 records, last on day 2`, last: { id: `${id}-${i + 1}`, at: iso(13), detail: `run ${i + 1} wrote 4 rows`, evidence: [`eval/loop/${id}-1.json`], kind: "completed" } })),
+  connections: IDS.map((id, i) => ({ from: id, to: IDS[(i + 1) % 8]!, health: "healthy" as const, reason: "seen 2 times", feedback: i === 7 })),
+  efficiency: { operational: { registered: 5, closed: 4, value: 0.8, enough_data: true, label: "4 of 5 registered cycles closed", calculation: "closed / registered", parts: [{ id: "LX-0001", verdict: true, sentinel: true, persisted: true, learning_used: false }] as never },
+    security: { active: 0, awaiting_approval: ["LX-0001"], graded: { pass: ["LX-0001"], fail: ["LX-0005", "LX-0006"], insufficient: [], inconclusive: [] }, rule: "count only after 2 sign-offs" } },
+  improvements: [imp({ state: "awaiting_human_approval", verdict: "pass", approval: "awaiting" }), imp({ id: "LX-0005" }), imp({ id: "LX-0003", state: "blocked", verdict: null, blocked_by: "owner: pin solc 0.5.16" })],
+  experience: [{ id: "EXP-0001", recorded_at: iso(12), source: "LX-0001", summary: "2 of 3 timestamps were block.number", path: "eval/loop/EXP-0001.md" }],
+  retrievals: [{ id: "R-1", at: iso(11), experience: "EXP-0001", used_by: "run 7", decision: "skip 2 rules", changed_decision: true, measured: "1 fewer false alarm" }],
+  weaknesses: [], components: [], priorities: [{ rank: 1, title: "Owner decision on structural-time/c1", why: "Passed 3 of 4 checks.", blocked_by: "owner approval" }, { rank: 2, title: "Approve compiler pins (0.5.16 first)", why: "Biggest gain: 9 repositories.", blocked_by: null }],
+  audit: "eval/loop/AUDIT.md", rule: "Read-only.", } as LoopData;
+const LOOP_SRC = `GET /v1/loop @ ${LOOP.generated_at}`;
+const item = (over: Partial<BoardItem> = {}): BoardItem => ({ id: "00000000-0000-4000-8000-000000000001", project: "Alpha 2", key: null, priority: 50, reward: 1000, status: "active", verification: "official_confirmed",
+  eligibility: { tier: "eligible", engineSuitable: true }, has_repository: true, chains: [], first_seen_at: iso(99), sources: [], working: null, ...over });
+const BOARD: Board = { total: 2, items: [item(), item({ id: "00000000-0000-4000-8000-000000000002", project: "Beta", has_repository: false })] };
+const MISSION = { version: "mission/1", generated_at: iso(0), scout: { sweeping: false, last_run: { id: "r1", trigger: "schedule", started_by: "scheduler", started_at: iso(0.5), finished_at: iso(0.45), status: "succeeded" }, recent_runs: [], next_due_at: null, sources: [],
+  totals: { programmes: 40, active_or_reported: 30, new_7d: 3 } }, bounties: { order: "priority", suitable: 0, top: [] }, current: { active: [], last_finished: null },
+  replay: { source: { path: "p", sha256: "a".repeat(64), recorded_at: iso(9), result: "PASS" }, label: "R", target: { programme: "T", repository: "a/b", commit: "c".repeat(40) }, stages: [] } } as unknown as Mission;
+const INPUTS: PipelineInputs & { scoreboard: typeof SB } = { now: NOW, mission: MISSION, board: BOARD, autopilot: AP, brain: BRAIN, evaluation: EVAL, loop: LOOP, library: LIB, scoreboard: SB } as never;
+const NONE: PipelineInputs = { now: NOW, mission: null, board: null, autopilot: null, brain: null, evaluation: null, loop: null, library: null };
+
+const srcOf = (el: Element) => el.getAttribute("data-src");
+const nums = (el: Element | null) => [...(el?.querySelectorAll("[data-src]") ?? [])].map((x) => [x.textContent, srcOf(x)]);
+/** every constant a page cites is on the CONSTANT list, with its reason */
+const constantsListed = (el: ParentNode) => { const listed = new Set(CONSTANT.map(([n]) => n)); return constantsCited(el).filter((n) => !listed.has(n)); };
+
+describe("Brain page: no source, no number", () => {
+  const body = () => brainBody(BRAIN, "lead", { engines: EVAL, autopilot: AP, forge: FORGE, library: LIB, readiness: READY, scoreboard: SB as never, loop: LOOP, board: BOARD, mission: MISSION }, quiet());
+  it("the whole page from the realistic snapshot: every digit has a source, is a time or is a marked identifier", () => {
+    const el = body(); expect(strayDigits(el)).toEqual([]); expect(constantsListed(el)).toEqual([]);
+    expect(constantsCited(el)).toEqual(expect.arrayContaining(["PROGRESS_DAYS", "interval95", "started_last_24h"]));
+    for (const k of ["challenge", "reproduction", "adjudication", "experience"] as const) expect(strayDigits(brainBody(BRAIN, k, { engines: EVAL, autopilot: AP, forge: FORGE, library: LIB, readiness: READY }))).toEqual([]);
+  });
+  it("the findings funnel: exact counts, each with the Brain record as its source", () => {
+    const f = findingsFunnel(BRAIN); const steps = [...f.querySelectorAll(".bn-fsteps > li")];
+    expect(steps.map((li) => li.querySelector(".bn-fl")!.textContent + " " + li.querySelector("b")!.textContent)).toEqual(["Possible bugs raised 58", "Checked automatically 49", "Verified 3", "Confirmed by a person 1"]);
+    for (const li of steps) expect(srcOf(li.querySelector("b [data-src], b[data-src]") ?? li.querySelector("b")!.firstElementChild!)).toBe(B_SRC);
+    expect(steps[1]!.querySelector("small")!.textContent).toBe("31 of them disproved by a check");
+    expect(f.querySelector(".bn-wrong")!.textContent).toBe("Proved wrong: 33 · 31 disproved by a check · 2 false alarms found by a person · 0 withdrawn");
+    expect(nums(f.querySelector(".bn-wrong"))).toEqual([["33", B_SRC], ["31", B_SRC], ["2", B_SRC], ["0", B_SRC]]);
+    expect(strayDigits(f)).toEqual([]);
+  });
+  it("the leads and checks sentences: exact text and sources", () => {
+    const el = body(); const now = [...el.querySelectorAll('.bn-lines li')].map((li) => li.textContent);
+    expect(now).toContain("22 leads still open: 4 not checked yet, 9 checked but unsettled, 9 passed the checks and wait for a test or a person.");
+    expect(now).toContain("6 new leads (possible bugs) raised by the engines in the last 24 hours.");
+    expect(now).toContain("7 automatic checks run against leads in the last 24 hours.");
+    expect(now).toContain("Autopilot is on: it started 2 of up to 5 investigations a day in the last 24 hours.");
+    const open = [...el.querySelectorAll(".bn-lines li")].find((li) => li.textContent!.startsWith("22 leads still open"))!;
+    expect(nums(open)).toEqual([["22", B_SRC], ["4", B_SRC], ["9", B_SRC], ["9", B_SRC]]);
+    const ap = [...el.querySelectorAll(".bn-lines li")].find((li) => li.textContent!.startsWith("Autopilot is on"))!;
+    expect(nums(ap).map(([, s]) => s)).toEqual([`GET /v1/autopilot @ ${(AP as unknown as { generated_at?: string }).generated_at ?? "time unknown"}`, `GET /v1/autopilot @ ${(AP as unknown as { generated_at?: string }).generated_at ?? "time unknown"}`, "constant started_last_24h in apps/web/src/view-autopilot.ts (Autopilot.control.started_last_24h)"]);
+    const need = needsLines(BRAIN, AP, FORGE).querySelector(".bn-need b")!;
+    expect(need.textContent).toBe("11 leads wait for your verdict."); expect(nums(need)).toEqual([["11", B_SRC]]);
+    const derivedNeed = needsLines({ ...BRAIN, stages: BRAIN.stages.map((s) => (s.key === "adjudication" ? { ...s, counts: {} } : s)) }, AP, FORGE).querySelector(".bn-need b")!;
+    expect(derivedNeed.textContent).toBe("11 leads wait for your verdict."); expect(nums(derivedNeed)).toEqual([["11", `${B_SRC} · derived: verified.reproduced + suspects.survived_challenge`]]);
+  });
+  it("null records: every part with no record says so in words, and no digit appears", () => {
+    const el = brainBody(BRAIN, null, { engines: null, autopilot: null, forge: null, readiness: null });
+    expect(strayDigits(el)).toEqual([]);
+    expect(el.textContent).toContain("Engine evaluation could not be loaded."); expect(el.textContent).toContain("The Forge is not available from this release.");
+    expect(el.querySelector(".rd")!.textContent).toContain("Not available from this release.");
+    expect(strayDigits(forgePanel(null))).toEqual([]);
+    // a record whose counts are missing shows no data, never a digit
+    const hollow = { ...BRAIN, generated_at: undefined, summary: { ...BRAIN.summary, wrong: { ...BRAIN.summary.wrong, total: null } } } as unknown as Brain;
+    const f = findingsFunnel(hollow); expect(f.querySelector(".bn-wrong b")!.textContent).toBe("Proved wrong: no data"); expect(strayDigits(f)).toEqual([]);
+    expect(srcOf(f.querySelector(".bn-fsteps b [data-src], .bn-fsteps b[data-src]") ?? f.querySelector(".bn-fsteps b")!.firstElementChild!)).toBe("GET /v1/brain @ time unknown");
+    // "learned models in use" had a hard-coded 0: no record serves it, so it says no data
+    const dl = [...body().querySelectorAll("dt")].find((d) => d.textContent === "learned models in use")!; expect(dl.nextElementSibling!.textContent).toBe("no data");
+  });
+});
+
+describe("readiness bar: no source, no number", () => {
+  it("'N of M gates passed': exact text, each number with the readiness record as its source; gate texts carry their record", () => {
+    const el = readinessBar(READY); const c = el.querySelector(".rd-count")!;
+    expect(c.textContent).toBe("2 of 5 gates passed"); expect(nums(c)).toEqual([["2", R_SRC], ["5", R_SRC]]);
+    expect(srcOf([...el.querySelectorAll(".rd-live [data-src]")][0]!)).toBe(R_SRC);
+    expect(strayDigits(el)).toEqual([]);
+  });
+  it("no record: Not available, no digit; a record without a time says time unknown", () => {
+    const none = readinessBar(null); expect(none.textContent).toContain("Not available from this release."); expect(strayDigits(none)).toEqual([]);
+    const noTime = readinessBar({ ...READY, generated_at: null }); expect(srcOf(noTime.querySelector(".rd-count [data-src]")!)).toBe("GET /v1/brain/readiness @ time unknown"); expect(strayDigits(noTime)).toEqual([]);
+  });
+});
+
+describe("Loop page: no source, no number", () => {
+  const body = (inp: PipelineInputs & { scoreboard?: never } = INPUTS as never, chain: string | null = "sentinel", sel: string | null = "investigate") => renderLoopBody(inp, sel, () => {}, chain, () => {}, FORGE, quiet());
+  it("the whole page from realistic records (stale, selected step, selected card): every digit has a source, a time or a marked identifier", () => {
+    const el = body(); expect(strayDigits(el)).toEqual([]); expect(constantsListed(el)).toEqual([]);
+    for (const sel of IDS) expect(strayDigits(body(INPUTS as never, sel, null))).toEqual([]);
+  });
+  it("'Proven bug-finding improvements': exact text and the loop record as its source", () => {
+    const sec = body().querySelector(".loop-sec")!;
+    expect(sec.textContent).toBe("Proven bug-finding improvements0"); expect(nums(sec)).toEqual([["0", LOOP_SRC]]);
+    const stale = body().querySelector('[role="alert"]')!; expect(nums(stale)).toEqual([["13", LOOP_SRC]]);
+    const chainHead = [...body().querySelectorAll("h2.sec-h")].find((x) => x.textContent!.startsWith("How engine improvements are made"))!;
+    expect(chainHead.textContent).toBe("How engine improvements are made (the 8-step loop, run by Claude's sessions)"); expect(nums(chainHead)).toEqual([["8", `${LOOP_SRC} · derived: count of loop stages`]]);
+  });
+  it("null records: no data or a sentence, never a digit", () => {
+    const el = renderLoopBody(NONE, null, () => {}, null, () => {}, null, quiet()); expect(strayDigits(el)).toEqual([]);
+    expect(el.querySelector('.ov-card[data-card="better"] .ov-v')!.textContent).toBe("Can't tell");
+    expect(strayDigits(renderLoopBody({ ...NONE, loop: LOOP }, null, () => {}, null, () => {}, null, quiet()))).toEqual([]);
+  });
+});
+
+describe("the server TV pages: no source, no number", () => {
+  // the API's renderers, imported by path at run time (the web typecheck does not cover apps/api)
+  const api = (p: string) => import(/* @vite-ignore */ join(import.meta.dirname, "../../api/src", p));
+  const page = (html: string) => new DOMParser().parseFromString(html, "text/html");
+  it("GET /hub/readiness: the count with its committed source and derivation; gate ids and sources are identifiers", async () => {
+    const { renderReadinessTv } = (await api("brain/readiness-tv.ts")) as { renderReadinessTv: (r: Readiness) => string };
+    const d = page(renderReadinessTv(READY)); const c = d.querySelector(".count")!;
+    expect(c.textContent).toBe("2 of 5 gates passed"); expect(srcOf(c)).toBe("eval/loop/readiness-gates.json @ abc1234 · derived: gates with status pass, of all gates");
+    expect(strayDigits(d.body)).toEqual([]);
+    expect(strayDigits(page(renderReadinessTv({ ...READY, passed: 0, gates: [] })).body)).toEqual([]);
+  });
+  it("GET /hub/live-tv: times and names only", async () => {
+    const { renderLiveTv } = (await api("mission/live-tv.ts")) as { renderLiveTv: (d: unknown) => string };
+    const run = (over: object = {}) => ({ id: "00000000-0000-4000-8000-000000000001", status: "running", repository: "acme2/vault7", bounty_id: "b1", project_name: "Acme 2", started_at: "2026-12-05T08:00:00Z", ended_at: null,
+      steps: [{ key: "acquire_repository", status: "succeeded", live: false, started_at: "2026-12-05T08:00:01Z", completed_at: "2026-12-05T08:00:05Z" }, { key: "analyze_structure", status: "running", live: true, started_at: "2026-12-05T08:00:06Z", completed_at: null }], ...over });
+    for (const d of [{ generated_at: "2026-12-05T08:01:00Z", active: [run(), run({ bounty_id: null, project_name: null })], last_finished: null },
+      { generated_at: "2026-12-05T08:01:00Z", active: [], last_finished: run({ status: "succeeded", ended_at: "2026-12-05T08:20:00Z" }) }, { generated_at: "2026-12-05T08:01:00Z", active: [], last_finished: null }])
+      expect(strayDigits(page(renderLiveTv(d)).body)).toEqual([]);
+  });
+});
+
+describe("static check: no number becomes text without num()", () => {
+  it("the view and helper files turn no number into text outside num() and the reviewed allow-list; every allow-list entry is used", () => {
+    const r = scan(join(import.meta.dirname, ".."));
+    expect(r.findings.map((f) => `${f.file}:${f.line} ${f.what}: ${f.text}`)).toEqual([]);
+    expect(r.unused.map((u) => `${u.file}: ${u.line}`)).toEqual([]);
+    expect(r.regions.filter((x) => x.to < 0 || !x.reason)).toEqual([]);
+  }, 60_000);
 });

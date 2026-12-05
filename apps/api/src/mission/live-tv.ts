@@ -4,6 +4,8 @@
  * value escaped, behind the bearer token like /v1. It shows ONLY: the run label (TEST, or LIVE with the project name), the repository,
  * each step's name, status and times, and the idle / last-completed line. Never code, file text, leads, classes, functions, evaluator
  * text, tokens, worker ids or anything sealed: the query below does not select them.
+ * "No source, no number" (Grok b06039ef #8 item 1): the page shows no count; its only digits are times and names (the repository, the
+ * project), which are marked as identifiers (data-ident).
  */
 import type { Pool } from "pg";
 
@@ -47,7 +49,8 @@ function runTable(r: TvRun): string {
 }
 
 export function renderLiveTv(d: LiveTv): string {
-  const head = (r: TvRun) => `<h2><span class="${r.bounty_id ? "lbl live" : "lbl test"}">${esc(label(r))}</span> ${esc(r.repository ?? "repository not linked")}</h2>`;
+  // the run label and the repository are names (data-ident: a project or repository name may hold digits, never a count)
+  const head = (r: TvRun) => `<h2 data-ident><span class="${r.bounty_id ? "lbl live" : "lbl test"}">${esc(label(r))}</span> ${esc(r.repository ?? "repository not linked")}</h2>`;
   let body: string;
   if (d.active.length) {
     body = d.active.map((r) => `${head(r)}<p class="dim">${esc(r.status.replace(/_/g, " "))} · started ${esc(time(r.started_at))}</p>${runTable(r)}`).join("");
