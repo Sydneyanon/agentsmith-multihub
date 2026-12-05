@@ -64,6 +64,7 @@ describe("readiness status rule", () => {
     expect(both(mk2({ reentrancy: 5, "signature-replay": 5 }, { reentrancy: 3, "signature-replay": 3 }, "b".repeat(64)))).toBe("pass");
     expect(both(mk2({ reentrancy: 5, "signature-replay": 2 }, { reentrancy: 3, "signature-replay": 2 }, "b".repeat(64)))).toBe("fail");
     expect(both(mk2({ reentrancy: 5, "signature-replay": 5 }, { reentrancy: 3, "signature-replay": 3 }, "a".repeat(64)))).toBe("fail");
+    expect(both(mk2({ reentrancy: 5, signature: 5 }, { reentrancy: 3, signature: 3 }, "b".repeat(64)))).toBe("pass"); // the alias counts
   });
 });
 
