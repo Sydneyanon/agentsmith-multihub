@@ -24,10 +24,12 @@ for f in $(cd "$TMP/dist/web/assets" && ls | grep -E '\.(js|css)$' | sort); do
   lines+="$f $want"$'\n'
 done
 # the shell page carries the build commit (Grok #30): its bytes must match the build, and its meta tag must name this commit
-want="$(sha256sum "$TMP/dist/web/index.html" | cut -d' ' -f1)"; page="$(curl -fsS --max-time 20 "https://$HOST/hub/" || true)"
-got="$(printf '%s' "$page" | sha256sum | cut -d' ' -f1)"; [ -n "$page" ] || got="not-served"
+# the served bytes go to a file: $(...) would drop the page's trailing newline and the hash could never match
+want="$(sha256sum "$TMP/dist/web/index.html" | cut -d' ' -f1)"; : > "$TMP/served.html"
+curl -fsS --max-time 20 -o "$TMP/served.html" "https://$HOST/hub/" || true
+got="$(sha256sum "$TMP/served.html" | cut -d' ' -f1)"; [ -s "$TMP/served.html" ] || got="not-served"
 [ "$want" = "$got" ] || { echo "MISMATCH index.html built ${want:0:12} served ${got:0:12}"; bad=$((bad + 1)); }
-served_commit="$(printf '%s' "$page" | grep -oE '<meta name="agentsmith-build" content="[0-9a-z]+">' | grep -oE 'content="[0-9a-z]+"' | cut -d'"' -f2 | head -1)"
+served_commit="$(cat "$TMP/served.html" | grep -oE '<meta name="agentsmith-build" content="[0-9a-z]+">' | grep -oE 'content="[0-9a-z]+"' | cut -d'"' -f2 | head -1)"
 [ "$served_commit" = "$FULL" ] || { echo "MISMATCH served build commit ${served_commit:-none}, expected ${FULL:0:12}"; bad=$((bad + 1)); }
 lines+="index.html $want"$'\n'
 n="$(printf '%s' "$lines" | grep -c . || true)"

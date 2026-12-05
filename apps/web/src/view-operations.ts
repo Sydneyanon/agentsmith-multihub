@@ -241,7 +241,7 @@ function runSelector(ctx: Ctx, current: string | undefined): HTMLElement {
 export function renderOperations(ctx: Ctx, query: Record<string, string>): HTMLElement {
   const root = h("div", { class: "view view-operations" });
   root.append(h("div", { class: "view-head" }, h("h1", {}, "Operations"), h("a", { class: "link small", href: "#/control" }, "Control Room"),
-    h("p", { class: "muted" }, "Live progress of one research run. Every number names its source; where no denominator is recorded the page says \"not measurable\" and shows the count.")));
+    h("p", { class: "muted" }, "Live progress of one research run. Where no denominator is recorded the page says \"not measurable\" and shows the count.")));
   const main = h("div", { class: "stack" });
   root.append(runSelector(ctx, query["run"]), main);
   const start = (runId: string) => {
