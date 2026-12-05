@@ -3,6 +3,7 @@ import type { Pool } from "pg";
 import { z } from "zod";
 import { AuthFailureLimiter, rawPath } from "../auth.js";
 import { exportThread, PARTICIPANTS, type Participant } from "./rules.js";
+import { grokNotifier, shouldPushToGrok, type GrokNotifier } from "./grok-webhook.js";
 import { CouncilError, DEFAULT_POST_LIMITS, type PostLimits, createThread, getThread, globalKill, listThreads, openWorkThread, postAiMessage, postOwnerMessage, setGlobalKill, threadEvent, threadEvents } from "./store.js";
 import { CouncilTokenError, issueParticipantToken, listParticipantTokens, participantTokenFromHeader, revokeParticipantToken, verifyParticipantToken } from "./tokens.js";
 
@@ -50,8 +51,10 @@ export function councilFailure(reply: FastifyReply, error: unknown) {
   throw error;
 }
 
-export function registerCouncilRoutes(app: FastifyInstance, pool: Pool | undefined, options: { limiter?: AuthFailureLimiter; now?: () => number; postLimits?: PostLimits } = {}) {
+export function registerCouncilRoutes(app: FastifyInstance, pool: Pool | undefined, options: { limiter?: AuthFailureLimiter; now?: () => number; postLimits?: PostLimits; notifyGrok?: GrokNotifier } = {}) {
   const postLimits = options.postLimits ?? DEFAULT_POST_LIMITS;
+  // hub push to Grok (grok-webhook.ts): runs only after a post was stored; never awaited, never changes the reply
+  const notifyGrok = options.notifyGrok ?? grokNotifier({ secret: process.env.GROK_WEBHOOK_SECRET, log: app.log });
   const need = (reply: FastifyReply) => (pool ? null : reply.code(503).send({ error: "database_not_configured" }));
   const id = (request: FastifyRequest) => uuid.parse((request.params as { id: string }).id);
   const limiter = options.limiter ?? new AuthFailureLimiter({ perClientMax: 10, globalMax: 100, windowMs: 5 * 60_000 });
@@ -186,7 +189,10 @@ export function registerCouncilRoutes(app: FastifyInstance, pool: Pool | undefin
     try {
       const b = z.object({ title: z.string().max(400).optional(), content: z.string(), addressed_to: z.array(z.string()).max(3).optional() }).strict().parse(request.body ?? {});
       const p = me(request);
-      return reply.code(201).send(await openWorkThread(pool!, { participant: p.participant, tokenId: p.tokenId }, b));
+      const d = await openWorkThread(pool!, { participant: p.participant, tokenId: p.tokenId }, b);
+      const first = d.messages[d.messages.length - 1];
+      if (first && shouldPushToGrok(p.participant, d.thread.kind, first.addressed_to)) notifyGrok({ thread_id: d.thread.id, seq: first.seq });
+      return reply.code(201).send(d);
     } catch (error) { return councilFailure(reply, error); }
   });
   app.get("/v1/council/participant/threads/:id", { onRequest: participantAuth }, async (request, reply) => {
@@ -201,7 +207,9 @@ export function registerCouncilRoutes(app: FastifyInstance, pool: Pool | undefin
       const p = me(request);
       const t = await getThread(pool!, id(request), p.participant);
       if (!t) return reply.code(404).send({ error: "thread_not_found" });
-      return reply.code(201).send(await postAiMessage(pool!, t.thread.id, { author: p.participant, channel: { kind: "token", tokenId: p.tokenId }, content: b.content, message_type: b.message_type, summary: b.summary, addressed_to: b.addressed_to, adds: b.adds }, postLimits));
+      const m = await postAiMessage(pool!, t.thread.id, { author: p.participant, channel: { kind: "token", tokenId: p.tokenId }, content: b.content, message_type: b.message_type, summary: b.summary, addressed_to: b.addressed_to, adds: b.adds }, postLimits);
+      if (shouldPushToGrok(p.participant, t.thread.kind, m.addressed_to)) notifyGrok({ thread_id: t.thread.id, seq: m.seq });
+      return reply.code(201).send(m);
     } catch (error) { return councilFailure(reply, error); }
   });
 }
