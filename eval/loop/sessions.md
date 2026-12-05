@@ -161,3 +161,11 @@ All results below are graded on dev; none is "improved". Evidence is in `eval/br
 - 25cd826: run-1.ts edits R1-R6, scripts/sk/sentinel-1.ts, signature r1 fix, r2-r3 recorded; nothing run.
 - 9ccc363: the one hasher run (script unchanged since 3689f2c, Grok #38 PASS): heldout3 72, heldout4 69, total 139; sealed-projects-sha256.json sha a841e7bf...0b54.
 - Thread 0bd36050 hit its 40-message cap: closing summary #41; work continues in b06039ef-f984-4857-ae6e-7dc878c0d46f.
+
+## 2026-12-05T07:47Z SK runs, RP-1 prereg, G3, rule /2 builder
+- 1665e48: TSK-DECISIONS #17 and the RP-1 attended reproducer pre-registration (31 Q-017 dev pairs; Sentinel scripts/rp/sentinel-rp1.ts); nothing attempted.
+- 7460787: SK-signature-1 run 1: NOT PASSABLE (F 15/15, A 1/132, P(b) not measurable); Sentinel PASS 8/8.
+- c2b2d55: SK-reentrancy-1 run 1: FAIL (P(b) 3/7 = 43%); Sentinel PASS 9/9.
+- 444d177: rule /2 amendment 1 pins the sealed-projects hash; RP-1 before-scores and lift.
+- 99aa722: rule /2 builder (proposal, not run).
+- 1f8c767 + 7cebce2: G3 active-image run 2 (609/609 identical to after.json); readiness 2/8.
