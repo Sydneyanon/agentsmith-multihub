@@ -5,8 +5,10 @@
  * uses only its existing `compile: { profile }` option. One pre-declared second profile: `via_ir = true`, optimizer on, 200 runs.
  *
  *   (i)   The profile path of foundry.ts does not read the pragma, so the wrapper picks the solc itself: the HIGHEST pinned version that
- *         the vulnerable target's pragma(s), every attempt .sol file's pragma(s) and forge-std's `>=0.6.2 <0.9.0` all allow (the
- *         parser is foundry's own solc-select.ts, unchanged).
+ *         the vulnerable target's pragma(s), the FIXED twin's pragma(s) (review recommendation (c): the same profile goes on all four
+ *         runs, so it must build both twins), every attempt .sol file's pragma(s) and forge-std's `>=0.6.2 <0.9.0` all allow (the
+ *         parser is foundry's own solc-select.ts, unchanged). No common version → the default path (no profile). The fixed twin's
+ *         pragma only bounds the version; it never takes part in the switch decision.
  *   (ii)  The DEFAULT build is RP-1's call exactly (no profile: foundry.ts's pragma path). The switch to the via_ir profile happens only
  *         when the FIRST run, the vulnerable twin's default build, fails to compile with "stack too deep". The fixed twin is never run
  *         before the decision, and nothing it does changes it. Whatever is decided goes on all four runs (two per twin).
@@ -43,9 +45,9 @@ export type BuildRecord = {
 const parseV = (s: string) => s.split(".").map((x) => Number.parseInt(x, 10)) as [number, number, number];
 const cmpV = (a: string, b: string) => { const x = parseV(a); const y = parseV(b); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; };
 
-/** (i) the highest pinned solc every pragma allows: the target's, each attempt .sol file's, and forge-std's */
-export function pickSolc(targetSource: string, attemptSources: string[], pinned: Iterable<string>): SolcPick {
-  const pragmas = [FORGE_STD_PRAGMA, ...[targetSource, ...attemptSources].flatMap((s) => solidityPragmas(s))];
+/** (i) the highest pinned solc every pragma allows: the vulnerable target's, the fixed twin's, each attempt .sol file's, and forge-std's */
+export function pickSolc(targetSource: string, fixedSource: string, attemptSources: string[], pinned: Iterable<string>): SolcPick {
+  const pragmas = [FORGE_STD_PRAGMA, ...[targetSource, fixedSource, ...attemptSources].flatMap((s) => solidityPragmas(s))];
   const preds = pragmas.map((p) => pragmaPredicate(p));
   if (preds.some((p) => p === null)) return { ok: false, detail: `pragma not understood: ${pragmas.filter((_, i) => preds[i] === null).join("; ").slice(0, 200)}` };
   const ok = [...pinned].filter((v) => /^\d+\.\d+\.\d+$/.test(v) && preds.every((p) => p!(parseV(v)))).sort((a, b) => cmpV(b, a));
@@ -61,7 +63,7 @@ export function toRun(r: RawRun): Run {
 export const isStackTooDeep = (r: RawRun) => !r.ok && r.failure.code === "compile_failed" && STACK_TOO_DEEP.test(r.failure.detail);
 
 /** (ii) the four runs: vulnerable default first; via_ir on all four only if that build failed with "stack too deep" */
-export async function buildTwins(exec: Exec, ctx: { targetSource: string; attemptSources: string[]; pinned: Iterable<string> }): Promise<{ v: [Run, Run]; f: [Run, Run]; build: BuildRecord }> {
+export async function buildTwins(exec: Exec, ctx: { targetSource: string; fixedSource: string; attemptSources: string[]; pinned: Iterable<string> }): Promise<{ v: [Run, Run]; f: [Run, Run]; build: BuildRecord }> {
   const probe = await exec("vulnerable", null);
   const default_probe = { built: probe.ok, code: probe.ok ? null : probe.failure.code, stack_too_deep: isStackTooDeep(probe) };
   const record = (mode: BuildRecord["mode"], reason: string, solc_pick: SolcPick | null, profile: CompileProfile | null): BuildRecord => {
@@ -69,7 +71,7 @@ export async function buildTwins(exec: Exec, ctx: { targetSource: string; attemp
     return { schema: "agentsmith-rp2-build/1", mode, decided_by: "vulnerable default build", reason, default_probe, solc_pick, runs: { vulnerable: { profile, profileSha256: sha }, fixed: { profile, profileSha256: sha } } };
   };
   if (default_probe.stack_too_deep) {
-    const pick = pickSolc(ctx.targetSource, ctx.attemptSources, ctx.pinned);
+    const pick = pickSolc(ctx.targetSource, ctx.fixedSource, ctx.attemptSources, ctx.pinned);
     if (pick.ok) {
       const profile = viaIrProfile(pick.version); const c = { profile };
       const v: [Run, Run] = [toRun(await exec("vulnerable", c)), toRun(await exec("vulnerable", c))];

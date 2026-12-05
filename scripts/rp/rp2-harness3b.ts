@@ -22,8 +22,10 @@
  *   H3 imports are only the target file and the attempt's own .sol files (resolved relative to the importing file); no forge-std,
  *      ds-test or other path.
  *   H4 no cheatcodes or test framework: no `vm`, `hevm`, `Vm`, `DSTest`, `Test` base, cheatcode address literal; no `assembly`.
- *   H5 no low-level call with data: `.call`, `.delegatecall`, `.staticcall`, `.callcode` (incl. old `.value(…)`/`.gas(…)` chains)
- *      take no argument or only `""`.
+ *   H5 no `.delegatecall` or `.callcode` at all (review recommendation (g)); no low-level call with data: `.call` and `.staticcall`
+ *      (incl. old `.value(…)`/`.gas(…)` chains) take no argument or only `""` (`.call("")`, `.call.value(x)("")` stay allowed);
+ *   H5b no `selfdestruct` or `suicide` in the harness contract (the one declaring check(): check() and every function it can reach
+ *      internally), so check() cannot halt with no return value.
  *   H6 bytecode/gas-dependent forms (as RP-1 R1): no `gasleft`, `msg.gas`, `.codehash`, `.code`, `extcodesize`, `extcodehash`.
  *   H7 every `return` in check() returns an expression that is not a literal, holds no `true`/`false` token, and reads target
  *      state: it names a target-declared contract or a variable of a target-declared type.
@@ -79,12 +81,16 @@ export function harness3bChecks(input: { files: SourceFile[]; target: { path: st
     for (const [re, what] of [[/\bvm\b/, "vm"], [/\bhevm\b/i, "hevm"], [/\bVm\b/, "the Vm type"], [/\bDSTest\b/, "DSTest"], [/\bis\s+(?:[^{]*,\s*)?Test\b/, "a Test base"], [/7109709ecfa91a80626ff3989d68f67f5b1dd12d/i, "the cheatcode address"], [/\bassembly\b/, "assembly"],
       [/\bgasleft\s*\(/, "gasleft()"], [/\bmsg\s*\.\s*gas\b/, "msg.gas"], [/\.\s*codehash\b/, ".codehash"], [/\.\s*code\b/, ".code"], [/\bextcode(size|hash)\b/, "extcodesize/extcodehash"]] as Array<[RegExp, string]>)
       if (re.test(code)) problems.push(`${what} in ${f.path}`);
+    for (const m of code.matchAll(/\.\s*(delegatecall|callcode)\b/g)) problems.push(`.${m[1]} in ${f.path}`);
     for (const m of code.matchAll(/\.\s*(call|delegatecall|staticcall|callcode)\s*((?:\.\s*(?:value|gas)\s*\([^()]*\)\s*)*)(\{[^}]*\})?\s*\(/g)) {
       const open = m.index! + m[0].length - 1; let d = 0; let close = open; for (let i = open; i < code.length; i++) { if (code[i] === "(") d++; else if (code[i] === ")" && --d === 0) { close = i; break; } }
       const args = code.slice(open + 1, close).trim(); if (args !== "" && !/^(""|'')$/.test(args)) problems.push(`low-level .${m[1]} with data in ${f.path}`);
     }
   }
-  if (!add("3b forbidden forms", !problems.length, problems.length ? problems.slice(0, 10).join("; ") : "no cheatcode, framework, assembly, call with data or bytecode/gas form")) return done("forbidden form in the 3b harness");
+  // H5b
+  const hc = codeOf(harness.text); const hu = innermost(unitSpans(hc), decls[0]!.at);
+  if (hu && /\b(selfdestruct|suicide)\s*\(/.test(hc.slice(hu.open, hu.close + 1))) problems.push(`selfdestruct/suicide in the harness contract ${hu.name} (${harness.path})`);
+  if (!add("3b forbidden forms", !problems.length, problems.length ? problems.slice(0, 10).join("; ") : "no cheatcode, framework, assembly, delegatecall/callcode, call with data, bytecode/gas form or harness selfdestruct")) return done("forbidden form in the 3b harness");
 
   // H7
   const hcode = codeOf(harness.text); const fn = functionSpans(hcode).find((s) => s.name === "check");

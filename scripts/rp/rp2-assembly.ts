@@ -5,19 +5,21 @@
  * Every `assembly` occurrence in an attempt .sol file must satisfy ALL of:
  *   A1 the file is a stub: not under test/;
  *   A2 the block is exactly `assembly { <ident>.slot := <NAME> }`: no dialect string or flags, no other statement, nothing else;
- *   A3 the enclosing function's whole body is that block, and its header is exactly
+ *   A3 the enclosing function's whole body is that block, or (review recommendation (d), narrowly) exactly the LibDiamond pair
+ *      `bytes32 <p> = <NAME>; assembly { <ident>.slot := <p> }` (two statements; <p> a local distinct from <ident> and <NAME>, given
+ *      exactly <NAME>, no arithmetic, no reassignment, and A5 applies to <NAME>); its header is exactly
  *      `function <f>() (internal|private) pure returns (<StructType> storage <ident>)` (no parameters, the same <ident>);
  *      it is not setUp, a test*, a constructor, fallback, receive or modifier;
  *   A4 the enclosing contract or library does not inherit Test / DSTest (never the test contract);
  *   A5 <NAME> is declared exactly once across the attempt's .sol files, in this same file, as `bytes32 [internal|private|public]
  *      constant <NAME> = <rhs>;` with <rhs> one of `keccak256("<plain string>")`, `bytes32(uint256(keccak256("<plain string>")) - 1)`
- *      or a 32-byte hex literal `0x<64 hex>`; <NAME> differs from <ident>.
+ *      or a 32-byte hex literal `0x<64 hex>` that appears verbatim, as a literal in code, in the VULNERABLE target's source (review,
+ *      rp2-assembly.ts:181: otherwise any slot, 0x00…00 included, could be named); <NAME> differs from <ident>.
  * A slot getter that passes is blanked (spaces, offsets kept) before the RP-1 static checks run, so the rest of the file is checked
  * exactly as in RP-1; every passing getter is listed for review with its constant. Anything else keeps RP-1's "inline assembly" refusal,
  * and this check fails first with the reason.
  *
- * Not accepted (by design, a residual for Grok): the common LibDiamond variant `bytes32 position = NAME; assembly { ds.slot := position }`
- * (a local variable, so not "a constant POSITION").
+ * The LibDiamond variant `bytes32 position = NAME; assembly { ds.slot := position }` is accepted in exactly the A3 pair form above.
  */
 import { codeOf, stripComments, type SourceFile } from "./sentinel-rp1.js";
 import { blank, functionSpans, innermost, unitSpans } from "./rp2-scope.js";
@@ -26,11 +28,13 @@ export type FormResult = { problems: string[]; review: string[]; files: SourceFi
 
 const CONST_DECL = (name: string) => new RegExp(`\\bbytes32\\s+(?:(?:internal|private|public)\\s+)?constant\\s+${name}\\s*=\\s*([^;]+);`, "g");
 const RHS_OK = [/^keccak256\s*\(\s*"[^"\\]*"\s*\)$/, /^bytes32\s*\(\s*uint256\s*\(\s*keccak256\s*\(\s*"[^"\\]*"\s*\)\s*\)\s*-\s*1\s*\)$/, /^0x[0-9a-fA-F]{64}$/];
+const HEX_SLOT = /^0x[0-9a-fA-F]{64}$/;
 const HEAD = /^(?:(?:internal|private)\s+pure|pure\s+(?:internal|private))\s+returns\s*\(\s*[A-Za-z_][\w.]*\s+storage\s+([A-Za-z_]\w*)\s*\)$/;
 const TEST_BASES = new Set(["Test", "DSTest"]);
 
 /** change 2: check every `assembly` in the attempt; return the problems, the review lines and the files with passing getters blanked */
-export function slotGetterForms(files: SourceFile[]): FormResult {
+export function slotGetterForms(files: SourceFile[], target: { vulnerable: string }): FormResult {
+  const targetCode = codeOf(target.vulnerable);
   const problems: string[] = []; const review: string[] = []; const out: SourceFile[] = [];
   const sol = files.filter((f) => f.path.endsWith(".sol"));
   // A5: how many declarations of each identifier as a typed name (state, constant, local or parameter) the attempt holds
@@ -49,10 +53,14 @@ export function slotGetterForms(files: SourceFile[]): FormResult {
       if (close < 0) { problems.push(`${where}: unbalanced block`); continue; }
       const inner = /^\s*([A-Za-z_]\w*)\s*\.\s*slot\s*:=\s*([A-Za-z_]\w*)\s*$/.exec(code.slice(open + 1, close));
       if (!inner) { problems.push(`${where}: the block is not exactly \`<ident>.slot := <CONSTANT>\``); continue; }
-      const [, ident, name] = inner as unknown as [string, string, string];
+      const [, ident, ref] = inner as unknown as [string, string, string];
       if (!fnAt) { problems.push(`${where}: assembly outside a function`); continue; }
       if (fnAt.name === "setUp" || /^test/.test(fnAt.name) || ["constructor", "fallback", "receive"].includes(fnAt.name) || fnAt.name.startsWith("modifier ")) { problems.push(`${where}: assembly in ${fnAt.name}`); continue; }
-      if (code.slice(fnAt.open + 1, at).trim() !== "" || code.slice(close + 1, fnAt.close).trim() !== "") { problems.push(`${where}: function ${fnAt.name} holds more than the assembly block`); continue; }
+      const pre = code.slice(fnAt.open + 1, at).trim(); const pair = /^bytes32\s+([A-Za-z_]\w*)\s*=\s*([A-Za-z_]\w*)\s*;$/.exec(pre);
+      if ((pre !== "" && !pair) || code.slice(close + 1, fnAt.close).trim() !== "") { problems.push(`${where}: function ${fnAt.name} holds more than the assembly block (or \`bytes32 <p> = <CONSTANT>;\` and the block)`); continue; }
+      if (pair && pair[1] !== ref) { problems.push(`${where}: the block reads ${ref}, not the local ${pair[1]}`); continue; }
+      if (pair && (pair[1] === ident || pair[1] === pair[2])) { problems.push(`${where}: the local ${pair[1]} shares a name with the return variable or the constant`); continue; }
+      const name = pair ? pair[2]! : ref;
       const head = HEAD.exec(fnAt.head);
       if (fnAt.params.trim() !== "" || !head) { problems.push(`${where}: function ${fnAt.name} is not \`function ${fnAt.name}() internal|private pure returns (<Struct> storage <ident>)\``); continue; }
       if (head[1] !== ident) { problems.push(`${where}: the slot is assigned to ${ident}, not to the return variable ${head[1]}`); continue; }
@@ -63,7 +71,8 @@ export function slotGetterForms(files: SourceFile[]): FormResult {
       if (decls.length !== 1 || declCount(name) !== 1) { problems.push(`${where}: ${name} is not one \`bytes32 constant\` declared once, in this file (${decls.length} in file, ${declCount(name)} typed declaration(s) in the attempt)`); continue; }
       const rhs = noComments.slice(decls[0]!.index!, decls[0]!.index! + decls[0]![0].length).replace(/^[^=]*=\s*/, "").replace(/;\s*$/, "").trim();
       if (!RHS_OK.some((re) => re.test(rhs))) { problems.push(`${where}: ${name} = ${rhs.slice(0, 80)} is not keccak256("…"), bytes32(uint256(keccak256("…")) - 1) or a 32-byte hex literal`); continue; }
-      review.push(`${f.path}: ${unit.kind} ${unit.name}.${fnAt.name}() slot getter, ${ident}.slot := ${name} = ${rhs}`);
+      if (HEX_SLOT.test(rhs) && !new RegExp(`(?<![\\w])${rhs}(?![\\w])`).test(targetCode)) { problems.push(`${where}: ${name} = ${rhs} is a hex slot that does not appear verbatim as a literal in the vulnerable target`); continue; }
+      review.push(`${f.path}: ${unit.kind} ${unit.name}.${fnAt.name}() slot getter, ${ident}.slot := ${pair ? `${pair[1]} = ` : ""}${name} = ${rhs}`);
       text = blank(text, at, close + 1);
     }
     out.push(text === f.text ? f : { path: f.path, text });

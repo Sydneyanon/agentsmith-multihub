@@ -18,7 +18,7 @@ function mock(answer: (twin: "vulnerable" | "fixed", via: boolean) => RawRun) {
   const exec: Exec = async (twin, compile) => { calls.push({ twin, profile: compile ? profileSha256(compile.profile) : null }); return answer(twin, !!compile); };
   return { exec, calls };
 }
-const ctx = { targetSource: "pragma solidity ^0.8.0;\ncontract Vault {}", attemptSources: ["pragma solidity >=0.8.10;\ncontract T {}"], pinned: PINNED };
+const ctx = { targetSource: "pragma solidity ^0.8.0;\ncontract Vault {}", fixedSource: "pragma solidity ^0.8.0;\ncontract Vault { uint x; }", attemptSources: ["pragma solidity >=0.8.10;\ncontract T {}"], pinned: PINNED };
 
 describe("RP-2 change 1: build-profile wrapper", () => {
   it("frozen evaluator and profiles are untouched", () => {
@@ -26,14 +26,33 @@ describe("RP-2 change 1: build-profile wrapper", () => {
     expect(sha("../../apps/api/src/research-compile-profiles.ts")).toBe("118f82365326a4cb512c44b18c4e977860ba01f2e2a90a25534afac1bbd9ed8b");
   });
   it("(i) picks the highest pinned solc that the target, every attempt file and forge-std allow (numeric order, not string order)", () => {
-    expect(pickSolc("pragma solidity ^0.8.0;", ["pragma solidity >=0.8.0 <0.8.21;"], PINNED)).toMatchObject({ ok: true, version: "0.8.20" });
-    expect(pickSolc("pragma solidity ^0.8.0;", ["pragma solidity >=0.8.0;", "pragma solidity <=0.8.10;"], PINNED)).toMatchObject({ ok: true, version: "0.8.10" });
-    expect(pickSolc("pragma solidity >=0.6.0;", [], PINNED)).toMatchObject({ ok: true, version: "0.8.26" });
+    expect(pickSolc("pragma solidity ^0.8.0;", "", ["pragma solidity >=0.8.0 <0.8.21;"], PINNED)).toMatchObject({ ok: true, version: "0.8.20" });
+    expect(pickSolc("pragma solidity ^0.8.0;", "", ["pragma solidity >=0.8.0;", "pragma solidity <=0.8.10;"], PINNED)).toMatchObject({ ok: true, version: "0.8.10" });
+    expect(pickSolc("pragma solidity >=0.6.0;", "", [], PINNED)).toMatchObject({ ok: true, version: "0.8.26" });
     // forge-std's >=0.6.2 <0.9.0 binds
-    expect(pickSolc("pragma solidity >=0.5.0;", [], ["0.5.17", "0.9.1"])).toMatchObject({ ok: false });
-    expect(pickSolc("pragma solidity ^0.4.24;", [], PINNED)).toMatchObject({ ok: false });
-    expect(pickSolc("pragma solidity ^0.8.0;", ["pragma solidity ^0.7.0;"], PINNED)).toMatchObject({ ok: false });
-    expect(pickSolc("pragma solidity ^0.8.0; // pragma solidity 0.8.9;", [], PINNED)).toMatchObject({ ok: true, version: "0.8.26" });
+    expect(pickSolc("pragma solidity >=0.5.0;", "", [], ["0.5.17", "0.9.1"])).toMatchObject({ ok: false });
+    expect(pickSolc("pragma solidity ^0.4.24;", "", [], PINNED)).toMatchObject({ ok: false });
+    expect(pickSolc("pragma solidity ^0.8.0;", "", ["pragma solidity ^0.7.0;"], PINNED)).toMatchObject({ ok: false });
+    expect(pickSolc("pragma solidity ^0.8.0; // pragma solidity 0.8.9;", "", [], PINNED)).toMatchObject({ ok: true, version: "0.8.26" });
+  });
+  it("(i) review (c): the fixed twin's pragma bounds the version too; no common version stays on the default path", () => {
+    expect(pickSolc("pragma solidity ^0.8.0;", "pragma solidity <=0.8.10;", [], PINNED)).toMatchObject({ ok: true, version: "0.8.10" });
+    expect(pickSolc("pragma solidity ^0.8.0;", "pragma solidity ^0.8.0;", [], PINNED)).toMatchObject({ ok: true, version: "0.8.26" });
+    expect(pickSolc("pragma solidity ^0.8.0;", "pragma solidity ^0.7.0;", [], PINNED)).toMatchObject({ ok: false });
+  });
+  it("(i)+(ii) review (c): the profile's solc builds both twins; the fixed pragma never triggers or blocks the decision itself", async () => {
+    const m = mock((twin, via) => (twin === "vulnerable" && !via ? compileFail(STD) : pass()));
+    const r = await buildTwins(m.exec, { ...ctx, fixedSource: "pragma solidity >=0.8.0 <0.8.21;" });
+    expect(r.build).toMatchObject({ mode: "via_ir", solc_pick: { ok: true, version: "0.8.20" } });
+    expect(m.calls.slice(1).every((c) => c.profile === profileSha256(viaIrProfile("0.8.20")))).toBe(true);
+    // no version both twins allow: stack too deep, but the default path on all four runs, and the record says why
+    const n = mock((twin, via) => (twin === "vulnerable" && !via ? compileFail(STD) : pass()));
+    const rn = await buildTwins(n.exec, { ...ctx, fixedSource: "pragma solidity ^0.7.0;" });
+    expect(rn.build).toMatchObject({ mode: "default", solc_pick: { ok: false } }); expect(rn.build.reason).toMatch(/no via_ir profile/);
+    expect(n.calls.every((c) => c.profile === null)).toBe(true);
+    // a fixed pragma that matches nothing changes nothing when the vulnerable default build compiles: no pick is even made
+    const d = mock(() => pass());
+    expect((await buildTwins(d.exec, { ...ctx, fixedSource: "pragma solidity ^0.4.24;" })).build).toMatchObject({ mode: "default", solc_pick: null });
   });
   it("the via_ir profile is the one pre-declared second profile", () => {
     expect(viaIrProfile("0.8.20")).toEqual({ solc_version: "0.8.20", via_ir: true, optimizer_enabled: true, optimizer_runs: 200, evm_version: null, remappings: [{ context: null, prefix: "forge-std/", target: "lib/forge-std/src/", implicit: true }] });

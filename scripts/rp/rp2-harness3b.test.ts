@@ -39,6 +39,20 @@ describe("RP-2 change 3b: old-pragma harness, static rules only (no runner)", ()
       ["return gasleft() > 0 && t.balanceOf(this) > 0;", ""], ["return msg.gas > 0 && t.balanceOf(this) > 0;", ""], ["uint s; return t.balanceOf(this) > 0;", "contract D is DSTest {}"],
     ] as Array<[string, string]>) expect(one(b, extra).failure, b).toMatch(/forbidden/);
   });
+  it("H5 review (g): delegatecall and callcode refused outright, even empty; .call(\"\") and .call.value(x)(\"\") stay allowed", () => {
+    for (const b of ['address(t).delegatecall(""); ' + GOOD, 'address(t).callcode(""); ' + GOOD, 'address(t).delegatecall(); ' + GOOD, 'address(t).delegatecall.gas(5000)(""); ' + GOOD, 'address(t).callcode.value(0)(""); ' + GOOD])
+      expect(one(b).failure, b).toBe("forbidden form in the 3b harness");
+    expect(one("t.mint(); address(t).call(\"\"); return t.balanceOf(this) > 0;").failure).toBeNull();
+    expect(one("t.mint(); address(t).call.value(0)(\"\"); return t.balanceOf(this) > 0;").failure).toBeNull();
+    expect(one(GOOD, "contract Other { function f(address a) public { a.delegatecall(\"\"); } }").failure).toBe("forbidden form in the 3b harness");
+  });
+  it("H5b review (g): no selfdestruct or suicide in the harness contract (check() or a helper it reaches)", () => {
+    expect(one("selfdestruct(msg.sender); " + GOOD).failure).toBe("forbidden form in the 3b harness");
+    expect(one("suicide(msg.sender); " + GOOD).failure).toBe("forbidden form in the 3b harness");
+    expect(run([{ path: "test/Harness.sol", text: H("_k(); " + GOOD).replace(" constructor()", " function _k() internal { selfdestruct(msg.sender); }\n constructor()") }]).failure).toBe("forbidden form in the 3b harness");
+    // another contract may hold one (only the harness frame is protected)
+    expect(one(GOOD, "contract Bomb { function boom() public { selfdestruct(msg.sender); } }").failure).toBeNull();
+  });
   it("H7: the return value is a non-literal read of target state", () => {
     for (const b of ["t.mint(); return true;", "t.mint(); return 1 == 1;", "t.mint(); bool ok = t.balanceOf(this) == 1; return ok;", "return t.balanceOf(this) == 1 || true;", "t.mint();", "uint x = 1; return x == 1;", "return;"])
       expect(one(b).failure, b).toBe("check() does not return a read of target state");
