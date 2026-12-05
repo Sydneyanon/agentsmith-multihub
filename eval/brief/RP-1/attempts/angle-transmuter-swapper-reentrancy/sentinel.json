@@ -1,0 +1,146 @@
+{
+ "schema": "agentsmith-rp1-sentinel/2",
+ "case": "angle-transmuter-swapper-reentrancy",
+ "dry_run": false,
+ "outcome": "NOT PROVEN",
+ "reason": "forbidden cheatcode or form",
+ "grok_review": null,
+ "sentinel": {
+  "path": "scripts/rp/sentinel-rp1.ts",
+  "sha256": "8e252e6c54cd7008a1fde241709131666a55578fbcf6404886703ffc7bab3828"
+ },
+ "launch": {
+  "tsk_message_utc": "2026-12-05T09:47:48Z",
+  "from_scheduled_wake": false,
+  "tsk_message": "Launch RP-1 attempts now, using the pinned Sentinel 8e252e6c, under the pre-registered rules."
+ },
+ "checks": [
+  {
+   "check": "inputs",
+   "result": "pass",
+   "detail": "vulnerable and fixed sha256 match cases.json and dev-pairs.json"
+  },
+  {
+   "check": "attended",
+   "result": "pass",
+   "detail": "launched in the turn of TSK's message at 2026-12-05T09:47:48Z; not from a scheduled wake"
+  },
+  {
+   "check": "no target copy",
+   "result": "pass",
+   "detail": "no file at the target's path or name, no foundry.toml, no forge-std or ds-test"
+  },
+  {
+   "check": "no name collision",
+   "result": "pass",
+   "detail": "none of 1 target names redeclared"
+  },
+  {
+   "check": "remappings",
+   "result": "pass",
+   "detail": "remappings.txt touches neither forge-std nor the target"
+  },
+  {
+   "check": "cheatcodes",
+   "result": "fail",
+   "detail": "inline assembly in contracts/transmuter/libraries/LibStorage.sol"
+  }
+ ],
+ "review": {
+  "pranks": [],
+  "deals": [
+   "test/ReentrancyProof.t.sol: deal(address(collateral), 1 ether)"
+  ],
+  "inherits": [],
+  "stubs": [],
+  "low_level_calls": [
+   "test/ReentrancyProof.t.sol: .call(\"\")"
+  ]
+ },
+ "files": [
+  {
+   "path": "README.md",
+   "sha256": "d5e85d564f21760bb819e09535d0574ccb92efc0fc5925fac86d2800b2f35895"
+  },
+  {
+   "path": "contracts/transmuter/Storage.sol",
+   "sha256": "a8776771e32e1a0f739b99697c7a7ef6792c48e8effc3f3ca54b155b3ce0d835"
+  },
+  {
+   "path": "contracts/transmuter/libraries/LibHelpers.sol",
+   "sha256": "a9fcfa2d640f8f547bda3ac4c84cc82c610c798873ef3f3d34641768d53ae6db"
+  },
+  {
+   "path": "contracts/transmuter/libraries/LibManager.sol",
+   "sha256": "f13268d98f795fc8b56d3e997c06995a5f97c2093ecbb20864c0da9ed190f408"
+  },
+  {
+   "path": "contracts/transmuter/libraries/LibOracle.sol",
+   "sha256": "29ec705de5786f4e09af3ed89e370e413413b92dbdffbd6694643fbf7e0ea440"
+  },
+  {
+   "path": "contracts/transmuter/libraries/LibStorage.sol",
+   "sha256": "d24e2fc0beee69fb47379773f4ee176080856f0759f269083011e3784f6a1c2a"
+  },
+  {
+   "path": "contracts/transmuter/libraries/LibWhitelist.sol",
+   "sha256": "b574d151867d779dc8f0e6e9bbe6773d60863b44817d2642fef9255e4b9f09f1"
+  },
+  {
+   "path": "contracts/utils/Constants.sol",
+   "sha256": "76ace621f1bf150413330301c1393b822114fba474ca1a2fa5ff3bde61deb4a9"
+  },
+  {
+   "path": "contracts/utils/Errors.sol",
+   "sha256": "1eaa471be31822c9a7bd462cd6ed6c4626af4e35ab711d34162f31fc9bc13033"
+  },
+  {
+   "path": "interfaces/IAgToken.sol",
+   "sha256": "4a7de8b72a74b6172b0edb23cecedaea5b45390717f3810b5e0c0412fd30565a"
+  },
+  {
+   "path": "interfaces/ISwapper.sol",
+   "sha256": "689c8a7dff80e29d9d6f610c537fa35305d80eb8ff4441e1423a894ea3bb1b0b"
+  },
+  {
+   "path": "interfaces/external/permit2/IPermit2.sol",
+   "sha256": "16b172501085d08c91d462551e211fd35ca04291994bceb3363c770aa5e7ec51"
+  },
+  {
+   "path": "oz/token/ERC20/IERC20.sol",
+   "sha256": "c4e7f6be9c772db972bf1d4f5759465c6320cb2df15323a42576bef1bb14c67d"
+  },
+  {
+   "path": "oz/token/ERC20/utils/SafeERC20.sol",
+   "sha256": "0520586ce7760115aa2208c97337f015fb8805f115dbb7bf5b263e46cc627a7d"
+  },
+  {
+   "path": "oz/utils/Address.sol",
+   "sha256": "b79a264e86a6582f4aaed52a213ad0baef45a8ae56fd4d554eb5bf1324c5bfd0"
+  },
+  {
+   "path": "oz/utils/math/Math.sol",
+   "sha256": "94b751ed747ca0f8b3abf7e3b2ea64ed5a7c9c4d2db201e51280af84e8c9b751"
+  },
+  {
+   "path": "oz/utils/math/SafeCast.sol",
+   "sha256": "f21739c42c1d1017c827f546ea4cedc07a19559a9e6bf9c2f636d1d6d599dad2"
+  },
+  {
+   "path": "proof.json",
+   "sha256": "a13331644b7747229d13400fc56555cf85d069cc437780313cb614ed47b143e7"
+  },
+  {
+   "path": "remappings.txt",
+   "sha256": "75843b6f237ac0ade32ccf0bcd2318ff9cda8e7dcd174458cb38de0af1eaf675"
+  },
+  {
+   "path": "test/ReentrancyProof.t.sol",
+   "sha256": "e268ecd4da4975df473f3eb31289fcec40ad9c23ccf83c9874352fc029108730"
+  }
+ ],
+ "proof": {
+  "proof_test": "testReentrantBurnDoublesCollateral",
+  "impact": "Swapper._swap has no reentrancy guard, so the collateral transfer during a burn lets the recipient reenter and run a second burn inside the same top-level call, draining a second collateral payout from the protocol in one attack call."
+ }
+}

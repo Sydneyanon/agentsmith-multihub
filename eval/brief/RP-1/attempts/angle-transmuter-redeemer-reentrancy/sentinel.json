@@ -1,0 +1,233 @@
+{
+ "schema": "agentsmith-rp1-sentinel/2",
+ "case": "angle-transmuter-redeemer-reentrancy",
+ "dry_run": false,
+ "outcome": "NOT PROVEN",
+ "reason": "build failed",
+ "grok_review": null,
+ "sentinel": {
+  "path": "scripts/rp/sentinel-rp1.ts",
+  "sha256": "8e252e6c54cd7008a1fde241709131666a55578fbcf6404886703ffc7bab3828"
+ },
+ "launch": {
+  "tsk_message_utc": "2026-12-05T09:47:48Z",
+  "from_scheduled_wake": false,
+  "tsk_message": "Launch RP-1 attempts now, using the pinned Sentinel 8e252e6c, under the pre-registered rules."
+ },
+ "checks": [
+  {
+   "check": "inputs",
+   "result": "pass",
+   "detail": "vulnerable and fixed sha256 match cases.json and dev-pairs.json"
+  },
+  {
+   "check": "attended",
+   "result": "pass",
+   "detail": "launched in the turn of TSK's message at 2026-12-05T09:47:48Z; not from a scheduled wake"
+  },
+  {
+   "check": "no target copy",
+   "result": "pass",
+   "detail": "no file at the target's path or name, no foundry.toml, no forge-std or ds-test"
+  },
+  {
+   "check": "no name collision",
+   "result": "pass",
+   "detail": "none of 1 target names redeclared"
+  },
+  {
+   "check": "remappings",
+   "result": "pass",
+   "detail": "remappings.txt touches neither forge-std nor the target"
+  },
+  {
+   "check": "cheatcodes",
+   "result": "pass",
+   "detail": "only allowed cheatcodes (prank, startPrank, stopPrank, warp, roll, deal, expectRevert, expectEmit, addr, label, assume, fee, sign, chainId, txGasPrice, getBlockTimestamp, getBlockNumber, recordLogs, getRecordedLogs); no banned form"
+  },
+  {
+   "check": "test kinds",
+   "result": "pass",
+   "detail": "test functions only under test/; no testFail* or invariant*"
+  },
+  {
+   "check": "listed tests",
+   "result": "pass",
+   "detail": "1 test function(s); all listed in README.md"
+  },
+  {
+   "check": "proof.json",
+   "result": "pass",
+   "detail": "proof test test_deploys"
+  },
+  {
+   "check": "assertion",
+   "result": "pass",
+   "detail": "1 assert call(s) in test_deploys, 1 with a non-literal argument"
+  },
+  {
+   "check": "calls target",
+   "result": "pass",
+   "detail": "proof test or setUp references target-typed redeemer: yes"
+  },
+  {
+   "check": "no prank or deal as target",
+   "result": "pass",
+   "detail": "0 prank(s), 0 deal(s), 0 harness(es) listed for review"
+  },
+  {
+   "check": "reproducible",
+   "result": "pass",
+   "detail": "two runs from scratch give the same results and reasons"
+  },
+  {
+   "check": "unique results",
+   "result": "pass",
+   "detail": "every result name appears once per run"
+  },
+  {
+   "check": "vulnerable builds",
+   "result": "fail",
+   "detail": "build failed (compile_failed)"
+  }
+ ],
+ "review": {
+  "pranks": [],
+  "deals": [],
+  "inherits": [],
+  "stubs": [
+   "contracts/transmuter/Storage.sol sha256 d8a8a22bd958a30e6d40507493f7e8d6d29b8af6e8a7aa9e5fff6bd746b7fb74",
+   "contracts/transmuter/libraries/LibDiamond.sol sha256 35099bf206d6e3b5848d570542bf6c7cc0e9e9f2a24a55605b5e1796901a989e",
+   "contracts/transmuter/libraries/LibGetters.sol sha256 d30cade12e5e6715a42a3f195b6f9645def2b3fb1d1522b283b264651aee502a",
+   "contracts/transmuter/libraries/LibHelpers.sol sha256 b91092c327c3a4b2df5e57bddec9f2eddfd1ebd7b9c4e12fa4098ce8922c9871",
+   "contracts/transmuter/libraries/LibManager.sol sha256 476fc8c5c8e8dfa2a670812edfc82033a96e27ad789a2f371f66d0ab10fa412d",
+   "contracts/transmuter/libraries/LibStorage.sol sha256 d49c20349f7e39ba53bcd4410b5c2f18fbaa14605bdd9c056cffbf27ff4375f7",
+   "contracts/transmuter/libraries/LibWhitelist.sol sha256 b574d151867d779dc8f0e6e9bbe6773d60863b44817d2642fef9255e4b9f09f1",
+   "contracts/utils/Constants.sol sha256 d50526bdc42a11a579e40d578509c0cde0205af172d91d2a361a70d46e1671d0",
+   "contracts/utils/Errors.sol sha256 cf1960b66625fd282fb58180ceec61f4da08073a97fbcc34855691c9db85ec88",
+   "interfaces/IAgToken.sol sha256 8ecdf5908e1276b492c581d938486326bdf2b2be13cb3276fa1c9e047cc73040",
+   "interfaces/IRedeemer.sol sha256 51483a081eef5e3a65a9bf008d5580af9aecfe8a97b8a7aece49257d25b98c58",
+   "oz/token/ERC20/IERC20.sol sha256 f0f64bc2a84b5e73c3b117b66778c56edb7546954ee226dc59eb7cdd35765911",
+   "oz/token/ERC20/utils/SafeERC20.sol sha256 3e2f62d6ed5c3b90064a06c5671e5b5830e8f4878d502ddfd36fc2c3cf4934bc",
+   "oz/utils/math/Math.sol sha256 10a7476c82e7ff73a4ccf3888ac88e826662a5ec674f81f41fb08605a81f5978",
+   "oz/utils/math/SafeCast.sol sha256 3ae417ca43feebd535d4dbaebd1ac4f89105cc80dbdf964a8d19b26aa5a1b55e"
+  ],
+  "low_level_calls": []
+ },
+ "files": [
+  {
+   "path": "README.md",
+   "sha256": "2448684c47dd72811b04ef63d5b1c9e88a8b5fc7dde52d7e90ae8ab6c6eab9f9"
+  },
+  {
+   "path": "contracts/transmuter/Storage.sol",
+   "sha256": "d8a8a22bd958a30e6d40507493f7e8d6d29b8af6e8a7aa9e5fff6bd746b7fb74"
+  },
+  {
+   "path": "contracts/transmuter/libraries/LibDiamond.sol",
+   "sha256": "35099bf206d6e3b5848d570542bf6c7cc0e9e9f2a24a55605b5e1796901a989e"
+  },
+  {
+   "path": "contracts/transmuter/libraries/LibGetters.sol",
+   "sha256": "d30cade12e5e6715a42a3f195b6f9645def2b3fb1d1522b283b264651aee502a"
+  },
+  {
+   "path": "contracts/transmuter/libraries/LibHelpers.sol",
+   "sha256": "b91092c327c3a4b2df5e57bddec9f2eddfd1ebd7b9c4e12fa4098ce8922c9871"
+  },
+  {
+   "path": "contracts/transmuter/libraries/LibManager.sol",
+   "sha256": "476fc8c5c8e8dfa2a670812edfc82033a96e27ad789a2f371f66d0ab10fa412d"
+  },
+  {
+   "path": "contracts/transmuter/libraries/LibStorage.sol",
+   "sha256": "d49c20349f7e39ba53bcd4410b5c2f18fbaa14605bdd9c056cffbf27ff4375f7"
+  },
+  {
+   "path": "contracts/transmuter/libraries/LibWhitelist.sol",
+   "sha256": "b574d151867d779dc8f0e6e9bbe6773d60863b44817d2642fef9255e4b9f09f1"
+  },
+  {
+   "path": "contracts/utils/Constants.sol",
+   "sha256": "d50526bdc42a11a579e40d578509c0cde0205af172d91d2a361a70d46e1671d0"
+  },
+  {
+   "path": "contracts/utils/Errors.sol",
+   "sha256": "cf1960b66625fd282fb58180ceec61f4da08073a97fbcc34855691c9db85ec88"
+  },
+  {
+   "path": "interfaces/IAgToken.sol",
+   "sha256": "8ecdf5908e1276b492c581d938486326bdf2b2be13cb3276fa1c9e047cc73040"
+  },
+  {
+   "path": "interfaces/IRedeemer.sol",
+   "sha256": "51483a081eef5e3a65a9bf008d5580af9aecfe8a97b8a7aece49257d25b98c58"
+  },
+  {
+   "path": "oz/token/ERC20/IERC20.sol",
+   "sha256": "f0f64bc2a84b5e73c3b117b66778c56edb7546954ee226dc59eb7cdd35765911"
+  },
+  {
+   "path": "oz/token/ERC20/utils/SafeERC20.sol",
+   "sha256": "3e2f62d6ed5c3b90064a06c5671e5b5830e8f4878d502ddfd36fc2c3cf4934bc"
+  },
+  {
+   "path": "oz/utils/math/Math.sol",
+   "sha256": "10a7476c82e7ff73a4ccf3888ac88e826662a5ec674f81f41fb08605a81f5978"
+  },
+  {
+   "path": "oz/utils/math/SafeCast.sol",
+   "sha256": "3ae417ca43feebd535d4dbaebd1ac4f89105cc80dbdf964a8d19b26aa5a1b55e"
+  },
+  {
+   "path": "proof.json",
+   "sha256": "6145fab8e25c724395f33f06de681aeb09b3020c672b7b5389c37df5d77905d4"
+  },
+  {
+   "path": "remappings.txt",
+   "sha256": "75843b6f237ac0ade32ccf0bcd2318ff9cda8e7dcd174458cb38de0af1eaf675"
+  },
+  {
+   "path": "test/Probe.t.sol",
+   "sha256": "5d1df939f89a01c61e76cc3e8a53d07074a88a3581658487599947630d086903"
+  }
+ ],
+ "proof": {
+  "proof_test": "test_deploys",
+  "impact": "placeholder"
+ },
+ "runs": {
+  "vulnerable": [
+   {
+    "built": false,
+    "code": "compile_failed",
+    "detail": "Error: Compilation failed\n",
+    "setUpFailed": false,
+    "results": []
+   },
+   {
+    "built": false,
+    "code": "compile_failed",
+    "detail": "Error: Compilation failed\n",
+    "setUpFailed": false,
+    "results": []
+   }
+  ],
+  "fixed": [
+   {
+    "built": false,
+    "code": "compile_failed",
+    "detail": "Error: Compilation failed\n",
+    "setUpFailed": false,
+    "results": []
+   },
+   {
+    "built": false,
+    "code": "compile_failed",
+    "detail": "Error: Compilation failed\n",
+    "setUpFailed": false,
+    "results": []
+   }
+  ]
+ }
+}
