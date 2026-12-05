@@ -4,7 +4,8 @@ import { h, type Child } from "./dom.js";
  * Plain-English helpers shared by every page.
  *
  *  - `explain(text)` returns the same words with jargon terms wrapped in a tap/hover/focus explanation, and record codes
- *    (LX-0004, EXP-0002, R-0001 ...) shrunk to small grey text. It never changes the words or invents a number.
+ *    (LX-0004, EXP-0002, R-0001 ...) shrunk to small grey text and marked as identifiers (data-ident: a record code is a name, not a
+ *    count). It never changes the words or invents a number.
  *  - `PAGE_BLURB` is the one-line "what is this page" shown at the top of each page.
  *  - `SENTINEL_VERDICT` turns the reviewer's fixed verdict words into plain sentences (unknown values are shown as they are).
  *
@@ -62,7 +63,7 @@ export function explain(text: string | null | undefined): Child[] {
   const out: Child[] = []; let at = 0;
   for (const x of findTerms(text)) {
     if (x.at > at) out.push(text.slice(at, x.at));
-    out.push(x.kind === "code" ? h("small", { class: "code-tag" }, x.text) : h("span", { class: "gl", tabindex: 0, role: "note", title: x.note ?? null, "data-note": x.note ?? null }, x.text));
+    out.push(x.kind === "code" ? h("small", { class: "code-tag", "data-ident": "" }, x.text) : h("span", { class: "gl", tabindex: 0, role: "note", title: x.note ?? null, "data-note": x.note ?? null }, x.text));
     at = x.end;
   }
   if (at < text.length) out.push(text.slice(at));
@@ -84,7 +85,8 @@ export const PAGE_BLURB: Record<string, string> = {
   bounties: "Every bounty programme found, ranked. Collecting a programme never starts research on its own: that needs your approval.",
   review: "What is waiting for you: investigations to approve, and suspected bugs that need your verdict. Nothing is submitted for you.",
   engines: "The engine scoreboard: what each of the five engines has been measured to catch, from saved evidence. It shows measurements only; it does not judge or approve changes.",
-  brain: "The Brain's records: suspected bugs it raised, how they were checked, what was proved, and what it learned. Each bright spark is a record written in the last 24 hours.",
+  // the spark window is the record's window_hours, stated on the page from the record; the blurb does not repeat it as a typed-in number
+  brain: "The Brain's records: suspected bugs it raised, how they were checked, what was proved, and what it learned. Each bright spark is a record written in the time window the page states.",
   loop: "The whole system start to finish, whether it is getting better at finding real bugs, and what needs you. Read-only.",
   council: "A private chat room with Claude, Grok and GPT. It is a side channel for ideas and is not part of the bug-finding pipeline.",
 };

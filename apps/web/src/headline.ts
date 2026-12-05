@@ -6,7 +6,7 @@ import type { LoopData, LoopImprovement } from "./view-loop.js";
 import type { Library } from "./view-library.js";
 import type { Brain } from "./view-brain.js";
 import type { PipelineInputs, PipelineModel } from "./pipeline.js";
-
+import { derived, joinR, live, N, nodes, pl, plainOf, R, recText, T, type Rich, type Source } from "./num.js";
 /**
  * The plain-English top of the Loop and Mission Control pages: one honest answer to "Are we getting better at finding real bugs?",
  * a six-number scoreboard, a one-sentence "right now", the decisions that need you, and the experiments as "Tried -> result -> why".
@@ -17,6 +17,7 @@ export interface Answer { tone: Tone; headline: string; detail: string; stamp: s
 /** Security-capability attempts only: the operational ones (e.g. fewer wasted tool runs) do not make bug finding better. */
 export const securityAttempts = (lp: LoopData): LoopImprovement[] => lp.improvements.filter((x) => x.security_capability);
 
+/* no-source-scan: off · answer() and answerBanner() are the Mission page's banner, outside #8.1 part 2 (Brain, Loop, readiness) */
 export function answer(lp: LoopData | null, now: number): Answer {
   if (!lp) return { tone: "grey", headline: "Can't tell yet.", detail: "The improvement record could not be loaded, so there is no honest answer to show.", stamp: null };
   const proven = lp.efficiency.security.active; const tries = securityAttempts(lp);
@@ -33,9 +34,10 @@ export function answerBanner(lp: LoopData | null, now: number): HTMLElement {
   return h("section", { class: `panel answer tone-${a.tone}`, "aria-live": "polite", "data-answer": a.tone },
     h("p", { class: "answer-q" }, "Are we getting better at finding real bugs?"), h("p", { class: "answer-a" }, a.headline), h("p", { class: "answer-d" }, ...explain(a.detail)), a.stamp ? h("p", { class: "small muted" }, a.stamp) : null);
 }
-
+/* no-source-scan: on */
 // ------------------------------------------------------------------------------------------------ scoreboard
-export interface ScoreCard { id: string; label: string; plain: string; value: string | null; note: string; tone: Tone; source: string }
+/** `value` and `note` are the plain text of `valueRich` and `noteRich`, whose numbers keep their sources (the view renders those) */
+export interface ScoreCard { id: string; label: string; plain: string; value: string | null; note: string; tone: Tone; source: string; valueRich: Rich | null; noteRich: Rich }
 const sum = (xs: number[]) => xs.reduce((a, x) => a + x, 0);
 /** Library counts for one engine, over the bug types it claims to look for (the same rule the Sentinel page uses). */
 export function libraryCounts(lib: Library, engine: "structural" | "slither"): { detected: number; missed: number; fixedAlarms: number; fixedChecked: number } {
@@ -45,32 +47,35 @@ export function libraryCounts(lib: Library, engine: "structural" | "slither"): {
 }
 export function scoreboard(i: PipelineInputs): ScoreCard[] {
   const NM = "Not measured yet"; const lib = i.library; const lp = i.loop; const b: Brain | null = i.brain;
+  const LIB = live("GET /v1/brain/library", lib); const BR = live("GET /v1/brain", b); const LP = live("GET /v1/loop", lp);
   const st = lib ? libraryCounts(lib, "structural") : null; const sl = lib ? libraryCounts(lib, "slither") : null;
+  const over = (e: string, what: string): Source | null => derived(LIB, `sum over library rows ${e} claims: ${what}`);
   const studied = st ? st.detected + st.missed : 0;
   const synth = lib?.summary.synthetic_pairs ?? 0;
-  const graded = lp?.efficiency.security.graded ? Object.entries(lp.efficiency.security.graded).filter(([, v]) => v.length).map(([k, v]) => `${v.length} ${k}`).join(", ") : "";
+  const graded: Rich = lp?.efficiency.security.graded ? joinR(Object.entries(lp.efficiency.security.graded).filter(([, v]) => v.length).map(([k, v]) => R`${N(v.length, derived(LP, `count of efficiency.security.graded.${k}`))} ${k}`), ", ") : [];
   const miss = b?.summary.wrong.missed_vulnerabilities;
+  const card = (c: Omit<ScoreCard, "value" | "note">): ScoreCard => ({ ...c, value: c.valueRich ? plainOf(c.valueRich) : null, note: plainOf(c.noteRich) });
   return [
-    { id: "found", label: "Known bugs found", plain: "Of the real bugs in our practice library, how many the engine caught.", value: st && studied ? `${st.detected} of ${studied}` : null,
-      note: st && studied ? `Structural (the engine that runs in production)${sl && sl.detected + sl.missed ? `. Slither: ${sl.detected} of ${sl.detected + sl.missed}` : ""}. Only bug types each engine claims to look for.` : "No library result is served by the API.", tone: st && studied ? "cyan" : "grey", source: "GET /v1/brain/library" },
-    { id: "missed", label: "Still missed", plain: "Known bugs the engine looked for and did not catch.", value: st && studied ? String(st.missed) : null,
-      note: st && studied ? `Structural${sl && sl.detected + sl.missed ? `. Slither: ${sl.missed}` : ""}.${typeof miss === "number" ? ` Brain's own count: ${miss}.` : ""}` : (b ? `${miss === null || miss === undefined ? NM : miss}. ${b.summary.wrong.missed_note}` : "No library result is served by the API."), tone: st && studied ? "amber" : "grey", source: "GET /v1/brain/library, /v1/brain" },
-    { id: "alarms", label: "False alarms on safe code", plain: "Times an engine flagged a bug in code that had been fixed.", value: st && st.fixedChecked ? `${st.fixedAlarms} of ${st.fixedChecked}` : null,
-      note: st && st.fixedChecked ? `Structural, on fixed practice versions.${synth ? ` These ${synth} fixed-code pairs are synthetic practice, not real code, so this is a floor, not a real-world rate.` : ""}${lib && lib.summary.real_pairs === 0 ? " There are no real bug-and-fix pairs yet." : ""}` : "No fixed-code results are served by the API.", tone: st && st.fixedChecked ? (st.fixedAlarms ? "red" : "grey") : "grey", source: "GET /v1/brain/library" },
-    { id: "repro", label: "Bugs reproduced", plain: "Suspected bugs a real exploit test (Foundry) supported.", value: b ? String(b.summary.verified.reproduced) : null,
-      note: b ? `Out of ${plural(b.summary.verified.total, "verified lead")}; ${b.summary.verified.confirmed_by_a_person} confirmed as real by a person. A reproduced lead is not a confirmed bug.` : "Could not load the Brain record.", tone: b && b.summary.verified.reproduced ? "green" : "grey", source: "GET /v1/brain" },
-    { id: "proven", label: "Improvements proven", plain: "Engine changes an independent reviewer re-checked on unseen examples and you approved.", value: lp ? String(lp.efficiency.security.active) : null,
-      note: lp ? `${graded ? `Graded on unseen data: ${graded}. ` : ""}${lp.efficiency.security.awaiting_approval.length ? `${lp.efficiency.security.awaiting_approval.length} waiting for you, not counted.` : "None waiting for you."}` : "Could not load the improvement record.", tone: lp && lp.efficiency.security.active ? "green" : "amber", source: "GET /v1/loop (committed record)" },
-    { id: "caught", label: "Missed before, caught now", plain: "Bugs an engine used to miss that it now catches after an approved change.", value: null,
-      note: "No API serves a before-and-after comparison, so this is not shown. It would need the calibration results (saved in the repository, not served).", tone: "grey", source: "none: not served by the API" },
+    card({ id: "found", label: "Known bugs found", plain: "Of the real bugs in our practice library, how many the engine caught.", valueRich: st && studied ? R`${N(st.detected, over("structural", "detected"))} of ${N(studied, over("structural", "detected + missed"))}` : null,
+      noteRich: st && studied ? R`Structural (the engine that runs in production)${sl && sl.detected + sl.missed ? R`. Slither: ${N(sl.detected, over("slither", "detected"))} of ${N(sl.detected + sl.missed, over("slither", "detected + missed"))}` : null}. Only bug types each engine claims to look for.` : ["No library result is served by the API."], tone: st && studied ? "cyan" : "grey", source: "GET /v1/brain/library" }),
+    card({ id: "missed", label: "Still missed", plain: "Known bugs the engine looked for and did not catch.", valueRich: st && studied ? [N(st.missed, over("structural", "missed"))] : null,
+      noteRich: st && studied ? R`Structural${sl && sl.detected + sl.missed ? R`. Slither: ${N(sl.missed, over("slither", "missed"))}` : null}.${typeof miss === "number" ? R` Brain's own count: ${N(miss, BR)}.` : null}` : (b ? R`${miss === null || miss === undefined ? NM : [N(miss, BR)]}. ${T(b.summary.wrong.missed_note, BR)}` : ["No library result is served by the API."]), tone: st && studied ? "amber" : "grey", source: "GET /v1/brain/library, /v1/brain" }),
+    card({ id: "alarms", label: "False alarms on safe code", plain: "Times an engine flagged a bug in code that had been fixed.", valueRich: st && st.fixedChecked ? R`${N(st.fixedAlarms, over("structural", "false_alarm"))} of ${N(st.fixedChecked, over("structural", "quiet + false_alarm"))}` : null,
+      noteRich: st && st.fixedChecked ? R`Structural, on fixed practice versions.${synth ? R` These ${N(synth, LIB)} fixed-code pairs are synthetic practice, not real code, so this is a floor, not a real-world rate.` : null}${lib && lib.summary.real_pairs === 0 ? " There are no real bug-and-fix pairs yet." : null}` : ["No fixed-code results are served by the API."], tone: st && st.fixedChecked ? (st.fixedAlarms ? "red" : "grey") : "grey", source: "GET /v1/brain/library" }),
+    card({ id: "repro", label: "Bugs reproduced", plain: "Suspected bugs a real exploit test (Foundry) supported.", valueRich: b ? [N(b.summary.verified.reproduced, BR)] : null,
+      noteRich: b ? R`Out of ${pl(N(b.summary.verified.total, BR), "verified lead")}; ${N(b.summary.verified.confirmed_by_a_person, BR)} confirmed as real by a person. A reproduced lead is not a confirmed bug.` : ["Could not load the Brain record."], tone: b && b.summary.verified.reproduced ? "green" : "grey", source: "GET /v1/brain" }),
+    card({ id: "proven", label: "Improvements proven", plain: "Engine changes an independent reviewer re-checked on unseen examples and you approved.", valueRich: lp ? [N(lp.efficiency.security.active, LP)] : null,
+      noteRich: lp ? R`${graded.length ? R`Graded on unseen data: ${graded}. ` : null}${lp.efficiency.security.awaiting_approval.length ? R`${N(lp.efficiency.security.awaiting_approval.length, derived(LP, "count of efficiency.security.awaiting_approval"))} waiting for you, not counted.` : "None waiting for you."}` : ["Could not load the improvement record."], tone: lp && lp.efficiency.security.active ? "green" : "amber", source: "GET /v1/loop (committed record)" }),
+    card({ id: "caught", label: "Missed before, caught now", plain: "Bugs an engine used to miss that it now catches after an approved change.", valueRich: null,
+      noteRich: ["No API serves a before-and-after comparison, so this is not shown. It would need the calibration results (saved in the repository, not served)."], tone: "grey", source: "none: not served by the API" }),
   ];
 }
 export function scoreboardView(i: PipelineInputs, skip: string[] = []): HTMLElement {
   return h("section", { class: "score", "aria-label": "Scoreboard" }, ...scoreboard(i).filter((c) => !skip.includes(c.id)).map((c) => h("div", { class: `score-card tone-${c.tone}`, "data-score": c.id, title: c.source },
-    h("span", { class: "score-l" }, c.label), c.value === null ? h("strong", { class: "score-v is-none" }, "Not measured yet") : h("strong", { class: "score-v" }, c.value), h("span", { class: "small score-p" }, ...explain(c.plain)), h("span", { class: "small muted" }, ...explain(c.note)))));
+    h("span", { class: "score-l" }, c.label), c.valueRich === null ? h("strong", { class: "score-v is-none" }, "Not measured yet") : h("strong", { class: "score-v" }, ...nodes(c.valueRich)), h("span", { class: "small score-p" }, ...explain(c.plain)), h("span", { class: "small muted" }, ...nodes(c.noteRich, explain)))));
 }
 
-// ------------------------------------------------------------------------------------------------ right now / needs you
+/* no-source-scan: off · rightNow, rightNowView and needsYouView are the Mission page's, outside #8.1 part 2 (Brain, Loop, readiness) */// ------------------------------------------------------------------------------------------------ right now / needs you
 export function rightNow(model: PipelineModel, lp: LoopData | null): string {
   const running = model.stages.filter((x) => x.running);
   const owner = (lp?.priorities ?? []).filter((x) => /owner/i.test(x.blocked_by ?? "")).length;
@@ -81,6 +86,7 @@ export function rightNow(model: PipelineModel, lp: LoopData | null): string {
 export function rightNowView(model: PipelineModel, lp: LoopData | null): HTMLElement {
   return h("section", { class: "panel now-box", "aria-live": "polite" }, h("h2", {}, "Right now"), h("p", { class: "now-line" }, rightNow(model, lp)));
 }
+/* no-source-scan: on */
 export interface Ask { question: string; why: string; waitingOn: string }
 /** Owner decisions as plain questions. Display only: this page cannot record a decision. */
 export function asks(lp: LoopData | null): Ask[] {
@@ -95,6 +101,7 @@ export function asks(lp: LoopData | null): Ask[] {
   }
   return out;
 }
+/* no-source-scan: off · needsYouView is the Mission page's, outside #8.1 part 2 */
 export function needsYouView(lp: LoopData | null): HTMLElement {
   const list = asks(lp);
   return h("section", { class: "panel needs-box" }, h("h2", {}, "Needs you"),
@@ -102,7 +109,7 @@ export function needsYouView(lp: LoopData | null): HTMLElement {
       : list.length ? h("ol", { class: "needs-list" }, ...list.map((a) => h("li", {}, h("strong", {}, ...explain(a.question)), h("p", { class: "small" }, ...explain(a.why)), h("p", { class: "small muted" }, `Waiting on: ${a.waitingOn}.`)))) : h("p", { class: "muted" }, "Nothing is waiting for you."),
     list.length ? h("p", { class: "small muted" }, "This page only shows the question. Tell Claude your answer; nothing here records a decision.") : null);
 }
-
+/* no-source-scan: on */
 // ------------------------------------------------------------------------------------------------ experiments
 const RESULT: Record<string, [string, Tone]> = { pass: ["Passed its test", "green"], fail: ["Failed its test", "red"] };
 export function experimentResult(x: LoopImprovement): [string, Tone] {
@@ -114,12 +121,13 @@ export function experimentResult(x: LoopImprovement): [string, Tone] {
 export function experimentWhy(x: LoopImprovement): string { return x.notes[0] ?? x.blocked_by ?? x.history.at(-1)?.note ?? x.problem; }
 export function experimentsView(lp: LoopData | null): HTMLElement {
   if (!lp) return h("p", { class: "muted" }, "Could not load the experiments.");
+  const src = live("GET /v1/loop", lp);
   const list = [...lp.improvements].sort((a, b) => (b.history.at(-1)?.at ?? "").localeCompare(a.history.at(-1)?.at ?? ""));
   if (!list.length) return h("p", { class: "muted" }, "No experiments recorded.");
   return h("ul", { class: "exp-list" }, ...list.map((x) => { const [res, tone] = experimentResult(x);
     return h("li", { class: `exp tone-${tone}`, "data-exp": x.id },
-      h("p", { class: "exp-line" }, h("span", { class: "exp-k" }, "Tried "), h("strong", {}, ...explain(x.title)), " ", h("small", { class: "code-tag" }, x.id)),
-      h("p", { class: "exp-line" }, h("span", { class: "exp-k" }, "Result "), h("span", { class: `badge tone-${tone}` }, res), x.sentinel ? h("span", { class: "small muted" }, ` Independent review: ${verdictText(x.sentinel.verdict)}`) : null, x.security_capability ? null : h("span", { class: "small muted" }, " (not a bug-finding change)")),
-      h("p", { class: "exp-line small" }, h("span", { class: "exp-k" }, "Why "), ...explain(experimentWhy(x))));
+      h("p", { class: "exp-line" }, h("span", { class: "exp-k" }, "Tried "), h("strong", {}, recText(explain(x.title), src)), " ", h("small", { class: "code-tag", "data-ident": "" }, x.id)),
+      h("p", { class: "exp-line" }, h("span", { class: "exp-k" }, "Result "), h("span", { class: `badge tone-${tone}` }, res), x.sentinel ? h("span", { class: "small muted" }, " Independent review: ", recText(verdictText(x.sentinel.verdict), src)) : null, x.security_capability ? null : h("span", { class: "small muted" }, " (not a bug-finding change)")),
+      h("p", { class: "exp-line small" }, h("span", { class: "exp-k" }, "Why "), recText(explain(experimentWhy(x)), src)));
   }));
 }
