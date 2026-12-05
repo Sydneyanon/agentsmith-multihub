@@ -1,0 +1,56 @@
+{
+ "schema": "agentsmith-sk-sentinel/1",
+ "skeleton": "SK-reentrancy-1",
+ "sentinel": {
+  "path": "scripts/sk/sentinel-1.ts",
+  "sha256": "6c585ae1680b8d5cfe0aa361152226b99a54681574d7d205323b9f3e1b700e2e"
+ },
+ "verdict": "PASS",
+ "checks": [
+  {
+   "check": "inputs",
+   "result": "pass",
+   "detail": "369/369 inputs re-hash; inputs.json sha matches record.json"
+  },
+  {
+   "check": "counts",
+   "result": "pass",
+   "detail": "fixtures 4/4 (expect 4); controls 132/132 (132); SmartBugs 143/143 (143); dev-pair files 62 (expect 62); P(b) rows 62 (expect 62)"
+  },
+  {
+   "check": "outputs",
+   "result": "pass",
+   "detail": "record.json output sha256 match the files"
+  },
+  {
+   "check": "recompute F",
+   "result": "pass",
+   "detail": "sentinel pass; grade.json pass; 4/4"
+  },
+  {
+   "check": "recompute P(b)",
+   "result": "pass",
+   "detail": "sentinel fail; grade.json fail; 3/7 marked labelled"
+  },
+  {
+   "check": "recompute A",
+   "result": "pass",
+   "detail": "sentinel pass; grade.json pass; 5/132"
+  },
+  {
+   "check": "recompute A-structural",
+   "result": "pass",
+   "detail": "sentinel pass; grade.json pass; 3/132"
+  },
+  {
+   "check": "recompute no-regression",
+   "result": "pass",
+   "detail": "sentinel pass; grade.json pass; 0 files lose an incumbent finding"
+  },
+  {
+   "check": "overall",
+   "result": "pass",
+   "detail": "sentinel FAIL; grade.json FAIL"
+  }
+ ]
+}

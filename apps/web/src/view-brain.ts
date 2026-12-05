@@ -13,6 +13,7 @@ import { type Word, word } from "./vocab.js";
 import { headline, INTEGRATION, MACHINE_STATE, valueText } from "./view-engines.js";
 import { isAutopilot, ruleText, type Autopilot } from "./view-autopilot.js";
 import { brainHero, type BrainHero } from "./brain-hero.js";
+import { isReadiness, readinessBar, type Readiness } from "./readiness.js";
 import { libraryLoadError, libraryMakeup, libraryPanel, loadLibrary, understandingLines, type Library, type LibraryLoad } from "./view-library.js";
 
 /**
@@ -405,7 +406,8 @@ const FORGE_PLAIN: Record<string, string> = { building: "being built", built: "b
   "measured-on-real-code": "measured on real code", "promotion-requested": "waiting for approval", promoted: "promoted, in use" };
 const CAUSE_PLAIN: Record<string, string> = { "model-defect": "A mistake in how it reads code", "rule-defect": "A mistake in a rule", "data-gap": "Missing information",
   "blind-spot": "A blind spot", "rule-scope": "A rule that asked too narrowly", "experiment-reach": "Tests it could not run", cost: "Too costly", overlap: "Repeating the engines",
-  "by-design": "Working as designed", tooling: "A tool limitation", process: "A mistake in how the work was done" };
+  "by-design": "Working as designed", tooling: "A tool limitation", process: "A mistake in how the work was done",
+  mapping: "Spotted, but counted as the wrong kind of bug", location: "Spotted in the right file, not the right function" };
 /** Each lesson in one plain sentence. A lesson without one here falls back to its kind and its recorded action, so a new lesson is never hidden. */
 export const LESSON_PLAIN: Record<string, string> = {
   L1: "It treated a multi-signature check as \"no check at all\", so it asked about functions that were actually protected.",
@@ -520,7 +522,7 @@ export function stageRow(st: BrainStage, selected: boolean): HTMLElement {
     h("small", { class: "bn-row-q" }, st.quality.measured ? `Quality measured on ${st.quality.sample}.` : "Quality not measured yet.", st.last_at ? ` Last record ${relativeTime(st.last_at)}.` : " No record yet."));
 }
 
-export interface BrainExtra { engines: EngineEvaluation | null; autopilot: Autopilot | null; forge?: Forge | null; library?: Library | null; libraryLoad?: LibraryLoad; mission?: Mission | null; loop?: LoopData | null; board?: Board | null; scoreboard?: Scoreboard | null }
+export interface BrainExtra { engines: EngineEvaluation | null; autopilot: Autopilot | null; forge?: Forge | null; library?: Library | null; libraryLoad?: LibraryLoad; mission?: Mission | null; loop?: LoopData | null; board?: Board | null; scoreboard?: Scoreboard | null; readiness?: Readiness | null }
 export function brainBody(b: Brain, selected: StageKey | null, extra: BrainExtra = { engines: null, autopilot: null }, hero?: BrainHero): HTMLElement {
   const sel = b.stages.find((x) => x.key === selected) ?? null; const forge = extra.forge ?? null;
   const load: LibraryLoad = extra.libraryLoad ?? (extra.library ? { ok: true, library: extra.library } : { ok: false, title: "Not loaded", detail: "No library record was requested for this page." });
@@ -530,6 +532,7 @@ export function brainBody(b: Brain, selected: StageKey | null, extra: BrainExtra
     hero ?? brainHero(), selected);
   return h("div", { class: "bn" },
     top,
+    readinessBar(extra.readiness ?? null),
     sel ? stageDetail(sel) : null,
     detailsFold(
     brainSection("now", "What it's doing now", [lineList(nowSentences(b, extra.autopilot))],
@@ -600,12 +603,12 @@ export function renderBrain(ctx: Ctx, stage?: string, sub?: string): HTMLElement
   const quiet = <T,>(p: Promise<T>): Promise<T | null> => p.then((v) => v, () => null);
   let hero: BrainHero | null = null; // one picture per visit: a refresh updates it in place, so a running replay is not cut off
   const live = livePanel(async () => {
-    const [b, engines, autopilot, forge, library, mission, loop, board, scoreboard] = await Promise.all([ctx.api.get<unknown>("/v1/brain"), quiet(ctx.api.get<EngineEvaluation>("/v1/engine/evaluation")), quiet(ctx.api.get<unknown>("/v1/autopilot")), quiet(ctx.api.get<unknown>("/v1/brain/forge")), loadLibrary(() => ctx.api.get<unknown>("/v1/brain/library")),
-      quiet(ctx.api.get<Mission>("/v1/mission")), quiet(ctx.api.get<LoopData>("/v1/loop")), quiet(ctx.api.get<Board>("/v1/bounties/board")), quiet(ctx.api.get<unknown>("/v1/engine/scoreboard"))]);
+    const [b, engines, autopilot, forge, library, mission, loop, board, scoreboard, readiness] = await Promise.all([ctx.api.get<unknown>("/v1/brain"), quiet(ctx.api.get<EngineEvaluation>("/v1/engine/evaluation")), quiet(ctx.api.get<unknown>("/v1/autopilot")), quiet(ctx.api.get<unknown>("/v1/brain/forge")), loadLibrary(() => ctx.api.get<unknown>("/v1/brain/library")),
+      quiet(ctx.api.get<Mission>("/v1/mission")), quiet(ctx.api.get<LoopData>("/v1/loop")), quiet(ctx.api.get<Board>("/v1/bounties/board")), quiet(ctx.api.get<unknown>("/v1/engine/scoreboard")), quiet(ctx.api.get<unknown>("/v1/brain/readiness"))]);
     if (!isBrain(b)) throw new Error("the server returned no brain record");
     return { b, engines: engines && Array.isArray(engines.components) ? engines : null, autopilot: isAutopilot(autopilot) ? autopilot : null, forge: isForge(forge) ? forge : null, libraryLoad: library,
-      mission: mission && mission.scout && Array.isArray(mission.scout.recent_runs) ? mission : null, loop: loop && Array.isArray(loop.improvements) && !!loop.efficiency ? loop : null, board: board && Array.isArray(board.items) ? board : null, scoreboard: isScoreboard(scoreboard) ? scoreboard : null };
-  }, (d) => brainBody(d.b, selected, { engines: d.engines, autopilot: d.autopilot, forge: d.forge, libraryLoad: d.libraryLoad, mission: d.mission, loop: d.loop, board: d.board, scoreboard: d.scoreboard }, hero ??= brainHero()), { generatedAt: (d) => d.b.generated_at, intervalMs: 30_000 });
+      mission: mission && mission.scout && Array.isArray(mission.scout.recent_runs) ? mission : null, loop: loop && Array.isArray(loop.improvements) && !!loop.efficiency ? loop : null, board: board && Array.isArray(board.items) ? board : null, scoreboard: isScoreboard(scoreboard) ? scoreboard : null, readiness: isReadiness(readiness) ? readiness : null };
+  }, (d) => brainBody(d.b, selected, { engines: d.engines, autopilot: d.autopilot, forge: d.forge, libraryLoad: d.libraryLoad, mission: d.mission, loop: d.loop, board: d.board, scoreboard: d.scoreboard, readiness: d.readiness }, hero ??= brainHero()), { generatedAt: (d) => d.b.generated_at, intervalMs: 30_000 });
   return h("div", { class: "view" }, h("div", { class: "view-head" }, h("h1", {}, "AgentSmith Brain"),
     blurb("brain"), h("p", { class: "muted small" }, "Every number is a count of stored records: no score, no simulation. For the whole pipeline around the Brain, see ", h("a", { href: "#/loop" }, "Loop"), ".")), live);
 }

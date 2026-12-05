@@ -29,20 +29,27 @@ describe("Forge: records are derived, never asserted", () => {
   });
   it("no lesson is 'helped' from synthetic evidence; statuses follow candidates and qualification", () => {
     const st = Object.fromEntries(LESSONS.map((l) => [l.id, lessonStatus(l).status]));
-    expect(st).toEqual({ L1: "fix-qualified-on-synthetic-twins", L2: "fix-qualified-on-synthetic-twins", L3: "fix-qualified-on-synthetic-twins", L4: "open", L5: "fix-built", L6: "open", L7: "fix-qualified-on-synthetic-twins", L8: "open", L9: "fix-qualified-on-synthetic-twins", L10: "open", L11: "open", L12: "fix-built" });
-    expect(forgeView().learning).toEqual({ lessons_recorded: 12, lessons_helped_on_real_code: 0, improvements_measured: 0 });
+    expect(st).toEqual({ L1: "fix-qualified-on-synthetic-twins", L2: "fix-qualified-on-synthetic-twins", L3: "fix-qualified-on-synthetic-twins", L4: "open", L5: "fix-built", L6: "open", L7: "fix-qualified-on-synthetic-twins", L8: "open", L9: "fix-qualified-on-synthetic-twins", L10: "open", L11: "open", L12: "fix-built", L13: "open" });
+    expect(forgeView().learning).toEqual({ lessons_recorded: 13, lessons_helped_on_real_code: 0, improvements_measured: 0 });
   });
   it("every lesson and weakness points at committed evidence, and every proposal cites what it acts on", () => {
     for (const l of LESSONS) for (const e of l.evidence) expect(existsSync(join(ROOT, e)), `${l.id}: ${e}`).toBe(true);
     const ws = weaknesses(); for (const w of ws) for (const e of w.evidence) expect(existsSync(join(ROOT, e)), `${w.id}: ${e}`).toBe(true);
     const gaps = ["access-control", "arithmetic", "business-logic", "denial-of-service", "front-running", "initializer", "reentrancy", "signature", "time-manipulation"].map((c) => `W-GAP-solidity-${c}`);
-    const maps = ["coinbase-multiownable-remove-owner-replay", "nextgen-core-mint-reentrancy", "oz-initializable-reentrancy", "revert-lend-v3vault-onerc721-reentrancy"].map((m) => `W-MAP-${m}`);
-    expect(ws.map((w) => w.id).sort()).toEqual(["W-BLIND-K3", ...gaps, ...maps, "W-MODEL-L1", "W-MODEL-L2", "W-MODEL-L7", "W-OVERLAP-LOOP-1", "W-REACH-CHALLENGE", "W-REACH-FOUNDRY", "W-REACH-LOOP-1"].sort());
+    // function-attribution items (counting finding in the file, not the function). No N-30 class-map item is left: the two that fired
+    // unmapped detectors fired only Slither informational ones (Grok, 0bd36050 #6), so they are engine candidates (W-GAP signature, initializer)
+    const maps = ["nextgen-core-mint-reentrancy", "revert-lend-v3vault-onerc721-reentrancy"].map((m) => `W-LOC-${m}`);
+    expect(ws.map((w) => w.id).sort()).toEqual(["W-BLIND-K3", ...gaps, ...maps, "W-MODEL-L1", "W-MODEL-L2", "W-MODEL-L7", "W-OVERLAP-LOOP-1", "W-REACH-CHALLENGE", "W-REACH-FOUNDRY", "W-REACH-LOOP-1", "W-TOOL-L10", "W-TOOL-L13"].sort());
     const ps = proposals(ws); for (const p of ps) { expect(p.addresses.length).toBeGreaterThan(0); for (const a of p.addresses) expect(ws.some((w) => w.id === a)).toBe(true); }
     // PR3 grouped by needed capability, biggest nothing-fired group first; mapping problems go to N-30 as one proposal (PR5)
-    expect(ps.map((p) => p.id)).toEqual(["P-MODEL-DEFECT", "P-REACH", ...["reentrancy", "signature", "arithmetic", "front-running", "access-control", "denial-of-service", "business-logic", "initializer", "time-manipulation"].map((c) => `P-CAP-solidity-${c}`), "P-MAP-N30", "P-OVERLAP"]);
+    expect(ps.map((p) => p.id)).toEqual(["P-MODEL-DEFECT", "P-REACH", ...["reentrancy", "signature", "arithmetic", "front-running", "access-control", "denial-of-service", "initializer", "business-logic", "time-manipulation"].map((c) => `P-CAP-solidity-${c}`), "P-LOC-FUNCTION", "P-OVERLAP"]);
     expect(ps.find((p) => p.id === "P-CAP-solidity-reentrancy")!.addresses).toEqual(["W-BLIND-K3", "W-GAP-solidity-reentrancy"]);
-    expect(ps.find((p) => p.id === "P-MAP-N30")!.addresses).toEqual(maps);
+    expect(ps.find((p) => p.id === "P-LOC-FUNCTION")!.addresses).toEqual(maps.filter((w) => w.startsWith("W-LOC-")));
+    const loc = ps.find((p) => p.id === "P-LOC-FUNCTION")!.preregistration_draft;
+    expect(loc.fixtures).toMatch(/same counting-class finding/); expect(loc.pass_rule).toMatch(/no item that counted before stops counting/); expect(loc.pass_rule).toMatch(/false alarm/);
+    // Grok, 0bd36050 #4: every class-map preregistration states a class-precision bound
+    const mapW = { id: "W-MAP-x", kind: "mapping", statement: "", metric: { name: "", value: "" }, evidence: [], lessons: [] } as unknown as (typeof ws)[number];
+    expect(proposals([mapW]).find((p) => p.id === "P-MAP-N30")!.preregistration_draft.pass_rule).toMatch(/class precision/);
     // Grok, Phase 2 thread #2: extend-existing where Structural or Slither already claim the class, new-engine otherwise
     expect(Object.fromEntries(ps.filter((p) => p.rule === "PR3").map((p) => [p.id.replace("P-CAP-solidity-", ""), p.engine_change!.kind]))).toEqual({ reentrancy: "extend-existing", signature: "new-engine", arithmetic: "new-engine",
       "front-running": "new-engine", "access-control": "extend-existing", "denial-of-service": "new-engine", "business-logic": "new-engine", initializer: "extend-existing", "time-manipulation": "new-engine" });

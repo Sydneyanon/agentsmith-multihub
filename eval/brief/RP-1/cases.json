@@ -1,0 +1,604 @@
+{
+ "schema": "agentsmith-rp1-cases/1",
+ "source": {
+  "path": "eval/brief/Q-017/dev-pairs.json",
+  "sha256": "92bc5e759cfa6e698981f1e47b81269dd4514ec10dcc31a0b4ad33d1640b4c1e"
+ },
+ "foundry_baseline": {
+  "path": "eval/brief/Q-004/baseline-foundry.json",
+  "sha256": "586410351d966bfc9f55bf6be3b9921ac090a1ec21f9bffbfc09a73f16e13bda"
+ },
+ "order_rule": "ascending sha256('agentsmith-rp1:' + id)",
+ "count": 31,
+ "cases": [
+  {
+   "id": "revert-lend-v3oracle-decimals-overflow",
+   "project": "revert-finance/lend",
+   "class": "arithmetic",
+   "contract": "V3Oracle",
+   "function": "_getReferenceTokenPriceX96",
+   "title": "Large decimal of referenceToken causes overflow at oracle price calculation",
+   "severity": "Medium",
+   "pragma": "solidity ^0.8.0",
+   "path": "src/V3Oracle.sol",
+   "vulnerable_sha256": "e116dc3852304ec4cf2fc7bc2dbd8f0c5a1a0b5226d4ebfe645211fb9e5fd3a1",
+   "fixed_sha256": "98133555ccd8a79e99cf7dc1611708f9b3509a86bf5bd0fefa2dfebb7a314bc4",
+   "foundry_baseline": {
+    "state": "not_applicable",
+    "outcome": null
+   },
+   "rank": "0521357b15528740e6643c5090753b83ce3990fc3105eba1ff54b495708d6fb9",
+   "order": 1
+  },
+  {
+   "id": "nextgen-randomizer-rng-tokenhash",
+   "project": "6529-collections/nextgen",
+   "class": "business-logic",
+   "contract": "NextGenRandomizerRNG",
+   "function": "fulfillRandomWords",
+   "title": "The RandomizerVRF and RandomizerRNG not produce hash value.",
+   "severity": "Medium",
+   "pragma": "solidity ^0.8.19",
+   "path": "smart-contracts/RandomizerRNG.sol",
+   "vulnerable_sha256": "bfc4d420060b478f0a927613f128eaeed895aa9087773ddf760e5f6e81f99df6",
+   "fixed_sha256": "f82cd10a09a016212c0959fb3593fdaaf151a2ebf5fc0f18a5088d4711773f9b",
+   "foundry_baseline": {
+    "state": "abstained",
+    "outcome": null
+   },
+   "rank": "0ac003296d5ebcf2f473996877aad9da292ae7fd2dfdcaf549ebc063b1a18de1",
+   "order": 2
+  },
+  {
+   "id": "angle-transmuter-swapper-reentrancy",
+   "project": "angleprotocol/angle-transmuter",
+   "class": "reentrancy",
+   "contract": "Swapper",
+   "function": "_swap",
+   "title": "Possible reentrancy during redemption/swap",
+   "severity": "High",
+   "pragma": "solidity ^0.8.19",
+   "path": "contracts/transmuter/facets/Swapper.sol",
+   "vulnerable_sha256": "4db6ce5a884ab919a40a41b2d228a596a9798ab1b74f4a2a34bcce64337039c6",
+   "fixed_sha256": "c5993cb01655ebd63bcc087deed45e29db6285a2e92f9087271a59e87b80c344",
+   "foundry_baseline": {
+    "state": "not_applicable",
+    "outcome": null
+   },
+   "rank": "11e421f2055f6163ad7dea6bbbcc850f482ad47bf77a904817b9f8d0a374b750",
+   "order": 3
+  },
+  {
+   "id": "revert-lend-v3vault-onerc721-reentrancy",
+   "project": "revert-finance/lend",
+   "class": "reentrancy",
+   "contract": "V3Vault",
+   "function": "_cleanupLoan",
+   "title": "Risk of reentrancy `onERC721Received` function to manipulate collateral token configs shares",
+   "severity": "High",
+   "pragma": "solidity ^0.8.0",
+   "path": "src/V3Vault.sol",
+   "vulnerable_sha256": "bdfacc5ab6fa687eb3bb9a0a9f3bf43b0884dc246dc3603d22d2a547e2fda30e",
+   "fixed_sha256": "9392cfa4ede16be4dbfabc2d471e97bccde7ceebb7831ad6dbbd3959a7f2c52e",
+   "foundry_baseline": {
+    "state": "abstained",
+    "outcome": null
+   },
+   "rank": "12716ccc4c3ea69ed896f13b4417f93eb9df3fcfef20c9dc54328db888174162",
+   "order": 4
+  },
+  {
+   "id": "renft-signer-eip712",
+   "project": "re-nft/smart-contracts",
+   "class": "signature",
+   "contract": "Signer",
+   "function": "_deriveHookHash, _deriveRentalOrderHash, _deriveOrderMetadataHash, _deriveRentalTypehashes",
+   "title": "Protocol does not implement EIP712 correctly on multiple occasions",
+   "severity": "Medium",
+   "pragma": "solidity ^0.8.20",
+   "path": "src/packages/Signer.sol",
+   "vulnerable_sha256": "f4ced73c406d4deaa89611a1417cbee6031afa6baffe728ec91fbe3137ad485e",
+   "fixed_sha256": "f79405e26501c7ef465b7d96ff3dc6e53330f5896449863dd2e8c41cd1f60366",
+   "foundry_baseline": {
+    "state": "not_applicable",
+    "outcome": null
+   },
+   "rank": "168fed4cb30d9070db47163c4d5d98da00a3ea89841094603ef6b89672064bcc",
+   "order": 5
+  },
+  {
+   "id": "parity-walletlibrary-initwallet",
+   "project": "openethereum/parity-ethereum",
+   "class": "initializer",
+   "contract": "WalletLibrary",
+   "function": "initWallet, initMultiowned, initDaylimit",
+   "title": "Parity multisig WalletLibrary initWallet could be re-called by anyone (July 2017 hack)",
+   "severity": "Critical",
+   "pragma": "solidity ^0.4.9",
+   "path": "js/src/contracts/snippets/enhanced-wallet.sol",
+   "vulnerable_sha256": "5fe66d969af4d80ad50129cbb009fae6c4765da5828dfe7a53ad72b0f0ae29e0",
+   "fixed_sha256": "b37a5440b77613d69b4017ffb9d93e1197f152d23364150b926485d85ab20618",
+   "foundry_baseline": {
+    "state": "abstained",
+    "outcome": null
+   },
+   "rank": "1b37fda7fdb4e308399211f6c8bbf039b0caa7954f3a56eb33ef8e912b1bc53b",
+   "order": 6
+  },
+  {
+   "id": "revert-lend-deadline-block-timestamp",
+   "project": "revert-finance/lend",
+   "class": "front-running",
+   "contract": "V3Vault",
+   "function": "liquidate, _sendPositionValue",
+   "title": "Dangerous use of deadline parameter",
+   "severity": "Medium",
+   "pragma": "solidity ^0.8.0",
+   "path": "src/V3Vault.sol",
+   "vulnerable_sha256": "a929c44e3278489b2838ccca37e850f63d1becab0daf776feaf5ebf2c1815ae6",
+   "fixed_sha256": "2756304e4a8ca7fb04fa78fb97574b9bbd16e4f38dd909156c2d076eabbbf02d",
+   "foundry_baseline": {
+    "state": "abstained",
+    "outcome": null
+   },
+   "rank": "3b861fa969e76b6d818e0f56b9a3a18e00f9e0653cb84cde169b4792376de5bf",
+   "order": 7
+  },
+  {
+   "id": "oz-erc1155supply-reentrancy",
+   "project": "openzeppelin/openzeppelin-contracts",
+   "class": "reentrancy",
+   "contract": "ERC1155Supply",
+   "function": "_mint, _mintBatch",
+   "title": "ERC1155Supply vulnerability: totalSupply inconsistent during onERC1155Received callback",
+   "severity": "High",
+   "pragma": "solidity ^0.8.0",
+   "path": "contracts/token/ERC1155/extensions/ERC1155Supply.sol",
+   "vulnerable_sha256": "d6ec321680d46358819d59eba09447136dd5e3d6f15a5a8ca7bb63e719d1e77f",
+   "fixed_sha256": "669cadb1411e85a678da65c612537663bde719ec73853402003ba3ac6b4471e8",
+   "foundry_baseline": {
+    "state": "not_applicable",
+    "outcome": null
+   },
+   "rank": "553569cfec4bbf8bd59c711aebac57233dc085ccb84ecfe94bec7ddea7b91171",
+   "order": 8
+  },
+  {
+   "id": "goodentry-v3proxy-unchecked-call",
+   "project": "goodentry-io/ge",
+   "class": "unchecked-call",
+   "contract": "V3Proxy",
+   "function": "swapETHForExactTokens, swapTokensForExactETH, swapExactTokensForETH",
+   "title": "Return value of low level `call` not checked.",
+   "severity": "Medium",
+   "pragma": "solidity 0.8.19",
+   "path": "contracts/helper/V3Proxy.sol",
+   "vulnerable_sha256": "d943562e5493cabf11c5dff5ac7c162d266fb21dcd89b2a03f26695fcb3be542",
+   "fixed_sha256": "be85a8613f7345cd611c61cad365fabd8293f8c6c612009ea37ceca4207e8417",
+   "foundry_baseline": {
+    "state": "abstained",
+    "outcome": null
+   },
+   "rank": "5d2dde6c3de2eeff2fd5e3baa96c342c64bd17bee3c635aa571a30e42c49e270",
+   "order": 9
+  },
+  {
+   "id": "revert-lend-v3utils-execute-caller",
+   "project": "revert-finance/lend",
+   "class": "access-control",
+   "contract": "V3Utils",
+   "function": "execute",
+   "title": "V3Utils.execute() does not have caller validation, leading to stolen NFT positions from users",
+   "severity": "High",
+   "pragma": "solidity ^0.8.0",
+   "path": "src/transformers/V3Utils.sol",
+   "vulnerable_sha256": "e0072bd2e643726ad5d9b89b49bbd2ed30641ad20dd8cf3e11ef7597cff84440",
+   "fixed_sha256": "b08f1c5fcac16985ba26468810d1732ac9ef1e5cd16fe66a9c4ff3ded0462464",
+   "foundry_baseline": {
+    "state": "abstained",
+    "outcome": null
+   },
+   "rank": "73c136c7d5f11ad8f508eaa3179c164fe7f25d8d5d799e21643816bce0389ab8",
+   "order": 10
+  },
+  {
+   "id": "caviar-factory-predictable-salt",
+   "project": "outdoteth/caviar-private-pools",
+   "class": "front-running",
+   "contract": "Factory",
+   "function": "create",
+   "title": "`Factory.create`: Predictability of pool address creates multiple issues.",
+   "severity": "Medium",
+   "pragma": "solidity ^0.8.19",
+   "path": "src/Factory.sol",
+   "vulnerable_sha256": "93a04844e2776fb34f8f1c744dd74c7ffe68d5fef56358236e67b7cf037fcce6",
+   "fixed_sha256": "96ffb4d201bf72d614ca2d0e9cf29b588960ea944378d88adcc5313d2c0af43a",
+   "foundry_baseline": {
+    "state": "not_applicable",
+    "outcome": null
+   },
+   "rank": "74b76fad6364dff06ac92068b50b383306ee221f522008667a776636f2c564e7",
+   "order": 11
+  },
+  {
+   "id": "renft-stop-hook-dos",
+   "project": "re-nft/smart-contracts",
+   "class": "denial-of-service",
+   "contract": "Stop",
+   "function": "_removeHooks",
+   "title": "DoS of Rental stopping mechanism",
+   "severity": "Medium",
+   "pragma": "solidity ^0.8.20",
+   "path": "src/policies/Stop.sol",
+   "vulnerable_sha256": "f07b604714ae060544d1d5a0954d6520dd5bba49a6a7e239aca77734baf553e9",
+   "fixed_sha256": "067531a8da2652f253c17a976c7de16cb2a7c6362cdd5585296dea58a645d74c",
+   "foundry_baseline": {
+    "state": "not_applicable",
+    "outcome": null
+   },
+   "rank": "7c644ced82577b43ff7da79d812182e9c7c688ff6c0b7f50781a39d3f008aebe",
+   "order": 12
+  },
+  {
+   "id": "oz-governor-proposal-frontrun",
+   "project": "openzeppelin/openzeppelin-contracts",
+   "class": "front-running",
+   "contract": "Governor",
+   "function": "propose",
+   "title": "Governor proposal creation may be blocked by frontrunning",
+   "severity": "Medium",
+   "pragma": "solidity ^0.8.0",
+   "path": "contracts/governance/Governor.sol",
+   "vulnerable_sha256": "4a4ffb4dcd76d0155c6cad1545c827dc7ebf27d2bea98e4ca099336ac73e8c4e",
+   "fixed_sha256": "ab151e2904449134b3f4ea0d0799998110dd89d7038a790968b9d20dd47c1c67",
+   "foundry_baseline": {
+    "state": "abstained",
+    "outcome": null
+   },
+   "rank": "7ed26f7d88f594073d79e7ebbedaf24eb276a934f6fe4ac5c94327b7f37cba8a",
+   "order": 13
+  },
+  {
+   "id": "asymmetry-reth-div-before-mul",
+   "project": "asymmetryfinance/smart-contracts",
+   "class": "arithmetic",
+   "contract": "Reth",
+   "function": "withdraw, deposit",
+   "title": "Division before multiplication truncate minOut and incurs heavy precision loss and result in insufficient slippage protection",
+   "severity": "Medium",
+   "pragma": "solidity 0.8.19",
+   "path": "contracts/SafEth/derivatives/Reth.sol",
+   "vulnerable_sha256": "9372013e088a983af85da23fcb1868ea8f615762b6f4b124c789b2007a7a7aa6",
+   "fixed_sha256": "b725a8b78754d35402c9fe287600a57e08d068df844f0d894c48b35406e557a7",
+   "foundry_baseline": {
+    "state": "not_applicable",
+    "outcome": null
+   },
+   "rank": "9fdd08a68aab444b773a43510add47d0a9d2dad9e67d10aa754475520f48543b",
+   "order": 14
+  },
+  {
+   "id": "nextgen-auction-timestamp-boundary",
+   "project": "6529-collections/nextgen",
+   "class": "time-manipulation",
+   "contract": "auctionDemo",
+   "function": "claimAuction, cancelBid, cancelAllBids",
+   "title": "Attacker can drain all ETH from AuctionDemo when block.timestamp == auctionEndTime",
+   "severity": "High",
+   "pragma": "solidity ^0.8.19",
+   "path": "smart-contracts/AuctionDemo.sol",
+   "vulnerable_sha256": "c09d24bfb67a580c8f4149bcb1e61977f23df77f5d22ae47ebe253190d551431",
+   "fixed_sha256": "7fc46003bad5244ec8ee8ced8fa8ca8cc02c64b5928ae281fe7dde2174956932",
+   "foundry_baseline": {
+    "state": "abstained",
+    "outcome": null
+   },
+   "rank": "a089dc1f7d4fc0e8625fd2520118ee357a808f0e10894ee87d092d1e91d12e13",
+   "order": 15
+  },
+  {
+   "id": "renft-create-erc1155-reentrancy",
+   "project": "re-nft/smart-contracts",
+   "class": "reentrancy",
+   "contract": "Create",
+   "function": "_rentFromZone",
+   "title": "An attacker can hijack any ERC1155 token he rents due to a design issue in reNFT via reentrancy exploitation",
+   "severity": "High",
+   "pragma": "solidity ^0.8.20",
+   "path": "src/policies/Create.sol",
+   "vulnerable_sha256": "6865956ec58123e6e104d6182a6a87e876daa8279c46783e6e6c0de8dbc9b26f",
+   "fixed_sha256": "c4732b7688d9f3df087f07f1eb4f943506bef16cca7024764ff3ae1200eb70ce",
+   "foundry_baseline": {
+    "state": "not_applicable",
+    "outcome": null
+   },
+   "rank": "a27eb8a0db42d8c61561ed683661af7ef5442851e7ee55301432186c0f74f4eb",
+   "order": 16
+  },
+  {
+   "id": "oz-uupsupgradeable-onlyproxy",
+   "project": "openzeppelin/openzeppelin-contracts",
+   "class": "initializer",
+   "contract": "UUPSUpgradeable",
+   "function": "upgradeTo, upgradeToAndCall",
+   "title": "UUPSUpgradeable vulnerability: uninitialized implementation can be upgraded/destroyed (upgradeTo callable on the implementation)",
+   "severity": "Critical",
+   "pragma": "solidity ^0.8.0",
+   "path": "contracts/proxy/utils/UUPSUpgradeable.sol",
+   "vulnerable_sha256": "40604f24d8f86abcda8bac9e922bbecf3d042a99b03f3b588b94fcf81d3a7d51",
+   "fixed_sha256": "b0c97da0d43542ab3e9148095d0fe8e336bdd1b949acd5be1f24fabf0c1d7ada",
+   "foundry_baseline": {
+    "state": "not_applicable",
+    "outcome": null
+   },
+   "rank": "b3803ae4fa8e5509c6db796befab98d9c09ddc906d543f47124e03c27cd1f3cf",
+   "order": 17
+  },
+  {
+   "id": "oz-multicall-erc2771-spoofing",
+   "project": "openzeppelin/openzeppelin-contracts",
+   "class": "access-control",
+   "contract": "Multicall",
+   "function": "multicall",
+   "title": "Address spoofing when Multicall is combined with ERC2771Context",
+   "severity": "High",
+   "pragma": "solidity ^0.8.0",
+   "path": "contracts/utils/Multicall.sol",
+   "vulnerable_sha256": "81905880acf216c8d3e5bad3bbfb63f46127377cea52a1f6cb988a55dbc302c0",
+   "fixed_sha256": "3d3b3f2dda4c3d0dc304268ae6eb521870b92fb8edbf176978f26578803446a6",
+   "foundry_baseline": {
+    "state": "not_applicable",
+    "outcome": null
+   },
+   "rank": "bba8a677d4bfbe5f8bda4734a6e229b7d0704532c33ff8f42a3774e17844e706",
+   "order": 18
+  },
+  {
+   "id": "renft-create-rentpayload-replay",
+   "project": "re-nft/smart-contracts",
+   "class": "signature",
+   "contract": "Create",
+   "function": "_rentFromZone, validateOrder",
+   "title": "`RentPayload`'s signature can be replayed",
+   "severity": "Medium",
+   "pragma": "solidity ^0.8.20",
+   "path": "src/policies/Create.sol",
+   "vulnerable_sha256": "012079bd2b3f8a094f973f60a851659c490de50dd4d98fae7fa102eb6a8e5026",
+   "fixed_sha256": "6865956ec58123e6e104d6182a6a87e876daa8279c46783e6e6c0de8dbc9b26f",
+   "foundry_baseline": {
+    "state": "not_applicable",
+    "outcome": null
+   },
+   "rank": "bfbae69fcffb3fd48261d2a9f4aa2551339ce640e8055688f64ecdf46d406442",
+   "order": 19
+  },
+  {
+   "id": "goodentry-gevault-pricex8-overflow",
+   "project": "goodentry-io/ge",
+   "class": "arithmetic",
+   "contract": "GeVault",
+   "function": "poolMatchesOracle",
+   "title": "Overflow can still happened when calculating `priceX8` inside `poolMatchesOracle` operation",
+   "severity": "High",
+   "pragma": "solidity 0.8.19",
+   "path": "contracts/GeVault.sol",
+   "vulnerable_sha256": "78c7cb4f44a3315894bc6c295dfdea165019b1ca5890b3bbf0f1084a07299607",
+   "fixed_sha256": "58df4b53eac0ffc985f94119456bb039e79a55c385dfa37d3dd39c533eb62fb1",
+   "foundry_baseline": {
+    "state": "not_applicable",
+    "outcome": null
+   },
+   "rank": "c7d4e69e4eca51fc6536357cd2e16eeb45b12ac09e64358173b5ea0e341e8a79",
+   "order": 20
+  },
+  {
+   "id": "coinbase-multiownable-remove-owner-replay",
+   "project": "coinbase/smart-wallet",
+   "class": "signature",
+   "contract": "MultiOwnable",
+   "function": "removeOwnerAtIndex",
+   "title": "Users making specific chain account ownership upgrades will likely cause issues when later using cross-chain replay-able ownership upgrades",
+   "severity": "High",
+   "pragma": "solidity ^0.8.4",
+   "path": "src/MultiOwnable.sol",
+   "vulnerable_sha256": "bdc489f6caa531bbf7162e2dc761d000cb87e8a0a51fa496849b6382aab666ae",
+   "fixed_sha256": "8f2d0af8f733d9373a52fa4e037c64408d6a62cab945180757ebbac5bf0c7292",
+   "foundry_baseline": {
+    "state": "not_applicable",
+    "outcome": null
+   },
+   "rank": "cc58f623b76f9632e91e5fbfd593ce4be8a22b8c3c1e5006d51d94b4a22c491f",
+   "order": 21
+  },
+  {
+   "id": "revert-lend-v3vault-permit-token",
+   "project": "revert-finance/lend",
+   "class": "signature",
+   "contract": "V3Vault",
+   "function": "liquidate, _deposit, _repay",
+   "title": "V3Vault.sol permit signature does not check receiving token address is USDC",
+   "severity": "High",
+   "pragma": "solidity ^0.8.0",
+   "path": "src/V3Vault.sol",
+   "vulnerable_sha256": "333735ca4a57b4a42119ec893fd7c3ab7ddc6b0a549a0dbf87dec46d5ead407c",
+   "fixed_sha256": "9e6c0d0102694267bc23fb9473df0e44f13574884d6a0da804c1452b145b3fed",
+   "foundry_baseline": {
+    "state": "abstained",
+    "outcome": null
+   },
+   "rank": "df08d846eadc5b703114e83dffae7cee502d721b941a996603c2c65afd52ba90",
+   "order": 22
+  },
+  {
+   "id": "renft-guard-fallback-handler",
+   "project": "re-nft/smart-contracts",
+   "class": "access-control",
+   "contract": "Guard",
+   "function": "_checkTransaction",
+   "title": "An attacker is able to hijack any ERC721 / ERC1155 he borrows because guard is missing validation on the address supplied to function call `setFallbackHandler()`",
+   "severity": "High",
+   "pragma": "solidity ^0.8.20",
+   "path": "src/policies/Guard.sol",
+   "vulnerable_sha256": "ca580a6b1427ae3a1f914fee34ec0551c87909d60930c4b158c80989f7968b52",
+   "fixed_sha256": "80135efb2bf9520d01f4b2c6a1d0669b5665074f43acf3e9bdf5dd8218354148",
+   "foundry_baseline": {
+    "state": "not_applicable",
+    "outcome": null
+   },
+   "rank": "df4df0bbf309010cf2ea6ee4dc7fa83c9bd02fa98eca1981552c7a52d45f6f70",
+   "order": 23
+  },
+  {
+   "id": "nextgen-core-mint-reentrancy",
+   "project": "6529-collections/nextgen",
+   "class": "reentrancy",
+   "contract": "NextGenCore",
+   "function": "mint",
+   "title": "Attacker can reenter to mint all the collection supply",
+   "severity": "High",
+   "pragma": "solidity ^0.8.19",
+   "path": "smart-contracts/NextGenCore.sol",
+   "vulnerable_sha256": "7f9437b1f96de0ba4e0df8517c1141c554903e98dd1e37d915a018d647def11e",
+   "fixed_sha256": "e4e913ee3d974dc86ebc1a022238210b723c1a372df6465f0b43b2eff0d8b9df",
+   "foundry_baseline": {
+    "state": "abstained",
+    "outcome": null
+   },
+   "rank": "e04688f67a83abaecc2bc93993a48e6c1298e97091c906e62f9543c32288ad74",
+   "order": 24
+  },
+  {
+   "id": "oz-ecdsa-compact-malleability",
+   "project": "openzeppelin/openzeppelin-contracts",
+   "class": "signature",
+   "contract": "ECDSA",
+   "function": "tryRecover",
+   "title": "ECDSA signature malleability via compact (EIP-2098) signatures",
+   "severity": "High",
+   "pragma": "solidity ^0.8.0",
+   "path": "contracts/utils/cryptography/ECDSA.sol",
+   "vulnerable_sha256": "a1168b6c6836cd79990146bd2888e95db35c9d3161a522e3087806423894ba6c",
+   "fixed_sha256": "7e14786f691021de4ffc5a6bee19a745bb948e9d65702085f30517e86665bdca",
+   "foundry_baseline": {
+    "state": "not_applicable",
+    "outcome": null
+   },
+   "rank": "e1622b4009329d38359b243f7bc2931d703217d1e669ca59c6dee428a614388f",
+   "order": 25
+  },
+  {
+   "id": "caviar-privatepool-uint128-overflow",
+   "project": "outdoteth/caviar-private-pools",
+   "class": "arithmetic",
+   "contract": "PrivatePool",
+   "function": "buy, sell",
+   "title": "Risk of silent overflow in reserves update",
+   "severity": "High",
+   "pragma": "solidity ^0.8.19",
+   "path": "src/PrivatePool.sol",
+   "vulnerable_sha256": "85b7c7938ffa0b9fdea9d7280c501563f4c2ee6895f656470ff864ebb583c6bc",
+   "fixed_sha256": "175670a052ad63207db01ccb6e9d99eff3842701cb52c6d6ba480db26d9504d0",
+   "foundry_baseline": {
+    "state": "not_applicable",
+    "outcome": null
+   },
+   "rank": "e4db7301030575b9dcc28cb83c2418c5f867c6da318b37162db5e659d57aa802",
+   "order": 26
+  },
+  {
+   "id": "oz-timelockcontroller-reentrancy",
+   "project": "openzeppelin/openzeppelin-contracts",
+   "class": "reentrancy",
+   "contract": "TimelockController",
+   "function": "execute, executeBatch, _beforeCall",
+   "title": "TimelockController vulnerability (executor can re-enter to escalate privileges; CVE-2021-39167)",
+   "severity": "Critical",
+   "pragma": "solidity ^0.8.0",
+   "path": "contracts/governance/TimelockController.sol",
+   "vulnerable_sha256": "03fe039d56bc383454fcf335b6c47d804cfeae3520f574c1a41a59b969243105",
+   "fixed_sha256": "e086fe599e32b6c52a5e53a2d909af32e41f5e4a1dc1272812df64f8b51561e4",
+   "foundry_baseline": {
+    "state": "not_applicable",
+    "outcome": null
+   },
+   "rank": "e6cd604d6e29cab447991deb210001dee1bdfd8ae43b26e5793ca3a03652de04",
+   "order": 27
+  },
+  {
+   "id": "caviar-ethrouter-approval-dos",
+   "project": "outdoteth/caviar-private-pools",
+   "class": "denial-of-service",
+   "contract": "EthRouter",
+   "function": "sell, deposit, change",
+   "title": "`EthRouter.sell`, `EthRouter.deposit`, and `EthRouter.change` functions can be DOS'ed for some ERC721 tokens",
+   "severity": "Medium",
+   "pragma": "solidity ^0.8.19",
+   "path": "src/EthRouter.sol",
+   "vulnerable_sha256": "93b7fbf992a12ab21d862a55d17444519121ae6699b2ed987734c1744b24eaa2",
+   "fixed_sha256": "8e7ac0d91e63aba6c557801d2d077672ce706aa1bb8673f3ea4fda145c2e8b3f",
+   "foundry_baseline": {
+    "state": "not_applicable",
+    "outcome": null
+   },
+   "rank": "e806ea0bbed4470f2c72387343552d357fe44caec26f0f5fda011fbdc9de4190",
+   "order": 28
+  },
+  {
+   "id": "angle-transmuter-redeemer-reentrancy",
+   "project": "angleprotocol/angle-transmuter",
+   "class": "reentrancy",
+   "contract": "Redeemer",
+   "function": "_redeem",
+   "title": "Possible reentrancy during redemption/swap",
+   "severity": "High",
+   "pragma": "solidity ^0.8.19",
+   "path": "contracts/transmuter/facets/Redeemer.sol",
+   "vulnerable_sha256": "f1fcac205e16c1776ecc5b167153556422a6e859d3701eb4d51a1c1a52a3ca60",
+   "fixed_sha256": "597d3d1ef59f7fc253e2c2cd5fd5c356b4e9d64c95016afcb3f1bb863ac1d68d",
+   "foundry_baseline": {
+    "state": "not_applicable",
+    "outcome": null
+   },
+   "rank": "ec113952693595ac64d7ea2e44d2759ff3249ca47bc67a113d9c838909abdf04",
+   "order": 29
+  },
+  {
+   "id": "angle-transmuter-libgetters-unsafe-cast",
+   "project": "angleprotocol/angle-transmuter",
+   "class": "arithmetic",
+   "contract": "LibGetters",
+   "function": "getCollateralRatio",
+   "title": "Unsafe cast in `getCollateralRatio()`",
+   "severity": "Medium",
+   "pragma": "solidity ^0.8.19",
+   "path": "contracts/transmuter/libraries/LibGetters.sol",
+   "vulnerable_sha256": "7adc050b5e446f4e1559e2e80ed205fe8d0531357b432d2f82463963cec2eee4",
+   "fixed_sha256": "1a929a40493be9529afe179c4ea1ead7daa528d62aa045044056394a30827125",
+   "foundry_baseline": {
+    "state": "not_applicable",
+    "outcome": null
+   },
+   "rank": "ef51cab0aede81f1eee5990ff1fb53b78c608f5779489f0d8402249600b25905",
+   "order": 30
+  },
+  {
+   "id": "oz-initializable-reentrancy",
+   "project": "openzeppelin/openzeppelin-contracts",
+   "class": "initializer",
+   "contract": "Initializable",
+   "function": "initializer",
+   "title": "Initializer reentrancy may lead to double initialization (CVE-2022-39384)",
+   "severity": "Low",
+   "pragma": "solidity ^0.8.0",
+   "path": "contracts/proxy/utils/Initializable.sol",
+   "vulnerable_sha256": "c14ba1e234c57d43f54814296657f72287b228a51a70198babe29b7211dfee04",
+   "fixed_sha256": "0a4acd462f7041c77e822487f4b1eac920a7dd641a8a22045826356bff3d4e12",
+   "foundry_baseline": {
+    "state": "not_applicable",
+    "outcome": null
+   },
+   "rank": "f91d8d1c6a2e063bf29a3c8df806c05be9553abdec47ada994254fd1b60d060a",
+   "order": 31
+  }
+ ]
+}

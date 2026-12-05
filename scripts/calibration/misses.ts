@@ -12,11 +12,14 @@
  *
  * "Closest engine" by reason:
  *   file_level_only          the engine whose matching finding was in the file but not the labelled function;
- *   unmapped_detector_fired  the detectors that fired but map to no class counting for the label (a mapping question: N-30);
+ *   unmapped_detector_fired  the detectors that fired but map to no class counting for the label (a mapping question: N-30, unless every
+ *                            one is a Slither Informational or Optimization detector: then there is no class to map and the item is an
+ *                            engine candidate. Grok, thread 0bd36050 #6. Impacts from eval/brief/P2-misses/slither-detectors.json);
  *   flagged_without_class    the unclassified engines that flagged (Weirdness / APEX);
  *   no_capability            the engines whose class map counts the label class (enginesClaiming); none = no engine claims the class.
- * `needed_capability` is the label class, prefixed "solidity-"; `route` is "N-30" for a mapping problem (an engine fired near the bug
- * but its finding is not counted), "engine-candidate" otherwise.
+ * `needed_capability` is the label class, prefixed "solidity-"; `route` is "N-30" for a mapping problem (a detector fired but its class
+ * does not count), "function-attribution" when a counting finding was in the file but not the labelled function (a location rule, not a
+ * class map: Grok, thread 0bd36050 #4), "engine-candidate" otherwise.
  */
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -28,11 +31,14 @@ import { confirmed, missReason, pairLabels, type MissReason } from "./scoreboard
 export const MISSES_SCHEMA = "agentsmith-p2-misses/1";
 const ROOT = resolve(new URL("../..", import.meta.url).pathname);
 const ENGINES = ["structural", "slither", "weirdness", "apex", "foundry"] as const;
+/** Slither 0.11.3's own Informational and Optimization detectors (`slither --list-detectors-json`, committed): they name no bug class. */
+export const SLITHER_NO_CLASS: ReadonlySet<string> = new Set((JSON.parse(readFileSync(join(ROOT, "eval/brief/P2-misses/slither-detectors.json"), "utf8")) as { detectors: Array<{ check: string; impact: string }> })
+  .detectors.filter((d) => d.impact === "Informational" || d.impact === "Optimization").map((d) => d.check));
 
 export type Pair = { id: string; project: string; class: string; title: string; location: { contract: string; function: string }; provenance: { pragma: string }; confirmation: { levels: string[] } };
 export interface Miss {
   id: string; project: string; class: string; title: string; function: string; pragma: string; reason: MissReason;
-  closest: { engines: string[]; why: string }; needed_capability: string; route: "N-30" | "engine-candidate";
+  closest: { engines: string[]; why: string }; needed_capability: string; route: "N-30" | "function-attribution" | "engine-candidate";
   engines: Record<(typeof ENGINES)[number], string>;
 }
 
@@ -44,15 +50,16 @@ export function missTable(rows: readonly Row[], pairs: readonly Pair[]): Miss[] 
   return rows.filter((r) => !r.location?.union?.hit_line).map((r) => {
     const p = byId.get(r.entry); if (!p) throw new Error(`no pair record for ${r.entry}`);
     const reason = missReason(r);
+    const infoOnly = reason === "unmapped_detector_fired" && r.unmapped_signal.every((d) => SLITHER_NO_CLASS.has(d));
     const filed = (["structural", "slither"] as const).filter((g) => r.location?.[g]?.hit_file);
     const claim = enginesClaiming(r.class);
     const closest = reason === "file_level_only" ? { engines: filed, why: "a finding of a counting class was in the file, not in the labelled function" }
-      : reason === "unmapped_detector_fired" ? { engines: [...r.unmapped_signal], why: "fired, but its class does not count for the label" }
+      : reason === "unmapped_detector_fired" ? { engines: [...r.unmapped_signal], why: infoOnly ? "only Slither informational detectors fired: no class to map" : "fired, but its class does not count for the label" }
       : reason === "flagged_without_class" ? { engines: [...r.flagged_by], why: "flagged the version without a class" }
       : reason === "did_not_run" ? { engines: [], why: "no engine ran on the vulnerable version" }
       : claim.length ? { engines: claim, why: "claims this class but raised nothing that counts" } : { engines: [], why: "no engine claims this class" };
     return { id: r.entry, project: p.project, class: r.class, title: p.title, function: p.location.function, pragma: p.provenance.pragma.replace(/^solidity\s*/, ""), reason, closest,
-      needed_capability: `solidity-${r.class}`, route: reason === "unmapped_detector_fired" || reason === "file_level_only" ? "N-30" : "engine-candidate",
+      needed_capability: `solidity-${r.class}`, route: reason === "unmapped_detector_fired" && !infoOnly ? "N-30" : reason === "file_level_only" ? "function-attribution" : "engine-candidate",
       engines: Object.fromEntries(ENGINES.map((g) => [g, did(r, g)])) as Miss["engines"] };
   });
 }
@@ -83,7 +90,7 @@ export function build() {
   return { schema: MISSES_SCHEMA, data_kind: "dev", heldout: false,
     inputs: { cells_sha256: sha(cellsRaw), entries_sha256: sha(entRaw), dev_pairs_sha256: sha(pairsRaw) },
     n: rows.length, missed: misses.length, by_reason: reasons,
-    no_capability_groups: groupByCapability(misses), n30: misses.filter((m) => m.route === "N-30").map((m) => m.id), misses };
+    no_capability_groups: groupByCapability(misses), n30: misses.filter((m) => m.route === "N-30").map((m) => m.id), function_attribution: misses.filter((m) => m.route === "function-attribution").map((m) => m.id), misses };
 }
 
 export function markdown(r: ReturnType<typeof build>): string {
@@ -93,7 +100,7 @@ export function markdown(r: ReturnType<typeof build>): string {
   r.misses.forEach((m, i) => L.push(`| ${i + 1} | ${m.id} | ${m.class} | ${m.reason} | ${m.pragma} | ${m.closest.engines.join(", ") || "none"}: ${m.closest.why} | ${m.route} |`));
   L.push(``, `## no_capability misses by needed capability (biggest first)`, ``, `| capability | count | class claimed by | pairs |`, `|---|---|---|---|`);
   for (const g of r.no_capability_groups) L.push(`| ${g.needed_capability} | ${g.count} | ${g.claimed_by.join(", ") || "none"} | ${g.misses.join(", ")} |`);
-  L.push(``, `Routed to N-30 (mapping): ${r.n30.join(", ") || "none"}.`, ``);
+  L.push(``, `Routed to N-30 (mapping): ${r.n30.join(", ") || "none"}.`, `Routed to function attribution (location): ${r.function_attribution.join(", ") || "none"}.`, ``);
   return L.join("\n");
 }
 

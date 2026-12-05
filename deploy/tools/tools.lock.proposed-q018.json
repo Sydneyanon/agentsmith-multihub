@@ -1,0 +1,344 @@
+{
+  "schema": "agentsmith-tools-lock/1",
+  "purpose": "LOCAL DEVELOPMENT tools image for C4 (Slither, solc, forge). Never deployed; no credentials; runtime has no network. See docs/architecture/c4-tools-image.md.",
+  "platform": "linux-x86_64 (glibc >= 2.28)",
+  "image_root": "/root/.cache/agentsmith-tools/image",
+  "image_root_note": "FIXED install path: the virtualenv records absolute paths (pyvenv.cfg, script shebangs), so its tree digest is only reproducible at the same path (found in stage 4: the same lock inputs built at another path gave a different venv digest). One image per machine; build refuses while an image of another lock is installed.",
+  "build_tools": {
+    "uv": "0.11.32"
+  },
+  "artifacts": [
+    {
+      "name": "forge",
+      "version": "1.5.1",
+      "kind": "tar.gz",
+      "url": "https://github.com/foundry-rs/foundry/releases/download/v1.5.1/foundry_v1.5.1_linux_amd64.tar.gz",
+      "sha256": "73640b01bd9ed29fdb4965085099371f8cf0dbbec3e2086cf54564efc4dcfe88",
+      "checksum_source": "trust-on-first-use: downloaded 2026-11-28 in this session and hashed. Foundry publishes a GitHub artifact attestation (foundry_v1.5.1_linux_amd64.attestation.txt -> github.com/foundry-rs/foundry/attestations/15441851) but no checksum file; the attestation could not be fetched (api.github.com is blocked here). `forge --version` reports 1.5.1-v1.5.1, commit b0a9dd9ceda36f63e2326ce530c10e6916f4b8a2.",
+      "install": {
+        "member": "forge",
+        "to": "bin/forge",
+        "sha256": "a39fc1913b53dde6a35b603756f65d799e13817ef694107ec0d3704c20435cce"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.8.28",
+      "kind": "file",
+      "url": "https://github.com/ethereum/solidity/releases/download/v0.8.28/solc-static-linux",
+      "sha256": "9a0fb7e0db2c0641dbae1c5cc645dc686820c83af516226abb1c0a2f76636f25",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/list.json, fetched 2026-11-28, file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609), build solc-linux-amd64-v0.8.28+commit.7893614a",
+      "install": {
+        "to": "solc/0.8.28/solc",
+        "sha256": "9a0fb7e0db2c0641dbae1c5cc645dc686820c83af516226abb1c0a2f76636f25"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.8.30",
+      "kind": "file",
+      "url": "https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.8.30%2Bcommit.73712a01",
+      "sha256": "f3e987dc6ecebd4bd350c48edcbc320b46cf9e3109bd3fc3d88f1acaf4c428f7",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/list.json, fetched 2026-11-29, file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609, the same file as for 0.8.28), build solc-linux-amd64-v0.8.30+commit.73712a01. Added for usx-investigation-1: every in-scope USX file but one pins `pragma solidity 0.8.30` exactly",
+      "install": {
+        "to": "solc/0.8.30/solc",
+        "sha256": "f3e987dc6ecebd4bd350c48edcbc320b46cf9e3109bd3fc3d88f1acaf4c428f7"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.4.26",
+      "kind": "file",
+      "url": "https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.4.26%2Bcommit.4563c3fc",
+      "sha256": "5d577b3f7918dd735ab157e2f37a21d06c90469f13868359874f15184f2fa4d0",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (as above), build solc-linux-amd64-v0.4.26+commit.4563c3fc",
+      "install": {
+        "to": "solc/0.4.26/solc",
+        "sha256": "5d577b3f7918dd735ab157e2f37a21d06c90469f13868359874f15184f2fa4d0"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.4.15",
+      "kind": "file",
+      "url": "https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.4.15%2Bcommit.8b45bddb",
+      "sha256": "c71ac6c28bf3b1a425e77e97f5df67a80da3e4c047261875206561c0a110c0cb",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (as above), build solc-linux-amd64-v0.4.15+commit.8b45bddb",
+      "install": {
+        "to": "solc/0.4.15/solc",
+        "sha256": "c71ac6c28bf3b1a425e77e97f5df67a80da3e4c047261875206561c0a110c0cb"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.8.33",
+      "kind": "file",
+      "url": "https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.8.33%2Bcommit.64118f21",
+      "sha256": "1274e5c4621ae478090c5a1f48466fd3c5f658ed9e14b15a0b213dc806215468",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (as above), build solc-linux-amd64-v0.8.33+commit.64118f21. Added for the development pool: sherlock-audit/2026-07-tare pins 0.8.33 (eval/dev-pool/pool.json, S5)",
+      "install": {
+        "to": "solc/0.8.33/solc",
+        "sha256": "1274e5c4621ae478090c5a1f48466fd3c5f658ed9e14b15a0b213dc806215468"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.4.11",
+      "kind": "file",
+      "url": "https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.4.11%2Bcommit.68ef5810",
+      "sha256": "0a8d138ee245039e6f8312edc024ba3c4739cc3c013b47dc7fc9196a2e327fea",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (as above), build solc-linux-amd64-v0.4.11+commit.68ef5810. Added for LOOP-1's WalletLibrary (lesson L10)",
+      "install": {
+        "to": "solc/0.4.11/solc",
+        "sha256": "0a8d138ee245039e6f8312edc024ba3c4739cc3c013b47dc7fc9196a2e327fea"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.4.24",
+      "kind": "file",
+      "url": "https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.4.24%2Bcommit.e67f0147",
+      "sha256": "665675b9e0431c2572d59d6a7112afbdc752732ea0ce9aecf1a1855f28e02a09",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609), build solc-linux-amd64-v0.4.24+commit.e67f0147. Q-018 proposal (CLAUDE-BRIEF 2026-12-05): not active until TSK approves",
+      "install": {
+        "to": "solc/0.4.24/solc",
+        "sha256": "665675b9e0431c2572d59d6a7112afbdc752732ea0ce9aecf1a1855f28e02a09"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.4.25",
+      "kind": "file",
+      "url": "https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.4.25%2Bcommit.59dbf8f1",
+      "sha256": "c9b268750506b88fe71371100050e9dd1e7edcf8f69da34d1cd09557ecb24580",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609), build solc-linux-amd64-v0.4.25+commit.59dbf8f1. Q-018 proposal (CLAUDE-BRIEF 2026-12-05): not active until TSK approves",
+      "install": {
+        "to": "solc/0.4.25/solc",
+        "sha256": "c9b268750506b88fe71371100050e9dd1e7edcf8f69da34d1cd09557ecb24580"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.5.16",
+      "kind": "file",
+      "url": "https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.5.16%2Bcommit.9c3226ce",
+      "sha256": "a15f01700ec7e02f91bbdfd4b6ff4450b3c2decae173e4f41910a3cfbaf5d3d3",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609), build solc-linux-amd64-v0.5.16+commit.9c3226ce. Q-018 proposal (CLAUDE-BRIEF 2026-12-05): not active until TSK approves",
+      "install": {
+        "to": "solc/0.5.16/solc",
+        "sha256": "a15f01700ec7e02f91bbdfd4b6ff4450b3c2decae173e4f41910a3cfbaf5d3d3"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.5.17",
+      "kind": "file",
+      "url": "https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.5.17%2Bcommit.d19bba13",
+      "sha256": "c35ce7a4d3ffa5747c178b1e24c8541b2e5d8a82c1db3719eb4433a1f19e16f3",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609), build solc-linux-amd64-v0.5.17+commit.d19bba13. Q-018 proposal (CLAUDE-BRIEF 2026-12-05): not active until TSK approves",
+      "install": {
+        "to": "solc/0.5.17/solc",
+        "sha256": "c35ce7a4d3ffa5747c178b1e24c8541b2e5d8a82c1db3719eb4433a1f19e16f3"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.6.12",
+      "kind": "file",
+      "url": "https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.6.12%2Bcommit.27d51765",
+      "sha256": "f6cb519b01dabc61cab4c184a3db11aa591d18151e362fcae850e42cffdfb09a",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609), build solc-linux-amd64-v0.6.12+commit.27d51765. Q-018 proposal (CLAUDE-BRIEF 2026-12-05): not active until TSK approves",
+      "install": {
+        "to": "solc/0.6.12/solc",
+        "sha256": "f6cb519b01dabc61cab4c184a3db11aa591d18151e362fcae850e42cffdfb09a"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.7.6",
+      "kind": "file",
+      "url": "https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.7.6%2Bcommit.7338295f",
+      "sha256": "bd69ea85427bf2f4da74cb426ad951dd78db9dfdd01d791208eccc2d4958a6bb",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609), build solc-linux-amd64-v0.7.6+commit.7338295f. Q-018 proposal (CLAUDE-BRIEF 2026-12-05): not active until TSK approves",
+      "install": {
+        "to": "solc/0.7.6/solc",
+        "sha256": "bd69ea85427bf2f4da74cb426ad951dd78db9dfdd01d791208eccc2d4958a6bb"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.8.4",
+      "kind": "file",
+      "url": "https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.8.4%2Bcommit.c7e474f2",
+      "sha256": "f7115ccaf11899dcf3aaa888949f8614421f2d10af65a74870bcfd67010da7f8",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609), build solc-linux-amd64-v0.8.4+commit.c7e474f2. Q-018 proposal (CLAUDE-BRIEF 2026-12-05): not active until TSK approves",
+      "install": {
+        "to": "solc/0.8.4/solc",
+        "sha256": "f7115ccaf11899dcf3aaa888949f8614421f2d10af65a74870bcfd67010da7f8"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.8.9",
+      "kind": "file",
+      "url": "https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.8.9%2Bcommit.e5eed63a",
+      "sha256": "f851f11fad37496baabaf8d6cb5c057ca0d9754fddb7a351ab580d7fd728cb94",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609), build solc-linux-amd64-v0.8.9+commit.e5eed63a. Q-018 proposal (CLAUDE-BRIEF 2026-12-05): not active until TSK approves",
+      "install": {
+        "to": "solc/0.8.9/solc",
+        "sha256": "f851f11fad37496baabaf8d6cb5c057ca0d9754fddb7a351ab580d7fd728cb94"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.8.10",
+      "kind": "file",
+      "url": "https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.8.10%2Bcommit.fc410830",
+      "sha256": "c7effacf28b9d64495f81b75228fbf4266ac0ec87e8f1adc489ddd8a4dd06d89",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609), build solc-linux-amd64-v0.8.10+commit.fc410830. Q-018 proposal (CLAUDE-BRIEF 2026-12-05): not active until TSK approves",
+      "install": {
+        "to": "solc/0.8.10/solc",
+        "sha256": "c7effacf28b9d64495f81b75228fbf4266ac0ec87e8f1adc489ddd8a4dd06d89"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.8.15",
+      "kind": "file",
+      "url": "https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.8.15%2Bcommit.e14f2714",
+      "sha256": "5189155ce322d57fb75e8518d9b39139627edea4fb25b5f0ebed0391c52e74cc",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609), build solc-linux-amd64-v0.8.15+commit.e14f2714. Q-018 proposal (CLAUDE-BRIEF 2026-12-05): not active until TSK approves",
+      "install": {
+        "to": "solc/0.8.15/solc",
+        "sha256": "5189155ce322d57fb75e8518d9b39139627edea4fb25b5f0ebed0391c52e74cc"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.8.17",
+      "kind": "file",
+      "url": "https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.8.17%2Bcommit.8df45f5f",
+      "sha256": "99f2070b776e9714f1f76c43c229cf99b8978a92938ee8d2364c6de11c1a03d4",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609), build solc-linux-amd64-v0.8.17+commit.8df45f5f. Q-018 proposal (CLAUDE-BRIEF 2026-12-05): not active until TSK approves",
+      "install": {
+        "to": "solc/0.8.17/solc",
+        "sha256": "99f2070b776e9714f1f76c43c229cf99b8978a92938ee8d2364c6de11c1a03d4"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.8.18",
+      "kind": "file",
+      "url": "https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.8.18%2Bcommit.87f61d96",
+      "sha256": "95e6ed4949a63ad89afb443ecba1fb8302dd2860ee5e9baace3e674a0f48aa77",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609), build solc-linux-amd64-v0.8.18+commit.87f61d96. Q-018 proposal (CLAUDE-BRIEF 2026-12-05): not active until TSK approves",
+      "install": {
+        "to": "solc/0.8.18/solc",
+        "sha256": "95e6ed4949a63ad89afb443ecba1fb8302dd2860ee5e9baace3e674a0f48aa77"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.8.19",
+      "kind": "file",
+      "url": "https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.8.19%2Bcommit.7dd6d404",
+      "sha256": "7a5c1d3dc9a8eba62bb2ec37192c9178ae5fe8a54a56e5573fd3c9c17cd9eb48",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609), build solc-linux-amd64-v0.8.19+commit.7dd6d404. Q-018 proposal (CLAUDE-BRIEF 2026-12-05): not active until TSK approves",
+      "install": {
+        "to": "solc/0.8.19/solc",
+        "sha256": "7a5c1d3dc9a8eba62bb2ec37192c9178ae5fe8a54a56e5573fd3c9c17cd9eb48"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.8.20",
+      "kind": "file",
+      "url": "https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.8.20%2Bcommit.a1b79de6",
+      "sha256": "0479d44fdf9c501c25337fdc540419f1593b884a87b47f023da4f1c700fda782",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609), build solc-linux-amd64-v0.8.20+commit.a1b79de6. Q-018 proposal (CLAUDE-BRIEF 2026-12-05): not active until TSK approves",
+      "install": {
+        "to": "solc/0.8.20/solc",
+        "sha256": "0479d44fdf9c501c25337fdc540419f1593b884a87b47f023da4f1c700fda782"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.8.23",
+      "kind": "file",
+      "url": "https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.8.23%2Bcommit.f704f362",
+      "sha256": "28726a452290c70e1984f15c53ad3088e7d98783ee3070b11b3664da77415732",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609), build solc-linux-amd64-v0.8.23+commit.f704f362. Q-018 proposal (CLAUDE-BRIEF 2026-12-05): not active until TSK approves",
+      "install": {
+        "to": "solc/0.8.23/solc",
+        "sha256": "28726a452290c70e1984f15c53ad3088e7d98783ee3070b11b3664da77415732"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.8.25",
+      "kind": "file",
+      "url": "https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.8.25%2Bcommit.b61c2a91",
+      "sha256": "c42aada7a52057ddbed93ec011235e256c564c440b68dbaac5ae482babbb3d6d",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609), build solc-linux-amd64-v0.8.25+commit.b61c2a91. Q-018 proposal (CLAUDE-BRIEF 2026-12-05): not active until TSK approves",
+      "install": {
+        "to": "solc/0.8.25/solc",
+        "sha256": "c42aada7a52057ddbed93ec011235e256c564c440b68dbaac5ae482babbb3d6d"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.8.26",
+      "kind": "file",
+      "url": "https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.8.26%2Bcommit.8a97fa7a",
+      "sha256": "d5f23436f443edb85d8e76906d12f0a86ce0490e7663a9e608efeb7a93f149ef",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609), build solc-linux-amd64-v0.8.26+commit.8a97fa7a. Q-018 proposal (CLAUDE-BRIEF 2026-12-05): not active until TSK approves",
+      "install": {
+        "to": "solc/0.8.26/solc",
+        "sha256": "d5f23436f443edb85d8e76906d12f0a86ce0490e7663a9e608efeb7a93f149ef"
+      }
+    },
+    {
+      "name": "python",
+      "version": "3.12.13",
+      "kind": "tar.gz",
+      "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20260718/cpython-3.12.13%2B20260718-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+      "sha256": "5854aa6ec71cad00334d5065633c210b2e7feb40956767a59a91791cadcf0b79",
+      "checksum_source": "published: the release's SHA256SUMS (github.com/astral-sh/python-build-standalone/releases/download/20260718/SHA256SUMS, fetched 2026-11-28, file sha256 d3634980354a9a30cb30e13a3957780995b423f04b1d29dff537667f36bcd64e)",
+      "install": {
+        "to": "python",
+        "tree_sha256": "a8e0ba160566e7feeca58129796a9c8b5b98ef869bec1185afae62353746e51a"
+      }
+    },
+    {
+      "name": "forge-std",
+      "version": "1.9.7",
+      "kind": "git",
+      "url": "https://github.com/foundry-rs/forge-std",
+      "ref": "v1.9.7",
+      "commit": "77041d2ce690e692d6e03cc812b57d1ddaa4d505",
+      "git_tree_src": "c72f8808a5d9acc872d1161ae74ca4e0408a84da",
+      "sha256": null,
+      "checksum_source": "published: git tag v1.9.7 of github.com/foundry-rs/forge-std resolves to commit 77041d2ce690e692d6e03cc812b57d1ddaa4d505 (git ls-remote, 2026-11-28); the content is addressed by git object ids (SHA-1): src/ tree c72f8808a5d9acc872d1161ae74ca4e0408a84da; the installed tree is then pinned by sha256 (tree_sha256). Stage 4 (owner-approved).",
+      "install": {
+        "to": "lib/forge-std",
+        "copy": [
+          "src",
+          "LICENSE-MIT",
+          "LICENSE-APACHE"
+        ],
+        "tree_sha256": "821f22857b6df4d4f8348d29d13d9284ffe2b31a53c6a166471bb3bd164c7bfa"
+      }
+    }
+  ],
+  "python_packages": {
+    "requirements": "deploy/tools/slither-requirements.lock",
+    "requirements_sha256": "b606cf00007dbfbca0fd3c50c03b12b9c4e2bb652797ba4a9c287e87589d7079",
+    "checksum_source": "published: PyPI's sha256 digests, recorded by `uv pip compile --generate-hashes --python-version 3.12 --python-platform x86_64-manylinux_2_28 --only-binary :all:`; installed with --require-hashes --no-deps --only-binary :all:",
+    "root": "slither-analyzer==0.11.3",
+    "install": {
+      "to": "venv",
+      "tree_sha256": "f2827217d185d3cf7fc36b52988e39a5f80b5eade848224bdfc944ce6482f437"
+    }
+  },
+  "solc_selection": "per file, by the file's version pragma: the HIGHEST pinned solc that satisfies it; no pragma, or no pinned solc satisfies it -> the file is not compiled and is recorded as an abstention (never a guess)"
+}

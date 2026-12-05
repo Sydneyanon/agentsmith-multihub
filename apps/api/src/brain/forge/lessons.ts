@@ -12,6 +12,7 @@ export type LessonCause =
   | "cost"              // too slow or too expensive for what it returns
   | "overlap"           // an existing engine already raises it
   | "mapping"           // an engine fired at the bug, but its finding's class does not count for the label (route: N-30)
+  | "location"          // a finding of a counting class was in the file, not in the labelled function (route: function attribution)
   | "by-design"         // the behaviour is intended, not a bug
   | "tooling"           // the measurement instrument itself was wrong
   | "process";          // how the work was done, not what the Brain knows
@@ -85,4 +86,9 @@ export const LESSONS: readonly Lesson[] = [
     evidence: ["eval/dev/brain-loop3-unseen-1/WITHDRAWN.md", "eval/dev/brain-loop3-unseen-1/RULES.md"],
     action: "Select real code only by checks S1 to S7 run as code (selection.ts) before anything runs on it: not seen (exposure.json and a repository-wide name search, sealed folders excluded), not a copy or fork, production code, dependencies resolvable, a pinned compiler, an allowed licence, engines can analyse it. A development loop on real code must reference a committed selection record whose checks all pass (forge.test.ts).",
     check: "Picks that turn out to be seen = 0; development loops on real code without an all-pass selection record (other than the grandfathered LOOP-1 and LOOP-3/1) = 0." },
+  { id: "L13", loop: "Q-018", cause: "tooling",
+    observed: "Slither 0.11.3 fails internally on 3 SmartBugs vulnerable files that the pinned solc 0.4.26 compiles: reentrancy_bonus and reentrancy_cross_function (AssertionError `isinstance(right, TupleVariable)` in SlithIR expression_to_slithir) and unchecked_low_level_calls/0x89c1b380… (NotConstant in constants_folding). No pinned compiler changes this: they stay unanalysed with 6 or 23 pinned solc versions.",
+    evidence: ["eval/brief/Q-018/before.json", "eval/brief/Q-018/after.json", "eval/brief/Q-018/README.md"],
+    action: "Report it as a tool-defect miss, never as 'not vulnerable': the three files are Slither abstentions. Check a newer Slither release on them before any version change; the tools lock changes only with the owner's approval.",
+    check: "SmartBugs files Slither leaves unanalysed by reason slither_crashed in the next coverage run (3 now)." },
 ];

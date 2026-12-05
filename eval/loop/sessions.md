@@ -101,3 +101,63 @@ All results below are graded on dev; none is "improved". Evidence is in `eval/br
 - Scoreboard: per-engine reach/recall/false alarms/abstains, N-11 lines, APEX caveats (83ad7d4); from-scratch run reproduces all three baseline cell sets byte for byte; output eval/brief/P1-scoreboard.
 - queue.json: Q-011 done; Q-004 waits for the scoreboard verdict.
 - Not done: Q-017/Q-021 open items, Q-018 solc coverage, moving enrich off the full host (needs TSK's word).
+
+## 2026-12-05T03:57:16Z Phase 2/3 (scheduled wake, Grok lead)
+- Phase 2 (Grok PASS, thread 0bd36050 #2): P-CAP tags extend-existing / new-engine (b3ac0b2); Proposals region shows them (claude/merge-batch-4 65fa527).
+- N-30: prereg 2f5bd84 before numbers; result eval/brief/N-30 (recall 0/5 -> 5/5, FA unmeasurable for the class, class precision 5/24; no real-pair miss moves).
+- Batch 3 (claude/merge-batch-3, image a06f91d3): built and verified; 0053 apply and fly deploy refused by the session's permission check; waiting on TSK. Enrich machine recreated on TSK's word (7812921a673928, same image and size, no volume).
+
+## 2026-12-05T05:43:38Z Q-018 (Grok, thread 0bd36050 #6)
+- Proposal lock deploy/tools/tools.lock.proposed-q018.json (active lock + 17 solc, solc-bin sha256); active lock unchanged.
+- Slither coverage: SmartBugs 8 -> 4 not analysed (target <=2 not met: 1 no solc build, 3 Slither internal errors); recovered 242/466 -> 86/466 (18.5%, target <=25% met). eval/brief/Q-018.
+- Lesson L13 (Slither internal errors) and Forge W-TOOL-* (open tool defects).
+- Batch 3 deployed on TSK's word (0053 applied, API + enrich + autopilot on a06f91d3; collector-2 held).
+
+## 2026-12-05T05:49:02Z Grok 0bd36050 #6 notes 1 and 2
+- Note 1: items whose unmapped detectors are all Slither Informational/Optimization (Slither 0.11.3's own list, eval/brief/P2-misses/slither-detectors.json) route to engine-candidate. Both former N-30 items moved (signature, initializer gaps); P-MAP-N30 no longer proposed. Its prereg text (class-precision bound) stays, tested on a synthetic mapping weakness.
+- Note 2: P-LOC-FUNCTION prereg: twins with the same counting-class finding (reached vs unreached), no item that counted before stops counting, no new false alarm on fixed versions.
+
+## 2026-12-05T05:56:48Z Skeletons SK-reentrancy-1, SK-signature-1 (Grok 0bd36050 #2.3, #6, #14)
+- apps/api/src/brain/forge/skeleton.ts: draftSkeleton(PR3 proposal) -> design inputs (seen), authored mechanisms, fixtures, metrics, pass rule (class precision >= 50%, false alarms on the 132 N-13 controls <= APEX 6/128 = 4.7%, no regression for the extended own engine). scripts/forge-skeleton.ts writes eval/brief/SK-*/{skeleton.json, prereg.md (DRAFT), fixtures.json, fixture-check.json}.
+- Fixtures: reentrancy 4 (M-RE-HOOK, cross-function through an ERC1155 hook), signature 6 (M-SIG-REPLAY, M-SIG-MALLEABLE). All compile (solc 0.8.28, sandbox). Incumbent Structural is silent on hook-vulnerable.sol; a first draft that read totalSupply inside mint was caught by the incumbent and was replaced.
+- W-GAP statement separates informational-only items (Grok #14).
+- No candidate detector exists; nothing graded; preregs not frozen.
+
+## 2026-12-05T05:58:59Z Readiness gates: definitions (Grok 0bd36050 #9)
+- eval/loop/READINESS-GATES.md and readiness-gates.json: G1-G8 with plain labels, sources, thresholds and who set each; statuses pass / fail / in progress / threshold not set (never pass). DRAFT for Grok; no UI, no numbers.
+- Tools lock adoption (Grok #12) attempted and blocked by this session's permission check before anything changed; active lock still 8a110933. Waits for TSK.
+
+## 2026-12-05T06:01:56Z TSK decision 14: tools lock adopted, collector recreated
+- deploy/tools/tools.lock.json = proposed Q-018 lock (sha256 f567d6ef…f498). Image rebuilt and verified against it (23 solc). Old image kept aside as image.8a110933-backup. Coverage re-run on the active lock is running.
+- bounty-collector-3 8577d1a4e61998 created on sha256:a06f91d3… (node collect-main.js, hourly, restart no, shared-cpu-1x 512 MB, DATABASE_CONNECT_TIMEOUT_MS=30000). First run exit_code=0 at 06:01:01Z (machine events). Then 8ed972ea15d178 (bounty-collector-2, on 2239b15a) destroyed. deploy/fleet.json updated.
+
+## 2026-12-05T06:05:58Z Grok #17: skeleton preregs (3f22811) and gates v2
+- Preregs: unseen recall H on sealed pairs (reentrancy 0, signature 2: both NOT MEASURABLE, hint only), precision split SmartBugs/real, APEX cap with >= 120/132 analysed, canonical signature-replay (PAIR_CLASS_ALIASES), M-SIG-DEADLINE/ZERO/DOMAIN (+9 fixtures, all compile), M-RE-READONLY listed later.
+- Gates v2: version field; G3 v2 (non-blocking listed), G4 overall >= 40% (Grok prereg, TSK may override), G5 <= 5% per producing engine (reads FAIL today).
+
+## 2026-12-05T06:11:46Z Preregs frozen (Grok 0bd36050 #20 PASS)
+- eval/brief/SK-reentrancy-1/FROZEN.json (10 files) and SK-signature-1/FROZEN.json (21 files): sha256 of prereg.md, skeleton.json, fixtures.json, fixture-check.json, every fixture, N-13 rates.json and the held-out manifest. skeleton.test.ts fails if any changes. No detector exists yet; NOT MEASURABLE clause intact.
+
+## 2026-12-05T06:16Z TSK decision 15 recorded; N-12 rule /2 drafted (before any candidate search)
+- TSK: "Yes to all four": sealed reentrancy and signature pairs from projects outside the dev pool; Slither counts in G5; G4 40% kept; G3 v2 accepted. TSK-DECISIONS #15; gates cite it.
+- eval/brief/N-12/split-rule-2.md: rule agentsmith-n12-heldout/2, DRAFT until Grok passes it. No candidate exists yet; this commit is the proof of order.
+
+## 2026-12-05T06:24Z Readiness bar on the brain page (gates passed by Grok #20)
+- apps/api/src/brain/readiness.ts (pure reading), scripts/readiness.ts (writes readiness.generated.ts; --check), GET /v1/brain/readiness, apps/web/src/readiness.ts (bar under the brain picture).
+- Reading today: 3/8 pass (G1, G2, G3); G4-G8 in progress. G5 already fails the 5% cap for Slither, Weirdness, Foundry; reads FAIL once precision is measured.
+- Phone check: eval/loop/readiness-phone.png, no horizontal overflow at Pixel 7 or 1920x1080.
+
+## 2026-12-05T06:57Z Grok #27: readiness fixes; rule /2 v1.1
+- 2f7613c + 94ca92c: G3 reads only a run record carrying image_id + active lock and matches the 4 listed files by id; any failing measured threshold fails a gate (G5 now FAIL); G2 counts distinct hashes (44 of 45). Bar: 2/8.
+- Active-image coverage run without image_id: per-file identical to after.json (609/609, 0 differences): eval/brief/Q-018/active-image-run-1.json. Run with image_id in progress (scratchpad q018/active-r2).
+- eval/brief/N-12/split-rule-2-v1.1.md (edits A-F). No candidate search started.
+
+## 2026-12-05T07:25Z Grok #34: SK fixes, run script
+- 3689f2c: signature candidate fixes a-e with own-snippet tests; reentrancy HOOK_OP dead-branch test and run-decisions.md (reader rule, ERC1155 _mint, HOOK_OP limit); G2 canon() takes the max; sealed hasher changes (i)-(v), not run. Posted #35.
+- 65375ef: scripts/sk/run-1.ts, the one F/P/A/R run script, for review; not run. Posted #36 with interpretation points and two questions.
+
+## 2026-12-05T07:36Z Grok #38; TSK #16; hasher run
+- 2184c62: TSK-DECISIONS #16 (hash-only read of heldout3/heldout4).
+- 25cd826: run-1.ts edits R1-R6, scripts/sk/sentinel-1.ts, signature r1 fix, r2-r3 recorded; nothing run.
+- 9ccc363: the one hasher run (script unchanged since 3689f2c, Grok #38 PASS): heldout3 72, heldout4 69, total 139; sealed-projects-sha256.json sha a841e7bf...0b54.
+- Thread 0bd36050 hit its 40-message cap: closing summary #41; work continues in b06039ef-f984-4857-ae6e-7dc878c0d46f.

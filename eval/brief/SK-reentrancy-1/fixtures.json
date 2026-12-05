@@ -1,0 +1,45 @@
+{
+  "skeleton": "SK-reentrancy-1",
+  "fixtures": [
+    {
+      "file": "hook-vulnerable.sol",
+      "mechanism": "M-RE-HOOK",
+      "role": "vulnerable",
+      "contract": "SharesVulnerable",
+      "function": "mint",
+      "expect": "fires",
+      "why": "_mint calls onERC1155Received on `to` before totalSupply is updated; redeem reads totalSupply",
+      "sha256": "14d54d66027400a7401dc9c360d097505e22391e2fd57467cde8d3a91fdb2972"
+    },
+    {
+      "file": "hook-fixed.sol",
+      "mechanism": "M-RE-HOOK",
+      "role": "fixed",
+      "contract": "SharesFixed",
+      "function": "mint",
+      "expect": "silent",
+      "why": "totalSupply is updated before _mint",
+      "sha256": "a18a2603e0b1a98bf239f0157a96c0ccfe70a4612053f519e0b77ecab7602e5f"
+    },
+    {
+      "file": "hook-lookalike-nohook.sol",
+      "mechanism": "M-RE-HOOK",
+      "role": "look-alike",
+      "contract": "SharesNoHook",
+      "function": "mint",
+      "expect": "silent",
+      "why": "same order, but this _mint calls no receiver",
+      "sha256": "2ed4ca89998d49701c2d5632959aa97c9bc375bb413e06c393b82ecad684ac6c"
+    },
+    {
+      "file": "hook-lookalike-locked.sol",
+      "mechanism": "M-RE-HOOK",
+      "role": "look-alike",
+      "contract": "SharesLocked",
+      "function": "mint",
+      "expect": "silent",
+      "why": "same order, but mint and redeem hold one lock",
+      "sha256": "b0dd4ae410978566afa6a4cfeb059a96e536247db8561d46ef3ac46741877f1d"
+    }
+  ]
+}

@@ -45,6 +45,13 @@ export function dfhlClass(titleAfterName: string): LibraryClass {
 }
 
 /**
+ * Real-pair labels (Q-017 dev pairs and the N-12 held-out manifest) that differ from the canonical library class. The library class is
+ * canonical; a pair label is read through this table. Additive: no existing entry is re-labelled (Grok, thread 0bd36050 #17.6).
+ */
+export const PAIR_CLASS_ALIASES: Readonly<Record<string, LibraryClass>> = { signature: "signature-replay" };
+export const canonicalClass = (label: string): string => PAIR_CLASS_ALIASES[label] ?? label;
+
+/**
  * Which engine classes count as DETECTING a library class (contract-level unit, as the Layer 1 scorer: eval/layer1/score.ts). A class with
  * no engine class is one no engine claims; its vulnerable versions are always `missed`.
  */

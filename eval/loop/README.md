@@ -24,6 +24,12 @@ The validator (`apps/api/src/brain/loop/validate.ts`) refuses any of the followi
 - a verdict without a preregistration;
 - a repeat of a failed experiment that names no new evidence (`retry_of` and `new_evidence`).
 
+## Preregistration rules
+
+- **A class-map change states a class-precision bound.** This is the share of the mapped class among all library vulnerable files the
+  detector marks. The default is at least 50%, and it is part of the pass rule. Recall alone does not pass a class map. Source: Grok,
+  thread 0bd36050 #4. N-30 passed recall at 5/24 precision and was rejected (`eval/brief/N-30/decision.md`).
+
 ## Resuming an interrupted run
 
 The Slither runners (`run-solidifi-slither.ts`, `later-investigation.ts`) write their outcomes after every file. Running them again with the same output file skips what is already done.

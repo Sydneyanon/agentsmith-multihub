@@ -1,3 +1,6 @@
+import { readinessView } from "./readiness.js";
+import { renderReadinessTv } from "./readiness-tv.js";
+import { HUB_CSP } from "../hub-static.js";
 import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import { brainHypotheses } from "./hypothesize.js";
@@ -441,6 +444,13 @@ export function registerBrainRoutes(app: FastifyInstance, pool: Pool | undefined
   // the self-improvement loop, derived from the committed loop ledger (read-only; nothing promotes)
   app.get("/v1/loop", async (_request, reply) => { reply.header("cache-control", "no-store"); return loopView(LEDGER); });
   app.get("/v1/brain/library", async (_request, reply) => { reply.header("cache-control", "no-store"); return libraryView(); });
+  // readiness to go live: eight gates read from committed files (eval/loop/READINESS-GATES.md); never set by hand
+  app.get("/v1/brain/readiness", async (_request, reply) => { reply.header("cache-control", "no-store"); return readinessView(); });
+  // the same reading as a plain, no-JavaScript page for an old TV browser (Grok #27); behind the bearer token like /v1
+  app.get("/hub/readiness", async (_request, reply) => {
+    reply.header("content-security-policy", HUB_CSP).header("x-content-type-options", "nosniff").header("referrer-policy", "no-referrer").header("cache-control", "no-store");
+    return reply.type("text/html; charset=utf-8").send(renderReadinessTv(readinessView()));
+  });
   app.get("/v1/brain", async (_request, reply) => {
     reply.header("cache-control", "no-store");
     if (!pool) return reply.code(503).send({ error: "database_not_configured" });
