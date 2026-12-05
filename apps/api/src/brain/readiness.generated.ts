@@ -6,10 +6,10 @@ export const READINESS_RECORD: Readiness = {
  "schema": "agentsmith-readiness/1",
  "defs": {
   "path": "eval/loop/readiness-gates.json",
-  "commit": "fd0a91c",
-  "sha256": "52e211fe82fcbbd2393c9304a47da2d3b3960cb649ca4719d0de01ae326e1a67"
+  "commit": "2f7613c",
+  "sha256": "1dc5b144282e86f96142eb8065e10166c28c1a581903fd1b18a11657d3fec2c9"
  },
- "passed": 3,
+ "passed": 2,
  "total": 8,
  "gates": [
   {
@@ -87,44 +87,39 @@ export const READINESS_RECORD: Readiness = {
      "rule": "no manifest file hash present in the repository tree (hash comparison only)",
      "set_by": "TSK-DECISIONS #2",
      "holds": true,
-     "reading": "0 of 45 sealed file hashes found in the repository tree"
+     "reading": "0 of 44 distinct sealed file hashes (45 hash fields) found in the repository tree"
     }
    ],
-   "note": "Grok holds the set (custody). Only hashes and counts are read here."
+   "note": "Grok holds the set (custody). Only hashes and counts are read here. 1 file is used in more than one role, so there are 44 distinct files behind 45 hash fields."
   },
   {
    "id": "G3",
    "label": "Tools can read the code",
    "version": 2,
-   "status": "pass",
-   "live": "SmartBugs 4/143 (4 listed) · recovered 18.5%",
+   "status": "in progress",
+   "live": "no coverage run on the verified active image yet",
    "source": [
     {
      "path": "deploy/tools/tools.lock.json",
      "commit": "c100185",
      "sha256": "f567d6ef9c68e842126019afd3f372747599eea2f89005799406b2c5cee3f498"
-    },
-    {
-     "path": "eval/brief/Q-018/after.json",
-     "commit": "42fc647",
-     "sha256": "1d96a6a89813d0e4c231c92283c25bc7839aa714553975042115673ee44e5689"
     }
    ],
    "thresholds": [
     {
      "rule": "smartbugs not_analysed <= 0, not counting the listed non-blocking files",
      "set_by": "Grok 0bd36050 #17 (G3 v2); accepted by TSK-DECISIONS #15",
-     "holds": true,
-     "reading": "SmartBugs: 4 of 143 not analysed; 4 are the listed non-blocking files, 0 other"
+     "holds": null,
+     "reading": "not measured"
     },
     {
      "rule": "recovered failure_rate <= 0.25",
      "set_by": "CLAUDE-BRIEF Q-018",
-     "holds": true,
-     "reading": "recovered: 86 of 466 not analysed (18.5%)"
+     "holds": null,
+     "reading": "not measured"
     }
    ],
-   "note": "Non-blocking, always listed: parity_wallet_bug_1 (pragma 0.4.9); reentrancy_bonus; reentrancy_cross_function; 0x89c1b380… (constants_folding NotConstant). Matched by reason count; the summary has no per-file list."
+   "note": "G3 reads in progress until a coverage run on the rebuilt, verified active image lands (its record carries image_id and the lock sha256)."
   },
   {
    "id": "G4",
@@ -158,7 +153,7 @@ export const READINESS_RECORD: Readiness = {
    "id": "G5",
    "label": "Few wrong alarms",
    "version": 2,
-   "status": "in progress",
+   "status": "fail",
    "live": "false alarms over 5%: slither, weirdness, foundry",
    "source": [
     {
