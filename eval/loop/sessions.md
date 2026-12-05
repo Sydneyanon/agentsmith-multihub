@@ -130,3 +130,7 @@ All results below are graded on dev; none is "improved". Evidence is in `eval/br
 ## 2026-12-05T06:01:56Z TSK decision 14: tools lock adopted, collector recreated
 - deploy/tools/tools.lock.json = proposed Q-018 lock (sha256 f567d6ef…f498). Image rebuilt and verified against it (23 solc). Old image kept aside as image.8a110933-backup. Coverage re-run on the active lock is running.
 - bounty-collector-3 8577d1a4e61998 created on sha256:a06f91d3… (node collect-main.js, hourly, restart no, shared-cpu-1x 512 MB, DATABASE_CONNECT_TIMEOUT_MS=30000). First run exit_code=0 at 06:01:01Z (machine events). Then 8ed972ea15d178 (bounty-collector-2, on 2239b15a) destroyed. deploy/fleet.json updated.
+
+## 2026-12-05T06:05:58Z Grok #17: skeleton preregs (3f22811) and gates v2
+- Preregs: unseen recall H on sealed pairs (reentrancy 0, signature 2: both NOT MEASURABLE, hint only), precision split SmartBugs/real, APEX cap with >= 120/132 analysed, canonical signature-replay (PAIR_CLASS_ALIASES), M-SIG-DEADLINE/ZERO/DOMAIN (+9 fixtures, all compile), M-RE-READONLY listed later.
+- Gates v2: version field; G3 v2 (non-blocking listed), G4 overall >= 40% (Grok prereg, TSK may override), G5 <= 5% per producing engine (reads FAIL today).
