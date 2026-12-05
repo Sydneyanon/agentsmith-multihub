@@ -37,6 +37,7 @@ export function readInputs(): ReadinessInputs {
     scoreboard: json("eval/brief/P1-scoreboard/scoreboard.json"),
     devPairs: json("eval/brief/Q-017/dev-pairs.json"),
     heldoutManifest: json("eval/brief/Q-017/heldout-manifest.json"),
+    heldoutManifest2: json("eval/brief/N-12/heldout-2-manifest.json"),
     trackedSha256: new Set(tracked.map((p) => sha(readFileSync(join(ROOT, p))))),
     toolsLock: ref("deploy/tools/tools.lock.json"),
     coverage: q018,

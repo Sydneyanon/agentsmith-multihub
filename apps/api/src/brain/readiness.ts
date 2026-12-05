@@ -30,6 +30,8 @@ export interface ReadinessInputs {
   scoreboard?: Src<J> | undefined;
   devPairs?: Src<J> | undefined;
   heldoutManifest?: Src<J> | undefined;
+  /** rule /2's sealed slice (eval/brief/N-12/heldout-2-manifest.json), once it exists */
+  heldoutManifest2?: Src<J> | undefined;
   /** sha256 of every file tracked in the repository tree (G2: no sealed pair file is in the repository). */
   trackedSha256?: ReadonlySet<string>;
   /** sha256 of deploy/tools/tools.lock.json, and the Q-018 coverage files newest first. */
@@ -72,20 +74,39 @@ function g1(d: GateDef, i: ReadinessInputs): GateReading {
   ], `${c.pairs} pairs · ${c.projects} projects · ${classes.length} classes ≥3 · ${Number.isFinite(controls) ? controls : 0} controls`);
 }
 
-function g2(d: GateDef, i: ReadinessInputs): GateReading {
-  const m = i.heldoutManifest;
-  if (!m) return gate(d, [], [], "no manifest");
+/** a slice's own checks: self-hash, and its sealed hashes (distinct) against the repository tree. Hash comparison only. */
+function slice(m: Src<J>, tree: ReadonlySet<string> | undefined) {
   const { manifest_sha256: claimed, ...body } = m.value;
-  const n = Number(m.value.counts?.pairs ?? 0);
-  // Hash comparison only: the sealed pair files are never opened; the manifest's own hash fields are compared to the tree's hashes.
   const sealed: string[] = (m.value.pairs as J[] ?? []).flatMap((p) => Object.entries(p).filter(([k, v]) => k.endsWith("sha256") && typeof v === "string").map(([, v]) => String(v)));
   const distinct = [...new Set(sealed)];
-  const inTree = i.trackedSha256 ? distinct.filter((h) => i.trackedSha256!.has(h)).length : null;
-  return gate(d, [m.ref], [
-    { holds: n >= 15, reading: `${n} verified held-out pairs from ${m.value.counts?.projects ?? "?"} projects` },
-    { holds: sha(JSON.stringify(body)) === claimed, reading: sha(JSON.stringify(body)) === claimed ? "the manifest's own sha256 matches" : "the manifest's own sha256 does not match" },
-    { holds: inTree === null ? null : inTree === 0, reading: inTree === null ? "the repository tree was not hashed" : `${inTree} of ${distinct.length} distinct sealed file hashes (${sealed.length} hash fields) found in the repository tree` },
-  ], `${n} sealed pairs`, `Grok holds the set (custody). Only hashes and counts are read here.${distinct.length < sealed.length ? ` ${sealed.length - distinct.length} file is used in more than one role, so there are ${distinct.length} distinct files behind ${sealed.length} hash fields.` : ""}`);
+  const inTree = tree ? distinct.filter((h) => tree.has(h)).length : null;
+  const selfOk = sha(JSON.stringify(body)) === claimed;
+  return { sealed, distinct, inTree, selfOk, n: Number(m.value.counts?.pairs ?? 0), projects: m.value.counts?.projects as number | undefined };
+}
+
+function g2(d: GateDef, i: ReadinessInputs): GateReading {
+  const m1 = i.heldoutManifest, m2 = i.heldoutManifest2;
+  const s1 = m1 ? slice(m1, i.trackedSha256) : null, s2 = m2 ? slice(m2, i.trackedSha256) : null;
+  const tree = (s: ReturnType<typeof slice>) => ({ holds: s.inTree === null ? null : s.inTree === 0, reading: s.inTree === null ? "the repository tree was not hashed" : `${s.inTree} of ${s.distinct.length} distinct sealed file hashes (${s.sealed.length} hash fields) found in the repository tree` });
+  const none = { holds: null, reading: "slice /2 does not exist yet" };
+  const CLASSES = ["reentrancy", "signature-replay"];
+  const byClass = (m2?.value.counts?.by_class ?? {}) as Record<string, number>;
+  const projByClass = (m2?.value.counts?.projects_by_class ?? {}) as Record<string, number>;
+  const perClass = CLASSES.map((c) => ({ c, n: byClass[c] ?? 0, p: projByClass[c] ?? 0 }));
+  const shared = s1 && s2 ? s1.distinct.filter((h) => s2.distinct.includes(h)).length : null;
+  const readings = [
+    s1 ? { holds: s1.n >= 15, reading: `${s1.n} verified held-out pairs from ${s1.projects ?? "?"} projects` } : { holds: null, reading: "slice /1 manifest missing" },
+    s1 ? { holds: s1.selfOk, reading: s1.selfOk ? "the manifest's own sha256 matches" : "the manifest's own sha256 does not match" } : { holds: null, reading: "slice /1 manifest missing" },
+    s1 ? tree(s1) : { holds: null, reading: "slice /1 manifest missing" },
+    s2 ? { holds: s2.selfOk, reading: s2.selfOk ? "the manifest's own sha256 matches" : "the manifest's own sha256 does not match" } : none,
+    s2 ? tree(s2) : none,
+    s2 ? { holds: perClass.every((x) => x.n >= 5 && x.p >= 3), reading: perClass.map((x) => `${x.c} ${x.n} pairs from ${x.p} projects${x.n < 3 ? " (insufficient)" : ""}`).join("; ") } : none,
+    shared === null ? { holds: null, reading: "needs both slices" } : { holds: shared === 0, reading: `${shared} pair file hashes appear in both slices` },
+  ];
+  const v1 = s1 ? (s1.n >= 15 && s1.selfOk && s1.inTree === 0 ? "pass" : "fail") : "in progress";
+  return gate(d, [m1?.ref, m2?.ref].filter((x): x is SourceRef => !!x), readings,
+    `/1: ${s1?.n ?? 0} sealed pairs · /2: ${s2 ? `${s2.n} sealed pairs` : "not yet"}`,
+    `Reported per slice; Grok holds both sets (custody). Only hashes and counts are read here. Reading under v1 (/1 only): ${v1}.${s1 && s1.distinct.length < s1.sealed.length ? ` In /1, ${s1.sealed.length - s1.distinct.length} file is used in more than one role (${s1.distinct.length} distinct files behind ${s1.sealed.length} hash fields).` : ""}`);
 }
 
 function g3(d: GateDef, i: ReadinessInputs): GateReading {
@@ -118,7 +139,7 @@ function g5(d: GateDef, i: ReadinessInputs): GateReading {
     { holds: null, reading: "precision not measured yet for any producing engine" },
     { holds: over.length === 0, reading: engines.map(([k, e]) => `${k} ${e.flagged}/${e.analysed} = ${pct(e.rate)} (${e.kind})`).join("; ") },
     { holds: engines.some(([k]) => k === "slither"), reading: engines.some(([k]) => k === "slither") ? "Slither is read as a producing engine" : "Slither has no rate" },
-  ], `false alarms over 5%: ${over.map(([k]) => k).join(", ") || "none"}`, over.length ? "Reads fail once precision is measured: the false-alarm cap already fails." : undefined);
+  ], `false alarms over 5%: ${over.map(([k]) => k).join(", ") || "none"}`, over.length ? `Fails now: the 5% false-alarm cap does not hold for ${over.map(([k]) => k).join(", ")}. Precision is not measured yet.` : undefined);
 }
 
 function g7(d: GateDef, i: ReadinessInputs): GateReading {

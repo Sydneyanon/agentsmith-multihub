@@ -54,9 +54,16 @@ describe("readiness status rule", () => {
     const { createHash } = require("node:crypto") as typeof import("node:crypto");
     const m = { ...body, manifest_sha256: createHash("sha256").update(JSON.stringify(body)).digest("hex") };
     const g2 = (tree: string[]) => computeReadiness(base({ heldoutManifest: { ref: ref("m.json"), value: m }, trackedSha256: new Set(tree) })).gates.find((g) => g.id === "G2")!;
-    expect(g2([]).status).toBe("pass");
+    // G2 v2: with slice /1 sound and no slice /2 yet, the gate is in progress; the v1 reading is kept in the note
+    expect(g2([]).status).toBe("in progress"); expect(g2([]).note).toContain("Reading under v1 (/1 only): pass");
     expect(g2(["a".repeat(64)]).status).toBe("fail");
     expect(computeReadiness(base({ heldoutManifest: { ref: ref("m.json"), value: { ...m, manifest_sha256: "0" } }, trackedSha256: new Set() })).gates.find((g) => g.id === "G2")!.status).toBe("fail");
+    // slice /2: passes only with >= 5 pairs per class from >= 3 projects and no hash shared with /1
+    const mk2 = (byClass: Record<string, number>, proj: Record<string, number>, h: string) => { const b2 = { schema: "s2", pairs: [{ id: "q", fixed_sha256: h }], counts: { pairs: 10, projects: 6, by_class: byClass, projects_by_class: proj } }; return { ...b2, manifest_sha256: createHash("sha256").update(JSON.stringify(b2)).digest("hex") }; };
+    const both = (m2: ReturnType<typeof mk2>) => computeReadiness(base({ heldoutManifest: { ref: ref("m.json"), value: m }, heldoutManifest2: { ref: ref("m2.json"), value: m2 }, trackedSha256: new Set() })).gates.find((g) => g.id === "G2")!.status;
+    expect(both(mk2({ reentrancy: 5, "signature-replay": 5 }, { reentrancy: 3, "signature-replay": 3 }, "b".repeat(64)))).toBe("pass");
+    expect(both(mk2({ reentrancy: 5, "signature-replay": 2 }, { reentrancy: 3, "signature-replay": 2 }, "b".repeat(64)))).toBe("fail");
+    expect(both(mk2({ reentrancy: 5, "signature-replay": 5 }, { reentrancy: 3, "signature-replay": 3 }, "a".repeat(64)))).toBe("fail");
   });
 });
 

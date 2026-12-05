@@ -36,23 +36,59 @@
   {
    "id": "G2",
    "label": "Sealed test set",
-   "source": "eval/brief/Q-017/heldout-manifest.json",
+   "source": "eval/brief/Q-017/heldout-manifest.json (slice /1) and eval/brief/N-12/heldout-2-manifest.json (slice /2; hashes and counts only)",
    "thresholds": [
     {
-     "rule": "verified held-out pairs >= 15",
+     "rule": "slice /1: verified held-out pairs >= 15",
      "set_by": "eval/brief/N-12/split-rule.md (/1)"
     },
     {
-     "rule": "manifest self-sha256 matches",
+     "rule": "slice /1: manifest self-sha256 matches",
      "set_by": "eval/brief/N-12/split-rule.md (/1)"
     },
     {
-     "rule": "no manifest file hash present in the repository tree (hash comparison only)",
+     "rule": "slice /1: no sealed file hash in the repository tree",
      "set_by": "TSK-DECISIONS #2"
+    },
+    {
+     "rule": "slice /2: manifest exists and its self-sha256 matches",
+     "set_by": "eval/brief/N-12/split-rule-2-v1.1.md; Grok 0bd36050 #27"
+    },
+    {
+     "rule": "slice /2: no sealed file hash in the repository tree",
+     "set_by": "eval/brief/N-12/split-rule-2-v1.1.md; Grok 0bd36050 #27"
+    },
+    {
+     "rule": "slice /2: >= 5 pairs per class (reentrancy, signature-replay) from >= 3 projects; a class under 3 is marked insufficient",
+     "set_by": "eval/brief/N-12/split-rule-2-v1.1.md; Grok 0bd36050 #27"
+    },
+    {
+     "rule": "cross-slice: no pair file hash appears in both slices",
+     "set_by": "Grok 0bd36050 #27"
     }
    ],
-   "version": 1,
-   "note": "the manifest holds 15 pairs, exactly at the >= 15 bar (Grok #17)"
+   "version": 2,
+   "note": "v2 adopted now (Grok #30): reads in progress until slice /2 exists. The v1 reading is kept beside it.",
+   "previous": [
+    {
+     "version": 1,
+     "source": "eval/brief/Q-017/heldout-manifest.json",
+     "thresholds": [
+      {
+       "rule": "verified held-out pairs >= 15",
+       "set_by": "eval/brief/N-12/split-rule.md (/1)"
+      },
+      {
+       "rule": "manifest self-sha256 matches",
+       "set_by": "eval/brief/N-12/split-rule.md (/1)"
+      },
+      {
+       "rule": "no manifest file hash present in the repository tree (hash comparison only)",
+       "set_by": "TSK-DECISIONS #2"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "G3",
