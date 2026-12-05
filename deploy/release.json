@@ -1,67 +1,69 @@
 {
-  "schema": "agentsmith-release/1",
-  "note": "The ONE release baseline. Every production machine must run `candidate.image` once approved; scripts/release-check.ts compares production with this file and exits non-zero on any drift. Update this file in the same commit as a new release candidate; set `approved` only when the owner approves it.",
-  "candidate": {
-    "commit": "d6d7269b5ce8d7faa49646ef1bb6c9534b4e3f78",
-    "image": "registry.fly.io/agentsmith-hub@sha256:2239b15a37332c83bc5c3b584616dbd1dffba62edd50d40470f59bbd335187d3",
-    "smoke": "41/41",
-    "built_on": "2026-12-05",
-    "analyzer": "structural-solidity/2 (specialists 1 + storage-reference writes, execution validators 1)",
-    "migrations": [
-      "0001",
-      "0002",
-      "0003",
-      "0004",
-      "0005",
-      "0006",
-      "0007",
-      "0011",
-      "0012",
-      "0013",
-      "0014",
-      "0015",
-      "0016",
-      "0017",
-      "0034",
-      "0036",
-      "0049",
-      "0051",
-      "0052"
-    ]
-  },
-  "approved": {
-    "commit": "d6d7269b5ce8d7faa49646ef1bb6c9534b4e3f78",
-    "image": "registry.fly.io/agentsmith-hub@sha256:2239b15a37332c83bc5c3b584616dbd1dffba62edd50d40470f59bbd335187d3",
-    "approved_on": "2026-12-05",
-    "scope": "Owner instruction 2026-12-04 (council work threads): \"Tests for the new rules, migration + rollback, deploy it\". Release line = production 3fe22e3 + the council change only (14d2636, 43799b3, d6d7269; branch claude/release-0052); no brief Phase 1 code, 0035 and 0050 not shipped. Migration 0052 applied by a one-off --rm machine (exit 0); its log line was not read (owner rule: no production logs without asking); applied state proven by opening work thread b70206e9 through the new participant route (201, kind work, max_work_messages 40). Checks: typecheck, unit 2043/0, integration 678/0 owner and restricted, smoke 41/41, pushed image matches the tested layer (10/10). Hub layout check: 67 failures, identical list on 3fe22e3 (pre-existing). API, bounty-collector-2 and autopilot (stopped, switch OFF) on this image; bounty-enrich left on 17817e64 (Fly: insufficient memory on host at update time; same job code). Schedules unchanged."
-  },
-  "previous": {
-    "api": {
-      "commit": "3fe22e3e7296e57c7c441187c1109d08fcea4dfd",
-      "image": "registry.fly.io/agentsmith-hub@sha256:17817e642abda2a75df4e0b5cbeaae69eadcac0b4b7aacc9c02e7d18d34ece39",
-      "note": "replaced 2026-12-05 by d6d7269 (council 0052 work threads)"
-    },
-    "collector": {
-      "commit": "f578e93ff9e6ca8d2fcaa98552f74c8ec0a93775",
-      "image": "registry.fly.io/agentsmith-hub@sha256:49a030c1205e9943abdd24d8838391763a151720be195df75a4553c263f44918"
-    }
-  },
-  "critical_fixes": [
-    {
-      "commit": "6f1fbc6",
-      "what": "enrichment honours eligibility; GitHub refusals recorded as deferred, never as verified"
-    },
-    {
-      "commit": "939e17c",
-      "what": "one uncitable finding no longer aborts a repository's analysis"
-    },
-    {
-      "commit": "5d6ccd1",
-      "what": "analyzer citation root cause (cross-file call-chain frames); dossiers state coverage"
-    },
-    {
-      "commit": "63a7e94",
-      "what": "GitHub token: single reader, malformed values never sent, auth failures explicit, redaction"
-    }
+ "schema": "agentsmith-release/1",
+ "note": "The ONE release baseline. Every production machine must run `candidate.image` once approved; scripts/release-check.ts compares production with this file and exits non-zero on any drift. Update this file in the same commit as a new release candidate; set `approved` only when the owner approves it.",
+ "candidate": {
+  "commit": "dafaa8c67a0977fa7bf2a188297205353e3c9876",
+  "image": "registry.fly.io/agentsmith-hub@sha256:a06f91d34f82d9f1cd145826d4d562a0f6a5c5b40528f1842c27ee115a4cc7a8",
+  "smoke": "41/41",
+  "built_on": "2026-12-05",
+  "analyzer": "structural-solidity/2 (specialists 1 + storage-reference writes, execution validators 1)",
+  "migrations": [
+   "0001",
+   "0002",
+   "0003",
+   "0004",
+   "0005",
+   "0006",
+   "0007",
+   "0011",
+   "0012",
+   "0013",
+   "0014",
+   "0015",
+   "0016",
+   "0017",
+   "0034",
+   "0036",
+   "0049",
+   "0051",
+   "0052",
+   "0053"
   ]
+ },
+ "approved": {
+  "commit": "8be2197",
+  "image": "registry.fly.io/agentsmith-hub@sha256:f9e4e13b75fe4d7c46d91d2d601e1df2c9fc1c7b680788bbbca2d3c7ddc66043",
+  "approved_on": "2026-12-05",
+  "scope": "Owner instruction 2026-12-05: \"Please merge 986927a and 7cebce2 (the readiness bar on the brain page and /hub/readiness) in the next batch and deploy, then post the deployed commit. Keep /hub/readiness behind login for now.\" Release line = claude/merge-batch-4 (dafaa8c + b3ac0b2, 65fa527: Forge PR3 tags and the Proposals region) + claude/brief-p1 at 7d7ec3f (the readiness bar 84c5bd6, GET /hub/readiness 986927a, readiness record 7cebce2, the tools-c4 test aligned with the adopted Q-018 lock) + the regenerated readiness record 8be2197; main fast-forwarded to 8be2197. No migration (the release plan is unchanged: 0053 is the last). Checks: typecheck 0, unit 2358 passed / 0 failed / 27 skipped, build 0, pushed image matches the tested layer; integration not run for this batch (no schema or database code changed). API on this image (fly release 32, check passing); without login /hub/readiness and /v1/brain/readiness answer 401. bounty-collector-3, bounty-enrich and autopilot stay on a06f91d3 (no code they run changed)."
+ },
+ "previous": {
+  "api": {
+   "commit": "dafaa8c67a0977fa7bf2a188297205353e3c9876",
+   "image": "registry.fly.io/agentsmith-hub@sha256:a06f91d34f82d9f1cd145826d4d562a0f6a5c5b40528f1842c27ee115a4cc7a8",
+   "note": "batch 3 (dashboard, bounty intake, 0053), replaced 2026-12-05 by 8be2197"
+  },
+  "collector": {
+   "commit": "d6d7269b5ce8d7faa49646ef1bb6c9534b4e3f78",
+   "image": "registry.fly.io/agentsmith-hub@sha256:2239b15a37332c83bc5c3b584616dbd1dffba62edd50d40470f59bbd335187d3",
+   "note": "bounty-collector-2 still runs this image: Fly refused the update twice (insufficient CPUs on its host); recreate waits for the owner's word"
+  }
+ },
+ "critical_fixes": [
+  {
+   "commit": "6f1fbc6",
+   "what": "enrichment honours eligibility; GitHub refusals recorded as deferred, never as verified"
+  },
+  {
+   "commit": "939e17c",
+   "what": "one uncitable finding no longer aborts a repository's analysis"
+  },
+  {
+   "commit": "5d6ccd1",
+   "what": "analyzer citation root cause (cross-file call-chain frames); dossiers state coverage"
+  },
+  {
+   "commit": "63a7e94",
+   "what": "GitHub token: single reader, malformed values never sent, auth failures explicit, redaction"
+  }
+ ]
 }
