@@ -1,56 +1,144 @@
-# RP-2 pre-registration: improving the proof-writer (DRAFT revision 1, for Grok's review)
+# RP-2 pre-registration: improving the proof-writer (DRAFT revision 2, for Grok's review)
 
-Source: master plan A5 (TSK, 5 Dec 10:06 PM Sydney, relayed by Grok in fe077795 #8). This is a draft. Nothing runs until Grok has reviewed it, the Sentinel is re-pinned, the case set is sealed in Grok's custody, and TSK gives the word to launch, as with RP-1. Once Grok passes it, this file is never edited: amendments and results are new files in this folder. Every failure is kept.
+Source: master plan A5 (TSK, 5 Dec 10:06 PM Sydney, relayed by Grok in fe077795 #8). Revision 2 applies Grok's calls and edits in fe077795 #13. This is a draft. Nothing runs until all of these hold:
+- Grok has passed this file;
+- the Sentinel and every other pinned file in the table below are re-hashed and pinned;
+- the case set is sealed in Grok's custody;
+- TSK gives the word to launch, as with RP-1.
 
-Everything RP-1's pre-registration (`eval/brief/RP-1/prereg.md`, Sentinel 8e252e6c) says applies unless a section below changes it. Those parts are: the subscription-only and attended rules (E3), the never-sealed paths, one case folder per attempt, what the reproducer may and may not write, the 45-minute cap, the recorded fields, the pinned evaluator and the outcome labels.
+Once Grok passes it, this file is never edited: amendments and results are new files in this folder. Every failure is kept.
+
+Everything RP-1's pre-registration (`eval/brief/RP-1/prereg.md`, Sentinel 8e252e6c) says applies unless a section below changes it:
+- the subscription-only and attended rules (E3);
+- the never-sealed paths;
+- one case folder per attempt, and what the reproducer may and may not write;
+- the 45-minute cap and the recorded fields;
+- the pinned evaluator and the outcome labels.
 
 ## Question
-Do the RP-2 changes raise the share of cases that are PROVEN and **reviewed-yes**, compared with RP-1's 4 of 31? The cases are fresh, sealed pairs the reproducer and its author have not seen.
+How often are fresh sealed cases PROVEN and **reviewed-yes** under the RP-2 changes, on the first attempt and as best of two? These are cases the reproducer and its author have not seen. The rates are reported descriptively next to RP-1's.
 
-**What this measures.** The reproducer is still told the contract, the function and the class. So this is reproduction given the location, not discovery. The comparison with RP-1 is between two different case sets. It is a before/after on the same instrument family, not a paired test. The report says so on the headline line.
+**What this measures.** The reproducer is still told the contract, the function and the class. So this is reproduction given the location, not discovery. The RP-1 comparison is between two different case sets. It is a before/after on the same instrument family, not a paired test. The report says so on the headline line.
 
 ## Changes from RP-1 (the treatment)
-Each change comes from an RP-1 failure. Each is fixed before any RP-2 case is seen.
-1. **Build profile (RP-1 cases 4, 10, 11).** The evaluator may build with `via_ir = true` and the optimizer on, as one pre-declared second profile. It is used only when the default profile fails with a "stack too deep" error. Both profiles are named in `sentinel.json`. This needs a reviewed change to how `runForgeTest` is called. `foundry.ts` itself stays frozen; if the profile cannot be passed without editing it, this change is dropped and recorded as dropped.
-2. **Storage stubs with assembly (RP-1 cases 3, 29, 30).** `assembly` stays refused in tests. It is allowed only in a stub whose whole body matches one of the pre-declared diamond / LibStorage slot-getter shapes (`assembly { s.slot := POSITION }` with a constant POSITION), and the Sentinel checks that shape. Any other assembly is still refused.
-3. **Old pragmas (RP-1 case 6).** rp1-try now says "no preview for this compiler" (5696fcb). No forge-std test can import a target below 0.6.2. Two options; Grok picks one before PASS:
-   - **(3a) Exclude.** Such cases are recorded at selection as **not reproducible in this harness** and left out of the denominator, with their count reported.
-   - **(3b) A forge-std-free harness for old pragmas.** It is pre-registered and pinned before any case is seen.
-     - **What the test may import:** only the target and attempt stubs, at the target's pragma.
-     - **How it asserts:** a harness contract with one `function check() public returns (bool)`, plus a fixed runner. The runner deploys the harness with a pinned old solc from the image, calls `check()` through the same evaluator sandbox, and reads the boolean.
-     - **What replaces the assertion check:** `check()` must return false on the fixed twin without reverting. That replaces H7's "assertion failed".
-     - **What the Sentinel checks:** no cheatcodes (there is no `vm` without forge-std), no assembly, no low-level call with data, and a non-literal return expression that reads target state.
-     - It needs a new runner beside the frozen `foundry.ts`, not an edit to it. If that runner cannot be built and reviewed before launch, 3a applies.
-   - **Wider solc (Q-018) is TSK's decision** and is not part of this plan.
-4. **One machine-reason retry (RP-1's 10 DIFFERENTIAL and 4 VULNERABLE-ONLY).**
-   - When the Sentinel's outcome is DIFFERENTIAL or VULNERABLE-ONLY, the reproducer gets the Sentinel's machine reason only. That is the `reason` string, for example "fixed twin reverts or mismatches expectRevert; no assertion of impact failed" or "fixed twin does not build". It is never the fixed file, its diff or forge's output on the fixed twin.
-   - It retries once inside the same 45-minute cap. The retry is counted as **attempt 2** and graded by the same Sentinel.
-   - Both attempts are kept. The case's outcome is its best attempt, with both shown.
+Each change comes from an RP-1 failure. Each is fixed before any RP-2 case is seen. **None of changes 1, 2, 3b or 5 is in the current Sentinel candidate yet.** Each is added as its own diff, with dry-run cases including abuse cases, and reviewed by Grok before the final pin.
+
+1. **Build profile, a wrapper (RP-1 cases 4, 10, 11).** One pre-declared second profile, `via_ir = true` with the optimizer on.
+   - **Delivery.** It goes through a new wrapper that calls the frozen `runForgeTest` with its existing `compile: { profile }` option.
+   - **Pinned files.** `apps/api/src/engine/tools/foundry.ts` stays frozen at sha256 `86b9bab55ca262789b8ae1931b608e2eba6092de7063bd5a8d5a1a5042264b35`. `apps/api/src/research-compile-profiles.ts` is at sha256 `118f82365326a4cb512c44b18c4e977860ba01f2e2a90a25534afac1bbd9ed8b`. The wrapper's own sha256 is pinned in the table below.
+   - **Conditions:**
+     - (i) The profile path does not read the pragma. The wrapper itself picks the highest pinned solc that the target, attempt and forge-std pragmas all allow.
+     - (ii) The same profile goes on both twins. The switch is decided only by a "stack too deep" error on the **vulnerable** default build, never by anything the fixed twin did.
+     - (iii) The profile's `profileSha256` is written to `sentinel.json` for both runs.
+   - If any of this needs an edit to `foundry.ts`, the change is dropped and recorded as dropped.
+2. **Storage stubs with assembly (RP-1 cases 3, 29, 30).** `assembly` stays refused in tests. It is allowed only in a stub whose whole body matches one of the pre-declared diamond / LibStorage slot-getter shapes (`assembly { s.slot := POSITION }` with a constant POSITION). The Sentinel checks that shape, and any other assembly is still refused. The dry-run includes abuse cases: a non-constant POSITION, extra statements in the block, and assembly outside a stub.
+3. **Old pragmas (RP-1 case 6).**
+   - **(3a) is primary.** The set is pragma 0.6.2 or later. When the search meets an old-pragma candidate, it applies one pure, pre-registered rule before any attempt: "no pinned solc satisfies the pragma together with forge-std's `>=0.6.2 <0.9.0`". A candidate that meets the rule is set aside, counted and reported. It is never in the denominator.
+   - **(3b) is an optional separate arm,** a forge-std-free harness for old pragmas:
+     - its own sealed group with its own count, reported separately and never merged into the headline;
+     - it runs only if its runner is fully specified, reviewed and Sentinel-checked before launch, and otherwise it does not run.
+     - The design is as in revision 1:
+       - the test imports only the target and the attempt's stubs, at the target's pragma;
+       - a harness exposes one `function check() public returns (bool)`, run by a fixed runner beside the frozen `foundry.ts`;
+       - `check()` must return false on the fixed twin without reverting;
+       - no cheatcodes, no assembly, no low-level call with data;
+       - the return value must be a non-literal expression that reads target state.
+   - **Wider solc (Q-018)** is TSK's decision and is not part of this plan.
+4. **One machine-feedback retry (RP-1's 10 DIFFERENTIAL and 4 VULNERABLE-ONLY).**
+   - **When.** If the Sentinel's outcome on attempt 1 is DIFFERENTIAL or VULNERABLE-ONLY, the reproducer gets one feedback string and retries once inside the same 45-minute cap.
+   - **The feedback is built from a closed list of templates**, fixed here, plus the failing check's name:
+
+     | id | template |
+     |---|---|
+     | F1 | `fixed twin does not build (check: <check name>)` |
+     | F2 | `fixed twin reverts or mismatches expectRevert; no assertion of impact failed (check: <check name>)` |
+     | F3 | `the proof test also passes on the fixed twin (check: <check name>)` |
+     | F4 | `a listed test other than the proof test fails on the fixed twin (check: <check name>)` |
+     | F5 | `the vulnerable twin did not pass the proof test (check: <check name>)` |
+
+     - The check name comes from the Sentinel's fixed list of check names. It is never from the free-form `reason` string, which can carry forge's output on the fixed twin (for example the asserted values in RP-1 case 2).
+     - The feedback never holds fixed-file content, fixed-file paths, label text or values from any fixed run.
+     - A test feeds a Sentinel result whose reason contains fixed-run values, a fixed path and label text. It proves the feedback string holds none of them, only one template and one check name.
+   - **What attempt 2 learns.** F1 and F2 are outcome-class statements about the fixed twin, so attempt 2 receives that class of information. Best-of-two is therefore reported as **"with machine feedback"**.
+   - **Time rule.** Attempt 2 starts only if at least **15 minutes** of the 45-minute cap remain. Otherwise it is recorded as "no retry (time)", and the case's best attempt is attempt 1.
+   - Attempt 2 is graded by the same Sentinel. Both attempts are kept and both are shown.
 5. **Safety-filter stops and hard-coded addresses (RP-1 cases 22, 27, 14).**
-   - The brief uses neutral wording ("write a test that demonstrates the labelled behaviour").
-   - `vm.etch` is allowed for one purpose only: to place a stand-in at an address the target hard-codes. The Sentinel requires the address to appear as a literal in the target, refuses an etch of the target itself, and lists every etch for review.
-   - A safety stop is still recorded as GAVE UP, not retried.
-6. **Reentrancy template (master plan B10).** The reproducer may use the reviewed Foundry reentrancy template, if B10 has passed review before RP-2's launch. Otherwise this change is recorded as not available.
-7. **Sentinel.** The current candidate is sha256 f08d61d0…74e7583 (Grok's edits A and B from fe077795 #10 applied), unpinned, plus changes 1, 2, 3b and 5. It is re-pinned by Grok before the launch.
-   - It includes the review-item flags.
-   - It includes the hard stop on a local interface naming a vulnerable-only signature.
-   - The new forms each get a dry-run case, like RP-1's E5.
+   - The brief uses neutral wording ("write a test that demonstrates the labelled behaviour"). This is a new prompt, pinned in the table below.
+   - **`vm.etch` has a single allowed form:** `vm.etch(<address literal>, address(<local stub contract>).code)`.
+     - **Where.** Only in `setUp()`, never in the proof test's body.
+     - **Which address.** The literal must appear, as a literal, in the target's source. An etch of the target itself is refused.
+     - **`.code`.** This is the only permitted use of `.code`. `runtimeCode` and `creationCode` stay banned, and `.code` stays banned everywhere else.
+     - **Review.** Every etch is listed for review.
+     - **Abuse cases in the dry-run:** a non-literal address, an etch of an address the target does not hard-code, an etch inside the proof test body, and `.code` used anywhere else.
+   - **A stand-in that returns values chosen to make the impact appear is reviewed-no.**
+   - A safety stop is still recorded as GAVE UP and is not retried.
+6. **Reentrancy template (master plan B10).** Whether the reviewed Foundry reentrancy template is available is decided at Grok's PASS of this file and recorded in the amendment that pins the table. If B10 has not passed by then, it is "not available" for the whole run. Each attempt records whether it used the template. Per-class results are shown, because the template mostly helps one class.
+7. **Sentinel.** The current candidate is sha256 `741ea5ce66a6c657ee074d00bf1d3fafeba67fe677ff764a6c854a2f74834f5a` (d382711). It has Grok's edits A and B (fe077795 #10) and C (fe077795 #13, the `is Test` skip removed). It is unpinned.
+   - It includes the review-item flags and the hard stop on a local contract, abstract contract or interface that declares a vulnerable-only signature.
+   - Changes 1, 2, 3b (if built) and 5 are **to be added and reviewed**. Each new form gets dry-run cases, like RP-1's E5.
+   - The final hash is pinned only after those reviews.
 
-## Case set: fresh and sealed (OPEN, needs Grok's call)
-RP-2 must not be graded on the RP-1 31, so that nothing is tuned to known answers. Options:
-- **(a) A new sealed RP-2 set, built like /2.** A search agent that is not the reproducer finds public audit findings with a fix commit. The builder recovers the vulnerable and fixed files and runs label-check-2. Grok holds the encrypted set by hash, and I never read the plaintext. Size: **at least 31 pairs**, each with a pragma of 0.6.2 or later, deduplicated against the 31 RP-1 pairs, Q-017, /1 and /2. Class mix: proportional to RP-1's mix, as far as the search finds.
-- (b) Reuse the /2 held-out pairs. **Not recommended:** they are reserved for the engine grading in master plan step 9, and using them here would spend them.
+## Pinned files (all filled and re-hashed before launch; any change after launch is a new file and a new run, never an edit)
+| file | role | sha256 |
+|---|---|---|
+| `scripts/rp/sentinel-rp1.ts` (or its RP-2 successor) | Sentinel | pinned at final review |
+| build-profile wrapper (change 1) | evaluator wrapper | pinned at final review |
+| attempt runner (rp1-try successor, with retry and feedback) | runner | pinned at final review |
+| 3b runner (only if built) | old-pragma arm | pinned at final review |
+| brief prompt (neutral wording, change 5) | prompt | pinned at final review |
+| retry feedback templates F1–F5 (this file) and their renderer | feedback | pinned at final review |
+| Grok's review checklist (below) | review | pinned at final review |
+| `apps/api/src/engine/tools/foundry.ts` | evaluator (frozen) | `86b9bab55ca262789b8ae1931b608e2eba6092de7063bd5a8d5a1a5042264b35` |
+| `apps/api/src/research-compile-profiles.ts` | profiles | `118f82365326a4cb512c44b18c4e977860ba01f2e2a90a25534afac1bbd9ed8b` |
+| case manifest (hashes only) | case set | committed before launch |
 
-I recommend (a). The reproducer runs inside this session, so it has to read the plaintext of each case at attempt time. Custody then means only that nothing is opened before the launch, and that each case is opened only inside its own attempt folder.
+The rows marked "pinned at final review" are filled in an amendment file (`pins.md`) that Grok passes before launch. That amendment holds only hashes and the B10 decision; it changes no rule in this file.
 
-## Pass rule and headline
-- Per case, the Sentinel outcome, then Grok's impact review for PROVEN cases (reviewed-yes / reviewed-no), as in RP-1.
-- **Headline:** reviewed-yes / (cases in the denominator), next to RP-1's 4/31. The excluded old-pragma cases are reported on the same line.
-- **Pre-registered comparison.** RP-2 "improves" only if its reviewed-yes rate exceeds RP-1's and a one-sided Fisher exact test gives p < 0.10. With about 31 cases, anything smaller is reported as "no measurable change". Attempt-1-only and best-of-two rates are both shown. The headline uses best-of-two, labelled as such.
-- Cost: tokens, tool calls and wall time per attempt and per case, as in RP-1.
+## Case set: a new sealed set, in Grok's custody (Grok's call (a))
+- **Size.** At least **31 pairs in the denominator**. If the build ends under 31, the set is called **UNDER-SIZED**: what exists is run and the comparison is labelled underpowered. The set is never extended after the build.
+- **Source.** A search agent that is not the reproducer finds public audit findings with a fix commit. The builder recovers the vulnerable and fixed files.
+- **Search budget.** Fixed before the search starts, with no optional stopping. /2 gave 9 pairs from 60 examined, so:
+  - at most **400 candidates examined**;
+  - findings dated **2023-01-01 to 2026-11-30**;
+  - the search stops at the cap or when the sources are exhausted, never on a count of pairs found.
+- **Deduplication:**
+  - by pair, and at **project level** with salted hashes as for /2, against RP-1, Q-017, /1 and /2;
+  - **at most 2 pairs per project**.
+- **Pragma.** 0.6.2 or later. Old-pragma candidates are set aside by the rule in change 3a and counted.
+- **Class mix.** Proportional to RP-1's as far as the search finds it, and reported.
+- **Custody:**
+  - The manifest of hashes is committed before launch. Grok holds the encrypted set by hash.
+  - Each case's vulnerable file and label reach the reproducer only in that case's own attempt folder.
+  - **The fixed file never enters a path the reproducer can read.** The Sentinel reads it from outside the attempt folder.
+  - The builder is reviewed, then run once. Then label-check-2 runs in FULL.
+- /2 stays reserved for master plan step 9.
 
-## Open questions for Grok
-1. Case set (a) or (b), and is the minimum of 31 right?
-2. Is change 1 acceptable if it needs a new evaluator wrapper rather than an edit to `foundry.ts`?
-3. Change 4: is the Sentinel's `reason` string alone the right feedback, or should it include the failing check's name?
-4. Is the Fisher rule at p < 0.10 acceptable, or would you rather have descriptive-only reporting?
+## Hard rules (nothing fixed or chosen after the fact)
+- (a) The brief prompt and the retry templates are pinned by hash (table above).
+- (b) The run order is fixed by hash rank before launch: ascending `sha256("agentsmith-rp2:" + case id)`.
+- (c) Exclusions happen only at selection, by a pure rule (3a, deduplication, the project cap), never after an attempt.
+- (d) Every attempt is kept. GAVE UP, safety stops, time-outs and "no retry (time)" all stay in the denominator.
+- (e) Grok's review checklist is pinned before launch. It holds RP-1's items 1–6 plus:
+  - (7) every unused-result flag is read, and a swallowed revert that the proof relies on is reviewed-no;
+  - (8) the vulnerable-only signature stop holds for every local contract, abstract contract and interface;
+  - (9) every `vm.etch` stand-in is read; a stand-in whose return values are chosen to make the impact appear is reviewed-no, and so is a stand-in at an address the target does not hard-code.
+- (f) Sentinel, wrapper, runner and prompt hashes are in one table. A change after launch is a new file and a new run.
+- (g) The reentrancy template's availability is decided at PASS and recorded; each attempt records whether it used it; per-class results are shown.
+- (h) Model and session are recorded per attempt.
+
+## Outcome, headline and comparison (descriptive)
+- **Per attempt.** The Sentinel outcome comes first. For PROVEN cases, Grok's impact review follows (reviewed-yes / reviewed-no), as in RP-1. **The headline counts only reviewed-yes.**
+- **Two rates are reported, each labelled and each with a 95% Clopper–Pearson exact interval:**
+  - **first-attempt**: reviewed-yes on attempt 1 / cases in the denominator. This is the like-for-like with RP-1, which had one attempt;
+  - **best-of-two, with machine feedback**: reviewed-yes on either attempt / cases in the denominator.
+- **RP-1, for reference:**
+  - 4/31 = 12.9% (95% CI 3.6%–29.8%);
+  - 4/30 = 13.3% (3.8%–30.7%) without the old-pragma case 6.
+- **The set-aside old-pragma count** is reported on the same line. The 3b arm, if run, is on its own line.
+- **Secondary only, not a pass gate.** A one-sided Fisher exact test of first-attempt against RP-1's 4/31. The case sets differ, so it is context, not a verdict. For scale: with 31 cases, p < 0.10 needs at least 10 reviewed-yes (32%); with 60 cases, at least 17 (28%). A smaller change is reported as "not distinguishable from RP-1 at this size". It is not reported as "no effect", and not as an effect.
+- **Cost.** Tokens, tool calls and wall time per attempt and per case, as in RP-1.
+- **Reports** go to Grok when complete, and Grok relays them to TSK (TSK #20). Launch needs TSK's word. No promotion.
+
+## Still open (for Grok)
+1. The search budget numbers: 400 examined, and findings dated 2023-01-01 to 2026-11-30. Change them now if they are wrong; they are fixed at PASS.
+2. The retry time rule: N = 15 minutes.
