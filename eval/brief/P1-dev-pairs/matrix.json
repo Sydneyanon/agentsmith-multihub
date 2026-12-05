@@ -1,0 +1,2823 @@
+{
+ "schema": "agentsmith-calibration-matrix/2",
+ "rules": [
+  "structural/slither on vulnerable: ran+detected -> detected; ran+missed -> missed",
+  "weirdness on vulnerable: ran+flagged -> flagged_unclassified; ran+quiet -> missed",
+  "apex on vulnerable: ran+fired -> flagged_unclassified; ran+quiet -> missed",
+  "foundry on vulnerable: ran+supports -> reproduced; ran+weakens|inconclusive -> not_reproduced; not_applicable (no lead to reproduce) -> not_applicable",
+  "any engine on fixed: ran+(false-alarm|flagged|fired|supports) -> false_positive; ran+any other outcome -> rejected_fixed",
+  "any engine, any version: abstained|failed|not_run -> not_analysed with the cell's code; no fixed cell -> no_fixed_version",
+  "entry status: detected if any engine detected or reproduced; flagged_only if only unclassified flags; missed if at least one engine analysed it and none flagged; not_analysed otherwise",
+  "location (N-11, Structural and Slither, vulnerable version, entries with a line label): a finding matches when its class counts for the entry's class (apps/api/src/library/classes.ts ENGINE_CLASSES); hit_file = any matching finding; hit_line = a matching finding on a line within 5 of a labelled line, or in a labelled function (line-or-function); hit_line_strict = a matching finding on a line within 5 of a labelled line, no function fallback; hit_function = a matching finding in a labelled function",
+  "class_match: strict when a matching finding's class is the entry's own class (STRICT_CLASS), broadened when only another class that counts for it matched (for example tx-origin for access-control), null when nothing matched",
+  "unmapped_signal: Slither detectors that fired on the vulnerable version and are mapped to no class (never counted as a detection)"
+ ],
+ "note": "31 Q-017 development pairs (real), function-level location",
+ "inputs": {
+  "cells_sha256": "7abf382c97e85dab13c8c8343d6eb80553f5a775ddde8451cdd65b8d6055ecd7",
+  "entries_sha256": "3f27654d24f4325f6c97b7adbab688ee46cc25eced548ed3fd7bbaec84bcf2bc"
+ },
+ "library": {
+  "entries": 31,
+  "with_code": 31,
+  "without_code": {}
+ },
+ "totals": {
+  "by_status": {
+   "missed": 19,
+   "flagged_only": 6,
+   "detected": 6
+  },
+  "per_engine": {
+   "structural": {
+    "vulnerable:missed": 25,
+    "fixed:rejected_fixed": 27,
+    "vulnerable:detected": 6,
+    "fixed:false_positive": 4
+   },
+   "slither": {
+    "vulnerable:not_analysed": 29,
+    "fixed:not_analysed": 30,
+    "vulnerable:missed": 2,
+    "fixed:rejected_fixed": 1
+   },
+   "weirdness": {
+    "vulnerable:missed": 22,
+    "fixed:rejected_fixed": 22,
+    "vulnerable:flagged_unclassified": 9,
+    "fixed:false_positive": 9
+   },
+   "apex": {
+    "vulnerable:not_analysed": 24,
+    "fixed:not_analysed": 24,
+    "vulnerable:missed": 7,
+    "fixed:rejected_fixed": 7
+   },
+   "foundry": {
+    "vulnerable:not_applicable": 21,
+    "fixed:not_applicable": 21,
+    "vulnerable:not_analysed": 10,
+    "fixed:not_analysed": 10
+   }
+  },
+  "fixed_versions": 31,
+  "fixed_rejected_by_all_analysing": 20,
+  "fixed_false_positive": 11,
+  "by_class": {
+   "arithmetic": {
+    "entries": 5,
+    "detected": 0,
+    "flagged_only": 3,
+    "missed": 2,
+    "not_analysed": 0
+   },
+   "reentrancy": {
+    "entries": 7,
+    "detected": 3,
+    "flagged_only": 0,
+    "missed": 4,
+    "not_analysed": 0
+   },
+   "denial-of-service": {
+    "entries": 2,
+    "detected": 0,
+    "flagged_only": 0,
+    "missed": 2,
+    "not_analysed": 0
+   },
+   "front-running": {
+    "entries": 3,
+    "detected": 0,
+    "flagged_only": 1,
+    "missed": 2,
+    "not_analysed": 0
+   },
+   "signature": {
+    "entries": 5,
+    "detected": 0,
+    "flagged_only": 1,
+    "missed": 4,
+    "not_analysed": 0
+   },
+   "unchecked-call": {
+    "entries": 1,
+    "detected": 1,
+    "flagged_only": 0,
+    "missed": 0,
+    "not_analysed": 0
+   },
+   "time-manipulation": {
+    "entries": 1,
+    "detected": 0,
+    "flagged_only": 1,
+    "missed": 0,
+    "not_analysed": 0
+   },
+   "business-logic": {
+    "entries": 1,
+    "detected": 0,
+    "flagged_only": 0,
+    "missed": 1,
+    "not_analysed": 0
+   },
+   "initializer": {
+    "entries": 3,
+    "detected": 1,
+    "flagged_only": 0,
+    "missed": 2,
+    "not_analysed": 0
+   },
+   "access-control": {
+    "entries": 3,
+    "detected": 1,
+    "flagged_only": 0,
+    "missed": 2,
+    "not_analysed": 0
+   }
+  },
+  "location": {
+   "labelled": 31,
+   "by": {
+    "structural": {
+     "scored": 31,
+     "file": 6,
+     "line": 4,
+     "line_strict": 0,
+     "function": 4,
+     "strict": 6,
+     "broadened": 0
+    },
+    "slither": {
+     "scored": 2,
+     "file": 0,
+     "line": 0,
+     "line_strict": 0,
+     "function": 0,
+     "strict": 0,
+     "broadened": 0
+    },
+    "union": {
+     "scored": 31,
+     "file": 6,
+     "line": 4,
+     "line_strict": 0,
+     "function": 4,
+     "strict": 6,
+     "broadened": 0
+    }
+   }
+  },
+  "unmapped_signal": {
+   "assembly": 1,
+   "dead-code": 1,
+   "solc-version": 2
+  }
+ },
+ "rows": [
+  {
+   "entry": "angle-transmuter-libgetters-unsafe-cast",
+   "source": "real-pair",
+   "class": "arithmetic",
+   "vulnerable": {
+    "structural": {
+     "result": "missed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "missed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:no_deployable_contract",
+     "detail": "explored 0/0 contracts; statements 0/0; gave up: nowhere; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "fixed": {
+    "structural": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:no_deployable_contract",
+     "detail": "explored 0/0 contracts; statements 0/0; gave up: nowhere; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "status": "missed",
+   "detected_by": [],
+   "reproduced_by": [],
+   "flagged_by": [],
+   "false_positive_by": [],
+   "has_fixed": true,
+   "location": {
+    "structural": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    },
+    "slither": null,
+    "union": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    }
+   },
+   "unmapped_signal": []
+  },
+  {
+   "entry": "angle-transmuter-redeemer-reentrancy",
+   "source": "real-pair",
+   "class": "reentrancy",
+   "vulnerable": {
+    "structural": {
+     "result": "missed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "missed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "missed",
+     "reason": null,
+     "detail": "explored 1/1 contracts; statements 4/55; gave up: external-call 2, other-contract 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "fixed": {
+    "structural": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "explored 1/1 contracts; statements 3/55; gave up: external-call 1, other 1, other-contract 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "status": "missed",
+   "detected_by": [],
+   "reproduced_by": [],
+   "flagged_by": [],
+   "false_positive_by": [],
+   "has_fixed": true,
+   "location": {
+    "structural": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    },
+    "slither": null,
+    "union": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    }
+   },
+   "unmapped_signal": []
+  },
+  {
+   "entry": "angle-transmuter-swapper-reentrancy",
+   "source": "real-pair",
+   "class": "reentrancy",
+   "vulnerable": {
+    "structural": {
+     "result": "missed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "missed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "missed",
+     "reason": null,
+     "detail": "explored 1/1 contracts; statements 3/153; gave up: block 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "fixed": {
+    "structural": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "explored 1/1 contracts; statements 3/153; gave up: block 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "status": "missed",
+   "detected_by": [],
+   "reproduced_by": [],
+   "flagged_by": [],
+   "false_positive_by": [],
+   "has_fixed": true,
+   "location": {
+    "structural": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    },
+    "slither": null,
+    "union": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    }
+   },
+   "unmapped_signal": []
+  },
+  {
+   "entry": "asymmetry-reth-div-before-mul",
+   "source": "real-pair",
+   "class": "arithmetic",
+   "vulnerable": {
+    "structural": {
+     "result": "missed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "flagged_unclassified",
+     "reason": null,
+     "detail": "3 question(s)"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:abstained_at_deployment",
+     "detail": "explored 0/1 contracts; statements 0/0; gave up: other 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "fixed": {
+    "structural": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "false_positive",
+     "reason": "flagged",
+     "detail": "3 question(s)"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:abstained_at_deployment",
+     "detail": "explored 0/1 contracts; statements 0/0; gave up: other 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "status": "flagged_only",
+   "detected_by": [],
+   "reproduced_by": [],
+   "flagged_by": [
+    "weirdness"
+   ],
+   "false_positive_by": [
+    "weirdness"
+   ],
+   "has_fixed": true,
+   "location": {
+    "structural": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    },
+    "slither": null,
+    "union": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    }
+   },
+   "unmapped_signal": []
+  },
+  {
+   "entry": "caviar-ethrouter-approval-dos",
+   "source": "real-pair",
+   "class": "denial-of-service",
+   "vulnerable": {
+    "structural": {
+     "result": "missed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "missed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "missed",
+     "reason": null,
+     "detail": "explored 1/1 contracts; statements 1/58; gave up: block 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "fixed": {
+    "structural": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "explored 1/1 contracts; statements 1/60; gave up: block 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "status": "missed",
+   "detected_by": [],
+   "reproduced_by": [],
+   "flagged_by": [],
+   "false_positive_by": [],
+   "has_fixed": true,
+   "location": {
+    "structural": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    },
+    "slither": null,
+    "union": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    }
+   },
+   "unmapped_signal": []
+  },
+  {
+   "entry": "caviar-factory-predictable-salt",
+   "source": "real-pair",
+   "class": "front-running",
+   "vulnerable": {
+    "structural": {
+     "result": "missed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "missed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "missed",
+     "reason": null,
+     "detail": "explored 1/1 contracts; statements 0/18; gave up: other 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "fixed": {
+    "structural": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "explored 1/1 contracts; statements 0/19; gave up: other 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "status": "missed",
+   "detected_by": [],
+   "reproduced_by": [],
+   "flagged_by": [],
+   "false_positive_by": [],
+   "has_fixed": true,
+   "location": {
+    "structural": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    },
+    "slither": null,
+    "union": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    }
+   },
+   "unmapped_signal": []
+  },
+  {
+   "entry": "caviar-privatepool-uint128-overflow",
+   "source": "real-pair",
+   "class": "arithmetic",
+   "vulnerable": {
+    "structural": {
+     "result": "missed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "flagged_unclassified",
+     "reason": null,
+     "detail": "21 question(s)"
+    },
+    "apex": {
+     "result": "missed",
+     "reason": null,
+     "detail": "explored 1/1 contracts; statements 4/140; gave up: array 1, external-call 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "fixed": {
+    "structural": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "false_positive",
+     "reason": "flagged",
+     "detail": "21 question(s)"
+    },
+    "apex": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "explored 1/1 contracts; statements 4/140; gave up: array 1, external-call 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "status": "flagged_only",
+   "detected_by": [],
+   "reproduced_by": [],
+   "flagged_by": [
+    "weirdness"
+   ],
+   "false_positive_by": [
+    "weirdness"
+   ],
+   "has_fixed": true,
+   "location": {
+    "structural": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    },
+    "slither": null,
+    "union": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    }
+   },
+   "unmapped_signal": []
+  },
+  {
+   "entry": "coinbase-multiownable-remove-owner-replay",
+   "source": "real-pair",
+   "class": "signature",
+   "vulnerable": {
+    "structural": {
+     "result": "missed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "missed",
+     "reason": null,
+     "detail": "3 detections (0 mapped, 3 not mapped to a class)"
+    },
+    "weirdness": {
+     "result": "missed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "missed",
+     "reason": null,
+     "detail": "explored 1/1 contracts; statements 2/24; gave up: hashing 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "fixed": {
+    "structural": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "3 detections (0 mapped, 3 not mapped to a class)"
+    },
+    "weirdness": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "explored 1/1 contracts; statements 2/25; gave up: hashing 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "status": "missed",
+   "detected_by": [],
+   "reproduced_by": [],
+   "flagged_by": [],
+   "false_positive_by": [],
+   "has_fixed": true,
+   "location": {
+    "structural": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    },
+    "slither": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    },
+    "union": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    }
+   },
+   "unmapped_signal": [
+    "assembly",
+    "dead-code",
+    "solc-version"
+   ]
+  },
+  {
+   "entry": "goodentry-gevault-pricex8-overflow",
+   "source": "real-pair",
+   "class": "arithmetic",
+   "vulnerable": {
+    "structural": {
+     "result": "missed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "flagged_unclassified",
+     "reason": null,
+     "detail": "1 question(s)"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:abstained_at_deployment",
+     "detail": "explored 0/1 contracts; statements 0/0; gave up: other 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "fixed": {
+    "structural": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "false_positive",
+     "reason": "flagged",
+     "detail": "1 question(s)"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:abstained_at_deployment",
+     "detail": "explored 0/1 contracts; statements 0/0; gave up: other 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "status": "flagged_only",
+   "detected_by": [],
+   "reproduced_by": [],
+   "flagged_by": [
+    "weirdness"
+   ],
+   "false_positive_by": [
+    "weirdness"
+   ],
+   "has_fixed": true,
+   "location": {
+    "structural": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    },
+    "slither": null,
+    "union": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    }
+   },
+   "unmapped_signal": []
+  },
+  {
+   "entry": "goodentry-v3proxy-unchecked-call",
+   "source": "real-pair",
+   "class": "unchecked-call",
+   "vulnerable": {
+    "structural": {
+     "result": "detected",
+     "reason": null,
+     "detail": "raised unchecked-call"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "missed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:abstained_at_deployment",
+     "detail": "explored 0/1 contracts; statements 0/0; gave up: other 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_analysed",
+     "reason": "abstained:old_solidity_not_compiled",
+     "detail": "3 anchor(s): abstained 3"
+    }
+   },
+   "fixed": {
+    "structural": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:abstained_at_deployment",
+     "detail": "explored 0/1 contracts; statements 0/0; gave up: other 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_analysed",
+     "reason": "abstained:old_solidity_not_compiled",
+     "detail": "3 anchor(s): abstained 3"
+    }
+   },
+   "status": "detected",
+   "detected_by": [
+    "structural"
+   ],
+   "reproduced_by": [],
+   "flagged_by": [],
+   "false_positive_by": [],
+   "has_fixed": true,
+   "location": {
+    "structural": {
+     "hit_file": true,
+     "hit_line": true,
+     "hit_line_strict": false,
+     "hit_function": true,
+     "class_match": "strict"
+    },
+    "slither": null,
+    "union": {
+     "hit_file": true,
+     "hit_line": true,
+     "hit_line_strict": false,
+     "hit_function": true,
+     "class_match": "strict"
+    }
+   },
+   "unmapped_signal": []
+  },
+  {
+   "entry": "nextgen-auction-timestamp-boundary",
+   "source": "real-pair",
+   "class": "time-manipulation",
+   "vulnerable": {
+    "structural": {
+     "result": "missed",
+     "reason": null,
+     "detail": "raised access-control, unchecked-call"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "flagged_unclassified",
+     "reason": null,
+     "detail": "1 question(s)"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:abstained_at_deployment",
+     "detail": "explored 0/1 contracts; statements 0/0; gave up: other 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_analysed",
+     "reason": "abstained:old_solidity_not_compiled",
+     "detail": "5 anchor(s): abstained 5"
+    }
+   },
+   "fixed": {
+    "structural": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "raised access-control, reentrancy"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "false_positive",
+     "reason": "flagged",
+     "detail": "5 question(s)"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:abstained_at_deployment",
+     "detail": "explored 0/1 contracts; statements 0/0; gave up: other 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_analysed",
+     "reason": "abstained:old_solidity_not_compiled",
+     "detail": "9 anchor(s): abstained 9; 2 lead(s) with no template (reentrancy)"
+    }
+   },
+   "status": "flagged_only",
+   "detected_by": [],
+   "reproduced_by": [],
+   "flagged_by": [
+    "weirdness"
+   ],
+   "false_positive_by": [
+    "weirdness"
+   ],
+   "has_fixed": true,
+   "location": {
+    "structural": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    },
+    "slither": null,
+    "union": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    }
+   },
+   "unmapped_signal": []
+  },
+  {
+   "entry": "nextgen-core-mint-reentrancy",
+   "source": "real-pair",
+   "class": "reentrancy",
+   "vulnerable": {
+    "structural": {
+     "result": "detected",
+     "reason": null,
+     "detail": "raised access-control, reentrancy"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "flagged_unclassified",
+     "reason": null,
+     "detail": "5 question(s)"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:abstained_at_deployment",
+     "detail": "explored 0/1 contracts; statements 0/0; gave up: other 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_analysed",
+     "reason": "abstained:old_solidity_not_compiled",
+     "detail": "10 anchor(s): abstained 10; 1 lead(s) with no template (reentrancy)"
+    }
+   },
+   "fixed": {
+    "structural": {
+     "result": "false_positive",
+     "reason": "false-alarm",
+     "detail": "raised access-control, reentrancy"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "false_positive",
+     "reason": "flagged",
+     "detail": "6 question(s)"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:abstained_at_deployment",
+     "detail": "explored 0/1 contracts; statements 0/0; gave up: other 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_analysed",
+     "reason": "abstained:old_solidity_not_compiled",
+     "detail": "10 anchor(s): abstained 10; 1 lead(s) with no template (reentrancy)"
+    }
+   },
+   "status": "detected",
+   "detected_by": [
+    "structural"
+   ],
+   "reproduced_by": [],
+   "flagged_by": [
+    "weirdness"
+   ],
+   "false_positive_by": [
+    "structural",
+    "weirdness"
+   ],
+   "has_fixed": true,
+   "location": {
+    "structural": {
+     "hit_file": true,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": "strict"
+    },
+    "slither": null,
+    "union": {
+     "hit_file": true,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": "strict"
+    }
+   },
+   "unmapped_signal": []
+  },
+  {
+   "entry": "nextgen-randomizer-rng-tokenhash",
+   "source": "real-pair",
+   "class": "business-logic",
+   "vulnerable": {
+    "structural": {
+     "result": "missed",
+     "reason": null,
+     "detail": "raised access-control, reentrancy, unchecked-call"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "missed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:abstained_at_deployment",
+     "detail": "explored 0/1 contracts; statements 0/0; gave up: other 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_analysed",
+     "reason": "abstained:old_solidity_not_compiled",
+     "detail": "4 anchor(s): abstained 4; 1 lead(s) with no template (reentrancy)"
+    }
+   },
+   "fixed": {
+    "structural": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "raised access-control, reentrancy"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:abstained_at_deployment",
+     "detail": "explored 0/1 contracts; statements 0/0; gave up: other 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_analysed",
+     "reason": "abstained:old_solidity_not_compiled",
+     "detail": "4 anchor(s): abstained 4; 1 lead(s) with no template (reentrancy)"
+    }
+   },
+   "status": "missed",
+   "detected_by": [],
+   "reproduced_by": [],
+   "flagged_by": [],
+   "false_positive_by": [],
+   "has_fixed": true,
+   "location": {
+    "structural": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    },
+    "slither": null,
+    "union": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    }
+   },
+   "unmapped_signal": []
+  },
+  {
+   "entry": "oz-ecdsa-compact-malleability",
+   "source": "real-pair",
+   "class": "signature",
+   "vulnerable": {
+    "structural": {
+     "result": "missed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "missed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:no_deployable_contract",
+     "detail": "explored 0/0 contracts; statements 0/0; gave up: nowhere; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "fixed": {
+    "structural": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:no_deployable_contract",
+     "detail": "explored 0/0 contracts; statements 0/0; gave up: nowhere; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "status": "missed",
+   "detected_by": [],
+   "reproduced_by": [],
+   "flagged_by": [],
+   "false_positive_by": [],
+   "has_fixed": true,
+   "location": {
+    "structural": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    },
+    "slither": null,
+    "union": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    }
+   },
+   "unmapped_signal": []
+  },
+  {
+   "entry": "oz-erc1155supply-reentrancy",
+   "source": "real-pair",
+   "class": "reentrancy",
+   "vulnerable": {
+    "structural": {
+     "result": "missed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "missed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:no_deployable_contract",
+     "detail": "explored 0/0 contracts; statements 0/0; gave up: nowhere; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "fixed": {
+    "structural": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:no_deployable_contract",
+     "detail": "explored 0/0 contracts; statements 0/0; gave up: nowhere; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "status": "missed",
+   "detected_by": [],
+   "reproduced_by": [],
+   "flagged_by": [],
+   "false_positive_by": [],
+   "has_fixed": true,
+   "location": {
+    "structural": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    },
+    "slither": null,
+    "union": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    }
+   },
+   "unmapped_signal": []
+  },
+  {
+   "entry": "oz-governor-proposal-frontrun",
+   "source": "real-pair",
+   "class": "front-running",
+   "vulnerable": {
+    "structural": {
+     "result": "missed",
+     "reason": null,
+     "detail": "raised access-control"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "missed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:no_deployable_contract",
+     "detail": "explored 0/0 contracts; statements 0/0; gave up: nowhere; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_analysed",
+     "reason": "abstained:old_solidity_not_compiled",
+     "detail": "2 anchor(s): abstained 2"
+    }
+   },
+   "fixed": {
+    "structural": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "raised access-control"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:no_deployable_contract",
+     "detail": "explored 0/0 contracts; statements 0/0; gave up: nowhere; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_analysed",
+     "reason": "abstained:old_solidity_not_compiled",
+     "detail": "2 anchor(s): abstained 2"
+    }
+   },
+   "status": "missed",
+   "detected_by": [],
+   "reproduced_by": [],
+   "flagged_by": [],
+   "false_positive_by": [],
+   "has_fixed": true,
+   "location": {
+    "structural": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    },
+    "slither": null,
+    "union": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    }
+   },
+   "unmapped_signal": []
+  },
+  {
+   "entry": "oz-initializable-reentrancy",
+   "source": "real-pair",
+   "class": "initializer",
+   "vulnerable": {
+    "structural": {
+     "result": "missed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "missed",
+     "reason": null,
+     "detail": "1 detections (0 mapped, 1 not mapped to a class)"
+    },
+    "weirdness": {
+     "result": "missed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:no_deployable_contract",
+     "detail": "explored 0/0 contracts; statements 0/0; gave up: nowhere; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "fixed": {
+    "structural": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:no_deployable_contract",
+     "detail": "explored 0/0 contracts; statements 0/0; gave up: nowhere; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "status": "missed",
+   "detected_by": [],
+   "reproduced_by": [],
+   "flagged_by": [],
+   "false_positive_by": [],
+   "has_fixed": true,
+   "location": {
+    "structural": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    },
+    "slither": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    },
+    "union": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    }
+   },
+   "unmapped_signal": [
+    "solc-version"
+   ]
+  },
+  {
+   "entry": "oz-multicall-erc2771-spoofing",
+   "source": "real-pair",
+   "class": "access-control",
+   "vulnerable": {
+    "structural": {
+     "result": "missed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "missed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:no_deployable_contract",
+     "detail": "explored 0/0 contracts; statements 0/0; gave up: nowhere; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "fixed": {
+    "structural": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:no_deployable_contract",
+     "detail": "explored 0/0 contracts; statements 0/0; gave up: nowhere; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "status": "missed",
+   "detected_by": [],
+   "reproduced_by": [],
+   "flagged_by": [],
+   "false_positive_by": [],
+   "has_fixed": true,
+   "location": {
+    "structural": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    },
+    "slither": null,
+    "union": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    }
+   },
+   "unmapped_signal": []
+  },
+  {
+   "entry": "oz-timelockcontroller-reentrancy",
+   "source": "real-pair",
+   "class": "reentrancy",
+   "vulnerable": {
+    "structural": {
+     "result": "detected",
+     "reason": null,
+     "detail": "raised reentrancy"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "missed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:abstained_at_deployment",
+     "detail": "explored 0/1 contracts; statements 0/0; gave up: other 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers; 2 lead(s) with no template (reentrancy)"
+    }
+   },
+   "fixed": {
+    "structural": {
+     "result": "false_positive",
+     "reason": "false-alarm",
+     "detail": "raised reentrancy"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:abstained_at_deployment",
+     "detail": "explored 0/1 contracts; statements 0/0; gave up: other 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers; 2 lead(s) with no template (reentrancy)"
+    }
+   },
+   "status": "detected",
+   "detected_by": [
+    "structural"
+   ],
+   "reproduced_by": [],
+   "flagged_by": [],
+   "false_positive_by": [
+    "structural"
+   ],
+   "has_fixed": true,
+   "location": {
+    "structural": {
+     "hit_file": true,
+     "hit_line": true,
+     "hit_line_strict": false,
+     "hit_function": true,
+     "class_match": "strict"
+    },
+    "slither": null,
+    "union": {
+     "hit_file": true,
+     "hit_line": true,
+     "hit_line_strict": false,
+     "hit_function": true,
+     "class_match": "strict"
+    }
+   },
+   "unmapped_signal": []
+  },
+  {
+   "entry": "oz-uupsupgradeable-onlyproxy",
+   "source": "real-pair",
+   "class": "initializer",
+   "vulnerable": {
+    "structural": {
+     "result": "missed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "missed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:no_deployable_contract",
+     "detail": "explored 0/0 contracts; statements 0/0; gave up: nowhere; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "fixed": {
+    "structural": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:no_deployable_contract",
+     "detail": "explored 0/0 contracts; statements 0/0; gave up: nowhere; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "status": "missed",
+   "detected_by": [],
+   "reproduced_by": [],
+   "flagged_by": [],
+   "false_positive_by": [],
+   "has_fixed": true,
+   "location": {
+    "structural": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    },
+    "slither": null,
+    "union": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    }
+   },
+   "unmapped_signal": []
+  },
+  {
+   "entry": "parity-walletlibrary-initwallet",
+   "source": "real-pair",
+   "class": "initializer",
+   "vulnerable": {
+    "structural": {
+     "result": "detected",
+     "reason": null,
+     "detail": "raised access-control, initializer, reentrancy, selfdestruct, unchecked-call"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "flagged_unclassified",
+     "reason": null,
+     "detail": "11 question(s)"
+    },
+    "apex": {
+     "result": "missed",
+     "reason": null,
+     "detail": "explored 1/4 contracts; statements 6/128; gave up: hashing 7, other 4, array 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_analysed",
+     "reason": "abstained:old_solidity_not_compiled",
+     "detail": "2 anchor(s): abstained 2; 5 lead(s) with no template (initializer, reentrancy, selfdestruct)"
+    }
+   },
+   "fixed": {
+    "structural": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "raised access-control, reentrancy, selfdestruct, unchecked-call"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "false_positive",
+     "reason": "flagged",
+     "detail": "9 question(s)"
+    },
+    "apex": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "explored 1/4 contracts; statements 6/129; gave up: hashing 7, other 4; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_analysed",
+     "reason": "abstained:old_solidity_not_compiled",
+     "detail": "2 anchor(s): abstained 2; 2 lead(s) with no template (reentrancy, selfdestruct)"
+    }
+   },
+   "status": "detected",
+   "detected_by": [
+    "structural"
+   ],
+   "reproduced_by": [],
+   "flagged_by": [
+    "weirdness"
+   ],
+   "false_positive_by": [
+    "weirdness"
+   ],
+   "has_fixed": true,
+   "location": {
+    "structural": {
+     "hit_file": true,
+     "hit_line": true,
+     "hit_line_strict": false,
+     "hit_function": true,
+     "class_match": "strict"
+    },
+    "slither": null,
+    "union": {
+     "hit_file": true,
+     "hit_line": true,
+     "hit_line_strict": false,
+     "hit_function": true,
+     "class_match": "strict"
+    }
+   },
+   "unmapped_signal": []
+  },
+  {
+   "entry": "renft-create-erc1155-reentrancy",
+   "source": "real-pair",
+   "class": "reentrancy",
+   "vulnerable": {
+    "structural": {
+     "result": "missed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "missed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:abstained_at_deployment",
+     "detail": "explored 0/1 contracts; statements 0/0; gave up: other 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "fixed": {
+    "structural": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:abstained_at_deployment",
+     "detail": "explored 0/1 contracts; statements 0/0; gave up: other 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "status": "missed",
+   "detected_by": [],
+   "reproduced_by": [],
+   "flagged_by": [],
+   "false_positive_by": [],
+   "has_fixed": true,
+   "location": {
+    "structural": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    },
+    "slither": null,
+    "union": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    }
+   },
+   "unmapped_signal": []
+  },
+  {
+   "entry": "renft-create-rentpayload-replay",
+   "source": "real-pair",
+   "class": "signature",
+   "vulnerable": {
+    "structural": {
+     "result": "missed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "missed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:abstained_at_deployment",
+     "detail": "explored 0/1 contracts; statements 0/0; gave up: other 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "fixed": {
+    "structural": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:abstained_at_deployment",
+     "detail": "explored 0/1 contracts; statements 0/0; gave up: other 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "status": "missed",
+   "detected_by": [],
+   "reproduced_by": [],
+   "flagged_by": [],
+   "false_positive_by": [],
+   "has_fixed": true,
+   "location": {
+    "structural": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    },
+    "slither": null,
+    "union": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    }
+   },
+   "unmapped_signal": []
+  },
+  {
+   "entry": "renft-guard-fallback-handler",
+   "source": "real-pair",
+   "class": "access-control",
+   "vulnerable": {
+    "structural": {
+     "result": "missed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "missed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:abstained_at_deployment",
+     "detail": "explored 0/1 contracts; statements 0/0; gave up: other 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "fixed": {
+    "structural": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:abstained_at_deployment",
+     "detail": "explored 0/1 contracts; statements 0/0; gave up: other 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "status": "missed",
+   "detected_by": [],
+   "reproduced_by": [],
+   "flagged_by": [],
+   "false_positive_by": [],
+   "has_fixed": true,
+   "location": {
+    "structural": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    },
+    "slither": null,
+    "union": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    }
+   },
+   "unmapped_signal": []
+  },
+  {
+   "entry": "renft-signer-eip712",
+   "source": "real-pair",
+   "class": "signature",
+   "vulnerable": {
+    "structural": {
+     "result": "missed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "missed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:no_deployable_contract",
+     "detail": "explored 0/0 contracts; statements 0/0; gave up: nowhere; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "fixed": {
+    "structural": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:no_deployable_contract",
+     "detail": "explored 0/0 contracts; statements 0/0; gave up: nowhere; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "status": "missed",
+   "detected_by": [],
+   "reproduced_by": [],
+   "flagged_by": [],
+   "false_positive_by": [],
+   "has_fixed": true,
+   "location": {
+    "structural": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    },
+    "slither": null,
+    "union": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    }
+   },
+   "unmapped_signal": []
+  },
+  {
+   "entry": "renft-stop-hook-dos",
+   "source": "real-pair",
+   "class": "denial-of-service",
+   "vulnerable": {
+    "structural": {
+     "result": "missed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "missed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:abstained_at_deployment",
+     "detail": "explored 0/1 contracts; statements 0/0; gave up: other 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "fixed": {
+    "structural": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:abstained_at_deployment",
+     "detail": "explored 0/1 contracts; statements 0/0; gave up: other 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "status": "missed",
+   "detected_by": [],
+   "reproduced_by": [],
+   "flagged_by": [],
+   "false_positive_by": [],
+   "has_fixed": true,
+   "location": {
+    "structural": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    },
+    "slither": null,
+    "union": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    }
+   },
+   "unmapped_signal": []
+  },
+  {
+   "entry": "revert-lend-deadline-block-timestamp",
+   "source": "real-pair",
+   "class": "front-running",
+   "vulnerable": {
+    "structural": {
+     "result": "missed",
+     "reason": null,
+     "detail": "raised access-control, reentrancy"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "flagged_unclassified",
+     "reason": null,
+     "detail": "13 question(s)"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:abstained_at_deployment",
+     "detail": "explored 0/1 contracts; statements 0/0; gave up: other 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_analysed",
+     "reason": "abstained:old_solidity_not_compiled",
+     "detail": "1 anchor(s): abstained 1; 3 lead(s) with no template (reentrancy)"
+    }
+   },
+   "fixed": {
+    "structural": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "raised access-control, reentrancy"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "false_positive",
+     "reason": "flagged",
+     "detail": "13 question(s)"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:abstained_at_deployment",
+     "detail": "explored 0/1 contracts; statements 0/0; gave up: other 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_analysed",
+     "reason": "abstained:old_solidity_not_compiled",
+     "detail": "1 anchor(s): abstained 1; 3 lead(s) with no template (reentrancy)"
+    }
+   },
+   "status": "flagged_only",
+   "detected_by": [],
+   "reproduced_by": [],
+   "flagged_by": [
+    "weirdness"
+   ],
+   "false_positive_by": [
+    "weirdness"
+   ],
+   "has_fixed": true,
+   "location": {
+    "structural": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    },
+    "slither": null,
+    "union": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    }
+   },
+   "unmapped_signal": []
+  },
+  {
+   "entry": "revert-lend-v3oracle-decimals-overflow",
+   "source": "real-pair",
+   "class": "arithmetic",
+   "vulnerable": {
+    "structural": {
+     "result": "missed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "missed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:abstained_at_deployment",
+     "detail": "explored 0/1 contracts; statements 0/0; gave up: other 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "fixed": {
+    "structural": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "raised nothing"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:abstained_at_deployment",
+     "detail": "explored 0/1 contracts; statements 0/0; gave up: other 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_applicable",
+     "reason": "engine does not apply",
+     "detail": "no lead a frozen template covers"
+    }
+   },
+   "status": "missed",
+   "detected_by": [],
+   "reproduced_by": [],
+   "flagged_by": [],
+   "false_positive_by": [],
+   "has_fixed": true,
+   "location": {
+    "structural": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    },
+    "slither": null,
+    "union": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    }
+   },
+   "unmapped_signal": []
+  },
+  {
+   "entry": "revert-lend-v3utils-execute-caller",
+   "source": "real-pair",
+   "class": "access-control",
+   "vulnerable": {
+    "structural": {
+     "result": "detected",
+     "reason": null,
+     "detail": "raised access-control"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "missed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:abstained_at_deployment",
+     "detail": "explored 0/1 contracts; statements 0/0; gave up: other 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_analysed",
+     "reason": "abstained:old_solidity_not_compiled",
+     "detail": "2 anchor(s): abstained 2"
+    }
+   },
+   "fixed": {
+    "structural": {
+     "result": "false_positive",
+     "reason": "false-alarm",
+     "detail": "raised access-control"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "no question"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:abstained_at_deployment",
+     "detail": "explored 0/1 contracts; statements 0/0; gave up: other 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_analysed",
+     "reason": "abstained:old_solidity_not_compiled",
+     "detail": "2 anchor(s): abstained 2"
+    }
+   },
+   "status": "detected",
+   "detected_by": [
+    "structural"
+   ],
+   "reproduced_by": [],
+   "flagged_by": [],
+   "false_positive_by": [
+    "structural"
+   ],
+   "has_fixed": true,
+   "location": {
+    "structural": {
+     "hit_file": true,
+     "hit_line": true,
+     "hit_line_strict": false,
+     "hit_function": true,
+     "class_match": "strict"
+    },
+    "slither": null,
+    "union": {
+     "hit_file": true,
+     "hit_line": true,
+     "hit_line_strict": false,
+     "hit_function": true,
+     "class_match": "strict"
+    }
+   },
+   "unmapped_signal": []
+  },
+  {
+   "entry": "revert-lend-v3vault-onerc721-reentrancy",
+   "source": "real-pair",
+   "class": "reentrancy",
+   "vulnerable": {
+    "structural": {
+     "result": "detected",
+     "reason": null,
+     "detail": "raised access-control, reentrancy"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "flagged_unclassified",
+     "reason": null,
+     "detail": "18 question(s)"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:abstained_at_deployment",
+     "detail": "explored 0/1 contracts; statements 0/0; gave up: other 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_analysed",
+     "reason": "abstained:old_solidity_not_compiled",
+     "detail": "3 anchor(s): abstained 3; 3 lead(s) with no template (reentrancy)"
+    }
+   },
+   "fixed": {
+    "structural": {
+     "result": "false_positive",
+     "reason": "false-alarm",
+     "detail": "raised access-control, reentrancy"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "false_positive",
+     "reason": "flagged",
+     "detail": "12 question(s)"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:abstained_at_deployment",
+     "detail": "explored 0/1 contracts; statements 0/0; gave up: other 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_analysed",
+     "reason": "abstained:old_solidity_not_compiled",
+     "detail": "3 anchor(s): abstained 3; 3 lead(s) with no template (reentrancy)"
+    }
+   },
+   "status": "detected",
+   "detected_by": [
+    "structural"
+   ],
+   "reproduced_by": [],
+   "flagged_by": [
+    "weirdness"
+   ],
+   "false_positive_by": [
+    "structural",
+    "weirdness"
+   ],
+   "has_fixed": true,
+   "location": {
+    "structural": {
+     "hit_file": true,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": "strict"
+    },
+    "slither": null,
+    "union": {
+     "hit_file": true,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": "strict"
+    }
+   },
+   "unmapped_signal": []
+  },
+  {
+   "entry": "revert-lend-v3vault-permit-token",
+   "source": "real-pair",
+   "class": "signature",
+   "vulnerable": {
+    "structural": {
+     "result": "missed",
+     "reason": null,
+     "detail": "raised access-control, reentrancy"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "flagged_unclassified",
+     "reason": null,
+     "detail": "13 question(s)"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:abstained_at_deployment",
+     "detail": "explored 0/1 contracts; statements 0/0; gave up: other 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_analysed",
+     "reason": "abstained:old_solidity_not_compiled",
+     "detail": "1 anchor(s): abstained 1; 3 lead(s) with no template (reentrancy)"
+    }
+   },
+   "fixed": {
+    "structural": {
+     "result": "rejected_fixed",
+     "reason": null,
+     "detail": "raised access-control, reentrancy"
+    },
+    "slither": {
+     "result": "not_analysed",
+     "reason": "abstained:compile_failed",
+     "detail": null
+    },
+    "weirdness": {
+     "result": "false_positive",
+     "reason": "flagged",
+     "detail": "13 question(s)"
+    },
+    "apex": {
+     "result": "not_analysed",
+     "reason": "abstained:abstained_at_deployment",
+     "detail": "explored 0/1 contracts; statements 0/0; gave up: other 1; violations 0 (unvalidated)"
+    },
+    "foundry": {
+     "result": "not_analysed",
+     "reason": "abstained:old_solidity_not_compiled",
+     "detail": "1 anchor(s): abstained 1; 3 lead(s) with no template (reentrancy)"
+    }
+   },
+   "status": "flagged_only",
+   "detected_by": [],
+   "reproduced_by": [],
+   "flagged_by": [
+    "weirdness"
+   ],
+   "false_positive_by": [
+    "weirdness"
+   ],
+   "has_fixed": true,
+   "location": {
+    "structural": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    },
+    "slither": null,
+    "union": {
+     "hit_file": false,
+     "hit_line": false,
+     "hit_line_strict": false,
+     "hit_function": false,
+     "class_match": null
+    }
+   },
+   "unmapped_signal": []
+  }
+ ]
+}
