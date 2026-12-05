@@ -121,7 +121,9 @@ describe.skipIf(skipIntegration)("bounty suggestions (0053)", () => {
     const r = await req(TOKEN, "POST", `/v1/bounties/suggestions/${id}/reject`, { note: "SYNTHETIC not a security bounty" });
     expect([r.statusCode, r.json().status, r.json().program_id, r.json().decision_note]).toEqual([200, "rejected", null, "SYNTHETIC not a security bounty"]);
     expect((await req(TOKEN, "POST", "/v1/bounties/suggestions/0b6c3c0e-8d7e-4c55-9d38-5f0f8f1f3a11/approve", {})).statusCode).toBe(404);
-    await expect(db.pool.query("DELETE FROM bounty_suggestions WHERE id = $1", [id])).rejects.toThrow(/kept/);
+    // the trigger refuses even the owner; the runtime role is refused earlier still (no DELETE grant) when tests run as it
+    await expect(db.ownerPool.query("DELETE FROM bounty_suggestions WHERE id = $1", [id])).rejects.toThrow(/kept/);
+    await expect(db.pool.query("DELETE FROM bounty_suggestions WHERE id = $1", [id])).rejects.toThrow(/kept|permission denied/);
     const open = (await db.pool.query("SELECT id FROM bounty_suggestions WHERE status = 'suggested' LIMIT 1")).rows[0].id as string;
     await expect(db.pool.query("UPDATE bounty_suggestions SET url = 'https://evil.example/' WHERE id = $1", [open])).rejects.toThrow(/cannot change/);
   });
@@ -155,8 +157,10 @@ describe.skipIf(skipIntegration)("bounty suggestions (0053)", () => {
     expect(ok.statusCode, ok.body).toBe(201);
     const failed = await req(grok.token, "POST", "/v1/council/participant/scout-runs", run({ status: "failed", error: "SYNTHETIC X search timed out", kept: 0 }));
     expect(failed.statusCode).toBe(201);
-    await expect(db.pool.query("UPDATE bounty_scout_runs SET kept = 99")).rejects.toThrow(/append-only/);
-    await expect(db.pool.query("DELETE FROM bounty_scout_runs")).rejects.toThrow(/append-only/);
+    await expect(db.ownerPool.query("UPDATE bounty_scout_runs SET kept = 99")).rejects.toThrow(/append-only/);
+    await expect(db.ownerPool.query("DELETE FROM bounty_scout_runs")).rejects.toThrow(/append-only/);
+    await expect(db.pool.query("UPDATE bounty_scout_runs SET kept = 99")).rejects.toThrow(/append-only|permission denied/);
+    await expect(db.pool.query("DELETE FROM bounty_scout_runs")).rejects.toThrow(/append-only|permission denied/);
     for (let i = 2; i < 24; i += 1) expect((await req(grok.token, "POST", "/v1/council/participant/scout-runs", run())).statusCode).toBe(201);
     const over = await req(grok.token, "POST", "/v1/council/participant/scout-runs", run());
     expect([over.statusCode, over.json().error]).toEqual([429, "rate_limited"]);
