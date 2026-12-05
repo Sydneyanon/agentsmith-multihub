@@ -15,7 +15,7 @@ const HOLDS = (v: boolean | null): string => (v === true ? "holds" : v === false
 
 export function renderReadinessTv(r: Readiness): string {
   const defs = `${r.defs.path} @ ${r.defs.commit ?? "uncommitted"}`;
-  const gateSrc = (g: Readiness["gates"][number]) => esc(g.source.length ? g.source.map((s) => `${s.path} @ ${s.commit ?? "uncommitted"}`).join("; ") : `${defs} · no source file yet`);
+  const gateSrc = (g: Readiness["gates"][number]) => esc(g.source.length ? g.source.map((s) => `${s.path} @ ${s.commit ?? "uncommitted"}`).join("; ") : `${defs} · derived: the gate's committed definition (no source file yet)`);
   const cells = r.gates.map((g) => `<td class="seg ${CLS[g.status] ?? "unset"}" data-ident>${esc(g.id)}</td>`).join("");
   const rows = r.gates.map((g) => `<tr class="${CLS[g.status] ?? "unset"}"><td class="id" data-ident>${esc(g.id)}<br><span class="v">v${esc(g.version)}</span></td>`
     + `<td class="lbl"><b data-src="${gateSrc(g)}">${esc(g.label)}</b><br><span class="live" data-src="${gateSrc(g)}">${esc(g.live)}</span>`

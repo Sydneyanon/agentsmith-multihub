@@ -12,6 +12,7 @@ import { forgeView } from "./forge/forge.js";
 import { libraryView } from "../library/view.js";
 import { loopView } from "./loop/loop.js";
 import { LEDGER } from "./loop/ledger.generated.js";
+import { ACTIVE_DAYS, MIN_REASONING, PROGRESS_DAYS, RECORDS } from "./limits.js";
 
 /**
  * The Brain tab's data (operator token): the truth loop as the records show it. Reading only, except the owner's own verdict on a lead.
@@ -36,8 +37,6 @@ export type Standing = "confirmed" | "false_positive" | "withdrawn" | "refuted" 
 export const STANDINGS: readonly Standing[] = ["confirmed", "false_positive", "withdrawn", "refuted", "reproduced", "survived_challenge", "unresolved", "unchallenged"];
 const FORGE = "foundry-forge";
 const REPRODUCTION_STEPS = ["specialist_reproduce", "foundry_validate"];
-const ACTIVE_DAYS = 7;
-const RECORDS = 40;
 
 /** One row per lead with its latest challenge, reproduction and human outcomes, and the standing derived from them. */
 const LEADS_CTE = `
@@ -177,7 +176,7 @@ export async function brainView(pool: Pool, now = Date.now()): Promise<Record<st
       count(*) FILTER (WHERE challenges > 0)::int AS challenged, count(*) FILTER (WHERE standing IN ('refuted','false_positive','withdrawn'))::int AS wrong,
       count(*) FILTER (WHERE standing = 'survived_challenge')::int AS survived_challenge, count(*) FILTER (WHERE standing = 'reproduced')::int AS reproduced,
       count(*) FILTER (WHERE standing = 'confirmed')::int AS confirmed
-    FROM leads WHERE created_at > now() - interval '30 days' GROUP BY 1 ORDER BY 1`));
+    FROM leads WHERE created_at > now() - interval '${PROGRESS_DAYS} days' GROUP BY 1 ORDER BY 1`));
   // ---- history: every week since the first lead (UTC, weeks start on Monday), with the running total of verified findings
   const weeks = await q(`WITH ${LEADS_CTE} SELECT to_char(date_trunc('week', created_at AT TIME ZONE 'UTC'), 'YYYY-MM-DD') AS week, count(*)::int AS leads,
       count(*) FILTER (WHERE standing IN ('refuted','false_positive','withdrawn'))::int AS wrong, count(*) FILTER (WHERE standing = 'reproduced')::int AS reproduced,
@@ -188,7 +187,7 @@ export async function brainView(pool: Pool, now = Date.now()): Promise<Record<st
   const history = weeks.map((r) => { const verified = Number(r.reproduced) + Number(r.confirmed); runVerified += verified; runConfirmed += Number(r.confirmed); runLessons += lessonsByWeek[r.week] ?? 0;
     return { week: r.week, leads: Number(r.leads), wrong: Number(r.wrong), verified, reproduced: Number(r.reproduced), confirmed: Number(r.confirmed), adjudicated: Number(r.adjudicated),
       cumulative_verified: runVerified, cumulative_confirmed: runConfirmed, cumulative_lessons: runLessons }; }).slice(-52);
-  const lessonsByDay = count(await q("SELECT to_char(date_trunc('day', created_at AT TIME ZONE 'UTC'), 'YYYY-MM-DD') AS day, count(*)::int AS n FROM knowledge_items WHERE created_at > now() - interval '30 days' GROUP BY 1"), "day", {});
+  const lessonsByDay = count(await q(`SELECT to_char(date_trunc('day', created_at AT TIME ZONE 'UTC'), 'YYYY-MM-DD') AS day, count(*)::int AS n FROM knowledge_items WHERE created_at > now() - interval '${PROGRESS_DAYS} days' GROUP BY 1`), "day", {});
 
   const leadLast = iso(leadMeta.last_at), chLast = iso(chMeta.last_at);
   const rpLast = [iso(rpMeta.last_at), iso(rpStepMeta.last_at)].filter(Boolean).sort().pop() ?? null;
@@ -473,7 +472,7 @@ export function registerBrainRoutes(app: FastifyInstance, pool: Pool | undefined
     const named = (request.body as { verdict?: unknown } | null)?.verdict;
     if (!full && typeof named === "string" && (VERDICTS_NOT_YET as readonly string[]).includes(named)) return reply.code(409).send({ error: "verdict_not_storable_yet", message: adjudicationVocabulary().note });
     const sev = z.enum(SEVERITIES).optional();
-    const b = z.object({ verdict: z.enum(["confirmed", "false_positive", "insufficient_evidence", "unresolved", ...(full ? VERDICTS_NOT_YET : [])] as [FullVerdict, ...FullVerdict[]]), reasoning: text(10),
+    const b = z.object({ verdict: z.enum(["confirmed", "false_positive", "insufficient_evidence", "unresolved", ...(full ? VERDICTS_NOT_YET : [])] as [FullVerdict, ...FullVerdict[]]), reasoning: text(MIN_REASONING),
       severity_reported: sev, severity_judged: sev, duplicate_of_lead: z.string().uuid().optional(), duplicate_of_reference: z.string().trim().min(3).max(500).optional(), scope_basis: z.string().trim().min(3).max(2000).optional() }).strict()
       .superRefine((d, c) => {
         const bad = (message: string) => c.addIssue({ code: z.ZodIssueCode.custom, message });

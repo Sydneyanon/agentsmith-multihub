@@ -2,7 +2,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { brainBody, findingsFunnel, forgePanel, needsLines, type Brain, type Forge } from "../src/view-brain.js";
+import { brainBody, findingsFunnel, forgePanel, ITEMS_CAP, MIN_REASONING, needsLines, PROGRESS_DAYS, STAGE_STATUS, type Brain, type Forge } from "../src/view-brain.js";
 import { renderLoopBody, type LoopData, type LoopImprovement } from "../src/view-loop.js";
 import { readinessBar, type Readiness, type ReadinessGate } from "../src/readiness.js";
 import { brainHero } from "../src/brain-hero.js";
@@ -12,12 +12,12 @@ import type { PipelineInputs } from "../src/pipeline.js";
 import type { Board, BoardItem } from "../src/view-bounty-board.js";
 import type { EngineEvaluation, EvalMeasurement } from "../src/types.js";
 import { liveInvestigationSection } from "../src/live-investigation.js";
-import { num, staleSince, updatedText } from "../src/num.js";
+import { fmt, num, staleSince, updatedText, type Fmt } from "../src/num.js";
 import type { Ctx } from "../src/ctx.js";
 import type { InvModel } from "../src/view-investigation.js";
 import type { Mission, MissionRun } from "../src/types.js";
-import { CONSTANT, constantsCited, strayDigits } from "./no-source-walk.js";
-import { scan } from "./no-source-static.js";
+import { CONSTANT, constantsCited, FMT_SHAPE, identProblem, sourceProblem, strayDigits } from "./no-source-walk.js";
+import { scan, SCANNED } from "./no-source-static.js";
 
 // "No source, no number" (Grok b06039ef #8 item 1, #15 section 8). Fixtures are made-up records in the real shapes.
 const flush = () => new Promise((r) => setTimeout(r, 0));
@@ -49,7 +49,7 @@ describe("num() and the panel clock", () => {
     expect(staleSince(null, 30_000, now)).toBe("stale: the record carries no time");
   });
   it("the walker flags a bare digit and accepts num(), times and marked identifiers", () => {
-    const d = document.createElement("div"); d.innerHTML = '<p>3 leads</p><p>updated 2026-12-05 08:00:00 UTC · 5 min ago</p><p><span data-src="x">7</span></p><p><span data-ident>run 1a2b3c4d</span></p>';
+    const d = document.createElement("div"); d.innerHTML = '<p>3 leads</p><p>updated 2026-12-05 08:00:00 UTC · 5 min ago</p><p><span data-src="GET /v1/brain @ 2026-12-05T08:00:00Z">7</span></p><p><span data-ident>run 1a2b3c4d</span></p>';
     expect(strayDigits(d)).toEqual(["p: 3 leads"]);
   });
 });
@@ -91,8 +91,10 @@ beforeAll(() => { HTMLCanvasElement.prototype.getContext = (() => null) as never
 const gate = (id: string, status: ReadinessGate["status"], version = 2): ReadinessGate => ({ id, label: `Gate ${id}: 3 engines agree`, version, status, live: `12 of 38 cases (${id})`, note: "re-read on 5 Dec 2026",
   source: status === "in progress" ? [] : [{ path: "eval/loop/run-2026-12-01.json", commit: "abc1234", sha256: "0".repeat(64) }],
   thresholds: [{ rule: "at least 30 verdicts by a person", set_by: status === "threshold not set" ? null : "TSK", holds: status === "pass" ? true : status === "fail" ? false : null, reading: "12 so far" }] });
-const READY: Readiness = { schema: "agentsmith-readiness/1", passed: 2, total: 5, rule: "Gates passed out of all 8 gates; threshold not set never counts.", defs: { path: "eval/loop/readiness-gates.json", commit: "abc1234" },
-  generated_at: "2026-12-05T08:00:00Z", gates: [gate("G1", "pass"), gate("G2", "pass"), gate("G3", "fail"), gate("G4", "in progress"), gate("G5", "threshold not set")] };
+// READY is synthetic (made-up gate texts) but internally consistent with the committed definitions (Grok 13 C edit 6): eight gates G1..G8
+// as in eval/loop/readiness-gates.json, total 8, passed = the gates with status pass
+const READY: Readiness = { schema: "agentsmith-readiness/1", passed: 2, total: 8, rule: "Gates passed out of all 8 gates; threshold not set never counts.", defs: { path: "eval/loop/readiness-gates.json", commit: "abc1234" },
+  generated_at: "2026-12-05T08:00:00Z", gates: [gate("G1", "pass"), gate("G2", "pass"), gate("G3", "fail"), gate("G4", "in progress"), gate("G5", "threshold not set"), gate("G6", "in progress"), gate("G7", "threshold not set"), gate("G8", "fail")] };
 const R_SRC = "GET /v1/brain/readiness @ 2026-12-05T08:00:00Z";
 
 const meas = (over: Partial<EvalMeasurement> = {}): EvalMeasurement => ({ id: "m1", component: "structural", metric: "recall", set: { id: "q004", description: "31 real bugs", kind: "real" }, numerator: 12, denominator: 38, clusters: null,
@@ -185,7 +187,7 @@ describe("Brain page: no source, no number", () => {
 describe("readiness bar: no source, no number", () => {
   it("'N of M gates passed': exact text, each number with the readiness record as its source; gate texts carry their record", () => {
     const el = readinessBar(READY); const c = el.querySelector(".rd-count")!;
-    expect(c.textContent).toBe("2 of 5 gates passed"); expect(nums(c)).toEqual([["2", R_SRC], ["5", R_SRC]]);
+    expect(c.textContent).toBe("2 of 8 gates passed"); expect(nums(c)).toEqual([["2", R_SRC], ["8", R_SRC]]);
     expect(srcOf([...el.querySelectorAll(".rd-live [data-src]")][0]!)).toBe(R_SRC);
     expect(strayDigits(el)).toEqual([]);
   });
@@ -222,7 +224,7 @@ describe("the server TV pages: no source, no number", () => {
   it("GET /hub/readiness: the count with its committed source and derivation; gate ids and sources are identifiers", async () => {
     const { renderReadinessTv } = (await api("brain/readiness-tv.ts")) as { renderReadinessTv: (r: Readiness) => string };
     const d = page(renderReadinessTv(READY)); const c = d.querySelector(".count")!;
-    expect(c.textContent).toBe("2 of 5 gates passed"); expect(srcOf(c)).toBe("eval/loop/readiness-gates.json @ abc1234 · derived: gates with status pass, of all gates");
+    expect(c.textContent).toBe("2 of 8 gates passed"); expect(srcOf(c)).toBe("eval/loop/readiness-gates.json @ abc1234 · derived: gates with status pass, of all gates");
     expect(strayDigits(d.body)).toEqual([]);
     expect(strayDigits(page(renderReadinessTv({ ...READY, passed: 0, gates: [] })).body)).toEqual([]);
   });
@@ -243,4 +245,88 @@ describe("static check: no number becomes text without num()", () => {
     expect(r.unused.map((u) => `${u.file}: ${u.line}`)).toEqual([]);
     expect(r.regions.filter((x) => x.to < 0 || !x.reason)).toEqual([]);
   }, 60_000);
+});
+
+// ---- Grok 13 C: the walker checks the values it trusts, not only their presence -----------------------------------------------------
+const walk = (html: string) => { const d = document.createElement("div"); d.innerHTML = html; return strayDigits(d); };
+describe("Grok 13 C edit 1: a data-src follows the grammar, a .num is one formatter shape, a data-ident is a named identifier", () => {
+  it("Grok's probes fail: a none, empty or made-up source, and a metric hidden in data-ident", () => {
+    for (const probe of ['<span data-src="none">42 leads</span>', '<span data-src="">42 leads</span>', '<span data-src="x">42</span>', '<div data-src="x"><p>9999 bugs</p></div>',
+      '<span data-ident>42 leads, 87% caught</span>']) expect(walk(probe), probe).not.toEqual([]);
+  });
+  it("the grammar: constant on the CONSTANT list, a query at an ISO time or time unknown, a path at a commit or uncommitted, an optional derivation", () => {
+    for (const ok of ["constant ITEMS_CAP in apps/web/src/view-brain.ts", "constant intervalMs in apps/web/src/live.ts (livePanel: REFRESH_MS or the page's intervalMs)",
+      "GET /v1/brain @ 2026-12-05T08:00:00Z", "GET /v1/brain @ 2026-12-05T08:00:00.123Z", "GET /v1/brain @ time unknown", "GET /v1/loop, GET /v1/brain @ time unknown · derived: count of the items",
+      "GET /v1/research/runs/1/investigation @ 2026-12-05T08:00:00Z", "eval/loop/readiness-gates.json @ abc1234", "eval/x.json @ uncommitted", "eval/a.json @ abc1234; eval/b.json @ uncommitted",
+      "eval/loop/readiness-gates.json @ abc1234 · derived: gates with status pass, of all gates"]) expect(sourceProblem(ok), ok).toBeNull();
+    for (const bad of [null, "", "none", "x", " · derived: a + b", "GET /v1/brain @ 2026-12-05T08:00:00Z · derived: ", "GET /v1/brain", "GET /v1/brain @ yesterday", "GET /v1/brain @ 9999-99-99T00:00:00Z",
+      "constant NOT_LISTED in apps/web/src/x.ts", "constant ITEMS_CAP in", "eval/x.json @ main", "eval/x.json @ abc1234 · no source file yet", "a source @ abc1234", "GET /v1/a @ time unknown; eval/x.json @ abc1234"])
+      expect(sourceProblem(bad), String(bad)).not.toBeNull();
+  });
+  it("every named formatter's output has its shape, and a .num outside the shapes fails; a .no-data holds exactly \"no data\"", () => {
+    const samples: Record<Fmt, number[]> = { count: [0, 3, -2, 41.6], exact: [0.25, 3, 1e-7, -1.5], ms: [120, 0.4], s: [30, 1.5], pct: [0.5, 1], ordinal: [3], plus: [2], usd: [1000, 2.5], fixed1: [3.14, -2], fixed2: [0.487, 12], pct1: [0.316] };
+    expect(Object.keys(FMT_SHAPE).sort()).toEqual(Object.keys(fmt).sort());
+    for (const [f, vs] of Object.entries(samples) as Array<[Fmt, number[]]>) for (const v of vs) expect(fmt[f](v)).toMatch(FMT_SHAPE[f]!);
+    const S = 'data-src="GET /v1/brain @ time unknown"';
+    expect(walk(`<span class="num" ${S}>42</span><span class="num" ${S}>12.5%</span><span class="num no-data">no data</span>`)).toEqual([]);
+    expect(walk(`<span class="num" ${S}>42 leads</span>`)).toHaveLength(1);
+    expect(walk(`<span class="num no-data" ${S}>0</span>`)).toHaveLength(1);
+    expect(walk('<span class="num no-data">No data yet</span>')).toHaveLength(1);
+    expect(num(null, null).hasAttribute("data-src")).toBe(false); // no source: no data-src at all, never "none"
+  });
+  it("identifier shapes pass; a percent, a decimal or a count with a noun in data-ident fails", () => {
+    for (const ok of ["1a2b3c4d", "d".repeat(40), "00000000-0000-4000-8000-000000000001", "acme2/vault1", "acme2/vault1 @ abc1234", "eval/loop/run-2026-12-01.json @ abc1234", "Vault.sol:12-34",
+      "G4", "v2", "G1 v2", "structural-2.3.1", "0.5.16", "T1", "phase 1", "01", "3.", "10", "LX-0001, LX-0005", "worker-7", "run 1a2b3c4d", "X-STATE-SEQUENCE@2-experiment", "analyze_structure: running"])
+      expect(identProblem(ok), ok).toBeNull();
+    for (const bad of ["42 leads, 87% caught", "87%", "12.5", "3 Checks", "run took 12.5 s", "4 of 31", "1234"]) expect(identProblem(bad), bad).not.toBeNull();
+  });
+});
+
+describe("Grok 13 C edit 2: dates are calendar dates in 2020-2099", () => {
+  it("impossible or out-of-range dates fail; real ones and relative times pass", () => {
+    for (const bad of ["1234-56-78", "9999-99-99", "40 Mar 1234", "2026-13-01", "2026-12-32", "2019-12-05", "2100-01-01", "32 Mar 2026", "5 Oct 1999", "2026-12-05 24:00:00 UTC", "2026-02-30T25:00:00Z"])
+      expect(walk(`<p>${bad}</p>`), bad).not.toEqual([]);
+    for (const ok of ["2026-12-05", "2020-01-01", "2099-12-31", "5 Oct 2026", "05 Oct 2026", "31 Dec 2099", "2026-12-05 08:00:00 UTC", "2026-12-05T08:00:00Z", "2026-12-05T08:00:00.123Z", "5 min ago", "3 h ago", "99 d ago"])
+      expect(walk(`<p>${ok}</p>`), ok).toEqual([]);
+  });
+});
+
+describe("Grok 13 C edit 3: tooltips", () => {
+  it("a title holding a number fails unless its element carries a source in the grammar; times and API routes in a title pass", () => {
+    expect(walk('<span title="42 leads">x</span>')).toHaveLength(1);
+    expect(walk('<span title="42 leads" data-src="none">x</span>')).toHaveLength(2);
+    expect(walk('<span title="42 leads" data-src="GET /v1/brain @ time unknown">x</span>')).toEqual([]);
+    expect(walk('<span title="updated 2026-12-05 08:00:00 UTC, 3 h ago">x</span><div title="GET /v1/brain/library, /v1/brain">x</div>')).toEqual([]);
+  });
+  it("residual for batch 2: aria-label is not checked yet", () => { expect(walk('<span aria-label="42 leads">x</span>')).toEqual([]); });
+});
+
+describe("Grok 13 C edit 4: the Brain page claims only what part 2 checks", () => {
+  it("the Brain page's sentence is the sourcing rule, and no checked page or TV page claims more", () => {
+    const read = (f: string) => readFileSync(join(import.meta.dirname, "../src", f), "utf8");
+    expect(read("view-brain.ts")).toContain('"Every number on this page shows its source; a number the page cannot source says no data.');
+    const claims = [...SCANNED.map((f) => [f, read(f)]), ...["brain/readiness-tv.ts", "mission/live-tv.ts"].map((f) => [f, readFileSync(join(import.meta.dirname, "../../api/src", f), "utf8")])]
+      .flatMap(([f, t]) => [...t!.matchAll(/["`]([^"`\n]*\b(?:every|each|all) (?:number|figure|value)s?\b[^"`\n]*)["`]/gi)].map((m) => `${f}: ${m[1]}`));
+    expect(claims).toEqual(["view-brain.ts: Every number on this page shows its source; a number the page cannot source says no data. For the whole pipeline around the Brain, see "]);
+  });
+});
+
+describe("Grok 13 C edit 5: the page's constants equal the API's", () => {
+  it("ITEMS_CAP, PROGRESS_DAYS, MIN_REASONING and the active window of the stage hints are the API's values (apps/api/src/brain/limits.ts)", async () => {
+    const api = (await import(/* @vite-ignore */ join(import.meta.dirname, "../../api/src/brain/limits.ts"))) as { RECORDS: number; PROGRESS_DAYS: number; MIN_REASONING: number; ACTIVE_DAYS: number };
+    expect(ITEMS_CAP).toBe(api.RECORDS); expect(PROGRESS_DAYS).toBe(api.PROGRESS_DAYS); expect(MIN_REASONING).toBe(api.MIN_REASONING);
+    expect(STAGE_STATUS["active"]!.hint).toContain(`last ${api.ACTIVE_DAYS} days`); expect(STAGE_STATUS["idle"]!.hint).toContain(`last ${api.ACTIVE_DAYS} days`);
+    const brainTs = readFileSync(join(import.meta.dirname, "../../api/src/brain/brain.ts"), "utf8");
+    // the API reads them from limits.ts, not from copies
+    expect(brainTs).toContain('from "./limits.js"'); expect(brainTs).not.toMatch(/interval '\d+ days'/); expect(brainTs).toContain("reasoning: text(MIN_REASONING)"); expect(brainTs).toContain("LIMIT ${RECORDS}");
+  });
+});
+
+describe("Grok 13 C edit 6: the readiness fixture agrees with the committed definitions", () => {
+  it("eight gates as in eval/loop/readiness-gates.json, total 8, passed = gates with status pass", () => {
+    const defs = JSON.parse(readFileSync(join(import.meta.dirname, "../../../eval/loop/readiness-gates.json"), "utf8")) as { gates?: Array<{ id: string }> } | Array<{ id: string }>;
+    const ids = (Array.isArray(defs) ? defs : defs.gates ?? []).map((g) => g.id);
+    expect(READY.gates.map((g) => g.id)).toEqual(ids); expect(READY.total).toBe(ids.length); expect(READY.total).toBe(8);
+    expect(READY.passed).toBe(READY.gates.filter((g) => g.status === "pass").length);
+  });
 });

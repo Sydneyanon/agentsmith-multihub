@@ -1,6 +1,6 @@
 import { h } from "./dom.js";
 import { plural } from "./format.js";
-import { derived, I, ident, live, N, nodes, num, pl, plainOf, R, T, type Rich, type Source } from "./num.js";
+import { derived, I, live, N, nodes, num, pl, plainOf, R, srcText, stepNo, T, type Rich, type Source } from "./num.js";
 import { FALLBACK, FLASH_MS, SHIMMER, SPARK_CYCLE_MS, flashRipple, prefersReduced, readPalette, rng, spriteCache, sparkTrail, synapses } from "./neuron-kit.js";
 import type { Brain, Forge, StageKey } from "./view-brain.js";
 import type { LoopData } from "./view-loop.js";
@@ -298,7 +298,7 @@ export function brainHero(opts: BrainHeroOptions = {}): BrainHero {
     if (!model) return;
     steps.replaceChildren(...RING.map((k) => h("li", { class: `bnh-step${model!.latest === k ? " is-latest" : ""}${focus() === k ? " is-focus" : ""}`, "data-region": k, style: `--tone: var(${TONE_VAR[k]})` },
       h("button", { type: "button", "aria-pressed": String(pinned === k), title: model!.latest === k ? "The latest real record landed here" : "", onclick: () => { pinned = pinned === k ? null : k; setCaption(); drawIfStill(); } },
-        ident(stepLabel(k)), model!.latest === k ? h("span", { class: "sr-only" }, " (latest record)") : null))));
+        h("span", {}, stepNo(RING.indexOf(k) + 1), ` ${STEP_NAME[k]}`), model!.latest === k ? h("span", { class: "sr-only" }, " (latest record)") : null))));
   }
   function renderChips(): void {
     if (!model) return;
@@ -464,6 +464,8 @@ export function brainHero(opts: BrainHeroOptions = {}): BrainHero {
     brain = b; model = heroModel(b, forge, selected, extra); frames = replayFrames(b);
     paths = new Map(model.tracts.map((t) => [t.key, tractPath(t)]));
     replayBtn.disabled = frames.length === 0; replayBtn.title = frames.length ? `Plays ${plural(frames.length, "stored week")} of records, one week at a time` : "No weekly history is stored yet";
+    // the tooltip names the count of stored weeks: the button carries its source (the walker checks title attributes, Grok 13 C edit 3)
+    if (frames.length) replayBtn.setAttribute("data-src", srcText(derived(model.windowSrc, "count of replayed weeks (history, the last 12)")!)); else replayBtn.removeAttribute("data-src");
     if (!frames.length) replayBtn.textContent = "No weeks to replay yet";
     else if (mode !== "replay") replayBtn.textContent = "▶ Replay the last weeks";
     renderChips(); renderSteps(); setStatus(); setCaption();

@@ -2,7 +2,7 @@ import { h, s } from "./dom.js";
 import { blurb } from "./plain.js";
 import { badge, errorState } from "./components.js";
 import { exactTime, relativeTime } from "./format.js";
-import { derived, I, ident, joinR, konst, live, N, nodes, num, pl, plainOf, R, recText, stepNo, T, type Rich, type Source } from "./num.js";import { livePanel } from "./live.js";
+import { derived, I, ident, joinR, konst, live, N, nodes, num, pl, plainOf, R, recText, srcText, stepNo, T, type Rich, type Source } from "./num.js";import { livePanel } from "./live.js";
 import { describeError } from "./api.js";
 import type { Ctx } from "./ctx.js";
 import type { EngineEvaluation, Mission } from "./types.js";
@@ -26,7 +26,7 @@ import { libraryLoadError, libraryMakeup, libraryPanel, loadLibrary, understandi
  * (brain-hero.ts), three question cards, and everything else folded under "Details": what it's doing now, the library, the
  * found records, how it's getting better and the decisions, each with the full records behind "Show the records".
  *
- * Rules of this page: every number is a count of stored rows; a stage with no rows stays dark; a bright spark stands for a
+ * Rules of this page: every number shows its source (num.ts) and one the page cannot source says no data; a stage with no rows stays dark; a bright spark stands for a
  * record written in the last 24 hours and for nothing else, so a quiet day has no sparks. Operating is not the same as being
  * right: each stage shows its status and, separately, whether its quality has been measured. Engine performance is Sentinel's
  * (the same registry, linked here, not copied), and there is no overall score.
@@ -74,6 +74,8 @@ export const STAGE_STATUS: Record<string, Word> = {
   storing_only: { label: "Storing, not learning", tone: "amber", hint: "Records are stored and linked; no model or policy has measurably improved from them." },
   not_learning: { label: "Not yet learning", tone: "grey", hint: "No lesson is stored and nothing is fed back." },
 };
+/** the active and idle hints name the API's activity window (ACTIVE_DAYS in apps/api/src/brain/limits.ts); a badge whose hint holds it carries that source */
+const stageBadge = (w: Word): HTMLElement => { const b = badge(w); if (/\d/.test(w.hint ?? "")) b.setAttribute("data-src", srcText(konst("ACTIVE_DAYS", "apps/api/src/brain/limits.ts"))); return b; };
 const DARK = new Set(["no_records", "not_operational", "awaiting_outcomes", "not_learning"]);
 const COUNT_LABEL: Record<string, string> = {
   leads: "leads stored", with_evidence: "with cited code evidence", runs: "investigations with leads", sources: "engines or agents that produced them", non_production_excluded: "non-production leads excluded before storage",
@@ -111,7 +113,7 @@ export const pulses = (fired: number, cap = 6): number => Math.max(0, Math.min(c
 export function stageDetail(st: BrainStage, src: Source = BRAIN0): HTMLElement {
   const w = word(STAGE_STATUS, st.status);
   return h("section", { class: "bn-detail", id: "bn-detail", "aria-label": `${st.title} records` },
-    h("div", { class: "bn-card-top" }, h("h2", {}, stepNo(st.index, 2), ` · ${st.title} · the records`), badge(w)),
+    h("div", { class: "bn-card-top" }, h("h2", {}, stepNo(st.index, 2), ` · ${st.title} · the records`), stageBadge(w)),
     h("p", { class: "small muted" }, "Status rule: ", recText(st.status_rule, src), "."),
     h("dl", { class: "bn-dl bn-dl-wide" }, ...Object.entries(st.counts).flatMap(([k, v]) => [h("dt", {}, COUNT_LABEL[k] ?? words(k)), h("dd", {}, num(v, src))])),
     h("p", { class: `bn-quality ${st.quality.measured ? "is-measured" : ""}` }, h("b", {}, ...(st.quality.measured ? ["QUALITY · MEASURED on ", num(st.quality.sample, src), " "] : ["QUALITY · NOT MEASURED "])), recText(st.quality.text, src)),
@@ -292,7 +294,7 @@ export function engineProfileCard(p: EngineProfileView, src: Source = BRAIN0): H
       : R`${n(d["attempts"])} attempts · ${n(d["supports"])} supported · ${n(d["abstained"])} couldn't test`;
     return h("tr", {}, h("th", {}, words(c.class), c.declared ? null : h("small", {}, " not declared")), h("td", {}, ...nodes(devText)),
       h("td", { class: c.adjudicated.n ? "" : "zero" }, ...nodes(c.adjudicated.n ? R`${N(c.adjudicated.confirmed, src)} confirmed · ${N(c.adjudicated.false_positive, src)} false positive${c.adjudicated.other ? R` · ${N(c.adjudicated.other, src)} other` : null}` : [N(c.adjudicated.n, src)])),
-      h("td", {}, ...(c.reliability === "NOT MEASURED" ? [h("span", { class: "bn-nm", title: c.reliability_missing.join("; ") }, "NOT MEASURED"), h("small", { class: "muted" }, " ", recText(c.reliability_missing.join("; "), src))]
+      h("td", {}, ...(c.reliability === "NOT MEASURED" ? [h("span", { class: "bn-nm", title: c.reliability_missing.join("; "), "data-src": srcText(src) }, "NOT MEASURED"), h("small", { class: "muted" }, " ", recText(c.reliability_missing.join("; "), src))]
         : nodes(R`${N(c.reliability.confirmed_of_adjudicated, src, "fixed2")} (n = ${N(c.reliability.n, src)})`)))); };
   const prodLine: Rich | null = prod ? R`${prod.steps.length ? joinR(prod.steps.map((x) => R`${N(x.n, src)} ${words(x.status)}`), ", ") : "no step recorded"}${prod.median_seconds !== null ? R` · median ${N(prod.median_seconds, src, "s")}` : null} · ${N(prod.leads, src)} leads · ${N(prod.evaluations.supports, src)} supports, ${N(prod.evaluations.weakens, src)} weakens, ${N(prod.evaluations.abstained, src)} couldn't test · ${N(prod.adjudicated, src)} judged by a person` : null;
   return h("details", { class: "bn-engine", "data-engine": p.id },
@@ -541,7 +543,7 @@ export function needsLines(b: Brain, a: Autopilot | null, f: Forge | null, src: 
 export function stageRow(st: BrainStage, selected: boolean, src: Source = BRAIN0): HTMLElement {
   const w = word(STAGE_STATUS, st.status);
   return h("a", { class: `bn-row tone-${w.tone}${DARK.has(st.status) ? " bn-dark" : ""}${selected ? " is-selected" : ""}`, href: `#/brain/${st.key}`, "aria-current": selected ? "true" : null },
-    h("span", { class: "bn-row-name" }, `${STAGE_PLAIN[st.key]} `, h("small", {}, `(${st.title})`)), badge(w), h("b", {}, num(st.records, src)),
+    h("span", { class: "bn-row-name" }, `${STAGE_PLAIN[st.key]} `, h("small", {}, `(${st.title})`)), stageBadge(w), h("b", {}, num(st.records, src)),
     h("small", { class: "bn-row-q" }, ...(st.quality.measured ? ["Quality measured on ", num(st.quality.sample, src), "."] : ["Quality not measured yet."]), st.last_at ? ` Last record ${relativeTime(st.last_at)}.` : " No record yet."));
 }
 export interface BrainExtra { live?: HTMLElement | null; engines: EngineEvaluation | null; autopilot: Autopilot | null; forge?: Forge | null; library?: Library | null; libraryLoad?: LibraryLoad; mission?: Mission | null; loop?: LoopData | null; board?: Board | null; scoreboard?: Scoreboard | null; readiness?: Readiness | null }
@@ -634,6 +636,6 @@ export function renderBrain(ctx: Ctx, stage?: string, sub?: string): HTMLElement
       mission: mission && mission.scout && Array.isArray(mission.scout.recent_runs) ? mission : null, loop: loop && Array.isArray(loop.improvements) && !!loop.efficiency ? loop : null, board: board && Array.isArray(board.items) ? board : null, scoreboard: isScoreboard(scoreboard) ? scoreboard : null, readiness: isReadiness(readiness) ? readiness : null };
   }, (d) => brainBody(d.b, selected, { live: liveSec, engines: d.engines, autopilot: d.autopilot, forge: d.forge, libraryLoad: d.libraryLoad, mission: d.mission, loop: d.loop, board: d.board, scoreboard: d.scoreboard, readiness: d.readiness }, hero ??= brainHero()), { generatedAt: (d) => d.b.generated_at, intervalMs: 30_000 });
   return h("div", { class: "view" }, h("div", { class: "view-head" }, h("h1", {}, "AgentSmith Brain"),
-    blurb("brain"), h("p", { class: "muted small" }, "Every number is a count of stored records: no score, no simulation. For the whole pipeline around the Brain, see ", h("a", { href: "#/loop" }, "Loop"), ".")), live);
+    blurb("brain"), h("p", { class: "muted small" }, "Every number on this page shows its source; a number the page cannot source says no data. For the whole pipeline around the Brain, see ", h("a", { href: "#/loop" }, "Loop"), ".")), live);
 }
 

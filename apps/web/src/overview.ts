@@ -9,7 +9,7 @@ import { findingsFunnel, type Forge } from "./view-brain.js";
  * The top of the Brain and Loop tabs, the same on both (Grok, dashboard thread, structure pass):
  *   1. one plain status line;  2. "What needs you?", only when something does;  3. the shared brain picture (brain-hero.ts);
  *   4. three cards, each a question with one number, one sentence and "Show more";  5. everything else folded under "Details".
- * Every number is a stored count from a reply passed in; a reply that could not be loaded says so instead of showing a number.
+ * Every number shows its source (num.ts): a reply passed in, or a named derivation of it; a reply that could not be loaded says so instead of showing a number.
  */
 /** GET /v1/engine/scoreboard: the committed Phase 1 scoreboard (dev only). Only the fields the page shows. */
 export interface Scoreboard { headline: { caught: number; of: number; label: string; basis: string }; generated_at: string; commit: string; q004_index_sha256: string; heldout: boolean }

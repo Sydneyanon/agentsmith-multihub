@@ -5,7 +5,7 @@ import { derived, I, ident, joinR, live, N, nodes, num, pl, R, recText, T, type 
 
 /**
  * "What it doesn't understand yet": the understanding map of the Security Knowledge Library (GET /v1/brain/library), in plain English,
- * with the records behind "Show the records". Same rules as the rest of the Brain tab: every number is a count of stored records; a
+ * with the records behind "Show the records". Same rules as the rest of the Brain tab: every number shows its source (num.ts); a
  * level is derived from study records by fixed thresholds and is never a score; synthetic practice pairs never count as real; nothing
  * is called understood on real code without a development-pool loop, and nothing higher exists without a blind test.
  */

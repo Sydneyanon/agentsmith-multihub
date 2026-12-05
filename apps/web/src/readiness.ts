@@ -1,5 +1,5 @@
 import { h } from "./dom.js";
-import { ident, live, num, recText, type Source } from "./num.js";
+import { ident, live, num, recText, srcText, type Source } from "./num.js";
 
 /**
  * "Readiness to go live" (GET /v1/brain/readiness): the bar near the top of the brain page. It is computed from the eight named
@@ -30,7 +30,7 @@ export function readinessBar(r: Readiness | null): HTMLElement {
   return h("section", { class: "rd", "aria-label": "Readiness to go live" },
     h("div", { class: "rd-head" }, h("h2", { class: "rd-title" }, "Readiness to go live"), h("span", { class: "rd-count" }, num(r.passed, src), " of ", num(r.total, src), " gates passed")),
     h("div", { class: "rd-track", role: "img", "aria-label": `${r.passed} of ${r.total} gates passed` },
-      ...r.gates.map((g) => h("span", { class: `rd-seg tone-${TONE[g.status]}`, title: `${g.id} ${g.label}: ${g.status}` }))),
+      ...r.gates.map((g) => h("span", { class: `rd-seg tone-${TONE[g.status]}`, title: `${g.id} ${g.label}: ${g.status}`, "data-src": srcText(src) }))),
     h("p", { class: "small muted" }, recText(r.rule, src)),
     h("ul", { class: "rd-list" }, ...r.gates.map((g) => gateRow(g, src))));
 }

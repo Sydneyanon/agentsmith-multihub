@@ -46,7 +46,7 @@ export type Fmt = keyof typeof fmt;
 const ok = (v: number | null | undefined, src: Source | null): v is number => v !== null && v !== undefined && Number.isFinite(v) && !!src;
 
 export function num(value: number | null | undefined, src: Source | null, f: Fmt = "count"): HTMLSpanElement {
-  if (!ok(value, src)) return h("span", { class: "num no-data", "data-src": src ? srcText(src) : "none" }, "no data");
+  if (!ok(value, src)) return h("span", { class: "num no-data", ...(src ? { "data-src": srcText(src) } : {}) }, "no data");
   return h("span", { class: "num", "data-src": srcText(src!) }, fmt[f](value));
 }
 /** an identifier (run id, commit, version, gate id, repository, a fixed step label): a name, never a count */
@@ -54,7 +54,7 @@ export const ident = (t: string): HTMLSpanElement => h("span", { "data-ident": "
 /** a fixed step label ("01", "3."): its place in a fixed list, a name and not a count (listed in the report as a decorative ordinal) */
 export const stepNo = (n: number, pad = 0, suffix = ""): HTMLSpanElement => ident(`${String(n).padStart(pad, "0")}${suffix}`);
 /** text a record carries verbatim (a rule, a reading, a note): shown as the record states it, with that record as its source */
-export const recText = (t: Child | Child[], src: Source | null): HTMLSpanElement => h("span", { class: "rec", "data-src": src ? srcText(src) : "none" }, ...(Array.isArray(t) ? t : [t]));
+export const recText = (t: Child | Child[], src: Source | null): HTMLSpanElement => h("span", { class: "rec", ...(src ? { "data-src": srcText(src) } : {}) }, ...(Array.isArray(t) ? t : [t]));
 
 // ---- rich text: a sentence whose numbers keep their sources. Pure data (no DOM), so models stay testable; nodes() renders it.
 export type NumSeg = { num: number | null | undefined; src: Source | null; f?: Fmt };
