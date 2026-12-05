@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { acGuard, fixVerified, arCheck, reGuard, reTransfer, ucRequire } from "./mutate.js";
+import { acGuard, compileCheck, fixVerified, arCheck, isNoopCall, reGuard, reTransfer, ucRequire } from "./mutate.js";
 
 const v04 = (body: string) => `pragma solidity ^0.4.24;\ncontract C {\n    address owner;\n    mapping(address => uint) bal;\n${body}\n}\n`;
 
@@ -68,6 +68,24 @@ describe("mutation fixed controls (CLAUDE-BRIEF N-13)", () => {
       const diff = a.flatMap((x, i) => (x === b[i] ? [] : [i + 1]));
       expect(diff, c.id).toEqual(c.changed_lines);
     }
+  });
+});
+
+describe("compile check and no-op calls (Grok, Phase 1 round 2)", () => {
+  const SRC = "pragma solidity ^0.4.18;\ncontract C {\n  function f(address a) public {\n    a.call.value(1);\n    a.call(bytes4(1));\n  }\n}\n";
+  it("never wraps a low-level call that is not invoked, and fails a control whose labelled line is one", () => {
+    expect([isNoopCall("a.call.value(1);"), isNoopCall("a.call.gas(5).value(x(1));"), isNoopCall("a.call.value(1)();"), isNoopCall("a.call(d);")]).toEqual([true, true, false, false]);
+    const r = ucRequire(SRC)!; expect(r.changed).toEqual([5]); expect(r.text.split("\n")[3]).toBe("    a.call.value(1);");
+    expect(fixVerified("UC-REQUIRE", r.text, { lines: [5], functions: [] }).verified).toBe(true);
+    expect(fixVerified("UC-REQUIRE", r.text, { lines: [4], functions: [] }).problems).toEqual(["line 4: the labelled statement is a low-level call that is never invoked (a no-op): no mechanical fix exists"]);
+  });
+  it("compiles the mutant with the highest pinned solc that compiles the original", () => {
+    const calls: string[] = []; const compile = (v: string, src: string) => { calls.push(`${v}:${src}`); return { ok: !src.includes("BAD") && !(v === "0.4.26" && src.includes("OLD")), error: src.includes("BAD") ? "Error: x" : "" }; };
+    const orig = "pragma solidity ^0.4.11; // OLD";
+    expect(compileCheck(orig, `${orig} fixed`, ["0.4.11", "0.4.26", "0.8.30"], compile)).toEqual({ status: "ok", solc: "0.4.11" });
+    expect(compileCheck(orig, `${orig} BAD`, ["0.4.11", "0.4.26"], compile)).toEqual({ status: "fixed-fails", solc: "0.4.11", error: "Error: x" });
+    expect(compileCheck("pragma solidity 0.4.9;", "x", ["0.4.11", "0.4.26"], compile).status).toBe("no-pinned-solc");
+    expect(compileCheck("pragma solidity ^0.4.11; BAD", "x", ["0.4.11"], compile)).toEqual({ status: "original-fails", tried: ["0.4.11"] });
   });
 });
 

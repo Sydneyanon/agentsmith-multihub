@@ -13,19 +13,27 @@
  *                function of each contract that holds a labelled line (owner-only contracts); the deployer is a private variable of
  *                that contract, so a guard never names a variable its contract does not declare
  *   AR-CHECK     arithmetic (pre-0.8): an overflow or underflow require before each +=, -=, *= or a = b + c / b - c / b * c on a labelled line
- * Whether a mutant compiles is decided by the runner (Slither's compile): a mutant that does not compile is reported, not counted.
- * fixVerified (Grok, Phase 1 verification): an engine-independent check of each mutant's postcondition. A control whose fix is not
- * verified is listed with its problems and left out of the rates.
+ * fixVerified (Grok, Phase 1 verification): an engine-independent check of each mutant's postcondition.
+ * compileCheck (Grok, Phase 1 round 2): the mutant must compile with the pinned solc that compiles its original (per-file pragma
+ * selection over the tools image's solc set, as the Slither runner does). fixVerified is static and shares helpers with the generator,
+ * so it cannot catch a mutant that does not compile; this check can.
+ * A control that fails either check is listed in controls.json with its reason and is NOT written to entries.json, so it is never run
+ * and never enters a rate. A no-op `x.call.value(v);` (never invoked) is not a call: it is never wrapped, and when it is the labelled
+ * line the control has no mechanical fix and fails fixVerified.
  *
- *   npx tsx scripts/calibration/mutate.ts <entries.json> <library store> <labels.json> <out dir>
+ *   npx tsx scripts/calibration/mutate.ts <entries.json> <library store> <labels.json> <out dir> [--solc-dir <dir>]
+ *   (default solc dir: ~/.cache/agentsmith-tools/image/solc; one sub-directory per version holding a `solc` binary)
  */
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
+import { selectSolc } from "../../apps/api/src/engine/tools/solc-select.js";
 import { functionSpans, stripNonCode, type Label } from "./labels.js";
 type Loc = Pick<Label, "lines" | "functions">;
 
-export const MUTATION_SCHEMA = "agentsmith-mutation-controls/2";
+export const MUTATION_SCHEMA = "agentsmith-mutation-controls/3";
 export type Kind = "UC-REQUIRE" | "RE-GUARD" | "RE-TRANSFER" | "AC-GUARD" | "AR-CHECK";
 export const KINDS_BY_CLASS: Readonly<Record<string, readonly Kind[]>> = {
   "unchecked-call": ["UC-REQUIRE"], reentrancy: ["RE-GUARD", "RE-TRANSFER"], "access-control": ["AC-GUARD"], arithmetic: ["AR-CHECK"],
@@ -38,6 +46,9 @@ export function pragmaMinor(text: string): number | null {
   const v = /0\.(\d+)/.exec(m[1]!); return v ? Number(v[1]) : null;
 }
 const LOW = /\.(call|send|delegatecall|callcode)\b/;
+/** `a.call.value(v);`, `a.call;`, `a.call.gas(g).value(v);`: a low-level call member that is never invoked (a no-op, not a call) */
+const NOOP_CALL = /\.(?:call|delegatecall|callcode)(?:\s*\.\s*(?:value|gas)\s*\((?:[^()]|\([^()]*\))*\))*\s*;$/;
+export const isNoopCall = (stmt: string) => NOOP_CALL.test(stmt.trim());
 /** the ORIGINAL text of a line, over the span its comment-stripped form occupies (strings kept, comments dropped) */
 export function origTrimmed(orig: string, stripped: string): string {
   const start = stripped.search(/\S/); if (start < 0) return "";
@@ -58,7 +69,7 @@ export function ucRequire(text: string): { text: string; changed: number[] } | n
   const minor = pragmaMinor(text) ?? 4; const code = stripNonCode(text).split("\n"); const lines = text.split("\n"); const changed: number[] = [];
   for (let i = 0; i < lines.length; i++) {
     const c = code[i]!.trim();
-    if (!LOW.test(c) || !c.endsWith(";")) continue;
+    if (!LOW.test(c) || !c.endsWith(";") || isNoopCall(c)) continue;
     const named = NAMED_RESULT.exec(c);
     if (named) { if (!checkedLater(code, i, named[1]!)) { lines[i] = `${lines[i]!.replace(/\s+$/, "")} require(${named[1]});`; changed.push(i + 1); } continue; }
     if (/^(require|assert|if|return|while|for|bool|var|\(|emit)\b/.test(c) || /^[\w.[\]]+\s*=[^=]/.test(c) || /\b(require|assert)\s*\(/.test(c)) continue;
@@ -172,6 +183,7 @@ export function fixVerified(kind: Kind, fixed: string, label: Loc): { verified: 
   if (kind === "UC-REQUIRE") {
     codeLines.forEach((raw, i) => {
       const c = raw.trim(); if (!LOW.test(c)) return;
+      if (isNoopCall(c)) { if (label.lines.includes(i + 1)) problems.push(`line ${i + 1}: the labelled statement is a low-level call that is never invoked (a no-op): no mechanical fix exists`); return; }
       if (/\b(require|assert)\s*\(/.test(c) || /^(if|while)\b/.test(c) || /^\(bool __mutOk\d+,\)/.test(c)) return;
       const n = NAMED_RESULT.exec(c); if (n && checkedLater(codeLines, i, n[1]!)) return;
       if (/^return\b/.test(c)) { problems.push(`line ${i + 1}: low-level call result returned to the caller (not checked here)`); return; }
@@ -215,11 +227,37 @@ export function arCheck(text: string, label: Loc): { text: string; changed: numb
 }
 
 type E = { id: string; source: string; class: string; parts: { vulnerable_code: { status: string; where: string | null } } };
-export interface Control { id: string; source: "synthetic-mutation"; class: string; kind: Kind; from_entry: string; changed_lines: number[]; vulnerable_sha256: string; fixed_sha256: string; fix_verified: boolean; fix_problems: string[] }
+export type Compile = { status: "ok"; solc: string } | { status: "fixed-fails"; solc: string; error: string } | { status: "original-fails"; tried: string[] } | { status: "no-pinned-solc"; detail: string };
+type Compiler = (version: string, source: string) => { ok: boolean; error: string };
+
+/** a pinned solc set (one sub-directory per version, each holding `solc`) as a compiler; errors only, warnings ignored */
+export function solcDirCompiler(dir: string): { versions: string[]; compile: Compiler } {
+  const versions = existsSync(dir) ? readdirSync(dir).filter((v) => existsSync(join(dir, v, "solc"))) : [];
+  return { versions, compile: (version, source) => {
+    const tmp = mkdtempSync(join(tmpdir(), "mutc-")); const f = join(tmp, "c.sol"); writeFileSync(f, source);
+    try { const r = spawnSync(join(dir, version, "solc"), ["--bin", f], { encoding: "utf8", timeout: 120_000 });
+      return { ok: r.status === 0, error: (r.stderr ?? "").split("\n").filter((l) => /Error/.test(l)).slice(0, 3).join(" | ").replaceAll(tmp, "") };
+    } finally { rmSync(tmp, { recursive: true, force: true }); }
+  } };
+}
+
+/** the mutant must compile with the highest pinned solc (allowed by the pragma) that compiles the original */
+export function compileCheck(original: string, fixed: string, versions: readonly string[], compile: Compiler): Compile {
+  const choice = selectSolc(original, versions); if (!choice.ok) return { status: "no-pinned-solc", detail: choice.detail };
+  for (const v of choice.candidates) {
+    if (!compile(v, original).ok) continue;
+    const r = compile(v, fixed); return r.ok ? { status: "ok", solc: v } : { status: "fixed-fails", solc: v, error: r.error };
+  }
+  return { status: "original-fails", tried: choice.candidates };
+}
+
+export interface Control { id: string; source: "synthetic-mutation"; class: string; kind: Kind; from_entry: string; changed_lines: number[]; vulnerable_sha256: string; fixed_sha256: string; fix_verified: boolean; fix_problems: string[]; compile: Compile | null; included: boolean }
 
 const isMain = process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href;
 if (isMain) {
-  const [entriesPath, store, labelsPath, out] = process.argv.slice(2);
+  const args = process.argv.slice(2); const si = args.indexOf("--solc-dir"); const solcDir = si >= 0 ? args.splice(si, 2)[1]! : join(homedir(), ".cache/agentsmith-tools/image/solc");
+  const [entriesPath, store, labelsPath, out] = args; const solc = solcDirCompiler(solcDir);
+  if (!solc.versions.length) { console.error(`mutate.ts: no pinned solc under ${solcDir}: the compile check cannot run`); process.exit(2); }
   if (!entriesPath || !store || !labelsPath || !out) { console.error("usage: mutate.ts <entries.json> <library store> <labels.json> <out dir>"); process.exit(2); }
   const entries = (JSON.parse(readFileSync(entriesPath, "utf8")) as { entries: E[] }).entries.filter((e) => e.source === "smartbugs-curated" && e.parts.vulnerable_code.status === "present");
   const labels = (JSON.parse(readFileSync(labelsPath, "utf8")) as { labels: Record<string, Label> }).labels;
@@ -234,13 +272,14 @@ if (isMain) {
       const id = `mut-${kind.toLowerCase()}-${e.id.replace(/^sb-/, "")}`; const dir = join(out, "entries", id); mkdirSync(dir, { recursive: true });
       writeFileSync(join(dir, "vulnerable.sol"), text); writeFileSync(join(dir, "fixed.sol"), r.text);
       const fv = fixVerified(kind, r.text, label);
-      const c: Control = { id, source: "synthetic-mutation", class: e.class, kind, from_entry: e.id, changed_lines: r.changed, vulnerable_sha256: sha(text), fixed_sha256: sha(r.text), fix_verified: fv.verified, fix_problems: fv.problems };
-      controls.push(c);
-      libEntries.push({ id, source: "synthetic-mutation", class: e.class, partition: "synthetic", parts: { vulnerable_code: { status: "present", where: `entries/${id}/vulnerable.sol` }, fixed_code: { status: "present", where: `entries/${id}/fixed.sol` } }, mutation: { kind, from_entry: e.id, changed_lines: r.changed, fix_verified: fv.verified, fix_problems: fv.problems } });
+      const compiled = fv.verified ? compileCheck(text, r.text, solc.versions, solc.compile) : null;
+      const c: Control = { id, source: "synthetic-mutation", class: e.class, kind, from_entry: e.id, changed_lines: r.changed, vulnerable_sha256: sha(text), fixed_sha256: sha(r.text), fix_verified: fv.verified, fix_problems: fv.problems, compile: compiled, included: fv.verified && compiled?.status === "ok" };
+      controls.push(c); if (!c.included) continue;
+      libEntries.push({ id, source: "synthetic-mutation", class: e.class, partition: "synthetic", parts: { vulnerable_code: { status: "present", where: `entries/${id}/vulnerable.sol` }, fixed_code: { status: "present", where: `entries/${id}/fixed.sol` } }, mutation: { kind, from_entry: e.id, changed_lines: r.changed, fix_verified: fv.verified, fix_problems: fv.problems, compile: compiled } });
     }
   }
-  writeFileSync(join(out, "controls.json"), `${JSON.stringify({ schema: MUTATION_SCHEMA, label: "synthetic-mutation", controls, skipped }, null, 1)}\n`);
+  writeFileSync(join(out, "controls.json"), `${JSON.stringify({ schema: MUTATION_SCHEMA, label: "synthetic-mutation", solc_pinned: solc.versions, controls, skipped }, null, 1)}\n`);
   writeFileSync(join(out, "entries.json"), `${JSON.stringify({ entries: libEntries }, null, 1)}\n`);
   const by = (f: (c: Control) => string) => controls.reduce<Record<string, number>>((a, c) => ((a[f(c)] = (a[f(c)] ?? 0) + 1), a), {});
-  console.log(`[mutate] ${controls.length} mutation controls ${JSON.stringify(by((c) => c.kind))}; fix verified ${controls.filter((c) => c.fix_verified).length}, not verified ${JSON.stringify(by((c) => (c.fix_verified ? "ok" : c.kind)))}; ${skipped.length} not applicable`);
+  console.log(`[mutate] ${controls.length} mutation controls ${JSON.stringify(by((c) => c.kind))}; fix verified ${controls.filter((c) => c.fix_verified).length}, not verified ${JSON.stringify(by((c) => (c.fix_verified ? "ok" : c.kind)))}; compile ${JSON.stringify(by((c) => c.compile?.status ?? "not checked"))}; included ${controls.filter((c) => c.included).length}; ${skipped.length} not applicable`);
 }

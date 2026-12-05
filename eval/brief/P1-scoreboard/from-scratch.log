@@ -1,0 +1,30 @@
+$ git rev-parse HEAD
+5656fba11d4393879d9738a4ed1f858580fd1a7d
+$ npx tsx scripts/calibration/scoreboard.ts --from-scratch --work <empty> --out <sb-out>
+2026-12-05T01:26:11Z
+Phase 1 scoreboard (agentsmith-phase1-scoreboard/1)
+1 confirmed historical vulns detected: 4/31 at labelled location (strict class 4, broadened 0); file level 6/31  [real pairs: function-level (labelled function); no exact-line label exists for them]
+2 still missed: 27/31  {"did_not_run":0,"file_level_only":2,"unmapped_detector_fired":2,"flagged_without_class":6,"no_capability":17}
+3 false positives on fixed (flagged/analysed):
+    real     structural claimed-class     4/31 = 12.9%
+    real     slither    claimed-class     0/1 = 0.0%
+    real     weirdness  any-flag          9/31 = 29.0%
+    real     apex       any-flag          0/7 = 0.0%
+    real     foundry    template-supports 0/0
+    mutation structural claimed-class     3/132 = 2.3%
+    mutation slither    claimed-class     56/129 = 43.4%
+    mutation weirdness  any-flag          35/132 = 26.5%
+    mutation apex       any-flag          6/128 = 4.7%
+    mutation foundry    template-supports 1/17 = 5.9%
+4 vulns reproduced (real): 0/31 (Foundry ran on 0; fixed twin also supported 0)
+4 vulns reproduced (library): 1/153 (Foundry ran on 19; fixed twin also supported 0)
+4 vulns reproduced (mutation_synthetic): 0/132 (Foundry ran on 17; fixed twin also supported 1)
+5 improvements independently verified (n=6 candidates): graded 5, Sentinel confirmed on held-out with fixed controls 0, Grok verified 0, TSK merged 0
+6 previously missed now detected (apex): 0 of 276 comparable
+6 previously missed now detected (foundry): 0 of 36 comparable
+6 previously missed now detected (slither): 0 of 276 comparable
+6 previously missed now detected (structural): 0 of 316 comparable
+6 previously missed now detected (weirdness): 0 of 316 comparable
+unmeasured engines: challenge, claude
+exit 0
+2026-12-05T01:58:08Z

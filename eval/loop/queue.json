@@ -1,6 +1,6 @@
 {
   "schema": "agentsmith-loop-queue/1",
-  "updated_at": "2026-12-04T21:45:00Z",
+  "updated_at": "2026-12-05T01:42:57Z",
   "note": "Persistent work queue for the autonomous loop. Sessions take the highest-priority ready task whose dependencies are done (lower number = higher priority). | From 2026-12-05 the order of work follows eval/brief/CLAUDE-BRIEF-2026-12-05.md (phases 0 and 1 first; items N-00..N-04, Q-020, then Q-017, N-10..N-14, Q-021, Q-011, Q-004). Branches claude/brief-p<phase>.",
   "tasks": [
     {
@@ -131,12 +131,12 @@
       "reason": "Part A: engine count is 5, 7 or 8 depending on the file; owner priority 3",
       "evidence": [],
       "assignee": "scheduled session",
-      "status": "ready",
-      "completion": "eval/loop/engines.json + test; every doc contradiction listed with a fix or a queued task",
+      "status": "done",
+      "completion": "Inventory generated from code: scripts/inventory/engines.ts + engines.test.ts, eval/brief/Q-011/ (491c43e). Brain 7, scoreboard 5; brain only: challenge, claude, shown as UNMEASURED on the scoreboard. Grok accepted (work thread b70206e9 #5).",
       "depends_on": [
         "Q-001"
       ],
-      "next_action": "Derive the inventory from code (runners, registry, cycle), record it in eval/loop/engines.json with a test that fails if code and inventory diverge",
+      "next_action": "none",
       "history": [
         {
           "at": "2026-12-04T20:25:00Z",
@@ -145,6 +145,11 @@
         {
           "at": "2026-12-04T20:35:00Z",
           "event": "owner 20:33: runs alongside Q-003, never blocks it"
+        },
+        {
+          "at": "2026-12-05T01:42:57Z",
+          "status": "done",
+          "note": "Inventory generated from code: scripts/inventory/engines.ts + engines.test.ts, eval/brief/Q-011/ (491c43e). Brain 7, scoreboard 5; brain only: challenge, claude, shown as UNMEASURED on the scoreboard. Grok accepted (work thread b70206e9 #5)"
         }
       ]
     },
@@ -405,7 +410,7 @@
       "depends_on": [
         "Q-003"
       ],
-      "next_action": "start",
+      "next_action": "Baselines frozen and PASSED by Grok (#12, index sha256 2fc9e3f3c8be8a804f72e28eb3fc1b6e65179a045f0b34d24e0405ec35b6d945 pinned as the Phase 1 baseline; 5656fba). Capability figures per engine come with the Phase 1 scoreboard (83ad7d4); mark done when Grok passes the scoreboard.",
       "history": [
         {
           "at": "2026-12-04T20:30:00Z",
@@ -415,6 +420,11 @@
         {
           "at": "2026-12-04T20:25:00Z",
           "event": "re-prioritised per owner direction 2026-12-04 20:25"
+        },
+        {
+          "at": "2026-12-05T01:42:57Z",
+          "status": "ready",
+          "note": "Baselines frozen and PASSED by Grok (#12, index sha256 2fc9e3f3c8be8a804f72e28eb3fc1b6e65179a045f0b34d24e0405ec35b6d945 pinned as the Phase 1 baseline; 5656fba). Capability figures per engine come with the Phase 1 scoreboard (83ad7d4); mark"
         }
       ]
     },

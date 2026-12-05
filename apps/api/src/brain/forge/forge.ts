@@ -15,23 +15,27 @@ import { REACH_QUALIFICATIONS } from "./qualification-reach.generated.js";
 import { QUALIFICATIONS } from "./qualification.generated.js";
 import type { QualificationRecord } from "./qualify.js";
 import { allPass, type CheckResult } from "./selection.js";
+import { realMisses, SCORING_SOURCES } from "./sources.js";
+import { enginesClaiming } from "../../library/classes.js";
 
 /** Every committed qualification record: the static suites (`npm run brain:forge`) and the real-forge reach suite (`npm run brain:forge:reach`). */
 export const ALL_QUALIFICATIONS: readonly QualificationRecord[] = [...QUALIFICATIONS, ...REACH_QUALIFICATIONS];
 
 export const FORGE_VERSION = "brain-forge/1";
 
-export interface Weakness { id: string; kind: Lesson["cause"]; statement: string; metric: { name: string; value: string }; evidence: string[]; lessons: string[] }
+export interface Weakness { id: string; kind: Lesson["cause"]; statement: string; metric: { name: string; value: string }; evidence: string[]; lessons: string[];
+  /** blind spots and capability gaps: the capability an engine candidate would need, "<language>-<class>" (PR3 groups by it) */
+  needed_capability?: string }
 
 type J = Record<string, any>;
-/** Fixed weakness rules over committed records (W1 to W4). Thresholds were set here, before the map was first computed. */
+/** Fixed weakness rules over committed records (W1 to W6). Thresholds were set here, before the map was first computed. */
 export function weaknesses(): Weakness[] {
   const out: Weakness[] = []; const base = DEV_BASELINE as unknown as J;
   // W1 blind spot: a documented item no producing engine located
   for (const k of (base.union?.by_neither ?? []) as string[]) {
     const item = DEV_BASELINE_KEY.find((x) => x.id === k);
     out.push({ id: `W-BLIND-${k}`, kind: "blind-spot", statement: `No engine located ${k}${item ? ` (${item.contract}.${item.function}, ${item.class})` : ""}.`,
-      metric: { name: "producers locating it", value: "0 of 2" }, evidence: ["eval/dev/engine-baseline-nssc-1/result.json"], lessons: [] });
+      metric: { name: "producers locating it", value: "0 of 2" }, evidence: ["eval/dev/engine-baseline-nssc-1/result.json"], lessons: [], ...(item ? { needed_capability: `solidity-${item.class}` } : {}) });
   }
   // W2 reach: an executor that abstains on at least half of at least 10 attempts
   const execs = (base.executors ?? {}) as Record<string, J>;
@@ -48,11 +52,30 @@ export function weaknesses(): Weakness[] {
   // W4 model defects: every lesson of that cause not yet shown to have helped on real code
   for (const l of LESSONS) if (l.cause === "model-defect" && lessonStatus(l).status !== "helped")
     out.push({ id: `W-MODEL-${l.id}`, kind: "model-defect", statement: l.observed, metric: { name: "lesson status", value: lessonStatus(l).status }, evidence: l.evidence, lessons: [l.id] });
+  // W5 capability gap (registered source P1-real-pairs): per needed capability, the confirmed real development pairs no engine located
+  // and no engine fired at (route engine-candidate: no_capability, or flagged only without a class). One weakness per capability.
+  const rm = realMisses(); const src = SCORING_SOURCES.find((x) => x.kind === "real-pair-misses")!;
+  const gaps = new Map<string, typeof rm.misses>();
+  for (const m of rm.misses.filter((x) => x.route === "engine-candidate")) gaps.set(m.needed_capability, [...(gaps.get(m.needed_capability) ?? []), m]);
+  for (const [cap, ms] of gaps) {
+    const none = ms.filter((m) => m.reason === "no_capability").length;
+    const claimed = rm.no_capability_groups.find((g) => g.needed_capability === cap)?.claimed_by ?? [];
+    out.push({ id: `W-GAP-${cap}`, kind: "blind-spot", needed_capability: cap, evidence: [src.path], lessons: [],
+      statement: `${ms.length} confirmed real ${ms.length === 1 ? "bug" : "bugs"} of class ${ms[0]!.class} missed: ${none} with nothing fired, ${ms.length - none} flagged only without a class; ${claimed.length ? `the class is claimed by ${claimed.join(" and ")}, which raised nothing that counts` : "no engine claims the class"} (${ms.map((m) => m.id).join(", ")}).`,
+      metric: { name: `missed of ${rm.n} confirmed dev pairs`, value: `${ms.length} (nothing fired ${none})` } });
+  }
+  // W6 mapping: an engine fired at the bug (unmapped detector, or a counting finding in the file but not the function); the fix is
+  // the class map or the location rule, not a new engine (route N-30).
+  for (const m of rm.misses.filter((x) => x.route === "N-30"))
+    out.push({ id: `W-MAP-${m.id}`, kind: "mapping", evidence: [src.path], lessons: [],
+      statement: `${m.id} (${m.class}): ${m.closest.engines.join(", ")} ${m.closest.why}.`, metric: { name: "miss reason", value: m.reason } });
   return out;
 }
 
-export interface Proposal { id: string; rule: string; addresses: string[]; lessons: string[]; idea: string; preregistration_draft: { fixtures: string; comparison: string; pass_rule: string; real_code: string } }
-/** Fixed proposal rules (PR1 to PR4): each weakness kind has one kind of answer, and every proposal cites what it acts on. */
+export interface Proposal { id: string; rule: string; addresses: string[]; lessons: string[]; idea: string;
+  /** PR3 only: extend-existing when an engine's class map already claims the class (it should have found these), else new-engine */
+  engine_change?: { kind: "extend-existing" | "new-engine"; engines: string[] }; preregistration_draft: { fixtures: string; comparison: string; pass_rule: string; real_code: string } }
+/** Fixed proposal rules (PR1 to PR5): each weakness kind has one kind of answer, and every proposal cites what it acts on. */
 export function proposals(ws: Weakness[] = weaknesses()): Proposal[] {
   const by = (k: Weakness["kind"]) => ws.filter((w) => w.kind === k);
   const out: Proposal[] = [];
@@ -64,9 +87,22 @@ export function proposals(ws: Weakness[] = weaknesses()): Proposal[] {
   if (reach.length) out.push({ id: "P-REACH", rule: "PR2", addresses: reach.map((w) => w.id), lessons: [...new Set(reach.flatMap((w) => w.lessons))],
     idea: "Extend the executor at its largest abstention cause first (library linking, constructor arguments, writer kinds, argument types).",
     preregistration_draft: { fixtures: "a vulnerable fixture and a guarded twin for each new capability", comparison: "the old experiment version on the same fixtures: abstains; the new: decides", pass_rule: "vulnerable supported, twin not supported, no new false support", real_code: "abstention rate by cause on an unseen repository" } });
-  for (const w of by("blind-spot")) out.push({ id: `P-BLIND-${w.id.replace("W-BLIND-", "")}`, rule: "PR3", addresses: [w.id], lessons: w.lessons,
-    idea: `A specialist candidate for the mechanism no engine located (${w.statement})`,
-    preregistration_draft: { fixtures: "the mechanism, its fixed version, and a look-alike that is safe", comparison: "every existing producer on the same fixtures", pass_rule: "fires on the mechanism, not on the fix or the look-alike", real_code: "unseen repositories only: the item that exposed the blind spot is seen and cannot grade it" } });
+  // PR3, grouped by needed capability: one engine candidate per capability, biggest group first: items where nothing fired (a W1 blind
+  // spot counts one), then all items, then name (Grok, thread 6d3b380c #8.3)
+  const caps = new Map<string, Weakness[]>();
+  for (const w of by("blind-spot")) { const k = w.needed_capability ?? `unknown-${w.id}`; caps.set(k, [...(caps.get(k) ?? []), w]); }
+  const items = (w: Weakness, k: "all" | "silent") => (w.id.startsWith("W-GAP-") ? Number((k === "all" ? /^(\d+)/ : /nothing fired (\d+)/).exec(w.metric.value)?.[1] ?? 0) : 1);
+  const size = (ws2: Weakness[], k: "all" | "silent" = "all") => ws2.reduce((a, w) => a + items(w, k), 0);
+  for (const [cap, ws2] of [...caps].sort((a, b) => size(b[1], "silent") - size(a[1], "silent") || size(b[1]) - size(a[1]) || a[0].localeCompare(b[0])))
+    { const claimed = enginesClaiming(cap.replace(/^solidity-/, ""));
+    out.push({ id: `P-CAP-${cap}`, rule: "PR3", addresses: ws2.map((w) => w.id), lessons: [...new Set(ws2.flatMap((w) => w.lessons))],
+      engine_change: claimed.length ? { kind: "extend-existing", engines: claimed } : { kind: "new-engine", engines: [] },
+      idea: `An engine candidate for ${cap}: ${size(ws2)} known ${size(ws2) === 1 ? "bug" : "bugs"} no engine located, ${size(ws2, "silent")} with nothing fired (${ws2.map((w) => w.id).join(", ")}).`,
+      preregistration_draft: { fixtures: "each mechanism, its fixed version, and a safe look-alike", comparison: "every existing producer on the same fixtures", pass_rule: "fires on the mechanism, not on the fix or the look-alike", real_code: "unseen repositories only: the items that exposed the gap are seen and cannot grade it" } }); }
+  const mapping = by("mapping");
+  if (mapping.length) out.push({ id: "P-MAP-N30", rule: "PR5", addresses: mapping.map((w) => w.id), lessons: [],
+    idea: "Route to N-30: fix the class map or the location rule for detectors that fired at the bug; no new engine.",
+    preregistration_draft: { fixtures: "not needed: a mapping change, checked on the fixed versions for new false alarms", comparison: "the scoreboard before and after the mapping change", pass_rule: "the routed items count at their location; no new false alarm on fixed versions", real_code: "re-score the dev pairs; the held-out set only through Grok" } });
   const overlap = by("overlap");
   if (overlap.length) out.push({ id: "P-OVERLAP", rule: "PR4", addresses: overlap.map((w) => w.id), lessons: [...new Set(overlap.flatMap((w) => w.lessons))],
     idea: "Rank and report Brain-only questions first; measure contribution only on them.",
@@ -148,6 +184,7 @@ export function forgeView() {
     rule: "The Brain proposes, builds, qualifies and measures; it never promotes. Promotion needs the owner, an independent reviewer and a blind measurement.",
     lessons: LESSONS.map((l) => ({ ...l, ...lessonStatus(l) })),
     loops: loopEfficiency(),
+    sources: SCORING_SOURCES,
     weaknesses: ws, proposals: proposals(ws),
     candidates: CANDIDATES.map((c) => ({ ...c, ...candidateStage(c), promotion: promotionRequest(c.id) })),
     qualifications: ALL_QUALIFICATIONS.map((q) => ({ suite: q.suite, verdict: q.verdict, label: q.label, summary: q.summary })),

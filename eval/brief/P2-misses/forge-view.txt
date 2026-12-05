@@ -1,0 +1,76 @@
+$ npx tsx scripts/forge-view-text.ts   (forgeView(): sources, weaknesses and proposals only)
+
+sources:
+  P1-real-pairs real-pair-misses eval/brief/P2-misses/misses.json sha256 cd7f3fbb890e7e7dd564646284f47ea71b881a9b060af6a0f8691c0b36c1ce0a (dev; weaknesses() W5 capability gaps, W6 mapping)
+
+weaknesses:
+  W-BLIND-K3 [blind-spot solidity-reentrancy] producers locating it: 0 of 2
+      No engine located K3 (DAO.splitDAO, reentrancy).
+  W-REACH-CHALLENGE [experiment-reach] abstention: 84/93
+      challenge abstained on 84 of 93 attempts.
+  W-REACH-FOUNDRY [experiment-reach] abstention: 33/36
+      foundry abstained on 33 of 36 attempts.
+  W-REACH-LOOP-1 [experiment-reach] abstention: 59/60
+      brain-hypotheses-state/1 on state-conditions/1: the experiment abstained on 59 of 60 runs (LOOP-1).
+  W-OVERLAP-LOOP-1 [overlap] Brain-only share: 14/83
+      brain-hypotheses-state/1 on state-conditions/1: 14 of 83 questions were not already raised by an engine (LOOP-1).
+  W-MODEL-L1 [model-defect] lesson status: fix-qualified-on-synthetic-twins
+      11 of 14 Brain-only H2 questions were on WalletLibrary, whose writers run under `onlymanyowners(...)`, a gate `if (confirmAndCheck(op)) _;` with an indirect caller check. Builder state-conditions/1 recorded those writes as caller_guarded false.
+  W-MODEL-L2 [model-defect] lesson status: fix-qualified-on-synthetic-twins
+      2 Brain-only questions (HumanStandardToken.transferFrom <- transfer) came from looking up the ledger role under the inheriting contract; schema 1 keys it under the declaring StandardToken.
+  W-MODEL-L7 [model-defect] lesson status: fix-qualified-on-synthetic-twins
+      Found while fixing L2 on synthetic twins: builder v1 keeps one write per (variable, line); with `balances[msg.sender] -= v; balances[to] += v;` on one line it kept only the caller-keyed write, so a pair was skipped as self-scoped. Right answer, wrong reason.
+  W-GAP-solidity-arithmetic [blind-spot solidity-arithmetic] missed of 31 confirmed dev pairs: 5 (nothing fired 2)
+      5 confirmed real bugs of class arithmetic missed: 2 with nothing fired, 3 flagged only without a class; no engine claims the class (angle-transmuter-libgetters-unsafe-cast, asymmetry-reth-div-before-mul, caviar-privatepool-uint128-overflow, goodentry-gevault-pricex8-overflow, revert-lend-v3oracle-decimals-overflow).
+  W-GAP-solidity-reentrancy [blind-spot solidity-reentrancy] missed of 31 confirmed dev pairs: 4 (nothing fired 4)
+      4 confirmed real bugs of class reentrancy missed: 4 with nothing fired, 0 flagged only without a class; the class is claimed by structural and slither, which raised nothing that counts (angle-transmuter-redeemer-reentrancy, angle-transmuter-swapper-reentrancy, oz-erc1155supply-reentrancy, renft-create-erc1155-reentrancy).
+  W-GAP-solidity-denial-of-service [blind-spot solidity-denial-of-service] missed of 31 confirmed dev pairs: 2 (nothing fired 2)
+      2 confirmed real bugs of class denial-of-service missed: 2 with nothing fired, 0 flagged only without a class; no engine claims the class (caviar-ethrouter-approval-dos, renft-stop-hook-dos).
+  W-GAP-solidity-front-running [blind-spot solidity-front-running] missed of 31 confirmed dev pairs: 3 (nothing fired 2)
+      3 confirmed real bugs of class front-running missed: 2 with nothing fired, 1 flagged only without a class; no engine claims the class (caviar-factory-predictable-salt, oz-governor-proposal-frontrun, revert-lend-deadline-block-timestamp).
+  W-GAP-solidity-time-manipulation [blind-spot solidity-time-manipulation] missed of 31 confirmed dev pairs: 1 (nothing fired 0)
+      1 confirmed real bug of class time-manipulation missed: 0 with nothing fired, 1 flagged only without a class; no engine claims the class (nextgen-auction-timestamp-boundary).
+  W-GAP-solidity-business-logic [blind-spot solidity-business-logic] missed of 31 confirmed dev pairs: 1 (nothing fired 1)
+      1 confirmed real bug of class business-logic missed: 1 with nothing fired, 0 flagged only without a class; no engine claims the class (nextgen-randomizer-rng-tokenhash).
+  W-GAP-solidity-signature [blind-spot solidity-signature] missed of 31 confirmed dev pairs: 4 (nothing fired 3)
+      4 confirmed real bugs of class signature missed: 3 with nothing fired, 1 flagged only without a class; no engine claims the class (oz-ecdsa-compact-malleability, renft-create-rentpayload-replay, renft-signer-eip712, revert-lend-v3vault-permit-token).
+  W-GAP-solidity-access-control [blind-spot solidity-access-control] missed of 31 confirmed dev pairs: 2 (nothing fired 2)
+      2 confirmed real bugs of class access-control missed: 2 with nothing fired, 0 flagged only without a class; the class is claimed by structural and slither, which raised nothing that counts (oz-multicall-erc2771-spoofing, renft-guard-fallback-handler).
+  W-GAP-solidity-initializer [blind-spot solidity-initializer] missed of 31 confirmed dev pairs: 1 (nothing fired 1)
+      1 confirmed real bug of class initializer missed: 1 with nothing fired, 0 flagged only without a class; the class is claimed by structural, which raised nothing that counts (oz-uupsupgradeable-onlyproxy).
+  W-MAP-coinbase-multiownable-remove-owner-replay [mapping] miss reason: unmapped_detector_fired
+      coinbase-multiownable-remove-owner-replay (signature): assembly, dead-code, solc-version fired, but its class does not count for the label.
+  W-MAP-nextgen-core-mint-reentrancy [mapping] miss reason: file_level_only
+      nextgen-core-mint-reentrancy (reentrancy): structural a finding of a counting class was in the file, not in the labelled function.
+  W-MAP-oz-initializable-reentrancy [mapping] miss reason: unmapped_detector_fired
+      oz-initializable-reentrancy (initializer): solc-version fired, but its class does not count for the label.
+  W-MAP-revert-lend-v3vault-onerc721-reentrancy [mapping] miss reason: file_level_only
+      revert-lend-v3vault-onerc721-reentrancy (reentrancy): structural a finding of a counting class was in the file, not in the labelled function.
+
+proposals:
+  P-MODEL-DEFECT PR1 <- W-MODEL-L1, W-MODEL-L2, W-MODEL-L7
+      A new model-builder and rule version that fixes each defect, the old version pinned byte-identical.
+  P-REACH PR2 <- W-REACH-CHALLENGE, W-REACH-FOUNDRY, W-REACH-LOOP-1
+      Extend the executor at its largest abstention cause first (library linking, constructor arguments, writer kinds, argument types).
+  P-CAP-solidity-reentrancy PR3 [extend-existing: structural, slither] <- W-BLIND-K3, W-GAP-solidity-reentrancy
+      An engine candidate for solidity-reentrancy: 5 known bugs no engine located, 5 with nothing fired (W-BLIND-K3, W-GAP-solidity-reentrancy).
+  P-CAP-solidity-signature PR3 [new-engine] <- W-GAP-solidity-signature
+      An engine candidate for solidity-signature: 4 known bugs no engine located, 3 with nothing fired (W-GAP-solidity-signature).
+  P-CAP-solidity-arithmetic PR3 [new-engine] <- W-GAP-solidity-arithmetic
+      An engine candidate for solidity-arithmetic: 5 known bugs no engine located, 2 with nothing fired (W-GAP-solidity-arithmetic).
+  P-CAP-solidity-front-running PR3 [new-engine] <- W-GAP-solidity-front-running
+      An engine candidate for solidity-front-running: 3 known bugs no engine located, 2 with nothing fired (W-GAP-solidity-front-running).
+  P-CAP-solidity-access-control PR3 [extend-existing: structural, slither] <- W-GAP-solidity-access-control
+      An engine candidate for solidity-access-control: 2 known bugs no engine located, 2 with nothing fired (W-GAP-solidity-access-control).
+  P-CAP-solidity-denial-of-service PR3 [new-engine] <- W-GAP-solidity-denial-of-service
+      An engine candidate for solidity-denial-of-service: 2 known bugs no engine located, 2 with nothing fired (W-GAP-solidity-denial-of-service).
+  P-CAP-solidity-business-logic PR3 [new-engine] <- W-GAP-solidity-business-logic
+      An engine candidate for solidity-business-logic: 1 known bug no engine located, 1 with nothing fired (W-GAP-solidity-business-logic).
+  P-CAP-solidity-initializer PR3 [extend-existing: structural] <- W-GAP-solidity-initializer
+      An engine candidate for solidity-initializer: 1 known bug no engine located, 1 with nothing fired (W-GAP-solidity-initializer).
+  P-CAP-solidity-time-manipulation PR3 [new-engine] <- W-GAP-solidity-time-manipulation
+      An engine candidate for solidity-time-manipulation: 1 known bug no engine located, 0 with nothing fired (W-GAP-solidity-time-manipulation).
+  P-MAP-N30 PR5 <- W-MAP-coinbase-multiownable-remove-owner-replay, W-MAP-nextgen-core-mint-reentrancy, W-MAP-oz-initializable-reentrancy, W-MAP-revert-lend-v3vault-onerc721-reentrancy
+      Route to N-30: fix the class map or the location rule for detectors that fired at the bug; no new engine.
+  P-OVERLAP PR4 <- W-OVERLAP-LOOP-1
+      Rank and report Brain-only questions first; measure contribution only on them.

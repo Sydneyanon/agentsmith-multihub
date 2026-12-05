@@ -249,6 +249,16 @@
       ]
     }
   ],
+  "sources": [
+    {
+      "id": "P1-real-pairs",
+      "kind": "real-pair-misses",
+      "path": "eval/brief/P2-misses/misses.json",
+      "sha256": "cd7f3fbb890e7e7dd564646284f47ea71b881a9b060af6a0f8691c0b36c1ce0a",
+      "data_kind": "dev",
+      "read_by": "weaknesses() W5 capability gaps, W6 mapping"
+    }
+  ],
   "weaknesses": [
     {
       "id": "W-BLIND-K3",
@@ -261,7 +271,8 @@
       "evidence": [
         "eval/dev/engine-baseline-nssc-1/result.json"
       ],
-      "lessons": []
+      "lessons": [],
+      "needed_capability": "solidity-reentrancy"
     },
     {
       "id": "W-REACH-CHALLENGE",
@@ -365,6 +376,184 @@
       "lessons": [
         "L7"
       ]
+    },
+    {
+      "id": "W-GAP-solidity-arithmetic",
+      "kind": "blind-spot",
+      "needed_capability": "solidity-arithmetic",
+      "evidence": [
+        "eval/brief/P2-misses/misses.json"
+      ],
+      "lessons": [],
+      "statement": "5 confirmed real bugs of class arithmetic missed: 2 with nothing fired, 3 flagged only without a class; no engine claims the class (angle-transmuter-libgetters-unsafe-cast, asymmetry-reth-div-before-mul, caviar-privatepool-uint128-overflow, goodentry-gevault-pricex8-overflow, revert-lend-v3oracle-decimals-overflow).",
+      "metric": {
+        "name": "missed of 31 confirmed dev pairs",
+        "value": "5 (nothing fired 2)"
+      }
+    },
+    {
+      "id": "W-GAP-solidity-reentrancy",
+      "kind": "blind-spot",
+      "needed_capability": "solidity-reentrancy",
+      "evidence": [
+        "eval/brief/P2-misses/misses.json"
+      ],
+      "lessons": [],
+      "statement": "4 confirmed real bugs of class reentrancy missed: 4 with nothing fired, 0 flagged only without a class; the class is claimed by structural and slither, which raised nothing that counts (angle-transmuter-redeemer-reentrancy, angle-transmuter-swapper-reentrancy, oz-erc1155supply-reentrancy, renft-create-erc1155-reentrancy).",
+      "metric": {
+        "name": "missed of 31 confirmed dev pairs",
+        "value": "4 (nothing fired 4)"
+      }
+    },
+    {
+      "id": "W-GAP-solidity-denial-of-service",
+      "kind": "blind-spot",
+      "needed_capability": "solidity-denial-of-service",
+      "evidence": [
+        "eval/brief/P2-misses/misses.json"
+      ],
+      "lessons": [],
+      "statement": "2 confirmed real bugs of class denial-of-service missed: 2 with nothing fired, 0 flagged only without a class; no engine claims the class (caviar-ethrouter-approval-dos, renft-stop-hook-dos).",
+      "metric": {
+        "name": "missed of 31 confirmed dev pairs",
+        "value": "2 (nothing fired 2)"
+      }
+    },
+    {
+      "id": "W-GAP-solidity-front-running",
+      "kind": "blind-spot",
+      "needed_capability": "solidity-front-running",
+      "evidence": [
+        "eval/brief/P2-misses/misses.json"
+      ],
+      "lessons": [],
+      "statement": "3 confirmed real bugs of class front-running missed: 2 with nothing fired, 1 flagged only without a class; no engine claims the class (caviar-factory-predictable-salt, oz-governor-proposal-frontrun, revert-lend-deadline-block-timestamp).",
+      "metric": {
+        "name": "missed of 31 confirmed dev pairs",
+        "value": "3 (nothing fired 2)"
+      }
+    },
+    {
+      "id": "W-GAP-solidity-time-manipulation",
+      "kind": "blind-spot",
+      "needed_capability": "solidity-time-manipulation",
+      "evidence": [
+        "eval/brief/P2-misses/misses.json"
+      ],
+      "lessons": [],
+      "statement": "1 confirmed real bug of class time-manipulation missed: 0 with nothing fired, 1 flagged only without a class; no engine claims the class (nextgen-auction-timestamp-boundary).",
+      "metric": {
+        "name": "missed of 31 confirmed dev pairs",
+        "value": "1 (nothing fired 0)"
+      }
+    },
+    {
+      "id": "W-GAP-solidity-business-logic",
+      "kind": "blind-spot",
+      "needed_capability": "solidity-business-logic",
+      "evidence": [
+        "eval/brief/P2-misses/misses.json"
+      ],
+      "lessons": [],
+      "statement": "1 confirmed real bug of class business-logic missed: 1 with nothing fired, 0 flagged only without a class; no engine claims the class (nextgen-randomizer-rng-tokenhash).",
+      "metric": {
+        "name": "missed of 31 confirmed dev pairs",
+        "value": "1 (nothing fired 1)"
+      }
+    },
+    {
+      "id": "W-GAP-solidity-signature",
+      "kind": "blind-spot",
+      "needed_capability": "solidity-signature",
+      "evidence": [
+        "eval/brief/P2-misses/misses.json"
+      ],
+      "lessons": [],
+      "statement": "4 confirmed real bugs of class signature missed: 3 with nothing fired, 1 flagged only without a class; no engine claims the class (oz-ecdsa-compact-malleability, renft-create-rentpayload-replay, renft-signer-eip712, revert-lend-v3vault-permit-token).",
+      "metric": {
+        "name": "missed of 31 confirmed dev pairs",
+        "value": "4 (nothing fired 3)"
+      }
+    },
+    {
+      "id": "W-GAP-solidity-access-control",
+      "kind": "blind-spot",
+      "needed_capability": "solidity-access-control",
+      "evidence": [
+        "eval/brief/P2-misses/misses.json"
+      ],
+      "lessons": [],
+      "statement": "2 confirmed real bugs of class access-control missed: 2 with nothing fired, 0 flagged only without a class; the class is claimed by structural and slither, which raised nothing that counts (oz-multicall-erc2771-spoofing, renft-guard-fallback-handler).",
+      "metric": {
+        "name": "missed of 31 confirmed dev pairs",
+        "value": "2 (nothing fired 2)"
+      }
+    },
+    {
+      "id": "W-GAP-solidity-initializer",
+      "kind": "blind-spot",
+      "needed_capability": "solidity-initializer",
+      "evidence": [
+        "eval/brief/P2-misses/misses.json"
+      ],
+      "lessons": [],
+      "statement": "1 confirmed real bug of class initializer missed: 1 with nothing fired, 0 flagged only without a class; the class is claimed by structural, which raised nothing that counts (oz-uupsupgradeable-onlyproxy).",
+      "metric": {
+        "name": "missed of 31 confirmed dev pairs",
+        "value": "1 (nothing fired 1)"
+      }
+    },
+    {
+      "id": "W-MAP-coinbase-multiownable-remove-owner-replay",
+      "kind": "mapping",
+      "evidence": [
+        "eval/brief/P2-misses/misses.json"
+      ],
+      "lessons": [],
+      "statement": "coinbase-multiownable-remove-owner-replay (signature): assembly, dead-code, solc-version fired, but its class does not count for the label.",
+      "metric": {
+        "name": "miss reason",
+        "value": "unmapped_detector_fired"
+      }
+    },
+    {
+      "id": "W-MAP-nextgen-core-mint-reentrancy",
+      "kind": "mapping",
+      "evidence": [
+        "eval/brief/P2-misses/misses.json"
+      ],
+      "lessons": [],
+      "statement": "nextgen-core-mint-reentrancy (reentrancy): structural a finding of a counting class was in the file, not in the labelled function.",
+      "metric": {
+        "name": "miss reason",
+        "value": "file_level_only"
+      }
+    },
+    {
+      "id": "W-MAP-oz-initializable-reentrancy",
+      "kind": "mapping",
+      "evidence": [
+        "eval/brief/P2-misses/misses.json"
+      ],
+      "lessons": [],
+      "statement": "oz-initializable-reentrancy (initializer): solc-version fired, but its class does not count for the label.",
+      "metric": {
+        "name": "miss reason",
+        "value": "unmapped_detector_fired"
+      }
+    },
+    {
+      "id": "W-MAP-revert-lend-v3vault-onerc721-reentrancy",
+      "kind": "mapping",
+      "evidence": [
+        "eval/brief/P2-misses/misses.json"
+      ],
+      "lessons": [],
+      "statement": "revert-lend-v3vault-onerc721-reentrancy (reentrancy): structural a finding of a counting class was in the file, not in the labelled function.",
+      "metric": {
+        "name": "miss reason",
+        "value": "file_level_only"
+      }
     }
   ],
   "proposals": [
@@ -409,18 +598,201 @@
       }
     },
     {
-      "id": "P-BLIND-K3",
+      "id": "P-CAP-solidity-reentrancy",
       "rule": "PR3",
       "addresses": [
-        "W-BLIND-K3"
+        "W-BLIND-K3",
+        "W-GAP-solidity-reentrancy"
       ],
       "lessons": [],
-      "idea": "A specialist candidate for the mechanism no engine located (No engine located K3 (DAO.splitDAO, reentrancy).)",
+      "engine_change": {
+        "kind": "extend-existing",
+        "engines": [
+          "structural",
+          "slither"
+        ]
+      },
+      "idea": "An engine candidate for solidity-reentrancy: 5 known bugs no engine located, 5 with nothing fired (W-BLIND-K3, W-GAP-solidity-reentrancy).",
       "preregistration_draft": {
-        "fixtures": "the mechanism, its fixed version, and a look-alike that is safe",
+        "fixtures": "each mechanism, its fixed version, and a safe look-alike",
         "comparison": "every existing producer on the same fixtures",
         "pass_rule": "fires on the mechanism, not on the fix or the look-alike",
-        "real_code": "unseen repositories only: the item that exposed the blind spot is seen and cannot grade it"
+        "real_code": "unseen repositories only: the items that exposed the gap are seen and cannot grade it"
+      }
+    },
+    {
+      "id": "P-CAP-solidity-signature",
+      "rule": "PR3",
+      "addresses": [
+        "W-GAP-solidity-signature"
+      ],
+      "lessons": [],
+      "engine_change": {
+        "kind": "new-engine",
+        "engines": []
+      },
+      "idea": "An engine candidate for solidity-signature: 4 known bugs no engine located, 3 with nothing fired (W-GAP-solidity-signature).",
+      "preregistration_draft": {
+        "fixtures": "each mechanism, its fixed version, and a safe look-alike",
+        "comparison": "every existing producer on the same fixtures",
+        "pass_rule": "fires on the mechanism, not on the fix or the look-alike",
+        "real_code": "unseen repositories only: the items that exposed the gap are seen and cannot grade it"
+      }
+    },
+    {
+      "id": "P-CAP-solidity-arithmetic",
+      "rule": "PR3",
+      "addresses": [
+        "W-GAP-solidity-arithmetic"
+      ],
+      "lessons": [],
+      "engine_change": {
+        "kind": "new-engine",
+        "engines": []
+      },
+      "idea": "An engine candidate for solidity-arithmetic: 5 known bugs no engine located, 2 with nothing fired (W-GAP-solidity-arithmetic).",
+      "preregistration_draft": {
+        "fixtures": "each mechanism, its fixed version, and a safe look-alike",
+        "comparison": "every existing producer on the same fixtures",
+        "pass_rule": "fires on the mechanism, not on the fix or the look-alike",
+        "real_code": "unseen repositories only: the items that exposed the gap are seen and cannot grade it"
+      }
+    },
+    {
+      "id": "P-CAP-solidity-front-running",
+      "rule": "PR3",
+      "addresses": [
+        "W-GAP-solidity-front-running"
+      ],
+      "lessons": [],
+      "engine_change": {
+        "kind": "new-engine",
+        "engines": []
+      },
+      "idea": "An engine candidate for solidity-front-running: 3 known bugs no engine located, 2 with nothing fired (W-GAP-solidity-front-running).",
+      "preregistration_draft": {
+        "fixtures": "each mechanism, its fixed version, and a safe look-alike",
+        "comparison": "every existing producer on the same fixtures",
+        "pass_rule": "fires on the mechanism, not on the fix or the look-alike",
+        "real_code": "unseen repositories only: the items that exposed the gap are seen and cannot grade it"
+      }
+    },
+    {
+      "id": "P-CAP-solidity-access-control",
+      "rule": "PR3",
+      "addresses": [
+        "W-GAP-solidity-access-control"
+      ],
+      "lessons": [],
+      "engine_change": {
+        "kind": "extend-existing",
+        "engines": [
+          "structural",
+          "slither"
+        ]
+      },
+      "idea": "An engine candidate for solidity-access-control: 2 known bugs no engine located, 2 with nothing fired (W-GAP-solidity-access-control).",
+      "preregistration_draft": {
+        "fixtures": "each mechanism, its fixed version, and a safe look-alike",
+        "comparison": "every existing producer on the same fixtures",
+        "pass_rule": "fires on the mechanism, not on the fix or the look-alike",
+        "real_code": "unseen repositories only: the items that exposed the gap are seen and cannot grade it"
+      }
+    },
+    {
+      "id": "P-CAP-solidity-denial-of-service",
+      "rule": "PR3",
+      "addresses": [
+        "W-GAP-solidity-denial-of-service"
+      ],
+      "lessons": [],
+      "engine_change": {
+        "kind": "new-engine",
+        "engines": []
+      },
+      "idea": "An engine candidate for solidity-denial-of-service: 2 known bugs no engine located, 2 with nothing fired (W-GAP-solidity-denial-of-service).",
+      "preregistration_draft": {
+        "fixtures": "each mechanism, its fixed version, and a safe look-alike",
+        "comparison": "every existing producer on the same fixtures",
+        "pass_rule": "fires on the mechanism, not on the fix or the look-alike",
+        "real_code": "unseen repositories only: the items that exposed the gap are seen and cannot grade it"
+      }
+    },
+    {
+      "id": "P-CAP-solidity-business-logic",
+      "rule": "PR3",
+      "addresses": [
+        "W-GAP-solidity-business-logic"
+      ],
+      "lessons": [],
+      "engine_change": {
+        "kind": "new-engine",
+        "engines": []
+      },
+      "idea": "An engine candidate for solidity-business-logic: 1 known bug no engine located, 1 with nothing fired (W-GAP-solidity-business-logic).",
+      "preregistration_draft": {
+        "fixtures": "each mechanism, its fixed version, and a safe look-alike",
+        "comparison": "every existing producer on the same fixtures",
+        "pass_rule": "fires on the mechanism, not on the fix or the look-alike",
+        "real_code": "unseen repositories only: the items that exposed the gap are seen and cannot grade it"
+      }
+    },
+    {
+      "id": "P-CAP-solidity-initializer",
+      "rule": "PR3",
+      "addresses": [
+        "W-GAP-solidity-initializer"
+      ],
+      "lessons": [],
+      "engine_change": {
+        "kind": "extend-existing",
+        "engines": [
+          "structural"
+        ]
+      },
+      "idea": "An engine candidate for solidity-initializer: 1 known bug no engine located, 1 with nothing fired (W-GAP-solidity-initializer).",
+      "preregistration_draft": {
+        "fixtures": "each mechanism, its fixed version, and a safe look-alike",
+        "comparison": "every existing producer on the same fixtures",
+        "pass_rule": "fires on the mechanism, not on the fix or the look-alike",
+        "real_code": "unseen repositories only: the items that exposed the gap are seen and cannot grade it"
+      }
+    },
+    {
+      "id": "P-CAP-solidity-time-manipulation",
+      "rule": "PR3",
+      "addresses": [
+        "W-GAP-solidity-time-manipulation"
+      ],
+      "lessons": [],
+      "engine_change": {
+        "kind": "new-engine",
+        "engines": []
+      },
+      "idea": "An engine candidate for solidity-time-manipulation: 1 known bug no engine located, 0 with nothing fired (W-GAP-solidity-time-manipulation).",
+      "preregistration_draft": {
+        "fixtures": "each mechanism, its fixed version, and a safe look-alike",
+        "comparison": "every existing producer on the same fixtures",
+        "pass_rule": "fires on the mechanism, not on the fix or the look-alike",
+        "real_code": "unseen repositories only: the items that exposed the gap are seen and cannot grade it"
+      }
+    },
+    {
+      "id": "P-MAP-N30",
+      "rule": "PR5",
+      "addresses": [
+        "W-MAP-coinbase-multiownable-remove-owner-replay",
+        "W-MAP-nextgen-core-mint-reentrancy",
+        "W-MAP-oz-initializable-reentrancy",
+        "W-MAP-revert-lend-v3vault-onerc721-reentrancy"
+      ],
+      "lessons": [],
+      "idea": "Route to N-30: fix the class map or the location rule for detectors that fired at the bug; no new engine.",
+      "preregistration_draft": {
+        "fixtures": "not needed: a mapping change, checked on the fixed versions for new false alarms",
+        "comparison": "the scoreboard before and after the mapping change",
+        "pass_rule": "the routed items count at their location; no new false alarm on fixed versions",
+        "real_code": "re-score the dev pairs; the held-out set only through Grok"
       }
     },
     {

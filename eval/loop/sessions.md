@@ -93,3 +93,11 @@ All results below are graded on dev; none is "improved". Evidence is in `eval/br
   - Q-011, Q-004;
   - the scoreboard;
   - queue.json.
+
+## 2026-12-05T01:58:40Z session (Phase 1, council loop)
+- Merge batch: checks posted (#8), main fast-forwarded to 72fda33, image hub-50e542ffbd14 deployed to the API machine, GROK_WEBHOOK_SECRET deployed; webhook verified end to end by Grok (#10). bounty-collector-2 and bounty-enrich updates refused by the Sydney host (cpu/mem overcommit); collector still runs on d6d7269 (01:56 exit 0); enrich starts are refused (mem_overcommit_exceeded at 01:42).
+- N-13 final on 132 controls (35d5b58): PASS (#12). APEX 6/128 = 4.7%.
+- Q-004 baselines (5656fba): PASS (#12), index 2fc9e3f3... pinned as the Phase 1 baseline.
+- Scoreboard: per-engine reach/recall/false alarms/abstains, N-11 lines, APEX caveats (83ad7d4); from-scratch run reproduces all three baseline cell sets byte for byte; output eval/brief/P1-scoreboard.
+- queue.json: Q-011 done; Q-004 waits for the scoreboard verdict.
+- Not done: Q-017/Q-021 open items, Q-018 solc coverage, moving enrich off the full host (needs TSK's word).
