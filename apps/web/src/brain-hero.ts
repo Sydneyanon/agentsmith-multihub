@@ -64,6 +64,19 @@ const NAME: Record<RegionKey, [string, string]> = {
 const UNIT: Record<StageKey, string> = { lead: "lead", challenge: "check", reproduction: "test result", adjudication: "verdict", experience: "record" };
 
 /** What the picture shows, from the records only. Pure, so the honesty rules can be tested without a canvas. */
+/**
+ * The Forge's engine proposals from missed real bugs (PR3, one per needed capability), split by the change they ask for:
+ * extend an engine that already claims the class, or build a new one. Proposals only: none is built, graded or promoted.
+ */
+export function engineProposals(forge: Forge | null): { extend: string[]; build: string[] } | null {
+  if (!forge) return null;
+  const cap = forge.proposals.filter((p) => p.engine_change); const name = (id: string) => id.replace(/^P-CAP-solidity-/, "").replace(/-/g, " ");
+  return { extend: cap.filter((p) => p.engine_change!.kind === "extend-existing").map((p) => name(p.id)), build: cap.filter((p) => p.engine_change!.kind === "new-engine").map((p) => name(p.id)) };
+}
+const engineProposalLine = (forge: Forge | null): string => {
+  const e = engineProposals(forge); if (!e || !(e.extend.length + e.build.length)) return "";
+  return ` The Forge proposes ${plural(e.extend.length + e.build.length, "engine change")} from real bugs the engines missed: extend an engine for ${e.extend.join(", ") || "none"}; a new engine for ${e.build.join(", ") || "none"}. Proposals only, none built yet.`;
+};
 export function heroModel(b: Brain, forge: Forge | null, selected: RegionKey | null = null, extra: HeroExtra = {}): HeroModel {
   const st = (k: StageKey) => b.stages.find((x) => x.key === k)!;
   const win = b.window_hours;
@@ -93,7 +106,7 @@ export function heroModel(b: Brain, forge: Forge | null, selected: RegionKey | n
   const reviewed = imps.filter((x) => x.sentinel).length; const active = lp?.efficiency.security.active ?? 0;
   const historyAt = (states: string[]) => latestOf(imps.flatMap((x) => x.history.filter((e) => states.includes(e.state)).map((e) => e.at)));
   regions.push({ key: "proposals", name: NAME.proposals[0], what: NAME.proposals[1], records: imps.length, recent: proposed, lit: imps.length > 0, href: "#/loop", lastAt: lp ? historyAt(["proposed", "hypothesis"]) : null,
-    caption: lp ? (imps.length ? `Proposals · ${NAME.proposals[1]}: ${plural(imps.length, "experiment")} on record; ${proposed} proposed in the last ${win} h.` : "Proposals · no experiment on record yet.") : "Proposals · the loop record could not be loaded, so this shows no records." });
+    caption: `${lp ? (imps.length ? `Proposals · ${NAME.proposals[1]}: ${plural(imps.length, "experiment")} on record; ${proposed} proposed in the last ${win} h.` : "Proposals · no experiment on record yet.") : "Proposals · the loop record could not be loaded, so this shows no records."}${engineProposalLine(forge)}` });
   regions.push({ key: "sentinel", name: NAME.sentinel[0], what: NAME.sentinel[1], records: reviewed, recent: null, lit: reviewed > 0, href: "#/loop",
     caption: lp ? `Sentinel review · ${NAME.sentinel[1]}: ${plural(reviewed, "change")} reviewed. Its verdicts carry no time, so it never sparks.` : "Sentinel review · the loop record could not be loaded, so this shows no records." });
   const tract = (key: TractKey, from: RegionKey, to: RegionKey, ever: number, fired: number | null, note: string): HeroTract => ({ key, from, to, ever, fired, pulses: fired === null ? 0 : cap(fired, LIVE_CAP), note });

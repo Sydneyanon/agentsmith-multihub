@@ -2,7 +2,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { brainHero, heroModel, LIVE_CAP, RING, RING_SPARK, ringHop, stepLabel, type TractKey } from "../src/brain-hero.js";
+import { brainHero, engineProposals, heroModel, LIVE_CAP, RING, RING_SPARK, ringHop, stepLabel, type TractKey } from "../src/brain-hero.js";
 import { needsYou, overviewCards, overviewTop, statusLine, type OverviewInputs } from "../src/overview.js";
 import type { Brain, Forge } from "../src/view-brain.js";
 import type { LoopData, LoopImprovement } from "../src/view-loop.js";
@@ -98,6 +98,16 @@ describe("the visible loop: numbered steps, the strip and the latest record", ()
     expect(tests.getAttribute("aria-pressed")).toBe("true");
     tests.click();
     expect(tests.getAttribute("aria-pressed")).toBe("false");
+  });
+});
+
+describe("the Proposals region names the Forge's engine proposals", () => {
+  it("extend-existing and new-engine proposals from the Forge record, and a missing Forge reply adds nothing", () => {
+    expect(engineProposals(FORGE)).toEqual({ extend: ["reentrancy", "access control", "initializer"], build: ["signature", "arithmetic", "front running", "denial of service", "business logic", "time manipulation"] });
+    const cap = heroModel(B, FORGE, null, { mission: mission([]), loop: loop([]) }).regions.find((r) => r.key === "proposals")!.caption;
+    expect(cap).toContain("The Forge proposes 9 engine changes from real bugs the engines missed: extend an engine for reentrancy, access control, initializer; a new engine for signature");
+    expect(cap).toContain("Proposals only, none built yet.");
+    expect(heroModel(B, null, null, { mission: mission([]), loop: loop([]) }).regions.find((r) => r.key === "proposals")!.caption).not.toContain("Forge proposes");
   });
 });
 

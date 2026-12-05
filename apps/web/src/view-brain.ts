@@ -558,7 +558,7 @@ export interface Forge {
   lessons: Array<{ id: string; loop: string; cause: string; observed: string; action: string; check: string; status: string; by: string | null }>;
   loops: Array<{ loop: string; setting: string; candidate: string; questions: number | string; brain_only: number | string; graded_results: number | string; abstention: string; supported: number | string; ai_cost_usd: number; lessons: string[] }>;
   weaknesses: Array<{ id: string; kind: string; statement: string; metric: { name: string; value: string } }>;
-  proposals: Array<{ id: string; rule: string; idea: string; addresses: string[]; lessons: string[] }>;
+  proposals: Array<{ id: string; rule: string; idea: string; addresses: string[]; lessons: string[]; engine_change?: { kind: "extend-existing" | "new-engine"; engines: string[] } }>;
   candidates: Array<{ id: string; kind: string; version: string; incumbent: string | null; stage: string; acts_on: string[]; qualification_suite?: string | null; promotion: { granted: false; missing: string[] } }>;
   qualifications: Array<{ suite: string; verdict: string; label: string; summary: { cases: number; incumbent_pass: number; candidate_pass: number; regressions: string[]; fixed: string[] } }>;
   learning: { lessons_recorded: number; lessons_helped_on_real_code: number; improvements_measured: number };
