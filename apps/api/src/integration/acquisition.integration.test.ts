@@ -330,6 +330,8 @@ describe.skipIf(skipIntegration)("repository acquisition over real Postgres", ()
       // counted autopilot starts (0051): one record table, no acquisition table
       "0051_autopilot_starts.sql",
       // council work threads (0052): council checks and guards only, no acquisition table
-      "0052_council_work_threads.sql"]);
+      "0052_council_work_threads.sql",
+      // suggested bounties (0053): one suggestion table and one disabled source row; nothing fetched, no acquisition table
+      "0053_bounty_suggestions.sql"]);
   });
 });
