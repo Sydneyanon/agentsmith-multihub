@@ -91,8 +91,9 @@ function g2(d: GateDef, i: ReadinessInputs): GateReading {
   const tree = (s: ReturnType<typeof slice>) => ({ holds: s.inTree === null ? null : s.inTree === 0, reading: s.inTree === null ? "the repository tree was not hashed" : `${s.inTree} of ${s.distinct.length} distinct sealed file hashes (${s.sealed.length} hash fields) found in the repository tree` });
   const none = { holds: null, reading: "slice /2 does not exist yet" };
   const CLASSES = ["reentrancy", "signature-replay"];
-  // class keys read through PAIR_CLASS_ALIASES, so a `signature` key counts as signature-replay (Grok #32)
-  const canon = (o: Record<string, number>) => Object.entries(o).reduce<Record<string, number>>((r, [k, v]) => { const c = canonicalClass(k); r[c] = (r[c] ?? 0) + v; return r; }, {});
+  // class keys read through PAIR_CLASS_ALIASES, so a `signature` key counts as signature-replay (Grok #32). When a manifest carries
+  // both an alias and its canonical key, the larger count is taken, never the sum: a project counted under both keys counts once (Grok #34)
+  const canon = (o: Record<string, number>) => Object.entries(o).reduce<Record<string, number>>((r, [k, v]) => { const c = canonicalClass(k); r[c] = Math.max(r[c] ?? 0, v); return r; }, {});
   const byClass = canon((m2?.value.counts?.by_class ?? {}) as Record<string, number>);
   const projByClass = canon((m2?.value.counts?.projects_by_class ?? {}) as Record<string, number>);
   const perClass = CLASSES.map((c) => ({ c, n: byClass[c] ?? 0, p: projByClass[c] ?? 0 }));

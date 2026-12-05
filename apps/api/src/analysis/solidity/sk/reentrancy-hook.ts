@@ -17,7 +17,14 @@ import type { FunctionDef } from "../parser.js";
 export const CANDIDATE_ID = "structural-reentrancy/2 (SK-reentrancy-1)";
 /** receiver hooks a token operation calls on the recipient (ERC721, ERC1155, ERC777, ERC677/1363) */
 const HOOK = /(?:^|\.)(onERC721Received|onERC1155Received|onERC1155BatchReceived|tokensReceived|tokensToSend|onTokenTransfer|onTransferReceived)$/;
-/** token operations that call such a hook when their body is not in the analysed sources (an imported base) */
+/**
+ * Token operations that call such a hook when their body is not in the analysed sources (an imported base).
+ * KNOWN DEAD as of Grok 0bd36050 #34: the tracer emits no call event for an unresolved INTERNAL call (`_safeMint(to, id)` with the
+ * ERC721 base missing), so this branch only matches a member call on an attacker-chosen target (`token.safeTransferFrom(...)`).
+ * Pinned by a test; not widened before the run. ERC1155 `_mint` / ERC721 `_mint` are deliberately absent: `_mint` in ERC20 and
+ * ERC721 calls no hook, so the name alone does not say a hook is called (the ERC1155 `_mint` hook is therefore missed when its base
+ * is not in the sources; recorded in eval/brief/SK-reentrancy-1/run-decisions.md).
+ */
 const HOOK_OP = /^(?:_safeMint|_safeTransfer|_safeTransferFrom|safeTransferFrom|safeBatchTransferFrom|_safeBatchTransferFrom|_mintBatch)$/;
 
 type Call = Extract<Ev, { k: "call" }>;

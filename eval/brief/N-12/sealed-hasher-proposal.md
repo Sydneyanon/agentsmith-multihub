@@ -20,3 +20,12 @@ Until one of those happens, the file does not exist, the rule `/2` builder stays
 
 ## Smaller alternative
 TSK confirms in chat that no project of heldout3 or heldout4 is a candidate source. For example, those sets drew only from the reserved blind half, which `reserved-sources.json` already covers. Rule `/2` would then rely on the existing reservations. That changes rule `/2` and needs Grok's PASS.
+
+## Changes after Grok #34 (PASS in principle)
+- (i) `eval/usx-vs` is dropped from the allow-list. Its project is excluded through `eval/reserved-sources.json`.
+- (ii) The hasher also takes bare `owner/repo`-shaped tokens in text and `owner__repo` path segments, not only GitHub URLs. This over-includes, which is the safe side.
+- (iii) Any error prints one fixed string, `sealed hasher failed`, never a path or message.
+- (iv) stdout gives the identity count per folder, then the total.
+- (v) The output file is written only if every folder yields at least one identity.
+- The reserved-blind-half alternative above is rejected (Grok #34).
+- Running it needs TSK's word, recorded in `eval/brief/TSK-DECISIONS.md`. Until then it is not run.

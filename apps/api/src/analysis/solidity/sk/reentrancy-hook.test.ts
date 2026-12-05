@@ -44,4 +44,14 @@ describe("SK-reentrancy-1 candidate: token-hook cross-function reentrancy", () =
     const src = `pragma solidity ^0.8.20; contract B { mapping(address=>uint) bal; function w() external { uint a = bal[msg.sender]; (bool ok,) = msg.sender.call{value:a}(""); require(ok); bal[msg.sender] = 0; } }`;
     expect(analyzeCandidate([{ path: "B.sol", text: src }]).findings.some((f) => f.class === "reentrancy" && f.function === "w")).toBe(true);
   });
+  it("HOOK_OP: an unresolved internal _safeMint (base not in the sources) gives no call event, so the branch stays silent (Grok #34)", () => {
+    const src = `pragma solidity ^0.8.20;
+import "@oz/ERC721.sol";
+contract M is ERC721 {
+  mapping(address=>uint) public minted; uint public price;
+  function mint(address to, uint id) external payable { _safeMint(to, id); minted[to] += 1; }
+  function refund() external { uint n = minted[msg.sender]; minted[msg.sender] = 0; payable(msg.sender).transfer(n * price); }
+}`;
+    expect(run(src)).toEqual([]);
+  });
 });
