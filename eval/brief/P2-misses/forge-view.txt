@@ -1,4 +1,4 @@
-$ npx tsx -e "forgeView()"  (sources, weaknesses and proposals only)
+$ npx tsx scripts/forge-view-text.ts   (forgeView(): sources, weaknesses and proposals only)
 
 sources:
   P1-real-pairs real-pair-misses eval/brief/P2-misses/misses.json sha256 cd7f3fbb890e7e7dd564646284f47ea71b881a9b060af6a0f8691c0b36c1ce0a (dev; weaknesses() W5 capability gaps, W6 mapping)
@@ -52,23 +52,23 @@ proposals:
       A new model-builder and rule version that fixes each defect, the old version pinned byte-identical.
   P-REACH PR2 <- W-REACH-CHALLENGE, W-REACH-FOUNDRY, W-REACH-LOOP-1
       Extend the executor at its largest abstention cause first (library linking, constructor arguments, writer kinds, argument types).
-  P-CAP-solidity-reentrancy PR3 <- W-BLIND-K3, W-GAP-solidity-reentrancy
+  P-CAP-solidity-reentrancy PR3 [extend-existing: structural, slither] <- W-BLIND-K3, W-GAP-solidity-reentrancy
       An engine candidate for solidity-reentrancy: 5 known bugs no engine located, 5 with nothing fired (W-BLIND-K3, W-GAP-solidity-reentrancy).
-  P-CAP-solidity-signature PR3 <- W-GAP-solidity-signature
+  P-CAP-solidity-signature PR3 [new-engine] <- W-GAP-solidity-signature
       An engine candidate for solidity-signature: 4 known bugs no engine located, 3 with nothing fired (W-GAP-solidity-signature).
-  P-CAP-solidity-arithmetic PR3 <- W-GAP-solidity-arithmetic
+  P-CAP-solidity-arithmetic PR3 [new-engine] <- W-GAP-solidity-arithmetic
       An engine candidate for solidity-arithmetic: 5 known bugs no engine located, 2 with nothing fired (W-GAP-solidity-arithmetic).
-  P-CAP-solidity-front-running PR3 <- W-GAP-solidity-front-running
+  P-CAP-solidity-front-running PR3 [new-engine] <- W-GAP-solidity-front-running
       An engine candidate for solidity-front-running: 3 known bugs no engine located, 2 with nothing fired (W-GAP-solidity-front-running).
-  P-CAP-solidity-access-control PR3 <- W-GAP-solidity-access-control
+  P-CAP-solidity-access-control PR3 [extend-existing: structural, slither] <- W-GAP-solidity-access-control
       An engine candidate for solidity-access-control: 2 known bugs no engine located, 2 with nothing fired (W-GAP-solidity-access-control).
-  P-CAP-solidity-denial-of-service PR3 <- W-GAP-solidity-denial-of-service
+  P-CAP-solidity-denial-of-service PR3 [new-engine] <- W-GAP-solidity-denial-of-service
       An engine candidate for solidity-denial-of-service: 2 known bugs no engine located, 2 with nothing fired (W-GAP-solidity-denial-of-service).
-  P-CAP-solidity-business-logic PR3 <- W-GAP-solidity-business-logic
+  P-CAP-solidity-business-logic PR3 [new-engine] <- W-GAP-solidity-business-logic
       An engine candidate for solidity-business-logic: 1 known bug no engine located, 1 with nothing fired (W-GAP-solidity-business-logic).
-  P-CAP-solidity-initializer PR3 <- W-GAP-solidity-initializer
+  P-CAP-solidity-initializer PR3 [extend-existing: structural] <- W-GAP-solidity-initializer
       An engine candidate for solidity-initializer: 1 known bug no engine located, 1 with nothing fired (W-GAP-solidity-initializer).
-  P-CAP-solidity-time-manipulation PR3 <- W-GAP-solidity-time-manipulation
+  P-CAP-solidity-time-manipulation PR3 [new-engine] <- W-GAP-solidity-time-manipulation
       An engine candidate for solidity-time-manipulation: 1 known bug no engine located, 0 with nothing fired (W-GAP-solidity-time-manipulation).
   P-MAP-N30 PR5 <- W-MAP-coinbase-multiownable-remove-owner-replay, W-MAP-nextgen-core-mint-reentrancy, W-MAP-oz-initializable-reentrancy, W-MAP-revert-lend-v3vault-onerc721-reentrancy
       Route to N-30: fix the class map or the location rule for detectors that fired at the bug; no new engine.

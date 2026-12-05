@@ -43,6 +43,10 @@ describe("Forge: records are derived, never asserted", () => {
     expect(ps.map((p) => p.id)).toEqual(["P-MODEL-DEFECT", "P-REACH", ...["reentrancy", "signature", "arithmetic", "front-running", "access-control", "denial-of-service", "business-logic", "initializer", "time-manipulation"].map((c) => `P-CAP-solidity-${c}`), "P-MAP-N30", "P-OVERLAP"]);
     expect(ps.find((p) => p.id === "P-CAP-solidity-reentrancy")!.addresses).toEqual(["W-BLIND-K3", "W-GAP-solidity-reentrancy"]);
     expect(ps.find((p) => p.id === "P-MAP-N30")!.addresses).toEqual(maps);
+    // Grok, Phase 2 thread #2: extend-existing where Structural or Slither already claim the class, new-engine otherwise
+    expect(Object.fromEntries(ps.filter((p) => p.rule === "PR3").map((p) => [p.id.replace("P-CAP-solidity-", ""), p.engine_change!.kind]))).toEqual({ reentrancy: "extend-existing", signature: "new-engine", arithmetic: "new-engine",
+      "front-running": "new-engine", "access-control": "extend-existing", "denial-of-service": "new-engine", "business-logic": "new-engine", initializer: "extend-existing", "time-manipulation": "new-engine" });
+    expect(ps.find((p) => p.id === "P-CAP-solidity-initializer")!.engine_change!.engines).toEqual(["structural"]);
     for (const c of CANDIDATES) { for (const l of c.acts_on) expect(LESSONS.some((x) => x.id === l)).toBe(true); if (c.proposal) expect(ps.some((p) => p.id === c.proposal)).toBe(true); }
   });
 });

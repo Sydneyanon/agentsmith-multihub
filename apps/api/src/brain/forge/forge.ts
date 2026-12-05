@@ -16,6 +16,7 @@ import { QUALIFICATIONS } from "./qualification.generated.js";
 import type { QualificationRecord } from "./qualify.js";
 import { allPass, type CheckResult } from "./selection.js";
 import { realMisses, SCORING_SOURCES } from "./sources.js";
+import { enginesClaiming } from "../../library/classes.js";
 
 /** Every committed qualification record: the static suites (`npm run brain:forge`) and the real-forge reach suite (`npm run brain:forge:reach`). */
 export const ALL_QUALIFICATIONS: readonly QualificationRecord[] = [...QUALIFICATIONS, ...REACH_QUALIFICATIONS];
@@ -71,7 +72,9 @@ export function weaknesses(): Weakness[] {
   return out;
 }
 
-export interface Proposal { id: string; rule: string; addresses: string[]; lessons: string[]; idea: string; preregistration_draft: { fixtures: string; comparison: string; pass_rule: string; real_code: string } }
+export interface Proposal { id: string; rule: string; addresses: string[]; lessons: string[]; idea: string;
+  /** PR3 only: extend-existing when an engine's class map already claims the class (it should have found these), else new-engine */
+  engine_change?: { kind: "extend-existing" | "new-engine"; engines: string[] }; preregistration_draft: { fixtures: string; comparison: string; pass_rule: string; real_code: string } }
 /** Fixed proposal rules (PR1 to PR5): each weakness kind has one kind of answer, and every proposal cites what it acts on. */
 export function proposals(ws: Weakness[] = weaknesses()): Proposal[] {
   const by = (k: Weakness["kind"]) => ws.filter((w) => w.kind === k);
@@ -91,9 +94,11 @@ export function proposals(ws: Weakness[] = weaknesses()): Proposal[] {
   const items = (w: Weakness, k: "all" | "silent") => (w.id.startsWith("W-GAP-") ? Number((k === "all" ? /^(\d+)/ : /nothing fired (\d+)/).exec(w.metric.value)?.[1] ?? 0) : 1);
   const size = (ws2: Weakness[], k: "all" | "silent" = "all") => ws2.reduce((a, w) => a + items(w, k), 0);
   for (const [cap, ws2] of [...caps].sort((a, b) => size(b[1], "silent") - size(a[1], "silent") || size(b[1]) - size(a[1]) || a[0].localeCompare(b[0])))
+    { const claimed = enginesClaiming(cap.replace(/^solidity-/, ""));
     out.push({ id: `P-CAP-${cap}`, rule: "PR3", addresses: ws2.map((w) => w.id), lessons: [...new Set(ws2.flatMap((w) => w.lessons))],
+      engine_change: claimed.length ? { kind: "extend-existing", engines: claimed } : { kind: "new-engine", engines: [] },
       idea: `An engine candidate for ${cap}: ${size(ws2)} known ${size(ws2) === 1 ? "bug" : "bugs"} no engine located, ${size(ws2, "silent")} with nothing fired (${ws2.map((w) => w.id).join(", ")}).`,
-      preregistration_draft: { fixtures: "each mechanism, its fixed version, and a safe look-alike", comparison: "every existing producer on the same fixtures", pass_rule: "fires on the mechanism, not on the fix or the look-alike", real_code: "unseen repositories only: the items that exposed the gap are seen and cannot grade it" } });
+      preregistration_draft: { fixtures: "each mechanism, its fixed version, and a safe look-alike", comparison: "every existing producer on the same fixtures", pass_rule: "fires on the mechanism, not on the fix or the look-alike", real_code: "unseen repositories only: the items that exposed the gap are seen and cannot grade it" } }); }
   const mapping = by("mapping");
   if (mapping.length) out.push({ id: "P-MAP-N30", rule: "PR5", addresses: mapping.map((w) => w.id), lessons: [],
     idea: "Route to N-30: fix the class map or the location rule for detectors that fired at the bug; no new engine.",
