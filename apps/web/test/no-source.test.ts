@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { brainBody, findingsFunnel, forgePanel, ITEMS_CAP, MIN_REASONING, needsLines, PROGRESS_DAYS, STAGE_STATUS, type Brain, type Forge } from "../src/view-brain.js";
 import { renderLoopBody, type LoopData, type LoopImprovement } from "../src/view-loop.js";
-import { readinessBar, type Readiness, type ReadinessGate } from "../src/readiness.js";
+import { libraryDetectionPanel, readinessBar, type LibraryDetection, type Readiness, type ReadinessGate } from "../src/readiness.js";
 import { brainHero } from "../src/brain-hero.js";
 import type { Autopilot } from "../src/view-autopilot.js";
 import type { Library } from "../src/view-library.js";
@@ -194,6 +194,37 @@ describe("readiness bar: no source, no number", () => {
   it("no record: Not available, no digit; a record without a time says time unknown", () => {
     const none = readinessBar(null); expect(none.textContent).toContain("Not available from this release."); expect(strayDigits(none)).toEqual([]);
     const noTime = readinessBar({ ...READY, generated_at: null }); expect(srcOf(noTime.querySelector(".rd-count [data-src]")!)).toBe("GET /v1/brain/readiness @ time unknown"); expect(strayDigits(noTime)).toEqual([]);
+  });
+});
+
+describe("library detection (B5, Grok 15 D): no source, no number", () => {
+  // the record as apps/api/src/brain/readiness.ts libraryDetection() reads the committed eval/brief/B5/honest-matrix.json
+  const LD_SRC = "eval/brief/B5/honest-matrix.json @ abc1234";
+  const ld = async (): Promise<LibraryDetection> => {
+    const { libraryDetection } = (await import(/* @vite-ignore */ join(import.meta.dirname, "../../api/src/brain/readiness.ts"))) as { libraryDetection: (m: unknown) => LibraryDetection };
+    return libraryDetection({ ref: { path: "eval/brief/B5/honest-matrix.json", commit: "abc1234", sha256: "0".repeat(64) }, value: JSON.parse(readFileSync(join(import.meta.dirname, "../../../eval/brief/B5/honest-matrix.json"), "utf8")) });
+  };
+  it("the headline word for word, with the per-class table next to it; every number has the committed file as its source", async () => {
+    const el = libraryDetectionPanel(await ld())!;
+    const head = el.querySelector(".ld-headline")!;
+    expect(head.textContent).toBe("Library detection (seen data, development set, not a sealed result): 96/143 at the bug line (within 5 lines), strict class; file level 102/143. Union of Structural and Slither.");
+    expect(nums(head)).toEqual([["96", LD_SRC], ["143", LD_SRC], ["5", LD_SRC], ["102", LD_SRC], ["143", LD_SRC]]);
+    expect(head.nextElementSibling!.querySelector("table")!.classList.contains("ld-class")).toBe(true);
+    const rows = [...el.querySelectorAll(".ld-class tbody tr")].map((tr) => [...tr.children].map((c) => c.textContent).join(" "));
+    for (const r of ["unchecked-call 52 52", "reentrancy 30 31", "arithmetic 0 15", "time-manipulation 0 5", "denial-of-service 0 6", "front-running 0 4", "other 0 3", "short-addresses 0 1"]) expect(rows).toContain(r);
+    expect(el.textContent).toContain("The 143 are labelled entries with code (143 SmartBugs-curated), not the 1072-entry library (919 DeFiHackLabs entries have no code).");
+    expect([...el.querySelectorAll(".ld-engine tbody th")].map((x) => x.textContent)).toEqual(["Structural (engine)", "Slither (engine)", "Union of Structural and Slither (union)"]);
+    const missed = [...el.querySelectorAll(".ld-missed li")].map((x) => x.textContent);
+    expect(missed[0]).toBe("a Slither detector that maps to no class fired (mostly informational: solc-version 43 of 43): 43");
+    expect(el.textContent).not.toContain("unmapped");
+    expect(el.textContent).toContain("17 of the 47 missed entries have a detector that could plausibly relate to the class (timestamp, tautology, controlled-array-length, calls-loop, low-level-calls).");
+    expect(new Set([...el.querySelectorAll("[data-src]")].map(srcOf))).toEqual(new Set([LD_SRC]));
+    expect(strayDigits(el)).toEqual([]);
+  });
+  it("on the Brain page right under the readiness bar; absent from a record without it", async () => {
+    const el = brainBody(BRAIN, null, { engines: null, autopilot: null, forge: null, readiness: { ...READY, library_detection: await ld() } });
+    expect(el.querySelector(".rd")!.nextElementSibling!.classList.contains("ld")).toBe(true); expect(strayDigits(el)).toEqual([]);
+    expect(brainBody(BRAIN, null, { engines: null, autopilot: null, forge: null, readiness: READY }).querySelector(".ld")).toBeNull();
   });
 });
 

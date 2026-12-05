@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { computeReadiness, readinessView, statusOf, type GateDefs, type ReadinessInputs, type SourceRef } from "./readiness.js";
+import { computeReadiness, libraryDetection, readinessView, statusOf, type GateDefs, type ReadinessInputs, type SourceRef } from "./readiness.js";
 
 const ROOT = resolve(__dirname, "../../../..");
 const ref = (path: string): SourceRef => ({ path, commit: "abc1234", sha256: "0".repeat(64) });
@@ -68,6 +68,20 @@ describe("readiness status rule", () => {
   });
 });
 
+describe("library detection (B5, Grok 15 D)", () => {
+  it("is read from eval/brief/B5/honest-matrix.json as the file states it: union headline, per class, engines by engine, misses by reason", () => {
+    const v = JSON.parse(readFileSync(join(ROOT, "eval/brief/B5/honest-matrix.json"), "utf8"));
+    const ld = computeReadiness(base({ honestMatrix: { ref: ref("eval/brief/B5/honest-matrix.json"), value: v } })).library_detection!;
+    expect(ld).toEqual(libraryDetection({ ref: ref("eval/brief/B5/honest-matrix.json"), value: v }));
+    expect([ld.hit, ld.of, ld.file, ld.line_window]).toEqual([v.headline.detected_line_strict_class_strict, v.headline.of, v.per_engine.union.file, v.line_window]);
+    expect(ld.by_class.reduce((a, c) => a + c.hit, 0)).toBe(ld.hit); expect(ld.by_class.reduce((a, c) => a + c.of, 0)).toBe(ld.of);
+    for (const c of ld.by_class) expect([c.hit, c.of]).toEqual([v.by_class[c.class].union_line_strict_strict_class, v.by_class[c.class].entries]);
+    expect(ld.engines.map((e) => e.engine)).toEqual(["structural", "slither", "union"]);
+    expect(ld.missed.by_reason.reduce((a, r) => a + r.n, 0)).toBe(ld.missed.total); expect(ld.missed.total).toBe(ld.of - ld.hit);
+    expect(computeReadiness(base()).library_detection).toBeUndefined();
+  });
+});
+
 describe("the committed readiness record", () => {
   it("matches a fresh reading of the committed files (npx tsx scripts/readiness.ts)", async () => {
     const { render, GENERATED } = await import("../../../../scripts/readiness.js");
@@ -79,5 +93,6 @@ describe("the committed readiness record", () => {
     expect(r.total).toBe(8); expect(r.passed).toBe(r.gates.filter((g) => g.status === "pass").length);
     for (const g of r.gates) for (const s of g.source) expect(s.commit, `${g.id} ${s.path}`).toMatch(/^[0-9a-f]{7,}$/);
     for (const id of ["G4", "G6", "G8"]) expect(r.gates.find((g) => g.id === id)!.status).toBe("in progress");
+    expect(r.library_detection?.source.path).toBe("eval/brief/B5/honest-matrix.json"); expect(r.library_detection!.source.commit).toMatch(/^[0-9a-f]{7,}$/);
   });
 });

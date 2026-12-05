@@ -20,7 +20,23 @@ export interface GateDefs { schema: string; gates: GateDef[] }
 export interface SourceRef { path: string; commit: string | null; sha256: string }
 export interface ThresholdReading { rule: string; set_by: string | null; holds: boolean | null; reading: string }
 export interface GateReading { id: string; label: string; version: number; status: GateStatus; live: string; source: SourceRef[]; thresholds: ThresholdReading[]; note?: string }
-export interface Readiness { schema: "agentsmith-readiness/1"; defs: SourceRef; passed: number; total: number; gates: GateReading[]; rule: string }
+export interface Readiness { schema: "agentsmith-readiness/1"; defs: SourceRef; passed: number; total: number; gates: GateReading[]; rule: string; library_detection?: LibraryDetection }
+
+/**
+ * Library detection (master plan B5, eval/brief/B5/honest-matrix.json), published with the labels of Grok 15 D: seen data, the
+ * development set, not a sealed result. Every number is the file's own; nothing is computed here but the order of the rows.
+ */
+export interface LibraryDetection {
+  source: SourceRef;
+  /** union, line within line_window of a labelled line, strict class; file level; of the labelled entries */
+  hit: number; file: number; of: number; line_window: number;
+  labelled_by_source: Record<string, number>;
+  library: { entries: number; without_code: Record<string, number> } | null;
+  /** per class, union, line strict and strict class; most entries first */
+  by_class: Array<{ class: string; hit: number; of: number }>;
+  engines: Array<{ engine: "structural" | "slither" | "union"; scored: number; file: number; line_strict: number; line_strict_strict_class: number }>;
+  missed: { total: number; by_reason: Array<{ reason: string; n: number }>; solc_version: number; solc_version_only: number; class_related: number; class_related_detectors: string[] };
+}
 
 /** A committed file as the generator found it: parsed JSON or text, with its path, commit and hash. */
 export interface Src<T> { ref: SourceRef; value: T }
@@ -41,6 +57,8 @@ export interface ReadinessInputs {
   rates?: Src<J> | undefined;
   workflows?: Array<Src<string>>;
   forgeView?: Src<string> | undefined;
+  /** eval/brief/B5/honest-matrix.json (scripts/calibration/honest-matrix.ts) */
+  honestMatrix?: Src<J> | undefined;
 }
 
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -158,6 +176,16 @@ function g7(d: GateDef, i: ReadinessInputs): GateReading {
   ], `${new Set(forge).size} Forge proposals · ${onMerge.length ? "" : "no "}re-score on merge · ${nightly.length ? "" : "no "}nightly`);
 }
 
+export function libraryDetection(m: Src<J>): LibraryDetection {
+  const v = m.value, nc = v.still_missed.no_class_detector;
+  return { source: m.ref, hit: v.headline.detected_line_strict_class_strict, file: v.headline.file, of: v.headline.of, line_window: v.line_window,
+    labelled_by_source: v.labelled_by_source, library: v.library ? { entries: v.library.entries, without_code: v.library.without_code } : null,
+    by_class: Object.entries(v.by_class as Record<string, J>).map(([k, c]) => ({ class: k, hit: c.union_line_strict_strict_class, of: c.entries })).sort((a, b) => b.of - a.of || a.class.localeCompare(b.class)),
+    engines: (["structural", "slither", "union"] as const).map((e) => { const c = v.per_engine[e]; return { engine: e, scored: c.scored, file: c.file, line_strict: c.line_strict, line_strict_strict_class: c.line_strict_strict_class }; }),
+    missed: { total: v.still_missed.total, by_reason: Object.entries(v.still_missed.by_reason as Record<string, number>).map(([reason, n]) => ({ reason, n })),
+      solc_version: nc.solc_version, solc_version_only: nc.solc_version_only, class_related: nc.class_related, class_related_detectors: nc.class_related_detectors } };
+}
+
 const pending = (d: GateDef, why: string): GateReading => gate(d, [], [], why);
 
 export function computeReadiness(i: ReadinessInputs): Readiness {
@@ -167,7 +195,8 @@ export function computeReadiness(i: ReadinessInputs): Readiness {
   };
   const gates = i.defs.value.gates.map((d) => (by[d.id] ?? ((x: GateDef) => pending(x, "no reader for this gate")))(d));
   return { schema: "agentsmith-readiness/1", defs: i.defs.ref, passed: gates.filter((g) => g.status === "pass").length, total: gates.length, gates,
-    rule: "Gates passed out of all gates. Each gate is read from a committed file at the named commit; threshold not set never counts as pass." };
+    rule: "Gates passed out of all gates. Each gate is read from a committed file at the named commit; threshold not set never counts as pass.",
+    ...(i.honestMatrix ? { library_detection: libraryDetection(i.honestMatrix) } : {}) };
 }
 
 import { READINESS_RECORD } from "./readiness.generated.js";

@@ -1,0 +1,246 @@
+{
+ "source": {
+  "path": "eval/loop/calibration/matrix-0002.json",
+  "sha256": "3261248063bf6954909c73af62403ee2d42b3ce80622f3239f87c08faf552d77"
+ },
+ "schema": "agentsmith-honest-matrix/1",
+ "rows_total": 153,
+ "labelled": 143,
+ "unlabelled": 10,
+ "labelled_by_source": {
+  "smartbugs-curated": 143
+ },
+ "library": {
+  "entries": 1072,
+  "with_code": 153,
+  "without_code": {
+   "defihacklabs": 919
+  }
+ },
+ "line_window": 5,
+ "per_engine": {
+  "structural": {
+   "scored": 143,
+   "file": 91,
+   "line_or_function": 90,
+   "line_strict": 87,
+   "function": 88,
+   "file_strict_class": 86,
+   "file_broadened_class": 5,
+   "line_strict_strict_class": 82
+  },
+  "slither": {
+   "scored": 135,
+   "file": 87,
+   "line_or_function": 87,
+   "line_strict": 87,
+   "function": 87,
+   "file_strict_class": 84,
+   "file_broadened_class": 3,
+   "line_strict_strict_class": 84
+  },
+  "union": {
+   "scored": 143,
+   "file": 102,
+   "line_or_function": 101,
+   "line_strict": 99,
+   "function": 101,
+   "file_strict_class": 99,
+   "file_broadened_class": 3,
+   "line_strict_strict_class": 96
+  }
+ },
+ "headline": {
+  "detected_line_strict_class_strict": 96,
+  "of": 143,
+  "file": 102
+ },
+ "still_missed": {
+  "total": 47,
+  "by_reason": {
+   "no_class_detector_fired": 43,
+   "hit_elsewhere_or_broadened": 2,
+   "slither_not_analysed": 2
+  },
+  "no_class_detector": {
+   "solc_version": 43,
+   "solc_version_only": 16,
+   "class_related": 17,
+   "class_related_detectors": [
+    "timestamp",
+    "tautology",
+    "controlled-array-length",
+    "calls-loop",
+    "low-level-calls"
+   ]
+  },
+  "entries": {
+   "no_class_detector_fired": [
+    "sb-access-control-arbitrary-location-write-simple",
+    "sb-access-control-proxy",
+    "sb-access-control-simple-suicide",
+    "sb-access-control-wallet-02-refund-nosub",
+    "sb-access-control-wallet-03-wrong-constructor",
+    "sb-access-control-wallet-04-confused-sign",
+    "sb-arithmetic-bectoken",
+    "sb-arithmetic-insecure-transfer",
+    "sb-arithmetic-integer-overflow-1",
+    "sb-arithmetic-integer-overflow-add",
+    "sb-arithmetic-integer-overflow-benign-1",
+    "sb-arithmetic-integer-overflow-mapping-sym-1",
+    "sb-arithmetic-integer-overflow-minimal",
+    "sb-arithmetic-integer-overflow-mul",
+    "sb-arithmetic-integer-overflow-multitx-multifunc-feasible",
+    "sb-arithmetic-integer-overflow-multitx-onefunc-feasible",
+    "sb-arithmetic-overflow-single-tx",
+    "sb-arithmetic-timelock",
+    "sb-arithmetic-token",
+    "sb-arithmetic-tokensalechallenge",
+    "sb-bad-randomness-etheraffle",
+    "sb-bad-randomness-guess-the-random-number",
+    "sb-bad-randomness-lottery",
+    "sb-bad-randomness-old-blockhash",
+    "sb-bad-randomness-smart-billions",
+    "sb-denial-of-service-auction",
+    "sb-denial-of-service-dos-address",
+    "sb-denial-of-service-dos-number",
+    "sb-denial-of-service-dos-simple",
+    "sb-denial-of-service-list-dos",
+    "sb-front-running-erc20",
+    "sb-front-running-eth-tx-order-dependence-minimal",
+    "sb-front-running-findthishash",
+    "sb-front-running-odds-and-evens",
+    "sb-other-crypto-roulette",
+    "sb-other-name-registrar",
+    "sb-other-open-address-lottery",
+    "sb-short-addresses-short-address-example",
+    "sb-time-manipulation-ether-lotto",
+    "sb-time-manipulation-governmental-survey",
+    "sb-time-manipulation-lottopollo",
+    "sb-time-manipulation-roulette",
+    "sb-time-manipulation-timed-crowdsale"
+   ],
+   "hit_elsewhere_or_broadened": [
+    "sb-access-control-parity-wallet-bug-1",
+    "sb-reentrancy-reentrancy-bonus"
+   ],
+   "slither_not_analysed": [
+    "sb-arithmetic-overflow-simple-add",
+    "sb-denial-of-service-send-loop"
+   ]
+  }
+ },
+ "no_class_detectors_on_missed": {
+  "solc-version": 43,
+  "naming-convention": 13,
+  "timestamp": 10,
+  "deprecated-standards": 9,
+  "constable-states": 8,
+  "controlled-array-length": 6,
+  "cache-array-length": 3,
+  "costly-loop": 3,
+  "external-function": 3,
+  "tautology": 3,
+  "erc20-interface": 2,
+  "events-maths": 2,
+  "too-many-digits": 2,
+  "boolean-equal": 1,
+  "calls-loop": 1,
+  "events-access": 1,
+  "low-level-calls": 1,
+  "shadowing-local": 1,
+  "unused-state": 1
+ },
+ "by_class": {
+  "access-control": {
+   "entries": 18,
+   "union_file": 16,
+   "union_line_strict": 14,
+   "union_line_strict_strict_class": 11,
+   "union_file_broadened_class": 3,
+   "still_missed": 7,
+   "missed_with_no_class_detector": 6
+  },
+  "arithmetic": {
+   "entries": 15,
+   "union_file": 0,
+   "union_line_strict": 0,
+   "union_line_strict_strict_class": 0,
+   "union_file_broadened_class": 0,
+   "still_missed": 15,
+   "missed_with_no_class_detector": 14
+  },
+  "bad-randomness": {
+   "entries": 8,
+   "union_file": 3,
+   "union_line_strict": 3,
+   "union_line_strict_strict_class": 3,
+   "union_file_broadened_class": 0,
+   "still_missed": 5,
+   "missed_with_no_class_detector": 5
+  },
+  "denial-of-service": {
+   "entries": 6,
+   "union_file": 0,
+   "union_line_strict": 0,
+   "union_line_strict_strict_class": 0,
+   "union_file_broadened_class": 0,
+   "still_missed": 6,
+   "missed_with_no_class_detector": 5
+  },
+  "front-running": {
+   "entries": 4,
+   "union_file": 0,
+   "union_line_strict": 0,
+   "union_line_strict_strict_class": 0,
+   "union_file_broadened_class": 0,
+   "still_missed": 4,
+   "missed_with_no_class_detector": 4
+  },
+  "other": {
+   "entries": 3,
+   "union_file": 0,
+   "union_line_strict": 0,
+   "union_line_strict_strict_class": 0,
+   "union_file_broadened_class": 0,
+   "still_missed": 3,
+   "missed_with_no_class_detector": 3
+  },
+  "reentrancy": {
+   "entries": 31,
+   "union_file": 31,
+   "union_line_strict": 30,
+   "union_line_strict_strict_class": 30,
+   "union_file_broadened_class": 0,
+   "still_missed": 1,
+   "missed_with_no_class_detector": 0
+  },
+  "short-addresses": {
+   "entries": 1,
+   "union_file": 0,
+   "union_line_strict": 0,
+   "union_line_strict_strict_class": 0,
+   "union_file_broadened_class": 0,
+   "still_missed": 1,
+   "missed_with_no_class_detector": 1
+  },
+  "time-manipulation": {
+   "entries": 5,
+   "union_file": 0,
+   "union_line_strict": 0,
+   "union_line_strict_strict_class": 0,
+   "union_file_broadened_class": 0,
+   "still_missed": 5,
+   "missed_with_no_class_detector": 5
+  },
+  "unchecked-call": {
+   "entries": 52,
+   "union_file": 52,
+   "union_line_strict": 52,
+   "union_line_strict_strict_class": 52,
+   "union_file_broadened_class": 0,
+   "still_missed": 0,
+   "missed_with_no_class_detector": 0
+  }
+ }
+}
