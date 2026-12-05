@@ -63,6 +63,16 @@ Sentinel is separate code. It runs on the attempt's committed files only, in a f
 
 The reproducer's own verdict is never evidence. Only Sentinel's run is (capability v1: "its own verdict is not evidence").
 
+## Before-scores and lift (fixed before any attempt)
+- **Before-scores on these 31 cases.**
+  - Foundry (Q-004 baseline): 0 proven. That is 21 not applicable and 10 abstained, per case in `cases.json` (`foundry_baseline`).
+  - No other engine proves anything: Structural, Slither, Weirdness and APEX raise leads, not executed proofs.
+- **Lift = PROVEN by the reproducer on cases Foundry did not prove.** Here that means every PROVEN case, because Foundry proved none.
+  - Reported as a count out of 31, per class, and as a share of the cases tried.
+  - The 95% Wilson interval is given beside the share. It is not a pass bar.
+- **No pass bar is set for the trial itself.** It is a feasibility and cost measurement. Its outcome is the counts and costs above, never "the reproducer passes".
+- **Statement.** No sealed pair, and no case from a sealed folder, is in the case list. All 31 come from `eval/brief/Q-017/dev-pairs.json`, which is the development side of rule /1. None of rule /1's 7 held-out projects is among them (rule /1 step 5).
+
 ## Report (written only on TSK's word)
 - **Counts:** tried (attempts launched), PROVEN, VULNERABLE-ONLY, NOT PROVEN by reason, REFUTES. Given per class and in total.
 - **Cost:** tokens and wall time per attempt (median, max, total) and per proven case.
