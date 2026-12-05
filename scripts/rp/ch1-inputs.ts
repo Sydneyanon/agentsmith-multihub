@@ -1,5 +1,5 @@
 /**
- * CH-1 input builder (eval/brief/CH-1/prereg.md, DRAFT revision 2; Grok b06 #14 C1, C3, C4). For each case of cases.json it:
+ * CH-1 input builder (eval/brief/CH-1/prereg.md, DRAFT revision 3; Grok b06 #14 C1, C3, C4; the revision 3 review). For each case of cases.json it:
  *   1. reads the version's source from the development stores and checks its sha256 against the committed record (dev-pairs.json,
  *      library entries.json, N-13 controls.json; a mutation control is regenerated with scripts/calibration/mutate.ts's own functions);
  *   2. re-runs the case's engine on the file with the frozen raw runners (scripts/brain-cycle/cells.ts, apex.ts) and, for Slither, the
@@ -7,12 +7,15 @@
  *      Q-004 lock's artifacts after checking each is byte-identical in both locks; the outcome is recomputed with the Library rule;
  *   3. REFUSES the case when the re-run outcome differs from its Q-004 cell (or the source or the run fails): the refusal is recorded
  *      and the case is never replaced (C3);
- *   4. picks the one finding it shows (rule below), records its location and whether it overlaps the labelled function or lines:
- *      truth "clean" when it does, "uncertain" when not or when the case has no location label (C1);
- *   5. blanks comments (line numbers kept), scans identifiers and string literals with scripts/rp/leak-tokens.json, renames leaking
- *      top-level contract names where safe and checks that the renamed file compiles with the same pinned solc (C4);
- *   6. writes eval/brief/CH-1/inputs/<NNN>/{Target.sol, finding.json} (what the challenger is given) and build.json (the builder's
- *      record, never given), and inputs/manifest.json with the sha256 of every file.
+ *   4. picks the one finding it shows (rule below), records its location and whether it overlaps the labelled function (in the labelled
+ *      contract) or lines: truth "clean" when it does, "uncertain" when not or when the case has no location label (C1);
+ *   5. removes comments and drops comment-only lines, keeping a Target-to-original line map (revision 3), scans identifiers and string
+ *      literals with scripts/rp/leak-tokens.json (a dev pair's hits count through the token-to-class map or a twin difference), and on a
+ *      self-contained SmartBugs, synthetic or mutation file renames every identifier with a hit, checking that the renamed file compiles
+ *      with the same pinned solc (C4; never a dev pair);
+ *   6. writes eval/brief/CH-1/inputs/<NNN>/{Target.sol, finding.json} (what the challenger is given; the finding's lines and the line
+ *      references in its message are Target lines) and build.json (the builder's record, never given: the line map, the original file's
+ *      function and contract spans, the finding as the engine stated it), and inputs/manifest.json with the sha256 of every file.
  *
  * Finding rule: the candidates are the engine's findings of the case's label class (Structural, Slither: through ENGINE_CLASSES) or
  * every APEX violation (APEX "fired" is class-free). A candidate overlapping the label comes first; then by first line, contract,
@@ -27,7 +30,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { homedir, tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { applyRename, blankComments, changedLines, functionsAt, type LabelLoc, type LeakTokens, leakScan, overlapsLabel, renamePlan, sameJson, sha256, spansOf, splitNames, tokenHits } from "./trial-core.js";
+import { applyRename, changedLines, contractSpans, type DevPairLeakContext, functionsAt, type LabelLoc, type LeakTokens, leakScan, lineCount, overlapsLabel, qualifiedAt, rangeToTarget, removeComments, renamed, type RenameScope, renamePlan, sameJson, sha256, spansOf, splitNames, toTarget, tokenHits } from "./trial-core.js";
 import type { Ch1Finding } from "./prompt.js";
 
 const REPO = fileURLToPath(new URL("../..", import.meta.url)).replace(/\/$/, "");
@@ -70,34 +73,48 @@ export function chooseFinding(cands: readonly Candidate[], label: LabelLoc | nul
   const chosen = sorted[0] ?? null; return { chosen, overlap: !!chosen && overlapsLabel(chosen, label) };
 }
 /**
- * The label location (C1). Dev pair: the labelled function(s), both versions (the pair's line range spans several functions, so it is not
- * used). SmartBugs: the vulnerabilities.json lines and their functions (N-11 labels). Synthetic twin: the lines that differ between the
- * versions and the functions enclosing them. Mutation control: vulnerable = the source entry's N-11 label; fixed = the same labelled
- * functions and the changed lines inside them (a guard mutation also touches unlabelled functions; those do not count). null when there
- * is none (then truth is uncertain).
+ * The label location (C1). Dev pair: the labelled function(s) in the labelled contract, both versions (the pair's line range spans several
+ * functions, so it is not used). SmartBugs: the vulnerabilities.json lines and their functions (N-11 labels). Synthetic twin: the lines
+ * that differ between the versions and the functions enclosing them. Mutation control: vulnerable = the source entry's N-11 label; fixed =
+ * the same labelled functions and the changed lines inside them (a guard mutation also touches unlabelled functions; those do not count).
+ * Revision 3: every label also carries the qualified "Contract.function" names (the contract enclosing each labelled function in the
+ * vulnerable file), so overlap by function needs the contract too. null when there is none (then truth is uncertain).
  */
-export function labelFor(c: Pick<Case, "set" | "version">, ctx: { devFunction?: string; n11?: { lines: number[]; functions: string[] } | null; synthetic?: { vulnerable: string; fixed: string } | null; mutation?: { changed: number[]; fixedText: string; n11: { lines: number[]; functions: string[] } | null } }): LabelLoc | null {
-  if (c.set === "real") { const f = splitNames(ctx.devFunction); return f.length ? { functions: f, lines: [] } : null; }
+export function labelFor(c: Pick<Case, "set" | "version">, ctx: { devFunction?: string; devContract?: string; n11?: { lines: number[]; functions: string[] } | null; vulText?: string | null; synthetic?: { vulnerable: string; fixed: string } | null; mutation?: { changed: number[]; fixedText: string; vulText: string; n11: { lines: number[]; functions: string[] } | null } }): LabelLoc | null {
+  if (c.set === "real") { const f = splitNames(ctx.devFunction); const k = splitNames(ctx.devContract); return f.length ? { functions: f, lines: [], qualified: k.flatMap((x) => f.map((y) => `${x}.${y}`)).sort() } : null; }
   if (c.set === "mutation") {
-    const m = ctx.mutation; if (!m?.n11) return null;
-    if (c.version === "vulnerable") return { functions: [...m.n11.functions], lines: [...m.n11.lines] };
+    const m = ctx.mutation; if (!m?.n11) return null; const qualified = qualifiedAt(m.vulText, m.n11.lines);
+    if (c.version === "vulnerable") return { functions: [...m.n11.functions], lines: [...m.n11.lines], qualified };
     // a guard mutation touches every state-changing function: only the labelled functions, and the changed lines inside them, count
     const spans = spansOf(m.fixedText).filter((s) => m.n11!.functions.includes(s.name));
-    return { functions: [...m.n11.functions], lines: m.changed.filter((l) => spans.some((s) => s.start <= l && l <= s.end)) };
+    return { functions: [...m.n11.functions], lines: m.changed.filter((l) => spans.some((s) => s.start <= l && l <= s.end)), qualified };
   }
-  if (ctx.n11) return { functions: [...ctx.n11.functions], lines: [...ctx.n11.lines] };
+  if (ctx.n11) return { functions: [...ctx.n11.functions], lines: [...ctx.n11.lines], qualified: ctx.vulText ? qualifiedAt(ctx.vulText, ctx.n11.lines) : [] };
   if (ctx.synthetic) {
     const d = changedLines(ctx.synthetic.vulnerable, ctx.synthetic.fixed);
     const fns = [...new Set([...functionsAt(spansOf(ctx.synthetic.vulnerable), d.a), ...functionsAt(spansOf(ctx.synthetic.fixed), d.b)])].sort();
-    return { functions: fns, lines: c.version === "vulnerable" ? d.a : d.b };
+    const qualified = [...new Set([...qualifiedAt(ctx.synthetic.vulnerable, d.a), ...qualifiedAt(ctx.synthetic.fixed, d.b)])].sort();
+    return { functions: fns, lines: c.version === "vulnerable" ? d.a : d.b, qualified };
   }
   return null;
 }
-/** the finding as shown: names through the rename map, the engine's file path replaced by Target.sol */
-export function shownFinding(engine: Engine, c: Candidate, enginePath: string, map: Readonly<Record<string, string>>): Ch1Finding {
+/**
+ * The finding as shown: names through the rename map, the engine's file path replaced by Target.sol, and (revision 3) every line a
+ * Target line: `lines` through the line map (a dropped comment line has none and is left out), and the message's line references
+ * (Target.sol#A-B, Target.sol#A, Target.sol:A) mapped the same way; a reference with no kept line is counted in `unmapped`.
+ */
+export function shownFinding(engine: Engine, c: Candidate, enginePath: string, map: Readonly<Record<string, string>>, lineMap?: readonly number[]): Ch1Finding & { unmapped?: number } {
   const ren = (s: string) => Object.entries(map).reduce((acc, [from, to]) => acc.replace(new RegExp(`(?<![\\w$])${from.replace(/\$/g, "\\$")}(?![\\w$])`, "g"), to), s);
-  const msg = ren(c.message.split(enginePath).join("Target.sol")).slice(0, 2000);
-  return { engine: ENGINE_NAMES[engine], class: c.class, contract: c.contract ? (Object.hasOwn(map, c.contract) ? map[c.contract]! : c.contract) : null, function: c.function, lines: [...c.lines], message: msg };
+  let unmapped = 0;
+  const relines = (msg: string) => (!lineMap ? msg : msg.replace(/Target\.sol(#|:)(\d+)(?:-(\d+))?/g, (all, sep: string, a: string, b?: string) => {
+    const r = rangeToTarget(lineMap, Number(a), Number(b ?? a)); if (!r || (!b && r[0] !== toTarget(lineMap, Number(a)))) { unmapped++; return all; }
+    return b ? `Target.sol${sep}${r[0]}-${r[1]}` : `Target.sol${sep}${r[0]}`;
+  }));
+  const msg = relines(ren(c.message.split(enginePath).join("Target.sol"))).slice(0, 2000);
+  const lines = lineMap ? c.lines.flatMap((l) => { const t = toTarget(lineMap, l); return t === null ? [] : [t]; }) : [...c.lines];
+  const out: Ch1Finding & { unmapped?: number } = { engine: ENGINE_NAMES[engine], class: c.class, contract: c.contract ? renamed(map, c.contract) : null, function: c.function ? renamed(map, c.function) : null, lines, message: msg };
+  if (unmapped) out.unmapped = unmapped;
+  return out;
 }
 export const caseDir = (order: number) => String(order).padStart(3, "0");
 
@@ -113,18 +130,29 @@ export function imageCompiler(solc: ReadonlyMap<string, string>): Compiler {
   };
 }
 export type RenameRecord = { status: "none" | "unsafe" | "compile-failed" | "renamed"; reason: string | null; map: Record<string, string>; solc: string | null };
-/** C4/U4: the leak scan, then a rename where safe, kept only when the renamed file compiles with the solc that compiles the blanked original */
-export async function blindFile(original: string, cfg: LeakTokens, compile: Compiler | null, versions: readonly string[]): Promise<{ text: string; leak_before: ReturnType<typeof leakScan>; leak: ReturnType<typeof leakScan>; rename: RenameRecord }> {
-  const blanked = blankComments(original); const before = leakScan(blanked, cfg); const plan = renamePlan(blanked, cfg);
-  if (plan.status === "none") return { text: blanked, leak_before: before, leak: before, rename: { status: "none", reason: plan.reason, map: {}, solc: null } };
-  if (plan.status === "unsafe") return { text: blanked, leak_before: before, leak: before, rename: { status: "unsafe", reason: plan.reason, map: {}, solc: null } };
-  const renamed = applyRename(blanked, plan.map);
-  if (!compile) return { text: blanked, leak_before: before, leak: before, rename: { status: "compile-failed", reason: "no compiler available: rename not applied", map: {}, solc: null } };
+export interface Blind { text: string; line_map: number[]; leak_before: ReturnType<typeof leakScan>; leak: ReturnType<typeof leakScan>; rename: RenameRecord }
+/**
+ * C4/U4: comments removed with the line map (revision 3), the leak scan (a dev pair with its twin and label class), then, with scope
+ * "full", a rename where safe, kept only when the renamed file compiles with the solc that compiles the comment-free original. Throws if a
+ * Target line is blank where the original line was not (a comment removal must never leave an empty line).
+ */
+export async function blindFile(original: string, cfg: LeakTokens, compile: Compiler | null, versions: readonly string[], opts: { scope: RenameScope; dev?: { labelClass: string; twinOriginal: string } } = { scope: "full" }): Promise<Blind> {
+  const rc = removeComments(original); const base = rc.text; const line_map = rc.line_map;
+  const ol = original.split("\n"); base.split("\n").forEach((l, i) => { if (i < line_map.length && l.trim() === "" && ol[line_map[i]! - 1]!.trim() !== "") throw new Error(`comment removal left line ${i + 1} blank`); });
+  const dev: DevPairLeakContext | undefined = opts.dev ? { labelClass: opts.dev.labelClass, twin: removeComments(opts.dev.twinOriginal).text } : undefined;
+  const before = leakScan(base, cfg, dev); const plan = renamePlan(base, cfg, opts.scope);
+  const keep = (rename: RenameRecord): Blind => ({ text: base, line_map, leak_before: before, leak: before, rename });
+  if (plan.status === "none") return keep({ status: "none", reason: plan.reason, map: {}, solc: null });
+  if (plan.status === "unsafe") return keep({ status: "unsafe", reason: plan.reason, map: {}, solc: null });
+  const out = applyRename(base, plan.map);
+  if (!compile) return keep({ status: "compile-failed", reason: "no compiler available: rename not applied", map: {}, solc: null });
   const { compileCheck } = await import("../calibration/mutate.js");
-  const r = compileCheck(blanked, renamed, versions, compile);
-  if (r.status !== "ok") return { text: blanked, leak_before: before, leak: before, rename: { status: "compile-failed", reason: `rename not applied: ${r.status}${"error" in r ? ` (${r.error})` : ""}`, map: {}, solc: "solc" in r ? r.solc : null } };
-  return { text: renamed, leak_before: before, leak: leakScan(renamed, cfg), rename: { status: "renamed", reason: null, map: plan.map, solc: r.solc } };
+  const r = compileCheck(base, out, versions, compile);
+  if (r.status !== "ok") return keep({ status: "compile-failed", reason: `rename not applied: ${r.status}${"error" in r ? ` (${r.error})` : ""}`, map: {}, solc: "solc" in r ? r.solc : null });
+  return { text: out, line_map, leak_before: before, leak: leakScan(out, cfg, dev), rename: { status: "renamed", reason: null, map: plan.map, solc: r.solc } };
 }
+/** the builder's record of the original file's shape, which the Sentinels check the Target against through the line map (revision 3) */
+export const originalShape = (original: string) => ({ lines: lineCount(original), function_spans: spansOf(original), contract_spans: contractSpans(original) });
 
 // ------------------------------------------------------------------------------------------------ main
 async function main(): Promise<void> {
@@ -137,28 +165,32 @@ async function main(): Promise<void> {
   const pairStore = join(homedir(), ".cache/agentsmith-pairs");
   type LibE = { id: string; source: string; class: string; parts: Record<string, { status: string; where: string | null; sha256?: string | null }> };
   const lib = new Map(readJson<{ entries: LibE[] }>(join(REPO, "library/records/entries.json")).entries.map((e) => [e.id, e]));
-  const dev = new Map(readJson<{ pairs: Array<{ id: string; class: string; location: { function: string }; vulnerable_sha256: string; fixed_sha256: string }> }>(join(REPO, "eval/brief/Q-017/dev-pairs.json")).pairs.map((p) => [p.id, p]));
+  const dev = new Map(readJson<{ pairs: Array<{ id: string; class: string; location: { contract: string; function: string }; vulnerable_sha256: string; fixed_sha256: string }> }>(join(REPO, "eval/brief/Q-017/dev-pairs.json")).pairs.map((p) => [p.id, p]));
   const devEntries = new Map(readJson<{ entries: Array<{ id: string; class: string; parts: Record<string, { where: string }> }> }>(join(REPO, "eval/brief/P1-dev-pairs/entries.json")).entries.map((e) => [e.id, e]));
   type Ctl = { id: string; class: string; kind: string; from_entry: string; changed_lines: number[]; vulnerable_sha256: string; fixed_sha256: string };
   const controls = new Map(readJson<{ controls: Ctl[] }>(join(REPO, "eval/brief/N-13/controls.json")).controls.map((c) => [c.id, c]));
   const n11 = readJson<{ labels: Record<string, { lines: number[]; functions: string[] }> }>(join(REPO, "eval/brief/N-11/labels.json")).labels;
   const M = await import("../calibration/mutate.js");
+  const { canonicalClass } = await import("../../apps/api/src/library/classes.js");
 
   /** the version's text, its engine path and the label context; or a refusal reason */
-  const sourceOf = (c: Case): { text: string; path: string; label: LabelLoc | null; labelClass: string } | { refused: string } => {
+  const sourceOf = (c: Case): { text: string; path: string; label: LabelLoc | null; labelClass: string; twin?: string } | { refused: string } => {
     const read = (p: string) => (existsSync(p) ? readFileSync(p, "utf8") : null);
     if (c.set === "real") {
       const p = dev.get(c.entry); const e = devEntries.get(c.entry); if (!p || !e) return { refused: "dev pair not in dev-pairs.json / P1 entries" };
       const where = e.parts[`${c.version}_code`]!.where; const text = read(join(pairStore, where)); if (text === null) return { refused: "source missing in the pair store" };
       if (sha256(text) !== (c.version === "vulnerable" ? p.vulnerable_sha256 : p.fixed_sha256)) return { refused: "source sha256 differs from dev-pairs.json" };
-      return { text, path: `contracts/${where.split("/").slice(-2).join("_")}`, label: labelFor(c, { devFunction: p.location.function }), labelClass: e.class };
+      // revision 3 (open call 1): the other twin, for the dev-pair leak rule
+      const other = c.version === "vulnerable" ? "fixed" : "vulnerable"; const twin = read(join(pairStore, e.parts[`${other}_code`]!.where));
+      if (twin === null || sha256(twin) !== (other === "vulnerable" ? p.vulnerable_sha256 : p.fixed_sha256)) return { refused: "the other twin is missing or its sha256 differs from dev-pairs.json" };
+      return { text, twin, path: `contracts/${where.split("/").slice(-2).join("_")}`, label: labelFor(c, { devFunction: p.location.function, devContract: p.location.contract }), labelClass: e.class };
     }
     if (c.set === "library") {
       const e = lib.get(c.entry); if (!e) return { refused: "entry not in entries.json" }; const part = e.parts[`${c.version}_code`];
       if (!part?.where) return { refused: "no such version" }; const text = read(join(libStore, part.where)); if (text === null) return { refused: "source missing in the Library store" };
       if (part.sha256 && sha256(text) !== part.sha256) return { refused: "source sha256 differs from entries.json" };
       const vul = read(join(libStore, e.parts.vulnerable_code!.where ?? "")); const fixWhere = e.parts.fixed_code?.where; const fix = fixWhere ? read(join(libStore, fixWhere)) : null;
-      const label = labelFor(c, { n11: n11[c.entry] ?? null, synthetic: e.source === "synthetic" && vul !== null && fix !== null ? { vulnerable: vul, fixed: fix } : null });
+      const label = labelFor(c, { n11: n11[c.entry] ?? null, vulText: vul, synthetic: e.source === "synthetic" && vul !== null && fix !== null ? { vulnerable: vul, fixed: fix } : null });
       return { text, path: `contracts/${part.where.split("/").slice(-2).join("_")}`, label, labelClass: e.class };
     }
     const ctl = controls.get(c.entry); if (!ctl) return { refused: "control not in N-13 controls.json" };
@@ -168,7 +200,7 @@ async function main(): Promise<void> {
     if (!r) return { refused: "the mutation no longer applies" };
     const text = c.version === "vulnerable" ? original : r.text;
     if (sha256(text) !== (c.version === "vulnerable" ? ctl.vulnerable_sha256 : ctl.fixed_sha256)) return { refused: "regenerated mutation sha256 differs from controls.json" };
-    return { text, path: `contracts/${ctl.id}_${c.version}.sol`, label: labelFor(c, { mutation: { changed: ctl.changed_lines, fixedText: r.text, n11: lab } }), labelClass: ctl.class };
+    return { text, path: `contracts/${ctl.id}_${c.version}.sol`, label: labelFor(c, { mutation: { changed: ctl.changed_lines, fixedText: r.text, vulText: original, n11: lab } }), labelClass: ctl.class };
   };
 
   // C3: the tools of the Q-004 lock. Its image cannot be relocated (the lock fixes image_root; the kept 8a11 copy's virtualenv runs the
@@ -204,7 +236,7 @@ async function main(): Promise<void> {
   const writes: Array<[string, string]> = []; const removes: string[] = []; const manifest: Array<Record<string, unknown>> = [];
   for (const c of cases) {
     const dir = join(out, caseDir(c.order));
-    const base = { schema: "agentsmith-ch1-build/1", case: c.id, order: c.order, engine: c.engine, set: c.set, version: c.version, class: c.class, truth: c.truth, q004_outcome: c.outcome,
+    const base = { schema: "agentsmith-ch1-build/2", case: c.id, order: c.order, engine: c.engine, set: c.set, version: c.version, class: c.class, truth: c.truth, q004_outcome: c.outcome,
       lock: lockRecord, engine_code: { now: fp[c.engine], q004: q004Code[c.engine] } };
     const refuse = (reason: string, extra: Record<string, unknown> = {}) => {
       const b = `${JSON.stringify({ ...base, refused: reason, ...extra }, null, 1)}\n`; writes.push([join(dir, "build.json"), b]); removes.push(join(dir, "Target.sol"), join(dir, "finding.json"));
@@ -230,27 +262,29 @@ async function main(): Promise<void> {
     }
     if (rerun !== c.outcome) { refuse(`re-run outcome ${String(rerun)} differs from the Q-004 cell ${c.outcome}`, { rerun_outcome: rerun, rerun_detail: detail }); continue; }
     const { chosen, overlap } = chooseFinding(cands, s.label); if (!chosen) { refuse("re-run matched but no candidate finding", { rerun_outcome: rerun }); continue; }
-    const blind = await blindFile(s.text, cfg, compile, versions);
-    const finding = shownFinding(c.engine, chosen, s.path, blind.rename.map);
+    const blind = await blindFile(s.text, cfg, compile, versions, c.set === "real" ? { scope: "none", dev: { labelClass: canonicalClass(s.labelClass), twinOriginal: s.twin! } } : { scope: "full" });
+    const { unmapped, ...finding } = shownFinding(c.engine, chosen, s.path, blind.rename.map, blind.line_map);
     const files: Record<string, string> = { "Target.sol": blind.text, "finding.json": `${JSON.stringify(finding, null, 1)}\n` };
     const build = { ...base, refused: null, rerun_outcome: rerun, rerun_detail: detail, source_sha256: sha256(s.text), engine_path: s.path, candidates: cands.length,
       finding_original: chosen, label: s.label, overlap, truth_stratum: overlap ? "clean" : "uncertain", truth_stratum_reason: s.label ? (overlap ? "the finding overlaps the labelled function or lines" : "the finding does not overlap the labelled function or lines") : "no location label",
-      leak: { flagged: blind.leak.flagged, tokens: blind.leak.tokens_hit, hits: blind.leak.hits, before_rename: { flagged: blind.leak_before.flagged, tokens: blind.leak_before.tokens_hit } },
-      finding_message_tokens: tokenHits(finding.message, cfg.tokens), rename: blind.rename,
+      leak: { flagged: blind.leak.flagged, rule: c.set === "real" ? "dev pair: label class or twin difference" : "every non-allowed hit", tokens: blind.leak.tokens_hit, hits: blind.leak.hits, before_rename: { flagged: blind.leak_before.flagged, tokens: blind.leak_before.tokens_hit } },
+      finding_message_tokens: tokenHits(finding.message, cfg.tokens), rename: blind.rename, rename_scope: c.set === "real" ? "none" : "full",
+      line_map: blind.line_map, original: originalShape(s.text), finding_line_refs_unmapped: unmapped ?? 0,
       given: ["Target.sol", "finding.json"], target_sha256: sha256(files["Target.sol"]!), finding_sha256: sha256(files["finding.json"]!) };
     files["build.json"] = `${JSON.stringify(build, null, 1)}\n`;
     for (const [f, t] of Object.entries(files)) writes.push([join(dir, f), t]);
-    manifest.push({ order: c.order, case: c.id, refused: null, truth_stratum: build.truth_stratum, leak_flagged: blind.leak.flagged, files: Object.fromEntries(Object.entries(files).map(([f, t]) => [f, sha256(t)])) });
+    manifest.push({ order: c.order, case: c.id, refused: null, truth_stratum: build.truth_stratum, leak_flagged: blind.leak.flagged, leak_hit: blind.leak_before.hits.some((h) => !h.allowed), renamed: blind.rename.status === "renamed", files: Object.fromEntries(Object.entries(files).map(([f, t]) => [f, sha256(t)])) });
     log(`${caseDir(c.order)} ${c.engine} ${c.truth} ${build.truth_stratum}${blind.leak.flagged ? " leak" : ""}${blind.rename.status === "renamed" ? " renamed" : ""}: ${chosen.contract ?? "-"}.${chosen.function ?? "-"} lines ${chosen.lines.join(",") || "-"}`);
   }
   for (const p of removes) if (existsSync(p)) rmSync(p);
   for (const [p, t] of writes) { mkdirSync(join(p, ".."), { recursive: true }); writeFileSync(p, t); }
   const prior = existsSync(join(out, "manifest.json")) && only ? readJson<{ cases: Array<{ order: number }> }>(join(out, "manifest.json")).cases.filter((m) => !only.has(m.order)) : [];
   const all = [...prior, ...manifest].sort((a, b) => (a.order as number) - (b.order as number)) as Array<Record<string, unknown>>;
-  writeFileSync(join(out, "manifest.json"), `${JSON.stringify({ schema: "agentsmith-ch1-inputs/1", builder: { path: relative(REPO, SELF), sha256: sha256(readFileSync(SELF)) }, core_sha256: sha256(readFileSync(join(REPO, "scripts/rp/trial-core.ts"))),
+  writeFileSync(join(out, "manifest.json"), `${JSON.stringify({ schema: "agentsmith-ch1-inputs/2", builder: { path: relative(REPO, SELF), sha256: sha256(readFileSync(SELF)) }, core_sha256: sha256(readFileSync(join(REPO, "scripts/rp/trial-core.ts"))),
     leak_tokens_sha256: sha256(readFileSync(join(REPO, "scripts/rp/leak-tokens.json"))), cases_sha256: sha256(readFileSync(join(REPO, "eval/brief/CH-1/cases.json"))),
     lock: lockRecord, engine_code: { now: fp, q004: q004Code },
-    counts: { cases: all.length, refused: all.filter((m) => m.refused).length, clean: all.filter((m) => m.truth_stratum === "clean").length, uncertain: all.filter((m) => m.truth_stratum === "uncertain").length, leak_flagged: all.filter((m) => m.leak_flagged).length },
+    counts: { cases: all.length, refused: all.filter((m) => m.refused).length, clean: all.filter((m) => m.truth_stratum === "clean").length, uncertain: all.filter((m) => m.truth_stratum === "uncertain").length,
+      leak_hit: all.filter((m) => m.leak_hit).length, renamed: all.filter((m) => m.renamed).length, leak_flagged: all.filter((m) => m.leak_flagged).length },
     cases: all }, null, 1)}\n`);
   log(`done: ${manifest.length} cases, ${manifest.filter((m) => m.refused).length} refused`);
 }

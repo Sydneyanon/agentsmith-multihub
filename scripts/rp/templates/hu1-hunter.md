@@ -2,7 +2,7 @@ You are auditing one Solidity file for security bugs. Report the bugs you find, 
 
 Rules:
 - Use only the code below. Do not read files, run commands, search, or use the network.
-- The code is the whole file. Comments have been replaced by spaces; line numbers are those of the file.
+- The code is the file. Comments have been removed; the line numbers are those shown.
 - Report at most 5 findings, ranked: the first is the one you are most confident is a real, exploitable bug. Report none if you find none.
 - `class` must be one of: reentrancy, access-control, arithmetic, signature, initializer, front-running, denial-of-service, time-manipulation, unchecked-call, bad-randomness, business-logic, other.
 - `contract` and `function` name where the bug is. `lines` is [start, end]: the smallest range inside that one function that shows the bug.
@@ -10,7 +10,7 @@ Rules:
 
 Pragma: {{PRAGMA}}
 
-Target.sol:
+The file:
 ```solidity
 {{TARGET}}
 ```

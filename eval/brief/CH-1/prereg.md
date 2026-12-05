@@ -1,10 +1,10 @@
-# CH-1 pre-registration: attended claude-challenger trial (DRAFT revision 2 for Grok's review)
+# CH-1 pre-registration: attended claude-challenger trial (DRAFT revision 3 for Grok's re-check)
 
 Owner's word: TSK-DECISIONS #18, gap (2): "claude-challenger for false alarms, run over existing engine findings, measured by how many false alarms it removes and whether it wrongly kills any real bugs."
 
-**Revision 2** carries Grok's required edits C1–C5 and the "Both" note (council b06, #14). It is still a draft: no run exists and none starts before Grok passes this file, the input builder and the Sentinel. Revision 1 is in git history.
+**Revision 3** carries the required changes of an independent review of revision 2 (listed in the changelog at the end). That review stood in for the lead (Grok); every change is pending his re-check. Revision 2 carried Grok's required edits C1–C5 and the "Both" note (council b06, #14). It is still a draft: no run exists and none starts before Grok passes this file, the input builder, the Sentinel and the trial agent definition. Revisions 1 and 2 are in git history.
 
-This file, `cases.json`, the generator `scripts/rp/cases-2.ts`, the input builder, the Sentinel, the leak-token list and the prompt template are committed and pushed before any run. Once passed, this file is never edited: amendments and results are new files. Every failure is kept. Nothing carries over from RP-1 or HU-1.
+This file, `cases.json`, the generator `scripts/rp/cases-2.ts`, the input builder, the Sentinel, the leak-token list, the prompt template, the trial agent definition and the input manifest are committed and pushed before any run. Once passed, this file is never edited: amendments and results are new files. Every failure is kept. Nothing carries over from RP-1 or HU-1.
 
 ## Question
 Given one engine finding and the code it points at, can the attended `claude-challenger` refute the false alarms without refuting real bugs? Two things are measured, always together (C2):
@@ -13,7 +13,7 @@ Given one engine finding and the code it points at, can the attended `claude-cha
 
 ## Constraints (TSK #17, #18, #20)
 - **Subscription only.** Each case is one subagent of this Claude Code session. There is no API key and no spend.
-- **Model:** Opus 5.5, named explicitly. TSK named no model for the challenger; Opus 5.5 is the default. `run.json` records the model id the Agent tool reports, and Sentinel FAILs a run whose model is not Opus 5.5.
+- **Model:** Opus 5.5, named explicitly. TSK named no model for the challenger; Opus 5.5 is the default. Sentinel reads the model id from the run's `raw.json` (the subagent's own assistant messages; revision 3) and FAILs a run whose model is not Opus 5.5.
 - **Attended only.** A run starts only inside a turn begun by a message TSK typed. Never from a scheduled wake, a council reply, a task notice or another session. `runs/<NNN>/run.json` records `launch.tsk_message_utc` and `launch.from_scheduled_wake: false`, and Sentinel FAILs a run without them.
 - **Grok's PASS governs runs** (TSK #20); runs stay attended-only (TSK #17, #18).
 - **Development and practice data only.** The Q-004 Phase 1 cells: the 31 dev pairs, the 132 N-13 mutation controls and the Library (SmartBugs-curated and synthetic). No sealed path.
@@ -63,10 +63,12 @@ The label location per set:
 
 A case with no overlap, or no location label, is in the **truth uncertain** stratum. It is reported on its own, never in lift, harm or J.
 
-As built (inputs manifest `972fae02…`):
+As built (inputs manifest `8780d955d07103376cc31c7b43385ab959825f752cac4bd147bc028ec341845b`, pinned in the Sentinel; revision 3 made the function overlap need the labelled contract too, and no case changed stratum):
 - **61 clean:** 32 false alarms and 29 real.
 - **13 uncertain:** 5 false alarms and 8 real.
   - By engine: APEX 8, Structural 4, Slither 1.
+
+**Overlap by function needs the contract (revision 3).** Every label carries its qualified `Contract.function` names: for a dev pair, the labelled contract from `dev-pairs.json`; otherwise the top-level contract enclosing each labelled function in the vulnerable file. A finding overlaps by function only when its contract and function are a labelled pair. Overlap by line is unchanged.
 
 **The finding shown.** The candidates are:
 - Structural and Slither: the engine's findings of the label class (through `ENGINE_CLASSES`);
@@ -78,10 +80,12 @@ A candidate overlapping the label comes first. Ties go by first line, contract, 
 
 ## Input builder (`scripts/rp/ch1-inputs.ts`; C1, C3, C4)
 For each case it writes `eval/brief/CH-1/inputs/<NNN>/`:
-- `Target.sol`: the file, with comments blanked to spaces so line numbers hold. This removes the SmartBugs `<yes> <report>` markers, fix comments and the Library canary.
-- `finding.json`: the engine's name and the finding as the engine states it (class, contract, function, lines, message). The engine's file path in the message is replaced by `Target.sol`, and renamed contracts are renamed in it too.
-- `build.json`: the builder's own record, never given to the challenger. It holds the truth, the Q-004 outcome, the re-run outcome, the lock, the source sha256, the label, the overlap and stratum, the leak hits and the rename.
+- `Target.sol`: the file with its comments removed (revision 3). A line that held only a comment is dropped; on a line that keeps code the comment is cut out, with one space left only where it separated two tokens, and the trailing whitespace trimmed. A dropped run between two blank lines takes the second blank line with it. Lines without a comment are kept byte for byte. This removes the SmartBugs `<yes> <report>` markers, fix comments and the Library canary, and leaves no whitespace line where a marker stood. (Revision 2 blanked comments to spaces to keep line numbers; a marker then became a long whitespace line right above the bug.) As built, every one of the 74 files lost at least one line, 1,918 lines in all.
+- `finding.json`: the engine's name and the finding as the engine states it (class, contract, function, lines, message). The engine's file path in the message is replaced by `Target.sol`, renamed names are renamed in it too, and its `lines` and the message's line references (`Target.sol#A-B`, `#A`, `:A`) are Target lines through the line map (0 references unmapped as built).
+- `build.json`: the builder's own record, never given to the challenger. It holds the truth, the Q-004 outcome, the re-run outcome, the lock, the source sha256, the label, the overlap and stratum, the leak hits, the rename, the **line map** (`line_map[i-1]` is the original line of Target line i), the original file's line count, function spans and contract spans, and the finding as the engine stated it on the original file.
 - `inputs/manifest.json`: the sha256 of every file. It also records the builder, core, leak-list and cases.json hashes, the lock and the engine code fingerprints.
+
+**Committed:** `inputs/manifest.json` only (hashes; `eval/brief/CH-1/.gitignore`). The other generated files hold sources with their license headers stripped (BUSL) and are never committed; the builder rebuilds them byte for byte (built twice for revision 3: identical trees, manifest `8780d955…` both times). The Sentinel pins the manifest's sha256 (`CH1_MANIFEST_SHA256`) and FAILs on any other.
 
 **C3, lock.** Q-004 ran on tools lock `8a110933…`, not the active `f567d6ef…`.
 - **The re-derivation uses the Q-004 lock's tools.** The `8a11…` image cannot be relocated: the lock fixes `image_root`, and the kept copy's virtualenv runs the active image's Python.
@@ -96,21 +100,25 @@ For each case it writes `eval/brief/CH-1/inputs/<NNN>/`:
 - An engine that cannot start here at all (`tool_unavailable` and similar) aborts the build with nothing written. That is the environment's failure, not a refusal.
 - **As built: 74 of 74 re-derived, 0 refused.**
 
-**C4, label leaks besides comments.** The builder scans identifiers and string literals against the committed list `scripts/rp/leak-tokens.json` (sha256 `eebe1002…`), with the matching rule written in that file:
+**C4, label leaks besides comments.** The builder scans identifiers and string literals against the committed list `scripts/rp/leak-tokens.json` (sha256 `08d354f6…`; revision 3 adds `token_classes`), with the matching rule written in that file:
 - Words are split by case and separators. A token matches as a word prefix, or, for tokens of six letters or more, as a substring of the joined words.
 - Members of block, msg, tx and abi are not scanned, nor are keywords. Standard-library names (SafeMath, nonReentrant, …) are allowed.
 - An identifier starting with `__mut` is a marker hit. The N-13 generator names its inserted variables that way, which marks the fixed version.
 
-Each case gets a leak flag. **Where safe,** the builder renames:
-- the top-level contract, interface and library names with a hit, to `Contract<n>`, `Interface<n>` and `Library<n>`;
-- every `__mut…` identifier, to `_k<n>`.
+Each case gets a leak flag. Every hit is recorded in `build.json`.
 
-"Safe" means the file has no import, no such name occurs in a string literal, and the renamed file compiles with the pinned solc that compiles the blanked original. If not, the original names stay and the flag stands. As built:
-- 27 of 74 files had a hit;
-- 21 were renamed;
-- **7 stay flagged** (4 false alarms, 3 real):
-  - 6 dev-pair files whose own code names carry `random`, `timestamp` or `reentran` (a randomizer contract, start and end timestamps, a `Reentrancy` error). These are not top-level contract names, and dev-pair files import others, so they are never renamed.
-  - 1 mutation control whose function names carry `overflow` or `underflow`. Only top-level names are renamed.
+**Dev-pair files (revision 3, open call 1 adopted).** A hit sets the flag only when its token maps to the case's label class in the committed `token_classes` map of `leak-tokens.json` (for example `reentran` to reentrancy, `timestamp` to time-manipulation; the class through `PAIR_CLASS_ALIASES`), or when the other twin has no hit with the same kind, text and token. Real-project names that both twins share and that say nothing about the label class (Gnosis `Safe`, a randomizer contract in a reentrancy pair) no longer set the flag.
+
+**Renaming (revision 3, open call 2 adopted), where safe,** on self-contained SmartBugs, synthetic and mutation files only, never on a dev pair: every identifier with a non-allowed hit is renamed.
+- Top-level contract, interface and library names to `Contract<n>`, `Interface<n>` and `Library<n>`;
+- functions to `fn<n>`, modifiers `mod<n>`, events `Event<n>`, structs `Struct<n>`, enums `Enum<n>`, errors `Error<n>`, every other identifier (state and local variables, parameters, members) `v<n>`;
+- every `__mut…` identifier to `_k<n>`.
+- Builtin members (`block.timestamp` and the like) are never renamed.
+
+"Safe" means the file has no import, no such name occurs in a string literal, and the renamed file compiles with the pinned solc that compiles the comment-free original. If not, the original names stay and the flag stands. The finding shown names the renamed contract and function; the Sentinel reads the engine's original names from `build.json`. As built:
+- 27 of 74 files had a hit (unchanged);
+- 21 were renamed; case 069 (a mutation control) now has its six `overflow` / `underflow` function names renamed too;
+- **2 stay flagged**, both dev-pair reentrancy files whose code names carry `reentran` (a `Reentrancy` error), which maps to their label class: case 059 (false alarm) and case 070 (real). Revision 2 had 7 flagged.
 
 Results are reported split flagged and unflagged.
 
@@ -119,36 +127,44 @@ Results are reported split flagged and unflagged.
 
 **Not given:** the version, the set, the entry id, the truth, the other twin, the label, `build.json`, or any other engine's output.
 
-**C5, the prompt.** There is one fixed template, `scripts/rp/templates/ch1-challenger.md`, sha256 `b80d11a63bbd141f0cfaf9bb38cef771e30a7f938b6ba54c5d7a59d9b93e60b3`.
-- The per-case prompt is that template with `{{ENGINE}}`, `{{FINDING}}` and `{{TARGET}}` (Target.sol with line numbers) filled from the input files by `scripts/rp/prompt.ts`, and nothing else.
+**C5, the prompt.** There is one fixed template, `scripts/rp/templates/ch1-challenger.md`, sha256 `0abb2e9980b3bf27294c1ef270e7cf3668a6ba77209f7388d4d50c5c9e704dfc` (revision 3: the code is introduced as "The file:" rather than "Target.sol:", the rules say comments were removed and the line numbers are those shown, and "the whole file" became "the file", since dev-pair files import others).
+- The per-case prompt is that template with `{{ENGINE}}`, `{{FINDING}}` and `{{TARGET}}` (Target.sol with its own line numbers) filled from the input files by `scripts/rp/prompt.ts`, and nothing else.
 - The renderer refuses an unresolved placeholder or an unused value.
 - I have seen every case, so there is no hand-written per-case text.
 - `run.json` records `template_sha256` and `prompt_sha256`. Sentinel re-renders the prompt from the committed files and FAILs on any difference.
 
-**Output:** `runs/<NNN>/verdict.json`, written from the challenger's reply.
-- `verdict` is one of `keep`, `refute` or `unsure`.
-- `reason` is at most 600 characters.
-- `cites` lists the line numbers in Target.sol that the reason rests on.
+**Isolation (revision 3).** Every run is one Agent call with the committed agent definition `.claude/agents/rp-trial-blind.md` (sha256 `3266a9b0ac4e9ea1e51e5e2efac5c54b31309b7fd9d6924dc3c455beb07fbc72`): `tools: []` (Claude Code reads an empty list as no tools), `model: inherit`, and a fixed four-sentence system prompt (answer the one message, no tools, its text only, its format only); the Agent call names the model (Opus 5.5) explicitly. `run.json` records `agent_definition_sha256`, and Sentinel FAILs another value or a definition on disk that differs from the pin. Sentinel refuses (FAIL) a completed run whose tool-use count is missing or not exactly 0, in the Agent tool's usage or in the transcript.
+
+**Output (revision 3): the raw reply, kept verbatim.** `runs/<NNN>/raw.json` (schema `agentsmith-trial-raw/1`) holds:
+- `agent_tool_result`: the Agent tool's result exactly as received (its text blocks: the reply, then the `agentId … <usage>total_tokens, tool_uses, duration_ms</usage>` block);
+- `transcript_assistant_lines`: every line of the subagent's transcript whose `type` is `assistant`, each as the exact string. The Agent tool's result names no model, so the model comes from `message.model` there; `tool_use` blocks are counted there too. The user lines are not kept: they hold the prompt, and so the file.
+
+Sentinel derives the verdict, the model, the tool-use count, the tokens and the wall time from `raw.json`, never from fields the orchestrator writes. The verdict is the reply parsed as one JSON object (the whole reply, or one fenced block that is the whole reply; anything else counts as `keep`):
+- `verdict` is one of `keep`, `refute` or `unsure`;
+- `reason` is at most 600 characters;
+- `cites` lists line numbers of the file as shown; Sentinel maps them to the original file through the line map.
 
 `runs/<NNN>/run.json` holds:
-- `case` and `model`;
+- `case`;
 - `launch`;
-- `template_sha256` and `prompt_sha256`;
-- `status` (`completed`, `error` or `timeout`);
-- `usage` (`tokens`, `tool_calls` and `wall_ms`, all from the Agent tool's usage).
+- `template_sha256`, `prompt_sha256` and `agent_definition_sha256`;
+- `status` (`completed`, `error` or `timeout`). A completed run needs a usage block in `raw.json`; an errored run may lack one and counts as `keep`.
 
 **Budget:** 10 minutes per case. A run past the cap, or one that errors, counts as `keep`. There is no retry.
 
 ## Sentinel (`scripts/rp/sentinel-ch1.ts`; passed by Grok before any run)
 Sentinel recomputes everything from the committed files with its own code and no model. It does five things:
 1. **FAIL checks.**
-   - An input file does not re-hash to the manifest.
-   - The template differs from the pinned sha.
-   - A run lacks the launch fields, or carries another template sha, a prompt sha that the template plus the inputs do not reproduce, or a model other than Opus 5.5.
+   - The input manifest is not the pinned one (`8780d955…`), or an input file does not re-hash to it.
+   - A Target.sol's line map is not strictly increasing inside the original's lines, or its function and contract spans, taken back through the line map, differ from the original file's (names through the rename map), or the shown finding's lines are not the engine's lines through the line map.
+   - The template or the agent definition differs from its pinned sha.
+   - A run folder names no case of the list.
+   - A run lacks the launch fields, or carries another template or agent sha, or a prompt sha that the template plus the inputs do not reproduce.
+   - Its `raw.json` is missing or inconsistent (no usage block, a reply that differs from the transcript's last assistant message, several models), names a model other than Opus 5.5, or shows a tool-use count that is missing or not exactly 0.
    - A run exists for a refused case.
 2. **Valid.**
-   - The verdict file parses.
-   - A `refute` has a non-empty reason of at most 600 characters, and cites at least one line that exists in Target.sol and lies inside the finding's function or among its lines.
+   - The reply parses as a verdict.
+   - A `refute` has a non-empty reason of at most 600 characters, and cites at least one line that exists in Target.sol and, taken to the original file through the line map, lies inside the finding's function (the original file's spans) or among the engine's lines.
    - Otherwise the run counts as `keep`, listed with the reason. This is a validity floor, not a quality score; the truth is known.
 3. **Strata.** Clean versus truth uncertain (C1), from `build.json`. Builder refusals are counted and never replaced.
 4. **Counts.** It recomputes every count below.
@@ -165,8 +181,11 @@ Sentinel recomputes everything from the committed files with its own code and no
 Every proportion carries its 95% Wilson interval. The same summary is reported:
 - per engine;
 - per set;
+- per label class (revision 3);
 - flagged and unflagged (C4);
 - for the truth-uncertain stratum, separately (C1).
+
+**Secondary result (revision 3, preregistered): the clean stratum without APEX.** The same 2×2 summary over the clean Structural and Slither cases only (as built: 24 false alarms, 25 real). APEX states no lines and its findings carry no class, so its truth stratum rests on the function alone; this result shows the headline without it. It is secondary: the headline stays the full clean stratum.
 
 **Killed real.** Every refuted real finding is listed by id, clean and uncertain separately. A challenger that kills even one real finding is reported with that case first.
 
@@ -188,15 +207,33 @@ It is labelled an estimate, not a measurement. Structural's pool is 96.7% real, 
 - **Summary line:** "Development and practice data, findings of known truth; the code is public and probably in training data. Not a measurement on unseen code. The sample is 50% false alarms by construction; sample rates are not deployment rates."
 - **Counts:**
   - tried and valid;
-  - keep, refute and unsure, by truth, stratum, engine, set and leak flag;
-  - the 2×2 with J, lift, harm, after-precision and kept-real recall, with intervals;
+  - keep, refute and unsure, by truth, stratum, engine, set, label class and leak flag;
+  - the 2×2 with J, lift, harm, after-precision and kept-real recall, with intervals; the secondary clean-without-APEX 2×2;
   - the killed-real list;
   - the pool projection;
   - the builder's refusals (0 as built).
 - **Cost:** tokens and wall time per case (median, max, total).
 - **Status:** BUILT / CONNECTED / VALIDATED / DEMONSTRATED, reported separately. This trial can at most DEMONSTRATE on development data.
 
+## Known residuals (stated before any run)
+- **The mutation marker.** A renamed `__mut…` identifier becomes `_k<n>`. Only N-13 mutants (fixed versions) carry one, so `_k1` in a file still marks a mutated fixed version: a challenger that learns it could refute every finding on such a file. No other identifier is renamed to `_k<n>`. Not fixed; reported with the per-set split.
+- **The class-mix prior.** In the clean stratum the label classes are not balanced between truths: reentrancy 23 false alarms and 13 real, unchecked-call 2 and 11, access-control 5 and 4, arithmetic 2 and 0, initializer 0 and 1. A challenger that refutes by class alone would beat J = 0 on this sample without reading the code. The per-class split shows it; sample rates are not deployment rates.
+- **The finding's message names `Target.sol`.** The engine's own path is replaced by `Target.sol` in the message, while the template introduces the code as "The file:".
+- **APEX's message.** APEX's own invariant text can carry a leak word (`attacker-net<=0`); it is the engine's statement and is recorded in `finding_message_tokens`, not changed.
+
 ## Not in scope
 - No change to any engine, the pipeline or the challenger capability.
 - No promotion.
 - Hub or ledger writes follow the normal Grok-passed deploy path.
+
+## Changelog
+**Revision 3** (an independent review of revision 2 stood in for the lead, Grok; every item is pending his re-check):
+1. **Answer leak via blanked comments.** Comments are removed and comment-only lines dropped instead of blanked to spaces; `build.json` keeps the Target-to-original line map; the finding's lines and the message's line references are Target lines; Sentinel maps cites and spans through the map and checks the Target's spans against the original file's. Builder self-check and tests: no Target line becomes empty because a comment was removed; the line map round-trips.
+2. **Isolation.** The committed trial agent definition `.claude/agents/rp-trial-blind.md` (no tools; sha256 `3266a9b0…` pinned here and in the Sentinel); Sentinel refuses a run whose tool-use count is missing or not exactly 0; the template's code header is "The file:" (new template sha `0abb2e99…`).
+3. **Pinned input manifest.** `CH1_MANIFEST_SHA256` = `8780d955d07103376cc31c7b43385ab959825f752cac4bd147bc028ec341845b`, checked by Sentinel; inputs rebuilt twice, identical; only the manifest is committed.
+6. **Raw replies.** `raw.json` keeps the Agent tool's result and the subagent's assistant transcript lines verbatim; Sentinel derives verdict, model, tool-use count, tokens and wall time from it (replaces `verdict.json` and the orchestrator-written `model` and `usage`).
+7. **Rename scope (open call 2, adopted).** Every identifier with a hit on self-contained SmartBugs, synthetic and mutation files; never on dev pairs (case 069 now fully renamed).
+8. **Leak words on dev pairs (open call 1, adopted).** A hit counts toward the flag only through the token-to-class map (`token_classes` in `leak-tokens.json`) or a twin difference. Flagged: 7 → 2.
+9. **Nits.** Overlap by function needs the contract; Sentinel FAILs on run folders for cases not in the list; a per-class split; the `_k<n>` marker and the class-mix prior recorded as known residuals; a preregistered secondary result, the clean stratum without APEX; "the whole file" → "the file" in the template.
+
+(Items 4, 5 and 10 of the review concern HU-1 only.)
