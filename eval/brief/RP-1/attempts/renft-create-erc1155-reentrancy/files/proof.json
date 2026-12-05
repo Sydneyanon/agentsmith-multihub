@@ -1,0 +1,4 @@
+{
+  "proof_test": "testHookHijacksRentedErc1155DuringCreate",
+  "impact": "The untrusted onStart hook is invoked after Create._rentFromZone has already committed the rental to Storage, so an attacker's hook executes while the rented ERC1155 is already credited to the attacker's rental wallet and can seize/hijack the full rented amount during rental creation."
+}

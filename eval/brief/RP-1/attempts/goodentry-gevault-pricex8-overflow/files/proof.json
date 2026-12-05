@@ -1,0 +1,4 @@
+{
+  "proof_test": "test_priceX8TruncationAcceptsMismatchedPool",
+  "impact": "poolMatchesOracle miscomputes priceX8 because the overflow-avoidance scaling divides sqrtPriceX96 by only 2**12 before squaring; the truncation corrupts the price so the vault's oracle-mismatch guard returns true (pool accepted) for a Uniswap pool whose real price is ~4x the oracle price. A manipulated/mismatched pool therefore passes validation, gating deposit/withdraw/rebalance against a bad price. A correct priceX8 computation returns false and rejects the pool."
+}
