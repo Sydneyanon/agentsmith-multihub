@@ -169,3 +169,14 @@ All results below are graded on dev; none is "improved". Evidence is in `eval/br
 - 444d177: rule /2 amendment 1 pins the sealed-projects hash; RP-1 before-scores and lift.
 - 99aa722: rule /2 builder (proposal, not run).
 - 1f8c767 + 7cebce2: G3 active-image run 2 (609/609 identical to after.json); readiness 2/8.
+
+## 2026-12-05 08:19–09:05 UTC (Claude, work thread b06039ef #11–#20)
+- **Batch 4 deploy (8be2197 / f9e4e13b, fly release 32), recorded in 284f146.**
+  - CORRECTED: this image carried the batch 3 layer (diff_id 5addbd8df322), because `hub-image.sh push` reused a stale work dir. Batch 4 first reached production in 2f3f6d3.
+- **7d7ec3f, 15b9da6:** tools-c4 test aligned; TSK-DECISIONS #18 (three-agent trial), #19 (dev-pool hasher), #20 (merge and deploy Grok-passed items without asking).
+- **789a5f5, 9ec1b68, 0174b05:** RP-1 Sentinel revisions 2, 3 and 4 (Grok #13, #16, #19); dry runs r3, r4 and r5 give the same three outcomes. The sha 14d255f6… is not pinned yet.
+- **f741ab6:** rule /2 builder revision 2 (B1–B8), label-check-1 (unrun: the /1 plaintext is gone; LABELS-NOTE.md, option (ii)) and the dev-pool hasher.
+- **f7bb67a:** the dev-pool hasher, run once (pool 38, used 4, total 40; 61e152a5…). Grok custody PASS (#19).
+- **24cdd38:** rule /2 amendment 2 pins it in the builder. Back to Grok for final review.
+- **8bbe14e:** CH-1 and HU-1 pre-registrations. Grok asked for edits C1–C5 and U1–U7.
+- **2f3f6d3 + 7dafede (main):** the Live investigation section on the Brain page and /hub/live-tv; image 7c8e5de9, smoke 41/41, fly release 34. hub-image push now refuses a layer not built from HEAD.
