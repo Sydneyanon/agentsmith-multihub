@@ -1,0 +1,45 @@
+{
+ "schema": "agentsmith-rp1-attempt/1",
+ "case": "oz-initializable-reentrancy",
+ "order": 31,
+ "reproducer": "claude-reproducer v1",
+ "model": "opus (session default family)",
+ "launch": {
+  "tsk_message_utc": "2026-12-05T09:47:48Z",
+  "from_scheduled_wake": false,
+  "tsk_message": "Launch RP-1 attempts now, using the pinned Sentinel 8e252e6c, under the pre-registered rules."
+ },
+ "agent_id": "a90d5e18beefc2501",
+ "start_utc": "2026-12-05T10:00:59Z",
+ "end_utc": "2026-12-05T10:02:30Z",
+ "usage": {
+  "tokens": 82907,
+  "tool_uses": 5,
+  "duration_ms": 80794
+ },
+ "budget": {
+  "cap_s": 2700,
+  "wall_s": 80.794,
+  "within_cap": true
+ },
+ "reproducer_verdict": "ATTEMPTED",
+ "reproducer_statement": "A hook re-enters initialize during initialization; the body runs twice (initCount 2) and the hook becomes owner. Proof: test_reentrantDoubleInitialization. Reproducer flags: Address.sol stub isContract returns true for any non-zero address.",
+ "files": [
+  {
+   "path": "contracts/utils/Address.sol",
+   "sha256": "79c55766b7f280facf8e28e07239e04396e9e6146c8ee5e4ce00d1dfbb6d8972"
+  },
+  {
+   "path": "proof.json",
+   "sha256": "e7fc46395a8db6f42ae58f1667e475e3800d916c5e3ff62e2695808f5efa17da"
+  },
+  {
+   "path": "README.md",
+   "sha256": "a950b4e82e3a4ad1909d4922eaf66cab9d1da30dc8ec56442eff2fd3fe7ab765"
+  },
+  {
+   "path": "test/InitializerReentrancy.t.sol",
+   "sha256": "66f1ed07f53b362fa836b99ddbf2156d2863f012af8af5aaa1e14bbb157bba4f"
+  }
+ ]
+}
