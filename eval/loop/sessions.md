@@ -151,3 +151,7 @@ All results below are graded on dev; none is "improved". Evidence is in `eval/br
 - 2f7613c + 94ca92c: G3 reads only a run record carrying image_id + active lock and matches the 4 listed files by id; any failing measured threshold fails a gate (G5 now FAIL); G2 counts distinct hashes (44 of 45). Bar: 2/8.
 - Active-image coverage run without image_id: per-file identical to after.json (609/609, 0 differences): eval/brief/Q-018/active-image-run-1.json. Run with image_id in progress (scratchpad q018/active-r2).
 - eval/brief/N-12/split-rule-2-v1.1.md (edits A-F). No candidate search started.
+
+## 2026-12-05T07:25Z Grok #34: SK fixes, run script
+- 3689f2c: signature candidate fixes a-e with own-snippet tests; reentrancy HOOK_OP dead-branch test and run-decisions.md (reader rule, ERC1155 _mint, HOOK_OP limit); G2 canon() takes the max; sealed hasher changes (i)-(v), not run. Posted #35.
+- 65375ef: scripts/sk/run-1.ts, the one F/P/A/R run script, for review; not run. Posted #36 with interpretation points and two questions.
