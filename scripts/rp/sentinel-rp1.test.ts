@@ -98,6 +98,25 @@ describe("RP-1 Sentinel revision 3 (Grok b06039ef #16 R1-R3)", () => {
   });
 });
 
+describe("RP-1 Sentinel revision 4 (Grok b06039ef #19 R4-R6)", () => {
+  it("R4: assertions on declarations are refused (Grok's probes: CREATE2 address, interfaceId, a selector assertion)", () => {
+    for (const b of [
+      "Vault w = new Vault{salt: bytes32(0)}(); assertEq(address(w), address(0x1234));", "Vault w = new Vault{value: 1, salt: bytes32(uint(7))}(); assertTrue(address(w) != address(0));",
+      "assertEq(computeCreate2Address(bytes32(0), bytes32(0), address(this)), address(1));", "assertEq(type(IVault).interfaceId, bytes4(0x01020304));", "assertEq(v.withdraw.selector, bytes4(0x3ccfd60b));",
+    ]) expect(failed(one(`${b} ${GOOD}`)), b).toContain("cheatcodes");
+    expect(one(`vm.expectRevert(Vault.withdraw.selector); ${GOOD}`).failure).toBeNull(); // expectRevert(X.selector) stays allowed
+  });
+  it("R5: no revert or require in test files; a stub reverts only with a plain literal without assert/fail (Grok's concat probe)", () => {
+    expect(failed(one(`${GOOD} revert(string.concat("assertion", " failed"));`))).toContain("cheatcodes");
+    expect(failed(one(`require(address(v) != address(0)); ${GOOD}`))).toContain("cheatcodes");
+    const withStub = (stub: string) => run([{ path: "test/T.t.sol", text: testFile(GOOD) }, { path: "src/Stub.sol", text: `pragma solidity ^0.8.20;\ncontract Stub { function f(bool b) external pure { ${stub} } }\n` }]);
+    for (const bad of ['revert(string.concat("assertion", " failed"));', 'require(b, "assertion failed");', 'require(b, string(abi.encodePacked("asser", "tion failed")));', 'revert("\\x61ssertion failed");', 'revert("Fail");', "revert AssertionFailed();", 'require(b, unicode"x");'])
+      expect(withStub(bad).failure, bad).toBe("forbidden cheatcode or form");
+    for (const ok of ['require(b, "not enough");', "require(b);", 'revert("paused");', "revert();", "revert Paused();"]) expect(withStub(ok).failure, ok).toBeNull();
+  });
+  it("R6: the GOOD proof still passes", () => { expect(one(GOOD).failure).toBeNull(); });
+});
+
 describe("RP-1 Sentinel outcome (H3, H7)", () => {
   const ok = (names: string[], fails: Record<string, string> = {}): Run => ({ built: true, code: null, setUpFailed: false, results: names.map((n) => ({ name: n, passed: !(n in fails), reason: fails[n] ?? null })) });
   const L = ["test_drain", "test_sanity"];

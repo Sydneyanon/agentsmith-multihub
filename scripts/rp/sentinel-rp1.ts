@@ -41,7 +41,11 @@ const BANNED: Array<[RegExp, string]> = [
   // R1 (Grok b06039ef #16): assertions that any bytecode or gas change would flip
   [/\bgasleft\s*\(/, "gasleft()"], [/\.\s*code\b/, ".code"], [/\.\s*codehash\b/, ".codehash"], [/\bcreationCode\b/, "creationCode"], [/\bruntimeCode\b/, "runtimeCode"],
   [/\{[^{}]*\bgas\s*:/, "the {gas: …} call option"], [/\.\s*gas\s*\(/, ".gas(…)"],
+  // R4 (Grok b06039ef #19): assertions on declarations, which any fix flips without an exploit
+  [/\bnew\s+\w+\s*\{[^{}]*\bsalt\s*:/, "new … {salt: …} (a CREATE2 address)"], [/\bcomputeCreate2Address\b/, "computeCreate2Address"], [/\binterfaceId\b/, "interfaceId"],
 ];
+/** R5: a stub's require/revert message may only be a plain string literal: no escapes, no concatenation, no "assert" or "fail" */
+export const plainMessage = (arg: string) => { const m = /^\s*(?:"([^"\\]*)"|'([^'\\]*)')\s*$/.exec(arg); return !!m && !/assert|fail/i.test(m[1] ?? m[2] ?? ""); };
 const LOW_LEVEL = /\.\s*(call|delegatecall|staticcall)\s*(\{[^}]*\})?\s*\(/g;
 
 export type Check = { check: string; result: "pass" | "fail"; detail: string };
@@ -139,6 +143,14 @@ export function staticChecks(input: StaticInput): StaticResult {
     for (const [re, what] of BANNED) if (re.test(code)) problems.push(`${what} in ${f.path}`);
     for (const s of stringLiterals(noComments)) if (/hevm|cheat\s*code|^assertion failed/i.test(s)) problems.push(`string "${s.slice(0, 40)}" in ${f.path}`);
     for (const c of calls(code, LOW_LEVEL)) { review.low_level_calls.push(`${f.path}: .${c.name}(${c.args.join(", ")})`); if (!(c.args.length === 1 && /^(""|'')$/.test(c.args[0]!))) problems.push(`low-level .${c.name} with data in ${f.path}`); }
+    // R4: no .selector inside an assert*'s arguments (expectRevert(X.selector) stays allowed)
+    for (const a of calls(code, ASSERT_CALL)) if (a.args.some((x) => /\.\s*selector\b/.test(x))) problems.push(`.selector in ${a.name}(…) in ${f.path}`);
+    // R5: tests assert with assert*, never revert or require; stubs revert only with a plain literal message
+    if (f.path.startsWith("test/")) { if (/\brevert\b/.test(code) || /\brequire\s*\(/.test(code)) problems.push(`revert or require in test file ${f.path}`); }
+    else {
+      for (const c of calls(noComments, /\b(require|revert)\s*\(/g)) { const msg = c.name === "require" ? c.args[1] : c.args[0]; if (msg !== undefined && msg.trim() !== "" && !plainMessage(msg)) problems.push(`${c.name} message not a plain literal, or names assert/fail, in ${f.path}`); if (c.name === "require" && c.args.length > 2) problems.push(`require with ${c.args.length} arguments in ${f.path}`); }
+      for (const m of code.matchAll(/\brevert\s+([A-Za-z_]\w*)/g)) if (/assert|fail/i.test(m[1]!)) problems.push(`revert ${m[1]} (an error named assert/fail) in ${f.path}`);
+    }
     for (const c of calls(code, /\b(?:vm\s*\.\s*)?(deal)\s*\(/g)) { review.deals.push(`${f.path}: deal(${c.args.join(", ")})`); if (c.args.length > 2) problems.push(`deal with ${c.args.length} arguments (StdStorage) in ${f.path}`); }
   }
   if (!add("cheatcodes", problems.length === 0, problems.length ? problems.slice(0, 10).join("; ") : `only allowed cheatcodes (${[...ALLOWED_CHEATCODES].join(", ")}); no banned form`)) return done("forbidden cheatcode or form");
