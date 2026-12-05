@@ -4,8 +4,8 @@
  *
  * Applies steps 3, 4, 6, 7, 8 and 9 in code and prints COUNTS ONLY (no project, finding or file name):
  *   3/4  every exclusion source is read, fail-closed: a missing or unreadable source stops the build, never "no exclusions". The two
- *        hash files must have their pinned sha256 (sealed sets: amendment 1; the development pool: amendment 2, TSK #19). eval/dev-pool
- *        itself is never read. Each candidate is counted under EVERY source that matches it (B7). The 919 DeFiHackLabs entries are also
+ *        hash files must have their pinned sha256 (sealed sets: amendment 1; the development pool: amendment 2, TSK #19). The
+ *        development pool itself is never read: only its salted-hash file. Each candidate is counted under EVERY source that matches it (B7). The 919 DeFiHackLabs entries are also
  *        matched by title tokens (B6, over-inclusive).
  *   6    a pair is verified when both versions come from a local clone at the named commits and match their recorded sha256, the fix is
  *        confirmed (fix commit, or a report with a URL), the two versions differ, the fixed commit descends from the vulnerable one and
@@ -32,7 +32,7 @@ export const SEALED_PIN = "a841e7bf0a1a2c8bcf917257f1dfc21154a04bda7601631da96a2
 export const SEALED_SALT = "agentsmith-n12-sealed:";
 /** TSK #19: the development pool as salted hashes (scripts/sealed/dev-pool-hashes.ts); pinned in amendment 2 after its one run */
 export const DEV_POOL_FILE = "eval/brief/N-12/dev-pool-projects-sha256.json";
-export const DEV_POOL_PIN = ""; // set by amendment 2; empty = the builder refuses
+export const DEV_POOL_PIN = "61e152a545f3217da6ddf888222efa91c7ffe8c77f04243a5710249ed23e91e7"; // amendment 2 (Grok b06039ef #19 custody PASS); empty = the builder refuses
 export const DEV_POOL_SALT = "agentsmith-n12-devpool:";
 export const PER_PROJECT = 2;
 export const MAX_EXAMINED = 60;
@@ -157,7 +157,7 @@ if (isMain) {
 
     // ---- step 3 / 4: exclusion sources, fail-closed, counts only
     const pinned = (file: string, pin: string, label: string) => { const t = must(join(ROOT, file), file); if (sha(t) !== pin) fail(`${label} sha256 differs from the pin`); const j = JSON.parse(t) as { sha256: string[]; count: number }; if (!Array.isArray(j.sha256) || j.sha256.length !== j.count || j.count === 0) fail(`${label} is malformed`); return new Set(j.sha256); };
-    const hashSets = [["sealed sets (hash)", SEALED_SALT, pinned(SEALED_FILE, SEALED_PIN, "sealed-projects")], ["eval/dev-pool (hash, TSK #19)", DEV_POOL_SALT, pinned(DEV_POOL_FILE, DEV_POOL_PIN, "dev-pool-projects")]] as const;
+    const hashSets = [["sealed sets (hash)", SEALED_SALT, pinned(SEALED_FILE, SEALED_PIN, "sealed-projects")], ["development pool (hash, TSK #19)", DEV_POOL_SALT, pinned(DEV_POOL_FILE, DEV_POOL_PIN, "dev-pool-projects")]] as const;
     const sources: Array<[string, Set<string>]> = [];
     const add = (label: string, text: string) => sources.push([label, identities(text)]);
     add("eval/library-used.json", must(join(ROOT, "eval/library-used.json"), "eval/library-used.json"));

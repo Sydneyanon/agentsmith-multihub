@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { computeReadiness, type GateDefs, type SourceRef } from "../../apps/api/src/brain/readiness.js";
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { assign, canonical, exclusions, fixProblems, functionText, identities, manifestOf, MAX_EXAMINED, PER_PROJECT, preflight, step5Problems, titleHit, tokenMatches, type Candidate2 } from "./pairs-2.js";
+import { assign, canonical, DEV_POOL_FILE, DEV_POOL_PIN, DEV_POOL_SALT, exclusions, fixProblems, functionText, identities, manifestOf, MAX_EXAMINED, PER_PROJECT, preflight, step5Problems, titleHit, tokenMatches, type Candidate2 } from "./pairs-2.js";
 
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 
@@ -83,6 +83,16 @@ describe("Grok b06039ef #7 B1-B8", () => {
     const g2 = computeReadiness({ defs: { ref: ref("eval/loop/readiness-gates.json"), value: defs }, heldoutManifest: { ref: ref("m1.json"), value: m1 }, heldoutManifest2: { ref: ref("m2.json"), value: m2 }, trackedSha256: new Set() }).gates.find((g) => g.id === "G2")!;
     expect(g2.status).toBe("pass");
     expect(computeReadiness({ defs: { ref: ref("eval/loop/readiness-gates.json"), value: defs }, heldoutManifest: { ref: ref("m1.json"), value: m1 }, heldoutManifest2: { ref: ref("m2.json"), value: { ...m2, counts: { ...m2.counts, pairs: 11 } } }, trackedSha256: new Set() }).gates.find((g) => g.id === "G2")!.status).toBe("fail");
+  });
+});
+
+describe("amendment 2: the development-pool hash file is pinned (Grok b06039ef #19)", () => {
+  it("the pin is the committed file's sha256, its count matches, and no eval/dev-pool path remains in the builder", () => {
+    const ROOT = resolve(__dirname, "../..");
+    const text = readFileSync(join(ROOT, DEV_POOL_FILE), "utf8"); const f = JSON.parse(text) as { salt_prefix: string; count: number; sha256: string[] };
+    expect(sha(text)).toBe(DEV_POOL_PIN); expect(DEV_POOL_PIN).toBe("61e152a545f3217da6ddf888222efa91c7ffe8c77f04243a5710249ed23e91e7");
+    expect(f.salt_prefix).toBe(DEV_POOL_SALT); expect(f.count).toBe(f.sha256.length); expect(f.count).toBe(40);
+    expect(readFileSync(join(ROOT, "scripts/calibration/pairs-2.ts"), "utf8")).not.toContain("eval/dev-pool");
   });
 });
 
