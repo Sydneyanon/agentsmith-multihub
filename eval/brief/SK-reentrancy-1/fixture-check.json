@@ -1,0 +1,60 @@
+{
+  "note": "incumbent Structural and solc on the fixtures: a check that the fixtures show the gap, not a candidate result",
+  "check": [
+    {
+      "file": "hook-vulnerable.sol",
+      "role": "vulnerable",
+      "expect": "fires",
+      "solc": {
+        "version": "0.8.28",
+        "exit": 0,
+        "first_error": null
+      },
+      "incumbent_structural": [],
+      "incumbent_raises_class_at_function": false
+    },
+    {
+      "file": "hook-fixed.sol",
+      "role": "fixed",
+      "expect": "silent",
+      "solc": {
+        "version": "0.8.28",
+        "exit": 0,
+        "first_error": null
+      },
+      "incumbent_structural": [],
+      "incumbent_raises_class_at_function": false
+    },
+    {
+      "file": "hook-lookalike-nohook.sol",
+      "role": "look-alike",
+      "expect": "silent",
+      "solc": {
+        "version": "0.8.28",
+        "exit": 0,
+        "first_error": null
+      },
+      "incumbent_structural": [
+        {
+          "class": "access-control",
+          "contract": "SharesNoHook",
+          "function": "mint",
+          "line": 34
+        }
+      ],
+      "incumbent_raises_class_at_function": false
+    },
+    {
+      "file": "hook-lookalike-locked.sol",
+      "role": "look-alike",
+      "expect": "silent",
+      "solc": {
+        "version": "0.8.28",
+        "exit": 0,
+        "first_error": null
+      },
+      "incumbent_structural": [],
+      "incumbent_raises_class_at_function": false
+    }
+  ]
+}

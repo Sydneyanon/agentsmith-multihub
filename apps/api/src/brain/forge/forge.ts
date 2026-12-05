@@ -63,9 +63,10 @@ export function weaknesses(): Weakness[] {
   for (const m of rm.misses.filter((x) => x.route === "engine-candidate")) gaps.set(m.needed_capability, [...(gaps.get(m.needed_capability) ?? []), m]);
   for (const [cap, ms] of gaps) {
     const none = ms.filter((m) => m.reason === "no_capability").length;
+    const flagged = ms.filter((m) => m.reason === "flagged_without_class").length; const info = ms.filter((m) => m.reason === "unmapped_detector_fired").length;
     const claimed = rm.no_capability_groups.find((g) => g.needed_capability === cap)?.claimed_by ?? [];
     out.push({ id: `W-GAP-${cap}`, kind: "blind-spot", needed_capability: cap, evidence: [src.path], lessons: [],
-      statement: `${ms.length} confirmed real ${ms.length === 1 ? "bug" : "bugs"} of class ${ms[0]!.class} missed: ${none} with nothing fired, ${ms.length - none} flagged only without a class; ${claimed.length ? `the class is claimed by ${claimed.join(" and ")}, which raised nothing that counts` : "no engine claims the class"} (${ms.map((m) => m.id).join(", ")}).`,
+      statement: `${ms.length} confirmed real ${ms.length === 1 ? "bug" : "bugs"} of class ${ms[0]!.class} missed: ${none} with nothing fired, ${flagged} flagged only without a class${info ? `, ${info} with only informational detectors (no class to map)` : ""}; ${claimed.length ? `the class is claimed by ${claimed.join(" and ")}, which raised nothing that counts` : "no engine claims the class"} (${ms.map((m) => m.id).join(", ")}).`,
       metric: { name: `missed of ${rm.n} confirmed dev pairs`, value: `${ms.length} (nothing fired ${none})` } });
   }
   // W6 mapping: a detector fired but its class does not count for the label; the fix is the class map, not a new engine (route N-30).

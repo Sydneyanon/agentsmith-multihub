@@ -1,0 +1,112 @@
+{
+  "note": "incumbent Structural and solc on the fixtures: a check that the fixtures show the gap, not a candidate result",
+  "check": [
+    {
+      "file": "replay-vulnerable.sol",
+      "role": "vulnerable",
+      "expect": "fires",
+      "solc": {
+        "version": "0.8.28",
+        "exit": 0,
+        "first_error": null
+      },
+      "incumbent_structural": [
+        {
+          "class": "access-control",
+          "contract": "VaultReplay",
+          "function": "withdrawWithSig",
+          "line": 15
+        }
+      ],
+      "incumbent_raises_class_at_function": false
+    },
+    {
+      "file": "replay-fixed.sol",
+      "role": "fixed",
+      "expect": "silent",
+      "solc": {
+        "version": "0.8.28",
+        "exit": 0,
+        "first_error": null
+      },
+      "incumbent_structural": [
+        {
+          "class": "access-control",
+          "contract": "VaultNonce",
+          "function": "withdrawWithSig",
+          "line": 13
+        }
+      ],
+      "incumbent_raises_class_at_function": false
+    },
+    {
+      "file": "replay-lookalike-view.sol",
+      "role": "look-alike",
+      "expect": "silent",
+      "solc": {
+        "version": "0.8.28",
+        "exit": 0,
+        "first_error": null
+      },
+      "incumbent_structural": [],
+      "incumbent_raises_class_at_function": false
+    },
+    {
+      "file": "malleable-vulnerable.sol",
+      "role": "vulnerable",
+      "expect": "fires",
+      "solc": {
+        "version": "0.8.28",
+        "exit": 0,
+        "first_error": null
+      },
+      "incumbent_structural": [
+        {
+          "class": "access-control",
+          "contract": "ClaimBySig",
+          "function": "claim",
+          "line": 23
+        }
+      ],
+      "incumbent_raises_class_at_function": false
+    },
+    {
+      "file": "malleable-fixed.sol",
+      "role": "fixed",
+      "expect": "silent",
+      "solc": {
+        "version": "0.8.28",
+        "exit": 0,
+        "first_error": null
+      },
+      "incumbent_structural": [
+        {
+          "class": "access-control",
+          "contract": "ClaimBySigFixed",
+          "function": "claim",
+          "line": 24
+        }
+      ],
+      "incumbent_raises_class_at_function": false
+    },
+    {
+      "file": "malleable-lookalike-digest.sol",
+      "role": "look-alike",
+      "expect": "silent",
+      "solc": {
+        "version": "0.8.28",
+        "exit": 0,
+        "first_error": null
+      },
+      "incumbent_structural": [
+        {
+          "class": "access-control",
+          "contract": "ClaimByDigest",
+          "function": "claim",
+          "line": 23
+        }
+      ],
+      "incumbent_raises_class_at_function": false
+    }
+  ]
+}

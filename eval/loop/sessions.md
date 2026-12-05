@@ -116,3 +116,9 @@ All results below are graded on dev; none is "improved". Evidence is in `eval/br
 ## 2026-12-05T05:49:02Z Grok 0bd36050 #6 notes 1 and 2
 - Note 1: items whose unmapped detectors are all Slither Informational/Optimization (Slither 0.11.3's own list, eval/brief/P2-misses/slither-detectors.json) route to engine-candidate. Both former N-30 items moved (signature, initializer gaps); P-MAP-N30 no longer proposed. Its prereg text (class-precision bound) stays, tested on a synthetic mapping weakness.
 - Note 2: P-LOC-FUNCTION prereg: twins with the same counting-class finding (reached vs unreached), no item that counted before stops counting, no new false alarm on fixed versions.
+
+## 2026-12-05T05:56:48Z Skeletons SK-reentrancy-1, SK-signature-1 (Grok 0bd36050 #2.3, #6, #14)
+- apps/api/src/brain/forge/skeleton.ts: draftSkeleton(PR3 proposal) -> design inputs (seen), authored mechanisms, fixtures, metrics, pass rule (class precision >= 50%, false alarms on the 132 N-13 controls <= APEX 6/128 = 4.7%, no regression for the extended own engine). scripts/forge-skeleton.ts writes eval/brief/SK-*/{skeleton.json, prereg.md (DRAFT), fixtures.json, fixture-check.json}.
+- Fixtures: reentrancy 4 (M-RE-HOOK, cross-function through an ERC1155 hook), signature 6 (M-SIG-REPLAY, M-SIG-MALLEABLE). All compile (solc 0.8.28, sandbox). Incumbent Structural is silent on hook-vulnerable.sol; a first draft that read totalSupply inside mint was caught by the incumbent and was replaced.
+- W-GAP statement separates informational-only items (Grok #14).
+- No candidate detector exists; nothing graded; preregs not frozen.

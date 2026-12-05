@@ -1,0 +1,65 @@
+{
+  "skeleton": "SK-signature-1",
+  "fixtures": [
+    {
+      "file": "replay-vulnerable.sol",
+      "mechanism": "M-SIG-REPLAY",
+      "role": "vulnerable",
+      "contract": "VaultReplay",
+      "function": "withdrawWithSig",
+      "expect": "fires",
+      "why": "digest is (to, amount) only",
+      "sha256": "4752bbaf48cfa365136d3658f8d8300da144de9fb90fc1917af658c8630e18da"
+    },
+    {
+      "file": "replay-fixed.sol",
+      "mechanism": "M-SIG-REPLAY",
+      "role": "fixed",
+      "contract": "VaultNonce",
+      "function": "withdrawWithSig",
+      "expect": "silent",
+      "why": "digest binds nonces[to]++, block.chainid and address(this)",
+      "sha256": "dd4543c3ad20a43d3a832c6c960c248c2cd0218f15d3758f13a1da93ab9be31f"
+    },
+    {
+      "file": "replay-lookalike-view.sol",
+      "mechanism": "M-SIG-REPLAY",
+      "role": "look-alike",
+      "contract": "SigView",
+      "function": "isValidSignature",
+      "expect": "silent",
+      "why": "the same recovery, in a view function that changes no state",
+      "sha256": "38d5e6d7bf94915056eea792a9e24246aa79de0041e5fa149d8c7a4dd7478bd3"
+    },
+    {
+      "file": "malleable-vulnerable.sol",
+      "mechanism": "M-SIG-MALLEABLE",
+      "role": "vulnerable",
+      "contract": "ClaimBySig",
+      "function": "claim",
+      "expect": "fires",
+      "why": "used[keccak256(sig)] with no upper bound on s",
+      "sha256": "3cbd8c3d7ed012483f3340155ee99833679772a8e484189a85d3a4822e332219"
+    },
+    {
+      "file": "malleable-fixed.sol",
+      "mechanism": "M-SIG-MALLEABLE",
+      "role": "fixed",
+      "contract": "ClaimBySigFixed",
+      "function": "claim",
+      "expect": "silent",
+      "why": "s is bounded to the lower half order",
+      "sha256": "20849e31ed3303686b36c47a215d7de1b65ac9a07831c98ec15b8a2372d5ecc2"
+    },
+    {
+      "file": "malleable-lookalike-digest.sol",
+      "mechanism": "M-SIG-MALLEABLE",
+      "role": "look-alike",
+      "contract": "ClaimByDigest",
+      "function": "claim",
+      "expect": "silent",
+      "why": "no s bound, but replay is keyed by the digest, so a second form of the signature is refused",
+      "sha256": "ca7e2a8eeda6f46b84d84f95fad1ba305ce1e64fed2e336701b8cd7c3d151add"
+    }
+  ]
+}

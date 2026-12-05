@@ -1,0 +1,25 @@
+// SPDX-License-Identifier: MIT
+// Synthetic fixture for SK-signature-1 (M-SIG-MALLEABLE), role: look-alike. Written for the candidate's pre-registration; not real code.
+pragma solidity ^0.8.20;
+
+/// The issuer signs (account, amount) claims; each signed claim may be used once.
+contract ClaimByDigest {
+    address public immutable issuer;
+    mapping(bytes32 => bool) public used;
+    mapping(address => uint256) public credit;
+
+    constructor() { issuer = msg.sender; }
+
+    function claim(address account, uint256 amount, bytes calldata sig) external {
+        require(sig.length == 65, "length");
+        bytes32 r = bytes32(sig[0:32]);
+        bytes32 s = bytes32(sig[32:64]);
+        uint8 v = uint8(sig[64]);
+        bytes32 digest = keccak256(abi.encodePacked(address(this), account, amount));
+        require(ecrecover(digest, v, r, s) == issuer, "bad signature");
+        bytes32 key = digest;
+        require(!used[key], "used");
+        used[key] = true;
+        credit[account] += amount;
+    }
+}
