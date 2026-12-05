@@ -125,6 +125,9 @@ PY
 push() {
   [ -n "${FLY_API_TOKEN:-}" ] || { echo "FLY_API_TOKEN is not set"; exit 1; }
   [ -f "$WORK/app.tar.gz" ] || { echo "run build first"; exit 1; }
+  # the layer must be THIS commit's build: a stale layer from an earlier build was once pushed under a new tag (batch 4, 2026-12-05)
+  local built; built="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["commit"])' "$WORK/stage2/app/dist/build-info.json" 2>/dev/null || true)"
+  [ "$built" = "$SHA" ] || { echo "refusing to push: the built layer in $WORK is commit ${built:-unknown}, not HEAD $SHA (run build first)"; exit 1; }
   local digest; digest="$(base_digest)"
   export DOCKER_CONFIG; DOCKER_CONFIG="$(mktemp -d)"; chmod 700 "$DOCKER_CONFIG"; trap 'rm -rf "$DOCKER_CONFIG"' EXIT
   printf '%s' "$FLY_API_TOKEN" | crane auth login registry.fly.io -u x --password-stdin >/dev/null
