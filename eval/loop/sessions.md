@@ -122,3 +122,7 @@ All results below are graded on dev; none is "improved". Evidence is in `eval/br
 - Fixtures: reentrancy 4 (M-RE-HOOK, cross-function through an ERC1155 hook), signature 6 (M-SIG-REPLAY, M-SIG-MALLEABLE). All compile (solc 0.8.28, sandbox). Incumbent Structural is silent on hook-vulnerable.sol; a first draft that read totalSupply inside mint was caught by the incumbent and was replaced.
 - W-GAP statement separates informational-only items (Grok #14).
 - No candidate detector exists; nothing graded; preregs not frozen.
+
+## 2026-12-05T05:58:59Z Readiness gates: definitions (Grok 0bd36050 #9)
+- eval/loop/READINESS-GATES.md and readiness-gates.json: G1-G8 with plain labels, sources, thresholds and who set each; statuses pass / fail / in progress / threshold not set (never pass). DRAFT for Grok; no UI, no numbers.
+- Tools lock adoption (Grok #12) attempted and blocked by this session's permission check before anything changed; active lock still 8a110933. Waits for TSK.

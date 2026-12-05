@@ -1,0 +1,25 @@
+{
+  "schema": "agentsmith-readiness-gates/1",
+  "status": "draft: definitions for Grok's review (thread 0bd36050 #9); no UI, no numbers",
+  "statuses": ["pass", "fail", "in progress", "threshold not set"],
+  "bar": "gates with status pass / number of gates",
+  "gates": [
+    { "id": "G1", "label": "Honest scoreboard", "source": "eval/brief/P1-scoreboard/scoreboard.json",
+      "thresholds": [{ "rule": "real pairs >= 30 from projects >= 10", "set_by": "TSK-DECISIONS #5" }, { "rule": "classes with >= 3 pairs >= 6", "set_by": "TSK-DECISIONS #5" }, { "rule": "mutation controls >= 100", "set_by": "TSK-DECISIONS #5" }, { "rule": "function-level location scoring present", "set_by": "Grok 0bd36050 #9" }] },
+    { "id": "G2", "label": "Sealed test set", "source": "eval/brief/Q-017/heldout-manifest.json",
+      "thresholds": [{ "rule": "verified held-out pairs >= 15", "set_by": "eval/brief/N-12/split-rule.md (/1)" }, { "rule": "manifest self-sha256 matches", "set_by": "eval/brief/N-12/split-rule.md (/1)" }, { "rule": "no manifest file hash present in the repository tree (hash comparison only)", "set_by": "TSK-DECISIONS #2" }] },
+    { "id": "G3", "label": "Tools can read the code", "source": "latest eval/brief/Q-018/*.json with tools_lock_sha256 = sha256(deploy/tools/tools.lock.json)",
+      "thresholds": [{ "rule": "smartbugs not_analysed <= 2 of 143", "set_by": "CLAUDE-BRIEF Q-018" }, { "rule": "recovered failure_rate <= 0.25", "set_by": "CLAUDE-BRIEF Q-018" }] },
+    { "id": "G4", "label": "Finds real bugs it has never seen", "source": null,
+      "thresholds": [{ "rule": "arithmetic recall on held-out >= 0.40", "set_by": "TSK-DECISIONS #5" }, { "rule": "high/medium recall on held-out", "set_by": null }] },
+    { "id": "G5", "label": "Few wrong alarms", "source": "eval/brief/N-13/rates.json and a per-engine precision file (not yet measured)",
+      "thresholds": [{ "rule": "class precision >= 0.50 for every counting engine", "set_by": "eval/loop/README.md (Preregistration rules)" }, { "rule": "APEX fixed-control false alarms <= 0.05 on claimed classes", "set_by": "TSK-DECISIONS #5" }, { "rule": "fixed-control false-alarm cap for structural, slither, weirdness, foundry", "set_by": null }] },
+    { "id": "G6", "label": "Every finding is proven", "source": null,
+      "thresholds": [{ "rule": "reported findings with a Sentinel-verified Foundry PoC = 100%", "set_by": "Grok 0bd36050 #9" }] },
+    { "id": "G7", "label": "Learns on its own", "source": ".github/workflows/*.yml and their latest run records; eval/brief/P2-misses/forge-view.txt",
+      "thresholds": [{ "rule": "CI re-score on merge, latest run green, Actions minutes stated", "set_by": "Grok 0bd36050 #9" }, { "rule": "nightly re-score, latest run green", "set_by": "Grok 0bd36050 #9" }, { "rule": "the Forge proposes engine candidates from misses", "set_by": "Grok 0bd36050 #9" }] },
+    { "id": "G8", "label": "One real dry run", "source": null,
+      "thresholds": [{ "rule": "one TSK-approved live dry-run bounty completed end to end, nothing submitted", "set_by": "Grok 0bd36050 #9" }] }
+  ],
+  "status_rule": "threshold not set if any threshold has set_by null; else in progress if source is null or unmeasurable; else pass when every threshold holds, fail otherwise"
+}
