@@ -19,11 +19,12 @@ describe("Phase 2 miss table", () => {
     row("e-weird", "arithmetic", { flagged_by: ["weirdness"] as never }),
     row("f-unmapped", "signature", { unmapped_signal: ["solc-version"] }),
     row("g-file", "reentrancy", { location: { structural: loc(true, false), slither: null, union: loc(true, false) } }),
+    row("h-unmapped", "time-manipulation", { unmapped_signal: ["solc-version", "timestamp"] }),
   ];
   const ms = missTable(rows, rows.map((r) => pair(r.entry, r.class)));
   it("a location hit is not a miss; reasons follow the scoreboard's missReason order", () => {
     expect(ms.map((m) => [m.id, m.reason])).toEqual([["b-silent-reentrancy", "no_capability"], ["c-silent-signature", "no_capability"], ["d-silent-signature", "no_capability"],
-      ["e-weird", "flagged_without_class"], ["f-unmapped", "unmapped_detector_fired"], ["g-file", "file_level_only"]]);
+      ["e-weird", "flagged_without_class"], ["f-unmapped", "unmapped_detector_fired"], ["g-file", "file_level_only"], ["h-unmapped", "unmapped_detector_fired"]]);
   });
   it("closest engine, pragma, capability and route", () => {
     const by = Object.fromEntries(ms.map((m) => [m.id, m]));
@@ -33,7 +34,9 @@ describe("Phase 2 miss table", () => {
     expect(by["f-unmapped"]!.closest.engines).toEqual(["solc-version"]);
     expect(by["g-file"]!.closest.engines).toEqual(["structural"]);
     expect(by["b-silent-reentrancy"]!.pragma).toBe("^0.8.20");
-    expect(ms.map((m) => m.route)).toEqual(["engine-candidate", "engine-candidate", "engine-candidate", "engine-candidate", "N-30", "function-attribution"]);
+    // only informational detectors fired (solc-version): nothing to map, an engine candidate; a Low detector (timestamp) is a mapping question
+    expect(ms.map((m) => m.route)).toEqual(["engine-candidate", "engine-candidate", "engine-candidate", "engine-candidate", "engine-candidate", "function-attribution", "N-30"]);
+    expect(by["f-unmapped"]!.closest.why).toMatch(/only Slither informational detectors fired/);
     expect(by["c-silent-signature"]!.needed_capability).toBe("solidity-signature");
   });
   it("no_capability groups: biggest first, then by name; a pair without a record is an error", () => {

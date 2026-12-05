@@ -1,7 +1,7 @@
 // GENERATED from eval/brief/P2-misses/misses.json by `npx tsx scripts/calibration/misses.ts --module`. Do not edit.
 import type { RealMisses } from "./sources.js";
 
-export const REAL_MISSES_META = { path: "eval/brief/P2-misses/misses.json", sha256: "bfc14eada34fae52793cfa048033290a4f8ecb8289941ae8bded34a762d5c68e" } as const;
+export const REAL_MISSES_META = { path: "eval/brief/P2-misses/misses.json", sha256: "bda4cba7f0a4175ab0810a07e198ad94aa03817783877bf0e08c3da0d93ba51d" } as const;
 export const REAL_MISSES: RealMisses = {
   "schema": "agentsmith-p2-misses/1",
   "data_kind": "dev",
@@ -110,10 +110,7 @@ export const REAL_MISSES: RealMisses = {
       ]
     }
   ],
-  "n30": [
-    "coinbase-multiownable-remove-owner-replay",
-    "oz-initializable-reentrancy"
-  ],
+  "n30": [],
   "function_attribution": [
     "nextgen-core-mint-reentrancy",
     "revert-lend-v3vault-onerc721-reentrancy"
@@ -297,10 +294,10 @@ export const REAL_MISSES: RealMisses = {
           "dead-code",
           "solc-version"
         ],
-        "why": "fired, but its class does not count for the label"
+        "why": "only Slither informational detectors fired: no class to map"
       },
       "needed_capability": "solidity-signature",
-      "route": "N-30",
+      "route": "engine-candidate",
       "engines": {
         "structural": "missed",
         "slither": "missed",
@@ -484,10 +481,10 @@ export const REAL_MISSES: RealMisses = {
         "engines": [
           "solc-version"
         ],
-        "why": "fired, but its class does not count for the label"
+        "why": "only Slither informational detectors fired: no class to map"
       },
       "needed_capability": "solidity-initializer",
-      "route": "N-30",
+      "route": "engine-candidate",
       "engines": {
         "structural": "missed",
         "slither": "missed",

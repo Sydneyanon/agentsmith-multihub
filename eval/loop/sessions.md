@@ -112,3 +112,7 @@ All results below are graded on dev; none is "improved". Evidence is in `eval/br
 - Slither coverage: SmartBugs 8 -> 4 not analysed (target <=2 not met: 1 no solc build, 3 Slither internal errors); recovered 242/466 -> 86/466 (18.5%, target <=25% met). eval/brief/Q-018.
 - Lesson L13 (Slither internal errors) and Forge W-TOOL-* (open tool defects).
 - Batch 3 deployed on TSK's word (0053 applied, API + enrich + autopilot on a06f91d3; collector-2 held).
+
+## 2026-12-05T05:49:02Z Grok 0bd36050 #6 notes 1 and 2
+- Note 1: items whose unmapped detectors are all Slither Informational/Optimization (Slither 0.11.3's own list, eval/brief/P2-misses/slither-detectors.json) route to engine-candidate. Both former N-30 items moved (signature, initializer gaps); P-MAP-N30 no longer proposed. Its prereg text (class-precision bound) stays, tested on a synthetic mapping weakness.
+- Note 2: P-LOC-FUNCTION prereg: twins with the same counting-class finding (reached vs unreached), no item that counted before stops counting, no new false alarm on fixed versions.

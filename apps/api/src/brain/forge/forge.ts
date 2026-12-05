@@ -115,7 +115,8 @@ export function proposals(ws: Weakness[] = weaknesses()): Proposal[] {
   const location = by("location");
   if (location.length) out.push({ id: "P-LOC-FUNCTION", rule: "PR6", addresses: location.map((w) => w.id), lessons: [],
     idea: "Function attribution: a finding of a counting class was in the file but not in the labelled function; attribute findings to the function they belong to (call graph, modifiers, inherited code) before counting location. No class-map change, no new engine.",
-    preregistration_draft: { fixtures: "a finding in a helper or modifier reached from the labelled function, and a twin where the helper is not reached", comparison: "the location rule before and after, on the same stored cells", pass_rule: "the routed items count at their location; the twin does not; no item that counted before stops counting", real_code: "re-score the dev pairs; the held-out set only through Grok" } });
+    // Grok, 0bd36050 #6: both twins hold the same counting-class finding, so only reachability differs; plus a false-alarm check on fixed versions
+    preregistration_draft: { fixtures: "twin files with the same counting-class finding in a helper or modifier: in one the labelled function reaches it, in the other it does not", comparison: "the location rule before and after, on the same stored cells", pass_rule: "the routed items count at their location; the unreached twin does not; no item that counted before stops counting; no fixed version newly counts at its labelled location (false alarm)", real_code: "re-score the dev pairs; the held-out set only through Grok" } });
   const overlap = by("overlap");
   if (overlap.length) out.push({ id: "P-OVERLAP", rule: "PR4", addresses: overlap.map((w) => w.id), lessons: [...new Set(overlap.flatMap((w) => w.lessons))],
     idea: "Rank and report Brain-only questions first; measure contribution only on them.",

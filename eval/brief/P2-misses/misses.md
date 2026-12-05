@@ -12,7 +12,7 @@ Inputs: cells 7abf382c97e8…, entries 3f27654d24f4…, dev-pairs 92bc5e759cfa�
 | 5 | caviar-ethrouter-approval-dos | denial-of-service | no_capability | ^0.8.19 | none: no engine claims this class | engine-candidate |
 | 6 | caviar-factory-predictable-salt | front-running | no_capability | ^0.8.19 | none: no engine claims this class | engine-candidate |
 | 7 | caviar-privatepool-uint128-overflow | arithmetic | flagged_without_class | ^0.8.19 | weirdness: flagged the version without a class | engine-candidate |
-| 8 | coinbase-multiownable-remove-owner-replay | signature | unmapped_detector_fired | ^0.8.4 | assembly, dead-code, solc-version: fired, but its class does not count for the label | N-30 |
+| 8 | coinbase-multiownable-remove-owner-replay | signature | unmapped_detector_fired | ^0.8.4 | assembly, dead-code, solc-version: only Slither informational detectors fired: no class to map | engine-candidate |
 | 9 | goodentry-gevault-pricex8-overflow | arithmetic | flagged_without_class | 0.8.19 | weirdness: flagged the version without a class | engine-candidate |
 | 10 | nextgen-auction-timestamp-boundary | time-manipulation | flagged_without_class | ^0.8.19 | weirdness: flagged the version without a class | engine-candidate |
 | 11 | nextgen-core-mint-reentrancy | reentrancy | file_level_only | ^0.8.19 | structural: a finding of a counting class was in the file, not in the labelled function | function-attribution |
@@ -20,7 +20,7 @@ Inputs: cells 7abf382c97e8…, entries 3f27654d24f4…, dev-pairs 92bc5e759cfa�
 | 13 | oz-ecdsa-compact-malleability | signature | no_capability | ^0.8.0 | none: no engine claims this class | engine-candidate |
 | 14 | oz-erc1155supply-reentrancy | reentrancy | no_capability | ^0.8.0 | structural, slither: claims this class but raised nothing that counts | engine-candidate |
 | 15 | oz-governor-proposal-frontrun | front-running | no_capability | ^0.8.0 | none: no engine claims this class | engine-candidate |
-| 16 | oz-initializable-reentrancy | initializer | unmapped_detector_fired | ^0.8.0 | solc-version: fired, but its class does not count for the label | N-30 |
+| 16 | oz-initializable-reentrancy | initializer | unmapped_detector_fired | ^0.8.0 | solc-version: only Slither informational detectors fired: no class to map | engine-candidate |
 | 17 | oz-multicall-erc2771-spoofing | access-control | no_capability | ^0.8.0 | structural, slither: claims this class but raised nothing that counts | engine-candidate |
 | 18 | oz-uupsupgradeable-onlyproxy | initializer | no_capability | ^0.8.0 | structural: claims this class but raised nothing that counts | engine-candidate |
 | 19 | renft-create-erc1155-reentrancy | reentrancy | no_capability | ^0.8.20 | structural, slither: claims this class but raised nothing that counts | engine-candidate |
@@ -46,5 +46,5 @@ Inputs: cells 7abf382c97e8…, entries 3f27654d24f4…, dev-pairs 92bc5e759cfa�
 | solidity-business-logic | 1 | none | nextgen-randomizer-rng-tokenhash |
 | solidity-initializer | 1 | structural | oz-uupsupgradeable-onlyproxy |
 
-Routed to N-30 (mapping): coinbase-multiownable-remove-owner-replay, oz-initializable-reentrancy.
+Routed to N-30 (mapping): none.
 Routed to function attribution (location): nextgen-core-mint-reentrancy, revert-lend-v3vault-onerc721-reentrancy.
