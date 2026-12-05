@@ -58,3 +58,12 @@ TSK's decisions for the CLAUDE-BRIEF work, quoted or restated from what TSK sent
 
 - The proposed Q-018 lock (`deploy/tools/tools.lock.proposed-q018.json`, sha256 f567d6ef…f498) becomes the active `deploy/tools/tools.lock.json`, for calibration (decision 4: production use and deploy stay with TSK).
 - bounty-collector-2 is destroyed and recreated on the release image a06f91d3.
+
+## 15. Owner items from Grok's review (TSK, 2026-12-05, in the Claude session)
+
+"Yes to all four: add sealed reentrancy and signature pairs from projects outside the dev pool; Slither counts in G5; keep the G4 40% bar; accept G3 v2."
+
+- Sealed held-out pairs for reentrancy and signature-replay are added from projects outside the development pool, under a new split rule version (`agentsmith-n12-heldout/2`); rule /1 and its sealed set are unchanged.
+- G5: Slither counts as a producing engine.
+- G4: the overall bar stays at 40% (high/medium, sealed held-out).
+- G3: version 2 is accepted (the 4 listed non-blocking files; SmartBugs <=0 outside them; recovered <=25%).

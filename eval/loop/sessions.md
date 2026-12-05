@@ -137,3 +137,7 @@ All results below are graded on dev; none is "improved". Evidence is in `eval/br
 
 ## 2026-12-05T06:11:46Z Preregs frozen (Grok 0bd36050 #20 PASS)
 - eval/brief/SK-reentrancy-1/FROZEN.json (10 files) and SK-signature-1/FROZEN.json (21 files): sha256 of prereg.md, skeleton.json, fixtures.json, fixture-check.json, every fixture, N-13 rates.json and the held-out manifest. skeleton.test.ts fails if any changes. No detector exists yet; NOT MEASURABLE clause intact.
+
+## 2026-12-05T06:16Z TSK decision 15 recorded; N-12 rule /2 drafted (before any candidate search)
+- TSK: "Yes to all four": sealed reentrancy and signature pairs from projects outside the dev pool; Slither counts in G5; G4 40% kept; G3 v2 accepted. TSK-DECISIONS #15; gates cite it.
+- eval/brief/N-12/split-rule-2.md: rule agentsmith-n12-heldout/2, DRAFT until Grok passes it. No candidate exists yet; this commit is the proof of order.
