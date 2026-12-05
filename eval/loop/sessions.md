@@ -106,3 +106,9 @@ All results below are graded on dev; none is "improved". Evidence is in `eval/br
 - Phase 2 (Grok PASS, thread 0bd36050 #2): P-CAP tags extend-existing / new-engine (b3ac0b2); Proposals region shows them (claude/merge-batch-4 65fa527).
 - N-30: prereg 2f5bd84 before numbers; result eval/brief/N-30 (recall 0/5 -> 5/5, FA unmeasurable for the class, class precision 5/24; no real-pair miss moves).
 - Batch 3 (claude/merge-batch-3, image a06f91d3): built and verified; 0053 apply and fly deploy refused by the session's permission check; waiting on TSK. Enrich machine recreated on TSK's word (7812921a673928, same image and size, no volume).
+
+## 2026-12-05T05:43:38Z Q-018 (Grok, thread 0bd36050 #6)
+- Proposal lock deploy/tools/tools.lock.proposed-q018.json (active lock + 17 solc, solc-bin sha256); active lock unchanged.
+- Slither coverage: SmartBugs 8 -> 4 not analysed (target <=2 not met: 1 no solc build, 3 Slither internal errors); recovered 242/466 -> 86/466 (18.5%, target <=25% met). eval/brief/Q-018.
+- Lesson L13 (Slither internal errors) and Forge W-TOOL-* (open tool defects).
+- Batch 3 deployed on TSK's word (0053 applied, API + enrich + autopilot on a06f91d3; collector-2 held).

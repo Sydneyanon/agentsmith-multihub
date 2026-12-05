@@ -49,9 +49,13 @@ export function weaknesses(): Weakness[] {
   for (const l of LOOPS) if (l.metrics.questions && l.metrics.brain_only !== null && l.metrics.brain_only / l.metrics.questions < 0.25)
     out.push({ id: `W-OVERLAP-${l.id}`, kind: "overlap", statement: `${l.candidate}: ${l.metrics.brain_only} of ${l.metrics.questions} questions were not already raised by an engine (${l.id}).`,
       metric: { name: "Brain-only share", value: `${l.metrics.brain_only}/${l.metrics.questions}` }, evidence: [l.record], lessons: LESSONS.filter((x) => x.loop === l.id && x.cause === "overlap").map((x) => x.id) });
-  // W4 model defects: every lesson of that cause not yet shown to have helped on real code
+  // W4 model and tool defects: every lesson of that cause not yet shown to have helped on real code. A tool defect (an engine or its
+  // compiler failing on a file, lesson cause tooling) is a miss the engines did not choose, surfaced here, not hidden (Grok, 0bd36050 #6).
   for (const l of LESSONS) if (l.cause === "model-defect" && lessonStatus(l).status !== "helped")
     out.push({ id: `W-MODEL-${l.id}`, kind: "model-defect", statement: l.observed, metric: { name: "lesson status", value: lessonStatus(l).status }, evidence: l.evidence, lessons: [l.id] });
+  // only tool defects with no fix yet (status open): a fixed runner bug (L5) is not a current weakness
+  for (const l of LESSONS) if (l.cause === "tooling" && lessonStatus(l).status === "open")
+    out.push({ id: `W-TOOL-${l.id}`, kind: "tooling", statement: l.observed, metric: { name: "lesson status", value: lessonStatus(l).status }, evidence: l.evidence, lessons: [l.id] });
   // W5 capability gap (registered source P1-real-pairs): per needed capability, the confirmed real development pairs no engine located
   // and no engine fired at (route engine-candidate: no_capability, or flagged only without a class). One weakness per capability.
   const rm = realMisses(); const src = SCORING_SOURCES.find((x) => x.kind === "real-pair-misses")!;

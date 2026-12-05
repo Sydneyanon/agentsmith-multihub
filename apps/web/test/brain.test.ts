@@ -138,7 +138,7 @@ describe("Brain", () => {
 
   it("how it's getting better reads the Forge in plain words and never claims a promotion", () => {
     const t = betterLines(FIX, FORGE).textContent!;
-    expect(t).toContain("12 lessons learned from its own mistakes; 0 shown to help on real code so far.");
+    expect(t).toContain("13 lessons learned from its own mistakes; 0 shown to help on real code so far.");
     expect(t).toContain("It treated a multi-signature check as \"no check at all\"");
     expect(t).not.toContain("caller_guarded"); // the engineering wording stays behind "Show the records"
     expect(lessonPlain({ id: "L99", cause: "tooling", action: "Add a compiler." })).toBe("A tool limitation: Add a compiler."); // a new lesson is never hidden

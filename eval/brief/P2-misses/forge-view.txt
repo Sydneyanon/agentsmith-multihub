@@ -20,6 +20,10 @@ weaknesses:
       2 Brain-only questions (HumanStandardToken.transferFrom <- transfer) came from looking up the ledger role under the inheriting contract; schema 1 keys it under the declaring StandardToken.
   W-MODEL-L7 [model-defect] lesson status: fix-qualified-on-synthetic-twins
       Found while fixing L2 on synthetic twins: builder v1 keeps one write per (variable, line); with `balances[msg.sender] -= v; balances[to] += v;` on one line it kept only the caller-keyed write, so a pair was skipped as self-scoped. Right answer, wrong reason.
+  W-TOOL-L10 [tooling] lesson status: open
+      The pinned compilers are solc 0.4.15, 0.4.26, 0.8.28 and 0.8.30. A pragma that admits none of them cannot compile: in LOOP-1, 3 abstentions and the 23 WalletLibrary questions never run.
+  W-TOOL-L13 [tooling] lesson status: open
+      Slither 0.11.3 fails internally on 3 SmartBugs vulnerable files that the pinned solc 0.4.26 compiles: reentrancy_bonus and reentrancy_cross_function (AssertionError `isinstance(right, TupleVariable)` in SlithIR expression_to_slithir) and unchecked_low_level_calls/0x89c1b380… (NotConstant in constants_folding). No pinned compiler changes this: they stay unanalysed with 6 or 23 pinned solc versions.
   W-GAP-solidity-arithmetic [blind-spot solidity-arithmetic] missed of 31 confirmed dev pairs: 5 (nothing fired 2)
       5 confirmed real bugs of class arithmetic missed: 2 with nothing fired, 3 flagged only without a class; no engine claims the class (angle-transmuter-libgetters-unsafe-cast, asymmetry-reth-div-before-mul, caviar-privatepool-uint128-overflow, goodentry-gevault-pricex8-overflow, revert-lend-v3oracle-decimals-overflow).
   W-GAP-solidity-reentrancy [blind-spot solidity-reentrancy] missed of 31 confirmed dev pairs: 4 (nothing fired 4)
