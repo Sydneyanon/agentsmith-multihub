@@ -1,67 +1,67 @@
 {
- "schema": "agentsmith-release/1",
- "note": "The ONE release baseline. Every production machine must run `candidate.image` once approved; scripts/release-check.ts compares production with this file and exits non-zero on any drift. Update this file in the same commit as a new release candidate; set `approved` only when the owner approves it.",
- "candidate": {
-  "commit": "d6d7269b5ce8d7faa49646ef1bb6c9534b4e3f78",
-  "image": "registry.fly.io/agentsmith-hub@sha256:2239b15a37332c83bc5c3b584616dbd1dffba62edd50d40470f59bbd335187d3",
-  "smoke": "41/41",
-  "built_on": "2026-12-05",
-  "analyzer": "structural-solidity/2 (specialists 1 + storage-reference writes, execution validators 1)",
-  "migrations": [
-   "0001",
-   "0002",
-   "0003",
-   "0004",
-   "0005",
-   "0006",
-   "0007",
-   "0011",
-   "0012",
-   "0013",
-   "0014",
-   "0015",
-   "0016",
-   "0017",
-   "0034",
-   "0036",
-   "0049",
-   "0051",
-   "0052"
+  "schema": "agentsmith-release/1",
+  "note": "The ONE release baseline. Every production machine must run `candidate.image` once approved; scripts/release-check.ts compares production with this file and exits non-zero on any drift. Update this file in the same commit as a new release candidate; set `approved` only when the owner approves it.",
+  "candidate": {
+    "commit": "d6d7269b5ce8d7faa49646ef1bb6c9534b4e3f78",
+    "image": "registry.fly.io/agentsmith-hub@sha256:2239b15a37332c83bc5c3b584616dbd1dffba62edd50d40470f59bbd335187d3",
+    "smoke": "41/41",
+    "built_on": "2026-12-05",
+    "analyzer": "structural-solidity/2 (specialists 1 + storage-reference writes, execution validators 1)",
+    "migrations": [
+      "0001",
+      "0002",
+      "0003",
+      "0004",
+      "0005",
+      "0006",
+      "0007",
+      "0011",
+      "0012",
+      "0013",
+      "0014",
+      "0015",
+      "0016",
+      "0017",
+      "0034",
+      "0036",
+      "0049",
+      "0051",
+      "0052"
+    ]
+  },
+  "approved": {
+    "commit": "d6d7269b5ce8d7faa49646ef1bb6c9534b4e3f78",
+    "image": "registry.fly.io/agentsmith-hub@sha256:2239b15a37332c83bc5c3b584616dbd1dffba62edd50d40470f59bbd335187d3",
+    "approved_on": "2026-12-05",
+    "scope": "Owner instruction 2026-12-04 (council work threads): \"Tests for the new rules, migration + rollback, deploy it\". Release line = production 3fe22e3 + the council change only (14d2636, 43799b3, d6d7269; branch claude/release-0052); no brief Phase 1 code, 0035 and 0050 not shipped. Migration 0052 applied by a one-off --rm machine (exit 0); its log line was not read (owner rule: no production logs without asking); applied state proven by opening work thread b70206e9 through the new participant route (201, kind work, max_work_messages 40). Checks: typecheck, unit 2043/0, integration 678/0 owner and restricted, smoke 41/41, pushed image matches the tested layer (10/10). Hub layout check: 67 failures, identical list on 3fe22e3 (pre-existing). API, bounty-collector-2 and autopilot (stopped, switch OFF) on this image; bounty-enrich left on 17817e64 (Fly: insufficient memory on host at update time; same job code). Schedules unchanged."
+  },
+  "previous": {
+    "api": {
+      "commit": "3fe22e3e7296e57c7c441187c1109d08fcea4dfd",
+      "image": "registry.fly.io/agentsmith-hub@sha256:17817e642abda2a75df4e0b5cbeaae69eadcac0b4b7aacc9c02e7d18d34ece39",
+      "note": "replaced 2026-12-05 by d6d7269 (council 0052 work threads)"
+    },
+    "collector": {
+      "commit": "f578e93ff9e6ca8d2fcaa98552f74c8ec0a93775",
+      "image": "registry.fly.io/agentsmith-hub@sha256:49a030c1205e9943abdd24d8838391763a151720be195df75a4553c263f44918"
+    }
+  },
+  "critical_fixes": [
+    {
+      "commit": "6f1fbc6",
+      "what": "enrichment honours eligibility; GitHub refusals recorded as deferred, never as verified"
+    },
+    {
+      "commit": "939e17c",
+      "what": "one uncitable finding no longer aborts a repository's analysis"
+    },
+    {
+      "commit": "5d6ccd1",
+      "what": "analyzer citation root cause (cross-file call-chain frames); dossiers state coverage"
+    },
+    {
+      "commit": "63a7e94",
+      "what": "GitHub token: single reader, malformed values never sent, auth failures explicit, redaction"
+    }
   ]
- },
- "approved": {
-  "commit": "d6d7269b5ce8d7faa49646ef1bb6c9534b4e3f78",
-  "image": "registry.fly.io/agentsmith-hub@sha256:2239b15a37332c83bc5c3b584616dbd1dffba62edd50d40470f59bbd335187d3",
-  "approved_on": "2026-12-05",
-  "scope": "Owner instruction 2026-12-04 (council work threads): \"Tests for the new rules, migration + rollback, deploy it\". Release line = production 3fe22e3 + the council change only (14d2636, 43799b3, d6d7269; branch claude/release-0052); no brief Phase 1 code, 0035 and 0050 not shipped. Migration 0052 applied by a one-off --rm machine (exit 0); its log line was not read (owner rule: no production logs without asking); applied state proven by opening work thread b70206e9 through the new participant route (201, kind work, max_work_messages 40). Checks: typecheck, unit 2043/0, integration 678/0 owner and restricted, smoke 41/41, pushed image matches the tested layer (10/10). Hub layout check: 67 failures, identical list on 3fe22e3 (pre-existing). API, bounty-collector-2 and autopilot (stopped, switch OFF) on this image; bounty-enrich left on 17817e64 (Fly: insufficient memory on host at update time; same job code). Schedules unchanged."
- },
- "previous": {
-  "api": {
-   "commit": "3fe22e3e7296e57c7c441187c1109d08fcea4dfd",
-   "image": "registry.fly.io/agentsmith-hub@sha256:17817e642abda2a75df4e0b5cbeaae69eadcac0b4b7aacc9c02e7d18d34ece39",
-   "note": "replaced 2026-12-05 by d6d7269 (council 0052 work threads)"
-  },
-  "collector": {
-   "commit": "f578e93ff9e6ca8d2fcaa98552f74c8ec0a93775",
-   "image": "registry.fly.io/agentsmith-hub@sha256:49a030c1205e9943abdd24d8838391763a151720be195df75a4553c263f44918"
-  }
- },
- "critical_fixes": [
-  {
-   "commit": "6f1fbc6",
-   "what": "enrichment honours eligibility; GitHub refusals recorded as deferred, never as verified"
-  },
-  {
-   "commit": "939e17c",
-   "what": "one uncitable finding no longer aborts a repository's analysis"
-  },
-  {
-   "commit": "5d6ccd1",
-   "what": "analyzer citation root cause (cross-file call-chain frames); dossiers state coverage"
-  },
-  {
-   "commit": "63a7e94",
-   "what": "GitHub token: single reader, malformed values never sent, auth failures explicit, redaction"
-  }
- ]
 }
