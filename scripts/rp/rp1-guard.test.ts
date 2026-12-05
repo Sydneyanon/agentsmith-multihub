@@ -15,3 +15,27 @@ describe("rp1-try case-folder guard", () => {
     expect(caseFolderRefusal([...base, "vulnerable.sol"])).toMatch(/top level/);
   });
 });
+
+describe("rp1-try fixed-hash guard and compiler preview (Grok fe077795 #7 §3, §5)", () => {
+  it("refuses a file whose sha256 is a recorded fixed-file hash, under any name", async () => {
+    const { fixedHashRefusal } = await import("./rp1-guard.js");
+    expect(fixedHashRefusal([{ path: "files/src/Lib.sol", sha256: "AB".repeat(32) }], ["ab".repeat(32)])).toMatch(/files\/src\/Lib\.sol/);
+    expect(fixedHashRefusal([{ path: "files/src/Lib.sol", sha256: "cd".repeat(32) }], ["ab".repeat(32)])).toBeNull();
+  });
+  it("finds the pinned solc versions that satisfy a pragma; ^0.4.9 against 0.8.x only is no preview", async () => {
+    const { pragmaRange, satisfying } = await import("./rp1-guard.js");
+    const pinned = ["0.8.19", "0.8.20", "0.8.26"];
+    expect(pragmaRange("// x\npragma solidity ^0.4.9;\ncontract A {}")).toBe("^0.4.9");
+    expect(satisfying("^0.4.9", pinned)).toEqual([]);
+    expect(satisfying("^0.8.20", pinned)).toEqual(["0.8.20", "0.8.26"]);
+    expect(satisfying(">=0.8.0 <0.8.20", pinned)).toEqual(["0.8.19"]);
+    expect(satisfying(">= 0.6.0 < 0.9.0", pinned)).toEqual(pinned);
+    expect(satisfying("0.8.19 || ^0.4.24", pinned)).toEqual(["0.8.19"]);
+    expect(satisfying("~0.8.19", ["0.8.19", "0.8.30", "0.9.0"])).toEqual(["0.8.19", "0.8.30"]);
+    const { commonVersions } = await import("./rp1-guard.js");
+    const image = ["0.4.11", "0.4.26", "0.6.12", "0.8.13", "0.8.20"];
+    expect(commonVersions(["^0.4.9", "^0.8.13", ">=0.6.2 <0.9.0"], image)).toEqual([]); // case 6: 0.4 target, 0.8 test, forge-std
+    expect(commonVersions(["^0.4.9", ">=0.6.2 <0.9.0"], image)).toEqual([]); // a 0.4 test still cannot import forge-std
+    expect(commonVersions(["^0.8.0", "^0.8.13", ">=0.6.2 <0.9.0", null], image)).toEqual(["0.8.13", "0.8.20"]);
+  });
+});

@@ -9,7 +9,8 @@
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
-import { caseFolderRefusal } from "./rp1-guard.js";
+import { createHash } from "node:crypto";
+import { caseFolderRefusal, commonVersions, fixedHashRefusal, pragmaRange } from "./rp1-guard.js";
 import { nameOf, staticChecks, type SourceFile } from "./sentinel-rp1.js";
 
 const walk = (d: string, base = d): string[] => readdirSync(d).flatMap((e) => { const p = join(d, e); return statSync(p).isDirectory() ? walk(p, base) : [relative(base, p)]; });
@@ -19,6 +20,9 @@ async function main(): Promise<void> {
   const refusal = caseFolderRefusal(walk(dir).map((p) => p.split(sep).join("/"))); if (refusal) { console.error(`refused: ${refusal}`); process.exit(2); }
   const label = JSON.parse(readFileSync(join(dir, "label.json"), "utf8")) as { path: string; contract: string };
   const vulnerable = readFileSync(join(dir, "target", label.path));
+  const recorded = (() => { try { return (JSON.parse(readFileSync(resolve(import.meta.dirname, "../../eval/brief/RP-1/cases.json"), "utf8")) as { cases: Array<{ fixed_sha256: string }> }).cases.map((c) => c.fixed_sha256); } catch { return []; } })();
+  const hashRefusal = fixedHashRefusal(walk(dir).map((p) => ({ path: p, sha256: createHash("sha256").update(readFileSync(join(dir, p))).digest("hex") })), recorded);
+  if (hashRefusal) { console.error(`refused: ${hashRefusal}`); process.exit(2); }
   const filesDir = join(dir, "files"); const attempt = existsSync(filesDir) ? walk(filesDir).sort() : [];
   const files: SourceFile[] = attempt.filter((p) => p.endsWith(".sol") || p === "remappings.txt").map((p) => ({ path: p, text: readFileSync(join(filesDir, p), "utf8") }));
   const readme = attempt.includes("README.md") ? readFileSync(join(filesDir, "README.md"), "utf8") : "";
@@ -29,6 +33,12 @@ async function main(): Promise<void> {
   const { verifyToolsImage } = await import("../../apps/api/src/engine/tools/tools-image.js");
   const image = verifyToolsImage(process.env.AGENTSMITH_TOOLS_ROOT?.trim() || join(process.env.HOME ?? "/root", ".cache/agentsmith-tools/image"));
   if (!image.ok) { console.log("tools image does not verify"); process.exit(1); }
+  // Grok fe077795 #7 §5: one solc must build the whole import graph (target, every attempt .sol, forge-std); if none can, say so instead of a forge error
+  const stdTest = image.forgeStdSrc ? join(image.forgeStdSrc, "Test.sol") : null;
+  const ranges: Array<[string, string | null]> = [[`target ${label.path}`, pragmaRange(vulnerable.toString("utf8"))], ...files.filter((f) => f.path.endsWith(".sol")).map((f): [string, string | null] => [f.path, pragmaRange(f.text)]),
+    ["forge-std Test.sol", stdTest && existsSync(stdTest) ? pragmaRange(readFileSync(stdTest, "utf8")) : null]];
+  const usable = commonVersions(ranges.map(([, r]) => r), image.solc.keys());
+  if (!usable.length) { console.log(`== no preview for this compiler ==\nno single pinned solc satisfies every pragma: ${ranges.filter(([, r]) => r).map(([w, r]) => `${w} "${r}"`).join("; ")}. Pinned: ${[...image.solc.keys()].sort().join(", ")}. forge cannot build this here, so no run is shown.`); process.exit(3); }
   await import("../../apps/api/src/engine/tools/tool-host/register.js");
   const { runForgeTest } = await import("../../apps/api/src/engine/tools/foundry.js");
   const support = attempt.filter((p) => !p.startsWith("test/") && p !== "README.md" && p !== "proof.json").map((p) => ({ path: p, content: readFileSync(join(filesDir, p)) }));
