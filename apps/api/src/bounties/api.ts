@@ -7,6 +7,7 @@ import { fetchPolicy, runImport } from "./import.js";
 import { coverageMetrics, enrichmentMetrics, health, lifecycleOverview, listDuplicates, listImports, listPrograms, overview, priorityBoard, programDetail, publicFeed, researchCandidates } from "./queries.js";
 import { addCorrection, CORRECTABLE, decideDuplicate, setBountySourceEnabled } from "./store.js";
 import { ADAPTERS } from "./adapters.js";
+import { decideSuggestion, listSuggestions, scoutRuns } from "./suggestions.js";
 import { BountyError } from "./types.js";
 import { renderTvPage } from "./tv-page.js";
 import { HUB_CSP, HUB_HSTS } from "../hub-static.js";
@@ -40,6 +41,11 @@ function fail(reply: FastifyReply, error: unknown) {
   if (error instanceof z.ZodError) return reply.code(400).send({ error: "invalid_request", details: error.flatten() });
   if ((error as { code?: unknown } | null)?.code === "42P01") return reply.code(503).send({ error: "bounties_not_installed", message: "migration 0011_bounty_intelligence is not applied in this database" });
   throw error;
+}
+
+function suggestionsFail(reply: FastifyReply, error: unknown) {
+  if ((error as { code?: unknown } | null)?.code === "42P01") return reply.code(503).send({ error: "suggestions_not_installed", message: "migration 0053_bounty_suggestions is not applied in this database" });
+  return fail(reply, error);
 }
 
 export function registerBountyRoutes(app: FastifyInstance, pool: Pool | undefined, options: { http?: HttpGet; publicCacheMs?: number; fetchPolicy?: "respect" | "user_initiated" } = {}) {
@@ -93,6 +99,27 @@ export function registerBountyRoutes(app: FastifyInstance, pool: Pool | undefine
   app.get("/v1/bounties/duplicates", async (request, reply) => {
     if (need(reply)) return reply;
     try { const s = z.object({ status: z.enum(["open", "merged", "rejected"]).optional() }).strict().parse(request.query); return { candidates: await listDuplicates(pool!, s.status ?? "open") }; } catch (error) { return fail(reply, error); }
+  });
+  // 0053 suggested bounties (Grok's X scout): the owner lists, approves (normal intake, nothing fetched) or rejects (optional reason)
+  // The Scout panel: the last 30 runs of the scout's log, plus the suggestions and capability gaps
+  app.get("/v1/bounties/scout", async (_request, reply) => {
+    if (need(reply)) return reply;
+    try { return { runs: await scoutRuns(pool!, 30), ...(await listSuggestions(pool!)) }; } catch (error) { return suggestionsFail(reply, error); }
+  });
+  app.get("/v1/bounties/suggestions", async (request, reply) => {
+    if (need(reply)) return reply;
+    try { const q = z.object({ status: z.enum(["suggested", "approved", "rejected"]).optional() }).strict().parse(request.query ?? {}); return await listSuggestions(pool!, q.status); }
+    catch (error) { return suggestionsFail(reply, error); }
+  });
+  app.post("/v1/bounties/suggestions/:id/:decision", async (request, reply) => {
+    if (need(reply)) return reply;
+    try {
+      const p = z.object({ id, decision: z.enum(["approve", "reject"]) }).parse(request.params);
+      const b = z.object({ note: z.string().trim().max(300).regex(/^[^\r\n]*$/, "one line").optional() }).strict().parse(request.body ?? {});
+      const r = await decideSuggestion(pool!, p.id, p.decision, OPERATOR, b.note || null);
+      cached = null;
+      return r;
+    } catch (error) { return suggestionsFail(reply, error); }
   });
   app.get("/v1/bounties/:id", async (request, reply) => {
     if (need(reply)) return reply;

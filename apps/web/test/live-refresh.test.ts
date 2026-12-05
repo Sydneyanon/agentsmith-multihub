@@ -163,9 +163,10 @@ describe("the pages that used to go stale now refresh every 15 s with a Live/Sta
 
   it("Bounties: the priority board shows Live/Stale and keeps the last board when a refresh fails", async () => {
     let fail = false;
-    const c = fakeCtx((path) => (fail ? new ApiError(0, "network_error") : path === "/v1/bounties/board" ? { total: 0, items: [] } : new Error(path)));
+    const c = fakeCtx((path) => (fail ? new ApiError(0, "network_error") : path === "/v1/bounties/board" ? { total: 0, items: [] } : path === "/v1/bounties/scout" ? { runs: [], items: [], gaps: [], rules: { per_day: 50, gap_count: 3, gap_reward_usd: 50000 } } : new Error(path)));
     const el = mount(renderBounties(c, undefined, undefined, {}));
     await vi.waitFor(() => expect(fresh(el)[0]?.className).toContain("is-live"));
+    expect((el.querySelector(".sg-compact") as HTMLElement).hidden).toBe(true); // the Scout strip stays hidden while nothing waits
     fail = true; await vi.advanceTimersByTimeAsync(REFRESH_MS);
     await vi.waitFor(() => expect(fresh(el)[0]!.className).toContain("is-stale"));
     fail = false; await vi.advanceTimersByTimeAsync(REFRESH_MS);

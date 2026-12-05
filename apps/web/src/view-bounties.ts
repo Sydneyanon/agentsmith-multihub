@@ -8,6 +8,7 @@ import { link } from "./router.js";
 import { exactTime, relativeTime } from "./format.js";
 import { proposalsTab } from "./view-proposals.js";
 import { boardTab } from "./view-bounty-board.js";
+import { scoutPanel } from "./view-suggestions.js";
 
 /**
  * Bounty intelligence, operator side (bearer-protected). Import a URL or pasted text, see exactly what the import did, watch
@@ -20,7 +21,7 @@ type Source = { source_key: string; display_name: string; kind: string; enabled:
   last_check: { outcome: string; started_at: string; listings_extracted: number; programs_added: number; programs_updated: number; observations_unchanged: number; duplicates_matched: number; needs_verification: number; delisted: number; error: string | null; http_status: number | null; pages: number } | null;
   last_attempt?: { outcome: string; started_at: string; finished_at: string | null; http_status: number | null; error: string | null } | null };
 
-const TABS: Array<[string, string]> = [["priority", "By priority"], ["import", "Import (text, history)"], ["proposals", "Research proposals"], ["health", "Collection health"], ["coverage", "Research coverage"], ["discovery", "Repository discovery"], ["lifecycle", "Programme lifecycle"], ["duplicates", "Possible duplicates"], ["records", "Records"]];
+const TABS: Array<[string, string]> = [["priority", "By priority"], ["scout", "Scout (suggested bounties)"], ["import", "Import (text, history)"], ["proposals", "Research proposals"], ["health", "Collection health"], ["coverage", "Research coverage"], ["discovery", "Repository discovery"], ["lifecycle", "Programme lifecycle"], ["duplicates", "Possible duplicates"], ["records", "Records"]];
 
 /** Ordered ladder + side states, with labels and tones. Mirrors apps/api/src/bounties/lifecycle.ts (kept in sync by the counts test). */
 const LIFECYCLE: Array<[string, string, string]> = [
@@ -42,11 +43,12 @@ export function renderBounties(ctx: Ctx, sub: string | undefined, id: string | u
   const body = h("div", {});
   const view = h("div", { class: "view" },
     h("div", { class: "view-head" }, h("h1", {}, "Bounties"), blurb("bounties"), h("p", { class: "muted small" }, "This is steps 1 and 2 of the pipeline (see ", h("a", { href: "#/loop" }, "Loop"), "). ", h("a", { href: "/bounties/", class: "link" }, "Public dashboard ↗"))),
-    tab === "priority" ? h("details", { class: "bb-more" }, h("summary", {}, "More: imports, proposals, collection health, coverage…"),
+    tab === "priority" ? h("details", { class: "bb-more" }, h("summary", {}, "More: scout, imports, proposals, collection health, coverage…"),
       h("nav", { class: "toolbar", "aria-label": "Bounty sections" }, ...TABS.filter(([k]) => k !== "priority").map(([k, label]) => h("a", { class: "btn", href: link("bounties", k) }, label))))
       : h("nav", { class: "toolbar", "aria-label": "Bounty sections" }, h("a", { class: "btn", href: link("bounties") }, "← By priority"), h("a", { class: "btn btn-primary", href: link("bounties", tab), "aria-current": "page" }, TABS.find(([k]) => k === tab)?.[1] ?? tab)),
     body);
-  if (tab === "priority") body.append(boardTab(ctx));
+  if (tab === "priority") body.append(scoutPanel(ctx, true), boardTab(ctx));
+  else if (tab === "scout") body.append(scoutPanel(ctx));
   else if (tab === "import") body.append(importTab(ctx));
   else if (tab === "proposals") body.append(proposalsTab(ctx));
   else if (tab === "health") body.append(healthTab(ctx));
