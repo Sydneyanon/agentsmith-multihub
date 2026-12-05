@@ -17,11 +17,12 @@
     "0016",
     "0017",
     "0034",
-    "0035",
     "0036",
-    "0049"
+    "0049",
+    "0051",
+    "0052"
   ],
   "since_current_candidate": {
-    "0035": "owner signatures of research approvals (activation gate 1 of 0034): one append-only table research_approval_signatures (statement, Ed25519 signature, public key) with an insert guard, an approver guard and immutability triggers. Requires 0034 (applied 2026-12-03 with 0036). Additive; rollback db/rollbacks/0035_research_approval_signatures.rollback.sql (run before 0034's; drops signatures). NOT applied to production: application needs separate owner approval."
+    "0052": "council work threads (TSK 2026-12-04: \"Tests for the new rules, migration + rollback, deploy it\"): thread kind 'work' for claude and grok, opened with a participant token, at most 40 messages then a closing summary. Changes the 0049 council tables' checks and guard functions; adds council_threads.opened_credential. Rollback db/rollbacks/0052_council_work_threads.rollback.sql restores 0049 exactly and refuses while a work thread exists. 0035 and 0050 stay out (not in production)."
   }
 }
