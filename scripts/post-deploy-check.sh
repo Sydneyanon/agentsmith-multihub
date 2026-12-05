@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Post-deploy content check (Grok b06039ef #22). Builds the hub client from the RELEASE COMMIT and compares the sha256 of every
 # built /hub/assets/*.js and *.css with what the live hub serves. Any difference, or any asset not served, is a hard failure (exit 1).
+# Also checks the public shell page /hub/: its bytes, and that its agentsmith-build meta tag names the release commit.
 # Reads only public assets (no token, no production database, no logs). Prints one line per mismatch and a summary with
 # served_assets_sha256 = sha256 of the sorted "name sha256" lines, which the release record keeps as the next check's reference.
 #
@@ -14,7 +15,7 @@ ROOT="$(git rev-parse --show-toplevel)"; FULL="$(git -C "$ROOT" rev-parse --veri
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 git -C "$ROOT" archive "$FULL" apps/web scripts/copy-web.mjs | tar -x -C "$TMP"
 ln -s "$ROOT/node_modules" "$TMP/node_modules"
-(cd "$TMP" && "$ROOT/node_modules/.bin/tsc" -p apps/web/tsconfig.json && node scripts/copy-web.mjs >/dev/null)
+(cd "$TMP" && "$ROOT/node_modules/.bin/tsc" -p apps/web/tsconfig.json && HUB_BUILD_COMMIT="$FULL" node scripts/copy-web.mjs >/dev/null)
 bad=0; lines=""
 for f in $(cd "$TMP/dist/web/assets" && ls | grep -E '\.(js|css)$' | sort); do
   want="$(sha256sum "$TMP/dist/web/assets/$f" | cut -d' ' -f1)"
@@ -22,6 +23,13 @@ for f in $(cd "$TMP/dist/web/assets" && ls | grep -E '\.(js|css)$' | sort); do
   [ "$want" = "$got" ] || { echo "MISMATCH $f built ${want:0:12} served ${got:0:12}"; bad=$((bad + 1)); }
   lines+="$f $want"$'\n'
 done
+# the shell page carries the build commit (Grok #30): its bytes must match the build, and its meta tag must name this commit
+want="$(sha256sum "$TMP/dist/web/index.html" | cut -d' ' -f1)"; page="$(curl -fsS --max-time 20 "https://$HOST/hub/" || true)"
+got="$(printf '%s' "$page" | sha256sum | cut -d' ' -f1)"; [ -n "$page" ] || got="not-served"
+[ "$want" = "$got" ] || { echo "MISMATCH index.html built ${want:0:12} served ${got:0:12}"; bad=$((bad + 1)); }
+served_commit="$(printf '%s' "$page" | grep -oE '<meta name="agentsmith-build" content="[0-9a-z]+">' | grep -oE 'content="[0-9a-z]+"' | cut -d'"' -f2 | head -1)"
+[ "$served_commit" = "$FULL" ] || { echo "MISMATCH served build commit ${served_commit:-none}, expected ${FULL:0:12}"; bad=$((bad + 1)); }
+lines+="index.html $want"$'\n'
 n="$(printf '%s' "$lines" | grep -c . || true)"
-echo "commit ${FULL:0:12} host $HOST assets $n mismatches $bad served_assets_sha256 $(printf '%s' "$lines" | sha256sum | cut -d' ' -f1)"
+echo "commit ${FULL:0:12} host $HOST served_commit ${served_commit:0:12} assets $n mismatches $bad served_assets_sha256 $(printf '%s' "$lines" | sha256sum | cut -d' ' -f1)"
 [ "$bad" -eq 0 ] && [ "$n" -gt 0 ]

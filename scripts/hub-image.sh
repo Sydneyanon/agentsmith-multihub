@@ -81,7 +81,7 @@ build() {
   mkdir -p "$WORK/stage1" "$WORK/stage2/app"
   # Dockerfile build stage: COPY package*.json, tsconfig.json, apps, scripts, db; npm ci; npm run build
   git -C "$ROOT" archive HEAD package.json package-lock.json tsconfig.json tsconfig.build.json apps scripts db | tar -x -C "$WORK/stage1"
-  (cd "$WORK/stage1" && npm ci --no-audit --no-fund >/dev/null && npm run build >/dev/null)
+  (cd "$WORK/stage1" && npm ci --no-audit --no-fund >/dev/null && HUB_BUILD_COMMIT="$SHA" npm run build >/dev/null)
   local excluded; excluded="$(select_migrations "$WORK/stage1/db/migrations")"
   rm -rf "$WORK/stage1/db/drafts"
   local shipped; shipped="$(cd "$WORK/stage1/db/migrations" && ls *.sql | sed 's/.*/"&"/' | paste -sd, -)"
