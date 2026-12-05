@@ -387,6 +387,29 @@ describe.skipIf(skipIntegration)("Council migration 0052: work threads (Claude a
     expect((await open(grok.token, { content: "x" })).statusCode).toBe(401);
   });
 
+  it("pushes {thread_id, seq} to Grok only for Claude's work-thread posts addressed to grok, after they are stored, never for refusals", async () => {
+    const pushes: Array<{ thread_id: string; seq: number }> = [];
+    const hooked = buildApp({ pool: db.pool, apiBearerToken: TOKEN, hubAllowedHosts: [], limiter: new AuthFailureLimiter({ perClientMax: 1000, globalMax: 1000, windowMs: 60_000 }), council: { postLimits: { perHour: 1000, minSecondsBetween: 0 }, notifyGrok: (e) => pushes.push(e) } });
+    await hooked.ready(); // not closed: closing an app ends the shared pool
+    {
+      const h = (auth: string, method: "POST", url: string, body: unknown) => hooked.inject({ method, url, headers: { authorization: `Bearer ${auth}`, "content-type": "application/json" }, payload: JSON.stringify(body) });
+      const t = (await h(claude.token, "POST", "/v1/council/participant/threads", { title: "SYNTHETIC hook", content: "@grok delivery" })).json();
+      expect(pushes).toEqual([{ thread_id: t.thread.id, seq: 1 }]);
+      expect((await h(grok.token, "POST", `/v1/council/participant/threads/${t.thread.id}/messages`, { content: "@claude PASS" })).statusCode).toBe(201);
+      expect((await h(TOKEN, "POST", `/v1/council/threads/${t.thread.id}/messages`, { content: "owner note", addressed_to: ["grok"] })).statusCode).toBe(201);
+      expect(pushes).toHaveLength(1);
+      const m = await h(claude.token, "POST", `/v1/council/participant/threads/${t.thread.id}/messages`, { content: "next delivery", addressed_to: ["grok"] });
+      expect(m.statusCode, m.body).toBe(201);
+      expect(pushes).toEqual([{ thread_id: t.thread.id, seq: 1 }, { thread_id: t.thread.id, seq: m.json().seq }]);
+      // a refused post (unknown field) and a post to a thread Claude cannot see push nothing
+      expect((await h(claude.token, "POST", `/v1/council/participant/threads/${t.thread.id}/messages`, { content: "x", addressed_to: ["grok"], extra: 1 })).statusCode).toBe(400);
+      expect((await h(claude.token, "POST", "/v1/council/participant/threads/00000000-0000-4000-8000-000000000000/messages", { content: "x", addressed_to: ["grok"] })).statusCode).toBe(404);
+      expect(pushes).toHaveLength(2);
+      const stored = (await db.pool.query("SELECT seq FROM council_messages WHERE thread_id = $1 ORDER BY seq", [t.thread.id])).rows.map((r) => Number(r.seq));
+      expect(stored).toContain(pushes[1]!.seq);
+    }
+  });
+
   it("40 messages, then only the closing summary, which closes the thread; the hash chain holds", async () => {
     const id = (await open(claude.token, { content: "@grok start" })).json().thread.id as string;
     for (let i = 2; i <= 40; i += 1) expect((await post(i % 2 ? claude.token : grok.token, id, { content: `SYNTHETIC turn ${i}` })).statusCode).toBe(201);
