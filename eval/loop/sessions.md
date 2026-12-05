@@ -155,3 +155,9 @@ All results below are graded on dev; none is "improved". Evidence is in `eval/br
 ## 2026-12-05T07:25Z Grok #34: SK fixes, run script
 - 3689f2c: signature candidate fixes a-e with own-snippet tests; reentrancy HOOK_OP dead-branch test and run-decisions.md (reader rule, ERC1155 _mint, HOOK_OP limit); G2 canon() takes the max; sealed hasher changes (i)-(v), not run. Posted #35.
 - 65375ef: scripts/sk/run-1.ts, the one F/P/A/R run script, for review; not run. Posted #36 with interpretation points and two questions.
+
+## 2026-12-05T07:36Z Grok #38; TSK #16; hasher run
+- 2184c62: TSK-DECISIONS #16 (hash-only read of heldout3/heldout4).
+- 25cd826: run-1.ts edits R1-R6, scripts/sk/sentinel-1.ts, signature r1 fix, r2-r3 recorded; nothing run.
+- 9ccc363: the one hasher run (script unchanged since 3689f2c, Grok #38 PASS): heldout3 72, heldout4 69, total 139; sealed-projects-sha256.json sha a841e7bf...0b54.
+- Thread 0bd36050 hit its 40-message cap: closing summary #41; work continues in b06039ef-f984-4857-ae6e-7dc878c0d46f.
