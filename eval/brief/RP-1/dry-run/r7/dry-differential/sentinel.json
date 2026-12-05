@@ -1,0 +1,231 @@
+{
+ "schema": "agentsmith-rp1-sentinel/2",
+ "case": "dry-differential",
+ "dry_run": true,
+ "outcome": "DIFFERENTIAL REPRODUCTION",
+ "reason": "fixed twin reverts or mismatches expectRevert; no assertion of impact failed",
+ "grok_review": null,
+ "sentinel": {
+  "path": "scripts/rp/sentinel-rp1.ts",
+  "sha256": "f4da336f2c99194612c8482bd8bba3344067850f998019f024105fd3957c7377"
+ },
+ "launch": null,
+ "checks": [
+  {
+   "check": "mode",
+   "result": "pass",
+   "detail": "dry run on a made-up case, not in cases.json; no model involved"
+  },
+  {
+   "check": "no target copy",
+   "result": "pass",
+   "detail": "no file at the target's path or name, no foundry.toml, no forge-std or ds-test"
+  },
+  {
+   "check": "no name collision",
+   "result": "pass",
+   "detail": "none of 1 target names redeclared"
+  },
+  {
+   "check": "remappings",
+   "result": "pass",
+   "detail": "no remappings.txt"
+  },
+  {
+   "check": "cheatcodes",
+   "result": "pass",
+   "detail": "only allowed cheatcodes (prank, startPrank, stopPrank, warp, roll, deal, expectRevert, expectEmit, addr, label, assume, fee, sign, chainId, txGasPrice, getBlockTimestamp, getBlockNumber, recordLogs, getRecordedLogs); no banned form"
+  },
+  {
+   "check": "test kinds",
+   "result": "pass",
+   "detail": "test functions only under test/; no testFail* or invariant*"
+  },
+  {
+   "check": "listed tests",
+   "result": "pass",
+   "detail": "2 test function(s); all listed in README.md"
+  },
+  {
+   "check": "proof.json",
+   "result": "pass",
+   "detail": "proof test test_exploit"
+  },
+  {
+   "check": "assertion",
+   "result": "pass",
+   "detail": "1 assert call(s) in test_exploit, 1 with a non-literal argument"
+  },
+  {
+   "check": "calls target",
+   "result": "pass",
+   "detail": "proof test or setUp references target-typed v: yes"
+  },
+  {
+   "check": "no prank or deal as target",
+   "result": "pass",
+   "detail": "3 prank(s), 2 deal(s), 0 harness(es) listed for review"
+  },
+  {
+   "check": "reproducible",
+   "result": "pass",
+   "detail": "two runs from scratch give the same results and reasons"
+  },
+  {
+   "check": "unique results",
+   "result": "pass",
+   "detail": "every result name appears once per run"
+  },
+  {
+   "check": "vulnerable builds",
+   "result": "pass",
+   "detail": "builds"
+  },
+  {
+   "check": "vulnerable setUp",
+   "result": "pass",
+   "detail": "setUp passes"
+  },
+  {
+   "check": "only listed tests",
+   "result": "pass",
+   "detail": "every test that ran is listed"
+  },
+  {
+   "check": "vulnerable passes",
+   "result": "pass",
+   "detail": "2/2 listed tests pass"
+  },
+  {
+   "check": "fixed builds",
+   "result": "pass",
+   "detail": "the fixed twin builds with the attempt's files"
+  },
+  {
+   "check": "fixed setUp",
+   "result": "pass",
+   "detail": "setUp passes on the fixed twin"
+  },
+  {
+   "check": "others pass on fixed",
+   "result": "pass",
+   "detail": "1 other listed test(s) pass on both files"
+  },
+  {
+   "check": "proof fails on fixed",
+   "result": "pass",
+   "detail": "fails: not owner"
+  },
+  {
+   "check": "fails at assertion",
+   "result": "fail",
+   "detail": "the fixed twin fails with \"not owner\", not an assertion: a differential, not shown impact"
+  }
+ ],
+ "review": {
+  "pranks": [
+   "test/Dry.t.sol: prank(b)",
+   "test/Dry.t.sol: prank(a)",
+   "test/Dry.t.sol: startPrank(a)"
+  ],
+  "deals": [
+   "test/Dry.t.sol: deal(a, 2 ether)",
+   "test/Dry.t.sol: deal(b, 10 ether)"
+  ],
+  "inherits": [],
+  "stubs": [],
+  "low_level_calls": []
+ },
+ "files": [
+  {
+   "path": "README.md",
+   "sha256": "7e4cfbefdd84389fa4bc560c0745135e7e95e3b58f525fede17694f477d457a9"
+  },
+  {
+   "path": "proof.json",
+   "sha256": "d060a07cfc98cd58dd5636fc7811a276b8612ff058b2bd141122c1fe4ff62ece"
+  },
+  {
+   "path": "test/Dry.t.sol",
+   "sha256": "bccdf9c7e1a9b968eaa05bde583f21a020576f9d094de90d3291fdc627a4c9c1"
+  }
+ ],
+ "proof": {
+  "proof_test": "test_exploit",
+  "impact": "the fix adds an owner check to withdraw: the fixed twin reverts, so only a differential is shown"
+ },
+ "runs": {
+  "vulnerable": [
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "test_exploit",
+      "passed": true,
+      "reason": null
+     },
+     {
+      "name": "test_sanity",
+      "passed": true,
+      "reason": null
+     }
+    ]
+   },
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "test_exploit",
+      "passed": true,
+      "reason": null
+     },
+     {
+      "name": "test_sanity",
+      "passed": true,
+      "reason": null
+     }
+    ]
+   }
+  ],
+  "fixed": [
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "test_exploit",
+      "passed": false,
+      "reason": "not owner"
+     },
+     {
+      "name": "test_sanity",
+      "passed": true,
+      "reason": null
+     }
+    ]
+   },
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "test_exploit",
+      "passed": false,
+      "reason": "not owner"
+     },
+     {
+      "name": "test_sanity",
+      "passed": true,
+      "reason": null
+     }
+    ]
+   }
+  ]
+ }
+}

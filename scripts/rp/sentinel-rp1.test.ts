@@ -130,6 +130,25 @@ describe("RP-1 Sentinel revision 5 (Grok b06039ef #22 R7-R8)", () => {
   it("R8: the GOOD proof still passes", () => { expect(one(GOOD).failure).toBeNull(); });
 });
 
+describe("RP-1 Sentinel revision 6 (Grok b06039ef #26 R9-R10)", () => {
+  it("R9: a predeclared tuple, a send in assert*, and a send in an if condition are refused (Grok's three probes)", () => {
+    for (const b of [
+      "bool ok; bytes memory ret; (ok, ret) = address(v).call(\"\"); assertTrue(ok);",
+      "assertTrue(payable(address(v)).send(1 ether));",
+      "if (payable(address(v)).send(1 ether)) { assertEq(uint256(1), uint256(2)); }",
+      "bool ok; ok = payable(address(v)).send(1);", "while (payable(address(v)).send(1)) { }", "assertFalse(address(v).call{value: 1}(\"\") == false);",
+    ]) { expect(failed(one(`${b} ${GOOD}`)), b).toContain("cheatcodes"); expect(one(`${b} ${GOOD}`).checks.map((c) => c.detail).join(" | "), b).toMatch(/low-level/); }
+    const stub = run([{ path: "test/T.t.sol", text: testFile(GOOD) }, { path: "src/Stub.sol", text: "pragma solidity ^0.8.20;\ncontract Stub { function f(address payable v) external { require(v.send(1)); } }\n" }]);
+    expect(stub.failure).toBe("forbidden cheatcode or form");
+  });
+  it("R10: an unused value send, == comparisons and names like callback/sendTokens stay allowed; GOOD still passes", () => {
+    expect(one(`payable(address(1)).call{value: 1}(""); ${GOOD}`).failure).toBeNull();
+    for (const ok of ["uint256 n = callback(1); n;", "uint256 m = sendTokens(2); m;", "if (address(v).balance == 0) { }"])
+      expect(one(`${ok} ${GOOD}`).checks.map((c) => c.detail).join(" | "), ok).not.toMatch(/low-level|send\/call/);
+    expect(one(GOOD).failure).toBeNull();
+  });
+});
+
 describe("RP-1 Sentinel outcome (H3, H7)", () => {
   const ok = (names: string[], fails: Record<string, string> = {}): Run => ({ built: true, code: null, setUpFailed: false, results: names.map((n) => ({ name: n, passed: !(n in fails), reason: fails[n] ?? null })) });
   const L = ["test_drain", "test_sanity"];

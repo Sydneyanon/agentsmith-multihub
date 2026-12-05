@@ -47,6 +47,8 @@ const BANNED: Array<[RegExp, string]> = [
   [/\btry\b/, "try"], [/\bcatch\b/, "catch"],
   [/\(\s*bool\s+\w+\s*,[^)]*\)\s*=\s*[^;]*\.\s*(?:call|send|delegatecall|staticcall)\b/, "a low-level call's success flag taken into a variable"],
   [/\bbool\s+\w+\s*=\s*[^;]*\.\s*(?:send|call)\s*[({]/, "a send/call result taken into a variable"],
+  // R9 (Grok b06039ef #26): any assignment of a low-level result, including to variables declared earlier
+  [/(?<![=!<>])=(?!=)[^;]*\.\s*(?:call|send|delegatecall|staticcall)\b\s*[({]/, "a low-level call's result assigned"],
 ];
 /** R5: a stub's require/revert message may only be a plain string literal: no escapes, no concatenation, no "assert" or "fail" */
 export const plainMessage = (arg: string) => { const m = /^\s*(?:"([^"\\]*)"|'([^'\\]*)')\s*$/.exec(arg); return !!m && !/assert|fail/i.test(m[1] ?? m[2] ?? ""); };
@@ -102,6 +104,8 @@ export function calls(code: string, re: RegExp): Array<{ name: string; args: str
   return [...code.matchAll(re)].map((m) => ({ name: m[1] ?? m[0], args: callArgs(code, m.index! + m[0].length - 1) }));
 }
 const TRIVIAL_ARG = /^(true|false|-?\d[\d_]*(e\d+)?|0x[0-9a-fA-F]+|""|''|address\(0\)|type\(\w+\)\.(max|min))$/;
+const FLAG_USE = /\b(if|require|while)\s*\(/g;
+const LOW_LEVEL_USE = /\.\s*(?:call|send|delegatecall|staticcall)\b\s*[({]/;
 const ASSERT_CALL = /\b(assert(?:Eq|NotEq|Gt|Ge|Lt|Le|True|False|ApproxEqAbs|ApproxEqRel|EqDecimal)?)\s*\(/g;
 
 /** variables declared with a type that is one of `types` (state, local or parameter) */
@@ -147,6 +151,8 @@ export function staticChecks(input: StaticInput): StaticResult {
     for (const [re, what] of BANNED) if (re.test(code)) problems.push(`${what} in ${f.path}`);
     for (const s of stringLiterals(noComments)) if (/hevm|cheat\s*code|^assertion failed/i.test(s)) problems.push(`string "${s.slice(0, 40)}" in ${f.path}`);
     for (const c of calls(code, LOW_LEVEL)) { review.low_level_calls.push(`${f.path}: .${c.name}(${c.args.join(", ")})`); if (!(c.args.length === 1 && /^(""|'')$/.test(c.args[0]!))) problems.push(`low-level .${c.name} with data in ${f.path}`); }
+    // R9: no low-level call or send used as an assert* argument or as an if/require/while condition
+    for (const c of [...calls(code, ASSERT_CALL), ...calls(code, FLAG_USE)]) if (c.args.some((x) => LOW_LEVEL_USE.test(x))) problems.push(`a low-level call or send inside ${c.name}(…) in ${f.path}`);
     // R4: no .selector inside an assert*'s arguments (expectRevert(X.selector) stays allowed)
     for (const a of calls(code, ASSERT_CALL)) if (a.args.some((x) => /\.\s*selector\b/.test(x))) problems.push(`.selector in ${a.name}(…) in ${f.path}`);
     // R5: tests assert with assert*, never revert or require; stubs revert only with a plain literal message
