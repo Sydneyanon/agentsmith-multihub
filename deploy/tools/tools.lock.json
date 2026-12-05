@@ -2,8 +2,8 @@
   "schema": "agentsmith-tools-lock/1",
   "purpose": "LOCAL DEVELOPMENT tools image for C4 (Slither, solc, forge). Never deployed; no credentials; runtime has no network. See docs/architecture/c4-tools-image.md.",
   "platform": "linux-x86_64 (glibc >= 2.28)",
-  "image_root": "/root/.cache/agentsmith-tools/image",
-  "image_root_note": "FIXED install path: the virtualenv records absolute paths (pyvenv.cfg, script shebangs), so its tree digest is only reproducible at the same path (found in stage 4: the same lock inputs built at another path gave a different venv digest). One image per machine; build refuses while an image of another lock is installed.",
+  "image_root": "/root/.cache/agentsmith-tools/image-q018",
+  "image_root_note": "FIXED install path: the virtualenv records absolute paths (pyvenv.cfg, script shebangs), so its tree digest is only reproducible at the same path (found in stage 4: the same lock inputs built at another path gave a different venv digest). One image per machine; build refuses while an image of another lock is installed. Q-018 wide: this lock installs side by side at image-q018 (its own virtualenv digest), so the image at /root/.cache/agentsmith-tools/image (lock f567d6ef) is never touched; select it with AGENTSMITH_TOOLS_ROOT and this lock (eval/brief/Q-018/RESULT.md).",
   "build_tools": {
     "uv": "0.11.32"
   },
@@ -298,6 +298,210 @@
       }
     },
     {
+      "name": "solc",
+      "version": "0.5.7",
+      "kind": "file",
+      "url": "https://github.com/ethereum/solidity/releases/download/v0.5.7/solc-static-linux",
+      "sha256": "810c52cff29511f95c44f9a1ae2b11c04598d413d6ffa37bdb19415926fb5b37",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609), build solc-linux-amd64-v0.5.7+commit.6da8b019; the GitHub release asset solc-static-linux of v0.5.7 hashes to the same value (checked 2026-12-05). Q-018 wide (TSK approval 2026-12-05): the only release the pragmas of recovered DeFiHackLabs contracts allow that the f567d6ef lock lacks",
+      "install": {
+        "to": "solc/0.5.7/solc",
+        "sha256": "810c52cff29511f95c44f9a1ae2b11c04598d413d6ffa37bdb19415926fb5b37"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.5.12",
+      "kind": "file",
+      "url": "https://github.com/ethereum/solidity/releases/download/v0.5.12/solc-static-linux",
+      "sha256": "70b6f0a355385c5aea26c761b2e58b3216aa564f41e4e156813be3c47a66ae9c",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609), build solc-linux-amd64-v0.5.12+commit.7709ece9; the GitHub release asset solc-static-linux of v0.5.12 hashes to the same value (checked 2026-12-05). Q-018 wide (TSK approval 2026-12-05): the only release the pragmas of recovered DeFiHackLabs contracts allow that the f567d6ef lock lacks",
+      "install": {
+        "to": "solc/0.5.12/solc",
+        "sha256": "70b6f0a355385c5aea26c761b2e58b3216aa564f41e4e156813be3c47a66ae9c"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.6.2",
+      "kind": "file",
+      "url": "https://github.com/ethereum/solidity/releases/download/v0.6.2/solc-static-linux",
+      "sha256": "109ca8c6b92f4548e78c72a64c47c614617d7b2b5e4b6f8b9e7d654fc5186365",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609), build solc-linux-amd64-v0.6.2+commit.bacdbe57; the GitHub release asset solc-static-linux of v0.6.2 hashes to the same value (checked 2026-12-05). Q-018 wide (TSK approval 2026-12-05): the only release the pragmas of recovered DeFiHackLabs contracts allow that the f567d6ef lock lacks",
+      "install": {
+        "to": "solc/0.6.2/solc",
+        "sha256": "109ca8c6b92f4548e78c72a64c47c614617d7b2b5e4b6f8b9e7d654fc5186365"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.6.4",
+      "kind": "file",
+      "url": "https://github.com/ethereum/solidity/releases/download/v0.6.4/solc-static-linux",
+      "sha256": "96ddd81ea7d94d6e7f1135f7b11ab1d0635ad5585ed94147f1fe39b1ab7266fb",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609), build solc-linux-amd64-v0.6.4+commit.1dca32f3; the GitHub release asset solc-static-linux of v0.6.4 hashes to the same value (checked 2026-12-05). Q-018 wide (TSK approval 2026-12-05): the only release the pragmas of recovered DeFiHackLabs contracts allow that the f567d6ef lock lacks",
+      "install": {
+        "to": "solc/0.6.4/solc",
+        "sha256": "96ddd81ea7d94d6e7f1135f7b11ab1d0635ad5585ed94147f1fe39b1ab7266fb"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.6.6",
+      "kind": "file",
+      "url": "https://github.com/ethereum/solidity/releases/download/v0.6.6/solc-static-linux",
+      "sha256": "5d8cd4e0cc02e9946497db68c06d56326a78ff95a21c9265cfedb819a10a539d",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609), build solc-linux-amd64-v0.6.6+commit.6c089d02; the GitHub release asset solc-static-linux of v0.6.6 hashes to the same value (checked 2026-12-05). Q-018 wide (TSK approval 2026-12-05): the only release the pragmas of recovered DeFiHackLabs contracts allow that the f567d6ef lock lacks",
+      "install": {
+        "to": "solc/0.6.6/solc",
+        "sha256": "5d8cd4e0cc02e9946497db68c06d56326a78ff95a21c9265cfedb819a10a539d"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.6.7",
+      "kind": "file",
+      "url": "https://github.com/ethereum/solidity/releases/download/v0.6.7/solc-static-linux",
+      "sha256": "20263aa17c2e7ca8c10ecd3d4242df61db9d549bc1ddb72b9a387c0c1136c1cf",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609), build solc-linux-amd64-v0.6.7+commit.b8d736ae; the GitHub release asset solc-static-linux of v0.6.7 hashes to the same value (checked 2026-12-05). Q-018 wide (TSK approval 2026-12-05): the only release the pragmas of recovered DeFiHackLabs contracts allow that the f567d6ef lock lacks",
+      "install": {
+        "to": "solc/0.6.7/solc",
+        "sha256": "20263aa17c2e7ca8c10ecd3d4242df61db9d549bc1ddb72b9a387c0c1136c1cf"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.6.8",
+      "kind": "file",
+      "url": "https://github.com/ethereum/solidity/releases/download/v0.6.8/solc-static-linux",
+      "sha256": "9f76167c78635cd048ca30e75d9dade57ea6f0d03b83384d640d5da38e8c580d",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609), build solc-linux-amd64-v0.6.8+commit.0bbfe453; the GitHub release asset solc-static-linux of v0.6.8 hashes to the same value (checked 2026-12-05). Q-018 wide (TSK approval 2026-12-05): the only release the pragmas of recovered DeFiHackLabs contracts allow that the f567d6ef lock lacks",
+      "install": {
+        "to": "solc/0.6.8/solc",
+        "sha256": "9f76167c78635cd048ca30e75d9dade57ea6f0d03b83384d640d5da38e8c580d"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.6.10",
+      "kind": "file",
+      "url": "https://github.com/ethereum/solidity/releases/download/v0.6.10/solc-static-linux",
+      "sha256": "68c414ba78325570a34817a829b1f3c62a18985708a2509729b50f79829a374b",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609), build solc-linux-amd64-v0.6.10+commit.00c0fcaf; the GitHub release asset solc-static-linux of v0.6.10 hashes to the same value (checked 2026-12-05). Q-018 wide (TSK approval 2026-12-05): the only release the pragmas of recovered DeFiHackLabs contracts allow that the f567d6ef lock lacks",
+      "install": {
+        "to": "solc/0.6.10/solc",
+        "sha256": "68c414ba78325570a34817a829b1f3c62a18985708a2509729b50f79829a374b"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.8.0",
+      "kind": "file",
+      "url": "https://github.com/ethereum/solidity/releases/download/v0.8.0/solc-static-linux",
+      "sha256": "64016310a57caf1af76a3610f1f94c8848c04c9673e7fa268492e608918a4bdc",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609), build solc-linux-amd64-v0.8.0+commit.c7dfd78e; the GitHub release asset solc-static-linux of v0.8.0 hashes to the same value (checked 2026-12-05). Q-018 wide (TSK approval 2026-12-05): the only release the pragmas of recovered DeFiHackLabs contracts allow that the f567d6ef lock lacks",
+      "install": {
+        "to": "solc/0.8.0/solc",
+        "sha256": "64016310a57caf1af76a3610f1f94c8848c04c9673e7fa268492e608918a4bdc"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.8.6",
+      "kind": "file",
+      "url": "https://github.com/ethereum/solidity/releases/download/v0.8.6/solc-static-linux",
+      "sha256": "abd5c4f3f262bc3ed7951b968c63f98e83f66d9a5c3568ab306eac49250aec3e",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609), build solc-linux-amd64-v0.8.6+commit.11564f7e; the GitHub release asset solc-static-linux of v0.8.6 hashes to the same value (checked 2026-12-05). Q-018 wide (TSK approval 2026-12-05): the only release the pragmas of recovered DeFiHackLabs contracts allow that the f567d6ef lock lacks",
+      "install": {
+        "to": "solc/0.8.6/solc",
+        "sha256": "abd5c4f3f262bc3ed7951b968c63f98e83f66d9a5c3568ab306eac49250aec3e"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.8.7",
+      "kind": "file",
+      "url": "https://github.com/ethereum/solidity/releases/download/v0.8.7/solc-static-linux",
+      "sha256": "003d75383e45212f9812d0b6add90329fd3b239e6c378d2882f61f9345896d99",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609), build solc-linux-amd64-v0.8.7+commit.e28d00a7; the GitHub release asset solc-static-linux of v0.8.7 hashes to the same value (checked 2026-12-05). Q-018 wide (TSK approval 2026-12-05): the only release the pragmas of recovered DeFiHackLabs contracts allow that the f567d6ef lock lacks",
+      "install": {
+        "to": "solc/0.8.7/solc",
+        "sha256": "003d75383e45212f9812d0b6add90329fd3b239e6c378d2882f61f9345896d99"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.8.12",
+      "kind": "file",
+      "url": "https://github.com/ethereum/solidity/releases/download/v0.8.12/solc-static-linux",
+      "sha256": "556c3ec44faf8ff6b67933fa8a8a403abe82c978d6e581dbfec4bd07360bfbf3",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609), build solc-linux-amd64-v0.8.12+commit.f00d7308; the GitHub release asset solc-static-linux of v0.8.12 hashes to the same value (checked 2026-12-05). Q-018 wide (TSK approval 2026-12-05): the only release the pragmas of recovered DeFiHackLabs contracts allow that the f567d6ef lock lacks",
+      "install": {
+        "to": "solc/0.8.12/solc",
+        "sha256": "556c3ec44faf8ff6b67933fa8a8a403abe82c978d6e581dbfec4bd07360bfbf3"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.8.14",
+      "kind": "file",
+      "url": "https://github.com/ethereum/solidity/releases/download/v0.8.14/solc-static-linux",
+      "sha256": "d5b027c86c0f8fecc024d5d4f95d8ea48d8a942d79970310e342370532b502f0",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609), build solc-linux-amd64-v0.8.14+commit.80d49f37; the GitHub release asset solc-static-linux of v0.8.14 hashes to the same value (checked 2026-12-05). Q-018 wide (TSK approval 2026-12-05): the only release the pragmas of recovered DeFiHackLabs contracts allow that the f567d6ef lock lacks",
+      "install": {
+        "to": "solc/0.8.14/solc",
+        "sha256": "d5b027c86c0f8fecc024d5d4f95d8ea48d8a942d79970310e342370532b502f0"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.8.16",
+      "kind": "file",
+      "url": "https://github.com/ethereum/solidity/releases/download/v0.8.16/solc-static-linux",
+      "sha256": "1632786c6c1f856a4a899232ec975a12f305118f43cce90e724ed0b2eebfeee1",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609), build solc-linux-amd64-v0.8.16+commit.07a7930e; the GitHub release asset solc-static-linux of v0.8.16 hashes to the same value (checked 2026-12-05). Q-018 wide (TSK approval 2026-12-05): the only release the pragmas of recovered DeFiHackLabs contracts allow that the f567d6ef lock lacks",
+      "install": {
+        "to": "solc/0.8.16/solc",
+        "sha256": "1632786c6c1f856a4a899232ec975a12f305118f43cce90e724ed0b2eebfeee1"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.8.21",
+      "kind": "file",
+      "url": "https://github.com/ethereum/solidity/releases/download/v0.8.21/solc-static-linux",
+      "sha256": "f2857a898be15c69e8de5598dcd3f3e169e94964a0ce9a0bbb1b111f145a81df",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609), build solc-linux-amd64-v0.8.21+commit.d9974bed; the GitHub release asset solc-static-linux of v0.8.21 hashes to the same value (checked 2026-12-05). Q-018 wide (TSK approval 2026-12-05): the only release the pragmas of recovered DeFiHackLabs contracts allow that the f567d6ef lock lacks",
+      "install": {
+        "to": "solc/0.8.21/solc",
+        "sha256": "f2857a898be15c69e8de5598dcd3f3e169e94964a0ce9a0bbb1b111f145a81df"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.8.24",
+      "kind": "file",
+      "url": "https://github.com/ethereum/solidity/releases/download/v0.8.24/solc-static-linux",
+      "sha256": "fb03a29a517452b9f12bcf459ef37d0a543765bb3bbc911e70a87d6a37c30d5f",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609), build solc-linux-amd64-v0.8.24+commit.e11b9ed9; the GitHub release asset solc-static-linux of v0.8.24 hashes to the same value (checked 2026-12-05). Q-018 wide (TSK approval 2026-12-05): the only release the pragmas of recovered DeFiHackLabs contracts allow that the f567d6ef lock lacks",
+      "install": {
+        "to": "solc/0.8.24/solc",
+        "sha256": "fb03a29a517452b9f12bcf459ef37d0a543765bb3bbc911e70a87d6a37c30d5f"
+      }
+    },
+    {
+      "name": "solc",
+      "version": "0.8.29",
+      "kind": "file",
+      "url": "https://github.com/ethereum/solidity/releases/download/v0.8.29/solc-static-linux",
+      "sha256": "18d418a40dc04d17656b1b5c8a7b35cfbab8942b51f38d005d5b59e8aa6637e0",
+      "checksum_source": "published: ethereum/solc-bin linux-amd64/list.json (file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609), build solc-linux-amd64-v0.8.29+commit.ab55807c; the GitHub release asset solc-static-linux of v0.8.29 hashes to the same value (checked 2026-12-05). Q-018 wide (TSK approval 2026-12-05): the only release the pragmas of recovered DeFiHackLabs contracts allow that the f567d6ef lock lacks",
+      "install": {
+        "to": "solc/0.8.29/solc",
+        "sha256": "18d418a40dc04d17656b1b5c8a7b35cfbab8942b51f38d005d5b59e8aa6637e0"
+      }
+    },
+    {
       "name": "python",
       "version": "3.12.13",
       "kind": "tar.gz",
@@ -337,7 +541,7 @@
     "root": "slither-analyzer==0.11.3",
     "install": {
       "to": "venv",
-      "tree_sha256": "f2827217d185d3cf7fc36b52988e39a5f80b5eade848224bdfc944ce6482f437"
+      "tree_sha256": "234d15dbf8192727b3c5ed754e97b1b27b9f461e2194ca89fa7190cb2caeff75"
     }
   },
   "solc_selection": "per file, by the file's version pragma: the HIGHEST pinned solc that satisfies it; no pragma, or no pinned solc satisfies it -> the file is not compiled and is recorded as an abstention (never a guess)"
