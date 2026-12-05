@@ -1,10 +1,10 @@
-import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { CANDIDATE, CLASS, precision, preregPinned, relabel, smartbugsOtherText, spread, verdict, type Entry } from "./b9-step2.js";
+import { CANDIDATE, CLASS, PINNED_FILES, PINNED_INPUTS, missesMoved, pinProblems, precision, prevalence, readStore, relabel, smartbugsOtherText, spread, verdict, type Entry, type InputName } from "./b9-step2.js";
 import { INCUMBENT, measure, type Cell } from "./n30.js";
 
 const f = (check: string, cls: string | null, fn: string | null = "f", lines = [10]) => ({ check, class: cls, function: fn, lines });
@@ -69,26 +69,93 @@ describe("B9 step 2 map b9-uninit-storage/1 (pure, on hand-made cells)", () => {
     expect(precision(cells, lab)).toEqual({ marked: 3, of_class: 1, share: 1 / 3, by_class: { [CLASS]: 1, other: 1, reentrancy: 1 } });
     expect(spread(cells, lab)).toEqual({ [CLASS]: { vulnerable: 1, fixed: 1 }, other: { vulnerable: 1, fixed: 1 }, reentrancy: { vulnerable: 1 } });
   });
-  it("verdict: VOID with no relabel, FAIL below the 50% bound, PASS (development) otherwise, noisy above +10 points", () => {
+  it("prevalence null: the base rate of the class among Slither-ran vulnerable files", () => {
+    // o1, o2, o3, r1, d1 ran Slither on the vulnerable version (the structural o1 cell and failed o2 fix do not count); o1, o2, d1 are relabelled
+    expect(prevalence(cells, lab)).toEqual({ ran: 5, of_class: 3, share: 0.6 });
+  });
+  it("verdict: VOID with no relabel, FAIL below the 50% bound or not above the prevalence null, PASS (development) otherwise; noisy flags, never fails", () => {
     const set = (detected: number, rate: number | null) => ({ recall: { n: 3, detected, at_location: 0, labelled: 0, entries: [] }, fixed: { analysed: 10, flagged: 0, rate, entries: [] } });
     const inc = { library: set(0, 0), mutation: set(0, 0.1) };
-    expect(verdict(0, inc, inc, { marked: 0, of_class: 0, share: null, by_class: {} }).verdict).toBe("VOID");
-    expect(verdict(3, inc, { library: set(1, 0), mutation: set(0, 0.1) }, { marked: 3, of_class: 1, share: 1 / 3, by_class: {} })).toMatchObject({ verdict: "FAIL", noisy: false });
-    expect(verdict(3, inc, { library: set(0, 0), mutation: set(0, 0.1) }, { marked: 2, of_class: 2, share: 1, by_class: {} }).verdict).toBe("FAIL");
-    expect(verdict(3, inc, { library: set(2, 0), mutation: set(0, 0.25) }, { marked: 2, of_class: 2, share: 1, by_class: {} })).toMatchObject({ verdict: "PASS (development)", noisy: true });
-    expect(verdict(3, inc, { library: set(2, 0), mutation: set(0, 0.2) }, { marked: 4, of_class: 2, share: 0.5, by_class: {} })).toMatchObject({ verdict: "PASS (development)", noisy: false });
+    const prev = { ran: 100, of_class: 3, share: 0.03 };
+    expect(verdict(0, inc, inc, { marked: 0, of_class: 0, share: null, by_class: {} }, prev).verdict).toBe("VOID");
+    expect(verdict(3, inc, { library: set(1, 0), mutation: set(0, 0.1) }, { marked: 3, of_class: 1, share: 1 / 3, by_class: {} }, prev)).toMatchObject({ verdict: "FAIL", noisy: false });
+    expect(verdict(3, inc, { library: set(0, 0), mutation: set(0, 0.1) }, { marked: 2, of_class: 2, share: 1, by_class: {} }, prev).verdict).toBe("FAIL");
+    expect(verdict(3, inc, { library: set(2, 0), mutation: set(0, 0.25) }, { marked: 2, of_class: 2, share: 1, by_class: {} }, prev)).toMatchObject({ verdict: "PASS (development)", noisy: true, adoptable_without_call: false });
+    expect(verdict(3, inc, { library: set(2, 0), mutation: set(0, 0.2) }, { marked: 4, of_class: 2, share: 0.5, by_class: {} }, prev)).toMatchObject({ verdict: "PASS (development)", noisy: false, adoptable_without_call: true });
+    // 50% precision does not beat a 60% base rate: the prevalence null fails it
+    const r = verdict(3, inc, { library: set(2, 0), mutation: set(0, 0.1) }, { marked: 4, of_class: 2, share: 0.5, by_class: {} }, { ran: 5, of_class: 3, share: 0.6 });
+    expect(r.verdict).toBe("FAIL"); expect(r.reasons.join()).toMatch(/prevalence null 3\/5/);
+  });
+  it("metric 5: counts the real-pair misses whose Slither outcome changes between the maps", () => {
+    const misses = [{ id: "p1", class: CLASS, function: "f, g" }, { id: "p2", class: CLASS, function: "h" }, { id: "p3", class: "reentrancy", function: "f" }, { id: "p4", class: CLASS, function: "f" }];
+    const real = [cell("p1", "vulnerable", [US("g")]), cell("p2", "vulnerable", [US("x")]), cell("p3", "vulnerable", [US("f")]), cell("p4", "vulnerable", [US()], "failed"), cell("p2", "fixed", [US("h")])];
+    const r = missesMoved(real, misses);
+    expect(r).toMatchObject({ n: 4, slither_ran: 3, changed: 2 });
+    expect(r.entries).toEqual([
+      { id: "p1", class: CLASS, incumbent: "none", candidate: "function" }, { id: "p2", class: CLASS, incumbent: "none", candidate: "file" },
+      { id: "p3", class: "reentrancy", incumbent: "none", candidate: "none" }, { id: "p4", class: CLASS, incumbent: "not-ran", candidate: "not-ran" }]);
+  });
+});
+
+describe("B9 step 2 store reads", () => {
+  const store = mkdtempSync(join(tmpdir(), "b9s2-store-")); mkdirSync(join(store, "entries/o1"), { recursive: true });
+  writeFileSync(join(store, "entries/o1/vulnerable.sol"), code.o1!);
+  const h = createHash("sha256").update(code.o1!).digest("hex");
+  const at = (sha256: string | null): Entry => ({ ...sb("o1", "other"), parts: { vulnerable_code: { where: "entries/o1/vulnerable.sol", sha256 } } });
+  it("refuses a read whose entry has no sha256, refuses a mismatch, returns the text when it matches", () => {
+    expect(() => readStore(store, at(null))).toThrow(/no sha256/);
+    expect(() => readStore(store, at("0".repeat(64)))).toThrow(/mismatch/);
+    expect(readStore(store, at(h))).toBe(code.o1);
+    expect(readStore(store, { id: "x", class: "other" })).toBeNull();
   });
 });
 
 describe("B9 step 2 preregistration gate", () => {
-  it("refuses unless step2-prereg.json pins the current sha256 of step2-prereg.md", () => {
-    const root = mkdtempSync(join(tmpdir(), "b9s2-")); const dir = join(root, "eval/brief/B9"); mkdirSync(dir, { recursive: true });
-    expect(preregPinned(root)).toBe(false);
-    writeFileSync(join(dir, "step2-prereg.md"), "draft");
-    writeFileSync(join(dir, "step2-prereg.json"), JSON.stringify({ files: { "eval/brief/B9/step2-prereg.md": "0".repeat(64) } }));
-    expect(preregPinned(root)).toBe(false);
-    writeFileSync(join(dir, "step2-prereg.json"), JSON.stringify({ files: { "eval/brief/B9/step2-prereg.md": createHash("sha256").update("draft").digest("hex") } }));
-    expect(preregPinned(root)).toBe(true);
+  const hash = (s: string) => createHash("sha256").update(s).digest("hex");
+  /** a fake repository with every pinned file and input, and a step2-prereg.json that pins them all */
+  const fixture = () => {
+    const root = mkdtempSync(join(tmpdir(), "b9s2-"));
+    const put = (rel: string, text: string) => { mkdirSync(dirname(join(root, rel)), { recursive: true }); writeFileSync(join(root, rel), text); return hash(text); };
+    const files = Object.fromEntries(PINNED_FILES.map((f) => [f, put(f, `content of ${f}`)]));
+    const paths = Object.fromEntries(PINNED_INPUTS.map((k) => [k, join(root, "in", `${k}.json`)])) as Record<InputName, string>;
+    const inputs = Object.fromEntries(PINNED_INPUTS.map((k) => [k, put(`in/${k}.json`, `{"${k}":1}`)]));
+    const pin = (j: unknown) => writeFileSync(join(root, "eval/brief/B9/step2-prereg.json"), JSON.stringify(j));
+    return { root, paths, files, inputs, pin, put };
+  };
+  it("refuses with no step2-prereg.json; passes when every file and input pin matches", () => {
+    const x = fixture();
+    expect(pinProblems(x.root, x.paths)).toEqual([expect.stringMatching(/does not exist/)]);
+    x.pin({ files: x.files, inputs: x.inputs });
+    expect(pinProblems(x.root, x.paths)).toEqual([]);
   });
-  it("the real draft is not pinned yet", () => { expect(preregPinned(fileURLToPath(new URL("../..", import.meta.url)))).toBe(false); });
+  it("pinning only the prose is not enough: the script, n30.ts, classes.ts and every input must be pinned", () => {
+    const x = fixture();
+    x.pin({ files: { "eval/brief/B9/step2-prereg.md": x.files["eval/brief/B9/step2-prereg.md"] } });
+    const p = pinProblems(x.root, x.paths);
+    expect(p).toHaveLength(PINNED_FILES.length - 1 + PINNED_INPUTS.length);
+    expect(p.join("\n")).toMatch(/scripts\/calibration\/b9-step2\.ts\]: pin is not a 64-hex/);
+    expect(p.join("\n")).toMatch(/scripts\/calibration\/n30\.ts\]: pin is not a 64-hex/);
+    expect(p.join("\n")).toMatch(/inputs\.library_cells: pin is not a 64-hex/);
+  });
+  it("refuses a drifted script pin (b9-step2.ts or n30.ts edited after pinning)", () => {
+    const x = fixture(); x.pin({ files: x.files, inputs: x.inputs });
+    x.put("scripts/calibration/b9-step2.ts", "edited after the pin");
+    expect(pinProblems(x.root, x.paths)).toEqual(["files[scripts/calibration/b9-step2.ts]: sha256 of " + join(x.root, "scripts/calibration/b9-step2.ts") + " does not match its pin"]);
+    x.put("scripts/calibration/b9-step2.ts", "content of scripts/calibration/b9-step2.ts"); x.put("scripts/calibration/n30.ts", "drift");
+    expect(pinProblems(x.root, x.paths)).toEqual([expect.stringMatching(/n30\.ts.*does not match its pin/)]);
+  });
+  it("refuses a drifted or missing input, and a malformed pin", () => {
+    const x = fixture(); x.pin({ files: x.files, inputs: x.inputs });
+    writeFileSync(x.paths.mutation_cells, "[]");
+    expect(pinProblems(x.root, x.paths)).toEqual([expect.stringMatching(/inputs\.mutation_cells: sha256 .* does not match/)]);
+    expect(pinProblems(x.root, { ...x.paths, mutation_cells: join(x.root, "nope.json") })).toEqual([expect.stringMatching(/inputs\.mutation_cells: .* does not exist/)]);
+    x.pin({ files: { ...x.files, "scripts/calibration/n30.ts": x.files["scripts/calibration/n30.ts"]!.toUpperCase() }, inputs: { ...x.inputs } });
+    expect(pinProblems(x.root, { ...x.paths, mutation_cells: join(x.root, "in/mutation_cells.json") })).toEqual(expect.arrayContaining([expect.stringMatching(/n30\.ts\]: pin is not a 64-hex/)]));
+  });
+  it("the real draft is not pinned yet", () => {
+    const root = fileURLToPath(new URL("../..", import.meta.url));
+    const paths = Object.fromEntries(PINNED_INPUTS.map((k) => [k, join(root, "nope", k)])) as Record<InputName, string>;
+    expect(pinProblems(root, paths)).toEqual([expect.stringMatching(/does not exist/)]);
+    expect(readFileSync(join(root, "eval/brief/B9/step2-prereg.md"), "utf8")).toMatch(/sealed-ungradeable/);
+  });
 });

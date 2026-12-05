@@ -52,6 +52,11 @@ The rule is decided from the source text of the analysed version and the finding
 hold Slither's IR. So an implementation needs the source file (the library store), plus a Solidity parse of F. If F or L cannot
 be resolved in the source, the finding fails the rule and is counted as `unresolved` in the report.
 
+The grading preregistration must pin the Solidity-parse implementation before it runs on any data: the parser and its exact
+version (by package name, version and lockfile sha256), the code that applies `TM-GATE/1` to the parse, and its tests on
+hand-written synthetic cases (each gate kind, each effect kind, the non-gates above, an unresolved F or L). These are pinned by
+sha256 and run green first. No library, matrix or sealed file is parsed before that.
+
 ## Adoption criterion (all must hold on the grading set)
 1. **Class precision ≥ 50%** (`eval/loop/README.md`). This is the share of vulnerable files with library class
    `time-manipulation` among all vulnerable files of the grading set where at least one `timestamp` finding passes `TM-GATE/1`
@@ -60,7 +65,10 @@ be resolved in the source, the finding fails the rule and is counted as `unresol
    one detection is needed). It must also be at least half of the recall that the unfiltered `n30-class-map/1` reaches on the same
    set. This stops the filter from buying precision by deleting the signal.
 3. **Enough data.** The set needs at least 3 vulnerable files labelled `time-manipulation` and at least 4 files marked by the
-   rule. Below that, the verdict is INSUFFICIENT and the rule is not adopted.
+   rule. Below that, the verdict is INSUFFICIENT and the rule is not adopted. This is a point-estimate rule: with 4 marked
+   files, even 4/4 has a two-sided 95% Clopper-Pearson lower bound of 0.398, so a pass does not show the 50% bound with
+   confidence. That needs at least 6/6 (lower bound 0.541), 8/9 or 9/10. The grading report states the Clopper-Pearson interval
+   beside the point estimate.
 4. **False alarms.** Fixed versions are scored per set, as in N-30 metric 2. If the rate rises by more than 10 percentage points
    over the incumbent on any fixed set, the result is marked "noisy". A noisy result is not adopted without Grok's explicit call.
 
