@@ -36,7 +36,7 @@ Not analysed after, by reason category:
 |---|---|---|
 | **No solc build for the pragma** (`no_pinned_solc`) | 1: parity_wallet_bug_1 pins 0.4.9, and solc-bin has no linux-amd64 0.4.9 | 29: exact pragmas not in the proposal (0.8.14, 0.8.16, 0.8.24, 0.8.35 ×2 each, …). Pinnable on request |
 | **Slither internal error** (`slither_crashed`) | 3: reentrancy_bonus and reentrancy_cross_function (AssertionError `isinstance(right, TupleVariable)`); 0x89c1b380… (NotConstant in constants_folding). Each compiles with solc 0.4.26 | 0 |
-| **Compiler error** (`compiler_error`) | 0 | 53: stack too deep 24 (the project's own settings such as via-ir and the optimizer are not known for a flattened file); flattening artefacts 18 (duplicate SPDX lines 8, identifier declared twice 8, text before the pragma 2); other 11 |
+| **Compiler error** (`compiler_error`) | 0 | 53: stack too deep 25 (the project's own settings such as via-ir and the optimizer are not known for a flattened file); flattening artefacts 18 (duplicate SPDX lines 8, identifier declared twice 8, text before the pragma 2); other 10 |
 | **No pragma** | 0 | 3 |
 | **Other** | 0 | 1: Slither output over the size limit |
 
