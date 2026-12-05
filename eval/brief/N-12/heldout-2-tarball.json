@@ -1,0 +1,21 @@
+{
+ "schema": "agentsmith-heldout-transfer/1",
+ "rule": "agentsmith-n12-heldout/2",
+ "custodian": "Grok (lead)",
+ "manifest_sha256": "15351efef3eab92dc013ae42dffb18c73c80d872a8a476529ccf812c86d3d633",
+ "tarball": "heldout-2.tar.gz",
+ "tarball_command": "tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -cf - heldout | gzip -n > heldout-2.tar.gz",
+ "tarball_sha256": "3fa29e415ef3d2c55468790ed1a56bd542103c1ca45b96d85da8770f35e3a42f",
+ "tarball_entries": 40,
+ "encrypted": "heldout-agentsmith-n12-heldout-2.tar.gz.cms",
+ "encrypted_sha256": "eaa322697b2b4ac221d9b113a4a689826a8d749b2db4e2b402302f5a9e6f9bc0",
+ "search_tarball": "search-2.tar.gz (candidates.json, search-log.jsonl, search-started-at.txt, first-candidate-at.txt)",
+ "search_tarball_sha256": "a70f25649fc8bffc08682fd6fbd2ab60979653e3390a80d955ff11cd85409662",
+ "search_tarball_entries": 4,
+ "search_encrypted": "search-agentsmith-n12-heldout-2.tar.gz.cms",
+ "search_encrypted_sha256": "a73326e277a027fafa7c7f0ee90c5ac54097c5ca5f6cd2e01237e664363c05f9",
+ "encryption_command": "openssl cms -encrypt -binary -aes256 -outform DER -in <tarball> -out <encrypted> grok-heldout.crt",
+ "recipient_certificate_sha256": "81c50dd4ff601977a76c445995ddba6f31608fd07fe7c84ca0595e29979c385f",
+ "transfer_branch": "claude/heldout-transfer-2 (commit ec1143c; the two .cms files only; deleted after Grok confirms)",
+ "note": "CMS encryption is randomised; tarball_sha256 is the stable identity. Plaintext copies are deleted once Grok confirms receipt. Claude did not open the pairs or the search transcript."
+}
