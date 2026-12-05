@@ -8,14 +8,15 @@
  *   npx tsx scripts/rp/rp1-try.ts <case dir>      case dir = { label.json, target/<path of the vulnerable file>, files/ }
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { join, relative, resolve, sep } from "node:path";
+import { caseFolderRefusal } from "./rp1-guard.js";
 import { nameOf, staticChecks, type SourceFile } from "./sentinel-rp1.js";
 
 const walk = (d: string, base = d): string[] => readdirSync(d).flatMap((e) => { const p = join(d, e); return statSync(p).isDirectory() ? walk(p, base) : [relative(base, p)]; });
 
 async function main(): Promise<void> {
   const dir = resolve(process.argv[2] ?? ""); if (!process.argv[2] || !existsSync(join(dir, "label.json"))) { console.error("usage: rp1-try.ts <case dir with label.json, target/, files/>"); process.exit(2); }
-  if (walk(dir).some((p) => /(^|\/)fixed[^/]*$/i.test(p))) { console.error("refused: a fixed file is in the case folder"); process.exit(2); }
+  const refusal = caseFolderRefusal(walk(dir).map((p) => p.split(sep).join("/"))); if (refusal) { console.error(`refused: ${refusal}`); process.exit(2); }
   const label = JSON.parse(readFileSync(join(dir, "label.json"), "utf8")) as { path: string; contract: string };
   const vulnerable = readFileSync(join(dir, "target", label.path));
   const filesDir = join(dir, "files"); const attempt = existsSync(filesDir) ? walk(filesDir).sort() : [];
