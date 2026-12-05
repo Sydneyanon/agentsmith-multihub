@@ -5,7 +5,10 @@ import { exactTime, plural, relativeTime } from "./format.js";
 import { livePanel } from "./live.js";
 import { describeError } from "./api.js";
 import type { Ctx } from "./ctx.js";
-import type { EngineEvaluation } from "./types.js";
+import type { EngineEvaluation, Mission } from "./types.js";
+import type { LoopData } from "./view-loop.js";
+import type { Board } from "./view-bounty-board.js";
+import { detailsFold, overviewTop } from "./overview.js";
 import { type Word, word } from "./vocab.js";
 import { headline, INTEGRATION, MACHINE_STATE, valueText } from "./view-engines.js";
 import { isAutopilot, ruleText, type Autopilot } from "./view-autopilot.js";
@@ -17,8 +20,9 @@ import { libraryLoadError, libraryMakeup, libraryPanel, loadLibrary, understandi
  *
  *   Lead -> Challenge -> Reproduction -> Adjudication -> Experience -> (back to Lead)
  *
- * Layout: the living brain (brain-hero.ts) on top, then four short sections in plain English (what it's doing now, what it has
- * found, how it's getting better, what it needs from you), each with the full records behind "Show the records".
+ * Layout (shared with the Loop tab, overview.ts): a one-line status, "What needs you?" when something does, the living brain
+ * (brain-hero.ts), three question cards, and everything else folded under "Details": what it's doing now, the library, the
+ * found records, how it's getting better and the decisions, each with the full records behind "Show the records".
  *
  * Rules of this page: every number is a count of stored rows; a stage with no rows stays dark; a bright spark stands for a
  * record written in the last 24 hours and for nothing else, so a quiet day has no sparks. Operating is not the same as being
@@ -516,19 +520,23 @@ export function stageRow(st: BrainStage, selected: boolean): HTMLElement {
     h("small", { class: "bn-row-q" }, st.quality.measured ? `Quality measured on ${st.quality.sample}.` : "Quality not measured yet.", st.last_at ? ` Last record ${relativeTime(st.last_at)}.` : " No record yet."));
 }
 
-export function brainBody(b: Brain, selected: StageKey | null, extra: { engines: EngineEvaluation | null; autopilot: Autopilot | null; forge?: Forge | null; library?: Library | null; libraryLoad?: LibraryLoad } = { engines: null, autopilot: null }, hero?: BrainHero): HTMLElement {
+export interface BrainExtra { engines: EngineEvaluation | null; autopilot: Autopilot | null; forge?: Forge | null; library?: Library | null; libraryLoad?: LibraryLoad; mission?: Mission | null; loop?: LoopData | null; board?: Board | null }
+export function brainBody(b: Brain, selected: StageKey | null, extra: BrainExtra = { engines: null, autopilot: null }, hero?: BrainHero): HTMLElement {
   const sel = b.stages.find((x) => x.key === selected) ?? null; const forge = extra.forge ?? null;
   const load: LibraryLoad = extra.libraryLoad ?? (extra.library ? { ok: true, library: extra.library } : { ok: false, title: "Not loaded", detail: "No library record was requested for this page." });
   const library = load.ok ? load.library : null;
-  const pic = hero ?? brainHero(); pic.update(b, forge, selected);
+  const at = Date.parse(b.generated_at);
+  const top = overviewTop({ now: Number.isNaN(at) ? Date.now() : at, mission: extra.mission ?? null, board: extra.board ?? null, autopilot: extra.autopilot, brain: b, evaluation: extra.engines, loop: extra.loop ?? null, library, forge },
+    hero ?? brainHero(), selected);
   return h("div", { class: "bn" },
-    pic.el,
+    top,
     sel ? stageDetail(sel) : null,
+    detailsFold(
     brainSection("now", "What it's doing now", [lineList(nowSentences(b, extra.autopilot))],
       h("div", { class: "bn-rows" }, ...b.stages.map((st) => stageRow(st, st.key === selected))),
       h("h3", { class: "bn-h3" }, "Engines and services · from Sentinel"), enginesSummary(extra.engines)),
     librarySection(load),
-    brainSection("found", "What it has found", [findingsFunnel(b)],
+    brainSection("found", "What it has found", [h("p", { class: "bn-text" }, "The count and the funnel are in the card “What has it found?” above.")],
       h("h3", { class: "bn-h3" }, "Week by week"), historyTable(b), h("h3", { class: "bn-h3" }, "The last 30 days"), progressTable(b), h("h3", { class: "bn-h3" }, "Where leads come from"), sourcesTable(b)),
     brainSection("better", "How it's getting better", [betterLines(b, forge)],
       h("h3", { class: "bn-h3" }, "The Forge"), forgePanel(forge),
@@ -541,7 +549,7 @@ export function brainBody(b: Brain, selected: StageKey | null, extra: { engines:
         h("dt", {}, "candidate improvements under evaluation"), h("dd", {}, forge ? String(forge.candidates.filter((c) => c.stage !== "promoted" && c.stage !== "rejected").length) : "not available"),
         h("dt", {}, "Security Knowledge Library"), h("dd", {}, library ? `phase 1: ${library.summary.entries} entries, ${library.summary.real_pairs} real before-and-after pairs, ${library.summary.synthetic_pairs} practice pairs; no engine reads it` : "could not be loaded (see the Security Knowledge Library section above)")),
       h("p", { class: "small muted" }, b.summary.learned.note)),
-    brainSection("needs", "What it needs from you", [needsLines(b, extra.autopilot, forge)], decisionsList(b, extra.autopilot)));
+    brainSection("needs", "Decisions on record", [h("p", { class: "bn-text" }, "What waits for you is at the top of the page. Below: the decisions already recorded.")], decisionsList(b, extra.autopilot))));
 }
 
 /** The Forge (GET /v1/brain/forge): how the Brain studies its results and builds better ways to investigate. Records only. */
@@ -592,10 +600,12 @@ export function renderBrain(ctx: Ctx, stage?: string, sub?: string): HTMLElement
   const quiet = <T,>(p: Promise<T>): Promise<T | null> => p.then((v) => v, () => null);
   let hero: BrainHero | null = null; // one picture per visit: a refresh updates it in place, so a running replay is not cut off
   const live = livePanel(async () => {
-    const [b, engines, autopilot, forge, library] = await Promise.all([ctx.api.get<unknown>("/v1/brain"), quiet(ctx.api.get<EngineEvaluation>("/v1/engine/evaluation")), quiet(ctx.api.get<unknown>("/v1/autopilot")), quiet(ctx.api.get<unknown>("/v1/brain/forge")), loadLibrary(() => ctx.api.get<unknown>("/v1/brain/library"))]);
+    const [b, engines, autopilot, forge, library, mission, loop, board] = await Promise.all([ctx.api.get<unknown>("/v1/brain"), quiet(ctx.api.get<EngineEvaluation>("/v1/engine/evaluation")), quiet(ctx.api.get<unknown>("/v1/autopilot")), quiet(ctx.api.get<unknown>("/v1/brain/forge")), loadLibrary(() => ctx.api.get<unknown>("/v1/brain/library")),
+      quiet(ctx.api.get<Mission>("/v1/mission")), quiet(ctx.api.get<LoopData>("/v1/loop")), quiet(ctx.api.get<Board>("/v1/bounties/board"))]);
     if (!isBrain(b)) throw new Error("the server returned no brain record");
-    return { b, engines: engines && Array.isArray(engines.components) ? engines : null, autopilot: isAutopilot(autopilot) ? autopilot : null, forge: isForge(forge) ? forge : null, libraryLoad: library };
-  }, (d) => brainBody(d.b, selected, { engines: d.engines, autopilot: d.autopilot, forge: d.forge, libraryLoad: d.libraryLoad }, hero ??= brainHero()), { generatedAt: (d) => d.b.generated_at, intervalMs: 30_000 });
+    return { b, engines: engines && Array.isArray(engines.components) ? engines : null, autopilot: isAutopilot(autopilot) ? autopilot : null, forge: isForge(forge) ? forge : null, libraryLoad: library,
+      mission: mission && mission.scout && Array.isArray(mission.scout.recent_runs) ? mission : null, loop: loop && Array.isArray(loop.improvements) && !!loop.efficiency ? loop : null, board: board && Array.isArray(board.items) ? board : null };
+  }, (d) => brainBody(d.b, selected, { engines: d.engines, autopilot: d.autopilot, forge: d.forge, libraryLoad: d.libraryLoad, mission: d.mission, loop: d.loop, board: d.board }, hero ??= brainHero()), { generatedAt: (d) => d.b.generated_at, intervalMs: 30_000 });
   return h("div", { class: "view" }, h("div", { class: "view-head" }, h("h1", {}, "AgentSmith Brain"),
     blurb("brain"), h("p", { class: "muted small" }, "Every number is a count of stored records: no score, no simulation. For the whole pipeline around the Brain, see ", h("a", { href: "#/loop" }, "Loop"), ".")), live);
 }

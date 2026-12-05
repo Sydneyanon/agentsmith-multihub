@@ -7,8 +7,7 @@ import type { Ctx } from "./ctx.js";
 import type { Mission, MissionSource } from "./types.js";
 import { blurb } from "./plain.js";
 import { answerBanner, rightNow } from "./headline.js";
-import { buildPipeline, loadPipelineInputs, pipelineLegend, pipelineVisual, type PipelineInputs } from "./pipeline.js";
-import { columnsFor } from "./view-loop.js";
+import { buildPipeline, loadPipelineInputs, type PipelineInputs } from "./pipeline.js";
 import { autopilotStrip, loadAutopilot, toggleAutopilot, type Autopilot } from "./view-autopilot.js";
 import { money, VERIF, workingText, type Board, type BoardItem } from "./view-bounty-board.js";
 
@@ -186,12 +185,11 @@ function sheet(b: BoardItem, close: () => void): HTMLElement {
       h("button", { class: "btn", type: "button", onclick: close }, "Close")));
 }
 
-/** The pipeline summary at the top of Mission Control: the honest answer, the whole system in one picture and one "right now" line. */
+/** The pipeline summary at the top of Mission Control: the honest answer and one "right now" line. The picture lives on the Brain and Loop tabs. */
 export function pipelineSummary(inp: PipelineInputs): HTMLElement {
   const model = buildPipeline(inp);
   return h("section", { class: "mc-pipeline", "aria-label": "The whole system, start to finish" }, answerBanner(inp.loop, inp.now),
-    h("div", { class: "pl-wrap" }, pipelineVisual(model, { cols: columnsFor(), compact: true, onSelect: () => { location.hash = "#/loop"; } })), pipelineLegend(),
-    h("p", { class: "now-line" }, h("strong", {}, "Right now: "), rightNow(model, inp.loop), " ", h("a", { href: "#/loop" }, "Open the full pipeline, scoreboard and decisions ▸")));
+    h("p", { class: "now-line" }, h("strong", {}, "Right now: "), rightNow(model, inp.loop), " ", h("a", { href: "#/loop" }, "Open the whole loop ▸")));
 }
 export function missionBody(m: Mission, board: Board, onPick: (b: BoardItem) => void, now = Date.now(), ap: Autopilot | null = null, onToggle: (on: boolean) => void = () => undefined, pipe: PipelineInputs | null = null): HTMLElement {
   const top = board.items.find((i) => i.priority !== null)?.priority ?? 0;

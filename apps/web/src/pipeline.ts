@@ -1,5 +1,4 @@
 import { h, type Child } from "./dom.js";
-import { pipelineCanvas, type CanvasOpts, type PipelineCanvas, type Scene, type SceneNode } from "./pipeline-canvas.js";
 import { relativeTime, plural } from "./format.js";
 import { explain } from "./plain.js";
 import type { Ctx } from "./ctx.js";
@@ -12,13 +11,13 @@ import type { LoopData } from "./view-loop.js";
 import { isLibrary, type Library } from "./view-library.js";
 
 /**
- * The whole system, start to finish, as the records show it. One model (`buildPipeline`, pure and tested), one picture
- * (`pipelineVisual`, drawn like the Brain's neurons) and one set of stage cards (`pipelineCards`).
+ * The whole system, start to finish, as the records show it. One model (`buildPipeline`, pure and tested) and one set of stage
+ * cards (`pipelineCards`). The picture of the loop is the Brain's (brain-hero.ts), shared by the Brain and Loop tabs.
  *
  * Honesty rules:
  *  - Every value comes from an API reply passed in. A reply that could not be loaded makes its stage "Can't tell", never a guess.
  *  - A stage is green ("Has produced output") only when a stored record shows it produced something. Running is shown only when a
- *    record says it is running right now. Pulses travel only along a connection that is live.
+ *    record says it is running right now.
  *  - What the data cannot say ("is this wired into production?") comes from the 5 Dec 2026 audit. Those lines are labelled
  *    "Known limit (audit, not live)" and kept in one place (AUDIT_NOTES) so they are easy to review and retire.
  */
@@ -192,45 +191,6 @@ export async function loadPipelineInputs(ctx: Ctx, preloaded: Partial<Pick<Pipel
     brain: ok(brain, (x) => Array.isArray(x.stages) && x.stages.length === 5 && !!x.summary), evaluation: ok(evaluation, (x) => Array.isArray(x.components)), loop: ok(loop, (x) => Array.isArray(x.stages) && !!x.efficiency),
     library: lib && isLibrary(lib) ? lib : null };
 }
-
-// ------------------------------------------------------------------------------------------------ the picture (drawn like the Brain's neurons)
-/** The palette variable for each tone: the same colours the Brain uses. */
-const TONE_VAR: Record<Tone, string> = { cyan: "--cyan", green: "--green", amber: "--amber", red: "--red", grey: "--grey", violet: "--violet" };
-interface Pt { x: number; y: number }
-
-/** Where node `i` of `n` sits: a snake across `cols` columns, so the last node sits under the first and the loop closes with one short curve. */
-export function layout(n: number, cols: number): { pts: Pt[]; w: number; h: number } {
-  const gx = cols === 4 ? 240 : 200, gy = cols === 4 ? 215 : 235, x0 = cols === 4 ? 140 : 150, y0 = 105; const rows = Math.ceil(n / cols);
-  const pts = Array.from({ length: n }, (_, i) => { const r = Math.floor(i / cols); const c = i % cols; return { x: x0 + (r % 2 ? cols - 1 - c : c) * gx, y: y0 + r * gy }; });
-  return { pts, w: x0 * 2 + (cols - 1) * gx, h: y0 + (rows - 1) * gy + 95 };
-}
-
-/** How brightly a status glows. 0 = dormant (grey, dashed, no flicker). Only a stored record can raise it; nothing here is guessed. */
-export const GLOW: Record<PStatus, number> = { running: 1, working: 0.75, partial: 0.5, waiting: 0.5, failed: 0.45, idle: 0.22, unknown: 0, not_wired: 0, not_built: 0 };
-const DORMANT = new Set<PStatus>(["not_wired", "not_built", "unknown"]);
-
-/** The pipeline as the canvas draws it (see pipeline-canvas.ts). Pure, so the honesty rules are testable without a canvas. */
-export function pipelineScene(model: PipelineModel, cols: number): Scene {
-  const L = layout(model.stages.length, cols);
-  const nodes: SceneNode[] = model.stages.map((st) => { const w = PSTATUS[st.status];
-    return { id: st.id, step: st.step, name: st.name, label: `${w.symbol} ${w.label}`, status: st.status, tone: TONE_VAR[w.tone], glow: GLOW[st.status], fire: st.status === "running" || st.running, dashed: DORMANT.has(st.status),
-      aria: `${st.step}. ${st.name}: ${w.label}. ${st.now}`, title: `${st.name}: ${w.label}. ${st.now}`,
-      engines: st.engines?.map((en) => { const ew = PSTATUS[en.status]; return { id: en.id, abbr: en.name.slice(0, 3).toUpperCase(), glow: GLOW[en.status], fire: en.status === "running", dashed: DORMANT.has(en.status), tone: TONE_VAR[ew.tone], title: `${en.name}: ${ew.label}. ${en.line}` }; }) };
-  });
-  return { nodes, cols, pts: L.pts, w: L.w, h: L.h, links: model.edges.map((e) => ({ from: e.from, to: e.to, live: e.live, flowing: e.flowing, back: e.back, note: e.note })) };
-}
-
-export interface VisualOpts { cols?: number; selected?: string | null; onSelect?: (id: string) => void; compact?: boolean; reducedMotion?: boolean }
-/** The pipeline picture: a canvas of neuron clusters (the Brain's technique) with real buttons over each step, so it works with keyboard and screen reader. */
-export function pipelineVisualFull(model: PipelineModel, opts: VisualOpts = {}): PipelineCanvas {
-  const o: CanvasOpts = { selected: opts.selected ?? null }; if (opts.onSelect) o.onSelect = opts.onSelect; if (opts.reducedMotion !== undefined) o.reducedMotion = opts.reducedMotion;
-  return pipelineCanvas(pipelineScene(model, opts.cols ?? 4), o);
-}
-export const pipelineVisual = (model: PipelineModel, opts: VisualOpts = {}): HTMLElement => pipelineVisualFull(model, opts).el;
-
-export const pipelineLegend = (): HTMLElement => h("ul", { class: "pl-legend", "aria-label": "What the colours and symbols mean" },
-  ...(["running", "working", "partial", "waiting", "not_wired", "unknown"] as PStatus[]).map((k) => h("li", { class: `tone-${PSTATUS[k].tone}`, title: PSTATUS[k].hint }, h("span", { class: "pl-sym", "aria-hidden": "true" }, PSTATUS[k].symbol), ` ${PSTATUS[k].label}`)),
-  h("li", { class: "tone-grey" }, h("span", { class: "pl-sym", "aria-hidden": "true" }, "┄"), " dashed link = not connected / manual"));
 
 const row = (k: string, v: Child): HTMLElement => h("div", { class: "pl-row" }, h("dt", {}, k), h("dd", {}, v));
 /** One concise card per stage: what it is, whether it is running now, its last real output, its findings and whether it is connected. */

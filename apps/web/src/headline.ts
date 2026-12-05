@@ -65,8 +65,8 @@ export function scoreboard(i: PipelineInputs): ScoreCard[] {
       note: "No API serves a before-and-after comparison, so this is not shown. It would need the calibration results (saved in the repository, not served).", tone: "grey", source: "none: not served by the API" },
   ];
 }
-export function scoreboardView(i: PipelineInputs): HTMLElement {
-  return h("section", { class: "score", "aria-label": "Scoreboard" }, ...scoreboard(i).map((c) => h("div", { class: `score-card tone-${c.tone}`, "data-score": c.id, title: c.source },
+export function scoreboardView(i: PipelineInputs, skip: string[] = []): HTMLElement {
+  return h("section", { class: "score", "aria-label": "Scoreboard" }, ...scoreboard(i).filter((c) => !skip.includes(c.id)).map((c) => h("div", { class: `score-card tone-${c.tone}`, "data-score": c.id, title: c.source },
     h("span", { class: "score-l" }, c.label), c.value === null ? h("strong", { class: "score-v is-none" }, "Not measured yet") : h("strong", { class: "score-v" }, c.value), h("span", { class: "small score-p" }, ...explain(c.plain)), h("span", { class: "small muted" }, ...explain(c.note)))));
 }
 

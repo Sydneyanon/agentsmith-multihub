@@ -1,6 +1,5 @@
 /**
- * The neuron look, shared. The Brain page (brain-hero.ts) and the pipeline picture (pipeline-canvas.ts) draw with the same pieces so
- * they feel the same: the colour palette, the soft glowing sprite, the nearest-neighbour synapse lines, the comet-like spark with its
+ * The neuron look of the Brain picture (brain-hero.ts), kept apart from what it shows: the colour palette, the soft glowing sprite, the nearest-neighbour synapse lines, the comet-like spark with its
  * trail, and the expanding ripple a region makes when it fires. Nothing here knows what the data means; callers decide what is lit.
  *
  * Timing constants live here too, so a spark crosses a path in the same time on both pages.
@@ -25,7 +24,7 @@ export function rgba(color: string, a: number): string {
 export const prefersReduced = (): boolean => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** The palette (CSS custom properties of the page, with these fallbacks). */
-export const FALLBACK: Record<string, string> = { "--cyan": "#3ad6f0", "--violet": "#9a88ff", "--green": "#3be38a", "--amber": "#ffad3a", "--red": "#ff3f8e", "--grey": "#5d6a9c", "--text": "#d6e6ff", "--bn-forge": "#ff8a3a", "--bn-engines": "#8fa6ff", "--muted": "#7484bb" };
+export const FALLBACK: Record<string, string> = { "--cyan": "#3ad6f0", "--violet": "#9a88ff", "--green": "#3be38a", "--amber": "#ffad3a", "--red": "#ff3f8e", "--grey": "#5d6a9c", "--text": "#d6e6ff", "--bn-forge": "#ff8a3a", "--bn-engines": "#8fa6ff", "--bn-collect": "#e8d46a", "--bn-proposals": "#e48aff", "--bn-sentinel": "#b9c8e8", "--muted": "#7484bb" };
 export function readPalette(el: Element, into: Record<string, string>): void {
   try { const cs = getComputedStyle(el); for (const k of Object.keys(FALLBACK)) { const v = cs.getPropertyValue(k).trim(); if (v) into[k] = v; } } catch { /* keep fallbacks */ }
 }

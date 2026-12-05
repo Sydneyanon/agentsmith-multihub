@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { buildPipeline, engineRow, pipelineScene, pipelineVisual, pipelineCards, layout, PSTATUS, AUDIT_NOTES, type PipelineInputs } from "../src/pipeline.js";
+import { buildPipeline, engineRow, pipelineCards, PSTATUS, AUDIT_NOTES, type PipelineInputs } from "../src/pipeline.js";
 import { answer, answerBanner, asks, scoreboard, experimentsView, experimentResult, rightNow } from "../src/headline.js";
 import { explain, findTerms } from "../src/plain.js";
 import { missionBody } from "../src/view-mission.js";
@@ -89,17 +89,6 @@ describe("the pipeline model is honest", () => {
     const e = stage(inputs(), "evidence"); expect(e.findings).toMatch(/reproduced by a test/); expect(e.findings).toMatch(/confirmed by a person/);
     const b = fx<Brain>("brain"); b.summary.verified.confirmed_by_a_person = 0; expect(stage(inputs({ brain: b }), "evidence").findings).toContain("no confirmed real bug yet");
   });
-  it("draws one node per step with data-status and a symbol, pulses only on flowing links, and dashes links that are not connected", () => {
-    const model = buildPipeline(inputs()); const svg = pipelineVisual(model, { cols: 4 }); const scene = pipelineScene(model, 4);
-    expect(svg.querySelectorAll(".pl-hit")).toHaveLength(8); expect(svg.querySelectorAll(".pl-eng-hit")).toHaveLength(5);
-    expect(svg.querySelectorAll("[data-link][data-flowing='true']")).toHaveLength(0); expect(svg.querySelector('[data-link="evidence->verify"]')!.getAttribute("data-live")).toBe("false");
-    expect(scene.links.find((l) => l.from === "evidence" && l.to === "verify")!.live).toBe(false);
-    expect(scene.nodes.find((n) => n.id === "engines")!.label).toContain(PSTATUS.partial.symbol);
-    const picked: string[] = []; pipelineVisual(buildPipeline(inputs()), { onSelect: (id) => picked.push(id) }).querySelector('[data-stage="learn"]')!.dispatchEvent(new Event("click")); expect(picked).toEqual(["learn"]);
-  });
-  it("lays out as a snake so the loop closes, for both the wide and the narrow layout", () => {
-    for (const cols of [4, 2]) { const L = layout(8, cols); expect(L.pts).toHaveLength(8); expect(L.pts[7]!.x).toBe(L.pts[0]!.x); expect(L.pts[7]!.y).toBeGreaterThan(L.pts[0]!.y); }
-  });
   it("says what is happening right now in one sentence", () => {
     expect(rightNow(buildPipeline(inputs()), loop())).toBe("Nothing is running right now. The system is waiting for you on 2 decisions.");
     expect(rightNow(buildPipeline(inputs({ mission: mission({ sweeping: true }) })), loop())).toMatch(/^Running now: Find bounties/);
@@ -143,9 +132,9 @@ describe("the answer, scoreboard, decisions and experiments are derived, not typ
 });
 
 describe("Mission Control carries the pipeline summary", () => {
-  it("opens with the honest answer and the whole system in one picture, then the scout", () => {
+  it("opens with the honest answer and the right-now line (no starfield; the picture is on the Brain and Loop tabs), then the scout", () => {
     const el = missionBody(mission(), board([item()]), () => undefined, NOW, null, () => undefined, inputs());
-    expect(el.querySelector(".answer-a")!.textContent).toBe("Not yet: 0 improvements proven."); expect(el.querySelectorAll(".plc .pl-hit")).toHaveLength(8);
+    expect(el.querySelector(".answer-a")!.textContent).toBe("Not yet: 0 improvements proven."); expect(el.querySelector(".plc")).toBeNull(); expect(el.querySelector("canvas")).toBeNull();
     expect(el.querySelector(".mc-pipeline")!.textContent).toContain("Right now:");
     expect(missionBody(mission(), board([item()]), () => undefined, NOW).querySelector(".mc-pipeline")).toBeNull();
   });
