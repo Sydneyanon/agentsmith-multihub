@@ -28,9 +28,9 @@ export type TractKey = "engines-lead" | "lead-challenge" | "challenge-reproducti
 export const RING: RegionKey[] = ["collect", "lead", "challenge", "reproduction", "adjudication", "experience", "forge", "proposals", "sentinel", "engines"];
 /** The other replies the picture reads besides the Brain: the scout (Collect) and the committed loop ledger (Proposals, Sentinel review). */
 export interface HeroExtra { mission?: Mission | null; loop?: LoopData | null }
-export interface HeroRegion { key: RegionKey; name: string; what: string; records: number; recent: number | null; lit: boolean; caption: string; href: string }
+export interface HeroRegion { key: RegionKey; name: string; what: string; records: number; recent: number | null; lit: boolean; caption: string; href: string; lastAt?: string | null }
 export interface HeroTract { key: TractKey; from: RegionKey; to: RegionKey; ever: number; fired: number | null; pulses: number; note: string }
-export interface HeroModel { regions: HeroRegion[]; tracts: HeroTract[]; fired: number; windowHours: number; selected: RegionKey | null }
+export interface HeroModel { regions: HeroRegion[]; tracts: HeroTract[]; fired: number; windowHours: number; selected: RegionKey | null; latest: RegionKey | null }
 /** `totals`: a region's own count AS OF the end of that week, only where the stored history really holds one (leads stored by then, lessons
  * written by then); every other region shows "—" during a replay, never today's total. */
 export interface ReplayFrame { week: string; label: string; text: string; tracts: Partial<Record<TractKey, number>>; flashes: Partial<Record<RegionKey, number>>; wrong: number; totals: Partial<Record<RegionKey, number>> }
@@ -39,6 +39,15 @@ export const LIVE_CAP = 6; // sparks drawn per path; the caption and chips alway
 export const REPLAY_CAP = 8;
 export const FRAME_MS = 2400;
 const cap = (n: number, c: number): number => Math.max(0, Math.min(c, Math.floor(n)));
+const latestOf = (xs: Array<string | null | undefined>): string | null => xs.filter((x): x is string => !!x && !Number.isNaN(Date.parse(x))).sort((a, b) => Date.parse(a) - Date.parse(b)).pop() ?? null;
+/** Short step names for the numbered labels and the step strip (Grok #9: "1 Collect → 2 Leads → … → 10 Engines"). */
+export const STEP_NAME: Record<RegionKey, string> = { collect: "Collect", lead: "Leads", challenge: "Checks", reproduction: "Tests", adjudication: "Your verdicts", experience: "Lessons",
+  forge: "Forge", proposals: "Proposals", sentinel: "Sentinel", engines: "Engines" };
+/** "3 Checks": the region's place in the loop and its short name. */
+export const stepLabel = (k: RegionKey): string => `${RING.indexOf(k) + 1} ${STEP_NAME[k]}`;
+/** Spark size on ring hops versus the brain's own dots (Grok #9 item 8: the moving work stands out). */
+export const RING_SPARK = 1.35;
+const CHEVRON_MS = 9000; const CHEVRONS_PER_HOP = 3;
 
 const NAME: Record<RegionKey, [string, string]> = {
   lead: ["Leads", "possible bugs the engines raised"],
@@ -62,7 +71,7 @@ export function heroModel(b: Brain, forge: Forge | null, selected: RegionKey | n
     const [name, what] = NAME[s.key];
     const recent = s.fired_24h > 0 ? `, ${s.fired_24h} in the last ${win} h` : `, none in the last ${win} h`;
     const caption = s.records > 0 ? `${s.title} · ${what}: ${plural(s.records, UNIT[s.key])} stored${recent}.` : `${s.title} · ${what}: nothing recorded yet.`;
-    return { key: s.key, name, what, records: s.records, recent: s.fired_24h, lit: s.records > 0, caption, href: `#/brain/${s.key}` };
+    return { key: s.key, name, what, records: s.records, recent: s.fired_24h, lit: s.records > 0, caption, href: `#/brain/${s.key}`, lastAt: s.last_at };
   });
   const lessons = forge?.learning.lessons_recorded ?? 0; const building = forge?.candidates.length ?? 0;
   regions.push({ key: "forge", name: NAME.forge[0], what: NAME.forge[1], records: lessons, recent: null, lit: lessons + building > 0, href: "",
@@ -74,7 +83,7 @@ export function heroModel(b: Brain, forge: Forge | null, selected: RegionKey | n
   const m = extra.mission ?? null; const end = Date.parse(b.generated_at);
   const inWin = (at: string | null | undefined): boolean => { const t = at ? Date.parse(at) : NaN; return !Number.isNaN(t) && !Number.isNaN(end) && t <= end && t > end - win * 3_600_000; };
   if (m) { const programmes = m.scout.totals.programmes; const scans = m.scout.recent_runs.filter((r) => inWin(r.finished_at ?? r.started_at)).length;
-    regions.push({ key: "collect", name: NAME.collect[0], what: NAME.collect[1], records: programmes, recent: scans, lit: programmes > 0, href: "#/mission",
+    regions.push({ key: "collect", name: NAME.collect[0], what: NAME.collect[1], records: programmes, recent: scans, lit: programmes > 0, href: "#/mission", lastAt: latestOf(m.scout.recent_runs.map((r) => r.finished_at ?? r.started_at)),
       caption: programmes ? `Collect · ${NAME.collect[1]}: ${plural(programmes, "programme")} stored; ${plural(scans, "scan")} in the last ${win} h.` : "Collect · the scout has recorded no programme yet." });
   } else regions.push({ key: "collect", name: NAME.collect[0], what: NAME.collect[1], records: 0, recent: null, lit: false, href: "#/mission", caption: "Collect · the scout record could not be loaded, so this shows no records." });
   // Proposals and Sentinel review: the committed loop ledger. A hop sparks for each ledger history entry of that hop inside the window.
@@ -82,7 +91,8 @@ export function heroModel(b: Brain, forge: Forge | null, selected: RegionKey | n
   const hops = (states: string[]): number => imps.reduce((a, x) => a + x.history.filter((e) => states.includes(e.state) && inWin(e.at)).length, 0);
   const proposed = lp ? hops(["proposed", "hypothesis"]) : null; const toSentinel = lp ? hops(["awaiting_sentinel"]) : null; const madeActive = lp ? hops(["active"]) : null;
   const reviewed = imps.filter((x) => x.sentinel).length; const active = lp?.efficiency.security.active ?? 0;
-  regions.push({ key: "proposals", name: NAME.proposals[0], what: NAME.proposals[1], records: imps.length, recent: proposed, lit: imps.length > 0, href: "#/loop",
+  const historyAt = (states: string[]) => latestOf(imps.flatMap((x) => x.history.filter((e) => states.includes(e.state)).map((e) => e.at)));
+  regions.push({ key: "proposals", name: NAME.proposals[0], what: NAME.proposals[1], records: imps.length, recent: proposed, lit: imps.length > 0, href: "#/loop", lastAt: lp ? historyAt(["proposed", "hypothesis"]) : null,
     caption: lp ? (imps.length ? `Proposals · ${NAME.proposals[1]}: ${plural(imps.length, "experiment")} on record; ${proposed} proposed in the last ${win} h.` : "Proposals · no experiment on record yet.") : "Proposals · the loop record could not be loaded, so this shows no records." });
   regions.push({ key: "sentinel", name: NAME.sentinel[0], what: NAME.sentinel[1], records: reviewed, recent: null, lit: reviewed > 0, href: "#/loop",
     caption: lp ? `Sentinel review · ${NAME.sentinel[1]}: ${plural(reviewed, "change")} reviewed. Its verdicts carry no time, so it never sparks.` : "Sentinel review · the loop record could not be loaded, so this shows no records." });
@@ -97,7 +107,10 @@ export function heroModel(b: Brain, forge: Forge | null, selected: RegionKey | n
     tract("sentinel-engines", "sentinel", "engines", active, madeActive, "an engine change made active (ledger history)"),
     tract("engines-collect", "engines", "collect", 0, null, "no stored record links an engine run to the next scan, so this hop never sparks"),
   ];
-  return { regions, tracts, fired: regions.reduce((a, r) => a + (r.recent ?? 0), 0), windowHours: win, selected };
+  // the stage where the latest real record landed (a stored timestamp; regions whose records carry no time never qualify)
+  const timed = regions.filter((r) => r.lastAt && !Number.isNaN(Date.parse(r.lastAt)) && (Number.isNaN(end) || Date.parse(r.lastAt) <= end));
+  const latest = timed.length ? timed.reduce((a, r) => (Date.parse(r.lastAt!) > Date.parse(a.lastAt!) ? r : a)).key : null;
+  return { regions, tracts, fired: regions.reduce((a, r) => a + (r.recent ?? 0), 0), windowHours: win, selected, latest };
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -167,7 +180,7 @@ export function buildNeurons(total: number, seed = 7): Neuron[] {
   return out;
 }
 const BEND: Partial<Record<TractKey, P3>> = { "engines-lead": { x: -0.55, y: 0.85, z: 0 }, "experience-lead": { x: -0.5, y: 0.25, z: 0 } };
-/** The ring: a closed Catmull-Rom curve through the regions in loop order. `ringPoints()` is the whole ring; `ringSegment(i)` the hop RING[i] -> RING[i+1]. */
+/** The ring: a closed Catmull-Rom curve through the regions in loop order. `ringSegment(i)` is the hop RING[i] -> RING[i+1]. */
 function ringSegment(i: number, steps = 32): P3[] {
   const n = RING.length; const p = (k: number) => ANCHOR[RING[((k % n) + n) % n]!];
   const p0 = p(i - 1), p1 = p(i), p2 = p(i + 1), p3 = p(i + 2); const out: P3[] = [];
@@ -177,7 +190,6 @@ function ringSegment(i: number, steps = 32): P3[] {
   return out;
 }
 export const ringHop = (t: Pick<HeroTract, "from" | "to">): number => { const i = RING.indexOf(t.from); return i >= 0 && RING[(i + 1) % RING.length] === t.to ? i : -1; };
-function ringPoints(): P3[] { return RING.flatMap((_, i) => ringSegment(i).slice(i ? 1 : 0)); }
 function tractPath(t: HeroTract, steps = 48): P3[] {
   const hop = ringHop(t); if (hop >= 0) return ringSegment(hop, steps);
   const a = ANCHOR[t.from], b = ANCHOR[t.to]; const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: 0 };
@@ -208,14 +220,16 @@ export function brainHero(opts: BrainHeroOptions = {}): BrainHero {
   const caption = h("p", { class: "bnh-caption", "aria-live": "polite" });
   const replayBtn = h("button", { class: "btn bnh-replay", type: "button" }, "▶ Replay the last weeks") as HTMLButtonElement;
   const chips = h("div", { class: "bnh-chips", role: "group", "aria-label": "Brain regions" });
+  // the loop as one line under the picture (shown on phones): tap a step to highlight its region; the latest real record's step is marked
+  const steps = h("ol", { class: "bnh-steps", "aria-label": "The loop, in order" });
   const el = h("section", { class: `bnh${still ? " is-still" : ""}`, "aria-label": "The living brain" },
-    h("div", { class: "bnh-stage" }, canvas, status, date), h("div", { class: "bnh-bar" }, caption, replayBtn), chips);
+    h("div", { class: "bnh-stage" }, canvas, status, date), steps, h("div", { class: "bnh-bar" }, caption, replayBtn), chips);
 
   let model: HeroModel | null = null; let brain: Brain | null = null; let frames: ReplayFrame[] = [];
   let hover: RegionKey | null = null; let pinned: RegionKey | null = null;
   let mode: "live" | "replay" = "live"; let replayAt = 0; let frameIdx: number | null = null; let replayRun = 0;
   let rafId = 0; let running = false; let connectedOnce = false; let ctx: CanvasRenderingContext2D | null | undefined;
-  let neurons: Neuron[] = []; let edges: Array<[number, number]> = []; let paths: Map<TractKey, P3[]> = new Map(); const ring = ringPoints();
+  let neurons: Neuron[] = []; let edges: Array<[number, number]> = []; let paths: Map<TractKey, P3[]> = new Map(); const ringSegments = RING.map((_, i) => ringSegment(i));
   let W = 0, H = 0, dpr = 1; const screen = { x: new Float32Array(0), y: new Float32Array(0), d: new Float32Array(0) };
   let colors: Record<string, string> = { ...FALLBACK }; const sprites = spriteCache(); const sprite = (c: string) => sprites.get(c);
   let pointer = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -243,9 +257,10 @@ export function brainHero(opts: BrainHeroOptions = {}): BrainHero {
     if (mode === "replay" && frameIdx !== null && frames[frameIdx]) caption.append(frames[frameIdx]!.text, " Each bright spark is one of those records; the faint flicker and the slow sway are only decoration.");
     else if (r) caption.append(r.caption, r.href ? " " : "", r.href ? h("a", { class: "link", href: r.href }, r.key === "engines" ? "Sentinel ▸" : "Its records ▸") : "");
     else caption.append(model.fired
-      ? `Each bright spark is a record written in the last ${model.windowHours} hours (the count is in the status line above). The faint ring shows the order of the loop. The faint flicker and the slow sway are only decoration. Dark areas have no records yet.`
-      : `Quiet: nothing was written in the last ${model.windowHours} hours, so no bright spark moves. The faint ring shows the order of the loop; the faint flicker is only decoration. Replay the last weeks to see stored activity.`);
+      ? `Each bright spark is a record written in the last ${model.windowHours} hours (the count is in the status line above). The numbered ring shows the order of the loop; its moving chevrons, the faint flicker and the slow sway are only decoration. Dark areas have no records yet.`
+      : `Quiet: nothing was written in the last ${model.windowHours} hours, so no bright spark moves. The numbered ring shows the order of the loop; its chevrons and the faint flicker are only decoration. Replay the last weeks to see stored activity.`);
     for (const c of chips.querySelectorAll<HTMLElement>(".bnh-chip")) c.classList.toggle("is-focus", c.dataset["region"] === f);
+    for (const c of steps.querySelectorAll<HTMLElement>(".bnh-step")) { c.classList.toggle("is-focus", c.dataset["region"] === f); c.querySelector("button")?.setAttribute("aria-pressed", String(pinned === c.dataset["region"])); }
   }
   function setStatus(): void {
     if (!model) return;
@@ -253,6 +268,12 @@ export function brainHero(opts: BrainHeroOptions = {}): BrainHero {
     status.className = `bnh-status${model.fired && mode === "live" ? " is-firing" : ""}`;
     syncChips(); date.hidden = mode !== "replay" || frameIdx === null; date.textContent = mode === "replay" && frameIdx !== null ? frames[frameIdx]?.label ?? "" : "";
     canvas.setAttribute("aria-label", mode === "replay" ? `Replay: ${frames[frameIdx ?? 0]?.text ?? ""}` : `The Brain: ${model.regions.map((r) => `${r.name} ${r.records}`).join(", ")}. ${model.fired} records in the last ${model.windowHours} hours.`);
+  }
+  function renderSteps(): void {
+    if (!model) return;
+    steps.replaceChildren(...RING.map((k) => h("li", { class: `bnh-step${model!.latest === k ? " is-latest" : ""}${focus() === k ? " is-focus" : ""}`, "data-region": k, style: `--tone: var(${TONE_VAR[k]})` },
+      h("button", { type: "button", "aria-pressed": String(pinned === k), title: model!.latest === k ? "The latest real record landed here" : "", onclick: () => { pinned = pinned === k ? null : k; setCaption(); drawIfStill(); } },
+        stepLabel(k), model!.latest === k ? h("span", { class: "sr-only" }, " (latest record)") : null))));
   }
   function renderChips(): void {
     if (!model) return;
@@ -295,7 +316,28 @@ export function brainHero(opts: BrainHeroOptions = {}): BrainHero {
       g.stroke();
     }
     // the ring: one faint closed curve threading the regions in loop order (decoration of order only, never a record)
-    { const pts = ring.map((p) => project(p, yaw, pitch)); g.globalAlpha = 0.16; g.strokeStyle = colors["--text"]!; g.lineWidth = 1; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.stroke(); }
+    // the ring: a clearly visible closed curve threading the regions in loop order, each hop a gradient between its two stages'
+    // colours, with a soft glow; chevrons along it show the direction (Collect -> ... -> Engines -> Collect). Decoration of ORDER only:
+    // its brightness and motion never stand for a record (still under prefers-reduced-motion).
+    { g.save(); g.lineWidth = 2.5; g.lineCap = "round"; g.lineJoin = "round"; g.shadowBlur = 8;
+      for (let i = 0; i < RING.length; i++) {
+        const a = RING[i]!, b = RING[(i + 1) % RING.length]!; const pts = ringSegments[i]!.map((p) => project(p, yaw, pitch));
+        const [x0, y0] = pts[0]!, [x1, y1] = pts[pts.length - 1]!; const grad = g.createLinearGradient(x0, y0, x1, y1);
+        grad.addColorStop(0, col(a)); grad.addColorStop(1, col(b));
+        g.globalAlpha = 0.5 * Math.min(dim(a), dim(b)); g.strokeStyle = grad; g.shadowColor = col(a); g.beginPath(); pts.forEach(([x, y], j) => (j ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke();
+      }
+      g.shadowBlur = 0; g.lineWidth = 1.6;
+      const shift = still ? 0.5 : (t / CHEVRON_MS) % 1; // static chevrons under reduced motion
+      for (let i = 0; i < RING.length; i++) {
+        const seg = ringSegments[i]!; const a = RING[i]!;
+        for (let c = 0; c < CHEVRONS_PER_HOP; c++) {
+          const u = (c + shift) / CHEVRONS_PER_HOP; const j = Math.min(seg.length - 2, Math.floor(u * (seg.length - 1)));
+          const p = project(seg[j]!, yaw, pitch), q = project(seg[j + 1]!, yaw, pitch); const ang = Math.atan2(q[1] - p[1], q[0] - p[0]); const r = 4.5 * p[2];
+          g.globalAlpha = 0.75 * dim(a); g.strokeStyle = col(a); g.beginPath();
+          g.moveTo(p[0] - r * Math.cos(ang - 0.65), p[1] - r * Math.sin(ang - 0.65)); g.lineTo(p[0], p[1]); g.lineTo(p[0] - r * Math.cos(ang + 0.65), p[1] - r * Math.sin(ang + 0.65)); g.stroke();
+        }
+      }
+      g.restore(); }
     // tracts (paths between regions): lit when anything ever moved on them, dashed when nothing has
     const pulsesNow = currentPulses();
     for (const tr of model.tracts) {
@@ -329,7 +371,7 @@ export function brainHero(opts: BrainHeroOptions = {}): BrainHero {
         if (still) u = (j + 0.5) / n;
         else if (mode === "replay") { const delay = ORDER.indexOf(tr.key) * 260 + (j / n) * 700; u = (phaseT - delay) / 1100; if (u < 0 || u > 1) continue; }
         else u = ((t / SPARK_CYCLE_MS) + j / n) % 1;
-        sparkTrail(g, sprite, (uu) => { const q = project(pts[Math.min(pts.length - 1, Math.floor(uu * (pts.length - 1)))]!, yaw, pitch); return [q[0], q[1], q[2]]; }, u, color, still, Math.min(dim(tr.from), dim(tr.to)));
+        sparkTrail(g, sprite, (uu) => { const q = project(pts[Math.min(pts.length - 1, Math.floor(uu * (pts.length - 1)))]!, yaw, pitch); return [q[0], q[1], q[2]]; }, u, color, still, Math.min(dim(tr.from), dim(tr.to)), ringHop(tr) >= 0 ? RING_SPARK : 1);
       }
     }
     // labels
@@ -338,7 +380,7 @@ export function brainHero(opts: BrainHeroOptions = {}): BrainHero {
       const [lx, ly, align] = LABEL_AT[r.key]; const [x, y] = project({ x: lx, y: ly, z: 0 }, still ? 0.32 : 0.1, 0.16);
       const xx = Math.max(8, Math.min(W - 8, x)); const yy = Math.max(14, Math.min(H - 20, y)); g.textAlign = align;
       g.font = `600 ${small ? 10 : 11.5}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`; g.globalAlpha = (r.lit ? 1 : 0.6) * (f && f !== r.key ? 0.45 : 1);
-      const label = small && r.key === "sentinel" ? "SENTINEL" : r.name.toUpperCase(); // keep every label inside the picture, whatever its alignment
+      const label = `${RING.indexOf(r.key) + 1} ${small && r.key === "sentinel" ? "SENTINEL" : r.name.toUpperCase()}`; // numbered in loop order; kept inside the picture, whatever its alignment
       const tw = g.measureText(label).width; const left = align === "left" ? xx : align === "right" ? xx - tw : xx - tw / 2; const xs = xx + Math.max(0, 8 - left) - Math.max(0, left + tw - (W - 8));
       g.fillStyle = r.lit ? colors[TONE_VAR[r.key]]! : colors["--muted"]!; g.shadowColor = "rgba(0,0,0,.85)"; g.shadowBlur = 6; g.fillText(label, xs, yy);
       g.font = `${small ? 10 : 12}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`; g.fillStyle = colors["--text"]!; g.fillText(shown(r), xs, yy + (small ? 13 : 15)); g.shadowBlur = 0;
@@ -398,7 +440,7 @@ export function brainHero(opts: BrainHeroOptions = {}): BrainHero {
     replayBtn.disabled = frames.length === 0; replayBtn.title = frames.length ? `Plays ${plural(frames.length, "stored week")} of records, one week at a time` : "No weekly history is stored yet";
     if (!frames.length) replayBtn.textContent = "No weeks to replay yet";
     else if (mode !== "replay") replayBtn.textContent = "▶ Replay the last weeks";
-    renderChips(); setStatus(); setCaption();
+    renderChips(); renderSteps(); setStatus(); setCaption();
     if (still) { later(() => draw(now()), 0); } else start();
   }
   return { el, update, startReplay, stopReplay,

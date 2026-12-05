@@ -58,7 +58,9 @@ describe("Loop page", () => {
   it("keeps 'process ran' apart from 'proven': the banner says Not yet, graded attempts are listed but never counted", () => {
     const d = view({}, {}, { efficiency: { ...view().efficiency, security: { active: 0, awaiting_approval: ["LX-0001"], graded: { pass: ["LX-0001"], fail: ["LX-0005", "LX-0006"], insufficient: [], inconclusive: [] }, rule: "r" } } });
     const el = renderLoopData(d, null, () => {});
-    expect(el.querySelector('.ov-card[data-card="better"] .ov-v')!.textContent).toBe("0");
+    // no scoreboard reply here: the card says Can't tell, and a graded PASS (LX-0001) is never shown as an improvement
+    expect(el.querySelector('.ov-card[data-card="better"] .ov-v')!.textContent).toBe("Can't tell");
+    expect(el.querySelector('.ov-card[data-card="better"] .ov-more')!.textContent).toContain("Proven improvements: 0.");
     const g = el.querySelector(".loop-graded")!;
     expect(g.getAttribute("data-graded")).toBe("3"); expect(g.textContent).toMatch(/1 pass.*2 fail/); expect(g.textContent).toMatch(/Graded is not proven/);
     expect(el.textContent).not.toMatch(/Loop efficiency/); expect(el.textContent).toMatch(/Process completion \(not bug finding\)/);

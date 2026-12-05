@@ -6,7 +6,7 @@ import { explain, blurb, verdictText } from "./plain.js";
 import { buildPipeline, loadPipelineInputs, pipelineCards, type PipelineInputs, type PipelineModel, type PipelineStage, type PStatus } from "./pipeline.js";
 import { brainHero, type BrainHero } from "./brain-hero.js";
 import { isForge, type Forge } from "./view-brain.js";
-import { detailsFold, overviewTop } from "./overview.js";
+import { detailsFold, isScoreboard, overviewTop, type Scoreboard } from "./overview.js";
 import type { Ctx } from "./ctx.js";
 import type { Tone, Word } from "./vocab.js";
 
@@ -156,7 +156,7 @@ export function chainList(d: LoopData, chainSel: string | null, chainSelect: (id
       h("strong", {}, st.label), " ", h("span", { class: `badge tone-${w.tone}`, title: w.hint }, `${w.symbol} ${w.label}`)), h("span", { class: "small muted" }, " ", ...explain(st.reason))); }));
 }
 
-export function renderLoopBody(inp: PipelineInputs, selected: string | null, select: (id: string) => void, chainSel: string | null = null, chainSelect: (id: string) => void = () => undefined, forge: Forge | null = null, hero?: BrainHero): HTMLElement {
+export function renderLoopBody(inp: PipelineInputs & { scoreboard?: Scoreboard | null }, selected: string | null, select: (id: string) => void, chainSel: string | null = null, chainSelect: (id: string) => void = () => undefined, forge: Forge | null = null, hero?: BrainHero): HTMLElement {
   const model = buildPipeline(inp); const d = inp.loop; void select;
   return h("div", { class: "loop" },
     d?.stale ? h("p", { class: "callout callout-warn", role: "alert" }, `Stale: the loop record was last written ${exactTime(d.generated_at)} (${d.age_hours} h ago). The parts of this page that come from it show that moment, not now.`) : null,
@@ -179,13 +179,14 @@ export function renderLoopData(d: LoopData, selected: string | null, select: (id
 }
 
 export function renderLoop(ctx: Ctx): HTMLElement {
-  let selected: string | null = null; let chainSel: string | null = null; let last: { inp: PipelineInputs; forge: Forge | null } | null = null; const holder = h("div", {});
+  let selected: string | null = null; let chainSel: string | null = null; let last: { inp: PipelineInputs & { scoreboard?: Scoreboard | null }; forge: Forge | null } | null = null; const holder = h("div", {});
   let hero: BrainHero | null = null; // one picture per visit: a refresh updates it in place
   const draw = () => { if (!last) return; // a selection redraws the body: keep what the user opened (keyed by summary text, as the live refresh does)
     const open = new Map([...holder.querySelectorAll("details")].map((d) => [d.querySelector("summary")?.textContent ?? "", d.open] as const)); clear(holder);
     holder.append(renderLoopBody(last.inp, selected, (id) => { selected = selected === id ? null : id; draw(); }, chainSel, (id) => { chainSel = chainSel === id ? null : id; draw(); }, last.forge, hero ??= brainHero()));
     for (const d of holder.querySelectorAll("details")) { const o = open.get(d.querySelector("summary")?.textContent ?? ""); if (o !== undefined) d.open = o; } };
-  const load = async () => { const [inp, forge] = await Promise.all([loadPipelineInputs(ctx), ctx.api.get<unknown>("/v1/brain/forge").then((x) => (isForge(x) ? x : null), () => null)]); return { inp, forge }; };
+  const load = async () => { const [inp, forge, scoreboard] = await Promise.all([loadPipelineInputs(ctx), ctx.api.get<unknown>("/v1/brain/forge").then((x) => (isForge(x) ? x : null), () => null),
+    ctx.api.get<unknown>("/v1/engine/scoreboard").then((x) => (isScoreboard(x) ? x : null), () => null)]); return { inp: { ...inp, scoreboard }, forge }; };
   const live = livePanel(load, (d) => { last = d; draw(); return holder; }, { generatedAt: (d) => d.inp.mission?.generated_at ?? d.inp.loop?.now ?? null });
   return h("div", { class: "view" }, h("div", { class: "view-head" }, h("h1", {}, "Loop"), blurb("loop")), live);
 }

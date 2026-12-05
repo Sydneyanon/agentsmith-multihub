@@ -840,5 +840,12 @@ a.rv-card:hover, a.rv-card:focus-visible { border-color: var(--accent); }
 @media (max-width: 600px) { /* items 1-3 above the fold on a phone: the page blurbs give way, the live stamp shrinks */
   .view-head:has(+ .live .ov) .page-blurb, .view-head:has(+ .live .ov) p.muted.small { display: none; }
   .live:has(.ov) .freshness { font-size: .72rem; margin: 0; } .ov-status { font-size: 1rem; } .ov { gap: .55rem; }
-  .ov-needs { padding: .35rem .8rem; } }
-.ov-needs > summary h2 { display: inline; }
+  .ov-needs { padding: .35rem .8rem; } .ov-needs .ov-why { display: none; } .ov-needs ol { gap: .15rem; } .ov-needs li { font-size: .92rem; } }
+/* the loop as one numbered line under the brain (phones only; desktop has the numbered ring labels) */
+.bnh-steps { display: none; list-style: none; margin: 0; padding: .5rem .7rem; gap: 4px; flex-wrap: wrap; background: rgba(5,8,23,.72); font-size: .78rem; }
+.bnh-step { display: inline-flex; align-items: center; }
+.bnh-step + .bnh-step::before { content: "→"; color: var(--muted); margin: 0 3px 0 1px; }
+.bnh-step button { font: inherit; color: var(--text); background: transparent; border: 1px solid transparent; border-radius: 999px; padding: 2px 7px; min-height: 28px; cursor: pointer; }
+.bnh-step.is-latest button { border-color: var(--tone); box-shadow: 0 0 8px var(--tone); font-weight: 600; }
+.bnh-step.is-focus button { background: color-mix(in srgb, var(--tone) 28%, transparent); }
+@media (max-width: 620px) { .bnh-steps { display: flex; } }

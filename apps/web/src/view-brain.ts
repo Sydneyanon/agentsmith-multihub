@@ -8,7 +8,7 @@ import type { Ctx } from "./ctx.js";
 import type { EngineEvaluation, Mission } from "./types.js";
 import type { LoopData } from "./view-loop.js";
 import type { Board } from "./view-bounty-board.js";
-import { detailsFold, overviewTop } from "./overview.js";
+import { detailsFold, isScoreboard, overviewTop, type Scoreboard } from "./overview.js";
 import { type Word, word } from "./vocab.js";
 import { headline, INTEGRATION, MACHINE_STATE, valueText } from "./view-engines.js";
 import { isAutopilot, ruleText, type Autopilot } from "./view-autopilot.js";
@@ -520,13 +520,13 @@ export function stageRow(st: BrainStage, selected: boolean): HTMLElement {
     h("small", { class: "bn-row-q" }, st.quality.measured ? `Quality measured on ${st.quality.sample}.` : "Quality not measured yet.", st.last_at ? ` Last record ${relativeTime(st.last_at)}.` : " No record yet."));
 }
 
-export interface BrainExtra { engines: EngineEvaluation | null; autopilot: Autopilot | null; forge?: Forge | null; library?: Library | null; libraryLoad?: LibraryLoad; mission?: Mission | null; loop?: LoopData | null; board?: Board | null }
+export interface BrainExtra { engines: EngineEvaluation | null; autopilot: Autopilot | null; forge?: Forge | null; library?: Library | null; libraryLoad?: LibraryLoad; mission?: Mission | null; loop?: LoopData | null; board?: Board | null; scoreboard?: Scoreboard | null }
 export function brainBody(b: Brain, selected: StageKey | null, extra: BrainExtra = { engines: null, autopilot: null }, hero?: BrainHero): HTMLElement {
   const sel = b.stages.find((x) => x.key === selected) ?? null; const forge = extra.forge ?? null;
   const load: LibraryLoad = extra.libraryLoad ?? (extra.library ? { ok: true, library: extra.library } : { ok: false, title: "Not loaded", detail: "No library record was requested for this page." });
   const library = load.ok ? load.library : null;
   const at = Date.parse(b.generated_at);
-  const top = overviewTop({ now: Number.isNaN(at) ? Date.now() : at, mission: extra.mission ?? null, board: extra.board ?? null, autopilot: extra.autopilot, brain: b, evaluation: extra.engines, loop: extra.loop ?? null, library, forge },
+  const top = overviewTop({ now: Number.isNaN(at) ? Date.now() : at, mission: extra.mission ?? null, board: extra.board ?? null, autopilot: extra.autopilot, brain: b, evaluation: extra.engines, loop: extra.loop ?? null, library, forge, scoreboard: extra.scoreboard ?? null },
     hero ?? brainHero(), selected);
   return h("div", { class: "bn" },
     top,
@@ -600,12 +600,12 @@ export function renderBrain(ctx: Ctx, stage?: string, sub?: string): HTMLElement
   const quiet = <T,>(p: Promise<T>): Promise<T | null> => p.then((v) => v, () => null);
   let hero: BrainHero | null = null; // one picture per visit: a refresh updates it in place, so a running replay is not cut off
   const live = livePanel(async () => {
-    const [b, engines, autopilot, forge, library, mission, loop, board] = await Promise.all([ctx.api.get<unknown>("/v1/brain"), quiet(ctx.api.get<EngineEvaluation>("/v1/engine/evaluation")), quiet(ctx.api.get<unknown>("/v1/autopilot")), quiet(ctx.api.get<unknown>("/v1/brain/forge")), loadLibrary(() => ctx.api.get<unknown>("/v1/brain/library")),
-      quiet(ctx.api.get<Mission>("/v1/mission")), quiet(ctx.api.get<LoopData>("/v1/loop")), quiet(ctx.api.get<Board>("/v1/bounties/board"))]);
+    const [b, engines, autopilot, forge, library, mission, loop, board, scoreboard] = await Promise.all([ctx.api.get<unknown>("/v1/brain"), quiet(ctx.api.get<EngineEvaluation>("/v1/engine/evaluation")), quiet(ctx.api.get<unknown>("/v1/autopilot")), quiet(ctx.api.get<unknown>("/v1/brain/forge")), loadLibrary(() => ctx.api.get<unknown>("/v1/brain/library")),
+      quiet(ctx.api.get<Mission>("/v1/mission")), quiet(ctx.api.get<LoopData>("/v1/loop")), quiet(ctx.api.get<Board>("/v1/bounties/board")), quiet(ctx.api.get<unknown>("/v1/engine/scoreboard"))]);
     if (!isBrain(b)) throw new Error("the server returned no brain record");
     return { b, engines: engines && Array.isArray(engines.components) ? engines : null, autopilot: isAutopilot(autopilot) ? autopilot : null, forge: isForge(forge) ? forge : null, libraryLoad: library,
-      mission: mission && mission.scout && Array.isArray(mission.scout.recent_runs) ? mission : null, loop: loop && Array.isArray(loop.improvements) && !!loop.efficiency ? loop : null, board: board && Array.isArray(board.items) ? board : null };
-  }, (d) => brainBody(d.b, selected, { engines: d.engines, autopilot: d.autopilot, forge: d.forge, libraryLoad: d.libraryLoad, mission: d.mission, loop: d.loop, board: d.board }, hero ??= brainHero()), { generatedAt: (d) => d.b.generated_at, intervalMs: 30_000 });
+      mission: mission && mission.scout && Array.isArray(mission.scout.recent_runs) ? mission : null, loop: loop && Array.isArray(loop.improvements) && !!loop.efficiency ? loop : null, board: board && Array.isArray(board.items) ? board : null, scoreboard: isScoreboard(scoreboard) ? scoreboard : null };
+  }, (d) => brainBody(d.b, selected, { engines: d.engines, autopilot: d.autopilot, forge: d.forge, libraryLoad: d.libraryLoad, mission: d.mission, loop: d.loop, board: d.board, scoreboard: d.scoreboard }, hero ??= brainHero()), { generatedAt: (d) => d.b.generated_at, intervalMs: 30_000 });
   return h("div", { class: "view" }, h("div", { class: "view-head" }, h("h1", {}, "AgentSmith Brain"),
     blurb("brain"), h("p", { class: "muted small" }, "Every number is a count of stored records: no score, no simulation. For the whole pipeline around the Brain, see ", h("a", { href: "#/loop" }, "Loop"), ".")), live);
 }

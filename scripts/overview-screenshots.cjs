@@ -4,6 +4,7 @@
 //   - /v1/brain, /v1/brain/forge, /v1/autopilot: apps/web/test/fixtures (the Brain screenshot fixtures);
 //   - /v1/loop: the committed loop ledger through the API's own loopView (apps/api/src/brain/loop), at the ledger's own time;
 //   - /v1/mission: a small FIXTURE scout record written below (143 programmes, two scans in the Brain fixture's window, one older);
+//   - /v1/engine/scoreboard: the API's own scoreboardView() (the committed Phase 1 scoreboard);
 //   - /v1/brain/library: apps/web/test/fixtures/library.json; /v1/bounties/board: empty. /v1/engine/evaluation is not served (the page says so).
 // Needs Playwright (require('playwright')).
 //
@@ -19,6 +20,7 @@ const outDir = resolve(process.argv[2] ?? join(root, "docs/screenshots/overview"
 const fx = (f) => readFileSync(join(root, "apps/web/test/fixtures", f), "utf8");
 const loop = execFileSync("npx", ["tsx", "-e", `import { loopView } from "./apps/api/src/brain/loop/loop.ts"; import { LEDGER } from "./apps/api/src/brain/loop/ledger.generated.ts";
   process.stdout.write(JSON.stringify(loopView(LEDGER, new Date(LEDGER.generated_at))));`], { cwd: root, encoding: "utf8" });
+const scoreboard = execFileSync("npx", ["tsx", "-e", `import { scoreboardView } from "./apps/api/src/engine-status.ts"; process.stdout.write(JSON.stringify(scoreboardView()));`], { cwd: root, encoding: "utf8" });
 const run = (id, at) => ({ id, trigger: "schedule", started_by: "schedule", status: "succeeded", started_at: at, finished_at: at });
 const mission = { version: "fixture", generated_at: "2026-12-03T08:00:00Z",
   scout: { sweeping: false, last_run: run("s3", "2026-12-03T07:00:00Z"), recent_runs: [run("s3", "2026-12-03T07:00:00Z"), run("s2", "2026-12-03T06:00:00Z"), run("s1", "2026-12-01T06:00:00Z")],
@@ -26,6 +28,7 @@ const mission = { version: "fixture", generated_at: "2026-12-03T08:00:00Z",
   bounties: { order: "priority", suitable: 0, top: [] }, current: { active: [], last_finished: null },
   replay: { source: { path: "fixture", sha256: "0".repeat(64), recorded_at: "2026-12-01T00:00:00Z", result: "fixture" }, label: "fixture", target: { programme: "fixture", repository: "fixture", commit: "0".repeat(40) }, stages: [] } };
 const API = { "/v1/brain": fx("brain.json"), "/v1/brain/forge": fx("forge.json"), "/v1/autopilot": fx("autopilot.json"), "/v1/loop": loop, "/v1/mission": JSON.stringify(mission), "/v1/brain/library": fx("library.json"), "/v1/bounties/board": JSON.stringify({ items: [], total: 0 }),
+  "/v1/engine/scoreboard": scoreboard,
   "/v1/engine/status": JSON.stringify({ generated_at: "2026-12-03T08:00:00Z", data_kind: "real", engine: { state: "running" } }) };
 const TYPES = { ".js": "text/javascript", ".css": "text/css", ".html": "text/html" };
 
@@ -60,6 +63,13 @@ const server = createServer((req, res) => {
   for (const tab of ["brain", "loop"]) {
     await shoot("desktop", { viewport: { width: 1440, height: 900 } }, tab);
     await shoot("phone", { ...devices["iPhone 13"] }, tab);
+  }
+  if (process.env.GIF) { // a short phone GIF of the brain picture: frames every 120 ms, joined by ffmpeg below
+    const context = await browser.newContext({ ...devices["iPhone 13"] }); await context.addInitScript(() => sessionStorage.setItem("agentsmith.hub.token", "fixture"));
+    const page = await context.newPage(); await page.goto(`${base}#/brain`); await page.waitForSelector(".ov .bnh-chip"); await page.waitForTimeout(1500);
+    const stage = await page.$(".ov .bnh"); await stage.scrollIntoViewIfNeeded(); mkdirSync(join(outDir, "gif"), { recursive: true });
+    for (let i = 0; i < 40; i++) { await stage.screenshot({ path: join(outDir, "gif", `f${String(i).padStart(3, "0")}.png`) }); await page.waitForTimeout(120); }
+    await context.close();
   }
   await shoot("reduced", { viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" }, "loop");
   await browser.close(); server.close();

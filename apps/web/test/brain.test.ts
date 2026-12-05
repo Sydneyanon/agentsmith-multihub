@@ -50,7 +50,7 @@ describe("Brain", () => {
     const st = hero.state(); expect(Object.values(st.tractPulses).every((n) => n === 0)).toBe(true); expect(Object.values(st.flashes).every((n) => n === 0)).toBe(true);
     expect(hero.el.querySelectorAll(".bnh-chip.is-dark")).toHaveLength(10); // no scout or loop record passed: Collect, Proposals and Sentinel review read as dark too
     expect(hero.el.querySelector(".bnh-caption")!.textContent).toContain("Quiet: nothing was written in the last 24 hours, so no bright spark moves");
-    expect(hero.el.querySelector(".bnh-caption")!.textContent).toContain("faint flicker is only decoration");
+    expect(hero.el.querySelector(".bnh-caption")!.textContent).toContain("chevrons and the faint flicker are only decoration");
     expect((hero.el.querySelector(".bnh-replay") as HTMLButtonElement).disabled).toBe(true); // no stored week: nothing to replay
     expect(nowSentences(EMPTY, null)[0]).toContain("Quiet: nothing new was written in the last 24 hours. No record has been written yet.");
   });
