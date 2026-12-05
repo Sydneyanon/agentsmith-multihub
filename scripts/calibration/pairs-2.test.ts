@@ -121,6 +121,10 @@ describe("rule /2 label check (Grok #24 step 10)", () => {
     expect(labelCounts([old], [man(old)]).full).toBe(false);
     expect(labelCounts([good], [man(pair(rec("other")))]).full).toBe(false); // not the manifest's label
     expect(labelCounts([], []).full).toBe(false);
+    const g2 = pair(rec("withdraw"), V.replace("x = 1", "x = 2"), F.replace("x = 1", "x = 2")), g3 = pair(rec("withdraw"), V.replace("x = 1", "x = 3"), F.replace("x = 1", "x = 3"));
+    expect(labelCounts([good, g2, g3], [man(good), man(g2), man(g3)]).full).toBe(true);
+    expect(labelCounts([good, good, good], [man(good), man(g2), man(g3)]).full).toBe(false); // Grok #28.2: three copies of one pair are not FULL
+    expect(labelCounts([good, good], [man(good), man(good)]).full).toBe(false); // a repeated manifest entry is not a set of distinct pairs
     const out = labelCounts([good], [man(good)]).lines.map(([k]) => k).join(" ");
     expect(out).not.toMatch(/withdraw|a\.sol|report/); // labels of counts only, never a value
   });

@@ -8,7 +8,8 @@
  *   - pairs whose (vulnerable, fixed, label) sha256 triple equals one manifest entry;
  *   - for each of the eight keys, labels where it is non-empty (label-check-1's keyCounts);
  *   - labels whose location.function is present in vulnerable.sol, and whose text differs in fixed.sol (functionText of the builder).
- * FULL = every count equals the manifest's pair count. H numbers may be reported only on FULL (Grok #24.6).
+ * FULL = every count equals the manifest's pair count, and the pair triples are exactly the manifest's set, each once (Grok #28.2).
+ * Both manifest copies (the committed repo copy and <heldout>/heldout-2-manifest.json) must be byte-identical (Grok #28.1). H numbers may be reported only on FULL (Grok #24.6).
  *
  *   npx tsx scripts/calibration/label-check-2.ts <the --heldout directory, outside the repository>
  */
@@ -30,6 +31,8 @@ export function labelCounts(files: PairFiles[], manifest: ManifestPair[]): { lin
   const fnOf = (l: Record<string, unknown>) => { const loc = l.location as Record<string, unknown> | undefined; return typeof loc?.function === "string" ? loc.function : ""; };
   let present = 0; let changed = 0;
   files.forEach((f, i) => { const fn = fnOf(parsed[i]!); const v = fn ? functionText(f.vulnerable, fn) : ""; if (v) { present++; if (functionText(f.fixed, fn) !== v) changed++; } });
+  const fileTriples = new Set(files.map((f) => `${sha(f.vulnerable)}|${sha(f.fixed)}|${sha(f.label)}`));
+  const bijection = fileTriples.size === manifest.length && triples.size === manifest.length && [...fileTriples].every((t) => triples.has(t));
   const lines: Array<[string, number]> = [
     ["manifest pairs", manifest.length], ["pair directories", files.length],
     ["label.json matching a manifest label_sha256", files.filter((f) => labelShas.has(sha(f.label))).length],
@@ -37,15 +40,18 @@ export function labelCounts(files: PairFiles[], manifest: ManifestPair[]): { lin
     ...Object.entries(keyCounts(parsed)).map(([k, n]) => [`${k} non-empty`, n] as [string, number]),
     ["labelled function present in vulnerable.sol", present], ["labelled function changed in fixed.sol", changed],
   ];
-  const full = manifest.length > 0 && lines.every(([, n]) => n === manifest.length);
+  lines.push(["distinct pair triples, equal to the manifest's set", bijection ? fileTriples.size : 0]);
+  const full = manifest.length > 0 && bijection && lines.every(([, n]) => n === manifest.length);
   return { lines, full };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname)) {
   try {
     const dir = process.argv[2]; const ROOT = resolve(new URL("../..", import.meta.url).pathname);
-    if (!dir || resolve(dir).startsWith(`${ROOT}/`)) { console.error("give the --heldout directory (outside the repository)"); process.exit(2); }
-    const manifest = (JSON.parse(readFileSync(join(ROOT, "eval/brief/N-12/heldout-2-manifest.json"), "utf8")) as { pairs: ManifestPair[] }).pairs;
+    if (!dir || resolve(dir) === ROOT || resolve(dir).startsWith(`${ROOT}/`)) { console.error("give the --heldout directory (outside the repository)"); process.exit(2); }
+    const repoCopy = readFileSync(join(ROOT, "eval/brief/N-12/heldout-2-manifest.json")); const heldCopy = readFileSync(join(dir, "heldout-2-manifest.json"));
+    if (!repoCopy.equals(heldCopy)) throw new Error("manifest copies differ"); // Grok #28.1: the committed copy and the heldout copy are byte-identical
+    const manifest = (JSON.parse(repoCopy.toString("utf8")) as { pairs: ManifestPair[] }).pairs;
     const files = readdirSync(join(dir, "pairs")).map((id) => ({ label: readFileSync(join(dir, "pairs", id, "label.json"), "utf8"),
       vulnerable: readFileSync(join(dir, "pairs", id, "vulnerable.sol"), "utf8"), fixed: readFileSync(join(dir, "pairs", id, "fixed.sol"), "utf8") }));
     const { lines, full } = labelCounts(files, manifest);
