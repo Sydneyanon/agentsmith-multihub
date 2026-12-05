@@ -92,4 +92,10 @@ describe("SK-signature-1 candidate", () => {
     for (const name of ["ttl", "lifetime", "endTime", "validity", "timeout"]) expect(f(", uint t", `require(${name}(t)); operators[o][op] = true;`).filter((m) => m === "M-SIG-DEADLINE")).toEqual([]);
     expect(f("", "approvedTotal += 1;")).toEqual([]);
   });
+  it("r1: a one-argument member .recover( that is not signature recovery does not count; the OZ using-ECDSA form does", () => {
+    const st = "address public signer; mapping(address=>uint) public bal;";
+    expect(run(`function f(address t, uint a) external { IRec(t).recover(msg.sender); bal[msg.sender] += a; }`, st)).toEqual([]);
+    expect(run(`function f(bytes32 h, bytes calldata sig, uint a) external { require(h.recover(sig) == signer); bal[msg.sender] += a; }`, `using ECDSA for bytes32; ${st}`)).toEqual(["M-SIG-REPLAY"]);
+    expect(run(`function f(bytes32 h, uint8 v, bytes32 r, bytes32 s, uint a) external { require(lib.recover(h, v, r, s) == signer); bal[msg.sender] += a; }`, st)).toEqual(["M-SIG-REPLAY"]);
+  });
 });

@@ -24,8 +24,12 @@ export const CANDIDATE_ID = "signature/1 (SK-signature-1)";
 export type Mechanism = "M-SIG-REPLAY" | "M-SIG-MALLEABLE" | "M-SIG-DEADLINE" | "M-SIG-ZERO" | "M-SIG-DOMAIN";
 export interface SignatureFinding { class: "signature-replay"; mechanism: Mechanism; contract: string; function: string; file: string; line: number; claim: string; detail: Record<string, string | number | boolean | null> }
 
-/** a recovery CALL: never a declaration (`function recover(`), never the bare word */
-const VERIFY = /(?<!function\s+)\becrecover\s*\(|\.\s*(?:recover|tryRecover|isValidSignatureNow)\s*\(|(?<!function\s+)\bisValidSignatureNow\s*\(/;
+/** a recovery CALL: never a declaration (`function recover(`), never the bare word. A one-argument member `.recover(x)` /
+ * `.tryRecover(x)` counts only where the contract has `using ECDSA for` (the OZ `digest.recover(sig)` form); with two or more
+ * arguments, or on an ECDSA / SignatureChecker receiver, it always counts (Grok 0bd36050 #38 r1). */
+const VERIFY_CORE = /(?<!function\s+)\becrecover\s*\(|\b(?:ECDSA|SignatureChecker)\s*\.\s*(?:recover|tryRecover|isValidSignatureNow)\s*\(|\.\s*(?:recover|tryRecover)\s*\([^(),;]*(?:\([^()]*\)[^(),;]*)*,|\.\s*isValidSignatureNow\s*\(|(?<!function\s+)\bisValidSignatureNow\s*\(/;
+const VERIFY_USING = /\.\s*(?:recover|tryRecover)\s*\(/;
+const USING_ECDSA = /\busing\s+(?:ECDSA|SignatureChecker)\s+for\b/;
 const S_RANGE = /0x7[fF]{7}[0-9a-fA-F]*|secp256k1|\bECDSA\s*\.\s*(?:recover|tryRecover)\b|SignatureChecker/;
 const NONCE_USE = /\bnonces?\s*\[[^\]]*\]\s*\+\+|\+\+\s*nonces?\b|\b\w*[nN]once\w*\s*\(|\b_?nonces?\s*(?:\[[^\]]*\]\s*)?\.\s*increment\s*\(/;
 /** account-keyed permission mappings (allowance-style) and delegate/operator assignments */
@@ -77,6 +81,7 @@ export function signatureFindings(sources: ReadonlyArray<{ path: string; text: s
     const chain = ix.linearize(c.name);
     const stateVars = chain.flatMap((k) => k.stateVars);
     const contractText = chain.map((k) => (lines.get(k.file) ?? []).slice(k.startLine - 1, k.endLine).join("\n")).join("\n");
+    const usingEcdsa = USING_ECDSA.test(contractText);
     const mutableAddr = stateVars.filter((v) => /^address\b/.test(v.type) && !v.immutable && !v.constant).map((v) => v.name);
     // DOMAIN: immutables assigned at deployment from an expression (with the helpers it calls) over block.chainid
     const cachedSeparators = stateVars.filter((v) => v.immutable && /bytes32/.test(v.type)).map((v) => v.name).filter((n) => {
@@ -88,7 +93,8 @@ export function signatureFindings(sources: ReadonlyArray<{ path: string; text: s
     for (const fn of ix.deployedEntryPoints(c.name)) {
       if (/\b(view|pure)\b/.test(fn.mutability) || fn.kind === "constructor") continue;
       const text = textWithHelpers(ix, lines, fn);
-      const at = text.search(VERIFY); if (at < 0) continue;
+      const core = text.search(VERIFY_CORE); const viaUsing = usingEcdsa ? text.search(VERIFY_USING) : -1;
+      const at = core < 0 ? viaUsing : viaUsing < 0 ? core : Math.min(core, viaUsing); if (at < 0) continue;
       const line = fn.startLine + text.slice(0, at).split("\n").length - 1;
       const tr = a.trace(fn).events;
       const writes = tr.filter((e) => e.k === "write") as Array<Extract<(typeof tr)[number], { k: "write" }>>;

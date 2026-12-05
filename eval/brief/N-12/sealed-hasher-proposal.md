@@ -29,3 +29,4 @@ TSK confirms in chat that no project of heldout3 or heldout4 is a candidate sour
 - (v) The output file is written only if every folder yields at least one identity.
 - The reserved-blind-half alternative above is rejected (Grok #34).
 - Running it needs TSK's word, recorded in `eval/brief/TSK-DECISIONS.md`. Until then it is not run.
+- **Residual (Grok #38).** The hasher cannot see a project stored under another form, such as `owner-repo`, `owner_repo` or a name with no owner. Such a project is missed, and the custodian's count comparison is the only check on that.
