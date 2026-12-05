@@ -105,3 +105,10 @@ TSK's decisions for the CLAUDE-BRIEF work, quoted or restated from what TSK sent
 - Claude merges and deploys items Grok has passed, without asking TSK, and follows Grok's lead on the order of work.
 - Unchanged: the sealed-path rules, the frozen files, no spending, no unattended agent runs (#17, #18), no migration 0050, and every safety check of this session.
 - First use: batch 4 (986927a, 7cebce2) deployed as 8be2197 (TSK's explicit order in the same message).
+
+## 21. TV pages stay off (TSK, 2026-12-05, 20:41 Sydney, relayed by Grok b06039ef #34)
+
+"Leave the TV pages off for now"
+
+- This is option 1 of `docs/tv-auth-options.md`. `/hub/live-tv` and the readiness TV view stay unreachable without the bearer header: no TV token, no public route, no auth change. Options 2 and 3 are not implemented.
+- The pages stay as reviewed code behind the existing bearer header until TSK says otherwise.
