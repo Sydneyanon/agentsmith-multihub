@@ -1,0 +1,28 @@
+{
+ "schema": "agentsmith-leak-tokens/1",
+ "for": "CH-1 (C4) and HU-1 (U4): label leaks in identifiers and string literals of a trial input file",
+ "rule": [
+  "Scanned text: the input file with comments blanked (comments never reach the model). Member names of the builtins block, msg, tx and abi (block.timestamp, msg.sender, ...) and Solidity keywords are not scanned.",
+  "Identifiers: every [A-Za-z_$][A-Za-z0-9_$]* token of the code with string contents removed. String literals: the contents of every \"...\" or '...' literal.",
+  "Words: an identifier or literal is split into lowercase words at '_', '$', digits, non-alphanumerics, a lower-to-upper change (withdrawAll: withdraw, all) and an upper run before a capitalised word (ERC20Token: erc, token).",
+  "A token matches when some word starts with it (prefix match), or, for tokens of 6 letters or more, when the lowercase letters of the whole identifier or literal, joined without separators, contain it (frontRun -> frontrun).",
+  "An identifier listed in allow_identifiers, a literal starting with one of allow_string_prefixes, or a literal that is a path to <name>.sol with <name> in allow_identifiers (an import of that library), is a standard-library name: its hits are recorded as allowed and do not set the flag.",
+  "An identifier starting with one of identifier_prefixes is a hit with that prefix as its token (the N-13 mutation generator names its inserted variables and modifiers __mut...: a marker of the fixed version).",
+  "The flag is set by any other hit. Every hit is recorded with its token, the identifier or literal, its kind and its line.",
+  "Renaming (where safe: no import, no such name inside a string literal, and the renamed file compiles with the solc that compiles the blanked original): top-level contract, interface and library names with a hit become Contract<n>, Interface<n>, Library<n>; identifiers with an identifier_prefixes hit become _k<n>."
+ ],
+ "tokens": [
+  "overflow", "underflow", "reentran", "vulnerable", "vuln", "fixed", "safe", "unsafe", "mutant", "mutation", "mutated",
+  "exploit", "attack", "hack", "bug", "victim", "honeypot", "timestamp", "random", "dos", "frontrun", "unchecked", "insecure",
+  "malicious", "backdoor", "arithmetic", "manipulat", "replay", "malleab", "denial", "grief"
+ ],
+ "allow_identifiers": [
+  "SafeMath", "SignedSafeMath", "SafeERC20", "SafeCast", "SafeTransferLib", "safeTransfer", "safeTransferFrom", "safeApprove",
+  "safeIncreaseAllowance", "safeDecreaseAllowance", "safeMint", "_safeMint", "_safeTransfer", "_safeTransferFrom", "safeBatchTransferFrom",
+  "_doSafeTransferAcceptanceCheck", "_doSafeBatchTransferAcceptanceCheck", "ReentrancyGuard", "ReentrancyGuardUpgradeable", "nonReentrant",
+  "_nonReentrantBefore", "_nonReentrantAfter", "_reentrancyGuardEntered", "__ReentrancyGuard_init", "__ReentrancyGuard_init_unchained",
+  "FixedPoint96", "FixedPoint128", "FixedPointMathLib", "fulfillRandomWords", "rawFulfillRandomWords", "requestRandomWords", "safeTransferETH"
+ ],
+ "allow_string_prefixes": ["SafeERC20:", "SafeMath:", "SafeCast:", "ReentrancyGuard:", "@safe-contracts/", "memory-safe"],
+ "identifier_prefixes": ["__mut"]
+}

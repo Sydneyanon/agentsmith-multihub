@@ -1,0 +1,7373 @@
+{
+ "schema": "agentsmith-hu1-labels/1",
+ "note": "read by Sentinel only; never given to the hunter",
+ "labels": [
+  {
+   "id": "renft-guard-fallback-handler",
+   "order": 1,
+   "group": "1 no-capability miss",
+   "class": "access-control",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "constructor",
+      "start": 52,
+      "end": 52
+     },
+     {
+      "name": "configureDependencies",
+      "start": 63,
+      "end": 73
+     },
+     {
+      "name": "requestPermissions",
+      "start": 84,
+      "end": 94
+     },
+     {
+      "name": "_loadValueFromCalldata",
+      "start": 108,
+      "end": 116
+     },
+     {
+      "name": "_revertSelectorOnActiveRental",
+      "start": 126,
+      "end": 136
+     },
+     {
+      "name": "_revertNonWhitelistedExtension",
+      "start": 143,
+      "end": 148
+     },
+     {
+      "name": "_forwardToHook",
+      "start": 159,
+      "end": 184
+     },
+     {
+      "name": "_checkTransaction",
+      "start": 195,
+      "end": 293
+     },
+     {
+      "name": "checkTransaction",
+      "start": 309,
+      "end": 345
+     },
+     {
+      "name": "checkAfterExecution",
+      "start": 353,
+      "end": 353
+     },
+     {
+      "name": "updateHookPath",
+      "start": 362,
+      "end": 364
+     },
+     {
+      "name": "updateHookStatus",
+      "start": 373,
+      "end": 378
+     }
+    ],
+    "fixed": [
+     {
+      "name": "constructor",
+      "start": 53,
+      "end": 53
+     },
+     {
+      "name": "configureDependencies",
+      "start": 64,
+      "end": 74
+     },
+     {
+      "name": "requestPermissions",
+      "start": 85,
+      "end": 95
+     },
+     {
+      "name": "_loadValueFromCalldata",
+      "start": 109,
+      "end": 117
+     },
+     {
+      "name": "_revertSelectorOnActiveRental",
+      "start": 127,
+      "end": 137
+     },
+     {
+      "name": "_revertNonWhitelistedExtension",
+      "start": 144,
+      "end": 149
+     },
+     {
+      "name": "_forwardToHook",
+      "start": 160,
+      "end": 185
+     },
+     {
+      "name": "_checkTransaction",
+      "start": 196,
+      "end": 301
+     },
+     {
+      "name": "checkTransaction",
+      "start": 317,
+      "end": 353
+     },
+     {
+      "name": "checkAfterExecution",
+      "start": 361,
+      "end": 361
+     },
+     {
+      "name": "updateHookPath",
+      "start": 370,
+      "end": 372
+     },
+     {
+      "name": "updateHookStatus",
+      "start": 381,
+      "end": 386
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 379,
+    "fixed": 387
+   },
+   "kind": "dev-pair",
+   "functions": [
+    "_checkTransaction"
+   ],
+   "marked_lines": [],
+   "n11_lines": null,
+   "marked_agrees_n11": null
+  },
+  {
+   "id": "angle-transmuter-libgetters-unsafe-cast",
+   "order": 2,
+   "group": "1 no-capability miss",
+   "class": "arithmetic",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "getCollateralRatio",
+      "start": 29,
+      "end": 89
+     }
+    ],
+    "fixed": [
+     {
+      "name": "getCollateralRatio",
+      "start": 31,
+      "end": 91
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 90,
+    "fixed": 92
+   },
+   "kind": "dev-pair",
+   "functions": [
+    "getCollateralRatio"
+   ],
+   "marked_lines": [],
+   "n11_lines": null,
+   "marked_agrees_n11": null
+  },
+  {
+   "id": "oz-uupsupgradeable-onlyproxy",
+   "order": 3,
+   "group": "1 no-capability miss",
+   "class": "initializer",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "upgradeTo",
+      "start": 27,
+      "end": 30
+     },
+     {
+      "name": "upgradeToAndCall",
+      "start": 40,
+      "end": 43
+     }
+    ],
+    "fixed": [
+     {
+      "name": "onlyProxy",
+      "start": 30,
+      "end": 34
+     },
+     {
+      "name": "upgradeTo",
+      "start": 43,
+      "end": 46
+     },
+     {
+      "name": "upgradeToAndCall",
+      "start": 56,
+      "end": 59
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 56,
+    "fixed": 72
+   },
+   "kind": "dev-pair",
+   "functions": [
+    "upgradeTo",
+    "upgradeToAndCall"
+   ],
+   "marked_lines": [],
+   "n11_lines": null,
+   "marked_agrees_n11": null
+  },
+  {
+   "id": "revert-lend-v3oracle-decimals-overflow",
+   "order": 4,
+   "group": "1 no-capability miss",
+   "class": "arithmetic",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "constructor",
+      "start": 74,
+      "end": 84
+     },
+     {
+      "name": "getValue",
+      "start": 95,
+      "end": 131
+     },
+     {
+      "name": "_checkPoolPrice",
+      "start": 133,
+      "end": 137
+     },
+     {
+      "name": "_requireMaxDifference",
+      "start": 139,
+      "end": 151
+     },
+     {
+      "name": "getPositionBreakdown",
+      "start": 163,
+      "end": 182
+     },
+     {
+      "name": "setMaxPoolPriceDifference",
+      "start": 186,
+      "end": 189
+     },
+     {
+      "name": "setTokenConfig",
+      "start": 199,
+      "end": 238
+     },
+     {
+      "name": "setOracleMode",
+      "start": 243,
+      "end": 255
+     },
+     {
+      "name": "setEmergencyAdmin",
+      "start": 259,
+      "end": 262
+     },
+     {
+      "name": "_getReferenceTokenPriceX96",
+      "start": 266,
+      "end": 320
+     },
+     {
+      "name": "_getChainlinkPriceX96",
+      "start": 323,
+      "end": 337
+     },
+     {
+      "name": "_getTWAPPriceX96",
+      "start": 340,
+      "end": 349
+     },
+     {
+      "name": "_getReferencePoolPriceX96",
+      "start": 353,
+      "end": 369
+     },
+     {
+      "name": "_initializeState",
+      "start": 390,
+      "end": 418
+     },
+     {
+      "name": "_getAmounts",
+      "start": 421,
+      "end": 437
+     },
+     {
+      "name": "_getUncollectedFees",
+      "start": 440,
+      "end": 464
+     },
+     {
+      "name": "_getFeeGrowthInside",
+      "start": 467,
+      "end": 491
+     },
+     {
+      "name": "_getPool",
+      "start": 494,
+      "end": 496
+     }
+    ],
+    "fixed": [
+     {
+      "name": "constructor",
+      "start": 74,
+      "end": 84
+     },
+     {
+      "name": "getValue",
+      "start": 95,
+      "end": 131
+     },
+     {
+      "name": "_checkPoolPrice",
+      "start": 133,
+      "end": 137
+     },
+     {
+      "name": "_requireMaxDifference",
+      "start": 139,
+      "end": 151
+     },
+     {
+      "name": "getPositionBreakdown",
+      "start": 163,
+      "end": 182
+     },
+     {
+      "name": "setMaxPoolPriceDifference",
+      "start": 186,
+      "end": 189
+     },
+     {
+      "name": "setTokenConfig",
+      "start": 199,
+      "end": 238
+     },
+     {
+      "name": "setOracleMode",
+      "start": 243,
+      "end": 255
+     },
+     {
+      "name": "setEmergencyAdmin",
+      "start": 259,
+      "end": 262
+     },
+     {
+      "name": "_getReferenceTokenPriceX96",
+      "start": 266,
+      "end": 325
+     },
+     {
+      "name": "_getChainlinkPriceX96",
+      "start": 328,
+      "end": 342
+     },
+     {
+      "name": "_getTWAPPriceX96",
+      "start": 345,
+      "end": 354
+     },
+     {
+      "name": "_getReferencePoolPriceX96",
+      "start": 358,
+      "end": 374
+     },
+     {
+      "name": "_initializeState",
+      "start": 395,
+      "end": 423
+     },
+     {
+      "name": "_getAmounts",
+      "start": 426,
+      "end": 442
+     },
+     {
+      "name": "_getUncollectedFees",
+      "start": 445,
+      "end": 469
+     },
+     {
+      "name": "_getFeeGrowthInside",
+      "start": 472,
+      "end": 496
+     },
+     {
+      "name": "_getPool",
+      "start": 499,
+      "end": 501
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 497,
+    "fixed": 502
+   },
+   "kind": "dev-pair",
+   "functions": [
+    "_getReferenceTokenPriceX96"
+   ],
+   "marked_lines": [],
+   "n11_lines": null,
+   "marked_agrees_n11": null
+  },
+  {
+   "id": "caviar-factory-predictable-salt",
+   "order": 5,
+   "group": "1 no-capability miss",
+   "class": "front-running",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "constructor",
+      "start": 53,
+      "end": 53
+     },
+     {
+      "name": "receive",
+      "start": 55,
+      "end": 55
+     },
+     {
+      "name": "create",
+      "start": 71,
+      "end": 125
+     },
+     {
+      "name": "setPrivatePoolMetadata",
+      "start": 129,
+      "end": 131
+     },
+     {
+      "name": "setPrivatePoolImplementation",
+      "start": 135,
+      "end": 137
+     },
+     {
+      "name": "setProtocolFeeRate",
+      "start": 141,
+      "end": 143
+     },
+     {
+      "name": "withdraw",
+      "start": 148,
+      "end": 156
+     },
+     {
+      "name": "tokenURI",
+      "start": 161,
+      "end": 163
+     },
+     {
+      "name": "predictPoolDeploymentAddress",
+      "start": 168,
+      "end": 170
+     }
+    ],
+    "fixed": [
+     {
+      "name": "constructor",
+      "start": 53,
+      "end": 53
+     },
+     {
+      "name": "receive",
+      "start": 55,
+      "end": 55
+     },
+     {
+      "name": "create",
+      "start": 71,
+      "end": 126
+     },
+     {
+      "name": "setPrivatePoolMetadata",
+      "start": 130,
+      "end": 132
+     },
+     {
+      "name": "setPrivatePoolImplementation",
+      "start": 136,
+      "end": 138
+     },
+     {
+      "name": "setProtocolFeeRate",
+      "start": 142,
+      "end": 144
+     },
+     {
+      "name": "withdraw",
+      "start": 149,
+      "end": 157
+     },
+     {
+      "name": "tokenURI",
+      "start": 162,
+      "end": 164
+     },
+     {
+      "name": "predictPoolDeploymentAddress",
+      "start": 169,
+      "end": 171
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 171,
+    "fixed": 172
+   },
+   "kind": "dev-pair",
+   "functions": [
+    "create"
+   ],
+   "marked_lines": [],
+   "n11_lines": null,
+   "marked_agrees_n11": null
+  },
+  {
+   "id": "oz-ecdsa-compact-malleability",
+   "order": 6,
+   "group": "1 no-capability miss",
+   "class": "signature",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "_throwError",
+      "start": 23,
+      "end": 35
+     },
+     {
+      "name": "tryRecover",
+      "start": 57,
+      "end": 88
+     },
+     {
+      "name": "recover",
+      "start": 104,
+      "end": 108
+     },
+     {
+      "name": "tryRecover",
+      "start": 117,
+      "end": 125
+     },
+     {
+      "name": "recover",
+      "start": 132,
+      "end": 140
+     },
+     {
+      "name": "tryRecover",
+      "start": 148,
+      "end": 177
+     },
+     {
+      "name": "recover",
+      "start": 183,
+      "end": 192
+     },
+     {
+      "name": "toEthSignedMessageHash",
+      "start": 202,
+      "end": 206
+     },
+     {
+      "name": "toEthSignedMessageHash",
+      "start": 216,
+      "end": 218
+     },
+     {
+      "name": "toTypedDataHash",
+      "start": 229,
+      "end": 231
+     }
+    ],
+    "fixed": [
+     {
+      "name": "_throwError",
+      "start": 23,
+      "end": 35
+     },
+     {
+      "name": "tryRecover",
+      "start": 57,
+      "end": 74
+     },
+     {
+      "name": "recover",
+      "start": 90,
+      "end": 94
+     },
+     {
+      "name": "tryRecover",
+      "start": 103,
+      "end": 111
+     },
+     {
+      "name": "recover",
+      "start": 118,
+      "end": 126
+     },
+     {
+      "name": "tryRecover",
+      "start": 134,
+      "end": 163
+     },
+     {
+      "name": "recover",
+      "start": 169,
+      "end": 178
+     },
+     {
+      "name": "toEthSignedMessageHash",
+      "start": 188,
+      "end": 192
+     },
+     {
+      "name": "toEthSignedMessageHash",
+      "start": 202,
+      "end": 204
+     },
+     {
+      "name": "toTypedDataHash",
+      "start": 215,
+      "end": 217
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 232,
+    "fixed": 218
+   },
+   "kind": "dev-pair",
+   "functions": [
+    "tryRecover"
+   ],
+   "marked_lines": [],
+   "n11_lines": null,
+   "marked_agrees_n11": null
+  },
+  {
+   "id": "angle-transmuter-redeemer-reentrancy",
+   "order": 7,
+   "group": "1 no-capability miss",
+   "class": "reentrancy",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "redeem",
+      "start": 60,
+      "end": 67
+     },
+     {
+      "name": "redeemWithForfeit",
+      "start": 72,
+      "end": 80
+     },
+     {
+      "name": "updateNormalizer",
+      "start": 85,
+      "end": 88
+     },
+     {
+      "name": "quoteRedemptionCurve",
+      "start": 91,
+      "end": 95
+     },
+     {
+      "name": "_redeem",
+      "start": 102,
+      "end": 136
+     },
+     {
+      "name": "_quoteRedemptionCurve",
+      "start": 140,
+      "end": 172
+     },
+     {
+      "name": "_updateNormalizer",
+      "start": 175,
+      "end": 212
+     }
+    ],
+    "fixed": [
+     {
+      "name": "redeem",
+      "start": 61,
+      "end": 68
+     },
+     {
+      "name": "redeemWithForfeit",
+      "start": 73,
+      "end": 81
+     },
+     {
+      "name": "updateNormalizer",
+      "start": 86,
+      "end": 89
+     },
+     {
+      "name": "quoteRedemptionCurve",
+      "start": 92,
+      "end": 96
+     },
+     {
+      "name": "_redeem",
+      "start": 103,
+      "end": 137
+     },
+     {
+      "name": "_quoteRedemptionCurve",
+      "start": 141,
+      "end": 173
+     },
+     {
+      "name": "_updateNormalizer",
+      "start": 176,
+      "end": 213
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 213,
+    "fixed": 214
+   },
+   "kind": "dev-pair",
+   "functions": [
+    "_redeem"
+   ],
+   "marked_lines": [],
+   "n11_lines": null,
+   "marked_agrees_n11": null
+  },
+  {
+   "id": "renft-signer-eip712",
+   "order": 8,
+   "group": "1 no-capability miss",
+   "class": "signature",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "constructor",
+      "start": 44,
+      "end": 65
+     },
+     {
+      "name": "_validateFulfiller",
+      "start": 76,
+      "end": 87
+     },
+     {
+      "name": "_validateProtocolSignatureExpiration",
+      "start": 94,
+      "end": 99
+     },
+     {
+      "name": "_recoverSignerFromPayload",
+      "start": 107,
+      "end": 116
+     },
+     {
+      "name": "_deriveItemHash",
+      "start": 125,
+      "end": 138
+     },
+     {
+      "name": "_deriveHookHash",
+      "start": 147,
+      "end": 153
+     },
+     {
+      "name": "_deriveRentalOrderHash",
+      "start": 162,
+      "end": 195
+     },
+     {
+      "name": "_deriveOrderFulfillmentHash",
+      "start": 204,
+      "end": 209
+     },
+     {
+      "name": "_deriveOrderMetadataHash",
+      "start": 218,
+      "end": 239
+     },
+     {
+      "name": "_deriveRentPayloadHash",
+      "start": 248,
+      "end": 262
+     },
+     {
+      "name": "_deriveDomainSeparator",
+      "start": 273,
+      "end": 288
+     },
+     {
+      "name": "_deriveTypehashes",
+      "start": 298,
+      "end": 327
+     },
+     {
+      "name": "_deriveRentalTypehashes",
+      "start": 339,
+      "end": 408
+     }
+    ],
+    "fixed": [
+     {
+      "name": "constructor",
+      "start": 44,
+      "end": 65
+     },
+     {
+      "name": "_validateFulfiller",
+      "start": 76,
+      "end": 87
+     },
+     {
+      "name": "_validateProtocolSignatureExpiration",
+      "start": 94,
+      "end": 99
+     },
+     {
+      "name": "_recoverSignerFromPayload",
+      "start": 107,
+      "end": 116
+     },
+     {
+      "name": "_deriveItemHash",
+      "start": 125,
+      "end": 138
+     },
+     {
+      "name": "_deriveHookHash",
+      "start": 147,
+      "end": 153
+     },
+     {
+      "name": "_deriveRentalOrderHash",
+      "start": 162,
+      "end": 196
+     },
+     {
+      "name": "_deriveOrderFulfillmentHash",
+      "start": 205,
+      "end": 210
+     },
+     {
+      "name": "_deriveOrderMetadataHash",
+      "start": 219,
+      "end": 242
+     },
+     {
+      "name": "_deriveRentPayloadHash",
+      "start": 251,
+      "end": 265
+     },
+     {
+      "name": "_deriveDomainSeparator",
+      "start": 276,
+      "end": 291
+     },
+     {
+      "name": "_deriveTypehashes",
+      "start": 301,
+      "end": 330
+     },
+     {
+      "name": "_deriveRentalTypehashes",
+      "start": 342,
+      "end": 411
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 409,
+    "fixed": 412
+   },
+   "kind": "dev-pair",
+   "functions": [
+    "_deriveHookHash",
+    "_deriveRentalOrderHash",
+    "_deriveOrderMetadataHash",
+    "_deriveRentalTypehashes"
+   ],
+   "marked_lines": [],
+   "n11_lines": null,
+   "marked_agrees_n11": null
+  },
+  {
+   "id": "angle-transmuter-swapper-reentrancy",
+   "order": 9,
+   "group": "1 no-capability miss",
+   "class": "reentrancy",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "swapExactInput",
+      "start": 76,
+      "end": 90
+     },
+     {
+      "name": "swapExactInputWithPermit",
+      "start": 93,
+      "end": 106
+     },
+     {
+      "name": "swapExactOutput",
+      "start": 112,
+      "end": 126
+     },
+     {
+      "name": "swapExactOutputWithPermit",
+      "start": 129,
+      "end": 142
+     },
+     {
+      "name": "quoteIn",
+      "start": 152,
+      "end": 159
+     },
+     {
+      "name": "quoteOut",
+      "start": 162,
+      "end": 169
+     },
+     {
+      "name": "_swap",
+      "start": 176,
+      "end": 222
+     },
+     {
+      "name": "_quoteMintExactInput",
+      "start": 229,
+      "end": 236
+     },
+     {
+      "name": "_quoteMintExactOutput",
+      "start": 239,
+      "end": 246
+     },
+     {
+      "name": "_quoteBurnExactOutput",
+      "start": 249,
+      "end": 257
+     },
+     {
+      "name": "_quoteBurnExactInput",
+      "start": 260,
+      "end": 268
+     },
+     {
+      "name": "_quoteFees",
+      "start": 273,
+      "end": 444
+     },
+     {
+      "name": "_checkAmounts",
+      "start": 448,
+      "end": 452
+     },
+     {
+      "name": "_getMintBurn",
+      "start": 458,
+      "end": 475
+     },
+     {
+      "name": "_getMint",
+      "start": 478,
+      "end": 487
+     },
+     {
+      "name": "_buildPermitTransferPayload",
+      "start": 491,
+      "end": 514
+     },
+     {
+      "name": "_computeFee",
+      "start": 521,
+      "end": 528
+     },
+     {
+      "name": "_isMint",
+      "start": 531,
+      "end": 533
+     },
+     {
+      "name": "_isExact",
+      "start": 536,
+      "end": 538
+     },
+     {
+      "name": "_applyFeeMint",
+      "start": 541,
+      "end": 548
+     },
+     {
+      "name": "_invertFeeMint",
+      "start": 552,
+      "end": 559
+     },
+     {
+      "name": "_applyFeeBurn",
+      "start": 562,
+      "end": 568
+     },
+     {
+      "name": "_invertFeeBurn",
+      "start": 572,
+      "end": 578
+     }
+    ],
+    "fixed": [
+     {
+      "name": "swapExactInput",
+      "start": 77,
+      "end": 91
+     },
+     {
+      "name": "swapExactInputWithPermit",
+      "start": 94,
+      "end": 107
+     },
+     {
+      "name": "swapExactOutput",
+      "start": 113,
+      "end": 127
+     },
+     {
+      "name": "swapExactOutputWithPermit",
+      "start": 130,
+      "end": 143
+     },
+     {
+      "name": "quoteIn",
+      "start": 153,
+      "end": 160
+     },
+     {
+      "name": "quoteOut",
+      "start": 163,
+      "end": 170
+     },
+     {
+      "name": "_swap",
+      "start": 177,
+      "end": 223
+     },
+     {
+      "name": "_quoteMintExactInput",
+      "start": 230,
+      "end": 237
+     },
+     {
+      "name": "_quoteMintExactOutput",
+      "start": 240,
+      "end": 247
+     },
+     {
+      "name": "_quoteBurnExactOutput",
+      "start": 250,
+      "end": 258
+     },
+     {
+      "name": "_quoteBurnExactInput",
+      "start": 261,
+      "end": 269
+     },
+     {
+      "name": "_quoteFees",
+      "start": 274,
+      "end": 445
+     },
+     {
+      "name": "_checkAmounts",
+      "start": 449,
+      "end": 453
+     },
+     {
+      "name": "_getMintBurn",
+      "start": 459,
+      "end": 476
+     },
+     {
+      "name": "_getMint",
+      "start": 479,
+      "end": 488
+     },
+     {
+      "name": "_buildPermitTransferPayload",
+      "start": 492,
+      "end": 515
+     },
+     {
+      "name": "_computeFee",
+      "start": 522,
+      "end": 529
+     },
+     {
+      "name": "_isMint",
+      "start": 532,
+      "end": 534
+     },
+     {
+      "name": "_isExact",
+      "start": 537,
+      "end": 539
+     },
+     {
+      "name": "_applyFeeMint",
+      "start": 542,
+      "end": 549
+     },
+     {
+      "name": "_invertFeeMint",
+      "start": 553,
+      "end": 560
+     },
+     {
+      "name": "_applyFeeBurn",
+      "start": 563,
+      "end": 569
+     },
+     {
+      "name": "_invertFeeBurn",
+      "start": 573,
+      "end": 579
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 579,
+    "fixed": 580
+   },
+   "kind": "dev-pair",
+   "functions": [
+    "_swap"
+   ],
+   "marked_lines": [],
+   "n11_lines": null,
+   "marked_agrees_n11": null
+  },
+  {
+   "id": "oz-erc1155supply-reentrancy",
+   "order": 10,
+   "group": "1 no-capability miss",
+   "class": "reentrancy",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "totalSupply",
+      "start": 21,
+      "end": 23
+     },
+     {
+      "name": "exists",
+      "start": 28,
+      "end": 30
+     },
+     {
+      "name": "_mint",
+      "start": 35,
+      "end": 43
+     },
+     {
+      "name": "_mintBatch",
+      "start": 48,
+      "end": 58
+     },
+     {
+      "name": "_burn",
+      "start": 63,
+      "end": 70
+     },
+     {
+      "name": "_burnBatch",
+      "start": 75,
+      "end": 84
+     }
+    ],
+    "fixed": [
+     {
+      "name": "totalSupply",
+      "start": 21,
+      "end": 23
+     },
+     {
+      "name": "exists",
+      "start": 28,
+      "end": 30
+     },
+     {
+      "name": "_beforeTokenTransfer",
+      "start": 35,
+      "end": 56
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 85,
+    "fixed": 57
+   },
+   "kind": "dev-pair",
+   "functions": [
+    "_mint",
+    "_mintBatch"
+   ],
+   "marked_lines": [],
+   "n11_lines": null,
+   "marked_agrees_n11": null
+  },
+  {
+   "id": "renft-create-erc1155-reentrancy",
+   "order": 11,
+   "group": "1 no-capability miss",
+   "class": "reentrancy",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "constructor",
+      "start": 66,
+      "end": 66
+     },
+     {
+      "name": "configureDependencies",
+      "start": 77,
+      "end": 90
+     },
+     {
+      "name": "requestPermissions",
+      "start": 101,
+      "end": 111
+     },
+     {
+      "name": "domainSeparator",
+      "start": 122,
+      "end": 124
+     },
+     {
+      "name": "getRentalOrderHash",
+      "start": 131,
+      "end": 135
+     },
+     {
+      "name": "getRentPayloadHash",
+      "start": 142,
+      "end": 146
+     },
+     {
+      "name": "getOrderMetadataHash",
+      "start": 153,
+      "end": 157
+     },
+     {
+      "name": "_emitRentalOrderStarted",
+      "start": 170,
+      "end": 189
+     },
+     {
+      "name": "_processBaseOrderOffer",
+      "start": 200,
+      "end": 241
+     },
+     {
+      "name": "_processPayOrderOffer",
+      "start": 252,
+      "end": 319
+     },
+     {
+      "name": "_processBaseOrderConsideration",
+      "start": 331,
+      "end": 363
+     },
+     {
+      "name": "_processPayeeOrderConsideration",
+      "start": 372,
+      "end": 441
+     },
+     {
+      "name": "_convertToItems",
+      "start": 453,
+      "end": 495
+     },
+     {
+      "name": "_addHooks",
+      "start": 506,
+      "end": 560
+     },
+     {
+      "name": "_rentFromZone",
+      "start": 570,
+      "end": 667
+     },
+     {
+      "name": "_isValidSeaportOrderType",
+      "start": 674,
+      "end": 678
+     },
+     {
+      "name": "_isValidtPayloadForOrder",
+      "start": 686,
+      "end": 696
+     },
+     {
+      "name": "_isValidOrderMetadata",
+      "start": 705,
+      "end": 723
+     },
+     {
+      "name": "_isValidSafeOwner",
+      "start": 731,
+      "end": 741
+     },
+     {
+      "name": "_checkExpectedRecipient",
+      "start": 750,
+      "end": 764
+     },
+     {
+      "name": "_executionInvariantChecks",
+      "start": 775,
+      "end": 798
+     },
+     {
+      "name": "_checkProtocolWhitelist",
+      "start": 805,
+      "end": 820
+     },
+     {
+      "name": "validateOrder",
+      "start": 839,
+      "end": 882
+     }
+    ],
+    "fixed": [
+     {
+      "name": "constructor",
+      "start": 71,
+      "end": 71
+     },
+     {
+      "name": "configureDependencies",
+      "start": 82,
+      "end": 95
+     },
+     {
+      "name": "requestPermissions",
+      "start": 106,
+      "end": 116
+     },
+     {
+      "name": "domainSeparator",
+      "start": 127,
+      "end": 129
+     },
+     {
+      "name": "getRentalOrderHash",
+      "start": 136,
+      "end": 140
+     },
+     {
+      "name": "getRentPayloadHash",
+      "start": 147,
+      "end": 151
+     },
+     {
+      "name": "getOrderMetadataHash",
+      "start": 158,
+      "end": 162
+     },
+     {
+      "name": "_emitRentalOrderStarted",
+      "start": 175,
+      "end": 194
+     },
+     {
+      "name": "_processBaseOrderOffer",
+      "start": 205,
+      "end": 246
+     },
+     {
+      "name": "_processPayOrderOffer",
+      "start": 257,
+      "end": 324
+     },
+     {
+      "name": "_processBaseOrderConsideration",
+      "start": 336,
+      "end": 368
+     },
+     {
+      "name": "_processPayeeOrderConsideration",
+      "start": 377,
+      "end": 446
+     },
+     {
+      "name": "_convertToItems",
+      "start": 458,
+      "end": 500
+     },
+     {
+      "name": "_addHooks",
+      "start": 511,
+      "end": 565
+     },
+     {
+      "name": "_rentFromZone",
+      "start": 575,
+      "end": 681
+     },
+     {
+      "name": "_isValidSeaportOrderType",
+      "start": 688,
+      "end": 692
+     },
+     {
+      "name": "_isValidtPayloadForOrder",
+      "start": 700,
+      "end": 710
+     },
+     {
+      "name": "_isValidOrderMetadata",
+      "start": 719,
+      "end": 737
+     },
+     {
+      "name": "_isValidSafeOwner",
+      "start": 745,
+      "end": 755
+     },
+     {
+      "name": "_executionInvariantChecks",
+      "start": 764,
+      "end": 780
+     },
+     {
+      "name": "_checkProtocolWhitelist",
+      "start": 787,
+      "end": 802
+     },
+     {
+      "name": "validateOrder",
+      "start": 821,
+      "end": 864
+     },
+     {
+      "name": "supportsInterface",
+      "start": 871,
+      "end": 877
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 883,
+    "fixed": 878
+   },
+   "kind": "dev-pair",
+   "functions": [
+    "_rentFromZone"
+   ],
+   "marked_lines": [],
+   "n11_lines": null,
+   "marked_agrees_n11": null
+  },
+  {
+   "id": "caviar-ethrouter-approval-dos",
+   "order": 12,
+   "group": "1 no-capability miss",
+   "class": "denial-of-service",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "receive",
+      "start": 86,
+      "end": 86
+     },
+     {
+      "name": "constructor",
+      "start": 88,
+      "end": 90
+     },
+     {
+      "name": "buy",
+      "start": 97,
+      "end": 144
+     },
+     {
+      "name": "sell",
+      "start": 152,
+      "end": 212
+     },
+     {
+      "name": "deposit",
+      "start": 222,
+      "end": 251
+     },
+     {
+      "name": "change",
+      "start": 257,
+      "end": 299
+     },
+     {
+      "name": "getRoyalty",
+      "start": 307,
+      "end": 322
+     }
+    ],
+    "fixed": [
+     {
+      "name": "receive",
+      "start": 86,
+      "end": 86
+     },
+     {
+      "name": "constructor",
+      "start": 88,
+      "end": 90
+     },
+     {
+      "name": "buy",
+      "start": 97,
+      "end": 144
+     },
+     {
+      "name": "sell",
+      "start": 152,
+      "end": 212
+     },
+     {
+      "name": "deposit",
+      "start": 222,
+      "end": 251
+     },
+     {
+      "name": "change",
+      "start": 257,
+      "end": 299
+     },
+     {
+      "name": "getRoyalty",
+      "start": 307,
+      "end": 322
+     },
+     {
+      "name": "_approveNfts",
+      "start": 324,
+      "end": 330
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 323,
+    "fixed": 331
+   },
+   "kind": "dev-pair",
+   "functions": [
+    "sell",
+    "deposit",
+    "change"
+   ],
+   "marked_lines": [],
+   "n11_lines": null,
+   "marked_agrees_n11": null
+  },
+  {
+   "id": "renft-stop-hook-dos",
+   "order": 13,
+   "group": "1 no-capability miss",
+   "class": "denial-of-service",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "constructor",
+      "start": 52,
+      "end": 52
+     },
+     {
+      "name": "configureDependencies",
+      "start": 63,
+      "end": 76
+     },
+     {
+      "name": "requestPermissions",
+      "start": 87,
+      "end": 99
+     },
+     {
+      "name": "_emitRentalOrderStopped",
+      "start": 111,
+      "end": 114
+     },
+     {
+      "name": "_validateRentalCanBeStoped",
+      "start": 126,
+      "end": 156
+     },
+     {
+      "name": "_reclaimRentedItems",
+      "start": 166,
+      "end": 183
+     },
+     {
+      "name": "_removeHooks",
+      "start": 194,
+      "end": 250
+     },
+     {
+      "name": "stopRent",
+      "start": 265,
+      "end": 306
+     },
+     {
+      "name": "stopRentBatch",
+      "start": 313,
+      "end": 364
+     }
+    ],
+    "fixed": [
+     {
+      "name": "constructor",
+      "start": 52,
+      "end": 52
+     },
+     {
+      "name": "configureDependencies",
+      "start": 63,
+      "end": 76
+     },
+     {
+      "name": "requestPermissions",
+      "start": 87,
+      "end": 99
+     },
+     {
+      "name": "_emitRentalOrderStopped",
+      "start": 111,
+      "end": 114
+     },
+     {
+      "name": "_validateRentalCanBeStoped",
+      "start": 126,
+      "end": 156
+     },
+     {
+      "name": "_reclaimRentedItems",
+      "start": 166,
+      "end": 183
+     },
+     {
+      "name": "_removeHooks",
+      "start": 194,
+      "end": 248
+     },
+     {
+      "name": "stopRent",
+      "start": 263,
+      "end": 304
+     },
+     {
+      "name": "stopRentBatch",
+      "start": 311,
+      "end": 362
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 365,
+    "fixed": 363
+   },
+   "kind": "dev-pair",
+   "functions": [
+    "_removeHooks"
+   ],
+   "marked_lines": [],
+   "n11_lines": null,
+   "marked_agrees_n11": null
+  },
+  {
+   "id": "oz-governor-proposal-frontrun",
+   "order": 14,
+   "group": "1 no-capability miss",
+   "class": "front-running",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "onlyGovernance",
+      "start": 71,
+      "end": 79
+     },
+     {
+      "name": "constructor",
+      "start": 84,
+      "end": 86
+     },
+     {
+      "name": "receive",
+      "start": 91,
+      "end": 93
+     },
+     {
+      "name": "supportsInterface",
+      "start": 98,
+      "end": 122
+     },
+     {
+      "name": "name",
+      "start": 127,
+      "end": 129
+     },
+     {
+      "name": "version",
+      "start": 134,
+      "end": 136
+     },
+     {
+      "name": "hashProposal",
+      "start": 151,
+      "end": 158
+     },
+     {
+      "name": "state",
+      "start": 163,
+      "end": 197
+     },
+     {
+      "name": "proposalThreshold",
+      "start": 202,
+      "end": 204
+     },
+     {
+      "name": "proposalSnapshot",
+      "start": 209,
+      "end": 211
+     },
+     {
+      "name": "proposalDeadline",
+      "start": 216,
+      "end": 218
+     },
+     {
+      "name": "proposalProposer",
+      "start": 223,
+      "end": 225
+     },
+     {
+      "name": "_defaultParams",
+      "start": 261,
+      "end": 263
+     },
+     {
+      "name": "propose",
+      "start": 268,
+      "end": 315
+     },
+     {
+      "name": "execute",
+      "start": 320,
+      "end": 342
+     },
+     {
+      "name": "cancel",
+      "start": 347,
+      "end": 357
+     },
+     {
+      "name": "_execute",
+      "start": 362,
+      "end": 374
+     },
+     {
+      "name": "_beforeExecute",
+      "start": 379,
+      "end": 393
+     },
+     {
+      "name": "_afterExecute",
+      "start": 398,
+      "end": 410
+     },
+     {
+      "name": "_cancel",
+      "start": 418,
+      "end": 439
+     },
+     {
+      "name": "getVotes",
+      "start": 444,
+      "end": 446
+     },
+     {
+      "name": "getVotesWithParams",
+      "start": 451,
+      "end": 457
+     },
+     {
+      "name": "castVote",
+      "start": 462,
+      "end": 465
+     },
+     {
+      "name": "castVoteWithReason",
+      "start": 470,
+      "end": 477
+     },
+     {
+      "name": "castVoteWithReasonAndParams",
+      "start": 482,
+      "end": 490
+     },
+     {
+      "name": "castVoteBySig",
+      "start": 495,
+      "end": 509
+     },
+     {
+      "name": "castVoteWithReasonAndParamsBySig",
+      "start": 514,
+      "end": 541
+     },
+     {
+      "name": "_castVote",
+      "start": 549,
+      "end": 556
+     },
+     {
+      "name": "_castVote",
+      "start": 564,
+      "end": 584
+     },
+     {
+      "name": "relay",
+      "start": 592,
+      "end": 595
+     },
+     {
+      "name": "_executor",
+      "start": 601,
+      "end": 603
+     },
+     {
+      "name": "onERC721Received",
+      "start": 608,
+      "end": 610
+     },
+     {
+      "name": "onERC1155Received",
+      "start": 615,
+      "end": 623
+     },
+     {
+      "name": "onERC1155BatchReceived",
+      "start": 628,
+      "end": 636
+     }
+    ],
+    "fixed": [
+     {
+      "name": "onlyGovernance",
+      "start": 71,
+      "end": 79
+     },
+     {
+      "name": "constructor",
+      "start": 84,
+      "end": 86
+     },
+     {
+      "name": "receive",
+      "start": 91,
+      "end": 93
+     },
+     {
+      "name": "supportsInterface",
+      "start": 98,
+      "end": 122
+     },
+     {
+      "name": "name",
+      "start": 127,
+      "end": 129
+     },
+     {
+      "name": "version",
+      "start": 134,
+      "end": 136
+     },
+     {
+      "name": "hashProposal",
+      "start": 151,
+      "end": 158
+     },
+     {
+      "name": "state",
+      "start": 163,
+      "end": 197
+     },
+     {
+      "name": "proposalThreshold",
+      "start": 202,
+      "end": 204
+     },
+     {
+      "name": "proposalSnapshot",
+      "start": 209,
+      "end": 211
+     },
+     {
+      "name": "proposalDeadline",
+      "start": 216,
+      "end": 218
+     },
+     {
+      "name": "proposalProposer",
+      "start": 223,
+      "end": 225
+     },
+     {
+      "name": "_defaultParams",
+      "start": 261,
+      "end": 263
+     },
+     {
+      "name": "propose",
+      "start": 268,
+      "end": 316
+     },
+     {
+      "name": "execute",
+      "start": 321,
+      "end": 343
+     },
+     {
+      "name": "cancel",
+      "start": 348,
+      "end": 358
+     },
+     {
+      "name": "_execute",
+      "start": 363,
+      "end": 375
+     },
+     {
+      "name": "_beforeExecute",
+      "start": 380,
+      "end": 394
+     },
+     {
+      "name": "_afterExecute",
+      "start": 399,
+      "end": 411
+     },
+     {
+      "name": "_cancel",
+      "start": 419,
+      "end": 440
+     },
+     {
+      "name": "getVotes",
+      "start": 445,
+      "end": 447
+     },
+     {
+      "name": "getVotesWithParams",
+      "start": 452,
+      "end": 458
+     },
+     {
+      "name": "castVote",
+      "start": 463,
+      "end": 466
+     },
+     {
+      "name": "castVoteWithReason",
+      "start": 471,
+      "end": 478
+     },
+     {
+      "name": "castVoteWithReasonAndParams",
+      "start": 483,
+      "end": 491
+     },
+     {
+      "name": "castVoteBySig",
+      "start": 496,
+      "end": 510
+     },
+     {
+      "name": "castVoteWithReasonAndParamsBySig",
+      "start": 515,
+      "end": 542
+     },
+     {
+      "name": "_castVote",
+      "start": 550,
+      "end": 557
+     },
+     {
+      "name": "_castVote",
+      "start": 565,
+      "end": 585
+     },
+     {
+      "name": "relay",
+      "start": 593,
+      "end": 596
+     },
+     {
+      "name": "_executor",
+      "start": 602,
+      "end": 604
+     },
+     {
+      "name": "onERC721Received",
+      "start": 609,
+      "end": 611
+     },
+     {
+      "name": "onERC1155Received",
+      "start": 616,
+      "end": 624
+     },
+     {
+      "name": "onERC1155BatchReceived",
+      "start": 629,
+      "end": 637
+     },
+     {
+      "name": "_isValidDescriptionForProposer",
+      "start": 656,
+      "end": 696
+     },
+     {
+      "name": "_tryHexToUint",
+      "start": 702,
+      "end": 722
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 637,
+    "fixed": 723
+   },
+   "kind": "dev-pair",
+   "functions": [
+    "propose"
+   ],
+   "marked_lines": [],
+   "n11_lines": null,
+   "marked_agrees_n11": null
+  },
+  {
+   "id": "renft-create-rentpayload-replay",
+   "order": 15,
+   "group": "1 no-capability miss",
+   "class": "signature",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "constructor",
+      "start": 61,
+      "end": 61
+     },
+     {
+      "name": "configureDependencies",
+      "start": 72,
+      "end": 85
+     },
+     {
+      "name": "requestPermissions",
+      "start": 96,
+      "end": 106
+     },
+     {
+      "name": "domainSeparator",
+      "start": 117,
+      "end": 119
+     },
+     {
+      "name": "getRentalOrderHash",
+      "start": 126,
+      "end": 130
+     },
+     {
+      "name": "getRentPayloadHash",
+      "start": 137,
+      "end": 141
+     },
+     {
+      "name": "getOrderMetadataHash",
+      "start": 148,
+      "end": 152
+     },
+     {
+      "name": "_emitRentalOrderStarted",
+      "start": 165,
+      "end": 184
+     },
+     {
+      "name": "_processBaseOrderOffer",
+      "start": 195,
+      "end": 236
+     },
+     {
+      "name": "_processPayOrderOffer",
+      "start": 247,
+      "end": 314
+     },
+     {
+      "name": "_processBaseOrderConsideration",
+      "start": 326,
+      "end": 358
+     },
+     {
+      "name": "_processPayeeOrderConsideration",
+      "start": 367,
+      "end": 436
+     },
+     {
+      "name": "_convertToItems",
+      "start": 448,
+      "end": 490
+     },
+     {
+      "name": "_addHooks",
+      "start": 501,
+      "end": 555
+     },
+     {
+      "name": "_rentFromZone",
+      "start": 565,
+      "end": 656
+     },
+     {
+      "name": "_isValidOrderMetadata",
+      "start": 665,
+      "end": 683
+     },
+     {
+      "name": "_isValidSafeOwner",
+      "start": 691,
+      "end": 701
+     },
+     {
+      "name": "_checkExpectedRecipient",
+      "start": 710,
+      "end": 724
+     },
+     {
+      "name": "_executionInvariantChecks",
+      "start": 735,
+      "end": 758
+     },
+     {
+      "name": "_checkProtocolWhitelist",
+      "start": 765,
+      "end": 780
+     },
+     {
+      "name": "validateOrder",
+      "start": 799,
+      "end": 841
+     }
+    ],
+    "fixed": [
+     {
+      "name": "constructor",
+      "start": 66,
+      "end": 66
+     },
+     {
+      "name": "configureDependencies",
+      "start": 77,
+      "end": 90
+     },
+     {
+      "name": "requestPermissions",
+      "start": 101,
+      "end": 111
+     },
+     {
+      "name": "domainSeparator",
+      "start": 122,
+      "end": 124
+     },
+     {
+      "name": "getRentalOrderHash",
+      "start": 131,
+      "end": 135
+     },
+     {
+      "name": "getRentPayloadHash",
+      "start": 142,
+      "end": 146
+     },
+     {
+      "name": "getOrderMetadataHash",
+      "start": 153,
+      "end": 157
+     },
+     {
+      "name": "_emitRentalOrderStarted",
+      "start": 170,
+      "end": 189
+     },
+     {
+      "name": "_processBaseOrderOffer",
+      "start": 200,
+      "end": 241
+     },
+     {
+      "name": "_processPayOrderOffer",
+      "start": 252,
+      "end": 319
+     },
+     {
+      "name": "_processBaseOrderConsideration",
+      "start": 331,
+      "end": 363
+     },
+     {
+      "name": "_processPayeeOrderConsideration",
+      "start": 372,
+      "end": 441
+     },
+     {
+      "name": "_convertToItems",
+      "start": 453,
+      "end": 495
+     },
+     {
+      "name": "_addHooks",
+      "start": 506,
+      "end": 560
+     },
+     {
+      "name": "_rentFromZone",
+      "start": 570,
+      "end": 667
+     },
+     {
+      "name": "_isValidSeaportOrderType",
+      "start": 674,
+      "end": 678
+     },
+     {
+      "name": "_isValidtPayloadForOrder",
+      "start": 686,
+      "end": 696
+     },
+     {
+      "name": "_isValidOrderMetadata",
+      "start": 705,
+      "end": 723
+     },
+     {
+      "name": "_isValidSafeOwner",
+      "start": 731,
+      "end": 741
+     },
+     {
+      "name": "_checkExpectedRecipient",
+      "start": 750,
+      "end": 764
+     },
+     {
+      "name": "_executionInvariantChecks",
+      "start": 775,
+      "end": 798
+     },
+     {
+      "name": "_checkProtocolWhitelist",
+      "start": 805,
+      "end": 820
+     },
+     {
+      "name": "validateOrder",
+      "start": 839,
+      "end": 882
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 842,
+    "fixed": 883
+   },
+   "kind": "dev-pair",
+   "functions": [
+    "_rentFromZone",
+    "validateOrder"
+   ],
+   "marked_lines": [],
+   "n11_lines": null,
+   "marked_agrees_n11": null
+  },
+  {
+   "id": "nextgen-randomizer-rng-tokenhash",
+   "order": 16,
+   "group": "1 no-capability miss",
+   "class": "business-logic",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "constructor",
+      "start": 29,
+      "end": 33
+     },
+     {
+      "name": "FunctionAdminRequired",
+      "start": 35,
+      "end": 38
+     },
+     {
+      "name": "requestRandomWords",
+      "start": 40,
+      "end": 46
+     },
+     {
+      "name": "fulfillRandomWords",
+      "start": 48,
+      "end": 50
+     },
+     {
+      "name": "calculateTokenHash",
+      "start": 53,
+      "end": 57
+     },
+     {
+      "name": "updateAdminContract",
+      "start": 61,
+      "end": 64
+     },
+     {
+      "name": "updateCoreContract",
+      "start": 66,
+      "end": 69
+     },
+     {
+      "name": "updateRNGCost",
+      "start": 73,
+      "end": 75
+     },
+     {
+      "name": "emergencyWithdraw",
+      "start": 79,
+      "end": 84
+     },
+     {
+      "name": "receive",
+      "start": 86,
+      "end": 86
+     },
+     {
+      "name": "isRandomizerContract",
+      "start": 89,
+      "end": 91
+     }
+    ],
+    "fixed": [
+     {
+      "name": "constructor",
+      "start": 28,
+      "end": 32
+     },
+     {
+      "name": "FunctionAdminRequired",
+      "start": 34,
+      "end": 37
+     },
+     {
+      "name": "requestRandomWords",
+      "start": 39,
+      "end": 45
+     },
+     {
+      "name": "fulfillRandomWords",
+      "start": 47,
+      "end": 49
+     },
+     {
+      "name": "calculateTokenHash",
+      "start": 52,
+      "end": 56
+     },
+     {
+      "name": "updateAdminContract",
+      "start": 60,
+      "end": 63
+     },
+     {
+      "name": "updateCoreContract",
+      "start": 65,
+      "end": 68
+     },
+     {
+      "name": "updateRNGCost",
+      "start": 72,
+      "end": 74
+     },
+     {
+      "name": "emergencyWithdraw",
+      "start": 78,
+      "end": 84
+     },
+     {
+      "name": "receive",
+      "start": 86,
+      "end": 86
+     },
+     {
+      "name": "isRandomizerContract",
+      "start": 89,
+      "end": 91
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 92,
+    "fixed": 92
+   },
+   "kind": "dev-pair",
+   "functions": [
+    "fulfillRandomWords"
+   ],
+   "marked_lines": [],
+   "n11_lines": null,
+   "marked_agrees_n11": null
+  },
+  {
+   "id": "oz-multicall-erc2771-spoofing",
+   "order": 17,
+   "group": "1 no-capability miss",
+   "class": "access-control",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "multicall",
+      "start": 18,
+      "end": 24
+     }
+    ],
+    "fixed": [
+     {
+      "name": "multicall",
+      "start": 28,
+      "end": 39
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 25,
+    "fixed": 40
+   },
+   "kind": "dev-pair",
+   "functions": [
+    "multicall"
+   ],
+   "marked_lines": [],
+   "n11_lines": null,
+   "marked_agrees_n11": null
+  },
+  {
+   "id": "nextgen-core-mint-reentrancy",
+   "order": 18,
+   "group": "2 other miss",
+   "class": "reentrancy",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "constructor",
+      "start": 108,
+      "end": 112
+     },
+     {
+      "name": "FunctionAdminRequired",
+      "start": 116,
+      "end": 119
+     },
+     {
+      "name": "CollectionAdminRequired",
+      "start": 123,
+      "end": 126
+     },
+     {
+      "name": "createCollection",
+      "start": 130,
+      "end": 141
+     },
+     {
+      "name": "setCollectionData",
+      "start": 147,
+      "end": 166
+     },
+     {
+      "name": "addRandomizer",
+      "start": 170,
+      "end": 174
+     },
+     {
+      "name": "airDropTokens",
+      "start": 178,
+      "end": 185
+     },
+     {
+      "name": "mint",
+      "start": 189,
+      "end": 200
+     },
+     {
+      "name": "burn",
+      "start": 204,
+      "end": 209
+     },
+     {
+      "name": "burnToMint",
+      "start": 213,
+      "end": 223
+     },
+     {
+      "name": "_mintProcessing",
+      "start": 227,
+      "end": 232
+     },
+     {
+      "name": "updateCollectionInfo",
+      "start": 238,
+      "end": 253
+     },
+     {
+      "name": "artistSignature",
+      "start": 257,
+      "end": 262
+     },
+     {
+      "name": "changeMetadataView",
+      "start": 266,
+      "end": 269
+     },
+     {
+      "name": "changeTokenData",
+      "start": 273,
+      "end": 277
+     },
+     {
+      "name": "updateImagesAndAttributes",
+      "start": 281,
+      "end": 288
+     },
+     {
+      "name": "freezeCollection",
+      "start": 292,
+      "end": 295
+     },
+     {
+      "name": "setTokenHash",
+      "start": 299,
+      "end": 303
+     },
+     {
+      "name": "setFinalSupply",
+      "start": 307,
+      "end": 311
+     },
+     {
+      "name": "addMinterContract",
+      "start": 315,
+      "end": 318
+     },
+     {
+      "name": "updateAdminContract",
+      "start": 322,
+      "end": 325
+     },
+     {
+      "name": "setDefaultRoyalties",
+      "start": 329,
+      "end": 331
+     },
+     {
+      "name": "supportsInterface",
+      "start": 337,
+      "end": 339
+     },
+     {
+      "name": "tokenURI",
+      "start": 343,
+      "end": 357
+     },
+     {
+      "name": "getTokenName",
+      "start": 361,
+      "end": 364
+     },
+     {
+      "name": "collectionFreezeStatus",
+      "start": 367,
+      "end": 369
+     },
+     {
+      "name": "viewColIDforTokenID",
+      "start": 372,
+      "end": 374
+     },
+     {
+      "name": "retrievewereDataAdded",
+      "start": 377,
+      "end": 379
+     },
+     {
+      "name": "viewTokensIndexMin",
+      "start": 383,
+      "end": 385
+     },
+     {
+      "name": "viewTokensIndexMax",
+      "start": 389,
+      "end": 391
+     },
+     {
+      "name": "viewCirSupply",
+      "start": 394,
+      "end": 396
+     },
+     {
+      "name": "viewMaxAllowance",
+      "start": 399,
+      "end": 401
+     },
+     {
+      "name": "retrieveTokensMintedALPerAddress",
+      "start": 404,
+      "end": 406
+     },
+     {
+      "name": "retrieveTokensMintedPublicPerAddress",
+      "start": 409,
+      "end": 411
+     },
+     {
+      "name": "retrieveTokensAirdroppedPerAddress",
+      "start": 415,
+      "end": 417
+     },
+     {
+      "name": "retrieveArtistAddress",
+      "start": 420,
+      "end": 422
+     },
+     {
+      "name": "retrieveCollectionInfo",
+      "start": 426,
+      "end": 428
+     },
+     {
+      "name": "retrieveCollectionLibraryAndScript",
+      "start": 432,
+      "end": 434
+     },
+     {
+      "name": "retrieveCollectionAdditionalData",
+      "start": 438,
+      "end": 440
+     },
+     {
+      "name": "retrieveTokenHash",
+      "start": 444,
+      "end": 446
+     },
+     {
+      "name": "retrieveGenerativeScript",
+      "start": 450,
+      "end": 457
+     },
+     {
+      "name": "totalSupplyOfCollection",
+      "start": 461,
+      "end": 463
+     },
+     {
+      "name": "retrievetokenImageAndAttributes",
+      "start": 467,
+      "end": 469
+     }
+    ],
+    "fixed": [
+     {
+      "name": "constructor",
+      "start": 105,
+      "end": 109
+     },
+     {
+      "name": "FunctionAdminRequired",
+      "start": 113,
+      "end": 116
+     },
+     {
+      "name": "CollectionAdminRequired",
+      "start": 120,
+      "end": 123
+     },
+     {
+      "name": "createCollection",
+      "start": 127,
+      "end": 138
+     },
+     {
+      "name": "setCollectionData",
+      "start": 143,
+      "end": 162
+     },
+     {
+      "name": "addRandomizer",
+      "start": 166,
+      "end": 170
+     },
+     {
+      "name": "airDropTokens",
+      "start": 174,
+      "end": 183
+     },
+     {
+      "name": "mint",
+      "start": 187,
+      "end": 200
+     },
+     {
+      "name": "burn",
+      "start": 204,
+      "end": 209
+     },
+     {
+      "name": "burnToMint",
+      "start": 213,
+      "end": 226
+     },
+     {
+      "name": "_mintProcessing",
+      "start": 230,
+      "end": 235
+     },
+     {
+      "name": "updateCollectionInfo",
+      "start": 241,
+      "end": 256
+     },
+     {
+      "name": "artistSignature",
+      "start": 260,
+      "end": 266
+     },
+     {
+      "name": "changeMetadataView",
+      "start": 270,
+      "end": 273
+     },
+     {
+      "name": "changeTokenData",
+      "start": 277,
+      "end": 281
+     },
+     {
+      "name": "updateImagesAndAttributes",
+      "start": 285,
+      "end": 293
+     },
+     {
+      "name": "freezeCollection",
+      "start": 297,
+      "end": 301
+     },
+     {
+      "name": "setTokenHash",
+      "start": 305,
+      "end": 309
+     },
+     {
+      "name": "setFinalSupply",
+      "start": 313,
+      "end": 317
+     },
+     {
+      "name": "addMinterContract",
+      "start": 321,
+      "end": 324
+     },
+     {
+      "name": "updateAdminContract",
+      "start": 328,
+      "end": 331
+     },
+     {
+      "name": "setDefaultRoyalties",
+      "start": 335,
+      "end": 337
+     },
+     {
+      "name": "supportsInterface",
+      "start": 343,
+      "end": 345
+     },
+     {
+      "name": "tokenURI",
+      "start": 349,
+      "end": 363
+     },
+     {
+      "name": "getTokenName",
+      "start": 367,
+      "end": 370
+     },
+     {
+      "name": "collectionFreezeStatus",
+      "start": 373,
+      "end": 375
+     },
+     {
+      "name": "viewColIDforTokenID",
+      "start": 378,
+      "end": 380
+     },
+     {
+      "name": "retrievewereDataAdded",
+      "start": 383,
+      "end": 385
+     },
+     {
+      "name": "viewTokensIndexMin",
+      "start": 388,
+      "end": 390
+     },
+     {
+      "name": "viewTokensIndexMax",
+      "start": 393,
+      "end": 395
+     },
+     {
+      "name": "viewCirSupply",
+      "start": 398,
+      "end": 400
+     },
+     {
+      "name": "viewMaxAllowance",
+      "start": 403,
+      "end": 405
+     },
+     {
+      "name": "retrieveTokensMintedALPerAddress",
+      "start": 408,
+      "end": 410
+     },
+     {
+      "name": "retrieveTokensMintedPublicPerAddress",
+      "start": 413,
+      "end": 415
+     },
+     {
+      "name": "retrieveTokensAirdroppedPerAddress",
+      "start": 418,
+      "end": 420
+     },
+     {
+      "name": "retrieveArtistAddress",
+      "start": 423,
+      "end": 425
+     },
+     {
+      "name": "retrieveCollectionInfo",
+      "start": 429,
+      "end": 431
+     },
+     {
+      "name": "retrieveCollectionLibraryAndScript",
+      "start": 435,
+      "end": 437
+     },
+     {
+      "name": "retrieveCollectionAdditionalData",
+      "start": 441,
+      "end": 443
+     },
+     {
+      "name": "retrieveTokenHash",
+      "start": 447,
+      "end": 449
+     },
+     {
+      "name": "retrieveGenerativeScript",
+      "start": 453,
+      "end": 460
+     },
+     {
+      "name": "totalSupplyOfCollection",
+      "start": 464,
+      "end": 466
+     },
+     {
+      "name": "retrievetokenImageAndAttributes",
+      "start": 470,
+      "end": 472
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 471,
+    "fixed": 474
+   },
+   "kind": "dev-pair",
+   "functions": [
+    "mint"
+   ],
+   "marked_lines": [],
+   "n11_lines": null,
+   "marked_agrees_n11": null
+  },
+  {
+   "id": "caviar-privatepool-uint128-overflow",
+   "order": 19,
+   "group": "2 other miss",
+   "class": "arithmetic",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "onlyOwner",
+      "start": 128,
+      "end": 133
+     },
+     {
+      "name": "receive",
+      "start": 135,
+      "end": 135
+     },
+     {
+      "name": "constructor",
+      "start": 144,
+      "end": 148
+     },
+     {
+      "name": "initialize",
+      "start": 158,
+      "end": 201
+     },
+     {
+      "name": "buy",
+      "start": 212,
+      "end": 290
+     },
+     {
+      "name": "sell",
+      "start": 302,
+      "end": 374
+     },
+     {
+      "name": "change",
+      "start": 386,
+      "end": 453
+     },
+     {
+      "name": "execute",
+      "start": 460,
+      "end": 479
+     },
+     {
+      "name": "deposit",
+      "start": 487,
+      "end": 510
+     },
+     {
+      "name": "withdraw",
+      "start": 517,
+      "end": 535
+     },
+     {
+      "name": "setVirtualReserves",
+      "start": 541,
+      "end": 548
+     },
+     {
+      "name": "setMerkleRoot",
+      "start": 553,
+      "end": 559
+     },
+     {
+      "name": "setFeeRate",
+      "start": 565,
+      "end": 574
+     },
+     {
+      "name": "setUseStolenNftOracle",
+      "start": 579,
+      "end": 585
+     },
+     {
+      "name": "setPayRoyalties",
+      "start": 590,
+      "end": 596
+     },
+     {
+      "name": "setAllParameters",
+      "start": 605,
+      "end": 618
+     },
+     {
+      "name": "flashLoan",
+      "start": 626,
+      "end": 666
+     },
+     {
+      "name": "sumWeightsAndValidateProof",
+      "start": 673,
+      "end": 699
+     },
+     {
+      "name": "buyQuote",
+      "start": 706,
+      "end": 718
+     },
+     {
+      "name": "sellQuote",
+      "start": 725,
+      "end": 736
+     },
+     {
+      "name": "changeFeeQuote",
+      "start": 743,
+      "end": 750
+     },
+     {
+      "name": "price",
+      "start": 754,
+      "end": 758
+     },
+     {
+      "name": "flashFeeAndProtocolFee",
+      "start": 763,
+      "end": 768
+     },
+     {
+      "name": "flashFee",
+      "start": 772,
+      "end": 775
+     },
+     {
+      "name": "flashFeeToken",
+      "start": 778,
+      "end": 780
+     },
+     {
+      "name": "availableForFlashLoan",
+      "start": 786,
+      "end": 793
+     },
+     {
+      "name": "_getRoyalty",
+      "start": 801,
+      "end": 816
+     }
+    ],
+    "fixed": [
+     {
+      "name": "onlyOwner",
+      "start": 129,
+      "end": 134
+     },
+     {
+      "name": "receive",
+      "start": 136,
+      "end": 136
+     },
+     {
+      "name": "constructor",
+      "start": 145,
+      "end": 149
+     },
+     {
+      "name": "initialize",
+      "start": 159,
+      "end": 202
+     },
+     {
+      "name": "buy",
+      "start": 213,
+      "end": 291
+     },
+     {
+      "name": "sell",
+      "start": 303,
+      "end": 375
+     },
+     {
+      "name": "change",
+      "start": 387,
+      "end": 454
+     },
+     {
+      "name": "execute",
+      "start": 461,
+      "end": 480
+     },
+     {
+      "name": "deposit",
+      "start": 488,
+      "end": 511
+     },
+     {
+      "name": "withdraw",
+      "start": 518,
+      "end": 536
+     },
+     {
+      "name": "setVirtualReserves",
+      "start": 542,
+      "end": 549
+     },
+     {
+      "name": "setMerkleRoot",
+      "start": 554,
+      "end": 560
+     },
+     {
+      "name": "setFeeRate",
+      "start": 566,
+      "end": 575
+     },
+     {
+      "name": "setUseStolenNftOracle",
+      "start": 580,
+      "end": 586
+     },
+     {
+      "name": "setPayRoyalties",
+      "start": 591,
+      "end": 597
+     },
+     {
+      "name": "setAllParameters",
+      "start": 606,
+      "end": 619
+     },
+     {
+      "name": "flashLoan",
+      "start": 627,
+      "end": 667
+     },
+     {
+      "name": "sumWeightsAndValidateProof",
+      "start": 674,
+      "end": 700
+     },
+     {
+      "name": "buyQuote",
+      "start": 707,
+      "end": 719
+     },
+     {
+      "name": "sellQuote",
+      "start": 726,
+      "end": 737
+     },
+     {
+      "name": "changeFeeQuote",
+      "start": 744,
+      "end": 751
+     },
+     {
+      "name": "price",
+      "start": 755,
+      "end": 759
+     },
+     {
+      "name": "flashFeeAndProtocolFee",
+      "start": 764,
+      "end": 769
+     },
+     {
+      "name": "flashFee",
+      "start": 773,
+      "end": 776
+     },
+     {
+      "name": "flashFeeToken",
+      "start": 779,
+      "end": 781
+     },
+     {
+      "name": "availableForFlashLoan",
+      "start": 787,
+      "end": 794
+     },
+     {
+      "name": "_getRoyalty",
+      "start": 802,
+      "end": 817
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 817,
+    "fixed": 818
+   },
+   "kind": "dev-pair",
+   "functions": [
+    "buy",
+    "sell"
+   ],
+   "marked_lines": [],
+   "n11_lines": null,
+   "marked_agrees_n11": null
+  },
+  {
+   "id": "asymmetry-reth-div-before-mul",
+   "order": 20,
+   "group": "2 other miss",
+   "class": "arithmetic",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "constructor",
+      "start": 39,
+      "end": 41
+     },
+     {
+      "name": "initialize",
+      "start": 48,
+      "end": 53
+     },
+     {
+      "name": "name",
+      "start": 58,
+      "end": 60
+     },
+     {
+      "name": "setMaxSlippage",
+      "start": 66,
+      "end": 68
+     },
+     {
+      "name": "rethAddress",
+      "start": 74,
+      "end": 81
+     },
+     {
+      "name": "canWithdrawFromRocketPool",
+      "start": 88,
+      "end": 104
+     },
+     {
+      "name": "withdraw",
+      "start": 110,
+      "end": 143
+     },
+     {
+      "name": "deposit",
+      "start": 148,
+      "end": 168
+     },
+     {
+      "name": "ethPerDerivative",
+      "start": 173,
+      "end": 177
+     },
+     {
+      "name": "balance",
+      "start": 182,
+      "end": 184
+     },
+     {
+      "name": "receive",
+      "start": 186,
+      "end": 186
+     }
+    ],
+    "fixed": [
+     {
+      "name": "constructor",
+      "start": 39,
+      "end": 41
+     },
+     {
+      "name": "initialize",
+      "start": 48,
+      "end": 53
+     },
+     {
+      "name": "name",
+      "start": 58,
+      "end": 60
+     },
+     {
+      "name": "setMaxSlippage",
+      "start": 66,
+      "end": 68
+     },
+     {
+      "name": "rethAddress",
+      "start": 74,
+      "end": 81
+     },
+     {
+      "name": "canWithdrawFromRocketPool",
+      "start": 88,
+      "end": 104
+     },
+     {
+      "name": "withdraw",
+      "start": 110,
+      "end": 142
+     },
+     {
+      "name": "deposit",
+      "start": 147,
+      "end": 167
+     },
+     {
+      "name": "ethPerDerivative",
+      "start": 172,
+      "end": 176
+     },
+     {
+      "name": "balance",
+      "start": 181,
+      "end": 183
+     },
+     {
+      "name": "receive",
+      "start": 185,
+      "end": 185
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 187,
+    "fixed": 186
+   },
+   "kind": "dev-pair",
+   "functions": [
+    "withdraw",
+    "deposit"
+   ],
+   "marked_lines": [],
+   "n11_lines": null,
+   "marked_agrees_n11": null
+  },
+  {
+   "id": "revert-lend-v3vault-onerc721-reentrancy",
+   "order": 21,
+   "group": "2 other miss",
+   "class": "reentrancy",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "constructor",
+      "start": 170,
+      "end": 186
+     },
+     {
+      "name": "vaultInfo",
+      "start": 196,
+      "end": 215
+     },
+     {
+      "name": "lendInfo",
+      "start": 220,
+      "end": 223
+     },
+     {
+      "name": "loanInfo",
+      "start": 232,
+      "end": 254
+     },
+     {
+      "name": "ownerOf",
+      "start": 259,
+      "end": 261
+     },
+     {
+      "name": "loanCount",
+      "start": 265,
+      "end": 267
+     },
+     {
+      "name": "loanAtIndex",
+      "start": 272,
+      "end": 274
+     },
+     {
+      "name": "decimals",
+      "start": 278,
+      "end": 280
+     },
+     {
+      "name": "totalAssets",
+      "start": 285,
+      "end": 287
+     },
+     {
+      "name": "convertToShares",
+      "start": 290,
+      "end": 293
+     },
+     {
+      "name": "convertToAssets",
+      "start": 296,
+      "end": 299
+     },
+     {
+      "name": "maxDeposit",
+      "start": 302,
+      "end": 310
+     },
+     {
+      "name": "maxMint",
+      "start": 313,
+      "end": 321
+     },
+     {
+      "name": "maxWithdraw",
+      "start": 324,
+      "end": 327
+     },
+     {
+      "name": "maxRedeem",
+      "start": 330,
+      "end": 332
+     },
+     {
+      "name": "previewDeposit",
+      "start": 335,
+      "end": 338
+     },
+     {
+      "name": "previewMint",
+      "start": 341,
+      "end": 344
+     },
+     {
+      "name": "previewWithdraw",
+      "start": 347,
+      "end": 350
+     },
+     {
+      "name": "previewRedeem",
+      "start": 353,
+      "end": 356
+     },
+     {
+      "name": "deposit",
+      "start": 361,
+      "end": 364
+     },
+     {
+      "name": "mint",
+      "start": 367,
+      "end": 370
+     },
+     {
+      "name": "withdraw",
+      "start": 373,
+      "end": 376
+     },
+     {
+      "name": "redeem",
+      "start": 379,
+      "end": 382
+     },
+     {
+      "name": "deposit",
+      "start": 385,
+      "end": 388
+     },
+     {
+      "name": "mint",
+      "start": 391,
+      "end": 394
+     },
+     {
+      "name": "create",
+      "start": 401,
+      "end": 403
+     },
+     {
+      "name": "createWithPermit",
+      "start": 411,
+      "end": 426
+     },
+     {
+      "name": "onERC721Received",
+      "start": 430,
+      "end": 478
+     },
+     {
+      "name": "approveTransform",
+      "start": 484,
+      "end": 491
+     },
+     {
+      "name": "transform",
+      "start": 498,
+      "end": 546
+     },
+     {
+      "name": "borrow",
+      "start": 551,
+      "end": 603
+     },
+     {
+      "name": "decreaseLiquidityAndCollect",
+      "start": 610,
+      "end": 647
+     },
+     {
+      "name": "repay",
+      "start": 653,
+      "end": 655
+     },
+     {
+      "name": "repay",
+      "start": 662,
+      "end": 664
+     },
+     {
+      "name": "liquidate",
+      "start": 686,
+      "end": 760
+     },
+     {
+      "name": "withdrawReserves",
+      "start": 768,
+      "end": 786
+     },
+     {
+      "name": "setTransformer",
+      "start": 791,
+      "end": 802
+     },
+     {
+      "name": "setLimits",
+      "start": 810,
+      "end": 836
+     },
+     {
+      "name": "setReserveFactor",
+      "start": 840,
+      "end": 843
+     },
+     {
+      "name": "setReserveProtectionFactor",
+      "start": 847,
+      "end": 853
+     },
+     {
+      "name": "setTokenConfig",
+      "start": 859,
+      "end": 869
+     },
+     {
+      "name": "setEmergencyAdmin",
+      "start": 873,
+      "end": 876
+     },
+     {
+      "name": "_deposit",
+      "start": 880,
+      "end": 920
+     },
+     {
+      "name": "_withdraw",
+      "start": 923,
+      "end": 955
+     },
+     {
+      "name": "_repay",
+      "start": 957,
+      "end": 1017
+     },
+     {
+      "name": "_getAvailableBalance",
+      "start": 1020,
+      "end": 1032
+     },
+     {
+      "name": "_sendPositionValue",
+      "start": 1035,
+      "end": 1076
+     },
+     {
+      "name": "_cleanupLoan",
+      "start": 1080,
+      "end": 1088
+     },
+     {
+      "name": "_calculateLiquidation",
+      "start": 1093,
+      "end": 1129
+     },
+     {
+      "name": "_handleReserveLiquidation",
+      "start": 1132,
+      "end": 1150
+     },
+     {
+      "name": "_calculateTokenCollateralFactorX32",
+      "start": 1152,
+      "end": 1157
+     },
+     {
+      "name": "_updateGlobalInterest",
+      "start": 1159,
+      "end": 1174
+     },
+     {
+      "name": "_calculateGlobalInterest",
+      "start": 1176,
+      "end": 1204
+     },
+     {
+      "name": "_requireLoanIsHealthy",
+      "start": 1206,
+      "end": 1211
+     },
+     {
+      "name": "_updateAndCheckCollateral",
+      "start": 1214,
+      "end": 1253
+     },
+     {
+      "name": "_resetDailyLendIncreaseLimit",
+      "start": 1255,
+      "end": 1265
+     },
+     {
+      "name": "_resetDailyDebtIncreaseLimit",
+      "start": 1267,
+      "end": 1277
+     },
+     {
+      "name": "_checkLoanIsHealthy",
+      "start": 1279,
+      "end": 1288
+     },
+     {
+      "name": "_convertToShares",
+      "start": 1290,
+      "end": 1296
+     },
+     {
+      "name": "_convertToAssets",
+      "start": 1298,
+      "end": 1304
+     },
+     {
+      "name": "_addTokenToOwner",
+      "start": 1306,
+      "end": 1310
+     },
+     {
+      "name": "_removeTokenFromOwner",
+      "start": 1312,
+      "end": 1323
+     }
+    ],
+    "fixed": [
+     {
+      "name": "constructor",
+      "start": 170,
+      "end": 186
+     },
+     {
+      "name": "vaultInfo",
+      "start": 196,
+      "end": 215
+     },
+     {
+      "name": "lendInfo",
+      "start": 220,
+      "end": 223
+     },
+     {
+      "name": "loanInfo",
+      "start": 232,
+      "end": 254
+     },
+     {
+      "name": "ownerOf",
+      "start": 259,
+      "end": 261
+     },
+     {
+      "name": "loanCount",
+      "start": 265,
+      "end": 267
+     },
+     {
+      "name": "loanAtIndex",
+      "start": 272,
+      "end": 274
+     },
+     {
+      "name": "decimals",
+      "start": 278,
+      "end": 280
+     },
+     {
+      "name": "totalAssets",
+      "start": 285,
+      "end": 287
+     },
+     {
+      "name": "convertToShares",
+      "start": 290,
+      "end": 293
+     },
+     {
+      "name": "convertToAssets",
+      "start": 296,
+      "end": 299
+     },
+     {
+      "name": "maxDeposit",
+      "start": 302,
+      "end": 310
+     },
+     {
+      "name": "maxMint",
+      "start": 313,
+      "end": 321
+     },
+     {
+      "name": "maxWithdraw",
+      "start": 324,
+      "end": 327
+     },
+     {
+      "name": "maxRedeem",
+      "start": 330,
+      "end": 332
+     },
+     {
+      "name": "previewDeposit",
+      "start": 335,
+      "end": 338
+     },
+     {
+      "name": "previewMint",
+      "start": 341,
+      "end": 344
+     },
+     {
+      "name": "previewWithdraw",
+      "start": 347,
+      "end": 350
+     },
+     {
+      "name": "previewRedeem",
+      "start": 353,
+      "end": 356
+     },
+     {
+      "name": "deposit",
+      "start": 361,
+      "end": 364
+     },
+     {
+      "name": "mint",
+      "start": 367,
+      "end": 370
+     },
+     {
+      "name": "withdraw",
+      "start": 373,
+      "end": 376
+     },
+     {
+      "name": "redeem",
+      "start": 379,
+      "end": 382
+     },
+     {
+      "name": "deposit",
+      "start": 385,
+      "end": 388
+     },
+     {
+      "name": "mint",
+      "start": 391,
+      "end": 394
+     },
+     {
+      "name": "create",
+      "start": 401,
+      "end": 403
+     },
+     {
+      "name": "createWithPermit",
+      "start": 411,
+      "end": 426
+     },
+     {
+      "name": "onERC721Received",
+      "start": 430,
+      "end": 478
+     },
+     {
+      "name": "approveTransform",
+      "start": 484,
+      "end": 491
+     },
+     {
+      "name": "transform",
+      "start": 498,
+      "end": 546
+     },
+     {
+      "name": "borrow",
+      "start": 551,
+      "end": 603
+     },
+     {
+      "name": "decreaseLiquidityAndCollect",
+      "start": 610,
+      "end": 647
+     },
+     {
+      "name": "repay",
+      "start": 653,
+      "end": 655
+     },
+     {
+      "name": "repay",
+      "start": 662,
+      "end": 664
+     },
+     {
+      "name": "liquidate",
+      "start": 686,
+      "end": 760
+     },
+     {
+      "name": "remove",
+      "start": 766,
+      "end": 781
+     },
+     {
+      "name": "withdrawReserves",
+      "start": 789,
+      "end": 807
+     },
+     {
+      "name": "setTransformer",
+      "start": 812,
+      "end": 823
+     },
+     {
+      "name": "setLimits",
+      "start": 831,
+      "end": 857
+     },
+     {
+      "name": "setReserveFactor",
+      "start": 861,
+      "end": 864
+     },
+     {
+      "name": "setReserveProtectionFactor",
+      "start": 868,
+      "end": 874
+     },
+     {
+      "name": "setTokenConfig",
+      "start": 880,
+      "end": 890
+     },
+     {
+      "name": "setEmergencyAdmin",
+      "start": 894,
+      "end": 897
+     },
+     {
+      "name": "_deposit",
+      "start": 901,
+      "end": 941
+     },
+     {
+      "name": "_withdraw",
+      "start": 944,
+      "end": 976
+     },
+     {
+      "name": "_repay",
+      "start": 978,
+      "end": 1042
+     },
+     {
+      "name": "_getAvailableBalance",
+      "start": 1045,
+      "end": 1057
+     },
+     {
+      "name": "_sendPositionValue",
+      "start": 1060,
+      "end": 1101
+     },
+     {
+      "name": "_cleanupLoan",
+      "start": 1106,
+      "end": 1110
+     },
+     {
+      "name": "_calculateLiquidation",
+      "start": 1115,
+      "end": 1151
+     },
+     {
+      "name": "_handleReserveLiquidation",
+      "start": 1154,
+      "end": 1172
+     },
+     {
+      "name": "_calculateTokenCollateralFactorX32",
+      "start": 1174,
+      "end": 1179
+     },
+     {
+      "name": "_updateGlobalInterest",
+      "start": 1181,
+      "end": 1196
+     },
+     {
+      "name": "_calculateGlobalInterest",
+      "start": 1198,
+      "end": 1226
+     },
+     {
+      "name": "_requireLoanIsHealthy",
+      "start": 1228,
+      "end": 1233
+     },
+     {
+      "name": "_updateAndCheckCollateral",
+      "start": 1236,
+      "end": 1275
+     },
+     {
+      "name": "_resetDailyLendIncreaseLimit",
+      "start": 1277,
+      "end": 1287
+     },
+     {
+      "name": "_resetDailyDebtIncreaseLimit",
+      "start": 1289,
+      "end": 1299
+     },
+     {
+      "name": "_checkLoanIsHealthy",
+      "start": 1301,
+      "end": 1310
+     },
+     {
+      "name": "_convertToShares",
+      "start": 1312,
+      "end": 1318
+     },
+     {
+      "name": "_convertToAssets",
+      "start": 1320,
+      "end": 1326
+     },
+     {
+      "name": "_addTokenToOwner",
+      "start": 1328,
+      "end": 1332
+     },
+     {
+      "name": "_removeTokenFromOwner",
+      "start": 1334,
+      "end": 1345
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 1324,
+    "fixed": 1346
+   },
+   "kind": "dev-pair",
+   "functions": [
+    "_cleanupLoan"
+   ],
+   "marked_lines": [],
+   "n11_lines": null,
+   "marked_agrees_n11": null
+  },
+  {
+   "id": "oz-initializable-reentrancy",
+   "order": 22,
+   "group": "2 other miss",
+   "class": "initializer",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "initializer",
+      "start": 47,
+      "end": 61
+     }
+    ],
+    "fixed": [
+     {
+      "name": "initializer",
+      "start": 49,
+      "end": 66
+     },
+     {
+      "name": "onlyInitializing",
+      "start": 72,
+      "end": 75
+     },
+     {
+      "name": "_isConstructor",
+      "start": 77,
+      "end": 79
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 62,
+    "fixed": 80
+   },
+   "kind": "dev-pair",
+   "functions": [
+    "initializer"
+   ],
+   "marked_lines": [],
+   "n11_lines": null,
+   "marked_agrees_n11": null
+  },
+  {
+   "id": "revert-lend-deadline-block-timestamp",
+   "order": 23,
+   "group": "2 other miss",
+   "class": "front-running",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "constructor",
+      "start": 172,
+      "end": 188
+     },
+     {
+      "name": "vaultInfo",
+      "start": 197,
+      "end": 215
+     },
+     {
+      "name": "lendInfo",
+      "start": 220,
+      "end": 223
+     },
+     {
+      "name": "loanInfo",
+      "start": 232,
+      "end": 254
+     },
+     {
+      "name": "ownerOf",
+      "start": 259,
+      "end": 261
+     },
+     {
+      "name": "loanCount",
+      "start": 265,
+      "end": 267
+     },
+     {
+      "name": "loanAtIndex",
+      "start": 272,
+      "end": 274
+     },
+     {
+      "name": "decimals",
+      "start": 278,
+      "end": 280
+     },
+     {
+      "name": "totalAssets",
+      "start": 285,
+      "end": 287
+     },
+     {
+      "name": "convertToShares",
+      "start": 290,
+      "end": 293
+     },
+     {
+      "name": "convertToAssets",
+      "start": 296,
+      "end": 299
+     },
+     {
+      "name": "maxDeposit",
+      "start": 302,
+      "end": 315
+     },
+     {
+      "name": "maxMint",
+      "start": 318,
+      "end": 332
+     },
+     {
+      "name": "maxWithdraw",
+      "start": 335,
+      "end": 347
+     },
+     {
+      "name": "maxRedeem",
+      "start": 350,
+      "end": 363
+     },
+     {
+      "name": "previewDeposit",
+      "start": 366,
+      "end": 369
+     },
+     {
+      "name": "previewMint",
+      "start": 372,
+      "end": 375
+     },
+     {
+      "name": "previewWithdraw",
+      "start": 378,
+      "end": 381
+     },
+     {
+      "name": "previewRedeem",
+      "start": 384,
+      "end": 387
+     },
+     {
+      "name": "deposit",
+      "start": 392,
+      "end": 395
+     },
+     {
+      "name": "mint",
+      "start": 398,
+      "end": 401
+     },
+     {
+      "name": "withdraw",
+      "start": 404,
+      "end": 407
+     },
+     {
+      "name": "redeem",
+      "start": 410,
+      "end": 413
+     },
+     {
+      "name": "deposit",
+      "start": 416,
+      "end": 419
+     },
+     {
+      "name": "mint",
+      "start": 422,
+      "end": 425
+     },
+     {
+      "name": "create",
+      "start": 432,
+      "end": 434
+     },
+     {
+      "name": "createWithPermit",
+      "start": 442,
+      "end": 457
+     },
+     {
+      "name": "onERC721Received",
+      "start": 461,
+      "end": 509
+     },
+     {
+      "name": "approveTransform",
+      "start": 515,
+      "end": 522
+     },
+     {
+      "name": "transform",
+      "start": 529,
+      "end": 577
+     },
+     {
+      "name": "borrow",
+      "start": 582,
+      "end": 635
+     },
+     {
+      "name": "decreaseLiquidityAndCollect",
+      "start": 642,
+      "end": 679
+     },
+     {
+      "name": "repay",
+      "start": 687,
+      "end": 689
+     },
+     {
+      "name": "repay",
+      "start": 698,
+      "end": 700
+     },
+     {
+      "name": "liquidate",
+      "start": 722,
+      "end": 802
+     },
+     {
+      "name": "remove",
+      "start": 808,
+      "end": 823
+     },
+     {
+      "name": "withdrawReserves",
+      "start": 831,
+      "end": 849
+     },
+     {
+      "name": "setTransformer",
+      "start": 854,
+      "end": 865
+     },
+     {
+      "name": "setLimits",
+      "start": 873,
+      "end": 899
+     },
+     {
+      "name": "setReserveFactor",
+      "start": 903,
+      "end": 908
+     },
+     {
+      "name": "setReserveProtectionFactor",
+      "start": 912,
+      "end": 918
+     },
+     {
+      "name": "setTokenConfig",
+      "start": 924,
+      "end": 934
+     },
+     {
+      "name": "setEmergencyAdmin",
+      "start": 938,
+      "end": 941
+     },
+     {
+      "name": "_deposit",
+      "start": 945,
+      "end": 991
+     },
+     {
+      "name": "_withdraw",
+      "start": 994,
+      "end": 1033
+     },
+     {
+      "name": "_repay",
+      "start": 1035,
+      "end": 1107
+     },
+     {
+      "name": "_getBalanceAndReserves",
+      "start": 1110,
+      "end": 1119
+     },
+     {
+      "name": "_sendPositionValue",
+      "start": 1122,
+      "end": 1163
+     },
+     {
+      "name": "_cleanupLoan",
+      "start": 1168,
+      "end": 1172
+     },
+     {
+      "name": "_calculateLiquidation",
+      "start": 1177,
+      "end": 1213
+     },
+     {
+      "name": "_handleReserveLiquidation",
+      "start": 1216,
+      "end": 1234
+     },
+     {
+      "name": "_calculateTokenCollateralFactorX32",
+      "start": 1236,
+      "end": 1241
+     },
+     {
+      "name": "_updateGlobalInterest",
+      "start": 1243,
+      "end": 1258
+     },
+     {
+      "name": "_calculateGlobalInterest",
+      "start": 1260,
+      "end": 1288
+     },
+     {
+      "name": "_requireLoanIsHealthy",
+      "start": 1290,
+      "end": 1295
+     },
+     {
+      "name": "_updateAndCheckCollateral",
+      "start": 1298,
+      "end": 1337
+     },
+     {
+      "name": "_resetDailyLendIncreaseLimit",
+      "start": 1339,
+      "end": 1349
+     },
+     {
+      "name": "_resetDailyDebtIncreaseLimit",
+      "start": 1351,
+      "end": 1361
+     },
+     {
+      "name": "_checkLoanIsHealthy",
+      "start": 1363,
+      "end": 1372
+     },
+     {
+      "name": "_convertToShares",
+      "start": 1374,
+      "end": 1380
+     },
+     {
+      "name": "_convertToAssets",
+      "start": 1382,
+      "end": 1388
+     },
+     {
+      "name": "_addTokenToOwner",
+      "start": 1390,
+      "end": 1394
+     },
+     {
+      "name": "_removeTokenFromOwner",
+      "start": 1396,
+      "end": 1407
+     }
+    ],
+    "fixed": [
+     {
+      "name": "constructor",
+      "start": 172,
+      "end": 188
+     },
+     {
+      "name": "vaultInfo",
+      "start": 197,
+      "end": 215
+     },
+     {
+      "name": "lendInfo",
+      "start": 220,
+      "end": 223
+     },
+     {
+      "name": "loanInfo",
+      "start": 232,
+      "end": 254
+     },
+     {
+      "name": "ownerOf",
+      "start": 259,
+      "end": 261
+     },
+     {
+      "name": "loanCount",
+      "start": 265,
+      "end": 267
+     },
+     {
+      "name": "loanAtIndex",
+      "start": 272,
+      "end": 274
+     },
+     {
+      "name": "decimals",
+      "start": 278,
+      "end": 280
+     },
+     {
+      "name": "totalAssets",
+      "start": 285,
+      "end": 287
+     },
+     {
+      "name": "convertToShares",
+      "start": 290,
+      "end": 293
+     },
+     {
+      "name": "convertToAssets",
+      "start": 296,
+      "end": 299
+     },
+     {
+      "name": "maxDeposit",
+      "start": 302,
+      "end": 315
+     },
+     {
+      "name": "maxMint",
+      "start": 318,
+      "end": 332
+     },
+     {
+      "name": "maxWithdraw",
+      "start": 335,
+      "end": 347
+     },
+     {
+      "name": "maxRedeem",
+      "start": 350,
+      "end": 363
+     },
+     {
+      "name": "previewDeposit",
+      "start": 366,
+      "end": 369
+     },
+     {
+      "name": "previewMint",
+      "start": 372,
+      "end": 375
+     },
+     {
+      "name": "previewWithdraw",
+      "start": 378,
+      "end": 381
+     },
+     {
+      "name": "previewRedeem",
+      "start": 384,
+      "end": 387
+     },
+     {
+      "name": "deposit",
+      "start": 392,
+      "end": 395
+     },
+     {
+      "name": "mint",
+      "start": 398,
+      "end": 401
+     },
+     {
+      "name": "withdraw",
+      "start": 404,
+      "end": 407
+     },
+     {
+      "name": "redeem",
+      "start": 410,
+      "end": 413
+     },
+     {
+      "name": "deposit",
+      "start": 416,
+      "end": 419
+     },
+     {
+      "name": "mint",
+      "start": 422,
+      "end": 425
+     },
+     {
+      "name": "create",
+      "start": 432,
+      "end": 434
+     },
+     {
+      "name": "createWithPermit",
+      "start": 442,
+      "end": 457
+     },
+     {
+      "name": "onERC721Received",
+      "start": 461,
+      "end": 509
+     },
+     {
+      "name": "approveTransform",
+      "start": 515,
+      "end": 522
+     },
+     {
+      "name": "transform",
+      "start": 529,
+      "end": 577
+     },
+     {
+      "name": "borrow",
+      "start": 582,
+      "end": 635
+     },
+     {
+      "name": "decreaseLiquidityAndCollect",
+      "start": 642,
+      "end": 679
+     },
+     {
+      "name": "repay",
+      "start": 687,
+      "end": 689
+     },
+     {
+      "name": "repay",
+      "start": 698,
+      "end": 700
+     },
+     {
+      "name": "liquidate",
+      "start": 722,
+      "end": 802
+     },
+     {
+      "name": "remove",
+      "start": 808,
+      "end": 823
+     },
+     {
+      "name": "withdrawReserves",
+      "start": 831,
+      "end": 849
+     },
+     {
+      "name": "setTransformer",
+      "start": 854,
+      "end": 865
+     },
+     {
+      "name": "setLimits",
+      "start": 873,
+      "end": 899
+     },
+     {
+      "name": "setReserveFactor",
+      "start": 903,
+      "end": 908
+     },
+     {
+      "name": "setReserveProtectionFactor",
+      "start": 912,
+      "end": 918
+     },
+     {
+      "name": "setTokenConfig",
+      "start": 924,
+      "end": 934
+     },
+     {
+      "name": "setEmergencyAdmin",
+      "start": 938,
+      "end": 941
+     },
+     {
+      "name": "_deposit",
+      "start": 945,
+      "end": 991
+     },
+     {
+      "name": "_withdraw",
+      "start": 994,
+      "end": 1033
+     },
+     {
+      "name": "_repay",
+      "start": 1035,
+      "end": 1107
+     },
+     {
+      "name": "_getBalanceAndReserves",
+      "start": 1110,
+      "end": 1119
+     },
+     {
+      "name": "_sendPositionValue",
+      "start": 1122,
+      "end": 1164
+     },
+     {
+      "name": "_cleanupLoan",
+      "start": 1169,
+      "end": 1173
+     },
+     {
+      "name": "_calculateLiquidation",
+      "start": 1178,
+      "end": 1214
+     },
+     {
+      "name": "_handleReserveLiquidation",
+      "start": 1217,
+      "end": 1235
+     },
+     {
+      "name": "_calculateTokenCollateralFactorX32",
+      "start": 1237,
+      "end": 1242
+     },
+     {
+      "name": "_updateGlobalInterest",
+      "start": 1244,
+      "end": 1259
+     },
+     {
+      "name": "_calculateGlobalInterest",
+      "start": 1261,
+      "end": 1289
+     },
+     {
+      "name": "_requireLoanIsHealthy",
+      "start": 1291,
+      "end": 1296
+     },
+     {
+      "name": "_updateAndCheckCollateral",
+      "start": 1299,
+      "end": 1338
+     },
+     {
+      "name": "_resetDailyLendIncreaseLimit",
+      "start": 1340,
+      "end": 1350
+     },
+     {
+      "name": "_resetDailyDebtIncreaseLimit",
+      "start": 1352,
+      "end": 1362
+     },
+     {
+      "name": "_checkLoanIsHealthy",
+      "start": 1364,
+      "end": 1373
+     },
+     {
+      "name": "_convertToShares",
+      "start": 1375,
+      "end": 1381
+     },
+     {
+      "name": "_convertToAssets",
+      "start": 1383,
+      "end": 1389
+     },
+     {
+      "name": "_addTokenToOwner",
+      "start": 1391,
+      "end": 1395
+     },
+     {
+      "name": "_removeTokenFromOwner",
+      "start": 1397,
+      "end": 1408
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 1408,
+    "fixed": 1409
+   },
+   "kind": "dev-pair",
+   "functions": [
+    "liquidate",
+    "_sendPositionValue"
+   ],
+   "marked_lines": [],
+   "n11_lines": null,
+   "marked_agrees_n11": null
+  },
+  {
+   "id": "nextgen-auction-timestamp-boundary",
+   "order": 24,
+   "group": "2 other miss",
+   "class": "time-manipulation",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "WinnerOrAdminRequired",
+      "start": 31,
+      "end": 34
+     },
+     {
+      "name": "constructor",
+      "start": 36,
+      "end": 40
+     },
+     {
+      "name": "participateToAuction",
+      "start": 57,
+      "end": 61
+     },
+     {
+      "name": "returnHighestBid",
+      "start": 65,
+      "end": 83
+     },
+     {
+      "name": "returnHighestBidder",
+      "start": 87,
+      "end": 100
+     },
+     {
+      "name": "claimAuction",
+      "start": 104,
+      "end": 120
+     },
+     {
+      "name": "cancelBid",
+      "start": 124,
+      "end": 130
+     },
+     {
+      "name": "cancelAllBids",
+      "start": 134,
+      "end": 143
+     },
+     {
+      "name": "returnBids",
+      "start": 147,
+      "end": 149
+     }
+    ],
+    "fixed": [
+     {
+      "name": "FunctionAdminRequired",
+      "start": 33,
+      "end": 36
+     },
+     {
+      "name": "WinnerOrAdminRequired",
+      "start": 39,
+      "end": 42
+     },
+     {
+      "name": "constructor",
+      "start": 44,
+      "end": 49
+     },
+     {
+      "name": "participateToAuction",
+      "start": 76,
+      "end": 88
+     },
+     {
+      "name": "claimAuction",
+      "start": 92,
+      "end": 113
+     },
+     {
+      "name": "claimAuctionAdmin",
+      "start": 117,
+      "end": 137
+     },
+     {
+      "name": "cancelBid",
+      "start": 141,
+      "end": 151
+     },
+     {
+      "name": "cancelAllBids",
+      "start": 155,
+      "end": 168
+     },
+     {
+      "name": "updateStartingBid",
+      "start": 172,
+      "end": 174
+     },
+     {
+      "name": "addMinterContract",
+      "start": 178,
+      "end": 181
+     },
+     {
+      "name": "updateAdminContract",
+      "start": 185,
+      "end": 188
+     },
+     {
+      "name": "emergencyWithdraw",
+      "start": 192,
+      "end": 198
+     },
+     {
+      "name": "returnHighestBid",
+      "start": 202,
+      "end": 220
+     },
+     {
+      "name": "returnHighestBidder",
+      "start": 224,
+      "end": 238
+     },
+     {
+      "name": "returnBids",
+      "start": 245,
+      "end": 247
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 151,
+    "fixed": 249
+   },
+   "kind": "dev-pair",
+   "functions": [
+    "claimAuction",
+    "cancelBid",
+    "cancelAllBids"
+   ],
+   "marked_lines": [],
+   "n11_lines": null,
+   "marked_agrees_n11": null
+  },
+  {
+   "id": "goodentry-gevault-pricex8-overflow",
+   "order": 25,
+   "group": "2 other miss",
+   "class": "arithmetic",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "constructor",
+      "start": 66,
+      "end": 92
+     },
+     {
+      "name": "setEnabled",
+      "start": 100,
+      "end": 103
+     },
+     {
+      "name": "setTreasury",
+      "start": 107,
+      "end": 110
+     },
+     {
+      "name": "pushTick",
+      "start": 115,
+      "end": 131
+     },
+     {
+      "name": "shiftTick",
+      "start": 136,
+      "end": 160
+     },
+     {
+      "name": "modifyTick",
+      "start": 166,
+      "end": 172
+     },
+     {
+      "name": "getTickLength",
+      "start": 176,
+      "end": 178
+     },
+     {
+      "name": "setBaseFee",
+      "start": 182,
+      "end": 186
+     },
+     {
+      "name": "setTvlCap",
+      "start": 190,
+      "end": 193
+     },
+     {
+      "name": "rebalance",
+      "start": 201,
+      "end": 205
+     },
+     {
+      "name": "withdraw",
+      "start": 213,
+      "end": 240
+     },
+     {
+      "name": "deposit",
+      "start": 246,
+      "end": 284
+     },
+     {
+      "name": "latestAnswer",
+      "start": 289,
+      "end": 294
+     },
+     {
+      "name": "getReserves",
+      "start": 298,
+      "end": 307
+     },
+     {
+      "name": "removeFromAllTicks",
+      "start": 313,
+      "end": 317
+     },
+     {
+      "name": "removeFromTick",
+      "start": 321,
+      "end": 333
+     },
+     {
+      "name": "deployAssets",
+      "start": 337,
+      "end": 363
+     },
+     {
+      "name": "poolMatchesOracle",
+      "start": 367,
+      "end": 378
+     },
+     {
+      "name": "checkSetApprove",
+      "start": 385,
+      "end": 387
+     },
+     {
+      "name": "getTVL",
+      "start": 392,
+      "end": 401
+     },
+     {
+      "name": "depositAndStash",
+      "start": 407,
+      "end": 417
+     },
+     {
+      "name": "getTickBalance",
+      "start": 423,
+      "end": 427
+     },
+     {
+      "name": "getActiveTickIndex",
+      "start": 431,
+      "end": 441
+     },
+     {
+      "name": "getAdjustedBaseFee",
+      "start": 448,
+      "end": 461
+     },
+     {
+      "name": "receive",
+      "start": 465,
+      "end": 467
+     }
+    ],
+    "fixed": [
+     {
+      "name": "constructor",
+      "start": 67,
+      "end": 93
+     },
+     {
+      "name": "setEnabled",
+      "start": 101,
+      "end": 104
+     },
+     {
+      "name": "setTreasury",
+      "start": 108,
+      "end": 111
+     },
+     {
+      "name": "pushTick",
+      "start": 116,
+      "end": 132
+     },
+     {
+      "name": "shiftTick",
+      "start": 137,
+      "end": 161
+     },
+     {
+      "name": "modifyTick",
+      "start": 167,
+      "end": 173
+     },
+     {
+      "name": "getTickLength",
+      "start": 177,
+      "end": 179
+     },
+     {
+      "name": "setBaseFee",
+      "start": 183,
+      "end": 187
+     },
+     {
+      "name": "setTvlCap",
+      "start": 191,
+      "end": 194
+     },
+     {
+      "name": "rebalance",
+      "start": 202,
+      "end": 206
+     },
+     {
+      "name": "withdraw",
+      "start": 214,
+      "end": 242
+     },
+     {
+      "name": "deposit",
+      "start": 248,
+      "end": 286
+     },
+     {
+      "name": "latestAnswer",
+      "start": 291,
+      "end": 296
+     },
+     {
+      "name": "getReserves",
+      "start": 300,
+      "end": 309
+     },
+     {
+      "name": "removeFromAllTicks",
+      "start": 315,
+      "end": 319
+     },
+     {
+      "name": "removeFromTick",
+      "start": 323,
+      "end": 335
+     },
+     {
+      "name": "deployAssets",
+      "start": 339,
+      "end": 365
+     },
+     {
+      "name": "poolMatchesOracle",
+      "start": 369,
+      "end": 390
+     },
+     {
+      "name": "checkSetApprove",
+      "start": 397,
+      "end": 399
+     },
+     {
+      "name": "getTVL",
+      "start": 404,
+      "end": 413
+     },
+     {
+      "name": "depositAndStash",
+      "start": 419,
+      "end": 429
+     },
+     {
+      "name": "getTickBalance",
+      "start": 435,
+      "end": 439
+     },
+     {
+      "name": "getActiveTickIndex",
+      "start": 443,
+      "end": 453
+     },
+     {
+      "name": "getAdjustedBaseFee",
+      "start": 460,
+      "end": 473
+     },
+     {
+      "name": "receive",
+      "start": 477,
+      "end": 479
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 469,
+    "fixed": 481
+   },
+   "kind": "dev-pair",
+   "functions": [
+    "poolMatchesOracle"
+   ],
+   "marked_lines": [],
+   "n11_lines": null,
+   "marked_agrees_n11": null
+  },
+  {
+   "id": "coinbase-multiownable-remove-owner-replay",
+   "order": 26,
+   "group": "2 other miss",
+   "class": "signature",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "onlyOwner",
+      "start": 77,
+      "end": 80
+     },
+     {
+      "name": "addOwnerAddress",
+      "start": 85,
+      "end": 87
+     },
+     {
+      "name": "addOwnerPublicKey",
+      "start": 93,
+      "end": 95
+     },
+     {
+      "name": "removeOwnerAtIndex",
+      "start": 102,
+      "end": 110
+     },
+     {
+      "name": "isOwnerAddress",
+      "start": 117,
+      "end": 119
+     },
+     {
+      "name": "isOwnerPublicKey",
+      "start": 127,
+      "end": 129
+     },
+     {
+      "name": "isOwnerBytes",
+      "start": 136,
+      "end": 138
+     },
+     {
+      "name": "ownerAtIndex",
+      "start": 145,
+      "end": 147
+     },
+     {
+      "name": "nextOwnerIndex",
+      "start": 152,
+      "end": 154
+     },
+     {
+      "name": "_initializeOwners",
+      "start": 162,
+      "end": 174
+     },
+     {
+      "name": "_addOwner",
+      "start": 179,
+      "end": 181
+     },
+     {
+      "name": "_addOwnerAtIndex",
+      "start": 189,
+      "end": 196
+     },
+     {
+      "name": "_checkOwner",
+      "start": 201,
+      "end": 207
+     },
+     {
+      "name": "_getMultiOwnableStorage",
+      "start": 212,
+      "end": 216
+     }
+    ],
+    "fixed": [
+     {
+      "name": "onlyOwner",
+      "start": 83,
+      "end": 86
+     },
+     {
+      "name": "addOwnerAddress",
+      "start": 91,
+      "end": 93
+     },
+     {
+      "name": "addOwnerPublicKey",
+      "start": 99,
+      "end": 101
+     },
+     {
+      "name": "removeOwnerAtIndex",
+      "start": 109,
+      "end": 118
+     },
+     {
+      "name": "isOwnerAddress",
+      "start": 125,
+      "end": 127
+     },
+     {
+      "name": "isOwnerPublicKey",
+      "start": 135,
+      "end": 137
+     },
+     {
+      "name": "isOwnerBytes",
+      "start": 144,
+      "end": 146
+     },
+     {
+      "name": "ownerAtIndex",
+      "start": 153,
+      "end": 155
+     },
+     {
+      "name": "nextOwnerIndex",
+      "start": 160,
+      "end": 162
+     },
+     {
+      "name": "_initializeOwners",
+      "start": 170,
+      "end": 182
+     },
+     {
+      "name": "_addOwner",
+      "start": 187,
+      "end": 189
+     },
+     {
+      "name": "_addOwnerAtIndex",
+      "start": 197,
+      "end": 204
+     },
+     {
+      "name": "_checkOwner",
+      "start": 209,
+      "end": 215
+     },
+     {
+      "name": "_getMultiOwnableStorage",
+      "start": 220,
+      "end": 224
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 217,
+    "fixed": 225
+   },
+   "kind": "dev-pair",
+   "functions": [
+    "removeOwnerAtIndex"
+   ],
+   "marked_lines": [],
+   "n11_lines": null,
+   "marked_agrees_n11": null
+  },
+  {
+   "id": "revert-lend-v3vault-permit-token",
+   "order": 27,
+   "group": "2 other miss",
+   "class": "signature",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "constructor",
+      "start": 172,
+      "end": 188
+     },
+     {
+      "name": "vaultInfo",
+      "start": 197,
+      "end": 215
+     },
+     {
+      "name": "lendInfo",
+      "start": 220,
+      "end": 223
+     },
+     {
+      "name": "loanInfo",
+      "start": 232,
+      "end": 254
+     },
+     {
+      "name": "ownerOf",
+      "start": 259,
+      "end": 261
+     },
+     {
+      "name": "loanCount",
+      "start": 265,
+      "end": 267
+     },
+     {
+      "name": "loanAtIndex",
+      "start": 272,
+      "end": 274
+     },
+     {
+      "name": "decimals",
+      "start": 278,
+      "end": 280
+     },
+     {
+      "name": "totalAssets",
+      "start": 285,
+      "end": 287
+     },
+     {
+      "name": "convertToShares",
+      "start": 290,
+      "end": 293
+     },
+     {
+      "name": "convertToAssets",
+      "start": 296,
+      "end": 299
+     },
+     {
+      "name": "maxDeposit",
+      "start": 302,
+      "end": 315
+     },
+     {
+      "name": "maxMint",
+      "start": 318,
+      "end": 332
+     },
+     {
+      "name": "maxWithdraw",
+      "start": 335,
+      "end": 347
+     },
+     {
+      "name": "maxRedeem",
+      "start": 350,
+      "end": 363
+     },
+     {
+      "name": "previewDeposit",
+      "start": 366,
+      "end": 369
+     },
+     {
+      "name": "previewMint",
+      "start": 372,
+      "end": 375
+     },
+     {
+      "name": "previewWithdraw",
+      "start": 378,
+      "end": 381
+     },
+     {
+      "name": "previewRedeem",
+      "start": 384,
+      "end": 387
+     },
+     {
+      "name": "deposit",
+      "start": 392,
+      "end": 395
+     },
+     {
+      "name": "mint",
+      "start": 398,
+      "end": 401
+     },
+     {
+      "name": "withdraw",
+      "start": 404,
+      "end": 407
+     },
+     {
+      "name": "redeem",
+      "start": 410,
+      "end": 413
+     },
+     {
+      "name": "deposit",
+      "start": 416,
+      "end": 419
+     },
+     {
+      "name": "mint",
+      "start": 422,
+      "end": 425
+     },
+     {
+      "name": "create",
+      "start": 432,
+      "end": 434
+     },
+     {
+      "name": "createWithPermit",
+      "start": 442,
+      "end": 457
+     },
+     {
+      "name": "onERC721Received",
+      "start": 461,
+      "end": 509
+     },
+     {
+      "name": "approveTransform",
+      "start": 515,
+      "end": 522
+     },
+     {
+      "name": "transform",
+      "start": 529,
+      "end": 577
+     },
+     {
+      "name": "borrow",
+      "start": 582,
+      "end": 635
+     },
+     {
+      "name": "decreaseLiquidityAndCollect",
+      "start": 642,
+      "end": 679
+     },
+     {
+      "name": "repay",
+      "start": 687,
+      "end": 689
+     },
+     {
+      "name": "repay",
+      "start": 698,
+      "end": 700
+     },
+     {
+      "name": "liquidate",
+      "start": 722,
+      "end": 797
+     },
+     {
+      "name": "remove",
+      "start": 803,
+      "end": 818
+     },
+     {
+      "name": "withdrawReserves",
+      "start": 826,
+      "end": 844
+     },
+     {
+      "name": "setTransformer",
+      "start": 849,
+      "end": 860
+     },
+     {
+      "name": "setLimits",
+      "start": 868,
+      "end": 894
+     },
+     {
+      "name": "setReserveFactor",
+      "start": 898,
+      "end": 901
+     },
+     {
+      "name": "setReserveProtectionFactor",
+      "start": 905,
+      "end": 911
+     },
+     {
+      "name": "setTokenConfig",
+      "start": 917,
+      "end": 927
+     },
+     {
+      "name": "setEmergencyAdmin",
+      "start": 931,
+      "end": 934
+     },
+     {
+      "name": "_deposit",
+      "start": 938,
+      "end": 979
+     },
+     {
+      "name": "_withdraw",
+      "start": 982,
+      "end": 1021
+     },
+     {
+      "name": "_repay",
+      "start": 1023,
+      "end": 1090
+     },
+     {
+      "name": "_getBalanceAndReserves",
+      "start": 1093,
+      "end": 1102
+     },
+     {
+      "name": "_sendPositionValue",
+      "start": 1105,
+      "end": 1146
+     },
+     {
+      "name": "_cleanupLoan",
+      "start": 1151,
+      "end": 1155
+     },
+     {
+      "name": "_calculateLiquidation",
+      "start": 1160,
+      "end": 1196
+     },
+     {
+      "name": "_handleReserveLiquidation",
+      "start": 1199,
+      "end": 1217
+     },
+     {
+      "name": "_calculateTokenCollateralFactorX32",
+      "start": 1219,
+      "end": 1224
+     },
+     {
+      "name": "_updateGlobalInterest",
+      "start": 1226,
+      "end": 1241
+     },
+     {
+      "name": "_calculateGlobalInterest",
+      "start": 1243,
+      "end": 1271
+     },
+     {
+      "name": "_requireLoanIsHealthy",
+      "start": 1273,
+      "end": 1278
+     },
+     {
+      "name": "_updateAndCheckCollateral",
+      "start": 1281,
+      "end": 1320
+     },
+     {
+      "name": "_resetDailyLendIncreaseLimit",
+      "start": 1322,
+      "end": 1332
+     },
+     {
+      "name": "_resetDailyDebtIncreaseLimit",
+      "start": 1334,
+      "end": 1344
+     },
+     {
+      "name": "_checkLoanIsHealthy",
+      "start": 1346,
+      "end": 1355
+     },
+     {
+      "name": "_convertToShares",
+      "start": 1357,
+      "end": 1363
+     },
+     {
+      "name": "_convertToAssets",
+      "start": 1365,
+      "end": 1371
+     },
+     {
+      "name": "_addTokenToOwner",
+      "start": 1373,
+      "end": 1377
+     },
+     {
+      "name": "_removeTokenFromOwner",
+      "start": 1379,
+      "end": 1390
+     }
+    ],
+    "fixed": [
+     {
+      "name": "constructor",
+      "start": 172,
+      "end": 188
+     },
+     {
+      "name": "vaultInfo",
+      "start": 197,
+      "end": 215
+     },
+     {
+      "name": "lendInfo",
+      "start": 220,
+      "end": 223
+     },
+     {
+      "name": "loanInfo",
+      "start": 232,
+      "end": 254
+     },
+     {
+      "name": "ownerOf",
+      "start": 259,
+      "end": 261
+     },
+     {
+      "name": "loanCount",
+      "start": 265,
+      "end": 267
+     },
+     {
+      "name": "loanAtIndex",
+      "start": 272,
+      "end": 274
+     },
+     {
+      "name": "decimals",
+      "start": 278,
+      "end": 280
+     },
+     {
+      "name": "totalAssets",
+      "start": 285,
+      "end": 287
+     },
+     {
+      "name": "convertToShares",
+      "start": 290,
+      "end": 293
+     },
+     {
+      "name": "convertToAssets",
+      "start": 296,
+      "end": 299
+     },
+     {
+      "name": "maxDeposit",
+      "start": 302,
+      "end": 315
+     },
+     {
+      "name": "maxMint",
+      "start": 318,
+      "end": 332
+     },
+     {
+      "name": "maxWithdraw",
+      "start": 335,
+      "end": 347
+     },
+     {
+      "name": "maxRedeem",
+      "start": 350,
+      "end": 363
+     },
+     {
+      "name": "previewDeposit",
+      "start": 366,
+      "end": 369
+     },
+     {
+      "name": "previewMint",
+      "start": 372,
+      "end": 375
+     },
+     {
+      "name": "previewWithdraw",
+      "start": 378,
+      "end": 381
+     },
+     {
+      "name": "previewRedeem",
+      "start": 384,
+      "end": 387
+     },
+     {
+      "name": "deposit",
+      "start": 392,
+      "end": 395
+     },
+     {
+      "name": "mint",
+      "start": 398,
+      "end": 401
+     },
+     {
+      "name": "withdraw",
+      "start": 404,
+      "end": 407
+     },
+     {
+      "name": "redeem",
+      "start": 410,
+      "end": 413
+     },
+     {
+      "name": "deposit",
+      "start": 416,
+      "end": 419
+     },
+     {
+      "name": "mint",
+      "start": 422,
+      "end": 425
+     },
+     {
+      "name": "create",
+      "start": 432,
+      "end": 434
+     },
+     {
+      "name": "createWithPermit",
+      "start": 442,
+      "end": 457
+     },
+     {
+      "name": "onERC721Received",
+      "start": 461,
+      "end": 509
+     },
+     {
+      "name": "approveTransform",
+      "start": 515,
+      "end": 522
+     },
+     {
+      "name": "transform",
+      "start": 529,
+      "end": 577
+     },
+     {
+      "name": "borrow",
+      "start": 582,
+      "end": 635
+     },
+     {
+      "name": "decreaseLiquidityAndCollect",
+      "start": 642,
+      "end": 679
+     },
+     {
+      "name": "repay",
+      "start": 687,
+      "end": 689
+     },
+     {
+      "name": "repay",
+      "start": 698,
+      "end": 700
+     },
+     {
+      "name": "liquidate",
+      "start": 722,
+      "end": 802
+     },
+     {
+      "name": "remove",
+      "start": 808,
+      "end": 823
+     },
+     {
+      "name": "withdrawReserves",
+      "start": 831,
+      "end": 849
+     },
+     {
+      "name": "setTransformer",
+      "start": 854,
+      "end": 865
+     },
+     {
+      "name": "setLimits",
+      "start": 873,
+      "end": 899
+     },
+     {
+      "name": "setReserveFactor",
+      "start": 903,
+      "end": 906
+     },
+     {
+      "name": "setReserveProtectionFactor",
+      "start": 910,
+      "end": 916
+     },
+     {
+      "name": "setTokenConfig",
+      "start": 922,
+      "end": 932
+     },
+     {
+      "name": "setEmergencyAdmin",
+      "start": 936,
+      "end": 939
+     },
+     {
+      "name": "_deposit",
+      "start": 943,
+      "end": 989
+     },
+     {
+      "name": "_withdraw",
+      "start": 992,
+      "end": 1031
+     },
+     {
+      "name": "_repay",
+      "start": 1033,
+      "end": 1105
+     },
+     {
+      "name": "_getBalanceAndReserves",
+      "start": 1108,
+      "end": 1117
+     },
+     {
+      "name": "_sendPositionValue",
+      "start": 1120,
+      "end": 1161
+     },
+     {
+      "name": "_cleanupLoan",
+      "start": 1166,
+      "end": 1170
+     },
+     {
+      "name": "_calculateLiquidation",
+      "start": 1175,
+      "end": 1211
+     },
+     {
+      "name": "_handleReserveLiquidation",
+      "start": 1214,
+      "end": 1232
+     },
+     {
+      "name": "_calculateTokenCollateralFactorX32",
+      "start": 1234,
+      "end": 1239
+     },
+     {
+      "name": "_updateGlobalInterest",
+      "start": 1241,
+      "end": 1256
+     },
+     {
+      "name": "_calculateGlobalInterest",
+      "start": 1258,
+      "end": 1286
+     },
+     {
+      "name": "_requireLoanIsHealthy",
+      "start": 1288,
+      "end": 1293
+     },
+     {
+      "name": "_updateAndCheckCollateral",
+      "start": 1296,
+      "end": 1335
+     },
+     {
+      "name": "_resetDailyLendIncreaseLimit",
+      "start": 1337,
+      "end": 1347
+     },
+     {
+      "name": "_resetDailyDebtIncreaseLimit",
+      "start": 1349,
+      "end": 1359
+     },
+     {
+      "name": "_checkLoanIsHealthy",
+      "start": 1361,
+      "end": 1370
+     },
+     {
+      "name": "_convertToShares",
+      "start": 1372,
+      "end": 1378
+     },
+     {
+      "name": "_convertToAssets",
+      "start": 1380,
+      "end": 1386
+     },
+     {
+      "name": "_addTokenToOwner",
+      "start": 1388,
+      "end": 1392
+     },
+     {
+      "name": "_removeTokenFromOwner",
+      "start": 1394,
+      "end": 1405
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 1391,
+    "fixed": 1406
+   },
+   "kind": "dev-pair",
+   "functions": [
+    "liquidate",
+    "_deposit",
+    "_repay"
+   ],
+   "marked_lines": [],
+   "n11_lines": null,
+   "marked_agrees_n11": null
+  },
+  {
+   "id": "sb-arithmetic-integer-overflow-mul",
+   "order": 28,
+   "group": "3 library blind spot",
+   "class": "arithmetic",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "run",
+      "start": 15,
+      "end": 18
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 20
+   },
+   "kind": "smartbugs",
+   "functions": [
+    "run"
+   ],
+   "marked_lines": [
+    17
+   ],
+   "annotation_lines": [
+    17
+   ],
+   "n11_lines": [
+    17
+   ],
+   "marked_agrees_n11": true
+  },
+  {
+   "id": "sb-front-running-findthishash",
+   "order": 29,
+   "group": "3 library blind spot",
+   "class": "front-running",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "constructor",
+      "start": 12,
+      "end": 12
+     },
+     {
+      "name": "solve",
+      "start": 14,
+      "end": 19
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 21
+   },
+   "kind": "smartbugs",
+   "functions": [
+    "solve"
+   ],
+   "marked_lines": [
+    17
+   ],
+   "annotation_lines": [
+    17
+   ],
+   "n11_lines": [
+    17
+   ],
+   "marked_agrees_n11": true
+  },
+  {
+   "id": "sb-arithmetic-integer-overflow-add",
+   "order": 30,
+   "group": "3 library blind spot",
+   "class": "arithmetic",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "run",
+      "start": 15,
+      "end": 18
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 20
+   },
+   "kind": "smartbugs",
+   "functions": [
+    "run"
+   ],
+   "marked_lines": [
+    17
+   ],
+   "annotation_lines": [
+    17
+   ],
+   "n11_lines": [
+    17
+   ],
+   "marked_agrees_n11": true
+  },
+  {
+   "id": "sb-arithmetic-integer-overflow-benign-1",
+   "order": 31,
+   "group": "3 library blind spot",
+   "class": "arithmetic",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "run",
+      "start": 15,
+      "end": 18
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 20
+   },
+   "kind": "smartbugs",
+   "functions": [
+    "run"
+   ],
+   "marked_lines": [
+    17
+   ],
+   "annotation_lines": [
+    17
+   ],
+   "n11_lines": [
+    17
+   ],
+   "marked_agrees_n11": true
+  },
+  {
+   "id": "sb-arithmetic-integer-overflow-multitx-multifunc-feasible",
+   "order": 32,
+   "group": "3 library blind spot",
+   "class": "arithmetic",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "init",
+      "start": 16,
+      "end": 18
+     },
+     {
+      "name": "run",
+      "start": 20,
+      "end": 26
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 28
+   },
+   "kind": "smartbugs",
+   "functions": [
+    "run"
+   ],
+   "marked_lines": [
+    25
+   ],
+   "annotation_lines": [
+    25
+   ],
+   "n11_lines": [
+    25
+   ],
+   "marked_agrees_n11": true
+  },
+  {
+   "id": "sb-arithmetic-integer-overflow-mapping-sym-1",
+   "order": 33,
+   "group": "3 library blind spot",
+   "class": "arithmetic",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "init",
+      "start": 14,
+      "end": 17
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 19
+   },
+   "kind": "smartbugs",
+   "functions": [
+    "init"
+   ],
+   "marked_lines": [
+    16
+   ],
+   "annotation_lines": [
+    16
+   ],
+   "n11_lines": [
+    16
+   ],
+   "marked_agrees_n11": true
+  },
+  {
+   "id": "sb-arithmetic-bectoken",
+   "order": 34,
+   "group": "3 library blind spot",
+   "class": "arithmetic",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "mul",
+      "start": 14,
+      "end": 18
+     },
+     {
+      "name": "div",
+      "start": 20,
+      "end": 25
+     },
+     {
+      "name": "sub",
+      "start": 27,
+      "end": 30
+     },
+     {
+      "name": "add",
+      "start": 32,
+      "end": 36
+     },
+     {
+      "name": "transfer",
+      "start": 65,
+      "end": 74
+     },
+     {
+      "name": "balanceOf",
+      "start": 81,
+      "end": 83
+     },
+     {
+      "name": "transferFrom",
+      "start": 116,
+      "end": 126
+     },
+     {
+      "name": "approve",
+      "start": 138,
+      "end": 142
+     },
+     {
+      "name": "allowance",
+      "start": 150,
+      "end": 152
+     },
+     {
+      "name": "Ownable",
+      "start": 171,
+      "end": 173
+     },
+     {
+      "name": "onlyOwner",
+      "start": 179,
+      "end": 182
+     },
+     {
+      "name": "transferOwnership",
+      "start": 189,
+      "end": 193
+     },
+     {
+      "name": "whenNotPaused",
+      "start": 211,
+      "end": 214
+     },
+     {
+      "name": "whenPaused",
+      "start": 219,
+      "end": 222
+     },
+     {
+      "name": "pause",
+      "start": 227,
+      "end": 230
+     },
+     {
+      "name": "unpause",
+      "start": 235,
+      "end": 238
+     },
+     {
+      "name": "transfer",
+      "start": 249,
+      "end": 251
+     },
+     {
+      "name": "transferFrom",
+      "start": 253,
+      "end": 255
+     },
+     {
+      "name": "approve",
+      "start": 257,
+      "end": 259
+     },
+     {
+      "name": "batchTransfer",
+      "start": 261,
+      "end": 274
+     },
+     {
+      "name": "BecToken",
+      "start": 297,
+      "end": 300
+     },
+     {
+      "name": "fallback",
+      "start": 302,
+      "end": 305
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 307
+   },
+   "kind": "smartbugs",
+   "functions": [
+    "batchTransfer"
+   ],
+   "marked_lines": [
+    264
+   ],
+   "annotation_lines": [
+    264
+   ],
+   "n11_lines": [
+    264
+   ],
+   "marked_agrees_n11": true
+  },
+  {
+   "id": "sb-arithmetic-overflow-single-tx",
+   "order": 35,
+   "group": "3 library blind spot",
+   "class": "arithmetic",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "overflowaddtostate",
+      "start": 16,
+      "end": 19
+     },
+     {
+      "name": "overflowmultostate",
+      "start": 22,
+      "end": 25
+     },
+     {
+      "name": "underflowtostate",
+      "start": 28,
+      "end": 31
+     },
+     {
+      "name": "overflowlocalonly",
+      "start": 34,
+      "end": 37
+     },
+     {
+      "name": "overflowmulocalonly",
+      "start": 40,
+      "end": 43
+     },
+     {
+      "name": "underflowlocalonly",
+      "start": 46,
+      "end": 49
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 52
+   },
+   "kind": "smartbugs",
+   "functions": [
+    "overflowaddtostate",
+    "overflowlocalonly",
+    "overflowmulocalonly",
+    "overflowmultostate",
+    "underflowlocalonly",
+    "underflowtostate"
+   ],
+   "marked_lines": [
+    18,
+    24,
+    30,
+    36,
+    42,
+    48
+   ],
+   "annotation_lines": [
+    18,
+    24,
+    30,
+    36,
+    42,
+    48
+   ],
+   "n11_lines": [
+    18,
+    24,
+    30,
+    36,
+    42,
+    48
+   ],
+   "marked_agrees_n11": true
+  },
+  {
+   "id": "syn-arithmetic-unchecked-block",
+   "order": 36,
+   "group": "3 library blind spot",
+   "class": "arithmetic",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "spend",
+      "start": 7,
+      "end": 9
+     },
+     {
+      "name": "grant",
+      "start": 10,
+      "end": 10
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 12
+   },
+   "kind": "synthetic",
+   "functions": [
+    "spend"
+   ],
+   "marked_lines": [
+    8
+   ],
+   "n11_lines": null,
+   "marked_agrees_n11": null
+  },
+  {
+   "id": "sb-arithmetic-token",
+   "order": 37,
+   "group": "3 library blind spot",
+   "class": "arithmetic",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "Token",
+      "start": 14,
+      "end": 16
+     },
+     {
+      "name": "transfer",
+      "start": 18,
+      "end": 25
+     },
+     {
+      "name": "balanceOf",
+      "start": 27,
+      "end": 29
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 31
+   },
+   "kind": "smartbugs",
+   "functions": [
+    "transfer"
+   ],
+   "marked_lines": [
+    20,
+    22
+   ],
+   "annotation_lines": [
+    20,
+    22
+   ],
+   "n11_lines": [
+    20,
+    22
+   ],
+   "marked_agrees_n11": true
+  },
+  {
+   "id": "sb-denial-of-service-dos-address",
+   "order": 38,
+   "group": "3 library blind spot",
+   "class": "denial-of-service",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "emptyCreditors",
+      "start": 14,
+      "end": 20
+     },
+     {
+      "name": "addCreditors",
+      "start": 22,
+      "end": 27
+     },
+     {
+      "name": "iWin",
+      "start": 29,
+      "end": 31
+     },
+     {
+      "name": "numberCreditors",
+      "start": 33,
+      "end": 35
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 37
+   },
+   "kind": "smartbugs",
+   "functions": [
+    "emptyCreditors"
+   ],
+   "marked_lines": [
+    16,
+    17,
+    18
+   ],
+   "annotation_lines": [
+    16
+   ],
+   "n11_lines": [
+    16,
+    17,
+    18
+   ],
+   "marked_agrees_n11": false
+  },
+  {
+   "id": "sb-denial-of-service-auction",
+   "order": 39,
+   "group": "3 library blind spot",
+   "class": "denial-of-service",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "bid",
+      "start": 15,
+      "end": 28
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 30
+   },
+   "kind": "smartbugs",
+   "functions": [
+    "bid"
+   ],
+   "marked_lines": [
+    23
+   ],
+   "annotation_lines": [
+    23
+   ],
+   "n11_lines": [
+    23
+   ],
+   "marked_agrees_n11": true
+  },
+  {
+   "id": "sb-arithmetic-insecure-transfer",
+   "order": 40,
+   "group": "3 library blind spot",
+   "class": "arithmetic",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "transfer",
+      "start": 13,
+      "end": 19
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 22
+   },
+   "kind": "smartbugs",
+   "functions": [
+    "transfer"
+   ],
+   "marked_lines": [
+    18
+   ],
+   "annotation_lines": [
+    18
+   ],
+   "n11_lines": [
+    18
+   ],
+   "marked_agrees_n11": true
+  },
+  {
+   "id": "sb-time-manipulation-governmental-survey",
+   "order": 41,
+   "group": "3 library blind spot",
+   "class": "time-manipulation",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "Governmental",
+      "start": 17,
+      "end": 20
+     },
+     {
+      "name": "invest",
+      "start": 22,
+      "end": 28
+     },
+     {
+      "name": "resetInvestment",
+      "start": 30,
+      "end": 40
+     },
+     {
+      "name": "attack",
+      "start": 45,
+      "end": 52
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 54
+   },
+   "kind": "smartbugs",
+   "functions": [
+    "invest"
+   ],
+   "marked_lines": [
+    27
+   ],
+   "annotation_lines": [
+    27
+   ],
+   "n11_lines": [
+    27
+   ],
+   "marked_agrees_n11": true
+  },
+  {
+   "id": "sb-front-running-eth-tx-order-dependence-minimal",
+   "order": 42,
+   "group": "3 library blind spot",
+   "class": "front-running",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "EthTxOrderDependenceMinimal",
+      "start": 14,
+      "end": 16
+     },
+     {
+      "name": "setReward",
+      "start": 18,
+      "end": 25
+     },
+     {
+      "name": "claimReward",
+      "start": 27,
+      "end": 33
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 35
+   },
+   "kind": "smartbugs",
+   "functions": [
+    "claimReward",
+    "setReward"
+   ],
+   "marked_lines": [
+    23,
+    31
+   ],
+   "annotation_lines": [
+    23,
+    31
+   ],
+   "n11_lines": [
+    23,
+    31
+   ],
+   "marked_agrees_n11": true
+  },
+  {
+   "id": "sb-time-manipulation-lottopollo",
+   "order": 43,
+   "group": "3 library blind spot",
+   "class": "time-manipulation",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "payOut",
+      "start": 11,
+      "end": 24
+     },
+     {
+      "name": "randomGen",
+      "start": 25,
+      "end": 28
+     },
+     {
+      "name": "draw",
+      "start": 29,
+      "end": 32
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 34
+   },
+   "kind": "smartbugs",
+   "functions": [
+    "payOut",
+    "randomGen"
+   ],
+   "marked_lines": [
+    13,
+    27
+   ],
+   "annotation_lines": [
+    13,
+    27
+   ],
+   "n11_lines": [
+    13,
+    27
+   ],
+   "marked_agrees_n11": true
+  },
+  {
+   "id": "sb-denial-of-service-list-dos",
+   "order": 44,
+   "group": "3 library blind spot",
+   "class": "denial-of-service",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "Government",
+      "start": 23,
+      "end": 29
+     },
+     {
+      "name": "lendGovernmentMoney",
+      "start": 31,
+      "end": 86
+     },
+     {
+      "name": "fallback",
+      "start": 89,
+      "end": 91
+     },
+     {
+      "name": "totalDebt",
+      "start": 93,
+      "end": 97
+     },
+     {
+      "name": "totalPayedOut",
+      "start": 99,
+      "end": 103
+     },
+     {
+      "name": "investInTheSystem",
+      "start": 106,
+      "end": 108
+     },
+     {
+      "name": "inheritToNextGeneration",
+      "start": 111,
+      "end": 115
+     },
+     {
+      "name": "getCreditorAddresses",
+      "start": 117,
+      "end": 119
+     },
+     {
+      "name": "getCreditorAmounts",
+      "start": 121,
+      "end": 123
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 125
+   },
+   "kind": "smartbugs",
+   "functions": [
+    "lendGovernmentMoney"
+   ],
+   "marked_lines": [
+    46,
+    48
+   ],
+   "annotation_lines": [
+    46,
+    48
+   ],
+   "n11_lines": [
+    46,
+    48
+   ],
+   "marked_agrees_n11": true
+  },
+  {
+   "id": "sb-time-manipulation-timed-crowdsale",
+   "order": 45,
+   "group": "3 library blind spot",
+   "class": "time-manipulation",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "isSaleFinished",
+      "start": 11,
+      "end": 14
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 16
+   },
+   "kind": "smartbugs",
+   "functions": [
+    "isSaleFinished"
+   ],
+   "marked_lines": [
+    13
+   ],
+   "annotation_lines": [
+    13
+   ],
+   "n11_lines": [
+    13
+   ],
+   "marked_agrees_n11": true
+  },
+  {
+   "id": "sb-arithmetic-overflow-simple-add",
+   "order": 46,
+   "group": "3 library blind spot",
+   "class": "arithmetic",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "add",
+      "start": 12,
+      "end": 15
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 17
+   },
+   "kind": "smartbugs",
+   "functions": [
+    "add"
+   ],
+   "marked_lines": [
+    14
+   ],
+   "annotation_lines": [
+    14
+   ],
+   "n11_lines": [
+    14
+   ],
+   "marked_agrees_n11": true
+  },
+  {
+   "id": "sb-time-manipulation-roulette",
+   "order": 47,
+   "group": "3 library blind spot",
+   "class": "time-manipulation",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "constructor",
+      "start": 12,
+      "end": 12
+     },
+     {
+      "name": "fallback",
+      "start": 15,
+      "end": 24
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 26
+   },
+   "kind": "smartbugs",
+   "functions": [
+    "fallback"
+   ],
+   "marked_lines": [
+    18,
+    20
+   ],
+   "annotation_lines": [
+    18,
+    20
+   ],
+   "n11_lines": [
+    18,
+    20
+   ],
+   "marked_agrees_n11": true
+  },
+  {
+   "id": "sb-arithmetic-integer-overflow-1",
+   "order": 48,
+   "group": "3 library blind spot",
+   "class": "arithmetic",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "add",
+      "start": 12,
+      "end": 18
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 25
+   },
+   "kind": "smartbugs",
+   "functions": [
+    "add"
+   ],
+   "marked_lines": [
+    14
+   ],
+   "annotation_lines": [
+    14
+   ],
+   "n11_lines": [
+    14
+   ],
+   "marked_agrees_n11": true
+  },
+  {
+   "id": "sb-denial-of-service-send-loop",
+   "order": 49,
+   "group": "3 library blind spot",
+   "class": "denial-of-service",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "constructor",
+      "start": 15,
+      "end": 18
+     },
+     {
+      "name": "refundAll",
+      "start": 21,
+      "end": 26
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 29
+   },
+   "kind": "smartbugs",
+   "functions": [
+    "refundAll"
+   ],
+   "marked_lines": [
+    24
+   ],
+   "annotation_lines": [
+    24
+   ],
+   "n11_lines": [
+    24
+   ],
+   "marked_agrees_n11": true
+  },
+  {
+   "id": "sb-denial-of-service-dos-simple",
+   "order": 50,
+   "group": "3 library blind spot",
+   "class": "denial-of-service",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "ifillArray",
+      "start": 14,
+      "end": 26
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 28
+   },
+   "kind": "smartbugs",
+   "functions": [
+    "ifillArray"
+   ],
+   "marked_lines": [
+    17,
+    18
+   ],
+   "annotation_lines": [
+    17
+   ],
+   "n11_lines": [
+    17,
+    18
+   ],
+   "marked_agrees_n11": false
+  },
+  {
+   "id": "sb-denial-of-service-dos-number",
+   "order": 51,
+   "group": "3 library blind spot",
+   "class": "denial-of-service",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "insertNnumbers",
+      "start": 14,
+      "end": 24
+     },
+     {
+      "name": "clear",
+      "start": 26,
+      "end": 29
+     },
+     {
+      "name": "clearDOS",
+      "start": 32,
+      "end": 38
+     },
+     {
+      "name": "getLengthArray",
+      "start": 40,
+      "end": 42
+     },
+     {
+      "name": "getRealLengthArray",
+      "start": 44,
+      "end": 46
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 48
+   },
+   "kind": "smartbugs",
+   "functions": [
+    "insertNnumbers"
+   ],
+   "marked_lines": [
+    18,
+    19,
+    20,
+    21,
+    22
+   ],
+   "annotation_lines": [
+    18
+   ],
+   "n11_lines": [
+    18,
+    19,
+    20,
+    21,
+    22
+   ],
+   "marked_agrees_n11": false
+  },
+  {
+   "id": "sb-arithmetic-integer-overflow-multitx-onefunc-feasible",
+   "order": 52,
+   "group": "3 library blind spot",
+   "class": "arithmetic",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "run",
+      "start": 16,
+      "end": 23
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 25
+   },
+   "kind": "smartbugs",
+   "functions": [
+    "run"
+   ],
+   "marked_lines": [
+    22
+   ],
+   "annotation_lines": [
+    22
+   ],
+   "n11_lines": [
+    22
+   ],
+   "marked_agrees_n11": true
+  },
+  {
+   "id": "sb-time-manipulation-ether-lotto",
+   "order": 53,
+   "group": "3 library blind spot",
+   "class": "time-manipulation",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "EtherLotto",
+      "start": 27,
+      "end": 29
+     },
+     {
+      "name": "play",
+      "start": 33,
+      "end": 57
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 60
+   },
+   "kind": "smartbugs",
+   "functions": [
+    "play"
+   ],
+   "marked_lines": [
+    43
+   ],
+   "annotation_lines": [
+    43
+   ],
+   "n11_lines": [
+    43
+   ],
+   "marked_agrees_n11": true
+  },
+  {
+   "id": "sb-arithmetic-integer-overflow-minimal",
+   "order": 54,
+   "group": "3 library blind spot",
+   "class": "arithmetic",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "run",
+      "start": 15,
+      "end": 18
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 20
+   },
+   "kind": "smartbugs",
+   "functions": [
+    "run"
+   ],
+   "marked_lines": [
+    17
+   ],
+   "annotation_lines": [
+    17
+   ],
+   "n11_lines": [
+    17
+   ],
+   "marked_agrees_n11": true
+  },
+  {
+   "id": "sb-front-running-odds-and-evens",
+   "order": 55,
+   "group": "3 library blind spot",
+   "class": "front-running",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "OddsAndEvens",
+      "start": 21,
+      "end": 23
+     },
+     {
+      "name": "play",
+      "start": 25,
+      "end": 32
+     },
+     {
+      "name": "andTheWinnerIs",
+      "start": 34,
+      "end": 46
+     },
+     {
+      "name": "getProfit",
+      "start": 48,
+      "end": 51
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 54
+   },
+   "kind": "smartbugs",
+   "functions": [
+    "play"
+   ],
+   "marked_lines": [
+    25,
+    28
+   ],
+   "annotation_lines": [
+    25,
+    28
+   ],
+   "n11_lines": [
+    25,
+    28
+   ],
+   "marked_agrees_n11": true
+  },
+  {
+   "id": "sb-front-running-erc20",
+   "order": 56,
+   "group": "3 library blind spot",
+   "class": "front-running",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "mul",
+      "start": 18,
+      "end": 30
+     },
+     {
+      "name": "div",
+      "start": 35,
+      "end": 41
+     },
+     {
+      "name": "sub",
+      "start": 46,
+      "end": 51
+     },
+     {
+      "name": "add",
+      "start": 56,
+      "end": 61
+     },
+     {
+      "name": "mod",
+      "start": 67,
+      "end": 70
+     },
+     {
+      "name": "constructor",
+      "start": 86,
+      "end": 88
+     },
+     {
+      "name": "balanceOf",
+      "start": 90,
+      "end": 92
+     },
+     {
+      "name": "allowance",
+      "start": 95,
+      "end": 98
+     },
+     {
+      "name": "transfer",
+      "start": 100,
+      "end": 108
+     },
+     {
+      "name": "approve",
+      "start": 110,
+      "end": 116
+     },
+     {
+      "name": "transferFrom",
+      "start": 118,
+      "end": 128
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 130
+   },
+   "kind": "smartbugs",
+   "functions": [
+    "approve"
+   ],
+   "marked_lines": [
+    110,
+    113
+   ],
+   "annotation_lines": [
+    110,
+    113
+   ],
+   "n11_lines": [
+    110,
+    113
+   ],
+   "marked_agrees_n11": true
+  },
+  {
+   "id": "sb-arithmetic-timelock",
+   "order": 57,
+   "group": "3 library blind spot",
+   "class": "arithmetic",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "deposit",
+      "start": 15,
+      "end": 18
+     },
+     {
+      "name": "increaseLockTime",
+      "start": 20,
+      "end": 23
+     },
+     {
+      "name": "withdraw",
+      "start": 25,
+      "end": 31
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 33
+   },
+   "kind": "smartbugs",
+   "functions": [
+    "increaseLockTime"
+   ],
+   "marked_lines": [
+    22
+   ],
+   "annotation_lines": [
+    22
+   ],
+   "n11_lines": [
+    22
+   ],
+   "marked_agrees_n11": true
+  },
+  {
+   "id": "sb-arithmetic-tokensalechallenge",
+   "order": 58,
+   "group": "3 library blind spot",
+   "class": "arithmetic",
+   "spans": {
+    "vulnerable": [
+     {
+      "name": "TokenSaleChallenge",
+      "start": 13,
+      "end": 15
+     },
+     {
+      "name": "isComplete",
+      "start": 17,
+      "end": 19
+     },
+     {
+      "name": "buy",
+      "start": 21,
+      "end": 26
+     },
+     {
+      "name": "sell",
+      "start": 28,
+      "end": 34
+     }
+    ]
+   },
+   "lines": {
+    "vulnerable": 36
+   },
+   "kind": "smartbugs",
+   "functions": [
+    "buy",
+    "sell"
+   ],
+   "marked_lines": [
+    23,
+    25,
+    33
+   ],
+   "annotation_lines": [
+    23,
+    25,
+    33
+   ],
+   "n11_lines": [
+    23,
+    25,
+    33
+   ],
+   "marked_agrees_n11": true
+  }
+ ]
+}
