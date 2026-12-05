@@ -1,5 +1,6 @@
 import { h } from "./dom.js";
 import { plural } from "./format.js";
+import { FALLBACK, FLASH_MS, SHIMMER, SPARK_CYCLE_MS, flashRipple, prefersReduced, readPalette, rng, spriteCache, sparkTrail, synapses } from "./neuron-kit.js";
 import type { Brain, Forge, StageKey } from "./view-brain.js";
 
 /**
@@ -99,7 +100,6 @@ const LABEL_AT: Record<RegionKey, [number, number, CanvasTextAlign]> = { lead: [
   experience: [-0.5, 0.62, "center"], forge: [1.02, 0.5, "right"], engines: [0.62, 1.02, "left"] };
 const STAGES: StageKey[] = ["lead", "challenge", "reproduction", "adjudication", "experience"];
 
-function rng(seed: number): () => number { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 function cerebrum(x: number, y: number, z: number): number { // < 1 inside; the value says how deep
   if (Math.abs(z) < 0.05 || y > 0.56 || (x > 0.34 && y > 0.24)) return 9;
@@ -127,15 +127,6 @@ export function buildNeurons(total: number, seed = 7): Neuron[] {
   for (let i = 0; i < nStem; i++) { const s = r(); const a = r() * Math.PI * 2, rad = 0.11 * Math.sqrt(r()); add({ x: 0.26 + 0.14 * s + rad * Math.cos(a), y: 0.38 + 0.64 * s, z: rad * Math.sin(a) }, "engines"); }
   return out;
 }
-function synapses(ns: Neuron[], k = 2): Array<[number, number]> {
-  const out: Array<[number, number]> = [];
-  ns.forEach((a, i) => {
-    const near: Array<[number, number]> = [];
-    ns.forEach((b, j) => { if (i === j || a.r !== b.r) return; const d = (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2; if (near.length < k || d < near[near.length - 1]![1]) { near.push([j, d]); near.sort((p, q) => p[1] - q[1]); if (near.length > k) near.pop(); } });
-    for (const [j] of near) out.push([i, j]);
-  });
-  return out;
-}
 const BEND: Partial<Record<TractKey, P3>> = { "engines-lead": { x: -0.55, y: 0.85, z: 0 }, "experience-lead": { x: -0.5, y: 0.25, z: 0 }, "forge-engines": { x: 0.62, y: 0.78, z: 0 } };
 function tractPath(t: HeroTract, steps = 48): P3[] {
   const a = ANCHOR[t.from], b = ANCHOR[t.to]; const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: 0 };
@@ -149,14 +140,6 @@ export interface BrainHeroOptions { reducedMotion?: boolean; raf?: (cb: (t: numb
 export interface BrainHero { el: HTMLElement; update(b: Brain, forge: Forge | null, selected: RegionKey | null): void; startReplay(): void; stopReplay(): void;
   state(): { running: boolean; still: boolean; mode: "live" | "replay"; frame: number | null; frames: number; tractPulses: Partial<Record<TractKey, number>>; flashes: Partial<Record<RegionKey, number>> } }
 
-function rgba(color: string, a: number): string {
-  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(color.trim()) ?? /^#([0-9a-f])([0-9a-f])([0-9a-f])$/i.exec(color.trim());
-  if (!m) return `rgba(122,140,200,${a})`;
-  const v = (x: string) => parseInt(x.length === 1 ? x + x : x, 16);
-  return `rgba(${v(m[1]!)},${v(m[2]!)},${v(m[3]!)},${a})`;
-}
-const prefersReduced = (): boolean => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const FALLBACK: Record<string, string> = { "--cyan": "#3ad6f0", "--violet": "#9a88ff", "--green": "#3be38a", "--amber": "#ffad3a", "--red": "#ff3f8e", "--grey": "#5d6a9c", "--text": "#d6e6ff", "--bn-forge": "#ff8a3a", "--bn-engines": "#8fa6ff", "--muted": "#7484bb" };
 const TONE_VAR: Record<RegionKey, string> = { lead: "--cyan", challenge: "--violet", reproduction: "--green", adjudication: "--amber", experience: "--red", forge: "--bn-forge", engines: "--bn-engines" };
 
 /** The hero component. `update` may be called on every live refresh: the picture, its geometry and a running replay are kept. */
@@ -182,7 +165,7 @@ export function brainHero(opts: BrainHeroOptions = {}): BrainHero {
   let rafId = 0; let running = false; let connectedOnce = false; let ctx: CanvasRenderingContext2D | null | undefined;
   let neurons: Neuron[] = []; let edges: Array<[number, number]> = []; let paths: Map<TractKey, P3[]> = new Map();
   let W = 0, H = 0, dpr = 1; const screen = { x: new Float32Array(0), y: new Float32Array(0), d: new Float32Array(0) };
-  let colors: Record<string, string> = { ...FALLBACK }; const sprites = new Map<string, HTMLCanvasElement>();
+  let colors: Record<string, string> = { ...FALLBACK }; const sprites = spriteCache(); const sprite = (c: string) => sprites.get(c);
   let pointer = { x: 0, y: 0, tx: 0, ty: 0 };
 
   const regionOf = (k: RegionKey) => model?.regions.find((r) => r.key === k) ?? null;
@@ -228,17 +211,7 @@ export function brainHero(opts: BrainHeroOptions = {}): BrainHero {
   }
 
   // ---- drawing
-  function readColors(): void {
-    try { const cs = getComputedStyle(el); for (const k of Object.keys(FALLBACK)) { const v = cs.getPropertyValue(k).trim(); if (v) colors[k] = v; } } catch { /* keep fallbacks */ }
-    sprites.clear();
-  }
-  function sprite(color: string): HTMLCanvasElement {
-    let s = sprites.get(color); if (s) return s;
-    s = document.createElement("canvas"); s.width = s.height = 64; const g = s.getContext("2d");
-    if (g) { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.14, rgba(color, 0.95)); gr.addColorStop(0.42, rgba(color, 0.28)); gr.addColorStop(1, rgba(color, 0));
-      g.fillStyle = gr; g.fillRect(0, 0, 64, 64); }
-    sprites.set(color, s); return s;
-  }
+  function readColors(): void { readPalette(el, colors); sprites.clear(); }
   function size(): boolean {
     const w = Math.round(canvas.clientWidth || el.clientWidth || 0); if (!w) return false;
     const hh = Math.round(Math.max(300, Math.min(600, w < 560 ? w * 0.92 : w * 0.5)));
@@ -280,7 +253,7 @@ export function brainHero(opts: BrainHeroOptions = {}): BrainHero {
     g.globalCompositeOperation = "lighter";
     const order = Array.from(neurons.keys()).sort((a, b) => screen.d[a]! - screen.d[b]!);
     for (const i of order) {
-      const n = neurons[i]!; const I = intensity(n.r); const d = screen.d[i]!; const shimmer = still ? 1 : 0.88 + 0.12 * Math.sin(sec * 0.5 + n.phase);
+      const n = neurons[i]!; const I = intensity(n.r); const d = screen.d[i]!; const shimmer = still ? 1 : SHIMMER(sec, n.phase);
       const a = (I ? 0.22 + 0.6 * I : 0.16) * d * shimmer * dim(n.r); const r = (I ? 4 + 5 * I : 3) * n.size * (0.6 + 0.5 * d);
       g.globalAlpha = a; g.drawImage(sprite(col(n.r)), screen.x[i]! - r, screen.y[i]! - r, r * 2, r * 2);
     }
@@ -290,9 +263,8 @@ export function brainHero(opts: BrainHeroOptions = {}): BrainHero {
       if (!count) continue; const members = neurons.map((n, i) => (n.r === k ? i : -1)).filter((i) => i >= 0); if (!members.length) continue;
       const color = mode === "replay" && k === "challenge" ? colors["--red"]! : col(k);
       for (let j = 0; j < count; j++) {
-        const i = members[(j * 97 + 13) % members.length]!; const p = still ? 0.35 : ((phaseT / 1800 + j / count) % 1); const e = Math.max(0, 1 - p * 1.6);
-        if (e <= 0) continue; g.globalAlpha = e * dim(k); const r = 16 + 10 * (1 - e); g.drawImage(sprite(color), screen.x[i]! - r, screen.y[i]! - r, r * 2, r * 2);
-        g.globalCompositeOperation = "source-over"; g.globalAlpha = 0.6 * e * dim(k); g.strokeStyle = color; g.lineWidth = 1; g.beginPath(); g.arc(screen.x[i]!, screen.y[i]!, 4 + 18 * (1 - e), 0, Math.PI * 2); g.stroke(); g.globalCompositeOperation = "lighter";
+        const i = members[(j * 97 + 13) % members.length]!; const p = still ? 0.35 : ((phaseT / FLASH_MS + j / count) % 1); const e = Math.max(0, 1 - p * 1.6);
+        flashRipple(g, sprite, screen.x[i]!, screen.y[i]!, color, e, dim(k));
       }
     }
     const ORDER: TractKey[] = ["engines-lead", "lead-challenge", "challenge-reproduction", "reproduction-adjudication", "adjudication-experience", "experience-lead", "forge-engines"];
@@ -302,13 +274,8 @@ export function brainHero(opts: BrainHeroOptions = {}): BrainHero {
         let u: number;
         if (still) u = (j + 0.5) / n;
         else if (mode === "replay") { const delay = ORDER.indexOf(tr.key) * 260 + (j / n) * 700; u = (phaseT - delay) / 1100; if (u < 0 || u > 1) continue; }
-        else u = ((t / 2600) + j / n) % 1;
-        for (let k = still ? 0 : 7; k >= 0; k--) {
-          const uu = u - k * 0.018; if (uu < 0) continue; const idx = Math.min(pts.length - 1, Math.floor(uu * (pts.length - 1)));
-          const [x, y, s] = project(pts[idx]!, yaw, pitch); const head = k === 0; const r = (head ? 13 : 7 - k * 0.6) * s;
-          g.globalAlpha = (head ? 1 : 0.5 * (1 - k / 8)) * Math.min(dim(tr.from), dim(tr.to)); g.drawImage(sprite(head ? "#ffffff" : color), x - r, y - r, r * 2, r * 2);
-          if (head) { g.globalAlpha *= 0.9; g.drawImage(sprite(color), x - r * 1.8, y - r * 1.8, r * 3.6, r * 3.6); }
-        }
+        else u = ((t / SPARK_CYCLE_MS) + j / n) % 1;
+        sparkTrail(g, sprite, (uu) => { const q = project(pts[Math.min(pts.length - 1, Math.floor(uu * (pts.length - 1)))]!, yaw, pitch); return [q[0], q[1], q[2]]; }, u, color, still, Math.min(dim(tr.from), dim(tr.to)));
       }
     }
     // labels

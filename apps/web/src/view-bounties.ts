@@ -1,3 +1,4 @@
+import { blurb } from "./plain.js";
 import { clear, h, type Child } from "./dom.js";
 import { ApiError } from "./api.js";
 import { chip, empty, errorState, kv, panel, statCard } from "./components.js";
@@ -40,8 +41,7 @@ export function renderBounties(ctx: Ctx, sub: string | undefined, id: string | u
   const tab = TABS.some(([k]) => k === sub) ? sub! : "priority";
   const body = h("div", {});
   const view = h("div", { class: "view" },
-    h("div", { class: "view-head" }, h("h1", {}, "Bounties"), h("p", { class: "muted small" }, "Programmes in priority order. Collecting never starts research: that needs your approval. ",
-      h("a", { href: "/bounties/", class: "link" }, "Public dashboard ↗"))),
+    h("div", { class: "view-head" }, h("h1", {}, "Bounties"), blurb("bounties"), h("p", { class: "muted small" }, "This is steps 1 and 2 of the pipeline (see ", h("a", { href: "#/loop" }, "Loop"), "). ", h("a", { href: "/bounties/", class: "link" }, "Public dashboard ↗"))),
     tab === "priority" ? h("details", { class: "bb-more" }, h("summary", {}, "More: imports, proposals, collection health, coverage…"),
       h("nav", { class: "toolbar", "aria-label": "Bounty sections" }, ...TABS.filter(([k]) => k !== "priority").map(([k, label]) => h("a", { class: "btn", href: link("bounties", k) }, label))))
       : h("nav", { class: "toolbar", "aria-label": "Bounty sections" }, h("a", { class: "btn", href: link("bounties") }, "← By priority"), h("a", { class: "btn btn-primary", href: link("bounties", tab), "aria-current": "page" }, TABS.find(([k]) => k === tab)?.[1] ?? tab)),
