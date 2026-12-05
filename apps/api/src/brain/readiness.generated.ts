@@ -6,10 +6,10 @@ export const READINESS_RECORD: Readiness = {
  "schema": "agentsmith-readiness/1",
  "defs": {
   "path": "eval/loop/readiness-gates.json",
-  "commit": "2f7613c",
-  "sha256": "1dc5b144282e86f96142eb8065e10166c28c1a581903fd1b18a11657d3fec2c9"
+  "commit": "435a29d",
+  "sha256": "74f9de78639670358559fab0195f367887704fca9a97364eed355851e76c022a"
  },
- "passed": 2,
+ "passed": 1,
  "total": 8,
  "gates": [
   {
@@ -60,9 +60,9 @@ export const READINESS_RECORD: Readiness = {
   {
    "id": "G2",
    "label": "Sealed test set",
-   "version": 1,
-   "status": "pass",
-   "live": "15 sealed pairs",
+   "version": 2,
+   "status": "in progress",
+   "live": "/1: 15 sealed pairs · /2: not yet",
    "source": [
     {
      "path": "eval/brief/Q-017/heldout-manifest.json",
@@ -72,25 +72,49 @@ export const READINESS_RECORD: Readiness = {
    ],
    "thresholds": [
     {
-     "rule": "verified held-out pairs >= 15",
+     "rule": "slice /1: verified held-out pairs >= 15",
      "set_by": "eval/brief/N-12/split-rule.md (/1)",
      "holds": true,
      "reading": "15 verified held-out pairs from 7 projects"
     },
     {
-     "rule": "manifest self-sha256 matches",
+     "rule": "slice /1: manifest self-sha256 matches",
      "set_by": "eval/brief/N-12/split-rule.md (/1)",
      "holds": true,
      "reading": "the manifest's own sha256 matches"
     },
     {
-     "rule": "no manifest file hash present in the repository tree (hash comparison only)",
+     "rule": "slice /1: no sealed file hash in the repository tree",
      "set_by": "TSK-DECISIONS #2",
      "holds": true,
      "reading": "0 of 44 distinct sealed file hashes (45 hash fields) found in the repository tree"
+    },
+    {
+     "rule": "slice /2: manifest exists and its self-sha256 matches",
+     "set_by": "eval/brief/N-12/split-rule-2-v1.1.md; Grok 0bd36050 #27",
+     "holds": null,
+     "reading": "slice /2 does not exist yet"
+    },
+    {
+     "rule": "slice /2: no sealed file hash in the repository tree",
+     "set_by": "eval/brief/N-12/split-rule-2-v1.1.md; Grok 0bd36050 #27",
+     "holds": null,
+     "reading": "slice /2 does not exist yet"
+    },
+    {
+     "rule": "slice /2: >= 5 pairs per class (reentrancy, signature-replay) from >= 3 projects; a class under 3 is marked insufficient",
+     "set_by": "eval/brief/N-12/split-rule-2-v1.1.md; Grok 0bd36050 #27",
+     "holds": null,
+     "reading": "slice /2 does not exist yet"
+    },
+    {
+     "rule": "cross-slice: no pair file hash appears in both slices",
+     "set_by": "Grok 0bd36050 #27",
+     "holds": null,
+     "reading": "needs both slices"
     }
    ],
-   "note": "Grok holds the set (custody). Only hashes and counts are read here. 1 file is used in more than one role, so there are 44 distinct files behind 45 hash fields."
+   "note": "Reported per slice; Grok holds both sets (custody). Only hashes and counts are read here. Reading under v1 (/1 only): pass. In /1, 1 file is used in more than one role (44 distinct files behind 45 hash fields)."
   },
   {
    "id": "G3",
@@ -182,7 +206,7 @@ export const READINESS_RECORD: Readiness = {
      "reading": "Slither is read as a producing engine"
     }
    ],
-   "note": "Reads fail once precision is measured: the false-alarm cap already fails."
+   "note": "Fails now: the 5% false-alarm cap does not hold for slither, weirdness, foundry. Precision is not measured yet."
   },
   {
    "id": "G6",
