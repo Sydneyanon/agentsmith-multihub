@@ -105,3 +105,24 @@ describe("rule /1 label structure check (B1)", () => {
     expect(Object.values(old).every((n) => n === 0)).toBe(true);
   });
 });
+
+describe("rule /2 label check (Grok #24 step 10)", () => {
+  it("FULL only when every label is in the manifest, complete, and its function is present and changed; counts only", async () => {
+    const { labelCounts } = await import("./label-check-2.js");
+    const V = "contract A { function withdraw() external { x = 1; } }", F = "contract A { function withdraw() external { require(ok); x = 1; } }";
+    const rec = (fn: string) => canonical({ id: "x", location: { contract: "A", function: fn, lines: [1, 1] }, provenance: { path: "a.sol", repository: "r", fixed_commit: "c" }, confirmation: { levels: ["report"], finding: "u" } });
+    const pair = (label: string, v = V, f = F) => ({ label, vulnerable: v, fixed: f });
+    const man = (p: { label: string; vulnerable: string; fixed: string }) => ({ vulnerable_sha256: sha(p.vulnerable), fixed_sha256: sha(p.fixed), label_sha256: sha(p.label) });
+    const good = pair(rec("withdraw"));
+    expect(labelCounts([good], [man(good)]).full).toBe(true);
+    const unchanged = pair(rec("withdraw"), V, V); expect(labelCounts([unchanged], [man(unchanged)]).full).toBe(false);
+    const missing = pair(rec("gone")); expect(labelCounts([missing], [man(missing)]).full).toBe(false);
+    const old = pair(JSON.stringify(JSON.parse(rec("withdraw")), ["id", "location", "provenance", "confirmation"])); // the /1 serializer: nested keys dropped
+    expect(labelCounts([old], [man(old)]).full).toBe(false);
+    expect(labelCounts([good], [man(pair(rec("other")))]).full).toBe(false); // not the manifest's label
+    expect(labelCounts([], []).full).toBe(false);
+    const out = labelCounts([good], [man(good)]).lines.map(([k]) => k).join(" ");
+    expect(out).not.toMatch(/withdraw|a\.sol|report/); // labels of counts only, never a value
+  });
+});
+
