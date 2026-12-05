@@ -107,6 +107,177 @@
         }
       ],
       "incumbent_raises_class_at_function": false
+    },
+    {
+      "file": "deadline-vulnerable.sol",
+      "role": "vulnerable",
+      "expect": "fires",
+      "solc": {
+        "version": "0.8.28",
+        "exit": 0,
+        "first_error": null
+      },
+      "incumbent_structural": [
+        {
+          "class": "access-control",
+          "contract": "PermitNoDeadline",
+          "function": "permit",
+          "line": 11
+        }
+      ],
+      "incumbent_raises_class_at_function": false
+    },
+    {
+      "file": "deadline-fixed.sol",
+      "role": "fixed",
+      "expect": "silent",
+      "solc": {
+        "version": "0.8.28",
+        "exit": 0,
+        "first_error": null
+      },
+      "incumbent_structural": [
+        {
+          "class": "access-control",
+          "contract": "PermitDeadline",
+          "function": "permit",
+          "line": 12
+        }
+      ],
+      "incumbent_raises_class_at_function": false
+    },
+    {
+      "file": "deadline-lookalike-window.sol",
+      "role": "look-alike",
+      "expect": "silent",
+      "solc": {
+        "version": "0.8.28",
+        "exit": 0,
+        "first_error": null
+      },
+      "incumbent_structural": [
+        {
+          "class": "access-control",
+          "contract": "SignedPoll",
+          "function": "vote",
+          "line": 20
+        }
+      ],
+      "incumbent_raises_class_at_function": false
+    },
+    {
+      "file": "zero-vulnerable.sol",
+      "role": "vulnerable",
+      "expect": "fires",
+      "solc": {
+        "version": "0.8.28",
+        "exit": 0,
+        "first_error": null
+      },
+      "incumbent_structural": [
+        {
+          "class": "access-control",
+          "contract": "PayoutZero",
+          "function": "payout",
+          "line": 22
+        }
+      ],
+      "incumbent_raises_class_at_function": false
+    },
+    {
+      "file": "zero-fixed.sol",
+      "role": "fixed",
+      "expect": "silent",
+      "solc": {
+        "version": "0.8.28",
+        "exit": 0,
+        "first_error": null
+      },
+      "incumbent_structural": [
+        {
+          "class": "access-control",
+          "contract": "PayoutZeroChecked",
+          "function": "payout",
+          "line": 21
+        }
+      ],
+      "incumbent_raises_class_at_function": false
+    },
+    {
+      "file": "zero-lookalike-immutable.sol",
+      "role": "look-alike",
+      "expect": "silent",
+      "solc": {
+        "version": "0.8.28",
+        "exit": 0,
+        "first_error": null
+      },
+      "incumbent_structural": [
+        {
+          "class": "access-control",
+          "contract": "PayoutFixedSigner",
+          "function": "payout",
+          "line": 19
+        }
+      ],
+      "incumbent_raises_class_at_function": false
+    },
+    {
+      "file": "domain-vulnerable.sol",
+      "role": "vulnerable",
+      "expect": "fires",
+      "solc": {
+        "version": "0.8.28",
+        "exit": 0,
+        "first_error": null
+      },
+      "incumbent_structural": [
+        {
+          "class": "access-control",
+          "contract": "CachedDomain",
+          "function": "transferWithSig",
+          "line": 18
+        }
+      ],
+      "incumbent_raises_class_at_function": false
+    },
+    {
+      "file": "domain-fixed.sol",
+      "role": "fixed",
+      "expect": "silent",
+      "solc": {
+        "version": "0.8.28",
+        "exit": 0,
+        "first_error": null
+      },
+      "incumbent_structural": [
+        {
+          "class": "access-control",
+          "contract": "CachedDomainChecked",
+          "function": "transferWithSig",
+          "line": 20
+        }
+      ],
+      "incumbent_raises_class_at_function": false
+    },
+    {
+      "file": "domain-lookalike-fresh.sol",
+      "role": "look-alike",
+      "expect": "silent",
+      "solc": {
+        "version": "0.8.28",
+        "exit": 0,
+        "first_error": null
+      },
+      "incumbent_structural": [
+        {
+          "class": "access-control",
+          "contract": "FreshDomain",
+          "function": "transferWithSig",
+          "line": 14
+        }
+      ],
+      "incumbent_raises_class_at_function": false
     }
   ]
 }

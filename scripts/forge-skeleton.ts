@@ -9,7 +9,7 @@
  *   fixtures.json      sha256 of every fixture file named by the mechanisms (a named file that is missing is an error)
  *   fixture-check.json each fixture compiled with the tools image's pinned solc 0.8.28 in the sandbox (unless --no-compile), and the
  *                      INCUMBENT Structural findings on it. This checks that the fixtures show the gap; it is not a candidate result.
- * Inputs: the committed Forge view on this commit and eval/brief/N-13/rates.json. No engine candidate exists yet, so nothing is graded.
+ * Inputs: the committed Forge view on this commit, eval/brief/N-13/rates.json and the per-class counts of eval/brief/Q-017/heldout-manifest.json. No engine candidate exists yet, so nothing is graded.
  */
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -17,7 +17,7 @@ import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { proposals } from "../apps/api/src/brain/forge/forge.js";
 import { realMisses } from "../apps/api/src/brain/forge/sources.js";
-import { barFrom, draftSkeleton, renderPrereg } from "../apps/api/src/brain/forge/skeleton.js";
+import { barFrom, draftSkeleton, heldoutFrom, renderPrereg } from "../apps/api/src/brain/forge/skeleton.js";
 import { analyzeSources } from "../apps/api/src/analysis/solidity/specialists.js";
 
 const ROOT = resolve(new URL("..", import.meta.url).pathname);
@@ -25,6 +25,8 @@ const sha = (b: Buffer | string) => createHash("sha256").update(b).digest("hex")
 
 const ratesPath = "eval/brief/N-13/rates.json";
 const ratesRaw = readFileSync(join(ROOT, ratesPath));
+const manPath = "eval/brief/Q-017/heldout-manifest.json"; const manRaw = readFileSync(join(ROOT, manPath));
+const heldout = heldoutFrom(manRaw.toString("utf8"), `${manPath} (sha256 ${sha(manRaw).slice(0, 16)}…, counts only)`);
 const bar = barFrom(ratesRaw.toString("utf8"), `${ratesPath} (sha256 ${sha(ratesRaw).slice(0, 16)}…)`);
 
 const ids = process.argv.slice(2).filter((a) => !a.startsWith("--"));
@@ -44,7 +46,7 @@ if (compile) {
 const all = proposals(); const rm = realMisses();
 for (const id of ids) {
   const p = all.find((x) => x.id === id); if (!p) throw new Error(`${id}: no such proposal on this commit`);
-  const s = draftSkeleton(p, rm.misses, bar);
+  const s = draftSkeleton(p, rm.misses, bar, heldout);
   const dir = join(ROOT, "eval/brief", s.id); const fx = join(dir, "fixtures"); mkdirSync(fx, { recursive: true });
   const files = s.mechanisms.flatMap((m) => m.fixtures);
   for (const f of files) if (!existsSync(join(fx, f.file))) throw new Error(`${s.id}: fixture ${f.file} is named but not written`);

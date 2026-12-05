@@ -4,31 +4,40 @@ import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { proposals } from "./forge.js";
 import { realMisses } from "./sources.js";
-import { barFrom, draftSkeleton, MECHANISMS, renderPrereg } from "./skeleton.js";
+import { barFrom, draftSkeleton, heldoutFrom, MECHANISMS, renderPrereg } from "./skeleton.js";
 
 const ROOT = resolve(new URL("../../../../..", import.meta.url).pathname);
 const raw = readFileSync(join(ROOT, "eval/brief/N-13/rates.json"));
 const bar = barFrom(raw.toString("utf8"), `eval/brief/N-13/rates.json (sha256 ${createHash("sha256").update(raw).digest("hex").slice(0, 16)}…)`);
+const man = readFileSync(join(ROOT, "eval/brief/Q-017/heldout-manifest.json"));
+const ho = heldoutFrom(man.toString("utf8"), `eval/brief/Q-017/heldout-manifest.json (sha256 ${createHash("sha256").update(man).digest("hex").slice(0, 16)}…, counts only)`);
 const ps = proposals(); const rm = realMisses();
-const sk = (id: string) => draftSkeleton(ps.find((p) => p.id === id)!, rm.misses, bar);
+const sk = (id: string) => draftSkeleton(ps.find((p) => p.id === id)!, rm.misses, bar, ho);
 
 describe("Forge candidate skeletons (Grok, 0bd36050 #2.3, #6)", () => {
   it("drafts only from PR3 proposals", () => {
-    expect(() => draftSkeleton(ps.find((p) => p.id === "P-OVERLAP")!, rm.misses, bar)).toThrow(/PR3/);
+    expect(() => draftSkeleton(ps.find((p) => p.id === "P-OVERLAP")!, rm.misses, bar, ho)).toThrow(/PR3/);
   });
   it("reentrancy: extend-existing in Structural only, with the precision bound, the APEX bar and Structural's no-regression", () => {
     const s = sk("P-CAP-solidity-reentrancy");
     expect(s.id).toBe("SK-reentrancy-1"); expect(s.engine_change.kind).toBe("extend-existing");
     expect(s.incumbent).toMatch(/^structural reentrancy detection/); expect(s.incumbent).toMatch(/slither .*third-party .*not extended/);
     expect(s.design_inputs.map((d) => d.id)).toEqual(["angle-transmuter-redeemer-reentrancy", "angle-transmuter-swapper-reentrancy", "oz-erc1155supply-reentrancy", "renft-create-erc1155-reentrancy"]);
-    expect(s.pass_rule.join("\n")).toMatch(/Class precision P at least 50%/);
-    expect(s.pass_rule.join("\n")).toMatch(/APEX on the same controls \(6\/128 = 4\.7%\)/);
-    expect(s.pass_rule.filter((r) => r.startsWith("No regression for"))).toEqual(["No regression for structural: its claimed-class false alarms on the controls stay at 3/132 = 2.3% or below."]);
+    expect(s.pass_rule.join("\n")).toMatch(/Class precision on set \(b\) at least 50%/);
+    expect(s.pass_rule.join("\n")).toMatch(/APEX on the same controls \(6\/128 = 4\.7%.*at least 120 of 132 controls analysed/);
+    expect(s.pass_rule.filter((r) => r.startsWith("No regression for"))).toEqual(["No regression for structural: its claimed-class false alarms on the controls stay at 3/132 = 2.3% or below (its own cap, not APEX's)."]);
+    // Grok #17.1: no held-out reentrancy pair, so unseen recall is not measurable and the candidate cannot pass
+    expect(s.heldout).toMatchObject({ items: 0, measurable: false });
+    expect(s.pass_rule.join("\n")).toMatch(/Unseen recall H: NOT MEASURABLE.*never a pass/);
+    expect(s.later_mechanisms.join()).toMatch(/M-RE-READONLY/);
   });
   it("signature: new engine, scored against the library class signature-replay, two mechanisms", () => {
     const s = sk("P-CAP-solidity-signature");
     expect(s.engine_change.kind).toBe("new-engine"); expect(s.incumbent).toBeNull(); expect(s.library_class).toBe("signature-replay");
-    expect(s.mechanisms.map((m) => m.id)).toEqual(["M-SIG-REPLAY", "M-SIG-MALLEABLE"]);
+    expect(s.mechanisms.map((m) => m.id)).toEqual(["M-SIG-REPLAY", "M-SIG-MALLEABLE", "M-SIG-DEADLINE", "M-SIG-ZERO", "M-SIG-DOMAIN"]);
+    // the manifest's `signature` pairs count for signature-replay through the alias table: 2 < 3, not measurable
+    expect(s.heldout).toMatchObject({ items: 2, measurable: false });
+    expect(s.open_questions.join()).toMatch(/Canonical class: `signature-replay`/);
     expect(s.design_inputs).toHaveLength(5);
     expect(s.pass_rule.some((r) => r.startsWith("No regression for"))).toBe(false);
   });

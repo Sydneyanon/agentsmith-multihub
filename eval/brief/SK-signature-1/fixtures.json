@@ -60,6 +60,96 @@
       "expect": "silent",
       "why": "no s bound, but replay is keyed by the digest, so a second form of the signature is refused",
       "sha256": "ca7e2a8eeda6f46b84d84f95fad1ba305ce1e64fed2e336701b8cd7c3d151add"
+    },
+    {
+      "file": "deadline-vulnerable.sol",
+      "mechanism": "M-SIG-DEADLINE",
+      "role": "vulnerable",
+      "contract": "PermitNoDeadline",
+      "function": "permit",
+      "expect": "fires",
+      "why": "nonce, chain and contract are bound, but no deadline",
+      "sha256": "8b72d9d2dde3315da839252732f0362611e7f2271ea15f56aae4ce784172ff12"
+    },
+    {
+      "file": "deadline-fixed.sol",
+      "mechanism": "M-SIG-DEADLINE",
+      "role": "fixed",
+      "contract": "PermitDeadline",
+      "function": "permit",
+      "expect": "silent",
+      "why": "deadline signed and checked",
+      "sha256": "acebbff1ab51a4fcaa0dd6b2ac8e6b79364855c7fd79128113d5fb5095c58269"
+    },
+    {
+      "file": "deadline-lookalike-window.sol",
+      "mechanism": "M-SIG-DEADLINE",
+      "role": "look-alike",
+      "contract": "SignedPoll",
+      "function": "vote",
+      "expect": "silent",
+      "why": "no per-signature deadline, but the contract's own window (pollEnd) closes every signature",
+      "sha256": "3830f51dc228030764ff2a2ff75d066bb8b0f7279f287c6a1f6d6bcd07b2068f"
+    },
+    {
+      "file": "zero-vulnerable.sol",
+      "mechanism": "M-SIG-ZERO",
+      "role": "vulnerable",
+      "contract": "PayoutZero",
+      "function": "payout",
+      "expect": "fires",
+      "why": "signer is unset (address(0)) until setSigner; recovered == signer",
+      "sha256": "199dec6c7a66cd3e631c930c4da8f5a0b0590121b825910a4a17021d95886c40"
+    },
+    {
+      "file": "zero-fixed.sol",
+      "mechanism": "M-SIG-ZERO",
+      "role": "fixed",
+      "contract": "PayoutZeroChecked",
+      "function": "payout",
+      "expect": "silent",
+      "why": "recovered != address(0) is required",
+      "sha256": "65286562a1972fd0c7fe226918e87e89ce02681cd7ac90504221beb61732fd1c"
+    },
+    {
+      "file": "zero-lookalike-immutable.sol",
+      "mechanism": "M-SIG-ZERO",
+      "role": "look-alike",
+      "contract": "PayoutFixedSigner",
+      "function": "payout",
+      "expect": "silent",
+      "why": "no zero check, but the signer is immutable and never address(0)",
+      "sha256": "3dec89ed7fe3a9845f144e7471bdceb1122bbe7e20628025fdf9f7e0c15975cb"
+    },
+    {
+      "file": "domain-vulnerable.sol",
+      "mechanism": "M-SIG-DOMAIN",
+      "role": "vulnerable",
+      "contract": "CachedDomain",
+      "function": "transferWithSig",
+      "expect": "fires",
+      "why": "immutable DOMAIN_SEPARATOR, never rebuilt",
+      "sha256": "e620012e1390ffec94e196e2f647f50f0f1c87e7d0f4f737045500a95906ecb0"
+    },
+    {
+      "file": "domain-fixed.sol",
+      "mechanism": "M-SIG-DOMAIN",
+      "role": "fixed",
+      "contract": "CachedDomainChecked",
+      "function": "transferWithSig",
+      "expect": "silent",
+      "why": "rebuilt when block.chainid differs from the cached chain id",
+      "sha256": "b529946ea82240e9f5c4bf465b72d127ac4ccb0c36c3481070ed1171944aac75"
+    },
+    {
+      "file": "domain-lookalike-fresh.sol",
+      "mechanism": "M-SIG-DOMAIN",
+      "role": "look-alike",
+      "contract": "FreshDomain",
+      "function": "transferWithSig",
+      "expect": "silent",
+      "why": "not cached: built from the current chain id on every call",
+      "sha256": "fe4cdabe2ebdbc0118eb9977b22b7cf990cfa0274e0e8b5cc8c6f2798791a5e0"
     }
   ]
 }
