@@ -1,0 +1,46 @@
+{
+ "case_id": "mut-re-guard-reentrancy-etherstore",
+ "side": "fixed",
+ "entry": "sb-reentrancy-etherstore",
+ "kind": "RE-GUARD",
+ "control_ids": [
+  "mut-re-guard-reentrancy-etherstore"
+ ],
+ "n13_included": true,
+ "source_sha256": "92a5797af9eef3f67264b957e5df1ca9ab2e62442e97116fe83c0b6c5cce7ae8",
+ "anchor": {
+  "file": "R.sol",
+  "contract": "EtherStore",
+  "function": "withdrawFunds"
+ },
+ "status": "derived",
+ "outcome": "weakens",
+ "code": "mechanism_rejected_by_contract",
+ "effect_tier": "loss",
+ "observations": {
+  "deployed": true,
+  "honestPaid": true,
+  "mech": true,
+  "reentered": false,
+  "innerReverted": true,
+  "extra": false,
+  "profit": false
+ },
+ "abstention": null,
+ "failure": null,
+ "forge_runs": 2,
+ "tools_verified": true,
+ "solc": "0.4.26",
+ "test_sha256": "769beacadf46b3450e8e9f4750c5ec42439228d7196fdc2f107653dde37beba3",
+ "template": "T-RE-CALLBACK@2",
+ "constructor_args": [],
+ "raw_output_sha256": [
+  "e265d32f54934915379f52acd1b981f892ecb51b3d4c8d634013486bb068a767",
+  "48adccf10bb195e0885039bb441bc026f5eb1a67c8e1623d287e9701c36df3c1"
+ ],
+ "raw_outputs": [
+  "eval/brief/B10/qualification-3-raw/mut-re-guard-reentrancy-etherstore/forge-run-1.txt",
+  "eval/brief/B10/qualification-3-raw/mut-re-guard-reentrancy-etherstore/forge-run-2.txt"
+ ],
+ "wall_ms": 3009
+}

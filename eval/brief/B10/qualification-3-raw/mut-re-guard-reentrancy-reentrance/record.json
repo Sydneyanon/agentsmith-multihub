@@ -1,0 +1,46 @@
+{
+ "case_id": "mut-re-guard-reentrancy-reentrance",
+ "side": "fixed",
+ "entry": "sb-reentrancy-reentrance",
+ "kind": "RE-GUARD",
+ "control_ids": [
+  "mut-re-guard-reentrancy-reentrance"
+ ],
+ "n13_included": true,
+ "source_sha256": "ef3aa048040b3306360103b4f46911ca9b914f5ef684549e824f028c48005f0a",
+ "anchor": {
+  "file": "R.sol",
+  "contract": "Reentrance",
+  "function": "withdraw"
+ },
+ "status": "derived",
+ "outcome": "weakens",
+ "code": "mechanism_rejected_by_contract",
+ "effect_tier": "loss",
+ "observations": {
+  "deployed": true,
+  "honestPaid": true,
+  "mech": true,
+  "reentered": false,
+  "innerReverted": true,
+  "extra": false,
+  "profit": false
+ },
+ "abstention": null,
+ "failure": null,
+ "forge_runs": 2,
+ "tools_verified": true,
+ "solc": "0.4.26",
+ "test_sha256": "8bab392b4b13bf387fb28593a9e6f9add8dd2d2edc590728954b0e912bb36f36",
+ "template": "T-RE-CALLBACK@2",
+ "constructor_args": [],
+ "raw_output_sha256": [
+  "eedae898ab45f4f1a9ed4f3fe44960bf668f7d3d7320111e05f5776aa3f7ac5c",
+  "5745e9b4634cbb7e894bdc97a7258b1bab2b828c18f5b26af5a2b136c7440a26"
+ ],
+ "raw_outputs": [
+  "eval/brief/B10/qualification-3-raw/mut-re-guard-reentrancy-reentrance/forge-run-1.txt",
+  "eval/brief/B10/qualification-3-raw/mut-re-guard-reentrancy-reentrance/forge-run-2.txt"
+ ],
+ "wall_ms": 3001
+}

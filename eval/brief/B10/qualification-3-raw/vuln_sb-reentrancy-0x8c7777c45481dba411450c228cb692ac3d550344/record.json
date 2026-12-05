@@ -1,0 +1,54 @@
+{
+ "case_id": "vuln:sb-reentrancy-0x8c7777c45481dba411450c228cb692ac3d550344",
+ "side": "vulnerable",
+ "entry": "sb-reentrancy-0x8c7777c45481dba411450c228cb692ac3d550344",
+ "kind": null,
+ "control_ids": [
+  "mut-re-guard-reentrancy-0x8c7777c45481dba411450c228cb692ac3d550344",
+  "mut-re-transfer-reentrancy-0x8c7777c45481dba411450c228cb692ac3d550344"
+ ],
+ "n13_included": true,
+ "source_sha256": "2c21b953b537244227fe36aaf7e7ebe7b8255568a4e35efcbd867008e8ffc536",
+ "anchor": {
+  "file": "R.sol",
+  "contract": "ETH_VAULT",
+  "function": "CashOut"
+ },
+ "status": "derived",
+ "outcome": "inconclusive",
+ "code": "attack_not_executed",
+ "effect_tier": null,
+ "observations": {
+  "deployed": true,
+  "honestPaid": false,
+  "mech": true,
+  "reentered": false,
+  "innerReverted": false,
+  "extra": false,
+  "profit": false
+ },
+ "abstention": null,
+ "failure": null,
+ "forge_runs": 2,
+ "tools_verified": true,
+ "solc": "0.4.26",
+ "test_sha256": "09cd286918cf8c84c045a01f1aec47366b567bb262de845a5b4e4b72ef1445d0",
+ "template": "T-RE-CALLBACK@2",
+ "constructor_args": [
+  {
+   "index": 0,
+   "type": "address",
+   "value": "0xD0D0",
+   "rule": "address: the deployer"
+  }
+ ],
+ "raw_output_sha256": [
+  "55b6452337719ca3ee1eb321b53b275cc349d7bab0f968786968b3f5e5684c54",
+  "2ebb0c50c967e4ee59cc3ae30f00f2406d69b6f804fd200802a07bc785e95aec"
+ ],
+ "raw_outputs": [
+  "eval/brief/B10/qualification-3-raw/vuln_sb-reentrancy-0x8c7777c45481dba411450c228cb692ac3d550344/forge-run-1.txt",
+  "eval/brief/B10/qualification-3-raw/vuln_sb-reentrancy-0x8c7777c45481dba411450c228cb692ac3d550344/forge-run-2.txt"
+ ],
+ "wall_ms": 2979
+}
