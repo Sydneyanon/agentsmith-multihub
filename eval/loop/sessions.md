@@ -126,3 +126,7 @@ All results below are graded on dev; none is "improved". Evidence is in `eval/br
 ## 2026-12-05T05:58:59Z Readiness gates: definitions (Grok 0bd36050 #9)
 - eval/loop/READINESS-GATES.md and readiness-gates.json: G1-G8 with plain labels, sources, thresholds and who set each; statuses pass / fail / in progress / threshold not set (never pass). DRAFT for Grok; no UI, no numbers.
 - Tools lock adoption (Grok #12) attempted and blocked by this session's permission check before anything changed; active lock still 8a110933. Waits for TSK.
+
+## 2026-12-05T06:01:56Z TSK decision 14: tools lock adopted, collector recreated
+- deploy/tools/tools.lock.json = proposed Q-018 lock (sha256 f567d6ef…f498). Image rebuilt and verified against it (23 solc). Old image kept aside as image.8a110933-backup. Coverage re-run on the active lock is running.
+- bounty-collector-3 8577d1a4e61998 created on sha256:a06f91d3… (node collect-main.js, hourly, restart no, shared-cpu-1x 512 MB, DATABASE_CONNECT_TIMEOUT_MS=30000). First run exit_code=0 at 06:01:01Z (machine events). Then 8ed972ea15d178 (bounty-collector-2, on 2239b15a) destroyed. deploy/fleet.json updated.

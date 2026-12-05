@@ -51,3 +51,10 @@ TSK's decisions for the CLAUDE-BRIEF work, quoted or restated from what TSK sent
 - Claude checks the council at the start and end of every scheduled session (`scripts/council.ts`). One branch (`claude/brief-p1`) and one queue writer at a time.
 - Ping TSK only for spending, bounty submissions, weakening any other guard, or a real blocker.
 
+
+## 14. Tools lock and collector (TSK, 2026-12-05, in the Claude session)
+
+"Yes to recreating bounty-collector-2 and adopting the proposed Q-018 tools lock."
+
+- The proposed Q-018 lock (`deploy/tools/tools.lock.proposed-q018.json`, sha256 f567d6ef…f498) becomes the active `deploy/tools/tools.lock.json`, for calibration (decision 4: production use and deploy stay with TSK).
+- bounty-collector-2 is destroyed and recreated on the release image a06f91d3.
