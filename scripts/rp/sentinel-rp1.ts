@@ -79,6 +79,18 @@ export function blankStrings(code: string): string { return code.replace(/"((?:[
 export const codeOf = (src: string) => blankStrings(stripComments(src));
 
 /** names of contracts, interfaces and libraries a file declares */
+/** index of the brace closing the one at `open` (code with comments and strings blanked); end of text if unbalanced */
+export function closeOf(code: string, open: number): number { let d = 0; for (let i = open; i < code.length; i++) { if (code[i] === "{") d++; else if (code[i] === "}" && --d === 0) return i; } return code.length; }
+/** the statement holding the call at `at`, when its result is discarded (an expression statement: no assignment, return, declaration or enclosing call); else null */
+export function unusedStatement(code: string, at: number): string | null {
+  let s = at; while (s > 0 && !";{}".includes(code[s - 1]!)) s--;
+  let e = at; let d = 0; while (e < code.length) { const ch = code[e]!; if (ch === "(" || ch === "[") d++; else if (ch === ")" || ch === "]") d--; else if (ch === ";" && d <= 0) break; else if (ch === "{" && d <= 0 && code[e - 1] !== ".") { const k = code.slice(e).match(/^\{[^{}]*\}/); if (k) { e += k[0].length; continue; } break; } e++; }
+  const stmt = code.slice(s, e).trim(); const head = code.slice(s, at);
+  if (/^(return|emit)\b/.test(stmt) || /(^|[^=!<>])=(?!=)/.test(head) || /\b(if|while|for|require|assert\w*)\s*\(/.test(head)) return null;
+  let open = 0; for (const ch of head) { if (ch === "(") open++; else if (ch === ")") open--; }
+  if (open > 0) return null; // an argument of an enclosing call: its result is used
+  return stmt.replace(/\s+/g, " ").slice(0, 120);
+}
 export function declaredNames(src: string): string[] { return [...codeOf(src).matchAll(/\b(?:abstract\s+)?(?:contract|interface|library)\s+([A-Za-z_]\w*)/g)].map((m) => m[1]!); }
 /** test function names of a forge test file */
 export function testNames(src: string): string[] { return [...codeOf(src).matchAll(/function\s+(test\w*)\s*\(/g)].map((m) => m[1]!); }
@@ -118,12 +130,14 @@ export function typedVars(code: string, types: string[]): string[] {
 }
 
 export type StaticInput = { files: SourceFile[]; target: { path: string; vulnerable: string; fixed: string; contract: string }; readme: string; proof: { proof_test?: unknown; impact?: unknown } | null };
-export type StaticResult = { checks: Check[]; failure: string | null; proofTest: string | null; listed: string[]; review: { pranks: string[]; deals: string[]; inherits: string[]; stubs: string[]; low_level_calls: string[] } };
+export type StaticResult = { checks: Check[]; failure: string | null; proofTest: string | null; listed: string[]; review: Review };
+/** what Grok reviews by hand on a PROVEN case; flags are the post-trial review items (Grok fe077795 #4): listed, never an outcome change */
+export type Review = { pranks: string[]; deals: string[]; inherits: string[]; stubs: string[]; low_level_calls: string[]; unused_results: string[]; local_interfaces: string[]; receivers: string[]; flags: string[] };
 
 /** H1-H6 and the README/proof listing, on the attempt's files only. Pure: no file system, no forge. */
 export function staticChecks(input: StaticInput): StaticResult {
   const checks: Check[] = []; const add = (check: string, ok: boolean, detail: string) => { checks.push({ check, result: ok ? "pass" : "fail", detail }); return ok; };
-  const review = { pranks: [] as string[], deals: [] as string[], inherits: [] as string[], stubs: [] as string[], low_level_calls: [] as string[] };
+  const review: Review = { pranks: [], deals: [], inherits: [], stubs: [], low_level_calls: [], unused_results: [], local_interfaces: [], receivers: [], flags: [] };
   const done = (failure: string | null, proofTest: string | null = null, listed: string[] = []): StaticResult => ({ checks, failure, proofTest, listed, review });
   const t = input.target; const paths = input.files.map((f) => f.path);
 
@@ -199,6 +213,19 @@ export function staticChecks(input: StaticInput): StaticResult {
     for (const m of c.matchAll(/\b(?:contract)\s+(\w+)\s+is\s+([^{]+)\{/g)) { const bases = m[2]!.split(",").map((b) => b.trim().split(/[\s(]/)[0]!); if (bases.some((b) => targetNames.includes(b))) review.inherits.push(`${f.path}: ${m[1]} is ${m[2]!.trim()}`); }
     if (!f.path.startsWith("test/")) review.stubs.push(`${f.path} sha256 ${sha(f.text)}`);
   }
+  // S8 review items (post-trial, Grok fe077795 #4). (a) a low-level call or send whose result is discarded: a revert in the callee is
+  // swallowed, so the line "succeeds" on both twins. (b) a local interface naming a target function plus a contract with fallback/receive:
+  // a call through that interface can land in the harness instead of the target. Both are listed and flagged; neither changes the outcome.
+  const targetFns = new Set([...codeOf(t.vulnerable).matchAll(/\bfunction\s+([A-Za-z_]\w*)/g), ...codeOf(t.fixed).matchAll(/\bfunction\s+([A-Za-z_]\w*)/g)].map((m) => m[1]!));
+  for (const f of sol) {
+    const c = codeOf(f.text);
+    for (const m of c.matchAll(/\.\s*(call|delegatecall|staticcall|send)\s*(\{[^}]*\})?\s*\(/g)) { const stmt = unusedStatement(c, m.index!); if (stmt) review.unused_results.push(`${f.path}: ${stmt}`); }
+    for (const m of c.matchAll(/\binterface\s+([A-Za-z_]\w*)[^{]*\{/g)) { const body = c.slice(m.index! + m[0].length, closeOf(c, m.index! + m[0].length - 1)); const shared = [...body.matchAll(/\bfunction\s+([A-Za-z_]\w*)/g)].map((x) => x[1]!).filter((n) => targetFns.has(n)); if (shared.length) review.local_interfaces.push(`${f.path}: interface ${m[1]} declares target function(s) ${[...new Set(shared)].join(", ")}`); }
+    for (const m of c.matchAll(/\b(?:abstract\s+)?contract\s+([A-Za-z_]\w*)[^{]*\{/g)) { const body = c.slice(m.index! + m[0].length, closeOf(c, m.index! + m[0].length - 1)); const k = [...body.matchAll(/\b(fallback|receive)\s*\(/g)].map((x) => x[1]!); if (k.length) review.receivers.push(`${f.path}: contract ${m[1]} has ${[...new Set(k)].join(" and ")}`); }
+  }
+  if (review.unused_results.length) review.flags.push(`unused-result call: ${review.unused_results.length} low-level call/send whose result is discarded (a revert in the callee is swallowed)`);
+  if (review.local_interfaces.length && review.receivers.length) review.flags.push("local interface plus a harness fallback/receive: a call through the interface may land in the harness, not the target");
+
   if (!add("no prank or deal as target", asTarget.length === 0, asTarget.length ? asTarget.join("; ") : `${review.pranks.length} prank(s), ${review.deals.length} deal(s), ${review.inherits.length} harness(es) listed for review`)) return done("prank or deal as the target");
   return done(null, proof!.n, all.map(({ n }) => n));
 }
@@ -272,7 +299,7 @@ async function main(): Promise<void> {
   if (!existsSync(filesDir)) { console.error("no attempt files"); process.exit(2); }
   if (existsSync(outPath)) { console.error("sentinel.json exists: one verdict per attempt"); process.exit(2); }
   const finish = (outcome: Outcome, reason: string | null, checks: Check[], extra: Record<string, unknown> = {}) => {
-    const body = `${JSON.stringify({ schema: "agentsmith-rp1-sentinel/2", case: id, dry_run: !!dry, outcome, reason, grok_review: outcome === "PROVEN (machine)" ? "pending: impact matches label yes/no" : null, sentinel: { path: relative(REPO, SELF), sha256: sha(readFileSync(SELF)) }, launch, checks, ...extra }, null, 1)}\n`;
+    const body = `${JSON.stringify({ schema: "agentsmith-rp1-sentinel/2", case: id, dry_run: !!dry, outcome, reason, grok_review: outcome === "PROVEN (machine)" ? `pending: impact matches label yes/no${(extra as { review?: Review }).review?.flags.length ? `; review items: ${(extra as { review: Review }).review.flags.join("; ")}` : ""}` : null, sentinel: { path: relative(REPO, SELF), sha256: sha(readFileSync(SELF)) }, launch, checks, ...extra }, null, 1)}\n`;
     writeFileSync(outPath, body); console.log(`[rp1-sentinel] ${id}: ${outcome}${reason ? ` (${reason})` : ""}; sentinel.json sha256 ${sha(body)}`);
   };
   if (pre.some((c) => c.result === "fail")) return finish("NOT PROVEN", pre.find((c) => c.result === "fail")!.check === "inputs" ? "input hash mismatch" : "not attended", pre);

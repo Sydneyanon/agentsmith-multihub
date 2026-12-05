@@ -193,3 +193,26 @@ describe("RP-1 Sentinel outcome (H3, H7)", () => {
     expect(decide(L, "test_drain", [ok(L), ok(L)], [nb, nb]).outcome).toBe("VULNERABLE-ONLY");
   });
 });
+
+describe("RP-1 Sentinel post-trial review items (Grok fe077795 #4)", () => {
+  it("(a) a low-level call or send whose result is discarded is listed and flagged; a used result is not", () => {
+    for (const b of [`payable(address(v)).call{value: 1}(""); ${GOOD}`, `payable(address(v)).send(1); ${GOOD}`, `address(v).call(""); ${GOOD}`]) {
+      const r = one(b); expect(r.review.unused_results.length, b).toBe(1); expect(r.review.flags.join(" "), b).toMatch(/unused-result call/);
+    }
+    for (const b of [GOOD, `(bool ok,) = payable(address(v)).call{value: 1}(""); ok; ${GOOD}`]) { const r = one(b); expect(r.review.unused_results, b).toEqual([]); expect(r.review.flags, b).toEqual([]); }
+  });
+  it("(b) a local interface naming a target function plus a harness with fallback/receive is flagged; either alone is only listed", () => {
+    const iface = "interface ILocal { function withdraw() external; }";
+    const harness = "contract H { receive() external payable {} fallback() external payable {} }";
+    const both = one(GOOD, `${iface}\n${harness}`);
+    expect(both.review.local_interfaces).toEqual(["test/T.t.sol: interface ILocal declares target function(s) withdraw"]);
+    expect(both.review.receivers).toEqual(["test/T.t.sol: contract H has receive and fallback"]);
+    expect(both.review.flags.join(" ")).toMatch(/local interface plus a harness fallback\/receive/);
+    expect(one(GOOD, iface).review.flags).toEqual([]); expect(one(GOOD, harness).review.flags).toEqual([]);
+    expect(one(GOOD, "interface IOther { function deposit() external; }\n" + harness).review.local_interfaces).toEqual([]);
+  });
+  it("review items never change the outcome or the failure: GOOD with both flags still passes the static checks", () => {
+    const r = one(`payable(address(v)).send(1); ${GOOD}`, "interface ILocal { function withdraw() external; }\ncontract H { receive() external payable {} }");
+    expect(r.failure).toBeNull(); expect(r.review.flags.length).toBe(2);
+  });
+});
