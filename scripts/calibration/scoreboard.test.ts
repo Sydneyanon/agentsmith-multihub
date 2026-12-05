@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildRows, type CellLike } from "../loop/calibration-matrix.js";
-import { confirmed, metricDetected, metricImprovements, metricReproduced, missReason } from "./scoreboard.js";
+import { confirmed, engineTable, marginToThreshold, metricDetected, metricImprovements, metricReproduced, missReason, wilson } from "./scoreboard.js";
 
 const cell = (entry: string, engine: string, outcome: string | null, extra: Partial<CellLike> = {}): CellLike => ({ entry, version: "vulnerable", engine, state: "ran", code: null, outcome, findings: [], ...extra });
 
@@ -36,5 +36,24 @@ describe("Phase 1 scoreboard metrics", () => {
   it("improvements: a Sentinel confirmation counts only on held-out with fixed controls; Grok and TSK separately", () => {
     expect(metricImprovements([{ id: "a", verdict: "pass", sentinel: { verdict: "confirmed-with-limits" }, approval: "awaiting" }, { id: "b", verdict: "fail" }, { id: "c", verdict: null }]))
       .toEqual({ n: 3, graded: 2, sentinel_confirmed_on_heldout_with_fixed_controls: 0, grok_verified: 0, tsk_merged: 0 });
+  });
+  it("reports reach, abstains, recall and false alarms per engine and set (Grok #12)", () => {
+    const cs: CellLike[] = [
+      cell("a", "apex", "fired"), cell("a", "apex", "quiet", { version: "fixed" }),
+      cell("b", "apex", "quiet"), cell("b", "apex", "fired", { version: "fixed" }),
+      cell("c", "apex", null, { state: "abstained", code: "abstained_at_deployment" }), cell("c", "apex", null, { version: "fixed", state: "abstained", code: "abstained_at_deployment" }),
+      cell("a", "structural", "detected"), cell("a", "structural", "false-alarm", { version: "fixed" }),
+    ];
+    const t = engineTable([{ name: "mutation", cells: cs }]);
+    expect(t.apex!.mutation).toMatchObject({ cells: 6, ran: 4, abstains: { "abstained:abstained_at_deployment": 2 }, recall: { detected: 1, vulnerable_ran: 2, vulnerable_all: 3 }, false_alarms: { flagged: 1, fixed_ran: 2 } });
+    expect(t.structural!.mutation).toMatchObject({ recall: { detected: 1, vulnerable_ran: 1 }, false_alarms: { flagged: 1, fixed_ran: 1 } });
+    expect(t.foundry!.mutation!.cells).toBe(0);
+  });
+  it("gives the margin to a threshold and a Wilson interval", () => {
+    expect(marginToThreshold(6, 128)).toBe(1);
+    expect(marginToThreshold(7, 128)).toBe(0);
+    expect(marginToThreshold(0, 100)).toBe(5);
+    const [lo, hi] = wilson(6, 128)!; expect(lo).toBeGreaterThan(0.02); expect(lo).toBeLessThan(0.025); expect(hi).toBeGreaterThan(0.09); expect(hi).toBeLessThan(0.1);
+    expect(wilson(0, 0)).toBeNull();
   });
 });

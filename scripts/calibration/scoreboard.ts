@@ -28,6 +28,10 @@
  *  6 previously missed now detected: against the frozen baselines (Q-004, eval/brief/Q-004/baselines.json), per engine, vulnerable
  *    versions missed in the baseline and detected now, with the comparable n.
  * Engines the Brain routes but no cell measures (Q-011: challenge, claude) are listed as UNMEASURED, never as zero.
+ * Per engine and set (Grok, work thread b70206e9 #12): reach (cells that ran / all cells), abstains by state and code, recall (vulnerable
+ * versions detected / vulnerable versions that ran) and false alarms (fixed versions flagged / fixed versions that ran, with a 95% Wilson
+ * interval), so a low false-alarm rate is never shown without the reach behind it. The N-11 location lines (loose line-or-function and
+ * strict line) are printed for the library set. A rate under a threshold is printed with its margin (flags until it fails).
  */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -35,7 +39,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { buildRows, type CellLike, type LabelLike, type Row } from "../loop/calibration-matrix.js";
-import { previouslyMissedNowDetected, type Baseline } from "./baseline.js";
+import { DETECTED, previouslyMissedNowDetected, type Baseline } from "./baseline.js";
 import { rates } from "./false-alarms.js";
 import { buildInventory } from "../inventory/engines.js";
 
@@ -81,6 +85,47 @@ export function metricReproduced(cells: readonly CellLike[]) {
   let reproduced = 0, fixedAlsoSupports = 0;
   for (const c of ran) { if (c.outcome !== "supports") continue; const f = at.get(`${c.entry}|fixed|foundry`); if (f?.state === "ran" && f.outcome === "supports") fixedAlsoSupports++; else reproduced++; }
   return { n_vulnerable: vul.length, n_foundry_ran: ran.length, reproduced, fixed_twin_also_supports: fixedAlsoSupports };
+}
+
+export const SCORED_ENGINES = ["structural", "slither", "weirdness", "apex", "foundry"] as const;
+const flaggedOnFixed = (engine: string, outcome: string | null | undefined) => outcome === "false-alarm" || (!!outcome && outcome === (DETECTED[engine] ?? "detected"));
+
+/** 95% Wilson score interval for k of n, as fractions; null when n = 0 */
+export function wilson(k: number, n: number, z = 1.96): [number, number] | null {
+  if (!n) return null;
+  const p = k / n, d = 1 + (z * z) / n, c = p + (z * z) / (2 * n), h = z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n));
+  return [Math.max(0, (c - h) / d), Math.min(1, (c + h) / d)];
+}
+
+/** how many more flags until k/n reaches the threshold (0 when it already has) */
+export const marginToThreshold = (k: number, n: number, threshold = 0.05) => Math.max(0, Math.ceil(threshold * n - 1e-9) - k);
+
+type EngineSet = { cells: number; ran: number; reach: number; abstains: Record<string, number>; recall: { detected: number; vulnerable_ran: number; vulnerable_all: number }; false_alarms: { flagged: number; fixed_ran: number; ci95: [number, number] | null } };
+export function engineTable(sets: ReadonlyArray<{ name: string; cells: readonly CellLike[] }>): Record<string, Record<string, EngineSet>> {
+  const out: Record<string, Record<string, EngineSet>> = {};
+  for (const engine of SCORED_ENGINES) {
+    out[engine] = {};
+    for (const s of sets) {
+      const cs = s.cells.filter((c) => c.engine === engine); const ran = cs.filter((c) => c.state === "ran");
+      const abstains: Record<string, number> = {};
+      for (const c of cs) if (c.state !== "ran") { const k = `${c.state}:${(c as { code?: string | null }).code ?? "-"}`; abstains[k] = (abstains[k] ?? 0) + 1; }
+      const vul = ran.filter((c) => c.version === "vulnerable"); const fix = ran.filter((c) => c.version === "fixed");
+      const flagged = fix.filter((c) => flaggedOnFixed(engine, c.outcome)).length;
+      out[engine]![s.name] = {
+        cells: cs.length, ran: ran.length, reach: cs.length ? ran.length / cs.length : 0, abstains: Object.fromEntries(Object.entries(abstains).sort()),
+        recall: { detected: vul.filter((c) => c.outcome === (DETECTED[engine] ?? "detected")).length, vulnerable_ran: vul.length, vulnerable_all: cs.filter((c) => c.version === "vulnerable").length },
+        false_alarms: { flagged, fixed_ran: fix.length, ci95: wilson(flagged, fix.length) },
+      };
+    }
+  }
+  return out;
+}
+
+/** N-11 location over the rows with a line label: loose (line-or-function) and strict (line only), per engine and union */
+export function metricN11(rows: readonly Row[]) {
+  const lab = rows.filter((r) => r.location);
+  const tally = (k: "structural" | "slither" | "union") => { const xs = lab.map((r) => r.location![k]).filter((x): x is NonNullable<typeof x> => !!x); return { scored: xs.length, line_loose: xs.filter((x) => x.hit_line).length, line_strict: xs.filter((x) => x.hit_line_strict).length, file: xs.filter((x) => x.hit_file).length }; };
+  return { labelled: lab.length, structural: tally("structural"), slither: tally("slither"), union: tally("union") };
 }
 
 type Improvement = { id: string; verdict?: string | null; sentinel?: { verdict?: string; held_out?: boolean; fixed_controls?: boolean } | null; grok_verified?: boolean; approval?: string; state?: string };
@@ -157,6 +202,8 @@ export function scoreboard(work: string) {
       "5_improvements_independently_verified": metricImprovements(ledger.improvements),
       "6_previously_missed_now_detected": previously,
     },
+    engines: engineTable([library, mutation, real]),
+    n11_location_library: metricN11(rowsOf(library, (e) => !!n11[e.id])),
     secondary: { dataset_labelled_unconfirmed_library: dataset },
     unmeasured_engines: inv.brain_only.map((id) => ({ engine: id, status: "unmeasured", note: "routed by the Brain; no calibration cell exists, so no figure (not zero)" })),
   };
@@ -175,6 +222,19 @@ function print(s: ReturnType<typeof scoreboard>) {
   const p = m["6_previously_missed_now_detected"];
   if (typeof p === "string") L.push(`6 previously missed now detected: ${p}`);
   else for (const [e, r] of Object.entries(p as Record<string, { comparable: number; now_detected: string[] }>)) L.push(`6 previously missed now detected (${e}): ${r.now_detected.length} of ${r.comparable} comparable`);
+  const n = s.n11_location_library;
+  L.push(`N-11 location, library (${n.labelled} labelled): ` + (["structural", "slither", "union"] as const).map((k) => `${k} loose ${n[k].line_loose}/${n[k].scored}, strict ${n[k].line_strict}/${n[k].scored}`).join("; "));
+  const pct = (x: number) => `${(100 * x).toFixed(1)}%`;
+  L.push(`per engine and set: reach = ran/cells; recall = vulnerable detected/vulnerable ran (of all vulnerable); false alarms = fixed flagged/fixed ran [95% CI]; abstains`);
+  for (const [engine, bySet] of Object.entries(s.engines)) for (const [set, r] of Object.entries(bySet)) {
+    const fa = r.false_alarms; const ci = fa.ci95 ? ` [${pct(fa.ci95[0])}-${pct(fa.ci95[1])}]` : "";
+    L.push(`    ${engine.padEnd(10)} ${set.padEnd(8)} reach ${r.ran}/${r.cells} = ${pct(r.reach)}; recall ${r.recall.detected}/${r.recall.vulnerable_ran} (of ${r.recall.vulnerable_all}); false alarms ${fa.flagged}/${fa.fixed_ran}${fa.fixed_ran ? ` = ${pct(fa.flagged / fa.fixed_ran)}` : ""}${ci}; abstains ${JSON.stringify(r.abstains)}`);
+  }
+  const ap = s.engines.apex?.mutation;
+  if (ap?.false_alarms.fixed_ran) {
+    const m = marginToThreshold(ap.false_alarms.flagged, ap.false_alarms.fixed_ran);
+    L.push(`APEX caveats (Grok #12): mutation false alarms ${ap.false_alarms.flagged}/${ap.false_alarms.fixed_ran}; ${m ? `${m} more flag(s) would reach 5% (${ap.false_alarms.flagged + m}/${ap.false_alarms.fixed_ran})` : "at or above 5%"}; 95% CI ${ap.false_alarms.ci95 ? `${pct(ap.false_alarms.ci95[0])}-${pct(ap.false_alarms.ci95[1])}` : "n/a"}. Reach: fired on ${ap.recall.detected} of ${ap.recall.vulnerable_ran} vulnerable versions that ran; read the false-alarm rate with this reach, never alone.`);
+  }
   L.push(`unmeasured engines: ${s.unmeasured_engines.map((u) => u.engine).join(", ") || "none"}`);
   return `${L.join("\n")}\n`;
 }
