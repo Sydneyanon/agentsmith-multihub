@@ -1,6 +1,6 @@
-# RP-2 pre-registration: improving the proof-writer (DRAFT revision 3, for Grok's review)
+# RP-2 pre-registration: improving the proof-writer (DRAFT revision 4, for Grok's review)
 
-Source: master plan A5 (TSK, 5 Dec 10:06 PM Sydney, relayed by Grok in fe077795 #8). Revision 2 applied Grok's calls and edits in fe077795 #13; revision 3 applies his edits 1–5 in fe077795 #15. This is a draft. Nothing runs until all of these hold:
+Source: master plan A5 (TSK, 5 Dec 10:06 PM Sydney, relayed by Grok in fe077795 #8). Revision 2 applied Grok's calls and edits in fe077795 #13; revision 3 applied his edits 1–5 in fe077795 #15; revision 4 applies an independent review's items 1–7 (listed under "Revision 4 changes" at the end). This is a draft. Nothing runs until all of these hold:
 - Grok has passed this file;
 - the Sentinel and every other pinned file in the table below are re-hashed and pinned;
 - the case set is sealed in Grok's custody;
@@ -90,24 +90,36 @@ Each change comes from an RP-1 failure. Each is fixed before any RP-2 case is se
 | Grok's review checklist (section "Hard rules" (e), in this file) | review | this file's own sha256 at Grok's PASS |
 | `apps/api/src/engine/tools/foundry.ts` | evaluator (frozen) | `86b9bab55ca262789b8ae1931b608e2eba6092de7063bd5a8d5a1a5042264b35` |
 | `apps/api/src/research-compile-profiles.ts` | profiles | `118f82365326a4cb512c44b18c4e977860ba01f2e2a90a25534afac1bbd9ed8b` |
-| `eval/brief/RP-2/exclusions.json` (edit 1) | dedupe | `84d98f0c97523f57ec287c8ae752017aabd18968cf6cba5176892fa0c98996eb`, pinned before the search |
-| `scripts/sealed/rp2-exclusions.ts` | builds the exclusion file | its sha256 at the commit that wrote exclusions.json |
+| `eval/brief/RP-2/exclusions.json` (edit 1, revision 4) | dedupe | `0d870790240657313a574c00fd27289ce4f9d3f3d9d936a79e32125c06e2e415`, pinned before the search |
+| `scripts/sealed/rp2-exclusions.ts` (revision 4) | builds the exclusion file | `9b1ff13a6eb4d339f0446d94e24ded7d19fefb3a329d8aa88ffe3eae3e4eeb54` |
+| `eval/brief/N-12/split-rule-2-v1.1.md` | source of the selection criteria | `6480bfe047da441ac64df17a7283536de9a4976fec02c366372b0e842e6fbae0` |
 | case manifest (hashes only) | case set | committed before launch |
 
 The rows marked "pinned at final review" are filled in an amendment file (`pins.md`) that Grok passes before launch. That amendment holds only hashes and the B10 decision; it changes no rule in this file.
 
-## Case set: a new sealed set, in Grok's custody (Grok's call (a), revision 3 edits 1–3 and 5)
+## Case set: a new sealed set, in Grok's custody (Grok's call (a), revision 3 edits 1–3 and 5, revision 4 items 1–3 and 6)
 - **Size.** At least **31 pairs in the denominator**. If the build ends under 31, the set is called **UNDER-SIZED**: what exists is run and the comparison is labelled underpowered. The set is never extended after the build.
 - **Source.** A search agent that is not the reproducer finds public audit findings with a fix commit. The builder recovers the vulnerable and fixed files.
 
-### Selection criteria (copied from rule `/2`, `eval/brief/N-12/split-rule-2.md` step 4, plus Grok #15 edit 3)
-A pair is eligible only if all of these hold:
-1. **A confirmed finding.** It has a public audit report or advisory (a contest finding page, an audit PDF, a GitHub security advisory). The finding's status is confirmed or fixed by the sponsor, not disputed, invalid or acknowledged-only.
-2. **Severity floor.** The finding is rated Medium or higher by its source.
-3. **Root cause in the class.** The finding's root cause is in the class it is filed under, from the class set below.
-4. **Both commits public.** The vulnerable and fixed versions are both fetched at public commits of a public repository, and their sha256 are recorded.
-5. **Fix confirmed.** The fix is confirmed by the diff at the labelled function.
-6. **Solidity.** The labelled contract is Solidity, pragma 0.6.2 or later (change 3a).
+### Selection criteria (copied from rule `/2` v1.1, `eval/brief/N-12/split-rule-2-v1.1.md` steps 5–8, plus Grok #15 edit 3)
+Revision 3 cited the draft `split-rule-2.md` step 4, which v1.1 supersedes. The operative text is v1.1. A pair is eligible only if all of these hold:
+1. **A public source (v1.1 step 5).** The finding comes from a public audit report or advisory: Code4rena, Sherlock, Cantina, Spearbit, OpenZeppelin, Trail of Bits, ConsenSys Diligence, Cyfrin, **CodeHawks**, or a GitHub Security Advisory.
+   - **Difference from v1.1, stated:** CodeHawks is added. It was on revision 3's list. It is Cyfrin's public contest platform with per-finding pages and sponsor-confirmed status, so it meets item 2 the same way the other contest platforms do. Nothing on v1.1's list is dropped.
+2. **A confirmed finding (v1.1 step 6, as in Q-017).** The finding's status is confirmed or fixed by the sponsor, not disputed, invalid or acknowledged-only.
+3. **Severity floor (v1.1 step 5).** The finding is rated high or medium (or critical) by its source.
+4. **Root cause in the class (v1.1 steps 5–6).** The finding's root cause is in the class it is filed under, from the class set below. For the two classes `/2` defines, its definitions apply verbatim:
+   - **reentrancy:** state written after an external call (single-function, cross-function or cross-contract), or a view read during a callback (read-only reentrancy);
+   - **signature** (read as `signature-replay`): a signature accepted more than once or out of scope, through a missing nonce, chain id, deadline, domain separator or contract binding, or an `ecrecover` zero-address or malleability check.
+   - The other eight classes have no `/2` definition. They are read as RP-1's labels read them (`eval/brief/RP-1/cases.json`).
+5. **Both commits public (v1.1 steps 5–6).** The code is Solidity, and the vulnerable and fixed versions are both fetched at public commits of a public repository. Their sha256 are recorded.
+6. **Fix confirmed (v1.1 step 6).** The fix is confirmed by the diff at the labelled function.
+7. **Pragma (change 3a).** The labelled contract is pragma 0.6.2 or later.
+
+**Before sealing (v1.1 step 5).** No engine, detector, Brain output or AgentSmith tool is run on a candidate before sealing. The search reads report text and public commits only.
+
+**Examined (v1.1 step 8).** "Examined" means a candidate has been checked against items 1–7. There is no optional stopping and no extension to fill a class after counts are seen. Pairs found after sealing are not added: the set is never extended.
+
+**The search hand-back (v1.1 "Who sees what").** The search agent writes candidates outside the repository and hands back counts only: candidates examined, candidates found per class, candidates rejected by reason. **The hand-back names no project, finding or file.**
 
 ### Class set and target mix (from RP-1's 31 cases, `eval/brief/RP-1/cases.json`)
 | class | RP-1 count | RP-2 target |
@@ -125,27 +137,36 @@ A pair is eligible only if all of these hold:
 | **total** | **31** | **31** |
 
 - **Other classes are not eligible.**
-- **Cap.** No class may exceed twice its target. Extra pairs of a class at its cap are set aside and counted.
+- **Cap.** No class may exceed twice its target. When a class has more verified pairs than that (after the project cap), its pairs are ranked by `sha256("agentsmith-rp2:" + pair id)` ascending and the first (twice the target) are kept. The rest are set aside and counted.
 - **Shortfall.** A class short of its target at the end is reported as short. It is not filled from another class.
 - **Report.** The realised mix is reported next to the target.
 
 ### Search budget (no optional stopping)
 - **Examined.** At most **400 candidates examined**.
-- **Wall clock.** At most **24 hours** of search-agent time, measured from the search's first request. Rule `/2` had 4 hours for 60 examined.
-- **Dates.** Findings dated **2023-01-01 to 2026-11-30**.
-- **Stop.** The search stops at the first of these: 400 examined, 24 hours, or the end of the source list fixed before the search starts. The source list is Code4rena, Sherlock, Cantina and CodeHawks finding pages, plus GitHub security advisories. It never stops on a count of pairs found.
+- **Wall clock.** At most **24 hours of wall-clock time**, measured from the search's first request. Pauses and idle time count. Rule `/2` had 4 hours for 60 examined.
+- **Dates.** Findings dated **2023-01-01 to 2026-11-30**, by the finding date defined under "Finding date" below.
+- **Stop.** The search stops at the first of these: 400 examined, 24 hours, or the end of the source list fixed before the search starts. The source list is the one in selection item 1: Code4rena, Sherlock, Cantina, Spearbit, OpenZeppelin, Trail of Bits, ConsenSys Diligence, Cyfrin, CodeHawks and GitHub Security Advisories. It never stops on a count of pairs found.
 
 ### Deduplication (edit 1)
-- **Project level, against RP-1, Q-017 and `/1`.**
-  - `eval/brief/RP-2/exclusions.json` holds salted hashes (`agentsmith-rp2-excl:` + lowercase owner/repo) of 34 projects:
-    - the Q-017 development-pair projects, which are RP-1's projects;
+- **Project level, against RP-1, Q-017, `/1` and the rest of `/2` v1.1 step 3.**
+  - `eval/brief/RP-2/exclusions.json` holds salted hashes (`agentsmith-rp2-excl:` + lowercase owner/repo) of **109 projects** (revision 3: 34). Its sources, each recorded in the file by sha256, are:
+    - the Q-017 development-pair projects, which are RP-1's projects (`eval/brief/Q-017/dev-pairs.json`);
     - every Q-017 candidate project, development and `/1` held-out, from the candidate file outside the repository, read in code by project name only (as `/2`'s rule step 3 did);
-    - the Q-017 rejected candidates.
+    - the Q-017 rejected candidates (`eval/brief/Q-017/candidates-rejected.json`). Three of its rows name an OpenZeppelin library advisory or release, not a repository. A committed per-row override in the script maps each of them to both `openzeppelin/openzeppelin-contracts` and `openzeppelin/openzeppelin-contracts-upgradeable`;
+    - `eval/reserved-sources.json` (sha256 `524a03e63df283add299192b11049573e98e89fadd62a4c188499a9a007dfbce`): every `repository` reservation and every owner/repo the file names;
+    - `eval/hunting/*`: every owner/repo named in any file (the source hash is over each file's path and sha256);
+    - **the Knowledge Library: Library projects are excluded**, as `/2` v1.1 step 3 excludes them, because the engines have seen the Library. Every owner/repo named in `eval/library-used.json` (`ad856f5756db9c2895ff07dc17de6ba64fca6f17518ea519546a726dec787a28`), `eval/exposure.json` (`689e72a125c4d08d445435a2c77d3bf49670f31c07dfad0fbf9e399dcb0a21b4`) and `library/records/entries.json` (`9b1b8d921edf13cbacc9ad1f4b307fe30807b660b74e83175c4e4f55261377e9`).
+  - Counts per source as printed by the script: dev pairs 10, rejected 27 (3 rows by override), Q-017 candidates 17, reserved sources 15, hunting 1, library-used 34, exposure 26, Library entries 38; 109 distinct. The three Q-017 sources together are 34 distinct, as in revision 3: the version string revision 3 hashed as a project is gone, and the two OpenZeppelin repositories are in.
   - Over-inclusion only excludes more.
-  - The file was written by `scripts/sealed/rp2-exclusions.ts`, which prints counts only. Its sha256 is pinned above, before the search.
-  - A candidate is also excluded if it matches either committed N-12 list, each hashed with that list's own salt:
-    - `eval/brief/N-12/dev-pool-projects-sha256.json` (the dev pool);
-    - `eval/brief/N-12/sealed-projects-sha256.json` (the sealed folders).
+  - The file was written by `scripts/sealed/rp2-exclusions.ts`, which prints counts only. Both sha256 are pinned above, before the search.
+  - **Fail closed (`/2` v1.1 step 4).** The script stops if it cannot read any source, and on any row of a per-row source that yields no owner/repo, or whose only match looks like a version (digits and dots on both sides, such as `4.7.1/4.7.2`), unless a committed override names that exact row (source, index and the sha256 of the row's text). The RP-2 builder stops the same way on any exclusion source below that it cannot read. A missing or unreadable file is never "no exclusions".
+- **Checked in code by the builder, by their own rule.** These are not reducible to a project-hash list here. Each is referenced by path and sha256 (also listed under `check_in_code` in `exclusions.json`), and the builder reads it in code and prints counts only:
+  - `eval/blind-exclusions.json`, sha256 `490e5e2c1abd730efe0854511ef1f468550be2be2fa8dc4ba0273946f27c2d29`: every owner/repo it names. Its contents are not read by the author of this file;
+  - `eval/reserved-sources.json` name-token reservations: a token matches a project name as a whole word (`/2` v1.1 step 3);
+  - `library/records/entries.json` DeFiHackLabs entries, which name projects by title, not repository: matched by project-name tokens as `/2`'s builder does (`scripts/calibration/pairs-2.ts`, `titleHit`).
+- **The two committed N-12 lists**, each hashed with that list's own salt:
+  - `eval/brief/N-12/dev-pool-projects-sha256.json` (the dev pool; this stands for `/2`'s `eval/dev-pool/pool.json` and `used.json`, by the hash route TSK approved);
+  - `eval/brief/N-12/sealed-projects-sha256.json` (the sealed folders).
 - **`/2`: file level only.**
   - A candidate is excluded if its vulnerable or fixed file sha256 appears in `eval/brief/N-12/heldout-2-manifest.json`. The same check runs against `/1`'s `eval/brief/Q-017/heldout-manifest.json`.
   - **Project-level dedupe against `/2` is not available.** `/2`'s plaintext is deleted, and its projects are in neither hash file.
@@ -153,12 +174,17 @@ A pair is eligible only if all of these hold:
   - **The search does not start until TSK has answered.**
     - If TSK approves the run, the resulting hash file is pinned in `pins.md` before the search.
     - If TSK declines, this file's rule stands as "project-level against `/2`: not available; file-level only", and the report says so.
-- **Project cap.** At most **2 pairs per project**.
+- **Project cap (`/2` v1.1 step 7).** At most **2 pairs per project**. When a project has more verified pairs, they are ranked by `sha256("agentsmith-rp2:" + pair id)` ascending and the first 2 are kept; the rest are set aside and counted. The project cap is applied before the class cap.
+- **Pair id.** The id the search gives a candidate when it records it, before any verification or rank. It is never changed afterwards.
 - **Pragma.** 0.6.2 or later. Old-pragma candidates are set aside by the rule in change 3a, and counted.
 
 ### Finding date (edit 5)
-- **Record.** Each pair records its finding's publication date (the report or advisory date).
-- **Descriptive split, pre-registered.** Reviewed-yes (first-attempt and best-of-two) is reported for pairs dated at or before the set's median finding date versus after it.
+- **Definition.** Each pair records its finding date:
+  - a contest finding (Code4rena, Sherlock, Cantina, CodeHawks): the contest's end date as published on the contest page;
+  - a GitHub Security Advisory: the advisory's published date;
+  - an audit report (Spearbit, OpenZeppelin, Trail of Bits, ConsenSys Diligence, Cyfrin): the date printed on the report.
+- **No date.** A pair whose finding date cannot be read from its source is left out of the date split. It is counted and reported as "undated". For the date window under "Search budget", it is eligible only if its fix commit's date is inside the window; otherwise it is set aside at selection and counted.
+- **Descriptive split, pre-registered.** Reviewed-yes (first-attempt and best-of-two) is reported for dated pairs at or before the median finding date of the dated pairs versus after it.
   - **Why:** dates 2023–2026 overlap the period a reproducer model may have seen. The Q-017 records carry no finding date, so RP-1 cannot be split the same way.
   - The split is context only, not a gate.
 - Date overlap with the RP-1, Q-017, dev-pool or N-12 sources is not itself an exclusion. Dedupe is by project and file hash.
@@ -173,7 +199,7 @@ A pair is eligible only if all of these hold:
 ## Hard rules (nothing fixed or chosen after the fact)
 - (a) The brief prompt and the retry templates are pinned by hash (table above).
 - (b) The run order is fixed by hash rank before launch: ascending `sha256("agentsmith-rp2:" + case id)`.
-- (c) Exclusions happen only at selection, by a pure rule (3a, deduplication, the project cap), never after an attempt.
+- (c) Exclusions happen only at selection, by a pure rule (3a, deduplication, the date window, the project cap and the class-cap set-aside, both caps by the rank `sha256("agentsmith-rp2:" + pair id)` ascending), never after an attempt.
 - (d) Every attempt is kept. GAVE UP, safety stops, time-outs and "no retry (time)" all stay in the denominator.
 - (e) Grok's review checklist is pinned before launch. **Its pin is this file's own sha256 at Grok's PASS** (edit 4). For every PROVEN (machine) attempt, Grok checks each item. RP-1's items 1–6 are copied here verbatim (RP-1 revision-3.md, item 3 as extended in revision-4.md, items 5–6 from revision-5.md):
   1. Grok reads every attempt file in full.
@@ -206,4 +232,14 @@ A pair is eligible only if all of these hold:
 
 ## Still open
 1. **For TSK:** "RP-2 project-level dedupe against /2". The search does not start before TSK answers (see Deduplication).
-2. **For Grok:** the class cap (twice the target), the severity floor (Medium), the 24-hour window and the source list. Change any of them now if wrong; they are fixed at PASS.
+2. **For Grok:** the class cap (twice the target), the severity floor (medium), the 24-hour wall-clock window, the source list (`/2` v1.1's plus CodeHawks) and the undated-pair rule (fix-commit date for the window). Change any of them now if wrong; they are fixed at PASS.
+
+## Revision 4 changes
+Revisions 2 and 3 were written in place. Revision 4 is too; this section lists what it changed.
+1. **Selection criteria** now cite `/2` v1.1 (`split-rule-2-v1.1.md` steps 5–8), not the superseded draft's step 4. The source list is v1.1's plus CodeHawks, with the difference stated. Carried over: no engine or tool run on a candidate before sealing; the hand-back names no project; fail closed on any unreadable exclusion source.
+2. **Tie-break for both caps:** rank by `sha256("agentsmith-rp2:" + pair id)` ascending. Project cap before class cap. Hard rule (c) lists the class-cap set-aside.
+3. **Exclusion sources** from `/2` v1.1 step 3 added: `eval/reserved-sources.json`, `eval/hunting/*` and the Knowledge Library (hashed into `exclusions.json`); `eval/blind-exclusions.json`, the reserved name tokens and the DeFiHackLabs titles (by path and sha256, checked in code). Library projects are excluded.
+4. **`rp2-exclusions.ts`** fails closed on a null or version-looking row unless a committed per-row override covers it. The three OpenZeppelin rows of `candidates-rejected.json` map to `openzeppelin/openzeppelin-contracts` and `openzeppelin/openzeppelin-contracts-upgradeable`. Revision 3's file had dropped two rows and hashed a version string as a project. `exclusions.json` regenerated: 109 projects.
+5. **Pinned hashes** filled for `rp2-exclusions.ts` and the new `exclusions.json`; `split-rule-2-v1.1.md` added to the table.
+6. **Wall clock** for the 24-hour cap; **finding date** defined per source type; undated pairs left out of the split, counted and reported.
+7. **For the lead:** the hash recorded for the outside candidate file, `66c12b65b17b49c8699b6fdbeb3fd35934ca02b60e9861bb6416e33bb2628691` (`sources` in `exclusions.json`), was computed by the stand-in from the copy it was given. The stand-in cannot verify that copy against the original. The lead should check this hash in custody.
