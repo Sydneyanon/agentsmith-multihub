@@ -2,8 +2,8 @@
   "schema": "agentsmith-release/1",
   "note": "The ONE release baseline. Every production machine must run `candidate.image` once approved; scripts/release-check.ts compares production with this file and exits non-zero on any drift. Update this file in the same commit as a new release candidate; set `approved` only when the owner approves it.",
   "candidate": {
-    "commit": "d6d7269b5ce8d7faa49646ef1bb6c9534b4e3f78",
-    "image": "registry.fly.io/agentsmith-hub@sha256:2239b15a37332c83bc5c3b584616dbd1dffba62edd50d40470f59bbd335187d3",
+    "commit": "dafaa8c67a0977fa7bf2a188297205353e3c9876",
+    "image": "registry.fly.io/agentsmith-hub@sha256:a06f91d34f82d9f1cd145826d4d562a0f6a5c5b40528f1842c27ee115a4cc7a8",
     "smoke": "41/41",
     "built_on": "2026-12-05",
     "analyzer": "structural-solidity/2 (specialists 1 + storage-reference writes, execution validators 1)",
@@ -26,24 +26,26 @@
       "0036",
       "0049",
       "0051",
-      "0052"
+      "0052",
+      "0053"
     ]
   },
   "approved": {
-    "commit": "d6d7269b5ce8d7faa49646ef1bb6c9534b4e3f78",
-    "image": "registry.fly.io/agentsmith-hub@sha256:2239b15a37332c83bc5c3b584616dbd1dffba62edd50d40470f59bbd335187d3",
+    "commit": "dafaa8c67a0977fa7bf2a188297205353e3c9876",
+    "image": "registry.fly.io/agentsmith-hub@sha256:a06f91d34f82d9f1cd145826d4d562a0f6a5c5b40528f1842c27ee115a4cc7a8",
     "approved_on": "2026-12-05",
-    "scope": "Owner instruction 2026-12-04 (council work threads): \"Tests for the new rules, migration + rollback, deploy it\". Release line = production 3fe22e3 + the council change only (14d2636, 43799b3, d6d7269; branch claude/release-0052); no brief Phase 1 code, 0035 and 0050 not shipped. Migration 0052 applied by a one-off --rm machine (exit 0); its log line was not read (owner rule: no production logs without asking); applied state proven by opening work thread b70206e9 through the new participant route (201, kind work, max_work_messages 40). Checks: typecheck, unit 2043/0, integration 678/0 owner and restricted, smoke 41/41, pushed image matches the tested layer (10/10). Hub layout check: 67 failures, identical list on 3fe22e3 (pre-existing). API, bounty-collector-2 and autopilot (stopped, switch OFF) on this image; bounty-enrich left on 17817e64 (Fly: insufficient memory on host at update time; same job code). Schedules unchanged."
+    "scope": "Owner instruction 2026-12-05: \"I approve applying migration 0053 and deploying batch 3 (image a06f91d3...)\". Release line = d6d7269 + the dashboard (5ea4cf5, 65bb625) + bounty intake and the Scout panel (0f62f88, migration 0053) + f1249ab + dafaa8c; branch claude/merge-batch-3; 0008, 0035 and 0050 not shipped. Grok OK on 0053 (thread 6d3b380c). Migration 0053 applied by a one-off --rm machine (exit_code=0); its log was not read (owner rule: no production logs without asking); applied state proven by Grok: GET /v1/council/participant/bounty-suggestions answers 200 {items:[]} (not 503). Checks: typecheck, unit 2290/0, integration 711/0 owner and restricted, smoke 41/41, pushed image matches the tested layer (10/10). API (health 200), bounty-enrich and autopilot (stopped, switch OFF) on this image, updated with --skip-start; bounty-collector-2 left on 2239b15a (Fly: insufficient CPUs on host, twice). Schedules unchanged."
   },
   "previous": {
     "api": {
-      "commit": "3fe22e3e7296e57c7c441187c1109d08fcea4dfd",
-      "image": "registry.fly.io/agentsmith-hub@sha256:17817e642abda2a75df4e0b5cbeaae69eadcac0b4b7aacc9c02e7d18d34ece39",
-      "note": "replaced 2026-12-05 by d6d7269 (council 0052 work threads)"
+      "commit": "d6d7269b5ce8d7faa49646ef1bb6c9534b4e3f78",
+      "image": "registry.fly.io/agentsmith-hub@sha256:2239b15a37332c83bc5c3b584616dbd1dffba62edd50d40470f59bbd335187d3",
+      "note": "replaced 2026-12-05 by dafaa8c (batch 3: dashboard, bounty intake, 0053)"
     },
     "collector": {
-      "commit": "f578e93ff9e6ca8d2fcaa98552f74c8ec0a93775",
-      "image": "registry.fly.io/agentsmith-hub@sha256:49a030c1205e9943abdd24d8838391763a151720be195df75a4553c263f44918"
+      "commit": "d6d7269b5ce8d7faa49646ef1bb6c9534b4e3f78",
+      "image": "registry.fly.io/agentsmith-hub@sha256:2239b15a37332c83bc5c3b584616dbd1dffba62edd50d40470f59bbd335187d3",
+      "note": "bounty-collector-2 still runs this image: Fly refused the update twice (insufficient CPUs on its host); recreate waits for the owner's word"
     }
   },
   "critical_fixes": [
