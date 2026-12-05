@@ -19,7 +19,7 @@ export const GROK_WEBHOOK_TIMEOUT_MS = 5_000;
 export type GrokPush = { thread_id: string; seq: number };
 export type GrokNotifier = (event: GrokPush) => void;
 type Log = { warn: (obj: object, msg: string) => void };
-type Fetch = (url: string, init: { method: string; headers: Record<string, string>; body: string; signal: AbortSignal }) => Promise<{ ok: boolean; status: number }>;
+type Post = (url: string, init: { method: string; headers: Record<string, string>; body: string; signal: AbortSignal }) => Promise<{ ok: boolean; status: number }>;
 
 export function signature(secret: string, body: string, unixSeconds: number): string {
   return `t=${unixSeconds},v1=${createHmac("sha256", secret).update(`${unixSeconds}.${body}`).digest("hex")}`;
@@ -30,10 +30,10 @@ export function shouldPushToGrok(author: string, threadKind: string, addressedTo
   return author === "claude" && threadKind === "work" && addressedTo.includes("grok");
 }
 
-export function grokNotifier(opts: { secret: string | undefined; log: Log; fetch?: Fetch; now?: () => number; url?: string; timeoutMs?: number }): GrokNotifier {
+export function grokNotifier(opts: { secret: string | undefined; log: Log; post?: Post; now?: () => number; url?: string; timeoutMs?: number }): GrokNotifier {
   const secret = opts.secret?.trim();
   if (!secret) return () => {};
-  const send = opts.fetch ?? (outboundFetch as unknown as Fetch);
+  const send = opts.post ?? (outboundFetch as unknown as Post);
   const now = opts.now ?? Date.now; const url = opts.url ?? GROK_WEBHOOK_URL; const timeoutMs = opts.timeoutMs ?? GROK_WEBHOOK_TIMEOUT_MS;
   return (event) => {
     const body = JSON.stringify({ thread_id: event.thread_id, seq: event.seq });
