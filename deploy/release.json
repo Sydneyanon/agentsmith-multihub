@@ -2,8 +2,8 @@
  "schema": "agentsmith-release/1",
  "note": "The ONE release baseline. Every production machine must run `candidate.image` once approved; scripts/release-check.ts compares production with this file and exits non-zero on any drift. Update this file in the same commit as a new release candidate; set `approved` only when the owner approves it.",
  "candidate": {
-  "commit": "2f3f6d38784296747b271de0f7f12ab8f6b71c2c",
-  "image": "registry.fly.io/agentsmith-hub@sha256:7c8e5de98682e05bb026cef4e1846d59856328490725662868f82ebb08049442",
+  "commit": "87629bad37adafbc44a1ced1b74be4e45df58ee1",
+  "image": "registry.fly.io/agentsmith-hub@sha256:e382cddcbb36eee0607f678b5123955618bb89bd1c9c7a0aa1f25606412101de",
   "smoke": "41/41",
   "built_on": "2026-12-05",
   "analyzer": "structural-solidity/2 (specialists 1 + storage-reference writes, execution validators 1)",
@@ -31,16 +31,18 @@
   ]
  },
  "approved": {
-  "commit": "2f3f6d3",
-  "image": "registry.fly.io/agentsmith-hub@sha256:7c8e5de98682e05bb026cef4e1846d59856328490725662868f82ebb08049442",
+  "commit": "87629ba",
+  "image": "registry.fly.io/agentsmith-hub@sha256:e382cddcbb36eee0607f678b5123955618bb89bd1c9c7a0aa1f25606412101de",
   "approved_on": "2026-12-05",
-  "scope": "TSK #20 (merge and deploy Grok-passed items without asking) and Grok b06039ef #17 (Live investigation design PASS with edits; build, merge and deploy once typecheck, unit and build are green). Release line = main 2f3f6d3: the Live investigation section on the Brain page (replaces the duplicate summary, which stays on Loop), GET /hub/live-tv behind the bearer token, last_finished.bounty_id in GET /v1/mission. No migration (plan unchanged: 0053 is the last). Checks: typecheck 0, unit 2370 passed / 0 failed / 27 skipped, build 0, image smoke 41/41, pushed last layer = tested layer (diff_id 698d2d04bc15). API on fly release 34; without login /hub/live-tv, /hub/readiness and /v1/mission answer 401; /hub/assets/live-tv.css and readiness-tv.css answer 200. CORRECTION: the batch 4 image f9e4e13b (labelled 8be2197) and this commit's first push 6dd04015 (fly release 33, about 4 minutes) carried the batch 3 app layer (diff_id 5addbd8df322, the same as a06f91d3): scripts/hub-image.sh push reused a stale built layer. Batch 4 therefore first reached production in this release. push now refuses a layer whose build-info commit is not HEAD. bounty-collector-3, bounty-enrich and autopilot stay on a06f91d3."
+  "served_assets_sha256": "10e0ad7705448911e44954a8e02ff2d322a4bdb9227dfbe3d3089ea4b8d02ced",
+  "scope": "TSK #20 and Grok b06039ef #26 section 2 (PASS of the 87629ba set: post-deploy-check.sh, hub-image.sh push reads the pushed tarball, docs/hub-deploy-runbook.md, the Live reduced-motion test, docs/tv-auth-options.md). No app source change and no migration (plan unchanged: 0053 is the last; 0050 excluded). Checks: typecheck 0, unit 2371 passed / 0 failed / 27 skipped, build 0, image smoke 41/41, pushed layer = built layer of 87629ba (diff_id 31e137986afb). API on fly release 35 (machine 2870320f99dd68 runs this image). scripts/post-deploy-check.sh 87629ba: 50 assets, mismatches 0. The served assets equal those of 2f3f6d3 because no web source changed, so this check does not by itself tell the two releases apart. No auth change (TV auth waits on TSK). bounty-collector-3, bounty-enrich and autopilot stay on a06f91d3."
  },
  "previous": {
   "api": {
-   "commit": "dafaa8c67a0977fa7bf2a188297205353e3c9876",
-   "image": "registry.fly.io/agentsmith-hub@sha256:f9e4e13b75fe4d7c46d91d2d601e1df2c9fc1c7b680788bbbca2d3c7ddc66043",
-   "note": "labelled 8be2197 (batch 4) but its app layer was the batch 3 build of dafaa8c (stale layer); replaced 2026-12-05 by 2f3f6d3 (fly release 34)"
+   "commit": "2f3f6d38784296747b271de0f7f12ab8f6b71c2c",
+   "image": "registry.fly.io/agentsmith-hub@sha256:7c8e5de98682e05bb026cef4e1846d59856328490725662868f82ebb08049442",
+   "served_assets_sha256": "10e0ad7705448911e44954a8e02ff2d322a4bdb9227dfbe3d3089ea4b8d02ced",
+   "note": "fly release 34; scripts/post-deploy-check.sh 2f3f6d3 (run 2026-12-05 after Grok b06039ef #26 PASS): 50 assets, mismatches 0. Replaced by 87629ba (fly release 35)."
   },
   "collector": {
    "commit": "d6d7269b5ce8d7faa49646ef1bb6c9534b4e3f78",
