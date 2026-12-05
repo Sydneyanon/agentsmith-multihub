@@ -4,6 +4,7 @@ import { exactTime } from "./format.js";
 import type { Ctx } from "./ctx.js";
 import type { Mission, MissionRun } from "./types.js";
 import { investigationPanel, STEP_NAME, type InvModel } from "./view-investigation.js";
+import { num, staleSince, updatedText, type Source } from "./num.js";
 
 /**
  * The Brain page's Live investigation section (Grok b06039ef #8 item 2, #9, #10, #17). Display only: it reads
@@ -13,6 +14,8 @@ import { investigationPanel, STEP_NAME, type InvModel } from "./view-investigati
  * A run linked to a bounty is LIVE (with its project name; the hub is behind login); a run with no bounty link is TEST.
  */
 export const POLL_MS = 15_000;
+/** the run list is a live query polled every POLL_MS: older than two polls means the page is not getting fresh records */
+export const STALE_MS = 2 * POLL_MS;
 /** agent stages that are not workflow steps yet (Grok #17 section 4 (a)): shown as not recorded, never as a status */
 export const AGENT_STAGES = ["REPRODUCER", "CHALLENGER", "SENTINEL"] as const;
 
@@ -33,15 +36,18 @@ export function pickRun(active: MissionRun[], selected: string | null): string |
 }
 
 type StepRec = InvModel["steps"][number] & { attempt?: number | null; started_at?: string | null; completed_at?: string | null };
-/** what a tapped step shows: its record, as returned by the investigation endpoint */
-export function stepRecord(s: StepRec): Array<[string, string]> {
-  const rows: Array<[string, string]> = [["step", STEP_NAME[s.key] ?? s.key], ["status", s.live ? "running (a worker holds the lease now)" : s.status.replace(/_/g, " ")]];
-  if (s.attempt !== undefined && s.attempt !== null) rows.push(["attempt", String(s.attempt)]);
+/** what a tapped step shows: its record, as returned by the investigation endpoint. Numbers go through num() with that record as source. */
+export function stepRecord(s: StepRec, src: Source | null = null): Array<[string, string | HTMLElement]> {
+  const rows: Array<[string, string | HTMLElement]> = [["step", STEP_NAME[s.key] ?? s.key], ["status", s.live ? "running (a worker holds the lease now)" : s.status.replace(/_/g, " ")]];
+  if (s.attempt !== undefined && s.attempt !== null) rows.push(["attempt", num(s.attempt, src)]);
   rows.push(["started", s.started_at ? exactTime(s.started_at) : "not started"], ["completed", s.completed_at ? exactTime(s.completed_at) : "not completed"]);
-  if (s.ms !== null) rows.push(["duration", `${s.ms} ms`]);
+  if (s.ms !== null) rows.push(["duration", num(s.ms, src, "ms")]);
   if (s.live && s.worker) rows.push(["worker", s.worker]);
   return rows;
 }
+/** identifiers (repository, run id, worker) are names, not counts: marked for the no-source walker */
+const ident = (t: string) => h("span", { "data-ident": "" }, t);
+const runName = (r: { repository: string | null; id: string }) => ident(r.repository ?? `run ${r.id.slice(0, 8)}`);
 
 export interface LiveSectionOpts { pollMs?: number; visible?: () => boolean; schedule?: (f: () => void, ms: number) => void; now?: () => Date }
 
@@ -61,11 +67,11 @@ export function liveInvestigationSection(ctx: Ctx, opts: LiveSectionOpts = {}): 
     h("p", { class: "small muted" }, "Display only: nothing here starts, stops or reorders work. LIVE = a run linked to a bounty; TEST = a run with no bounty link."));
 
   let selected: string | null = null; let shownId: string | null = null; let panel: ReturnType<typeof investigationPanel> | null = null; let model: InvModel | null = null;
-  let tapped: string | null = null; let started = false;
+  let tapped: string | null = null; let started = false; let recSrc: Source | null = null;
 
   const showRecord = () => {
     const s = tapped && model ? (model.steps as StepRec[]).find((x) => x.key === tapped) : null;
-    record.replaceChildren(...(s ? [h("h3", { class: "bn-h3" }, `${STEP_NAME[s.key] ?? s.key} · the record`), h("dl", { class: "bn-dl" }, ...stepRecord(s).flatMap(([k, v]) => [h("dt", {}, k), h("dd", {}, v)]))] : []));
+    record.replaceChildren(...(s ? [h("h3", { class: "bn-h3" }, `${STEP_NAME[s.key] ?? s.key} · the record`), h("dl", { class: "bn-dl" }, ...stepRecord(s, recSrc).flatMap(([k, v]) => [h("dt", {}, k), h("dd", k === "worker" ? { "data-ident": "" } : {}, v)]))] : []));
   };
   holder.addEventListener("click", (ev) => {
     const ag = (ev.target as HTMLElement).closest?.("[data-step]") as HTMLElement | null;
@@ -74,7 +80,8 @@ export function liveInvestigationSection(ctx: Ctx, opts: LiveSectionOpts = {}): 
   holder.addEventListener("keydown", (ev) => { if ((ev.key === "Enter" || ev.key === " ") && (ev.target as HTMLElement).dataset?.step) { ev.preventDefault(); (ev.target as HTMLElement).click(); } });
 
   const showModel = (m: InvModel, id: string) => {
-    model = m;
+    model = m; recSrc = { query: `GET /v1/research/runs/${id}/investigation`, generated_at: now().toISOString() };
+    holder.dataset.src = `GET /v1/research/runs/${id}/investigation @ ${recSrc.generated_at}`; // the reused panel: one record, one source
     if (!panel || shownId !== id) { panel = investigationPanel(m); holder.replaceChildren(panel.el); shownId = id; tapped = null; } else panel.setModel(m);
     panel.update(null); showRecord();
   };
@@ -85,26 +92,27 @@ export function liveInvestigationSection(ctx: Ctx, opts: LiveSectionOpts = {}): 
     try { mission = await ctx.api.get<Mission>("/v1/mission"); } catch (e) {
       state.textContent = `No data: the run list could not be loaded (${describeError(e).title}).`; picker.replaceChildren(); return;
     }
-    updated.textContent = `updated ${exactTime(mission.generated_at ?? now().toISOString())}`;
+    const stale = staleSince(mission.generated_at, STALE_MS, now());
+    updated.textContent = stale ? `${updatedText(mission.generated_at)} · ${stale}` : updatedText(mission.generated_at);
     const active = mission.current?.active ?? [];
     selected = pickRun(active, selected);
     picker.replaceChildren(...(active.length > 1 ? active.map((r) => {
       const l = runLabel(r);
       const b = h("button", { type: "button", class: `chip-link lv-chip ${l.kind === "LIVE" ? "is-live" : "is-test"}${r.id === selected ? " is-on" : ""}`, "aria-pressed": r.id === selected ? "true" : "false" },
-        h("b", {}, l.text), ` · ${r.repository ?? `run ${r.id.slice(0, 8)}`} · ${currentStep(r)}`);
+        h("b", {}, l.text), " · ", runName(r), ` · ${currentStep(r)}`);
       b.addEventListener("click", () => { selected = r.id; void tick(); });
       return b;
     }) : []));
     if (selected) {
       const r = active.find((x) => x.id === selected)!; const l = runLabel(r);
-      state.replaceChildren(h("span", { class: `badge ${l.kind === "LIVE" ? "tone-amber" : "tone-cyan"}` }, l.text), ` ${r.repository ?? `run ${r.id.slice(0, 8)}`} · started ${r.started_at ? exactTime(r.started_at) : "not yet"} · ${currentStep(r)}`);
+      state.replaceChildren(h("span", { class: `badge ${l.kind === "LIVE" ? "tone-amber" : "tone-cyan"}` }, l.text), " ", runName(r), ` · started ${r.started_at ? exactTime(r.started_at) : "not yet"} · ${currentStep(r)}`);
       try { await loadRun(selected); } catch (e) { holder.replaceChildren(h("p", { class: "muted" }, `No data: the run record could not be loaded (${describeError(e).title}).`)); panel = null; shownId = null; }
       return;
     }
     const last = mission.current?.last_finished ?? null;
-    if (!last) { state.textContent = "Idle. Nothing is running, and there is no run record yet."; holder.replaceChildren(); panel = null; shownId = null; model = null; showRecord(); return; }
+    if (!last) { state.textContent = "Idle. Nothing is running, and there is no run record yet."; holder.replaceChildren(); delete holder.dataset.src; panel = null; shownId = null; model = null; showRecord(); return; }
     const l = runLabel(last);
-    state.replaceChildren("Idle. Nothing is running. Last completed: ", h("span", { class: `badge ${l.kind === "LIVE" ? "tone-amber" : "tone-cyan"}` }, l.text), ` ${last.repository ?? `run ${last.id.slice(0, 8)}`} · ${last.status.replace(/_/g, " ")} ${exactTime(last.ended_at)}`);
+    state.replaceChildren("Idle. Nothing is running. Last completed: ", h("span", { class: `badge ${l.kind === "LIVE" ? "tone-amber" : "tone-cyan"}` }, l.text), " ", runName(last), ` · ${last.status.replace(/_/g, " ")} ${exactTime(last.ended_at)}`);
     if (shownId !== last.id) { try { await loadRun(last.id); } catch (e) { holder.replaceChildren(h("p", { class: "muted" }, `No data: the run record could not be loaded (${describeError(e).title}).`)); } }
   };
   const loop = () => {
