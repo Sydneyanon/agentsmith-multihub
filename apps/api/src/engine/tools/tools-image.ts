@@ -24,7 +24,8 @@ export type ToolsLock = { schema: string; build_tools: { uv: string }; artifacts
 /** One verified tool, as recorded in every tool output (provenance). */
 export type ToolManifestEntry = { name: string; version: string; sha256: string; kind: "file" | "tree"; checksum_source: string };
 export type VerifiedTools = { ok: true; root: string; lockSha256: string; slitherBin: string; forgeBin: string; solc: Map<string, string>; manifest: ToolManifestEntry[];
-  /** the verified forge-std src directory (stage 4), when the lock has one */ forgeStdSrc?: string };
+  /** the verified forge-std src directory (stage 4), when the lock has one */ forgeStdSrc?: string;
+  /** the verified invariant fuzzers (FUZZ-TOOLS, tools.lock.fuzz.json), when the lock has them */ fuzzers?: { medusa?: string; echidna?: string } };
 export type ToolsUnverified = { ok: false; reason: string };
 
 const sha = (b: Buffer | string) => createHash("sha256").update(b).digest("hex");
@@ -58,7 +59,7 @@ export function verifyToolsImage(root: string, lockPath = TOOLS_LOCK_PATH): Veri
     const m = JSON.parse(readFileSync(join(root, "manifest.json"), "utf8")) as { lock_sha256?: string };
     if (m.lock_sha256 !== lockSha) return { ok: false, reason: `the image was built from another lock (${String(m.lock_sha256).slice(0, 12)}…), not ${lockSha.slice(0, 12)}…` };
   } catch { return { ok: false, reason: "the image has no readable manifest.json" }; }
-  const manifest: ToolManifestEntry[] = []; const solc = new Map<string, string>(); let forgeBin = ""; let forgeStd: string | null = null;
+  const manifest: ToolManifestEntry[] = []; const solc = new Map<string, string>(); let forgeBin = ""; let forgeStd: string | null = null; const fuzzers: { medusa?: string; echidna?: string } = {};
   for (const a of lock.artifacts) {
     const p = join(root, a.install.to);
     if (a.install.tree_sha256 !== undefined) {
@@ -72,7 +73,7 @@ export function verifyToolsImage(root: string, lockPath = TOOLS_LOCK_PATH): Veri
     if (!existsSync(p)) return { ok: false, reason: `${a.name} ${a.version} is not installed` };
     const d = fileSha256(p); if (d !== a.install.sha256) return { ok: false, reason: `checksum mismatch: ${a.name} ${a.version} is ${d.slice(0, 12)}…, the lock says ${String(a.install.sha256).slice(0, 12)}…` };
     manifest.push({ name: a.name, version: a.version, sha256: d, kind: "file", checksum_source: a.checksum_source.split(":")[0]! });
-    if (a.name === "solc") solc.set(a.version, p); else if (a.name === "forge") forgeBin = p;
+    if (a.name === "solc") solc.set(a.version, p); else if (a.name === "forge") forgeBin = p; else if (a.name === "medusa" || a.name === "echidna") fuzzers[a.name] = p;
   }
   const py = lock.python_packages; const venv = join(root, py.install.to);
   if (!py.install.tree_sha256) return { ok: false, reason: "the lock records no tree digest for the Slither virtualenv" };
@@ -81,7 +82,7 @@ export function verifyToolsImage(root: string, lockPath = TOOLS_LOCK_PATH): Veri
   const slitherVersion = /==([0-9.]+)$/.exec(py.root)?.[1] ?? "unknown";
   manifest.push({ name: "slither", version: slitherVersion, sha256: vd, kind: "tree", checksum_source: "published (PyPI sha256, --require-hashes)" });
   if (!forgeBin) return { ok: false, reason: "the lock names no forge" };
-  return { ok: true, root, lockSha256: lockSha, slitherBin: join(venv, "bin", "slither"), forgeBin, solc, manifest, ...(forgeStd ? { forgeStdSrc: forgeStd } : {}) };
+  return { ok: true, root, lockSha256: lockSha, slitherBin: join(venv, "bin", "slither"), forgeBin, solc, manifest, ...(forgeStd ? { forgeStdSrc: forgeStd } : {}), ...(Object.keys(fuzzers).length ? { fuzzers } : {}) };
 }
 
 /** The verified tools of AGENTSMITH_TOOLS_ROOT, or why there are none. Verified on every call (a few seconds of hashing). */
