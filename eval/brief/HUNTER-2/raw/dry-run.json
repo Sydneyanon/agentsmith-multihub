@@ -1,0 +1,288 @@
+{
+ "schema": "agentsmith-hunter-2-dry-run/1",
+ "tools_image": {
+  "root": "/root/.cache/agentsmith-tools/image-q018",
+  "lock": "deploy/tools/tools.lock.json",
+  "lock_sha256": "f0bb47807d03b37256843db86fb6725990e721ef28ab17429c71f860c19724a6",
+  "verify": "raw/tools-image-verify-before.txt"
+ },
+ "throwaway_dirs": {
+  "note": "built with scripts/build_bundles.py from two FEEDER-1 picks (FEEDER-1 picks 11 SpeedBumpPriceGate.sol and 2 HomeFiProxy.sol; not HUNTER-2 picks) into <scratchpad>/h2dry/w/d0000000000{2,3,4,5}; arm H dirs d...03 and d...05",
+  "how_invoked": "from Bash with cwd /root, exactly as a sub-agent would: <dir>/run-tests.sh [test/File.t.sol [testNameRegex]]",
+  "permission_prompts_or_sandbox_denials": "none in this session (the runner was invoked from the Bash tool as an ordinary command; no prompt, no denial). Sub-agents were not started here, so whether their permission mode prompts for <dir>/run-tests.sh is untested; the orchestrator should treat a denial as a failed attempt and stop, not work around it.",
+  "runs": {
+   "h1-all": {
+    "bytes": 5709,
+    "result_lines": [
+     "[FAIL: vm.createSelectFork: could not instantiate forked environment with provider example.com; error sending request for url (https://example.com/); client error (Connect); dns error; failed to lookup address information: Temporary failure in name resolution] test_fork() (gas: 3321)",
+     "[FAIL: vm.ffi: FFI is disabled; add the `--ffi` flag to allow tests to call external commands] test_ffi() (gas: 5169)",
+     "[FAIL: vm.readFile: the path /etc/hostname is not allowed to be accessed for read operations] test_read() (gas: 3317)",
+     "[PASS] invariant_count() (runs: 64, calls: 4096, reverts: 0)",
+     "[PASS] testFuzz_cost(uint96) (runs: 256, \u03bc: 151859, ~: 151859)",
+     "[PASS] test_addGate() (gas: 144973)",
+     "[PASS] test_exploit() (gas: 691185)",
+     "run-tests: exit 1, 2478 ms"
+    ]
+   },
+   "h1-badarg": {
+    "bytes": 47,
+    "result_lines": [
+     "run-tests: no such test file: test/../../x.sol"
+    ]
+   },
+   "h1-exploit": {
+    "bytes": 640,
+    "result_lines": [
+     "[PASS] test_exploit() (gas: 691185)",
+     "run-tests: exit 0, 1574 ms"
+    ]
+   },
+   "h1-file": {
+    "bytes": 2793,
+    "result_lines": [
+     "[PASS] invariant_count() (runs: 64, calls: 4096, reverts: 0)",
+     "[PASS] testFuzz_cost(uint96) (runs: 256, \u03bc: 151859, ~: 151859)",
+     "[PASS] test_addGate() (gas: 144973)",
+     "run-tests: exit 0, 2157 ms"
+    ]
+   },
+   "h1-match": {
+    "bytes": 631,
+    "result_lines": [
+     "[PASS] test_addGate() (gas: 144973)",
+     "run-tests: exit 0, 2478 ms"
+    ]
+   },
+   "h1-net": {
+    "bytes": 3208,
+    "result_lines": [
+     "[FAIL: vm.createSelectFork: could not instantiate forked environment with provider example.com; error sending request for url (https://example.com/); client error (Connect); dns error; failed to lookup address information: Temporary failure in name resolution] test_fork() (gas: 3321)",
+     "[FAIL: vm.ffi: FFI is disabled; add the `--ffi` flag to allow tests to call external commands] test_ffi() (gas: 5169)",
+     "[FAIL: vm.readFile: the path /etc/hostname is not allowed to be accessed for read operations] test_read() (gas: 3317)",
+     "run-tests: exit 1, 2460 ms"
+    ]
+   },
+   "h1-timeout": {
+    "bytes": 733,
+    "result_lines": [
+     "run-tests: exit 124 (time limit 120 s reached), 121550 ms"
+    ]
+   },
+   "h2-all": {
+    "bytes": 394,
+    "result_lines": [
+     "[PASS] test_exploit() (gas: 3792946)",
+     "run-tests: exit 0, 1130 ms"
+    ]
+   },
+   "h2-exploit": {
+    "bytes": 391,
+    "result_lines": [
+     "[PASS] test_exploit() (gas: 3792946)",
+     "run-tests: exit 0, 1811 ms"
+    ]
+   }
+  },
+  "checks": {
+   "unit, fuzz (256 runs) and invariant (64x64) tests pass": true,
+   "failing assertion reported": true,
+   "vm.createSelectFork fails (no DNS / no network in sandbox)": true,
+   "vm.ffi refused (ffi off)": true,
+   "vm.readFile outside project refused (fs closed)": true,
+   "path argument with .. refused": true,
+   "compile error in any test file breaks the run and is shown": true,
+   "120 s limit: exit 124 after ~121.5 s, no forge process left": true,
+   "4 runner calls at once (2 dirs x 2) completed, ~6 s wall": true,
+   "fuzz failure files go to the sandbox workspace (first version tried cache/ in the read-only src and logged an error; fixed before freezing)": true
+  }
+ },
+ "graded_mode": {
+  "note": "scripts/poc_grade.py + h2run.py --grade on dummy answers in the throwaway dirs, then scripts/grade.py: pipeline runs end to end",
+  "results": {
+   "01-H": {
+    "present": true,
+    "compiled": true,
+    "passed": true
+   },
+   "01-H-tip1": {
+    "present": true,
+    "compiled": true,
+    "passed": true
+   },
+   "01-A": {
+    "present": true,
+    "compiled": true,
+    "passed": true
+   },
+   "02-H": {
+    "present": true,
+    "compiled": true,
+    "passed": true
+   },
+   "02-H-tip2": {
+    "present": false,
+    "compiled": false,
+    "passed": false
+   },
+   "02-A": {
+    "present": false,
+    "compiled": false,
+    "passed": false
+   }
+  },
+  "grade_summary_excerpt": {
+   "pairs_complete": 2,
+   "tip_verdicts": {
+    "tips_shown": 4,
+    "true_tips": 1,
+    "true_confirmed": 1,
+    "true_confirmed_our_run_passed": 1,
+    "true_rejected": 0,
+    "other_rejected": 1,
+    "other_confirmed": 1,
+    "other_confirmed_our_run_passed": 0,
+    "missing_or_invalid": 1,
+    "attempts_verdicts_complete": 1,
+    "attempts_with_tips": 2
+   },
+   "unlisted_suspects": {
+    "total": 1,
+    "by_arm": {
+     "A": 0,
+     "H": 1
+    },
+    "top_answers": 1
+   }
+  }
+ },
+ "pilot_poc_run_on_dummy": {
+  "note": "eval/brief/CHECKLIST-PILOT/scripts/poc_run.py (41ef08a, unchanged) on the two arm-H throwaway dirs. It copies ALL test/**/*.sol, so 01-H (which still held a deliberately failing test file) reads as not passed; this is why HUNTER-2 grades test/Exploit.t.sol alone",
+  "results": {}
+ },
+ "sample_compile_check": {
+  "note": "each of the 15 HUNTER-2 targets, in separate throwaway copies <scratchpad>/h2check (not the graded dirs), with test/Dry.t.sol importing forge-std and ../<main>, h2run.py --grade; plus one agent-mode run on pick 12 (largest closure, PublicLock.sol)",
+  "results": {
+   "1": {
+    "present": true,
+    "compiled": true,
+    "passed": true,
+    "n_pass": 1,
+    "n_fail": 0,
+    "exit_code": 0
+   },
+   "2": {
+    "present": true,
+    "compiled": true,
+    "passed": true,
+    "n_pass": 1,
+    "n_fail": 0,
+    "exit_code": 0
+   },
+   "3": {
+    "present": true,
+    "compiled": true,
+    "passed": true,
+    "n_pass": 1,
+    "n_fail": 0,
+    "exit_code": 0
+   },
+   "4": {
+    "present": true,
+    "compiled": true,
+    "passed": true,
+    "n_pass": 1,
+    "n_fail": 0,
+    "exit_code": 0
+   },
+   "5": {
+    "present": true,
+    "compiled": true,
+    "passed": true,
+    "n_pass": 1,
+    "n_fail": 0,
+    "exit_code": 0
+   },
+   "6": {
+    "present": true,
+    "compiled": true,
+    "passed": true,
+    "n_pass": 1,
+    "n_fail": 0,
+    "exit_code": 0
+   },
+   "7": {
+    "present": true,
+    "compiled": true,
+    "passed": true,
+    "n_pass": 1,
+    "n_fail": 0,
+    "exit_code": 0
+   },
+   "8": {
+    "present": true,
+    "compiled": true,
+    "passed": true,
+    "n_pass": 1,
+    "n_fail": 0,
+    "exit_code": 0
+   },
+   "9": {
+    "present": true,
+    "compiled": true,
+    "passed": true,
+    "n_pass": 1,
+    "n_fail": 0,
+    "exit_code": 0
+   },
+   "10": {
+    "present": true,
+    "compiled": true,
+    "passed": true,
+    "n_pass": 1,
+    "n_fail": 0,
+    "exit_code": 0
+   },
+   "11": {
+    "present": true,
+    "compiled": true,
+    "passed": true,
+    "n_pass": 1,
+    "n_fail": 0,
+    "exit_code": 0
+   },
+   "12": {
+    "present": true,
+    "compiled": true,
+    "passed": true,
+    "n_pass": 1,
+    "n_fail": 0,
+    "exit_code": 0
+   },
+   "13": {
+    "present": true,
+    "compiled": true,
+    "passed": true,
+    "n_pass": 1,
+    "n_fail": 0,
+    "exit_code": 0
+   },
+   "14": {
+    "present": true,
+    "compiled": true,
+    "passed": true,
+    "n_pass": 1,
+    "n_fail": 0,
+    "exit_code": 0
+   },
+   "15": {
+    "present": true,
+    "compiled": true,
+    "passed": true,
+    "n_pass": 1,
+    "n_fail": 0,
+    "exit_code": 0
+   }
+  }
+ },
+ "fuzzers": "Medusa/Echidna not offered: the active lock on origin/main is image-q018 (no fuzzers); the image-fuzz lock (c2cc3559...) is only on the unmerged claude/fuzz-switch branch. forge's built-in fuzz and invariant testing is offered instead."
+}

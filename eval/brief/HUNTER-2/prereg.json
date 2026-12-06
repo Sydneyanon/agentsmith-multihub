@@ -1,0 +1,247 @@
+{
+ "schema": "agentsmith-hunter-2-prereg/1",
+ "experiment": "HUNTER-2",
+ "written": "2026-12-06",
+ "branch": "claude/hunter-2",
+ "base": "origin/main ede7c25",
+ "seed": 20261208,
+ "n_picks": 15,
+ "picks_with_tips": 9,
+ "arms": {
+  "A": "FEEDER-1 arm A unchanged: no tips, may not run anything",
+  "H": "may run its own Foundry tests via run-tests.sh (h2run.py); up to 3 ranked engine tips with a mandatory verdict on each"
+ },
+ "primary": "top-answer location match (FEEDER-1 rule), paired exact two-sided McNemar over complete pairs; PASS iff p < 0.05 and c (H only) > b (A only)",
+ "stop_rule": "4.0M sub-agent tokens total; a pair starts only if used + in-flight estimate + this pair's estimate <= 4.0M (estimate: mean of completed pairs, 300k before any); complete pairs only; expected ~12 pairs (11-15)",
+ "concurrency": 4,
+ "subagent": "fresh general-purpose sub-agent per attempt, model opus, CHECKLIST-PILOT dispatch template",
+ "tools_image": {
+  "root": "/root/.cache/agentsmith-tools/image-q018",
+  "lock_path": "deploy/tools/tools.lock.json",
+  "lock_sha256": "f0bb47807d03b37256843db86fb6725990e721ef28ab17429c71f860c19724a6"
+ },
+ "runner_bin": {
+  "path": "<scratchpad>/h2/bin/h2run.py",
+  "sha256": "af891b377ae88066e2c5f5e9852f4799cd4ac5cf1a58851666ca6f57da9d017a"
+ },
+ "inputs_at_commit": {
+  "commit": "41ef08a95bda47b0fc7404f832631d6bfeacd6bd",
+  "files": {
+   "eval/brief/DEV-LIB/manifest.json": "27fd4b9963d60211f43a3a7e7ff88ed4281460bd602053741e7896c26e52d7a6",
+   "eval/brief/PHASE-B/universe.json": "58f867b9d66e0f1e4fe9a6ef34c9a3eeac9f07c02ac759fd40f87121bbb67ec2",
+   "eval/brief/PHASE-B/raw/engines-raw.json": "011bc23c46e511fb4a5d3a2af9474c6e43a78de57851297fbabc817135ad8a69",
+   "eval/brief/CHECKLIST-PILOT/sample.json": "de8346f6c700adaabcfe50c23b1c977d73b16f966768238cdfb490de88b73d9f",
+   "eval/brief/CHECKLIST-PILOT/classmap.json": "1c884f51cc5e673bb9a61f71b39f060af29f076149ce992bda6dbda797aa66d5",
+   "eval/brief/CHECKLIST-PILOT/prompts/dispatch-template.txt": "748dd5fc5601b1672370c1c9d8a28b59afebf9e0e10e418be291c5b0a79ca2fc",
+   "eval/brief/CHECKLIST-PILOT/scripts/poc_run.py": "efd46b6b42afd34a75ea5c323a6cd7989e25650138e6bad6632bf489f17c2767",
+   "eval/brief/FEEDER-1/sample.json": "0a29e93ce3bbf9f7391887dfe1a92ab542443a6f68bf3cf23aff023f1e14918c",
+   "eval/brief/FEEDER-1/prompts/task-template.md": "fae37ec1668ebf10ac212f2d3b1a5c8cd1e93b0e67bfff83989674330ec3e8ea",
+   "eval/brief/FEEDER-1/scripts/sample.py": "ad7c8bc636fca2f1622c62a410912f8f77ad3a8e8a350cb2e11682a60052f673",
+   "eval/brief/FEEDER-1/scripts/hints.py": "3c49abacdcea45ace5fb626e68f547512204f1717c25ee0d69e9d406cce33dad",
+   "eval/brief/FEEDER-1/scripts/build_bundles.py": "473bb96dfec035f123eb48f1386d6d659fa80997c84a772244f3f0f41d4dbe50",
+   "eval/brief/FEEDER-1/scripts/grade.py": "5aa5f70c0ef48d5ceb4d38da05038eac20ddd8ab926405500ba987722ff002e0"
+  },
+  "closure_lists": {
+   "2021-10-mochi_8458209a52_projects_mochi-core_contracts_emission_VestedRewardPool.sol": "20cc88eb3f8eb88e823b73c844e5e96b0e7aaa65f0ae2f15d80daf2b06a7f0e8",
+   "2021-10-mochi_8458209a52_projects_mochi-library_contracts_BeaconProxyDeployer.sol": "dae452699bd5f4a089a805fb5734dd98e0cb591e2c0edbcd84da104a0193fe46",
+   "2021-11-unlock_ec41eada1d_smart-contracts_contracts_PublicLock.sol": "6f61493059b2c2fdbc768864ba8b44224d5f426bc2222d0ae7c3b33e4b4107dc",
+   "2021-11-unlock_ec41eada1d_smart-contracts_contracts_mixins_MixinRefunds.sol": "9c8cc6db95455a111112aa5ace506b4c6ddb366cb2e09f1b88b8f3792a2befd7",
+   "2022-02-concur_72b5216bfe_contracts_ConcurRewardPool.sol": "67ec02ef9ce3a1e19f68d4d399bcbd81f4d146b2d03cae0d9a1a15f4b29df447",
+   "2022-02-foundation_4d8c8931ba_contracts_libraries_LockedBalance.sol": "42bcef24dab6664b1eecf7258181b9fb6a9c15bf8284f6fbf29d02ea5d074f87",
+   "2022-02-foundation_4d8c8931ba_contracts_mixins_NFTMarketFees.sol": "34131b3b78f889e0b58f297644c55cc07422e40a1fb0cdc83c5348a6f1c2bf21",
+   "2022-05-factorydao_db415804c0_contracts_MerkleIdentity.sol": "612024517adba91f44454721f32884862e8dbd1d5fce63dd13231846024640cf",
+   "2022-05-factorydao_db415804c0_contracts_MerkleLib.sol": "9a88b4d32eeac1c647458f6102dde6c29c8aeec3efa1dd0384e87289ad4fd43d",
+   "2022-05-factorydao_db415804c0_contracts_MerkleResistor.sol": "e03bacba5c2f769b6982db97ab6d93924f143753e525cca3f422cf980dcd0bee",
+   "2022-05-vetoken_2d7cd1f678_contracts_ExtraRewardStashV2.sol": "27de4455708b7c38be7a472116b29308a641a92b9c226256254ec1d39b817033",
+   "2022-05-vetoken_2d7cd1f678_contracts_VE3DLocker.sol": "0c1fb2c76c01f134d1183bf6d23fc794e187bad3aa9822af92757a3bfada0ed7",
+   "2022-05-vetoken_2d7cd1f678_contracts_VoterProxy.sol": "ea73f317040ffecc79df52703f5630a886b7e5a84890f9a01c0cc75821686ae2",
+   "2022-10-nftport_648154262b_evm-minting-master_contracts_lib_GranularRoles.sol": "28862dd0f0b83233d8399e1e56d641000b5f268e700208c3d10aea2b26d0563f",
+   "2022-10-nftport_648154262b_evm-minting-master_contracts_templates_ERC1155NFTProduct.sol": "6e235478f6e4288c7ad6d5f95bc77ddf806cbb246f979c401929f029982f2340"
+  }
+ },
+ "frozen_files": {
+  "attempts.json": "4a3e8012f474b6e2ebd7576c8441ac914fd22b48e17204cd96d3d93f87c86365",
+  "classmap.json": "1c884f51cc5e673bb9a61f71b39f060af29f076149ce992bda6dbda797aa66d5",
+  "hints.json": "a27505fff512c6d582d1d385fbb93f1201d340c0c07a77f7fdb1ed7877041a13",
+  "prereg.md": "c08bfd3a8e8510aed1734b2f6093140bfb8bb8678e2f9c18e85901692b580cfd",
+  "prompts/dispatch-template.txt": "748dd5fc5601b1672370c1c9d8a28b59afebf9e0e10e418be291c5b0a79ca2fc",
+  "prompts/task-template-A.md": "fae37ec1668ebf10ac212f2d3b1a5c8cd1e93b0e67bfff83989674330ec3e8ea",
+  "prompts/task-template-H.md": "064beb1ab1a62065522a81c0519d77fbd47f4cc8e5c1bc10e14ca5784e39b3f2",
+  "raw/dry-run.json": "d5c54438040e6e253cf6fb5807e28b0d53149abe99b314550f405a4a9b15e6fc",
+  "raw/tools-image-verify-before.txt": "ee152339965e1a5498bda404569a5c9446110079f3d6e15eb4a234c391396c79",
+  "sample.json": "51d589627ac99fcb469f07828924b036e32df9198840ac4f84d1928c6c17528d",
+  "scripts/build_bundles.py": "b04f331d63e793f8261f9e759c85c7b19800bdebe2a4bf32636c216f8e0a52f2",
+  "scripts/grade.py": "7e92146bf31fd431fbc2d6efe591dc268858701d39bcc8751de06267de395e39",
+  "scripts/h2run.py": "af891b377ae88066e2c5f5e9852f4799cd4ac5cf1a58851666ca6f57da9d017a",
+  "scripts/hints.py": "658acdf85ea18dc3c80d3ed74971f24dec92b0ebcd95e746415d7eb6f8987c34",
+  "scripts/poc_grade.py": "de355dcd65f091bb35150251449ee55adbf283e90666851ef6fcb75a21ff98a1",
+  "scripts/sample.py": "55e51a976b8e73c5951f33d0175b9cd5081ff3a56db1c453bd892e1c01932b4c"
+ },
+ "attempts_sha256": {
+  "01-A": {
+   "task": "b4d901ee32c3ee4c75476b8b2a4e14ddeb8c37a097a1bc759ae156213601ee2c",
+   "dispatch": "eadbf77545a2f5e46ae2458a63f16008023cd98a94997d68432306bbea8e5950",
+   "runner_config": "97f2fcd40af7ac8a8ec4c79fb05af5aea532956dbdfc95cc2905e6c026584074"
+  },
+  "01-H": {
+   "task": "8fb07665dc6d0242648550d7208b0254249b3bbe7063661c88f5a5eef28cd304",
+   "dispatch": "37df87e4ac620a9d01afc6ba7add98ce52d92f5e0613b591a2fa44bc51760521",
+   "runner_config": "9ada26f8d51aca3fb6bfbebfa975d6a84fe21c99b8949f77ed202045ef341fcd",
+   "run_tests_sh": "eae3b68f8523742794e7d6c23ddf8f027ff4814294515ba1e2c3f563cf90635d"
+  },
+  "02-H": {
+   "task": "912cdd0172c1183747a595a2b88810ddd6d5e30695365c13e3467f58649ea8e2",
+   "dispatch": "87588b3031cb4b03825bf32591e6b84faeb184b1c4e15270a684de9c08086b7c",
+   "runner_config": "de34900c0e85c23f5f2c33e0658c895393f2a1a347473af5627994848535780e",
+   "run_tests_sh": "9d0b8c58b3583f853536b62a442bdf46ca1de0d8fc2a880c7c0e7562884304de"
+  },
+  "02-A": {
+   "task": "4b3877d91e5c47779f33b95e1e044a4385140c876d5e43d91811b935b4c9d2f2",
+   "dispatch": "ae22498b2c6046de72f8c117d74d717459d973ebbe5a1a689f74dcf93614df82",
+   "runner_config": "54ca2dedc7a58290f2c8e4970123438a4d16fdde10d8fa3ff8c9637babf6a71e"
+  },
+  "03-A": {
+   "task": "7ad8e286f182ea351ea9c04333e377a527306f0962413869dc8a9b4adcf74630",
+   "dispatch": "31d405ea8f263f8ba74f256fb71070a8a710d430438e45bfd8db4afa4c5f260e",
+   "runner_config": "81e4aaa9adf35c71de15dfac8a7c63045a93f7fba999d9644cb0e08a20134907"
+  },
+  "03-H": {
+   "task": "ee8adf47735d436621fb4240c03af4911fb5531e7da4bd3baa82ace745e03602",
+   "dispatch": "a2766ab729242a746233990dae2869dfefb1563dadbf707a810dca6bc17a9af6",
+   "runner_config": "9a87f5fb251fc66d221ef41d20f15fdf246f33570a2e1a20d7ffb52bac192079",
+   "run_tests_sh": "afff8dfb2ad962d2b27534d7c919c1b791f3a0298af8ada0329a3786ea5d847d"
+  },
+  "04-H": {
+   "task": "e5e61df94d7d244aa2db745d1e0b466b90dcdd50ead85074602fb7e9f0024bb0",
+   "dispatch": "03facfdaa2e20dd8018063636c9c1c6563c139c3a0c34cd822093a7a0480d2c5",
+   "runner_config": "1a0e01092a42a4d3d5d77533090a42f9f88d90b9b05b4446d2fbba3f6aeae5e3",
+   "run_tests_sh": "99f731a79235e5ab0bb14c7b9a2eecdb8ec18a44af413ec8019e49c571c44beb"
+  },
+  "04-A": {
+   "task": "abbaa493ef4e2ec90ee5598901a18fb4d763cb844e3a8269fa8407fd8790d02b",
+   "dispatch": "220dfb96b2383332aea05466b489c3532968ed0c250223409dd529d919e1300d",
+   "runner_config": "d851f1f1bbb4947097af4c89bb8f4f059c157176d4c95049f3d0dab4cda6050f"
+  },
+  "05-A": {
+   "task": "12786d94759221c2011170af7dde92a4504abd1ce22e56053915457be74e29ab",
+   "dispatch": "2a4cfd658b366716115af3bb5abb2c8e09d1e30f2377ded63375445a839264fe",
+   "runner_config": "13d92384f4e1283cd10d55aff75d527079a757fae1ba98fe944b71a24c9a7e4e"
+  },
+  "05-H": {
+   "task": "40bf4bdb9d1b875f5b8ab57da2553ce7096233208e21980c7785dc368752fb23",
+   "dispatch": "2722f7d9f27ac23e107a1c36fd6656f340046851dcc621aa2bbc3ed81646a6a0",
+   "runner_config": "7c32aee94fe21bdd7deeedcdda987212cd8dae454556cda4249e1de12a00dc81",
+   "run_tests_sh": "ede222c7ab325ba34ec58d0a3d798756f961803e5c1c587b81c1d1c48df74d14"
+  },
+  "06-H": {
+   "task": "74b4813d3dd7ba0793a441e05f4e815601c46dd111727135338584676f72094a",
+   "dispatch": "8545e4037133443b231c107e5aabc8adcc7b4379c204c2ef564aed7bc3935f88",
+   "runner_config": "2f5fbafc228e705169fad7c22bd0f9eb3f917d39301a89abf4bf4354df20e42e",
+   "run_tests_sh": "c21432585f88c9a270d9c4aa13df93871ac486d36c3028550f97f11c798f23f1"
+  },
+  "06-A": {
+   "task": "72a90194f2f5458933f37e2c92ac10457b56a4e73be89faa56f602baa9a0db93",
+   "dispatch": "32a301524ffcbb45c7a04cb8cacb8a86f54c2ae217965ebeefa90d2f870440ff",
+   "runner_config": "fb73be961f8b726f6b3726f69743853da3f44b9791ef2f9a3bc36c01cae50d5b"
+  },
+  "07-A": {
+   "task": "66e1c3d79ab707bba46fcedbf4c7a62070e73bb3610cae624538fc4bc79fbb12",
+   "dispatch": "a28cf7aa7b11ab2c86e9005a8bc464daf8f283addd2750d93dd6378a74efd4f1",
+   "runner_config": "b017ebd64006f88c16f15efc668636244716303e27447c52bd41c7e33e969f02"
+  },
+  "07-H": {
+   "task": "ab15dcea30035ccd5524afd71c44e77ba25aa2c592565cefde48620b1761a641",
+   "dispatch": "c83f7035192ff6c9b71756fcb074f2748e725d5d41604f2c430cd94713629a51",
+   "runner_config": "5afe448a1b0fdff7c5a009c22b5ab4bb333c394fd70f1dca96c0da45217bc00f",
+   "run_tests_sh": "c97857e5f022eeff445b1092142ebe3b72da3279448ae5b59a860e7ec7cba231"
+  },
+  "08-H": {
+   "task": "f2c88b3bab329ab597ec13a91f9946ae4b1a6d9558b9d835a9aff7c22aa70998",
+   "dispatch": "b65e656668b9e96db6cd88b6574244d887273d99ebe8c907945a37f8c45cdc3e",
+   "runner_config": "616bcfed9160f3143ae5bc8cbcb1135c3e71a4eb239a6c0940cac75eb0ecd85d",
+   "run_tests_sh": "c31c9f0a4cd1d246d2203ac67f1c99ee75275a313aa006148f909d8b0d0d8239"
+  },
+  "08-A": {
+   "task": "5b8a7c107f09845aa372944bf5eef54900d28023346af582b9571b031ec4d9f2",
+   "dispatch": "9eef29f890acd98c02da362ef00b9a03ef299de0ebcfb9a172f38f24b65ad3f4",
+   "runner_config": "812b0995c3659bbc9018ae916c3be84aef21543203c435859905ab99c5a0693b"
+  },
+  "09-A": {
+   "task": "b90bfcb069c8ad15159c0d661b9749a7666af15cd36a98604eeeda57d130a2c8",
+   "dispatch": "3c8390798488751a5126feac16487964b1ee114bf0613e91554f7455034956cb",
+   "runner_config": "24baca35548106b6a5b988d03c050377e69e6dd142bac26c4941fa608ffeddda"
+  },
+  "09-H": {
+   "task": "2107ac9109c356df374847104bbdeffdf1149a11f617c462156d14a1a81e8031",
+   "dispatch": "6553f730057535ae7b8d6694470f663a9e65f427ef864b12a98835bfc0401f02",
+   "runner_config": "4d1220626f4f47ee2ef6fac7b0ec5aefcb1ed58022326d5124c47c982cfe4b9a",
+   "run_tests_sh": "04d43951d7f11c43b92d26f6cd39ea979ba76434b525761d8d258fb22e838ce4"
+  },
+  "10-H": {
+   "task": "bd1339718fc08297f661a5bf8db1fe447ad4abdea190a3f624f291fb463b82ea",
+   "dispatch": "1f217ac4354dee9dd73f7705fafb7c66a1eda74f7300b12b26f7e9574547bcfe",
+   "runner_config": "988ec64af4ec8b520c22875ce555080ac1d36b5c86d44c6dc0dbc01446d188ee",
+   "run_tests_sh": "23609b8b3fd8460cf80499348341dcad01754e8639d5ea4e6b4cc7832e5597eb"
+  },
+  "10-A": {
+   "task": "3137eb4e173a7214881a0a380875ea7fde21a5b5cae62e3c091c3633ecbb853c",
+   "dispatch": "69be59ae6958fc7a5f127deb437404234d82233ea37c3faeaffce9e9d0b3314c",
+   "runner_config": "23f881e79368f4bda5d93a5fff6af623656c604b329d8b2450a3f23bfaf189e7"
+  },
+  "11-A": {
+   "task": "476a37043d50f8e7c86e2f8f4001276b787d18801391757338dc6d1a76903e0f",
+   "dispatch": "d93eaa23b63e4c945cc32b74655f6f23fb43b72799ed1db4f606ef61a88989f8",
+   "runner_config": "de5aed72dacdc8ffc118f2d1a7140b356249bbcb6a528a0df69ebe8363a8430c"
+  },
+  "11-H": {
+   "task": "24dd033223aa4b8c4cb87e8a59d7b3b133994eca47c67c95f9103bae7c31a2d1",
+   "dispatch": "3afc1e073e0b3cccb1bcc2b210b1a8e036e5a8a290070d86ed0150dbd41b4a6b",
+   "runner_config": "d8b571f3dd1cc24f446de563aa2a11d5dba745dc8dfd3b585bf912dc36817faa",
+   "run_tests_sh": "3a86de1e89ce384bb75e85342c3dad12ee5e81cdb41804df3811be2ac3334736"
+  },
+  "12-H": {
+   "task": "1aa1120466a8a1146674b411f991ffdc40416409679a8f2299090835d397641c",
+   "dispatch": "5398958b0f32cb21ce05c49dd827df5e020b68f7f9d6e7a4e8b01b0af5c9ea46",
+   "runner_config": "8d6023f74f12a8dba6496d60ce202dcb9806fc7bc98b24ccf5409a59bfbae6bb",
+   "run_tests_sh": "babf2d0b5832559775c3d9637163487d16cf6afb9520ce3979eea1f12fc049b6"
+  },
+  "12-A": {
+   "task": "e8a0772a37b14d988e65e8393aef72e0ba3e0ddbcb123d9f2d054a973bbf9997",
+   "dispatch": "731ef2ab23f607a1c1432a82a9b86a237da15581bf942f364c377d4ac93fa3be",
+   "runner_config": "06dab8d7e035db186ef1e49503202229bbdbff9200bb99e3680356a80de3eda8"
+  },
+  "13-A": {
+   "task": "f98d9c9872f83655cf94669068db0910d9024718859ad7ab28c2f571c0f4bf2a",
+   "dispatch": "57c63ba701ca4f4737bab84ba6c5bbccc75aa72623d848494a6bc73630e1d2cf",
+   "runner_config": "730d7fd4adc29f5e07b261e6949ba8ff388f3921aa607ea2918d8a38e9b49797"
+  },
+  "13-H": {
+   "task": "c5b60e234c29710271dc25fa48910c876369c5586c7fc42ddf39aec21a0a4f60",
+   "dispatch": "5d68b984b73f99fe2f73489171584cf7c9e0fc90524c8e6fab033d3c5ebde2ab",
+   "runner_config": "8480e318d64b5c53452b0828c118bf58d56c58558605452f637f081d9d5d7305",
+   "run_tests_sh": "2e925a11a95c262dcdfa1ce31da3a0dc3c4c0bc73d8483eb855ad302436a1832"
+  },
+  "14-H": {
+   "task": "d2fc9014a543432b5e99830a34c8f90218bcc88f3dd6433c235078491c4cc357",
+   "dispatch": "2de501d256bbe402e970cdf2011c0e42e5fadb16dc11ca2d97feaad6a344018f",
+   "runner_config": "d14a3f3d43c950ff854c0f8e36567fad7e2d89881635b723ef9eae36cb3fffab",
+   "run_tests_sh": "ef6c5c88b057432e7bd822d8ab2dc85ffc4ca303a68f0a67c52696483bc42dca"
+  },
+  "14-A": {
+   "task": "7ab92641cff606e34837a8bc6ae24c2664d6f7e56e4c56feec6c5811269ad52a",
+   "dispatch": "44e25c05bad0e2c10cf0c6f3a0c5ee30afe5990caa1dfd805e7a57ba9133a0b5",
+   "runner_config": "602060c4b4c708fef4b9d4aef74d80bf45f8aab18ebe23f61478b3b1c0e190e6"
+  },
+  "15-A": {
+   "task": "c37b9ade7ed46249a55300bd30551a20c12ea10f405d0b15244b26ec24438ca8",
+   "dispatch": "95f58127768021686ebbbfbbe475bdc15f0023e82791185d848d0af07e62ea72",
+   "runner_config": "3a1c212888f7b3509653f89ddc3a2f47937135c19e8836d8630e337cfc7ed55a"
+  },
+  "15-H": {
+   "task": "c1d55f1337fa54269a535feabec3d91b5068fdbac36c36e1338715a9ce65e59d",
+   "dispatch": "dbf4293cb9de3a3d63d8fbe00bbf3656e4fb19df7d4a8407f8d1681ec743aeba",
+   "runner_config": "16e1c074504bd9543a88aba1d83293d8e99da61265f0b045ffe710bd94396368",
+   "run_tests_sh": "12c85c93748c649ddb1aba59e911899f494d496b57ef41a91c0b1c1e1c98035b"
+  }
+ }
+}
