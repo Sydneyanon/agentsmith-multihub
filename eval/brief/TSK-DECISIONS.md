@@ -129,3 +129,9 @@ TSK, asked who reviews while Grok is out of usage, chose "Fresh Claude reviewer 
 - 1: Foundry constructor-argument support for the reentrancy template. Registry 3 / T-RE-CALLBACK@2 has a types-only argument policy and is DRAFT, dev only (claude/b10-registry2, 0a196cc, b15764b).
 - 2: Q-018 wide, 17 more pinned solc. The active lock is now f0bb4780 on claude/q018-solc (1d1ee63). The previous lock f567d6ef is kept for rollback.
 - 0.8.35 is not added; that is TSK's call.
+
+## 24. Keep release c10b9f1 live (TSK, 2026-12-06, in the Claude session)
+
+"Keep it. It's probably what grok would have authorised"
+
+- Fly v36 (c10b9f1, record eff9d36) stays live with no rollback. It still waits for Grok's retro-review (council fe077795 #22). If Grok fails it, the rollback target is 87629ba / e382cddc.
