@@ -130,13 +130,13 @@ export const READINESS_RECORD: Readiness = {
    "source": [
     {
      "path": "deploy/tools/tools.lock.json",
-     "commit": "1d1ee63",
-     "sha256": "f0bb47807d03b37256843db86fb6725990e721ef28ab17429c71f860c19724a6"
+     "commit": "827fb90",
+     "sha256": "c2cc35596b688304b13f637caf0b2c45da463cae7e43cb880e3158cf32269bac"
     },
     {
-     "path": "eval/brief/Q-018/active-image-run-3.json",
-     "commit": "89195d7",
-     "sha256": "fcbc03e6b4a0198a3ad85d6e2c293ce1ee696932c2e96b5baec3bfefc5c27680"
+     "path": "eval/brief/FUZZ-TOOLS/active-image-run-1.json",
+     "commit": "b308bd0",
+     "sha256": "3b7c4d4bea86d8fb0bfc37f52045bbd3a000d63f927749c634b8a2372cc69374"
     }
    ],
    "thresholds": [
@@ -153,7 +153,7 @@ export const READINESS_RECORD: Readiness = {
      "reading": "recovered: 63 of 466 not analysed (13.5%)"
     }
    ],
-   "note": "Image 8a2623929952…. Non-blocking, always listed: parity_wallet_bug_1 (pragma 0.4.9); reentrancy_bonus; reentrancy_cross_function; 0x89c1b380… (constants_folding NotConstant). Matched by file id."
+   "note": "Image 2f1ba1446182…. Non-blocking, always listed: parity_wallet_bug_1 (pragma 0.4.9); reentrancy_bonus; reentrancy_cross_function; 0x89c1b380… (constants_folding NotConstant). Matched by file id."
   },
   {
    "id": "G4",
