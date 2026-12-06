@@ -178,3 +178,13 @@ TSK asked Claude to find modern examples and techniques. Asked where the study/e
 - Study material is now everything dated up to 2025-12-31 (previously up to 2022). 2026 onwards is exam-only: the fair exam on post-training code and the monthly "never seen" exam draw from it, and nothing from it is collected for study.
 - Anything already in a sealed exam set stays out of study material whatever its date. Overlap is checked by hash only, without opening sealed sets.
 - The modern study library is built under `eval/brief/MODERN-LIB/` (branch claude/modern-lib).
+
+## 30. Next-steps package approved (TSK, 2026-12-06, in the Claude session)
+
+After HUNTER-2 (FAIL on its primary rule) Claude proposed the next steps. TSK: "Do it all Claude except the old hourly task."
+
+- Build a rules (invariant/property) library from `eval/brief/MODERN-LIB/` and wire it to Medusa and Echidna as a lead source, measured by a pre-registered on/off experiment (branch claude/rules-1).
+- Build a versioned Foundry engine candidate that compiles multi-file projects (foundry/2; v1 stays frozen byte-identical) and measure it against v1 on non-sealed projects (branch claude/foundry-2).
+- Remove the 175 DeFiHackLabs incidents dated 2026 from the study library (decision 29: 2026+ is exam-only). Past research records keep what they recorded.
+- Then the fair exam on 2026+ code (Phase D), the spot-check of HUNTER-2's unlisted suspects, and the G3 description now names the active-image coverage record (`eval/brief/FUZZ-TOOLS/active-image-run-*.json`), which readiness already reads since decision 28.
+- Not approved: deleting the old hourly scheduled task. It stays; its wake-ups are ignored.
