@@ -31,6 +31,12 @@ export const SLITHER_LABEL = `slither@${SLITHER_VERSION}`;
 export const STUDY_CUTOFF_YYYYMMDD = "20251231";
 /** true when an incident dated `yyyymmdd` may be study material (on or before STUDY_CUTOFF_YYYYMMDD); a malformed date is not */
 export const inStudyWindow = (yyyymmdd: string): boolean => /^\d{8}$/.test(yyyymmdd) && yyyymmdd <= STUDY_CUTOFF_YYYYMMDD;
+/**
+ * Repositories referenced only by DeFiHackLabs incidents dated after the study cutoff, which were in the study library from
+ * 2026-12-03 until the cutoff removed them on 2026-12-06 (decisions 29 and 30). They stay exposed: brain-cycle merges them into
+ * eval/library-used.json so blind and fair-exam selectors keep excluding them. Anything that was ever study material stays excluded.
+ */
+export const EXPOSED_BEFORE_CUTOFF: readonly string[] = ["anon-cbe4/anon-cbe4", "la-dao/xocolatl-contracts"];
 export const libraryStore = (): string => process.env.AGENTSMITH_LIBRARY_DIR?.trim() || join(homedir(), ".cache", "agentsmith-library");
 
 export interface SourcePin { id: string; repository: string; url: string; commit: string; licence: string; approval: string; earlier_exposure: string }

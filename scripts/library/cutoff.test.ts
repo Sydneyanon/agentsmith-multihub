@@ -8,7 +8,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
 import { LIBRARY_RECORD } from "../../apps/api/src/library/library.generated.js";
-import { inStudyWindow, intake, STUDY_CUTOFF_YYYYMMDD } from "./build.js";
+import { EXPOSED_BEFORE_CUTOFF, inStudyWindow, intake, STUDY_CUTOFF_YYYYMMDD } from "./build.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const dfhlDate = (id: string): string => /^dfhl-(\d{8})-/.exec(id)?.[1] ?? "";
@@ -46,5 +46,11 @@ describe("study cutoff (decision 29: study <= 2025-12-31, 2026+ exam-only)", () 
     expect(ids.filter((id) => !inStudyWindow(dfhlDate(id)))).toEqual([]);
     const shown = LIBRARY_RECORD.map.flatMap((r) => (r.entries as string[]).filter((id) => id.startsWith("dfhl-")));
     expect(shown.filter((id) => !inStudyWindow(dfhlDate(id)))).toEqual([]);
+  });
+
+  it("repositories exposed while the 2026 incidents were in the study library stay on the exclusion list (decisions 29, 30)", () => {
+    expect([...EXPOSED_BEFORE_CUTOFF].sort()).toEqual(["anon-cbe4/anon-cbe4", "la-dao/xocolatl-contracts"]);
+    const used = (JSON.parse(readFileSync(join(ROOT, "eval/library-used.json"), "utf8")) as { repositories: string[] }).repositories;
+    for (const r of EXPOSED_BEFORE_CUTOFF) expect(used).toContain(r);
   });
 });

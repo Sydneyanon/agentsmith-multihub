@@ -8,6 +8,7 @@ import { libraryProposals, libraryWeaknesses } from "./proposals.js";
 import type { Entry, StudyRecord } from "./types.js";
 import { libraryLessons, understandingMap } from "./understanding.js";
 import { libraryView } from "./view.js";
+import { EXPOSED_BEFORE_CUTOFF } from "../../../../scripts/library/build.js";
 
 const ROOT = resolve(import.meta.dirname, "../../../..");
 const read = <T>(p: string): T => JSON.parse(readFileSync(join(ROOT, p), "utf8")) as T;
@@ -67,9 +68,9 @@ describe("library entries: seven parts, tiers, provenance, partitions", () => {
 
 describe("eval/library-used.json: every repository the library references, names only", () => {
   const used = read<{ schema: string; repositories: string[] }>("eval/library-used.json");
-  it("lists every referenced repository, every source repository and every reviewed fix or reference-only repository, sorted and lowercase", () => {
+  it("lists every referenced repository, every source repository and every reviewed fix or reference-only repository, and those exposed before the study cutoff, sorted and lowercase", () => {
     const src = read<{ sources: Array<{ repository: string }>; fix_review: Array<{ repository: string }>; reference_only: Array<{ repository: string }> }>("library/sources.json");
-    const want = [...new Set([...src.sources, ...src.fix_review, ...src.reference_only].map((x) => x.repository).concat(entries.flatMap((e) => e.referenced_repositories.map((r) => r.name))))].sort();
+    const want = [...new Set([...src.sources, ...src.fix_review, ...src.reference_only].map((x) => x.repository).concat(entries.flatMap((e) => e.referenced_repositories.map((r) => r.name)), EXPOSED_BEFORE_CUTOFF))].sort(); // + repositories exposed before the 2026 cutoff (decisions 29, 30)
     expect(used.repositories).toEqual(want);
     for (const r of used.repositories) expect(r).toMatch(/^[a-z0-9_.-]+\/[a-z0-9_.-]+$/);
   });
