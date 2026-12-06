@@ -22,6 +22,21 @@ import { lessonId } from "../../apps/api/src/library/understanding.js";
 
 export const STRUCTURAL_LABEL = "solidity-structural-specialists@1 (computeStructuralAnalysis)";
 export const SLITHER_LABEL = `slither@${SLITHER_VERSION}`;
+/**
+ * Study/exam data line (eval/brief/TSK-DECISIONS.md decision 29, TSK 2026-12-06; removal approved in decision 30): study material is
+ * everything dated up to 2025-12-31; 2026 onwards is exam-only. DeFiHackLabs incidents dated after this day (YYYYMMDD, the README
+ * heading's date) are not imported into the study library. Anything in a sealed exam set stays out whatever its date (handled by
+ * the reservation registry, not here).
+ */
+export const STUDY_CUTOFF_YYYYMMDD = "20251231";
+/** true when an incident dated `yyyymmdd` may be study material (on or before STUDY_CUTOFF_YYYYMMDD); a malformed date is not */
+export const inStudyWindow = (yyyymmdd: string): boolean => /^\d{8}$/.test(yyyymmdd) && yyyymmdd <= STUDY_CUTOFF_YYYYMMDD;
+/**
+ * Repositories referenced only by DeFiHackLabs incidents dated after the study cutoff, which were in the study library from
+ * 2026-12-03 until the cutoff removed them on 2026-12-06 (decisions 29 and 30). They stay exposed: brain-cycle merges them into
+ * eval/library-used.json so blind and fair-exam selectors keep excluding them. Anything that was ever study material stays excluded.
+ */
+export const EXPOSED_BEFORE_CUTOFF: readonly string[] = ["anon-cbe4/anon-cbe4", "la-dao/xocolatl-contracts"];
 export const libraryStore = (): string => process.env.AGENTSMITH_LIBRARY_DIR?.trim() || join(homedir(), ".cache", "agentsmith-library");
 
 export interface SourcePin { id: string; repository: string; url: string; commit: string; licence: string; approval: string; earlier_exposure: string }
@@ -60,7 +75,7 @@ function put(store: string, files: Array<{ path: string; sha256: string }>, rel:
   return { status: "present", tier, where: rel, sha256: h, note: null };
 }
 
-export interface Intake { entries: Entry[]; manifest: Manifest; counts: Record<string, number> }
+export interface Intake { entries: Entry[]; manifest: Manifest; counts: Record<string, number>; after_cutoff: number }
 
 export function intake(root: string, store: string): Intake {
   const doc = readSources(root); const files: Array<{ path: string; sha256: string }> = []; const entries: Entry[] = [];
@@ -99,12 +114,14 @@ export function intake(root: string, store: string): Intake {
   // ---------------------------------------------------------------- DeFiHackLabs: explanation + PoC reference; vulnerable source mostly unobtainable
   const dh = pin("defihacklabs"); const dhDir = join(store, "sources", dh.id);
   const readmes = ["README.md", ...readdirSync(join(dhDir, "past")).sort().map((y) => `past/${y}/README.md`)].filter((p) => existsSync(join(dhDir, p)));
-  const seen = new Map<string, number>();
+  const seen = new Map<string, number>(); let afterCutoff = 0;
   for (const rm of readmes) {
     const text = readFileSync(join(dhDir, rm), "utf8"); const sections = text.split(/\n(?=### \d{8})/).filter((s) => /^### \d{8}/.test(s));
     for (const sec of sections) {
       const head = sec.split("\n")[0]!; const m = /^### (\d{8})[\s-]+(.+?)\s*-{1,3}\s*(.+)$/.exec(head);
-      const date = head.slice(4, 12); const name = m ? m[2]!.trim() : head.slice(13).trim(); const what = m ? m[3]!.trim() : "";
+      const date = head.slice(4, 12);
+      if (!inStudyWindow(date)) { afterCutoff++; continue; } // decision 29: dated after the study cutoff, exam-only
+      const name = m ? m[2]!.trim() : head.slice(13).trim(); const what = m ? m[3]!.trim() : "";
       const base = `dfhl-${date}-${slug(name)}`; const n = (seen.get(base) ?? 0) + 1; seen.set(base, n); const id = n === 1 ? base : `${base}-${n}`; const canary = canaryFor(id);
       const poc = /src\/test\/[^\s)\]"'`]+\.sol/.exec(sec)?.[0] ?? null; const lost = /^#{3,4} Lost:\s*(.*)$/m.exec(sec)?.[1]?.trim() ?? "not stated";
       const pocText = poc && existsSync(join(dhDir, poc)) ? readFileSync(join(dhDir, poc), "utf8") : "";
@@ -163,7 +180,7 @@ export function intake(root: string, store: string): Intake {
   writeFileSync(join(store, "manifest.json"), `${JSON.stringify(manifest, null, 1)}\n`);
   const counts: Record<string, number> = {};
   for (const e of entries) { const k = `${e.source}/${e.labels.map((l) => l.tier).join("+")}`; counts[k] = (counts[k] ?? 0) + 1; }
-  return { entries, manifest, counts };
+  return { entries, manifest, counts, after_cutoff: afterCutoff };
 }
 
 // ------------------------------------------------------------------------------------------------ study
