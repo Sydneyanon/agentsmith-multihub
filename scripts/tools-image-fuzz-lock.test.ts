@@ -6,9 +6,13 @@ import { TOOLS_LOCK_PATH } from "../apps/api/src/engine/tools/tools-image.js";
 import { sideBySideRefusal } from "./tools-image-lock.js";
 import { FIXTURES, medusaConfig, sandboxScript, shq, verdict } from "./calibration/fuzz-smoke.js";
 
-// FUZZ-TOOLS (eval/brief/FUZZ-TOOLS/README.md): the active lock plus Medusa and Echidna, in a side-by-side image. A proposal: the active lock is unchanged.
+// FUZZ-TOOLS (eval/brief/FUZZ-TOOLS/README.md): the previous active lock plus Medusa and Echidna, at its own image root (image-fuzz).
+// Switched (TSK decision 28): the fuzzer lock is now the active lock byte for byte; the previous lock (Q-018 wide, f0bb4780, image-q018) is kept for rollback.
 const FUZZ = join(TOOLS_LOCK_PATH, "..", "tools.lock.fuzz.json");
-const ACTIVE_SHA = "f0bb47807d03b37256843db86fb6725990e721ef28ab17429c71f860c19724a6";
+const PREV = join(TOOLS_LOCK_PATH, "..", "tools.lock.f0bb-previous.json");
+const WIDE = join(TOOLS_LOCK_PATH, "..", "tools.lock.q018-wide.json");
+const PREV_SHA = "f0bb47807d03b37256843db86fb6725990e721ef28ab17429c71f860c19724a6";
+const FUZZ_SHA = "c2cc35596b688304b13f637caf0b2c45da463cae7e43cb880e3158cf32269bac";
 type Raw = { image_root: string; image_root_note: string; artifacts: Array<{ name: string; version: string; kind: string; url: string; sha256: string | null; checksum_source: string; note?: string; install: { member?: string; to: string; sha256?: string; tree_sha256?: string | null } }>; python_packages: { install: { tree_sha256: string | null } } };
 const ADDED = [
   { name: "medusa", version: "1.5.1", url: "https://github.com/crytic/medusa/releases/download/v1.5.1/medusa-linux-x64.tar.gz", sha256: "ddfe1517ae9028ef9fc331b00f5a6a9d5406f3fcd11a715d60c6b6fb3e4546d3",
@@ -18,14 +22,21 @@ const ADDED = [
 ];
 
 describe("FUZZ-TOOLS lock (deploy/tools/tools.lock.fuzz.json)", () => {
-  const active = JSON.parse(readFileSync(TOOLS_LOCK_PATH, "utf8")) as Raw;
+  const active = JSON.parse(readFileSync(PREV, "utf8")) as Raw; // the previous active lock (f0bb4780)
   const fuzz = JSON.parse(readFileSync(FUZZ, "utf8")) as Raw;
   const key = (a: Raw["artifacts"][number]) => `${a.name}@${a.version}`;
 
-  it("leaves the active lock unchanged (f0bb4780…): switching is a separate decision", () => {
-    expect(createHash("sha256").update(readFileSync(TOOLS_LOCK_PATH)).digest("hex")).toBe(ACTIVE_SHA);
+  it("is now the active lock, byte for byte (TSK decision 28); the previous lock is kept as f0bb4780 (the Q-018 wide lock)", () => {
+    expect(readFileSync(TOOLS_LOCK_PATH, "utf8")).toBe(readFileSync(FUZZ, "utf8"));
+    expect(createHash("sha256").update(readFileSync(TOOLS_LOCK_PATH)).digest("hex")).toBe(FUZZ_SHA);
+    expect(createHash("sha256").update(readFileSync(PREV)).digest("hex")).toBe(PREV_SHA);
+    expect(readFileSync(PREV, "utf8")).toBe(readFileSync(WIDE, "utf8"));
   });
-  it("is the active lock plus only Medusa and Echidna, at its own image root; nothing else changes", () => {
+  it("rollback: the previous lock keeps its own image root (image-q018), which the active lock never installs into", () => {
+    expect(active.image_root).toBe("/root/.cache/agentsmith-tools/image-q018");
+    expect(sideBySideRefusal(PREV, TOOLS_LOCK_PATH, active.image_root, fuzz.image_root)).toBeNull();
+  });
+  it("is the previous active lock plus only Medusa and Echidna, at its own image root; nothing else changes", () => {
     const activeKeys = new Set(active.artifacts.map(key));
     for (const a of active.artifacts) expect(fuzz.artifacts.find((w) => key(w) === key(a))).toEqual(a);
     expect(fuzz.artifacts.filter((a) => !activeKeys.has(key(a))).map(key)).toEqual(["medusa@1.5.1", "echidna@2.4.0"]);
@@ -33,7 +44,7 @@ describe("FUZZ-TOOLS lock (deploy/tools/tools.lock.fuzz.json)", () => {
     expect(fuzz.image_root).toBe("/root/.cache/agentsmith-tools/image-fuzz");
     expect(fuzz.image_root).not.toBe(active.image_root);
     expect(fuzz.image_root_note.startsWith(active.image_root_note)).toBe(true);
-    expect(sideBySideRefusal(FUZZ, TOOLS_LOCK_PATH, fuzz.image_root, active.image_root)).toBeNull();
+    expect(sideBySideRefusal(FUZZ, PREV, fuzz.image_root, active.image_root)).toBeNull();
     expect(fuzz.python_packages.install.tree_sha256).toMatch(/^[0-9a-f]{64}$/); // recorded on the first build at image-fuzz, reproduced by a second
     const strip = (r: Raw) => ({ ...r, image_root: null, image_root_note: null, artifacts: r.artifacts.filter((a) => activeKeys.has(key(a))), python_packages: { ...r.python_packages, install: { ...r.python_packages.install, tree_sha256: null } } });
     expect(strip(fuzz)).toEqual(strip(active));
@@ -56,7 +67,7 @@ describe("FUZZ-TOOLS lock (deploy/tools/tools.lock.fuzz.json)", () => {
     }
   });
   it("the lock file hash is the one the README reports", () => {
-    expect(createHash("sha256").update(readFileSync(FUZZ)).digest("hex")).toBe("c2cc35596b688304b13f637caf0b2c45da463cae7e43cb880e3158cf32269bac");
+    expect(createHash("sha256").update(readFileSync(FUZZ)).digest("hex")).toBe(FUZZ_SHA);
   });
 });
 

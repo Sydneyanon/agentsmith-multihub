@@ -2,8 +2,8 @@
   "schema": "agentsmith-tools-lock/1",
   "purpose": "LOCAL DEVELOPMENT tools image for C4 (Slither, solc, forge). Never deployed; no credentials; runtime has no network. See docs/architecture/c4-tools-image.md.",
   "platform": "linux-x86_64 (glibc >= 2.28)",
-  "image_root": "/root/.cache/agentsmith-tools/image-q018",
-  "image_root_note": "FIXED install path: the virtualenv records absolute paths (pyvenv.cfg, script shebangs), so its tree digest is only reproducible at the same path (found in stage 4: the same lock inputs built at another path gave a different venv digest). One image per machine; build refuses while an image of another lock is installed. Q-018 wide: this lock installs side by side at image-q018 (its own virtualenv digest), so the image at /root/.cache/agentsmith-tools/image (lock f567d6ef) is never touched; select it with AGENTSMITH_TOOLS_ROOT and this lock (eval/brief/Q-018/RESULT.md).",
+  "image_root": "/root/.cache/agentsmith-tools/image-fuzz",
+  "image_root_note": "FIXED install path: the virtualenv records absolute paths (pyvenv.cfg, script shebangs), so its tree digest is only reproducible at the same path (found in stage 4: the same lock inputs built at another path gave a different venv digest). One image per machine; build refuses while an image of another lock is installed. Q-018 wide: this lock installs side by side at image-q018 (its own virtualenv digest), so the image at /root/.cache/agentsmith-tools/image (lock f567d6ef) is never touched; select it with AGENTSMITH_TOOLS_ROOT and this lock (eval/brief/Q-018/RESULT.md). FUZZ-TOOLS: tools.lock.fuzz.json is the f0bb4780 lock plus Medusa and Echidna, installed side by side at image-fuzz (its own virtualenv digest), so image and image-q018 are never touched (eval/brief/FUZZ-TOOLS/README.md).",
   "build_tools": {
     "uv": "0.11.32"
   },
@@ -532,6 +532,34 @@
         ],
         "tree_sha256": "821f22857b6df4d4f8348d29d13d9284ffe2b31a53c6a166471bb3bd164c7bfa"
       }
+    },
+    {
+      "name": "medusa",
+      "version": "1.5.1",
+      "kind": "tar.gz",
+      "url": "https://github.com/crytic/medusa/releases/download/v1.5.1/medusa-linux-x64.tar.gz",
+      "sha256": "ddfe1517ae9028ef9fc331b00f5a6a9d5406f3fcd11a715d60c6b6fb3e4546d3",
+      "checksum_source": "published: the Sigstore bundle published with the release (medusa-linux-x64.tar.gz.sigstore.json) signs this sha256 (messageSignature digest); its Fulcio certificate names https://github.com/crytic/medusa/.github/workflows/ci.yml@refs/tags/v1.5.1 (run 22954649223) (GitHub Actions OIDC), Rekor hashedrekord logIndex 1081514476, integrated 2026-03-11T13:22:47Z. Checked here: the bundle digest equals the downloaded file's sha256, and the signature verifies with the certificate's key (openssl). Not checked here: the certificate chain to the Sigstore root and the Rekor inclusion proof (no sigstore client in this environment).",
+      "note": "Go binary, dynamically linked against glibc (needs GLIBC_2.34, above the lock platform's 2.28). Compiles through crytic-compile, which the Slither virtualenv already provides (crytic-compile 0.3.11).",
+      "install": {
+        "member": "medusa",
+        "to": "bin/medusa",
+        "sha256": "86e54c586e49e6bf9676f448218e10475afacb0a8bd5ca1aea234f66db7169d6"
+      }
+    },
+    {
+      "name": "echidna",
+      "version": "2.4.0",
+      "kind": "tar.gz",
+      "url": "https://github.com/crytic/echidna/releases/download/v2.4.0/echidna-2.4.0-x86_64-linux.tar.gz",
+      "sha256": "a77a90501dd6269e12807156e9d409b160ce0c87fbb36fe323a896a4fb7a2d1d",
+      "checksum_source": "published: the Sigstore bundle published with the release (echidna-2.4.0-x86_64-linux.tar.gz.sigstore.json) signs this sha256 (messageSignature digest); its Fulcio certificate names https://github.com/crytic/echidna/.github/workflows/release.yml@refs/tags/v2.4.0 (run 41879607851) (GitHub Actions OIDC), Rekor hashedrekord logIndex 3691529781, integrated 2026-11-04T17:59:54Z. Checked here: the bundle digest equals the downloaded file's sha256, and the signature verifies with the certificate's key (openssl). Not checked here: the certificate chain to the Sigstore root and the Rekor inclusion proof (no sigstore client in this environment).",
+      "note": "Static binary. Compiles through crytic-compile, which the Slither virtualenv already provides (crytic-compile 0.3.11).",
+      "install": {
+        "member": "echidna",
+        "to": "bin/echidna",
+        "sha256": "a3f1ff5116839965524af797702c1fa4e57793ece8d9cd5365c0381fea1a6da4"
+      }
     }
   ],
   "python_packages": {
@@ -541,7 +569,7 @@
     "root": "slither-analyzer==0.11.3",
     "install": {
       "to": "venv",
-      "tree_sha256": "234d15dbf8192727b3c5ed754e97b1b27b9f461e2194ca89fa7190cb2caeff75"
+      "tree_sha256": "49dd27fc27928181a542573ed54943a02d9bcb91f162c5bcf8fae9c490a51279"
     }
   },
   "solc_selection": "per file, by the file's version pragma: the HIGHEST pinned solc that satisfies it; no pragma, or no pinned solc satisfies it -> the file is not compiled and is recorded as an abstention (never a guess)"
