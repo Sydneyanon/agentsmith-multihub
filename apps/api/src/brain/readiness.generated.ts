@@ -6,8 +6,8 @@ export const READINESS_RECORD: Readiness = {
  "schema": "agentsmith-readiness/1",
  "defs": {
   "path": "eval/loop/readiness-gates.json",
-  "commit": "435a29d",
-  "sha256": "74f9de78639670358559fab0195f367887704fca9a97364eed355851e76c022a"
+  "commit": "ad2b36d",
+  "sha256": "f326f492ae3c91242b47c1d86019001ee3a23dbb1982a20d0316dacca160f239"
  },
  "passed": 2,
  "total": 8,
