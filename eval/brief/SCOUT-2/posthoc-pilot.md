@@ -33,6 +33,23 @@ All five CTRL picks are real H/M findings of the contest:
     freeze;
   - findings excluded for "no location" should be located by hand where the report names the function, as M-22 does.
 
-## 3. Checkers on the existing list
-Not run yet. It needs the per-unit universe from `scripts/scout/engines-universe.mts`. It costs no AI tokens, but setting it up
-costs some session usage.
+## 3. Checkers on the existing list (run after the result; no AI tokens)
+- Run on lybra with `scripts/scout/scout2-checkers.mts`:
+  - Slither on all 21 in-scope files;
+  - fuzz rules (Medusa) on 14 contracts, only R16 and R18 bound.
+- Raw output: 2,082 signals (634 confirm, 39 kill). Output is in the scratch folder: `scout2-work/chk-pilot/`.
+- Tags on the 129 union places, from `grade2.py` with the checkers dir:
+
+| Tag | Places | Real (match a known location) | Unmatched |
+|---|---|---|---|
+| confirm | 31 | 13 (42%) | 18 |
+| no confirm | 98 | 17 (17%) | 81 |
+| kill | 3 | 0 | 3 |
+
+- **Confirm doubles the share of real places**: 42% against a 23% base rate, Fisher one-sided p = 0.006.
+- **Confirm still misses 17 of the 30 real places.** As a filter (keep only confirmed places) it would drop more than half the
+  real bugs, so it works as a ranking signal, not a cut.
+- **Kill is right but rare.** It removes only 3 unmatched places. Noise becomes about 31.5 per 1,000 lines, still above the
+  ceiling of 30.
+- **Clue for the next pre-registration:** use the checkers to order the list (confirmed first), not to delete from it. The noise
+  limit then needs a top-N or a precision-at-N form, not a whole-list count.
