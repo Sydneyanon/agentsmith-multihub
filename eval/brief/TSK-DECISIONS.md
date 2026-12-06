@@ -112,3 +112,20 @@ TSK's decisions for the CLAUDE-BRIEF work, quoted or restated from what TSK sent
 
 - This is option 1 of `docs/tv-auth-options.md`. `/hub/live-tv` and the readiness TV view stay unreachable without the bearer header: no TV token, no public route, no auth change. Options 2 and 3 are not implemented.
 - The pages stay as reviewed code behind the existing bearer header until TSK says otherwise.
+
+## 22. Stand-in reviewers while Grok is out of usage (TSK, 2026-12-05, in the Claude session)
+
+TSK, asked who reviews while Grok is out of usage, chose "Fresh Claude reviewer (Recommended)", then said "Ok let's do what's within what he allows".
+
+- Independent fresh-Claude reviewers stand in for Grok. They see the code, the spec and the raw outputs, never Claude's reasoning.
+- Claude read a stand-in PASS as enough to merge and deploy under #20. Release c10b9f1 (fly v36, record eff9d36) shipped on that reading.
+- A later retro-audit (2026-12-06) found the code sound but noted that #20 and the runbook say "items Grok has passed". The release therefore stands on TSK's choice here, not on a Grok PASS, and waits for Grok's retro-review (council fe077795 #18-#21). The rollback target is 87629ba / e382cddc.
+- Unchanged: sealed sets, trials and the C-list need Grok and TSK. Stand-ins cannot pass them.
+
+## 23. Constructor arguments and Q-018 wide (TSK, 2026-12-05, in the Claude session)
+
+"Yes do 1 and 2"
+
+- 1: Foundry constructor-argument support for the reentrancy template. Registry 3 / T-RE-CALLBACK@2 has a types-only argument policy and is DRAFT, dev only (claude/b10-registry2, 0a196cc, b15764b).
+- 2: Q-018 wide, 17 more pinned solc. The active lock is now f0bb4780 on claude/q018-solc (1d1ee63). The previous lock f567d6ef is kept for rollback.
+- 0.8.35 is not added; that is TSK's call.
