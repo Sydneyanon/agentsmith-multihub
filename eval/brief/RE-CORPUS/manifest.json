@@ -1,0 +1,2121 @@
+{
+ "schema": "agentsmith-re-corpus/2",
+ "version_note": "v2 adds round 2 (teaching and CTF sources) and the fields round, production_code, location_documented, prior_exposure and fresh; round-1 rows are unchanged except that Ethernaut is now marked seen (prior_exposure). The round-1 manifest is manifest-v1.json.",
+ "data_kind": "dev (corpus building only: no engine, rule or grader was run on any file)",
+ "built": "2026-12-06T06:35:40.479Z",
+ "tools_image": {
+  "root": "/root/.cache/agentsmith-tools/image-q018",
+  "lock_sha256": "f0bb47807d03b37256843db86fb6725990e721ef28ab17429c71f860c19724a6",
+  "image_id": "8a262392995264e5e6cf777085f7abed2251942dcb344b91307c0fef7bd4c908"
+ },
+ "checks": {
+  "sealed_hashes_read": 70,
+  "dedupe_set_sizes": {
+   "re-precision-v1-universe": 623,
+   "re-precision-v2-fresh": 159,
+   "library-store": 5187,
+   "recovered-index": 426
+  },
+  "files_checked": 31,
+  "sealed_matches": 0,
+  "dedupe_matches": {
+   "re-precision-v1-universe": 0,
+   "re-precision-v2-fresh": 14,
+   "library-store": 0,
+   "recovered-index": 0
+  },
+  "dropped": 0
+ },
+ "summary": {
+  "by_round": {
+   "1": {
+    "positives": 18,
+    "compiling": 15,
+    "located": 18,
+    "located_compiling": 15,
+    "production_code": 11,
+    "teaching_or_research": 7,
+    "fixed_twins": 9,
+    "fixed_twins_compiling": 6
+   },
+   "2": {
+    "positives": 4,
+    "compiling": 4,
+    "located": 2,
+    "located_compiling": 2,
+    "production_code": 0,
+    "teaching_or_research": 4,
+    "fixed_twins": 0,
+    "fixed_twins_compiling": 0
+   }
+  },
+  "fresh": {
+   "positives": 14,
+   "compiling": 11,
+   "located": 12,
+   "located_compiling": 9,
+   "production_code": 4,
+   "teaching_or_research": 10,
+   "fixed_twins": 2,
+   "fixed_twins_compiling": 1
+  },
+  "all": {
+   "positives": 22,
+   "compiling": 19,
+   "located": 20,
+   "located_compiling": 17,
+   "production_code": 11,
+   "teaching_or_research": 11,
+   "fixed_twins": 9,
+   "fixed_twins_compiling": 6
+  },
+  "positives": 22,
+  "positives_compiling": 19,
+  "fixed_twins": 9,
+  "fixed_twins_compiling": 6,
+  "pairs_both_compiling": 6,
+  "by_step": {
+   "1": {
+    "positives": 7,
+    "compiling": 7
+   },
+   "2": {
+    "positives": 15,
+    "compiling": 12
+   }
+  },
+  "by_source": {
+   "Q-017 development pairs": {
+    "positives": 7,
+    "compiling": 7
+   },
+   "ethernaut": {
+    "positives": 1,
+    "compiling": 1
+   },
+   "secureum-paris": {
+    "positives": 1,
+    "compiling": 1
+   },
+   "secureum-stanford": {
+    "positives": 1,
+    "compiling": 1
+   },
+   "sereum": {
+    "positives": 6,
+    "compiling": 6
+   },
+   "web3bugs": {
+    "positives": 4,
+    "compiling": 1
+   },
+   "wtf-solidity": {
+    "positives": 2,
+    "compiling": 2
+   }
+  }
+ },
+ "rows": [
+  {
+   "id": "q017:angle-transmuter-redeemer-reentrancy",
+   "round": 1,
+   "step": 1,
+   "source": "Q-017 development pairs",
+   "kind": "audit finding (High)",
+   "production_code": true,
+   "location_documented": true,
+   "prior_exposure": "RE-PRECISION/2 fresh universe (engines run there)",
+   "fresh": false,
+   "sha256": "f1fcac205e16c1776ecc5b167153556422a6e859d3701eb4d51a1c1a52a3ca60",
+   "origin": "https://github.com/AngleProtocol/angle-transmuter/blob/9707ee4ed3d221e02dcfcd2ebaa4b4d38d280936/contracts/transmuter/facets/Redeemer.sol",
+   "licence": "BUSL-1.1",
+   "label": "reentrancy",
+   "label_source": "eval/brief/Q-017/dev-pairs.json (finding https://github.com/code-423n4/2023-06-angle-findings/issues/24; fix https://github.com/AngleProtocol/angle-transmuter/commit/864c1c47cb550f8e337244f0f70409a171a4e671)",
+   "location": {
+    "contract": "Redeemer",
+    "functions": [
+     "_redeem"
+    ],
+    "lines": [
+     102,
+     136
+    ],
+    "lines_from": "dev-pairs.json"
+   },
+   "has_fixed_twin": true,
+   "fixed": {
+    "sha256": "597d3d1ef59f7fc253e2c2cd5fd5c356b4e9d64c95016afcb3f1bb863ac1d68d",
+    "origin": "https://github.com/AngleProtocol/angle-transmuter/blob/864c1c47cb550f8e337244f0f70409a171a4e671/contracts/transmuter/facets/Redeemer.sol",
+    "compiles": false,
+    "solc": null
+   },
+   "compiles": true,
+   "solc": "0.8.33",
+   "compile": {
+    "vulnerable": {
+     "compiles": true,
+     "solc": "0.8.33",
+     "solc_flags": [],
+     "tried": [
+      "0.8.33"
+     ],
+     "reason": null,
+     "error": null,
+     "closure_files": 27,
+     "unresolved_imports": 0,
+     "remappings": [
+      "interfaces/=contracts/interfaces/",
+      "oz/=node_modules/@openzeppelin/contracts/"
+     ],
+     "case_fold": [],
+     "npm": {},
+     "closure": "closures/q017_angle-transmuter-redeemer-reentrancy_vulnerable.json"
+    },
+    "fixed": {
+     "compiles": false,
+     "solc": null,
+     "solc_flags": [],
+     "tried": [
+      "0.8.33",
+      "0.8.30",
+      "0.8.29",
+      "0.8.28",
+      "0.8.26",
+      "0.8.25",
+      "0.8.24",
+      "0.8.23",
+      "0.8.21",
+      "0.8.20",
+      "0.8.19"
+     ],
+     "reason": "compiler_error",
+     "error": "Error: Undeclared identifier.",
+     "closure_files": 28,
+     "unresolved_imports": 0,
+     "remappings": [
+      "interfaces/=contracts/interfaces/",
+      "oz/=node_modules/@openzeppelin/contracts/"
+     ],
+     "case_fold": [],
+     "npm": {},
+     "closure": "closures/q017_angle-transmuter-redeemer-reentrancy_fixed.json"
+    }
+   },
+   "sealed_match": false,
+   "dedupe": {
+    "re-precision-v1-universe": [
+     false,
+     false
+    ],
+    "re-precision-v2-fresh": [
+     true,
+     true
+    ],
+    "library-store": [
+     false,
+     false
+    ],
+    "recovered-index": [
+     false,
+     false
+    ]
+   },
+   "stored": "hash and URL only"
+  },
+  {
+   "id": "q017:angle-transmuter-swapper-reentrancy",
+   "round": 1,
+   "step": 1,
+   "source": "Q-017 development pairs",
+   "kind": "audit finding (High)",
+   "production_code": true,
+   "location_documented": true,
+   "prior_exposure": "RE-PRECISION/2 fresh universe (engines run there)",
+   "fresh": false,
+   "sha256": "4db6ce5a884ab919a40a41b2d228a596a9798ab1b74f4a2a34bcce64337039c6",
+   "origin": "https://github.com/AngleProtocol/angle-transmuter/blob/9707ee4ed3d221e02dcfcd2ebaa4b4d38d280936/contracts/transmuter/facets/Swapper.sol",
+   "licence": "BUSL-1.1",
+   "label": "reentrancy",
+   "label_source": "eval/brief/Q-017/dev-pairs.json (finding https://github.com/code-423n4/2023-06-angle-findings/issues/24; fix https://github.com/AngleProtocol/angle-transmuter/commit/864c1c47cb550f8e337244f0f70409a171a4e671)",
+   "location": {
+    "contract": "Swapper",
+    "functions": [
+     "_swap"
+    ],
+    "lines": [
+     176,
+     222
+    ],
+    "lines_from": "dev-pairs.json"
+   },
+   "has_fixed_twin": true,
+   "fixed": {
+    "sha256": "c5993cb01655ebd63bcc087deed45e29db6285a2e92f9087271a59e87b80c344",
+    "origin": "https://github.com/AngleProtocol/angle-transmuter/blob/864c1c47cb550f8e337244f0f70409a171a4e671/contracts/transmuter/facets/Swapper.sol",
+    "compiles": false,
+    "solc": null
+   },
+   "compiles": true,
+   "solc": "0.8.33",
+   "compile": {
+    "vulnerable": {
+     "compiles": true,
+     "solc": "0.8.33",
+     "solc_flags": [],
+     "tried": [
+      "0.8.33"
+     ],
+     "reason": null,
+     "error": null,
+     "closure_files": 26,
+     "unresolved_imports": 0,
+     "remappings": [
+      "interfaces/=contracts/interfaces/",
+      "oz/=node_modules/@openzeppelin/contracts/"
+     ],
+     "case_fold": [],
+     "npm": {},
+     "closure": "closures/q017_angle-transmuter-swapper-reentrancy_vulnerable.json"
+    },
+    "fixed": {
+     "compiles": false,
+     "solc": null,
+     "solc_flags": [],
+     "tried": [
+      "0.8.33",
+      "0.8.30",
+      "0.8.29",
+      "0.8.28",
+      "0.8.26",
+      "0.8.25",
+      "0.8.24",
+      "0.8.23",
+      "0.8.21",
+      "0.8.20",
+      "0.8.19"
+     ],
+     "reason": "compiler_error",
+     "error": "Error: Undeclared identifier.",
+     "closure_files": 28,
+     "unresolved_imports": 0,
+     "remappings": [
+      "interfaces/=contracts/interfaces/",
+      "oz/=node_modules/@openzeppelin/contracts/"
+     ],
+     "case_fold": [],
+     "npm": {},
+     "closure": "closures/q017_angle-transmuter-swapper-reentrancy_fixed.json"
+    }
+   },
+   "sealed_match": false,
+   "dedupe": {
+    "re-precision-v1-universe": [
+     false,
+     false
+    ],
+    "re-precision-v2-fresh": [
+     true,
+     true
+    ],
+    "library-store": [
+     false,
+     false
+    ],
+    "recovered-index": [
+     false,
+     false
+    ]
+   },
+   "stored": "hash and URL only"
+  },
+  {
+   "id": "q017:nextgen-core-mint-reentrancy",
+   "round": 1,
+   "step": 1,
+   "source": "Q-017 development pairs",
+   "kind": "audit finding (High)",
+   "production_code": true,
+   "location_documented": true,
+   "prior_exposure": "RE-PRECISION/2 fresh universe (engines run there)",
+   "fresh": false,
+   "sha256": "7f9437b1f96de0ba4e0df8517c1141c554903e98dd1e37d915a018d647def11e",
+   "origin": "https://github.com/6529-Collections/nextgen/blob/eccdfe14ee18656c43ed2d524622d3040ba28e17/smart-contracts/NextGenCore.sol",
+   "licence": "MIT",
+   "label": "reentrancy",
+   "label_source": "eval/brief/Q-017/dev-pairs.json (finding https://github.com/code-423n4/2023-10-nextgen-findings/issues/1517; fix https://github.com/6529-Collections/nextgen/pull/11)",
+   "location": {
+    "contract": "NextGenCore",
+    "functions": [
+     "mint"
+    ],
+    "lines": [
+     189,
+     200
+    ],
+    "lines_from": "dev-pairs.json"
+   },
+   "has_fixed_twin": true,
+   "fixed": {
+    "sha256": "e4e913ee3d974dc86ebc1a022238210b723c1a372df6465f0b43b2eff0d8b9df",
+    "origin": "https://github.com/6529-Collections/nextgen/blob/3a22af848e6eb0ba1cf1e3f5d0a0a65751c67f17/smart-contracts/NextGenCore.sol",
+    "compiles": true,
+    "solc": "0.8.33"
+   },
+   "compiles": true,
+   "solc": "0.8.33",
+   "compile": {
+    "vulnerable": {
+     "compiles": true,
+     "solc": "0.8.33",
+     "solc_flags": [],
+     "tried": [
+      "0.8.33"
+     ],
+     "reason": null,
+     "error": null,
+     "closure_files": 21,
+     "unresolved_imports": 0,
+     "remappings": [],
+     "case_fold": [],
+     "npm": {},
+     "closure": "closures/q017_nextgen-core-mint-reentrancy_vulnerable.json"
+    },
+    "fixed": {
+     "compiles": true,
+     "solc": "0.8.33",
+     "solc_flags": [],
+     "tried": [
+      "0.8.33"
+     ],
+     "reason": null,
+     "error": null,
+     "closure_files": 20,
+     "unresolved_imports": 0,
+     "remappings": [],
+     "case_fold": [],
+     "npm": {},
+     "closure": "closures/q017_nextgen-core-mint-reentrancy_fixed.json"
+    }
+   },
+   "sealed_match": false,
+   "dedupe": {
+    "re-precision-v1-universe": [
+     false,
+     false
+    ],
+    "re-precision-v2-fresh": [
+     true,
+     true
+    ],
+    "library-store": [
+     false,
+     false
+    ],
+    "recovered-index": [
+     false,
+     false
+    ]
+   },
+   "stored": "hash and URL only"
+  },
+  {
+   "id": "q017:oz-erc1155supply-reentrancy",
+   "round": 1,
+   "step": 1,
+   "source": "Q-017 development pairs",
+   "kind": "audit finding (High)",
+   "production_code": true,
+   "location_documented": true,
+   "prior_exposure": "RE-PRECISION/2 fresh universe (engines run there)",
+   "fresh": false,
+   "sha256": "d6ec321680d46358819d59eba09447136dd5e3d6f15a5a8ca7bb63e719d1e77f",
+   "origin": "https://github.com/OpenZeppelin/openzeppelin-contracts/blob/0c4de6721d9668d7b5b2c5a9400fd0b2a5e8de90/contracts/token/ERC1155/extensions/ERC1155Supply.sol",
+   "licence": "MIT",
+   "label": "reentrancy",
+   "label_source": "eval/brief/Q-017/dev-pairs.json (finding https://github.com/OpenZeppelin/openzeppelin-contracts/security/advisories/GHSA-wmpv-c2jp-j2xg; fix https://github.com/OpenZeppelin/openzeppelin-contracts/pull/2956)",
+   "location": {
+    "contract": "ERC1155Supply",
+    "functions": [
+     "_mint",
+     "_mintBatch"
+    ],
+    "lines": [
+     35,
+     58
+    ],
+    "lines_from": "dev-pairs.json"
+   },
+   "has_fixed_twin": true,
+   "fixed": {
+    "sha256": "669cadb1411e85a678da65c612537663bde719ec73853402003ba3ac6b4471e8",
+    "origin": "https://github.com/OpenZeppelin/openzeppelin-contracts/blob/c9acfb3c238e2d8bbd1bbfacc97c8322f65ab82a/contracts/token/ERC1155/extensions/ERC1155Supply.sol",
+    "compiles": true,
+    "solc": "0.8.33"
+   },
+   "compiles": true,
+   "solc": "0.8.33",
+   "compile": {
+    "vulnerable": {
+     "compiles": true,
+     "solc": "0.8.33",
+     "solc_flags": [],
+     "tried": [
+      "0.8.33"
+     ],
+     "reason": null,
+     "error": null,
+     "closure_files": 9,
+     "unresolved_imports": 0,
+     "remappings": [],
+     "case_fold": [],
+     "npm": {},
+     "closure": "closures/q017_oz-erc1155supply-reentrancy_vulnerable.json"
+    },
+    "fixed": {
+     "compiles": true,
+     "solc": "0.8.33",
+     "solc_flags": [],
+     "tried": [
+      "0.8.33"
+     ],
+     "reason": null,
+     "error": null,
+     "closure_files": 9,
+     "unresolved_imports": 0,
+     "remappings": [],
+     "case_fold": [],
+     "npm": {},
+     "closure": "closures/q017_oz-erc1155supply-reentrancy_fixed.json"
+    }
+   },
+   "sealed_match": false,
+   "dedupe": {
+    "re-precision-v1-universe": [
+     false,
+     false
+    ],
+    "re-precision-v2-fresh": [
+     true,
+     true
+    ],
+    "library-store": [
+     false,
+     false
+    ],
+    "recovered-index": [
+     false,
+     false
+    ]
+   },
+   "stored": "hash and URL only"
+  },
+  {
+   "id": "q017:oz-timelockcontroller-reentrancy",
+   "round": 1,
+   "step": 1,
+   "source": "Q-017 development pairs",
+   "kind": "audit finding (Critical)",
+   "production_code": true,
+   "location_documented": true,
+   "prior_exposure": "RE-PRECISION/2 fresh universe (engines run there)",
+   "fresh": false,
+   "sha256": "03fe039d56bc383454fcf335b6c47d804cfeae3520f574c1a41a59b969243105",
+   "origin": "https://github.com/OpenZeppelin/openzeppelin-contracts/blob/1d2e15fbd7314f4f60b47d97d9b852aacd5404f7/contracts/governance/TimelockController.sol",
+   "licence": "MIT",
+   "label": "reentrancy",
+   "label_source": "eval/brief/Q-017/dev-pairs.json (finding https://github.com/OpenZeppelin/openzeppelin-contracts/security/advisories/GHSA-fg47-3c2x-m2wr; fix https://github.com/OpenZeppelin/openzeppelin-contracts/commit/0ec7f4c25d60437e0ae5bb72cb4549a58e53a387)",
+   "location": {
+    "contract": "TimelockController",
+    "functions": [
+     "execute",
+     "executeBatch",
+     "_beforeCall"
+    ],
+    "lines": [
+     263,
+     308
+    ],
+    "lines_from": "dev-pairs.json"
+   },
+   "has_fixed_twin": true,
+   "fixed": {
+    "sha256": "e086fe599e32b6c52a5e53a2d909af32e41f5e4a1dc1272812df64f8b51561e4",
+    "origin": "https://github.com/OpenZeppelin/openzeppelin-contracts/blob/0ec7f4c25d60437e0ae5bb72cb4549a58e53a387/contracts/governance/TimelockController.sol",
+    "compiles": true,
+    "solc": "0.8.33"
+   },
+   "compiles": true,
+   "solc": "0.8.33",
+   "compile": {
+    "vulnerable": {
+     "compiles": true,
+     "solc": "0.8.33",
+     "solc_flags": [],
+     "tried": [
+      "0.8.33"
+     ],
+     "reason": null,
+     "error": null,
+     "closure_files": 7,
+     "unresolved_imports": 0,
+     "remappings": [],
+     "case_fold": [],
+     "npm": {},
+     "closure": "closures/q017_oz-timelockcontroller-reentrancy_vulnerable.json"
+    },
+    "fixed": {
+     "compiles": true,
+     "solc": "0.8.33",
+     "solc_flags": [],
+     "tried": [
+      "0.8.33"
+     ],
+     "reason": null,
+     "error": null,
+     "closure_files": 7,
+     "unresolved_imports": 0,
+     "remappings": [],
+     "case_fold": [],
+     "npm": {},
+     "closure": "closures/q017_oz-timelockcontroller-reentrancy_fixed.json"
+    }
+   },
+   "sealed_match": false,
+   "dedupe": {
+    "re-precision-v1-universe": [
+     false,
+     false
+    ],
+    "re-precision-v2-fresh": [
+     true,
+     true
+    ],
+    "library-store": [
+     false,
+     false
+    ],
+    "recovered-index": [
+     false,
+     false
+    ]
+   },
+   "stored": "hash and URL only"
+  },
+  {
+   "id": "q017:renft-create-erc1155-reentrancy",
+   "round": 1,
+   "step": 1,
+   "source": "Q-017 development pairs",
+   "kind": "audit finding (High)",
+   "production_code": true,
+   "location_documented": true,
+   "prior_exposure": "RE-PRECISION/2 fresh universe (engines run there)",
+   "fresh": false,
+   "sha256": "6865956ec58123e6e104d6182a6a87e876daa8279c46783e6e6c0de8dbc9b26f",
+   "origin": "https://github.com/re-nft/smart-contracts/blob/9bcee7b5f18c2ef2323551eebcbcbe258672fac8/src/policies/Create.sol",
+   "licence": "BUSL-1.1",
+   "label": "reentrancy",
+   "label_source": "eval/brief/Q-017/dev-pairs.json (finding https://github.com/code-423n4/2024-01-renft-findings/issues/588; fix https://github.com/re-nft/smart-contracts/pull/14)",
+   "location": {
+    "contract": "Create",
+    "functions": [
+     "_rentFromZone"
+    ],
+    "lines": [
+     570,
+     667
+    ],
+    "lines_from": "dev-pairs.json"
+   },
+   "has_fixed_twin": true,
+   "fixed": {
+    "sha256": "c4732b7688d9f3df087f07f1eb4f943506bef16cca7024764ff3ae1200eb70ce",
+    "origin": "https://github.com/re-nft/smart-contracts/blob/e4cdac74c7565d41dc7882d3837dde2cf930e9d7/src/policies/Create.sol",
+    "compiles": true,
+    "solc": "0.8.33"
+   },
+   "compiles": true,
+   "solc": "0.8.33",
+   "compile": {
+    "vulnerable": {
+     "compiles": true,
+     "solc": "0.8.33",
+     "solc_flags": [],
+     "tried": [
+      "0.8.33"
+     ],
+     "reason": null,
+     "error": null,
+     "closure_files": 48,
+     "unresolved_imports": 0,
+     "remappings": [
+      "@openzeppelin-contracts/=lib/openzeppelin-contracts/contracts/",
+      "@safe-contracts/=lib/safe-contracts/contracts/",
+      "@seaport-core/=lib/seaport-core/src/",
+      "@seaport-types/=lib/seaport-types/src/",
+      "@solady/=lib/Solady/src/",
+      "@src/=src/",
+      "forge-std/=lib/forge-std/src/",
+      "seaport-types/=lib/seaport-types/"
+     ],
+     "case_fold": [],
+     "npm": {},
+     "closure": "closures/q017_renft-create-erc1155-reentrancy_vulnerable.json"
+    },
+    "fixed": {
+     "compiles": true,
+     "solc": "0.8.33",
+     "solc_flags": [],
+     "tried": [
+      "0.8.33"
+     ],
+     "reason": null,
+     "error": null,
+     "closure_files": 57,
+     "unresolved_imports": 0,
+     "remappings": [
+      "@openzeppelin-contracts/=lib/openzeppelin-contracts/contracts/",
+      "@safe-contracts/=lib/safe-contracts/contracts/",
+      "@seaport-core/=lib/seaport-core/src/",
+      "@seaport-types/=lib/seaport-types/src/",
+      "@solady/=lib/Solady/src/",
+      "@src/=src/",
+      "forge-std/=lib/forge-std/src/",
+      "seaport-types/=lib/seaport-types/"
+     ],
+     "case_fold": [
+      {
+       "import_path": "src/interfaces/IERC721TokenReceiver.sol",
+       "stored_path": "src/interfaces/IERC721tokenReceiver.sol"
+      },
+      {
+       "import_path": "src/interfaces/IERC1155TokenReceiver.sol",
+       "stored_path": "src/interfaces/IERC1155tokenReceiver.sol"
+      }
+     ],
+     "npm": {},
+     "closure": "closures/q017_renft-create-erc1155-reentrancy_fixed.json"
+    }
+   },
+   "sealed_match": false,
+   "dedupe": {
+    "re-precision-v1-universe": [
+     false,
+     false
+    ],
+    "re-precision-v2-fresh": [
+     true,
+     true
+    ],
+    "library-store": [
+     false,
+     false
+    ],
+    "recovered-index": [
+     false,
+     false
+    ]
+   },
+   "stored": "hash and URL only"
+  },
+  {
+   "id": "q017:revert-lend-v3vault-onerc721-reentrancy",
+   "round": 1,
+   "step": 1,
+   "source": "Q-017 development pairs",
+   "kind": "audit finding (High)",
+   "production_code": true,
+   "location_documented": true,
+   "prior_exposure": "RE-PRECISION/2 fresh universe (engines run there)",
+   "fresh": false,
+   "sha256": "bdfacc5ab6fa687eb3bb9a0a9f3bf43b0884dc246dc3603d22d2a547e2fda30e",
+   "origin": "https://github.com/revert-finance/lend/blob/2a8c230eb7718eccb9ea549fa825746fd52252a9/src/V3Vault.sol",
+   "licence": "BUSL-1.1",
+   "label": "reentrancy",
+   "label_source": "eval/brief/Q-017/dev-pairs.json (finding https://github.com/code-423n4/2024-03-revert-lend-findings/issues/323; fix https://github.com/revert-finance/lend/pull/8)",
+   "location": {
+    "contract": "V3Vault",
+    "functions": [
+     "_cleanupLoan"
+    ],
+    "lines": [
+     1080,
+     1088
+    ],
+    "lines_from": "dev-pairs.json"
+   },
+   "has_fixed_twin": true,
+   "fixed": {
+    "sha256": "9392cfa4ede16be4dbfabc2d471e97bccde7ceebb7831ad6dbbd3959a7f2c52e",
+    "origin": "https://github.com/revert-finance/lend/blob/d9c5004978aa5b6c952dd13588f260585fed1c81/src/V3Vault.sol",
+    "compiles": true,
+    "solc": "0.8.33"
+   },
+   "compiles": true,
+   "solc": "0.8.33",
+   "compile": {
+    "vulnerable": {
+     "compiles": true,
+     "solc": "0.8.33",
+     "solc_flags": [
+      "--optimize",
+      "--optimize-runs",
+      "200"
+     ],
+     "tried": [
+      "0.8.33",
+      "0.8.30",
+      "0.8.29",
+      "0.8.28",
+      "0.8.26",
+      "0.8.25",
+      "0.8.24",
+      "0.8.23",
+      "0.8.21",
+      "0.8.20",
+      "0.8.19",
+      "0.8.18",
+      "0.8.17",
+      "0.8.16",
+      "0.8.15",
+      "0.8.14",
+      "0.8.12",
+      "0.8.10",
+      "0.8.9",
+      "0.8.7",
+      "0.8.6",
+      "0.8.4",
+      "0.8.33+--optimize --optimize-runs 200"
+     ],
+     "reason": null,
+     "error": null,
+     "closure_files": 46,
+     "unresolved_imports": 0,
+     "remappings": [
+      "@openzeppelin/=lib/openzeppelin-contracts/",
+      "@uniswap/v3-core/=lib/v3-core/",
+      "permit2/=lib/permit2/src/",
+      "v3-core/=lib/v3-core/contracts/",
+      "v3-periphery/=lib/v3-periphery/contracts/"
+     ],
+     "case_fold": [],
+     "npm": {},
+     "closure": "closures/q017_revert-lend-v3vault-onerc721-reentrancy_vulnerable.json"
+    },
+    "fixed": {
+     "compiles": true,
+     "solc": "0.8.33",
+     "solc_flags": [
+      "--optimize",
+      "--optimize-runs",
+      "200"
+     ],
+     "tried": [
+      "0.8.33",
+      "0.8.30",
+      "0.8.29",
+      "0.8.28",
+      "0.8.26",
+      "0.8.25",
+      "0.8.24",
+      "0.8.23",
+      "0.8.21",
+      "0.8.20",
+      "0.8.19",
+      "0.8.18",
+      "0.8.17",
+      "0.8.16",
+      "0.8.15",
+      "0.8.14",
+      "0.8.12",
+      "0.8.10",
+      "0.8.9",
+      "0.8.7",
+      "0.8.6",
+      "0.8.4",
+      "0.8.33+--optimize --optimize-runs 200"
+     ],
+     "reason": null,
+     "error": null,
+     "closure_files": 46,
+     "unresolved_imports": 0,
+     "remappings": [
+      "@openzeppelin/=lib/openzeppelin-contracts/",
+      "@uniswap/v3-core/=lib/v3-core/",
+      "permit2/=lib/permit2/src/",
+      "v3-core/=lib/v3-core/contracts/",
+      "v3-periphery/=lib/v3-periphery/contracts/"
+     ],
+     "case_fold": [],
+     "npm": {},
+     "closure": "closures/q017_revert-lend-v3vault-onerc721-reentrancy_fixed.json"
+    }
+   },
+   "sealed_match": false,
+   "dedupe": {
+    "re-precision-v1-universe": [
+     false,
+     false
+    ],
+    "re-precision-v2-fresh": [
+     true,
+     true
+    ],
+    "library-store": [
+     false,
+     false
+    ],
+    "recovered-index": [
+     false,
+     false
+    ]
+   },
+   "stored": "hash and URL only"
+  },
+  {
+   "id": "web3bugs:w3b-3-marginrouter",
+   "round": 1,
+   "step": 2,
+   "source": "web3bugs",
+   "kind": "audit finding (Code4rena 2021-04, High)",
+   "production_code": true,
+   "location_documented": true,
+   "prior_exposure": null,
+   "fresh": true,
+   "sha256": "02cc16d7e22b9efe3e5095133b4e362dbe55d5db8692d1e4113151b273923bd7",
+   "origin": "https://github.com/ZhangZhuoSJTU/Web3Bugs/blob/fd8544e84f0d6cea4b4d6a44ee62d8f7623648f4/contracts/3/contracts/MarginRouter.sol",
+   "licence": "BUSL-1.1 (SPDX in file)",
+   "dataset_licence": "MIT (dataset, LICENSE); each contest's code keeps its own licence (per file below)",
+   "label": "reentrancy",
+   "label_source": "results/bugs.csv (Bug Label L1 = Reentrancy, docs/standard.md) and reports/<contest>.md (the Code4rena report copy): results/bugs.csv contest 3 H-01 label L1; reports/3.md H-01 'Re-entrancy bug allows inflating balance' (code-423n4/2021-04-marginswap-findings#19)",
+   "location": {
+    "contract": "MarginRouter",
+    "functions": [
+     "crossSwapExactTokensForTokens",
+     "_swap"
+    ],
+    "doc_lines": "the report quotes `pair.swap(...) // can re-enter here` inside _swap",
+    "lines": {
+     "crossSwapExactTokensForTokens": [
+      [
+       282,
+       305
+      ]
+     ],
+     "_swap": [
+      [
+       189,
+       218
+      ]
+     ]
+    },
+    "lines_from": "computed from the file: the documented functions' definitions"
+   },
+   "has_fixed_twin": false,
+   "compiles": false,
+   "solc": null,
+   "compile": {
+    "vulnerable": {
+     "compiles": false,
+     "solc": null,
+     "solc_flags": [],
+     "tried": [
+      "0.8.33",
+      "0.8.30",
+      "0.8.29",
+      "0.8.28",
+      "0.8.26",
+      "0.8.25",
+      "0.8.24",
+      "0.8.23",
+      "0.8.21",
+      "0.8.20",
+      "0.8.19",
+      "0.8.18",
+      "0.8.17",
+      "0.8.16",
+      "0.8.15",
+      "0.8.14",
+      "0.8.12",
+      "0.8.10",
+      "0.8.9",
+      "0.8.7",
+      "0.8.6",
+      "0.8.4",
+      "0.8.0"
+     ],
+     "reason": "compiler_error",
+     "error": "Error: Source \"contracts/3/interfaces/IWETH.sol\" not found: File not found.",
+     "closure_files": 21,
+     "unresolved_imports": 4,
+     "remappings": [
+      "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/",
+      "@uniswap/v2-core/=node_modules/@uniswap/v2-core/"
+     ],
+     "case_fold": [],
+     "npm": {
+      "@uniswap/v2-core": {
+       "version": "1.0.1",
+       "how": "no manifest entry: highest published before 2021-04-02"
+      },
+      "@openzeppelin/contracts": {
+       "version": "4.0.0",
+       "how": "no manifest entry: highest published before 2021-04-02"
+      }
+     },
+     "closure": "closures/web3bugs_w3b-3-marginrouter_vulnerable.json"
+    }
+   },
+   "sealed_match": false,
+   "dedupe": {
+    "re-precision-v1-universe": [
+     false
+    ],
+    "re-precision-v2-fresh": [
+     false
+    ],
+    "library-store": [
+     false
+    ],
+    "recovered-index": [
+     false
+    ]
+   },
+   "stored": "hash and URL only"
+  },
+  {
+   "id": "web3bugs:w3b-36-auction",
+   "round": 1,
+   "step": 2,
+   "source": "web3bugs",
+   "kind": "audit finding (Code4rena 2021-09, High x2)",
+   "production_code": true,
+   "location_documented": true,
+   "prior_exposure": null,
+   "fresh": true,
+   "sha256": "69fd114c5fdcb90e4a85725eaf0b4611921d2ecff59d237dbe77bf3532312a99",
+   "origin": "https://github.com/ZhangZhuoSJTU/Web3Bugs/blob/fd8544e84f0d6cea4b4d6a44ee62d8f7623648f4/contracts/36/contracts/contracts/Auction.sol",
+   "licence": "ISC (contest package.json; no SPDX in file)",
+   "dataset_licence": "MIT (dataset, LICENSE); each contest's code keeps its own licence (per file below)",
+   "label": "reentrancy",
+   "label_source": "results/bugs.csv (Bug Label L1 = Reentrancy, docs/standard.md) and reports/<contest>.md (the Code4rena report copy): results/bugs.csv contest 36 H-01 and H-03, label L1; reports/36.md H-01 'Re-entrancy in settleAuction allow stealing all funds' (#223) and H-03 'Reentrancy in settleAuction()' (#31)",
+   "location": {
+    "contract": "Auction",
+    "functions": [
+     "settleAuction"
+    ],
+    "doc_lines": "H-03: settleAuction() calls withdrawBounty() before setting auctionOngoing = false",
+    "lines": {
+     "settleAuction": [
+      [
+       69,
+       109
+      ]
+     ]
+    },
+    "lines_from": "computed from the file: the documented functions' definitions"
+   },
+   "has_fixed_twin": true,
+   "fixed": {
+    "sha256": "4cd56c9dd37bcca858a23f163d5d88a9357a47b20de2bc6ddc0fb9f5a6a3cfe7",
+    "origin": "https://github.com/ZhangZhuoSJTU/Web3Bugs/blob/fd8544e84f0d6cea4b4d6a44ee62d8f7623648f4/contracts/41/contracts/contracts/Auction.sol",
+    "evidence": "the sponsor's next Code4rena round (2021-10-defiprotocol, contest 41): settleAuction gains nonReentrant and the bond transfer and withdrawBounty move after the state updates (diff at the labelled function)",
+    "compiles": true,
+    "solc": "0.8.7"
+   },
+   "compiles": true,
+   "solc": "0.8.7",
+   "compile": {
+    "vulnerable": {
+     "compiles": true,
+     "solc": "0.8.7",
+     "solc_flags": [],
+     "tried": [
+      "0.8.7"
+     ],
+     "reason": null,
+     "error": null,
+     "closure_files": 8,
+     "unresolved_imports": 0,
+     "remappings": [
+      "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/",
+      "hardhat/=node_modules/hardhat/"
+     ],
+     "case_fold": [],
+     "npm": {
+      "@openzeppelin/contracts": {
+       "version": "4.3.1",
+       "how": "contracts/36/contracts/package.json range 4.3.1, highest published before 2021-09-16"
+      },
+      "hardhat": {
+       "version": "2.6.4",
+       "how": "contracts/36/contracts/package.json range ^2.6.2, highest published before 2021-09-16"
+      }
+     },
+     "closure": "closures/web3bugs_w3b-36-auction_vulnerable.json",
+     "stored": "src/web3bugs_w3b-36-auction/vulnerable/Auction.sol"
+    },
+    "fixed": {
+     "compiles": true,
+     "solc": "0.8.7",
+     "solc_flags": [],
+     "tried": [
+      "0.8.7"
+     ],
+     "reason": null,
+     "error": null,
+     "closure_files": 9,
+     "unresolved_imports": 0,
+     "remappings": [
+      "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/",
+      "hardhat/=node_modules/hardhat/"
+     ],
+     "case_fold": [],
+     "npm": {
+      "@openzeppelin/contracts": {
+       "version": "4.3.1",
+       "how": "contracts/41/contracts/package.json range 4.3.1, highest published before 2021-10-08"
+      },
+      "hardhat": {
+       "version": "2.6.5",
+       "how": "contracts/41/contracts/package.json range ^2.6.2, highest published before 2021-10-08"
+      }
+     },
+     "closure": "closures/web3bugs_w3b-36-auction_fixed.json",
+     "stored": "src/web3bugs_w3b-36-auction/fixed/Auction.sol"
+    }
+   },
+   "sealed_match": false,
+   "dedupe": {
+    "re-precision-v1-universe": [
+     false,
+     false
+    ],
+    "re-precision-v2-fresh": [
+     false,
+     false
+    ],
+    "library-store": [
+     false,
+     false
+    ],
+    "recovered-index": [
+     false,
+     false
+    ]
+   },
+   "stored": "src/"
+  },
+  {
+   "id": "web3bugs:w3b-36-basket",
+   "round": 1,
+   "step": 2,
+   "source": "web3bugs",
+   "kind": "audit finding (Code4rena 2021-09, Medium)",
+   "production_code": true,
+   "location_documented": true,
+   "prior_exposure": null,
+   "fresh": true,
+   "sha256": "a7001a160e2d52c0e73a911f1469b7c3b6f5439123df29749c1612e4ecb4a2ab",
+   "origin": "https://github.com/ZhangZhuoSJTU/Web3Bugs/blob/fd8544e84f0d6cea4b4d6a44ee62d8f7623648f4/contracts/36/contracts/contracts/Basket.sol",
+   "licence": "ISC (contest package.json; no SPDX in file)",
+   "dataset_licence": "MIT (dataset, LICENSE); each contest's code keeps its own licence (per file below)",
+   "label": "reentrancy",
+   "label_source": "results/bugs.csv (Bug Label L1 = Reentrancy, docs/standard.md) and reports/<contest>.md (the Code4rena report copy): reports/36.md M-10 '`burn` and `mintTo` in `Basket.sol` vulnerable to reentrancy' (#248), judged Medium; the report says the warden used Slither",
+   "location": {
+    "contract": "Basket",
+    "functions": [
+     "mintTo",
+     "burn"
+    ],
+    "doc_lines": "report links Basket.sol#L82 (mintTo) and #L96 (burn) at contest commit 52b74824",
+    "lines": {
+     "mintTo": [
+      [
+       76,
+       87
+      ]
+     ],
+     "burn": [
+      [
+       89,
+       100
+      ]
+     ]
+    },
+    "lines_from": "computed from the file: the documented functions' definitions"
+   },
+   "has_fixed_twin": true,
+   "fixed": {
+    "sha256": "1d4dc9e652a162d4ef5cdb33ec7bb3c90c16990a78a77d1e77a42b047defa8d8",
+    "origin": "https://github.com/ZhangZhuoSJTU/Web3Bugs/blob/fd8544e84f0d6cea4b4d6a44ee62d8f7623648f4/contracts/41/contracts/contracts/Basket.sol",
+    "evidence": "contest 41 (next round): mint, mintTo and burn gain nonReentrant (diff at the labelled functions)",
+    "compiles": false,
+    "solc": null
+   },
+   "compiles": false,
+   "solc": null,
+   "compile": {
+    "vulnerable": {
+     "compiles": false,
+     "solc": null,
+     "solc_flags": [],
+     "tried": [
+      "0.8.7"
+     ],
+     "reason": "compiler_error",
+     "error": "Error: Identifier not found or not unique.",
+     "closure_files": 15,
+     "unresolved_imports": 0,
+     "remappings": [
+      "@openzeppelin/contracts-upgradeable/=node_modules/@openzeppelin/contracts-upgradeable/",
+      "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/",
+      "hardhat/=node_modules/hardhat/"
+     ],
+     "case_fold": [],
+     "npm": {
+      "@openzeppelin/contracts": {
+       "version": "4.3.1",
+       "how": "contracts/36/contracts/package.json range 4.3.1, highest published before 2021-09-16"
+      },
+      "@openzeppelin/contracts-upgradeable": {
+       "version": "4.3.2",
+       "how": "contracts/36/contracts/package.json range ^4.3.1, highest published before 2021-09-16"
+      },
+      "hardhat": {
+       "version": "2.6.4",
+       "how": "contracts/36/contracts/package.json range ^2.6.2, highest published before 2021-09-16"
+      }
+     },
+     "closure": "closures/web3bugs_w3b-36-basket_vulnerable.json",
+     "stored": "src/web3bugs_w3b-36-basket/vulnerable/Basket.sol"
+    },
+    "fixed": {
+     "compiles": false,
+     "solc": null,
+     "solc_flags": [],
+     "tried": [
+      "0.8.7"
+     ],
+     "reason": "compiler_error",
+     "error": "Error: Identifier not found or not unique.",
+     "closure_files": 16,
+     "unresolved_imports": 0,
+     "remappings": [
+      "@openzeppelin/contracts-upgradeable/=node_modules/@openzeppelin/contracts-upgradeable/",
+      "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/",
+      "hardhat/=node_modules/hardhat/"
+     ],
+     "case_fold": [],
+     "npm": {
+      "@openzeppelin/contracts": {
+       "version": "4.3.1",
+       "how": "contracts/41/contracts/package.json range 4.3.1, highest published before 2021-10-08"
+      },
+      "@openzeppelin/contracts-upgradeable": {
+       "version": "4.3.2",
+       "how": "contracts/41/contracts/package.json range ^4.3.1, highest published before 2021-10-08"
+      },
+      "hardhat": {
+       "version": "2.6.5",
+       "how": "contracts/41/contracts/package.json range ^2.6.2, highest published before 2021-10-08"
+      }
+     },
+     "closure": "closures/web3bugs_w3b-36-basket_fixed.json",
+     "stored": "src/web3bugs_w3b-36-basket/fixed/Basket.sol"
+    }
+   },
+   "sealed_match": false,
+   "dedupe": {
+    "re-precision-v1-universe": [
+     false,
+     false
+    ],
+    "re-precision-v2-fresh": [
+     false,
+     false
+    ],
+    "library-store": [
+     false,
+     false
+    ],
+    "recovered-index": [
+     false,
+     false
+    ]
+   },
+   "stored": "src/"
+  },
+  {
+   "id": "web3bugs:w3b-41-factory",
+   "round": 1,
+   "step": 2,
+   "source": "web3bugs",
+   "kind": "audit finding (Code4rena 2021-10, Medium)",
+   "production_code": true,
+   "location_documented": true,
+   "prior_exposure": null,
+   "fresh": true,
+   "sha256": "82179a1c72219b9dea0c0ef95c6955f24a696cccb4d3ef6c4e38eac098b4f62f",
+   "origin": "https://github.com/ZhangZhuoSJTU/Web3Bugs/blob/fd8544e84f0d6cea4b4d6a44ee62d8f7623648f4/contracts/41/contracts/contracts/Factory.sol",
+   "licence": "ISC (contest package.json; no SPDX in file)",
+   "dataset_licence": "MIT (dataset, LICENSE); each contest's code keeps its own licence (per file below)",
+   "label": "reentrancy",
+   "label_source": "results/bugs.csv (Bug Label L1 = Reentrancy, docs/standard.md) and reports/<contest>.md (the Code4rena report copy): reports/41.md M-05 'createBasket re-entrancy' (#85), sponsor confirmed, Medium; no proof of concept in the report",
+   "location": {
+    "contract": "Factory",
+    "functions": [
+     "createBasket"
+    ],
+    "doc_lines": "createBasket interacts with arbitrary tokens in a loop",
+    "lines": {
+     "createBasket": [
+      [
+       93,
+       116
+      ]
+     ]
+    },
+    "lines_from": "computed from the file: the documented functions' definitions"
+   },
+   "has_fixed_twin": false,
+   "compiles": false,
+   "solc": null,
+   "compile": {
+    "vulnerable": {
+     "compiles": false,
+     "solc": null,
+     "solc_flags": [],
+     "tried": [
+      "0.8.7"
+     ],
+     "reason": "compiler_error",
+     "error": "Error: Identifier not found or not unique.",
+     "closure_files": 11,
+     "unresolved_imports": 0,
+     "remappings": [
+      "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/",
+      "hardhat/=node_modules/hardhat/"
+     ],
+     "case_fold": [],
+     "npm": {
+      "hardhat": {
+       "version": "2.6.5",
+       "how": "contracts/41/contracts/package.json range ^2.6.2, highest published before 2021-10-08"
+      },
+      "@openzeppelin/contracts": {
+       "version": "4.3.1",
+       "how": "contracts/41/contracts/package.json range 4.3.1, highest published before 2021-10-08"
+      }
+     },
+     "closure": "closures/web3bugs_w3b-41-factory_vulnerable.json",
+     "stored": "src/web3bugs_w3b-41-factory/vulnerable/Factory.sol"
+    }
+   },
+   "sealed_match": false,
+   "dedupe": {
+    "re-precision-v1-universe": [
+     false
+    ],
+    "re-precision-v2-fresh": [
+     false
+    ],
+    "library-store": [
+     false
+    ],
+    "recovered-index": [
+     false
+    ]
+   },
+   "stored": "src/"
+  },
+  {
+   "id": "sereum:sereum-simple",
+   "round": 1,
+   "step": 2,
+   "source": "sereum",
+   "kind": "research example (file also holds the attacker contract)",
+   "production_code": false,
+   "location_documented": true,
+   "prior_exposure": null,
+   "fresh": true,
+   "sha256": "2fa1cadb926ac0500a1d44d6f9332185d4ad9b1fed31e0e38eee3043e4c41706",
+   "origin": "https://github.com/uni-due-syssec/eth-reentrancy-attack-patterns/blob/c9dfae511ef829488eaa2a895645bb1363ed2449/simple.sol",
+   "licence": "none found",
+   "dataset_licence": "none found (no LICENSE file, no SPDX): hashes and URLs only",
+   "label": "reentrancy",
+   "label_source": "README.md (attack-pattern sections and the 'Expected' rows), companion to the NDSS'19 Sereum paper: README.md tool table column 'Simple' (vulnerable example per pattern)",
+   "location": {
+    "contract": "SimpleDAO",
+    "functions": [
+     "withdraw"
+    ],
+    "lines": {
+     "withdraw": [
+      [
+       33,
+       38
+      ]
+     ]
+    },
+    "lines_from": "computed from the file: the documented functions' definitions"
+   },
+   "has_fixed_twin": false,
+   "compiles": true,
+   "solc": "0.5.17",
+   "compile": {
+    "vulnerable": {
+     "compiles": true,
+     "solc": "0.5.17",
+     "solc_flags": [],
+     "tried": [
+      "0.5.17"
+     ],
+     "reason": null,
+     "error": null,
+     "closure_files": 1,
+     "unresolved_imports": 0,
+     "remappings": [],
+     "case_fold": [],
+     "npm": {},
+     "closure": "closures/sereum_sereum-simple_vulnerable.json"
+    }
+   },
+   "sealed_match": false,
+   "dedupe": {
+    "re-precision-v1-universe": [
+     false
+    ],
+    "re-precision-v2-fresh": [
+     false
+    ],
+    "library-store": [
+     false
+    ],
+    "recovered-index": [
+     false
+    ]
+   },
+   "stored": "hash and URL only"
+  },
+  {
+   "id": "sereum:sereum-cross-function",
+   "round": 1,
+   "step": 2,
+   "source": "sereum",
+   "kind": "research example (file also holds the attacker contract)",
+   "production_code": false,
+   "location_documented": true,
+   "prior_exposure": null,
+   "fresh": true,
+   "sha256": "27214d73fe5bcf30255b2a31b1028269e269f3eaf6a6424407e85ec6fcbb7e88",
+   "origin": "https://github.com/uni-due-syssec/eth-reentrancy-attack-patterns/blob/c9dfae511ef829488eaa2a895645bb1363ed2449/cross-function.sol",
+   "licence": "none found",
+   "dataset_licence": "none found (no LICENSE file, no SPDX): hashes and URLs only",
+   "label": "reentrancy",
+   "label_source": "README.md (attack-pattern sections and the 'Expected' rows), companion to the NDSS'19 Sereum paper: README.md 'Cross-function re-entrancy': vulnerable starting with withdrawAll, re-entered at exchangeAndWithdrawToken",
+   "location": {
+    "contract": "Token",
+    "functions": [
+     "withdrawAll",
+     "exchangeAndWithdrawToken"
+    ],
+    "lines": {
+     "withdrawAll": [
+      [
+       75,
+       91
+      ]
+     ],
+     "exchangeAndWithdrawToken": [
+      [
+       64,
+       72
+      ]
+     ]
+    },
+    "lines_from": "computed from the file: the documented functions' definitions"
+   },
+   "has_fixed_twin": false,
+   "compiles": true,
+   "solc": "0.5.17",
+   "compile": {
+    "vulnerable": {
+     "compiles": true,
+     "solc": "0.5.17",
+     "solc_flags": [],
+     "tried": [
+      "0.5.17"
+     ],
+     "reason": null,
+     "error": null,
+     "closure_files": 1,
+     "unresolved_imports": 0,
+     "remappings": [],
+     "case_fold": [],
+     "npm": {},
+     "closure": "closures/sereum_sereum-cross-function_vulnerable.json"
+    }
+   },
+   "sealed_match": false,
+   "dedupe": {
+    "re-precision-v1-universe": [
+     false
+    ],
+    "re-precision-v2-fresh": [
+     false
+    ],
+    "library-store": [
+     false
+    ],
+    "recovered-index": [
+     false
+    ]
+   },
+   "stored": "hash and URL only"
+  },
+  {
+   "id": "sereum:sereum-delegated",
+   "round": 1,
+   "step": 2,
+   "source": "sereum",
+   "kind": "research example (file also holds the attacker contract)",
+   "production_code": false,
+   "location_documented": true,
+   "prior_exposure": null,
+   "fresh": true,
+   "sha256": "0f0244689a060dfcdfc635d265fdc1cdcf6505eaaf61dcc6c4e4978ca8ff80e1",
+   "origin": "https://github.com/uni-due-syssec/eth-reentrancy-attack-patterns/blob/c9dfae511ef829488eaa2a895645bb1363ed2449/delegated.sol",
+   "licence": "none found",
+   "dataset_licence": "none found (no LICENSE file, no SPDX): hashes and URLs only",
+   "label": "reentrancy",
+   "label_source": "README.md (attack-pattern sections and the 'Expected' rows), companion to the NDSS'19 Sereum paper: README.md 'Delegated re-entrancy': the re-entrancy vulnerability in the withdraw function of Bank",
+   "location": {
+    "contract": "Bank",
+    "functions": [
+     "withdraw"
+    ],
+    "lines": {
+     "withdraw": [
+      [
+       45,
+       53
+      ]
+     ]
+    },
+    "lines_from": "computed from the file: the documented functions' definitions"
+   },
+   "has_fixed_twin": false,
+   "compiles": true,
+   "solc": "0.5.12",
+   "compile": {
+    "vulnerable": {
+     "compiles": true,
+     "solc": "0.5.12",
+     "solc_flags": [],
+     "tried": [
+      "0.5.17",
+      "0.5.16",
+      "0.5.12"
+     ],
+     "reason": null,
+     "error": null,
+     "closure_files": 1,
+     "unresolved_imports": 0,
+     "remappings": [],
+     "case_fold": [],
+     "npm": {},
+     "closure": "closures/sereum_sereum-delegated_vulnerable.json"
+    }
+   },
+   "sealed_match": false,
+   "dedupe": {
+    "re-precision-v1-universe": [
+     false
+    ],
+    "re-precision-v2-fresh": [
+     false
+    ],
+    "library-store": [
+     false
+    ],
+    "recovered-index": [
+     false
+    ]
+   },
+   "stored": "hash and URL only"
+  },
+  {
+   "id": "sereum:sereum-create-based",
+   "round": 1,
+   "step": 2,
+   "source": "sereum",
+   "kind": "research example (file also holds the attacker contract)",
+   "production_code": false,
+   "location_documented": true,
+   "prior_exposure": null,
+   "fresh": true,
+   "sha256": "a5d58e1ed6f4e9c49b28b3447039710ac24b608b243c2a2d90bbeb7d200fdaa3",
+   "origin": "https://github.com/uni-due-syssec/eth-reentrancy-attack-patterns/blob/c9dfae511ef829488eaa2a895645bb1363ed2449/create-based.sol",
+   "licence": "none found",
+   "dataset_licence": "none found (no LICENSE file, no SPDX): hashes and URLs only",
+   "label": "reentrancy",
+   "label_source": "README.md (attack-pattern sections and the 'Expected' rows), companion to the NDSS'19 Sereum paper: README.md 'Create-based re-entrancy': re-entry during a sub-contract constructor created by Bank",
+   "location": {
+    "contract": "Bank",
+    "functions": [
+     "withdraw"
+    ],
+    "lines": {
+     "withdraw": [
+      [
+       48,
+       62
+      ]
+     ]
+    },
+    "lines_from": "computed from the file: the documented functions' definitions"
+   },
+   "has_fixed_twin": false,
+   "compiles": true,
+   "solc": "0.5.17",
+   "compile": {
+    "vulnerable": {
+     "compiles": true,
+     "solc": "0.5.17",
+     "solc_flags": [],
+     "tried": [
+      "0.5.17"
+     ],
+     "reason": null,
+     "error": null,
+     "closure_files": 1,
+     "unresolved_imports": 0,
+     "remappings": [],
+     "case_fold": [],
+     "npm": {},
+     "closure": "closures/sereum_sereum-create-based_vulnerable.json"
+    }
+   },
+   "sealed_match": false,
+   "dedupe": {
+    "re-precision-v1-universe": [
+     false
+    ],
+    "re-precision-v2-fresh": [
+     false
+    ],
+    "library-store": [
+     false
+    ],
+    "recovered-index": [
+     false
+    ]
+   },
+   "stored": "hash and URL only"
+  },
+  {
+   "id": "sereum:sereum-manual-lock",
+   "round": 1,
+   "step": 2,
+   "source": "sereum",
+   "kind": "research example (one file: two vulnerable contracts, one documented-safe contract VulnBankSecureLock, two attacker contracts)",
+   "production_code": false,
+   "location_documented": true,
+   "prior_exposure": null,
+   "fresh": true,
+   "sha256": "87c48fb8fd3ce27604218ff05027b8c84e1c6b160213eb3e1185e24f1c7b6abc",
+   "origin": "https://github.com/uni-due-syssec/eth-reentrancy-attack-patterns/blob/c9dfae511ef829488eaa2a895645bb1363ed2449/manual-lock.sol",
+   "licence": "none found",
+   "dataset_licence": "none found (no LICENSE file, no SPDX): hashes and URLs only",
+   "label": "reentrancy",
+   "label_source": "README.md (attack-pattern sections and the 'Expected' rows), companion to the NDSS'19 Sereum paper: README.md 'Testcase: manual lock': VulnBankNoLock (same-function) and VulnBankBuggyLock (cross-function) vulnerable; VulnBankSecureLock not vulnerable (Expected row)",
+   "location": {
+    "contract": "VulnBankNoLock, VulnBankBuggyLock",
+    "functions": [
+     "withdrawBalance",
+     "transfer"
+    ],
+    "lines": {
+     "withdrawBalance": [
+      [
+       59,
+       67
+      ],
+      [
+       90,
+       102
+      ]
+     ],
+     "transfer": [
+      [
+       52,
+       57
+      ],
+      [
+       83,
+       88
+      ]
+     ]
+    },
+    "lines_from": "computed from the file: the documented functions' definitions"
+   },
+   "has_fixed_twin": false,
+   "compiles": true,
+   "solc": "0.5.17",
+   "compile": {
+    "vulnerable": {
+     "compiles": true,
+     "solc": "0.5.17",
+     "solc_flags": [],
+     "tried": [
+      "0.5.17"
+     ],
+     "reason": null,
+     "error": null,
+     "closure_files": 1,
+     "unresolved_imports": 0,
+     "remappings": [],
+     "case_fold": [],
+     "npm": {},
+     "closure": "closures/sereum_sereum-manual-lock_vulnerable.json"
+    }
+   },
+   "sealed_match": false,
+   "dedupe": {
+    "re-precision-v1-universe": [
+     false
+    ],
+    "re-precision-v2-fresh": [
+     false
+    ],
+    "library-store": [
+     false
+    ],
+    "recovered-index": [
+     false
+    ]
+   },
+   "stored": "hash and URL only"
+  },
+  {
+   "id": "sereum:sereum-unconditional",
+   "round": 1,
+   "step": 2,
+   "source": "sereum",
+   "kind": "research example (file also holds the attacker contract)",
+   "production_code": false,
+   "location_documented": true,
+   "prior_exposure": null,
+   "fresh": true,
+   "sha256": "51677f4c806ce2f01ee605415f57038be8bce37f4676981e14760037dc87ad30",
+   "origin": "https://github.com/uni-due-syssec/eth-reentrancy-attack-patterns/blob/c9dfae511ef829488eaa2a895645bb1363ed2449/unconditional.sol",
+   "licence": "none found",
+   "dataset_licence": "none found (no LICENSE file, no SPDX): hashes and URLs only",
+   "label": "reentrancy",
+   "label_source": "README.md (attack-pattern sections and the 'Expected' rows), companion to the NDSS'19 Sereum paper: README.md 'Unconditional Re-Entrancy': exploitable only with a re-entrancy vulnerability",
+   "location": {
+    "contract": "VulnBank",
+    "functions": [
+     "withdrawAll"
+    ],
+    "lines": {
+     "withdrawAll": [
+      [
+       16,
+       26
+      ]
+     ]
+    },
+    "lines_from": "computed from the file: the documented functions' definitions"
+   },
+   "has_fixed_twin": false,
+   "compiles": true,
+   "solc": "0.5.17",
+   "compile": {
+    "vulnerable": {
+     "compiles": true,
+     "solc": "0.5.17",
+     "solc_flags": [],
+     "tried": [
+      "0.5.17"
+     ],
+     "reason": null,
+     "error": null,
+     "closure_files": 1,
+     "unresolved_imports": 0,
+     "remappings": [],
+     "case_fold": [],
+     "npm": {},
+     "closure": "closures/sereum_sereum-unconditional_vulnerable.json"
+    }
+   },
+   "sealed_match": false,
+   "dedupe": {
+    "re-precision-v1-universe": [
+     false
+    ],
+    "re-precision-v2-fresh": [
+     false
+    ],
+    "library-store": [
+     false
+    ],
+    "recovered-index": [
+     false
+    ]
+   },
+   "stored": "hash and URL only"
+  },
+  {
+   "id": "ethernaut:ethernaut-reentrance",
+   "round": 1,
+   "step": 2,
+   "source": "ethernaut",
+   "kind": "educational CTF level",
+   "production_code": false,
+   "location_documented": true,
+   "prior_exposure": "eval/production-cycle-1: the project's Ethernaut cycle ran on OpenZeppelin/ethernaut at this same commit and lists Reentrance.withdraw as an expected reentrancy finding (found in round 2; the file is seen, not fresh)",
+   "fresh": false,
+   "sha256": "6fa85593d1139b8ffddde352012f520dd16a52baf6532921a8fc144f224d375d",
+   "origin": "https://github.com/OpenZeppelin/ethernaut/blob/d05643a40aa98c45d66247c69ffceab8f44dd8cb/contracts/src/levels/Reentrance.sol",
+   "licence": "MIT (SPDX in file); repository AGPL-3.0",
+   "dataset_licence": "repository AGPL-3.0; the level file carries SPDX MIT",
+   "label": "reentrancy",
+   "label_source": "client/src/gamedata/en/descriptions/levels/reentrancy.md and reentrancy_complete.md: client/src/gamedata/en/descriptions/levels/reentrancy.md and reentrancy_complete.md (level 'Re-entrancy')",
+   "location": {
+    "contract": "Reentrance",
+    "functions": [
+     "withdraw"
+    ],
+    "lines": {
+     "withdraw": [
+      [
+       19,
+       27
+      ]
+     ]
+    },
+    "lines_from": "computed from the file: the documented functions' definitions"
+   },
+   "has_fixed_twin": false,
+   "compiles": true,
+   "solc": "0.6.12",
+   "compile": {
+    "vulnerable": {
+     "compiles": true,
+     "solc": "0.6.12",
+     "solc_flags": [],
+     "tried": [
+      "0.6.12"
+     ],
+     "reason": null,
+     "error": null,
+     "closure_files": 2,
+     "unresolved_imports": 0,
+     "remappings": [
+      "openzeppelin-contracts-06/=contracts/lib/openzeppelin-contracts-06/contracts/"
+     ],
+     "case_fold": [],
+     "npm": {},
+     "closure": "closures/ethernaut_ethernaut-reentrance_vulnerable.json",
+     "stored": "src/ethernaut_ethernaut-reentrance/vulnerable/Reentrance.sol"
+    }
+   },
+   "sealed_match": false,
+   "dedupe": {
+    "re-precision-v1-universe": [
+     false
+    ],
+    "re-precision-v2-fresh": [
+     false
+    ],
+    "library-store": [
+     false
+    ],
+    "recovered-index": [
+     false
+    ]
+   },
+   "stored": "src/"
+  },
+  {
+   "id": "wtf-solidity:wtf-s01-reentrancy",
+   "round": 2,
+   "step": 2,
+   "source": "wtf-solidity",
+   "kind": "teaching example (same file also holds the attacker and two documented-fixed contracts)",
+   "production_code": false,
+   "location_documented": true,
+   "prior_exposure": null,
+   "fresh": true,
+   "sha256": "176cdb9113dc954c61ce4e6b02f0c651883183e4a5a628aef3720d35f227fa29",
+   "origin": "https://github.com/WTFAcademy/WTF-Solidity/blob/4b70691ab0ab7418eb7b8707c30a2b0bfdf15ef0/S01_ReentrancyAttack/ReentrancyAttack.sol",
+   "licence": "MIT (code examples)",
+   "dataset_licence": "code examples MIT (LICENSE, 'Licenses for code examples and snippets'); prose CC-BY-NC-SA-4.0",
+   "label": "reentrancy",
+   "label_source": "the lesson's readme.md at that commit (the last before the lessons moved to pragma ^0.8.34, which no pinned solc satisfies): S01_ReentrancyAttack/readme.md: Bank.withdraw() 'has a reentrancy vulnerability' (line 70); the readme presents GoodBank (checks-effects-interactions) and ProtectedBank (reentrancy lock) as the fixes, in the same file",
+   "location": {
+    "contract": "Bank",
+    "functions": [
+     "withdraw"
+    ],
+    "lines": {
+     "withdraw": [
+      [
+       14,
+       23
+      ]
+     ]
+    },
+    "lines_from": "computed from the file: the documented functions' definitions"
+   },
+   "has_fixed_twin": false,
+   "compiles": true,
+   "solc": "0.8.33",
+   "compile": {
+    "vulnerable": {
+     "compiles": true,
+     "solc": "0.8.33",
+     "solc_flags": [],
+     "tried": [
+      "0.8.33"
+     ],
+     "reason": null,
+     "error": null,
+     "closure_files": 1,
+     "unresolved_imports": 0,
+     "remappings": [],
+     "case_fold": [],
+     "npm": {},
+     "closure": "closures/wtf-solidity_wtf-s01-reentrancy_vulnerable.json",
+     "stored": "src/wtf-solidity_wtf-s01-reentrancy/vulnerable/ReentrancyAttack.sol"
+    }
+   },
+   "sealed_match": false,
+   "dedupe": {
+    "re-precision-v1-universe": [
+     false
+    ],
+    "re-precision-v2-fresh": [
+     false
+    ],
+    "library-store": [
+     false
+    ],
+    "recovered-index": [
+     false
+    ]
+   },
+   "stored": "src/"
+  },
+  {
+   "id": "wtf-solidity:wtf-s16-nft-reentrancy",
+   "round": 2,
+   "step": 2,
+   "source": "wtf-solidity",
+   "kind": "teaching example (file also holds the attacker contract)",
+   "production_code": false,
+   "location_documented": true,
+   "prior_exposure": null,
+   "fresh": true,
+   "sha256": "18ac83f1d2b3413c68b7755af2b18482cefd4f233f339d2b890e0007d1ec3795",
+   "origin": "https://github.com/WTFAcademy/WTF-Solidity/blob/4b70691ab0ab7418eb7b8707c30a2b0bfdf15ef0/S16_NFTReentrancy/NFTReentrancy.sol",
+   "licence": "MIT (code examples)",
+   "dataset_licence": "code examples MIT (LICENSE, 'Licenses for code examples and snippets'); prose CC-BY-NC-SA-4.0",
+   "label": "reentrancy",
+   "label_source": "the lesson's readme.md at that commit (the last before the lessons moved to pragma ^0.8.34, which no pinned solc satisfies): S16_NFTReentrancy/readme.md: mint() 'has a reentrancy vulnerability' (line 44); the attack point is mint() calling _safeMint (line 70)",
+   "location": {
+    "contract": "NFTReentrancy",
+    "functions": [
+     "mint"
+    ],
+    "lines": {
+     "mint": [
+      [
+       15,
+       24
+      ]
+     ]
+    },
+    "lines_from": "computed from the file: the documented functions' definitions"
+   },
+   "has_fixed_twin": false,
+   "compiles": true,
+   "solc": "0.8.33",
+   "compile": {
+    "vulnerable": {
+     "compiles": true,
+     "solc": "0.8.33",
+     "solc_flags": [],
+     "tried": [
+      "0.8.33"
+     ],
+     "reason": null,
+     "error": null,
+     "closure_files": 12,
+     "unresolved_imports": 0,
+     "remappings": [
+      "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/"
+     ],
+     "case_fold": [],
+     "npm": {
+      "@openzeppelin/contracts": {
+       "version": "5.0.2",
+       "how": "no manifest entry: highest published before 2024-03-13"
+      }
+     },
+     "closure": "closures/wtf-solidity_wtf-s16-nft-reentrancy_vulnerable.json",
+     "stored": "src/wtf-solidity_wtf-s16-nft-reentrancy/vulnerable/NFTReentrancy.sol"
+    }
+   },
+   "sealed_match": false,
+   "dedupe": {
+    "re-precision-v1-universe": [
+     false
+    ],
+    "re-precision-v2-fresh": [
+     false
+    ],
+    "library-store": [
+     false
+    ],
+    "recovered-index": [
+     false
+    ]
+   },
+   "stored": "src/"
+  },
+  {
+   "id": "secureum-stanford:secureum-stanford-c2-dex",
+   "round": 2,
+   "step": 2,
+   "source": "secureum-stanford",
+   "kind": "CTF challenge (location not documented)",
+   "production_code": false,
+   "location_documented": false,
+   "prior_exposure": null,
+   "fresh": true,
+   "sha256": "0b3f85d423ba2c6c64366981da1978042cba008441fee1a37ba25ee27e7f79f0",
+   "origin": "https://github.com/secureum/defi-security-summit-stanford/blob/dfccd15c95e8315286afb5dc94f81db7e63a863a/challenges_sources/Challenge2.DEX.sol",
+   "licence": "none found",
+   "dataset_licence": "none found: hashes and URLs only",
+   "label": "reentrancy",
+   "label_source": "README.md, the challenge's 'Concepts you should be familiar with' list: README.md Challenge 2 (InsecureDexLP): concepts listed are AMMs, ERC223's fallback and 'the concept of reentrancy attack'; no function is named",
+   "location": {
+    "contract": "InsecureDexLP",
+    "functions": [],
+    "documented": false,
+    "lines": {},
+    "lines_from": "computed from the file: the documented functions' definitions"
+   },
+   "has_fixed_twin": false,
+   "compiles": true,
+   "solc": "0.8.14",
+   "compile": {
+    "vulnerable": {
+     "compiles": true,
+     "solc": "0.8.14",
+     "solc_flags": [],
+     "tried": [
+      "0.8.14"
+     ],
+     "reason": null,
+     "error": null,
+     "closure_files": 6,
+     "unresolved_imports": 0,
+     "remappings": [
+      "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/"
+     ],
+     "case_fold": [],
+     "npm": {
+      "@openzeppelin/contracts": {
+       "version": "4.7.3",
+       "how": "no manifest entry: highest published before 2022-08-25"
+      }
+     },
+     "closure": "closures/secureum-stanford_secureum-stanford-c2-dex_vulnerable.json"
+    }
+   },
+   "sealed_match": false,
+   "dedupe": {
+    "re-precision-v1-universe": [
+     false
+    ],
+    "re-precision-v2-fresh": [
+     false
+    ],
+    "library-store": [
+     false
+    ],
+    "recovered-index": [
+     false
+    ]
+   },
+   "stored": "hash and URL only"
+  },
+  {
+   "id": "secureum-paris:secureum-paris-c2-modernweth",
+   "round": 2,
+   "step": 2,
+   "source": "secureum-paris",
+   "kind": "CTF challenge (location not documented; the contract uses nonReentrant)",
+   "production_code": false,
+   "location_documented": false,
+   "prior_exposure": null,
+   "fresh": true,
+   "sha256": "cd2e62391aea2ceefb76bc263c482853696e1a0a2d521a05928d92939c4177bf",
+   "origin": "https://github.com/secureum/amazex-dss-paris/blob/edf2dfd99dcc932de8df9ffc9789f01b1f96e57a/src/2_ModernWETH/ModernWETH.sol",
+   "licence": "none found",
+   "dataset_licence": "none found: hashes and URLs only",
+   "label": "reentrancy",
+   "label_source": "the challenge's README.md, 'Concepts you should be familiar with' list: src/2_ModernWETH/README.md: concept 'cross-function reentrancy' (and cross-contract); no function is named",
+   "location": {
+    "contract": "ModernWETH",
+    "functions": [],
+    "documented": false,
+    "lines": {},
+    "lines_from": "computed from the file: the documented functions' definitions"
+   },
+   "has_fixed_twin": false,
+   "compiles": true,
+   "solc": "0.8.33",
+   "compile": {
+    "vulnerable": {
+     "compiles": true,
+     "solc": "0.8.33",
+     "solc_flags": [],
+     "tried": [
+      "0.8.33"
+     ],
+     "reason": null,
+     "error": null,
+     "closure_files": 6,
+     "unresolved_imports": 0,
+     "remappings": [
+      "@openzeppelin/=lib/openzeppelin-contracts/"
+     ],
+     "case_fold": [],
+     "npm": {},
+     "closure": "closures/secureum-paris_secureum-paris-c2-modernweth_vulnerable.json"
+    }
+   },
+   "sealed_match": false,
+   "dedupe": {
+    "re-precision-v1-universe": [
+     false
+    ],
+    "re-precision-v2-fresh": [
+     false
+    ],
+    "library-store": [
+     false
+    ],
+    "recovered-index": [
+     false
+    ]
+   },
+   "stored": "hash and URL only"
+  }
+ ]
+}

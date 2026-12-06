@@ -1,0 +1,325 @@
+{
+ "schema": "agentsmith-re-corpus-candidates/1",
+ "note": "Step 2 candidates, written from each dataset's own documentation before any hash, dedupe or compile check. Labels and locations come from the cited documentation only; no engine output was read or produced. Functions are the documented exploit functions; line ranges are computed from the file by build_corpus.py. Round 2 (TSK, 2026-12-06): teaching and CTF sources not tied to a named real project; each source name checked against the public reserved and excluded lists and the blind-half rule only (the denied project check was not run).",
+ "datasets": {
+  "web3bugs": {
+   "repository": "https://github.com/ZhangZhuoSJTU/Web3Bugs",
+   "commit": "fd8544e84f0d6cea4b4d6a44ee62d8f7623648f4",
+   "licence": "MIT (dataset, LICENSE); each contest's code keeps its own licence (per file below)",
+   "label_doc": "results/bugs.csv (Bug Label L1 = Reentrancy, docs/standard.md) and reports/<contest>.md (the Code4rena report copy)"
+  },
+  "sereum": {
+   "repository": "https://github.com/uni-due-syssec/eth-reentrancy-attack-patterns",
+   "commit": "c9dfae511ef829488eaa2a895645bb1363ed2449",
+   "licence": "none found (no LICENSE file, no SPDX): hashes and URLs only",
+   "label_doc": "README.md (attack-pattern sections and the 'Expected' rows), companion to the NDSS'19 Sereum paper"
+  },
+  "ethernaut": {
+   "repository": "https://github.com/OpenZeppelin/ethernaut",
+   "commit": "d05643a40aa98c45d66247c69ffceab8f44dd8cb",
+   "licence": "repository AGPL-3.0; the level file carries SPDX MIT",
+   "label_doc": "client/src/gamedata/en/descriptions/levels/reentrancy.md and reentrancy_complete.md"
+  },
+  "wtf-solidity": {
+   "repository": "https://github.com/WTFAcademy/WTF-Solidity",
+   "commit": "4b70691ab0ab7418eb7b8707c30a2b0bfdf15ef0",
+   "licence": "code examples MIT (LICENSE, 'Licenses for code examples and snippets'); prose CC-BY-NC-SA-4.0",
+   "label_doc": "the lesson's readme.md at that commit (the last before the lessons moved to pragma ^0.8.34, which no pinned solc satisfies)"
+  },
+  "secureum-stanford": {
+   "repository": "https://github.com/secureum/defi-security-summit-stanford",
+   "commit": "dfccd15c95e8315286afb5dc94f81db7e63a863a",
+   "licence": "none found: hashes and URLs only",
+   "label_doc": "README.md, the challenge's 'Concepts you should be familiar with' list"
+  },
+  "secureum-paris": {
+   "repository": "https://github.com/secureum/amazex-dss-paris",
+   "commit": "edf2dfd99dcc932de8df9ffc9789f01b1f96e57a",
+   "licence": "none found: hashes and URLs only",
+   "label_doc": "the challenge's README.md, 'Concepts you should be familiar with' list"
+  }
+ },
+ "candidates": [
+  {
+   "id": "w3b-3-marginrouter",
+   "dataset": "web3bugs",
+   "path": "contracts/3/contracts/MarginRouter.sol",
+   "licence": "BUSL-1.1 (SPDX in file)",
+   "label": "reentrancy",
+   "label_source": "results/bugs.csv contest 3 H-01 label L1; reports/3.md H-01 'Re-entrancy bug allows inflating balance' (code-423n4/2021-04-marginswap-findings#19)",
+   "location": {
+    "contract": "MarginRouter",
+    "functions": [
+     "crossSwapExactTokensForTokens",
+     "_swap"
+    ],
+    "doc_lines": "the report quotes `pair.swap(...) // can re-enter here` inside _swap"
+   },
+   "fixed": null,
+   "npm_root": null,
+   "npm_cutoff": "2021-04-02",
+   "kind": "audit finding (Code4rena 2021-04, High)",
+   "round": 1
+  },
+  {
+   "id": "w3b-36-auction",
+   "dataset": "web3bugs",
+   "path": "contracts/36/contracts/contracts/Auction.sol",
+   "licence": "ISC (contest package.json; no SPDX in file)",
+   "label": "reentrancy",
+   "label_source": "results/bugs.csv contest 36 H-01 and H-03, label L1; reports/36.md H-01 'Re-entrancy in settleAuction allow stealing all funds' (#223) and H-03 'Reentrancy in settleAuction()' (#31)",
+   "location": {
+    "contract": "Auction",
+    "functions": [
+     "settleAuction"
+    ],
+    "doc_lines": "H-03: settleAuction() calls withdrawBounty() before setting auctionOngoing = false"
+   },
+   "fixed": {
+    "path": "contracts/41/contracts/contracts/Auction.sol",
+    "evidence": "the sponsor's next Code4rena round (2021-10-defiprotocol, contest 41): settleAuction gains nonReentrant and the bond transfer and withdrawBounty move after the state updates (diff at the labelled function)"
+   },
+   "npm_root": "contracts/36/contracts",
+   "npm_cutoff": "2021-09-16",
+   "kind": "audit finding (Code4rena 2021-09, High x2)",
+   "round": 1
+  },
+  {
+   "id": "w3b-36-basket",
+   "dataset": "web3bugs",
+   "path": "contracts/36/contracts/contracts/Basket.sol",
+   "licence": "ISC (contest package.json; no SPDX in file)",
+   "label": "reentrancy",
+   "label_source": "reports/36.md M-10 '`burn` and `mintTo` in `Basket.sol` vulnerable to reentrancy' (#248), judged Medium; the report says the warden used Slither",
+   "location": {
+    "contract": "Basket",
+    "functions": [
+     "mintTo",
+     "burn"
+    ],
+    "doc_lines": "report links Basket.sol#L82 (mintTo) and #L96 (burn) at contest commit 52b74824"
+   },
+   "fixed": {
+    "path": "contracts/41/contracts/contracts/Basket.sol",
+    "evidence": "contest 41 (next round): mint, mintTo and burn gain nonReentrant (diff at the labelled functions)"
+   },
+   "npm_root": "contracts/36/contracts",
+   "npm_cutoff": "2021-09-16",
+   "kind": "audit finding (Code4rena 2021-09, Medium)",
+   "round": 1
+  },
+  {
+   "id": "w3b-41-factory",
+   "dataset": "web3bugs",
+   "path": "contracts/41/contracts/contracts/Factory.sol",
+   "licence": "ISC (contest package.json; no SPDX in file)",
+   "label": "reentrancy",
+   "label_source": "reports/41.md M-05 'createBasket re-entrancy' (#85), sponsor confirmed, Medium; no proof of concept in the report",
+   "location": {
+    "contract": "Factory",
+    "functions": [
+     "createBasket"
+    ],
+    "doc_lines": "createBasket interacts with arbitrary tokens in a loop"
+   },
+   "fixed": null,
+   "npm_root": "contracts/41/contracts",
+   "npm_cutoff": "2021-10-08",
+   "kind": "audit finding (Code4rena 2021-10, Medium)",
+   "round": 1
+  },
+  {
+   "id": "sereum-simple",
+   "dataset": "sereum",
+   "path": "simple.sol",
+   "licence": "none found",
+   "label": "reentrancy",
+   "label_source": "README.md tool table column 'Simple' (vulnerable example per pattern)",
+   "location": {
+    "contract": "SimpleDAO",
+    "functions": [
+     "withdraw"
+    ]
+   },
+   "fixed": null,
+   "kind": "research example (file also holds the attacker contract)",
+   "round": 1
+  },
+  {
+   "id": "sereum-cross-function",
+   "dataset": "sereum",
+   "path": "cross-function.sol",
+   "licence": "none found",
+   "label": "reentrancy",
+   "label_source": "README.md 'Cross-function re-entrancy': vulnerable starting with withdrawAll, re-entered at exchangeAndWithdrawToken",
+   "location": {
+    "contract": "Token",
+    "functions": [
+     "withdrawAll",
+     "exchangeAndWithdrawToken"
+    ]
+   },
+   "fixed": null,
+   "kind": "research example (file also holds the attacker contract)",
+   "round": 1
+  },
+  {
+   "id": "sereum-delegated",
+   "dataset": "sereum",
+   "path": "delegated.sol",
+   "licence": "none found",
+   "label": "reentrancy",
+   "label_source": "README.md 'Delegated re-entrancy': the re-entrancy vulnerability in the withdraw function of Bank",
+   "location": {
+    "contract": "Bank",
+    "functions": [
+     "withdraw"
+    ]
+   },
+   "fixed": null,
+   "kind": "research example (file also holds the attacker contract)",
+   "round": 1
+  },
+  {
+   "id": "sereum-create-based",
+   "dataset": "sereum",
+   "path": "create-based.sol",
+   "licence": "none found",
+   "label": "reentrancy",
+   "label_source": "README.md 'Create-based re-entrancy': re-entry during a sub-contract constructor created by Bank",
+   "location": {
+    "contract": "Bank",
+    "functions": [
+     "withdraw"
+    ]
+   },
+   "fixed": null,
+   "kind": "research example (file also holds the attacker contract)",
+   "round": 1
+  },
+  {
+   "id": "sereum-manual-lock",
+   "dataset": "sereum",
+   "path": "manual-lock.sol",
+   "licence": "none found",
+   "label": "reentrancy",
+   "label_source": "README.md 'Testcase: manual lock': VulnBankNoLock (same-function) and VulnBankBuggyLock (cross-function) vulnerable; VulnBankSecureLock not vulnerable (Expected row)",
+   "location": {
+    "contract": "VulnBankNoLock, VulnBankBuggyLock",
+    "functions": [
+     "withdrawBalance",
+     "transfer"
+    ]
+   },
+   "fixed": null,
+   "kind": "research example (one file: two vulnerable contracts, one documented-safe contract VulnBankSecureLock, two attacker contracts)",
+   "round": 1
+  },
+  {
+   "id": "sereum-unconditional",
+   "dataset": "sereum",
+   "path": "unconditional.sol",
+   "licence": "none found",
+   "label": "reentrancy",
+   "label_source": "README.md 'Unconditional Re-Entrancy': exploitable only with a re-entrancy vulnerability",
+   "location": {
+    "contract": "VulnBank",
+    "functions": [
+     "withdrawAll"
+    ]
+   },
+   "fixed": null,
+   "kind": "research example (file also holds the attacker contract)",
+   "round": 1
+  },
+  {
+   "id": "ethernaut-reentrance",
+   "dataset": "ethernaut",
+   "path": "contracts/src/levels/Reentrance.sol",
+   "licence": "MIT (SPDX in file); repository AGPL-3.0",
+   "label": "reentrancy",
+   "label_source": "client/src/gamedata/en/descriptions/levels/reentrancy.md and reentrancy_complete.md (level 'Re-entrancy')",
+   "location": {
+    "contract": "Reentrance",
+    "functions": [
+     "withdraw"
+    ]
+   },
+   "fixed": null,
+   "project_root": "contracts",
+   "kind": "educational CTF level",
+   "round": 1,
+   "prior_exposure": "eval/production-cycle-1: the project's Ethernaut cycle ran on OpenZeppelin/ethernaut at this same commit and lists Reentrance.withdraw as an expected reentrancy finding (found in round 2; the file is seen, not fresh)"
+  },
+  {
+   "id": "wtf-s01-reentrancy",
+   "dataset": "wtf-solidity",
+   "path": "S01_ReentrancyAttack/ReentrancyAttack.sol",
+   "licence": "MIT (code examples)",
+   "round": 2,
+   "label": "reentrancy",
+   "label_source": "S01_ReentrancyAttack/readme.md: Bank.withdraw() 'has a reentrancy vulnerability' (line 70); the readme presents GoodBank (checks-effects-interactions) and ProtectedBank (reentrancy lock) as the fixes, in the same file",
+   "location": {
+    "contract": "Bank",
+    "functions": [
+     "withdraw"
+    ]
+   },
+   "fixed": null,
+   "kind": "teaching example (same file also holds the attacker and two documented-fixed contracts)"
+  },
+  {
+   "id": "wtf-s16-nft-reentrancy",
+   "dataset": "wtf-solidity",
+   "path": "S16_NFTReentrancy/NFTReentrancy.sol",
+   "licence": "MIT (code examples)",
+   "round": 2,
+   "label": "reentrancy",
+   "label_source": "S16_NFTReentrancy/readme.md: mint() 'has a reentrancy vulnerability' (line 44); the attack point is mint() calling _safeMint (line 70)",
+   "location": {
+    "contract": "NFTReentrancy",
+    "functions": [
+     "mint"
+    ]
+   },
+   "fixed": null,
+   "npm_root": null,
+   "npm_cutoff": "2024-03-13",
+   "kind": "teaching example (file also holds the attacker contract)"
+  },
+  {
+   "id": "secureum-stanford-c2-dex",
+   "dataset": "secureum-stanford",
+   "path": "challenges_sources/Challenge2.DEX.sol",
+   "licence": "none found",
+   "round": 2,
+   "label": "reentrancy",
+   "label_source": "README.md Challenge 2 (InsecureDexLP): concepts listed are AMMs, ERC223's fallback and 'the concept of reentrancy attack'; no function is named",
+   "location": {
+    "contract": "InsecureDexLP",
+    "functions": [],
+    "documented": false
+   },
+   "fixed": null,
+   "npm_root": null,
+   "npm_cutoff": "2022-08-25",
+   "kind": "CTF challenge (location not documented)"
+  },
+  {
+   "id": "secureum-paris-c2-modernweth",
+   "dataset": "secureum-paris",
+   "path": "src/2_ModernWETH/ModernWETH.sol",
+   "licence": "none found",
+   "round": 2,
+   "label": "reentrancy",
+   "label_source": "src/2_ModernWETH/README.md: concept 'cross-function reentrancy' (and cross-contract); no function is named",
+   "location": {
+    "contract": "ModernWETH",
+    "functions": [],
+    "documented": false
+   },
+   "fixed": null,
+   "kind": "CTF challenge (location not documented; the contract uses nonReentrant)"
+  }
+ ]
+}
