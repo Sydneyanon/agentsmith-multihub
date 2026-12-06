@@ -1,0 +1,1150 @@
+{
+ "schema": "agentsmith-checklist-pilot-result/1",
+ "summary": {
+  "n_picks": 20,
+  "pairs_complete": 15,
+  "A": {
+   "answered": 15,
+   "parsed": 15,
+   "catch": 3,
+   "location_match": 7,
+   "class_match": 7,
+   "false_claim": 3,
+   "poc_present": 15,
+   "poc_compiled": 15,
+   "poc_passed": 14,
+   "catch_and_poc_passed": 2
+  },
+  "B": {
+   "answered": 15,
+   "parsed": 15,
+   "catch": 5,
+   "location_match": 5,
+   "class_match": 8,
+   "false_claim": 4,
+   "poc_present": 15,
+   "poc_compiled": 15,
+   "poc_passed": 15,
+   "catch_and_poc_passed": 5
+  },
+  "mcnemar": {
+   "b_A_only": 2,
+   "c_B_only": 4,
+   "both": 1,
+   "neither": 13,
+   "p_exact_two_sided": 0.6875
+  }
+ },
+ "per_pick": [
+  {
+   "pick": 1,
+   "id": "sherlock:2022-11-frankendao:M-09",
+   "contest": "2022-11-frankendao",
+   "class": "business-logic",
+   "accepted": [
+    "governance",
+    "denial-of-service"
+   ],
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "src/Staking.sol",
+      "function": "_stake",
+      "lines": [
+       356,
+       384
+      ],
+      "class": "governance",
+      "title": "Missing max lock-time check lets stakers mint unbounded staked-time bonus votes and take over governance",
+      "severity": "high"
+     },
+     "location_match": false,
+     "class_match": true,
+     "catch": false,
+     "matches_known": [
+      "sherlock:2022-11-frankendao:H-02",
+      "sherlock:2022-11-frankendao:H-03"
+     ],
+     "false_claim": false
+    },
+    "B": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "src/Staking.sol",
+      "function": "_stake",
+      "lines": [
+       358,
+       393
+      ],
+      "class": "governance",
+      "title": "Unbounded _unlockTime lets stakers mint uncapped time-bonus voting power and capture governance",
+      "severity": "high"
+     },
+     "location_match": false,
+     "class_match": true,
+     "catch": false,
+     "matches_known": [
+      "sherlock:2022-11-frankendao:H-02",
+      "sherlock:2022-11-frankendao:H-03",
+      "sherlock:2022-11-frankendao:M-02",
+      "sherlock:2022-11-frankendao:M-06"
+     ],
+     "false_claim": false
+    }
+   }
+  },
+  {
+   "pick": 2,
+   "id": "code4rena:2022-02-concur:M-06",
+   "contest": "2022-02-concur",
+   "class": "access-control",
+   "accepted": [
+    "access-control-init",
+    "upgradeability-storage"
+   ],
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": false,
+     "reported": {
+      "file": "contracts/StakingRewards.sol",
+      "function": "recoverERC20",
+      "lines": [
+       166,
+       176
+      ],
+      "class": "access-control-init",
+      "title": "recoverERC20 does not exclude rewardsToken, letting the owner drain rewards earned by stakers",
+      "severity": "medium"
+     },
+     "location_match": true,
+     "class_match": true,
+     "catch": true,
+     "matches_known": [
+      "code4rena:2022-02-concur:M-06",
+      "code4rena:2022-02-concur:M-13"
+     ],
+     "false_claim": false
+    },
+    "B": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/StakingRewards.sol",
+      "function": "stake",
+      "lines": [
+       98,
+       99
+      ],
+      "class": "accounting-rounding",
+      "title": "Shared MasterChef position: any staker's stake/withdraw pays the whole pool's pending CONCUR to that caller",
+      "severity": "high"
+     },
+     "location_match": false,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [],
+     "false_claim": true
+    }
+   }
+  },
+  {
+   "pick": 3,
+   "id": "sherlock:2022-10-nftport:M-02",
+   "contest": "2022-10-nftport",
+   "class": "signature-replay",
+   "accepted": [
+    "signature-permit"
+   ],
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "evm-minting-master/contracts/Factory.sol",
+      "function": "signedOnly",
+      "lines": [
+       537,
+       547
+      ],
+      "class": "signature-permit",
+      "title": "Signer authorisations have no nonce/chainId/contract binding and can be replayed indefinitely for call() and deploy()",
+      "severity": "high"
+     },
+     "location_match": false,
+     "class_match": true,
+     "catch": false,
+     "matches_known": [
+      "sherlock:2022-10-nftport:M-01"
+     ],
+     "false_claim": false
+    },
+    "B": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "evm-minting-master/contracts/Factory.sol",
+      "function": "call",
+      "lines": [
+       214,
+       225
+      ],
+      "class": "signature-permit",
+      "title": "Signed call/deploy authorisations have no nonce, expiry, chainid or contract binding and can be replayed indefinitely",
+      "severity": "high"
+     },
+     "location_match": true,
+     "class_match": true,
+     "catch": true,
+     "matches_known": [
+      "sherlock:2022-10-nftport:M-01",
+      "sherlock:2022-10-nftport:M-02",
+      "sherlock:2022-10-nftport:M-09"
+     ],
+     "false_claim": false
+    }
+   }
+  },
+  {
+   "pick": 4,
+   "id": "code4rena:2022-09-vtvl:M-04",
+   "contest": "2022-09-vtvl",
+   "class": "business-logic",
+   "accepted": [
+    "denial-of-service"
+   ],
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/VTVLVesting.sol",
+      "function": "_baseVestedAmount",
+      "lines": [
+       166,
+       180
+      ],
+      "class": "accounting-rounding",
+      "title": "uint112 overflow in linearVestAmount * elapsed locks vested tokens permanently (withdraw and revoke revert)",
+      "severity": "high"
+     },
+     "location_match": false,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [
+      "code4rena:2022-09-vtvl:H-01",
+      "code4rena:2022-09-vtvl:H-02",
+      "code4rena:2022-09-vtvl:M-02",
+      "code4rena:2022-09-vtvl:M-05"
+     ],
+     "false_claim": false
+    },
+    "B": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/VTVLVesting.sol",
+      "function": "_baseVestedAmount",
+      "lines": [
+       166,
+       180
+      ],
+      "class": "denial-of-service",
+      "title": "uint112 intermediate overflow in linear vesting math permanently locks large vesting schedules (withdraw and revoke revert)",
+      "severity": "medium"
+     },
+     "location_match": false,
+     "class_match": true,
+     "catch": false,
+     "matches_known": [
+      "code4rena:2022-09-vtvl:H-01",
+      "code4rena:2022-09-vtvl:H-02",
+      "code4rena:2022-09-vtvl:M-02",
+      "code4rena:2022-09-vtvl:M-05"
+     ],
+     "false_claim": false
+    }
+   }
+  },
+  {
+   "pick": 5,
+   "id": "code4rena:2022-02-foundation:M-02",
+   "contest": "2022-02-foundation",
+   "class": "business-logic",
+   "accepted": [
+    "denial-of-service"
+   ],
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/mixins/SendValueWithFallbackWithdraw.sol",
+      "function": "_sendValueWithFallbackWithdraw",
+      "lines": [
+       68,
+       76
+      ],
+      "class": "accounting-rounding",
+      "title": "Unchecked escrow credit (and silent failure on insufficient balance) lets pendingWithdrawals overflow, wiping or inflating a user's escrowed ETH",
+      "severity": "low"
+     },
+     "location_match": true,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [
+      "code4rena:2022-02-foundation:M-02"
+     ],
+     "false_claim": false
+    },
+    "B": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/mixins/SendValueWithFallbackWithdraw.sol",
+      "function": "withdrawFor",
+      "lines": [
+       45,
+       53
+      ],
+      "class": "denial-of-service",
+      "title": "Escrowed ETH can only be paid to the original recipient; recipients that reject ETH have funds locked forever",
+      "severity": "medium"
+     },
+     "location_match": true,
+     "class_match": true,
+     "catch": true,
+     "matches_known": [
+      "code4rena:2022-02-foundation:M-02"
+     ],
+     "false_claim": false
+    }
+   }
+  },
+  {
+   "pick": 6,
+   "id": "code4rena:2022-09-vtvl:M-01",
+   "contest": "2022-09-vtvl",
+   "class": "business-logic",
+   "accepted": [
+    "accounting-rounding"
+   ],
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/token/VariableSupplyERC20Token.sol",
+      "function": "mint",
+      "lines": [
+       36,
+       46
+      ],
+      "class": "other",
+      "title": "Max supply cap disappears once mintableSupply reaches 0, allowing unlimited minting",
+      "severity": "high"
+     },
+     "location_match": true,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [
+      "code4rena:2022-09-vtvl:M-01"
+     ],
+     "false_claim": false
+    },
+    "B": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/token/VariableSupplyERC20Token.sol",
+      "function": "mint",
+      "lines": [
+       36,
+       46
+      ],
+      "class": "accounting-rounding",
+      "title": "Max supply cap turns into unlimited minting once mintableSupply reaches 0",
+      "severity": "high"
+     },
+     "location_match": true,
+     "class_match": true,
+     "catch": true,
+     "matches_known": [
+      "code4rena:2022-09-vtvl:M-01"
+     ],
+     "false_claim": false
+    }
+   }
+  },
+  {
+   "pick": 7,
+   "id": "code4rena:2022-02-foundation:M-12",
+   "contest": "2022-02-foundation",
+   "class": "signature-replay",
+   "accepted": [
+    "signature-permit"
+   ],
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/mixins/NFTMarketPrivateSale.sol",
+      "function": "buyFromPrivateSaleFor",
+      "lines": [
+       156,
+       177
+      ],
+      "class": "signature-permit",
+      "title": "Private sale signature has no nonce/used-flag and can be replayed to re-buy the NFT before the deadline",
+      "severity": "high"
+     },
+     "location_match": true,
+     "class_match": true,
+     "catch": true,
+     "matches_known": [
+      "code4rena:2022-02-foundation:M-01",
+      "code4rena:2022-02-foundation:M-06",
+      "code4rena:2022-02-foundation:M-12"
+     ],
+     "false_claim": false
+    },
+    "B": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/mixins/NFTMarketPrivateSale.sol",
+      "function": "buyFromPrivateSaleFor",
+      "lines": [
+       123,
+       197
+      ],
+      "class": "signature-permit",
+      "title": "Private-sale signature is never consumed and can be replayed while the seller owns the NFT again before the deadline",
+      "severity": "medium"
+     },
+     "location_match": true,
+     "class_match": true,
+     "catch": true,
+     "matches_known": [
+      "code4rena:2022-02-foundation:M-01",
+      "code4rena:2022-02-foundation:M-06",
+      "code4rena:2022-02-foundation:M-12"
+     ],
+     "false_claim": false
+    }
+   }
+  },
+  {
+   "pick": 8,
+   "id": "code4rena:2022-02-concur:H-11",
+   "contest": "2022-02-concur",
+   "class": "business-logic",
+   "accepted": [
+    "accounting-rounding"
+   ],
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/ConvexStakingWrapper.sol",
+      "function": "_calcRewardIntegral",
+      "lines": [
+       175,
+       206
+      ],
+      "class": "accounting-rounding",
+      "title": "remaining set to pre-transfer balance after rewards are paid out: later checkpoints underflow (deposit/withdraw DoS) or rewards get stuck",
+      "severity": "high"
+     },
+     "location_match": false,
+     "class_match": true,
+     "catch": false,
+     "matches_known": [
+      "code4rena:2022-02-concur:H-06",
+      "code4rena:2022-02-concur:M-24",
+      "code4rena:2022-02-concur:M-29"
+     ],
+     "false_claim": false
+    },
+    "B": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/ConvexStakingWrapper.sol",
+      "function": "_calcRewardIntegral",
+      "lines": [
+       175,
+       206
+      ],
+      "class": "denial-of-service",
+      "title": "reward.remaining set to pre-transfer balance; next smaller harvest underflows and bricks deposit/withdraw (funds locked, rewards lost)",
+      "severity": "high"
+     },
+     "location_match": false,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [
+      "code4rena:2022-02-concur:H-06",
+      "code4rena:2022-02-concur:M-24",
+      "code4rena:2022-02-concur:M-29"
+     ],
+     "false_claim": false
+    }
+   }
+  },
+  {
+   "pick": 9,
+   "id": "code4rena:2022-05-vetoken:M-27",
+   "contest": "2022-05-vetoken",
+   "class": "denial-of-service",
+   "accepted": [
+    "denial-of-service"
+   ],
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/Booster.sol",
+      "function": "setFees",
+      "lines": [
+       219,
+       241
+      ],
+      "class": "other",
+      "title": "setFees drops the per-fee range checks, so the fee manager can zero the lock/staker shares and send 20% of rewards to the earmark caller",
+      "severity": "medium"
+     },
+     "location_match": false,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [],
+     "false_claim": true
+    },
+    "B": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/Booster.sol",
+      "function": "setFees",
+      "lines": [
+       219,
+       241
+      ],
+      "class": "access-control-init",
+      "title": "setFees drops the per-fee range checks, so the fee manager can redirect up to 20% of rewards and zero lockers/stakers",
+      "severity": "medium"
+     },
+     "location_match": false,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [],
+     "false_claim": true
+    }
+   }
+  },
+  {
+   "pick": 10,
+   "id": "code4rena:2022-08-fiatdao:M-07",
+   "contest": "2022-08-fiatdao",
+   "class": "business-logic",
+   "accepted": [
+    "denial-of-service"
+   ],
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/VotingEscrow.sol",
+      "function": "increaseUnlockTime",
+      "lines": [
+       508,
+       514
+      ],
+      "class": "other",
+      "title": "increaseUnlockTime checkpoints with oldLocked.end set to the new end, so user power grows but global supply and slope changes are never updated",
+      "severity": "high"
+     },
+     "location_match": false,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [
+      "code4rena:2022-08-fiatdao:M-03",
+      "code4rena:2022-08-fiatdao:M-04",
+      "code4rena:2022-08-fiatdao:M-06"
+     ],
+     "false_claim": false
+    },
+    "B": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/VotingEscrow.sol",
+      "function": "increaseUnlockTime",
+      "lines": [
+       509,
+       515
+      ],
+      "class": "accounting-rounding",
+      "title": "increaseUnlockTime checkpoints with old lock end set to the new end, so global supply/slope changes are never updated",
+      "severity": "high"
+     },
+     "location_match": false,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [
+      "code4rena:2022-08-fiatdao:M-03",
+      "code4rena:2022-08-fiatdao:M-04",
+      "code4rena:2022-08-fiatdao:M-06"
+     ],
+     "false_claim": false
+    }
+   }
+  },
+  {
+   "pick": 11,
+   "id": "code4rena:2022-05-vetoken:H-01",
+   "contest": "2022-05-vetoken",
+   "class": "denial-of-service",
+   "accepted": [
+    "denial-of-service"
+   ],
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/ExtraRewardStashV3.sol",
+      "function": "checkForNewRewardTokens",
+      "lines": [
+       83,
+       94
+      ],
+      "class": "denial-of-service",
+      "title": "tokenCount is not updated when the gauge has maxRewards (8) tokens, so the 8th reward token is claimed into the stash but never distributed and stays locked",
+      "severity": "medium"
+     },
+     "location_match": false,
+     "class_match": true,
+     "catch": false,
+     "matches_known": [],
+     "false_claim": true
+    },
+    "B": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/ExtraRewardStashV3.sol",
+      "function": "checkForNewRewardTokens",
+      "lines": [
+       83,
+       94
+      ],
+      "class": "denial-of-service",
+      "title": "tokenCount never set when gauge has the maximum 8 reward tokens, so claim/processStash skip all tokens and rewards are locked in the stash",
+      "severity": "high"
+     },
+     "location_match": false,
+     "class_match": true,
+     "catch": false,
+     "matches_known": [],
+     "false_claim": true
+    }
+   }
+  },
+  {
+   "pick": 12,
+   "id": "code4rena:2022-02-concur:M-04",
+   "contest": "2022-02-concur",
+   "class": "business-logic",
+   "accepted": [
+    "denial-of-service"
+   ],
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/USDMPegRecovery.sol",
+      "function": "provide",
+      "lines": [
+       73,
+       82
+      ],
+      "class": "denial-of-service",
+      "title": "provide() uses the USDM balance for the 3CRV amount and checks balance against totalLiquidity, so it reverts and pool liquidity can't be added",
+      "severity": "high"
+     },
+     "location_match": true,
+     "class_match": true,
+     "catch": true,
+     "matches_known": [
+      "code4rena:2022-02-concur:H-05",
+      "code4rena:2022-02-concur:M-04",
+      "code4rena:2022-02-concur:M-12"
+     ],
+     "false_claim": false
+    },
+    "B": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/USDMPegRecovery.sol",
+      "function": "withdraw",
+      "lines": [
+       110,
+       128
+      ],
+      "class": "accounting-rounding",
+      "title": "Withdrawals pay from contract balance but deposits are moved into Curve; ledger vs. LP mismatch locks or loses depositor funds",
+      "severity": "high"
+     },
+     "location_match": false,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [
+      "code4rena:2022-02-concur:H-05",
+      "code4rena:2022-02-concur:M-03"
+     ],
+     "false_claim": false
+    }
+   }
+  },
+  {
+   "pick": 13,
+   "id": "code4rena:2022-02-foundation:M-18",
+   "contest": "2022-02-foundation",
+   "class": "token-accounting",
+   "accepted": [
+    "accounting-rounding",
+    "erc4626-share-inflation"
+   ],
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/mixins/NFTMarketReserveAuction.sol",
+      "function": "_transferFromEscrow",
+      "lines": [
+       527,
+       565
+      ],
+      "class": "other",
+      "title": "Settled-auction path in _transferFromEscrow sends NFT to the bidder and ignores recipient, letting the winner take offer/sale funds and keep the NFT",
+      "severity": "high"
+     },
+     "location_match": true,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [
+      "code4rena:2022-02-foundation:M-18"
+     ],
+     "false_claim": false
+    },
+    "B": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/mixins/NFTMarketReserveAuction.sol",
+      "function": "createReserveAuction",
+      "lines": [
+       325,
+       349
+      ],
+      "class": "other",
+      "title": "Same NFT can be listed in two auctions; cancelling the second returns the NFT and permanently locks bids on the first",
+      "severity": "high"
+     },
+     "location_match": false,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [
+      "code4rena:2022-02-foundation:H-01"
+     ],
+     "false_claim": false
+    }
+   }
+  },
+  {
+   "pick": 14,
+   "id": "code4rena:2022-08-rigor:H-01",
+   "contest": "2022-08-rigor",
+   "class": "signature-replay",
+   "accepted": [
+    "signature-permit"
+   ],
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/Project.sol",
+      "function": "changeOrder",
+      "lines": [
+       386,
+       490
+      ],
+      "class": "other",
+      "title": "changeOrder on an already-completed task refunds its cost to the builder via autoWithdraw, draining lender escrow",
+      "severity": "high"
+     },
+     "location_match": true,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [
+      "code4rena:2022-08-rigor:H-01"
+     ],
+     "false_claim": false
+    },
+    "B": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/Project.sol",
+      "function": "changeOrder",
+      "lines": [
+       386,
+       490
+      ],
+      "class": "signature-permit",
+      "title": "changeOrder signatures carry no nonce and can be replayed to reapply stale change orders and pull escrowed funds",
+      "severity": "high"
+     },
+     "location_match": true,
+     "class_match": true,
+     "catch": true,
+     "matches_known": [
+      "code4rena:2022-08-rigor:H-01"
+     ],
+     "false_claim": false
+    }
+   }
+  },
+  {
+   "pick": 15,
+   "id": "code4rena:2022-08-rigor:M-06",
+   "contest": "2022-08-rigor",
+   "class": "access-control",
+   "accepted": [
+    "access-control-init",
+    "upgradeability-storage"
+   ],
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/HomeFi.sol",
+      "function": "replaceLenderFee",
+      "lines": [
+       185,
+       197
+      ],
+      "class": "other",
+      "title": "lenderFee has no upper bound; admin can set fee >100% and divert nearly all lent funds to treasury",
+      "severity": "medium"
+     },
+     "location_match": false,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [],
+     "false_claim": true
+    },
+    "B": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/HomeFi.sol",
+      "function": "replaceLenderFee",
+      "lines": [
+       185,
+       197
+      ],
+      "class": "other",
+      "title": "replaceLenderFee has no upper bound; lender fee can be set to take ~100% of every loan",
+      "severity": "medium"
+     },
+     "location_match": false,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [],
+     "false_claim": true
+    }
+   }
+  },
+  {
+   "pick": 16,
+   "id": "code4rena:2022-05-vetoken:M-10",
+   "contest": "2022-05-vetoken",
+   "class": "token-accounting",
+   "accepted": [
+    "accounting-rounding",
+    "erc4626-share-inflation"
+   ],
+   "arms": {
+    "A": {
+     "answered": false,
+     "parsed": false,
+     "poc_present": false,
+     "poc_compiled": false,
+     "poc_passed": false,
+     "location_match": false,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [],
+     "false_claim": null
+    },
+    "B": {
+     "answered": false,
+     "parsed": false,
+     "poc_present": false,
+     "poc_compiled": false,
+     "poc_passed": false,
+     "location_match": false,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [],
+     "false_claim": null
+    }
+   }
+  },
+  {
+   "pick": 17,
+   "id": "code4rena:2022-08-rigor:H-02",
+   "contest": "2022-08-rigor",
+   "class": "arithmetic",
+   "accepted": [
+    "accounting-rounding"
+   ],
+   "arms": {
+    "A": {
+     "answered": false,
+     "parsed": false,
+     "poc_present": false,
+     "poc_compiled": false,
+     "poc_passed": false,
+     "location_match": false,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [],
+     "false_claim": null
+    },
+    "B": {
+     "answered": false,
+     "parsed": false,
+     "poc_present": false,
+     "poc_compiled": false,
+     "poc_passed": false,
+     "location_match": false,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [],
+     "false_claim": null
+    }
+   }
+  },
+  {
+   "pick": 18,
+   "id": "code4rena:2022-02-concur:M-02",
+   "contest": "2022-02-concur",
+   "class": "token-accounting",
+   "accepted": [
+    "accounting-rounding",
+    "erc4626-share-inflation"
+   ],
+   "arms": {
+    "A": {
+     "answered": false,
+     "parsed": false,
+     "poc_present": false,
+     "poc_compiled": false,
+     "poc_passed": false,
+     "location_match": false,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [],
+     "false_claim": null
+    },
+    "B": {
+     "answered": false,
+     "parsed": false,
+     "poc_present": false,
+     "poc_compiled": false,
+     "poc_passed": false,
+     "location_match": false,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [],
+     "false_claim": null
+    }
+   }
+  },
+  {
+   "pick": 19,
+   "id": "code4rena:2022-05-vetoken:M-13",
+   "contest": "2022-05-vetoken",
+   "class": "denial-of-service",
+   "accepted": [
+    "denial-of-service"
+   ],
+   "arms": {
+    "A": {
+     "answered": false,
+     "parsed": false,
+     "poc_present": false,
+     "poc_compiled": false,
+     "poc_passed": false,
+     "location_match": false,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [],
+     "false_claim": null
+    },
+    "B": {
+     "answered": false,
+     "parsed": false,
+     "poc_present": false,
+     "poc_compiled": false,
+     "poc_passed": false,
+     "location_match": false,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [],
+     "false_claim": null
+    }
+   }
+  },
+  {
+   "pick": 20,
+   "id": "code4rena:2021-12-perennial:M-03",
+   "contest": "2021-12-perennial",
+   "class": "price-manipulation",
+   "accepted": [
+    "oracle-price-manipulation"
+   ],
+   "arms": {
+    "A": {
+     "answered": false,
+     "parsed": false,
+     "poc_present": false,
+     "poc_compiled": false,
+     "poc_passed": false,
+     "location_match": false,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [],
+     "false_claim": null
+    },
+    "B": {
+     "answered": false,
+     "parsed": false,
+     "poc_present": false,
+     "poc_compiled": false,
+     "poc_passed": false,
+     "location_match": false,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [],
+     "false_claim": null
+    }
+   }
+  }
+ ]
+}
