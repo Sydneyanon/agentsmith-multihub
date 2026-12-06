@@ -1,0 +1,3518 @@
+{
+ "schema": "agentsmith-scout-1-sample/1",
+ "rules": "before any scout or engine output exists:\n  1. Candidates: the 19 DEV-LIB contests. Out: the 7 contests whose findings FEEDER-1 or HUNTER-2 used as their main sample\n     (2021-11-unlock, 2021-10-mochi, 2022-05-vetoken, 2022-10-nftport, 2022-02-concur, 2022-05-factorydao, 2022-02-foundation).\n     2022-02-foundation is the tool-fit practice project instead (eval/brief/SCOUT-1/tool-fit.md).\n  2. Scope: the contest README's in-scope list (SCOPE below, with where it comes from). The scout gets the whole repository; the\n     scope list is what it is told to rank in.\n  3. Size: in-scope file lines (wc -l of the scope files) between 450 and 5000 (\"roughly 500-4000\" in counted lines; contest\n     READMEs count fewer lines than wc -l, e.g. velodrome 3,443 counted against 4,543 file lines).\n  4. Known bugs: DEV-LIB rows of the contest with severity High or Medium, location tier `report-lines` or `report-file`\n     (`location_documented`), whose located file is in scope. `report-identifier` rows (function named, file inferred) are kept\n     apart (`identifier_only`) and are not graded in the primary metric.\n     - Findings that were a pick of CHECKLIST-PILOT, FEEDER-1 or HUNTER-2 are excluded (we know their earlier results).\n     - Findings at the same location (same file and the same function set) are one graded LOCATION; its member findings are listed.\n  5. Sealed check (hashes only, the DEV-LIB/MODERN-LIB method): the sha256 of every .sol file of each repository tree against every\n     *sha256 value in eval/brief/Q-017/heldout-manifest.json and eval/brief/N-12/heldout-2-manifest.json (\"pairs\" rule and the wide\n     rule: any 64-hex value in the raw file). Reservations (eval/reserved-sources.json): the blind-half rule on the lowercase\n     owner/repository of the contest and findings repositories, and the name tokens, on repository names and every in-scope path.\n     Not checked here (stated in the proposal): the `dev-pool-used` list (eval/dev-pool/used.json is a forbidden path); DEV-LIB's\n     project check passed these contests when DEV-LIB was built and is not re-run.\nOnly counts and hashes are written; nothing here reads a sealed folder.",
+ "checks": {
+  "sealed_hashes_pairs_rule": 70,
+  "sealed_hashes_wide_rule": 74,
+  "sol_files_hashed": 943,
+  "sealed_matches_pairs_rule": 0,
+  "sealed_matches_wide_rule": 0,
+  "blind_half_hits": 0,
+  "name_token_hits": 0,
+  "reserved_repository_hits": 0
+ },
+ "skipped": [
+  {
+   "contest": "2021-10-mochi",
+   "reason": "used as the main sample of FEEDER-1 or HUNTER-2"
+  },
+  {
+   "contest": "2021-11-unlock",
+   "reason": "used as the main sample of FEEDER-1 or HUNTER-2"
+  },
+  {
+   "contest": "2022-01-xdefi",
+   "reason": "no DEV-LIB finding rows"
+  },
+  {
+   "contest": "2022-02-concur",
+   "reason": "used as the main sample of FEEDER-1 or HUNTER-2"
+  },
+  {
+   "contest": "2022-05-factorydao",
+   "reason": "used as the main sample of FEEDER-1 or HUNTER-2"
+  },
+  {
+   "contest": "2022-05-vetoken",
+   "reason": "used as the main sample of FEEDER-1 or HUNTER-2"
+  },
+  {
+   "contest": "2022-10-nftport",
+   "reason": "used as the main sample of FEEDER-1 or HUNTER-2"
+  }
+ ],
+ "projects": [
+  {
+   "contest": "2021-04-marginswap",
+   "platform": "code4rena",
+   "repository": "https://github.com/code-423n4/2021-04-marginswap",
+   "commit": "412d4ff61c9dfedb2f7d2fe957d911f7dc4ccfcb",
+   "contest_end": "2021-04-07T23:59:00.000Z",
+   "report_date": "2021-05-03",
+   "scope_source": "README 'Contracts' list (all files of contracts/)",
+   "scope": [
+    "contracts/Admin.sol",
+    "contracts/BaseLending.sol",
+    "contracts/BondLending.sol",
+    "contracts/CrossMarginAccounts.sol",
+    "contracts/CrossMarginLiquidation.sol",
+    "contracts/CrossMarginTrading.sol",
+    "contracts/Fund.sol",
+    "contracts/HourlyBondSubscriptionLending.sol",
+    "contracts/IncentiveDistribution.sol",
+    "contracts/IncentivizedHolder.sol",
+    "contracts/IsolatedMarginAccounts.sol",
+    "contracts/IsolatedMarginLiquidation.sol",
+    "contracts/IsolatedMarginTrading.sol",
+    "contracts/Lending.sol",
+    "contracts/MarginRouter.sol",
+    "contracts/PriceAware.sol",
+    "contracts/RoleAware.sol",
+    "contracts/Roles.sol",
+    "contracts/UniswapStyleLib.sol"
+   ],
+   "scope_lines": 4021,
+   "tree_sol_files": 19,
+   "project_root": "",
+   "npm_root": "",
+   "npm_cutoff": "2021-04-02",
+   "sealed_matches": {
+    "pairs": 0,
+    "wide": 0
+   },
+   "blind_half_repos": [],
+   "name_token_hits": [],
+   "reserved_repo_hits": [],
+   "known_findings": 7,
+   "known_locations": [
+    {
+     "loc": "2021-04-marginswap#L01",
+     "file": "contracts/CrossMarginLiquidation.sol",
+     "functions": [
+      "liquidate",
+      "maintainerIsFailing"
+     ],
+     "lines": [
+      [
+       224,
+       230
+      ],
+      [
+       233,
+       336
+      ]
+     ],
+     "findings": [
+      "code4rena:2021-04-marginswap:M-04"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2021-04-marginswap#L02",
+     "file": "contracts/IncentiveDistribution.sol",
+     "functions": [],
+     "lines": [],
+     "findings": [
+      "code4rena:2021-04-marginswap:H-08",
+      "code4rena:2021-04-marginswap:H-09",
+      "code4rena:2021-04-marginswap:H-11"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2021-04-marginswap#L03",
+     "file": "contracts/IsolatedMarginTrading.sol",
+     "functions": [],
+     "lines": [],
+     "findings": [
+      "code4rena:2021-04-marginswap:M-10"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2021-04-marginswap#L04",
+     "file": "contracts/Lending.sol",
+     "functions": [],
+     "lines": [],
+     "findings": [
+      "code4rena:2021-04-marginswap:M-05"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2021-04-marginswap#L05",
+     "file": "contracts/MarginRouter.sol",
+     "functions": [],
+     "lines": [],
+     "findings": [
+      "code4rena:2021-04-marginswap:M-03"
+     ],
+     "max_severity": "Medium"
+    }
+   ],
+   "identifier_only": [
+    {
+     "id": "code4rena:2021-04-marginswap:H-02",
+     "severity": "High",
+     "class": "input-validation",
+     "tier": "report-identifier",
+     "file": "contracts/MarginRouter.sol",
+     "lines": [
+      [
+       189,
+       218
+      ],
+      [
+       221,
+       233
+      ],
+      [
+       282,
+       305
+      ]
+     ],
+     "functions": [
+      "_swap",
+      "_swapExactT4T",
+      "crossSwapExactTokensForTokens"
+     ],
+     "file_sha256": "02cc16d7e22b9efe3e5095133b4e362dbe55d5db8692d1e4113151b273923bd7"
+    },
+    {
+     "id": "code4rena:2021-04-marginswap:H-03",
+     "severity": "High",
+     "class": "price-manipulation",
+     "tier": "report-identifier",
+     "file": "contracts/PriceAware.sol",
+     "lines": [
+      [
+       60,
+       87
+      ]
+     ],
+     "functions": [
+      "getCurrentPriceInPeg"
+     ],
+     "file_sha256": "b8aaadc58503d9ac1b86405dc5282b8b1d0b467cae4c1e68a9a2c8ad9efb3829"
+    },
+    {
+     "id": "code4rena:2021-04-marginswap:H-04",
+     "severity": "High",
+     "class": "token-accounting",
+     "tier": "report-identifier",
+     "file": "contracts/BaseLending.sol",
+     "lines": [
+      [
+       31,
+       38
+      ]
+     ],
+     "functions": [
+      "applyInterest"
+     ],
+     "file_sha256": "f2b9dbe77edff7b4ff7112044af0269a8cd06030efd10cc50d2979d366c37e4e"
+    },
+    {
+     "id": "code4rena:2021-04-marginswap:H-07",
+     "severity": "High",
+     "class": "business-logic",
+     "tier": "report-identifier",
+     "file": "contracts/CrossMarginAccounts.sol",
+     "lines": [
+      [
+       58,
+       68
+      ]
+     ],
+     "functions": [
+      "addHolding"
+     ],
+     "file_sha256": "ea2b399efae9480c4be0211b5c0f835c54058571488e41ac9875910cd3932993"
+    },
+    {
+     "id": "code4rena:2021-04-marginswap:M-02",
+     "severity": "Medium",
+     "class": "input-validation",
+     "tier": "report-identifier",
+     "file": "contracts/PriceAware.sol",
+     "lines": [
+      [
+       164,
+       196
+      ]
+     ],
+     "functions": [
+      "setLiquidationPath"
+     ],
+     "file_sha256": "b8aaadc58503d9ac1b86405dc5282b8b1d0b467cae4c1e68a9a2c8ad9efb3829"
+    }
+   ],
+   "excluded_findings": [],
+   "role": "sample"
+  },
+  {
+   "contest": "2021-09-defiProtocol",
+   "platform": "code4rena",
+   "repository": "https://github.com/code-423n4/2021-09-defiProtocol",
+   "commit": "52b74824c42acbcd64248f68c40128fe3a82caf6",
+   "contest_end": "2021-09-22T23:59:00.000Z",
+   "report_date": "2022-01-26",
+   "scope_source": "README lines 11-17",
+   "scope": [
+    "contracts/contracts/Factory.sol",
+    "contracts/contracts/Basket.sol",
+    "contracts/contracts/Auction.sol"
+   ],
+   "scope_lines": 520,
+   "tree_sol_files": 7,
+   "project_root": "",
+   "npm_root": "contracts",
+   "npm_cutoff": "2021-09-16",
+   "sealed_matches": {
+    "pairs": 0,
+    "wide": 0
+   },
+   "blind_half_repos": [],
+   "name_token_hits": [],
+   "reserved_repo_hits": [],
+   "known_findings": 21,
+   "known_locations": [
+    {
+     "loc": "2021-09-defiProtocol#L01",
+     "file": "contracts/contracts/Auction.sol",
+     "functions": [
+      "bondBurn",
+      "settleAuction"
+     ],
+     "lines": [
+      [
+       79,
+       79
+      ],
+      [
+       111,
+       111
+      ]
+     ],
+     "findings": [
+      "code4rena:2021-09-defiProtocol:M-05"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2021-09-defiProtocol#L02",
+     "file": "contracts/contracts/Auction.sol",
+     "functions": [
+      "bondForRebalance",
+      "settleAuction"
+     ],
+     "lines": [
+      [
+       54,
+       67
+      ],
+      [
+       69,
+       109
+      ]
+     ],
+     "findings": [
+      "code4rena:2021-09-defiProtocol:M-15"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2021-09-defiProtocol#L03",
+     "file": "contracts/contracts/Auction.sol",
+     "functions": [
+      "settleAuction"
+     ],
+     "lines": [
+      [
+       89,
+       91
+      ],
+      [
+       89,
+       91
+      ],
+      [
+       89,
+       99
+      ],
+      [
+       69,
+       69
+      ],
+      [
+       89,
+       89
+      ]
+     ],
+     "findings": [
+      "code4rena:2021-09-defiProtocol:M-07",
+      "code4rena:2021-09-defiProtocol:M-08",
+      "code4rena:2021-09-defiProtocol:M-11",
+      "code4rena:2021-09-defiProtocol:M-19",
+      "code4rena:2021-09-defiProtocol:M-23"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2021-09-defiProtocol#L04",
+     "file": "contracts/contracts/Auction.sol",
+     "functions": [
+      "withdrawBounty"
+     ],
+     "lines": [
+      [
+       146,
+       146
+      ],
+      [
+       143,
+       143
+      ],
+      [
+       143,
+       143
+      ],
+      [
+       143,
+       147
+      ]
+     ],
+     "findings": [
+      "code4rena:2021-09-defiProtocol:M-01",
+      "code4rena:2021-09-defiProtocol:M-16",
+      "code4rena:2021-09-defiProtocol:M-22"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2021-09-defiProtocol#L05",
+     "file": "contracts/contracts/Basket.sol",
+     "functions": [
+      "approveUnderlying"
+     ],
+     "lines": [
+      [
+       224,
+       228
+      ]
+     ],
+     "findings": [
+      "code4rena:2021-09-defiProtocol:M-17"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2021-09-defiProtocol#L06",
+     "file": "contracts/contracts/Basket.sol",
+     "functions": [
+      "auctionBurn"
+     ],
+     "lines": [
+      [
+       102,
+       108
+      ]
+     ],
+     "findings": [
+      "code4rena:2021-09-defiProtocol:H-02"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2021-09-defiProtocol#L07",
+     "file": "contracts/contracts/Basket.sol",
+     "functions": [
+      "burn",
+      "mint",
+      "mintTo",
+      "publishNewIndex",
+      "pullUnderlying",
+      "validateWeights"
+     ],
+     "lines": [
+      [
+       53,
+       70
+      ],
+      [
+       72,
+       74
+      ],
+      [
+       76,
+       87
+      ],
+      [
+       89,
+       100
+      ],
+      [
+       170,
+       194
+      ],
+      [
+       237,
+       242
+      ]
+     ],
+     "findings": [
+      "code4rena:2021-09-defiProtocol:M-21"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2021-09-defiProtocol#L08",
+     "file": "contracts/contracts/Basket.sol",
+     "functions": [
+      "burn",
+      "mintTo"
+     ],
+     "lines": [
+      [
+       82,
+       82
+      ],
+      [
+       96,
+       96
+      ]
+     ],
+     "findings": [
+      "code4rena:2021-09-defiProtocol:M-10"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2021-09-defiProtocol#L09",
+     "file": "contracts/contracts/Basket.sol",
+     "functions": [
+      "handleFees",
+      "mintTo"
+     ],
+     "lines": [
+      [
+       124,
+       124
+      ],
+      [
+       76,
+       76
+      ]
+     ],
+     "findings": [
+      "code4rena:2021-09-defiProtocol:M-06"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2021-09-defiProtocol#L10",
+     "file": "contracts/contracts/Basket.sol",
+     "functions": [
+      "handleFees"
+     ],
+     "lines": [
+      [
+       118,
+       118
+      ],
+      [
+       110,
+       129
+      ],
+      [
+       118,
+       118
+      ]
+     ],
+     "findings": [
+      "code4rena:2021-09-defiProtocol:M-09",
+      "code4rena:2021-09-defiProtocol:M-14",
+      "code4rena:2021-09-defiProtocol:M-18"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2021-09-defiProtocol#L11",
+     "file": "contracts/contracts/Factory.sol",
+     "functions": [
+      "createBasket"
+     ],
+     "lines": [
+      [
+       106,
+       106
+      ]
+     ],
+     "findings": [
+      "code4rena:2021-09-defiProtocol:M-02"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2021-09-defiProtocol#L12",
+     "file": "contracts/contracts/Factory.sol",
+     "functions": [
+      "setAuctionDecrement",
+      "setAuctionMultiplier",
+      "setBondPercentDiv",
+      "setMinLicenseFee",
+      "setOwnerSplit"
+     ],
+     "lines": [
+      [
+       39,
+       59
+      ]
+     ],
+     "findings": [
+      "code4rena:2021-09-defiProtocol:M-03"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2021-09-defiProtocol#L13",
+     "file": "contracts/contracts/Factory.sol",
+     "functions": [
+      "setAuctionDecrement"
+     ],
+     "lines": [
+      [
+       43,
+       45
+      ]
+     ],
+     "findings": [
+      "code4rena:2021-09-defiProtocol:M-12"
+     ],
+     "max_severity": "Medium"
+    }
+   ],
+   "identifier_only": [
+    {
+     "id": "code4rena:2021-09-defiProtocol:M-13",
+     "severity": "Medium",
+     "class": "input-validation",
+     "tier": "report-identifier",
+     "file": "contracts/contracts/Factory.sol",
+     "lines": [
+      [
+       51,
+       53
+      ]
+     ],
+     "functions": [
+      "setBondPercentDiv"
+     ],
+     "file_sha256": "cc0ccea61c3e4994735ba7e310d6fda9e60807c64f3996922326162f2ad7256e"
+    },
+    {
+     "id": "code4rena:2021-09-defiProtocol:M-20",
+     "severity": "Medium",
+     "class": "input-validation",
+     "tier": "report-identifier",
+     "file": "contracts/contracts/Factory.sol",
+     "lines": [
+      [
+       47,
+       49
+      ]
+     ],
+     "functions": [
+      "setAuctionMultiplier"
+     ],
+     "file_sha256": "cc0ccea61c3e4994735ba7e310d6fda9e60807c64f3996922326162f2ad7256e"
+    }
+   ],
+   "excluded_findings": [],
+   "role": "sample"
+  },
+  {
+   "contest": "2021-10-defiProtocol",
+   "platform": "code4rena",
+   "repository": "https://github.com/code-423n4/2021-10-defiProtocol",
+   "commit": "7ca848f2779e2e64ed0b4756c02f0137ecd73e50",
+   "contest_end": "2021-10-10T23:59:00.000Z",
+   "report_date": "2022-01-26",
+   "scope_source": "README lines 11-17",
+   "scope": [
+    "contracts/contracts/Factory.sol",
+    "contracts/contracts/Basket.sol",
+    "contracts/contracts/Auction.sol"
+   ],
+   "scope_lines": 547,
+   "tree_sol_files": 7,
+   "project_root": "",
+   "npm_root": "contracts",
+   "npm_cutoff": "2021-10-08",
+   "sealed_matches": {
+    "pairs": 0,
+    "wide": 0
+   },
+   "blind_half_repos": [],
+   "name_token_hits": [],
+   "reserved_repo_hits": [],
+   "known_findings": 5,
+   "known_locations": [
+    {
+     "loc": "2021-10-defiProtocol#L01",
+     "file": "contracts/contracts/Auction.sol",
+     "functions": [
+      "settleAuction"
+     ],
+     "lines": [
+      [
+       95,
+       95
+      ]
+     ],
+     "findings": [
+      "code4rena:2021-10-defiProtocol:M-08"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2021-10-defiProtocol#L02",
+     "file": "contracts/contracts/Basket.sol",
+     "functions": [
+      "mint",
+      "mintTo"
+     ],
+     "lines": [
+      [
+       83,
+       88
+      ]
+     ],
+     "findings": [
+      "code4rena:2021-10-defiProtocol:M-01"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2021-10-defiProtocol#L03",
+     "file": "contracts/contracts/Basket.sol",
+     "functions": [
+      "pullUnderlying"
+     ],
+     "lines": [
+      [
+       256,
+       256
+      ]
+     ],
+     "findings": [
+      "code4rena:2021-10-defiProtocol:M-04"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2021-10-defiProtocol#L04",
+     "file": "contracts/contracts/Basket.sol",
+     "functions": [],
+     "lines": [],
+     "findings": [
+      "code4rena:2021-10-defiProtocol:H-01",
+      "code4rena:2021-10-defiProtocol:M-07"
+     ],
+     "max_severity": "High"
+    }
+   ],
+   "identifier_only": [
+    {
+     "id": "code4rena:2021-10-defiProtocol:M-02",
+     "severity": "Medium",
+     "class": "denial-of-service",
+     "tier": "report-identifier",
+     "file": "contracts/contracts/Auction.sol",
+     "lines": [
+      [
+       72,
+       116
+      ]
+     ],
+     "functions": [
+      "settleAuction"
+     ],
+     "file_sha256": "4cd56c9dd37bcca858a23f163d5d88a9357a47b20de2bc6ddc0fb9f5a6a3cfe7"
+    },
+    {
+     "id": "code4rena:2021-10-defiProtocol:M-03",
+     "severity": "Medium",
+     "class": "denial-of-service",
+     "tier": "report-identifier",
+     "file": "contracts/contracts/Auction.sol",
+     "lines": [
+      [
+       57,
+       70
+      ]
+     ],
+     "functions": [
+      "bondForRebalance"
+     ],
+     "file_sha256": "4cd56c9dd37bcca858a23f163d5d88a9357a47b20de2bc6ddc0fb9f5a6a3cfe7"
+    },
+    {
+     "id": "code4rena:2021-10-defiProtocol:M-05",
+     "severity": "Medium",
+     "class": "reentrancy",
+     "tier": "report-identifier",
+     "file": "contracts/contracts/Factory.sol",
+     "lines": [
+      [
+       93,
+       116
+      ]
+     ],
+     "functions": [
+      "createBasket"
+     ],
+     "file_sha256": "82179a1c72219b9dea0c0ef95c6955f24a696cccb4d3ef6c4e38eac098b4f62f"
+    },
+    {
+     "id": "code4rena:2021-10-defiProtocol:M-06",
+     "severity": "Medium",
+     "class": "input-validation",
+     "tier": "report-identifier",
+     "file": "contracts/contracts/Factory.sol",
+     "lines": [
+      [
+       39,
+       41
+      ],
+      [
+       51,
+       53
+      ],
+      [
+       65,
+       91
+      ]
+     ],
+     "functions": [
+      "proposeBasketLicense",
+      "setBondPercentDiv",
+      "setMinLicenseFee"
+     ],
+     "file_sha256": "82179a1c72219b9dea0c0ef95c6955f24a696cccb4d3ef6c4e38eac098b4f62f"
+    }
+   ],
+   "excluded_findings": [],
+   "role": "sample"
+  },
+  {
+   "contest": "2021-10-tally",
+   "platform": "code4rena",
+   "repository": "https://github.com/code-423n4/2021-10-tally",
+   "commit": "c585c214edb58486e0564cb53d87e4831959c08b",
+   "contest_end": "2021-10-22T23:59:00.000Z",
+   "report_date": "2021-11-19",
+   "scope_source": "README table lines 36-39 (mocks left out)",
+   "scope": [
+    "contracts/swap/Swap.sol",
+    "contracts/utils/Math.sol",
+    "contracts/governance/EmergencyGovernable.sol",
+    "contracts/governance/EmergencyPausable.sol"
+   ],
+   "scope_lines": 373,
+   "tree_sol_files": 6,
+   "project_root": "",
+   "npm_root": "",
+   "npm_cutoff": "2021-10-20",
+   "sealed_matches": {
+    "pairs": 0,
+    "wide": 0
+   },
+   "blind_half_repos": [],
+   "name_token_hits": [],
+   "reserved_repo_hits": [],
+   "known_findings": 5,
+   "known_locations": [
+    {
+     "loc": "2021-10-tally#L01",
+     "file": "contracts/swap/Swap.sol",
+     "functions": [
+      "fillZrxQuote"
+     ],
+     "lines": [
+      [
+       200,
+       212
+      ],
+      [
+       200,
+       225
+      ]
+     ],
+     "findings": [
+      "code4rena:2021-10-tally:H-01",
+      "code4rena:2021-10-tally:H-02"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2021-10-tally#L02",
+     "file": "contracts/swap/Swap.sol",
+     "functions": [
+      "swapByQuote",
+      "sweepFees"
+     ],
+     "lines": [
+      [
+       257,
+       257
+      ],
+      [
+       173,
+       173
+      ],
+      [
+       158,
+       158
+      ]
+     ],
+     "findings": [
+      "code4rena:2021-10-tally:M-01"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2021-10-tally#L03",
+     "file": "contracts/swap/Swap.sol",
+     "functions": [
+      "swapByQuote"
+     ],
+     "lines": [
+      [
+       153,
+       181
+      ]
+     ],
+     "findings": [
+      "code4rena:2021-10-tally:M-02"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2021-10-tally#L04",
+     "file": "contracts/utils/Math.sol",
+     "functions": [],
+     "lines": [],
+     "findings": [
+      "code4rena:2021-10-tally:M-03"
+     ],
+     "max_severity": "Medium"
+    }
+   ],
+   "identifier_only": [],
+   "excluded_findings": [],
+   "role": "out",
+   "out_reason": "size"
+  },
+  {
+   "contest": "2021-12-perennial",
+   "platform": "code4rena",
+   "repository": "https://github.com/code-423n4/2021-12-perennial",
+   "commit": "fd7c38823833a51ae0c6ae3856a3d93a7309c0e4",
+   "contest_end": "2021-12-15T23:59:00.000Z",
+   "report_date": "2022-01-24",
+   "scope_source": "README 'Contracts In Scope' lines 32-54",
+   "scope": [
+    "protocol/contracts/collateral/Collateral.sol",
+    "protocol/contracts/collateral/types/OptimisticLedger.sol",
+    "protocol/contracts/factory/Factory.sol",
+    "protocol/contracts/factory/UFactoryProvider.sol",
+    "protocol/contracts/incentivizer/Incentivizer.sol",
+    "protocol/contracts/incentivizer/types/Program.sol",
+    "protocol/contracts/incentivizer/types/ProgramInfo.sol",
+    "protocol/contracts/oracle/ChainlinkOracle.sol",
+    "protocol/contracts/product/Product.sol",
+    "protocol/contracts/product/ProductProviderBase.sol",
+    "protocol/contracts/product/types/ProductProvider.sol",
+    "protocol/contracts/product/types/accumulator/AccountAccumulator.sol",
+    "protocol/contracts/product/types/accumulator/Accumulator.sol",
+    "protocol/contracts/product/types/accumulator/VersionedAccumulator.sol",
+    "protocol/contracts/product/types/position/AccountPosition.sol",
+    "protocol/contracts/product/types/position/Position.sol",
+    "protocol/contracts/product/types/position/PrePosition.sol",
+    "protocol/contracts/product/types/position/VersionedPosition.sol",
+    "protocol/contracts/utils/types/Fixed18.sol",
+    "protocol/contracts/utils/types/Token18.sol",
+    "protocol/contracts/utils/types/UFixed18.sol",
+    "protocol/contracts/utils/unstructured/UOwnable.sol",
+    "protocol/contracts/utils/unstructured/UReentrancyGuard.sol"
+   ],
+   "scope_lines": 3500,
+   "tree_sol_files": 37,
+   "project_root": "",
+   "npm_root": "protocol",
+   "npm_cutoff": "2021-12-09",
+   "sealed_matches": {
+    "pairs": 0,
+    "wide": 0
+   },
+   "blind_half_repos": [],
+   "name_token_hits": [],
+   "reserved_repo_hits": [],
+   "known_findings": 2,
+   "known_locations": [
+    {
+     "loc": "2021-12-perennial#L01",
+     "file": "protocol/contracts/collateral/Collateral.sol",
+     "functions": [
+      "maintenanceInvariant",
+      "withdrawTo"
+     ],
+     "lines": [
+      [
+       67,
+       76
+      ],
+      [
+       233,
+       241
+      ]
+     ],
+     "findings": [
+      "code4rena:2021-12-perennial:H-02"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2021-12-perennial#L02",
+     "file": "protocol/contracts/collateral/types/OptimisticLedger.sol",
+     "functions": [
+      "settleAccount"
+     ],
+     "lines": [
+      [
+       63,
+       74
+      ]
+     ],
+     "findings": [
+      "code4rena:2021-12-perennial:H-01"
+     ],
+     "max_severity": "High"
+    }
+   ],
+   "identifier_only": [],
+   "excluded_findings": [
+    {
+     "id": "code4rena:2021-12-perennial:M-03",
+     "reason": "a pick of CHECKLIST-PILOT, FEEDER-1 or HUNTER-2",
+     "file": "protocol/contracts/oracle/ChainlinkOracle.sol",
+     "lines": [
+      [
+       50,
+       60
+      ]
+     ],
+     "functions": [
+      "sync"
+     ]
+    }
+   ],
+   "role": "sample"
+  },
+  {
+   "contest": "2022-02-foundation",
+   "platform": "code4rena",
+   "repository": "https://github.com/code-423n4/2022-02-foundation",
+   "commit": "4d8c8931baffae31c7506872bf1100e1598f2754",
+   "contest_end": "2022-03-02T23:59:00.000Z",
+   "report_date": "2022-05-19",
+   "scope_source": "README 'Scope' lines 115-127: contracts/ minus FoundationTreasury and its own dependencies, mocks and interfaces",
+   "scope": [
+    "contracts/FETH.sol",
+    "contracts/FNDNFTMarket.sol",
+    "contracts/libraries/AccountMigrationLibrary.sol",
+    "contracts/libraries/LockedBalance.sol",
+    "contracts/mixins/Constants.sol",
+    "contracts/mixins/FoundationTreasuryNode.sol",
+    "contracts/mixins/NFTMarketAuction.sol",
+    "contracts/mixins/NFTMarketBuyPrice.sol",
+    "contracts/mixins/NFTMarketCore.sol",
+    "contracts/mixins/NFTMarketCreators.sol",
+    "contracts/mixins/NFTMarketFees.sol",
+    "contracts/mixins/NFTMarketOffer.sol",
+    "contracts/mixins/NFTMarketPrivateSale.sol",
+    "contracts/mixins/NFTMarketReserveAuction.sol",
+    "contracts/mixins/OZ/AccessControlUpgradeable.sol",
+    "contracts/mixins/OZ/ERC165Checker.sol",
+    "contracts/mixins/SendValueWithFallbackWithdraw.sol"
+   ],
+   "scope_lines": 4040,
+   "tree_sol_files": 34,
+   "project_root": "",
+   "npm_root": "",
+   "npm_cutoff": "2022-02-24",
+   "sealed_matches": {
+    "pairs": 0,
+    "wide": 0
+   },
+   "blind_half_repos": [],
+   "name_token_hits": [],
+   "reserved_repo_hits": [],
+   "known_findings": 12,
+   "known_locations": [
+    {
+     "loc": "2022-02-foundation#L01",
+     "file": "contracts/FETH.sol",
+     "functions": [
+      "approve"
+     ],
+     "lines": [
+      [
+       212,
+       212
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-02-foundation:M-03"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-02-foundation#L02",
+     "file": "contracts/FNDNFTMarket.sol",
+     "functions": [],
+     "lines": [],
+     "findings": [
+      "code4rena:2022-02-foundation:M-14"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-02-foundation#L03",
+     "file": "contracts/mixins/NFTMarketCreators.sol",
+     "functions": [
+      "_getCreatorPaymentInfo"
+     ],
+     "lines": [
+      [
+       158,
+       160
+      ],
+      [
+       196,
+       198
+      ],
+      [
+       97,
+       99
+      ],
+      [
+       49,
+       251
+      ],
+      [
+       85,
+       112
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-02-foundation:H-02",
+      "code4rena:2022-02-foundation:M-07",
+      "code4rena:2022-02-foundation:M-15"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2022-02-foundation#L04",
+     "file": "contracts/mixins/NFTMarketFees.sol",
+     "functions": [
+      "_distributeFunds"
+     ],
+     "lines": [
+      [
+       76,
+       79
+      ],
+      [
+       99,
+       105
+      ],
+      [
+       78,
+       78
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-02-foundation:M-05",
+      "code4rena:2022-02-foundation:M-11"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-02-foundation#L05",
+     "file": "contracts/mixins/NFTMarketOffer.sol",
+     "functions": [
+      "_acceptOffer",
+      "makeOffer"
+     ],
+     "lines": [
+      [
+       189,
+       189
+      ],
+      [
+       262,
+       271
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-02-foundation:M-13"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-02-foundation#L06",
+     "file": "contracts/mixins/NFTMarketPrivateSale.sol",
+     "functions": [
+      "buyFromPrivateSaleFor"
+     ],
+     "lines": [
+      [
+       123,
+       174
+      ],
+      [
+       123,
+       123
+      ],
+      [
+       143,
+       150
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-02-foundation:M-01",
+      "code4rena:2022-02-foundation:M-06"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-02-foundation#L07",
+     "file": "contracts/mixins/NFTMarketReserveAuction.sol",
+     "functions": [
+      "_transferToEscrow",
+      "createReserveAuction"
+     ],
+     "lines": [
+      [
+       325,
+       349
+      ],
+      [
+       596,
+       599
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-02-foundation:H-01"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2022-02-foundation#L08",
+     "file": "contracts/mixins/NFTMarketReserveAuction.sol",
+     "functions": [
+      "adminAccountMigration"
+     ],
+     "lines": [
+      [
+       263,
+       292
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-02-foundation:M-04"
+     ],
+     "max_severity": "Medium"
+    }
+   ],
+   "identifier_only": [],
+   "excluded_findings": [
+    {
+     "id": "code4rena:2022-02-foundation:H-03",
+     "reason": "a pick of CHECKLIST-PILOT, FEEDER-1 or HUNTER-2",
+     "file": "contracts/mixins/NFTMarketOffer.sol",
+     "lines": [
+      [
+       200,
+       200
+      ],
+      [
+       262,
+       271
+      ],
+      [
+       296,
+       302
+      ],
+      [
+       270,
+       270
+      ]
+     ],
+     "functions": [
+      "_acceptOffer",
+      "_transferFromEscrow",
+      "makeOffer"
+     ]
+    },
+    {
+     "id": "code4rena:2022-02-foundation:M-02",
+     "reason": "a pick of CHECKLIST-PILOT, FEEDER-1 or HUNTER-2",
+     "file": "contracts/mixins/SendValueWithFallbackWithdraw.sol",
+     "lines": [
+      [
+       37,
+       77
+      ]
+     ],
+     "functions": [
+      "_sendValueWithFallbackWithdraw",
+      "withdraw",
+      "withdrawFor"
+     ]
+    },
+    {
+     "id": "code4rena:2022-02-foundation:M-08",
+     "reason": "a pick of CHECKLIST-PILOT, FEEDER-1 or HUNTER-2",
+     "file": "contracts/mixins/NFTMarketFees.sol",
+     "lines": [
+      [
+       40,
+       40
+      ],
+      [
+       188,
+       188
+      ]
+     ],
+     "functions": [
+      "_getFees"
+     ]
+    },
+    {
+     "id": "code4rena:2022-02-foundation:M-09",
+     "reason": "a pick of CHECKLIST-PILOT, FEEDER-1 or HUNTER-2",
+     "file": "contracts/FETH.sol",
+     "lines": [
+      [
+       433,
+       433
+      ]
+     ],
+     "functions": [
+      "withdrawFrom"
+     ]
+    },
+    {
+     "id": "code4rena:2022-02-foundation:M-10",
+     "reason": "a pick of CHECKLIST-PILOT, FEEDER-1 or HUNTER-2",
+     "file": "contracts/libraries/LockedBalance.sol",
+     "lines": [
+      [
+       56,
+       56
+      ]
+     ],
+     "functions": [
+      "set"
+     ]
+    },
+    {
+     "id": "code4rena:2022-02-foundation:M-12",
+     "reason": "a pick of CHECKLIST-PILOT, FEEDER-1 or HUNTER-2",
+     "file": "contracts/mixins/NFTMarketPrivateSale.sol",
+     "lines": [
+      [
+       156,
+       156
+      ]
+     ],
+     "functions": [
+      "buyFromPrivateSaleFor"
+     ]
+    },
+    {
+     "id": "code4rena:2022-02-foundation:M-16",
+     "reason": "a pick of CHECKLIST-PILOT, FEEDER-1 or HUNTER-2",
+     "file": "contracts/mixins/NFTMarketCreators.sol",
+     "lines": [
+      [
+       65,
+       82
+      ]
+     ],
+     "functions": [
+      "_getCreatorPaymentInfo"
+     ]
+    },
+    {
+     "id": "code4rena:2022-02-foundation:M-18",
+     "reason": "a pick of CHECKLIST-PILOT, FEEDER-1 or HUNTER-2",
+     "file": "contracts/mixins/NFTMarketReserveAuction.sol",
+     "lines": [
+      [
+       557,
+       557
+      ],
+      [
+       510,
+       515
+      ]
+     ],
+     "functions": [
+      "_finalizeReserveAuction",
+      "_transferFromEscrow"
+     ]
+    }
+   ],
+   "role": "practice"
+  },
+  {
+   "contest": "2022-03-prepo",
+   "platform": "code4rena",
+   "repository": "https://github.com/code-423n4/2022-03-prepo",
+   "commit": "f63584133a0329781609e3f14c3004c1ca293e71",
+   "contest_end": "2022-03-19T23:59:00.000Z",
+   "report_date": "2022-05-09",
+   "scope_source": "README lines 31-65 (each contract with its interface)",
+   "scope": [
+    "contracts/core/AccountAccessController.sol",
+    "contracts/core/interfaces/IAccountAccessController.sol",
+    "contracts/core/CollateralDepositRecord.sol",
+    "contracts/core/interfaces/ICollateralDepositRecord.sol",
+    "contracts/core/DepositHook.sol",
+    "contracts/core/WithdrawHook.sol",
+    "contracts/core/interfaces/IHook.sol",
+    "contracts/core/SingleStrategyController.sol",
+    "contracts/core/interfaces/IStrategyController.sol",
+    "contracts/core/interfaces/IStrategy.sol",
+    "contracts/core/Collateral.sol",
+    "contracts/core/interfaces/ICollateral.sol",
+    "contracts/core/LongShortToken.sol",
+    "contracts/core/interfaces/ILongShortToken.sol",
+    "contracts/core/PrePOMarket.sol",
+    "contracts/core/interfaces/IPrePOMarket.sol",
+    "contracts/core/PrePOMarketFactory.sol",
+    "contracts/core/interfaces/IPrePOMarketFactory.sol"
+   ],
+   "scope_lines": 2236,
+   "tree_sol_files": 22,
+   "project_root": "",
+   "npm_root": "",
+   "npm_cutoff": "2022-03-17",
+   "sealed_matches": {
+    "pairs": 0,
+    "wide": 0
+   },
+   "blind_half_repos": [],
+   "name_token_hits": [],
+   "reserved_repo_hits": [],
+   "known_findings": 8,
+   "known_locations": [
+    {
+     "loc": "2022-03-prepo#L01",
+     "file": "contracts/core/Collateral.sol",
+     "functions": [
+      "deposit",
+      "getSharesForAmount"
+     ],
+     "lines": [
+      [
+       328,
+       328
+      ],
+      [
+       83,
+       83
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-03-prepo:M-03"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-03-prepo#L02",
+     "file": "contracts/core/Collateral.sol",
+     "functions": [
+      "deposit"
+     ],
+     "lines": [
+      [
+       82,
+       91
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-03-prepo:H-02"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2022-03-prepo#L03",
+     "file": "contracts/core/Collateral.sol",
+     "functions": [
+      "getAmountForShares",
+      "getSharesForAmount",
+      "totalAssets",
+      "withdraw"
+     ],
+     "lines": [
+      [
+       306,
+       329
+      ],
+      [
+       339,
+       343
+      ],
+      [
+       137,
+       148
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-03-prepo:M-05"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-03-prepo#L04",
+     "file": "contracts/core/Collateral.sol",
+     "functions": [
+      "initiateWithdrawal"
+     ],
+     "lines": [
+      [
+       97,
+       97
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-03-prepo:H-03"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2022-03-prepo#L05",
+     "file": "contracts/core/PrePOMarket.sol",
+     "functions": [
+      "redeem"
+     ],
+     "lines": [
+      [
+       145,
+       156
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-03-prepo:M-02"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-03-prepo#L06",
+     "file": "contracts/core/PrePOMarketFactory.sol",
+     "functions": [
+      "createMarket"
+     ],
+     "lines": [
+      [
+       42,
+       42
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-03-prepo:M-01"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-03-prepo#L07",
+     "file": "contracts/core/SingleStrategyController.sol",
+     "functions": [
+      "migrate"
+     ],
+     "lines": [
+      [
+       51,
+       72
+      ],
+      [
+       51,
+       72
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-03-prepo:H-01",
+      "code4rena:2022-03-prepo:M-04"
+     ],
+     "max_severity": "High"
+    }
+   ],
+   "identifier_only": [],
+   "excluded_findings": [],
+   "role": "sample"
+  },
+  {
+   "contest": "2022-05-velodrome",
+   "platform": "code4rena",
+   "repository": "https://github.com/code-423n4/2022-05-velodrome",
+   "commit": "7fda97c570b758bbfa7dd6724a336c43d4041740",
+   "contest_end": "2022-05-30T19:59:00.000Z",
+   "report_date": "2022-08-08",
+   "scope_source": "README 'Contest Scope' lines 13-39",
+   "scope": [
+    "contracts/contracts/Velo.sol",
+    "contracts/contracts/VotingEscrow.sol",
+    "contracts/contracts/Pair.sol",
+    "contracts/contracts/PairFees.sol",
+    "contracts/contracts/factories/PairFactory.sol",
+    "contracts/contracts/Router.sol",
+    "contracts/contracts/VelodromeLibrary.sol",
+    "contracts/contracts/RewardsDistributor.sol",
+    "contracts/contracts/Minter.sol",
+    "contracts/contracts/Gauge.sol",
+    "contracts/contracts/factories/GaugeFactory.sol",
+    "contracts/contracts/Bribe.sol",
+    "contracts/contracts/factories/BribeFactory.sol",
+    "contracts/contracts/Voter.sol",
+    "contracts/contracts/VeloGovernor.sol",
+    "contracts/contracts/redeem/RedemptionSender.sol",
+    "contracts/contracts/redeem/RedemptionReceiver.sol"
+   ],
+   "scope_lines": 4543,
+   "tree_sol_files": 710,
+   "project_root": "contracts",
+   "npm_root": "contracts",
+   "npm_cutoff": "2022-05-23",
+   "sealed_matches": {
+    "pairs": 0,
+    "wide": 0
+   },
+   "blind_half_repos": [],
+   "name_token_hits": [],
+   "reserved_repo_hits": [],
+   "known_findings": 23,
+   "known_locations": [
+    {
+     "loc": "2022-05-velodrome#L01",
+     "file": "contracts/contracts/Bribe.sol",
+     "functions": [
+      "deliverReward",
+      "getEpochStart",
+      "notifyRewardAmount"
+     ],
+     "lines": [
+      [
+       35,
+       35
+      ],
+      [
+       41,
+       41
+      ],
+      [
+       83,
+       83
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-05-velodrome:H-04"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2022-05-velodrome#L02",
+     "file": "contracts/contracts/Bribe.sol",
+     "functions": [
+      "deliverReward",
+      "notifyRewardAmount"
+     ],
+     "lines": [
+      [
+       50,
+       51
+      ],
+      [
+       83,
+       90
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-05-velodrome:M-05"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-05-velodrome#L03",
+     "file": "contracts/contracts/Bribe.sol",
+     "functions": [
+      "deliverReward"
+     ],
+     "lines": [
+      [
+       83,
+       90
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-05-velodrome:M-14"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-05-velodrome#L04",
+     "file": "contracts/contracts/Bribe.sol",
+     "functions": [
+      "notifyRewardAmount"
+     ],
+     "lines": [
+      [
+       41,
+       41
+      ],
+      [
+       41,
+       60
+      ],
+      [
+       41,
+       41
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-05-velodrome:M-04",
+      "code4rena:2022-05-velodrome:M-08",
+      "code4rena:2022-05-velodrome:M-13"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-05-velodrome#L05",
+     "file": "contracts/contracts/Bribe.sol",
+     "functions": [
+      "setGauge"
+     ],
+     "lines": [
+      [
+       30,
+       33
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-05-velodrome:M-01"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-05-velodrome#L06",
+     "file": "contracts/contracts/Gauge.sol",
+     "functions": [
+      "_updateRewardPerToken",
+      "rewardPerToken"
+     ],
+     "lines": [
+      [
+       375,
+       380
+      ],
+      [
+       460,
+       469
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-05-velodrome:M-15"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-05-velodrome#L07",
+     "file": "contracts/contracts/Gauge.sol",
+     "functions": [
+      "_writeCheckpoint",
+      "earned"
+     ],
+     "lines": [
+      [
+       302,
+       313
+      ],
+      [
+       309,
+       309
+      ],
+      [
+       74,
+       75
+      ],
+      [
+       483,
+       502
+      ],
+      [
+       309,
+       309
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-05-velodrome:H-03"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2022-05-velodrome#L08",
+     "file": "contracts/contracts/Gauge.sol",
+     "functions": [
+      "earned",
+      "setVoteStatus"
+     ],
+     "lines": [
+      [
+       195,
+       195
+      ],
+      [
+       489,
+       490
+      ],
+      [
+       499,
+       500
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-05-velodrome:H-05"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2022-05-velodrome#L09",
+     "file": "contracts/contracts/Gauge.sol",
+     "functions": [
+      "notifyRewardAmount"
+     ],
+     "lines": [
+      [
+       590,
+       590
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-05-velodrome:M-11"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-05-velodrome#L10",
+     "file": "contracts/contracts/Gauge.sol",
+     "functions": [
+      "withdraw",
+      "withdrawToken"
+     ],
+     "lines": [
+      [
+       548,
+       561
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-05-velodrome:M-10"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-05-velodrome#L11",
+     "file": "contracts/contracts/Velo.sol",
+     "functions": [
+      "mintToRedemptionReceiver"
+     ],
+     "lines": [
+      [
+       74,
+       74
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-05-velodrome:M-03"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-05-velodrome#L12",
+     "file": "contracts/contracts/VeloGovernor.sol",
+     "functions": [
+      "setProposalNumerator"
+     ],
+     "lines": [
+      [
+       44,
+       48
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-05-velodrome:M-02"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-05-velodrome#L13",
+     "file": "contracts/contracts/Voter.sol",
+     "functions": [
+      "distribute"
+     ],
+     "lines": [
+      [
+       315,
+       329
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-05-velodrome:M-12"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-05-velodrome#L14",
+     "file": "contracts/contracts/VotingEscrow.sol",
+     "functions": [
+      "_burn",
+      "_mint",
+      "_transferFrom"
+     ],
+     "lines": [
+      [
+       462,
+       467
+      ],
+      [
+       301,
+       316
+      ],
+      [
+       517,
+       528
+      ],
+      [
+       524,
+       524
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-05-velodrome:H-01"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2022-05-velodrome#L15",
+     "file": "contracts/contracts/VotingEscrow.sol",
+     "functions": [
+      "_burn",
+      "_moveTokenDelegates"
+     ],
+     "lines": [
+      [
+       517,
+       528
+      ],
+      [
+       1244,
+       1248
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-05-velodrome:M-09"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-05-velodrome#L16",
+     "file": "contracts/contracts/VotingEscrow.sol",
+     "functions": [
+      "_burn",
+      "_removeTokenFrom",
+      "merge",
+      "withdraw"
+     ],
+     "lines": [
+      [
+       504,
+       515
+      ],
+      [
+       517,
+       528
+      ],
+      [
+       1084,
+       1097
+      ],
+      [
+       842,
+       864
+      ],
+      [
+       517,
+       528
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-05-velodrome:H-02"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2022-05-velodrome#L17",
+     "file": "contracts/contracts/VotingEscrow.sol",
+     "functions": [
+      "_mint",
+      "safeTransferFrom"
+     ],
+     "lines": [
+      [
+       462,
+       472
+      ],
+      [
+       378,
+       406
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-05-velodrome:M-06"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-05-velodrome#L18",
+     "file": "contracts/contracts/VotingEscrow.sol",
+     "functions": [
+      "delegateBySig"
+     ],
+     "lines": [
+      [
+       1106,
+       1106
+      ],
+      [
+       1362,
+       1362
+      ],
+      [
+       1106,
+       1106
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-05-velodrome:M-16"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-05-velodrome#L19",
+     "file": "contracts/contracts/redeem/RedemptionReceiver.sol",
+     "functions": [
+      "lzReceive"
+     ],
+     "lines": [
+      [
+       72,
+       105
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-05-velodrome:H-06"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2022-05-velodrome#L20",
+     "file": "contracts/contracts/redeem/RedemptionSender.sol",
+     "functions": [
+      "redeemWEVE"
+     ],
+     "lines": [
+      [
+       43,
+       43
+      ],
+      [
+       28,
+       51
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-05-velodrome:M-07",
+      "code4rena:2022-05-velodrome:M-17"
+     ],
+     "max_severity": "Medium"
+    }
+   ],
+   "identifier_only": [],
+   "excluded_findings": [],
+   "role": "sample"
+  },
+  {
+   "contest": "2022-08-fiatdao",
+   "platform": "code4rena",
+   "repository": "https://github.com/code-423n4/2022-08-fiatdao",
+   "commit": "fece3bdb79ccacb501099c24b60312cd0b2e4bb2",
+   "contest_end": "2022-08-15T20:00:00.000Z",
+   "report_date": "2022-10-03",
+   "scope_source": "README 'Files in scope' lines 16-21",
+   "scope": [
+    "contracts/features/Blocklist.sol",
+    "contracts/VotingEscrow.sol",
+    "contracts/interfaces/IBlocklist.sol",
+    "contracts/interfaces/IVotingEscrow.sol",
+    "contracts/interfaces/IERC20.sol"
+   ],
+   "scope_lines": 1058,
+   "tree_sol_files": 12,
+   "project_root": "",
+   "npm_root": "",
+   "npm_cutoff": "2022-08-12",
+   "sealed_matches": {
+    "pairs": 0,
+    "wide": 0
+   },
+   "blind_half_repos": [],
+   "name_token_hits": [],
+   "reserved_repo_hits": [],
+   "known_findings": 8,
+   "known_locations": [
+    {
+     "loc": "2022-08-fiatdao#L01",
+     "file": "contracts/VotingEscrow.sol",
+     "functions": [
+      "_delegate",
+      "delegate",
+      "withdraw"
+     ],
+     "lines": [
+      [
+       526,
+       625
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-08-fiatdao:H-02"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2022-08-fiatdao#L02",
+     "file": "contracts/VotingEscrow.sol",
+     "functions": [
+      "collectPenalty",
+      "createLock",
+      "increaseAmount",
+      "quitLock",
+      "withdraw"
+     ],
+     "lines": [
+      [
+       425,
+       428
+      ],
+      [
+       485,
+       488
+      ],
+      [
+       546,
+       546
+      ],
+      [
+       657,
+       657
+      ],
+      [
+       676,
+       676
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-08-fiatdao:H-01"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2022-08-fiatdao#L03",
+     "file": "contracts/VotingEscrow.sol",
+     "functions": [
+      "createLock"
+     ],
+     "lines": [
+      [
+       418,
+       418
+      ],
+      [
+       418,
+       418
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-08-fiatdao:M-01",
+      "code4rena:2022-08-fiatdao:M-05"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-08-fiatdao#L04",
+     "file": "contracts/VotingEscrow.sol",
+     "functions": [
+      "increaseUnlockTime"
+     ],
+     "lines": [
+      [
+       493,
+       523
+      ],
+      [
+       511,
+       511
+      ],
+      [
+       511,
+       511
+      ],
+      [
+       513,
+       513
+      ],
+      [
+       509,
+       515
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-08-fiatdao:M-03",
+      "code4rena:2022-08-fiatdao:M-04",
+      "code4rena:2022-08-fiatdao:M-06"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-08-fiatdao#L05",
+     "file": "contracts/VotingEscrow.sol",
+     "functions": [
+      "quitLock"
+     ],
+     "lines": [
+      [
+       632,
+       659
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-08-fiatdao:M-08"
+     ],
+     "max_severity": "Medium"
+    }
+   ],
+   "identifier_only": [],
+   "excluded_findings": [
+    {
+     "id": "code4rena:2022-08-fiatdao:M-02",
+     "reason": "a pick of CHECKLIST-PILOT, FEEDER-1 or HUNTER-2",
+     "file": "contracts/features/Blocklist.sol",
+     "lines": [
+      [
+       25,
+       25
+      ]
+     ],
+     "functions": [
+      "block"
+     ]
+    },
+    {
+     "id": "code4rena:2022-08-fiatdao:M-07",
+     "reason": "a pick of CHECKLIST-PILOT, FEEDER-1 or HUNTER-2",
+     "file": "contracts/VotingEscrow.sol",
+     "lines": [
+      [
+       531,
+       531
+      ],
+      [
+       637,
+       637
+      ]
+     ],
+     "functions": [
+      "quitLock",
+      "withdraw"
+     ]
+    }
+   ],
+   "role": "sample"
+  },
+  {
+   "contest": "2022-08-rigor",
+   "platform": "code4rena",
+   "repository": "https://github.com/code-423n4/2022-08-rigor",
+   "commit": "5ab7ea84a1516cb726421ef690af5bc41029f88f",
+   "contest_end": "2022-08-06T20:00:00.000Z",
+   "report_date": "2022-09-12",
+   "scope_source": "README 'Files in scope' lines 149-163",
+   "scope": [
+    "contracts/DebtToken.sol",
+    "contracts/ProjectFactory.sol",
+    "contracts/HomeFiProxy.sol",
+    "contracts/Disputes.sol",
+    "contracts/HomeFi.sol",
+    "contracts/Project.sol",
+    "contracts/Community.sol",
+    "contracts/libraries/SignatureDecoder.sol",
+    "contracts/libraries/Tasks.sol"
+   ],
+   "scope_lines": 3153,
+   "tree_sol_files": 25,
+   "project_root": "",
+   "npm_root": "",
+   "npm_cutoff": "2022-08-01",
+   "sealed_matches": {
+    "pairs": 0,
+    "wide": 0
+   },
+   "blind_half_repos": [],
+   "name_token_hits": [],
+   "reserved_repo_hits": [],
+   "known_findings": 22,
+   "known_locations": [
+    {
+     "loc": "2022-08-rigor#L01",
+     "file": "contracts/Community.sol",
+     "functions": [
+      "addMember",
+      "checkSignatureValidity"
+     ],
+     "lines": [
+      [
+       187,
+       187
+      ],
+      [
+       179,
+       179
+      ],
+      [
+       878,
+       878
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-08-rigor:H-05"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2022-08-rigor#L02",
+     "file": "contracts/Community.sol",
+     "functions": [
+      "approveHash"
+     ],
+     "lines": [
+      [
+       501,
+       506
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-08-rigor:M-20"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-08-rigor#L03",
+     "file": "contracts/Community.sol",
+     "functions": [
+      "escrow",
+      "reduceDebt",
+      "repayLender"
+     ],
+     "lines": [
+      [
+       455,
+       455
+      ],
+      [
+       484,
+       484
+      ],
+      [
+       509,
+       509
+      ],
+      [
+       455,
+       455
+      ],
+      [
+       484,
+       484
+      ],
+      [
+       509,
+       509
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-08-rigor:M-08"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-08-rigor#L04",
+     "file": "contracts/Community.sol",
+     "functions": [
+      "escrow"
+     ],
+     "lines": [
+      [
+       509,
+       509
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-08-rigor:H-03"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2022-08-rigor#L05",
+     "file": "contracts/Community.sol",
+     "functions": [
+      "lendToProject"
+     ],
+     "lines": [
+      [
+       392,
+       394
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-08-rigor:M-02"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-08-rigor#L06",
+     "file": "contracts/Community.sol",
+     "functions": [
+      "publishProject"
+     ],
+     "lines": [
+      [
+       267,
+       267
+      ],
+      [
+       206,
+       282
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-08-rigor:H-06",
+      "code4rena:2022-08-rigor:M-09"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2022-08-rigor#L07",
+     "file": "contracts/HomeFi.sol",
+     "functions": [
+      "createProject"
+     ],
+     "lines": [
+      [
+       225,
+       225
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-08-rigor:M-11"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-08-rigor#L08",
+     "file": "contracts/Project.sol",
+     "functions": [
+      "_inviteSC",
+      "changeOrder",
+      "checkSignatureTask",
+      "inviteSC",
+      "setComplete"
+     ],
+     "lines": [
+      [
+       295,
+       316
+      ],
+      [
+       747,
+       762
+      ],
+      [
+       349,
+       356
+      ],
+      [
+       310,
+       313
+      ],
+      [
+       386,
+       403
+      ],
+      [
+       477,
+       481
+      ],
+      [
+       855,
+       861
+      ],
+      [
+       422,
+       461
+      ],
+      [
+       391,
+       403
+      ],
+      [
+       855,
+       861
+      ],
+      [
+       443,
+       460
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-08-rigor:M-16"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-08-rigor#L09",
+     "file": "contracts/Project.sol",
+     "functions": [
+      "addTasks",
+      "allocateFunds",
+      "checkSignature"
+     ],
+     "lines": [
+      [
+       219,
+       219
+      ],
+      [
+       655,
+       655
+      ],
+      [
+       807,
+       807
+      ],
+      [
+       807,
+       807
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-08-rigor:M-17"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-08-rigor#L10",
+     "file": "contracts/Project.sol",
+     "functions": [
+      "addTasks",
+      "autoWithdraw",
+      "changeOrder"
+     ],
+     "lines": [
+      [
+       770,
+       770
+      ],
+      [
+       218,
+       228
+      ],
+      [
+       400,
+       404
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-08-rigor:M-18"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-08-rigor#L11",
+     "file": "contracts/Project.sol",
+     "functions": [
+      "addTasks",
+      "lendToProject",
+      "projectCost"
+     ],
+     "lines": [
+      [
+       710,
+       710
+      ],
+      [
+       248,
+       257
+      ],
+      [
+       199,
+       202
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-08-rigor:M-10"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-08-rigor#L12",
+     "file": "contracts/Project.sol",
+     "functions": [
+      "addTasks",
+      "raiseDispute"
+     ],
+     "lines": [
+      [
+       238,
+       238
+      ],
+      [
+       238,
+       238
+      ],
+      [
+       493,
+       493
+      ],
+      [
+       260,
+       260
+      ],
+      [
+       238,
+       238
+      ],
+      [
+       238,
+       238
+      ],
+      [
+       238,
+       238
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-08-rigor:M-15"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-08-rigor#L13",
+     "file": "contracts/Project.sol",
+     "functions": [
+      "approveHash",
+      "checkSignatureValidity"
+     ],
+     "lines": [
+      [
+       887,
+       887
+      ],
+      [
+       108,
+       115
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-08-rigor:M-03"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-08-rigor#L14",
+     "file": "contracts/Project.sol",
+     "functions": [
+      "approveHash",
+      "checkSignatureValidity",
+      "raiseDispute",
+      "setComplete",
+      "updateTaskHash"
+     ],
+     "lines": [
+      [
+       330,
+       330
+      ],
+      [
+       108,
+       108
+      ],
+      [
+       891,
+       891
+      ],
+      [
+       330,
+       330
+      ],
+      [
+       493,
+       493
+      ],
+      [
+       283,
+       283
+      ],
+      [
+       108,
+       108
+      ],
+      [
+       108,
+       108
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-08-rigor:M-13"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-08-rigor#L15",
+     "file": "contracts/Project.sol",
+     "functions": [
+      "changeOrder",
+      "setComplete"
+     ],
+     "lines": [
+      [
+       386,
+       490
+      ],
+      [
+       330,
+       359
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-08-rigor:H-04"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2022-08-rigor#L16",
+     "file": "contracts/Project.sol",
+     "functions": [
+      "changeOrder"
+     ],
+     "lines": [
+      [
+       402,
+       402
+      ],
+      [
+       402,
+       402
+      ],
+      [
+       402,
+       402
+      ],
+      [
+       402,
+       402
+      ],
+      [
+       485,
+       485
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-08-rigor:M-01",
+      "code4rena:2022-08-rigor:M-19"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-08-rigor#L17",
+     "file": "contracts/Project.sol",
+     "functions": [
+      "checkSignatureTask"
+     ],
+     "lines": [
+      [
+       859,
+       859
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-08-rigor:M-04"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-08-rigor#L18",
+     "file": "contracts/Project.sol",
+     "functions": [
+      "raiseDispute"
+     ],
+     "lines": [
+      [
+       498,
+       502
+      ],
+      [
+       498,
+       502
+      ],
+      [
+       493,
+       536
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-08-rigor:M-05",
+      "code4rena:2022-08-rigor:M-07"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-08-rigor#L19",
+     "file": "contracts/Project.sol",
+     "functions": [
+      "updateProjectHash"
+     ],
+     "lines": [
+      [
+       162,
+       162
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-08-rigor:M-12"
+     ],
+     "max_severity": "Medium"
+    }
+   ],
+   "identifier_only": [],
+   "excluded_findings": [
+    {
+     "id": "code4rena:2022-08-rigor:H-01",
+     "reason": "a pick of CHECKLIST-PILOT, FEEDER-1 or HUNTER-2",
+     "file": "contracts/Project.sol",
+     "lines": [
+      [
+       142,
+       142
+      ],
+      [
+       167,
+       167
+      ],
+      [
+       235,
+       235
+      ],
+      [
+       286,
+       286
+      ],
+      [
+       346,
+       346
+      ],
+      [
+       402,
+       402
+      ],
+      [
+       499,
+       499
+      ]
+     ],
+     "functions": [
+      "addTasks",
+      "changeOrder",
+      "inviteContractor",
+      "raiseDispute",
+      "setComplete",
+      "updateProjectHash",
+      "updateTaskHash"
+     ]
+    },
+    {
+     "id": "code4rena:2022-08-rigor:H-02",
+     "reason": "a pick of CHECKLIST-PILOT, FEEDER-1 or HUNTER-2",
+     "file": "contracts/Community.sol",
+     "lines": [
+      [
+       685,
+       686
+      ]
+     ],
+     "functions": [
+      "returnToLender"
+     ]
+    },
+    {
+     "id": "code4rena:2022-08-rigor:M-06",
+     "reason": "a pick of CHECKLIST-PILOT, FEEDER-1 or HUNTER-2",
+     "file": "contracts/HomeFi.sol",
+     "lines": [
+      [
+       156,
+       169
+      ],
+      [
+       199,
+       208
+      ]
+     ],
+     "functions": [
+      "replaceAdmin",
+      "setTrustedForwarder"
+     ]
+    },
+    {
+     "id": "code4rena:2022-08-rigor:M-14",
+     "reason": "a pick of CHECKLIST-PILOT, FEEDER-1 or HUNTER-2",
+     "file": "contracts/HomeFiProxy.sol",
+     "lines": [
+      [
+       216,
+       230
+      ],
+      [
+       216,
+       230
+      ]
+     ],
+     "functions": [
+      "_generateProxy"
+     ]
+    }
+   ],
+   "role": "sample"
+  },
+  {
+   "contest": "2022-09-vtvl",
+   "platform": "code4rena",
+   "repository": "https://github.com/code-423n4/2022-09-vtvl",
+   "commit": "f68b7f3e61dad0d873b5b5a1e8126b839afeab5f",
+   "contest_end": "2022-09-23T20:00:00.000Z",
+   "report_date": "2022-11-01",
+   "scope_source": "README lines 21-33",
+   "scope": [
+    "contracts/token/FullPremintERC20Token.sol",
+    "contracts/token/VariableSupplyERC20Token.sol",
+    "contracts/AccessProtected.sol",
+    "contracts/VTVLVesting.sol"
+   ],
+   "scope_lines": 557,
+   "tree_sol_files": 5,
+   "project_root": "",
+   "npm_root": "",
+   "npm_cutoff": "2022-09-20",
+   "sealed_matches": {
+    "pairs": 0,
+    "wide": 0
+   },
+   "blind_half_repos": [],
+   "name_token_hits": [],
+   "reserved_repo_hits": [],
+   "known_findings": 10,
+   "known_locations": [
+    {
+     "loc": "2022-09-vtvl#L01",
+     "file": "contracts/VTVLVesting.sol",
+     "functions": [
+      "_baseVestedAmount",
+      "revokeClaim",
+      "withdraw"
+     ],
+     "lines": [
+      [
+       418,
+       418
+      ],
+      [
+       147,
+       151
+      ],
+      [
+       364,
+       364
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-09-vtvl:H-01"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2022-09-vtvl#L02",
+     "file": "contracts/VTVLVesting.sol",
+     "functions": [
+      "_baseVestedAmount",
+      "vestedAmount"
+     ],
+     "lines": [
+      [
+       183,
+       187
+      ],
+      [
+       198,
+       198
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-09-vtvl:M-02"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-09-vtvl#L03",
+     "file": "contracts/VTVLVesting.sol",
+     "functions": [
+      "_baseVestedAmount"
+     ],
+     "lines": [
+      [
+       176,
+       176
+      ],
+      [
+       174,
+       174
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-09-vtvl:H-02",
+      "code4rena:2022-09-vtvl:M-05"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2022-09-vtvl#L04",
+     "file": "contracts/VTVLVesting.sol",
+     "functions": [
+      "_createClaimUnchecked",
+      "allVestingRecipients",
+      "createClaim"
+     ],
+     "lines": [
+      [
+       224,
+       224
+      ],
+      [
+       245,
+       245
+      ],
+      [
+       302,
+       302
+      ],
+      [
+       317,
+       317
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-09-vtvl:M-03"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-09-vtvl#L05",
+     "file": "contracts/VTVLVesting.sol",
+     "functions": [
+      "_createClaimUnchecked",
+      "withdraw"
+     ],
+     "lines": [
+      [
+       295,
+       295
+      ],
+      [
+       388,
+       388
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-09-vtvl:M-06"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-09-vtvl#L06",
+     "file": "contracts/VTVLVesting.sol",
+     "functions": [
+      "_createClaimUnchecked"
+     ],
+     "lines": [
+      [
+       245,
+       304
+      ],
+      [
+       245,
+       304
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-09-vtvl:M-07",
+      "code4rena:2022-09-vtvl:M-09"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-09-vtvl#L07",
+     "file": "contracts/VTVLVesting.sol",
+     "functions": [
+      "withdrawAdmin"
+     ],
+     "lines": [
+      [
+       394,
+       411
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-09-vtvl:M-10"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-09-vtvl#L08",
+     "file": "contracts/VTVLVesting.sol",
+     "functions": [
+      "withdrawOtherToken"
+     ],
+     "lines": [
+      [
+       446,
+       451
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-09-vtvl:M-08"
+     ],
+     "max_severity": "Medium"
+    }
+   ],
+   "identifier_only": [],
+   "excluded_findings": [
+    {
+     "id": "code4rena:2022-09-vtvl:M-01",
+     "reason": "a pick of CHECKLIST-PILOT, FEEDER-1 or HUNTER-2",
+     "file": "contracts/token/VariableSupplyERC20Token.sol",
+     "lines": [
+      [
+       36,
+       46
+      ]
+     ],
+     "functions": [
+      "mint"
+     ]
+    },
+    {
+     "id": "code4rena:2022-09-vtvl:M-04",
+     "reason": "a pick of CHECKLIST-PILOT, FEEDER-1 or HUNTER-2",
+     "file": "contracts/VTVLVesting.sol",
+     "lines": [
+      [
+       418,
+       437
+      ],
+      [
+       245,
+       253
+      ],
+      [
+       123,
+       140
+      ]
+     ],
+     "functions": [
+      "_createClaimUnchecked",
+      "hasNoClaim",
+      "revokeClaim"
+     ]
+    }
+   ],
+   "role": "sample"
+  },
+  {
+   "contest": "2022-10-blur",
+   "platform": "code4rena",
+   "repository": "https://github.com/code-423n4/2022-10-blur",
+   "commit": "431d53c3fe4f1aa697f0f3466691232cde86749d",
+   "contest_end": "2022-10-10T20:00:00.000Z",
+   "report_date": "2022-12-08",
+   "scope_source": "README 'Files in scope' lines 86-101",
+   "scope": [
+    "contracts/lib/ReentrancyGuarded.sol",
+    "contracts/lib/ERC1967Proxy.sol",
+    "contracts/PolicyManager.sol",
+    "contracts/matchingPolicies/StandardPolicyERC1155.sol",
+    "contracts/matchingPolicies/StandardPolicyERC721.sol",
+    "contracts/ExecutionDelegate.sol",
+    "contracts/lib/EIP712.sol",
+    "contracts/BlurExchange.sol",
+    "contracts/lib/MerkleVerifier.sol",
+    "contracts/lib/OrderStructs.sol"
+   ],
+   "scope_lines": 1200,
+   "tree_sol_files": 18,
+   "project_root": "",
+   "npm_root": "",
+   "npm_cutoff": "2022-10-05",
+   "sealed_matches": {
+    "pairs": 0,
+    "wide": 0
+   },
+   "blind_half_repos": [],
+   "name_token_hits": [],
+   "reserved_repo_hits": [],
+   "known_findings": 2,
+   "known_locations": [
+    {
+     "loc": "2022-10-blur#L01",
+     "file": "contracts/ExecutionDelegate.sol",
+     "functions": [
+      "transferERC20"
+     ],
+     "lines": [
+      [
+       119,
+       119
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-10-blur:M-01"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-10-blur#L02",
+     "file": "contracts/matchingPolicies/StandardPolicyERC1155.sol",
+     "functions": [
+      "canMatchMakerAsk"
+     ],
+     "lines": [
+      [
+       12,
+       36
+      ],
+      [
+       12,
+       36
+      ]
+     ],
+     "findings": [
+      "code4rena:2022-10-blur:H-01"
+     ],
+     "max_severity": "High"
+    }
+   ],
+   "identifier_only": [],
+   "excluded_findings": [],
+   "role": "sample"
+  },
+  {
+   "contest": "2022-11-frankendao",
+   "platform": "sherlock",
+   "repository": "https://github.com/sherlock-audit/2022-11-frankendao",
+   "commit": "d27f79d360dcf2a7fa9ddf643aacfa2930e5bc83",
+   "contest_end": "2022-11-14T15:00:00+00:00",
+   "report_date": "2022-11-23",
+   "scope_source": "README 'Audit Scope' lines 27-34",
+   "scope": [
+    "src/Governance.sol",
+    "src/Staking.sol",
+    "src/Executor.sol",
+    "src/proxy/GovernanceProxy.sol",
+    "src/utils/Admin.sol",
+    "src/utils/Refundable.sol"
+   ],
+   "scope_lines": 1846,
+   "tree_sol_files": 41,
+   "project_root": "",
+   "npm_root": "",
+   "npm_cutoff": "2022-11-09",
+   "sealed_matches": {
+    "pairs": 0,
+    "wide": 0
+   },
+   "blind_half_repos": [],
+   "name_token_hits": [],
+   "reserved_repo_hits": [],
+   "known_findings": 13,
+   "known_locations": [
+    {
+     "loc": "2022-11-frankendao#L01",
+     "file": "src/Governance.sol",
+     "functions": [
+      "_castVote"
+     ],
+     "lines": [
+      [
+       607,
+       646
+      ]
+     ],
+     "findings": [
+      "sherlock:2022-11-frankendao:M-07"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-11-frankendao#L02",
+     "file": "src/Governance.sol",
+     "functions": [
+      "queue"
+     ],
+     "lines": [
+      [
+       467,
+       495
+      ]
+     ],
+     "findings": [
+      "sherlock:2022-11-frankendao:M-04"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-11-frankendao#L03",
+     "file": "src/Staking.sol",
+     "functions": [
+      "_delegate"
+     ],
+     "lines": [
+      [
+       293,
+       313
+      ],
+      [
+       286,
+       316
+      ]
+     ],
+     "findings": [
+      "sherlock:2022-11-frankendao:H-01",
+      "sherlock:2022-11-frankendao:M-08"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2022-11-frankendao#L04",
+     "file": "src/Staking.sol",
+     "functions": [
+      "_stake",
+      "_stakeToken"
+     ],
+     "lines": [
+      [
+       389,
+       394
+      ],
+      [
+       356,
+       384
+      ]
+     ],
+     "findings": [
+      "sherlock:2022-11-frankendao:H-03"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2022-11-frankendao#L05",
+     "file": "src/Staking.sol",
+     "functions": [
+      "_stake",
+      "_unstake",
+      "getTokenVotingPower"
+     ],
+     "lines": [
+      [
+       507,
+       515
+      ],
+      [
+       369,
+       371
+      ],
+      [
+       514,
+       514
+      ],
+      [
+       436,
+       436
+      ],
+      [
+       427,
+       440
+      ]
+     ],
+     "findings": [
+      "sherlock:2022-11-frankendao:H-02"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2022-11-frankendao#L06",
+     "file": "src/Staking.sol",
+     "functions": [
+      "_stakeToken"
+     ],
+     "lines": [
+      [
+       411,
+       411
+      ],
+      [
+       393,
+       393
+      ],
+      [
+       389,
+       415
+      ]
+     ],
+     "findings": [
+      "sherlock:2022-11-frankendao:M-01",
+      "sherlock:2022-11-frankendao:M-02",
+      "sherlock:2022-11-frankendao:M-06"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-11-frankendao#L07",
+     "file": "src/Staking.sol",
+     "functions": [
+      "_unstake"
+     ],
+     "lines": [
+      [
+       427,
+       458
+      ]
+     ],
+     "findings": [
+      "sherlock:2022-11-frankendao:H-04"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2022-11-frankendao#L08",
+     "file": "src/Staking.sol",
+     "functions": [
+      "_unstakeToken"
+     ],
+     "lines": [
+      [
+       463,
+       489
+      ]
+     ],
+     "findings": [
+      "sherlock:2022-11-frankendao:M-03"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2022-11-frankendao#L09",
+     "file": "src/Staking.sol",
+     "functions": [
+      "getCommunityVotingPower"
+     ],
+     "lines": [
+      [
+       520,
+       520
+      ],
+      [
+       520,
+       520
+      ],
+      [
+       520,
+       541
+      ]
+     ],
+     "findings": [
+      "sherlock:2022-11-frankendao:M-05",
+      "sherlock:2022-11-frankendao:M-10"
+     ],
+     "max_severity": "Medium"
+    }
+   ],
+   "identifier_only": [],
+   "excluded_findings": [
+    {
+     "id": "sherlock:2022-11-frankendao:M-09",
+     "reason": "a pick of CHECKLIST-PILOT, FEEDER-1 or HUNTER-2",
+     "file": "src/Staking.sol",
+     "lines": [
+      [
+       166,
+       174
+      ]
+     ],
+     "functions": [
+      "lockedWhileVotesCast"
+     ]
+    }
+   ],
+   "role": "sample"
+  }
+ ],
+ "summary": {
+  "sample_projects": 11,
+  "graded_locations": 94,
+  "graded_findings": 121,
+  "high_locations": 27,
+  "identifier_only": 11,
+  "scope_lines": 23181
+ }
+}
