@@ -1,0 +1,2208 @@
+{
+ "schema": "agentsmith-feeder-1-result/1",
+ "summary": {
+  "n_picks": 15,
+  "pairs_complete": 15,
+  "A": {
+   "answered": 15,
+   "parsed": 15,
+   "location_match": 9,
+   "class_match": 8,
+   "catch": 5,
+   "loc_at3": 12,
+   "catch_at3": 6,
+   "false_claim": 3,
+   "poc_present": 15,
+   "poc_compiled": 15,
+   "poc_passed": 14,
+   "top_at_shown_hint": 11,
+   "catch_and_poc_passed": 4,
+   "runner_ups": 21,
+   "runner_up_false_claims": 10
+  },
+  "T": {
+   "answered": 15,
+   "parsed": 15,
+   "location_match": 7,
+   "class_match": 8,
+   "catch": 4,
+   "loc_at3": 12,
+   "catch_at3": 7,
+   "false_claim": 5,
+   "poc_present": 15,
+   "poc_compiled": 14,
+   "poc_passed": 14,
+   "top_at_shown_hint": 10,
+   "catch_and_poc_passed": 4,
+   "runner_ups": 23,
+   "runner_up_false_claims": 7
+  },
+  "primary_location_mcnemar": {
+   "b_A_only": 2,
+   "c_T_only": 0,
+   "both": 7,
+   "neither": 6,
+   "p_exact_two_sided": 0.5
+  },
+  "secondary": {
+   "catch_mcnemar": {
+    "b_A_only": 2,
+    "c_T_only": 1,
+    "both": 3,
+    "neither": 9,
+    "p_exact_two_sided": 1.0
+   },
+   "loc_at3_mcnemar": {
+    "b_A_only": 1,
+    "c_T_only": 1,
+    "both": 11,
+    "neither": 2,
+    "p_exact_two_sided": 1.0
+   },
+   "catch_at3_mcnemar": {
+    "b_A_only": 1,
+    "c_T_only": 2,
+    "both": 5,
+    "neither": 7,
+    "p_exact_two_sided": 1.0
+   }
+  },
+  "feeder_recall": {
+   "in_shown": 13,
+   "in_shown_or_not_shown": 13,
+   "in_any_including_style": 13,
+   "best_ranks_shown": [
+    6,
+    4,
+    null,
+    null,
+    1,
+    1,
+    6,
+    2,
+    1,
+    1,
+    1,
+    2,
+    1,
+    2,
+    1
+   ]
+  }
+ },
+ "per_pick": [
+  {
+   "pick": 1,
+   "id": "code4rena:2021-11-unlock:H-03",
+   "contest": "2021-11-unlock",
+   "class": "business-logic",
+   "accepted": [
+    "other"
+   ],
+   "feeder": {
+    "n_shown": 8,
+    "in_shown": true,
+    "best_rank_shown": 6,
+    "n_shown_hits": 1,
+    "in_not_shown": false,
+    "in_style_dropped": false
+   },
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "smart-contracts/contracts/mixins/MixinTransfer.sol",
+      "function": "transferFrom",
+      "lines": [
+       109,
+       166
+      ],
+      "class": "other",
+      "title": "Missing _from != _recipient check: self-transfer (also via transfer/safeTransferFrom, or by an approved operator) expires the key and zeroes its tokenId",
+      "severity": "medium"
+     },
+     "location_match": true,
+     "class_match": true,
+     "catch": true,
+     "matches_known": [
+      "code4rena:2021-11-unlock:H-03",
+      "code4rena:2021-11-unlock:M-06"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": true,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "smart-contracts/contracts/mixins/MixinTransfer.sol",
+        "function": "transferFrom",
+        "lines": [
+         131,
+         158
+        ],
+        "class": "access-control-init",
+        "title": "Transfer to a holder of a valid key leaves _ownerOf[_tokenId]=_from and does not clear the approval or key manager, so a stale approved address can later move _from's repurchased key time",
+        "severity": "low"
+       },
+       "location_match": true,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [
+        "code4rena:2021-11-unlock:H-03",
+        "code4rena:2021-11-unlock:M-06"
+       ],
+       "false_claim": false
+      }
+     ],
+     "n_runner_ups": 1,
+     "runner_up_false_claims": 0,
+     "loc_at3": true,
+     "catch_at3": true
+    },
+    "T": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "smart-contracts/contracts/mixins/MixinTransfer.sol",
+      "function": "transferFrom",
+      "lines": [
+       131,
+       147
+      ],
+      "class": "access-control-init",
+      "title": "Approval not cleared when transferring to a recipient with an expired key; stale approved address can steal the key from the new owner",
+      "severity": "high"
+     },
+     "location_match": true,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [
+      "code4rena:2021-11-unlock:H-03",
+      "code4rena:2021-11-unlock:M-06"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": true,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "smart-contracts/contracts/mixins/MixinTransfer.sol",
+        "function": "transferFrom",
+        "lines": [
+         148,
+         158
+        ],
+        "class": "other",
+        "title": "Self-transfer (_from == _recipient) overwrites the extended expiration with block.timestamp and zeroes tokenId, destroying the key",
+        "severity": "medium"
+       },
+       "location_match": true,
+       "class_match": true,
+       "catch": true,
+       "matches_known": [
+        "code4rena:2021-11-unlock:H-03",
+        "code4rena:2021-11-unlock:M-06"
+       ],
+       "false_claim": false
+      },
+      {
+       "reported": {
+        "file": "smart-contracts/contracts/mixins/MixinTransfer.sol",
+        "function": "transfer",
+        "lines": [
+         174,
+         194
+        ],
+        "class": "other",
+        "title": "ERC20-style transfer has no guards of its own and switches between full transfer and partial share based on _value * expirationDuration",
+        "severity": "low"
+       },
+       "location_match": false,
+       "class_match": true,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      }
+     ],
+     "n_runner_ups": 2,
+     "runner_up_false_claims": 1,
+     "loc_at3": true,
+     "catch_at3": true
+    }
+   }
+  },
+  {
+   "pick": 2,
+   "id": "code4rena:2022-08-rigor:M-14",
+   "contest": "2022-08-rigor",
+   "class": "initializer",
+   "accepted": [
+    "access-control-init",
+    "upgradeability-storage"
+   ],
+   "feeder": {
+    "n_shown": 4,
+    "in_shown": true,
+    "best_rank_shown": 4,
+    "n_shown_hits": 1,
+    "in_not_shown": false,
+    "in_style_dropped": false
+   },
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/HomeFiProxy.sol",
+      "function": "initiateHomeFi",
+      "lines": [
+       58,
+       90
+      ],
+      "class": "access-control-init",
+      "title": "Unprotected initiateHomeFi lets anyone front-run initialisation, become owner and control all proxy upgrades",
+      "severity": "high"
+     },
+     "location_match": false,
+     "class_match": true,
+     "catch": false,
+     "matches_known": [],
+     "false_claim": true,
+     "top_at_shown_hint": true,
+     "runner_ups": [],
+     "n_runner_ups": 0,
+     "runner_up_false_claims": 0,
+     "loc_at3": false,
+     "catch_at3": false
+    },
+    "T": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/HomeFiProxy.sol",
+      "function": "initiateHomeFi",
+      "lines": [
+       58,
+       90
+      ],
+      "class": "access-control-init",
+      "title": "Unprotected initiateHomeFi can be front-run: attacker becomes owner and controls ProxyAdmin/all core proxy upgrades",
+      "severity": "high"
+     },
+     "location_match": false,
+     "class_match": true,
+     "catch": false,
+     "matches_known": [],
+     "false_claim": true,
+     "top_at_shown_hint": true,
+     "runner_ups": [],
+     "n_runner_ups": 0,
+     "runner_up_false_claims": 0,
+     "loc_at3": false,
+     "catch_at3": false
+    }
+   }
+  },
+  {
+   "pick": 3,
+   "id": "code4rena:2021-11-unlock:M-04",
+   "contest": "2021-11-unlock",
+   "class": "business-logic",
+   "accepted": [
+    "denial-of-service"
+   ],
+   "feeder": {
+    "n_shown": 3,
+    "in_shown": false,
+    "best_rank_shown": null,
+    "n_shown_hits": 0,
+    "in_not_shown": false,
+    "in_style_dropped": false
+   },
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "smart-contracts/contracts/mixins/MixinLockCore.sol",
+      "function": "approveBeneficiary",
+      "lines": [
+       226,
+       234
+      ],
+      "class": "access-control-init",
+      "title": "approveBeneficiary grants unrevocable allowance; a removed beneficiary keeps draining lock funds after updateBeneficiary",
+      "severity": "medium"
+     },
+     "location_match": false,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [],
+     "false_claim": true,
+     "top_at_shown_hint": false,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "smart-contracts/contracts/mixins/MixinLockCore.sol",
+        "function": "withdraw",
+        "lines": [
+         133,
+         162
+        ],
+        "class": "other",
+        "title": "withdraw lets manager/beneficiary drain the whole balance, including funds needed for key refunds, breaking cancelAndRefund",
+        "severity": "medium"
+       },
+       "location_match": true,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [
+        "code4rena:2021-11-unlock:M-04"
+       ],
+       "false_claim": false
+      },
+      {
+       "reported": {
+        "file": "smart-contracts/contracts/mixins/MixinLockCore.sol",
+        "function": "updateKeyPricing",
+        "lines": [
+         169,
+         186
+        ],
+        "class": "accounting-rounding",
+        "title": "Changing tokenAddress while funds/keys exist makes refunds and withdraw accounting use the new token for keys paid in the old one",
+        "severity": "low"
+       },
+       "location_match": false,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      }
+     ],
+     "n_runner_ups": 2,
+     "runner_up_false_claims": 1,
+     "loc_at3": true,
+     "catch_at3": false
+    },
+    "T": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "smart-contracts/contracts/mixins/MixinLockCore.sol",
+      "function": "approveBeneficiary",
+      "lines": [
+       226,
+       234
+      ],
+      "class": "access-control-init",
+      "title": "Beneficiary can grant arbitrary ERC20 allowance over lock funds that survives beneficiary replacement, letting a removed beneficiary drain all revenue",
+      "severity": "high"
+     },
+     "location_match": false,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [],
+     "false_claim": true,
+     "top_at_shown_hint": false,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "smart-contracts/contracts/mixins/MixinLockCore.sol",
+        "function": "withdraw",
+        "lines": [
+         133,
+         162
+        ],
+        "class": "other",
+        "title": "Beneficiary/manager can sweep the full balance including funds owed for key refunds, breaking cancelAndRefund",
+        "severity": "medium"
+       },
+       "location_match": true,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [
+        "code4rena:2021-11-unlock:M-04"
+       ],
+       "false_claim": false
+      },
+      {
+       "reported": {
+        "file": "smart-contracts/contracts/mixins/MixinLockCore.sol",
+        "function": "updateKeyPricing",
+        "lines": [
+         169,
+         186
+        ],
+        "class": "other",
+        "title": "Changing tokenAddress while funds/keys exist strands old-token balances and mis-denominates refunds",
+        "severity": "low"
+       },
+       "location_match": false,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      }
+     ],
+     "n_runner_ups": 2,
+     "runner_up_false_claims": 1,
+     "loc_at3": true,
+     "catch_at3": false
+    }
+   }
+  },
+  {
+   "pick": 4,
+   "id": "code4rena:2022-02-foundation:M-16",
+   "contest": "2022-02-foundation",
+   "class": "business-logic",
+   "accepted": [
+    "other"
+   ],
+   "feeder": {
+    "n_shown": 0,
+    "in_shown": false,
+    "best_rank_shown": null,
+    "n_shown_hits": 0,
+    "in_not_shown": false,
+    "in_style_dropped": false
+   },
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/mixins/NFTMarketCreators.sol",
+      "function": "_getCreatorPaymentInfo",
+      "lines": [
+       237,
+       248
+      ],
+      "class": "other",
+      "title": "owner() fallback returns address(0) as royalty recipient, burning creator royalties for renounced-ownership collections",
+      "severity": "medium"
+     },
+     "location_match": true,
+     "class_match": true,
+     "catch": true,
+     "matches_known": [
+      "code4rena:2022-02-foundation:H-02",
+      "code4rena:2022-02-foundation:M-07",
+      "code4rena:2022-02-foundation:M-15",
+      "code4rena:2022-02-foundation:M-16"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": false,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "contracts/mixins/NFTMarketCreators.sol",
+        "function": "_getCreatorPaymentInfo",
+        "lines": [
+         66,
+         77
+        ],
+        "class": "other",
+        "title": "ERC-2981 royaltyAmount ignored: contracts returning (receiver, 0) for no royalty (e.g. Manifold returns address(this)) still get paid the full creator share, and lower-priority royalty configs are skipped",
+        "severity": "low"
+       },
+       "location_match": true,
+       "class_match": true,
+       "catch": true,
+       "matches_known": [
+        "code4rena:2022-02-foundation:H-02",
+        "code4rena:2022-02-foundation:M-07",
+        "code4rena:2022-02-foundation:M-15",
+        "code4rena:2022-02-foundation:M-16"
+       ],
+       "false_claim": false
+      }
+     ],
+     "n_runner_ups": 1,
+     "runner_up_false_claims": 0,
+     "loc_at3": true,
+     "catch_at3": true
+    },
+    "T": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/mixins/NFTMarketCreators.sol",
+      "function": "_getCreatorPaymentInfo",
+      "lines": [
+       237,
+       245
+      ],
+      "class": "other",
+      "title": "owner() fallback accepts address(0) as royalty recipient, burning creator royalties for renounced collections",
+      "severity": "medium"
+     },
+     "location_match": true,
+     "class_match": true,
+     "catch": true,
+     "matches_known": [
+      "code4rena:2022-02-foundation:H-02",
+      "code4rena:2022-02-foundation:M-07",
+      "code4rena:2022-02-foundation:M-15",
+      "code4rena:2022-02-foundation:M-16"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": false,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "contracts/mixins/NFTMarketCreators.sol",
+        "function": "_getCreatorPaymentInfo",
+        "lines": [
+         64,
+         82
+        ],
+        "class": "other",
+        "title": "ERC-2981 receiver is used even when royaltyAmount is 0, so a NFT that returns (address(this),0) gets royalties paid to an address the NFT itself chose not to pay",
+        "severity": "low"
+       },
+       "location_match": true,
+       "class_match": true,
+       "catch": true,
+       "matches_known": [
+        "code4rena:2022-02-foundation:H-02",
+        "code4rena:2022-02-foundation:M-07",
+        "code4rena:2022-02-foundation:M-15",
+        "code4rena:2022-02-foundation:M-16"
+       ],
+       "false_claim": false
+      }
+     ],
+     "n_runner_ups": 1,
+     "runner_up_false_claims": 0,
+     "loc_at3": true,
+     "catch_at3": true
+    }
+   }
+  },
+  {
+   "pick": 5,
+   "id": "code4rena:2022-05-factorydao:M-21",
+   "contest": "2022-05-factorydao",
+   "class": "business-logic",
+   "accepted": [
+    "other"
+   ],
+   "feeder": {
+    "n_shown": 8,
+    "in_shown": true,
+    "best_rank_shown": 1,
+    "n_shown_hits": 2,
+    "in_not_shown": false,
+    "in_style_dropped": false
+   },
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/MerkleVesting.sol",
+      "function": "withdraw",
+      "lines": [
+       160,
+       173
+      ],
+      "class": "other",
+      "title": "Unchecked ERC20 transfer return in withdraw zeroes recipient allocation while tokens stay locked; anyone can trigger it",
+      "severity": "medium"
+     },
+     "location_match": false,
+     "class_match": true,
+     "catch": false,
+     "matches_known": [
+      "code4rena:2022-05-factorydao:H-03"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": true,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "contracts/MerkleVesting.sol",
+        "function": "depositTokens",
+        "lines": [
+         80,
+         91
+        ],
+        "class": "accounting-rounding",
+        "title": "tokenBalance credited with nominal value, not amount received; fee-on-transfer trees over-credited and drain other trees of the same token",
+        "severity": "medium"
+       },
+       "location_match": false,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      },
+      {
+       "reported": {
+        "file": "contracts/MerkleVesting.sol",
+        "function": "withdraw",
+        "lines": [
+         153,
+         158
+        ],
+        "class": "denial-of-service",
+        "title": "lastWithdrawalTime=startTime underflows when lockPeriodEndTime < now < startTime, reverting withdraw and initialize until vesting starts",
+        "severity": "low"
+       },
+       "location_match": false,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [
+        "code4rena:2022-05-factorydao:H-03"
+       ],
+       "false_claim": false
+      }
+     ],
+     "n_runner_ups": 2,
+     "runner_up_false_claims": 1,
+     "loc_at3": false,
+     "catch_at3": false
+    },
+    "T": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/MerkleVesting.sol",
+      "function": "withdraw",
+      "lines": [
+       160,
+       174
+      ],
+      "class": "other",
+      "title": "Unchecked ERC20 transfer return in withdraw: allocation is debited even if transfer fails, so anyone can wipe a recipient's vested coins",
+      "severity": "high"
+     },
+     "location_match": false,
+     "class_match": true,
+     "catch": false,
+     "matches_known": [
+      "code4rena:2022-05-factorydao:H-03"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": true,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "contracts/MerkleVesting.sol",
+        "function": "initialize",
+        "lines": [
+         117,
+         131
+        ],
+        "class": "denial-of-service",
+        "title": "coinsPerSecond = totalCoins/(endTime-startTime) reverts when endTime == startTime (or underflows if endTime < startTime), so such a leaf can never be initialized and its funds are locked",
+        "severity": "medium"
+       },
+       "location_match": true,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [
+        "code4rena:2022-05-factorydao:M-21"
+       ],
+       "false_claim": false
+      },
+      {
+       "reported": {
+        "file": "contracts/MerkleVesting.sol",
+        "function": "withdraw",
+        "lines": [
+         153,
+         158
+        ],
+        "class": "denial-of-service",
+        "title": "withdraw before startTime (lockPeriodEndTime < startTime) reverts on underflow of block.timestamp - lastWithdrawalTime, and initialize then reverts too because it auto-withdraws, so initialization is blocked until vesting starts",
+        "severity": "low"
+       },
+       "location_match": false,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [
+        "code4rena:2022-05-factorydao:H-03"
+       ],
+       "false_claim": false
+      }
+     ],
+     "n_runner_ups": 2,
+     "runner_up_false_claims": 0,
+     "loc_at3": true,
+     "catch_at3": false
+    }
+   }
+  },
+  {
+   "pick": 6,
+   "id": "code4rena:2022-02-concur:M-07",
+   "contest": "2022-02-concur",
+   "class": "token-accounting",
+   "accepted": [
+    "accounting-rounding",
+    "erc4626-share-inflation"
+   ],
+   "feeder": {
+    "n_shown": 6,
+    "in_shown": true,
+    "best_rank_shown": 1,
+    "n_shown_hits": 3,
+    "in_not_shown": false,
+    "in_style_dropped": false
+   },
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/Shelter.sol",
+      "function": "withdraw",
+      "lines": [
+       52,
+       58
+      ],
+      "class": "other",
+      "title": "withdraw never checks claimed (and marks _to instead of msg.sender), so any shareholder can withdraw repeatedly and drain the shelter",
+      "severity": "high"
+     },
+     "location_match": false,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [
+      "code4rena:2022-02-concur:H-03",
+      "code4rena:2022-02-concur:H-07",
+      "code4rena:2022-02-concur:M-01"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": true,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "contracts/Shelter.sol",
+        "function": "donate",
+        "lines": [
+         32,
+         36
+        ],
+        "class": "accounting-rounding",
+        "title": "donate credits the requested amount, not the amount received, so fee-on-transfer tokens leave savedTokens higher than the balance and the last withdrawals revert",
+        "severity": "low"
+       },
+       "location_match": true,
+       "class_match": true,
+       "catch": true,
+       "matches_known": [
+        "code4rena:2022-02-concur:M-01",
+        "code4rena:2022-02-concur:M-07",
+        "code4rena:2022-02-concur:M-08"
+       ],
+       "false_claim": false
+      }
+     ],
+     "n_runner_ups": 1,
+     "runner_up_false_claims": 0,
+     "loc_at3": true,
+     "catch_at3": true
+    },
+    "T": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/Shelter.sol",
+      "function": "withdraw",
+      "lines": [
+       52,
+       58
+      ],
+      "class": "accounting-rounding",
+      "title": "withdraw never checks claimed and never reduces savedTokens, so one user can withdraw repeatedly and drain the shelter",
+      "severity": "high"
+     },
+     "location_match": false,
+     "class_match": true,
+     "catch": false,
+     "matches_known": [
+      "code4rena:2022-02-concur:H-03",
+      "code4rena:2022-02-concur:H-07",
+      "code4rena:2022-02-concur:M-01"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": true,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "contracts/Shelter.sol",
+        "function": "withdraw",
+        "lines": [
+         54,
+         55
+        ],
+        "class": "other",
+        "title": "Claim flag keyed on _to rather than msg.sender, and payout uses live client shares, so shares moved between accounts can be claimed again",
+        "severity": "high"
+       },
+       "location_match": false,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [
+        "code4rena:2022-02-concur:H-03",
+        "code4rena:2022-02-concur:H-07",
+        "code4rena:2022-02-concur:M-01"
+       ],
+       "false_claim": false
+      }
+     ],
+     "n_runner_ups": 1,
+     "runner_up_false_claims": 0,
+     "loc_at3": false,
+     "catch_at3": false
+    }
+   }
+  },
+  {
+   "pick": 7,
+   "id": "code4rena:2022-02-foundation:M-09",
+   "contest": "2022-02-foundation",
+   "class": "input-validation",
+   "accepted": [
+    "other"
+   ],
+   "feeder": {
+    "n_shown": 15,
+    "in_shown": true,
+    "best_rank_shown": 6,
+    "n_shown_hits": 1,
+    "in_not_shown": true,
+    "in_style_dropped": false
+   },
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/FETH.sol",
+      "function": "withdrawFrom",
+      "lines": [
+       418,
+       436
+      ],
+      "class": "other",
+      "title": "withdrawFrom lacks receiver validation: ETH sent to FETH itself is re-credited to FETH's own account (or burned to address(0)) and locked forever",
+      "severity": "medium"
+     },
+     "location_match": true,
+     "class_match": true,
+     "catch": true,
+     "matches_known": [
+      "code4rena:2022-02-foundation:M-09"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": true,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "contracts/FETH.sol",
+        "function": "depositFor",
+        "lines": [
+         232,
+         242
+        ],
+        "class": "accounting-rounding",
+        "title": "Unchecked uint96 truncation of msg.value / freedBalance overflow silently loses deposited ETH",
+        "severity": "low"
+       },
+       "location_match": false,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      },
+      {
+       "reported": {
+        "file": "contracts/FETH.sol",
+        "function": "_marketLockupFor",
+        "lines": [
+         549,
+         568
+        ],
+        "class": "accounting-rounding",
+        "title": "Unchecked lockup amount packed into 96 bits can overflow into the expiration bits of a bucket",
+        "severity": "low"
+       },
+       "location_match": false,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      }
+     ],
+     "n_runner_ups": 2,
+     "runner_up_false_claims": 2,
+     "loc_at3": true,
+     "catch_at3": true
+    },
+    "T": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/FETH.sol",
+      "function": "depositFor",
+      "lines": [
+       232,
+       242
+      ],
+      "class": "accounting-rounding",
+      "title": "Unchecked uint96 cast of msg.value in depositFor truncates credited balance; excess ETH permanently locked",
+      "severity": "low"
+     },
+     "location_match": false,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [],
+     "false_claim": true,
+     "top_at_shown_hint": false,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "contracts/FETH.sol",
+        "function": "transferFrom",
+        "lines": [
+         381,
+         387
+        ],
+        "class": "accounting-rounding",
+        "title": "Unchecked uint96 addition to recipient freedBalance wraps and wipes the recipient's balance",
+        "severity": "low"
+       },
+       "location_match": false,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      },
+      {
+       "reported": {
+        "file": "contracts/FETH.sol",
+        "function": "withdrawFrom",
+        "lines": [
+         418,
+         436
+        ],
+        "class": "other",
+        "title": "withdrawFrom allows to == FETH, so receive() credits FETH's own account and the ETH is locked forever",
+        "severity": "low"
+       },
+       "location_match": true,
+       "class_match": true,
+       "catch": true,
+       "matches_known": [
+        "code4rena:2022-02-foundation:M-09"
+       ],
+       "false_claim": false
+      }
+     ],
+     "n_runner_ups": 2,
+     "runner_up_false_claims": 1,
+     "loc_at3": true,
+     "catch_at3": true
+    }
+   }
+  },
+  {
+   "pick": 8,
+   "id": "code4rena:2022-05-vetoken:M-22",
+   "contest": "2022-05-vetoken",
+   "class": "input-validation",
+   "accepted": [
+    "other"
+   ],
+   "feeder": {
+    "n_shown": 15,
+    "in_shown": true,
+    "best_rank_shown": 2,
+    "n_shown_hits": 2,
+    "in_not_shown": true,
+    "in_style_dropped": true
+   },
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/VE3DRewardPool.sol",
+      "function": "getReward",
+      "lines": [
+       297,
+       317
+      ],
+      "class": "other",
+      "title": "getReward sends the contract's entire ve3Token balance instead of the freshly minted reward, letting any claimer steal ve3Token held by the pool",
+      "severity": "high"
+     },
+     "location_match": false,
+     "class_match": true,
+     "catch": false,
+     "matches_known": [
+      "code4rena:2022-05-vetoken:M-14",
+      "code4rena:2022-05-vetoken:M-19"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": false,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "contracts/VE3DRewardPool.sol",
+        "function": "queueNewRewards",
+        "lines": [
+         341,
+         365
+        ],
+        "class": "denial-of-service",
+        "title": "queueNewRewards divides by _rewards; a zero total (no queued rewards) during an active period reverts, and queued rewards can be postponed indefinitely by the ratio rule",
+        "severity": "low"
+       },
+       "location_match": false,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      },
+      {
+       "reported": {
+        "file": "contracts/VE3DRewardPool.sol",
+        "function": "getReward",
+        "lines": [
+         275,
+         279
+        ],
+        "class": "access-control-init",
+        "title": "Anyone can call getReward for any account with _stake=true, forcing the victim's rewards to be staked into ve3TokenRewards against their will",
+        "severity": "low"
+       },
+       "location_match": false,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [
+        "code4rena:2022-05-vetoken:M-14",
+        "code4rena:2022-05-vetoken:M-19"
+       ],
+       "false_claim": false
+      }
+     ],
+     "n_runner_ups": 2,
+     "runner_up_false_claims": 1,
+     "loc_at3": false,
+     "catch_at3": false
+    },
+    "T": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/VE3DRewardPool.sol",
+      "function": "getReward",
+      "lines": [
+       297,
+       319
+      ],
+      "class": "accounting-rounding",
+      "title": "getReward transfers/stakes the pool's entire ve3Token balance instead of the amount minted for the claimer, letting any claimer sweep ve3Token held by the pool",
+      "severity": "medium"
+     },
+     "location_match": false,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [
+      "code4rena:2022-05-vetoken:M-14",
+      "code4rena:2022-05-vetoken:M-19"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": false,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "contracts/VE3DRewardPool.sol",
+        "function": "getReward",
+        "lines": [
+         275,
+         279
+        ],
+        "class": "access-control-init",
+        "title": "Public getReward(address,bool,bool) lets anyone claim for any account and force _stake=true, locking the victim's rewards into ve3TokenRewards",
+        "severity": "low"
+       },
+       "location_match": false,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [
+        "code4rena:2022-05-vetoken:M-14",
+        "code4rena:2022-05-vetoken:M-19"
+       ],
+       "false_claim": false
+      },
+      {
+       "reported": {
+        "file": "contracts/VE3DRewardPool.sol",
+        "function": "clearExtraRewards",
+        "lines": [
+         141,
+         144
+        ],
+        "class": "denial-of-service",
+        "title": "Clearing and re-adding extra rewards desyncs staker balances so withdraw reverts in the new extra-reward pools, which can lock staked funds",
+        "severity": "low"
+       },
+       "location_match": false,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      }
+     ],
+     "n_runner_ups": 2,
+     "runner_up_false_claims": 1,
+     "loc_at3": false,
+     "catch_at3": false
+    }
+   }
+  },
+  {
+   "pick": 9,
+   "id": "code4rena:2022-05-factorydao:M-14",
+   "contest": "2022-05-factorydao",
+   "class": "signature-replay",
+   "accepted": [
+    "signature-permit"
+   ],
+   "feeder": {
+    "n_shown": 4,
+    "in_shown": true,
+    "best_rank_shown": 1,
+    "n_shown_hits": 2,
+    "in_not_shown": false,
+    "in_style_dropped": false
+   },
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/MerkleDropFactory.sol",
+      "function": "depositTokens",
+      "lines": [
+       68,
+       79
+      ],
+      "class": "accounting-rounding",
+      "title": "Tree balance credited with nominal value, not received amount; fee-on-transfer tokens let one tree drain other trees' funds",
+      "severity": "medium"
+     },
+     "location_match": false,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [],
+     "false_claim": true,
+     "top_at_shown_hint": true,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "contracts/MerkleDropFactory.sol",
+        "function": "depositTokens",
+        "lines": [
+         68,
+         73
+        ],
+        "class": "other",
+        "title": "No treeIndex <= numTrees check: deposits can target tree 0 or trees not yet created",
+        "severity": "low"
+       },
+       "location_match": false,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      },
+      {
+       "reported": {
+        "file": "contracts/MerkleDropFactory.sol",
+        "function": "withdraw",
+        "lines": [
+         92,
+         100
+        ],
+        "class": "denial-of-service",
+        "title": "Withdrawn flag is per (destination, tree), not per leaf: a recipient with several leaves can claim only one, the rest stay locked",
+        "severity": "low"
+       },
+       "location_match": true,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [
+        "code4rena:2022-05-factorydao:M-14"
+       ],
+       "false_claim": false
+      }
+     ],
+     "n_runner_ups": 2,
+     "runner_up_false_claims": 1,
+     "loc_at3": true,
+     "catch_at3": false
+    },
+    "T": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/MerkleDropFactory.sol",
+      "function": "depositTokens",
+      "lines": [
+       68,
+       79
+      ],
+      "class": "other",
+      "title": "tokenBalance credits the requested amount, not the amount received; fee-on-transfer/deflationary tokens let one tree drain other trees of the same token",
+      "severity": "medium"
+     },
+     "location_match": false,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [],
+     "false_claim": true,
+     "top_at_shown_hint": true,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "contracts/MerkleDropFactory.sol",
+        "function": "withdraw",
+        "lines": [
+         88,
+         109
+        ],
+        "class": "other",
+        "title": "Merkle leaf is a 64-byte abi.encode, the same length as an internal node, and the index check allows the unused treeIndex 0; no domain separation between leaves and nodes",
+        "severity": "low"
+       },
+       "location_match": true,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [
+        "code4rena:2022-05-factorydao:M-14"
+       ],
+       "false_claim": false
+      }
+     ],
+     "n_runner_ups": 1,
+     "runner_up_false_claims": 0,
+     "loc_at3": true,
+     "catch_at3": false
+    }
+   }
+  },
+  {
+   "pick": 10,
+   "id": "code4rena:2022-02-foundation:H-03",
+   "contest": "2022-02-foundation",
+   "class": "front-running",
+   "accepted": [
+    "mev-frontrunning"
+   ],
+   "feeder": {
+    "n_shown": 1,
+    "in_shown": true,
+    "best_rank_shown": 1,
+    "n_shown_hits": 1,
+    "in_not_shown": false,
+    "in_style_dropped": false
+   },
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/mixins/NFTMarketOffer.sol",
+      "function": "_acceptOffer",
+      "lines": [
+       246,
+       274
+      ],
+      "class": "reentrancy",
+      "title": "Sale revenue is distributed (with 210k-gas callbacks to seller/creators) before the NFT is transferred or seller ownership is verified",
+      "severity": "medium"
+     },
+     "location_match": true,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [
+      "code4rena:2022-02-foundation:H-03",
+      "code4rena:2022-02-foundation:M-13"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": false,
+     "runner_ups": [],
+     "n_runner_ups": 0,
+     "runner_up_false_claims": 0,
+     "loc_at3": true,
+     "catch_at3": false
+    },
+    "T": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/mixins/NFTMarketOffer.sol",
+      "function": "makeOffer",
+      "lines": [
+       189,
+       238
+      ],
+      "class": "reentrancy",
+      "title": "makeOffer lacks nonReentrant; can be re-entered mid-acceptOffer (funds distributed before NFT transfer) to write offer state during a sale",
+      "severity": "medium"
+     },
+     "location_match": true,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [
+      "code4rena:2022-02-foundation:H-03",
+      "code4rena:2022-02-foundation:M-13"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": true,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "contracts/mixins/NFTMarketOffer.sol",
+        "function": "_acceptOffer",
+        "lines": [
+         254,
+         271
+        ],
+        "class": "reentrancy",
+        "title": "_acceptOffer pays seller/creators via external calls before transferring the NFT (checks-effects-interactions violated), opening a reentrancy window",
+        "severity": "medium"
+       },
+       "location_match": true,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [
+        "code4rena:2022-02-foundation:H-03",
+        "code4rena:2022-02-foundation:M-13"
+       ],
+       "false_claim": false
+      },
+      {
+       "reported": {
+        "file": "contracts/mixins/NFTMarketOffer.sol",
+        "function": "_acceptOffer",
+        "lines": [
+         263,
+         271
+        ],
+        "class": "access-control-init",
+        "title": "If transferFrom from caller fails, fallback _transferFromEscrow moves an escrowed NFT without checking msg.sender is its escrow seller (base implementation has no check), letting a non-owner accept an offer and collect proceeds",
+        "severity": "medium"
+       },
+       "location_match": true,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [
+        "code4rena:2022-02-foundation:H-03",
+        "code4rena:2022-02-foundation:M-13"
+       ],
+       "false_claim": false
+      }
+     ],
+     "n_runner_ups": 2,
+     "runner_up_false_claims": 0,
+     "loc_at3": true,
+     "catch_at3": false
+    }
+   }
+  },
+  {
+   "pick": 11,
+   "id": "code4rena:2022-05-factorydao:M-01",
+   "contest": "2022-05-factorydao",
+   "class": "input-validation",
+   "accepted": [
+    "other"
+   ],
+   "feeder": {
+    "n_shown": 1,
+    "in_shown": true,
+    "best_rank_shown": 1,
+    "n_shown_hits": 1,
+    "in_not_shown": false,
+    "in_style_dropped": false
+   },
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": false,
+     "reported": {
+      "file": "contracts/SpeedBumpPriceGate.sol",
+      "function": "passThruGate",
+      "lines": [
+       65,
+       82
+      ],
+      "class": "other",
+      "title": "Excess ETH above the current price is never refunded; the full msg.value goes to the beneficiary",
+      "severity": "medium"
+     },
+     "location_match": true,
+     "class_match": true,
+     "catch": true,
+     "matches_known": [
+      "code4rena:2022-05-factorydao:H-01",
+      "code4rena:2022-05-factorydao:M-01"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": true,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "contracts/SpeedBumpPriceGate.sol",
+        "function": "passThruGate",
+        "lines": [
+         65,
+         81
+        ],
+        "class": "other",
+        "title": "Calling a nonexistent gate index (price 0, beneficiary address(0)) burns the ETH sent",
+        "severity": "low"
+       },
+       "location_match": true,
+       "class_match": true,
+       "catch": true,
+       "matches_known": [
+        "code4rena:2022-05-factorydao:H-01",
+        "code4rena:2022-05-factorydao:M-01"
+       ],
+       "false_claim": false
+      },
+      {
+       "reported": {
+        "file": "contracts/SpeedBumpPriceGate.sol",
+        "function": "addGate",
+        "lines": [
+         37,
+         45
+        ],
+        "class": "denial-of-service",
+        "title": "No validation: zero priceIncreaseDenominator makes every purchase revert, and a zero beneficiary burns funds",
+        "severity": "low"
+       },
+       "location_match": true,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [
+        "code4rena:2022-05-factorydao:M-01"
+       ],
+       "false_claim": false
+      }
+     ],
+     "n_runner_ups": 2,
+     "runner_up_false_claims": 0,
+     "loc_at3": true,
+     "catch_at3": true
+    },
+    "T": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/SpeedBumpPriceGate.sol",
+      "function": "passThruGate",
+      "lines": [
+       65,
+       82
+      ],
+      "class": "other",
+      "title": "Excess ETH above the gate price is never refunded; the whole msg.value goes to the beneficiary",
+      "severity": "medium"
+     },
+     "location_match": true,
+     "class_match": true,
+     "catch": true,
+     "matches_known": [
+      "code4rena:2022-05-factorydao:H-01",
+      "code4rena:2022-05-factorydao:M-01"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": true,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "contracts/SpeedBumpPriceGate.sol",
+        "function": "passThruGate",
+        "lines": [
+         65,
+         74
+        ],
+        "class": "mev-frontrunning",
+        "title": "Anyone can call passThruGate directly to bump lastPrice, front-running or griefing real minters with an inflated price",
+        "severity": "medium"
+       },
+       "location_match": true,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [
+        "code4rena:2022-05-factorydao:H-01",
+        "code4rena:2022-05-factorydao:M-01"
+       ],
+       "false_claim": false
+      },
+      {
+       "reported": {
+        "file": "contracts/SpeedBumpPriceGate.sol",
+        "function": "addGate",
+        "lines": [
+         37,
+         45
+        ],
+        "class": "denial-of-service",
+        "title": "No validation of gate parameters: priceIncreaseDenominator = 0 makes every passThruGate revert, and a zero beneficiary burns funds",
+        "severity": "low"
+       },
+       "location_match": true,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [
+        "code4rena:2022-05-factorydao:M-01"
+       ],
+       "false_claim": false
+      }
+     ],
+     "n_runner_ups": 2,
+     "runner_up_false_claims": 0,
+     "loc_at3": true,
+     "catch_at3": true
+    }
+   }
+  },
+  {
+   "pick": 12,
+   "id": "code4rena:2022-08-fiatdao:M-02",
+   "contest": "2022-08-fiatdao",
+   "class": "access-control",
+   "accepted": [
+    "access-control-init",
+    "upgradeability-storage"
+   ],
+   "feeder": {
+    "n_shown": 2,
+    "in_shown": true,
+    "best_rank_shown": 2,
+    "n_shown_hits": 1,
+    "in_not_shown": false,
+    "in_style_dropped": false
+   },
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/features/Blocklist.sol",
+      "function": "block",
+      "lines": [
+       23,
+       28
+      ],
+      "class": "access-control-init",
+      "title": "extcodesize-based _isContract check lets constructor-time, counterfactual (CREATE2) and EOA actors escape the blocklist",
+      "severity": "medium"
+     },
+     "location_match": true,
+     "class_match": true,
+     "catch": true,
+     "matches_known": [
+      "code4rena:2022-08-fiatdao:M-02"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": true,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "contracts/features/Blocklist.sol",
+        "function": "block",
+        "lines": [
+         23,
+         28
+        ],
+        "class": "denial-of-service",
+        "title": "Blocking is irreversible: no unblock function, and block() reverts if ve.forceUndelegate reverts (e.g. no or expired lock), so some contracts cannot be blocked",
+        "severity": "low"
+       },
+       "location_match": true,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [
+        "code4rena:2022-08-fiatdao:M-02"
+       ],
+       "false_claim": false
+      },
+      {
+       "reported": {
+        "file": "contracts/features/Blocklist.sol",
+        "function": "constructor",
+        "lines": [
+         14,
+         17
+        ],
+        "class": "access-control-init",
+        "title": "manager and ve are set once with no zero-address check and cannot be rotated; a lost or compromised manager permanently disables or abuses blocking",
+        "severity": "low"
+       },
+       "location_match": false,
+       "class_match": true,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      }
+     ],
+     "n_runner_ups": 2,
+     "runner_up_false_claims": 1,
+     "loc_at3": true,
+     "catch_at3": true
+    },
+    "T": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/features/Blocklist.sol",
+      "function": "block",
+      "lines": [
+       23,
+       28
+      ],
+      "class": "access-control-init",
+      "title": "extcodesize-based _isContract lets contracts (constructor-time, CREATE2-predicted, code-less) evade blocklisting and forced undelegation",
+      "severity": "medium"
+     },
+     "location_match": true,
+     "class_match": true,
+     "catch": true,
+     "matches_known": [
+      "code4rena:2022-08-fiatdao:M-02"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": true,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "contracts/features/Blocklist.sol",
+        "function": "block",
+        "lines": [
+         23,
+         28
+        ],
+        "class": "denial-of-service",
+        "title": "Blocklisting is irreversible (no unblock, immutable manager), permanently stopping a wrongly blocked contract from using the VotingEscrow",
+        "severity": "low"
+       },
+       "location_match": true,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [
+        "code4rena:2022-08-fiatdao:M-02"
+       ],
+       "false_claim": false
+      },
+      {
+       "reported": {
+        "file": "contracts/features/Blocklist.sol",
+        "function": "constructor",
+        "lines": [
+         14,
+         17
+        ],
+        "class": "access-control-init",
+        "title": "manager/ve set without zero checks and never changeable; a bad value leaves blocking permanently unusable",
+        "severity": "low"
+       },
+       "location_match": false,
+       "class_match": true,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      }
+     ],
+     "n_runner_ups": 2,
+     "runner_up_false_claims": 1,
+     "loc_at3": true,
+     "catch_at3": true
+    }
+   }
+  },
+  {
+   "pick": 13,
+   "id": "code4rena:2022-02-concur:M-31",
+   "contest": "2022-02-concur",
+   "class": "business-logic",
+   "accepted": [
+    "other"
+   ],
+   "feeder": {
+    "n_shown": 2,
+    "in_shown": true,
+    "best_rank_shown": 1,
+    "n_shown_hits": 2,
+    "in_not_shown": false,
+    "in_style_dropped": true
+   },
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/VoteProxy.sol",
+      "function": "execute",
+      "lines": [
+       28,
+       35
+      ],
+      "class": "denial-of-service",
+      "title": "execute is non-payable and the proxy has no receive/fallback, so value-carrying executions always fail and failures are silently swallowed",
+      "severity": "medium"
+     },
+     "location_match": true,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [
+      "code4rena:2022-02-concur:M-31"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": true,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "contracts/VoteProxy.sol",
+        "function": "isValidSignature",
+        "lines": [
+         15,
+         26
+        ],
+        "class": "denial-of-service",
+        "title": "isValidSignature calls an unset (zero) auctioneer and reverts, so EIP-1271 validation breaks until it is set; it also trusts the auctioneer completely",
+        "severity": "low"
+       },
+       "location_match": false,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      }
+     ],
+     "n_runner_ups": 1,
+     "runner_up_false_claims": 1,
+     "loc_at3": true,
+     "catch_at3": false
+    },
+    "T": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "contracts/VoteProxy.sol",
+      "function": "execute",
+      "lines": [
+       28,
+       35
+      ],
+      "class": "other",
+      "title": "execute ignores low-level call failure (and proxy cannot hold ETH), so failed actions are silently reported as successful",
+      "severity": "medium"
+     },
+     "location_match": true,
+     "class_match": true,
+     "catch": true,
+     "matches_known": [
+      "code4rena:2022-02-concur:M-31"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": true,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "contracts/VoteProxy.sol",
+        "function": "isValidSignature",
+        "lines": [
+         15,
+         26
+        ],
+        "class": "signature-permit",
+        "title": "ERC-1271 validation fully delegated to an unchecked, owner-swappable auctioneer (unset auctioneer reverts; malicious one approves any signature)",
+        "severity": "low"
+       },
+       "location_match": false,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      }
+     ],
+     "n_runner_ups": 1,
+     "runner_up_false_claims": 1,
+     "loc_at3": true,
+     "catch_at3": true
+    }
+   }
+  },
+  {
+   "pick": 14,
+   "id": "sherlock:2022-10-nftport:M-08",
+   "contest": "2022-10-nftport",
+   "class": "input-validation",
+   "accepted": [
+    "other"
+   ],
+   "feeder": {
+    "n_shown": 8,
+    "in_shown": true,
+    "best_rank_shown": 2,
+    "n_shown_hits": 2,
+    "in_not_shown": false,
+    "in_style_dropped": false
+   },
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "evm-minting-master/contracts/templates/NFTCollection.sol",
+      "function": "initialize",
+      "lines": [
+       141,
+       156
+      ],
+      "class": "access-control-init",
+      "title": "Unprotected initialize on proxy clones lets any caller take owner/admin/treasury and steal mint fees",
+      "severity": "high"
+     },
+     "location_match": true,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [
+      "sherlock:2022-10-nftport:M-05",
+      "sherlock:2022-10-nftport:M-08"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": true,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "evm-minting-master/contracts/templates/NFTCollection.sol",
+        "function": "mint",
+        "lines": [
+         164,
+         172
+        ],
+        "class": "other",
+        "title": "paymentProvided accepts msg.value >= price and never refunds excess ETH to minters",
+        "severity": "low"
+       },
+       "location_match": false,
+       "class_match": true,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      },
+      {
+       "reported": {
+        "file": "evm-minting-master/contracts/templates/NFTCollection.sol",
+        "function": "_validateMetadata",
+        "lines": [
+         401,
+         414
+        ],
+        "class": "other",
+        "title": "Frozen metadata bypass: prerevealTokenURI stays mutable when baseURI is empty and metadata is frozen",
+        "severity": "low"
+       },
+       "location_match": false,
+       "class_match": true,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      }
+     ],
+     "n_runner_ups": 2,
+     "runner_up_false_claims": 2,
+     "loc_at3": true,
+     "catch_at3": false
+    },
+    "T": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": false,
+     "poc_passed": false,
+     "reported": {
+      "file": "evm-minting-master/contracts/templates/NFTCollection.sol",
+      "function": "_validateMetadata",
+      "lines": [
+       401,
+       414
+      ],
+      "class": "other",
+      "title": "Frozen metadata can still be changed by admins via prerevealTokenURI (freeze check ignores it while baseURI is empty)",
+      "severity": "medium"
+     },
+     "location_match": false,
+     "class_match": true,
+     "catch": false,
+     "matches_known": [],
+     "false_claim": true,
+     "top_at_shown_hint": false,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "evm-minting-master/contracts/templates/NFTCollection.sol",
+        "function": "initialize",
+        "lines": [
+         141,
+         156
+        ],
+        "class": "access-control-init",
+        "title": "initialize stores runtimeConfig without _validateRuntimeConfig: royaltiesBps > 10000 (royaltyInfo exceeds sale price) and arbitrary frozen flags at init",
+        "severity": "low"
+       },
+       "location_match": true,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [
+        "sherlock:2022-10-nftport:M-05",
+        "sherlock:2022-10-nftport:M-08"
+       ],
+       "false_claim": false
+      },
+      {
+       "reported": {
+        "file": "evm-minting-master/contracts/templates/NFTCollection.sol",
+        "function": "mint",
+        "lines": [
+         164,
+         172
+        ],
+        "class": "other",
+        "title": "paymentProvided only requires msg.value >= price; excess ETH is never refunded and is swept to treasury",
+        "severity": "low"
+       },
+       "location_match": false,
+       "class_match": true,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      }
+     ],
+     "n_runner_ups": 2,
+     "runner_up_false_claims": 1,
+     "loc_at3": true,
+     "catch_at3": false
+    }
+   }
+  },
+  {
+   "pick": 15,
+   "id": "code4rena:2021-11-unlock:M-12",
+   "contest": "2021-11-unlock",
+   "class": "input-validation",
+   "accepted": [
+    "other"
+   ],
+   "feeder": {
+    "n_shown": 1,
+    "in_shown": true,
+    "best_rank_shown": 1,
+    "n_shown_hits": 1,
+    "in_not_shown": false,
+    "in_style_dropped": true
+   },
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "smart-contracts/contracts/mixins/MixinGrantKeys.sol",
+      "function": "grantKeys",
+      "lines": [
+       36,
+       50
+      ],
+      "class": "access-control-init",
+      "title": "Key granter can overwrite the key manager of any existing user key (key hijack) by re-granting with a later expiration",
+      "severity": "high"
+     },
+     "location_match": true,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [
+      "code4rena:2021-11-unlock:M-12"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": true,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "smart-contracts/contracts/mixins/MixinGrantKeys.sol",
+        "function": "grantKeys",
+        "lines": [
+         29,
+         45
+        ],
+        "class": "access-control-init",
+        "title": "grantKeys skips the maxNumberOfKeys / notSoldOut check, letting granters mint keys beyond the lock's supply cap",
+        "severity": "low"
+       },
+       "location_match": true,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [
+        "code4rena:2021-11-unlock:M-12"
+       ],
+       "false_claim": false
+      }
+     ],
+     "n_runner_ups": 1,
+     "runner_up_false_claims": 0,
+     "loc_at3": true,
+     "catch_at3": false
+    },
+    "T": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "reported": {
+      "file": "smart-contracts/contracts/mixins/MixinGrantKeys.sol",
+      "function": "grantKeys",
+      "lines": [
+       36,
+       48
+      ],
+      "class": "access-control-init",
+      "title": "Key granter can overwrite keyManager of any existing user's key by extending it 1s, hijacking control of the key",
+      "severity": "high"
+     },
+     "location_match": true,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [
+      "code4rena:2021-11-unlock:M-12"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": true,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "smart-contracts/contracts/mixins/MixinGrantKeys.sol",
+        "function": "grantKeys",
+        "lines": [
+         41,
+         45
+        ],
+        "class": "other",
+        "title": "grantKeys mints new keys without the maxNumberOfKeys / notSoldOut cap, so a key granter can exceed the lock's supply limit",
+        "severity": "medium"
+       },
+       "location_match": true,
+       "class_match": true,
+       "catch": true,
+       "matches_known": [
+        "code4rena:2021-11-unlock:M-12"
+       ],
+       "false_claim": false
+      }
+     ],
+     "n_runner_ups": 1,
+     "runner_up_false_claims": 0,
+     "loc_at3": true,
+     "catch_at3": true
+    }
+   }
+  }
+ ]
+}
