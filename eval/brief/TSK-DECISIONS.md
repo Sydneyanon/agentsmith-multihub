@@ -188,3 +188,12 @@ After HUNTER-2 (FAIL on its primary rule) Claude proposed the next steps. TSK: "
 - Remove the 175 DeFiHackLabs incidents dated 2026 from the study library (decision 29: 2026+ is exam-only). Past research records keep what they recorded.
 - Then the fair exam on 2026+ code (Phase D), the spot-check of HUNTER-2's unlisted suspects, and the G3 description now names the active-image coverage record (`eval/brief/FUZZ-TOOLS/active-image-run-*.json`), which readiness already reads since decision 28.
 - Not approved: deleting the old hourly scheduled task. It stays; its wake-ups are ignored.
+
+## 31. SCOUT-1 approved: AI scouts as the lead, three scouts with different tools (TSK, 2026-12-06, in the Claude session)
+
+TSK asked whether an AI agent should lead (do the first inspection and point where to look). Claude proposed SCOUT-1 and three differently equipped scouts; TSK: "Yes! Do it. 3 agents with the tools they need. Ensure they get exactly what they need."
+
+- SCOUT-1 measures pointing only: on about 12 whole, non-sealed contest projects dated up to 2025, is a known bug's location in the top 5 (and top 3)? Arms: engines' ranking (E) vs three independent AI scouts combined (S3). Pre-registered and pushed before any run; graded by script; exact McNemar, PASS only if S3 beats E at p < 0.05.
+- Scouts: 1 reads the code only; 2 adds a project map (facts from the compiler and Slither: contracts, entry points and who can call them, value movements, external calls, state writes); 3 adds the map and a technique checklist from MODERN-LIB. No web, no running tools. Comparing the three on the same bugs is a secondary result.
+- Order: rules library and foundry/2 (running), then the project map, then the SCOUT-1 pre-registration and run. Estimated 3-5M tokens.
+- If it passes, SCOUT-2 runs the full chain (scout, tool checks, proof, grading on proven real bugs). If it fails, the engines stay the lead.
