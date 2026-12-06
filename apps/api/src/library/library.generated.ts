@@ -35,8 +35,8 @@ export const LIBRARY_RECORD = {
    "structural": "solidity-structural-specialists@1 (computeStructuralAnalysis)",
    "slither": "slither@0.11.3",
    "versions_studied": 163,
-   "slither_ran": 155,
-   "slither_abstained": 8
+   "slither_ran": 159,
+   "slither_abstained": 4
   },
   "sources": [
    {
@@ -90,11 +90,11 @@ export const LIBRARY_RECORD = {
      "not_run": 0
     },
     "slither": {
-     "detected": 30,
+     "detected": 31,
      "missed": 0,
      "quiet": 2,
      "false_alarm": 0,
-     "not_run": 3
+     "not_run": 2
     }
    },
    "supplementary": {
@@ -303,11 +303,11 @@ export const LIBRARY_RECORD = {
      "not_run": 0
     },
     "slither": {
-     "detected": 52,
+     "detected": 53,
      "missed": 0,
      "quiet": 2,
      "false_alarm": 0,
-     "not_run": 2
+     "not_run": 1
     }
    },
    "supplementary": {
@@ -385,10 +385,10 @@ export const LIBRARY_RECORD = {
     },
     "slither": {
      "detected": 0,
-     "missed": 15,
+     "missed": 16,
      "quiet": 1,
      "false_alarm": 0,
-     "not_run": 1
+     "not_run": 0
     }
    },
    "supplementary": {
@@ -963,10 +963,10 @@ export const LIBRARY_RECORD = {
     },
     "slither": {
      "detected": 0,
-     "missed": 5,
+     "missed": 6,
      "quiet": 0,
      "false_alarm": 0,
-     "not_run": 1
+     "not_run": 0
     }
    },
    "supplementary": {
@@ -1252,7 +1252,7 @@ export const LIBRARY_RECORD = {
   {
    "id": "LL-reentrancy",
    "class": "reentrancy",
-   "observed": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (2 synthetic pairs do not count toward it). structural: detected 26 of 33 vulnerable versions studied, 0 false alarms on 2 fixed versions; slither: detected 30 of 30 vulnerable versions studied, 0 false alarms on 2 fixed versions (3 not run).",
+   "observed": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (2 synthetic pairs do not count toward it). structural: detected 26 of 33 vulnerable versions studied, 0 false alarms on 2 fixed versions; slither: detected 31 of 31 vulnerable versions studied, 0 false alarms on 2 fixed versions (2 not run).",
    "action": "Seek T1/T2 vulnerable/fixed pairs for reentrancy (intake priority).",
    "check": "The level of reentrancy on the next understanding map, and its pair counts."
   },
@@ -1273,14 +1273,14 @@ export const LIBRARY_RECORD = {
   {
    "id": "LL-unchecked-call",
    "class": "unchecked-call",
-   "observed": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (2 synthetic pairs do not count toward it). structural: detected 54 of 54 vulnerable versions studied, 0 false alarms on 2 fixed versions; slither: detected 52 of 52 vulnerable versions studied, 0 false alarms on 2 fixed versions (2 not run).",
+   "observed": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (2 synthetic pairs do not count toward it). structural: detected 54 of 54 vulnerable versions studied, 0 false alarms on 2 fixed versions; slither: detected 53 of 53 vulnerable versions studied, 0 false alarms on 2 fixed versions (1 not run).",
    "action": "Seek T1/T2 vulnerable/fixed pairs for unchecked-call (intake priority).",
    "check": "The level of unchecked-call on the next understanding map, and its pair counts."
   },
   {
    "id": "LL-arithmetic",
    "class": "arithmetic",
-   "observed": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (1 synthetic pairs do not count toward it). structural: claims no engine class for it; slither: claims no engine class for it (1 not run).",
+   "observed": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (1 synthetic pairs do not count toward it). structural: claims no engine class for it; slither: claims no engine class for it.",
    "action": "Seek T1/T2 vulnerable/fixed pairs for arithmetic (intake priority).",
    "check": "The level of arithmetic on the next understanding map, and its pair counts."
   },
@@ -1336,7 +1336,7 @@ export const LIBRARY_RECORD = {
   {
    "id": "LL-denial-of-service",
    "class": "denial-of-service",
-   "observed": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it). structural: claims no engine class for it; slither: claims no engine class for it (1 not run).",
+   "observed": "0 of the 3 T1/T2 vulnerable/fixed pairs needed (0 synthetic pairs do not count toward it). structural: claims no engine class for it; slither: claims no engine class for it.",
    "action": "Seek T1/T2 vulnerable/fixed pairs for denial-of-service (intake priority).",
    "check": "The level of denial-of-service on the next understanding map, and its pair counts."
   },
