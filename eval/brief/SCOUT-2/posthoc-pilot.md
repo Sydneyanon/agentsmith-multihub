@@ -43,13 +43,18 @@ All five CTRL picks are real H/M findings of the contest:
 | Tag | Places | Real (match a known location) | Unmatched |
 |---|---|---|---|
 | confirm | 31 | 13 (42%) | 18 |
-| no confirm | 98 | 17 (17%) | 81 |
+| no signal | 95 | 17 (18%) | 78 |
 | kill | 3 | 0 | 3 |
+| **total** | **129** | **30** | **99** |
+
+Each place gets exactly one tag (`scout2_lib.tag_entries`: confirm wins over kill). `grade2.py`'s summary counts "not
+confirm" as 98, which is no signal (95) plus kill (3). An earlier version of this table showed that 98 as a separate row next
+to kill, so its rows added up to 132; corrected here (TSK, 7 Dec).
 
 - **Confirm doubles the share of real places**: 42% against a 23% base rate, Fisher one-sided p = 0.006.
 - **Confirm still misses 17 of the 30 real places.** As a filter (keep only confirmed places) it would drop more than half the
   real bugs, so it works as a ranking signal, not a cut.
 - **Kill is right but rare.** It removes only 3 unmatched places. Noise becomes about 31.5 per 1,000 lines, still above the
   ceiling of 30.
-- **Clue for the next pre-registration:** use the checkers to order the list (confirmed first), not to delete from it. The noise
-  limit then needs a top-N or a precision-at-N form, not a whole-list count.
+- **Clue for the next pre-registration (TSK, 7 Dec):** use the checkers to order the list (confirmed first), never to delete from
+  it. Score real bugs in the top 10, 25 and 50 of the ordered list, against a random list and the engines' list of the same size.
