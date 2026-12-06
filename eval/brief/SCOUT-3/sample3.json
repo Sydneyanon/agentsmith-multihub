@@ -1,0 +1,3429 @@
+{
+ "schema": "agentsmith-scout-3-sample/1",
+ "source": "eval/brief/SCOUT-2/sample.json (SCOUT-2, unchanged) minus 2023-06-lybra",
+ "rules": "SCOUT-3 sample: SCOUT-2's sealed, name-checked sample minus the pilot project, with the answer-key fix. SCOUT-2's sample.json\nis read, never edited.\n\n    python3 -I scripts/scout/sample3.py <SCOUT-2 sample.json> <located candidates.json> <work dir> <out sample3.json> <out log.md>\n\n<located candidates.json> is DEV-LIB's parse_reports.py + locate.py output (41ef08a, unchanged), the same file sample2.py read\n(it carries each finding's title and the functions its body names). <work dir>/ext/contests/<slug> is the contest clone at the\naudited commit (sample2.py's).\n\nUniverse: every SCOUT-2 `sample` project except 2023-06-lybra (used by the pilot): 11 projects. Reserve: 2023-09-asymmetry only,\nthe replacement for 2025-07-cap if TSK rules on cap's short-name hits (SCOUT-2 prereg \u00a79a) by swapping it.\n\nAnswer-key fix, decided before any SCOUT-3 answer exists (none exists for these projects) and without reading any answer:\n  A. REFUSE: a graded location with no lines and no functions can never be matched by grade.at. It leaves the graded set and its\n     findings are kept as excluded rows (\"location has no lines and no functions\"), which still count as known for noise.\n  B. TITLE RULE, for each finding excluded with \"no location in the report text\":\n     1. names = identifiers named in its title (scout3_lib.title_idents: backticked tokens and code-like bare tokens);\n     2. F = in-scope files declaring a function, modifier or constructor whose name is in names (scout3_lib.declarations);\n        C = in-scope files declaring a contract or library (not an interface) whose name is in names;\n     3. exactly one file in F                     -> location (that file, functions = the title's names declared there);\n        several files in F, exactly one also in C -> location (that file, functions = the title's names declared there);\n        F empty, exactly one file in C            -> location (that file, functions = the finding's functions_named, from the\n                                                     report body by DEV-LIB's parser, that are declared in that file; if none,\n                                                     lines = the contract's declaration span);\n        anything else                             -> stays excluded, with the reason.\n     A located finding joins an existing location with the same (file, function set) (SCOUT-1's rule); else it is a new location\n     numbered after the existing ones. Every change is written to the log.\nOnly paths, names, line numbers and counts are written.\n",
+ "projects": [
+  {
+   "contest": "2023-01-numoen",
+   "platform": "code4rena",
+   "repository": "https://github.com/code-423n4/2023-01-numoen",
+   "report_repository": "https://github.com/code-423n4/2023-01-numoen-findings",
+   "commit": "2ad9a73d793ea23a25a381faadc86ae0c8cb5913",
+   "commit_date": "2023-01-26",
+   "report_date": "2023-03-03",
+   "scope_source": "README lines 61-89 ('Scope')",
+   "scope": [
+    "src/core/Factory.sol",
+    "src/core/ImmutableState.sol",
+    "src/core/JumpRate.sol",
+    "src/core/Lendgine.sol",
+    "src/core/Pair.sol",
+    "src/core/libraries/Position.sol",
+    "src/core/libraries/PositionMath.sol",
+    "src/libraries/Balance.sol",
+    "src/libraries/SafeCast.sol",
+    "src/periphery/LendgineRouter.sol",
+    "src/periphery/LiquidityManager.sol",
+    "src/periphery/Payment.sol",
+    "src/periphery/SwapHelper.sol",
+    "src/periphery/UniswapV2/libraries/UniswapV2Library.sol",
+    "src/periphery/libraries/LendgineAddress.sol"
+   ],
+   "scope_unmapped": [],
+   "scope_lines": 1580,
+   "tree_sol_files": 96,
+   "project_root": "",
+   "npm_root": "",
+   "npm_cutoff": "2023-01-26",
+   "known_findings": 6,
+   "known_locations": [
+    {
+     "loc": "2023-01-numoen#L01",
+     "file": "src/core/Lendgine.sol",
+     "functions": [
+      "mint"
+     ],
+     "lines": [
+      [
+       71,
+       102
+      ]
+     ],
+     "findings": [
+      "2023-01-numoen:M-01"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2023-01-numoen#L02",
+     "file": "src/core/Pair.sol",
+     "functions": [
+      "invariant"
+     ],
+     "lines": [
+      [
+       56,
+       56
+      ],
+      [
+       56,
+       56
+      ],
+      [
+       57,
+       57
+      ]
+     ],
+     "findings": [
+      "2023-01-numoen:H-01",
+      "2023-01-numoen:M-06"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2023-01-numoen#L03",
+     "file": "src/periphery/LendgineRouter.sol",
+     "functions": [
+      "mint",
+      "mintCallback"
+     ],
+     "lines": [
+      [
+       142,
+       142
+      ],
+      [
+       87,
+       124
+      ],
+      [
+       119,
+       123
+      ],
+      [
+       142,
+       142
+      ],
+      [
+       87,
+       124
+      ],
+      [
+       119,
+       123
+      ]
+     ],
+     "findings": [
+      "2023-01-numoen:M-05"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2023-01-numoen#L04",
+     "file": "src/periphery/LiquidityManager.sol",
+     "functions": [
+      "addLiquidity"
+     ],
+     "lines": [
+      [
+       135,
+       135
+      ]
+     ],
+     "findings": [
+      "2023-01-numoen:M-02"
+     ],
+     "max_severity": "Medium"
+    }
+   ],
+   "identifier_only": [
+    {
+     "id": "2023-01-numoen:M-03",
+     "severity": "Medium",
+     "tier": "report-identifier",
+     "file": "src/core/Pair.sol",
+     "lines": [
+      [
+       53,
+       67
+      ]
+     ],
+     "functions": [
+      "invariant"
+     ],
+     "commit": "2ad9a73d793ea23a25a381faadc86ae0c8cb5913"
+    }
+   ],
+   "excluded_findings": [
+    {
+     "id": "2023-01-numoen:M-04",
+     "reason": "location has no lines and no functions (SCOUT-3 refusal)",
+     "file": "src/periphery/UniswapV2/libraries/UniswapV2Library.sol",
+     "lines": [],
+     "functions": []
+    }
+   ],
+   "sealed_matches": {
+    "pairs": 0,
+    "wide": 0
+   },
+   "name_token_hits": [],
+   "role": "sample",
+   "answer_key_fix": {
+    "refused": [
+     {
+      "loc": "2023-01-numoen#L05",
+      "file": "src/periphery/UniswapV2/libraries/UniswapV2Library.sol",
+      "findings": [
+       "2023-01-numoen:M-04"
+      ]
+     }
+    ],
+    "title_rule_added": [],
+    "still_excluded": []
+   },
+   "graded_before_fix": 5,
+   "function_pool_note": "pool built by scout3_lib.function_pool on the bundle's project tree"
+  },
+  {
+   "contest": "2023-04-ens",
+   "platform": "code4rena",
+   "repository": "https://github.com/code-423n4/2023-04-ens",
+   "report_repository": "https://github.com/code-423n4/2023-04-ens-findings",
+   "commit": "45ea10bacb2a398e14d711fe28d1738271cd7640",
+   "commit_date": "2023-04-14",
+   "report_date": "2023-08-31",
+   "scope_source": "README lines 53-75 ('Scope')",
+   "scope": [
+    "contracts/dnsregistrar/DNSClaimChecker.sol",
+    "contracts/dnsregistrar/DNSRegistrar.sol",
+    "contracts/dnsregistrar/OffchainDNSResolver.sol",
+    "contracts/dnsregistrar/RecordParser.sol",
+    "contracts/dnssec-oracle/BytesUtils.sol",
+    "contracts/dnssec-oracle/DNSSECImpl.sol",
+    "contracts/dnssec-oracle/RRUtils.sol",
+    "contracts/dnssec-oracle/SHA1.sol",
+    "contracts/dnssec-oracle/algorithms/EllipticCurve.sol",
+    "contracts/dnssec-oracle/algorithms/ModexpPrecompile.sol",
+    "contracts/dnssec-oracle/algorithms/P256SHA256Algorithm.sol",
+    "contracts/dnssec-oracle/algorithms/RSASHA1Algorithm.sol",
+    "contracts/dnssec-oracle/algorithms/RSASHA256Algorithm.sol",
+    "contracts/dnssec-oracle/algorithms/RSAVerify.sol",
+    "contracts/dnssec-oracle/digests/SHA1Digest.sol",
+    "contracts/dnssec-oracle/digests/SHA256Digest.sol",
+    "contracts/utils/HexUtils.sol",
+    "contracts/utils/NameEncoder.sol"
+   ],
+   "scope_unmapped": [],
+   "scope_lines": 2825,
+   "tree_sol_files": 88,
+   "project_root": "",
+   "npm_root": "",
+   "npm_cutoff": "2023-04-14",
+   "known_findings": 4,
+   "known_locations": [
+    {
+     "loc": "2023-04-ens#L01",
+     "file": "contracts/dnsregistrar/OffchainDNSResolver.sol",
+     "functions": [
+      "resolveCallback"
+     ],
+     "lines": [
+      [
+       109,
+       113
+      ],
+      [
+       119,
+       119
+      ]
+     ],
+     "findings": [
+      "2023-04-ens:M-07"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2023-04-ens#L02",
+     "file": "contracts/dnsregistrar/RecordParser.sol",
+     "functions": [
+      "readKeyValue"
+     ],
+     "lines": [
+      [
+       34,
+       34
+      ],
+      [
+       34,
+       34
+      ]
+     ],
+     "findings": [
+      "2023-04-ens:M-04"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2023-04-ens#L03",
+     "file": "contracts/dnssec-oracle/algorithms/EllipticCurve.sol",
+     "functions": [
+      "validateSignature"
+     ],
+     "lines": [
+      [
+       415,
+       415
+      ],
+      [
+       408,
+       408
+      ]
+     ],
+     "findings": [
+      "2023-04-ens:M-06"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2023-04-ens#L04",
+     "file": "contracts/utils/HexUtils.sol",
+     "functions": [
+      "hexStringToBytes32",
+      "hexToAddress"
+     ],
+     "lines": [
+      [
+       11,
+       11
+      ],
+      [
+       68,
+       68
+      ],
+      [
+       68,
+       68
+      ]
+     ],
+     "findings": [
+      "2023-04-ens:M-01"
+     ],
+     "max_severity": "Medium"
+    }
+   ],
+   "identifier_only": [
+    {
+     "id": "2023-04-ens:M-02",
+     "severity": "Medium",
+     "tier": "report-identifier",
+     "file": "contracts/utils/HexUtils.sol",
+     "lines": [
+      [
+       68,
+       76
+      ]
+     ],
+     "functions": [
+      "hexToAddress"
+     ],
+     "commit": "45ea10bacb2a398e14d711fe28d1738271cd7640"
+    },
+    {
+     "id": "2023-04-ens:M-05",
+     "severity": "Medium",
+     "tier": "report-identifier",
+     "file": "contracts/dnsregistrar/DNSRegistrar.sol",
+     "lines": [
+      [
+       90,
+       99
+      ]
+     ],
+     "functions": [
+      "proveAndClaim"
+     ],
+     "commit": "45ea10bacb2a398e14d711fe28d1738271cd7640"
+    }
+   ],
+   "excluded_findings": [
+    {
+     "id": "2023-04-ens:M-03",
+     "reason": "located outside the scope list (contracts/utils/UniversalResolver.sol)",
+     "file": "contracts/utils/UniversalResolver.sol",
+     "lines": [
+      [
+       498,
+       510
+      ]
+     ],
+     "functions": [
+      "_hasExtendedResolver"
+     ]
+    }
+   ],
+   "sealed_matches": {
+    "pairs": 0,
+    "wide": 0
+   },
+   "name_token_hits": [],
+   "role": "sample",
+   "answer_key_fix": {
+    "refused": [],
+    "title_rule_added": [],
+    "still_excluded": []
+   },
+   "graded_before_fix": 4,
+   "function_pool_note": "pool built by scout3_lib.function_pool on the bundle's project tree"
+  },
+  {
+   "contest": "2023-09-asymmetry",
+   "platform": "code4rena",
+   "repository": "https://github.com/code-423n4/2023-09-asymmetry",
+   "report_repository": "https://github.com/code-423n4/2023-09-asymmetry-findings",
+   "commit": "6b4867491350f8327d0ac4f496f263642cf3c1be",
+   "commit_date": "2023-09-21",
+   "report_date": "2024-02-06",
+   "scope_source": "README lines 93-108 ('Scope')",
+   "scope": [
+    "contracts/AfEth.sol",
+    "contracts/strategies/AbstractStrategy.sol",
+    "contracts/strategies/votium/VotiumStrategy.sol",
+    "contracts/strategies/votium/VotiumStrategyCore.sol"
+   ],
+   "scope_unmapped": [],
+   "scope_lines": 874,
+   "tree_sol_files": 18,
+   "project_root": "",
+   "npm_root": "",
+   "npm_cutoff": "2023-09-21",
+   "known_findings": 13,
+   "known_locations": [
+    {
+     "loc": "2023-09-asymmetry#L01",
+     "file": "contracts/AfEth.sol",
+     "functions": [
+      "deposit",
+      "price",
+      "requestWithdraw"
+     ],
+     "lines": [
+      [
+       133,
+       141
+      ],
+      [
+       183,
+       187
+      ],
+      [
+       199,
+       199
+      ],
+      [
+       166,
+       168
+      ],
+      [
+       166,
+       166
+      ],
+      [
+       133,
+       141
+      ]
+     ],
+     "findings": [
+      "2023-09-asymmetry:H-04"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2023-09-asymmetry#L02",
+     "file": "contracts/AfEth.sol",
+     "functions": [
+      "deposit",
+      "withdraw"
+     ],
+     "lines": [
+      [
+       148,
+       148
+      ],
+      [
+       243,
+       243
+      ]
+     ],
+     "findings": [
+      "2023-09-asymmetry:M-06"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2023-09-asymmetry#L03",
+     "file": "contracts/AfEth.sol",
+     "functions": [
+      "deposit"
+     ],
+     "lines": [
+      [
+       148,
+       169
+      ],
+      [
+       166,
+       167
+      ]
+     ],
+     "findings": [
+      "2023-09-asymmetry:H-01",
+      "2023-09-asymmetry:M-08"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2023-09-asymmetry#L04",
+     "file": "contracts/AfEth.sol",
+     "functions": [
+      "setRatio"
+     ],
+     "lines": [
+      [
+       90,
+       92
+      ]
+     ],
+     "findings": [
+      "2023-09-asymmetry:M-01"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2023-09-asymmetry#L05",
+     "file": "contracts/AfEth.sol",
+     "functions": [
+      "withdraw"
+     ],
+     "lines": [
+      [
+       252,
+       253
+      ]
+     ],
+     "findings": [
+      "2023-09-asymmetry:H-02"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2023-09-asymmetry#L06",
+     "file": "contracts/strategies/votium/VotiumStrategy.sol",
+     "functions": [
+      "relock"
+     ],
+     "lines": [
+      [
+       135,
+       149
+      ]
+     ],
+     "findings": [
+      "2023-09-asymmetry:M-03"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2023-09-asymmetry#L07",
+     "file": "contracts/strategies/votium/VotiumStrategy.sol",
+     "functions": [
+      "requestWithdraw"
+     ],
+     "lines": [
+      [
+       54,
+       103
+      ]
+     ],
+     "findings": [
+      "2023-09-asymmetry:M-04"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2023-09-asymmetry#L08",
+     "file": "contracts/strategies/votium/VotiumStrategyCore.sol",
+     "functions": [
+      "applyRewards"
+     ],
+     "lines": [
+      [
+       272,
+       305
+      ]
+     ],
+     "findings": [
+      "2023-09-asymmetry:M-02"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2023-09-asymmetry#L09",
+     "file": "contracts/strategies/votium/VotiumStrategyCore.sol",
+     "functions": [
+      "buyCvx",
+      "depositRewards",
+      "sellCvx"
+     ],
+     "lines": [
+      [
+       233,
+       240
+      ],
+      [
+       258,
+       263
+      ],
+      [
+       199,
+       208
+      ],
+      [
+       199,
+       208
+      ]
+     ],
+     "findings": [
+      "2023-09-asymmetry:H-05"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2023-09-asymmetry#L10",
+     "file": "contracts/strategies/votium/VotiumStrategyCore.sol",
+     "functions": [
+      "cvxPerVotium",
+      "ethPerCvx"
+     ],
+     "lines": [
+      [
+       158,
+       169
+      ],
+      [
+       173,
+       181
+      ],
+      [
+       140,
+       149
+      ],
+      [
+       173,
+       181
+      ]
+     ],
+     "findings": [
+      "2023-09-asymmetry:M-09"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2023-09-asymmetry#L11",
+     "file": "contracts/strategies/votium/VotiumStrategyCore.sol",
+     "functions": [
+      "depositRewards"
+     ],
+     "lines": [
+      [
+       203,
+       203
+      ]
+     ],
+     "findings": [
+      "2023-09-asymmetry:M-07"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2023-09-asymmetry#L12",
+     "file": "contracts/strategies/votium/VotiumStrategyCore.sol",
+     "functions": [
+      "ethPerCvx"
+     ],
+     "lines": [
+      [
+       156,
+       186
+      ]
+     ],
+     "findings": [
+      "2023-09-asymmetry:H-03"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2023-09-asymmetry#L13",
+     "file": "contracts/strategies/votium/VotiumStrategy.sol",
+     "functions": [],
+     "lines": [
+      [
+       10,
+       196
+      ]
+     ],
+     "findings": [
+      "2023-09-asymmetry:M-05"
+     ],
+     "max_severity": "Medium",
+     "added_by": "SCOUT-3 title rule"
+    }
+   ],
+   "identifier_only": [
+    {
+     "id": "2023-09-asymmetry:M-10",
+     "severity": "Medium",
+     "tier": "report-identifier",
+     "file": "contracts/strategies/votium/VotiumStrategyCore.sol",
+     "lines": [
+      [
+       203,
+       208
+      ],
+      [
+       272,
+       305
+      ]
+     ],
+     "functions": [
+      "applyRewards",
+      "depositRewards"
+     ],
+     "commit": "6b4867491350f8327d0ac4f496f263642cf3c1be"
+    }
+   ],
+   "excluded_findings": [],
+   "sealed_matches": {
+    "pairs": 0,
+    "wide": 0
+   },
+   "name_token_hits": [],
+   "role": "reserve",
+   "answer_key_fix": {
+    "refused": [],
+    "title_rule_added": [
+     {
+      "id": "2023-09-asymmetry:M-05",
+      "loc": "2023-09-asymmetry#L13",
+      "title": "Reward sandwiching in VotiumStrategy",
+      "title_names": [
+       "VotiumStrategy"
+      ],
+      "function_files": [],
+      "contract_files": [
+       "contracts/strategies/votium/VotiumStrategy.sol"
+      ],
+      "rule": "title contract, declaration span",
+      "file": "contracts/strategies/votium/VotiumStrategy.sol",
+      "functions": [],
+      "lines": [
+       [
+        10,
+        196
+       ]
+      ]
+     }
+    ],
+    "still_excluded": []
+   },
+   "graded_before_fix": 12,
+   "function_pool_note": "pool built by scout3_lib.function_pool on the bundle's project tree"
+  },
+  {
+   "contest": "2023-10-party",
+   "platform": "code4rena",
+   "repository": "https://github.com/code-423n4/2023-10-party",
+   "report_repository": "https://github.com/code-423n4/2023-10-party-findings",
+   "commit": "b23c65d62a20921c709582b0b76b387f2bb9ebb5",
+   "commit_date": "2023-11-02",
+   "report_date": "2024-01-10",
+   "scope_source": "scope.txt at the audited commit",
+   "scope": [
+    "contracts/crowdfund/ETHCrowdfundBase.sol",
+    "contracts/crowdfund/InitialETHCrowdfund.sol",
+    "contracts/party/PartyGovernance.sol",
+    "contracts/party/PartyGovernanceNFT.sol",
+    "contracts/proposals/ProposalExecutionEngine.sol",
+    "contracts/proposals/ProposalStorage.sol",
+    "contracts/proposals/SetGovernanceParameterProposal.sol",
+    "contracts/proposals/SetSignatureValidatorProposal.sol",
+    "contracts/signature-validators/OffChainSignatureValidator.sol",
+    "contracts/utils/Implementation.sol"
+   ],
+   "scope_unmapped": [],
+   "scope_lines": 3170,
+   "tree_sol_files": 177,
+   "project_root": "",
+   "npm_root": "",
+   "npm_cutoff": "2023-11-02",
+   "known_findings": 8,
+   "known_locations": [
+    {
+     "loc": "2023-10-party#L01",
+     "file": "contracts/crowdfund/ETHCrowdfundBase.sol",
+     "functions": [
+      "_processContribution"
+     ],
+     "lines": [
+      [
+       247,
+       247
+      ],
+      [
+       196,
+       273
+      ]
+     ],
+     "findings": [
+      "2023-10-party:M-06",
+      "2023-10-party:M-07"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2023-10-party#L02",
+     "file": "contracts/party/PartyGovernance.sol",
+     "functions": [
+      "abdicateHost"
+     ],
+     "lines": [
+      [
+       457,
+       457
+      ]
+     ],
+     "findings": [
+      "2023-10-party:H-02"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2023-10-party#L03",
+     "file": "contracts/party/PartyGovernance.sol",
+     "functions": [
+      "accept"
+     ],
+     "lines": [
+      [
+       595,
+       658
+      ]
+     ],
+     "findings": [
+      "2023-10-party:M-04"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2023-10-party#L04",
+     "file": "contracts/party/PartyGovernanceNFT.sol",
+     "functions": [
+      "decreaseTotalVotingPower",
+      "decreaseVotingPower",
+      "increaseTotalVotingPower",
+      "increaseVotingPower"
+     ],
+     "lines": [
+      [
+       208,
+       208
+      ],
+      [
+       236,
+       236
+      ],
+      [
+       247,
+       247
+      ],
+      [
+       255,
+       255
+      ]
+     ],
+     "findings": [
+      "2023-10-party:M-03"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2023-10-party#L05",
+     "file": "contracts/party/PartyGovernanceNFT.sol",
+     "functions": [
+      "mint"
+     ],
+     "lines": [
+      [
+       166,
+       202
+      ]
+     ],
+     "findings": [
+      "2023-10-party:M-02"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2023-10-party#L06",
+     "file": "contracts/party/PartyGovernanceNFT.sol",
+     "functions": [
+      "rageQuit"
+     ],
+     "lines": [
+      [
+       344,
+       448
+      ]
+     ],
+     "findings": [
+      "2023-10-party:M-05"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2023-10-party#L07",
+     "file": "contracts/proposals/ProposalExecutionEngine.sol",
+     "functions": [
+      "executeProposal"
+     ],
+     "lines": [
+      [
+       146,
+       148
+      ]
+     ],
+     "findings": [
+      "2023-10-party:M-01"
+     ],
+     "max_severity": "Medium"
+    }
+   ],
+   "identifier_only": [],
+   "excluded_findings": [
+    {
+     "id": "2023-10-party:H-01",
+     "reason": "located outside the scope list (contracts/authorities/AddPartyCardsAuthority.sol)",
+     "file": "contracts/authorities/AddPartyCardsAuthority.sol",
+     "lines": [
+      [
+       29,
+       29
+      ]
+     ],
+     "functions": [
+      "addPartyCards"
+     ]
+    }
+   ],
+   "sealed_matches": {
+    "pairs": 0,
+    "wide": 0
+   },
+   "name_token_hits": [],
+   "role": "sample",
+   "answer_key_fix": {
+    "refused": [],
+    "title_rule_added": [],
+    "still_excluded": []
+   },
+   "graded_before_fix": 7,
+   "function_pool_note": "pool built by scout3_lib.function_pool on the bundle's project tree"
+  },
+  {
+   "contest": "2023-10-real-wagmi",
+   "platform": "sherlock",
+   "repository": "https://github.com/sherlock-audit/2023-10-real-wagmi",
+   "report_repository": "https://github.com/sherlock-audit/2023-10-real-wagmi-judging",
+   "commit": "b33752757fd6a9f404b8577c1eae6c5774b3a0db",
+   "commit_date": "2023-10-16",
+   "report_date": "2023-11-27",
+   "scope_source": "README lines 82-97 ('Audit scope')",
+   "scope": [
+    "wagmi-leverage/contracts/LiquidityBorrowingManager.sol",
+    "wagmi-leverage/contracts/Vault.sol",
+    "wagmi-leverage/contracts/abstract/ApproveSwapAndPay.sol",
+    "wagmi-leverage/contracts/abstract/DailyRateAndCollateral.sol",
+    "wagmi-leverage/contracts/abstract/LiquidityManager.sol",
+    "wagmi-leverage/contracts/abstract/OwnerSettings.sol",
+    "wagmi-leverage/contracts/libraries/Constants.sol",
+    "wagmi-leverage/contracts/libraries/ErrLib.sol",
+    "wagmi-leverage/contracts/libraries/ExternalCall.sol",
+    "wagmi-leverage/contracts/libraries/Keys.sol"
+   ],
+   "scope_unmapped": [],
+   "scope_lines": 2301,
+   "tree_sol_files": 27,
+   "project_root": "wagmi-leverage",
+   "npm_root": "wagmi-leverage",
+   "npm_cutoff": "2023-10-16",
+   "known_findings": 12,
+   "known_locations": [
+    {
+     "loc": "2023-10-real-wagmi#L01",
+     "file": "wagmi-leverage/contracts/LiquidityBorrowingManager.sol",
+     "functions": [
+      "_addKeysAndLoansInfo"
+     ],
+     "lines": [
+      [
+       100,
+       101
+      ],
+      [
+       790,
+       826
+      ]
+     ],
+     "findings": [
+      "2023-10-real-wagmi:M-01"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2023-10-real-wagmi#L02",
+     "file": "wagmi-leverage/contracts/LiquidityBorrowingManager.sol",
+     "functions": [
+      "_calculateEmergencyLoanClosure",
+      "repay"
+     ],
+     "lines": [
+      [
+       727,
+       732
+      ],
+      [
+       532,
+       674
+      ]
+     ],
+     "findings": [
+      "2023-10-real-wagmi:H-03"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2023-10-real-wagmi#L03",
+     "file": "wagmi-leverage/contracts/LiquidityBorrowingManager.sol",
+     "functions": [
+      "_precalculateBorrowing",
+      "borrow"
+     ],
+     "lines": [
+      [
+       492,
+       503
+      ],
+      [
+       470,
+       470
+      ],
+      [
+       848,
+       896
+      ]
+     ],
+     "findings": [
+      "2023-10-real-wagmi:M-05"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2023-10-real-wagmi#L04",
+     "file": "wagmi-leverage/contracts/LiquidityBorrowingManager.sol",
+     "functions": [
+      "borrow",
+      "repay",
+      "takeOverDebt"
+     ],
+     "lines": [
+      [
+       395,
+       395
+      ],
+      [
+       465,
+       465
+      ],
+      [
+       532,
+       532
+      ],
+      [
+       395,
+       395
+      ],
+      [
+       395,
+       395
+      ],
+      [
+       532,
+       532
+      ],
+      [
+       532,
+       532
+      ],
+      [
+       395,
+       395
+      ],
+      [
+       581,
+       581
+      ]
+     ],
+     "findings": [
+      "2023-10-real-wagmi:M-02"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2023-10-real-wagmi#L05",
+     "file": "wagmi-leverage/contracts/LiquidityBorrowingManager.sol",
+     "functions": [
+      "repay",
+      "takeOverDebt"
+     ],
+     "lines": [
+      [
+       667,
+       672
+      ],
+      [
+       450,
+       452
+      ],
+      [
+       632,
+       636
+      ],
+      [
+       395,
+       453
+      ]
+     ],
+     "findings": [
+      "2023-10-real-wagmi:H-02"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2023-10-real-wagmi#L06",
+     "file": "wagmi-leverage/contracts/LiquidityBorrowingManager.sol",
+     "functions": [
+      "repay"
+     ],
+     "lines": [
+      [
+       532,
+       532
+      ],
+      [
+       532,
+       532
+      ],
+      [
+       532,
+       532
+      ],
+      [
+       613,
+       613
+      ],
+      [
+       565,
+       575
+      ],
+      [
+       632,
+       670
+      ]
+     ],
+     "findings": [
+      "2023-10-real-wagmi:M-07",
+      "2023-10-real-wagmi:M-08"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2023-10-real-wagmi#L07",
+     "file": "wagmi-leverage/contracts/LiquidityBorrowingManager.sol",
+     "functions": [
+      "takeOverDebt"
+     ],
+     "lines": [
+      [
+       440,
+       441
+      ],
+      [
+       429,
+       429
+      ],
+      [
+       430,
+       439
+      ],
+      [
+       440,
+       441
+      ],
+      [
+       440,
+       441
+      ]
+     ],
+     "findings": [
+      "2023-10-real-wagmi:H-01"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2023-10-real-wagmi#L08",
+     "file": "wagmi-leverage/contracts/abstract/ApproveSwapAndPay.sol",
+     "functions": [
+      "_patchAmountsAndCallSwap",
+      "_v3SwapExactInput",
+      "computePoolAddress",
+      "uniswapV3SwapCallback"
+     ],
+     "lines": [
+      [
+       204,
+       204
+      ],
+      [
+       271,
+       271
+      ],
+      [
+       271,
+       271
+      ],
+      [
+       242,
+       242
+      ],
+      [
+       146,
+       146
+      ],
+      [
+       204,
+       204
+      ],
+      [
+       271,
+       271
+      ]
+     ],
+     "findings": [
+      "2023-10-real-wagmi:M-06"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2023-10-real-wagmi#L09",
+     "file": "wagmi-leverage/contracts/abstract/LiquidityManager.sol",
+     "functions": [
+      "_getCurrentSqrtPriceX96",
+      "_restoreLiquidity"
+     ],
+     "lines": [
+      [
+       341,
+       341
+      ],
+      [
+       265,
+       265
+      ]
+     ],
+     "findings": [
+      "2023-10-real-wagmi:H-04"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2023-10-real-wagmi#L10",
+     "file": "wagmi-leverage/contracts/abstract/LiquidityManager.sol",
+     "functions": [
+      "_restoreLiquidity"
+     ],
+     "lines": [
+      [
+       306,
+       315
+      ],
+      [
+       223,
+       321
+      ]
+     ],
+     "findings": [
+      "2023-10-real-wagmi:M-04"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2023-10-real-wagmi#L11",
+     "file": "wagmi-leverage/contracts/libraries/ExternalCall.sol",
+     "functions": [
+      "_patchAmountAndCall"
+     ],
+     "lines": [
+      [
+       27,
+       38
+      ],
+      [
+       14,
+       47
+      ]
+     ],
+     "findings": [
+      "2023-10-real-wagmi:M-03"
+     ],
+     "max_severity": "Medium"
+    }
+   ],
+   "identifier_only": [],
+   "excluded_findings": [],
+   "sealed_matches": {
+    "pairs": 0,
+    "wide": 0
+   },
+   "name_token_hits": [],
+   "role": "sample",
+   "answer_key_fix": {
+    "refused": [],
+    "title_rule_added": [],
+    "still_excluded": []
+   },
+   "graded_before_fix": 11,
+   "function_pool_note": "pool built by scout3_lib.function_pool on the bundle's project tree"
+  },
+  {
+   "contest": "2023-12-ubiquity",
+   "platform": "sherlock",
+   "repository": "https://github.com/sherlock-audit/2023-12-ubiquity",
+   "report_repository": "https://github.com/sherlock-audit/2023-12-ubiquity-judging",
+   "commit": "d9c39e8dfd5601e7e8db2e4b3390e7d8dff42a8e",
+   "commit_date": "2024-01-02",
+   "report_date": "2024-02-28",
+   "scope_source": "README lines 259-297 ('Audit scope')",
+   "scope": [
+    "ubiquity-dollar/packages/contracts/src/dollar/Diamond.sol",
+    "ubiquity-dollar/packages/contracts/src/dollar/access/AccessControlInternal.sol",
+    "ubiquity-dollar/packages/contracts/src/dollar/core/ERC20Ubiquity.sol",
+    "ubiquity-dollar/packages/contracts/src/dollar/core/UbiquityDollarToken.sol",
+    "ubiquity-dollar/packages/contracts/src/dollar/facets/AccessControlFacet.sol",
+    "ubiquity-dollar/packages/contracts/src/dollar/facets/DiamondCutFacet.sol",
+    "ubiquity-dollar/packages/contracts/src/dollar/facets/OwnershipFacet.sol",
+    "ubiquity-dollar/packages/contracts/src/dollar/facets/TWAPOracleDollar3poolFacet.sol",
+    "ubiquity-dollar/packages/contracts/src/dollar/facets/UbiquityPoolFacet.sol",
+    "ubiquity-dollar/packages/contracts/src/dollar/libraries/LibAccessControl.sol",
+    "ubiquity-dollar/packages/contracts/src/dollar/libraries/LibAppStorage.sol",
+    "ubiquity-dollar/packages/contracts/src/dollar/libraries/LibDiamond.sol",
+    "ubiquity-dollar/packages/contracts/src/dollar/libraries/LibTWAPOracle.sol",
+    "ubiquity-dollar/packages/contracts/src/dollar/libraries/LibUbiquityPool.sol"
+   ],
+   "scope_unmapped": [],
+   "scope_lines": 2753,
+   "tree_sol_files": 138,
+   "project_root": "ubiquity-dollar/packages/contracts",
+   "npm_root": "ubiquity-dollar/packages/contracts",
+   "npm_cutoff": "2024-01-02",
+   "known_findings": 4,
+   "known_locations": [
+    {
+     "loc": "2023-12-ubiquity#L01",
+     "file": "ubiquity-dollar/packages/contracts/src/dollar/libraries/LibTWAPOracle.sol",
+     "functions": [
+      "currentCumulativePrices",
+      "update"
+     ],
+     "lines": [
+      [
+       61,
+       102
+      ],
+      [
+       134,
+       136
+      ]
+     ],
+     "findings": [
+      "2023-12-ubiquity:M-01"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2023-12-ubiquity#L02",
+     "file": "ubiquity-dollar/packages/contracts/src/dollar/libraries/LibTWAPOracle.sol",
+     "functions": [
+      "update"
+     ],
+     "lines": [
+      [
+       80,
+       80
+      ]
+     ],
+     "findings": [
+      "2023-12-ubiquity:M-03"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2023-12-ubiquity#L03",
+     "file": "ubiquity-dollar/packages/contracts/src/dollar/libraries/LibUbiquityPool.sol",
+     "functions": [
+      "mintDollar"
+     ],
+     "lines": [
+      [
+       358,
+       364
+      ]
+     ],
+     "findings": [
+      "2023-12-ubiquity:M-02"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2023-12-ubiquity#L04",
+     "file": "ubiquity-dollar/packages/contracts/src/dollar/libraries/LibUbiquityPool.sol",
+     "functions": [
+      "redeemDollar"
+     ],
+     "lines": [
+      [
+       418,
+       421
+      ]
+     ],
+     "findings": [
+      "2023-12-ubiquity:M-04"
+     ],
+     "max_severity": "Medium"
+    }
+   ],
+   "identifier_only": [],
+   "excluded_findings": [],
+   "sealed_matches": {
+    "pairs": 0,
+    "wide": 0
+   },
+   "name_token_hits": [],
+   "role": "sample",
+   "answer_key_fix": {
+    "refused": [],
+    "title_rule_added": [],
+    "still_excluded": []
+   },
+   "graded_before_fix": 4,
+   "function_pool_note": "pool built by scout3_lib.function_pool on the bundle's project tree"
+  },
+  {
+   "contest": "2024-02-thruster",
+   "platform": "code4rena",
+   "repository": "https://github.com/code-423n4/2024-02-thruster",
+   "report_repository": "https://github.com/code-423n4/2024-02-thruster-findings",
+   "commit": "3896779349f90a44b46f2646094cb34fffd7f66e",
+   "commit_date": "2024-02-19",
+   "report_date": "2024-03-28",
+   "scope_source": "scope.txt at the audited commit",
+   "scope": [
+    "thruster-protocol/thruster-cfmm/contracts/ThrusterFactory.sol",
+    "thruster-protocol/thruster-cfmm/contracts/ThrusterGas.sol",
+    "thruster-protocol/thruster-cfmm/contracts/ThrusterPair.sol",
+    "thruster-protocol/thruster-cfmm/contracts/ThrusterYield.sol",
+    "thruster-protocol/thruster-clmm/contracts/NonfungiblePositionManager.sol",
+    "thruster-protocol/thruster-clmm/contracts/ThrusterPool.sol",
+    "thruster-protocol/thruster-clmm/contracts/ThrusterPoolDeployer.sol",
+    "thruster-protocol/thruster-clmm/contracts/ThrusterPoolFactory.sol",
+    "thruster-protocol/thruster-clmm/contracts/base/PoolInitializer.sol",
+    "thruster-protocol/thruster-clmm/contracts/libraries/PoolAddress.sol",
+    "thruster-protocol/thruster-treasure/contracts/ThrusterTreasure.sol"
+   ],
+   "scope_unmapped": [],
+   "scope_lines": 2261,
+   "tree_sol_files": 433,
+   "project_root": "",
+   "npm_root": "",
+   "npm_cutoff": "2024-02-19",
+   "known_findings": 4,
+   "known_locations": [
+    {
+     "loc": "2024-02-thruster#L01",
+     "file": "thruster-protocol/thruster-cfmm/contracts/ThrusterFactory.sol",
+     "functions": [
+      "setYieldCut"
+     ],
+     "lines": [
+      [
+       75,
+       80
+      ]
+     ],
+     "findings": [
+      "2024-02-thruster:M-05"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2024-02-thruster#L02",
+     "file": "thruster-protocol/thruster-treasure/contracts/ThrusterTreasure.sol",
+     "functions": [
+      "_claimPrize",
+      "claimPrizesForRound",
+      "depositPrize",
+      "setPrize"
+     ],
+     "lines": [
+      [
+       163,
+       184
+      ],
+      [
+       102,
+       134
+      ]
+     ],
+     "findings": [
+      "2024-02-thruster:M-02"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2024-02-thruster#L03",
+     "file": "thruster-protocol/thruster-treasure/contracts/ThrusterTreasure.sol",
+     "functions": [
+      "claimPrizesForRound",
+      "setMaxPrizeCount"
+     ],
+     "lines": [
+      [
+       139,
+       142
+      ],
+      [
+       102,
+       120
+      ]
+     ],
+     "findings": [
+      "2024-02-thruster:M-03"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2024-02-thruster#L04",
+     "file": "thruster-protocol/thruster-treasure/contracts/ThrusterTreasure.sol",
+     "functions": [
+      "enterTickets",
+      "setWinningTickets"
+     ],
+     "lines": [
+      [
+       83,
+       96
+      ],
+      [
+       269,
+       269
+      ]
+     ],
+     "findings": [
+      "2024-02-thruster:M-01"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2024-02-thruster#L05",
+     "file": "thruster-protocol/thruster-clmm/contracts/ThrusterPoolDeployer.sol",
+     "functions": [
+      "claimGas"
+     ],
+     "lines": [],
+     "findings": [
+      "2024-02-thruster:M-04"
+     ],
+     "max_severity": "Medium",
+     "added_by": "SCOUT-3 title rule"
+    }
+   ],
+   "identifier_only": [],
+   "excluded_findings": [],
+   "sealed_matches": {
+    "pairs": 0,
+    "wide": 0
+   },
+   "name_token_hits": [],
+   "role": "sample",
+   "answer_key_fix": {
+    "refused": [],
+    "title_rule_added": [
+     {
+      "id": "2024-02-thruster:M-04",
+      "loc": "2024-02-thruster#L05",
+      "title": "Incorrect gas claiming logic in `ThrusterPoolDeployer`",
+      "title_names": [
+       "ThrusterPoolDeployer"
+      ],
+      "function_files": [],
+      "contract_files": [
+       "thruster-protocol/thruster-clmm/contracts/ThrusterPoolDeployer.sol"
+      ],
+      "rule": "title contract, body functions declared in its file",
+      "file": "thruster-protocol/thruster-clmm/contracts/ThrusterPoolDeployer.sol",
+      "functions": [
+       "claimGas"
+      ],
+      "lines": []
+     }
+    ],
+    "still_excluded": []
+   },
+   "graded_before_fix": 4,
+   "function_pool_note": "pool built by scout3_lib.function_pool on the bundle's project tree"
+  },
+  {
+   "contest": "2024-03-amphor",
+   "platform": "sherlock",
+   "repository": "https://github.com/sherlock-audit/2024-03-amphor",
+   "report_repository": "https://github.com/sherlock-audit/2024-03-amphor-judging",
+   "commit": "6c797025ffe296e04607abf74400ff2bb36a7de3",
+   "commit_date": "2024-03-13",
+   "report_date": "2024-04-30",
+   "scope_source": "README lines 100-112 ('Audit scope')",
+   "scope": [
+    "asynchronous-vault/src/AsyncSynthVault.sol",
+    "asynchronous-vault/src/SyncSynthVault.sol",
+    "asynchronous-vault/src/VaultZapper.sol",
+    "asynchronous-vault/src/interfaces/ERC7540Receiver.sol",
+    "asynchronous-vault/src/interfaces/IERC165.sol",
+    "asynchronous-vault/src/interfaces/IERC7540.sol"
+   ],
+   "scope_unmapped": [],
+   "scope_lines": 2098,
+   "tree_sol_files": 57,
+   "project_root": "asynchronous-vault",
+   "npm_root": "",
+   "npm_cutoff": "2024-03-13",
+   "known_findings": 5,
+   "known_locations": [
+    {
+     "loc": "2024-03-amphor#L01",
+     "file": "asynchronous-vault/src/AsyncSynthVault.sol",
+     "functions": [
+      "_claimDeposit",
+      "_claimRedeem"
+     ],
+     "lines": [
+      [
+       742,
+       756
+      ],
+      [
+       758,
+       773
+      ]
+     ],
+     "findings": [
+      "2024-03-amphor:H-01"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2024-03-amphor#L02",
+     "file": "asynchronous-vault/src/AsyncSynthVault.sol",
+     "functions": [
+      "_claimRedeem",
+      "_createRedeemRequest",
+      "claimRedeem",
+      "requestRedeem"
+     ],
+     "lines": [
+      [
+       477,
+       477
+      ],
+      [
+       721,
+       721
+      ],
+      [
+       477,
+       477
+      ],
+      [
+       521,
+       521
+      ],
+      [
+       758,
+       758
+      ],
+      [
+       721,
+       721
+      ]
+     ],
+     "findings": [
+      "2024-03-amphor:H-02"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2024-03-amphor#L03",
+     "file": "asynchronous-vault/src/AsyncSynthVault.sol",
+     "functions": [
+      "_claimRedeem"
+     ],
+     "lines": [
+      [
+       771,
+       771
+      ]
+     ],
+     "findings": [
+      "2024-03-amphor:M-02"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2024-03-amphor#L04",
+     "file": "asynchronous-vault/src/AsyncSynthVault.sol",
+     "functions": [
+      "_convertToAssets",
+      "_convertToShares",
+      "_settle",
+      "initialize",
+      "previewSettle"
+     ],
+     "lines": [
+      [
+       907,
+       908
+      ],
+      [
+       887,
+       890
+      ],
+      [
+       626,
+       626
+      ],
+      [
+       786,
+       786
+      ],
+      [
+       907,
+       908
+      ],
+      [
+       887,
+       890
+      ],
+      [
+       181,
+       181
+      ]
+     ],
+     "findings": [
+      "2024-03-amphor:H-03"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2024-03-amphor#L05",
+     "file": "asynchronous-vault/src/VaultZapper.sol",
+     "functions": [
+      "_transferTokenInAndApprove"
+     ],
+     "lines": [
+      [
+       160,
+       171
+      ]
+     ],
+     "findings": [
+      "2024-03-amphor:M-01"
+     ],
+     "max_severity": "Medium"
+    }
+   ],
+   "identifier_only": [],
+   "excluded_findings": [],
+   "sealed_matches": {
+    "pairs": 0,
+    "wide": 0
+   },
+   "name_token_hits": [],
+   "role": "sample",
+   "answer_key_fix": {
+    "refused": [],
+    "title_rule_added": [],
+    "still_excluded": []
+   },
+   "graded_before_fix": 5,
+   "function_pool_note": "pool built by scout3_lib.function_pool on the bundle's project tree"
+  },
+  {
+   "contest": "2024-03-pooltogether",
+   "platform": "code4rena",
+   "repository": "https://github.com/code-423n4/2024-03-pooltogether",
+   "report_repository": "https://github.com/code-423n4/2024-03-pooltogether-findings",
+   "commit": "480d58b9e8611c13587f28811864aea138a0021a",
+   "commit_date": "2024-03-04",
+   "report_date": "2024-04-04",
+   "scope_source": "scope.txt at the audited commit",
+   "scope": [
+    "pt-v5-vault/src/PrizeVault.sol",
+    "pt-v5-vault/src/PrizeVaultFactory.sol",
+    "pt-v5-vault/src/TwabERC20.sol",
+    "pt-v5-vault/src/abstract/Claimable.sol",
+    "pt-v5-vault/src/abstract/HookManager.sol",
+    "pt-v5-vault/src/interfaces/IVaultHooks.sol"
+   ],
+   "scope_unmapped": [],
+   "scope_lines": 1419,
+   "tree_sol_files": 55,
+   "project_root": "pt-v5-vault",
+   "npm_root": "pt-v5-vault",
+   "npm_cutoff": "2024-03-04",
+   "known_findings": 7,
+   "known_locations": [
+    {
+     "loc": "2024-03-pooltogether#L01",
+     "file": "pt-v5-vault/src/PrizeVault.sol",
+     "functions": [
+      "_depositAndMint",
+      "maxDeposit"
+     ],
+     "lines": [
+      [
+       374,
+       392
+      ],
+      [
+       866,
+       866
+      ]
+     ],
+     "findings": [
+      "2024-03-pooltogether:M-03"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2024-03-pooltogether#L02",
+     "file": "pt-v5-vault/src/PrizeVault.sol",
+     "functions": [
+      "_withdraw"
+     ],
+     "lines": [
+      [
+       925,
+       941
+      ],
+      [
+       933,
+       934
+      ],
+      [
+       935,
+       936
+      ],
+      [
+       939,
+       939
+      ]
+     ],
+     "findings": [
+      "2024-03-pooltogether:M-06"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2024-03-pooltogether#L03",
+     "file": "pt-v5-vault/src/PrizeVault.sol",
+     "functions": [
+      "claimYieldFeeShares",
+      "liquidatableBalanceOf",
+      "transferTokensOut"
+     ],
+     "lines": [
+      [
+       636,
+       636
+      ],
+      [
+       647,
+       647
+      ],
+      [
+       619,
+       619
+      ],
+      [
+       653,
+       653
+      ],
+      [
+       675,
+       675
+      ],
+      [
+       649,
+       649
+      ]
+     ],
+     "findings": [
+      "2024-03-pooltogether:M-05"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2024-03-pooltogether#L04",
+     "file": "pt-v5-vault/src/PrizeVault.sol",
+     "functions": [
+      "claimYieldFeeShares",
+      "maxDeposit",
+      "transferTokensOut"
+     ],
+     "lines": [
+      [
+       368,
+       392
+      ],
+      [
+       685,
+       685
+      ],
+      [
+       619,
+       619
+      ]
+     ],
+     "findings": [
+      "2024-03-pooltogether:M-07"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2024-03-pooltogether#L05",
+     "file": "pt-v5-vault/src/PrizeVault.sol",
+     "functions": [
+      "convertToAssets",
+      "previewRedeem",
+      "previewWithdraw",
+      "redeem",
+      "withdraw"
+     ],
+     "lines": [
+      [
+       454,
+       472
+      ],
+      [
+       355,
+       366
+      ],
+      [
+       489,
+       508
+      ]
+     ],
+     "findings": [
+      "2024-03-pooltogether:M-04"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2024-03-pooltogether#L06",
+     "file": "pt-v5-vault/src/PrizeVault.sol",
+     "functions": [
+      "deposit"
+     ],
+     "lines": [
+      [
+       475,
+       475
+      ]
+     ],
+     "findings": [
+      "2024-03-pooltogether:M-08"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2024-03-pooltogether#L07",
+     "file": "pt-v5-vault/src/PrizeVault.sol",
+     "functions": [
+      "liquidatableBalanceOf",
+      "maxRedeem",
+      "maxWithdraw"
+     ],
+     "lines": [
+      [
+       405,
+       405
+      ],
+      [
+       416,
+       416
+      ],
+      [
+       639,
+       639
+      ]
+     ],
+     "findings": [
+      "2024-03-pooltogether:M-02"
+     ],
+     "max_severity": "Medium"
+    }
+   ],
+   "identifier_only": [
+    {
+     "id": "2024-03-pooltogether:H-01",
+     "severity": "High",
+     "tier": "report-identifier",
+     "file": "pt-v5-vault/src/PrizeVault.sol",
+     "lines": [
+      [
+       336,
+       338
+      ],
+      [
+       573,
+       575
+      ],
+      [
+       611,
+       622
+      ]
+     ],
+     "functions": [
+      "claimYieldFeeShares",
+      "totalAssets",
+      "totalDebt"
+     ],
+     "commit": "480d58b9e8611c13587f28811864aea138a0021a"
+    }
+   ],
+   "excluded_findings": [
+    {
+     "id": "2024-03-pooltogether:M-01",
+     "reason": "located outside the scope list (pt-v5-vault/test/unit/Claimable.t.sol)",
+     "file": "pt-v5-vault/test/unit/Claimable.t.sol",
+     "lines": [
+      [
+       8,
+       8
+      ],
+      [
+       132,
+       132
+      ],
+      [
+       254,
+       274
+      ]
+     ],
+     "functions": [
+      "beforeClaimPrize"
+     ]
+    }
+   ],
+   "sealed_matches": {
+    "pairs": 0,
+    "wide": 0
+   },
+   "name_token_hits": [],
+   "role": "sample",
+   "answer_key_fix": {
+    "refused": [],
+    "title_rule_added": [],
+    "still_excluded": []
+   },
+   "graded_before_fix": 7,
+   "function_pool_note": "pool built by scout3_lib.function_pool on the bundle's project tree"
+  },
+  {
+   "contest": "2024-04-teller-finance",
+   "platform": "sherlock",
+   "repository": "https://github.com/sherlock-audit/2024-04-teller-finance",
+   "report_repository": "https://github.com/sherlock-audit/2024-04-teller-finance-judging",
+   "commit": "defe55469a2576735af67483acf31d623e13592d",
+   "commit_date": "2024-04-24",
+   "report_date": "2024-06-27",
+   "scope_source": "README lines 89-101 ('Audit scope')",
+   "scope": [
+    "teller-protocol-v2-audit-2024/packages/contracts/contracts/LenderCommitmentForwarder/SmartCommitmentForwarder.sol",
+    "teller-protocol-v2-audit-2024/packages/contracts/contracts/LenderCommitmentForwarder/extensions/FlashRolloverLoan_G5.sol",
+    "teller-protocol-v2-audit-2024/packages/contracts/contracts/LenderCommitmentForwarder/extensions/LenderCommitmentGroup/LenderCommitmentGroupShares.sol",
+    "teller-protocol-v2-audit-2024/packages/contracts/contracts/LenderCommitmentForwarder/extensions/LenderCommitmentGroup/LenderCommitmentGroup_Smart.sol",
+    "teller-protocol-v2-audit-2024/packages/contracts/contracts/TellerV2.sol",
+    "teller-protocol-v2-audit-2024/packages/contracts/contracts/TellerV2MarketForwarder_G2.sol",
+    "teller-protocol-v2-audit-2024/packages/contracts/contracts/TellerV2MarketForwarder_G3.sol"
+   ],
+   "scope_unmapped": [],
+   "scope_lines": 2999,
+   "tree_sol_files": 171,
+   "project_root": "teller-protocol-v2-audit-2024/packages/contracts",
+   "npm_root": "teller-protocol-v2-audit-2024/packages/contracts",
+   "npm_cutoff": "2024-04-24",
+   "known_findings": 28,
+   "known_locations": [
+    {
+     "loc": "2024-04-teller-finance#L01",
+     "file": "teller-protocol-v2-audit-2024/packages/contracts/contracts/LenderCommitmentForwarder/extensions/FlashRolloverLoan_G5.sol",
+     "functions": [
+      "_acceptCommitment"
+     ],
+     "lines": [
+      [
+       292,
+       292
+      ],
+      [
+       303,
+       303
+      ],
+      [
+       303,
+       303
+      ]
+     ],
+     "findings": [
+      "2024-04-teller-finance:M-11",
+      "2024-04-teller-finance:M-12"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2024-04-teller-finance#L02",
+     "file": "teller-protocol-v2-audit-2024/packages/contracts/contracts/LenderCommitmentForwarder/extensions/FlashRolloverLoan_G5.sol",
+     "functions": [
+      "_repayLoanFull",
+      "executeOperation"
+     ],
+     "lines": [
+      [
+       243,
+       245
+      ],
+      [
+       194,
+       196
+      ]
+     ],
+     "findings": [
+      "2024-04-teller-finance:M-13"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2024-04-teller-finance#L03",
+     "file": "teller-protocol-v2-audit-2024/packages/contracts/contracts/LenderCommitmentForwarder/extensions/LenderCommitmentGroup/LenderCommitmentGroup_Smart.sol",
+     "functions": [
+      "_generateTokenNameAndSymbol"
+     ],
+     "lines": [
+      [
+       241,
+       255
+      ]
+     ],
+     "findings": [
+      "2024-04-teller-finance:M-15"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2024-04-teller-finance#L04",
+     "file": "teller-protocol-v2-audit-2024/packages/contracts/contracts/LenderCommitmentForwarder/extensions/LenderCommitmentGroup/LenderCommitmentGroup_Smart.sol",
+     "functions": [
+      "_getCollateralTokensAmountEquivalentToPrincipalTokens"
+     ],
+     "lines": [
+      [
+       634,
+       634
+      ]
+     ],
+     "findings": [
+      "2024-04-teller-finance:H-07"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2024-04-teller-finance#L05",
+     "file": "teller-protocol-v2-audit-2024/packages/contracts/contracts/LenderCommitmentForwarder/extensions/LenderCommitmentGroup/LenderCommitmentGroup_Smart.sol",
+     "functions": [
+      "_getPriceFromSqrtX96"
+     ],
+     "lines": [
+      [
+       559,
+       559
+      ]
+     ],
+     "findings": [
+      "2024-04-teller-finance:M-14"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2024-04-teller-finance#L06",
+     "file": "teller-protocol-v2-audit-2024/packages/contracts/contracts/LenderCommitmentForwarder/extensions/LenderCommitmentGroup/LenderCommitmentGroup_Smart.sol",
+     "functions": [
+      "_valueOfUnderlying",
+      "burnSharesToWithdrawEarnings",
+      "sharesExchangeRate",
+      "sharesExchangeRateInverse"
+     ],
+     "lines": [
+      [
+       403,
+       408
+      ],
+      [
+       324,
+       324
+      ],
+      [
+       277,
+       277
+      ],
+      [
+       262,
+       262
+      ]
+     ],
+     "findings": [
+      "2024-04-teller-finance:H-02"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2024-04-teller-finance#L07",
+     "file": "teller-protocol-v2-audit-2024/packages/contracts/contracts/LenderCommitmentForwarder/extensions/LenderCommitmentGroup/LenderCommitmentGroup_Smart.sol",
+     "functions": [
+      "_valueOfUnderlying",
+      "sharesExchangeRate"
+     ],
+     "lines": [
+      [
+       262,
+       262
+      ],
+      [
+       324,
+       324
+      ]
+     ],
+     "findings": [
+      "2024-04-teller-finance:M-03"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2024-04-teller-finance#L08",
+     "file": "teller-protocol-v2-audit-2024/packages/contracts/contracts/LenderCommitmentForwarder/extensions/LenderCommitmentGroup/LenderCommitmentGroup_Smart.sol",
+     "functions": [
+      "acceptFundsForAcceptBid",
+      "getMinInterestRate"
+     ],
+     "lines": [
+      [
+       769,
+       771
+      ],
+      [
+       354,
+       354
+      ],
+      [
+       769,
+       769
+      ]
+     ],
+     "findings": [
+      "2024-04-teller-finance:M-07"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2024-04-teller-finance#L09",
+     "file": "teller-protocol-v2-audit-2024/packages/contracts/contracts/LenderCommitmentForwarder/extensions/LenderCommitmentGroup/LenderCommitmentGroup_Smart.sol",
+     "functions": [
+      "acceptFundsForAcceptBid",
+      "getPoolTotalEstimatedValue",
+      "getPrincipalAmountAvailableToBorrow"
+     ],
+     "lines": [
+      [
+       779,
+       779
+      ],
+      [
+       336,
+       336
+      ],
+      [
+       288,
+       288
+      ],
+      [
+       779,
+       779
+      ],
+      [
+       288,
+       288
+      ],
+      [
+       779,
+       779
+      ],
+      [
+       779,
+       779
+      ]
+     ],
+     "findings": [
+      "2024-04-teller-finance:M-05"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2024-04-teller-finance#L10",
+     "file": "teller-protocol-v2-audit-2024/packages/contracts/contracts/LenderCommitmentForwarder/extensions/LenderCommitmentGroup/LenderCommitmentGroup_Smart.sol",
+     "functions": [
+      "acceptFundsForAcceptBid"
+     ],
+     "lines": [
+      [
+       367,
+       371
+      ]
+     ],
+     "findings": [
+      "2024-04-teller-finance:H-06"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2024-04-teller-finance#L11",
+     "file": "teller-protocol-v2-audit-2024/packages/contracts/contracts/LenderCommitmentForwarder/extensions/LenderCommitmentGroup/LenderCommitmentGroup_Smart.sol",
+     "functions": [
+      "addPrincipalToCommitmentGroup",
+      "burnSharesToWithdrawEarnings"
+     ],
+     "lines": [
+      [
+       307,
+       310
+      ],
+      [
+       396,
+       399
+      ]
+     ],
+     "findings": [
+      "2024-04-teller-finance:M-04"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2024-04-teller-finance#L12",
+     "file": "teller-protocol-v2-audit-2024/packages/contracts/contracts/LenderCommitmentForwarder/extensions/LenderCommitmentGroup/LenderCommitmentGroup_Smart.sol",
+     "functions": [
+      "addPrincipalToCommitmentGroup"
+     ],
+     "lines": [
+      [
+       313,
+       313
+      ],
+      [
+       307,
+       307
+      ]
+     ],
+     "findings": [
+      "2024-04-teller-finance:H-05",
+      "2024-04-teller-finance:M-09"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2024-04-teller-finance#L13",
+     "file": "teller-protocol-v2-audit-2024/packages/contracts/contracts/LenderCommitmentForwarder/extensions/LenderCommitmentGroup/LenderCommitmentGroup_Smart.sol",
+     "functions": [
+      "getAmountOwedForBid",
+      "liquidateDefaultedLoanWithIncentive"
+     ],
+     "lines": [
+      [
+       426,
+       426
+      ],
+      [
+       474,
+       474
+      ]
+     ],
+     "findings": [
+      "2024-04-teller-finance:H-09"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2024-04-teller-finance#L14",
+     "file": "teller-protocol-v2-audit-2024/packages/contracts/contracts/LenderCommitmentForwarder/extensions/LenderCommitmentGroup/LenderCommitmentGroup_Smart.sol",
+     "functions": [
+      "getMinInterestRate",
+      "getPoolUtilizationRatio"
+     ],
+     "lines": [
+      [
+       757,
+       757
+      ],
+      [
+       769,
+       769
+      ],
+      [
+       769,
+       769
+      ],
+      [
+       757,
+       757
+      ]
+     ],
+     "findings": [
+      "2024-04-teller-finance:M-06"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2024-04-teller-finance#L15",
+     "file": "teller-protocol-v2-audit-2024/packages/contracts/contracts/LenderCommitmentForwarder/extensions/LenderCommitmentGroup/LenderCommitmentGroup_Smart.sol",
+     "functions": [
+      "getPoolUtilizationRatio"
+     ],
+     "lines": [
+      [
+       757,
+       757
+      ]
+     ],
+     "findings": [
+      "2024-04-teller-finance:H-08"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2024-04-teller-finance#L16",
+     "file": "teller-protocol-v2-audit-2024/packages/contracts/contracts/LenderCommitmentForwarder/extensions/LenderCommitmentGroup/LenderCommitmentGroup_Smart.sol",
+     "functions": [
+      "initialize",
+      "pauseBorrowing",
+      "unpauseBorrowing"
+     ],
+     "lines": [
+      [
+       793,
+       793
+      ],
+      [
+       800,
+       800
+      ],
+      [
+       158,
+       158
+      ]
+     ],
+     "findings": [
+      "2024-04-teller-finance:M-02"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2024-04-teller-finance#L17",
+     "file": "teller-protocol-v2-audit-2024/packages/contracts/contracts/LenderCommitmentForwarder/extensions/LenderCommitmentGroup/LenderCommitmentGroup_Smart.sol",
+     "functions": [
+      "liquidateDefaultedLoanWithIncentive"
+     ],
+     "lines": [
+      [
+       422,
+       422
+      ],
+      [
+       422,
+       422
+      ],
+      [
+       422,
+       422
+      ]
+     ],
+     "findings": [
+      "2024-04-teller-finance:H-04",
+      "2024-04-teller-finance:M-17"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2024-04-teller-finance#L18",
+     "file": "teller-protocol-v2-audit-2024/packages/contracts/contracts/TellerV2.sol",
+     "functions": [
+      "_lenderCloseLoanWithRecipient",
+      "_sendOrEscrowFunds",
+      "getLoanLender",
+      "lenderCloseLoan",
+      "lenderCloseLoanWithRecipient"
+     ],
+     "lines": [
+      [
+       724,
+       732
+      ],
+      [
+       738,
+       743
+      ],
+      [
+       745,
+       755
+      ],
+      [
+       901,
+       905
+      ],
+      [
+       1173,
+       1188
+      ]
+     ],
+     "findings": [
+      "2024-04-teller-finance:H-01"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2024-04-teller-finance#L19",
+     "file": "teller-protocol-v2-audit-2024/packages/contracts/contracts/TellerV2.sol",
+     "functions": [
+      "_repayLoan",
+      "_sendOrEscrowFunds"
+     ],
+     "lines": [
+      [
+       887,
+       887
+      ],
+      [
+       953,
+       953
+      ]
+     ],
+     "findings": [
+      "2024-04-teller-finance:H-11"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2024-04-teller-finance#L20",
+     "file": "teller-protocol-v2-audit-2024/packages/contracts/contracts/TellerV2.sol",
+     "functions": [
+      "_repayLoan",
+      "_sendOrEscrowFunds",
+      "setRepaymentListenerForBid"
+     ],
+     "lines": [
+      [
+       1248,
+       1248
+      ],
+      [
+       851,
+       851
+      ],
+      [
+       901,
+       901
+      ],
+      [
+       1248,
+       1248
+      ]
+     ],
+     "findings": [
+      "2024-04-teller-finance:H-03"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2024-04-teller-finance#L21",
+     "file": "teller-protocol-v2-audit-2024/packages/contracts/contracts/TellerV2.sol",
+     "functions": [
+      "_repayLoan"
+     ],
+     "lines": [
+      [
+       867,
+       867
+      ]
+     ],
+     "findings": [
+      "2024-04-teller-finance:M-01"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2024-04-teller-finance#L22",
+     "file": "teller-protocol-v2-audit-2024/packages/contracts/contracts/TellerV2.sol",
+     "functions": [
+      "_sendOrEscrowFunds"
+     ],
+     "lines": [
+      [
+       916,
+       949
+      ],
+      [
+       916,
+       949
+      ],
+      [
+       942,
+       946
+      ]
+     ],
+     "findings": [
+      "2024-04-teller-finance:H-10"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2024-04-teller-finance#L23",
+     "file": "teller-protocol-v2-audit-2024/packages/contracts/contracts/TellerV2.sol",
+     "functions": [
+      "lenderAcceptBid",
+      "submitBid"
+     ],
+     "lines": [
+      [
+       334,
+       334
+      ],
+      [
+       521,
+       521
+      ]
+     ],
+     "findings": [
+      "2024-04-teller-finance:H-12"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2024-04-teller-finance#L24",
+     "file": "teller-protocol-v2-audit-2024/packages/contracts/contracts/TellerV2.sol",
+     "functions": [
+      "lenderAcceptBid"
+     ],
+     "lines": [
+      [
+       481,
+       481
+      ]
+     ],
+     "findings": [
+      "2024-04-teller-finance:M-10"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2024-04-teller-finance#L25",
+     "file": "teller-protocol-v2-audit-2024/packages/contracts/contracts/TellerV2.sol",
+     "functions": [
+      "repayLoan",
+      "repayLoanMinimum"
+     ],
+     "lines": [
+      [
+       639,
+       644
+      ],
+      [
+       600,
+       620
+      ]
+     ],
+     "findings": [
+      "2024-04-teller-finance:M-16"
+     ],
+     "max_severity": "Medium"
+    }
+   ],
+   "identifier_only": [],
+   "excluded_findings": [
+    {
+     "id": "2024-04-teller-finance:M-08",
+     "reason": "located outside the scope list (teller-protocol-v2-audit-2024/packages/contracts/contracts/libraries/V2Calculations.sol)",
+     "file": "teller-protocol-v2-audit-2024/packages/contracts/contracts/libraries/V2Calculations.sol",
+     "lines": [
+      [
+       199,
+       199
+      ],
+      [
+       185,
+       185
+      ]
+     ],
+     "functions": [
+      "calculateNextDueDate"
+     ]
+    }
+   ],
+   "sealed_matches": {
+    "pairs": 0,
+    "wide": 0
+   },
+   "name_token_hits": [],
+   "role": "sample",
+   "answer_key_fix": {
+    "refused": [],
+    "title_rule_added": [],
+    "still_excluded": []
+   },
+   "graded_before_fix": 25,
+   "function_pool_note": "pool built by scout3_lib.function_pool on the bundle's project tree"
+  },
+  {
+   "contest": "2024-11-oku",
+   "platform": "sherlock",
+   "repository": "https://github.com/sherlock-audit/2024-11-oku",
+   "report_repository": "https://github.com/sherlock-audit/2024-11-oku-judging",
+   "commit": "ee3f781a73d65e33fb452c9a44eb1337c5cfdbd6",
+   "commit_date": "2024-12-06",
+   "report_date": "2025-01-29",
+   "scope_source": "README lines 67-81 ('Audit scope')",
+   "scope": [
+    "oku-custom-order-types/contracts/automatedTrigger/AutomationMaster.sol",
+    "oku-custom-order-types/contracts/automatedTrigger/Bracket.sol",
+    "oku-custom-order-types/contracts/automatedTrigger/IAutomation.sol",
+    "oku-custom-order-types/contracts/automatedTrigger/OracleLess.sol",
+    "oku-custom-order-types/contracts/automatedTrigger/StopLimit.sol",
+    "oku-custom-order-types/contracts/libraries/ArrayMutation.sol",
+    "oku-custom-order-types/contracts/oracle/External/OracleRelay.sol",
+    "oku-custom-order-types/contracts/oracle/External/PythOracle.sol"
+   ],
+   "scope_unmapped": [],
+   "scope_lines": 1999,
+   "tree_sol_files": 33,
+   "project_root": "oku-custom-order-types",
+   "npm_root": "oku-custom-order-types",
+   "npm_cutoff": "2024-12-06",
+   "known_findings": 18,
+   "known_locations": [
+    {
+     "loc": "2024-11-oku#L01",
+     "file": "oku-custom-order-types/contracts/automatedTrigger/AutomationMaster.sol",
+     "functions": [
+      "checkMinOrderSize"
+     ],
+     "lines": [
+      [
+       144,
+       144
+      ]
+     ],
+     "findings": [
+      "2024-11-oku:M-09"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2024-11-oku#L02",
+     "file": "oku-custom-order-types/contracts/automatedTrigger/Bracket.sol",
+     "functions": [
+      "_cancelOrder",
+      "_createOrder",
+      "_initializeOrder"
+     ],
+     "lines": [
+      [
+       362,
+       362
+      ],
+      [
+       510,
+       510
+      ],
+      [
+       462,
+       462
+      ]
+     ],
+     "findings": [
+      "2024-11-oku:M-07"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2024-11-oku#L03",
+     "file": "oku-custom-order-types/contracts/automatedTrigger/Bracket.sol",
+     "functions": [
+      "_cancelOrder"
+     ],
+     "lines": [
+      [
+       501,
+       501
+      ]
+     ],
+     "findings": [
+      "2024-11-oku:M-01"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2024-11-oku#L04",
+     "file": "oku-custom-order-types/contracts/automatedTrigger/Bracket.sol",
+     "functions": [
+      "_createOrder"
+     ],
+     "lines": [
+      [
+       492,
+       492
+      ],
+      [
+       444,
+       444
+      ]
+     ],
+     "findings": [
+      "2024-11-oku:M-03",
+      "2024-11-oku:M-08"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2024-11-oku#L05",
+     "file": "oku-custom-order-types/contracts/automatedTrigger/Bracket.sol",
+     "functions": [
+      "execute",
+      "fillStopLimitOrder",
+      "performUpkeep",
+      "procureTokens"
+     ],
+     "lines": [
+      [
+       147,
+       165
+      ],
+      [
+       336,
+       336
+      ],
+      [
+       85,
+       101
+      ],
+      [
+       108,
+       115
+      ],
+      [
+       526,
+       568
+      ],
+      [
+       135,
+       135
+      ],
+      [
+       125,
+       128
+      ]
+     ],
+     "findings": [
+      "2024-11-oku:H-05"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2024-11-oku#L06",
+     "file": "oku-custom-order-types/contracts/automatedTrigger/OracleLess.sol",
+     "functions": [
+      "_cancelOrder",
+      "createOrder"
+     ],
+     "lines": [
+      [
+       38,
+       38
+      ],
+      [
+       160,
+       160
+      ]
+     ],
+     "findings": [
+      "2024-11-oku:M-06"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2024-11-oku#L07",
+     "file": "oku-custom-order-types/contracts/automatedTrigger/OracleLess.sol",
+     "functions": [
+      "_cancelOrder"
+     ],
+     "lines": [
+      [
+       151,
+       151
+      ]
+     ],
+     "findings": [
+      "2024-11-oku:M-10"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2024-11-oku#L08",
+     "file": "oku-custom-order-types/contracts/automatedTrigger/OracleLess.sol",
+     "functions": [
+      "_modifyOrder"
+     ],
+     "lines": [
+      [
+       171,
+       225
+      ]
+     ],
+     "findings": [
+      "2024-11-oku:H-04"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2024-11-oku#L09",
+     "file": "oku-custom-order-types/contracts/automatedTrigger/OracleLess.sol",
+     "functions": [
+      "cancelOrder",
+      "createOrder",
+      "execute",
+      "fillOrder",
+      "getPendingOrders",
+      "modifyOrder"
+     ],
+     "lines": [
+      [
+       26,
+       36
+      ],
+      [
+       38,
+       67
+      ],
+      [
+       74,
+       78
+      ],
+      [
+       80,
+       101
+      ],
+      [
+       103,
+       148
+      ],
+      [
+       227,
+       257
+      ]
+     ],
+     "findings": [
+      "2024-11-oku:H-03"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2024-11-oku#L10",
+     "file": "oku-custom-order-types/contracts/automatedTrigger/OracleLess.sol",
+     "functions": [
+      "createOrder",
+      "fillOrder"
+     ],
+     "lines": [
+      [
+       38,
+       67
+      ],
+      [
+       103,
+       148
+      ]
+     ],
+     "findings": [
+      "2024-11-oku:H-02"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2024-11-oku#L11",
+     "file": "oku-custom-order-types/contracts/automatedTrigger/OracleLess.sol",
+     "functions": [
+      "createOrder"
+     ],
+     "lines": [
+      [
+       38,
+       38
+      ],
+      [
+       38,
+       67
+      ]
+     ],
+     "findings": [
+      "2024-11-oku:M-05",
+      "2024-11-oku:M-11"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2024-11-oku#L12",
+     "file": "oku-custom-order-types/contracts/automatedTrigger/OracleLess.sol",
+     "functions": [
+      "execute"
+     ],
+     "lines": [
+      [
+       240,
+       240
+      ]
+     ],
+     "findings": [
+      "2024-11-oku:H-06"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2024-11-oku#L13",
+     "file": "oku-custom-order-types/contracts/automatedTrigger/StopLimit.sol",
+     "functions": [
+      "createOrder",
+      "modifyOrder"
+     ],
+     "lines": [
+      [
+       171,
+       171
+      ],
+      [
+       226,
+       230
+      ]
+     ],
+     "findings": [
+      "2024-11-oku:H-08"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2024-11-oku#L14",
+     "file": "oku-custom-order-types/contracts/automatedTrigger/StopLimit.sol",
+     "functions": [
+      "createOrder"
+     ],
+     "lines": [
+      [
+       146,
+       146
+      ],
+      [
+       146,
+       188
+      ]
+     ],
+     "findings": [
+      "2024-11-oku:H-01",
+      "2024-11-oku:H-07"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2024-11-oku#L15",
+     "file": "oku-custom-order-types/contracts/oracle/External/PythOracle.sol",
+     "functions": [
+      "currentValue"
+     ],
+     "lines": [
+      [
+       28,
+       31
+      ]
+     ],
+     "findings": [
+      "2024-11-oku:M-02"
+     ],
+     "max_severity": "Medium"
+    }
+   ],
+   "identifier_only": [],
+   "excluded_findings": [
+    {
+     "id": "2024-11-oku:M-04",
+     "reason": "located outside the scope list (oku-custom-order-types/contracts/interfaces/openzeppelin/SafeERC20.sol)",
+     "file": "oku-custom-order-types/contracts/interfaces/openzeppelin/SafeERC20.sol",
+     "lines": [
+      [
+       45,
+       54
+      ]
+     ],
+     "functions": [
+      "safeApprove"
+     ]
+    }
+   ],
+   "sealed_matches": {
+    "pairs": 0,
+    "wide": 0
+   },
+   "name_token_hits": [],
+   "role": "sample",
+   "answer_key_fix": {
+    "refused": [],
+    "title_rule_added": [],
+    "still_excluded": []
+   },
+   "graded_before_fix": 15,
+   "function_pool_note": "pool built by scout3_lib.function_pool on the bundle's project tree"
+  },
+  {
+   "contest": "2025-07-cap",
+   "platform": "sherlock",
+   "repository": "https://github.com/sherlock-audit/2025-07-cap",
+   "report_repository": "https://github.com/sherlock-audit/2025-07-cap-judging",
+   "commit": "2bd34fa369d36af8ecc377090d3292ea74ccc669",
+   "commit_date": "2025-07-12",
+   "report_date": "2025-08-26",
+   "scope_source": "README lines 81-136 ('Audit scope')",
+   "scope": [
+    "cap-contracts/contracts/access/Access.sol",
+    "cap-contracts/contracts/access/AccessControl.sol",
+    "cap-contracts/contracts/delegation/Delegation.sol",
+    "cap-contracts/contracts/delegation/providers/symbiotic/SymbioticNetwork.sol",
+    "cap-contracts/contracts/delegation/providers/symbiotic/SymbioticNetworkMiddleware.sol",
+    "cap-contracts/contracts/feeAuction/FeeAuction.sol",
+    "cap-contracts/contracts/lendingPool/Lender.sol",
+    "cap-contracts/contracts/lendingPool/libraries/BorrowLogic.sol",
+    "cap-contracts/contracts/lendingPool/libraries/LiquidationLogic.sol",
+    "cap-contracts/contracts/lendingPool/libraries/ReserveLogic.sol",
+    "cap-contracts/contracts/lendingPool/libraries/ValidationLogic.sol",
+    "cap-contracts/contracts/lendingPool/libraries/ViewLogic.sol",
+    "cap-contracts/contracts/lendingPool/libraries/configuration/AgentConfiguration.sol",
+    "cap-contracts/contracts/lendingPool/libraries/math/MathUtils.sol",
+    "cap-contracts/contracts/lendingPool/libraries/math/PercentageMath.sol",
+    "cap-contracts/contracts/lendingPool/libraries/math/WadRayMath.sol",
+    "cap-contracts/contracts/lendingPool/tokens/DebtToken.sol",
+    "cap-contracts/contracts/lendingPool/tokens/base/MintableERC20.sol",
+    "cap-contracts/contracts/lendingPool/tokens/base/ScaledToken.sol",
+    "cap-contracts/contracts/oracle/Oracle.sol",
+    "cap-contracts/contracts/oracle/PriceOracle.sol",
+    "cap-contracts/contracts/oracle/RateOracle.sol",
+    "cap-contracts/contracts/oracle/libraries/AaveAdapter.sol",
+    "cap-contracts/contracts/oracle/libraries/CapTokenAdapter.sol",
+    "cap-contracts/contracts/oracle/libraries/ChainlinkAdapter.sol",
+    "cap-contracts/contracts/oracle/libraries/VaultAdapter.sol",
+    "cap-contracts/contracts/storage/AccessStorageUtils.sol",
+    "cap-contracts/contracts/storage/DebtTokenStorageUtils.sol",
+    "cap-contracts/contracts/storage/DelegationStorageUtils.sol",
+    "cap-contracts/contracts/storage/FeeAuctionStorageUtils.sol",
+    "cap-contracts/contracts/storage/FractionalReserveStorageUtils.sol",
+    "cap-contracts/contracts/storage/LenderStorageUtils.sol",
+    "cap-contracts/contracts/storage/MintableERC20StorageUtils.sol",
+    "cap-contracts/contracts/storage/MinterStorageUtils.sol",
+    "cap-contracts/contracts/storage/PriceOracleStorageUtils.sol",
+    "cap-contracts/contracts/storage/RateOracleStorageUtils.sol",
+    "cap-contracts/contracts/storage/ScaledTokenStorageUtils.sol",
+    "cap-contracts/contracts/storage/StakedCapStorageUtils.sol",
+    "cap-contracts/contracts/storage/SymbioticNetworkMiddlewareStorageUtils.sol",
+    "cap-contracts/contracts/storage/SymbioticNetworkStorageUtils.sol",
+    "cap-contracts/contracts/storage/VaultAdapterStorageUtils.sol",
+    "cap-contracts/contracts/storage/VaultStorageUtils.sol",
+    "cap-contracts/contracts/token/CapToken.sol",
+    "cap-contracts/contracts/token/StakedCap.sol",
+    "cap-contracts/contracts/vault/FractionalReserve.sol",
+    "cap-contracts/contracts/vault/Minter.sol",
+    "cap-contracts/contracts/vault/Vault.sol",
+    "cap-contracts/contracts/vault/libraries/FractionalReserveLogic.sol",
+    "cap-contracts/contracts/vault/libraries/MinterLogic.sol",
+    "cap-contracts/contracts/vault/libraries/VaultLogic.sol"
+   ],
+   "scope_unmapped": [],
+   "scope_lines": 4402,
+   "tree_sol_files": 184,
+   "project_root": "cap-contracts",
+   "npm_root": "cap-contracts",
+   "npm_cutoff": "2025-07-12",
+   "known_findings": 10,
+   "known_locations": [
+    {
+     "loc": "2025-07-cap#L01",
+     "file": "cap-contracts/contracts/delegation/Delegation.sol",
+     "functions": [
+      "distributeRewards"
+     ],
+     "lines": [
+      [
+       55,
+       64
+      ]
+     ],
+     "findings": [
+      "2025-07-cap:M-08"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2025-07-cap#L02",
+     "file": "cap-contracts/contracts/delegation/Delegation.sol",
+     "functions": [
+      "slashTimestamp"
+     ],
+     "lines": [
+      [
+       150,
+       150
+      ],
+      [
+       150,
+       150
+      ]
+     ],
+     "findings": [
+      "2025-07-cap:M-05"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2025-07-cap#L03",
+     "file": "cap-contracts/contracts/lendingPool/libraries/BorrowLogic.sol",
+     "functions": [
+      "realizeRestakerInterest"
+     ],
+     "lines": [
+      [
+       201,
+       219
+      ]
+     ],
+     "findings": [
+      "2025-07-cap:M-03"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2025-07-cap#L04",
+     "file": "cap-contracts/contracts/lendingPool/libraries/LiquidationLogic.sol",
+     "functions": [
+      "liquidate"
+     ],
+     "lines": [
+      [
+       81,
+       87
+      ],
+      [
+       61,
+       96
+      ]
+     ],
+     "findings": [
+      "2025-07-cap:M-01",
+      "2025-07-cap:M-09"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2025-07-cap#L05",
+     "file": "cap-contracts/contracts/lendingPool/libraries/ViewLogic.sol",
+     "functions": [
+      "bonus",
+      "maxLiquidatable"
+     ],
+     "lines": [
+      [
+       91,
+       93
+      ],
+      [
+       192,
+       192
+      ]
+     ],
+     "findings": [
+      "2025-07-cap:M-10"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2025-07-cap#L06",
+     "file": "cap-contracts/contracts/oracle/libraries/VaultAdapter.sol",
+     "functions": [
+      "_applySlopes",
+      "rate"
+     ],
+     "lines": [
+      [
+       27,
+       50
+      ],
+      [
+       79,
+       95
+      ]
+     ],
+     "findings": [
+      "2025-07-cap:M-06"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2025-07-cap#L07",
+     "file": "cap-contracts/contracts/oracle/libraries/VaultAdapter.sol",
+     "functions": [
+      "_applySlopes"
+     ],
+     "lines": [
+      [
+       86,
+       105
+      ]
+     ],
+     "findings": [
+      "2025-07-cap:M-02"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2025-07-cap#L08",
+     "file": "cap-contracts/contracts/vault/libraries/MinterLogic.sol",
+     "functions": [
+      "_amountOutBeforeFee",
+      "_applyFeeSlopes"
+     ],
+     "lines": [
+      [
+       72,
+       111
+      ],
+      [
+       119,
+       149
+      ]
+     ],
+     "findings": [
+      "2025-07-cap:M-07"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2025-07-cap#L09",
+     "file": "cap-contracts/contracts/vault/libraries/VaultLogic.sol",
+     "functions": [
+      "borrow",
+      "burn",
+      "mint",
+      "repay"
+     ],
+     "lines": [
+      [
+       118,
+       118
+      ],
+      [
+       188,
+       188
+      ],
+      [
+       138,
+       140
+      ],
+      [
+       202,
+       204
+      ],
+      [
+       188,
+       188
+      ]
+     ],
+     "findings": [
+      "2025-07-cap:M-04"
+     ],
+     "max_severity": "Medium"
+    }
+   ],
+   "identifier_only": [],
+   "excluded_findings": [],
+   "sealed_matches": {
+    "pairs": 0,
+    "wide": 0
+   },
+   "name_token_hits": [],
+   "role": "sample",
+   "answer_key_fix": {
+    "refused": [],
+    "title_rule_added": [],
+    "still_excluded": []
+   },
+   "graded_before_fix": 9,
+   "function_pool_note": "pool built by scout3_lib.function_pool on the bundle's project tree",
+   "pending": "dev-pool short-name check: 'cap' had 2 hits (SCOUT-2 prereg \u00a79a); TSK's call pending; replacement if swapped: 2023-09-asymmetry"
+  }
+ ],
+ "summary": {
+  "projects": 11,
+  "graded_locations": 96,
+  "graded_high": 28,
+  "graded_before_fix": 96,
+  "scope_lines": 27807,
+  "pending": {
+   "2025-07-cap": "dev-pool short-name check: 'cap' had 2 hits (SCOUT-2 prereg \u00a79a); TSK's call pending; replacement if swapped: 2023-09-asymmetry"
+  }
+ }
+}
