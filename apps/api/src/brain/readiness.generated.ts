@@ -9,7 +9,7 @@ export const READINESS_RECORD: Readiness = {
   "commit": "435a29d",
   "sha256": "74f9de78639670358559fab0195f367887704fca9a97364eed355851e76c022a"
  },
- "passed": 1,
+ "passed": 2,
  "total": 8,
  "gates": [
   {
@@ -125,30 +125,35 @@ export const READINESS_RECORD: Readiness = {
    "id": "G3",
    "label": "Tools can read the code",
    "version": 2,
-   "status": "in progress",
-   "live": "no coverage run on the verified active image yet",
+   "status": "pass",
+   "live": "SmartBugs 4/143 (4 listed) · recovered 13.5%",
    "source": [
     {
      "path": "deploy/tools/tools.lock.json",
      "commit": "1d1ee63",
      "sha256": "f0bb47807d03b37256843db86fb6725990e721ef28ab17429c71f860c19724a6"
+    },
+    {
+     "path": "eval/brief/Q-018/active-image-run-3.json",
+     "commit": "89195d7",
+     "sha256": "fcbc03e6b4a0198a3ad85d6e2c293ce1ee696932c2e96b5baec3bfefc5c27680"
     }
    ],
    "thresholds": [
     {
      "rule": "smartbugs not_analysed <= 0, not counting the listed non-blocking files",
      "set_by": "Grok 0bd36050 #17 (G3 v2); accepted by TSK-DECISIONS #15",
-     "holds": null,
-     "reading": "not measured"
+     "holds": true,
+     "reading": "SmartBugs: 4 of 143 not analysed; 4 of 4 listed non-blocking files with the same reason, 0 other"
     },
     {
      "rule": "recovered failure_rate <= 0.25",
      "set_by": "CLAUDE-BRIEF Q-018",
-     "holds": null,
-     "reading": "not measured"
+     "holds": true,
+     "reading": "recovered: 63 of 466 not analysed (13.5%)"
     }
    ],
-   "note": "G3 reads in progress until a coverage run on the rebuilt, verified active image lands (its record carries image_id and the lock sha256)."
+   "note": "Image 8a2623929952…. Non-blocking, always listed: parity_wallet_bug_1 (pragma 0.4.9); reentrancy_bonus; reentrancy_cross_function; 0x89c1b380… (constants_folding NotConstant). Matched by file id."
   },
   {
    "id": "G4",
