@@ -2,19 +2,19 @@
 
 export const LIBRARY_RECORD = {
  "summary": {
-  "entries": 1072,
+  "entries": 897,
   "by_source_and_tier": {
    "smartbugs-curated T3": 143,
-   "defihacklabs T3": 919,
+   "defihacklabs T3": 744,
    "synthetic S+S": 10
   },
   "by_partition": {
-   "library": 1062,
+   "library": 887,
    "synthetic": 10
   },
   "by_pair": {
    "smartbugs-curated no-pair": 143,
-   "defihacklabs no-pair": 918,
+   "defihacklabs no-pair": 743,
    "defihacklabs withheld": 1,
    "synthetic pair": 10
   },
@@ -28,7 +28,7 @@ export const LIBRARY_RECORD = {
   ],
   "vulnerable_code_present": {
    "smartbugs-curated present": 143,
-   "defihacklabs absent": 919,
+   "defihacklabs absent": 744,
    "synthetic present": 10
   },
   "study": {
@@ -53,7 +53,7 @@ export const LIBRARY_RECORD = {
    }
   ],
   "verified_source_fetch": "refused by this session's network proxy (CONNECT 403) for both hosts; recorded and not routed around. No block-explorer API (keys) and no RPC were used. DeFiHackLabs incidents therefore have no vulnerable source unless the PoC itself pins a GitHub source.",
-  "store_manifest_root": "475436f61a0ba1e2444cf5754e7c67d6f05e82886588361e65fd311bd2bc8b95",
+  "store_manifest_root": "9fe6a6d1c8a8266466672550dddae3cf28d40324118cd84a5dfa56e2127e7b25",
   "rules": {
    "classes": "library-classes/2026-12-03",
    "understanding": "understanding-rules/2026-12-03",
@@ -104,7 +104,7 @@ export const LIBRARY_RECORD = {
      "T3": 31
     }
    },
-   "not_studied": 60,
+   "not_studied": 57,
    "lesson": "LL-reentrancy",
    "entries": [
     "dfhl-20181007-spankchain",
@@ -148,7 +148,7 @@ export const LIBRARY_RECORD = {
     "dfhl-20231216-gooddollar",
     "dfhl-20231216-nfttrader"
    ],
-   "entries_total": 93
+   "entries_total": 90
   },
   {
    "class": "access-control",
@@ -188,7 +188,7 @@ export const LIBRARY_RECORD = {
      "T3": 18
     }
    },
-   "not_studied": 105,
+   "not_studied": 93,
    "lesson": "LL-access-control",
    "entries": [
     "dfhl-20170719-parity-multisig",
@@ -232,7 +232,7 @@ export const LIBRARY_RECORD = {
     "dfhl-20240210-filx-dn404",
     "dfhl-20240320-paraswap"
    ],
-   "entries_total": 126
+   "entries_total": 114
   },
   {
    "class": "initializer",
@@ -269,15 +269,13 @@ export const LIBRARY_RECORD = {
     "studied": 0,
     "by_tier": {}
    },
-   "not_studied": 3,
+   "not_studied": 1,
    "lesson": "LL-initializer",
    "entries": [
     "dfhl-20240430-pikefinance",
-    "dfhl-20260510-renegade",
-    "dfhl-20260916-startale",
     "syn-initializer-reinit"
    ],
-   "entries_total": 4
+   "entries_total": 2
   },
   {
    "class": "unchecked-call",
@@ -398,7 +396,7 @@ export const LIBRARY_RECORD = {
      "T3": 15
     }
    },
-   "not_studied": 36,
+   "not_studied": 27,
    "lesson": "LL-arithmetic",
    "entries": [
     "dfhl-20180422-beauty-chain",
@@ -428,21 +426,21 @@ export const LIBRARY_RECORD = {
     "dfhl-20240708-lw",
     "dfhl-20241121-matez",
     "dfhl-20251103-balancerv2",
-    "dfhl-20260109-truebit",
-    "dfhl-20260420-thetanutsvaultsharerounding",
-    "dfhl-20260809-usm",
-    "dfhl-20260823-termfinance",
-    "dfhl-20260831-balancerv1bpool",
-    "dfhl-20260903-notionalfinance",
-    "dfhl-20261006-setprotocol",
-    "dfhl-20261006-setprotocol-2",
-    "dfhl-20261009-ethervista",
     "sb-arithmetic-bectoken",
     "sb-arithmetic-insecure-transfer",
     "sb-arithmetic-integer-overflow-1",
-    "sb-arithmetic-integer-overflow-add"
+    "sb-arithmetic-integer-overflow-add",
+    "sb-arithmetic-integer-overflow-benign-1",
+    "sb-arithmetic-integer-overflow-mapping-sym-1",
+    "sb-arithmetic-integer-overflow-minimal",
+    "sb-arithmetic-integer-overflow-mul",
+    "sb-arithmetic-integer-overflow-multitx-multifunc-feasible",
+    "sb-arithmetic-integer-overflow-multitx-onefunc-feasible",
+    "sb-arithmetic-overflow-simple-add",
+    "sb-arithmetic-overflow-single-tx",
+    "sb-arithmetic-timelock"
    ],
-   "entries_total": 52
+   "entries_total": 43
   },
   {
    "class": "price-manipulation",
@@ -477,7 +475,7 @@ export const LIBRARY_RECORD = {
     "studied": 0,
     "by_tier": {}
    },
-   "not_studied": 140,
+   "not_studied": 117,
    "lesson": "LL-price-manipulation",
    "entries": [
     "dfhl-20210519-pancakebunny",
@@ -521,7 +519,7 @@ export const LIBRARY_RECORD = {
     "dfhl-20230513-selltoken02",
     "dfhl-20230529-jimbo"
    ],
-   "entries_total": 140
+   "entries_total": 117
   },
   {
    "class": "token-accounting",
@@ -556,7 +554,7 @@ export const LIBRARY_RECORD = {
     "studied": 0,
     "by_tier": {}
    },
-   "not_studied": 42,
+   "not_studied": 22,
    "lesson": "LL-token-accounting",
    "entries": [
     "dfhl-20210628-safedollar",
@@ -580,27 +578,9 @@ export const LIBRARY_RECORD = {
     "dfhl-20250427-aventarewardclaim",
     "dfhl-20250518-krc",
     "dfhl-20250728-avaxbifknpair",
-    "dfhl-20250823-equilibriaependle",
-    "dfhl-20260319-revamp",
-    "dfhl-20260323-bce",
-    "dfhl-20260414-mona-lisavault",
-    "dfhl-20260607-ambientcrocswapdex",
-    "dfhl-20260615-thetanuts",
-    "dfhl-20260616-dip",
-    "dfhl-20260617-lbp",
-    "dfhl-20260617-whale",
-    "dfhl-20260622-aztec-escape-hatch",
-    "dfhl-20260625-oceanbpoolsidestaking",
-    "dfhl-20260716-crowdringcircle",
-    "dfhl-20260728-lula",
-    "dfhl-20260803-aic",
-    "dfhl-20260825-fhtoken",
-    "dfhl-20260828-ajnafinance",
-    "dfhl-20260923-pancakev3swaphelper",
-    "dfhl-20260930-skydao",
-    "dfhl-20261002-goldpesa"
+    "dfhl-20250823-equilibriaependle"
    ],
-   "entries_total": 42
+   "entries_total": 22
   },
   {
    "class": "business-logic",
@@ -635,7 +615,7 @@ export const LIBRARY_RECORD = {
     "studied": 0,
     "by_tier": {}
    },
-   "not_studied": 177,
+   "not_studied": 167,
    "lesson": "LL-business-logic",
    "entries": [
     "dfhl-20201229-cover-protocol",
@@ -679,7 +659,7 @@ export const LIBRARY_RECORD = {
     "dfhl-20230502-level",
     "dfhl-20230511-selltoken01"
    ],
-   "entries_total": 177
+   "entries_total": 167
   },
   {
    "class": "arbitrary-call",
@@ -714,7 +694,7 @@ export const LIBRARY_RECORD = {
     "studied": 0,
     "by_tier": {}
    },
-   "not_studied": 31,
+   "not_studied": 28,
    "lesson": "LL-arbitrary-call",
    "entries": [
     "dfhl-20220326-auctus",
@@ -744,12 +724,9 @@ export const LIBRARY_RECORD = {
     "dfhl-20250726-multicallwitheth",
     "dfhl-20250812-basebebopsettlement",
     "dfhl-20250813-beefyzaprouter",
-    "dfhl-20250815-sizeflashloanlooping",
-    "dfhl-20260407-squidmulticallallowancedrain",
-    "dfhl-20260419-aaverebalancercreditdelegation",
-    "dfhl-20260806-unistreetlaunchpad"
+    "dfhl-20250815-sizeflashloanlooping"
    ],
-   "entries_total": 31
+   "entries_total": 28
   },
   {
    "class": "input-validation",
@@ -784,7 +761,7 @@ export const LIBRARY_RECORD = {
     "studied": 0,
     "by_tier": {}
    },
-   "not_studied": 40,
+   "not_studied": 37,
    "lesson": "LL-input-validation",
    "entries": [
     "dfhl-20201121-pickle-finance",
@@ -823,12 +800,9 @@ export const LIBRARY_RECORD = {
     "dfhl-20240801-convergence",
     "dfhl-20240923-bankroll-network",
     "dfhl-20241223-moonhacker",
-    "dfhl-20250831-hexotic",
-    "dfhl-20260420-juiceboxrevloans",
-    "dfhl-20260515-adsharesbridge",
-    "dfhl-20260517-verusbridge"
+    "dfhl-20250831-hexotic"
    ],
-   "entries_total": 40
+   "entries_total": 37
   },
   {
    "class": "signature-replay",
@@ -863,7 +837,7 @@ export const LIBRARY_RECORD = {
     "studied": 0,
     "by_tier": {}
    },
-   "not_studied": 16,
+   "not_studied": 7,
    "lesson": "LL-signature-replay",
    "entries": [
     "dfhl-20221020-bego",
@@ -872,18 +846,9 @@ export const LIBRARY_RECORD = {
     "dfhl-20240516-tch",
     "dfhl-20250123-odos",
     "dfhl-20250717-unverified",
-    "dfhl-20250729-anyswapwethpermit",
-    "dfhl-20260423-giddyvaultv3",
-    "dfhl-20260507-trustedvolumes",
-    "dfhl-20260521-muredistribution",
-    "dfhl-20260528-legendarymoneymonnft",
-    "dfhl-20260530-aros",
-    "dfhl-20260625-lixirpermitdrain",
-    "dfhl-20260916-nimiq",
-    "dfhl-20260921-doingud",
-    "dfhl-20261019-argent"
+    "dfhl-20250729-anyswapwethpermit"
    ],
-   "entries_total": 16
+   "entries_total": 7
   },
   {
    "class": "bad-randomness",
@@ -922,13 +887,12 @@ export const LIBRARY_RECORD = {
      "T3": 8
     }
    },
-   "not_studied": 4,
+   "not_studied": 3,
    "lesson": "LL-bad-randomness",
    "entries": [
     "dfhl-20220824-luckytiger-nft",
     "dfhl-20221205-rfb",
     "dfhl-20250314-h2o",
-    "dfhl-20260319-atmblindbox",
     "sb-bad-randomness-blackjack",
     "sb-bad-randomness-etheraffle",
     "sb-bad-randomness-guess-the-random-number",
@@ -939,7 +903,7 @@ export const LIBRARY_RECORD = {
     "sb-bad-randomness-smart-billions",
     "syn-randomness-blockhash"
    ],
-   "entries_total": 13
+   "entries_total": 12
   },
   {
    "class": "denial-of-service",
@@ -1201,7 +1165,7 @@ export const LIBRARY_RECORD = {
     "studied": 0,
     "by_tier": {}
    },
-   "not_studied": 262,
+   "not_studied": 182,
    "lesson": "LL-unclassified",
    "entries": [
     "dfhl-20171106-parity",
@@ -1245,7 +1209,7 @@ export const LIBRARY_RECORD = {
     "dfhl-20220908-newfreedao",
     "dfhl-20220908-yyds"
    ],
-   "entries_total": 262
+   "entries_total": 182
   }
  ],
  "lessons": [
@@ -1430,8 +1394,6 @@ export const LIBRARY_RECORD = {
    "statement": "initializer: insufficient evidence. 0 of the 3 T1/T2 vulnerable/fixed pairs needed (1 synthetic pairs do not count toward it).",
    "entries": [
     "dfhl-20240430-pikefinance",
-    "dfhl-20260510-renegade",
-    "dfhl-20260916-startale",
     "syn-initializer-reinit"
    ],
    "lessons": [
@@ -1611,12 +1573,7 @@ export const LIBRARY_RECORD = {
     "dfhl-20240516-tch",
     "dfhl-20250123-odos",
     "dfhl-20250717-unverified",
-    "dfhl-20250729-anyswapwethpermit",
-    "dfhl-20260423-giddyvaultv3",
-    "dfhl-20260507-trustedvolumes",
-    "dfhl-20260521-muredistribution",
-    "dfhl-20260528-legendarymoneymonnft",
-    "dfhl-20260530-aros"
+    "dfhl-20250729-anyswapwethpermit"
    ],
    "lessons": [
     "LL-signature-replay"
@@ -1631,7 +1588,6 @@ export const LIBRARY_RECORD = {
     "dfhl-20220824-luckytiger-nft",
     "dfhl-20221205-rfb",
     "dfhl-20250314-h2o",
-    "dfhl-20260319-atmblindbox",
     "sb-bad-randomness-blackjack",
     "sb-bad-randomness-etheraffle",
     "sb-bad-randomness-guess-the-random-number",
@@ -1639,7 +1595,8 @@ export const LIBRARY_RECORD = {
     "sb-bad-randomness-lucky-doubler",
     "sb-bad-randomness-old-blockhash",
     "sb-bad-randomness-random-number-generator",
-    "sb-bad-randomness-smart-billions"
+    "sb-bad-randomness-smart-billions",
+    "syn-randomness-blockhash"
    ],
    "lessons": [
     "LL-bad-randomness"
@@ -1819,7 +1776,6 @@ export const LIBRARY_RECORD = {
     "dfhl-20220824-luckytiger-nft",
     "dfhl-20221205-rfb",
     "dfhl-20250314-h2o",
-    "dfhl-20260319-atmblindbox",
     "sb-bad-randomness-blackjack",
     "sb-bad-randomness-etheraffle",
     "sb-bad-randomness-guess-the-random-number",
@@ -1827,7 +1783,8 @@ export const LIBRARY_RECORD = {
     "sb-bad-randomness-lucky-doubler",
     "sb-bad-randomness-old-blockhash",
     "sb-bad-randomness-random-number-generator",
-    "sb-bad-randomness-smart-billions"
+    "sb-bad-randomness-smart-billions",
+    "syn-randomness-blockhash"
    ],
    "lessons": [
     "LL-bad-randomness"
@@ -1989,8 +1946,6 @@ export const LIBRARY_RECORD = {
    ],
    "entries": [
     "dfhl-20240430-pikefinance",
-    "dfhl-20260510-renegade",
-    "dfhl-20260916-startale",
     "syn-initializer-reinit"
    ],
    "lessons": [
@@ -2122,38 +2077,8 @@ export const LIBRARY_RECORD = {
    "next_step": "intake: seek unchecked-call pairs (fix commit or reproduced test) from an approved source"
   },
   {
-   "id": "P-LIB-15-token-accounting",
+   "id": "P-LIB-15-input-validation",
    "rank": 15,
-   "kind": "intake",
-   "class": "token-accounting",
-   "addresses": [
-    "W-LIB-token-accounting"
-   ],
-   "entries": [
-    "dfhl-20210628-safedollar",
-    "dfhl-20210912-zabu-finance",
-    "dfhl-20220524-hackdao",
-    "dfhl-20220809-anch",
-    "dfhl-20230119-shoco",
-    "dfhl-20230126-tinu",
-    "dfhl-20230130-bevo",
-    "dfhl-20230206-fdp",
-    "dfhl-20230210-sheep",
-    "dfhl-20230322-bigfi",
-    "dfhl-20230419-olife",
-    "dfhl-20230509-hodl"
-   ],
-   "lessons": [
-    "LL-token-accounting"
-   ],
-   "idea": "Find vulnerable/fixed pairs for token-accounting with a T1 or T2 label (0 of 3); until then nothing for this class can be built or judged.",
-   "ready": false,
-   "ready_rule": "build proposal and at least 3 studied T1/T2 pairs (library-proposals/2026-12-03)",
-   "next_step": "intake: seek token-accounting pairs (fix commit or reproduced test) from an approved source"
-  },
-  {
-   "id": "P-LIB-16-input-validation",
-   "rank": 16,
    "kind": "intake",
    "class": "input-validation",
    "addresses": [
@@ -2182,8 +2107,8 @@ export const LIBRARY_RECORD = {
    "next_step": "intake: seek input-validation pairs (fix commit or reproduced test) from an approved source"
   },
   {
-   "id": "P-LIB-17-arbitrary-call",
-   "rank": 17,
+   "id": "P-LIB-16-arbitrary-call",
+   "rank": 16,
    "kind": "intake",
    "class": "arbitrary-call",
    "addresses": [
@@ -2212,6 +2137,36 @@ export const LIBRARY_RECORD = {
    "next_step": "intake: seek arbitrary-call pairs (fix commit or reproduced test) from an approved source"
   },
   {
+   "id": "P-LIB-17-token-accounting",
+   "rank": 17,
+   "kind": "intake",
+   "class": "token-accounting",
+   "addresses": [
+    "W-LIB-token-accounting"
+   ],
+   "entries": [
+    "dfhl-20210628-safedollar",
+    "dfhl-20210912-zabu-finance",
+    "dfhl-20220524-hackdao",
+    "dfhl-20220809-anch",
+    "dfhl-20230119-shoco",
+    "dfhl-20230126-tinu",
+    "dfhl-20230130-bevo",
+    "dfhl-20230206-fdp",
+    "dfhl-20230210-sheep",
+    "dfhl-20230322-bigfi",
+    "dfhl-20230419-olife",
+    "dfhl-20230509-hodl"
+   ],
+   "lessons": [
+    "LL-token-accounting"
+   ],
+   "idea": "Find vulnerable/fixed pairs for token-accounting with a T1 or T2 label (0 of 3); until then nothing for this class can be built or judged.",
+   "ready": false,
+   "ready_rule": "build proposal and at least 3 studied T1/T2 pairs (library-proposals/2026-12-03)",
+   "next_step": "intake: seek token-accounting pairs (fix commit or reproduced test) from an approved source"
+  },
+  {
    "id": "P-LIB-18-signature-replay",
    "rank": 18,
    "kind": "intake",
@@ -2226,12 +2181,7 @@ export const LIBRARY_RECORD = {
     "dfhl-20240516-tch",
     "dfhl-20250123-odos",
     "dfhl-20250717-unverified",
-    "dfhl-20250729-anyswapwethpermit",
-    "dfhl-20260423-giddyvaultv3",
-    "dfhl-20260507-trustedvolumes",
-    "dfhl-20260521-muredistribution",
-    "dfhl-20260528-legendarymoneymonnft",
-    "dfhl-20260530-aros"
+    "dfhl-20250729-anyswapwethpermit"
    ],
    "lessons": [
     "LL-signature-replay"

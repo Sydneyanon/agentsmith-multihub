@@ -21,7 +21,7 @@ import { libraryProposals, libraryWeaknesses, PROPOSAL_RULES_VERSION } from "../
 import type { Entry, StudyRecord } from "../apps/api/src/library/types.js";
 import { libraryViewOf } from "../apps/api/src/library/view-shape.js";
 import { libraryLessons, MIN_REAL_PAIRS, NEEDS_RESEARCH_BELOW, UNDERSTANDING_RULES_VERSION, UNDERSTOOD_AT_LEAST, understandingMap, type MapRow } from "../apps/api/src/library/understanding.js";
-import { ensureSources, imageKey, intake, libraryStore, readSources, SLITHER_LABEL, slitherRunner, STRUCTURAL_LABEL, study } from "./library/build.js";
+import { ensureSources, imageKey, intake, libraryStore, readSources, SLITHER_LABEL, slitherRunner, STRUCTURAL_LABEL, STUDY_CUTOFF_YYYYMMDD, study } from "./library/build.js";
 import { nothingNew, readState, writeState, type CandidateState, type CycleInputs, type CycleState } from "./brain-cycle/state.js";
 import { brainFacts, buildRunReport, nothingNewEngines, renderReport, reportJson, type RunFacts } from "./brain-cycle/report.js";
 import { applyFailures, buildCells, checkCells, engineCells, libraryInputs, readCells, slitherRawRunner, unmappedSlither, writeCells, type Cell, type ProvenanceFailure, type RawStore } from "./brain-cycle/cells.js";
@@ -75,8 +75,8 @@ export async function main(): Promise<number> {
 
   // intake
   mkdirSync(store, { recursive: true }); ensureSources(readSources(ROOT), store, offline, log);
-  const { entries, manifest, counts } = intake(ROOT, store);
-  log(`[brain:cycle] intake: ${entries.length} entries (${Object.entries(counts).map(([k, v]) => `${k} ${v}`).join(", ")}); store manifest ${manifest.root.slice(0, 12)}`);
+  const { entries, manifest, counts, after_cutoff } = intake(ROOT, store);
+  log(`[brain:cycle] intake: ${entries.length} entries (${Object.entries(counts).map(([k, v]) => `${k} ${v}`).join(", ")}); ${after_cutoff} DeFiHackLabs incidents dated after the study cutoff ${STUDY_CUTOFF_YYYYMMDD} not imported (decision 29); store manifest ${manifest.root.slice(0, 12)}`);
   // study
   if (image.ok) await import("../apps/api/src/engine/tools/tool-host/register.js"); // this cycle may run the pinned tools in their sandbox
   else log(`[brain:cycle] Slither NOT RUN: ${image.reason}`);
