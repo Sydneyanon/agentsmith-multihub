@@ -126,17 +126,17 @@ export const READINESS_RECORD: Readiness = {
    "label": "Tools can read the code",
    "version": 2,
    "status": "pass",
-   "live": "SmartBugs 4/143 (4 listed) · recovered 18.5%",
+   "live": "SmartBugs 4/143 (4 listed) · recovered 13.5%",
    "source": [
     {
      "path": "deploy/tools/tools.lock.json",
-     "commit": "c100185",
-     "sha256": "f567d6ef9c68e842126019afd3f372747599eea2f89005799406b2c5cee3f498"
+     "commit": "1d1ee63",
+     "sha256": "f0bb47807d03b37256843db86fb6725990e721ef28ab17429c71f860c19724a6"
     },
     {
-     "path": "eval/brief/Q-018/active-image-run-2.json",
-     "commit": "1f8c767",
-     "sha256": "f53bc60b46d019b32c9a051bafd571ea561ceaea697ba8eec483638367fc407a"
+     "path": "eval/brief/Q-018/active-image-run-3.json",
+     "commit": "89195d7",
+     "sha256": "fcbc03e6b4a0198a3ad85d6e2c293ce1ee696932c2e96b5baec3bfefc5c27680"
     }
    ],
    "thresholds": [
@@ -150,10 +150,10 @@ export const READINESS_RECORD: Readiness = {
      "rule": "recovered failure_rate <= 0.25",
      "set_by": "CLAUDE-BRIEF Q-018",
      "holds": true,
-     "reading": "recovered: 86 of 466 not analysed (18.5%)"
+     "reading": "recovered: 63 of 466 not analysed (13.5%)"
     }
    ],
-   "note": "Image 98366914d31e…. Non-blocking, always listed: parity_wallet_bug_1 (pragma 0.4.9); reentrancy_bonus; reentrancy_cross_function; 0x89c1b380… (constants_folding NotConstant). Matched by file id."
+   "note": "Image 8a2623929952…. Non-blocking, always listed: parity_wallet_bug_1 (pragma 0.4.9); reentrancy_bonus; reentrancy_cross_function; 0x89c1b380… (constants_folding NotConstant). Matched by file id."
   },
   {
    "id": "G4",

@@ -1,0 +1,3095 @@
+{
+ "schema": "agentsmith-q018-engines-23/1",
+ "data_kind": "development measurement; descriptive; not a rate; not sealed evidence",
+ "hit_rule": "apps/api/src/library/classes.ts ENGINE_CLASSES/outcomeOf (library-classes/2026-12-03); Weirdness/APEX/Foundry claim no class",
+ "run_json_sha256": "22e66a47093b9c0cd0be16236afe9e63f9c09db446eb560012c54891568cb44d",
+ "summary": {
+  "files": 23,
+  "classed": 16,
+  "unclassed": 7,
+  "caught_by_at_least_one_engine": 1,
+  "any_flag_by_at_least_one_engine": 23,
+  "new_catch_where_earlier_entry_had_none": []
+ },
+ "per_engine": {
+  "structural": {
+   "ran": 23,
+   "not_ran": {},
+   "caught_documented_class": 1,
+   "caught_eligible_files_ran": 16,
+   "flagged_anything": 15
+  },
+  "slither": {
+   "ran": 23,
+   "not_ran": {},
+   "caught_documented_class": 1,
+   "caught_eligible_files_ran": 16,
+   "flagged_anything": 23
+  },
+  "weirdness": {
+   "ran": 23,
+   "not_ran": {},
+   "caught_documented_class": 0,
+   "caught_eligible_files_ran": 16,
+   "flagged_anything": 14
+  },
+  "apex": {
+   "ran": 16,
+   "not_ran": {
+    "abstained:abstained_at_deployment": 5,
+    "abstained:abstained_at_deployment,no_entry_points": 2
+   },
+   "caught_documented_class": 0,
+   "caught_eligible_files_ran": 13,
+   "flagged_anything": 0
+  },
+  "foundry": {
+   "ran": 0,
+   "not_ran": {
+    "abstained:unsupported_by_model": 11,
+    "not_applicable:None": 10,
+    "abstained:input_invalid": 1,
+    "abstained:input_invalid,unsupported_by_model": 1
+   },
+   "caught_documented_class": 0,
+   "caught_eligible_files_ran": 0,
+   "flagged_anything": 0
+  }
+ },
+ "rows": [
+  {
+   "id": "dfhl-20210502-spartan/56-0x3de669c4f1f167a8afbc9993e4753b84b576426f",
+   "entry": "dfhl-20210502-spartan",
+   "contract": "Pool",
+   "sha256": "07d2eba3d397efb8ab505144bc6926f49faed5f578bcd7dfbef6ca2f4d944d41",
+   "class": "business-logic",
+   "engines": {
+    "structural": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": false,
+     "flags": [
+      "access-control",
+      "reentrancy",
+      "unchecked-call"
+     ],
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "slither": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": false,
+     "flags": [
+      "access-control",
+      "locked-ether",
+      "missing-zero-check",
+      "reentrancy",
+      "unchecked-call"
+     ],
+     "detections": 69,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": [
+      "0.6.8"
+     ]
+    },
+    "weirdness": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": false,
+     "flags": [
+      "W2"
+     ],
+     "detections": null,
+     "questions": 16,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "apex": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": false,
+     "caught": false,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": 0,
+     "outcome": null,
+     "detail": "explored 1/2 contracts; statements 0/126; gave up: other 1; violations 0 (unvalidated)",
+     "solc": null
+    },
+    "foundry": {
+     "state": "abstained",
+     "reason": "unsupported_by_model",
+     "any_flag": false,
+     "caught": null,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": "20 anchor(s): abstained 20; 15 lead(s) with no template (locked-ether, reentrancy)",
+     "solc": null
+    }
+   },
+   "stage5": {
+    "T-REENT@1c": {
+     "outcome": "inconclusive",
+     "code": "attack_not_executed|harness_failed"
+    },
+    "T-TXORIGIN@1c": {
+     "outcome": "weakens",
+     "code": "mechanism_rejected_by_contract"
+    },
+    "T-RAND@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-DELEGATE@1c": {
+     "outcome": "weakens",
+     "code": "mechanism_rejected_by_contract"
+    }
+   },
+   "seconds": 26,
+   "caught_by": [],
+   "any_flag_by": [
+    "structural",
+    "slither",
+    "weirdness"
+   ],
+   "earlier_same_entry_files": 1,
+   "earlier_caught_by_any_file": [],
+   "earlier_same_file": {
+    "structural": {
+     "state": "ran",
+     "caught": false
+    },
+    "slither": {
+     "state": "abstained",
+     "caught": null
+    },
+    "weirdness": {
+     "state": "ran",
+     "caught": false
+    },
+    "apex": {
+     "state": "ran",
+     "caught": false
+    },
+    "foundry": {
+     "state": "abstained",
+     "caught": null
+    }
+   }
+  },
+  {
+   "id": "dfhl-20210915-nimbus-platform/1-0xc0a6b8c534fad86df8fa1abb17084a70f86eddc1",
+   "entry": "dfhl-20210915-nimbus-platform",
+   "contract": "NimbusPair",
+   "sha256": "fb625913ca269048d40d09e1ea7d7d78af5f54fe538f538a0a38cbd36c04134b",
+   "class": "business-logic",
+   "engines": {
+    "structural": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": false,
+     "flags": [
+      "access-control",
+      "reentrancy"
+     ],
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "slither": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": false,
+     "flags": [
+      "missing-zero-check",
+      "reentrancy",
+      "strict-equality",
+      "weak-randomness"
+     ],
+     "detections": 29,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": [
+      "0.8.0"
+     ]
+    },
+    "weirdness": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": false,
+     "flags": [
+      "W2"
+     ],
+     "detections": null,
+     "questions": 5,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "apex": {
+     "state": "abstained",
+     "reason": "abstained_at_deployment",
+     "any_flag": false,
+     "caught": null,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": 0,
+     "outcome": null,
+     "detail": "explored 0/2 contracts; statements 0/0; gave up: block 2; violations 0 (unvalidated)",
+     "solc": null
+    },
+    "foundry": {
+     "state": "abstained",
+     "reason": "unsupported_by_model",
+     "any_flag": false,
+     "caught": null,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": "3 anchor(s): abstained 3; 7 lead(s) with no template (reentrancy, strict-equality, weak-randomness)",
+     "solc": null
+    }
+   },
+   "stage5": {
+    "T-REENT@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-TXORIGIN@1c": {
+     "outcome": "weakens",
+     "code": "mechanism_rejected_by_contract"
+    },
+    "T-RAND@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-DELEGATE@1c": {
+     "outcome": "weakens",
+     "code": "mechanism_rejected_by_contract"
+    }
+   },
+   "seconds": 14,
+   "caught_by": [],
+   "any_flag_by": [
+    "structural",
+    "slither",
+    "weirdness"
+   ],
+   "earlier_same_entry_files": 1,
+   "earlier_caught_by_any_file": [],
+   "earlier_same_file": {
+    "structural": {
+     "state": "ran",
+     "caught": false
+    },
+    "slither": {
+     "state": "abstained",
+     "caught": null
+    },
+    "weirdness": {
+     "state": "ran",
+     "caught": false
+    },
+    "apex": {
+     "state": "abstained",
+     "caught": null
+    },
+    "foundry": {
+     "state": "abstained",
+     "caught": null
+    }
+   }
+  },
+  {
+   "id": "dfhl-20211123-ploutoz/56-0x844fa82f1e54824655470970f7004dd90546bb28",
+   "entry": "dfhl-20211123-ploutoz",
+   "contract": "DoppleToken",
+   "sha256": "322c697c4fb0a290e3f1529616d0463fd392e5faab83a5f67f9a9f8e18c80ad7",
+   "class": "unclassified",
+   "engines": {
+    "structural": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": null,
+     "flags": [
+      "reentrancy"
+     ],
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "slither": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": null,
+     "flags": [
+      "strict-equality"
+     ],
+     "detections": 30,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": [
+      "0.6.6"
+     ]
+    },
+    "weirdness": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": null,
+     "flags": [
+      "W1",
+      "W2"
+     ],
+     "detections": null,
+     "questions": 4,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "apex": {
+     "state": "abstained",
+     "reason": "abstained_at_deployment",
+     "any_flag": false,
+     "caught": null,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": 0,
+     "outcome": null,
+     "detail": "explored 0/2 contracts; statements 0/0; gave up: other 2; violations 0 (unvalidated)",
+     "solc": null
+    },
+    "foundry": {
+     "state": "not_applicable",
+     "reason": null,
+     "any_flag": false,
+     "caught": null,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": "no lead a frozen template covers; 13 lead(s) with no template (reentrancy, strict-equality)",
+     "solc": null
+    }
+   },
+   "stage5": {
+    "T-REENT@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-TXORIGIN@1c": {
+     "outcome": "inconclusive",
+     "code": "harness_failed"
+    },
+    "T-RAND@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-DELEGATE@1c": {
+     "outcome": "inconclusive",
+     "code": "harness_failed"
+    }
+   },
+   "seconds": 10,
+   "caught_by": [],
+   "any_flag_by": [
+    "structural",
+    "slither",
+    "weirdness"
+   ],
+   "earlier_same_entry_files": 1,
+   "earlier_caught_by_any_file": [],
+   "earlier_same_file": {
+    "structural": {
+     "state": "ran",
+     "caught": null
+    },
+    "slither": {
+     "state": "abstained",
+     "caught": null
+    },
+    "weirdness": {
+     "state": "ran",
+     "caught": null
+    },
+    "apex": {
+     "state": "abstained",
+     "caught": null
+    },
+    "foundry": {
+     "state": "not_applicable",
+     "caught": null
+    }
+   }
+  },
+  {
+   "id": "dfhl-20221027-team-finance/1-0x48d118c9185e4dbafe7f3813f8f29ec8a6248359",
+   "entry": "dfhl-20221027-team-finance",
+   "contract": "LockToken",
+   "sha256": "cebdf1dc43a76cdf32766eb83ccefaefb6bd7c6b3151f7c966459bbbf21532a9",
+   "class": "unclassified",
+   "engines": {
+    "structural": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": null,
+     "flags": [
+      "reentrancy",
+      "unchecked-call"
+     ],
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "slither": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": null,
+     "flags": [
+      "access-control",
+      "reentrancy"
+     ],
+     "detections": 87,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": [
+      "0.6.2"
+     ]
+    },
+    "weirdness": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": null,
+     "flags": [
+      "W1",
+      "W2"
+     ],
+     "detections": null,
+     "questions": 29,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "apex": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": false,
+     "caught": null,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": 0,
+     "outcome": null,
+     "detail": "explored 2/5 contracts; statements 2/303; gave up: nowhere; violations 0 (unvalidated)",
+     "solc": null
+    },
+    "foundry": {
+     "state": "abstained",
+     "reason": "unsupported_by_model",
+     "any_flag": false,
+     "caught": null,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": "5 anchor(s): abstained 5; 5 lead(s) with no template (reentrancy)",
+     "solc": null
+    }
+   },
+   "stage5": {
+    "T-REENT@1c": {
+     "outcome": "inconclusive",
+     "code": "attack_not_executed"
+    },
+    "T-TXORIGIN@1c": {
+     "outcome": "inconclusive",
+     "code": "attack_not_executed|not_privileged"
+    },
+    "T-RAND@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-DELEGATE@1c": {
+     "outcome": "weakens",
+     "code": "mechanism_rejected_by_contract"
+    }
+   },
+   "seconds": 23,
+   "caught_by": [],
+   "any_flag_by": [
+    "structural",
+    "slither",
+    "weirdness"
+   ],
+   "earlier_same_entry_files": 1,
+   "earlier_caught_by_any_file": [],
+   "earlier_same_file": {
+    "structural": {
+     "state": "ran",
+     "caught": null
+    },
+    "slither": {
+     "state": "abstained",
+     "caught": null
+    },
+    "weirdness": {
+     "state": "ran",
+     "caught": null
+    },
+    "apex": {
+     "state": "ran",
+     "caught": null
+    },
+    "foundry": {
+     "state": "abstained",
+     "caught": null
+    }
+   }
+  },
+  {
+   "id": "dfhl-20230512-lw/56-0x7b8c378df8650373d82ceb1085a18fe34031784f",
+   "entry": "dfhl-20230512-lw",
+   "contract": "GGGTOKEN",
+   "sha256": "1d2abee714eb0cb2d25047088976e69b8d3d43e2df76d72182d28c8d29653922",
+   "class": "price-manipulation",
+   "engines": {
+    "structural": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": false,
+     "flags": [
+      "access-control",
+      "reentrancy"
+     ],
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "slither": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": false,
+     "flags": [
+      "divide-before-multiply",
+      "locked-ether",
+      "missing-zero-check",
+      "reentrancy",
+      "strict-equality",
+      "unchecked-call",
+      "uninitialized-state"
+     ],
+     "detections": 98,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": [
+      "0.8.6"
+     ]
+    },
+    "weirdness": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": false,
+     "flags": [
+      "W1"
+     ],
+     "detections": null,
+     "questions": 1,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "apex": {
+     "state": "abstained",
+     "reason": "abstained_at_deployment,no_entry_points",
+     "any_flag": false,
+     "caught": null,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": 0,
+     "outcome": null,
+     "detail": "explored 0/2 contracts; statements 0/0; gave up: block 1; violations 0 (unvalidated)",
+     "solc": null
+    },
+    "foundry": {
+     "state": "abstained",
+     "reason": "unsupported_by_model",
+     "any_flag": false,
+     "caught": null,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": "7 anchor(s): abstained 7; 14 lead(s) with no template (divide-before-multiply, locked-ether, reentrancy, strict-equality)",
+     "solc": null
+    }
+   },
+   "stage5": {
+    "T-REENT@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-TXORIGIN@1c": {
+     "outcome": "inconclusive",
+     "code": "harness_failed"
+    },
+    "T-RAND@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-DELEGATE@1c": {
+     "outcome": "inconclusive",
+     "code": "harness_failed"
+    }
+   },
+   "seconds": 12,
+   "caught_by": [],
+   "any_flag_by": [
+    "structural",
+    "slither",
+    "weirdness"
+   ],
+   "earlier_same_entry_files": 1,
+   "earlier_caught_by_any_file": [],
+   "earlier_same_file": {
+    "structural": {
+     "state": "ran",
+     "caught": false
+    },
+    "slither": {
+     "state": "abstained",
+     "caught": null
+    },
+    "weirdness": {
+     "state": "ran",
+     "caught": false
+    },
+    "apex": {
+     "state": "abstained",
+     "caught": null
+    },
+    "foundry": {
+     "state": "abstained",
+     "caught": null
+    }
+   }
+  },
+  {
+   "id": "dfhl-20230513-bitpaidio/56-0x9d6d817ea5d4a69ff4c4509bea8f9b2534cec108",
+   "entry": "dfhl-20230513-bitpaidio",
+   "contract": "Staking",
+   "sha256": "9f50a5b7a5252092e4cfaa962fd0d2e5fd931f83bd68abcef5e0c2af4dddbc49",
+   "class": "business-logic",
+   "engines": {
+    "structural": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": false,
+     "caught": false,
+     "flags": [],
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "slither": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": false,
+     "flags": [
+      "reentrancy",
+      "strict-equality",
+      "unchecked-call"
+     ],
+     "detections": 41,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": [
+      "0.8.14"
+     ]
+    },
+    "weirdness": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": false,
+     "caught": false,
+     "flags": [],
+     "detections": null,
+     "questions": 0,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "apex": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": false,
+     "caught": false,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": 0,
+     "outcome": null,
+     "detail": "explored 1/2 contracts; statements 9/10; gave up: other-contract 1; violations 0 (unvalidated)",
+     "solc": null
+    },
+    "foundry": {
+     "state": "abstained",
+     "reason": "unsupported_by_model",
+     "any_flag": false,
+     "caught": null,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": "2 anchor(s): abstained 2; 2 lead(s) with no template (reentrancy, strict-equality)",
+     "solc": null
+    }
+   },
+   "stage5": {
+    "T-REENT@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-TXORIGIN@1c": {
+     "outcome": "weakens",
+     "code": "mechanism_rejected_by_contract"
+    },
+    "T-RAND@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-DELEGATE@1c": {
+     "outcome": "weakens",
+     "code": "mechanism_rejected_by_contract"
+    }
+   },
+   "seconds": 16,
+   "caught_by": [],
+   "any_flag_by": [
+    "slither"
+   ],
+   "earlier_same_entry_files": 1,
+   "earlier_caught_by_any_file": [],
+   "earlier_same_file": {
+    "structural": {
+     "state": "ran",
+     "caught": false
+    },
+    "slither": {
+     "state": "abstained",
+     "caught": null
+    },
+    "weirdness": {
+     "state": "ran",
+     "caught": false
+    },
+    "apex": {
+     "state": "ran",
+     "caught": false
+    },
+    "foundry": {
+     "state": "not_applicable",
+     "caught": null
+    }
+   }
+  },
+  {
+   "id": "dfhl-20230721-sut/56-0xf075c5c7ba59208c0b9c41afccd1f60da9ec9c37",
+   "entry": "dfhl-20230721-sut",
+   "contract": "HMTTokenSale",
+   "sha256": "904582240daedca264f4fa73f37b8c2db5c3b367be1eb0b68ed7a4f8ec557d24",
+   "class": "business-logic",
+   "engines": {
+    "structural": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": false,
+     "flags": [
+      "reentrancy"
+     ],
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "slither": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": false,
+     "flags": [
+      "divide-before-multiply",
+      "reentrancy"
+     ],
+     "detections": 22,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": [
+      "0.8.14"
+     ]
+    },
+    "weirdness": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": false,
+     "flags": [
+      "W1",
+      "W5a"
+     ],
+     "detections": null,
+     "questions": 2,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "apex": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": false,
+     "caught": false,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": 0,
+     "outcome": null,
+     "detail": "explored 1/2 contracts; statements 8/15; gave up: external-call 2, other 1; violations 0 (unvalidated)",
+     "solc": null
+    },
+    "foundry": {
+     "state": "not_applicable",
+     "reason": null,
+     "any_flag": false,
+     "caught": null,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": "no lead a frozen template covers; 8 lead(s) with no template (divide-before-multiply, reentrancy)",
+     "solc": null
+    }
+   },
+   "stage5": {
+    "T-REENT@1c": {
+     "outcome": "inconclusive",
+     "code": "attack_not_executed"
+    },
+    "T-TXORIGIN@1c": {
+     "outcome": "weakens",
+     "code": "mechanism_rejected_by_contract"
+    },
+    "T-RAND@1c": {
+     "outcome": "inconclusive",
+     "code": "attack_not_executed"
+    },
+    "T-DELEGATE@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    }
+   },
+   "seconds": 16,
+   "caught_by": [],
+   "any_flag_by": [
+    "structural",
+    "slither",
+    "weirdness"
+   ],
+   "earlier_same_entry_files": 1,
+   "earlier_caught_by_any_file": [],
+   "earlier_same_file": {
+    "structural": {
+     "state": "ran",
+     "caught": false
+    },
+    "slither": {
+     "state": "abstained",
+     "caught": null
+    },
+    "weirdness": {
+     "state": "ran",
+     "caught": false
+    },
+    "apex": {
+     "state": "ran",
+     "caught": false
+    },
+    "foundry": {
+     "state": "not_applicable",
+     "caught": null
+    }
+   }
+  },
+  {
+   "id": "dfhl-20230723-mintofinance/56-0x0d116ed40831fef8e21ece57c8455ae3b1e4041b",
+   "entry": "dfhl-20230723-mintofinance",
+   "contract": "ReferralCrowdsale",
+   "sha256": "b58932086ee39577355f671a8a99693df00ea0d28e6d571fad7410187002312a",
+   "class": "signature-replay",
+   "engines": {
+    "structural": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": false,
+     "caught": false,
+     "flags": [],
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "slither": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": false,
+     "flags": [
+      "divide-before-multiply",
+      "reentrancy"
+     ],
+     "detections": 50,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": [
+      "0.8.16"
+     ]
+    },
+    "weirdness": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": false,
+     "flags": [
+      "W1"
+     ],
+     "detections": null,
+     "questions": 1,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "apex": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": false,
+     "caught": false,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": 0,
+     "outcome": null,
+     "detail": "explored 1/1 contracts; statements 4/179; gave up: array 1; violations 0 (unvalidated)",
+     "solc": null
+    },
+    "foundry": {
+     "state": "not_applicable",
+     "reason": null,
+     "any_flag": false,
+     "caught": null,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": "no lead a frozen template covers; 3 lead(s) with no template (divide-before-multiply, reentrancy)",
+     "solc": null
+    }
+   },
+   "stage5": {
+    "T-REENT@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-TXORIGIN@1c": {
+     "outcome": "inconclusive",
+     "code": "attack_not_executed"
+    },
+    "T-RAND@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-DELEGATE@1c": {
+     "outcome": "weakens",
+     "code": "mechanism_rejected_by_contract"
+    }
+   },
+   "seconds": 11,
+   "caught_by": [],
+   "any_flag_by": [
+    "slither",
+    "weirdness"
+   ],
+   "earlier_same_entry_files": 3,
+   "earlier_caught_by_any_file": [],
+   "earlier_same_file": {
+    "structural": {
+     "state": "ran",
+     "caught": false
+    },
+    "slither": {
+     "state": "abstained",
+     "caught": null
+    },
+    "weirdness": {
+     "state": "ran",
+     "caught": false
+    },
+    "apex": {
+     "state": "ran",
+     "caught": false
+    },
+    "foundry": {
+     "state": "not_applicable",
+     "caught": null
+    }
+   }
+  },
+  {
+   "id": "dfhl-20230723-mintofinance/56-0x6afe59db0cbfb23cc77a60dd103940eb6d05d7a2",
+   "entry": "dfhl-20230723-mintofinance",
+   "contract": "ReferralCrowdsale",
+   "sha256": "3787720b945017b1c51d5291af570570df693067d1f2cc8022675783f3c0f50d",
+   "class": "signature-replay",
+   "engines": {
+    "structural": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": false,
+     "caught": false,
+     "flags": [],
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "slither": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": false,
+     "flags": [
+      "divide-before-multiply",
+      "reentrancy"
+     ],
+     "detections": 46,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": [
+      "0.8.16"
+     ]
+    },
+    "weirdness": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": false,
+     "flags": [
+      "W1"
+     ],
+     "detections": null,
+     "questions": 1,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "apex": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": false,
+     "caught": false,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": 0,
+     "outcome": null,
+     "detail": "explored 1/1 contracts; statements 4/179; gave up: array 1; violations 0 (unvalidated)",
+     "solc": null
+    },
+    "foundry": {
+     "state": "not_applicable",
+     "reason": null,
+     "any_flag": false,
+     "caught": null,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": "no lead a frozen template covers; 3 lead(s) with no template (divide-before-multiply, reentrancy)",
+     "solc": null
+    }
+   },
+   "stage5": {
+    "T-REENT@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-TXORIGIN@1c": {
+     "outcome": "inconclusive",
+     "code": "attack_not_executed"
+    },
+    "T-RAND@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-DELEGATE@1c": {
+     "outcome": "weakens",
+     "code": "mechanism_rejected_by_contract"
+    }
+   },
+   "seconds": 11,
+   "caught_by": [],
+   "any_flag_by": [
+    "slither",
+    "weirdness"
+   ],
+   "earlier_same_entry_files": 3,
+   "earlier_caught_by_any_file": [],
+   "earlier_same_file": {
+    "structural": {
+     "state": "ran",
+     "caught": false
+    },
+    "slither": {
+     "state": "abstained",
+     "caught": null
+    },
+    "weirdness": {
+     "state": "ran",
+     "caught": false
+    },
+    "apex": {
+     "state": "ran",
+     "caught": false
+    },
+    "foundry": {
+     "state": "not_applicable",
+     "caught": null
+    }
+   }
+  },
+  {
+   "id": "dfhl-20231013-wiselending/1-0x84524baa1951247b3a2617a843e6ece915bb9674",
+   "entry": "dfhl-20231013-wiselending",
+   "contract": "WiseLending",
+   "sha256": "54c5ab26fa77e998ff5bc0f3951a59a72c230ba7197267c275400245a3f2468f",
+   "class": "arithmetic",
+   "engines": {
+    "structural": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": false,
+     "flags": [
+      "access-control",
+      "reentrancy"
+     ],
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "slither": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": false,
+     "flags": [
+      "divide-before-multiply",
+      "missing-zero-check",
+      "reentrancy",
+      "strict-equality",
+      "uninitialized-state"
+     ],
+     "detections": 271,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": [
+      "0.8.21"
+     ]
+    },
+    "weirdness": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": false,
+     "flags": [
+      "W1",
+      "W2"
+     ],
+     "detections": null,
+     "questions": 32,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "apex": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": false,
+     "caught": false,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": 0,
+     "outcome": null,
+     "detail": "explored 1/5 contracts; statements 14/14; gave up: other-contract 2; violations 0 (unvalidated)",
+     "solc": null
+    },
+    "foundry": {
+     "state": "abstained",
+     "reason": "unsupported_by_model",
+     "any_flag": false,
+     "caught": null,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": "9 anchor(s): abstained 9; 39 lead(s) with no template (divide-before-multiply, reentrancy, strict-equality)",
+     "solc": null
+    }
+   },
+   "stage5": {
+    "T-REENT@1c": {
+     "outcome": "inconclusive",
+     "code": "attack_not_executed"
+    },
+    "T-TXORIGIN@1c": {
+     "outcome": "weakens",
+     "code": "mechanism_rejected_by_contract"
+    },
+    "T-RAND@1c": {
+     "outcome": "inconclusive",
+     "code": "attack_not_executed"
+    },
+    "T-DELEGATE@1c": {
+     "outcome": "weakens",
+     "code": "mechanism_rejected_by_contract"
+    }
+   },
+   "seconds": 39,
+   "caught_by": [],
+   "any_flag_by": [
+    "structural",
+    "slither",
+    "weirdness"
+   ],
+   "earlier_same_entry_files": 1,
+   "earlier_caught_by_any_file": [],
+   "earlier_same_file": {
+    "structural": {
+     "state": "ran",
+     "caught": false
+    },
+    "slither": {
+     "state": "abstained",
+     "caught": null
+    },
+    "weirdness": {
+     "state": "ran",
+     "caught": false
+    },
+    "apex": {
+     "state": "ran",
+     "caught": false
+    },
+    "foundry": {
+     "state": "abstained",
+     "caught": null
+    }
+   }
+  },
+  {
+   "id": "dfhl-20231217-bob/56-0x10ed43c718714eb63d5aa57b78b54704e256024e",
+   "entry": "dfhl-20231217-bob",
+   "contract": "PancakeRouter",
+   "sha256": "e405b7b96ef49519a429e6cfaf997209c1caa19cba0b8bbfa7de32c93981bb4a",
+   "class": "price-manipulation",
+   "engines": {
+    "structural": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": false,
+     "flags": [
+      "access-control"
+     ],
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "slither": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": false,
+     "flags": [
+      "missing-zero-check",
+      "unchecked-call"
+     ],
+     "detections": 31,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": [
+      "0.6.6"
+     ]
+    },
+    "weirdness": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": false,
+     "caught": false,
+     "flags": [],
+     "detections": null,
+     "questions": 0,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "apex": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": false,
+     "caught": false,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": 0,
+     "outcome": null,
+     "detail": "explored 1/1 contracts; statements 0/129; gave up: nowhere; violations 0 (unvalidated)",
+     "solc": null
+    },
+    "foundry": {
+     "state": "abstained",
+     "reason": "unsupported_by_model",
+     "any_flag": false,
+     "caught": null,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": "8 anchor(s): abstained 8",
+     "solc": null
+    }
+   },
+   "stage5": {
+    "T-REENT@1c": {
+     "outcome": "inconclusive",
+     "code": "attack_not_executed"
+    },
+    "T-TXORIGIN@1c": {
+     "outcome": "inconclusive",
+     "code": "attack_not_executed"
+    },
+    "T-RAND@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-DELEGATE@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    }
+   },
+   "seconds": 11,
+   "caught_by": [],
+   "any_flag_by": [
+    "structural",
+    "slither"
+   ],
+   "earlier_same_entry_files": 1,
+   "earlier_caught_by_any_file": [],
+   "earlier_same_file": {
+    "structural": {
+     "state": "ran",
+     "caught": false
+    },
+    "slither": {
+     "state": "abstained",
+     "caught": null
+    },
+    "weirdness": {
+     "state": "ran",
+     "caught": false
+    },
+    "apex": {
+     "state": "ran",
+     "caught": false
+    },
+    "foundry": {
+     "state": "abstained",
+     "caught": null
+    }
+   }
+  },
+  {
+   "id": "dfhl-20240223-compounduni/1-0x50ce56a3239671ab62f185704caedf626352741e",
+   "entry": "dfhl-20240223-compounduni",
+   "contract": "UniswapAnchoredView",
+   "sha256": "9debed23a2d8529c09ca0edc5ebd1c5a3fee915674f6db3f6d518f8fa1b89b5c",
+   "class": "price-manipulation",
+   "engines": {
+    "structural": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": false,
+     "flags": [
+      "reentrancy"
+     ],
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "slither": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": false,
+     "flags": [
+      "divide-before-multiply",
+      "uninitialized-state"
+     ],
+     "detections": 45,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": [
+      "0.8.7"
+     ]
+    },
+    "weirdness": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": false,
+     "caught": false,
+     "flags": [],
+     "detections": null,
+     "questions": 0,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "apex": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": false,
+     "caught": false,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": 0,
+     "outcome": null,
+     "detail": "explored 1/3 contracts; statements 6/10; gave up: other 1; violations 0 (unvalidated)",
+     "solc": null
+    },
+    "foundry": {
+     "state": "not_applicable",
+     "reason": null,
+     "any_flag": false,
+     "caught": null,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": "no lead a frozen template covers; 3 lead(s) with no template (divide-before-multiply, reentrancy)",
+     "solc": null
+    }
+   },
+   "stage5": {
+    "T-REENT@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-TXORIGIN@1c": {
+     "outcome": "weakens",
+     "code": "mechanism_rejected_by_contract"
+    },
+    "T-RAND@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-DELEGATE@1c": {
+     "outcome": "weakens",
+     "code": "mechanism_rejected_by_contract"
+    }
+   },
+   "seconds": 14,
+   "caught_by": [],
+   "any_flag_by": [
+    "structural",
+    "slither"
+   ],
+   "earlier_same_entry_files": 1,
+   "earlier_caught_by_any_file": [],
+   "earlier_same_file": {
+    "structural": {
+     "state": "ran",
+     "caught": false
+    },
+    "slither": {
+     "state": "abstained",
+     "caught": null
+    },
+    "weirdness": {
+     "state": "ran",
+     "caught": false
+    },
+    "apex": {
+     "state": "ran",
+     "caught": false
+    },
+    "foundry": {
+     "state": "not_applicable",
+     "caught": null
+    }
+   }
+  },
+  {
+   "id": "dfhl-20240305-woofi/42161-0xeff23b4be1091b53205e35f3afcd9c7182bf3062",
+   "entry": "dfhl-20240305-woofi",
+   "contract": "WooPPV2",
+   "sha256": "fde20ce226a5868e8bef3eb32f2b8816e420bf89f06fb14fae92309076233100",
+   "class": "price-manipulation",
+   "engines": {
+    "structural": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": false,
+     "caught": false,
+     "flags": [],
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "slither": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": false,
+     "flags": [
+      "divide-before-multiply",
+      "missing-zero-check",
+      "reentrancy"
+     ],
+     "detections": 41,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": [
+      "0.8.14"
+     ]
+    },
+    "weirdness": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": false,
+     "flags": [
+      "W1",
+      "W2"
+     ],
+     "detections": null,
+     "questions": 7,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "apex": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": false,
+     "caught": false,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": 0,
+     "outcome": null,
+     "detail": "explored 1/1 contracts; statements 59/194; gave up: other-contract 7, struct 4, external-call 2, array 1, proxy 1; violations 0 (unvalidated)",
+     "solc": null
+    },
+    "foundry": {
+     "state": "not_applicable",
+     "reason": null,
+     "any_flag": false,
+     "caught": null,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": "no lead a frozen template covers; 9 lead(s) with no template (divide-before-multiply, reentrancy)",
+     "solc": null
+    }
+   },
+   "stage5": {
+    "T-REENT@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-TXORIGIN@1c": {
+     "outcome": "weakens",
+     "code": "mechanism_rejected_by_contract"
+    },
+    "T-RAND@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-DELEGATE@1c": {
+     "outcome": "weakens",
+     "code": "mechanism_rejected_by_contract"
+    }
+   },
+   "seconds": 10,
+   "caught_by": [],
+   "any_flag_by": [
+    "slither",
+    "weirdness"
+   ],
+   "earlier_same_entry_files": 1,
+   "earlier_caught_by_any_file": [],
+   "earlier_same_file": {
+    "structural": {
+     "state": "ran",
+     "caught": false
+    },
+    "slither": {
+     "state": "abstained",
+     "caught": null
+    },
+    "weirdness": {
+     "state": "ran",
+     "caught": false
+    },
+    "apex": {
+     "state": "ran",
+     "caught": false
+    },
+    "foundry": {
+     "state": "not_applicable",
+     "caught": null
+    }
+   }
+  },
+  {
+   "id": "dfhl-20240309-unizenio/1-0x97b8210dfe6e970190c7496511f7318c91756a8b",
+   "entry": "dfhl-20240309-unizenio",
+   "contract": "UnizenDexAggrETH",
+   "sha256": "7e67f9d3c6c55a24a9bf60992d2c0be0babfedb52e9f0bebd3d38b6aebee7459",
+   "class": "unclassified",
+   "engines": {
+    "structural": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": null,
+     "flags": [
+      "access-control",
+      "reentrancy",
+      "unchecked-call"
+     ],
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "slither": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": null,
+     "flags": [
+      "access-control",
+      "divide-before-multiply",
+      "missing-zero-check",
+      "reentrancy",
+      "unchecked-call",
+      "uninitialized-state"
+     ],
+     "detections": 104,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": [
+      "0.8.12"
+     ]
+    },
+    "weirdness": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": null,
+     "flags": [
+      "W2"
+     ],
+     "detections": null,
+     "questions": 1,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "apex": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": false,
+     "caught": null,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": 0,
+     "outcome": null,
+     "detail": "explored 1/1 contracts; statements 67/314; gave up: array 4, other-contract 4; violations 0 (unvalidated)",
+     "solc": null
+    },
+    "foundry": {
+     "state": "abstained",
+     "reason": "unsupported_by_model",
+     "any_flag": false,
+     "caught": null,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": "7 anchor(s): abstained 7; 7 lead(s) with no template (divide-before-multiply, reentrancy)",
+     "solc": null
+    }
+   },
+   "stage5": {
+    "T-REENT@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-TXORIGIN@1c": {
+     "outcome": "inconclusive",
+     "code": "attack_not_executed|not_privileged"
+    },
+    "T-RAND@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-DELEGATE@1c": {
+     "outcome": "weakens",
+     "code": "mechanism_rejected_by_contract"
+    }
+   },
+   "seconds": 13,
+   "caught_by": [],
+   "any_flag_by": [
+    "structural",
+    "slither",
+    "weirdness"
+   ],
+   "earlier_same_entry_files": 2,
+   "earlier_caught_by_any_file": [],
+   "earlier_same_file": {
+    "structural": {
+     "state": "ran",
+     "caught": null
+    },
+    "slither": {
+     "state": "abstained",
+     "caught": null
+    },
+    "weirdness": {
+     "state": "ran",
+     "caught": null
+    },
+    "apex": {
+     "state": "ran",
+     "caught": null
+    },
+    "foundry": {
+     "state": "abstained",
+     "caught": null
+    }
+   }
+  },
+  {
+   "id": "dfhl-20240813-vow/1-0x1bbf25e71ec48b84d773809b4ba55b6f4be946fb",
+   "entry": "dfhl-20240813-vow",
+   "contract": "VOWToken",
+   "sha256": "c06020f6fdedb28a88a89622c9165c3dc455cb92fe4497f17e5ba1c196dbe00f",
+   "class": "unclassified",
+   "engines": {
+    "structural": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": null,
+     "flags": [
+      "access-control",
+      "reentrancy"
+     ],
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "slither": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": null,
+     "flags": [
+      "reentrancy"
+     ],
+     "detections": 125,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": [
+      "0.6.7"
+     ]
+    },
+    "weirdness": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": false,
+     "caught": null,
+     "flags": [],
+     "detections": null,
+     "questions": 0,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "apex": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": false,
+     "caught": null,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": 0,
+     "outcome": null,
+     "detail": "explored 1/3 contracts; statements 1/5; gave up: other 2; violations 0 (unvalidated)",
+     "solc": null
+    },
+    "foundry": {
+     "state": "abstained",
+     "reason": "input_invalid",
+     "any_flag": false,
+     "caught": null,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": "7 anchor(s): abstained 7; 10 lead(s) with no template (reentrancy)",
+     "solc": null
+    }
+   },
+   "stage5": {
+    "T-REENT@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-TXORIGIN@1c": {
+     "outcome": "weakens",
+     "code": "mechanism_rejected_by_contract"
+    },
+    "T-RAND@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-DELEGATE@1c": {
+     "outcome": "weakens",
+     "code": "mechanism_rejected_by_contract"
+    }
+   },
+   "seconds": 11,
+   "caught_by": [],
+   "any_flag_by": [
+    "structural",
+    "slither"
+   ],
+   "earlier_same_entry_files": 1,
+   "earlier_caught_by_any_file": [],
+   "earlier_same_file": {
+    "structural": {
+     "state": "ran",
+     "caught": null
+    },
+    "slither": {
+     "state": "abstained",
+     "caught": null
+    },
+    "weirdness": {
+     "state": "ran",
+     "caught": null
+    },
+    "apex": {
+     "state": "ran",
+     "caught": null
+    },
+    "foundry": {
+     "state": "abstained",
+     "caught": null
+    }
+   }
+  },
+  {
+   "id": "dfhl-20250705-activepoolscrvusd/1-0xd7954a8c7fa74c97ad2545719ce82eae915d73f7",
+   "entry": "dfhl-20250705-activepoolscrvusd",
+   "contract": "ActivePool",
+   "sha256": "bd7b0a95b32b17d149d8da328a0ba0f4fa3b0a4520838f778bf657dd8d7130b3",
+   "class": "unclassified",
+   "engines": {
+    "structural": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": false,
+     "caught": null,
+     "flags": [],
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "slither": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": null,
+     "flags": [
+      "divide-before-multiply",
+      "missing-zero-check",
+      "reentrancy",
+      "uninitialized-state"
+     ],
+     "detections": 219,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": [
+      "0.8.24"
+     ]
+    },
+    "weirdness": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": null,
+     "flags": [
+      "W2"
+     ],
+     "detections": null,
+     "questions": 4,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "apex": {
+     "state": "abstained",
+     "reason": "abstained_at_deployment,no_entry_points",
+     "any_flag": false,
+     "caught": null,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": 0,
+     "outcome": null,
+     "detail": "explored 0/4 contracts; statements 0/0; gave up: other 1; violations 0 (unvalidated)",
+     "solc": null
+    },
+    "foundry": {
+     "state": "not_applicable",
+     "reason": null,
+     "any_flag": false,
+     "caught": null,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": "no lead a frozen template covers; 6 lead(s) with no template (divide-before-multiply, reentrancy)",
+     "solc": null
+    }
+   },
+   "stage5": {
+    "T-REENT@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-TXORIGIN@1c": {
+     "outcome": "inconclusive",
+     "code": "harness_failed"
+    },
+    "T-RAND@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-DELEGATE@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    }
+   },
+   "seconds": 13,
+   "caught_by": [],
+   "any_flag_by": [
+    "slither",
+    "weirdness"
+   ],
+   "earlier_same_entry_files": 1,
+   "earlier_caught_by_any_file": [],
+   "earlier_same_file": {
+    "structural": {
+     "state": "ran",
+     "caught": null
+    },
+    "slither": {
+     "state": "abstained",
+     "caught": null
+    },
+    "weirdness": {
+     "state": "ran",
+     "caught": null
+    },
+    "apex": {
+     "state": "abstained",
+     "caught": null
+    },
+    "foundry": {
+     "state": "not_applicable",
+     "caught": null
+    }
+   }
+  },
+  {
+   "id": "dfhl-20260625-oceanbpoolsidestaking/137-0xbb3051df2d3e408dae6e6daa2296bc6215f0dcfd",
+   "entry": "dfhl-20260625-oceanbpoolsidestaking",
+   "contract": "BPool",
+   "sha256": "d5bc02f95c343ff351b8a388bb1965b26bcb7fe68b33230a06c3b87f28eceb71",
+   "class": "token-accounting",
+   "engines": {
+    "structural": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": false,
+     "caught": false,
+     "flags": [],
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "slither": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": false,
+     "flags": [
+      "reentrancy"
+     ],
+     "detections": 49,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": [
+      "0.8.12"
+     ]
+    },
+    "weirdness": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": false,
+     "flags": [
+      "W1",
+      "W2"
+     ],
+     "detections": null,
+     "questions": 7,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "apex": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": false,
+     "caught": false,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": 0,
+     "outcome": null,
+     "detail": "explored 2/6 contracts; statements 30/429; gave up: nowhere; violations 0 (unvalidated)",
+     "solc": null
+    },
+    "foundry": {
+     "state": "not_applicable",
+     "reason": null,
+     "any_flag": false,
+     "caught": null,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": "no lead a frozen template covers; 7 lead(s) with no template (reentrancy)",
+     "solc": null
+    }
+   },
+   "stage5": {
+    "T-REENT@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-TXORIGIN@1c": {
+     "outcome": "inconclusive",
+     "code": "attack_not_executed|not_privileged"
+    },
+    "T-RAND@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-DELEGATE@1c": {
+     "outcome": "weakens",
+     "code": "mechanism_rejected_by_contract"
+    }
+   },
+   "seconds": 27,
+   "caught_by": [],
+   "any_flag_by": [
+    "slither",
+    "weirdness"
+   ],
+   "earlier_same_entry_files": 1,
+   "earlier_caught_by_any_file": [],
+   "earlier_same_file": {
+    "structural": {
+     "state": "ran",
+     "caught": false
+    },
+    "slither": {
+     "state": "abstained",
+     "caught": null
+    },
+    "weirdness": {
+     "state": "ran",
+     "caught": false
+    },
+    "apex": {
+     "state": "ran",
+     "caught": false
+    },
+    "foundry": {
+     "state": "not_applicable",
+     "caught": null
+    }
+   }
+  },
+  {
+   "id": "dfhl-20260627-cookfinanceissuance/56-0x7db3cbaf736c049933a3af28dbed4a4442aa89d0",
+   "entry": "dfhl-20260627-cookfinanceissuance",
+   "contract": "IssuanceModuleV2",
+   "sha256": "4d5b1b3fd84050898007d8d049bca582b69e3ed180fe2cf9022831f65c209d66",
+   "class": "price-manipulation",
+   "engines": {
+    "structural": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": false,
+     "flags": [
+      "initializer",
+      "reentrancy"
+     ],
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "slither": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": false,
+     "flags": [
+      "access-control",
+      "strict-equality",
+      "uninitialized-state"
+     ],
+     "detections": 185,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": [
+      "0.6.10"
+     ]
+    },
+    "weirdness": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": false,
+     "caught": false,
+     "flags": [],
+     "detections": null,
+     "questions": 0,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "apex": {
+     "state": "abstained",
+     "reason": "abstained_at_deployment",
+     "any_flag": false,
+     "caught": null,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": 0,
+     "outcome": null,
+     "detail": "explored 0/2 contracts; statements 0/0; gave up: other 2; violations 0 (unvalidated)",
+     "solc": null
+    },
+    "foundry": {
+     "state": "abstained",
+     "reason": "unsupported_by_model",
+     "any_flag": false,
+     "caught": null,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": "1 anchor(s): abstained 1; 8 lead(s) with no template (initializer, reentrancy, strict-equality)",
+     "solc": null
+    }
+   },
+   "stage5": {
+    "T-REENT@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-TXORIGIN@1c": {
+     "outcome": "weakens",
+     "code": "mechanism_rejected_by_contract"
+    },
+    "T-RAND@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-DELEGATE@1c": {
+     "outcome": "weakens",
+     "code": "mechanism_rejected_by_contract"
+    }
+   },
+   "seconds": 12,
+   "caught_by": [],
+   "any_flag_by": [
+    "structural",
+    "slither"
+   ],
+   "earlier_same_entry_files": 2,
+   "earlier_caught_by_any_file": [],
+   "earlier_same_file": {
+    "structural": {
+     "state": "ran",
+     "caught": false
+    },
+    "slither": {
+     "state": "abstained",
+     "caught": null
+    },
+    "weirdness": {
+     "state": "ran",
+     "caught": false
+    },
+    "apex": {
+     "state": "abstained",
+     "caught": null
+    },
+    "foundry": {
+     "state": "not_applicable",
+     "caught": null
+    }
+   }
+  },
+  {
+   "id": "dfhl-20260831-balancerv1bpool/1-0x2257aaac34bcb27900291f7b84ee2565a6cbac57",
+   "entry": "dfhl-20260831-balancerv1bpool",
+   "contract": "BPool",
+   "sha256": "7ac2d64284a68ab5dbacaf3fa36c230d139dbee3cf052c55d244994cea406808",
+   "class": "arithmetic",
+   "engines": {
+    "structural": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": false,
+     "caught": false,
+     "flags": [],
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "slither": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": false,
+     "flags": [
+      "missing-zero-check",
+      "reentrancy"
+     ],
+     "detections": 21,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": [
+      "0.5.12"
+     ]
+    },
+    "weirdness": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": false,
+     "flags": [
+      "W1",
+      "W2"
+     ],
+     "detections": null,
+     "questions": 6,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "apex": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": false,
+     "caught": false,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": 0,
+     "outcome": null,
+     "detail": "explored 2/8 contracts; statements 32/383; gave up: nowhere; violations 0 (unvalidated)",
+     "solc": null
+    },
+    "foundry": {
+     "state": "not_applicable",
+     "reason": null,
+     "any_flag": false,
+     "caught": null,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": "no lead a frozen template covers; 2 lead(s) with no template (reentrancy)",
+     "solc": null
+    }
+   },
+   "stage5": {
+    "T-REENT@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-TXORIGIN@1c": {
+     "outcome": "weakens",
+     "code": "mechanism_rejected_by_contract"
+    },
+    "T-RAND@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-DELEGATE@1c": {
+     "outcome": "weakens",
+     "code": "mechanism_rejected_by_contract"
+    }
+   },
+   "seconds": 23,
+   "caught_by": [],
+   "any_flag_by": [
+    "slither",
+    "weirdness"
+   ],
+   "earlier_same_entry_files": 1,
+   "earlier_caught_by_any_file": [],
+   "earlier_same_file": {
+    "structural": {
+     "state": "ran",
+     "caught": false
+    },
+    "slither": {
+     "state": "abstained",
+     "caught": null
+    },
+    "weirdness": {
+     "state": "ran",
+     "caught": false
+    },
+    "apex": {
+     "state": "ran",
+     "caught": false
+    },
+    "foundry": {
+     "state": "not_applicable",
+     "caught": null
+    }
+   }
+  },
+  {
+   "id": "dfhl-20260909-etherfiatomicqueue/1-0xd45884b592e316eb816199615a95c182f75dea07",
+   "entry": "dfhl-20260909-etherfiatomicqueue",
+   "contract": "AtomicQueue",
+   "sha256": "bc47a9e13542356f2cb5b1d2cb0c4a130b0c11735932e705de6237eabb2577b7",
+   "class": "access-control",
+   "engines": {
+    "structural": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": true,
+     "flags": [
+      "access-control"
+     ],
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "slither": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": true,
+     "flags": [
+      "access-control",
+      "reentrancy",
+      "uninitialized-state"
+     ],
+     "detections": 26,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": [
+      "0.8.21"
+     ]
+    },
+    "weirdness": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": false,
+     "caught": false,
+     "flags": [],
+     "detections": null,
+     "questions": 0,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "apex": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": false,
+     "caught": false,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": 0,
+     "outcome": null,
+     "detail": "explored 1/1 contracts; statements 0/32; gave up: nowhere; violations 0 (unvalidated)",
+     "solc": null
+    },
+    "foundry": {
+     "state": "abstained",
+     "reason": "input_invalid,unsupported_by_model",
+     "any_flag": false,
+     "caught": null,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": "3 anchor(s): abstained 3; 1 lead(s) with no template (reentrancy)",
+     "solc": null
+    }
+   },
+   "stage5": {
+    "T-REENT@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-TXORIGIN@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-RAND@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-DELEGATE@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    }
+   },
+   "seconds": 4,
+   "caught_by": [
+    "structural",
+    "slither"
+   ],
+   "any_flag_by": [
+    "structural",
+    "slither"
+   ],
+   "earlier_same_entry_files": 1,
+   "earlier_caught_by_any_file": [
+    "structural"
+   ],
+   "earlier_same_file": {
+    "structural": {
+     "state": "ran",
+     "caught": true
+    },
+    "slither": {
+     "state": "abstained",
+     "caught": null
+    },
+    "weirdness": {
+     "state": "ran",
+     "caught": false
+    },
+    "apex": {
+     "state": "ran",
+     "caught": false
+    },
+    "foundry": {
+     "state": "abstained",
+     "caught": null
+    }
+   }
+  },
+  {
+   "id": "dfhl-20260930-mus/1-0x9bdf81e6066d32764b7e75a1b5577237e06d9364",
+   "entry": "dfhl-20260930-mus",
+   "contract": "MUSystem",
+   "sha256": "82c7f427750d8d50611d335625aedbf6a9ea6e287d9341dd43cc6b6af1eeff01",
+   "class": "unclassified",
+   "engines": {
+    "structural": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": false,
+     "caught": null,
+     "flags": [],
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "slither": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": null,
+     "flags": [
+      "access-control",
+      "reentrancy",
+      "strict-equality",
+      "uninitialized-state"
+     ],
+     "detections": 105,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": [
+      "0.6.4"
+     ]
+    },
+    "weirdness": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": false,
+     "caught": null,
+     "flags": [],
+     "detections": null,
+     "questions": 0,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "apex": {
+     "state": "abstained",
+     "reason": "abstained_at_deployment",
+     "any_flag": false,
+     "caught": null,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": 0,
+     "outcome": null,
+     "detail": "explored 0/1 contracts; statements 0/0; gave up: external-call 1; violations 0 (unvalidated)",
+     "solc": null
+    },
+    "foundry": {
+     "state": "abstained",
+     "reason": "unsupported_by_model",
+     "any_flag": false,
+     "caught": null,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": "1 anchor(s): abstained 1; 7 lead(s) with no template (reentrancy, strict-equality)",
+     "solc": null
+    }
+   },
+   "stage5": {
+    "T-REENT@1c": {
+     "outcome": "inconclusive",
+     "code": "attack_not_executed"
+    },
+    "T-TXORIGIN@1c": {
+     "outcome": "inconclusive",
+     "code": "attack_not_executed"
+    },
+    "T-RAND@1c": {
+     "outcome": "weakens",
+     "code": "consequence_not_demonstrated"
+    },
+    "T-DELEGATE@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    }
+   },
+   "seconds": 41,
+   "caught_by": [],
+   "any_flag_by": [
+    "slither"
+   ],
+   "earlier_same_entry_files": 1,
+   "earlier_caught_by_any_file": [],
+   "earlier_same_file": {
+    "structural": {
+     "state": "ran",
+     "caught": null
+    },
+    "slither": {
+     "state": "abstained",
+     "caught": null
+    },
+    "weirdness": {
+     "state": "ran",
+     "caught": null
+    },
+    "apex": {
+     "state": "abstained",
+     "caught": null
+    },
+    "foundry": {
+     "state": "not_applicable",
+     "caught": null
+    }
+   }
+  },
+  {
+   "id": "dfhl-20261006-setprotocol/1-0xb647a1d7633c6c4d434e22ee9756b36f2b219525",
+   "entry": "dfhl-20261006-setprotocol",
+   "contract": "RebalancingSetTokenV3",
+   "sha256": "526433369dd4fb896e1efe4409da6eea6c0197ca4bdf45b1f2d33cb4252f10fe",
+   "class": "arithmetic",
+   "engines": {
+    "structural": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": false,
+     "flags": [
+      "reentrancy"
+     ],
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "slither": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": false,
+     "flags": [
+      "divide-before-multiply",
+      "missing-zero-check",
+      "reentrancy"
+     ],
+     "detections": 123,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": [
+      "0.5.7"
+     ]
+    },
+    "weirdness": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": false,
+     "caught": false,
+     "flags": [],
+     "detections": null,
+     "questions": 0,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "apex": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": false,
+     "caught": false,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": 0,
+     "outcome": null,
+     "detail": "explored 9/14 contracts; statements 88/450; gave up: external-call 18, other 2; violations 0 (unvalidated)",
+     "solc": null
+    },
+    "foundry": {
+     "state": "not_applicable",
+     "reason": null,
+     "any_flag": false,
+     "caught": null,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": "no lead a frozen template covers; 13 lead(s) with no template (divide-before-multiply, reentrancy)",
+     "solc": null
+    }
+   },
+   "stage5": {
+    "T-REENT@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-TXORIGIN@1c": {
+     "outcome": "inconclusive",
+     "code": "attack_not_executed|not_privileged"
+    },
+    "T-RAND@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-DELEGATE@1c": {
+     "outcome": "weakens",
+     "code": "mechanism_rejected_by_contract"
+    }
+   },
+   "seconds": 196,
+   "caught_by": [],
+   "any_flag_by": [
+    "structural",
+    "slither"
+   ],
+   "earlier_same_entry_files": 1,
+   "earlier_caught_by_any_file": [],
+   "earlier_same_file": {
+    "structural": {
+     "state": "ran",
+     "caught": false
+    },
+    "slither": {
+     "state": "abstained",
+     "caught": null
+    },
+    "weirdness": {
+     "state": "ran",
+     "caught": false
+    },
+    "apex": {
+     "state": "ran",
+     "caught": false
+    },
+    "foundry": {
+     "state": "not_applicable",
+     "caught": null
+    }
+   }
+  },
+  {
+   "id": "dfhl-20261124-biswappoolv3/56-0xc83f96f87f586a858a14c89e16434460bac0b643",
+   "entry": "dfhl-20261124-biswappoolv3",
+   "contract": "BiswapPoolV3",
+   "sha256": "d2b45d310c6a7eb203351f989ea2816f51b6654884f1987d7c2e7b0e97cc5c9e",
+   "class": "unclassified",
+   "engines": {
+    "structural": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": null,
+     "flags": [
+      "access-control"
+     ],
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "slither": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": true,
+     "caught": null,
+     "flags": [
+      "delegatecall",
+      "divide-before-multiply",
+      "missing-zero-check",
+      "reentrancy",
+      "strict-equality",
+      "uninitialized-state"
+     ],
+     "detections": 186,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": [
+      "0.8.16"
+     ]
+    },
+    "weirdness": {
+     "state": "ran",
+     "reason": null,
+     "any_flag": false,
+     "caught": null,
+     "flags": [],
+     "detections": null,
+     "questions": 0,
+     "violations": null,
+     "outcome": null,
+     "detail": null,
+     "solc": null
+    },
+    "apex": {
+     "state": "abstained",
+     "reason": "abstained_at_deployment",
+     "any_flag": false,
+     "caught": null,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": 0,
+     "outcome": null,
+     "detail": "explored 0/1 contracts; statements 0/0; gave up: other-contract 1; violations 0 (unvalidated)",
+     "solc": null
+    },
+    "foundry": {
+     "state": "abstained",
+     "reason": "unsupported_by_model",
+     "any_flag": false,
+     "caught": null,
+     "flags": null,
+     "detections": null,
+     "questions": null,
+     "violations": null,
+     "outcome": null,
+     "detail": "5 anchor(s): abstained 5; 38 lead(s) with no template (delegatecall, divide-before-multiply, reentrancy, strict-equality, uninitialized-state)",
+     "solc": null
+    }
+   },
+   "stage5": {
+    "T-REENT@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-TXORIGIN@1c": {
+     "outcome": "inconclusive",
+     "code": "harness_failed"
+    },
+    "T-RAND@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    },
+    "T-DELEGATE@1c": {
+     "outcome": "abstained",
+     "code": "preconditions_not_met"
+    }
+   },
+   "seconds": 11,
+   "caught_by": [],
+   "any_flag_by": [
+    "structural",
+    "slither"
+   ],
+   "earlier_same_entry_files": 1,
+   "earlier_caught_by_any_file": [],
+   "earlier_same_file": {
+    "structural": {
+     "state": "ran",
+     "caught": null
+    },
+    "slither": {
+     "state": "abstained",
+     "caught": null
+    },
+    "weirdness": {
+     "state": "ran",
+     "caught": null
+    },
+    "apex": {
+     "state": "abstained",
+     "caught": null
+    },
+    "foundry": {
+     "state": "abstained",
+     "caught": null
+    }
+   }
+  }
+ ]
+}
