@@ -1,0 +1,32 @@
+{
+ "schema": "agentsmith-prereg/1",
+ "item": "RE-PRECISION",
+ "candidate": "re-precision/1",
+ "written": "2026-12-06",
+ "base_commit": "7804599 (origin/claude/q018-solc)",
+ "tools_lock": "f0bb47807d03 (deploy/tools/tools.lock.json, image-q018)",
+ "data_kind": "dev",
+ "heldout": false,
+ "files": {
+  "eval/brief/RE-PRECISION/prereg.md": "6bde36fc86a3e7c2dcfa5bda4630c450a47ddbfc49478905bb471d7ac39f15a1",
+  "apps/api/src/analysis/solidity/re-precision-candidate.ts": "6c8c36ff6e6ccd4e2463fb201d0f306af5add6b882d180370497d9382cbd0f58",
+  "apps/api/src/analysis/solidity/re-precision-candidate.test.ts": "a6c7a94493330ae495170677fcaacae3da4d396bf7a8312f59893687a4c33f9a",
+  "scripts/re-precision/collect.mts": "db88585996aaf49c91bc46084c2c57c8395f21609c54abe350ea1de83ffba1bc",
+  "scripts/re-precision/universe.ts": "f43516d23d355891025506d3ae2b581557375799a54a226e376e39a1ca934f2e",
+  "scripts/re-precision/score.ts": "ed892e94f92c27836d51c753e27546f8cc2e61a3296a31a3d5bf5119fd32bb71",
+  "scripts/re-precision/score.test.ts": "61c452701d24a3e6ec5f5fd3807a772cc0f99078fbd174613caebc05007833a7",
+  "eval/brief/RE-PRECISION/universe.json": "c0ccd91ad7a2fb2ea8ba9c708a3cbce72f708d809c347c3c94e3ff133d25d6c8",
+  "eval/brief/RE-PRECISION/diagnosis-ids.json": "c73b9c565254dd98702ea5c1dd45663813160982b81eca36562bc63cbd70d2b6",
+  "eval/brief/RE-PRECISION/diagnosis/raw-23.json": "b7ccf5982b362178359e76650c56a8295865f9a6c2068075fe1cddd7d6a05b63"
+ },
+ "frozen_rule": {
+  "per_part": [
+   "G: zero lost catches",
+   "R: removed >= max(5, ceil(0.25*incumbent FA)), none added",
+   "M: exact McNemar, Holm over 2 parts, p_holm < 0.05",
+   "N1: exact hypergeometric random-drop null P(lost<=cand) < 0.05",
+   "N2: precision up, catches not down"
+  ],
+  "overall": "PASS iff both parts pass"
+ }
+}
