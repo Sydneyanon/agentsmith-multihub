@@ -1,0 +1,263 @@
+{
+ "id": "q017:renft-create-erc1155-reentrancy/vulnerable",
+ "main": "src/policies/Create.sol",
+ "main_sha256": "6865956ec58123e6e104d6182a6a87e876daa8279c46783e6e6c0de8dbc9b26f",
+ "repository": "https://github.com/re-nft/smart-contracts",
+ "commit": "9bcee7b5f18c2ef2323551eebcbcbe258672fac8",
+ "remappings": [
+  "@openzeppelin-contracts/=lib/openzeppelin-contracts/contracts/",
+  "@safe-contracts/=lib/safe-contracts/contracts/",
+  "@seaport-core/=lib/seaport-core/src/",
+  "@seaport-types/=lib/seaport-types/src/",
+  "@solady/=lib/Solady/src/",
+  "@src/=src/",
+  "forge-std/=lib/forge-std/src/",
+  "seaport-types/=lib/seaport-types/"
+ ],
+ "missing": [],
+ "case_fold": [],
+ "project_root": "",
+ "npm": {},
+ "files": [
+  {
+   "path": "lib/Solady/src/utils/LibString.sol",
+   "origin": "https://github.com/Vectorized/Solady@2ba1cc1eaa3bffd5c093d94f76ef1b87b167ff3c:src/utils/LibString.sol",
+   "sha256": "dae4c050f2fd801fda78a1141ae4a84d260bf3ef84f7c88ccbda184aeaec0985"
+  },
+  {
+   "path": "lib/forge-std/src/console.sol",
+   "origin": "https://github.com/foundry-rs/forge-std@f73c73d2018eb6a111f35e4dae7b4f27401e9421:src/console.sol",
+   "sha256": "f8fa05526f70fa83e8c42b0cdd64760169444a98b32fd40fe6a31f8f4c846cd0"
+  },
+  {
+   "path": "lib/openzeppelin-contracts/contracts/token/ERC20/IERC20.sol",
+   "origin": "https://github.com/OpenZeppelin/openzeppelin-contracts@6e214227376acd688e60fcdca8cb7f0ae8cef98f:contracts/token/ERC20/IERC20.sol",
+   "sha256": "08d9e9e5ccfd4d48446247a3925d27647da6008fded21047f5dee00c3d5d0ad5"
+  },
+  {
+   "path": "lib/openzeppelin-contracts/contracts/utils/Strings.sol",
+   "origin": "https://github.com/OpenZeppelin/openzeppelin-contracts@6e214227376acd688e60fcdca8cb7f0ae8cef98f:contracts/utils/Strings.sol",
+   "sha256": "1f0cf2ed0f98e6e34c04d2f929ecd1cfd5af6cc6e9abcb3d903311cfc455775b"
+  },
+  {
+   "path": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol",
+   "origin": "https://github.com/OpenZeppelin/openzeppelin-contracts@6e214227376acd688e60fcdca8cb7f0ae8cef98f:contracts/utils/cryptography/ECDSA.sol",
+   "sha256": "66e2b4a89cd13e5fb869f6a817913da7f005ab0993489571a6312af31fd54c72"
+  },
+  {
+   "path": "lib/openzeppelin-contracts/contracts/utils/introspection/ERC165.sol",
+   "origin": "https://github.com/OpenZeppelin/openzeppelin-contracts@6e214227376acd688e60fcdca8cb7f0ae8cef98f:contracts/utils/introspection/ERC165.sol",
+   "sha256": "915ceda6dff58bd472403604a1053b7b7bc944ca875c32243da24afaaf9dce2a"
+  },
+  {
+   "path": "lib/openzeppelin-contracts/contracts/utils/introspection/IERC165.sol",
+   "origin": "https://github.com/OpenZeppelin/openzeppelin-contracts@6e214227376acd688e60fcdca8cb7f0ae8cef98f:contracts/utils/introspection/IERC165.sol",
+   "sha256": "b546c72664cb0d185b68db56dccd08097afd65ae24e2e50702b56fb8407b4677"
+  },
+  {
+   "path": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol",
+   "origin": "https://github.com/OpenZeppelin/openzeppelin-contracts@6e214227376acd688e60fcdca8cb7f0ae8cef98f:contracts/utils/math/Math.sol",
+   "sha256": "6365a943b6e08e022edf4392f7f8e569092bdd51cb7df9d7471a558a964aa5ca"
+  },
+  {
+   "path": "lib/openzeppelin-contracts/contracts/utils/math/SignedMath.sol",
+   "origin": "https://github.com/OpenZeppelin/openzeppelin-contracts@6e214227376acd688e60fcdca8cb7f0ae8cef98f:contracts/utils/math/SignedMath.sol",
+   "sha256": "8310add6d494ada7bb5fb435b40920f758441d0fd2426692475dff7bcb91b0e6"
+  },
+  {
+   "path": "lib/safe-contracts/contracts/Safe.sol",
+   "origin": "https://github.com/safe-global/safe-contracts@47a3620ed937c780d26ff218b76edaaef658f7e2:contracts/Safe.sol",
+   "sha256": "efd3301ed5c6bf522fb3a7a43be4a27341e65dff6d1fee04f8567f304a67e365"
+  },
+  {
+   "path": "lib/safe-contracts/contracts/base/Executor.sol",
+   "origin": "https://github.com/safe-global/safe-contracts@47a3620ed937c780d26ff218b76edaaef658f7e2:contracts/base/Executor.sol",
+   "sha256": "8b72e40ac996a4ed5d9ac35721fdaae5272ca545ad5e3e6b77a6b83e2f3a5805"
+  },
+  {
+   "path": "lib/safe-contracts/contracts/base/FallbackManager.sol",
+   "origin": "https://github.com/safe-global/safe-contracts@47a3620ed937c780d26ff218b76edaaef658f7e2:contracts/base/FallbackManager.sol",
+   "sha256": "209c67c9557153f2ff6f9d0a82f0c570e5eec5c2bef7735f69a1c60e8aa4058b"
+  },
+  {
+   "path": "lib/safe-contracts/contracts/base/GuardManager.sol",
+   "origin": "https://github.com/safe-global/safe-contracts@47a3620ed937c780d26ff218b76edaaef658f7e2:contracts/base/GuardManager.sol",
+   "sha256": "3faa2d7ebddf3ff217767865eec31fc5b7ec6ad6f4b5abeef66fb1f0f5654dcc"
+  },
+  {
+   "path": "lib/safe-contracts/contracts/base/ModuleManager.sol",
+   "origin": "https://github.com/safe-global/safe-contracts@47a3620ed937c780d26ff218b76edaaef658f7e2:contracts/base/ModuleManager.sol",
+   "sha256": "58defca0730ec1b30a34fe4539e5c4ed60c12025e7fba577cc0d4a26d12f00b2"
+  },
+  {
+   "path": "lib/safe-contracts/contracts/base/OwnerManager.sol",
+   "origin": "https://github.com/safe-global/safe-contracts@47a3620ed937c780d26ff218b76edaaef658f7e2:contracts/base/OwnerManager.sol",
+   "sha256": "5ba538135072d73ddbc23cbd72e7f2e8307710b195b0741127a238569fa4df05"
+  },
+  {
+   "path": "lib/safe-contracts/contracts/common/Enum.sol",
+   "origin": "https://github.com/safe-global/safe-contracts@47a3620ed937c780d26ff218b76edaaef658f7e2:contracts/common/Enum.sol",
+   "sha256": "76b04cb0a85968b99472293017de4303d7532fd428d706dcded6b8e8bbd8bfc6"
+  },
+  {
+   "path": "lib/safe-contracts/contracts/common/NativeCurrencyPaymentFallback.sol",
+   "origin": "https://github.com/safe-global/safe-contracts@47a3620ed937c780d26ff218b76edaaef658f7e2:contracts/common/NativeCurrencyPaymentFallback.sol",
+   "sha256": "896a5812e4b9bd8a7b36329c37fb74b742d65f751ce56a633a6a9d536be163fc"
+  },
+  {
+   "path": "lib/safe-contracts/contracts/common/SecuredTokenTransfer.sol",
+   "origin": "https://github.com/safe-global/safe-contracts@47a3620ed937c780d26ff218b76edaaef658f7e2:contracts/common/SecuredTokenTransfer.sol",
+   "sha256": "12ee3d429a6d0804926ebe730face33c9ea5ead1f87729acb2608e405643ec14"
+  },
+  {
+   "path": "lib/safe-contracts/contracts/common/SelfAuthorized.sol",
+   "origin": "https://github.com/safe-global/safe-contracts@47a3620ed937c780d26ff218b76edaaef658f7e2:contracts/common/SelfAuthorized.sol",
+   "sha256": "482dc006038abf8f9bbd81428519f1051e58cc3166d980ca8d60ef81f88821ca"
+  },
+  {
+   "path": "lib/safe-contracts/contracts/common/SignatureDecoder.sol",
+   "origin": "https://github.com/safe-global/safe-contracts@47a3620ed937c780d26ff218b76edaaef658f7e2:contracts/common/SignatureDecoder.sol",
+   "sha256": "40b553435701bfef8d10975e3e1a8c4d53be2a1060db8ab870a3218e0ea6a827"
+  },
+  {
+   "path": "lib/safe-contracts/contracts/common/Singleton.sol",
+   "origin": "https://github.com/safe-global/safe-contracts@47a3620ed937c780d26ff218b76edaaef658f7e2:contracts/common/Singleton.sol",
+   "sha256": "dd6e1eb6292caa256bcbc953a7f64ec26d3262c4b9e6893e002f0c602ec1985d"
+  },
+  {
+   "path": "lib/safe-contracts/contracts/common/StorageAccessible.sol",
+   "origin": "https://github.com/safe-global/safe-contracts@47a3620ed937c780d26ff218b76edaaef658f7e2:contracts/common/StorageAccessible.sol",
+   "sha256": "ad06db25e900974bba445ce033f3aa309187a4a2716148291d799beae9ec43dd"
+  },
+  {
+   "path": "lib/safe-contracts/contracts/external/SafeMath.sol",
+   "origin": "https://github.com/safe-global/safe-contracts@47a3620ed937c780d26ff218b76edaaef658f7e2:contracts/external/SafeMath.sol",
+   "sha256": "a581315d1b6dbd8057321411b15668c85004f5cc970a61e86dc4f476bfb1d4f7"
+  },
+  {
+   "path": "lib/safe-contracts/contracts/interfaces/IERC165.sol",
+   "origin": "https://github.com/safe-global/safe-contracts@47a3620ed937c780d26ff218b76edaaef658f7e2:contracts/interfaces/IERC165.sol",
+   "sha256": "a3c2a6c79e818860d6c1f8e404e1c95cbd4aec57131882e78e94ce212e021e38"
+  },
+  {
+   "path": "lib/safe-contracts/contracts/interfaces/ISignatureValidator.sol",
+   "origin": "https://github.com/safe-global/safe-contracts@47a3620ed937c780d26ff218b76edaaef658f7e2:contracts/interfaces/ISignatureValidator.sol",
+   "sha256": "72e20993af263b2c5c04ef5ac0923fb425ce1bd486a5ccb53c9c62ef028668d8"
+  },
+  {
+   "path": "lib/seaport-core/src/lib/rental/ConsiderationStructs.sol",
+   "origin": "https://github.com/re-nft/seaport-core@cbe841804b69dee8e23882b3ae9efcbd4cbec31b:src/lib/rental/ConsiderationStructs.sol",
+   "sha256": "9abf4810ffe2274f9699765a109adb44976fb7e3663d0d2d75ff39de64cf283b"
+  },
+  {
+   "path": "lib/seaport-types/src/conduit/lib/ConduitEnums.sol",
+   "origin": "https://github.com/ProjectOpenSea/seaport-types@25bae8ddfa8709e5c51ab429fe06024e46a18f15:src/conduit/lib/ConduitEnums.sol",
+   "sha256": "a4bd7b99dff7055c135c96b06d4aaf466bb4d46a36b6324d24b16abd33356c23"
+  },
+  {
+   "path": "lib/seaport-types/src/conduit/lib/ConduitStructs.sol",
+   "origin": "https://github.com/ProjectOpenSea/seaport-types@25bae8ddfa8709e5c51ab429fe06024e46a18f15:src/conduit/lib/ConduitStructs.sol",
+   "sha256": "326858bdc55a747240a5a9f90b38eada9ea0f8d6a9558a099c378a44424a0ed3"
+  },
+  {
+   "path": "lib/seaport-types/src/helpers/PointerLibraries.sol",
+   "origin": "https://github.com/ProjectOpenSea/seaport-types@25bae8ddfa8709e5c51ab429fe06024e46a18f15:src/helpers/PointerLibraries.sol",
+   "sha256": "3604c82c0c3eca6e50c91238778f89b25602b8ec4c17053d00ca2dc71bc474db"
+  },
+  {
+   "path": "lib/seaport-types/src/lib/ConsiderationEnums.sol",
+   "origin": "https://github.com/ProjectOpenSea/seaport-types@25bae8ddfa8709e5c51ab429fe06024e46a18f15:src/lib/ConsiderationEnums.sol",
+   "sha256": "cf40250ee78379d12230bcb0adba323febbf1c21e272cad0f6cc47a06ce30201"
+  },
+  {
+   "path": "lib/seaport-types/src/lib/ConsiderationStructs.sol",
+   "origin": "https://github.com/ProjectOpenSea/seaport-types@25bae8ddfa8709e5c51ab429fe06024e46a18f15:src/lib/ConsiderationStructs.sol",
+   "sha256": "233e47acf521d4e216fba36557a26823faf799f32a1ae21893ce656b80809974"
+  },
+  {
+   "path": "src/Kernel.sol",
+   "origin": "https://github.com/re-nft/smart-contracts@9bcee7b5f18c2ef2323551eebcbcbe258672fac8:src/Kernel.sol",
+   "sha256": "94b5e8fb7a5dfcbe36c0bee45eacabdf493cb3bf025206bccedb77dd53dcb175"
+  },
+  {
+   "path": "src/interfaces/IHook.sol",
+   "origin": "https://github.com/re-nft/smart-contracts@9bcee7b5f18c2ef2323551eebcbcbe258672fac8:src/interfaces/IHook.sol",
+   "sha256": "990dcf35d4c629b6fa24c59e246a39728b92c8f693091d2e47e97c0cc8e20007"
+  },
+  {
+   "path": "src/interfaces/ISafe.sol",
+   "origin": "https://github.com/re-nft/smart-contracts@9bcee7b5f18c2ef2323551eebcbcbe258672fac8:src/interfaces/ISafe.sol",
+   "sha256": "2a7a2c1926b59fba59420ce7498bc0d2219873ac43968ff53d792ec5427e9772"
+  },
+  {
+   "path": "src/interfaces/ISip5.sol",
+   "origin": "https://github.com/re-nft/smart-contracts@9bcee7b5f18c2ef2323551eebcbcbe258672fac8:src/interfaces/ISip5.sol",
+   "sha256": "2a1527efe6ad0365bc4972b52501032e2a1f72a31a7fc57ad9dd65816a0c86a1"
+  },
+  {
+   "path": "src/interfaces/IZone.sol",
+   "origin": "https://github.com/re-nft/smart-contracts@9bcee7b5f18c2ef2323551eebcbcbe258672fac8:src/interfaces/IZone.sol",
+   "sha256": "fdeb2fe706ae5ae9d5bbb92b99730740c10646765cfc524714a97d2a985bf0f3"
+  },
+  {
+   "path": "src/libraries/Errors.sol",
+   "origin": "https://github.com/re-nft/smart-contracts@9bcee7b5f18c2ef2323551eebcbcbe258672fac8:src/libraries/Errors.sol",
+   "sha256": "d09cb9a291702520ac36b9ef9808a664e2d687b004b0f91028ec1a541a5ebc4f"
+  },
+  {
+   "path": "src/libraries/Events.sol",
+   "origin": "https://github.com/re-nft/smart-contracts@9bcee7b5f18c2ef2323551eebcbcbe258672fac8:src/libraries/Events.sol",
+   "sha256": "5d46bb5e6626ef1321a76196d81cc18469c0e406367b9dfcc2db37db5c6e259e"
+  },
+  {
+   "path": "src/libraries/KernelUtils.sol",
+   "origin": "https://github.com/re-nft/smart-contracts@9bcee7b5f18c2ef2323551eebcbcbe258672fac8:src/libraries/KernelUtils.sol",
+   "sha256": "9eebd48d4ae11fab9ab1e21b2b3d958754011c40b30c417f7870cc6138398918"
+  },
+  {
+   "path": "src/libraries/RentalStructs.sol",
+   "origin": "https://github.com/re-nft/smart-contracts@9bcee7b5f18c2ef2323551eebcbcbe258672fac8:src/libraries/RentalStructs.sol",
+   "sha256": "5a084e5feed65326c8410fa4bce5318e6497a4158ceb9abb3645312285cd2ac7"
+  },
+  {
+   "path": "src/libraries/RentalUtils.sol",
+   "origin": "https://github.com/re-nft/smart-contracts@9bcee7b5f18c2ef2323551eebcbcbe258672fac8:src/libraries/RentalUtils.sol",
+   "sha256": "cad0ea9a7a3d3a40aa7d289b37900e557598db0370ec2255da2f77f446798c8e"
+  },
+  {
+   "path": "src/modules/PaymentEscrow.sol",
+   "origin": "https://github.com/re-nft/smart-contracts@9bcee7b5f18c2ef2323551eebcbcbe258672fac8:src/modules/PaymentEscrow.sol",
+   "sha256": "62e259d2a597933f68833a968f6cd7ca1edceb3484b0224b721a8abe4047dfca"
+  },
+  {
+   "path": "src/modules/Storage.sol",
+   "origin": "https://github.com/re-nft/smart-contracts@9bcee7b5f18c2ef2323551eebcbcbe258672fac8:src/modules/Storage.sol",
+   "sha256": "921c0cccd5637f97a04c319dc33c8adada8d55e0d4fabc921a54551f86e76e15"
+  },
+  {
+   "path": "src/packages/Accumulator.sol",
+   "origin": "https://github.com/re-nft/smart-contracts@9bcee7b5f18c2ef2323551eebcbcbe258672fac8:src/packages/Accumulator.sol",
+   "sha256": "6036ad56ce50ebc3976ab120c90d887132c55bc421f4af0b1bca26d84437dbcd"
+  },
+  {
+   "path": "src/packages/Signer.sol",
+   "origin": "https://github.com/re-nft/smart-contracts@9bcee7b5f18c2ef2323551eebcbcbe258672fac8:src/packages/Signer.sol",
+   "sha256": "a53b7dbd6318f15843798e3c75f7f7cafded5fc61fb88549a5c363206ddecc5e"
+  },
+  {
+   "path": "src/packages/Zone.sol",
+   "origin": "https://github.com/re-nft/smart-contracts@9bcee7b5f18c2ef2323551eebcbcbe258672fac8:src/packages/Zone.sol",
+   "sha256": "922ece849fd3af2637c89509d290b93e80a28bec87e6015e5e8fc9f5e9ef6892"
+  },
+  {
+   "path": "src/policies/Create.sol",
+   "origin": "https://github.com/re-nft/smart-contracts@9bcee7b5f18c2ef2323551eebcbcbe258672fac8:src/policies/Create.sol",
+   "sha256": "6865956ec58123e6e104d6182a6a87e876daa8279c46783e6e6c0de8dbc9b26f"
+  },
+  {
+   "path": "src/proxy/Proxiable.sol",
+   "origin": "https://github.com/re-nft/smart-contracts@9bcee7b5f18c2ef2323551eebcbcbe258672fac8:src/proxy/Proxiable.sol",
+   "sha256": "4dc73c24cd00d05a3cfbb700643a6422be1862cf72be318bb29ae7b1d689956b"
+  }
+ ]
+}

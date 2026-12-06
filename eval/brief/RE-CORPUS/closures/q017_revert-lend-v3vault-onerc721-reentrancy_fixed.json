@@ -1,0 +1,250 @@
+{
+ "id": "q017:revert-lend-v3vault-onerc721-reentrancy/fixed",
+ "main": "src/V3Vault.sol",
+ "main_sha256": "9392cfa4ede16be4dbfabc2d471e97bccde7ceebb7831ad6dbbd3959a7f2c52e",
+ "repository": "https://github.com/revert-finance/lend",
+ "commit": "d9c5004978aa5b6c952dd13588f260585fed1c81",
+ "remappings": [
+  "@openzeppelin/=lib/openzeppelin-contracts/",
+  "@uniswap/v3-core/=lib/v3-core/",
+  "permit2/=lib/permit2/src/",
+  "v3-core/=lib/v3-core/contracts/",
+  "v3-periphery/=lib/v3-periphery/contracts/"
+ ],
+ "missing": [],
+ "case_fold": [],
+ "project_root": "",
+ "npm": {},
+ "files": [
+  {
+   "path": "lib/openzeppelin-contracts/contracts/access/Ownable.sol",
+   "origin": "https://github.com/OpenZeppelin/openzeppelin-contracts@1f18fea1de4c69355c773090c40fe083c08947b4:contracts/access/Ownable.sol",
+   "sha256": "9353af89436556f7ba8abb3f37a6677249aa4df6024fbfaa94f79ab2f44f3231"
+  },
+  {
+   "path": "lib/openzeppelin-contracts/contracts/interfaces/IERC4626.sol",
+   "origin": "https://github.com/OpenZeppelin/openzeppelin-contracts@1f18fea1de4c69355c773090c40fe083c08947b4:contracts/interfaces/IERC4626.sol",
+   "sha256": "f018d6735e21788d3ae66e533bbcc929de57d493c50417f400eb3be3b4544217"
+  },
+  {
+   "path": "lib/openzeppelin-contracts/contracts/token/ERC20/ERC20.sol",
+   "origin": "https://github.com/OpenZeppelin/openzeppelin-contracts@1f18fea1de4c69355c773090c40fe083c08947b4:contracts/token/ERC20/ERC20.sol",
+   "sha256": "8cad7182121faf3873228965d6119d8509330e18b65df5b0504ad13951d11ba4"
+  },
+  {
+   "path": "lib/openzeppelin-contracts/contracts/token/ERC20/IERC20.sol",
+   "origin": "https://github.com/OpenZeppelin/openzeppelin-contracts@1f18fea1de4c69355c773090c40fe083c08947b4:contracts/token/ERC20/IERC20.sol",
+   "sha256": "94f23e4af51a18c2269b355b8c7cf4db8003d075c9c541019eb8dcf4122864d5"
+  },
+  {
+   "path": "lib/openzeppelin-contracts/contracts/token/ERC20/extensions/IERC20Metadata.sol",
+   "origin": "https://github.com/OpenZeppelin/openzeppelin-contracts@1f18fea1de4c69355c773090c40fe083c08947b4:contracts/token/ERC20/extensions/IERC20Metadata.sol",
+   "sha256": "af5c8a77965cc82c33b7ff844deb9826166689e55dc037a7f2f790d057811990"
+  },
+  {
+   "path": "lib/openzeppelin-contracts/contracts/token/ERC20/extensions/draft-IERC20Permit.sol",
+   "origin": "https://github.com/OpenZeppelin/openzeppelin-contracts@1f18fea1de4c69355c773090c40fe083c08947b4:contracts/token/ERC20/extensions/draft-IERC20Permit.sol",
+   "sha256": "3e7aa0e0f69eec8f097ad664d525e7b3f0a3fda8dcdd97de5433ddb131db86ef"
+  },
+  {
+   "path": "lib/openzeppelin-contracts/contracts/token/ERC20/utils/SafeERC20.sol",
+   "origin": "https://github.com/OpenZeppelin/openzeppelin-contracts@1f18fea1de4c69355c773090c40fe083c08947b4:contracts/token/ERC20/utils/SafeERC20.sol",
+   "sha256": "cfeb46add04154cab660d99100c8ebb8e49ab5fe91a644c5cc74fb2feee683b7"
+  },
+  {
+   "path": "lib/openzeppelin-contracts/contracts/token/ERC721/IERC721.sol",
+   "origin": "https://github.com/OpenZeppelin/openzeppelin-contracts@1f18fea1de4c69355c773090c40fe083c08947b4:contracts/token/ERC721/IERC721.sol",
+   "sha256": "2c555f8ea2d8484472ed3a94f5d5add46852b90538ab0bbed90effef8fb050a3"
+  },
+  {
+   "path": "lib/openzeppelin-contracts/contracts/token/ERC721/IERC721Receiver.sol",
+   "origin": "https://github.com/OpenZeppelin/openzeppelin-contracts@1f18fea1de4c69355c773090c40fe083c08947b4:contracts/token/ERC721/IERC721Receiver.sol",
+   "sha256": "77f0f7340c2da6bb9edbc90ab6e7d3eb8e2ae18194791b827a3e8c0b11a09b43"
+  },
+  {
+   "path": "lib/openzeppelin-contracts/contracts/token/ERC721/extensions/IERC721Enumerable.sol",
+   "origin": "https://github.com/OpenZeppelin/openzeppelin-contracts@1f18fea1de4c69355c773090c40fe083c08947b4:contracts/token/ERC721/extensions/IERC721Enumerable.sol",
+   "sha256": "ec7cb6a8cc0fdad9e3a707146b503d976595a880d24d62c99565787593f3660b"
+  },
+  {
+   "path": "lib/openzeppelin-contracts/contracts/token/ERC721/extensions/IERC721Metadata.sol",
+   "origin": "https://github.com/OpenZeppelin/openzeppelin-contracts@1f18fea1de4c69355c773090c40fe083c08947b4:contracts/token/ERC721/extensions/IERC721Metadata.sol",
+   "sha256": "f16b861aa1f623ccc5e173f1a82d8cf45b678a7fb81e05478fd17eb2ccb7b37e"
+  },
+  {
+   "path": "lib/openzeppelin-contracts/contracts/utils/Address.sol",
+   "origin": "https://github.com/OpenZeppelin/openzeppelin-contracts@1f18fea1de4c69355c773090c40fe083c08947b4:contracts/utils/Address.sol",
+   "sha256": "87f15d130c97336beb916d840d70e127f062f17f6f9afd655e1344ffe9a43271"
+  },
+  {
+   "path": "lib/openzeppelin-contracts/contracts/utils/Context.sol",
+   "origin": "https://github.com/OpenZeppelin/openzeppelin-contracts@1f18fea1de4c69355c773090c40fe083c08947b4:contracts/utils/Context.sol",
+   "sha256": "1458c260d010a08e4c20a4a517882259a23a4baa0b5bd9add9fb6d6a1549814a"
+  },
+  {
+   "path": "lib/openzeppelin-contracts/contracts/utils/Multicall.sol",
+   "origin": "https://github.com/OpenZeppelin/openzeppelin-contracts@1f18fea1de4c69355c773090c40fe083c08947b4:contracts/utils/Multicall.sol",
+   "sha256": "f662e5833bb7af42fcccdc2ba6057aeaf05003acae117f2f6c29643f3208a093"
+  },
+  {
+   "path": "lib/openzeppelin-contracts/contracts/utils/introspection/IERC165.sol",
+   "origin": "https://github.com/OpenZeppelin/openzeppelin-contracts@1f18fea1de4c69355c773090c40fe083c08947b4:contracts/utils/introspection/IERC165.sol",
+   "sha256": "701e025d13ec6be09ae892eb029cd83b3064325801d73654847a5fb11c58b1e5"
+  },
+  {
+   "path": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol",
+   "origin": "https://github.com/OpenZeppelin/openzeppelin-contracts@1f18fea1de4c69355c773090c40fe083c08947b4:contracts/utils/math/Math.sol",
+   "sha256": "a4b33b326ad0bf3e017e2c2b17e4aec66c2f043ac423025db426b196b372697c"
+  },
+  {
+   "path": "lib/openzeppelin-contracts/contracts/utils/math/SafeCast.sol",
+   "origin": "https://github.com/OpenZeppelin/openzeppelin-contracts@1f18fea1de4c69355c773090c40fe083c08947b4:contracts/utils/math/SafeCast.sol",
+   "sha256": "bd0fa0260ab6050423590a8b02e7cddadd62af4f21a36429304c1f83f9872cfc"
+  },
+  {
+   "path": "lib/permit2/src/interfaces/IAllowanceTransfer.sol",
+   "origin": "https://github.com/uniswap/permit2@cc56ad0f3439c502c246fc5cfcc3db92bb8b7219:src/interfaces/IAllowanceTransfer.sol",
+   "sha256": "a31c712c5cc8d171818a4225c09011f9ba86b2d5edf6045ac812bab93b6bbb87"
+  },
+  {
+   "path": "lib/permit2/src/interfaces/IEIP712.sol",
+   "origin": "https://github.com/uniswap/permit2@cc56ad0f3439c502c246fc5cfcc3db92bb8b7219:src/interfaces/IEIP712.sol",
+   "sha256": "e386407da496dbe874c10a81801c55744fb2922a51389a51c79001422e81e0cd"
+  },
+  {
+   "path": "lib/permit2/src/interfaces/IPermit2.sol",
+   "origin": "https://github.com/uniswap/permit2@cc56ad0f3439c502c246fc5cfcc3db92bb8b7219:src/interfaces/IPermit2.sol",
+   "sha256": "51a2a4da1246abda880b17c72f7c45ab3a8dc4bcaac5ff7ba78221b6603cd7ce"
+  },
+  {
+   "path": "lib/permit2/src/interfaces/ISignatureTransfer.sol",
+   "origin": "https://github.com/uniswap/permit2@cc56ad0f3439c502c246fc5cfcc3db92bb8b7219:src/interfaces/ISignatureTransfer.sol",
+   "sha256": "8e7f355d7751cf96e81069c17fb97a3ec973c9391fbbb58ad3fb6e75be5cb19b"
+  },
+  {
+   "path": "lib/v3-core/contracts/interfaces/IUniswapV3Factory.sol",
+   "origin": "https://github.com/Uniswap/v3-core@6562c52e8f75f0c10f9deaf44861847585fc8129:contracts/interfaces/IUniswapV3Factory.sol",
+   "sha256": "17c72e89a7d0eecca7929ca08d97f46e80930ef7024e4ccbc7b294c588477107"
+  },
+  {
+   "path": "lib/v3-core/contracts/interfaces/IUniswapV3Pool.sol",
+   "origin": "https://github.com/Uniswap/v3-core@6562c52e8f75f0c10f9deaf44861847585fc8129:contracts/interfaces/IUniswapV3Pool.sol",
+   "sha256": "7d5a50c132b4fcbc2550bc17f490ff10aa6b6b337bbde3a650831f79ff7fbf54"
+  },
+  {
+   "path": "lib/v3-core/contracts/interfaces/pool/IUniswapV3PoolActions.sol",
+   "origin": "https://github.com/Uniswap/v3-core@6562c52e8f75f0c10f9deaf44861847585fc8129:contracts/interfaces/pool/IUniswapV3PoolActions.sol",
+   "sha256": "7fc763acbf5e7044d88cae4a6ed7b1c99b5268d647ae794ba5ee1085060e6a2c"
+  },
+  {
+   "path": "lib/v3-core/contracts/interfaces/pool/IUniswapV3PoolDerivedState.sol",
+   "origin": "https://github.com/Uniswap/v3-core@6562c52e8f75f0c10f9deaf44861847585fc8129:contracts/interfaces/pool/IUniswapV3PoolDerivedState.sol",
+   "sha256": "9f670bdfed3a283e0557b208a5d4bc561afd2df771d67c4368dddaae2dc1b6e3"
+  },
+  {
+   "path": "lib/v3-core/contracts/interfaces/pool/IUniswapV3PoolErrors.sol",
+   "origin": "https://github.com/Uniswap/v3-core@6562c52e8f75f0c10f9deaf44861847585fc8129:contracts/interfaces/pool/IUniswapV3PoolErrors.sol",
+   "sha256": "0c4a1c4d04aa597bf81b022d54bb7030582be3be24cb6083e3b4eb7479e8e5c3"
+  },
+  {
+   "path": "lib/v3-core/contracts/interfaces/pool/IUniswapV3PoolEvents.sol",
+   "origin": "https://github.com/Uniswap/v3-core@6562c52e8f75f0c10f9deaf44861847585fc8129:contracts/interfaces/pool/IUniswapV3PoolEvents.sol",
+   "sha256": "2c2b798ca4288dfdf746bca8516b4e725b79ca6636af3d38a5a64801e50020a7"
+  },
+  {
+   "path": "lib/v3-core/contracts/interfaces/pool/IUniswapV3PoolImmutables.sol",
+   "origin": "https://github.com/Uniswap/v3-core@6562c52e8f75f0c10f9deaf44861847585fc8129:contracts/interfaces/pool/IUniswapV3PoolImmutables.sol",
+   "sha256": "ac6332f7e174db7fa3852a6c5ae3da3bd013e72c2ff8fa1cf2ec37f6916e2951"
+  },
+  {
+   "path": "lib/v3-core/contracts/interfaces/pool/IUniswapV3PoolOwnerActions.sol",
+   "origin": "https://github.com/Uniswap/v3-core@6562c52e8f75f0c10f9deaf44861847585fc8129:contracts/interfaces/pool/IUniswapV3PoolOwnerActions.sol",
+   "sha256": "5f4cd982d6abe55237bc770da3b667f96edf048c230cfe3d7f6309c92cc0e205"
+  },
+  {
+   "path": "lib/v3-core/contracts/interfaces/pool/IUniswapV3PoolState.sol",
+   "origin": "https://github.com/Uniswap/v3-core@6562c52e8f75f0c10f9deaf44861847585fc8129:contracts/interfaces/pool/IUniswapV3PoolState.sol",
+   "sha256": "42ac0868d361677de6015ca8935aa608ef58198f7af208aefcbc75cc75480c5d"
+  },
+  {
+   "path": "lib/v3-core/contracts/libraries/FixedPoint128.sol",
+   "origin": "https://github.com/Uniswap/v3-core@6562c52e8f75f0c10f9deaf44861847585fc8129:contracts/libraries/FixedPoint128.sol",
+   "sha256": "cfc3aef8851f183492547dccc168bf72398fba2aad4c4d9d4784f542a8ccda34"
+  },
+  {
+   "path": "lib/v3-core/contracts/libraries/FixedPoint96.sol",
+   "origin": "https://github.com/Uniswap/v3-core@6562c52e8f75f0c10f9deaf44861847585fc8129:contracts/libraries/FixedPoint96.sol",
+   "sha256": "219deb88ffbcdefa482be35051db586378e8523062bee592dd2c5fa7fb47ebd6"
+  },
+  {
+   "path": "lib/v3-core/contracts/libraries/FullMath.sol",
+   "origin": "https://github.com/Uniswap/v3-core@6562c52e8f75f0c10f9deaf44861847585fc8129:contracts/libraries/FullMath.sol",
+   "sha256": "41fcfedac62eb4cf54da3da767a82272fc7f285bcb03efdb5c428a8b05e4bf05"
+  },
+  {
+   "path": "lib/v3-core/contracts/libraries/TickMath.sol",
+   "origin": "https://github.com/Uniswap/v3-core@6562c52e8f75f0c10f9deaf44861847585fc8129:contracts/libraries/TickMath.sol",
+   "sha256": "007a6e5778bc21c18c1ea9379ce1390810d879e213f1dcecc77247eb7cccdc15"
+  },
+  {
+   "path": "lib/v3-periphery/contracts/interfaces/IERC721Permit.sol",
+   "origin": "https://github.com/Uniswap/v3-periphery@b325bb0905d922ae61fcc7df85ee802e8df5e96c:contracts/interfaces/IERC721Permit.sol",
+   "sha256": "d6e1c8868b63e77027761be60b3c7e9724416c4cea8b148889b9066458a144c7"
+  },
+  {
+   "path": "lib/v3-periphery/contracts/interfaces/INonfungiblePositionManager.sol",
+   "origin": "https://github.com/Uniswap/v3-periphery@b325bb0905d922ae61fcc7df85ee802e8df5e96c:contracts/interfaces/INonfungiblePositionManager.sol",
+   "sha256": "086d90e00347de96db9e4b9e1c5e4712edba926e00d24ff3fbacd0ecfe27861a"
+  },
+  {
+   "path": "lib/v3-periphery/contracts/interfaces/IPeripheryImmutableState.sol",
+   "origin": "https://github.com/Uniswap/v3-periphery@b325bb0905d922ae61fcc7df85ee802e8df5e96c:contracts/interfaces/IPeripheryImmutableState.sol",
+   "sha256": "87a6be0e845e5fef99ea73f2503ff2e9ab4244f6e87fd1f82416d93d152082eb"
+  },
+  {
+   "path": "lib/v3-periphery/contracts/interfaces/IPeripheryPayments.sol",
+   "origin": "https://github.com/Uniswap/v3-periphery@b325bb0905d922ae61fcc7df85ee802e8df5e96c:contracts/interfaces/IPeripheryPayments.sol",
+   "sha256": "ccecfe115faf38c5aa2f805f9b11826b8d0b906334fd8782c6e27e8fef43860e"
+  },
+  {
+   "path": "lib/v3-periphery/contracts/interfaces/IPoolInitializer.sol",
+   "origin": "https://github.com/Uniswap/v3-periphery@b325bb0905d922ae61fcc7df85ee802e8df5e96c:contracts/interfaces/IPoolInitializer.sol",
+   "sha256": "1c6c3661807129156f46ac0e3a8a582a2600cbfe983751b79844981b573ac33a"
+  },
+  {
+   "path": "lib/v3-periphery/contracts/libraries/LiquidityAmounts.sol",
+   "origin": "https://github.com/Uniswap/v3-periphery@b325bb0905d922ae61fcc7df85ee802e8df5e96c:contracts/libraries/LiquidityAmounts.sol",
+   "sha256": "0d4a703ced03315cc2eb0a25bcff2e6a3ef3b5e673c7149240b5affa40fd64c0"
+  },
+  {
+   "path": "lib/v3-periphery/contracts/libraries/PoolAddress.sol",
+   "origin": "https://github.com/Uniswap/v3-periphery@b325bb0905d922ae61fcc7df85ee802e8df5e96c:contracts/libraries/PoolAddress.sol",
+   "sha256": "5b8ccecd4616b451c64699c1fb5533cdbaba0847adc93be70e61e8bf4fc4ebc6"
+  },
+  {
+   "path": "src/V3Vault.sol",
+   "origin": "https://github.com/revert-finance/lend@d9c5004978aa5b6c952dd13588f260585fed1c81:src/V3Vault.sol",
+   "sha256": "9392cfa4ede16be4dbfabc2d471e97bccde7ceebb7831ad6dbbd3959a7f2c52e"
+  },
+  {
+   "path": "src/interfaces/IErrors.sol",
+   "origin": "https://github.com/revert-finance/lend@d9c5004978aa5b6c952dd13588f260585fed1c81:src/interfaces/IErrors.sol",
+   "sha256": "3cb2aee30d94f6c7e4c69db3223c02117f8d110caab4c54d2920b941163ec8e0"
+  },
+  {
+   "path": "src/interfaces/IInterestRateModel.sol",
+   "origin": "https://github.com/revert-finance/lend@d9c5004978aa5b6c952dd13588f260585fed1c81:src/interfaces/IInterestRateModel.sol",
+   "sha256": "6269fa1ba8ebc3c8032ddb3cb2f1863df02f8c34d65e20099b36d25c1797db98"
+  },
+  {
+   "path": "src/interfaces/IV3Oracle.sol",
+   "origin": "https://github.com/revert-finance/lend@d9c5004978aa5b6c952dd13588f260585fed1c81:src/interfaces/IV3Oracle.sol",
+   "sha256": "cab80dd4c6097e867b2fac7c74c07595b4dda3e0727df07822ceff0c60a331f3"
+  },
+  {
+   "path": "src/interfaces/IVault.sol",
+   "origin": "https://github.com/revert-finance/lend@d9c5004978aa5b6c952dd13588f260585fed1c81:src/interfaces/IVault.sol",
+   "sha256": "3a2bbb14418d897e2a519d2cc636104acf8adca5e52003f20c66e8294da7c198"
+  }
+ ]
+}
