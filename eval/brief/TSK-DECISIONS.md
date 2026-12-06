@@ -151,3 +151,12 @@ TSK was asked how to top up `/2` (signature-replay has 4 pairs, the G2 floor is 
 - TSK approves the `/2` signature-replay top-up: amendment 3 (cc93c02) and the 3 pairs in topup-sr-manifest.json (1ba3a0c), tarball 5b2f5a1f…, encrypted to Grok's certificate.
 - Grok's standard still applies. The pairs count toward `/2` and G2 only after Grok verifies each label record against its diff, runs the cross-set project-cap check against `/2`'s label records, and takes custody. Until then G2 reads as it does now.
 - The plaintext tarball is deleted once Grok confirms receipt.
+
+## 27. One live bounty investigation, bounty-safe (TSK, 2026-12-06, in the Claude session)
+
+TSK asked Claude to investigate a live bounty, then, when asked which target, chose "I pick from public board".
+
+- This lifts the "no live targets" rule for this single investigation only.
+- Bounty-safe rules apply: public source only, local fork or local deploy only, no transactions to any live network, and no disclosure. Nothing about the target goes into this public repo, the council or any outside service; notes stay in the session scratchpad.
+- No submission. TSK alone decides on any submission.
+- Lessons taught to the system are written generically, without naming the target, and only after a finding is verified.
