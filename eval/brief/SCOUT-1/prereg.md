@@ -1,16 +1,17 @@
-# SCOUT-1 pre-registration: DRAFT, not frozen
+# SCOUT-1 pre-registration (frozen 2026-12-06)
 
-> **Status.** This is a draft for the main session to review. It is not a pre-registration until it is renamed `prereg.md`,
-> `prereg.json` pins the sha256 of every frozen file, and both are committed and pushed **before any scout is dispatched**.
-> No graded attempt has been run. The only engine run so far is arm E on the practice project, which is not in the sample.
+> **Status.** Frozen. `prereg.json` pins the sha256 of every frozen file. Committed and pushed before any scout is dispatched and
+> before arm E is run on any sample project. TSK approved the run ("Yes go for it", 2026-12-06; decision 31 approved SCOUT-1).
 >
-> **Open choice for the main session before freezing.** "S3" is ambiguous in the brief. It can mean:
-> - (a) the scout **team**: three scouts with different tools, merged into one top 5; or
-> - (b) the single scout that has MAP + CHECKLIST.
->
-> This draft takes (a) as the primary and calls it arm **M**, because decision 31 approves "three scouts with different tools".
-> (b) is reported as a pre-registered secondary (E vs S3) with no decision attached. To make (b) the primary, swap the two lines in
-> §5 and in `grade.py`'s `prim`/`sec`; nothing else changes.
+> **Choices settled at freeze (main session, before any graded data):**
+> - The primary arm is **M**, the merge of the three scouts (option (a) of the draft). E vs S3 stays a secondary.
+> - **`dev-pool-used` check: done.** With TSK's permission, the main session compared the 13 contest names and their short
+>   names (11 sample, practice, tally) against the files under `eval/dev-pool/`, printing only per-name match counts. Result:
+>   0 matches for every name. The folder does hold readable contest references (Code4rena and Sherlock), so the check was not
+>   vacuous.
+> - Velodrome's pre-contest audit PDFs stay in its project folder: the original contestants had them.
+> - Token cap per scout: 150,000 (`build_bundles.py` argument). Bundles built to `scout-bundles/`; their `bundles.json` is
+>   identical to the dry run's.
 
 ## 1. Hypothesis
 
@@ -45,8 +46,8 @@ split of the discordant locations, for example:
 - 94 graded locations, from 121 High/Medium findings;
 - `2022-02-foundation` is the practice project and is not graded.
 
-Sealed check: 0 matches. Reservation checks: 0 hits. Gaps are listed in the proposal; one of them, `dev-pool-used`, must be
-checked by the main session before the push.
+Sealed check: 0 matches. Reservation checks: 0 hits. Gaps are listed in the proposal. The `dev-pool-used` check was run by the main session
+before the push: 0 matches (see the status note).
 
 ## 3. Arms
 

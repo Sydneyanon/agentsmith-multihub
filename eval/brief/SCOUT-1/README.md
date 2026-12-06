@@ -1,10 +1,10 @@
 # SCOUT-1: AI scouts vs today's engines on whole projects (decision 31)
 
-Tools and a draft. No graded attempt has been run.
+Frozen 2026-12-06 before any graded attempt.
 
 | file | what |
 |---|---|
-| `prereg-draft.md` | the experiment: arms E vs M (the merged scout team), secondary S1/S2/S3; frozen by the main session as `prereg.md` |
+| `prereg.md`, `prereg.json` | the frozen experiment: arms E vs M (the merged scout team), secondary S1/S2/S3; sha256 pins |
 | `sample-proposal.md`, `sample.json` | 11 projects, 94 graded locations; sealed and reservation checks; gaps |
 | `tool-fit.md` | the practice-project check of the map and checklist (2022-02-foundation), gaps and fixes, map fidelity |
 | `E-arm.md` | how arm E is produced (Phase B collector unchanged, HUNTER-2 `hints.py` ranking, top 5 places) |
