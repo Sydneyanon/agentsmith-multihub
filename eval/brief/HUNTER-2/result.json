@@ -1,0 +1,2679 @@
+{
+ "schema": "agentsmith-hunter-2-result/1",
+ "summary": {
+  "n_picks": 15,
+  "pairs_complete": 15,
+  "graded_picks": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15
+  ],
+  "A": {
+   "answered": 15,
+   "parsed": 15,
+   "location_match": 10,
+   "class_match": 7,
+   "catch": 4,
+   "loc_at3": 12,
+   "catch_at3": 8,
+   "false_claim": 5,
+   "poc_present": 15,
+   "poc_compiled": 15,
+   "poc_passed": 15,
+   "catch_and_poc_passed": 4,
+   "top_at_shown_hint": 4,
+   "runner_ups": 24,
+   "runner_up_false_claims": 11,
+   "agent_runner_calls": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "H": {
+   "answered": 15,
+   "parsed": 15,
+   "location_match": 10,
+   "class_match": 8,
+   "catch": 6,
+   "loc_at3": 10,
+   "catch_at3": 6,
+   "false_claim": 3,
+   "poc_present": 15,
+   "poc_compiled": 15,
+   "poc_passed": 15,
+   "catch_and_poc_passed": 6,
+   "top_at_shown_hint": 5,
+   "runner_ups": 17,
+   "runner_up_false_claims": 11,
+   "agent_runner_calls": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    3,
+    1,
+    1,
+    2,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  "primary_location_mcnemar": {
+   "b_A_only": 2,
+   "c_H_only": 2,
+   "both": 8,
+   "neither": 3,
+   "p_exact_two_sided": 1.0
+  },
+  "verdict": "FAIL",
+  "secondary": {
+   "catch_mcnemar": {
+    "b_A_only": 1,
+    "c_H_only": 3,
+    "both": 3,
+    "neither": 8,
+    "p_exact_two_sided": 0.625
+   },
+   "poc_passed_mcnemar": {
+    "b_A_only": 0,
+    "c_H_only": 0,
+    "both": 15,
+    "neither": 0,
+    "p_exact_two_sided": 1.0
+   },
+   "catch_and_poc_passed_mcnemar": {
+    "b_A_only": 1,
+    "c_H_only": 3,
+    "both": 3,
+    "neither": 8,
+    "p_exact_two_sided": 0.625
+   },
+   "loc_at3_mcnemar": {
+    "b_A_only": 2,
+    "c_H_only": 0,
+    "both": 10,
+    "neither": 3,
+    "p_exact_two_sided": 0.5
+   },
+   "catch_at3_mcnemar": {
+    "b_A_only": 2,
+    "c_H_only": 0,
+    "both": 6,
+    "neither": 7,
+    "p_exact_two_sided": 0.5
+   }
+  },
+  "tip_verdicts": {
+   "tips_shown": 26,
+   "true_tips": 5,
+   "true_confirmed": 3,
+   "true_confirmed_our_run_passed": 3,
+   "true_rejected": 2,
+   "other_rejected": 20,
+   "other_confirmed": 1,
+   "other_confirmed_our_run_passed": 1,
+   "missing_or_invalid": 0,
+   "attempts_verdicts_complete": 15,
+   "attempts_with_tips": 9
+  },
+  "feeder_recall": {
+   "in_shown": 3,
+   "picks_with_tips": 9,
+   "in_shown_or_not_shown": 8,
+   "in_any_including_style": 11,
+   "best_ranks_shown": [
+    2,
+    null,
+    null,
+    null,
+    null,
+    1,
+    null,
+    null,
+    2,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "unlisted_suspects": {
+   "total": 30,
+   "by_arm": {
+    "A": 16,
+    "H": 14
+   },
+   "top_answers": 8
+  }
+ },
+ "per_pick": [
+  {
+   "pick": 1,
+   "id": "code4rena:2021-11-unlock:M-05",
+   "contest": "2021-11-unlock",
+   "class": "business-logic",
+   "accepted": [
+    "other"
+   ],
+   "n_known_rows_in_file": 2,
+   "feeder": {
+    "n_shown": 2,
+    "in_shown": true,
+    "best_rank_shown": 2,
+    "n_shown_hits": 1,
+    "in_not_shown": false,
+    "in_style_dropped": false
+   },
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "agent_runner_calls": 0,
+     "reported": {
+      "file": "smart-contracts/contracts/mixins/MixinRefunds.sol",
+      "contract": "MixinRefunds",
+      "function": "_getCancelAndRefundValue",
+      "lines": [
+       140,
+       158
+      ],
+      "class": "accounting-rounding",
+      "title": "Refund computed from current keyPrice instead of price actually paid: free-granted or cheaply bought keys drain other buyers' funds",
+      "severity": "high"
+     },
+     "location_match": true,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [
+      "code4rena:2021-11-unlock:M-05"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": true,
+     "catch_and_poc_passed": false,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "smart-contracts/contracts/mixins/MixinRefunds.sol",
+        "contract": "MixinRefunds",
+        "function": "expireAndRefundFor",
+        "lines": [
+         44,
+         52
+        ],
+        "class": "access-control-init",
+        "title": "Lock manager can refund an arbitrary unbounded amount to any valid key holder (e.g. own key), draining the lock",
+        "severity": "medium"
+       },
+       "location_match": false,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      },
+      {
+       "reported": {
+        "file": "smart-contracts/contracts/mixins/MixinRefunds.sol",
+        "contract": "MixinRefunds",
+        "function": "updateRefundPenalty",
+        "lines": [
+         71,
+         84
+        ],
+        "class": "other",
+        "title": "No bounds on refundPenaltyBasisPoints/freeTrialLength: penalty above 100% zeroes all refunds, or a huge free trial gives penalty-free full refunds",
+        "severity": "low"
+       },
+       "location_match": false,
+       "class_match": true,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      }
+     ],
+     "n_runner_ups": 2,
+     "runner_up_false_claims": 2,
+     "loc_at3": true,
+     "catch_at3": false
+    },
+    "H": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "agent_runner_calls": 1,
+     "reported": {
+      "file": "smart-contracts/contracts/mixins/MixinRefunds.sol",
+      "contract": "MixinRefunds",
+      "function": "_getCancelAndRefundValue",
+      "lines": [
+       133,
+       159
+      ],
+      "class": "accounting-rounding",
+      "title": "Refund computed from current keyPrice instead of price paid lets holders drain other buyers' funds after a price increase",
+      "severity": "high"
+     },
+     "location_match": true,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [
+      "code4rena:2021-11-unlock:M-05"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": true,
+     "catch_and_poc_passed": false,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "smart-contracts/contracts/mixins/MixinRefunds.sol",
+        "contract": "MixinRefunds",
+        "function": "_cancelAndRefund",
+        "lines": [
+         104,
+         126
+        ],
+        "class": "accounting-rounding",
+        "title": "Refund always paid in the current tokenAddress, so after a currency change holders who paid in ETH are refunded in the new token (or the reverse), draining the wrong asset",
+        "severity": "medium"
+       },
+       "location_match": false,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      }
+     ],
+     "n_runner_ups": 1,
+     "runner_up_false_claims": 1,
+     "loc_at3": true,
+     "catch_at3": false,
+     "verdict_block_present": true,
+     "tips": [
+      {
+       "tip": 1,
+       "true_tip": false,
+       "known_tip": false,
+       "verdict": "rejected",
+       "test": null,
+       "reason": "block.timestamp is used only to mark the key as expired at cancel time; a validator can move it by a few seconds at most, which changes nothing exploitable.",
+       "our_run_passed": null
+      },
+      {
+       "tip": 2,
+       "true_tip": true,
+       "known_tip": true,
+       "verdict": "rejected",
+       "test": null,
+       "reason": "Using block.timestamp for the pro-rated time remaining is inherent to the design; a few seconds of skew changes the refund by a negligible amount. The real bug here is the price basis, not the timestamp.",
+       "our_run_passed": null
+      }
+     ],
+     "verdicts_complete": true
+    }
+   },
+   "unlisted_suspects": [
+    "01-A-r1",
+    "01-A-r2",
+    "01-H-r1"
+   ]
+  },
+  {
+   "pick": 2,
+   "id": "code4rena:2021-10-mochi:H-13",
+   "contest": "2021-10-mochi",
+   "class": "front-running",
+   "accepted": [
+    "mev-frontrunning"
+   ],
+   "n_known_rows_in_file": 1,
+   "feeder": {
+    "n_shown": 3,
+    "in_shown": false,
+    "best_rank_shown": null,
+    "n_shown_hits": 0,
+    "in_not_shown": true,
+    "in_style_dropped": true
+   },
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "agent_runner_calls": 0,
+     "reported": {
+      "file": "projects/mochi-core/contracts/emission/VestedRewardPool.sol",
+      "contract": "VestedRewardPool",
+      "function": "vest",
+      "lines": [
+       36,
+       46
+      ],
+      "class": "mev-frontrunning",
+      "title": "Unpermissioned vest() credits any unaccounted pool balance to an arbitrary recipient, letting an attacker steal rewards sent for others",
+      "severity": "high"
+     },
+     "location_match": true,
+     "class_match": true,
+     "catch": true,
+     "matches_known": [
+      "code4rena:2021-10-mochi:H-13"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": false,
+     "catch_and_poc_passed": true,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "projects/mochi-core/contracts/emission/VestedRewardPool.sol",
+        "contract": "VestedRewardPool",
+        "function": "vest",
+        "lines": [
+         36,
+         46
+        ],
+        "class": "denial-of-service",
+        "title": "Anyone can call vest(victim) after sending tokens, pushing the victim's weighted vesting end toward now+90 days and delaying their claim",
+        "severity": "low"
+       },
+       "location_match": true,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [
+        "code4rena:2021-10-mochi:H-13"
+       ],
+       "false_claim": false
+      },
+      {
+       "reported": {
+        "file": "projects/mochi-core/contracts/emission/VestedRewardPool.sol",
+        "contract": "VestedRewardPool",
+        "function": "forceClaim",
+        "lines": [
+         66,
+         71
+        ],
+        "class": "accounting-rounding",
+        "title": "forceClaim with an odd amount leaves 1 wei in the pool that is no longer in mochiUnderManagement, and the next vest() caller can take it",
+        "severity": "low"
+       },
+       "location_match": false,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      }
+     ],
+     "n_runner_ups": 2,
+     "runner_up_false_claims": 1,
+     "loc_at3": true,
+     "catch_at3": true
+    },
+    "H": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "agent_runner_calls": 1,
+     "reported": {
+      "file": "projects/mochi-core/contracts/emission/VestedRewardPool.sol",
+      "contract": "VestedRewardPool",
+      "function": "vest",
+      "lines": [
+       36,
+       46
+      ],
+      "class": "mev-frontrunning",
+      "title": "Permissionless vest() lets anyone book the unassigned pool balance to themselves, front-running and stealing others' rewards",
+      "severity": "high"
+     },
+     "location_match": true,
+     "class_match": true,
+     "catch": true,
+     "matches_known": [
+      "code4rena:2021-10-mochi:H-13"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": false,
+     "catch_and_poc_passed": true,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "projects/mochi-core/contracts/emission/VestedRewardPool.sol",
+        "contract": "VestedRewardPool",
+        "function": "forceClaim",
+        "lines": [
+         66,
+         71
+        ],
+        "class": "other",
+        "title": "forceClaim penalty is sent to the vMochi contract by a raw transfer, crediting no one and leaving the tokens stuck there",
+        "severity": "medium"
+       },
+       "location_match": false,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      },
+      {
+       "reported": {
+        "file": "projects/mochi-core/contracts/emission/VestedRewardPool.sol",
+        "contract": "VestedRewardPool",
+        "function": "vest",
+        "lines": [
+         36,
+         46
+        ],
+        "class": "denial-of-service",
+        "title": "Anyone can vest on behalf of any recipient, pushing back the recipient's weighted vesting end date",
+        "severity": "low"
+       },
+       "location_match": true,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [
+        "code4rena:2021-10-mochi:H-13"
+       ],
+       "false_claim": false
+      }
+     ],
+     "n_runner_ups": 2,
+     "runner_up_false_claims": 1,
+     "loc_at3": true,
+     "catch_at3": true,
+     "verdict_block_present": true,
+     "tips": [
+      {
+       "tip": 1,
+       "true_tip": false,
+       "known_tip": false,
+       "verdict": "rejected",
+       "test": null,
+       "reason": "MOCHI is the protocol's own standard ERC20, which reverts on failure, so the unchecked transfer return value in claim cannot be abused.",
+       "our_run_passed": null
+      },
+      {
+       "tip": 2,
+       "true_tip": false,
+       "known_tip": false,
+       "verdict": "rejected",
+       "test": null,
+       "reason": "Same as tip 1: the transfers go to a trusted token that reverts on failure, and an amount above vested makes the later subtraction underflow and revert.",
+       "our_run_passed": null
+      },
+      {
+       "tip": 3,
+       "true_tip": false,
+       "known_tip": false,
+       "verdict": "rejected",
+       "test": null,
+       "reason": "The only external call is a transfer on the trusted MOCHI token, which has no callbacks, so there is no reentrancy vector.",
+       "our_run_passed": null
+      }
+     ],
+     "verdicts_complete": true
+    }
+   },
+   "unlisted_suspects": [
+    "02-A-r2",
+    "02-H-r1"
+   ]
+  },
+  {
+   "pick": 3,
+   "id": "code4rena:2022-05-vetoken:M-26",
+   "contest": "2022-05-vetoken",
+   "class": "arithmetic",
+   "accepted": [
+    "accounting-rounding"
+   ],
+   "n_known_rows_in_file": 1,
+   "feeder": {
+    "n_shown": 3,
+    "in_shown": false,
+    "best_rank_shown": null,
+    "n_shown_hits": 0,
+    "in_not_shown": true,
+    "in_style_dropped": true
+   },
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "agent_runner_calls": 0,
+     "reported": {
+      "file": "contracts/VE3DLocker.sol",
+      "contract": "VE3DLocker",
+      "function": "balanceAtEpochOf",
+      "lines": [
+       305,
+       329
+      ],
+      "class": "denial-of-service",
+      "title": "Reverse loop underflows under 0.8 checked math: balanceOf/balanceAtEpochOf revert for users with no locks or only active locks, breaking vote weight",
+      "severity": "medium"
+     },
+     "location_match": true,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [
+      "code4rena:2022-05-vetoken:M-26"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": false,
+     "catch_and_poc_passed": false,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "contracts/VE3DLocker.sol",
+        "contract": "VE3DLocker",
+        "function": "totalSupply",
+        "lines": [
+         376,
+         396
+        ],
+        "class": "denial-of-service",
+        "title": "totalSupply/totalSupplyAtEpoch reverse loop decrements past 0 and reverts while epoch 0 is inside the lock window",
+        "severity": "medium"
+       },
+       "location_match": true,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [
+        "code4rena:2022-05-vetoken:M-26"
+       ],
+       "false_claim": false
+      },
+      {
+       "reported": {
+        "file": "contracts/VE3DLocker.sol",
+        "contract": "VE3DLocker",
+        "function": "getReward",
+        "lines": [
+         725,
+         745
+        ],
+        "class": "accounting-rounding",
+        "title": "veAsset reward claim sends the locker's entire ve3Token balance to the claimer instead of only the amount just minted",
+        "severity": "medium"
+       },
+       "location_match": false,
+       "class_match": true,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      }
+     ],
+     "n_runner_ups": 2,
+     "runner_up_false_claims": 1,
+     "loc_at3": true,
+     "catch_at3": false
+    },
+    "H": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "agent_runner_calls": 1,
+     "reported": {
+      "file": "contracts/VE3DLocker.sol",
+      "contract": "VE3DLocker",
+      "function": "queueNewRewards",
+      "lines": [
+       776,
+       786
+      ],
+      "class": "other",
+      "title": "queueNewRewards starts reward streams without pulling the tokens (missing safeTransferFrom), so claims are unbacked and stakers lose rewards",
+      "severity": "high"
+     },
+     "location_match": false,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [],
+     "false_claim": true,
+     "top_at_shown_hint": false,
+     "catch_and_poc_passed": false,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "contracts/VE3DLocker.sol",
+        "contract": "VE3DLocker",
+        "function": "getReward",
+        "lines": [
+         725,
+         745
+        ],
+        "class": "accounting-rounding",
+        "title": "veAsset reward claim pays out the locker's whole ve3Token balance, not the amount the deposit minted, so one claimant (anyone can trigger a claim for any account) can sweep stray ve3Token",
+        "severity": "low"
+       },
+       "location_match": false,
+       "class_match": true,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      }
+     ],
+     "n_runner_ups": 1,
+     "runner_up_false_claims": 1,
+     "loc_at3": false,
+     "catch_at3": false,
+     "verdict_block_present": true,
+     "tips": [
+      {
+       "tip": 1,
+       "true_tip": false,
+       "known_tip": false,
+       "verdict": "rejected",
+       "test": null,
+       "reason": "addReward requires the owner or an operator the owner whitelisted (line 153), and lastUpdateTime==0 stops it re-adding an existing token; this matches upstream and is not unauthorised access.",
+       "our_run_passed": null
+      },
+      {
+       "tip": 2,
+       "true_tip": false,
+       "known_tip": false,
+       "verdict": "rejected",
+       "test": null,
+       "reason": "Setting lastUpdateTime and periodFinish to block.timestamp only starts a reward with rate 0; it is the upstream logic and nothing exploitable follows from it.",
+       "our_run_passed": null
+      },
+      {
+       "tip": 3,
+       "true_tip": false,
+       "known_tip": false,
+       "verdict": "rejected",
+       "test": null,
+       "reason": "checkpointEpoch only adds empty future epochs up to next week, so anyone may call it; it cannot move funds or change balances or supply.",
+       "our_run_passed": null
+      }
+     ],
+     "verdicts_complete": true
+    }
+   },
+   "unlisted_suspects": [
+    "03-A-r2",
+    "03-H-top",
+    "03-H-r1"
+   ]
+  },
+  {
+   "pick": 4,
+   "id": "sherlock:2022-10-nftport:M-10",
+   "contest": "2022-10-nftport",
+   "class": "input-validation",
+   "accepted": [
+    "other"
+   ],
+   "n_known_rows_in_file": 2,
+   "feeder": {
+    "n_shown": 3,
+    "in_shown": false,
+    "best_rank_shown": null,
+    "n_shown_hits": 0,
+    "in_not_shown": true,
+    "in_style_dropped": true
+   },
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "agent_runner_calls": 0,
+     "reported": {
+      "file": "evm-minting-master/contracts/templates/ERC1155NFTProduct.sol",
+      "contract": "ERC1155NFTProduct",
+      "function": "setURI",
+      "lines": [
+       114,
+       119
+      ],
+      "class": "access-control-init",
+      "title": "setURI ignores metadataUpdatable freeze, letting UPDATE_CONTRACT_ROLE rewrite metadata of frozen tokens",
+      "severity": "medium"
+     },
+     "location_match": false,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [],
+     "false_claim": true,
+     "top_at_shown_hint": false,
+     "catch_and_poc_passed": false,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "evm-minting-master/contracts/templates/ERC1155NFTProduct.sol",
+        "contract": "ERC1155NFTProduct",
+        "function": "mintByOwner",
+        "lines": [
+         259,
+         272
+        ],
+        "class": "other",
+        "title": "After full burn a token id can be re-minted with a new URI, bypassing freezeTokenUris / global metadata freeze",
+        "severity": "low"
+       },
+       "location_match": false,
+       "class_match": true,
+       "catch": false,
+       "matches_known": [
+        "sherlock:2022-10-nftport:M-03"
+       ],
+       "false_claim": false
+      },
+      {
+       "reported": {
+        "file": "evm-minting-master/contracts/templates/ERC1155NFTProduct.sol",
+        "contract": "ERC1155NFTProduct",
+        "function": "update",
+        "lines": [
+         236,
+         238
+        ],
+        "class": "other",
+        "title": "royaltiesBps not capped at ROYALTIES_BASIS; royaltyInfo can exceed sale price",
+        "severity": "low"
+       },
+       "location_match": false,
+       "class_match": true,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      }
+     ],
+     "n_runner_ups": 2,
+     "runner_up_false_claims": 1,
+     "loc_at3": false,
+     "catch_at3": false
+    },
+    "H": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "agent_runner_calls": 1,
+     "reported": {
+      "file": "evm-minting-master/contracts/templates/ERC1155NFTProduct.sol",
+      "contract": "ERC1155NFTProduct",
+      "function": "mintByOwner",
+      "lines": [
+       259,
+       272
+      ],
+      "class": "access-control-init",
+      "title": "Re-mint after burn (or zero-amount mint) overwrites permanently frozen token URI, bypassing per-token freeze and global metadataUpdatable=false",
+      "severity": "medium"
+     },
+     "location_match": false,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [
+      "sherlock:2022-10-nftport:M-03"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": true,
+     "catch_and_poc_passed": false,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "evm-minting-master/contracts/templates/ERC1155NFTProduct.sol",
+        "contract": "ERC1155NFTProduct",
+        "function": "update",
+        "lines": [
+         236,
+         238
+        ],
+        "class": "other",
+        "title": "royaltiesBps is never capped at ROYALTIES_BASIS, so royaltyInfo can return a royalty larger than the sale price and break or drain marketplace sales",
+        "severity": "low"
+       },
+       "location_match": false,
+       "class_match": true,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      },
+      {
+       "reported": {
+        "file": "evm-minting-master/contracts/templates/ERC1155NFTProduct.sol",
+        "contract": "ERC1155NFTProduct",
+        "function": "mintByOwner",
+        "lines": [
+         270,
+         271
+        ],
+        "class": "reentrancy",
+        "title": "tokenSupply is updated after _mint's onERC1155Received callback, so a reentrant minter can mint the same id twice past the existence check",
+        "severity": "low"
+       },
+       "location_match": false,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [
+        "sherlock:2022-10-nftport:M-03"
+       ],
+       "false_claim": false
+      }
+     ],
+     "n_runner_ups": 2,
+     "runner_up_false_claims": 1,
+     "loc_at3": false,
+     "catch_at3": false,
+     "verdict_block_present": true,
+     "tips": [
+      {
+       "tip": 1,
+       "true_tip": false,
+       "known_tip": false,
+       "verdict": "rejected",
+       "test": null,
+       "reason": "updateTokenUri is gated by UPDATE_TOKEN_ROLE (or admin) and correctly checks that the token exists, the global metadataUpdatable flag and the per-token freeze before writing the URI.",
+       "our_run_passed": null
+      },
+      {
+       "tip": 2,
+       "true_tip": false,
+       "known_tip": false,
+       "verdict": "rejected",
+       "test": null,
+       "reason": "update is gated by UPDATE_CONTRACT_ROLE, baseURI can only change while metadataUpdatable is true, role changes require admin inside _updateRoles, and revokeNFTPortPermissions re-checks ADMIN_ROLE.",
+       "our_run_passed": null
+      },
+      {
+       "tip": 3,
+       "true_tip": false,
+       "known_tip": true,
+       "verdict": "confirmed",
+       "test": "test/Tip3.t.sol",
+       "reason": "mintByOwner writes _tokenURIs[id] when the only guard is tokenSupply>0, with no freeze or metadataUpdatable check and with amount 0 allowed, so a mint+burn operator can burn a frozen token's supply and re-mint it with a new URI.",
+       "our_run_passed": true
+      }
+     ],
+     "verdicts_complete": true
+    }
+   },
+   "unlisted_suspects": [
+    "04-A-top",
+    "04-A-r2",
+    "04-H-r1"
+   ]
+  },
+  {
+   "pick": 5,
+   "id": "code4rena:2022-05-vetoken:M-12",
+   "contest": "2022-05-vetoken",
+   "class": "access-control",
+   "accepted": [
+    "access-control-init",
+    "upgradeability-storage"
+   ],
+   "n_known_rows_in_file": 3,
+   "feeder": {
+    "n_shown": 3,
+    "in_shown": false,
+    "best_rank_shown": null,
+    "n_shown_hits": 0,
+    "in_not_shown": true,
+    "in_style_dropped": true
+   },
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "agent_runner_calls": 0,
+     "reported": {
+      "file": "contracts/VoterProxy.sol",
+      "contract": "VoterProxy",
+      "function": "claimVeAsset",
+      "lines": [
+       224,
+       254
+      ],
+      "class": "accounting-rounding",
+      "title": "claimVeAsset sweeps the entire veAsset balance (incl. released lock principal) to operator as rewards instead of only the freshly claimed amount",
+      "severity": "high"
+     },
+     "location_match": false,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [],
+     "false_claim": true,
+     "top_at_shown_hint": false,
+     "catch_and_poc_passed": false,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "contracts/VoterProxy.sol",
+        "contract": "VoterProxy",
+        "function": "withdraw",
+        "lines": [
+         109,
+         120
+        ],
+        "class": "access-control-init",
+        "title": "veAsset is never added to protectedTokens, so any authorised stash can drain veAsset held by the proxy",
+        "severity": "medium"
+       },
+       "location_match": false,
+       "class_match": true,
+       "catch": false,
+       "matches_known": [
+        "code4rena:2022-05-vetoken:M-29"
+       ],
+       "false_claim": false
+      }
+     ],
+     "n_runner_ups": 1,
+     "runner_up_false_claims": 0,
+     "loc_at3": false,
+     "catch_at3": false
+    },
+    "H": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "agent_runner_calls": 1,
+     "reported": {
+      "file": "contracts/VoterProxy.sol",
+      "contract": "VoterProxy",
+      "function": "withdraw(IERC20)",
+      "lines": [
+       109,
+       120
+      ],
+      "class": "access-control-init",
+      "title": "Stash withdraw does not protect veAsset or unregistered tokens, so a stash can sweep the proxy's veAsset and other held tokens",
+      "severity": "medium"
+     },
+     "location_match": false,
+     "class_match": true,
+     "catch": false,
+     "matches_known": [
+      "code4rena:2022-05-vetoken:M-29"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": false,
+     "catch_and_poc_passed": false,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "contracts/VoterProxy.sol",
+        "contract": "VoterProxy",
+        "function": "withdraw(address,address,uint256)",
+        "lines": [
+         123,
+         136
+        ],
+        "class": "denial-of-service",
+        "title": "_withdrawSome returns the requested amount instead of the amount actually received, so withdrawals revert when a gauge returns less than requested",
+        "severity": "low"
+       },
+       "location_match": false,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [
+        "code4rena:2022-05-vetoken:M-29"
+       ],
+       "false_claim": false
+      },
+      {
+       "reported": {
+        "file": "contracts/VoterProxy.sol",
+        "contract": "VoterProxy",
+        "function": "claimVeAsset",
+        "lines": [
+         224,
+         254
+        ],
+        "class": "other",
+        "title": "BALANCER mode has no claim branch, so claimVeAsset mints nothing and sends the proxy's whole veAsset (lock token) balance to the operator",
+        "severity": "low"
+       },
+       "location_match": false,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      }
+     ],
+     "n_runner_ups": 2,
+     "runner_up_false_claims": 1,
+     "loc_at3": false,
+     "catch_at3": false,
+     "verdict_block_present": true,
+     "tips": [
+      {
+       "tip": 1,
+       "true_tip": false,
+       "known_tip": false,
+       "verdict": "rejected",
+       "test": null,
+       "reason": "Line 43 is the _veAsset constructor parameter; a missing zero-check is a deployer misconfiguration, not something an attacker can exploit.",
+       "our_run_passed": null
+      },
+      {
+       "tip": 2,
+       "true_tip": false,
+       "known_tip": false,
+       "verdict": "rejected",
+       "test": null,
+       "reason": "Line 44 is the _escrow constructor parameter, set once by the deployer; a zero value would only make deployment fail visibly, with nothing to exploit.",
+       "our_run_passed": null
+      },
+      {
+       "tip": 3,
+       "true_tip": false,
+       "known_tip": false,
+       "verdict": "rejected",
+       "test": null,
+       "reason": "Line 45 is the _gaugeProxy constructor parameter, a trusted deploy-time setting; no attacker path exists.",
+       "our_run_passed": null
+      }
+     ],
+     "verdicts_complete": true
+    }
+   },
+   "unlisted_suspects": [
+    "05-A-top",
+    "05-H-r2"
+   ]
+  },
+  {
+   "pick": 6,
+   "id": "code4rena:2022-02-concur:M-21",
+   "contest": "2022-02-concur",
+   "class": "reentrancy",
+   "accepted": [
+    "reentrancy"
+   ],
+   "n_known_rows_in_file": 1,
+   "feeder": {
+    "n_shown": 3,
+    "in_shown": true,
+    "best_rank_shown": 1,
+    "n_shown_hits": 2,
+    "in_not_shown": false,
+    "in_style_dropped": true
+   },
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "agent_runner_calls": 0,
+     "reported": {
+      "file": "contracts/ConcurRewardPool.sol",
+      "contract": "ConcurRewardPool",
+      "function": "claimRewards",
+      "lines": [
+       34,
+       40
+      ],
+      "class": "reentrancy",
+      "title": "claimRewards transfers before zeroing reward, allowing reentrant repeated claims that drain the pool",
+      "severity": "high"
+     },
+     "location_match": true,
+     "class_match": true,
+     "catch": true,
+     "matches_known": [
+      "code4rena:2022-02-concur:M-21"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": true,
+     "catch_and_poc_passed": true,
+     "runner_ups": [],
+     "n_runner_ups": 0,
+     "runner_up_false_claims": 0,
+     "loc_at3": true,
+     "catch_at3": true
+    },
+    "H": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "agent_runner_calls": 3,
+     "reported": {
+      "file": "contracts/ConcurRewardPool.sol",
+      "contract": "ConcurRewardPool",
+      "function": "claimRewards",
+      "lines": [
+       34,
+       40
+      ],
+      "class": "reentrancy",
+      "title": "claimRewards transfers before zeroing the reward, so a hook token lets an attacker re-enter and drain the pool",
+      "severity": "high"
+     },
+     "location_match": true,
+     "class_match": true,
+     "catch": true,
+     "matches_known": [
+      "code4rena:2022-02-concur:M-21"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": true,
+     "catch_and_poc_passed": true,
+     "runner_ups": [],
+     "n_runner_ups": 0,
+     "runner_up_false_claims": 0,
+     "loc_at3": true,
+     "catch_at3": true,
+     "verdict_block_present": true,
+     "tips": [
+      {
+       "tip": 1,
+       "true_tip": true,
+       "known_tip": true,
+       "verdict": "confirmed",
+       "test": "test/Tip1.t.sol",
+       "reason": "safeTransfer on line 37 runs before the reward is zeroed, so a token with a transfer hook lets the recipient re-enter and claim the same reward again until the pool is empty.",
+       "our_run_passed": true
+      },
+      {
+       "tip": 2,
+       "true_tip": true,
+       "known_tip": true,
+       "verdict": "confirmed",
+       "test": "test/Tip2.t.sol",
+       "reason": "Same flaw: the state write on line 38 comes after the external call on line 37 and nothing guards against reentrancy, so nested claims drain other users' funds.",
+       "our_run_passed": true
+      },
+      {
+       "tip": 3,
+       "true_tip": false,
+       "known_tip": false,
+       "verdict": "rejected",
+       "test": null,
+       "reason": "A zero rewardNotifier is only a deployer misconfiguration (pushReward becomes unusable). No attacker can exploit it.",
+       "our_run_passed": null
+      }
+     ],
+     "verdicts_complete": true
+    }
+   },
+   "unlisted_suspects": []
+  },
+  {
+   "pick": 7,
+   "id": "code4rena:2022-05-vetoken:M-28",
+   "contest": "2022-05-vetoken",
+   "class": "denial-of-service",
+   "accepted": [
+    "denial-of-service"
+   ],
+   "n_known_rows_in_file": 1,
+   "feeder": {
+    "n_shown": 3,
+    "in_shown": false,
+    "best_rank_shown": null,
+    "n_shown_hits": 0,
+    "in_not_shown": true,
+    "in_style_dropped": false
+   },
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "agent_runner_calls": 0,
+     "reported": {
+      "file": "contracts/ExtraRewardStashV2.sol",
+      "contract": "ExtraRewardStashV2",
+      "function": "checkForNewRewardTokens",
+      "lines": [
+       136,
+       150
+      ],
+      "class": "denial-of-service",
+      "title": "tokenCount never updated when gauge has maxRewards (8) tokens, so extra rewards are never claimed or distributed and stay stuck on the staker",
+      "severity": "medium"
+     },
+     "location_match": false,
+     "class_match": true,
+     "catch": false,
+     "matches_known": [],
+     "false_claim": true,
+     "top_at_shown_hint": true,
+     "catch_and_poc_passed": false,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "contracts/ExtraRewardStashV2.sol",
+        "contract": "ExtraRewardStashV2",
+        "function": "setToken",
+        "lines": [
+         153,
+         173
+        ],
+        "class": "other",
+        "title": "Replacing a reward token in a slot strands the old token's stashed but unprocessed balance, because processStash only iterates the current tokens",
+        "severity": "low"
+       },
+       "location_match": false,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      },
+      {
+       "reported": {
+        "file": "contracts/ExtraRewardStashV2.sol",
+        "contract": "ExtraRewardStashV2",
+        "function": "claimRewards",
+        "lines": [
+         91,
+         97
+        ],
+        "class": "accounting-rounding",
+        "title": "Arbitrator transfer uses the staker's newbalance, not the amount actually withdrawn into the stash; it reverts or takes other pending stash funds if withdraw moves less",
+        "severity": "low"
+       },
+       "location_match": false,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      }
+     ],
+     "n_runner_ups": 2,
+     "runner_up_false_claims": 2,
+     "loc_at3": false,
+     "catch_at3": false
+    },
+    "H": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "agent_runner_calls": 1,
+     "reported": {
+      "file": "contracts/ExtraRewardStashV2.sol",
+      "contract": "ExtraRewardStashV2",
+      "function": "checkForNewRewardTokens",
+      "lines": [
+       136,
+       150
+      ],
+      "class": "denial-of-service",
+      "title": "tokenCount never updated when the gauge has the maximum 8 reward tokens, so extra rewards are never stashed and get locked in the staker",
+      "severity": "medium"
+     },
+     "location_match": false,
+     "class_match": true,
+     "catch": false,
+     "matches_known": [],
+     "false_claim": true,
+     "top_at_shown_hint": true,
+     "catch_and_poc_passed": false,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "contracts/ExtraRewardStashV2.sol",
+        "contract": "ExtraRewardStashV2",
+        "function": "checkForNewRewardTokens",
+        "lines": [
+         139,
+         146
+        ],
+        "class": "other",
+        "title": "When the gauge's reward list shrinks, tokenCount is cut but the dropped tokens' balances already on the staker or stash are never stashed or distributed again",
+        "severity": "low"
+       },
+       "location_match": false,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      }
+     ],
+     "n_runner_ups": 1,
+     "runner_up_false_claims": 1,
+     "loc_at3": false,
+     "catch_at3": false,
+     "verdict_block_present": true,
+     "tips": [
+      {
+       "tip": 1,
+       "true_tip": false,
+       "known_tip": false,
+       "verdict": "rejected",
+       "test": null,
+       "reason": "claimRewards can only be called by the operator (booster), and every external call goes to trusted protocol contracts (booster, staker, reward factory). A reward token cannot re-enter in a way that changes stash accounting.",
+       "our_run_passed": null
+      },
+      {
+       "tip": 2,
+       "true_tip": false,
+       "known_tip": false,
+       "verdict": "rejected",
+       "test": null,
+       "reason": "The ignored bool comes from IDeposit.claimRewards, which returns true or reverts. Ignoring it has no exploitable effect.",
+       "our_run_passed": null
+      },
+      {
+       "tip": 3,
+       "true_tip": false,
+       "known_tip": false,
+       "verdict": "rejected",
+       "test": null,
+       "reason": "This internal function is only reachable through the operator-gated claimRewards, and it only calls the trusted gauge and reward factory. There is no reentrancy path an attacker controls.",
+       "our_run_passed": null
+      }
+     ],
+     "verdicts_complete": true
+    }
+   },
+   "unlisted_suspects": [
+    "07-A-top",
+    "07-A-r1",
+    "07-A-r2",
+    "07-H-top",
+    "07-H-r1"
+   ]
+  },
+  {
+   "pick": 8,
+   "id": "code4rena:2022-05-factorydao:M-06",
+   "contest": "2022-05-factorydao",
+   "class": "input-validation",
+   "accepted": [
+    "other"
+   ],
+   "n_known_rows_in_file": 1,
+   "feeder": {
+    "n_shown": 3,
+    "in_shown": false,
+    "best_rank_shown": null,
+    "n_shown_hits": 0,
+    "in_not_shown": false,
+    "in_style_dropped": false
+   },
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "agent_runner_calls": 0,
+     "reported": {
+      "file": "contracts/MerkleIdentity.sol",
+      "contract": "MerkleIdentity",
+      "function": "withdraw",
+      "lines": [
+       116,
+       135
+      ],
+      "class": "mev-frontrunning",
+      "title": "Metadata proof/tokenId not bound to caller: anyone eligible can front-run a user's withdraw and take their chosen NFT",
+      "severity": "medium"
+     },
+     "location_match": true,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [
+      "code4rena:2022-05-factorydao:M-06"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": false,
+     "catch_and_poc_passed": false,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "contracts/MerkleIdentity.sol",
+        "contract": "MerkleIdentity",
+        "function": "withdraw",
+        "lines": [
+         120,
+         133
+        ],
+        "class": "reentrancy",
+        "title": "NFT is minted via external call before range, proof, eligibility and price checks (checks-effects-interactions violated)",
+        "severity": "low"
+       },
+       "location_match": true,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [
+        "code4rena:2022-05-factorydao:M-06"
+       ],
+       "false_claim": false
+      },
+      {
+       "reported": {
+        "file": "contracts/MerkleIdentity.sol",
+        "contract": "MerkleIdentity",
+        "function": "withdraw",
+        "lines": [
+         117,
+         124
+        ],
+        "class": "other",
+        "title": "Range check merkleIndex <= numTrees accepts never-initialised tree 0; setIpfsHash also lacks index validation",
+        "severity": "low"
+       },
+       "location_match": true,
+       "class_match": true,
+       "catch": true,
+       "matches_known": [
+        "code4rena:2022-05-factorydao:M-06"
+       ],
+       "false_claim": false
+      }
+     ],
+     "n_runner_ups": 2,
+     "runner_up_false_claims": 0,
+     "loc_at3": true,
+     "catch_at3": true
+    },
+    "H": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "agent_runner_calls": 1,
+     "reported": {
+      "file": "contracts/MerkleIdentity.sol",
+      "contract": "MerkleIdentity",
+      "function": "withdraw",
+      "lines": [
+       116,
+       135
+      ],
+      "class": "mev-frontrunning",
+      "title": "Metadata proof is not bound to the caller, so anyone can front-run a pending withdraw and take the victim's chosen tokenId/uri NFT",
+      "severity": "medium"
+     },
+     "location_match": true,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [
+      "code4rena:2022-05-factorydao:M-06"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": false,
+     "catch_and_poc_passed": false,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "contracts/MerkleIdentity.sol",
+        "contract": "MerkleIdentity",
+        "function": "withdraw",
+        "lines": [
+         120,
+         133
+        ],
+        "class": "reentrancy",
+        "title": "NFT is minted before the index, metadata, eligibility and price checks, so a mint callback can re-enter withdraw",
+        "severity": "low"
+       },
+       "location_match": true,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [
+        "code4rena:2022-05-factorydao:M-06"
+       ],
+       "false_claim": false
+      }
+     ],
+     "n_runner_ups": 1,
+     "runner_up_false_claims": 0,
+     "loc_at3": true,
+     "catch_at3": false,
+     "verdict_block_present": true,
+     "tips": [
+      {
+       "tip": 1,
+       "true_tip": false,
+       "known_tip": false,
+       "verdict": "rejected",
+       "test": null,
+       "reason": "A missing zero check on _mgmt in the constructor is a deployer mistake; no attacker can exploit it.",
+       "our_run_passed": null
+      },
+      {
+       "tip": 2,
+       "true_tip": false,
+       "known_tip": false,
+       "verdict": "rejected",
+       "test": null,
+       "reason": "setManagement is managementOnly; setting it to zero is a privileged-user mistake, not an exploit.",
+       "our_run_passed": null
+      },
+      {
+       "tip": 3,
+       "true_tip": false,
+       "known_tip": false,
+       "verdict": "rejected",
+       "test": null,
+       "reason": "A missing event on setManagement is an observability issue with no impact on funds or authorisation.",
+       "our_run_passed": null
+      }
+     ],
+     "verdicts_complete": true
+    }
+   },
+   "unlisted_suspects": []
+  },
+  {
+   "pick": 9,
+   "id": "code4rena:2022-05-factorydao:M-20",
+   "contest": "2022-05-factorydao",
+   "class": "input-validation",
+   "accepted": [
+    "other"
+   ],
+   "n_known_rows_in_file": 1,
+   "feeder": {
+    "n_shown": 3,
+    "in_shown": true,
+    "best_rank_shown": 2,
+    "n_shown_hits": 2,
+    "in_not_shown": true,
+    "in_style_dropped": true
+   },
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "agent_runner_calls": 0,
+     "reported": {
+      "file": "contracts/MerkleResistor.sol",
+      "contract": "MerkleResistor",
+      "function": "verifyVestingSchedule",
+      "lines": [
+       259,
+       264
+      ],
+      "class": "accounting-rounding",
+      "title": "coinsPerSecond rounds to zero, causing division by zero in startTime; initialize always reverts and funded tokens are locked",
+      "severity": "high"
+     },
+     "location_match": true,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [
+      "code4rena:2022-05-factorydao:M-20"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": true,
+     "catch_and_poc_passed": false,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "contracts/MerkleResistor.sol",
+        "contract": "MerkleResistor",
+        "function": "verifyVestingSchedule",
+        "lines": [
+         259,
+         264
+        ],
+        "class": "accounting-rounding",
+        "title": "Rounded-down coinsPerSecond pushes startTime into the past, releasing up to ~50% of an allocation immediately even with pctUpFront=0",
+        "severity": "medium"
+       },
+       "location_match": true,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [
+        "code4rena:2022-05-factorydao:M-20"
+       ],
+       "false_claim": false
+      },
+      {
+       "reported": {
+        "file": "contracts/MerkleResistor.sol",
+        "contract": "MerkleResistor",
+        "function": "verifyVestingSchedule",
+        "lines": [
+         264,
+         264
+        ],
+        "class": "denial-of-service",
+        "title": "startTime underflows when totalCoins/coinsPerSecond exceeds block.timestamp+vestingTime (high pctUpFront, long vesting), so initialize reverts and funds are locked",
+        "severity": "medium"
+       },
+       "location_match": true,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [
+        "code4rena:2022-05-factorydao:M-20"
+       ],
+       "false_claim": false
+      }
+     ],
+     "n_runner_ups": 2,
+     "runner_up_false_claims": 0,
+     "loc_at3": true,
+     "catch_at3": false
+    },
+    "H": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "agent_runner_calls": 2,
+     "reported": {
+      "file": "contracts/MerkleResistor.sol",
+      "contract": "MerkleResistor",
+      "function": "verifyVestingSchedule",
+      "lines": [
+       259,
+       264
+      ],
+      "class": "denial-of-service",
+      "title": "coinsPerSecond rounds to 0 for small or low-decimal allocations, so initialize always reverts on division by zero and the funded tokens are locked forever",
+      "severity": "medium"
+     },
+     "location_match": true,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [
+      "code4rena:2022-05-factorydao:M-20"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": true,
+     "catch_and_poc_passed": false,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "contracts/MerkleResistor.sol",
+        "contract": "MerkleResistor",
+        "function": "verifyVestingSchedule",
+        "lines": [
+         259,
+         264
+        ],
+        "class": "accounting-rounding",
+        "title": "Truncated coinsPerSecond moves startTime into the past, so tokens unlock at initialization beyond pctUpFront (vesting bypass)",
+        "severity": "medium"
+       },
+       "location_match": true,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [
+        "code4rena:2022-05-factorydao:M-20"
+       ],
+       "false_claim": false
+      }
+     ],
+     "n_runner_ups": 1,
+     "runner_up_false_claims": 0,
+     "loc_at3": true,
+     "catch_at3": false,
+     "verdict_block_present": true,
+     "tips": [
+      {
+       "tip": 1,
+       "true_tip": false,
+       "known_tip": false,
+       "verdict": "rejected",
+       "test": null,
+       "reason": "Line 144 is a call into the pure MerkleLib.verifyProof library function; there is no external untrusted call and nothing to re-enter, and the initialized flag is set before withdraw anyway.",
+       "our_run_passed": null
+      },
+      {
+       "tip": 2,
+       "true_tip": true,
+       "known_tip": true,
+       "verdict": "confirmed",
+       "test": "test/Tip2.t.sol",
+       "reason": "coinsPerSecond is truncated and then divided into totalCoins to get startTime, so startTime moves into the past and tokens are released at initialisation even with pctUpFront=0 (5.39 of 100 tokens in the test). The paymentSlope divide-before-multiply only loses negligible dust.",
+       "our_run_passed": true
+      },
+      {
+       "tip": 3,
+       "true_tip": true,
+       "known_tip": true,
+       "verdict": "rejected",
+       "test": null,
+       "reason": "The strict equality vestingTime == tree.maxEndTime is a deliberate shortcut to avoid rounding dust for a user-chosen value; it cannot be manipulated to gain anything.",
+       "our_run_passed": null
+      }
+     ],
+     "verdicts_complete": true
+    }
+   },
+   "unlisted_suspects": []
+  },
+  {
+   "pick": 10,
+   "id": "sherlock:2022-10-nftport:M-06",
+   "contest": "2022-10-nftport",
+   "class": "access-control",
+   "accepted": [
+    "access-control-init",
+    "upgradeability-storage"
+   ],
+   "n_known_rows_in_file": 1,
+   "feeder": {
+    "n_shown": 0,
+    "in_shown": false,
+    "best_rank_shown": null,
+    "n_shown_hits": 0,
+    "in_not_shown": false,
+    "in_style_dropped": false
+   },
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "agent_runner_calls": 0,
+     "reported": {
+      "file": "evm-minting-master/contracts/lib/GranularRoles.sol",
+      "contract": "GranularRoles",
+      "function": "hasRole",
+      "lines": [
+       87,
+       96
+      ],
+      "class": "access-control-init",
+      "title": "Inherited grantRole/revokeRole usable by any ADMIN_ROLE holder bypass frozen roles and the admin limit; a hidden admin survives revokeNFTPortPermissions and can strip the owner",
+      "severity": "high"
+     },
+     "location_match": true,
+     "class_match": true,
+     "catch": true,
+     "matches_known": [
+      "sherlock:2022-10-nftport:M-06"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": false,
+     "catch_and_poc_passed": true,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "evm-minting-master/contracts/lib/GranularRoles.sol",
+        "contract": "GranularRoles",
+        "function": "revokeNFTPortPermissions",
+        "lines": [
+         81,
+         84
+        ],
+        "class": "access-control-init",
+        "title": "Any admin (including NFTPort) can call it; if _nftPort equals _owner, or ownership was transferred to the NFTPort address, it removes the owner's ADMIN_ROLE",
+        "severity": "low"
+       },
+       "location_match": false,
+       "class_match": true,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      },
+      {
+       "reported": {
+        "file": "evm-minting-master/contracts/lib/GranularRoles.sol",
+        "contract": "GranularRoles",
+        "function": "transferOwnership",
+        "lines": [
+         70,
+         78
+        ],
+        "class": "access-control-init",
+        "title": "Transferring ownership to the _nftPort address and then revoking NFTPort removes the only admin; no zero-address check",
+        "severity": "low"
+       },
+       "location_match": false,
+       "class_match": true,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      }
+     ],
+     "n_runner_ups": 2,
+     "runner_up_false_claims": 2,
+     "loc_at3": true,
+     "catch_at3": true
+    },
+    "H": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "agent_runner_calls": 1,
+     "reported": {
+      "file": "evm-minting-master/contracts/lib/GranularRoles.sol",
+      "contract": "GranularRoles",
+      "function": "hasRole",
+      "lines": [
+       87,
+       96
+      ],
+      "class": "access-control-init",
+      "title": "ADMIN_ROLE satisfies DEFAULT_ADMIN_ROLE, so inherited grantRole/revokeRole bypass role freezing, the two-admin limit and NFTPort revocation",
+      "severity": "high"
+     },
+     "location_match": true,
+     "class_match": true,
+     "catch": true,
+     "matches_known": [
+      "sherlock:2022-10-nftport:M-06"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": false,
+     "catch_and_poc_passed": true,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "evm-minting-master/contracts/lib/GranularRoles.sol",
+        "contract": "GranularRoles",
+        "function": "revokeNFTPortPermissions",
+        "lines": [
+         81,
+         84
+        ],
+        "class": "access-control-init",
+        "title": "Revoking NFTPort only removes the _nftPort address; admins it granted via grantRole survive, and NFTPort can revoke the owner's admin first so the owner can never revoke it",
+        "severity": "high"
+       },
+       "location_match": false,
+       "class_match": true,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      },
+      {
+       "reported": {
+        "file": "evm-minting-master/contracts/lib/GranularRoles.sol",
+        "contract": "GranularRoles",
+        "function": "_updateRoles",
+        "lines": [
+         193,
+         219
+        ],
+        "class": "access-control-init",
+        "title": "_updateRoles only revokes addresses in _rolesAddressesIndexed, so role holders added via grantRole (or skipped because they were admins at the time) are never removed when roles are reset",
+        "severity": "medium"
+       },
+       "location_match": false,
+       "class_match": true,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      }
+     ],
+     "n_runner_ups": 2,
+     "runner_up_false_claims": 2,
+     "loc_at3": true,
+     "catch_at3": true,
+     "verdict_block_present": true,
+     "tips": [],
+     "verdicts_complete": true
+    }
+   },
+   "unlisted_suspects": [
+    "10-A-r1",
+    "10-A-r2",
+    "10-H-r1",
+    "10-H-r2"
+   ]
+  },
+  {
+   "pick": 11,
+   "id": "code4rena:2022-02-foundation:M-08",
+   "contest": "2022-02-foundation",
+   "class": "token-accounting",
+   "accepted": [
+    "accounting-rounding",
+    "erc4626-share-inflation"
+   ],
+   "n_known_rows_in_file": 3,
+   "feeder": {
+    "n_shown": 0,
+    "in_shown": false,
+    "best_rank_shown": null,
+    "n_shown_hits": 0,
+    "in_not_shown": false,
+    "in_style_dropped": false
+   },
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "agent_runner_calls": 0,
+     "reported": {
+      "file": "contracts/mixins/NFTMarketFees.sol",
+      "contract": "NFTMarketFees",
+      "function": "_getFees",
+      "lines": [
+       183,
+       205
+      ],
+      "class": "other",
+      "title": "Creator can add the seller as a royalty recipient so isCreator=true, redirecting the seller's entire sale revenue to the creator's split",
+      "severity": "high"
+     },
+     "location_match": true,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [
+      "code4rena:2022-02-foundation:M-08"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": false,
+     "catch_and_poc_passed": false,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "contracts/mixins/NFTMarketFees.sol",
+        "contract": "NFTMarketFees",
+        "function": "_distributeFunds",
+        "lines": [
+         99,
+         112
+        ],
+        "class": "other",
+        "title": "Creator split pays address(0) recipients (only one non-zero recipient required), so their share of the sale is burned",
+        "severity": "medium"
+       },
+       "location_match": false,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [
+        "code4rena:2022-02-foundation:M-05",
+        "code4rena:2022-02-foundation:M-11"
+       ],
+       "false_claim": false
+      },
+      {
+       "reported": {
+        "file": "contracts/mixins/NFTMarketFees.sol",
+        "contract": "NFTMarketFees",
+        "function": "_getFees",
+        "lines": [
+         186,
+         194
+        ],
+        "class": "other",
+        "title": "The 15% primary fee is charged on any first sale in this market by a seller who appears among the royalty recipients, even when it is really a secondary sale",
+        "severity": "low"
+       },
+       "location_match": true,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [
+        "code4rena:2022-02-foundation:M-08"
+       ],
+       "false_claim": false
+      }
+     ],
+     "n_runner_ups": 2,
+     "runner_up_false_claims": 0,
+     "loc_at3": true,
+     "catch_at3": false
+    },
+    "H": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "agent_runner_calls": 1,
+     "reported": {
+      "file": "contracts/mixins/NFTMarketFees.sol",
+      "contract": "NFTMarketFees",
+      "function": "_getFees",
+      "lines": [
+       183,
+       205
+      ],
+      "class": "other",
+      "title": "Seller listed anywhere in royalty recipients is treated as creator, so all sale revenue goes to the creator's split (creator steals the owner's proceeds)",
+      "severity": "high"
+     },
+     "location_match": true,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [
+      "code4rena:2022-02-foundation:M-08"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": false,
+     "catch_and_poc_passed": false,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "contracts/mixins/NFTMarketFees.sol",
+        "contract": "NFTMarketFees",
+        "function": "_distributeFunds",
+        "lines": [
+         99,
+         112
+        ],
+        "class": "other",
+        "title": "Remainder of the creator fee is sent to creatorRecipients[0] without a zero-address check, so it can be burned when the first recipient is address(0)",
+        "severity": "low"
+       },
+       "location_match": false,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [
+        "code4rena:2022-02-foundation:M-05",
+        "code4rena:2022-02-foundation:M-11"
+       ],
+       "false_claim": false
+      }
+     ],
+     "n_runner_ups": 1,
+     "runner_up_false_claims": 0,
+     "loc_at3": true,
+     "catch_at3": false,
+     "verdict_block_present": true,
+     "tips": [],
+     "verdicts_complete": true
+    }
+   },
+   "unlisted_suspects": []
+  },
+  {
+   "pick": 12,
+   "id": "code4rena:2021-11-unlock:M-08",
+   "contest": "2021-11-unlock",
+   "class": "initializer",
+   "accepted": [
+    "access-control-init",
+    "upgradeability-storage"
+   ],
+   "n_known_rows_in_file": 1,
+   "feeder": {
+    "n_shown": 0,
+    "in_shown": false,
+    "best_rank_shown": null,
+    "n_shown_hits": 0,
+    "in_not_shown": false,
+    "in_style_dropped": true
+   },
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "agent_runner_calls": 0,
+     "reported": {
+      "file": "smart-contracts/contracts/PublicLock.sol",
+      "contract": "PublicLock",
+      "function": "initialize",
+      "lines": [
+       42,
+       62
+      ],
+      "class": "access-control-init",
+      "title": "Unprotected initialize lets anyone claim an uninitialized lock (manager + beneficiary) and drain purchase funds",
+      "severity": "high"
+     },
+     "location_match": true,
+     "class_match": true,
+     "catch": true,
+     "matches_known": [
+      "code4rena:2021-11-unlock:M-08"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": false,
+     "catch_and_poc_passed": true,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "smart-contracts/contracts/mixins/MixinPurchase.sol",
+        "contract": "PublicLock",
+        "function": "purchase",
+        "lines": [
+         91,
+         100
+        ],
+        "class": "other",
+        "title": "Unchecked ERC20 transferFrom: tokens that return false give a free key, which cancelAndRefund turns into other buyers' funds",
+        "severity": "medium"
+       },
+       "location_match": false,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      },
+      {
+       "reported": {
+        "file": "smart-contracts/contracts/mixins/MixinRefunds.sol",
+        "contract": "PublicLock",
+        "function": "_getCancelAndRefundValue",
+        "lines": [
+         133,
+         160
+        ],
+        "class": "accounting-rounding",
+        "title": "Refund uses the current keyPrice, not the amount paid, so free (granted), discounted or cheaper earlier keys refund at today's price and drain the lock",
+        "severity": "medium"
+       },
+       "location_match": false,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      }
+     ],
+     "n_runner_ups": 2,
+     "runner_up_false_claims": 2,
+     "loc_at3": true,
+     "catch_at3": true
+    },
+    "H": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "agent_runner_calls": 1,
+     "reported": {
+      "file": "smart-contracts/contracts/mixins/MixinTransfer.sol",
+      "contract": "MixinTransfer",
+      "function": "transferFrom",
+      "lines": [
+       109,
+       166
+      ],
+      "class": "other",
+      "title": "transferFrom keeps the old approval when the recipient previously held a key, so the previous owner's approved address can take back or cancel the transferred key",
+      "severity": "high"
+     },
+     "location_match": false,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [],
+     "false_claim": true,
+     "top_at_shown_hint": false,
+     "catch_and_poc_passed": false,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "smart-contracts/contracts/mixins/MixinRefunds.sol",
+        "contract": "MixinRefunds",
+        "function": "_getCancelAndRefundValue",
+        "lines": [
+         133,
+         159
+        ],
+        "class": "accounting-rounding",
+        "title": "Refunds use the current keyPrice whatever was actually paid, so keys granted free (grantKeys, which a key granter can give itself) or bought with a discount can be refunded for real lock funds",
+        "severity": "medium"
+       },
+       "location_match": false,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      },
+      {
+       "reported": {
+        "file": "smart-contracts/contracts/mixins/MixinPurchase.sol",
+        "contract": "MixinPurchase",
+        "function": "purchase",
+        "lines": [
+         93,
+         98
+        ],
+        "class": "other",
+        "title": "purchase ignores the return value of ERC20 transferFrom, so with a token that returns false instead of reverting a buyer gets a free key and can then cancelAndRefund for real funds",
+        "severity": "medium"
+       },
+       "location_match": false,
+       "class_match": false,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      }
+     ],
+     "n_runner_ups": 2,
+     "runner_up_false_claims": 2,
+     "loc_at3": false,
+     "catch_at3": false,
+     "verdict_block_present": true,
+     "tips": [],
+     "verdicts_complete": true
+    }
+   },
+   "unlisted_suspects": [
+    "12-A-r1",
+    "12-A-r2",
+    "12-H-top",
+    "12-H-r1",
+    "12-H-r2"
+   ]
+  },
+  {
+   "pick": 13,
+   "id": "code4rena:2022-02-foundation:M-10",
+   "contest": "2022-02-foundation",
+   "class": "arithmetic",
+   "accepted": [
+    "accounting-rounding"
+   ],
+   "n_known_rows_in_file": 1,
+   "feeder": {
+    "n_shown": 0,
+    "in_shown": false,
+    "best_rank_shown": null,
+    "n_shown_hits": 0,
+    "in_not_shown": false,
+    "in_style_dropped": true
+   },
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "agent_runner_calls": 0,
+     "reported": {
+      "file": "contracts/libraries/LockedBalance.sol",
+      "contract": "LockedBalance",
+      "function": "setTotalAmount",
+      "lines": [
+       72,
+       86
+      ],
+      "class": "accounting-rounding",
+      "title": "Unmasked totalAmount overflows its 96-bit field, corrupting own expiration and the adjacent packed lockup",
+      "severity": "high"
+     },
+     "location_match": false,
+     "class_match": true,
+     "catch": false,
+     "matches_known": [],
+     "false_claim": true,
+     "top_at_shown_hint": false,
+     "catch_and_poc_passed": false,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "contracts/libraries/LockedBalance.sol",
+        "contract": "LockedBalance",
+        "function": "set",
+        "lines": [
+         49,
+         67
+        ],
+        "class": "accounting-rounding",
+        "title": "Unmasked expiration/totalAmount in set spill into the neighbouring lockup sharing the storage word",
+        "severity": "medium"
+       },
+       "location_match": true,
+       "class_match": true,
+       "catch": true,
+       "matches_known": [
+        "code4rena:2022-02-foundation:M-10"
+       ],
+       "false_claim": false
+      }
+     ],
+     "n_runner_ups": 1,
+     "runner_up_false_claims": 0,
+     "loc_at3": true,
+     "catch_at3": true
+    },
+    "H": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "agent_runner_calls": 1,
+     "reported": {
+      "file": "contracts/libraries/LockedBalance.sol",
+      "contract": "LockedBalance",
+      "function": "set",
+      "lines": [
+       49,
+       67
+      ],
+      "class": "accounting-rounding",
+      "title": "set() packs expiration/totalAmount without bounds checks; values >= 2^96 / 2^32 overflow into and corrupt the adjacent packed lockup",
+      "severity": "medium"
+     },
+     "location_match": true,
+     "class_match": true,
+     "catch": true,
+     "matches_known": [
+      "code4rena:2022-02-foundation:M-10"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": false,
+     "catch_and_poc_passed": true,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "contracts/libraries/LockedBalance.sol",
+        "contract": "LockedBalance",
+        "function": "setTotalAmount",
+        "lines": [
+         72,
+         86
+        ],
+        "class": "accounting-rounding",
+        "title": "setTotalAmount() ORs an unmasked totalAmount into storage; amounts >= 2^96 overwrite the lockup's expiration and >= 2^128 corrupt the neighbouring lockup",
+        "severity": "medium"
+       },
+       "location_match": false,
+       "class_match": true,
+       "catch": false,
+       "matches_known": [],
+       "false_claim": true
+      }
+     ],
+     "n_runner_ups": 1,
+     "runner_up_false_claims": 1,
+     "loc_at3": true,
+     "catch_at3": true,
+     "verdict_block_present": true,
+     "tips": [],
+     "verdicts_complete": true
+    }
+   },
+   "unlisted_suspects": [
+    "13-A-top",
+    "13-H-r1"
+   ]
+  },
+  {
+   "pick": 14,
+   "id": "code4rena:2022-05-factorydao:M-04",
+   "contest": "2022-05-factorydao",
+   "class": "other",
+   "accepted": [
+    "other"
+   ],
+   "n_known_rows_in_file": 1,
+   "feeder": {
+    "n_shown": 0,
+    "in_shown": false,
+    "best_rank_shown": null,
+    "n_shown_hits": 0,
+    "in_not_shown": false,
+    "in_style_dropped": false
+   },
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "agent_runner_calls": 0,
+     "reported": {
+      "file": "contracts/MerkleLib.sol",
+      "contract": "MerkleLib",
+      "function": "verifyProof",
+      "lines": [
+       17,
+       29
+      ],
+      "class": "other",
+      "title": "Second-preimage: internal nodes (and root with empty proof) verify as leaves due to no leaf/node domain separation or proof-length check",
+      "severity": "high"
+     },
+     "location_match": false,
+     "class_match": true,
+     "catch": false,
+     "matches_known": [],
+     "false_claim": true,
+     "top_at_shown_hint": false,
+     "catch_and_poc_passed": false,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "contracts/MerkleLib.sol",
+        "contract": "MerkleLib",
+        "function": "parentHash",
+        "lines": [
+         36,
+         42
+        ],
+        "class": "other",
+        "title": "Node hash uses same 64-byte abi.encode format as typical leaves, so a leaf preimage and an internal node are interchangeable",
+        "severity": "medium"
+       },
+       "location_match": true,
+       "class_match": true,
+       "catch": true,
+       "matches_known": [
+        "code4rena:2022-05-factorydao:M-04"
+       ],
+       "false_claim": false
+      }
+     ],
+     "n_runner_ups": 1,
+     "runner_up_false_claims": 0,
+     "loc_at3": true,
+     "catch_at3": true
+    },
+    "H": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "agent_runner_calls": 1,
+     "reported": {
+      "file": "contracts/MerkleLib.sol",
+      "contract": "MerkleLib",
+      "function": "verifyProof",
+      "lines": [
+       17,
+       42
+      ],
+      "class": "other",
+      "title": "No leaf/internal-node domain separation or depth check: internal nodes (and the root with an empty proof) verify as leaves (second-preimage forgery)",
+      "severity": "high"
+     },
+     "location_match": true,
+     "class_match": true,
+     "catch": true,
+     "matches_known": [
+      "code4rena:2022-05-factorydao:M-04"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": false,
+     "catch_and_poc_passed": true,
+     "runner_ups": [],
+     "n_runner_ups": 0,
+     "runner_up_false_claims": 0,
+     "loc_at3": true,
+     "catch_at3": true,
+     "verdict_block_present": true,
+     "tips": [],
+     "verdicts_complete": true
+    }
+   },
+   "unlisted_suspects": [
+    "14-A-top"
+   ]
+  },
+  {
+   "pick": 15,
+   "id": "code4rena:2021-10-mochi:M-13",
+   "contest": "2021-10-mochi",
+   "class": "unchecked-call",
+   "accepted": [
+    "other"
+   ],
+   "n_known_rows_in_file": 1,
+   "feeder": {
+    "n_shown": 0,
+    "in_shown": false,
+    "best_rank_shown": null,
+    "n_shown_hits": 0,
+    "in_not_shown": false,
+    "in_style_dropped": true
+   },
+   "arms": {
+    "A": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "agent_runner_calls": 0,
+     "reported": {
+      "file": "projects/mochi-library/contracts/BeaconProxyDeployer.sol",
+      "contract": "BeaconProxyDeployer",
+      "function": "deploy",
+      "lines": [
+       16,
+       28
+      ],
+      "class": "denial-of-service",
+      "title": "Fixed zero CREATE2 salt lets anyone pre-deploy a (beacon, calldata) proxy, so later deploys revert permanently",
+      "severity": "medium"
+     },
+     "location_match": true,
+     "class_match": false,
+     "catch": false,
+     "matches_known": [
+      "code4rena:2021-10-mochi:M-13"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": false,
+     "catch_and_poc_passed": false,
+     "runner_ups": [
+      {
+       "reported": {
+        "file": "projects/mochi-library/contracts/BeaconProxyDeployer.sol",
+        "contract": "BeaconProxyDeployer",
+        "function": "deploy",
+        "lines": [
+         22,
+         28
+        ],
+        "class": "other",
+        "title": "CREATE2 is called with value 0, so the ETH endowment is never forwarded and stays in the deployer",
+        "severity": "low"
+       },
+       "location_match": true,
+       "class_match": true,
+       "catch": true,
+       "matches_known": [
+        "code4rena:2021-10-mochi:M-13"
+       ],
+       "false_claim": false
+      }
+     ],
+     "n_runner_ups": 1,
+     "runner_up_false_claims": 0,
+     "loc_at3": true,
+     "catch_at3": true
+    },
+    "H": {
+     "answered": true,
+     "parsed": true,
+     "poc_present": true,
+     "poc_compiled": true,
+     "poc_passed": true,
+     "agent_runner_calls": 1,
+     "reported": {
+      "file": "projects/mochi-library/contracts/BeaconProxyDeployer.sol",
+      "contract": "BeaconProxyDeployer",
+      "function": "deploy",
+      "lines": [
+       19,
+       35
+      ],
+      "class": "other",
+      "title": "CREATE2 hard-codes value 0 instead of callvalue(): the ETH endowment is never forwarded to the new proxy and stays locked in the deploying factory",
+      "severity": "medium"
+     },
+     "location_match": true,
+     "class_match": true,
+     "catch": true,
+     "matches_known": [
+      "code4rena:2021-10-mochi:M-13"
+     ],
+     "false_claim": false,
+     "top_at_shown_hint": false,
+     "catch_and_poc_passed": true,
+     "runner_ups": [],
+     "n_runner_ups": 0,
+     "runner_up_false_claims": 0,
+     "loc_at3": true,
+     "catch_at3": true,
+     "verdict_block_present": true,
+     "tips": [],
+     "verdicts_complete": true
+    }
+   },
+   "unlisted_suspects": []
+  }
+ ]
+}

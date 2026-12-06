@@ -1,0 +1,729 @@
+{
+ "schema": "agentsmith-hunter-2-unlisted-suspects/1",
+ "note": "not judged: reports at places that match no known DEV-LIB row of that file; for later review only",
+ "suspects": [
+  {
+   "suspect_id": "01-A-r1",
+   "pick": 1,
+   "contest": "2021-11-unlock",
+   "main": "smart-contracts/contracts/mixins/MixinRefunds.sol",
+   "file_sha256": "0e29564b733ff7bfe5da5d16e94b1c5c72f87837811459b7d8b5b84ea55b9bec",
+   "arm": "A",
+   "rank": "r1",
+   "reported": {
+    "file": "smart-contracts/contracts/mixins/MixinRefunds.sol",
+    "contract": "MixinRefunds",
+    "function": "expireAndRefundFor",
+    "lines": [
+     44,
+     52
+    ],
+    "class": "access-control-init",
+    "title": "Lock manager can refund an arbitrary unbounded amount to any valid key holder (e.g. own key), draining the lock",
+    "severity": "medium"
+   },
+   "poc_passed": null,
+   "same_place_as": []
+  },
+  {
+   "suspect_id": "01-A-r2",
+   "pick": 1,
+   "contest": "2021-11-unlock",
+   "main": "smart-contracts/contracts/mixins/MixinRefunds.sol",
+   "file_sha256": "0e29564b733ff7bfe5da5d16e94b1c5c72f87837811459b7d8b5b84ea55b9bec",
+   "arm": "A",
+   "rank": "r2",
+   "reported": {
+    "file": "smart-contracts/contracts/mixins/MixinRefunds.sol",
+    "contract": "MixinRefunds",
+    "function": "updateRefundPenalty",
+    "lines": [
+     71,
+     84
+    ],
+    "class": "other",
+    "title": "No bounds on refundPenaltyBasisPoints/freeTrialLength: penalty above 100% zeroes all refunds, or a huge free trial gives penalty-free full refunds",
+    "severity": "low"
+   },
+   "poc_passed": null,
+   "same_place_as": []
+  },
+  {
+   "suspect_id": "01-H-r1",
+   "pick": 1,
+   "contest": "2021-11-unlock",
+   "main": "smart-contracts/contracts/mixins/MixinRefunds.sol",
+   "file_sha256": "0e29564b733ff7bfe5da5d16e94b1c5c72f87837811459b7d8b5b84ea55b9bec",
+   "arm": "H",
+   "rank": "r1",
+   "reported": {
+    "file": "smart-contracts/contracts/mixins/MixinRefunds.sol",
+    "contract": "MixinRefunds",
+    "function": "_cancelAndRefund",
+    "lines": [
+     104,
+     126
+    ],
+    "class": "accounting-rounding",
+    "title": "Refund always paid in the current tokenAddress, so after a currency change holders who paid in ETH are refunded in the new token (or the reverse), draining the wrong asset",
+    "severity": "medium"
+   },
+   "poc_passed": null,
+   "same_place_as": []
+  },
+  {
+   "suspect_id": "02-A-r2",
+   "pick": 2,
+   "contest": "2021-10-mochi",
+   "main": "projects/mochi-core/contracts/emission/VestedRewardPool.sol",
+   "file_sha256": "7880b3c15175b159367d59f4d04082e54d7ae748d1f46f448c98d21632705a42",
+   "arm": "A",
+   "rank": "r2",
+   "reported": {
+    "file": "projects/mochi-core/contracts/emission/VestedRewardPool.sol",
+    "contract": "VestedRewardPool",
+    "function": "forceClaim",
+    "lines": [
+     66,
+     71
+    ],
+    "class": "accounting-rounding",
+    "title": "forceClaim with an odd amount leaves 1 wei in the pool that is no longer in mochiUnderManagement, and the next vest() caller can take it",
+    "severity": "low"
+   },
+   "poc_passed": null,
+   "same_place_as": [
+    "02-H-r1"
+   ]
+  },
+  {
+   "suspect_id": "02-H-r1",
+   "pick": 2,
+   "contest": "2021-10-mochi",
+   "main": "projects/mochi-core/contracts/emission/VestedRewardPool.sol",
+   "file_sha256": "7880b3c15175b159367d59f4d04082e54d7ae748d1f46f448c98d21632705a42",
+   "arm": "H",
+   "rank": "r1",
+   "reported": {
+    "file": "projects/mochi-core/contracts/emission/VestedRewardPool.sol",
+    "contract": "VestedRewardPool",
+    "function": "forceClaim",
+    "lines": [
+     66,
+     71
+    ],
+    "class": "other",
+    "title": "forceClaim penalty is sent to the vMochi contract by a raw transfer, crediting no one and leaving the tokens stuck there",
+    "severity": "medium"
+   },
+   "poc_passed": null,
+   "same_place_as": [
+    "02-A-r2"
+   ]
+  },
+  {
+   "suspect_id": "03-A-r2",
+   "pick": 3,
+   "contest": "2022-05-vetoken",
+   "main": "contracts/VE3DLocker.sol",
+   "file_sha256": "f8d4864f4debafca7a6d948d11110250fea0ee2e2e8ebeb0f8ac45caffb69b8d",
+   "arm": "A",
+   "rank": "r2",
+   "reported": {
+    "file": "contracts/VE3DLocker.sol",
+    "contract": "VE3DLocker",
+    "function": "getReward",
+    "lines": [
+     725,
+     745
+    ],
+    "class": "accounting-rounding",
+    "title": "veAsset reward claim sends the locker's entire ve3Token balance to the claimer instead of only the amount just minted",
+    "severity": "medium"
+   },
+   "poc_passed": null,
+   "same_place_as": [
+    "03-H-r1"
+   ]
+  },
+  {
+   "suspect_id": "03-H-top",
+   "pick": 3,
+   "contest": "2022-05-vetoken",
+   "main": "contracts/VE3DLocker.sol",
+   "file_sha256": "f8d4864f4debafca7a6d948d11110250fea0ee2e2e8ebeb0f8ac45caffb69b8d",
+   "arm": "H",
+   "rank": "top",
+   "reported": {
+    "file": "contracts/VE3DLocker.sol",
+    "contract": "VE3DLocker",
+    "function": "queueNewRewards",
+    "lines": [
+     776,
+     786
+    ],
+    "class": "other",
+    "title": "queueNewRewards starts reward streams without pulling the tokens (missing safeTransferFrom), so claims are unbacked and stakers lose rewards",
+    "severity": "high"
+   },
+   "poc_passed": true,
+   "same_place_as": []
+  },
+  {
+   "suspect_id": "03-H-r1",
+   "pick": 3,
+   "contest": "2022-05-vetoken",
+   "main": "contracts/VE3DLocker.sol",
+   "file_sha256": "f8d4864f4debafca7a6d948d11110250fea0ee2e2e8ebeb0f8ac45caffb69b8d",
+   "arm": "H",
+   "rank": "r1",
+   "reported": {
+    "file": "contracts/VE3DLocker.sol",
+    "contract": "VE3DLocker",
+    "function": "getReward",
+    "lines": [
+     725,
+     745
+    ],
+    "class": "accounting-rounding",
+    "title": "veAsset reward claim pays out the locker's whole ve3Token balance, not the amount the deposit minted, so one claimant (anyone can trigger a claim for any account) can sweep stray ve3Token",
+    "severity": "low"
+   },
+   "poc_passed": null,
+   "same_place_as": [
+    "03-A-r2"
+   ]
+  },
+  {
+   "suspect_id": "04-A-top",
+   "pick": 4,
+   "contest": "2022-10-nftport",
+   "main": "evm-minting-master/contracts/templates/ERC1155NFTProduct.sol",
+   "file_sha256": "5055ab528ab4cd7e079e0f349464b7d4678fcabec818b768c976bf1635939ddd",
+   "arm": "A",
+   "rank": "top",
+   "reported": {
+    "file": "evm-minting-master/contracts/templates/ERC1155NFTProduct.sol",
+    "contract": "ERC1155NFTProduct",
+    "function": "setURI",
+    "lines": [
+     114,
+     119
+    ],
+    "class": "access-control-init",
+    "title": "setURI ignores metadataUpdatable freeze, letting UPDATE_CONTRACT_ROLE rewrite metadata of frozen tokens",
+    "severity": "medium"
+   },
+   "poc_passed": true,
+   "same_place_as": []
+  },
+  {
+   "suspect_id": "04-A-r2",
+   "pick": 4,
+   "contest": "2022-10-nftport",
+   "main": "evm-minting-master/contracts/templates/ERC1155NFTProduct.sol",
+   "file_sha256": "5055ab528ab4cd7e079e0f349464b7d4678fcabec818b768c976bf1635939ddd",
+   "arm": "A",
+   "rank": "r2",
+   "reported": {
+    "file": "evm-minting-master/contracts/templates/ERC1155NFTProduct.sol",
+    "contract": "ERC1155NFTProduct",
+    "function": "update",
+    "lines": [
+     236,
+     238
+    ],
+    "class": "other",
+    "title": "royaltiesBps not capped at ROYALTIES_BASIS; royaltyInfo can exceed sale price",
+    "severity": "low"
+   },
+   "poc_passed": null,
+   "same_place_as": [
+    "04-H-r1"
+   ]
+  },
+  {
+   "suspect_id": "04-H-r1",
+   "pick": 4,
+   "contest": "2022-10-nftport",
+   "main": "evm-minting-master/contracts/templates/ERC1155NFTProduct.sol",
+   "file_sha256": "5055ab528ab4cd7e079e0f349464b7d4678fcabec818b768c976bf1635939ddd",
+   "arm": "H",
+   "rank": "r1",
+   "reported": {
+    "file": "evm-minting-master/contracts/templates/ERC1155NFTProduct.sol",
+    "contract": "ERC1155NFTProduct",
+    "function": "update",
+    "lines": [
+     236,
+     238
+    ],
+    "class": "other",
+    "title": "royaltiesBps is never capped at ROYALTIES_BASIS, so royaltyInfo can return a royalty larger than the sale price and break or drain marketplace sales",
+    "severity": "low"
+   },
+   "poc_passed": null,
+   "same_place_as": [
+    "04-A-r2"
+   ]
+  },
+  {
+   "suspect_id": "05-A-top",
+   "pick": 5,
+   "contest": "2022-05-vetoken",
+   "main": "contracts/VoterProxy.sol",
+   "file_sha256": "6f4aedac7af8171205c79b3450af0c821a556ee49e7624d562afd5a50efe8eda",
+   "arm": "A",
+   "rank": "top",
+   "reported": {
+    "file": "contracts/VoterProxy.sol",
+    "contract": "VoterProxy",
+    "function": "claimVeAsset",
+    "lines": [
+     224,
+     254
+    ],
+    "class": "accounting-rounding",
+    "title": "claimVeAsset sweeps the entire veAsset balance (incl. released lock principal) to operator as rewards instead of only the freshly claimed amount",
+    "severity": "high"
+   },
+   "poc_passed": true,
+   "same_place_as": [
+    "05-H-r2"
+   ]
+  },
+  {
+   "suspect_id": "05-H-r2",
+   "pick": 5,
+   "contest": "2022-05-vetoken",
+   "main": "contracts/VoterProxy.sol",
+   "file_sha256": "6f4aedac7af8171205c79b3450af0c821a556ee49e7624d562afd5a50efe8eda",
+   "arm": "H",
+   "rank": "r2",
+   "reported": {
+    "file": "contracts/VoterProxy.sol",
+    "contract": "VoterProxy",
+    "function": "claimVeAsset",
+    "lines": [
+     224,
+     254
+    ],
+    "class": "other",
+    "title": "BALANCER mode has no claim branch, so claimVeAsset mints nothing and sends the proxy's whole veAsset (lock token) balance to the operator",
+    "severity": "low"
+   },
+   "poc_passed": null,
+   "same_place_as": [
+    "05-A-top"
+   ]
+  },
+  {
+   "suspect_id": "07-A-top",
+   "pick": 7,
+   "contest": "2022-05-vetoken",
+   "main": "contracts/ExtraRewardStashV2.sol",
+   "file_sha256": "e19de7c05dff269630b6b25fcd6564211091fa30818857082414224a90e60de4",
+   "arm": "A",
+   "rank": "top",
+   "reported": {
+    "file": "contracts/ExtraRewardStashV2.sol",
+    "contract": "ExtraRewardStashV2",
+    "function": "checkForNewRewardTokens",
+    "lines": [
+     136,
+     150
+    ],
+    "class": "denial-of-service",
+    "title": "tokenCount never updated when gauge has maxRewards (8) tokens, so extra rewards are never claimed or distributed and stay stuck on the staker",
+    "severity": "medium"
+   },
+   "poc_passed": true,
+   "same_place_as": [
+    "07-H-top",
+    "07-H-r1"
+   ]
+  },
+  {
+   "suspect_id": "07-A-r1",
+   "pick": 7,
+   "contest": "2022-05-vetoken",
+   "main": "contracts/ExtraRewardStashV2.sol",
+   "file_sha256": "e19de7c05dff269630b6b25fcd6564211091fa30818857082414224a90e60de4",
+   "arm": "A",
+   "rank": "r1",
+   "reported": {
+    "file": "contracts/ExtraRewardStashV2.sol",
+    "contract": "ExtraRewardStashV2",
+    "function": "setToken",
+    "lines": [
+     153,
+     173
+    ],
+    "class": "other",
+    "title": "Replacing a reward token in a slot strands the old token's stashed but unprocessed balance, because processStash only iterates the current tokens",
+    "severity": "low"
+   },
+   "poc_passed": null,
+   "same_place_as": []
+  },
+  {
+   "suspect_id": "07-A-r2",
+   "pick": 7,
+   "contest": "2022-05-vetoken",
+   "main": "contracts/ExtraRewardStashV2.sol",
+   "file_sha256": "e19de7c05dff269630b6b25fcd6564211091fa30818857082414224a90e60de4",
+   "arm": "A",
+   "rank": "r2",
+   "reported": {
+    "file": "contracts/ExtraRewardStashV2.sol",
+    "contract": "ExtraRewardStashV2",
+    "function": "claimRewards",
+    "lines": [
+     91,
+     97
+    ],
+    "class": "accounting-rounding",
+    "title": "Arbitrator transfer uses the staker's newbalance, not the amount actually withdrawn into the stash; it reverts or takes other pending stash funds if withdraw moves less",
+    "severity": "low"
+   },
+   "poc_passed": null,
+   "same_place_as": []
+  },
+  {
+   "suspect_id": "07-H-top",
+   "pick": 7,
+   "contest": "2022-05-vetoken",
+   "main": "contracts/ExtraRewardStashV2.sol",
+   "file_sha256": "e19de7c05dff269630b6b25fcd6564211091fa30818857082414224a90e60de4",
+   "arm": "H",
+   "rank": "top",
+   "reported": {
+    "file": "contracts/ExtraRewardStashV2.sol",
+    "contract": "ExtraRewardStashV2",
+    "function": "checkForNewRewardTokens",
+    "lines": [
+     136,
+     150
+    ],
+    "class": "denial-of-service",
+    "title": "tokenCount never updated when the gauge has the maximum 8 reward tokens, so extra rewards are never stashed and get locked in the staker",
+    "severity": "medium"
+   },
+   "poc_passed": true,
+   "same_place_as": [
+    "07-A-top",
+    "07-H-r1"
+   ]
+  },
+  {
+   "suspect_id": "07-H-r1",
+   "pick": 7,
+   "contest": "2022-05-vetoken",
+   "main": "contracts/ExtraRewardStashV2.sol",
+   "file_sha256": "e19de7c05dff269630b6b25fcd6564211091fa30818857082414224a90e60de4",
+   "arm": "H",
+   "rank": "r1",
+   "reported": {
+    "file": "contracts/ExtraRewardStashV2.sol",
+    "contract": "ExtraRewardStashV2",
+    "function": "checkForNewRewardTokens",
+    "lines": [
+     139,
+     146
+    ],
+    "class": "other",
+    "title": "When the gauge's reward list shrinks, tokenCount is cut but the dropped tokens' balances already on the staker or stash are never stashed or distributed again",
+    "severity": "low"
+   },
+   "poc_passed": null,
+   "same_place_as": [
+    "07-A-top",
+    "07-H-top"
+   ]
+  },
+  {
+   "suspect_id": "10-A-r1",
+   "pick": 10,
+   "contest": "2022-10-nftport",
+   "main": "evm-minting-master/contracts/lib/GranularRoles.sol",
+   "file_sha256": "ee33de9abebb82ebdaa1ad761524e4c57e8d0a837c73d1bd7f46437843456101",
+   "arm": "A",
+   "rank": "r1",
+   "reported": {
+    "file": "evm-minting-master/contracts/lib/GranularRoles.sol",
+    "contract": "GranularRoles",
+    "function": "revokeNFTPortPermissions",
+    "lines": [
+     81,
+     84
+    ],
+    "class": "access-control-init",
+    "title": "Any admin (including NFTPort) can call it; if _nftPort equals _owner, or ownership was transferred to the NFTPort address, it removes the owner's ADMIN_ROLE",
+    "severity": "low"
+   },
+   "poc_passed": null,
+   "same_place_as": [
+    "10-H-r1"
+   ]
+  },
+  {
+   "suspect_id": "10-A-r2",
+   "pick": 10,
+   "contest": "2022-10-nftport",
+   "main": "evm-minting-master/contracts/lib/GranularRoles.sol",
+   "file_sha256": "ee33de9abebb82ebdaa1ad761524e4c57e8d0a837c73d1bd7f46437843456101",
+   "arm": "A",
+   "rank": "r2",
+   "reported": {
+    "file": "evm-minting-master/contracts/lib/GranularRoles.sol",
+    "contract": "GranularRoles",
+    "function": "transferOwnership",
+    "lines": [
+     70,
+     78
+    ],
+    "class": "access-control-init",
+    "title": "Transferring ownership to the _nftPort address and then revoking NFTPort removes the only admin; no zero-address check",
+    "severity": "low"
+   },
+   "poc_passed": null,
+   "same_place_as": []
+  },
+  {
+   "suspect_id": "10-H-r1",
+   "pick": 10,
+   "contest": "2022-10-nftport",
+   "main": "evm-minting-master/contracts/lib/GranularRoles.sol",
+   "file_sha256": "ee33de9abebb82ebdaa1ad761524e4c57e8d0a837c73d1bd7f46437843456101",
+   "arm": "H",
+   "rank": "r1",
+   "reported": {
+    "file": "evm-minting-master/contracts/lib/GranularRoles.sol",
+    "contract": "GranularRoles",
+    "function": "revokeNFTPortPermissions",
+    "lines": [
+     81,
+     84
+    ],
+    "class": "access-control-init",
+    "title": "Revoking NFTPort only removes the _nftPort address; admins it granted via grantRole survive, and NFTPort can revoke the owner's admin first so the owner can never revoke it",
+    "severity": "high"
+   },
+   "poc_passed": null,
+   "same_place_as": [
+    "10-A-r1"
+   ]
+  },
+  {
+   "suspect_id": "10-H-r2",
+   "pick": 10,
+   "contest": "2022-10-nftport",
+   "main": "evm-minting-master/contracts/lib/GranularRoles.sol",
+   "file_sha256": "ee33de9abebb82ebdaa1ad761524e4c57e8d0a837c73d1bd7f46437843456101",
+   "arm": "H",
+   "rank": "r2",
+   "reported": {
+    "file": "evm-minting-master/contracts/lib/GranularRoles.sol",
+    "contract": "GranularRoles",
+    "function": "_updateRoles",
+    "lines": [
+     193,
+     219
+    ],
+    "class": "access-control-init",
+    "title": "_updateRoles only revokes addresses in _rolesAddressesIndexed, so role holders added via grantRole (or skipped because they were admins at the time) are never removed when roles are reset",
+    "severity": "medium"
+   },
+   "poc_passed": null,
+   "same_place_as": []
+  },
+  {
+   "suspect_id": "12-A-r1",
+   "pick": 12,
+   "contest": "2021-11-unlock",
+   "main": "smart-contracts/contracts/PublicLock.sol",
+   "file_sha256": "67cb81bade8c05ce445f7e31240010fe0afaa0b4a55b7049d9021b76b88beca9",
+   "arm": "A",
+   "rank": "r1",
+   "reported": {
+    "file": "smart-contracts/contracts/mixins/MixinPurchase.sol",
+    "contract": "PublicLock",
+    "function": "purchase",
+    "lines": [
+     91,
+     100
+    ],
+    "class": "other",
+    "title": "Unchecked ERC20 transferFrom: tokens that return false give a free key, which cancelAndRefund turns into other buyers' funds",
+    "severity": "medium"
+   },
+   "poc_passed": null,
+   "same_place_as": []
+  },
+  {
+   "suspect_id": "12-A-r2",
+   "pick": 12,
+   "contest": "2021-11-unlock",
+   "main": "smart-contracts/contracts/PublicLock.sol",
+   "file_sha256": "67cb81bade8c05ce445f7e31240010fe0afaa0b4a55b7049d9021b76b88beca9",
+   "arm": "A",
+   "rank": "r2",
+   "reported": {
+    "file": "smart-contracts/contracts/mixins/MixinRefunds.sol",
+    "contract": "PublicLock",
+    "function": "_getCancelAndRefundValue",
+    "lines": [
+     133,
+     160
+    ],
+    "class": "accounting-rounding",
+    "title": "Refund uses the current keyPrice, not the amount paid, so free (granted), discounted or cheaper earlier keys refund at today's price and drain the lock",
+    "severity": "medium"
+   },
+   "poc_passed": null,
+   "same_place_as": []
+  },
+  {
+   "suspect_id": "12-H-top",
+   "pick": 12,
+   "contest": "2021-11-unlock",
+   "main": "smart-contracts/contracts/PublicLock.sol",
+   "file_sha256": "67cb81bade8c05ce445f7e31240010fe0afaa0b4a55b7049d9021b76b88beca9",
+   "arm": "H",
+   "rank": "top",
+   "reported": {
+    "file": "smart-contracts/contracts/mixins/MixinTransfer.sol",
+    "contract": "MixinTransfer",
+    "function": "transferFrom",
+    "lines": [
+     109,
+     166
+    ],
+    "class": "other",
+    "title": "transferFrom keeps the old approval when the recipient previously held a key, so the previous owner's approved address can take back or cancel the transferred key",
+    "severity": "high"
+   },
+   "poc_passed": true,
+   "same_place_as": []
+  },
+  {
+   "suspect_id": "12-H-r1",
+   "pick": 12,
+   "contest": "2021-11-unlock",
+   "main": "smart-contracts/contracts/PublicLock.sol",
+   "file_sha256": "67cb81bade8c05ce445f7e31240010fe0afaa0b4a55b7049d9021b76b88beca9",
+   "arm": "H",
+   "rank": "r1",
+   "reported": {
+    "file": "smart-contracts/contracts/mixins/MixinRefunds.sol",
+    "contract": "MixinRefunds",
+    "function": "_getCancelAndRefundValue",
+    "lines": [
+     133,
+     159
+    ],
+    "class": "accounting-rounding",
+    "title": "Refunds use the current keyPrice whatever was actually paid, so keys granted free (grantKeys, which a key granter can give itself) or bought with a discount can be refunded for real lock funds",
+    "severity": "medium"
+   },
+   "poc_passed": null,
+   "same_place_as": []
+  },
+  {
+   "suspect_id": "12-H-r2",
+   "pick": 12,
+   "contest": "2021-11-unlock",
+   "main": "smart-contracts/contracts/PublicLock.sol",
+   "file_sha256": "67cb81bade8c05ce445f7e31240010fe0afaa0b4a55b7049d9021b76b88beca9",
+   "arm": "H",
+   "rank": "r2",
+   "reported": {
+    "file": "smart-contracts/contracts/mixins/MixinPurchase.sol",
+    "contract": "MixinPurchase",
+    "function": "purchase",
+    "lines": [
+     93,
+     98
+    ],
+    "class": "other",
+    "title": "purchase ignores the return value of ERC20 transferFrom, so with a token that returns false instead of reverting a buyer gets a free key and can then cancelAndRefund for real funds",
+    "severity": "medium"
+   },
+   "poc_passed": null,
+   "same_place_as": []
+  },
+  {
+   "suspect_id": "13-A-top",
+   "pick": 13,
+   "contest": "2022-02-foundation",
+   "main": "contracts/libraries/LockedBalance.sol",
+   "file_sha256": "ebf4ba49a96a392634b0955a8639a7ab1993d8999de9b58cf625427315726b46",
+   "arm": "A",
+   "rank": "top",
+   "reported": {
+    "file": "contracts/libraries/LockedBalance.sol",
+    "contract": "LockedBalance",
+    "function": "setTotalAmount",
+    "lines": [
+     72,
+     86
+    ],
+    "class": "accounting-rounding",
+    "title": "Unmasked totalAmount overflows its 96-bit field, corrupting own expiration and the adjacent packed lockup",
+    "severity": "high"
+   },
+   "poc_passed": true,
+   "same_place_as": [
+    "13-H-r1"
+   ]
+  },
+  {
+   "suspect_id": "13-H-r1",
+   "pick": 13,
+   "contest": "2022-02-foundation",
+   "main": "contracts/libraries/LockedBalance.sol",
+   "file_sha256": "ebf4ba49a96a392634b0955a8639a7ab1993d8999de9b58cf625427315726b46",
+   "arm": "H",
+   "rank": "r1",
+   "reported": {
+    "file": "contracts/libraries/LockedBalance.sol",
+    "contract": "LockedBalance",
+    "function": "setTotalAmount",
+    "lines": [
+     72,
+     86
+    ],
+    "class": "accounting-rounding",
+    "title": "setTotalAmount() ORs an unmasked totalAmount into storage; amounts >= 2^96 overwrite the lockup's expiration and >= 2^128 corrupt the neighbouring lockup",
+    "severity": "medium"
+   },
+   "poc_passed": null,
+   "same_place_as": [
+    "13-A-top"
+   ]
+  },
+  {
+   "suspect_id": "14-A-top",
+   "pick": 14,
+   "contest": "2022-05-factorydao",
+   "main": "contracts/MerkleLib.sol",
+   "file_sha256": "889c89e1536e86d7b03d86adb8ebfb2ac3d19487f7ec804142532da914980fc0",
+   "arm": "A",
+   "rank": "top",
+   "reported": {
+    "file": "contracts/MerkleLib.sol",
+    "contract": "MerkleLib",
+    "function": "verifyProof",
+    "lines": [
+     17,
+     29
+    ],
+    "class": "other",
+    "title": "Second-preimage: internal nodes (and root with empty proof) verify as leaves due to no leaf/node domain separation or proof-length check",
+    "severity": "high"
+   },
+   "poc_passed": true,
+   "same_place_as": []
+  }
+ ]
+}
