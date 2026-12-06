@@ -1,0 +1,188 @@
+{
+ "schema": "agentsmith-fuzz-rules-e2e/1",
+ "data_kind": "synthetic",
+ "catalogue_version": "rules-1.2",
+ "tools_lock_sha256": "c2cc35596b688304b13f637caf0b2c45da463cae7e43cb880e3158cf32269bac",
+ "tools_image_id": "2f1ba1446182e0961c5a9669120aaecbe0ba49154619b7acb8ec1e3a238ea541",
+ "campaign": {
+  "medusa": {
+   "workers": 2,
+   "testLimit": 50000,
+   "timeoutS": 120,
+   "seqLen": 30
+  },
+  "echidna": {
+   "testLimit": 50000,
+   "seqLen": 30,
+   "seed": 1,
+   "workers": 1,
+   "timeoutMs": 300000
+  },
+  "harnessWei": "10000000000000000000000"
+ },
+ "all_ok": true,
+ "rows": [
+  {
+   "rule": "R09",
+   "side": "vulnerable",
+   "contract": "LendingSpot",
+   "expected": "broken",
+   "ok": true,
+   "applicable": true,
+   "run": {
+    "rule": "R09",
+    "slug": "no_bad_debt_at_fair_price",
+    "class": "oracle-manipulation",
+    "tool": "medusa",
+    "tool_version": "1.5.1",
+    "seed": null,
+    "property": "property_no_bad_debt_at_fair_price",
+    "verdict": "broken",
+    "broken": true,
+    "counterexample": [
+     "RulesHarness_R09.act_swap(bool,uint256)(false, 6866502126173045176949344110602568619034595215975379302398229748795003495744) (block=2, time=2, gas=12500000, gasprice=0, value=0, sender=0x20000)",
+     "RulesHarness_R09.act_deposit(uint256)(28948022309329048855892746252171976963317496161908142007613896001976250449914) (block=2, time=2, gas=12500000, gasprice=0, value=0, sender=0x20000)",
+     "RulesHarness_R09.act_borrow(uint256)(1230526580777165642335775441163167608373927241055237038427758449137169568172) (block=2, time=2, gas=12500000, gasprice=0, value=0, sender=0x30000)",
+     "RulesHarness_R09.act_swap_back(bool)(true) (block=2, time=2, gas=12500000, gasprice=0, value=0, sender=0x20000)"
+    ],
+    "duration_ms": 17031,
+    "exit_code": 7,
+    "timed_out": false,
+    "test_limit": 50000,
+    "seq_len": 30,
+    "harness_sha256": "8c100349d3f571b5f5aa4bf7ac28936d956f283bde3481de5300daa327e8ae92",
+    "output_sha256": "4ca43cd5cf61e0b23a2d1d34ad4c4793f65d3adc6b82d476056ba0c1c8349609",
+    "error": null,
+    "output_tail": [
+     "\t => [call] RulesMockERC20.balanceOf(address)(0x51D51e848cF1252b8d3DeD7532c7f2bD405301A9) (addr=0x1375317AA980daaBF22f990a378ECCaD9B40dc0, value=<nil>, sender=0xA647ff3c36cFab592509E13860ab8c4F28781a66)",
+     "\t\t => [return (1000000000000249999997499999872)]",
+     "\t => [call] RulesMockERC20.balanceOf(address)(0x51D51e848cF1252b8d3DeD7532c7f2bD405301A9) (addr=0x54919A19522Ce7c842E25735a9cFEcef1c0a06dA, value=<nil>, sender=0xA647ff3c36cFab592509E13860ab8c4F28781a66)",
+     "\t\t => [return (1000000000000000000000000000000)]",
+     "\t => [return (false)]",
+     "⇾ Test summary: 0 test(s) passed, 1 test(s) failed",
+     "⇾ html report(s) saved to: crytic-export/coverage/coverage_report.html",
+     "⇾ lcov report(s) saved to: crytic-export/coverage/lcov.info"
+    ]
+   }
+  },
+  {
+   "rule": "R09",
+   "side": "vulnerable",
+   "contract": "LendingSpot",
+   "expected": "broken",
+   "ok": true,
+   "applicable": true,
+   "run": {
+    "rule": "R09",
+    "slug": "no_bad_debt_at_fair_price",
+    "class": "oracle-manipulation",
+    "tool": "echidna",
+    "tool_version": "2.4.0",
+    "seed": 1,
+    "property": "echidna_no_bad_debt_at_fair_price",
+    "verdict": "broken",
+    "broken": true,
+    "counterexample": [
+     "RulesHarness_R09.act_deposit(21117528829996627182440811448781069694659271762591879103943082313336075185734)",
+     "RulesHarness_R09.act_swap(false,7196041543940342281106279617057991485548832170615163124692054784111593772743)",
+     "RulesHarness_R09.act_borrow(245)"
+    ],
+    "duration_ms": 18696,
+    "exit_code": 1,
+    "timed_out": false,
+    "test_limit": 50000,
+    "seq_len": 30,
+    "harness_sha256": "8c100349d3f571b5f5aa4bf7ac28936d956f283bde3481de5300daa327e8ae92",
+    "output_sha256": "e95255d3d468afd24b53ab36a92756ce790d96dd33aa21892263b75231e87d9c",
+    "error": null,
+    "output_tail": [
+     " └╴← (1000002000000000000000000000000)",
+     "call RulesMockERC20::balanceOf(address)(RulesActor) (/agentsmith-work/p/__rules__/RulesMocks.sol:270)",
+     " └╴← (1000000300000000000000000000000)",
+     "Unique instructions: 11607",
+     "Unique codehashes: 8",
+     "Corpus size: 3",
+     "Seed: 1",
+     "Total calls: 630"
+    ]
+   }
+  },
+  {
+   "rule": "R09",
+   "side": "fixed",
+   "contract": "LendingGuarded",
+   "expected": "held",
+   "ok": true,
+   "applicable": true,
+   "run": {
+    "rule": "R09",
+    "slug": "no_bad_debt_at_fair_price",
+    "class": "oracle-manipulation",
+    "tool": "medusa",
+    "tool_version": "1.5.1",
+    "seed": null,
+    "property": "property_no_bad_debt_at_fair_price",
+    "verdict": "held",
+    "broken": false,
+    "counterexample": [],
+    "duration_ms": 15240,
+    "exit_code": 0,
+    "timed_out": false,
+    "test_limit": 50000,
+    "seq_len": 30,
+    "harness_sha256": "766dd5d921fffc57b44fd4be3e40f114df6e379f3396bb4a5ddf23f68fbdcf29",
+    "output_sha256": "e603b1a21d0bf898fada2585fc1cee73307bdacf6a06c09ceacb53745c8f88d7",
+    "error": null,
+    "output_tail": [
+     "⇾ fuzz: elapsed:       9s, calls:      37815 (  4214/sec), seq/s:    140, branches:   1296, corpus:    15, failures: 0/1260, gas/s:    297311371",
+     "⇾ fuzz: elapsed:      12s, calls:      50797 (  4325/sec), seq/s:    143, branches:   1296, corpus:    15, failures: 0/1692, gas/s:    305196105",
+     "⇾ Transaction test limit reached, halting now...",
+     "⇾ Fuzzer stopped, test results follow below ...",
+     "⇾ [PASSED] Property Test: RulesHarness_R09.property_no_bad_debt_at_fair_price()",
+     "⇾ Test summary: 1 test(s) passed, 0 test(s) failed",
+     "⇾ html report(s) saved to: crytic-export/coverage/coverage_report.html",
+     "⇾ lcov report(s) saved to: crytic-export/coverage/lcov.info"
+    ]
+   }
+  },
+  {
+   "rule": "R09",
+   "side": "fixed",
+   "contract": "LendingGuarded",
+   "expected": "held",
+   "ok": true,
+   "applicable": true,
+   "run": {
+    "rule": "R09",
+    "slug": "no_bad_debt_at_fair_price",
+    "class": "oracle-manipulation",
+    "tool": "echidna",
+    "tool_version": "2.4.0",
+    "seed": 1,
+    "property": "echidna_no_bad_debt_at_fair_price",
+    "verdict": "held",
+    "broken": false,
+    "counterexample": [],
+    "duration_ms": 103289,
+    "exit_code": 0,
+    "timed_out": false,
+    "test_limit": 50000,
+    "seq_len": 30,
+    "harness_sha256": "766dd5d921fffc57b44fd4be3e40f114df6e379f3396bb4a5ddf23f68fbdcf29",
+    "output_sha256": "10348706aae6304e9e5792b18191f1cb1a68c25362ca654cbf7645557a7bd2c1",
+    "error": null,
+    "output_tail": [
+     "[2026-12-06 16:41:35.78] [Worker 0] Test limit reached. Stopping.",
+     "[2026-12-06 16:41:35.78] [status] tests: 0/1, fuzzing: 50010/50000, values: [], cov: 12266, corpus: 5, gas/s: 89472435",
+     "echidna_no_bad_debt_at_fair_price: passing",
+     "Unique instructions: 12266",
+     "Unique codehashes: 8",
+     "Corpus size: 5",
+     "Seed: 1",
+     "Total calls: 50010"
+    ]
+   }
+  }
+ ],
+ "wall_ms": 156393
+}

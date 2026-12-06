@@ -197,3 +197,21 @@ TSK asked whether an AI agent should lead (do the first inspection and point whe
 - Scouts: 1 reads the code only; 2 adds a project map (facts from the compiler and Slither: contracts, entry points and who can call them, value movements, external calls, state writes); 3 adds the map and a technique checklist from MODERN-LIB. No web, no running tools. Comparing the three on the same bugs is a secondary result.
 - Order: rules library and foundry/2 (running), then the project map, then the SCOUT-1 pre-registration and run. Estimated 3-5M tokens.
 - If it passes, SCOUT-2 runs the full chain (scout, tool checks, proof, grading on proven real bugs). If it fails, the engines stay the lead.
+
+## 32. SCOUT-1 frozen and run; old Grok task paused; rules test folded in; SCOUT-2 design (TSK, 2026-12-06, in the Claude session)
+
+Claude asked three questions; TSK: "Yes go for it".
+
+- **Sealed-list check.** With TSK's permission Claude compared the 13 SCOUT-1 contest names (11 sample, practice, tally) against the files under `eval/dev-pool/`, printing only per-name match counts: 0 matches. Nothing else from that folder was read or printed.
+- **SCOUT-1.** Frozen and pushed on claude/scout-1 (7bc2ff6) before any run. Primary: the merged three-scout list (M) vs the engines (E). Arm E answers fixed before any scout ran (35b81e6).
+- **Old hourly Grok task.** Paused (not deleted).
+- **RULES-1 on/off experiment dropped.** The rules are instead run on the SCOUT projects at no AI cost and used as checkers in SCOUT-2.
+
+TSK then asked why the scouts all point at the same places, and why only 5. Claude proposed, and TSK agreed ("this is a good idea"), the SCOUT-2 design:
+
+1. **Sweep.** Every function, every oddity listed (missing check, odd maths order, value never reset, role never set). No ranking, no limit.
+2. **Different lenses** so scouts stop overlapping: money flows (who can take funds out, when); permissions and setup; maths and rounding; order of steps and edge cases (called twice, called first, called with 0).
+3. **Rank** as a separate step over the whole anomaly list, choosing what goes to the hunter.
+4. **Checkers** (fuzz rules, Slither) confirm or kill list items cheaply before the hunter spends effort.
+
+Measured on coverage (share of known bugs anywhere on the list) and noise, on fresh projects, against SCOUT-1's best arm. Pre-registered before any run; it does not start until SCOUT-1 is graded.
