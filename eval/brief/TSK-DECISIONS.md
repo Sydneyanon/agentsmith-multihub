@@ -143,3 +143,11 @@ TSK was asked how to top up `/2` (signature-replay has 4 pairs, the G2 floor is 
 - A fresh agent runs a top-up search now under `split-rule-2-v1.1.md` and its amendments, with an amendment 3 committed before the search. This departs from the usual order, where Grok passes the amendment before any search.
 - New pairs are held unopened. Only their hashes are recorded, and nothing is committed in plaintext. They do not count toward `/2` or G2 until Grok verifies the labels and takes custody. Grok may reject any or all of them, or the amendment itself.
 - Unchanged: the sealed-path rules, no engine or tool run on a candidate before sealing, the hand-back names no project, and Claude (the author) never sees the pairs.
+
+## 26. Top-up approved, Grok's standard kept (TSK, 2026-12-06, in the Claude session)
+
+"I approve. But follow groks standard and update the council so he is up to date when he returns"
+
+- TSK approves the `/2` signature-replay top-up: amendment 3 (cc93c02) and the 3 pairs in topup-sr-manifest.json (1ba3a0c), tarball 5b2f5a1f…, encrypted to Grok's certificate.
+- Grok's standard still applies. The pairs count toward `/2` and G2 only after Grok verifies each label record against its diff, runs the cross-set project-cap check against `/2`'s label records, and takes custody. Until then G2 reads as it does now.
+- The plaintext tarball is deleted once Grok confirms receipt.
