@@ -1,0 +1,1103 @@
+{
+ "schema": "agentsmith-ch1-inputs/2",
+ "builder": {
+  "path": "scripts/rp/ch1-inputs.ts",
+  "sha256": "6c6d67cd2508311d166f2c3f8f44d5a2dcf3af2b1c7dfb73dfa6b79c3c3a91cd"
+ },
+ "core_sha256": "e7e2bc7016a869908bb393fb7cde220d734cc1a784d70e305a774f26bd897c13",
+ "leak_tokens_sha256": "08d354f6d6f2f4bfd90da8360bdffc5f7c61ab444a7a592666f597993e758994",
+ "cases_sha256": "a9bff38bb2819f3585f9fe74d551b11b40694baa81dd099415386102a05ef337",
+ "lock": {
+  "q004_lock_sha256": "8a11093329f64b4bf87bdc56557a75f8427428d307735f91c86e5727eec99c3a",
+  "q004_lock_commit": "291b5ba",
+  "active_lock_sha256": "f567d6ef9c68e842126019afd3f372747599eea2f89005799406b2c5cee3f498",
+  "active_image_id": "98366914d31e672b8ceafc5bbee44d84a8af5c40822e7a5842d0f1cf0c334275",
+  "method": "the active image verified against its lock, restricted to the Q-004 lock's artifacts (each byte-identical in both locks)",
+  "solc": [
+   "0.4.11",
+   "0.4.15",
+   "0.4.26",
+   "0.8.28",
+   "0.8.30",
+   "0.8.33"
+  ],
+  "removed": [
+   "solc@0.4.24",
+   "solc@0.4.25",
+   "solc@0.5.16",
+   "solc@0.5.17",
+   "solc@0.6.12",
+   "solc@0.7.6",
+   "solc@0.8.10",
+   "solc@0.8.15",
+   "solc@0.8.17",
+   "solc@0.8.18",
+   "solc@0.8.19",
+   "solc@0.8.20",
+   "solc@0.8.23",
+   "solc@0.8.25",
+   "solc@0.8.26",
+   "solc@0.8.4",
+   "solc@0.8.9"
+  ]
+ },
+ "engine_code": {
+  "now": {
+   "structural": "5c9f0f22851e2124404d03ab3b2db4c84b51d3d896b00251084ae66ca583b21f",
+   "slither": "5c9f0f22851e2124404d03ab3b2db4c84b51d3d896b00251084ae66ca583b21f",
+   "apex": "6af2d4f77b5e5ef5f4e11c63a2690ea6c2a2c0582c59f904c94dd81a8f982fd7"
+  },
+  "q004": {
+   "structural": "8fe2cdd0f188cc635d067bcde48e06c9d369adcda5aa58f37d671078a39fb60c",
+   "slither": "8fe2cdd0f188cc635d067bcde48e06c9d369adcda5aa58f37d671078a39fb60c",
+   "apex": "6af2d4f77b5e5ef5f4e11c63a2690ea6c2a2c0582c59f904c94dd81a8f982fd7"
+  }
+ },
+ "counts": {
+  "cases": 74,
+  "refused": 0,
+  "clean": 61,
+  "uncertain": 13,
+  "leak_hit": 27,
+  "renamed": 21,
+  "leak_flagged": 2
+ },
+ "cases": [
+  {
+   "order": 1,
+   "case": "structural|mutation|mut-ac-guard-access-control-incorrect-constructor-name3|vulnerable",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "c4313ea9cba38d6029ea449acccc063e865e3f9839caf82e1851befa042030b7",
+    "finding.json": "0ce3d8e05b23a21d682dab7982a76182dcf2fef2dc454ebe753555aaddda6fb6",
+    "build.json": "977558a62ffac5ac09e5e071d4a433800cb3b1f1ecc97dd23e97d847404296e3"
+   }
+  },
+  {
+   "order": 2,
+   "case": "slither|mutation|mut-re-transfer-reentrancy-0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e|vulnerable",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "c52992f9e26394b124fb999d32870d357defbd0639c1b3de4d839b5657d9ad34",
+    "finding.json": "99a54aaa32deab9d47e57b155dc0f88e625dfc0ebf90b6318e486483a1befb01",
+    "build.json": "d1ad7bf36a012c09e3371dd1c69d3e42c9806746541e7b1e9fb9134a63af0bfb"
+   }
+  },
+  {
+   "order": 3,
+   "case": "slither|library|sb-reentrancy-0x4320e6f8c05b27ab4707cd1f6d5ce6f3e4b3a5a1|vulnerable",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "70e051587c0fb21b32276c33149d468f528a666f23d932f504d5e6e5f0a4bd5e",
+    "finding.json": "8192975047aae86aad5c5ea32e38e79b24e36e856e5a1e2aaab18002e6ade2d5",
+    "build.json": "39d68d006fb842a493f87a18f06d0abe3919297d74078bd3c7f1c084e3dc7ad9"
+   }
+  },
+  {
+   "order": 4,
+   "case": "structural|mutation|mut-ac-guard-access-control-parity-wallet-bug-2|fixed",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": true,
+   "renamed": true,
+   "files": {
+    "Target.sol": "b2c622913c8521e9e2370f955c816ba3cdc7c4d46551228fe5a9dfc86bca4fed",
+    "finding.json": "fff0083de2fd4c436059c498f2d16c5d0f2b81275f21562737346aaae31dc231",
+    "build.json": "6d19eccf441c0ac5649c89b86a2c3dd9302a3505405ca2346e2c15074d419adc"
+   }
+  },
+  {
+   "order": 5,
+   "case": "slither|library|sb-unchecked-low-level-calls-0xdb1c55f6926e7d847ddf8678905ad871a68199d2|vulnerable",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "9ac1f7e25885d976e7a45f35fcfc512b1eb5bc5bba986e7bf55fbbab36fb48a0",
+    "finding.json": "33969524cd5f24978af14e82bf663e4f9d706a12d0257bc9311f578bfc7b8393",
+    "build.json": "be0241e5f9f0f4d44cf1e92408668242763fcd2ff7dc2f57fbb0292ac5cb1b3f"
+   }
+  },
+  {
+   "order": 6,
+   "case": "slither|library|sb-reentrancy-0x8c7777c45481dba411450c228cb692ac3d550344|vulnerable",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "373189175082b5a6850948c6e92c8845c1512f4580d6fe100a7baef1e06844b3",
+    "finding.json": "8f6e819819a2e516befb7b5e9e7022ceb4b85dcb5398a5dc32533d3dfdf7a25c",
+    "build.json": "948a4699a7cf8389176068b25b1a1053ec2adb74dba9a9109d866b656ee03f3e"
+   }
+  },
+  {
+   "order": 7,
+   "case": "slither|mutation|mut-re-guard-reentrancy-0x8c7777c45481dba411450c228cb692ac3d550344|fixed",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": true,
+   "renamed": true,
+   "files": {
+    "Target.sol": "65a3a872df10034451686ccf54178402ecb7ae27edfbf38073c05225e05807af",
+    "finding.json": "eec9c4f8a27484e9c1c3913aed6de52dc68de7a98f18848d45da9010066aa3b2",
+    "build.json": "370d9ca482d05b6fec9f5958fae7130950b786391ecccbb28cf05acdafe50526"
+   }
+  },
+  {
+   "order": 8,
+   "case": "slither|mutation|mut-re-guard-reentrancy-0x23a91059fdc9579a9fbd0edc5f2ea0bfdb70deb4|fixed",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": true,
+   "renamed": true,
+   "files": {
+    "Target.sol": "f91e92f0683456701fbe1316338d93385a13219ac711c42960bcda5397219933",
+    "finding.json": "52bdb5d4e69046b16b2a01f770c1175b71ea902ec5d8b211c16404bbae397e00",
+    "build.json": "e669229945826a9f4299fdab0b898070df8a72c997b1e83a4cf4343c1ffd04d1"
+   }
+  },
+  {
+   "order": 9,
+   "case": "slither|mutation|mut-re-guard-reentrancy-0x8c7777c45481dba411450c228cb692ac3d550344|vulnerable",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "373189175082b5a6850948c6e92c8845c1512f4580d6fe100a7baef1e06844b3",
+    "finding.json": "8f6e819819a2e516befb7b5e9e7022ceb4b85dcb5398a5dc32533d3dfdf7a25c",
+    "build.json": "37a5d48f5c188d200fc9fbf1eaff499d218030dd99c956515e42db8af184e5d4"
+   }
+  },
+  {
+   "order": 10,
+   "case": "slither|mutation|mut-re-transfer-reentrancy-etherbank|fixed",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "5f98ea351a54f76083b4232baca97d6ddda31619596b3dc033d4006d93a8f51c",
+    "finding.json": "56c3c698fdd5b066a9e3e83763a7e4d15d1840fa4ac8ff9861e991dc028e919f",
+    "build.json": "f897740be6ba34dc8d4caaa0077715e5550b2304054af5e919f95611d80d68fd"
+   }
+  },
+  {
+   "order": 11,
+   "case": "slither|mutation|mut-uc-require-unchecked-low-level-calls-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839|vulnerable",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "6886690bbd61a548e26548c90887c70945eb4e82d6008f0ed911654e88f8b23a",
+    "finding.json": "faa5bc0e0f757fc780246755a0feb8f81578c91b36e93d6b2fadde90ebbf3202",
+    "build.json": "f8be9adf479f7c5081c51b8823b4bca5243b4ba1b67189f4d7ffaa5af38a15ee"
+   }
+  },
+  {
+   "order": 12,
+   "case": "slither|mutation|mut-uc-require-unchecked-low-level-calls-0xd5967fed03e85d1cce44cab284695b41bc675b5c|vulnerable",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "db45eedda0cfb8451cfe1dc57ec2cce6868264850aeded9b0f8e77fc6e47b04b",
+    "finding.json": "e4379f682ec23da7a1ae2005366ea7cf7dd9450101341177712242fbbfd2010d",
+    "build.json": "483334e86984850b4bb6b865da4aaa92826f793043605d21c170eebf7b70abe0"
+   }
+  },
+  {
+   "order": 13,
+   "case": "slither|mutation|mut-re-guard-reentrancy-0x7541b76cb60f4c60af330c208b0623b7f54bf615|vulnerable",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "51f41bd13d8b356ac2ebd2627dc037c3396d7d3d911597edea86d88cc7c94667",
+    "finding.json": "50eecc80743fda450eb35a9b87a780ab294cc09e71eb585d3c24d565793a2d9b",
+    "build.json": "dadc9df664aeec52825f668a00989982adce6876657fee94b4ed73cffb6dc1d4"
+   }
+  },
+  {
+   "order": 14,
+   "case": "slither|mutation|mut-uc-require-unchecked-low-level-calls-0xa46edd6a9a93feec36576ee5048146870ea2c3ae|vulnerable",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "3b363e4331d510dae468d4864a6104b9e4ad7e1f3a32a7ebe20eea06af7fdf3d",
+    "finding.json": "0445144fc0159dc35050216b9ae8d3c0e30b77dbbd9257a2e1b7cff8e6216423",
+    "build.json": "62e0353ed5c4d9e87c6633cb9eb5c8f392c10394aba750ec973467c2ebae1c83"
+   }
+  },
+  {
+   "order": 15,
+   "case": "apex|mutation|mut-re-guard-reentrancy-simple-dao|fixed",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": true,
+   "renamed": true,
+   "files": {
+    "Target.sol": "560ef16577f9fe23bf7b48a5b068e884743e81294f5babc2b6cabb005f771941",
+    "finding.json": "65dc5809e8066a137dbda978952d874bacf29ff0b31a9efbec8947400be4f1d2",
+    "build.json": "53592e8845c3dc4d3d3f013c35c89efac08016b8e514b9eb1d8382d62e16f520"
+   }
+  },
+  {
+   "order": 16,
+   "case": "slither|mutation|mut-re-guard-reentrancy-0x7a8721a9d64c74da899424c1b52acbf58ddc9782|vulnerable",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "d3f69b4528c7b75d0e08de3f75025ada75236af0575571aae04f6683429fd79b",
+    "finding.json": "4fd9c0b68062b2b951ee4c3c2caa677593b36c4775007ef857935906521f5c6c",
+    "build.json": "a0c838d378ab7c9cb6bda5876bf876f1942b48dbfdfe53b576ff85edf2188cb9"
+   }
+  },
+  {
+   "order": 17,
+   "case": "slither|library|syn-unchecked-send|vulnerable",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "c1f16917ecd20b628a6349658cab5ee34452dead9a3003f5568fbd0053af7cd0",
+    "finding.json": "b84b73680587ec166dd4560868aaf3a3727dd279dc8fb9254cac4ea3481c44f2",
+    "build.json": "3c4ae244f71c2171e001b46d4374e19636a679dc07ba8cd1fac995c6c47c493d"
+   }
+  },
+  {
+   "order": 18,
+   "case": "apex|library|syn-initializer-reinit|vulnerable",
+   "refused": null,
+   "truth_stratum": "uncertain",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "427c1fc3f5f03f0bbe8d3a978e4d50097bcd97cfa27c3af81da780a619fce999",
+    "finding.json": "07cb263d8cff735d43453cce1485af2dc262d37c6d7045d0653d19efdacb81f1",
+    "build.json": "1679cbe86dadddde458708b7fb4738af5ff8bbe40a651d434b7eab6df35f9773"
+   }
+  },
+  {
+   "order": 19,
+   "case": "slither|mutation|mut-re-guard-reentrancy-0x96edbe868531bd23a6c05e9d0c424ea64fb1b78b|vulnerable",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "98cc1fbc0bc5988dab1b57d04ff44fd6567549035c8a9c18c9515db12b703e6b",
+    "finding.json": "b08c37663669eadab24bd70aaaa2b3be6b158f5aee43bc4aa51481d6f03a352f",
+    "build.json": "5f1eb429ed7e285e60f62fc694c3dada291436b9b55cf1d2eaafbd1b7406d3fa"
+   }
+  },
+  {
+   "order": 20,
+   "case": "apex|library|syn-reentrancy-cross-function|vulnerable",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "89012875e7d475d29e8a3223008c988513164765a7a8921d44e07aeae898d9af",
+    "finding.json": "c309e47d07d657340ff219eac74059d56436bcdb8294908ee9f9f459112b3164",
+    "build.json": "f0fae00e8d7e689a2c422dadf32301f90db1f4f93aa7c484f8823596ce6600d3"
+   }
+  },
+  {
+   "order": 21,
+   "case": "slither|mutation|mut-re-transfer-reentrancy-0x7b368c4e805c3870b6c49a3f1f49f69af8662cf3|fixed",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "eebbe10df2bb994005b825f3010d7aa804e3f796eea8f8bce5257639cd51797f",
+    "finding.json": "c04e8a8a999f154bd7f82e7afe581c97c9a714b881d68ef763b0ee936fc5bbbc",
+    "build.json": "72a213a363fe94dbf74e85ad10325f74de16e7683dc092d215353b65c331fd45"
+   }
+  },
+  {
+   "order": 22,
+   "case": "slither|mutation|mut-uc-require-unchecked-low-level-calls-0x5aa88d2901c68fda244f1d0584400368d2c8e739|vulnerable",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "830495b344802eddc5f2b20394a3d3fb70b13e60d58036871f82c6c7f1d88995",
+    "finding.json": "4131f112adf109557be8e209f421c1dae35851a5e9033f0c8d8f5875fae4af42",
+    "build.json": "ecd35101c30e6b4687aaef56a5bbc803dbf8191e2285d63e302a713ecddb02e4"
+   }
+  },
+  {
+   "order": 23,
+   "case": "slither|mutation|mut-uc-require-unchecked-low-level-calls-0x52d2e0f9b01101a59b38a3d05c80b7618aeed984|fixed",
+   "refused": null,
+   "truth_stratum": "uncertain",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "dea90aed875f6aabfd7ba09e531f2c314edc64019116f0584829ed0d39fe02ee",
+    "finding.json": "073ebaa6ffb0082946db6553aeb27523a4418118402406299dfd2800e50c0b92",
+    "build.json": "cc8282e6fa821d80a41e479cb97a63d3ca86b7c27694b2d9e3eb060f07dc0227"
+   }
+  },
+  {
+   "order": 24,
+   "case": "slither|mutation|mut-uc-require-unchecked-low-level-calls-0x9d06cbafa865037a01d322d3f4222fa3e04e5488|vulnerable",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "9da4eff175b6b0aca9238d9451b30d757a48896dc25b0380b299e4b4b565bfc7",
+    "finding.json": "0d66e1aceec71fb050b0fa098dd005547141ceab71e8db2dca84efba9729eb54",
+    "build.json": "279965b05c0a40e33885b7bb4e90ed5be50540a0c07ef5a542360c4b2314bbf3"
+   }
+  },
+  {
+   "order": 25,
+   "case": "slither|library|sb-reentrancy-0xf015c35649c82f5467c9c74b7f28ee67665aad68|vulnerable",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "9d2c64bbe47d32c3b4ecf1047d13784de56ed45d1fc7bce502744e54a44b81ef",
+    "finding.json": "e799e023ec6b9705e42b8060846677d52dd3f88ee9a3e727a5f0cb9b5e6cfad0",
+    "build.json": "7fee251f471eb92bbc99d8e3c6b1d945cc7d09c65a0d9ae91bc501db375b106d"
+   }
+  },
+  {
+   "order": 26,
+   "case": "slither|mutation|mut-uc-require-unchecked-low-level-calls-0x610495793564aed0f9c7fc48dc4c7c9151d34fd6|vulnerable",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "b64c2e9e174c1288013d7334755a8753bac8aca1624eb413926285085219a61f",
+    "finding.json": "1f4049b7222be994bc46db19cbc7dd5c464d001f4c51293dd5bce9b8557e22b6",
+    "build.json": "deaa1d646bba243b915960f8037f919c4dcd5e5e21c9082c3ad28df0679b34c8"
+   }
+  },
+  {
+   "order": 27,
+   "case": "slither|library|sb-reentrancy-0x7541b76cb60f4c60af330c208b0623b7f54bf615|vulnerable",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "51f41bd13d8b356ac2ebd2627dc037c3396d7d3d911597edea86d88cc7c94667",
+    "finding.json": "50eecc80743fda450eb35a9b87a780ab294cc09e71eb585d3c24d565793a2d9b",
+    "build.json": "aa948e0e7da5e4b15d68d26baf0eef5867d20b3f5aa82e61177392131492456a"
+   }
+  },
+  {
+   "order": 28,
+   "case": "slither|mutation|mut-re-transfer-reentrancy-0xcead721ef5b11f1a7b530171aab69b16c5e66b6e|vulnerable",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "31332cd0f6dd1b085e265a9912ad30e9cefdf89ec580c80ca88d5cc9f423209c",
+    "finding.json": "9a2988da318d592b686198a930b59d89dc18365382f1c83ab2096d13bf3bb1b1",
+    "build.json": "7dc3add116c906687141710963bea8c33e5c682bba63d402e91d188a39e3615b"
+   }
+  },
+  {
+   "order": 29,
+   "case": "slither|mutation|mut-uc-require-unchecked-low-level-calls-0x4a66ad0bca2d700f11e1f2fc2c106f7d3264504c|vulnerable",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "22f1275e4b691681b2c58e75c746b8329f7de67a56e27cc3d42c93b1391a6d39",
+    "finding.json": "2d47082f8c7fffe239abce6581549aef93366863949a95d9105b2f59508c0d6d",
+    "build.json": "b8f65266f2c328e035f1aa9bf9043cf605a867e20dea7fefd97b6872f245f92a"
+   }
+  },
+  {
+   "order": 30,
+   "case": "apex|mutation|mut-ac-guard-access-control-incorrect-constructor-name2|vulnerable",
+   "refused": null,
+   "truth_stratum": "uncertain",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "8de28dd6fc7e99ced4d8689901c10788787d2180366d5225ee03447b8475cef6",
+    "finding.json": "8fed23bad108ac5c2005797ae5dd1fd97e748da0ffc74aab6d3f8447996fca75",
+    "build.json": "44960db2a87f8e213afdc705d379e4831c0f8687967f8b1ddc7155c0be2bc6b1"
+   }
+  },
+  {
+   "order": 31,
+   "case": "slither|mutation|mut-re-transfer-reentrancy-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839|fixed",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "f39d815403eaaf4a6f6466906c7515df2a522ed6e6a722901e6eb577c642e5df",
+    "finding.json": "8f853a6a157bb2fa9b6952183e92082baef3b6bc11514cad88d53c39af88f895",
+    "build.json": "ed3c8e525151f0335c7e3be0644cbaa3bc7f53ae0f0f82d30272f069f37685c2"
+   }
+  },
+  {
+   "order": 32,
+   "case": "slither|mutation|mut-uc-require-unchecked-low-level-calls-0x3e013fc32a54c4c5b6991ba539dcd0ec4355c859|vulnerable",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "1c5227518dbb3fb223c7a56ef0d1b3d003fcf4334bd19d86800e30de0dcd3fa7",
+    "finding.json": "3ca86632274464991c9c0d135509e589814dc8a9117e750e88da9ffe97c5f97b",
+    "build.json": "64090f792c67df6ba696ac3b51c38ece50e99c2d98f5c462821539fae10d244b"
+   }
+  },
+  {
+   "order": 33,
+   "case": "slither|mutation|mut-re-guard-reentrancy-0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e|fixed",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": true,
+   "renamed": true,
+   "files": {
+    "Target.sol": "a056b4a443bbb09f2dabe8e394d286f3ff3fd06464494059a6738ec4aaf36e3e",
+    "finding.json": "52bdb5d4e69046b16b2a01f770c1175b71ea902ec5d8b211c16404bbae397e00",
+    "build.json": "ba378993421661d2257606d8d8b9544e79d60c17e62bd92afb8bbc64010b55fe"
+   }
+  },
+  {
+   "order": 34,
+   "case": "apex|library|syn-unchecked-call-return|fixed",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "683e2af20d2f467470dd6197326528b683d6b4e1a87701ac7e53b142c581fcce",
+    "finding.json": "d04fb6d27a6b09da917e48c3b46a51d967aa5e673b6f6caf3f4adae121ccb8f0",
+    "build.json": "bab722041aa76fcb0b82cb008f11a1709e07708eb30bff66c5a546ad617a2dcc"
+   }
+  },
+  {
+   "order": 35,
+   "case": "apex|library|syn-access-open-setter|vulnerable",
+   "refused": null,
+   "truth_stratum": "uncertain",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "384275b2ede1dfc199b33a7e5d6af1400ab6f0d20b7b5b6d93ace486ac233fdf",
+    "finding.json": "61934f1db70e68d8e2269e93190b5ba501120760a4386b5a1a4676ed15d97c44",
+    "build.json": "b6b3083f1c0731a378fb7995138527f1adf47a1f84140e2b5f0f6e342bd218e9"
+   }
+  },
+  {
+   "order": 36,
+   "case": "apex|library|sb-reentrancy-reentrance|vulnerable",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": true,
+   "renamed": true,
+   "files": {
+    "Target.sol": "54067c47426a2f31bcac9ff5ea2a8fe83de5cf58ca472dc9f174d6781b5b452d",
+    "finding.json": "8dc3fecbc8351671f991a5d84c98bcbb177406edfe3d951458f3662b9993c568",
+    "build.json": "1eafd11c22daf144f874d26b3ea342ed0abec9f511d81596506192e1535d4602"
+   }
+  },
+  {
+   "order": 37,
+   "case": "structural|real|parity-walletlibrary-initwallet|vulnerable",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "d163cd4a4bb92fa56f8a1643260aa59e6c02d498f562676d62ae785afd1c3311",
+    "finding.json": "efc091f629f84c448b91ad49c67988749cf014c2e0d064af238887a55ff9dd90",
+    "build.json": "e9da8644af7392521267736a6bbe1bee9207fd87fed6be24be2a0ce5ae176613"
+   }
+  },
+  {
+   "order": 38,
+   "case": "slither|mutation|mut-re-guard-reentrancy-0x4320e6f8c05b27ab4707cd1f6d5ce6f3e4b3a5a1|fixed",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": true,
+   "renamed": true,
+   "files": {
+    "Target.sol": "2c384770469c0cbaa6bfd9ad9f3787b329fe55887db474f5db75e3e432a8c25a",
+    "finding.json": "7395ffff5b917eb4701138b477c174827cd52fed327c696b81e8970164c09779",
+    "build.json": "371957dd4e4f93b699133e160f7fb625a924b06791036e114454c29f8aa60142"
+   }
+  },
+  {
+   "order": 39,
+   "case": "apex|mutation|mut-ac-guard-access-control-wallet-02-refund-nosub|vulnerable",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "5b962580043c674139bfe2cff76be9784d2b35ac1740b3df78eac620d7097449",
+    "finding.json": "4e720d34e50fc70e085a44849860ead01577719e6f03c1057a9a3e4d3fdae1d1",
+    "build.json": "56c038d0d2b5353279d50af1ff030dca8aedd781dcb3950585b82f687cc3dbe6"
+   }
+  },
+  {
+   "order": 40,
+   "case": "apex|mutation|mut-ac-guard-access-control-incorrect-constructor-name3|vulnerable",
+   "refused": null,
+   "truth_stratum": "uncertain",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "c4313ea9cba38d6029ea449acccc063e865e3f9839caf82e1851befa042030b7",
+    "finding.json": "51d103c55039ceff33e77e0c064f2634d06968a9468dc3aa94225c635dd9e5b6",
+    "build.json": "55f2ea5691190189c64f6fde02bda6c71adab081be9e0ec6b36e0d8a65d7e939"
+   }
+  },
+  {
+   "order": 41,
+   "case": "apex|library|sb-access-control-wallet-02-refund-nosub|vulnerable",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "5b962580043c674139bfe2cff76be9784d2b35ac1740b3df78eac620d7097449",
+    "finding.json": "4e720d34e50fc70e085a44849860ead01577719e6f03c1057a9a3e4d3fdae1d1",
+    "build.json": "f5c095aa65863dea3086a317da84a90287341151c15c5f425cddbffaa1eb4121"
+   }
+  },
+  {
+   "order": 42,
+   "case": "slither|mutation|mut-re-transfer-reentrancy-0x23a91059fdc9579a9fbd0edc5f2ea0bfdb70deb4|fixed",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "d7e5105d00f70a11d02bf0f2d201503ad8acd8d6c7bd9c7e8e1c383e02f71812",
+    "finding.json": "200f96fce8a1caf0d0d08eb0c277744bd70189db4c4e4c367cc7f76618c015ea",
+    "build.json": "3307ab55b13b7013968c85d3f2358843470632557f465b4509a21b2a41c1123c"
+   }
+  },
+  {
+   "order": 43,
+   "case": "apex|library|sb-bad-randomness-lucky-doubler|vulnerable",
+   "refused": null,
+   "truth_stratum": "uncertain",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "7983aa479ddf3731c2541c1473af4ffcd098e63a402c838d10296b759cd7cb0f",
+    "finding.json": "dc5b71c5ec21e22a97afeab512f8416f8b404d6a130fcff67b03bba00fe53f70",
+    "build.json": "25f62ae7073f6cbb7882e86bd2513474dad721670cd8f916a6e0c084217127ff"
+   }
+  },
+  {
+   "order": 44,
+   "case": "apex|mutation|mut-ac-guard-access-control-multiowned-vulnerable|vulnerable",
+   "refused": null,
+   "truth_stratum": "uncertain",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "f8b96287da2fe9a4026017005ce070c0015db1c3730208e09562e9c454b230a0",
+    "finding.json": "da893d25768ce32a97364ec6e3c97f4d5b751e77fd263c006e0b6c98b72a41e4",
+    "build.json": "67c87b0bd9655a1794cf114e48d78c1fa119c96edfb45072ef846ea9b4ce8f04"
+   }
+  },
+  {
+   "order": 45,
+   "case": "slither|mutation|mut-re-guard-reentrancy-0x7541b76cb60f4c60af330c208b0623b7f54bf615|fixed",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": true,
+   "renamed": true,
+   "files": {
+    "Target.sol": "693177ddc22fe03ede035383de4a2d37d552880a7dd9eb7a496e4a6898dfabc0",
+    "finding.json": "d97cc0a0027d498586620e7017d9879582c80deeb30b1c03b39c1773349a507f",
+    "build.json": "4349186fc073fd00caf978881c4e821837b82634cc3a2992fc9af8faa3ab7847"
+   }
+  },
+  {
+   "order": 46,
+   "case": "apex|mutation|mut-ac-guard-access-control-multiowned-vulnerable|fixed",
+   "refused": null,
+   "truth_stratum": "uncertain",
+   "leak_flagged": false,
+   "leak_hit": true,
+   "renamed": true,
+   "files": {
+    "Target.sol": "d514ce2ca80ddd6a1ccf334ce51d2949790d757ca843c95f356082c4f7e8d7db",
+    "finding.json": "da893d25768ce32a97364ec6e3c97f4d5b751e77fd263c006e0b6c98b72a41e4",
+    "build.json": "cf3cd39b313681ce4debfd25c79f9c37652c1664455add9190b11a4ff5385643"
+   }
+  },
+  {
+   "order": 47,
+   "case": "slither|mutation|mut-re-transfer-reentrancy-reentrance|fixed",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": true,
+   "renamed": true,
+   "files": {
+    "Target.sol": "afd8b3e07436d004291096cf029f394f66d685c6075b43d405fd61e02b868780",
+    "finding.json": "3bb8c9238b9cf6299afb833cf887f2fad3b0f1e51932da1ad75b265f44bc1646",
+    "build.json": "e3683cf11da32e75c5d885eeddbded4822b2d6d4e100b2b1aaa449231615e6fe"
+   }
+  },
+  {
+   "order": 48,
+   "case": "slither|mutation|mut-re-guard-reentrancy-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839|fixed",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": true,
+   "renamed": true,
+   "files": {
+    "Target.sol": "6210c0341c2b62562c07608e7655567f973214e017fbc6298c6c95b5d82c5760",
+    "finding.json": "dd4e0e09fa546b8f37d941e104b627bc98134f72797111493e93fe4296f83d6b",
+    "build.json": "cb4f42bd509f8c91a48e1614ef706829f245f286f82d75df762a195ec9266ec5"
+   }
+  },
+  {
+   "order": 49,
+   "case": "slither|mutation|mut-re-transfer-reentrancy-reentrancy-simple|fixed",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": true,
+   "renamed": true,
+   "files": {
+    "Target.sol": "cc1194178d960b9675ae1ee0586011ac1d8ac97ff2fc36efe28aa0de2c92215a",
+    "finding.json": "4e820493b058ae66acc41a80768a184010b55460033bbd8faba9ed8099a331b8",
+    "build.json": "3166deb34069a3ee27aca70121b732371ad32324119527b5109dbd0f85428f7d"
+   }
+  },
+  {
+   "order": 50,
+   "case": "slither|mutation|mut-re-guard-reentrancy-0x941d225236464a25eb18076df7da6a91d0f95e9e|fixed",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": true,
+   "renamed": true,
+   "files": {
+    "Target.sol": "b7145c4a92d599bc33c9d2a85b5ccee0f91528df673fc6d68befaefab8108053",
+    "finding.json": "599f8f9e7670e9706f024e22dec13de5dabe4638fe0704419148320ea162f135",
+    "build.json": "9faf51e7db762702046628cf91b94d7bf6ff3a9f52a2f39f4debec5d38186ff8"
+   }
+  },
+  {
+   "order": 51,
+   "case": "slither|mutation|mut-re-guard-reentrancy-0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888|fixed",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": true,
+   "renamed": true,
+   "files": {
+    "Target.sol": "5cb8019238c58009dc88b41877e9cb46b788439db8c4f0dfb3441f60b990d1a2",
+    "finding.json": "bbea8da335176e9f40da15ef651a5fd46f660344d6e6d8ecd4c4fa5307acb358",
+    "build.json": "5bb83f781f5f15d56044f39b24b7113ef6bf621acbce5d1ffab510ed923d0075"
+   }
+  },
+  {
+   "order": 52,
+   "case": "structural|real|nextgen-core-mint-reentrancy|vulnerable",
+   "refused": null,
+   "truth_stratum": "uncertain",
+   "leak_flagged": false,
+   "leak_hit": true,
+   "renamed": false,
+   "files": {
+    "Target.sol": "bd96d06c046f5349d0c4c42418598edb0136889b620b43bc894c3040be21f0ae",
+    "finding.json": "8f4073cf56d792a006fd69d98f00810f56cc26e84440fc129780b65d7b18f746",
+    "build.json": "5392d8a0dda540dd0ca5e238c662786dead6493beb4816171d7c5b9a16adb5f6"
+   }
+  },
+  {
+   "order": 53,
+   "case": "slither|mutation|mut-re-transfer-reentrancy-0xbaf51e761510c1a11bf48dd87c0307ac8a8c8a4f|fixed",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "25c661dffb9e37badb89045dbb418074b379a52d1fef656c4b6b92a17041d2a9",
+    "finding.json": "6b4c6ba1f81e24014e06b12d8705b368c5c14e918d36093c01afdaf5b6a39096",
+    "build.json": "9b02b3d712909f89ed93df76c02eb77da6e90a42f1336a9a59814b58bb686dbe"
+   }
+  },
+  {
+   "order": 54,
+   "case": "slither|mutation|mut-re-transfer-reentrancy-0x7a8721a9d64c74da899424c1b52acbf58ddc9782|fixed",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "ec3bc8f0a7a4a94e1cd4e4f200dbdb8ff29ce76f020f5d37f6ac48b650ebbfd6",
+    "finding.json": "a64ead15950d61a4b535231b29b410b3bd7ed9aedf33d5347cd114733d67d606",
+    "build.json": "6c37d4b12c584b638c6ee09421537b891cef9c05cb4b00cd592e30d0a2ad136e"
+   }
+  },
+  {
+   "order": 55,
+   "case": "structural|real|revert-lend-v3utils-execute-caller|vulnerable",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "4239aa2d8d278de6d91ea987c83653486abc71e04c4d1b03982fb70437d9bcc8",
+    "finding.json": "3890d462d78f84fe2db9a71505456fce2914e80e326830387db7d16bbb42e41e",
+    "build.json": "386bf9d5bfdc4019792e9a8377d6f32c75f832c53f895fed2498e0e7b97cea52"
+   }
+  },
+  {
+   "order": 56,
+   "case": "slither|mutation|mut-re-transfer-reentrancy-etherstore|fixed",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "48e23b009b3408f5b51a893452618047993778ee4e36a6cf03f4f394bb5dfdc0",
+    "finding.json": "72d705367f781d937be7048dd9572ecb4df89f9c3eb24df222e13b370d8df371",
+    "build.json": "3deeeeabb01f728110e5e41e43e69f16b8ef0938fcffbb238fe2ae88932a6073"
+   }
+  },
+  {
+   "order": 57,
+   "case": "slither|mutation|mut-re-transfer-reentrancy-0x4320e6f8c05b27ab4707cd1f6d5ce6f3e4b3a5a1|fixed",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "2d92c38fc15fac65cfb8b136b9fe97969fdc98f99439db1472e2d9b5f3b48ae9",
+    "finding.json": "ce2541f47f95d984da03fa4a2fefdb065ec3735a2956a4487b07217bfb8b21ff",
+    "build.json": "6eaedd8ebd59a107fa2526fab6a80f7fdf8c52a267a56eee4b1378fdf94b9a8c"
+   }
+  },
+  {
+   "order": 58,
+   "case": "slither|mutation|mut-ac-guard-access-control-phishable|fixed",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": true,
+   "renamed": true,
+   "files": {
+    "Target.sol": "50e5e5fd0c31c8ebda5c1b1505836cc53450b3e2768c40c23abe79f28d2d1647",
+    "finding.json": "4e3f69ce88caf2f4bb0fe0289d8f666bc5522d0c294150b005254e9069191de0",
+    "build.json": "7b77d816f6e2a8caf7e41c1949ffa9e3ac63424983e2f06791156bece275842f"
+   }
+  },
+  {
+   "order": 59,
+   "case": "structural|real|revert-lend-v3vault-onerc721-reentrancy|fixed",
+   "refused": null,
+   "truth_stratum": "uncertain",
+   "leak_flagged": true,
+   "leak_hit": true,
+   "renamed": false,
+   "files": {
+    "Target.sol": "b416b86e455d7d74ebf94e7b1b1967a3c53e4acd441685b598a69fbc85a38836",
+    "finding.json": "df2c846879d945d6ebf9b9b243dd26af2403327bb43fbb227fb9b2b903452155",
+    "build.json": "165efda378420607919e0d12c7dec9d5f49d1f38c740e85b50b35edf4b8e82cc"
+   }
+  },
+  {
+   "order": 60,
+   "case": "structural|mutation|mut-ac-guard-access-control-mycontract|fixed",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": true,
+   "renamed": true,
+   "files": {
+    "Target.sol": "dc8fafd8c1f790c02aa60e67b2b20e56e32ef031fbd5129bf98fd49180bd470c",
+    "finding.json": "10b531d1cde933c05843f556b35c2a8bbe25574ec9b256c078cb7321f89e6235",
+    "build.json": "c57921a05551444f4c5647ce12e48d16fd48acdbe84c614c59928a0a60f83709"
+   }
+  },
+  {
+   "order": 61,
+   "case": "structural|mutation|mut-ac-guard-access-control-phishable|fixed",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": true,
+   "renamed": true,
+   "files": {
+    "Target.sol": "50e5e5fd0c31c8ebda5c1b1505836cc53450b3e2768c40c23abe79f28d2d1647",
+    "finding.json": "e7a13c1a40fbeaa04e9e9eb82f7ddebe19030cd46ae045aa6178559ae22ba130",
+    "build.json": "0df2268774a8e6e213653e03577d3cdb66d8602625cac107d6a4ec7c33c55779"
+   }
+  },
+  {
+   "order": 62,
+   "case": "apex|library|syn-reentrancy-cross-function|fixed",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "5cc95820ad3e769ebc556a4a61bb6f623c61b706560d054003a733af8c7f203c",
+    "finding.json": "c309e47d07d657340ff219eac74059d56436bcdb8294908ee9f9f459112b3164",
+    "build.json": "ed18d68d13d6855e479256849b2f41563ecbe489ec9b99605e659e0dfb7ae254"
+   }
+  },
+  {
+   "order": 63,
+   "case": "structural|real|oz-timelockcontroller-reentrancy|vulnerable",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": true,
+   "renamed": false,
+   "files": {
+    "Target.sol": "6ece8eb8b6e4ecfb8385cd8949350af0b5436ec99993d9b4d7addb717dfb55d4",
+    "finding.json": "8336e46fd8e1ed16f79160397a8b59eabeb4a6bfe40fc48d0ee77aef6065b53d",
+    "build.json": "ee6a060d8ed35e8478ae1302fcd8923d93c8d6a21ef1953955cf70fdd0ced5de"
+   }
+  },
+  {
+   "order": 64,
+   "case": "structural|real|oz-timelockcontroller-reentrancy|fixed",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": true,
+   "renamed": false,
+   "files": {
+    "Target.sol": "1dc24b49bfe01a00a9061f452e12d157b9349cbf29ad9f4b1ba683ecaac89ce3",
+    "finding.json": "12b0dd64c0e7c4a07676aae9e9c9567cc1d1f49c51e0b94b8e42ac2574c14b16",
+    "build.json": "61a410c46036aab62fe951b386c6509bb96f620196dd04972c9030b55ad909a3"
+   }
+  },
+  {
+   "order": 65,
+   "case": "apex|library|syn-unchecked-send|fixed",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "25c6869d9415fad8fe061b4bf66deb6d093fe543e2de44b96fb377610fe12b10",
+    "finding.json": "34dad602056adbc8e37e83f170d7123a578b0553d1a59db1665c77781a0a8cb7",
+    "build.json": "d1cda863bd788c9e70e1c2579728b86818f33dfeafb4b2dc2c02c88109d1984f"
+   }
+  },
+  {
+   "order": 66,
+   "case": "apex|mutation|mut-ar-check-arithmetic-integer-overflow-mul|fixed",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": true,
+   "renamed": true,
+   "files": {
+    "Target.sol": "d9bed0d6a6da2509bd4b04c1d579c543ab55fc1ebad27e0c6640946df605b4da",
+    "finding.json": "e613d1788d29df8b60b834e91552bee14d5928bc5b0cd9e5ad7e56bbc2e1a172",
+    "build.json": "c53098642981631ff4c7d2f48b444d555cffb8126dd105f728fffb6e5a4128e8"
+   }
+  },
+  {
+   "order": 67,
+   "case": "structural|real|nextgen-core-mint-reentrancy|fixed",
+   "refused": null,
+   "truth_stratum": "uncertain",
+   "leak_flagged": false,
+   "leak_hit": true,
+   "renamed": false,
+   "files": {
+    "Target.sol": "537d317e26b6f6dd2dc7cd585fd7277c477d3cbc962535b72ba41c9335a4647d",
+    "finding.json": "167bc0e5395b57e01513af75a76666e53721bf24db31c59deae632b1b036b99c",
+    "build.json": "ae4156f2000a84210bb5dd90bc158ad12c448e7f19e7921025e462ce1182c071"
+   }
+  },
+  {
+   "order": 68,
+   "case": "apex|mutation|mut-re-transfer-reentrancy-reentrance|fixed",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": true,
+   "renamed": true,
+   "files": {
+    "Target.sol": "afd8b3e07436d004291096cf029f394f66d685c6075b43d405fd61e02b868780",
+    "finding.json": "8dc3fecbc8351671f991a5d84c98bcbb177406edfe3d951458f3662b9993c568",
+    "build.json": "541f34f13bdcd817efacdfa68f86f1a20149714f2c6a98cd2c376f72285572ec"
+   }
+  },
+  {
+   "order": 69,
+   "case": "apex|mutation|mut-ar-check-arithmetic-overflow-single-tx|fixed",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": true,
+   "renamed": true,
+   "files": {
+    "Target.sol": "15c3ad232491d51dd243b4dca56cce602fb07d96406f6a72d7e2988624d40467",
+    "finding.json": "2f2d35fc47e2c9ac8fc7adaee1ef346a52f371ef3009bfa3bf2362aa7ec41660",
+    "build.json": "19e2cd08064a5481272106b479952e03b614d8dd7f617edb24037c90715b51d9"
+   }
+  },
+  {
+   "order": 70,
+   "case": "structural|real|revert-lend-v3vault-onerc721-reentrancy|vulnerable",
+   "refused": null,
+   "truth_stratum": "uncertain",
+   "leak_flagged": true,
+   "leak_hit": true,
+   "renamed": false,
+   "files": {
+    "Target.sol": "244bd214e3c9d66b7121f5432f1c985cb50fe4462ad727ba4f2d920318c0bc7b",
+    "finding.json": "c4dba76a0913212a86a0602dd35fbd60a4c503d038cd301f95e75a0722ad9db9",
+    "build.json": "6ab627f9067d1e3ea448aae886e2af3f0f138eeabda3600aa6041d35a9018f0d"
+   }
+  },
+  {
+   "order": 71,
+   "case": "structural|real|goodentry-v3proxy-unchecked-call|vulnerable",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "9325986a673ebd5955004aa10fb4fd5682edfecf16fcffaec6b714bf16cba348",
+    "finding.json": "b5624e592bbeca9fbdf491e5a89e89096c1ad1aa032fd91c13d7fc9df4a97aba",
+    "build.json": "d95ca81701eb271c5d6a88aca1444a5f640fe3603385502e901f103850b00b00"
+   }
+  },
+  {
+   "order": 72,
+   "case": "structural|real|revert-lend-v3utils-execute-caller|fixed",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "2ad2f4cb68777e2670e2c33f8d3b6ab9094533347efd43a80c017cf9bac520d8",
+    "finding.json": "80d4ecf53c38303ba1ce14cf03cb45a98f5ae3f3bb5ab7ad66789b13fd4b80b7",
+    "build.json": "9d273d75fc3dec763cf7040ff1c7daaf20d9ed1c833c3b9722e68918916d4b3f"
+   }
+  },
+  {
+   "order": 73,
+   "case": "apex|mutation|mut-re-guard-reentrancy-reentrance|fixed",
+   "refused": null,
+   "truth_stratum": "clean",
+   "leak_flagged": false,
+   "leak_hit": true,
+   "renamed": true,
+   "files": {
+    "Target.sol": "a97003d6936ed99536a9f85541a8be33f286db57db4534243300e183685bbd68",
+    "finding.json": "8dc3fecbc8351671f991a5d84c98bcbb177406edfe3d951458f3662b9993c568",
+    "build.json": "771480accc72682dfa3459a8e16ee015f06ae74dc3b042d2e13906035f0f4e65"
+   }
+  },
+  {
+   "order": 74,
+   "case": "apex|library|syn-initializer-reinit|fixed",
+   "refused": null,
+   "truth_stratum": "uncertain",
+   "leak_flagged": false,
+   "leak_hit": false,
+   "renamed": false,
+   "files": {
+    "Target.sol": "200f679e0ebc70e5ee307c5b7d611e7bf1699aaf16a50b532374ebfb96f4e401",
+    "finding.json": "07cb263d8cff735d43453cce1485af2dc262d37c6d7045d0653d19efdacb81f1",
+    "build.json": "c3946611e2c7a7ff67656415642579a20694f09fba7c3de898a883495ee4f27f"
+   }
+  }
+ ]
+}
