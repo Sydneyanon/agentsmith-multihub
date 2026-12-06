@@ -1,0 +1,7503 @@
+{
+ "schema": "agentsmith-scout-1-result/1",
+ "complete": true,
+ "primary": {
+  "x": "E",
+  "y": "M",
+  "metric": "hit5",
+  "n": 94,
+  "x_hits": 18,
+  "y_hits": 49,
+  "b_x_only": 3,
+  "c_y_only": 34,
+  "p": 1.233129296451807e-07,
+  "verdict": "PASS"
+ },
+ "secondary": [
+  {
+   "x": "E",
+   "y": "M",
+   "metric": "hit3",
+   "n": 94,
+   "x_hits": 10,
+   "y_hits": 31,
+   "b_x_only": 8,
+   "c_y_only": 29,
+   "p": 0.0007528970600105822
+  },
+  {
+   "x": "E",
+   "y": "S3",
+   "metric": "hit5",
+   "n": 94,
+   "x_hits": 18,
+   "y_hits": 45,
+   "b_x_only": 3,
+   "c_y_only": 30,
+   "p": 1.4011748135089874e-06
+  },
+  {
+   "x": "E",
+   "y": "S3",
+   "metric": "hit3",
+   "n": 94,
+   "x_hits": 10,
+   "y_hits": 30,
+   "b_x_only": 6,
+   "c_y_only": 26,
+   "p": 0.0005350527353584766
+  },
+  {
+   "x": "S1",
+   "y": "S2",
+   "metric": "hit5",
+   "n": 94,
+   "x_hits": 45,
+   "y_hits": 48,
+   "b_x_only": 5,
+   "c_y_only": 8,
+   "p": 0.5810546875
+  },
+  {
+   "x": "S2",
+   "y": "S3",
+   "metric": "hit5",
+   "n": 94,
+   "x_hits": 48,
+   "y_hits": 45,
+   "b_x_only": 6,
+   "c_y_only": 3,
+   "p": 0.5078125
+  },
+  {
+   "x": "S1",
+   "y": "S3",
+   "metric": "hit5",
+   "n": 94,
+   "x_hits": 45,
+   "y_hits": 45,
+   "b_x_only": 10,
+   "c_y_only": 10,
+   "p": 1.0
+  }
+ ],
+ "projects_sign_test": {
+  "M_more": 9,
+  "E_more": 0,
+  "tie": 2,
+  "p_sign": 0.00390625
+ },
+ "false_suspects": {
+  "E": 35,
+  "S1": 18,
+  "S2": 18,
+  "S3": 21,
+  "M": 18
+ },
+ "projects": [
+  {
+   "contest": "2021-04-marginswap",
+   "arms": {
+    "E": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 5,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/RoleAware.sol",
+       "contract": "RoleAware",
+       "function": "updateRoleCache",
+       "lines": [
+        51,
+        51
+       ],
+       "class": "access-control",
+       "reason": "Structural access-control"
+      },
+      {
+       "rank": 2,
+       "file": "contracts/RoleAware.sol",
+       "contract": "RoleAware",
+       "function": "updateMainCharacterCache",
+       "lines": [
+        55,
+        55
+       ],
+       "class": "access-control",
+       "reason": "Structural access-control"
+      },
+      {
+       "rank": 3,
+       "file": "contracts/BaseLending.sol",
+       "contract": "BaseLending",
+       "function": "lendingTarget",
+       "lines": [
+        22,
+        22
+       ],
+       "class": "uninitialized-state",
+       "reason": "Slither uninitialized-state"
+      },
+      {
+       "rank": 4,
+       "file": "contracts/BondLending.sol",
+       "contract": "BondLending",
+       "function": "getBucketIndex",
+       "lines": [
+        26,
+        26
+       ],
+       "class": "uninitialized-state",
+       "reason": "Slither uninitialized-state"
+      },
+      {
+       "rank": 5,
+       "file": "contracts/BondLending.sol",
+       "contract": "BondLending",
+       "function": "calcBondYieldFP",
+       "lines": [
+        137,
+        174
+       ],
+       "class": "uninitialized-state",
+       "reason": "Slither uninitialized-state"
+      }
+     ]
+    },
+    "S1": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 3,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/CrossMarginAccounts.sol",
+       "contract": "CrossMarginAccounts",
+       "function": "addHolding",
+       "lines": [
+        58,
+        68
+       ],
+       "class": "accounting-rounding",
+       "reason": "holdsToken never set; holdingTokens duplicates make holdings count several times, so traders over-borrow"
+      },
+      {
+       "rank": 2,
+       "file": "contracts/CrossMarginAccounts.sol",
+       "contract": "CrossMarginAccounts",
+       "function": "belowMaintenanceThreshold",
+       "lines": [
+        194,
+        204
+       ],
+       "class": "liquidation-edge-economics",
+       "reason": "Inverted comparison lets healthy accounts be liquidated and blocks liquidation of under-water ones"
+      },
+      {
+       "rank": 3,
+       "file": "contracts/UniswapStyleLib.sol",
+       "contract": "UniswapStyleLib",
+       "function": "getAmountIn",
+       "lines": [
+        61,
+        63
+       ],
+       "class": "accounting-rounding",
+       "reason": "Denominator subtracts 997 instead of multiplying, so the input is about 1000x too large and protocol money is lost on exact-out swaps"
+      },
+      {
+       "rank": 4,
+       "file": "contracts/MarginRouter.sol",
+       "contract": "MarginRouter",
+       "function": "crossSwapExactTokensForTokens",
+       "lines": [
+        282,
+        305
+       ],
+       "class": "reentrancy",
+       "reason": "User-supplied pairs and tokens are not checked; a fake pair can re-enter or take borrowed money sent from the Fund"
+      },
+      {
+       "rank": 5,
+       "file": "contracts/CrossMarginLiquidation.sol",
+       "contract": "CrossMarginLiquidation",
+       "function": "calcLiquidationAmounts",
+       "lines": [
+        131,
+        135
+       ],
+       "class": "liquidation-edge-economics",
+       "reason": "Stake-attack records are paid but not deleted, so repeated calls pay attacker cuts, penalties and returns again"
+      }
+     ]
+    },
+    "S2": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 2,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/CrossMarginAccounts.sol",
+       "contract": "CrossMarginAccounts",
+       "function": "addHolding",
+       "lines": [
+        58,
+        68
+       ],
+       "class": "accounting-rounding",
+       "reason": "holdsToken never set true, so duplicate holdingTokens entries inflate collateral and let crossCloseAccount withdraw holdings multiple times"
+      },
+      {
+       "rank": 2,
+       "file": "contracts/CrossMarginAccounts.sol",
+       "contract": "CrossMarginAccounts",
+       "function": "belowMaintenanceThreshold",
+       "lines": [
+        194,
+        204
+       ],
+       "class": "liquidation-edge-economics",
+       "reason": "comparison inverted: returns true for healthy accounts, so solvent traders are liquidated and insolvent ones are not"
+      },
+      {
+       "rank": 3,
+       "file": "contracts/MarginRouter.sol",
+       "contract": "MarginRouter",
+       "function": "crossSwapExactTokensForTokens",
+       "lines": [
+        282,
+        305
+       ],
+       "class": "other",
+       "reason": "user-supplied pairs are never validated; Fund sends tokens[0] to an attacker-controlled fake pair"
+      },
+      {
+       "rank": 4,
+       "file": "contracts/PriceAware.sol",
+       "contract": "PriceAware",
+       "function": "getCurrentPriceInPeg",
+       "lines": [
+        60,
+        87
+       ],
+       "class": "oracle-price-manipulation",
+       "reason": "forceCurBlock path and zero-price fallback use manipulable AMM spot price for liquidation and borrow checks"
+      },
+      {
+       "rank": 5,
+       "file": "contracts/IncentiveDistribution.sol",
+       "contract": "IncentiveDistribution",
+       "function": "withdrawReward",
+       "lines": [
+        224,
+        262
+       ],
+       "class": "denial-of-service",
+       "reason": "requires isIncentiveReporter(msg.sender) yet pays msg.sender, so users can never claim rewards; intraDayLoss also never reset"
+      }
+     ]
+    },
+    "S3": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 2,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/CrossMarginAccounts.sol",
+       "contract": "CrossMarginAccounts",
+       "function": "addHolding",
+       "lines": [
+        58,
+        68
+       ],
+       "class": "accounting-rounding",
+       "reason": "holdsToken never set: duplicate holdingTokens entries inflate collateral and crossCloseAccount withdraws holdings multiple times"
+      },
+      {
+       "rank": 2,
+       "file": "contracts/MarginRouter.sol",
+       "contract": "MarginRouter",
+       "function": "crossSwapExactTokensForTokens",
+       "lines": [
+        282,
+        305
+       ],
+       "class": "other",
+       "reason": "user-supplied unvalidated pairs receive Fund tokens; fake pair or reentrancy steals protocol funds"
+      },
+      {
+       "rank": 3,
+       "file": "contracts/CrossMarginAccounts.sol",
+       "contract": "CrossMarginAccounts",
+       "function": "belowMaintenanceThreshold",
+       "lines": [
+        194,
+        204
+       ],
+       "class": "liquidation-edge-economics",
+       "reason": "condition inverted: healthy accounts are liquidated, underwater ones are not"
+      },
+      {
+       "rank": 4,
+       "file": "contracts/IncentiveDistribution.sol",
+       "contract": "IncentiveDistribution",
+       "function": "withdrawReward",
+       "lines": [
+        224,
+        262
+       ],
+       "class": "denial-of-service",
+       "reason": "requires incentive-reporter role so users can never withdraw their accrued MFI rewards"
+      },
+      {
+       "rank": 5,
+       "file": "contracts/PriceAware.sol",
+       "contract": "PriceAware",
+       "function": "getCurrentPriceInPeg",
+       "lines": [
+        60,
+        87
+       ],
+       "class": "oracle-price-manipulation",
+       "reason": "forceCurBlock path uses manipulable AMM spot price for liquidation and solvency checks"
+      }
+     ]
+    },
+    "M": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 2,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/CrossMarginAccounts.sol",
+       "contract": "CrossMarginAccounts",
+       "function": "addHolding",
+       "lines": [
+        58,
+        68
+       ],
+       "class": "accounting-rounding",
+       "reason": "holdsToken never set: duplicate holdingTokens entries inflate collateral and crossCloseAccount withdraws holdings multiple times",
+       "merge_votes": 3,
+       "merge_from": [
+        "S1",
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 2,
+       "file": "contracts/CrossMarginAccounts.sol",
+       "contract": "CrossMarginAccounts",
+       "function": "belowMaintenanceThreshold",
+       "lines": [
+        194,
+        204
+       ],
+       "class": "liquidation-edge-economics",
+       "reason": "comparison inverted: returns true for healthy accounts, so solvent traders are liquidated and insolvent ones are not",
+       "merge_votes": 3,
+       "merge_from": [
+        "S1",
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 2,
+       "file": "contracts/MarginRouter.sol",
+       "contract": "MarginRouter",
+       "function": "crossSwapExactTokensForTokens",
+       "lines": [
+        282,
+        305
+       ],
+       "class": "other",
+       "reason": "user-supplied unvalidated pairs receive Fund tokens; fake pair or reentrancy steals protocol funds",
+       "merge_votes": 3,
+       "merge_from": [
+        "S1",
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 4,
+       "file": "contracts/IncentiveDistribution.sol",
+       "contract": "IncentiveDistribution",
+       "function": "withdrawReward",
+       "lines": [
+        224,
+        262
+       ],
+       "class": "denial-of-service",
+       "reason": "requires incentive-reporter role so users can never withdraw their accrued MFI rewards",
+       "merge_votes": 2,
+       "merge_from": [
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 4,
+       "file": "contracts/PriceAware.sol",
+       "contract": "PriceAware",
+       "function": "getCurrentPriceInPeg",
+       "lines": [
+        60,
+        87
+       ],
+       "class": "oracle-price-manipulation",
+       "reason": "forceCurBlock path and zero-price fallback use manipulable AMM spot price for liquidation and borrow checks",
+       "merge_votes": 2,
+       "merge_from": [
+        "S2",
+        "S3"
+       ]
+      }
+     ]
+    }
+   },
+   "locations": [
+    {
+     "loc": "2021-04-marginswap#L01",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2021-04-marginswap#L02",
+     "max_severity": "High",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2021-04-marginswap#L03",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2021-04-marginswap#L04",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2021-04-marginswap#L05",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "contest": "2021-09-defiProtocol",
+   "arms": {
+    "E": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 2,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/contracts/Auction.sol",
+       "contract": "Auction",
+       "function": "bondForRebalance",
+       "lines": [
+        64,
+        64
+       ],
+       "class": "access-control",
+       "reason": "Structural access-control"
+      },
+      {
+       "rank": 2,
+       "file": "contracts/contracts/Auction.sol",
+       "contract": "Auction",
+       "function": "settleAuction",
+       "lines": [
+        82,
+        82
+       ],
+       "class": "reentrancy",
+       "reason": "Structural reentrancy"
+      },
+      {
+       "rank": 3,
+       "file": "contracts/contracts/Auction.sol",
+       "contract": "Auction",
+       "function": "bondBurn",
+       "lines": [
+        123,
+        123
+       ],
+       "class": "access-control",
+       "reason": "Structural access-control"
+      },
+      {
+       "rank": 4,
+       "file": "contracts/contracts/Auction.sol",
+       "contract": "Auction",
+       "function": "addBounty",
+       "lines": [
+        129,
+        129
+       ],
+       "class": "access-control",
+       "reason": "Structural access-control"
+      },
+      {
+       "rank": 5,
+       "file": "contracts/contracts/Basket.sol",
+       "contract": "Basket",
+       "function": "initialize",
+       "lines": [
+        37,
+        37
+       ],
+       "class": "initializer",
+       "reason": "Structural initializer"
+      }
+     ]
+    },
+    "S1": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 1,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/contracts/Auction.sol",
+       "contract": "Auction",
+       "function": "withdrawBounty",
+       "lines": [
+        143,
+        147
+       ],
+       "class": "other",
+       "reason": "bounty.active cleared on memory copy, bounties claimable repeatedly to drain all bounty funds"
+      },
+      {
+       "rank": 2,
+       "file": "contracts/contracts/Basket.sol",
+       "contract": "Basket",
+       "function": "initialize",
+       "lines": [
+        36,
+        47
+       ],
+       "class": "access-control-init",
+       "reason": "no initializer guard; anyone can re-initialize basket, set publisher/auction and steal underlying"
+      },
+      {
+       "rank": 3,
+       "file": "contracts/contracts/Basket.sol",
+       "contract": "Basket",
+       "function": "handleFees",
+       "lines": [
+        114,
+        125
+       ],
+       "class": "denial-of-service",
+       "reason": "fee = supply*feePct/(BASE-feePct) reverts or explodes when feePct>=BASE, locking mint/burn"
+      },
+      {
+       "rank": 4,
+       "file": "contracts/contracts/Auction.sol",
+       "contract": "Auction",
+       "function": "settleAuction",
+       "lines": [
+        89,
+        99
+       ],
+       "class": "liquidation-edge-economics",
+       "reason": "newRatio = a - b underflows (locking settlement) or approaches zero letting bonder withdraw nearly all underlying"
+      },
+      {
+       "rank": 5,
+       "file": "contracts/contracts/Basket.sol",
+       "contract": "Basket",
+       "function": "pullUnderlying",
+       "lines": [
+        237,
+        242
+       ],
+       "class": "accounting-rounding",
+       "reason": "tokenAmount rounds down to zero for small amounts, minting basket tokens without depositing underlying"
+      }
+     ]
+    },
+    "S2": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 1,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/contracts/Auction.sol",
+       "contract": "Auction",
+       "function": "withdrawBounty",
+       "lines": [
+        143,
+        147
+       ],
+       "class": "accounting-rounding",
+       "reason": "active flag cleared on memory copy only; same bounty claimable repeatedly, draining all bounties"
+      },
+      {
+       "rank": 2,
+       "file": "contracts/contracts/Basket.sol",
+       "contract": "Basket",
+       "function": "initialize",
+       "lines": [
+        36,
+        47
+       ],
+       "class": "access-control-init",
+       "reason": "no initializer guard; anyone can re-initialize, set publisher/auction and get max approvals to drain underlying"
+      },
+      {
+       "rank": 3,
+       "file": "contracts/contracts/Basket.sol",
+       "contract": "Basket",
+       "function": "handleFees",
+       "lines": [
+        116,
+        125
+       ],
+       "class": "denial-of-service",
+       "reason": "feePct can reach BASE, so BASE - feePct reverts and blocks mint/burn; fee math miscomputes dilution"
+      },
+      {
+       "rank": 4,
+       "file": "contracts/contracts/Auction.sol",
+       "contract": "Auction",
+       "function": "settleAuction",
+       "lines": [
+        85,
+        99
+       ],
+       "class": "liquidation-edge-economics",
+       "reason": "bonder withdraws arbitrary basket tokens with only pending-token balances checked; newRatio a-b underflow reverts settlement"
+      },
+      {
+       "rank": 5,
+       "file": "contracts/contracts/Basket.sol",
+       "contract": "Basket",
+       "function": "publishNewIndex",
+       "lines": [
+        173,
+        187
+       ],
+       "class": "governance",
+       "reason": "publisher can kill an unbonded auction and swap weights; new weights silently ignored when starting an auction"
+      }
+     ]
+    },
+    "S3": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 1,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/contracts/Auction.sol",
+       "contract": "Auction",
+       "function": "withdrawBounty",
+       "lines": [
+        140,
+        151
+       ],
+       "class": "accounting-rounding",
+       "reason": "bounty.active cleared only on a memory copy; same bounty claimable repeatedly"
+      },
+      {
+       "rank": 2,
+       "file": "contracts/contracts/Basket.sol",
+       "contract": "Basket",
+       "function": "initialize",
+       "lines": [
+        36,
+        47
+       ],
+       "class": "access-control-init",
+       "reason": "no initializer guard; anyone re-initializes, sets own auction/publisher, gets max approvals on all underlying"
+      },
+      {
+       "rank": 3,
+       "file": "contracts/contracts/Auction.sol",
+       "contract": "Auction",
+       "function": "settleAuction",
+       "lines": [
+        85,
+        104
+       ],
+       "class": "liquidation-edge-economics",
+       "reason": "bonder pulls arbitrary outputs; newRatio from multiplier/decrement unbounded lets bonder drain value beyond bond"
+      },
+      {
+       "rank": 4,
+       "file": "contracts/contracts/Basket.sol",
+       "contract": "Basket",
+       "function": "handleFees",
+       "lines": [
+        114,
+        125
+       ],
+       "class": "denial-of-service",
+       "reason": "feePct >= BASE underflows BASE - feePct, reverting all mint/burn and locking funds"
+      },
+      {
+       "rank": 5,
+       "file": "contracts/contracts/Basket.sol",
+       "contract": "Basket",
+       "function": "auctionBurn",
+       "lines": [
+        102,
+        108
+       ],
+       "class": "accounting-rounding",
+       "reason": "burning forfeited bond does not raise ibRatio, so its underlying stays stuck in the basket"
+      }
+     ]
+    },
+    "M": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 1,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/contracts/Auction.sol",
+       "contract": "Auction",
+       "function": "withdrawBounty",
+       "lines": [
+        140,
+        151
+       ],
+       "class": "accounting-rounding",
+       "reason": "bounty.active cleared only on a memory copy; same bounty claimable repeatedly",
+       "merge_votes": 3,
+       "merge_from": [
+        "S1",
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 2,
+       "file": "contracts/contracts/Basket.sol",
+       "contract": "Basket",
+       "function": "initialize",
+       "lines": [
+        36,
+        47
+       ],
+       "class": "access-control-init",
+       "reason": "no initializer guard; anyone re-initializes, sets own auction/publisher, gets max approvals on all underlying",
+       "merge_votes": 3,
+       "merge_from": [
+        "S1",
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 3,
+       "file": "contracts/contracts/Basket.sol",
+       "contract": "Basket",
+       "function": "handleFees",
+       "lines": [
+        116,
+        125
+       ],
+       "class": "denial-of-service",
+       "reason": "feePct can reach BASE, so BASE - feePct reverts and blocks mint/burn; fee math miscomputes dilution",
+       "merge_votes": 3,
+       "merge_from": [
+        "S1",
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 3,
+       "file": "contracts/contracts/Auction.sol",
+       "contract": "Auction",
+       "function": "settleAuction",
+       "lines": [
+        85,
+        104
+       ],
+       "class": "liquidation-edge-economics",
+       "reason": "bonder pulls arbitrary outputs; newRatio from multiplier/decrement unbounded lets bonder drain value beyond bond",
+       "merge_votes": 3,
+       "merge_from": [
+        "S1",
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 5,
+       "file": "contracts/contracts/Basket.sol",
+       "contract": "Basket",
+       "function": "auctionBurn",
+       "lines": [
+        102,
+        108
+       ],
+       "class": "accounting-rounding",
+       "reason": "burning forfeited bond does not raise ibRatio, so its underlying stays stuck in the basket",
+       "merge_votes": 1,
+       "merge_from": [
+        "S3"
+       ]
+      }
+     ]
+    }
+   },
+   "locations": [
+    {
+     "loc": "2021-09-defiProtocol#L01",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 4,
+       "hit5": true,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 4,
+       "hit5": true,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 3,
+       "hit5": true,
+       "hit3": true
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 4,
+       "hit5": true,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2021-09-defiProtocol#L02",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 4,
+       "hit5": true,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 4,
+       "hit5": true,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 3,
+       "hit5": true,
+       "hit3": true
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 4,
+       "hit5": true,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2021-09-defiProtocol#L03",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 4,
+       "hit5": true,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 4,
+       "hit5": true,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 3,
+       "hit5": true,
+       "hit3": true
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 4,
+       "hit5": true,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2021-09-defiProtocol#L04",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      }
+     }
+    },
+    {
+     "loc": "2021-09-defiProtocol#L05",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2021-09-defiProtocol#L06",
+     "max_severity": "High",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 5,
+       "hit5": true,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 5,
+       "hit5": true,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2021-09-defiProtocol#L07",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 5,
+       "hit5": true,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 5,
+       "hit5": true,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2021-09-defiProtocol#L08",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2021-09-defiProtocol#L09",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 3,
+       "hit5": true,
+       "hit3": true
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 3,
+       "hit5": true,
+       "hit3": true
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 4,
+       "hit5": true,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 3,
+       "hit5": true,
+       "hit3": true
+      }
+     }
+    },
+    {
+     "loc": "2021-09-defiProtocol#L10",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 3,
+       "hit5": true,
+       "hit3": true
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 3,
+       "hit5": true,
+       "hit3": true
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 4,
+       "hit5": true,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 3,
+       "hit5": true,
+       "hit3": true
+      }
+     }
+    },
+    {
+     "loc": "2021-09-defiProtocol#L11",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2021-09-defiProtocol#L12",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2021-09-defiProtocol#L13",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "contest": "2021-10-defiProtocol",
+   "arms": {
+    "E": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 3,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/contracts/Auction.sol",
+       "contract": "Auction",
+       "function": "bondForRebalance",
+       "lines": [
+        67,
+        67
+       ],
+       "class": "access-control",
+       "reason": "Structural access-control"
+      },
+      {
+       "rank": 2,
+       "file": "contracts/contracts/Auction.sol",
+       "contract": "Auction",
+       "function": "bondBurn",
+       "lines": [
+        130,
+        130
+       ],
+       "class": "access-control",
+       "reason": "Structural access-control"
+      },
+      {
+       "rank": 3,
+       "file": "contracts/contracts/Auction.sol",
+       "contract": "Auction",
+       "function": "addBounty",
+       "lines": [
+        136,
+        136
+       ],
+       "class": "access-control",
+       "reason": "Structural access-control"
+      },
+      {
+       "rank": 4,
+       "file": "contracts/contracts/Auction.sol",
+       "contract": "Auction",
+       "function": "settleAuction",
+       "lines": [
+        110,
+        110
+       ],
+       "class": "other",
+       "reason": "Weirdness W2 w2-cowrite-gap"
+      },
+      {
+       "rank": 5,
+       "file": "contracts/contracts/Basket.sol",
+       "contract": "Basket",
+       "function": "initialize",
+       "lines": [
+        49,
+        49
+       ],
+       "class": "other",
+       "reason": "Weirdness W2 w2-cowrite-gap"
+      }
+     ]
+    },
+    "S1": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 2,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/contracts/Basket.sol",
+       "contract": "Basket",
+       "function": "mint",
+       "lines": [
+        83,
+        87
+       ],
+       "class": "denial-of-service",
+       "reason": "mint and mintTo are both nonReentrant; mint calls mintTo, so it always reverts"
+      },
+      {
+       "rank": 2,
+       "file": "contracts/contracts/Auction.sol",
+       "contract": "Auction",
+       "function": "settleAuction",
+       "lines": [
+        95,
+        97
+       ],
+       "class": "denial-of-service",
+       "reason": "newRatio = a - b underflows when bondBlock - auctionStart is large, so settlement is blocked and the bond is burned"
+      },
+      {
+       "rank": 3,
+       "file": "contracts/contracts/Basket.sol",
+       "contract": "Basket",
+       "function": "handleFees",
+       "lines": [
+        130,
+        135
+       ],
+       "class": "accounting-rounding",
+       "reason": "BASE - feePct underflows when feePct >= BASE, locking mint/burn; large fees with no cap dilute holders"
+      },
+      {
+       "rank": 4,
+       "file": "contracts/contracts/Basket.sol",
+       "contract": "Basket",
+       "function": "publishNewIndex",
+       "lines": [
+        189,
+        203
+       ],
+       "class": "governance",
+       "reason": "re-call ignores new weights and starts an auction on stale ones; killAuction lets the publisher swap weights around the timelock"
+      },
+      {
+       "rank": 5,
+       "file": "contracts/contracts/Basket.sol",
+       "contract": "Basket",
+       "function": "pullUnderlying",
+       "lines": [
+        256,
+        261
+       ],
+       "class": "accounting-rounding",
+       "reason": "per-token amounts round down, so minters underpay and existing holders are diluted"
+      }
+     ]
+    },
+    "S2": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 2,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/contracts/Auction.sol",
+       "contract": "Auction",
+       "function": "settleAuction",
+       "lines": [
+        86,
+        108
+       ],
+       "class": "other",
+       "reason": "Bonder chooses the output tokens and amounts, the new ratio depends on bond timing, and the check only covers the pending tokens, so the bonder can over-withdraw the basket or set ibRatio; a - b can underflow."
+      },
+      {
+       "rank": 2,
+       "file": "contracts/contracts/Basket.sol",
+       "contract": "Basket",
+       "function": "handleFees",
+       "lines": [
+        128,
+        138
+       ],
+       "class": "accounting-rounding",
+       "reason": "Fee formula divides by (BASE - feePct), so it over-mints and underflows when feePct >= BASE (long gap or high licenseFee), and then mint and burn revert."
+      },
+      {
+       "rank": 3,
+       "file": "contracts/contracts/Basket.sol",
+       "contract": "Basket",
+       "function": "publishNewIndex",
+       "lines": [
+        189,
+        203
+       ],
+       "class": "governance",
+       "reason": "After the timelock it starts the auction with stale pendingWeights, ignoring the arguments, and it can kill an unbonded auction and replace the weights without a new timelock."
+      },
+      {
+       "rank": 4,
+       "file": "contracts/contracts/Factory.sol",
+       "contract": "Factory",
+       "function": "createBasket",
+       "lines": [
+        93,
+        111
+       ],
+       "class": "mev-frontrunning",
+       "reason": "Anyone can instantiate anyone's proposal and become the initial minter, front-running the proposer."
+      },
+      {
+       "rank": 5,
+       "file": "contracts/contracts/Basket.sol",
+       "contract": "Basket",
+       "function": "pullUnderlying",
+       "lines": [
+        256,
+        261
+       ],
+       "class": "accounting-rounding",
+       "reason": "tokenAmount rounds down when minting, so minters underpay for the shares they get and existing holders are diluted."
+      }
+     ]
+    },
+    "S3": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 4,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/contracts/Auction.sol",
+       "contract": "Auction",
+       "function": "settleAuction",
+       "lines": [
+        90,
+        105
+       ],
+       "class": "liquidation-edge-economics",
+       "reason": "bonder withdraws arbitrary basket tokens; only check uses newRatio that shrinks with late bonding, enabling basket drain"
+      },
+      {
+       "rank": 2,
+       "file": "contracts/contracts/Basket.sol",
+       "contract": "Basket",
+       "function": "handleFees",
+       "lines": [
+        128,
+        139
+       ],
+       "class": "accounting-rounding",
+       "reason": "fee formula supply*feePct/(BASE-feePct) is wrong and reverts when feePct>=BASE, locking mint/burn and diluting holders"
+      },
+      {
+       "rank": 3,
+       "file": "contracts/contracts/Basket.sol",
+       "contract": "Basket",
+       "function": "publishNewIndex",
+       "lines": [
+        189,
+        203
+       ],
+       "class": "governance",
+       "reason": "during an unbonded auction publisher kills it and swaps pending weights without restarting timelock; can front-run bonders"
+      },
+      {
+       "rank": 4,
+       "file": "contracts/contracts/Auction.sol",
+       "contract": "Auction",
+       "function": "withdrawBounty",
+       "lines": [
+        147,
+        158
+       ],
+       "class": "other",
+       "reason": "settling bonder can claim any active bounty, including bounties meant for other/future rebalances"
+      },
+      {
+       "rank": 5,
+       "file": "contracts/contracts/Basket.sol",
+       "contract": "Basket",
+       "function": "changeLicenseFee",
+       "lines": [
+        167,
+        175
+       ],
+       "class": "governance",
+       "reason": "no upper bound on licenseFee lets publisher mint most supply to self or brick mint/burn via handleFees"
+      }
+     ]
+    },
+    "M": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 2,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/contracts/Auction.sol",
+       "contract": "Auction",
+       "function": "settleAuction",
+       "lines": [
+        90,
+        105
+       ],
+       "class": "liquidation-edge-economics",
+       "reason": "bonder withdraws arbitrary basket tokens; only check uses newRatio that shrinks with late bonding, enabling basket drain",
+       "merge_votes": 3,
+       "merge_from": [
+        "S1",
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 2,
+       "file": "contracts/contracts/Basket.sol",
+       "contract": "Basket",
+       "function": "handleFees",
+       "lines": [
+        128,
+        139
+       ],
+       "class": "accounting-rounding",
+       "reason": "fee formula supply*feePct/(BASE-feePct) is wrong and reverts when feePct>=BASE, locking mint/burn and diluting holders",
+       "merge_votes": 3,
+       "merge_from": [
+        "S1",
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 3,
+       "file": "contracts/contracts/Basket.sol",
+       "contract": "Basket",
+       "function": "publishNewIndex",
+       "lines": [
+        189,
+        203
+       ],
+       "class": "governance",
+       "reason": "during an unbonded auction publisher kills it and swaps pending weights without restarting timelock; can front-run bonders",
+       "merge_votes": 3,
+       "merge_from": [
+        "S1",
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 5,
+       "file": "contracts/contracts/Basket.sol",
+       "contract": "Basket",
+       "function": "pullUnderlying",
+       "lines": [
+        256,
+        261
+       ],
+       "class": "accounting-rounding",
+       "reason": "tokenAmount rounds down when minting, so minters underpay for the shares they get and existing holders are diluted.",
+       "merge_votes": 2,
+       "merge_from": [
+        "S1",
+        "S2"
+       ]
+      },
+      {
+       "rank": 1,
+       "file": "contracts/contracts/Basket.sol",
+       "contract": "Basket",
+       "function": "mint",
+       "lines": [
+        83,
+        87
+       ],
+       "class": "denial-of-service",
+       "reason": "mint and mintTo are both nonReentrant; mint calls mintTo, so it always reverts",
+       "merge_votes": 1,
+       "merge_from": [
+        "S1"
+       ]
+      }
+     ]
+    }
+   },
+   "locations": [
+    {
+     "loc": "2021-10-defiProtocol#L01",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": 4,
+       "hit5": true,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      }
+     }
+    },
+    {
+     "loc": "2021-10-defiProtocol#L02",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 5,
+       "hit5": true,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2021-10-defiProtocol#L03",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 5,
+       "hit5": true,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 5,
+       "hit5": true,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 4,
+       "hit5": true,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2021-10-defiProtocol#L04",
+     "max_severity": "High",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "contest": "2021-12-perennial",
+   "arms": {
+    "E": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 5,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "protocol/contracts/collateral/Collateral.sol",
+       "contract": "Collateral",
+       "function": "initialize",
+       "lines": [
+        39,
+        39
+       ],
+       "class": "initializer",
+       "reason": "Structural initializer"
+      },
+      {
+       "rank": 2,
+       "file": "protocol/contracts/incentivizer/Incentivizer.sol",
+       "contract": "Incentivizer",
+       "function": "initialize",
+       "lines": [
+        49,
+        49
+       ],
+       "class": "initializer",
+       "reason": "Structural initializer"
+      },
+      {
+       "rank": 3,
+       "file": "protocol/contracts/incentivizer/Incentivizer.sol",
+       "contract": "Incentivizer",
+       "function": "close",
+       "lines": [
+        119,
+        119
+       ],
+       "class": "reentrancy",
+       "reason": "Structural reentrancy"
+      },
+      {
+       "rank": 4,
+       "file": "protocol/contracts/product/Product.sol",
+       "contract": "Product",
+       "function": "initialize",
+       "lines": [
+        50,
+        50
+       ],
+       "class": "initializer",
+       "reason": "Structural initializer"
+      },
+      {
+       "rank": 5,
+       "file": "protocol/contracts/product/Product.sol",
+       "contract": "Product",
+       "function": "closeAll",
+       "lines": [
+        125,
+        125
+       ],
+       "class": "reentrancy",
+       "reason": "Structural reentrancy"
+      }
+     ]
+    },
+    "S1": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 2,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "protocol/contracts/collateral/types/OptimisticLedger.sol",
+       "contract": "OptimisticLedgerLib",
+       "function": "settleAccount",
+       "lines": [
+        63,
+        74
+       ],
+       "class": "accounting-rounding",
+       "reason": "shortfall already includes self.shortfall and is added to it again, double-counting product shortfall on each negative settlement"
+      },
+      {
+       "rank": 2,
+       "file": "protocol/contracts/product/types/accumulator/VersionedAccumulator.sol",
+       "contract": "VersionedAccumulatorLib",
+       "function": "accumulateFunding",
+       "lines": [
+        109,
+        115
+       ],
+       "class": "accounting-rounding",
+       "reason": "takers are charged funding net of fee while the fee is also debited from ledger total, making the collateral pool insolvent"
+      },
+      {
+       "rank": 3,
+       "file": "protocol/contracts/collateral/Collateral.sol",
+       "contract": "Collateral",
+       "function": "withdrawTo",
+       "lines": [
+        67,
+        76
+       ],
+       "class": "liquidation-edge-economics",
+       "reason": "no product/account settlement before withdrawal, so stale balance lets losers withdraw collateral they no longer own"
+      },
+      {
+       "rank": 4,
+       "file": "protocol/contracts/product/Product.sol",
+       "contract": "Product",
+       "function": "closeAll",
+       "lines": [
+        240,
+        249
+       ],
+       "class": "liquidation-edge-economics",
+       "reason": "liquidation flag never reset: maintenance reads zero while position is still live, enabling full withdrawal and permanent account lock"
+      },
+      {
+       "rank": 5,
+       "file": "protocol/contracts/oracle/ChainlinkOracle.sol",
+       "contract": "ChainlinkOracle",
+       "function": "sync",
+       "lines": [
+        50,
+        60
+       ],
+       "class": "oracle-price-manipulation",
+       "reason": "latestRoundData price is used with no staleness, round-completeness or positive-price checks"
+      }
+     ]
+    },
+    "S2": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 3,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "protocol/contracts/collateral/types/OptimisticLedger.sol",
+       "contract": "OptimisticLedgerLib",
+       "function": "settleAccount",
+       "lines": [
+        63,
+        74
+       ],
+       "class": "accounting-rounding",
+       "reason": "shortfall already includes self.shortfall and is added to it again, double counting product shortfall"
+      },
+      {
+       "rank": 2,
+       "file": "protocol/contracts/product/Product.sol",
+       "contract": "Product",
+       "function": "closeAll",
+       "lines": [
+        240,
+        249
+       ],
+       "class": "denial-of-service",
+       "reason": "liquidation flag set but never cleared, so a liquidated account is locked out of the product forever"
+      },
+      {
+       "rank": 3,
+       "file": "protocol/contracts/product/types/accumulator/VersionedAccumulator.sol",
+       "contract": "VersionedAccumulatorLib",
+       "function": "accumulateFunding",
+       "lines": [
+        109,
+        115
+       ],
+       "class": "accounting-rounding",
+       "reason": "taker pays funding net of fee while fee is still debited from product total, so the ledger becomes insolvent"
+      },
+      {
+       "rank": 4,
+       "file": "protocol/contracts/factory/Factory.sol",
+       "contract": "Factory",
+       "function": "initialize",
+       "lines": [
+        59,
+        77
+       ],
+       "class": "access-control-init",
+       "reason": "unprotected initialize and a prior createController let an attacker own controller 0, the protocol owner, or block initialisation"
+      },
+      {
+       "rank": 5,
+       "file": "protocol/contracts/oracle/ChainlinkOracle.sol",
+       "contract": "ChainlinkOracle",
+       "function": "sync",
+       "lines": [
+        50,
+        60
+       ],
+       "class": "oracle-price-manipulation",
+       "reason": "no check for stale, zero or negative Chainlink answers before committing a new oracle version"
+      }
+     ]
+    },
+    "S3": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 4,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "protocol/contracts/collateral/types/OptimisticLedger.sol",
+       "contract": "OptimisticLedgerLib",
+       "function": "settleAccount",
+       "lines": [
+        63,
+        74
+       ],
+       "class": "accounting-rounding",
+       "reason": "existing shortfall is added twice (shortfall = self.shortfall + deficit, then self.shortfall += shortfall), inflating the recorded insolvency"
+      },
+      {
+       "rank": 2,
+       "file": "protocol/contracts/product/Product.sol",
+       "contract": "Product",
+       "function": "closeAll",
+       "lines": [
+        240,
+        249
+       ],
+       "class": "denial-of-service",
+       "reason": "liquidation flag set but never cleared anywhere; liquidated account is locked forever and its maintenance is permanently 0"
+      },
+      {
+       "rank": 3,
+       "file": "protocol/contracts/product/types/accumulator/VersionedAccumulator.sol",
+       "contract": "VersionedAccumulatorLib",
+       "function": "accumulateFunding",
+       "lines": [
+        109,
+        115
+       ],
+       "class": "accounting-rounding",
+       "reason": "taker debited fundingIncludingFee instead of full funding while the fee is still removed from the ledger total, creating unbacked fees"
+      },
+      {
+       "rank": 4,
+       "file": "protocol/contracts/factory/Factory.sol",
+       "contract": "Factory",
+       "function": "initialize",
+       "lines": [
+        59,
+        77
+       ],
+       "class": "access-control-init",
+       "reason": "unprotected initialize: first caller becomes controller 0 owner (protocol owner) and pauser"
+      },
+      {
+       "rank": 5,
+       "file": "protocol/contracts/incentivizer/Incentivizer.sol",
+       "contract": "Incentivizer",
+       "function": "end",
+       "lines": [
+        100,
+        106
+       ],
+       "class": "denial-of-service",
+       "reason": "end callable after completion moves versionComplete later; over-accrued rewards underflow available.sub and brick product syncAccount"
+      }
+     ]
+    },
+    "M": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 3,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "protocol/contracts/collateral/types/OptimisticLedger.sol",
+       "contract": "OptimisticLedgerLib",
+       "function": "settleAccount",
+       "lines": [
+        63,
+        74
+       ],
+       "class": "accounting-rounding",
+       "reason": "existing shortfall is added twice (shortfall = self.shortfall + deficit, then self.shortfall += shortfall), inflating the recorded insolvency",
+       "merge_votes": 3,
+       "merge_from": [
+        "S1",
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 2,
+       "file": "protocol/contracts/product/Product.sol",
+       "contract": "Product",
+       "function": "closeAll",
+       "lines": [
+        240,
+        249
+       ],
+       "class": "denial-of-service",
+       "reason": "liquidation flag set but never cleared anywhere; liquidated account is locked forever and its maintenance is permanently 0",
+       "merge_votes": 3,
+       "merge_from": [
+        "S1",
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 2,
+       "file": "protocol/contracts/product/types/accumulator/VersionedAccumulator.sol",
+       "contract": "VersionedAccumulatorLib",
+       "function": "accumulateFunding",
+       "lines": [
+        109,
+        115
+       ],
+       "class": "accounting-rounding",
+       "reason": "takers are charged funding net of fee while the fee is also debited from ledger total, making the collateral pool insolvent",
+       "merge_votes": 3,
+       "merge_from": [
+        "S1",
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 4,
+       "file": "protocol/contracts/factory/Factory.sol",
+       "contract": "Factory",
+       "function": "initialize",
+       "lines": [
+        59,
+        77
+       ],
+       "class": "access-control-init",
+       "reason": "unprotected initialize: first caller becomes controller 0 owner (protocol owner) and pauser",
+       "merge_votes": 2,
+       "merge_from": [
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 5,
+       "file": "protocol/contracts/oracle/ChainlinkOracle.sol",
+       "contract": "ChainlinkOracle",
+       "function": "sync",
+       "lines": [
+        50,
+        60
+       ],
+       "class": "oracle-price-manipulation",
+       "reason": "no check for stale, zero or negative Chainlink answers before committing a new oracle version",
+       "merge_votes": 2,
+       "merge_from": [
+        "S1",
+        "S2"
+       ]
+      }
+     ]
+    }
+   },
+   "locations": [
+    {
+     "loc": "2021-12-perennial#L01",
+     "max_severity": "High",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 3,
+       "hit5": true,
+       "hit3": true
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2021-12-perennial#L02",
+     "max_severity": "High",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "contest": "2022-03-prepo",
+   "arms": {
+    "E": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 3,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/core/AccountAccessController.sol",
+       "contract": "AccountAccessController",
+       "function": "allowSelf",
+       "lines": [
+        69,
+        69
+       ],
+       "class": "other",
+       "reason": "Weirdness W1 w1-guard-gap"
+      },
+      {
+       "rank": 2,
+       "file": "contracts/core/Collateral.sol",
+       "contract": "Collateral",
+       "function": "initialize",
+       "lines": [
+        38,
+        38
+       ],
+       "class": "other",
+       "reason": "Weirdness W2 w2-cowrite-gap"
+      },
+      {
+       "rank": 3,
+       "file": "contracts/core/SingleStrategyController.sol",
+       "contract": "SingleStrategyController",
+       "function": "deposit",
+       "lines": [
+        32,
+        40
+       ],
+       "class": "access-control",
+       "reason": "Slither arbitrary-send-erc20"
+      },
+      {
+       "rank": 4,
+       "file": "contracts/core/Collateral.sol",
+       "contract": "Collateral",
+       "function": "deposit",
+       "lines": [
+        52,
+        93
+       ],
+       "class": "other",
+       "reason": "Slither unused-return"
+      },
+      {
+       "rank": 5,
+       "file": "contracts/core/SingleStrategyController.sol",
+       "contract": "SingleStrategyController",
+       "function": "migrate",
+       "lines": [
+        51,
+        72
+       ],
+       "class": "other",
+       "reason": "Slither unused-return"
+      }
+     ]
+    },
+    "S1": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 2,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/core/Collateral.sol",
+       "contract": "Collateral",
+       "function": "initiateWithdrawal",
+       "lines": [
+        95,
+        104
+       ],
+       "class": "other",
+       "reason": "Shares not locked after initiation; transfer and re-initiate on other accounts bypasses the withdrawal delay"
+      },
+      {
+       "rank": 2,
+       "file": "contracts/core/Collateral.sol",
+       "contract": "Collateral",
+       "function": "deposit",
+       "lines": [
+        75,
+        90
+       ],
+       "class": "erc4626-share-inflation",
+       "reason": "First depositor plus donation to strategy inflates share price so victims mint ~0 shares; _valueBefore=0 divides by zero"
+      },
+      {
+       "rank": 3,
+       "file": "contracts/core/PrePOMarket.sol",
+       "contract": "PrePOMarket",
+       "function": "mintLongShortTokens",
+       "lines": [
+        107,
+        110
+       ],
+       "class": "other",
+       "reason": "Expiry time never enforced; minting continues after market expiry"
+      },
+      {
+       "rank": 4,
+       "file": "contracts/core/PrePOMarket.sol",
+       "contract": "PrePOMarket",
+       "function": "setFinalLongPrice",
+       "lines": [
+        180,
+        195
+       ],
+       "class": "governance",
+       "reason": "Final price can be reset repeatedly and before expiry, changing payouts after redemptions have begun"
+      },
+      {
+       "rank": 5,
+       "file": "contracts/core/Collateral.sol",
+       "contract": "Collateral",
+       "function": "withdraw",
+       "lines": [
+        147,
+        155
+       ],
+       "class": "accounting-rounding",
+       "reason": "Amount owed priced only on strategy value, not totalAssets; actual strategy shortfall passed to the withdrawer unevenly"
+      }
+     ]
+    },
+    "S2": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 2,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/core/Collateral.sol",
+       "contract": "Collateral",
+       "function": "deposit",
+       "lines": [
+        81,
+        91
+       ],
+       "class": "erc4626-share-inflation",
+       "reason": "First depositor mints 1 wei share then donates to strategy to inflate _valueBefore; later deposits round to 0 shares"
+      },
+      {
+       "rank": 2,
+       "file": "contracts/core/Collateral.sol",
+       "contract": "Collateral",
+       "function": "initiateWithdrawal",
+       "lines": [
+        95,
+        104
+       ],
+       "class": "other",
+       "reason": "Withdrawal request only checks balance at initiation and is not tied to shares; delay bypassed via pre-initiated requests on several accounts plus share transfers"
+      },
+      {
+       "rank": 3,
+       "file": "contracts/core/Collateral.sol",
+       "contract": "Collateral",
+       "function": "withdraw",
+       "lines": [
+        147,
+        155
+       ],
+       "class": "accounting-rounding",
+       "reason": "Owed computed from strategyController.totalValue ignoring latent vault balance and trusting strategy payout; share pricing inconsistent with deposit"
+      },
+      {
+       "rank": 4,
+       "file": "contracts/core/PrePOMarket.sol",
+       "contract": "PrePOMarket",
+       "function": "setFinalLongPrice",
+       "lines": [
+        180,
+        195
+       ],
+       "class": "access-control-init",
+       "reason": "No expiry check and no one-time lock: final price can be set early or changed after redemptions start"
+      },
+      {
+       "rank": 5,
+       "file": "contracts/core/DepositHook.sol",
+       "contract": "DepositHook",
+       "function": "hook",
+       "lines": [
+        26,
+        37
+       ],
+       "class": "accounting-rounding",
+       "reason": "Records _finalAmount (whole vault balance incl. latent funds) instead of user's _amount, breaking per-account/global deposit caps"
+      }
+     ]
+    },
+    "S3": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 2,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/core/Collateral.sol",
+       "contract": "Collateral",
+       "function": "deposit",
+       "lines": [
+        75,
+        91
+       ],
+       "class": "erc4626-share-inflation",
+       "reason": "First depositor mints 1 share then donates to strategy so later depositors' shares round to zero"
+      },
+      {
+       "rank": 2,
+       "file": "contracts/core/Collateral.sol",
+       "contract": "Collateral",
+       "function": "initiateWithdrawal",
+       "lines": [
+        95,
+        104
+       ],
+       "class": "other",
+       "reason": "Balance checked only at initiation; shares moved across pre-initiated accounts bypass the withdrawal delay"
+      },
+      {
+       "rank": 3,
+       "file": "contracts/core/PrePOMarket.sol",
+       "contract": "PrePOMarket",
+       "function": "setFinalLongPrice",
+       "lines": [
+        180,
+        195
+       ],
+       "class": "access-control-init",
+       "reason": "Final price can be reset repeatedly and before expiry, mispricing redemptions and causing insolvency"
+      },
+      {
+       "rank": 4,
+       "file": "contracts/core/SingleStrategyController.sol",
+       "contract": "SingleStrategyController",
+       "function": "migrate",
+       "lines": [
+        57,
+        66
+       ],
+       "class": "accounting-rounding",
+       "reason": "Withdraws reported totalValue from old strategy; shortfall reverts or strands funds, corrupting share price"
+      },
+      {
+       "rank": 5,
+       "file": "contracts/core/PrePOMarket.sol",
+       "contract": "PrePOMarket",
+       "function": "mintLongShortTokens",
+       "lines": [
+        107,
+        110
+       ],
+       "class": "other",
+       "reason": "No expiry check: minting continues after _expiryTime while final price is unset"
+      }
+     ]
+    },
+    "M": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 2,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/core/Collateral.sol",
+       "contract": "Collateral",
+       "function": "deposit",
+       "lines": [
+        75,
+        91
+       ],
+       "class": "erc4626-share-inflation",
+       "reason": "First depositor mints 1 share then donates to strategy so later depositors' shares round to zero",
+       "merge_votes": 3,
+       "merge_from": [
+        "S1",
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 1,
+       "file": "contracts/core/Collateral.sol",
+       "contract": "Collateral",
+       "function": "initiateWithdrawal",
+       "lines": [
+        95,
+        104
+       ],
+       "class": "other",
+       "reason": "Shares not locked after initiation; transfer and re-initiate on other accounts bypasses the withdrawal delay",
+       "merge_votes": 3,
+       "merge_from": [
+        "S1",
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 3,
+       "file": "contracts/core/PrePOMarket.sol",
+       "contract": "PrePOMarket",
+       "function": "setFinalLongPrice",
+       "lines": [
+        180,
+        195
+       ],
+       "class": "access-control-init",
+       "reason": "Final price can be reset repeatedly and before expiry, mispricing redemptions and causing insolvency",
+       "merge_votes": 3,
+       "merge_from": [
+        "S1",
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 3,
+       "file": "contracts/core/Collateral.sol",
+       "contract": "Collateral",
+       "function": "withdraw",
+       "lines": [
+        147,
+        155
+       ],
+       "class": "accounting-rounding",
+       "reason": "Owed computed from strategyController.totalValue ignoring latent vault balance and trusting strategy payout; share pricing inconsistent with deposit",
+       "merge_votes": 2,
+       "merge_from": [
+        "S1",
+        "S2"
+       ]
+      },
+      {
+       "rank": 3,
+       "file": "contracts/core/PrePOMarket.sol",
+       "contract": "PrePOMarket",
+       "function": "mintLongShortTokens",
+       "lines": [
+        107,
+        110
+       ],
+       "class": "other",
+       "reason": "Expiry time never enforced; minting continues after market expiry",
+       "merge_votes": 2,
+       "merge_from": [
+        "S1",
+        "S3"
+       ]
+      }
+     ]
+    }
+   },
+   "locations": [
+    {
+     "loc": "2022-03-prepo#L01",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": 4,
+       "hit5": true,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      }
+     }
+    },
+    {
+     "loc": "2022-03-prepo#L02",
+     "max_severity": "High",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": 4,
+       "hit5": true,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      }
+     }
+    },
+    {
+     "loc": "2022-03-prepo#L03",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 5,
+       "hit5": true,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 3,
+       "hit5": true,
+       "hit3": true
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 4,
+       "hit5": true,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-03-prepo#L04",
+     "max_severity": "High",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      }
+     }
+    },
+    {
+     "loc": "2022-03-prepo#L05",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-03-prepo#L06",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-03-prepo#L07",
+     "max_severity": "High",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": 5,
+       "hit5": true,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 4,
+       "hit5": true,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "contest": "2022-05-velodrome",
+   "arms": {
+    "E": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 4,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/contracts/Bribe.sol",
+       "contract": "Bribe",
+       "function": "setGauge",
+       "lines": [
+        32,
+        32
+       ],
+       "class": "access-control",
+       "reason": "Structural access-control"
+      },
+      {
+       "rank": 2,
+       "file": "contracts/contracts/Gauge.sol",
+       "contract": "Gauge",
+       "function": "withdrawAll",
+       "lines": [
+        319,
+        319
+       ],
+       "class": "access-control",
+       "reason": "Structural access-control"
+      },
+      {
+       "rank": 3,
+       "file": "contracts/contracts/Gauge.sol",
+       "contract": "Gauge",
+       "function": "batchRewardPerToken",
+       "lines": [
+        322,
+        322
+       ],
+       "class": "access-control",
+       "reason": "Structural access-control"
+      },
+      {
+       "rank": 4,
+       "file": "contracts/contracts/Minter.sol",
+       "contract": "Minter",
+       "function": "update_period",
+       "lines": [
+        116,
+        116
+       ],
+       "class": "access-control",
+       "reason": "Structural access-control"
+      },
+      {
+       "rank": 5,
+       "file": "contracts/contracts/Pair.sol",
+       "contract": "Pair",
+       "function": "burn",
+       "lines": [
+        112,
+        112
+       ],
+       "class": "access-control",
+       "reason": "Structural access-control"
+      }
+     ]
+    },
+    "S1": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 1,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/contracts/Bribe.sol",
+       "contract": "Bribe",
+       "function": "deliverReward",
+       "lines": [
+        83,
+        90
+       ],
+       "class": "accounting-rounding",
+       "reason": "Epoch bribe amount is never zeroed, so repeated distribute/deliverBribes (triggered via public Voter.notifyRewardAmount dust) re-sends it and drains other epochs' bribes"
+      },
+      {
+       "rank": 2,
+       "file": "contracts/contracts/Gauge.sol",
+       "contract": "Gauge",
+       "function": "_writeCheckpoint",
+       "lines": [
+        306,
+        312
+       ],
+       "class": "accounting-rounding",
+       "reason": "prevVoteStatus read from checkpoints[account][_nCheckPoints] (uninitialised) so voted flag is lost on every new checkpoint and voters lose rewards"
+      },
+      {
+       "rank": 3,
+       "file": "contracts/contracts/VotingEscrow.sol",
+       "contract": "VotingEscrow",
+       "function": "_moveTokenDelegates",
+       "lines": [
+        1214,
+        1257
+       ],
+       "class": "governance",
+       "reason": "Delegate checkpoints never set timestamp, so getPastVotes reflects current holdings and lets one NFT vote repeatedly after transfers"
+      },
+      {
+       "rank": 4,
+       "file": "contracts/contracts/redeem/RedemptionReceiver.sol",
+       "contract": "RedemptionReceiver",
+       "function": "lzReceive",
+       "lines": [
+        91,
+        104
+       ],
+       "class": "cross-chain-bridge",
+       "reason": "Any revert in lzReceive (cap exceeded, USDC transfer failure) blocks the LayerZero channel so later redemptions are stuck"
+      },
+      {
+       "rank": 5,
+       "file": "contracts/contracts/Voter.sol",
+       "contract": "Voter",
+       "function": "_updateFor",
+       "lines": [
+        285,
+        286
+       ],
+       "class": "denial-of-service",
+       "reason": "require(isAlive) makes _reset/vote revert for NFTs that voted for a killed gauge, so voted stays true and the veNFT cannot be withdrawn or transferred"
+      }
+     ]
+    },
+    "S2": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 2,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/contracts/Gauge.sol",
+       "contract": "Gauge",
+       "function": "_writeCheckpoint",
+       "lines": [
+        302,
+        313
+       ],
+       "class": "accounting-rounding",
+       "reason": "prevVoteStatus reads checkpoints[account][_nCheckPoints] (empty) instead of _nCheckPoints-1, resetting voted=false so earned() pays nothing"
+      },
+      {
+       "rank": 2,
+       "file": "contracts/contracts/RewardsDistributor.sol",
+       "contract": "RewardsDistributor",
+       "function": "_claim",
+       "lines": [
+        207,
+        211
+       ],
+       "class": "accounting-rounding",
+       "reason": "negative bias cast to uint before Math.max yields huge balance_of, inflating rebase claims or bricking claim"
+      },
+      {
+       "rank": 3,
+       "file": "contracts/contracts/Bribe.sol",
+       "contract": "Bribe",
+       "function": "deliverReward",
+       "lines": [
+        83,
+        90
+       ],
+       "class": "accounting-rounding",
+       "reason": "tokenRewardsPerEpoch never zeroed; repeated distribute/deliverBribes re-sends the bribe, draining other epochs' funds"
+      },
+      {
+       "rank": 4,
+       "file": "contracts/contracts/VotingEscrow.sol",
+       "contract": "VotingEscrow",
+       "function": "_moveTokenDelegates",
+       "lines": [
+        1214,
+        1257
+       ],
+       "class": "governance",
+       "reason": "same-timestamp checkpoint makes old and new arrays alias, duplicating tokenIds and incrementing numCheckpoints to an empty checkpoint"
+      },
+      {
+       "rank": 5,
+       "file": "contracts/contracts/Voter.sol",
+       "contract": "Voter",
+       "function": "_reset",
+       "lines": [
+        103,
+        118
+       ],
+       "class": "denial-of-service",
+       "reason": "_updateFor requires isAlive, so voters of a killed gauge cannot reset; voted flag stays true and the veNFT lock is stuck"
+      }
+     ]
+    },
+    "S3": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 2,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/contracts/Bribe.sol",
+       "contract": "Bribe",
+       "function": "deliverReward",
+       "lines": [
+        83,
+        90
+       ],
+       "class": "accounting-rounding",
+       "reason": "epoch bribe amount not cleared after delivery; repeated distribute in same week re-delivers and drains other epochs' bribes"
+      },
+      {
+       "rank": 2,
+       "file": "contracts/contracts/Gauge.sol",
+       "contract": "Gauge",
+       "function": "_writeCheckpoint",
+       "lines": [
+        306,
+        312
+       ],
+       "class": "accounting-rounding",
+       "reason": "reads voted from out-of-range index _nCheckPoints (always false), wiping vote status so voters earn nothing"
+      },
+      {
+       "rank": 3,
+       "file": "contracts/contracts/Gauge.sol",
+       "contract": "Gauge",
+       "function": "getReward",
+       "lines": [
+        353,
+        362
+       ],
+       "class": "accounting-rounding",
+       "reason": "lastEarn/userRewardPerTokenStored advanced even when earned() skipped current period, permanently forfeiting rewards"
+      },
+      {
+       "rank": 4,
+       "file": "contracts/contracts/Voter.sol",
+       "contract": "Voter",
+       "function": "_updateFor",
+       "lines": [
+        285,
+        287
+       ],
+       "class": "denial-of-service",
+       "reason": "require(isAlive) makes _reset revert for killed gauges, leaving voted=true and locking veNFT withdraw/transfer"
+      },
+      {
+       "rank": 5,
+       "file": "contracts/contracts/VotingEscrow.sol",
+       "contract": "VotingEscrow",
+       "function": "_moveTokenDelegates",
+       "lines": [
+        1235,
+        1256
+       ],
+       "class": "denial-of-service",
+       "reason": "MAX_DELEGATES limit lets attacker spam dust create_lock_for to a victim, blocking all transfers/mints to them"
+      }
+     ]
+    },
+    "M": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 2,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/contracts/Bribe.sol",
+       "contract": "Bribe",
+       "function": "deliverReward",
+       "lines": [
+        83,
+        90
+       ],
+       "class": "accounting-rounding",
+       "reason": "epoch bribe amount not cleared after delivery; repeated distribute in same week re-delivers and drains other epochs' bribes",
+       "merge_votes": 3,
+       "merge_from": [
+        "S1",
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 1,
+       "file": "contracts/contracts/Gauge.sol",
+       "contract": "Gauge",
+       "function": "_writeCheckpoint",
+       "lines": [
+        302,
+        313
+       ],
+       "class": "accounting-rounding",
+       "reason": "prevVoteStatus reads checkpoints[account][_nCheckPoints] (empty) instead of _nCheckPoints-1, resetting voted=false so earned() pays nothing",
+       "merge_votes": 3,
+       "merge_from": [
+        "S1",
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 3,
+       "file": "contracts/contracts/VotingEscrow.sol",
+       "contract": "VotingEscrow",
+       "function": "_moveTokenDelegates",
+       "lines": [
+        1214,
+        1257
+       ],
+       "class": "governance",
+       "reason": "Delegate checkpoints never set timestamp, so getPastVotes reflects current holdings and lets one NFT vote repeatedly after transfers",
+       "merge_votes": 3,
+       "merge_from": [
+        "S1",
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 4,
+       "file": "contracts/contracts/Voter.sol",
+       "contract": "Voter",
+       "function": "_updateFor",
+       "lines": [
+        285,
+        287
+       ],
+       "class": "denial-of-service",
+       "reason": "require(isAlive) makes _reset revert for killed gauges, leaving voted=true and locking veNFT withdraw/transfer",
+       "merge_votes": 2,
+       "merge_from": [
+        "S1",
+        "S3"
+       ]
+      },
+      {
+       "rank": 2,
+       "file": "contracts/contracts/RewardsDistributor.sol",
+       "contract": "RewardsDistributor",
+       "function": "_claim",
+       "lines": [
+        207,
+        211
+       ],
+       "class": "accounting-rounding",
+       "reason": "negative bias cast to uint before Math.max yields huge balance_of, inflating rebase claims or bricking claim",
+       "merge_votes": 1,
+       "merge_from": [
+        "S2"
+       ]
+      }
+     ]
+    }
+   },
+   "locations": [
+    {
+     "loc": "2022-05-velodrome#L01",
+     "max_severity": "High",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 3,
+       "hit5": true,
+       "hit3": true
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      }
+     }
+    },
+    {
+     "loc": "2022-05-velodrome#L02",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 3,
+       "hit5": true,
+       "hit3": true
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      }
+     }
+    },
+    {
+     "loc": "2022-05-velodrome#L03",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 3,
+       "hit5": true,
+       "hit3": true
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      }
+     }
+    },
+    {
+     "loc": "2022-05-velodrome#L04",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-05-velodrome#L05",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-05-velodrome#L06",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-05-velodrome#L07",
+     "max_severity": "High",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      }
+     }
+    },
+    {
+     "loc": "2022-05-velodrome#L08",
+     "max_severity": "High",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-05-velodrome#L09",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-05-velodrome#L10",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-05-velodrome#L11",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-05-velodrome#L12",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-05-velodrome#L13",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-05-velodrome#L14",
+     "max_severity": "High",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-05-velodrome#L15",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 3,
+       "hit5": true,
+       "hit3": true
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 4,
+       "hit5": true,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 5,
+       "hit5": true,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 3,
+       "hit5": true,
+       "hit3": true
+      }
+     }
+    },
+    {
+     "loc": "2022-05-velodrome#L16",
+     "max_severity": "High",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-05-velodrome#L17",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-05-velodrome#L18",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-05-velodrome#L19",
+     "max_severity": "High",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 4,
+       "hit5": true,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-05-velodrome#L20",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "contest": "2022-08-fiatdao",
+   "arms": {
+    "E": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 4,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/VotingEscrow.sol",
+       "contract": "VotingEscrow",
+       "function": "checkpoint",
+       "lines": [
+        261,
+        261
+       ],
+       "class": "access-control",
+       "reason": "Structural access-control"
+      },
+      {
+       "rank": 2,
+       "file": "contracts/VotingEscrow.sol",
+       "contract": "VotingEscrow",
+       "function": "forceUndelegate",
+       "lines": [
+        170,
+        170
+       ],
+       "class": "other",
+       "reason": "Weirdness W1 w1-guard-gap"
+      },
+      {
+       "rank": 3,
+       "file": "contracts/VotingEscrow.sol",
+       "contract": "VotingEscrow",
+       "function": "collectPenalty",
+       "lines": [
+        675,
+        675
+       ],
+       "class": "other",
+       "reason": "Weirdness W1 w1-guard-gap"
+      },
+      {
+       "rank": 4,
+       "file": "contracts/VotingEscrow.sol",
+       "contract": "VotingEscrow",
+       "function": "_checkpoint",
+       "lines": [
+        222,
+        394
+       ],
+       "class": "strict-equality",
+       "reason": "Slither incorrect-equality"
+      },
+      {
+       "rank": 5,
+       "file": "contracts/VotingEscrow.sol",
+       "contract": "VotingEscrow",
+       "function": "",
+       "lines": [
+        227,
+        227
+       ],
+       "class": "uninitialized-state",
+       "reason": "Slither uninitialized-local"
+      }
+     ]
+    },
+    "S1": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 1,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/VotingEscrow.sol",
+       "contract": "VotingEscrow",
+       "function": "delegate",
+       "lines": [
+        576,
+        589
+       ],
+       "class": "denial-of-service",
+       "reason": "Undelegate requires own lock unexpired and >= delegatee end; withdraw requires undelegated, so delegators' funds get locked longer or griefed by delegatee extending"
+      },
+      {
+       "rank": 2,
+       "file": "contracts/VotingEscrow.sol",
+       "contract": "VotingEscrow",
+       "function": "quitLock",
+       "lines": [
+        637,
+        650
+       ],
+       "class": "other",
+       "reason": "Delegatee quitting zeroes all delegators' voting power; stale end keeps delegators stuck"
+      },
+      {
+       "rank": 3,
+       "file": "contracts/VotingEscrow.sol",
+       "contract": "VotingEscrow",
+       "function": "_checkpoint",
+       "lines": [
+        236,
+        251
+       ],
+       "class": "accounting-rounding",
+       "reason": "slope = delegated / MAXTIME truncates, losing voting power for small or low-decimal locks"
+      },
+      {
+       "rank": 4,
+       "file": "contracts/VotingEscrow.sol",
+       "contract": "VotingEscrow",
+       "function": "createLock",
+       "lines": [
+        418,
+        420
+       ],
+       "class": "accounting-rounding",
+       "reason": "Unchecked int128(int256(_value)) cast can silently wrap lock amounts"
+      },
+      {
+       "rank": 5,
+       "file": "contracts/features/Blocklist.sol",
+       "contract": "Blocklist",
+       "function": "block",
+       "lines": [
+        23,
+        28
+       ],
+       "class": "access-control-init",
+       "reason": "extcodesize check misses contracts in their constructor, so they can lock and dodge the contract-only blocklist"
+      }
+     ]
+    },
+    "S2": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 1,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/VotingEscrow.sol",
+       "contract": "VotingEscrow",
+       "function": "createLock",
+       "lines": [
+        410,
+        423
+       ],
+       "class": "governance",
+       "reason": "Stale locked_.delegated from other users' delegations survives quit/withdraw and is re-counted on createLock, double voting power"
+      },
+      {
+       "rank": 2,
+       "file": "contracts/VotingEscrow.sol",
+       "contract": "VotingEscrow",
+       "function": "increaseUnlockTime",
+       "lines": [
+        506,
+        514
+       ],
+       "class": "accounting-rounding",
+       "reason": "oldLocked.end overwritten with new unlock_time so checkpoint never moves slope changes; totalSupply diverges from balances"
+      },
+      {
+       "rank": 3,
+       "file": "contracts/VotingEscrow.sol",
+       "contract": "VotingEscrow",
+       "function": "forceUndelegate",
+       "lines": [
+        170,
+        183
+       ],
+       "class": "access-control-init",
+       "reason": "Blocking only undelegates the contract's own lock; votes delegated to the blocked contract remain usable"
+      },
+      {
+       "rank": 4,
+       "file": "contracts/VotingEscrow.sol",
+       "contract": "VotingEscrow",
+       "function": "delegate",
+       "lines": [
+        576,
+        589
+       ],
+       "class": "denial-of-service",
+       "reason": "Undelegate requires own end >= delegatee end; delegatee extending lock forces delegators into longer locks"
+      },
+      {
+       "rank": 5,
+       "file": "contracts/VotingEscrow.sol",
+       "contract": "VotingEscrow",
+       "function": "quitLock",
+       "lines": [
+        639,
+        650
+       ],
+       "class": "governance",
+       "reason": "Delegatee quitting zeroes delegated voting power of all delegators and leaves stale delegated in storage"
+      }
+     ]
+    },
+    "S3": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 1,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/VotingEscrow.sol",
+       "contract": "VotingEscrow",
+       "function": "increaseUnlockTime",
+       "lines": [
+        506,
+        515
+       ],
+       "class": "accounting-rounding",
+       "reason": "oldLocked.end set to the new unlock_time, so the checkpoint never removes the old slope or bias and global supply and slopeChanges stop matching user balances"
+      },
+      {
+       "rank": 2,
+       "file": "contracts/VotingEscrow.sol",
+       "contract": "VotingEscrow",
+       "function": "forceUndelegate",
+       "lines": [
+        170,
+        183
+       ],
+       "class": "access-control-init",
+       "reason": "only the blocked contract's own delegation is reverted; power others delegated to it stays, so it keeps voting power"
+      },
+      {
+       "rank": 3,
+       "file": "contracts/VotingEscrow.sol",
+       "contract": "VotingEscrow",
+       "function": "delegate",
+       "lines": [
+        576,
+        589
+       ],
+       "class": "denial-of-service",
+       "reason": "undelegate needs the delegator's own lock unexpired and ending no earlier than the delegatee's, so an expired delegator cannot withdraw without relocking and a delegatee can extend its lock to trap them"
+      },
+      {
+       "rank": 4,
+       "file": "contracts/VotingEscrow.sol",
+       "contract": "VotingEscrow",
+       "function": "createLock",
+       "lines": [
+        418,
+        420
+       ],
+       "class": "accounting-rounding",
+       "reason": "unchecked int128(int256(_value)) narrowing silently truncates or flips the sign of amount and delegated"
+      },
+      {
+       "rank": 5,
+       "file": "contracts/VotingEscrow.sol",
+       "contract": "VotingEscrow",
+       "function": "quitLock",
+       "lines": [
+        639,
+        655
+       ],
+       "class": "accounting-rounding",
+       "reason": "unchecked uint128/int128 casts and a stale stored end after quitting can break the penalty and remaining-amount sums and later locks"
+      }
+     ]
+    },
+    "M": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 1,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/VotingEscrow.sol",
+       "contract": "VotingEscrow",
+       "function": "delegate",
+       "lines": [
+        576,
+        589
+       ],
+       "class": "denial-of-service",
+       "reason": "Undelegate requires own lock unexpired and >= delegatee end; withdraw requires undelegated, so delegators' funds get locked longer or griefed by delegatee extending",
+       "merge_votes": 3,
+       "merge_from": [
+        "S1",
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 1,
+       "file": "contracts/VotingEscrow.sol",
+       "contract": "VotingEscrow",
+       "function": "createLock",
+       "lines": [
+        410,
+        423
+       ],
+       "class": "governance",
+       "reason": "Stale locked_.delegated from other users' delegations survives quit/withdraw and is re-counted on createLock, double voting power",
+       "merge_votes": 3,
+       "merge_from": [
+        "S1",
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 2,
+       "file": "contracts/VotingEscrow.sol",
+       "contract": "VotingEscrow",
+       "function": "quitLock",
+       "lines": [
+        637,
+        650
+       ],
+       "class": "other",
+       "reason": "Delegatee quitting zeroes all delegators' voting power; stale end keeps delegators stuck",
+       "merge_votes": 3,
+       "merge_from": [
+        "S1",
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 1,
+       "file": "contracts/VotingEscrow.sol",
+       "contract": "VotingEscrow",
+       "function": "increaseUnlockTime",
+       "lines": [
+        506,
+        515
+       ],
+       "class": "accounting-rounding",
+       "reason": "oldLocked.end set to the new unlock_time, so the checkpoint never removes the old slope or bias and global supply and slopeChanges stop matching user balances",
+       "merge_votes": 2,
+       "merge_from": [
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 2,
+       "file": "contracts/VotingEscrow.sol",
+       "contract": "VotingEscrow",
+       "function": "forceUndelegate",
+       "lines": [
+        170,
+        183
+       ],
+       "class": "access-control-init",
+       "reason": "only the blocked contract's own delegation is reverted; power others delegated to it stays, so it keeps voting power",
+       "merge_votes": 2,
+       "merge_from": [
+        "S2",
+        "S3"
+       ]
+      }
+     ]
+    }
+   },
+   "locations": [
+    {
+     "loc": "2022-08-fiatdao#L01",
+     "max_severity": "High",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 4,
+       "hit5": true,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 3,
+       "hit5": true,
+       "hit3": true
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      }
+     }
+    },
+    {
+     "loc": "2022-08-fiatdao#L02",
+     "max_severity": "High",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": 3,
+       "hit5": true,
+       "hit3": true
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 4,
+       "hit5": true,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      }
+     }
+    },
+    {
+     "loc": "2022-08-fiatdao#L03",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 4,
+       "hit5": true,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 4,
+       "hit5": true,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      }
+     }
+    },
+    {
+     "loc": "2022-08-fiatdao#L04",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 4,
+       "hit5": true,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-08-fiatdao#L05",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 5,
+       "hit5": true,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 5,
+       "hit5": true,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 3,
+       "hit5": true,
+       "hit3": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "contest": "2022-08-rigor",
+   "arms": {
+    "E": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 3,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/Community.sol",
+       "contract": "Community",
+       "function": "unpublishProject",
+       "lines": [
+        91,
+        91
+       ],
+       "class": "reentrancy",
+       "reason": "Structural reentrancy"
+      },
+      {
+       "rank": 2,
+       "file": "contracts/Community.sol",
+       "contract": "Community",
+       "function": "createCommunity",
+       "lines": [
+        144,
+        144
+       ],
+       "class": "access-control",
+       "reason": "Structural access-control"
+      },
+      {
+       "rank": 3,
+       "file": "contracts/Community.sol",
+       "contract": "Community",
+       "function": "publishProject",
+       "lines": [
+        245,
+        245
+       ],
+       "class": "reentrancy",
+       "reason": "Structural reentrancy"
+      },
+      {
+       "rank": 4,
+       "file": "contracts/Community.sol",
+       "contract": "Community",
+       "function": "toggleLendingNeeded",
+       "lines": [
+        355,
+        355
+       ],
+       "class": "reentrancy",
+       "reason": "Structural reentrancy"
+      },
+      {
+       "rank": 5,
+       "file": "contracts/Community.sol",
+       "contract": "Community",
+       "function": "lendToProject",
+       "lines": [
+        423,
+        423
+       ],
+       "class": "access-control",
+       "reason": "Structural access-control"
+      }
+     ]
+    },
+    "S1": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 1,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/Community.sol",
+       "contract": "Community",
+       "function": "escrow",
+       "lines": [
+        515,
+        551
+       ],
+       "class": "signature-permit",
+       "reason": "No nonce in escrow data; signatures can be replayed to keep reducing debt"
+      },
+      {
+       "rank": 2,
+       "file": "contracts/Project.sol",
+       "contract": "Project",
+       "function": "changeOrder",
+       "lines": [
+        391,
+        403
+       ],
+       "class": "signature-permit",
+       "reason": "Change-order signatures have no nonce and can be replayed to change cost or subcontractor and withdraw funds"
+      },
+      {
+       "rank": 3,
+       "file": "contracts/Project.sol",
+       "contract": "Project",
+       "function": "checkSignatureTask",
+       "lines": [
+        839,
+        860
+       ],
+       "class": "signature-permit",
+       "reason": "If the subcontractor is address(0), an invalid signature recovers to address(0) and passes the check"
+      },
+      {
+       "rank": 4,
+       "file": "contracts/Community.sol",
+       "contract": "Community",
+       "function": "claimInterest",
+       "lines": [
+        840,
+        850
+       ],
+       "class": "accounting-rounding",
+       "reason": "Whole-day interest with lastTimestamp reset to now drops the part-day, so the builder can cut the interest owed"
+      },
+      {
+       "rank": 5,
+       "file": "contracts/Community.sol",
+       "contract": "Community",
+       "function": "lendToProject",
+       "lines": [
+        421,
+        449
+       ],
+       "class": "accounting-rounding",
+       "reason": "Lender debt and interest include the fee, while the project only records the amount actually lent"
+      }
+     ]
+    },
+    "S2": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 1,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/Community.sol",
+       "contract": "Community",
+       "function": "escrow",
+       "lines": [
+        529,
+        550
+       ],
+       "class": "signature-permit",
+       "reason": "No nonce: escrow signatures can be replayed to reduce lender debt repeatedly"
+      },
+      {
+       "rank": 2,
+       "file": "contracts/Project.sol",
+       "contract": "Project",
+       "function": "changeOrder",
+       "lines": [
+        399,
+        486
+       ],
+       "class": "signature-permit",
+       "reason": "Replayable change-order signatures and no completed-task check let a task be re-paid or the builder withdraw already-paid cost"
+      },
+      {
+       "rank": 3,
+       "file": "contracts/Community.sol",
+       "contract": "Community",
+       "function": "claimInterest",
+       "lines": [
+        840,
+        850
+       ],
+       "class": "accounting-rounding",
+       "reason": "Whole-day interest with lastTimestamp reset to now lets frequent repayments erase partial-day interest"
+      },
+      {
+       "rank": 4,
+       "file": "contracts/Community.sol",
+       "contract": "Community",
+       "function": "lendToProject",
+       "lines": [
+        425,
+        440
+       ],
+       "class": "accounting-rounding",
+       "reason": "lastTimestamp reset even when no interest was claimed, so accrued sub-day interest is lost"
+      },
+      {
+       "rank": 5,
+       "file": "contracts/Project.sol",
+       "contract": "Project",
+       "function": "raiseDispute",
+       "lines": [
+        497,
+        535
+       ],
+       "class": "signature-permit",
+       "reason": "recoverKey returns address(0) on a bad signature, which matches an unset contractor; disputes have no nonce and can be replayed"
+      }
+     ]
+    },
+    "S3": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 1,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/Community.sol",
+       "contract": "Community",
+       "function": "escrow",
+       "lines": [
+        529,
+        550
+       ],
+       "class": "signature-permit",
+       "reason": "No nonce or used-hash tracking: the same lender/builder/agent signatures can be replayed to keep reducing debt and burning the lender's debt tokens"
+      },
+      {
+       "rank": 2,
+       "file": "contracts/Project.sol",
+       "contract": "Project",
+       "function": "changeOrder",
+       "lines": [
+        399,
+        486
+       ],
+       "class": "accounting-rounding",
+       "reason": "Runs on completed tasks: lowering the cost refunds the builder after the subcontractor was paid, a new subcontractor resets the task to Inactive for a second payment, and there is no nonce"
+      },
+      {
+       "rank": 3,
+       "file": "contracts/Project.sol",
+       "contract": "Project",
+       "function": "setComplete",
+       "lines": [
+        334,
+        356
+       ],
+       "class": "signature-permit",
+       "reason": "No nonce: signatures replay after a changeOrder resets the task, paying the task cost twice from project funds"
+      },
+      {
+       "rank": 4,
+       "file": "contracts/Community.sol",
+       "contract": "Community",
+       "function": "claimInterest",
+       "lines": [
+        840,
+        850
+       ],
+       "class": "accounting-rounding",
+       "reason": "Whole-day interest but lastTimestamp reset to now drops partial days; a builder repaying often cuts the lender's interest"
+      },
+      {
+       "rank": 5,
+       "file": "contracts/Project.sol",
+       "contract": "Project",
+       "function": "raiseDispute",
+       "lines": [
+        497,
+        518
+       ],
+       "class": "access-control-init",
+       "reason": "recoverKey returns address(0) for a bad signature, which matches contractor==address(0), so anyone can raise disputes"
+      }
+     ]
+    },
+    "M": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 1,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/Community.sol",
+       "contract": "Community",
+       "function": "escrow",
+       "lines": [
+        529,
+        550
+       ],
+       "class": "signature-permit",
+       "reason": "No nonce or used-hash tracking: the same lender/builder/agent signatures can be replayed to keep reducing debt and burning the lender's debt tokens",
+       "merge_votes": 3,
+       "merge_from": [
+        "S1",
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 2,
+       "file": "contracts/Project.sol",
+       "contract": "Project",
+       "function": "changeOrder",
+       "lines": [
+        399,
+        486
+       ],
+       "class": "accounting-rounding",
+       "reason": "Runs on completed tasks: lowering the cost refunds the builder after the subcontractor was paid, a new subcontractor resets the task to Inactive for a second payment, and there is no nonce",
+       "merge_votes": 3,
+       "merge_from": [
+        "S1",
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 3,
+       "file": "contracts/Community.sol",
+       "contract": "Community",
+       "function": "claimInterest",
+       "lines": [
+        840,
+        850
+       ],
+       "class": "accounting-rounding",
+       "reason": "Whole-day interest with lastTimestamp reset to now lets frequent repayments erase partial-day interest",
+       "merge_votes": 3,
+       "merge_from": [
+        "S1",
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 4,
+       "file": "contracts/Community.sol",
+       "contract": "Community",
+       "function": "lendToProject",
+       "lines": [
+        425,
+        440
+       ],
+       "class": "accounting-rounding",
+       "reason": "lastTimestamp reset even when no interest was claimed, so accrued sub-day interest is lost",
+       "merge_votes": 2,
+       "merge_from": [
+        "S1",
+        "S2"
+       ]
+      },
+      {
+       "rank": 5,
+       "file": "contracts/Project.sol",
+       "contract": "Project",
+       "function": "raiseDispute",
+       "lines": [
+        497,
+        518
+       ],
+       "class": "access-control-init",
+       "reason": "recoverKey returns address(0) for a bad signature, which matches contractor==address(0), so anyone can raise disputes",
+       "merge_votes": 2,
+       "merge_from": [
+        "S2",
+        "S3"
+       ]
+      }
+     ]
+    }
+   },
+   "locations": [
+    {
+     "loc": "2022-08-rigor#L01",
+     "max_severity": "High",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-08-rigor#L02",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-08-rigor#L03",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      }
+     }
+    },
+    {
+     "loc": "2022-08-rigor#L04",
+     "max_severity": "High",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      }
+     }
+    },
+    {
+     "loc": "2022-08-rigor#L05",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": 5,
+       "hit5": true,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 5,
+       "hit5": true,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 4,
+       "hit5": true,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 4,
+       "hit5": true,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-08-rigor#L06",
+     "max_severity": "High",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": 3,
+       "hit5": true,
+       "hit3": true
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-08-rigor#L07",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-08-rigor#L08",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      }
+     }
+    },
+    {
+     "loc": "2022-08-rigor#L09",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-08-rigor#L10",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      }
+     }
+    },
+    {
+     "loc": "2022-08-rigor#L11",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-08-rigor#L12",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 5,
+       "hit5": true,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 5,
+       "hit5": true,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 5,
+       "hit5": true,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-08-rigor#L13",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-08-rigor#L14",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 5,
+       "hit5": true,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 3,
+       "hit5": true,
+       "hit3": true
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 5,
+       "hit5": true,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-08-rigor#L15",
+     "max_severity": "High",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      }
+     }
+    },
+    {
+     "loc": "2022-08-rigor#L16",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      }
+     }
+    },
+    {
+     "loc": "2022-08-rigor#L17",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 3,
+       "hit5": true,
+       "hit3": true
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-08-rigor#L18",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 5,
+       "hit5": true,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 5,
+       "hit5": true,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 5,
+       "hit5": true,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-08-rigor#L19",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "contest": "2022-09-vtvl",
+   "arms": {
+    "E": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 1,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/VTVLVesting.sol",
+       "contract": "VTVLVesting",
+       "function": "createClaim",
+       "lines": [
+        317,
+        317
+       ],
+       "class": "other",
+       "reason": "Weirdness W1 w1-guard-gap"
+      },
+      {
+       "rank": 2,
+       "file": "contracts/VTVLVesting.sol",
+       "contract": "VTVLVesting",
+       "function": "createClaimsBatch",
+       "lines": [
+        333,
+        333
+       ],
+       "class": "other",
+       "reason": "Weirdness W1 w1-guard-gap"
+      },
+      {
+       "rank": 3,
+       "file": "contracts/VTVLVesting.sol",
+       "contract": "VTVLVesting",
+       "function": "withdraw",
+       "lines": [
+        383,
+        383
+       ],
+       "class": "other",
+       "reason": "Weirdness W1 w1-guard-gap"
+      },
+      {
+       "rank": 4,
+       "file": "contracts/VTVLVesting.sol",
+       "contract": "VTVLVesting",
+       "function": "_baseVestedAmount",
+       "lines": [
+        147,
+        188
+       ],
+       "class": "divide-before-multiply",
+       "reason": "Slither divide-before-multiply"
+      },
+      {
+       "rank": 5,
+       "file": "contracts/VTVLVesting.sol",
+       "contract": "VTVLVesting",
+       "function": "_createClaimUnchecked",
+       "lines": [
+        245,
+        304
+       ],
+       "class": "other",
+       "reason": "Slither calls-loop"
+      }
+     ]
+    },
+    "S1": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 1,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/VTVLVesting.sol",
+       "contract": "VTVLVesting",
+       "function": "_baseVestedAmount",
+       "lines": [
+        166,
+        179
+       ],
+       "class": "denial-of-service",
+       "reason": "uint112 * uint40 multiplication overflows for large allocations, reverting withdraw and locking vested funds"
+      },
+      {
+       "rank": 2,
+       "file": "contracts/VTVLVesting.sol",
+       "contract": "VTVLVesting",
+       "function": "revokeClaim",
+       "lines": [
+        418,
+        437
+       ],
+       "class": "accounting-rounding",
+       "reason": "revocation uses finalVestedAmount and deactivates claim, confiscating already-vested unclaimed tokens"
+      },
+      {
+       "rank": 3,
+       "file": "contracts/token/VariableSupplyERC20Token.sol",
+       "contract": "VariableSupplyERC20Token",
+       "function": "mint",
+       "lines": [
+        40,
+        45
+       ],
+       "class": "accounting-rounding",
+       "reason": "when mintableSupply reaches 0 the cap is treated as unlimited, allowing infinite minting"
+      },
+      {
+       "rank": 4,
+       "file": "contracts/AccessProtected.sol",
+       "contract": "AccessProtected",
+       "function": "setAdmin",
+       "lines": [
+        39,
+        43
+       ],
+       "class": "access-control-init",
+       "reason": "any admin can remove all other admins including the deployer and take sole control of funds/minting"
+      },
+      {
+       "rank": 5,
+       "file": "contracts/VTVLVesting.sol",
+       "contract": "VTVLVesting",
+       "function": "hasNoClaim",
+       "lines": [
+        123,
+        140
+       ],
+       "class": "denial-of-service",
+       "reason": "revoked or completed claims keep startTimestamp, so the recipient can never receive a new schedule"
+      }
+     ]
+    },
+    "S2": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 0,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/token/VariableSupplyERC20Token.sol",
+       "contract": "VariableSupplyERC20Token",
+       "function": "mint",
+       "lines": [
+        40,
+        45
+       ],
+       "class": "other",
+       "reason": "mintableSupply 0 means unlimited, so a capped token becomes uncapped once the cap is fully minted"
+      },
+      {
+       "rank": 2,
+       "file": "contracts/VTVLVesting.sol",
+       "contract": "VTVLVesting",
+       "function": "_baseVestedAmount",
+       "lines": [
+        166,
+        179
+       ],
+       "class": "denial-of-service",
+       "reason": "uint112 multiplication linearVestAmount*duration overflows for large allocations, so withdraw reverts and funds are locked"
+      },
+      {
+       "rank": 3,
+       "file": "contracts/VTVLVesting.sol",
+       "contract": "VTVLVesting",
+       "function": "revokeClaim",
+       "lines": [
+        422,
+        433
+       ],
+       "class": "other",
+       "reason": "revocation uses finalVestedAmount, so already-vested unwithdrawn tokens are taken from the recipient"
+      },
+      {
+       "rank": 4,
+       "file": "contracts/VTVLVesting.sol",
+       "contract": "VTVLVesting",
+       "function": "hasNoClaim",
+       "lines": [
+        123,
+        140
+       ],
+       "class": "denial-of-service",
+       "reason": "revoked claims keep startTimestamp != 0, so the recipient can never be given a new claim"
+      },
+      {
+       "rank": 5,
+       "file": "contracts/VTVLVesting.sol",
+       "contract": "VTVLVesting",
+       "function": "_createClaimUnchecked",
+       "lines": [
+        292,
+        301
+       ],
+       "class": "accounting-rounding",
+       "reason": "reserve check uses raw balanceOf, so fee-on-transfer or rebasing tokens let the contract promise more than it can pay"
+      }
+     ]
+    },
+    "S3": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 0,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/VTVLVesting.sol",
+       "contract": "VTVLVesting",
+       "function": "_baseVestedAmount",
+       "lines": [
+        166,
+        179
+       ],
+       "class": "accounting-rounding",
+       "reason": "uint112 multiplication linearVestAmount*duration overflows, reverting withdraw/revoke and locking vested funds"
+      },
+      {
+       "rank": 2,
+       "file": "contracts/VTVLVesting.sol",
+       "contract": "VTVLVesting",
+       "function": "revokeClaim",
+       "lines": [
+        422,
+        433
+       ],
+       "class": "other",
+       "reason": "Revocation uses finalVestedAmount, confiscating already-vested unwithdrawn tokens from the recipient"
+      },
+      {
+       "rank": 3,
+       "file": "contracts/token/VariableSupplyERC20Token.sol",
+       "contract": "VariableSupplyERC20Token",
+       "function": "mint",
+       "lines": [
+        40,
+        45
+       ],
+       "class": "accounting-rounding",
+       "reason": "After the cap is exhausted mintableSupply==0 is treated as unlimited, so the max supply is bypassed"
+      },
+      {
+       "rank": 4,
+       "file": "contracts/VTVLVesting.sol",
+       "contract": "VTVLVesting",
+       "function": "hasNoClaim",
+       "lines": [
+        123,
+        140
+       ],
+       "class": "denial-of-service",
+       "reason": "Revoked claim keeps startTimestamp, so recipient can never receive a new claim"
+      },
+      {
+       "rank": 5,
+       "file": "contracts/VTVLVesting.sol",
+       "contract": "VTVLVesting",
+       "function": "_createClaimUnchecked",
+       "lines": [
+        292,
+        301
+       ],
+       "class": "accounting-rounding",
+       "reason": "Reservation checked only against balanceOf; fee-on-transfer/rebasing tokens leave claims underfunded"
+      }
+     ]
+    },
+    "M": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 0,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/VTVLVesting.sol",
+       "contract": "VTVLVesting",
+       "function": "_baseVestedAmount",
+       "lines": [
+        166,
+        179
+       ],
+       "class": "accounting-rounding",
+       "reason": "uint112 multiplication linearVestAmount*duration overflows, reverting withdraw/revoke and locking vested funds",
+       "merge_votes": 3,
+       "merge_from": [
+        "S1",
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 1,
+       "file": "contracts/token/VariableSupplyERC20Token.sol",
+       "contract": "VariableSupplyERC20Token",
+       "function": "mint",
+       "lines": [
+        40,
+        45
+       ],
+       "class": "other",
+       "reason": "mintableSupply 0 means unlimited, so a capped token becomes uncapped once the cap is fully minted",
+       "merge_votes": 3,
+       "merge_from": [
+        "S1",
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 2,
+       "file": "contracts/VTVLVesting.sol",
+       "contract": "VTVLVesting",
+       "function": "revokeClaim",
+       "lines": [
+        422,
+        433
+       ],
+       "class": "other",
+       "reason": "Revocation uses finalVestedAmount, confiscating already-vested unwithdrawn tokens from the recipient",
+       "merge_votes": 3,
+       "merge_from": [
+        "S1",
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 4,
+       "file": "contracts/VTVLVesting.sol",
+       "contract": "VTVLVesting",
+       "function": "hasNoClaim",
+       "lines": [
+        123,
+        140
+       ],
+       "class": "denial-of-service",
+       "reason": "Revoked claim keeps startTimestamp, so recipient can never receive a new claim",
+       "merge_votes": 3,
+       "merge_from": [
+        "S1",
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 5,
+       "file": "contracts/VTVLVesting.sol",
+       "contract": "VTVLVesting",
+       "function": "_createClaimUnchecked",
+       "lines": [
+        292,
+        301
+       ],
+       "class": "accounting-rounding",
+       "reason": "Reservation checked only against balanceOf; fee-on-transfer/rebasing tokens leave claims underfunded",
+       "merge_votes": 2,
+       "merge_from": [
+        "S2",
+        "S3"
+       ]
+      }
+     ]
+    }
+   },
+   "locations": [
+    {
+     "loc": "2022-09-vtvl#L01",
+     "max_severity": "High",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": 3,
+       "hit5": true,
+       "hit3": true
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      }
+     }
+    },
+    {
+     "loc": "2022-09-vtvl#L02",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": 4,
+       "hit5": true,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      }
+     }
+    },
+    {
+     "loc": "2022-09-vtvl#L03",
+     "max_severity": "High",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": 4,
+       "hit5": true,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      }
+     }
+    },
+    {
+     "loc": "2022-09-vtvl#L04",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 5,
+       "hit5": true,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 5,
+       "hit5": true,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 5,
+       "hit5": true,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-09-vtvl#L05",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": 3,
+       "hit5": true,
+       "hit3": true
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 5,
+       "hit5": true,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 5,
+       "hit5": true,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 5,
+       "hit5": true,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-09-vtvl#L06",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": 5,
+       "hit5": true,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 5,
+       "hit5": true,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 5,
+       "hit5": true,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 5,
+       "hit5": true,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-09-vtvl#L07",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-09-vtvl#L08",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "contest": "2022-10-blur",
+   "arms": {
+    "E": {
+     "answered": true,
+     "n_suspects": 1,
+     "false_suspects": 1,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/BlurExchange.sol",
+       "contract": "BlurExchange",
+       "function": "initialize",
+       "lines": [
+        104,
+        104
+       ],
+       "class": "other",
+       "reason": "Weirdness W1 w1-guard-gap"
+      }
+     ]
+    },
+    "S1": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 4,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/matchingPolicies/StandardPolicyERC1155.sol",
+       "contract": "StandardPolicyERC1155",
+       "function": "canMatchMakerAsk",
+       "lines": [
+        24,
+        35
+       ],
+       "class": "other",
+       "reason": "Returns hardcoded amount 1 and never checks order amounts; buyer pays for N copies and receives 1"
+      },
+      {
+       "rank": 2,
+       "file": "contracts/matchingPolicies/StandardPolicyERC1155.sol",
+       "contract": "StandardPolicyERC1155",
+       "function": "canMatchMakerBid",
+       "lines": [
+        50,
+        61
+       ],
+       "class": "other",
+       "reason": "Same hardcoded amount 1 on bid side; seller fills an N-copy bid with one token at full price"
+      },
+      {
+       "rank": 3,
+       "file": "contracts/BlurExchange.sol",
+       "contract": "BlurExchange",
+       "function": "_executeFundsTransfer",
+       "lines": [
+        451,
+        453
+       ],
+       "class": "other",
+       "reason": "msg.value unchecked for WETH payments; ETH stuck and later drainable via ETH-priced self-matched orders"
+      },
+      {
+       "rank": 4,
+       "file": "contracts/BlurExchange.sol",
+       "contract": "BlurExchange",
+       "function": "_canMatchOrders",
+       "lines": [
+        422,
+        430
+       ],
+       "class": "mev-frontrunning",
+       "reason": "Taker-controlled listingTime decides maker, letting taker pick which policy validates the match"
+      },
+      {
+       "rank": 5,
+       "file": "contracts/BlurExchange.sol",
+       "contract": "BlurExchange",
+       "function": "_transferTo",
+       "lines": [
+        506,
+        508
+       ],
+       "class": "denial-of-service",
+       "reason": "payable.transfer 2300 gas stipend makes ETH sales to contract sellers or fee recipients revert"
+      }
+     ]
+    },
+    "S2": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 4,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/matchingPolicies/StandardPolicyERC1155.sol",
+       "contract": "StandardPolicyERC1155",
+       "function": "canMatchMakerAsk",
+       "lines": [
+        24,
+        35
+       ],
+       "class": "other",
+       "reason": "Order amount ignored and hardcoded to 1; ERC1155 buyer pays full price but receives one unit"
+      },
+      {
+       "rank": 2,
+       "file": "contracts/matchingPolicies/StandardPolicyERC1155.sol",
+       "contract": "StandardPolicyERC1155",
+       "function": "canMatchMakerBid",
+       "lines": [
+        50,
+        61
+       ],
+       "class": "other",
+       "reason": "Maker-bid path also ignores amounts and always transfers 1 unit"
+      },
+      {
+       "rank": 3,
+       "file": "contracts/BlurExchange.sol",
+       "contract": "BlurExchange",
+       "function": "_executeFundsTransfer",
+       "lines": [
+        451,
+        453
+       ],
+       "class": "other",
+       "reason": "msg.value unchecked for WETH orders and never refunded; ETH sent is locked in the exchange"
+      },
+      {
+       "rank": 4,
+       "file": "contracts/BlurExchange.sol",
+       "contract": "BlurExchange",
+       "function": "initialize",
+       "lines": [
+        95,
+        118
+       ],
+       "class": "access-control-init",
+       "reason": "UUPS implementation initializer not disabled; anyone can take ownership of the implementation and call upgradeToAndCall on it"
+      },
+      {
+       "rank": 5,
+       "file": "contracts/BlurExchange.sol",
+       "contract": "BlurExchange",
+       "function": "_transferTo",
+       "lines": [
+        509,
+        511
+       ],
+       "class": "other",
+       "reason": "Return value of executionDelegate.transferERC20 ignored; a false-returning transfer still settles the trade"
+      }
+     ]
+    },
+    "S3": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 4,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/matchingPolicies/StandardPolicyERC1155.sol",
+       "contract": "StandardPolicyERC1155",
+       "function": "canMatchMakerAsk",
+       "lines": [
+        24,
+        35
+       ],
+       "class": "other",
+       "reason": "Returns amount 1 and never checks order.amount: buyer pays full price for N units and receives 1"
+      },
+      {
+       "rank": 2,
+       "file": "contracts/matchingPolicies/StandardPolicyERC1155.sol",
+       "contract": "StandardPolicyERC1155",
+       "function": "canMatchMakerBid",
+       "lines": [
+        50,
+        61
+       ],
+       "class": "other",
+       "reason": "Same hardcoded amount 1 with no amount comparison: taker seller fills an N-unit bid with 1 unit for the full price"
+      },
+      {
+       "rank": 3,
+       "file": "contracts/BlurExchange.sol",
+       "contract": "BlurExchange",
+       "function": "_executeFundsTransfer",
+       "lines": [
+        451,
+        459
+       ],
+       "class": "other",
+       "reason": "msg.value unchecked for WETH orders (ETH stuck); on a buyer-maker ETH order the seller-caller funds the payment"
+      },
+      {
+       "rank": 4,
+       "file": "contracts/BlurExchange.sol",
+       "contract": "BlurExchange",
+       "function": "_validateSignatures",
+       "lines": [
+        297,
+        329
+       ],
+       "class": "signature-permit",
+       "reason": "Oracle-cancellable orders skip the oracle check when the trader is the caller; blockNumber is caller-supplied and a future value underflows"
+      },
+      {
+       "rank": 5,
+       "file": "contracts/BlurExchange.sol",
+       "contract": "BlurExchange",
+       "function": "cancelOrders",
+       "lines": [
+        198,
+        202
+       ],
+       "class": "denial-of-service",
+       "reason": "uint8 loop counter overflows past 255 orders and reverts the whole cancellation batch"
+      }
+     ]
+    },
+    "M": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 4,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "contracts/matchingPolicies/StandardPolicyERC1155.sol",
+       "contract": "StandardPolicyERC1155",
+       "function": "canMatchMakerAsk",
+       "lines": [
+        24,
+        35
+       ],
+       "class": "other",
+       "reason": "Returns amount 1 and never checks order.amount: buyer pays full price for N units and receives 1",
+       "merge_votes": 3,
+       "merge_from": [
+        "S1",
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 2,
+       "file": "contracts/matchingPolicies/StandardPolicyERC1155.sol",
+       "contract": "StandardPolicyERC1155",
+       "function": "canMatchMakerBid",
+       "lines": [
+        50,
+        61
+       ],
+       "class": "other",
+       "reason": "Same hardcoded amount 1 with no amount comparison: taker seller fills an N-unit bid with 1 unit for the full price",
+       "merge_votes": 3,
+       "merge_from": [
+        "S1",
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 3,
+       "file": "contracts/BlurExchange.sol",
+       "contract": "BlurExchange",
+       "function": "_executeFundsTransfer",
+       "lines": [
+        451,
+        459
+       ],
+       "class": "other",
+       "reason": "msg.value unchecked for WETH orders (ETH stuck); on a buyer-maker ETH order the seller-caller funds the payment",
+       "merge_votes": 3,
+       "merge_from": [
+        "S1",
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 5,
+       "file": "contracts/BlurExchange.sol",
+       "contract": "BlurExchange",
+       "function": "_transferTo",
+       "lines": [
+        509,
+        511
+       ],
+       "class": "other",
+       "reason": "Return value of executionDelegate.transferERC20 ignored; a false-returning transfer still settles the trade",
+       "merge_votes": 2,
+       "merge_from": [
+        "S1",
+        "S2"
+       ]
+      },
+      {
+       "rank": 4,
+       "file": "contracts/BlurExchange.sol",
+       "contract": "BlurExchange",
+       "function": "_validateSignatures",
+       "lines": [
+        297,
+        329
+       ],
+       "class": "signature-permit",
+       "reason": "Oracle-cancellable orders skip the oracle check when the trader is the caller; blockNumber is caller-supplied and a future value underflows",
+       "merge_votes": 1,
+       "merge_from": [
+        "S3"
+       ]
+      }
+     ]
+    }
+   },
+   "locations": [
+    {
+     "loc": "2022-10-blur#L01",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-10-blur#L02",
+     "max_severity": "High",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "contest": "2022-11-frankendao",
+   "arms": {
+    "E": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 4,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "src/Governance.sol",
+       "contract": "Governance",
+       "function": "initialize",
+       "lines": [
+        165,
+        165
+       ],
+       "class": "initializer",
+       "reason": "Structural initializer"
+      },
+      {
+       "rank": 2,
+       "file": "src/Governance.sol",
+       "contract": "Governance",
+       "function": "castVote",
+       "lines": [
+        622,
+        622
+       ],
+       "class": "reentrancy",
+       "reason": "Structural reentrancy"
+      },
+      {
+       "rank": 3,
+       "file": "src/Governance.sol",
+       "contract": "Governance",
+       "function": "clear",
+       "lines": [
+        557,
+        557
+       ],
+       "class": "other",
+       "reason": "Weirdness W2 w2-cowrite-gap"
+      },
+      {
+       "rank": 4,
+       "file": "src/Governance.sol",
+       "contract": "Governance",
+       "function": "updateTotalCommunityScoreData",
+       "lines": [
+        715,
+        715
+       ],
+       "class": "other",
+       "reason": "Weirdness W2 w2-cowrite-gap"
+      },
+      {
+       "rank": 5,
+       "file": "src/Staking.sol",
+       "contract": "Staking",
+       "function": "delegate",
+       "lines": [
+        269,
+        269
+       ],
+       "class": "other",
+       "reason": "Weirdness W2 w2-cowrite-gap"
+      }
+     ]
+    },
+    "S1": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 0,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "src/Staking.sol",
+       "contract": "Staking",
+       "function": "_stakeToken",
+       "lines": [
+        390,
+        394
+       ],
+       "class": "governance",
+       "reason": "stakedTimeBonus is not capped at maxStakeBonusTime/maxStakeBonusAmount; a far-future unlockTime gives unlimited votes"
+      },
+      {
+       "rank": 2,
+       "file": "src/Staking.sol",
+       "contract": "Staking",
+       "function": "_unstake",
+       "lines": [
+        427,
+        440
+       ],
+       "class": "governance",
+       "reason": "approved operator unstakes owner's tokens but vote accounting and lockedWhileVotesCast use msg.sender, so the owner keeps votes and dodges the vote lock"
+      },
+      {
+       "rank": 3,
+       "file": "src/Governance.sol",
+       "contract": "Governance",
+       "function": "queue",
+       "lines": [
+        483,
+        489
+       ],
+       "class": "governance",
+       "reason": "increments proposalsCreated (double count) instead of proposalsPassed, corrupting community voting power"
+      },
+      {
+       "rank": 4,
+       "file": "src/Staking.sol",
+       "contract": "Staking",
+       "function": "_delegate",
+       "lines": [
+        303,
+        313
+       ],
+       "class": "accounting-rounding",
+       "reason": "total community score is adjusted even when the delegator still has delegated-in voting power, so totals drift and later updates can underflow"
+      },
+      {
+       "rank": 5,
+       "file": "src/Staking.sol",
+       "contract": "Staking",
+       "function": "_unstakeToken",
+       "lines": [
+        479,
+        481
+       ],
+       "class": "denial-of-service",
+       "reason": "lost voting power is recomputed with current baseVotes/monsterMultiplier; after a parameter increase the subtraction underflows and staked NFTs are locked"
+      }
+     ]
+    },
+    "S2": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 0,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "src/Staking.sol",
+       "contract": "Staking",
+       "function": "_stakeToken",
+       "lines": [
+        390,
+        394
+       ],
+       "class": "governance",
+       "reason": "unlockTime has no upper bound, so the staked-time bonus has no cap and gives unlimited voting power"
+      },
+      {
+       "rank": 2,
+       "file": "src/Governance.sol",
+       "contract": "Governance",
+       "function": "_castVote",
+       "lines": [
+        622,
+        643
+       ],
+       "class": "governance",
+       "reason": "voters with 0 power (delegated or unstaked) still raise the user and total community scores, inflating the totals"
+      },
+      {
+       "rank": 3,
+       "file": "src/Governance.sol",
+       "contract": "Governance",
+       "function": "queue",
+       "lines": [
+        483,
+        489
+       ],
+       "class": "governance",
+       "reason": "queue adds to proposalsCreated instead of proposalsPassed, so created proposals count twice and the passed bonus never grows"
+      },
+      {
+       "rank": 4,
+       "file": "src/Staking.sol",
+       "contract": "Staking",
+       "function": "_unstake",
+       "lines": [
+        436,
+        440
+       ],
+       "class": "accounting-rounding",
+       "reason": "votes are taken from msg.sender (an approved operator), not the token owner, so the owner keeps the votes"
+      },
+      {
+       "rank": 5,
+       "file": "src/Staking.sol",
+       "contract": "Staking",
+       "function": "_unstakeToken",
+       "lines": [
+        479,
+        481
+       ],
+       "class": "denial-of-service",
+       "reason": "voting power is recalculated with the current baseVotes/monsterMultiplier, so a change since staking underflows and locks tokens"
+      }
+     ]
+    },
+    "S3": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 0,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "src/Staking.sol",
+       "contract": "Staking",
+       "function": "_unstake",
+       "lines": [
+        436,
+        440
+       ],
+       "class": "other",
+       "reason": "votesFromOwnedTokens/tokenVotingPower decremented for msg.sender (possibly approved operator) instead of token owner, leaving phantom votes or bricking unstake"
+      },
+      {
+       "rank": 2,
+       "file": "src/Staking.sol",
+       "contract": "Staking",
+       "function": "_unstakeToken",
+       "lines": [
+        479,
+        481
+       ],
+       "class": "accounting-rounding",
+       "reason": "lost voting power recomputed with current baseVotes/monsterMultiplier; parameter increase causes underflow in _unstake, locking NFTs"
+      },
+      {
+       "rank": 3,
+       "file": "src/Governance.sol",
+       "contract": "Governance",
+       "function": "queue",
+       "lines": [
+        484,
+        489
+       ],
+       "class": "governance",
+       "reason": "queue increments proposalsCreated instead of proposalsPassed, double-counting created proposals and never rewarding passed ones"
+      },
+      {
+       "rank": 4,
+       "file": "src/Governance.sol",
+       "contract": "Governance",
+       "function": "_castVote",
+       "lines": [
+        622,
+        643
+       ],
+       "class": "governance",
+       "reason": "zero-vote (delegated) users can vote, inflating user/total community score data and claiming gas refunds that drain ETH"
+      },
+      {
+       "rank": 5,
+       "file": "src/Staking.sol",
+       "contract": "Staking",
+       "function": "_delegate",
+       "lines": [
+        303,
+        313
+       ],
+       "class": "accounting-rounding",
+       "reason": "total community power adjusted without checking delegator's incoming delegated tokenVotingPower, double-counting or wrongly removing community power"
+      }
+     ]
+    },
+    "M": {
+     "answered": true,
+     "n_suspects": 5,
+     "false_suspects": 0,
+     "suspects": [
+      {
+       "rank": 1,
+       "file": "src/Staking.sol",
+       "contract": "Staking",
+       "function": "_unstake",
+       "lines": [
+        436,
+        440
+       ],
+       "class": "other",
+       "reason": "votesFromOwnedTokens/tokenVotingPower decremented for msg.sender (possibly approved operator) instead of token owner, leaving phantom votes or bricking unstake",
+       "merge_votes": 3,
+       "merge_from": [
+        "S1",
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 2,
+       "file": "src/Staking.sol",
+       "contract": "Staking",
+       "function": "_unstakeToken",
+       "lines": [
+        479,
+        481
+       ],
+       "class": "accounting-rounding",
+       "reason": "lost voting power recomputed with current baseVotes/monsterMultiplier; parameter increase causes underflow in _unstake, locking NFTs",
+       "merge_votes": 3,
+       "merge_from": [
+        "S1",
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 3,
+       "file": "src/Governance.sol",
+       "contract": "Governance",
+       "function": "queue",
+       "lines": [
+        484,
+        489
+       ],
+       "class": "governance",
+       "reason": "queue increments proposalsCreated instead of proposalsPassed, double-counting created proposals and never rewarding passed ones",
+       "merge_votes": 3,
+       "merge_from": [
+        "S1",
+        "S2",
+        "S3"
+       ]
+      },
+      {
+       "rank": 1,
+       "file": "src/Staking.sol",
+       "contract": "Staking",
+       "function": "_stakeToken",
+       "lines": [
+        390,
+        394
+       ],
+       "class": "governance",
+       "reason": "unlockTime has no upper bound, so the staked-time bonus has no cap and gives unlimited voting power",
+       "merge_votes": 2,
+       "merge_from": [
+        "S1",
+        "S2"
+       ]
+      },
+      {
+       "rank": 2,
+       "file": "src/Governance.sol",
+       "contract": "Governance",
+       "function": "_castVote",
+       "lines": [
+        622,
+        643
+       ],
+       "class": "governance",
+       "reason": "voters with 0 power (delegated or unstaked) still raise the user and total community scores, inflating the totals",
+       "merge_votes": 2,
+       "merge_from": [
+        "S2",
+        "S3"
+       ]
+      }
+     ]
+    }
+   },
+   "locations": [
+    {
+     "loc": "2022-11-frankendao#L01",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 4,
+       "hit5": true,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 5,
+       "hit5": true,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-11-frankendao#L02",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 3,
+       "hit5": true,
+       "hit3": true
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 3,
+       "hit5": true,
+       "hit3": true
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 3,
+       "hit5": true,
+       "hit3": true
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 3,
+       "hit5": true,
+       "hit3": true
+      }
+     }
+    },
+    {
+     "loc": "2022-11-frankendao#L03",
+     "max_severity": "High",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 4,
+       "hit5": true,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 5,
+       "hit5": true,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-11-frankendao#L04",
+     "max_severity": "High",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 4,
+       "hit5": true,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-11-frankendao#L05",
+     "max_severity": "High",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 4,
+       "hit5": true,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      }
+     }
+    },
+    {
+     "loc": "2022-11-frankendao#L06",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 4,
+       "hit5": true,
+       "hit3": false
+      }
+     }
+    },
+    {
+     "loc": "2022-11-frankendao#L07",
+     "max_severity": "High",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 4,
+       "hit5": true,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 1,
+       "hit5": true,
+       "hit3": true
+      }
+     }
+    },
+    {
+     "loc": "2022-11-frankendao#L08",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": 5,
+       "hit5": true,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": 5,
+       "hit5": true,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      },
+      "M": {
+       "answered": true,
+       "best_rank": 2,
+       "hit5": true,
+       "hit3": true
+      }
+     }
+    },
+    {
+     "loc": "2022-11-frankendao#L09",
+     "max_severity": "Medium",
+     "arms": {
+      "E": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S1": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S2": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "S3": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      },
+      "M": {
+       "answered": true,
+       "best_rank": null,
+       "hit5": false,
+       "hit3": false
+      }
+     }
+    }
+   ]
+  }
+ ]
+}
