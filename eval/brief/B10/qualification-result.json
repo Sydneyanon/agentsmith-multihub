@@ -1,0 +1,3399 @@
+{
+ "schema": "agentsmith-b10-qualification/1",
+ "label": "development data only; descriptive qualification; not a recall or false-alarm rate; not sealed",
+ "registry_2_sha256": "feb04ede837c3d1af067b2acb70f4883ed39918d2480659d476248d0dc07f328",
+ "preregistration_digest_2": "aa833d5c7709561bbf7c869e87a2c23213b1094f77bbd9fbf3592aad5e79bb8d",
+ "tools_lock_sha256": "f567d6ef9c68e842126019afd3f372747599eea2f89005799406b2c5cee3f498",
+ "started_utc": "2026-12-05T21:18:41.867Z",
+ "wall_ms": 141676,
+ "results": [
+  {
+   "case_id": "vuln:sb-reentrancy-0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f",
+   "side": "vulnerable",
+   "entry": "sb-reentrancy-0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f",
+   "kind": null,
+   "control_ids": [
+    "mut-re-guard-reentrancy-0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f",
+    "mut-re-transfer-reentrancy-0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f"
+   ],
+   "n13_included": true,
+   "source_sha256": "88a8b4b6d8bca44f18c544a5dded525df0c57898e489bae8e9121ff676825f4e",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "PERSONAL_BANK",
+    "function": "Collect"
+   },
+   "status": "derived",
+   "outcome": "inconclusive",
+   "code": "attack_not_executed",
+   "effect_tier": null,
+   "observations": {
+    "deployed": true,
+    "honestPaid": false,
+    "mech": true,
+    "reentered": false,
+    "innerReverted": false,
+    "extra": false,
+    "profit": false
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "c2c683906c396683f1aa9798ef5912a59d0c7a9c862bd67f8074b64a48bd6c30",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "c0bbc419966f9280e08c52a97c685f14217dbb430d48fa5b4117e2fc63b1ec74",
+    "924ec348fe8a4c588e1bbd90cc5f458ea80dd6c623f684758f917b0ac6c05c65"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/vuln_sb-reentrancy-0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/vuln_sb-reentrancy-0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f/forge-run-2.txt"
+   ],
+   "wall_ms": 3633
+  },
+  {
+   "case_id": "mut-re-guard-reentrancy-0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f",
+   "kind": "RE-GUARD",
+   "control_ids": [
+    "mut-re-guard-reentrancy-0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f"
+   ],
+   "n13_included": true,
+   "source_sha256": "7e98cd41226cf8ece5b544627e3cdb3de1e870e3200e0fbf1d34e3dfcc2e0410",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "PERSONAL_BANK",
+    "function": "Collect"
+   },
+   "status": "derived",
+   "outcome": "inconclusive",
+   "code": "attack_not_executed",
+   "effect_tier": null,
+   "observations": {
+    "deployed": true,
+    "honestPaid": false,
+    "mech": true,
+    "reentered": false,
+    "innerReverted": false,
+    "extra": false,
+    "profit": false
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "530897698a2e710e673695328e9a4e7164e0b74916f84e8415a6ba9b5c20c05f",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "9fc543e2f1a12a127f3ff0a2cd719413e501056ce3713ec8666c2bddf75c9cca",
+    "f9fea00eb1f1613d062900c4e5cdfbee1e9e76861d7369da4c5ae3f2e662860d"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/mut-re-guard-reentrancy-0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/mut-re-guard-reentrancy-0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f/forge-run-2.txt"
+   ],
+   "wall_ms": 3703
+  },
+  {
+   "case_id": "mut-re-transfer-reentrancy-0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f",
+   "kind": "RE-TRANSFER",
+   "control_ids": [
+    "mut-re-transfer-reentrancy-0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f"
+   ],
+   "n13_included": true,
+   "source_sha256": "ef6e4db065147b2152427b868abbe1b297f9200cb36d3736c97caa1ed7c53de9",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "PERSONAL_BANK",
+    "function": "Collect"
+   },
+   "status": "derived",
+   "outcome": "inconclusive",
+   "code": "attack_not_executed",
+   "effect_tier": null,
+   "observations": {
+    "deployed": true,
+    "honestPaid": false,
+    "mech": true,
+    "reentered": false,
+    "innerReverted": false,
+    "extra": false,
+    "profit": false
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "06dd3feec6f995ad6b544ece1a0b872535f8c7ac9bd39204c026e72446b206f3",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "b059dc8282fdc2c62e4b9555ed268a1ee860a6a4a1521b5a9b01d9b37aaa70aa",
+    "518ab18b0038520ec0b63f748cea2cc763be44277b838c9e0a40d32d3a00611a"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/mut-re-transfer-reentrancy-0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/mut-re-transfer-reentrancy-0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f/forge-run-2.txt"
+   ],
+   "wall_ms": 3551
+  },
+  {
+   "case_id": "vuln:sb-reentrancy-0x23a91059fdc9579a9fbd0edc5f2ea0bfdb70deb4",
+   "side": "vulnerable",
+   "entry": "sb-reentrancy-0x23a91059fdc9579a9fbd0edc5f2ea0bfdb70deb4",
+   "kind": null,
+   "control_ids": [
+    "mut-re-guard-reentrancy-0x23a91059fdc9579a9fbd0edc5f2ea0bfdb70deb4",
+    "mut-re-transfer-reentrancy-0x23a91059fdc9579a9fbd0edc5f2ea0bfdb70deb4"
+   ],
+   "n13_included": true,
+   "source_sha256": "9d81f3c561207a8f836a5075400428df82b3bbc1646057076d95dc280b73bb7b",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "PrivateBank",
+    "function": "CashOut"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 113
+  },
+  {
+   "case_id": "mut-re-guard-reentrancy-0x23a91059fdc9579a9fbd0edc5f2ea0bfdb70deb4",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0x23a91059fdc9579a9fbd0edc5f2ea0bfdb70deb4",
+   "kind": "RE-GUARD",
+   "control_ids": [
+    "mut-re-guard-reentrancy-0x23a91059fdc9579a9fbd0edc5f2ea0bfdb70deb4"
+   ],
+   "n13_included": true,
+   "source_sha256": "66152b7c2d4494ac2b813a6d17c73da82641ec2e70ec3af45725048a204ca906",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "PrivateBank",
+    "function": "CashOut"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 99
+  },
+  {
+   "case_id": "mut-re-transfer-reentrancy-0x23a91059fdc9579a9fbd0edc5f2ea0bfdb70deb4",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0x23a91059fdc9579a9fbd0edc5f2ea0bfdb70deb4",
+   "kind": "RE-TRANSFER",
+   "control_ids": [
+    "mut-re-transfer-reentrancy-0x23a91059fdc9579a9fbd0edc5f2ea0bfdb70deb4"
+   ],
+   "n13_included": true,
+   "source_sha256": "e91c6209d9bcd5ec1e248a6cdcdc06d2aa299104dae4454965119a13bed13b0e",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "PrivateBank",
+    "function": "CashOut"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 114
+  },
+  {
+   "case_id": "vuln:sb-reentrancy-0x4320e6f8c05b27ab4707cd1f6d5ce6f3e4b3a5a1",
+   "side": "vulnerable",
+   "entry": "sb-reentrancy-0x4320e6f8c05b27ab4707cd1f6d5ce6f3e4b3a5a1",
+   "kind": null,
+   "control_ids": [
+    "mut-re-guard-reentrancy-0x4320e6f8c05b27ab4707cd1f6d5ce6f3e4b3a5a1",
+    "mut-re-transfer-reentrancy-0x4320e6f8c05b27ab4707cd1f6d5ce6f3e4b3a5a1"
+   ],
+   "n13_included": true,
+   "source_sha256": "d02c3976875a8d31dd4d1ee27bdbeb596b51c86a09881e023c6bc9b0bd83ac15",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "ACCURAL_DEPOSIT",
+    "function": "Collect"
+   },
+   "status": "derived",
+   "outcome": "inconclusive",
+   "code": "attack_not_executed",
+   "effect_tier": null,
+   "observations": {
+    "deployed": true,
+    "honestPaid": false,
+    "mech": true,
+    "reentered": false,
+    "innerReverted": false,
+    "extra": false,
+    "profit": false
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "9648b9d792e95a3eb212963414caa432e9cf4d10778cb32fe6d19f0a417a0704",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "370c9eb3dd56662156c69c58bc6bb9dc5f910d47acb31ae8e55c0031d18ea1fe",
+    "9f66c0e431d2a38685e84c0bcaf2c5dc74257717937232f99d8d148864d80b11"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/vuln_sb-reentrancy-0x4320e6f8c05b27ab4707cd1f6d5ce6f3e4b3a5a1/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/vuln_sb-reentrancy-0x4320e6f8c05b27ab4707cd1f6d5ce6f3e4b3a5a1/forge-run-2.txt"
+   ],
+   "wall_ms": 3495
+  },
+  {
+   "case_id": "mut-re-guard-reentrancy-0x4320e6f8c05b27ab4707cd1f6d5ce6f3e4b3a5a1",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0x4320e6f8c05b27ab4707cd1f6d5ce6f3e4b3a5a1",
+   "kind": "RE-GUARD",
+   "control_ids": [
+    "mut-re-guard-reentrancy-0x4320e6f8c05b27ab4707cd1f6d5ce6f3e4b3a5a1"
+   ],
+   "n13_included": true,
+   "source_sha256": "4e4ccf96f0aae9786c98d4387c8cc3b0125483510fd763529434332281408476",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "ACCURAL_DEPOSIT",
+    "function": "Collect"
+   },
+   "status": "derived",
+   "outcome": "inconclusive",
+   "code": "attack_not_executed",
+   "effect_tier": null,
+   "observations": {
+    "deployed": true,
+    "honestPaid": false,
+    "mech": true,
+    "reentered": false,
+    "innerReverted": false,
+    "extra": false,
+    "profit": false
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "0d8519113f52cba2b6931c23bd01bb5d99fb8676f78f6c15ba1200bc3581a916",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "2df51b83366895b0e9b7cf3bdcbedcf668eb364e3fc92671342523af5ccbacd2",
+    "444755e353817a851a1e5f4faf6f5f1d24b10f14278aae80c054aed56850e145"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/mut-re-guard-reentrancy-0x4320e6f8c05b27ab4707cd1f6d5ce6f3e4b3a5a1/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/mut-re-guard-reentrancy-0x4320e6f8c05b27ab4707cd1f6d5ce6f3e4b3a5a1/forge-run-2.txt"
+   ],
+   "wall_ms": 3146
+  },
+  {
+   "case_id": "mut-re-transfer-reentrancy-0x4320e6f8c05b27ab4707cd1f6d5ce6f3e4b3a5a1",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0x4320e6f8c05b27ab4707cd1f6d5ce6f3e4b3a5a1",
+   "kind": "RE-TRANSFER",
+   "control_ids": [
+    "mut-re-transfer-reentrancy-0x4320e6f8c05b27ab4707cd1f6d5ce6f3e4b3a5a1"
+   ],
+   "n13_included": true,
+   "source_sha256": "4845cd0c70f66ad11cc4be114e46e351b6724cfb75512b1a91ee253cb1b2e1ba",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "ACCURAL_DEPOSIT",
+    "function": "Collect"
+   },
+   "status": "derived",
+   "outcome": "inconclusive",
+   "code": "attack_not_executed",
+   "effect_tier": null,
+   "observations": {
+    "deployed": true,
+    "honestPaid": false,
+    "mech": true,
+    "reentered": false,
+    "innerReverted": false,
+    "extra": false,
+    "profit": false
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "ceb9b5bd1325286ce27e1c2f3932972814b001368745026a490e36edbbfccf70",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "c05e65200c585421775efeaf96ffc39adcd19289aebdbc9cf4ace53f568d4dfc",
+    "fc99e573acd8786c7b751e8544697f373c2a54b479d64fe293b1acc5bfc27c0a"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/mut-re-transfer-reentrancy-0x4320e6f8c05b27ab4707cd1f6d5ce6f3e4b3a5a1/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/mut-re-transfer-reentrancy-0x4320e6f8c05b27ab4707cd1f6d5ce6f3e4b3a5a1/forge-run-2.txt"
+   ],
+   "wall_ms": 3639
+  },
+  {
+   "case_id": "vuln:sb-reentrancy-0x4e73b32ed6c35f570686b89848e5f39f20ecc106",
+   "side": "vulnerable",
+   "entry": "sb-reentrancy-0x4e73b32ed6c35f570686b89848e5f39f20ecc106",
+   "kind": null,
+   "control_ids": [
+    "mut-re-guard-reentrancy-0x4e73b32ed6c35f570686b89848e5f39f20ecc106",
+    "mut-re-transfer-reentrancy-0x4e73b32ed6c35f570686b89848e5f39f20ecc106"
+   ],
+   "n13_included": true,
+   "source_sha256": "116a84ec2d15907376dbec6d6393daa8e2f0f1e7dc8d055fddcd435cab14f813",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "PRIVATE_ETH_CELL",
+    "function": "Collect"
+   },
+   "status": "derived",
+   "outcome": "inconclusive",
+   "code": "attack_not_executed",
+   "effect_tier": null,
+   "observations": {
+    "deployed": true,
+    "honestPaid": false,
+    "mech": true,
+    "reentered": false,
+    "innerReverted": false,
+    "extra": false,
+    "profit": false
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "20fecd2edb2e5a7d5547d67302c696edcf437ec0ffe7bafa7519cbafa29ed978",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "0b96cee61db6fdd3218e08156992f660a538bf5ca5be7ca7c1b95cd1923879a6",
+    "60c554726c8f99174cea4914abd12ff4ae908e80059b31222732fa927a85f141"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/vuln_sb-reentrancy-0x4e73b32ed6c35f570686b89848e5f39f20ecc106/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/vuln_sb-reentrancy-0x4e73b32ed6c35f570686b89848e5f39f20ecc106/forge-run-2.txt"
+   ],
+   "wall_ms": 3690
+  },
+  {
+   "case_id": "mut-re-guard-reentrancy-0x4e73b32ed6c35f570686b89848e5f39f20ecc106",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0x4e73b32ed6c35f570686b89848e5f39f20ecc106",
+   "kind": "RE-GUARD",
+   "control_ids": [
+    "mut-re-guard-reentrancy-0x4e73b32ed6c35f570686b89848e5f39f20ecc106"
+   ],
+   "n13_included": true,
+   "source_sha256": "60ee9641fbace21d95a244e9269f76704220a71f17660a705c2334ef07b4bc20",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "PRIVATE_ETH_CELL",
+    "function": "Collect"
+   },
+   "status": "derived",
+   "outcome": "inconclusive",
+   "code": "attack_not_executed",
+   "effect_tier": null,
+   "observations": {
+    "deployed": true,
+    "honestPaid": false,
+    "mech": true,
+    "reentered": false,
+    "innerReverted": false,
+    "extra": false,
+    "profit": false
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "68fe03dda6a2f98e9058fbd64b317468ccd3fc7a0b59ef94769d992c16077a56",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "35b1869fd7d9851cc217348bb882e91d9644d0556e48721e322d4cfab86a007d",
+    "baca622eb2e9f9b6be4ab1b4a4cf609ce1237ca566c676e1d895b09c41a60c68"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/mut-re-guard-reentrancy-0x4e73b32ed6c35f570686b89848e5f39f20ecc106/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/mut-re-guard-reentrancy-0x4e73b32ed6c35f570686b89848e5f39f20ecc106/forge-run-2.txt"
+   ],
+   "wall_ms": 3885
+  },
+  {
+   "case_id": "mut-re-transfer-reentrancy-0x4e73b32ed6c35f570686b89848e5f39f20ecc106",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0x4e73b32ed6c35f570686b89848e5f39f20ecc106",
+   "kind": "RE-TRANSFER",
+   "control_ids": [
+    "mut-re-transfer-reentrancy-0x4e73b32ed6c35f570686b89848e5f39f20ecc106"
+   ],
+   "n13_included": true,
+   "source_sha256": "e148e79178d4fac5ffa56aa2d45e8f0bb969ca5673dde95157567b4e22e4d9a9",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "PRIVATE_ETH_CELL",
+    "function": "Collect"
+   },
+   "status": "derived",
+   "outcome": "inconclusive",
+   "code": "attack_not_executed",
+   "effect_tier": null,
+   "observations": {
+    "deployed": true,
+    "honestPaid": false,
+    "mech": true,
+    "reentered": false,
+    "innerReverted": false,
+    "extra": false,
+    "profit": false
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "40bc6cc6d126771ff72fb7599bdd7098ca026410fc997a186212be3a62584583",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "c53d72ebd0d32033a4610787bd39ad16e7310e34bdff6bc3ddb94226f3c7e564",
+    "5ff51aa7dc55e10af7a781bf4b097571e43ee9abdec41b27fc7fcb579c36266d"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/mut-re-transfer-reentrancy-0x4e73b32ed6c35f570686b89848e5f39f20ecc106/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/mut-re-transfer-reentrancy-0x4e73b32ed6c35f570686b89848e5f39f20ecc106/forge-run-2.txt"
+   ],
+   "wall_ms": 3244
+  },
+  {
+   "case_id": "vuln:sb-reentrancy-0x561eac93c92360949ab1f1403323e6db345cbf31",
+   "side": "vulnerable",
+   "entry": "sb-reentrancy-0x561eac93c92360949ab1f1403323e6db345cbf31",
+   "kind": null,
+   "control_ids": [
+    "mut-re-guard-reentrancy-0x561eac93c92360949ab1f1403323e6db345cbf31",
+    "mut-re-transfer-reentrancy-0x561eac93c92360949ab1f1403323e6db345cbf31"
+   ],
+   "n13_included": true,
+   "source_sha256": "738503d439cc306478d70abcbc5ae679ef710ed3ab07f55017c5e2f1ddeb6e86",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "BANK_SAFE",
+    "function": "Collect"
+   },
+   "status": "derived",
+   "outcome": "inconclusive",
+   "code": "attack_not_executed",
+   "effect_tier": null,
+   "observations": {
+    "deployed": true,
+    "honestPaid": false,
+    "mech": true,
+    "reentered": false,
+    "innerReverted": false,
+    "extra": false,
+    "profit": false
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "6f45fcfef6ec94b655f7c75184dc08bac4a9d9967fbc87a603ff2611c2ad1222",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "9dd42c684fe43a8af9fa83ee0535d9c9b513df97c9aa1f7df83cd6d8844c1984",
+    "1cf48852ff3dc2e033ba0701bb115b9a96e708cf2c0f8f01283483031f92c753"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/vuln_sb-reentrancy-0x561eac93c92360949ab1f1403323e6db345cbf31/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/vuln_sb-reentrancy-0x561eac93c92360949ab1f1403323e6db345cbf31/forge-run-2.txt"
+   ],
+   "wall_ms": 3218
+  },
+  {
+   "case_id": "mut-re-guard-reentrancy-0x561eac93c92360949ab1f1403323e6db345cbf31",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0x561eac93c92360949ab1f1403323e6db345cbf31",
+   "kind": "RE-GUARD",
+   "control_ids": [
+    "mut-re-guard-reentrancy-0x561eac93c92360949ab1f1403323e6db345cbf31"
+   ],
+   "n13_included": true,
+   "source_sha256": "ad588948041ca2df98896d66a8e56a55b1e61ab1e29e33492a4264a090d53aa6",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "BANK_SAFE",
+    "function": "Collect"
+   },
+   "status": "derived",
+   "outcome": "inconclusive",
+   "code": "attack_not_executed",
+   "effect_tier": null,
+   "observations": {
+    "deployed": true,
+    "honestPaid": false,
+    "mech": true,
+    "reentered": false,
+    "innerReverted": false,
+    "extra": false,
+    "profit": false
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "6ef87362efd71d630f4eaeb15dc41b5f10c3481a40a99995c3aaf66aeac3a4b9",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "35ea05fe2b548030d99bf866d85c5e8209d30802cdd99a9f4920c3ec100fe759",
+    "2f2f3d5ebb5b4d0d972dadb786f67d806b39a52d1302cc68a203c9cfe4da20f0"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/mut-re-guard-reentrancy-0x561eac93c92360949ab1f1403323e6db345cbf31/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/mut-re-guard-reentrancy-0x561eac93c92360949ab1f1403323e6db345cbf31/forge-run-2.txt"
+   ],
+   "wall_ms": 3667
+  },
+  {
+   "case_id": "mut-re-transfer-reentrancy-0x561eac93c92360949ab1f1403323e6db345cbf31",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0x561eac93c92360949ab1f1403323e6db345cbf31",
+   "kind": "RE-TRANSFER",
+   "control_ids": [
+    "mut-re-transfer-reentrancy-0x561eac93c92360949ab1f1403323e6db345cbf31"
+   ],
+   "n13_included": true,
+   "source_sha256": "e752e31b5b197895b6b99003af848f6f2d5d012576ede4fc2b23e9ef488290f4",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "BANK_SAFE",
+    "function": "Collect"
+   },
+   "status": "derived",
+   "outcome": "inconclusive",
+   "code": "attack_not_executed",
+   "effect_tier": null,
+   "observations": {
+    "deployed": true,
+    "honestPaid": false,
+    "mech": true,
+    "reentered": false,
+    "innerReverted": false,
+    "extra": false,
+    "profit": false
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "c5b44b89e6d06752e45bbbacfb4a8889e43a26ae649de918d64cf3e62ca9ad3b",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "9eb597024b86dc97a8e0789936c44e7936a8409943b8c16ccc2341bbe2685071",
+    "ee7180151a9befe3c1d36a207acc16c67d0506b47b17ed28856c92f6c638f77f"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/mut-re-transfer-reentrancy-0x561eac93c92360949ab1f1403323e6db345cbf31/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/mut-re-transfer-reentrancy-0x561eac93c92360949ab1f1403323e6db345cbf31/forge-run-2.txt"
+   ],
+   "wall_ms": 3688
+  },
+  {
+   "case_id": "vuln:sb-reentrancy-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839",
+   "side": "vulnerable",
+   "entry": "sb-reentrancy-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839",
+   "kind": null,
+   "control_ids": [
+    "mut-re-guard-reentrancy-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839",
+    "mut-re-transfer-reentrancy-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839"
+   ],
+   "n13_included": true,
+   "source_sha256": "1897492241c3def475fd519dd36724f25ef3be4bb3193866c508c20638eef81b",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "TokenBank",
+    "function": "WithdrawToHolder"
+   },
+   "status": "derived",
+   "outcome": "inconclusive",
+   "code": "attack_not_executed",
+   "effect_tier": null,
+   "observations": {
+    "deployed": true,
+    "honestPaid": false,
+    "mech": true,
+    "reentered": false,
+    "innerReverted": false,
+    "extra": false,
+    "profit": false
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "5b3108afe44294968ed995bb581c75b9774854e172597398c6d391d9076b2840",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "2fe7f880327501346f1e848fd24fe13643cc27c2bfd114996db16a406aedda6c",
+    "28cdd716beddb1cd95bc7430e68d88bf182ff29bd6a175709af65b26e7f7a96d"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/vuln_sb-reentrancy-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/vuln_sb-reentrancy-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839/forge-run-2.txt"
+   ],
+   "wall_ms": 3378
+  },
+  {
+   "case_id": "mut-re-guard-reentrancy-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839",
+   "kind": "RE-GUARD",
+   "control_ids": [
+    "mut-re-guard-reentrancy-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839"
+   ],
+   "n13_included": true,
+   "source_sha256": "b4c0741677636271440b401a54480d964a99fda45e330a19232f42cd98624980",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "TokenBank",
+    "function": "WithdrawToHolder"
+   },
+   "status": "derived",
+   "outcome": "inconclusive",
+   "code": "attack_not_executed",
+   "effect_tier": null,
+   "observations": {
+    "deployed": true,
+    "honestPaid": false,
+    "mech": true,
+    "reentered": false,
+    "innerReverted": false,
+    "extra": false,
+    "profit": false
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "7aa8d8dc328b4dc98a38666b638e68b522f28e24fd3b183833823b7a85f08ec6",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "74900d185721eb45ef553e279187543cc56453aa05b9b828ee95e2c2cc25ebff",
+    "30155364255eb9a0d4db9d666878562059e99001998bc2a6a6a953b521e3cebe"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/mut-re-guard-reentrancy-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/mut-re-guard-reentrancy-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839/forge-run-2.txt"
+   ],
+   "wall_ms": 3665
+  },
+  {
+   "case_id": "mut-re-transfer-reentrancy-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839",
+   "kind": "RE-TRANSFER",
+   "control_ids": [
+    "mut-re-transfer-reentrancy-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839"
+   ],
+   "n13_included": true,
+   "source_sha256": "ed92132a050132db505e23bf608823fb96085311e6f24823c0ab8569bf735915",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "TokenBank",
+    "function": "WithdrawToHolder"
+   },
+   "status": "derived",
+   "outcome": "inconclusive",
+   "code": "attack_not_executed",
+   "effect_tier": null,
+   "observations": {
+    "deployed": true,
+    "honestPaid": false,
+    "mech": true,
+    "reentered": false,
+    "innerReverted": false,
+    "extra": false,
+    "profit": false
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "f83dbd2a97a15194cbf16ea9459654147305a4a1f44696ac418b2e76220a84be",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "d2941e10b9a2deb4633ef78b73e0a2972be8b9a10d14d9f896302130799f8a7d",
+    "396347f091e126d7a2c6ad502d523ff0766dddfcad1c78bb1b21a8774c6b9def"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/mut-re-transfer-reentrancy-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/mut-re-transfer-reentrancy-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839/forge-run-2.txt"
+   ],
+   "wall_ms": 3552
+  },
+  {
+   "case_id": "vuln:sb-reentrancy-0x7541b76cb60f4c60af330c208b0623b7f54bf615",
+   "side": "vulnerable",
+   "entry": "sb-reentrancy-0x7541b76cb60f4c60af330c208b0623b7f54bf615",
+   "kind": null,
+   "control_ids": [
+    "mut-re-guard-reentrancy-0x7541b76cb60f4c60af330c208b0623b7f54bf615",
+    "mut-re-transfer-reentrancy-0x7541b76cb60f4c60af330c208b0623b7f54bf615"
+   ],
+   "n13_included": true,
+   "source_sha256": "7dbc04d0234d8f373d2697b7c9206fea370d1248039ef386a252a3499d333d2a",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "U_BANK",
+    "function": "Collect"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 94
+  },
+  {
+   "case_id": "mut-re-guard-reentrancy-0x7541b76cb60f4c60af330c208b0623b7f54bf615",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0x7541b76cb60f4c60af330c208b0623b7f54bf615",
+   "kind": "RE-GUARD",
+   "control_ids": [
+    "mut-re-guard-reentrancy-0x7541b76cb60f4c60af330c208b0623b7f54bf615"
+   ],
+   "n13_included": true,
+   "source_sha256": "d0452179d9a47d96b23d4b4f27869bbc2f6f137ce62d3899b462033eba97896a",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "U_BANK",
+    "function": "Collect"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 91
+  },
+  {
+   "case_id": "mut-re-transfer-reentrancy-0x7541b76cb60f4c60af330c208b0623b7f54bf615",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0x7541b76cb60f4c60af330c208b0623b7f54bf615",
+   "kind": "RE-TRANSFER",
+   "control_ids": [
+    "mut-re-transfer-reentrancy-0x7541b76cb60f4c60af330c208b0623b7f54bf615"
+   ],
+   "n13_included": true,
+   "source_sha256": "57ebf4f739216479371e6f12e0aa0efc370ed18cfdb2d307ee8af71a612def6d",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "U_BANK",
+    "function": "Collect"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 97
+  },
+  {
+   "case_id": "vuln:sb-reentrancy-0x7a8721a9d64c74da899424c1b52acbf58ddc9782",
+   "side": "vulnerable",
+   "entry": "sb-reentrancy-0x7a8721a9d64c74da899424c1b52acbf58ddc9782",
+   "kind": null,
+   "control_ids": [
+    "mut-re-guard-reentrancy-0x7a8721a9d64c74da899424c1b52acbf58ddc9782",
+    "mut-re-transfer-reentrancy-0x7a8721a9d64c74da899424c1b52acbf58ddc9782"
+   ],
+   "n13_included": true,
+   "source_sha256": "4fee7cec2eb4c8148a48a3c1bfcd93d2b4bde92930b0f991f31132c2bf70cfd2",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "PrivateDeposit",
+    "function": "CashOut"
+   },
+   "status": "derived",
+   "outcome": "supports",
+   "code": "oracle_fired",
+   "effect_tier": "loss",
+   "observations": {
+    "deployed": true,
+    "honestPaid": true,
+    "mech": true,
+    "reentered": true,
+    "innerReverted": false,
+    "extra": true,
+    "profit": true
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "eb305c110c6be9251edde255bb20657366ae90e4df970c99c74c127da827de6d",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "383c531bff62acc351248f09a38d802ae3d7338886a46ae878e9fce151c9cc3a",
+    "733f197ce9c799dd82df9ceb09d4bd75133a4a063924d24065f77b81b1e41951"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/vuln_sb-reentrancy-0x7a8721a9d64c74da899424c1b52acbf58ddc9782/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/vuln_sb-reentrancy-0x7a8721a9d64c74da899424c1b52acbf58ddc9782/forge-run-2.txt"
+   ],
+   "wall_ms": 3744
+  },
+  {
+   "case_id": "mut-re-guard-reentrancy-0x7a8721a9d64c74da899424c1b52acbf58ddc9782",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0x7a8721a9d64c74da899424c1b52acbf58ddc9782",
+   "kind": "RE-GUARD",
+   "control_ids": [
+    "mut-re-guard-reentrancy-0x7a8721a9d64c74da899424c1b52acbf58ddc9782"
+   ],
+   "n13_included": true,
+   "source_sha256": "1483e4d9e2c51b18654cbf78ead5d877321c610c854a75b5a52b2dc3c9bdcebb",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "PrivateDeposit",
+    "function": "CashOut"
+   },
+   "status": "derived",
+   "outcome": "weakens",
+   "code": "mechanism_rejected_by_contract",
+   "effect_tier": "loss",
+   "observations": {
+    "deployed": true,
+    "honestPaid": true,
+    "mech": true,
+    "reentered": false,
+    "innerReverted": true,
+    "extra": false,
+    "profit": false
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "2b06f0aee43026c0d5ae8843d890f66b4073b0b42dbec89ee1d51e72a5c1cf30",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "060a7b446df1bd76e8a310795e0313058a85555f0f4e6eff71873faee70934ea",
+    "ee56f0f745a03919b26cfe0e52faf75a44eb37ffa6e392bc6722f6d0b84a4190"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/mut-re-guard-reentrancy-0x7a8721a9d64c74da899424c1b52acbf58ddc9782/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/mut-re-guard-reentrancy-0x7a8721a9d64c74da899424c1b52acbf58ddc9782/forge-run-2.txt"
+   ],
+   "wall_ms": 3367
+  },
+  {
+   "case_id": "mut-re-transfer-reentrancy-0x7a8721a9d64c74da899424c1b52acbf58ddc9782",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0x7a8721a9d64c74da899424c1b52acbf58ddc9782",
+   "kind": "RE-TRANSFER",
+   "control_ids": [
+    "mut-re-transfer-reentrancy-0x7a8721a9d64c74da899424c1b52acbf58ddc9782"
+   ],
+   "n13_included": true,
+   "source_sha256": "faf4b09269be561f13da906d2406ff12d3787174debf0a044f1f12a2759636a4",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "PrivateDeposit",
+    "function": "CashOut"
+   },
+   "status": "derived",
+   "outcome": "weakens",
+   "code": "mechanism_rejected_by_contract",
+   "effect_tier": "loss",
+   "observations": {
+    "deployed": true,
+    "honestPaid": true,
+    "mech": false,
+    "reentered": false,
+    "innerReverted": false,
+    "extra": false,
+    "profit": false
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "42cd1b12a72c99e8643be59b62317b1ad48ceb1ed594fca2d55ee8ac4507f9a5",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "ba0721df9b6ac6abb32e12a6c6cfe7148f1eebe7f4ecce66d9f6bad73f69c43d",
+    "37fa0c09c8a032851c297290940263a007f31a9a54b3ba5225cbd372c4451986"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/mut-re-transfer-reentrancy-0x7a8721a9d64c74da899424c1b52acbf58ddc9782/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/mut-re-transfer-reentrancy-0x7a8721a9d64c74da899424c1b52acbf58ddc9782/forge-run-2.txt"
+   ],
+   "wall_ms": 3563
+  },
+  {
+   "case_id": "vuln:sb-reentrancy-0x7b368c4e805c3870b6c49a3f1f49f69af8662cf3",
+   "side": "vulnerable",
+   "entry": "sb-reentrancy-0x7b368c4e805c3870b6c49a3f1f49f69af8662cf3",
+   "kind": null,
+   "control_ids": [
+    "mut-re-guard-reentrancy-0x7b368c4e805c3870b6c49a3f1f49f69af8662cf3",
+    "mut-re-transfer-reentrancy-0x7b368c4e805c3870b6c49a3f1f49f69af8662cf3"
+   ],
+   "n13_included": true,
+   "source_sha256": "e271e57a88916f729c51bdca6d81eddbfbd6f7e52c9b2b8a37e73fbb658d0bfe",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "W_WALLET",
+    "function": "Collect"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 90
+  },
+  {
+   "case_id": "mut-re-guard-reentrancy-0x7b368c4e805c3870b6c49a3f1f49f69af8662cf3",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0x7b368c4e805c3870b6c49a3f1f49f69af8662cf3",
+   "kind": "RE-GUARD",
+   "control_ids": [
+    "mut-re-guard-reentrancy-0x7b368c4e805c3870b6c49a3f1f49f69af8662cf3"
+   ],
+   "n13_included": true,
+   "source_sha256": "285b942644289f2ea80d2153840c0957931bbe07bc525d3b711fb8b84f99c991",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "W_WALLET",
+    "function": "Collect"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 84
+  },
+  {
+   "case_id": "mut-re-transfer-reentrancy-0x7b368c4e805c3870b6c49a3f1f49f69af8662cf3",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0x7b368c4e805c3870b6c49a3f1f49f69af8662cf3",
+   "kind": "RE-TRANSFER",
+   "control_ids": [
+    "mut-re-transfer-reentrancy-0x7b368c4e805c3870b6c49a3f1f49f69af8662cf3"
+   ],
+   "n13_included": true,
+   "source_sha256": "3691c4d520c5de40e983f46a1e326632a7be2a4c003f7974471f7b1d45be409d",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "W_WALLET",
+    "function": "Collect"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 100
+  },
+  {
+   "case_id": "vuln:sb-reentrancy-0x8c7777c45481dba411450c228cb692ac3d550344",
+   "side": "vulnerable",
+   "entry": "sb-reentrancy-0x8c7777c45481dba411450c228cb692ac3d550344",
+   "kind": null,
+   "control_ids": [
+    "mut-re-guard-reentrancy-0x8c7777c45481dba411450c228cb692ac3d550344",
+    "mut-re-transfer-reentrancy-0x8c7777c45481dba411450c228cb692ac3d550344"
+   ],
+   "n13_included": true,
+   "source_sha256": "2c21b953b537244227fe36aaf7e7ebe7b8255568a4e35efcbd867008e8ffc536",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "ETH_VAULT",
+    "function": "CashOut"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 78
+  },
+  {
+   "case_id": "mut-re-guard-reentrancy-0x8c7777c45481dba411450c228cb692ac3d550344",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0x8c7777c45481dba411450c228cb692ac3d550344",
+   "kind": "RE-GUARD",
+   "control_ids": [
+    "mut-re-guard-reentrancy-0x8c7777c45481dba411450c228cb692ac3d550344"
+   ],
+   "n13_included": true,
+   "source_sha256": "7354e19b944ea4047db7be268e3cd50ecb1410accdfdc928ab50716bd56242a7",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "ETH_VAULT",
+    "function": "CashOut"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 111
+  },
+  {
+   "case_id": "mut-re-transfer-reentrancy-0x8c7777c45481dba411450c228cb692ac3d550344",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0x8c7777c45481dba411450c228cb692ac3d550344",
+   "kind": "RE-TRANSFER",
+   "control_ids": [
+    "mut-re-transfer-reentrancy-0x8c7777c45481dba411450c228cb692ac3d550344"
+   ],
+   "n13_included": true,
+   "source_sha256": "d3c9c98ea6819b5cd6bbed9204337f961484015fc9767ab967b5ffad7c0d0083",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "ETH_VAULT",
+    "function": "CashOut"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 86
+  },
+  {
+   "case_id": "vuln:sb-reentrancy-0x93c32845fae42c83a70e5f06214c8433665c2ab5",
+   "side": "vulnerable",
+   "entry": "sb-reentrancy-0x93c32845fae42c83a70e5f06214c8433665c2ab5",
+   "kind": null,
+   "control_ids": [
+    "mut-re-guard-reentrancy-0x93c32845fae42c83a70e5f06214c8433665c2ab5",
+    "mut-re-transfer-reentrancy-0x93c32845fae42c83a70e5f06214c8433665c2ab5"
+   ],
+   "n13_included": true,
+   "source_sha256": "e921f8098dd83a038117b6d34415fba99482a9d2294bc629a6c145f16cb20870",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "X_WALLET",
+    "function": "Collect"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 100
+  },
+  {
+   "case_id": "mut-re-guard-reentrancy-0x93c32845fae42c83a70e5f06214c8433665c2ab5",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0x93c32845fae42c83a70e5f06214c8433665c2ab5",
+   "kind": "RE-GUARD",
+   "control_ids": [
+    "mut-re-guard-reentrancy-0x93c32845fae42c83a70e5f06214c8433665c2ab5"
+   ],
+   "n13_included": true,
+   "source_sha256": "22e8c1cd3155f94b3a8aa8b4bbdcac96e5230920a6098b672e80f8356380f983",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "X_WALLET",
+    "function": "Collect"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 108
+  },
+  {
+   "case_id": "mut-re-transfer-reentrancy-0x93c32845fae42c83a70e5f06214c8433665c2ab5",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0x93c32845fae42c83a70e5f06214c8433665c2ab5",
+   "kind": "RE-TRANSFER",
+   "control_ids": [
+    "mut-re-transfer-reentrancy-0x93c32845fae42c83a70e5f06214c8433665c2ab5"
+   ],
+   "n13_included": true,
+   "source_sha256": "436c197ad697ecdf47336182c21eefc7303fa5fb517709fbb88537a04be2b52e",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "X_WALLET",
+    "function": "Collect"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 97
+  },
+  {
+   "case_id": "vuln:sb-reentrancy-0x941d225236464a25eb18076df7da6a91d0f95e9e",
+   "side": "vulnerable",
+   "entry": "sb-reentrancy-0x941d225236464a25eb18076df7da6a91d0f95e9e",
+   "kind": null,
+   "control_ids": [
+    "mut-re-guard-reentrancy-0x941d225236464a25eb18076df7da6a91d0f95e9e",
+    "mut-re-transfer-reentrancy-0x941d225236464a25eb18076df7da6a91d0f95e9e"
+   ],
+   "n13_included": true,
+   "source_sha256": "19c44607b1435c04912aa60a442223113eee9beb8dd43c23960dd6e832838a6b",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "ETH_FUND",
+    "function": "CashOut"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 89
+  },
+  {
+   "case_id": "mut-re-guard-reentrancy-0x941d225236464a25eb18076df7da6a91d0f95e9e",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0x941d225236464a25eb18076df7da6a91d0f95e9e",
+   "kind": "RE-GUARD",
+   "control_ids": [
+    "mut-re-guard-reentrancy-0x941d225236464a25eb18076df7da6a91d0f95e9e"
+   ],
+   "n13_included": true,
+   "source_sha256": "8d469bfc74c661fc40d7ae2ae88e57b891572f148e3e2d8702e612375ce26b69",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "ETH_FUND",
+    "function": "CashOut"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 93
+  },
+  {
+   "case_id": "mut-re-transfer-reentrancy-0x941d225236464a25eb18076df7da6a91d0f95e9e",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0x941d225236464a25eb18076df7da6a91d0f95e9e",
+   "kind": "RE-TRANSFER",
+   "control_ids": [
+    "mut-re-transfer-reentrancy-0x941d225236464a25eb18076df7da6a91d0f95e9e"
+   ],
+   "n13_included": true,
+   "source_sha256": "2939db2305101d05c0ccf5c90019ccdb374669e8648a4234d7b620ada722ad43",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "ETH_FUND",
+    "function": "CashOut"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 109
+  },
+  {
+   "case_id": "vuln:sb-reentrancy-0x96edbe868531bd23a6c05e9d0c424ea64fb1b78b",
+   "side": "vulnerable",
+   "entry": "sb-reentrancy-0x96edbe868531bd23a6c05e9d0c424ea64fb1b78b",
+   "kind": null,
+   "control_ids": [
+    "mut-re-guard-reentrancy-0x96edbe868531bd23a6c05e9d0c424ea64fb1b78b",
+    "mut-re-transfer-reentrancy-0x96edbe868531bd23a6c05e9d0c424ea64fb1b78b"
+   ],
+   "n13_included": true,
+   "source_sha256": "06956927b7f1894bb62306947c3aa11bde68692f3a9431703fafbab3489510a2",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "PENNY_BY_PENNY",
+    "function": "Collect"
+   },
+   "status": "derived",
+   "outcome": "inconclusive",
+   "code": "attack_not_executed",
+   "effect_tier": null,
+   "observations": {
+    "deployed": true,
+    "honestPaid": false,
+    "mech": true,
+    "reentered": false,
+    "innerReverted": false,
+    "extra": false,
+    "profit": false
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "71086d8c73883e2c88a58e8f1506f341fd08b8064db26ad0613b7a46241c7d8e",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "ff5bfb10a2a5be55960d688dbde79f1f767831ba39d54f1d6c5d46ded1f0fd37",
+    "1d9c625875e7615d52d1eb1cab76df7cb9b85c04b7e42496343114e8b306ae8f"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/vuln_sb-reentrancy-0x96edbe868531bd23a6c05e9d0c424ea64fb1b78b/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/vuln_sb-reentrancy-0x96edbe868531bd23a6c05e9d0c424ea64fb1b78b/forge-run-2.txt"
+   ],
+   "wall_ms": 3519
+  },
+  {
+   "case_id": "mut-re-guard-reentrancy-0x96edbe868531bd23a6c05e9d0c424ea64fb1b78b",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0x96edbe868531bd23a6c05e9d0c424ea64fb1b78b",
+   "kind": "RE-GUARD",
+   "control_ids": [
+    "mut-re-guard-reentrancy-0x96edbe868531bd23a6c05e9d0c424ea64fb1b78b"
+   ],
+   "n13_included": true,
+   "source_sha256": "9b16d3467479eac9a35a2c925dc935a59ebd4133c4eff563e856c922b8357e6a",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "PENNY_BY_PENNY",
+    "function": "Collect"
+   },
+   "status": "derived",
+   "outcome": "inconclusive",
+   "code": "attack_not_executed",
+   "effect_tier": null,
+   "observations": {
+    "deployed": true,
+    "honestPaid": false,
+    "mech": true,
+    "reentered": false,
+    "innerReverted": false,
+    "extra": false,
+    "profit": false
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "7a7cb3135cc5ed3f62d3d8e5f14f12695d4b50724a1688768a982002803cb4b9",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "2e07499947dba3e7fc5d4f9084858f53f31aff40d1cf8d506ba86db25e89a2a7",
+    "35c8e236b062930535dd9ca16fd54d0bc78d1d47dcab61ce8fffab04b7ebc775"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/mut-re-guard-reentrancy-0x96edbe868531bd23a6c05e9d0c424ea64fb1b78b/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/mut-re-guard-reentrancy-0x96edbe868531bd23a6c05e9d0c424ea64fb1b78b/forge-run-2.txt"
+   ],
+   "wall_ms": 3677
+  },
+  {
+   "case_id": "mut-re-transfer-reentrancy-0x96edbe868531bd23a6c05e9d0c424ea64fb1b78b",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0x96edbe868531bd23a6c05e9d0c424ea64fb1b78b",
+   "kind": "RE-TRANSFER",
+   "control_ids": [
+    "mut-re-transfer-reentrancy-0x96edbe868531bd23a6c05e9d0c424ea64fb1b78b"
+   ],
+   "n13_included": true,
+   "source_sha256": "23b6e0ac95d2492ce07e90ba9ccf10fdfba323334399d9add88aff519fe02b20",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "PENNY_BY_PENNY",
+    "function": "Collect"
+   },
+   "status": "derived",
+   "outcome": "inconclusive",
+   "code": "attack_not_executed",
+   "effect_tier": null,
+   "observations": {
+    "deployed": true,
+    "honestPaid": false,
+    "mech": true,
+    "reentered": false,
+    "innerReverted": false,
+    "extra": false,
+    "profit": false
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "660a0ca66b62a2eead526cd5b8982ae67f7f684a127bf4d833e88ea7ff99663a",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "ec78bb5a4dd7a70f8f5bef410b2cf025874d1c87723f0a4f9fd6a516d4ec5ef5",
+    "50177a918c85aeee5bdef250e8eebaeae76e339a5cd1a6153b2948bc8e084b5d"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/mut-re-transfer-reentrancy-0x96edbe868531bd23a6c05e9d0c424ea64fb1b78b/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/mut-re-transfer-reentrancy-0x96edbe868531bd23a6c05e9d0c424ea64fb1b78b/forge-run-2.txt"
+   ],
+   "wall_ms": 3446
+  },
+  {
+   "case_id": "vuln:sb-reentrancy-0xaae1f51cf3339f18b6d3f3bdc75a5facd744b0b8",
+   "side": "vulnerable",
+   "entry": "sb-reentrancy-0xaae1f51cf3339f18b6d3f3bdc75a5facd744b0b8",
+   "kind": null,
+   "control_ids": [
+    "mut-re-guard-reentrancy-0xaae1f51cf3339f18b6d3f3bdc75a5facd744b0b8",
+    "mut-re-transfer-reentrancy-0xaae1f51cf3339f18b6d3f3bdc75a5facd744b0b8"
+   ],
+   "n13_included": true,
+   "source_sha256": "d4d56ddfc4c3fac1cb0b5da56d576828e13b5c311723821d7898208d8f8b4b24",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "DEP_BANK",
+    "function": "Collect"
+   },
+   "status": "derived",
+   "outcome": "inconclusive",
+   "code": "attack_not_executed",
+   "effect_tier": null,
+   "observations": {
+    "deployed": true,
+    "honestPaid": false,
+    "mech": true,
+    "reentered": false,
+    "innerReverted": false,
+    "extra": false,
+    "profit": false
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "0089abbefc6976736b960f5fdddd91fac35225f9c769ff0e21883cf01ffdbe91",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "30d0db2be546d4071202c1a5dca499e1e08e38d455a03f14efa29ce91bd4c4e8",
+    "4071334f82140110d48b106a94238e08515bf2b14517418f7b957c915447ef7d"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/vuln_sb-reentrancy-0xaae1f51cf3339f18b6d3f3bdc75a5facd744b0b8/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/vuln_sb-reentrancy-0xaae1f51cf3339f18b6d3f3bdc75a5facd744b0b8/forge-run-2.txt"
+   ],
+   "wall_ms": 3328
+  },
+  {
+   "case_id": "mut-re-guard-reentrancy-0xaae1f51cf3339f18b6d3f3bdc75a5facd744b0b8",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0xaae1f51cf3339f18b6d3f3bdc75a5facd744b0b8",
+   "kind": "RE-GUARD",
+   "control_ids": [
+    "mut-re-guard-reentrancy-0xaae1f51cf3339f18b6d3f3bdc75a5facd744b0b8"
+   ],
+   "n13_included": true,
+   "source_sha256": "e33b65bd8db1dc32814efc3c44452de9ff87d5128e8f23f12926824ad37959b4",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "DEP_BANK",
+    "function": "Collect"
+   },
+   "status": "derived",
+   "outcome": "inconclusive",
+   "code": "attack_not_executed",
+   "effect_tier": null,
+   "observations": {
+    "deployed": true,
+    "honestPaid": false,
+    "mech": true,
+    "reentered": false,
+    "innerReverted": false,
+    "extra": false,
+    "profit": false
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "e7b95f6b5db1daeb5da2c72f6cff9fd4dc338486aca15309ec7b53af027f1687",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "e9413aca5c4bafe26c8720ca81661d138911883cb3581853753a3038862333c3",
+    "8078525d244a88a565d1c545c90a0ce5709529b8f20491158f2588ef8d12489b"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/mut-re-guard-reentrancy-0xaae1f51cf3339f18b6d3f3bdc75a5facd744b0b8/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/mut-re-guard-reentrancy-0xaae1f51cf3339f18b6d3f3bdc75a5facd744b0b8/forge-run-2.txt"
+   ],
+   "wall_ms": 3110
+  },
+  {
+   "case_id": "mut-re-transfer-reentrancy-0xaae1f51cf3339f18b6d3f3bdc75a5facd744b0b8",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0xaae1f51cf3339f18b6d3f3bdc75a5facd744b0b8",
+   "kind": "RE-TRANSFER",
+   "control_ids": [
+    "mut-re-transfer-reentrancy-0xaae1f51cf3339f18b6d3f3bdc75a5facd744b0b8"
+   ],
+   "n13_included": true,
+   "source_sha256": "93abe8fa5f59b0a65bca6153429dcc22709226a0bd70a116a9ce92268d035649",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "DEP_BANK",
+    "function": "Collect"
+   },
+   "status": "derived",
+   "outcome": "inconclusive",
+   "code": "attack_not_executed",
+   "effect_tier": null,
+   "observations": {
+    "deployed": true,
+    "honestPaid": false,
+    "mech": true,
+    "reentered": false,
+    "innerReverted": false,
+    "extra": false,
+    "profit": false
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "166c98e6c63cea208a63f8c9d5b08c3526d3178ae4352dd8e54b0d59ca593ad0",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "2c169f289d5181cfb62d720481f544a9a83ffe0e52a74274e86223c94ba25ed6",
+    "6769014adceddf430a085a198858e67599c09d8e9c5bbc4f55e42a6a5789582f"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/mut-re-transfer-reentrancy-0xaae1f51cf3339f18b6d3f3bdc75a5facd744b0b8/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/mut-re-transfer-reentrancy-0xaae1f51cf3339f18b6d3f3bdc75a5facd744b0b8/forge-run-2.txt"
+   ],
+   "wall_ms": 3281
+  },
+  {
+   "case_id": "vuln:sb-reentrancy-0xb5e1b1ee15c6fa0e48fce100125569d430f1bd12",
+   "side": "vulnerable",
+   "entry": "sb-reentrancy-0xb5e1b1ee15c6fa0e48fce100125569d430f1bd12",
+   "kind": null,
+   "control_ids": [
+    "mut-re-guard-reentrancy-0xb5e1b1ee15c6fa0e48fce100125569d430f1bd12",
+    "mut-re-transfer-reentrancy-0xb5e1b1ee15c6fa0e48fce100125569d430f1bd12"
+   ],
+   "n13_included": true,
+   "source_sha256": "1479ae2c0f683f8fd27463a7f8f57d3a35568773d465d3fce9de9f7562356ca8",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "Private_Bank",
+    "function": "CashOut"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 88
+  },
+  {
+   "case_id": "mut-re-guard-reentrancy-0xb5e1b1ee15c6fa0e48fce100125569d430f1bd12",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0xb5e1b1ee15c6fa0e48fce100125569d430f1bd12",
+   "kind": "RE-GUARD",
+   "control_ids": [
+    "mut-re-guard-reentrancy-0xb5e1b1ee15c6fa0e48fce100125569d430f1bd12"
+   ],
+   "n13_included": true,
+   "source_sha256": "91ef9a540255ffc379fb5836306dab7f6c77a41498066b37e6a0b3608d0942ca",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "Private_Bank",
+    "function": "CashOut"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 102
+  },
+  {
+   "case_id": "mut-re-transfer-reentrancy-0xb5e1b1ee15c6fa0e48fce100125569d430f1bd12",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0xb5e1b1ee15c6fa0e48fce100125569d430f1bd12",
+   "kind": "RE-TRANSFER",
+   "control_ids": [
+    "mut-re-transfer-reentrancy-0xb5e1b1ee15c6fa0e48fce100125569d430f1bd12"
+   ],
+   "n13_included": true,
+   "source_sha256": "c1a13574de87e2a9168dc2af655bc3610590536ec3533be326b187effd63cfcf",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "Private_Bank",
+    "function": "CashOut"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 94
+  },
+  {
+   "case_id": "vuln:sb-reentrancy-0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e",
+   "side": "vulnerable",
+   "entry": "sb-reentrancy-0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e",
+   "kind": null,
+   "control_ids": [
+    "mut-re-guard-reentrancy-0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e",
+    "mut-re-transfer-reentrancy-0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e"
+   ],
+   "n13_included": true,
+   "source_sha256": "97cddcc2e1d7b1121e6c1e58a8daa841e86697f858a44195c26fe2be3592e98a",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "PrivateBank",
+    "function": "CashOut"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 106
+  },
+  {
+   "case_id": "mut-re-guard-reentrancy-0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e",
+   "kind": "RE-GUARD",
+   "control_ids": [
+    "mut-re-guard-reentrancy-0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e"
+   ],
+   "n13_included": true,
+   "source_sha256": "fa6ad2d151ac623702095d19190752926d3c5bc92cb345bff9a3db9a2743f012",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "PrivateBank",
+    "function": "CashOut"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 92
+  },
+  {
+   "case_id": "mut-re-transfer-reentrancy-0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e",
+   "kind": "RE-TRANSFER",
+   "control_ids": [
+    "mut-re-transfer-reentrancy-0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e"
+   ],
+   "n13_included": true,
+   "source_sha256": "3d3e424c3dfd2c3fa87e18fc7106c8a45fbb1e3089156197e80a63f62a3a0e68",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "PrivateBank",
+    "function": "CashOut"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 96
+  },
+  {
+   "case_id": "vuln:sb-reentrancy-0xbaf51e761510c1a11bf48dd87c0307ac8a8c8a4f",
+   "side": "vulnerable",
+   "entry": "sb-reentrancy-0xbaf51e761510c1a11bf48dd87c0307ac8a8c8a4f",
+   "kind": null,
+   "control_ids": [
+    "mut-re-guard-reentrancy-0xbaf51e761510c1a11bf48dd87c0307ac8a8c8a4f",
+    "mut-re-transfer-reentrancy-0xbaf51e761510c1a11bf48dd87c0307ac8a8c8a4f"
+   ],
+   "n13_included": true,
+   "source_sha256": "f710ce5ee07657ab7b01abfddabe29f32fa8a4ee25715c3732849eef2feef6e4",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "ETH_VAULT",
+    "function": "CashOut"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 97
+  },
+  {
+   "case_id": "mut-re-guard-reentrancy-0xbaf51e761510c1a11bf48dd87c0307ac8a8c8a4f",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0xbaf51e761510c1a11bf48dd87c0307ac8a8c8a4f",
+   "kind": "RE-GUARD",
+   "control_ids": [
+    "mut-re-guard-reentrancy-0xbaf51e761510c1a11bf48dd87c0307ac8a8c8a4f"
+   ],
+   "n13_included": true,
+   "source_sha256": "994e1bb76f21451adc9890b3b6700e2101f135dd05a8aa1da65659b65b210813",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "ETH_VAULT",
+    "function": "CashOut"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 98
+  },
+  {
+   "case_id": "mut-re-transfer-reentrancy-0xbaf51e761510c1a11bf48dd87c0307ac8a8c8a4f",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0xbaf51e761510c1a11bf48dd87c0307ac8a8c8a4f",
+   "kind": "RE-TRANSFER",
+   "control_ids": [
+    "mut-re-transfer-reentrancy-0xbaf51e761510c1a11bf48dd87c0307ac8a8c8a4f"
+   ],
+   "n13_included": true,
+   "source_sha256": "4ff2b3c9117ac8900d38e70207dce92aa6af061f9b6ac7aa3ab7b0336c1b53eb",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "ETH_VAULT",
+    "function": "CashOut"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 90
+  },
+  {
+   "case_id": "vuln:sb-reentrancy-0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888",
+   "side": "vulnerable",
+   "entry": "sb-reentrancy-0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888",
+   "kind": null,
+   "control_ids": [
+    "mut-re-guard-reentrancy-0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888",
+    "mut-re-transfer-reentrancy-0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888"
+   ],
+   "n13_included": true,
+   "source_sha256": "5778a30ff4b13539f67c1ae90478fd9bab762ebc1d89fffa7d836719d6d123e4",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "MONEY_BOX",
+    "function": "Collect"
+   },
+   "status": "derived",
+   "outcome": "inconclusive",
+   "code": "attack_not_executed",
+   "effect_tier": null,
+   "observations": {
+    "deployed": true,
+    "honestPaid": false,
+    "mech": true,
+    "reentered": false,
+    "innerReverted": false,
+    "extra": false,
+    "profit": false
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "fb8b665518826d2c139ecc204cf7586eca235f9d5b87434e985230fb3b996fbc",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "a9f5082d6a0b869214277d6a44dcaa229d26086dcc88b53d2fe7cf5cee218528",
+    "cdfcc7ddd4db62e007d9f164dc33c00615a0b14dfb0655e7ac3d574d03a1bee1"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/vuln_sb-reentrancy-0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/vuln_sb-reentrancy-0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888/forge-run-2.txt"
+   ],
+   "wall_ms": 3532
+  },
+  {
+   "case_id": "mut-re-guard-reentrancy-0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888",
+   "kind": "RE-GUARD",
+   "control_ids": [
+    "mut-re-guard-reentrancy-0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888"
+   ],
+   "n13_included": true,
+   "source_sha256": "1f09fd184e931a377b54b5eb400ede4a93e18ac2164926cf15ee49546a4932ec",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "MONEY_BOX",
+    "function": "Collect"
+   },
+   "status": "derived",
+   "outcome": "inconclusive",
+   "code": "attack_not_executed",
+   "effect_tier": null,
+   "observations": {
+    "deployed": true,
+    "honestPaid": false,
+    "mech": true,
+    "reentered": false,
+    "innerReverted": false,
+    "extra": false,
+    "profit": false
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "7af582d432dea5bec600065010aa37a7e3316a9b868e9e78dd383394fb264dbc",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "b04bd09c550a0936813afa763b44c5a98b240e80bfe5cafa037ce3fffd83a107",
+    "e20eabba307f3b5466d0f7982b814a98348009974b2c1e8f6ddc3c2a2fe6d33c"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/mut-re-guard-reentrancy-0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/mut-re-guard-reentrancy-0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888/forge-run-2.txt"
+   ],
+   "wall_ms": 3213
+  },
+  {
+   "case_id": "mut-re-transfer-reentrancy-0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888",
+   "kind": "RE-TRANSFER",
+   "control_ids": [
+    "mut-re-transfer-reentrancy-0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888"
+   ],
+   "n13_included": true,
+   "source_sha256": "b6da2f721f2670dbfe16eff7c642da110b98202b6c8a80e8b4b4108939d40222",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "MONEY_BOX",
+    "function": "Collect"
+   },
+   "status": "derived",
+   "outcome": "inconclusive",
+   "code": "attack_not_executed",
+   "effect_tier": null,
+   "observations": {
+    "deployed": true,
+    "honestPaid": false,
+    "mech": true,
+    "reentered": false,
+    "innerReverted": false,
+    "extra": false,
+    "profit": false
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "3672853f43b4d6ece6919e87eb4af56c8b0582f06987919cd93bb7954bab0739",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "0038008a8daaf8ad1c78ca62d1bb686e0cdfd32015ded2b322160328cae99c81",
+    "6ffd9471decf32a5648000b675954a9ffe8c69872f4828a663d59c0448c36b57"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/mut-re-transfer-reentrancy-0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/mut-re-transfer-reentrancy-0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888/forge-run-2.txt"
+   ],
+   "wall_ms": 3516
+  },
+  {
+   "case_id": "vuln:sb-reentrancy-0xcead721ef5b11f1a7b530171aab69b16c5e66b6e",
+   "side": "vulnerable",
+   "entry": "sb-reentrancy-0xcead721ef5b11f1a7b530171aab69b16c5e66b6e",
+   "kind": null,
+   "control_ids": [
+    "mut-re-guard-reentrancy-0xcead721ef5b11f1a7b530171aab69b16c5e66b6e",
+    "mut-re-transfer-reentrancy-0xcead721ef5b11f1a7b530171aab69b16c5e66b6e"
+   ],
+   "n13_included": true,
+   "source_sha256": "0c9f6dbcf315adb7f1da697ad2baa0b3e031c24467d45d4a10b26c1510f163fd",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "WALLET",
+    "function": "Collect"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 83
+  },
+  {
+   "case_id": "mut-re-guard-reentrancy-0xcead721ef5b11f1a7b530171aab69b16c5e66b6e",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0xcead721ef5b11f1a7b530171aab69b16c5e66b6e",
+   "kind": "RE-GUARD",
+   "control_ids": [
+    "mut-re-guard-reentrancy-0xcead721ef5b11f1a7b530171aab69b16c5e66b6e"
+   ],
+   "n13_included": true,
+   "source_sha256": "908628530ee5eca24a3630cacc070ab967d3995f5a826b5b374ce254091ae342",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "WALLET",
+    "function": "Collect"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 88
+  },
+  {
+   "case_id": "mut-re-transfer-reentrancy-0xcead721ef5b11f1a7b530171aab69b16c5e66b6e",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0xcead721ef5b11f1a7b530171aab69b16c5e66b6e",
+   "kind": "RE-TRANSFER",
+   "control_ids": [
+    "mut-re-transfer-reentrancy-0xcead721ef5b11f1a7b530171aab69b16c5e66b6e"
+   ],
+   "n13_included": true,
+   "source_sha256": "1a063aafb1c74aeac54de24025eb919c5a69a474297e129c20067ecd59973b71",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "WALLET",
+    "function": "Collect"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 103
+  },
+  {
+   "case_id": "vuln:sb-reentrancy-0xf015c35649c82f5467c9c74b7f28ee67665aad68",
+   "side": "vulnerable",
+   "entry": "sb-reentrancy-0xf015c35649c82f5467c9c74b7f28ee67665aad68",
+   "kind": null,
+   "control_ids": [
+    "mut-re-guard-reentrancy-0xf015c35649c82f5467c9c74b7f28ee67665aad68",
+    "mut-re-transfer-reentrancy-0xf015c35649c82f5467c9c74b7f28ee67665aad68"
+   ],
+   "n13_included": true,
+   "source_sha256": "a2030f1a1426c06840fb0b20116fae417a43ec9ebe5897eb1f01666fc569c6a0",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "MY_BANK",
+    "function": "Collect"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 100
+  },
+  {
+   "case_id": "mut-re-guard-reentrancy-0xf015c35649c82f5467c9c74b7f28ee67665aad68",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0xf015c35649c82f5467c9c74b7f28ee67665aad68",
+   "kind": "RE-GUARD",
+   "control_ids": [
+    "mut-re-guard-reentrancy-0xf015c35649c82f5467c9c74b7f28ee67665aad68"
+   ],
+   "n13_included": true,
+   "source_sha256": "2ecf96ec2a2a302ab0cf96a9fa9046fa29e989c3f5285c096f7f2407babdcb32",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "MY_BANK",
+    "function": "Collect"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 99
+  },
+  {
+   "case_id": "mut-re-transfer-reentrancy-0xf015c35649c82f5467c9c74b7f28ee67665aad68",
+   "side": "fixed",
+   "entry": "sb-reentrancy-0xf015c35649c82f5467c9c74b7f28ee67665aad68",
+   "kind": "RE-TRANSFER",
+   "control_ids": [
+    "mut-re-transfer-reentrancy-0xf015c35649c82f5467c9c74b7f28ee67665aad68"
+   ],
+   "n13_included": true,
+   "source_sha256": "ab9d86579b841732cc6b7725ba725aa1be785c76ebdce9e89d5c08343b662883",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "MY_BANK",
+    "function": "Collect"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "the constructor takes parameters: the template cannot satisfy them without a protocol-specific setup"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 101
+  },
+  {
+   "case_id": "vuln:sb-reentrancy-etherbank",
+   "side": "vulnerable",
+   "entry": "sb-reentrancy-etherbank",
+   "kind": null,
+   "control_ids": [
+    "mut-re-guard-reentrancy-etherbank",
+    "mut-re-transfer-reentrancy-etherbank"
+   ],
+   "n13_included": true,
+   "source_sha256": "adef0f06310057dc36af3d2666fad70a516b4a92c71d7c1a1ef51dfc06771ee5",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "EtherBank",
+    "function": "withdrawBalance"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "no other payable function whose inputs the argument policy covers, to create a credit for the receiver"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 99
+  },
+  {
+   "case_id": "mut-re-guard-reentrancy-etherbank",
+   "side": "fixed",
+   "entry": "sb-reentrancy-etherbank",
+   "kind": "RE-GUARD",
+   "control_ids": [
+    "mut-re-guard-reentrancy-etherbank"
+   ],
+   "n13_included": true,
+   "source_sha256": "3d6f4705a1ab28a1adea95aed1fecbbc92cbe6b5adee69d9f1b1735d7a2dc436",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "EtherBank",
+    "function": "withdrawBalance"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "no other payable function whose inputs the argument policy covers, to create a credit for the receiver"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 99
+  },
+  {
+   "case_id": "mut-re-transfer-reentrancy-etherbank",
+   "side": "fixed",
+   "entry": "sb-reentrancy-etherbank",
+   "kind": "RE-TRANSFER",
+   "control_ids": [
+    "mut-re-transfer-reentrancy-etherbank"
+   ],
+   "n13_included": true,
+   "source_sha256": "d7ad22b9f3a5f7007b077428e71921a5a9f4068680a18214773149c1ea7a4856",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "EtherBank",
+    "function": "withdrawBalance"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "no other payable function whose inputs the argument policy covers, to create a credit for the receiver"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 79
+  },
+  {
+   "case_id": "vuln:sb-reentrancy-etherstore",
+   "side": "vulnerable",
+   "entry": "sb-reentrancy-etherstore",
+   "kind": null,
+   "control_ids": [
+    "mut-re-guard-reentrancy-etherstore",
+    "mut-re-transfer-reentrancy-etherstore"
+   ],
+   "n13_included": true,
+   "source_sha256": "33b3dbde3e8bdcd972a3803792e111b750774b66bee5eafacbe661226ad44a0a",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "EtherStore",
+    "function": "withdrawFunds"
+   },
+   "status": "derived",
+   "outcome": "supports",
+   "code": "oracle_fired",
+   "effect_tier": "loss",
+   "observations": {
+    "deployed": true,
+    "honestPaid": true,
+    "mech": true,
+    "reentered": true,
+    "innerReverted": false,
+    "extra": true,
+    "profit": true
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "519be9fc5d42a43274abf2d446441daf0bbe50e6485f47bbf1b00d8372dd1e89",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "3b7962e5e0443ecd3a92f9f29d4934f336a45625636b855fe01250b5c7c1280e",
+    "65a14c5203c1e00b086f80c8269d7fd6c21535c364b2f3497465167daf17dfd6"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/vuln_sb-reentrancy-etherstore/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/vuln_sb-reentrancy-etherstore/forge-run-2.txt"
+   ],
+   "wall_ms": 3116
+  },
+  {
+   "case_id": "mut-re-guard-reentrancy-etherstore",
+   "side": "fixed",
+   "entry": "sb-reentrancy-etherstore",
+   "kind": "RE-GUARD",
+   "control_ids": [
+    "mut-re-guard-reentrancy-etherstore"
+   ],
+   "n13_included": true,
+   "source_sha256": "92a5797af9eef3f67264b957e5df1ca9ab2e62442e97116fe83c0b6c5cce7ae8",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "EtherStore",
+    "function": "withdrawFunds"
+   },
+   "status": "derived",
+   "outcome": "weakens",
+   "code": "mechanism_rejected_by_contract",
+   "effect_tier": "loss",
+   "observations": {
+    "deployed": true,
+    "honestPaid": true,
+    "mech": true,
+    "reentered": false,
+    "innerReverted": true,
+    "extra": false,
+    "profit": false
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "51e7b7ac8c6cc641e72e72806f5deac0c26bebf9d57483797c07188df11c8a1c",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "a67a1f706747c4c6599f9f5a2e9867924915c203a695c73fdcf3657e2b3f5815",
+    "9da5fd5c86df07fcbbf9cf0d2b3205cabd91a3add57f84c1fb2afd2d4f0dd829"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/mut-re-guard-reentrancy-etherstore/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/mut-re-guard-reentrancy-etherstore/forge-run-2.txt"
+   ],
+   "wall_ms": 3508
+  },
+  {
+   "case_id": "mut-re-transfer-reentrancy-etherstore",
+   "side": "fixed",
+   "entry": "sb-reentrancy-etherstore",
+   "kind": "RE-TRANSFER",
+   "control_ids": [
+    "mut-re-transfer-reentrancy-etherstore"
+   ],
+   "n13_included": true,
+   "source_sha256": "e14056bb6c3e28a87cae8569a75214c75ad31a02ef3b0a50ca258db5b3f6b1ed",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "EtherStore",
+    "function": "withdrawFunds"
+   },
+   "status": "derived",
+   "outcome": "weakens",
+   "code": "mechanism_rejected_by_contract",
+   "effect_tier": "loss",
+   "observations": {
+    "deployed": true,
+    "honestPaid": true,
+    "mech": false,
+    "reentered": false,
+    "innerReverted": false,
+    "extra": false,
+    "profit": false
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "b786e35e000adf1c302d7ce5659333f46b63124f41a62d073ae0882f93d56dbf",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "5a26dcd014c05f0a55e9b778518b4ff677dcb71d1169f3f785a1ca40ecec2e4d",
+    "4ae2d21253408c43211165180f6eae3f15503f871ecbcdc83a4a72623966c556"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/mut-re-transfer-reentrancy-etherstore/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/mut-re-transfer-reentrancy-etherstore/forge-run-2.txt"
+   ],
+   "wall_ms": 3209
+  },
+  {
+   "case_id": "vuln:sb-reentrancy-modifier-reentrancy",
+   "side": "vulnerable",
+   "entry": "sb-reentrancy-modifier-reentrancy",
+   "kind": null,
+   "control_ids": [
+    "mut-re-guard-reentrancy-modifier-reentrancy"
+   ],
+   "n13_included": true,
+   "source_sha256": "82202bcac8347bc555e0316c74f3d63d8bb67ae5583c80692ef3b7367244ff19",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "ModifierEntrancy",
+    "function": "airDrop"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "no other payable function whose inputs the argument policy covers, to create a credit for the receiver"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 84
+  },
+  {
+   "case_id": "mut-re-guard-reentrancy-modifier-reentrancy",
+   "side": "fixed",
+   "entry": "sb-reentrancy-modifier-reentrancy",
+   "kind": "RE-GUARD",
+   "control_ids": [
+    "mut-re-guard-reentrancy-modifier-reentrancy"
+   ],
+   "n13_included": true,
+   "source_sha256": "c28d06a73acb6a0806e7e4f7e7b860b1225327e31cfdc69dc4c616d1122e17c1",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "ModifierEntrancy",
+    "function": "airDrop"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "no other payable function whose inputs the argument policy covers, to create a credit for the receiver"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 85
+  },
+  {
+   "case_id": "vuln:sb-reentrancy-reentrance",
+   "side": "vulnerable",
+   "entry": "sb-reentrancy-reentrance",
+   "kind": null,
+   "control_ids": [
+    "mut-re-guard-reentrancy-reentrance",
+    "mut-re-transfer-reentrancy-reentrance"
+   ],
+   "n13_included": true,
+   "source_sha256": "aed23218107fb102cf6bbbbbfb1b5b33576fb44e99141b8aab86ecf3a85898fc",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "Reentrance",
+    "function": "withdraw"
+   },
+   "status": "derived",
+   "outcome": "supports",
+   "code": "oracle_fired",
+   "effect_tier": "loss",
+   "observations": {
+    "deployed": true,
+    "honestPaid": true,
+    "mech": true,
+    "reentered": true,
+    "innerReverted": false,
+    "extra": true,
+    "profit": true
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "28701524a42699ce90eb0f3d240dc86a7e249183ec8b09444d014b35353b4824",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "ccf002bbc0c49e0f99656b51f811c311ca2e686af3dec6018fb8f60a6261036a",
+    "965c246aca78fae9f09efe59a1e949cb4c1bfae44458dfa7af3a8efcdc292656"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/vuln_sb-reentrancy-reentrance/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/vuln_sb-reentrancy-reentrance/forge-run-2.txt"
+   ],
+   "wall_ms": 3289
+  },
+  {
+   "case_id": "mut-re-guard-reentrancy-reentrance",
+   "side": "fixed",
+   "entry": "sb-reentrancy-reentrance",
+   "kind": "RE-GUARD",
+   "control_ids": [
+    "mut-re-guard-reentrancy-reentrance"
+   ],
+   "n13_included": true,
+   "source_sha256": "ef3aa048040b3306360103b4f46911ca9b914f5ef684549e824f028c48005f0a",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "Reentrance",
+    "function": "withdraw"
+   },
+   "status": "derived",
+   "outcome": "weakens",
+   "code": "mechanism_rejected_by_contract",
+   "effect_tier": "loss",
+   "observations": {
+    "deployed": true,
+    "honestPaid": true,
+    "mech": true,
+    "reentered": false,
+    "innerReverted": true,
+    "extra": false,
+    "profit": false
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "c3867212bbc63e2d2a17e7d86e2c954ef7aa311c2e9afba4e92cc9a6d9ae624f",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "dfa9257657460c57da78fa3fd1c03dd20ff657010e76fd06ae31b7e51e565cfd",
+    "230db9453c7d97af0b7c347d3371be8154d520be6713180921eb09c308772ec7"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/mut-re-guard-reentrancy-reentrance/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/mut-re-guard-reentrancy-reentrance/forge-run-2.txt"
+   ],
+   "wall_ms": 3655
+  },
+  {
+   "case_id": "mut-re-transfer-reentrancy-reentrance",
+   "side": "fixed",
+   "entry": "sb-reentrancy-reentrance",
+   "kind": "RE-TRANSFER",
+   "control_ids": [
+    "mut-re-transfer-reentrancy-reentrance"
+   ],
+   "n13_included": true,
+   "source_sha256": "25339d3b17b5861e0165caa65682fa7de57f974f21a28afa70ec2726a734e00f",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "Reentrance",
+    "function": "withdraw"
+   },
+   "status": "derived",
+   "outcome": "weakens",
+   "code": "mechanism_rejected_by_contract",
+   "effect_tier": "loss",
+   "observations": {
+    "deployed": true,
+    "honestPaid": true,
+    "mech": false,
+    "reentered": false,
+    "innerReverted": false,
+    "extra": false,
+    "profit": false
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "f8926fa7f85064b66bc434fec5d80bee4363e10d88152fd7d726991d9c77a528",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "50bfe61fa4725c0c037f648599ab217e9394fa45b83c048c7abdbc1746e5f0a1",
+    "c698e713ce1a2fae2f0114995da4b305d7d6ea2bf4481a76061dbc09cfd35e90"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/mut-re-transfer-reentrancy-reentrance/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/mut-re-transfer-reentrancy-reentrance/forge-run-2.txt"
+   ],
+   "wall_ms": 3303
+  },
+  {
+   "case_id": "vuln:sb-reentrancy-reentrancy-bonus",
+   "side": "vulnerable",
+   "entry": "sb-reentrancy-reentrancy-bonus",
+   "kind": null,
+   "control_ids": [
+    "mut-re-guard-reentrancy-reentrancy-bonus"
+   ],
+   "n13_included": true,
+   "source_sha256": "6cb5e09611e3660f9f0747ced2e5336f92c7c24825c8532fb46044c29d9e67ad",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "Reentrancy_bonus",
+    "function": "getFirstWithdrawalBonus"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "no other payable function whose inputs the argument policy covers, to create a credit for the receiver"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 91
+  },
+  {
+   "case_id": "mut-re-guard-reentrancy-reentrancy-bonus",
+   "side": "fixed",
+   "entry": "sb-reentrancy-reentrancy-bonus",
+   "kind": "RE-GUARD",
+   "control_ids": [
+    "mut-re-guard-reentrancy-reentrancy-bonus"
+   ],
+   "n13_included": true,
+   "source_sha256": "562d131a04f2afcd79989a1e47f1523256743199358e1de3927720eceddf5178",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "Reentrancy_bonus",
+    "function": "getFirstWithdrawalBonus"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "no other payable function whose inputs the argument policy covers, to create a credit for the receiver"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 94
+  },
+  {
+   "case_id": "vuln:sb-reentrancy-reentrancy-cross-function",
+   "side": "vulnerable",
+   "entry": "sb-reentrancy-reentrancy-cross-function",
+   "kind": null,
+   "control_ids": [
+    "mut-re-guard-reentrancy-reentrancy-cross-function"
+   ],
+   "n13_included": true,
+   "source_sha256": "3211763ba76e7039fdedd9e1716c68db342841039202e71dc04dc854eeae45bf",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "Reentrancy_cross_function",
+    "function": "withdrawBalance"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "no other payable function whose inputs the argument policy covers, to create a credit for the receiver"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 80
+  },
+  {
+   "case_id": "mut-re-guard-reentrancy-reentrancy-cross-function",
+   "side": "fixed",
+   "entry": "sb-reentrancy-reentrancy-cross-function",
+   "kind": "RE-GUARD",
+   "control_ids": [
+    "mut-re-guard-reentrancy-reentrancy-cross-function"
+   ],
+   "n13_included": true,
+   "source_sha256": "3c917707895b48a6f566152b1fac5011ecd8c9a7fe2eb7bd20128514a44543a2",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "Reentrancy_cross_function",
+    "function": "withdrawBalance"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "no other payable function whose inputs the argument policy covers, to create a credit for the receiver"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 87
+  },
+  {
+   "case_id": "vuln:sb-reentrancy-reentrancy-dao",
+   "side": "vulnerable",
+   "entry": "sb-reentrancy-reentrancy-dao",
+   "kind": null,
+   "control_ids": [
+    "mut-re-guard-reentrancy-reentrancy-dao"
+   ],
+   "n13_included": true,
+   "source_sha256": "137e586c4d83f313941cda44dd428bd6ea95f39923770acd5b787b331833de9b",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "ReentrancyDAO",
+    "function": "withdrawAll"
+   },
+   "status": "derived",
+   "outcome": "supports",
+   "code": "oracle_fired",
+   "effect_tier": "loss",
+   "observations": {
+    "deployed": true,
+    "honestPaid": true,
+    "mech": true,
+    "reentered": true,
+    "innerReverted": false,
+    "extra": true,
+    "profit": true
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "360bb0088b0b192856366162037acd25ea407845a2dfd383d8f9e0a5677c978b",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "3e48dcb9fb2b6f1ecbc95125193e1573363f7349f6a5dbc183ba11d270873e8b",
+    "fa199cc91d875cc848f5d91ab206bef96fa900c1bb18487e5ce2f7f97b43124e"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/vuln_sb-reentrancy-reentrancy-dao/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/vuln_sb-reentrancy-reentrancy-dao/forge-run-2.txt"
+   ],
+   "wall_ms": 3353
+  },
+  {
+   "case_id": "mut-re-guard-reentrancy-reentrancy-dao",
+   "side": "fixed",
+   "entry": "sb-reentrancy-reentrancy-dao",
+   "kind": "RE-GUARD",
+   "control_ids": [
+    "mut-re-guard-reentrancy-reentrancy-dao"
+   ],
+   "n13_included": true,
+   "source_sha256": "c607c87b22d5dcd1ed877e143c2f480803d35971683970b4363dc7fb857e2788",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "ReentrancyDAO",
+    "function": "withdrawAll"
+   },
+   "status": "derived",
+   "outcome": "weakens",
+   "code": "mechanism_rejected_by_contract",
+   "effect_tier": "loss",
+   "observations": {
+    "deployed": true,
+    "honestPaid": true,
+    "mech": true,
+    "reentered": false,
+    "innerReverted": true,
+    "extra": false,
+    "profit": false
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "035a96a3653db1ecb9a7e3f8edbc9830679491f1e5973504eb07cb92d1155ace",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "a49b86aaf88e57a82a913adc6c53c962002c51ad1d46fcb91b4e48fa4a25fd13",
+    "5dcef03ab570006afac5f49152d392b6c3933827aee22b304b5b89a52d328ec2"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/mut-re-guard-reentrancy-reentrancy-dao/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/mut-re-guard-reentrancy-reentrancy-dao/forge-run-2.txt"
+   ],
+   "wall_ms": 3229
+  },
+  {
+   "case_id": "vuln:sb-reentrancy-reentrancy-insecure",
+   "side": "vulnerable",
+   "entry": "sb-reentrancy-reentrancy-insecure",
+   "kind": null,
+   "control_ids": [
+    "mut-re-guard-reentrancy-reentrancy-insecure"
+   ],
+   "n13_included": false,
+   "source_sha256": "6b1d01d1df6b9ebbb5a58655aba8a64e8fc1c92846ff4da96021b88d71a48094",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "Reentrancy_insecure",
+    "function": "withdrawBalance"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "no other payable function whose inputs the argument policy covers, to create a credit for the receiver"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.5.17",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 79
+  },
+  {
+   "case_id": "mut-re-guard-reentrancy-reentrancy-insecure",
+   "side": "fixed",
+   "entry": "sb-reentrancy-reentrancy-insecure",
+   "kind": "RE-GUARD",
+   "control_ids": [
+    "mut-re-guard-reentrancy-reentrancy-insecure"
+   ],
+   "n13_included": false,
+   "source_sha256": "da84ddecb4375b935f9ee0e692682e5bb388add5450e20e2d2c639c874921109",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "Reentrancy_insecure",
+    "function": "withdrawBalance"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "unsupported_by_model",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "unsupported_by_model",
+    "reason": "no other payable function whose inputs the argument policy covers, to create a credit for the receiver"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.5.17",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 82
+  },
+  {
+   "case_id": "vuln:sb-reentrancy-reentrancy-simple",
+   "side": "vulnerable",
+   "entry": "sb-reentrancy-reentrancy-simple",
+   "kind": null,
+   "control_ids": [
+    "mut-re-guard-reentrancy-reentrancy-simple",
+    "mut-re-transfer-reentrancy-reentrancy-simple"
+   ],
+   "n13_included": true,
+   "source_sha256": "22023adaa99bfa1dc95bef395719d89763a2a5cb1467cb53e2b3e80ce64aa888",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "Reentrance",
+    "function": "withdrawBalance"
+   },
+   "status": "derived",
+   "outcome": "supports",
+   "code": "oracle_fired",
+   "effect_tier": "loss",
+   "observations": {
+    "deployed": true,
+    "honestPaid": true,
+    "mech": true,
+    "reentered": true,
+    "innerReverted": false,
+    "extra": true,
+    "profit": true
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "d3272deb76ea9bf277bc62f0ca700d8e57ad317ff19a612927e336bfc83c76ec",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "c68b17778f0167a1288fd813cabe49d9bb71496ea374981870c565381a6fea60",
+    "d0b7a48e2c904c9039527127d09187733473855d8f8d9960c94276c3b68e8031"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/vuln_sb-reentrancy-reentrancy-simple/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/vuln_sb-reentrancy-reentrancy-simple/forge-run-2.txt"
+   ],
+   "wall_ms": 3079
+  },
+  {
+   "case_id": "mut-re-guard-reentrancy-reentrancy-simple",
+   "side": "fixed",
+   "entry": "sb-reentrancy-reentrancy-simple",
+   "kind": "RE-GUARD",
+   "control_ids": [
+    "mut-re-guard-reentrancy-reentrancy-simple"
+   ],
+   "n13_included": true,
+   "source_sha256": "2bd55df2eeb8fbfc617cc10867be0b471406d20080437e1596741fe84a7fe8d4",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "Reentrance",
+    "function": "withdrawBalance"
+   },
+   "status": "derived",
+   "outcome": "weakens",
+   "code": "mechanism_rejected_by_contract",
+   "effect_tier": "loss",
+   "observations": {
+    "deployed": true,
+    "honestPaid": true,
+    "mech": true,
+    "reentered": false,
+    "innerReverted": true,
+    "extra": false,
+    "profit": false
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "4ed0afc1e8da894f5c02d39eef9fb034c80f41ed672c2c6e540b601db9181a68",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "3791e60cd98db35063ac567681cd1ff1fb5c0a23cfbb4fa24108fbd7984bd8dc",
+    "7036fda702357a7c6c148e5fe0cf2a9616e848ff003860f9219517e3ce2ba21d"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/mut-re-guard-reentrancy-reentrancy-simple/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/mut-re-guard-reentrancy-reentrancy-simple/forge-run-2.txt"
+   ],
+   "wall_ms": 3289
+  },
+  {
+   "case_id": "mut-re-transfer-reentrancy-reentrancy-simple",
+   "side": "fixed",
+   "entry": "sb-reentrancy-reentrancy-simple",
+   "kind": "RE-TRANSFER",
+   "control_ids": [
+    "mut-re-transfer-reentrancy-reentrancy-simple"
+   ],
+   "n13_included": true,
+   "source_sha256": "6206c2d5c860b6c7e90c988510d840e2d62a3aa7f46e97c70424359d6ffa7913",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "Reentrance",
+    "function": "withdrawBalance"
+   },
+   "status": "derived",
+   "outcome": "weakens",
+   "code": "mechanism_rejected_by_contract",
+   "effect_tier": "loss",
+   "observations": {
+    "deployed": true,
+    "honestPaid": true,
+    "mech": false,
+    "reentered": false,
+    "innerReverted": false,
+    "extra": false,
+    "profit": false
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "0ab5d6e510259ad4c1638dc286c40bd46be59b85c0929a18935076ea0add136a",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "317f18b6175ccf079208e12a3aabf33ebaf7f9b9691cf32d9870330cee42887b",
+    "348c42797009d3fa97dc70267b223b6b9d96b34200aac88e05451239cd2d23ca"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/mut-re-transfer-reentrancy-reentrancy-simple/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/mut-re-transfer-reentrancy-reentrancy-simple/forge-run-2.txt"
+   ],
+   "wall_ms": 3447
+  },
+  {
+   "case_id": "vuln:sb-reentrancy-simple-dao",
+   "side": "vulnerable",
+   "entry": "sb-reentrancy-simple-dao",
+   "kind": null,
+   "control_ids": [
+    "mut-re-guard-reentrancy-simple-dao"
+   ],
+   "n13_included": true,
+   "source_sha256": "d9657a043ec53933eef5d0f66b27dfb3a8f4274513e8fe9e676a5352e110944b",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "SimpleDAO",
+    "function": "withdraw"
+   },
+   "status": "derived",
+   "outcome": "supports",
+   "code": "oracle_fired",
+   "effect_tier": "loss",
+   "observations": {
+    "deployed": true,
+    "honestPaid": true,
+    "mech": true,
+    "reentered": true,
+    "innerReverted": false,
+    "extra": true,
+    "profit": true
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "a185d394790d62f495275ad3188f2fd561dd34a5e433c1ef114c1896bf40a67f",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "427e3ca7cd214afa26df7f892b44142f287a2c210716fd4aa8d7676bf441d325",
+    "245629975e31a78be073d55205caf39312e0c6d7d891d0fa729bd028ba41087b"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/vuln_sb-reentrancy-simple-dao/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/vuln_sb-reentrancy-simple-dao/forge-run-2.txt"
+   ],
+   "wall_ms": 3021
+  },
+  {
+   "case_id": "mut-re-guard-reentrancy-simple-dao",
+   "side": "fixed",
+   "entry": "sb-reentrancy-simple-dao",
+   "kind": "RE-GUARD",
+   "control_ids": [
+    "mut-re-guard-reentrancy-simple-dao"
+   ],
+   "n13_included": true,
+   "source_sha256": "60f294eefa7013326d9bb63e9cea0a7e53ed6c054bec2961c3a41d3842841f13",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "SimpleDAO",
+    "function": "withdraw"
+   },
+   "status": "derived",
+   "outcome": "weakens",
+   "code": "mechanism_rejected_by_contract",
+   "effect_tier": "loss",
+   "observations": {
+    "deployed": true,
+    "honestPaid": true,
+    "mech": true,
+    "reentered": false,
+    "innerReverted": true,
+    "extra": false,
+    "profit": false
+   },
+   "abstention": null,
+   "failure": null,
+   "forge_runs": 2,
+   "tools_verified": true,
+   "solc": "0.4.26",
+   "test_sha256": "1da99ac71660276415e77c09af9f06b91ff8e9865f3ab06cf9c796b0d764a4de",
+   "template": "T-RE-CALLBACK@1",
+   "raw_output_sha256": [
+    "baf9165eca500bd7590c116defc6b13cd3b5abbed0a54a0460630737703f3b60",
+    "d55d6824ae308080ef82de64a6cf7e31c2ba39b2bf1e59bb37faba8d9a31c053"
+   ],
+   "raw_outputs": [
+    "eval/brief/B10/qualification-raw/mut-re-guard-reentrancy-simple-dao/forge-run-1.txt",
+    "eval/brief/B10/qualification-raw/mut-re-guard-reentrancy-simple-dao/forge-run-2.txt"
+   ],
+   "wall_ms": 3224
+  },
+  {
+   "case_id": "vuln:sb-reentrancy-spank-chain-payment",
+   "side": "vulnerable",
+   "entry": "sb-reentrancy-spank-chain-payment",
+   "kind": null,
+   "control_ids": [
+    "mut-re-guard-reentrancy-spank-chain-payment"
+   ],
+   "n13_included": true,
+   "source_sha256": "b9b2f5a5cab6cedefb2cce3fb54e0e0fdff26a69c0afe6433e3c117ee1f7ee42",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "LedgerChannel",
+    "function": "LCOpenTimeout"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "input_invalid",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "input_invalid",
+    "reason": "the artefact has no creation bytecode (abstract contract, or a library or link reference)"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 190
+  },
+  {
+   "case_id": "mut-re-guard-reentrancy-spank-chain-payment",
+   "side": "fixed",
+   "entry": "sb-reentrancy-spank-chain-payment",
+   "kind": "RE-GUARD",
+   "control_ids": [
+    "mut-re-guard-reentrancy-spank-chain-payment"
+   ],
+   "n13_included": true,
+   "source_sha256": "227a733d8af51b9cc8135647c00384fb9844626179c9c89d9924e4589b22dee2",
+   "anchor": {
+    "file": "R.sol",
+    "contract": "LedgerChannel",
+    "function": "LCOpenTimeout"
+   },
+   "status": "abstained",
+   "outcome": null,
+   "code": "input_invalid",
+   "effect_tier": null,
+   "observations": null,
+   "abstention": {
+    "code": "input_invalid",
+    "reason": "the artefact has no creation bytecode (abstract contract, or a library or link reference)"
+   },
+   "failure": null,
+   "forge_runs": 0,
+   "tools_verified": null,
+   "solc": "0.4.26",
+   "test_sha256": null,
+   "template": null,
+   "raw_output_sha256": [],
+   "raw_outputs": [],
+   "wall_ms": 153
+  }
+ ]
+}
