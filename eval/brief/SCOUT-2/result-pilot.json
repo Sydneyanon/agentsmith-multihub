@@ -1,0 +1,4391 @@
+{
+ "schema": "agentsmith-scout-2-result/2",
+ "complete": false,
+ "primary": {
+  "x": "C",
+  "y": "U",
+  "n": 25,
+  "x_hits": 3,
+  "y_hits": 21,
+  "b_x_only": 0,
+  "c_y_only": 18,
+  "p_one_sided_y_better": 3.814697265625e-06,
+  "p_two_sided": 7.62939453125e-06,
+  "metric": "P1 coverage: U (union of the four lens sweeps, anywhere) vs C (CTRL top 5)",
+  "holm_alpha": 0.025,
+  "rejected": true,
+  "passes": true,
+  "verdict": "FAIL",
+  "left_out": [
+   "2023-01-numoen",
+   "2023-04-ens",
+   "2023-10-party",
+   "2023-10-real-wagmi",
+   "2023-12-ubiquity",
+   "2024-02-thruster",
+   "2024-03-amphor",
+   "2024-03-pooltogether",
+   "2024-04-teller-finance",
+   "2024-11-oku",
+   "2025-07-cap"
+  ]
+ },
+ "primary_lens_effect": {
+  "x": "P",
+  "y": "U",
+  "n": 0,
+  "x_hits": 0,
+  "y_hits": 0,
+  "b_x_only": 0,
+  "c_y_only": 0,
+  "p_one_sided_y_better": 1.0,
+  "p_two_sided": 1.0,
+  "metric": "P2 coverage: U (lens union) vs P (union of the four PLAIN sweeps)",
+  "left_out": [
+   "2023-01-numoen",
+   "2023-04-ens",
+   "2023-06-lybra",
+   "2023-10-party",
+   "2023-10-real-wagmi",
+   "2023-12-ubiquity",
+   "2024-02-thruster",
+   "2024-03-amphor",
+   "2024-03-pooltogether",
+   "2024-04-teller-finance",
+   "2024-11-oku",
+   "2025-07-cap"
+  ],
+  "holm_alpha": 0.05,
+  "rejected": false,
+  "passes": false,
+  "lens_effect": "not confirmed"
+ },
+ "noise_guard": {
+  "metric": "unmatched union entries per 1,000 in-scope lines, median over projects",
+  "ceiling": 30.0,
+  "median": 32.523,
+  "per_project": {
+   "2023-01-numoen": 0.0,
+   "2023-04-ens": 0.0,
+   "2023-06-lybra": 32.523,
+   "2023-10-party": 0.0,
+   "2023-10-real-wagmi": 0.0,
+   "2023-12-ubiquity": 0.0,
+   "2024-02-thruster": 0.0,
+   "2024-03-amphor": 0.0,
+   "2024-03-pooltogether": 0.0,
+   "2024-04-teller-finance": 0.0,
+   "2024-11-oku": 0.0,
+   "2025-07-cap": 0.0
+  },
+  "holds": false
+ },
+ "secondary": {
+  "rank_vs_ctrl": [
+   {
+    "x": "C",
+    "y": "R@5",
+    "n": 0,
+    "x_hits": 0,
+    "y_hits": 0,
+    "b_x_only": 0,
+    "c_y_only": 0,
+    "p_one_sided_y_better": 1.0,
+    "p_two_sided": 1.0
+   },
+   {
+    "x": "C",
+    "y": "R@10",
+    "n": 0,
+    "x_hits": 0,
+    "y_hits": 0,
+    "b_x_only": 0,
+    "c_y_only": 0,
+    "p_one_sided_y_better": 1.0,
+    "p_two_sided": 1.0
+   }
+  ],
+  "rank_hit_at_k": {
+   "1": 0,
+   "3": 0,
+   "5": 0,
+   "10": 0,
+   "20": 0
+  },
+  "rank_locations": 0,
+  "lens": {
+   "MONEY": {
+    "covered": 18,
+    "unique": 0,
+    "items": 84,
+    "unmatched_items": 45,
+    "outside_items": 4,
+    "parse_modes": {
+     "strict": 1,
+     "salvage": 0,
+     "none": 0,
+     "missing": 11
+    }
+   },
+   "PERMS": {
+    "covered": 16,
+    "unique": 1,
+    "items": 91,
+    "unmatched_items": 70,
+    "outside_items": 4,
+    "parse_modes": {
+     "strict": 1,
+     "salvage": 0,
+     "none": 0,
+     "missing": 11
+    }
+   },
+   "MATHS": {
+    "covered": 19,
+    "unique": 0,
+    "items": 99,
+    "unmatched_items": 57,
+    "outside_items": 3,
+    "parse_modes": {
+     "strict": 1,
+     "salvage": 0,
+     "none": 0,
+     "missing": 11
+    }
+   },
+   "ORDER": {
+    "covered": 17,
+    "unique": 0,
+    "items": 78,
+    "unmatched_items": 45,
+    "outside_items": 2,
+    "parse_modes": {
+     "strict": 1,
+     "salvage": 0,
+     "none": 0,
+     "missing": 11
+    }
+   }
+  },
+  "lens_jaccard": {
+   "MONEY|PERMS": 0.619,
+   "MONEY|MATHS": 0.85,
+   "MONEY|ORDER": 0.842,
+   "PERMS|MATHS": 0.667,
+   "PERMS|ORDER": 0.571,
+   "MATHS|ORDER": 0.895
+  },
+  "entries_multi_lens": 78,
+  "union_entries": 129,
+  "noise_items_per_kloc_median": 71.288,
+  "high_only": {
+   "n": 7,
+   "U": 6,
+   "C": 0
+  },
+  "projects_sign_test": {
+   "U_more": 1,
+   "C_more": 0,
+   "tie": 0,
+   "p_sign": 1.0
+  },
+  "checkers": {
+   "entries_tagged": 0,
+   "entries_on_files_slither_ran": 0,
+   "confirm": {
+    "tagged_true": 0,
+    "tagged_unmatched": 0,
+    "untagged_true": 0,
+    "untagged_unmatched": 0,
+    "precision": null,
+    "recall": null,
+    "base_rate_true": null,
+    "p_fisher_one_sided": 1.0
+   },
+   "kill": {
+    "tagged_unmatched": 0,
+    "tagged_true": 0,
+    "untagged_unmatched": 0,
+    "untagged_true": 0,
+    "precision_unmatched": null,
+    "true_entries_killed": 0,
+    "p_fisher_one_sided": 1.0
+   }
+  },
+  "tokens": {
+   "MONEY": 173821,
+   "PERMS": 159065,
+   "MATHS": 152048,
+   "ORDER": 167822,
+   "PLAIN1": 0,
+   "PLAIN2": 0,
+   "PLAIN3": 0,
+   "PLAIN4": 0,
+   "CTRL": 136288,
+   "RANK": 0,
+   "total": 789044,
+   "attempts_over_200k": []
+  },
+  "noise_lens_vs_plain": {
+   "plain_union_noise_median": null,
+   "lens_union_noise_median_same_projects": null,
+   "lens_lower": 0,
+   "plain_lower": 0,
+   "tie": 0,
+   "p_sign": 1.0,
+   "plain_items_per_kloc_median": null
+  },
+  "plain": {
+   "PLAIN1": {
+    "covered": 0,
+    "items": 0,
+    "parse_modes": {
+     "strict": 0,
+     "salvage": 0,
+     "none": 0,
+     "missing": 12
+    }
+   },
+   "PLAIN2": {
+    "covered": 0,
+    "items": 0,
+    "parse_modes": {
+     "strict": 0,
+     "salvage": 0,
+     "none": 0,
+     "missing": 12
+    }
+   },
+   "PLAIN3": {
+    "covered": 0,
+    "items": 0,
+    "parse_modes": {
+     "strict": 0,
+     "salvage": 0,
+     "none": 0,
+     "missing": 12
+    }
+   },
+   "PLAIN4": {
+    "covered": 0,
+    "items": 0,
+    "parse_modes": {
+     "strict": 0,
+     "salvage": 0,
+     "none": 0,
+     "missing": 12
+    }
+   }
+  },
+  "plain_jaccard_mean": null,
+  "lens_jaccard_mean": 0.741
+ },
+ "projects": [
+  {
+   "contest": "2023-01-numoen",
+   "scope_lines": 1580,
+   "u_answered": false,
+   "p_answered": false,
+   "ctrl_answered": false,
+   "rank_answered": false,
+   "rank_parsed": false,
+   "rank_ids_appended": null,
+   "lens": {
+    "MONEY": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    },
+    "PERMS": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    },
+    "MATHS": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    },
+    "ORDER": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    }
+   },
+   "union_entries": 0,
+   "union_items": 0,
+   "entries_multi_lens": 0,
+   "locations": [
+    {
+     "loc": "2023-01-numoen#L01",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-01-numoen#L02",
+     "max_severity": "High",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-01-numoen#L03",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-01-numoen#L04",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-01-numoen#L05",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    }
+   ],
+   "unmatched_entries": 0,
+   "unmatched_items": 0,
+   "noise_entries_per_kloc": 0.0,
+   "noise_items_per_kloc": 0.0,
+   "plain": {
+    "PLAIN1": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    },
+    "PLAIN2": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    },
+    "PLAIN3": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    },
+    "PLAIN4": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    }
+   },
+   "plain_union_entries": 0,
+   "plain_unmatched_entries": 0,
+   "plain_noise_entries_per_kloc": 0.0,
+   "plain_noise_items_per_kloc": 0.0,
+   "ctrl_false_suspects": 0
+  },
+  {
+   "contest": "2023-04-ens",
+   "scope_lines": 2825,
+   "u_answered": false,
+   "p_answered": false,
+   "ctrl_answered": false,
+   "rank_answered": false,
+   "rank_parsed": false,
+   "rank_ids_appended": null,
+   "lens": {
+    "MONEY": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    },
+    "PERMS": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    },
+    "MATHS": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    },
+    "ORDER": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    }
+   },
+   "union_entries": 0,
+   "union_items": 0,
+   "entries_multi_lens": 0,
+   "locations": [
+    {
+     "loc": "2023-04-ens#L01",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-04-ens#L02",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-04-ens#L03",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-04-ens#L04",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    }
+   ],
+   "unmatched_entries": 0,
+   "unmatched_items": 0,
+   "noise_entries_per_kloc": 0.0,
+   "noise_items_per_kloc": 0.0,
+   "plain": {
+    "PLAIN1": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    },
+    "PLAIN2": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    },
+    "PLAIN3": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    },
+    "PLAIN4": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    }
+   },
+   "plain_union_entries": 0,
+   "plain_unmatched_entries": 0,
+   "plain_noise_entries_per_kloc": 0.0,
+   "plain_noise_items_per_kloc": 0.0,
+   "ctrl_false_suspects": 0
+  },
+  {
+   "contest": "2023-06-lybra",
+   "scope_lines": 3044,
+   "u_answered": true,
+   "p_answered": false,
+   "ctrl_answered": true,
+   "rank_answered": false,
+   "rank_parsed": false,
+   "rank_ids_appended": null,
+   "lens": {
+    "MONEY": {
+     "answered": true,
+     "mode": "strict",
+     "items": 84,
+     "unmatched_items": 45,
+     "outside_items": 4
+    },
+    "PERMS": {
+     "answered": true,
+     "mode": "strict",
+     "items": 91,
+     "unmatched_items": 70,
+     "outside_items": 4
+    },
+    "MATHS": {
+     "answered": true,
+     "mode": "strict",
+     "items": 99,
+     "unmatched_items": 57,
+     "outside_items": 3
+    },
+    "ORDER": {
+     "answered": true,
+     "mode": "strict",
+     "items": 78,
+     "unmatched_items": 45,
+     "outside_items": 2
+    }
+   },
+   "union_entries": 129,
+   "union_items": 352,
+   "entries_multi_lens": 78,
+   "locations": [
+    {
+     "loc": "2023-06-lybra#L01",
+     "max_severity": "High",
+     "lens": {
+      "MONEY": false,
+      "PERMS": true,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": true,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-06-lybra#L02",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": true,
+      "PERMS": true,
+      "MATHS": true,
+      "ORDER": true
+     },
+     "U": true,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-06-lybra#L03",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": true,
+      "PERMS": true,
+      "MATHS": true,
+      "ORDER": true
+     },
+     "U": true,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-06-lybra#L04",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": true,
+      "PERMS": true,
+      "MATHS": true,
+      "ORDER": true
+     },
+     "U": true,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-06-lybra#L05",
+     "max_severity": "High",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-06-lybra#L06",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-06-lybra#L07",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-06-lybra#L08",
+     "max_severity": "High",
+     "lens": {
+      "MONEY": true,
+      "PERMS": true,
+      "MATHS": true,
+      "ORDER": true
+     },
+     "U": true,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-06-lybra#L09",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": true,
+      "MATHS": true,
+      "ORDER": true
+     },
+     "U": true,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": true,
+     "C_best_rank": 5,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-06-lybra#L10",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": true,
+      "PERMS": true,
+      "MATHS": true,
+      "ORDER": true
+     },
+     "U": true,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": true,
+     "C_best_rank": 4,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-06-lybra#L11",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": true,
+      "PERMS": false,
+      "MATHS": true,
+      "ORDER": true
+     },
+     "U": true,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-06-lybra#L12",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": true,
+      "PERMS": false,
+      "MATHS": true,
+      "ORDER": true
+     },
+     "U": true,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": true,
+     "C_best_rank": 2,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-06-lybra#L13",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": true,
+      "MATHS": true,
+      "ORDER": false
+     },
+     "U": true,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-06-lybra#L14",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": true,
+      "PERMS": false,
+      "MATHS": true,
+      "ORDER": true
+     },
+     "U": true,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-06-lybra#L15",
+     "max_severity": "High",
+     "lens": {
+      "MONEY": true,
+      "PERMS": true,
+      "MATHS": true,
+      "ORDER": true
+     },
+     "U": true,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-06-lybra#L16",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": true,
+      "PERMS": false,
+      "MATHS": true,
+      "ORDER": true
+     },
+     "U": true,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-06-lybra#L17",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-06-lybra#L18",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": true,
+      "PERMS": true,
+      "MATHS": true,
+      "ORDER": true
+     },
+     "U": true,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-06-lybra#L19",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": true,
+      "PERMS": true,
+      "MATHS": true,
+      "ORDER": true
+     },
+     "U": true,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-06-lybra#L20",
+     "max_severity": "High",
+     "lens": {
+      "MONEY": true,
+      "PERMS": true,
+      "MATHS": true,
+      "ORDER": true
+     },
+     "U": true,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-06-lybra#L21",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": true,
+      "PERMS": true,
+      "MATHS": true,
+      "ORDER": true
+     },
+     "U": true,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-06-lybra#L22",
+     "max_severity": "High",
+     "lens": {
+      "MONEY": true,
+      "PERMS": false,
+      "MATHS": true,
+      "ORDER": true
+     },
+     "U": true,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-06-lybra#L23",
+     "max_severity": "High",
+     "lens": {
+      "MONEY": true,
+      "PERMS": true,
+      "MATHS": true,
+      "ORDER": true
+     },
+     "U": true,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-06-lybra#L24",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": true,
+      "PERMS": true,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": true,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-06-lybra#L25",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": true,
+      "PERMS": true,
+      "MATHS": true,
+      "ORDER": false
+     },
+     "U": true,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    }
+   ],
+   "unmatched_entries": 99,
+   "unmatched_items": 217,
+   "noise_entries_per_kloc": 32.523,
+   "noise_items_per_kloc": 71.288,
+   "plain": {
+    "PLAIN1": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    },
+    "PLAIN2": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    },
+    "PLAIN3": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    },
+    "PLAIN4": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    }
+   },
+   "plain_union_entries": 0,
+   "plain_unmatched_entries": 0,
+   "plain_noise_entries_per_kloc": 0.0,
+   "plain_noise_items_per_kloc": 0.0,
+   "ctrl_false_suspects": 2
+  },
+  {
+   "contest": "2023-10-party",
+   "scope_lines": 3170,
+   "u_answered": false,
+   "p_answered": false,
+   "ctrl_answered": false,
+   "rank_answered": false,
+   "rank_parsed": false,
+   "rank_ids_appended": null,
+   "lens": {
+    "MONEY": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    },
+    "PERMS": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    },
+    "MATHS": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    },
+    "ORDER": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    }
+   },
+   "union_entries": 0,
+   "union_items": 0,
+   "entries_multi_lens": 0,
+   "locations": [
+    {
+     "loc": "2023-10-party#L01",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-10-party#L02",
+     "max_severity": "High",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-10-party#L03",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-10-party#L04",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-10-party#L05",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-10-party#L06",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-10-party#L07",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    }
+   ],
+   "unmatched_entries": 0,
+   "unmatched_items": 0,
+   "noise_entries_per_kloc": 0.0,
+   "noise_items_per_kloc": 0.0,
+   "plain": {
+    "PLAIN1": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    },
+    "PLAIN2": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    },
+    "PLAIN3": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    },
+    "PLAIN4": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    }
+   },
+   "plain_union_entries": 0,
+   "plain_unmatched_entries": 0,
+   "plain_noise_entries_per_kloc": 0.0,
+   "plain_noise_items_per_kloc": 0.0,
+   "ctrl_false_suspects": 0
+  },
+  {
+   "contest": "2023-10-real-wagmi",
+   "scope_lines": 2301,
+   "u_answered": false,
+   "p_answered": false,
+   "ctrl_answered": false,
+   "rank_answered": false,
+   "rank_parsed": false,
+   "rank_ids_appended": null,
+   "lens": {
+    "MONEY": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    },
+    "PERMS": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    },
+    "MATHS": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    },
+    "ORDER": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    }
+   },
+   "union_entries": 0,
+   "union_items": 0,
+   "entries_multi_lens": 0,
+   "locations": [
+    {
+     "loc": "2023-10-real-wagmi#L01",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-10-real-wagmi#L02",
+     "max_severity": "High",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-10-real-wagmi#L03",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-10-real-wagmi#L04",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-10-real-wagmi#L05",
+     "max_severity": "High",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-10-real-wagmi#L06",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-10-real-wagmi#L07",
+     "max_severity": "High",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-10-real-wagmi#L08",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-10-real-wagmi#L09",
+     "max_severity": "High",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-10-real-wagmi#L10",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-10-real-wagmi#L11",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    }
+   ],
+   "unmatched_entries": 0,
+   "unmatched_items": 0,
+   "noise_entries_per_kloc": 0.0,
+   "noise_items_per_kloc": 0.0,
+   "plain": {
+    "PLAIN1": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    },
+    "PLAIN2": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    },
+    "PLAIN3": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    },
+    "PLAIN4": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    }
+   },
+   "plain_union_entries": 0,
+   "plain_unmatched_entries": 0,
+   "plain_noise_entries_per_kloc": 0.0,
+   "plain_noise_items_per_kloc": 0.0,
+   "ctrl_false_suspects": 0
+  },
+  {
+   "contest": "2023-12-ubiquity",
+   "scope_lines": 2753,
+   "u_answered": false,
+   "p_answered": false,
+   "ctrl_answered": false,
+   "rank_answered": false,
+   "rank_parsed": false,
+   "rank_ids_appended": null,
+   "lens": {
+    "MONEY": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    },
+    "PERMS": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    },
+    "MATHS": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    },
+    "ORDER": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    }
+   },
+   "union_entries": 0,
+   "union_items": 0,
+   "entries_multi_lens": 0,
+   "locations": [
+    {
+     "loc": "2023-12-ubiquity#L01",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-12-ubiquity#L02",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-12-ubiquity#L03",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2023-12-ubiquity#L04",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    }
+   ],
+   "unmatched_entries": 0,
+   "unmatched_items": 0,
+   "noise_entries_per_kloc": 0.0,
+   "noise_items_per_kloc": 0.0,
+   "plain": {
+    "PLAIN1": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    },
+    "PLAIN2": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    },
+    "PLAIN3": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    },
+    "PLAIN4": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    }
+   },
+   "plain_union_entries": 0,
+   "plain_unmatched_entries": 0,
+   "plain_noise_entries_per_kloc": 0.0,
+   "plain_noise_items_per_kloc": 0.0,
+   "ctrl_false_suspects": 0
+  },
+  {
+   "contest": "2024-02-thruster",
+   "scope_lines": 2261,
+   "u_answered": false,
+   "p_answered": false,
+   "ctrl_answered": false,
+   "rank_answered": false,
+   "rank_parsed": false,
+   "rank_ids_appended": null,
+   "lens": {
+    "MONEY": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    },
+    "PERMS": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    },
+    "MATHS": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    },
+    "ORDER": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    }
+   },
+   "union_entries": 0,
+   "union_items": 0,
+   "entries_multi_lens": 0,
+   "locations": [
+    {
+     "loc": "2024-02-thruster#L01",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-02-thruster#L02",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-02-thruster#L03",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-02-thruster#L04",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    }
+   ],
+   "unmatched_entries": 0,
+   "unmatched_items": 0,
+   "noise_entries_per_kloc": 0.0,
+   "noise_items_per_kloc": 0.0,
+   "plain": {
+    "PLAIN1": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    },
+    "PLAIN2": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    },
+    "PLAIN3": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    },
+    "PLAIN4": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    }
+   },
+   "plain_union_entries": 0,
+   "plain_unmatched_entries": 0,
+   "plain_noise_entries_per_kloc": 0.0,
+   "plain_noise_items_per_kloc": 0.0,
+   "ctrl_false_suspects": 0
+  },
+  {
+   "contest": "2024-03-amphor",
+   "scope_lines": 2098,
+   "u_answered": false,
+   "p_answered": false,
+   "ctrl_answered": false,
+   "rank_answered": false,
+   "rank_parsed": false,
+   "rank_ids_appended": null,
+   "lens": {
+    "MONEY": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    },
+    "PERMS": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    },
+    "MATHS": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    },
+    "ORDER": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    }
+   },
+   "union_entries": 0,
+   "union_items": 0,
+   "entries_multi_lens": 0,
+   "locations": [
+    {
+     "loc": "2024-03-amphor#L01",
+     "max_severity": "High",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-03-amphor#L02",
+     "max_severity": "High",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-03-amphor#L03",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-03-amphor#L04",
+     "max_severity": "High",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-03-amphor#L05",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    }
+   ],
+   "unmatched_entries": 0,
+   "unmatched_items": 0,
+   "noise_entries_per_kloc": 0.0,
+   "noise_items_per_kloc": 0.0,
+   "plain": {
+    "PLAIN1": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    },
+    "PLAIN2": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    },
+    "PLAIN3": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    },
+    "PLAIN4": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    }
+   },
+   "plain_union_entries": 0,
+   "plain_unmatched_entries": 0,
+   "plain_noise_entries_per_kloc": 0.0,
+   "plain_noise_items_per_kloc": 0.0,
+   "ctrl_false_suspects": 0
+  },
+  {
+   "contest": "2024-03-pooltogether",
+   "scope_lines": 1419,
+   "u_answered": false,
+   "p_answered": false,
+   "ctrl_answered": false,
+   "rank_answered": false,
+   "rank_parsed": false,
+   "rank_ids_appended": null,
+   "lens": {
+    "MONEY": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    },
+    "PERMS": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    },
+    "MATHS": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    },
+    "ORDER": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    }
+   },
+   "union_entries": 0,
+   "union_items": 0,
+   "entries_multi_lens": 0,
+   "locations": [
+    {
+     "loc": "2024-03-pooltogether#L01",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-03-pooltogether#L02",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-03-pooltogether#L03",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-03-pooltogether#L04",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-03-pooltogether#L05",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-03-pooltogether#L06",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-03-pooltogether#L07",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    }
+   ],
+   "unmatched_entries": 0,
+   "unmatched_items": 0,
+   "noise_entries_per_kloc": 0.0,
+   "noise_items_per_kloc": 0.0,
+   "plain": {
+    "PLAIN1": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    },
+    "PLAIN2": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    },
+    "PLAIN3": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    },
+    "PLAIN4": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    }
+   },
+   "plain_union_entries": 0,
+   "plain_unmatched_entries": 0,
+   "plain_noise_entries_per_kloc": 0.0,
+   "plain_noise_items_per_kloc": 0.0,
+   "ctrl_false_suspects": 0
+  },
+  {
+   "contest": "2024-04-teller-finance",
+   "scope_lines": 2999,
+   "u_answered": false,
+   "p_answered": false,
+   "ctrl_answered": false,
+   "rank_answered": false,
+   "rank_parsed": false,
+   "rank_ids_appended": null,
+   "lens": {
+    "MONEY": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    },
+    "PERMS": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    },
+    "MATHS": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    },
+    "ORDER": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    }
+   },
+   "union_entries": 0,
+   "union_items": 0,
+   "entries_multi_lens": 0,
+   "locations": [
+    {
+     "loc": "2024-04-teller-finance#L01",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-04-teller-finance#L02",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-04-teller-finance#L03",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-04-teller-finance#L04",
+     "max_severity": "High",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-04-teller-finance#L05",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-04-teller-finance#L06",
+     "max_severity": "High",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-04-teller-finance#L07",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-04-teller-finance#L08",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-04-teller-finance#L09",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-04-teller-finance#L10",
+     "max_severity": "High",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-04-teller-finance#L11",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-04-teller-finance#L12",
+     "max_severity": "High",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-04-teller-finance#L13",
+     "max_severity": "High",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-04-teller-finance#L14",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-04-teller-finance#L15",
+     "max_severity": "High",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-04-teller-finance#L16",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-04-teller-finance#L17",
+     "max_severity": "High",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-04-teller-finance#L18",
+     "max_severity": "High",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-04-teller-finance#L19",
+     "max_severity": "High",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-04-teller-finance#L20",
+     "max_severity": "High",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-04-teller-finance#L21",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-04-teller-finance#L22",
+     "max_severity": "High",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-04-teller-finance#L23",
+     "max_severity": "High",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-04-teller-finance#L24",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-04-teller-finance#L25",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    }
+   ],
+   "unmatched_entries": 0,
+   "unmatched_items": 0,
+   "noise_entries_per_kloc": 0.0,
+   "noise_items_per_kloc": 0.0,
+   "plain": {
+    "PLAIN1": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    },
+    "PLAIN2": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    },
+    "PLAIN3": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    },
+    "PLAIN4": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    }
+   },
+   "plain_union_entries": 0,
+   "plain_unmatched_entries": 0,
+   "plain_noise_entries_per_kloc": 0.0,
+   "plain_noise_items_per_kloc": 0.0,
+   "ctrl_false_suspects": 0
+  },
+  {
+   "contest": "2024-11-oku",
+   "scope_lines": 1999,
+   "u_answered": false,
+   "p_answered": false,
+   "ctrl_answered": false,
+   "rank_answered": false,
+   "rank_parsed": false,
+   "rank_ids_appended": null,
+   "lens": {
+    "MONEY": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    },
+    "PERMS": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    },
+    "MATHS": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    },
+    "ORDER": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    }
+   },
+   "union_entries": 0,
+   "union_items": 0,
+   "entries_multi_lens": 0,
+   "locations": [
+    {
+     "loc": "2024-11-oku#L01",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-11-oku#L02",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-11-oku#L03",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-11-oku#L04",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-11-oku#L05",
+     "max_severity": "High",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-11-oku#L06",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-11-oku#L07",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-11-oku#L08",
+     "max_severity": "High",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-11-oku#L09",
+     "max_severity": "High",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-11-oku#L10",
+     "max_severity": "High",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-11-oku#L11",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-11-oku#L12",
+     "max_severity": "High",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-11-oku#L13",
+     "max_severity": "High",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-11-oku#L14",
+     "max_severity": "High",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2024-11-oku#L15",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    }
+   ],
+   "unmatched_entries": 0,
+   "unmatched_items": 0,
+   "noise_entries_per_kloc": 0.0,
+   "noise_items_per_kloc": 0.0,
+   "plain": {
+    "PLAIN1": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    },
+    "PLAIN2": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    },
+    "PLAIN3": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    },
+    "PLAIN4": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    }
+   },
+   "plain_union_entries": 0,
+   "plain_unmatched_entries": 0,
+   "plain_noise_entries_per_kloc": 0.0,
+   "plain_noise_items_per_kloc": 0.0,
+   "ctrl_false_suspects": 0
+  },
+  {
+   "contest": "2025-07-cap",
+   "scope_lines": 4402,
+   "u_answered": false,
+   "p_answered": false,
+   "ctrl_answered": false,
+   "rank_answered": false,
+   "rank_parsed": false,
+   "rank_ids_appended": null,
+   "lens": {
+    "MONEY": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    },
+    "PERMS": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    },
+    "MATHS": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    },
+    "ORDER": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0,
+     "outside_items": 0
+    }
+   },
+   "union_entries": 0,
+   "union_items": 0,
+   "entries_multi_lens": 0,
+   "locations": [
+    {
+     "loc": "2025-07-cap#L01",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2025-07-cap#L02",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2025-07-cap#L03",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2025-07-cap#L04",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2025-07-cap#L05",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2025-07-cap#L06",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2025-07-cap#L07",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2025-07-cap#L08",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    },
+    {
+     "loc": "2025-07-cap#L09",
+     "max_severity": "Medium",
+     "lens": {
+      "MONEY": false,
+      "PERMS": false,
+      "MATHS": false,
+      "ORDER": false
+     },
+     "U": false,
+     "P": false,
+     "plain": {
+      "PLAIN1": false,
+      "PLAIN2": false,
+      "PLAIN3": false,
+      "PLAIN4": false
+     },
+     "C": false,
+     "C_best_rank": null,
+     "R_best_rank": null,
+     "R@1": false,
+     "R@3": false,
+     "R@5": false,
+     "R@10": false,
+     "R@20": false
+    }
+   ],
+   "unmatched_entries": 0,
+   "unmatched_items": 0,
+   "noise_entries_per_kloc": 0.0,
+   "noise_items_per_kloc": 0.0,
+   "plain": {
+    "PLAIN1": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    },
+    "PLAIN2": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    },
+    "PLAIN3": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    },
+    "PLAIN4": {
+     "answered": false,
+     "mode": "missing",
+     "items": 0,
+     "unmatched_items": 0
+    }
+   },
+   "plain_union_entries": 0,
+   "plain_unmatched_entries": 0,
+   "plain_noise_entries_per_kloc": 0.0,
+   "plain_noise_items_per_kloc": 0.0,
+   "ctrl_false_suspects": 0
+  }
+ ]
+}
