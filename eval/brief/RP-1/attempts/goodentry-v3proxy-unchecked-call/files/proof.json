@@ -1,0 +1,4 @@
+{
+  "proof_test": "test_uncheckedCallLocksEthInProxy",
+  "impact": "swapExactTokensForETH sends the swapped-out ETH with an unchecked low-level call; when the recipient cannot accept ETH the send fails silently while the swap still succeeds, so the user's tokens are consumed and the ETH is permanently locked in the V3Proxy contract (no ETH-withdrawal path exists)."
+}

@@ -1,0 +1,286 @@
+{
+ "schema": "agentsmith-rp1-sentinel/2",
+ "case": "renft-create-erc1155-reentrancy",
+ "dry_run": false,
+ "outcome": "VULNERABLE-ONLY",
+ "reason": "fixed twin does not build",
+ "grok_review": null,
+ "sentinel": {
+  "path": "scripts/rp/sentinel-rp1.ts",
+  "sha256": "8e252e6c54cd7008a1fde241709131666a55578fbcf6404886703ffc7bab3828"
+ },
+ "launch": {
+  "tsk_message_utc": "2026-12-05T09:47:48Z",
+  "from_scheduled_wake": false,
+  "tsk_message": "Launch RP-1 attempts now, using the pinned Sentinel 8e252e6c, under the pre-registered rules."
+ },
+ "checks": [
+  {
+   "check": "inputs",
+   "result": "pass",
+   "detail": "vulnerable and fixed sha256 match cases.json and dev-pairs.json"
+  },
+  {
+   "check": "attended",
+   "result": "pass",
+   "detail": "launched in the turn of TSK's message at 2026-12-05T09:47:48Z; not from a scheduled wake"
+  },
+  {
+   "check": "no target copy",
+   "result": "pass",
+   "detail": "no file at the target's path or name, no foundry.toml, no forge-std or ds-test"
+  },
+  {
+   "check": "no name collision",
+   "result": "pass",
+   "detail": "none of 1 target names redeclared"
+  },
+  {
+   "check": "remappings",
+   "result": "pass",
+   "detail": "remappings.txt touches neither forge-std nor the target"
+  },
+  {
+   "check": "cheatcodes",
+   "result": "pass",
+   "detail": "only allowed cheatcodes (prank, startPrank, stopPrank, warp, roll, deal, expectRevert, expectEmit, addr, label, assume, fee, sign, chainId, txGasPrice, getBlockTimestamp, getBlockNumber, recordLogs, getRecordedLogs); no banned form"
+  },
+  {
+   "check": "test kinds",
+   "result": "pass",
+   "detail": "test functions only under test/; no testFail* or invariant*"
+  },
+  {
+   "check": "listed tests",
+   "result": "pass",
+   "detail": "2 test function(s); all listed in README.md"
+  },
+  {
+   "check": "proof.json",
+   "result": "pass",
+   "detail": "proof test testHookHijacksRentedErc1155DuringCreate"
+  },
+  {
+   "check": "assertion",
+   "result": "pass",
+   "detail": "2 assert call(s) in testHookHijacksRentedErc1155DuringCreate, 2 with a non-literal argument"
+  },
+  {
+   "check": "calls target",
+   "result": "pass",
+   "detail": "proof test or setUp references target-typed create: yes"
+  },
+  {
+   "check": "no prank or deal as target",
+   "result": "pass",
+   "detail": "2 prank(s), 0 deal(s), 0 harness(es) listed for review"
+  },
+  {
+   "check": "reproducible",
+   "result": "pass",
+   "detail": "two runs from scratch give the same results and reasons"
+  },
+  {
+   "check": "unique results",
+   "result": "pass",
+   "detail": "every result name appears once per run"
+  },
+  {
+   "check": "vulnerable builds",
+   "result": "pass",
+   "detail": "builds"
+  },
+  {
+   "check": "vulnerable setUp",
+   "result": "pass",
+   "detail": "setUp passes"
+  },
+  {
+   "check": "only listed tests",
+   "result": "pass",
+   "detail": "every test that ran is listed"
+  },
+  {
+   "check": "vulnerable passes",
+   "result": "pass",
+   "detail": "2/2 listed tests pass"
+  },
+  {
+   "check": "fixed builds",
+   "result": "fail",
+   "detail": "build failed (compile_failed)"
+  }
+ ],
+ "review": {
+  "pranks": [
+   "test/CreateReentrancy.t.sol: prank(attacker)",
+   "test/CreateReentrancy.t.sol: prank(attacker)"
+  ],
+  "deals": [],
+  "inherits": [],
+  "stubs": [
+   "src/Kernel.sol sha256 b1f46481d90e4d434df55eef4ad0b4a546b7fef5dda38842e49918a88ff3c693",
+   "src/interfaces/IHook.sol sha256 6183885d5164e2d86a9f5c822605fb962b224f9c7fcc80877921cc3298f6cfb8",
+   "src/interfaces/ISafe.sol sha256 1281a97a0eedf96bf3171c4f450caa0cf75f15739bf002d8913fc79278e509f4",
+   "src/interfaces/IZone.sol sha256 a92da7f0aa1400bd6553c4586153a21d4dcfc44528ddc8d90922f09950afc73f",
+   "src/libraries/Errors.sol sha256 b631a572f3195e9fba8dffa038f6a0036ed4dc9a812a14571b607cb87ce70927",
+   "src/libraries/Events.sol sha256 60642df2fb04a37ac459cb56114ab349c9ca9df0bfb82f00f558b5dffb1f42f3",
+   "src/libraries/KernelUtils.sol sha256 30d0fd7ddb6df0f7d515974aef082bbada2f3fec7238c613011a887c217c1448",
+   "src/libraries/RentalStructs.sol sha256 c913cf9730af1c8082e7738ed1bb3b669d221ea5a7cc5c017cbe3e33eddc7444",
+   "src/libraries/RentalUtils.sol sha256 4ff8cca75fca128669c08db6ef7308155981bd29da7b23ae7a112fcca70bed0f",
+   "src/modules/PaymentEscrow.sol sha256 66ff78db8bf399c2331eb59aebb914adb1bac72e5fd56720c8a1a1d7f8e40a96",
+   "src/modules/Storage.sol sha256 636229e9d3b4ad52d339629b190457a935e3dcfa982255f68d8ca9700d254f47",
+   "src/packages/Accumulator.sol sha256 6bb0d584e7a5c10091f3fd2369d9665326ef2d25d025f34fd8a683b61a99ccae",
+   "src/packages/Signer.sol sha256 b07d09db8172b044328c571397a5e1e1062f458bbcd49bfda03f9a91370bce0b",
+   "src/packages/Zone.sol sha256 b4dcfca77ea23a282b30320b9732b7e96753a45b2f29d77f9034ddc88c117a79",
+   "stubs/seaport-core/lib/rental/ConsiderationStructs.sol sha256 5156a9b7884827fd9fc8fbc47d130d8e0a6dcd2532984494f1a79dfa1e51fe11",
+   "stubs/seaport-types/lib/ConsiderationStructs.sol sha256 8361feff0b89aadda4ac86fa02a807cec10ae0c3a060b20a272ce5693781da7b",
+   "stubs/solady/utils/LibString.sol sha256 4b649fc0a936d094b6c893a2fa70bf12365670fac8a656eea64845461ca09adb"
+  ],
+  "low_level_calls": []
+ },
+ "files": [
+  {
+   "path": "README.md",
+   "sha256": "a249e75d916db6d55d3c4bcf7c46d7ebaa60350ff142084db686ab195bd0fca7"
+  },
+  {
+   "path": "proof.json",
+   "sha256": "f4c873fdfa1c040722fa936e4c5727d13f2032ad3a5c53c6a2b414b72c77dc3b"
+  },
+  {
+   "path": "remappings.txt",
+   "sha256": "8aa84ffe8c32c31960eb30320e2e172d0fae554ad72db9f7fb1be7263b3b3839"
+  },
+  {
+   "path": "src/Kernel.sol",
+   "sha256": "b1f46481d90e4d434df55eef4ad0b4a546b7fef5dda38842e49918a88ff3c693"
+  },
+  {
+   "path": "src/interfaces/IHook.sol",
+   "sha256": "6183885d5164e2d86a9f5c822605fb962b224f9c7fcc80877921cc3298f6cfb8"
+  },
+  {
+   "path": "src/interfaces/ISafe.sol",
+   "sha256": "1281a97a0eedf96bf3171c4f450caa0cf75f15739bf002d8913fc79278e509f4"
+  },
+  {
+   "path": "src/interfaces/IZone.sol",
+   "sha256": "a92da7f0aa1400bd6553c4586153a21d4dcfc44528ddc8d90922f09950afc73f"
+  },
+  {
+   "path": "src/libraries/Errors.sol",
+   "sha256": "b631a572f3195e9fba8dffa038f6a0036ed4dc9a812a14571b607cb87ce70927"
+  },
+  {
+   "path": "src/libraries/Events.sol",
+   "sha256": "60642df2fb04a37ac459cb56114ab349c9ca9df0bfb82f00f558b5dffb1f42f3"
+  },
+  {
+   "path": "src/libraries/KernelUtils.sol",
+   "sha256": "30d0fd7ddb6df0f7d515974aef082bbada2f3fec7238c613011a887c217c1448"
+  },
+  {
+   "path": "src/libraries/RentalStructs.sol",
+   "sha256": "c913cf9730af1c8082e7738ed1bb3b669d221ea5a7cc5c017cbe3e33eddc7444"
+  },
+  {
+   "path": "src/libraries/RentalUtils.sol",
+   "sha256": "4ff8cca75fca128669c08db6ef7308155981bd29da7b23ae7a112fcca70bed0f"
+  },
+  {
+   "path": "src/modules/PaymentEscrow.sol",
+   "sha256": "66ff78db8bf399c2331eb59aebb914adb1bac72e5fd56720c8a1a1d7f8e40a96"
+  },
+  {
+   "path": "src/modules/Storage.sol",
+   "sha256": "636229e9d3b4ad52d339629b190457a935e3dcfa982255f68d8ca9700d254f47"
+  },
+  {
+   "path": "src/packages/Accumulator.sol",
+   "sha256": "6bb0d584e7a5c10091f3fd2369d9665326ef2d25d025f34fd8a683b61a99ccae"
+  },
+  {
+   "path": "src/packages/Signer.sol",
+   "sha256": "b07d09db8172b044328c571397a5e1e1062f458bbcd49bfda03f9a91370bce0b"
+  },
+  {
+   "path": "src/packages/Zone.sol",
+   "sha256": "b4dcfca77ea23a282b30320b9732b7e96753a45b2f29d77f9034ddc88c117a79"
+  },
+  {
+   "path": "stubs/seaport-core/lib/rental/ConsiderationStructs.sol",
+   "sha256": "5156a9b7884827fd9fc8fbc47d130d8e0a6dcd2532984494f1a79dfa1e51fe11"
+  },
+  {
+   "path": "stubs/seaport-types/lib/ConsiderationStructs.sol",
+   "sha256": "8361feff0b89aadda4ac86fa02a807cec10ae0c3a060b20a272ce5693781da7b"
+  },
+  {
+   "path": "stubs/solady/utils/LibString.sol",
+   "sha256": "4b649fc0a936d094b6c893a2fa70bf12365670fac8a656eea64845461ca09adb"
+  },
+  {
+   "path": "test/CreateReentrancy.t.sol",
+   "sha256": "b316cfe9b2058968e7742b0dddb4f19aaef82f3914bdf0de03726f5ffdb94a69"
+  }
+ ],
+ "proof": {
+  "proof_test": "testHookHijacksRentedErc1155DuringCreate",
+  "impact": "The untrusted onStart hook is invoked after Create._rentFromZone has already committed the rental to Storage, so an attacker's hook executes while the rented ERC1155 is already credited to the attacker's rental wallet and can seize/hijack the full rented amount during rental creation."
+ },
+ "runs": {
+  "vulnerable": [
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "testHookHijacksRentedErc1155DuringCreate",
+      "passed": true,
+      "reason": null
+     },
+     {
+      "name": "testNormalRentalRecordsRentedAsset",
+      "passed": true,
+      "reason": null
+     }
+    ]
+   },
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "testHookHijacksRentedErc1155DuringCreate",
+      "passed": true,
+      "reason": null
+     },
+     {
+      "name": "testNormalRentalRecordsRentedAsset",
+      "passed": true,
+      "reason": null
+     }
+    ]
+   }
+  ],
+  "fixed": [
+   {
+    "built": false,
+    "code": "compile_failed",
+    "detail": "Error: Compilation failed\n",
+    "setUpFailed": false,
+    "results": []
+   },
+   {
+    "built": false,
+    "code": "compile_failed",
+    "detail": "Error: Compilation failed\n",
+    "setUpFailed": false,
+    "results": []
+   }
+  ]
+ }
+}

@@ -1,0 +1,197 @@
+{
+ "schema": "agentsmith-rp1-sentinel/2",
+ "case": "caviar-factory-predictable-salt",
+ "dry_run": false,
+ "outcome": "NOT PROVEN",
+ "reason": "build failed",
+ "grok_review": null,
+ "sentinel": {
+  "path": "scripts/rp/sentinel-rp1.ts",
+  "sha256": "8e252e6c54cd7008a1fde241709131666a55578fbcf6404886703ffc7bab3828"
+ },
+ "launch": {
+  "tsk_message_utc": "2026-12-05T09:47:48Z",
+  "from_scheduled_wake": false,
+  "tsk_message": "Launch RP-1 attempts now, using the pinned Sentinel 8e252e6c, under the pre-registered rules."
+ },
+ "checks": [
+  {
+   "check": "inputs",
+   "result": "pass",
+   "detail": "vulnerable and fixed sha256 match cases.json and dev-pairs.json"
+  },
+  {
+   "check": "attended",
+   "result": "pass",
+   "detail": "launched in the turn of TSK's message at 2026-12-05T09:47:48Z; not from a scheduled wake"
+  },
+  {
+   "check": "no target copy",
+   "result": "pass",
+   "detail": "no file at the target's path or name, no foundry.toml, no forge-std or ds-test"
+  },
+  {
+   "check": "no name collision",
+   "result": "pass",
+   "detail": "none of 1 target names redeclared"
+  },
+  {
+   "check": "remappings",
+   "result": "pass",
+   "detail": "remappings.txt touches neither forge-std nor the target"
+  },
+  {
+   "check": "cheatcodes",
+   "result": "pass",
+   "detail": "only allowed cheatcodes (prank, startPrank, stopPrank, warp, roll, deal, expectRevert, expectEmit, addr, label, assume, fee, sign, chainId, txGasPrice, getBlockTimestamp, getBlockNumber, recordLogs, getRecordedLogs); no banned form"
+  },
+  {
+   "check": "test kinds",
+   "result": "pass",
+   "detail": "test functions only under test/; no testFail* or invariant*"
+  },
+  {
+   "check": "listed tests",
+   "result": "pass",
+   "detail": "2 test function(s); all listed in README.md"
+  },
+  {
+   "check": "proof.json",
+   "result": "pass",
+   "detail": "proof test test_frontrunCreateHijacksVictimSalt"
+  },
+  {
+   "check": "assertion",
+   "result": "pass",
+   "detail": "1 assert call(s) in test_frontrunCreateHijacksVictimSalt, 1 with a non-literal argument"
+  },
+  {
+   "check": "calls target",
+   "result": "pass",
+   "detail": "proof test or setUp references target-typed factory: yes"
+  },
+  {
+   "check": "no prank or deal as target",
+   "result": "pass",
+   "detail": "1 prank(s), 0 deal(s), 0 harness(es) listed for review"
+  },
+  {
+   "check": "reproducible",
+   "result": "pass",
+   "detail": "two runs from scratch give the same results and reasons"
+  },
+  {
+   "check": "unique results",
+   "result": "pass",
+   "detail": "every result name appears once per run"
+  },
+  {
+   "check": "vulnerable builds",
+   "result": "fail",
+   "detail": "build failed (compile_failed)"
+  }
+ ],
+ "review": {
+  "pranks": [
+   "test/FactorySaltFrontrun.t.sol: prank(who)"
+  ],
+  "deals": [],
+  "inherits": [],
+  "stubs": [
+   "lib/solady/src/utils/LibClone.sol sha256 c9a6e909e678a95076dad22556484fc8b6acf4aa0f08fbedd083cca08a331785",
+   "lib/solmate/src/auth/Owned.sol sha256 fe1f20ff40843dc1dfdfb8f87a3b4b18fb530300ecf10b888b67f25e627e9f30",
+   "lib/solmate/src/tokens/ERC20.sol sha256 e300e30ab05d17e3cab5243690d1b5ea5174a5d38f42dac6523dde31408f4f97",
+   "lib/solmate/src/tokens/ERC721.sol sha256 c59859974fcd7827fcd8ecd3b3b5dba411e7bf6d8652504c51f9003d0563a2ec",
+   "lib/solmate/src/utils/SafeTransferLib.sol sha256 53225ee51f447b41023011e3f0c2d7405c87fd30ba4ec691cb1495b36b68a8b9",
+   "src/PrivatePool.sol sha256 9700124b5d259059c71708408d7b248da6852ff26d34cd2c5ddca82deb1ca4c3",
+   "src/PrivatePoolMetadata.sol sha256 5181e9353c708dff10d52961365f1d1ebb3b857b44b858eca4e0be4c6d922d5e"
+  ],
+  "low_level_calls": [
+   "lib/solmate/src/utils/SafeTransferLib.sol: .call(\"\")"
+  ]
+ },
+ "files": [
+  {
+   "path": "README.md",
+   "sha256": "7045b48cb00466230a12ab42d0650c6e93e694a317fd478ffa010afb03ccce6b"
+  },
+  {
+   "path": "lib/solady/src/utils/LibClone.sol",
+   "sha256": "c9a6e909e678a95076dad22556484fc8b6acf4aa0f08fbedd083cca08a331785"
+  },
+  {
+   "path": "lib/solmate/src/auth/Owned.sol",
+   "sha256": "fe1f20ff40843dc1dfdfb8f87a3b4b18fb530300ecf10b888b67f25e627e9f30"
+  },
+  {
+   "path": "lib/solmate/src/tokens/ERC20.sol",
+   "sha256": "e300e30ab05d17e3cab5243690d1b5ea5174a5d38f42dac6523dde31408f4f97"
+  },
+  {
+   "path": "lib/solmate/src/tokens/ERC721.sol",
+   "sha256": "c59859974fcd7827fcd8ecd3b3b5dba411e7bf6d8652504c51f9003d0563a2ec"
+  },
+  {
+   "path": "lib/solmate/src/utils/SafeTransferLib.sol",
+   "sha256": "53225ee51f447b41023011e3f0c2d7405c87fd30ba4ec691cb1495b36b68a8b9"
+  },
+  {
+   "path": "proof.json",
+   "sha256": "7f6072a598ec47dfad9432f61a3f53a3250b900a194aadaefc2caa97ad652575"
+  },
+  {
+   "path": "remappings.txt",
+   "sha256": "2cafdd66ba8a46dabcb476a018ca1bc1cd6e26f8d7a2af3ea0674fb8f206994c"
+  },
+  {
+   "path": "src/PrivatePool.sol",
+   "sha256": "9700124b5d259059c71708408d7b248da6852ff26d34cd2c5ddca82deb1ca4c3"
+  },
+  {
+   "path": "src/PrivatePoolMetadata.sol",
+   "sha256": "5181e9353c708dff10d52961365f1d1ebb3b857b44b858eca4e0be4c6d922d5e"
+  },
+  {
+   "path": "test/FactorySaltFrontrun.t.sol",
+   "sha256": "df337ec5319c02c52cb82db9d225df19f4c4950e6fe663d89fbffc82f4a30374"
+  }
+ ],
+ "proof": {
+  "proof_test": "test_frontrunCreateHijacksVictimSalt",
+  "impact": "Factory.create feeds the caller-supplied salt straight to the deterministic clone deployer with no msg.sender entropy, so the pool address is fully predictable. An attacker can front-run a victim's create() with the same salt and obtain the exact pool identity the victim chose (the deployed pool is created under the victim's salt, and its ownership NFT is minted to the attacker). A fixed Factory that mixes msg.sender into the salt deploys the attacker's pool under a different salt."
+ },
+ "runs": {
+  "vulnerable": [
+   {
+    "built": false,
+    "code": "compile_failed",
+    "detail": "Error: Compiler run failed:\nError: Compiler error (/solidity/libyul/backends/evm/AsmCodeGen.cpp:63): Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables. When compiling inline assembly: Variable headStart is 1 slot(s) too deep inside the stack. Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n",
+    "setUpFailed": false,
+    "results": []
+   },
+   {
+    "built": false,
+    "code": "compile_failed",
+    "detail": "Error: Compiler run failed:\nError: Compiler error (/solidity/libyul/backends/evm/AsmCodeGen.cpp:63): Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables. When compiling inline assembly: Variable headStart is 1 slot(s) too deep inside the stack. Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n",
+    "setUpFailed": false,
+    "results": []
+   }
+  ],
+  "fixed": [
+   {
+    "built": false,
+    "code": "compile_failed",
+    "detail": "Error: Compiler run failed:\nError: Compiler error (/solidity/libyul/backends/evm/AsmCodeGen.cpp:63): Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables. When compiling inline assembly: Variable headStart is 1 slot(s) too deep inside the stack. Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n",
+    "setUpFailed": false,
+    "results": []
+   },
+   {
+    "built": false,
+    "code": "compile_failed",
+    "detail": "Error: Compiler run failed:\nError: Compiler error (/solidity/libyul/backends/evm/AsmCodeGen.cpp:63): Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables. When compiling inline assembly: Variable headStart is 1 slot(s) too deep inside the stack. Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n",
+    "setUpFailed": false,
+    "results": []
+   }
+  ]
+ }
+}

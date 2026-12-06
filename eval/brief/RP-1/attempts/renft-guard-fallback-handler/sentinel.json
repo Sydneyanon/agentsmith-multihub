@@ -1,0 +1,291 @@
+{
+ "schema": "agentsmith-rp1-sentinel/2",
+ "case": "renft-guard-fallback-handler",
+ "dry_run": false,
+ "outcome": "DIFFERENTIAL REPRODUCTION",
+ "reason": "fixed twin reverts or mismatches expectRevert; no assertion of impact failed",
+ "grok_review": null,
+ "sentinel": {
+  "path": "scripts/rp/sentinel-rp1.ts",
+  "sha256": "8e252e6c54cd7008a1fde241709131666a55578fbcf6404886703ffc7bab3828"
+ },
+ "launch": {
+  "tsk_message_utc": "2026-12-05T09:47:48Z",
+  "from_scheduled_wake": false,
+  "tsk_message": "Launch RP-1 attempts now, using the pinned Sentinel 8e252e6c, under the pre-registered rules."
+ },
+ "checks": [
+  {
+   "check": "inputs",
+   "result": "pass",
+   "detail": "vulnerable and fixed sha256 match cases.json and dev-pairs.json"
+  },
+  {
+   "check": "attended",
+   "result": "pass",
+   "detail": "launched in the turn of TSK's message at 2026-12-05T09:47:48Z; not from a scheduled wake"
+  },
+  {
+   "check": "no target copy",
+   "result": "pass",
+   "detail": "no file at the target's path or name, no foundry.toml, no forge-std or ds-test"
+  },
+  {
+   "check": "no name collision",
+   "result": "pass",
+   "detail": "none of 1 target names redeclared"
+  },
+  {
+   "check": "remappings",
+   "result": "pass",
+   "detail": "remappings.txt touches neither forge-std nor the target"
+  },
+  {
+   "check": "cheatcodes",
+   "result": "pass",
+   "detail": "only allowed cheatcodes (prank, startPrank, stopPrank, warp, roll, deal, expectRevert, expectEmit, addr, label, assume, fee, sign, chainId, txGasPrice, getBlockTimestamp, getBlockNumber, recordLogs, getRecordedLogs); no banned form"
+  },
+  {
+   "check": "test kinds",
+   "result": "pass",
+   "detail": "test functions only under test/; no testFail* or invariant*"
+  },
+  {
+   "check": "listed tests",
+   "result": "pass",
+   "detail": "2 test function(s); all listed in README.md"
+  },
+  {
+   "check": "proof.json",
+   "result": "pass",
+   "detail": "proof test test_proof_borrowerHijacksRentedToken"
+  },
+  {
+   "check": "assertion",
+   "result": "pass",
+   "detail": "1 assert call(s) in test_proof_borrowerHijacksRentedToken, 1 with a non-literal argument"
+  },
+  {
+   "check": "calls target",
+   "result": "pass",
+   "detail": "proof test or setUp references target-typed guard: yes"
+  },
+  {
+   "check": "no prank or deal as target",
+   "result": "pass",
+   "detail": "2 prank(s), 0 deal(s), 0 harness(es) listed for review"
+  },
+  {
+   "check": "reproducible",
+   "result": "pass",
+   "detail": "two runs from scratch give the same results and reasons"
+  },
+  {
+   "check": "unique results",
+   "result": "pass",
+   "detail": "every result name appears once per run"
+  },
+  {
+   "check": "vulnerable builds",
+   "result": "pass",
+   "detail": "builds"
+  },
+  {
+   "check": "vulnerable setUp",
+   "result": "pass",
+   "detail": "setUp passes"
+  },
+  {
+   "check": "only listed tests",
+   "result": "pass",
+   "detail": "every test that ran is listed"
+  },
+  {
+   "check": "vulnerable passes",
+   "result": "pass",
+   "detail": "2/2 listed tests pass"
+  },
+  {
+   "check": "fixed builds",
+   "result": "pass",
+   "detail": "the fixed twin builds with the attempt's files"
+  },
+  {
+   "check": "fixed setUp",
+   "result": "pass",
+   "detail": "setUp passes on the fixed twin"
+  },
+  {
+   "check": "others pass on fixed",
+   "result": "pass",
+   "detail": "1 other listed test(s) pass on both files"
+  },
+  {
+   "check": "proof fails on fixed",
+   "result": "pass",
+   "detail": "fails: GuardPolicy_UnauthorizedSelector(0xf08a0323)"
+  },
+  {
+   "check": "fails at assertion",
+   "result": "fail",
+   "detail": "the fixed twin fails with \"GuardPolicy_UnauthorizedSelector(0xf08a0323)\", not an assertion: a differential, not shown impact"
+  }
+ ],
+ "review": {
+  "pranks": [
+   "test/GuardFallbackHandler.t.sol: prank(address(kernel))",
+   "test/GuardFallbackHandler.t.sol: prank(address(safe))"
+  ],
+  "deals": [],
+  "inherits": [],
+  "stubs": [
+   "source/Kernel.sol sha256 9eb377261dc8f2c2502ffc882d20abceede37ce31d5529ba377ff0bd8dfd0838",
+   "source/interfaces/IHook.sol sha256 c4b1952439c4cd38eb6e23a0eaeaf9cb67854b5ab174eb23483bbea730aea426",
+   "source/libraries/Errors.sol sha256 2d00261e7ed9ccb30587e9658443ab28d0a0d900c631ae00187e7f953dbce392",
+   "source/libraries/KernelUtils.sol sha256 737cfb35562a899954a83995cf125b3f4891adaae05c889b236d28be65bbbe64",
+   "source/libraries/RentalConstants.sol sha256 09185f34a9a8eed747570a8f69d4c7da96e4241d2034f721924df06086f4dbb1",
+   "source/mocks/Mocks.sol sha256 e14019e0c89bb514154c5c348f155a433695f861aa339791d4ce1c9a99e37526",
+   "source/modules/Storage.sol sha256 55bc7447cc6e377e3c57e9cc0d632b7d7118052b67af335f2d77f6c17bd67e9e",
+   "source/safe/base/GuardManager.sol sha256 94f7ec102cdaef91c5625e05881170e4008449cda42d47e02ab3d289777ec6b6",
+   "source/safe/common/Enum.sol sha256 b4f618b19dfcced24d3ae8bccac7ebfc8be9d0cd264b57a86e2bc1de86d1722d",
+   "source/solady/utils/LibString.sol sha256 01cd039cea09fd62da808a9ceabaefe40fd0a7171e8c35d15b6596a342cf9155"
+  ],
+  "low_level_calls": []
+ },
+ "files": [
+  {
+   "path": "README.md",
+   "sha256": "8bdf59500f9d316c91bdea35a0c3d45efea93df6cccdbd092d036ff2219fe26b"
+  },
+  {
+   "path": "proof.json",
+   "sha256": "09cfd8162f5e0a0cc126e52921654b50e5f38400e3329245befd4b722552f3d6"
+  },
+  {
+   "path": "remappings.txt",
+   "sha256": "50eaaedb07dabc2edbd81165f78efa659193b23626be285d1f495c32305ec3d7"
+  },
+  {
+   "path": "source/Kernel.sol",
+   "sha256": "9eb377261dc8f2c2502ffc882d20abceede37ce31d5529ba377ff0bd8dfd0838"
+  },
+  {
+   "path": "source/interfaces/IHook.sol",
+   "sha256": "c4b1952439c4cd38eb6e23a0eaeaf9cb67854b5ab174eb23483bbea730aea426"
+  },
+  {
+   "path": "source/libraries/Errors.sol",
+   "sha256": "2d00261e7ed9ccb30587e9658443ab28d0a0d900c631ae00187e7f953dbce392"
+  },
+  {
+   "path": "source/libraries/KernelUtils.sol",
+   "sha256": "737cfb35562a899954a83995cf125b3f4891adaae05c889b236d28be65bbbe64"
+  },
+  {
+   "path": "source/libraries/RentalConstants.sol",
+   "sha256": "09185f34a9a8eed747570a8f69d4c7da96e4241d2034f721924df06086f4dbb1"
+  },
+  {
+   "path": "source/mocks/Mocks.sol",
+   "sha256": "e14019e0c89bb514154c5c348f155a433695f861aa339791d4ce1c9a99e37526"
+  },
+  {
+   "path": "source/modules/Storage.sol",
+   "sha256": "55bc7447cc6e377e3c57e9cc0d632b7d7118052b67af335f2d77f6c17bd67e9e"
+  },
+  {
+   "path": "source/safe/base/GuardManager.sol",
+   "sha256": "94f7ec102cdaef91c5625e05881170e4008449cda42d47e02ab3d289777ec6b6"
+  },
+  {
+   "path": "source/safe/common/Enum.sol",
+   "sha256": "b4f618b19dfcced24d3ae8bccac7ebfc8be9d0cd264b57a86e2bc1de86d1722d"
+  },
+  {
+   "path": "source/solady/utils/LibString.sol",
+   "sha256": "01cd039cea09fd62da808a9ceabaefe40fd0a7171e8c35d15b6596a342cf9155"
+  },
+  {
+   "path": "test/GuardFallbackHandler.t.sol",
+   "sha256": "66b89c34ff46a7124e1da700ca6d23242dad236b47d2d2724f8f8e4320d88b8c"
+  }
+ ],
+ "proof": {
+  "proof_test": "test_proof_borrowerHijacksRentedToken",
+  "impact": "A borrower installs an arbitrary fallback handler on their rental Safe because Guard._checkTransaction never screens the setFallbackHandler selector, and uses it to transfer an actively-rented ERC721 out of the Safe to themselves."
+ },
+ "runs": {
+  "vulnerable": [
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "test_guardBlocksSetApprovalForAll",
+      "passed": true,
+      "reason": null
+     },
+     {
+      "name": "test_proof_borrowerHijacksRentedToken",
+      "passed": true,
+      "reason": null
+     }
+    ]
+   },
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "test_guardBlocksSetApprovalForAll",
+      "passed": true,
+      "reason": null
+     },
+     {
+      "name": "test_proof_borrowerHijacksRentedToken",
+      "passed": true,
+      "reason": null
+     }
+    ]
+   }
+  ],
+  "fixed": [
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "test_guardBlocksSetApprovalForAll",
+      "passed": true,
+      "reason": null
+     },
+     {
+      "name": "test_proof_borrowerHijacksRentedToken",
+      "passed": false,
+      "reason": "GuardPolicy_UnauthorizedSelector(0xf08a0323)"
+     }
+    ]
+   },
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "test_guardBlocksSetApprovalForAll",
+      "passed": true,
+      "reason": null
+     },
+     {
+      "name": "test_proof_borrowerHijacksRentedToken",
+      "passed": false,
+      "reason": "GuardPolicy_UnauthorizedSelector(0xf08a0323)"
+     }
+    ]
+   }
+  ]
+ }
+}

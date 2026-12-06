@@ -1,0 +1,65 @@
+{
+ "schema": "agentsmith-rp1-attempt/1",
+ "case": "goodentry-v3proxy-unchecked-call",
+ "order": 9,
+ "reproducer": "claude-reproducer v1",
+ "model": "opus (session default family)",
+ "launch": {
+  "tsk_message_utc": "2026-12-05T09:47:48Z",
+  "from_scheduled_wake": false,
+  "tsk_message": "Launch RP-1 attempts now, using the pinned Sentinel 8e252e6c, under the pre-registered rules."
+ },
+ "agent_id": "a908a6f792c453bcc",
+ "start_utc": "2026-12-05T09:53:00Z",
+ "end_utc": "2026-12-05T10:06:00Z",
+ "usage": {
+  "tokens": 140654,
+  "tool_uses": 16,
+  "duration_ms": 800227
+ },
+ "budget": {
+  "cap_s": 2700,
+  "wall_s": 800.227,
+  "within_cap": true
+ },
+ "reproducer_verdict": "ATTEMPTED",
+ "reproducer_statement": "An ETH-rejecting caller swaps tokens for ETH; the unchecked send fails silently and the ETH stays locked in the proxy. Proof: test_uncheckedCallLocksEthInProxy. Reproducer flags: a require-style fix would fail the proof by revert.",
+ "files": [
+  {
+   "path": "contracts/openzeppelin-solidity/contracts/access/Ownable.sol",
+   "sha256": "5334eb1b64830ee53bb7863dd3bffe153c8c36b921ff60698f3f957df7522daf"
+  },
+  {
+   "path": "contracts/openzeppelin-solidity/contracts/security/ReentrancyGuard.sol",
+   "sha256": "09c747bd73153599176d21955d58000187b5a7568e4455c57872b7d8bb607b51"
+  },
+  {
+   "path": "contracts/openzeppelin-solidity/contracts/token/ERC20/ERC20.sol",
+   "sha256": "6778850401018bbe339e0303f48c91a03146eceefeb070ba9a9518a2cadd412f"
+  },
+  {
+   "path": "contracts/openzeppelin-solidity/contracts/token/ERC20/IERC20.sol",
+   "sha256": "a8a4f9a0c23a2cedb60380ed8a055cfcac0cdee9c60c8f0efc9e7a91623ed5d3"
+  },
+  {
+   "path": "contracts/openzeppelin-solidity/contracts/token/ERC20/utils/SafeERC20.sol",
+   "sha256": "f2f14cf279ba7711acbbc0bde5db89c020cb90fc79d1b1ae2d86161573b0b7ec"
+  },
+  {
+   "path": "mocks/Mocks.sol",
+   "sha256": "8d249b4060c1292bd3ca61b8e2ba3a2b56ce38671aa5d8df5cef9727e451538f"
+  },
+  {
+   "path": "proof.json",
+   "sha256": "c973fa3e8c7ae3c25e53ffa5a085b47478fcd46a2fc951caeec349952b256b02"
+  },
+  {
+   "path": "README.md",
+   "sha256": "813b5288faf89281d107bb206dd80898a32114c8e7d5857ef4a29772567d00ac"
+  },
+  {
+   "path": "test/ProxyUncheckedCall.t.sol",
+   "sha256": "10d37f586731cc8788a5b10894608f8a50b204cf0bfbd42ad44da7e0067bbaee"
+  }
+ ]
+}

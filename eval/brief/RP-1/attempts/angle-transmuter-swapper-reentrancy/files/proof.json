@@ -1,0 +1,4 @@
+{
+  "proof_test": "testReentrantBurnDoublesCollateral",
+  "impact": "Swapper._swap has no reentrancy guard, so the collateral transfer during a burn lets the recipient reenter and run a second burn inside the same top-level call, draining a second collateral payout from the protocol in one attack call."
+}

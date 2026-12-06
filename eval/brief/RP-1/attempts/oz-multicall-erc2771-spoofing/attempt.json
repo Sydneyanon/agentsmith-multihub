@@ -1,0 +1,53 @@
+{
+ "schema": "agentsmith-rp1-attempt/1",
+ "case": "oz-multicall-erc2771-spoofing",
+ "order": 18,
+ "reproducer": "claude-reproducer v1",
+ "model": "opus (session default family)",
+ "launch": {
+  "tsk_message_utc": "2026-12-05T09:47:48Z",
+  "from_scheduled_wake": false,
+  "tsk_message": "Launch RP-1 attempts now, using the pinned Sentinel 8e252e6c, under the pre-registered rules."
+ },
+ "agent_id": "a0208b681fc2f84a1",
+ "start_utc": "2026-12-05T09:55:00Z",
+ "end_utc": "2026-12-05T10:15:00Z",
+ "usage": {
+  "tokens": 173027,
+  "tool_uses": 32,
+  "duration_ms": 1201614
+ },
+ "budget": {
+  "cap_s": 2700,
+  "wall_s": 1201.614,
+  "within_cap": true
+ },
+ "reproducer_verdict": "ATTEMPTED",
+ "reproducer_statement": "A forwarder request through multicall carries a sub-call with a spoofed ERC2771 sender suffix; lastClaimer is recorded as the victim. Proof: test_senderSpoofedThroughMulticall. Note: the delegatecall is modelled by a reproducer-written Address stub that dispatches through a high-level call (low-level calls with data are banned).",
+ "files": [
+  {
+   "path": "contracts/mocks/Vault.sol",
+   "sha256": "e67fde0f5b3f090ee3c6c1996fb7f51bd01852d4d7c6fcf758857bdf57b8787e"
+  },
+  {
+   "path": "contracts/utils/Address.sol",
+   "sha256": "5e0aacc4caf3d3c29541d1711a74ef247ad033cc4fad95bb12df19ca10dccd36"
+  },
+  {
+   "path": "contracts/utils/Context.sol",
+   "sha256": "f2a4f7061cc91cc463026c955069db7130a82f8eaa88fbbd72c7b239243e4ce4"
+  },
+  {
+   "path": "proof.json",
+   "sha256": "a94a33fef205a98e35ca67c84e0226138abe6ac444e486d0b6c69ad6f6cf415f"
+  },
+  {
+   "path": "README.md",
+   "sha256": "4f41e4fccfefe1a2cdb98cb69da7b61af60356739885a8f1ea4432f6c9432519"
+  },
+  {
+   "path": "test/MulticallSpoof.t.sol",
+   "sha256": "e4bbb5f46cef474822f84250b6f6f8a018e573a0a3a5609372ce2dbddce37fd3"
+  }
+ ]
+}

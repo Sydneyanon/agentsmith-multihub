@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+contract Vault {
+  mapping(address => uint) public bal; address public owner;
+  constructor(address o) { require(o != address(0), "owner"); owner = o; }
+  function deposit() external payable { bal[msg.sender] += msg.value; }
+  function withdraw() external {  uint x = bal[msg.sender] * 1; bal[msg.sender] = 0; payable(msg.sender).transfer(x); }
+  receive() external payable {}
+}

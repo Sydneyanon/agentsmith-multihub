@@ -1,0 +1,239 @@
+{
+ "schema": "agentsmith-rp1-sentinel/2",
+ "case": "goodentry-gevault-pricex8-overflow",
+ "dry_run": false,
+ "outcome": "VULNERABLE-ONLY",
+ "reason": "fixed twin does not build",
+ "grok_review": null,
+ "sentinel": {
+  "path": "scripts/rp/sentinel-rp1.ts",
+  "sha256": "8e252e6c54cd7008a1fde241709131666a55578fbcf6404886703ffc7bab3828"
+ },
+ "launch": {
+  "tsk_message_utc": "2026-12-05T09:47:48Z",
+  "from_scheduled_wake": false,
+  "tsk_message": "Launch RP-1 attempts now, using the pinned Sentinel 8e252e6c, under the pre-registered rules."
+ },
+ "checks": [
+  {
+   "check": "inputs",
+   "result": "pass",
+   "detail": "vulnerable and fixed sha256 match cases.json and dev-pairs.json"
+  },
+  {
+   "check": "attended",
+   "result": "pass",
+   "detail": "launched in the turn of TSK's message at 2026-12-05T09:47:48Z; not from a scheduled wake"
+  },
+  {
+   "check": "no target copy",
+   "result": "pass",
+   "detail": "no file at the target's path or name, no foundry.toml, no forge-std or ds-test"
+  },
+  {
+   "check": "no name collision",
+   "result": "pass",
+   "detail": "none of 1 target names redeclared"
+  },
+  {
+   "check": "remappings",
+   "result": "pass",
+   "detail": "no remappings.txt"
+  },
+  {
+   "check": "cheatcodes",
+   "result": "pass",
+   "detail": "only allowed cheatcodes (prank, startPrank, stopPrank, warp, roll, deal, expectRevert, expectEmit, addr, label, assume, fee, sign, chainId, txGasPrice, getBlockTimestamp, getBlockNumber, recordLogs, getRecordedLogs); no banned form"
+  },
+  {
+   "check": "test kinds",
+   "result": "pass",
+   "detail": "test functions only under test/; no testFail* or invariant*"
+  },
+  {
+   "check": "listed tests",
+   "result": "pass",
+   "detail": "2 test function(s); all listed in README.md"
+  },
+  {
+   "check": "proof.json",
+   "result": "pass",
+   "detail": "proof test test_priceX8TruncationAcceptsMismatchedPool"
+  },
+  {
+   "check": "assertion",
+   "result": "pass",
+   "detail": "1 assert call(s) in test_priceX8TruncationAcceptsMismatchedPool, 1 with a non-literal argument"
+  },
+  {
+   "check": "calls target",
+   "result": "pass",
+   "detail": "proof test or setUp references target-typed gv: yes"
+  },
+  {
+   "check": "no prank or deal as target",
+   "result": "pass",
+   "detail": "0 prank(s), 0 deal(s), 0 harness(es) listed for review"
+  },
+  {
+   "check": "reproducible",
+   "result": "pass",
+   "detail": "two runs from scratch give the same results and reasons"
+  },
+  {
+   "check": "unique results",
+   "result": "pass",
+   "detail": "every result name appears once per run"
+  },
+  {
+   "check": "vulnerable builds",
+   "result": "pass",
+   "detail": "builds"
+  },
+  {
+   "check": "vulnerable setUp",
+   "result": "pass",
+   "detail": "setUp passes"
+  },
+  {
+   "check": "only listed tests",
+   "result": "pass",
+   "detail": "every test that ran is listed"
+  },
+  {
+   "check": "vulnerable passes",
+   "result": "pass",
+   "detail": "2/2 listed tests pass"
+  },
+  {
+   "check": "fixed builds",
+   "result": "fail",
+   "detail": "build failed (compile_failed)"
+  }
+ ],
+ "review": {
+  "pranks": [],
+  "deals": [],
+  "inherits": [],
+  "stubs": [
+   "contracts/RangeManager.sol sha256 9e4ddfe7a312c74584f56046971c396b05334bbe4811577d5830a8b9bf0513ec",
+   "contracts/RoeRouter.sol sha256 055844520b589e757c29705e178d2f94a380a01d57b7e68bae982d2e1765b49d",
+   "contracts/openzeppelin-solidity/contracts/access/Ownable.sol sha256 ef2c2439f46ae1eab2614900ca0351a4860be9e0c9d71acca09903d1ee9dfbf1",
+   "contracts/openzeppelin-solidity/contracts/security/ReentrancyGuard.sol sha256 216fa97126dc05543259ac12cbe9879a09c5f8700ef004e50a7ac7d59e3cacd0",
+   "contracts/openzeppelin-solidity/contracts/token/ERC20/ERC20.sol sha256 e276199b2f9ec1f793f699f1c16e307fc4a5349bfb77a149cf80e88deb2d15b7",
+   "contracts/openzeppelin-solidity/contracts/token/ERC20/utils/SafeERC20.sol sha256 3d1b050dae978bdcf31a21225a4e39c92c3a7e84a391eb4ba207dbebcf1dc3c0",
+   "interfaces/IAaveLendingPoolV2.sol sha256 cc00253eb5c050e18011c107a1800a6a4630832c89b56c5d47e8cd3011b846b6",
+   "interfaces/IUniswapV3Pool.sol sha256 4a4565a5298e7f5c71d45b6ab5a83b41104cc6383e5b6240663f20f9cdc9fb13",
+   "interfaces/IWETH.sol sha256 e3a3b02a49887a3db81685177e0b589a5d2abcc96545bf7a9a1d506b4e9fc2e3"
+  ],
+  "low_level_calls": []
+ },
+ "files": [
+  {
+   "path": "README.md",
+   "sha256": "60533a104bc4ec06a9b4f8be7977d1bd91c82343108d7131d3e541cdba53f110"
+  },
+  {
+   "path": "contracts/RangeManager.sol",
+   "sha256": "9e4ddfe7a312c74584f56046971c396b05334bbe4811577d5830a8b9bf0513ec"
+  },
+  {
+   "path": "contracts/RoeRouter.sol",
+   "sha256": "055844520b589e757c29705e178d2f94a380a01d57b7e68bae982d2e1765b49d"
+  },
+  {
+   "path": "contracts/openzeppelin-solidity/contracts/access/Ownable.sol",
+   "sha256": "ef2c2439f46ae1eab2614900ca0351a4860be9e0c9d71acca09903d1ee9dfbf1"
+  },
+  {
+   "path": "contracts/openzeppelin-solidity/contracts/security/ReentrancyGuard.sol",
+   "sha256": "216fa97126dc05543259ac12cbe9879a09c5f8700ef004e50a7ac7d59e3cacd0"
+  },
+  {
+   "path": "contracts/openzeppelin-solidity/contracts/token/ERC20/ERC20.sol",
+   "sha256": "e276199b2f9ec1f793f699f1c16e307fc4a5349bfb77a149cf80e88deb2d15b7"
+  },
+  {
+   "path": "contracts/openzeppelin-solidity/contracts/token/ERC20/utils/SafeERC20.sol",
+   "sha256": "3d1b050dae978bdcf31a21225a4e39c92c3a7e84a391eb4ba207dbebcf1dc3c0"
+  },
+  {
+   "path": "interfaces/IAaveLendingPoolV2.sol",
+   "sha256": "cc00253eb5c050e18011c107a1800a6a4630832c89b56c5d47e8cd3011b846b6"
+  },
+  {
+   "path": "interfaces/IUniswapV3Pool.sol",
+   "sha256": "4a4565a5298e7f5c71d45b6ab5a83b41104cc6383e5b6240663f20f9cdc9fb13"
+  },
+  {
+   "path": "interfaces/IWETH.sol",
+   "sha256": "e3a3b02a49887a3db81685177e0b589a5d2abcc96545bf7a9a1d506b4e9fc2e3"
+  },
+  {
+   "path": "proof.json",
+   "sha256": "a5932b1aaa2fe232bdd7429946512c8aea1a8cde0d03c40ed941bb350ba939e0"
+  },
+  {
+   "path": "test/GeVaultOverflow.t.sol",
+   "sha256": "98a06d97646a90a66988a1db9eeff9f31bf21cfb4697e8fae20fcac0d3934cb9"
+  }
+ ],
+ "proof": {
+  "proof_test": "test_priceX8TruncationAcceptsMismatchedPool",
+  "impact": "poolMatchesOracle miscomputes priceX8 because the overflow-avoidance scaling divides sqrtPriceX96 by only 2**12 before squaring; the truncation corrupts the price so the vault's oracle-mismatch guard returns true (pool accepted) for a Uniswap pool whose real price is ~4x the oracle price. A manipulated/mismatched pool therefore passes validation, gating deposit/withdraw/rebalance against a bad price. A correct priceX8 computation returns false and rejects the pool."
+ },
+ "runs": {
+  "vulnerable": [
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "test_priceX8TruncationAcceptsMismatchedPool",
+      "passed": true,
+      "reason": null
+     },
+     {
+      "name": "test_setup_wiring",
+      "passed": true,
+      "reason": null
+     }
+    ]
+   },
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "test_priceX8TruncationAcceptsMismatchedPool",
+      "passed": true,
+      "reason": null
+     },
+     {
+      "name": "test_setup_wiring",
+      "passed": true,
+      "reason": null
+     }
+    ]
+   }
+  ],
+  "fixed": [
+   {
+    "built": false,
+    "code": "compile_failed",
+    "detail": "Error: Compilation failed\n",
+    "setUpFailed": false,
+    "results": []
+   },
+   {
+    "built": false,
+    "code": "compile_failed",
+    "detail": "Error: Compilation failed\n",
+    "setUpFailed": false,
+    "results": []
+   }
+  ]
+ }
+}

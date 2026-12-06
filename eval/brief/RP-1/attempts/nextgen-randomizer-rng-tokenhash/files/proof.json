@@ -1,0 +1,1 @@
+{"proof_test": "test_tokenHashIsRawWordAndIgnoresTokenId", "impact": "fulfillRandomWords stores bytes32(abi.encodePacked(numbers, tokenId)) instead of a hash: the stored token hash is just the raw random word, the token id is truncated away, so tokens receiving the same word get identical token hashes (no hash value is produced)."}

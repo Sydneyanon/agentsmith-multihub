@@ -1,0 +1,301 @@
+{
+ "schema": "agentsmith-rp1-sentinel/2",
+ "case": "revert-lend-v3oracle-decimals-overflow",
+ "dry_run": false,
+ "outcome": "DIFFERENTIAL REPRODUCTION",
+ "reason": "fixed twin reverts or mismatches expectRevert; no assertion of impact failed",
+ "grok_review": null,
+ "sentinel": {
+  "path": "scripts/rp/sentinel-rp1.ts",
+  "sha256": "8e252e6c54cd7008a1fde241709131666a55578fbcf6404886703ffc7bab3828"
+ },
+ "launch": {
+  "tsk_message_utc": "2026-12-05T09:47:48Z",
+  "from_scheduled_wake": false,
+  "tsk_message": "Launch RP-1 attempts now, using the pinned Sentinel 8e252e6c, under the pre-registered rules."
+ },
+ "checks": [
+  {
+   "check": "inputs",
+   "result": "pass",
+   "detail": "vulnerable and fixed sha256 match cases.json and dev-pairs.json"
+  },
+  {
+   "check": "attended",
+   "result": "pass",
+   "detail": "launched in the turn of TSK's message at 2026-12-05T09:47:48Z; not from a scheduled wake"
+  },
+  {
+   "check": "no target copy",
+   "result": "pass",
+   "detail": "no file at the target's path or name, no foundry.toml, no forge-std or ds-test"
+  },
+  {
+   "check": "no name collision",
+   "result": "pass",
+   "detail": "none of 1 target names redeclared"
+  },
+  {
+   "check": "remappings",
+   "result": "pass",
+   "detail": "remappings.txt touches neither forge-std nor the target"
+  },
+  {
+   "check": "cheatcodes",
+   "result": "pass",
+   "detail": "only allowed cheatcodes (prank, startPrank, stopPrank, warp, roll, deal, expectRevert, expectEmit, addr, label, assume, fee, sign, chainId, txGasPrice, getBlockTimestamp, getBlockNumber, recordLogs, getRecordedLogs); no banned form"
+  },
+  {
+   "check": "test kinds",
+   "result": "pass",
+   "detail": "test functions only under test/; no testFail* or invariant*"
+  },
+  {
+   "check": "listed tests",
+   "result": "pass",
+   "detail": "2 test function(s); all listed in README.md"
+  },
+  {
+   "check": "proof.json",
+   "result": "pass",
+   "detail": "proof test test_proof_largeReferenceDecimalsOverflow"
+  },
+  {
+   "check": "assertion",
+   "result": "pass",
+   "detail": "1 assert call(s) in test_proof_largeReferenceDecimalsOverflow, 1 with a non-literal argument"
+  },
+  {
+   "check": "calls target",
+   "result": "pass",
+   "detail": "proof test or setUp references target-typed oracle, o, controlOracle: yes"
+  },
+  {
+   "check": "no prank or deal as target",
+   "result": "pass",
+   "detail": "0 prank(s), 0 deal(s), 0 harness(es) listed for review"
+  },
+  {
+   "check": "reproducible",
+   "result": "pass",
+   "detail": "two runs from scratch give the same results and reasons"
+  },
+  {
+   "check": "unique results",
+   "result": "pass",
+   "detail": "every result name appears once per run"
+  },
+  {
+   "check": "vulnerable builds",
+   "result": "pass",
+   "detail": "builds"
+  },
+  {
+   "check": "vulnerable setUp",
+   "result": "pass",
+   "detail": "setUp passes"
+  },
+  {
+   "check": "only listed tests",
+   "result": "pass",
+   "detail": "every test that ran is listed"
+  },
+  {
+   "check": "vulnerable passes",
+   "result": "pass",
+   "detail": "2/2 listed tests pass"
+  },
+  {
+   "check": "fixed builds",
+   "result": "pass",
+   "detail": "the fixed twin builds with the attempt's files"
+  },
+  {
+   "check": "fixed setUp",
+   "result": "pass",
+   "detail": "setUp passes on the fixed twin"
+  },
+  {
+   "check": "others pass on fixed",
+   "result": "pass",
+   "detail": "1 other listed test(s) pass on both files"
+  },
+  {
+   "check": "proof fails on fixed",
+   "result": "pass",
+   "detail": "fails: collateral of an 18-decimal reference oracle is not valued: 3000000000000000000000 >= 3000000000000000000000"
+  },
+  {
+   "check": "fails at assertion",
+   "result": "fail",
+   "detail": "the fixed twin fails with \"collateral of an 18-decimal reference oracle is not valued: 3000000000000000000000 >= 3000000000000000000000\", not an assertion: a differential, not shown impact"
+  }
+ ],
+ "review": {
+  "pranks": [],
+  "deals": [],
+  "inherits": [],
+  "stubs": [
+   "lib/AggregatorV3Interface.sol sha256 61eed922d44a50422d9b7c9bb754575e083b2195aa46f77197b96779a297f5b5",
+   "lib/openzeppelin/contracts/access/Ownable.sol sha256 2e6c0c0b2112ffbbe1274195f826f7065f7fc5fa9e0417a0571c7be7164c8f1f",
+   "lib/openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol sha256 f847f8df0fe16de2cca7eb03bc6bf6bc10d7c619f7c179fca39f27e92c7bc8ee",
+   "lib/v3-core/interfaces/IUniswapV3Factory.sol sha256 8736c5a573f6985b6c4559dbb8302494580dc23fecc87bd6685fd2e6a8e9e456",
+   "lib/v3-core/interfaces/IUniswapV3Pool.sol sha256 e38147f365948600308af42a22f7ddb9b1ed72805ec8e6934ca44232c799490f",
+   "lib/v3-core/libraries/FullMath.sol sha256 ec9afbb5aaf99af60f822da37f577dc960435e7b3a025b9a683fd1b99b43482a",
+   "lib/v3-core/libraries/TickMath.sol sha256 44f45cfe165c46570d39cd2a3406c9e9dc5a49ecdf4b4f89842870c09fa359a5",
+   "lib/v3-periphery/interfaces/INonfungiblePositionManager.sol sha256 c8ea76b76ac3290c311d17c3feaf7e0ecfed01210ccd13f064cf251e4e7dc8f8",
+   "lib/v3-periphery/libraries/LiquidityAmounts.sol sha256 aa0f5df7fe1a531890d43841048dc50cf1894d4b0a3d3237d24140b7db53ba9f",
+   "lib/v3-periphery/libraries/PoolAddress.sol sha256 fa637c8a045185e9fe1e6d710dfee9abf829b38786a28d5120610d1dfbc24058",
+   "src/interfaces/IErrors.sol sha256 d15008e0c54b327c1ea20451a984ce054eeaddb6820c3b40cf9827f0cce782a9",
+   "src/interfaces/IV3Oracle.sol sha256 e996bd58b75d058c61f1d28bc0f463a0c079928bcc92fdda5664cb5febc3c7fb"
+  ],
+  "low_level_calls": [
+   "test/DecimalsOverflow.t.sol: .call(\"\")",
+   "test/DecimalsOverflow.t.sol: .call(\"\")"
+  ]
+ },
+ "files": [
+  {
+   "path": "README.md",
+   "sha256": "2bda07411dcc4d1f80a89d174cc1e9f1c0720fe4511d5707f4a02702265080cf"
+  },
+  {
+   "path": "lib/AggregatorV3Interface.sol",
+   "sha256": "61eed922d44a50422d9b7c9bb754575e083b2195aa46f77197b96779a297f5b5"
+  },
+  {
+   "path": "lib/openzeppelin/contracts/access/Ownable.sol",
+   "sha256": "2e6c0c0b2112ffbbe1274195f826f7065f7fc5fa9e0417a0571c7be7164c8f1f"
+  },
+  {
+   "path": "lib/openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol",
+   "sha256": "f847f8df0fe16de2cca7eb03bc6bf6bc10d7c619f7c179fca39f27e92c7bc8ee"
+  },
+  {
+   "path": "lib/v3-core/interfaces/IUniswapV3Factory.sol",
+   "sha256": "8736c5a573f6985b6c4559dbb8302494580dc23fecc87bd6685fd2e6a8e9e456"
+  },
+  {
+   "path": "lib/v3-core/interfaces/IUniswapV3Pool.sol",
+   "sha256": "e38147f365948600308af42a22f7ddb9b1ed72805ec8e6934ca44232c799490f"
+  },
+  {
+   "path": "lib/v3-core/libraries/FullMath.sol",
+   "sha256": "ec9afbb5aaf99af60f822da37f577dc960435e7b3a025b9a683fd1b99b43482a"
+  },
+  {
+   "path": "lib/v3-core/libraries/TickMath.sol",
+   "sha256": "44f45cfe165c46570d39cd2a3406c9e9dc5a49ecdf4b4f89842870c09fa359a5"
+  },
+  {
+   "path": "lib/v3-periphery/interfaces/INonfungiblePositionManager.sol",
+   "sha256": "c8ea76b76ac3290c311d17c3feaf7e0ecfed01210ccd13f064cf251e4e7dc8f8"
+  },
+  {
+   "path": "lib/v3-periphery/libraries/LiquidityAmounts.sol",
+   "sha256": "aa0f5df7fe1a531890d43841048dc50cf1894d4b0a3d3237d24140b7db53ba9f"
+  },
+  {
+   "path": "lib/v3-periphery/libraries/PoolAddress.sol",
+   "sha256": "fa637c8a045185e9fe1e6d710dfee9abf829b38786a28d5120610d1dfbc24058"
+  },
+  {
+   "path": "proof.json",
+   "sha256": "28a02e356bcd3b1191ab7803a2aec13d70753908687c987c1f3d5ceb0c46bc3b"
+  },
+  {
+   "path": "remappings.txt",
+   "sha256": "beb1a6b362c12594dc60e82e3f336ab0e2da7c6e29a33bd7c24db8ee5bbc45df"
+  },
+  {
+   "path": "src/interfaces/IErrors.sol",
+   "sha256": "d15008e0c54b327c1ea20451a984ce054eeaddb6820c3b40cf9827f0cce782a9"
+  },
+  {
+   "path": "src/interfaces/IV3Oracle.sol",
+   "sha256": "e996bd58b75d058c61f1d28bc0f463a0c079928bcc92fdda5664cb5febc3c7fb"
+  },
+  {
+   "path": "test/DecimalsOverflow.t.sol",
+   "sha256": "6f6a80421c18a6f1f63864402019e9609874874ede9cde92fd056af064abfc14"
+  }
+ ],
+ "proof": {
+  "proof_test": "test_proof_largeReferenceDecimalsOverflow",
+  "impact": "With an 18-decimal reference token, _getReferenceTokenPriceX96 computes (10**referenceTokenDecimals) * chainlinkPriceX96 * Q96 which overflows uint256 for an ordinary token price (3000 USD), so V3Oracle.getValue reverts and positions containing that token cannot be valued: a lending consumer books 0 collateral value instead of the true 3000e18 (oracle DoS for collateral valuation, borrowing and liquidations)."
+ },
+ "runs": {
+  "vulnerable": [
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "test_control_smallReferenceDecimalsValues",
+      "passed": true,
+      "reason": null
+     },
+     {
+      "name": "test_proof_largeReferenceDecimalsOverflow",
+      "passed": true,
+      "reason": null
+     }
+    ]
+   },
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "test_control_smallReferenceDecimalsValues",
+      "passed": true,
+      "reason": null
+     },
+     {
+      "name": "test_proof_largeReferenceDecimalsOverflow",
+      "passed": true,
+      "reason": null
+     }
+    ]
+   }
+  ],
+  "fixed": [
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "test_control_smallReferenceDecimalsValues",
+      "passed": true,
+      "reason": null
+     },
+     {
+      "name": "test_proof_largeReferenceDecimalsOverflow",
+      "passed": false,
+      "reason": "collateral of an 18-decimal reference oracle is not valued: 3000000000000000000000 >= 3000000000000000000000"
+     }
+    ]
+   },
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "test_control_smallReferenceDecimalsValues",
+      "passed": true,
+      "reason": null
+     },
+     {
+      "name": "test_proof_largeReferenceDecimalsOverflow",
+      "passed": false,
+      "reason": "collateral of an 18-decimal reference oracle is not valued: 3000000000000000000000 >= 3000000000000000000000"
+     }
+    ]
+   }
+  ]
+ }
+}

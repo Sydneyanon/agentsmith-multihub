@@ -1,0 +1,57 @@
+{
+ "schema": "agentsmith-rp1-attempt/1",
+ "case": "nextgen-randomizer-rng-tokenhash",
+ "order": 2,
+ "reproducer": "claude-reproducer v1",
+ "model": "opus (session default family)",
+ "launch": {
+  "tsk_message_utc": "2026-12-05T09:47:48Z",
+  "from_scheduled_wake": false,
+  "tsk_message": "Launch RP-1 attempts now, using the pinned Sentinel 8e252e6c, under the pre-registered rules."
+ },
+ "agent_id": "a080a15348c047960",
+ "start_utc": "2026-12-05T09:51:38Z",
+ "end_utc": "2026-12-05T09:52:25Z",
+ "usage": {
+  "tokens": 82141,
+  "tool_uses": 4,
+  "duration_ms": 55260
+ },
+ "budget": {
+  "cap_s": 2700,
+  "wall_s": 55.26,
+  "within_cap": true
+ },
+ "reproducer_verdict": "ATTEMPTED",
+ "reproducer_statement": "Two token ids minted through a core mock receive the same random word; on this code both stored token hashes are identical and equal the raw word (bytes32(abi.encodePacked(numbers, tokenId)) keeps numbers[0] only). Proof: test_tokenHashIsRawWordAndIgnoresTokenId.",
+ "files": [
+  {
+   "path": "proof.json",
+   "sha256": "390727668c6a23c71941919c5924bd6d5fe78d1f98107a9f2962f1a362cb13ce"
+  },
+  {
+   "path": "README.md",
+   "sha256": "f748db91172861688734f0e232c04f52af33e3b42a87e3c8d5a6f5123b5a90a6"
+  },
+  {
+   "path": "smart-contracts/ArrngConsumer.sol",
+   "sha256": "f60e5df67db6e98833f28c74a087df16500d2dccb307da49a82acc2ec4ba01b2"
+  },
+  {
+   "path": "smart-contracts/INextGenAdmins.sol",
+   "sha256": "d9aa946da44fb6ef0a2bfb0b206cd051894da2910b460e5a163d7014dcd52545"
+  },
+  {
+   "path": "smart-contracts/INextGenCore.sol",
+   "sha256": "ae00cda5aa5d42dc57381cd226a950cba104e8921eb4e308eae0c8bbfceb267d"
+  },
+  {
+   "path": "smart-contracts/Ownable.sol",
+   "sha256": "eec1224d66a9472dd394e2cbb7a33010f842e74fd2bdc230c9f270ffe43d0ff3"
+  },
+  {
+   "path": "test/RandomizerRNGHash.t.sol",
+   "sha256": "e8de33e6148c536d0d9c6c62040909389e613903a2db6d66b5377eebb5a0b166"
+  }
+ ]
+}

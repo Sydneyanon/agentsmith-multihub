@@ -1,0 +1,243 @@
+{
+ "schema": "agentsmith-rp1-sentinel/2",
+ "case": "oz-initializable-reentrancy",
+ "dry_run": false,
+ "outcome": "DIFFERENTIAL REPRODUCTION",
+ "reason": "fixed twin reverts or mismatches expectRevert; no assertion of impact failed",
+ "grok_review": null,
+ "sentinel": {
+  "path": "scripts/rp/sentinel-rp1.ts",
+  "sha256": "8e252e6c54cd7008a1fde241709131666a55578fbcf6404886703ffc7bab3828"
+ },
+ "launch": {
+  "tsk_message_utc": "2026-12-05T09:47:48Z",
+  "from_scheduled_wake": false,
+  "tsk_message": "Launch RP-1 attempts now, using the pinned Sentinel 8e252e6c, under the pre-registered rules."
+ },
+ "checks": [
+  {
+   "check": "inputs",
+   "result": "pass",
+   "detail": "vulnerable and fixed sha256 match cases.json and dev-pairs.json"
+  },
+  {
+   "check": "attended",
+   "result": "pass",
+   "detail": "launched in the turn of TSK's message at 2026-12-05T09:47:48Z; not from a scheduled wake"
+  },
+  {
+   "check": "no target copy",
+   "result": "pass",
+   "detail": "no file at the target's path or name, no foundry.toml, no forge-std or ds-test"
+  },
+  {
+   "check": "no name collision",
+   "result": "pass",
+   "detail": "none of 1 target names redeclared"
+  },
+  {
+   "check": "remappings",
+   "result": "pass",
+   "detail": "no remappings.txt"
+  },
+  {
+   "check": "cheatcodes",
+   "result": "pass",
+   "detail": "only allowed cheatcodes (prank, startPrank, stopPrank, warp, roll, deal, expectRevert, expectEmit, addr, label, assume, fee, sign, chainId, txGasPrice, getBlockTimestamp, getBlockNumber, recordLogs, getRecordedLogs); no banned form"
+  },
+  {
+   "check": "test kinds",
+   "result": "pass",
+   "detail": "test functions only under test/; no testFail* or invariant*"
+  },
+  {
+   "check": "listed tests",
+   "result": "pass",
+   "detail": "2 test function(s); all listed in README.md"
+  },
+  {
+   "check": "proof.json",
+   "result": "pass",
+   "detail": "proof test test_reentrantDoubleInitialization"
+  },
+  {
+   "check": "assertion",
+   "result": "pass",
+   "detail": "2 assert call(s) in test_reentrantDoubleInitialization, 2 with a non-literal argument"
+  },
+  {
+   "check": "calls target",
+   "result": "pass",
+   "detail": "proof test or setUp references target-typed guarded: yes"
+  },
+  {
+   "check": "no prank or deal as target",
+   "result": "pass",
+   "detail": "0 prank(s), 0 deal(s), 1 harness(es) listed for review"
+  },
+  {
+   "check": "reproducible",
+   "result": "pass",
+   "detail": "two runs from scratch give the same results and reasons"
+  },
+  {
+   "check": "unique results",
+   "result": "pass",
+   "detail": "every result name appears once per run"
+  },
+  {
+   "check": "vulnerable builds",
+   "result": "pass",
+   "detail": "builds"
+  },
+  {
+   "check": "vulnerable setUp",
+   "result": "pass",
+   "detail": "setUp passes"
+  },
+  {
+   "check": "only listed tests",
+   "result": "pass",
+   "detail": "every test that ran is listed"
+  },
+  {
+   "check": "vulnerable passes",
+   "result": "pass",
+   "detail": "2/2 listed tests pass"
+  },
+  {
+   "check": "fixed builds",
+   "result": "pass",
+   "detail": "the fixed twin builds with the attempt's files"
+  },
+  {
+   "check": "fixed setUp",
+   "result": "pass",
+   "detail": "setUp passes on the fixed twin"
+  },
+  {
+   "check": "others pass on fixed",
+   "result": "pass",
+   "detail": "1 other listed test(s) pass on both files"
+  },
+  {
+   "check": "proof fails on fixed",
+   "result": "pass",
+   "detail": "fails: initializer body ran twice: 1 != 2"
+  },
+  {
+   "check": "fails at assertion",
+   "result": "fail",
+   "detail": "the fixed twin fails with \"initializer body ran twice: 1 != 2\", not an assertion: a differential, not shown impact"
+  }
+ ],
+ "review": {
+  "pranks": [],
+  "deals": [],
+  "inherits": [
+   "test/InitializerReentrancy.t.sol: HookedVault is Initializable"
+  ],
+  "stubs": [
+   "contracts/utils/Address.sol sha256 79c55766b7f280facf8e28e07239e04396e9e6146c8ee5e4ce00d1dfbb6d8972"
+  ],
+  "low_level_calls": [
+   "test/InitializerReentrancy.t.sol: .call(\"\")"
+  ]
+ },
+ "files": [
+  {
+   "path": "README.md",
+   "sha256": "a950b4e82e3a4ad1909d4922eaf66cab9d1da30dc8ec56442eff2fd3fe7ab765"
+  },
+  {
+   "path": "contracts/utils/Address.sol",
+   "sha256": "79c55766b7f280facf8e28e07239e04396e9e6146c8ee5e4ce00d1dfbb6d8972"
+  },
+  {
+   "path": "proof.json",
+   "sha256": "e7fc46395a8db6f42ae58f1667e475e3800d916c5e3ff62e2695808f5efa17da"
+  },
+  {
+   "path": "test/InitializerReentrancy.t.sol",
+   "sha256": "66f1ed07f53b362fa836b99ddbf2156d2863f012af8af5aaa1e14bbb157bba4f"
+  }
+ ],
+ "proof": {
+  "proof_test": "test_reentrantDoubleInitialization",
+  "impact": "Initializer reentrancy (CVE-2022-39384): an external contract called from inside an initializer re-enters it while _initializing is true, the guard lets the nested call through, so the initializer body runs twice and the attacker re-initializes the contract and takes ownership (initCount 2, owner = attacker instead of admin)."
+ },
+ "runs": {
+  "vulnerable": [
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "test_reentrantDoubleInitialization",
+      "passed": true,
+      "reason": null
+     },
+     {
+      "name": "test_secondTopLevelInitializeBlocked",
+      "passed": true,
+      "reason": null
+     }
+    ]
+   },
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "test_reentrantDoubleInitialization",
+      "passed": true,
+      "reason": null
+     },
+     {
+      "name": "test_secondTopLevelInitializeBlocked",
+      "passed": true,
+      "reason": null
+     }
+    ]
+   }
+  ],
+  "fixed": [
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "test_reentrantDoubleInitialization",
+      "passed": false,
+      "reason": "initializer body ran twice: 1 != 2"
+     },
+     {
+      "name": "test_secondTopLevelInitializeBlocked",
+      "passed": true,
+      "reason": null
+     }
+    ]
+   },
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "test_reentrantDoubleInitialization",
+      "passed": false,
+      "reason": "initializer body ran twice: 1 != 2"
+     },
+     {
+      "name": "test_secondTopLevelInitializeBlocked",
+      "passed": true,
+      "reason": null
+     }
+    ]
+   }
+  ]
+ }
+}

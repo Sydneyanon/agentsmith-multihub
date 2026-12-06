@@ -1,0 +1,50 @@
+{
+ "schema": "agentsmith-heldout2-sidecar/1",
+ "note": "Counts only. Rule /2 held-out build of 2026-12-05.",
+ "search": {
+  "started_utc": "2026-12-05T09:44:53Z",
+  "stopped_utc": "2026-12-05T09:58:29Z",
+  "stop_reason": "60 examined",
+  "examined": 60,
+  "passed_and_verified_by_search": {
+   "reentrancy": 10,
+   "signature-replay": 7
+  },
+  "rejected": {
+   "no public fix commit": 25,
+   "could not clone/fetch": 11,
+   "severity": 4,
+   "function unchanged": 1,
+   "class not in rule": 1,
+   "not Solidity": 1
+  },
+  "repositories_cloned": 13
+ },
+ "builder": {
+  "candidates": 60,
+  "excluded": 9,
+  "verified": 17,
+  "eligible": 11,
+  "held_out": 9,
+  "per_class": {
+   "reentrancy": 5,
+   "signature-replay": 4
+  },
+  "projects": 7,
+  "manifest_sha256": "15351efef3eab92dc013ae42dffb18c73c80d872a8a476529ccf812c86d3d633",
+  "stderr_note": "git printed 'ambiguous argument :' twice: show() was called with an empty commit and path for two candidates; the error is caught and those candidates count as not verified.",
+  "verified_reconciliation": "The search reported 17 passed and verified (reentrancy 10, signature-replay 7); the builder verified 17. They match.",
+  "defect": "show() is called with an empty commit and path for two candidates (fails safe: counted as not verified). To be fixed after the build, with a test; the builder is not re-run.",
+  "gitshow_fix_effect": "66ec99e (fix 1): of 60 candidates, 18 carry 7-64 hex shas for both commits and a path; 42 have empty commits and no path and were already unverified under the old code (40 had no clone; 2 reached git show and failed). No candidate carried a non-hex ref, so the guard changes no verified result."
+ },
+ "q017_candidates": {
+  "path": "outside the repository (scratch q017/candidates.json)",
+  "entries": 46,
+  "sha256": "66c12b65b17b49c8699b6fdbeb3fd35934ca02b60e9861bb6416e33bb2628691",
+  "note": "No sha was taken when the /1 build ran; this hash was taken on 2026-12-05, before the /2 build (Grok #34)."
+ },
+ "class_status": {
+  "reentrancy": "meets target: 5 pairs from 5 projects",
+  "signature-replay": "UNDER-SIZED: 4 of the 5-pair target, from 3 projects (not insufficient: 3 or more). No re-search, no extra candidates, no loosened criteria, no pooling with /1 (Grok #39). G4 for signature-replay on /2 can only be read as below minimum."
+ }
+}

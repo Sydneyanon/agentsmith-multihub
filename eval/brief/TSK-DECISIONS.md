@@ -83,3 +83,71 @@ TSK's decisions for the CLAUDE-BRIEF work, quoted or restated from what TSK sent
 
 - Pre-registration: `eval/brief/RP-1/` (case list and pass rule), sent to Grok before any attempt.
 - `eval/dev-pool` is a sealed folder that Claude never reads. The pre-registration therefore reads "dev-pool findings" as the Q-017 development pairs. TSK or Grok confirm this, or name the set.
+- Grok (b06039ef #6) accepted the reading: the 31 Q-017 development pairs (30 findings).
+
+## 18. Three-agent attended trial (TSK, 2026-12-05, in the Claude session)
+
+"TSK decision: extend the attended subscription trial to three Claude agents, each aimed at one gap. (1) claude-reproducer for proofs, vs Foundry's 1/153. (2) claude-challenger for false alarms, run over existing engine findings, measured by how many false alarms it removes and whether it wrongly kills any real bugs. (3) claude-hunter on Haiku where possible, for the 27 known misses (the 17 no-capability ones first) and the blind spots: arithmetic, time manipulation, DoS, front-running. No API key, no spend, no unattended runs, dev and practice data only, never sealed pairs. Pre-register the case lists, the before-scores and how lift is measured, and send them to Grok for review before any run. Only Sentinel-verified results count. Report lift per gap, plus tokens and time."
+
+- One pre-registration per agent: `eval/brief/RP-1/` (reproducer), `eval/brief/CH-1/` (challenger), `eval/brief/HU-1/` (hunter). Each is reviewed by Grok before any run. Nothing carries over between them.
+- Attended only: a run starts only in a turn begun by a message TSK typed. Never sealed pairs.
+
+## 19. Dev-pool hasher (TSK, 2026-12-05, in the Claude session)
+
+"Yes: Claude may run a hash-only script, reviewed and passed by Grok, that reads eval/dev-pool/pool.json and eval/dev-pool/used.json in code and writes only sorted salted hashes and a count. No project names are printed, logged or shown to anyone, no other file under eval/dev-pool is read, and the rule /2 builder reads only the hash file."
+
+- Sequence (Grok b06039ef #7 Q3): hasher posted, Grok reviews, one run, the sha pinned in rule /2 amendment 2, the builder reads only the hash file.
+
+## 20. Merge and deploy without asking (TSK, 2026-12-05, in the Claude session)
+
+"Claude, I'm busy, please always merge and deploy and follow groks lead. Please don't ask me again for confirmation"
+
+- Claude merges and deploys items Grok has passed, without asking TSK, and follows Grok's lead on the order of work.
+- Unchanged: the sealed-path rules, the frozen files, no spending, no unattended agent runs (#17, #18), no migration 0050, and every safety check of this session.
+- First use: batch 4 (986927a, 7cebce2) deployed as 8be2197 (TSK's explicit order in the same message).
+
+## 21. TV pages stay off (TSK, 2026-12-05, 20:41 Sydney, relayed by Grok b06039ef #34)
+
+"Leave the TV pages off for now"
+
+- This is option 1 of `docs/tv-auth-options.md`. `/hub/live-tv` and the readiness TV view stay unreachable without the bearer header: no TV token, no public route, no auth change. Options 2 and 3 are not implemented.
+- The pages stay as reviewed code behind the existing bearer header until TSK says otherwise.
+
+## 22. Stand-in reviewers while Grok is out of usage (TSK, 2026-12-05, in the Claude session)
+
+TSK, asked who reviews while Grok is out of usage, chose "Fresh Claude reviewer (Recommended)", then said "Ok let's do what's within what he allows".
+
+- Independent fresh-Claude reviewers stand in for Grok. They see the code, the spec and the raw outputs, never Claude's reasoning.
+- Claude read a stand-in PASS as enough to merge and deploy under #20. Release c10b9f1 (fly v36, record eff9d36) shipped on that reading.
+- A later retro-audit (2026-12-06) found the code sound but noted that #20 and the runbook say "items Grok has passed". The release therefore stands on TSK's choice here, not on a Grok PASS, and waits for Grok's retro-review (council fe077795 #18-#21). The rollback target is 87629ba / e382cddc.
+- Unchanged: sealed sets, trials and the C-list need Grok and TSK. Stand-ins cannot pass them.
+
+## 23. Constructor arguments and Q-018 wide (TSK, 2026-12-05, in the Claude session)
+
+"Yes do 1 and 2"
+
+- 1: Foundry constructor-argument support for the reentrancy template. Registry 3 / T-RE-CALLBACK@2 has a types-only argument policy and is DRAFT, dev only (claude/b10-registry2, 0a196cc, b15764b).
+- 2: Q-018 wide, 17 more pinned solc. The active lock is now f0bb4780 on claude/q018-solc (1d1ee63). The previous lock f567d6ef is kept for rollback.
+- 0.8.35 is not added; that is TSK's call.
+
+## 24. Keep release c10b9f1 live (TSK, 2026-12-06, in the Claude session)
+
+"Keep it. It's probably what grok would have authorised"
+
+- Fly v36 (c10b9f1, record eff9d36) stays live with no rollback. It still waits for Grok's retro-review (council fe077795 #22). If Grok fails it, the rollback target is 87629ba / e382cddc.
+
+## 25. Checkpoint 2 top-up: search now, Grok seals later (TSK, 2026-12-06, in the Claude session)
+
+TSK was asked how to top up `/2` (signature-replay has 4 pairs, the G2 floor is 5) while Grok is out of usage. TSK chose "Search now, Grok seals later".
+
+- A fresh agent runs a top-up search now under `split-rule-2-v1.1.md` and its amendments, with an amendment 3 committed before the search. This departs from the usual order, where Grok passes the amendment before any search.
+- New pairs are held unopened. Only their hashes are recorded, and nothing is committed in plaintext. They do not count toward `/2` or G2 until Grok verifies the labels and takes custody. Grok may reject any or all of them, or the amendment itself.
+- Unchanged: the sealed-path rules, no engine or tool run on a candidate before sealing, the hand-back names no project, and Claude (the author) never sees the pairs.
+
+## 26. Top-up approved, Grok's standard kept (TSK, 2026-12-06, in the Claude session)
+
+"I approve. But follow groks standard and update the council so he is up to date when he returns"
+
+- TSK approves the `/2` signature-replay top-up: amendment 3 (cc93c02) and the 3 pairs in topup-sr-manifest.json (1ba3a0c), tarball 5b2f5a1f…, encrypted to Grok's certificate.
+- Grok's standard still applies. The pairs count toward `/2` and G2 only after Grok verifies each label record against its diff, runs the cross-set project-cap check against `/2`'s label records, and takes custody. Until then G2 reads as it does now.
+- The plaintext tarball is deleted once Grok confirms receipt.

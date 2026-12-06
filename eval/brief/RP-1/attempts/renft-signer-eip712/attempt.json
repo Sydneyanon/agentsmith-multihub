@@ -1,0 +1,57 @@
+{
+ "schema": "agentsmith-rp1-attempt/1",
+ "case": "renft-signer-eip712",
+ "order": 5,
+ "reproducer": "claude-reproducer v1",
+ "model": "opus (session default family)",
+ "launch": {
+  "tsk_message_utc": "2026-12-05T09:47:48Z",
+  "from_scheduled_wake": false,
+  "tsk_message": "Launch RP-1 attempts now, using the pinned Sentinel 8e252e6c, under the pre-registered rules."
+ },
+ "agent_id": "af9e9dd4f9fc425ba",
+ "start_utc": "2026-12-05T09:51:40Z",
+ "end_utc": "2026-12-05T09:53:07Z",
+ "usage": {
+  "tokens": 91807,
+  "tool_uses": 10,
+  "duration_ms": 100131
+ },
+ "budget": {
+  "cap_s": 2700,
+  "wall_s": 100.131,
+  "within_cap": true
+ },
+ "reproducer_verdict": "ATTEMPTED",
+ "reproducer_statement": "_deriveOrderMetadataHash omits orderType and emittedExtraData, so a payload with those fields changed still recovers the protocol signer. Proof: test_signedMetadataFieldsCanBeTampered.",
+ "files": [
+  {
+   "path": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol",
+   "sha256": "2958d025e81697254789cc7baff534d3fa149ef9f88b6ffe0e4a8d9f2b3bc324"
+  },
+  {
+   "path": "proof.json",
+   "sha256": "4efbc1a92271af98bfedc73c97e1cb0b4bfd5ebc14d057a680366fa9a4f8869e"
+  },
+  {
+   "path": "README.md",
+   "sha256": "a9fb75071bff741516f6817a8500741510203ca4e8a2bf57f1c60e90977fc541"
+  },
+  {
+   "path": "remappings.txt",
+   "sha256": "fc3fc35d869dfa678f1f271d908acc105f3237627634c7cd797f6362c40055f2"
+  },
+  {
+   "path": "src/libraries/Errors.sol",
+   "sha256": "b3995816d183933023342fd27141d624bdf1ee55b8f5a0dea9558d8e50fbb9fa"
+  },
+  {
+   "path": "src/libraries/RentalStructs.sol",
+   "sha256": "81ed435cdfc52e3e7bc4f5791a2864d6a5f90bda45b41f8c8062eb7ac0c979ac"
+  },
+  {
+   "path": "test/SignerEip712.t.sol",
+   "sha256": "a3298bed28d34c04a2634b9d4bba82f65b0da9d32031373c6a793c114b00baf0"
+  }
+ ]
+}

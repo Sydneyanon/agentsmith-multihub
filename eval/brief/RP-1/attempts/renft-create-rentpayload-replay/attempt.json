@@ -1,0 +1,113 @@
+{
+ "schema": "agentsmith-rp1-attempt/1",
+ "case": "renft-create-rentpayload-replay",
+ "order": 19,
+ "reproducer": "claude-reproducer v1",
+ "model": "opus (session default family)",
+ "launch": {
+  "tsk_message_utc": "2026-12-05T09:47:48Z",
+  "from_scheduled_wake": false,
+  "tsk_message": "Launch RP-1 attempts now, using the pinned Sentinel 8e252e6c, under the pre-registered rules."
+ },
+ "agent_id": "a37b8ce9008179bdf",
+ "start_utc": "2026-12-05T09:55:57Z",
+ "end_utc": "2026-12-05T10:00:30Z",
+ "usage": {
+  "tokens": 121074,
+  "tool_uses": 14,
+  "duration_ms": 263831
+ },
+ "budget": {
+  "cap_s": 2700,
+  "wall_s": 263.831,
+  "within_cap": true
+ },
+ "reproducer_verdict": "ATTEMPTED",
+ "reproducer_statement": "One signed RentPayload replayed on a second Seaport order starts a second rental (totalRentals 2, escrow 200). Proof: test_ReplayRentPayloadOnSecondOrder. Reproducer flags: stub fields guessed for the fixed build.",
+ "files": [
+  {
+   "path": "@src/interfaces/IHook.sol",
+   "sha256": "50c4b4d5cb4b1cf04f77a36a0b3f230957fecaf86db29da15d84e1179a40059a"
+  },
+  {
+   "path": "@src/interfaces/ISafe.sol",
+   "sha256": "1281a97a0eedf96bf3171c4f450caa0cf75f15739bf002d8913fc79278e509f4"
+  },
+  {
+   "path": "@src/interfaces/IZone.sol",
+   "sha256": "30274258a920bc00fb1431dfea1a0a1a7ae620c6e41fcab291b6bbdabda545e9"
+  },
+  {
+   "path": "@src/Kernel.sol",
+   "sha256": "34f57a53b0195d0fb3a2954cb10933c31f1ab5aaa8005277815196ce2ac4e585"
+  },
+  {
+   "path": "@src/libraries/Errors.sol",
+   "sha256": "c7ff4d762bcc4091007af84572a9ae1088afdb08349e56c232e1c30ce3c85e93"
+  },
+  {
+   "path": "@src/libraries/Events.sol",
+   "sha256": "ecaeb54848566e3881765f4d882ddd97fa233bd306fd52dff21b60263dadeacc"
+  },
+  {
+   "path": "@src/libraries/KernelUtils.sol",
+   "sha256": "34edd4476e81cbb7e636867cc20b8db2422c64d8d170246861d0881cf7bf5766"
+  },
+  {
+   "path": "@src/libraries/RentalStructs.sol",
+   "sha256": "6b42c25d769b0b56f96cef989a863a749b215d7d85b10194eaf8db22bacbe97f"
+  },
+  {
+   "path": "@src/libraries/RentalUtils.sol",
+   "sha256": "247f617feb8b245f0854e32da6bef7edf450b61967066ae05100d9291264178c"
+  },
+  {
+   "path": "@src/modules/PaymentEscrow.sol",
+   "sha256": "ea9739cb02bccfe57e8f2680808a1a27ab50a7b84f3edba98ad5e5e6dfd56c41"
+  },
+  {
+   "path": "@src/modules/Storage.sol",
+   "sha256": "8d74324a57343ce3ed7989c3add6196d0dab94ac1856690ce022389678d2f5aa"
+  },
+  {
+   "path": "@src/packages/Accumulator.sol",
+   "sha256": "fd5d4c7ce0bf4d473f72ef3f25bc52ac2cbfb790b86476fa7d84d3e91bff64be"
+  },
+  {
+   "path": "@src/packages/Signer.sol",
+   "sha256": "930a765859a4891bd3cf9ad122f47bdaf82269328cf7de964ffb14cb741a2772"
+  },
+  {
+   "path": "@src/packages/Zone.sol",
+   "sha256": "00c45e86ca3c91b02baabb8be4fb142adb5ea674253ca7b1fa6d52949200a758"
+  },
+  {
+   "path": "lib/seaport-core/src/lib/rental/ConsiderationStructs.sol",
+   "sha256": "05f116dea0de85424f9cf029362fb7b76a8b9d0e7d8973deb3c50a4652242994"
+  },
+  {
+   "path": "lib/seaport-types/src/lib/ConsiderationStructs.sol",
+   "sha256": "81ca44bff6e3f75b0ed41f3368adfdcd2ccfc6fd62e8ff39631eb991141770c1"
+  },
+  {
+   "path": "lib/solady/src/utils/LibString.sol",
+   "sha256": "b2855335d86b6c821ac348a90d0d4dcaacd509256defc02bca7bcf8b88e60bd9"
+  },
+  {
+   "path": "proof.json",
+   "sha256": "d6c9b74f3f02aab3dede300c49abc0178e1b2eab1cfe471dfe2d0824b07d117d"
+  },
+  {
+   "path": "README.md",
+   "sha256": "f527cfec5a32ef2a48be1be5371e7ad00b8afe199f9884504090640b98ec5c6a"
+  },
+  {
+   "path": "remappings.txt",
+   "sha256": "9c8688e6ce7e8b046e8adf4dd1fb5a07a7107e1b4db6f8705b1eb1d7c1670fe3"
+  },
+  {
+   "path": "test/RentPayloadReplay.t.sol",
+   "sha256": "c984f9a04248438b7b79baeab7b42a042e1b81a406d12ccb49c3d90502955a0e"
+  }
+ ]
+}

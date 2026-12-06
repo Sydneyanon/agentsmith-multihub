@@ -1,0 +1,77 @@
+{
+ "schema": "agentsmith-rp1-attempt/1",
+ "case": "asymmetry-reth-div-before-mul",
+ "order": 14,
+ "reproducer": "claude-reproducer v1",
+ "model": "opus (session default family)",
+ "launch": {
+  "tsk_message_utc": "2026-12-05T09:47:48Z",
+  "from_scheduled_wake": false,
+  "tsk_message": "Launch RP-1 attempts now, using the pinned Sentinel 8e252e6c, under the pre-registered rules."
+ },
+ "agent_id": "a7da07663740447b9",
+ "start_utc": "2026-12-05T09:53:16Z",
+ "end_utc": "2026-12-05T09:54:08Z",
+ "usage": {
+  "tokens": 84447,
+  "tool_uses": 6,
+  "duration_ms": 63615
+ },
+ "budget": {
+  "cap_s": 2700,
+  "wall_s": 63.615,
+  "within_cap": true
+ },
+ "reproducer_verdict": "GAVE UP",
+ "reproducer_statement": "Gave up: deposit/withdraw call ethPerDerivative, which reads a hard-coded Chainlink address; no fork and no vm.etch offline, so the labelled functions are unreachable. Claim not refuted (truncation is at most about 1 wei per step).",
+ "files": [
+  {
+   "path": "contracts/interfaces/IDerivative.sol",
+   "sha256": "481c294132a65a4c657e1be069a851dfe5df33483aec28ebbe232d3fb5f322c8"
+  },
+  {
+   "path": "contracts/interfaces/IWETH.sol",
+   "sha256": "bf0359c5264b6948a952a58892a2adfbd47a93106b53739313a33a92681191ea"
+  },
+  {
+   "path": "contracts/interfaces/rocketpool/RocketDepositPoolInterface.sol",
+   "sha256": "98845418a6a4cf453218056c5169bef2a624224a2c3505adee8c4cdf58149646"
+  },
+  {
+   "path": "contracts/interfaces/rocketpool/RocketStorageInterface.sol",
+   "sha256": "b1499e90ac3752fc4092a4f00ac3fc20a602259e177fb8b967d79495725c59ee"
+  },
+  {
+   "path": "contracts/interfaces/rocketpool/RocketSwapRouterInterface.sol",
+   "sha256": "f761d5068ac05458bbf944ec0c6edb043d0597e3f769191a6fcfa8c07c1b8af4"
+  },
+  {
+   "path": "contracts/interfaces/rocketpool/RocketTokenRETHInterface.sol",
+   "sha256": "a27da1909f9c488bb6a57d618191f97169a2a00b5f17ee6bfbd48d04f7143cf1"
+  },
+  {
+   "path": "lib/stubs/cl/src/v0.8/interfaces/AggregatorV3Interface.sol",
+   "sha256": "64940ba1ff6535dafe039191bc7079ab0928fcde4d3379574080f5b0de978aa1"
+  },
+  {
+   "path": "lib/stubs/oz/contracts/token/ERC20/IERC20.sol",
+   "sha256": "a95fa99fcc5fc83996779e43f678661f9d2be03ce28a9829c079b5c4affbc223"
+  },
+  {
+   "path": "lib/stubs/oz/contracts/utils/introspection/ERC165Storage.sol",
+   "sha256": "1871812929e0f441c761efbca473b221512f5a16c72b83d10b4bb2cdc800141f"
+  },
+  {
+   "path": "lib/stubs/ozu/contracts/access/OwnableUpgradeable.sol",
+   "sha256": "d5eb14dd6845ad25e50361a6f53f3918493d64b6568b9cdab67eb5f97a547a52"
+  },
+  {
+   "path": "lib/stubs/ozu/contracts/proxy/utils/Initializable.sol",
+   "sha256": "13315f283c41d92d9a3768426880f8f4fe08b4c35a82b9ba13b8cab9bf8eb74a"
+  },
+  {
+   "path": "remappings.txt",
+   "sha256": "559ef2ed0403c74c15c0ef89efadfd30f9457a32c91a18ad562b982f030278cd"
+  }
+ ]
+}

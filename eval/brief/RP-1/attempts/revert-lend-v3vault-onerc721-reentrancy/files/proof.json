@@ -1,0 +1,4 @@
+{
+  "proof_test": "test_reentrancyUndercountsCollateralDebtShares",
+  "impact": "A borrower re-enters V3Vault during the NFT return inside _cleanupLoan (reached from onERC721Received in transform/replace mode) and pushes a second replacement position, causing a nested onERC721Received replacement. Because the new position's collateral is credited only AFTER the external call in _cleanupLoan, the attacker's copied debt shares end up uncredited: tokenConfigs[token].totalDebtShares under-counts the debt actually backed by that collateral token, corrupting the per-collateral debt accounting used by the collateralValueLimit check."
+}

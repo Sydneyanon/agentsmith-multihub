@@ -1,0 +1,45 @@
+{
+ "schema": "agentsmith-rp1-attempt/1",
+ "case": "oz-ecdsa-compact-malleability",
+ "order": 25,
+ "reproducer": "claude-reproducer v1",
+ "model": "opus (session default family)",
+ "launch": {
+  "tsk_message_utc": "2026-12-05T09:47:48Z",
+  "from_scheduled_wake": false,
+  "tsk_message": "Launch RP-1 attempts now, using the pinned Sentinel 8e252e6c, under the pre-registered rules."
+ },
+ "agent_id": "a267ffbbacbecf19a",
+ "start_utc": "2026-12-05T09:57:19Z",
+ "end_utc": "2026-12-05T09:58:05Z",
+ "usage": {
+  "tokens": 84253,
+  "tool_uses": 5,
+  "duration_ms": 55940
+ },
+ "budget": {
+  "cap_s": 2700,
+  "wall_s": 55.94,
+  "within_cap": true
+ },
+ "reproducer_verdict": "ATTEMPTED",
+ "reproducer_statement": "The 64-byte compact form of a signature recovers the same signer, so a vault keyed on keccak(signature) pays a voucher twice (200 instead of 100). Proof: test_compactSignatureReplaysVoucher.",
+ "files": [
+  {
+   "path": "contracts/utils/Strings.sol",
+   "sha256": "5e5486ed90ec33989240db4ee0f2cb7716fcd135d53c76e40f6a5253b1a6511f"
+  },
+  {
+   "path": "proof.json",
+   "sha256": "05ed1fb99f5cf423e5fac3645beaff3fed7558432af99567c6b5ab4aaebc585d"
+  },
+  {
+   "path": "README.md",
+   "sha256": "3b76d0606b927e6830fa10436e3bfce3f241fc26f2063886e4918b4e0823b4a8"
+  },
+  {
+   "path": "test/CompactMalleability.t.sol",
+   "sha256": "9e9ce57f30029a27f876e79c66edb9fa44abb670e5eeaa34946664eaca176458"
+  }
+ ]
+}

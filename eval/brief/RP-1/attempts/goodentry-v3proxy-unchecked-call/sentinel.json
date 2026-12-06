@@ -1,0 +1,270 @@
+{
+ "schema": "agentsmith-rp1-sentinel/2",
+ "case": "goodentry-v3proxy-unchecked-call",
+ "dry_run": false,
+ "outcome": "DIFFERENTIAL REPRODUCTION",
+ "reason": "fixed twin reverts or mismatches expectRevert; no assertion of impact failed",
+ "grok_review": null,
+ "sentinel": {
+  "path": "scripts/rp/sentinel-rp1.ts",
+  "sha256": "8e252e6c54cd7008a1fde241709131666a55578fbcf6404886703ffc7bab3828"
+ },
+ "launch": {
+  "tsk_message_utc": "2026-12-05T09:47:48Z",
+  "from_scheduled_wake": false,
+  "tsk_message": "Launch RP-1 attempts now, using the pinned Sentinel 8e252e6c, under the pre-registered rules."
+ },
+ "checks": [
+  {
+   "check": "inputs",
+   "result": "pass",
+   "detail": "vulnerable and fixed sha256 match cases.json and dev-pairs.json"
+  },
+  {
+   "check": "attended",
+   "result": "pass",
+   "detail": "launched in the turn of TSK's message at 2026-12-05T09:47:48Z; not from a scheduled wake"
+  },
+  {
+   "check": "no target copy",
+   "result": "pass",
+   "detail": "no file at the target's path or name, no foundry.toml, no forge-std or ds-test"
+  },
+  {
+   "check": "no name collision",
+   "result": "pass",
+   "detail": "none of 4 target names redeclared"
+  },
+  {
+   "check": "remappings",
+   "result": "pass",
+   "detail": "no remappings.txt"
+  },
+  {
+   "check": "cheatcodes",
+   "result": "pass",
+   "detail": "only allowed cheatcodes (prank, startPrank, stopPrank, warp, roll, deal, expectRevert, expectEmit, addr, label, assume, fee, sign, chainId, txGasPrice, getBlockTimestamp, getBlockNumber, recordLogs, getRecordedLogs); no banned form"
+  },
+  {
+   "check": "test kinds",
+   "result": "pass",
+   "detail": "test functions only under test/; no testFail* or invariant*"
+  },
+  {
+   "check": "listed tests",
+   "result": "pass",
+   "detail": "2 test function(s); all listed in README.md"
+  },
+  {
+   "check": "proof.json",
+   "result": "pass",
+   "detail": "proof test test_uncheckedCallLocksEthInProxy"
+  },
+  {
+   "check": "assertion",
+   "result": "pass",
+   "detail": "1 assert call(s) in test_uncheckedCallLocksEthInProxy, 1 with a non-literal argument"
+  },
+  {
+   "check": "calls target",
+   "result": "pass",
+   "detail": "proof test or setUp references target-typed proxy: yes"
+  },
+  {
+   "check": "no prank or deal as target",
+   "result": "pass",
+   "detail": "1 prank(s), 1 deal(s), 0 harness(es) listed for review"
+  },
+  {
+   "check": "reproducible",
+   "result": "pass",
+   "detail": "two runs from scratch give the same results and reasons"
+  },
+  {
+   "check": "unique results",
+   "result": "pass",
+   "detail": "every result name appears once per run"
+  },
+  {
+   "check": "vulnerable builds",
+   "result": "pass",
+   "detail": "builds"
+  },
+  {
+   "check": "vulnerable setUp",
+   "result": "pass",
+   "detail": "setUp passes"
+  },
+  {
+   "check": "only listed tests",
+   "result": "pass",
+   "detail": "every test that ran is listed"
+  },
+  {
+   "check": "vulnerable passes",
+   "result": "pass",
+   "detail": "2/2 listed tests pass"
+  },
+  {
+   "check": "fixed builds",
+   "result": "pass",
+   "detail": "the fixed twin builds with the attempt's files"
+  },
+  {
+   "check": "fixed setUp",
+   "result": "pass",
+   "detail": "setUp passes on the fixed twin"
+  },
+  {
+   "check": "others pass on fixed",
+   "result": "pass",
+   "detail": "1 other listed test(s) pass on both files"
+  },
+  {
+   "check": "proof fails on fixed",
+   "result": "pass",
+   "detail": "fails: Error sending ETH"
+  },
+  {
+   "check": "fails at assertion",
+   "result": "fail",
+   "detail": "the fixed twin fails with \"Error sending ETH\", not an assertion: a differential, not shown impact"
+  }
+ ],
+ "review": {
+  "pranks": [
+   "test/ProxyUncheckedCall.t.sol: startPrank(user)"
+  ],
+  "deals": [
+   "test/ProxyUncheckedCall.t.sol: deal(address(router), 100 ether)"
+  ],
+  "inherits": [],
+  "stubs": [
+   "contracts/openzeppelin-solidity/contracts/access/Ownable.sol sha256 5334eb1b64830ee53bb7863dd3bffe153c8c36b921ff60698f3f957df7522daf",
+   "contracts/openzeppelin-solidity/contracts/security/ReentrancyGuard.sol sha256 09c747bd73153599176d21955d58000187b5a7568e4455c57872b7d8bb607b51",
+   "contracts/openzeppelin-solidity/contracts/token/ERC20/ERC20.sol sha256 6778850401018bbe339e0303f48c91a03146eceefeb070ba9a9518a2cadd412f",
+   "contracts/openzeppelin-solidity/contracts/token/ERC20/IERC20.sol sha256 a8a4f9a0c23a2cedb60380ed8a055cfcac0cdee9c60c8f0efc9e7a91623ed5d3",
+   "contracts/openzeppelin-solidity/contracts/token/ERC20/utils/SafeERC20.sol sha256 f2f14cf279ba7711acbbc0bde5db89c020cb90fc79d1b1ae2d86161573b0b7ec",
+   "mocks/Mocks.sol sha256 8d249b4060c1292bd3ca61b8e2ba3a2b56ce38671aa5d8df5cef9727e451538f"
+  ],
+  "low_level_calls": [
+   "mocks/Mocks.sol: .call(\"\")"
+  ]
+ },
+ "files": [
+  {
+   "path": "README.md",
+   "sha256": "813b5288faf89281d107bb206dd80898a32114c8e7d5857ef4a29772567d00ac"
+  },
+  {
+   "path": "contracts/openzeppelin-solidity/contracts/access/Ownable.sol",
+   "sha256": "5334eb1b64830ee53bb7863dd3bffe153c8c36b921ff60698f3f957df7522daf"
+  },
+  {
+   "path": "contracts/openzeppelin-solidity/contracts/security/ReentrancyGuard.sol",
+   "sha256": "09c747bd73153599176d21955d58000187b5a7568e4455c57872b7d8bb607b51"
+  },
+  {
+   "path": "contracts/openzeppelin-solidity/contracts/token/ERC20/ERC20.sol",
+   "sha256": "6778850401018bbe339e0303f48c91a03146eceefeb070ba9a9518a2cadd412f"
+  },
+  {
+   "path": "contracts/openzeppelin-solidity/contracts/token/ERC20/IERC20.sol",
+   "sha256": "a8a4f9a0c23a2cedb60380ed8a055cfcac0cdee9c60c8f0efc9e7a91623ed5d3"
+  },
+  {
+   "path": "contracts/openzeppelin-solidity/contracts/token/ERC20/utils/SafeERC20.sol",
+   "sha256": "f2f14cf279ba7711acbbc0bde5db89c020cb90fc79d1b1ae2d86161573b0b7ec"
+  },
+  {
+   "path": "mocks/Mocks.sol",
+   "sha256": "8d249b4060c1292bd3ca61b8e2ba3a2b56ce38671aa5d8df5cef9727e451538f"
+  },
+  {
+   "path": "proof.json",
+   "sha256": "c973fa3e8c7ae3c25e53ffa5a085b47478fcd46a2fc951caeec349952b256b02"
+  },
+  {
+   "path": "test/ProxyUncheckedCall.t.sol",
+   "sha256": "10d37f586731cc8788a5b10894608f8a50b204cf0bfbd42ad44da7e0067bbaee"
+  }
+ ],
+ "proof": {
+  "proof_test": "test_uncheckedCallLocksEthInProxy",
+  "impact": "swapExactTokensForETH sends the swapped-out ETH with an unchecked low-level call; when the recipient cannot accept ETH the send fails silently while the swap still succeeds, so the user's tokens are consumed and the ETH is permanently locked in the V3Proxy contract (no ETH-withdrawal path exists)."
+ },
+ "runs": {
+  "vulnerable": [
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "test_normalRecipientReceivesEth",
+      "passed": true,
+      "reason": null
+     },
+     {
+      "name": "test_uncheckedCallLocksEthInProxy",
+      "passed": true,
+      "reason": null
+     }
+    ]
+   },
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "test_normalRecipientReceivesEth",
+      "passed": true,
+      "reason": null
+     },
+     {
+      "name": "test_uncheckedCallLocksEthInProxy",
+      "passed": true,
+      "reason": null
+     }
+    ]
+   }
+  ],
+  "fixed": [
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "test_normalRecipientReceivesEth",
+      "passed": true,
+      "reason": null
+     },
+     {
+      "name": "test_uncheckedCallLocksEthInProxy",
+      "passed": false,
+      "reason": "Error sending ETH"
+     }
+    ]
+   },
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "test_normalRecipientReceivesEth",
+      "passed": true,
+      "reason": null
+     },
+     {
+      "name": "test_uncheckedCallLocksEthInProxy",
+      "passed": false,
+      "reason": "Error sending ETH"
+     }
+    ]
+   }
+  ]
+ }
+}

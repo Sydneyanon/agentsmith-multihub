@@ -1,0 +1,274 @@
+{
+ "schema": "agentsmith-rp1-sentinel/2",
+ "case": "revert-lend-deadline-block-timestamp",
+ "dry_run": false,
+ "outcome": "NOT PROVEN",
+ "reason": "build failed",
+ "grok_review": null,
+ "sentinel": {
+  "path": "scripts/rp/sentinel-rp1.ts",
+  "sha256": "8e252e6c54cd7008a1fde241709131666a55578fbcf6404886703ffc7bab3828"
+ },
+ "launch": {
+  "tsk_message_utc": "2026-12-05T09:47:48Z",
+  "from_scheduled_wake": false,
+  "tsk_message": "Launch RP-1 attempts now, using the pinned Sentinel 8e252e6c, under the pre-registered rules."
+ },
+ "checks": [
+  {
+   "check": "inputs",
+   "result": "pass",
+   "detail": "vulnerable and fixed sha256 match cases.json and dev-pairs.json"
+  },
+  {
+   "check": "attended",
+   "result": "pass",
+   "detail": "launched in the turn of TSK's message at 2026-12-05T09:47:48Z; not from a scheduled wake"
+  },
+  {
+   "check": "no target copy",
+   "result": "pass",
+   "detail": "no file at the target's path or name, no foundry.toml, no forge-std or ds-test"
+  },
+  {
+   "check": "no name collision",
+   "result": "pass",
+   "detail": "none of 1 target names redeclared"
+  },
+  {
+   "check": "remappings",
+   "result": "pass",
+   "detail": "remappings.txt touches neither forge-std nor the target"
+  },
+  {
+   "check": "cheatcodes",
+   "result": "pass",
+   "detail": "only allowed cheatcodes (prank, startPrank, stopPrank, warp, roll, deal, expectRevert, expectEmit, addr, label, assume, fee, sign, chainId, txGasPrice, getBlockTimestamp, getBlockNumber, recordLogs, getRecordedLogs); no banned form"
+  },
+  {
+   "check": "test kinds",
+   "result": "pass",
+   "detail": "test functions only under test/; no testFail* or invariant*"
+  },
+  {
+   "check": "listed tests",
+   "result": "pass",
+   "detail": "2 test function(s); all listed in README.md"
+  },
+  {
+   "check": "proof.json",
+   "result": "pass",
+   "detail": "proof test test_liquidateDeadlineIsBlockTimestamp"
+  },
+  {
+   "check": "assertion",
+   "result": "pass",
+   "detail": "5 assert call(s) in test_liquidateDeadlineIsBlockTimestamp, 5 with a non-literal argument"
+  },
+  {
+   "check": "calls target",
+   "result": "pass",
+   "detail": "proof test or setUp references target-typed vault: yes"
+  },
+  {
+   "check": "no prank or deal as target",
+   "result": "pass",
+   "detail": "5 prank(s), 0 deal(s), 0 harness(es) listed for review"
+  },
+  {
+   "check": "reproducible",
+   "result": "pass",
+   "detail": "two runs from scratch give the same results and reasons"
+  },
+  {
+   "check": "unique results",
+   "result": "pass",
+   "detail": "every result name appears once per run"
+  },
+  {
+   "check": "vulnerable builds",
+   "result": "fail",
+   "detail": "build failed (compile_failed)"
+  }
+ ],
+ "review": {
+  "pranks": [
+   "test/LiquidateDeadline.t.sol: startPrank(lender)",
+   "test/LiquidateDeadline.t.sol: startPrank(borrower)",
+   "test/LiquidateDeadline.t.sol: prank(liquidator)",
+   "test/LiquidateDeadline.t.sol: prank(liquidator)",
+   "test/LiquidateDeadline.t.sol: prank(liquidator)"
+  ],
+  "deals": [],
+  "inherits": [],
+  "stubs": [
+   "lib/oz/access/Ownable.sol sha256 e8067be6b82bcd01324b56c3f2b75ffe0c4157a37e4a823a43b198c04b7c8de2",
+   "lib/oz/interfaces/IERC4626.sol sha256 bce2ffe18536c2470109e0f02cd9253b0136255a7daaaf50c85fce0bb6f2b318",
+   "lib/oz/token/ERC20/ERC20.sol sha256 61a73cead2aab1da5b635062836b9ca180e852f19bc1905fe9bfdb631376e54e",
+   "lib/oz/token/ERC20/IERC20.sol sha256 4dceacf065f0832a6d438cd48ae26e4dd47c1dd70b10788778da34408934509f",
+   "lib/oz/token/ERC20/extensions/IERC20Metadata.sol sha256 ffb750e7a63134213573b1bc7fa8121d2786509dbbf671346cfe0307eaac7a0a",
+   "lib/oz/token/ERC20/utils/SafeERC20.sol sha256 11d386b4dd947be8ad79b7b3a7cfbbd503c5469304b0e3b242c6918ba18eaf97",
+   "lib/oz/token/ERC721/IERC721Receiver.sol sha256 ffda60289cb995c8c1671eab19e6cb2309934f6a6e88b66b0889bddedaeccf30",
+   "lib/oz/utils/Multicall.sol sha256 a5874f87ea18676230c81a4f6e9dbb756ca9a5e4ef1cdfb464c8be3a6da08f77",
+   "lib/oz/utils/math/Math.sol sha256 682fffcc92a3b90bb0097f57cf336c94bb5988126397b3dfd0ba4a836d792101",
+   "lib/oz/utils/math/SafeCast.sol sha256 12041f8430b1cd6b9c44120068bede495a8f44c53da41ee3b3c548181ff760d3",
+   "lib/permit2/interfaces/IPermit2.sol sha256 8ad1216a68a145aec8d20204023ca4ddf7fe3325d5e1537d8370735a41a5879e",
+   "lib/v3-core/interfaces/IUniswapV3Factory.sol sha256 608da02d37d4bd579a2e82956c8a85c61767d1a1044fa21c1ca748458c188281",
+   "lib/v3-core/interfaces/IUniswapV3Pool.sol sha256 c5f0dca3c508434bb5f7d2edd43895cc499d31e7ae5e2ff19ea58aa67806da0f",
+   "lib/v3-core/libraries/FixedPoint128.sol sha256 eaf70531496daef41828675d13c57d438d45cbc15367a779d94aa1a858326b9d",
+   "lib/v3-core/libraries/FullMath.sol sha256 162a449c4f44722aa6564c9a87c7f32171b938671628017c5265840c8e46c30b",
+   "lib/v3-core/libraries/TickMath.sol sha256 193be18371d38fe2a1cab7ef03f2812c5cb69af9bd2a5ff66100d433521f6f25",
+   "lib/v3-periphery/interfaces/INonfungiblePositionManager.sol sha256 170ea6124461785a81c822b81ec2f28caf78eb9ef2fdca6ee98cf3c92fcd26a0",
+   "lib/v3-periphery/libraries/LiquidityAmounts.sol sha256 5eaa7455a281e35738e22bef29ca56b8aa5337cb40c29f529a3dd49b93420f2d",
+   "src/interfaces/IErrors.sol sha256 25f39b3ef3025034c938653b3247c1ac9f38d13ba105ff2ef4469d5da8ba8f0f",
+   "src/interfaces/IInterestRateModel.sol sha256 64cda5f2b23a202e15966f409bce2990bea2461ff3277e3b785c5dd1ee79b483",
+   "src/interfaces/IV3Oracle.sol sha256 e996bd58b75d058c61f1d28bc0f463a0c079928bcc92fdda5664cb5febc3c7fb",
+   "src/interfaces/IVault.sol sha256 a8f3fc865153f6361ce90ffd47108e7ee091b1466990c3bc58d016db9c09a17e"
+  ],
+  "low_level_calls": []
+ },
+ "files": [
+  {
+   "path": "README.md",
+   "sha256": "f1ce1739136cf313c199fab0481dbe8731e57a226d16dbec61255af605e90864"
+  },
+  {
+   "path": "lib/oz/access/Ownable.sol",
+   "sha256": "e8067be6b82bcd01324b56c3f2b75ffe0c4157a37e4a823a43b198c04b7c8de2"
+  },
+  {
+   "path": "lib/oz/interfaces/IERC4626.sol",
+   "sha256": "bce2ffe18536c2470109e0f02cd9253b0136255a7daaaf50c85fce0bb6f2b318"
+  },
+  {
+   "path": "lib/oz/token/ERC20/ERC20.sol",
+   "sha256": "61a73cead2aab1da5b635062836b9ca180e852f19bc1905fe9bfdb631376e54e"
+  },
+  {
+   "path": "lib/oz/token/ERC20/IERC20.sol",
+   "sha256": "4dceacf065f0832a6d438cd48ae26e4dd47c1dd70b10788778da34408934509f"
+  },
+  {
+   "path": "lib/oz/token/ERC20/extensions/IERC20Metadata.sol",
+   "sha256": "ffb750e7a63134213573b1bc7fa8121d2786509dbbf671346cfe0307eaac7a0a"
+  },
+  {
+   "path": "lib/oz/token/ERC20/utils/SafeERC20.sol",
+   "sha256": "11d386b4dd947be8ad79b7b3a7cfbbd503c5469304b0e3b242c6918ba18eaf97"
+  },
+  {
+   "path": "lib/oz/token/ERC721/IERC721Receiver.sol",
+   "sha256": "ffda60289cb995c8c1671eab19e6cb2309934f6a6e88b66b0889bddedaeccf30"
+  },
+  {
+   "path": "lib/oz/utils/Multicall.sol",
+   "sha256": "a5874f87ea18676230c81a4f6e9dbb756ca9a5e4ef1cdfb464c8be3a6da08f77"
+  },
+  {
+   "path": "lib/oz/utils/math/Math.sol",
+   "sha256": "682fffcc92a3b90bb0097f57cf336c94bb5988126397b3dfd0ba4a836d792101"
+  },
+  {
+   "path": "lib/oz/utils/math/SafeCast.sol",
+   "sha256": "12041f8430b1cd6b9c44120068bede495a8f44c53da41ee3b3c548181ff760d3"
+  },
+  {
+   "path": "lib/permit2/interfaces/IPermit2.sol",
+   "sha256": "8ad1216a68a145aec8d20204023ca4ddf7fe3325d5e1537d8370735a41a5879e"
+  },
+  {
+   "path": "lib/v3-core/interfaces/IUniswapV3Factory.sol",
+   "sha256": "608da02d37d4bd579a2e82956c8a85c61767d1a1044fa21c1ca748458c188281"
+  },
+  {
+   "path": "lib/v3-core/interfaces/IUniswapV3Pool.sol",
+   "sha256": "c5f0dca3c508434bb5f7d2edd43895cc499d31e7ae5e2ff19ea58aa67806da0f"
+  },
+  {
+   "path": "lib/v3-core/libraries/FixedPoint128.sol",
+   "sha256": "eaf70531496daef41828675d13c57d438d45cbc15367a779d94aa1a858326b9d"
+  },
+  {
+   "path": "lib/v3-core/libraries/FullMath.sol",
+   "sha256": "162a449c4f44722aa6564c9a87c7f32171b938671628017c5265840c8e46c30b"
+  },
+  {
+   "path": "lib/v3-core/libraries/TickMath.sol",
+   "sha256": "193be18371d38fe2a1cab7ef03f2812c5cb69af9bd2a5ff66100d433521f6f25"
+  },
+  {
+   "path": "lib/v3-periphery/interfaces/INonfungiblePositionManager.sol",
+   "sha256": "170ea6124461785a81c822b81ec2f28caf78eb9ef2fdca6ee98cf3c92fcd26a0"
+  },
+  {
+   "path": "lib/v3-periphery/libraries/LiquidityAmounts.sol",
+   "sha256": "5eaa7455a281e35738e22bef29ca56b8aa5337cb40c29f529a3dd49b93420f2d"
+  },
+  {
+   "path": "proof.json",
+   "sha256": "77d8e9cad811dfcd450fe0985061d50763671ede66755161555a892bbfdf5dbc"
+  },
+  {
+   "path": "remappings.txt",
+   "sha256": "d351e70d2c9df998f9e7d0ab28593b5ded5bbde79d83d511947b64a6fb813293"
+  },
+  {
+   "path": "src/interfaces/IErrors.sol",
+   "sha256": "25f39b3ef3025034c938653b3247c1ac9f38d13ba105ff2ef4469d5da8ba8f0f"
+  },
+  {
+   "path": "src/interfaces/IInterestRateModel.sol",
+   "sha256": "64cda5f2b23a202e15966f409bce2990bea2461ff3277e3b785c5dd1ee79b483"
+  },
+  {
+   "path": "src/interfaces/IV3Oracle.sol",
+   "sha256": "e996bd58b75d058c61f1d28bc0f463a0c079928bcc92fdda5664cb5febc3c7fb"
+  },
+  {
+   "path": "src/interfaces/IVault.sol",
+   "sha256": "a8f3fc865153f6361ce90ffd47108e7ee091b1466990c3bc58d016db9c09a17e"
+  },
+  {
+   "path": "test/LiquidateDeadline.t.sol",
+   "sha256": "f7e5370f8524ddc54707cca12c30a3a5279e6082bd7d8fb38538fb397649ae21"
+  }
+ ],
+ "proof": {
+  "proof_test": "test_liquidateDeadlineIsBlockTimestamp",
+  "impact": "liquidate() passes block.timestamp as the decreaseLiquidity deadline, so the liquidator-supplied deadline is ignored and the position manager's deadline check can never fail: a delayed/held liquidation transaction executes at any later time chosen by the block builder (front-running / stale execution)."
+ },
+ "runs": {
+  "vulnerable": [
+   {
+    "built": false,
+    "code": "compile_failed",
+    "detail": "Error: Compiler run failed:\nError: Compiler error (/solidity/libyul/backends/evm/AsmCodeGen.cpp:63): Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables. When compiling inline assembly: Variable headStart is 1 slot(s) too deep inside the stack. Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n",
+    "setUpFailed": false,
+    "results": []
+   },
+   {
+    "built": false,
+    "code": "compile_failed",
+    "detail": "Error: Compiler run failed:\nError: Compiler error (/solidity/libyul/backends/evm/AsmCodeGen.cpp:63): Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables. When compiling inline assembly: Variable headStart is 1 slot(s) too deep inside the stack. Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n",
+    "setUpFailed": false,
+    "results": []
+   }
+  ],
+  "fixed": [
+   {
+    "built": false,
+    "code": "compile_failed",
+    "detail": "Error: Compiler run failed:\nError: Compiler error (/solidity/libyul/backends/evm/AsmCodeGen.cpp:63): Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables. When compiling inline assembly: Variable headStart is 1 slot(s) too deep inside the stack. Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n",
+    "setUpFailed": false,
+    "results": []
+   },
+   {
+    "built": false,
+    "code": "compile_failed",
+    "detail": "Error: Compiler run failed:\nError: Compiler error (/solidity/libyul/backends/evm/AsmCodeGen.cpp:63): Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables. When compiling inline assembly: Variable headStart is 1 slot(s) too deep inside the stack. Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n",
+    "setUpFailed": false,
+    "results": []
+   }
+  ]
+ }
+}

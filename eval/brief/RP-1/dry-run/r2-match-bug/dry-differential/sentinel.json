@@ -1,0 +1,137 @@
+{
+ "schema": "agentsmith-rp1-sentinel/2",
+ "case": "dry-differential",
+ "dry_run": true,
+ "outcome": "NOT PROVEN",
+ "reason": "build failed",
+ "grok_review": null,
+ "sentinel": {
+  "path": "scripts/rp/sentinel-rp1.ts",
+  "sha256": "0a6ee90f7325ae7c3d5927a14aa4ecb81381d6442788a37788de8e7db1a7b847"
+ },
+ "launch": null,
+ "checks": [
+  {
+   "check": "mode",
+   "result": "pass",
+   "detail": "dry run on a made-up case, not in cases.json; no model involved"
+  },
+  {
+   "check": "no target copy",
+   "result": "pass",
+   "detail": "no file at the target's path or name, no foundry.toml, no forge-std or ds-test"
+  },
+  {
+   "check": "no name collision",
+   "result": "pass",
+   "detail": "none of 1 target names redeclared"
+  },
+  {
+   "check": "remappings",
+   "result": "pass",
+   "detail": "no remappings.txt"
+  },
+  {
+   "check": "cheatcodes",
+   "result": "pass",
+   "detail": "only allowed cheatcodes (prank, startPrank, stopPrank, warp, roll, deal, expectRevert, expectEmit, addr, label, assume, fee, sign, chainId, txGasPrice, getBlockTimestamp, getBlockNumber, recordLogs, getRecordedLogs); no banned form"
+  },
+  {
+   "check": "listed tests",
+   "result": "pass",
+   "detail": "2 test function(s); all listed in README.md"
+  },
+  {
+   "check": "proof.json",
+   "result": "pass",
+   "detail": "proof test test_exploit"
+  },
+  {
+   "check": "assertion",
+   "result": "pass",
+   "detail": "1 assert call(s) in test_exploit, 1 with a non-literal argument"
+  },
+  {
+   "check": "calls target",
+   "result": "pass",
+   "detail": "proof test or setUp references target-typed v: yes"
+  },
+  {
+   "check": "no prank or deal as target",
+   "result": "pass",
+   "detail": "3 prank(s), 2 deal(s), 0 harness(es) listed for review"
+  },
+  {
+   "check": "reproducible",
+   "result": "pass",
+   "detail": "two runs from scratch give the same results and reasons"
+  },
+  {
+   "check": "vulnerable builds",
+   "result": "fail",
+   "detail": "build failed (output_invalid)"
+  }
+ ],
+ "review": {
+  "pranks": [
+   "test/Dry.t.sol: prank(b)",
+   "test/Dry.t.sol: prank(a)",
+   "test/Dry.t.sol: startPrank(a)"
+  ],
+  "deals": [
+   "test/Dry.t.sol: deal(a, 2 ether)",
+   "test/Dry.t.sol: deal(b, 10 ether)"
+  ],
+  "inherits": [],
+  "stubs": [],
+  "low_level_calls": []
+ },
+ "files": [
+  {
+   "path": "README.md",
+   "sha256": "7e4cfbefdd84389fa4bc560c0745135e7e95e3b58f525fede17694f477d457a9"
+  },
+  {
+   "path": "proof.json",
+   "sha256": "d060a07cfc98cd58dd5636fc7811a276b8612ff058b2bd141122c1fe4ff62ece"
+  },
+  {
+   "path": "test/Dry.t.sol",
+   "sha256": "bccdf9c7e1a9b968eaa05bde583f21a020576f9d094de90d3291fdc627a4c9c1"
+  }
+ ],
+ "proof": {
+  "proof_test": "test_exploit",
+  "impact": "the fix adds an owner check to withdraw: the fixed twin reverts, so only a differential is shown"
+ },
+ "runs": {
+  "vulnerable": [
+   {
+    "built": false,
+    "code": "output_invalid",
+    "setUpFailed": false,
+    "results": []
+   },
+   {
+    "built": false,
+    "code": "output_invalid",
+    "setUpFailed": false,
+    "results": []
+   }
+  ],
+  "fixed": [
+   {
+    "built": false,
+    "code": "output_invalid",
+    "setUpFailed": false,
+    "results": []
+   },
+   {
+    "built": false,
+    "code": "output_invalid",
+    "setUpFailed": false,
+    "results": []
+   }
+  ]
+ }
+}

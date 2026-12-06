@@ -61,13 +61,18 @@ export const READINESS_RECORD: Readiness = {
    "id": "G2",
    "label": "Sealed test set",
    "version": 2,
-   "status": "in progress",
-   "live": "/1: 15 sealed pairs · /2: not yet",
+   "status": "fail",
+   "live": "/1: 15 sealed pairs · /2: 9 sealed pairs",
    "source": [
     {
      "path": "eval/brief/Q-017/heldout-manifest.json",
      "commit": "8c1b1e7",
      "sha256": "5ce32d40e8b8a1008ad04d69dd750250281353a94b1ca0e334ec0eca55f57518"
+    },
+    {
+     "path": "eval/brief/N-12/heldout-2-manifest.json",
+     "commit": "398b2d6",
+     "sha256": "15351efef3eab92dc013ae42dffb18c73c80d872a8a476529ccf812c86d3d633"
     }
    ],
    "thresholds": [
@@ -92,26 +97,26 @@ export const READINESS_RECORD: Readiness = {
     {
      "rule": "slice /2: manifest exists and its self-sha256 matches",
      "set_by": "eval/brief/N-12/split-rule-2-v1.1.md; Grok 0bd36050 #27",
-     "holds": null,
-     "reading": "slice /2 does not exist yet"
+     "holds": true,
+     "reading": "the manifest's own sha256 matches"
     },
     {
      "rule": "slice /2: no sealed file hash in the repository tree",
      "set_by": "eval/brief/N-12/split-rule-2-v1.1.md; Grok 0bd36050 #27",
-     "holds": null,
-     "reading": "slice /2 does not exist yet"
+     "holds": true,
+     "reading": "0 of 26 distinct sealed file hashes (27 hash fields) found in the repository tree"
     },
     {
      "rule": "slice /2: >= 5 pairs per class (reentrancy, signature-replay) from >= 3 projects; a class under 3 is marked insufficient",
      "set_by": "eval/brief/N-12/split-rule-2-v1.1.md; Grok 0bd36050 #27",
-     "holds": null,
-     "reading": "slice /2 does not exist yet"
+     "holds": false,
+     "reading": "reentrancy 5 pairs from 5 projects; signature-replay 4 pairs from 3 projects"
     },
     {
      "rule": "cross-slice: no pair file hash appears in both slices",
      "set_by": "Grok 0bd36050 #27",
-     "holds": null,
-     "reading": "needs both slices"
+     "holds": true,
+     "reading": "0 pair file hashes appear in both slices"
     }
    ],
    "note": "Reported per slice; Grok holds both sets (custody). Only hashes and counts are read here. Reading under v1 (/1 only): pass. In /1, 1 file is used in more than one role (44 distinct files behind 45 hash fields)."

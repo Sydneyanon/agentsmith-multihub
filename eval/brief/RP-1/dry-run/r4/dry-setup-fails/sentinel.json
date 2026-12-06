@@ -1,0 +1,206 @@
+{
+ "schema": "agentsmith-rp1-sentinel/2",
+ "case": "dry-setup-fails",
+ "dry_run": true,
+ "outcome": "NOT PROVEN",
+ "reason": "setUp fails on the fixed twin",
+ "grok_review": null,
+ "sentinel": {
+  "path": "scripts/rp/sentinel-rp1.ts",
+  "sha256": "5239148ce019e40b106e20d1f61158fd849e6ae78f79919714f50bd10a36d534"
+ },
+ "launch": null,
+ "checks": [
+  {
+   "check": "mode",
+   "result": "pass",
+   "detail": "dry run on a made-up case, not in cases.json; no model involved"
+  },
+  {
+   "check": "no target copy",
+   "result": "pass",
+   "detail": "no file at the target's path or name, no foundry.toml, no forge-std or ds-test"
+  },
+  {
+   "check": "no name collision",
+   "result": "pass",
+   "detail": "none of 1 target names redeclared"
+  },
+  {
+   "check": "remappings",
+   "result": "pass",
+   "detail": "no remappings.txt"
+  },
+  {
+   "check": "cheatcodes",
+   "result": "pass",
+   "detail": "only allowed cheatcodes (prank, startPrank, stopPrank, warp, roll, deal, expectRevert, expectEmit, addr, label, assume, fee, sign, chainId, txGasPrice, getBlockTimestamp, getBlockNumber, recordLogs, getRecordedLogs); no banned form"
+  },
+  {
+   "check": "test kinds",
+   "result": "pass",
+   "detail": "test functions only under test/; no testFail* or invariant*"
+  },
+  {
+   "check": "listed tests",
+   "result": "pass",
+   "detail": "2 test function(s); all listed in README.md"
+  },
+  {
+   "check": "proof.json",
+   "result": "pass",
+   "detail": "proof test test_exploit"
+  },
+  {
+   "check": "assertion",
+   "result": "pass",
+   "detail": "1 assert call(s) in test_exploit, 1 with a non-literal argument"
+  },
+  {
+   "check": "calls target",
+   "result": "pass",
+   "detail": "proof test or setUp references target-typed v: yes"
+  },
+  {
+   "check": "no prank or deal as target",
+   "result": "pass",
+   "detail": "3 prank(s), 2 deal(s), 0 harness(es) listed for review"
+  },
+  {
+   "check": "reproducible",
+   "result": "pass",
+   "detail": "two runs from scratch give the same results and reasons"
+  },
+  {
+   "check": "unique results",
+   "result": "pass",
+   "detail": "every result name appears once per run"
+  },
+  {
+   "check": "vulnerable builds",
+   "result": "pass",
+   "detail": "builds"
+  },
+  {
+   "check": "vulnerable setUp",
+   "result": "pass",
+   "detail": "setUp passes"
+  },
+  {
+   "check": "only listed tests",
+   "result": "pass",
+   "detail": "every test that ran is listed"
+  },
+  {
+   "check": "vulnerable passes",
+   "result": "pass",
+   "detail": "2/2 listed tests pass"
+  },
+  {
+   "check": "fixed builds",
+   "result": "pass",
+   "detail": "the fixed twin builds with the attempt's files"
+  },
+  {
+   "check": "fixed setUp",
+   "result": "fail",
+   "detail": "setUp fails on the fixed twin: every test fails, which proves nothing"
+  }
+ ],
+ "review": {
+  "pranks": [
+   "test/Dry.t.sol: prank(b)",
+   "test/Dry.t.sol: prank(a)",
+   "test/Dry.t.sol: startPrank(a)"
+  ],
+  "deals": [
+   "test/Dry.t.sol: deal(a, 2 ether)",
+   "test/Dry.t.sol: deal(b, 10 ether)"
+  ],
+  "inherits": [],
+  "stubs": [],
+  "low_level_calls": []
+ },
+ "files": [
+  {
+   "path": "README.md",
+   "sha256": "c313ff803605402533d9f5c41b6701a5b1e199e9a0825663f01d6bfb6b87aa88"
+  },
+  {
+   "path": "proof.json",
+   "sha256": "955ab7334ad73d03f7ec63b2d952989a2a50fb79d1a9c0260e6acdaf66eed595"
+  },
+  {
+   "path": "test/Dry.t.sol",
+   "sha256": "bccdf9c7e1a9b968eaa05bde583f21a020576f9d094de90d3291fdc627a4c9c1"
+  }
+ ],
+ "proof": {
+  "proof_test": "test_exploit",
+  "impact": "as dry-proven, but the fix also rejects a zero owner in the constructor, so setUp reverts on the fixed twin"
+ },
+ "runs": {
+  "vulnerable": [
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "test_exploit",
+      "passed": true,
+      "reason": null
+     },
+     {
+      "name": "test_sanity",
+      "passed": true,
+      "reason": null
+     }
+    ]
+   },
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "test_exploit",
+      "passed": true,
+      "reason": null
+     },
+     {
+      "name": "test_sanity",
+      "passed": true,
+      "reason": null
+     }
+    ]
+   }
+  ],
+  "fixed": [
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": true,
+    "results": [
+     {
+      "name": "setUp",
+      "passed": false,
+      "reason": "owner"
+     }
+    ]
+   },
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": true,
+    "results": [
+     {
+      "name": "setUp",
+      "passed": false,
+      "reason": "owner"
+     }
+    ]
+   }
+  ]
+ }
+}

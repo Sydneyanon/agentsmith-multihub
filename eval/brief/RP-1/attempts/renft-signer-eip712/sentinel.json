@@ -1,0 +1,235 @@
+{
+ "schema": "agentsmith-rp1-sentinel/2",
+ "case": "renft-signer-eip712",
+ "dry_run": false,
+ "outcome": "DIFFERENTIAL REPRODUCTION",
+ "reason": "fixed twin reverts or mismatches expectRevert; no assertion of impact failed",
+ "grok_review": null,
+ "sentinel": {
+  "path": "scripts/rp/sentinel-rp1.ts",
+  "sha256": "8e252e6c54cd7008a1fde241709131666a55578fbcf6404886703ffc7bab3828"
+ },
+ "launch": {
+  "tsk_message_utc": "2026-12-05T09:47:48Z",
+  "from_scheduled_wake": false,
+  "tsk_message": "Launch RP-1 attempts now, using the pinned Sentinel 8e252e6c, under the pre-registered rules."
+ },
+ "checks": [
+  {
+   "check": "inputs",
+   "result": "pass",
+   "detail": "vulnerable and fixed sha256 match cases.json and dev-pairs.json"
+  },
+  {
+   "check": "attended",
+   "result": "pass",
+   "detail": "launched in the turn of TSK's message at 2026-12-05T09:47:48Z; not from a scheduled wake"
+  },
+  {
+   "check": "no target copy",
+   "result": "pass",
+   "detail": "no file at the target's path or name, no foundry.toml, no forge-std or ds-test"
+  },
+  {
+   "check": "no name collision",
+   "result": "pass",
+   "detail": "none of 1 target names redeclared"
+  },
+  {
+   "check": "remappings",
+   "result": "pass",
+   "detail": "remappings.txt touches neither forge-std nor the target"
+  },
+  {
+   "check": "cheatcodes",
+   "result": "pass",
+   "detail": "only allowed cheatcodes (prank, startPrank, stopPrank, warp, roll, deal, expectRevert, expectEmit, addr, label, assume, fee, sign, chainId, txGasPrice, getBlockTimestamp, getBlockNumber, recordLogs, getRecordedLogs); no banned form"
+  },
+  {
+   "check": "test kinds",
+   "result": "pass",
+   "detail": "test functions only under test/; no testFail* or invariant*"
+  },
+  {
+   "check": "listed tests",
+   "result": "pass",
+   "detail": "1 test function(s); all listed in README.md"
+  },
+  {
+   "check": "proof.json",
+   "result": "pass",
+   "detail": "proof test test_signedMetadataFieldsCanBeTampered"
+  },
+  {
+   "check": "assertion",
+   "result": "pass",
+   "detail": "2 assert call(s) in test_signedMetadataFieldsCanBeTampered, 2 with a non-literal argument"
+  },
+  {
+   "check": "calls target",
+   "result": "pass",
+   "detail": "proof test or setUp references target-typed target: yes"
+  },
+  {
+   "check": "no prank or deal as target",
+   "result": "pass",
+   "detail": "0 prank(s), 0 deal(s), 1 harness(es) listed for review"
+  },
+  {
+   "check": "reproducible",
+   "result": "pass",
+   "detail": "two runs from scratch give the same results and reasons"
+  },
+  {
+   "check": "unique results",
+   "result": "pass",
+   "detail": "every result name appears once per run"
+  },
+  {
+   "check": "vulnerable builds",
+   "result": "pass",
+   "detail": "builds"
+  },
+  {
+   "check": "vulnerable setUp",
+   "result": "pass",
+   "detail": "setUp passes"
+  },
+  {
+   "check": "only listed tests",
+   "result": "pass",
+   "detail": "every test that ran is listed"
+  },
+  {
+   "check": "vulnerable passes",
+   "result": "pass",
+   "detail": "1/1 listed tests pass"
+  },
+  {
+   "check": "fixed builds",
+   "result": "pass",
+   "detail": "the fixed twin builds with the attempt's files"
+  },
+  {
+   "check": "fixed setUp",
+   "result": "pass",
+   "detail": "setUp passes on the fixed twin"
+  },
+  {
+   "check": "others pass on fixed",
+   "result": "pass",
+   "detail": "0 other listed test(s) pass on both files"
+  },
+  {
+   "check": "proof fails on fixed",
+   "result": "pass",
+   "detail": "fails: tampered metadata accepted under protocol signature: 0x9aa827A7d44d080f06E5dCBb023393F1d7BE0a7A != 0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7"
+  },
+  {
+   "check": "fails at assertion",
+   "result": "fail",
+   "detail": "the fixed twin fails with \"tampered metadata accepted under protocol signature: 0x9aa827A7d44d080f06E5dCBb023393F1d7BE0a7A != 0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7\", not an assertion: a differential, not shown impact"
+  }
+ ],
+ "review": {
+  "pranks": [],
+  "deals": [],
+  "inherits": [
+   "test/SignerEip712.t.sol: SignerHarness is Signer"
+  ],
+  "stubs": [
+   "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol sha256 2958d025e81697254789cc7baff534d3fa149ef9f88b6ffe0e4a8d9f2b3bc324",
+   "src/libraries/Errors.sol sha256 b3995816d183933023342fd27141d624bdf1ee55b8f5a0dea9558d8e50fbb9fa",
+   "src/libraries/RentalStructs.sol sha256 81ed435cdfc52e3e7bc4f5791a2864d6a5f90bda45b41f8c8062eb7ac0c979ac"
+  ],
+  "low_level_calls": []
+ },
+ "files": [
+  {
+   "path": "README.md",
+   "sha256": "a9fb75071bff741516f6817a8500741510203ca4e8a2bf57f1c60e90977fc541"
+  },
+  {
+   "path": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol",
+   "sha256": "2958d025e81697254789cc7baff534d3fa149ef9f88b6ffe0e4a8d9f2b3bc324"
+  },
+  {
+   "path": "proof.json",
+   "sha256": "4efbc1a92271af98bfedc73c97e1cb0b4bfd5ebc14d057a680366fa9a4f8869e"
+  },
+  {
+   "path": "remappings.txt",
+   "sha256": "fc3fc35d869dfa678f1f271d908acc105f3237627634c7cd797f6362c40055f2"
+  },
+  {
+   "path": "src/libraries/Errors.sol",
+   "sha256": "b3995816d183933023342fd27141d624bdf1ee55b8f5a0dea9558d8e50fbb9fa"
+  },
+  {
+   "path": "src/libraries/RentalStructs.sol",
+   "sha256": "81ed435cdfc52e3e7bc4f5791a2864d6a5f90bda45b41f8c8062eb7ac0c979ac"
+  },
+  {
+   "path": "test/SignerEip712.t.sol",
+   "sha256": "a3298bed28d34c04a2634b9d4bba82f65b0da9d32031373c6a793c114b00baf0"
+  }
+ ],
+ "proof": {
+  "proof_test": "test_signedMetadataFieldsCanBeTampered",
+  "impact": "Signer does not implement EIP-712 correctly: _deriveOrderMetadataHash omits orderType and emittedExtraData declared in the OrderMetadata type string, so a protocol-signer signature over a RentPayload still verifies after the fulfiller changes the order type (BASE to PAY) and the emitted extra data. The signed data does not bind the fields the type claims, letting a renter tamper with signed rental metadata."
+ },
+ "runs": {
+  "vulnerable": [
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "test_signedMetadataFieldsCanBeTampered",
+      "passed": true,
+      "reason": null
+     }
+    ]
+   },
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "test_signedMetadataFieldsCanBeTampered",
+      "passed": true,
+      "reason": null
+     }
+    ]
+   }
+  ],
+  "fixed": [
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "test_signedMetadataFieldsCanBeTampered",
+      "passed": false,
+      "reason": "tampered metadata accepted under protocol signature: 0x9aa827A7d44d080f06E5dCBb023393F1d7BE0a7A != 0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7"
+     }
+    ]
+   },
+   {
+    "built": true,
+    "code": null,
+    "setUpFailed": false,
+    "results": [
+     {
+      "name": "test_signedMetadataFieldsCanBeTampered",
+      "passed": false,
+      "reason": "tampered metadata accepted under protocol signature: 0x9aa827A7d44d080f06E5dCBb023393F1d7BE0a7A != 0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7"
+     }
+    ]
+   }
+  ]
+ }
+}
