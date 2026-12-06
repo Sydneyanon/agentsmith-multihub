@@ -16,14 +16,16 @@ import { selectSolc } from "../../engine/tools/solc-select.js";
  *      pass  -> the candidate runs in SHADOW: its leads are labelled candidate, never findings, never counted, until the owner approves;
  *      fail / insufficient -> the candidate is NOT run, and the plan records the failure it learned from, so a failed rule is not reused
  *               silently. Reusing it needs a new experiment that names new evidence (validate.ts, rule 12).
- *    A lesson recorded without a verdict (EXP-0001, written before verdicts were stored) is read as a pass on its stated evidence.
+ *    A lesson WITHOUT a verdict is NOT a pass: the candidate is not run. The one exception is the explicit legacy allow-list
+ *    LEGACY_UNVERDICTED_PASS (EXP-0001 from LX-0001, written before verdicts were stored), read as a pass on its stated evidence.
+ *    Any other verdict than "pass" (fail, insufficient, not_graded) also stops the candidate.
  * Nothing here promotes, and the active analyzer never calls a candidate.
  */
 export interface CandidateLesson { blind_spot: string; candidate: string; candidate_state: string; claim_limit: string;
-  /** the graded verdict this lesson records; absent on records written before verdicts were stored */ verdict?: "pass" | "fail" | "insufficient";
+  /** the graded verdict this lesson records; absent on records written before verdicts were stored */ verdict?: "pass" | "fail" | "insufficient" | "not_graded";
   /** what the verdict was measured on */ evidence?: string; experiment?: string }
 export interface PolicyLesson { experiment: string; verdict: "pass" | "fail" | "insufficient"; use: "R0" | "L1" | "L2"; pinned_solc: string[]; finding: string }
-export interface MemoryRecord { id: string; kind: "slither-compile-experience" | "lesson" | "policy-lesson"; recorded_at: string; source: string; summary: string;
+export interface MemoryRecord { id: string; kind: "slither-compile-experience" | "lesson" | "policy-lesson"; recorded_at: string | null; source: string; summary: string;
   records?: SlitherExperience[]; lesson?: CandidateLesson; policy?: PolicyLesson }
 export interface PlanStep { engine: string; action: "run" | "skip" | "shadow"; reason: string; cites: string[] }
 export interface ShadowLead { line: number; kind: string; candidate: string }
@@ -39,7 +41,21 @@ const CANDIDATES: Record<string, { relevant: RegExp; run: (f: { path: string; te
 };
 export const SHADOW_CANDIDATES = Object.keys(CANDIDATES);
 
-const latest = <T extends MemoryRecord>(xs: readonly T[]): T | undefined => [...xs].sort((a, b) => a.recorded_at.localeCompare(b.recorded_at) || a.id.localeCompare(b.id)).at(-1);
+/**
+ * Lessons stored before verdicts existed, read as a pass (by id AND source, so a new record cannot borrow the exemption). Every one of
+ * them is in eval/loop/memory today; no other lesson without a verdict is a pass.
+ */
+export const LEGACY_UNVERDICTED_PASS: ReadonlySet<string> = new Set(["EXP-0001|LX-0001"]);
+/** the verdict a lesson stands for: its own, else "pass" only on the legacy allow-list, else "no_verdict" (never a pass) */
+export function lessonVerdict(m: MemoryRecord): string {
+  const v = m.lesson?.verdict;
+  if (typeof v === "string" && v) return v;
+  return LEGACY_UNVERDICTED_PASS.has(`${m.id}|${m.source}`) ? "pass" : "no_verdict";
+}
+
+/** a record without a recorded_at (null or not a string) sorts as the oldest: it never overrides a dated record */
+const when = (m: MemoryRecord) => (typeof m.recorded_at === "string" ? m.recorded_at : "");
+const latest = <T extends MemoryRecord>(xs: readonly T[]): T | undefined => [...xs].sort((a, b) => when(a).localeCompare(when(b)) || a.id.localeCompare(b.id)).at(-1);
 
 export function planInvestigation(file: { path: string; text: string }, memory: readonly MemoryRecord[]): Plan {
   const retrieved = new Set<string>(); const avoided: Plan["avoided"] = [];
@@ -72,7 +88,7 @@ export function planInvestigation(file: { path: string; text: string }, memory: 
     const lessons = memory.filter((m) => m.kind === "lesson" && m.lesson?.candidate === id);
     const l = latest(lessons); if (!l || !CANDIDATES[id]!.relevant.test(file.text)) continue;
     lessons.forEach((m) => retrieved.add(m.id));
-    const verdict = l.lesson!.verdict ?? "pass";
+    const verdict = lessonVerdict(l);
     if (verdict !== "pass") {
       steps.push({ engine: id, action: "skip", cites: lessons.map((m) => m.id),
         reason: `memory ${l.id}: ${l.lesson!.experiment ?? l.source} ${verdict}${l.lesson!.evidence ? ` on ${l.lesson!.evidence}` : ""}; not run (${l.lesson!.claim_limit})` });
