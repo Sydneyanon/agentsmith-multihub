@@ -10,6 +10,13 @@
       "A finding needs a PoC that changes balances or authority, measured against a reference that the attacker cannot move.",
       "Before reporting, walk the false-positive traps for the class and check the deployment, not just the source."
     ],
+    "field_lessons": [
+      "If the code has been audited, diff the current code against the audited tag or commit first; changes made after the audit are where new bugs most often sit.",
+      "Read the project's own lists of known or fix-pending issues as a map of fragile areas: the code next to a known issue often has a sibling bug the list does not name.",
+      "For an AMM or pool priced from an oracle, fuzz the property 'a trader cannot end with more value than they started with at a fixed reference price', with the pool's internal price or cursor set at, and around, the reference price.",
+      "Look closely at view or simulate functions that mirror the real ones, and at flags that are set only during a swap or callback: the two paths can disagree, and a flag can be read while stale.",
+      "Before chasing an admin or trusted-role power, check the programme's scope for trusted-role exclusions; a bug that needs a trusted role to misbehave is usually out of scope."
+    ],
     "foundry_tools": [
       "vm.prank / vm.startPrank to fuzz msg.sender; vm.deal and deal() to fund; vm.warp / vm.roll for time and blocks; vm.chainId for replay tests.",
       "vm.sign / vm.addr for signatures; vm.expectRevert for negative properties; vm.createSelectFork for fork tests at a pinned block.",
