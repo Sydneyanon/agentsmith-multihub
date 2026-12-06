@@ -2,20 +2,39 @@
 
 Source: `eval/loop/calibration/matrix-0002.json` sha256 3261248063bf6954909c73af62403ee2d42b3ce80622f3239f87c08faf552d77. Generator: `scripts/calibration/honest-matrix.ts`. Dev only (SmartBugs-curated is burned); not "improved"; no held-out data read.
 
-**Headline:** 96 of 143 labelled entries detected by Structural ∪ Slither **within 5 lines of a labelled line, with the strict class**. 10 entries have no line labels and are not in this figure.
+**Library detection (seen data, development set, not a sealed result): 96/143 at the bug line (within 5 lines), strict class; file level 102/143. Union of Structural and Slither.**
 
+The 143 are labelled entries with code (143 SmartBugs-curated), not the 1,072-entry library (919 DeFiHackLabs entries have no code). 10 other entries have no line labels and are not in this figure.
+
+## By class (union, line ±5 strict, strict class)
+| Class | Detected | Entries |
+|---|---|---|
+| unchecked-call | 52 | 52 |
+| reentrancy | 30 | 31 |
+| access-control | 11 | 18 |
+| arithmetic | 0 | 15 |
+| bad-randomness | 3 | 8 |
+| denial-of-service | 0 | 6 |
+| time-manipulation | 0 | 5 |
+| front-running | 0 | 4 |
+| other | 0 | 3 |
+| short-addresses | 0 | 1 |
+
+## By engine
 | Engine | Scored | File | Line or function | Line ±5 strict | Function | File, strict class | File, broadened class | Line ±5 strict, strict class |
 |---|---|---|---|---|---|---|---|---|
-| Structural | 143 | 91 | 90 | 87 | 88 | 86 | 5 | 82 |
-| Slither | 135 | 87 | 87 | 87 | 87 | 84 | 3 | 84 |
-| Union | 143 | 102 | 101 | 99 | 101 | 99 | 3 | 96 |
+| Structural (engine) | 143 | 91 | 90 | 87 | 88 | 86 | 5 | 82 |
+| Slither (engine) | 135 | 87 | 87 | 87 | 87 | 84 | 3 | 84 |
+| Union of Structural and Slither | 143 | 102 | 101 | 99 | 101 | 99 | 3 | 96 |
 
 ## Still missed (47), by reason
-- unmapped detector fired: 43
-- hit elsewhere or broadened: 2
-- slither not analysed: 2
+- a Slither detector that maps to no class fired (mostly informational: solc-version 43 of 43): 43
+- hit elsewhere in the file or only with a broadened class: 2
+- Slither did not analyse it: 2
 
-## Slither detectors that fired on a still-missed entry but map to no class
+solc-version is an informational pragma detector; it cannot find a labelled bug, and on 16 missed entries it is the only one that fired. 17 of the 47 missed entries have a detector that could plausibly relate to the class (timestamp, tautology, controlled-array-length, calls-loop, low-level-calls).
+
+## Slither detectors that map to no class, fired on a still-missed entry
 | Detector | Missed entries |
 |---|---|
 | solc-version | 43 |
@@ -38,8 +57,8 @@ Source: `eval/loop/calibration/matrix-0002.json` sha256 3261248063bf6954909c73af
 | shadowing-local | 1 |
 | unused-state | 1 |
 
-## By class (union)
-| Class | Entries | File | Line ±5 strict | Line strict, strict class | File, broadened class | Still missed | Missed with an unmapped detector |
+## By class, all levels (union)
+| Class | Entries | File | Line ±5 strict | Line strict, strict class | File, broadened class | Still missed | Missed with a no-class detector |
 |---|---|---|---|---|---|---|---|
 | access-control | 18 | 16 | 14 | 11 | 3 | 7 | 6 |
 | arithmetic | 15 | 0 | 0 | 0 | 0 | 15 | 14 |

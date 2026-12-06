@@ -1,65 +1,71 @@
 {
-  "schema": "agentsmith-release/1",
-  "note": "The ONE release baseline. Every production machine must run `candidate.image` once approved; scripts/release-check.ts compares production with this file and exits non-zero on any drift. Update this file in the same commit as a new release candidate; set `approved` only when the owner approves it.",
-  "candidate": {
-    "commit": "af8109811cf8034c095fe5d4bff30b56c4a3af56",
-    "image": "registry.fly.io/agentsmith-hub@sha256:516dbb33d7743357d9fe7d037167eceb6c257fe348ac3529d02e5aaa579c0834",
-    "smoke": "41/41",
-    "built_on": "2026-12-04",
-    "analyzer": "structural-solidity/2 (specialists 1 + storage-reference writes, execution validators 1)",
-    "migrations": [
-      "0001",
-      "0002",
-      "0003",
-      "0004",
-      "0005",
-      "0006",
-      "0007",
-      "0011",
-      "0012",
-      "0013",
-      "0014",
-      "0015",
-      "0016",
-      "0017",
-      "0034",
-      "0036",
-      "0049"
-    ]
-  },
-  "approved": {
-    "commit": "af8109811cf8034c095fe5d4bff30b56c4a3af56",
-    "image": "registry.fly.io/agentsmith-hub@sha256:516dbb33d7743357d9fe7d037167eceb6c257fe348ac3529d02e5aaa579c0834",
-    "approved_on": "2026-12-04",
-    "scope": "Owner instruction 2026-12-04 \"Deploy once the tests pass\" (Loop tab live). Release = production commit 6f6aefc + the Loop page only: read-only GET /v1/loop from the committed ledger snapshot, the Loop view, navigation and CSS. No migration (same list as 6f6aefc), no worker, autopilot, approval or engine change; the Loop branch's migration 0050 and candidate engines are NOT shipped. API and autopilot machines only (autopilot stays stopped and switched off); collector and bounty-enrich untouched."
-  },
-  "previous": {
-    "api": {
-      "commit": "6f6aefcd457100fe83238457423001e2ce3f5b8a",
-      "image": "registry.fly.io/agentsmith-hub@sha256:6857ff4e8d314b6f278ade6e57d8f2be04e0c57fd83b8e4cc2a0e66694c651d8",
-      "note": "replaced 2026-12-04 by af81098 (Loop tab live)"
-    },
-    "collector": {
-      "commit": "f578e93ff9e6ca8d2fcaa98552f74c8ec0a93775",
-      "image": "registry.fly.io/agentsmith-hub@sha256:49a030c1205e9943abdd24d8838391763a151720be195df75a4553c263f44918"
-    }
-  },
-  "critical_fixes": [
-    {
-      "commit": "6f1fbc6",
-      "what": "enrichment honours eligibility; GitHub refusals recorded as deferred, never as verified"
-    },
-    {
-      "commit": "939e17c",
-      "what": "one uncitable finding no longer aborts a repository's analysis"
-    },
-    {
-      "commit": "5d6ccd1",
-      "what": "analyzer citation root cause (cross-file call-chain frames); dossiers state coverage"
-    },
-    {
-      "commit": "63a7e94",
-      "what": "GitHub token: single reader, malformed values never sent, auth failures explicit, redaction"
-    }
+ "schema": "agentsmith-release/1",
+ "note": "The ONE release baseline. Every production machine must run `candidate.image` once approved; scripts/release-check.ts compares production with this file and exits non-zero on any drift. Update this file in the same commit as a new release candidate; set `approved` only when the owner approves it.",
+ "candidate": {
+  "commit": "7176eca08946cf75d8191e57a6d73310992a97d0",
+  "image": "registry.fly.io/agentsmith-hub@sha256:fe87362b2e5289b7806e1fc33e11d81669d9eeba159117f00a21f26704f56d11",
+  "smoke": "41/41",
+  "built_on": "2026-12-06",
+  "analyzer": "structural-solidity/2 (specialists 1 + storage-reference writes, execution validators 1)",
+  "migrations": [
+   "0001",
+   "0002",
+   "0003",
+   "0004",
+   "0005",
+   "0006",
+   "0007",
+   "0011",
+   "0012",
+   "0013",
+   "0014",
+   "0015",
+   "0016",
+   "0017",
+   "0034",
+   "0036",
+   "0049",
+   "0051",
+   "0052",
+   "0053"
   ]
+ },
+ "approved": {
+  "commit": "7176eca",
+  "image": "registry.fly.io/agentsmith-hub@sha256:fe87362b2e5289b7806e1fc33e11d81669d9eeba159117f00a21f26704f56d11",
+  "approved_on": "2026-12-06",
+  "served_assets_sha256": "469e023e6f7a31557c500faba350a09a44c2b319daa43aed196d2135db36b59f",
+  "scope": "TSK standing approval to merge and deploy (eval/brief/TSK-DECISIONS.md #20, #22, #24); TSK approved this clean-up release on 2026-12-06. Release line = main 7176eca (2026-12-06 integration branch: brief-p1, n12-topup-sr, q018-solc, re-precision, re-corpus, b10-registry2, b11-loop, b9-step2, rp2-sentinel, ch1-hu1-builders). The only served change against c10b9f1 is apps/api/src/brain/readiness.generated.ts (GET /v1/brain/readiness: G2 sealed test set slice /2 recorded); the rest is scripts, eval and unserved candidate code. No migration (plan unchanged: 0053 is the last; 0008, 0035 and 0050 excluded). Checks: npm ci, typecheck 0, unit 2800 passed / 4 skipped, build 0, image smoke 41/41, push PASS (pushed last layer = tested layer, diff_id 5cd55610f86e). API on fly release 37 (machine 2870320f99dd68). scripts/post-deploy-check.sh 7176eca: served_commit 7176eca08946, 52 assets, mismatches 0. /hub/readiness, /hub/live-tv and /v1/brain/readiness still 401 without login. bounty-collector, bounty-enrich and autopilot untouched; autopilot stays off."
+ },
+ "previous": {
+  "api": {
+   "commit": "c10b9f157b102731b9dbce6d5889b6cea8f48d6d",
+   "image": "registry.fly.io/agentsmith-hub@sha256:24ac30050a90caaa91ba76c788f5eebbe337b086941bd04830375a662332be48",
+   "served_assets_sha256": "66404df1958621991e359aec5bfaa1e7c791fa579ca10540472aa12507a25fad",
+   "note": "fly release 36; scripts/post-deploy-check.sh c10b9f1 (2026-12-05): 52 assets, mismatches 0. Replaced by 7176eca (fly release 37)."
+  },
+  "collector": {
+   "commit": "d6d7269b5ce8d7faa49646ef1bb6c9534b4e3f78",
+   "image": "registry.fly.io/agentsmith-hub@sha256:2239b15a37332c83bc5c3b584616dbd1dffba62edd50d40470f59bbd335187d3",
+   "note": "bounty-collector-2 still runs this image: Fly refused the update twice (insufficient CPUs on its host); recreate waits for the owner's word"
+  }
+ },
+ "critical_fixes": [
+  {
+   "commit": "6f1fbc6",
+   "what": "enrichment honours eligibility; GitHub refusals recorded as deferred, never as verified"
+  },
+  {
+   "commit": "939e17c",
+   "what": "one uncitable finding no longer aborts a repository's analysis"
+  },
+  {
+   "commit": "5d6ccd1",
+   "what": "analyzer citation root cause (cross-file call-chain frames); dossiers state coverage"
+  },
+  {
+   "commit": "63a7e94",
+   "what": "GitHub token: single reader, malformed values never sent, auth failures explicit, redaction"
+  }
+ ]
 }

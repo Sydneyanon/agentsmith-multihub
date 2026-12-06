@@ -21,7 +21,7 @@ export const READINESS_RECORD: Readiness = {
    "source": [
     {
      "path": "eval/brief/P1-scoreboard/scoreboard.json",
-     "commit": "99e82c5",
+     "commit": "5ea4cf5",
      "sha256": "4bf576fb0728ee4d2a685484b6aa5523d9e9cfe76847e82469bd4898e5efe5ff"
     },
     {
@@ -290,5 +290,127 @@ export const READINESS_RECORD: Readiness = {
    ]
   }
  ],
- "rule": "Gates passed out of all gates. Each gate is read from a committed file at the named commit; threshold not set never counts as pass."
+ "rule": "Gates passed out of all gates. Each gate is read from a committed file at the named commit; threshold not set never counts as pass.",
+ "library_detection": {
+  "source": {
+   "path": "eval/brief/B5/honest-matrix.json",
+   "commit": "0a53d3c",
+   "sha256": "8ae404b1a051a7b620dcf3702e24fd9bd9d99038ac002e7f2e1acfe524302b46"
+  },
+  "hit": 96,
+  "file": 102,
+  "of": 143,
+  "line_window": 5,
+  "labelled_by_source": {
+   "smartbugs-curated": 143
+  },
+  "library": {
+   "entries": 1072,
+   "without_code": {
+    "defihacklabs": 919
+   }
+  },
+  "by_class": [
+   {
+    "class": "unchecked-call",
+    "hit": 52,
+    "of": 52
+   },
+   {
+    "class": "reentrancy",
+    "hit": 30,
+    "of": 31
+   },
+   {
+    "class": "access-control",
+    "hit": 11,
+    "of": 18
+   },
+   {
+    "class": "arithmetic",
+    "hit": 0,
+    "of": 15
+   },
+   {
+    "class": "bad-randomness",
+    "hit": 3,
+    "of": 8
+   },
+   {
+    "class": "denial-of-service",
+    "hit": 0,
+    "of": 6
+   },
+   {
+    "class": "time-manipulation",
+    "hit": 0,
+    "of": 5
+   },
+   {
+    "class": "front-running",
+    "hit": 0,
+    "of": 4
+   },
+   {
+    "class": "other",
+    "hit": 0,
+    "of": 3
+   },
+   {
+    "class": "short-addresses",
+    "hit": 0,
+    "of": 1
+   }
+  ],
+  "engines": [
+   {
+    "engine": "structural",
+    "scored": 143,
+    "file": 91,
+    "line_strict": 87,
+    "line_strict_strict_class": 82
+   },
+   {
+    "engine": "slither",
+    "scored": 135,
+    "file": 87,
+    "line_strict": 87,
+    "line_strict_strict_class": 84
+   },
+   {
+    "engine": "union",
+    "scored": 143,
+    "file": 102,
+    "line_strict": 99,
+    "line_strict_strict_class": 96
+   }
+  ],
+  "missed": {
+   "total": 47,
+   "by_reason": [
+    {
+     "reason": "no_class_detector_fired",
+     "n": 43
+    },
+    {
+     "reason": "hit_elsewhere_or_broadened",
+     "n": 2
+    },
+    {
+     "reason": "slither_not_analysed",
+     "n": 2
+    }
+   ],
+   "solc_version": 43,
+   "solc_version_only": 16,
+   "class_related": 17,
+   "class_related_detectors": [
+    "timestamp",
+    "tautology",
+    "controlled-array-length",
+    "calls-loop",
+    "low-level-calls"
+   ]
+  }
+ }
 };

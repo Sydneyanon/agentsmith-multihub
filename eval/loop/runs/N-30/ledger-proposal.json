@@ -1,0 +1,37 @@
+{
+ "schema": "agentsmith-loop-ledger-proposal/1",
+ "candidate": "N-30",
+ "events": [
+  {
+   "id": "b11-n-30-dev-claim-4481f18f",
+   "at": "2026-12-05T20:20:52Z",
+   "stage": "improve",
+   "kind": "completed",
+   "ref": "eval/brief/N-30/prereg.md",
+   "detail": "B11 loop: n30-class-map/1 (Slither timestamp -> time-manipulation): development claim drafted (DEV, tested_on_development_data, not validated). Not approved, not active, not promoted.",
+   "evidence": [
+    "eval/loop/runs/N-30/03-claim.json"
+   ]
+  },
+  {
+   "id": "b11-n-30-sealed-gate-32af595b",
+   "at": "2026-12-05T20:20:52Z",
+   "stage": "test",
+   "kind": "waiting",
+   "inputs": [
+    "b11-n-30-dev-claim-4481f18f"
+   ],
+   "detail": "B11 loop: sealed grading refused (3 reason(s)): frozen file scripts/calibration/n30.ts is not pinned by eval/brief/N-30/prereg.json",
+   "evidence": [
+    "eval/loop/runs/N-30/04-sealed-gate.json"
+   ]
+  }
+ ],
+ "already_in_ledger": [],
+ "validation": {
+  "against": "eval/loop/ledger.json",
+  "ledger_sha256": "dccdc8d7bbf9bc891cc09de513998ea86f40d19ec9418aebb82ae8fef5d49772",
+  "problems": []
+ },
+ "note": "Proposed only. Appended to eval/loop/ledger.json only with --append (not with --dry-run); then run `npm run loop:ledger` to recompile. Nothing is approved, active or promoted."
+}

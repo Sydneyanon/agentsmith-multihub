@@ -1,3 +1,4 @@
+import { blurb } from "./plain.js";
 import { h, type Child } from "./dom.js";
 import { badge, chip, empty, kv, mono, panel } from "./components.js";
 import { liveInto } from "./live.js";
@@ -325,5 +326,5 @@ export function renderEngines(ctx: Ctx, id?: string): HTMLElement {
     return { e, library };
   }, ({ e, library }) => (id ? renderEngineDetail(e, id) : renderEngineOverview(e, selected, library, (s) => { selected = s; })), { generatedAt: ({ e }) => (e as { generated_at?: string }).generated_at ?? null });
   return h("div", { class: "view" }, h("div", { class: "view-head" }, h("h1", {}, "Sentinel"),
-    h("p", { class: "muted" }, "How each engine and AI component performs, from evidence only. Read-only.")), body);
+    blurb("engines"), h("p", { class: "small callout" }, h("strong", {}, "Not the independent checker. "), "The checker that decides whether an engine change counts as proven is a separate piece of code. Known limit (audit 5 Dec 2026, not live): nothing runs it automatically yet; see ", h("a", { href: "#/loop" }, "Loop"), ".")), body);
 }

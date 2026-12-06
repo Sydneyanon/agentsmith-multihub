@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { loopRing, renderLoopData, HEALTH, type LoopData } from "../src/view-loop.js";
+import { chainList, loopChain, renderLoopData, renderLoopBody, HEALTH, type LoopData } from "../src/view-loop.js";
 import { parseHash } from "../src/router.js";
 import { NAV } from "../src/vocab.js";
 
@@ -19,55 +19,57 @@ function view(health: Record<string, string> = {}, conn: Record<string, string> 
       security: { active: 0, awaiting_approval: [], rule: "r" } },
     improvements: [], experience: [], retrievals: [], weaknesses: [], components: [], priorities: [], audit: "eval/loop/AUDIT.md", rule: "Read-only.", ...over };
 }
-const healthOf = (svg: Element, stage: string) => svg.querySelector(`[data-stage="${stage}"]`)!.getAttribute("data-health");
 
-describe("Loop tab", () => {
+const NOW = Date.parse("2026-12-04T20:00:00.000Z");
+const steps = (d: LoopData, sel: string | null = null) => chainList(d, sel, () => {});
+const stepOf = (el: Element, id: string) => el.querySelector(`[data-step="${id}"]`)!.textContent!;
+
+describe("Loop page", () => {
   it("is in the navigation and routed", () => {
     expect(NAV.find((n) => n.id === "loop")).toMatchObject({ hash: "#/loop" }); expect(parseHash("#/loop").name).toBe("loop");
   });
-  it("draws eight segments and eight connections; idle draws no moving element", () => {
-    const svg = loopRing(view(), () => {});
-    expect(svg.querySelectorAll(".ring-seg")).toHaveLength(8); expect(svg.querySelectorAll(".ring-conn")).toHaveLength(8);
-    expect(svg.querySelectorAll(".conn-pulse, animateMotion")).toHaveLength(0);
-    expect(svg.querySelector(".conn-feedback")!.getAttribute("data-health")).toBe("healthy");
+  it("has no starfield: the page opens with the shared status, brain picture and three cards; the 8-step loop is a text list under Details", () => {
+    const el = renderLoopData(view(), null, () => {});
+    expect(el.querySelector("canvas.plc-canvas")).toBeNull(); expect(el.querySelector(".plc")).toBeNull();
+    expect(el.querySelector(".ov > .ov-status")).not.toBeNull(); expect(el.querySelectorAll(".ov-card")).toHaveLength(3);
+    const det = el.querySelector<HTMLDetailsElement>("details.ov-details")!; expect(det.open).toBe(false);
+    expect(det.querySelectorAll(".loop-steps > li")).toHaveLength(8);
   });
-  it("a failed stage is drawn cut at that stage and connection; the recovered state is whole again", () => {
-    const svg = loopRing(view({ test: "broken" }, { "test->sentinel": "broken" }), () => {});
-    expect(healthOf(svg, "test")).toBe("broken"); expect(svg.querySelector('[data-conn="test->sentinel"]')!.getAttribute("data-health")).toBe("broken");
-    expect(svg.querySelectorAll('.ring-seg[data-health="broken"]')).toHaveLength(1);
-    expect(svg.querySelector('[data-stage="test"] .seg-symbol')!.textContent).toBe("✕"); // a symbol, not colour alone
-    expect(svg.querySelector('[data-conn="test->sentinel"] .conn-mark')!.textContent).toBe("✕");
-    const again = loopRing(view(), () => {});
-    expect(healthOf(again, "test")).toBe("working"); expect(again.querySelectorAll('[data-health="broken"]')).toHaveLength(0);
+  it("a failed stage reads Failed with a symbol, not colour alone", () => {
+    const el = steps(view({ test: "broken" }, { "test->sentinel": "broken" }));
+    expect(stepOf(el, "test")).toContain(`${HEALTH.broken.symbol} ${HEALTH.broken.label}`); expect(stepOf(steps(view()), "test")).toContain(HEALTH.working.label);
   });
-  it("waiting for approval is shown as Waiting with its own symbol", () => {
-    const svg = loopRing(view({ apply: "waiting" }), () => {});
-    expect(healthOf(svg, "apply")).toBe("waiting"); expect(svg.querySelector('[data-stage="apply"] .seg-symbol')!.textContent).toBe(HEALTH.waiting.symbol);
+  it("waiting for approval is shown as Waiting for you with its own symbol", () => {
+    expect(stepOf(steps(view({ apply: "waiting" })), "apply")).toContain(`${HEALTH.waiting.symbol} Waiting for you`);
   });
-  it("only a running stage animates, and only on its healthy connections", () => {
-    const svg = loopRing(view({ observe: "running" }), () => {});
-    const moving = [...svg.querySelectorAll(".ring-conn")].filter((g) => g.querySelector(".conn-pulse")).map((g) => g.getAttribute("data-conn"));
-    expect(moving.sort()).toEqual(["investigate->observe", "observe->learn"]);
+  it("the chain model keeps the ledger health: a stage with no record is not green", () => {
+    const d = view({ learn: "unverified" }); d.stages.find((x) => x.id === "learn")!.last = null;
+    const m = loopChain(d, NOW); expect(m.stages.find((x) => x.id === "learn")!.status).toBe("unknown"); expect(m.stages.find((x) => x.id === "investigate")!.status).toBe("working");
+    expect(m.edges.filter((e) => e.flowing)).toHaveLength(0);
   });
-  it("clicking a segment opens its evidence; stale data is announced", () => {
-    let picked = ""; const svg = loopRing(view(), (id) => { picked = id; });
-    svg.querySelector('[data-stage="sentinel"]')!.dispatchEvent(new Event("click")); expect(picked).toBe("sentinel");
-    expect(renderLoopData(view(), "sentinel", () => {}).querySelector('[data-detail="sentinel"]')!.textContent).toContain("ev/sentinel.json");
+  it("clicking a step selects it; its evidence shows in the improvement-loop section; stale data is announced", () => {
+    let picked = ""; const el = chainList(view(), null, (id) => { picked = id; });
+    el.querySelector<HTMLButtonElement>('[data-step="sentinel"] button')!.click(); expect(picked).toBe("sentinel");
+    expect(renderLoopData(view(), null, () => {}).textContent).not.toContain("ev/sentinel.json");
+    const open = renderLoopBody({ now: NOW, mission: null, board: null, autopilot: null, brain: null, evaluation: null, loop: view(), library: null }, null, () => {}, "sentinel");
+    expect(open.querySelector('[data-detail="sentinel"]')!.textContent).toContain("ev/sentinel.json");
     expect(renderLoopData(view({}, {}, { stale: true, age_hours: 130 }), null, () => {}).querySelector('[role="alert"]')!.textContent).toMatch(/Stale/);
   });
-  it("keeps 'connected' apart from 'proven': the ring core shows both, and graded attempts are listed but never counted", () => {
+  it("keeps 'process ran' apart from 'proven': the banner says Not yet, graded attempts are listed but never counted", () => {
     const d = view({}, {}, { efficiency: { ...view().efficiency, security: { active: 0, awaiting_approval: ["LX-0001"], graded: { pass: ["LX-0001"], fail: ["LX-0005", "LX-0006"], insufficient: [], inconclusive: [] }, rule: "r" } } });
-    const svg = loopRing(d, () => {});
-    expect(svg.querySelector('[data-core="operational"]')!.textContent).toBe("8 of 8 links carry output");
-    expect(svg.querySelector('[data-core="security"]')!.textContent).toBe("0 proven security improvements");
-    const g = renderLoopData(d, null, () => {}).querySelector(".loop-graded")!;
+    const el = renderLoopData(d, null, () => {});
+    // no scoreboard reply here: the card says Can't tell, and a graded PASS (LX-0001) is never shown as an improvement
+    expect(el.querySelector('.ov-card[data-card="better"] .ov-v')!.textContent).toBe("Can't tell");
+    expect(el.querySelector('.ov-card[data-card="better"] .ov-more')!.textContent).toContain("Proven improvements: 0.");
+    const g = el.querySelector(".loop-graded")!;
     expect(g.getAttribute("data-graded")).toBe("3"); expect(g.textContent).toMatch(/1 pass.*2 fail/); expect(g.textContent).toMatch(/Graded is not proven/);
+    expect(el.textContent).not.toMatch(/Loop efficiency/); expect(el.textContent).toMatch(/Process completion \(not bug finding\)/);
   });
-  it("efficiency says 'Not enough data' rather than a number when thin", () => {
+  it("process completion says 'Not enough data' rather than a number when thin", () => {
     expect(renderLoopData(view(), null, () => {}).querySelector(".loop-bar")!.textContent).toBe("Not enough data");
   });
   it("styles stop all motion under prefers-reduced-motion", () => {
     const css = readFileSync(join(__dirname, "../public/styles.css"), "utf8");
-    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{ \.conn-pulse \{ display: none; \}/);
+    expect(css).toMatch(/prefers-reduced-motion: reduce/); expect(readFileSync(join(__dirname, "../src/brain-hero.ts"), "utf8")).toMatch(/prefersReduced\(\)/);
   });
 });

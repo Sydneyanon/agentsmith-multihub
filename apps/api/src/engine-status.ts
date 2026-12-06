@@ -1,4 +1,5 @@
 import { readFileSync, readdirSync } from "node:fs";
+import { SCOREBOARD, SCOREBOARD_META } from "./engine/scoreboard.generated.js";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { FastifyInstance } from "fastify";
@@ -66,7 +67,20 @@ export function shapeError(error: unknown): { message: string; retryable: boolea
 type Row = Record<string, any>;
 export type EngineInfo = { build: BuildInfo; dataKind: DataKind; expectedMigrations: string[] | null };
 
+/**
+ * GET /v1/engine/scoreboard: the committed Phase 1 scoreboard (scoreboard.generated.ts, pinned by sha256 to
+ * eval/brief/P1-scoreboard/scoreboard.json), graded on dev only. Read-only, no database. The headline is metric 1:
+ * confirmed historical bugs (real dev pairs) found at the labelled location, out of the pairs analysed.
+ */
+export function scoreboardView() {
+  const m1 = SCOREBOARD.metrics["1_confirmed_historical_vulns_detected"];
+  return { schema: "engine-scoreboard/1", ...SCOREBOARD_META, data_kind: "dev", heldout: false,
+    headline: { caught: m1.at_location, of: m1.n, label: "real past bugs caught", basis: "metric 1, real dev pairs, found at the labelled function" },
+    scoreboard: SCOREBOARD };
+}
+
 export function registerEngineStatusRoutes(app: FastifyInstance, pool: Pool | undefined, info: EngineInfo): void {
+  app.get("/v1/engine/scoreboard", async (_request, reply) => { reply.header("cache-control", "no-store"); return scoreboardView(); });
   app.get("/v1/engine/status", async (_request, reply) => {
     reply.header("cache-control", "no-store");
     if (!pool) return reply.code(503).send({ error: "database_not_configured" });

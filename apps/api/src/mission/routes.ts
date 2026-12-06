@@ -2,6 +2,8 @@ import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import { overview, researchCandidates } from "../bounties/queries.js";
 import { REPLAY } from "./replay.generated.js";
+import { HUB_CSP } from "../hub-static.js";
+import { liveTvData, renderLiveTv } from "./live-tv.js";
 
 /**
  * GET /v1/mission: Mission Control, the main page (read-only). One request for the three live panels:
@@ -16,6 +18,12 @@ const ACTIVE = ["queued", "running", "awaiting_approval"];
 type Row = Record<string, any>;
 
 export function registerMissionRoutes(app: FastifyInstance, pool: Pool | undefined): void {
+  // the Live investigation as a plain, no-JavaScript page for an old TV browser (Grok b06039ef #17); behind the bearer token like /v1
+  app.get("/hub/live-tv", async (_request, reply) => {
+    reply.header("content-security-policy", HUB_CSP).header("x-content-type-options", "nosniff").header("referrer-policy", "no-referrer").header("cache-control", "no-store");
+    if (!pool) return reply.code(503).type("text/plain; charset=utf-8").send("no data: the database is not configured");
+    return reply.type("text/html; charset=utf-8").send(renderLiveTv(await liveTvData(pool)));
+  });
   app.get("/v1/mission", async (_request, reply) => {
     reply.header("cache-control", "no-store");
     if (!pool) return reply.code(503).send({ error: "database_not_configured" });
@@ -34,7 +42,7 @@ export function registerMissionRoutes(app: FastifyInstance, pool: Pool | undefin
               FROM workflow_steps s WHERE s.workflow_run_id = r.id) AS steps
          FROM workflow_runs r LEFT JOIN bounty_research_links l ON l.workflow_run_id = r.id LEFT JOIN bounty_programs p ON p.id = l.bounty_program_id
         WHERE r.status = ANY($1) AND r.workflow_type = 'repository_research' ORDER BY r.created_at DESC LIMIT 5`, [ACTIVE]),
-      q(`SELECT r.id, r.status, coalesce(r.completed_at, r.started_at, r.created_at) AS ended_at, l.repository, p.project_name FROM workflow_runs r LEFT JOIN bounty_research_links l ON l.workflow_run_id = r.id
+      q(`SELECT r.id, r.status, coalesce(r.completed_at, r.started_at, r.created_at) AS ended_at, l.repository, p.id AS bounty_id, p.project_name FROM workflow_runs r LEFT JOIN bounty_research_links l ON l.workflow_run_id = r.id
            LEFT JOIN bounty_programs p ON p.id = l.bounty_program_id WHERE r.workflow_type = 'repository_research' AND NOT (r.status = ANY($1)) ORDER BY coalesce(r.completed_at, r.started_at, r.created_at) DESC LIMIT 1`, [ACTIVE]),
     ]);
     const enabled = sources.filter((s) => s.enabled);

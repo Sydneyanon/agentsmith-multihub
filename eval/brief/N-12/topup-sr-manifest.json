@@ -1,0 +1,85 @@
+{
+ "schema": "agentsmith-real-pairs/1/topup-manifest",
+ "rule": "agentsmith-n12-heldout/2",
+ "rule_version": "1.1 + amendments 1, 2 and 3 (amendment 3 not yet passed by Grok)",
+ "class": "signature-replay",
+ "status": "HELD, not sealed into /2. Does not count toward /2, its manifest or readiness gate G2 until Grok verifies every label against its diff and takes custody (TSK 25).",
+ "pairs": [
+  {
+   "vulnerable_sha256": "01ee1c1daabf1352c205c34024000285ffb3e586b6d0d593a21b034df79d31d7",
+   "fixed_sha256": "8e78ad8dfe0759433f05aaaeee206a88ddf851e378e8cc46881d8d00cd6edc55",
+   "label_sha256": "74f7b12b7f0c42db932c2cc9f1475bc086075f3a21fa20cd160d699e5437be05",
+   "project_sha256": "eb99575baf1640063874ababd28e3a74795b49a09940daccf8e9e0a8b37e5950"
+  },
+  {
+   "vulnerable_sha256": "7cd2c69a7a40d567f63069cab174c273c464f17c85df7e6d7055d8e6d67c8c22",
+   "fixed_sha256": "670b67fb1833aab61859e4dbd7723fe8b381d3d46b9006abb85f37225434e598",
+   "label_sha256": "93fb5b85ec48771ce30b3502e3f62df5298032bc82c68a761efddd477781bbea",
+   "project_sha256": "84241deb1c2c5444551e506b49ea85d700dd3be7eb5b83fac1e8aa4d66a4792b"
+  },
+  {
+   "vulnerable_sha256": "865dade4ce13408898b325d15786f02264ad2d1ed061116a768830ee7b9ad6f4",
+   "fixed_sha256": "4e4d8e12626b0c8117b2d798f468b98c0f9f359ddde7646bf0c4e91f08835654",
+   "label_sha256": "a0ade42241e2bf6bf744cdc39f9af7c966c74d0be31078393e79826197e2cb1e",
+   "project_sha256": "25e3a4493ae3957a30b8547243e0dfd61841f26cc6628ef64c10f99cd58c3231"
+  }
+ ],
+ "project_sha256_scheme": "sha256(\"agentsmith-n12-heldout/2:project:\" + lowercase owner/repository); /2's manifest exposes no project hashes, so the cross-set cap (at most 2 per project) is checked by Grok at custody",
+ "counts": {
+  "pairs": 3,
+  "projects": 3,
+  "by_class": {
+   "signature-replay": 3
+  },
+  "projects_by_class": {
+   "signature-replay": 3
+  },
+  "max_pairs_per_project_in_topup": 1
+ },
+ "search": {
+  "started_utc": "2026-12-06T06:10:37Z",
+  "stopped_utc": "2026-12-06T06:29:02Z",
+  "stop_reason": "3 qualifying pairs",
+  "wall_clock_minutes": 19,
+  "examined": 30,
+  "accepted": 3,
+  "set_aside": {
+   "duplicate of an existing /2 pair (file sha256)": 2,
+   "excluded by step 3 (hash lists / Library titles)": 4,
+   "no public fix commit (or no public vulnerable commit in the fix repository)": 5,
+   "could not clone/fetch": 2,
+   "severity (invalid, out of scope, or no medium/high)": 6,
+   "class not in rule": 2,
+   "labelled function unchanged or absent in the vulnerable file": 4,
+   "root cause not confirmed": 1,
+   "fix not isolable": 1
+  },
+  "pre_screened_not_examined": {
+   "excluded by step 3 (Library titles)": 1,
+   "searcher's stricter Library title check": 1
+  },
+  "project_cap_hits": 0,
+  "tie_breaks_applied": 0
+ },
+ "exclusion_sources": {
+  "sealed_projects_sha256": "a841e7bf0a1a2c8bcf917257f1dfc21154a04bda7601631da96a2ba8c6620b54",
+  "dev_pool_projects_sha256": "61e152a545f3217da6ddf888222efa91c7ffe8c77f04243a5710249ed23e91e7",
+  "rp2_exclusions": "eval/brief/RP-2/exclusions.json, every recorded source hash verified against the committed files and the /1 candidate-file hash in heldout-2-sidecar.json",
+  "in_code": "eval/blind-exclusions.json, reserved name tokens, Library DeFiHackLabs titles (counts only)",
+  "pair_level": "no file sha256 shared with eval/brief/Q-017/heldout-manifest.json or eval/brief/N-12/heldout-2-manifest.json"
+ },
+ "tarball": {
+  "path": "<scratchpad>/sealed-topup-2/topup-sr.tar (outside the repository, mode 600)",
+  "command": "tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -cf topup-sr.tar topup-sr",
+  "sha256": "5b2f5a1f79e101fc6b65a5d012a86b05954ff79b36abf0501b8baa2d5ce4cde8",
+  "entries": "3 pair directories (vulnerable.sol, fixed.sol, label.json) and search-log.json",
+  "search_log_sha256": "4193267ef88743069fd7364bcda5c906d7c47b918ebfea85cb7ba377682332e1",
+  "encrypted": false
+ },
+ "notes": {
+  "tools": "No engine, analyser, compiler or AgentSmith tool was run on any candidate.",
+  "plaintext": "All plaintext copies and scratch files were deleted after the tarball was written and hashed.",
+  "label": "the search agent shares the author's model family; Grok's label check (v1.1 step 10) is the control"
+ },
+ "manifest_sha256": "3880621dd5f098faa8f09b46d6e31a733fbb24725d4b752b4196bbbe744ee0e5"
+}

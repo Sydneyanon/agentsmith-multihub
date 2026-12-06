@@ -44,6 +44,7 @@ export function readInputs(): ReadinessInputs {
     rates: json("eval/brief/N-13/rates.json"),
     workflows: readdirSync(join(ROOT, ".github/workflows")).filter((f) => /\.ya?ml$/.test(f)).map((f) => text(`.github/workflows/${f}`)!),
     forgeView: text("eval/brief/P2-misses/forge-view.txt"),
+    honestMatrix: json("eval/brief/B5/honest-matrix.json"),
   };
 }
 

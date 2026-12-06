@@ -1,3 +1,4 @@
+import { blurb } from "./plain.js";
 import { clear, h, type Child } from "./dom.js";
 import { ApiError } from "./api.js";
 import { chip, empty, errorState, loadInto, loading, panel } from "./components.js";
@@ -66,7 +67,7 @@ export function renderCouncil(ctx: Ctx, id: string | undefined): HTMLElement {
 function listView(ctx: Ctx): HTMLElement {
   const root = h("div", { class: "view view-council" });
   const killBox = h("div", {}); const list = h("div", {}); const tokens = h("div", {});
-  const head = h("div", { class: "view-head" }, h("h1", {}, "Council"), h("p", { class: "muted" }, "Talk with Claude, Grok and GPT. In a refine thread they improve your idea by discussing it among themselves and close with a summary for you to decide on."));
+  const head = h("div", { class: "view-head" }, h("h1", {}, "Council"), blurb("council"), h("p", { class: "muted small" }, "In a refine thread they improve your idea by discussing it among themselves and close with a summary for you to decide on."));
   const loadList = () => loadInto(list, () => ctx.api.get<{ installed: boolean; global_kill: boolean; items: ThreadListItem[] }>("/v1/council/threads"), (d) => {
     clear(killBox);
     if (!d.installed) return empty("The Council is not installed here", "Draft migration 0049 (Council) is not applied in this environment, so no thread can be stored.");

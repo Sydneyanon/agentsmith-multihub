@@ -1,0 +1,46 @@
+{
+ "case_id": "vuln:sb-reentrancy-0x7a8721a9d64c74da899424c1b52acbf58ddc9782",
+ "side": "vulnerable",
+ "entry": "sb-reentrancy-0x7a8721a9d64c74da899424c1b52acbf58ddc9782",
+ "kind": null,
+ "control_ids": [
+  "mut-re-guard-reentrancy-0x7a8721a9d64c74da899424c1b52acbf58ddc9782",
+  "mut-re-transfer-reentrancy-0x7a8721a9d64c74da899424c1b52acbf58ddc9782"
+ ],
+ "n13_included": true,
+ "source_sha256": "4fee7cec2eb4c8148a48a3c1bfcd93d2b4bde92930b0f991f31132c2bf70cfd2",
+ "anchor": {
+  "file": "R.sol",
+  "contract": "PrivateDeposit",
+  "function": "CashOut"
+ },
+ "status": "derived",
+ "outcome": "supports",
+ "code": "oracle_fired",
+ "effect_tier": "loss",
+ "observations": {
+  "deployed": true,
+  "honestPaid": true,
+  "mech": true,
+  "reentered": true,
+  "innerReverted": false,
+  "extra": true,
+  "profit": true
+ },
+ "abstention": null,
+ "failure": null,
+ "forge_runs": 2,
+ "tools_verified": true,
+ "solc": "0.4.26",
+ "test_sha256": "eb305c110c6be9251edde255bb20657366ae90e4df970c99c74c127da827de6d",
+ "template": "T-RE-CALLBACK@1",
+ "raw_output_sha256": [
+  "383c531bff62acc351248f09a38d802ae3d7338886a46ae878e9fce151c9cc3a",
+  "733f197ce9c799dd82df9ceb09d4bd75133a4a063924d24065f77b81b1e41951"
+ ],
+ "raw_outputs": [
+  "eval/brief/B10/qualification-raw/vuln_sb-reentrancy-0x7a8721a9d64c74da899424c1b52acbf58ddc9782/forge-run-1.txt",
+  "eval/brief/B10/qualification-raw/vuln_sb-reentrancy-0x7a8721a9d64c74da899424c1b52acbf58ddc9782/forge-run-2.txt"
+ ],
+ "wall_ms": 3744
+}

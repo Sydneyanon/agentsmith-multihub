@@ -1,0 +1,54 @@
+{
+ "case_id": "vuln:sb-reentrancy-0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e",
+ "side": "vulnerable",
+ "entry": "sb-reentrancy-0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e",
+ "kind": null,
+ "control_ids": [
+  "mut-re-guard-reentrancy-0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e",
+  "mut-re-transfer-reentrancy-0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e"
+ ],
+ "n13_included": true,
+ "source_sha256": "97cddcc2e1d7b1121e6c1e58a8daa841e86697f858a44195c26fe2be3592e98a",
+ "anchor": {
+  "file": "R.sol",
+  "contract": "PrivateBank",
+  "function": "CashOut"
+ },
+ "status": "derived",
+ "outcome": "inconclusive",
+ "code": "attack_not_executed",
+ "effect_tier": null,
+ "observations": {
+  "deployed": true,
+  "honestPaid": false,
+  "mech": true,
+  "reentered": false,
+  "innerReverted": false,
+  "extra": false,
+  "profit": false
+ },
+ "abstention": null,
+ "failure": null,
+ "forge_runs": 2,
+ "tools_verified": true,
+ "solc": "0.4.26",
+ "test_sha256": "cd12d3cdf94a3b77671f0f523dcc9ce0b025896bc0dca60c21dbe7cc3323c876",
+ "template": "T-RE-CALLBACK@2",
+ "constructor_args": [
+  {
+   "index": 0,
+   "type": "address",
+   "value": "0xD0D0",
+   "rule": "address: the deployer"
+  }
+ ],
+ "raw_output_sha256": [
+  "6f255d8b051535bb1402ee0a3db4d20eecbdd27f8af1657f286d5bd6572dd390",
+  "0259f4cb2939b6866fbd231cd8daafd5d80e5c75f06770085228a7cb31c049bc"
+ ],
+ "raw_outputs": [
+  "eval/brief/B10/qualification-3-raw/vuln_sb-reentrancy-0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e/forge-run-1.txt",
+  "eval/brief/B10/qualification-3-raw/vuln_sb-reentrancy-0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e/forge-run-2.txt"
+ ],
+ "wall_ms": 2858
+}

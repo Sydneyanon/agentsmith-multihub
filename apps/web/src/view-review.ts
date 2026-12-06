@@ -1,3 +1,4 @@
+import { blurb } from "./plain.js";
 import { h } from "./dom.js";
 import { ApiError } from "./api.js";
 import { liveInto } from "./live.js";
@@ -41,7 +42,7 @@ export function findingsBody(f: ReviewFindings): HTMLElement {
   const order: Tier[] = ["reproduced", "supported", "inconclusive", "hypothesis", "weakened"];
   return h("div", { class: "rv-findings" },
     h("div", { class: "rv-tiers" }, ...order.map((t) => h("div", { class: `tone-${TIER_LABEL[t][1]}` }, h("b", {}, String(f.by_tier[t] ?? 0)), h("span", {}, TIER_LABEL[t][0])))),
-    h("p", { class: "callout" }, "Confirm and Reject arrive with the human-review step (not built yet). The tier shown is computed from stored records; severity and submission are always yours, and nothing is submitted automatically."),
+    h("p", { class: "callout" }, "“Reproduced” means a real exploit test supported the lead. It is not a confirmed bug: only you can confirm one, by recording your verdict on the lead from the Brain page. Severity and submission are always yours, and nothing is submitted automatically."),
     f.items.length ? h("div", { class: "rv-list" }, ...f.items.map(findingCard)) : h("p", { class: "muted" }, f.snapshots ? "No findings recorded." : "No investigation has run in this database yet, so there are no findings to review."));
 }
 
@@ -62,6 +63,6 @@ export function renderReview(ctx: Ctx): HTMLElement {
     (e: unknown) => { const b = e instanceof ApiError ? (e.body as { error?: string } | undefined) : undefined; if (b?.error === "approvals_not_installed") return null; throw e; }),
   (items) => (items === null ? notActive() : proposalsBody(items)));
   liveInto(finds, () => ctx.api.get<ReviewFindings>("/v1/review/findings"), (f) => findingsBody(f));
-  return h("div", { class: "view" }, h("div", { class: "view-head" }, h("h1", {}, "Review"), h("p", { class: "muted small" }, "What is waiting for you: approvals to sign, and findings to confirm.")),
+  return h("div", { class: "view" }, h("div", { class: "view-head" }, h("h1", {}, "Review"), blurb("review")),
     h("h2", {}, "Waiting for your approval"), props, h("h2", { class: "rv-h" }, "Findings · evidence ladder"), finds);
 }

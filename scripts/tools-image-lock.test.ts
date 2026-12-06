@@ -50,13 +50,14 @@ describe("Q-018 wide lock (deploy/tools/tools.lock.q018-wide.json)", () => {
     expect(strip(wide)).toEqual(strip(active));
   });
   it("pins every added solc by exact version and the published solc-bin sha256, downloaded from the official GitHub release", () => {
-    const list = new Map<string, string>([["0.5.7", "810c52cff29511f95c44f9a1ae2b11c04598d413d6ffa37bdb19415926fb5b37"], ["0.8.29", "18d418a40dc04d17656b1b5c8a7b35cfbab8942b51f38d005d5b59e8aa6637e0"]]);
+    const list = new Map<string, string>([["0.5.7", "810c52cff29511f95c44f9a1ae2b11c04598d413d6ffa37bdb19415926fb5b37"], ["0.5.12", "70b6f0a355385c5aea26c761b2e58b3216aa564f41e4e156813be3c47a66ae9c"], ["0.6.2", "109ca8c6b92f4548e78c72a64c47c614617d7b2b5e4b6f8b9e7d654fc5186365"], ["0.6.4", "96ddd81ea7d94d6e7f1135f7b11ab1d0635ad5585ed94147f1fe39b1ab7266fb"], ["0.6.6", "5d8cd4e0cc02e9946497db68c06d56326a78ff95a21c9265cfedb819a10a539d"], ["0.6.7", "20263aa17c2e7ca8c10ecd3d4242df61db9d549bc1ddb72b9a387c0c1136c1cf"], ["0.6.8", "9f76167c78635cd048ca30e75d9dade57ea6f0d03b83384d640d5da38e8c580d"], ["0.6.10", "68c414ba78325570a34817a829b1f3c62a18985708a2509729b50f79829a374b"], ["0.8.0", "64016310a57caf1af76a3610f1f94c8848c04c9673e7fa268492e608918a4bdc"], ["0.8.6", "abd5c4f3f262bc3ed7951b968c63f98e83f66d9a5c3568ab306eac49250aec3e"], ["0.8.7", "003d75383e45212f9812d0b6add90329fd3b239e6c378d2882f61f9345896d99"], ["0.8.12", "556c3ec44faf8ff6b67933fa8a8a403abe82c978d6e581dbfec4bd07360bfbf3"], ["0.8.14", "d5b027c86c0f8fecc024d5d4f95d8ea48d8a942d79970310e342370532b502f0"], ["0.8.16", "1632786c6c1f856a4a899232ec975a12f305118f43cce90e724ed0b2eebfeee1"], ["0.8.21", "f2857a898be15c69e8de5598dcd3f3e169e94964a0ce9a0bbb1b111f145a81df"], ["0.8.24", "fb03a29a517452b9f12bcf459ef37d0a543765bb3bbc911e70a87d6a37c30d5f"], ["0.8.29", "18d418a40dc04d17656b1b5c8a7b35cfbab8942b51f38d005d5b59e8aa6637e0"]]); // all 17, from solc-bin linux-amd64/list.json (sha256 a2e356d3…)
     for (const a of wide.artifacts.filter((x) => ADDED.includes(x.version) && x.name === "solc")) {
       expect(a.url).toBe(`https://github.com/ethereum/solidity/releases/download/v${a.version}/solc-static-linux`);
       expect(a.sha256).toMatch(/^[0-9a-f]{64}$/); expect(a.install).toEqual({ to: `solc/${a.version}/solc`, sha256: a.sha256 });
       expect(a.checksum_source).toMatch(/^published: ethereum\/solc-bin linux-amd64\/list\.json \(file sha256 a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609\), build solc-linux-amd64-v/);
-      if (list.has(a.version)) expect(a.sha256).toBe(list.get(a.version));
+      expect(a.sha256).toBe(list.get(a.version));
     }
+    expect(wide.artifacts.filter((x) => ADDED.includes(x.version) && x.name === "solc").length).toBe(17);
   });
   it("no file the active lock compiles changes compiler: every added version is below the highest pinned (0.8.33)", () => {
     const wideSolc = readToolsLock(WIDE).lock.artifacts.filter((a) => a.name === "solc").map((a) => a.version);

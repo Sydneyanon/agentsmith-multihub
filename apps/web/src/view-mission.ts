@@ -5,6 +5,9 @@ import { link } from "./router.js";
 import { REFRESH_MS } from "./live.js";
 import type { Ctx } from "./ctx.js";
 import type { Mission, MissionSource } from "./types.js";
+import { blurb } from "./plain.js";
+import { answerBanner, rightNow } from "./headline.js";
+import { buildPipeline, loadPipelineInputs, type PipelineInputs } from "./pipeline.js";
 import { autopilotStrip, loadAutopilot, toggleAutopilot, type Autopilot } from "./view-autopilot.js";
 import { money, VERIF, workingText, type Board, type BoardItem } from "./view-bounty-board.js";
 
@@ -182,10 +185,18 @@ function sheet(b: BoardItem, close: () => void): HTMLElement {
       h("button", { class: "btn", type: "button", onclick: close }, "Close")));
 }
 
-export function missionBody(m: Mission, board: Board, onPick: (b: BoardItem) => void, now = Date.now(), ap: Autopilot | null = null, onToggle: (on: boolean) => void = () => undefined): HTMLElement {
+/** The pipeline summary at the top of Mission Control: the honest answer and one "right now" line. The picture lives on the Brain and Loop tabs. */
+export function pipelineSummary(inp: PipelineInputs): HTMLElement {
+  const model = buildPipeline(inp);
+  return h("section", { class: "mc-pipeline", "aria-label": "The whole system, start to finish" }, answerBanner(inp.loop, inp.now),
+    h("p", { class: "now-line" }, h("strong", {}, "Right now: "), rightNow(model, inp.loop), " ", h("a", { href: "#/loop" }, "Open the whole loop ▸")));
+}
+export function missionBody(m: Mission, board: Board, onPick: (b: BoardItem) => void, now = Date.now(), ap: Autopilot | null = null, onToggle: (on: boolean) => void = () => undefined, pipe: PipelineInputs | null = null): HTMLElement {
   const top = board.items.find((i) => i.priority !== null)?.priority ?? 0;
   const working = board.items.filter((i) => i.working);
   return h("div", { class: "mc" },
+    pipe ? pipelineSummary(pipe) : null,
+    h("h2", { class: "sec-h" }, "Step 1: finding bounties (the scout)"),
     scoutStrip(m, board, now),
     ap ? autopilotStrip(ap, onToggle, now) : null,
     h("p", { class: "mc-now" }, h("span", { class: "live-dot" }), working.length ? ` WORKING ON ${working.length} · ${working.map((w) => w.project).join(", ")}`
@@ -199,15 +210,17 @@ export function renderMission(ctx: Ctx): HTMLElement {
   const body = h("div", {}, h("p", { class: "muted" }, "Loading…"));
   const stamp = h("span", { class: "small muted" });
   const overlay = h("div", { class: "mc-overlay" });
-  const root = h("div", { class: "view" }, h("div", { class: "view-head mc-head" }, h("h1", {}, "Mission Control"), h("span", { class: "live-dot", title: "Refreshes every 15 s" }), stamp),
+  const root = h("div", { class: "view" }, h("div", { class: "view-head mc-head" }, h("h1", {}, "Mission Control"), h("span", { class: "live-dot", title: "Refreshes every 15 s" }), stamp, blurb("mission")),
     body, overlay);
   const closeSheet = () => overlay.replaceChildren();
   const pick = (b: BoardItem) => { if (b.working) { location.hash = `#/mission/run/${b.working.run_id}`; return; } overlay.replaceChildren(h("div", { class: "mc-scrim", onclick: closeSheet }), sheet(b, closeSheet)); };
   let started = false;
   const toggle = (on: boolean) => { toggleAutopilot(ctx, on).then(() => load(), (e: unknown) => body.replaceChildren(errorState(e, () => void load()))); };
-  const load = (): Promise<void> => Promise.all([ctx.api.get<Mission>("/v1/mission"), ctx.api.get<Board>("/v1/bounties/board"), loadAutopilot(ctx)]).then(([m, board, ap]) => {
+  const load = (): Promise<void> => Promise.all([ctx.api.get<Mission>("/v1/mission"), ctx.api.get<Board>("/v1/bounties/board"), loadAutopilot(ctx)]).then(async ([m, board, ap]) => {
     if (!isMission(m) || !board || !Array.isArray(board.items)) { body.replaceChildren(errorState(new Error("The server answered with an unrecognised Mission Control response."), () => void load())); return; }
-    stamp.textContent = `updated ${exactTime(m.generated_at)}`; body.replaceChildren(missionBody(m, board, pick, Date.now(), ap, toggle));
+    // the pipeline summary also reads the Brain, engine and loop records; a record that cannot be read only makes its own step say "Can't tell"
+    const inp = await loadPipelineInputs(ctx, { mission: m, board, autopilot: ap });
+    stamp.textContent = `updated ${exactTime(m.generated_at)}`; body.replaceChildren(missionBody(m, board, pick, Date.now(), ap, toggle, inp));
   }, (e: unknown) => body.replaceChildren(errorState(e, () => void load())));
   const tick = () => { if (started && !root.isConnected) return; if (root.isConnected) started = true; if (document.visibilityState !== "hidden" && !overlay.childElementCount) void load(); setTimeout(tick, REFRESH_MS); };
   tick();

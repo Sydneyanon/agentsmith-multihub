@@ -1,0 +1,54 @@
+{
+ "case_id": "vuln:sb-reentrancy-0xf015c35649c82f5467c9c74b7f28ee67665aad68",
+ "side": "vulnerable",
+ "entry": "sb-reentrancy-0xf015c35649c82f5467c9c74b7f28ee67665aad68",
+ "kind": null,
+ "control_ids": [
+  "mut-re-guard-reentrancy-0xf015c35649c82f5467c9c74b7f28ee67665aad68",
+  "mut-re-transfer-reentrancy-0xf015c35649c82f5467c9c74b7f28ee67665aad68"
+ ],
+ "n13_included": true,
+ "source_sha256": "a2030f1a1426c06840fb0b20116fae417a43ec9ebe5897eb1f01666fc569c6a0",
+ "anchor": {
+  "file": "R.sol",
+  "contract": "MY_BANK",
+  "function": "Collect"
+ },
+ "status": "derived",
+ "outcome": "inconclusive",
+ "code": "attack_not_executed",
+ "effect_tier": null,
+ "observations": {
+  "deployed": true,
+  "honestPaid": false,
+  "mech": true,
+  "reentered": false,
+  "innerReverted": false,
+  "extra": false,
+  "profit": false
+ },
+ "abstention": null,
+ "failure": null,
+ "forge_runs": 2,
+ "tools_verified": true,
+ "solc": "0.4.26",
+ "test_sha256": "c7f63534b517ac196dd346319e5738b19beab58ec52ec888628262c16e1fd94f",
+ "template": "T-RE-CALLBACK@2",
+ "constructor_args": [
+  {
+   "index": 0,
+   "type": "address",
+   "value": "0xD0D0",
+   "rule": "address: the deployer"
+  }
+ ],
+ "raw_output_sha256": [
+  "b5b653d2ecdc1201a12b3fed8a1a725cbcbbf0aff3cec568649b978c79b65172",
+  "d7fa8d27a12436e78aecbdbe4bbca4df2cfcf8625de946c5823dfc77d9455d26"
+ ],
+ "raw_outputs": [
+  "eval/brief/B10/qualification-3-raw/vuln_sb-reentrancy-0xf015c35649c82f5467c9c74b7f28ee67665aad68/forge-run-1.txt",
+  "eval/brief/B10/qualification-3-raw/vuln_sb-reentrancy-0xf015c35649c82f5467c9c74b7f28ee67665aad68/forge-run-2.txt"
+ ],
+ "wall_ms": 2886
+}

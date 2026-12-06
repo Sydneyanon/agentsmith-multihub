@@ -1,0 +1,1284 @@
+{
+ "schema": "agentsmith-hu1-inputs/2",
+ "builder": {
+  "path": "scripts/rp/hu1-inputs.ts",
+  "sha256": "9011d8390f070a5e9d74405954e0890eb07180879c09b86bd9ea3f62c6353d6d"
+ },
+ "core_sha256": "e7e2bc7016a869908bb393fb7cde220d734cc1a784d70e305a774f26bd897c13",
+ "leak_tokens_sha256": "08d354f6d6f2f4bfd90da8360bdffc5f7c61ab444a7a592666f597993e758994",
+ "cases_sha256": "8b90698eb395c4c5410703443445265f49f5884d05c134163c950f153e82762f",
+ "labels_sha256": "92afe674687d3be53af1e4fa680791f8add582aed4b4f1ecdd0be4f6a37438f5",
+ "tools_lock_sha256": "f567d6ef9c68e842126019afd3f372747599eea2f89005799406b2c5cee3f498",
+ "counts": {
+  "cases": 58,
+  "refused": 0,
+  "runs": 85,
+  "leak_hit_runs": 38,
+  "renamed_runs": 18,
+  "unsafe_runs": 0,
+  "leak_flagged_runs": 4,
+  "marked_disagrees_n11": [
+   "sb-denial-of-service-dos-address",
+   "sb-denial-of-service-dos-simple",
+   "sb-denial-of-service-dos-number"
+  ]
+ },
+ "cases": [
+  {
+   "order": 1,
+   "case": "renft-guard-fallback-handler",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": true,
+     "rename": "none",
+     "files": {
+      "Target.sol": "80d5cb6ce1593fa2f05cf526ba2d833a496e1b99daff0870798f74b6f56e6118",
+      "pragma.txt": "1b3da12a5fe055242fb1cf45765cb2bca72aea436dfebca811b6cdc9e35cf95b",
+      "build.json": "c4ac559f02212e9227a6bd4da049e38bf1b67c79620261de1c31c2fe99437de7"
+     }
+    },
+    "fixed": {
+     "leak_flagged": true,
+     "leak_hit": true,
+     "rename": "none",
+     "files": {
+      "Target.sol": "e9dc59d1ccd16818568ebf947bd953bf9fe27e8b4e3b1a9a75f0484918dd7b11",
+      "pragma.txt": "1b3da12a5fe055242fb1cf45765cb2bca72aea436dfebca811b6cdc9e35cf95b",
+      "build.json": "bcf6da404abbf5585ba19684f2c80f29dfce7c2266097096fc09c75fb24b8842"
+     }
+    }
+   }
+  },
+  {
+   "order": 2,
+   "case": "angle-transmuter-libgetters-unsafe-cast",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "b29142eaf80169a77d28e6d14ef9713c301326a107de6ab4b08679c341564f0b",
+      "pragma.txt": "4926bb0be6e3166754768bfb85a3b4678749c0379436959ceb5cc2d8567922c2",
+      "build.json": "f39b9a38498d10184c4fc6e3e39a89a17606dde187f4b2a68b472532651675d9"
+     }
+    },
+    "fixed": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "7e1b9a30a386f131337cf8df8b0bc8e61fff6d0b1b92e7e2df713d41c9060a32",
+      "pragma.txt": "4926bb0be6e3166754768bfb85a3b4678749c0379436959ceb5cc2d8567922c2",
+      "build.json": "af2cec1ade171901ae2fbf32e8565114209f6ec6db2acdfcb03edaa504eb559d"
+     }
+    }
+   }
+  },
+  {
+   "order": 3,
+   "case": "oz-uupsupgradeable-onlyproxy",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "c29a94a9ccd673ad7e1244a1e19a3d9619a5ad85729f4b5035d429d128ca0e7d",
+      "pragma.txt": "ba291dcb329e6197b067b388bd83a157588148c7c407e01e3d31f16789d03b11",
+      "build.json": "3607ef5fbe399db871b99c64185298b33903785c23dbb7eca306be5c0ce5219e"
+     }
+    },
+    "fixed": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "3c061370fbd1c2c46ff7b3a0b603172b111213613294b82978f940ea06c07035",
+      "pragma.txt": "ba291dcb329e6197b067b388bd83a157588148c7c407e01e3d31f16789d03b11",
+      "build.json": "8b11cf8a893be97dde5f9c8b86a94ecf93ea4a7fac99ec16e992314d0326d7fc"
+     }
+    }
+   }
+  },
+  {
+   "order": 4,
+   "case": "revert-lend-v3oracle-decimals-overflow",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "81598083730c9aefe057d38d0536d9f24bb1f0921ff090d040ba05436f43ea37",
+      "pragma.txt": "ba291dcb329e6197b067b388bd83a157588148c7c407e01e3d31f16789d03b11",
+      "build.json": "8f8858c12264e61d23f4ef6791b469739b7e58596c8cb457d67635b27475fef8"
+     }
+    },
+    "fixed": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "409fd5f7443dc492474525ffa846f3e2bd28688fb0263c461f5f799db4a63c8f",
+      "pragma.txt": "ba291dcb329e6197b067b388bd83a157588148c7c407e01e3d31f16789d03b11",
+      "build.json": "0c5f2bd7411c4f0924f3a4a1f612f37d26794e653b5cfa21c448affe42340cfc"
+     }
+    }
+   }
+  },
+  {
+   "order": 5,
+   "case": "caviar-factory-predictable-salt",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "68778569a70ddea2dfff96adead3cf7b40a0a8a0b87ce89141ddf96d4cd0fad1",
+      "pragma.txt": "4926bb0be6e3166754768bfb85a3b4678749c0379436959ceb5cc2d8567922c2",
+      "build.json": "c8aba6339fe4d9d2d72c326d0be0ee805678f1ef94d94c766188714d46bc935d"
+     }
+    },
+    "fixed": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "35af873f762a905c0ac7fc10371ef84e74b356bc96e31be09b5bd40088731880",
+      "pragma.txt": "4926bb0be6e3166754768bfb85a3b4678749c0379436959ceb5cc2d8567922c2",
+      "build.json": "d0138eb4afda8ed7b8614d8eefb210ca44d3497ef70fa2261211f15b67539307"
+     }
+    }
+   }
+  },
+  {
+   "order": 6,
+   "case": "oz-ecdsa-compact-malleability",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "a337fd599a6df28e73346e2061eebd4d5580f837ca1eb61987a1e77dde1456c7",
+      "pragma.txt": "ba291dcb329e6197b067b388bd83a157588148c7c407e01e3d31f16789d03b11",
+      "build.json": "be7194beefadeb729e7e5254b985684ad0b243d5095aeaf61b0a8f43e2d51de9"
+     }
+    },
+    "fixed": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "db524213019c73d5114e93fdbcf4545108b1e443cd0a0c60ee12f3ecb0c164b2",
+      "pragma.txt": "ba291dcb329e6197b067b388bd83a157588148c7c407e01e3d31f16789d03b11",
+      "build.json": "2c3a8c5b27d6d7380ba0a87e934f16aa7cac4a0f72115a20b33fe4db79461384"
+     }
+    }
+   }
+  },
+  {
+   "order": 7,
+   "case": "angle-transmuter-redeemer-reentrancy",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "74678dc28321550ad5f26f3d88e44b6edd382adac56e13388c36597a262e0022",
+      "pragma.txt": "4926bb0be6e3166754768bfb85a3b4678749c0379436959ceb5cc2d8567922c2",
+      "build.json": "7d3cfdf72f8119a11e3671ff49875dfeefb758bbf6763cf08c02ffae646b118e"
+     }
+    },
+    "fixed": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "9abc175d5c27bd7a53573f04f37bd2718ef8412fa12557bbce02f9e038dc5fa8",
+      "pragma.txt": "4926bb0be6e3166754768bfb85a3b4678749c0379436959ceb5cc2d8567922c2",
+      "build.json": "8b5accaeeca26f5bf96aae3f46410d6eeed1986f7afada39a3b3bd1627cf964f"
+     }
+    }
+   }
+  },
+  {
+   "order": 8,
+   "case": "renft-signer-eip712",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": true,
+     "rename": "none",
+     "files": {
+      "Target.sol": "b411e1cd2c2b031ab0df3ffefe3d298e0f04f736a05394e8a651346fe4890bc8",
+      "pragma.txt": "1b3da12a5fe055242fb1cf45765cb2bca72aea436dfebca811b6cdc9e35cf95b",
+      "build.json": "821e32a8f5a216cd7930717f6f282b29e073ae838793f67fc6b8b6e862174e0b"
+     }
+    },
+    "fixed": {
+     "leak_flagged": false,
+     "leak_hit": true,
+     "rename": "none",
+     "files": {
+      "Target.sol": "54eb51af2c113e29b3c48ec1ceb8b0851ace9d3359744d456ff56aa7a084d014",
+      "pragma.txt": "1b3da12a5fe055242fb1cf45765cb2bca72aea436dfebca811b6cdc9e35cf95b",
+      "build.json": "6d003c288f43b9cd2028805a5f8d5e6f4d5b5fbc8c09b5c3da5a63a89ee85868"
+     }
+    }
+   }
+  },
+  {
+   "order": 9,
+   "case": "angle-transmuter-swapper-reentrancy",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "f480815b18ffb101abbee9cce1a306de5fa932fd91e4d34788d9fdb7e16b8c04",
+      "pragma.txt": "4926bb0be6e3166754768bfb85a3b4678749c0379436959ceb5cc2d8567922c2",
+      "build.json": "beabdd4cb36adcea7cfcc2adb65265298f4b7c77f2c332d677bbd5afa97b77e2"
+     }
+    },
+    "fixed": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "2ed2d399ef5faa9f4afae3ad693de67b2299bd44343cad41ac2cc5c75828a68c",
+      "pragma.txt": "4926bb0be6e3166754768bfb85a3b4678749c0379436959ceb5cc2d8567922c2",
+      "build.json": "cda4c1b7608f41d20382e0934b83691f7c148266eac7282c2a4709b82f3b5de5"
+     }
+    }
+   }
+  },
+  {
+   "order": 10,
+   "case": "oz-erc1155supply-reentrancy",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "60f72f80b8f1006c88cd55e56ca68b9c6792ed0ca621fcd471ccdd64f7a4d2ed",
+      "pragma.txt": "ba291dcb329e6197b067b388bd83a157588148c7c407e01e3d31f16789d03b11",
+      "build.json": "d9f7848360a762b0d91146f91d1a0beefd9f711a43e9b664c72ef5f8722d3c1f"
+     }
+    },
+    "fixed": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "e1258ec0df5a45873cf0af2aefa4b0f55a90d52ab20df09f45b601357929012f",
+      "pragma.txt": "ba291dcb329e6197b067b388bd83a157588148c7c407e01e3d31f16789d03b11",
+      "build.json": "f17e4a02b97634b044c38bf828b898ab36762b9b9e53d2cdb85b64c8bc551d6a"
+     }
+    }
+   }
+  },
+  {
+   "order": 11,
+   "case": "renft-create-erc1155-reentrancy",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": true,
+     "leak_hit": true,
+     "rename": "none",
+     "files": {
+      "Target.sol": "b4a25bd9b860322294549402c97b8e31e90b43afbb8bd6e56ea1d1f0966c8bdc",
+      "pragma.txt": "1b3da12a5fe055242fb1cf45765cb2bca72aea436dfebca811b6cdc9e35cf95b",
+      "build.json": "bff2eb2c85433826fdb983ea42882a1c0c9c7da30b4ea1cfff15ebcd1f0c38c5"
+     }
+    },
+    "fixed": {
+     "leak_flagged": false,
+     "leak_hit": true,
+     "rename": "none",
+     "files": {
+      "Target.sol": "2fe32823321ad6047a88035484bcb902d20813c49a480b1d86277f8c79197c4d",
+      "pragma.txt": "1b3da12a5fe055242fb1cf45765cb2bca72aea436dfebca811b6cdc9e35cf95b",
+      "build.json": "604713f17f38e4fdfd114a8fa32f162b61e5e7f9e48c13790eb6393b3add920c"
+     }
+    }
+   }
+  },
+  {
+   "order": 12,
+   "case": "caviar-ethrouter-approval-dos",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "dab2bef34e09adfedc80742048962630b37650fb797f76cf3a745cabeaa41785",
+      "pragma.txt": "4926bb0be6e3166754768bfb85a3b4678749c0379436959ceb5cc2d8567922c2",
+      "build.json": "75ff9325b12f7c39dc38adcc3485cdb0ec912968a11269f9b76bc43b278f5640"
+     }
+    },
+    "fixed": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "2ecef4d0c045ca3295e883fbe54d469fec39acaffc710cca5e80eb35c8bb850f",
+      "pragma.txt": "4926bb0be6e3166754768bfb85a3b4678749c0379436959ceb5cc2d8567922c2",
+      "build.json": "c33161e7b5d0e61cc1387788ec3d911c227fc1617266235147c503239466cd4b"
+     }
+    }
+   }
+  },
+  {
+   "order": 13,
+   "case": "renft-stop-hook-dos",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": true,
+     "rename": "none",
+     "files": {
+      "Target.sol": "c3548369678300e99048e1c1de8001bf4147ee85d54e017ec9b3deac33ef9797",
+      "pragma.txt": "1b3da12a5fe055242fb1cf45765cb2bca72aea436dfebca811b6cdc9e35cf95b",
+      "build.json": "46192e950f4c41be631fcecca1d71d4d674f29d8e90acc190073fe34329d50d2"
+     }
+    },
+    "fixed": {
+     "leak_flagged": false,
+     "leak_hit": true,
+     "rename": "none",
+     "files": {
+      "Target.sol": "8ef7a359ffee1deb82250641bf4b200c9187f0767a6b7f29b3603c40ee11ccb3",
+      "pragma.txt": "1b3da12a5fe055242fb1cf45765cb2bca72aea436dfebca811b6cdc9e35cf95b",
+      "build.json": "d0cc70f63dd4924b4c02e83b0960897a6c5310b7f71e1c120dcf941fa8048662"
+     }
+    }
+   }
+  },
+  {
+   "order": 14,
+   "case": "oz-governor-proposal-frontrun",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "dc9edc0f83b634b34c94db9bd6b302a95c518bb70452c4bbc344034f8941bd64",
+      "pragma.txt": "ba291dcb329e6197b067b388bd83a157588148c7c407e01e3d31f16789d03b11",
+      "build.json": "a9823e6e57be19a722e55c4384bf8b7296f726ca06f1faf6d03ca28b131e8d4c"
+     }
+    },
+    "fixed": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "6d19d8cd25ee90e297622a11b30ee2b14c372a3a81bbe6aab5421823c7aca9ca",
+      "pragma.txt": "ba291dcb329e6197b067b388bd83a157588148c7c407e01e3d31f16789d03b11",
+      "build.json": "26bf6ec2d795aade9e00e36a879fe6347ee7e815484563fcdffd222fe069af92"
+     }
+    }
+   }
+  },
+  {
+   "order": 15,
+   "case": "renft-create-rentpayload-replay",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": true,
+     "rename": "none",
+     "files": {
+      "Target.sol": "67a0deac7dee4e6788a79bfafde915714384fd44d25e79ec36d668953bbffe5d",
+      "pragma.txt": "1b3da12a5fe055242fb1cf45765cb2bca72aea436dfebca811b6cdc9e35cf95b",
+      "build.json": "62038882158858c54c485d133f77c703840399708f07708293291987ef3437ee"
+     }
+    },
+    "fixed": {
+     "leak_flagged": false,
+     "leak_hit": true,
+     "rename": "none",
+     "files": {
+      "Target.sol": "b4a25bd9b860322294549402c97b8e31e90b43afbb8bd6e56ea1d1f0966c8bdc",
+      "pragma.txt": "1b3da12a5fe055242fb1cf45765cb2bca72aea436dfebca811b6cdc9e35cf95b",
+      "build.json": "2dbb7490fbd79423cb190b616fb83ef5c814480549e05a8f6d3b0496b518a7ff"
+     }
+    }
+   }
+  },
+  {
+   "order": 16,
+   "case": "nextgen-randomizer-rng-tokenhash",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": true,
+     "rename": "none",
+     "files": {
+      "Target.sol": "a8b76ab71652e22752f24bb44101c199cd6a4c1e6121d35dee71bc49d3259889",
+      "pragma.txt": "4926bb0be6e3166754768bfb85a3b4678749c0379436959ceb5cc2d8567922c2",
+      "build.json": "d54a09c677666c7fb24c7890a64b9fa6deb523521381c55b9bf95fb06fc865ba"
+     }
+    },
+    "fixed": {
+     "leak_flagged": false,
+     "leak_hit": true,
+     "rename": "none",
+     "files": {
+      "Target.sol": "8e9c6c2fe2158baa45ac383c7d633ffe2cf73befb18f387b8fbcd9333d870149",
+      "pragma.txt": "4926bb0be6e3166754768bfb85a3b4678749c0379436959ceb5cc2d8567922c2",
+      "build.json": "2a7b9fadc9c30339587773b2fc184d82448a703c52191f6037d7dff175a01ec3"
+     }
+    }
+   }
+  },
+  {
+   "order": 17,
+   "case": "oz-multicall-erc2771-spoofing",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "0a8a75393cab588acb2a9b2488fbf00be3a9b2a3ddecab0f9eaebe041b61b6c1",
+      "pragma.txt": "ba291dcb329e6197b067b388bd83a157588148c7c407e01e3d31f16789d03b11",
+      "build.json": "bf746674126b4d3bdfddec41055902fcecfe3f99430d003fa955d5688cdc8021"
+     }
+    },
+    "fixed": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "2d75381f6771dec10ab68f53628c2047a047da626b967c7617f67e08560d6dc7",
+      "pragma.txt": "ba291dcb329e6197b067b388bd83a157588148c7c407e01e3d31f16789d03b11",
+      "build.json": "71a40db74af4b5c83f5494e5353b9252b21f412aa5a92e1decdbbddc58f21578"
+     }
+    }
+   }
+  },
+  {
+   "order": 18,
+   "case": "nextgen-core-mint-reentrancy",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": true,
+     "rename": "none",
+     "files": {
+      "Target.sol": "bd96d06c046f5349d0c4c42418598edb0136889b620b43bc894c3040be21f0ae",
+      "pragma.txt": "4926bb0be6e3166754768bfb85a3b4678749c0379436959ceb5cc2d8567922c2",
+      "build.json": "672a8f2351b4b8b5e5f2087aa271876629b7c177000938195122c11de94ef0de"
+     }
+    },
+    "fixed": {
+     "leak_flagged": false,
+     "leak_hit": true,
+     "rename": "none",
+     "files": {
+      "Target.sol": "537d317e26b6f6dd2dc7cd585fd7277c477d3cbc962535b72ba41c9335a4647d",
+      "pragma.txt": "4926bb0be6e3166754768bfb85a3b4678749c0379436959ceb5cc2d8567922c2",
+      "build.json": "90d2ba78cc9eb73ad558741129f7819d67407e40edfba058f9d16535d5b70f0b"
+     }
+    }
+   }
+  },
+  {
+   "order": 19,
+   "case": "caviar-privatepool-uint128-overflow",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "5834c5822dc57418b674b07587b42538e7c0276bc2c22049b4959eb1d2284e1c",
+      "pragma.txt": "4926bb0be6e3166754768bfb85a3b4678749c0379436959ceb5cc2d8567922c2",
+      "build.json": "241b11c604327f4ec90ca19f76a7dfc6a83fb3a1694d9ad53f0a9c420a0af318"
+     }
+    },
+    "fixed": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "5803b0d414cdc631edd675cc0798150c3be6ab30c53881ae2e7bf7891d1d5f30",
+      "pragma.txt": "4926bb0be6e3166754768bfb85a3b4678749c0379436959ceb5cc2d8567922c2",
+      "build.json": "5ce5b90ea2009a41514a798890976975366c814be038c4f0044a3562ad6d9eb1"
+     }
+    }
+   }
+  },
+  {
+   "order": 20,
+   "case": "asymmetry-reth-div-before-mul",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "b53f7e75f455fe856b584fe7a9432076ee6e196bfac5fb72774afe15cfcb61d1",
+      "pragma.txt": "496497da4cc5ae55fe0fbba22458fa8e369d99cee8a2f1e30fbf4bd233d6d7e4",
+      "build.json": "c765dc0fe18d806b15e001d945ac0a3414f9225cc24eb2835175d9259d92c0f9"
+     }
+    },
+    "fixed": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "bdc29c9345d50b174fdc007baad5a5edd4e0dfe65001c09ee6920334d57ff058",
+      "pragma.txt": "496497da4cc5ae55fe0fbba22458fa8e369d99cee8a2f1e30fbf4bd233d6d7e4",
+      "build.json": "1528428e0d158912cf7c57e5983b348c7a8f05f621e40f6486c457c4a42e4c30"
+     }
+    }
+   }
+  },
+  {
+   "order": 21,
+   "case": "revert-lend-v3vault-onerc721-reentrancy",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": true,
+     "leak_hit": true,
+     "rename": "none",
+     "files": {
+      "Target.sol": "244bd214e3c9d66b7121f5432f1c985cb50fe4462ad727ba4f2d920318c0bc7b",
+      "pragma.txt": "ba291dcb329e6197b067b388bd83a157588148c7c407e01e3d31f16789d03b11",
+      "build.json": "5b17829169729a20ba06309c7658c0ad5e4812da0460e61899b7735e068b1a2e"
+     }
+    },
+    "fixed": {
+     "leak_flagged": true,
+     "leak_hit": true,
+     "rename": "none",
+     "files": {
+      "Target.sol": "b416b86e455d7d74ebf94e7b1b1967a3c53e4acd441685b598a69fbc85a38836",
+      "pragma.txt": "ba291dcb329e6197b067b388bd83a157588148c7c407e01e3d31f16789d03b11",
+      "build.json": "a6fe2f5bb3076d12f63a4827e39e1f28c7587a17ed51520201254fd5af5d203a"
+     }
+    }
+   }
+  },
+  {
+   "order": 22,
+   "case": "oz-initializable-reentrancy",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "bea19415f15162dc5cf95378f45d13a9e877613e775ad3aaa6f19b7fb24c08ab",
+      "pragma.txt": "ba291dcb329e6197b067b388bd83a157588148c7c407e01e3d31f16789d03b11",
+      "build.json": "c36c453a80a1c5c7d5cd2b45b6a4f48af79e97acaa09ceee17c1268179d7ab05"
+     }
+    },
+    "fixed": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "235e4ee81177926265dc757870df9c2f11fc63c8b15593265e3ffa0c02b9e66c",
+      "pragma.txt": "ba291dcb329e6197b067b388bd83a157588148c7c407e01e3d31f16789d03b11",
+      "build.json": "7d9713a812bb99552fc6be8758bf406445fd8432c12f6ceb22ac0460cf2386e3"
+     }
+    }
+   }
+  },
+  {
+   "order": 23,
+   "case": "revert-lend-deadline-block-timestamp",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": true,
+     "rename": "none",
+     "files": {
+      "Target.sol": "f6533063fd64f3436e0f78a254a1abf637ea6837849c7e83dc9dc2724387460e",
+      "pragma.txt": "ba291dcb329e6197b067b388bd83a157588148c7c407e01e3d31f16789d03b11",
+      "build.json": "e4335d2f9de60b93970b57193539bd8b6d4bef29e44fb1e0d0827f31266bc963"
+     }
+    },
+    "fixed": {
+     "leak_flagged": false,
+     "leak_hit": true,
+     "rename": "none",
+     "files": {
+      "Target.sol": "14268e5b3b75c553fb5cf3a472c00192311ba2a8998dda889b02f7fd8a0246df",
+      "pragma.txt": "ba291dcb329e6197b067b388bd83a157588148c7c407e01e3d31f16789d03b11",
+      "build.json": "422644e365c7891826429726edb44c746d6c01faaed1fe6396188093a6de1959"
+     }
+    }
+   }
+  },
+  {
+   "order": 24,
+   "case": "nextgen-auction-timestamp-boundary",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "1b54b2b2374371b4d9700e402021076a61f469a18c0961efc361f3b6d011d049",
+      "pragma.txt": "4926bb0be6e3166754768bfb85a3b4678749c0379436959ceb5cc2d8567922c2",
+      "build.json": "cdc603b403aa7153209660c7cd39179566cae5a60339c8dafe6f4cd9a28f3c47"
+     }
+    },
+    "fixed": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "f8ef3f61cc31aeb5c51c2b8ff437e95e8f7907c16dd8d4214f1b1208c25785e3",
+      "pragma.txt": "4926bb0be6e3166754768bfb85a3b4678749c0379436959ceb5cc2d8567922c2",
+      "build.json": "d5b2b03a913e257830eb2d39d7644210df82813590b6eba3f9cdea1f5351d7a8"
+     }
+    }
+   }
+  },
+  {
+   "order": 25,
+   "case": "goodentry-gevault-pricex8-overflow",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "04dd272c784bf2fc1096f4ec7f660ba40f1bb67142ddfa575d981ec8b7a501c8",
+      "pragma.txt": "496497da4cc5ae55fe0fbba22458fa8e369d99cee8a2f1e30fbf4bd233d6d7e4",
+      "build.json": "a41107fea5e51cc795447bc46d1c8ef6d80c4bd424a53faa12929cea46cda874"
+     }
+    },
+    "fixed": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "2bbbe64838016e1f218d91731484247b853956047d9c1536f2c07a3e467a6088",
+      "pragma.txt": "496497da4cc5ae55fe0fbba22458fa8e369d99cee8a2f1e30fbf4bd233d6d7e4",
+      "build.json": "d85e28cb58c248a1ba0155b42e5b74a3bd3497737ab2ac9bebe81042169745ff"
+     }
+    }
+   }
+  },
+  {
+   "order": 26,
+   "case": "coinbase-multiownable-remove-owner-replay",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "e6ab1c0cf91df19b0a7545606a997f06a37b870ca619349e6276340468c6f70f",
+      "pragma.txt": "34a545a9a29135a32105fc2c7d426a15a916c8cd8b28e0ea7b187a8553cd9136",
+      "build.json": "2d24d300dfe18db05cafdf45e5646d2d797b4a7856f325b2a96f951b1580ee51"
+     }
+    },
+    "fixed": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "f0e291d867a1365633b8466bd6d83e161e5b54b6140a1afb4da438764dd564e8",
+      "pragma.txt": "34a545a9a29135a32105fc2c7d426a15a916c8cd8b28e0ea7b187a8553cd9136",
+      "build.json": "902f238e827c221486ae8369db7023e3be47358124b161adaa4767c4823bf53c"
+     }
+    }
+   }
+  },
+  {
+   "order": 27,
+   "case": "revert-lend-v3vault-permit-token",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": true,
+     "rename": "none",
+     "files": {
+      "Target.sol": "f0f1a13f420922f6965e45957dc053d2bfa05744e9bed370181263a606a22fa6",
+      "pragma.txt": "ba291dcb329e6197b067b388bd83a157588148c7c407e01e3d31f16789d03b11",
+      "build.json": "15246e1815bc0d57f120fa02c470548a614515f8b22902f1e47b89a405a26098"
+     }
+    },
+    "fixed": {
+     "leak_flagged": false,
+     "leak_hit": true,
+     "rename": "none",
+     "files": {
+      "Target.sol": "d41e807ba90ed60f9be3ddba2af3a79dca617278f7c907a68f5d69454327c602",
+      "pragma.txt": "ba291dcb329e6197b067b388bd83a157588148c7c407e01e3d31f16789d03b11",
+      "build.json": "a3e992481d61a93333b032ad396436202470d54419bda211106b6561aeb74536"
+     }
+    }
+   }
+  },
+  {
+   "order": 28,
+   "case": "sb-arithmetic-integer-overflow-mul",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": true,
+     "rename": "renamed",
+     "files": {
+      "Target.sol": "0e029ec3558c6f85db819f4e64d5ff83f9b61898edeac1b7b24667111d447846",
+      "pragma.txt": "25c7098337a57b20c3ebfb9bfe64154aa517190036c61683c4a2d98737b2354b",
+      "build.json": "ef1d14226516cdf2e1a02a9093b9fd907ffc720a1d3acb0e3436d69e2a07ba0b"
+     }
+    }
+   }
+  },
+  {
+   "order": 29,
+   "case": "sb-front-running-findthishash",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "d50f5b6efc3c6e46dd2d6f94b5ae3214cd1b39d851ff9935b4a58bf68e8d0700",
+      "pragma.txt": "05f9abe491898cb41dad6b453d6561075c092978b9f2ec6d6e3d7bd993cd4c56",
+      "build.json": "7abca736fa73522ab45f584edc59cbcdca5bdd9fc357ff90e18d4c565ccafeb8"
+     }
+    }
+   }
+  },
+  {
+   "order": 30,
+   "case": "sb-arithmetic-integer-overflow-add",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": true,
+     "rename": "renamed",
+     "files": {
+      "Target.sol": "1a3aef58a55e6e89ef797aeb44e0642fd4f8868475e0fa689bbe4053dfa380e8",
+      "pragma.txt": "25c7098337a57b20c3ebfb9bfe64154aa517190036c61683c4a2d98737b2354b",
+      "build.json": "d4b27a1086c019f4f964fe34c41c598a0ee566edc3138071e24cf6dd8060a69e"
+     }
+    }
+   }
+  },
+  {
+   "order": 31,
+   "case": "sb-arithmetic-integer-overflow-benign-1",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": true,
+     "rename": "renamed",
+     "files": {
+      "Target.sol": "25ecd04310f74d3b62a635264e97fd664442563f61a2c5c2db52c4c646ec1ab8",
+      "pragma.txt": "25c7098337a57b20c3ebfb9bfe64154aa517190036c61683c4a2d98737b2354b",
+      "build.json": "18aa4b728847ba2703a64d1cd8b500c476e97784fb79df957a6c4d0fcdea4fac"
+     }
+    }
+   }
+  },
+  {
+   "order": 32,
+   "case": "sb-arithmetic-integer-overflow-multitx-multifunc-feasible",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": true,
+     "rename": "renamed",
+     "files": {
+      "Target.sol": "9f3b46c00d4988fff1948c88741bb39d1b351ce03430cca3e5134dcbe6ff9292",
+      "pragma.txt": "70ec21c753d7365efcc1156f964c463dc55544f13bbdb69a4ffa41cc230a5d2f",
+      "build.json": "ae5844b3b99f1a5f692e2286e795eae5f7528cd9ebbde580932b342bc59d5a4c"
+     }
+    }
+   }
+  },
+  {
+   "order": 33,
+   "case": "sb-arithmetic-integer-overflow-mapping-sym-1",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": true,
+     "rename": "renamed",
+     "files": {
+      "Target.sol": "c9db32522d849bb94aca21e56c1814a0e55fb7ac1599a6f0a3d8651709a58209",
+      "pragma.txt": "163cf7ec16c02a7e1c559704e296b8efc3df67b8b6db2c1ba76217270f839496",
+      "build.json": "839980862e2fb22b8a7997a15860dcaa35bbf378557f4eccb117e5b372ceab82"
+     }
+    }
+   }
+  },
+  {
+   "order": 34,
+   "case": "sb-arithmetic-bectoken",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "5ca29144ec87fd2690ab3ba5b8685dbf69979a6a953dba334e13452048a3422d",
+      "pragma.txt": "d5fdbf9827a636dae2edf75b59f71abea1ae34ac1be9d0dde7c046e6fbfb3fa3",
+      "build.json": "4197474a1788ceced0d91259362cafea7d2ac57c353475237222b92c688430b6"
+     }
+    }
+   }
+  },
+  {
+   "order": 35,
+   "case": "sb-arithmetic-overflow-single-tx",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": true,
+     "rename": "renamed",
+     "files": {
+      "Target.sol": "d00350aed8489b2cebcc0bfe914815c6034eeccf0058937bc23feb101d0f36b0",
+      "pragma.txt": "70ec21c753d7365efcc1156f964c463dc55544f13bbdb69a4ffa41cc230a5d2f",
+      "build.json": "80106b4933dabe630000940d238c174a52867af107c7a131c06699774975e048"
+     }
+    }
+   }
+  },
+  {
+   "order": 36,
+   "case": "syn-arithmetic-unchecked-block",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "111372e87f12bcc373aa8788065774385e3cbf5416828fb4bbe7786fdb12e4c5",
+      "pragma.txt": "1b3da12a5fe055242fb1cf45765cb2bca72aea436dfebca811b6cdc9e35cf95b",
+      "build.json": "86974e61674c1718a35418dd293ad679501b43e22dbded4e9c89d31466eca1d9"
+     }
+    }
+   }
+  },
+  {
+   "order": 37,
+   "case": "sb-arithmetic-token",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "624a6d5d9a2e9b4a8878287ba598117523fb3900460ab2bf728340020cfd5515",
+      "pragma.txt": "b659d30c8211a433bd2332c5417474330182949723f93b7a15ec3545846b4ac7",
+      "build.json": "9f34bc89953d78d1a382cd5945a242a53199f9b50de84f020eba866e0ca6d8ac"
+     }
+    }
+   }
+  },
+  {
+   "order": 38,
+   "case": "sb-denial-of-service-dos-address",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": true,
+     "rename": "renamed",
+     "files": {
+      "Target.sol": "5401bbf70f491ee4e61943761d1d42d6085970935d765f6afe8aa492496b44a3",
+      "pragma.txt": "ed106aff92d8235168f6cc27b6b04a78a630b1c013b8a0db21006304b47f2788",
+      "build.json": "439507d20a3c0ebdef04c9ea1532815927eb16e073055fbd5ef1dc6b409d9eec"
+     }
+    }
+   }
+  },
+  {
+   "order": 39,
+   "case": "sb-denial-of-service-auction",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": true,
+     "rename": "renamed",
+     "files": {
+      "Target.sol": "31caa871236a88643f4ece413e7961e162325310e54d160e0ba635b12025239f",
+      "pragma.txt": "c7668dea150e4c17a1ab1207c997ccf7c205732466c99cc6212a28f77fb2e12b",
+      "build.json": "357832cdf1430fb2cccac71ed476216926c9f3265b77d8b2a00713daecaaba7e"
+     }
+    }
+   }
+  },
+  {
+   "order": 40,
+   "case": "sb-arithmetic-insecure-transfer",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": true,
+     "rename": "renamed",
+     "files": {
+      "Target.sol": "8698bba4b7b2eea7fb0bf9870048dd8e6a7c2f44693b3bc73d6ecf7693ff6746",
+      "pragma.txt": "d133b3f891698d8dee3f27015a3b04f30d29a0ff5f0300dc50c44d0d3a43d1c5",
+      "build.json": "8560d1587c291fec3f48f94830aafec46df6c6444c74fd9833ca1fefbbb39b85"
+     }
+    }
+   }
+  },
+  {
+   "order": 41,
+   "case": "sb-time-manipulation-governmental-survey",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": true,
+     "rename": "renamed",
+     "files": {
+      "Target.sol": "bc18a69fb366bdef24d44feb6dee5e4a016fbef1b2bd5929d045401e7c09e334",
+      "pragma.txt": "85f476a5f772b0acc8090df1d3ed357da32ffbb9472d49e6b035fe8a41861986",
+      "build.json": "a1e62e993e6137af1c801a26caaa40db94c1d3fef758eee0be2e89525006546b"
+     }
+    }
+   }
+  },
+  {
+   "order": 42,
+   "case": "sb-front-running-eth-tx-order-dependence-minimal",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "6c8147509da2a688c426e4e36505332beea582ec6bff14362884abcea3315e8d",
+      "pragma.txt": "d5fdbf9827a636dae2edf75b59f71abea1ae34ac1be9d0dde7c046e6fbfb3fa3",
+      "build.json": "817307764395cc4d5a5eabff635afde6bb19b0b39a451752a1cc877f90fb2f8d"
+     }
+    }
+   }
+  },
+  {
+   "order": 43,
+   "case": "sb-time-manipulation-lottopollo",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": true,
+     "rename": "renamed",
+     "files": {
+      "Target.sol": "8e6c9016d613495fc0684468b98ed9c870abdb09f4b86030d1579ad0735a52a5",
+      "pragma.txt": "85f476a5f772b0acc8090df1d3ed357da32ffbb9472d49e6b035fe8a41861986",
+      "build.json": "b2f43b466ce31ece289a85941e80b4a2bbbc525314f2283c44b02bee5dfdeb42"
+     }
+    }
+   }
+  },
+  {
+   "order": 44,
+   "case": "sb-denial-of-service-list-dos",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "0fd293d0245cbd67501412834dd73c08259e922f3a5c853f9cdcb5286281ce12",
+      "pragma.txt": "85f476a5f772b0acc8090df1d3ed357da32ffbb9472d49e6b035fe8a41861986",
+      "build.json": "79d39cd797367b1beffdb8b54bab598b51aebdeef0ddccba894fe2c2b050cbf4"
+     }
+    }
+   }
+  },
+  {
+   "order": 45,
+   "case": "sb-time-manipulation-timed-crowdsale",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "aacf5dfe6ec2f5c789f0a0a33a0cea8ddc35534372088cc1b0f09cdae34b4ed0",
+      "pragma.txt": "ed106aff92d8235168f6cc27b6b04a78a630b1c013b8a0db21006304b47f2788",
+      "build.json": "4d1ba792cf20ad223135528427e40d486893fbdf5a65e722dc5678c4c79b6210"
+     }
+    }
+   }
+  },
+  {
+   "order": 46,
+   "case": "sb-arithmetic-overflow-simple-add",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": true,
+     "rename": "renamed",
+     "files": {
+      "Target.sol": "5b0f7a0f627af3c0e041bedd0e361fcc9b451c404540acef7bc3a7a2fa407bdd",
+      "pragma.txt": "6e5f17e347476cd8a406ee34741c34ad6b14f2b65190e94dcb72e02c361f1292",
+      "build.json": "7a98414e236a3136d826d27aebbda9bfb3c90476d02ecfcbb670292d9edac1bb"
+     }
+    }
+   }
+  },
+  {
+   "order": 47,
+   "case": "sb-time-manipulation-roulette",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "3f26f624bc5fe4d2dc9337cf66268b555c0141186fddc34ecd7ec99b8ec64943",
+      "pragma.txt": "ed106aff92d8235168f6cc27b6b04a78a630b1c013b8a0db21006304b47f2788",
+      "build.json": "7348b269341b4e8cc48e8bfc748932f2e626fc05ca2b7d36f0871d2367c1f263"
+     }
+    }
+   }
+  },
+  {
+   "order": 48,
+   "case": "sb-arithmetic-integer-overflow-1",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": true,
+     "rename": "renamed",
+     "files": {
+      "Target.sol": "274fdf1aee3ca007ee4565c36a3283945989512e8fd06a4f255ccc1e92a59964",
+      "pragma.txt": "c7668dea150e4c17a1ab1207c997ccf7c205732466c99cc6212a28f77fb2e12b",
+      "build.json": "393bb02a82d77d1cb3f6fd61c38b6247d64297df3c2d087b4db01ea6356e12dd"
+     }
+    }
+   }
+  },
+  {
+   "order": 49,
+   "case": "sb-denial-of-service-send-loop",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "cea8c6e9b78f530929933ec9be4101364e8e55738dd39d4719088836400198a5",
+      "pragma.txt": "fa8283c0572d6a3a0426e4854da58426739857a506f7215f6dedb308250156b0",
+      "build.json": "d47ecfebf619e710b7c32c947b8cdeb3507996959cf8f562d4abb64078b5dc25"
+     }
+    }
+   }
+  },
+  {
+   "order": 50,
+   "case": "sb-denial-of-service-dos-simple",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": true,
+     "rename": "renamed",
+     "files": {
+      "Target.sol": "f6e38163f85f8af750efe97be9bc38415a6874c8a8bf1ab484169edfe215596c",
+      "pragma.txt": "ed106aff92d8235168f6cc27b6b04a78a630b1c013b8a0db21006304b47f2788",
+      "build.json": "4d3b7b33d91a3321d3aa70f59b55ea0cff8068151c05e2620aa0f88817dea12f"
+     }
+    }
+   }
+  },
+  {
+   "order": 51,
+   "case": "sb-denial-of-service-dos-number",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": true,
+     "rename": "renamed",
+     "files": {
+      "Target.sol": "52d7db8e62effafe52007778c5ac148ed39899a72de329d04354dadd9f96f652",
+      "pragma.txt": "ed106aff92d8235168f6cc27b6b04a78a630b1c013b8a0db21006304b47f2788",
+      "build.json": "77bd003587b9470fe5ae2d9175ad87b29e8a4f31c88c23f4dee575293b7e2f0f"
+     }
+    }
+   }
+  },
+  {
+   "order": 52,
+   "case": "sb-arithmetic-integer-overflow-multitx-onefunc-feasible",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": true,
+     "rename": "renamed",
+     "files": {
+      "Target.sol": "b91d45ce62b985dc1e2d2fd99328b0418e2a5ec4ce3f403b00ddabf725e66f82",
+      "pragma.txt": "70ec21c753d7365efcc1156f964c463dc55544f13bbdb69a4ffa41cc230a5d2f",
+      "build.json": "345f6898897f421fd30f16d943ebd12442407d00f0937a9889c99f1f287cf304"
+     }
+    }
+   }
+  },
+  {
+   "order": 53,
+   "case": "sb-time-manipulation-ether-lotto",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": true,
+     "rename": "renamed",
+     "files": {
+      "Target.sol": "bd8c7ad020d968ca29a5397edc07c447b74c19102dbe539dc4c6d071dfe2eef4",
+      "pragma.txt": "c7668dea150e4c17a1ab1207c997ccf7c205732466c99cc6212a28f77fb2e12b",
+      "build.json": "350c58490b2b63ae417b5c8ed265294a0d0f055829569ffe6a3e7b3aedd45226"
+     }
+    }
+   }
+  },
+  {
+   "order": 54,
+   "case": "sb-arithmetic-integer-overflow-minimal",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": true,
+     "rename": "renamed",
+     "files": {
+      "Target.sol": "b08ee96c1ba4ab93c5978db61f30a6c66ea8b5c023ccda350f586c05855969c8",
+      "pragma.txt": "25c7098337a57b20c3ebfb9bfe64154aa517190036c61683c4a2d98737b2354b",
+      "build.json": "6710ffd504d28c76f0d543f8c3de3675ae81ec844b55a5b627a4957f3673747b"
+     }
+    }
+   }
+  },
+  {
+   "order": 55,
+   "case": "sb-front-running-odds-and-evens",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "86928222bd239b73d2cde011c5fef783315342e4c8b4f1501f83fbdb283a6ba6",
+      "pragma.txt": "8420d7e7a476197feb8b315af986555bf7f35945b788275f21843d811f31fa92",
+      "build.json": "8f524fc9472178c56e4ae2ac91279c63a3162e61abb9bafdf3b773b0525a2630"
+     }
+    }
+   }
+  },
+  {
+   "order": 56,
+   "case": "sb-front-running-erc20",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "fe0881b0cc26ac897c34f1a21296914b406123955e5b35a0452adf1ce354dd45",
+      "pragma.txt": "e564adb0eec4e2813c83ca7eec0f81fffd2be9a04d5e167683dc05c72228ab6b",
+      "build.json": "38381f1cf353b5f63e3d44f2710987521d4edebf8a034c2e418bd748305193cf"
+     }
+    }
+   }
+  },
+  {
+   "order": 57,
+   "case": "sb-arithmetic-timelock",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "a5314c0fe8a5753183fdfb8e7766041194f692291da500e9acbf09d3cd3e0f85",
+      "pragma.txt": "d133b3f891698d8dee3f27015a3b04f30d29a0ff5f0300dc50c44d0d3a43d1c5",
+      "build.json": "a66f16d3a76ebfde6826a659aa7c2a17f721c2af6c4fdf9449a9745c66c5f6f6"
+     }
+    }
+   }
+  },
+  {
+   "order": 58,
+   "case": "sb-arithmetic-tokensalechallenge",
+   "refused": null,
+   "runs": {
+    "vulnerable": {
+     "leak_flagged": false,
+     "leak_hit": false,
+     "rename": "none",
+     "files": {
+      "Target.sol": "b7fe2af7c3f125be795e4f9599a7a2f7b0bcd3bef8444f52218160cc8b916882",
+      "pragma.txt": "7b7e84065c086a1b4af56bf6e847fba27414c4cac23416f49bd859abfc04925b",
+      "build.json": "8b5ade8ba29822523a81b88667bc367d4fbf790460d1c5aa4a5e3df66e4c4deb"
+     }
+    }
+   }
+  }
+ ]
+}

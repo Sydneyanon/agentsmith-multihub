@@ -3,7 +3,9 @@ import type { Pool } from "pg";
 import { z } from "zod";
 import { AuthFailureLimiter, rawPath } from "../auth.js";
 import { exportThread, PARTICIPANTS, type Participant } from "./rules.js";
+import { grokNotifier, shouldPushToGrok, type GrokNotifier } from "./grok-webhook.js";
 import { CouncilError, DEFAULT_POST_LIMITS, type PostLimits, createThread, getThread, globalKill, listThreads, openWorkThread, postAiMessage, postOwnerMessage, setGlobalKill, threadEvent, threadEvents } from "./store.js";
+import { scoutRunBody, scoutView, SuggestionError, submitScoutRun, submitSuggestion, suggestionBody } from "../bounties/suggestions.js";
 import { CouncilTokenError, issueParticipantToken, listParticipantTokens, participantTokenFromHeader, revokeParticipantToken, verifyParticipantToken } from "./tokens.js";
 
 /**
@@ -12,12 +14,16 @@ import { CouncilTokenError, issueParticipantToken, listParticipantTokens, partic
  * - OWNER routes, /v1/council/... (not /participant): behind the default-deny operator bearer like every /v1 route. The owner reads
  *   everything, writes as the owner, relays GPT's or Grok's reply (recorded author gpt|grok, relay owner_relay), switches the kill
  *   switches, closes/reopens threads and issues/revokes participant tokens.
- * - PARTICIPANT routes, exactly the five in PARTICIPANT_ROUTES under /v1/council/participant/: the operator-bearer hook DELEGATES them
+ * - PARTICIPANT routes, exactly the eight in PARTICIPANT_ROUTES under /v1/council/participant/: the operator-bearer hook DELEGATES them
  *   (isCouncilParticipantRequest) to this module's own hook, which accepts ONLY a live `cpt1_` participant token and refuses the
  *   operator token. The author is taken from the token, never from the body. A participant token presented anywhere else is just a
  *   wrong operator token: 401 (see council-scope tests).
  *
  * TALK ONLY: no route here starts research, approves, changes evidence, deploys or spends; the store writes Council tables only.
+ * The one exception (0053, Grok's bounty scout), grok only: POST /v1/council/participant/bounty-suggestions writes ONE row to
+ * bounty_suggestions (status 'suggested'), GET on the same path reads back the owner's decisions and reasons, and POST
+ * /v1/council/participant/scout-runs appends one run-log row. They fetch nothing and start nothing; only the owner's approval (an owner
+ * route in bounties/api.ts) turns a suggestion into a programme.
  */
 export const COUNCIL_PARTICIPANT_PREFIX = "/v1/council/participant/";
 const UUID_RE = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
@@ -28,6 +34,10 @@ const PARTICIPANT_ROUTES: Array<[string, RegExp]> = [
   ["POST", /^\/v1\/council\/participant\/threads$/],
   ["GET", new RegExp(`^/v1/council/participant/threads/${UUID_RE}$`)],
   ["POST", new RegExp(`^/v1/council/participant/threads/${UUID_RE}/messages$`)],
+  // 0053: grok's X scout suggests a bounty (grok only; stored as a suggestion, never fetched)
+  ["POST", /^\/v1\/council\/participant\/bounty-suggestions$/],
+  ["GET", /^\/v1\/council\/participant\/bounty-suggestions$/],
+  ["POST", /^\/v1\/council\/participant\/scout-runs$/],
 ];
 /** Exact method + raw path of the participant routes, and nothing else (no prefix match, no normalisation, no other method). */
 export function isCouncilParticipantRequest(method: string, rawUrl: string): boolean {
@@ -45,13 +55,16 @@ const NOT_FOUND = new Set(["thread_not_found"]);
 
 export function councilFailure(reply: FastifyReply, error: unknown) {
   if (error instanceof CouncilError) return reply.code(NOT_FOUND.has(error.code) ? 404 : error.status).send({ error: error.code, message: error.message });
+  if (error instanceof SuggestionError) return reply.code(error.status).send({ error: error.code, message: error.message });
   if (error instanceof CouncilTokenError) return reply.code(400).send({ error: error.code, message: error.message });
   if (error instanceof z.ZodError) return reply.code(400).send({ error: "invalid_request", details: error.flatten() });
   throw error;
 }
 
-export function registerCouncilRoutes(app: FastifyInstance, pool: Pool | undefined, options: { limiter?: AuthFailureLimiter; now?: () => number; postLimits?: PostLimits } = {}) {
+export function registerCouncilRoutes(app: FastifyInstance, pool: Pool | undefined, options: { limiter?: AuthFailureLimiter; now?: () => number; postLimits?: PostLimits; notifyGrok?: GrokNotifier } = {}) {
   const postLimits = options.postLimits ?? DEFAULT_POST_LIMITS;
+  // hub push to Grok (grok-webhook.ts): runs only after a post was stored; never awaited, never changes the reply
+  const notifyGrok = options.notifyGrok ?? grokNotifier({ secret: process.env.GROK_WEBHOOK_SECRET, log: app.log });
   const need = (reply: FastifyReply) => (pool ? null : reply.code(503).send({ error: "database_not_configured" }));
   const id = (request: FastifyRequest) => uuid.parse((request.params as { id: string }).id);
   const limiter = options.limiter ?? new AuthFailureLimiter({ perClientMax: 10, globalMax: 100, windowMs: 5 * 60_000 });
@@ -186,7 +199,10 @@ export function registerCouncilRoutes(app: FastifyInstance, pool: Pool | undefin
     try {
       const b = z.object({ title: z.string().max(400).optional(), content: z.string(), addressed_to: z.array(z.string()).max(3).optional() }).strict().parse(request.body ?? {});
       const p = me(request);
-      return reply.code(201).send(await openWorkThread(pool!, { participant: p.participant, tokenId: p.tokenId }, b));
+      const d = await openWorkThread(pool!, { participant: p.participant, tokenId: p.tokenId }, b);
+      const first = d.messages[d.messages.length - 1];
+      if (first && shouldPushToGrok(p.participant, d.thread.kind, first.addressed_to)) notifyGrok({ thread_id: d.thread.id, seq: first.seq });
+      return reply.code(201).send(d);
     } catch (error) { return councilFailure(reply, error); }
   });
   app.get("/v1/council/participant/threads/:id", { onRequest: participantAuth }, async (request, reply) => {
@@ -201,7 +217,40 @@ export function registerCouncilRoutes(app: FastifyInstance, pool: Pool | undefin
       const p = me(request);
       const t = await getThread(pool!, id(request), p.participant);
       if (!t) return reply.code(404).send({ error: "thread_not_found" });
-      return reply.code(201).send(await postAiMessage(pool!, t.thread.id, { author: p.participant, channel: { kind: "token", tokenId: p.tokenId }, content: b.content, message_type: b.message_type, summary: b.summary, addressed_to: b.addressed_to, adds: b.adds }, postLimits));
+      const m = await postAiMessage(pool!, t.thread.id, { author: p.participant, channel: { kind: "token", tokenId: p.tokenId }, content: b.content, message_type: b.message_type, summary: b.summary, addressed_to: b.addressed_to, adds: b.adds }, postLimits);
+      if (shouldPushToGrok(p.participant, t.thread.kind, m.addressed_to)) notifyGrok({ thread_id: t.thread.id, seq: m.seq });
+      return reply.code(201).send(m);
     } catch (error) { return councilFailure(reply, error); }
+  });
+  // 0053: the bounty scout routes are grok's alone
+  const onlyGrok = (participant: string, reply: FastifyReply) => (participant === "grok" ? null : reply.code(403).send({ error: "participant_not_allowed", message: "only grok uses the bounty scout routes" }));
+  const scoutFailure = (reply: FastifyReply, error: unknown) => {
+    if ((error as { code?: string }).code === "42P01") return reply.code(503).send({ error: "suggestions_not_installed", message: "migration 0053_bounty_suggestions is not applied in this database" });
+    return councilFailure(reply, error);
+  };
+  app.post("/v1/council/participant/bounty-suggestions", { onRequest: participantAuth, bodyLimit: 16 * 1024 }, async (request, reply) => {
+    try {
+      const p = me(request);
+      if (onlyGrok(p.participant, reply)) return reply; // claude (and gpt) are refused before the body is read
+      const b = suggestionBody.parse(request.body ?? {});
+      const r = await submitSuggestion(pool!, { participant: p.participant, tokenId: p.tokenId }, b);
+      return reply.code(r.created ? 201 : 200).send({ duplicate: !r.created, suggestion: r.suggestion });
+    } catch (error) {
+      return scoutFailure(reply, error);
+    }
+  });
+  app.get("/v1/council/participant/bounty-suggestions", { onRequest: participantAuth }, async (request, reply) => {
+    try {
+      if (onlyGrok(me(request).participant, reply)) return reply;
+      const q = z.object({ status: z.enum(["suggested", "approved", "rejected"]).optional() }).strict().parse(request.query ?? {});
+      return await scoutView(pool!, q.status);
+    } catch (error) { return scoutFailure(reply, error); }
+  });
+  app.post("/v1/council/participant/scout-runs", { onRequest: participantAuth, bodyLimit: 256 * 1024 }, async (request, reply) => {
+    try {
+      const p = me(request);
+      if (onlyGrok(p.participant, reply)) return reply;
+      return reply.code(201).send(await submitScoutRun(pool!, { participant: p.participant, tokenId: p.tokenId }, scoutRunBody.parse(request.body ?? {})));
+    } catch (error) { return scoutFailure(reply, error); }
   });
 }

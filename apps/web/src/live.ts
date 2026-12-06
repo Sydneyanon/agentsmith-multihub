@@ -2,6 +2,7 @@ import { clear, h } from "./dom.js";
 import { describeError } from "./api.js";
 import { errorState, loading } from "./components.js";
 import { exactTime, relativeTime } from "./format.js";
+import { konst, num } from "./num.js";
 
 export const REFRESH_MS = 15_000;
 
@@ -73,7 +74,9 @@ export function livePanel<T>(load: () => Promise<T>, render: (data: T) => Node, 
     fresh.className = `freshness small ${stale ? "is-stale" : "is-live"}`;
     fresh.append(h("span", { class: "live-dot", "aria-hidden": "true" }),
       stale ? `Stale since ${exactTime((failingSince ?? lastGood.at).toISOString())}: showing data the server computed at ${exactTime(lastGood.generated)}.`
-        : `Live: refreshed ${relativeTime(lastGood.at.toISOString(), now())}; server time ${exactTime(lastGood.generated)}; refreshes every ${Math.round(intervalMs / 1000)} s while this tab is open.`);
+        : `Live: refreshed ${relativeTime(lastGood.at.toISOString(), now())}; server time ${exactTime(lastGood.generated)}; refreshes every `);
+    // the cadence is the panel's own setting (a constant in the code), not a record value
+    if (!stale) fresh.append(num(intervalMs / 1000, konst("intervalMs", "apps/web/src/live.ts (livePanel: REFRESH_MS or the page's intervalMs)")), " s while this tab is open.");
     if (failingSince !== null && lastError !== null) fresh.append(h("span", { class: "muted" }, ` Last refresh failed: ${describeError(lastError).title}.`));
     if (heldFor) fresh.append(h("span", { class: "muted" }, ` Refresh paused ${heldFor}.`));
   };

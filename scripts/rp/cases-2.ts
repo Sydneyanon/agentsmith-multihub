@@ -1,7 +1,7 @@
 /**
  * Case lists for CH-1 (claude-challenger) and HU-1 (claude-hunter), TSK-DECISIONS #18. Reads committed development files only:
  * eval/brief/Q-004/baseline-*.json (the Phase 1 cells), eval/brief/P2-misses/misses.json (the 27 real-pair misses),
- * library/records/entries.json and eval/brief/Q-017/dev-pairs.json. No sealed path, no code file, no engine run. Deterministic:
+ * library/records/entries.json, eval/brief/Q-017/dev-pairs.json and eval/brief/N-13/controls.json (mutation classes). No sealed path, no code file, no engine run. Deterministic:
  * every choice is a sha256 rank.
  *
  *   npx tsx scripts/rp/cases-2.ts            writes eval/brief/CH-1/cases.json and eval/brief/HU-1/cases.json
@@ -30,7 +30,9 @@ export function build(): { ch: unknown; hu: unknown } {
   const src = (p: string) => { inputs[p] = sha(readFileSync(join(REPO, p), "utf8")); return read<unknown>(p); };
   const entries = new Map((src("library/records/entries.json") as { entries: Array<{ id: string; source: string; class: string }> }).entries.map((e) => [e.id, e]));
   const dev = new Map((src("eval/brief/Q-017/dev-pairs.json") as { pairs: Array<{ id: string; class: string; location: { contract: string; function: string } }> }).pairs.map((p) => [p.id, p]));
-  const classOf = (set: string, entry: string) => (set === "real" ? dev.get(entry)?.class : set === "library" ? entries.get(entry)?.class : null) ?? null;
+  // revision 2: a mutation control's class comes from N-13 controls.json (revision 1 left it null; the C1 truth stratum needs the label class)
+  const controls = new Map((src("eval/brief/N-13/controls.json") as { controls: Array<{ id: string; class: string }> }).controls.map((c) => [c.id, c]));
+  const classOf = (set: string, entry: string) => (set === "real" ? dev.get(entry)?.class : set === "library" ? entries.get(entry)?.class : set === "mutation" ? controls.get(entry)?.class : null) ?? null;
 
   // ---- CH-1: false alarms (a finding on a version with no bug) and real findings (a finding on the labelled vulnerable version)
   const fa: Array<Record<string, unknown> & { id: string; engine: string }> = []; const real: typeof fa = [];

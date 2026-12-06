@@ -95,8 +95,9 @@ async function healthChip(api: Api): Promise<HTMLElement> {
     if (seen && !el.isConnected) return;
     if (el.isConnected) seen = true;
     if (document.visibilityState !== "hidden") api.get<EngineStatus>("/v1/engine/status").then((s) => {
-      if (!s?.engine) { el.className = "health-chip tone-grey"; el.textContent = "Engine: status unrecognised"; return; }
-      const w = word(ENGINE_STATE, s.engine.state);
+      if (!s?.engine) { el.className = "health-chip tone-grey"; el.textContent = "Engine: no status"; return; }
+      // a state this client does not know reads as plain "busy", never as an error (Grok: "running (unrecognised)" read as a fault)
+      const w = Object.prototype.hasOwnProperty.call(ENGINE_STATE, s.engine.state) ? word(ENGINE_STATE, s.engine.state) : { label: "Busy", tone: "cyan" as const, hint: `state "${s.engine.state}"` };
       el.className = `health-chip tone-${w.tone}`;
       el.textContent = `Engine: ${w.label.toLowerCase()}${s.data_kind === "synthetic" ? " · SYNTHETIC" : ""}`;
       el.title = `Server time ${s.generated_at}`;

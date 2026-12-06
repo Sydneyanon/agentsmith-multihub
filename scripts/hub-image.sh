@@ -81,7 +81,7 @@ build() {
   mkdir -p "$WORK/stage1" "$WORK/stage2/app"
   # Dockerfile build stage: COPY package*.json, tsconfig.json, apps, scripts, db; npm ci; npm run build
   git -C "$ROOT" archive HEAD package.json package-lock.json tsconfig.json tsconfig.build.json apps scripts db | tar -x -C "$WORK/stage1"
-  (cd "$WORK/stage1" && npm ci --no-audit --no-fund >/dev/null && npm run build >/dev/null)
+  (cd "$WORK/stage1" && npm ci --no-audit --no-fund >/dev/null && HUB_BUILD_COMMIT="$SHA" npm run build >/dev/null)
   local excluded; excluded="$(select_migrations "$WORK/stage1/db/migrations")"
   rm -rf "$WORK/stage1/db/drafts"
   local shipped; shipped="$(cd "$WORK/stage1/db/migrations" && ls *.sql | sed 's/.*/"&"/' | paste -sd, -)"
@@ -125,6 +125,10 @@ PY
 push() {
   [ -n "${FLY_API_TOKEN:-}" ] || { echo "FLY_API_TOKEN is not set"; exit 1; }
   [ -f "$WORK/app.tar.gz" ] || { echo "run build first"; exit 1; }
+  # the layer must be THIS commit's build: a stale layer from an earlier build was once pushed under a new tag (batch 4, 2026-12-05)
+  # read from the pushed layer itself (Grok #22), not from stage2
+  local built; built="$(tar -xzOf "$WORK/app.tar.gz" app/dist/build-info.json 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin)["commit"])' 2>/dev/null || true)"
+  [ "$built" = "$SHA" ] || { echo "refusing to push: the built layer in $WORK is commit ${built:-unknown}, not HEAD $SHA (run build first)"; exit 1; }
   local digest; digest="$(base_digest)"
   export DOCKER_CONFIG; DOCKER_CONFIG="$(mktemp -d)"; chmod 700 "$DOCKER_CONFIG"; trap 'rm -rf "$DOCKER_CONFIG"' EXIT
   printf '%s' "$FLY_API_TOKEN" | crane auth login registry.fly.io -u x --password-stdin >/dev/null

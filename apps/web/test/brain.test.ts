@@ -45,12 +45,12 @@ describe("Brain", () => {
   it("an empty database draws a dark, quiet brain: every region dark, no spark on any path, no flash, and the caption says nothing moved", () => {
     const m = heroModel(EMPTY, null);
     expect(m.fired).toBe(0); expect(m.regions.every((r) => !r.lit)).toBe(true);
-    expect(m.tracts.map((t) => t.pulses)).toEqual([0, 0, 0, 0, 0, 0, 0]);
+    expect(m.tracts).toHaveLength(12); expect(m.tracts.every((t) => t.pulses === 0)).toBe(true);
     const hero = brainHero({ reducedMotion: false, raf: () => 1, caf: () => {} }); hero.update(EMPTY, null, null);
     const st = hero.state(); expect(Object.values(st.tractPulses).every((n) => n === 0)).toBe(true); expect(Object.values(st.flashes).every((n) => n === 0)).toBe(true);
-    expect(hero.el.querySelectorAll(".bnh-chip.is-dark")).toHaveLength(7);
+    expect(hero.el.querySelectorAll(".bnh-chip.is-dark")).toHaveLength(10); // no scout or loop record passed: Collect, Proposals and Sentinel review read as dark too
     expect(hero.el.querySelector(".bnh-caption")!.textContent).toContain("Quiet: nothing was written in the last 24 hours, so no bright spark moves");
-    expect(hero.el.querySelector(".bnh-caption")!.textContent).toContain("faint flicker is only decoration");
+    expect(hero.el.querySelector(".bnh-caption")!.textContent).toContain("chevrons and the faint flicker are only decoration");
     expect((hero.el.querySelector(".bnh-replay") as HTMLButtonElement).disabled).toBe(true); // no stored week: nothing to replay
     expect(nowSentences(EMPTY, null)[0]).toContain("Quiet: nothing new was written in the last 24 hours. No record has been written yet.");
   });
@@ -61,7 +61,7 @@ describe("Brain", () => {
     expect(t("lead-challenge").pulses).toBe(LIVE_CAP); expect(t("lead-challenge").fired).toBe(14); // the caption gives the true count
     expect(t("engines-lead").pulses).toBe(6); // the lead stage wrote 13 in the window
     for (const k of ["challenge-reproduction", "reproduction-adjudication", "adjudication-experience", "experience-lead"]) expect(t(k).pulses, k).toBe(0);
-    expect(t("forge-engines").pulses).toBe(0); expect(t("forge-engines").fired).toBeNull(); // the Forge's records carry no time: it never sparks
+    expect(t("experience-forge").pulses).toBe(0); expect(t("experience-forge").fired).toBeNull(); // the Forge's records carry no time: it never sparks
     const r = (k: string) => m.regions.find((x) => x.key === k)!;
     expect(r("lead").lit).toBe(true); expect(r("challenge").lit).toBe(true);
     for (const k of ["reproduction", "adjudication", "experience", "forge"]) expect(r(k).lit, k).toBe(false);
@@ -114,9 +114,11 @@ describe("Brain", () => {
   });
 
   it("the page is the brain plus five short sections (the Security Knowledge Library has its own); a section's records sit behind one disclosure", () => {
-    const body = brainBody(FIX, null, { engines: null, autopilot: AP, forge: FORGE });
-    expect(body.firstElementChild!.classList.contains("bnh")).toBe(true);
-    expect([...body.querySelectorAll(".bn-section > h2")].map((x) => x.textContent)).toEqual(["What it's doing now", "Security Knowledge Library", "What it has found", "How it's getting better", "What it needs from you"]);
+    // Grok b06039ef #8 item 2: the Loop page keeps the summary; the Brain page shows the Live investigation section in its place
+    const liveEl = document.createElement("section"); liveEl.className = "panel lv";
+    const body = brainBody(FIX, null, { live: liveEl, engines: null, autopilot: AP, forge: FORGE });
+    expect(body.firstElementChild).toBe(liveEl); expect(body.querySelector(".ov, .ov-status, .ov-cards")).toBeNull();
+    expect([...body.querySelectorAll("details.ov-details .bn-section > h2")].map((x) => x.textContent)).toEqual(["What it's doing now", "Security Knowledge Library", "What it has found", "How it's getting better", "Decisions on record"]);
     // no library record here, so its section shows an error and has no records to disclose; the other four keep theirs
     expect(body.querySelector("#bn-library [role=alert]")).not.toBeNull();
     expect([...body.querySelectorAll(".bn-section > details.bn-records")].map((d) => [(d as HTMLDetailsElement).open, d.querySelector("summary")!.textContent])).toEqual(Array(4).fill([false, "Show the records"]));
@@ -183,6 +185,7 @@ describe("Brain", () => {
     expect(fix.querySelectorAll("#bn-found details .bn-table")[0]!.querySelectorAll("tbody tr")).toHaveLength(12);
     expect(fix.querySelector("#bn-better details")!.textContent).toContain("QUALIFIED ON SYNTHETIC TWINS");
     expect(fix.querySelector("#bn-needs details")!.textContent).toContain("investigate");
+    expect(fix.querySelectorAll("#bn-found .bn-funnel")).toHaveLength(1); // the cards moved to Loop (Grok #8 item 2); the funnel is in its own section, once
   });
 
   it("one lead is followed through all five stages by investigation id; a stage with nothing recorded is shown dark, not skipped", () => {
@@ -357,11 +360,12 @@ describe("Brain", () => {
 });
 
 describe("Brain: readiness to go live", () => {
-  it("the readiness bar sits right under the brain picture, and says when the release has no record", () => {
+  it("the readiness bar sits right under the Live investigation section, and says when the release has no record", () => {
     const r = { schema: "agentsmith-readiness/1", passed: 3, total: 8, rule: "Gates passed out of all gates.", defs: { path: "eval/loop/readiness-gates.json", commit: "abc1234" }, gates: [] };
-    const body = brainBody(FIX, null, { engines: null, autopilot: AP, forge: FORGE, readiness: r });
+    const live = () => { const e = document.createElement("section"); e.className = "lv"; return e; }; // the Live investigation section sits above it (Grok #8 item 2)
+    const body = brainBody(FIX, null, { live: live(), engines: null, autopilot: AP, forge: FORGE, readiness: r });
     expect(body.children[1]!.classList.contains("rd")).toBe(true);
     expect(body.children[1]!.textContent).toContain("3 of 8 gates passed");
-    expect(brainBody(FIX, null, { engines: null, autopilot: AP, forge: FORGE }).children[1]!.textContent).toContain("Not available");
+    expect(brainBody(FIX, null, { live: live(), engines: null, autopilot: AP, forge: FORGE }).children[1]!.textContent).toContain("Not available");
   });
 });

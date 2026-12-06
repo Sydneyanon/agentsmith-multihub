@@ -1,0 +1,105 @@
+{
+ "illustration": "ILLUSTRATION ONLY, not a standing: development library (SmartBugs-curated, burned), class-less engines, hit = any signal (not class-correct). Decision is TSK's.",
+ "schema": "agentsmith-engine-standing/2",
+ "cases": "eval/loop/calibration/matrix-0002.json: 153 vulnerable versions (not analysed = miss); 10 fixed versions; hit = any signal on the vulnerable version (detected, reproduced or flagged_unclassified); NOT class-correct",
+ "hit_definition": "any-signal",
+ "hit_definition_text": "hit = any signal on the vulnerable version (detected, reproduced or flagged_unclassified); NOT class-correct",
+ "role": "class-less",
+ "n_cases": 153,
+ "n_fixed": 10,
+ "guard": "false-alarm guard NOT MEASURABLE for at least one pair (fewer than 10 fixed cases analysed by both): no promotion is recommended on such a pair",
+ "rules": [
+  "recall = hits / all cases on the same paired cases; a case the engine did not analyse counts as a miss (coverage is reported, never dropped)",
+  "recall comparison: exact two-sided McNemar test on discordant paired cases, Holm-corrected across all pairs, alpha 0.05",
+  "false-alarm guard (non-inferiority): on fixed cases both engines analysed (at least 10), upper 95% bound of (winner's - loser's false-alarm rate) <= 0.1; fewer than 10 -> not measurable",
+  "candidate engine that beats at least one active engine with the guard met -> candidate-for-promotion; guard not measurable or not met -> keep",
+  "active engine beaten by another engine whose guard is not failed -> candidate-for-demotion (a guard that is not measurable is stated)",
+  "only engines of the same role are compared (class-naming vs class-less is refused); otherwise keep; fewer than 5 cases -> keep (insufficient)"
+ ],
+ "pairs": [
+  {
+   "a": "weirdness",
+   "b": "apex",
+   "only_a": 38,
+   "only_b": 9,
+   "p": 0.000024904030624384235,
+   "p_holm": 0.000024904030624384235,
+   "significant": true,
+   "winner": "weirdness",
+   "guard": {
+    "result": "not_measurable",
+    "paired_fixed": 9,
+    "winner_only": 0,
+    "loser_only": 3,
+    "diff_upper95": null
+   }
+  }
+ ],
+ "engines": [
+  {
+   "engine": "weirdness",
+   "status": "active",
+   "recall": {
+    "k": 44,
+    "n": 153,
+    "rate": 0.2875816993464052,
+    "lower": 0.21736569737175343,
+    "upper": 0.36622553630454957
+   },
+   "coverage": {
+    "analysed": 153,
+    "n": 153
+   },
+   "false_alarms": {
+    "k": 1,
+    "n": 10,
+    "rate": 0.1,
+    "lower": 0.0025285785444617813,
+    "upper": 0.4450161170281953
+   },
+   "fixed_coverage": {
+    "analysed": 10,
+    "n": 10
+   },
+   "beaten_by": [],
+   "beats": [
+    "apex"
+   ],
+   "standing": "keep",
+   "reason": "no engine separates from it (exact McNemar, Holm, alpha 0.05) on these cases"
+  },
+  {
+   "engine": "apex",
+   "status": "active",
+   "recall": {
+    "k": 15,
+    "n": 153,
+    "rate": 0.09803921568627451,
+    "lower": 0.05591689617241888,
+    "upper": 0.1565425583702219
+   },
+   "coverage": {
+    "analysed": 141,
+    "n": 153
+   },
+   "false_alarms": {
+    "k": 4,
+    "n": 9,
+    "rate": 0.4444444444444444,
+    "lower": 0.1369956622651678,
+    "upper": 0.7879914932211323
+   },
+   "fixed_coverage": {
+    "analysed": 9,
+    "n": 10
+   },
+   "beaten_by": [
+    "weirdness"
+   ],
+   "beats": [],
+   "standing": "candidate-for-demotion",
+   "reason": "recall below weirdness (exact McNemar, Holm p < 0.05) on the same 153 cases; false-alarm guard NOT MEASURABLE against weirdness (fewer than 10 paired fixed cases)"
+  }
+ ],
+ "decision": "Recommendation only. Promotion or demotion of any engine to live is TSK's decision; nothing here changes an engine."
+}

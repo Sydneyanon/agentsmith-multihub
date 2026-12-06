@@ -125,4 +125,12 @@ describe.skipIf(skipIntegration)("GET /v1/engine/status over real Postgres (CR2)
   it("requires the token", async () => {
     expect((await app.inject({ method: "GET", url: "/v1/engine/status" })).statusCode).toBe(401);
   });
+
+  it("GET /v1/engine/scoreboard requires the token too, and with it serves the committed dev scoreboard", async () => {
+    expect((await app.inject({ method: "GET", url: "/v1/engine/scoreboard" })).statusCode).toBe(401);
+    expect((await app.inject({ method: "GET", url: "/v1/engine/scoreboard", headers: { authorization: "Bearer wrong" } })).statusCode).toBe(401);
+    const r = await app.inject({ method: "GET", url: "/v1/engine/scoreboard", headers: AUTH });
+    expect(r.statusCode).toBe(200);
+    expect([r.json().headline.caught, r.json().headline.of, r.json().heldout, r.json().data_kind]).toEqual([4, 31, false, "dev"]);
+  });
 });

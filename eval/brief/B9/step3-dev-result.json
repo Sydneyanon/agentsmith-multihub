@@ -1,0 +1,616 @@
+{
+ "schema": "agentsmith-b9-step3-dev/1",
+ "rule": "RB-SINK/1",
+ "plan": "eval/brief/B9/step3-dev-plan.md",
+ "data_kind": "dev",
+ "heldout": false,
+ "status": "development data only, already seen: a gain here is not evidence; it only decides whether the rule is worth a sealed grade (the lead's approval)",
+ "inputs": {
+  "library_cells": "f1375320674e02a5fe7d86c74e9d83d574c7fe3a3c371b48bffb10c2481aa87e",
+  "library_entries": "9b1b8d921edf13cbacc9ad1f4b307fe30807b660b74e83175c4e4f55261377e9",
+  "mutation_cells": "380bc66c6394517c8d39d889a8cedbd2a712d0cb5ea47037031d525da70c4179",
+  "mutation_entries": "cb6914747b2ef7004d35e03287bd52c1aab53d24ccf46c45b7dc4559f78b01f1",
+  "real_cells": "7abf382c97e85dab13c8c8343d6eb80553f5a775ddde8451cdd65b8d6055ecd7",
+  "real_entries": "3f27654d24f4325f6c97b7adbab688ee46cc25eced548ed3fd7bbaec84bcf2bc",
+  "real_misses": "bda4cba7f0a4175ab0810a07e198ad94aa03817783877bf0e08c3da0d93ba51d",
+  "source_manifest": "a518bc5c1effa8325981d7783b94f64cebdfaf46edba1348e8e070c8c833a7d6"
+ },
+ "sets": {
+  "library": {
+   "metrics": {
+    "slither_ran": {
+     "vulnerable": 145,
+     "fixed": 10
+    },
+    "unparsed": {
+     "n": 0,
+     "ids": []
+    },
+    "no_source": {
+     "n": 0,
+     "ids": []
+    },
+    "precision": {
+     "incumbent": {
+      "marked": 14,
+      "of_class": 4,
+      "share": 0.2857142857142857,
+      "cp95": {
+       "lower": 0.08388931830712815,
+       "upper": 0.5810352571836617
+      },
+      "by_class": {
+       "bad-randomness": 4,
+       "other": 2,
+       "time-manipulation": 2,
+       "unchecked-call": 6
+      },
+      "ids": [
+       "sb-bad-randomness-blackjack",
+       "sb-bad-randomness-lucky-doubler",
+       "sb-bad-randomness-random-number-generator",
+       "sb-other-crypto-roulette",
+       "sb-other-open-address-lottery",
+       "sb-time-manipulation-ether-lotto",
+       "sb-time-manipulation-roulette",
+       "sb-unchecked-low-level-calls-0x07f7ecb66d788ab01dc93b9b71a88401de7d0f2e",
+       "sb-unchecked-low-level-calls-0x663e4229142a27f00bafb5d087e1e730648314c3",
+       "sb-unchecked-low-level-calls-0x7d09edb07d23acb532a82be3da5c17d9d85806b4",
+       "sb-unchecked-low-level-calls-0xb620cee6b52f96f3c6b253e6eea556aa2d214a99",
+       "sb-unchecked-low-level-calls-0xe09b1ab8111c2729a76f16de96bc86a7af837928",
+       "sb-unchecked-low-level-calls-etherpot-lotto",
+       "syn-randomness-blockhash"
+      ]
+     },
+     "candidate": {
+      "marked": 18,
+      "of_class": 6,
+      "share": 0.3333333333333333,
+      "cp95": {
+       "lower": 0.133427402506119,
+       "upper": 0.5900747618279256
+      },
+      "by_class": {
+       "bad-randomness": 6,
+       "other": 2,
+       "reentrancy": 1,
+       "time-manipulation": 2,
+       "unchecked-call": 7
+      },
+      "ids": [
+       "sb-bad-randomness-blackjack",
+       "sb-bad-randomness-lucky-doubler",
+       "sb-bad-randomness-old-blockhash",
+       "sb-bad-randomness-random-number-generator",
+       "sb-bad-randomness-smart-billions",
+       "sb-other-crypto-roulette",
+       "sb-other-open-address-lottery",
+       "sb-reentrancy-0x941d225236464a25eb18076df7da6a91d0f95e9e",
+       "sb-time-manipulation-ether-lotto",
+       "sb-time-manipulation-roulette",
+       "sb-unchecked-low-level-calls-0x07f7ecb66d788ab01dc93b9b71a88401de7d0f2e",
+       "sb-unchecked-low-level-calls-0x19cf8481ea15427a98ba3cdd6d9e14690011ab10",
+       "sb-unchecked-low-level-calls-0x663e4229142a27f00bafb5d087e1e730648314c3",
+       "sb-unchecked-low-level-calls-0x7d09edb07d23acb532a82be3da5c17d9d85806b4",
+       "sb-unchecked-low-level-calls-0xb620cee6b52f96f3c6b253e6eea556aa2d214a99",
+       "sb-unchecked-low-level-calls-0xe09b1ab8111c2729a76f16de96bc86a7af837928",
+       "sb-unchecked-low-level-calls-etherpot-lotto",
+       "syn-randomness-blockhash"
+      ]
+     },
+     "rule_added": {
+      "marked": 4,
+      "of_class": 2,
+      "share": 0.5,
+      "cp95": {
+       "lower": 0.06758598648854292,
+       "upper": 0.9324140135114569
+      },
+      "by_class": {
+       "bad-randomness": 2,
+       "reentrancy": 1,
+       "unchecked-call": 1
+      },
+      "ids": [
+       "sb-bad-randomness-old-blockhash",
+       "sb-bad-randomness-smart-billions",
+       "sb-reentrancy-0x941d225236464a25eb18076df7da6a91d0f95e9e",
+       "sb-unchecked-low-level-calls-0x19cf8481ea15427a98ba3cdd6d9e14690011ab10"
+      ]
+     },
+     "rule_alone": {
+      "marked": 17,
+      "of_class": 6,
+      "share": 0.35294117647058826,
+      "cp95": {
+       "lower": 0.14209748311022025,
+       "upper": 0.6167163365565973
+      },
+      "by_class": {
+       "bad-randomness": 6,
+       "other": 1,
+       "reentrancy": 1,
+       "time-manipulation": 2,
+       "unchecked-call": 7
+      },
+      "ids": [
+       "sb-bad-randomness-blackjack",
+       "sb-bad-randomness-lucky-doubler",
+       "sb-bad-randomness-old-blockhash",
+       "sb-bad-randomness-random-number-generator",
+       "sb-bad-randomness-smart-billions",
+       "sb-other-crypto-roulette",
+       "sb-reentrancy-0x941d225236464a25eb18076df7da6a91d0f95e9e",
+       "sb-time-manipulation-ether-lotto",
+       "sb-time-manipulation-roulette",
+       "sb-unchecked-low-level-calls-0x07f7ecb66d788ab01dc93b9b71a88401de7d0f2e",
+       "sb-unchecked-low-level-calls-0x19cf8481ea15427a98ba3cdd6d9e14690011ab10",
+       "sb-unchecked-low-level-calls-0x663e4229142a27f00bafb5d087e1e730648314c3",
+       "sb-unchecked-low-level-calls-0x7d09edb07d23acb532a82be3da5c17d9d85806b4",
+       "sb-unchecked-low-level-calls-0xb620cee6b52f96f3c6b253e6eea556aa2d214a99",
+       "sb-unchecked-low-level-calls-0xe09b1ab8111c2729a76f16de96bc86a7af837928",
+       "sb-unchecked-low-level-calls-etherpot-lotto",
+       "syn-randomness-blockhash"
+      ]
+     }
+    },
+    "prevalence_null": {
+     "ran": 145,
+     "of_class": 9,
+     "share": 0.06206896551724138
+    },
+    "recall": {
+     "incumbent": {
+      "labelled": 9,
+      "detected": 4,
+      "share": 0.4444444444444444,
+      "ids": [
+       "sb-bad-randomness-blackjack",
+       "sb-bad-randomness-lucky-doubler",
+       "sb-bad-randomness-random-number-generator",
+       "syn-randomness-blockhash"
+      ]
+     },
+     "candidate": {
+      "labelled": 9,
+      "detected": 6,
+      "share": 0.6666666666666666,
+      "ids": [
+       "sb-bad-randomness-blackjack",
+       "sb-bad-randomness-lucky-doubler",
+       "sb-bad-randomness-old-blockhash",
+       "sb-bad-randomness-random-number-generator",
+       "sb-bad-randomness-smart-billions",
+       "syn-randomness-blockhash"
+      ]
+     }
+    },
+    "false_alarms_own_class": {
+     "incumbent": {
+      "analysed": 10,
+      "flagged": 0,
+      "rate": 0,
+      "ids": []
+     },
+     "candidate": {
+      "analysed": 10,
+      "flagged": 0,
+      "rate": 0,
+      "ids": []
+     }
+    },
+    "rule_fixed_fires": {
+     "n": 0,
+     "of": 10,
+     "by_class": {},
+     "ids": []
+    }
+   },
+   "criteria": {
+    "verdict": "FAIL",
+    "criterion_2_cp_lower_above_half": false,
+    "noisy": false,
+    "adoptable_without_call": false,
+    "reasons": [
+     "criterion 1: class precision 6/18 below 50%"
+    ]
+   }
+  },
+  "mutation": {
+   "metrics": {
+    "slither_ran": {
+     "vulnerable": 129,
+     "fixed": 129
+    },
+    "unparsed": {
+     "n": 0,
+     "ids": []
+    },
+    "no_source": {
+     "n": 0,
+     "ids": []
+    },
+    "precision": {
+     "incumbent": {
+      "marked": 6,
+      "of_class": 0,
+      "share": 0,
+      "cp95": {
+       "lower": 0,
+       "upper": 0.4592581264399006
+      },
+      "by_class": {
+       "unchecked-call": 6
+      },
+      "ids": [
+       "mut-uc-require-unchecked-low-level-calls-0x07f7ecb66d788ab01dc93b9b71a88401de7d0f2e",
+       "mut-uc-require-unchecked-low-level-calls-0x663e4229142a27f00bafb5d087e1e730648314c3",
+       "mut-uc-require-unchecked-low-level-calls-0x7d09edb07d23acb532a82be3da5c17d9d85806b4",
+       "mut-uc-require-unchecked-low-level-calls-0xb620cee6b52f96f3c6b253e6eea556aa2d214a99",
+       "mut-uc-require-unchecked-low-level-calls-0xe09b1ab8111c2729a76f16de96bc86a7af837928",
+       "mut-uc-require-unchecked-low-level-calls-etherpot-lotto"
+      ]
+     },
+     "candidate": {
+      "marked": 9,
+      "of_class": 0,
+      "share": 0,
+      "cp95": {
+       "lower": 0,
+       "upper": 0.3362671168799428
+      },
+      "by_class": {
+       "reentrancy": 2,
+       "unchecked-call": 7
+      },
+      "ids": [
+       "mut-re-guard-reentrancy-0x941d225236464a25eb18076df7da6a91d0f95e9e",
+       "mut-re-transfer-reentrancy-0x941d225236464a25eb18076df7da6a91d0f95e9e",
+       "mut-uc-require-unchecked-low-level-calls-0x07f7ecb66d788ab01dc93b9b71a88401de7d0f2e",
+       "mut-uc-require-unchecked-low-level-calls-0x19cf8481ea15427a98ba3cdd6d9e14690011ab10",
+       "mut-uc-require-unchecked-low-level-calls-0x663e4229142a27f00bafb5d087e1e730648314c3",
+       "mut-uc-require-unchecked-low-level-calls-0x7d09edb07d23acb532a82be3da5c17d9d85806b4",
+       "mut-uc-require-unchecked-low-level-calls-0xb620cee6b52f96f3c6b253e6eea556aa2d214a99",
+       "mut-uc-require-unchecked-low-level-calls-0xe09b1ab8111c2729a76f16de96bc86a7af837928",
+       "mut-uc-require-unchecked-low-level-calls-etherpot-lotto"
+      ]
+     },
+     "rule_added": {
+      "marked": 3,
+      "of_class": 0,
+      "share": 0,
+      "cp95": {
+       "lower": 0,
+       "upper": 0.7075982261787135
+      },
+      "by_class": {
+       "reentrancy": 2,
+       "unchecked-call": 1
+      },
+      "ids": [
+       "mut-re-guard-reentrancy-0x941d225236464a25eb18076df7da6a91d0f95e9e",
+       "mut-re-transfer-reentrancy-0x941d225236464a25eb18076df7da6a91d0f95e9e",
+       "mut-uc-require-unchecked-low-level-calls-0x19cf8481ea15427a98ba3cdd6d9e14690011ab10"
+      ]
+     },
+     "rule_alone": {
+      "marked": 9,
+      "of_class": 0,
+      "share": 0,
+      "cp95": {
+       "lower": 0,
+       "upper": 0.3362671168799428
+      },
+      "by_class": {
+       "reentrancy": 2,
+       "unchecked-call": 7
+      },
+      "ids": [
+       "mut-re-guard-reentrancy-0x941d225236464a25eb18076df7da6a91d0f95e9e",
+       "mut-re-transfer-reentrancy-0x941d225236464a25eb18076df7da6a91d0f95e9e",
+       "mut-uc-require-unchecked-low-level-calls-0x07f7ecb66d788ab01dc93b9b71a88401de7d0f2e",
+       "mut-uc-require-unchecked-low-level-calls-0x19cf8481ea15427a98ba3cdd6d9e14690011ab10",
+       "mut-uc-require-unchecked-low-level-calls-0x663e4229142a27f00bafb5d087e1e730648314c3",
+       "mut-uc-require-unchecked-low-level-calls-0x7d09edb07d23acb532a82be3da5c17d9d85806b4",
+       "mut-uc-require-unchecked-low-level-calls-0xb620cee6b52f96f3c6b253e6eea556aa2d214a99",
+       "mut-uc-require-unchecked-low-level-calls-0xe09b1ab8111c2729a76f16de96bc86a7af837928",
+       "mut-uc-require-unchecked-low-level-calls-etherpot-lotto"
+      ]
+     }
+    },
+    "prevalence_null": {
+     "ran": 129,
+     "of_class": 0,
+     "share": 0
+    },
+    "recall": {
+     "incumbent": {
+      "labelled": 0,
+      "detected": 0,
+      "share": null,
+      "ids": []
+     },
+     "candidate": {
+      "labelled": 0,
+      "detected": 0,
+      "share": null,
+      "ids": []
+     }
+    },
+    "false_alarms_own_class": {
+     "incumbent": {
+      "analysed": 129,
+      "flagged": 56,
+      "rate": 0.43410852713178294,
+      "ids": [
+       "mut-ac-guard-access-control-mycontract",
+       "mut-ac-guard-access-control-phishable",
+       "mut-re-guard-reentrancy-0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f",
+       "mut-re-guard-reentrancy-0x23a91059fdc9579a9fbd0edc5f2ea0bfdb70deb4",
+       "mut-re-guard-reentrancy-0x4320e6f8c05b27ab4707cd1f6d5ce6f3e4b3a5a1",
+       "mut-re-guard-reentrancy-0x4e73b32ed6c35f570686b89848e5f39f20ecc106",
+       "mut-re-guard-reentrancy-0x561eac93c92360949ab1f1403323e6db345cbf31",
+       "mut-re-guard-reentrancy-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839",
+       "mut-re-guard-reentrancy-0x7541b76cb60f4c60af330c208b0623b7f54bf615",
+       "mut-re-guard-reentrancy-0x7a8721a9d64c74da899424c1b52acbf58ddc9782",
+       "mut-re-guard-reentrancy-0x7b368c4e805c3870b6c49a3f1f49f69af8662cf3",
+       "mut-re-guard-reentrancy-0x8c7777c45481dba411450c228cb692ac3d550344",
+       "mut-re-guard-reentrancy-0x93c32845fae42c83a70e5f06214c8433665c2ab5",
+       "mut-re-guard-reentrancy-0x941d225236464a25eb18076df7da6a91d0f95e9e",
+       "mut-re-guard-reentrancy-0x96edbe868531bd23a6c05e9d0c424ea64fb1b78b",
+       "mut-re-guard-reentrancy-0xaae1f51cf3339f18b6d3f3bdc75a5facd744b0b8",
+       "mut-re-guard-reentrancy-0xb5e1b1ee15c6fa0e48fce100125569d430f1bd12",
+       "mut-re-guard-reentrancy-0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e",
+       "mut-re-guard-reentrancy-0xbaf51e761510c1a11bf48dd87c0307ac8a8c8a4f",
+       "mut-re-guard-reentrancy-0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888",
+       "mut-re-guard-reentrancy-0xcead721ef5b11f1a7b530171aab69b16c5e66b6e",
+       "mut-re-guard-reentrancy-0xf015c35649c82f5467c9c74b7f28ee67665aad68",
+       "mut-re-guard-reentrancy-etherbank",
+       "mut-re-guard-reentrancy-etherstore",
+       "mut-re-guard-reentrancy-modifier-reentrancy",
+       "mut-re-guard-reentrancy-reentrance",
+       "mut-re-guard-reentrancy-reentrancy-simple",
+       "mut-re-guard-reentrancy-simple-dao",
+       "mut-re-guard-reentrancy-spank-chain-payment",
+       "mut-re-transfer-reentrancy-0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f",
+       "mut-re-transfer-reentrancy-0x23a91059fdc9579a9fbd0edc5f2ea0bfdb70deb4",
+       "mut-re-transfer-reentrancy-0x4320e6f8c05b27ab4707cd1f6d5ce6f3e4b3a5a1",
+       "mut-re-transfer-reentrancy-0x4e73b32ed6c35f570686b89848e5f39f20ecc106",
+       "mut-re-transfer-reentrancy-0x561eac93c92360949ab1f1403323e6db345cbf31",
+       "mut-re-transfer-reentrancy-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839",
+       "mut-re-transfer-reentrancy-0x7541b76cb60f4c60af330c208b0623b7f54bf615",
+       "mut-re-transfer-reentrancy-0x7a8721a9d64c74da899424c1b52acbf58ddc9782",
+       "mut-re-transfer-reentrancy-0x7b368c4e805c3870b6c49a3f1f49f69af8662cf3",
+       "mut-re-transfer-reentrancy-0x8c7777c45481dba411450c228cb692ac3d550344",
+       "mut-re-transfer-reentrancy-0x93c32845fae42c83a70e5f06214c8433665c2ab5",
+       "mut-re-transfer-reentrancy-0x941d225236464a25eb18076df7da6a91d0f95e9e",
+       "mut-re-transfer-reentrancy-0x96edbe868531bd23a6c05e9d0c424ea64fb1b78b",
+       "mut-re-transfer-reentrancy-0xaae1f51cf3339f18b6d3f3bdc75a5facd744b0b8",
+       "mut-re-transfer-reentrancy-0xb5e1b1ee15c6fa0e48fce100125569d430f1bd12",
+       "mut-re-transfer-reentrancy-0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e",
+       "mut-re-transfer-reentrancy-0xbaf51e761510c1a11bf48dd87c0307ac8a8c8a4f",
+       "mut-re-transfer-reentrancy-0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888",
+       "mut-re-transfer-reentrancy-0xcead721ef5b11f1a7b530171aab69b16c5e66b6e",
+       "mut-re-transfer-reentrancy-0xf015c35649c82f5467c9c74b7f28ee67665aad68",
+       "mut-re-transfer-reentrancy-etherbank",
+       "mut-re-transfer-reentrancy-etherstore",
+       "mut-re-transfer-reentrancy-reentrance",
+       "mut-re-transfer-reentrancy-reentrancy-simple",
+       "mut-uc-require-unchecked-low-level-calls-0x19cf8481ea15427a98ba3cdd6d9e14690011ab10",
+       "mut-uc-require-unchecked-low-level-calls-0x52d2e0f9b01101a59b38a3d05c80b7618aeed984",
+       "mut-uc-require-unchecked-low-level-calls-0x663e4229142a27f00bafb5d087e1e730648314c3"
+      ]
+     },
+     "candidate": {
+      "analysed": 129,
+      "flagged": 56,
+      "rate": 0.43410852713178294,
+      "ids": [
+       "mut-ac-guard-access-control-mycontract",
+       "mut-ac-guard-access-control-phishable",
+       "mut-re-guard-reentrancy-0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f",
+       "mut-re-guard-reentrancy-0x23a91059fdc9579a9fbd0edc5f2ea0bfdb70deb4",
+       "mut-re-guard-reentrancy-0x4320e6f8c05b27ab4707cd1f6d5ce6f3e4b3a5a1",
+       "mut-re-guard-reentrancy-0x4e73b32ed6c35f570686b89848e5f39f20ecc106",
+       "mut-re-guard-reentrancy-0x561eac93c92360949ab1f1403323e6db345cbf31",
+       "mut-re-guard-reentrancy-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839",
+       "mut-re-guard-reentrancy-0x7541b76cb60f4c60af330c208b0623b7f54bf615",
+       "mut-re-guard-reentrancy-0x7a8721a9d64c74da899424c1b52acbf58ddc9782",
+       "mut-re-guard-reentrancy-0x7b368c4e805c3870b6c49a3f1f49f69af8662cf3",
+       "mut-re-guard-reentrancy-0x8c7777c45481dba411450c228cb692ac3d550344",
+       "mut-re-guard-reentrancy-0x93c32845fae42c83a70e5f06214c8433665c2ab5",
+       "mut-re-guard-reentrancy-0x941d225236464a25eb18076df7da6a91d0f95e9e",
+       "mut-re-guard-reentrancy-0x96edbe868531bd23a6c05e9d0c424ea64fb1b78b",
+       "mut-re-guard-reentrancy-0xaae1f51cf3339f18b6d3f3bdc75a5facd744b0b8",
+       "mut-re-guard-reentrancy-0xb5e1b1ee15c6fa0e48fce100125569d430f1bd12",
+       "mut-re-guard-reentrancy-0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e",
+       "mut-re-guard-reentrancy-0xbaf51e761510c1a11bf48dd87c0307ac8a8c8a4f",
+       "mut-re-guard-reentrancy-0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888",
+       "mut-re-guard-reentrancy-0xcead721ef5b11f1a7b530171aab69b16c5e66b6e",
+       "mut-re-guard-reentrancy-0xf015c35649c82f5467c9c74b7f28ee67665aad68",
+       "mut-re-guard-reentrancy-etherbank",
+       "mut-re-guard-reentrancy-etherstore",
+       "mut-re-guard-reentrancy-modifier-reentrancy",
+       "mut-re-guard-reentrancy-reentrance",
+       "mut-re-guard-reentrancy-reentrancy-simple",
+       "mut-re-guard-reentrancy-simple-dao",
+       "mut-re-guard-reentrancy-spank-chain-payment",
+       "mut-re-transfer-reentrancy-0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f",
+       "mut-re-transfer-reentrancy-0x23a91059fdc9579a9fbd0edc5f2ea0bfdb70deb4",
+       "mut-re-transfer-reentrancy-0x4320e6f8c05b27ab4707cd1f6d5ce6f3e4b3a5a1",
+       "mut-re-transfer-reentrancy-0x4e73b32ed6c35f570686b89848e5f39f20ecc106",
+       "mut-re-transfer-reentrancy-0x561eac93c92360949ab1f1403323e6db345cbf31",
+       "mut-re-transfer-reentrancy-0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839",
+       "mut-re-transfer-reentrancy-0x7541b76cb60f4c60af330c208b0623b7f54bf615",
+       "mut-re-transfer-reentrancy-0x7a8721a9d64c74da899424c1b52acbf58ddc9782",
+       "mut-re-transfer-reentrancy-0x7b368c4e805c3870b6c49a3f1f49f69af8662cf3",
+       "mut-re-transfer-reentrancy-0x8c7777c45481dba411450c228cb692ac3d550344",
+       "mut-re-transfer-reentrancy-0x93c32845fae42c83a70e5f06214c8433665c2ab5",
+       "mut-re-transfer-reentrancy-0x941d225236464a25eb18076df7da6a91d0f95e9e",
+       "mut-re-transfer-reentrancy-0x96edbe868531bd23a6c05e9d0c424ea64fb1b78b",
+       "mut-re-transfer-reentrancy-0xaae1f51cf3339f18b6d3f3bdc75a5facd744b0b8",
+       "mut-re-transfer-reentrancy-0xb5e1b1ee15c6fa0e48fce100125569d430f1bd12",
+       "mut-re-transfer-reentrancy-0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e",
+       "mut-re-transfer-reentrancy-0xbaf51e761510c1a11bf48dd87c0307ac8a8c8a4f",
+       "mut-re-transfer-reentrancy-0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888",
+       "mut-re-transfer-reentrancy-0xcead721ef5b11f1a7b530171aab69b16c5e66b6e",
+       "mut-re-transfer-reentrancy-0xf015c35649c82f5467c9c74b7f28ee67665aad68",
+       "mut-re-transfer-reentrancy-etherbank",
+       "mut-re-transfer-reentrancy-etherstore",
+       "mut-re-transfer-reentrancy-reentrance",
+       "mut-re-transfer-reentrancy-reentrancy-simple",
+       "mut-uc-require-unchecked-low-level-calls-0x19cf8481ea15427a98ba3cdd6d9e14690011ab10",
+       "mut-uc-require-unchecked-low-level-calls-0x52d2e0f9b01101a59b38a3d05c80b7618aeed984",
+       "mut-uc-require-unchecked-low-level-calls-0x663e4229142a27f00bafb5d087e1e730648314c3"
+      ]
+     }
+    },
+    "rule_fixed_fires": {
+     "n": 9,
+     "of": 129,
+     "by_class": {
+      "reentrancy": 2,
+      "unchecked-call": 7
+     },
+     "ids": [
+      "mut-re-guard-reentrancy-0x941d225236464a25eb18076df7da6a91d0f95e9e",
+      "mut-re-transfer-reentrancy-0x941d225236464a25eb18076df7da6a91d0f95e9e",
+      "mut-uc-require-unchecked-low-level-calls-0x07f7ecb66d788ab01dc93b9b71a88401de7d0f2e",
+      "mut-uc-require-unchecked-low-level-calls-0x19cf8481ea15427a98ba3cdd6d9e14690011ab10",
+      "mut-uc-require-unchecked-low-level-calls-0x663e4229142a27f00bafb5d087e1e730648314c3",
+      "mut-uc-require-unchecked-low-level-calls-0x7d09edb07d23acb532a82be3da5c17d9d85806b4",
+      "mut-uc-require-unchecked-low-level-calls-0xb620cee6b52f96f3c6b253e6eea556aa2d214a99",
+      "mut-uc-require-unchecked-low-level-calls-0xe09b1ab8111c2729a76f16de96bc86a7af837928",
+      "mut-uc-require-unchecked-low-level-calls-etherpot-lotto"
+     ]
+    }
+   },
+   "criteria": {
+    "verdict": "INSUFFICIENT",
+    "criterion_2_cp_lower_above_half": false,
+    "noisy": false,
+    "adoptable_without_call": false,
+    "reasons": [
+     "criterion 5: 0 labelled (needs 3) and 9 counted (needs 6)",
+     "criterion 1: class precision 0/9 below 50%",
+     "criterion 3: class precision 0/9 not strictly above the incumbent 0/6 and the prevalence null 0/129",
+     "criterion 4: recall 0 not above the incumbent 0"
+    ]
+   }
+  },
+  "real": {
+   "metrics": {
+    "slither_ran": {
+     "vulnerable": 2,
+     "fixed": 1
+    },
+    "unparsed": {
+     "n": 0,
+     "ids": []
+    },
+    "no_source": {
+     "n": 0,
+     "ids": []
+    },
+    "precision": {
+     "incumbent": {
+      "marked": 0,
+      "of_class": 0,
+      "share": null,
+      "cp95": null,
+      "by_class": {},
+      "ids": []
+     },
+     "candidate": {
+      "marked": 0,
+      "of_class": 0,
+      "share": null,
+      "cp95": null,
+      "by_class": {},
+      "ids": []
+     },
+     "rule_added": {
+      "marked": 0,
+      "of_class": 0,
+      "share": null,
+      "cp95": null,
+      "by_class": {},
+      "ids": []
+     },
+     "rule_alone": {
+      "marked": 0,
+      "of_class": 0,
+      "share": null,
+      "cp95": null,
+      "by_class": {},
+      "ids": []
+     }
+    },
+    "prevalence_null": {
+     "ran": 2,
+     "of_class": 0,
+     "share": 0
+    },
+    "recall": {
+     "incumbent": {
+      "labelled": 0,
+      "detected": 0,
+      "share": null,
+      "ids": []
+     },
+     "candidate": {
+      "labelled": 0,
+      "detected": 0,
+      "share": null,
+      "ids": []
+     }
+    },
+    "false_alarms_own_class": {
+     "incumbent": {
+      "analysed": 1,
+      "flagged": 0,
+      "rate": 0,
+      "ids": []
+     },
+     "candidate": {
+      "analysed": 1,
+      "flagged": 0,
+      "rate": 0,
+      "ids": []
+     }
+    },
+    "rule_fixed_fires": {
+     "n": 0,
+     "of": 1,
+     "by_class": {},
+     "ids": []
+    }
+   },
+   "criteria": {
+    "verdict": "INSUFFICIENT",
+    "criterion_2_cp_lower_above_half": false,
+    "noisy": false,
+    "adoptable_without_call": false,
+    "reasons": [
+     "criterion 5: 0 labelled (needs 3) and 0 counted (needs 6)",
+     "criterion 1: class precision 0/0 below 50%",
+     "criterion 3: class precision 0/0 not strictly above the incumbent 0/0 and the prevalence null 0/2",
+     "criterion 4: recall 0 not above the incumbent 0"
+    ]
+   }
+  }
+ },
+ "real_misses": {
+  "n": 27,
+  "slither_ran": 2,
+  "changed": 0,
+  "moved": []
+ },
+ "overall": {
+  "primary_set": "library",
+  "verdict": "FAIL",
+  "noisy": false,
+  "adoptable": false,
+  "why": "development data: no verdict here adopts anything; a sealed grade needs the lead's approval"
+ }
+}
