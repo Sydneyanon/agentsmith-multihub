@@ -14,7 +14,8 @@ comp = json.load(open(os.path.join(WORK, "compile.json")))
 sha = lambda b: hashlib.sha256(b).hexdigest()
 # licence permits redistribution: ISC (Kuiper contest package.json) and SPDX MIT (Ethernaut level file). Q-017 sources follow the
 # Q-017 store rule (not committed); BUSL-1.1 and files with no licence are recorded by hash and URL only.
-STORE = {"web3bugs:w3b-36-auction", "web3bugs:w3b-36-basket", "web3bugs:w3b-41-factory", "ethernaut:ethernaut-reentrance"}
+STORE = {"web3bugs:w3b-36-auction", "web3bugs:w3b-36-basket", "web3bugs:w3b-41-factory", "ethernaut:ethernaut-reentrance",
+         "wtf-solidity:wtf-s01-reentrancy", "wtf-solidity:wtf-s16-nft-reentrancy"}
 name = lambda i: re.sub(r"[^A-Za-z0-9_.-]", "_", i)
 os.makedirs(os.path.join(OUT, "closures"), exist_ok=True)
 os.makedirs(os.path.join(OUT, "raw"), exist_ok=True)
@@ -50,7 +51,11 @@ for r in build["rows"]:
             sides[side]["stored"] = rel
     fixed_path = r.get("fixed_path") or r["path"]
     rows.append({
-        "id": r["id"], "step": r["step"], "source": r["source"], "kind": r["kind"],
+        "id": r["id"], "round": r.get("round", 1), "step": r["step"], "source": r["source"], "kind": r["kind"],
+        "production_code": r["kind"].startswith("audit finding"),
+        "location_documented": bool(r["location"].get("functions")),
+        "prior_exposure": r.get("prior_exposure"),
+        "fresh": r["step"] == 2 and not r.get("prior_exposure"),
         "sha256": r["sha256"],
         "origin": url(r["repository"], r["vulnerable_commit"], r["path"]),
         "licence": r["licence"], **({"dataset_licence": r["dataset_licence"]} if r.get("dataset_licence") else {}),
@@ -66,7 +71,19 @@ for r in build["rows"]:
     })
 
 pos = len(rows)
+
+
+def tally(xs):
+    return {"positives": len(xs), "compiling": sum(x["compiles"] for x in xs),
+            "located": sum(x["location_documented"] for x in xs), "located_compiling": sum(x["location_documented"] and x["compiles"] for x in xs),
+            "production_code": sum(x["production_code"] for x in xs), "teaching_or_research": sum(not x["production_code"] for x in xs),
+            "fixed_twins": sum(x["has_fixed_twin"] for x in xs), "fixed_twins_compiling": sum(x.get("fixed", {}).get("compiles", False) for x in xs)}
+
+
 summary = {
+    "by_round": {str(k): tally([x for x in rows if x["round"] == k]) for k in (1, 2)},
+    "fresh": tally([x for x in rows if x["fresh"]]),
+    "all": tally(rows),
     "positives": pos,
     "positives_compiling": sum(x["compiles"] for x in rows),
     "fixed_twins": sum(x["has_fixed_twin"] for x in rows),
@@ -75,7 +92,7 @@ summary = {
     "by_step": {str(s): {"positives": sum(x["step"] == s for x in rows), "compiling": sum(x["step"] == s and x["compiles"] for x in rows)} for s in (1, 2)},
     "by_source": {s: {"positives": sum(x["source"] == s for x in rows), "compiling": sum(x["source"] == s and x["compiles"] for x in rows)} for s in sorted({x["source"] for x in rows})},
 }
-doc = {"schema": "agentsmith-re-corpus/1", "data_kind": "dev (corpus building only: no engine, rule or grader was run on any file)",
+doc = {"schema": "agentsmith-re-corpus/2", "version_note": "v2 adds round 2 (teaching and CTF sources) and the fields round, production_code, location_documented, prior_exposure and fresh; round-1 rows are unchanged except that Ethernaut is now marked seen (prior_exposure). The round-1 manifest is manifest-v1.json.", "data_kind": "dev (corpus building only: no engine, rule or grader was run on any file)",
        "built": comp.get("finished_at"), "tools_image": comp["image"], "checks": build["checks"], "summary": summary, "rows": rows}
 json.dump(doc, open(os.path.join(OUT, "manifest.json"), "w"), indent=1)
 shutil.copyfile(os.path.join(WORK, "compile.json"), os.path.join(OUT, "raw/compile.json"))

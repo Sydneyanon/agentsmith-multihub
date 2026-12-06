@@ -23,6 +23,68 @@ Built 2026-12-06 on branch `claude/re-corpus`, from `origin/claude/re-precision`
 - So **8 compilable positives are fresh**, well short of the ~30 target. Of those, 7 are small research or CTF examples, not
   production code. Section "Not done" says what would close the gap.
 
+## Round 2 (TSK, 2026-12-06): more teaching and CTF sources; current totals
+
+`manifest.json` is now version 2 (schema `agentsmith-re-corpus/2`). It holds every row of both rounds, with new fields:
+`round`, `production_code`, `location_documented`, `prior_exposure` and `fresh`. The round-1 manifest is kept unchanged as
+`manifest-v1.json`. The round-1 numbers above are kept as they were reported, with one correction below.
+
+**Correction to round 1.** The Ethernaut level is **seen, not fresh**. `eval/production-cycle-1` ran the project's Ethernaut cycle on
+`OpenZeppelin/ethernaut` at the same commit (`d05643a4`), and lists `Reentrance.withdraw` as an expected reentrancy finding. The
+hash dedupe could not catch this, because that cycle's files are not in the Library store. Round 1's fresh compilable count is
+therefore **7, not 8**.
+
+**Rules for round 2:**
+- Only sources not tied to a named real project.
+- The denied project check (`project-check.ts`, which reads `eval/blind-exclusions.json` and the sealed project lists) was **not run,
+  retried or reshaped**.
+- Each source name was checked only against the public lists: Library, exposure, reserved sources (repositories and name tokens),
+  Q-017 development and rejected pairs, `eval/hunting`, and the reserved blind half (sha256 of owner/repo starting 8-f).
+- A repo-wide search for the name was also run, to catch earlier project use.
+- Sealed hash check and dedupe as in round 1. Labels and locations were recorded in `candidates.json` before compiling.
+
+### Round 2: sources used
+
+| dataset | origin (commit) | licence | label from | files | compile | location |
+|---|---|---|---|---|---|---|
+| WTF-Solidity | `WTFAcademy/WTF-Solidity` @ `4b70691a` (2024-03-13: the last commit before the lessons moved to pragma `^0.8.34`, which no pinned solc satisfies) | code examples MIT (LICENSE §"code examples") | lesson `readme.md` | 2: S01 `Bank.withdraw`, S16 `NFTReentrancy.mint` | 2 (0.8.33) | documented |
+| Secureum A-MAZE-X Stanford | `secureum/defi-security-summit-stanford` @ `dfccd15c` | none found | README Challenge 2: "the concept of reentrancy attack" (with ERC223's fallback) | 1: `Challenge2.DEX.sol` | 1 (0.8.14) | **not documented** |
+| Secureum A-MAZE-X Paris | `secureum/amazex-dss-paris` @ `edf2dfd9` | none found | challenge README: "cross-function reentrancy" | 1: `ModernWETH.sol` | 1 (0.8.33) | **not documented** |
+
+- The WTF files are stored in `src/` (MIT). The Secureum files are recorded by hash and URL only.
+- S01's file also holds the lesson's two documented fixes (`GoodBank`, `ProtectedBank`) and the attacker. These are in-file
+  negatives, not a separate fixed twin.
+- S16's OpenZeppelin dependency has no manifest at that commit. It is the highest release before the commit date (5.0.2); likewise
+  4.7.3 for Stanford.
+- **The two Secureum rows have no documented exploit function.** They are listed with `location_documented: false`, and a
+  location-checked metric must leave them out.
+- Sealed check: 31 files against 70 held-out hashes, **0 matches**. Dedupe: no round-2 file matches v1, v2, the Library store or the
+  recovered index.
+
+### Round 2: sources skipped
+
+| source | reason |
+|---|---|
+| solidity-by-example, RareSkills solidity-riddles, mr-steal-yo-crypto CTF, Cyfrin security course (incl. puppy-raffle), sailfish benchmarks, OWASP SC Top 10, Security Innovation blockchain-ctf, crytic building-secure-contracts, kadenzipfel vulnerability lists, Immunefi security library, ConsenSys best practices, Dapp-Learning, minaminao ctf-blockchain, ethereumbook, ChainLight / Hexens / Decurity / Numen / Spearbit / Code4rena CTF repos, serial-coder security-by-example, blazctf, OpenZeppelin damn-vulnerable-defi | reserved blind half (sha256 of owner/repo starts 8-f) |
+| ConFuzzius `dataset/curated` and `examples/Rodler` | copies of SmartBugs-curated (a Library source) and of the Sereum patterns |
+| Paradigm CTF 2021 and 2023, blocksec-ctfs | no challenge documented as reentrancy (blocksec-ctfs holds no code) |
+| damn-vulnerable-defi (theredguild), side entrance | the documentation does not call it reentrancy |
+| WTF-Solidity S17 cross-reentrancy | code only inside the markdown, not a source file |
+| WTF-Solidity `Languages/*` copies | translations of the same lessons; the original was used once |
+| Several guessed CTF repositories | not found publicly |
+| **(b) every pre-2023 audit finding or post-mortem**, including the 14 remaining Web3Bugs contests | the exclusion rules need the project-membership check for a named real project; that check is denied, so these stay **unchecked** |
+
+### Current totals (both rounds)
+
+| | positives | compile | documented location, compile | production code (compile) | teaching or research (compile) | fixed twins (compile) |
+|---|---|---|---|---|---|---|
+| all | 22 | 19 | 17 | 11 (8) | 11 (11) | 9 (6) |
+| **fresh** (not seen by RE-PRECISION or any project cycle) | **14** | **11** | **9** | 4 (1) | 10 (10) | 2 (1) |
+
+**Fresh compilable total: 11, of which 9 have a documented exploit location. Only 1 of them is production code (the Kuiper
+`Auction.sol` pair).** The ~30 target is not reached. The remaining real-code source within reach, pre-2023 Code4rena findings via
+Web3Bugs, needs the denied project check.
+
 ## Step 1: the 7 Q-017 development reentrancy pairs
 
 - **Input:** `eval/brief/Q-017/dev-pairs.json` and the public commits it names. Nothing from the held-out manifest was read except

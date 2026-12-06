@@ -112,7 +112,8 @@ for p in dev["pairs"]:
                  "vulnerable_commit": pv["vulnerable_commit"], "fixed_commit": pv["fixed_commit"], "licence": pv["licence"],
                  "label": "reentrancy", "label_source": f"eval/brief/Q-017/dev-pairs.json (finding {p['confirmation']['finding']}; fix {p['confirmation']['fix']})",
                  "location": {"contract": p["location"]["contract"], "functions": [f.strip() for f in p["location"]["function"].split(",")], "lines": p["location"]["lines"], "lines_from": "dev-pairs.json"},
-                 "sha256": p["vulnerable_sha256"], "fixed_sha256": p["fixed_sha256"], "kind": f"audit finding ({p['severity']})", "spec_extra": {}})
+                 "sha256": p["vulnerable_sha256"], "fixed_sha256": p["fixed_sha256"], "kind": f"audit finding ({p['severity']})", "spec_extra": {},
+                 "round": 1, "prior_exposure": "RE-PRECISION/2 fresh universe (engines run there)"})
 
 # --- step 2: public datasets ---
 cand = json.load(open(os.path.join(ROOT, "eval/brief/RE-CORPUS/candidates.json")))
@@ -127,6 +128,7 @@ for c in cand["candidates"]:
            "vulnerable_commit": ds["commit"], "fixed_commit": ds["commit"] if c.get("fixed") else None, "fixed_path": (c.get("fixed") or {}).get("path"),
            "fixed_evidence": (c.get("fixed") or {}).get("evidence"), "licence": c["licence"], "dataset_licence": ds["licence"],
            "label": c["label"], "label_source": f"{ds['label_doc']}: {c['label_source']}", "location": loc, "sha256": sha(b), "kind": c["kind"],
+           "round": c.get("round", 1), "prior_exposure": c.get("prior_exposure"),
            "spec_extra": {k: c[k] for k in ("npm_root", "npm_cutoff", "project_root") if k in c}}
     if c.get("fixed"):
         row["fixed_sha256"] = sha(show(ds["repository"], ds["commit"], c["fixed"]["path"]))
