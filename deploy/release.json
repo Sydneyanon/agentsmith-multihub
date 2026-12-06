@@ -1,71 +1,71 @@
 {
-  "schema": "agentsmith-release/1",
-  "note": "The ONE release baseline. Every production machine must run `candidate.image` once approved; scripts/release-check.ts compares production with this file and exits non-zero on any drift. Update this file in the same commit as a new release candidate; set `approved` only when the owner approves it.",
-  "candidate": {
-    "commit": "b26905886018491cc8ab1f7f5b4954d0abe290a9",
-    "image": "registry.fly.io/agentsmith-hub@sha256:17df8a41dfb1af5e5607a39fe9718c1ceb0a1263f95896f6fee65b1637154d15",
-    "smoke": "41/41",
-    "built_on": "2026-12-06",
-    "analyzer": "structural-solidity/2 (specialists 1 + storage-reference writes, execution validators 1)",
-    "migrations": [
-      "0001",
-      "0002",
-      "0003",
-      "0004",
-      "0005",
-      "0006",
-      "0007",
-      "0011",
-      "0012",
-      "0013",
-      "0014",
-      "0015",
-      "0016",
-      "0017",
-      "0034",
-      "0036",
-      "0049",
-      "0051",
-      "0052",
-      "0053"
-    ]
-  },
-  "approved": {
-    "commit": "b269058",
-    "image": "registry.fly.io/agentsmith-hub@sha256:17df8a41dfb1af5e5607a39fe9718c1ceb0a1263f95896f6fee65b1637154d15",
-    "approved_on": "2026-12-06",
-    "served_assets_sha256": "62fc2c6c908882baea199c9be0e6cab17cf3388646f97f67954ad5e8178c4e44",
-    "scope": "TSK standing approval to merge and deploy (eval/brief/TSK-DECISIONS.md #20); fuzzer tools image switch (decision 28: active tools lock c2cc3559, adds medusa 1.5.1 and echidna 2.4.0; previous lock f0bb4780 kept as deploy/tools/tools.lock.f0bb-previous.json for rollback) and decision 29 recorded. The only served change against 7176eca is apps/api/src/brain/readiness.generated.ts (G3 reads the active-image coverage record); the rest is scripts, eval and lock files. No migration (same set; 0008, 0035 and 0050 excluded). Checks: npm ci, typecheck 0, unit 2809 passed / 4 skipped (246 files), build 0, image smoke 41/41, push PASS (tag hub-b26905886018). API machine 2870320f99dd68 updated with fly deploy --image. scripts/post-deploy-check.sh b269058: served_commit b26905886018, 52 assets, mismatches 0. /hub/readiness, /hub/live-tv and /v1/brain/readiness still 401 without login. bounty-collector, bounty-enrich and autopilot untouched; autopilot stays off."
-  },
-  "previous": {
-    "api": {
-      "commit": "7176eca08946cf75d8191e57a6d73310992a97d0",
-      "image": "registry.fly.io/agentsmith-hub@sha256:fe87362b2e5289b7806e1fc33e11d81669d9eeba159117f00a21f26704f56d11",
-      "served_assets_sha256": "469e023e6f7a31557c500faba350a09a44c2b319daa43aed196d2135db36b59f",
-      "note": "fly release 37; scripts/post-deploy-check.sh 7176eca (2026-12-06): 52 assets, mismatches 0. Replaced by b269058."
-    },
-    "collector": {
-      "commit": "d6d7269b5ce8d7faa49646ef1bb6c9534b4e3f78",
-      "image": "registry.fly.io/agentsmith-hub@sha256:2239b15a37332c83bc5c3b584616dbd1dffba62edd50d40470f59bbd335187d3",
-      "note": "bounty-collector-2 still runs this image: Fly refused the update twice (insufficient CPUs on its host); recreate waits for the owner's word"
-    }
-  },
-  "critical_fixes": [
-    {
-      "commit": "6f1fbc6",
-      "what": "enrichment honours eligibility; GitHub refusals recorded as deferred, never as verified"
-    },
-    {
-      "commit": "939e17c",
-      "what": "one uncitable finding no longer aborts a repository's analysis"
-    },
-    {
-      "commit": "5d6ccd1",
-      "what": "analyzer citation root cause (cross-file call-chain frames); dossiers state coverage"
-    },
-    {
-      "commit": "63a7e94",
-      "what": "GitHub token: single reader, malformed values never sent, auth failures explicit, redaction"
-    }
+ "schema": "agentsmith-release/1",
+ "note": "The ONE release baseline. Every production machine must run `candidate.image` once approved; scripts/release-check.ts compares production with this file and exits non-zero on any drift. Update this file in the same commit as a new release candidate; set `approved` only when the owner approves it.",
+ "candidate": {
+  "commit": "b26905886018491cc8ab1f7f5b4954d0abe290a9",
+  "image": "registry.fly.io/agentsmith-hub@sha256:17df8a41dfb1af5e5607a39fe9718c1ceb0a1263f95896f6fee65b1637154d15",
+  "smoke": "41/41",
+  "built_on": "2026-12-06",
+  "analyzer": "structural-solidity/2 (specialists 1 + storage-reference writes, execution validators 1)",
+  "migrations": [
+   "0001",
+   "0002",
+   "0003",
+   "0004",
+   "0005",
+   "0006",
+   "0007",
+   "0011",
+   "0012",
+   "0013",
+   "0014",
+   "0015",
+   "0016",
+   "0017",
+   "0034",
+   "0036",
+   "0049",
+   "0051",
+   "0052",
+   "0053"
   ]
+ },
+ "approved": {
+  "commit": "b269058",
+  "image": "registry.fly.io/agentsmith-hub@sha256:17df8a41dfb1af5e5607a39fe9718c1ceb0a1263f95896f6fee65b1637154d15",
+  "approved_on": "2026-12-06",
+  "served_assets_sha256": "62fc2c6c908882baea199c9be0e6cab17cf3388646f97f67954ad5e8178c4e44",
+  "scope": "TSK standing approval to merge and deploy (eval/brief/TSK-DECISIONS.md #20); fuzzer tools image switch (decision 28: active tools lock c2cc3559, adds medusa 1.5.1 and echidna 2.4.0; previous lock f0bb4780 kept as deploy/tools/tools.lock.f0bb-previous.json for rollback) and decision 29 recorded. The only served change against 7176eca is apps/api/src/brain/readiness.generated.ts (G3 reads the active-image coverage record); the rest is scripts, eval and lock files. No migration (same set; 0008, 0035 and 0050 excluded). Checks: npm ci, typecheck 0, unit 2809 passed / 4 skipped (246 files), build 0, image smoke 41/41, push PASS (tag hub-b26905886018). API machine 2870320f99dd68 updated with fly deploy --image. scripts/post-deploy-check.sh b269058: served_commit b26905886018, 52 assets, mismatches 0. /hub/readiness, /hub/live-tv and /v1/brain/readiness still 401 without login. bounty-collector, bounty-enrich and autopilot untouched; autopilot stays off."
+ },
+ "previous": {
+  "api": {
+   "commit": "7176eca08946cf75d8191e57a6d73310992a97d0",
+   "image": "registry.fly.io/agentsmith-hub@sha256:fe87362b2e5289b7806e1fc33e11d81669d9eeba159117f00a21f26704f56d11",
+   "served_assets_sha256": "469e023e6f7a31557c500faba350a09a44c2b319daa43aed196d2135db36b59f",
+   "note": "fly release 37; scripts/post-deploy-check.sh 7176eca (2026-12-06): 52 assets, mismatches 0. Replaced by b269058."
+  },
+  "collector": {
+   "commit": "d6d7269b5ce8d7faa49646ef1bb6c9534b4e3f78",
+   "image": "registry.fly.io/agentsmith-hub@sha256:2239b15a37332c83bc5c3b584616dbd1dffba62edd50d40470f59bbd335187d3",
+   "note": "bounty-collector-2 still runs this image: Fly refused the update twice (insufficient CPUs on its host); recreate waits for the owner's word"
+  }
+ },
+ "critical_fixes": [
+  {
+   "commit": "6f1fbc6",
+   "what": "enrichment honours eligibility; GitHub refusals recorded as deferred, never as verified"
+  },
+  {
+   "commit": "939e17c",
+   "what": "one uncitable finding no longer aborts a repository's analysis"
+  },
+  {
+   "commit": "5d6ccd1",
+   "what": "analyzer citation root cause (cross-file call-chain frames); dossiers state coverage"
+  },
+  {
+   "commit": "63a7e94",
+   "what": "GitHub token: single reader, malformed values never sent, auth failures explicit, redaction"
+  }
+ ]
 }
