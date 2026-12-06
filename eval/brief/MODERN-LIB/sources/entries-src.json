@@ -1,0 +1,914 @@
+[
+ {
+  "dhl": "20230428|0vix",
+  "class": "oracle-manipulation",
+  "library_class": "price-manipulation",
+  "protocol": "0VIX",
+  "confidence": "high",
+  "mechanism": "0VIX (a Compound fork on Polygon) priced vGHST collateral with an oracle that read vGHST's own conversion rate, which is total GHST held divided by vGHST supply. The attacker flash-borrowed, opened positions, and then donated a large amount of GHST straight to the vGHST contract. That raised the conversion rate within the same transaction, so the collateral looked far more valuable, and the attacker borrowed out other markets against it. The oracle trusted a ratio that anyone can move with a transfer.",
+  "root_cause": "vGHST oracle adapter: price derived from vGHST.convertVGHST / balance-based rate"
+ },
+ {
+  "dhl": "20230202|BonqDAO",
+  "class": "oracle-manipulation",
+  "library_class": "price-manipulation",
+  "protocol": "BonqDAO",
+  "confidence": "high",
+  "mechanism": "BonqDAO read the wALBT price from a TellorFlex oracle and used the newest submitted value at once. Anyone who staked a small amount of TRB could report a price, and the stake was much smaller than what a false price could unlock. The attacker reported a very high wALBT price and borrowed about 100M BEUR against a tiny deposit. In a second transaction they reported a near-zero price and liquidated other users' troves. The protocol had no dispute delay (getDataBefore), no bound on price change and no second source.",
+  "root_cause": "TellorFlex price consumer: reads the latest value with no dispute window"
+ },
+ {
+  "dhl": "20230711|RodeoFinance",
+  "class": "oracle-manipulation",
+  "library_class": "price-manipulation",
+  "protocol": "Rodeo Finance",
+  "confidence": "medium",
+  "mechanism": "Rodeo valued unshETH positions with a TWAP over a few samples from a thin Camelot pool. The attacker moved that pool's price over several blocks (a multi-block sandwich), so the averaged price was bent too. With the bad price they opened leveraged positions through a strategy that used users' funds, and then unwound the price. A short TWAP over a thin pool costs little more to move than a spot price.",
+  "root_cause": "Rodeo OracleTWAP over a thin Camelot unshETH/WETH pool; Investor strategy earn path"
+ },
+ {
+  "dhl": "20240305|Woofi",
+  "class": "oracle-manipulation",
+  "library_class": "price-manipulation",
+  "protocol": "WOOFi (sPMM)",
+  "confidence": "high",
+  "mechanism": "WOOFi's WooPPV2 swap pool sets its quote from its own oracle (WooOracleV2), and the pool updates that price after each swap within set bounds. The Chainlink fallback check that should cap any change was not configured for the WOO token on Arbitrum. The attacker borrowed a large amount of WOO (from Silo and a flash loan) and sold it into the pool in steps. Each swap pushed the internal price lower, until WOO was priced near zero. They then bought WOO back very cheaply and repaid the loans.",
+  "root_cause": "WooPPV2._sellBase/_sellQuote with WooracleV2 price update; missing Chainlink bound for WOO"
+ },
+ {
+  "dhl": "20240610|UwULend",
+  "class": "oracle-manipulation",
+  "library_class": "price-manipulation",
+  "protocol": "UwU Lend",
+  "confidence": "high",
+  "mechanism": "UwU Lend (an Aave v2 fork) priced sUSDe with a custom oracle that took a median of several Curve pools' instant prices (get_p and price_oracle). The attacker flash-borrowed about $3.8B worth of assets and dumped USDe into those pools so that every source read low at once. They deposited and borrowed at the depressed price. Then they reversed the swaps so sUSDe was priced high again and withdrew more collateral than their debt justified. A median of manipulable spot prices is still manipulable.",
+  "root_cause": "sUSDePriceProviderBUniCatch.getPrice: median over Curve get_p spot prices"
+ },
+ {
+  "dhl": "20240104|Gamma",
+  "class": "oracle-manipulation",
+  "library_class": "price-manipulation",
+  "protocol": "Gamma Strategies",
+  "confidence": "medium",
+  "mechanism": "Gamma's UniProxy accepts deposits into Hypervisor (Uniswap v3 position) vaults and checks that the pool's spot price has not moved too far from a TWAP. On some Arbitrum stable pools the allowed price change had been loosened a great deal, so the check did not bind. The attacker flash-borrowed, pushed the pool price, and deposited a one-sided amount that was minted shares at the skewed price. They then withdrew at the real price. The same loop was run many times.",
+  "root_cause": "UniProxy.deposit / Hypervisor.deposit: priceThreshold and TWAP check set too loose"
+ },
+ {
+  "dhl": "20241013|MorphoBlue",
+  "class": "oracle-manipulation",
+  "library_class": "price-manipulation",
+  "protocol": "Morpho Blue (PAXG/USDC market)",
+  "confidence": "medium",
+  "mechanism": "Morpho Blue markets are permissionless, and each one takes an oracle chosen by its creator. One PAXG/USDC market used a MorphoChainlinkOracleV2 whose scale factor was set for the wrong number of decimals, so PAXG was overpriced by orders of magnitude. The attacker posted a small amount of PAXG as collateral and borrowed all the USDC lenders had supplied. The core contract was correct; the market's configuration was not, and lenders bore the risk.",
+  "root_cause": "MorphoChainlinkOracleV2 SCALE_FACTOR (decimals) for the market's PAXG feed"
+ },
+ {
+  "dhl": "20241119|PolterFinance",
+  "class": "oracle-manipulation",
+  "library_class": "price-manipulation",
+  "protocol": "Polter Finance",
+  "confidence": "high",
+  "mechanism": "Polter Finance (an Aave v2 fork on Fantom) priced the BOO token from SpookySwap pool reserves, a spot price. The attacker flash-borrowed nearly all the BOO from the SpookySwap V2 and V3 pools, which made the reserve price of BOO enormous. They deposited a small amount of BOO, which was now valued at trillions of dollars, and borrowed every other asset in the protocol.",
+  "root_cause": "BOO price feed built on SpookySwap pair reserves (spot)"
+ },
+ {
+  "dhl": "20230529|Jimbo",
+  "class": "oracle-manipulation",
+  "library_class": "price-manipulation",
+  "protocol": "Jimbo's Protocol",
+  "confidence": "high",
+  "mechanism": "Jimbo's JimboController.shift() moved the protocol's own liquidity between Trader Joe Liquidity Book bins around the current active bin, and anyone could call it. It had no slippage check and no external price reference. The attacker flash-borrowed, bought JIMBO to push the active bin up, and called shift(). The protocol then redeployed its ETH liquidity at the inflated price. The attacker sold JIMBO into that liquidity at a high price, and repeated the cycle.",
+  "root_cause": "JimboController.shift() / reset(): rebalances at the manipulable active bin with no slippage bound"
+ },
+ {
+  "dhl": "20230814|ZunamiProtocol",
+  "class": "oracle-manipulation",
+  "library_class": "price-manipulation",
+  "protocol": "Zunami Protocol (UZD)",
+  "confidence": "medium",
+  "mechanism": "UZD is a rebasing stablecoin. Its balances scale with the total holdings that Zunami's strategy reports, and those holdings counted SDT reward tokens priced from SushiSwap and Curve spot prices. The attacker flash-borrowed, bought SDT to raise its spot price, and donated tokens to the strategy. The reported holdings rose, UZD rebased upward, and the attacker sold the inflated UZD in the UZD/crvFRAX Curve pool.",
+  "root_cause": "MIMCurveStakeDao.totalHoldings / UZD.cacheAssetPrice: spot-priced reward tokens in the rebase basis"
+ },
+ {
+  "dhl": "20251104|Moonwell",
+  "class": "oracle-manipulation",
+  "library_class": "price-manipulation",
+  "protocol": "Moonwell (Base)",
+  "confidence": "medium",
+  "mechanism": "Moonwell's wrsETH market used a composite oracle whose wrsETH/ETH leg reported an abnormal value for a short period, valuing wrsETH far above its real price. The market consumed it with no sanity bound: no deviation check against a second source and no circuit breaker. The attacker supplied a small amount of wrsETH and borrowed other assets against it, leaving bad debt. The lesson is to validate the oracle answer: check it against bounds, a second source, and staleness.",
+  "root_cause": "Moonwell ChainlinkCompositeOracle for wrsETH: no deviation or bound check on the rate leg"
+ },
+ {
+  "dhl": "20250426|ImpermaxV3",
+  "class": "oracle-manipulation",
+  "library_class": "price-manipulation",
+  "protocol": "Impermax V3",
+  "confidence": "medium",
+  "mechanism": "Impermax V3 accepts Uniswap V3 LP NFTs as collateral and values them including uncollected fees, which come from the pool's fee-growth counters. The attacker created a position in a thin pool and flash-borrowed to wash-trade through it. That generated large fees, so the position looked very valuable, and they borrowed against it. Then they used the protocol's reinvest and restructure flow to leave the lenders with bad debt. Fees that can be manufactured by trading in the same transaction are not a safe measure of value.",
+  "root_cause": "TokenizedUniswapV3Position collateral valuation including fees; ImpermaxV3Borrowable restructureBadDebt path"
+ },
+ {
+  "dhl": "20250211|FourMeme",
+  "class": "amm-math",
+  "library_class": "price-manipulation",
+  "protocol": "Four.meme",
+  "confidence": "high",
+  "mechanism": "Four.meme moves a meme token's liquidity to a PancakeSwap V3 pool once the bonding curve completes. It assumed it would be the one to create that pool. The attacker bought some of the token before migration, created the V3 pool themselves and initialised it with an absurd sqrtPriceX96. Four.meme then added its liquidity at that price, and the attacker swapped against it and drained the WBNB side. The same trick was used on about 20 tokens.",
+  "root_cause": "Four.meme migration (addLiquidity to an existing V3 pool without checking its initial price)",
+  "chain": "bsc"
+ },
+ {
+  "dhl": "20230210|dForce",
+  "class": "read-only-reentrancy",
+  "library_class": "reentrancy",
+  "protocol": "dForce (Arbitrum)",
+  "confidence": "high",
+  "mechanism": "dForce priced wstETH/ETH Curve LP collateral with the pool's get_virtual_price(). During Curve's remove_liquidity the pool sends ETH before it updates its balances and LP supply, so a view called from inside that ETH callback sees an inconsistent state. The attacker removed liquidity, and in the receive() callback, while get_virtual_price read wrong, liquidated positions on dForce, which then valued the LP at the wrong price.",
+  "root_cause": "dForce oracle reading curve.get_virtual_price() with no reentrancy guard check"
+ },
+ {
+  "dhl": "20230116|MidasCapital",
+  "class": "read-only-reentrancy",
+  "library_class": "reentrancy",
+  "protocol": "Midas Capital (Polygon)",
+  "confidence": "high",
+  "mechanism": "Midas Capital used a Curve LP price provider built on get_virtual_price for the WMATIC-stMATIC LP market. The attacker removed liquidity from the Curve pool, and during the native-token callback the virtual price was inflated because balances and LP supply were not yet consistent. While it was inflated, the attacker borrowed against their LP collateral, and then let the position go bad.",
+  "root_cause": "CurveLpTokenPriceOracleNoRegistry reading get_virtual_price during callback"
+ },
+ {
+  "dhl": "20230405|Sentiment",
+  "class": "read-only-reentrancy",
+  "library_class": "reentrancy",
+  "protocol": "Sentiment (Arbitrum)",
+  "confidence": "high",
+  "mechanism": "Sentiment priced Balancer weighted-pool BPT with WeightedBalancerLPOracle, which reads getPoolTokens() balances and the BPT totalSupply. In Balancer's exitPool with native ETH, the Vault sends ETH before it has finished updating its balances. In the callback the attacker's account borrowed against BPT that now looked overpriced. Balancer later added VaultReentrancyLib.ensureNotInVaultContext, which an oracle should call.",
+  "root_cause": "WeightedBalancerLPOracle.getPrice (no VaultReentrancyLib check)"
+ },
+ {
+  "dhl": "20230612|Sturdy Finance",
+  "class": "read-only-reentrancy",
+  "library_class": "reentrancy",
+  "protocol": "Sturdy Finance",
+  "confidence": "high",
+  "mechanism": "Sturdy priced the Balancer B-stETH-STABLE BPT with an oracle that read the pool during a Balancer exit callback. The attacker exited the pool with ETH, and in the callback the BPT price was inflated. While inflated, they changed which of their assets counted as collateral, setting it in a way that left a position open which should have been liquidatable. They then withdrew funds when the price returned to normal.",
+  "root_cause": "Sturdy B-stETH-STABLE BPT oracle (no Balancer reentrancy check)"
+ },
+ {
+  "dhl": "20230721|Conic Finance",
+  "class": "read-only-reentrancy",
+  "library_class": "reentrancy",
+  "protocol": "Conic Finance (ETH omnipool)",
+  "confidence": "high",
+  "mechanism": "Conic's oracle had a reentrancy check for Curve ETH pools, but it decided whether a pool was an ETH pool from a registry, and some pools were configured wrongly. For those pools the check was skipped. The attacker removed liquidity from a Curve ETH pool, and in the ETH callback the LP price read wrong. They then deposited into or withdrew from Conic's omnipool at the wrong price. One configuration slip turned off the guard.",
+  "root_cause": "Conic CurveLPOracle / CurveHandler reentrancy guard keyed on a misconfigured ETH-pool flag"
+ },
+ {
+  "dhl": "20230203|Orion Protocol",
+  "class": "reentrancy",
+  "library_class": "reentrancy",
+  "protocol": "Orion Protocol",
+  "confidence": "high",
+  "mechanism": "Orion's ExchangeWithAtomic.swapThroughOrionPool credited a user's deposit as the exchange's token balance after the swap minus the balance before it. The attacker built a swap path through a fake token they controlled. The fake token's transfer called back into depositAsset in the middle of the swap, so the same tokens were counted both as the deposit and as the swap's output. The attacker's balance was credited twice, and they withdrew the excess.",
+  "root_cause": "ExchangeWithAtomic.swapThroughOrionPool / LibPool.doSwapThroughOrionPool balance-delta accounting, no nonReentrant"
+ },
+ {
+  "dhl": "20231216|NFTTrader",
+  "class": "reentrancy",
+  "library_class": "reentrancy",
+  "protocol": "NFT Trader",
+  "confidence": "medium",
+  "mechanism": "NFT Trader's BatchSwap moves NFTs with safeTransferFrom, which calls onERC721Received on the receiver. The attacker set up a swap and, inside the receive callback, called editCounterPart to change the counterparty of the swap before it was finished. Victims had approved BatchSwap for their collections, so the attacker received valuable NFTs, including BAYC, for nothing. State that can still be edited is visible to a callback.",
+  "root_cause": "BatchSwap.closeSwapIntent / editCounterPart: no reentrancy guard across the NFT transfer callback"
+ },
+ {
+  "dhl": "20231007|StarsArena",
+  "class": "reentrancy",
+  "library_class": "reentrancy",
+  "protocol": "Stars Arena (Avalanche)",
+  "confidence": "medium",
+  "mechanism": "Stars Arena's shares contract sent an AVAX refund to the buyer during the buy flow, before its bookkeeping was final. In the fallback the attacker re-entered a function that set the weight parameter for their own subject, which the price formula uses. With that weight set, the sell price of their shares was hugely inflated, and selling them drained the AVAX in the contract.",
+  "root_cause": "StarsArena shares contract buy/sell path (refund before state; re-enterable weight setter)"
+ },
+ {
+  "dhl": "20241210|CloberDEX",
+  "class": "reentrancy",
+  "library_class": "reentrancy",
+  "protocol": "Clober DEX (Rebalancer)",
+  "confidence": "medium",
+  "mechanism": "Clober's Rebalancer let anyone open a pool for any token pair, including a fake token. When liquidity was burned, the Rebalancer made the external token transfer before it updated its stored reserves. The attacker's fake token re-entered burn during that transfer, so the same share was redeemed twice against the pool's reserves, and the WETH side paid out real WETH.",
+  "root_cause": "Rebalancer._burn: token transfer before reserve update; open pool creation"
+ },
+ {
+  "dhl": "20240903|Penpiexyz_io",
+  "class": "reentrancy",
+  "library_class": "reentrancy",
+  "protocol": "Penpie",
+  "confidence": "high",
+  "mechanism": "Penpie let anyone register a Pendle market, and the attacker registered one built on their own SY token. PendleStaking.batchHarvestMarketRewards measured rewards as the balance after claimRewards minus the balance before. During claimRewards the attacker's SY re-entered Penpie's depositMarket with Pendle LP tokens borrowed in a flash loan. Those deposits landed between the two balance reads, so they were counted as harvested rewards, credited to the attacker, and withdrawn. The harvest function had no nonReentrant guard.",
+  "root_cause": "PendleStakingBaseUpg.batchHarvestMarketRewards (balance delta, no nonReentrant) + permissionless registerPenpiePool"
+ },
+ {
+  "dhl": "20240412|SumerMoney",
+  "class": "reentrancy",
+  "library_class": "reentrancy",
+  "protocol": "Sumer Money (Base)",
+  "confidence": "high",
+  "mechanism": "In Sumer's native-ETH market, repayBorrowBehalf refunds any overpaid ETH to the payer with a call, before the market's totalBorrows and cash are consistent again. The attacker repaid with 1 wei too much. In the refund callback the exchange rate of sdrETH read too high, because the market's cash already held the repayment but the borrows had not been reduced yet. They borrowed the other markets and redeemed sdrETH at that inflated rate.",
+  "root_cause": "CEther-style repayBorrowBehalf refund ordering in sdrETH (doTransferOut before state is final)"
+ },
+ {
+  "dhl": "20230710|ArcadiaFi",
+  "class": "reentrancy",
+  "library_class": "reentrancy",
+  "protocol": "Arcadia Finance (Optimism)",
+  "confidence": "high",
+  "mechanism": "Arcadia's vault.vaultManagementAction runs arbitrary actions through an action handler and checks the vault's health only at the end. The attacker borrowed the maximum, and through the action handler re-entered the lending pool to liquidate their own vault in the middle of the action. The liquidation wiped the vault's debt record, so the final health check passed while the borrowed funds stayed with the attacker. No reentrancy lock covered both the action and liquidation.",
+  "root_cause": "Vault.vaultManagementAction + LendingPool.liquidateVault reachable mid-action"
+ },
+ {
+  "dhl": "20230411|Paribus",
+  "class": "reentrancy",
+  "library_class": "reentrancy",
+  "protocol": "Paribus (Arbitrum)",
+  "confidence": "high",
+  "mechanism": "Paribus forked an old Compound v2 CEther that sent ETH to the borrower before it updated the borrower's accountBorrows. The attacker borrowed ETH, and in the receive() callback, while the debt was not yet recorded, borrowed other assets and also used redeem against the same collateral. This is the classic Compound-fork ordering bug, which the Hundred and CREAM incidents had shown before.",
+  "root_cause": "CEther.borrowFresh: doTransferOut before accountBorrows update"
+ },
+ {
+  "dhl": "20250709|GMX",
+  "class": "reentrancy",
+  "library_class": "reentrancy",
+  "protocol": "GMX v1 (Arbitrum)",
+  "confidence": "medium",
+  "mechanism": "GMX v1's GLP price depends on assets under management, which include unrealised PnL on shorts calculated from globalShortAveragePrices. Order keepers execute decrease orders through PositionManager, which pays ETH to the order owner. The attacker's contract received that ETH and re-entered, opening shorts directly on the Vault, bypassing the router path that also updates globalShortAveragePrices. The average short price was left very wrong, so AUM and the GLP price were inflated, and the attacker redeemed GLP for about $41M.",
+  "root_cause": "PositionManager.executeDecreaseOrder ETH refund callback + Vault.increasePosition not updating ShortsTracker average"
+ },
+ {
+  "dhl": "20230415|HundredFinance",
+  "class": "vault-share-inflation",
+  "library_class": "token-accounting",
+  "protocol": "Hundred Finance (Optimism)",
+  "confidence": "high",
+  "mechanism": "The hWBTC market (a Compound v2 fork) had been emptied, so its total supply of hTokens could be made tiny. The attacker minted a very small number of hTokens and then donated WBTC straight to the market, which inflated the exchange rate (cash divided by supply). With collateral now looking worth a lot, they borrowed other assets. Then they used redeemUnderlying, which rounds the number of hTokens to burn down, to take back almost all the WBTC while burning fewer shares than they should. The empty market, the donation-sensitive exchange rate and the rounding direction combine into one attack.",
+  "root_cause": "CToken.exchangeRateStoredInternal (cash/supply) + redeemFresh truncation in redeemUnderlying"
+ },
+ {
+  "dhl": "20231110|Raft_fi",
+  "class": "vault-share-inflation",
+  "library_class": "token-accounting",
+  "protocol": "Raft",
+  "confidence": "medium",
+  "mechanism": "Raft tracks cbETH collateral with an indexable token whose index can be updated. The attacker donated cbETH and triggered a liquidation that moved the collateral index up a great deal. Minting collateral shares rounded up (divUp), so with the inflated index a tiny deposit was rounded up to a share worth much more than was paid. Repeating that gave enough collateral to mint a large amount of R stablecoin. The attacker then lost most of the proceeds by mishandling the ETH.",
+  "root_cause": "Raft ERC20Indexable / PositionManager collateral share minting with rounding up after index inflation"
+ },
+ {
+  "dhl": "20231013|WiseLending",
+  "class": "vault-share-inflation",
+  "library_class": "token-accounting",
+  "protocol": "Wise Lending",
+  "confidence": "medium",
+  "mechanism": "A Wise Lending pool was nearly empty. The attacker deposited a small amount, then donated directly to the pool to raise the share price sharply (a first-depositor style inflation). Because shares were rounded in a way that favoured the user, repeated small deposits and withdrawals let them take out more than they put in. A minimum-shares rule or virtual shares would have stopped it.",
+  "root_cause": "WiseLending share math (calculateLendingShares / withdraw) with donation-sensitive pool totals"
+ },
+ {
+  "dhl": "20250227|Venus_ZKSync",
+  "class": "vault-share-inflation",
+  "library_class": "token-accounting",
+  "protocol": "Venus (zkSync, wUSDM market)",
+  "confidence": "medium",
+  "mechanism": "The Venus vToken for wUSDM on zkSync priced vTokens from the contract's underlying balance divided by vToken supply, so a donation changed the exchange rate. The attacker donated wUSDM to the vToken, which inflated the value of their existing vTokens. They borrowed against that inflated collateral and left the market with bad debt. Tracking cash internally instead of reading balanceOf removes this donation route.",
+  "root_cause": "VToken.exchangeRateStored using balanceOf-based cash"
+ },
+ {
+  "dhl": "20240514|Sonne Finance",
+  "class": "vault-share-inflation",
+  "library_class": "token-accounting",
+  "protocol": "Sonne Finance (Optimism)",
+  "confidence": "high",
+  "mechanism": "Sonne added a new soVELO market through timelock proposals that anyone could execute once their delay had passed. The steps that listed the market and set its collateral factor were executed before any initial liquidity was supplied. The attacker executed them, then minted a tiny amount of soVELO and donated VELO to inflate the exchange rate of the empty market. They borrowed everything else against it and used redeem rounding to recover the donation. Listing a market and seeding it should happen atomically.",
+  "root_cause": "TimelockController.execute ordering (market listing before seeding) + CToken empty-market exchange rate"
+ },
+ {
+  "dhl": "20240102|RadiantCapital",
+  "class": "vault-share-inflation",
+  "library_class": "arithmetic",
+  "protocol": "Radiant Capital (Arbitrum USDC pool)",
+  "confidence": "high",
+  "mechanism": "Radiant (an Aave v2 fork) launched a new USDC market with almost no supply. Aave-style liquidityIndex grows from flash-loan premiums divided by total supply, so the attacker took many flash loans against the near-empty pool and pushed the index to a huge value. Converting amounts to scaled balances uses rayDiv, which rounds half up. With a huge index, a withdraw could burn fewer scaled tokens than it should. The attacker repeated deposit and withdraw to take out more than they put in, and borrowed against the inflated position.",
+  "root_cause": "AToken mint/burn via WadRayMath.rayDiv with a flash-loan-inflated liquidityIndex on an empty reserve"
+ },
+ {
+  "dhl": "20231101|OnyxProtocol",
+  "class": "vault-share-inflation",
+  "library_class": "arithmetic",
+  "protocol": "Onyx Protocol",
+  "confidence": "high",
+  "mechanism": "Onyx (a Compound v2 fork) listed a new oPEPE market with zero supply. The attacker minted a few oPEPE, redeemed down to a tiny supply, and donated PEPE to inflate the exchange rate. They borrowed other assets against it, then used the rounding in redeemUnderlying together with self-liquidation to take the donation back. This is the same empty-market inflation as Hundred, on a new listing.",
+  "root_cause": "CToken empty market: exchangeRate inflation + redeemUnderlying rounding"
+ },
+ {
+  "dhl": "20231018|Hopelend",
+  "class": "vault-share-inflation",
+  "library_class": "arithmetic",
+  "protocol": "HopeLend",
+  "confidence": "high",
+  "mechanism": "HopeLend (an Aave v2 fork) had a reserve whose deposits had almost all been withdrawn. The attacker repeatedly flash-loaned from it, and each flash-loan premium went to a near-zero supply, so liquidityIndex grew enormously. The division in the scaled-balance maths then rounded heavily in the attacker's favour, and repeated deposit and withdraw cycles drained the pool. This is the same root cause as Radiant three months later.",
+  "root_cause": "Aave-v2 style liquidityIndex growth on an emptied reserve + rayDiv rounding"
+ },
+ {
+  "dhl": "20230617|MidasCapitalXYZ",
+  "class": "vault-share-inflation",
+  "library_class": "arithmetic",
+  "protocol": "Midas Capital (BSC)",
+  "confidence": "medium",
+  "mechanism": "Midas Capital had a new, nearly empty Compound-style market for an LP token (HAY/BUSDT). The attacker used the empty-market exchange-rate inflation and the rounding in redeem, as in Hundred Finance, to borrow other assets against collateral that cost them almost nothing. Midas had already been hit in January 2023 through read-only reentrancy.",
+  "root_cause": "CToken empty market exchange rate + rounding"
+ },
+ {
+  "dhl": "20250626|ResupplyFi",
+  "class": "vault-share-inflation",
+  "library_class": "arithmetic",
+  "protocol": "Resupply",
+  "confidence": "high",
+  "mechanism": "Resupply's new wstUSR market used an ERC4626 vault (cvcrvUSD) as collateral, and that vault had almost no supply. The attacker donated to the vault so its share price became huge, then minted 1 wei of shares. The market's exchange rate was 1e36 divided by the oracle price, and with a huge price that division rounded to 0. The solvency check multiplied collateral by an exchange rate of 0, so the attacker's position always looked healthy, and they borrowed about $10M of reUSD against 1 wei of collateral.",
+  "root_cause": "ResupplyPair._updateExchangeRate (1e36 / price rounds to 0) + _isSolvent; empty ERC4626 collateral"
+ },
+ {
+  "dhl": "20250617|MetaPool",
+  "class": "vault-share-inflation",
+  "library_class": "business-logic",
+  "protocol": "Meta Pool (mpETH)",
+  "confidence": "medium",
+  "mechanism": "Meta Pool's mpETH staking contract is an ERC4626 vault. Its deposit path was customised to take ETH and WETH correctly, but the inherited mint(shares) path was not changed in the same way, so mint did not collect the assets it should. The attacker called mint to get mpETH for (almost) nothing and swapped it in liquidity pools. When you override one of deposit, mint, withdraw or redeem, you must keep all four consistent.",
+  "root_cause": "Staking.mint (ERC4626 override path not collecting assets)"
+ },
+ {
+  "dhl": "20230413|yearnFinance",
+  "class": "vault-share-inflation",
+  "library_class": "business-logic",
+  "protocol": "Yearn yUSDT (v1)",
+  "confidence": "medium",
+  "mechanism": "The legacy yUSDT vault had been deployed with the wrong lending provider address: the Fulcrum iUSDC address where iUSDT belonged. The vault's pricePerShare depended on the balances it counted across providers. The attacker used flash loans and the vault's rebalance logic, which treated the misconfigured provider's value inconsistently, to collapse the share accounting. They minted a huge amount of yUSDT for almost nothing and swapped it for stablecoins through Curve pools. This shows how a misconfigured constant breaks share accounting.",
+  "root_cause": "yUSDT (iEarn) constructor provider addresses (fulcrum set to iUSDC); rebalance/_calcPoolValueInToken"
+ },
+ {
+  "dhl": "20240130|MIMSpell",
+  "class": "precision-rounding",
+  "library_class": "arithmetic",
+  "protocol": "Abracadabra (MIM CauldronV4)",
+  "confidence": "high",
+  "mechanism": "Cauldrons track total debt as Rebase {elastic, base}, where elastic is the amount owed and base is the debt shares. The attacker used repayForAll and their own repayments to shrink elastic to 0 and base to 1 in a cauldron with little debt. Then they borrowed 1 wei and repaid it again and again. Each cycle rounded in their favour and inflated base against elastic exponentially, until one debt share was worth almost nothing. Their large borrow then needed a negligible debt share and passed the solvency check. The amount-to-share rounding broke once the totals could be pushed near zero.",
+  "root_cause": "CauldronV4 borrow/repay with RebaseLibrary toBase/toElastic rounding; repayForAll"
+ },
+ {
+  "dhl": "20230827|Balancer",
+  "class": "precision-rounding",
+  "library_class": "arithmetic",
+  "protocol": "Balancer (boosted linear pools)",
+  "confidence": "medium",
+  "mechanism": "Balancer's linear pools priced BPT from a rate that could be pushed with very small balances. With a sequence of tiny swaps in batchSwap that made rounding errors add up, the attacker drove one pool's balances and BPT supply into a state where the rate was wrong. They then traded that pool's BPT against the composable stable pool that held it, at the bad rate. Balancer had disclosed the issue and asked users to withdraw beforehand. About $2M was still taken from pools that had not been paused.",
+  "root_cause": "LinearPool rate with rounding at low balances; batchSwap composition"
+ },
+ {
+  "dhl": "20251103|BalancerV2",
+  "class": "precision-rounding",
+  "library_class": "arithmetic",
+  "protocol": "Balancer V2 (composable stable pools)",
+  "confidence": "medium",
+  "mechanism": "Composable stable pools scale balances by rate-provider scaling factors and round them down (_upscale with mulDown) before they compute the invariant. In one batchSwap the attacker pushed a token's balance down to a very small value, where the round-down was a large fraction of the balance. They then ran many EXACT_OUT swaps that each lost a little to rounding against the pool, which shrank the invariant D and so the BPT price. They bought BPT cheaply against the deflated invariant and redeemed it after the balances returned. All of this ran inside one batchSwap, across several chains.",
+  "root_cause": "ComposableStablePool._swapGivenOut / _upscale rounding (mulDown) at tiny balances within batchSwap"
+ },
+ {
+  "dhl": "20251201|yETH",
+  "class": "precision-rounding",
+  "library_class": "arithmetic",
+  "protocol": "Yearn yETH (weighted stableswap)",
+  "confidence": "medium",
+  "mechanism": "yETH's pool finds its supply with an iterative solver for a weighted stableswap invariant, using unchecked or unsafe fixed-point maths. The attacker added liquidity with a very unbalanced set of LST amounts. That pushed a term of the solver into a region where intermediate values truncated (one product rounded to zero), so the computed supply came out far too large. The pool minted a huge amount of yETH LP for a small deposit, which the attacker redeemed for real LSTs. Banteg's public report has the full derivation.",
+  "root_cause": "yETH Pool._calc_supply / add_liquidity (Vyper fixed-point solver; unsafe math at extreme imbalance)"
+ },
+ {
+  "dhl": "20250328|Alkimiya_IO",
+  "class": "precision-rounding",
+  "library_class": "arithmetic",
+  "protocol": "Alkimiya (SilicaPools)",
+  "confidence": "medium",
+  "mechanism": "SilicaPools.collateralizedMint took a uint256 shares amount but worked out the collateral required with an unsafe cast to uint128. The attacker asked for 2^128 + 2 shares. The cast truncated that to a tiny number, so they paid a tiny amount of collateral, while the ERC1155 position recorded a huge share balance. They then transferred and redeemed those shares for the pool's WBTC. A narrowing cast needs SafeCast.",
+  "root_cause": "SilicaPools.collateralizedMint: uint128(shares) unsafe downcast"
+ },
+ {
+  "dhl": "20230315|Poolz",
+  "class": "precision-rounding",
+  "library_class": "arithmetic",
+  "protocol": "Poolz Finance (BSC)",
+  "confidence": "high",
+  "mechanism": "Poolz's LockedDeal contract (Solidity 0.6, with no checked arithmetic) let a user create many pools in one call (CreateMassPools) and summed the requested amounts to work out how much to transfer in. The attacker chose amounts whose sum overflowed to a small number, so they transferred very few tokens while the pools recorded huge balances. They then withdrew from those pools and drained real tokens. Sums of user arrays need checked arithmetic.",
+  "root_cause": "LockedDeal.CreateMassPools: unchecked sum of _StartAmount (pre-0.8 overflow)"
+ },
+ {
+  "dhl": "20231122|KyberSwap",
+  "class": "amm-math",
+  "library_class": "arithmetic",
+  "protocol": "KyberSwap Elastic",
+  "confidence": "high",
+  "mechanism": "KyberSwap Elastic is a concentrated-liquidity AMM with reinvestment liquidity. The attacker moved the price to the edge of a tick range that held their liquidity and then made a swap whose amount was chosen precisely. Because of a rounding difference between computing the next price and checking whether a tick boundary was crossed, the swap ended a hair past the tick without the code registering the crossing. The pool's liquidity was then counted twice when the price came back. Swapping back released tokens against liquidity that did not exist. The exploit ran across several chains and pools.",
+  "root_cause": "Pool.swap / SwapMath.calcReachAmount and computeSwapStep: rounding at tick boundary skips _updateLiquidityAndCrossTick",
+  "chain": "ethereum (also Arbitrum, Optimism, Polygon, Base, Avalanche)"
+ },
+ {
+  "dhl": "20230416|Swapos V2",
+  "class": "amm-math",
+  "library_class": "arithmetic",
+  "protocol": "Swapos V2",
+  "confidence": "high",
+  "mechanism": "Swapos forked UniswapV2Pair.swap but changed the fee scaling: the adjusted balances were scaled by 10000 while the K comparison scaled reserve0*reserve1 by 1000**2. With the two sides scaled differently, the invariant check passed even when the attacker took almost all of one reserve for a tiny input. A fork that changes fee constants must change every scale in the check.",
+  "root_cause": "SwaposV2Pair.swap: balanceAdjusted scale (10000) vs K comparison scale (1000**2)"
+ },
+ {
+  "dhl": "20231115|LinkDAO",
+  "class": "amm-math",
+  "library_class": "arithmetic",
+  "protocol": "LinkDAO",
+  "confidence": "medium",
+  "mechanism": "LinkDAO's pair contract, a UniswapV2 fork, had a wrong K check after a swap: the fee-adjusted balances were not compared against the reserves at a consistent scale. The attacker took out most of one reserve while paying very little in. This is the same class of bug as Swapos V2.",
+  "root_cause": "LinkDAO pair swap(): bad K invariant check"
+ },
+ {
+  "dhl": "20240601|VeloCore",
+  "class": "amm-math",
+  "library_class": "arithmetic",
+  "protocol": "Velocore (Linea)",
+  "confidence": "medium",
+  "mechanism": "Velocore's ConstantProductPool charges a fee multiplier that grows with repeated withdrawals in a short time. The attacker called velocore__execute (through the vault) three times in one transaction with the same single-sided withdrawal. The fee multiplier was pushed past 100%, and an unchecked subtraction (1 - fee) underflowed. The pool then credited the attacker a huge amount of USDC.e and WETH for a small LP burn. Unchecked fee arithmetic needs an invariant that the fee is at most 1.",
+  "root_cause": "ConstantProductPool.velocore__execute: feeMultiplier / effectiveFee1e9 unchecked underflow"
+ },
+ {
+  "dhl": "20240424|XBridge",
+  "class": "bridge-cross-chain",
+  "library_class": "access-control",
+  "protocol": "XBridge (Nexera)",
+  "confidence": "medium",
+  "mechanism": "XBridge let anyone call listToken for a fee, and the caller became the 'owner' of that token listing. withdrawTokens only checked that the caller owned the listing for the token, so it did not separate the listing's own deposit from tokens that other users had bridged. The attacker listed STC (paying 0.15 ETH) with themselves as owner and withdrew the bridge's whole STC balance, then did the same for other tokens.",
+  "root_cause": "XBridge.listToken (permissionless owner assignment) + withdrawTokens (owner check only)"
+ },
+ {
+  "dhl": "20230402|Allbridge",
+  "class": "bridge-cross-chain",
+  "library_class": "price-manipulation",
+  "protocol": "Allbridge Core (BSC)",
+  "confidence": "medium",
+  "mechanism": "Allbridge Core pools price swaps through an internal virtual USD (vUSD) balance that depends on each pool's token balance. The attacker flash-borrowed BUSD, became a liquidity provider in the BUSD and BSC-USD pools, and swapped between them to push one pool's balance to an extreme. Then they withdrew liquidity in an order that let them take out much more than they deposited. Price paths that read a pool's own balances can be moved inside one transaction.",
+  "root_cause": "Allbridge Pool swap / withdraw with balance-dependent vUSD pricing"
+ },
+ {
+  "dhl": null,
+  "date": "2024-08-06",
+  "name": "Ronin Bridge (MainchainGateway upgrade)",
+  "dhl_type": "Initializer slip in bridge upgrade",
+  "class": "bridge-cross-chain",
+  "library_class": "initializer",
+  "protocol": "Ronin Bridge",
+  "chain": "ethereum",
+  "loss": "~$12M (returned by whitehat MEV bot)",
+  "confidence": "high",
+  "refs": [
+   "https://x.com/Ronin_Network/status/1820804772917588339"
+  ],
+  "mechanism": "Ronin upgraded MainchainGatewayV3 and called the new version's initializer (initializeV4) but not the earlier initializeV3, which would have set the bridge-operator weights. The stored total operator weight stayed at zero, so the minimum vote weight a withdrawal needed was also zero. A withdrawal with no valid operator signatures passed, and an MEV bot took about $12M before the bridge was paused. When versioned initializers are chained, every step must run, and a threshold of zero must never be accepted.",
+  "root_cause": "MainchainGatewayV3 upgrade: initializeV3 not executed -> _totalOperatorWeight == 0 -> minimumVoteWeight == 0"
+ },
+ {
+  "dhl": "20240716|Lifiprotocol",
+  "class": "bridge-cross-chain",
+  "library_class": "arbitrary-call",
+  "protocol": "LI.FI",
+  "confidence": "high",
+  "mechanism": "LI.FI's diamond had just added a facet, GasZipFacet, whose depositToGasZipERC20 passed user swap data to LibSwap.swap without checking the target against the contract whitelist. The attacker set the call target to token contracts and the calldata to transferFrom(victim, attacker, amount). Many users had given the LI.FI diamond unlimited approvals, and about $10M was drained from them. A router that holds user approvals must never make user-chosen calls.",
+  "root_cause": "GasZipFacet.depositToGasZipERC20 -> LibSwap.swap without callTo whitelist"
+ },
+ {
+  "dhl": "20240112|SocketGateway",
+  "class": "bridge-cross-chain",
+  "library_class": "arbitrary-call",
+  "protocol": "Socket (Bungee) Gateway",
+  "confidence": "high",
+  "mechanism": "Socket added a new route (WrappedTokenSwapperImpl, route 406) whose swap path made a call with user-supplied swapExtraData and did not validate it. The attacker routed a call through the gateway to token.transferFrom(victim, attacker, balance) for users who had given the gateway unlimited approval. About $3.3M was taken before the route was disabled.",
+  "root_cause": "WrappedTokenSwapperImpl.performAction: unvalidated swapExtraData call"
+ },
+ {
+  "dhl": "20231128|FiberRouter",
+  "class": "bridge-cross-chain",
+  "library_class": "arbitrary-call",
+  "protocol": "Ferrum FiberRouter",
+  "confidence": "high",
+  "mechanism": "FiberRouter.swapAndCrossOneInch, the cross-chain swap entry, forwarded user-supplied 1inch calldata to a user-chosen target. The attacker set the target to USDC and the data to transferFrom(victim, attacker, balance), stealing from a user who had approved the router. The swap aggregator target and selector were never whitelisted.",
+  "root_cause": "FiberRouter.swapAndCrossOneInch: arbitrary call target/data"
+ },
+ {
+  "dhl": "20231206|TIME",
+  "class": "signature-auth",
+  "library_class": "signature-replay",
+  "protocol": "TIME token (Thirdweb ERC2771 + Multicall)",
+  "confidence": "high",
+  "mechanism": "Contracts that used ERC2771Context read the real sender from the last 20 bytes of calldata when the caller is the trusted forwarder. They also offered Multicall, which delegatecalls each sub-call with its own calldata. The attacker sent a forwarder request to multicall whose inner call to burn(...) ended in a chosen address. _msgSender() in the sub-call took that address, which was the Uniswap pair, so they burned the pair's TIME tokens, synced the pair, and sold into the skewed price. The OpenZeppelin and Thirdweb advisories (December 2023) cover all ERC2771 and Multicall combinations.",
+  "root_cause": "ERC2771Context._msgSender + Multicall.multicall (delegatecall of unauthenticated inner calldata)"
+ },
+ {
+  "dhl": "20230703|AzukiDAO",
+  "class": "signature-auth",
+  "library_class": "signature-replay",
+  "protocol": "AzukiDAO (Bean token)",
+  "confidence": "high",
+  "mechanism": "Bean's claim() checked a server signature over (sender, contracts, tokenIds, amount, endTime) and kept a signatureClaimed mapping, but the claim path never set the mapping to true. The same valid signature could be submitted again and again, and the PoC calls claim() 200 times with one signature. A signature needs a nonce or a used-flag, and the flag must be written.",
+  "root_cause": "Bean.claim: signatureClaimed checked but never set"
+ },
+ {
+  "dhl": "20240516|TCH",
+  "class": "signature-auth",
+  "library_class": "signature-replay",
+  "protocol": "TCH token (BSC)",
+  "confidence": "high",
+  "mechanism": "TCH's burnToken(...) took a signature and blocked reuse by recording keccak256(signature). Its recovery accepted v in several encodings: 27/28 and also 0/1, or both s values. The attacker changed the v byte of an already-used signature, which gave a new hash that recovered to the same signer, and replayed burns of tokens held by the pair to manipulate its price. Record nonces or the signed digest, not the signature bytes, and use a library that rejects malleable signatures.",
+  "root_cause": "TCH burnToken: replay protection keyed on signature bytes; malleable v accepted"
+ },
+ {
+  "dhl": "20250123|ODOS",
+  "class": "signature-auth",
+  "library_class": "arbitrary-call",
+  "protocol": "Odos Limit Order Router (Base)",
+  "confidence": "high",
+  "mechanism": "Odos's limit-order router validated signatures with ERC-6492 support. If a signature ended with the 6492 magic suffix, the router first called a 'factory' address with 'factory calldata' taken from the signature, so that a not-yet-deployed smart wallet could be deployed before checking ERC-1271. Both the factory address and the calldata were controlled by the attacker, and the call came from the router. The attacker made the router call token.transfer to send its own token balances to them. Any 6492 helper must make its deploy call from an isolated contract that holds no assets or approvals.",
+  "root_cause": "OdosLimitOrderRouter.isValidSigImpl (ERC-6492 prepare call executed from the router)"
+ },
+ {
+  "dhl": "20250506|Crosswise",
+  "class": "signature-auth",
+  "library_class": "access-control",
+  "protocol": "Crosswise (MasterChef)",
+  "confidence": "high",
+  "mechanism": "Crosswise's MasterChef supported ERC2771 meta-transactions, and its setTrustedForwarder had no access control. The attacker made themselves the trusted forwarder, then appended any address they liked to calldata so that _msgSender() returned the owner. That let them set pool 0's deposit fee to 100%, spoof an approved staker's deposit, send the fee into the CRSS/WBNB pair and swap the WBNB out. An attacker who can choose the forwarder has full sender spoofing.",
+  "root_cause": "MasterChef.setTrustedForwarder (no onlyOwner) + ERC2771 _msgSender"
+ },
+ {
+  "dhl": "20250729|AnyswapWETHPermit",
+  "class": "signature-auth",
+  "library_class": "signature-replay",
+  "protocol": "Anyswap / Multichain V4 Router (legacy)",
+  "confidence": "high",
+  "mechanism": "AnyswapV4Router.anySwapOutUnderlyingWithPermit calls permit() on the underlying token and then transferFrom. WETH9 has no permit function, but its fallback accepts any call and deposits msg.value, so the permit call succeeded and did nothing. The router then pulled WETH from a victim who had already approved the router, using a fake AnySwap token whose underlying was WETH. This known 2022 'phantom permit' pattern was used again in 2025. A permit call returning without error does not prove that a signature was checked.",
+  "root_cause": "AnyswapV4Router.anySwapOutUnderlyingWithPermit (permit on a token without permit; fallback success)"
+ },
+ {
+  "dhl": "20250221|Bybit",
+  "class": "signature-auth",
+  "library_class": "access-control",
+  "protocol": "Bybit cold wallet (Safe multisig)",
+  "confidence": "high",
+  "mechanism": "Bybit's Safe{Wallet} interface was compromised, so the signers saw a normal transfer but signed a Safe transaction with operation = DELEGATECALL to the attacker's contract. When it ran, the delegatecall wrote the attacker's implementation into the Safe's storage slot 0 (masterCopy). The attacker then had full control and swept about 401k ETH plus LSTs. Contract-level lessons: any multisig flow that allows operation=1 (delegatecall) to an arbitrary target can rewrite the proxy's implementation slot. Signers must decode and check `to`, `operation` and `data`, and guards can forbid delegatecall.",
+  "root_cause": "GnosisSafe.execTransaction with operation=1 to attacker contract overwriting slot 0 (masterCopy)"
+ },
+ {
+  "dhl": "20230217|Dexible",
+  "class": "arbitrary-call",
+  "library_class": "arbitrary-call",
+  "protocol": "Dexible",
+  "confidence": "high",
+  "mechanism": "Dexible's selfSwap took a list of routes, each naming a router and calldata, and called them without checking the router against an allowlist. The attacker set the router to a token and the calldata to transferFrom(victim, attacker, amount), so Dexible spent the approvals its users had given it.",
+  "root_cause": "Dexible SwapHandler.fill / selfSwap: unrestricted router + routerData call"
+ },
+ {
+  "dhl": "20231024|MaestroRouter2",
+  "class": "arbitrary-call",
+  "library_class": "arbitrary-call",
+  "protocol": "Maestro (Telegram bot router)",
+  "confidence": "high",
+  "mechanism": "An upgrade to Maestro's Router2 implementation included an unprotected function (selector 0x9239127f) that made an arbitrary call with attacker-supplied target and data. The router held unlimited approvals from bot users, so the attacker called it to run token.transferFrom(user, attacker, amount) for many users, then swapped to ETH. A freshly upgraded implementation should be diffed for new external entry points.",
+  "root_cause": "Router2 implementation function 0x9239127f (arbitrary call, no auth)"
+ },
+ {
+  "dhl": "20240228|Seneca",
+  "class": "arbitrary-call",
+  "library_class": "arbitrary-call",
+  "protocol": "Seneca (Chamber)",
+  "confidence": "high",
+  "mechanism": "Seneca's Chamber.performOperations ran a batch of actions, one of which was OPERATION_CALL (an arbitrary call to any target with any data). Users had approved the Chamber for their collateral (PT tokens and others). The attacker passed an OPERATION_CALL with target = collateral token and data = transferFrom(victim, attacker, amount) and drained about $6M. The fix was to block calls to tokens and to the contract's own address.",
+  "root_cause": "Chamber.performOperations -> _call (OPERATION_CALL) with unrestricted callee"
+ },
+ {
+  "dhl": "20240309|UnizenIO",
+  "class": "arbitrary-call",
+  "library_class": "arbitrary-call",
+  "protocol": "Unizen (TradeAggregator)",
+  "confidence": "medium",
+  "mechanism": "A new Unizen TradeAggregator implementation, deployed shortly before the incident, lacked validation of the external call in its trade path. The attacker passed a call that made the aggregator run transferFrom(victim, attacker, amount) for users with standing approvals. Unizen reimbursed users.",
+  "root_cause": "TradeAggregator (new implementation) external call with unvalidated target/data"
+ },
+ {
+  "dhl": "20240828|AAVE",
+  "class": "arbitrary-call",
+  "library_class": "arbitrary-call",
+  "protocol": "Aave v3 ParaSwapRepayAdapter (periphery)",
+  "confidence": "medium",
+  "mechanism": "Aave's periphery ParaSwap repay adapter is meant to hold no funds, but tokens had collected in it, including tips and dust. Its swap path passed user-supplied ParaSwap calldata, so the attacker could build a swap that used the adapter's own token balance as input and sent the proceeds to themselves. Core Aave pools were not affected. Any contract that makes user-directed swaps must use only amounts that the user provided in the same call.",
+  "root_cause": "ParaSwapRepayAdapter swap via arbitrary augustus calldata spending contract balance"
+ },
+ {
+  "dhl": "20240419|HedgeyFinance",
+  "class": "arbitrary-call",
+  "library_class": "business-logic",
+  "protocol": "Hedgey Finance (ClaimCampaigns)",
+  "confidence": "medium",
+  "mechanism": "To create a locked claim campaign, ClaimCampaigns.createLockedCampaign pulled the campaign tokens and approved the token-locker contract to spend them. Cancelling the campaign refunded the tokens to the creator, but the approval from ClaimCampaigns to the locker was not reset. The attacker created a campaign with flash-loaned tokens, cancelled it to get them back, and then used the leftover allowance to make ClaimCampaigns pay out tokens it held for other campaigns. Approvals must be revoked on every exit path.",
+  "root_cause": "ClaimCampaigns.createLockedCampaign (approve to locker) + cancelCampaign (no allowance reset)"
+ },
+ {
+  "dhl": "20230409|SushiSwap",
+  "class": "callback-trust",
+  "library_class": "input-validation",
+  "protocol": "SushiSwap RouteProcessor2",
+  "confidence": "high",
+  "mechanism": "RouteProcessor2 parses a byte-encoded route chosen by the caller, and one step type swaps through a Uniswap V3-style pool at an address taken from the route. Its uniswapV3SwapCallback trusted msg.sender because it equalled the 'last called pool', which the attacker had just set by putting their own contract in the route. The callback decoded the payer address from callback data and did transferFrom(payer, msg.sender, amount). The attacker named a victim who had approved RP2 as payer and drained them. Callback senders must be checked against factory-derived pool addresses.",
+  "root_cause": "RouteProcessor2.uniswapV3SwapCallback / swapUniV3: lastCalledPool from user route"
+ },
+ {
+  "dhl": "20250625|SiloFinance",
+  "class": "callback-trust",
+  "library_class": "input-validation",
+  "protocol": "Silo Finance (leverage helper)",
+  "confidence": "high",
+  "mechanism": "Silo's leverage helper accepted the flash lender, the silo and the swap targets as user input. The attacker passed a contract that posed as all three. During the fake flash-loan callback, it supplied swap data that made the helper call Silo.borrow on the real WETH silo on behalf of users who had given the helper a debt-receive approval. Those users' credit was borrowed to the attacker. Helper contracts that hold delegated permissions must bind every external address to the market the user chose.",
+  "root_cause": "LeverageUsingSiloFlashloanWithGeneralSwap: unvalidated flashloan/silo/swap targets"
+ },
+ {
+  "dhl": "20231220|TransitFinance",
+  "class": "callback-trust",
+  "library_class": "input-validation",
+  "protocol": "Transit Finance (BSC router)",
+  "confidence": "high",
+  "mechanism": "TransitRouterV5.exactInputV3Swap took a list of pools from the caller and did not check that they were real pools from a known factory. The attacker passed their own contract as the pool. Its swap() returned a fake output amount equal to the router's whole USD balance, and the router paid that amount out to the attacker. Values returned by an untrusted 'pool' must not drive payouts.",
+  "root_cause": "TransitRouterV5.exactInputV3Swap: unvalidated pools[] (fake pool return values trusted)"
+ },
+ {
+  "dhl": "20240514|PredyFinance",
+  "class": "callback-trust",
+  "library_class": "business-logic",
+  "protocol": "Predy Finance (Arbitrum)",
+  "confidence": "high",
+  "mechanism": "PredyPool lets anyone register a pair (registerPair) and makes trades through a lock and callback pattern, where take() and supply() are allowed inside the callback. The attacker registered a pair they owned, called trade(), and in predyTradeAfterCallback took the pool's real WETH and USDC with take(). They then supplied those tokens straight back as LP into their own pair. The end-of-lock settlement check was satisfied because the pool's token balances were unchanged, so afterwards the attacker withdrew the LP from their own pair. The settlement was checked per pool, not per pair.",
+  "root_cause": "PredyPool.trade lock + take()/supply() in callback; registerPair permissionless; settlement not pair-scoped"
+ },
+ {
+  "dhl": "20240329|PrismaFi",
+  "class": "callback-trust",
+  "library_class": "input-validation",
+  "protocol": "Prisma Finance (MigrateTroveZap)",
+  "confidence": "high",
+  "mechanism": "MigrateTroveZap.onFlashLoan was meant to be reached only from a flash loan that the zap itself started, to move a user's trove between TroveManagers. It did not check who had initiated the flash loan. The attacker called mkUSD.flashLoan with the zap as receiver and crafted data naming a victim's trove, which the zap was a delegate for. The zap closed the victim's trove and reopened it with less collateral, and the attacker took the difference. A flash-loan receiver must check both msg.sender (the lender) and initiator == address(this).",
+  "root_cause": "MigrateTroveZap.onFlashLoan: no initiator check"
+ },
+ {
+  "dhl": "20230818|ExactlyProtocol",
+  "class": "callback-trust",
+  "library_class": "input-validation",
+  "protocol": "Exactly Protocol (Optimism)",
+  "confidence": "medium",
+  "mechanism": "Exactly's DebtManager periphery, which users had approved, accepted a Market address in its leverage and cross-deleverage flows without checking that it was a real Exactly market. The attacker passed a fake market, so the DebtManager called into attacker code mid-operation. That let the attacker act for victims who had approved the DebtManager and move their collateral, after a permit step that was not bound to the attacker. Every address a periphery contract calls under borrowed authority needs a registry check.",
+  "root_cause": "DebtManager.leverage / crossDeleverage: unchecked Market parameter"
+ },
+ {
+  "dhl": "20230630|Biswap",
+  "class": "callback-trust",
+  "library_class": "input-validation",
+  "protocol": "Biswap V3Migrator",
+  "confidence": "medium",
+  "mechanism": "Biswap's V3Migrator.migrate trusted caller-supplied migration parameters: the V2 pair, the tokens, the V3 pool and the recipient. The attacker used victims' approvals of their V2 LP to the migrator. Their first migrate burned a victim's LP but minted the V3 position into a pool of fake tokens, leaving the real tokens inside the migrator. A second migrate, with a fake pair that reported those balances, sent the real tokens to the attacker. A migrator must take LP only from msg.sender and check that the pair and pool belong to its factories.",
+  "root_cause": "V3Migrator.migrate: unvalidated params.pair / tokens / recipient",
+  "chain": "bsc"
+ },
+ {
+  "dhl": "20250528|Corkprotocol",
+  "class": "callback-trust",
+  "library_class": "access-control",
+  "protocol": "Cork Protocol (Uniswap v4 hook)",
+  "confidence": "medium",
+  "mechanism": "Cork's CorkHook, a Uniswap v4 hook, did not limit who could call its swap callback (beforeSwap) or check the hookData passed to it. Cork also let anyone create markets with any assets. The attacker created a market whose redemption asset was a derivative token (DS) from a real market. Through crafted direct calls to the hook, they minted CT and DS for the real wstETH market without depositing, and then redeemed them for about $12M of wstETH. Every v4 hook entry point must require msg.sender == poolManager.",
+  "root_cause": "CorkHook.beforeSwap (no onlyPoolManager / hookData validation) + permissionless market creation"
+ },
+ {
+  "dhl": "20240430|PikeFinance",
+  "class": "access-control-initializer",
+  "library_class": "initializer",
+  "protocol": "Pike Finance",
+  "confidence": "medium",
+  "mechanism": "Pike Finance upgraded a UUPS proxy for its cross-chain spoke contracts. The new implementation's storage layout differed, and the initialized flag ended up reading false, so initialize() could be called again. The attacker called initialize() to make themselves the admin, then upgradeToAndCall with their own implementation and drained the contract's ETH. Upgrades need a storage-layout check, and initializers need a test that a second call reverts.",
+  "root_cause": "Pike spoke proxy: re-callable initialize after upgrade (storage layout shift)"
+ },
+ {
+  "dhl": "20230328|SafeMoon Hack",
+  "class": "access-control-initializer",
+  "library_class": "access-control",
+  "protocol": "SafeMoon V2",
+  "confidence": "high",
+  "mechanism": "An upgrade added burn(address from, uint256 amount) to the SafeMoon token with public visibility and no access check. The attacker burned most of the SFM held by the SFM/WBNB pair, called sync() so the pair's reserves showed the burn, and sold SFM into the pair at the now very high price. A burn or mint that names a 'from' address must be restricted.",
+  "root_cause": "SafeMoon.burn(address,uint256) public"
+ },
+ {
+  "dhl": "20230801|LeetSwap",
+  "class": "access-control-initializer",
+  "library_class": "access-control",
+  "protocol": "LeetSwap (Base)",
+  "confidence": "high",
+  "mechanism": "LeetSwap's pair contract had _transferFeesSupportingTaxTokens(address token, uint256 amount), which was meant to be internal but was declared public. Anyone could make the pair send its own tokens to the fee recipient. The attacker drained one side of a pair through this function, called sync(), and swapped against the skewed reserves. Names with an underscore do not make a function internal.",
+  "root_cause": "LeetSwapV2Pair._transferFeesSupportingTaxTokens declared public"
+ },
+ {
+  "dhl": "20240920|Shezmu",
+  "class": "access-control-initializer",
+  "library_class": "access-control",
+  "protocol": "Shezmu",
+  "confidence": "high",
+  "mechanism": "The collateral token behind a Shezmu vault had a mint() function with no access control. The attacker minted a huge amount of collateral token, deposited it and borrowed ShezUSD against it, about $4.9M. The vault trusted a collateral token whose supply anyone could inflate.",
+  "root_cause": "Shezmu collateral token mint() lacks access control"
+ },
+ {
+  "dhl": "20250728|SuperRare",
+  "class": "access-control-initializer",
+  "library_class": "access-control",
+  "protocol": "SuperRare (RARE staking)",
+  "confidence": "high",
+  "mechanism": "SuperRare's RareStakingV1.updateMerkleRoot was meant to be callable by the owner or a set address. The check was written as require(msg.sender != owner() || msg.sender != ADDR), which is true for every caller. The attacker set a Merkle root containing their own claim and took about $730k of RARE through claim(). An inverted condition like this is caught by a single unit test asserting that a stranger's call reverts.",
+  "root_cause": "RareStakingV1.updateMerkleRoot: access check uses || on two != comparisons"
+ },
+ {
+  "dhl": "20230313|EulerFinance",
+  "class": "solvency-liquidation",
+  "library_class": "business-logic",
+  "protocol": "Euler Finance",
+  "confidence": "high",
+  "mechanism": "An eToken function added later, donateToReserves, let a user give eTokens (collateral) to reserves without running checkLiquidity afterwards. The attacker used a flash loan to build a 10x self-borrowed position (deposit, then mint), donated enough eTokens to make the account deeply insolvent, and liquidated it from a second contract. Euler's soft liquidation gave a discount that grew with insolvency, so the liquidator took the collateral for far less than the debt it assumed. That left about $197M of profit to withdraw. Every function that lowers collateral or raises debt must end with the health check.",
+  "root_cause": "EToken.donateToReserves (no checkLiquidity) + Liquidation discount on self-created bad debt"
+ },
+ {
+  "dhl": "20251004|MIMSpell3",
+  "class": "solvency-liquidation",
+  "library_class": "business-logic",
+  "protocol": "Abracadabra (CauldronV4 cook)",
+  "confidence": "high",
+  "mechanism": "Cauldron.cook runs a list of actions and keeps a CookStatus flag, needsSolvencyCheck, that is checked at the end. A borrow action (5) sets the flag. Action ids that cook did not handle went to _additionalCookAction, which returned a fresh, default status, and cook copied it over the existing one, clearing needsSolvencyCheck. The attacker sent [borrow, 0], borrowing with no collateral, and repeated it across cauldrons for about $1.7M. A status that accumulates across actions must never be overwritten by a default.",
+  "root_cause": "CauldronV4.cook: status = _additionalCookAction(...) resets needsSolvencyCheck"
+ },
+ {
+  "dhl": "20230217|Platypusdefi",
+  "class": "solvency-liquidation",
+  "library_class": "business-logic",
+  "protocol": "Platypus Finance",
+  "confidence": "high",
+  "mechanism": "Platypus let LP-token stakers in MasterPlatypusV4 borrow USP stablecoin against their staked LP. emergencyWithdraw returned the staked LP without checking whether the position still backed USP debt. The attacker flash-borrowed USDC, deposited it, staked the LP, borrowed the maximum USP, then called emergencyWithdraw to take the collateral back and kept the USP. An emergency path is still a state change that needs the solvency check.",
+  "root_cause": "MasterPlatypusV4.emergencyWithdraw: no isSolvent check against USP debt"
+ },
+ {
+  "dhl": "20250223|HegicOptions",
+  "class": "solvency-liquidation",
+  "library_class": "business-logic",
+  "protocol": "Hegic (legacy WBTC pool)",
+  "confidence": "medium",
+  "mechanism": "Hegic's legacy WBTC hedging pool tracked liquidity in tranches. Its withdrawWithoutHedge did not check that a tranche was still open, and did not mark it closed, before paying it out. The attacker deposited 0.0025 WBTC into a tranche and called withdraw on that same tranche id hundreds of times across two transactions, taking out about 1,000 times their deposit. A payout must change state so that the next call fails.",
+  "root_cause": "HegicPool.withdrawWithoutHedge: tranche state not checked/updated"
+ },
+ {
+  "dhl": "20240323|CGT",
+  "class": "governance",
+  "library_class": "access-control",
+  "protocol": "Curio (CGT, DSChief-style governance)",
+  "confidence": "medium",
+  "mechanism": "Curio's governance used a DSChief/DSPause design: CGT holders lock tokens to vote for a 'spell', and the spell with the most votes becomes the hat and can be planned and executed with the governance permissions. Participation was so low that a small amount of CGT was enough to make a new spell the hat. The attacker deployed a spell that minted about 1B CGT, voted it in with a small stake, ran it through the pause, and sold the minted CGT. Approval was relative (most votes), not tied to a quorum of total supply.",
+  "root_cause": "DSChief lift/hat with no quorum + DSPause executing the elected spell (mint authority)"
+ },
+ {
+  "dhl": null,
+  "date": "2023-05-20",
+  "name": "Tornado Cash governance takeover",
+  "dhl_type": "Malicious proposal code swap (CREATE2 + selfdestruct)",
+  "class": "governance",
+  "library_class": "access-control",
+  "protocol": "Tornado Cash Governance",
+  "chain": "ethereum",
+  "loss": "~1.2M fake TORN votes; ~$1M TORN sold; governance control later returned",
+  "confidence": "high",
+  "refs": [
+   "https://github.com/tornadocash/tornado-governance",
+   "https://x.com/samczsun/status/1660012956632104960"
+  ],
+  "mechanism": "Tornado governance executes an approved proposal by delegatecalling its contract's executeProposal(). The attacker's proposal contract was deployed by a factory through CREATE, from a deployer contract made with CREATE2, and it looked identical to an earlier honest proposal. After the vote passed, the attacker selfdestructed both the proposal and its deployer. They redeployed the deployer at the same CREATE2 address (same salt and initcode), which reset its nonce, so a CREATE from it gave the same proposal address again, now holding different code. On execution the new code gave the attacker 1.2M votes' worth of locked TORN, which gave them control of governance. Governance must bind a proposal to its code hash (EXTCODEHASH at proposal time), not to its address.",
+  "root_cause": "Governance.execute delegatecall to proposal address without code-hash binding; metamorphic CREATE2/CREATE redeploy"
+ },
+ {
+  "dhl": "20230730|Curve",
+  "class": "compiler-language",
+  "library_class": "reentrancy",
+  "protocol": "Curve Finance (Vyper pools: alETH, msETH, pETH, CRV/ETH)",
+  "confidence": "high",
+  "mechanism": "Vyper 0.2.15, 0.2.16 and 0.3.0 had a compiler bug: @nonreentrant('lock') gave each function its own storage slot for the lock instead of sharing one slot per key. Curve pools built with those versions looked protected against cross-function reentrancy and were not. In remove_liquidity the pool sends ETH before it updates its balances and LP supply. The attacker re-entered add_liquidity from the ETH callback and was minted LP at the inconsistent state, then redeemed it for profit. The source was correct; the bytecode was not. Audits must check the compiler version against known bugs.",
+  "root_cause": "Vyper compiler 0.2.15-0.3.0 nonreentrant slot allocation; StableSwap remove_liquidity raw_call before state update"
+ },
+ {
+  "dhl": "20250305|1inch FusionV1 Settlement",
+  "poc_override": "src/test/2025-03/OneInchFusionV1SettlementHack.sol_exp.sol",
+  "class": "compiler-language",
+  "library_class": "input-validation",
+  "protocol": "1inch Fusion v1 Settlement (resolver TrustedVolumes)",
+  "confidence": "medium",
+  "mechanism": "The deprecated Fusion v1 Settlement contract decoded order interactions with hand-written Yul. A length field taken from calldata was used in pointer arithmetic without checking its bounds. With a crafted interaction length, the attacker underflowed the offset so that the suffix Settlement appended (resolver address, token amounts) was read from bytes the attacker controlled. They then impersonated a resolver that had approved the settlement and drained about $4.5M from it. Hand-written calldata parsing needs bounds checks, which Solidity's ABI decoder would otherwise supply.",
+  "root_cause": "Settlement._settleOrder Yul calldata copy with unchecked interactionLength/suffix offset"
+ },
+ {
+  "dhl": "20231225|Telcoin",
+  "class": "storage-proxy-transient",
+  "library_class": "initializer",
+  "protocol": "Telcoin Wallet (CloneableProxy, Polygon)",
+  "confidence": "high",
+  "mechanism": "Telcoin's wallet proxies (CloneableProxy) were upgraded to an implementation whose storage layout put OpenZeppelin Initializable's _initialized and _initializing flags in packed slot 0, where earlier data lived. On those proxies the flags read as 0, so initialize(address, data) could be called again. The attacker re-initialised a victim proxy with their own contract as implementation and an initial delegatecall that transferred out the proxy's TEL. The PoC prints slot 0 before and after.",
+  "root_cause": "CloneableProxy.initialize re-callable: Initializable flags in slot 0 colliding after upgrade"
+ },
+ {
+  "dhl": "20230224|EFVault",
+  "class": "storage-proxy-transient",
+  "library_class": "other",
+  "protocol": "EFLeverVault / ENF (Ethereum)",
+  "confidence": "medium",
+  "mechanism": "The ENF vault was upgraded to a new implementation that declared state variables in a different order from the old one. Values stored by the old layout were therefore read as different variables, including ones used in share-to-asset accounting. The attacker redeemed a tiny number of shares (676,562 wei of ENF) and was paid a huge amount of assets, because the conversion now read colliding storage. Upgrades must only append storage (or use namespaced ERC-7201 layouts), and storage-layout diffs belong in CI.",
+  "root_cause": "ENF vault upgrade: storage layout reordering -> redeem() conversion reads colliding slots"
+ },
+ {
+  "dhl": "20250330|LeverageSIR",
+  "class": "storage-proxy-transient",
+  "library_class": "access-control",
+  "protocol": "SIR.trading (Vault)",
+  "confidence": "high",
+  "mechanism": "SIR's Vault used EIP-1153 transient storage slot 1 to record the expected Uniswap V3 pool before a swap. uniswapV3SwapCallback authenticated its caller by comparing msg.sender with that slot. Later in the same flow, the Vault wrote the minted token amount into the same transient slot 1. The attacker chose the minted amount so that it equalled the address of a contract they had deployed through a vanity CREATE2 search. When that contract called uniswapV3SwapCallback directly, it passed as the 'pool', and it drained the vault's WBTC, WETH and USDC. Transient storage is still storage, and two uses of one slot within a transaction collide.",
+  "root_cause": "Vault.uniswapV3SwapCallback auth via tload(1); same slot reused (tstore(1, amount)) in mint flow"
+ },
+ {
+  "dhl": "20230502|Level",
+  "class": "reward-accounting",
+  "library_class": "business-logic",
+  "protocol": "Level Finance (BSC)",
+  "confidence": "high",
+  "mechanism": "LevelReferralControllerV2.claimMultiple(epochs[], to) paid referral rewards for each epoch in the list. It did not reject duplicates, and the claimed flag was not checked between iterations within a call. The attacker built referral volume cheaply with flash-loan swaps and then passed the same epoch many times in one claim, receiving its reward over and over. Check uniqueness for batch inputs, or mark each item claimed before the next is read.",
+  "root_cause": "LevelReferralControllerV2.claimMultiple: duplicate epochs allowed"
+ },
+ {
+  "dhl": "20230905|FloorDAO",
+  "class": "reward-accounting",
+  "library_class": "business-logic",
+  "protocol": "FloorDAO (staking)",
+  "confidence": "high",
+  "mechanism": "FloorDAO's Olympus-style staking rebases once per epoch whenever stake or unstake is called, sharing that epoch's distribution among current stakers. The epoch counter had fallen many epochs behind, so each call could trigger another rebase. The attacker flash-borrowed FLOOR and staked, then repeatedly unstaked and staked again. Every rebase paid the attacker's large flash stake a share of that epoch's rewards. A catch-up loop that pays rewards must not be reachable with capital borrowed in the same transaction.",
+  "root_cause": "FloorStaking.stake/unstake -> rebase() catch-up across stale epochs"
+ },
+ {
+  "dhl": "20230203|Spherax USDs",
+  "class": "token-mechanics",
+  "library_class": "token-accounting",
+  "protocol": "Sperax USDs (Arbitrum)",
+  "confidence": "medium",
+  "mechanism": "USDs is a rebasing stablecoin that treats contracts as non-rebasing by default and keeps separate credit bookkeeping for the two kinds of account. Tokens could be sent to an address before any contract existed there; later a Gnosis Safe was deployed at that address (counterfactual deployment). When the address was next touched, the migration from rebasing to non-rebasing recomputed its balance from the wrong credits-per-token basis, and the balance grew enormously. The attacker sold the inflated USDs. Balance-migration code needs an invariant that each account's balance is preserved.",
+  "root_cause": "USDs _ensureRebasingMigration / _isNonRebasingAccount on an address that gained code after receiving tokens"
+ },
+ {
+  "dhl": "20240321|SSS",
+  "class": "token-mechanics",
+  "library_class": "token-accounting",
+  "protocol": "SSS token (Blast)",
+  "confidence": "high",
+  "mechanism": "SSS's _transfer cached fromBalance and toBalance, then wrote _balances[from] = fromBalance - amount and _balances[to] = toBalance + amount. When from == to, the second write overwrote the first, so the balance grew by amount on each self-transfer. The attacker bought a little SSS, transferred it to themselves until the balance doubled many times over, and sold into the pool. Every token needs a self-transfer test.",
+  "root_cause": "SSS._transfer cached balances (from == to doubles)"
+ },
+ {
+  "dhl": "20230130|BEVO",
+  "class": "token-mechanics",
+  "library_class": "token-accounting",
+  "protocol": "BEVO (reflection token)",
+  "confidence": "high",
+  "mechanism": "BEVO is a reflection (RFI) token whose deliver() lets a holder destroy their own reflections, which raises every other holder's balance through the reflection rate. The PancakeSwap pair is a holder. The attacker flash-borrowed WBNB, bought BEVO, called deliver(), and the pair's BEVO balance grew above its reserves. They took the surplus with skim() and swapped back. Any token whose balances change without transfers breaks the AMM's assumption that balance equals reserve plus inputs.",
+  "root_cause": "BEVO.deliver() (reflection rate change) + PancakePair.skim"
+ },
+ {
+  "dhl": "20231106|TheStandard_io",
+  "class": "slippage-mev",
+  "library_class": "front-running",
+  "protocol": "The Standard (SmartVault)",
+  "confidence": "medium",
+  "mechanism": "The Standard's SmartVault swap function swapped collateral through Uniswap V3 with a weak or zero minimum output. The attacker created thin liquidity in a PAXG pool, so the vault's swap traded at a terrible price into the attacker's liquidity. That let the attacker take value from the vault and leave it under-collateralised. A swap made on behalf of a vault needs a minimum output from an oracle, not from the pool being swapped against.",
+  "root_cause": "SmartVaultV2.swap: amountOutMinimum not oracle-bounded"
+ },
+ {
+  "dhl": "20251110|DRLVaultV3",
+  "class": "slippage-mev",
+  "library_class": "front-running",
+  "protocol": "DRLVaultV3",
+  "confidence": "medium",
+  "mechanism": "DRLVaultV3 made swaps during rebalance or deposit with no effective slippage limit, using the pool's spot price. The attacker sandwiched the vault's swap: they moved the pool price, let the vault swap at the bad price, and moved it back for about $100k profit. Verichains' write-up calls it a slippage exploit.",
+  "root_cause": "DRLVaultV3 internal swap without minOut / price check"
+ }
+]
