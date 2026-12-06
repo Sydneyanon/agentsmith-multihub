@@ -206,21 +206,21 @@ def main():
     res["universe"] = {"compiling_rows": len([x for x in per_row if x["compiles"]]), "by_tier": {t: len(v) for t, v in sorted(by_tier.items())}}
     T1 = by_tier["T1-lines"]
     res["headline"] = {"tier": "T1-lines (report line anchors), compiling rows", "n": len(T1),
-                       "detected": table(T1), "lead": table(T1)}
+                       "detected": table(T1), "lead": table(T1, "lead")}
     classes = sorted({x["class"] for x in comp})
     res["per_class_T1"] = {c: {"n": len([x for x in T1 if x["class"] == c]),
-                               "detected": table([x for x in T1 if x["class"] == c]), "lead": table([x for x in T1 if x["class"] == c])} for c in classes}
+                               "detected": table([x for x in T1 if x["class"] == c]), "lead": table([x for x in T1 if x["class"] == c], "lead")} for c in classes}
     res["per_tier"] = {}
     for t, sel in sorted(by_tier.items()):
         if t == "T4-file-only":
             res["per_tier"][t] = {"n": len(sel), "file_level_detected": {e: rate(sum(1 for x in sel if x["file_level"]["detected"][e]), len(sel)) for e in ENGINES + ["pipeline"]},
                                   "file_level_lead": {e: rate(sum(1 for x in sel if x["file_level"]["lead"][e]), len(sel)) for e in ENGINES + ["pipeline"]}}
         else:
-            res["per_tier"][t] = {"n": len(sel), "detected": table(sel), "lead": table(sel),
+            res["per_tier"][t] = {"n": len(sel), "detected": table(sel), "lead": table(sel, "lead"),
                                   "per_class_detected_pipeline": {c: rate(sum(1 for x in sel if x["class"] == c and x["detected"]["pipeline"]), sum(1 for x in sel if x["class"] == c)) for c in classes if any(x["class"] == c for x in sel)},
                                   "per_class_lead_pipeline": {c: rate(sum(1 for x in sel if x["class"] == c and x["lead"]["pipeline"]), sum(1 for x in sel if x["class"] == c)) for c in classes if any(x["class"] == c for x in sel)}}
     loc_rows = [x for x in comp if x["tier"] != "T4-file-only"]
-    res["documented_T1_T2"] = {"n": len(T1) + len(by_tier["T2-file+function"]), "detected": table(T1 + by_tier["T2-file+function"]), "lead": table(T1 + by_tier["T2-file+function"])}
+    res["documented_T1_T2"] = {"n": len(T1) + len(by_tier["T2-file+function"]), "detected": table(T1 + by_tier["T2-file+function"]), "lead": table(T1 + by_tier["T2-file+function"], "lead")}
     res["sensitivity"] = {
         "T1_tolerance_5_lines": {"detected": table(T1, "detected_tol5"), "lead": table(T1, "lead_tol5")},
         "T1_file_level": {"detected": {e: rate(sum(1 for x in T1 if x["file_level"]["detected"][e]), len(T1)) for e in ENGINES + ["pipeline"]},
@@ -240,11 +240,11 @@ def main():
                                 "T1_detected_pipeline": rate(sum(1 for x in s1 if x["detected"]["pipeline"]), len(s1)), "T1_lead_pipeline": rate(sum(1 for x in s1 if x["lead"]["pipeline"]), len(s1))}
     for name, keep in (("big4", lambda c: c in BIG4), ("other_contests", lambda c: c not in BIG4)):
         s1 = [x for x in T1 if keep(x["contest"])]
-        res["by_contest"][f"_{name}_T1"] = {"n_T1": len(s1), "detected": table(s1), "lead": table(s1)}
+        res["by_contest"][f"_{name}_T1"] = {"n_T1": len(s1), "detected": table(s1), "lead": table(s1, "lead")}
     # diagnostic: non-compiling rows (parser engines only can run; never in the headline)
     nc = [x for x in per_row if not x["compiles"] and not x.get("missing_raw") and x["tier"] != "T4-file-only"]
     res["diagnostic_non_compiling"] = {"n_located": len(nc), "n_total": len([x for x in per_row if not x["compiles"]]),
-                                       "detected": table(nc), "lead": table(nc),
+                                       "detected": table(nc), "lead": table(nc, "lead"),
                                        "engine_ran": {e: sum(1 for x in nc if x["engines_ran"] and x["engines_ran"][e]) for e in ENGINES}}
 
     # fixed twins
