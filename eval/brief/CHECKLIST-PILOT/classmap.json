@@ -1,0 +1,33 @@
+{
+ "schema": "agentsmith-checklist-pilot-classmap/1",
+ "checklist_classes": ["oracle-price-manipulation", "accounting-rounding", "erc4626-share-inflation", "reentrancy", "signature-permit",
+   "access-control-init", "upgradeability-storage", "cross-chain-bridge", "liquidation-edge-economics", "governance", "mev-frontrunning",
+   "denial-of-service"],
+ "report_vocabulary_note": "both arms report one of checklist_classes or 'other'",
+ "direct": {
+  "price-manipulation": ["oracle-price-manipulation"],
+  "token-accounting": ["accounting-rounding", "erc4626-share-inflation"],
+  "arithmetic": ["accounting-rounding"],
+  "reentrancy": ["reentrancy"],
+  "signature-replay": ["signature-permit"],
+  "access-control": ["access-control-init", "upgradeability-storage"],
+  "initializer": ["access-control-init", "upgradeability-storage"],
+  "front-running": ["mev-frontrunning"],
+  "denial-of-service": ["denial-of-service"]
+ },
+ "excluded_library_classes": ["input-validation", "unchecked-call", "arbitrary-call", "other"],
+ "business_logic_title_rules": {
+  "note": "case-insensitive Python regex over original_label.title. A business-logic row is eligible if at least one rule matches; its accepted set is EVERY matching rule's class. No match: excluded.",
+  "rules": [
+   ["reentrancy", "reentr"],
+   ["signature-permit", "signature|permit\\b|replay|ecrecover"],
+   ["mev-frontrunning", "front-?run|sandwich|\\bmev\\b"],
+   ["oracle-price-manipulation", "oracle|twap|price manipul"],
+   ["governance", "\\bvot(e|es|ing)\\b|delegat|quorum|proposal|\\bveto\\b"],
+   ["liquidation-edge-economics", "liquidat"],
+   ["denial-of-service", "\\bdos\\b|revert|\\bfail(s|ed)?\\b|unable|not be able|not able|won't be able|trap(ped)?\\b|stuck|locked"],
+   ["accounting-rounding", "reward|calculation|accounting|rounding|precision|vested amount|supply|integral"],
+   ["access-control-init", "access control|unauthori[sz]ed|permission|initiali[sz]|only ?owner"]
+  ]
+ }
+}
