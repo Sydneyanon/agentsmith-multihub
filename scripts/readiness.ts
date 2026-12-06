@@ -30,7 +30,9 @@ const SEALED = /^eval\/(heldout|benchmark-b|adjudications|blind|dev-pool|usx-vs)
 
 export function readInputs(): ReadinessInputs {
   const tracked = git(["ls-files", "-z"]).split("\0").filter((p) => p && !SEALED.test(p) && existsSync(join(ROOT, p)));
-  const q018 = readdirSync(join(ROOT, "eval/brief/Q-018")).filter((f) => f.endsWith(".json")).map((f) => `eval/brief/Q-018/${f}`)
+  // Coverage records: every Q-018 json, and the coverage runs on the fuzzer image (FUZZ-TOOLS active-image-run-*.json, TSK decision 28).
+  const fuzz = existsSync(join(ROOT, "eval/brief/FUZZ-TOOLS")) ? readdirSync(join(ROOT, "eval/brief/FUZZ-TOOLS")).filter((f) => /^active-image-run-\d+\.json$/.test(f)).map((f) => `eval/brief/FUZZ-TOOLS/${f}`) : [];
+  const q018 = [...readdirSync(join(ROOT, "eval/brief/Q-018")).filter((f) => f.endsWith(".json")).map((f) => `eval/brief/Q-018/${f}`), ...fuzz]
     .map((p) => ({ p, t: Number(git(["log", "-1", "--format=%ct", "--", p]) || 0) })).sort((a, b) => b.t - a.t).map((x) => json<Record<string, unknown>>(x.p)!);
   return {
     defs: json<GateDefs>("eval/loop/readiness-gates.json")!,

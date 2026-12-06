@@ -118,7 +118,9 @@ function build() {
     console.log("recorded the tree digests in the lock (first build): run destroy, then build again, to check that a second build reproduces them");
   }
   const versions = { forge: run(join(ROOT, "bin", "forge"), ["--version"], { PATH: "/usr/bin:/bin", HOME: tmpdir() }).split("\n")[0], slither: run(join(ROOT, "venv", "bin", "slither"), ["--version"], { PATH: "/usr/bin:/bin", HOME: tmpdir(), PYTHONDONTWRITEBYTECODE: "1" }).trim(),
-    solc: Object.fromEntries(lock.artifacts.filter((a) => a.name === "solc").map((a) => [a.version, /Version: (\S+)/.exec(run(join(ROOT, a.install.to), ["--version"], { PATH: "/usr/bin:/bin" }))?.[1] ?? "?"])) };
+    solc: Object.fromEntries(lock.artifacts.filter((a) => a.name === "solc").map((a) => [a.version, /Version: (\S+)/.exec(run(join(ROOT, a.install.to), ["--version"], { PATH: "/usr/bin:/bin" }))?.[1] ?? "?"])),
+    // FUZZ-TOOLS: the invariant fuzzers, when the lock has them (tools.lock.fuzz.json); a lock without them records nothing more
+    ...Object.fromEntries(lock.artifacts.filter((a) => a.name === "medusa" || a.name === "echidna").map((a) => [a.name, run(join(ROOT, a.install.to), ["--version"], { PATH: "/usr/bin:/bin", HOME: tmpdir() }).trim().split("\n")[0]])) };
   chmodTree(ROOT, "rw");
   writeFileSync(join(ROOT, "manifest.json"), JSON.stringify({ schema: "agentsmith-tools-image/1", image_id: imageId, lock_sha256: readToolsLock(LOCK_PATH).sha256, built_at: new Date().toISOString(), artifacts: record, trees, versions, note: "the hashes here are informational: verify re-hashes every byte against the lock" }, null, 1) + "\n");
   chmodTree(ROOT, "ro");

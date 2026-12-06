@@ -160,3 +160,21 @@ TSK asked Claude to investigate a live bounty, then, when asked which target, ch
 - Bounty-safe rules apply: public source only, local fork or local deploy only, no transactions to any live network, and no disclosure. Nothing about the target goes into this public repo, the council or any outside service; notes stay in the session scratchpad.
 - No submission. TSK alone decides on any submission.
 - Lessons taught to the system are written generically, without naming the target, and only after a finding is verified.
+
+## 28. Fuzzer tools image active (TSK, 2026-12-06, in the Claude session)
+
+"Ok do it then. We have to improve.!" (approving the three next steps, one of which was switching on the fuzzer image)
+
+Active tools image switched to the fuzzer image (Medusa 1.5.1, Echidna 2.4.0); previous lock f0bb kept for rollback; no engine uses the fuzzers yet.
+
+- The active lock is now c2cc3559 (`deploy/tools/tools.lock.fuzz.json` byte for byte, image root `image-fuzz`) on claude/fuzz-switch (827fb90). The previous lock f0bb4780 is kept as `deploy/tools/tools.lock.f0bb-previous.json`; its image, `image-q018`, is untouched.
+- Rollback: copy `tools.lock.f0bb-previous.json` over `tools.lock.json` and point `AGENTSMITH_TOOLS_ROOT` at `image-q018` (`eval/brief/FUZZ-TOOLS/README.md`).
+- Merged and deployed by Claude under decision 20 ("always merge and deploy").
+
+## 29. Study/exam data line moved to end of 2025 (TSK, 2026-12-06, in the Claude session)
+
+TSK asked Claude to find modern examples and techniques. Asked where the study/exam line should be, TSK chose "Study ≤2025, exam 2026+".
+
+- Study material is now everything dated up to 2025-12-31 (previously up to 2022). 2026 onwards is exam-only: the fair exam on post-training code and the monthly "never seen" exam draw from it, and nothing from it is collected for study.
+- Anything already in a sealed exam set stays out of study material whatever its date. Overlap is checked by hash only, without opening sealed sets.
+- The modern study library is built under `eval/brief/MODERN-LIB/` (branch claude/modern-lib).

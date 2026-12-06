@@ -51,7 +51,7 @@ export interface ReadinessInputs {
   heldoutManifest2?: Src<J> | undefined;
   /** sha256 of every file tracked in the repository tree (G2: no sealed pair file is in the repository). */
   trackedSha256?: ReadonlySet<string>;
-  /** sha256 of deploy/tools/tools.lock.json, and the Q-018 coverage files newest first. */
+  /** sha256 of deploy/tools/tools.lock.json, and the coverage files (Q-018, FUZZ-TOOLS active-image-run-*) newest first. */
   toolsLock?: SourceRef;
   coverage?: Array<Src<J>>;
   rates?: Src<J> | undefined;
