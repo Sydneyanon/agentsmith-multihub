@@ -2,10 +2,10 @@
  "schema": "agentsmith-release/1",
  "note": "The ONE release baseline. Every production machine must run `candidate.image` once approved; scripts/release-check.ts compares production with this file and exits non-zero on any drift. Update this file in the same commit as a new release candidate; set `approved` only when the owner approves it.",
  "candidate": {
-  "commit": "c10b9f157b102731b9dbce6d5889b6cea8f48d6d",
-  "image": "registry.fly.io/agentsmith-hub@sha256:24ac30050a90caaa91ba76c788f5eebbe337b086941bd04830375a662332be48",
+  "commit": "7176eca08946cf75d8191e57a6d73310992a97d0",
+  "image": "registry.fly.io/agentsmith-hub@sha256:fe87362b2e5289b7806e1fc33e11d81669d9eeba159117f00a21f26704f56d11",
   "smoke": "41/41",
-  "built_on": "2026-12-05",
+  "built_on": "2026-12-06",
   "analyzer": "structural-solidity/2 (specialists 1 + storage-reference writes, execution validators 1)",
   "migrations": [
    "0001",
@@ -31,18 +31,18 @@
   ]
  },
  "approved": {
-  "commit": "c10b9f1",
-  "image": "registry.fly.io/agentsmith-hub@sha256:24ac30050a90caaa91ba76c788f5eebbe337b086941bd04830375a662332be48",
-  "approved_on": "2026-12-05",
-  "served_assets_sha256": "66404df1958621991e359aec5bfaa1e7c791fa579ca10540472aa12507a25fad",
-  "scope": "TSK standing approval to merge and deploy reviewed items; the review of both items was an independent review on 2026-12-05 standing in for Grok (unavailable), not a Grok PASS in the council work thread as docs/hub-deploy-runbook.md asks. Release line = main c10b9f1: merge of claude/no-source baf2ed7 (Hub #8.1 no source, no number: num() with sources and named derivations on Brain, Loop, readiness and both TV pages, walker and static checks; build commit in the served shell page, asserted by post-deploy-check; post-deploy-check hashes the served shell page from a file) and claude/b5-republish 1837bc8 (B5 library-detection panel through num(), honest-matrix labels, readiness regenerated; numbers unchanged). No migration (plan unchanged: 0053 is the last; 0008, 0035 and 0050 excluded). Checks: typecheck 0, unit 2408 passed / 0 failed / 27 skipped (218 files passed, 1 skipped), build 0, image smoke 41/41, push PASS (pushed last layer = tested layer, diff_id d995ab41e15f). API on fly release 36 (machine 2870320f99dd68). scripts/post-deploy-check.sh c10b9f1: served_commit c10b9f157b10, 52 assets, mismatches 0. bounty-collector, bounty-enrich and autopilot untouched; autopilot stays off."
+  "commit": "7176eca",
+  "image": "registry.fly.io/agentsmith-hub@sha256:fe87362b2e5289b7806e1fc33e11d81669d9eeba159117f00a21f26704f56d11",
+  "approved_on": "2026-12-06",
+  "served_assets_sha256": "469e023e6f7a31557c500faba350a09a44c2b319daa43aed196d2135db36b59f",
+  "scope": "TSK standing approval to merge and deploy (eval/brief/TSK-DECISIONS.md #20, #22, #24); TSK approved this clean-up release on 2026-12-06. Release line = main 7176eca (2026-12-06 integration branch: brief-p1, n12-topup-sr, q018-solc, re-precision, re-corpus, b10-registry2, b11-loop, b9-step2, rp2-sentinel, ch1-hu1-builders). The only served change against c10b9f1 is apps/api/src/brain/readiness.generated.ts (GET /v1/brain/readiness: G2 sealed test set slice /2 recorded); the rest is scripts, eval and unserved candidate code. No migration (plan unchanged: 0053 is the last; 0008, 0035 and 0050 excluded). Checks: npm ci, typecheck 0, unit 2800 passed / 4 skipped, build 0, image smoke 41/41, push PASS (pushed last layer = tested layer, diff_id 5cd55610f86e). API on fly release 37 (machine 2870320f99dd68). scripts/post-deploy-check.sh 7176eca: served_commit 7176eca08946, 52 assets, mismatches 0. /hub/readiness, /hub/live-tv and /v1/brain/readiness still 401 without login. bounty-collector, bounty-enrich and autopilot untouched; autopilot stays off."
  },
  "previous": {
   "api": {
-   "commit": "87629bad37adafbc44a1ced1b74be4e45df58ee1",
-   "image": "registry.fly.io/agentsmith-hub@sha256:e382cddcbb36eee0607f678b5123955618bb89bd1c9c7a0aa1f25606412101de",
-   "served_assets_sha256": "10e0ad7705448911e44954a8e02ff2d322a4bdb9227dfbe3d3089ea4b8d02ced",
-   "note": "fly release 35; scripts/post-deploy-check.sh 87629ba (2026-12-05): 50 assets, mismatches 0. Replaced by c10b9f1 (fly release 36)."
+   "commit": "c10b9f157b102731b9dbce6d5889b6cea8f48d6d",
+   "image": "registry.fly.io/agentsmith-hub@sha256:24ac30050a90caaa91ba76c788f5eebbe337b086941bd04830375a662332be48",
+   "served_assets_sha256": "66404df1958621991e359aec5bfaa1e7c791fa579ca10540472aa12507a25fad",
+   "note": "fly release 36; scripts/post-deploy-check.sh c10b9f1 (2026-12-05): 52 assets, mismatches 0. Replaced by 7176eca (fly release 37)."
   },
   "collector": {
    "commit": "d6d7269b5ce8d7faa49646ef1bb6c9534b4e3f78",
