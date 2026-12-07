@@ -1,0 +1,115 @@
+{
+ "schema": "agentsmith-scout-4b-gate/1",
+ "lock_sha256": "2029b835c1ee2c05fd0601218e4ea4f4858a1de8161e722ff0d3ea36d2903d0f",
+ "seed": 20261208,
+ "order": [
+  "2024-02-althea-liquid-infrastructure",
+  "2023-09-asymmetry",
+  "2024-01-napier",
+  "2023-11-panoptic",
+  "2024-03-dittoeth"
+ ],
+ "tried": [
+  {
+   "contest": "2024-02-althea-liquid-infrastructure",
+   "steps": [
+    {
+     "step": "a",
+     "cmd": "setup (deps4.py) matches deps4-lock.json",
+     "rc": 0
+    },
+    {
+     "step": "c",
+     "cmd": "forge build --offline <3 in-scope files>",
+     "rc": 0
+    },
+    {
+     "step": "d",
+     "cmd": "forge test --offline --match-path test/scout4/Gate.t.sol",
+     "rc": 0,
+     "stub_import": "contracts/LiquidInfrastructureERC20.sol"
+    }
+   ],
+   "forge_std": "harness",
+   "passed": true,
+   "failed_step": null,
+   "error": null
+  },
+  {
+   "contest": "2023-09-asymmetry",
+   "steps": [
+    {
+     "step": "a",
+     "cmd": "setup (deps4.py) matches deps4-lock.json",
+     "rc": 0
+    },
+    {
+     "step": "c",
+     "cmd": "forge build --offline <4 in-scope files>",
+     "rc": 0
+    },
+    {
+     "step": "d",
+     "cmd": "forge test --offline --match-path test/scout4/Gate.t.sol",
+     "rc": 1,
+     "stub_import": "contracts/AfEth.sol"
+    }
+   ],
+   "forge_std": "harness",
+   "passed": false,
+   "failed_step": "d",
+   "error": "Error (2333): Identifier already declared."
+  },
+  {
+   "contest": "2024-01-napier",
+   "steps": [
+    {
+     "step": "a",
+     "cmd": "setup (deps4.py) matches deps4-lock.json",
+     "rc": 0
+    },
+    {
+     "step": "c",
+     "cmd": "forge build --offline <39 in-scope files>",
+     "rc": 1
+    }
+   ],
+   "forge_std": "project",
+   "passed": false,
+   "failed_step": "c",
+   "error": "Error (7407): Type contract ITranche is not implicitly convertible to expected type contract IERC20."
+  },
+  {
+   "contest": "2023-11-panoptic",
+   "steps": [
+    {
+     "step": "a",
+     "cmd": "setup (deps4.py) matches deps4-lock.json",
+     "rc": 0
+    },
+    {
+     "step": "c",
+     "cmd": "forge build --offline <13 in-scope files>",
+     "rc": 0
+    },
+    {
+     "step": "d",
+     "cmd": "forge test --offline --match-path test/scout4/Gate.t.sol",
+     "rc": 0,
+     "stub_import": "contracts/SemiFungiblePositionManager.sol"
+    }
+   ],
+   "forge_std": "project",
+   "passed": true,
+   "failed_step": null,
+   "error": null
+  }
+ ],
+ "pilot": [
+  "2024-02-althea-liquid-infrastructure",
+  "2023-11-panoptic"
+ ],
+ "not_tried": [
+  "2024-03-dittoeth"
+ ]
+}
