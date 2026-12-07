@@ -1,0 +1,3 @@
+ROOTCAUSE: SAME
+FINDING: 2024-10-ramses-exchange:M-01
+WHY: The test leaves week p+1 idle and then calls the public _advancePeriod at the start of p+2. Oracle.newPeriod then extrapolates the accumulator to the start of the current period and stores that value as periods[p].endSecondsPerLiquidityPeriodX128, so period p is credited with an extra week of seconds-per-liquidity. M-01 describes the same defect: a skipped period makes endSecondsPerLiquidityPeriodX128 overshoot, and periodCumulativesInside then inflates period-p rewards. The test shows extra consequences (Bob gets nothing, and the 1-week cap at Position.sol:273 sets a lone LP's payout to zero), but they come from the same wrong extrapolation, not from a separate bug.
