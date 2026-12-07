@@ -1,0 +1,6 @@
+VERDICT: PASS
+1. Setup: USDC-like 6-decimal ERC20 (plain OZ token, not project code), LiquidInfrastructureNFT and LiquidInfrastructureERC20 are deployed through their own constructors with plausible values (period 500, USDC distributable, 600e18/400e18 shares minted). Owner steps (setThresholds, NFT transfer, addManagedNFT, mint) happen only in setUp().
+2. Attack: after setup, only an ordinary customer transfer and public calls from makeAddr("attacker") run: withdrawFromAllManagedNFTs() and distributeToAllHolders(). Neither is access-controlled. The ERC20 is the NFT owner, so withdrawBalancesTo succeeds. No privileged prank happens after setUp.
+3. Mocks: LINT has no flags. MockUSDC only overrides decimals() to 6, a realistic revenue token. No price or rate setters, vm.store or vm.etch.
+4. Assertion: holder gains are measured as balance differences from recorded starts (0, which is less than the pro-rata amount owed). All 3e12 units stay in the ERC20. This matches line 275: balance / supply = 3e12 / 1e21 = 0. The test does not set this value itself.
+5. Other faking: `deal` funds only the customer, who pays the NFT. Nothing is given to holders or the attacker, and no project contract is mocked. The claim of no sweep path checks out: the ERC20 has no rescue function, and setDistributableERC20s cannot release funds below the threshold.
