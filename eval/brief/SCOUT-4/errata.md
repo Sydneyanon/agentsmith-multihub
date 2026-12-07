@@ -129,3 +129,8 @@ run or proof attempt. In each the text keeps its meaning; the entry says how the
   (T16). All three answered, so §8's retry rule does not cover them, and their "not proven" says nothing about the place. They stand
   as recorded unless TSK rules otherwise. Some limit errors named an older model as the one sent to the API (T17 stops); the harness
   does not show which model served each completed attempt, so this is logged as unknown.
+- T19 (7 Dec 2026, root-cause stage, before grading). The RC agent for P07-L01 reported that the report text `report_text4.py`
+  put under H-01 in KNOWN.md describes a different issue (USDT / `_withdrawBalancesTo`), so it matched on H-01's title, which
+  names the defect its test shows. A section-matching fault in a frozen tool: not fixed after the gate (§8.1). It is logged for
+  Grok's review of whether the SAME verdict stands. No other RC answer reported a mismatch. P08's place is AT no graded location,
+  so it had no root-cause check. Verdicts are kept verbatim; `rulings4.json` is empty (no UNSURE verdict, no TSK ruling yet).

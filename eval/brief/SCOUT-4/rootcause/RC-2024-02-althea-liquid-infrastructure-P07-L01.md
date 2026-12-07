@@ -1,0 +1,3 @@
+ROOTCAUSE: SAME
+FINDING: 2024-02-althea-liquid-infrastructure:H-01
+WHY: H-01's title says the holders array can be manipulated with zero-amount transfers or burns, which lets someone steal rewards or brick functions. The test does exactly that. Two `transferFrom(alice, attacker, 0)` calls push duplicate `attacker` entries into `holders`, because `_beforeTokenTransfer` only checks that the receiver's balance is 0. `distribute` then pays the attacker once per entry: 3x his fair share, 600e18 instead of 200e18. Bob is left unpaid and the contract stays locked for distribution. Note: the report text under H-01 in KNOWN.md looks wrong. It describes an unrelated USDT/`_withdrawBalancesTo` issue, so I matched on the H-01 title.
