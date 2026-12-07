@@ -111,3 +111,11 @@ run or proof attempt. In each the text keeps its meaning; the entry says how the
   outside the repo; the parent did not open either file) and ran the frozen `lists4.py` on it, giving `lists4-althea.json`. Lists are
   built per project, so althea's block must be byte-identical in the full `lists4.json` built after panoptic's sweep; that is checked
   and logged then.
+- T16 (7 Dec 2026, logged before any hand check; nothing retried). Two things stopped althea proof attempts that are not about the code:
+  - A safety classifier cut off the P09 agent (`_afterTokenTransfer`) before it wrote or ran a test, and part of the P04 agent's
+    answer. Both returned a final message, so §8's retry rule (an infrastructure failure with no answer) does not cover them. P09's
+    "not proven" therefore says nothing about the place. It stands as recorded unless TSK rules otherwise.
+  - The account hit its weekly usage limit (resets 9 Dec 2026, 03:00 UTC) while P07, P08, P10 and P11 were running. None of them
+    returned an answer, so these are infrastructure failures with no answer. Their partial work and run counters are kept, and they
+    resume from where they stopped once the limit resets (resumed, not restarted, so the 6-run counter keeps counting). P12-P16 have
+    not been dispatched.
