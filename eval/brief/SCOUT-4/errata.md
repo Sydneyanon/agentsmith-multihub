@@ -134,3 +134,8 @@ run or proof attempt. In each the text keeps its meaning; the entry says how the
   names the defect its test shows. A section-matching fault in a frozen tool: not fixed after the gate (§8.1). It is logged for
   Grok's review of whether the SAME verdict stands. No other RC answer reported a mismatch. P08's place is AT no graded location,
   so it had no root-cause check. Verdicts are kept verbatim; `rulings4.json` is empty (no UNSURE verdict, no TSK ruling yet).
+- T20 (7 Dec 2026, at grading). `grade4.py` reads usage as two columns (`id<TAB>tokens`); `raw/usage4.tsv` was kept in SCOUT-3's
+  four-column format, so the first grader run found no usage and graded nothing. `raw/usage4-grade.tsv` is the same rows cut to
+  the first two columns; the grader and the raw file are unchanged. Graded on althea only (panoptic not run: budget), per §8.
+  Token figures are lower bounds (T17). The result is written for Grok's review on TSK's instruction; it is not called a pass or
+  fail until that review.
