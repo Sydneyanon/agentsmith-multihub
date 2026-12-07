@@ -1,0 +1,104 @@
+{
+ "schema": "agentsmith-scout-5-key/1",
+ "projects": [
+  {
+   "contest": "2024-10-ramses-exchange",
+   "platform": "code4rena",
+   "repository": "https://github.com/code-423n4/2024-10-ramses-exchange",
+   "report_repository": "https://github.com/code-423n4/2024-10-ramses-exchange-findings",
+   "commit": "4a40eba36bc47eba8179d4f6203a4b84561a4415",
+   "commit_date": "2024-10-15",
+   "report_date": "2024-12-03",
+   "scope_source": "scope.txt at the audited commit",
+   "scope": [
+    "contracts/CL/core/RamsesV3Factory.sol",
+    "contracts/CL/core/RamsesV3Pool.sol",
+    "contracts/CL/core/RamsesV3PoolDeployer.sol",
+    "contracts/CL/core/libraries/Oracle.sol",
+    "contracts/CL/core/libraries/Position.sol",
+    "contracts/CL/core/libraries/Tick.sol",
+    "contracts/CL/gauge/ClGaugeFactory.sol",
+    "contracts/CL/gauge/FeeCollector.sol",
+    "contracts/CL/gauge/GaugeV3.sol",
+    "contracts/CL/periphery/NonfungiblePositionManager.sol"
+   ],
+   "scope_unmapped": [],
+   "scope_lines": 3605,
+   "tree_sol_files": 227,
+   "project_root": "",
+   "npm_root": "",
+   "npm_cutoff": "2024-10-15",
+   "known_findings": 2,
+   "known_locations": [
+    {
+     "loc": "2024-10-ramses-exchange#L01",
+     "file": "contracts/CL/core/RamsesV3Pool.sol",
+     "functions": [
+      "flash"
+     ],
+     "lines": [
+      [
+       684,
+       725
+      ]
+     ],
+     "findings": [
+      "2024-10-ramses-exchange:M-02"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2024-10-ramses-exchange#L02",
+     "file": "contracts/CL/gauge/GaugeV3.sol",
+     "functions": [
+      "notifyRewardAmount"
+     ],
+     "lines": [
+      [
+       147,
+       162
+      ]
+     ],
+     "findings": [
+      "2024-10-ramses-exchange:M-01"
+     ],
+     "max_severity": "Medium"
+    }
+   ],
+   "identifier_only": [],
+   "excluded_findings": [],
+   "role": "sample",
+   "out_reason": "fewer than 4 graded locations",
+   "answer_key_fix": {
+    "refused": [],
+    "title_rule_added": [],
+    "still_excluded": []
+   },
+   "graded_before_fix": 2,
+   "findings5": [
+    {
+     "id": "M-01",
+     "severity": "Medium",
+     "title": "Inflated `GaugeV3` rewards when period is skipped",
+     "finders": [
+      "rileyholterhus",
+      "MrPotatoMagic"
+     ],
+     "n": 2
+    },
+    {
+     "id": "M-02",
+     "severity": "Medium",
+     "title": "The fee for the protocol in the function `RamsesV3Pool::flash()` is not calculated correctly",
+     "finders": [
+      "BenRai",
+      "0x37",
+      "wasm\\_it"
+     ],
+     "n": 3
+    }
+   ],
+   "hm_pool_usd": 76800.0
+  }
+ ]
+}

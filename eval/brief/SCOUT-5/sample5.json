@@ -1,0 +1,174 @@
+{
+ "schema": "agentsmith-scout-5-sample/1",
+ "seed": 20261209,
+ "rules": "SCOUT-5 contest selection and build gate (prereg \u00a73). No AI. Nothing from a finding's text is printed.\n\n    python3 -I scripts/scout/sample5.py <SCOUT-2 sample.json> <located candidates.json> <work dir> <projects dir> <cache dir>         <prior sample file>... -- <out sample5.json> <out sample5-log.md>\n\nPrior sample files: SCOUT-2's priors (SCOUT-1, CHECKLIST-PILOT, FEEDER-1, HUNTER-2), SCOUT-3 sample3.json, SCOUT-4 sample4.json.\nSCOUT-2's own `sample` and `reserve` projects are read from <SCOUT-2 sample.json>.\nRules R1-R7 and the order are prereg \u00a73's. Gate: deps4.py setup (pinned, fail-loud; network only there), then gate4.try_project\n(harness, forge build --offline on the in-scope files, stub test), imported unchanged. The first 2 that pass are chosen.\n",
+ "priors_sha256": {
+  "s1.json": "cdaab87fb1e194245722832f0f6017a04ee094d77554516d70e0c7c7edd1d6f7",
+  "ck.json": "de8346f6c700adaabcfe50c23b1c977d73b16f966768238cdfb490de88b73d9f",
+  "fd.json": "0a29e93ce3bbf9f7391887dfe1a92ab542443a6f68bf3cf23aff023f1e14918c",
+  "h2.json": "51d589627ac99fcb469f07828924b036e32df9198840ac4f84d1928c6c17528d",
+  "sample3.json": "3c62df04d441927f3cd8514ec3f53284fd3dc39c0540c8136f9019da9a6e1caf",
+  "sample4.json": "4622077c379d7fb5f61269e959476ec4fba9eecc10cc6fa49664b60ad923aebd"
+ },
+ "outcome": {
+  "2023-02-bond": "R6 not Code4rena (no pot in the contest repository)",
+  "2023-02-ethos": "R5 no foundry.toml in the project root",
+  "2023-04-gmx": "R2 famous sponsor 'gmx'",
+  "2023-05-party": "R1 sponsor 'party' seen by the AI before",
+  "2023-05-perennial": "R1 sponsor 'perennial' seen by the AI before",
+  "2023-06-stader": "R2 famous sponsor 'stader'",
+  "2023-06-unstoppable": "R3 size 79 lines",
+  "2023-09-ondo": "R2 famous sponsor 'ondo'",
+  "2023-12-autonolas": "R2 famous sponsor 'autonolas'",
+  "2024-02-rubicon-finance": "R6 not Code4rena (no pot in the contest repository)",
+  "2024-03-gitcoin": "R2 famous sponsor 'gitcoin'",
+  "2024-04-renzo": "R2 famous sponsor 'renzo'",
+  "2024-05-olas": "R2 famous sponsor 'olas'",
+  "2024-08-velar-artha": "R3 size 18 lines",
+  "2024-10-ethos-network": "R5 no foundry.toml in the project root",
+  "2024-10-ramses-exchange": "eligible",
+  "2024-11-teller-finance-update": "R1 sponsor 'teller' seen by the AI before",
+  "2024-12-numa-audit": "R3 size 11441 lines",
+  "2025-04-burve": "R6 not Code4rena (no pot in the contest repository)",
+  "2025-07-malda": "R6 not Code4rena (no pot in the contest repository)"
+ },
+ "order": [
+  "2024-10-ramses-exchange"
+ ],
+ "tried": [
+  {
+   "contest": "2024-10-ramses-exchange",
+   "steps": [
+    {
+     "step": "a",
+     "cmd": "setup (deps4.py) matches deps4-lock.json",
+     "rc": 0
+    },
+    {
+     "step": "c",
+     "cmd": "forge build --offline <10 in-scope files>",
+     "rc": 0
+    },
+    {
+     "step": "d",
+     "cmd": "forge test --offline --match-path test/scout4/Gate.t.sol",
+     "rc": 0,
+     "stub_import": "contracts/CL/core/RamsesV3Factory.sol"
+    }
+   ],
+   "forge_std": "harness",
+   "passed": true,
+   "failed_step": null,
+   "error": null
+  }
+ ],
+ "chosen": [
+  "2024-10-ramses-exchange"
+ ],
+ "not_tried": [],
+ "lock": {
+  "schema": "agentsmith-scout-5-deps-lock/1",
+  "projects": {
+   "2024-10-ramses-exchange": {
+    "ok": true,
+    "error": null,
+    "libraries": [
+     {
+      "kind": "git",
+      "path": "lib/forge-std",
+      "url": "https://github.com/foundry-rs/forge-std",
+      "commit": "bb4ceea94d6f10eeb5b41dc2391c6c8bf8e734ef",
+      "pin": "gitlink in the tree at its parent's commit",
+      "sha256": "d5942abfe3e8127388e39fab3a6951b328534afd9d798e24e6c307b3ef2df3ee"
+     },
+     {
+      "kind": "npm",
+      "path": "node_modules/@openzeppelin/contracts",
+      "name": "@openzeppelin/contracts",
+      "version": "5.0.2",
+      "resolved": "https://registry.npmjs.org/@openzeppelin/contracts/-/contracts-5.0.2.tgz",
+      "integrity": "sha512-ytPc6eLGcHHnapAZ9S+5qsdomhjo6QBHTDRRBFfTxXIpsicMhVPouPgmUPebZZZGX7vt9USA+Z+0M0dSVtSUEA==",
+      "lock": "package-lock.json",
+      "pin": "package-lock.json",
+      "sha256": "6518465f24c898b784530cdfc1e817bca8a3e6b70350a43f3e8af239297c6c1b"
+     }
+    ],
+    "remappings_added": [
+     "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/"
+    ],
+    "missing": []
+   }
+  }
+ },
+ "entries": {
+  "2024-10-ramses-exchange": {
+   "contest": "2024-10-ramses-exchange",
+   "platform": "code4rena",
+   "repository": "https://github.com/code-423n4/2024-10-ramses-exchange",
+   "report_repository": "https://github.com/code-423n4/2024-10-ramses-exchange-findings",
+   "commit": "4a40eba36bc47eba8179d4f6203a4b84561a4415",
+   "commit_date": "2024-10-15",
+   "report_date": "2024-12-03",
+   "scope_source": "scope.txt at the audited commit",
+   "scope": [
+    "contracts/CL/core/RamsesV3Factory.sol",
+    "contracts/CL/core/RamsesV3Pool.sol",
+    "contracts/CL/core/RamsesV3PoolDeployer.sol",
+    "contracts/CL/core/libraries/Oracle.sol",
+    "contracts/CL/core/libraries/Position.sol",
+    "contracts/CL/core/libraries/Tick.sol",
+    "contracts/CL/gauge/ClGaugeFactory.sol",
+    "contracts/CL/gauge/FeeCollector.sol",
+    "contracts/CL/gauge/GaugeV3.sol",
+    "contracts/CL/periphery/NonfungiblePositionManager.sol"
+   ],
+   "scope_unmapped": [],
+   "scope_lines": 3605,
+   "tree_sol_files": 227,
+   "project_root": "",
+   "npm_root": "",
+   "npm_cutoff": "2024-10-15",
+   "known_findings": 2,
+   "known_locations": [
+    {
+     "loc": "2024-10-ramses-exchange#L01",
+     "file": "contracts/CL/core/RamsesV3Pool.sol",
+     "functions": [
+      "flash"
+     ],
+     "lines": [
+      [
+       684,
+       725
+      ]
+     ],
+     "findings": [
+      "2024-10-ramses-exchange:M-02"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2024-10-ramses-exchange#L02",
+     "file": "contracts/CL/gauge/GaugeV3.sol",
+     "functions": [
+      "notifyRewardAmount"
+     ],
+     "lines": [
+      [
+       147,
+       162
+      ]
+     ],
+     "findings": [
+      "2024-10-ramses-exchange:M-01"
+     ],
+     "max_severity": "Medium"
+    }
+   ],
+   "identifier_only": [],
+   "excluded_findings": [],
+   "role": "out",
+   "out_reason": "fewer than 4 graded locations"
+  }
+ }
+}
