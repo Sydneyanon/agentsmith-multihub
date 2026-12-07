@@ -124,3 +124,8 @@ run or proof attempt. In each the text keeps its meaning; the entry says how the
   so they stay infrastructure failures with no answer, to be resumed once usage is available. The `tokens` column of `raw/usage4.tsv`
   for P08 and P10 counts only the resumed part; the part before the T16 stop (and all of P07, P11, P13, P15 so far) was not reported
   by the harness, so althea's token total is a lower bound until they finish.
+- T18 (7 Dec 2026, before any hand check). P07, P11, P13 and P15 were resumed and answered, so all 16 althea attempts are in.
+  The safety classifier stopped P11 (`distributeToAllHolders`) and P15 (`_beforeTokenTransfer`) before either wrote a test, as with P09
+  (T16). All three answered, so §8's retry rule does not cover them, and their "not proven" says nothing about the place. They stand
+  as recorded unless TSK rules otherwise. Some limit errors named an older model as the one sent to the API (T17 stops); the harness
+  does not show which model served each completed attempt, so this is logged as unknown.

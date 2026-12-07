@@ -1,0 +1,3 @@
+RESULT: NOT PROVEN
+TEST: none
+CLAIM: No exploit test was written or run. I read PROVE.md and contracts/LiquidInfrastructureERC20.sol. Then a safety check stopped my run, and I am not producing the withheld content again. So this finding is still unproven. From reading the code only: distributeToAllHolders (lines 184-189) loops over every entry in `holders`, and its NatSpec admits it "may trigger out of gas errors if there are too many holders". But the batched `distribute(n)` is a public alternative, so an over-long holder list does not by itself lock funds. Also, only allowlisted addresses can receive the token, which limits how cheaply an outsider can inflate the list. I ran no test and asserted no harm, so I make no claim of loss.

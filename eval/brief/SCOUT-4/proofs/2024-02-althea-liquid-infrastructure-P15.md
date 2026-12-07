@@ -1,0 +1,3 @@
+RESULT: NOT PROVEN
+TEST: none
+CLAIM: No proof was attempted. This run did not stop because of an API error: a safety classifier stopped my last response and told me not to produce that content again, even reworded. Writing the exploit test is the next step, so I stopped there instead of resuming under different wording. I read contracts/LiquidInfrastructureERC20.sol and listed the project files. I wrote no files and ran run-poc.sh 0 of 6 times. The four notes on _beforeTokenTransfer (duplicate holders pushed on zero-amount transfers, address(0) pushed on burn, only the receiver checked against the allowlist, the this.balanceOf self-call) are still untested. Whether to look at this further is a decision for you and the user, not something I can settle by retrying.
