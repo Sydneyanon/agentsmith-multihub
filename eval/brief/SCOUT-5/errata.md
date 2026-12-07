@@ -63,3 +63,8 @@ weekly usage limit (HTTP 429), which resets 9 Dec 2026 03:00 UTC. This is an inf
 so far is kept in its bundle. **Ruling (parent):** after the reset the same agent is resumed with one message ("The usage limit has
 reset. Continue the task from where you stopped; the instructions are unchanged."), not restarted, so nothing is re-sampled. Its
 tokens are recorded as one MAP entry once the resumed agent ends. No design, prompt, tool or key changes. The key stays closed.
+
+## E4 (7 Dec 2026, during the hunters, before triage): the same usage stop hit all four hunters
+FUZZ, REVIEW-A, REVIEW-B and REVIEW-C all stopped early on the same weekly-limit error (HTTP 429). E3's ruling applies unchanged:
+each agent is resumed with the same one message, not restarted, and its tokens are recorded once it ends. The MAP resume under E3
+completed normally (279,612 tokens). No design, prompt, tool or key changes. The key stays closed.
