@@ -68,3 +68,12 @@ tokens are recorded as one MAP entry once the resumed agent ends. No design, pro
 FUZZ, REVIEW-A, REVIEW-B and REVIEW-C all stopped early on the same weekly-limit error (HTTP 429). E3's ruling applies unchanged:
 each agent is resumed with the same one message, not restarted, and its tokens are recorded once it ends. The MAP resume under E3
 completed normally (279,612 tokens). No design, prompt, tool or key changes. The key stays closed.
+
+## E5 (7 Dec 2026, proofs, before any hand check): usage stops, one out-of-bounds command, token overruns
+- **Usage stops.** P01 and P02 stopped on the weekly-limit error and were resumed under E3's ruling, unchanged.
+- **P02 ran one command other than `run-poc.sh`.** Its text at the stop says so and that it then used read-only tools only.
+  The parent cannot see which command it was (transcripts are never read). `verify4.py` found no edited file, no new file
+  outside `test/scout4` and a clean lint, and the clean re-run passes. The blind hand check judges the proof as it stands.
+  Reported to TSK and Grok; not hidden, not re-run.
+- **Token caps.** The prereg's caps are budgets given to the agent, not enforced cut-offs. Over cap: MAP 279,612 (250k),
+  FUZZ 283,618 (500k, within), P01 170,394, P02 182,929, P03 131,752 (80k each). All tokens count in the cost.
