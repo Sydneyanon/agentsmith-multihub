@@ -1,7 +1,7 @@
 # SCOUT-4 PILOT: from "weird" to "proven" (pre-registration)
 
-Status: **DRAFT for review by Grok and TSK. Nothing has run.** It is frozen (hashes in `prereg.json`) and pushed only after TSK
-settles §9. No sweep, build gate, engine or proof attempt runs before that.
+Status: **FROZEN (design).** TSK settled §9 on 7 Dec 2026 after Grok's review of draft 29028c3. The sha256 of this file is in
+`prereg.json`. The tools are frozen in a second step (§8.1) before any gate, sweep, engine run or proof attempt. Nothing has run.
 
 ## 1. Why
 SCOUT-3 failed at N = 10 (`../SCOUT-3/result.md`): the plain sweep finds almost every known bug somewhere in its list (41 of 43),
@@ -23,8 +23,9 @@ at least as many as the same procedure run on the engines' top 10, at an accepta
 - **Build gate (no AI, outcome-blind):** in that order, a project is taken if, at the audited commit and offline:
   (a) `forge build` compiles the in-scope contracts with the dependencies the clone already pins (`project_deps.py`, as the
   SCOUT-2/3 checkers); and (b) a stub test that imports one in-scope contract and `forge-std/Test.sol` compiles and passes.
-  The first **2** projects that pass are the pilot (§9 Q1: 3). The gate log (pass or fail, the error's first line) is committed
-  before any AI step.
+  The first **2** projects that pass are the pilot (TSK, §9 Q1). The gate log is committed before any AI step. It records the
+  seed, the shuffled order, each project tried, pass or fail, and for a failure the command and the error's first line, so
+  the choice can be repeated.
 - **Answer key, fixed blind before any attempt:** SCOUT-2's located graded locations for the chosen projects, with SCOUT-3's
   key fix (`sample3.py` rules A and B, unchanged code) applied the same way. For asymmetry the fix already exists in
   `../SCOUT-3/sample3-log.md`. Only paths, line numbers, function names and counts are written.
@@ -54,17 +55,32 @@ A place is **PROVEN** only if all of these hold:
 2. **Shows harm:** the test asserts that an unprivileged attacker gains, or an honest user or the protocol loses, a token
    amount > 0 against a recorded starting balance, **or** that a named invariant is broken (from the project's docs, NatSpec or
    code comments, quoted in the claim).
-3. **Lint (mechanical):** no `vm.store`, `vm.etch` or `vm.mockCall` on in-scope contracts; no `prank` or `startPrank` as an
-   owner, admin or role holder after setup, unless the place is about that role being reachable; no edit of any in-scope file;
-   `deal` only to create user balances.
-4. **Hand check (blind to the key):** the parent checks each test that passes 1-3 against a fixed checklist: realistic setup
-   through the project's own deploy and initialize paths; the attack path uses public calls; the assertion measures the harm
-   claimed. This is done before the key match is computed. Disputed cases go to TSK.
+3. **Lint (mechanical):** no `vm.store` or `vm.etch` on in-scope contracts; no edit of any in-scope file; no `prank` or
+   `startPrank` as an owner, admin or role holder after setup, unless the place is about that role being reachable; `deal`
+   only to create user balances. **Price and oracle mocks** (`vm.mockCall` on, or a setter of, a price or rate source) are
+   flagged, not banned. They are allowed only for a price the attacker could really cause (for example a spot price in a pool
+   the attacker trades against, moved by an amount the attacker's funds in the test can move). The hand check rules on each
+   one, and any other mock counts as faking.
+4. **Hand check (blind to the key; fixed now):**
+   - **Who:** one fresh agent per test that passed 1-3 (same model as the attempts, general-purpose, read-only, no commands).
+     Its bundle holds only the place, the test, the claim, the parent's clean re-run log and `HANDCHECK.md`. No answer key, no
+     report text, no list membership. The parent never reads the key files before every hand-check verdict is committed.
+   - **Checklist:**
+     - the setup uses the project's own deploy and initialize paths with plausible parameters;
+     - the attack uses public calls by an unprivileged address;
+     - every flagged mock is attacker-reachable;
+     - the assertion measures the harm claimed.
+   - **Outcome:** each verdict is PASS, FAKE or UNSURE and is saved verbatim. The parent cannot change a verdict. UNSURE goes to
+     TSK, whose ruling is final and logged.
 
 A test that passes 1-3 but fails 4 is a **false "proven"** and is counted as such.
 
-**Known bug proven:** a PROVEN place that matches a graded location by SCOUT-1's rule (`grade.at`, unchanged). PROVEN places that
-match nothing are logged in `unmatched-proven.md` for manual checking. They are never wins until TSK confirms them.
+**Known bug proven:** a PROVEN place that (a) matches a graded location by SCOUT-1's rule (`grade.at`, unchanged), and (b) shows
+**the same root cause** as one of that location's key findings. Root cause is checked after the hand check, by a second fresh
+agent per matched place. It sees the test, the claim and that location's finding titles and report text, and answers SAME,
+DIFFERENT or UNSURE, saved verbatim. UNSURE goes to TSK. Only SAME counts. Matched-but-DIFFERENT places are logged with the
+unmatched ones. PROVEN places that are not known bugs are logged in `unmatched-proven.md` for manual checking. They are never
+wins until TSK confirms them.
 
 ## 6. Measures
 **Primary (fixed):** `K_AI`, the number of graded locations proven from the AI top 10, per project and in total; and **tokens
@@ -87,8 +103,12 @@ Anything else is PILOT-FAIL. The result is kept either way. A PILOT-PASS leads t
 a powered test. It does not count as VALIDATED.
 
 ## 8. Procedure, cost, stop rule, safety
-1. Freeze on TSK's word: `prereg.json` with the hashes of this file, the gate script, the proof bundle builder, `PROVE.md`,
-   `run-poc.sh`, the lint and `grade4.py` (built and unit-tested on synthetic data before the freeze).
+1. **Two-step freeze.**
+   - **Design:** this file, hash in `prereg.json` (done).
+   - **Tools:** the gate script, the proof bundle builder, `PROVE.md`, `HANDCHECK.md`, the root-cause prompt, `run-poc.sh`, the
+     lint and `grade4.py` are built to this text and unit-tested on synthetic data only. Their hashes go in `prereg-tools.json`,
+     which is pushed before the gate runs.
+   - Where a tool and this text disagree, the text wins and the fix is logged. No tool changes after the gate runs.
 2. Gate and key (no AI). Commit.
 3. Engines on the chosen projects (no AI). Commit.
 4. **On TSK's word:** the sweeps. Save verbatim and push.
@@ -105,13 +125,17 @@ a powered test. It does not count as VALIDATED.
   - No live chain, no fork RPC, no network in the attempts, no paid service, nothing deployed.
   - Tests stay in the scratch work tree; they are committed only in the ledger folder.
 
-## 9. Open for TSK before the freeze
-- **Q1.** 2 projects (proposed) or 3? A third adds about 1.0-1.8M.
-- **Q2.** Credits: proposed as above. A cheaper variant tries proofs only on the AI top 10 (about 1.6M for 2 projects), but then
-  `K_AI` ≥ `K_ENG` cannot be checked.
-- **Q3.** The pass mark in §7.
+## 9. Settled by TSK before the freeze (7 Dec 2026, after Grok's review)
+- **Q1: 2 projects.** It is a go/no-go pilot.
+- **Q2: prove both top 10s (AI and ENG).** The engines won SCOUT-3, so the comparison is the point.
+- **Q3: the pass mark in §7, with Grok's three changes.** A known bug counts as proven only with the same root cause (§5).
+  Price and oracle mocks are allowed only when attacker-reachable, as ruled by the hand check (§5.3, §5.4). Who does the hand
+  check, and that they are blind to the key, is fixed in §5.4.
 
 ## 10. Limits (stated before results)
+- **Places 11-25 are not proven.** In SCOUT-3 most of the AI's real bugs sat in places 11 to 25, and this pilot tries proofs
+  only on the top 10. A low `K_AI` may reflect the ranking rather than the proving. If the pilot passes, the next run proves the
+  AI's top 25.
 - Two projects give low power. This is a pilot.
 - 2023-24 public contests: recall from training cannot be ruled out. A proof is harder to fake from memory than a pointer, but
   that is not shown.
