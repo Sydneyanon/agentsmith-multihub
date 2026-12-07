@@ -101,3 +101,8 @@ run or proof attempt. In each the text keeps its meaning; the entry says how the
 - **T13, §6 RND.** The random baseline uses §4.2's seed 20261208 (`scout3_lib.draw`, draws 0..9,999), not SCOUT-3's grader seed.
 - **T14, §5 known.** `K_<arm>` counts graded locations. One proven attempt can count for several locations, each needing its own
   SAME answer.
+
+## E4 (7 Dec 2026, Grok's review of the gate re-run 6640c0e): a §10 limit beside the build bias
+- asymmetry failed the gate's stub test with "Identifier already declared": its first in-scope contract and the harness's
+  forge-std declare the same name when both are imported into one test file. That is a limit of the harness's stub, not of the
+  project's code. Like the build bias, it narrows which projects reach the pilot, and the gate log shows it.

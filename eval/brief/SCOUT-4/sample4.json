@@ -1,0 +1,440 @@
+{
+ "schema": "agentsmith-scout-4-sample/1",
+ "rules": "SCOUT-3 sample: SCOUT-2's sealed, name-checked sample minus the pilot project, with the answer-key fix. SCOUT-2's sample.json\nis read, never edited.\n\n    python3 -I scripts/scout/sample3.py <SCOUT-2 sample.json> <located candidates.json> <work dir> <out sample3.json> <out log.md>\n\n<located candidates.json> is DEV-LIB's parse_reports.py + locate.py output (41ef08a, unchanged), the same file sample2.py read\n(it carries each finding's title and the functions its body names). <work dir>/ext/contests/<slug> is the contest clone at the\naudited commit (sample2.py's).\n\nUniverse: every SCOUT-2 `sample` project except 2023-06-lybra (used by the pilot): 11 projects. Reserve: 2023-09-asymmetry only,\nthe replacement for 2025-07-cap if TSK rules on cap's short-name hits (SCOUT-2 prereg \u00a79a) by swapping it.\n\nAnswer-key fix, decided before any SCOUT-3 answer exists (none exists for these projects) and without reading any answer:\n  A. REFUSE: a graded location with no lines and no functions can never be matched by grade.at. It leaves the graded set and its\n     findings are kept as excluded rows (\"location has no lines and no functions\"), which still count as known for noise.\n  B. TITLE RULE, for each finding excluded with \"no location in the report text\":\n     1. names = identifiers named in its title (scout3_lib.title_idents: backticked tokens and code-like bare tokens);\n     2. F = in-scope files declaring a function, modifier or constructor whose name is in names (scout3_lib.declarations);\n        C = in-scope files declaring a contract or library (not an interface) whose name is in names;\n     3. exactly one file in F                     -> location (that file, functions = the title's names declared there);\n        several files in F, exactly one also in C -> location (that file, functions = the title's names declared there);\n        F empty, exactly one file in C            -> location (that file, functions = the finding's functions_named, from the\n                                                     report body by DEV-LIB's parser, that are declared in that file; if none,\n                                                     lines = the contract's declaration span);\n        anything else                             -> stays excluded, with the reason.\n     A located finding joins an existing location with the same (file, function set) (SCOUT-1's rule); else it is a new location\n     numbered after the existing ones. Every change is written to the log.\nOnly paths, names, line numbers and counts are written.\n",
+ "projects": [
+  {
+   "contest": "2024-02-althea-liquid-infrastructure",
+   "platform": "code4rena",
+   "repository": "https://github.com/code-423n4/2024-02-althea-liquid-infrastructure",
+   "report_repository": "https://github.com/code-423n4/2024-02-althea-liquid-infrastructure-findings",
+   "commit": "bd6ee47162368e1999a0a5b8b17b701347cf9a7d",
+   "commit_date": "2024-02-14",
+   "report_date": "2024-04-08",
+   "scope_source": "scope.txt at the audited commit",
+   "scope": [
+    "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+    "liquid-infrastructure/contracts/LiquidInfrastructureNFT.sol",
+    "liquid-infrastructure/contracts/OwnableApprovableERC721.sol"
+   ],
+   "scope_unmapped": [],
+   "scope_lines": 726,
+   "tree_sol_files": 7,
+   "project_root": "liquid-infrastructure",
+   "npm_root": "liquid-infrastructure",
+   "npm_cutoff": "2024-02-14",
+   "known_findings": 5,
+   "known_locations": [
+    {
+     "loc": "2024-02-althea-liquid-infrastructure#L01",
+     "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+     "functions": [
+      "_beforeTokenTransfer",
+      "distribute"
+     ],
+     "lines": [
+      [
+       214,
+       231
+      ],
+      [
+       142,
+       145
+      ]
+     ],
+     "findings": [
+      "2024-02-althea-liquid-infrastructure:H-01"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2024-02-althea-liquid-infrastructure#L02",
+     "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+     "functions": [
+      "_beginDistribution",
+      "distribute"
+     ],
+     "lines": [
+      [
+       222,
+       222
+      ],
+      [
+       257,
+       281
+      ]
+     ],
+     "findings": [
+      "2024-02-althea-liquid-infrastructure:M-01"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2024-02-althea-liquid-infrastructure#L03",
+     "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+     "functions": [
+      "distribute",
+      "setDistributableERC20s"
+     ],
+     "lines": [
+      [
+       222,
+       222
+      ],
+      [
+       441,
+       445
+      ],
+      [
+       441,
+       445
+      ],
+      [
+       441,
+       445
+      ],
+      [
+       48,
+       48
+      ],
+      [
+       198,
+       198
+      ],
+      [
+       441,
+       445
+      ],
+      [
+       441,
+       445
+      ],
+      [
+       441,
+       445
+      ]
+     ],
+     "findings": [
+      "2024-02-althea-liquid-infrastructure:M-03"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2024-02-althea-liquid-infrastructure#L04",
+     "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+     "functions": [
+      "distribute"
+     ],
+     "lines": [
+      [
+       201,
+       204
+      ]
+     ],
+     "findings": [
+      "2024-02-althea-liquid-infrastructure:M-02"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2024-02-althea-liquid-infrastructure#L05",
+     "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+     "functions": [
+      "releaseManagedNFT",
+      "withdrawFromManagedNFTs"
+     ],
+     "lines": [
+      [
+       418,
+       418
+      ],
+      [
+       382,
+       382
+      ]
+     ],
+     "findings": [
+      "2024-02-althea-liquid-infrastructure:M-04"
+     ],
+     "max_severity": "Medium"
+    }
+   ],
+   "identifier_only": [],
+   "excluded_findings": [],
+   "sealed_matches": {
+    "pairs": 0,
+    "wide": 0
+   },
+   "name_token_hits": [],
+   "role": "sample",
+   "answer_key_fix": {
+    "refused": [],
+    "title_rule_added": [],
+    "still_excluded": []
+   },
+   "graded_before_fix": 5
+  },
+  {
+   "contest": "2023-11-panoptic",
+   "platform": "code4rena",
+   "repository": "https://github.com/code-423n4/2023-11-panoptic",
+   "report_repository": "https://github.com/code-423n4/2023-11-panoptic-findings",
+   "commit": "aa86461c9d6e60ef75ed5a1fe36a748b952c8666",
+   "commit_date": "2023-12-04",
+   "report_date": "2024-06-24",
+   "scope_source": "scope.txt at the audited commit",
+   "scope": [
+    "contracts/SemiFungiblePositionManager.sol",
+    "contracts/libraries/CallbackLib.sol",
+    "contracts/libraries/Constants.sol",
+    "contracts/libraries/Errors.sol",
+    "contracts/libraries/FeesCalc.sol",
+    "contracts/libraries/Math.sol",
+    "contracts/libraries/PanopticMath.sol",
+    "contracts/libraries/SafeTransferLib.sol",
+    "contracts/multicall/Multicall.sol",
+    "contracts/tokens/ERC1155Minimal.sol",
+    "contracts/types/LeftRight.sol",
+    "contracts/types/LiquidityChunk.sol",
+    "contracts/types/TokenId.sol"
+   ],
+   "scope_unmapped": [],
+   "scope_lines": 3720,
+   "tree_sol_files": 34,
+   "project_root": "",
+   "npm_root": "",
+   "npm_cutoff": "2023-12-04",
+   "known_findings": 7,
+   "known_locations": [
+    {
+     "loc": "2023-11-panoptic#L01",
+     "file": "contracts/SemiFungiblePositionManager.sol",
+     "functions": [
+      "_collectAndWritePositionData",
+      "_createLegInAMM",
+      "_getFeesBase"
+     ],
+     "lines": [
+      [
+       1049,
+       1066
+      ],
+      [
+       1093,
+       1122
+      ],
+      [
+       1200,
+       1248
+      ]
+     ],
+     "findings": [
+      "2023-11-panoptic:M-03"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2023-11-panoptic#L02",
+     "file": "contracts/SemiFungiblePositionManager.sol",
+     "functions": [
+      "_collectAndWritePositionData",
+      "_createLegInAMM",
+      "mintTokenizedPosition"
+     ],
+     "lines": [
+      [
+       521,
+       521
+      ],
+      [
+       1004,
+       1006
+      ],
+      [
+       1031,
+       1033
+      ],
+      [
+       1062,
+       1066
+      ],
+      [
+       1209,
+       1211
+      ]
+     ],
+     "findings": [
+      "2023-11-panoptic:H-01"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2023-11-panoptic#L03",
+     "file": "contracts/SemiFungiblePositionManager.sol",
+     "functions": [
+      "_collectAndWritePositionData",
+      "_getPremiaDeltas"
+     ],
+     "lines": [
+      [
+       1217,
+       1217
+      ],
+      [
+       1280,
+       1285
+      ]
+     ],
+     "findings": [
+      "2023-11-panoptic:M-01"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2023-11-panoptic#L04",
+     "file": "contracts/SemiFungiblePositionManager.sol",
+     "functions": [
+      "_createLegInAMM",
+      "_getPremiaDeltas"
+     ],
+     "lines": [
+      [
+       936,
+       980
+      ],
+      [
+       1313,
+       1322
+      ]
+     ],
+     "findings": [
+      "2023-11-panoptic:M-02"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2023-11-panoptic#L05",
+     "file": "contracts/SemiFungiblePositionManager.sol",
+     "functions": [
+      "_createLegInAMM",
+      "_getPremiaDeltas",
+      "_validateAndForwardToAMM",
+      "initializeAMMPool",
+      "mintTokenizedPosition"
+     ],
+     "lines": [
+      [
+       985,
+       991
+      ],
+      [
+       521,
+       521
+      ],
+      [
+       375,
+       378
+      ],
+      [
+       674,
+       676
+      ],
+      [
+       957,
+       1007
+      ],
+      [
+       1031,
+       1067
+      ],
+      [
+       981,
+       1001
+      ],
+      [
+       1050,
+       1059
+      ],
+      [
+       1050,
+       1059
+      ],
+      [
+       1270,
+       1328
+      ]
+     ],
+     "findings": [
+      "2023-11-panoptic:M-04"
+     ],
+     "max_severity": "Medium"
+    },
+    {
+     "loc": "2023-11-panoptic#L06",
+     "file": "contracts/SemiFungiblePositionManager.sol",
+     "functions": [
+      "_createLegInAMM",
+      "registerTokenTransfer"
+     ],
+     "lines": [
+      [
+       573,
+       573
+      ],
+      [
+       179,
+       179
+      ],
+      [
+       936,
+       936
+      ],
+      [
+       621,
+       621
+      ]
+     ],
+     "findings": [
+      "2023-11-panoptic:H-02"
+     ],
+     "max_severity": "High"
+    },
+    {
+     "loc": "2023-11-panoptic#L07",
+     "file": "contracts/libraries/CallbackLib.sol",
+     "functions": [
+      "validateCallback"
+     ],
+     "lines": [
+      [
+       28,
+       50
+      ]
+     ],
+     "findings": [
+      "2023-11-panoptic:M-05"
+     ],
+     "max_severity": "Medium"
+    }
+   ],
+   "identifier_only": [],
+   "excluded_findings": [],
+   "sealed_matches": {
+    "pairs": 0,
+    "wide": 0
+   },
+   "name_token_hits": [],
+   "role": "sample",
+   "answer_key_fix": {
+    "refused": [],
+    "title_rule_added": [],
+    "still_excluded": []
+   },
+   "graded_before_fix": 7
+  }
+ ],
+ "summary": {
+  "projects": 2,
+  "graded_locations": 12,
+  "scope_lines": 4446
+ }
+}
