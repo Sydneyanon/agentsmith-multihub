@@ -4,6 +4,7 @@
     python3 -I scripts/scout/build_prove4.py <sample4.json> <lists4.json> <projects dir> <prompts dir> <out dir>
 
 <out>/<id>/ is a copy of the project tree (gate4's harness included, test/scout4 empty) with PROVE.md and run-poc.sh at its top.
+The run counter is <out>.runs/<id>.log, outside the agent's work tree (errata E2).
 <out>/<id>.manifest.json (outside the folder the agent sees) holds the place, the project root and the sha256 of every .sol and
 config file in the copy, for verify4.py's edit check. <out>/bundles4.json lists the ids and the sha256 of each PROVE.md.
 """
@@ -60,9 +61,12 @@ def main():
             md = prove_md(tmpl, a["place"], root)
             open(os.path.join(d, "PROVE.md"), "w").write(md)
             rp = os.path.join(d, "run-poc.sh")
-            open(rp, "w").write(S.run_poc_text(root))
+            counter = os.path.join(os.path.abspath(out.rstrip("/")) + ".runs", f"{a['id']}.log")
+            if os.path.exists(counter):
+                os.remove(counter)
+            open(rp, "w").write(S.run_poc_text(root, counter=counter))
             os.chmod(rp, 0o755)
-            man = {"id": a["id"], "contest": c, "root": root, "place": a["place"], "hashes": tree_hashes(d)}
+            man = {"id": a["id"], "contest": c, "root": root, "place": a["place"], "counter": counter, "hashes": tree_hashes(d)}
             json.dump(man, open(os.path.join(out, f"{a['id']}.manifest.json"), "w"), indent=1)
             index.append({"id": a["id"], "contest": c, "prove_md_sha256": S.sha(md.encode())})
     json.dump({"schema": "agentsmith-scout-4-bundles/1", "attempts": index}, open(os.path.join(out, "bundles4.json"), "w"), indent=1)

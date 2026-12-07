@@ -6,6 +6,23 @@ rule: one fresh blind agent per test does the hand check. The §10 limit reads i
 
 > The hand-check agent is the same kind of model as the proof agents, not an outside party. TSK sees every disputed case.
 
+## E2 (7 Dec 2026, Grok's review of the tools freeze c80c3a8; before the gate)
+1. **Known bugs count one per proven attempt (deciding).** Under T14, one proven test that matches several graded locations
+   with the same root cause would count as several known bugs. For the pass mark (§7 rules 1, 2 and 4) and the primary measure,
+   `K_<arm>` now counts one known bug per proven attempt and one per location: the largest matching of proven attempts to the
+   locations each proved (`grade4.one_per_attempt`). So a test proving two locations counts once, and two tests of the same
+   location count once. The per-location count is still reported as `K_<arm>_locations` and decides nothing. T14 stands as
+   the description of that reported count.
+2. **The run counter is outside the agent's work tree.** `run-poc.sh` now logs each run, one line, to
+   `<bundles dir>.runs/<id>.log`, beside the bundles folder rather than inside it. It counts those lines, so deleting or editing
+   anything in the bundle (including `.scout4/`) gives no runs back. The dispatch already forbids reading outside the bundle or
+   writing outside `test/scout4/`. The agent can still see the counter's path in `run-poc.sh`, and its file tools are not
+   sandboxed, so a deliberate write there cannot be prevented, only detected. `verify4.py` therefore compares the outside count
+   with the in-tree `.scout4/runs.log`. A difference, or more than 6 runs, is a lint flag (`run-count`), which the hand check
+   sees. Tests: `test_run_poc_counter_outside_tree_survives_reset`, `test_e2e_run_count_mismatch_is_flagged`, `test_one_per_attempt`.
+
+Both are in the commit that updates `prereg-tools.json` (revision 2; revision 1 was 4ee1179a…078a at c80c3a8).
+
 ## Tool-vs-text log
 Any change caused by a mismatch between a tool and the text is logged here with its commit, before the gate runs. Nothing changes
 after the gate.

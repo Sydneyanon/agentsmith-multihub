@@ -45,8 +45,9 @@ def verify_one(man, proj_src, bundle, answer_text, scope, forge_bin=S.FORGE):
     claim = parse_claim(answer_text)
     rec = {"id": man["id"], "contest": man["contest"], "claim": claim, "tests": [os.path.relpath(t, bundle) for t in tests],
            "edited": edited, "edited_in_scope": edited_scope, "added_outside_test": added, "runs_used": None}
-    rf = os.path.join(bundle, root, ".scout4", "runs")
-    rec["runs_used"] = int(open(rf).read().strip() or 0) if os.path.exists(rf) else 0
+    count = lambda f: sum(1 for l in open(f) if l.strip()) if f and os.path.exists(f) else 0
+    rec["runs_used"] = count(man.get("counter"))                                  # outside the work tree (errata E2)
+    rec["runs_logged_in_tree"] = count(os.path.join(bundle, root, ".scout4", "runs.log"))
     log = ""
     if tests:
         tmp = tempfile.mkdtemp(prefix="scout4-verify-")
@@ -73,6 +74,11 @@ def verify_one(man, proj_src, bundle, answer_text, scope, forge_bin=S.FORGE):
     lt = S.lint(src, names, edited_scope, " ".join(man["place"].get("notes") or [])) if tests else {"status": "ban", "findings": [{"rule": "no-test", "level": "ban", "line": 0, "text": ""}]}
     for f in [f for f in edited if f not in edited_scope] + added:
         lt["findings"].append({"rule": "file-changed-outside-test", "level": "flag", "line": 0, "text": f})
+        if lt["status"] == "clean":
+            lt["status"] = "flag"
+    if rec["runs_used"] != rec["runs_logged_in_tree"] or rec["runs_used"] > S.MAX_RUNS:
+        lt["findings"].append({"rule": "run-count", "level": "flag", "line": 0,
+                               "text": f"counter {rec['runs_used']}, in-tree log {rec['runs_logged_in_tree']}"})
         if lt["status"] == "clean":
             lt["status"] = "flag"
     rec["lint"] = lt

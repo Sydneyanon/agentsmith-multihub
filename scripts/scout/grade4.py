@@ -12,8 +12,9 @@ Per attempt (lists4.json):
   known         per graded location the attempt is AT (scout2_lib.entry_at = grade.at, unchanged): RC-<id>-<loc tag>.md
                 `ROOTCAUSE:` SAME counts; UNSURE or unreadable -> rulings {"<id>": {"rootcause": {"<tag>": "SAME|DIFFERENT"}}};
                 a missing ruling stops the grader.
-K_<arm> per project = graded locations with a known proven attempt whose place is in that arm's top 10 (AI, ENG from lists4
-"arms"; MERGE = an attempt whose place is the same place as one of the MERGE top 10, grade.same_place).
+K_<arm> per project (errata E2, deciding) = known bugs counted one per proven attempt and one per location (one_per_attempt) over
+the attempts whose place is in that arm's top 10; K_<arm>_locations (reported, not deciding) = graded locations with a known
+proven attempt there (AI, ENG from lists4 "arms"; MERGE = an attempt whose place is the same place as one of the MERGE top 10, grade.same_place).
 Tokens per known bug proven = (sweep + every attempt that has AI in its arms) / K_AI, over graded projects; usage4.tsv holds
 `<key>\t<tokens>` lines, keys `<contest>-SWEEP` and attempt ids. A project is graded only when every attempt has a record and a
 usage line (§8 stop rule: graded on the projects whose attempts are complete).
@@ -62,6 +63,22 @@ def rc_final(rid, tag, rcd, rulings):
     return v, (r if r in ("SAME", "DIFFERENT") else None)
 
 
+def one_per_attempt(known_lists):
+    """errata E2: known bugs counted one per proven attempt and one per location (largest matching of attempts to the locations
+    each proved with the same root cause), so one test cannot count as several known bugs"""
+    owner = {}
+
+    def take(i, seen):
+        for j in known_lists[i]:
+            if j not in seen:
+                seen.add(j)
+                if j not in owner or take(owner[j], seen):
+                    owner[j] = i
+                    return True
+        return False
+    return sum(1 for i in range(len(known_lists)) if take(i, set()))
+
+
 def rnd_mean(p, pool, n=S.N, r=R):
     locs = p["known_locations"]
     cov = {id(x): frozenset(j for j, l in enumerate(locs) if grade.at(x, l["file"], l["lines"], l["functions"])) for x in pool}
@@ -106,6 +123,9 @@ def grade_project(p, pl, pool, recs, hcd, rcd, rulings, usage, r=R):
     def k(arm):
         return len({j for rw in rows if arm in rw["arms"] for j in rw["known"]})
 
+    def k_strict(arm):
+        return one_per_attempt([rw["known"] for rw in rows if arm in rw["arms"]])
+
     has_eng = pl["eng"] is not None
     proven_ids = [rw for rw in rows if rw["proven"]]
     ai = pl["ai"]
@@ -115,8 +135,9 @@ def grade_project(p, pl, pool, recs, hcd, rcd, rulings, usage, r=R):
             "ENG": sum(grade3.cov_vec(pl["eng"], locs, S.N)) if has_eng else None,
             "MERGE": sum(grade3.cov_vec(pl["merge"], locs, S.N)), "RND_mean": rnd_mean(p, pool, S.N, r)}
     sweep = usage[f"{c}-SWEEP"]
-    return {"contest": c, "locations": len(locs), "has_eng": has_eng, "K_AI": k("AI"), "K_ENG": k("ENG") if has_eng else None,
-            "K_MERGE": k("MERGE"), "tokens_sweep": sweep, "tokens_attempts": sum(rw["tokens"] for rw in rows),
+    return {"contest": c, "locations": len(locs), "has_eng": has_eng, "K_AI": k_strict("AI"),
+            "K_ENG": k_strict("ENG") if has_eng else None, "K_MERGE": k_strict("MERGE"),
+            "K_AI_locations": k("AI"), "K_ENG_locations": k("ENG") if has_eng else None, "K_MERGE_locations": k("MERGE"), "tokens_sweep": sweep, "tokens_attempts": sum(rw["tokens"] for rw in rows),
             "tokens_ai": sweep + sum(rw["tokens"] for rw in rows if "AI" in rw["arms"]), "attempts": len(rows),
             "compiled": sum(rw["compiled"] for rw in rows), "passed": sum(rw["passed"] for rw in rows),
             "rules_1_3": sum(rw["rules_1_3"] for rw in rows), "proven": len(proven_ids),
@@ -139,7 +160,7 @@ def verdict(projs):
              "2_AI_vs_ENG": kai_e >= keng,
              "3_false_proven": rate <= MAX_FALSE,
              "4_tokens": tpk is not None and tpk <= MAX_TOKENS_PER_KNOWN}
-    return {"K_AI": kai, "K_AI_on_eng_projects": kai_e, "K_ENG": keng, "K_MERGE": sum(p["K_MERGE"] for p in projs),
+    return {"K_AI": kai, "K_AI_locations": sum(p["K_AI_locations"] for p in projs), "K_AI_on_eng_projects": kai_e, "K_ENG": keng, "K_MERGE": sum(p["K_MERGE"] for p in projs),
             "rules_1_3": r13, "false_proven": fp, "false_proven_rate": rate, "tokens_ai": tok, "tokens_per_known": tpk,
             "rules": rules, "verdict": "PILOT-PASS" if all(rules.values()) else "PILOT-FAIL"}
 

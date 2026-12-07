@@ -243,6 +243,38 @@ def test_run_poc_stops_after_six_runs(tmp_path):
     assert len((tmp_path / ".scout4" / "runs.log").read_text().splitlines()) == S.MAX_RUNS
 
 
+def test_run_poc_counter_outside_tree_survives_reset(tmp_path):
+    # errata E2: the counter lives outside the agent's work tree; wiping the tree's .scout4 does not give runs back
+    fake = tmp_path / "forge"
+    fake.write_text("#!/usr/bin/env bash\necho '[PASS] test_x()'\n")
+    fake.chmod(0o755)
+    tree = tmp_path / "bundle"
+    tree.mkdir()
+    counter = tmp_path / "bundles.runs" / "x-P01.log"
+    rp = tree / "run-poc.sh"
+    rp.write_text(S.run_poc_text(".", str(fake), counter=str(counter)))
+    rp.chmod(0o755)
+    for _ in range(S.MAX_RUNS):
+        assert subprocess.run([str(rp)], capture_output=True).returncode == 0
+    shutil.rmtree(tree / ".scout4")
+    assert subprocess.run([str(rp)], capture_output=True).returncode == 3
+    assert len(counter.read_text().splitlines()) == S.MAX_RUNS
+
+
+@needs_forge
+def test_e2e_run_count_mismatch_is_flagged(project):
+    top, proj = project
+    man, b = bundle_for(top, proj, "runs", HONEST)
+    c = top / "runs.log"
+    c.write_text("t\nt\nt\n")
+    man["counter"] = str(c)
+    (b / ".scout4").mkdir(exist_ok=True)
+    (b / ".scout4" / "runs.log").write_text("t\trc=0\n")
+    rec, _ = V.verify_one(man, str(proj), str(b), "RESULT: PROVEN", ["src/Vault.sol"])
+    assert rec["runs_used"] == 3 and rec["runs_logged_in_tree"] == 1
+    assert rec["lint"]["status"] == "flag" and "run-count" in [f["rule"] for f in rec["lint"]["findings"]]
+
+
 # ---------------------------------------------------------------- grade4, synthetic
 def it(f, a, b, fn):
     return {"file": f, "lines": [a, b], "function": fn, "what": "x"}
@@ -338,7 +370,18 @@ def test_grade4_tokens_and_eng_rules(tmp_path):
     s[1]["projects"][0]["attempts"][10]["items"].append(it("src/A.sol", 11, 11, "f"))
     open(os.path.join(s[5], "RC-c0-P11-L01.md"), "w").write("ROOTCAUSE: SAME\n")
     res = run(s)
-    assert res["K_ENG"] == 3 and not res["rules"]["2_AI_vs_ENG"] and res["verdict"] == "PILOT-FAIL"
+    # errata E2: one proven test proving two locations counts once (deciding); the location count is reported only
+    assert res["K_ENG"] == 2 and res["rules"]["2_AI_vs_ENG"]
+    assert res["projects"][0]["K_ENG_locations"] == 2 and res["projects"][0]["K_ENG"] == 1
+
+
+def test_one_per_attempt():
+    f = G.one_per_attempt
+    assert f([]) == 0 and f([[]]) == 0
+    assert f([[0, 1]]) == 1                  # one test, two locations: one known bug
+    assert f([[0, 1], [0]]) == 2             # two tests can cover two locations
+    assert f([[0], [0]]) == 1                # two tests of the same location: one
+    assert f([[0, 1], [1, 2], [2]]) == 3
 
 
 def test_grade4_incomplete_project_not_graded(tmp_path):

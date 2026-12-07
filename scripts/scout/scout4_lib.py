@@ -125,9 +125,11 @@ RUN_POC = """#!/usr/bin/env bash
 set -u
 cd "$(dirname "$0")/{root}"
 mkdir -p .scout4
-N=$(cat .scout4/runs 2>/dev/null || echo 0)
+C="{counter}"
+mkdir -p "$(dirname "$C")"
+N=$(cat "$C" 2>/dev/null | wc -l)
 if [ "$N" -ge {max_runs} ]; then echo "[run-poc] run limit ({max_runs}) reached"; exit 3; fi
-echo $((N+1)) > .scout4/runs
+date -u +%FT%TZ >> "$C"
 export FOUNDRY_CONFIG={config} FOUNDRY_OFFLINE=true NO_COLOR=1
 OUT=$(timeout {timeout} "{forge}" test --offline --match-path 'test/scout4/*' -vvv 2>&1); RC=$?
 printf '%s\\trc=%s\\n' "$(date -u +%FT%TZ)" "$RC" >> .scout4/runs.log
@@ -137,8 +139,10 @@ exit $RC
 """
 
 
-def run_poc_text(root=".", forge_bin=FORGE):
-    return RUN_POC.format(timeout=RUN_TIMEOUT, max_runs=MAX_RUNS, config=CONFIG, forge=forge_bin, root=root or ".")
+def run_poc_text(root=".", forge_bin=FORGE, counter=".scout4/runs"):
+    """counter: the run log (one line per run). build_prove4 puts it outside the agent's work tree (errata E2)."""
+    return RUN_POC.format(timeout=RUN_TIMEOUT, max_runs=MAX_RUNS, config=CONFIG, forge=forge_bin, root=root or ".",
+                          counter=counter)
 
 
 # ---------------------------------------------------------------- lint (§5.3), mechanical
