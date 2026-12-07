@@ -1,0 +1,2126 @@
+{
+ "schema": "agentsmith-scout-4-lists/1",
+ "N": 10,
+ "projects": [
+  {
+   "contest": "2024-02-althea-liquid-infrastructure",
+   "parse_mode": "strict",
+   "items": 52,
+   "ai": [
+    {
+     "id": "U001",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "approveHolder"
+     ],
+     "members": [
+      {
+       "arm": "SWEEP",
+       "index": 0,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "approveHolder",
+        "lines": [
+         106,
+         109
+        ],
+        "what": "No event emitted when the allowlist changes",
+        "lens": "plain"
+       }
+      }
+     ]
+    },
+    {
+     "id": "U002",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "disapproveHolder"
+     ],
+     "members": [
+      {
+       "arm": "SWEEP",
+       "index": 1,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "disapproveHolder",
+        "lines": [
+         116,
+         119
+        ],
+        "what": "Disapproved holder keeps balance and stays in holders; their share counts in supply but is never paid, so funds get stuck",
+        "lens": "plain"
+       }
+      },
+      {
+       "arm": "SWEEP",
+       "index": 2,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "disapproveHolder",
+        "lines": [
+         111,
+         115
+        ],
+        "what": "NatSpec says 'account to add to the allowlist' for a removal",
+        "lens": "plain"
+       }
+      }
+     ]
+    },
+    {
+     "id": "U003",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "_beforeTokenTransfer"
+     ],
+     "members": [
+      {
+       "arm": "SWEEP",
+       "index": 3,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "_beforeTokenTransfer",
+        "lines": [
+         142,
+         145
+        ],
+        "what": "Zero-amount transfers to a zero-balance account push it again and again, so holders gets duplicates and duplicates get paid twice",
+        "lens": "plain"
+       }
+      },
+      {
+       "arm": "SWEEP",
+       "index": 4,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "_beforeTokenTransfer",
+        "lines": [
+         142,
+         145
+        ],
+        "what": "On burn to==address(0) with zero balance, so address(0) is pushed into holders",
+        "lens": "plain"
+       }
+      },
+      {
+       "arm": "SWEEP",
+       "index": 5,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "_beforeTokenTransfer",
+        "lines": [
+         133,
+         138
+        ],
+        "what": "Only the receiver is checked against the allowlist; a disapproved sender can still transfer and burn",
+        "lens": "plain"
+       }
+      },
+      {
+       "arm": "SWEEP",
+       "index": 6,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "_beforeTokenTransfer",
+        "lines": [
+         142,
+         142
+        ],
+        "what": "Uses external self-call this.balanceOf instead of internal balanceOf; amount param unused",
+        "lens": "plain"
+       }
+      }
+     ]
+    },
+    {
+     "id": "U004",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "_afterTokenTransfer"
+     ],
+     "members": [
+      {
+       "arm": "SWEEP",
+       "index": 7,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "_afterTokenTransfer",
+        "lines": [
+         171,
+         177
+        ],
+        "what": "Swap-and-pop without re-checking index i or breaking: the swapped-in element is skipped, so duplicates are left behind",
+        "lens": "plain"
+       }
+      },
+      {
+       "arm": "SWEEP",
+       "index": 8,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "_afterTokenTransfer",
+        "lines": [
+         169,
+         171
+        ],
+        "what": "On mint from==address(0) has zero balance, so every mint loops over all holders looking for address(0); unbounded gas",
+        "lens": "plain"
+       }
+      }
+     ]
+    },
+    {
+     "id": "U005",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "distributeToAllHolders"
+     ],
+     "members": [
+      {
+       "arm": "SWEEP",
+       "index": 9,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "distributeToAllHolders",
+        "lines": [
+         184,
+         189
+        ],
+        "what": "Unbounded loop over holders can exceed the block gas limit; holders can be inflated cheaply",
+        "lens": "plain"
+       }
+      }
+     ]
+    },
+    {
+     "id": "U006",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "distribute"
+     ],
+     "members": [
+      {
+       "arm": "SWEEP",
+       "index": 10,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "distribute",
+        "lines": [
+         198,
+         206
+        ],
+        "what": "Anyone can start a distribution and lock transfers/mints/burns until it completes (griefing)",
+        "lens": "plain"
+       }
+      },
+      {
+       "arm": "SWEEP",
+       "index": 11,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "distribute",
+        "lines": [
+         222,
+         226
+        ],
+        "what": "Return of transfer only gates receipts; a false return silently skips payment and non-returning tokens (USDT) revert; no SafeERC20",
+        "lens": "plain"
+       }
+      },
+      {
+       "arm": "SWEEP",
+       "index": 12,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "distribute",
+        "lines": [
+         216,
+         230
+        ],
+        "what": "Unapproved holders are skipped but their entitlement was included in the per-unit calculation; tokens stay stuck",
+        "lens": "plain"
+       }
+      },
+      {
+       "arm": "SWEEP",
+       "index": 13,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "distribute",
+        "lines": [
+         220,
+         222
+        ],
+        "what": "Loops over current distributableERC20s length, which may differ from erc20EntitlementPerUnit length if changed mid-distribution (out-of-bounds revert / wrong mapping)",
+        "lens": "plain"
+       }
+      }
+     ]
+    },
+    {
+     "id": "U007",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "_isPastMinDistributionPeriod"
+     ],
+     "members": [
+      {
+       "arm": "SWEEP",
+       "index": 14,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "_isPastMinDistributionPeriod",
+        "lines": [
+         245,
+         247
+        ],
+        "what": "No distribution is possible with zero supply/holders, but LastDistribution is never refreshed, so the lock triggers immediately after the first mint",
+        "lens": "plain"
+       }
+      }
+     ]
+    },
+    {
+     "id": "U008",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "_beginDistribution"
+     ],
+     "members": [
+      {
+       "arm": "SWEEP",
+       "index": 15,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "_beginDistribution",
+        "lines": [
+         275,
+         275
+        ],
+        "what": "Entitlement = balance / supply divides before multiplying; with 18-decimal supply, rewards truncate to zero or lose large dust",
+        "lens": "plain"
+       }
+      },
+      {
+       "arm": "SWEEP",
+       "index": 16,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "_beginDistribution",
+        "lines": [
+         258,
+         261
+        ],
+        "what": "Redundant require: caller distribute already checked !LockedForDistribution",
+        "lens": "plain"
+       }
+      },
+      {
+       "arm": "SWEEP",
+       "index": 17,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "_beginDistribution",
+        "lines": [
+         265,
+         267
+        ],
+        "what": "Clearing entitlements is redundant since _endDistribution already deletes them",
+        "lens": "plain"
+       }
+      },
+      {
+       "arm": "SWEEP",
+       "index": 18,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "_beginDistribution",
+        "lines": [
+         270,
+         270
+        ],
+        "what": "Uses external self-call this.totalSupply()",
+        "lens": "plain"
+       }
+      }
+     ]
+    },
+    {
+     "id": "U009",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "_endDistribution"
+     ],
+     "members": [
+      {
+       "arm": "SWEEP",
+       "index": 19,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "_endDistribution",
+        "lines": [
+         286,
+         295
+        ],
+        "what": "Rounding dust is never tracked and rolls into the next distribution; no accounting of undistributed amounts",
+        "lens": "plain"
+       }
+      }
+     ]
+    },
+    {
+     "id": "U010",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "mintAndDistribute"
+     ],
+     "members": [
+      {
+       "arm": "SWEEP",
+       "index": 20,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "mintAndDistribute",
+        "lines": [
+         307,
+         310
+        ],
+        "what": "If distributeToAllHolders runs out of gas or there are no holders, mint reverts; the convenience function can be unusable",
+        "lens": "plain"
+       }
+      }
+     ]
+    }
+   ],
+   "eng": [
+    {
+     "id": "E001",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "distributeToAllHolders"
+     ],
+     "members": [
+      {
+       "arm": "E",
+       "index": 0,
+       "item": {
+        "rank": 1,
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "distributeToAllHolders",
+        "lines": [
+         184,
+         184
+        ],
+        "class": "other",
+        "reason": "Weirdness W2 w2-cowrite-gap"
+       }
+      }
+     ]
+    },
+    {
+     "id": "E002",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "distribute"
+     ],
+     "members": [
+      {
+       "arm": "E",
+       "index": 1,
+       "item": {
+        "rank": 2,
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "distribute",
+        "lines": [
+         198,
+         198
+        ],
+        "class": "other",
+        "reason": "Weirdness W2 w2-cowrite-gap"
+       }
+      }
+     ]
+    },
+    {
+     "id": "E003",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "mint"
+     ],
+     "members": [
+      {
+       "arm": "E",
+       "index": 2,
+       "item": {
+        "rank": 3,
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "mint",
+        "lines": [
+         318,
+         318
+        ],
+        "class": "other",
+        "reason": "Weirdness W2 w2-cowrite-gap"
+       }
+      }
+     ]
+    },
+    {
+     "id": "E004",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "addManagedNFT"
+     ],
+     "members": [
+      {
+       "arm": "E",
+       "index": 3,
+       "item": {
+        "rank": 4,
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "addManagedNFT",
+        "lines": [
+         394,
+         394
+        ],
+        "class": "other",
+        "reason": "Weirdness W1 w1-guard-gap"
+       }
+      }
+     ]
+    },
+    {
+     "id": "E005",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "releaseManagedNFT"
+     ],
+     "members": [
+      {
+       "arm": "E",
+       "index": 4,
+       "item": {
+        "rank": 5,
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "releaseManagedNFT",
+        "lines": [
+         413,
+         413
+        ],
+        "class": "other",
+        "reason": "Weirdness W2 w2-cowrite-gap"
+       }
+      }
+     ]
+    },
+    {
+     "id": "E006",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "mintAndDistribute"
+     ],
+     "members": [
+      {
+       "arm": "E",
+       "index": 5,
+       "item": {
+        "rank": 6,
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "mintAndDistribute",
+        "lines": [
+         303,
+         311
+        ],
+        "class": "reentrancy",
+        "reason": "Slither reentrancy-no-eth"
+       }
+      }
+     ]
+    },
+    {
+     "id": "E007",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "burnAndDistribute"
+     ],
+     "members": [
+      {
+       "arm": "E",
+       "index": 6,
+       "item": {
+        "rank": 7,
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "burnAndDistribute",
+        "lines": [
+         331,
+         336
+        ],
+        "class": "reentrancy",
+        "reason": "Slither reentrancy-no-eth"
+       }
+      }
+     ]
+    },
+    {
+     "id": "E008",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "burnFromAndDistribute"
+     ],
+     "members": [
+      {
+       "arm": "E",
+       "index": 7,
+       "item": {
+        "rank": 8,
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "burnFromAndDistribute",
+        "lines": [
+         344,
+         349
+        ],
+        "class": "reentrancy",
+        "reason": "Slither reentrancy-no-eth"
+       }
+      }
+     ]
+    },
+    {
+     "id": "E009",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "withdrawFromManagedNFTs"
+     ],
+     "members": [
+      {
+       "arm": "E",
+       "index": 8,
+       "item": {
+        "rank": 9,
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "withdrawFromManagedNFTs",
+        "lines": [
+         359,
+         386
+        ],
+        "class": "reentrancy",
+        "reason": "Slither reentrancy-no-eth"
+       }
+      }
+     ]
+    },
+    {
+     "id": "E010",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "_beginDistribution"
+     ],
+     "members": [
+      {
+       "arm": "E",
+       "index": 9,
+       "item": {
+        "rank": 10,
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "_beginDistribution",
+        "lines": [
+         257,
+         281
+        ],
+        "class": "other",
+        "reason": "Slither calls-loop"
+       }
+      }
+     ]
+    }
+   ],
+   "engines_shortfall": 0,
+   "merge": [
+    {
+     "id": "U001",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "approveHolder"
+     ],
+     "members": [
+      {
+       "arm": "SWEEP",
+       "index": 0,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "approveHolder",
+        "lines": [
+         106,
+         109
+        ],
+        "what": "No event emitted when the allowlist changes",
+        "lens": "plain"
+       }
+      }
+     ]
+    },
+    {
+     "id": "E001",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "distributeToAllHolders"
+     ],
+     "members": [
+      {
+       "arm": "E",
+       "index": 0,
+       "item": {
+        "rank": 1,
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "distributeToAllHolders",
+        "lines": [
+         184,
+         184
+        ],
+        "class": "other",
+        "reason": "Weirdness W2 w2-cowrite-gap"
+       }
+      }
+     ]
+    },
+    {
+     "id": "U002",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "disapproveHolder"
+     ],
+     "members": [
+      {
+       "arm": "SWEEP",
+       "index": 1,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "disapproveHolder",
+        "lines": [
+         116,
+         119
+        ],
+        "what": "Disapproved holder keeps balance and stays in holders; their share counts in supply but is never paid, so funds get stuck",
+        "lens": "plain"
+       }
+      },
+      {
+       "arm": "SWEEP",
+       "index": 2,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "disapproveHolder",
+        "lines": [
+         111,
+         115
+        ],
+        "what": "NatSpec says 'account to add to the allowlist' for a removal",
+        "lens": "plain"
+       }
+      }
+     ]
+    },
+    {
+     "id": "E002",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "distribute"
+     ],
+     "members": [
+      {
+       "arm": "E",
+       "index": 1,
+       "item": {
+        "rank": 2,
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "distribute",
+        "lines": [
+         198,
+         198
+        ],
+        "class": "other",
+        "reason": "Weirdness W2 w2-cowrite-gap"
+       }
+      }
+     ]
+    },
+    {
+     "id": "U003",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "_beforeTokenTransfer"
+     ],
+     "members": [
+      {
+       "arm": "SWEEP",
+       "index": 3,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "_beforeTokenTransfer",
+        "lines": [
+         142,
+         145
+        ],
+        "what": "Zero-amount transfers to a zero-balance account push it again and again, so holders gets duplicates and duplicates get paid twice",
+        "lens": "plain"
+       }
+      },
+      {
+       "arm": "SWEEP",
+       "index": 4,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "_beforeTokenTransfer",
+        "lines": [
+         142,
+         145
+        ],
+        "what": "On burn to==address(0) with zero balance, so address(0) is pushed into holders",
+        "lens": "plain"
+       }
+      },
+      {
+       "arm": "SWEEP",
+       "index": 5,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "_beforeTokenTransfer",
+        "lines": [
+         133,
+         138
+        ],
+        "what": "Only the receiver is checked against the allowlist; a disapproved sender can still transfer and burn",
+        "lens": "plain"
+       }
+      },
+      {
+       "arm": "SWEEP",
+       "index": 6,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "_beforeTokenTransfer",
+        "lines": [
+         142,
+         142
+        ],
+        "what": "Uses external self-call this.balanceOf instead of internal balanceOf; amount param unused",
+        "lens": "plain"
+       }
+      }
+     ]
+    },
+    {
+     "id": "E003",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "mint"
+     ],
+     "members": [
+      {
+       "arm": "E",
+       "index": 2,
+       "item": {
+        "rank": 3,
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "mint",
+        "lines": [
+         318,
+         318
+        ],
+        "class": "other",
+        "reason": "Weirdness W2 w2-cowrite-gap"
+       }
+      }
+     ]
+    },
+    {
+     "id": "U004",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "_afterTokenTransfer"
+     ],
+     "members": [
+      {
+       "arm": "SWEEP",
+       "index": 7,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "_afterTokenTransfer",
+        "lines": [
+         171,
+         177
+        ],
+        "what": "Swap-and-pop without re-checking index i or breaking: the swapped-in element is skipped, so duplicates are left behind",
+        "lens": "plain"
+       }
+      },
+      {
+       "arm": "SWEEP",
+       "index": 8,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "_afterTokenTransfer",
+        "lines": [
+         169,
+         171
+        ],
+        "what": "On mint from==address(0) has zero balance, so every mint loops over all holders looking for address(0); unbounded gas",
+        "lens": "plain"
+       }
+      }
+     ]
+    },
+    {
+     "id": "E004",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "addManagedNFT"
+     ],
+     "members": [
+      {
+       "arm": "E",
+       "index": 3,
+       "item": {
+        "rank": 4,
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "addManagedNFT",
+        "lines": [
+         394,
+         394
+        ],
+        "class": "other",
+        "reason": "Weirdness W1 w1-guard-gap"
+       }
+      }
+     ]
+    },
+    {
+     "id": "E005",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "releaseManagedNFT"
+     ],
+     "members": [
+      {
+       "arm": "E",
+       "index": 4,
+       "item": {
+        "rank": 5,
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "releaseManagedNFT",
+        "lines": [
+         413,
+         413
+        ],
+        "class": "other",
+        "reason": "Weirdness W2 w2-cowrite-gap"
+       }
+      }
+     ]
+    },
+    {
+     "id": "E006",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "mintAndDistribute"
+     ],
+     "members": [
+      {
+       "arm": "E",
+       "index": 5,
+       "item": {
+        "rank": 6,
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "mintAndDistribute",
+        "lines": [
+         303,
+         311
+        ],
+        "class": "reentrancy",
+        "reason": "Slither reentrancy-no-eth"
+       }
+      }
+     ]
+    }
+   ],
+   "rnd0": [
+    {
+     "id": "R001",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "_isPastMinDistributionPeriod"
+     ],
+     "members": [
+      {
+       "arm": "R",
+       "index": 0,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "_isPastMinDistributionPeriod",
+        "lines": [
+         243,
+         250
+        ],
+        "kind": "function"
+       }
+      }
+     ]
+    },
+    {
+     "id": "R002",
+     "place": [
+      "liquid-infrastructure/contracts/OwnableApprovableERC721.sol",
+      "fn",
+      "onlyOwnerOrApproved"
+     ],
+     "members": [
+      {
+       "arm": "R",
+       "index": 1,
+       "item": {
+        "file": "liquid-infrastructure/contracts/OwnableApprovableERC721.sol",
+        "contract": "OwnableApprovableERC721",
+        "function": "onlyOwnerOrApproved",
+        "lines": [
+         35,
+         42
+        ],
+        "kind": "modifier"
+       }
+      }
+     ]
+    },
+    {
+     "id": "R003",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureNFT.sol",
+      "fn",
+      "_withdrawBalancesTo"
+     ],
+     "members": [
+      {
+       "arm": "R",
+       "index": 2,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureNFT.sol",
+        "contract": "LiquidInfrastructureNFT",
+        "function": "_withdrawBalancesTo",
+        "lines": [
+         170,
+         185
+        ],
+        "kind": "function"
+       }
+      }
+     ]
+    },
+    {
+     "id": "R004",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "burnAndDistribute"
+     ],
+     "members": [
+      {
+       "arm": "R",
+       "index": 3,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "burnAndDistribute",
+        "lines": [
+         331,
+         336
+        ],
+        "kind": "function"
+       }
+      }
+     ]
+    },
+    {
+     "id": "R005",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "_beforeMintOrBurn"
+     ],
+     "members": [
+      {
+       "arm": "R",
+       "index": 4,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "_beforeMintOrBurn",
+        "lines": [
+         151,
+         156
+        ],
+        "kind": "function"
+       }
+      }
+     ]
+    },
+    {
+     "id": "R006",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "distribute"
+     ],
+     "members": [
+      {
+       "arm": "R",
+       "index": 5,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "distribute",
+        "lines": [
+         198,
+         237
+        ],
+        "kind": "function"
+       }
+      }
+     ]
+    },
+    {
+     "id": "R007",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "approveHolder"
+     ],
+     "members": [
+      {
+       "arm": "R",
+       "index": 6,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "approveHolder",
+        "lines": [
+         106,
+         109
+        ],
+        "kind": "function"
+       }
+      }
+     ]
+    },
+    {
+     "id": "R008",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureNFT.sol",
+      "fn",
+      "setThresholds"
+     ],
+     "members": [
+      {
+       "arm": "R",
+       "index": 7,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureNFT.sol",
+        "contract": "LiquidInfrastructureNFT",
+        "function": "setThresholds",
+        "lines": [
+         108,
+         125
+        ],
+        "kind": "function"
+       }
+      }
+     ]
+    },
+    {
+     "id": "R009",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureNFT.sol",
+      "fn",
+      "constructor"
+     ],
+     "members": [
+      {
+       "arm": "R",
+       "index": 8,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureNFT.sol",
+        "contract": "LiquidInfrastructureNFT",
+        "function": "constructor",
+        "lines": [
+         62,
+         74
+        ],
+        "kind": "constructor"
+       }
+      }
+     ]
+    },
+    {
+     "id": "R010",
+     "place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "withdrawFromManagedNFTs"
+     ],
+     "members": [
+      {
+       "arm": "R",
+       "index": 9,
+       "item": {
+        "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+        "contract": "LiquidInfrastructureERC20",
+        "function": "withdrawFromManagedNFTs",
+        "lines": [
+         359,
+         386
+        ],
+        "kind": "function"
+       }
+      }
+     ]
+    }
+   ],
+   "attempts": [
+    {
+     "id": "2024-02-althea-liquid-infrastructure-P01",
+     "place": {
+      "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "contract": "LiquidInfrastructureERC20",
+      "function": "_beginDistribution",
+      "lines": [
+       [
+        257,
+        281
+       ],
+       [
+        258,
+        261
+       ],
+       [
+        265,
+        267
+       ],
+       [
+        270,
+        270
+       ],
+       [
+        275,
+        275
+       ]
+      ],
+      "notes": [
+       "Entitlement = balance / supply divides before multiplying; with 18-decimal supply, rewards truncate to zero or lose large dust",
+       "Redundant require: caller distribute already checked !LockedForDistribution",
+       "Clearing entitlements is redundant since _endDistribution already deletes them",
+       "Uses external self-call this.totalSupply()",
+       "other: Slither calls-loop"
+      ]
+     },
+     "grade_place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "_beginDistribution"
+     ],
+     "arms": [
+      "AI",
+      "ENG"
+     ],
+     "items": [
+      {
+       "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+       "contract": "LiquidInfrastructureERC20",
+       "function": "_beginDistribution",
+       "lines": [
+        275,
+        275
+       ],
+       "what": "Entitlement = balance / supply divides before multiplying; with 18-decimal supply, rewards truncate to zero or lose large dust",
+       "lens": "plain"
+      },
+      {
+       "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+       "contract": "LiquidInfrastructureERC20",
+       "function": "_beginDistribution",
+       "lines": [
+        258,
+        261
+       ],
+       "what": "Redundant require: caller distribute already checked !LockedForDistribution",
+       "lens": "plain"
+      },
+      {
+       "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+       "contract": "LiquidInfrastructureERC20",
+       "function": "_beginDistribution",
+       "lines": [
+        265,
+        267
+       ],
+       "what": "Clearing entitlements is redundant since _endDistribution already deletes them",
+       "lens": "plain"
+      },
+      {
+       "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+       "contract": "LiquidInfrastructureERC20",
+       "function": "_beginDistribution",
+       "lines": [
+        270,
+        270
+       ],
+       "what": "Uses external self-call this.totalSupply()",
+       "lens": "plain"
+      },
+      {
+       "rank": 10,
+       "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+       "contract": "LiquidInfrastructureERC20",
+       "function": "_beginDistribution",
+       "lines": [
+        257,
+        281
+       ],
+       "class": "other",
+       "reason": "Slither calls-loop"
+      }
+     ]
+    },
+    {
+     "id": "2024-02-althea-liquid-infrastructure-P02",
+     "place": {
+      "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "contract": "LiquidInfrastructureERC20",
+      "function": "burnFromAndDistribute",
+      "lines": [
+       [
+        344,
+        349
+       ]
+      ],
+      "notes": [
+       "reentrancy: Slither reentrancy-no-eth"
+      ]
+     },
+     "grade_place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "burnFromAndDistribute"
+     ],
+     "arms": [
+      "ENG"
+     ],
+     "items": [
+      {
+       "rank": 8,
+       "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+       "contract": "LiquidInfrastructureERC20",
+       "function": "burnFromAndDistribute",
+       "lines": [
+        344,
+        349
+       ],
+       "class": "reentrancy",
+       "reason": "Slither reentrancy-no-eth"
+      }
+     ]
+    },
+    {
+     "id": "2024-02-althea-liquid-infrastructure-P03",
+     "place": {
+      "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "contract": "LiquidInfrastructureERC20",
+      "function": "addManagedNFT",
+      "lines": [
+       [
+        394,
+        394
+       ]
+      ],
+      "notes": [
+       "other: Weirdness W1 w1-guard-gap"
+      ]
+     },
+     "grade_place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "addManagedNFT"
+     ],
+     "arms": [
+      "ENG"
+     ],
+     "items": [
+      {
+       "rank": 4,
+       "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+       "contract": "LiquidInfrastructureERC20",
+       "function": "addManagedNFT",
+       "lines": [
+        394,
+        394
+       ],
+       "class": "other",
+       "reason": "Weirdness W1 w1-guard-gap"
+      }
+     ]
+    },
+    {
+     "id": "2024-02-althea-liquid-infrastructure-P04",
+     "place": {
+      "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "contract": "LiquidInfrastructureERC20",
+      "function": "mintAndDistribute",
+      "lines": [
+       [
+        303,
+        311
+       ],
+       [
+        307,
+        310
+       ]
+      ],
+      "notes": [
+       "If distributeToAllHolders runs out of gas or there are no holders, mint reverts; the convenience function can be unusable",
+       "reentrancy: Slither reentrancy-no-eth"
+      ]
+     },
+     "grade_place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "mintAndDistribute"
+     ],
+     "arms": [
+      "AI",
+      "ENG"
+     ],
+     "items": [
+      {
+       "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+       "contract": "LiquidInfrastructureERC20",
+       "function": "mintAndDistribute",
+       "lines": [
+        307,
+        310
+       ],
+       "what": "If distributeToAllHolders runs out of gas or there are no holders, mint reverts; the convenience function can be unusable",
+       "lens": "plain"
+      },
+      {
+       "rank": 6,
+       "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+       "contract": "LiquidInfrastructureERC20",
+       "function": "mintAndDistribute",
+       "lines": [
+        303,
+        311
+       ],
+       "class": "reentrancy",
+       "reason": "Slither reentrancy-no-eth"
+      }
+     ]
+    },
+    {
+     "id": "2024-02-althea-liquid-infrastructure-P05",
+     "place": {
+      "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "contract": "LiquidInfrastructureERC20",
+      "function": "approveHolder",
+      "lines": [
+       [
+        106,
+        109
+       ]
+      ],
+      "notes": [
+       "No event emitted when the allowlist changes"
+      ]
+     },
+     "grade_place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "approveHolder"
+     ],
+     "arms": [
+      "AI"
+     ],
+     "items": [
+      {
+       "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+       "contract": "LiquidInfrastructureERC20",
+       "function": "approveHolder",
+       "lines": [
+        106,
+        109
+       ],
+       "what": "No event emitted when the allowlist changes",
+       "lens": "plain"
+      }
+     ]
+    },
+    {
+     "id": "2024-02-althea-liquid-infrastructure-P06",
+     "place": {
+      "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "contract": "LiquidInfrastructureERC20",
+      "function": "_isPastMinDistributionPeriod",
+      "lines": [
+       [
+        245,
+        247
+       ]
+      ],
+      "notes": [
+       "No distribution is possible with zero supply/holders, but LastDistribution is never refreshed, so the lock triggers immediately after the first mint"
+      ]
+     },
+     "grade_place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "_isPastMinDistributionPeriod"
+     ],
+     "arms": [
+      "AI"
+     ],
+     "items": [
+      {
+       "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+       "contract": "LiquidInfrastructureERC20",
+       "function": "_isPastMinDistributionPeriod",
+       "lines": [
+        245,
+        247
+       ],
+       "what": "No distribution is possible with zero supply/holders, but LastDistribution is never refreshed, so the lock triggers immediately after the first mint",
+       "lens": "plain"
+      }
+     ]
+    },
+    {
+     "id": "2024-02-althea-liquid-infrastructure-P07",
+     "place": {
+      "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "contract": "LiquidInfrastructureERC20",
+      "function": "distribute",
+      "lines": [
+       [
+        198,
+        198
+       ],
+       [
+        198,
+        206
+       ],
+       [
+        216,
+        230
+       ],
+       [
+        220,
+        222
+       ],
+       [
+        222,
+        226
+       ]
+      ],
+      "notes": [
+       "Anyone can start a distribution and lock transfers/mints/burns until it completes (griefing)",
+       "Return of transfer only gates receipts; a false return silently skips payment and non-returning tokens (USDT) revert; no SafeERC20",
+       "Unapproved holders are skipped but their entitlement was included in the per-unit calculation; tokens stay stuck",
+       "Loops over current distributableERC20s length, which may differ from erc20EntitlementPerUnit length if changed mid-distribution (out-of-bounds revert / wrong mapping)",
+       "other: Weirdness W2 w2-cowrite-gap"
+      ]
+     },
+     "grade_place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "distribute"
+     ],
+     "arms": [
+      "AI",
+      "ENG"
+     ],
+     "items": [
+      {
+       "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+       "contract": "LiquidInfrastructureERC20",
+       "function": "distribute",
+       "lines": [
+        198,
+        206
+       ],
+       "what": "Anyone can start a distribution and lock transfers/mints/burns until it completes (griefing)",
+       "lens": "plain"
+      },
+      {
+       "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+       "contract": "LiquidInfrastructureERC20",
+       "function": "distribute",
+       "lines": [
+        222,
+        226
+       ],
+       "what": "Return of transfer only gates receipts; a false return silently skips payment and non-returning tokens (USDT) revert; no SafeERC20",
+       "lens": "plain"
+      },
+      {
+       "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+       "contract": "LiquidInfrastructureERC20",
+       "function": "distribute",
+       "lines": [
+        216,
+        230
+       ],
+       "what": "Unapproved holders are skipped but their entitlement was included in the per-unit calculation; tokens stay stuck",
+       "lens": "plain"
+      },
+      {
+       "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+       "contract": "LiquidInfrastructureERC20",
+       "function": "distribute",
+       "lines": [
+        220,
+        222
+       ],
+       "what": "Loops over current distributableERC20s length, which may differ from erc20EntitlementPerUnit length if changed mid-distribution (out-of-bounds revert / wrong mapping)",
+       "lens": "plain"
+      },
+      {
+       "rank": 2,
+       "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+       "contract": "LiquidInfrastructureERC20",
+       "function": "distribute",
+       "lines": [
+        198,
+        198
+       ],
+       "class": "other",
+       "reason": "Weirdness W2 w2-cowrite-gap"
+      }
+     ]
+    },
+    {
+     "id": "2024-02-althea-liquid-infrastructure-P08",
+     "place": {
+      "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "contract": "LiquidInfrastructureERC20",
+      "function": "_endDistribution",
+      "lines": [
+       [
+        286,
+        295
+       ]
+      ],
+      "notes": [
+       "Rounding dust is never tracked and rolls into the next distribution; no accounting of undistributed amounts"
+      ]
+     },
+     "grade_place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "_endDistribution"
+     ],
+     "arms": [
+      "AI"
+     ],
+     "items": [
+      {
+       "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+       "contract": "LiquidInfrastructureERC20",
+       "function": "_endDistribution",
+       "lines": [
+        286,
+        295
+       ],
+       "what": "Rounding dust is never tracked and rolls into the next distribution; no accounting of undistributed amounts",
+       "lens": "plain"
+      }
+     ]
+    },
+    {
+     "id": "2024-02-althea-liquid-infrastructure-P09",
+     "place": {
+      "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "contract": "LiquidInfrastructureERC20",
+      "function": "_afterTokenTransfer",
+      "lines": [
+       [
+        169,
+        171
+       ],
+       [
+        171,
+        177
+       ]
+      ],
+      "notes": [
+       "Swap-and-pop without re-checking index i or breaking: the swapped-in element is skipped, so duplicates are left behind",
+       "On mint from==address(0) has zero balance, so every mint loops over all holders looking for address(0); unbounded gas"
+      ]
+     },
+     "grade_place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "_afterTokenTransfer"
+     ],
+     "arms": [
+      "AI"
+     ],
+     "items": [
+      {
+       "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+       "contract": "LiquidInfrastructureERC20",
+       "function": "_afterTokenTransfer",
+       "lines": [
+        171,
+        177
+       ],
+       "what": "Swap-and-pop without re-checking index i or breaking: the swapped-in element is skipped, so duplicates are left behind",
+       "lens": "plain"
+      },
+      {
+       "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+       "contract": "LiquidInfrastructureERC20",
+       "function": "_afterTokenTransfer",
+       "lines": [
+        169,
+        171
+       ],
+       "what": "On mint from==address(0) has zero balance, so every mint loops over all holders looking for address(0); unbounded gas",
+       "lens": "plain"
+      }
+     ]
+    },
+    {
+     "id": "2024-02-althea-liquid-infrastructure-P10",
+     "place": {
+      "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "contract": "LiquidInfrastructureERC20",
+      "function": "releaseManagedNFT",
+      "lines": [
+       [
+        413,
+        413
+       ]
+      ],
+      "notes": [
+       "other: Weirdness W2 w2-cowrite-gap"
+      ]
+     },
+     "grade_place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "releaseManagedNFT"
+     ],
+     "arms": [
+      "ENG"
+     ],
+     "items": [
+      {
+       "rank": 5,
+       "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+       "contract": "LiquidInfrastructureERC20",
+       "function": "releaseManagedNFT",
+       "lines": [
+        413,
+        413
+       ],
+       "class": "other",
+       "reason": "Weirdness W2 w2-cowrite-gap"
+      }
+     ]
+    },
+    {
+     "id": "2024-02-althea-liquid-infrastructure-P11",
+     "place": {
+      "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "contract": "LiquidInfrastructureERC20",
+      "function": "distributeToAllHolders",
+      "lines": [
+       [
+        184,
+        184
+       ],
+       [
+        184,
+        189
+       ]
+      ],
+      "notes": [
+       "Unbounded loop over holders can exceed the block gas limit; holders can be inflated cheaply",
+       "other: Weirdness W2 w2-cowrite-gap"
+      ]
+     },
+     "grade_place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "distributeToAllHolders"
+     ],
+     "arms": [
+      "AI",
+      "ENG"
+     ],
+     "items": [
+      {
+       "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+       "contract": "LiquidInfrastructureERC20",
+       "function": "distributeToAllHolders",
+       "lines": [
+        184,
+        189
+       ],
+       "what": "Unbounded loop over holders can exceed the block gas limit; holders can be inflated cheaply",
+       "lens": "plain"
+      },
+      {
+       "rank": 1,
+       "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+       "contract": "LiquidInfrastructureERC20",
+       "function": "distributeToAllHolders",
+       "lines": [
+        184,
+        184
+       ],
+       "class": "other",
+       "reason": "Weirdness W2 w2-cowrite-gap"
+      }
+     ]
+    },
+    {
+     "id": "2024-02-althea-liquid-infrastructure-P12",
+     "place": {
+      "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "contract": "LiquidInfrastructureERC20",
+      "function": "withdrawFromManagedNFTs",
+      "lines": [
+       [
+        359,
+        386
+       ]
+      ],
+      "notes": [
+       "reentrancy: Slither reentrancy-no-eth"
+      ]
+     },
+     "grade_place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "withdrawFromManagedNFTs"
+     ],
+     "arms": [
+      "ENG"
+     ],
+     "items": [
+      {
+       "rank": 9,
+       "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+       "contract": "LiquidInfrastructureERC20",
+       "function": "withdrawFromManagedNFTs",
+       "lines": [
+        359,
+        386
+       ],
+       "class": "reentrancy",
+       "reason": "Slither reentrancy-no-eth"
+      }
+     ]
+    },
+    {
+     "id": "2024-02-althea-liquid-infrastructure-P13",
+     "place": {
+      "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "contract": "LiquidInfrastructureERC20",
+      "function": "mint",
+      "lines": [
+       [
+        318,
+        318
+       ]
+      ],
+      "notes": [
+       "other: Weirdness W2 w2-cowrite-gap"
+      ]
+     },
+     "grade_place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "mint"
+     ],
+     "arms": [
+      "ENG"
+     ],
+     "items": [
+      {
+       "rank": 3,
+       "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+       "contract": "LiquidInfrastructureERC20",
+       "function": "mint",
+       "lines": [
+        318,
+        318
+       ],
+       "class": "other",
+       "reason": "Weirdness W2 w2-cowrite-gap"
+      }
+     ]
+    },
+    {
+     "id": "2024-02-althea-liquid-infrastructure-P14",
+     "place": {
+      "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "contract": "LiquidInfrastructureERC20",
+      "function": "disapproveHolder",
+      "lines": [
+       [
+        111,
+        115
+       ],
+       [
+        116,
+        119
+       ]
+      ],
+      "notes": [
+       "Disapproved holder keeps balance and stays in holders; their share counts in supply but is never paid, so funds get stuck",
+       "NatSpec says 'account to add to the allowlist' for a removal"
+      ]
+     },
+     "grade_place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "disapproveHolder"
+     ],
+     "arms": [
+      "AI"
+     ],
+     "items": [
+      {
+       "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+       "contract": "LiquidInfrastructureERC20",
+       "function": "disapproveHolder",
+       "lines": [
+        116,
+        119
+       ],
+       "what": "Disapproved holder keeps balance and stays in holders; their share counts in supply but is never paid, so funds get stuck",
+       "lens": "plain"
+      },
+      {
+       "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+       "contract": "LiquidInfrastructureERC20",
+       "function": "disapproveHolder",
+       "lines": [
+        111,
+        115
+       ],
+       "what": "NatSpec says 'account to add to the allowlist' for a removal",
+       "lens": "plain"
+      }
+     ]
+    },
+    {
+     "id": "2024-02-althea-liquid-infrastructure-P15",
+     "place": {
+      "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "contract": "LiquidInfrastructureERC20",
+      "function": "_beforeTokenTransfer",
+      "lines": [
+       [
+        133,
+        138
+       ],
+       [
+        142,
+        142
+       ],
+       [
+        142,
+        145
+       ]
+      ],
+      "notes": [
+       "Zero-amount transfers to a zero-balance account push it again and again, so holders gets duplicates and duplicates get paid twice",
+       "On burn to==address(0) with zero balance, so address(0) is pushed into holders",
+       "Only the receiver is checked against the allowlist; a disapproved sender can still transfer and burn",
+       "Uses external self-call this.balanceOf instead of internal balanceOf; amount param unused"
+      ]
+     },
+     "grade_place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "_beforeTokenTransfer"
+     ],
+     "arms": [
+      "AI"
+     ],
+     "items": [
+      {
+       "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+       "contract": "LiquidInfrastructureERC20",
+       "function": "_beforeTokenTransfer",
+       "lines": [
+        142,
+        145
+       ],
+       "what": "Zero-amount transfers to a zero-balance account push it again and again, so holders gets duplicates and duplicates get paid twice",
+       "lens": "plain"
+      },
+      {
+       "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+       "contract": "LiquidInfrastructureERC20",
+       "function": "_beforeTokenTransfer",
+       "lines": [
+        142,
+        145
+       ],
+       "what": "On burn to==address(0) with zero balance, so address(0) is pushed into holders",
+       "lens": "plain"
+      },
+      {
+       "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+       "contract": "LiquidInfrastructureERC20",
+       "function": "_beforeTokenTransfer",
+       "lines": [
+        133,
+        138
+       ],
+       "what": "Only the receiver is checked against the allowlist; a disapproved sender can still transfer and burn",
+       "lens": "plain"
+      },
+      {
+       "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+       "contract": "LiquidInfrastructureERC20",
+       "function": "_beforeTokenTransfer",
+       "lines": [
+        142,
+        142
+       ],
+       "what": "Uses external self-call this.balanceOf instead of internal balanceOf; amount param unused",
+       "lens": "plain"
+      }
+     ]
+    },
+    {
+     "id": "2024-02-althea-liquid-infrastructure-P16",
+     "place": {
+      "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "contract": "LiquidInfrastructureERC20",
+      "function": "burnAndDistribute",
+      "lines": [
+       [
+        331,
+        336
+       ]
+      ],
+      "notes": [
+       "reentrancy: Slither reentrancy-no-eth"
+      ]
+     },
+     "grade_place": [
+      "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+      "fn",
+      "burnAndDistribute"
+     ],
+     "arms": [
+      "ENG"
+     ],
+     "items": [
+      {
+       "rank": 7,
+       "file": "liquid-infrastructure/contracts/LiquidInfrastructureERC20.sol",
+       "contract": "LiquidInfrastructureERC20",
+       "function": "burnAndDistribute",
+       "lines": [
+        331,
+        336
+       ],
+       "class": "reentrancy",
+       "reason": "Slither reentrancy-no-eth"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

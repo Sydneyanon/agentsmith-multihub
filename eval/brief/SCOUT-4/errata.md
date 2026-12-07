@@ -106,3 +106,8 @@ run or proof attempt. In each the text keeps its meaning; the entry says how the
 - asymmetry failed the gate's stub test with "Identifier already declared": its first in-scope contract and the harness's
   forge-std declare the same name when both are imported into one test file. That is a limit of the harness's stub, not of the
   project's code. Like the build bias, it narrows which projects reach the pilot, and the gate log shows it.
+- T15 (7 Dec 2026, procedure only, no tool changed). `lists4.py` reads a sweep answer for every project in the sample, but TSK asked
+  for althea end to end before panoptic's sweep. A script copied `sample4.json` keeping only althea (`scout4b-work/sample4-althea.json`,
+  outside the repo; the parent did not open either file) and ran the frozen `lists4.py` on it, giving `lists4-althea.json`. Lists are
+  built per project, so althea's block must be byte-identical in the full `lists4.json` built after panoptic's sweep; that is checked
+  and logged then.
