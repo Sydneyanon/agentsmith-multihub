@@ -56,3 +56,10 @@ done without TSK's word.
   run counter sits outside the bundle (as SCOUT-4 E2).
 - **Costs per agent** are read from each completion notice and written to `raw/usage5.tsv` as `<contest>-<STAGE or attempt id or
   HC-/RC- id>\t<tokens>`.
+
+## E3 (7 Dec 2026, during MAP, before any hunter, triage or proof): the account's weekly usage limit stopped MAP
+The ramses MAP agent (Opus 5.5, dispatched from the frozen `dispatch-hunt.txt` text) stopped early on an API error: the account's
+weekly usage limit (HTTP 429), which resets 9 Dec 2026 03:00 UTC. This is an infrastructure stop, not a result (LESSONS §8). Its work
+so far is kept in its bundle. **Ruling (parent):** after the reset the same agent is resumed with one message ("The usage limit has
+reset. Continue the task from where you stopped; the instructions are unchanged."), not restarted, so nothing is re-sampled. Its
+tokens are recorded as one MAP entry once the resumed agent ends. No design, prompt, tool or key changes. The key stays closed.
