@@ -119,3 +119,8 @@ run or proof attempt. In each the text keeps its meaning; the entry says how the
     returned an answer, so these are infrastructure failures with no answer. Their partial work and run counters are kept, and they
     resume from where they stopped once the limit resets (resumed, not restarted, so the 6-run counter keeps counting). P12-P16 have
     not been dispatched.
+- T17 (7 Dec 2026). TSK topped up and the four agents stopped in T16 were resumed (not restarted). P08 and P10 finished; P12, P14 and
+  P16 were dispatched and finished. The usage limit was hit again while P07, P11, P13 and P15 were running; none returned an answer,
+  so they stay infrastructure failures with no answer, to be resumed once usage is available. The `tokens` column of `raw/usage4.tsv`
+  for P08 and P10 counts only the resumed part; the part before the T16 stop (and all of P07, P11, P13, P15 so far) was not reported
+  by the harness, so althea's token total is a lower bound until they finish.
