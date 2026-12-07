@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """SCOUT-4 build gate (prereg §3; no AI, outcome-blind). Picks the 2 pilot projects from SCOUT-2's five reserves.
 
-    python3 -I scripts/scout/gate4.py <SCOUT-2 sample.json> <contests dir> <cache dir> <projects dir> <out gate4.json> <out gate4-log.md>
+    python3 -I scripts/scout/gate4.py <SCOUT-2 sample.json> <projects dir> <deps4-lock.json> <out gate4.json> <out gate4-log.md>
+
+SCOUT-4b (errata E3): step a no longer builds the project tree. setup4.py sets every reserve up with deps4.py beforehand (network
+only there) and writes deps4-lock.json, which is frozen in prereg-tools.json; step a checks the tree against that lock.
 
 1. Order: the reserve names sorted, shuffled with random.Random(20261208).
 2. In that order, per project (nothing read from its answer key):
-   a. project tree: scripts/scout/project_deps.py (SCOUT-1, unchanged) from <contests dir>/<slug> (the clone at the audited
-      commit) into <projects dir>/<slug>, unless it is already there;
+   a. project tree: set up by deps4.py (setup4.py), and every installed library folder still has the sha256 in the lock;
    b. harness: scout4_lib.write_harness at the project root (adds scout4.toml, lib-scout4/forge-std and empty harness folders;
       edits nothing), compilers linked from the verified tools image (scout4_lib.ensure_svm);
    c. `forge build --offline <every in-scope .sol file>`;
@@ -25,6 +27,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import deps4 as D  # noqa: E402
 import scout4_lib as S  # noqa: E402
 
 PILOT_SIZE = 2
@@ -66,26 +69,35 @@ contract Gate is Test {{
 """
 
 
-def try_project(p, contests, cache, projd, forge_bin=S.FORGE, deps=True):
+def check_setup(c, proj, lock):
+    """step a (errata E3): the project was set up by deps4.py (setup4.py) and every library still matches the frozen lock"""
+    e = lock["projects"].get(c)
+    if e is None:
+        return "not in the setup lock"
+    if not e["ok"]:
+        return f"setup failed: {e['error']}"
+    rec = os.path.join(proj, ".deps4.json")
+    if not os.path.exists(rec):
+        return "no .deps4.json in the project tree"
+    for l in e["libraries"]:
+        d = os.path.join(proj, l["path"])
+        if not os.path.isdir(d) or D.tree_sha(d) != l["sha256"]:
+            return f"library {l['path']} differs from the frozen lock"
+    return None
+
+
+def try_project(p, projd, lock, forge_bin=S.FORGE):
     c = p["contest"]
     out = {"contest": c, "steps": []}
     proj = os.path.join(projd, c)
-    if not os.path.isdir(proj):
-        if not deps:
-            out.update(passed=False, failed_step="a", error="no project tree")
-            return out
-        pj = os.path.join(projd, f".{c}.project.json")
-        os.makedirs(projd, exist_ok=True)
-        json.dump({k: p.get(k) for k in ("contest", "repository", "commit", "scope", "project_root", "npm_root", "npm_cutoff")},
-                  open(pj, "w"))
-        cmd = [sys.executable, "-I", os.path.join(HERE, "project_deps.py"), pj, os.path.join(contests, c), cache, proj]
-        r = subprocess.run(cmd, capture_output=True, text=True)
-        out["steps"].append({"step": "a", "cmd": " ".join(cmd[2:]), "rc": r.returncode})
-        if r.returncode != 0:
-            out.update(passed=False, failed_step="a", error=S.first_error(r.stdout + r.stderr))
-            return out
+    err = check_setup(c, proj, lock)
+    out["steps"].append({"step": "a", "cmd": "setup (deps4.py) matches deps4-lock.json", "rc": 0 if err is None else 1})
+    if err:
+        out.update(passed=False, failed_step="a", error=err)
+        return out
     rootd = os.path.join(proj, p.get("project_root") or "")
     S.write_harness(rootd)
+    out["forge_std"] = "project" if S.project_forge_std(S.read_remappings(rootd)) else "harness"
     scope = [f for f in rel_scope(p) if os.path.exists(os.path.join(rootd, f))]
     rc, log = S.forge(rootd, ["build", "--offline"] + scope, forge_bin=forge_bin)
     out["steps"].append({"step": "c", "cmd": "forge build --offline <%d in-scope files>" % len(scope), "rc": rc})
@@ -107,8 +119,9 @@ def try_project(p, contests, cache, projd, forge_bin=S.FORGE, deps=True):
 
 
 def main():
-    s2f, contests, cache, projd, outj, outmd = sys.argv[1:7]
+    s2f, projd, lockf, outj, outmd = sys.argv[1:6]
     s2 = json.load(open(s2f))
+    lock = json.load(open(lockf))
     res = {p["contest"]: p for p in s2["projects"] if p.get("role") == "reserve"}
     seq = order(res)
     S.ensure_svm()
@@ -116,14 +129,14 @@ def main():
     for c in seq:
         if len(chosen) == PILOT_SIZE:
             break
-        r = try_project(res[c], contests, cache, projd)
+        r = try_project(res[c], projd, lock)
         tried.append(r)
         if r["passed"]:
             chosen.append(c)
-    doc = {"schema": "agentsmith-scout-4-gate/1", "seed": S.SEED, "order": seq, "tried": tried, "pilot": chosen,
+    doc = {"schema": "agentsmith-scout-4b-gate/1", "lock_sha256": S.sha_file(lockf), "seed": S.SEED, "order": seq, "tried": tried, "pilot": chosen,
            "not_tried": [c for c in seq if c not in [t["contest"] for t in tried]]}
     json.dump(doc, open(outj, "w"), indent=1)
-    md = ["# SCOUT-4 build gate log (scripts/scout/gate4.py)", "", f"Seed {S.SEED}. Order: {', '.join(seq)}.", ""]
+    md = ["# SCOUT-4b build gate log (scripts/scout/gate4.py)", "", f"Seed {S.SEED}. Order: {', '.join(seq)}.", ""]
     for t in tried:
         md.append(f"- **{t['contest']}**: {'PASS' if t['passed'] else 'FAIL at step ' + t['failed_step']}"
                   + (f": `{t['error']}`" if t.get("error") else ""))

@@ -23,6 +23,49 @@ rule: one fresh blind agent per test does the hand check. The §10 limit reads i
 
 Both are in the commit that updates `prereg-tools.json` (revision 2; revision 1 was 4ee1179a…078a at c80c3a8).
 
+## E3 (7 Dec 2026, SCOUT-4b, after the first gate found no buildable project; Grok's conditions on 10eb08a)
+The first gate (`gate4-log.md`, `gate4-diagnosis.md`) failed all five projects on setup, not code: no AI had run and no key was
+read. SCOUT-4b is a clean redo with the same design, the same five reserves, seed 20261208 and order. Only the setup changes:
+
+1. **Pinned, fail-loud setup.** `deps4.py` replaces `project_deps.py` for SCOUT-4b. It installs each library at the version the
+   repository itself pins: git submodules at their gitlink commits (`.gitmodules` URLs, nested ones too), and npm packages at
+   their lock-file version (`yarn.lock` / `package-lock.json`), with the tarball's `integrity` checked. It then walks the in-scope
+   import closure and **exits 1 if any import does not resolve**. Network is used only by this setup, never by the gate's builds
+   (`--offline`) or by a proof attempt. Project scripts (code generators, build hooks) are never run.
+   `setup4.py` sets all five up from scratch into a new projects folder, in the gate's order. Its record, `deps4-lock.json`
+   (every library's kind, path, version or commit, URL, pin and folder sha256), is frozen in `prereg-tools.json`. The gate's
+   step a now checks that the setup succeeded and that every library folder still has its locked sha256.
+2. **Setup outcome (before the freeze, no build run):**
+   - althea-liquid-infrastructure: 1 npm library.
+   - asymmetry: 4 npm libraries.
+   - napier: 32 libraries (git submodules).
+   - panoptic: 9 git submodules.
+   - **dittoeth fails setup.** It imports an `interfaces/` folder that its own build script generates (`bun
+     ./scripts/sol-to-isol`). Running project scripts is outside this setup, so dittoeth fails gate step a if the gate reaches
+     it. It is last in the order.
+3. **panoptic and forge-std.** The ask was for the stub test to use the harness's forge-std. Foundry always applies a project's
+   own `remappings.txt` over the config. A context remapping, a config-only mapping and two other variants all lost to it, and
+   overriding it would need an edit of a project file, which §5.3 forbids. panoptic's real failure was that its pinned forge-std
+   submodule was never installed (an empty folder). `deps4.py` now installs it at its pinned commit (74cfb77). The rule is:
+   a project that maps `forge-std/` uses its own pinned copy, and otherwise the harness's copy is used. The gate log records
+   which (`forge_std`). Tests: `test_stub_test_forge_std_source` (both cases, checked against the compiler's input),
+   `test_project_forge_std_is_what_failed_panoptic`.
+4. **Comment stripping kept strings (bug found while building 1).** `scout3_lib.strip_comments` also blanks string literals.
+   Reused in the lint, it turned a price mock written as `encodeWithSignature("latestRoundData()")` into a ban instead of the
+   flag §5.3 asks for. The lint and the setup now use `scout4_lib.strip_comments_keep_strings`.
+   Test: `test_lint_price_mock_by_signature_string_is_flagged`.
+5. **Sub-projects.** A sub-folder with its own `foundry.toml` resolves `src/...` and `test/...` from its own folder, as its own
+   forge root does (napier's two packages). The setup adds those as context remappings next to the sub-project's own remappings.
+6. **Readable gate errors.** `first_error` reports the first specific compiler line, not a bare "Compiler run failed:".
+7. **Installer bugs fixed during setup:** quoted `.gitmodules` values, `.gitmodules` read from git, and the package named by a
+   remapping's `node_modules/` target. All were fixed before this freeze, each with a test.
+8. **Dry run** (`dryrun4b.json`), on two SCOUT-3 projects that built before, with the final tools:
+   - 2023-10-party: 9 pinned submodules installed; 63-file closure, nothing missing.
+   - 2023-01-numoen: no libraries needed; 45-file closure, nothing missing.
+   Both pass the setup check, the build and the stub test, so the new setup does not break a working project.
+9. **Gate re-run.** The gate re-runs on all five from scratch with the frozen lock, writing `gate4b.json` and `gate4b-log.md`.
+   The first gate's files stay as they are. Nothing else changes.
+
 ## Tool-vs-text log
 Any change caused by a mismatch between a tool and the text is logged here with its commit, before the gate runs. Nothing changes
 after the gate.

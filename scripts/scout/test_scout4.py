@@ -390,3 +390,171 @@ def test_grade4_incomplete_project_not_graded(tmp_path):
     res = run(s)
     assert [p["contest"] for p in res["projects"]] == ["c0"] and res["not_graded"][0]["missing"] == ["c1-P05"]
     assert res["K_AI"] == 1 and res["verdict"] == "PILOT-FAIL"
+
+
+# ---------------------------------------------------------------- SCOUT-4b setup (errata E3)
+import base64  # noqa: E402
+import hashlib  # noqa: E402
+import io  # noqa: E402
+import tarfile  # noqa: E402
+
+import deps4 as D  # noqa: E402
+import gate4 as G4  # noqa: E402
+
+
+def git_repo(path, files):
+    for f, t in files.items():
+        p = path / f
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(t)
+    subprocess.run(["git", "init", "-q", str(path)], check=True)
+    subprocess.run(["git", "-C", str(path), "add", "-A"], check=True)
+    subprocess.run(["git", "-C", str(path), "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "x"], check=True)
+    return subprocess.run(["git", "-C", str(path), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+
+
+def npm_tgz(files):
+    b = io.BytesIO()
+    with tarfile.open(fileobj=b, mode="w:gz") as t:
+        for f, txt in files.items():
+            data = txt.encode()
+            i = tarfile.TarInfo("package/" + f)
+            i.size = len(data)
+            t.addfile(i, io.BytesIO(data))
+    return b.getvalue()
+
+
+SOL_IMPORTING = 'pragma solidity 0.8.20;\nimport "@oz/contracts/Lib.sol";\ncontract A { }\n'
+LIB = "pragma solidity 0.8.20;\nlibrary L { }\n"
+
+
+def lock_project(tmp_path, integrity_ok=True):
+    tgz = npm_tgz({"package.json": "{}", "contracts/Lib.sol": LIB})
+    url = "https://registry.invalid/@oz/contracts/-/contracts-1.2.3.tgz"
+    cache = tmp_path / "cache"
+    (cache / "npm").mkdir(parents=True)
+    (cache / "npm" / (hashlib.sha256(url.encode()).hexdigest() + ".tgz")).write_bytes(tgz)  # no network in the test
+    integ = "sha512-" + base64.b64encode(hashlib.sha512(tgz if integrity_ok else b"other").digest()).decode()
+    lockf = {"lockfileVersion": 3, "packages": {"node_modules/@oz/contracts": {"version": "1.2.3", "resolved": url, "integrity": integ}}}
+    repo = tmp_path / "repo"
+    sha = git_repo(repo, {"src/A.sol": SOL_IMPORTING, "package.json": json.dumps({"dependencies": {"@oz/contracts": "1.2.3"}}),
+                          "package-lock.json": json.dumps(lockf)})
+    return {"contest": "syn", "commit": sha, "scope": ["src/A.sol"], "project_root": ""}, repo, cache
+
+
+def test_deps4_installs_the_locked_npm_version(tmp_path):
+    pj, repo, cache = lock_project(tmp_path)
+    doc = D.setup(pj, str(repo), str(cache), str(tmp_path / "out"))
+    assert not doc["missing"] and doc["closure_files"] == 2
+    lib = doc["libraries"][0]
+    assert lib["kind"] == "npm" and lib["version"] == "1.2.3" and lib["path"] == "node_modules/@oz/contracts"
+    assert lib["sha256"] == D.tree_sha(str(tmp_path / "out" / "node_modules" / "@oz" / "contracts"))
+    assert "@oz/contracts/=node_modules/@oz/contracts/" in doc["remappings_added"]
+
+
+def test_deps4_integrity_mismatch_fails(tmp_path):
+    pj, repo, cache = lock_project(tmp_path, integrity_ok=False)
+    with pytest.raises(D.SetupError, match="integrity"):
+        D.setup(pj, str(repo), str(cache), str(tmp_path / "out"))
+
+
+def test_deps4_fails_loudly_when_nothing_pins_the_import(tmp_path):
+    repo = tmp_path / "repo"
+    sha = git_repo(repo, {"src/A.sol": SOL_IMPORTING, "package.json": "{}"})
+    with pytest.raises(D.SetupError, match="no lock file"):
+        D.setup({"contest": "syn", "commit": sha, "scope": ["src/A.sol"], "project_root": ""}, str(repo), str(tmp_path / "c"),
+                str(tmp_path / "out"))
+    repo2 = tmp_path / "repo2"
+    sha = git_repo(repo2, {"src/A.sol": 'pragma solidity 0.8.20;\nimport "./Missing.sol";\ncontract A { }\n'})
+    with pytest.raises(D.SetupError, match="do not resolve"):
+        D.setup({"contest": "syn", "commit": sha, "scope": ["src/A.sol"], "project_root": ""}, str(repo2), str(tmp_path / "c"),
+                str(tmp_path / "out2"))
+    rec = json.load(open(tmp_path / "out2" / ".deps4.json"))
+    assert rec["missing"] == [{"from": "src/A.sol", "import": "./Missing.sol"}]
+
+
+def test_resolve_context_and_longest_prefix():
+    maps = [("", "@a/", "x/"), ("", "@a/b/", "y/"), ("sub/", "@a/", "z/")]
+    import tempfile as tf
+    with tf.TemporaryDirectory() as r:
+        for f in ("x/b/F.sol", "y/F.sol", "z/b/F.sol"):
+            os.makedirs(os.path.join(r, os.path.dirname(f)), exist_ok=True)
+            open(os.path.join(r, f), "w").write("")
+        assert D.resolve(r, "src/A.sol", "@a/b/F.sol", maps) == "y/F.sol"
+        assert D.resolve(r, "sub/A.sol", "@a/b/F.sol", maps) == "z/b/F.sol"   # context beats prefix length
+
+
+def test_gate_step_a_checks_the_lock(tmp_path):
+    proj = tmp_path / "p"
+    (proj / "lib" / "x").mkdir(parents=True)
+    (proj / "lib" / "x" / "F.sol").write_text("a")
+    (proj / ".deps4.json").write_text("{}")
+    lib = {"path": "lib/x", "sha256": D.tree_sha(str(proj / "lib" / "x"))}
+    lock = {"projects": {"c": {"ok": True, "error": None, "libraries": [lib]}}}
+    assert G4.check_setup("c", str(proj), lock) is None
+    (proj / "lib" / "x" / "F.sol").write_text("b")
+    assert "differs" in G4.check_setup("c", str(proj), lock)
+    assert "setup failed" in G4.check_setup("c", str(proj), {"projects": {"c": {"ok": False, "error": "boom", "libraries": []}}})
+
+
+@needs_forge
+@pytest.mark.parametrize("project_maps", [True, False])
+def test_stub_test_forge_std_source(tmp_path, project_maps):
+    # errata E3: a project that maps forge-std uses its own pinned copy (Foundry applies remappings.txt over the config; the
+    # harness cannot override it without editing a project file); one that does not gets the harness's copy
+    root = tmp_path / "p"
+    (root / "src").mkdir(parents=True)
+    (root / "src" / "V.sol").write_text("pragma solidity 0.8.20;\ncontract V { }\n")
+    (root / "foundry.toml").write_text('[profile.default]\nsrc = "src"\n')
+    if project_maps:
+        shutil.copytree(os.path.join(S.TOOLS, "lib", "forge-std"), root / "lib" / "forge-std", symlinks=True)
+        (root / "remappings.txt").write_text("forge-std/=lib/forge-std/src/\n")
+    S.ensure_svm()
+    S.write_harness(str(root))
+    assert S.project_forge_std(S.read_remappings(str(root))) == project_maps
+    (root / "test" / "scout4" / "Gate.t.sol").write_text(G4.STUB.format(target="src/V.sol"))
+    rc, log = S.forge(str(root), ["test", "--offline", "--match-path", "test/scout4/Gate.t.sol"])
+    assert rc == 0 and "[PASS]" in log, log[-1500:]
+    used = json.load(open(next((root / "out-scout4" / "build-info").glob("*.json"))))
+    srcs = " ".join(json.dumps(used.get("input", used)).split('"sources"')[1:2]) or json.dumps(used)
+    assert ("lib/forge-std/src/Test.sol" in srcs) == project_maps
+    assert ("lib-scout4/forge-std/src/Test.sol" in srcs) != project_maps
+
+
+@needs_forge
+def test_project_forge_std_is_what_failed_panoptic(tmp_path):
+    # the SCOUT-4 gate failure, reproduced: the project maps forge-std to an empty (never installed) submodule folder
+    root = tmp_path / "p"
+    (root / "src").mkdir(parents=True)
+    (root / "src" / "V.sol").write_text("pragma solidity 0.8.20;\ncontract V { }\n")
+    (root / "lib" / "forge-std").mkdir(parents=True)
+    (root / "remappings.txt").write_text("forge-std/=lib/forge-std/src/\n")
+    (root / "foundry.toml").write_text('[profile.default]\nsrc = "src"\n')
+    S.ensure_svm()
+    S.write_harness(str(root))
+    (root / "test" / "scout4" / "Gate.t.sol").write_text(G4.STUB.format(target="src/V.sol"))
+    rc, _ = S.forge(str(root), ["test", "--offline", "--match-path", "test/scout4/Gate.t.sol"])
+    assert rc != 0
+
+
+def test_strip_comments_keeps_strings():
+    s = S.strip_comments_keep_strings('import "a/B.sol"; // import "x.sol";\n/* import "y.sol"; */ string t = "// no";')
+    assert D.IMPORT.findall(s) == ["a/B.sol"] and '"// no"' in s
+
+
+def test_lint_price_mock_by_signature_string_is_flagged():
+    body = HEAD + '    function test_x() public {\n        vm.mockCall(address(o), abi.encodeWithSignature("latestRoundData()"), abi.encode(1));\n        assertTrue(true);\n    }\n}\n'
+    r = S.lint(body, names())
+    assert r["status"] == "flag" and [f["rule"] for f in r["findings"]] == ["price-mock"]
+
+
+def test_package_named_by_remapping_target():
+    maps = [("", "@prb/", "node_modules/@prb/math/src/"), ("", "solmate/", "node_modules/solmate/src/")]
+    assert D.package_name(D.target_of("c/A.sol", "@prb/Common.sol", maps)) == "@prb/math"
+    assert D.package_name(D.target_of("c/A.sol", "solmate/utils/X.sol", maps)) == "solmate"
+    assert D.target_of("c/A.sol", "@oz/x/Y.sol", maps) is None
+
+
+def test_gitmodules_quoted_values():
+    t = '[submodule "lib/prb-test"]\n  branch = "release-v0"\n  path = "lib/prb-test"\n  url = "https://github.com/PaulRBerg/prb-test"\n'
+    assert D.gitmodules(t) == {"lib/prb-test": "https://github.com/PaulRBerg/prb-test"}

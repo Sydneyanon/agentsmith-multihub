@@ -79,6 +79,10 @@ def project_setting(root, key):
     return m.group(1).strip() if m else None
 
 
+def project_forge_std(remaps):
+    return any(r.split(":")[-1].startswith(("forge-std/=", "forge-std=")) for r in remaps)
+
+
 def write_harness(root, tools=TOOLS):
     """Adds only new paths (scout4.toml, lib-scout4/forge-std, src-scout4/, script-scout4/, test/scout4/). Nothing existing is
     edited. src/script point at empty folders, so only test/scout4 and what it imports are compiled."""
@@ -87,7 +91,10 @@ def write_harness(root, tools=TOOLS):
     fs = os.path.join(root, "lib-scout4", "forge-std")
     if not os.path.exists(fs):
         shutil.copytree(os.path.join(tools, "lib", "forge-std"), fs, symlinks=True)
-    rem = [r for r in read_remappings(root) if not r.startswith("forge-std/")] + ["forge-std/=lib-scout4/forge-std/src/"]
+    # errata E3: Foundry always applies a project's remappings.txt over the config, so a project that maps forge-std uses its
+    # own pinned copy (installed by deps4.py); otherwise the harness's copy is used
+    proj = read_remappings(root)
+    rem = proj if project_forge_std(proj) else proj + ["forge-std/=lib-scout4/forge-std/src/"]
     libs = [d for d in ("lib", "node_modules") if os.path.isdir(os.path.join(root, d))] + ["lib-scout4"]
     via_ir = project_setting(root, "via_ir") == "true"
     runs = project_setting(root, "optimizer_runs")
@@ -113,6 +120,10 @@ def forge(root, args, timeout=600, forge_bin=FORGE):
 
 
 def first_error(log):
+    """the first specific error line (errata E3: a bare "Compiler run failed:" is skipped in favour of the line that says why)"""
+    for l in log.splitlines():
+        if re.search(r"Error \(\d+\)|error=|not found|No such file|\[FAIL", l):
+            return l.strip()[:300]
     for l in log.splitlines():
         if re.search(r"error|Error|FAIL|panicked|timeout", l):
             return l.strip()[:300]
@@ -154,6 +165,15 @@ SETTER = re.compile(r"\.\s*(set\w*(?:Price|Rate|Answer|Oracle|Twap|Quote)\w*|upd
                     r"setLatest\w*|setRoundData\w*)\s*\(", re.I)
 ROLE_NOTE = re.compile(r"access|permission|unprotected|anyone can|onlyowner|only owner|role|admin|owner|privileg|unauthori|"
                        r"initiali", re.I)
+_TOK = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|//[^\n]*|/\*.*?\*/', re.S)
+
+
+def strip_comments_keep_strings(src):
+    """comments out, string literals kept (errata E3: scout3_lib.strip_comments also blanks strings, which hid import paths
+    from deps4 and signature strings such as "latestRoundData()" from the lint)"""
+    return _TOK.sub(lambda m: m.group(0) if m.group(0)[0] in "\"'" else " ", src)
+
+
 DECL = re.compile(r"\b(?:abstract\s+)?(?:contract|library|interface)\s+([A-Za-z_]\w*)")
 
 
@@ -228,7 +248,7 @@ def lint(test_src, scope_contracts, edited_scope_files=(), place_note=""):
     """-> {"status": "clean"|"flag"|"ban", "findings": [{"rule", "level", "line", "text"}]}.
     ban  = fails §5 rule 3 (or has no assertion, §5 rule 2); the test cannot be PROVEN.
     flag = the hand check must rule on it (price and oracle mocks; a cheatcode target the lint cannot place)."""
-    src = T.strip_comments(test_src)
+    src = strip_comments_keep_strings(test_src)
     names = set(scope_contracts)
     vars_ = _scope_vars(src, names)
     funcs = _functions(src)

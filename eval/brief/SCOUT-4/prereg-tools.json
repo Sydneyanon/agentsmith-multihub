@@ -4,9 +4,9 @@
  "design": {
   "prereg.md": "d36ba82dadc549631465468eac4238507f462ca2ba2e2a76d61ceaf6f688787c"
  },
- "errata.md": "71cc2e76d38556d6df7ab426181410e9cc13b61e504c489180f5364174c5b02a",
+ "errata.md": "24d3b426f0d9b4d47394629ecec7daf7056af326753f6cc3c8088260455f13e9",
  "tools": {
-  "scripts/scout/gate4.py": "c9a93183981addf58e67cf6ad37ce28a3c70006ed272d8001fa3ccefe340c329",
+  "scripts/scout/gate4.py": "e8e03fd1b5b5e8aa8e6f9ca277b7fcdc97d4b825ce2c2576f47932857699c703",
   "scripts/scout/sample4.py": "0101a522aa86dd163f76fa5346918223b3c90b1eef597835a41edce37d193be5",
   "scripts/scout/lists4.py": "9916a3e5d62c15798a3002fc6d95f04d00f55a58ac13e245b2fbfb46f68a5da9",
   "scripts/scout/build_prove4.py": "4098b8d98e5c204e3b9562e48f303be69a6d0b9a374d73b3e079a69281114749",
@@ -14,8 +14,10 @@
   "scripts/scout/build_checks4.py": "9f882ccae99372fa87fd98a2f682bb30ed0361f2ba04087c1c9b0e96960ddc27",
   "scripts/scout/report_text4.py": "3f7128651567bb42ca7c1c3be5827ef0901a0b9bcb2c172f2df7014f260b2dbe",
   "scripts/scout/grade4.py": "081b6fae4a46684686327642ca87b5492d4830e9a64f4fc793f707198739c2e4",
-  "scripts/scout/scout4_lib.py": "2970034b0c84586debb6279449e0f3bc85cf16bc30dcb308f33eca286253494a",
-  "scripts/scout/test_scout4.py": "261affd6f067cb45403427264b8a76b96a57641537e8299cf8721b4f57cee190"
+  "scripts/scout/scout4_lib.py": "78f761337fdfa6c9004a0b0cd090e1e132d42a2a21078ec990b0fc209fddf095",
+  "scripts/scout/test_scout4.py": "32cce71b6068e99f6905c10b8db620e40362c58d106ef70e23ba5610ec9c2782",
+  "scripts/scout/deps4.py": "975f937fc1ca9c5415e59a07d3d181677b81ef08dcfe08fa2c5551731ed43e79",
+  "scripts/scout/setup4.py": "399caea22694691ff56509ebaa5d5f83f29e2039dd095e2e42a4101f4948592d"
  },
  "prompts": {
   "eval/brief/SCOUT-4/prompts/HANDCHECK-template.md": "1c75ff09c832d43553d4c3d2cb7c55535ac57d8f9b1f7844acf8be7b1c516489",
@@ -46,12 +48,16 @@
   "max_tokens_per_known": 1500000,
   "hard_ceiling_tokens": 4000000
  },
- "tests": "python3 -m pytest -q scripts/scout/test_scout4.py: 23 passed (synthetic data; real forge 1.5.1 runs)",
+ "tests": "python3 -m pytest -q scripts/scout/test_scout4.py: 35 passed (synthetic data; real forge 1.5.1 runs); scripts/scout: 64 passed",
  "note": "Frozen before the gate. No tool changes after the gate runs (prereg \u00a78.1).",
- "revision": 2,
+ "revision": 3,
  "supersedes": {
-  "sha256": "4ee1179ab382bb89607b86110661c3b04610d3db4447bd3f2b1267f9988e078a",
-  "commit": "c80c3a8",
-  "why": "errata E2"
+  "sha256": "5ae384feab9fdc3f5a7a0777ac2e8cea1b03b29e6e847aa6d0943dc88e04da6d",
+  "commit": "36969bd",
+  "why": "errata E3 (SCOUT-4b setup)"
+ },
+ "setup": {
+  "eval/brief/SCOUT-4/deps4-lock.json": "2029b835c1ee2c05fd0601218e4ea4f4858a1de8161e722ff0d3ea36d2903d0f",
+  "eval/brief/SCOUT-4/dryrun4b.json": "fab5dfd9363fd07c828bb84d92571a48541541193319c652e31a67ab5198279f"
  }
 }
