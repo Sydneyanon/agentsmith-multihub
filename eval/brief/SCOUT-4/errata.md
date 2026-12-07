@@ -139,3 +139,8 @@ run or proof attempt. In each the text keeps its meaning; the entry says how the
   the first two columns; the grader and the raw file are unchanged. Graded on althea only (panoptic not run: budget), per §8.
   Token figures are lower bounds (T17). The result is written for Grok's review on TSK's instruction; it is not called a pass or
   fail until that review.
+- T19 resolved (7 Dec 2026, on Grok's ask). Cause: `report_text4.py` searches every .md in the findings clone and matched "H-01" in
+  `data/pipidu83-Analysis.md` before `report.md`. The unchanged tool was re-run on a copy of the clone holding only `report.md`
+  (`report_text4-t19.json`): H-01 now comes from report.md line 142; M-01..M-04 are byte-identical to before. Only RC P07-L01's
+  KNOWN.md changed, so only it was re-run blind (fresh agent): SAME, H-01 (`rootcause-t19/`). P01's text was already correct; P08 is
+  AT no graded location, so it has no root-cause check. Re-grade (`result4-althea-t19.json`): unchanged, K_AI 1, K_ENG 1, K_MERGE 1.

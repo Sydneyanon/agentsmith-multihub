@@ -1,0 +1,3 @@
+ROOTCAUSE: SAME
+FINDING: 2024-02-althea-liquid-infrastructure:H-01
+WHY: The test exploits the defect H-01 describes. `_beforeTokenTransfer` pushes `to` into `holders` whenever its balance is 0, so a zero-value `transferFrom(alice, attacker, 0)` adds the attacker to the array again each time. `distribute` then pays once per array entry, and the attacker collects 3x his fair share. The test also shows the contract left stuck in `LockedForDistribution`, which is the "bricking" side of H-01. The test reaches the same flaw by a slightly different path, but the check and the per-entry payout are the same.
