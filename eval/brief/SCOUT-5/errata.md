@@ -34,3 +34,25 @@ done without TSK's word.
 (0 High) and a stated HM pool, so the pass mark's first rule needs one of 2 known Mediums. The run cost covers one contest.
 
 **First-run files kept:** `sample5.json` and `sample5-log.md`.
+
+## E2 (7 Dec 2026, building freeze 2, before any AI): how the tools read §4-§5
+- **upstream/ (§4).** The rule "a GitHub URL on a README line containing 'fork'" finds nothing for ramses: its README says "forked
+  intact from Univ2 and UniV3" on one line and links Uniswap/v3-core's audits on the next. The tool reads the rule as: **a GitHub
+  repository linked within 2 lines of a line containing "fork"**, the contest's own organisation excluded. For ramses this gives
+  Uniswap/v3-core at d8b1c63 (69 `.sol` files). No v2 or periphery repository is linked, so none is fetched.
+- **KNOWN/ (§4).** The README's "Publicly Known Issues" section links a preliminary known-issues repository
+  (`<contest>-known-issues`). The tool fetches it when linked. For ramses it cannot be cloned (private or removed), which is
+  recorded. KNOWN/ holds the contest README and `4naly3er-report.md`; ramses has no bot report. The README also links a repository
+  of invalidated submissions. That is judging output (contamination), so it is never fetched.
+- **Report texts (§5).** As learned in SCOUT-4 T19, report texts for root cause come from the findings repository's `report.md`
+  only (`rc5.py texts`, using `report_text4.section` unchanged).
+- **ROOTCAUSE-ANY (§5).** Every hand-check PASS gets ROOTCAUSE-ANY, and a PASS AT a graded location also gets SCOUT-4's check
+  there. A SAME from either counts. If one says SAME and the other DIFFERENT about the same finding, TSK rules (`grade5.py`).
+- **Team base.** MAP also writes `test/scout4/ScoutBase.sol` (a deploy-and-initialize base), which later bundles start from,
+  so each hunter does not rebuild the deployment.
+- **Wrappers.** Echidna and Medusa compile through crytic-compile's Foundry platform with the harness config. Their corpora live
+  outside the project tree, because Echidna's Foundry reproducers would otherwise be compiled into the next run. Medusa's
+  compile target is the absolute project path. Each wrapper writes its full log to `project/<root>/.scout5/`, and the per-agent
+  run counter sits outside the bundle (as SCOUT-4 E2).
+- **Costs per agent** are read from each completion notice and written to `raw/usage5.tsv` as `<contest>-<STAGE or attempt id or
+  HC-/RC- id>\t<tokens>`.

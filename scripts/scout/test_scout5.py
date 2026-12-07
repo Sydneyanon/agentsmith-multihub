@@ -62,3 +62,86 @@ def test_famous_list_is_written():
 def test_separate_also_found_paragraph_counts():
     body = "\n*Submitted by [a](u)*\n\n*Also found by [b](u), [c](u)*\n\n### Impact\n[d](u)\n"
     assert key5.finders(body) == ["a", "b", "c"]
+
+
+# ---- freeze 2 tools
+import json as _json  # noqa: E402
+import tempfile  # noqa: E402
+import build_hunt5  # noqa: E402
+import grade5  # noqa: E402
+import lists5  # noqa: E402
+import scout5_lib  # noqa: E402
+
+FINDINGS = [{"id": "M-01", "severity": "Medium", "n": 3}, {"id": "M-02", "severity": "Medium", "n": 20}]
+
+
+def test_payout_formula_by_hand():
+    # pies: M-01 3*0.9^2=2.43, M-02 3*0.9^19; AI joins M-01 -> pie 3*0.9^3=2.187 split 4 -> 0.54675
+    tot = 3 * 0.9 ** 3 + 3 * 0.9 ** 19
+    assert abs(grade5.payout(FINDINGS, 1000, {"M-01"}) - 1000 * (3 * 0.9 ** 3 / 4) / tot) < 1e-9
+    assert grade5.payout(FINDINGS, 1000, set()) == 0
+    assert abs(grade5.payout(FINDINGS, 1000, {"M-01"}, 1.3) / grade5.payout(FINDINGS, 1000, {"M-01"}) - 1.3) < 1e-9
+
+
+def test_best_credit_each_finding_once():
+    c = grade5.best_credit({"a": {"M-01"}, "b": {"M-01", "M-02"}}, FINDINGS, 1000)
+    assert sorted(c.values()) == ["M-01", "M-02"]
+    c = grade5.best_credit({"a": {"M-01"}, "b": {"M-01"}}, FINDINGS, 1000)
+    assert list(c.values()) == ["M-01"]
+
+
+def _rc(d, name, text):
+    open(os.path.join(d, name), "w").write(text)
+
+
+def test_known_of_rules():
+    d = tempfile.mkdtemp()
+    _rc(d, "RC-x-L01.md", "ROOTCAUSE: SAME\nFINDING: c:M-01\nWHY: .")
+    _rc(d, "RC-ANY-x.md", "ROOTCAUSE: SAME\nFINDING: M-02\nWHY: .")
+    assert grade5.known_of("x", d, {}, {"M-01", "M-02"}, {"L01": ["M-01"]}) == {"M-01", "M-02"}
+    _rc(d, "RC-ANY-y.md", "ROOTCAUSE: UNSURE\nFINDING: none\n")
+    try:
+        grade5.known_of("y", d, {}, {"M-01"}, {})
+        assert False
+    except grade5.Unsettled:
+        pass
+    assert grade5.known_of("y", d, {"y": {"rootcause": {"ANY": "SAME:M-01"}}}, {"M-01"}, {}) == {"M-01"}
+    # conflict: AT says DIFFERENT for M-01's location, ANY says SAME M-01
+    _rc(d, "RC-z-L01.md", "ROOTCAUSE: DIFFERENT\nFINDING: none\n")
+    _rc(d, "RC-ANY-z.md", "ROOTCAUSE: SAME\nFINDING: M-01\n")
+    try:
+        grade5.known_of("z", d, {}, {"M-01"}, {"L01": ["M-01"]})
+        assert False
+    except grade5.Unsettled:
+        pass
+
+
+def test_lists5_top_hm_only():
+    items = [{"file": "a.sol", "function": f"f{i}", "lines": [i, i + 1], "what": "w", "severity": s, "found_by": "echidna"}
+             for i, s in enumerate(["Low", "High", "Medium"] + ["Medium"] * 12)]
+    text = "## RANKED\n```json\n" + _json.dumps({"anomalies": items}) + "\n```\n"
+    d = lists5.project_list("2099-01-x", text)
+    assert d["hm_items"] == 14 and len(d["attempts"]) == 10
+    assert all(a["items"][0]["severity"] != "Low" for a in d["attempts"])
+    assert {a["items"][0]["function"] for a in d["attempts"]} == {f"f{i}" for i in range(1, 11)}
+
+
+def test_fork_urls_within_two_lines():
+    readme = "intro\n- forked from Univ3 live code\n- see [audits](https://github.com/Uniswap/v3-core/tree/main/audits)\n" \
+             "far\nfar\nfar\n[x](https://github.com/other/repo)\n[c4](https://github.com/code-423n4/2024-x)"
+    assert build_hunt5.fork_urls(readme) == [("Uniswap", "v3-core")]
+    assert build_hunt5.known_issue_repos("[k](https://github.com/code-423n4/2024-10-x-known-issues)") == \
+        ["code-423n4/2024-10-x-known-issues"]
+
+
+def test_hunt_md_fills_every_stage():
+    pd = os.path.join(HERE, "..", "..", "eval", "brief", "SCOUT-5", "prompts")
+    for st in scout5_lib.STAGES:
+        md = build_hunt5.hunt_md(pd, st, "root", 7, "1,000")
+        assert "{" + "task}" not in md and "{candidates}" not in md and "7 runs" in md
+        assert ("## RANKED" in md) == (st == "TRIAGE")
+
+
+def test_wrapper_limits_and_offline():
+    t = scout5_lib.wrapper_text("medusa", "r", "/x/c.log", 5)
+    assert "FOUNDRY_OFFLINE=true" in t and "-ge 5" in t and "--foundry-compile-all" in t
