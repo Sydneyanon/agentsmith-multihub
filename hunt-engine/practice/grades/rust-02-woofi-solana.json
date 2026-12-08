@@ -1,0 +1,39 @@
+{
+ "n": "rust-02",
+ "contest": "2024-09-woofi-swap-on-solana",
+ "platform": "Sherlock (repo sherlock-audit/2024-08-woofi-solana-deployment)",
+ "family": "Solana / Anchor 0.29",
+ "date": "2026-12-08",
+ "run": "rust-track/runs/woofi-solana",
+ "judged_hm": 5,
+ "claims": 4,
+ "claims_proven": 4,
+ "matched": {
+  "A-01": "M-03 (same account passed as woopool_to/from and woopool_quote, Anchor write-back overwrites state)",
+  "A-02": "H-01 (seeds() misses the bump, rebate vault can never sign)",
+  "A-03": "M-02 (create_oracle / create_pool have no admin check)"
+ },
+ "unmatched_claims": [
+  "B-01 = C-01 (both chain reviewers, one claim): zero-amount swap refreshes the oracle timestamp, stale-price check bypassed"
+ ],
+ "found": 3,
+ "found_first_pass_only": 3,
+ "recall": 0.6,
+ "precision": 0.75,
+ "missed": [
+  "H-02 swap does not check that the quote pool's quote token equals its own token (chain reviewer C SAW it and dropped it as admin-only; with A-03 anyone can create such a pool)",
+  "M-01 rebate_info created by a secondary admin can never be claimed (first pass SAW it and dropped it as hidden behind A-02)"
+ ],
+ "miss_types": {"seen but dropped": 2},
+ "est_payout_usd": 4247,
+ "est_payout_first_pass_only": 4247,
+ "hm_pool_usd": 23600,
+ "pool_source": "Sherlock contest API, contest 535: prize_pool 23,600 (contest rewards 37,600 incl. lead auditor fixed pay)",
+ "payout_note": "Sherlock pays differently; the C4 formula is used as for the other grades. M-03 (we and 1 other) carries most of the value",
+ "tokens": 515000,
+ "tokens_split": {"first_pass": 152606, "chain_b": 175243, "chain_c": 145159, "orchestration_estimate": 42000},
+ "proof_harness": "real SBF builds (cargo build-sbf, platform-tools) loaded into solana-program-test 1.18.26 from a separate test crate, because the program pins solana-program 1.17.31; Pyth accounts written directly, no stubs",
+ "fuzz_confirm": "no separate fuzz run; reviewers ran swap-math round-trip and split-trade probes, no new findings",
+ "blind": false,
+ "note": "practice only, never a score: an old contest the model may have seen in training, so recall is an upper bound"
+}
