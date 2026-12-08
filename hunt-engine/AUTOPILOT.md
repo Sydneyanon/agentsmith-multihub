@@ -44,6 +44,9 @@ ranks open contests by expected profit into `bounties/ranked.json`. The system r
 in `bounties/selected.json`, one at a time, highest expected profit first:
 clone at the contest commit -> setup -> Opus first pass (keeps small things) -> chain step by Opus + Fable ->
 every claim needs a proof that replays -> short fuzz confirm -> write the report.
+Between the two chain reviewers, move the first one's files aside and delete `workspace/out*` and `workspace/cache*`: on Basin
+the second reviewer could see the first one's build file names. A live bounty also follows `LIVE-READINESS.md`, every step,
+before a claim is shown to TSK.
 The report is plain English, one per bounty, in `bounties/reports/<slug>.json` (the body `tools/post_report.py` posts to the hub's Report tab;
 until that tab is deployed the file is the report): what we found, how sure we are, the proof command, estimated payout and how crowded the finding is likely to
 be. Then stop. TSK reads it and submits himself.
