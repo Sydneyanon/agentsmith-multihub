@@ -32,6 +32,11 @@ describe("every registered route is either explicitly public or requires the tok
     for (const [m, u] of [["GET", "/v1/bounties/reports"], ["GET", "/v1/bounties/reports/some-slug"], ["POST", "/v1/council/participant/hunt-reports"], ["GET", "/public/reports.json"], ["GET", "/bounties/reports"]]) expect(isPublicRequest(m!, u!), `${m} ${u}`).toBe(false);
   });
 
+  it("the X bounty feed (0055) adds no public route: hunt ticks, hack notes and the hunting list need a token", () => {
+    for (const r of ["GET /v1/bounties/hunting", "POST /v1/bounties/:id/hunt", "GET /v1/bounties/hacks", "GET /v1/bounties/hacks/:id", "POST /v1/council/participant/hack-notes"]) expect(routes.some((x) => `${x.method} ${x.url}` === r), r).toBe(true);
+    for (const [m, u] of [["GET", "/v1/bounties/hunting"], ["POST", "/v1/bounties/x1/hunt"], ["GET", "/v1/bounties/hacks"], ["GET", "/v1/bounties/hacks/x1"], ["POST", "/v1/council/participant/hack-notes"], ["GET", "/public/hacks.json"]]) expect(isPublicRequest(m!, u!), `${m} ${u}`).toBe(false);
+  });
+
   it("an unauthenticated client cannot reach any /v1 route by mangling the path", async () => {
     for (const url of ["/v1/research/overview", "//v1/research/overview", "/V1/research/overview", "/v1/research/overview/", "/v1%2Fresearch/overview"]) {
       expect((await app.inject({ method: "GET", url })).statusCode, url).toBe(401);

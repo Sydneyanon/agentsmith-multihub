@@ -9,6 +9,8 @@ import { addCorrection, CORRECTABLE, decideDuplicate, setBountySourceEnabled } f
 import { ADAPTERS } from "./adapters.js";
 import { decideSuggestion, listSuggestions, scoutRuns } from "./suggestions.js";
 import { huntReport, latestHuntReports, SLUG_RE } from "./hunt-reports.js";
+import { hackNote, hackQuery, listHackNotes } from "./hack-notes.js";
+import { HuntSelectError, huntingList, setHuntSelection } from "./hunt-select.js";
 import { BountyError } from "./types.js";
 import { renderTvPage } from "./tv-page.js";
 import { HUB_CSP, HUB_HSTS } from "../hub-static.js";
@@ -46,6 +48,14 @@ function fail(reply: FastifyReply, error: unknown) {
 
 function suggestionsFail(reply: FastifyReply, error: unknown) {
   if ((error as { code?: unknown } | null)?.code === "42P01") return reply.code(503).send({ error: "suggestions_not_installed", message: "migration 0053_bounty_suggestions is not applied in this database" });
+  return xFeedFail(reply, error);
+}
+
+/** 0055 (X feed, hunt tick, hack notes): a missing table or column means the migration is not applied */
+function xFeedFail(reply: FastifyReply, error: unknown) {
+  const code = (error as { code?: unknown } | null)?.code;
+  if (code === "42P01" || code === "42703") return reply.code(503).send({ error: "x_feed_not_installed", message: "migration 0055_x_bounty_feed is not applied in this database" });
+  if (error instanceof HuntSelectError) return reply.code(error.status).send({ error: error.code, message: error.message });
   return fail(reply, error);
 }
 
@@ -120,7 +130,8 @@ export function registerBountyRoutes(app: FastifyInstance, pool: Pool | undefine
   app.post("/v1/bounties/suggestions/:id/:decision", async (request, reply) => {
     if (need(reply)) return reply;
     try {
-      const p = z.object({ id, decision: z.enum(["approve", "reject"]) }).parse(request.params);
+      // approve / reject: a 0053 suggestion still waiting; dismiss: an entry already on the list (0055)
+      const p = z.object({ id, decision: z.enum(["approve", "reject", "dismiss"]) }).parse(request.params);
       const b = z.object({ note: z.string().trim().max(300).regex(/^[^\r\n]*$/, "one line").optional() }).strict().parse(request.body ?? {});
       const r = await decideSuggestion(pool!, p.id, p.decision, OPERATOR, b.note || null);
       cached = null;
@@ -141,6 +152,33 @@ export function registerBountyRoutes(app: FastifyInstance, pool: Pool | undefine
       reply.header("cache-control", "no-store");
       return r ?? reply.code(404).send({ error: "not_found", message: "no report for this bounty" });
     } catch (error) { return reportsFail(reply, error); }
+  });
+  // 0055: the owner's hunt tick. GET lists what is selected now (the hunting loop reads it) and the last 100 changes; owner only.
+  app.get("/v1/bounties/hunting", async (_request, reply) => {
+    if (need(reply)) return reply;
+    try { reply.header("cache-control", "no-store"); return await huntingList(pool!); } catch (error) { return xFeedFail(reply, error); }
+  });
+  app.post("/v1/bounties/:id/hunt", async (request, reply) => {
+    if (need(reply)) return reply;
+    try {
+      const programId = id.parse((request.params as { id: string }).id);
+      const b = z.object({ selected: z.boolean(), note: z.string().trim().max(300).regex(/^[^\r\n]*$/, "one line").optional(), bond_acknowledged: z.boolean().optional() }).strict().parse(request.body ?? {});
+      const r = await setHuntSelection(pool!, programId, { selected: b.selected, note: b.note || null, bondAcknowledged: b.bond_acknowledged === true });
+      return r;
+    } catch (error) { return xFeedFail(reply, error); }
+  });
+  // 0055: Grok's hack notes, owner only (never public). ?before=YYYY-MM-DD (dated before), ?since=YYYY-MM-DD, ?days=60 (last 60 days).
+  app.get("/v1/bounties/hacks", async (request, reply) => {
+    if (need(reply)) return reply;
+    try { reply.header("cache-control", "no-store"); return await listHackNotes(pool!, hackQuery.parse(request.query ?? {})); } catch (error) { return xFeedFail(reply, error); }
+  });
+  app.get("/v1/bounties/hacks/:id", async (request, reply) => {
+    if (need(reply)) return reply;
+    try {
+      const n = await hackNote(pool!, id.parse((request.params as { id: string }).id));
+      reply.header("cache-control", "no-store");
+      return n ?? reply.code(404).send({ error: "not_found", message: "no such hack note" });
+    } catch (error) { return xFeedFail(reply, error); }
   });
   app.get("/v1/bounties/:id", async (request, reply) => {
     if (need(reply)) return reply;

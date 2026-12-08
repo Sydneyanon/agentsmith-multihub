@@ -4,7 +4,8 @@ import { canonicalFromUrl, nameKey, normaliseUrl } from "./canonical.js";
 import { classifyXUrl, cleanTitle, embeddedData, extractOpportunities, htmlToDocument, parseOembed } from "./extract.js";
 import { assertPublicHttpUrl, createHttpGet, robotsAllows } from "./http.js";
 import { amountsIn, parseTierText, usdComparable } from "./money.js";
-import { scoreProgramme, SCORING_VERSION } from "./rank.js";
+// bounty-rank/2 stays pinned here (scoreProgrammeV2); bounty-rank/3 is tested in rank.test.ts
+import { scoreProgrammeV2 as scoreProgramme, SCORING_VERSION, SCORING_VERSION_V2 } from "./rank.js";
 import { resolveProgramme, type ObservationInput } from "./resolve.js";
 import { classifyEligibility } from "./eligibility.js";
 import { BOARD_JSON, EMPTY_HP_PAGE, fakeHttp, fixture, HACKENPROOF_HTML, IMMUNEFI_JSON, SHERLOCK_HTML, standardRoutes } from "./testing/fixtures.js";
@@ -313,7 +314,7 @@ describe("ranking", () => {
   it("is deterministic and explains every component", () => {
     const a = scoreProgramme(confirmed, { now: NOW, firstSeenAt: NOW.toISOString(), sourceCount: 1 });
     expect(scoreProgramme(confirmed, { now: NOW, firstSeenAt: NOW.toISOString(), sourceCount: 1 })).toEqual(a);
-    expect(a.version).toBe(SCORING_VERSION);
+    expect(a.version).toBe(SCORING_VERSION_V2);
     expect(a.components.reward.score).toBe(100); expect(a.components.credibility.score).toBe(100); expect(a.components.completeness.score).toBe(100);
     expect(a.explanation.join("\n")).toMatch(/reward 100 × 0.35: stated maximum 16,000,000 USD-equivalent/);
   });
@@ -433,8 +434,9 @@ describe("project_announced: likely vs confirmed, and no silent upgrade", () => 
     // ... or a NEW observation of the post, assessed under the current rules (a re-import)
     expect(resolveProgramme([stamped()], NOW).announcement).toMatchObject({ strength: "likely", trigger: "observation" });
   });
-  it("scores are versioned: bounty-rank/2 carries the new credibility", () => {
-    expect(SCORING_VERSION).toBe("bounty-rank/2");
+  it("scores are versioned: bounty-rank/2 carries the new credibility (kept computable); bounty-rank/3 is current", () => {
+    expect(SCORING_VERSION_V2).toBe("bounty-rank/2");
+    expect(SCORING_VERSION).toBe("bounty-rank/3");
   });
 });
 

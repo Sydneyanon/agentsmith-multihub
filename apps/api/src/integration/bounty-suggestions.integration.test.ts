@@ -15,6 +15,8 @@ import { migratedTestDatabase, REPO_ROOT, skipIntegration, type TestDatabase } f
  * participant token cannot decide), and that no URL is ever fetched (the bounty HTTP client records every call; it must stay empty).
  * Plus: approve goes through the normal intake (an x-scout observation and a programme), decisions are final, rows cannot be
  * deleted or rewritten, capability gaps are served, and the rollback restores the catalog.
+ * Since 0055 (X feed) a posted entry goes straight into the intake (status 'listed'); the approve / reject path is exercised on rows
+ * stored the 0053 way ('suggested', inserted directly), which must keep working. The X-feed rules are in x-feed.integration.test.ts.
  */
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 120_000 });
 const TOKEN = randomBytes(36).toString("base64url");
@@ -55,7 +57,8 @@ describe.skipIf(skipIntegration)("bounty suggestions (0053)", () => {
     expect((await db.pool.query("SELECT count(*)::int AS n FROM bounty_suggestions")).rows[0].n).toBe(0);
     const g = await req(grok.token, "POST", ROUTE, body("a"));
     expect(g.statusCode, g.body).toBe(201);
-    expect(g.json()).toMatchObject({ duplicate: false, suggestion: { status: "suggested", source: "x-scout", created_by: "grok", deadline: "2026-12-31", needed_capability: "rust-anchor", coverage: { covered: false } } });
+    // 0055: no approve step, the entry is on the list at once
+    expect(g.json()).toMatchObject({ duplicate: false, suggestion: { status: "listed", source: "x-scout", created_by: "grok", deadline: "2026-12-31", needed_capability: "rust-anchor", coverage: { covered: false } }, programme: { matched_existing: false } });
   });
 
   it("a bad body is 400 and stores nothing", async () => {
@@ -89,8 +92,15 @@ describe.skipIf(skipIntegration)("bounty suggestions (0053)", () => {
     expect((await req(grok.token, "POST", ROUTE, body("over2"))).statusCode).toBe(429);
   });
 
+  // rows stored the 0053 way: still waiting for the owner's approval
+  const legacy = async (i: string) => (await db.ownerPool.query(`INSERT INTO bounty_suggestions (title, url, url_key, source_url, platform, max_reward_text, scope_summary, code_url, deadline, kind, needed_capability, created_by, created_token, created_at)
+    VALUES ($1, $2, $2, $3, 'Example', 'up to $40,000', 'SYNTHETIC: Vault.sol', NULL, '2026-12-31', 'contract', 'rust-anchor', 'grok', $4, now() - interval '30 hours') RETURNING id`,
+    [`SYNTHETIC legacy ${i}`, `https://contests.example/legacy/${i}`, `https://x.com/scout/status/legacy-${i}`, grok.token_id])).rows[0].id as string;
+  let legacyA = ""; let legacyD = "";
+
   it("approve and reject: owner only; participant tokens cannot list or decide", async () => {
-    const id = (await db.pool.query("SELECT id FROM bounty_suggestions WHERE url_key = 'https://contests.example/c/a'")).rows[0].id as string;
+    legacyA = await legacy("a"); legacyD = await legacy("d");
+    const id = legacyA;
     for (const t of [grok.token, claude.token]) {
       expect((await req(t, "POST", `/v1/bounties/suggestions/${id}/approve`, {})).statusCode).toBe(401);
       expect((await req(t, "POST", `/v1/bounties/suggestions/${id}/reject`, {})).statusCode).toBe(401);
@@ -101,13 +111,13 @@ describe.skipIf(skipIntegration)("bounty suggestions (0053)", () => {
   });
 
   it("approve hands the suggestion to the normal intake (x-scout observation, a programme on the board); the decision is final", async () => {
-    const id = (await db.pool.query("SELECT id FROM bounty_suggestions WHERE url_key = 'https://contests.example/c/a'")).rows[0].id as string;
+    const id = legacyA;
     const r = await req(TOKEN, "POST", `/v1/bounties/suggestions/${id}/approve`, { note: "SYNTHETIC ok" });
     expect(r.statusCode, r.body).toBe(200);
     expect(r.json()).toMatchObject({ status: "approved", decided_by: "operator", decision_note: "SYNTHETIC ok" });
     const programId = r.json().program_id as string;
     const obs = (await db.pool.query("SELECT source_key, source_ref, source_url FROM bounty_observations WHERE program_id = $1", [programId])).rows;
-    expect(obs).toEqual([{ source_key: "x-scout", source_ref: `x-scout:${id}`, source_url: "https://x.com/scout/status/a" }]);
+    expect(obs).toEqual([{ source_key: "x-scout", source_ref: `x-scout:${id}`, source_url: "https://x.com/scout/status/legacy-a" }]);
     const detail = await req(TOKEN, "GET", `/v1/bounties/${programId}`);
     expect(detail.statusCode).toBe(200);
     const again = await req(TOKEN, "POST", `/v1/bounties/suggestions/${id}/reject`, {});
@@ -116,7 +126,11 @@ describe.skipIf(skipIntegration)("bounty suggestions (0053)", () => {
   });
 
   it("reject keeps the row; a missing id is 404; rows cannot be deleted and the scout's fields cannot change", async () => {
-    const id = (await db.pool.query("SELECT id FROM bounty_suggestions WHERE url_key = 'https://contests.example/c/d'")).rows[0].id as string;
+    const id = legacyD;
+    // a listed (0055) entry cannot be approved or rejected: it is already on the list; it can be dismissed
+    const listed = (await db.pool.query("SELECT id FROM bounty_suggestions WHERE url_key = 'https://contests.example/c/d'")).rows[0].id as string;
+    expect((await req(TOKEN, "POST", `/v1/bounties/suggestions/${listed}/approve`, {})).statusCode).toBe(409);
+    expect((await req(TOKEN, "POST", `/v1/bounties/suggestions/${id}/dismiss`, {})).statusCode).toBe(409); // a waiting 0053 row is rejected, not dismissed
     expect((await req(TOKEN, "POST", `/v1/bounties/suggestions/${id}/reject`, { note: "two\nlines" })).statusCode).toBe(400);
     const r = await req(TOKEN, "POST", `/v1/bounties/suggestions/${id}/reject`, { note: "SYNTHETIC not a security bounty" });
     expect([r.statusCode, r.json().status, r.json().program_id, r.json().decision_note]).toEqual([200, "rejected", null, "SYNTHETIC not a security bounty"]);
@@ -124,7 +138,7 @@ describe.skipIf(skipIntegration)("bounty suggestions (0053)", () => {
     // the trigger refuses even the owner; the runtime role is refused earlier still (no DELETE grant) when tests run as it
     await expect(db.ownerPool.query("DELETE FROM bounty_suggestions WHERE id = $1", [id])).rejects.toThrow(/kept/);
     await expect(db.pool.query("DELETE FROM bounty_suggestions WHERE id = $1", [id])).rejects.toThrow(/kept|permission denied/);
-    const open = (await db.pool.query("SELECT id FROM bounty_suggestions WHERE status = 'suggested' LIMIT 1")).rows[0].id as string;
+    const open = (await db.pool.query("SELECT id FROM bounty_suggestions WHERE status = 'listed' LIMIT 1")).rows[0].id as string;
     await expect(db.pool.query("UPDATE bounty_suggestions SET url = 'https://evil.example/' WHERE id = $1", [open])).rejects.toThrow(/cannot change/);
   });
 
@@ -141,7 +155,7 @@ describe.skipIf(skipIntegration)("bounty suggestions (0053)", () => {
   it("grok reads back its suggestions with the owner's reasons; claude cannot", async () => {
     const g = await req(grok.token, "GET", `${ROUTE}?status=rejected`);
     expect(g.statusCode).toBe(200);
-    expect(g.json().items).toEqual([expect.objectContaining({ url: "https://contests.example/c/d", status: "rejected", decision_note: "SYNTHETIC not a security bounty" })]);
+    expect(g.json().items).toEqual([expect.objectContaining({ url: "https://contests.example/legacy/d", status: "rejected", decision_note: "SYNTHETIC not a security bounty" })]);
     expect(Object.keys(g.json().items[0]).sort()).toEqual(["created_at", "decided_at", "decision_note", "id", "needed_capability", "status", "title", "url"]);
     expect((await req(claude.token, "GET", ROUTE)).statusCode).toBe(403);
     expect((await req(TOKEN, "GET", ROUTE)).statusCode).toBe(401);
@@ -183,6 +197,8 @@ describe.skipIf(skipIntegration)("bounty suggestions (0053)", () => {
     await db.ownerPool.query("ROLLBACK").catch(() => undefined);
     const fresh = await migratedTestDatabase();
     try {
+      // 0055 builds on 0053: it is rolled back first (it refuses nothing on a clean database)
+      await fresh.ownerPool.query(readFileSync(join(REPO_ROOT, "db/rollbacks/0055_x_bounty_feed.rollback.sql"), "utf8"));
       await fresh.ownerPool.query(rollback);
       expect((await fresh.ownerPool.query("SELECT to_regclass('bounty_suggestions') AS a, to_regclass('bounty_scout_runs') AS b")).rows[0]).toEqual({ a: null, b: null });
       expect((await fresh.ownerPool.query("SELECT count(*)::int AS n FROM bounty_sources WHERE source_key = 'x-scout'")).rows[0].n).toBe(0);

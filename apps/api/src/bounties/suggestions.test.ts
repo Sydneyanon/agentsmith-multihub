@@ -10,7 +10,9 @@ const body = (over: Record<string, unknown> = {}) => ({ title: "SYNTHETIC Vault 
 let n = 0;
 const row = (over: Partial<SuggestionRow> = {}): SuggestionRow => ({ id: `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}`, title: "t", url: `https://e.example/${n}`, source_url: "https://x.com/a/status/1",
   platform: "p", max_reward_text: "", scope_summary: "", code_url: null, deadline: null, kind: "contract", needed_capability: "rust-anchor", source: "x-scout", created_by: "grok",
-  created_at: "2026-12-05T00:00:00.000Z", status: "suggested", decided_by: null, decided_at: null, decision_note: null, program_id: null, ...over });
+  created_at: "2026-12-05T00:00:00.000Z", status: "suggested", decided_by: null, decided_at: null, decision_note: null, program_id: null,
+  official_link_kind: null, unverified_link: null, poster_handle: null, poster_is_project: false, project_account_evidence_url: null, trust_level: null, trust_score: null, trust_basis: null,
+  payout_model: null, bond_required: false, bond_text: null, reward_pool_text: null, code_tags: [], chains: [], match_basis: null, ...over });
 
 describe("the submission contract", () => {
   it("accepts the documented body; deadline may be a date or a date-time; the capability is lower-cased", () => {

@@ -334,6 +334,8 @@ describe.skipIf(skipIntegration)("repository acquisition over real Postgres", ()
       // suggested bounties (0053): one suggestion table and one disabled source row; nothing fetched, no acquisition table
       "0053_bounty_suggestions.sql",
       // hunt reports (0054): one append-only report table; nothing fetched, no acquisition table
-      "0054_hunt_reports.sql"]);
+      "0054_hunt_reports.sql",
+      // X bounty feed (0055): sightings, hunt ticks and hack notes, stored as text; nothing fetched, no acquisition table
+      "0055_x_bounty_feed.sql"]);
   });
 });

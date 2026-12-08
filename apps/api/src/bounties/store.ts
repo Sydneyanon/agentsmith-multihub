@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
 import { canonicalFromUrl, isSherlockAppId, nameKey } from "./canonical.js";
-import { scoreProgramme, SCORING_VERSION } from "./rank.js";
+import { scoreProgramme, scoreProgrammeV2, SCORING_VERSION, type HackFact, type XFacts } from "./rank.js";
 import { resolveProgramme, type ObservationInput, type Resolution, type SourceKind } from "./resolve.js";
 import { ATTRIBUTION_RULES, BountyError, type ExtractedOpportunity } from "./types.js";
 
@@ -40,7 +40,9 @@ async function addDuplicateCandidate(q: Q, a: string, b: string, reason: string)
  * 3. a name-only opportunity joins a programme only when exactly one programme has exactly that normalised name;
  * 4. otherwise a new programme is created, and same-name programmes elsewhere become possible duplicates for review (never merged).
  */
-export async function upsertObservation(q: Q, input: { sourceKey: string; item: ExtractedOpportunity; extractionMethod: string; sourceUrl: string | null; checkId?: string | null; importId?: string | null; now: Date }): Promise<UpsertOutcome> {
+export async function upsertObservation(q: Q, input: { sourceKey: string; item: ExtractedOpportunity; extractionMethod: string; sourceUrl: string | null; checkId?: string | null; importId?: string | null; now: Date;
+  /** a programme already found by its normalised official link (x-feed.ts): used when no platform key matches, before the name rule */
+  officialLinkMatch?: string | null }): Promise<UpsertOutcome> {
   const { item, sourceKey, now } = input;
   const fields = { ...item } as Record<string, unknown>; delete fields.sourceRef;
   const sha = contentHash(fields);
@@ -63,7 +65,9 @@ export async function upsertObservation(q: Q, input: { sourceKey: string; item: 
   if (canonical) {
     const r = await q.query<{ id: string }>("SELECT id FROM bounty_programs WHERE canonical_key = $1", [canonical.key]);
     if (r.rows[0]) { programId = await live(q, r.rows[0].id); matchBasis = "canonical_key"; }
-  } else {
+  }
+  if (!programId && input.officialLinkMatch) { programId = await live(q, input.officialLinkMatch); matchBasis = "official_link"; }
+  else if (!canonical) {
     const r = await q.query<{ id: string }>("SELECT id FROM bounty_programs WHERE name_key = $1 AND merged_into IS NULL ORDER BY first_seen_at", [nk]);
     if (r.rows.length === 1) { programId = r.rows[0]!.id; matchBasis = "name_exact"; }
   }
@@ -139,12 +143,39 @@ export async function recomputeProgram(q: Q, programId: string, now: Date, ctx: 
      WHERE id = $1`,
     [programId, JSON.stringify(r.resolved), r.status, r.statusBasis, r.verification, r.projectName.slice(0, 300), nameKey(r.projectName), lastSeen, now, r.lastVerifiedAt, isNew || stable(before) !== stable(after), key,
       after.verificationStrength, evidence === null ? null : JSON.stringify(evidence)]);
-  const score = scoreProgramme(r, { now, firstSeenAt: old.first_seen_at.toISOString(), sourceCount: new Set(inputs.map((o) => o.sourceKey)).size });
-  await q.query(
-    `INSERT INTO bounty_scores (program_id, scoring_version, computed_at, priority, components, explanation) VALUES ($1,$2,$3,$4,$5,$6)
-     ON CONFLICT (program_id, scoring_version) DO UPDATE SET computed_at = EXCLUDED.computed_at, priority = EXCLUDED.priority, components = EXCLUDED.components, explanation = EXCLUDED.explanation`,
-    [programId, SCORING_VERSION, now, score.priority, JSON.stringify(score.components), JSON.stringify([...score.explanation, ...r.reasons.map((x) => `verification: ${x}`)])]);
+  const meta = { now, firstSeenAt: old.first_seen_at.toISOString(), sourceCount: new Set(inputs.map((o) => o.sourceKey)).size };
+  const extra = await rankingExtras(q, programId, inputs, now);
+  // bounty-rank/2 stays computed and stored next to the current version (scores are per version; nothing reading /2 breaks)
+  for (const score of [scoreProgrammeV2(r, meta), scoreProgramme(r, { ...meta, ...extra })]) {
+    await q.query(
+      `INSERT INTO bounty_scores (program_id, scoring_version, computed_at, priority, components, explanation) VALUES ($1,$2,$3,$4,$5,$6)
+       ON CONFLICT (program_id, scoring_version) DO UPDATE SET computed_at = EXCLUDED.computed_at, priority = EXCLUDED.priority, components = EXCLUDED.components, explanation = EXCLUDED.explanation`,
+      [programId, score.version, now, score.priority, JSON.stringify(score.components), JSON.stringify([...score.explanation, ...r.reasons.map((x) => `verification: ${x}`)])]);
+  }
   return r;
+}
+
+/** The newest X entry's facts on an observation's fields (x-feed.ts writes fields.xEntry), or null. */
+export function xFactsOf(fields: Record<string, unknown>): XFacts | null {
+  const x = fields.xEntry as Partial<XFacts> | undefined;
+  if (!x || typeof x !== "object" || typeof x.trustScore !== "number" || typeof x.trustLevel !== "string") return null;
+  return { trustLevel: x.trustLevel, trustScore: x.trustScore, trustWhy: String(x.trustWhy ?? ""), payoutModel: x.payoutModel ?? null, bondRequired: x.bondRequired === true,
+    bondText: x.bondText ?? null, deadline: x.deadline ?? null, rewardPoolText: x.rewardPoolText ?? null, codeTags: Array.isArray(x.codeTags) ? x.codeTags.map(String) : [] };
+}
+
+/**
+ * What bounty-rank/3 adds to a programme's own observations (0055): the newest X entry, the newest "seen on X" date and the recent hack
+ * notes. Deploy-safe: before 0055 is applied the two tables do not exist and these are empty.
+ */
+async function rankingExtras(q: Q, programId: string, inputs: ObservationInput[], now: Date): Promise<{ x: XFacts | null; lastSeenOnX: string | null; hacks: HackFact[] }> {
+  const xo = inputs.filter((o) => o.sourceKey === "x-scout" && xFactsOf(o.fields)).sort((a, b) => b.lastObservedAt.localeCompare(a.lastObservedAt) || a.id.localeCompare(b.id))[0];
+  const x = xo ? xFactsOf(xo.fields) : null;
+  const t = (await q.query<{ s: string | null; h: string | null }>("SELECT to_regclass('public.bounty_x_sightings')::text AS s, to_regclass('public.hack_notes')::text AS h")).rows[0]!;
+  const lastSeenOnX = t.s ? (await q.query<{ at: Date | null }>("SELECT max(seen_at) AS at FROM bounty_x_sightings WHERE program_id = $1", [programId])).rows[0]?.at?.toISOString() ?? null : null;
+  const hacks = t.h ? (await q.query<{ id: string; hack_date: string; protocol: string; amount_lost_text: string; code_kinds: string[] }>(
+    "SELECT id, to_char(hack_date, 'YYYY-MM-DD') AS hack_date, protocol, amount_lost_text, code_kinds FROM hack_notes WHERE hack_date >= ($1::timestamptz - interval '61 days')::date AND cardinality(code_kinds) > 0", [now])).rows
+    .map((h) => ({ id: h.id, hackDate: h.hack_date, protocol: h.protocol, amountLostText: h.amount_lost_text, codeKinds: h.code_kinds })) : [];
+  return { x, lastSeenOnX, hacks };
 }
 
 /** After a COMPLETE successful listing, listings the source no longer shows are marked delisted (kept, never deleted). */
