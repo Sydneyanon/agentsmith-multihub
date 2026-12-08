@@ -1,0 +1,51 @@
+{
+ "n": 1,
+ "contest": "2024-07-karak",
+ "date": "2026-12-08",
+ "run": "practice-karak-20261208-151328",
+ "judged_hm": 9,
+ "claims": 3,
+ "claims_proven": 3,
+ "matched": {
+  "A-01": "H-01",
+  "A-03": "H-02"
+ },
+ "unmatched_claims": [
+  "A-02"
+ ],
+ "found": 2,
+ "recall": 0.222,
+ "precision": 0.667,
+ "missed": {
+  "H-03": "rounding underflow in _transferToSlashStore",
+  "H-04": "DSS can slash an unregistered operator",
+  "M-01": "handler change bricks native slashing (admin action)",
+  "M-02": "slash plus validator penalty burns more shares than exist (partial: A-01 names the same revert, different trigger; not counted)",
+  "M-03": "slash request in the gap after the withdraw window",
+  "M-04": "slash delay lets stakers leave or be hit late",
+  "M-05": "zero-amount slash reverts the whole request"
+ },
+ "miss_types": {
+  "timing window between slash and withdrawal": 2,
+  "rounding": 1,
+  "missing registration check": 1,
+  "zero-amount revert": 1,
+  "admin config change": 1,
+  "missing clamp (partial)": 1
+ },
+ "fuzz_confirm": {
+  "claim_properties_broken_by_fuzzers": 3,
+  "new_bugs_from_fuzzers": 0,
+  "seconds": 694
+ },
+ "filter_scores": {
+  "A-01": 0.928,
+  "A-02": 0.472,
+  "A-03": 0.417
+ },
+ "filter_note": "the wrong claim scored above a right one",
+ "tokens_agent": 264012,
+ "agent_minutes": 18,
+ "model": "opus-5.5",
+ "note": "old contest, report inside model knowledge: recall is an upper bound"
+}

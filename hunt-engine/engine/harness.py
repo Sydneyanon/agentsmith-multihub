@@ -217,6 +217,8 @@ def parse_harness(ws: Path):
         name, params, mods = m.group(1), m.group(2), m.group(3)
         if name.startswith(("property_", "check_", "prove_", "setup", "_")) or " view" in mods or " pure" in mods: continue
         body_start = m.end()
+        nxt = re.search(r"[{;]", tf[m.end():])           # v1.6: a declaration with no body (interface in the same file) is not a wrapper
+        if not nxt or nxt.group(0) == ";": continue
         money = bool(m.group(4)) or "@money" in mods
         wrappers.append({"name": name, "params": params.strip(), "money": money})
     return props, wrappers
