@@ -1,0 +1,90 @@
+{
+ "what": "Check of the unmatched practice claims on LoopFi and Basin (never a score). A second reviewer read the code, re-ran each proof and compared with the judged report.",
+ "date": "2026-12-08",
+ "result": {
+  "checked": 6,
+  "valid_unlisted": 1,
+  "low_or_qa": 3,
+  "invalid": 2,
+  "duplicate_of_judged": 0
+ },
+ "reading": "Every proof replays, but a replaying proof is not a payable bug: 5 of 6 unmatched claims would not have been paid as High/Medium (too small, needs unlikely conditions, intended behaviour, or out of scope). Claim precision on these two contests stays at 6 of 12; at most 7 of 12 if A-02 were accepted.",
+ "basin_property": "property_round_trip_no_profit breaks on 1 wei of rounding; the property has no tolerance. Harness flaw, not a bug.",
+ "lessons": [
+  "Check the scope list before proving a chain: Basin C-01 was in an out-of-scope contract.",
+  "A fuzz property about profit needs a rounding tolerance and a gas-cost floor.",
+  "Not checked: Karak's 1 and Wildcat's 2 unmatched claims."
+ ],
+ "detail": [
+  {
+   "contest": "2024-10-loopfi",
+   "claim": "A-01 staking reward sandwich (permissionless Treasury.release + no reward vesting in StakingLPEth)",
+   "verdict": "low-or-qa",
+   "severity_if_valid": "Medium (borderline)",
+   "judged_match_if_duplicate": null,
+   "proof_reran": "passed",
+   "reason": "The jump is real: Treasury.release is permissionless and StakingLPEth (an Ethena copy with the vesting taken out) books the whole reward in one step, so deposit, release and cooldownShares in one tx takes X/(X+S) of the backlog. But the proof needs 90 days with nobody releasing, any staker can release at any time to shrink the backlog, and the attacker's capital is locked for the 30-day cooldown with no yield, so it only pays when releases are rare. That makes it a loss of unclaimed yield that depends on conditions, which a sceptical judge rates QA or a weak Medium.",
+   "mentioned_in_qa_or_known_issues": "unknown"
+  },
+  {
+   "contest": "2024-10-loopfi",
+   "claim": "A-02 WETH released to StakingLPEth is stuck",
+   "verdict": "valid-unlisted",
+   "severity_if_valid": "Medium (low confidence; could be judged QA)",
+   "judged_match_if_duplicate": null,
+   "proof_reran": "passed",
+   "reason": "PoolV3._withdraw sends the withdrawal fee in WETH to `treasury`, which deploy.js sets to the Treasury PaymentSplitter (80 % to StakingLPEth). Anyone can call release(WETH, staking), and StakingLPEth has no sweep and only accounts lpETH, so 80 % of those fees are lost for good and the funds admin's moveFunds can no longer recover them. It needs a configured withdrawFee > 0 (a normal, bounded configurator setting, default 0), and the money lost is protocol fee revenue rather than user principal, so the severity can be disputed.",
+   "mentioned_in_qa_or_known_issues": "unknown"
+  },
+  {
+   "contest": "2024-10-loopfi",
+   "claim": "A-03 last borrower rounding (quota revenue floored per call, full repay or liquidation reverts)",
+   "verdict": "low-or-qa",
+   "severity_if_valid": "Low",
+   "judged_match_if_duplicate": null,
+   "proof_reran": "passed",
+   "reason": "Truncation in QuotasLogic.calcQuotaRevenueChange can make the closing delta exceed the booked revenue by up to n-1 wei, and PoolV3.updateQuotaRevenue's toUint256 then reverts. quotaRevenue is pool-wide, so this only bites when the position is the last borrowing position in the whole pool. It is a few wei, the borrower can repay all but a dust amount, and the next permissionless GaugeV3.updateEpoch resets revenue from creditManagerBorrowed. So it is a temporary edge-case DoS, not a Medium.",
+   "mentioned_in_qa_or_known_issues": "unknown"
+  },
+  {
+   "contest": "2024-10-loopfi",
+   "claim": "A-05 unguarded flash-loan callbacks (initiator not checked)",
+   "verdict": "low-or-qa",
+   "severity_if_valid": "Low (escalates M-05 at most)",
+   "judged_match_if_duplicate": null,
+   "proof_reran": "passed",
+   "reason": "onFlashLoan and onCreditFlashLoan check only msg.sender == flashlender and trust attacker-supplied leverParams, so anyone can spend tokens held by the PositionAction implementation. That contract holds nothing in normal operation, and the proof first needs the M-05 bug (A-04) to strand 10 WETH there. On its own it is theft of funds already lost to another bug or sent by mistake, which judges usually treat as QA or fold into M-05. Note: the judge also ruled unfixed issues carried over from the 2024-07 code out of scope unless they relate to a fix, which could further weaken it.",
+   "mentioned_in_qa_or_known_issues": "unknown"
+  },
+  {
+   "contest": "2024-10-loopfi",
+   "claim": "C-02 Treasury.release before bad-debt liquidation moves the loss to the last lender",
+   "verdict": "invalid",
+   "severity_if_valid": "Medium",
+   "judged_match_if_duplicate": null,
+   "proof_reran": "passed",
+   "reason": "The 'attack' step, release, is the intended way payees collect revenue; a PaymentSplitter treasury is meant to be emptied, so its lpETH balance was never a guaranteed first-loss buffer. Gearbox's repayCreditAccount explicitly caps the burn and emits IncurUncoveredLoss. The same outcome follows whenever payees have released normally, so the front-run adds nothing. What remains (1:1 lpETH not socialising an uncovered loss) is design or a different root cause, and it is related to, but not the same as, H-02's profit/loss branch bug.",
+   "mentioned_in_qa_or_known_issues": "unknown"
+  },
+  {
+   "contest": "2024-07-basin",
+   "claim": "C-01 Stable2.calcRate 1e6 scale breaks MultiFlowPump rate cap (oracle bricked)",
+   "verdict": "invalid",
+   "severity_if_valid": "Medium",
+   "judged_match_if_duplicate": null,
+   "proof_reran": "passed",
+   "reason": "The break is real end to end: the pump builds ratios [rate, 1e18], Stable2 gets an out-of-LUT target price, the pump's try/catch writes uint256.max and the oracle stays dead. But MultiFlowPump.sol and IMultiFlowPumpWellFunction.sol are explicitly listed out of scope, and Stable2's own natspec documents that calcRate deliberately returns 6-decimal precision. The incompatibility lives in the out-of-scope consumer. It does not share M-01/M-02's root cause (LUT step size) and does not appear in the report's QA list.",
+   "mentioned_in_qa_or_known_issues": false
+  },
+  {
+   "contest": "2024-07-basin",
+   "claim": "fuzz property property_round_trip_no_profit (P01)",
+   "verdict": "low-or-qa",
+   "severity_if_valid": "none (rounding dust)",
+   "judged_match_if_duplicate": null,
+   "proof_reran": "failed (repro reproduces the property break: Repro_03_foundry, Repro_14_echidna, Repro_26_medusa, Repro_29_echidna all FAIL as expected; needed --skip Repro_30_echidna because that generated repro file does not compile)",
+   "reason": "Rounding artefact plus a zero-tolerance property, not profit extraction. In every counterexample, swapping A->B and B->A returns exactly amountIn + 1 wei of the 18-decimal token, e.g. 12622082555011316320986 in and ...987 back; Stable2.calcReserve floors when it scales back to the 6-decimal token, so swap output rounds up by at most 1 wei of the low-decimal side. The property (`backA > amt`) has no rounding tolerance, unlike the harness's other properties (ghost_calls * tol), so it flags 1e-18-token dust that gas cost dwarfs.",
+   "mentioned_in_qa_or_known_issues": false
+  }
+ ]
+}
