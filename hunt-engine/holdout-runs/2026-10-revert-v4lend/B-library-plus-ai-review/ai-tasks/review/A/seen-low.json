@@ -1,0 +1,32 @@
+[
+ {
+  "title": "Hook auto-leverage ignores the vault's minLoanSize: a partial deleverage repay, or a first borrow from zero debt, makes the vault revert with MinLoanSize, so the action fails and the position is flagged for attention",
+  "where": "RevertHookAutoLeverageActions / V4Vault",
+  "why": "docs (V4LE-71) describe the owner fixing the leftover by hand, likely accepted; not tested (RevertHook not deployed)"
+ },
+ {
+  "title": "FlashloanLiquidator.uniswapV3FlashCallback does not check who calls it: anyone can call it directly with any liquidator or vault, which skips the V4LE-97 owner check",
+  "where": "FlashloanLiquidator.uniswapV3FlashCallback",
+  "why": "same impact as accepted V4LE-18/91 self-liquidation policy; code marked AUDIT-ACCEPTED"
+ },
+ {
+  "title": "autoCollect(tokenIds) reverts the whole batch if one vault-held position lacks a hook transform approval",
+  "where": "RevertHook.autoCollect",
+  "why": "caller picks the list"
+ },
+ {
+  "title": "A borrower can send decreaseLiquidityAndCollect output to any address, including the vault",
+  "where": "V4Vault.decreaseLiquidityAndCollect",
+  "why": "only they lose"
+ },
+ {
+  "title": "Interest-rate model uses the vault's raw balance, so a donation moves the rate",
+  "where": "InterestRateModel / V4Vault",
+  "why": "low and probably known"
+ },
+ {
+  "title": "vault.remove does not check transformedTokenId",
+  "where": "V4Vault.remove",
+  "why": "no exploitable path found; the transform flow already protects it"
+ }
+]

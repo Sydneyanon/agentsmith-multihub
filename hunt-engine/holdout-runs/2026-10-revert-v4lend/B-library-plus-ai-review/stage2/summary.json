@@ -1,0 +1,722 @@
+{
+  "harness": {
+    "mode": "ai",
+    "ai_files": [
+      "CryticToFoundry.sol",
+      "CryticTester.sol",
+      "Setup.sol",
+      "HuntHalmos.sol",
+      "HuntVerify.sol",
+      "TargetFunctions.sol",
+      "Properties.sol",
+      "HuntMockToken.sol",
+      "HuntSymbolic.sol",
+      "HuntV4Bytecode.sol"
+    ],
+    "ai_dir": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/wt-hunt/hunt-engine/runs/holdout-v4lend-B-20261208-154545/ai-tasks/harness",
+    "promise_missing": [],
+    "review": {
+      "proven": [],
+      "unbound": []
+    },
+    "money_never_exercised": 57,
+    "properties": [
+      "property_A01_escrow_covers_claimable",
+      "property_A01_lease_escrow_solvent",
+      "property_A01_vault_balance_plus_debt_covers_lent",
+      "property_A02_lend_rate_monotone",
+      "property_A03_one_record_per_position",
+      "property_A06_totalAssets_backed",
+      "property_G01_admin_only",
+      "property_G04_global_caps",
+      "property_G08_payouts_exact",
+      "property_G11_gas_and_zero_actions",
+      "property_L01_borrow_keeps_health",
+      "property_L02_healthy_not_liquidated",
+      "property_L02_unhealthy_liquidatable",
+      "property_L06_debt_only_reduced_by_payment",
+      "property_O01_guard_open_valuation_succeeds",
+      "property_O01_stale_price_rejected",
+      "property_X03_loan_debts_sum_le_global",
+      "property_lease_min_rent_le_balance"
+    ],
+    "wrappers": [
+      "hunt_switchActor",
+      "hunt_warp",
+      "feed_setPrice",
+      "market_arbToFeed",
+      "market_shock",
+      "admin_oracle_swapFeed",
+      "oracle_probeStale",
+      "pool_swap",
+      "pos_mint",
+      "ext_mint",
+      "vault_deposit",
+      "vault_mint",
+      "vault_withdraw",
+      "vault_redeem",
+      "vault_roundTrip",
+      "vault_create",
+      "vault_borrow",
+      "vault_repay",
+      "vault_liquidate",
+      "vault_decreaseLiquidityAndCollect",
+      "vault_remove",
+      "vault_transferLoan",
+      "escrow_claim",
+      "admin_vault_setLimits",
+      "admin_vault_setTokenConfig",
+      "admin_vault_withdrawReserves",
+      "admin_vault_setReserveFactor",
+      "admin_lease_setLeasingEnabled",
+      "admin_lease_sweepPendingDonation",
+      "attacker_adminCalls",
+      "lease_startLease",
+      "lease_buyout",
+      "lease_fundRent",
+      "lease_setPrice",
+      "lease_exitLease",
+      "lease_evictLease",
+      "lease_drip",
+      "lease_hookBeforeLiquidityChange",
+      "lease_claimRefund",
+      "lease_claimProtocolFees"
+    ],
+    "money_wrappers": [
+      "pool_swap",
+      "pos_mint",
+      "vault_deposit",
+      "vault_mint",
+      "vault_withdraw",
+      "vault_redeem",
+      "vault_roundTrip",
+      "vault_create",
+      "vault_borrow",
+      "vault_repay",
+      "vault_liquidate",
+      "vault_decreaseLiquidityAndCollect",
+      "vault_remove",
+      "vault_transferLoan",
+      "escrow_claim",
+      "admin_vault_withdrawReserves",
+      "admin_lease_sweepPendingDonation",
+      "lease_startLease",
+      "lease_buyout",
+      "lease_fundRent",
+      "lease_setPrice",
+      "lease_exitLease",
+      "lease_evictLease",
+      "lease_drip",
+      "lease_claimRefund",
+      "lease_claimProtocolFees"
+    ],
+    "build_rc": 0,
+    "build_seconds": 100.1
+  },
+  "runs": [
+    {
+      "tool": "foundry-invariant",
+      "phase": "short",
+      "breaks": [
+        {
+          "test": "invariant_property_A03_one_record_per_position",
+          "property": "property_A03_one_record_per_position",
+          "reason": "property_A03_one_record_per_position",
+          "sequence": [
+            {
+              "fn": "hunt_switchActor",
+              "types": "uint256",
+              "args": [
+                "8"
+              ],
+              "sender": "0xf92C279b1bEC1F1Dc1Af8A75c4185274261789C0",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_create",
+              "types": "uint256",
+              "args": [
+                "0"
+              ],
+              "sender": "0xc85d176370C6025Cb5674CDffD986AAb3F93EBB4",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_transferLoan",
+              "types": "uint256,uint256",
+              "args": [
+                "0",
+                "1811306253659"
+              ],
+              "sender": "0x00000000000000000000000000000c0FfEe00000",
+              "warp": null,
+              "roll": null
+            }
+          ],
+          "text": "[FAIL: property_A03_one_record_per_position] invariant_property_A03_one_record_per_position\n\t[Sequence] (original: 109, shrunk: 3)\n\t\tsender=0xf92C279b1bEC1F1Dc1Af8A75c4185274261789C0 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=hunt_switchActor(uint256) args=[8]\n\t\tsender=0xc85d176370C6025Cb5674CDffD986AAb3F93EBB4 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=vault_create(uint256) args=[0]\n\t\tsender=0x00000000000000000000000000000c0FfEe00000 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=vault_transferLoan(uint256,uint256) args=[0, 1811306253659 [1.811e12]]\n\n"
+        },
+        {
+          "test": "invariant_property_G04_global_caps",
+          "property": "property_G04_global_caps",
+          "reason": "property_G04_global_caps",
+          "sequence": [
+            {
+              "fn": "hunt_switchActor",
+              "types": "uint256",
+              "args": [
+                "8"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "pos_mint",
+              "types": "uint256,int24,int24",
+              "args": [
+                "0",
+                "0",
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_create",
+              "types": "uint256",
+              "args": [
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "pos_mint",
+              "types": "uint256,int24,int24",
+              "args": [
+                "0",
+                "0",
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "pos_mint",
+              "types": "uint256,int24,int24",
+              "args": [
+                "0",
+                "0",
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "pos_mint",
+              "types": "uint256,int24,int24",
+              "args": [
+                "0",
+                "0",
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_vault_setLimits",
+              "types": "uint256,uint256,uint256",
+              "args": [
+                "0",
+                "0",
+                "22"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "pos_mint",
+              "types": "uint256,int24,int24",
+              "args": [
+                "0",
+                "0",
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "pos_mint",
+              "types": "uint256,int24,int24",
+              "args": [
+                "0",
+                "0",
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_borrow",
+              "types": "uint256,uint256",
+              "args": [
+                "0",
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            }
+          ],
+          "text": "[FAIL: property_G04_global_caps] invariant_property_G04_global_caps\n\t[Sequence] (original: 141, shrunk: 10)\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=hunt_switchActor(uint256) args=[8]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pos_mint(uint256,int24,int24) args=[0, 0, 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=vault_create(uint256) args=[0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pos_mint(uint256,int24,int24) args=[0, 0, 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pos_mint(uint256,int24,int24) args=[0, 0, 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pos_mint(uint256,int24,int24) args=[0, 0, 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=admin_vault_setLimits(uint256,uint256,uint256) args=[0, 0, 22]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pos_mint(uint256,int24,int24) args=[0, 0, 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pos_mint(uint256,int24,int24) args=[0, 0, 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=vault_borrow(uint256,uint256) args=[0, 0]\n\n"
+        },
+        {
+          "test": "invariant_property_O01_stale_price_rejected",
+          "property": "property_O01_stale_price_rejected",
+          "reason": "property_O01_stale_price_rejected",
+          "sequence": [
+            {
+              "fn": "feed_setPrice",
+              "types": "uint256",
+              "args": [
+                "116499202412289632857487858199"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "market_arbToFeed",
+              "types": "",
+              "args": [],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_oracle_swapFeed",
+              "types": "uint256",
+              "args": [
+                "9334066"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "oracle_probeStale",
+              "types": "uint256",
+              "args": [
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            }
+          ],
+          "text": "[FAIL: property_O01_stale_price_rejected] invariant_property_O01_stale_price_rejected\n\t[Sequence] (original: 224, shrunk: 4)\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=feed_setPrice(uint256) args=[116499202412289632857487858199 [1.164e29]]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=market_arbToFeed() args=[]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=admin_oracle_swapFeed(uint256) args=[9334066 [9.334e6]]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=oracle_probeStale(uint256) args=[0]\n\nCryticToFoundry invariants: 3/18 invariants broken\n[PASS] invariant_property_A01_escrow_covers_claimable\n[PASS] invariant_property_A01_lease_escrow_solvent\n[PASS] invariant_property_A01_vault_balance_plus_debt_covers_lent\n[PASS] invariant_property_A02_lend_rate_monotone\n"
+        }
+      ],
+      "rc": 1,
+      "seconds": 434.9,
+      "runs": 13398,
+      "calls": 1339800,
+      "reverts": 33463
+    },
+    {
+      "tool": "medusa",
+      "phase": "short",
+      "rc": 6,
+      "seconds": 6.7,
+      "breaks": [],
+      "calls": null
+    },
+    {
+      "tool": "echidna",
+      "phase": "short",
+      "rc": 1,
+      "seconds": 439.4,
+      "breaks": [
+        {
+          "property": "property_A03_one_record_per_position",
+          "sequence": [
+            {
+              "fn": "hunt_switchActor",
+              "args": [
+                "87677414284121536261381104049050067423493543504831995757750542063830260"
+              ],
+              "time_delay": 0,
+              "block_delay": 0,
+              "sender": null
+            },
+            {
+              "fn": "vault_create",
+              "args": [
+                "406471168583982"
+              ],
+              "time_delay": 0,
+              "block_delay": 0,
+              "sender": null
+            },
+            {
+              "fn": "vault_transferLoan",
+              "args": [
+                "7171785479457127106058662536792564232590669698851163878383011614760875120",
+                "656294204480133564057059852388476749610491047934391771932871970007888241"
+              ],
+              "time_delay": 0,
+              "block_delay": 0,
+              "sender": null
+            }
+          ],
+          "text": "property_A03_one_record_per_position: failed!\ud83d\udca5  \n  Reason: ReturnFalse\n  Call sequence:\n    CryticTester.hunt_switchActor(87677414284121536261381104049050067423493543504831995757750542063830260)\n    CryticTester.vault_create(406471168583982)\n    CryticTester.vault_transferLoan(7171785479457127106058662536792564232590669698851163878383011614760875120,656294204480133564057059852388476749610491047934391771932871970007888241)\n\n"
+        }
+      ],
+      "library_linking": {
+        "autolink": "ok"
+      },
+      "echidna_foundry_reproducers": [
+        "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/wt-hunt/hunt-engine/runs/holdout-v4lend-B-20261208-154545/workspace/echidna-corpus-short/foundry/Test.3240507689623219100.sol"
+      ]
+    },
+    {
+      "tool": "foundry-invariant",
+      "phase": "long",
+      "breaks": [
+        {
+          "test": "invariant_property_A03_one_record_per_position",
+          "property": "property_A03_one_record_per_position",
+          "reason": "property_A03_one_record_per_position",
+          "sequence": [
+            {
+              "fn": "pos_mint",
+              "types": "uint256,int24,int24",
+              "args": [
+                "0",
+                "0",
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "pos_mint",
+              "types": "uint256,int24,int24",
+              "args": [
+                "0",
+                "0",
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_create",
+              "types": "uint256",
+              "args": [
+                "2"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_transferLoan",
+              "types": "uint256,uint256",
+              "args": [
+                "2",
+                "64"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            }
+          ],
+          "text": "[FAIL: property_A03_one_record_per_position] invariant_property_A03_one_record_per_position\n\t[Sequence] (original: 324, shrunk: 4)\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pos_mint(uint256,int24,int24) args=[0, 0, 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pos_mint(uint256,int24,int24) args=[0, 0, 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=vault_create(uint256) args=[2]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=vault_transferLoan(uint256,uint256) args=[2, 64]\n\n"
+        },
+        {
+          "test": "invariant_property_G04_global_caps",
+          "property": "property_G04_global_caps",
+          "reason": "property_G04_global_caps",
+          "sequence": [
+            {
+              "fn": "hunt_switchActor",
+              "types": "uint256",
+              "args": [
+                "112010820017997388128657822853929653123740799002949884634162425559342975621"
+              ],
+              "sender": "0xDe7fA3FDBaD1de4bdBe0764fD5BA7372deD39196",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "pos_mint",
+              "types": "uint256,int24,int24",
+              "args": [
+                "340248342086729790484326174814286782777",
+                "0",
+                "13412"
+              ],
+              "sender": "0xDE4a1Fd7fd9535fC953eD2bE602DaAa41767312A",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_create",
+              "types": "uint256",
+              "args": [
+                "9900"
+              ],
+              "sender": "0xc1dd41B85a8a80055BD7A09496727A5fD6371B95",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "pos_mint",
+              "types": "uint256,int24,int24",
+              "args": [
+                "8388608",
+                "9193",
+                "-8388608"
+              ],
+              "sender": "0x2a07706473244BC757E10F2a9E86fB532828afe3",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_transferLoan",
+              "types": "uint256,uint256",
+              "args": [
+                "890258368",
+                "5779"
+              ],
+              "sender": "0x458A1eF143c8BC5cA481c97c280a1832927c9De9",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "pos_mint",
+              "types": "uint256,int24,int24",
+              "args": [
+                "3000",
+                "8388607",
+                "887220"
+              ],
+              "sender": "0x3D7Ebc40AF7092E3F1C81F2e996cbA5Cae2090d7",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "hunt_switchActor",
+              "types": "uint256",
+              "args": [
+                "34"
+              ],
+              "sender": "0x5991A2dF15A8F6A256D3Ec51E99254Cd3fb576A9",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "pos_mint",
+              "types": "uint256,int24,int24",
+              "args": [
+                "15652",
+                "887220",
+                "0"
+              ],
+              "sender": "0x13B6A392e2D171636bA364d71255a944044613bF",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "pos_mint",
+              "types": "uint256,int24,int24",
+              "args": [
+                "22",
+                "0",
+                "8388607"
+              ],
+              "sender": "0x0000000000000000000000000000000000004E04",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_vault_setLimits",
+              "types": "uint256,uint256,uint256",
+              "args": [
+                "65535",
+                "38",
+                "4294967296"
+              ],
+              "sender": "0x00000000000000000000000000000000000FEE00",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "pos_mint",
+              "types": "uint256,int24,int24",
+              "args": [
+                "20",
+                "-8388608",
+                "887220"
+              ],
+              "sender": "0x6BCd0C23304F47B8C7B5f1f449551379534EC2E2",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_borrow",
+              "types": "uint256,uint256",
+              "args": [
+                "3600",
+                "4294967295"
+              ],
+              "sender": "0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496",
+              "warp": null,
+              "roll": null
+            }
+          ],
+          "text": "[FAIL: property_G04_global_caps] invariant_property_G04_global_caps\n\t[Sequence] (original: 207, shrunk: 12)\n\t\tsender=0xDe7fA3FDBaD1de4bdBe0764fD5BA7372deD39196 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=hunt_switchActor(uint256) args=[112010820017997388128657822853929653123740799002949884634162425559342975621 [1.12e74]]\n\t\tsender=0xDE4a1Fd7fd9535fC953eD2bE602DaAa41767312A addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pos_mint(uint256,int24,int24) args=[340248342086729790484326174814286782777 [3.402e38], 0, 13412 [1.341e4]]\n\t\tsender=0xc1dd41B85a8a80055BD7A09496727A5fD6371B95 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=vault_create(uint256) args=[9900]\n\t\tsender=0x2a07706473244BC757E10F2a9E86fB532828afe3 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pos_mint(uint256,int24,int24) args=[8388608 [8.388e6], 9193, -8388608 [-8.388e6]]\n\t\tsender=0x458A1eF143c8BC5cA481c97c280a1832927c9De9 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=vault_transferLoan(uint256,uint256) args=[890258368 [8.902e8], 5779]\n\t\tsender=0x3D7Ebc40AF7092E3F1C81F2e996cbA5Cae2090d7 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pos_mint(uint256,int24,int24) args=[3000, 8388607 [8.388e6], 887220 [8.872e5]]\n\t\tsender=0x5991A2dF15A8F6A256D3Ec51E99254Cd3fb576A9 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=hunt_switchActor(uint256) args=[34]\n\t\tsender=0x13B6A392e2D171636bA364d71255a944044613bF addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pos_mint(uint256,int24,int24) args=[15652 [1.565e4], 887220 [8.872e5], 0]\n\t\tsender=0x0000000000000000000000000000000000004E04 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pos_mint(uint256,int24,int24) args=[22, 0, 8388607 [8.388e6]]\n\t\tsender=0x00000000000000000000000000000000000FEE00 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=admin_vault_setLimits(uint256,uint256,uint256) args=[65535 [6.553e4], 38, 4294967296 [4.294e9]]\n\t\tsender=0x6BCd0C23304F47B8C7B5f1f449551379534EC2E2 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pos_mint(uint256,int24,int24) args=[20, -8388608 [-8.388e6], 887220 [8.872e5]]\n\t\tsender=0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=vault_borrow(uint256,uint256) args=[3600, 4294967295 [4.294e9]]\n\n"
+        },
+        {
+          "test": "invariant_property_O01_stale_price_rejected",
+          "property": "property_O01_stale_price_rejected",
+          "reason": "property_O01_stale_price_rejected",
+          "sequence": [
+            {
+              "fn": "pos_mint",
+              "types": "uint256,int24,int24",
+              "args": [
+                "0",
+                "0",
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "market_shock",
+              "types": "uint256",
+              "args": [
+                "2452248"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "feed_setPrice",
+              "types": "uint256",
+              "args": [
+                "7172951"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "oracle_probeStale",
+              "types": "uint256",
+              "args": [
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            }
+          ],
+          "text": "[FAIL: property_O01_stale_price_rejected] invariant_property_O01_stale_price_rejected\n\t[Sequence] (original: 458, shrunk: 4)\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pos_mint(uint256,int24,int24) args=[0, 0, 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=market_shock(uint256) args=[2452248 [2.452e6]]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=feed_setPrice(uint256) args=[7172951 [7.172e6]]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=oracle_probeStale(uint256) args=[0]\n\nCryticToFoundry invariants: 3/18 invariants broken\n[PASS] invariant_property_A01_escrow_covers_claimable\n[PASS] invariant_property_A01_lease_escrow_solvent\n[PASS] invariant_property_A01_vault_balance_plus_debt_covers_lent\n[PASS] invariant_property_A02_lend_rate_monotone\n"
+        }
+      ],
+      "rc": 1,
+      "seconds": 414.2,
+      "runs": 11842,
+      "calls": 2368400,
+      "reverts": 58842
+    },
+    {
+      "tool": "medusa",
+      "phase": "long",
+      "rc": 6,
+      "seconds": 5.8,
+      "breaks": [],
+      "calls": null
+    },
+    {
+      "tool": "echidna",
+      "phase": "long",
+      "rc": 1,
+      "seconds": 523.3,
+      "breaks": [
+        {
+          "property": "property_A03_one_record_per_position",
+          "sequence": [
+            {
+              "fn": "pos_mint",
+              "args": [
+                "4143319505135711600739291753845129093378341168870838070376860184",
+                "0",
+                "0"
+              ],
+              "time_delay": 0,
+              "block_delay": 0,
+              "sender": null
+            },
+            {
+              "fn": "vault_create",
+              "args": [
+                "89159"
+              ],
+              "time_delay": 0,
+              "block_delay": 0,
+              "sender": null
+            },
+            {
+              "fn": "vault_transferLoan",
+              "args": [
+                "51542574578",
+                "349763"
+              ],
+              "time_delay": 0,
+              "block_delay": 0,
+              "sender": null
+            }
+          ],
+          "text": "property_A03_one_record_per_position: failed!\ud83d\udca5  \n  Reason: ReturnFalse\n  Call sequence:\n    CryticTester.pos_mint(4143319505135711600739291753845129093378341168870838070376860184,0,0)\n    CryticTester.vault_create(89159)\n    CryticTester.vault_transferLoan(51542574578,349763)\n\n"
+        }
+      ],
+      "library_linking": {
+        "autolink": "ok"
+      },
+      "echidna_foundry_reproducers": [
+        "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/wt-hunt/hunt-engine/runs/holdout-v4lend-B-20261208-154545/workspace/echidna-corpus-long/foundry/Test.1240453772755605602.sol"
+      ]
+    },
+    {
+      "tool": "ityfuzz",
+      "phase": "invariant",
+      "rc": "off-by-default",
+      "breaks": [],
+      "note": "enable with --enable-tool ityfuzz"
+    }
+  ],
+  "long_phase_note": "long phase runs the full harness with longer sequences (depth 200 for Foundry); money-only restriction is kept as medusa signature list in stage2/money-signatures.json for manual focus runs",
+  "halmos_prebuild": {
+    "rc": 0,
+    "seconds": 107.8
+  },
+  "seconds": 965.6
+}

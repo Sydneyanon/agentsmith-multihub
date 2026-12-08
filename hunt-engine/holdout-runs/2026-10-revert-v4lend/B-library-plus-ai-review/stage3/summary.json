@@ -1,0 +1,56 @@
+{
+  "runs": [
+    {
+      "tool": "forge-symbolic",
+      "rc": "off-by-default",
+      "note": "enable with --enable-tool forge-symbolic"
+    },
+    {
+      "tool": "halmos",
+      "prebuild": {
+        "rc": 0,
+        "seconds": 107.8
+      },
+      "rc": "timeout",
+      "seconds": 421.4,
+      "results": [],
+      "passed": 0,
+      "timeouts": 0,
+      "breaks": [],
+      "error_tail": "2808202600203028091026002030293600183805f03040190848311900\n         302920304170290565b5091500490565b90808202917fffffffffffffffffffffffffff\n         ffffffffffffffffffffffffffffffffffffff828209918380841093039280840393846\n         c0100000000000000000000000011156102a65714615c70576c01000000000000000000\n         000000910990828211900360a01b910360601c1790565b50505060601c90565b9181830\n         2917fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff81\n         8509938380861095039480860395615cb9878611615b3c565b14615d135790829109818\n         05f03168092046002816003021880820260020302808202600203028082026002030280\n         820260020302808202600203028091026002030293600183805f0304019084831190030\n         2920304170290565b505091500490565b906fffffffffffffffffffffffffffffffff82\n         168092036150885756fea264697066735822122065587e6b20edbbb59450d49d8fe670e\n         f0ec6493d6e36add938922fb7acd4b2f164736f6c634300081a0033                \n\u001b[32m[PASS]\u001b[0m check_admin_lease_sweepPendingDonation() (paths: 1, time: 0.33s, bounds: [])\n\u001b[32m[PASS]\u001b[0m check_admin_vault_withdrawReserves(uint256) (paths: 4, time: 1.62s, bounds: [])\n\u001b[32m[PASS]\u001b[0m check_escrow_claim(bool,uint256) (paths: 16, time: 4.58s, bounds: [])\n\u001b[32m[PASS]\u001b[0m check_lease_buyout(uint256,uint256) (paths: 6, time: 2.20s, bounds: [])\n\u001b[32m[PASS]\u001b[0m check_lease_claimProtocolFees() (paths: 1, time: 0.33s, bounds: [])\n\u001b[32m[PASS]\u001b[0m check_lease_claimRefund(uint256) (paths: 4, time: 1.67s, bounds: [])\n\u001b[32m[PASS]\u001b[0m check_lease_drip() (paths: 1, time: 0.36s, bounds: [])\n\u001b[32m[PASS]\u001b[0m check_lease_evictLease() (paths: 1, time: 0.32s, bounds: [])\n\u001b[32m[PASS]\u001b[0m check_lease_exitLease() (paths: 1, time: 0.32s, bounds: [])\n\u001b[32m[PASS]\u001b[0m check_lease_fundRent(uint256) (paths: 2, time: 0.85s, bounds: [])\n\u001b[32m[PASS]\u001b[0m check_lease_setPrice(uint256) (paths: 2, time: 0.68s, bounds: [])\n\u001b[32m[PASS]\u001b[0m check_lease_startLease(uint256,uint256) (paths: 309, time: 95.79s, bounds: [])\n# finished rc=timeout after 421.4s\n",
+      "setup_failed": false,
+      "symbolic_seconds": 109.1
+    },
+    {
+      "tool": "echidna-verify",
+      "phase": "verify",
+      "rc": 0,
+      "seconds": 179.0,
+      "breaks": [],
+      "library_linking": {
+        "autolink": "ok"
+      },
+      "echidna_foundry_reproducers": [],
+      "verified": 2,
+      "unknown": 0
+    },
+    {
+      "tool": "certora",
+      "rc": "skipped",
+      "reason": "open-source CertoraProver not built locally (install/certora.sh); cloud mode needs a paid/registered CERTORAKEY - not used"
+    },
+    {
+      "tool": "forge-mutate",
+      "rc": 1,
+      "seconds": 39.9,
+      "files": [
+        "src/hook/RevertHookExecution.sol",
+        "src/hook/RevertHookConfig.sol"
+      ],
+      "counts": {
+        "skipped": 1
+      }
+    }
+  ],
+  "seconds": 461.3
+}

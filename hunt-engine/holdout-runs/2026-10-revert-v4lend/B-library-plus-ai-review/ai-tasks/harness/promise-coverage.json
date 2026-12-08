@@ -1,0 +1,32 @@
+{
+  "A06": "property_A06_totalAssets_backed",
+  "X02": "n/a: the external integrations are Uniswap v4 (deployed for real here; exercised through PositionManager mint/decrease/take and PoolManager swap/donate, so a wrong interface or parameter would revert every vault/lease wrapper) and the Uniswap v3 flash pool + external routers used only by FlashloanLiquidator, AutoExit/AutoRange/Swapper and the hook's swap sidecar, none of which is deployed offline (no v3 factory/pool, no 0x/Universal router).",
+  "L01": "property_L01_borrow_keeps_health",
+  "O01": "property_O01_stale_price_rejected, property_O01_guard_open_valuation_succeeds",
+  "L06": "property_L06_debt_only_reduced_by_payment",
+  "S03": "property_A01_lease_escrow_solvent (lease drip/evict are the only permissionless upkeep deployed; they pay no keeper reward). n/a for RevertHook autoCollect/auto-actions rewards and AutoExit/AutoRange operator rewards: RevertHook + automators not deployed.",
+  "G11": "property_G11_gas_and_zero_actions",
+  "A03": "property_A03_one_record_per_position",
+  "L02": "property_L02_unhealthy_liquidatable, property_L02_healthy_not_liquidated",
+  "G01": "property_G01_admin_only",
+  "G04": "property_G04_global_caps",
+  "G08": "property_G08_payouts_exact",
+  "P01": "property_X03_loan_debts_sum_le_global",
+  "A01": "property_A01_vault_balance_plus_debt_covers_lent, property_A01_escrow_covers_claimable, property_A01_lease_escrow_solvent, property_lease_min_rent_le_balance",
+  "X03": "property_X03_loan_debts_sum_le_global",
+  "X01": "property_A03_one_record_per_position",
+  "L05": "property_A02_lend_rate_monotone (lend rate may only drop inside a liquidation, i.e. bad-debt socialisation)",
+  "S02": "property_A01_lease_escrow_solvent (the only emission-like stream deployed is lease rent dripped to LPs; auction-controller epoch emissions are n/a: HookAuctionController not deployed)",
+  "A02": "property_A02_lend_rate_monotone",
+  "T01": "n/a: front-running needs transaction ordering by a third party inside one block; the sequential fuzzer cannot reorder a victim's pending call. Partial cover: liquidation/decrease wrappers pass amountMin=0 so any sandwich loss shows up in L02/A02.",
+  "_notes": {
+    "deployed_real": "Uniswap v4 PoolManager + PositionManager (init code compiled from lib with the pinned solc 0.8.26, HuntV4Bytecode.sol), Permit2 (canonical bytecode, etched), solmate WETH, V4Oracle (Mode.CHAINLINK), InterestRateModel, V4Vault with its LiquidationEscrow and V4VaultPositionActions, HookLeaseController.",
+    "mocked": "Chainlink feed (HuntMockFeed, counter `sets`, swappable via admin_oracle_swapFeed = K03); the hook in front of HookLeaseController (HuntLeaseHook: flag-less address on a dynamic-fee pool, forwards updateDynamicLPFee; the wrappers prank it to call beforeSwap/beforeLiquidityChange as RevertHook would); tokens are HuntMockToken; swap router is a minimal unlock-callback router; the harness itself acts as outside arbitrageur keeping pools at the feed price.",
+    "not_deployed_unexercised_money_functions": "RevertHook and its sidecars (PositionActions, AutoLeverageActions, AutoLendActions, MigrationActions, SwapActions: autoCollect, auto exit/range/leverage/lend, migrateVaultPosition, sweeps) need a CREATE2-mined flagged hook address plus HookFeeController/route config and an executor registry: out of the time budget. HookAuctionController (bidNext, claimRefund, drip, sweepPendingDonation) not deployed (second dynamic-fee pool + epoch config; same shape as the lease controller). V4Vault.transform / approveTransform / notifyERC721Received need deployed transformers (LeverageTransformer, V4Utils, AutoRange etc.) which call external swap routers. FlashloanLiquidator needs a Uniswap v3 flash pool. Automators (AutoExit, AutoRange, AutoCompound-style) need external swap routers.",
+    "kill_switch_setters_ignored": "V4Oracle.setOracleMode/setEmergencyAdmin/setSequencerUptimeFeed, V4Vault.setEmergencyAdmin/setHookAllowList/setTransformer/setReserveProtectionFactor, HookLeaseController.setExecutorDenied/setNormalLpFee: configuration or kill switches, not read by an open request; setLimits, setTokenConfig, setReserveFactor, withdrawReserves, setLeasingEnabled, sweepPendingDonation and the feed swap are wrappers.",
+    "K04_attacker_calldata": "vault.remove(data) and decreaseLiquidityAndCollect(decreaseLiquidityHookData) take fuzzer bytes; recipients are chosen among actors, the vault, the escrow and a stranger. V4Vault.transform (transformer + data) is n/a: no transformer is allowlisted in this deployment.",
+    "K06": "n/a: no guard-approved arbitrary call target is deployed (transformers not allowlisted). The oracle guards are written in v1.5 form (guardActive()).",
+    "receive": "actors are EOAs 0x10000/0x20000/0x30000 as required by the layout; no native-ETH paths are wrapped (vault asset is an ERC20); the executor contract has receive().",
+    "claims": "review/A/claims.json is empty, so there are no `/// claim` properties."
+  }
+}

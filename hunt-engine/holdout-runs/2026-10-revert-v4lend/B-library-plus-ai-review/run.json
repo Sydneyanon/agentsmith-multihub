@@ -1,0 +1,146 @@
+{
+  "cfg": {
+    "target": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/wt-hunt/hunt-engine/targets/2026-10-revert-v4lend-hunt",
+    "protocol_type": null,
+    "budget_minutes": 30,
+    "harness": "auto",
+    "harness_dir": null,
+    "library": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/wt-hunt/hunt-library",
+    "new_stages": "all",
+    "disable_stage": null,
+    "enable_tools": [],
+    "new_stage_share": 0.3,
+    "resources": {
+      "nproc": 4,
+      "mem_avail_gb": 14,
+      "disk_free_gb": 1
+    },
+    "t_static": 300
+  },
+  "started": "2026-12-08T15:45:45+00:00",
+  "stages": {
+    "stage0": {
+      "status": "ok",
+      "seconds": 35.5
+    },
+    "stage1": {
+      "status": "ok",
+      "seconds": 50.5
+    },
+    "stage2-harness": {
+      "status": "ok",
+      "seconds": 101.3
+    },
+    "stage2": {
+      "status": "ok",
+      "seconds": 965.6
+    },
+    "stage3": {
+      "status": "ok",
+      "seconds": 461.3
+    },
+    "stage4": {
+      "status": "ok",
+      "seconds": 62.1
+    },
+    "new-stages": {
+      "status": "ok",
+      "seconds": 102.5
+    }
+  },
+  "tools": {
+    "moneymap": {
+      "status": "ok",
+      "seconds": 19.8,
+      "money_functions": 84,
+      "inherited_lib_folded": 9,
+      "contracts": 59
+    },
+    "slither": {
+      "status": "ok",
+      "seconds": 20.8,
+      "findings": 336,
+      "in_scope": 336
+    },
+    "aderyn": {
+      "status": "ok",
+      "seconds": 4.2,
+      "findings": 436
+    },
+    "wake": {
+      "status": "rc=1 (no json report)",
+      "seconds": 2.3,
+      "findings": 0,
+      "in_scope": 0,
+      "cfg_dot_files": 0
+    },
+    "xchain": {
+      "status": "ok",
+      "seconds": 0.15,
+      "leads": 2
+    }
+  },
+  "notes": [
+    "harness leaves 20/20 top promises unbound and undeclared: A06, X02, L01, O01, L06, S03, G11, A03, L02, G01, G04, G08, P01, A01, X03, X01, L05, S02, A02, T01",
+    "coverage gate: 80/84 money functions are never exercised by the harness: RevertHook.autoExit, RevertHook.autoRange, RevertHook.autoLeverage, RevertHook.autoLendForceExit, RevertHook.autoCollect, RevertHook.autoCollectForVault, RevertHook.unlockCallback, RevertHook.setSwapProtectionConfig, RevertHook.setPositionConfig, RevertHook.migrateVaultPosition, AutoCollect.execute, AutoExit.execute",
+    "AI review: 0 claims, 0 with a replayed proof, 0 proven but not bound to a property: none",
+    "coverage gate: 57/84 money functions are never exercised by the harness: RevertHook.autoExit, RevertHook.autoRange, RevertHook.autoLeverage, RevertHook.autoLendForceExit, RevertHook.autoCollect, RevertHook.autoCollectForVault, RevertHook.setSwapProtectionConfig, RevertHook.setPositionConfig, RevertHook.migrateVaultPosition, AutoCollect.execute, AutoExit.execute, AutoLend.forceExit"
+  ],
+  "versions": {
+    "forge": "forge Version: 1.10.1",
+    "medusa": "medusa version 1.5.1",
+    "echidna": "Echidna 2.4.0",
+    "ityfuzz": "ityfuzz 35b7f08962fdd0c2e02df7ef8a43164913d514d9[\"cmp,dataflow,evm,force_cache,full_trace,print_txn_corpus,real_balance,",
+    "halmos": "halmos 0.3.3",
+    "slither": "0.11.6",
+    "aderyn": "aderyn 0.6.8",
+    "wake": "5.0.0",
+    "crytic-compile": "0.4.2",
+    "solc-select": "No solc version installed. Run `solc-select install --help` for more information",
+    "z3": "Z3 version 4.12.6 - 64 bit",
+    "certora": "MISSING/ERR rc=2"
+  },
+  "new_stages_enabled": [
+    "shadow_ledger",
+    "fork_diff",
+    "untested_money",
+    "time_adversary"
+  ],
+  "halmos_libs": 0,
+  "echidna_linking": {
+    "autolink": "ok"
+  },
+  "halmos_prebuild": {
+    "rc": 0,
+    "seconds": 107.8
+  },
+  "finished": "2026-12-08T19:44:37+00:00",
+  "resumes": [
+    {
+      "from_stage": 2,
+      "at": "2026-12-08T19:16:24+00:00"
+    }
+  ],
+  "new_stages": {
+    "fork_diff": {
+      "status": "ok",
+      "seconds": 0.1,
+      "leads": 1
+    },
+    "time_adversary": {
+      "status": "ok",
+      "seconds": 102.5,
+      "leads": 7
+    },
+    "shadow_ledger": {
+      "status": "ok",
+      "seconds": 0.0,
+      "leads": 0
+    },
+    "untested_money": {
+      "status": "ok",
+      "seconds": 98.2,
+      "leads": 0
+    }
+  }
+}
