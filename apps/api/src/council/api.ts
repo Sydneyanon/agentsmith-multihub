@@ -6,6 +6,7 @@ import { exportThread, PARTICIPANTS, type Participant } from "./rules.js";
 import { grokNotifier, shouldPushToGrok, type GrokNotifier } from "./grok-webhook.js";
 import { CouncilError, DEFAULT_POST_LIMITS, type PostLimits, createThread, getThread, globalKill, listThreads, openWorkThread, postAiMessage, postOwnerMessage, setGlobalKill, threadEvent, threadEvents } from "./store.js";
 import { scoutRunBody, scoutView, SuggestionError, submitScoutRun, submitSuggestion, suggestionBody } from "../bounties/suggestions.js";
+import { HuntReportError, huntReportBody, submitHuntReport } from "../bounties/hunt-reports.js";
 import { CouncilTokenError, issueParticipantToken, listParticipantTokens, participantTokenFromHeader, revokeParticipantToken, verifyParticipantToken } from "./tokens.js";
 
 /**
@@ -14,7 +15,7 @@ import { CouncilTokenError, issueParticipantToken, listParticipantTokens, partic
  * - OWNER routes, /v1/council/... (not /participant): behind the default-deny operator bearer like every /v1 route. The owner reads
  *   everything, writes as the owner, relays GPT's or Grok's reply (recorded author gpt|grok, relay owner_relay), switches the kill
  *   switches, closes/reopens threads and issues/revokes participant tokens.
- * - PARTICIPANT routes, exactly the eight in PARTICIPANT_ROUTES under /v1/council/participant/: the operator-bearer hook DELEGATES them
+ * - PARTICIPANT routes, exactly the nine in PARTICIPANT_ROUTES under /v1/council/participant/: the operator-bearer hook DELEGATES them
  *   (isCouncilParticipantRequest) to this module's own hook, which accepts ONLY a live `cpt1_` participant token and refuses the
  *   operator token. The author is taken from the token, never from the body. A participant token presented anywhere else is just a
  *   wrong operator token: 401 (see council-scope tests).
@@ -24,6 +25,9 @@ import { CouncilTokenError, issueParticipantToken, listParticipantTokens, partic
  * bounty_suggestions (status 'suggested'), GET on the same path reads back the owner's decisions and reasons, and POST
  * /v1/council/participant/scout-runs appends one run-log row. They fetch nothing and start nothing; only the owner's approval (an owner
  * route in bounties/api.ts) turns a suggestion into a programme.
+ * And (0054, hunt reports), claude only: POST /v1/council/participant/hunt-reports stores ONE new version of a bounty's plain-English
+ * hunt report in hunt_reports (append-only, 100 a day). It fetches nothing and submits nothing; the owner reads reports on owner
+ * routes only (GET /v1/bounties/reports...), never on a public route.
  */
 export const COUNCIL_PARTICIPANT_PREFIX = "/v1/council/participant/";
 const UUID_RE = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
@@ -38,6 +42,8 @@ const PARTICIPANT_ROUTES: Array<[string, RegExp]> = [
   ["POST", /^\/v1\/council\/participant\/bounty-suggestions$/],
   ["GET", /^\/v1\/council\/participant\/bounty-suggestions$/],
   ["POST", /^\/v1\/council\/participant\/scout-runs$/],
+  // 0054: the scheduled Claude hunting session stores a bounty's hunt report (claude only; append-only versions, never fetched)
+  ["POST", /^\/v1\/council\/participant\/hunt-reports$/],
 ];
 /** Exact method + raw path of the participant routes, and nothing else (no prefix match, no normalisation, no other method). */
 export function isCouncilParticipantRequest(method: string, rawUrl: string): boolean {
@@ -56,6 +62,7 @@ const NOT_FOUND = new Set(["thread_not_found"]);
 export function councilFailure(reply: FastifyReply, error: unknown) {
   if (error instanceof CouncilError) return reply.code(NOT_FOUND.has(error.code) ? 404 : error.status).send({ error: error.code, message: error.message });
   if (error instanceof SuggestionError) return reply.code(error.status).send({ error: error.code, message: error.message });
+  if (error instanceof HuntReportError) return reply.code(error.status).send({ error: error.code, message: error.message });
   if (error instanceof CouncilTokenError) return reply.code(400).send({ error: error.code, message: error.message });
   if (error instanceof z.ZodError) return reply.code(400).send({ error: "invalid_request", details: error.flatten() });
   throw error;
@@ -252,5 +259,17 @@ export function registerCouncilRoutes(app: FastifyInstance, pool: Pool | undefin
       if (onlyGrok(p.participant, reply)) return reply;
       return reply.code(201).send(await submitScoutRun(pool!, { participant: p.participant, tokenId: p.tokenId }, scoutRunBody.parse(request.body ?? {})));
     } catch (error) { return scoutFailure(reply, error); }
+  });
+  // 0054: hunt reports are claude's alone (the scheduled hunting session); grok and gpt are refused before the body is read
+  app.post("/v1/council/participant/hunt-reports", { onRequest: participantAuth, bodyLimit: 512 * 1024 }, async (request, reply) => {
+    try {
+      const p = me(request);
+      if (p.participant !== "claude") return reply.code(403).send({ error: "participant_not_allowed", message: "only claude stores hunt reports" });
+      const b = huntReportBody.parse(request.body ?? {});
+      return reply.code(201).send({ report: await submitHuntReport(pool!, { participant: p.participant, tokenId: p.tokenId }, b) });
+    } catch (error) {
+      if ((error as { code?: string }).code === "42P01") return reply.code(503).send({ error: "hunt_reports_not_installed", message: "migration 0054_hunt_reports is not applied in this database" });
+      return councilFailure(reply, error);
+    }
   });
 }

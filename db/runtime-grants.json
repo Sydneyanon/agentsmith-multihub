@@ -166,6 +166,10 @@
   "hunt_gate_results": [
    "SELECT"
   ],
+  "hunt_reports": [
+   "SELECT",
+   "INSERT"
+  ],
   "hypotheses": [
    "SELECT",
    "INSERT",
@@ -327,6 +331,7 @@
   "owner-signed approvals (0035)": "Append-only: the runtime role may read and insert owner signatures (the API relays them); it never updates or deletes one (research_reject_mutation). Only an approver inserts (research_require_approver, as 0034). The worker profile gets SELECT only. The signatures are verified by the credential-less remote worker, not by these grants.",
   "research mode (0050)": "research_mode is the owner's collection-only switch: the runtime role may only SELECT it and its history, so neither the API nor any worker can change it. research_execution_allowed() is executable because the guard triggers call it as the invoking role.",
   "autopilot policy approvals (0036)": "Verdicts are append-only (SELECT, INSERT; only an approver inserts). autopilot_control is the owner's singleton switch (SELECT, UPDATE; never INSERT or DELETE), and every change is logged to autopilot_control_changes by trigger. The database itself confines a policy decision to an exact commit, a bounty proposal and passive stages.",
-  "autopilot starts (0051)": "SELECT only: the hub reads how many runs the autopilot started. Only the autopilot (owner or listed approver) records a start; the insert trigger enforces the switch and the daily cap under a lock on autopilot_control, and rows are immutable."
+  "autopilot starts (0051)": "SELECT only: the hub reads how many runs the autopilot started. Only the autopilot (owner or listed approver) records a start; the insert trigger enforces the switch and the daily cap under a lock on autopilot_control, and rows are immutable.",
+  "hunt reports (0054)": "Append-only (SELECT, INSERT): the API stores each new version of a hunt report from the claude-only participant route and reads them for the owner routes; never UPDATE or DELETE (guard triggers refuse both anyway). No function grant: the claim-shape and version checks run in a BEFORE INSERT trigger."
  }
 }

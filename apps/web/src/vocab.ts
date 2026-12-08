@@ -36,6 +36,21 @@ export const REVIEW_MODE: Record<string, Word> = {
   blinded_independent_assessment: { label: "Blinded assessment", tone: "cyan", hint: "The reviewer judged the evidence without seeing the claim's own verdict." },
   disclosed_adjudication: { label: "Disclosed adjudication", tone: "amber", hint: "The reviewer saw prior conclusions. Not an independent assessment." },
 };
+/** Hunt reports (0054): what the scheduled hunting session says about a bounty, in plain words for the owner. */
+export const HUNT_STATUS: Record<string, Word> = {
+  hunting: { label: "Still looking", tone: "cyan", hint: "The hunting session is still working on this bounty. The report may change." },
+  ready_for_owner: { label: "Ready for you", tone: "amber", hint: "The session has finished and thinks some of what it found may be worth sending. Nothing has been sent." },
+  nothing_found: { label: "Nothing worth sending", tone: "grey", hint: "The session finished and found nothing it thinks is worth sending." },
+};
+export const HUNT_SEVERITY: Record<string, Word> = {
+  high: { label: "High", tone: "red", hint: "Could cost users or the project a lot of money or control." },
+  medium: { label: "Medium", tone: "amber", hint: "Real harm, but limited or needing unusual conditions." },
+  low: { label: "Low", tone: "grey", hint: "Minor harm or hard to cause." },
+};
+export const HUNT_PROOF: Record<string, Word> = {
+  replayed: { label: "Proof replayed", tone: "green", hint: "The session ran its proof again and saw the problem actually happen." },
+  not_replayed: { label: "Proof NOT replayed", tone: "amber", hint: "The problem has not been shown to happen. Treat it as an idea, not a fact." },
+};
 export const FILE_CLASS_TONE: Record<string, string> = { source: "cyan", test: "green", config: "amber", docs: "grey", vendored: "violet", generated: "violet", other: "grey" };
 
 export function word(table: Record<string, Word>, value: string | null | undefined): Word {

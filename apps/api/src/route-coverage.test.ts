@@ -27,6 +27,11 @@ describe("every registered route is either explicitly public or requires the tok
     expect(PUBLIC_ROUTE_DESCRIPTIONS.length).toBe(10);
   });
 
+  it("hunt reports (0054) hold unsubmitted findings: their routes are registered and never public", () => {
+    for (const r of ["GET /v1/bounties/reports", "GET /v1/bounties/reports/:slug", "POST /v1/council/participant/hunt-reports"]) expect(routes.some((x) => `${x.method} ${x.url}` === r), r).toBe(true);
+    for (const [m, u] of [["GET", "/v1/bounties/reports"], ["GET", "/v1/bounties/reports/some-slug"], ["POST", "/v1/council/participant/hunt-reports"], ["GET", "/public/reports.json"], ["GET", "/bounties/reports"]]) expect(isPublicRequest(m!, u!), `${m} ${u}`).toBe(false);
+  });
+
   it("an unauthenticated client cannot reach any /v1 route by mangling the path", async () => {
     for (const url of ["/v1/research/overview", "//v1/research/overview", "/V1/research/overview", "/v1/research/overview/", "/v1%2Fresearch/overview"]) {
       expect((await app.inject({ method: "GET", url })).statusCode, url).toBe(401);

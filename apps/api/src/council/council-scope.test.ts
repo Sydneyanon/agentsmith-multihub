@@ -8,7 +8,7 @@ import { isCouncilParticipantRequest } from "./api.js";
 import { parseParticipantToken, redactParticipantTokens } from "./tokens.js";
 
 /**
- * Council scope, without a database: a participant token reaches ONLY the eight participant routes (0053 added the three bounty-scout routes); every other route (approvals,
+ * Council scope, without a database: a participant token reaches ONLY the nine participant routes (0053 added the three bounty-scout routes, 0054 the claude-only hunt-report route); every other route (approvals,
  * research, bounties, intake, operations, engine, Council owner routes...) refuses it exactly like a wrong operator token. And the
  * operator token is not accepted on the participant routes.
  */
@@ -18,7 +18,8 @@ const limiter = () => new AuthFailureLimiter({ perClientMax: 1e6, globalMax: 1e6
 
 describe("participant-route delegation is exact", () => {
   const id = "0b6c3c0e-8d7e-4c55-9d38-5f0f8f1f3a11";
-  it("matches exactly the eight participant routes", () => {
+  it("matches exactly the nine participant routes", () => {
+    expect(isCouncilParticipantRequest("POST", "/v1/council/participant/hunt-reports")).toBe(true);
     expect(isCouncilParticipantRequest("GET", "/v1/council/participant/bounty-suggestions?status=rejected")).toBe(true);
     expect(isCouncilParticipantRequest("POST", "/v1/council/participant/scout-runs")).toBe(true);
     expect(isCouncilParticipantRequest("POST", "/v1/council/participant/bounty-suggestions")).toBe(true);
@@ -36,6 +37,9 @@ describe("participant-route delegation is exact", () => {
     ["GET", `/v1/council/participant/threads/${id.toUpperCase()}`],
     ["GET", "/v1/council/participant/scout-runs"], ["PUT", "/v1/council/participant/bounty-suggestions"], ["GET", "/v1/bounties/scout"], ["POST", "/v1/council/participant/bounty-suggestions/"], ["POST", `/v1/council/participant/bounty-suggestions/${id}`],
     ["POST", "/v1/bounties/suggestions/x/approve"], ["POST", `/v1/bounties/suggestions/${id}/approve`], ["GET", "/v1/bounties/suggestions"],
+    // 0054: only POST of the exact path; the owner's report routes are never participant routes
+    ["GET", "/v1/council/participant/hunt-reports"], ["PUT", "/v1/council/participant/hunt-reports"], ["POST", "/v1/council/participant/hunt-reports/"], ["POST", "/v1/council/participant/hunt-reports/some-slug"],
+    ["GET", "/v1/bounties/reports"], ["GET", "/v1/bounties/reports/some-slug"], ["POST", "/v1/bounties/reports"],
   ] as const) it(`does not match ${m} ${u}`, () => { expect(isCouncilParticipantRequest(m, u)).toBe(false); });
 });
 
@@ -47,7 +51,7 @@ describe("a participant token can call no route but the participant routes", () 
   it("registers the Council owner and participant routes", () => {
     const council = routes.filter((r) => r.url.startsWith("/v1/council/")).map((r) => `${r.method} ${r.url}`);
     expect(council.filter((r) => r.includes("/participant/")).filter((r) => !r.startsWith("HEAD")).sort()).toEqual([
-      "GET /v1/council/participant/bounty-suggestions", "GET /v1/council/participant/me", "GET /v1/council/participant/threads", "GET /v1/council/participant/threads/:id", "POST /v1/council/participant/bounty-suggestions", "POST /v1/council/participant/scout-runs", "POST /v1/council/participant/threads", "POST /v1/council/participant/threads/:id/messages"]);
+      "GET /v1/council/participant/bounty-suggestions", "GET /v1/council/participant/me", "GET /v1/council/participant/threads", "GET /v1/council/participant/threads/:id", "POST /v1/council/participant/bounty-suggestions", "POST /v1/council/participant/hunt-reports", "POST /v1/council/participant/scout-runs", "POST /v1/council/participant/threads", "POST /v1/council/participant/threads/:id/messages"]);
     expect(council.length).toBeGreaterThan(14);
   });
 
@@ -62,7 +66,7 @@ describe("a participant token can call no route but the participant routes", () 
       checked += 1;
     }
     expect(checked).toBeGreaterThan(60);
-    for (const must of ["POST /v1/research/proposals/:id/decision", "POST /v1/research/approvals/:id/start", "POST /v1/research/proposals/generate", "POST /v1/intake", "POST /v1/council/tokens", "POST /v1/council/kill", "POST /v1/council/threads/:id/relay", "POST /v1/bounties/suggestions/:id/:decision", "GET /v1/bounties/suggestions", "GET /v1/bounties/scout"]) {
+    for (const must of ["POST /v1/research/proposals/:id/decision", "POST /v1/research/approvals/:id/start", "POST /v1/research/proposals/generate", "POST /v1/intake", "POST /v1/council/tokens", "POST /v1/council/kill", "POST /v1/council/threads/:id/relay", "POST /v1/bounties/suggestions/:id/:decision", "GET /v1/bounties/suggestions", "GET /v1/bounties/scout", "GET /v1/bounties/reports", "GET /v1/bounties/reports/:slug"]) {
       expect(routes.some((r) => `${r.method} ${r.url}` === must), must).toBe(true);
     }
   });

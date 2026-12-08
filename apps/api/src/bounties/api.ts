@@ -8,6 +8,7 @@ import { coverageMetrics, enrichmentMetrics, health, lifecycleOverview, listDupl
 import { addCorrection, CORRECTABLE, decideDuplicate, setBountySourceEnabled } from "./store.js";
 import { ADAPTERS } from "./adapters.js";
 import { decideSuggestion, listSuggestions, scoutRuns } from "./suggestions.js";
+import { huntReport, latestHuntReports, SLUG_RE } from "./hunt-reports.js";
 import { BountyError } from "./types.js";
 import { renderTvPage } from "./tv-page.js";
 import { HUB_CSP, HUB_HSTS } from "../hub-static.js";
@@ -45,6 +46,11 @@ function fail(reply: FastifyReply, error: unknown) {
 
 function suggestionsFail(reply: FastifyReply, error: unknown) {
   if ((error as { code?: unknown } | null)?.code === "42P01") return reply.code(503).send({ error: "suggestions_not_installed", message: "migration 0053_bounty_suggestions is not applied in this database" });
+  return fail(reply, error);
+}
+
+function reportsFail(reply: FastifyReply, error: unknown) {
+  if ((error as { code?: unknown } | null)?.code === "42P01") return reply.code(503).send({ error: "hunt_reports_not_installed", message: "migration 0054_hunt_reports is not applied in this database" });
   return fail(reply, error);
 }
 
@@ -120,6 +126,21 @@ export function registerBountyRoutes(app: FastifyInstance, pool: Pool | undefine
       cached = null;
       return r;
     } catch (error) { return suggestionsFail(reply, error); }
+  });
+  // 0054 hunt reports (the scheduled Claude hunting session): owner only, behind the hub login like every /v1 route. They hold
+  // UNSUBMITTED vulnerability details, so they are never part of the public feed or page. Latest version per bounty, newest first.
+  app.get("/v1/bounties/reports", async (_request, reply) => {
+    if (need(reply)) return reply;
+    try { reply.header("cache-control", "no-store"); return await latestHuntReports(pool!); } catch (error) { return reportsFail(reply, error); }
+  });
+  app.get("/v1/bounties/reports/:slug", async (request, reply) => {
+    if (need(reply)) return reply;
+    try {
+      const p = z.object({ slug: z.string().regex(SLUG_RE) }).strict().parse(request.params);
+      const r = await huntReport(pool!, p.slug);
+      reply.header("cache-control", "no-store");
+      return r ?? reply.code(404).send({ error: "not_found", message: "no report for this bounty" });
+    } catch (error) { return reportsFail(reply, error); }
   });
   app.get("/v1/bounties/:id", async (request, reply) => {
     if (need(reply)) return reply;
