@@ -1,0 +1,16 @@
+{
+  "S03": "n/a: keeper/automation liveness lives in RevertHook, automators (AutoRange/AutoCompound/AutoExit/AutoLend) and their controllers, none of which are deployed (hook address flag mining + sidecars did not fit the budget). The vault itself has no keeper step.",
+  "G11": "n/a: V4Vault has no loop over user-growable sets (per-loan state only); the growable trigger lists are in RevertHook, which is not deployed.",
+  "S02": "n/a: no emission/drip schedule in the deployed set; the auction/lease controller drips are not deployed.",
+  "_bound": "A06 X02 L01 O01 L06 A03 L02 G01 G04 G08 P01 A01 X03 X01 L05 A02 T01 are bound with /// <ID> in Properties.sol",
+  "_admin": "Admin wrappers callable with open loans/deposits (K01/K02): admin_setLimits (incl. lowering the global/daily caps), admin_setCollateralFactor, admin_setTokenDebtLimit, admin_setReserveFactor, admin_setIrm (accrues first), admin_withdrawReserves. Not wrapped: setHookAllowList, setTransformer, setEmergencyAdmin and similar kill switches / allowlists.",
+  "_external_providers": "Chainlink feeds are HuntFeed mocks; feed_moveB moves the price, feed_freeze makes a feed stale. Swapping the oracle contract itself is not wrapped (setOracle is admin; not exercised).",
+  "_money_not_exercised": {
+    "RevertHook / RevertHookPositionActions / RevertHookAutoLendActions (autoCollect, autoRange, autoExit, autoLend deposit/withdraw/forceExit, setPositionConfig)": "hook not deployed: needs a CREATE2-mined address with the v4 hook flags plus controller/sidecar wiring; out of budget. H02 targets this path and stays untested.",
+    "HookAuctionController / HookLeaseController (bid, settle, lease, drip)": "not deployed (depend on the hook)",
+    "Automators and transformers (V4Utils, AutoRange, AutoCompound, LeverageTransformer, transform())": "not deployed; vault.transform is therefore not exercised",
+    "FlashloanLiquidator.liquidate (entry point)": "needs a Uniswap V3 flash pool and swap routers; only the permissionless uniswapV3FlashCallback is wrapped (flash_callback), which is the path H01 is about",
+    "V4Vault.borrow/repay via permit, multicall, onERC721Received remint paths through transform": "not wrapped separately; create/borrow/repay/decrease/remove/transferLoan/liquidate/deposit/mint/withdraw/redeem are",
+    "LiquidationEscrow deposit side": "only reachable from liquidation; claim is wrapped (escrow_claim)"
+  }
+}

@@ -1,0 +1,936 @@
+{
+  "harness": {
+    "mode": "ai",
+    "ai_files": [
+      "Setup.sol",
+      "TargetFunctions.sol",
+      "Properties.sol",
+      "HuntV4Bytecode.sol"
+    ],
+    "ai_dir": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/wt-hunt/hunt-engine/runs/holdout-v4lend-prep-20261208-154545/ai-tasks/harness",
+    "promise_missing": [],
+    "money_never_exercised": 68,
+    "properties": [
+      "property_actor_no_free_profit",
+      "property_bad_debt_socialised_fairly",
+      "property_borrow_caps",
+      "property_borrow_keeps_health",
+      "property_debt_moves_only_by_repay",
+      "property_debt_share_sums",
+      "property_escrow_solvent",
+      "property_flash_helper_stateless",
+      "property_lender_claims_backed",
+      "property_liquidation_keeps_owner",
+      "property_liquidator_payout_capped",
+      "property_loaninfo_no_panic",
+      "property_no_borrow_on_stale_price",
+      "property_no_owner_liquidation_via_helper",
+      "property_one_record_per_loan",
+      "property_only_owner_controls_loan",
+      "property_rounding_favours_vault",
+      "property_sandwich_cannot_overpay_liquidator",
+      "property_share_price_fair",
+      "property_unhealthy_is_liquidatable"
+    ],
+    "wrappers": [
+      "hunt_switchActor",
+      "hunt_warp",
+      "pos_mint",
+      "hunt_mintAs",
+      "vault_create",
+      "vault_deposit",
+      "vault_mint",
+      "vault_withdraw",
+      "vault_redeem",
+      "vault_donate",
+      "vault_borrow",
+      "vault_repay",
+      "vault_decreaseLiquidity",
+      "vault_remove",
+      "vault_transferLoan",
+      "vault_liquidate",
+      "flash_callback",
+      "escrow_claim",
+      "pool_swap",
+      "pool_align",
+      "feed_moveB",
+      "feed_freeze",
+      "admin_setLimits",
+      "admin_setCollateralFactor",
+      "admin_setTokenDebtLimit",
+      "admin_setReserveFactor",
+      "admin_setIrm",
+      "admin_withdrawReserves"
+    ],
+    "money_wrappers": [
+      "pos_mint",
+      "vault_create",
+      "vault_deposit",
+      "vault_mint",
+      "vault_withdraw",
+      "vault_redeem",
+      "vault_donate",
+      "vault_borrow",
+      "vault_repay",
+      "vault_decreaseLiquidity",
+      "vault_remove",
+      "vault_liquidate",
+      "flash_callback",
+      "escrow_claim",
+      "pool_swap",
+      "admin_withdrawReserves"
+    ],
+    "build_rc": 0,
+    "build_seconds": 143.7
+  },
+  "runs": [
+    {
+      "tool": "foundry-invariant",
+      "phase": "short",
+      "breaks": [],
+      "rc": "timeout",
+      "seconds": 456.0,
+      "error_tail": "256 seed) public /// @money\n    \u2570\u2574                                               \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\nwarning[6546]: invalid natspec tag '@money', custom tags must use format '@custom:name'\n    \u256d\u25b8 test/recon/TargetFunctions.sol:310:51\n    \u2502\n310 \u2502     function vault_liquidate(uint256 seed) public /// @money\n    \u2570\u2574                                                  \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\nwarning[6546]: invalid natspec tag '@money', custom tags must use format '@custom:name'\n    \u256d\u25b8 test/recon/TargetFunctions.sol:363:85\n    \u2502\n363 \u2502     function flash_callback(uint256 seed, uint256 liqSeed, uint256 prefundX) public /// @money\n    \u2570\u2574                                                                                    \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\nwarning[6546]: invalid natspec tag '@money', custom tags must use format '@custom:name'\n    \u256d\u25b8 test/recon/TargetFunctions.sol:408:49\n    \u2502\n408 \u2502     function escrow_claim(bool tokenSel) public /// @money\n    \u2570\u2574                                                \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\nwarning[6546]: invalid natspec tag '@money', custom tags must use format '@custom:name'\n    \u256d\u25b8 test/recon/TargetFunctions.sol:423:61\n    \u2502\n423 \u2502     function pool_swap(bool zeroForOne, uint256 amt) public /// @money\n    \u2570\u2574                                                            \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\nwarning[6546]: invalid natspec tag '@money', custom tags must use format '@custom:name'\n    \u256d\u25b8 test/recon/TargetFunctions.sol:509:57\n    \u2502\n509 \u2502     function admin_withdrawReserves(uint256 amt) public /// @money\n    \u2570\u2574                                                        \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n{\"timestamp\":1796755806,\"event\":\"failure\",\"invariant\":\"invariant_property_no_owner_liquidation_via_helper\",\"target\":\"test/recon/CryticToFoundry.sol:CryticToFoundry\",\"reason\":\"property_no_owner_liquidation_via_helper\"}\n{\"timestamp\":1796755889,\"event\":\"failure\",\"invariant\":\"invariant_property_share_price_fair\",\"target\":\"test/recon/CryticToFoundry.sol:CryticToFoundry\",\"reason\":\"property_share_price_fair\"}\n# finished rc=timeout after 456.0s\n"
+    },
+    {
+      "tool": "medusa",
+      "phase": "short",
+      "rc": 7,
+      "seconds": 323.4,
+      "breaks": [
+        {
+          "kind": "property",
+          "property": "property_share_price_fair",
+          "sequence": [
+            {
+              "fn": "vault_donate",
+              "types": "uint256",
+              "args": [
+                "280999668633420528978071742086507211342858195165015605816102380341207588993"
+              ],
+              "block": 55,
+              "time": 55,
+              "sender": "0x20000"
+            },
+            {
+              "fn": "pos_mint",
+              "types": "uint256,uint256,uint256",
+              "args": [
+                "25836480302373891099406426886028904994696502618104316835399788545422443",
+                "13803492693581127574869511724548606387031482927553405520239289494046025",
+                "119835464364326138527211436438091949047512705795"
+              ],
+              "block": 55,
+              "time": 55,
+              "sender": "0x30000"
+            },
+            {
+              "fn": "vault_create",
+              "types": "uint256",
+              "args": [
+                "33646547327644933003279252601577266053584553886422596040759314190510586"
+              ],
+              "block": 55,
+              "time": 55,
+              "sender": "0x10000"
+            },
+            {
+              "fn": "vault_borrow",
+              "types": "uint256,uint256",
+              "args": [
+                "452312848583266388373324160121625908968165089769158319777923144333286049470",
+                "1280515"
+              ],
+              "block": 55,
+              "time": 55,
+              "sender": "0x20000"
+            },
+            {
+              "fn": "pos_mint",
+              "types": "uint256,uint256,uint256",
+              "args": [
+                "18092514094258427388899998819477470716081060457780865402249373723496656447117",
+                "441711766194596082395824347943440472398131595643723253562956040248769085",
+                "220855883097298041197912187592516360017796462983202382551962653398639232"
+              ],
+              "block": 126,
+              "time": 126,
+              "sender": "0x20000"
+            },
+            {
+              "fn": "vault_donate",
+              "types": "uint256",
+              "args": [
+                "17965659785969310320561587748888097323175030352687435931830751034453395"
+              ],
+              "block": 126,
+              "time": 126,
+              "sender": "0x30000"
+            }
+          ],
+          "text": "[FAILED] Property Test: CryticTester.property_share_price_fair()\nTest for method \"CryticTester.property_share_price_fair()\" failed after the following call sequence:\n[Call Sequence]\n1) CryticTester.vault_donate(uint256)(280999668633420528978071742086507211342858195165015605816102380341207588993) (block=55, time=55, gas=12500000, gasprice=0, value=0, sender=0x20000)\n2) CryticTester.pos_mint(uint256,uint256,uint256)(25836480302373891099406426886028904994696502618104316835399788545422443, 13803492693581127574869511724548606387031482927553405520239289494046025, 119835464364326138527211436438091949047512705795) (block=55, time=55, gas=12500000, gasprice=0, value=0, sender=0x30000)\n3) CryticTester.vault_create(uint256)(33646547327644933003279252601577266053584553886422596040759314190510586) (block=55, time=55, gas=12500000, gasprice=0, value=0, sender=0x10000)\n4) CryticTester.vault_borrow(uint256,uint256)(452312848583266388373324160121625908968165089769158319777923144333286049470, 1280515) (block=55, time=55, gas=12500000, gasprice=0, value=0, sender=0x20000)\n5) CryticTester.pos_mint(uint256,uint256,uint256)(18092514094258427388899998819477470716081060457780865402249373723496656447117, 441711766194596082395824347943440472398131595643723253562956040248769085, 220855883097298041197912187592516360017796462983202382551962653398639232) (block=126, time=126, gas=12500000, gasprice=0, value=0, sender=0x20000)\n6) CryticTester.vault_donate(uint256)(17965659785969310320561587748888097323175030352687435931830751034453395) (block=126, time=126, gas=12500000, gasprice=0, value=0, sender=0x30000)\n[Execution Trace]\n => [call] CryticTester.vault_donate(uint256)(17965659785969310320561587748888097323175030352687435931830751034453395) (addr=0xA647ff3c36cFab592509E13860ab8c4F28781a66, value=0, sender=0x30000)\n\t => [call] V4Vault.debtSharesTotal()() (addr=0x51e35255066cb44807Ca732b5550A53fd73b0A1c, value=<nil>, sender=0xA647ff3c36cFab592509E13860ab8c4F28781a66)\n\t\t => [return (1280515)]\n\t => [call] HuntMockToken.balanceOf(address)(0x10000) (addr=0x54919A19522Ce7c842E25735a9cFEcef1c0a06dA, value=<nil>, sender=0xA647ff3c36cFab592509E13860ab8c4F28781a66)\n\t\t => [return (963612401626)]\n\t => [call] StdCheats.prank(address)(0x10000) (addr=0x7109709ECfa91a80626fF3989D68f67F5b1DD12D, value=0, sender=0xA647ff3c36cFab592509E13860ab8c4F28781a66)\n\t\t => [return ()]\n\t => [call] HuntMockToken.transfer(address,uint256)(0x51e35255066cb44807Ca732b5550A53fd73b0A1c, 264719465002) (addr=0x54919A19522Ce7c842E25735a9cFEcef1c0a06dA, value=0, sender=0x10000)\n\t\t => [event] Transfer(0x10000, 0x51e35255066cb44807Ca732b5550A53fd73b0A1c, 264719465002)\n\t\t => [return (true)]\n\t => [call] V4Vault.debtSharesTotal()() (addr=0x51e35255066cb44807Ca732b5550A53fd73b0A1c, value=<nil>, sender=0xA647ff3c36cFab592509E13860ab8c4F28781a66)\n\t\t => [return (1280515)]\n\t => [call] V4Vault.convertToAssets(uint256)(1000000000000000000) (addr=0x51e35255066cb44807Ca732b5550A53fd73b0A1c, value=<nil>, sender=0xA647ff3c36cFab592509E13860ab8c4F28781a66)\n\t\t => [call] HuntMockToken.balanceOf(address)(0x51e35255066cb44807Ca732b5550A53fd73b0A1c) (addr=0x54919A19522Ce7c842E25735a9cFEcef1c0a06dA, value=<nil>, sender=0x51e35255066cb44807Ca732b5550A53fd73b0A1c)\n\t\t\t => [return (301107063376)]\n\t\t => [call] InterestRateModel.getRatesPerSecondX64(uint256,uint256)(301107063376, 1280515) (addr=0xaa80b404C0c9c17a62129b00DA58e257Db87E1B2, value=<nil>, sender=0x51e35255066cb44807Ca732b5550A53fd73b0A1c)\n\t\t\t => [return (248586, 1)]\n\t\t => [return (1000000000000000000)]\n\t => [return ()]\n\n[Property Test Execution Trace]\n[Execution Trace]\n => [call] CryticTester.property_share_price_fair()() (addr=0xA647ff3c36cFab592509E13860ab8c4F28781a66, value=0, sender=0x10000)\n\t => [return (false)]\n\n\u21fe fuzz: elapsed:    1m12s, calls:      10910 (    68/sec), seq/s:      0, branches:   5735, corpus:   162, failures: 1/177, gas/s:      6542402\n\u21fe fuzz: elapsed:    1m15s, calls:      11466 (   185/sec), seq/s:      1, branches:   5735, corpus:   162, "
+        },
+        {
+          "kind": "property",
+          "property": "property_share_price_fair",
+          "sequence": [
+            {
+              "fn": "vault_donate",
+              "types": "uint256",
+              "args": [
+                "280999668633420528978071742086507211342858195165015605816102380341207588993"
+              ],
+              "block": 55,
+              "time": 55,
+              "sender": "0x20000"
+            },
+            {
+              "fn": "pos_mint",
+              "types": "uint256,uint256,uint256",
+              "args": [
+                "25836480302373891099406426886028904994696502618104316835399788545422443",
+                "13803492693581127574869511724548606387031482927553405520239289494046025",
+                "119835464364326138527211436438091949047512705795"
+              ],
+              "block": 55,
+              "time": 55,
+              "sender": "0x30000"
+            },
+            {
+              "fn": "vault_create",
+              "types": "uint256",
+              "args": [
+                "33646547327644933003279252601577266053584553886422596040759314190510586"
+              ],
+              "block": 55,
+              "time": 55,
+              "sender": "0x10000"
+            },
+            {
+              "fn": "vault_borrow",
+              "types": "uint256,uint256",
+              "args": [
+                "452312848583266388373324160121625908968165089769158319777923144333286049470",
+                "1280515"
+              ],
+              "block": 55,
+              "time": 55,
+              "sender": "0x20000"
+            },
+            {
+              "fn": "pos_mint",
+              "types": "uint256,uint256,uint256",
+              "args": [
+                "18092514094258427388899998819477470716081060457780865402249373723496656447117",
+                "441711766194596082395824347943440472398131595643723253562956040248769085",
+                "220855883097298041197912187592516360017796462983202382551962653398639232"
+              ],
+              "block": 126,
+              "time": 126,
+              "sender": "0x20000"
+            },
+            {
+              "fn": "vault_donate",
+              "types": "uint256",
+              "args": [
+                "17965659785969310320561587748888097323175030352687435931830751034453395"
+              ],
+              "block": 126,
+              "time": 126,
+              "sender": "0x30000"
+            }
+          ],
+          "text": "[FAILED] Property Test: CryticTester.property_share_price_fair()\nTest for method \"CryticTester.property_share_price_fair()\" failed after the following call sequence:\n[Call Sequence]\n1) CryticTester.vault_donate(uint256)(280999668633420528978071742086507211342858195165015605816102380341207588993) (block=55, time=55, gas=12500000, gasprice=0, value=0, sender=0x20000)\n2) CryticTester.pos_mint(uint256,uint256,uint256)(25836480302373891099406426886028904994696502618104316835399788545422443, 13803492693581127574869511724548606387031482927553405520239289494046025, 119835464364326138527211436438091949047512705795) (block=55, time=55, gas=12500000, gasprice=0, value=0, sender=0x30000)\n3) CryticTester.vault_create(uint256)(33646547327644933003279252601577266053584553886422596040759314190510586) (block=55, time=55, gas=12500000, gasprice=0, value=0, sender=0x10000)\n4) CryticTester.vault_borrow(uint256,uint256)(452312848583266388373324160121625908968165089769158319777923144333286049470, 1280515) (block=55, time=55, gas=12500000, gasprice=0, value=0, sender=0x20000)\n5) CryticTester.pos_mint(uint256,uint256,uint256)(18092514094258427388899998819477470716081060457780865402249373723496656447117, 441711766194596082395824347943440472398131595643723253562956040248769085, 220855883097298041197912187592516360017796462983202382551962653398639232) (block=126, time=126, gas=12500000, gasprice=0, value=0, sender=0x20000)\n6) CryticTester.vault_donate(uint256)(17965659785969310320561587748888097323175030352687435931830751034453395) (block=126, time=126, gas=12500000, gasprice=0, value=0, sender=0x30000)\n[Execution Trace]\n => [call] CryticTester.vault_donate(uint256)(17965659785969310320561587748888097323175030352687435931830751034453395) (addr=0xA647ff3c36cFab592509E13860ab8c4F28781a66, value=0, sender=0x30000)\n\t => [call] V4Vault.debtSharesTotal()() (addr=0x51e35255066cb44807Ca732b5550A53fd73b0A1c, value=<nil>, sender=0xA647ff3c36cFab592509E13860ab8c4F28781a66)\n\t\t => [return (1280515)]\n\t => [call] HuntMockToken.balanceOf(address)(0x10000) (addr=0x54919A19522Ce7c842E25735a9cFEcef1c0a06dA, value=<nil>, sender=0xA647ff3c36cFab592509E13860ab8c4F28781a66)\n\t\t => [return (963612401626)]\n\t => [call] StdCheats.prank(address)(0x10000) (addr=0x7109709ECfa91a80626fF3989D68f67F5b1DD12D, value=0, sender=0xA647ff3c36cFab592509E13860ab8c4F28781a66)\n\t\t => [return ()]\n\t => [call] HuntMockToken.transfer(address,uint256)(0x51e35255066cb44807Ca732b5550A53fd73b0A1c, 264719465002) (addr=0x54919A19522Ce7c842E25735a9cFEcef1c0a06dA, value=0, sender=0x10000)\n\t\t => [event] Transfer(0x10000, 0x51e35255066cb44807Ca732b5550A53fd73b0A1c, 264719465002)\n\t\t => [return (true)]\n\t => [call] V4Vault.debtSharesTotal()() (addr=0x51e35255066cb44807Ca732b5550A53fd73b0A1c, value=<nil>, sender=0xA647ff3c36cFab592509E13860ab8c4F28781a66)\n\t\t => [return (1280515)]\n\t => [call] V4Vault.convertToAssets(uint256)(1000000000000000000) (addr=0x51e35255066cb44807Ca732b5550A53fd73b0A1c, value=<nil>, sender=0xA647ff3c36cFab592509E13860ab8c4F28781a66)\n\t\t => [call] HuntMockToken.balanceOf(address)(0x51e35255066cb44807Ca732b5550A53fd73b0A1c) (addr=0x54919A19522Ce7c842E25735a9cFEcef1c0a06dA, value=<nil>, sender=0x51e35255066cb44807Ca732b5550A53fd73b0A1c)\n\t\t\t => [return (301107063376)]\n\t\t => [call] InterestRateModel.getRatesPerSecondX64(uint256,uint256)(301107063376, 1280515) (addr=0xaa80b404C0c9c17a62129b00DA58e257Db87E1B2, value=<nil>, sender=0x51e35255066cb44807Ca732b5550A53fd73b0A1c)\n\t\t\t => [return (248586, 1)]\n\t\t => [return (1000000000000000000)]\n\t => [return ()]\n\n[Property Test Execution Trace]\n[Execution Trace]\n => [call] CryticTester.property_share_price_fair()() (addr=0xA647ff3c36cFab592509E13860ab8c4F28781a66, value=0, sender=0x10000)\n\t => [return (false)]\n"
+        }
+      ],
+      "calls": null
+    },
+    {
+      "tool": "echidna",
+      "phase": "short",
+      "rc": "timeout",
+      "seconds": 469.0,
+      "breaks": [],
+      "library_linking": {
+        "autolink": "ok"
+      },
+      "echidna_foundry_reproducers": []
+    },
+    {
+      "tool": "foundry-invariant",
+      "phase": "long",
+      "breaks": [
+        {
+          "test": "invariant_property_no_owner_liquidation_via_helper",
+          "property": "property_no_owner_liquidation_via_helper",
+          "reason": "property_no_owner_liquidation_via_helper",
+          "sequence": [
+            {
+              "fn": "pos_mint",
+              "types": "uint256,uint256,uint256",
+              "args": [
+                "0",
+                "0",
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "pos_mint",
+              "types": "uint256,uint256,uint256",
+              "args": [
+                "0",
+                "0",
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "pos_mint",
+              "types": "uint256,uint256,uint256",
+              "args": [
+                "0",
+                "0",
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "pos_mint",
+              "types": "uint256,uint256,uint256",
+              "args": [
+                "0",
+                "0",
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setLimits",
+              "types": "uint256,uint256,uint256,uint256,uint256",
+              "args": [
+                "0",
+                "0",
+                "16",
+                "0",
+                "16"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_create",
+              "types": "uint256",
+              "args": [
+                "3"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_donate",
+              "types": "uint256",
+              "args": [
+                "16"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "pos_mint",
+              "types": "uint256,uint256,uint256",
+              "args": [
+                "0",
+                "0",
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_borrow",
+              "types": "uint256,uint256",
+              "args": [
+                "128",
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setCollateralFactor",
+              "types": "bool,uint256",
+              "args": [
+                "false",
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "flash_callback",
+              "types": "uint256,uint256,uint256",
+              "args": [
+                "3",
+                "0",
+                "2"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            }
+          ],
+          "text": "[FAIL: property_no_owner_liquidation_via_helper] invariant_property_no_owner_liquidation_via_helper\n\t[Sequence] (original: 385, shrunk: 11)\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pos_mint(uint256,uint256,uint256) args=[0, 0, 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pos_mint(uint256,uint256,uint256) args=[0, 0, 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pos_mint(uint256,uint256,uint256) args=[0, 0, 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pos_mint(uint256,uint256,uint256) args=[0, 0, 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=admin_setLimits(uint256,uint256,uint256,uint256,uint256) args=[0, 0, 16, 0, 16]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=vault_create(uint256) args=[3]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=vault_donate(uint256) args=[16]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pos_mint(uint256,uint256,uint256) args=[0, 0, 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=vault_borrow(uint256,uint256) args=[128, 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=admin_setCollateralFactor(bool,uint256) args=[false, 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=flash_callback(uint256,uint256,uint256) args=[3, 0, 2]\n\n"
+        },
+        {
+          "test": "invariant_property_share_price_fair",
+          "property": "property_share_price_fair",
+          "reason": "property_share_price_fair",
+          "sequence": [
+            {
+              "fn": "pos_mint",
+              "types": "uint256,uint256,uint256",
+              "args": [
+                "0",
+                "0",
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "pos_mint",
+              "types": "uint256,uint256,uint256",
+              "args": [
+                "0",
+                "0",
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "pos_mint",
+              "types": "uint256,uint256,uint256",
+              "args": [
+                "0",
+                "0",
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "pos_mint",
+              "types": "uint256,uint256,uint256",
+              "args": [
+                "0",
+                "0",
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "pos_mint",
+              "types": "uint256,uint256,uint256",
+              "args": [
+                "0",
+                "0",
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_deposit",
+              "types": "uint256",
+              "args": [
+                "33061"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "pos_mint",
+              "types": "uint256,uint256,uint256",
+              "args": [
+                "0",
+                "0",
+                "29019933747"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "pos_mint",
+              "types": "uint256,uint256,uint256",
+              "args": [
+                "0",
+                "0",
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setLimits",
+              "types": "uint256,uint256,uint256,uint256,uint256",
+              "args": [
+                "0",
+                "0",
+                "3306",
+                "0",
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "pos_mint",
+              "types": "uint256,uint256,uint256",
+              "args": [
+                "0",
+                "0",
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "pos_mint",
+              "types": "uint256,uint256,uint256",
+              "args": [
+                "0",
+                "0",
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "pos_mint",
+              "types": "uint256,uint256,uint256",
+              "args": [
+                "0",
+                "0",
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_create",
+              "types": "uint256",
+              "args": [
+                "57005"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_borrow",
+              "types": "uint256,uint256",
+              "args": [
+                "12383845",
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setIrm",
+              "types": "uint256,uint256,uint256,uint256",
+              "args": [
+                "0",
+                "68987832804230400",
+                "0",
+                "557960862202333"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "hunt_warp",
+              "types": "uint256",
+              "args": [
+                "37"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_donate",
+              "types": "uint256",
+              "args": [
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            }
+          ],
+          "text": "[FAIL: property_share_price_fair] invariant_property_share_price_fair\n\t[Sequence] (original: 539, shrunk: 17)\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pos_mint(uint256,uint256,uint256) args=[0, 0, 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pos_mint(uint256,uint256,uint256) args=[0, 0, 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pos_mint(uint256,uint256,uint256) args=[0, 0, 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pos_mint(uint256,uint256,uint256) args=[0, 0, 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pos_mint(uint256,uint256,uint256) args=[0, 0, 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=vault_deposit(uint256) args=[33061 [3.306e4]]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pos_mint(uint256,uint256,uint256) args=[0, 0, 29019933747 [2.901e10]]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pos_mint(uint256,uint256,uint256) args=[0, 0, 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=admin_setLimits(uint256,uint256,uint256,uint256,uint256) args=[0, 0, 3306, 0, 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pos_mint(uint256,uint256,uint256) args=[0, 0, 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pos_mint(uint256,uint256,uint256) args=[0, 0, 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pos_mint(uint256,uint256,uint256) args=[0, 0, 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=vault_create(uint256) args=[57005 [5.7e4]]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=vault_borrow(uint256,uint256) args=[12383845 [1.238e7], 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=admin_setIrm(uint256,uint256,uint256,uint256) args=[0, 68987832804230400 [6.898e16], 0, 557960862202333 [5.579e14]]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=hunt_warp(uint256) args=[37]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=vault_donate(uint256) args=[0]\n\nCryticToFoundry invariants: 2/20 invariants broken\n[PASS] invariant_property_actor_no_free_profit\n[PASS] invariant_property_bad_debt_socialised_fairly\n[PASS] invariant_property_borrow_caps\n[PASS] invariant_property_borrow_keeps_health\n[PASS] invariant_property_debt_moves_only_by_repay\n[PASS] invariant_p"
+        }
+      ],
+      "rc": 1,
+      "seconds": 576.4,
+      "runs": 7976,
+      "calls": 1595200,
+      "reverts": 56654
+    },
+    {
+      "tool": "medusa",
+      "phase": "long",
+      "rc": 7,
+      "seconds": 401.2,
+      "breaks": [
+        {
+          "kind": "property",
+          "property": "property_share_price_fair",
+          "sequence": [
+            {
+              "fn": "vault_donate",
+              "types": "uint256",
+              "args": [
+                "140499834316710264489035871773976957414034149226144329010045601359958389026"
+              ],
+              "block": 55,
+              "time": 55,
+              "sender": "0x20000"
+            },
+            {
+              "fn": "pos_mint",
+              "types": "uint256,uint256,uint256",
+              "args": [
+                "1576933612205437689172644043516982505251998780033167812599195375155",
+                "6739986666787659948666753771752249212417716273219436289169600203179",
+                "542948794132945982720656037877772994871034679"
+              ],
+              "block": 55,
+              "time": 55,
+              "sender": "0x30000"
+            },
+            {
+              "fn": "vault_create",
+              "types": "uint256",
+              "args": [
+                "256702784176978553796882163585961000308500760590306582236848838838"
+              ],
+              "block": 55,
+              "time": 55,
+              "sender": "0x10000"
+            },
+            {
+              "fn": "vault_borrow",
+              "types": "uint256,uint256",
+              "args": [
+                "28269553036454149273332760007601619268009035174543501633170947560935444889",
+                "1000001000000010000000001285559"
+              ],
+              "block": 55,
+              "time": 55,
+              "sender": "0x20000"
+            },
+            {
+              "fn": "pos_mint",
+              "types": "uint256,uint256,uint256",
+              "args": [
+                "4313591502728087279534339186508534567633397477510352992179794423367686",
+                "14167990126345855952693312002207603680075470697712994679023357369305766771705",
+                "421249166674228746791672154248421647483931128012003539335154448491"
+              ],
+              "block": 57,
+              "time": 57,
+              "sender": "0x20000"
+            },
+            {
+              "fn": "vault_donate",
+              "types": "uint256",
+              "args": [
+                "9135902352227670357529227174231469013382554847876161332282743731902606687689"
+              ],
+              "block": 57,
+              "time": 57,
+              "sender": "0x30000"
+            }
+          ],
+          "text": "[FAILED] Property Test: CryticTester.property_share_price_fair()\nTest for method \"CryticTester.property_share_price_fair()\" failed after the following call sequence:\n[Call Sequence]\n1) CryticTester.vault_donate(uint256)(140499834316710264489035871773976957414034149226144329010045601359958389026) (block=55, time=55, gas=12500000, gasprice=0, value=0, sender=0x20000)\n2) CryticTester.pos_mint(uint256,uint256,uint256)(1576933612205437689172644043516982505251998780033167812599195375155, 6739986666787659948666753771752249212417716273219436289169600203179, 542948794132945982720656037877772994871034679) (block=55, time=55, gas=12500000, gasprice=0, value=0, sender=0x30000)\n3) CryticTester.vault_create(uint256)(256702784176978553796882163585961000308500760590306582236848838838) (block=55, time=55, gas=12500000, gasprice=0, value=0, sender=0x10000)\n4) CryticTester.vault_borrow(uint256,uint256)(28269553036454149273332760007601619268009035174543501633170947560935444889, 1000001000000010000000001285559) (block=55, time=55, gas=12500000, gasprice=0, value=0, sender=0x20000)\n5) CryticTester.pos_mint(uint256,uint256,uint256)(4313591502728087279534339186508534567633397477510352992179794423367686, 14167990126345855952693312002207603680075470697712994679023357369305766771705, 421249166674228746791672154248421647483931128012003539335154448491) (block=57, time=57, gas=12500000, gasprice=0, value=0, sender=0x20000)\n6) CryticTester.vault_donate(uint256)(9135902352227670357529227174231469013382554847876161332282743731902606687689) (block=57, time=57, gas=12500000, gasprice=0, value=0, sender=0x30000)\n[Execution Trace]\n => [call] CryticTester.vault_donate(uint256)(9135902352227670357529227174231469013382554847876161332282743731902606687689) (addr=0xA647ff3c36cFab592509E13860ab8c4F28781a66, value=0, sender=0x30000)\n\t => [call] V4Vault.debtSharesTotal()() (addr=0x51e35255066cb44807Ca732b5550A53fd73b0A1c, value=<nil>, sender=0xA647ff3c36cFab592509E13860ab8c4F28781a66)\n\t\t => [return (1285560)]\n\t => [call] HuntMockToken.balanceOf(address)(0x10000) (addr=0x54919A19522Ce7c842E25735a9cFEcef1c0a06dA, value=<nil>, sender=0xA647ff3c36cFab592509E13860ab8c4F28781a66)\n\t\t => [return (944225954102)]\n\t => [call] StdCheats.prank(address)(0x10000) (addr=0x7109709ECfa91a80626fF3989D68f67F5b1DD12D, value=0, sender=0xA647ff3c36cFab592509E13860ab8c4F28781a66)\n\t\t => [return ()]\n\t => [call] HuntMockToken.transfer(address,uint256)(0x51e35255066cb44807Ca732b5550A53fd73b0A1c, 302067200350) (addr=0x54919A19522Ce7c842E25735a9cFEcef1c0a06dA, value=0, sender=0x10000)\n\t\t => [event] Transfer(0x10000, 0x51e35255066cb44807Ca732b5550A53fd73b0A1c, 302067200350)\n\t\t => [return (true)]\n\t => [call] V4Vault.debtSharesTotal()() (addr=0x51e35255066cb44807Ca732b5550A53fd73b0A1c, value=<nil>, sender=0xA647ff3c36cFab592509E13860ab8c4F28781a66)\n\t\t => [return (1285560)]\n\t => [call] V4Vault.convertToAssets(uint256)(1000000000000000000) (addr=0x51e35255066cb44807Ca732b5550A53fd73b0A1c, value=<nil>, sender=0xA647ff3c36cFab592509E13860ab8c4F28781a66)\n\t\t => [call] HuntMockToken.balanceOf(address)(0x51e35255066cb44807Ca732b5550A53fd73b0A1c) (addr=0x54919A19522Ce7c842E25735a9cFEcef1c0a06dA, value=<nil>, sender=0x51e35255066cb44807Ca732b5550A53fd73b0A1c)\n\t\t\t => [return (357841246248)]\n\t\t => [call] InterestRateModel.getRatesPerSecondX64(uint256,uint256)(357841246248, 1285560) (addr=0xaa80b404C0c9c17a62129b00DA58e257Db87E1B2, value=<nil>, sender=0x51e35255066cb44807Ca732b5550A53fd73b0A1c)\n\t\t\t => [return (209998, 0)]\n\t\t => [return (1000000000000000000)]\n\t => [return ()]\n\n[Property Test Execution Trace]\n[Execution Trace]\n => [call] CryticTester.property_share_price_fair()() (addr=0xA647ff3c36cFab592509E13860ab8c4F28781a66, value=0, sender=0x10000)\n\t => [return (false)]\n\n\u21fe fuzz: elapsed:       6s, calls:        305 (    99/sec), seq/s:     29, branches:   4102, corpus:    45, failures: 1/90, gas/s:     10038856\n\u21fe fuzz: elapsed:       9s, calls:       1525 (   406/sec), seq/s:      8, branches:   4697, corpus:    "
+        },
+        {
+          "kind": "property",
+          "property": "property_no_owner_liquidation_via_helper",
+          "sequence": [
+            {
+              "fn": "vault_donate",
+              "types": "uint256",
+              "args": [
+                "904694300601257732930480857427061142317390209776062714495610749444303287757"
+              ],
+              "block": 55,
+              "time": 55,
+              "sender": "0x20000"
+            },
+            {
+              "fn": "pos_mint",
+              "types": "uint256,uint256,uint256",
+              "args": [
+                "2366590026423346329830881977536215749176203010165000977036433461523748",
+                "862718293348820473429632885470515576353655956705572919432525780130904",
+                "55213970774324510299478046898216203619613448873413727913090456148871554"
+              ],
+              "block": 55,
+              "time": 55,
+              "sender": "0x30000"
+            },
+            {
+              "fn": "vault_create",
+              "types": "uint256",
+              "args": [
+                "14026518191090069931868496870356362440618983501363907163363375192658975352"
+              ],
+              "block": 55,
+              "time": 55,
+              "sender": "0x10000"
+            },
+            {
+              "fn": "vault_borrow",
+              "types": "uint256,uint256",
+              "args": [
+                "1766847064778384329583297497871684709276029610013402074085530254483592974",
+                "1000005000003594031"
+              ],
+              "block": 55,
+              "time": 55,
+              "sender": "0x20000"
+            },
+            {
+              "fn": "admin_setCollateralFactor",
+              "types": "bool,uint256",
+              "args": [
+                "true",
+                "156250"
+              ],
+              "block": 55,
+              "time": 55,
+              "sender": "0x10000"
+            },
+            {
+              "fn": "flash_callback",
+              "types": "uint256,uint256,uint256",
+              "args": [
+                "71798824485459369007358556691052074627446152574477705090358000127119909243",
+                "127212988664043671729997420053490133139412952610936000467994147438155295433",
+                "883423532389192164791648750361612314837230376904125058959616246930865268"
+              ],
+              "block": 55,
+              "time": 55,
+              "sender": "0x30000"
+            }
+          ],
+          "text": "[FAILED] Property Test: CryticTester.property_no_owner_liquidation_via_helper()\nTest for method \"CryticTester.property_no_owner_liquidation_via_helper()\" failed after the following call sequence:\n[Call Sequence]\n1) CryticTester.vault_donate(uint256)(904694300601257732930480857427061142317390209776062714495610749444303287757) (block=55, time=55, gas=12500000, gasprice=0, value=0, sender=0x20000)\n2) CryticTester.pos_mint(uint256,uint256,uint256)(2366590026423346329830881977536215749176203010165000977036433461523748, 862718293348820473429632885470515576353655956705572919432525780130904, 55213970774324510299478046898216203619613448873413727913090456148871554) (block=55, time=55, gas=12500000, gasprice=0, value=0, sender=0x30000)\n3) CryticTester.vault_create(uint256)(14026518191090069931868496870356362440618983501363907163363375192658975352) (block=55, time=55, gas=12500000, gasprice=0, value=0, sender=0x10000)\n4) CryticTester.vault_borrow(uint256,uint256)(1766847064778384329583297497871684709276029610013402074085530254483592974, 1000005000003594031) (block=55, time=55, gas=12500000, gasprice=0, value=0, sender=0x20000)\n5) CryticTester.admin_setCollateralFactor(bool,uint256)(true, 156250) (block=55, time=55, gas=12500000, gasprice=0, value=0, sender=0x10000)\n6) CryticTester.flash_callback(uint256,uint256,uint256)(71798824485459369007358556691052074627446152574477705090358000127119909243, 127212988664043671729997420053490133139412952610936000467994147438155295433, 883423532389192164791648750361612314837230376904125058959616246930865268) (block=55, time=55, gas=12500000, gasprice=0, value=0, sender=0x30000)\n[Execution Trace]\n => [call] CryticTester.flash_callback(uint256,uint256,uint256)(71798824485459369007358556691052074627446152574477705090358000127119909243, 127212988664043671729997420053490133139412952610936000467994147438155295433, 883423532389192164791648750361612314837230376904125058959616246930865268) (addr=0xA647ff3c36cFab592509E13860ab8c4F28781a66, value=0, sender=0x30000)\n\t => [call] V4Vault.ownerOf(uint256)(2) (addr=0x51e35255066cb44807Ca732b5550A53fd73b0A1c, value=<nil>, sender=0xA647ff3c36cFab592509E13860ab8c4F28781a66)\n\t\t => [return (0x10000)]\n\t => [call] V4Vault.loanInfo(uint256)(2) (addr=0x51e35255066cb44807Ca732b5550A53fd73b0A1c, value=<nil>, sender=0xA647ff3c36cFab592509E13860ab8c4F28781a66)\n\t\t => [call] V4Oracle.getValue(uint256,address)(2, 0x54919A19522Ce7c842E25735a9cFEcef1c0a06dA) (addr=0xB2305eC024e0bC288F8427B26Da45A7f0d72dcA8, value=<nil>, sender=0x51e35255066cb44807Ca732b5550A53fd73b0A1c)\n\t\t\t => [call] <unresolved contract>.<unresolved method>(msg_data=7ba03aad0000000000000000000000000000000000000000000000000000000000000002) (addr=0x587be02D13c624E65b3D98C33fdf3Eea13aAAf97, value=<nil>, sender=0xB2305eC024e0bC288F8427B26Da45A7f0d72dcA8)\n\t\t\t\t => [return (return_data=00000000000000000000000001375317aa980daabf22f990a378eccad9b40dc000000000000000000000000054919a19522ce7c842e25735a9cfecef1c0a06da0000000000000000000000000000000000000000000000000000000000000bb8000000000000000000000000000000000000000000000000000000000000003c0000000000000000000000000000000000000000000000000000000000000000e4867749c18e15c28728c4f7f73a43fca33a78fafcfebb076efcf004fcea2800)]\n\t\t\t => [call] <unresolved contract>.<unresolved method>(msg_data=1e2eaeafdd6ce947940562e5808ab64b42a4d622fb753eb39d8012a07a6369126ab8a01f) (addr=0x9491F0Dfb965BC45570dd449801432599F0542a0, value=<nil>, sender=0xB2305eC024e0bC288F8427B26Da45A7f0d72dcA8)\n\t\t\t\t => [return (return_data=000000000bb8000000fcf18800000000000000000002ee4cc6d5000000000000)]\n\t\t\t => [call] HuntFeed.decimals()() (addr=0x574dC8E657cb00098cA1831c02434353Cc65ABAd, value=<nil>, sender=0xB2305eC024e0bC288F8427B26Da45A7f0d72dcA8)\n\t\t\t\t => [return (8)]\n\t\t\t => [call] HuntFeed.latestRoundData()() (addr=0x574dC8E657cb00098cA1831c02434353Cc65ABAd, value=<nil>, sender=0xB2305eC024e0bC288F8427B26Da45A7f0d72dcA8)\n\t\t\t\t => [return (1, 200000000000, 55, 55, 1)]\n\t\t\t => [call] HuntFeed.decimals()() (addr=0x9c6a6B0ec"
+        },
+        {
+          "kind": "property",
+          "property": "property_no_owner_liquidation_via_helper",
+          "sequence": [
+            {
+              "fn": "vault_donate",
+              "types": "uint256",
+              "args": [
+                "904694300601257732930480857427061142317390209776062714495610749444303287757"
+              ],
+              "block": 55,
+              "time": 55,
+              "sender": "0x20000"
+            },
+            {
+              "fn": "pos_mint",
+              "types": "uint256,uint256,uint256",
+              "args": [
+                "2366590026423346329830881977536215749176203010165000977036433461523748",
+                "862718293348820473429632885470515576353655956705572919432525780130904",
+                "55213970774324510299478046898216203619613448873413727913090456148871554"
+              ],
+              "block": 55,
+              "time": 55,
+              "sender": "0x30000"
+            },
+            {
+              "fn": "vault_create",
+              "types": "uint256",
+              "args": [
+                "14026518191090069931868496870356362440618983501363907163363375192658975352"
+              ],
+              "block": 55,
+              "time": 55,
+              "sender": "0x10000"
+            },
+            {
+              "fn": "vault_borrow",
+              "types": "uint256,uint256",
+              "args": [
+                "1766847064778384329583297497871684709276029610013402074085530254483592974",
+                "1000005000003594031"
+              ],
+              "block": 55,
+              "time": 55,
+              "sender": "0x20000"
+            },
+            {
+              "fn": "admin_setCollateralFactor",
+              "types": "bool,uint256",
+              "args": [
+                "true",
+                "156250"
+              ],
+              "block": 55,
+              "time": 55,
+              "sender": "0x10000"
+            },
+            {
+              "fn": "flash_callback",
+              "types": "uint256,uint256,uint256",
+              "args": [
+                "71798824485459369007358556691052074627446152574477705090358000127119909243",
+                "127212988664043671729997420053490133139412952610936000467994147438155295433",
+                "883423532389192164791648750361612314837230376904125058959616246930865268"
+              ],
+              "block": 55,
+              "time": 55,
+              "sender": "0x30000"
+            }
+          ],
+          "text": "[FAILED] Property Test: CryticTester.property_no_owner_liquidation_via_helper()\nTest for method \"CryticTester.property_no_owner_liquidation_via_helper()\" failed after the following call sequence:\n[Call Sequence]\n1) CryticTester.vault_donate(uint256)(904694300601257732930480857427061142317390209776062714495610749444303287757) (block=55, time=55, gas=12500000, gasprice=0, value=0, sender=0x20000)\n2) CryticTester.pos_mint(uint256,uint256,uint256)(2366590026423346329830881977536215749176203010165000977036433461523748, 862718293348820473429632885470515576353655956705572919432525780130904, 55213970774324510299478046898216203619613448873413727913090456148871554) (block=55, time=55, gas=12500000, gasprice=0, value=0, sender=0x30000)\n3) CryticTester.vault_create(uint256)(14026518191090069931868496870356362440618983501363907163363375192658975352) (block=55, time=55, gas=12500000, gasprice=0, value=0, sender=0x10000)\n4) CryticTester.vault_borrow(uint256,uint256)(1766847064778384329583297497871684709276029610013402074085530254483592974, 1000005000003594031) (block=55, time=55, gas=12500000, gasprice=0, value=0, sender=0x20000)\n5) CryticTester.admin_setCollateralFactor(bool,uint256)(true, 156250) (block=55, time=55, gas=12500000, gasprice=0, value=0, sender=0x10000)\n6) CryticTester.flash_callback(uint256,uint256,uint256)(71798824485459369007358556691052074627446152574477705090358000127119909243, 127212988664043671729997420053490133139412952610936000467994147438155295433, 883423532389192164791648750361612314837230376904125058959616246930865268) (block=55, time=55, gas=12500000, gasprice=0, value=0, sender=0x30000)\n[Execution Trace]\n => [call] CryticTester.flash_callback(uint256,uint256,uint256)(71798824485459369007358556691052074627446152574477705090358000127119909243, 127212988664043671729997420053490133139412952610936000467994147438155295433, 883423532389192164791648750361612314837230376904125058959616246930865268) (addr=0xA647ff3c36cFab592509E13860ab8c4F28781a66, value=0, sender=0x30000)\n\t => [call] V4Vault.ownerOf(uint256)(2) (addr=0x51e35255066cb44807Ca732b5550A53fd73b0A1c, value=<nil>, sender=0xA647ff3c36cFab592509E13860ab8c4F28781a66)\n\t\t => [return (0x10000)]\n\t => [call] V4Vault.loanInfo(uint256)(2) (addr=0x51e35255066cb44807Ca732b5550A53fd73b0A1c, value=<nil>, sender=0xA647ff3c36cFab592509E13860ab8c4F28781a66)\n\t\t => [call] V4Oracle.getValue(uint256,address)(2, 0x54919A19522Ce7c842E25735a9cFEcef1c0a06dA) (addr=0xB2305eC024e0bC288F8427B26Da45A7f0d72dcA8, value=<nil>, sender=0x51e35255066cb44807Ca732b5550A53fd73b0A1c)\n\t\t\t => [call] <unresolved contract>.<unresolved method>(msg_data=7ba03aad0000000000000000000000000000000000000000000000000000000000000002) (addr=0x587be02D13c624E65b3D98C33fdf3Eea13aAAf97, value=<nil>, sender=0xB2305eC024e0bC288F8427B26Da45A7f0d72dcA8)\n\t\t\t\t => [return (return_data=00000000000000000000000001375317aa980daabf22f990a378eccad9b40dc000000000000000000000000054919a19522ce7c842e25735a9cfecef1c0a06da0000000000000000000000000000000000000000000000000000000000000bb8000000000000000000000000000000000000000000000000000000000000003c0000000000000000000000000000000000000000000000000000000000000000e4867749c18e15c28728c4f7f73a43fca33a78fafcfebb076efcf004fcea2800)]\n\t\t\t => [call] <unresolved contract>.<unresolved method>(msg_data=1e2eaeafdd6ce947940562e5808ab64b42a4d622fb753eb39d8012a07a6369126ab8a01f) (addr=0x9491F0Dfb965BC45570dd449801432599F0542a0, value=<nil>, sender=0xB2305eC024e0bC288F8427B26Da45A7f0d72dcA8)\n\t\t\t\t => [return (return_data=000000000bb8000000fcf18800000000000000000002ee4cc6d5000000000000)]\n\t\t\t => [call] HuntFeed.decimals()() (addr=0x574dC8E657cb00098cA1831c02434353Cc65ABAd, value=<nil>, sender=0xB2305eC024e0bC288F8427B26Da45A7f0d72dcA8)\n\t\t\t\t => [return (8)]\n\t\t\t => [call] HuntFeed.latestRoundData()() (addr=0x574dC8E657cb00098cA1831c02434353Cc65ABAd, value=<nil>, sender=0xB2305eC024e0bC288F8427B26Da45A7f0d72dcA8)\n\t\t\t\t => [return (1, 200000000000, 55, 55, 1)]\n\t\t\t => [call] HuntFeed.decimals()() (addr=0x9c6a6B0ec"
+        },
+        {
+          "kind": "property",
+          "property": "property_share_price_fair",
+          "sequence": [
+            {
+              "fn": "vault_donate",
+              "types": "uint256",
+              "args": [
+                "140499834316710264489035871773976957414034149226144329010045601359958389026"
+              ],
+              "block": 55,
+              "time": 55,
+              "sender": "0x20000"
+            },
+            {
+              "fn": "pos_mint",
+              "types": "uint256,uint256,uint256",
+              "args": [
+                "1576933612205437689172644043516982505251998780033167812599195375155",
+                "6739986666787659948666753771752249212417716273219436289169600203179",
+                "542948794132945982720656037877772994871034679"
+              ],
+              "block": 55,
+              "time": 55,
+              "sender": "0x30000"
+            },
+            {
+              "fn": "vault_create",
+              "types": "uint256",
+              "args": [
+                "256702784176978553796882163585961000308500760590306582236848838838"
+              ],
+              "block": 55,
+              "time": 55,
+              "sender": "0x10000"
+            },
+            {
+              "fn": "vault_borrow",
+              "types": "uint256,uint256",
+              "args": [
+                "28269553036454149273332760007601619268009035174543501633170947560935444889",
+                "1000001000000010000000001285559"
+              ],
+              "block": 55,
+              "time": 55,
+              "sender": "0x20000"
+            },
+            {
+              "fn": "pos_mint",
+              "types": "uint256,uint256,uint256",
+              "args": [
+                "4313591502728087279534339186508534567633397477510352992179794423367686",
+                "14167990126345855952693312002207603680075470697712994679023357369305766771705",
+                "421249166674228746791672154248421647483931128012003539335154448491"
+              ],
+              "block": 57,
+              "time": 57,
+              "sender": "0x20000"
+            },
+            {
+              "fn": "vault_donate",
+              "types": "uint256",
+              "args": [
+                "9135902352227670357529227174231469013382554847876161332282743731902606687689"
+              ],
+              "block": 57,
+              "time": 57,
+              "sender": "0x30000"
+            }
+          ],
+          "text": "[FAILED] Property Test: CryticTester.property_share_price_fair()\nTest for method \"CryticTester.property_share_price_fair()\" failed after the following call sequence:\n[Call Sequence]\n1) CryticTester.vault_donate(uint256)(140499834316710264489035871773976957414034149226144329010045601359958389026) (block=55, time=55, gas=12500000, gasprice=0, value=0, sender=0x20000)\n2) CryticTester.pos_mint(uint256,uint256,uint256)(1576933612205437689172644043516982505251998780033167812599195375155, 6739986666787659948666753771752249212417716273219436289169600203179, 542948794132945982720656037877772994871034679) (block=55, time=55, gas=12500000, gasprice=0, value=0, sender=0x30000)\n3) CryticTester.vault_create(uint256)(256702784176978553796882163585961000308500760590306582236848838838) (block=55, time=55, gas=12500000, gasprice=0, value=0, sender=0x10000)\n4) CryticTester.vault_borrow(uint256,uint256)(28269553036454149273332760007601619268009035174543501633170947560935444889, 1000001000000010000000001285559) (block=55, time=55, gas=12500000, gasprice=0, value=0, sender=0x20000)\n5) CryticTester.pos_mint(uint256,uint256,uint256)(4313591502728087279534339186508534567633397477510352992179794423367686, 14167990126345855952693312002207603680075470697712994679023357369305766771705, 421249166674228746791672154248421647483931128012003539335154448491) (block=57, time=57, gas=12500000, gasprice=0, value=0, sender=0x20000)\n6) CryticTester.vault_donate(uint256)(9135902352227670357529227174231469013382554847876161332282743731902606687689) (block=57, time=57, gas=12500000, gasprice=0, value=0, sender=0x30000)\n[Execution Trace]\n => [call] CryticTester.vault_donate(uint256)(9135902352227670357529227174231469013382554847876161332282743731902606687689) (addr=0xA647ff3c36cFab592509E13860ab8c4F28781a66, value=0, sender=0x30000)\n\t => [call] V4Vault.debtSharesTotal()() (addr=0x51e35255066cb44807Ca732b5550A53fd73b0A1c, value=<nil>, sender=0xA647ff3c36cFab592509E13860ab8c4F28781a66)\n\t\t => [return (1285560)]\n\t => [call] HuntMockToken.balanceOf(address)(0x10000) (addr=0x54919A19522Ce7c842E25735a9cFEcef1c0a06dA, value=<nil>, sender=0xA647ff3c36cFab592509E13860ab8c4F28781a66)\n\t\t => [return (944225954102)]\n\t => [call] StdCheats.prank(address)(0x10000) (addr=0x7109709ECfa91a80626fF3989D68f67F5b1DD12D, value=0, sender=0xA647ff3c36cFab592509E13860ab8c4F28781a66)\n\t\t => [return ()]\n\t => [call] HuntMockToken.transfer(address,uint256)(0x51e35255066cb44807Ca732b5550A53fd73b0A1c, 302067200350) (addr=0x54919A19522Ce7c842E25735a9cFEcef1c0a06dA, value=0, sender=0x10000)\n\t\t => [event] Transfer(0x10000, 0x51e35255066cb44807Ca732b5550A53fd73b0A1c, 302067200350)\n\t\t => [return (true)]\n\t => [call] V4Vault.debtSharesTotal()() (addr=0x51e35255066cb44807Ca732b5550A53fd73b0A1c, value=<nil>, sender=0xA647ff3c36cFab592509E13860ab8c4F28781a66)\n\t\t => [return (1285560)]\n\t => [call] V4Vault.convertToAssets(uint256)(1000000000000000000) (addr=0x51e35255066cb44807Ca732b5550A53fd73b0A1c, value=<nil>, sender=0xA647ff3c36cFab592509E13860ab8c4F28781a66)\n\t\t => [call] HuntMockToken.balanceOf(address)(0x51e35255066cb44807Ca732b5550A53fd73b0A1c) (addr=0x54919A19522Ce7c842E25735a9cFEcef1c0a06dA, value=<nil>, sender=0x51e35255066cb44807Ca732b5550A53fd73b0A1c)\n\t\t\t => [return (357841246248)]\n\t\t => [call] InterestRateModel.getRatesPerSecondX64(uint256,uint256)(357841246248, 1285560) (addr=0xaa80b404C0c9c17a62129b00DA58e257Db87E1B2, value=<nil>, sender=0x51e35255066cb44807Ca732b5550A53fd73b0A1c)\n\t\t\t => [return (209998, 0)]\n\t\t => [return (1000000000000000000)]\n\t => [return ()]\n\n[Property Test Execution Trace]\n[Execution Trace]\n => [call] CryticTester.property_share_price_fair()() (addr=0xA647ff3c36cFab592509E13860ab8c4F28781a66, value=0, sender=0x10000)\n\t => [return (false)]\n"
+        }
+      ],
+      "calls": null
+    },
+    {
+      "tool": "echidna",
+      "phase": "long",
+      "rc": "timeout",
+      "seconds": 588.5,
+      "breaks": [],
+      "library_linking": {
+        "autolink": "ok"
+      },
+      "echidna_foundry_reproducers": []
+    },
+    {
+      "tool": "ityfuzz",
+      "phase": "invariant",
+      "rc": "off-by-default",
+      "breaks": [],
+      "note": "enable with --enable-tool ityfuzz"
+    }
+  ],
+  "long_phase_note": "long phase runs the full harness with longer sequences (depth 200 for Foundry); money-only restriction is kept as medusa signature list in stage2/money-signatures.json for manual focus runs",
+  "halmos_prebuild": {
+    "rc": 0,
+    "seconds": 222.8
+  },
+  "seconds": 1060.9
+}

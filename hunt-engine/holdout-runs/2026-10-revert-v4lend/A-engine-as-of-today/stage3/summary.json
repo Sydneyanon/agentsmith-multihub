@@ -1,0 +1,55 @@
+{
+  "runs": [
+    {
+      "tool": "forge-symbolic",
+      "rc": "off-by-default",
+      "note": "enable with --enable-tool forge-symbolic"
+    },
+    {
+      "tool": "halmos",
+      "prebuild": {
+        "rc": 0,
+        "seconds": 222.8
+      },
+      "rc": "timeout",
+      "seconds": 421.5,
+      "results": [],
+      "passed": 0,
+      "timeouts": 0,
+      "breaks": [],
+      "error_tail": "        565b15615a725750565b7ffffffffffffffffffffffffffffffffffffffffffffffffff\n         fffffffffffffe0601f3d0116604051917f90bfb8650000000000000000000000000000\n         0000000000000000000000000000835260048301527fd8865c270000000000000000000\n         00000000000000000000000000000000000006024830152608060448301528060a00160\n         648301523d60848301523d5f60a484013e7fe94f10e2000000000000000000000000000\n         0000000000000000000000000000060c4828401600460a4820152015260e40190fd5b15\n         6102a657565b908160601b907ffffffffffffffffffffffffffffffffffffffffffffff\n         fffffffffffffffffff6c01000000000000000000000000840992828085109403938085\n         0394615b91868511615b3c565b14615bf8576c010000000000000000000000008291098\n         1805f031680920460028160030218808202600203028082026002030280820260020302\n         80820260020302808202600203028091026002030293600183805f03040190848311900\n         302920304170290565b5091500490565b90808202917fffffffffffffffffffffffffff\n         ffffffffffffffffffffffffffffffffffffff828209918380841093039280840393846\n         c0100000000000000000000000011156102a65714615c70576c01000000000000000000\n         000000910990828211900360a01b910360601c1790565b50505060601c90565b9181830\n         2917fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff81\n         8509938380861095039480860395615cb9878611615b3c565b14615d135790829109818\n         05f03168092046002816003021880820260020302808202600203028082026002030280\n         820260020302808202600203028091026002030293600183805f0304019084831190030\n         2920304170290565b505091500490565b906fffffffffffffffffffffffffffffffff82\n         168092036150885756fea164736f6c634300081a000a                           \n\u001b[32m[PASS]\u001b[0m check_admin_withdrawReserves(uint256) (paths: 4, time: 1.28s, bounds: [])\n\u001b[32m[PASS]\u001b[0m check_escrow_claim(bool) (paths: 5, time: 0.72s, bounds: [])\n\u001b[32m[PASS]\u001b[0m check_flash_callback(uint256,uint256,uint256) (paths: 1, time: 0.20s, bounds: [])\n# finished rc=timeout after 421.5s\n",
+      "setup_failed": false,
+      "symbolic_seconds": 2.2
+    },
+    {
+      "tool": "echidna-verify",
+      "phase": "verify",
+      "rc": "timeout",
+      "seconds": 165.1,
+      "breaks": [],
+      "library_linking": {
+        "autolink": "ok"
+      },
+      "echidna_foundry_reproducers": [],
+      "verified": 0,
+      "unknown": 0
+    },
+    {
+      "tool": "certora",
+      "rc": "skipped",
+      "reason": "open-source CertoraProver not built locally (install/certora.sh); cloud mode needs a paid/registered CERTORAKEY - not used"
+    },
+    {
+      "tool": "forge-mutate",
+      "rc": "timeout",
+      "seconds": 35.1,
+      "files": [
+        "src/hook/RevertHookExecution.sol",
+        "src/hook/RevertHookConfig.sol"
+      ],
+      "counts": {},
+      "note": "mutation run hit its time budget; counts are partial"
+    }
+  ],
+  "seconds": 456.6
+}
