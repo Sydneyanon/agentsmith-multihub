@@ -56,6 +56,9 @@ contract HuntLzHub {
         Packet storage p = packets[i]; return (p.srcEid, p.dstEid, p.receiver, p.guid, p.attempts, p.done);
     }
     function packetMessage(uint256 i) external view returns (bytes memory) { return packets[i].message; }
+    function composeGuid(uint256 i) external view returns (bytes32) { return composes[i].guid; }
+    function packetSender(uint256 i) external view returns (bytes32) { return packets[i].sender; }
+    function packetSrcEid(uint256 i) external view returns (uint32) { return packets[i].srcEid; }
 
     function enqueue(uint32 srcEid, bytes32 sender, HuntMessagingParams calldata p, uint64 nonce, bytes32 guid) external {
         require(msg.sender == endpointOf[srcEid], "HuntLz: not endpoint");

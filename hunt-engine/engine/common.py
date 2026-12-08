@@ -12,6 +12,7 @@ def tool_env():
              str(Path.home() / ".cargo/bin"), str(ENGINE_ROOT / "opt/solvers")]
     env["PATH"] = ":".join(extra + [env.get("PATH", "")])
     env.setdefault("FOUNDRY_DISABLE_NIGHTLY_WARNING", "1")
+    env.setdefault("FOUNDRY_DISABLE_CODE_SIZE_LIMIT", "true")  # v1.3: match Medusa/Echidna (codeSizeCheckDisabled); harnesses deploy >24KB contracts
     env["NO_COLOR"] = "1"
     # never forward RPC / API keys to tools; engine is offline-only
     for k in list(env):

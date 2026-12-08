@@ -13,6 +13,10 @@
   XC-RETURN-TO-SENDER   (P3) a cross-chain send whose recipient/user is hardcoded to msg.sender (or a value decoded
                          from it) with no recipient parameter: contracts/multisigs/AA wallets whose address differs
                          (or does not exist) on the other chain lose the funds.
+  CUSTODIAN-ARBCALL     (v1.4, Megapot H-01) a contract that holds assets for others (pulls tokens/NFTs to
+                         address(this) or implements onERC721Received/onERC1155Received) makes a low-level call whose
+                         target AND calldata both come from function parameters (or their struct fields) with no
+                         allowlist check on the target: the caller can aim it at a custodied asset and move it.
 """
 import re
 from pathlib import Path
@@ -55,9 +59,15 @@ def _param_names(params_raw):
             names.append(toks[-1])
     return names
 
+CUSTODY = re.compile(r"(transferFrom\s*\([^;]*?address\s*\(\s*this\s*\)|safeTransferFrom\s*\([^;]*?address\s*\(\s*this\s*\)|onERC721Received|onERC1155Received)", re.S)
+ARBCALL = re.compile(r"([\w.\[\]]+)\s*\.\s*(?:call|delegatecall)\s*(?:\{[^}]*\})?\s*\(\s*([^;]*?)\s*\)\s*;", re.S)
+FNCALL = re.compile(r"\bfunctionCall(?:WithValue)?\s*\(\s*([\w.\[\]]+)\s*,\s*([\w.\[\]]+)", re.S)
+ALLOW = re.compile(r"(allow|whitelist|approved|trusted|isValid|supported|registered|permitted)\w*\s*[\[(]", re.I)
+
 def scan_file(path: Path, rel: str):
     src = path.read_text(errors="replace")
     leads = []
+    custodian = bool(CUSTODY.search(_strip_comments_keep(src)))
     lz_file = bool(re.search(r"\b(SendParam|_lzSend|lzReceive|OFT|OApp)\b", src))
     for con, fn, praw, body, line, sig in functions(src):
         def lead(det, impact, reason):
@@ -77,6 +87,18 @@ def scan_file(path: Path, rel: str):
         for dm in DEPOSIT_CALL.finditer(body):
             if not RESTRICT.search(body) and not RESTRICT.search(sig):
                 lead("XC-PARITY-PROXY-SELF", "Medium", f"calls .{dm.group(1)}(..., address(this)) on behalf of a user without any restriction check: vault-side per-user checks see this contract, not the user")
+        # v1.4 CUSTODIAN-ARBCALL: user-chosen target + calldata in a contract that custodies assets
+        # governance executors (Governor/Timelock/Executor/Safe-style) run arbitrary calls by design after a vote or
+        # role check; access-gated functions are excluded too (FP check: 6 OZ Governor/Timelock leads before this rule)
+        gated = re.search(r"\bonly\w+|\b_check\w*Role\b|\b_onlyGovernance\b|require\s*\(\s*msg\.sender\s*==", sig + " " + body)
+        executor = re.search(r"(Governor|Timelock|Executor|Multicall|Safe|Proxy)", con)
+        if custodian and not gated and not executor and not re.search(r"\b(view|pure)\b", sig):
+            pn = set(_param_names(praw))
+            root = lambda e: re.split(r"[.\[]", e.strip())[0]
+            for cm in list(ARBCALL.finditer(body)) + list(FNCALL.finditer(body)):
+                tgt, data = cm.group(1), cm.group(2)
+                if root(tgt) in pn and data and root(data) in pn and not ALLOW.search(body):
+                    lead("CUSTODIAN-ARBCALL", "High", f"low-level call to `{tgt}` with calldata `{data.strip()[:40]}`, both from parameters, in a contract that custodies assets for others, no target allowlist: caller can aim it at a custodied token/NFT")
         if not lz_file or re.search(r"\b(view|pure)\b", sig): continue
         # P2: minAmountLD == amountLD
         for lit in re.finditer(r"SendParam\s*\(\s*\{(.*?)\}\s*\)", body, re.S):

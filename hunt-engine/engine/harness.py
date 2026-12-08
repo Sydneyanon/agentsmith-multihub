@@ -3,7 +3,7 @@ Setup.sol / TargetFunctions.sol / Properties.sol are either generated genericall
 (deterministic path) or supplied by an AI step in <run>/ai-tasks/harness/. Runner contracts for each tool
 (CryticTester for Echidna/Medusa, CryticToFoundry for Foundry/ItyFuzz, HuntSymbolic for forge --symbolic/Halmos,
 HuntVerify for Echidna verification mode) are always regenerated from whatever Setup/Targets/Properties exist."""
-import re, shutil
+import re, json, shutil
 from pathlib import Path
 from .common import ENGINE_ROOT
 
@@ -299,3 +299,22 @@ def target_signatures(ws: Path):
     they never call Setup callbacks (uniswapV3*Callback, ...), hunt_assertAll or other helpers directly."""
     _, wrappers = parse_harness(ws)
     return [f"{w['name']}({','.join(_param_types(w['params']))})" for w in wrappers]
+
+
+def promise_coverage(ws: Path, ai_dir: Path, promises: dict, top: int = 20):
+    """v1.4 (Megapot blind #3: 59 promises selected, 9 properties written; G11/R06/G05/S04/G02 were selected but never
+    written, and 4 of the 11 judged findings sat in them). The top-N selected promises must each be either bound to a
+    property (`/// <ID>` or `/// promise <ID>` above it) or declared n/a with a reason in the harness dir's
+    promise-coverage.json ({"ID": "n/a: reason"}). Reported, not enforced: the run still goes ahead."""
+    hd = ws / HDIR
+    src = "\n".join(p.read_text(errors="replace") for p in hd.glob("*.sol"))
+    tagged = set(re.findall(r"///\s*(?:promise\s+)?([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*)\b", src))
+    decl = {}
+    for f in (ai_dir / "promise-coverage.json", hd / "promise-coverage.json"):
+        if f.exists():
+            try: decl.update(json.loads(f.read_text()))
+            except Exception: pass
+    want = [n["id"] for n in (promises.get("selected") or [])[:top]]
+    cov = {i: ("property" if i in tagged else ("declared: " + str(decl[i])[:160]) if i in decl else "MISSING") for i in want}
+    return {"top": top, "coverage": cov, "missing": [i for i, v in cov.items() if v == "MISSING"],
+            "extra_tagged": sorted(tagged - set(want))}

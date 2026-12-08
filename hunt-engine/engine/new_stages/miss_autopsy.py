@@ -63,7 +63,7 @@ def signals(rd: Path, f):
     cs = _contracts(rd, f)
     out = []
     model = read_json(rd / "stage1/model.json", {"money_functions": []})
-    mm = [m for m in model["money_functions"] if m["function"] in fns and (not cs or m["contract"] in cs)]
+    mm = [m for m in model["money_functions"] if (m["function"] in fns or set(m.get("via_internal", [])) & set(fns)) and (not cs or m["contract"] in cs)]
     out.append({"source": "money_map", "hit": bool(mm), "detail": [f"{m['contract']}.{m['function']} flows={len(m.get('flows', []))}" for m in mm]})
     sl = read_json(rd / "stage1/static-leads.json", [])
     kw = {w for t in f.get("tags", []) for w in re.findall(r"[a-z]{4,}", t.lower())}
@@ -80,21 +80,39 @@ def signals(rd: Path, f):
     s2 = read_json(rd / "stage2/summary.json", {"runs": []})
     fz = []
     wt = _wrapper_targets(rd)
+    # v1.3 (Megapot blind #3): a break also needs its PROPERTY to be about the finding's theme (property-name words vs
+    # tag words), and properties the grader marked as harness artefacts (grading/artefacts.json) never count.
+    # Before v1.3 any break whose sequence touched the function was credited: false credit on Megapot M-02/M-04/M-07.
+    artefacts = set(read_json(rd / "grading/artefacts.json", []) or [])
+    # grading/credit.json {finding_id: [property,...]} is written by the grader after replaying the repros; when present
+    # it is the only way a fuzz break earns credit. Without it, the word match below is used and labelled unconfirmed.
+    credit = read_json(rd / "grading/credit.json", None)
+    tagw = {w for t in f.get("tags", []) for w in re.findall(r"[a-z]{4,}", t.lower())}
     for r in s2.get("runs", []):
         for b in r.get("breaks", []) or []:
             # a break counts only if its call sequence contains a wrapper that actually CALLS one of the finding's
             # functions on the finding's contract (or a base); property names / tag regexes / wrapper names don't count
             seqfns = [x.get("fn", "") for x in b.get("sequence", [])]
+            prop = b.get("property") or ""
+            propw = set(re.findall(r"[a-z]{4,}", prop.lower().replace("_", " "))) - {"property"}
+            if prop in artefacts: continue
+            if credit is not None:
+                if prop in credit.get(f["id"], []): fz.append(f"{r.get('tool')}/{r.get('phase')}: {prop} (grader-confirmed)")
+                continue
+            if not (propw & tagw): continue
             if any((con in cs and fn in fns) for w in seqfns for con, fn in wt.get(w, ())):
-                fz.append(f"{r.get('tool')}/{r.get('phase')}: {b.get('property')}")
+                fz.append(f"{r.get('tool')}/{r.get('phase')}: {prop} (word match, unconfirmed)")
     out.append({"source": "fuzz", "hit": bool(fz), "detail": sorted(set(fz))[:8]})
     return out
 
 def run_autopsy(rd: Path, finding: dict):
     sig = signals(rd, finding)
     hits = sorted([s for s in sig if s["hit"]], key=lambda s: COST.get(s["source"], 9))
-    cheapest = hits[0]["source"] if hits else None
-    if cheapest in ("money_map",): cheapest = hits[1]["source"] if len(hits) > 1 else None   # money_map alone only says "it moves money" (v1.2 P5: not a catch)
+    # money_map and untested_money are triage lists ("this function moves money / is untested"), never a catch
+    # (v1.2 P5 for money_map; v1.3 adds untested_money after it was credited for 6 Megapot findings it never flagged)
+    TRIAGE = ("money_map", "untested_money")
+    catches = [h for h in hits if h["source"] not in TRIAGE]
+    cheapest = catches[0]["source"] if catches else None
     lines = [f"# miss autopsy: {finding['id']} - {finding['title']}", "",
              f"run: `{rd}`  ·  generated {datetime.datetime.now().astimezone().strftime('%Y-%m-%d %H:%M %Z (UTC%z)')}", "",
              f"functions: {', '.join(finding.get('functions', []))} ({finding.get('contract')})", "", "| signal | flagged? | detail |", "|---|---|---|"]
@@ -108,8 +126,6 @@ def run_autopsy(rd: Path, finding: dict):
         det["rule"] = "fork_diff partial-port: an identifier whose arithmetic role was changed vs upstream in one function but not in a sibling function -> lead (rank first when on the money map)"
     elif cheapest in ("time_adversary", "shadow_ledger"):
         det["rule"] = f"run {cheapest} whenever the money map has period/epoch state; promote its breaks above generic fuzz leads"
-    elif cheapest == "untested_money":
-        det["rule"] = "money-line mutants that survive the property suite in this function -> write a property for that line before fuzzing"
     elif cheapest:
         det["rule"] = f"signal from {cheapest} already pointed here; raise its rank weight for findings tagged {finding.get('tags')}"
     else:

@@ -5,6 +5,29 @@ from pathlib import Path
 from .common import write_json, read_json, which, tail
 from . import harness as H
 
+
+def _split_top(s):
+    """'(1, [2,3], "a,b")' -> ['1', '[2,3]', '"a,b"']: top-level comma split (medusa/echidna give one string)"""
+    s = (s or "").strip()
+    if s.startswith("(") and s.endswith(")"): s = s[1:-1]
+    out, depth, cur, q = [], 0, "", False
+    for ch in s:
+        if ch == '"': q = not q
+        if not q and ch in "([": depth += 1
+        if not q and ch in ")]": depth -= 1
+        if ch == "," and depth == 0 and not q: out.append(cur.strip()); cur = ""
+        else: cur += ch
+    if cur.strip(): out.append(cur.strip())
+    return out
+
+def _write_summary(run, res):
+    """v1.3: every call's args stored as a list for all tools (medusa/echidna strings printed char by char before)"""
+    for r in res.get("runs", []) or []:
+        for b in r.get("breaks", []) or []:
+            for c in b.get("sequence", []) or []:
+                if isinstance(c.get("args"), str): c["args"] = _split_top(c["args"])
+    write_json(run.dir / "stage2/summary.json", res)
+
 def prepare_harness(run, model, promises, info):
     ws = run.ws
     mode = run.cfg.get("harness", "auto")
@@ -21,6 +44,12 @@ def prepare_harness(run, model, promises, info):
         res["mode"] = "generic"
         res.update(H.generate_generic(ws, model, promises, info))
     props, wrappers = H.parse_harness(ws)
+    try:
+        pc = H.promise_coverage(ws, ai_dir, promises)
+        write_json(run.dir / "stage2/promise-coverage.json", pc); res["promise_missing"] = pc["missing"]
+        if pc["missing"]: run.note(f"harness leaves {len(pc['missing'])}/{pc['top']} top promises unbound and undeclared: {', '.join(pc['missing'])}")
+    except Exception as ex:
+        run.note(f"promise coverage check failed: {ex}")
     res.update(H.write_runners(ws, props, wrappers))
     rc, dt, out = run.sh(["forge", "build", "--build-info"], "stage2-harness-build", timeout=2400)
     res["build_rc"], res["build_seconds"] = rc, dt
@@ -283,7 +312,7 @@ def run_stage2(run, hres, budget_s):
     res = {"harness": hres, "runs": []}
     if hres.get("build_rc") != 0:
         run.note("harness failed to compile - Stage 2 fuzzers skipped (see logs/stage2-harness-build.log)")
-        write_json(run.dir / "stage2/summary.json", res); return res
+        _write_summary(run, res); return res
     nproc = run.cfg["resources"]["nproc"]
     w = max(1, (nproc - 2) // 2)
     short = max(60, int(budget_s * 0.35))
@@ -301,6 +330,7 @@ def run_stage2(run, hres, budget_s):
         futs = [ex.submit(run_foundry, run, short, "short"), ex.submit(run_medusa, run, short, w, "short"),
                 ex.submit(run_echidna, run, short, w, "short")]
         for f in futs: res["runs"].append(f.result())
+    _write_summary(run, dict(res, partial="after phase A"))  # v1.3: autopsy evidence survives a later crash
     # Phase B: longer runs, money-function wrappers + time/actor helpers only
     money = hres.get("money_wrappers") or []
     helpers = [x for x in hres.get("wrappers", []) if x.startswith("hunt_")]
@@ -320,9 +350,10 @@ def run_stage2(run, hres, budget_s):
             for f in futs: res["runs"].append(f.result())
         res["long_phase_note"] = "long phase runs the full harness with longer sequences (depth 200 for Foundry); money-only restriction is kept as medusa signature list in stage2/money-signatures.json for manual focus runs"
         write_json(run.dir / "stage2/money-signatures.json", sigs)
+        _write_summary(run, dict(res, partial="after phase B"))
     res["runs"].append(run_ityfuzz(run, ity))
     hp.join(timeout=60)
     res["halmos_prebuild"] = run.state.get("halmos_prebuild", "still running at end of stage 2")
     res["seconds"] = round(time.time() - t0, 1)
-    write_json(run.dir / "stage2/summary.json", res)
+    _write_summary(run, res)
     return res

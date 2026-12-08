@@ -1,0 +1,188 @@
+[
+ {
+  "id": "H-01",
+  "title": "Attacker can steal JackpotTicketNFTs from JackpotBridgeManager",
+  "contract": "JackpotBridgeManager",
+  "functions": [
+   "claimWinnings",
+   "_bridgeFunds"
+  ],
+  "summary": "Bridge manager custodies NFTs for cross-chain buyers; claimWinnings/_bridgeFunds path lets an attacker take tickets held for others.",
+  "tags": [
+   "access control",
+   "custody",
+   "bridge",
+   "nft"
+  ],
+  "source": "public C4 report 2025-11-megapot (read after all tool runs finished, 2026-12-08)"
+ },
+ {
+  "id": "H-02",
+  "title": "Unoptimized subset-match counting exceeds the tx gas limit on Base",
+  "contract": "Jackpot",
+  "functions": [
+   "scaledEntropyCallback",
+   "_countSubsetMatches"
+  ],
+  "summary": "Settlement callback counts all subset matches (TicketComboTracker); with enough tickets it exceeds the block gas limit, so drawings cannot settle.",
+  "tags": [
+   "gas dos",
+   "liveness",
+   "settlement"
+  ],
+  "source": "public C4 report 2025-11-megapot (read after all tool runs finished, 2026-12-08)"
+ },
+ {
+  "id": "H-03",
+  "title": "LP pool cap may be exceeded on drawing settlement",
+  "contract": "JackpotLPManager",
+  "functions": [
+   "processDrawingSettlement"
+  ],
+  "summary": "Settlement adds earnings/pending deposits to lpPool without enforcing the LP pool cap.",
+  "tags": [
+   "cap",
+   "accounting",
+   "lp"
+  ],
+  "source": "public C4 report 2025-11-megapot (read after all tool runs finished, 2026-12-08)"
+ },
+ {
+  "id": "M-01",
+  "title": "Global variable manipulation during an active draw alters the end result",
+  "contract": "Jackpot",
+  "functions": [
+   "setReferralFee",
+   "setReferralWinShare",
+   "setTicketPrice",
+   "setProtocolFee",
+   "setNormalBallMax",
+   "setBonusballMin",
+   "emergencyRefundTickets",
+   "scaledEntropyCallback"
+  ],
+  "summary": "Admin setters apply immediately to the active drawing (incl. referralFee changing emergency refund amounts).",
+  "tags": [
+   "admin config",
+   "mid-drawing",
+   "refund",
+   "referral"
+  ],
+  "source": "public C4 report 2025-11-megapot (read after all tool runs finished, 2026-12-08)"
+ },
+ {
+  "id": "M-02",
+  "title": "Bridge manager uses the wrong ticket price reference, so users overpay after price updates",
+  "contract": "JackpotBridgeManager",
+  "functions": [
+   "buyTickets"
+  ],
+  "summary": "Bridge buyTickets pulls funds using the global ticketPrice rather than the current drawing's price.",
+  "tags": [
+   "price",
+   "bridge",
+   "overpay"
+  ],
+  "source": "public C4 report 2025-11-megapot (read after all tool runs finished, 2026-12-08)"
+ },
+ {
+  "id": "M-03",
+  "title": "Deliberately increasing liquidity can DoS governance cap updates",
+  "contract": "JackpotLPManager",
+  "functions": [
+   "setLPPoolCap",
+   "lpDeposit",
+   "setGovernancePoolCap"
+  ],
+  "summary": "setLPPoolCap reverts if lpPool+pendingDeposits exceeds the new cap; LPs can front-run with deposits.",
+  "tags": [
+   "dos",
+   "cap",
+   "governance"
+  ],
+  "source": "public C4 report 2025-11-megapot (read after all tool runs finished, 2026-12-08)"
+ },
+ {
+  "id": "M-04",
+  "title": "lpEarnings generated in emergency mode become stuck",
+  "contract": "Jackpot",
+  "functions": [
+   "enableEmergencyMode",
+   "emergencyRefundTickets",
+   "_payReferrersWinnings",
+   "emergencyWithdrawLP"
+  ],
+  "summary": "Emergency mode is unrecoverable; earnings accrued for the active drawing are never distributed to LPs.",
+  "tags": [
+   "emergency",
+   "stuck funds",
+   "lp"
+  ],
+  "source": "public C4 report 2025-11-megapot (read after all tool runs finished, 2026-12-08)"
+ },
+ {
+  "id": "M-05",
+  "title": "Randomness can be exploited: normal balls and bonusball share one seed",
+  "contract": "ScaledEntropyProvider",
+  "functions": [
+   "entropyCallback",
+   "_entropyCallback"
+  ],
+  "summary": "Same seed derives normal balls and bonusball, correlating outcomes.",
+  "tags": [
+   "randomness"
+  ],
+  "source": "public C4 report 2025-11-megapot (read after all tool runs finished, 2026-12-08)"
+ },
+ {
+  "id": "M-06",
+  "title": "Changing the Pyth entropy provider lets an attacker fix the jackpot result",
+  "contract": "ScaledEntropyProvider",
+  "functions": [
+   "setEntropyProvider",
+   "requestAndCallbackScaledRandomness",
+   "_storePendingRequest",
+   "_entropyCallback"
+  ],
+  "summary": "Pending requests are keyed by sequence number only; after a provider change, sequence numbers collide and an attacker can fulfil a pending request.",
+  "tags": [
+   "randomness",
+   "provider change",
+   "sequence collision"
+  ],
+  "source": "public C4 report 2025-11-megapot (read after all tool runs finished, 2026-12-08)"
+ },
+ {
+  "id": "M-07",
+  "title": "Changing the entropy provider during an active drawing permanently locks the protocol",
+  "contract": "Jackpot",
+  "functions": [
+   "setEntropy",
+   "runJackpot",
+   "scaledEntropyCallback"
+  ],
+  "summary": "Callback only accepted from the current entropy contract; switching mid-drawing strands the pending callback.",
+  "tags": [
+   "admin config",
+   "mid-drawing",
+   "liveness"
+  ],
+  "source": "public C4 report 2025-11-megapot (read after all tool runs finished, 2026-12-08)"
+ },
+ {
+  "id": "M-08",
+  "title": "Changing the payout calculator during an active drawing loses unclaimed winnings",
+  "contract": "Jackpot",
+  "functions": [
+   "setPayoutCalculator",
+   "claimWinnings"
+  ],
+  "summary": "Claims read tier payouts from the current calculator; replacing it loses earlier drawings' payouts.",
+  "tags": [
+   "admin config",
+   "mid-drawing",
+   "claims"
+  ],
+  "source": "public C4 report 2025-11-megapot (read after all tool runs finished, 2026-12-08)"
+ }
+]

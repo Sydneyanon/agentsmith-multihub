@@ -10,6 +10,7 @@ import {Properties} from "./Properties.sol";
 import {IiTryDefinitions} from "src/token/iTRY/IiTryDefinitions.sol";
 import {HuntLzTargets} from "./HuntLzHarness.sol";
 import {SendParam, MessagingFee} from "@layerzerolabs/lz-evm-oapp-v2/contracts/oft/interfaces/IOFT.sol";
+import {IwiTryVaultComposer} from "src/token/wiTRY/crosschain/interfaces/IwiTryVaultComposer.sol";
 
 abstract contract TargetFunctions is BaseTargetFunctions, Properties, HuntLzTargets {
     bytes32 internal constant BL = keccak256("BLACKLISTED_ROLE");
@@ -297,21 +298,25 @@ abstract contract TargetFunctions is BaseTargetFunctions, Properties, HuntLzTarg
     {
         uint256 bal = itry.balanceOf(_a()); if (bal < 1e12) return; amt = between(amt, 1e12, bal);
         vm.prank(_a()); itryAdapter.send(_sp(spokeEid, _a(), amt, amt * 995 / 1000, "", ""), MessagingFee(0, 0), _a());
+        _lzTagLast(0);
     }
     function x_bridgeITryToHub(uint256 amt) public watch(false) /// @money
     {
         uint256 bal = itrySpoke.balanceOf(_a()); if (bal < 1e12) return; amt = between(amt, 1e12, bal);
         vm.prank(_a()); itrySpoke.send(_sp(hubEid, _a(), amt, amt * 995 / 1000, "", ""), MessagingFee(0, 0), _a());
+        _lzTagLast(0);
     }
     function x_bridgeSharesToSpoke(uint256 sh) public watch(false) /// @money
     {
         uint256 bal = staking.balanceOf(_a()); if (bal < 1e12) return; sh = between(sh, 1e12, bal);
         vm.prank(_a()); shareAdapter.send(_sp(spokeEid, _a(), sh, sh * 995 / 1000, "", ""), MessagingFee(0, 0), _a());
+        _lzTagLast(0);
     }
     function x_bridgeSharesToHub(uint256 sh) public watch(false) /// @money
     {
         uint256 bal = shareSpoke.balanceOf(_a()); if (bal < 1e12) return; sh = between(sh, 1e12, bal);
         vm.prank(_a()); shareSpoke.send(_sp(hubEid, _a(), sh, sh * 995 / 1000, "", ""), MessagingFee(0, 0), _a());
+        _lzTagLast(0);
     }
     /// composer.depositAndSend called directly on the hub (dst = hub or spoke)
     function x_composerDepositAndSend(uint256 amt, bool toSpoke) public watch(false) xflow /// @money
@@ -328,6 +333,7 @@ abstract contract TargetFunctions is BaseTargetFunctions, Properties, HuntLzTarg
         bytes memory cm = abi.encode(_sp(spokeEid, _a(), 0, 0, "", ""), uint256(0));
         vm.prank(_a()); itrySpoke.send(_sp(hubEid, address(composer), amt, 0, cm, ""), MessagingFee(0, 0), _a());
         if (_soft(_a())) pendingRestrictedStake++; else pendingFreeStake++;
+        _lzTagLast(1);
     }
     /// spoke wiTRY -> hub composer: INITIATE_COOLDOWN or FAST_REDEEM (assets back to spoke)
     function x_spokeShareCmd(uint256 sh, bool fast) public watch(false) /// @money
@@ -338,12 +344,14 @@ abstract contract TargetFunctions is BaseTargetFunctions, Properties, HuntLzTarg
     function _spokeShareSend(uint256 sh, bytes memory cmd) internal {
         SendParam memory sp = _sp(hubEid, address(composer), sh, 0, abi.encode(_sp(spokeEid, _a(), 0, 0, "", cmd), uint256(0)), cmd);
         vm.prank(_a()); shareSpoke.send(sp, MessagingFee(0, 0), _a());
+        _lzTagLast(2);
     }
     /// spoke UnstakeMessenger.unstake -> hub composer unstakes the matured cooldown and returns iTry to the spoke
     function x_spokeUnstake(uint256 alloc) public watch(false) /// @money
     {
         alloc = between(alloc, 1, 0.01 ether);
         vm.prank(_a()); messenger.unstake{value: alloc}(alloc);
+        _lzTagLast(3);
     }
 
     // deliveries: attribute crosschain staking flows so the restriction-parity check sees compose deposits
@@ -369,6 +377,20 @@ abstract contract TargetFunctions is BaseTargetFunctions, Properties, HuntLzTarg
 
     /// README-documented admin states that legitimately block transfers (transfer state not FULLY_ENABLED, any
     /// blacklisted/restricted actor): deliveries reverting then are not "clean" reverts
+    /// user-error reverts (not protocol breaks): unstake with nothing in cooldown, or before the cooldown matured
+    function _lzUserError(bytes memory err) internal view override returns (bool) {
+        bytes4 s = _sel(err);
+        return s == IwiTryVaultComposer.NoAssetsToUnstake.selector
+            || s == bytes4(keccak256("InvalidCooldown()")); // unstake arrives before the cooldown matured (0xe8ebb09a)
+    }
+    /// silent failure: a FAST_REDEEM compose (flow 2) that sends wiTRY shares back to the spoke instead of iTry
+    /// (VaultComposerSync try/catch refund) while fast redeem is enabled
+    function _lzComposeSilentFail(uint256 i, uint256 pk0) internal view override returns (bool) {
+        if (_lzComposeFlow(i) != 2 || !staking.fastRedeemEnabled()) return false;
+        bytes32 sa = bytes32(uint256(uint160(address(shareAdapter))));
+        for (uint256 k = pk0; k < lzHub.packetCount(); k++) if (lzHub.packetSender(k) == sa) return true;
+        return false;
+    }
     function _lzAdminFrozen() internal view override returns (bool) {
         if (uint8(itry.transferState()) != 2) return true;
         for (uint256 i = 0; i < actors.length; i++)

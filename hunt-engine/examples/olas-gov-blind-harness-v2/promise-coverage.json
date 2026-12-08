@@ -1,0 +1,11 @@
+{
+  "L09": "n/a: none of the 15 in-scope files has operators, strategies, stake or slashing; veOLAS locks only feed GovernorOLAS votes (bound under V02).",
+  "G12": "n/a: no proxy, initializer or upgrade path in scope; GuardCM, WRT, Burner, both messengers and GovernorOLAS are constructor-configured with immutables. The one hard-coded default (GuardCM.governorCheckProposalId, a mainnet proposal hash) only gates the CM pause and is exercised by property_guard_pause_rules / property_guard_unpause_sticks.",
+  "O01": "n/a: no price feed is read anywhere in scope; the only quote is the Wormhole delivery price, which WRT reads live on every call (checked by property_wrt_relayer_params and property_wrt_exact_cost_and_refund).",
+  "D01": "n/a: no amount is converted between tokens or chains in scope; WRT.transferTokens passes the raw amount to the token bridge (decimal normalisation is inside Wormhole), and the packed L2 value field is native wei capped at uint96 by design (BridgeMessenger NatSpec).",
+  "G13": "n/a: no in-scope code verifies a signature: GuardCM ignores the Safe signatures argument, the messengers authenticate by bridge msg.sender / xDomainMessageSender / source chain + address, and castVoteBySig is unmodified OZ 4.8.3 Governor (out of scope).",
+  "P01": "n/a: no fixed-point or ratio maths in scope; the only arithmetic on amounts is WRT's msg.value - cost (exact, checked by property_wrt_exact_cost_and_refund) and OZ quorum fraction (out of scope).",
+  "K02": "n/a (v1.4 rule note): no capped quantity grows on another path; the in-scope limits are constants (WRT MIN_GAS_LIMIT, raised not capped and checked by property_wrt_relayer_params; MAX_CHAIN_ID; uint96 leaf value) with no admin setter.",
+  "K03": "n/a (v1.4 rule note): every external provider address is immutable (WRT relayer / core / token bridge, WormholeMessenger relayer, OptimismMessenger CDM), so a provider cannot be swapped while a request is pending; the mocks still keep independent counters (received, sends, refundsPaid, tokensPulled, tokensReceived, cancels).",
+  "K01-changeGovernor": "not wrapped: GuardCM.changeGovernor is read only by the CM pause check; property_guard_pause_rules now evaluates the guard's own governor() at call time, and pointing it at a non-governor is a trusted-DAO misconfiguration, not an in-flight effect."
+}

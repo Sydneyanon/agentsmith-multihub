@@ -1,0 +1,11 @@
+[
+ {
+  "id": "M-01",
+  "title": "Arbitrum Retryable-Ticket Refund/Value Not Verified Enables Timelock ETH Exfiltration",
+  "contract": "GuardCM",
+  "functions": ["checkTransaction", "_verifySchedule", "_verifyBridgedData", "processBridgeData"],
+  "summary": "GuardCM allows a CM schedule by (target, selector, chainId) only. It ignores the ETH value of the schedule and ProcessBridgedDataArbitrum ignores the retryable-ticket refund addresses, so a compromised CM can route Timelock ETH to itself through an allowlisted L2 call.",
+  "tags": ["guard bypass", "eth value", "refund address", "bridge", "arbitrum", "timelock"],
+  "source": "public C4 report 2026-01-olas (governance scope only; read after all tools and reviewers finished, 2026-12-08). The other 22 H/M findings are in tokenomics and registries, outside this run."
+ }
+]

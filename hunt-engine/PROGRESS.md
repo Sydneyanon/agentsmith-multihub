@@ -192,3 +192,40 @@ wire into money map/promises/report.md; blind A/B on ramses (old vs old+new) -> 
 - stage2 crashed 16:34:55 (prepare_crytic_artifacts race) -> fixed. Ramses FP: 0.
 
 ## 17:01 AEDT — HANDOFF-CLAUDE-2026-12-08.md written; local commit f7a0da5 on grok/promises-library (53 files, NOT pushed)
+
+## 2026-12-08 (Claude, new box) - section 13 fixes before blind #3
+- Box rebuilt from origin/grok/promises-library e6c2917 (worktree branch claude/hunt-engine-blind3). Foundry 1.10.1 from
+  GitHub release tarball (foundry.paradigm.xyz blocked by proxy). Aderyn: svm-rs-builds fetches
+  binaries.soliditylang.org (blocked) -> build with SVM_RELEASES_LIST_JSON=/root/.svm-cache/list.json (same list from
+  raw.githubusercontent.com/ethereum/solc-bin).
+- Brix target rebuilt: code-423n4/2025-11-brix-money @ 79e36ae, submodules at pinned commits (redstone not needed),
+  test/ script/ -> .hunt-removed, via_ir=false.
+- LZ masking fix (section 13 item 1), templates/harness/lz v1.3:
+  - `_lzUserError(err)` hook: documented user-precondition reverts counted in `lzUserErrorReverts`, not clean.
+  - per-selector revert counters (`lzRevertsBySel`, `lzRevertSels`).
+  - flow tags (`_lzTagLast(flow)`, composes inherit the flow of their packet by guid) + `property_lz_flow{0..3}_no_clean_revert`.
+  - deliverAll delivers one packet/compose at a time so every revert is attributed to its own message.
+  - `_lzComposeSilentFail(i, pk0)` hook: composers that try/catch + refund never revert. FINDING while testing:
+    Brix M-02 on the FAST_REDEEM path is NOT a natural revert at all - VaultComposerSync.lzCompose catches
+    SlippageExceeded and refunds (emit Refunded). So no revert counter could ever see it; only the unstake path
+    (_handleUnstake in lzReceive) reverts. Mock gained packetSender/packetSrcEid.
+  - Brix recheck harness: NoAssetsToUnstake = user error; refund of wiTRY shares on a flow-2 compose while fast redeem
+    is enabled = silent fail; sends tagged (0 bridge, 1 stake compose, 2 share cmd, 3 unstake messenger).
+  - Unit probes (scratch, not shipped): unstake with no cooldown -> user 1 / clean 0; spoke stake + yield donation +
+    FAST_REDEEM -> trace shows SlippageExceeded(9.5e18, 9500000527777777778) caught + Refunded -> flow2 property broken,
+    flow0 intact.
+  - prompts/02-harness.md documents the hooks.
+
+## 2026-12-08 (Claude): Megapot blind #3 graded, v1.3/v1.4 fixes
+- Megapot blind #3: 1/11 (M-01 partial, fuzz). Report: reports/BLIND-megapot-2026-12-08.md (includes the fix list).
+- Engine: autopsy v1.3 credit rules, promise-coverage check, lottery type and AMM keyword fix, CUSTODIAN-ARBCALL
+  detector, money map v1.3, sequence args as lists. Harness prompt v1.4.
+- Library v1.1 (TSK approved): K01-K05 + Brix X-* merged; Brix and Megapot SPENT; inbox/x-hacks.jsonl created.
+- Olas governance blind #4: baseline run (pre-lessons stage 1) died at 08:28 (whole process tree gone, no OOM),
+  resumed from stage 2. Pass 2 (v1.4 harness + library v1.1) to run BEFORE the sealed report is opened.
+
+## 8 Dec 2026 (later): Olas governance blind #4 graded
+- One judged H/M in scope (M-01). Pass 1 missed; pass 2 (library v1.1 + harness v1.4) found it; pass 3 (three AI reviewers) found it three times.
+- No tool found anything the AI step had not written down first. Report: reports/BLIND-olas-2026-12-08.md.
+- Proposals (unmerged): hunt-library/proposals/2026-12-08-olas-blind4.jsonl (K06, detector, review stage, cuts).
+- Nothing committed.

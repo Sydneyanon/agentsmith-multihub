@@ -42,6 +42,14 @@ def wrapper_types(ws):
         out[m.group(1)] = [re.split(r"\s+", a.strip())[0] for a in m.group(2).split(",") if a.strip()]
     return out
 
+_CD = {}
+def calldata_fns(ws):
+    k = str(ws)
+    if k not in _CD:
+        tf = "\n".join(p.read_text() for p in (ws / H.HDIR).glob("TargetFunctions*.sol"))
+        _CD[k] = {m.group(1) for m in re.finditer(r"function\s+(\w+)\s*\(([^)]*)\)", tf) if "calldata" in m.group(2)}
+    return _CD[k]
+
 def make_repro(ws, n, brk, tool, props):
     types = wrapper_types(ws)
     lines = []
@@ -62,7 +70,10 @@ def make_repro(ws, n, brk, tool, props):
         av = split_args(args)
         tt = types.get(fn, [])
         lits = [sol_lit(a, tt[i] if i < len(tt) else "") for i, a in enumerate(av)]
-        lines.append(f"        {fn}({', '.join(lits)});")
+        # v1.4: a wrapper with a `calldata` parameter cannot take a literal through an internal call (one such repro
+        # made the whole repro build fail on Olas pass 2: every break showed "compile-error"); call it externally.
+        pre = "this." if fn in calldata_fns(ws) else ""
+        lines.append(f"        {pre}{fn}({', '.join(lits)});")
     target_prop = brk.get("property") or ""
     asserts = [p for p in props if p == target_prop] or props
     body = "\n".join(lines) + "\n" + "\n".join(f'        assertTrue({p}(), "{p}");' for p in asserts)

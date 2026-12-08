@@ -63,6 +63,11 @@ for c in sl.contracts:
                         kind = "eth_out"; amount = ir.call_value
                     elif isinstance(ir, LowLevelCall) and ir.call_value is not None:
                         kind = "eth_out"; amount = ir.call_value
+                    elif isinstance(ir, LowLevelCall) and str(getattr(ir.destination, "name", ir.destination)) not in ("this",) \
+                            and not str(ir.destination).startswith("0x"):
+                        # v1.3: raw call to a variable target with no value can still move custodied assets
+                        # (Megapot H-01: _bridgeDetails.to.call(_bridgeDetails.data) was invisible to the map)
+                        kind = "raw_call"; amount = ir.destination; callee = str(ir.function_name)
                     elif isinstance(ir, (HighLevelCall, LibraryCall)):
                         n = str(ir.function_name)
                         callee = n
@@ -75,10 +80,16 @@ for c in sl.contracts:
                         deps = []
                         if amount is not None:
                             try:
-                                for sv in c.state_variables:
-                                    if is_dependent(amount, sv, fn): deps.append(sv.name)
-                                for p in fn.parameters:
-                                    if is_dependent(amount, p, fn): deps.append("param:" + p.name)
+                                # v1.3: the amount's data flow lives in the function that holds the node (often an
+                                # internal helper), not the entry point: evaluate in node.function's context too.
+                                # (Before: context=fn only -> empty column on 93/96 Brix rows.)
+                                for ctx in {fn, node.function}:
+                                    for sv in c.state_variables:
+                                        if is_dependent(amount, sv, ctx): deps.append(sv.name)
+                                    for p in list(fn.parameters) + list(getattr(node.function, "parameters", [])):
+                                        try:
+                                            if is_dependent(amount, p, ctx): deps.append("param:" + p.name)
+                                        except Exception: pass
                             except Exception: pass
                         flows.append({"kind": kind, "callee": callee, "line": node.source_mapping.lines[0] if node.source_mapping.lines else None,
                                       "fn_node_in": node.function.name, "amount_depends_on": sorted(set(deps))})
@@ -96,7 +107,12 @@ for c in sl.contracts:
             if flows and vis in ("public", "external") and not view:
                 money.append({"contract": c.name, "function": fn.name, "signature": fn.solidity_signature, "file": fi["file"], "line": fi["line"],
                               "access_controlled": sender_checked, "flows": flows, "state_written": fi["writes"],
-                              "amount_state_deps": sorted({d for fl in flows for d in fl["amount_depends_on"] if not d.startswith("param:")})})
+                              "amount_state_deps": sorted({d for fl in flows for d in fl["amount_depends_on"] if not d.startswith("param:")}),
+                              # v1.3: internal functions holding the value moves (e.g. Megapot _bridgeFunds), and whether
+                              # the entry point is inherited from an out-of-scope library (OZ etc.) -> folded in the map
+                              "via_internal": sorted({fl["fn_node_in"] for fl in flows} - {fn.name}),
+                              "declared_in": fn.contract_declarer.name,
+                              "inherited_lib": rel(fn.contract_declarer.source_mapping).lstrip("./") not in scope})
         except Exception as ex:
             cinfo["functions"].append({"name": fn.name, "error": str(ex)[:200]})
     contracts.append(cinfo)

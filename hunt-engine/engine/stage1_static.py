@@ -7,12 +7,14 @@ from .common import ENGINE_ROOT, LIB_DEFAULT, SLITHER_PY, write_json, read_json,
 
 PROTO_KEYWORDS = {
     "rewards": ["reward", "gauge", "emission", "earned", "claim", "period", "epoch", "bribe", "voter"],
-    "amm": ["swap", "pool", "tick", "liquidity", "sqrtprice", "reserve", "pair", "router"],
+    # v1.4: "pool"/"reserve" dropped (Megapot's prize/LP "pool" scored 1009 and typed a lottery as an AMM)
+    "amm": ["swap", "tickspacing", "ticklower", "tickupper", "currenttick", "sqrtprice", "getamountout", "pair", "router"],
     "lending": ["borrow", "collateral", "liquidat", "debt", "interest", "ltv", "healthfactor"],
     "vault": ["vault", "erc4626", "shares", "converttoassets", "deposit", "redeem"],
     "staking": ["stake", "unstake", "validator", "delegat", "lock"],
     "bridge": ["bridge", "relay", "message", "portal", "l2", "inbox"],
     "governance": ["proposal", "vote", "quorum", "timelock"],
+    "lottery": ["jackpot", "lottery", "ticket", "drawing", "raffle", "entropy", "randomness", "prize", "vrf"],
 }
 
 def detect_protocol_types(ws, scope):
@@ -60,7 +62,7 @@ def load_promises(protocol_types, lib_dir):
         items = items + generic   # built-in generic templates kept as low-priority fallbacks
     LIBMAP = {"amm": ["amm", "dex", "concentrated"], "rewards": ["rewards", "gauge"], "lending": ["lending", "borrow"],
               "vault": ["vault", "erc4626", "yield"], "staking": ["staking"], "bridge": ["bridge", "cross-chain"],
-              "governance": ["governance", "voting"], "perps": ["perp", "derivative"], "stablecoin": ["stablecoin", "cdp"], "nft": ["nft", "launchpad"]}
+              "governance": ["governance", "voting"], "perps": ["perp", "derivative"], "stablecoin": ["stablecoin", "cdp"], "nft": ["nft", "launchpad"], "lottery": ["lottery", "raffle", "randomness"]}
     def short_types(types):
         out = set()
         for t in types:
@@ -233,15 +235,24 @@ def money_map(run, info):
           "Functions that move value (token/ETH out/in, mint/burn), what the amount depends on, and which public functions write those state variables.",
           "Feed this to hunters before reading code (Wake Arena method).", "",
           "| # | Contract.function | flows | amount depends on (state) | guarded* | writes |", "|---|---|---|---|---|---|"]
-    for i, m in enumerate(mf, 1):
+    own = [m for m in mf if not m.get("inherited_lib")]; lib = [m for m in mf if m.get("inherited_lib")]
+    for i, m in enumerate(own, 1):
         kinds = Counter(f["kind"] for f in m["flows"])
-        md.append(f"| {i} | `{m['contract']}.{m['function']}` ({m['file']}:{m['line']}) | {dict(kinds)} | {', '.join(m['amount_state_deps']) or '-'} | {m['access_controlled']} | {', '.join(m['state_written'][:8])} |")
+        via = f" via {', '.join(m['via_internal'])}" if m.get("via_internal") else ""
+        md.append(f"| {i} | `{m['contract']}.{m['function']}`{via} ({m['file']}:{m['line']}) | {dict(kinds)} | {', '.join(m['amount_state_deps']) or ('params: ' + ', '.join(sorted({d[6:] for fl in m['flows'] for d in fl.get('amount_depends_on', []) if d.startswith('param:')})[:4]) if any(d.startswith('param:') for fl in m['flows'] for d in fl.get('amount_depends_on', [])) else '-')} | {m['access_controlled']} | {', '.join(m['state_written'][:8])} |")
+    if lib:   # v1.3: inherited library entry points (ERC20.transfer etc.) folded: one line per declaring library
+        md += ["", f"## Inherited library entry points ({len(lib)}, folded)", ""]
+        by = {}
+        for m in lib: by.setdefault(m.get("declared_in", "?"), set()).add(m["function"])
+        for d, fns in sorted(by.items()):
+            users = sorted({m["contract"] for m in lib if m.get("declared_in") == d})
+            md.append(f"- `{d}`: {', '.join(sorted(fns))} (in {len(users)} contracts: {', '.join(users[:6])}{'…' if len(users) > 6 else ''})")
     md += ["", "*guarded = has a modifier (incl. lock/nonReentrant) or a msg.sender check; heuristic only.", "",
            "## State variables that feed payout amounts -> public writers", ""]
     for k, v in model["money_state_writers"].items():
         md.append(f"- `{k}` <- {', '.join(v) or '(constructor/internal only)'}")
     (run.dir / "stage1/money-map.md").write_text("\n".join(md) + "\n")
-    run.tool("moneymap", status="ok" if out.exists() else f"rc={rc}", seconds=dt, money_functions=len(mf), contracts=len(model["contracts"]))
+    run.tool("moneymap", status="ok" if out.exists() else f"rc={rc}", seconds=dt, money_functions=len(own), inherited_lib_folded=len(lib), contracts=len(model["contracts"]))
     return model
 
 def run_xchain(run, info):
