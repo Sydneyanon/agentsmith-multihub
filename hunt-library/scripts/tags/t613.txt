@@ -1,0 +1,79 @@
+613|G09|contract recipient locks withdrawal|Withdrawals succeed for contract recipients.|Withdraw to contract recipient.
+614|A06|queued withdrawals deflate TVL|TVL includes queued withdrawals so mint rate is correct.|Queue withdrawals, compute TVL.
+615|G07|nonReentrant receive blocks withdrawals|ETH withdrawals aren't blocked by reentrancy guards on receive.|Withdraw ETH from EigenLayer.
+616|T01|MEV on TVL changes|Withdrawals cannot be used for MEV around TVL changes or as free swaps.|Exploit withdrawal timing.
+617|G09|rebasing token insolvency|Rebasing tokens don't cause insolvency in withdrawals.|Withdraw rebasing tokens.
+618|A05|wrapper not 1:1|Wrapper tokens stay 1:1 with the underlying LST.|Compare xezETH vs ezETH.
+619|G11|buffer full DoS|Completing queued withdrawals works when buffers are full.|ERC20 buffer filled.
+620|A06|withdraw queue balance wrong|TVL includes the withdraw-queue balance correctly.|Compute TVL with queued withdrawals.
+621|G09|deposit revert blocks withdrawal|Completing withdrawals isn't blocked by deposit failures.|Deposit reverts in completeQueuedWithdrawal.
+622|G06|pause not possible|Pausable functions can actually be paused.|Try pause withdrawals.
+623|O01|fixed heartbeat too stale|Staleness thresholds suit each token.|Use token with short heartbeat.
+624|O01|price update broken|Price update mechanisms work.|Update price.
+625|G11|TVL calc gas|TVL calculation stays within gas limits for realistic operator counts.|Many operators/tokens.
+626|T03|timestamp dependency|Cross-chain logic doesn't rely on manipulable timestamps.|Timestamp variance L1/L2.
+627|G03|no slippage/deadline|Deposits and withdrawals have slippage and deadline protection.|Sandwich deposit/withdraw.
+628|B05|cross-chain failure unhandled|Failed cross-chain messages are handled.|Cross-chain message fails.
+629|G04|small deposits revert|Deposits smaller than the buffer fill succeed.|Deposit < bufferToFill.
+630|F05|arbitrage in deposit contract|Deposit contracts create no arbitrage.|Arbitrage xRenzoDeposit.
+631|O01|oracle price not stored|Fetched oracle prices are stored/used correctly.|Fetch price.
+632|O04|wrong exchange rate|Exchange rates reported to external pools are correct.|Balancer pool uses exchange rate.
+633|G05|pending withdrawals block removal|Collateral with pending withdrawals can't be removed unsafely.|Remove collateral with pending withdrawals.
+634|O03|two-way arbitrage via feed|Price feeds don't allow deposit/withdraw arbitrage.|Arbitrage stETH/ETH feed.
+635|O03|oracle discrepancy arbitrage|Oracle discrepancies don't allow arbitrage.|Arbitrage Chainlink discrepancy.
+636|A05|mints less than intended|Deposits mint the intended amount of LST.|Deposit asset.
+637|A02|first staker manipulates price|The first staker cannot manipulate the LST price.|First staker manipulates rsETH price.
+638|S04|strategy update wrong issuance|Strategy updates don't cause wrong share issuance.|Update strategy.
+639|G03|no slippage|Deposits have slippage protection.|Sandwich depositAsset.
+640|G05|slashing locks ETH|Slashing doesn't lock users' funds.|Slash NativeVault.
+641|L09|silently unslashable vault|Operators cannot create vaults that can't be slashed.|Create unslashable NativeVault.
+642|P01|rounding DoS snapshots|Snapshot calculations don't revert from rounding.|Rounding error in snapshot.
+643|L09|slash unregistered operators|Only registered operators can be slashed.|DSS slashes unregistered operator.
+644|L09|handler change DoS slashing|Changing slashing handlers doesn't DoS slashing.|Change slashingHandler.
+645|G11|snapshot permanent DoS|Snapshots survive slashing plus validator penalties.|Slashing and validator penalty.
+646|L09|slashing window timing|Slashing requests within the allowed window succeed.|Request slashing after window.
+647|L09|delayed slashing|Pending slashes are transparent and timely.|Delayed slashing window.
+648|L09|slashing always fails|Slashing succeeds when warranted.|Slash in edge case.
+649|G05|tip malicious ERC20 locks assets|Rental assets cannot be locked by tipping malicious tokens.|Tip malicious ERC20.
+650|G01|guard missing validation|Rental guards validate target addresses.|Supply malicious address to setFallback.
+651|G07|reentrancy hijack|Rented tokens cannot be hijacked via reentrancy.|Reentrancy on ERC1155 rental.
+652|X01|wrong offset constant|Module-disable offsets are correct.|Disable module with wrong offset.
+653|G02|steal rented NFT|Rented NFTs cannot be stolen; rental payments aren't frozen.|Steal actively rented NFT.
+654|G06|bypass invariant checks|Escrow invariant checks cannot be bypassed.|Create rental bypassing checks.
+655|G05|partial offer locks assets|Partial offers don't lock lender assets.|Offer set to partial.
+656|G05|lender freezes borrower tokens|Lenders cannot freeze borrowers' own tokens.|Guard cannot differentiate ERC1155.
+657|G13|permit hijack|Permit-enabled NFTs cannot be hijacked by borrowers.|Use permit on rented NFT.
+658|G11|gas limit on stop|Stopping large rental orders stays within gas limits.|Stop large rental order.
+659|G11|stop mechanism DoS|Rental stopping cannot be DoSed.|DoS stop rental.
+660|G09|ERC777 DoS stop|Stopping rentals works with callback tokens.|Stop rental with ERC777.
+661|X01|deletion order wrong|Deletion order preserves rented assets.|Flash steal via deletion order.
+662|G12|module upgrade bricks rentals|Module upgrades don't brick existing rentals.|Upgrade module via executeAction.
+663|G05|safe assets lost|Assets in rental safes aren't lost.|Exploit safe asset handling.
+664|G04|guard restricts ETH|Guards don't block legitimate native transfers.|Transfer ETH from safe.
+665|G12|old guard persists|Guard upgrades apply to existing safes.|Keep old guard after upgrade.
+666|G13|EIP-712 incorrect|Typed-data signatures follow EIP-712.|Verify signature.
+667|G09|paused NFT blocks stop|Stopping rentals works if the NFT is paused.|Pause ERC721, stopRent.
+668|G13|signature replay|Rental signatures cannot be replayed.|Replay RentPayload signature.
+669|G11|lender griefs payment|Lenders cannot grief renters' payments.|PAY order griefing.
+670|G09|blocklist stuck NFT|Blocklisted payment tokens don't strand rented NFTs.|Blocklist payment ERC20.
+671|G12|blacklisted extension stuck|Blacklisted extensions can be disabled.|Disable blacklisted extension.
+672|F02|royalty receiver drains pool|Royalty receivers cannot drain pools.|Royalty receiver drains private pool.
+673|G02|owner arbitrary execution|Pool owners cannot execute arbitrary calls to steal users' assets.|Arbitrary execution by PrivatePool owner.
+674|X03|silent overflow reserves|Reserve updates don't silently overflow.|Update reserves at extremes.
+675|F01|cheaper flash loan|Flash-loan fees match the intended rate on every path.|Buy to get cheaper flash loan.
+676|X01|router multiple changes|Routers support multiple changes as intended.|Multiple changes via EthRouter.
+677|F01|flash loan fee incorrect|Flash-loan fees are computed correctly.|Take flash loan.
+678|D01|low decimal fee quote fails|Fee quotes work for low-decimal tokens.|changeFeeQuote low-decimal token.
+679|G09|ERC721 DoS router|Router functions work for all supported NFTs.|Use ERC721 that breaks router.
+680|F02|fee not distributed|Flash-loan fees reach the factory.|Take flash loan.
+681|F02|unfair royalties|Royalty recipients get their fair share.|Distribute royalties.
+682|F02|royalty accounting error|Royalty calculations are correct.|Trade with royalty.
+683|F02|royalty recipient steals|Royalty recipients cannot take excess ETH.|Malicious royalty recipient in buy.
+684|F01|protocol fee wrong|Protocol fees on NFT changes are correct.|Change NFTs.
+685|G12|predictable pool address|Predictable deployment addresses cannot be exploited.|Predict pool address.
+686|G04|factory NFT prohibited|Intended NFT types can create pools.|Create pool with factory NFT.
+687|G09|zero-value transfer revert|Fee charging handles tokens that revert on zero transfers.|Charge changeFee with zero.
+688|G09|royalty recipient rejects ETH|Royalty payments handle recipients that can't receive ETH.|Sell to recipient rejecting ETH.
+689|G02|flash loan steals pool tokens|Previous owners cannot steal pool tokens via flash loans.|Flash loan from previous owner.
+690|F01|fee from wrong address|Fees are charged to the correct party.|Flash loan fee from wrong address.
+691|X05|tokenURI for unminted|tokenURI reverts for unminted tokens.|Query unminted tokenURI.

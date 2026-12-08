@@ -1,0 +1,4917 @@
+{
+  "engine": "hunt-engine v1",
+  "generated": "2026-12-08T16:57:07+11:00",
+  "run_dir": "/home/box/hunt-engine/runs/recheck-brix-20261208-161331",
+  "target": "/home/box/hunt-engine/targets/2025-11-brix-money-hunt",
+  "target_commit": "79e36aeda1b0091fa3ecd96f398517b31603f5d2",
+  "protocol_types": [
+    "vault",
+    "staking"
+  ],
+  "promise_source": "/home/box/hunt-library/promises.json",
+  "harness_mode": null,
+  "properties": [
+    "property_blacklist_frozen",
+    "property_claim_once",
+    "property_custody_matches_assets",
+    "property_disabled_mode_frozen",
+    "property_fast_redeem_split",
+    "property_issued_le_backing",
+    "property_lz_no_natural_revert",
+    "property_matured_cooldown_withdrawable",
+    "property_restricted_parity",
+    "property_share_price_monotonic",
+    "property_staking_no_free_profit",
+    "property_staking_solvent",
+    "property_supply_le_issued",
+    "property_whitelist_mode_respected"
+  ],
+  "tool_table": [
+    {
+      "stage": "stage3",
+      "tool": "forge-symbolic",
+      "phase": "",
+      "rc": 1,
+      "seconds": 12.7,
+      "findings": 27,
+      "extra": {
+        "passed": 0
+      }
+    },
+    {
+      "stage": "stage3",
+      "tool": "halmos",
+      "phase": "",
+      "rc": 1,
+      "seconds": 84.5,
+      "findings": 0,
+      "extra": {
+        "passed": 25,
+        "timeouts": 0
+      }
+    },
+    {
+      "stage": "stage3",
+      "tool": "echidna-verify",
+      "phase": "verify",
+      "rc": 1,
+      "seconds": 22.0,
+      "findings": 0,
+      "extra": {
+        "verified": 0,
+        "unknown": 0
+      }
+    },
+    {
+      "stage": "stage3",
+      "tool": "certora",
+      "phase": "",
+      "rc": 0,
+      "seconds": 64.3,
+      "findings": 0,
+      "extra": {
+        "mode": "generic-sanity"
+      }
+    },
+    {
+      "stage": "stage3",
+      "tool": "forge-mutate",
+      "phase": "",
+      "rc": "timeout",
+      "seconds": 179.1,
+      "findings": 0,
+      "extra": {
+        "counts": {},
+        "note": "mutation run hit its time budget; counts are partial"
+      }
+    }
+  ],
+  "tools_status": {
+    "moneymap": {
+      "status": "ok",
+      "seconds": 6.9,
+      "money_functions": 96,
+      "contracts": 15
+    },
+    "slither": {
+      "status": "ok",
+      "seconds": 6.9,
+      "findings": 39,
+      "in_scope": 27
+    },
+    "aderyn": {
+      "status": "ok",
+      "seconds": 3.1,
+      "findings": 221
+    },
+    "wake": {
+      "status": "ok",
+      "seconds": 9.9,
+      "findings": 33,
+      "in_scope": 10,
+      "cfg_dot_files": 7
+    },
+    "xchain": {
+      "status": "ok",
+      "seconds": 0.02,
+      "leads": 3
+    }
+  },
+  "stage_seconds": {
+    "stage0": 8.3,
+    "stage1": 29.7,
+    "stage2-harness": 18.4,
+    "stage2": 1226.3,
+    "stage3": 328.4,
+    "new-stages": 1003.0
+  },
+  "findings": [
+    {
+      "root_cause_key": "property:admin_burnExcess",
+      "kind": "invariant-break",
+      "property": "admin_burnExcess",
+      "promise": null,
+      "found_by": [
+        "forge-symbolic"
+      ],
+      "proven": true,
+      "repro": [],
+      "evidence": [
+        "incomplete symbolic execution (Stuck): no successful symbolic paths"
+      ],
+      "in_scope": true,
+      "title": "Invariant broken: admin_burnExcess",
+      "severity_hint": "needs triage",
+      "status": "PROVEN",
+      "score": 155,
+      "rank": 1
+    },
+    {
+      "root_cause_key": "property:admin_processYield",
+      "kind": "invariant-break",
+      "property": "admin_processYield",
+      "promise": null,
+      "found_by": [
+        "forge-symbolic"
+      ],
+      "proven": true,
+      "repro": [],
+      "evidence": [
+        "incomplete symbolic execution (Stuck): no successful symbolic paths"
+      ],
+      "in_scope": true,
+      "title": "Invariant broken: admin_processYield",
+      "severity_hint": "needs triage",
+      "status": "PROVEN",
+      "score": 155,
+      "rank": 2
+    },
+    {
+      "root_cause_key": "property:admin_stakeRedistribute",
+      "kind": "invariant-break",
+      "property": "admin_stakeRedistribute",
+      "promise": null,
+      "found_by": [
+        "forge-symbolic"
+      ],
+      "proven": true,
+      "repro": [],
+      "evidence": [
+        "incomplete symbolic execution (Stuck): no successful symbolic paths"
+      ],
+      "in_scope": true,
+      "title": "Invariant broken: admin_stakeRedistribute",
+      "severity_hint": "needs triage",
+      "status": "PROVEN",
+      "score": 155,
+      "rank": 3
+    },
+    {
+      "root_cause_key": "property:composer_cooldownShares",
+      "kind": "invariant-break",
+      "property": "composer_cooldownShares",
+      "promise": null,
+      "found_by": [
+        "forge-symbolic"
+      ],
+      "proven": true,
+      "repro": [],
+      "evidence": [
+        "incomplete symbolic execution (Stuck): no successful symbolic paths"
+      ],
+      "in_scope": true,
+      "title": "Invariant broken: composer_cooldownShares",
+      "severity_hint": "needs triage",
+      "status": "PROVEN",
+      "score": 155,
+      "rank": 4
+    },
+    {
+      "root_cause_key": "property:composer_fastRedeem",
+      "kind": "invariant-break",
+      "property": "composer_fastRedeem",
+      "promise": null,
+      "found_by": [
+        "forge-symbolic"
+      ],
+      "proven": true,
+      "repro": [],
+      "evidence": [
+        "incomplete symbolic execution (Stuck): no successful symbolic paths"
+      ],
+      "in_scope": true,
+      "title": "Invariant broken: composer_fastRedeem",
+      "severity_hint": "needs triage",
+      "status": "PROVEN",
+      "score": 155,
+      "rank": 5
+    },
+    {
+      "root_cause_key": "property:composer_unstake",
+      "kind": "invariant-break",
+      "property": "composer_unstake",
+      "promise": null,
+      "found_by": [
+        "forge-symbolic"
+      ],
+      "proven": true,
+      "repro": [],
+      "evidence": [
+        "incomplete symbolic execution (Stuck): no successful symbolic paths"
+      ],
+      "in_scope": true,
+      "title": "Invariant broken: composer_unstake",
+      "severity_hint": "needs triage",
+      "status": "PROVEN",
+      "score": 155,
+      "rank": 6
+    },
+    {
+      "root_cause_key": "property:issuer_mint",
+      "kind": "invariant-break",
+      "property": "issuer_mint",
+      "promise": null,
+      "found_by": [
+        "forge-symbolic"
+      ],
+      "proven": true,
+      "repro": [],
+      "evidence": [
+        "incomplete symbolic execution (Stuck): no successful symbolic paths"
+      ],
+      "in_scope": true,
+      "title": "Invariant broken: issuer_mint",
+      "severity_hint": "needs triage",
+      "status": "PROVEN",
+      "score": 155,
+      "rank": 7
+    },
+    {
+      "root_cause_key": "property:issuer_redeem",
+      "kind": "invariant-break",
+      "property": "issuer_redeem",
+      "promise": null,
+      "found_by": [
+        "forge-symbolic"
+      ],
+      "proven": true,
+      "repro": [],
+      "evidence": [
+        "incomplete symbolic execution (Stuck): no successful symbolic paths"
+      ],
+      "in_scope": true,
+      "title": "Invariant broken: issuer_redeem",
+      "severity_hint": "needs triage",
+      "status": "PROVEN",
+      "score": 155,
+      "rank": 8
+    },
+    {
+      "root_cause_key": "property:rewarder_transferInRewards",
+      "kind": "invariant-break",
+      "property": "rewarder_transferInRewards",
+      "promise": null,
+      "found_by": [
+        "forge-symbolic"
+      ],
+      "proven": true,
+      "repro": [],
+      "evidence": [
+        "incomplete symbolic execution (Stuck): no successful symbolic paths"
+      ],
+      "in_scope": true,
+      "title": "Invariant broken: rewarder_transferInRewards",
+      "severity_hint": "needs triage",
+      "status": "PROVEN",
+      "score": 155,
+      "rank": 9
+    },
+    {
+      "root_cause_key": "property:stake_cooldownAssets",
+      "kind": "invariant-break",
+      "property": "stake_cooldownAssets",
+      "promise": null,
+      "found_by": [
+        "forge-symbolic"
+      ],
+      "proven": true,
+      "repro": [],
+      "evidence": [
+        "incomplete symbolic execution (Stuck): no successful symbolic paths"
+      ],
+      "in_scope": true,
+      "title": "Invariant broken: stake_cooldownAssets",
+      "severity_hint": "needs triage",
+      "status": "PROVEN",
+      "score": 155,
+      "rank": 10
+    },
+    {
+      "root_cause_key": "property:stake_cooldownShares",
+      "kind": "invariant-break",
+      "property": "stake_cooldownShares",
+      "promise": null,
+      "found_by": [
+        "forge-symbolic"
+      ],
+      "proven": true,
+      "repro": [],
+      "evidence": [
+        "incomplete symbolic execution (Stuck): no successful symbolic paths"
+      ],
+      "in_scope": true,
+      "title": "Invariant broken: stake_cooldownShares",
+      "severity_hint": "needs triage",
+      "status": "PROVEN",
+      "score": 155,
+      "rank": 11
+    },
+    {
+      "root_cause_key": "property:stake_deposit",
+      "kind": "invariant-break",
+      "property": "stake_deposit",
+      "promise": null,
+      "found_by": [
+        "forge-symbolic"
+      ],
+      "proven": true,
+      "repro": [],
+      "evidence": [
+        "incomplete symbolic execution (Stuck): no successful symbolic paths"
+      ],
+      "in_scope": true,
+      "title": "Invariant broken: stake_deposit",
+      "severity_hint": "needs triage",
+      "status": "PROVEN",
+      "score": 155,
+      "rank": 12
+    },
+    {
+      "root_cause_key": "property:stake_fastRedeem",
+      "kind": "invariant-break",
+      "property": "stake_fastRedeem",
+      "promise": null,
+      "found_by": [
+        "forge-symbolic"
+      ],
+      "proven": true,
+      "repro": [],
+      "evidence": [
+        "incomplete symbolic execution (Stuck): no successful symbolic paths"
+      ],
+      "in_scope": true,
+      "title": "Invariant broken: stake_fastRedeem",
+      "severity_hint": "needs triage",
+      "status": "PROVEN",
+      "score": 155,
+      "rank": 13
+    },
+    {
+      "root_cause_key": "property:stake_fastWithdraw",
+      "kind": "invariant-break",
+      "property": "stake_fastWithdraw",
+      "promise": null,
+      "found_by": [
+        "forge-symbolic"
+      ],
+      "proven": true,
+      "repro": [],
+      "evidence": [
+        "incomplete symbolic execution (Stuck): no successful symbolic paths"
+      ],
+      "in_scope": true,
+      "title": "Invariant broken: stake_fastWithdraw",
+      "severity_hint": "needs triage",
+      "status": "PROVEN",
+      "score": 155,
+      "rank": 14
+    },
+    {
+      "root_cause_key": "property:stake_mint",
+      "kind": "invariant-break",
+      "property": "stake_mint",
+      "promise": null,
+      "found_by": [
+        "forge-symbolic"
+      ],
+      "proven": true,
+      "repro": [],
+      "evidence": [
+        "incomplete symbolic execution (Stuck): no successful symbolic paths"
+      ],
+      "in_scope": true,
+      "title": "Invariant broken: stake_mint",
+      "severity_hint": "needs triage",
+      "status": "PROVEN",
+      "score": 155,
+      "rank": 15
+    },
+    {
+      "root_cause_key": "property:stake_redeem",
+      "kind": "invariant-break",
+      "property": "stake_redeem",
+      "promise": null,
+      "found_by": [
+        "forge-symbolic"
+      ],
+      "proven": true,
+      "repro": [],
+      "evidence": [
+        "incomplete symbolic execution (Stuck): no successful symbolic paths"
+      ],
+      "in_scope": true,
+      "title": "Invariant broken: stake_redeem",
+      "severity_hint": "needs triage",
+      "status": "PROVEN",
+      "score": 155,
+      "rank": 16
+    },
+    {
+      "root_cause_key": "property:stake_unstake",
+      "kind": "invariant-break",
+      "property": "stake_unstake",
+      "promise": null,
+      "found_by": [
+        "forge-symbolic"
+      ],
+      "proven": true,
+      "repro": [],
+      "evidence": [
+        "incomplete symbolic execution (Stuck): no successful symbolic paths"
+      ],
+      "in_scope": true,
+      "title": "Invariant broken: stake_unstake",
+      "severity_hint": "needs triage",
+      "status": "PROVEN",
+      "score": 155,
+      "rank": 17
+    },
+    {
+      "root_cause_key": "property:stake_withdraw",
+      "kind": "invariant-break",
+      "property": "stake_withdraw",
+      "promise": null,
+      "found_by": [
+        "forge-symbolic"
+      ],
+      "proven": true,
+      "repro": [],
+      "evidence": [
+        "incomplete symbolic execution (Stuck): no successful symbolic paths"
+      ],
+      "in_scope": true,
+      "title": "Invariant broken: stake_withdraw",
+      "severity_hint": "needs triage",
+      "status": "PROVEN",
+      "score": 155,
+      "rank": 18
+    },
+    {
+      "root_cause_key": "property:vault_rebalance",
+      "kind": "invariant-break",
+      "property": "vault_rebalance",
+      "promise": null,
+      "found_by": [
+        "forge-symbolic"
+      ],
+      "proven": true,
+      "repro": [],
+      "evidence": [
+        "incomplete symbolic execution (Stuck): no successful symbolic paths"
+      ],
+      "in_scope": true,
+      "title": "Invariant broken: vault_rebalance",
+      "severity_hint": "needs triage",
+      "status": "PROVEN",
+      "score": 155,
+      "rank": 19
+    },
+    {
+      "root_cause_key": "property:x_bridgeITryToHub",
+      "kind": "invariant-break",
+      "property": "x_bridgeITryToHub",
+      "promise": null,
+      "found_by": [
+        "forge-symbolic"
+      ],
+      "proven": true,
+      "repro": [],
+      "evidence": [
+        "incomplete symbolic execution (Stuck): no successful symbolic paths"
+      ],
+      "in_scope": true,
+      "title": "Invariant broken: x_bridgeITryToHub",
+      "severity_hint": "needs triage",
+      "status": "PROVEN",
+      "score": 155,
+      "rank": 20
+    },
+    {
+      "root_cause_key": "property:x_bridgeITryToSpoke",
+      "kind": "invariant-break",
+      "property": "x_bridgeITryToSpoke",
+      "promise": null,
+      "found_by": [
+        "forge-symbolic"
+      ],
+      "proven": true,
+      "repro": [],
+      "evidence": [
+        "incomplete symbolic execution (Stuck): no successful symbolic paths"
+      ],
+      "in_scope": true,
+      "title": "Invariant broken: x_bridgeITryToSpoke",
+      "severity_hint": "needs triage",
+      "status": "PROVEN",
+      "score": 155,
+      "rank": 21
+    },
+    {
+      "root_cause_key": "property:x_bridgeSharesToHub",
+      "kind": "invariant-break",
+      "property": "x_bridgeSharesToHub",
+      "promise": null,
+      "found_by": [
+        "forge-symbolic"
+      ],
+      "proven": true,
+      "repro": [],
+      "evidence": [
+        "incomplete symbolic execution (Stuck): no successful symbolic paths"
+      ],
+      "in_scope": true,
+      "title": "Invariant broken: x_bridgeSharesToHub",
+      "severity_hint": "needs triage",
+      "status": "PROVEN",
+      "score": 155,
+      "rank": 22
+    },
+    {
+      "root_cause_key": "property:x_bridgeSharesToSpoke",
+      "kind": "invariant-break",
+      "property": "x_bridgeSharesToSpoke",
+      "promise": null,
+      "found_by": [
+        "forge-symbolic"
+      ],
+      "proven": true,
+      "repro": [],
+      "evidence": [
+        "incomplete symbolic execution (Stuck): no successful symbolic paths"
+      ],
+      "in_scope": true,
+      "title": "Invariant broken: x_bridgeSharesToSpoke",
+      "severity_hint": "needs triage",
+      "status": "PROVEN",
+      "score": 155,
+      "rank": 23
+    },
+    {
+      "root_cause_key": "property:x_composerDepositAndSend",
+      "kind": "invariant-break",
+      "property": "x_composerDepositAndSend",
+      "promise": null,
+      "found_by": [
+        "forge-symbolic"
+      ],
+      "proven": true,
+      "repro": [],
+      "evidence": [
+        "incomplete symbolic execution (Stuck): no successful symbolic paths"
+      ],
+      "in_scope": true,
+      "title": "Invariant broken: x_composerDepositAndSend",
+      "severity_hint": "needs triage",
+      "status": "PROVEN",
+      "score": 155,
+      "rank": 24
+    },
+    {
+      "root_cause_key": "property:x_spokeShareCmd",
+      "kind": "invariant-break",
+      "property": "x_spokeShareCmd",
+      "promise": null,
+      "found_by": [
+        "forge-symbolic"
+      ],
+      "proven": true,
+      "repro": [],
+      "evidence": [
+        "incomplete symbolic execution (Stuck): no successful symbolic paths"
+      ],
+      "in_scope": true,
+      "title": "Invariant broken: x_spokeShareCmd",
+      "severity_hint": "needs triage",
+      "status": "PROVEN",
+      "score": 155,
+      "rank": 25
+    },
+    {
+      "root_cause_key": "property:x_spokeStake",
+      "kind": "invariant-break",
+      "property": "x_spokeStake",
+      "promise": null,
+      "found_by": [
+        "forge-symbolic"
+      ],
+      "proven": true,
+      "repro": [],
+      "evidence": [
+        "incomplete symbolic execution (Stuck): no successful symbolic paths"
+      ],
+      "in_scope": true,
+      "title": "Invariant broken: x_spokeStake",
+      "severity_hint": "needs triage",
+      "status": "PROVEN",
+      "score": 155,
+      "rank": 26
+    },
+    {
+      "root_cause_key": "property:x_spokeUnstake",
+      "kind": "invariant-break",
+      "property": "x_spokeUnstake",
+      "promise": null,
+      "found_by": [
+        "forge-symbolic"
+      ],
+      "proven": true,
+      "repro": [],
+      "evidence": [
+        "incomplete symbolic execution (Stuck): no successful symbolic paths"
+      ],
+      "in_scope": true,
+      "title": "Invariant broken: x_spokeUnstake",
+      "severity_hint": "needs triage",
+      "status": "PROVEN",
+      "score": 155,
+      "rank": 27
+    },
+    {
+      "root_cause_key": "static:arbitrary-send-eth:src/token/iTRY/iTry.sol:rescueTokens",
+      "kind": "static",
+      "check": "arbitrary-send-eth",
+      "file": "src/token/iTRY/iTry.sol",
+      "line": 129,
+      "function": "rescueTokens",
+      "impact": "High",
+      "title": "arbitrary-send-eth: iTry.rescueTokens(address,uint256,address) (src/token/iTRY/iTry.sol#129-147) sends eth to arbitrary user",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 25,
+      "rank": 28
+    },
+    {
+      "root_cause_key": "static:unchecked-transfer:src/token/wiTRY/iTrySilo.sol:withdraw",
+      "kind": "static",
+      "check": "unchecked-transfer",
+      "file": "src/token/wiTRY/iTrySilo.sol",
+      "line": 28,
+      "function": "withdraw",
+      "impact": "High",
+      "title": "unchecked-transfer: iTrySilo.withdraw(address,uint256) (src/token/wiTRY/iTrySilo.sol#28-30) ignores return value by iTry.transfer(to,amount) (src/token/wiTRY/iTrySilo.sol#29)",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 25,
+      "rank": 29
+    },
+    {
+      "kind": "new-stage",
+      "stage_name": "fork_diff",
+      "title": "[fork_diff] StakediTryCooldown.cooldownAssets: 2 changed math line(s) vs ethena-2023-10/contracts/StakedUSDeV2.sol (modified)",
+      "found_by": [
+        "fork_diff"
+      ],
+      "function": "cooldownAssets",
+      "file": "src/token/wiTRY/StakediTryCooldown.sol",
+      "line": 96,
+      "property": null,
+      "promises": [],
+      "evidence": [
+        "L101: cooldowns[msg.sender].cooldownEnd = uint104(block.timestamp) + cooldownDuration;",
+        "L102: cooldowns[msg.sender].underlyingAmount += uint152(assets);"
+      ],
+      "proven": false,
+      "known": false,
+      "impact": "Medium",
+      "on_money_map": true,
+      "repro": [],
+      "score": 19.3,
+      "status": "LEAD",
+      "severity_hint": "Medium",
+      "rank": 30
+    },
+    {
+      "kind": "new-stage",
+      "stage_name": "fork_diff",
+      "title": "[fork_diff] StakediTryCooldown.cooldownShares: 2 changed math line(s) vs ethena-2023-10/contracts/StakedUSDeV2.sol (modified)",
+      "found_by": [
+        "fork_diff"
+      ],
+      "function": "cooldownShares",
+      "file": "src/token/wiTRY/StakediTryCooldown.sol",
+      "line": 109,
+      "property": null,
+      "promises": [],
+      "evidence": [
+        "L114: cooldowns[msg.sender].cooldownEnd = uint104(block.timestamp) + cooldownDuration;",
+        "L115: cooldowns[msg.sender].underlyingAmount += uint152(assets);"
+      ],
+      "proven": false,
+      "known": false,
+      "impact": "Medium",
+      "on_money_map": true,
+      "repro": [],
+      "score": 19.3,
+      "status": "LEAD",
+      "severity_hint": "Medium",
+      "rank": 31
+    },
+    {
+      "root_cause_key": "static:XC-RETURN-TO-SENDER:src/token/wiTRY/crosschain/UnstakeMessenger.sol:unstake",
+      "kind": "static",
+      "check": "XC-RETURN-TO-SENDER",
+      "file": "src/token/wiTRY/crosschain/UnstakeMessenger.sol",
+      "line": 108,
+      "function": "unstake",
+      "impact": "Medium",
+      "title": "XC-RETURN-TO-SENDER: UnstakeMessenger.unstake (src/token/wiTRY/crosschain/UnstakeMessenger.sol#108) cross-chain message hardcodes the user/recipient to msg.sender and offers no recipient parameter: contract/multisig/AA callers whose address differs on the other chain lose funds",
+      "found_by": [
+        "xchain"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 18,
+      "rank": 32
+    },
+    {
+      "kind": "new-stage",
+      "stage_name": "untested_money",
+      "title": "[untested_money] FastAccessVault.processTransfer: 1/1 money-line mutants survive the property suite",
+      "found_by": [
+        "untested_money"
+      ],
+      "function": "processTransfer",
+      "file": null,
+      "line": null,
+      "property": null,
+      "promises": [],
+      "evidence": [
+        "L150 < -> <=: if (currentBalance < _amount) {  =>  if (currentBalance <= _amount) {"
+      ],
+      "proven": false,
+      "known": false,
+      "impact": "Medium",
+      "on_money_map": true,
+      "repro": [],
+      "score": 17.2,
+      "status": "LEAD",
+      "severity_hint": "Medium",
+      "rank": 33
+    },
+    {
+      "kind": "new-stage",
+      "stage_name": "untested_money",
+      "title": "[untested_money] iTryIssuer.mintFor: 1/1 money-line mutants survive the property suite",
+      "found_by": [
+        "untested_money"
+      ],
+      "function": "mintFor",
+      "file": null,
+      "line": null,
+      "property": null,
+      "promises": [],
+      "evidence": [
+        "L290 * -> /: iTRYAmount = netDlfAmount * navPrice / 1e18;  =>  iTRYAmount = netDlfAmount / navPrice / 1e18;"
+      ],
+      "proven": false,
+      "known": false,
+      "impact": "Medium",
+      "on_money_map": true,
+      "repro": [],
+      "score": 17.2,
+      "status": "LEAD",
+      "severity_hint": "Medium",
+      "rank": 34
+    },
+    {
+      "kind": "new-stage",
+      "stage_name": "untested_money",
+      "title": "[untested_money] iTryIssuer.burnExcessITry: 1/1 money-line mutants survive the property suite",
+      "found_by": [
+        "untested_money"
+      ],
+      "function": "burnExcessITry",
+      "file": null,
+      "line": null,
+      "property": null,
+      "promises": [],
+      "evidence": [
+        "L381 > -> >=: if (iTRYAmount > _totalIssuedITry) {  =>  if (iTRYAmount >= _totalIssuedITry) {"
+      ],
+      "proven": false,
+      "known": false,
+      "impact": "Medium",
+      "on_money_map": true,
+      "repro": [],
+      "score": 17.2,
+      "status": "LEAD",
+      "severity_hint": "Medium",
+      "rank": 35
+    },
+    {
+      "kind": "new-stage",
+      "stage_name": "untested_money",
+      "title": "[untested_money] StakediTryCrosschain.fastRedeem: 1/1 money-line mutants survive the property suite",
+      "found_by": [
+        "untested_money"
+      ],
+      "function": "fastRedeem",
+      "file": null,
+      "line": null,
+      "property": null,
+      "promises": [],
+      "evidence": [
+        "L63 > -> >=: if (shares > maxRedeem(owner)) revert ExcessiveRedeemAmount();  =>  if (shares >= maxRedeem(owner)) revert ExcessiveRedeemAmount();"
+      ],
+      "proven": false,
+      "known": false,
+      "impact": "Medium",
+      "on_money_map": true,
+      "repro": [],
+      "score": 17.2,
+      "status": "LEAD",
+      "severity_hint": "Medium",
+      "rank": 36
+    },
+    {
+      "kind": "new-stage",
+      "stage_name": "untested_money",
+      "title": "[untested_money] StakediTryCrosschain.cooldownAssets: 1/1 money-line mutants survive the property suite",
+      "found_by": [
+        "untested_money"
+      ],
+      "function": "cooldownAssets",
+      "file": null,
+      "line": null,
+      "property": null,
+      "promises": [],
+      "evidence": [
+        "L102 += -> -=: cooldowns[msg.sender].underlyingAmount += uint152(assets);  =>  cooldowns[msg.sender].underlyingAmount -= uint152(assets);"
+      ],
+      "proven": false,
+      "known": false,
+      "impact": "Medium",
+      "on_money_map": true,
+      "repro": [],
+      "score": 17.2,
+      "status": "LEAD",
+      "severity_hint": "Medium",
+      "rank": 37
+    },
+    {
+      "kind": "new-stage",
+      "stage_name": "untested_money",
+      "title": "[untested_money] StakediTryCrosschain.cooldownSharesByComposer: 1/1 money-line mutants survive the property suite",
+      "found_by": [
+        "untested_money"
+      ],
+      "function": "cooldownSharesByComposer",
+      "file": null,
+      "line": null,
+      "property": null,
+      "promises": [],
+      "evidence": [
+        "L44 > -> >=: if (shares > maxRedeem(composer)) revert ExcessiveRedeemAmount();  =>  if (shares >= maxRedeem(composer)) revert ExcessiveRedeemAmount();"
+      ],
+      "proven": false,
+      "known": false,
+      "impact": "Medium",
+      "on_money_map": true,
+      "repro": [],
+      "score": 17.2,
+      "status": "LEAD",
+      "severity_hint": "Medium",
+      "rank": 38
+    },
+    {
+      "kind": "new-stage",
+      "stage_name": "untested_money",
+      "title": "[untested_money] StakediTryCrosschain.fastRedeemThroughComposer: 1/1 money-line mutants survive the property suite",
+      "found_by": [
+        "untested_money"
+      ],
+      "function": "fastRedeemThroughComposer",
+      "file": null,
+      "line": null,
+      "property": null,
+      "promises": [],
+      "evidence": [
+        "L126 - -> +: assets = totalAssets - feeAssets;  =>  assets = totalAssets + feeAssets;"
+      ],
+      "proven": false,
+      "known": false,
+      "impact": "Medium",
+      "on_money_map": true,
+      "repro": [],
+      "score": 17.2,
+      "status": "LEAD",
+      "severity_hint": "Medium",
+      "rank": 39
+    },
+    {
+      "kind": "new-stage",
+      "stage_name": "untested_money",
+      "title": "[untested_money] FastAccessVault.rebalanceFunds: 1/1 money-line mutants survive the property suite",
+      "found_by": [
+        "untested_money"
+      ],
+      "function": "rebalanceFunds",
+      "file": null,
+      "line": null,
+      "property": null,
+      "promises": [],
+      "evidence": [
+        "L171 - -> +: uint256 needed = targetBalance - currentBalance;  =>  uint256 needed = targetBalance + currentBalance;"
+      ],
+      "proven": false,
+      "known": false,
+      "impact": "Medium",
+      "on_money_map": true,
+      "repro": [],
+      "score": 17.2,
+      "status": "LEAD",
+      "severity_hint": "Medium",
+      "rank": 40
+    },
+    {
+      "kind": "new-stage",
+      "stage_name": "untested_money",
+      "title": "[untested_money] iTryIssuer.redeemFor: 1/1 money-line mutants survive the property suite",
+      "found_by": [
+        "untested_money"
+      ],
+      "function": "redeemFor",
+      "file": null,
+      "line": null,
+      "property": null,
+      "promises": [],
+      "evidence": [
+        "L339 * -> /: uint256 grossDlfAmount = iTRYAmount * 1e18 / navPrice;  =>  uint256 grossDlfAmount = iTRYAmount / 1e18 / navPrice;"
+      ],
+      "proven": false,
+      "known": false,
+      "impact": "Medium",
+      "on_money_map": true,
+      "repro": [],
+      "score": 17.2,
+      "status": "LEAD",
+      "severity_hint": "Medium",
+      "rank": 41
+    },
+    {
+      "kind": "new-stage",
+      "stage_name": "untested_money",
+      "title": "[untested_money] iTryIssuer.processAccumulatedYield: 1/1 money-line mutants survive the property suite",
+      "found_by": [
+        "untested_money"
+      ],
+      "function": "processAccumulatedYield",
+      "file": null,
+      "line": null,
+      "property": null,
+      "promises": [],
+      "evidence": [
+        "L404 * -> /: uint256 currentCollateralValue = _totalDLFUnderCustody * navPrice / 1e18;  =>  uint256 currentCollateralValue = _totalDLFUnderCustody / navPrice / 1e18;"
+      ],
+      "proven": false,
+      "known": false,
+      "impact": "Medium",
+      "on_money_map": true,
+      "repro": [],
+      "score": 17.2,
+      "status": "LEAD",
+      "severity_hint": "Medium",
+      "rank": 42
+    },
+    {
+      "kind": "new-stage",
+      "stage_name": "untested_money",
+      "title": "[untested_money] StakediTryCrosschain.fastWithdraw: 1/1 money-line mutants survive the property suite",
+      "found_by": [
+        "untested_money"
+      ],
+      "function": "fastWithdraw",
+      "file": null,
+      "line": null,
+      "property": null,
+      "promises": [],
+      "evidence": [
+        "L82 > -> >=: if (assets > maxWithdraw(owner)) revert ExcessiveWithdrawAmount();  =>  if (assets >= maxWithdraw(owner)) revert ExcessiveWithdrawAmount();"
+      ],
+      "proven": false,
+      "known": false,
+      "impact": "Medium",
+      "on_money_map": true,
+      "repro": [],
+      "score": 17.2,
+      "status": "LEAD",
+      "severity_hint": "Medium",
+      "rank": 43
+    },
+    {
+      "kind": "new-stage",
+      "stage_name": "untested_money",
+      "title": "[untested_money] StakediTryCrosschain.cooldownShares: 1/1 money-line mutants survive the property suite",
+      "found_by": [
+        "untested_money"
+      ],
+      "function": "cooldownShares",
+      "file": null,
+      "line": null,
+      "property": null,
+      "promises": [],
+      "evidence": [
+        "L115 += -> -=: cooldowns[msg.sender].underlyingAmount += uint152(assets);  =>  cooldowns[msg.sender].underlyingAmount -= uint152(assets);"
+      ],
+      "proven": false,
+      "known": false,
+      "impact": "Medium",
+      "on_money_map": true,
+      "repro": [],
+      "score": 17.2,
+      "status": "LEAD",
+      "severity_hint": "Medium",
+      "rank": 44
+    },
+    {
+      "kind": "new-stage",
+      "stage_name": "untested_money",
+      "title": "[untested_money] StakediTryCrosschain.cooldownAssetsByComposer: 1/1 money-line mutants survive the property suite",
+      "found_by": [
+        "untested_money"
+      ],
+      "function": "cooldownAssetsByComposer",
+      "file": null,
+      "line": null,
+      "property": null,
+      "promises": [],
+      "evidence": [
+        "L62 > -> >=: if (assets > maxWithdraw(composer)) revert ExcessiveWithdrawAmount();  =>  if (assets >= maxWithdraw(composer)) revert ExcessiveWithdrawAmount();"
+      ],
+      "proven": false,
+      "known": false,
+      "impact": "Medium",
+      "on_money_map": true,
+      "repro": [],
+      "score": 17.2,
+      "status": "LEAD",
+      "severity_hint": "Medium",
+      "rank": 45
+    },
+    {
+      "kind": "new-stage",
+      "stage_name": "fork_diff",
+      "title": "[fork_diff] StakediTryCrosschain.fastRedeemThroughComposer: 1 changed math line(s) vs ethena-2023-10/contracts/StakedUSDeV2.sol (new (no upstream counterpart))",
+      "found_by": [
+        "fork_diff"
+      ],
+      "function": "fastRedeemThroughComposer",
+      "file": "src/token/wiTRY/StakediTryCrosschain.sol",
+      "line": 112,
+      "property": null,
+      "promises": [],
+      "evidence": [
+        "L126: assets = totalAssets - feeAssets;"
+      ],
+      "proven": false,
+      "known": false,
+      "impact": "Medium",
+      "on_money_map": true,
+      "repro": [],
+      "score": 17.1,
+      "status": "LEAD",
+      "severity_hint": "Medium",
+      "rank": 46
+    },
+    {
+      "kind": "new-stage",
+      "stage_name": "fork_diff",
+      "title": "[fork_diff] StakediTryFastRedeem.fastRedeem: 1 changed math line(s) vs ethena-2023-10/contracts/StakedUSDeV2.sol (new (no upstream counterpart))",
+      "found_by": [
+        "fork_diff"
+      ],
+      "function": "fastRedeem",
+      "file": "src/token/wiTRY/StakediTryFastRedeem.sol",
+      "line": 57,
+      "property": null,
+      "promises": [],
+      "evidence": [
+        "L70: return totalAssets - feeAssets;"
+      ],
+      "proven": false,
+      "known": false,
+      "impact": "Medium",
+      "on_money_map": true,
+      "repro": [],
+      "score": 16.8,
+      "status": "LEAD",
+      "severity_hint": "Medium",
+      "rank": 47
+    },
+    {
+      "root_cause_key": "static:unsafe-casting:src/token/wiTRY/StakediTryCooldown.sol:115",
+      "kind": "static",
+      "check": "unsafe-casting",
+      "file": "src/token/wiTRY/StakediTryCooldown.sol",
+      "line": 115,
+      "function": null,
+      "impact": "High",
+      "title": "unsafe-casting: Unsafe Casting of integers",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 48
+    },
+    {
+      "root_cause_key": "static:unsafe-casting:src/token/wiTRY/StakediTryCrosschain.sol:178",
+      "kind": "static",
+      "check": "unsafe-casting",
+      "file": "src/token/wiTRY/StakediTryCrosschain.sol",
+      "line": 178,
+      "function": null,
+      "impact": "High",
+      "title": "unsafe-casting: Unsafe Casting of integers",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 49
+    },
+    {
+      "root_cause_key": "static:unsafe-casting:src/token/wiTRY/crosschain/UnstakeMessenger.sol:180",
+      "kind": "static",
+      "check": "unsafe-casting",
+      "file": "src/token/wiTRY/crosschain/UnstakeMessenger.sol",
+      "line": 180,
+      "function": null,
+      "impact": "High",
+      "title": "unsafe-casting: Unsafe Casting of integers",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 50
+    },
+    {
+      "root_cause_key": "static:unchecked-return-value:src/token/wiTRY/iTrySilo.sol:29",
+      "kind": "static",
+      "check": "unchecked-return-value",
+      "file": "src/token/wiTRY/iTrySilo.sol",
+      "line": 29,
+      "function": null,
+      "impact": "High",
+      "title": "unchecked-return-value: Unchecked return value",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 51
+    },
+    {
+      "kind": "new-stage",
+      "stage_name": "time_adversary",
+      "title": "[time_adversary] testFuzz_boundary_P0: property_lz_no_natural_revert broken at phase 'boundary-1s'",
+      "found_by": [
+        "time_adversary"
+      ],
+      "function": null,
+      "file": null,
+      "line": null,
+      "property": "property_lz_no_natural_revert",
+      "promises": [],
+      "evidence": [
+        "property_lz_no_natural_revert @boundary-1s"
+      ],
+      "proven": false,
+      "known": false,
+      "impact": "Medium",
+      "on_money_map": false,
+      "repro": [
+        {
+          "file": "forge test --match-contract HuntTimeAdversary --match-test testFuzz_boundary_P0 -vvvv (FOUNDRY_OUT=out-newstages)",
+          "status": "command"
+        }
+      ],
+      "score": 15.0,
+      "status": "LEAD",
+      "severity_hint": "Medium",
+      "rank": 52
+    },
+    {
+      "kind": "new-stage",
+      "stage_name": "time_adversary",
+      "title": "[time_adversary] testFuzz_boundary_P1: property_lz_no_natural_revert broken at phase 'boundary-1s'",
+      "found_by": [
+        "time_adversary"
+      ],
+      "function": null,
+      "file": null,
+      "line": null,
+      "property": "property_lz_no_natural_revert",
+      "promises": [],
+      "evidence": [
+        "property_lz_no_natural_revert @boundary-1s"
+      ],
+      "proven": false,
+      "known": false,
+      "impact": "Medium",
+      "on_money_map": false,
+      "repro": [
+        {
+          "file": "forge test --match-contract HuntTimeAdversary --match-test testFuzz_boundary_P1 -vvvv (FOUNDRY_OUT=out-newstages)",
+          "status": "command"
+        }
+      ],
+      "score": 15.0,
+      "status": "LEAD",
+      "severity_hint": "Medium",
+      "rank": 53
+    },
+    {
+      "kind": "new-stage",
+      "stage_name": "time_adversary",
+      "title": "[time_adversary] testFuzz_longGap_P0: property_lz_no_natural_revert broken at phase 'after-long-gap'",
+      "found_by": [
+        "time_adversary"
+      ],
+      "function": null,
+      "file": null,
+      "line": null,
+      "property": "property_lz_no_natural_revert",
+      "promises": [],
+      "evidence": [
+        "property_lz_no_natural_revert @after-long-gap"
+      ],
+      "proven": false,
+      "known": false,
+      "impact": "Medium",
+      "on_money_map": false,
+      "repro": [
+        {
+          "file": "forge test --match-contract HuntTimeAdversary --match-test testFuzz_longGap_P0 -vvvv (FOUNDRY_OUT=out-newstages)",
+          "status": "command"
+        }
+      ],
+      "score": 15.0,
+      "status": "LEAD",
+      "severity_hint": "Medium",
+      "rank": 54
+    },
+    {
+      "kind": "new-stage",
+      "stage_name": "time_adversary",
+      "title": "[time_adversary] testFuzz_longGap_P1: property_lz_no_natural_revert broken at phase 'after-long-gap'",
+      "found_by": [
+        "time_adversary"
+      ],
+      "function": null,
+      "file": null,
+      "line": null,
+      "property": "property_lz_no_natural_revert",
+      "promises": [],
+      "evidence": [
+        "property_lz_no_natural_revert @after-long-gap"
+      ],
+      "proven": false,
+      "known": false,
+      "impact": "Medium",
+      "on_money_map": false,
+      "repro": [
+        {
+          "file": "forge test --match-contract HuntTimeAdversary --match-test testFuzz_longGap_P1 -vvvv (FOUNDRY_OUT=out-newstages)",
+          "status": "command"
+        }
+      ],
+      "score": 15.0,
+      "status": "LEAD",
+      "severity_hint": "Medium",
+      "rank": 55
+    },
+    {
+      "kind": "new-stage",
+      "stage_name": "time_adversary",
+      "title": "[time_adversary] testFuzz_skipPeriods_P0: property_lz_no_natural_revert broken at phase 'before-skip'",
+      "found_by": [
+        "time_adversary"
+      ],
+      "function": null,
+      "file": null,
+      "line": null,
+      "property": "property_lz_no_natural_revert",
+      "promises": [],
+      "evidence": [
+        "property_lz_no_natural_revert @before-skip"
+      ],
+      "proven": false,
+      "known": false,
+      "impact": "Medium",
+      "on_money_map": false,
+      "repro": [
+        {
+          "file": "forge test --match-contract HuntTimeAdversary --match-test testFuzz_skipPeriods_P0 -vvvv (FOUNDRY_OUT=out-newstages)",
+          "status": "command"
+        }
+      ],
+      "score": 15.0,
+      "status": "LEAD",
+      "severity_hint": "Medium",
+      "rank": 56
+    },
+    {
+      "kind": "new-stage",
+      "stage_name": "time_adversary",
+      "title": "[time_adversary] testFuzz_skipPeriods_P1: property_lz_no_natural_revert broken at phase 'before-skip'",
+      "found_by": [
+        "time_adversary"
+      ],
+      "function": null,
+      "file": null,
+      "line": null,
+      "property": "property_lz_no_natural_revert",
+      "promises": [],
+      "evidence": [
+        "property_lz_no_natural_revert @before-skip"
+      ],
+      "proven": false,
+      "known": false,
+      "impact": "Medium",
+      "on_money_map": false,
+      "repro": [
+        {
+          "file": "forge test --match-contract HuntTimeAdversary --match-test testFuzz_skipPeriods_P1 -vvvv (FOUNDRY_OUT=out-newstages)",
+          "status": "command"
+        }
+      ],
+      "score": 15.0,
+      "status": "LEAD",
+      "severity_hint": "Medium",
+      "rank": 57
+    },
+    {
+      "kind": "new-stage",
+      "stage_name": "time_adversary",
+      "title": "[time_adversary] testFuzz_twiceInBlock: property_lz_no_natural_revert broken at phase 'twice-same-block'",
+      "found_by": [
+        "time_adversary"
+      ],
+      "function": null,
+      "file": null,
+      "line": null,
+      "property": "property_lz_no_natural_revert",
+      "promises": [],
+      "evidence": [
+        "property_lz_no_natural_revert @twice-same-block"
+      ],
+      "proven": false,
+      "known": false,
+      "impact": "Medium",
+      "on_money_map": false,
+      "repro": [
+        {
+          "file": "forge test --match-contract HuntTimeAdversary --match-test testFuzz_twiceInBlock -vvvv (FOUNDRY_OUT=out-newstages)",
+          "status": "command"
+        }
+      ],
+      "score": 15.0,
+      "status": "LEAD",
+      "severity_hint": "Medium",
+      "rank": 58
+    },
+    {
+      "root_cause_key": "static:reentrancy-benign:src/protocol/iTryIssuer.sol:redeemFor",
+      "kind": "static",
+      "check": "reentrancy-benign",
+      "file": "src/protocol/iTryIssuer.sol",
+      "line": 318,
+      "function": "redeemFor",
+      "impact": "Low",
+      "title": "reentrancy-benign: Reentrancy in iTryIssuer.redeemFor(address,uint256,uint256) (src/protocol/iTryIssuer.sol#318-370):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 59
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:src/protocol/FastAccessVault.sol:rebalanceFunds",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "src/protocol/FastAccessVault.sol",
+      "line": 165,
+      "function": "rebalanceFunds",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in FastAccessVault.rebalanceFunds() (src/protocol/FastAccessVault.sol#165-181):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 60
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:src/protocol/FastAccessVault.sol:processTransfer",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "src/protocol/FastAccessVault.sol",
+      "line": 144,
+      "function": "processTransfer",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in FastAccessVault.processTransfer(address,uint256) (src/protocol/FastAccessVault.sol#144-158):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 61
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:src/protocol/iTryIssuer.sol:processAccumulatedYield",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "src/protocol/iTryIssuer.sol",
+      "line": 398,
+      "function": "processAccumulatedYield",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in iTryIssuer.processAccumulatedYield() (src/protocol/iTryIssuer.sol#398-420):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 62
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:src/protocol/YieldForwarder.sol:processNewYield",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "src/protocol/YieldForwarder.sol",
+      "line": 97,
+      "function": "processNewYield",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in YieldForwarder.processNewYield(uint256) (src/protocol/YieldForwarder.sol#97-107):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 63
+    },
+    {
+      "root_cause_key": "static:timestamp:src/token/wiTRY/StakediTryCrosschain.sol:fastWithdrawThroughComposer",
+      "kind": "static",
+      "check": "timestamp",
+      "file": "src/token/wiTRY/StakediTryCrosschain.sol",
+      "line": 142,
+      "function": "fastWithdrawThroughComposer",
+      "impact": "Low",
+      "title": "timestamp: StakediTryCrosschain.fastWithdrawThroughComposer(uint256,address,address) (src/token/wiTRY/StakediTryCrosschain.sol#142-159) uses timestamp for comparisons",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 64
+    },
+    {
+      "root_cause_key": "static:timestamp:src/token/wiTRY/StakediTryFastRedeem.sol:fastWithdraw",
+      "kind": "static",
+      "check": "timestamp",
+      "file": "src/token/wiTRY/StakediTryFastRedeem.sol",
+      "line": 76,
+      "function": "fastWithdraw",
+      "impact": "Low",
+      "title": "timestamp: StakediTryFastRedeem.fastWithdraw(uint256,address,address) (src/token/wiTRY/StakediTryFastRedeem.sol#76-90) uses timestamp for comparisons",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 65
+    },
+    {
+      "root_cause_key": "static:timestamp:src/token/wiTRY/StakediTryCooldown.sol:unstake",
+      "kind": "static",
+      "check": "timestamp",
+      "file": "src/token/wiTRY/StakediTryCooldown.sol",
+      "line": 80,
+      "function": "unstake",
+      "impact": "Low",
+      "title": "timestamp: StakediTryV2.unstake(address) (src/token/wiTRY/StakediTryCooldown.sol#80-92) uses timestamp for comparisons",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 66
+    },
+    {
+      "root_cause_key": "static:timestamp:src/token/wiTRY/StakediTryCooldown.sol:cooldownAssets",
+      "kind": "static",
+      "check": "timestamp",
+      "file": "src/token/wiTRY/StakediTryCooldown.sol",
+      "line": 96,
+      "function": "cooldownAssets",
+      "impact": "Low",
+      "title": "timestamp: StakediTryV2.cooldownAssets(uint256) (src/token/wiTRY/StakediTryCooldown.sol#96-105) uses timestamp for comparisons",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 67
+    },
+    {
+      "root_cause_key": "static:timestamp:src/token/wiTRY/StakediTryCrosschain.sol:cooldownAssetsByComposer",
+      "kind": "static",
+      "check": "timestamp",
+      "file": "src/token/wiTRY/StakediTryCrosschain.sol",
+      "line": 54,
+      "function": "cooldownAssetsByComposer",
+      "impact": "Low",
+      "title": "timestamp: StakediTryCrosschain.cooldownAssetsByComposer(uint256,address) (src/token/wiTRY/StakediTryCrosschain.sol#54-66) uses timestamp for comparisons",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 68
+    },
+    {
+      "root_cause_key": "static:incorrect-equality:src/token/wiTRY/StakediTryFastRedeem.sol:_redeemWithFee",
+      "kind": "static",
+      "check": "incorrect-equality",
+      "file": "src/token/wiTRY/StakediTryFastRedeem.sol",
+      "line": 138,
+      "function": "_redeemWithFee",
+      "impact": "Medium",
+      "title": "incorrect-equality: StakediTryFastRedeem._redeemWithFee(uint256,uint256,address,address) (src/token/wiTRY/StakediTryFastRedeem.sol#138-156) uses a dangerous strict equality:",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 8,
+      "rank": 69
+    },
+    {
+      "root_cause_key": "static:incorrect-equality:src/token/wiTRY/StakediTry.sol:notZero",
+      "kind": "static",
+      "check": "incorrect-equality",
+      "file": "src/token/wiTRY/StakediTry.sol",
+      "line": 53,
+      "function": "notZero",
+      "impact": "Medium",
+      "title": "incorrect-equality: StakediTry.notZero(uint256) (src/token/wiTRY/StakediTry.sol#53-56) uses a dangerous strict equality:",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 8,
+      "rank": 70
+    },
+    {
+      "root_cause_key": "static:uninitialized-local:src/token/wiTRY/crosschain/wiTryVaultComposer.sol:_refund",
+      "kind": "static",
+      "check": "uninitialized-local",
+      "file": "src/token/wiTRY/crosschain/wiTryVaultComposer.sol",
+      "line": 155,
+      "function": "_refund",
+      "impact": "Medium",
+      "title": "uninitialized-local: wiTryVaultComposer._refund(address,bytes,uint256,address).refundSendParam (src/token/wiTRY/crosschain/wiTryVaultComposer.sol#155) is a local variable never initialized",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 8,
+      "rank": 71
+    },
+    {
+      "root_cause_key": "static:unused-return:src/token/wiTRY/crosschain/wiTryVaultComposer.sol:_refund",
+      "kind": "static",
+      "check": "unused-return",
+      "file": "src/token/wiTRY/crosschain/wiTryVaultComposer.sol",
+      "line": 150,
+      "function": "_refund",
+      "impact": "Medium",
+      "title": "unused-return: wiTryVaultComposer._refund(address,bytes,uint256,address) (src/token/wiTRY/crosschain/wiTryVaultComposer.sol#150-162) ignores return value by IOFT(_oft).send{value: msg.value}(refundSendParam,Messagin",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 8,
+      "rank": 72
+    },
+    {
+      "root_cause_key": "static:unsafe-erc20-call:src/protocol/FastAccessVault.sol:154",
+      "kind": "static",
+      "check": "unsafe-erc20-call",
+      "file": "src/protocol/FastAccessVault.sol",
+      "line": 154,
+      "function": null,
+      "impact": "Medium",
+      "title": "unsafe-erc20-call: Unsafe variant of ERC-20 call",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 8,
+      "rank": 73
+    },
+    {
+      "root_cause_key": "static:unsafe-erc20-call:src/protocol/FastAccessVault.sol:176",
+      "kind": "static",
+      "check": "unsafe-erc20-call",
+      "file": "src/protocol/FastAccessVault.sol",
+      "line": 176,
+      "function": null,
+      "impact": "Medium",
+      "title": "unsafe-erc20-call: Unsafe variant of ERC-20 call",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 8,
+      "rank": 74
+    },
+    {
+      "root_cause_key": "static:unsafe-erc20-call:src/protocol/YieldForwarder.sol:102",
+      "kind": "static",
+      "check": "unsafe-erc20-call",
+      "file": "src/protocol/YieldForwarder.sol",
+      "line": 102,
+      "function": null,
+      "impact": "Medium",
+      "title": "unsafe-erc20-call: Unsafe variant of ERC-20 call",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 8,
+      "rank": 75
+    },
+    {
+      "root_cause_key": "static:unsafe-erc20-call:src/protocol/iTryIssuer.sol:607",
+      "kind": "static",
+      "check": "unsafe-erc20-call",
+      "file": "src/protocol/iTryIssuer.sol",
+      "line": 607,
+      "function": null,
+      "impact": "Medium",
+      "title": "unsafe-erc20-call: Unsafe variant of ERC-20 call",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 8,
+      "rank": 76
+    },
+    {
+      "root_cause_key": "static:unsafe-erc20-call:src/protocol/iTryIssuer.sol:613",
+      "kind": "static",
+      "check": "unsafe-erc20-call",
+      "file": "src/protocol/iTryIssuer.sol",
+      "line": 613,
+      "function": null,
+      "impact": "Medium",
+      "title": "unsafe-erc20-call: Unsafe variant of ERC-20 call",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 8,
+      "rank": 77
+    },
+    {
+      "root_cause_key": "static:unsafe-erc20-call:src/token/wiTRY/iTrySilo.sol:29",
+      "kind": "static",
+      "check": "unsafe-erc20-call",
+      "file": "src/token/wiTRY/iTrySilo.sol",
+      "line": 29,
+      "function": null,
+      "impact": "Medium",
+      "title": "unsafe-erc20-call: Unsafe variant of ERC-20 call",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 8,
+      "rank": 78
+    },
+    {
+      "root_cause_key": "static:XC-MINAMOUNT-EQ:src/token/wiTRY/crosschain/wiTryVaultComposer.sol:_fastRedeem",
+      "kind": "static",
+      "check": "XC-MINAMOUNT-EQ",
+      "file": "src/token/wiTRY/crosschain/wiTryVaultComposer.sol",
+      "line": 106,
+      "function": "_fastRedeem",
+      "impact": "Medium",
+      "title": "XC-MINAMOUNT-EQ: wiTryVaultComposer._fastRedeem (src/token/wiTRY/crosschain/wiTryVaultComposer.sol#106) _sendParam.minAmountLD = _sendParam.amountLD = `assets` without dust removal",
+      "found_by": [
+        "xchain"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 8,
+      "rank": 79
+    },
+    {
+      "root_cause_key": "static:XC-MINAMOUNT-EQ:src/token/wiTRY/crosschain/wiTryVaultComposer.sol:_handleUnstake",
+      "kind": "static",
+      "check": "XC-MINAMOUNT-EQ",
+      "file": "src/token/wiTRY/crosschain/wiTryVaultComposer.sol",
+      "line": 244,
+      "function": "_handleUnstake",
+      "impact": "Medium",
+      "title": "XC-MINAMOUNT-EQ: wiTryVaultComposer._handleUnstake (src/token/wiTRY/crosschain/wiTryVaultComposer.sol#244) SendParam minAmountLD == amountLD (`assets`) without dust removal: OFT dust stripping makes the slippage check revert",
+      "found_by": [
+        "xchain"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 8,
+      "rank": 80
+    },
+    {
+      "root_cause_key": "static:missing-zero-check:src/token/wiTRY/crosschain/wiTryOFT.sol:setBlackLister",
+      "kind": "static",
+      "check": "missing-zero-check",
+      "file": "src/token/wiTRY/crosschain/wiTryOFT.sol",
+      "line": 60,
+      "function": "setBlackLister",
+      "impact": "Low",
+      "title": "missing-zero-check: wiTryOFT.setBlackLister(address)._blackLister (src/token/wiTRY/crosschain/wiTryOFT.sol#60) lacks a zero-check on :",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 81
+    },
+    {
+      "root_cause_key": "static:missing-zero-check:src/token/wiTRY/iTrySilo.sol:constructor",
+      "kind": "static",
+      "check": "missing-zero-check",
+      "file": "src/token/wiTRY/iTrySilo.sol",
+      "line": 18,
+      "function": "constructor",
+      "impact": "Low",
+      "title": "missing-zero-check: iTrySilo.constructor(address,address)._stakingVault (src/token/wiTRY/iTrySilo.sol#18) lacks a zero-check on :",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 82
+    },
+    {
+      "root_cause_key": "static:missing-zero-check:src/token/iTRY/crosschain/iTryTokenOFT.sol:constructor",
+      "kind": "static",
+      "check": "missing-zero-check",
+      "file": "src/token/iTRY/crosschain/iTryTokenOFT.sol",
+      "line": 51,
+      "function": "constructor",
+      "impact": "Low",
+      "title": "missing-zero-check: iTryTokenOFT.constructor(address,address)._lzEndpoint (src/token/iTRY/crosschain/iTryTokenOFT.sol#51) lacks a zero-check on :",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 83
+    },
+    {
+      "root_cause_key": "static:missing-zero-check:src/token/iTRY/crosschain/iTryTokenOFT.sol:setMinter",
+      "kind": "static",
+      "check": "missing-zero-check",
+      "file": "src/token/iTRY/crosschain/iTryTokenOFT.sol",
+      "line": 60,
+      "function": "setMinter",
+      "impact": "Low",
+      "title": "missing-zero-check: iTryTokenOFT.setMinter(address)._newMinter (src/token/iTRY/crosschain/iTryTokenOFT.sol#60) lacks a zero-check on :",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 84
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:src/protocol/iTryIssuer.sol:_transferIntoVault",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "src/protocol/iTryIssuer.sol",
+      "line": 604,
+      "function": "_transferIntoVault",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in iTryIssuer._transferIntoVault(address,uint256,uint256) (src/protocol/iTryIssuer.sol#604-618):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 85
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:src/token/wiTRY/crosschain/wiTryVaultComposer.sol:_initiateCooldown",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "src/token/wiTRY/crosschain/wiTryVaultComposer.sol",
+      "line": 91,
+      "function": "_initiateCooldown",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in wiTryVaultComposer._initiateCooldown(bytes32,uint256) (src/token/wiTRY/crosschain/wiTryVaultComposer.sol#91-96):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 86
+    },
+    {
+      "root_cause_key": "static:timestamp:src/token/wiTRY/StakediTry.sol:getUnvestedAmount",
+      "kind": "static",
+      "check": "timestamp",
+      "file": "src/token/wiTRY/StakediTry.sol",
+      "line": 199,
+      "function": "getUnvestedAmount",
+      "impact": "Low",
+      "title": "timestamp: StakediTry.getUnvestedAmount() (src/token/wiTRY/StakediTry.sol#199-211) uses timestamp for comparisons",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 87
+    },
+    {
+      "root_cause_key": "static:timestamp:src/token/wiTRY/StakediTry.sol:_updateVestingAmount",
+      "kind": "static",
+      "check": "timestamp",
+      "file": "src/token/wiTRY/StakediTry.sol",
+      "line": 280,
+      "function": "_updateVestingAmount",
+      "impact": "Low",
+      "title": "timestamp: StakediTry._updateVestingAmount(uint256) (src/token/wiTRY/StakediTry.sol#280-285) uses timestamp for comparisons",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 88
+    },
+    {
+      "root_cause_key": "static:timestamp:src/token/wiTRY/StakediTryCrosschain.sol:unstakeThroughComposer",
+      "kind": "static",
+      "check": "timestamp",
+      "file": "src/token/wiTRY/StakediTryCrosschain.sol",
+      "line": 77,
+      "function": "unstakeThroughComposer",
+      "impact": "Low",
+      "title": "timestamp: StakediTryCrosschain.unstakeThroughComposer(address) (src/token/wiTRY/StakediTryCrosschain.sol#77-101) uses timestamp for comparisons",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 89
+    },
+    {
+      "root_cause_key": "static:timestamp:src/token/wiTRY/StakediTry.sol:setVestingPeriod",
+      "kind": "static",
+      "check": "timestamp",
+      "file": "src/token/wiTRY/StakediTry.sol",
+      "line": 95,
+      "function": "setVestingPeriod",
+      "impact": "Low",
+      "title": "timestamp: StakediTry.setVestingPeriod(uint256) (src/token/wiTRY/StakediTry.sol#95-107) uses timestamp for comparisons",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 90
+    },
+    {
+      "root_cause_key": "static:timestamp:src/token/wiTRY/StakediTryFastRedeem.sol:_redeemWithFee",
+      "kind": "static",
+      "check": "timestamp",
+      "file": "src/token/wiTRY/StakediTryFastRedeem.sol",
+      "line": 138,
+      "function": "_redeemWithFee",
+      "impact": "Low",
+      "title": "timestamp: StakediTryFastRedeem._redeemWithFee(uint256,uint256,address,address) (src/token/wiTRY/StakediTryFastRedeem.sol#138-156) uses timestamp for comparisons",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 91
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/protocol/FastAccessVault.sol:33",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/protocol/FastAccessVault.sol",
+      "line": 33,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 92
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/protocol/FastAccessVault.sol:188",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/protocol/FastAccessVault.sol",
+      "line": 188,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 93
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/protocol/FastAccessVault.sol:197",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/protocol/FastAccessVault.sol",
+      "line": 197,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 94
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/protocol/FastAccessVault.sol:215",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/protocol/FastAccessVault.sol",
+      "line": 215,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 95
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/protocol/FastAccessVault.sol:260",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/protocol/FastAccessVault.sol",
+      "line": 260,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 96
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/protocol/YieldForwarder.sol:27",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/protocol/YieldForwarder.sol",
+      "line": 27,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 97
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/protocol/YieldForwarder.sol:124",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/protocol/YieldForwarder.sol",
+      "line": 124,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 98
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/protocol/YieldForwarder.sol:156",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/protocol/YieldForwarder.sol",
+      "line": 156,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 99
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/protocol/iTryIssuer.sol:272",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/protocol/iTryIssuer.sol",
+      "line": 272,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 100
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/protocol/iTryIssuer.sol:320",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/protocol/iTryIssuer.sol",
+      "line": 320,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 101
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/protocol/iTryIssuer.sol:375",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/protocol/iTryIssuer.sol",
+      "line": 375,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 102
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/protocol/iTryIssuer.sol:398",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/protocol/iTryIssuer.sol",
+      "line": 398,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 103
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/protocol/iTryIssuer.sol:431",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/protocol/iTryIssuer.sol",
+      "line": 431,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 104
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/protocol/iTryIssuer.sol:443",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/protocol/iTryIssuer.sol",
+      "line": 443,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 105
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/protocol/iTryIssuer.sol:459",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/protocol/iTryIssuer.sol",
+      "line": 459,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 106
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/protocol/iTryIssuer.sol:468",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/protocol/iTryIssuer.sol",
+      "line": 468,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 107
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/protocol/iTryIssuer.sol:477",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/protocol/iTryIssuer.sol",
+      "line": 477,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 108
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/protocol/iTryIssuer.sol:519",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/protocol/iTryIssuer.sol",
+      "line": 519,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 109
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/protocol/iTryIssuer.sol:553",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/protocol/iTryIssuer.sol",
+      "line": 553,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 110
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/protocol/iTryIssuer.sol:562",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/protocol/iTryIssuer.sol",
+      "line": 562,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 111
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/iTRY/crosschain/iTryTokenOFT.sol:60",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/iTRY/crosschain/iTryTokenOFT.sol",
+      "line": 60,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 112
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/iTRY/crosschain/iTryTokenOFT.sol:70",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/iTRY/crosschain/iTryTokenOFT.sol",
+      "line": 70,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 113
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/iTRY/crosschain/iTryTokenOFT.sol:80",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/iTRY/crosschain/iTryTokenOFT.sol",
+      "line": 80,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 114
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/iTRY/crosschain/iTryTokenOFT.sol:89",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/iTRY/crosschain/iTryTokenOFT.sol",
+      "line": 89,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 115
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/iTRY/crosschain/iTryTokenOFT.sol:98",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/iTRY/crosschain/iTryTokenOFT.sol",
+      "line": 98,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 116
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/iTRY/crosschain/iTryTokenOFT.sol:109",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/iTRY/crosschain/iTryTokenOFT.sol",
+      "line": 109,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 117
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/iTRY/crosschain/iTryTokenOFT.sol:126",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/iTRY/crosschain/iTryTokenOFT.sol",
+      "line": 126,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 118
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/iTRY/crosschain/iTryTokenOFT.sol:134",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/iTRY/crosschain/iTryTokenOFT.sol",
+      "line": 134,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 119
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/iTRY/iTry.sol:59",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/iTRY/iTry.sol",
+      "line": 59,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 120
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/iTRY/iTry.sol:64",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/iTRY/iTry.sol",
+      "line": 64,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 121
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/iTRY/iTry.sol:73",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/iTRY/iTry.sol",
+      "line": 73,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 122
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/iTRY/iTry.sol:83",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/iTRY/iTry.sol",
+      "line": 83,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 123
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/iTRY/iTry.sol:92",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/iTRY/iTry.sol",
+      "line": 92,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 124
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/iTRY/iTry.sol:101",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/iTRY/iTry.sol",
+      "line": 101,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 125
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/iTRY/iTry.sol:112",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/iTRY/iTry.sol",
+      "line": 112,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 126
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/iTRY/iTry.sol:132",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/iTRY/iTry.sol",
+      "line": 132,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 127
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/iTRY/iTry.sol:155",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/iTRY/iTry.sol",
+      "line": 155,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 128
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/iTRY/iTry.sol:171",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/iTRY/iTry.sol",
+      "line": 171,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 129
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/wiTRY/StakediTry.sol:95",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/wiTRY/StakediTry.sol",
+      "line": 95,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 130
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/wiTRY/StakediTry.sol:113",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/wiTRY/StakediTry.sol",
+      "line": 113,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 131
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/wiTRY/StakediTry.sol:128",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/wiTRY/StakediTry.sol",
+      "line": 128,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 132
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/wiTRY/StakediTry.sol:140",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/wiTRY/StakediTry.sol",
+      "line": 140,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 133
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/wiTRY/StakediTry.sol:157",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/wiTRY/StakediTry.sol",
+      "line": 157,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 134
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/wiTRY/StakediTry.sol:168",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/wiTRY/StakediTry.sol",
+      "line": 168,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 135
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/wiTRY/StakediTryCooldown.sol:122",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/wiTRY/StakediTryCooldown.sol",
+      "line": 122,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 136
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/wiTRY/StakediTryCrosschain.sol:38",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/wiTRY/StakediTryCrosschain.sol",
+      "line": 38,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 137
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/wiTRY/StakediTryCrosschain.sol:56",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/wiTRY/StakediTryCrosschain.sol",
+      "line": 56,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 138
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/wiTRY/StakediTryCrosschain.sol:79",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/wiTRY/StakediTryCrosschain.sol",
+      "line": 79,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 139
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/wiTRY/StakediTryCrosschain.sol:114",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/wiTRY/StakediTryCrosschain.sol",
+      "line": 114,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 140
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/wiTRY/StakediTryCrosschain.sol:144",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/wiTRY/StakediTryCrosschain.sol",
+      "line": 144,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 141
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/wiTRY/StakediTryFastRedeem.sol:95",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/wiTRY/StakediTryFastRedeem.sol",
+      "line": 95,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 142
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/wiTRY/StakediTryFastRedeem.sol:103",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/wiTRY/StakediTryFastRedeem.sol",
+      "line": 103,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 143
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/wiTRY/StakediTryFastRedeem.sol:116",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/wiTRY/StakediTryFastRedeem.sol",
+      "line": 116,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 144
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/wiTRY/crosschain/UnstakeMessenger.sol:229",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/wiTRY/crosschain/UnstakeMessenger.sol",
+      "line": 229,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 145
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/wiTRY/crosschain/UnstakeMessenger.sol:249",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/wiTRY/crosschain/UnstakeMessenger.sol",
+      "line": 249,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 146
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/wiTRY/crosschain/UnstakeMessenger.sol:276",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/wiTRY/crosschain/UnstakeMessenger.sol",
+      "line": 276,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 147
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/wiTRY/crosschain/wiTryOFT.sol:60",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/wiTRY/crosschain/wiTryOFT.sol",
+      "line": 60,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 148
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/wiTRY/crosschain/wiTryOFT.sol:117",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/wiTRY/crosschain/wiTryOFT.sol",
+      "line": 117,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 149
+    },
+    {
+      "root_cause_key": "static:centralization-risk:src/token/wiTRY/crosschain/wiTryVaultComposer.sol:186",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "src/token/wiTRY/crosschain/wiTryVaultComposer.sol",
+      "line": 186,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 150
+    },
+    {
+      "root_cause_key": "static:costly-loop:src/token/iTRY/crosschain/iTryTokenOFT.sol:71",
+      "kind": "static",
+      "check": "costly-loop",
+      "file": "src/token/iTRY/crosschain/iTryTokenOFT.sol",
+      "line": 71,
+      "function": null,
+      "impact": "Low",
+      "title": "costly-loop: Costly operations inside loop",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 151
+    },
+    {
+      "root_cause_key": "static:costly-loop:src/token/iTRY/crosschain/iTryTokenOFT.sol:81",
+      "kind": "static",
+      "check": "costly-loop",
+      "file": "src/token/iTRY/crosschain/iTryTokenOFT.sol",
+      "line": 81,
+      "function": null,
+      "impact": "Low",
+      "title": "costly-loop: Costly operations inside loop",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 152
+    },
+    {
+      "root_cause_key": "static:costly-loop:src/token/iTRY/crosschain/iTryTokenOFT.sol:90",
+      "kind": "static",
+      "check": "costly-loop",
+      "file": "src/token/iTRY/crosschain/iTryTokenOFT.sol",
+      "line": 90,
+      "function": null,
+      "impact": "Low",
+      "title": "costly-loop: Costly operations inside loop",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 153
+    },
+    {
+      "root_cause_key": "static:costly-loop:src/token/iTRY/crosschain/iTryTokenOFT.sol:99",
+      "kind": "static",
+      "check": "costly-loop",
+      "file": "src/token/iTRY/crosschain/iTryTokenOFT.sol",
+      "line": 99,
+      "function": null,
+      "impact": "Low",
+      "title": "costly-loop: Costly operations inside loop",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 154
+    },
+    {
+      "root_cause_key": "static:costly-loop:src/token/iTRY/iTry.sol:74",
+      "kind": "static",
+      "check": "costly-loop",
+      "file": "src/token/iTRY/iTry.sol",
+      "line": 74,
+      "function": null,
+      "impact": "Low",
+      "title": "costly-loop: Costly operations inside loop",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 155
+    },
+    {
+      "root_cause_key": "static:costly-loop:src/token/iTRY/iTry.sol:84",
+      "kind": "static",
+      "check": "costly-loop",
+      "file": "src/token/iTRY/iTry.sol",
+      "line": 84,
+      "function": null,
+      "impact": "Low",
+      "title": "costly-loop: Costly operations inside loop",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 156
+    },
+    {
+      "root_cause_key": "static:costly-loop:src/token/iTRY/iTry.sol:93",
+      "kind": "static",
+      "check": "costly-loop",
+      "file": "src/token/iTRY/iTry.sol",
+      "line": 93,
+      "function": null,
+      "impact": "Low",
+      "title": "costly-loop: Costly operations inside loop",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 157
+    },
+    {
+      "root_cause_key": "static:costly-loop:src/token/iTRY/iTry.sol:102",
+      "kind": "static",
+      "check": "costly-loop",
+      "file": "src/token/iTRY/iTry.sol",
+      "line": 102,
+      "function": null,
+      "impact": "Low",
+      "title": "costly-loop: Costly operations inside loop",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 158
+    },
+    {
+      "root_cause_key": "static:empty-block:src/token/iTRY/crosschain/iTryTokenOFT.sol:140",
+      "kind": "static",
+      "check": "empty-block",
+      "file": "src/token/iTRY/crosschain/iTryTokenOFT.sol",
+      "line": 140,
+      "function": null,
+      "impact": "Low",
+      "title": "empty-block: Empty Block",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 159
+    },
+    {
+      "root_cause_key": "static:empty-block:src/token/iTRY/iTry.sol:177",
+      "kind": "static",
+      "check": "empty-block",
+      "file": "src/token/iTRY/iTry.sol",
+      "line": 177,
+      "function": null,
+      "impact": "Low",
+      "title": "empty-block: Empty Block",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 160
+    },
+    {
+      "root_cause_key": "static:large-numeric-literal:src/protocol/FastAccessVault.sol:42",
+      "kind": "static",
+      "check": "large-numeric-literal",
+      "file": "src/protocol/FastAccessVault.sol",
+      "line": 42,
+      "function": null,
+      "impact": "Low",
+      "title": "large-numeric-literal: Large Numeric Literal",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 161
+    },
+    {
+      "root_cause_key": "static:large-numeric-literal:src/protocol/FastAccessVault.sol:242",
+      "kind": "static",
+      "check": "large-numeric-literal",
+      "file": "src/protocol/FastAccessVault.sol",
+      "line": 242,
+      "function": null,
+      "impact": "Low",
+      "title": "large-numeric-literal: Large Numeric Literal",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 162
+    },
+    {
+      "root_cause_key": "static:large-numeric-literal:src/protocol/iTryIssuer.sol:673",
+      "kind": "static",
+      "check": "large-numeric-literal",
+      "file": "src/protocol/iTryIssuer.sol",
+      "line": 673,
+      "function": null,
+      "impact": "Low",
+      "title": "large-numeric-literal: Large Numeric Literal",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 163
+    },
+    {
+      "root_cause_key": "static:large-numeric-literal:src/protocol/iTryIssuer.sol:692",
+      "kind": "static",
+      "check": "large-numeric-literal",
+      "file": "src/protocol/iTryIssuer.sol",
+      "line": 692,
+      "function": null,
+      "impact": "Low",
+      "title": "large-numeric-literal: Large Numeric Literal",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 164
+    },
+    {
+      "root_cause_key": "static:large-numeric-literal:src/token/wiTRY/StakediTryFastRedeem.sol:20",
+      "kind": "static",
+      "check": "large-numeric-literal",
+      "file": "src/token/wiTRY/StakediTryFastRedeem.sol",
+      "line": 20,
+      "function": null,
+      "impact": "Low",
+      "title": "large-numeric-literal: Large Numeric Literal",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 165
+    },
+    {
+      "root_cause_key": "static:large-numeric-literal:src/token/wiTRY/crosschain/UnstakeMessenger.sol:59",
+      "kind": "static",
+      "check": "large-numeric-literal",
+      "file": "src/token/wiTRY/crosschain/UnstakeMessenger.sol",
+      "line": 59,
+      "function": null,
+      "impact": "Low",
+      "title": "large-numeric-literal: Large Numeric Literal",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 166
+    },
+    {
+      "root_cause_key": "static:large-numeric-literal:src/token/wiTRY/crosschain/UnstakeMessenger.sol:63",
+      "kind": "static",
+      "check": "large-numeric-literal",
+      "file": "src/token/wiTRY/crosschain/UnstakeMessenger.sol",
+      "line": 63,
+      "function": null,
+      "impact": "Low",
+      "title": "large-numeric-literal: Large Numeric Literal",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 167
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:src/protocol/iTryIssuer.sol:199",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "src/protocol/iTryIssuer.sol",
+      "line": 199,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 168
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:src/protocol/iTryIssuer.sol:213",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "src/protocol/iTryIssuer.sol",
+      "line": 213,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 169
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:src/protocol/iTryIssuer.sol:234",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "src/protocol/iTryIssuer.sol",
+      "line": 234,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 170
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:src/protocol/iTryIssuer.sol:290",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "src/protocol/iTryIssuer.sol",
+      "line": 290,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 171
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:src/protocol/iTryIssuer.sol:339",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "src/protocol/iTryIssuer.sol",
+      "line": 339,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 172
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:src/protocol/iTryIssuer.sol:404",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "src/protocol/iTryIssuer.sol",
+      "line": 404,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 173
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:src/protocol/iTryIssuer.sol:673",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "src/protocol/iTryIssuer.sol",
+      "line": 673,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 174
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:src/protocol/iTryIssuer.sol:692",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "src/protocol/iTryIssuer.sol",
+      "line": 692,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 175
+    },
+    {
+      "root_cause_key": "static:local-variable-shadowing:src/token/iTRY/crosschain/iTryTokenOFT.sol:51",
+      "kind": "static",
+      "check": "local-variable-shadowing",
+      "file": "src/token/iTRY/crosschain/iTryTokenOFT.sol",
+      "line": 51,
+      "function": null,
+      "impact": "Low",
+      "title": "local-variable-shadowing: Local Variable Shadows State Variable",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 176
+    },
+    {
+      "root_cause_key": "static:local-variable-shadowing:src/token/iTRY/crosschain/iTryTokenOFTAdapter.sol:28",
+      "kind": "static",
+      "check": "local-variable-shadowing",
+      "file": "src/token/iTRY/crosschain/iTryTokenOFTAdapter.sol",
+      "line": 28,
+      "function": null,
+      "impact": "Low",
+      "title": "local-variable-shadowing: Local Variable Shadows State Variable",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 177
+    },
+    {
+      "root_cause_key": "static:local-variable-shadowing:src/token/wiTRY/StakediTry.sol:73",
+      "kind": "static",
+      "check": "local-variable-shadowing",
+      "file": "src/token/wiTRY/StakediTry.sol",
+      "line": 73,
+      "function": null,
+      "impact": "Low",
+      "title": "local-variable-shadowing: Local Variable Shadows State Variable",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 178
+    },
+    {
+      "root_cause_key": "static:local-variable-shadowing:src/token/wiTRY/StakediTry.sol:229",
+      "kind": "static",
+      "check": "local-variable-shadowing",
+      "file": "src/token/wiTRY/StakediTry.sol",
+      "line": 229,
+      "function": null,
+      "impact": "Low",
+      "title": "local-variable-shadowing: Local Variable Shadows State Variable",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 179
+    },
+    {
+      "root_cause_key": "static:local-variable-shadowing:src/token/wiTRY/StakediTryCooldown.sol:44",
+      "kind": "static",
+      "check": "local-variable-shadowing",
+      "file": "src/token/wiTRY/StakediTryCooldown.sol",
+      "line": 44,
+      "function": null,
+      "impact": "Low",
+      "title": "local-variable-shadowing: Local Variable Shadows State Variable",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 180
+    },
+    {
+      "root_cause_key": "static:local-variable-shadowing:src/token/wiTRY/StakediTryCrosschain.sol:28",
+      "kind": "static",
+      "check": "local-variable-shadowing",
+      "file": "src/token/wiTRY/StakediTryCrosschain.sol",
+      "line": 28,
+      "function": null,
+      "impact": "Low",
+      "title": "local-variable-shadowing: Local Variable Shadows State Variable",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 181
+    },
+    {
+      "root_cause_key": "static:local-variable-shadowing:src/token/wiTRY/StakediTryFastRedeem.sol:42",
+      "kind": "static",
+      "check": "local-variable-shadowing",
+      "file": "src/token/wiTRY/StakediTryFastRedeem.sol",
+      "line": 42,
+      "function": null,
+      "impact": "Low",
+      "title": "local-variable-shadowing: Local Variable Shadows State Variable",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 182
+    },
+    {
+      "root_cause_key": "static:local-variable-shadowing:src/token/wiTRY/crosschain/UnstakeMessenger.sol:83",
+      "kind": "static",
+      "check": "local-variable-shadowing",
+      "file": "src/token/wiTRY/crosschain/UnstakeMessenger.sol",
+      "line": 83,
+      "function": null,
+      "impact": "Low",
+      "title": "local-variable-shadowing: Local Variable Shadows State Variable",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 183
+    },
+    {
+      "root_cause_key": "static:local-variable-shadowing:src/token/wiTRY/crosschain/wiTryOFT.sol:52",
+      "kind": "static",
+      "check": "local-variable-shadowing",
+      "file": "src/token/wiTRY/crosschain/wiTryOFT.sol",
+      "line": 52,
+      "function": null,
+      "impact": "Low",
+      "title": "local-variable-shadowing: Local Variable Shadows State Variable",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 184
+    },
+    {
+      "root_cause_key": "static:local-variable-shadowing:src/token/wiTRY/crosschain/wiTryOFTAdapter.sol:33",
+      "kind": "static",
+      "check": "local-variable-shadowing",
+      "file": "src/token/wiTRY/crosschain/wiTryOFTAdapter.sol",
+      "line": 33,
+      "function": null,
+      "impact": "Low",
+      "title": "local-variable-shadowing: Local Variable Shadows State Variable",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 185
+    },
+    {
+      "root_cause_key": "static:modifier-used-only-once:src/protocol/FastAccessVault.sol:70",
+      "kind": "static",
+      "check": "modifier-used-only-once",
+      "file": "src/protocol/FastAccessVault.sol",
+      "line": 70,
+      "function": null,
+      "impact": "Low",
+      "title": "modifier-used-only-once: Modifier Invoked Only Once",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 186
+    },
+    {
+      "root_cause_key": "static:modifier-used-only-once:src/token/wiTRY/StakediTry.sol:59",
+      "kind": "static",
+      "check": "modifier-used-only-once",
+      "file": "src/token/wiTRY/StakediTry.sol",
+      "line": 59,
+      "function": null,
+      "impact": "Low",
+      "title": "modifier-used-only-once: Modifier Invoked Only Once",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 187
+    },
+    {
+      "root_cause_key": "static:modifier-used-only-once:src/token/wiTRY/iTrySilo.sol:23",
+      "kind": "static",
+      "check": "modifier-used-only-once",
+      "file": "src/token/wiTRY/iTrySilo.sol",
+      "line": 23,
+      "function": null,
+      "impact": "Low",
+      "title": "modifier-used-only-once: Modifier Invoked Only Once",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 188
+    },
+    {
+      "root_cause_key": "static:non-reentrant-not-first:src/protocol/FastAccessVault.sol:215",
+      "kind": "static",
+      "check": "non-reentrant-not-first",
+      "file": "src/protocol/FastAccessVault.sol",
+      "line": 215,
+      "function": null,
+      "impact": "Low",
+      "title": "non-reentrant-not-first: `nonReentrant` is Not the First Modifier",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 189
+    },
+    {
+      "root_cause_key": "static:non-reentrant-not-first:src/protocol/YieldForwarder.sol:156",
+      "kind": "static",
+      "check": "non-reentrant-not-first",
+      "file": "src/protocol/YieldForwarder.sol",
+      "line": 156,
+      "function": null,
+      "impact": "Low",
+      "title": "non-reentrant-not-first: `nonReentrant` is Not the First Modifier",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 190
+    },
+    {
+      "root_cause_key": "static:non-reentrant-not-first:src/protocol/iTryIssuer.sol:273",
+      "kind": "static",
+      "check": "non-reentrant-not-first",
+      "file": "src/protocol/iTryIssuer.sol",
+      "line": 273,
+      "function": null,
+      "impact": "Low",
+      "title": "non-reentrant-not-first: `nonReentrant` is Not the First Modifier",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 191
+    },
+    {
+      "root_cause_key": "static:non-reentrant-not-first:src/protocol/iTryIssuer.sol:321",
+      "kind": "static",
+      "check": "non-reentrant-not-first",
+      "file": "src/protocol/iTryIssuer.sol",
+      "line": 321,
+      "function": null,
+      "impact": "Low",
+      "title": "non-reentrant-not-first: `nonReentrant` is Not the First Modifier",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 192
+    },
+    {
+      "root_cause_key": "static:non-reentrant-not-first:src/protocol/iTryIssuer.sol:376",
+      "kind": "static",
+      "check": "non-reentrant-not-first",
+      "file": "src/protocol/iTryIssuer.sol",
+      "line": 376,
+      "function": null,
+      "impact": "Low",
+      "title": "non-reentrant-not-first: `nonReentrant` is Not the First Modifier",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 193
+    },
+    {
+      "root_cause_key": "static:non-reentrant-not-first:src/token/wiTRY/StakediTryCrosschain.sol:80",
+      "kind": "static",
+      "check": "non-reentrant-not-first",
+      "file": "src/token/wiTRY/StakediTryCrosschain.sol",
+      "line": 80,
+      "function": null,
+      "impact": "Low",
+      "title": "non-reentrant-not-first: `nonReentrant` is Not the First Modifier",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 194
+    },
+    {
+      "root_cause_key": "static:non-reentrant-not-first:src/token/wiTRY/crosschain/UnstakeMessenger.sol:276",
+      "kind": "static",
+      "check": "non-reentrant-not-first",
+      "file": "src/token/wiTRY/crosschain/UnstakeMessenger.sol",
+      "line": 276,
+      "function": null,
+      "impact": "Low",
+      "title": "non-reentrant-not-first: `nonReentrant` is Not the First Modifier",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 195
+    },
+    {
+      "root_cause_key": "static:non-reentrant-not-first:src/token/wiTRY/crosschain/wiTryVaultComposer.sol:186",
+      "kind": "static",
+      "check": "non-reentrant-not-first",
+      "file": "src/token/wiTRY/crosschain/wiTryVaultComposer.sol",
+      "line": 186,
+      "function": null,
+      "impact": "Low",
+      "title": "non-reentrant-not-first: `nonReentrant` is Not the First Modifier",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 196
+    },
+    {
+      "root_cause_key": "static:push-zero-opcode:src/protocol/FastAccessVault.sol:2",
+      "kind": "static",
+      "check": "push-zero-opcode",
+      "file": "src/protocol/FastAccessVault.sol",
+      "line": 2,
+      "function": null,
+      "impact": "Low",
+      "title": "push-zero-opcode: PUSH0 Opcode",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 197
+    },
+    {
+      "root_cause_key": "static:push-zero-opcode:src/protocol/YieldForwarder.sol:2",
+      "kind": "static",
+      "check": "push-zero-opcode",
+      "file": "src/protocol/YieldForwarder.sol",
+      "line": 2,
+      "function": null,
+      "impact": "Low",
+      "title": "push-zero-opcode: PUSH0 Opcode",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 198
+    },
+    {
+      "root_cause_key": "static:push-zero-opcode:src/protocol/iTryIssuer.sol:2",
+      "kind": "static",
+      "check": "push-zero-opcode",
+      "file": "src/protocol/iTryIssuer.sol",
+      "line": 2,
+      "function": null,
+      "impact": "Low",
+      "title": "push-zero-opcode: PUSH0 Opcode",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 199
+    },
+    {
+      "root_cause_key": "static:push-zero-opcode:src/token/iTRY/crosschain/iTryTokenOFT.sol:2",
+      "kind": "static",
+      "check": "push-zero-opcode",
+      "file": "src/token/iTRY/crosschain/iTryTokenOFT.sol",
+      "line": 2,
+      "function": null,
+      "impact": "Low",
+      "title": "push-zero-opcode: PUSH0 Opcode",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 200
+    },
+    {
+      "root_cause_key": "static:push-zero-opcode:src/token/iTRY/crosschain/iTryTokenOFTAdapter.sol:2",
+      "kind": "static",
+      "check": "push-zero-opcode",
+      "file": "src/token/iTRY/crosschain/iTryTokenOFTAdapter.sol",
+      "line": 2,
+      "function": null,
+      "impact": "Low",
+      "title": "push-zero-opcode: PUSH0 Opcode",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 201
+    },
+    {
+      "root_cause_key": "static:push-zero-opcode:src/token/iTRY/iTry.sol:2",
+      "kind": "static",
+      "check": "push-zero-opcode",
+      "file": "src/token/iTRY/iTry.sol",
+      "line": 2,
+      "function": null,
+      "impact": "Low",
+      "title": "push-zero-opcode: PUSH0 Opcode",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 202
+    },
+    {
+      "root_cause_key": "static:push-zero-opcode:src/token/wiTRY/StakediTry.sol:2",
+      "kind": "static",
+      "check": "push-zero-opcode",
+      "file": "src/token/wiTRY/StakediTry.sol",
+      "line": 2,
+      "function": null,
+      "impact": "Low",
+      "title": "push-zero-opcode: PUSH0 Opcode",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 203
+    },
+    {
+      "root_cause_key": "static:push-zero-opcode:src/token/wiTRY/StakediTryCooldown.sol:2",
+      "kind": "static",
+      "check": "push-zero-opcode",
+      "file": "src/token/wiTRY/StakediTryCooldown.sol",
+      "line": 2,
+      "function": null,
+      "impact": "Low",
+      "title": "push-zero-opcode: PUSH0 Opcode",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 204
+    },
+    {
+      "root_cause_key": "static:push-zero-opcode:src/token/wiTRY/StakediTryCrosschain.sol:2",
+      "kind": "static",
+      "check": "push-zero-opcode",
+      "file": "src/token/wiTRY/StakediTryCrosschain.sol",
+      "line": 2,
+      "function": null,
+      "impact": "Low",
+      "title": "push-zero-opcode: PUSH0 Opcode",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 205
+    },
+    {
+      "root_cause_key": "static:push-zero-opcode:src/token/wiTRY/StakediTryFastRedeem.sol:2",
+      "kind": "static",
+      "check": "push-zero-opcode",
+      "file": "src/token/wiTRY/StakediTryFastRedeem.sol",
+      "line": 2,
+      "function": null,
+      "impact": "Low",
+      "title": "push-zero-opcode: PUSH0 Opcode",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 206
+    },
+    {
+      "root_cause_key": "static:push-zero-opcode:src/token/wiTRY/crosschain/UnstakeMessenger.sol:2",
+      "kind": "static",
+      "check": "push-zero-opcode",
+      "file": "src/token/wiTRY/crosschain/UnstakeMessenger.sol",
+      "line": 2,
+      "function": null,
+      "impact": "Low",
+      "title": "push-zero-opcode: PUSH0 Opcode",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 207
+    },
+    {
+      "root_cause_key": "static:push-zero-opcode:src/token/wiTRY/crosschain/wiTryOFT.sol:2",
+      "kind": "static",
+      "check": "push-zero-opcode",
+      "file": "src/token/wiTRY/crosschain/wiTryOFT.sol",
+      "line": 2,
+      "function": null,
+      "impact": "Low",
+      "title": "push-zero-opcode: PUSH0 Opcode",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 208
+    },
+    {
+      "root_cause_key": "static:push-zero-opcode:src/token/wiTRY/crosschain/wiTryOFTAdapter.sol:2",
+      "kind": "static",
+      "check": "push-zero-opcode",
+      "file": "src/token/wiTRY/crosschain/wiTryOFTAdapter.sol",
+      "line": 2,
+      "function": null,
+      "impact": "Low",
+      "title": "push-zero-opcode: PUSH0 Opcode",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 209
+    },
+    {
+      "root_cause_key": "static:push-zero-opcode:src/token/wiTRY/crosschain/wiTryVaultComposer.sol:2",
+      "kind": "static",
+      "check": "push-zero-opcode",
+      "file": "src/token/wiTRY/crosschain/wiTryVaultComposer.sol",
+      "line": 2,
+      "function": null,
+      "impact": "Low",
+      "title": "push-zero-opcode: PUSH0 Opcode",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 210
+    },
+    {
+      "root_cause_key": "static:push-zero-opcode:src/token/wiTRY/iTrySilo.sol:2",
+      "kind": "static",
+      "check": "push-zero-opcode",
+      "file": "src/token/wiTRY/iTrySilo.sol",
+      "line": 2,
+      "function": null,
+      "impact": "Low",
+      "title": "push-zero-opcode: PUSH0 Opcode",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 211
+    },
+    {
+      "root_cause_key": "static:state-change-without-event:src/token/iTRY/crosschain/iTryTokenOFT.sol:70",
+      "kind": "static",
+      "check": "state-change-without-event",
+      "file": "src/token/iTRY/crosschain/iTryTokenOFT.sol",
+      "line": 70,
+      "function": null,
+      "impact": "Low",
+      "title": "state-change-without-event: State Change Without Event",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 212
+    },
+    {
+      "root_cause_key": "static:state-change-without-event:src/token/iTRY/crosschain/iTryTokenOFT.sol:80",
+      "kind": "static",
+      "check": "state-change-without-event",
+      "file": "src/token/iTRY/crosschain/iTryTokenOFT.sol",
+      "line": 80,
+      "function": null,
+      "impact": "Low",
+      "title": "state-change-without-event: State Change Without Event",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 213
+    },
+    {
+      "root_cause_key": "static:state-change-without-event:src/token/iTRY/crosschain/iTryTokenOFT.sol:89",
+      "kind": "static",
+      "check": "state-change-without-event",
+      "file": "src/token/iTRY/crosschain/iTryTokenOFT.sol",
+      "line": 89,
+      "function": null,
+      "impact": "Low",
+      "title": "state-change-without-event: State Change Without Event",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 214
+    },
+    {
+      "root_cause_key": "static:state-change-without-event:src/token/iTRY/crosschain/iTryTokenOFT.sol:98",
+      "kind": "static",
+      "check": "state-change-without-event",
+      "file": "src/token/iTRY/crosschain/iTryTokenOFT.sol",
+      "line": 98,
+      "function": null,
+      "impact": "Low",
+      "title": "state-change-without-event: State Change Without Event",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 215
+    },
+    {
+      "root_cause_key": "static:state-change-without-event:src/token/wiTRY/StakediTry.sol:154",
+      "kind": "static",
+      "check": "state-change-without-event",
+      "file": "src/token/wiTRY/StakediTry.sol",
+      "line": 154,
+      "function": null,
+      "impact": "Low",
+      "title": "state-change-without-event: State Change Without Event",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 216
+    },
+    {
+      "root_cause_key": "static:state-change-without-event:src/token/wiTRY/StakediTryCooldown.sol:80",
+      "kind": "static",
+      "check": "state-change-without-event",
+      "file": "src/token/wiTRY/StakediTryCooldown.sol",
+      "line": 80,
+      "function": null,
+      "impact": "Low",
+      "title": "state-change-without-event: State Change Without Event",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 217
+    },
+    {
+      "root_cause_key": "static:state-no-address-check:src/token/iTRY/crosschain/iTryTokenOFT.sol:53",
+      "kind": "static",
+      "check": "state-no-address-check",
+      "file": "src/token/iTRY/crosschain/iTryTokenOFT.sol",
+      "line": 53,
+      "function": null,
+      "impact": "Low",
+      "title": "state-no-address-check: Address State Variable Set Without Checks",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 218
+    },
+    {
+      "root_cause_key": "static:state-no-address-check:src/token/iTRY/crosschain/iTryTokenOFT.sol:62",
+      "kind": "static",
+      "check": "state-no-address-check",
+      "file": "src/token/iTRY/crosschain/iTryTokenOFT.sol",
+      "line": 62,
+      "function": null,
+      "impact": "Low",
+      "title": "state-no-address-check: Address State Variable Set Without Checks",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 219
+    },
+    {
+      "root_cause_key": "static:state-no-address-check:src/token/wiTRY/crosschain/wiTryOFT.sol:61",
+      "kind": "static",
+      "check": "state-no-address-check",
+      "file": "src/token/wiTRY/crosschain/wiTryOFT.sol",
+      "line": 61,
+      "function": null,
+      "impact": "Low",
+      "title": "state-no-address-check: Address State Variable Set Without Checks",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 220
+    },
+    {
+      "root_cause_key": "static:unchecked-return:src/token/wiTRY/iTrySilo.sol:29",
+      "kind": "static",
+      "check": "unchecked-return",
+      "file": "src/token/wiTRY/iTrySilo.sol",
+      "line": 29,
+      "function": null,
+      "impact": "Low",
+      "title": "unchecked-return: Unchecked Return",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 221
+    },
+    {
+      "root_cause_key": "static:unsafe-erc20-operation:src/protocol/FastAccessVault.sol:154",
+      "kind": "static",
+      "check": "unsafe-erc20-operation",
+      "file": "src/protocol/FastAccessVault.sol",
+      "line": 154,
+      "function": null,
+      "impact": "Low",
+      "title": "unsafe-erc20-operation: Unsafe ERC20 Operation",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 222
+    },
+    {
+      "root_cause_key": "static:unsafe-erc20-operation:src/protocol/FastAccessVault.sol:176",
+      "kind": "static",
+      "check": "unsafe-erc20-operation",
+      "file": "src/protocol/FastAccessVault.sol",
+      "line": 176,
+      "function": null,
+      "impact": "Low",
+      "title": "unsafe-erc20-operation: Unsafe ERC20 Operation",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 223
+    },
+    {
+      "root_cause_key": "static:unsafe-erc20-operation:src/protocol/YieldForwarder.sol:102",
+      "kind": "static",
+      "check": "unsafe-erc20-operation",
+      "file": "src/protocol/YieldForwarder.sol",
+      "line": 102,
+      "function": null,
+      "impact": "Low",
+      "title": "unsafe-erc20-operation: Unsafe ERC20 Operation",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 224
+    },
+    {
+      "root_cause_key": "static:unsafe-erc20-operation:src/protocol/iTryIssuer.sol:607",
+      "kind": "static",
+      "check": "unsafe-erc20-operation",
+      "file": "src/protocol/iTryIssuer.sol",
+      "line": 607,
+      "function": null,
+      "impact": "Low",
+      "title": "unsafe-erc20-operation: Unsafe ERC20 Operation",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 225
+    },
+    {
+      "root_cause_key": "static:unsafe-erc20-operation:src/protocol/iTryIssuer.sol:613",
+      "kind": "static",
+      "check": "unsafe-erc20-operation",
+      "file": "src/protocol/iTryIssuer.sol",
+      "line": 613,
+      "function": null,
+      "impact": "Low",
+      "title": "unsafe-erc20-operation: Unsafe ERC20 Operation",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 226
+    },
+    {
+      "root_cause_key": "static:unsafe-erc20-operation:src/token/wiTRY/iTrySilo.sol:29",
+      "kind": "static",
+      "check": "unsafe-erc20-operation",
+      "file": "src/token/wiTRY/iTrySilo.sol",
+      "line": 29,
+      "function": null,
+      "impact": "Low",
+      "title": "unsafe-erc20-operation: Unsafe ERC20 Operation",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 227
+    },
+    {
+      "root_cause_key": "static:unspecific-solidity-pragma:src/token/wiTRY/crosschain/UnstakeMessenger.sol:2",
+      "kind": "static",
+      "check": "unspecific-solidity-pragma",
+      "file": "src/token/wiTRY/crosschain/UnstakeMessenger.sol",
+      "line": 2,
+      "function": null,
+      "impact": "Low",
+      "title": "unspecific-solidity-pragma: Unspecific Solidity Pragma",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 228
+    },
+    {
+      "root_cause_key": "static:unspecific-solidity-pragma:src/token/wiTRY/crosschain/wiTryVaultComposer.sol:2",
+      "kind": "static",
+      "check": "unspecific-solidity-pragma",
+      "file": "src/token/wiTRY/crosschain/wiTryVaultComposer.sol",
+      "line": 2,
+      "function": null,
+      "impact": "Low",
+      "title": "unspecific-solidity-pragma: Unspecific Solidity Pragma",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 229
+    },
+    {
+      "root_cause_key": "static:unused-import:src/token/wiTRY/crosschain/UnstakeMessenger.sol:8",
+      "kind": "static",
+      "check": "unused-import",
+      "file": "src/token/wiTRY/crosschain/UnstakeMessenger.sol",
+      "line": 8,
+      "function": null,
+      "impact": "Low",
+      "title": "unused-import: Unused Import",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 230
+    },
+    {
+      "root_cause_key": "static:unused-import:src/token/wiTRY/crosschain/wiTryVaultComposer.sol:14",
+      "kind": "static",
+      "check": "unused-import",
+      "file": "src/token/wiTRY/crosschain/wiTryVaultComposer.sol",
+      "line": 14,
+      "function": null,
+      "impact": "Low",
+      "title": "unused-import: Unused Import",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 231
+    },
+    {
+      "root_cause_key": "static:unused-public-function:src/protocol/FastAccessVault.sol:120",
+      "kind": "static",
+      "check": "unused-public-function",
+      "file": "src/protocol/FastAccessVault.sol",
+      "line": 120,
+      "function": null,
+      "impact": "Low",
+      "title": "unused-public-function: Public Function Not Used Internally",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 232
+    },
+    {
+      "root_cause_key": "static:unused-public-function:src/protocol/iTryIssuer.sol:373",
+      "kind": "static",
+      "check": "unused-public-function",
+      "file": "src/protocol/iTryIssuer.sol",
+      "line": 373,
+      "function": null,
+      "impact": "Low",
+      "title": "unused-public-function: Public Function Not Used Internally",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 233
+    },
+    {
+      "root_cause_key": "static:unused-public-function:src/token/wiTRY/StakediTry.sol:221",
+      "kind": "static",
+      "check": "unused-public-function",
+      "file": "src/token/wiTRY/StakediTry.sol",
+      "line": 221,
+      "function": null,
+      "impact": "Low",
+      "title": "unused-public-function: Public Function Not Used Internally",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 234
+    },
+    {
+      "root_cause_key": "static:unchecked-return-value:src/token/wiTRY/crosschain/wiTryVaultComposer.sol:161",
+      "kind": "static",
+      "check": "unchecked-return-value",
+      "file": "src/token/wiTRY/crosschain/wiTryVaultComposer.sol",
+      "line": 161,
+      "function": null,
+      "impact": "Warning",
+      "title": "unchecked-return-value: Unchecked return value",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Warning",
+      "status": "LEAD",
+      "score": 1,
+      "rank": 235
+    },
+    {
+      "root_cause_key": "static:reentrancy:src/protocol/iTryIssuer.sol:416",
+      "kind": "static",
+      "check": "reentrancy",
+      "file": "src/protocol/iTryIssuer.sol",
+      "line": 416,
+      "function": null,
+      "impact": "Warning",
+      "title": "reentrancy: Possible reentrancy in `iTryIssuer.processAccumulatedYield()`",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Warning",
+      "status": "LEAD",
+      "score": 1,
+      "rank": 236
+    },
+    {
+      "root_cause_key": "static:reentrancy:src/token/iTRY/iTry.sol:139",
+      "kind": "static",
+      "check": "reentrancy",
+      "file": "src/token/iTRY/iTry.sol",
+      "line": 139,
+      "function": null,
+      "impact": "Warning",
+      "title": "reentrancy: Possible reentrancy in `iTry.rescueTokens(address,uint256,address)`",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Warning",
+      "status": "LEAD",
+      "score": 1,
+      "rank": 237
+    }
+  ],
+  "repro_results": {},
+  "notes": [
+    "stage2 crashed: [Errno 2] No such file or directory: '/home/box/hunt-engine/runs/recheck-brix-20261208-161331/workspace/out-halmos/build-info/dbc9a2915eb5cb30.json' (logs/stage2-exception.log)"
+  ],
+  "new_stages": {
+    "enabled": [
+      "shadow_ledger",
+      "order_swap",
+      "fork_diff",
+      "untested_money",
+      "time_adversary"
+    ],
+    "summary": {
+      "fork_diff": {
+        "leads": 4,
+        "skipped": null,
+        "error": null,
+        "tools": null,
+        "seconds": null,
+        "ran_ok": null
+      },
+      "order_swap": {
+        "leads": 0,
+        "skipped": null,
+        "error": null,
+        "tools": null,
+        "seconds": 212.3,
+        "ran_ok": true
+      },
+      "shadow_ledger": {
+        "leads": 0,
+        "skipped": null,
+        "error": null,
+        "tools": {
+          "foundry": {
+            "rc": 0,
+            "seconds": 395.0,
+            "fuzz_seconds_budget": 383,
+            "ran_ok": true,
+            "runs_calls_reverts": [
+              227828,
+              34174200,
+              5163603
+            ],
+            "breaks": []
+          },
+          "medusa": {
+            "rc": 0,
+            "seconds": 349.2,
+            "fuzz_seconds": 303,
+            "ran_ok": true,
+            "build_rc": 0,
+            "breaks": []
+          }
+        },
+        "seconds": null,
+        "ran_ok": null
+      },
+      "time_adversary": {
+        "leads": 7,
+        "skipped": null,
+        "error": null,
+        "tools": null,
+        "seconds": 17.4,
+        "ran_ok": true
+      },
+      "untested_money": {
+        "leads": 13,
+        "skipped": null,
+        "error": null,
+        "tools": null,
+        "seconds": 385.8,
+        "ran_ok": null
+      }
+    }
+  }
+}

@@ -1,0 +1,105 @@
+203|A05|exchange rate cannot increase|The vault exchange rate can rise to reflect yield.|Yield accrues while rate capped.
+204|G02|steal others' deposits|Users cannot withdraw or steal other users' deposits.|Exploit Vault deposit accounting.
+205|X01|assets/shares confusion|Functions treat asset and share amounts consistently.|Liquidate with mixed units.
+206|G01|anyone mints fee shares|Fee-share minting is restricted to authorised callers.|Anyone calls mintYieldFee.
+207|G02|forced removal of delegation|Nobody can remove another user's delegated amounts.|Anyone calls sponsor to remove delegation.
+208|G05|reset delegation loses funds|Resetting delegation doesn't lose user funds.|Reset delegation.
+209|L01|collateral check misordered|Collateralisation checks run at the right point in fee/liquidation flows.|Call mintYieldFee/liquidate while under-collateralised.
+210|A01|reserve increase breaks accounting|Prize-pool accounting stays consistent when reserves change.|Increase reserves.
+211|X02|incompatible ERC4626 vaults|Vaults work with standard ERC-4626 yield sources.|Use a non-standard ERC4626 vault.
+212|G09|fee-on-transfer breaks accounting|Vault accounting uses actual received amounts for fee-on-transfer tokens.|Deposit fee-on-transfer token.
+213|G02|winner hooks abused|User-set hooks cannot be abused against prize winners.|Set malicious hook.
+214|T03|TWAB bounds unsafe|Time-weighted balances are accurate for all valid time ranges.|Query TWAB with out-of-range times.
+215|G04|maxMint not checked|Deposits respect max mint limits.|Deposit above maxMint.
+216|A01|individual vs total TWAB mismatch|The sum of individual balances equals the total balance.|Transfer balance edge case.
+217|G01|draw manager settable|Critical roles cannot be set to malicious addresses.|Set malicious drawManager.
+218|X04|library inconsistent pow|Math libraries return consistent values.|Use PRBMath pow edge cases.
+219|G12|CREATE1 front-run deployment|Factory deployments cannot be front-run to squat addresses.|Front-run deployVault.
+220|R06|high prizes unclaimed|Winners can claim every prize they won.|Claim high-tier prize.
+221|R06|claim prize wrong|Prize claims pay the correct amount.|Call claimPrize.
+222|G11|permit DoS|Permit-based deposits cannot be griefed into reverting.|Front-run permit.
+223|S03|tier odds wrong|Prize tier odds match the specification.|Compute tier odds.
+224|T03|observation manipulation|Users cannot manipulate recorded balance observations.|Manipulate observation creation.
+225|S03|tier count always increases|Tier counts change only as designed.|Claim 1 canary prize.
+226|G11|tiers kept active by DoS|Users cannot keep tiers active to gain an unfair advantage.|Claim single prize of last tier at a loss.
+227|G04|threshold skipped at max|Threshold checks apply at boundary values.|_nextNumberOfTiers at maximum.
+228|G12|non-authentic dependencies|Factories only deploy vaults wired to authentic dependencies.|Deploy vault with fake TwabController.
+229|A05|lossy strategy under-collateralises|Vaults stay collateralised when strategies lose value.|Lossy strategy reduces exchange rate.
+230|X03|silent overflow|Arithmetic doesn't silently overflow.|Compute vaultPortion at extremes.
+231|G04|zero withdrawable assets|Edge cases with zero withdrawable assets are handled.|Withdrawable assets = 0.
+232|T03|current round included|Prize contribution calculations exclude the current round.|Claim prizes including current round.
+233|P01|precision loss under-collateralises|Rounding doesn't leave vaults under-collateralised.|Deposit rounding down repeatedly.
+234|X05|ERC4626 non-compliance|Vaults comply with ERC-4626 where promised.|Check ERC4626 behaviour.
+235|T01|front-run claim bot|Automated claimers cannot be front-run into losses.|Front-run claimPrizes.
+236|G01|permit creator only|Permit functions can be relayed by anyone.|Third party submits permit.
+237|A01|transfer causes accounting errors|Vault token transfers keep dependent accounting correct.|Transfer vault tokens.
+238|X01|canary claim inconsistent|Canary prize claims behave consistently.|Claim canary prize.
+239|O04|wrong oracle path|Valuations use the correct oracle route.|Value asset needing ETH/USD oracle.
+240|D01|decimals differ across chains|Valuations normalise token decimals across chains.|Use USDT with different decimals on another chain.
+241|O04|multi-token route wrong|Multi-hop price routes compute correct prices.|Query multi-token route.
+242|G09|blacklisted user blocks withdrawals|One blacklisted user cannot block other users' withdrawals.|Blacklist a user in queue.
+243|X02|loss in connector deposit|Connector deposits don't lose funds.|Deposit into Pendle market.
+244|A06|TVL incomplete|Position TVL includes every component.|Compute Aerodrome position TVL.
+245|G08|redeemed tokens sent to wrong place|Redeemed tokens go to the vault, not the market.|Redeem PT tokens.
+246|G01|flash loan contract lacks access control|Shared helper contracts restrict who can move vault funds.|Use registry flash-loan contract from another vault.
+247|G08|cannot claim surplus|Users/vaults can claim surplus collateral in every mode.|Recovery mode surplus claim.
+248|X01|queue reset wrong|Withdrawal queue bookkeeping resets correctly.|Call resetMiddle.
+249|A06|TVL incorrect|Position TVL is computed correctly.|Compute SNX TVL.
+250|A06|wrong connector used for removal|Holding-position registry updates use the right connector.|Remove position via updateHoldingPosition.
+251|A06|TVL incorrect|Position TVL is computed correctly.|Compute Balancer position TVL.
+252|A06|totalSupply wrong|Position and total TVL use correct supply.|Compute Balancer TVL.
+253|A06|TVL incorrect|Position TVL is computed correctly.|Compute Silo position TVL.
+254|L01|missing borrow check|Borrowed positions cannot be opened insolvent.|Borrow via Silo connector without check.
+255|L01|mint below health factor|New positions meet the minimum health factor.|Mint Prisma position below health factor.
+256|A06|position never updated|Registry holding positions update on every borrow.|Open borrow position in Dolomite.
+257|A06|TVL errors|Position TVL is computed correctly.|Compute MorphoBlue TVL.
+258|A06|assumes ownership of all liquidity|TVL counts only the vault's own liquidity.|Compute UniV3 position TVL.
+259|A06|position removed while staked|Positions are only removed when fully exited.|Decrease Pendle position with Penpie stake.
+260|A06|TVL incorrect|Position TVL is computed correctly.|Compute Pendle TVL.
+261|A06|holding positions mishandled|Holding positions update correctly on transfers between accounts.|Transfer between Dolomite accounts.
+262|S03|boosted rewards not earned|Vaults earn the rewards their positions are entitled to.|Hold boosted Maverick position.
+263|S03|extra rewards not updated|Reward accounting updates on harvest.|Harvest Convex rewards.
+264|G09|rebasing token funds stuck|Tokens whose balance changes outside transfers don't strand funds.|Use rebasing token.
+265|F03|fee shares blocked by tiny TVL drop|Fee recipients can mint owed fee shares despite tiny TVL drops.|TVL drops slightly before fee mint.
+266|X05|ERC4626 preview non-compliance|Preview functions comply with ERC-4626.|Compare preview vs actual.
+267|X05|max functions wrong|ERC-4626 max functions return 0 when appropriate.|Query maxDeposit when paused.
+268|O01|stale price|Oracle reads reject stale prices.|Use stale Chainlink price.
+269|G03|no slippage on withdraw|Withdrawals have slippage protection.|Retrieve tokens for withdraw with price move.
+270|G01|modifier condition wrong|Access modifiers enforce the intended condition.|Call restricted function.
+271|A02|first depositor inflation|The first depositor cannot make later depositors lose funds.|Inflate share price as first depositor.
+272|G13|EIP-712 incorrect|Typed-data signatures follow EIP-712.|Verify signature.
+273|O02|min/max unchecked|Oracle prices are checked against aggregator min/max bounds.|Aggregator hits bound.
+274|A06|registry token state stale|Registry token lists stay in sync.|Skip _updateTokenInRegistry.
+275|A06|unclaimed rewards excluded from TVL|TVL includes unclaimed rewards.|Accrue rewards, compute TVL.
+276|X02|obsolete staking assumption|Connectors match the current external protocol design.|Compute Pendle TVL with outdated staking.
+277|G04|blocked when maxLTV 0|Valid operations aren't blocked by edge-case parameters.|maxLTV = 0.
+278|A06|wrong borrow balance|Borrow balances used in TVL are correct.|Compute Compound borrow balance.
+279|X05|ERC4626 core functions wrong|Core ERC-4626 functions behave per spec.|Deposit/mint/withdraw/redeem.
+280|G11|zero-amount withdrawals flood queue|Queues cannot be flooded with zero-amount entries.|Withdraw 0 repeatedly.
+281|X05|totalAssets reverts|ERC-4626 view functions never revert.|Call totalAssets.
+282|S03|no reward claim function|Vaults can claim the rewards their positions earn.|Rewards accrue in Aave.
+283|A06|unclaimed rewards excluded from TVL|TVL includes unclaimed rewards.|Accrue SNX rewards.
+284|G01|route modifier wrong|Route validation modifiers enforce intended checks.|Use nonexistent route.
+285|G04|deposit limit bypass|Deposit caps cannot be bypassed.|Bypass total deposit limit.
+286|G08|fees stuck|Collected fees can be transferred to the fee receiver.|Accumulate withdrawal fees.
+287|G11|undercollateralised connector DoS TVL|One failing connector cannot DoS global TVL.|Connector undercollateralised.
+288|G11|withdrawal DoS|Withdrawals cannot be griefed into DoS.|Attack withdrawal queue.
+289|A06|boosted LP excluded|TVL includes boosted-position LP tokens.|Hold boosted Maverick position.
+290|A06|TVL incorrect|Position TVL is computed correctly.|Compute Stargate TVL.
+291|A06|unclaimed rewards excluded from TVL|TVL includes unclaimed rewards.|Accrue Compound rewards.
+292|O01|stale price|Oracle reads reject stale prices.|Use stale Compound price.
+293|L01|health factor not checked on open|New positions meet the minimum health factor.|Open trove below health factor.
+294|X02|approval ignores interest|Repay approvals cover accrued interest.|Repay after interest accrues.
+295|A06|unstaked deposits untracked|TVL tracks unstaked deposits.|Deposit with stake == false.
+296|A01|withdrawn amount expected vs actual|Recorded withdrawn amounts equal actual transfers.|Withdraw with transfer discrepancy.
+297|O04|no oracle for token|Every valued asset has a working price source.|Stake MAV without oracle.
+298|G03|no slippage|Supplies have slippage protection.|Supply to Pendle.
+299|G03|no slippage|Deposits and LP burns have slippage protection.|Deposit/burn LP in Pendle.
+300|S03|no reward claim function|Vaults can claim the rewards their positions earn.|Rewards accrue in PancakeSwap.
+301|G11|dust donation DoS|Dust donations cannot block position registry updates.|Donate dust to connector.
+302|T01|front-run repay underflow|Repayments cannot be griefed by front-running dust repays.|Front-run Morpho repay.
+303|O01|shared heartbeat|Each price feed uses its own staleness heartbeat.|Use feed with shorter heartbeat.
+304|A06|position deleted without full withdrawal|Registry entries are deleted only after full withdrawal.|Remove liquidity partially.
+305|G11|deposit queue flooded|Deposit queues cannot be flooded.|Flood deposit queue.
+306|X02|withdraw market order|Withdrawals respect price/slippage expectations.|Withdraw from Morpho Blue market.
+307|G01|watchers cannot intervene|Roles described in docs can perform their duties.|Bridging event needing watcher.

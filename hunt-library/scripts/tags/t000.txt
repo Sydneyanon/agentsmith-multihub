@@ -1,0 +1,105 @@
+0|A03|partial-move deletes full position entry|A partial liquidity move removes the position's index entry as if the whole position had moved.|Move part of a position to another bucket through PositionManager.moveLiquidity.
+1|A03|stale deposit time carried across move|A moved position inherits the source deposit time, so it can land in a bucket that defaulted later.|Move liquidity into a bucket that defaulted after the source deposit time.
+2|G11|third party attaches dust positions|Nobody else can attach dust positions to a user's position NFT to make reward processing run out of gas.|Anyone calls memorializePositions with tiny positions on a victim's NFT.
+3|S02|reward component omitted from budget cap|The per-period budget cap counts every reward component, including delegation rewards.|Compare the budget actually paid out in a period with the configured cap.
+4|R05|reward remainder underflow|Reward accounting never underflows when computing remaining rewards.|Update rewards across epochs and observe underflow revert.
+5|R06|rewards lost on bucket bankruptcy|A lender keeps earned, unclaimed rewards even if the bucket later goes bankrupt.|Memorialize a position in a bucket that later becomes bankrupt.
+6|R02|repeated memorialize double counts position|A position can be credited to a position NFT only once.|Call memorializePositions repeatedly for the same LP position.
+7|R06|claim capped by underfunded balance loses entitlement|An accrued reward entitlement is kept, not silently capped away, when the rewards contract is underfunded.|Claim while the RewardsManager holds less than accrued rewards.
+8|A03|move into bankrupted bucket avoids loss|A lender cannot escape a bankrupted bucket by moving liquidity into it.|Call moveLiquidity with destination = bankrupted index.
+9|R01|missing already-claimed check|An epoch's reward can be claimed only once.|Claim the same epoch twice.
+10|G01|pool parameter not validated|Reward exchange-rate updates only accept genuine pools.|Pass a fake pool to updateBucketExchangeRatesAndClaim.
+11|S03|dust vote captures unallocated budget|The unallocated remainder of a period budget cannot be captured by a dust-sized vote.|Submit a self-transfer proposal and vote a dust amount in a low-activity period.
+12|X02|design: delegate reward fairness|Delegate rewards are distributed fairly across delegate sizes (design issue).|Compare delegate rewards by token weight.
+13|P01|divide before multiply|Reward calculations keep precision (multiply before divide).|Compute rewards for small amounts.
+14|T01|front-run reward update|The caller who updates exchange rates cannot be front-run out of the update reward.|Front-run updateBucketExchangeRatesAndClaim.
+15|P01|divide before multiply|Reward calculations keep precision (multiply before divide).|Compute new rewards for small amounts.
+16|X04|compiler optimizer bug|Low-level/assembly code is free of known compiler bugs.|Call getPositionIndexesFiltered on a compiler version with the optimizer bug.
+17|T03|boundary block condition off|Vote-stage time windows are inclusive/exclusive as specified.|Vote exactly at the stage start/end block.
+18|V01|supply burn lowers threshold|Voting thresholds cannot be lowered by burning supply mid-vote.|Burn tokens to reduce the minimum threshold.
+19|G11|front-run blocks proposal creation|A griefer cannot block creation of funding proposals.|Front-run proposeExtraordinary with a conflicting proposal.
+20|X03|unsafe downcast|Downcasts never truncate values.|Push reward values above uint128.
+21|V02|ineligible voter dilutes rewards|Only voters eligible from the screening stage share the funding-stage rewards.|Vote in the funding stage without screening-stage vote.
+22|V01|governance attack on proposal caps|Treasury proposal caps cannot be bypassed by governance manipulation.|Coordinate proposals near the minimum threshold.
+23|X02|EIP-4494 non-compliance|Permit-enabled NFTs follow EIP-4494.|Exercise permit flows.
+24|A03|underflow on move|Moving liquidity never reverts from underflow.|Move liquidity in edge states.
+25|G07|reentrancy guard bypass via receive|Reentrancy guards cover every entry point, including receive().|Reenter through the receive function during an external call.
+26|L06|debt erased for free|A borrower's debt cannot be removed without repayment.|Trigger the erase-debt path without repaying.
+27|A01|bad debt breaks fee distribution|Fee distribution keeps working when bad debt exists.|Accumulate bad debt, then call claimFeesBeneficial.
+28|L03|liquidation price wrong for private collateral|Liquidators pay the full required amount to seize private collateral.|Liquidate an uncollateralised position's private collateral.
+29|X01|wrong key used in mapping|Position-type flags are keyed by the right identifier.|Create a PowerFarm position and check isAave lookup.
+30|F05|assumes 1:1 peg|Exit swaps don't assume a 1:1 peg between stETH and ETH.|Exit a farm while stETH is depegged.
+31|O01|staleness window miscalibrated|Oracle staleness checks work for every aggregator round range.|Query oracle with aggregator roundId < 50.
+32|A02|inflation via rewards compounding|The first depositor cannot inflate share price through reward compounding.|First depositor adds rewards to inflate previewMintShares.
+33|L07|withdraw during liquidation|A position in liquidation cannot withdraw collateral, including uncollateralised deposits.|Withdraw uncollateralised deposits while liquidable.
+34|L08|dust borrows create bad debt|Borrowers cannot open dust positions that are uneconomical to liquidate.|Borrow a tiny amount bypassing minimum deposit.
+35|O02|off-by-one in min/max check|Oracle circuit-breaker bounds are detected exactly.|Feed a price equal to minAnswer/maxAnswer.
+36|G10|unchecked ERC20 return|Token transfers that return false are treated as failures.|Use a token that returns false on transferFrom.
+37|L02|1-share repay griefs liquidation|A borrower cannot block liquidation by repaying a dust amount.|Front-run liquidation with a 1-share repay.
+38|L06|liquidation chaining|A liquidation cannot be chained to strip collateral unfairly.|Liquidate the collateral with the highest collateral factor repeatedly.
+39|S04|fee change without state update|Changing a pool fee updates all dependent accounting first.|Change pool fee while fees are pending.
+40|X02|integration incompatibility|Integrations with external routers remain compatible with their current versions.|Use PendlePowerManager with PendleRouterV3.
+41|G04|price growth check skipped|Deposit-time checks that protect share price cannot be skipped.|Deposit while price growth check is skipped.
+42|L02|wrong share math blocks liquidation|Liquidation share accounting is correct so liquidation succeeds.|Liquidate when pool liquidity is insufficient.
+43|O01|heartbeat logic flawed|Oracle liveness checks don't mark healthy feeds dead.|50 fast updates followed by quiet period.
+44|P01|precision loss in fee calc|Fee amounts and fee shares are computed without material precision loss.|Prepare pool with low fee amounts.
+45|G03|user slippage bound exceeded|A user's specified spread/slippage bound is respected.|Enter a PowerFarm with a tight spread.
+46|G04|share calc reverts|Share calculations never revert for valid deposits/withdrawals.|Deposit or withdraw in the edge case of _calculateShares.
+47|L02|1-wei liquidation front-run|A borrower cannot dodge liquidation by front-running with a 1-wei liquidation.|Front-run liquidation with a 1-wei liquidate.
+48|G02|collateral removed by others|Only the owner can remove their collateral.|Call removeCollateralWLpTo on someone else's position.
+49|A01|repay ignores actual debt shares|Repay hooks use the position's actual debt shares.|Repay through MoneyMarketHook with mismatched shares.
+50|T01|share-denominated args stale|Repay/liquidate calls don't revert because interest accrued between approval and execution.|Approve exact shares, wait blocks, execute.
+51|X05|decimals offset misreport|Reported share decimals reflect virtual share offsets.|Query decimals.
+52|X01|flag ignored|Optional output flags (returnNative) are honoured.|Execute with returnNative = true.
+53|L06|mode change blocks repayment|A position cannot switch into a mode where repayment/liquidation is disabled.|setPosMode to a mode with canRepay = false.
+54|G06|pause bypass|Paused actions cannot be reached through alternative entry points.|Call collateralizeWLp while collateralisation is paused.
+55|G01|whitelist not checked|Mode changes enforce the same whitelist checks as deposits.|Change mode to one using a non-whitelisted wLP.
+56|G02|hook drains native balance|Helper contracts never send out more native tokens than belong to the caller.|Exploit MoneyMarketHook native refund.
+57|S04|interest accrues while repay disabled|Interest stops accruing while repayment is disabled.|Disable repayment and let interest accrue.
+58|G09|blacklisted token blocks withdrawal|Users can still withdraw collateral if a token gets blacklisted afterwards.|Blacklist a wLP after deposit.
+59|L05|residual bad debt unhandled|Residual bad debt after full collateral seizure is handled.|Liquidate fully and leave residual debt.
+60|O01|future oracle timestamp underflow|Oracle timestamps in the future don't cause underflow reverts.|Oracle returns future timestamp.
+61|G06|donation bypasses collateral whitelist|Collateral restrictions cannot be bypassed by direct donations plus sync.|Donate asset to pool, sync cash via flashloan, collateralise.
+62|F01|fee under-collected|The protocol collects the configured fee on every trade path.|Sell credit for a specific cash amount.
+63|T01|repay/liquidate race overpayment|Concurrent repay and liquidation don't cause overpayment.|Race repay against liquidateWithReplacement.
+64|L03|collateral remainder cap wrong|Liquidation payouts and protocol fees follow the configured split.|Liquidate an overdue position.
+65|L04|liquidator profit miscalculated|Liquidators are correctly rewarded so liquidatable positions get liquidated.|Attempt liquidation where profit calc is wrong.
+66|X01|multicall broken|Multicall executes each sub-call as intended.|Batch calls via multicall.
+67|G04|minimum trade blocked|Users can trade the minimum allowed size.|Buy/sell minimum credit with exactAmountIn.
+68|X02|wrong liquidity source|Available-liquidity checks read the right balance.|Borrow/lend when the queried balance differs.
+69|O01|sequencer check wrong|L2 sequencer-uptime checks are implemented per Chainlink guidance.|Sequencer down or grace period.
+70|F01|unexpected fragmentation fee|Users aren't charged fees they didn't expect.|Call compensate().
+71|G01|for-sale flag not checked|Credit positions marked not-for-sale cannot be sold.|Sell a credit position not allowed for sale.
+72|G02|forced sale via compensate|Owners' for-sale settings are respected on every path.|Use compensate with borrower to force-sell credit.
+73|G11|sandwich drains borrowed liquidity|Borrowed funds cannot be made unavailable by sandwiching liquidity.|Sandwich loan fulfilment to drain Aave liquidity.
+74|L06|underwater borrower cannot compensate|Borrowers can use healthy credit positions to compensate lenders.|Try compensate while underwater.
+75|G08|withdraw wrong token path|Withdrawals return the requested underlying token.|Withdraw underlyingBorrowToken.
+76|F01|swap fee skipped|Swap fees are charged on every credit-sale path.|Use liquidateWithReplacement.
+77|F01|fee not deducted in returned cash|Returned cash amounts are net of fees.|Call executeBuyCreditMarket.
+78|F01|fee skipped for new position|Fragmentation fees are charged even when compensating with a new position.|Compensate using a newly created position.
+79|O03|oracle observations rewound|Oracle prices cannot be moved back and forth within a validity window.|Atomically switch between Redstone observations.
+80|L03|max-uint repay seizes extra|Liquidators cannot seize more collateral than the repaid debt justifies.|Pass type(uint).max as repayment.
+81|A02|first-deposit rounding|The first depositor cannot lose funds to rounding when supply is zero.|Deposit when total supply is zero.
+82|G10|unsafe approve|Approvals work with tokens that revert on non-zero to non-zero approve.|Use USDT-like token.
+83|L04|liquidation fee miscalc|Liquidation fees leave liquidations profitable.|Liquidate with mis-scaled fee.
+84|G11|CREATE address front-run|Predictable deployment addresses cannot be squatted to DoS creation.|Front-run SuperPool deployment.
+85|L01|LTV too close to oracle deviation|Maximum LTV leaves margin for oracle deviation.|Set LTV to 98%.
+86|X05|ERC4626 non-compliance|Vaults comply with ERC-4626 where promised.|Check ERC4626 behaviour.
+87|O01|constant stale threshold|Staleness thresholds suit each token's update cadence.|Use a token with shorter heartbeat.
+88|O01|price not updated|Oracle reads use freshly updated prices.|Call getEthValue without updatePrice.
+89|A01|deposit not forwarded|Deposited assets are actually deployed to the underlying pools.|Deposit into SuperPool.
+90|X03|share inflation overflow|Share accounting doesn't overflow when bad debt inflates shares.|Accrue bad debt to inflate shares.
+91|G06|pause not checked|Paused state is enforced in every function.|Call SuperPool functions while paused.
+92|A01|stale asset list|Removing an asset from the known list cleans up positions' asset lists.|Owner removes a known asset.
+93|L02|blacklist blocks liquidation|Liquidations work even if a position is blacklisted for a token.|Blacklist position for USDC, then liquidate.
+94|L07|third party forces unhealthy position|Nobody else can push a user's position into liquidation.|Exploit cross-margin position to force unhealthy state.
+95|L05|bad debt hits first depositor|Bad debt socialisation doesn't wipe out the first depositor unfairly.|Liquidate bad debt with small deposits.
+96|G03|no slippage on withdrawal|Withdrawals have slippage protection.|Withdraw during bad-debt liquidation.
+97|L05|isolated risk broken|Liquidators can't repay debt into pools outside the position's risk scope.|Repay to a pool within liquidator's own risk tolerance.
+98|A04|assets>0 with zero shares bricks deposits|Pools keep working after all depositors exit (no zero-share dust state).|All depositors withdraw, leaving dust assets.
+99|P01|fee lost to precision on low decimals|Protocol fees are collected even for low-decimal assets and small amounts.|Lend/borrow small amounts of USDC.
+100|A02|interest routed to dead address|Interest is distributed to the right holders.|Deposit large amount before a regular user.
+101|L05|queue order skews bad-debt losses|Bad-debt losses are shared fairly regardless of queue order.|Bad-debt liquidation with ordered queues.
+102|O02|minAnswer/maxAnswer unchecked|Oracle prices are checked against aggregator min/max bounds.|Aggregator hits circuit-breaker bound.
+103|L08|dust debt limits|Minimum debt/borrow settings keep liquidation profitable.|Set minDebt/minBorrow very low.
+104|L06|rebalance creates unliquidatable position|Users cannot make positions unliquidatable through bad-debt rebalancing.|Use rebalanceBadDebt to lower share price.

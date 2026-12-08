@@ -1,0 +1,4741 @@
+{
+  "engine": "hunt-engine v1",
+  "generated": "2026-12-08T10:47:29+11:00",
+  "run_dir": "/home/box/hunt-engine/runs/rerun-ai-20261208-100515",
+  "target": "/home/box/hunt-engine/targets/2024-10-ramses-exchange",
+  "target_commit": "1ba89267cc7c010f13c4d405476090641d18b146",
+  "protocol_types": [
+    "amm",
+    "rewards"
+  ],
+  "promise_source": "/home/box/hunt-library/promises.json",
+  "harness_mode": "ai",
+  "properties": [
+    "property_claimed_le_funded",
+    "property_owed_le_funded",
+    "property_seconds_le_period"
+  ],
+  "tool_table": [
+    {
+      "stage": "stage2",
+      "tool": "foundry-invariant",
+      "phase": "short",
+      "rc": 1,
+      "seconds": 590.7,
+      "findings": 3,
+      "extra": {
+        "calls": 14326489
+      }
+    },
+    {
+      "stage": "stage2",
+      "tool": "medusa",
+      "phase": "short",
+      "rc": 7,
+      "seconds": 491.5,
+      "findings": 4,
+      "extra": {
+        "calls": null
+      }
+    },
+    {
+      "stage": "stage2",
+      "tool": "echidna",
+      "phase": "short",
+      "rc": 1,
+      "seconds": 192.3,
+      "findings": 0,
+      "extra": {}
+    },
+    {
+      "stage": "stage2",
+      "tool": "foundry-invariant",
+      "phase": "long",
+      "rc": 1,
+      "seconds": 846.5,
+      "findings": 3,
+      "extra": {
+        "calls": 7656193
+      }
+    },
+    {
+      "stage": "stage2",
+      "tool": "medusa",
+      "phase": "long",
+      "rc": 7,
+      "seconds": 631.4,
+      "findings": 4,
+      "extra": {
+        "calls": null
+      }
+    },
+    {
+      "stage": "stage2",
+      "tool": "echidna",
+      "phase": "long",
+      "rc": 1,
+      "seconds": 192.4,
+      "findings": 0,
+      "extra": {}
+    },
+    {
+      "stage": "stage2",
+      "tool": "ityfuzz",
+      "phase": "invariant",
+      "rc": 0,
+      "seconds": 200.1,
+      "findings": 0,
+      "extra": {}
+    },
+    {
+      "stage": "stage3",
+      "tool": "forge-symbolic",
+      "phase": "",
+      "rc": "timeout",
+      "seconds": 237.0,
+      "findings": 0,
+      "extra": {
+        "passed": 0
+      }
+    },
+    {
+      "stage": "stage3",
+      "tool": "halmos",
+      "phase": "",
+      "rc": 1,
+      "seconds": 105.4,
+      "findings": 0,
+      "extra": {
+        "passed": 0,
+        "timeouts": 0
+      }
+    },
+    {
+      "stage": "stage3",
+      "tool": "echidna-verify",
+      "phase": "verify",
+      "rc": 1,
+      "seconds": 106.6,
+      "findings": 0,
+      "extra": {
+        "verified": 0,
+        "unknown": 0
+      }
+    },
+    {
+      "stage": "stage3",
+      "tool": "certora",
+      "phase": "",
+      "rc": 0,
+      "seconds": 152.9,
+      "findings": 0,
+      "extra": {
+        "mode": "generic-sanity"
+      }
+    },
+    {
+      "stage": "stage3",
+      "tool": "forge-mutate",
+      "phase": "",
+      "rc": "timeout",
+      "seconds": 232.4,
+      "findings": 0,
+      "extra": {
+        "counts": {
+          "skipped": 0
+        },
+        "note": "mutation run hit its time budget; counts are partial"
+      }
+    }
+  ],
+  "tools_status": {
+    "moneymap": {
+      "status": "ok",
+      "seconds": 13.8,
+      "money_functions": 23,
+      "contracts": 10
+    },
+    "slither": {
+      "status": "ok",
+      "seconds": 15.5,
+      "findings": 555,
+      "in_scope": 99
+    },
+    "aderyn": {
+      "status": "ok",
+      "seconds": 4.4,
+      "findings": 1001
+    },
+    "wake": {
+      "status": "ok",
+      "seconds": 33.5,
+      "findings": 360,
+      "in_scope": 29,
+      "cfg_dot_files": 17
+    }
+  },
+  "stage_seconds": {
+    "stage0": 68.3,
+    "stage1": 73.3,
+    "stage2-harness": 49.9,
+    "stage2": 1637.3,
+    "stage3": 622.7
+  },
+  "findings": [
+    {
+      "root_cause_key": "property:property_claimed_le_funded",
+      "kind": "invariant-break",
+      "property": "property_claimed_le_funded",
+      "promise": "R-CLAIM-LE-FUND",
+      "found_by": [
+        "foundry-invariant(short)",
+        "foundry-invariant(long)"
+      ],
+      "proven": true,
+      "repro": [
+        {
+          "file": "test/recon/Repro_01_foundry.sol",
+          "status": "Failure"
+        },
+        {
+          "file": "test/recon/Repro_08_foundry.sol",
+          "status": "Success"
+        }
+      ],
+      "evidence": [
+        "[FAIL: property_claimed_le_funded] invariant_property_claimed_le_funded\n\t[Sequence] (original: 75, shrunk: 20)\n\t\tsender=0xDE4a1Fd7fd9535fC953eD2bE602DaAa41767312A addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pool_mint(uint256,int256,uint256,uint128) args=[0, 0, 0, 0]\n\t\tsender=0x9C795f901b3B037fD4c1DBCF00e722a2aaa4deeD addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pool_swap(bool,uint256) args=[false, 5]\n\t\tsender=0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pool_mint(uint256,int256,uint256,uint128) args=[0, 0, 19, 112696353981329530232292373946741831689 [1.126e38]]\n\t\tsender=0x67CabA944F158E764817B83Fc43594370Ca9CF62 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=hunt_warp(uint256) args=[15737114132733216668362004613729974098931768837592925801894 [1.573e58]]\n\t\tsender=0xD6BbDE9174b1CdAa358d2Cf4D57D1a9F7178FBfF addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 callda",
+        "[FAIL: property_claimed_le_funded] invariant_property_claimed_le_funded\n\t[Sequence] (original: 153, shrunk: 24)\n\t\tsender=0xef366C53dd79F50b592816aDc12E9302A9f2B36C addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=hunt_warp(uint256) args=[195192 [1.951e5]]\n\t\tsender=0x5991A2dF15A8F6A256D3Ec51E99254Cd3fb576A9 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pool_mint(uint256,int256,uint256,uint128) args=[0, 0, 0, 0]\n\t\tsender=0x474aF8D8dD85faE5C5B487A4b20839941905290c addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=gauge_notify(uint256,uint256) args=[1, 317822778881883350253775 [3.178e23]]\n\t\tsender=0x00000000000000000000000000000000000006C3 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pool_mint(uint256,int256,uint256,uint128) args=[0, 0, 2, 0]\n\t\tsender=0x2e234DAe75C793f67A35089C9d99245E1C58470b addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pool_mint(uint256,int256,uint256,uint128) args=[0, -74970 [-7.49"
+      ],
+      "in_scope": true,
+      "title": "Invariant broken: property_claimed_le_funded (promise R-CLAIM-LE-FUND: Total rewards claimed never exceed total rewards funded (per token, per period))",
+      "severity_hint": "High/Medium candidate (money invariant)",
+      "status": "PROVEN",
+      "score": 200,
+      "rank": 1
+    },
+    {
+      "root_cause_key": "property:property_owed_le_funded",
+      "kind": "invariant-break",
+      "property": "property_owed_le_funded",
+      "promise": "R-CLAIM-LE-FUND",
+      "found_by": [
+        "foundry-invariant(short)",
+        "medusa(short)",
+        "foundry-invariant(long)",
+        "medusa(long)"
+      ],
+      "proven": true,
+      "repro": [
+        {
+          "file": "test/recon/Repro_02_foundry.sol",
+          "status": "Failure"
+        },
+        {
+          "file": "test/recon/Repro_05_medusa.sol",
+          "status": "Failure"
+        },
+        {
+          "file": "test/recon/Repro_06_medusa.sol",
+          "status": "Failure"
+        },
+        {
+          "file": "test/recon/Repro_09_foundry.sol",
+          "status": "Failure"
+        },
+        {
+          "file": "test/recon/Repro_12_medusa.sol",
+          "status": "Failure"
+        },
+        {
+          "file": "test/recon/Repro_13_medusa.sol",
+          "status": "Failure"
+        }
+      ],
+      "evidence": [
+        "[FAIL: property_owed_le_funded] invariant_property_owed_le_funded\n\t[Sequence] (original: 72, shrunk: 10)\n\t\tsender=0x9C795f901b3B037fD4c1DBCF00e722a2aaa4deeD addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pool_swap(bool,uint256) args=[false, 0]\n\t\tsender=0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pool_mint(uint256,int256,uint256,uint128) args=[0, 0, 17, 338894227678813444659290804436188887318 [3.388e38]]\n\t\tsender=0x67CabA944F158E764817B83Fc43594370Ca9CF62 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=hunt_warp(uint256) args=[15737114132733216668362004613729974098931768837592925801894 [1.573e58]]\n\t\tsender=0xd04B5d9fa9e23b795A1e68ad010f703faA7F3718 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=gauge_notify(uint256,uint256) args=[22, 340146287995602323631171512101879684304 [3.401e38]]\n\t\tsender=0x0000000000000000000100000000000000000000 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297",
+        "[FAILED] Property Test: CryticTester.property_owed_le_funded()\nTest for method \"CryticTester.property_owed_le_funded()\" failed after the following call sequence:\n[Call Sequence]\n1) CryticTester.hunt_warp(uint256)(23255915934326803171580058364443340869485089901042747818331716892545434454) (block=70, time=1146524, gas=12500000, gasprice=0, value=0, sender=0x30000)\n2) CryticTester.pool_mint(uint256,int256,uint256,uint128)(3533694129556768659166595001488276196873957128782879325524956606890295717, -8993150380505648858607986796553834222484642679221383716817535194341702714240, 11792619954724708770120732083501381591474337398368028026028443834990040374377, 62192124901132794337293517685514139188) (block=70, time=1146524, gas=12500000, gasprice=0, value=0, sender=0x30000)\n3) CryticTester.pool_mint(uint256,int256,uint256,uint128)(32390474527402064359228797086662528814649726648630944053101860357038319575333, 17564746836925095426968724210591959441771841896187324115245283228112101710, 168776672620448019650060536094872588691688691014374373765706855176464806, 2417526931857106393395385886255231) (block=70, time=1146524, gas=12500000, gasprice=0, value=0, sender=0x10000)\n4) CryticTester.gauge_notify(",
+        "[FAILED] Property Test: CryticTester.property_owed_le_funded()\nTest for method \"CryticTester.property_owed_le_funded()\" failed after the following call sequence:\n[Call Sequence]\n1) CryticTester.gauge_notifyNextPeriod(uint256,uint256)(5357284566007440443409052342970628879134612695335544929528859124315283163, 32660783936770793013562058617374266994535732105939326912282551880624496800) (block=69, time=389944, gas=12500000, gasprice=0, value=0, sender=0x30000)\n2) CryticTester.pool_swap(bool,uint256)(false, 14396756888516595694651883765761640687185846820138572586916176772699127271994) (block=69, time=389944, gas=12500000, gasprice=0, value=0, sender=0x30000)\n3) CryticTester.pool_mint(uint256,int256,uint256,uint128)(75430002103053575338759431123355890562636075454959411062107305520712457605, 335954724994790223023589805786112232973, 452312848583266388373324160189830328128659387629849979271685074529443195227, 8804932626440932130853492966930873655) (block=70, time=620646, gas=12500000, gasprice=0, value=0, sender=0x20000)\n4) CryticTester.pool_mint(uint256,int256,uint256,uint128)(3246034167328455105657483252935177276084770543249624733523785120302588357035, -159828394287726850406674794478562932",
+        "[FAIL: property_owed_le_funded] invariant_property_owed_le_funded\n\t[Sequence] (original: 106, shrunk: 13)\n\t\tsender=0x5991A2dF15A8F6A256D3Ec51E99254Cd3fb576A9 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pool_mint(uint256,int256,uint256,uint128) args=[0, 0, 0, 0]\n\t\tsender=0x00000000000000000000000000000000000006C3 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pool_mint(uint256,int256,uint256,uint128) args=[0, 0, 2, 0]\n\t\tsender=0x2e234DAe75C793f67A35089C9d99245E1C58470b addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pool_mint(uint256,int256,uint256,uint128) args=[0, 0, 18, 5321239589357346412833981084345726861 [5.321e36]]\n\t\tsender=0x00000000000000000000000000000000000002C8 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=hunt_warp(uint256) args=[1199002871289617 [1.199e15]]\n\t\tsender=0xbAAd52e61c4eceDf248E6213627C452878E6Cb56 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pool_burn(uint256,uint128) ",
+        "[FAILED] Property Test: CryticTester.property_owed_le_funded()\nTest for method \"CryticTester.property_owed_le_funded()\" failed after the following call sequence:\n[Call Sequence]\n1) CryticTester.pool_mint(uint256,int256,uint256,uint128)(2919534781167482506211679401482833075368594279782771972881246399370655651421, -34306146165869327005798289482349404189828090449658497230137032138481882, 113356706463819258625741669956659911801462903894243718178690803897215216478651, 0) (block=790, time=526454, gas=12500000, gasprice=0, value=0, sender=0x20000)\n2) CryticTester.pool_mint(uint256,int256,uint256,uint128)(2999312066207128286753486220164065579742540504028030518568519793321243907299, -548255329580448080690729572, 3618502788666131106986593281520961902538374236399498510128604886412596733338, 6713138620422028378279393069363910784) (block=790, time=526454, gas=12500000, gasprice=0, value=0, sender=0x30000)\n3) CryticTester.hunt_warp(uint256)(28948022309329048855892746252171976963317496166410141009864396001978282401682) (block=791, time=2320137, gas=12500000, gasprice=0, value=0, sender=0x10000)\n4) CryticTester.hunt_warp(uint256)(57896044618658097711785492504338244935718498760910054064397480212834",
+        "[FAILED] Property Test: CryticTester.property_owed_le_funded()\nTest for method \"CryticTester.property_owed_le_funded()\" failed after the following call sequence:\n[Call Sequence]\n1) CryticTester.pool_swap(bool,uint256)(true, 64576080271191066110793769489731824087318006055353043690534904667777231799779) (block=43931, time=514787, gas=12500000, gasprice=1, value=0, sender=0x20000)\n2) CryticTester.gauge_notify(uint256,uint256)(15109233023532656618195767648820210906623300067786419116386674764997211627841, 39144752077926439262637900335365672198646834438000457238946173222053779424630) (block=46776, time=875248, gas=12500000, gasprice=1, value=0, sender=0x10000)\n3) CryticTester.gauge_claimAll(uint256)(64171462053885895275074498377293575503807965205803527612622356977620310147267) (block=50228, time=932267, gas=12500000, gasprice=1, value=0, sender=0x30000)\n4) CryticTester.pool_burn(uint256,uint128)(52954222714810765549854349434730246058078285202356822748622277193166886375772, 429) (block=73114, time=1415540, gas=12500000, gasprice=1, value=0, sender=0x30000)\n5) CryticTester.pool_advancePeriod()() (block=73174, time=1415740, gas=12500000, gasprice=1, value=0, sender=0x10000)\n6) CryticTester."
+      ],
+      "in_scope": true,
+      "title": "Invariant broken: property_owed_le_funded (promise R-CLAIM-LE-FUND: Total rewards claimed never exceed total rewards funded (per token, per period))",
+      "severity_hint": "High/Medium candidate (money invariant)",
+      "status": "PROVEN",
+      "score": 200,
+      "rank": 2
+    },
+    {
+      "root_cause_key": "property:property_seconds_le_period",
+      "kind": "invariant-break",
+      "property": "property_seconds_le_period",
+      "promise": "R-TIME-LE-PERIOD",
+      "found_by": [
+        "foundry-invariant(short)",
+        "medusa(short)",
+        "foundry-invariant(long)",
+        "medusa(long)"
+      ],
+      "proven": true,
+      "repro": [
+        {
+          "file": "test/recon/Repro_03_foundry.sol",
+          "status": "Failure"
+        },
+        {
+          "file": "test/recon/Repro_04_medusa.sol",
+          "status": "Failure"
+        },
+        {
+          "file": "test/recon/Repro_07_medusa.sol",
+          "status": "Failure"
+        },
+        {
+          "file": "test/recon/Repro_10_foundry.sol",
+          "status": "Failure"
+        },
+        {
+          "file": "test/recon/Repro_11_medusa.sol",
+          "status": "Failure"
+        },
+        {
+          "file": "test/recon/Repro_14_medusa.sol",
+          "status": "Failure"
+        }
+      ],
+      "evidence": [
+        "[FAIL: property_seconds_le_period] invariant_property_seconds_le_period\n\t[Sequence] (original: 109, shrunk: 7)\n\t\tsender=0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pool_mint(uint256,int256,uint256,uint128) args=[0, 0, 0, 219518849206349206347154 [2.195e23]]\n\t\tsender=0x67CabA944F158E764817B83Fc43594370Ca9CF62 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=hunt_warp(uint256) args=[799964192385757508965250850485836855898910519058956119718 [7.999e56]]\n\t\tsender=0xbAAd52e61c4eceDf248E6213627C452878E6Cb56 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=hunt_warp(uint256) args=[1615259706643291830616267717577713144797248848687829235946977337 [1.615e63]]\n\t\tsender=0xc84524D62BE4BB17E565dbe2dF34725a26872291 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pool_burn(uint256,uint128) args=[68927134888976591364352437975413714156611039632452992126063371163455731879060 [6.892e76], 27]\n\t\tsender=0x2a3A028F37A85F3901d21B254a17D20A",
+        "[FAILED] Property Test: CryticTester.property_seconds_le_period()\nTest for method \"CryticTester.property_seconds_le_period()\" failed after the following call sequence:\n[Call Sequence]\n1) CryticTester.pool_swap(bool,uint256)(false, 14479723063967079328614223029812179928607387143929194549889119193736403858856) (block=69, time=69, gas=12500000, gasprice=0, value=0, sender=0x10000)\n2) CryticTester.hunt_warp(uint256)(2876927066122300195325748815750371702) (block=70, time=1987772, gas=12500000, gasprice=0, value=0, sender=0x20000)\n3) CryticTester.pool_mint(uint256,int256,uint256,uint128)(4423258098589365989608457806953271779577983309483293570934974681367023539029, 74613855368327013459798670744499134678, 3518032017108634082422161621356909346404384083482672976063632638132508818, 977121549844096611463808708896531783) (block=72, time=2733355, gas=12500000, gasprice=0, value=0, sender=0x30000)\n4) CryticTester.pool_mint(uint256,int256,uint256,uint128)(28633021768887238875116477936926946501148851020371032112739729413410885463, 1639095500004801646302125398679215227214618623877543447436321663666607039181, 90416965781277818896010221399477284191159349887918036948146662266526743753, 1984683186807707",
+        "[FAILED] Property Test: CryticTester.property_seconds_le_period()\nTest for method \"CryticTester.property_seconds_le_period()\" failed after the following call sequence:\n[Call Sequence]\n1) CryticTester.gauge_notifyNextPeriod(uint256,uint256)(40400337945950498909908576196638284562100085932181057502871474990567196299671, 94899633219196820250162610551646110764088244026849467574181457231941719432565) (block=15623, time=42368, gas=12500000, gasprice=1, value=0, sender=0x30000)\n2) CryticTester.gauge_notify(uint256,uint256)(43847247158385749593395738993088143082653219620162777347874194479676935711982, 87826093200172929141119416999445230431385777985644227560862036602329808574374) (block=15750, time=389263, gas=12500000, gasprice=1, value=0, sender=0x10000)\n3) CryticTester.hunt_switchActor(uint256)(92021135191665995677661387630864078638647681961711628687435087041322503911586) (block=15784, time=675392, gas=12500000, gasprice=1, value=0, sender=0x10000)\n4) CryticTester.hunt_switchActor(uint256)(1000) (block=52058, time=1060449, gas=12500000, gasprice=1, value=0, sender=0x20000)\n5) CryticTester.hunt_switchActor(uint256)(454722725084696059782089842581172520495697894492768713917694373417367840536",
+        "[FAIL: property_seconds_le_period] invariant_property_seconds_le_period\n\t[Sequence] (original: 157, shrunk: 10)\n\t\tsender=0xbAAd52e61c4eceDf248E6213627C452878E6Cb56 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pool_swap(bool,uint256) args=[true, 0]\n\t\tsender=0x2e234DAe75C793f67A35089C9d99245E1C58470b addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pool_mint(uint256,int256,uint256,uint128) args=[0, 0, 16, 298765655429029696678659 [2.987e23]]\n\t\tsender=0x00000000000000000000000000000000000002C8 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=hunt_warp(uint256) args=[604799 [6.047e5]]\n\t\tsender=0x1EC3bD5B8Cc17452C9B05A4Ee4ec557Fb1E823F4 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=pool_burn(uint256,uint128) args=[0, 0]\n\t\tsender=0xbAAd52e61c4eceDf248E6213627C452878E6Cb56 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=hunt_warp(uint256) args=[716433262778415678697169148456848674695964543 [7.164e44]]\n\t\tse",
+        "[FAILED] Property Test: CryticTester.property_seconds_le_period()\nTest for method \"CryticTester.property_seconds_le_period()\" failed after the following call sequence:\n[Call Sequence]\n1) CryticTester.pool_advancePeriod()() (block=69, time=69, gas=12500000, gasprice=0, value=0, sender=0x10000)\n2) CryticTester.pool_advancePeriod()() (block=69, time=69, gas=12500000, gasprice=0, value=0, sender=0x10000)\n3) CryticTester.hunt_warp(uint256)(42196311336790442629405034478785099723571048641821040395328661692607197818842) (block=70, time=1018912, gas=12500000, gasprice=0, value=0, sender=0x10000)\n4) CryticTester.hunt_warp(uint256)(9238196298793932591632419696665570904718675725760269971374577361652782072898) (block=71, time=1587811, gas=12500000, gasprice=0, value=0, sender=0x10000)\n5) CryticTester.gauge_notifyNextPeriod(uint256,uint256)(544094, 340265354078544963557816517026247289954) (block=71, time=1587811, gas=12500000, gasprice=0, value=0, sender=0x20000)\n6) CryticTester.pool_swap(bool,uint256)(false, 14474011154664524427946373126085988481658748083205070504932198000989141203742) (block=71, time=1587811, gas=12500000, gasprice=0, value=0, sender=0x20000)\n7) CryticTester.hunt_switchActor(u",
+        "[FAILED] Property Test: CryticTester.property_seconds_le_period()\nTest for method \"CryticTester.property_seconds_le_period()\" failed after the following call sequence:\n[Call Sequence]\n1) CryticTester.pool_advancePeriod()() (block=69, time=69, gas=12500000, gasprice=0, value=0, sender=0x10000)\n2) CryticTester.hunt_warp(uint256)(278228433854524603916036537073058041689754523343851363603751799278340486805) (block=70, time=102875, gas=12500000, gasprice=0, value=0, sender=0x10000)\n3) CryticTester.hunt_warp(uint256)(15557075855232978758198306983240940357823661216219798191879185693860021905246) (block=71, time=1816122, gas=12500000, gasprice=0, value=0, sender=0x10000)\n4) CryticTester.pool_swap(bool,uint256)(false, 57896044618658097711785492504343953926634992332820282019728792003956564814968) (block=71, time=1816122, gas=12500000, gasprice=0, value=0, sender=0x20000)\n5) CryticTester.pool_swap(bool,uint256)(true, 43232891924266386920804568267402991597333615997372531912016118931948805999550) (block=71, time=1816122, gas=12500000, gasprice=0, value=0, sender=0x30000)\n6) CryticTester.gauge_claimPeriod(uint256,uint256)(218125945945308749903008445048240839691879017995447782750961356310830642486"
+      ],
+      "in_scope": true,
+      "title": "Invariant broken: property_seconds_le_period (promise R-TIME-LE-PERIOD: Time-weighted reward accounting never credits more time to positions in a period than the period actually lasted)",
+      "severity_hint": "High/Medium candidate (money invariant)",
+      "status": "PROVEN",
+      "score": 200,
+      "rank": 3
+    },
+    {
+      "root_cause_key": "static:reentrancy-balance:contracts/CL/core/RamsesV3Pool.sol:swap",
+      "kind": "static",
+      "check": "reentrancy-balance",
+      "file": "contracts/CL/core/RamsesV3Pool.sol",
+      "line": 420,
+      "function": "swap",
+      "impact": "High",
+      "title": "reentrancy-balance: Reentrancy in RamsesV3Pool.swap(address,bool,int256,uint160,bytes) (contracts/CL/core/RamsesV3Pool.sol#420-681):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 25,
+      "rank": 4
+    },
+    {
+      "root_cause_key": "static:reentrancy-balance:contracts/CL/core/RamsesV3Pool.sol:mint",
+      "kind": "static",
+      "check": "reentrancy-balance",
+      "file": "contracts/CL/core/RamsesV3Pool.sol",
+      "line": 267,
+      "function": "mint",
+      "impact": "High",
+      "title": "reentrancy-balance: Reentrancy in RamsesV3Pool.mint(address,uint256,int24,int24,uint128,bytes) (contracts/CL/core/RamsesV3Pool.sol#267-298):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 25,
+      "rank": 5
+    },
+    {
+      "root_cause_key": "static:reentrancy-no-eth:contracts/CL/periphery/NonfungiblePositionManager.sol:decreaseLiquidity",
+      "kind": "static",
+      "check": "reentrancy-no-eth",
+      "file": "contracts/CL/periphery/NonfungiblePositionManager.sol",
+      "line": 264,
+      "function": "decreaseLiquidity",
+      "impact": "Medium",
+      "title": "reentrancy-no-eth: Reentrancy in NonfungiblePositionManager.decreaseLiquidity(INonfungiblePositionManager.DecreaseLiquidityParams) (contracts/CL/periphery/NonfungiblePositionManager.sol#264-324):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 18,
+      "rank": 6
+    },
+    {
+      "root_cause_key": "static:reentrancy-no-eth:contracts/CL/periphery/NonfungiblePositionManager.sol:increaseLiquidity",
+      "kind": "static",
+      "check": "reentrancy-no-eth",
+      "file": "contracts/CL/periphery/NonfungiblePositionManager.sol",
+      "line": 196,
+      "function": "increaseLiquidity",
+      "impact": "Medium",
+      "title": "reentrancy-no-eth: Reentrancy in NonfungiblePositionManager.increaseLiquidity(INonfungiblePositionManager.IncreaseLiquidityParams) (contracts/CL/periphery/NonfungiblePositionManager.sol#196-261):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 18,
+      "rank": 7
+    },
+    {
+      "root_cause_key": "static:reentrancy-no-eth:contracts/CL/periphery/NonfungiblePositionManager.sol:collect",
+      "kind": "static",
+      "check": "reentrancy-no-eth",
+      "file": "contracts/CL/periphery/NonfungiblePositionManager.sol",
+      "line": 327,
+      "function": "collect",
+      "impact": "Medium",
+      "title": "reentrancy-no-eth: Reentrancy in NonfungiblePositionManager.collect(INonfungiblePositionManager.CollectParams) (contracts/CL/periphery/NonfungiblePositionManager.sol#327-393):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 18,
+      "rank": 8
+    },
+    {
+      "root_cause_key": "static:uninitialized-local:contracts/CL/core/RamsesV3Pool.sol:swap",
+      "kind": "static",
+      "check": "uninitialized-local",
+      "file": "contracts/CL/core/RamsesV3Pool.sol",
+      "line": 495,
+      "function": "swap",
+      "impact": "Medium",
+      "title": "uninitialized-local: RamsesV3Pool.swap(address,bool,int256,uint160,bytes).step (contracts/CL/core/RamsesV3Pool.sol#495) is a local variable never initialized",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 18,
+      "rank": 9
+    },
+    {
+      "root_cause_key": "static:uninitialized-local:contracts/CL/gauge/FeeCollector.sol:collectProtocolFees",
+      "kind": "static",
+      "check": "uninitialized-local",
+      "file": "contracts/CL/gauge/FeeCollector.sol",
+      "line": 118,
+      "function": "collectProtocolFees",
+      "impact": "Medium",
+      "title": "uninitialized-local: FeeCollector.collectProtocolFees(IRamsesV3Pool).amount1Treasury (contracts/CL/gauge/FeeCollector.sol#118) is a local variable never initialized",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 18,
+      "rank": 10
+    },
+    {
+      "root_cause_key": "static:unused-return:contracts/CL/periphery/NonfungiblePositionManager.sol:decreaseLiquidity",
+      "kind": "static",
+      "check": "unused-return",
+      "file": "contracts/CL/periphery/NonfungiblePositionManager.sol",
+      "line": 264,
+      "function": "decreaseLiquidity",
+      "impact": "Medium",
+      "title": "unused-return: NonfungiblePositionManager.decreaseLiquidity(INonfungiblePositionManager.DecreaseLiquidityParams) (contracts/CL/periphery/NonfungiblePositionManager.sol#264-324) ignores return value by (None,feeGrowt",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 18,
+      "rank": 11
+    },
+    {
+      "root_cause_key": "static:unused-return:contracts/CL/gauge/GaugeV3.sol:getPeriodReward",
+      "kind": "static",
+      "check": "unused-return",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 338,
+      "function": "getPeriodReward",
+      "impact": "Medium",
+      "title": "unused-return: GaugeV3.getPeriodReward(uint256,address[],uint256,address) (contracts/CL/gauge/GaugeV3.sol#338-382) ignores return value by (None,None,None,tickLower,tickUpper,None,None,None,None,None) = _nfpManager.",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 18,
+      "rank": 12
+    },
+    {
+      "root_cause_key": "static:unused-return:contracts/CL/periphery/NonfungiblePositionManager.sol:mint",
+      "kind": "static",
+      "check": "unused-return",
+      "file": "contracts/CL/periphery/NonfungiblePositionManager.sol",
+      "line": 130,
+      "function": "mint",
+      "impact": "Medium",
+      "title": "unused-return: NonfungiblePositionManager.mint(INonfungiblePositionManager.MintParams) (contracts/CL/periphery/NonfungiblePositionManager.sol#130-182) ignores return value by (None,feeGrowthInside0LastX128,feeGrowth",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 18,
+      "rank": 13
+    },
+    {
+      "root_cause_key": "static:unused-return:contracts/CL/periphery/NonfungiblePositionManager.sol:collect",
+      "kind": "static",
+      "check": "unused-return",
+      "file": "contracts/CL/periphery/NonfungiblePositionManager.sol",
+      "line": 327,
+      "function": "collect",
+      "impact": "Medium",
+      "title": "unused-return: NonfungiblePositionManager.collect(INonfungiblePositionManager.CollectParams) (contracts/CL/periphery/NonfungiblePositionManager.sol#327-393) ignores return value by pool.burn(params.tokenId,position.",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 18,
+      "rank": 14
+    },
+    {
+      "root_cause_key": "static:unused-return:contracts/CL/gauge/GaugeV3.sol:getRewardForOwner",
+      "kind": "static",
+      "check": "unused-return",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 456,
+      "function": "getRewardForOwner",
+      "impact": "Medium",
+      "title": "unused-return: GaugeV3.getRewardForOwner(uint256,address[]) (contracts/CL/gauge/GaugeV3.sol#456-479) ignores return value by (None,None,None,tickLower,tickUpper,None,None,None,None,None) = _nfpManager.positions(toke",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 18,
+      "rank": 15
+    },
+    {
+      "root_cause_key": "static:unused-return:contracts/CL/periphery/NonfungiblePositionManager.sol:increaseLiquidity",
+      "kind": "static",
+      "check": "unused-return",
+      "file": "contracts/CL/periphery/NonfungiblePositionManager.sol",
+      "line": 196,
+      "function": "increaseLiquidity",
+      "impact": "Medium",
+      "title": "unused-return: NonfungiblePositionManager.increaseLiquidity(INonfungiblePositionManager.IncreaseLiquidityParams) (contracts/CL/periphery/NonfungiblePositionManager.sol#196-261) ignores return value by (None,feeGrowt",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 18,
+      "rank": 16
+    },
+    {
+      "root_cause_key": "static:delete-nested-mapping:contracts/CL/core/libraries/Tick.sol:140",
+      "kind": "static",
+      "check": "delete-nested-mapping",
+      "file": "contracts/CL/core/libraries/Tick.sol",
+      "line": 140,
+      "function": null,
+      "impact": "High",
+      "title": "delete-nested-mapping: Deletion from a nested mapping",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 17
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/CL/core/RamsesV3Factory.sol:91",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 91,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 18
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/CL/core/RamsesV3Factory.sol:144",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 144,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 19
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/CL/core/RamsesV3Factory.sol:159",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 159,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 20
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/CL/core/RamsesV3Pool.sol:65",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/CL/core/RamsesV3Pool.sol",
+      "line": 65,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 21
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/CL/core/RamsesV3Pool.sol:698",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/CL/core/RamsesV3Pool.sol",
+      "line": 698,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 22
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/CL/gauge/GaugeV3.sol:89",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 89,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 23
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/CL/gauge/GaugeV3.sol:90",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 90,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 24
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/CL/gauge/GaugeV3.sol:155",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 155,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 25
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/CL/gauge/GaugeV3.sol:157",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 157,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 26
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/CL/gauge/GaugeV3.sol:173",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 173,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 27
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/CL/gauge/GaugeV3.sol:191",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 191,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 28
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/CL/gauge/GaugeV3.sol:345",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 345,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 29
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/CL/gauge/GaugeV3.sol:346",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 346,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 30
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/CL/gauge/GaugeV3.sol:349",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 349,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 31
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/CL/gauge/GaugeV3.sol:356",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 356,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 32
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/CL/periphery/NonfungiblePositionManager.sol:162",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/CL/periphery/NonfungiblePositionManager.sol",
+      "line": 162,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 33
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/CL/periphery/NonfungiblePositionManager.sol:234",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/CL/periphery/NonfungiblePositionManager.sol",
+      "line": 234,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 34
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/CL/periphery/NonfungiblePositionManager.sol:282",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/CL/periphery/NonfungiblePositionManager.sol",
+      "line": 282,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 35
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/CL/periphery/NonfungiblePositionManager.sol:293",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/CL/periphery/NonfungiblePositionManager.sol",
+      "line": 293,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 36
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/CL/periphery/NonfungiblePositionManager.sol:344",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/CL/periphery/NonfungiblePositionManager.sol",
+      "line": 344,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 37
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/CL/periphery/NonfungiblePositionManager.sol:345",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/CL/periphery/NonfungiblePositionManager.sol",
+      "line": 345,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 38
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/CL/periphery/NonfungiblePositionManager.sol:377",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/CL/periphery/NonfungiblePositionManager.sol",
+      "line": 377,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 39
+    },
+    {
+      "root_cause_key": "static:unsafe-casting:contracts/CL/core/RamsesV3Pool.sol:544",
+      "kind": "static",
+      "check": "unsafe-casting",
+      "file": "contracts/CL/core/RamsesV3Pool.sol",
+      "line": 544,
+      "function": null,
+      "impact": "High",
+      "title": "unsafe-casting: Unsafe Casting of integers",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 40
+    },
+    {
+      "root_cause_key": "static:reentrancy:contracts/CL/core/RamsesV3Factory.sol:91",
+      "kind": "static",
+      "check": "reentrancy",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 91,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy: Possible reentrancy in `RamsesV3Factory.createPool(address,address,int24,uint160)`",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 41
+    },
+    {
+      "root_cause_key": "static:reentrancy:contracts/CL/core/RamsesV3Pool.sol:698",
+      "kind": "static",
+      "check": "reentrancy",
+      "file": "contracts/CL/core/RamsesV3Pool.sol",
+      "line": 698,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy: Possible reentrancy in `RamsesV3Pool.flash(address,uint256,uint256,bytes)`",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 42
+    },
+    {
+      "root_cause_key": "static:reentrancy:contracts/CL/gauge/FeeCollector.sol:107",
+      "kind": "static",
+      "check": "reentrancy",
+      "file": "contracts/CL/gauge/FeeCollector.sol",
+      "line": 107,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy: Possible reentrancy in `FeeCollector.collectProtocolFees(contract IRamsesV3Pool)`",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 43
+    },
+    {
+      "root_cause_key": "static:reentrancy:contracts/CL/core/RamsesV3Factory.sol:144",
+      "kind": "static",
+      "check": "reentrancy",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 144,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy: Possible reentrancy in `RamsesV3Factory.setPoolFeeProtocolBatch(address[],uint8)`",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 44
+    },
+    {
+      "root_cause_key": "static:reentrancy:contracts/CL/core/RamsesV3Factory.sol:159",
+      "kind": "static",
+      "check": "reentrancy",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 159,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy: Possible reentrancy in `RamsesV3Factory.setPoolFeeProtocolBatch(address[],uint8[])`",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 45
+    },
+    {
+      "root_cause_key": "static:reentrancy:contracts/CL/periphery/NonfungiblePositionManager.sol:282",
+      "kind": "static",
+      "check": "reentrancy",
+      "file": "contracts/CL/periphery/NonfungiblePositionManager.sol",
+      "line": 282,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy: Possible reentrancy in `NonfungiblePositionManager.decreaseLiquidity(struct INonfungiblePositionManager.DecreaseLiquidityParams)`",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 46
+    },
+    {
+      "root_cause_key": "static:reentrancy:contracts/CL/periphery/NonfungiblePositionManager.sol:344",
+      "kind": "static",
+      "check": "reentrancy",
+      "file": "contracts/CL/periphery/NonfungiblePositionManager.sol",
+      "line": 344,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy: Possible reentrancy in `NonfungiblePositionManager.collect(struct INonfungiblePositionManager.CollectParams)`",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 47
+    },
+    {
+      "root_cause_key": "static:reentrancy:contracts/CL/periphery/NonfungiblePositionManager.sol:377",
+      "kind": "static",
+      "check": "reentrancy",
+      "file": "contracts/CL/periphery/NonfungiblePositionManager.sol",
+      "line": 377,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy: Possible reentrancy in `NonfungiblePositionManager.collect(struct INonfungiblePositionManager.CollectParams)`",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 48
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:contracts/CL/periphery/NonfungiblePositionManager.sol:decreaseLiquidity",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "contracts/CL/periphery/NonfungiblePositionManager.sol",
+      "line": 264,
+      "function": "decreaseLiquidity",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in NonfungiblePositionManager.decreaseLiquidity(INonfungiblePositionManager.DecreaseLiquidityParams) (contracts/CL/periphery/NonfungiblePositionManager.sol#264-324):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 49
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:contracts/CL/core/RamsesV3Pool.sol:collect",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "contracts/CL/core/RamsesV3Pool.sol",
+      "line": 301,
+      "function": "collect",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in RamsesV3Pool.collect(address,uint256,int24,int24,uint128,uint128) (contracts/CL/core/RamsesV3Pool.sol#301-329):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 50
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:contracts/CL/core/RamsesV3Pool.sol:mint",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "contracts/CL/core/RamsesV3Pool.sol",
+      "line": 267,
+      "function": "mint",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in RamsesV3Pool.mint(address,uint256,int24,int24,uint128,bytes) (contracts/CL/core/RamsesV3Pool.sol#267-298):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 51
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:contracts/CL/core/RamsesV3Pool.sol:swap",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "contracts/CL/core/RamsesV3Pool.sol",
+      "line": 420,
+      "function": "swap",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in RamsesV3Pool.swap(address,bool,int256,uint160,bytes) (contracts/CL/core/RamsesV3Pool.sol#420-681):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 52
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:contracts/CL/periphery/NonfungiblePositionManager.sol:increaseLiquidity",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "contracts/CL/periphery/NonfungiblePositionManager.sol",
+      "line": 196,
+      "function": "increaseLiquidity",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in NonfungiblePositionManager.increaseLiquidity(INonfungiblePositionManager.IncreaseLiquidityParams) (contracts/CL/periphery/NonfungiblePositionManager.sol#196-261):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 53
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:contracts/CL/periphery/NonfungiblePositionManager.sol:collect",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "contracts/CL/periphery/NonfungiblePositionManager.sol",
+      "line": 327,
+      "function": "collect",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in NonfungiblePositionManager.collect(INonfungiblePositionManager.CollectParams) (contracts/CL/periphery/NonfungiblePositionManager.sol#327-393):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 54
+    },
+    {
+      "root_cause_key": "static:timestamp:contracts/CL/gauge/GaugeV3.sol:getPeriodReward",
+      "kind": "static",
+      "check": "timestamp",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 385,
+      "function": "getPeriodReward",
+      "impact": "Low",
+      "title": "timestamp: GaugeV3.getPeriodReward(uint256,address[],address,uint256,int24,int24,address) (contracts/CL/gauge/GaugeV3.sol#385-418) uses timestamp for comparisons",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 55
+    },
+    {
+      "root_cause_key": "static:timestamp:contracts/CL/core/RamsesV3Pool.sol:swap",
+      "kind": "static",
+      "check": "timestamp",
+      "file": "contracts/CL/core/RamsesV3Pool.sol",
+      "line": 420,
+      "function": "swap",
+      "impact": "Low",
+      "title": "timestamp: RamsesV3Pool.swap(address,bool,int256,uint160,bytes) (contracts/CL/core/RamsesV3Pool.sol#420-681) uses timestamp for comparisons",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 56
+    },
+    {
+      "root_cause_key": "static:divide-before-multiply:contracts/CL/core/libraries/Oracle.sol:observeSingle",
+      "kind": "static",
+      "check": "divide-before-multiply",
+      "file": "contracts/CL/core/libraries/Oracle.sol",
+      "line": 245,
+      "function": "observeSingle",
+      "impact": "Medium",
+      "title": "divide-before-multiply: Oracle.observeSingle(Observation[65535],uint32,uint32,int24,uint16,uint128,uint16) (contracts/CL/core/libraries/Oracle.sol#245-297) performs a multiplication on the result of a division:",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 8,
+      "rank": 57
+    },
+    {
+      "root_cause_key": "static:reentrancy-no-eth:contracts/CL/core/RamsesV3Factory.sol:createPool",
+      "kind": "static",
+      "check": "reentrancy-no-eth",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 71,
+      "function": "createPool",
+      "impact": "Medium",
+      "title": "reentrancy-no-eth: Reentrancy in RamsesV3Factory.createPool(address,address,int24,uint160) (contracts/CL/core/RamsesV3Factory.sol#71-103):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 8,
+      "rank": 58
+    },
+    {
+      "root_cause_key": "static:uninitialized-local:contracts/CL/core/RamsesV3Pool.sol:_advancePeriod",
+      "kind": "static",
+      "check": "uninitialized-local",
+      "file": "contracts/CL/core/RamsesV3Pool.sol",
+      "line": 772,
+      "function": "_advancePeriod",
+      "impact": "Medium",
+      "title": "uninitialized-local: RamsesV3Pool._advancePeriod()._newPeriod (contracts/CL/core/RamsesV3Pool.sol#772) is a local variable never initialized",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 8,
+      "rank": 59
+    },
+    {
+      "root_cause_key": "static:uninitialized-local:contracts/CL/core/libraries/Position.sol:_updatePosition",
+      "kind": "static",
+      "check": "uninitialized-local",
+      "file": "contracts/CL/core/libraries/Position.sol",
+      "line": 318,
+      "function": "_updatePosition",
+      "impact": "Medium",
+      "title": "uninitialized-local: Position._updatePosition(Position.UpdatePositionParams).flippedLower (contracts/CL/core/libraries/Position.sol#318) is a local variable never initialized",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 8,
+      "rank": 60
+    },
+    {
+      "root_cause_key": "static:uninitialized-local:contracts/CL/core/libraries/Oracle.sol:snapshotCumulativesInside",
+      "kind": "static",
+      "check": "uninitialized-local",
+      "file": "contracts/CL/core/libraries/Oracle.sol",
+      "line": 436,
+      "function": "snapshotCumulativesInside",
+      "impact": "Medium",
+      "title": "uninitialized-local: Oracle.snapshotCumulativesInside(int24,int24,uint32).cache (contracts/CL/core/libraries/Oracle.sol#436) is a local variable never initialized",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 8,
+      "rank": 61
+    },
+    {
+      "root_cause_key": "static:uninitialized-local:contracts/CL/core/libraries/Oracle.sol:periodCumulativesInside",
+      "kind": "static",
+      "check": "uninitialized-local",
+      "file": "contracts/CL/core/libraries/Oracle.sol",
+      "line": 518,
+      "function": "periodCumulativesInside",
+      "impact": "Medium",
+      "title": "uninitialized-local: Oracle.periodCumulativesInside(uint32,int24,int24,uint32).cache (contracts/CL/core/libraries/Oracle.sol#518) is a local variable never initialized",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 8,
+      "rank": 62
+    },
+    {
+      "root_cause_key": "static:uninitialized-local:contracts/CL/gauge/GaugeV3.sol:removeRewards",
+      "kind": "static",
+      "check": "uninitialized-local",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 574,
+      "function": "removeRewards",
+      "impact": "Medium",
+      "title": "uninitialized-local: GaugeV3.removeRewards(address).idx (contracts/CL/gauge/GaugeV3.sol#574) is a local variable never initialized",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 8,
+      "rank": 63
+    },
+    {
+      "root_cause_key": "static:unused-return:contracts/CL/gauge/GaugeV3.sol:earned",
+      "kind": "static",
+      "check": "unused-return",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 200,
+      "function": "earned",
+      "impact": "Medium",
+      "title": "unused-return: GaugeV3.earned(address,uint256) (contracts/CL/gauge/GaugeV3.sol#200-230) ignores return value by (None,None,None,tickLower,tickUpper,None,None,None,None,None) = _nfpManager.positions(tokenId) (contrac",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 8,
+      "rank": 64
+    },
+    {
+      "root_cause_key": "static:unused-return:contracts/CL/gauge/GaugeV3.sol:periodEarned",
+      "kind": "static",
+      "check": "unused-return",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 233,
+      "function": "periodEarned",
+      "impact": "Medium",
+      "title": "unused-return: GaugeV3.periodEarned(uint256,address,uint256) (contracts/CL/gauge/GaugeV3.sol#233-251) ignores return value by (None,None,None,tickLower,tickUpper,None,None,None,None,None) = _nfpManager.positions(tok",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 8,
+      "rank": 65
+    },
+    {
+      "root_cause_key": "static:struct-mapping-deletion:contracts/CL/core/libraries/Tick.sol:140",
+      "kind": "static",
+      "check": "struct-mapping-deletion",
+      "file": "contracts/CL/core/libraries/Tick.sol",
+      "line": 140,
+      "function": null,
+      "impact": "Medium",
+      "title": "struct-mapping-deletion: Deleting a struct with a mapping member does not delete the mapping",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 8,
+      "rank": 66
+    },
+    {
+      "root_cause_key": "static:unused-import:contracts/CL/gauge/GaugeV3.sol:11",
+      "kind": "static",
+      "check": "unused-import",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 11,
+      "function": null,
+      "impact": "Low",
+      "title": "unused-import: Unused Import",
+      "found_by": [
+        "aderyn",
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 4,
+      "rank": 67
+    },
+    {
+      "root_cause_key": "static:reentrancy-balance:contracts/CL/core/RamsesV3Pool.sol:flash",
+      "kind": "static",
+      "check": "reentrancy-balance",
+      "file": "contracts/CL/core/RamsesV3Pool.sol",
+      "line": 684,
+      "function": "flash",
+      "impact": "High",
+      "title": "reentrancy-balance: Reentrancy in RamsesV3Pool.flash(address,uint256,uint256,bytes) (contracts/CL/core/RamsesV3Pool.sol#684-725):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-6: Functions should not be longer than 50 lines",
+      "severity_hint": "High",
+      "status": "KNOWN",
+      "score": 2.5,
+      "rank": 68
+    },
+    {
+      "root_cause_key": "static:shadowing-local:contracts/CL/core/RamsesV3Pool.sol:positions",
+      "kind": "static",
+      "check": "shadowing-local",
+      "file": "contracts/CL/core/RamsesV3Pool.sol",
+      "line": 912,
+      "function": "positions",
+      "impact": "Low",
+      "title": "shadowing-local: RamsesV3Pool.positions(bytes32).liquidity (contracts/CL/core/RamsesV3Pool.sol#912) shadows:",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 69
+    },
+    {
+      "root_cause_key": "static:missing-zero-check:contracts/CL/gauge/GaugeV3.sol:cachePeriodEarned",
+      "kind": "static",
+      "check": "missing-zero-check",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 281,
+      "function": "cachePeriodEarned",
+      "impact": "Low",
+      "title": "missing-zero-check: GaugeV3.cachePeriodEarned(uint256,address,address,uint256,int24,int24,bool).owner (contracts/CL/gauge/GaugeV3.sol#281) lacks a zero-check on :",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 70
+    },
+    {
+      "root_cause_key": "static:missing-zero-check:contracts/CL/gauge/ClGaugeFactory.sol:constructor",
+      "kind": "static",
+      "check": "missing-zero-check",
+      "file": "contracts/CL/gauge/ClGaugeFactory.sol",
+      "line": 23,
+      "function": "constructor",
+      "impact": "Low",
+      "title": "missing-zero-check: ClGaugeFactory.constructor(address,address,address,address)._nfpManager (contracts/CL/gauge/ClGaugeFactory.sol#23) lacks a zero-check on :",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 71
+    },
+    {
+      "root_cause_key": "static:missing-zero-check:contracts/CL/core/RamsesV3PoolDeployer.sol:constructor",
+      "kind": "static",
+      "check": "missing-zero-check",
+      "file": "contracts/CL/core/RamsesV3PoolDeployer.sol",
+      "line": 12,
+      "function": "constructor",
+      "impact": "Low",
+      "title": "missing-zero-check: RamsesV3PoolDeployer.constructor(address)._RamsesV3Factory (contracts/CL/core/RamsesV3PoolDeployer.sol#12) lacks a zero-check on :",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 72
+    },
+    {
+      "root_cause_key": "static:missing-zero-check:contracts/CL/gauge/GaugeV3.sol:periodEarned",
+      "kind": "static",
+      "check": "missing-zero-check",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 256,
+      "function": "periodEarned",
+      "impact": "Low",
+      "title": "missing-zero-check: GaugeV3.periodEarned(uint256,address,address,uint256,int24,int24).token (contracts/CL/gauge/GaugeV3.sol#256) lacks a zero-check on :",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 73
+    },
+    {
+      "root_cause_key": "static:calls-loop:contracts/CL/gauge/GaugeV3.sol:cachePeriodEarned",
+      "kind": "static",
+      "check": "calls-loop",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 278,
+      "function": "cachePeriodEarned",
+      "impact": "Low",
+      "title": "calls-loop: GaugeV3.cachePeriodEarned(uint256,address,address,uint256,int24,int24,bool) (contracts/CL/gauge/GaugeV3.sol#278-335) has external calls inside a loop: (success,data) = address(pool).staticcall(abi.enc",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 74
+    },
+    {
+      "root_cause_key": "static:calls-loop:contracts/CL/gauge/GaugeV3.sol:periodEarned",
+      "kind": "static",
+      "check": "calls-loop",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 254,
+      "function": "periodEarned",
+      "impact": "Low",
+      "title": "calls-loop: GaugeV3.periodEarned(uint256,address,address,uint256,int24,int24) (contracts/CL/gauge/GaugeV3.sol#254-274) has external calls inside a loop: (success,data) = address(this).staticcall(abi.encodeCall(th",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 75
+    },
+    {
+      "root_cause_key": "static:reentrancy-benign:contracts/CL/core/RamsesV3Factory.sol:createPool",
+      "kind": "static",
+      "check": "reentrancy-benign",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 71,
+      "function": "createPool",
+      "impact": "Low",
+      "title": "reentrancy-benign: Reentrancy in RamsesV3Factory.createPool(address,address,int24,uint160) (contracts/CL/core/RamsesV3Factory.sol#71-103):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 76
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:contracts/CL/core/RamsesV3Factory.sol:createPool",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 71,
+      "function": "createPool",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in RamsesV3Factory.createPool(address,address,int24,uint160) (contracts/CL/core/RamsesV3Factory.sol#71-103):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 77
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:contracts/CL/gauge/GaugeV3.sol:_getReward",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 534,
+      "function": "_getReward",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in GaugeV3._getReward(uint256,address,address,uint256,int24,int24,bytes32,address) (contracts/CL/gauge/GaugeV3.sol#534-560):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 78
+    },
+    {
+      "root_cause_key": "static:timestamp:contracts/CL/gauge/GaugeV3.sol:_getAllRewards",
+      "kind": "static",
+      "check": "timestamp",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 493,
+      "function": "_getAllRewards",
+      "impact": "Low",
+      "title": "timestamp: GaugeV3._getAllRewards(address,uint256,int24,int24,address[],address) (contracts/CL/gauge/GaugeV3.sol#493-532) uses timestamp for comparisons",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 79
+    },
+    {
+      "root_cause_key": "static:timestamp:contracts/CL/core/RamsesV3Pool.sol:_advancePeriod",
+      "kind": "static",
+      "check": "timestamp",
+      "file": "contracts/CL/core/RamsesV3Pool.sol",
+      "line": 749,
+      "function": "_advancePeriod",
+      "impact": "Low",
+      "title": "timestamp: RamsesV3Pool._advancePeriod() (contracts/CL/core/RamsesV3Pool.sol#749-778) uses timestamp for comparisons",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 80
+    },
+    {
+      "root_cause_key": "static:timestamp:contracts/CL/gauge/GaugeV3.sol:cachePeriodEarned",
+      "kind": "static",
+      "check": "timestamp",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 278,
+      "function": "cachePeriodEarned",
+      "impact": "Low",
+      "title": "timestamp: GaugeV3.cachePeriodEarned(uint256,address,address,uint256,int24,int24,bool) (contracts/CL/gauge/GaugeV3.sol#278-335) uses timestamp for comparisons",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 81
+    },
+    {
+      "root_cause_key": "static:timestamp:contracts/CL/gauge/GaugeV3.sol:earned",
+      "kind": "static",
+      "check": "timestamp",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 200,
+      "function": "earned",
+      "impact": "Low",
+      "title": "timestamp: GaugeV3.earned(address,uint256) (contracts/CL/gauge/GaugeV3.sol#200-230) uses timestamp for comparisons",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 82
+    },
+    {
+      "root_cause_key": "static:costly-loop:contracts/CL/core/RamsesV3Pool.sol:494",
+      "kind": "static",
+      "check": "costly-loop",
+      "file": "contracts/CL/core/RamsesV3Pool.sol",
+      "line": 494,
+      "function": null,
+      "impact": "Low",
+      "title": "costly-loop: Costly operations inside loop",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 83
+    },
+    {
+      "root_cause_key": "static:costly-loop:contracts/CL/gauge/GaugeV3.sol:514",
+      "kind": "static",
+      "check": "costly-loop",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 514,
+      "function": null,
+      "impact": "Low",
+      "title": "costly-loop: Costly operations inside loop",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 84
+    },
+    {
+      "root_cause_key": "static:costly-loop:contracts/CL/gauge/GaugeV3.sol:583",
+      "kind": "static",
+      "check": "costly-loop",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 583,
+      "function": null,
+      "impact": "Low",
+      "title": "costly-loop: Costly operations inside loop",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 85
+    },
+    {
+      "root_cause_key": "static:empty-require-revert:contracts/CL/periphery/NonfungiblePositionManager.sol:274",
+      "kind": "static",
+      "check": "empty-require-revert",
+      "file": "contracts/CL/periphery/NonfungiblePositionManager.sol",
+      "line": 274,
+      "function": null,
+      "impact": "Low",
+      "title": "empty-require-revert: Empty `require()` / `revert()` Statement",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 86
+    },
+    {
+      "root_cause_key": "static:empty-require-revert:contracts/CL/periphery/NonfungiblePositionManager.sol:278",
+      "kind": "static",
+      "check": "empty-require-revert",
+      "file": "contracts/CL/periphery/NonfungiblePositionManager.sol",
+      "line": 278,
+      "function": null,
+      "impact": "Low",
+      "title": "empty-require-revert: Empty `require()` / `revert()` Statement",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 87
+    },
+    {
+      "root_cause_key": "static:empty-require-revert:contracts/CL/periphery/NonfungiblePositionManager.sol:330",
+      "kind": "static",
+      "check": "empty-require-revert",
+      "file": "contracts/CL/periphery/NonfungiblePositionManager.sol",
+      "line": 330,
+      "function": null,
+      "impact": "Low",
+      "title": "empty-require-revert: Empty `require()` / `revert()` Statement",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 88
+    },
+    {
+      "root_cause_key": "static:internal-function-used-once:contracts/CL/core/libraries/Position.sol:58",
+      "kind": "static",
+      "check": "internal-function-used-once",
+      "file": "contracts/CL/core/libraries/Position.sol",
+      "line": 58,
+      "function": null,
+      "impact": "Low",
+      "title": "internal-function-used-once: Internal Function Used Only Once",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 89
+    },
+    {
+      "root_cause_key": "static:internal-function-used-once:contracts/CL/core/libraries/Position.sol:155",
+      "kind": "static",
+      "check": "internal-function-used-once",
+      "file": "contracts/CL/core/libraries/Position.sol",
+      "line": 155,
+      "function": null,
+      "impact": "Low",
+      "title": "internal-function-used-once: Internal Function Used Only Once",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 90
+    },
+    {
+      "root_cause_key": "static:large-numeric-literal:contracts/CL/gauge/FeeCollector.sol:21",
+      "kind": "static",
+      "check": "large-numeric-literal",
+      "file": "contracts/CL/gauge/FeeCollector.sol",
+      "line": 21,
+      "function": null,
+      "impact": "Low",
+      "title": "large-numeric-literal: Large Numeric Literal",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 91
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/CL/core/RamsesV3Pool.sol:690",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/CL/core/RamsesV3Pool.sol",
+      "line": 690,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 92
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/CL/core/RamsesV3Pool.sol:691",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/CL/core/RamsesV3Pool.sol",
+      "line": 691,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 93
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/CL/core/libraries/Oracle.sol:75",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/CL/core/libraries/Oracle.sol",
+      "line": 75,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 94
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/CL/core/libraries/Oracle.sol:148",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/CL/core/libraries/Oracle.sol",
+      "line": 148,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 95
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/CL/core/libraries/Oracle.sol:197",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/CL/core/libraries/Oracle.sol",
+      "line": 197,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 96
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/CL/core/libraries/Oracle.sol:246",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/CL/core/libraries/Oracle.sol",
+      "line": 246,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 97
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/CL/core/libraries/Oracle.sol:311",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/CL/core/libraries/Oracle.sol",
+      "line": 311,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 98
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/CL/core/libraries/Oracle.sol:339",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/CL/core/libraries/Oracle.sol",
+      "line": 339,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 99
+    },
+    {
+      "root_cause_key": "static:modifier-used-only-once:contracts/CL/gauge/GaugeV3.sol:69",
+      "kind": "static",
+      "check": "modifier-used-only-once",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 69,
+      "function": null,
+      "impact": "Low",
+      "title": "modifier-used-only-once: Modifier Invoked Only Once",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 100
+    },
+    {
+      "root_cause_key": "static:require-revert-in-loop:contracts/CL/core/RamsesV3Pool.sol:494",
+      "kind": "static",
+      "check": "require-revert-in-loop",
+      "file": "contracts/CL/core/RamsesV3Pool.sol",
+      "line": 494,
+      "function": null,
+      "impact": "Low",
+      "title": "require-revert-in-loop: Loop Contains `require`/`revert`",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 101
+    },
+    {
+      "root_cause_key": "static:require-revert-in-loop:contracts/CL/gauge/GaugeV3.sol:518",
+      "kind": "static",
+      "check": "require-revert-in-loop",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 518,
+      "function": null,
+      "impact": "Low",
+      "title": "require-revert-in-loop: Loop Contains `require`/`revert`",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 102
+    },
+    {
+      "root_cause_key": "static:state-change-without-event:contracts/CL/core/RamsesV3Pool.sol:733",
+      "kind": "static",
+      "check": "state-change-without-event",
+      "file": "contracts/CL/core/RamsesV3Pool.sol",
+      "line": 733,
+      "function": null,
+      "impact": "Low",
+      "title": "state-change-without-event: State Change Without Event",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 103
+    },
+    {
+      "root_cause_key": "static:state-change-without-event:contracts/CL/core/RamsesV3Pool.sol:749",
+      "kind": "static",
+      "check": "state-change-without-event",
+      "file": "contracts/CL/core/RamsesV3Pool.sol",
+      "line": 749,
+      "function": null,
+      "impact": "Low",
+      "title": "state-change-without-event: State Change Without Event",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 104
+    },
+    {
+      "root_cause_key": "static:state-change-without-event:contracts/CL/gauge/GaugeV3.sol:278",
+      "kind": "static",
+      "check": "state-change-without-event",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 278,
+      "function": null,
+      "impact": "Low",
+      "title": "state-change-without-event: State Change Without Event",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 105
+    },
+    {
+      "root_cause_key": "static:state-no-address-check:contracts/CL/core/RamsesV3Factory.sol:67",
+      "kind": "static",
+      "check": "state-no-address-check",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 67,
+      "function": null,
+      "impact": "Low",
+      "title": "state-no-address-check: Address State Variable Set Without Checks",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 106
+    },
+    {
+      "root_cause_key": "static:state-no-address-check:contracts/CL/core/RamsesV3Factory.sol:171",
+      "kind": "static",
+      "check": "state-no-address-check",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 171,
+      "function": null,
+      "impact": "Low",
+      "title": "state-no-address-check: Address State Variable Set Without Checks",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 107
+    },
+    {
+      "root_cause_key": "static:state-no-address-check:contracts/CL/gauge/FeeCollector.sol:40",
+      "kind": "static",
+      "check": "state-no-address-check",
+      "file": "contracts/CL/gauge/FeeCollector.sol",
+      "line": 40,
+      "function": null,
+      "impact": "Low",
+      "title": "state-no-address-check: Address State Variable Set Without Checks",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 108
+    },
+    {
+      "root_cause_key": "static:state-no-address-check:contracts/CL/gauge/FeeCollector.sol:53",
+      "kind": "static",
+      "check": "state-no-address-check",
+      "file": "contracts/CL/gauge/FeeCollector.sol",
+      "line": 53,
+      "function": null,
+      "impact": "Low",
+      "title": "state-no-address-check: Address State Variable Set Without Checks",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 109
+    },
+    {
+      "root_cause_key": "static:storage-array-length-not-cached:contracts/CL/gauge/GaugeV3.sol:576",
+      "kind": "static",
+      "check": "storage-array-length-not-cached",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 576,
+      "function": null,
+      "impact": "Low",
+      "title": "storage-array-length-not-cached: Storage Array Length not Cached",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 110
+    },
+    {
+      "root_cause_key": "static:unchecked-return:contracts/CL/gauge/FeeCollector.sol:107",
+      "kind": "static",
+      "check": "unchecked-return",
+      "file": "contracts/CL/gauge/FeeCollector.sol",
+      "line": 107,
+      "function": null,
+      "impact": "Low",
+      "title": "unchecked-return: Unchecked Return",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 111
+    },
+    {
+      "root_cause_key": "static:unchecked-return:contracts/CL/periphery/NonfungiblePositionManager.sol:344",
+      "kind": "static",
+      "check": "unchecked-return",
+      "file": "contracts/CL/periphery/NonfungiblePositionManager.sol",
+      "line": 344,
+      "function": null,
+      "impact": "Low",
+      "title": "unchecked-return: Unchecked Return",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 112
+    },
+    {
+      "root_cause_key": "static:uninitialized-local-variable:contracts/CL/gauge/GaugeV3.sol:104",
+      "kind": "static",
+      "check": "uninitialized-local-variable",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 104,
+      "function": null,
+      "impact": "Low",
+      "title": "uninitialized-local-variable: Uninitialized Local Variable",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 113
+    },
+    {
+      "root_cause_key": "static:uninitialized-local-variable:contracts/CL/gauge/GaugeV3.sol:576",
+      "kind": "static",
+      "check": "uninitialized-local-variable",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 576,
+      "function": null,
+      "impact": "Low",
+      "title": "uninitialized-local-variable: Uninitialized Local Variable",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 114
+    },
+    {
+      "root_cause_key": "static:unspecific-solidity-pragma:contracts/CL/core/RamsesV3Factory.sol:2",
+      "kind": "static",
+      "check": "unspecific-solidity-pragma",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 2,
+      "function": null,
+      "impact": "Low",
+      "title": "unspecific-solidity-pragma: Unspecific Solidity Pragma",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 115
+    },
+    {
+      "root_cause_key": "static:unspecific-solidity-pragma:contracts/CL/core/RamsesV3Pool.sol:2",
+      "kind": "static",
+      "check": "unspecific-solidity-pragma",
+      "file": "contracts/CL/core/RamsesV3Pool.sol",
+      "line": 2,
+      "function": null,
+      "impact": "Low",
+      "title": "unspecific-solidity-pragma: Unspecific Solidity Pragma",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 116
+    },
+    {
+      "root_cause_key": "static:unspecific-solidity-pragma:contracts/CL/core/RamsesV3PoolDeployer.sol:2",
+      "kind": "static",
+      "check": "unspecific-solidity-pragma",
+      "file": "contracts/CL/core/RamsesV3PoolDeployer.sol",
+      "line": 2,
+      "function": null,
+      "impact": "Low",
+      "title": "unspecific-solidity-pragma: Unspecific Solidity Pragma",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 117
+    },
+    {
+      "root_cause_key": "static:unspecific-solidity-pragma:contracts/CL/gauge/ClGaugeFactory.sol:2",
+      "kind": "static",
+      "check": "unspecific-solidity-pragma",
+      "file": "contracts/CL/gauge/ClGaugeFactory.sol",
+      "line": 2,
+      "function": null,
+      "impact": "Low",
+      "title": "unspecific-solidity-pragma: Unspecific Solidity Pragma",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 118
+    },
+    {
+      "root_cause_key": "static:unspecific-solidity-pragma:contracts/CL/gauge/FeeCollector.sol:2",
+      "kind": "static",
+      "check": "unspecific-solidity-pragma",
+      "file": "contracts/CL/gauge/FeeCollector.sol",
+      "line": 2,
+      "function": null,
+      "impact": "Low",
+      "title": "unspecific-solidity-pragma: Unspecific Solidity Pragma",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 119
+    },
+    {
+      "root_cause_key": "static:unspecific-solidity-pragma:contracts/CL/gauge/GaugeV3.sol:2",
+      "kind": "static",
+      "check": "unspecific-solidity-pragma",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 2,
+      "function": null,
+      "impact": "Low",
+      "title": "unspecific-solidity-pragma: Unspecific Solidity Pragma",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 120
+    },
+    {
+      "root_cause_key": "static:unused-import:contracts/CL/core/RamsesV3Pool.sol:21",
+      "kind": "static",
+      "check": "unused-import",
+      "file": "contracts/CL/core/RamsesV3Pool.sol",
+      "line": 21,
+      "function": null,
+      "impact": "Low",
+      "title": "unused-import: Unused Import",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 121
+    },
+    {
+      "root_cause_key": "static:uninitialized-local:contracts/CL/core/RamsesV3Pool.sol:mint",
+      "kind": "static",
+      "check": "uninitialized-local",
+      "file": "contracts/CL/core/RamsesV3Pool.sol",
+      "line": 290,
+      "function": "mint",
+      "impact": "Medium",
+      "title": "uninitialized-local: RamsesV3Pool.mint(address,uint256,int24,int24,uint128,bytes).balance1Before (contracts/CL/core/RamsesV3Pool.sol#290) is a local variable never initialized",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-4: Control structures do not follow the Solidity Style Guide",
+      "severity_hint": "Medium",
+      "status": "KNOWN",
+      "score": 1.8,
+      "rank": 122
+    },
+    {
+      "root_cause_key": "static:unused-return:contracts/CL/gauge/GaugeV3.sol:getReward",
+      "kind": "static",
+      "check": "unused-return",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 431,
+      "function": "getReward",
+      "impact": "Medium",
+      "title": "unused-return: GaugeV3.getReward(uint256,address[]) (contracts/CL/gauge/GaugeV3.sol#431-454) ignores return value by (None,None,None,tickLower,tickUpper,None,None,None,None,None) = _nfpManager.positions(tokenId) (co",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-6: Functions should not be longer than 50 lines",
+      "severity_hint": "Medium",
+      "status": "KNOWN",
+      "score": 1.8,
+      "rank": 123
+    },
+    {
+      "root_cause_key": "static:unused-return:contracts/CL/gauge/FeeCollector.sol:collectProtocolFees",
+      "kind": "static",
+      "check": "unused-return",
+      "file": "contracts/CL/gauge/FeeCollector.sol",
+      "line": 72,
+      "function": "collectProtocolFees",
+      "impact": "Medium",
+      "title": "unused-return: FeeCollector.collectProtocolFees(IRamsesV3Pool) (contracts/CL/gauge/FeeCollector.sol#72-154) ignores return value by token1.approve(address(feeDist),amount1) (contracts/CL/gauge/FeeCollector.sol#143)",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-6: Functions should not be longer than 50 lines",
+      "severity_hint": "Medium",
+      "status": "KNOWN",
+      "score": 1.8,
+      "rank": 124
+    },
+    {
+      "root_cause_key": "static:eth-send-unchecked-address:contracts/CL/gauge/GaugeV3.sol:147",
+      "kind": "static",
+      "check": "eth-send-unchecked-address",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 147,
+      "function": null,
+      "impact": "High",
+      "title": "eth-send-unchecked-address: ETH transferred without address checks",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-4: Control structures do not follow the Solidity Style Guide",
+      "severity_hint": "High",
+      "status": "KNOWN",
+      "score": 1.5,
+      "rank": 125
+    },
+    {
+      "root_cause_key": "static:eth-send-unchecked-address:contracts/CL/gauge/GaugeV3.sol:165",
+      "kind": "static",
+      "check": "eth-send-unchecked-address",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 165,
+      "function": null,
+      "impact": "High",
+      "title": "eth-send-unchecked-address: ETH transferred without address checks",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-4: Control structures do not follow the Solidity Style Guide",
+      "severity_hint": "High",
+      "status": "KNOWN",
+      "score": 1.5,
+      "rank": 126
+    },
+    {
+      "root_cause_key": "static:eth-send-unchecked-address:contracts/CL/gauge/GaugeV3.sol:182",
+      "kind": "static",
+      "check": "eth-send-unchecked-address",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 182,
+      "function": null,
+      "impact": "High",
+      "title": "eth-send-unchecked-address: ETH transferred without address checks",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-4: Control structures do not follow the Solidity Style Guide",
+      "severity_hint": "High",
+      "status": "KNOWN",
+      "score": 1.5,
+      "rank": 127
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/CL/core/RamsesV3Pool.sol:667",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/CL/core/RamsesV3Pool.sol",
+      "line": 667,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-4: Control structures do not follow the Solidity Style Guide",
+      "severity_hint": "High",
+      "status": "KNOWN",
+      "score": 1.5,
+      "rank": 128
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/CL/core/RamsesV3Pool.sol:675",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/CL/core/RamsesV3Pool.sol",
+      "line": 675,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-4: Control structures do not follow the Solidity Style Guide",
+      "severity_hint": "High",
+      "status": "KNOWN",
+      "score": 1.5,
+      "rank": 129
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/CL/gauge/GaugeV3.sol:152",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 152,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-13: Avoid the use of sensitive terms",
+      "severity_hint": "High",
+      "status": "KNOWN",
+      "score": 1.5,
+      "rank": 130
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/CL/gauge/GaugeV3.sol:171",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 171,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report L-4: Loss of precision",
+      "severity_hint": "High",
+      "status": "KNOWN",
+      "score": 1.5,
+      "rank": 131
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/CL/gauge/GaugeV3.sol:189",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 189,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report L-4: Loss of precision",
+      "severity_hint": "High",
+      "status": "KNOWN",
+      "score": 1.5,
+      "rank": 132
+    },
+    {
+      "root_cause_key": "static:reentrancy:contracts/CL/core/RamsesV3Pool.sol:667",
+      "kind": "static",
+      "check": "reentrancy",
+      "file": "contracts/CL/core/RamsesV3Pool.sol",
+      "line": 667,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy: Possible reentrancy in `RamsesV3Pool.swap(address,bool,int256,uint160,bytes)`",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-4: Control structures do not follow the Solidity Style Guide",
+      "severity_hint": "High",
+      "status": "KNOWN",
+      "score": 1.5,
+      "rank": 133
+    },
+    {
+      "root_cause_key": "static:reentrancy:contracts/CL/core/RamsesV3Pool.sol:675",
+      "kind": "static",
+      "check": "reentrancy",
+      "file": "contracts/CL/core/RamsesV3Pool.sol",
+      "line": 675,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy: Possible reentrancy in `RamsesV3Pool.swap(address,bool,int256,uint160,bytes)`",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-4: Control structures do not follow the Solidity Style Guide",
+      "severity_hint": "High",
+      "status": "KNOWN",
+      "score": 1.5,
+      "rank": 134
+    },
+    {
+      "root_cause_key": "static:reentrancy:contracts/CL/gauge/FeeCollector.sol:139",
+      "kind": "static",
+      "check": "reentrancy",
+      "file": "contracts/CL/gauge/FeeCollector.sol",
+      "line": 139,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy: Possible reentrancy in `FeeCollector.collectProtocolFees(contract IRamsesV3Pool)`",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-4: Control structures do not follow the Solidity Style Guide",
+      "severity_hint": "High",
+      "status": "KNOWN",
+      "score": 1.5,
+      "rank": 135
+    },
+    {
+      "root_cause_key": "static:reentrancy:contracts/CL/gauge/FeeCollector.sol:140",
+      "kind": "static",
+      "check": "reentrancy",
+      "file": "contracts/CL/gauge/FeeCollector.sol",
+      "line": 140,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy: Possible reentrancy in `FeeCollector.collectProtocolFees(contract IRamsesV3Pool)`",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-4: Control structures do not follow the Solidity Style Guide",
+      "severity_hint": "High",
+      "status": "KNOWN",
+      "score": 1.5,
+      "rank": 136
+    },
+    {
+      "root_cause_key": "static:reentrancy:contracts/CL/gauge/FeeCollector.sol:143",
+      "kind": "static",
+      "check": "reentrancy",
+      "file": "contracts/CL/gauge/FeeCollector.sol",
+      "line": 143,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy: Possible reentrancy in `FeeCollector.collectProtocolFees(contract IRamsesV3Pool)`",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-4: Control structures do not follow the Solidity Style Guide",
+      "severity_hint": "High",
+      "status": "KNOWN",
+      "score": 1.5,
+      "rank": 137
+    },
+    {
+      "root_cause_key": "static:calls-loop:contracts/CL/gauge/GaugeV3.sol:getReward",
+      "kind": "static",
+      "check": "calls-loop",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 431,
+      "function": "getReward",
+      "impact": "Low",
+      "title": "calls-loop: GaugeV3.getReward(uint256,address[]) (contracts/CL/gauge/GaugeV3.sol#431-454) has external calls inside a loop: (None,None,None,tickLower,tickUpper,None,None,None,None,None) = _nfpManager.positions(to",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-6: Functions should not be longer than 50 lines",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 1.2,
+      "rank": 138
+    },
+    {
+      "root_cause_key": "static:reentrancy-benign:contracts/CL/gauge/GaugeV3.sol:notifyRewardAmountForPeriod",
+      "kind": "static",
+      "check": "reentrancy-benign",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 182,
+      "function": "notifyRewardAmountForPeriod",
+      "impact": "Low",
+      "title": "reentrancy-benign: Reentrancy in GaugeV3.notifyRewardAmountForPeriod(address,uint256,uint256) (contracts/CL/gauge/GaugeV3.sol#182-197):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-4: Control structures do not follow the Solidity Style Guide",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 1.2,
+      "rank": 139
+    },
+    {
+      "root_cause_key": "static:reentrancy-benign:contracts/CL/gauge/GaugeV3.sol:notifyRewardAmount",
+      "kind": "static",
+      "check": "reentrancy-benign",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 147,
+      "function": "notifyRewardAmount",
+      "impact": "Low",
+      "title": "reentrancy-benign: Reentrancy in GaugeV3.notifyRewardAmount(address,uint256) (contracts/CL/gauge/GaugeV3.sol#147-162):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-4: Control structures do not follow the Solidity Style Guide",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 1.2,
+      "rank": 140
+    },
+    {
+      "root_cause_key": "static:reentrancy-benign:contracts/CL/gauge/GaugeV3.sol:notifyRewardAmountNextPeriod",
+      "kind": "static",
+      "check": "reentrancy-benign",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 165,
+      "function": "notifyRewardAmountNextPeriod",
+      "impact": "Low",
+      "title": "reentrancy-benign: Reentrancy in GaugeV3.notifyRewardAmountNextPeriod(address,uint256) (contracts/CL/gauge/GaugeV3.sol#165-179):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-4: Control structures do not follow the Solidity Style Guide",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 1.2,
+      "rank": 141
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:contracts/CL/core/RamsesV3Pool.sol:flash",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "contracts/CL/core/RamsesV3Pool.sol",
+      "line": 684,
+      "function": "flash",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in RamsesV3Pool.flash(address,uint256,uint256,bytes) (contracts/CL/core/RamsesV3Pool.sol#684-725):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-6: Functions should not be longer than 50 lines",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 1.2,
+      "rank": 142
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:contracts/CL/gauge/GaugeV3.sol:notifyRewardAmount",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 147,
+      "function": "notifyRewardAmount",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in GaugeV3.notifyRewardAmount(address,uint256) (contracts/CL/gauge/GaugeV3.sol#147-162):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-4: Control structures do not follow the Solidity Style Guide",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 1.2,
+      "rank": 143
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:contracts/CL/gauge/GaugeV3.sol:notifyRewardAmountNextPeriod",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 165,
+      "function": "notifyRewardAmountNextPeriod",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in GaugeV3.notifyRewardAmountNextPeriod(address,uint256) (contracts/CL/gauge/GaugeV3.sol#165-179):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-4: Control structures do not follow the Solidity Style Guide",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 1.2,
+      "rank": 144
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:contracts/CL/gauge/FeeCollector.sol:collectProtocolFees",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "contracts/CL/gauge/FeeCollector.sol",
+      "line": 72,
+      "function": "collectProtocolFees",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in FeeCollector.collectProtocolFees(IRamsesV3Pool) (contracts/CL/gauge/FeeCollector.sol#72-154):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-6: Functions should not be longer than 50 lines",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 1.2,
+      "rank": 145
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:contracts/CL/gauge/GaugeV3.sol:notifyRewardAmountForPeriod",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 182,
+      "function": "notifyRewardAmountForPeriod",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in GaugeV3.notifyRewardAmountForPeriod(address,uint256,uint256) (contracts/CL/gauge/GaugeV3.sol#182-197):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-4: Control structures do not follow the Solidity Style Guide",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 1.2,
+      "rank": 146
+    },
+    {
+      "root_cause_key": "static:timestamp:contracts/CL/gauge/GaugeV3.sol:notifyRewardAmountForPeriod",
+      "kind": "static",
+      "check": "timestamp",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 182,
+      "function": "notifyRewardAmountForPeriod",
+      "impact": "Low",
+      "title": "timestamp: GaugeV3.notifyRewardAmountForPeriod(address,uint256,uint256) (contracts/CL/gauge/GaugeV3.sol#182-197) uses timestamp for comparisons",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-4: Control structures do not follow the Solidity Style Guide",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 1.2,
+      "rank": 147
+    },
+    {
+      "root_cause_key": "static:unchecked-return-value:contracts/CL/gauge/FeeCollector.sol:107",
+      "kind": "static",
+      "check": "unchecked-return-value",
+      "file": "contracts/CL/gauge/FeeCollector.sol",
+      "line": 107,
+      "function": null,
+      "impact": "Warning",
+      "title": "unchecked-return-value: Unchecked return value",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Warning",
+      "status": "LEAD",
+      "score": 1,
+      "rank": 148
+    },
+    {
+      "root_cause_key": "static:unchecked-return-value:contracts/CL/periphery/NonfungiblePositionManager.sol:344",
+      "kind": "static",
+      "check": "unchecked-return-value",
+      "file": "contracts/CL/periphery/NonfungiblePositionManager.sol",
+      "line": 344,
+      "function": null,
+      "impact": "Warning",
+      "title": "unchecked-return-value: Unchecked return value",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Warning",
+      "status": "LEAD",
+      "score": 1,
+      "rank": 149
+    },
+    {
+      "root_cause_key": "static:missing-return:contracts/CL/core/libraries/Oracle.sol:147",
+      "kind": "static",
+      "check": "missing-return",
+      "file": "contracts/CL/core/libraries/Oracle.sol",
+      "line": 147,
+      "function": null,
+      "impact": "Warning",
+      "title": "missing-return: Not all execution paths have assigned return values",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Warning",
+      "status": "LEAD",
+      "score": 1,
+      "rank": 150
+    },
+    {
+      "root_cause_key": "static:reentrancy:contracts/CL/gauge/FeeCollector.sol:91",
+      "kind": "static",
+      "check": "reentrancy",
+      "file": "contracts/CL/gauge/FeeCollector.sol",
+      "line": 91,
+      "function": null,
+      "impact": "Warning",
+      "title": "reentrancy: Possible reentrancy in `FeeCollector.collectProtocolFees(contract IRamsesV3Pool)`",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Warning",
+      "status": "LEAD",
+      "score": 1,
+      "rank": 151
+    },
+    {
+      "root_cause_key": "static:missing-return:contracts/CL/gauge/GaugeV3.sol:200",
+      "kind": "static",
+      "check": "missing-return",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 200,
+      "function": null,
+      "impact": "Warning",
+      "title": "missing-return: Not all execution paths have assigned return values",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Warning",
+      "status": "LEAD",
+      "score": 1,
+      "rank": 152
+    },
+    {
+      "root_cause_key": "static:divide-before-multiply:contracts/CL/core/libraries/Tick.sol:tickSpacingToMaxLiquidityPerTick",
+      "kind": "static",
+      "check": "divide-before-multiply",
+      "file": "contracts/CL/core/libraries/Tick.sol",
+      "line": 22,
+      "function": "tickSpacingToMaxLiquidityPerTick",
+      "impact": "Medium",
+      "title": "divide-before-multiply: Tick.tickSpacingToMaxLiquidityPerTick(int24) (contracts/CL/core/libraries/Tick.sol#22-29) performs a multiplication on the result of a division:",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-6: Functions should not be longer than 50 lines",
+      "severity_hint": "Medium",
+      "status": "KNOWN",
+      "score": 0.8,
+      "rank": 153
+    },
+    {
+      "root_cause_key": "static:mapping-deletion:contracts/CL/core/libraries/Tick.sol:clear",
+      "kind": "static",
+      "check": "mapping-deletion",
+      "file": "contracts/CL/core/libraries/Tick.sol",
+      "line": 138,
+      "function": "clear",
+      "impact": "Medium",
+      "title": "mapping-deletion: Tick.clear(mapping(int24 => TickInfo),int24,uint256) (contracts/CL/core/libraries/Tick.sol#138-141) deletes TickInfo (contracts/CL/core/libraries/PoolStorage.sol#56-78) which contains a mapping:",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-6: Functions should not be longer than 50 lines",
+      "severity_hint": "Medium",
+      "status": "KNOWN",
+      "score": 0.8,
+      "rank": 154
+    },
+    {
+      "root_cause_key": "static:unsafe-erc20-call:contracts/CL/gauge/FeeCollector.sol:139",
+      "kind": "static",
+      "check": "unsafe-erc20-call",
+      "file": "contracts/CL/gauge/FeeCollector.sol",
+      "line": 139,
+      "function": null,
+      "impact": "Medium",
+      "title": "unsafe-erc20-call: Unsafe variant of ERC-20 call",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-4: Control structures do not follow the Solidity Style Guide",
+      "severity_hint": "Medium",
+      "status": "KNOWN",
+      "score": 0.8,
+      "rank": 155
+    },
+    {
+      "root_cause_key": "static:unsafe-erc20-call:contracts/CL/gauge/FeeCollector.sol:143",
+      "kind": "static",
+      "check": "unsafe-erc20-call",
+      "file": "contracts/CL/gauge/FeeCollector.sol",
+      "line": 143,
+      "function": null,
+      "impact": "Medium",
+      "title": "unsafe-erc20-call: Unsafe variant of ERC-20 call",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-4: Control structures do not follow the Solidity Style Guide",
+      "severity_hint": "Medium",
+      "status": "KNOWN",
+      "score": 0.8,
+      "rank": 156
+    },
+    {
+      "root_cause_key": "static:missing-zero-check:contracts/CL/core/RamsesV3Factory.sol:setFeeCollector",
+      "kind": "static",
+      "check": "missing-zero-check",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 169,
+      "function": "setFeeCollector",
+      "impact": "Low",
+      "title": "missing-zero-check: RamsesV3Factory.setFeeCollector(address)._feeCollector (contracts/CL/core/RamsesV3Factory.sol#169) lacks a zero-check on :",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-6: Functions should not be longer than 50 lines",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 157
+    },
+    {
+      "root_cause_key": "static:missing-zero-check:contracts/CL/core/RamsesV3Factory.sol:initialize",
+      "kind": "static",
+      "check": "missing-zero-check",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 65,
+      "function": "initialize",
+      "impact": "Low",
+      "title": "missing-zero-check: RamsesV3Factory.initialize(address)._ramsesV3PoolDeployer (contracts/CL/core/RamsesV3Factory.sol#65) lacks a zero-check on :",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-6: Functions should not be longer than 50 lines",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 158
+    },
+    {
+      "root_cause_key": "static:missing-zero-check:contracts/CL/gauge/FeeCollector.sol:initialize",
+      "kind": "static",
+      "check": "missing-zero-check",
+      "file": "contracts/CL/gauge/FeeCollector.sol",
+      "line": 36,
+      "function": "initialize",
+      "impact": "Low",
+      "title": "missing-zero-check: FeeCollector.initialize(address,address)._treasury (contracts/CL/gauge/FeeCollector.sol#36) lacks a zero-check on :",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report L-3: Initializers could be front-run",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 159
+    },
+    {
+      "root_cause_key": "static:missing-zero-check:contracts/CL/gauge/FeeCollector.sol:setTreasury",
+      "kind": "static",
+      "check": "missing-zero-check",
+      "file": "contracts/CL/gauge/FeeCollector.sol",
+      "line": 50,
+      "function": "setTreasury",
+      "impact": "Low",
+      "title": "missing-zero-check: FeeCollector.setTreasury(address)._treasury (contracts/CL/gauge/FeeCollector.sol#50) lacks a zero-check on :",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-6: Functions should not be longer than 50 lines",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 160
+    },
+    {
+      "root_cause_key": "static:calls-loop:contracts/CL/core/RamsesV3Factory.sol:setPoolFeeProtocolBatch",
+      "kind": "static",
+      "check": "calls-loop",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 149,
+      "function": "setPoolFeeProtocolBatch",
+      "impact": "Low",
+      "title": "calls-loop: RamsesV3Factory.setPoolFeeProtocolBatch(address[],uint8[]) (contracts/CL/core/RamsesV3Factory.sol#149-161) has external calls inside a loop: IRamsesV3Pool(pools[i]).setFeeProtocol() (contracts/CL/core",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-3: `constant`s should be defined rather than using magic numbers",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 161
+    },
+    {
+      "root_cause_key": "static:costly-loop:contracts/CL/core/RamsesV3Factory.sol:139",
+      "kind": "static",
+      "check": "costly-loop",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 139,
+      "function": null,
+      "impact": "Low",
+      "title": "costly-loop: Costly operations inside loop",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-3: `constant`s should be defined rather than using magic numbers",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 162
+    },
+    {
+      "root_cause_key": "static:costly-loop:contracts/CL/core/RamsesV3Factory.sol:152",
+      "kind": "static",
+      "check": "costly-loop",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 152,
+      "function": null,
+      "impact": "Low",
+      "title": "costly-loop: Costly operations inside loop",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-7: Change uint to uint256",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 163
+    },
+    {
+      "root_cause_key": "static:costly-loop:contracts/CL/core/libraries/Oracle.sol:113",
+      "kind": "static",
+      "check": "costly-loop",
+      "file": "contracts/CL/core/libraries/Oracle.sol",
+      "line": 113,
+      "function": null,
+      "impact": "Low",
+      "title": "costly-loop: Costly operations inside loop",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-10: Numeric values having to do with time should use time units for readability",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 164
+    },
+    {
+      "root_cause_key": "static:costly-loop:contracts/CL/gauge/GaugeV3.sol:366",
+      "kind": "static",
+      "check": "costly-loop",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 366,
+      "function": null,
+      "impact": "Low",
+      "title": "costly-loop: Costly operations inside loop",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-18: Variables need not be initialized to zero",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 165
+    },
+    {
+      "root_cause_key": "static:costly-loop:contracts/CL/gauge/GaugeV3.sol:402",
+      "kind": "static",
+      "check": "costly-loop",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 402,
+      "function": null,
+      "impact": "Low",
+      "title": "costly-loop: Costly operations inside loop",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-18: Variables need not be initialized to zero",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 166
+    },
+    {
+      "root_cause_key": "static:costly-loop:contracts/CL/gauge/GaugeV3.sol:426",
+      "kind": "static",
+      "check": "costly-loop",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 426,
+      "function": null,
+      "impact": "Low",
+      "title": "costly-loop: Costly operations inside loop",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-18: Variables need not be initialized to zero",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 167
+    },
+    {
+      "root_cause_key": "static:costly-loop:contracts/CL/gauge/GaugeV3.sol:509",
+      "kind": "static",
+      "check": "costly-loop",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 509,
+      "function": null,
+      "impact": "Low",
+      "title": "costly-loop: Costly operations inside loop",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-18: Variables need not be initialized to zero",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 168
+    },
+    {
+      "root_cause_key": "static:empty-require-revert:contracts/CL/core/RamsesV3Factory.sol:66",
+      "kind": "static",
+      "check": "empty-require-revert",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 66,
+      "function": null,
+      "impact": "Low",
+      "title": "empty-require-revert: Empty `require()` / `revert()` Statement",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-6: Functions should not be longer than 50 lines",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 169
+    },
+    {
+      "root_cause_key": "static:empty-require-revert:contracts/CL/core/RamsesV3Pool.sol:275",
+      "kind": "static",
+      "check": "empty-require-revert",
+      "file": "contracts/CL/core/RamsesV3Pool.sol",
+      "line": 275,
+      "function": null,
+      "impact": "Low",
+      "title": "empty-require-revert: Empty `require()` / `revert()` Statement",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-4: Control structures do not follow the Solidity Style Guide",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 170
+    },
+    {
+      "root_cause_key": "static:empty-require-revert:contracts/CL/core/RamsesV3PoolDeployer.sol:22",
+      "kind": "static",
+      "check": "empty-require-revert",
+      "file": "contracts/CL/core/RamsesV3PoolDeployer.sol",
+      "line": 22,
+      "function": null,
+      "impact": "Low",
+      "title": "empty-require-revert: Empty `require()` / `revert()` Statement",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-2: Use `string.concat()` or `bytes.concat()` instead of `abi.encodePacked`",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 171
+    },
+    {
+      "root_cause_key": "static:empty-require-revert:contracts/CL/core/libraries/Oracle.sol:410",
+      "kind": "static",
+      "check": "empty-require-revert",
+      "file": "contracts/CL/core/libraries/Oracle.sol",
+      "line": 410,
+      "function": null,
+      "impact": "Low",
+      "title": "empty-require-revert: Empty `require()` / `revert()` Statement",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report L-6: Upgradeable contract not initialized",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 172
+    },
+    {
+      "root_cause_key": "static:empty-require-revert:contracts/CL/core/libraries/Oracle.sol:424",
+      "kind": "static",
+      "check": "empty-require-revert",
+      "file": "contracts/CL/core/libraries/Oracle.sol",
+      "line": 424,
+      "function": null,
+      "impact": "Low",
+      "title": "empty-require-revert: Empty `require()` / `revert()` Statement",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report L-6: Upgradeable contract not initialized",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 173
+    },
+    {
+      "root_cause_key": "static:internal-function-used-once:contracts/CL/core/libraries/Position.sol:428",
+      "kind": "static",
+      "check": "internal-function-used-once",
+      "file": "contracts/CL/core/libraries/Position.sol",
+      "line": 428,
+      "function": null,
+      "impact": "Low",
+      "title": "internal-function-used-once: Internal Function Used Only Once",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report L-6: Upgradeable contract not initialized",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 174
+    },
+    {
+      "root_cause_key": "static:large-numeric-literal:contracts/CL/core/RamsesV3Factory.sol:52",
+      "kind": "static",
+      "check": "large-numeric-literal",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 52,
+      "function": null,
+      "impact": "Low",
+      "title": "large-numeric-literal: Large Numeric Literal",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-3: `constant`s should be defined rather than using magic numbers",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 175
+    },
+    {
+      "root_cause_key": "static:large-numeric-literal:contracts/CL/core/RamsesV3Factory.sol:53",
+      "kind": "static",
+      "check": "large-numeric-literal",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 53,
+      "function": null,
+      "impact": "Low",
+      "title": "large-numeric-literal: Large Numeric Literal",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-3: `constant`s should be defined rather than using magic numbers",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 176
+    },
+    {
+      "root_cause_key": "static:large-numeric-literal:contracts/CL/core/RamsesV3Factory.sol:55",
+      "kind": "static",
+      "check": "large-numeric-literal",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 55,
+      "function": null,
+      "impact": "Low",
+      "title": "large-numeric-literal: Large Numeric Literal",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-3: `constant`s should be defined rather than using magic numbers",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 177
+    },
+    {
+      "root_cause_key": "static:large-numeric-literal:contracts/CL/core/RamsesV3Factory.sol:56",
+      "kind": "static",
+      "check": "large-numeric-literal",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 56,
+      "function": null,
+      "impact": "Low",
+      "title": "large-numeric-literal: Large Numeric Literal",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-3: `constant`s should be defined rather than using magic numbers",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 178
+    },
+    {
+      "root_cause_key": "static:large-numeric-literal:contracts/CL/core/RamsesV3Factory.sol:107",
+      "kind": "static",
+      "check": "large-numeric-literal",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 107,
+      "function": null,
+      "impact": "Low",
+      "title": "large-numeric-literal: Large Numeric Literal",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-6: Functions should not be longer than 50 lines",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 179
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/CL/core/RamsesV3Factory.sol:40",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 40,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-3: `constant`s should be defined rather than using magic numbers",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 180
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/CL/core/RamsesV3Factory.sol:41",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 41,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-3: `constant`s should be defined rather than using magic numbers",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 181
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/CL/core/RamsesV3Factory.sol:43",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 43,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-3: `constant`s should be defined rather than using magic numbers",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 182
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/CL/core/RamsesV3Factory.sol:44",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 44,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-3: `constant`s should be defined rather than using magic numbers",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 183
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/CL/core/RamsesV3Factory.sol:46",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 46,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-3: `constant`s should be defined rather than using magic numbers",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 184
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/CL/core/RamsesV3Factory.sol:47",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 47,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-3: `constant`s should be defined rather than using magic numbers",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 185
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/CL/core/RamsesV3Factory.sol:49",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 49,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-3: `constant`s should be defined rather than using magic numbers",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 186
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/CL/core/RamsesV3Factory.sol:50",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 50,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-3: `constant`s should be defined rather than using magic numbers",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 187
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/CL/core/RamsesV3Factory.sol:52",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 52,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-3: `constant`s should be defined rather than using magic numbers",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 188
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/CL/core/RamsesV3Factory.sol:53",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 53,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-3: `constant`s should be defined rather than using magic numbers",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 189
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/CL/core/RamsesV3Factory.sol:55",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 55,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-3: `constant`s should be defined rather than using magic numbers",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 190
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/CL/core/RamsesV3Factory.sol:56",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 56,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-3: `constant`s should be defined rather than using magic numbers",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 191
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/CL/core/RamsesV3Factory.sol:120",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 120,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-3: `constant`s should be defined rather than using magic numbers",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 192
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/CL/core/RamsesV3Factory.sol:128",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 128,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-3: `constant`s should be defined rather than using magic numbers",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 193
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/CL/core/RamsesV3Factory.sol:138",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 138,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-3: `constant`s should be defined rather than using magic numbers",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 194
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/CL/core/RamsesV3Factory.sol:154",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 154,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-3: `constant`s should be defined rather than using magic numbers",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 195
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/CL/core/libraries/Oracle.sol:37",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/CL/core/libraries/Oracle.sol",
+      "line": 37,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-3: `constant`s should be defined rather than using magic numbers",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 196
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/CL/core/libraries/Oracle.sol:49",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/CL/core/libraries/Oracle.sol",
+      "line": 49,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report L-3: Initializers could be front-run",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 197
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/CL/core/libraries/Oracle.sol:106",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/CL/core/libraries/Oracle.sol",
+      "line": 106,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-6: Functions should not be longer than 50 lines",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 198
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/CL/core/libraries/Oracle.sol:129",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/CL/core/libraries/Oracle.sol",
+      "line": 129,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-3: `constant`s should be defined rather than using magic numbers",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 199
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/CL/core/libraries/Oracle.sol:130",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/CL/core/libraries/Oracle.sol",
+      "line": 130,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-3: `constant`s should be defined rather than using magic numbers",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 200
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/CL/core/libraries/Oracle.sol:351",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/CL/core/libraries/Oracle.sol",
+      "line": 351,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-3: `constant`s should be defined rather than using magic numbers",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 201
+    },
+    {
+      "root_cause_key": "static:require-revert-in-loop:contracts/CL/core/RamsesV3Factory.sol:152",
+      "kind": "static",
+      "check": "require-revert-in-loop",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 152,
+      "function": null,
+      "impact": "Low",
+      "title": "require-revert-in-loop: Loop Contains `require`/`revert`",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-7: Change uint to uint256",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 202
+    },
+    {
+      "root_cause_key": "static:require-revert-in-loop:contracts/CL/core/libraries/Oracle.sol:324",
+      "kind": "static",
+      "check": "require-revert-in-loop",
+      "file": "contracts/CL/core/libraries/Oracle.sol",
+      "line": 324,
+      "function": null,
+      "impact": "Low",
+      "title": "require-revert-in-loop: Loop Contains `require`/`revert`",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-18: Variables need not be initialized to zero",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 203
+    },
+    {
+      "root_cause_key": "static:require-revert-in-loop:contracts/CL/gauge/GaugeV3.sol:366",
+      "kind": "static",
+      "check": "require-revert-in-loop",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 366,
+      "function": null,
+      "impact": "Low",
+      "title": "require-revert-in-loop: Loop Contains `require`/`revert`",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-18: Variables need not be initialized to zero",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 204
+    },
+    {
+      "root_cause_key": "static:require-revert-in-loop:contracts/CL/gauge/GaugeV3.sol:402",
+      "kind": "static",
+      "check": "require-revert-in-loop",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 402,
+      "function": null,
+      "impact": "Low",
+      "title": "require-revert-in-loop: Loop Contains `require`/`revert`",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-18: Variables need not be initialized to zero",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 205
+    },
+    {
+      "root_cause_key": "static:require-revert-in-loop:contracts/CL/gauge/GaugeV3.sol:426",
+      "kind": "static",
+      "check": "require-revert-in-loop",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 426,
+      "function": null,
+      "impact": "Low",
+      "title": "require-revert-in-loop: Loop Contains `require`/`revert`",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-18: Variables need not be initialized to zero",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 206
+    },
+    {
+      "root_cause_key": "static:require-revert-in-loop:contracts/CL/gauge/GaugeV3.sol:509",
+      "kind": "static",
+      "check": "require-revert-in-loop",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 509,
+      "function": null,
+      "impact": "Low",
+      "title": "require-revert-in-loop: Loop Contains `require`/`revert`",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-18: Variables need not be initialized to zero",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 207
+    },
+    {
+      "root_cause_key": "static:state-change-without-event:contracts/CL/core/RamsesV3Factory.sol:65",
+      "kind": "static",
+      "check": "state-change-without-event",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 65,
+      "function": null,
+      "impact": "Low",
+      "title": "state-change-without-event: State Change Without Event",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-6: Functions should not be longer than 50 lines",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 208
+    },
+    {
+      "root_cause_key": "static:state-change-without-event:contracts/CL/core/RamsesV3Pool.sol:728",
+      "kind": "static",
+      "check": "state-change-without-event",
+      "file": "contracts/CL/core/RamsesV3Pool.sol",
+      "line": 728,
+      "function": null,
+      "impact": "Low",
+      "title": "state-change-without-event: State Change Without Event",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-6: Functions should not be longer than 50 lines",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 209
+    },
+    {
+      "root_cause_key": "static:state-change-without-event:contracts/CL/core/RamsesV3Pool.sol:744",
+      "kind": "static",
+      "check": "state-change-without-event",
+      "file": "contracts/CL/core/RamsesV3Pool.sol",
+      "line": 744,
+      "function": null,
+      "impact": "Low",
+      "title": "state-change-without-event: State Change Without Event",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-6: Functions should not be longer than 50 lines",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 210
+    },
+    {
+      "root_cause_key": "static:state-change-without-event:contracts/CL/gauge/FeeCollector.sol:67",
+      "kind": "static",
+      "check": "state-change-without-event",
+      "file": "contracts/CL/gauge/FeeCollector.sol",
+      "line": 67,
+      "function": null,
+      "impact": "Low",
+      "title": "state-change-without-event: State Change Without Event",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-6: Functions should not be longer than 50 lines",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 211
+    },
+    {
+      "root_cause_key": "static:state-no-address-check:contracts/CL/gauge/FeeCollector.sol:39",
+      "kind": "static",
+      "check": "state-no-address-check",
+      "file": "contracts/CL/gauge/FeeCollector.sol",
+      "line": 39,
+      "function": null,
+      "impact": "Low",
+      "title": "state-no-address-check: Address State Variable Set Without Checks",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report L-3: Initializers could be front-run",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 212
+    },
+    {
+      "root_cause_key": "static:unchecked-return:contracts/CL/gauge/FeeCollector.sol:139",
+      "kind": "static",
+      "check": "unchecked-return",
+      "file": "contracts/CL/gauge/FeeCollector.sol",
+      "line": 139,
+      "function": null,
+      "impact": "Low",
+      "title": "unchecked-return: Unchecked Return",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-4: Control structures do not follow the Solidity Style Guide",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 213
+    },
+    {
+      "root_cause_key": "static:unchecked-return:contracts/CL/gauge/FeeCollector.sol:143",
+      "kind": "static",
+      "check": "unchecked-return",
+      "file": "contracts/CL/gauge/FeeCollector.sol",
+      "line": 143,
+      "function": null,
+      "impact": "Low",
+      "title": "unchecked-return: Unchecked Return",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-4: Control structures do not follow the Solidity Style Guide",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 214
+    },
+    {
+      "root_cause_key": "static:unchecked-return:contracts/CL/periphery/NonfungiblePositionManager.sol:191",
+      "kind": "static",
+      "check": "unchecked-return",
+      "file": "contracts/CL/periphery/NonfungiblePositionManager.sol",
+      "line": 191,
+      "function": null,
+      "impact": "Low",
+      "title": "unchecked-return: Unchecked Return",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-6: Functions should not be longer than 50 lines",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 215
+    },
+    {
+      "root_cause_key": "static:unsafe-erc20-operation:contracts/CL/gauge/FeeCollector.sol:139",
+      "kind": "static",
+      "check": "unsafe-erc20-operation",
+      "file": "contracts/CL/gauge/FeeCollector.sol",
+      "line": 139,
+      "function": null,
+      "impact": "Low",
+      "title": "unsafe-erc20-operation: Unsafe ERC20 Operation",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-4: Control structures do not follow the Solidity Style Guide",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 216
+    },
+    {
+      "root_cause_key": "static:unsafe-erc20-operation:contracts/CL/gauge/FeeCollector.sol:143",
+      "kind": "static",
+      "check": "unsafe-erc20-operation",
+      "file": "contracts/CL/gauge/FeeCollector.sol",
+      "line": 143,
+      "function": null,
+      "impact": "Low",
+      "title": "unsafe-erc20-operation: Unsafe ERC20 Operation",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-4: Control structures do not follow the Solidity Style Guide",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 217
+    },
+    {
+      "root_cause_key": "static:unsafe-oz-erc721-mint:contracts/CL/periphery/NonfungiblePositionManager.sol:159",
+      "kind": "static",
+      "check": "unsafe-oz-erc721-mint",
+      "file": "contracts/CL/periphery/NonfungiblePositionManager.sol",
+      "line": 159,
+      "function": null,
+      "impact": "Low",
+      "title": "unsafe-oz-erc721-mint: Unsafe `ERC721::_mint()`",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report M-2: `_safeMint()` should be used rather than `_mint()` wherever possible",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 218
+    },
+    {
+      "root_cause_key": "static:unspecific-solidity-pragma:contracts/CL/periphery/NonfungiblePositionManager.sol:2",
+      "kind": "static",
+      "check": "unspecific-solidity-pragma",
+      "file": "contracts/CL/periphery/NonfungiblePositionManager.sol",
+      "line": 2,
+      "function": null,
+      "impact": "Low",
+      "title": "unspecific-solidity-pragma: Unspecific Solidity Pragma",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-1: abicoder v2 is enabled by default",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 219
+    },
+    {
+      "root_cause_key": "static:unused-state-variable:contracts/CL/gauge/GaugeV3.sol:22",
+      "kind": "static",
+      "check": "unused-state-variable",
+      "file": "contracts/CL/gauge/GaugeV3.sol",
+      "line": 22,
+      "function": null,
+      "impact": "Low",
+      "title": "unused-state-variable: Unused State Variable",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-12: Use scientific notation (e.g. `1e18`) rather than exponentiation (e.g. `10**18`)",
+      "severity_hint": "Low",
+      "status": "KNOWN",
+      "score": 0.2,
+      "rank": 220
+    },
+    {
+      "root_cause_key": "static:unchecked-return-value:contracts/CL/gauge/FeeCollector.sol:139",
+      "kind": "static",
+      "check": "unchecked-return-value",
+      "file": "contracts/CL/gauge/FeeCollector.sol",
+      "line": 139,
+      "function": null,
+      "impact": "Warning",
+      "title": "unchecked-return-value: Unchecked return value",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-4: Control structures do not follow the Solidity Style Guide",
+      "severity_hint": "Warning",
+      "status": "KNOWN",
+      "score": 0.1,
+      "rank": 221
+    },
+    {
+      "root_cause_key": "static:unchecked-return-value:contracts/CL/gauge/FeeCollector.sol:143",
+      "kind": "static",
+      "check": "unchecked-return-value",
+      "file": "contracts/CL/gauge/FeeCollector.sol",
+      "line": 143,
+      "function": null,
+      "impact": "Warning",
+      "title": "unchecked-return-value: Unchecked return value",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-4: Control structures do not follow the Solidity Style Guide",
+      "severity_hint": "Warning",
+      "status": "KNOWN",
+      "score": 0.1,
+      "rank": 222
+    },
+    {
+      "root_cause_key": "static:unchecked-return-value:contracts/CL/periphery/NonfungiblePositionManager.sol:191",
+      "kind": "static",
+      "check": "unchecked-return-value",
+      "file": "contracts/CL/periphery/NonfungiblePositionManager.sol",
+      "line": 191,
+      "function": null,
+      "impact": "Warning",
+      "title": "unchecked-return-value: Unchecked return value",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-6: Functions should not be longer than 50 lines",
+      "severity_hint": "Warning",
+      "status": "KNOWN",
+      "score": 0.1,
+      "rank": 223
+    },
+    {
+      "root_cause_key": "static:reentrancy:contracts/CL/core/RamsesV3Factory.sol:176",
+      "kind": "static",
+      "check": "reentrancy",
+      "file": "contracts/CL/core/RamsesV3Factory.sol",
+      "line": 176,
+      "function": null,
+      "impact": "Warning",
+      "title": "reentrancy: Possible reentrancy in `RamsesV3Factory.setFee(address,uint24)`",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-6: Functions should not be longer than 50 lines",
+      "severity_hint": "Warning",
+      "status": "KNOWN",
+      "score": 0.1,
+      "rank": 224
+    },
+    {
+      "root_cause_key": "static:missing-return:contracts/CL/core/RamsesV3Pool.sol:192",
+      "kind": "static",
+      "check": "missing-return",
+      "file": "contracts/CL/core/RamsesV3Pool.sol",
+      "line": 192,
+      "function": null,
+      "impact": "Warning",
+      "title": "missing-return: Not all execution paths have assigned return values",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-4: Control structures do not follow the Solidity Style Guide",
+      "severity_hint": "Warning",
+      "status": "KNOWN",
+      "score": 0.1,
+      "rank": 225
+    },
+    {
+      "root_cause_key": "static:reentrancy:contracts/CL/core/RamsesV3Pool.sol:293",
+      "kind": "static",
+      "check": "reentrancy",
+      "file": "contracts/CL/core/RamsesV3Pool.sol",
+      "line": 293,
+      "function": null,
+      "impact": "Warning",
+      "title": "reentrancy: Possible reentrancy in `RamsesV3Pool.mint(address,uint256,int24,int24,uint128,bytes)`",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-4: Control structures do not follow the Solidity Style Guide",
+      "severity_hint": "Warning",
+      "status": "KNOWN",
+      "score": 0.1,
+      "rank": 226
+    },
+    {
+      "root_cause_key": "static:reentrancy:contracts/CL/gauge/FeeCollector.sol:144",
+      "kind": "static",
+      "check": "reentrancy",
+      "file": "contracts/CL/gauge/FeeCollector.sol",
+      "line": 144,
+      "function": null,
+      "impact": "Warning",
+      "title": "reentrancy: Possible reentrancy in `FeeCollector.collectProtocolFees(contract IRamsesV3Pool)`",
+      "found_by": [
+        "wake"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "known": "bot report NC-4: Control structures do not follow the Solidity Style Guide",
+      "severity_hint": "Warning",
+      "status": "KNOWN",
+      "score": 0.1,
+      "rank": 227
+    }
+  ],
+  "repro_results": {
+    "Repro_01_foundry": {
+      "status": "Failure",
+      "reason": "property_claimed_le_funded"
+    },
+    "Repro_02_foundry": {
+      "status": "Failure",
+      "reason": "property_owed_le_funded"
+    },
+    "Repro_03_foundry": {
+      "status": "Failure",
+      "reason": "property_seconds_le_period"
+    },
+    "Repro_04_medusa": {
+      "status": "Failure",
+      "reason": "property_seconds_le_period"
+    },
+    "Repro_05_medusa": {
+      "status": "Failure",
+      "reason": "property_owed_le_funded"
+    },
+    "Repro_06_medusa": {
+      "status": "Failure",
+      "reason": "property_owed_le_funded"
+    },
+    "Repro_07_medusa": {
+      "status": "Failure",
+      "reason": "SPL()"
+    },
+    "Repro_08_foundry": {
+      "status": "Success",
+      "reason": ""
+    },
+    "Repro_09_foundry": {
+      "status": "Failure",
+      "reason": "property_owed_le_funded"
+    },
+    "Repro_10_foundry": {
+      "status": "Failure",
+      "reason": "property_seconds_le_period"
+    },
+    "Repro_11_medusa": {
+      "status": "Failure",
+      "reason": "property_seconds_le_period"
+    },
+    "Repro_12_medusa": {
+      "status": "Failure",
+      "reason": "property_owed_le_funded"
+    },
+    "Repro_13_medusa": {
+      "status": "Failure",
+      "reason": "SPL()"
+    },
+    "Repro_14_medusa": {
+      "status": "Failure",
+      "reason": "property_seconds_le_period"
+    }
+  },
+  "notes": []
+}

@@ -1,0 +1,118 @@
+318|X02|burn path broken|Connector burn operations work.|Burn sUSD via SNXV3 connector.
+319|D01|decimal assumption|Connector TVL handles non-18-decimal collateral.|Use collateral with non-18 decimals.
+320|G09|killed external pool blocks close|Positions can be closed even if an external pool is killed.|Curve pool killed.
+321|X03|missing unchecked blocks DoS|Library math doesn't overflow-revert on intermediate values.|Compute TVL with large intermediates.
+322|G08|excess native fee not returned|Excess native fees forwarded for messaging are refunded.|lzSend forwards full balance.
+323|X02|chain-specific integration broken|Integrations work on every supported chain.|Use Convex booster on Arbitrum/Polygon.
+324|X01|health factor check wrong|Health-factor checks use the variable consistently.|Increase minimum health factor.
+325|A02|first depositor loss|The first depositor cannot lose funds to share inflation.|Inflate TokenizedStrategy share value.
+326|T01|deposit between loss report and auction|Users cannot deposit between a loss report and its settlement to profit from others.|Deposit after keeper reports loss.
+327|G05|admin dust threshold locks funds|Admin parameters cannot be set to values that lock user funds.|Management raises dustThreshold.
+328|A01|output token equals LP token|Accounting handles the case where the output token is one of the LP tokens.|Set output token = lpToken.
+329|G02|drain deposit vault|Pending deposit vaults cannot be drained through crafted parameters.|Abuse initialLongToken/initialShortToken.
+330|S04|stale borrowing fees|Fees are updated before they're used.|Call path skips fee update.
+331|S03|keeper undercompensated|Keepers are compensated for the gas they spend.|Execute withdrawal with underestimated gas.
+332|T03|wrong block number on L2|Block-number tracking uses the correct chain semantics.|ADL block tracking on Arbitrum.
+333|G03|no slippage on ADL|ADL operations have slippage protection.|Execute ADL with price move.
+334|G11|long revert reasons waste keeper gas|Untrusted revert data cannot grief keepers.|Return long revert message.
+335|T03|price gaps break limit orders|Limit orders behave correctly across price gaps.|Price jumps past limit.
+336|G11|faked revert length|Untrusted revert data cannot disrupt execution.|Fake revert reason length.
+337|G03|user slippage ignored|User-specified slippage is respected.|Decrease order with slippage.
+338|G08|no way to change claimable factor|Admins can configure parameters needed for users to claim.|Claim collateral.
+339|G08|inverted comparison|Claim conditions are logically correct.|Claim collateral.
+340|F01|fee receiver double paid|Fee receivers get exactly the fees owed.|Distribute borrow fees.
+341|A01|duplicate market in path|Accounting handles repeated markets in a swap path.|Swap path ending with duplicate market.
+342|F02|wrong fee portion in pool value|Pool value uses the correct portion of fees.|Compute pool value.
+343|T02|free look into future|Orders cannot be used to get a free look at future prices.|Place limit order and execute later.
+344|G09|incomplete error handling|Failed executions are handled so requests can be cancelled/frozen.|Execution fails.
+345|X01|wrong open interest|Open-interest values used for price impact are correct.|Update nextOpenInterest.
+346|X01|wrong parameter order|Function calls pass arguments in the correct order.|Call with swapped params.
+347|G03|no slippage on withdrawal|Withdrawals have slippage protection.|Withdraw without swap path.
+348|F02|unpaid funding fees subtracted|Funding fees owed are accounted to the right party.|Compute funding fees.
+349|O01|stale price via long swap path|Orders cannot execute against stale prices through crafted swap paths.|MarketIncrease with long swapPath.
+350|T03|block range handling|ADL uses the correct block range.|Large block range.
+351|G08|execution fee refund wrong|Execution-fee refunds go to the right user in the right amount.|Refund execution fee.
+352|P01|single precision for min/max|Price precision works for both min and max prices.|Use extreme prices.
+353|L07|liquidation after requirement change|Fully collateralised positions aren't liquidated due to parameter changes.|Change collateral requirement.
+354|O02|negative prices cancel orders|Orders aren't wrongly cancelled on invalid price values.|Negative price reported.
+355|O01|delayed orders wrong price|Delayed orders execute at the correct price.|Delay order execution.
+356|O02|empty feed price cancels orders|Orders aren't wrongly cancelled when a feed is empty.|Empty feed price.
+357|O02|insufficient oracle validation|Oracle data is fully validated.|Feed invalid oracle data.
+358|S03|gas spikes block execution|Order execution remains possible during gas spikes.|Gas spike after outage.
+359|P01|funding fee rounding|Funding fee rounding doesn't leak value.|Small funding fees.
+360|L07|orders cannot execute to prevent liquidation|Users can execute protective orders before liquidation.|Order cannot execute, liquidation happens.
+361|G09|paused collateral blocks cancel|Users can cancel orders even if collateral tokens are paused.|Pause collateral token.
+362|G04|auto-adjusted orders revert|Auto-adjusted orders execute.|Single-sided deposit auto-adjust.
+363|A01|collateral halved|Auto-adjusted deposits keep their collateral value.|Single-sided deposit auto-adjust.
+364|T02|keeper cancels with old blocks|Keepers cannot cancel orders using stale blocks.|Keeper uses old block.
+365|T03|unnecessary delay|Orders aren't delayed beyond design.|Limit order delayed one block.
+366|G03|slippage not respected on failed swap|Slippage holds even if a related swap fails.|PnL swap fails.
+367|S04|fee state updated after checks|Fee state is updated before checks that depend on it.|Liquidation check before fee update.
+368|F01|fees charged while disabled|Fees aren't charged when the feature is disabled.|Decrease disabled.
+369|L02|zero oracle price blocks liquidation|Liquidations work even with extreme oracle prices.|Oracle price zero.
+370|O01|previous block price used|Trades use the correct block's price.|Bid/ask drops to zero.
+371|L01|PnL counted as collateral|Collateral checks don't count PnL incorrectly.|Auto-close check.
+372|L07|ADL candidate check missing|ADL only applies to eligible positions.|Position no longer ADL candidate.
+373|G13|cross-chain oracle replay|Oracle signatures cannot be replayed across chains.|Replay oracle data.
+374|O01|sequencer check missing|L2 sequencer status is checked before using prices.|Sequencer down.
+375|F01|fee receiver unpaid|Fee receivers get paid on every path.|Liquidation with collateral covering funding fee.
+376|F05|virtual impact bypass|Price-impact protections cannot be bypassed by splitting trades.|Structure trades to bypass virtual impact.
+377|G03|no slippage for unswappable collateral|Slippage applies to all collateral types.|Collateral cannot swap to PnL token.
+378|R06|multiple claims wrong total|Multiple claims in one time slot pay the correct total.|Claim collateral twice in slot.
+379|G06|disabled feature cancels pending|Pending requests aren't cancelled because a feature was disabled after creation.|Disable feature after request.
+380|S03|keeper fails requests for fees|Keepers cannot profit by failing user requests.|Keeper fails deposit.
+381|P01|multiply after divide|Calculations multiply before dividing.|Small values.
+382|S03|keeper fee too small on cancel|Keepers are paid adequately for cancellations.|Execute deposit fails.
+383|O03|oracle tampering|Oracle prices cannot be tampered with.|Tamper oracle.
+384|X01|adjusted amounts wrong|Token amount adjustments are computed correctly.|Compute adjusted amounts.
+385|G04|range validation wrong|Config validation matches its description.|Set out-of-range value.
+386|G04|market enabled not checked|Disabled markets reject new activity.|Swap/ADL on disabled market.
+387|X03|bounded subtraction wrong|Bounded arithmetic returns bounded results.|boundedSub edge.
+388|P01|strike precision|Strike price calculations keep precision.|Compute strike.
+389|T02|settlement anticipation|Option settlement cannot be anticipated to harm users.|Anticipate put settlement.
+390|A01|donation breaks settle|Direct token donations cannot break settlement.|Transfer collateral to vault.
+391|G05|NFT locked|Recovered NFTs aren't permanently locked.|Call recoverERC721.
+392|A02|deposit/redeem immediate profit|Depositing and redeeming in one go yields no profit.|Deposit then redeem.
+393|G04|bond reverts at times|Bonding works at all times when enabled.|Bond when putOptionsRequired.
+394|D01|oracle precision mismatch|Oracle decimals are scaled correctly.|Use oracle with unexpected precision.
+395|G04|peg module forced revert|Peg-stability functions cannot be forced to revert.|Force lowerDepeg revert.
+396|A06|assumes ownership of all LP|Accounting counts only protocol-owned liquidity.|ReLP with external LP.
+397|F05|bond discounts drain reserves|Bond discounts cannot drain reserves.|Bond WETH repeatedly.
+398|A05|free swaps|Swaps always charge the correct rate.|Swap WETH to RDPX for free.
+399|L06|OTM options never settled|Out-of-money options can be settled.|Redeem bond receipt without settling.
+400|G03|min amounts wrong|Minimum output amounts are computed correctly.|reLP with wrong min.
+401|X01|price calls wrong order|Price lookups are in the correct order.|Curve swap price order.
+402|G03|missing slippage on addLiquidity|Liquidity adds have slippage protection.|Sandwich addLiquidity.
+403|G02|owner not updated on transfer|Ownership records update on token transfer.|Transfer decaying bond.
+404|T01|sandwich reLP|Re-liquidity operations are sandwich-resistant.|User controls bond timing.
+405|A02|early depositor manipulates share price|Early depositors cannot manipulate share price against later depositors.|Manipulate LP token price per share.
+406|T03|funding timestamp time travel|Changing funding duration doesn't move past timestamps.|Change fundingDuration.
+407|G08|delegated ETH loss|Delegated funds aren't lost to bond fulfilment.|Delegate ETH fulfilled by decaying bonds.
+408|T02|timing avoids premium|Users cannot time actions to avoid paying the correct premium.|Time bond call.
+409|G08|cannot withdraw one side|Users can withdraw each asset independently.|Withdraw RDPX when WETH withdrawn is zero.
+410|G03|no slippage for bonders|Bonders have slippage protection.|Sandwich bond.
+411|A01|missing sync|Accounting syncs after external balance changes.|Balance changes without sync.
+412|A01|swap amount wrong|Re-liquidity swap amounts are correct.|ReLP swap.
+413|G06|pause bypass|Paused state is enforced in every function.|Redeem while paused.
+414|G10|unchecked approve|Approve return values are checked.|Approve returns false.
+415|T01|block.timestamp deadline|Deadlines aren't set to the current block timestamp.|MEV around deadline.
+416|G10|unsafe transfer|Token transfers use safe wrappers.|Non-standard ERC20.
+417|O03|slot0 price manipulation|Reallocation uses manipulation-resistant prices.|Manipulate slot0, reallocate.
+418|L05|bypass negative margin check|Liquidators cannot leave losses to the protocol.|Bypass remaining negative margin check.
+419|A01|pair steals another's liquidity|Pairs sharing a pool cannot take each other's liquidity.|Reallocate across pairs on same pool.
+420|X01|wrong transfer source|Liquidation transfers pull from the correct party.|Negative remainingMargin liquidation.
+421|O03|liquidity manipulation|Trading liquidity cannot be manipulated unfairly.|Manipulate liquidity when trading.
+422|S04|IRM params updated without accrual|Interest accrues before interest-rate parameters change.|Update IRM params.
+423|P01|negative tick rounding|Price conversions round correctly for negative ticks.|Negative ticks.
+424|O01|stale Chainlink|Oracle reads reject stale prices.|Stale latestRoundData.
+425|L02|remove position DoS blocks liquidation|Positions cannot be made unliquidatable.|DoS _removePosition.
+426|L02|blacklisted recipient blocks liquidation|Liquidation cannot be blocked by a blacklisted recipient.|Set recipient to blacklisted address.
+427|G08|excess sent to market|Excess tokens go to the rightful party.|Reallocate with excess quote.
+428|O04|wrong price for quote pairs|Price feeds return correct prices for quote pairs.|Query quote pair price.
+429|G07|ERC777 reentrancy steals fees|Fee balances cannot be stolen via token callbacks.|ERC777 callback reentrancy.
+430|A01|partial transfers wrong storage|Partial transfers update storage correctly.|Partial transfer.
+431|G04|premia calc DoS|Premium calculations never DoS.|Edge premium values.
+432|X03|removed liquidity underflow|Liquidity accounting doesn't underflow to lock deposits.|Underflow removedLiquidity.
+433|R05|fees exceed earned|Fees paid to a user never exceed fees earned by their liquidity.|Edge rounding in fee accounting.
+434|G07|reentrancy on uninit pool|Uninitialised pools cannot be reentered to corrupt premiums.|Reenter uninitialised pool.
+435|G13|callback validation birthday attack|Callback validation cannot be bypassed by address collisions.|Birthday attack on validateCallback.
