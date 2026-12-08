@@ -2,10 +2,10 @@
  "schema": "agentsmith-release/1",
  "note": "The ONE release baseline. Every production machine must run `candidate.image` once approved; scripts/release-check.ts compares production with this file and exits non-zero on any drift. Update this file in the same commit as a new release candidate; set `approved` only when the owner approves it.",
  "candidate": {
-  "commit": "3a632eb68314226e953d10d19c4b903cf32b6907",
-  "image": "registry.fly.io/agentsmith-hub@sha256:0f5a0865085c30b3d9c36ed73d0bbf76ad63ab3074ac585ae8ef3065fd027378",
+  "commit": "d2edbe4c058db02fdcade87bab44df5b81c0a41d",
+  "image": "registry.fly.io/agentsmith-hub@sha256:82921838023150c49064bef0bbdc54cbee6960f74a2aaa14b36800ea7af4bb1d",
   "smoke": "41/41",
-  "built_on": "2026-12-06",
+  "built_on": "2026-12-08",
   "analyzer": "structural-solidity/2 (specialists 1 + storage-reference writes, execution validators 1)",
   "migrations": [
    "0001",
@@ -27,27 +27,34 @@
    "0049",
    "0051",
    "0052",
-   "0053"
+   "0053",
+   "0054",
+   "0055"
   ]
  },
  "approved": {
-  "commit": "3a632eb",
-  "image": "registry.fly.io/agentsmith-hub@sha256:0f5a0865085c30b3d9c36ed73d0bbf76ad63ab3074ac585ae8ef3065fd027378",
-  "approved_on": "2026-12-06",
-  "served_assets_sha256": "217a8a687ad6e0e806f0838844deffd163f3deb890bdd2a56965b4ff23255024",
-  "scope": "TSK standing approval to merge and deploy (eval/brief/TSK-DECISIONS.md #20); study library 2026 cutoff (decisions 29/30: entries 1072 -> 897), foundry/2 and fuzz-rules candidates merged but not wired into the live cycle. No migration (same set; 0008, 0035 and 0050 excluded). Checks: npm ci, typecheck 0, unit 2769 passed / 95 skipped (247 files), build 0, image smoke 41/41, push PASS. fly deploy --image. scripts/post-deploy-check.sh 3a632eb: served_commit 3a632eb68314, 52 assets, mismatches 0. /hub/readiness, /hub/live-tv and /v1/brain/readiness still 401 without login. Autopilot stays off."
+  "commit": "d2edbe4",
+  "image": "registry.fly.io/agentsmith-hub@sha256:82921838023150c49064bef0bbdc54cbee6960f74a2aaa14b36800ea7af4bb1d",
+  "approved_on": "2026-12-08",
+  "served_assets_sha256": "158703bc4d459ea61c6a0b59d91ccdf39b64082ab3481c4b1cf7292095f6033d",
+  "scope": "TSK's deploy of 8 Dec 2026 (typed \"deploy\" in the preparing session and again in the deploying session): merge claude/hub-report-tab (05071b5) to main: Report tab (0054), X bounty feed, hack notes inbox and hunt tick (0055), scope-label fix. Grok's OK on 0054/0055 was not sought: released on TSK's direct word. Migrations: pre-flight (read-only) found exactly 0001-0007, 0011-0017, 0034, 0036, 0049, 0051-0053 and no hunt_reports/hack_notes table; one-off --rm machine printed Applied 0054_hunt_reports.sql and Applied 0055_x_bounty_feed.sql only. 0008, 0035 and 0050 excluded. Checks: npm ci, typecheck 0, unit 2848 passed / 0 failed / 98 skipped (251 files; full git history, core.abbrev 7), build 0, image smoke 41/41 (TSK allowed the base image's links to be kept for the unpack), push PASS. Integration (preparing session, same tree): 728 passed, 7 failed, the same 7 that fail on main (need a tools image). fly deploy --image; bounty-collector-3 and autopilot updated to the same image; bounty-enrich could not be updated (insufficient memory on its host, 3 tries) and still runs the previous image until TSK OKs a recreate. scripts/post-deploy-check.sh d2edbe4: served_commit d2edbe4c058d, 54 assets, mismatches 0. No runtime grants applied (production still runs as the owner role; R1 not applied). Autopilot switch, worker and council tokens untouched."
  },
  "previous": {
   "api": {
-   "commit": "b26905886018491cc8ab1f7f5b4954d0abe290a9",
-   "image": "registry.fly.io/agentsmith-hub@sha256:17df8a41dfb1af5e5607a39fe9718c1ceb0a1263f95896f6fee65b1637154d15",
-   "served_assets_sha256": "62fc2c6c908882baea199c9be0e6cab17cf3388646f97f67954ad5e8178c4e44",
-   "note": "scripts/post-deploy-check.sh b269058 (2026-12-06): 52 assets, mismatches 0. Replaced by 3a632eb."
+   "commit": "3a632eb68314226e953d10d19c4b903cf32b6907",
+   "image": "registry.fly.io/agentsmith-hub@sha256:0f5a0865085c30b3d9c36ed73d0bbf76ad63ab3074ac585ae8ef3065fd027378",
+   "served_assets_sha256": "217a8a687ad6e0e806f0838844deffd163f3deb890bdd2a56965b4ff23255024",
+   "note": "scripts/post-deploy-check.sh 3a632eb (2026-12-06): 52 assets, mismatches 0. Replaced by d2edbe4."
   },
   "collector": {
    "commit": "d6d7269b5ce8d7faa49646ef1bb6c9534b4e3f78",
    "image": "registry.fly.io/agentsmith-hub@sha256:2239b15a37332c83bc5c3b584616dbd1dffba62edd50d40470f59bbd335187d3",
    "note": "bounty-collector-2 still runs this image: Fly refused the update twice (insufficient CPUs on its host); recreate waits for the owner's word"
+  },
+  "enrich": {
+   "commit": "3a632eb68314226e953d10d19c4b903cf32b6907",
+   "image": "registry.fly.io/agentsmith-hub@sha256:0f5a0865085c30b3d9c36ed73d0bbf76ad63ab3074ac585ae8ef3065fd027378",
+   "note": "bounty-enrich (7812921a673928) still runs this image: Fly refused the update to d2edbe4 three times on 2026-12-08 (insufficient memory on its host); recreate waits for the owner's word"
   }
  },
  "critical_fixes": [
