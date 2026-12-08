@@ -43,7 +43,10 @@ export function classifyEligibility(r: Resolution): Eligibility {
   const chains = arr(val(r, "chains"));
   const smartContract = scopeWords.some((a) => SMART_CONTRACT.test(a)) || chains.length > 0;
   const webOnly = scopeWords.length > 0 && scopeWords.every((a) => WEB_ONLY.test(a.trim())) && chains.length === 0;
-  const engineSuitable = smartContract && !!canonical;
+  // An X scout entry at official-link trust points at the project's own page (docs, SECURITY.md): a real programme page with no
+  // platform. x-feed.ts sets officialUrl only at that trust level, so the source of the field is the test.
+  const selfHostedPage = !canonical && !!officialUrl && r.resolved["officialUrl"]?.source === "x-scout";
+  const engineSuitable = smartContract && (!!canonical || selfHostedPage);
 
   const confirmable: Eligibility["confirmable"] = r.verification === "official_confirmed" ? "already_official"
     : platform && AUTO_CONFIRMABLE.has(platform) ? "automated" : "manual_only";
@@ -52,7 +55,8 @@ export function classifyEligibility(r: Resolution): Eligibility {
 
   if (INCIDENT_RECOVERY.test(title)) { reasons.push("a recovery/forensics bounty: pays for recovering funds or identifying an attacker, not for reporting a vulnerability"); return { tier: "ineligible", engineSuitable: false, confirmable, reasons }; }
   if (maxReward === undefined || maxReward === null) { reasons.push("no reward is stated by any source"); return { tier: "ineligible", engineSuitable, confirmable, reasons }; }
-  if (!canonical) { reasons.push("no recognised official programme URL, so no repository can be found yet"); return { tier: "out_of_engine_scope", engineSuitable: false, confirmable, reasons }; }
+  if (selfHostedPage) reasons.push("the official link is the project's own page, not a bounty platform: the project pays directly");
+  if (!canonical && !selfHostedPage) { reasons.push("no recognised official programme URL, so no repository can be found yet"); return { tier: "out_of_engine_scope", engineSuitable: false, confirmable, reasons }; }
   if (webOnly) { reasons.push("web/app scope only; this engine analyses smart contracts"); return { tier: "out_of_engine_scope", engineSuitable: false, confirmable, reasons }; }
   if (!smartContract) { reasons.push("no smart-contract or blockchain scope is stated"); return { tier: "out_of_engine_scope", engineSuitable: false, confirmable, reasons }; }
 
