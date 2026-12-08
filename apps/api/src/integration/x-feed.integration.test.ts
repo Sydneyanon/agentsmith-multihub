@@ -213,6 +213,20 @@ describe.skipIf(skipIntegration)("X bounty feed and hack notes (0055)", () => {
     expect((await req(TOKEN, "GET", "/v1/bounties/hacks/00000000-0000-4000-8000-000000000000")).statusCode).toBe(404);
   });
 
+  it("the hunting session's reads: claude only reads hunt ticks and hack notes; grok, gpt, the x_scout token and the owner token are refused", async () => {
+    for (const u of ["/v1/council/participant/hunting", "/v1/council/participant/hack-notes"]) {
+      for (const t of [grok.token, gpt.token]) expect((await req(t, "GET", u)).statusCode, u).toBe(403);
+      expect((await req(scout.token, "GET", u)).json().error, u).toBe("scope_not_allowed");
+      for (const t of [TOKEN, null]) expect((await req(t, "GET", u)).statusCode, u).toBe(401);
+    }
+    const notes = await req(claude.token, "GET", "/v1/council/participant/hack-notes?days=60");
+    expect(notes.statusCode, notes.body).toBe(200);
+    expect(notes.json().items.map((n: Item) => n.protocol)).toEqual((await req(TOKEN, "GET", "/v1/bounties/hacks?days=60")).json().items.map((n: Item) => n.protocol));
+    expect((await req(claude.token, "GET", "/v1/council/participant/hack-notes?before=yesterday")).statusCode).toBe(400);
+    const hunting = await req(claude.token, "GET", "/v1/council/participant/hunting");
+    expect(hunting.statusCode, hunting.body).toBe(200);
+    expect(hunting.json()).toEqual((await req(TOKEN, "GET", "/v1/bounties/hunting")).json());
+  });
   it("a recent hack in the same kind of code gives a visible, explained boost; the public feed shows only its size", async () => {
     const it = (await board()).find((i) => i.id === posted[3]!.programme.id)!; // Marginfi, rust
     expect(it.hack_boost).toMatch(/^hack boost \+\d+.*SYNTHETIC a was hacked on 2026-11-25 \(\$2M lost\) in the same kind of code \(rust\)/);

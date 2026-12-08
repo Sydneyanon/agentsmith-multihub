@@ -8,7 +8,7 @@ import { dbRejection, isCouncilParticipantRequest, scopeAllows } from "./api.js"
 import { parseParticipantToken, redactParticipantTokens } from "./tokens.js";
 
 /**
- * Council scope, without a database: a participant token reaches ONLY the ten participant routes (0053 added the three bounty-scout routes, 0054 the claude-only hunt-report route, 0055 the grok-only hack-note route); an x_scout token reaches only two of them; every other route (approvals,
+ * Council scope, without a database: a participant token reaches ONLY the twelve participant routes (the last two are the hunting session's claude-only reads; 0053 added the three bounty-scout routes, 0054 the claude-only hunt-report route, 0055 the grok-only hack-note route); an x_scout token reaches only two of them; every other route (approvals,
  * research, bounties, intake, operations, engine, Council owner routes...) refuses it exactly like a wrong operator token. And the
  * operator token is not accepted on the participant routes.
  */
@@ -18,7 +18,10 @@ const limiter = () => new AuthFailureLimiter({ perClientMax: 1e6, globalMax: 1e6
 
 describe("participant-route delegation is exact", () => {
   const id = "0b6c3c0e-8d7e-4c55-9d38-5f0f8f1f3a11";
-  it("matches exactly the ten participant routes", () => {
+  it("matches exactly the twelve participant routes", () => {
+    expect(isCouncilParticipantRequest("GET", "/v1/council/participant/hunting")).toBe(true);
+    expect(isCouncilParticipantRequest("GET", "/v1/council/participant/hack-notes?days=60")).toBe(true);
+    expect(isCouncilParticipantRequest("POST", "/v1/council/participant/hunting")).toBe(false);
     expect(isCouncilParticipantRequest("POST", "/v1/council/participant/hack-notes")).toBe(true);
     expect(isCouncilParticipantRequest("POST", "/v1/council/participant/hunt-reports")).toBe(true);
     expect(isCouncilParticipantRequest("GET", "/v1/council/participant/bounty-suggestions?status=rejected")).toBe(true);
@@ -41,8 +44,8 @@ describe("participant-route delegation is exact", () => {
     // 0054: only POST of the exact path; the owner's report routes are never participant routes
     ["GET", "/v1/council/participant/hunt-reports"], ["PUT", "/v1/council/participant/hunt-reports"], ["POST", "/v1/council/participant/hunt-reports/"], ["POST", "/v1/council/participant/hunt-reports/some-slug"],
     ["GET", "/v1/bounties/reports"], ["GET", "/v1/bounties/reports/some-slug"], ["POST", "/v1/bounties/reports"],
-    // 0055: only POST of the exact hack-notes path; the owner's hack, hunt and dismiss routes are never participant routes
-    ["GET", "/v1/council/participant/hack-notes"], ["PUT", "/v1/council/participant/hack-notes"], ["POST", "/v1/council/participant/hack-notes/"], ["POST", `/v1/council/participant/hack-notes/${id}`],
+    // hack-notes: only POST (grok) and GET (claude's read) of the exact path; the owner's hack, hunt and dismiss routes are never participant routes
+    ["GET", "/v1/council/participant/hack-notes/"], ["GET", "/v1/council/participant/hunting/"], ["PUT", "/v1/council/participant/hunting"], ["PUT", "/v1/council/participant/hack-notes"], ["POST", "/v1/council/participant/hack-notes/"], ["POST", `/v1/council/participant/hack-notes/${id}`],
     ["GET", "/v1/bounties/hacks"], ["GET", `/v1/bounties/hacks/${id}`], ["GET", "/v1/bounties/hunting"], ["POST", `/v1/bounties/${id}/hunt`], ["POST", `/v1/bounties/suggestions/${id}/dismiss`],
   ] as const) it(`does not match ${m} ${u}`, () => { expect(isCouncilParticipantRequest(m, u)).toBe(false); });
 });
@@ -55,7 +58,7 @@ describe("a participant token can call no route but the participant routes", () 
   it("registers the Council owner and participant routes", () => {
     const council = routes.filter((r) => r.url.startsWith("/v1/council/")).map((r) => `${r.method} ${r.url}`);
     expect(council.filter((r) => r.includes("/participant/")).filter((r) => !r.startsWith("HEAD")).sort()).toEqual([
-      "GET /v1/council/participant/bounty-suggestions", "GET /v1/council/participant/me", "GET /v1/council/participant/threads", "GET /v1/council/participant/threads/:id", "POST /v1/council/participant/bounty-suggestions", "POST /v1/council/participant/hack-notes", "POST /v1/council/participant/hunt-reports", "POST /v1/council/participant/scout-runs", "POST /v1/council/participant/threads", "POST /v1/council/participant/threads/:id/messages"]);
+      "GET /v1/council/participant/bounty-suggestions", "GET /v1/council/participant/hack-notes", "GET /v1/council/participant/hunting", "GET /v1/council/participant/me", "GET /v1/council/participant/threads", "GET /v1/council/participant/threads/:id", "POST /v1/council/participant/bounty-suggestions", "POST /v1/council/participant/hack-notes", "POST /v1/council/participant/hunt-reports", "POST /v1/council/participant/scout-runs", "POST /v1/council/participant/threads", "POST /v1/council/participant/threads/:id/messages"]);
     expect(council.length).toBeGreaterThan(14);
   });
 
@@ -132,6 +135,15 @@ describe("TALK ONLY: nothing outside the Council module reads Council records", 
     };
     walk(join(root, "apps")); walk(join(root, "scripts"));
     expect(offenders).toEqual([]);
+  });
+});
+
+describe("the hunting session's reads stay out of the x_scout scope", () => {
+  it("an x_scout token cannot read hunt ticks or hack notes; a council_post token reaches the routes", () => {
+    for (const u of ["/v1/council/participant/hunting", "/v1/council/participant/hack-notes", "/v1/council/participant/hack-notes?days=60"]) {
+      expect(scopeAllows("x_scout", "GET", u), u).toBe(false);
+      expect(scopeAllows("council_post", "GET", u), u).toBe(true);
+    }
   });
 });
 

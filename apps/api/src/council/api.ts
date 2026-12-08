@@ -7,7 +7,8 @@ import { grokNotifier, shouldPushToGrok, type GrokNotifier } from "./grok-webhoo
 import { CouncilError, DEFAULT_POST_LIMITS, type PostLimits, createThread, getThread, globalKill, listThreads, openWorkThread, postAiMessage, postOwnerMessage, setGlobalKill, threadEvent, threadEvents } from "./store.js";
 import { scoutRunBody, scoutView, SuggestionError, submitScoutRun, submitSuggestion, suggestionBody } from "../bounties/suggestions.js";
 import { HuntReportError, huntReportBody, submitHuntReport } from "../bounties/hunt-reports.js";
-import { HackNoteError, hackNoteBody, submitHackNote } from "../bounties/hack-notes.js";
+import { huntingList } from "../bounties/hunt-select.js";
+import { HackNoteError, hackNoteBody, hackQuery, listHackNotes, submitHackNote } from "../bounties/hack-notes.js";
 import { CouncilTokenError, type TokenScope, issueParticipantToken, listParticipantTokens, participantTokenFromHeader, revokeParticipantToken, verifyParticipantToken } from "./tokens.js";
 
 /**
@@ -54,6 +55,9 @@ const PARTICIPANT_ROUTES: Array<[string, RegExp]> = [
   ["POST", /^\/v1\/council\/participant\/hunt-reports$/],
   // 0055: grok posts a free-text hack note (grok only; append-only, never fetched)
   ["POST", /^\/v1\/council\/participant\/hack-notes$/],
+  // the scheduled Claude hunting session reads what the owner ticked and Grok's hack notes (claude only; read-only)
+  ["GET", /^\/v1\/council\/participant\/hunting$/],
+  ["GET", /^\/v1\/council\/participant\/hack-notes$/],
 ];
 /**
  * What each token scope may call (exact method + raw path; nothing else). council_post: every participant route. x_scout (grok only):
@@ -331,5 +335,21 @@ export function registerCouncilRoutes(app: FastifyInstance, pool: Pool | undefin
       const rejected = dbRejection(reply, error); if (rejected) return rejected;
       return councilFailure(reply, error);
     }
+  });  // The hunting session's two reads, claude only: the owner's hunt ticks (what to hunt) and Grok's hack notes (what to learn from).
+  // Same data as the owner routes GET /v1/bounties/hunting and /v1/bounties/hacks; nothing is written.
+  const onlyClaudeReads = (participant: Participant, reply: FastifyReply) => participant === "claude" ? null : reply.code(403).send({ error: "participant_not_allowed", message: "only claude reads this" });
+  app.get("/v1/council/participant/hunting", { onRequest: participantAuth }, async (request, reply) => {
+    try {
+      if (onlyClaudeReads(me(request).participant, reply)) return reply;
+      reply.header("cache-control", "no-store");
+      return await huntingList(pool!);
+    } catch (error) { return scoutFailure(reply, error); }
+  });
+  app.get("/v1/council/participant/hack-notes", { onRequest: participantAuth }, async (request, reply) => {
+    try {
+      if (onlyClaudeReads(me(request).participant, reply)) return reply;
+      reply.header("cache-control", "no-store");
+      return await listHackNotes(pool!, hackQuery.parse(request.query ?? {}));
+    } catch (error) { return scoutFailure(reply, error); }
   });
 }
