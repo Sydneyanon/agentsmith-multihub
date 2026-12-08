@@ -41,13 +41,17 @@ def c4_feed():
     (AUTO / "c4-feed.json").write_text(json.dumps(out, indent=1))
     return out
 
+C4_END = {}
+
 def c4_slugs():
     """The report is published under the code repository's name (2024-08-wildcat), not the feed's slug."""
     feed = c4_feed(); cache = AUTO / "c4-slugs.txt"; today = NOW.strftime("%Y-%m-%d")
-    names = sorted({(a.get("repo") or "").rstrip("/").split("/")[-1] for a in feed
-                    if a.get("auditType") == "Audit" and a.get("codeAccess") == "public" and (a.get("endTime") or "9")[:10] < today})
-    names = [n for n in names if re.match(r"20\d\d-\d\d-", n)]
+    ends = {(a.get("repo") or "").rstrip("/").split("/")[-1]: (a.get("endTime") or "")[:10] for a in feed
+            if a.get("auditType") == "Audit" and a.get("codeAccess") == "public" and (a.get("endTime") or "9")[:10] < today}
+    names = sorted(n for n in ends if re.match(r"20\d\d-\d\d-", n))
     if names: cache.write_text("\n".join(names) + "\n")
+    # the repo name carries the start month; a contest named 2025-12-x can end in 2026, so the feed's end date decides the study line
+    C4_END.update(ends)
     return names or (cache.read_text().split() if cache.exists() else [])
 
 def loaded():
@@ -73,9 +77,10 @@ def main():
         else: status["refused"] += 1
     for s in slugs:
         if s in done["c4"]: continue
-        why = BL.refused(s, None) or ("after the study line" if s[:4] >= "2026" and not any(g in s for g in BL.graded()) else None)
+        end = C4_END.get(s) or None
+        why = BL.refused(s, end) or ("after the study line" if s[:4] >= "2026" and not any(g in s for g in BL.graded()) else None)
         if not why: new_c4.append(s)
-        elif "study line" in why or "hold-out" in why: queue.append({"platform": "Code4rena", "contest": s, "ended": s[:7], "why_waiting": why})
+        elif "study line" in why or "hold-out" in why: queue.append({"platform": "Code4rena", "contest": s, "ended": end or s[:7], "why_waiting": why})
         else: status["refused"] += 1
     status["to_load"] = {"sherlock": [c["title"] for c in new_sh], "c4": new_c4}
     status["exam_queue"] = queue

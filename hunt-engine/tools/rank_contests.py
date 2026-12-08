@@ -54,11 +54,15 @@ def score(c, rate):
     days = (c["ends"] - NOW.timestamp()) / 86400
     started = c["starts"] <= NOW.timestamp()
     t = 0.0 if days <= 0 else 0.2 if days < 1 else 0.6 if days < 3 else 1.0
-    fit = FIT.get(c["lang"], FIT["other"]); rules, rule_note = RULES[c["platform"]]
+    # the feed's language label is unreliable (2024-10-coded-estate is labelled Solana and is CosmWasm): the language the loop
+    # saw in the clone, bounties/facts.json {"<name>": {"lang": "solidity"}}, wins; a label alone is marked unchecked
+    f = OUT / "facts.json"; seen = (json.loads(f.read_text()) if f.exists() else {}).get(c["name"], {}).get("lang")
+    lang = (seen or c["lang"]).lower(); lang_note = f"{lang}, seen in the code" if seen else f"{lang}, from the feed's label, unchecked"
+    fit = FIT.get(lang, FIT["other"]); rules, rule_note = RULES[c["platform"]]
     hm = (c["pool_usd"] or 0) * 0.8                           # the High/Medium pool is about 80% of a typical total
     cr, cr_note = crowd(c)
     exp = hm * rate * fit * t * rules * cr
-    return {**c, "days_left": round(days, 1), "started": started, "inputs": {"hm_pool_usd": round(hm), "take_rate": round(rate, 4), "fit": fit, "time_left": t, "rules": rules, "rule_note": rule_note, "crowd": cr, "crowd_note": cr_note},
+    return {**c, "days_left": round(days, 1), "started": started, "inputs": {"hm_pool_usd": round(hm), "take_rate": round(rate, 4), "fit": fit, "fit_note": lang_note, "time_left": t, "rules": rules, "rule_note": rule_note, "crowd": cr, "crowd_note": cr_note},
             "expected_profit_usd": round(exp), "ends": D.datetime.fromtimestamp(c["ends"], D.timezone.utc).strftime("%Y-%m-%d"), "starts": D.datetime.fromtimestamp(c["starts"], D.timezone.utc).strftime("%Y-%m-%d")}
 
 def main():
