@@ -72,6 +72,8 @@ export function stageStates(p: ProjectRecordCounts): Array<StageSlot & { state: 
 
 export const NAV: Array<{ id: string; label: string; hash: string; later?: string; short?: string; /** not in the phone tab bar */ desktopOnly?: boolean;
   /** kept reachable by link (drill-downs, older views) but not listed in navigation: the redesign keeps navigation to the basics */ hidden?: boolean }> = [
+  // the whole machine in one living view (scouts, pipeline, hunt engine, library): the landing page
+  { id: "live", label: "Live", hash: "#/live", short: "Live" },
   { id: "mission", label: "Mission Control", hash: "#/mission", short: "Mission" },
   { id: "bounties", label: "Bounties", hash: "#/bounties", short: "Bounties" },
   // what is waiting for the owner: approvals to sign, findings to confirm

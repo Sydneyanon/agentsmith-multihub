@@ -1,0 +1,2623 @@
+{
+ "schema": "agentsmith-hunt-status/1",
+ "exported_at": "2026-12-08T06:56:57.238Z",
+ "fresh_for_s": 900,
+ "source": "hunt-engine on the research box, exported by scripts/hunt-status.ts",
+ "runs": [
+  {
+   "id": "recheck-brix-20261208-161331",
+   "kind": "recheck",
+   "contest": "2025-11-brix-money",
+   "commit": "79e36aeda1b0",
+   "started_at": "2026-12-08T05:13:31.000Z",
+   "finished_at": "2026-12-08T05:57:07.000Z",
+   "state": "finished",
+   "budget_minutes": 45,
+   "last_activity_at": "2026-12-08T05:58:02.202Z",
+   "stages": [
+    {
+     "key": "stage0",
+     "label": "Build",
+     "status": "ok",
+     "seconds": 8.3
+    },
+    {
+     "key": "stage1",
+     "label": "Map",
+     "status": "ok",
+     "seconds": 29.7
+    },
+    {
+     "key": "stage2-harness",
+     "label": "Harness",
+     "status": "ok",
+     "seconds": 18.4
+    },
+    {
+     "key": "stage2",
+     "label": "Fuzz",
+     "status": "error",
+     "seconds": 1226.3
+    },
+    {
+     "key": "stage3",
+     "label": "Prove",
+     "status": "ok",
+     "seconds": 328.4
+    },
+    {
+     "key": "new-stages",
+     "label": "New stages",
+     "status": "ok",
+     "seconds": 1003
+    },
+    {
+     "key": "stage4",
+     "label": "Rank",
+     "status": "ok",
+     "seconds": 0
+    }
+   ],
+   "tools": [
+    {
+     "key": "moneymap",
+     "label": "Money map",
+     "group": "map",
+     "signal_word": "money functions",
+     "status": "ran",
+     "seconds": 6.9,
+     "signals": 96
+    },
+    {
+     "key": "slither",
+     "label": "Slither",
+     "group": "map",
+     "signal_word": "raw flags",
+     "status": "ran",
+     "seconds": 6.9,
+     "signals": 39
+    },
+    {
+     "key": "aderyn",
+     "label": "Aderyn",
+     "group": "map",
+     "signal_word": "raw flags",
+     "status": "ran",
+     "seconds": 3.1,
+     "signals": 221
+    },
+    {
+     "key": "wake",
+     "label": "Wake",
+     "group": "map",
+     "signal_word": "raw flags",
+     "status": "ran",
+     "seconds": 9.9,
+     "signals": 33
+    },
+    {
+     "key": "xchain",
+     "label": "Cross-chain checks",
+     "group": "map",
+     "signal_word": "leads",
+     "status": "ran",
+     "seconds": 0,
+     "signals": 3
+    },
+    {
+     "key": "foundry-invariant",
+     "label": "Foundry",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "did_not_finish",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "medusa",
+     "label": "Medusa",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "did_not_finish",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "echidna",
+     "label": "Echidna",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "did_not_finish",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "ityfuzz",
+     "label": "ItyFuzz",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "did_not_finish",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "halmos",
+     "label": "Halmos",
+     "group": "prove",
+     "signal_word": "raw breaks",
+     "status": "ran",
+     "seconds": 84.5,
+     "signals": 0
+    },
+    {
+     "key": "forge-symbolic",
+     "label": "Forge symbolic",
+     "group": "prove",
+     "signal_word": "raw flags",
+     "status": "ran",
+     "seconds": 12.7,
+     "signals": 27
+    },
+    {
+     "key": "echidna-verify",
+     "label": "Echidna replay",
+     "group": "prove",
+     "signal_word": "confirmed",
+     "status": "ran",
+     "seconds": 22,
+     "signals": 0
+    },
+    {
+     "key": "certora",
+     "label": "Certora",
+     "group": "prove",
+     "signal_word": "raw breaks",
+     "status": "ran",
+     "seconds": 64.3,
+     "signals": 0
+    },
+    {
+     "key": "forge-mutate",
+     "label": "Mutation test",
+     "group": "prove",
+     "signal_word": "survivors",
+     "status": "timeout",
+     "seconds": 179.1,
+     "signals": 0
+    },
+    {
+     "key": "fork_diff",
+     "label": "Fork diff",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "ran",
+     "seconds": 0.1,
+     "signals": 4
+    },
+    {
+     "key": "shadow_ledger",
+     "label": "Shadow ledger",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "ran",
+     "seconds": 773.2,
+     "signals": 0
+    },
+    {
+     "key": "order_swap",
+     "label": "Order swap",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "ran",
+     "seconds": 212.3,
+     "signals": 0
+    },
+    {
+     "key": "time_adversary",
+     "label": "Time adversary",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "ran",
+     "seconds": 17.4,
+     "signals": 7
+    },
+    {
+     "key": "untested_money",
+     "label": "Untested money",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "ran",
+     "seconds": 385.8,
+     "signals": 13
+    },
+    {
+     "key": "miss_autopsy",
+     "label": "Miss autopsy",
+     "group": "new",
+     "signal_word": "proposals",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    }
+   ]
+  },
+  {
+   "id": "blind-brix-20261208-144622",
+   "kind": "blind",
+   "contest": "2025-11-brix-money",
+   "commit": "79e36aeda1b0",
+   "started_at": "2026-12-08T03:46:22.000Z",
+   "finished_at": "2026-12-08T04:34:15.000Z",
+   "state": "finished",
+   "budget_minutes": 45,
+   "last_activity_at": "2026-12-08T04:36:55.411Z",
+   "stages": [
+    {
+     "key": "stage0",
+     "label": "Build",
+     "status": "ok",
+     "seconds": 7.7
+    },
+    {
+     "key": "stage1",
+     "label": "Map",
+     "status": "ok",
+     "seconds": 28.6
+    },
+    {
+     "key": "stage2-harness",
+     "label": "Harness",
+     "status": "ok",
+     "seconds": 11.4
+    },
+    {
+     "key": "stage2",
+     "label": "Fuzz",
+     "status": "ok",
+     "seconds": 1442.5
+    },
+    {
+     "key": "stage3",
+     "label": "Prove",
+     "status": "ok",
+     "seconds": 243.5
+    },
+    {
+     "key": "new-stages",
+     "label": "New stages",
+     "status": "ok",
+     "seconds": 944.1
+    },
+    {
+     "key": "stage4",
+     "label": "Rank",
+     "status": "ok",
+     "seconds": 11
+    }
+   ],
+   "tools": [
+    {
+     "key": "moneymap",
+     "label": "Money map",
+     "group": "map",
+     "signal_word": "money functions",
+     "status": "ran",
+     "seconds": 6.5,
+     "signals": 96
+    },
+    {
+     "key": "slither",
+     "label": "Slither",
+     "group": "map",
+     "signal_word": "raw flags",
+     "status": "ran",
+     "seconds": 6.6,
+     "signals": 39
+    },
+    {
+     "key": "aderyn",
+     "label": "Aderyn",
+     "group": "map",
+     "signal_word": "raw flags",
+     "status": "ran",
+     "seconds": 3.2,
+     "signals": 221
+    },
+    {
+     "key": "wake",
+     "label": "Wake",
+     "group": "map",
+     "signal_word": "raw flags",
+     "status": "ran",
+     "seconds": 9.4,
+     "signals": 33
+    },
+    {
+     "key": "xchain",
+     "label": "Cross-chain checks",
+     "group": "map",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "foundry-invariant",
+     "label": "Foundry",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "ran",
+     "seconds": 958.8,
+     "signals": 4
+    },
+    {
+     "key": "medusa",
+     "label": "Medusa",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "ran",
+     "seconds": 981.5,
+     "signals": 8
+    },
+    {
+     "key": "echidna",
+     "label": "Echidna",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "ran",
+     "seconds": 1099.1,
+     "signals": 4
+    },
+    {
+     "key": "ityfuzz",
+     "label": "ItyFuzz",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "timeout",
+     "seconds": 232.1,
+     "signals": 0
+    },
+    {
+     "key": "halmos",
+     "label": "Halmos",
+     "group": "prove",
+     "signal_word": "raw breaks",
+     "status": "ran",
+     "seconds": 72.9,
+     "signals": 0
+    },
+    {
+     "key": "forge-symbolic",
+     "label": "Forge symbolic",
+     "group": "prove",
+     "signal_word": "raw flags",
+     "status": "ran",
+     "seconds": 7.2,
+     "signals": 19
+    },
+    {
+     "key": "echidna-verify",
+     "label": "Echidna replay",
+     "group": "prove",
+     "signal_word": "confirmed",
+     "status": "ran",
+     "seconds": 18,
+     "signals": 0
+    },
+    {
+     "key": "certora",
+     "label": "Certora",
+     "group": "prove",
+     "signal_word": "raw breaks",
+     "status": "ran",
+     "seconds": 71.5,
+     "signals": 0
+    },
+    {
+     "key": "forge-mutate",
+     "label": "Mutation test",
+     "group": "prove",
+     "signal_word": "survivors",
+     "status": "ran",
+     "seconds": 98.1,
+     "signals": 0
+    },
+    {
+     "key": "fork_diff",
+     "label": "Fork diff",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "ran",
+     "seconds": 0.1,
+     "signals": 4
+    },
+    {
+     "key": "shadow_ledger",
+     "label": "Shadow ledger",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "ran",
+     "seconds": 733,
+     "signals": 0
+    },
+    {
+     "key": "order_swap",
+     "label": "Order swap",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "ran",
+     "seconds": 199.7,
+     "signals": 0
+    },
+    {
+     "key": "time_adversary",
+     "label": "Time adversary",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "ran",
+     "seconds": 11.3,
+     "signals": 7
+    },
+    {
+     "key": "untested_money",
+     "label": "Untested money",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "ran",
+     "seconds": 804,
+     "signals": 14
+    },
+    {
+     "key": "miss_autopsy",
+     "label": "Miss autopsy",
+     "group": "new",
+     "signal_word": "proposals",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    }
+   ]
+  },
+  {
+   "id": "ab-b-new-20261208-110730",
+   "kind": "ab",
+   "contest": "2024-10-ramses-exchange",
+   "commit": "1ba89267cc7c",
+   "started_at": "2026-12-08T00:07:30.000Z",
+   "finished_at": "2026-12-08T01:07:38.000Z",
+   "state": "finished",
+   "budget_minutes": 42,
+   "last_activity_at": "2026-12-08T01:14:29.790Z",
+   "stages": [
+    {
+     "key": "stage0",
+     "label": "Build",
+     "status": "ok",
+     "seconds": 64.5
+    },
+    {
+     "key": "stage1",
+     "label": "Map",
+     "status": "ok",
+     "seconds": 78.1
+    },
+    {
+     "key": "stage2-harness",
+     "label": "Harness",
+     "status": "ok",
+     "seconds": 57.9
+    },
+    {
+     "key": "stage2",
+     "label": "Fuzz",
+     "status": "ok",
+     "seconds": 2263.6
+    },
+    {
+     "key": "stage3",
+     "label": "Prove",
+     "status": "ok",
+     "seconds": 590.8
+    },
+    {
+     "key": "new-stages",
+     "label": "New stages",
+     "status": "ok",
+     "seconds": 235.7
+    },
+    {
+     "key": "stage4",
+     "label": "Rank",
+     "status": "ok",
+     "seconds": 316.7
+    }
+   ],
+   "tools": [
+    {
+     "key": "moneymap",
+     "label": "Money map",
+     "group": "map",
+     "signal_word": "money functions",
+     "status": "ran",
+     "seconds": 13.4,
+     "signals": 23
+    },
+    {
+     "key": "slither",
+     "label": "Slither",
+     "group": "map",
+     "signal_word": "raw flags",
+     "status": "ran",
+     "seconds": 16,
+     "signals": 555
+    },
+    {
+     "key": "aderyn",
+     "label": "Aderyn",
+     "group": "map",
+     "signal_word": "raw flags",
+     "status": "ran",
+     "seconds": 4.2,
+     "signals": 1001
+    },
+    {
+     "key": "wake",
+     "label": "Wake",
+     "group": "map",
+     "signal_word": "raw flags",
+     "status": "ran",
+     "seconds": 37.8,
+     "signals": 360
+    },
+    {
+     "key": "xchain",
+     "label": "Cross-chain checks",
+     "group": "map",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "foundry-invariant",
+     "label": "Foundry",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "ran",
+     "seconds": 1033.4,
+     "signals": 4
+    },
+    {
+     "key": "medusa",
+     "label": "Medusa",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "ran",
+     "seconds": 946.1,
+     "signals": 12
+    },
+    {
+     "key": "echidna",
+     "label": "Echidna",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "ran",
+     "seconds": 2096.4,
+     "signals": 4
+    },
+    {
+     "key": "ityfuzz",
+     "label": "ItyFuzz",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "ran",
+     "seconds": 149.8,
+     "signals": 0
+    },
+    {
+     "key": "halmos",
+     "label": "Halmos",
+     "group": "prove",
+     "signal_word": "raw breaks",
+     "status": "timeout",
+     "seconds": 65,
+     "signals": 0
+    },
+    {
+     "key": "forge-symbolic",
+     "label": "Forge symbolic",
+     "group": "prove",
+     "signal_word": "raw flags",
+     "status": "timeout",
+     "seconds": 65,
+     "signals": 0
+    },
+    {
+     "key": "echidna-verify",
+     "label": "Echidna replay",
+     "group": "prove",
+     "signal_word": "confirmed",
+     "status": "ran",
+     "seconds": 189.8,
+     "signals": 0
+    },
+    {
+     "key": "certora",
+     "label": "Certora",
+     "group": "prove",
+     "signal_word": "raw breaks",
+     "status": "ran",
+     "seconds": 363.3,
+     "signals": 0
+    },
+    {
+     "key": "forge-mutate",
+     "label": "Mutation test",
+     "group": "prove",
+     "signal_word": "survivors",
+     "status": "timeout",
+     "seconds": 35.3,
+     "signals": 0
+    },
+    {
+     "key": "fork_diff",
+     "label": "Fork diff",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "ran",
+     "seconds": 0.2,
+     "signals": 5
+    },
+    {
+     "key": "shadow_ledger",
+     "label": "Shadow ledger",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "ran",
+     "seconds": 100.3,
+     "signals": 2
+    },
+    {
+     "key": "order_swap",
+     "label": "Order swap",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "ran",
+     "seconds": 59.8,
+     "signals": 0
+    },
+    {
+     "key": "time_adversary",
+     "label": "Time adversary",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "ran",
+     "seconds": 75.4,
+     "signals": 0
+    },
+    {
+     "key": "untested_money",
+     "label": "Untested money",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "ran",
+     "seconds": 110.5,
+     "signals": 0
+    },
+    {
+     "key": "miss_autopsy",
+     "label": "Miss autopsy",
+     "group": "new",
+     "signal_word": "proposals",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    }
+   ]
+  },
+  {
+   "id": "ab-a-old-20261208-110710",
+   "kind": "ab",
+   "contest": "2024-10-ramses-exchange",
+   "commit": "1ba89267cc7c",
+   "started_at": "2026-12-08T00:07:10.000Z",
+   "finished_at": "2026-12-08T01:08:33.000Z",
+   "state": "finished",
+   "budget_minutes": 42,
+   "last_activity_at": "2026-12-08T01:08:33.488Z",
+   "stages": [
+    {
+     "key": "stage0",
+     "label": "Build",
+     "status": "ok",
+     "seconds": 64.3
+    },
+    {
+     "key": "stage1",
+     "label": "Map",
+     "status": "ok",
+     "seconds": 76.1
+    },
+    {
+     "key": "stage2-harness",
+     "label": "Harness",
+     "status": "ok",
+     "seconds": 50.4
+    },
+    {
+     "key": "stage2",
+     "label": "Fuzz",
+     "status": "ok",
+     "seconds": 2485.3
+    },
+    {
+     "key": "stage3",
+     "label": "Prove",
+     "status": "ok",
+     "seconds": 810.3
+    },
+    {
+     "key": "new-stages",
+     "label": "New stages",
+     "status": "not_run",
+     "seconds": null
+    },
+    {
+     "key": "stage4",
+     "label": "Rank",
+     "status": "ok",
+     "seconds": 195.3
+    }
+   ],
+   "tools": [
+    {
+     "key": "moneymap",
+     "label": "Money map",
+     "group": "map",
+     "signal_word": "money functions",
+     "status": "ran",
+     "seconds": 14.2,
+     "signals": 23
+    },
+    {
+     "key": "slither",
+     "label": "Slither",
+     "group": "map",
+     "signal_word": "raw flags",
+     "status": "ran",
+     "seconds": 14.7,
+     "signals": 555
+    },
+    {
+     "key": "aderyn",
+     "label": "Aderyn",
+     "group": "map",
+     "signal_word": "raw flags",
+     "status": "ran",
+     "seconds": 4.5,
+     "signals": 1001
+    },
+    {
+     "key": "wake",
+     "label": "Wake",
+     "group": "map",
+     "signal_word": "raw flags",
+     "status": "ran",
+     "seconds": 35.8,
+     "signals": 360
+    },
+    {
+     "key": "xchain",
+     "label": "Cross-chain checks",
+     "group": "map",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "foundry-invariant",
+     "label": "Foundry",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "ran",
+     "seconds": 1531.1,
+     "signals": 6
+    },
+    {
+     "key": "medusa",
+     "label": "Medusa",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "ran",
+     "seconds": 1247.7,
+     "signals": 8
+    },
+    {
+     "key": "echidna",
+     "label": "Echidna",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "ran",
+     "seconds": 2239.7,
+     "signals": 5
+    },
+    {
+     "key": "ityfuzz",
+     "label": "ItyFuzz",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "ran",
+     "seconds": 232.4,
+     "signals": 0
+    },
+    {
+     "key": "halmos",
+     "label": "Halmos",
+     "group": "prove",
+     "signal_word": "raw breaks",
+     "status": "timeout",
+     "seconds": 65,
+     "signals": 0
+    },
+    {
+     "key": "forge-symbolic",
+     "label": "Forge symbolic",
+     "group": "prove",
+     "signal_word": "raw flags",
+     "status": "timeout",
+     "seconds": 65,
+     "signals": 0
+    },
+    {
+     "key": "echidna-verify",
+     "label": "Echidna replay",
+     "group": "prove",
+     "signal_word": "confirmed",
+     "status": "ran",
+     "seconds": 414.3,
+     "signals": 0
+    },
+    {
+     "key": "certora",
+     "label": "Certora",
+     "group": "prove",
+     "signal_word": "raw breaks",
+     "status": "ran",
+     "seconds": 195.1,
+     "signals": 0
+    },
+    {
+     "key": "forge-mutate",
+     "label": "Mutation test",
+     "group": "prove",
+     "signal_word": "survivors",
+     "status": "timeout",
+     "seconds": 197.5,
+     "signals": 0
+    },
+    {
+     "key": "fork_diff",
+     "label": "Fork diff",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "skipped",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "shadow_ledger",
+     "label": "Shadow ledger",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "skipped",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "order_swap",
+     "label": "Order swap",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "skipped",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "time_adversary",
+     "label": "Time adversary",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "skipped",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "untested_money",
+     "label": "Untested money",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "skipped",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "miss_autopsy",
+     "label": "Miss autopsy",
+     "group": "new",
+     "signal_word": "proposals",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    }
+   ]
+  },
+  {
+   "id": "ab-b-new-20261208-105622",
+   "kind": "ab",
+   "contest": "2024-10-ramses-exchange",
+   "commit": null,
+   "started_at": "2026-12-07T23:56:22.000Z",
+   "finished_at": null,
+   "state": "stopped",
+   "budget_minutes": 45,
+   "last_activity_at": "2026-12-07T23:57:27.641Z",
+   "stages": [
+    {
+     "key": "stage0",
+     "label": "Build",
+     "status": "not_run",
+     "seconds": null
+    },
+    {
+     "key": "stage1",
+     "label": "Map",
+     "status": "not_run",
+     "seconds": null
+    },
+    {
+     "key": "stage2-harness",
+     "label": "Harness",
+     "status": "not_run",
+     "seconds": null
+    },
+    {
+     "key": "stage2",
+     "label": "Fuzz",
+     "status": "not_run",
+     "seconds": null
+    },
+    {
+     "key": "stage3",
+     "label": "Prove",
+     "status": "not_run",
+     "seconds": null
+    },
+    {
+     "key": "new-stages",
+     "label": "New stages",
+     "status": "not_run",
+     "seconds": null
+    },
+    {
+     "key": "stage4",
+     "label": "Rank",
+     "status": "not_run",
+     "seconds": null
+    }
+   ],
+   "tools": [
+    {
+     "key": "moneymap",
+     "label": "Money map",
+     "group": "map",
+     "signal_word": "money functions",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "slither",
+     "label": "Slither",
+     "group": "map",
+     "signal_word": "raw flags",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "aderyn",
+     "label": "Aderyn",
+     "group": "map",
+     "signal_word": "raw flags",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "wake",
+     "label": "Wake",
+     "group": "map",
+     "signal_word": "raw flags",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "xchain",
+     "label": "Cross-chain checks",
+     "group": "map",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "foundry-invariant",
+     "label": "Foundry",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "medusa",
+     "label": "Medusa",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "echidna",
+     "label": "Echidna",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "ityfuzz",
+     "label": "ItyFuzz",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "halmos",
+     "label": "Halmos",
+     "group": "prove",
+     "signal_word": "raw breaks",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "forge-symbolic",
+     "label": "Forge symbolic",
+     "group": "prove",
+     "signal_word": "raw flags",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "echidna-verify",
+     "label": "Echidna replay",
+     "group": "prove",
+     "signal_word": "confirmed",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "certora",
+     "label": "Certora",
+     "group": "prove",
+     "signal_word": "raw breaks",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "forge-mutate",
+     "label": "Mutation test",
+     "group": "prove",
+     "signal_word": "survivors",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "fork_diff",
+     "label": "Fork diff",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "shadow_ledger",
+     "label": "Shadow ledger",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "order_swap",
+     "label": "Order swap",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "time_adversary",
+     "label": "Time adversary",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "untested_money",
+     "label": "Untested money",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "miss_autopsy",
+     "label": "Miss autopsy",
+     "group": "new",
+     "signal_word": "proposals",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    }
+   ]
+  },
+  {
+   "id": "ab-a-old-20261208-105602",
+   "kind": "ab",
+   "contest": "2024-10-ramses-exchange",
+   "commit": null,
+   "started_at": "2026-12-07T23:56:02.000Z",
+   "finished_at": null,
+   "state": "stopped",
+   "budget_minutes": 45,
+   "last_activity_at": "2026-12-07T23:57:07.707Z",
+   "stages": [
+    {
+     "key": "stage0",
+     "label": "Build",
+     "status": "not_run",
+     "seconds": null
+    },
+    {
+     "key": "stage1",
+     "label": "Map",
+     "status": "not_run",
+     "seconds": null
+    },
+    {
+     "key": "stage2-harness",
+     "label": "Harness",
+     "status": "not_run",
+     "seconds": null
+    },
+    {
+     "key": "stage2",
+     "label": "Fuzz",
+     "status": "not_run",
+     "seconds": null
+    },
+    {
+     "key": "stage3",
+     "label": "Prove",
+     "status": "not_run",
+     "seconds": null
+    },
+    {
+     "key": "new-stages",
+     "label": "New stages",
+     "status": "not_run",
+     "seconds": null
+    },
+    {
+     "key": "stage4",
+     "label": "Rank",
+     "status": "not_run",
+     "seconds": null
+    }
+   ],
+   "tools": [
+    {
+     "key": "moneymap",
+     "label": "Money map",
+     "group": "map",
+     "signal_word": "money functions",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "slither",
+     "label": "Slither",
+     "group": "map",
+     "signal_word": "raw flags",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "aderyn",
+     "label": "Aderyn",
+     "group": "map",
+     "signal_word": "raw flags",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "wake",
+     "label": "Wake",
+     "group": "map",
+     "signal_word": "raw flags",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "xchain",
+     "label": "Cross-chain checks",
+     "group": "map",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "foundry-invariant",
+     "label": "Foundry",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "medusa",
+     "label": "Medusa",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "echidna",
+     "label": "Echidna",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "ityfuzz",
+     "label": "ItyFuzz",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "halmos",
+     "label": "Halmos",
+     "group": "prove",
+     "signal_word": "raw breaks",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "forge-symbolic",
+     "label": "Forge symbolic",
+     "group": "prove",
+     "signal_word": "raw flags",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "echidna-verify",
+     "label": "Echidna replay",
+     "group": "prove",
+     "signal_word": "confirmed",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "certora",
+     "label": "Certora",
+     "group": "prove",
+     "signal_word": "raw breaks",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "forge-mutate",
+     "label": "Mutation test",
+     "group": "prove",
+     "signal_word": "survivors",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "fork_diff",
+     "label": "Fork diff",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "shadow_ledger",
+     "label": "Shadow ledger",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "order_swap",
+     "label": "Order swap",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "time_adversary",
+     "label": "Time adversary",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "untested_money",
+     "label": "Untested money",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "miss_autopsy",
+     "label": "Miss autopsy",
+     "group": "new",
+     "signal_word": "proposals",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    }
+   ]
+  },
+  {
+   "id": "ab-b-new-20261208-104608",
+   "kind": "ab",
+   "contest": "2024-10-ramses-exchange",
+   "commit": null,
+   "started_at": "2026-12-07T23:46:08.000Z",
+   "finished_at": null,
+   "state": "stopped",
+   "budget_minutes": 45,
+   "last_activity_at": "2026-12-07T23:47:26.700Z",
+   "stages": [
+    {
+     "key": "stage0",
+     "label": "Build",
+     "status": "ok",
+     "seconds": 71.8
+    },
+    {
+     "key": "stage1",
+     "label": "Map",
+     "status": "not_run",
+     "seconds": null
+    },
+    {
+     "key": "stage2-harness",
+     "label": "Harness",
+     "status": "not_run",
+     "seconds": null
+    },
+    {
+     "key": "stage2",
+     "label": "Fuzz",
+     "status": "not_run",
+     "seconds": null
+    },
+    {
+     "key": "stage3",
+     "label": "Prove",
+     "status": "not_run",
+     "seconds": null
+    },
+    {
+     "key": "new-stages",
+     "label": "New stages",
+     "status": "not_run",
+     "seconds": null
+    },
+    {
+     "key": "stage4",
+     "label": "Rank",
+     "status": "not_run",
+     "seconds": null
+    }
+   ],
+   "tools": [
+    {
+     "key": "moneymap",
+     "label": "Money map",
+     "group": "map",
+     "signal_word": "money functions",
+     "status": "error",
+     "seconds": 3.8,
+     "signals": 0
+    },
+    {
+     "key": "slither",
+     "label": "Slither",
+     "group": "map",
+     "signal_word": "raw flags",
+     "status": "seen",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "aderyn",
+     "label": "Aderyn",
+     "group": "map",
+     "signal_word": "raw flags",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "wake",
+     "label": "Wake",
+     "group": "map",
+     "signal_word": "raw flags",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "xchain",
+     "label": "Cross-chain checks",
+     "group": "map",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "foundry-invariant",
+     "label": "Foundry",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "medusa",
+     "label": "Medusa",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "echidna",
+     "label": "Echidna",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "ityfuzz",
+     "label": "ItyFuzz",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "halmos",
+     "label": "Halmos",
+     "group": "prove",
+     "signal_word": "raw breaks",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "forge-symbolic",
+     "label": "Forge symbolic",
+     "group": "prove",
+     "signal_word": "raw flags",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "echidna-verify",
+     "label": "Echidna replay",
+     "group": "prove",
+     "signal_word": "confirmed",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "certora",
+     "label": "Certora",
+     "group": "prove",
+     "signal_word": "raw breaks",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "forge-mutate",
+     "label": "Mutation test",
+     "group": "prove",
+     "signal_word": "survivors",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "fork_diff",
+     "label": "Fork diff",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "shadow_ledger",
+     "label": "Shadow ledger",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "order_swap",
+     "label": "Order swap",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "time_adversary",
+     "label": "Time adversary",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "untested_money",
+     "label": "Untested money",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "miss_autopsy",
+     "label": "Miss autopsy",
+     "group": "new",
+     "signal_word": "proposals",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    }
+   ]
+  },
+  {
+   "id": "ab-a-old-20261208-104548",
+   "kind": "ab",
+   "contest": "2024-10-ramses-exchange",
+   "commit": null,
+   "started_at": "2026-12-07T23:45:48.000Z",
+   "finished_at": null,
+   "state": "stopped",
+   "budget_minutes": 45,
+   "last_activity_at": "2026-12-07T23:47:31.016Z",
+   "stages": [
+    {
+     "key": "stage0",
+     "label": "Build",
+     "status": "ok",
+     "seconds": 76.3
+    },
+    {
+     "key": "stage1",
+     "label": "Map",
+     "status": "not_run",
+     "seconds": null
+    },
+    {
+     "key": "stage2-harness",
+     "label": "Harness",
+     "status": "not_run",
+     "seconds": null
+    },
+    {
+     "key": "stage2",
+     "label": "Fuzz",
+     "status": "not_run",
+     "seconds": null
+    },
+    {
+     "key": "stage3",
+     "label": "Prove",
+     "status": "not_run",
+     "seconds": null
+    },
+    {
+     "key": "new-stages",
+     "label": "New stages",
+     "status": "not_run",
+     "seconds": null
+    },
+    {
+     "key": "stage4",
+     "label": "Rank",
+     "status": "not_run",
+     "seconds": null
+    }
+   ],
+   "tools": [
+    {
+     "key": "moneymap",
+     "label": "Money map",
+     "group": "map",
+     "signal_word": "money functions",
+     "status": "ran",
+     "seconds": 14.3,
+     "signals": 23
+    },
+    {
+     "key": "slither",
+     "label": "Slither",
+     "group": "map",
+     "signal_word": "raw flags",
+     "status": "error",
+     "seconds": 5.5,
+     "signals": 0
+    },
+    {
+     "key": "aderyn",
+     "label": "Aderyn",
+     "group": "map",
+     "signal_word": "raw flags",
+     "status": "ran",
+     "seconds": 4.3,
+     "signals": 1001
+    },
+    {
+     "key": "wake",
+     "label": "Wake",
+     "group": "map",
+     "signal_word": "raw flags",
+     "status": "seen",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "xchain",
+     "label": "Cross-chain checks",
+     "group": "map",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "foundry-invariant",
+     "label": "Foundry",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "medusa",
+     "label": "Medusa",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "echidna",
+     "label": "Echidna",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "ityfuzz",
+     "label": "ItyFuzz",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "halmos",
+     "label": "Halmos",
+     "group": "prove",
+     "signal_word": "raw breaks",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "forge-symbolic",
+     "label": "Forge symbolic",
+     "group": "prove",
+     "signal_word": "raw flags",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "echidna-verify",
+     "label": "Echidna replay",
+     "group": "prove",
+     "signal_word": "confirmed",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "certora",
+     "label": "Certora",
+     "group": "prove",
+     "signal_word": "raw breaks",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "forge-mutate",
+     "label": "Mutation test",
+     "group": "prove",
+     "signal_word": "survivors",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "fork_diff",
+     "label": "Fork diff",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "shadow_ledger",
+     "label": "Shadow ledger",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "order_swap",
+     "label": "Order swap",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "time_adversary",
+     "label": "Time adversary",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "untested_money",
+     "label": "Untested money",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "miss_autopsy",
+     "label": "Miss autopsy",
+     "group": "new",
+     "signal_word": "proposals",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    }
+   ]
+  },
+  {
+   "id": "rerun-ai-20261208-100515",
+   "kind": "rerun",
+   "contest": "2024-10-ramses-exchange",
+   "commit": "1ba89267cc7c",
+   "started_at": "2026-12-07T23:05:15.000Z",
+   "finished_at": "2026-12-07T23:47:29.000Z",
+   "state": "finished",
+   "budget_minutes": 40,
+   "last_activity_at": "2026-12-07T23:47:29.092Z",
+   "stages": [
+    {
+     "key": "stage0",
+     "label": "Build",
+     "status": "ok",
+     "seconds": 68.3
+    },
+    {
+     "key": "stage1",
+     "label": "Map",
+     "status": "ok",
+     "seconds": 73.3
+    },
+    {
+     "key": "stage2-harness",
+     "label": "Harness",
+     "status": "ok",
+     "seconds": 49.9
+    },
+    {
+     "key": "stage2",
+     "label": "Fuzz",
+     "status": "ok",
+     "seconds": 1637.3
+    },
+    {
+     "key": "stage3",
+     "label": "Prove",
+     "status": "ok",
+     "seconds": 622.7
+    },
+    {
+     "key": "new-stages",
+     "label": "New stages",
+     "status": "not_run",
+     "seconds": null
+    },
+    {
+     "key": "stage4",
+     "label": "Rank",
+     "status": "ok",
+     "seconds": 80.3
+    }
+   ],
+   "tools": [
+    {
+     "key": "moneymap",
+     "label": "Money map",
+     "group": "map",
+     "signal_word": "money functions",
+     "status": "ran",
+     "seconds": 13.8,
+     "signals": 23
+    },
+    {
+     "key": "slither",
+     "label": "Slither",
+     "group": "map",
+     "signal_word": "raw flags",
+     "status": "ran",
+     "seconds": 15.5,
+     "signals": 555
+    },
+    {
+     "key": "aderyn",
+     "label": "Aderyn",
+     "group": "map",
+     "signal_word": "raw flags",
+     "status": "ran",
+     "seconds": 4.4,
+     "signals": 1001
+    },
+    {
+     "key": "wake",
+     "label": "Wake",
+     "group": "map",
+     "signal_word": "raw flags",
+     "status": "ran",
+     "seconds": 33.5,
+     "signals": 360
+    },
+    {
+     "key": "xchain",
+     "label": "Cross-chain checks",
+     "group": "map",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "foundry-invariant",
+     "label": "Foundry",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "ran",
+     "seconds": 1437.2,
+     "signals": 6
+    },
+    {
+     "key": "medusa",
+     "label": "Medusa",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "ran",
+     "seconds": 1122.9,
+     "signals": 8
+    },
+    {
+     "key": "echidna",
+     "label": "Echidna",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "ran",
+     "seconds": 384.7,
+     "signals": 0
+    },
+    {
+     "key": "ityfuzz",
+     "label": "ItyFuzz",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "ran",
+     "seconds": 200.1,
+     "signals": 0
+    },
+    {
+     "key": "halmos",
+     "label": "Halmos",
+     "group": "prove",
+     "signal_word": "raw breaks",
+     "status": "ran",
+     "seconds": 105.4,
+     "signals": 0
+    },
+    {
+     "key": "forge-symbolic",
+     "label": "Forge symbolic",
+     "group": "prove",
+     "signal_word": "raw flags",
+     "status": "timeout",
+     "seconds": 237,
+     "signals": 0
+    },
+    {
+     "key": "echidna-verify",
+     "label": "Echidna replay",
+     "group": "prove",
+     "signal_word": "confirmed",
+     "status": "ran",
+     "seconds": 106.6,
+     "signals": 0
+    },
+    {
+     "key": "certora",
+     "label": "Certora",
+     "group": "prove",
+     "signal_word": "raw breaks",
+     "status": "ran",
+     "seconds": 152.9,
+     "signals": 0
+    },
+    {
+     "key": "forge-mutate",
+     "label": "Mutation test",
+     "group": "prove",
+     "signal_word": "survivors",
+     "status": "timeout",
+     "seconds": 232.4,
+     "signals": 0
+    },
+    {
+     "key": "fork_diff",
+     "label": "Fork diff",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "shadow_ledger",
+     "label": "Shadow ledger",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "order_swap",
+     "label": "Order swap",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "time_adversary",
+     "label": "Time adversary",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "untested_money",
+     "label": "Untested money",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "miss_autopsy",
+     "label": "Miss autopsy",
+     "group": "new",
+     "signal_word": "proposals",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    }
+   ]
+  },
+  {
+   "id": "smoke-ai-20261208-084642",
+   "kind": "smoke",
+   "contest": "2024-10-ramses-exchange",
+   "commit": "1ba89267cc7c",
+   "started_at": "2026-12-07T21:46:42.000Z",
+   "finished_at": "2026-12-07T22:45:35.000Z",
+   "state": "finished",
+   "budget_minutes": 60,
+   "last_activity_at": "2026-12-07T23:07:38.289Z",
+   "stages": [
+    {
+     "key": "stage0",
+     "label": "Build",
+     "status": "ok",
+     "seconds": 78.2
+    },
+    {
+     "key": "stage1",
+     "label": "Map",
+     "status": "ok",
+     "seconds": 78.5
+    },
+    {
+     "key": "stage2-harness",
+     "label": "Harness",
+     "status": "ok",
+     "seconds": 28.5
+    },
+    {
+     "key": "stage2",
+     "label": "Fuzz",
+     "status": "ok",
+     "seconds": 2102.4
+    },
+    {
+     "key": "stage3",
+     "label": "Prove",
+     "status": "ok",
+     "seconds": 771.8
+    },
+    {
+     "key": "new-stages",
+     "label": "New stages",
+     "status": "not_run",
+     "seconds": null
+    },
+    {
+     "key": "stage4",
+     "label": "Rank",
+     "status": "ok",
+     "seconds": 44.8
+    }
+   ],
+   "tools": [
+    {
+     "key": "moneymap",
+     "label": "Money map",
+     "group": "map",
+     "signal_word": "money functions",
+     "status": "ran",
+     "seconds": 14.5,
+     "signals": 23
+    },
+    {
+     "key": "slither",
+     "label": "Slither",
+     "group": "map",
+     "signal_word": "raw flags",
+     "status": "ran",
+     "seconds": 16.2,
+     "signals": 555
+    },
+    {
+     "key": "aderyn",
+     "label": "Aderyn",
+     "group": "map",
+     "signal_word": "raw flags",
+     "status": "ran",
+     "seconds": 4.5,
+     "signals": 1001
+    },
+    {
+     "key": "wake",
+     "label": "Wake",
+     "group": "map",
+     "signal_word": "raw flags",
+     "status": "ran",
+     "seconds": 35.6,
+     "signals": 360
+    },
+    {
+     "key": "xchain",
+     "label": "Cross-chain checks",
+     "group": "map",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "foundry-invariant",
+     "label": "Foundry",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "ran",
+     "seconds": 2022.4,
+     "signals": 6
+    },
+    {
+     "key": "medusa",
+     "label": "Medusa",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "ran",
+     "seconds": 1.2,
+     "signals": 0
+    },
+    {
+     "key": "echidna",
+     "label": "Echidna",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "ran",
+     "seconds": 446,
+     "signals": 0
+    },
+    {
+     "key": "ityfuzz",
+     "label": "ItyFuzz",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "ran",
+     "seconds": 80,
+     "signals": 0
+    },
+    {
+     "key": "halmos",
+     "label": "Halmos",
+     "group": "prove",
+     "signal_word": "raw breaks",
+     "status": "ran",
+     "seconds": 103.9,
+     "signals": 0
+    },
+    {
+     "key": "forge-symbolic",
+     "label": "Forge symbolic",
+     "group": "prove",
+     "signal_word": "raw flags",
+     "status": "timeout",
+     "seconds": 521,
+     "signals": 0
+    },
+    {
+     "key": "echidna-verify",
+     "label": "Echidna replay",
+     "group": "prove",
+     "signal_word": "confirmed",
+     "status": "ran",
+     "seconds": 126.9,
+     "signals": 0
+    },
+    {
+     "key": "certora",
+     "label": "Certora",
+     "group": "prove",
+     "signal_word": "raw breaks",
+     "status": "ran",
+     "seconds": 169.4,
+     "signals": 0
+    },
+    {
+     "key": "forge-mutate",
+     "label": "Mutation test",
+     "group": "prove",
+     "signal_word": "survivors",
+     "status": "ran",
+     "seconds": 80.7,
+     "signals": 0
+    },
+    {
+     "key": "fork_diff",
+     "label": "Fork diff",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "shadow_ledger",
+     "label": "Shadow ledger",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "order_swap",
+     "label": "Order swap",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "time_adversary",
+     "label": "Time adversary",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "untested_money",
+     "label": "Untested money",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "miss_autopsy",
+     "label": "Miss autopsy",
+     "group": "new",
+     "signal_word": "proposals",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    }
+   ]
+  },
+  {
+   "id": "smoke-generic-20261208-080059",
+   "kind": "smoke",
+   "contest": "2024-10-ramses-exchange",
+   "commit": "1ba89267cc7c",
+   "started_at": "2026-12-07T21:00:59.000Z",
+   "finished_at": "2026-12-07T21:56:24.000Z",
+   "state": "finished",
+   "budget_minutes": 40,
+   "last_activity_at": "2026-12-07T21:56:24.362Z",
+   "stages": [
+    {
+     "key": "stage0",
+     "label": "Build",
+     "status": "ok",
+     "seconds": 77.5
+    },
+    {
+     "key": "stage1",
+     "label": "Map",
+     "status": "ok",
+     "seconds": 80.3
+    },
+    {
+     "key": "stage2-harness",
+     "label": "Harness",
+     "status": "ok",
+     "seconds": 86.3
+    },
+    {
+     "key": "stage2",
+     "label": "Fuzz",
+     "status": "ok",
+     "seconds": 1602.2
+    },
+    {
+     "key": "stage3",
+     "label": "Prove",
+     "status": "ok",
+     "seconds": 815.1
+    },
+    {
+     "key": "new-stages",
+     "label": "New stages",
+     "status": "not_run",
+     "seconds": null
+    },
+    {
+     "key": "stage4",
+     "label": "Rank",
+     "status": "ok",
+     "seconds": 0
+    }
+   ],
+   "tools": [
+    {
+     "key": "moneymap",
+     "label": "Money map",
+     "group": "map",
+     "signal_word": "money functions",
+     "status": "ran",
+     "seconds": 15.5,
+     "signals": 23
+    },
+    {
+     "key": "slither",
+     "label": "Slither",
+     "group": "map",
+     "signal_word": "raw flags",
+     "status": "ran",
+     "seconds": 16.2,
+     "signals": 555
+    },
+    {
+     "key": "aderyn",
+     "label": "Aderyn",
+     "group": "map",
+     "signal_word": "raw flags",
+     "status": "ran",
+     "seconds": 4.3,
+     "signals": 1001
+    },
+    {
+     "key": "wake",
+     "label": "Wake",
+     "group": "map",
+     "signal_word": "raw flags",
+     "status": "ran",
+     "seconds": 36.6,
+     "signals": 360
+    },
+    {
+     "key": "xchain",
+     "label": "Cross-chain checks",
+     "group": "map",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "foundry-invariant",
+     "label": "Foundry",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "ran",
+     "seconds": 1070.1,
+     "signals": 0
+    },
+    {
+     "key": "medusa",
+     "label": "Medusa",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "ran",
+     "seconds": 1094.6,
+     "signals": 0
+    },
+    {
+     "key": "echidna",
+     "label": "Echidna",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "ran",
+     "seconds": 943.9,
+     "signals": 0
+    },
+    {
+     "key": "ityfuzz",
+     "label": "ItyFuzz",
+     "group": "fuzz",
+     "signal_word": "raw breaks",
+     "status": "timeout",
+     "seconds": 507.6,
+     "signals": 0
+    },
+    {
+     "key": "halmos",
+     "label": "Halmos",
+     "group": "prove",
+     "signal_word": "raw breaks",
+     "status": "timeout",
+     "seconds": 203.4,
+     "signals": 0
+    },
+    {
+     "key": "forge-symbolic",
+     "label": "Forge symbolic",
+     "group": "prove",
+     "signal_word": "raw flags",
+     "status": "timeout",
+     "seconds": 203.2,
+     "signals": 0
+    },
+    {
+     "key": "echidna-verify",
+     "label": "Echidna replay",
+     "group": "prove",
+     "signal_word": "confirmed",
+     "status": "ran",
+     "seconds": 377.9,
+     "signals": 0
+    },
+    {
+     "key": "certora",
+     "label": "Certora",
+     "group": "prove",
+     "signal_word": "raw breaks",
+     "status": "ran",
+     "seconds": 133.7,
+     "signals": 0
+    },
+    {
+     "key": "forge-mutate",
+     "label": "Mutation test",
+     "group": "prove",
+     "signal_word": "survivors",
+     "status": "timeout",
+     "seconds": 302.9,
+     "signals": 0
+    },
+    {
+     "key": "fork_diff",
+     "label": "Fork diff",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "shadow_ledger",
+     "label": "Shadow ledger",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "order_swap",
+     "label": "Order swap",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "time_adversary",
+     "label": "Time adversary",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "untested_money",
+     "label": "Untested money",
+     "group": "new",
+     "signal_word": "leads",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    },
+    {
+     "key": "miss_autopsy",
+     "label": "Miss autopsy",
+     "group": "new",
+     "signal_word": "proposals",
+     "status": "not_run",
+     "seconds": null,
+     "signals": null
+    }
+   ]
+  }
+ ],
+ "library": {
+  "promises": 65,
+  "detectors": 2,
+  "past_findings": 731,
+  "proposals": 2,
+  "x_hacks_inbox": null,
+  "generated": "2026-12-08 (Sydney)"
+ }
+}

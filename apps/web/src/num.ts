@@ -41,6 +41,10 @@ export const fmt = {
   fixed2: (n: number) => n.toFixed(2),
   /** a share with one decimal: "31.6%" (the Sentinel registry's form) */
   pct1: (n: number) => `${(n * 100).toFixed(1)}%`,
+  /** a reward in US dollars, short: "$900", "$50k", "$1.5M" (the Live page's bounty stars) */
+  money: (n: number) => (n >= 1e6 ? `$${(n / 1e6).toFixed(1).replace(/\.0$/, "")}M` : n >= 1e3 ? `$${Math.round(n / 1e3)}k` : `$${Math.round(n)}`),
+  /** a duration in seconds, short: "45 s", "16 min", "1.2 h" (the Live page's tool timers) */
+  dur: (n: number) => (n < 90 ? `${Math.round(n)} s` : n < 5400 ? `${Math.round(n / 60)} min` : `${(n / 3600).toFixed(1)} h`),
 } as const;
 export type Fmt = keyof typeof fmt;
 const ok = (v: number | null | undefined, src: Source | null): v is number => v !== null && v !== undefined && Number.isFinite(v) && !!src;

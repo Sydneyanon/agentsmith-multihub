@@ -1,8 +1,8 @@
-export type RouteName = "mission" | "review" | "control" | "operations" | "engines" | "home" | "projects" | "repository" | "hypotheses" | "evidence" | "activity" | "bounties" | "investigations" | "council" | "brain" | "loop" | "later";
+export type RouteName = "live" | "mission" | "review" | "control" | "operations" | "engines" | "home" | "projects" | "repository" | "hypotheses" | "evidence" | "activity" | "bounties" | "investigations" | "council" | "brain" | "loop" | "later";
 export interface Route { name: RouteName; id?: string; sub?: string; query: Record<string, string>; hash: string }
 
 const NAMES: Record<string, RouteName> = {
-  "": "mission", mission: "mission", review: "review", control: "control", operations: "operations", engines: "engines", home: "home", projects: "projects", repository: "repository", hypotheses: "hypotheses", evidence: "evidence", activity: "activity", bounties: "bounties", investigations: "investigations", council: "council", brain: "brain", loop: "loop",
+  "": "live", live: "live", mission: "mission", review: "review", control: "control", operations: "operations", engines: "engines", home: "home", projects: "projects", repository: "repository", hypotheses: "hypotheses", evidence: "evidence", activity: "activity", bounties: "bounties", investigations: "investigations", council: "council", brain: "brain", loop: "loop",
 };
 
 export function parseHash(hash: string): Route {
@@ -11,7 +11,7 @@ export function parseHash(hash: string): Route {
   const [first = "", id, sub] = pathPart.split("/").map(decodeURIComponent);
   const query: Record<string, string> = {};
   for (const [k, v] of new URLSearchParams(queryPart)) query[k] = v;
-  const name = Object.prototype.hasOwnProperty.call(NAMES, first) ? NAMES[first]! : "mission";
+  const name = Object.prototype.hasOwnProperty.call(NAMES, first) ? NAMES[first]! : "live";
   const route: Route = { name, query, hash: `#/${raw}` };
   if (name === "later") route.sub = first;
   else {
