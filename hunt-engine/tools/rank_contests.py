@@ -1,6 +1,6 @@
 """Rank open audit contests by expected profit (TSK, 8 Dec 2026: "we're here to make profit").
   python3 tools/rank_contests.py            -> bounties/ranked.json + a plain table
-Expected profit = prize pool x our measured take rate x fit x time left x platform rules. Every input is written next
+Expected profit = prize pool x our measured take rate x fit x time left x platform rules x crowd. Every input is written next
 to the score, so a ranking can be argued with. The take rate is NOT a guess: it is the average of
 (estimated payout / pool) over the graded practice and blind runs in practice/trend.jsonl, and moves as they do.
 The system ranks; TSK picks. Only contests TSK puts in bounties/selected.json are ever hunted."""
@@ -43,14 +43,22 @@ def open_contests():
                         "ends": end, "lang": (a.get("league") or "other").lower(), "url": f"https://code4rena.com/audits/{a['slug']}", "repo": a.get("repo")})
     return out
 
+def crowd(c):
+    """Small, simple code is crowded: on Munchables (one file) each High had 19 to 54 finders and 5 of 6 bugs found paid about $400.
+    Lines of code are not in the public lists, so they come from bounties/facts.json ({"<name>": {"nsloc": 1200}}), filled by the
+    loop when it clones the contest; unknown counts as average."""
+    f = OUT / "facts.json"; n = (json.loads(f.read_text()) if f.exists() else {}).get(c["name"], {}).get("nsloc")
+    return (0.7, "code size unknown") if not n else (0.3, f"{n} lines: small, expect a crowd") if n < 600 else (0.7, f"{n} lines") if n < 1500 else (1.0, f"{n} lines: room for bugs few others find") if n <= 6000 else (0.7, f"{n} lines: too large to cover in one hunt")
+
 def score(c, rate):
     days = (c["ends"] - NOW.timestamp()) / 86400
     started = c["starts"] <= NOW.timestamp()
     t = 0.0 if days <= 0 else 0.2 if days < 1 else 0.6 if days < 3 else 1.0
     fit = FIT.get(c["lang"], FIT["other"]); rules, rule_note = RULES[c["platform"]]
     hm = (c["pool_usd"] or 0) * 0.8                           # the High/Medium pool is about 80% of a typical total
-    exp = hm * rate * fit * t * rules
-    return {**c, "days_left": round(days, 1), "started": started, "inputs": {"hm_pool_usd": round(hm), "take_rate": round(rate, 4), "fit": fit, "time_left": t, "rules": rules, "rule_note": rule_note},
+    cr, cr_note = crowd(c)
+    exp = hm * rate * fit * t * rules * cr
+    return {**c, "days_left": round(days, 1), "started": started, "inputs": {"hm_pool_usd": round(hm), "take_rate": round(rate, 4), "fit": fit, "time_left": t, "rules": rules, "rule_note": rule_note, "crowd": cr, "crowd_note": cr_note},
             "expected_profit_usd": round(exp), "ends": D.datetime.fromtimestamp(c["ends"], D.timezone.utc).strftime("%Y-%m-%d"), "starts": D.datetime.fromtimestamp(c["starts"], D.timezone.utc).strftime("%Y-%m-%d")}
 
 def main():
