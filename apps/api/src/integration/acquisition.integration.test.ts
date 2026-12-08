@@ -332,6 +332,10 @@ describe.skipIf(skipIntegration)("repository acquisition over real Postgres", ()
       // council work threads (0052): council checks and guards only, no acquisition table
       "0052_council_work_threads.sql",
       // suggested bounties (0053): one suggestion table and one disabled source row; nothing fetched, no acquisition table
-      "0053_bounty_suggestions.sql"]);
+      "0053_bounty_suggestions.sql",
+      // hunt reports (0054): one append-only report table; nothing fetched, no acquisition table
+      "0054_hunt_reports.sql",
+      // X bounty feed (0055): sightings, hunt ticks and hack notes, stored as text; nothing fetched, no acquisition table
+      "0055_x_bounty_feed.sql"]);
   });
 });

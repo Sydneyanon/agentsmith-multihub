@@ -148,7 +148,7 @@ describe.skipIf(skipIntegration)("migration 0017 (project_announced): rehearsal,
     // the API filter and the public feed carry the level and its strength
     expect((await listPrograms(owner(), { verificationStrength: "confirmed" })).items.map((x) => x.id)).toEqual([acmeId]);
     const feed = (await publicFeed(owner())).programmes as Array<Record<string, unknown>>;
-    expect(feed.find((p) => p.id === yeno)).toMatchObject({ verification: "project_announced", verification_strength: "likely", scoring_version: "bounty-rank/2" });
+    expect(feed.find((p) => p.id === yeno)).toMatchObject({ verification: "project_announced", verification_strength: "likely", scoring_version: "bounty-rank/3" }); // the current version (0055 added /3; /2 is still stored, line 121)
     expect(feed.find((p) => p.id === acmeId)!.verification_basis).toMatch(/confirmed as the project's own account: operator mapping by operator/);
 
     // 5. COMPATIBILITY: the previous code against the migrated schema (API rolled back, migration kept) still works

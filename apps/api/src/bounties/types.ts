@@ -52,6 +52,13 @@ export type ExtractedOpportunity = {
    * change alone (resolve.ts, "no silent upgrade").
    */
   attributionRules?: string;
+  /** An X entry from the Grok scout (0055, x-feed.ts): trust, payout model, bond and the other facts bounty-rank/3 and the hub read. */
+  xEntry?: XEntryFields;
+};
+export type XEntryFields = {
+  suggestionId: string; trustLevel: "official_link" | "project_confirmed" | "project_unconfirmed" | "unverified"; trustScore: number; trustWhy: string;
+  officialLinkKind: string | null; unverifiedLink: string | null; codeUrl: string | null; posterHandle: string | null;
+  payoutModel: "platform_managed" | "self_hosted" | null; bondRequired: boolean; bondText: string | null; deadline: string | null; rewardPoolText: string | null; codeTags: string[];
 };
 /** Stamp of the current attribution rules on a social observation (extract.ts attributePost; resolve.ts reads it). */
 export const ATTRIBUTION_RULES = "project-announced/1";

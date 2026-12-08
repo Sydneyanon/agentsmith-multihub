@@ -6,7 +6,9 @@ import { exportThread, PARTICIPANTS, type Participant } from "./rules.js";
 import { grokNotifier, shouldPushToGrok, type GrokNotifier } from "./grok-webhook.js";
 import { CouncilError, DEFAULT_POST_LIMITS, type PostLimits, createThread, getThread, globalKill, listThreads, openWorkThread, postAiMessage, postOwnerMessage, setGlobalKill, threadEvent, threadEvents } from "./store.js";
 import { scoutRunBody, scoutView, SuggestionError, submitScoutRun, submitSuggestion, suggestionBody } from "../bounties/suggestions.js";
-import { CouncilTokenError, issueParticipantToken, listParticipantTokens, participantTokenFromHeader, revokeParticipantToken, verifyParticipantToken } from "./tokens.js";
+import { HuntReportError, huntReportBody, submitHuntReport } from "../bounties/hunt-reports.js";
+import { HackNoteError, hackNoteBody, submitHackNote } from "../bounties/hack-notes.js";
+import { CouncilTokenError, type TokenScope, issueParticipantToken, listParticipantTokens, participantTokenFromHeader, revokeParticipantToken, verifyParticipantToken } from "./tokens.js";
 
 /**
  * The Council API (draft 0049). Two route families:
@@ -14,7 +16,7 @@ import { CouncilTokenError, issueParticipantToken, listParticipantTokens, partic
  * - OWNER routes, /v1/council/... (not /participant): behind the default-deny operator bearer like every /v1 route. The owner reads
  *   everything, writes as the owner, relays GPT's or Grok's reply (recorded author gpt|grok, relay owner_relay), switches the kill
  *   switches, closes/reopens threads and issues/revokes participant tokens.
- * - PARTICIPANT routes, exactly the eight in PARTICIPANT_ROUTES under /v1/council/participant/: the operator-bearer hook DELEGATES them
+ * - PARTICIPANT routes, exactly those in PARTICIPANT_ROUTES under /v1/council/participant/: the operator-bearer hook DELEGATES them
  *   (isCouncilParticipantRequest) to this module's own hook, which accepts ONLY a live `cpt1_` participant token and refuses the
  *   operator token. The author is taken from the token, never from the body. A participant token presented anywhere else is just a
  *   wrong operator token: 401 (see council-scope tests).
@@ -24,6 +26,16 @@ import { CouncilTokenError, issueParticipantToken, listParticipantTokens, partic
  * bounty_suggestions (status 'suggested'), GET on the same path reads back the owner's decisions and reasons, and POST
  * /v1/council/participant/scout-runs appends one run-log row. They fetch nothing and start nothing; only the owner's approval (an owner
  * route in bounties/api.ts) turns a suggestion into a programme.
+ * And (0054, hunt reports), claude only: POST /v1/council/participant/hunt-reports stores ONE new version of a bounty's plain-English
+ * hunt report in hunt_reports (append-only, 100 a day). It fetches nothing and submits nothing; the owner reads reports on owner
+ * routes only (GET /v1/bounties/reports...), never on a public route.
+ * And (0055, X bounty feed and hack notes), grok only: an entry posted to bounty-suggestions now goes straight into the normal bounty
+ * intake (status 'listed'; the owner's only gate is the hunt tick, an owner route), and POST /v1/council/participant/hack-notes stores
+ * one free-text hack note (append-only, 30 a day). Neither fetches anything.
+ *
+ * TOKEN SCOPES (0055): a council_post token reaches every participant route (each route still checks its participant). An x_scout
+ * token (grok only) reaches EXACTLY the routes in SCOPE_ROUTES.x_scout and is refused (403 scope_not_allowed) everywhere else, including
+ * the thread routes, /me and the read-back routes. A later route for this scope (e.g. a hunt-status push) is added to that list.
  */
 export const COUNCIL_PARTICIPANT_PREFIX = "/v1/council/participant/";
 const UUID_RE = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
@@ -38,7 +50,30 @@ const PARTICIPANT_ROUTES: Array<[string, RegExp]> = [
   ["POST", /^\/v1\/council\/participant\/bounty-suggestions$/],
   ["GET", /^\/v1\/council\/participant\/bounty-suggestions$/],
   ["POST", /^\/v1\/council\/participant\/scout-runs$/],
+  // 0054: the scheduled Claude hunting session stores a bounty's hunt report (claude only; append-only versions, never fetched)
+  ["POST", /^\/v1\/council\/participant\/hunt-reports$/],
+  // 0055: grok posts a free-text hack note (grok only; append-only, never fetched)
+  ["POST", /^\/v1\/council\/participant\/hack-notes$/],
 ];
+/**
+ * What each token scope may call (exact method + raw path; nothing else). council_post: every participant route. x_scout (grok only):
+ * post bounty entries and hack notes, nothing more. To give the x_scout token a later route (e.g. a hunt-status push), add it to
+ * PARTICIPANT_ROUTES and to this list, and extend the council-scope tests.
+ */
+export const SCOPE_ROUTES: Record<TokenScope, "all" | Array<[string, RegExp]>> = {
+  council_post: "all",
+  x_scout: [
+    ["POST", /^\/v1\/council\/participant\/bounty-suggestions$/],
+    ["POST", /^\/v1\/council\/participant\/hack-notes$/],
+  ],
+};
+export function scopeAllows(scope: TokenScope, method: string, rawUrl: string): boolean {
+  const allowed = SCOPE_ROUTES[scope];
+  if (!allowed) return false;
+  if (allowed === "all") return isCouncilParticipantRequest(method, rawUrl);
+  const path = rawPath(rawUrl); const m = method === "HEAD" ? "GET" : method;
+  return allowed.some(([pm, re]) => pm === m && re.test(path));
+}
 /** Exact method + raw path of the participant routes, and nothing else (no prefix match, no normalisation, no other method). */
 export function isCouncilParticipantRequest(method: string, rawUrl: string): boolean {
   const path = rawPath(rawUrl);
@@ -48,7 +83,7 @@ export function isCouncilParticipantRequest(method: string, rawUrl: string): boo
 
 /** Requests per participant token per minute (all participant routes); posts are also limited per hour by the store. */
 export const PARTICIPANT_REQUESTS_PER_MINUTE = 60;
-declare module "fastify" { interface FastifyRequest { councilParticipant?: { participant: Participant; tokenId: string; expiresAt: string } } }
+declare module "fastify" { interface FastifyRequest { councilParticipant?: { participant: Participant; tokenId: string; expiresAt: string; scope: TokenScope } } }
 
 const uuid = z.string().uuid();
 const NOT_FOUND = new Set(["thread_not_found"]);
@@ -56,6 +91,8 @@ const NOT_FOUND = new Set(["thread_not_found"]);
 export function councilFailure(reply: FastifyReply, error: unknown) {
   if (error instanceof CouncilError) return reply.code(NOT_FOUND.has(error.code) ? 404 : error.status).send({ error: error.code, message: error.message });
   if (error instanceof SuggestionError) return reply.code(error.status).send({ error: error.code, message: error.message });
+  if (error instanceof HuntReportError) return reply.code(error.status).send({ error: error.code, message: error.message });
+  if (error instanceof HackNoteError) return reply.code(error.status).send({ error: error.code, message: error.message });
   if (error instanceof CouncilTokenError) return reply.code(400).send({ error: error.code, message: error.message });
   if (error instanceof z.ZodError) return reply.code(400).send({ error: "invalid_request", details: error.flatten() });
   throw error;
@@ -153,9 +190,11 @@ export function registerCouncilRoutes(app: FastifyInstance, pool: Pool | undefin
   app.post("/v1/council/tokens", async (request, reply) => {
     if (need(reply)) return reply;
     try {
-      const b = z.object({ participant: z.enum(["claude", "grok", "gpt"]), label: z.string(), ttl_days: z.number().int().optional() }).strict().parse(request.body ?? {});
-      const issued = await issueParticipantToken(pool!, { participant: b.participant, label: b.label, ttlDays: b.ttl_days });
-      return reply.code(201).header("cache-control", "no-store").send({ ...issued, scope: "council_post", note: "Shown once. Store it in the participant's secret store; it is accepted only on /v1/council/participant/* routes." });
+      const b = z.object({ participant: z.enum(["claude", "grok", "gpt"]), label: z.string(), ttl_days: z.number().int().optional(), scope: z.enum(["council_post", "x_scout"]).optional() }).strict().parse(request.body ?? {});
+      const issued = await issueParticipantToken(pool!, { participant: b.participant, label: b.label, ttlDays: b.ttl_days, scope: b.scope });
+      return reply.code(201).header("cache-control", "no-store").send({ ...issued, note: issued.scope === "x_scout"
+        ? "Shown once. Store it in Grok's secret store. It can only post bounty entries and hack notes (POST /v1/council/participant/bounty-suggestions and /hack-notes), nothing else."
+        : "Shown once. Store it in the participant's secret store; it is accepted only on /v1/council/participant/* routes." });
     } catch (error) { return councilFailure(reply, (error as { code?: string }).code === "42P01" ? new CouncilError("council_not_installed", "draft 0049 is not applied", 503) : error); }
   });
   app.post("/v1/council/tokens/:id/revoke", async (request, reply) => {
@@ -181,6 +220,8 @@ export function registerCouncilRoutes(app: FastifyInstance, pool: Pool | undefin
       limiter.recordFailure(client);
       return reply.code(401).send({ error: "unauthorized" });
     }
+    // a narrow-scope token is refused on every participant route outside its scope, before anything else runs
+    if (!scopeAllows(who.scope, request.method, request.url)) return reply.code(403).send({ error: "scope_not_allowed", message: `a ${who.scope} token cannot use this route` });
     const t = now(); const recent = (rate.get(who.tokenId) ?? []).filter((x) => x > t - 60_000);
     if (recent.length >= PARTICIPANT_REQUESTS_PER_MINUTE) return reply.code(429).header("retry-after", "60").send({ error: "rate_limited", message: `at most ${PARTICIPANT_REQUESTS_PER_MINUTE} requests per minute per token` });
     recent.push(t); rate.set(who.tokenId, recent);
@@ -188,7 +229,7 @@ export function registerCouncilRoutes(app: FastifyInstance, pool: Pool | undefin
     return undefined;
   };
   const me = (request: FastifyRequest) => request.councilParticipant!;
-  app.get("/v1/council/participant/me", { onRequest: participantAuth }, async (request) => ({ participant: me(request).participant, token_id: me(request).tokenId, expires_at: me(request).expiresAt, scope: "council_post" }));
+  app.get("/v1/council/participant/me", { onRequest: participantAuth }, async (request) => ({ participant: me(request).participant, token_id: me(request).tokenId, expires_at: me(request).expiresAt, scope: me(request).scope }));
   app.get("/v1/council/participant/threads", { onRequest: participantAuth }, async (request, reply) => {
     try {
       const l = await listThreads(pool!, { viewer: me(request).participant });
@@ -226,6 +267,7 @@ export function registerCouncilRoutes(app: FastifyInstance, pool: Pool | undefin
   const onlyGrok = (participant: string, reply: FastifyReply) => (participant === "grok" ? null : reply.code(403).send({ error: "participant_not_allowed", message: "only grok uses the bounty scout routes" }));
   const scoutFailure = (reply: FastifyReply, error: unknown) => {
     if ((error as { code?: string }).code === "42P01") return reply.code(503).send({ error: "suggestions_not_installed", message: "migration 0053_bounty_suggestions is not applied in this database" });
+    if ((error as { code?: string }).code === "42703") return reply.code(503).send({ error: "x_feed_not_installed", message: "migration 0055_x_bounty_feed is not applied in this database" });
     return councilFailure(reply, error);
   };
   app.post("/v1/council/participant/bounty-suggestions", { onRequest: participantAuth, bodyLimit: 16 * 1024 }, async (request, reply) => {
@@ -234,7 +276,7 @@ export function registerCouncilRoutes(app: FastifyInstance, pool: Pool | undefin
       if (onlyGrok(p.participant, reply)) return reply; // claude (and gpt) are refused before the body is read
       const b = suggestionBody.parse(request.body ?? {});
       const r = await submitSuggestion(pool!, { participant: p.participant, tokenId: p.tokenId }, b);
-      return reply.code(r.created ? 201 : 200).send({ duplicate: !r.created, suggestion: r.suggestion });
+      return reply.code(r.created ? 201 : 200).send({ duplicate: !r.created, suggestion: r.suggestion, programme: r.programme });
     } catch (error) {
       return scoutFailure(reply, error);
     }
@@ -252,5 +294,29 @@ export function registerCouncilRoutes(app: FastifyInstance, pool: Pool | undefin
       if (onlyGrok(p.participant, reply)) return reply;
       return reply.code(201).send(await submitScoutRun(pool!, { participant: p.participant, tokenId: p.tokenId }, scoutRunBody.parse(request.body ?? {})));
     } catch (error) { return scoutFailure(reply, error); }
+  });
+  // 0054: hunt reports are claude's alone (the scheduled hunting session); grok and gpt are refused before the body is read
+  app.post("/v1/council/participant/hunt-reports", { onRequest: participantAuth, bodyLimit: 512 * 1024 }, async (request, reply) => {
+    try {
+      const p = me(request);
+      if (p.participant !== "claude") return reply.code(403).send({ error: "participant_not_allowed", message: "only claude stores hunt reports" });
+      const b = huntReportBody.parse(request.body ?? {});
+      return reply.code(201).send({ report: await submitHuntReport(pool!, { participant: p.participant, tokenId: p.tokenId }, b) });
+    } catch (error) {
+      if ((error as { code?: string }).code === "42P01") return reply.code(503).send({ error: "hunt_reports_not_installed", message: "migration 0054_hunt_reports is not applied in this database" });
+      return councilFailure(reply, error);
+    }
+  });
+  // 0055: hack notes are grok's alone; claude and gpt are refused before the body is read
+  app.post("/v1/council/participant/hack-notes", { onRequest: participantAuth, bodyLimit: 32 * 1024 }, async (request, reply) => {
+    try {
+      const p = me(request);
+      if (p.participant !== "grok") return reply.code(403).send({ error: "participant_not_allowed", message: "only grok posts hack notes" });
+      const r = await submitHackNote(pool!, { participant: p.participant, tokenId: p.tokenId }, hackNoteBody.parse(request.body ?? {}));
+      return reply.code(r.created ? 201 : 200).send({ duplicate: !r.created, note: r.note, programmes_rescored: r.rescored });
+    } catch (error) {
+      if ((error as { code?: string }).code === "42P01") return reply.code(503).send({ error: "hack_notes_not_installed", message: "migration 0055_x_bounty_feed is not applied in this database" });
+      return councilFailure(reply, error);
+    }
   });
 }

@@ -19,6 +19,10 @@ export async function eligibilityOverview(pool: Pool): Promise<Record<string, nu
 async function tableExists(pool: Pool, name: string): Promise<boolean> {
   return (await pool.query("SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name=$1", [name])).rows.length > 0;
 }
+/** 0055 is applied (dismissed programmes, sightings, hunt selections): deploy-safe reads skip what is not there yet */
+async function xFeedInstalled(pool: Pool): Promise<boolean> {
+  return (await pool.query("SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='bounty_programs' AND column_name='dismissed_at'")).rows.length > 0;
+}
 
 /**
  * Database-backed coverage metrics (task 4/Priority-4): the honest answer to "how much are we actually researching, not just collecting".
@@ -171,7 +175,7 @@ export async function researchCandidates(pool: Pool): Promise<Array<Record<strin
 }
 
 /** Read models for the API and the dashboard. Public projections carry programme facts and provenance links only. */
-export type ListFilters = { q?: string; chain?: string; tech?: string; category?: string; source?: string; status?: string; verification?: string; verificationStrength?: "likely" | "confirmed"; minReward?: number; needsVerification?: boolean;
+export type ListFilters = { /** include programmes the owner dismissed (0055); off by default */ includeDismissed?: boolean; q?: string; chain?: string; tech?: string; category?: string; source?: string; status?: string; verification?: string; verificationStrength?: "likely" | "confirmed"; minReward?: number; needsVerification?: boolean;
   sort?: "priority" | "reward" | "discovered" | "updated" | "completeness"; limit?: number; offset?: number };
 
 const SORTS: Record<NonNullable<ListFilters["sort"]>, string> = {
@@ -205,6 +209,7 @@ export async function listPrograms(pool: Pool, f: ListFilters): Promise<{ total:
   if (f.verificationStrength) { add("p.verification = $?", "project_announced"); add("p.verification_strength = $?", f.verificationStrength); }
   if (f.minReward !== undefined) add("NULLIF(p.resolved->'maxReward'->>'value', '')::numeric >= $?", f.minReward);
   if (f.needsVerification) where.push("p.verification <> 'official_confirmed'");
+  if (!f.includeDismissed && await xFeedInstalled(pool)) where.push("p.dismissed_at IS NULL");
   const filtered = `WITH b AS (${BASE}${where.length ? ` AND ${where.join(" AND ")}` : ""}) `;
   const order = SORTS[f.sort ?? "priority"].replaceAll("s.priority", "priority").replaceAll("s.components", "components").replaceAll("p.project_name", "project_name").replaceAll("p.first_seen_at", "first_seen_at").replaceAll("p.updated_at", "updated_at");
   const limit = Math.min(Math.max(f.limit ?? 50, 1), 1000); const offset = Math.max(f.offset ?? 0, 0);
@@ -249,7 +254,14 @@ export async function programDetail(pool: Pool, id: string): Promise<Record<stri
      WHERE l.bounty_program_id = $1 ORDER BY r.created_at DESC LIMIT 20`, [id]);
   const mapped = await tableExists(pool, "bounty_repository_mappings")
     ? (await pool.query("SELECT repository, verification_status, confidence FROM bounty_repository_mappings WHERE bounty_program_id = $1 ORDER BY repository", [id])).rows : [];
-  return { ...p.rows[0], eligibility: eligOf(p.rows[0].resolved, p.rows[0].verification), observations: obs.rows, changes: changes.rows, duplicates: dups.rows, score_history: scores.rows,
+  // 0055: the X entries on this programme, its "seen on X" notes and the history of the owner's hunt tick
+  const x = await xFeedInstalled(pool) ? {
+    x_entries: (await pool.query(`SELECT id, title, url, source_url, status, trust_level, trust_score, trust_basis, payout_model, bond_required, bond_text, unverified_link, poster_handle, match_basis, created_at, decision_note
+      FROM bounty_suggestions WHERE program_id = $1 ORDER BY created_at DESC`, [id])).rows,
+    sightings: (await pool.query("SELECT source_url, matched_existing, seen_at FROM bounty_x_sightings WHERE program_id = $1 ORDER BY seen_at DESC LIMIT 50", [id])).rows,
+    hunt_history: (await pool.query("SELECT selected, decided_by, decided_at, note, trust_score, bond_required, bond_acknowledged FROM bounty_hunt_selections WHERE program_id = $1 ORDER BY decided_at DESC, id DESC LIMIT 50", [id])).rows,
+  } : {};
+  return { ...p.rows[0], ...x, eligibility: eligOf(p.rows[0].resolved, p.rows[0].verification), observations: obs.rows, changes: changes.rows, duplicates: dups.rows, score_history: scores.rows,
     repositories: { from_programme_facts: resolveProgrammeRepositories(p.rows[0].resolved as Resolution["resolved"]).repositories, mapped }, research: research.rows };
 }
 
@@ -297,6 +309,12 @@ export function publicFieldView(f: ResolvedFieldView | undefined): ResolvedField
   return alt ? { ...f, value: alt.value, source: alt.source } : { ...f, value: null, source: "" };
 }
 
+/** Hack notes are the owner's (owner routes only): on the public feed a hack boost line says only its size. */
+export function publicExplanation(lines: unknown): unknown {
+  if (!Array.isArray(lines)) return lines;
+  return lines.map((l) => (typeof l === "string" && l.startsWith("hack boost") ? l.replace(/^(hack boost \+[\d.]+).*$/, "$1 (a recent hack in the same kind of code)") : l));
+}
+
 export async function publicFeed(pool: Pool): Promise<Record<string, unknown>> {
   const { items } = await listPrograms(pool, { sort: "priority", limit: 1000 });
   const v = (r: Record<string, unknown>, k: string): ResolvedFieldView | undefined =>
@@ -312,7 +330,7 @@ export async function publicFeed(pool: Pool): Promise<Record<string, unknown>> {
     status: r.status, status_basis: r.status_basis, verification: r.verification,
     verification_strength: r.verification === "project_announced" ? r.verification_strength ?? null : null,
     verification_basis: r.verification === "project_announced" ? (r.verification_evidence as { reason?: string } | null)?.reason ?? null : null,
-    scoring_version: r.scoring_version ?? null, priority: r.priority === null ? null : Number(r.priority), components: r.components, explanation: r.explanation,
+    scoring_version: r.scoring_version ?? null, priority: r.priority === null ? null : Number(r.priority), components: r.components, explanation: publicExplanation(r.explanation),
     first_seen: r.first_seen_at, last_checked: r.last_checked_at, last_verified: r.last_verified_at, updated: r.updated_at,
     sources: (r.sources as Array<{ source: string; url: string | null; listed: boolean }>).filter((s) => s.source !== "operator" && s.source !== "text-import" && !RESTRICTED_PUBLIC_SOURCES.has(s.source)).map((s) => ({ source: s.source, url: s.source === "web-import" ? null : s.url, listed: s.listed })),
     eligibility: eligOf(r.resolved, r.verification as string),
@@ -350,6 +368,7 @@ export async function priorityBoard(pool: Pool, limit = 200): Promise<{ total: n
     for (const row of (await pool.query<{ p: string; r: string }>("SELECT bounty_program_id AS p, repository AS r FROM bounty_repository_mappings WHERE bounty_program_id = ANY($1::uuid[]) AND verification_status IN ('officially_confirmed','official_documentation')", [ids])).rows)
       verified.set(row.p, [...(verified.get(row.p) ?? []), row.r]);
   }
+  const x = ids.length ? await xBoardFacts(pool, ids) : new Map<string, XBoardFacts>();
   return { total, items: items.map((r) => {
     const e = eligOf(r.resolved, String(r.verification));
     const repositories = [...new Set([...resolveProgrammeRepositories(r.resolved as Resolution["resolved"]).repositories, ...(verified.get(r.id as string) ?? [])])];
@@ -358,6 +377,46 @@ export async function priorityBoard(pool: Pool, limit = 200): Promise<{ total: n
     return { id: r.id, project: r.project_name, key: r.canonical_key, priority: r.priority === null ? null : Number(r.priority), reward: r.reward === null ? null : Number(r.reward),
       status: r.status, verification: r.verification, eligibility: { tier: e.tier, engineSuitable: e.engineSuitable }, has_repository: repositories.length > 0,
       chains: Array.isArray(resolved.chains?.value) ? resolved.chains!.value : [], first_seen_at: r.first_seen_at, sources: (r.sources as Array<{ source: string }>).map((s) => s.source),
-      working: w ? { run_id: w.run_id, status: w.status, repository: w.repository, step: w.step_key, step_status: w.step_status, live: w.live === true, started_at: w.started_at } : null };
+      working: w ? { run_id: w.run_id, status: w.status, repository: w.repository, step: w.step_key, step_status: w.step_status, live: w.live === true, started_at: w.started_at } : null,
+      ...boardExtras(r, x.get(r.id as string)) };
   }) };
+}
+
+/** What the board shows about an X entry, the hunt tick and the "seen on X" note of a programme (0055). */
+export type XBoardFacts = { x: Record<string, unknown> | null; suggestion_status: string | null; seen_on_x: string | null; hunt: { selected: boolean; decided_by: string; decided_at: string; bond_acknowledged: boolean } | null };
+async function xBoardFacts(pool: Pool, ids: string[]): Promise<Map<string, XBoardFacts>> {
+  const out = new Map<string, XBoardFacts>();
+  if (!(await xFeedInstalled(pool))) return out;
+  const get = (id: string) => out.get(id) ?? out.set(id, { x: null, suggestion_status: null, seen_on_x: null, hunt: null }).get(id)!;
+  for (const r of (await pool.query<{ program_id: string; x: Record<string, unknown>; status: string | null }>(
+    `SELECT DISTINCT ON (o.program_id) o.program_id, o.fields->'xEntry' AS x, s.status FROM bounty_observations o
+       LEFT JOIN bounty_suggestions s ON 'x-scout:' || s.id::text = o.source_ref
+      WHERE o.program_id = ANY($1::uuid[]) AND o.source_key = 'x-scout' AND o.fields ? 'xEntry' AND coalesce(s.status, '') <> 'dismissed'
+      ORDER BY o.program_id, o.last_observed_at DESC, o.id`, [ids])).rows) { const f = get(r.program_id); f.x = r.x; f.suggestion_status = r.status; }
+  for (const r of (await pool.query<{ program_id: string; at: Date }>("SELECT program_id, max(seen_at) AS at FROM bounty_x_sightings WHERE program_id = ANY($1::uuid[]) GROUP BY program_id", [ids])).rows) get(r.program_id).seen_on_x = r.at.toISOString();
+  for (const r of (await pool.query<{ program_id: string; selected: boolean; decided_by: string; decided_at: Date; bond_acknowledged: boolean }>(
+    "SELECT DISTINCT ON (program_id) program_id, selected, decided_by, decided_at, bond_acknowledged FROM bounty_hunt_selections WHERE program_id = ANY($1::uuid[]) ORDER BY program_id, decided_at DESC, id DESC", [ids])).rows) {
+    get(r.program_id).hunt = { selected: r.selected, decided_by: r.decided_by, decided_at: r.decided_at.toISOString(), bond_acknowledged: r.bond_acknowledged };
+  }
+  return out;
+}
+function boardExtras(r: Record<string, unknown>, f: XBoardFacts | undefined): Record<string, unknown> {
+  const comps = (r.components ?? {}) as Record<string, { score?: number | null; value?: number | null } | undefined>;
+  const expl = Array.isArray(r.explanation) ? (r.explanation as string[]) : [];
+  const resolved = r.resolved as Record<string, { value?: unknown } | undefined>;
+  const x = f?.x ?? null;
+  const fee = resolved.submissionFee?.value as { amount?: number } | undefined;
+  return {
+    scoring_version: r.scoring_version ?? null,
+    official_url: typeof resolved.officialUrl?.value === "string" ? resolved.officialUrl.value : null,
+    trust: typeof comps.credibility?.score === "number" ? comps.credibility.score : null,
+    expected_profit_usd: typeof comps.profit?.value === "number" ? comps.profit.value : null,
+    profit_line: expl.find((l) => l.startsWith("profit ") || l.startsWith("profit:")) ?? null,
+    hack_boost: expl.find((l) => l.startsWith("hack boost")) ?? null,
+    x: x ? { suggestion_id: x.suggestionId ?? null, status: f?.suggestion_status ?? null, trust_level: x.trustLevel ?? null, trust_score: x.trustScore ?? null, trust_why: x.trustWhy ?? null,
+      payout_model: x.payoutModel ?? null, bond_required: x.bondRequired === true, bond_text: x.bondText ?? null, unverified_link: x.unverifiedLink ?? null, poster: x.posterHandle ?? null, deadline: x.deadline ?? null } : null,
+    bond: x?.bondRequired === true ? { text: (x.bondText as string | null) ?? null } : fee && typeof fee.amount === "number" && fee.amount > 0 ? { text: `submission fee or stake of ${fee.amount}` } : null,
+    seen_on_x: f?.seen_on_x ?? null,
+    hunt: f?.hunt ?? null,
+  };
 }

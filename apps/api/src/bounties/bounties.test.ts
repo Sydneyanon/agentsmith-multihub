@@ -4,7 +4,8 @@ import { canonicalFromUrl, nameKey, normaliseUrl } from "./canonical.js";
 import { classifyXUrl, cleanTitle, embeddedData, extractOpportunities, htmlToDocument, parseOembed } from "./extract.js";
 import { assertPublicHttpUrl, createHttpGet, robotsAllows } from "./http.js";
 import { amountsIn, parseTierText, usdComparable } from "./money.js";
-import { scoreProgramme, SCORING_VERSION } from "./rank.js";
+// bounty-rank/2 stays pinned here (scoreProgrammeV2); bounty-rank/3 is tested in rank.test.ts
+import { scoreProgrammeV2 as scoreProgramme, SCORING_VERSION, SCORING_VERSION_V2 } from "./rank.js";
 import { resolveProgramme, type ObservationInput } from "./resolve.js";
 import { classifyEligibility } from "./eligibility.js";
 import { BOARD_JSON, EMPTY_HP_PAGE, fakeHttp, fixture, HACKENPROOF_HTML, IMMUNEFI_JSON, SHERLOCK_HTML, standardRoutes } from "./testing/fixtures.js";
@@ -313,7 +314,7 @@ describe("ranking", () => {
   it("is deterministic and explains every component", () => {
     const a = scoreProgramme(confirmed, { now: NOW, firstSeenAt: NOW.toISOString(), sourceCount: 1 });
     expect(scoreProgramme(confirmed, { now: NOW, firstSeenAt: NOW.toISOString(), sourceCount: 1 })).toEqual(a);
-    expect(a.version).toBe(SCORING_VERSION);
+    expect(a.version).toBe(SCORING_VERSION_V2);
     expect(a.components.reward.score).toBe(100); expect(a.components.credibility.score).toBe(100); expect(a.components.completeness.score).toBe(100);
     expect(a.explanation.join("\n")).toMatch(/reward 100 × 0.35: stated maximum 16,000,000 USD-equivalent/);
   });
@@ -433,8 +434,9 @@ describe("project_announced: likely vs confirmed, and no silent upgrade", () => 
     // ... or a NEW observation of the post, assessed under the current rules (a re-import)
     expect(resolveProgramme([stamped()], NOW).announcement).toMatchObject({ strength: "likely", trigger: "observation" });
   });
-  it("scores are versioned: bounty-rank/2 carries the new credibility", () => {
-    expect(SCORING_VERSION).toBe("bounty-rank/2");
+  it("scores are versioned: bounty-rank/2 carries the new credibility (kept computable); bounty-rank/3 is current", () => {
+    expect(SCORING_VERSION_V2).toBe("bounty-rank/2");
+    expect(SCORING_VERSION).toBe("bounty-rank/3");
   });
 });
 
@@ -493,6 +495,11 @@ describe("eligibility: collected lead vs. programme AgentSmith can hunt", () => 
     expect(classifyEligibility(res({ projectName: "Acme Post-Incident Forensics Bounty Hunt", maxReward: 1e6, officialUrl: "https://immunefi.com/bug-bounty/acme/information", chains: ["ETH"] })).tier).toBe("ineligible");
     expect(classifyEligibility(res({ projectName: "WebCo", maxReward: 1e5, officialUrl: "https://hackenproof.com/programs/webco", assetTypes: ["Websites & apps"] })).tier).toBe("out_of_engine_scope");
     expect(classifyEligibility(res({ projectName: "NoLink", maxReward: 1e5, chains: ["ETH"] })).tier).toBe("out_of_engine_scope");
+    // an own-page official link counts only when it came from the X scout at official-link trust (source x-scout)
+    const own = { projectName: "SelfCo", maxReward: 1e5, officialUrl: "https://docs.selfco.example/security", chains: ["ETH"] };
+    expect(classifyEligibility(res(own)).tier).toBe("out_of_engine_scope");
+    const scout = res(own); scout.resolved["officialUrl"]!.source = "x-scout";
+    expect(classifyEligibility(scout)).toMatchObject({ tier: "needs_verification", engineSuitable: true });
     const community = classifyEligibility(res({ projectName: "DefiCo", maxReward: 1e6, officialUrl: "https://immunefi.com/bug-bounty/defico/information", chains: ["ETH"], assetTypes: ["Smart contract"] }));
     expect(community).toMatchObject({ tier: "needs_verification", engineSuitable: true, confirmable: "manual_only" });
     const sherlock = classifyEligibility(res({ projectName: "ShCo", maxReward: 1e6, officialUrl: "https://audits.sherlock.xyz/bug-bounties/9", chains: ["ETH"], assetTypes: ["Smart contract"] }));

@@ -7,7 +7,8 @@ import { isParticipant, type Participant } from "./rules.js";
  * bearer); nothing in the code base issues one by itself.
  *
  * Shape: `cpt1_<token id, 32 hex>_<secret, 43 base64url chars = 256 random bits>`. Only SHA-256(secret) is stored. A token names ONE
- * participant (claude, grok or gpt), has scope `council_post` (read the threads it may see, post as that participant), expires (at most
+ * participant (claude, grok or gpt), has a scope (`council_post`: read the threads it may see, post as that participant; or, grok only, the
+ * narrow `x_scout` (0055): exactly the routes in api.ts SCOPE_ROUTES.x_scout, nothing else), expires (at most
  * 366 days), and is revoked by an append-only revocation row. It is accepted ONLY on the /v1/council/participant/* routes: every other
  * route compares the Authorization header with the operator token and refuses it (401). The token is never written to a log, an error,
  * an audit record or any response other than the single issue response.
@@ -38,21 +39,27 @@ function secretMatches(secret: string, storedSha256: string): boolean {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-export type IssuedToken = { token: string; token_id: string; participant: Participant; label: string; expires_at: string };
+export const TOKEN_SCOPES = ["council_post", "x_scout"] as const;
+export type TokenScope = (typeof TOKEN_SCOPES)[number];
+const isScope = (v: unknown): v is TokenScope => typeof v === "string" && (TOKEN_SCOPES as readonly string[]).includes(v);
+export type IssuedToken = { token: string; token_id: string; participant: Participant; label: string; expires_at: string; scope: TokenScope };
 
 /** Owner act: issue a token for one participant. The token is returned once and never stored or logged. */
-export async function issueParticipantToken(pool: Pick<Pool, "query">, input: { participant: unknown; label: unknown; ttlDays?: unknown }): Promise<IssuedToken> {
+export async function issueParticipantToken(pool: Pick<Pool, "query">, input: { participant: unknown; label: unknown; ttlDays?: unknown; scope?: unknown }): Promise<IssuedToken> {
   if (!isParticipant(input.participant)) throw new CouncilTokenError("invalid_participant", "the participant must be claude, grok or gpt");
+  const scope = input.scope === undefined ? "council_post" : input.scope;
+  if (!isScope(scope)) throw new CouncilTokenError("invalid_scope", "the scope must be council_post or x_scout");
+  if (scope === "x_scout" && input.participant !== "grok") throw new CouncilTokenError("invalid_scope", "the x_scout scope is for grok only");
   const label = typeof input.label === "string" ? input.label.trim() : "";
   if (!label || label.length > 100) throw new CouncilTokenError("invalid_label", "name the token (1-100 characters), e.g. 'claude responder'");
   const ttl = input.ttlDays === undefined ? DEFAULT_TTL_DAYS : Number(input.ttlDays);
   if (!Number.isInteger(ttl) || ttl < 1 || ttl > MAX_TTL_DAYS) throw new CouncilTokenError("invalid_ttl", `the lifetime must be 1-${MAX_TTL_DAYS} days`);
   const secret = randomBytes(32).toString("base64url");
   const row = (await pool.query<{ id: string; expires_at: Date }>(
-    `INSERT INTO council_participant_tokens (participant, label, secret_sha256, created_by, expires_at)
-     VALUES ($1, $2, $3, 'owner', now() + ($4::int * interval '1 day')) RETURNING id, expires_at`,
-    [input.participant, label, sha(secret), ttl])).rows[0]!;
-  return { token: `cpt1_${row.id.replace(/-/g, "")}_${secret}`, token_id: row.id, participant: input.participant, label, expires_at: row.expires_at.toISOString() };
+    `INSERT INTO council_participant_tokens (participant, label, secret_sha256, created_by, expires_at, scope)
+     VALUES ($1, $2, $3, 'owner', now() + ($4::int * interval '1 day'), $5) RETURNING id, expires_at`,
+    [input.participant, label, sha(secret), ttl, scope])).rows[0]!;
+  return { token: `cpt1_${row.id.replace(/-/g, "")}_${secret}`, token_id: row.id, participant: input.participant, label, expires_at: row.expires_at.toISOString(), scope };
 }
 
 export async function revokeParticipantToken(pool: Pick<Pool, "query">, tokenId: string, reason?: string): Promise<{ revoked: boolean }> {
@@ -71,10 +78,11 @@ export async function listParticipantTokens(pool: Pick<Pool, "query">): Promise<
 }
 
 /** The participant a presented token stands for, or null (unknown, wrong secret, revoked or expired). */
-export async function verifyParticipantToken(pool: Pick<Pool, "query">, presented: { tokenId: string; secret: string }): Promise<{ participant: Participant; tokenId: string; expiresAt: string } | null> {
-  const row = (await pool.query<{ participant: string; secret_sha256: string; expires_at: Date; live: boolean }>(
-    `SELECT p.participant, p.secret_sha256, p.expires_at, (p.expires_at > now() AND r.token_id IS NULL) AS live
+export async function verifyParticipantToken(pool: Pick<Pool, "query">, presented: { tokenId: string; secret: string }): Promise<{ participant: Participant; tokenId: string; expiresAt: string; scope: TokenScope } | null> {
+  const row = (await pool.query<{ participant: string; secret_sha256: string; expires_at: Date; live: boolean; scope: string }>(
+    `SELECT p.participant, p.secret_sha256, p.expires_at, p.scope, (p.expires_at > now() AND r.token_id IS NULL) AS live
        FROM council_participant_tokens p LEFT JOIN council_token_revocations r ON r.token_id = p.id WHERE p.id = $1`, [presented.tokenId])).rows[0];
-  if (!row || !secretMatches(presented.secret, row.secret_sha256) || !row.live || !isParticipant(row.participant)) return null;
-  return { participant: row.participant, tokenId: presented.tokenId, expiresAt: row.expires_at.toISOString() };
+  // an unknown scope is refused, never widened to council_post
+  if (!row || !secretMatches(presented.secret, row.secret_sha256) || !row.live || !isParticipant(row.participant) || !isScope(row.scope)) return null;
+  return { participant: row.participant, tokenId: presented.tokenId, expiresAt: row.expires_at.toISOString(), scope: row.scope };
 }
