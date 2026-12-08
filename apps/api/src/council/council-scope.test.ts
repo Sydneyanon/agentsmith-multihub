@@ -4,7 +4,7 @@ import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { buildApp } from "../app.js";
 import { AuthFailureLimiter, isPublicRequest } from "../auth.js";
-import { isCouncilParticipantRequest, scopeAllows } from "./api.js";
+import { dbRejection, isCouncilParticipantRequest, scopeAllows } from "./api.js";
 import { parseParticipantToken, redactParticipantTokens } from "./tokens.js";
 
 /**
@@ -132,5 +132,20 @@ describe("TALK ONLY: nothing outside the Council module reads Council records", 
     };
     walk(join(root, "apps")); walk(join(root, "scripts"));
     expect(offenders).toEqual([]);
+  });
+});
+
+describe("a value the database refuses is the caller's error", () => {
+  const fake = () => { const r = { status: 0, body: undefined as unknown, code(c: number) { r.status = c; return r; }, send(b: unknown) { r.body = b; return r; } }; return r; };
+  it("answers 400 with the constraint name for a check, not-null, length or date failure", () => {
+    for (const code of ["23514", "23502", "22001", "22007", "22008", "22P02"]) {
+      const r = fake();
+      expect(dbRejection(r as never, { code, constraint: "hack_notes_bug_type_check" })).toBe(r);
+      expect(r.status).toBe(400);
+      expect(r.body).toEqual({ error: "invalid_request", message: "the database refused a value in this entry", constraint: "hack_notes_bug_type_check", column: null });
+    }
+  });
+  it("leaves every other failure alone (missing table, connection loss, plain errors)", () => {
+    for (const e of [{ code: "42P01" }, { code: "08006" }, new Error("boom"), null, "x"]) { const r = fake(); expect(dbRejection(r as never, e)).toBeNull(); expect(r.status).toBe(0); }
   });
 });

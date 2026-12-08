@@ -88,6 +88,17 @@ declare module "fastify" { interface FastifyRequest { councilParticipant?: { par
 const uuid = z.string().uuid();
 const NOT_FOUND = new Set(["thread_not_found"]);
 
+/**
+ * A value the database refused (check constraint, not-null, too long, bad date): the caller sent something invalid, so 400, not 500.
+ * Only the constraint name is returned, never the row.
+ */
+const DB_REJECTED = new Set(["23514", "23502", "22001", "22007", "22008", "22P02"]);
+export function dbRejection(reply: FastifyReply, error: unknown): FastifyReply | null {
+  const e = error as { code?: string; constraint?: string; column?: string };
+  if (!e || typeof e.code !== "string" || !DB_REJECTED.has(e.code)) return null;
+  return reply.code(400).send({ error: "invalid_request", message: "the database refused a value in this entry", constraint: e.constraint ?? null, column: e.column ?? null });
+}
+
 export function councilFailure(reply: FastifyReply, error: unknown) {
   if (error instanceof CouncilError) return reply.code(NOT_FOUND.has(error.code) ? 404 : error.status).send({ error: error.code, message: error.message });
   if (error instanceof SuggestionError) return reply.code(error.status).send({ error: error.code, message: error.message });
@@ -268,6 +279,7 @@ export function registerCouncilRoutes(app: FastifyInstance, pool: Pool | undefin
   const scoutFailure = (reply: FastifyReply, error: unknown) => {
     if ((error as { code?: string }).code === "42P01") return reply.code(503).send({ error: "suggestions_not_installed", message: "migration 0053_bounty_suggestions is not applied in this database" });
     if ((error as { code?: string }).code === "42703") return reply.code(503).send({ error: "x_feed_not_installed", message: "migration 0055_x_bounty_feed is not applied in this database" });
+    const rejected = dbRejection(reply, error); if (rejected) return rejected;
     return councilFailure(reply, error);
   };
   app.post("/v1/council/participant/bounty-suggestions", { onRequest: participantAuth, bodyLimit: 16 * 1024 }, async (request, reply) => {
@@ -316,6 +328,7 @@ export function registerCouncilRoutes(app: FastifyInstance, pool: Pool | undefin
       return reply.code(r.created ? 201 : 200).send({ duplicate: !r.created, note: r.note, programmes_rescored: r.rescored });
     } catch (error) {
       if ((error as { code?: string }).code === "42P01") return reply.code(503).send({ error: "hack_notes_not_installed", message: "migration 0055_x_bounty_feed is not applied in this database" });
+      const rejected = dbRejection(reply, error); if (rejected) return rejected;
       return councilFailure(reply, error);
     }
   });
