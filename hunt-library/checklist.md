@@ -126,3 +126,9 @@ Ranked across all protocol types by rank_score (count weighted toward findings w
 
 30. **[G12] Initialisation / deployment / upgrades**: `initialize(); try initialize() { assert(false); } catch {}; assert(statePreservedAfterUpgrade);`  
    Breaks by: Wrong initializer modifier, CREATE1 front-running, upgrades losing state, or predictable addresses. (seen in: NFT/marketplace/launchpad, bridges/cross-chain, governance/voting-escrow, stablecoins/CDP, staking/rewards/gauges, vaults/ERC4626/yield)
+
+## K07 (v1.3): every callback and hook entry point checks its caller
+- List every external function meant to be called by ONE specific contract (hooks, flash/swap callbacks, receivers).
+- Compare the caller check across siblings. One without it is a finding candidate.
+- Prove it with a direct call from an outsider. Report it even if the gain looks small: say what the direct call makes
+  happen. Do not drop it as "nothing to gain" (Wildcat 2024-08 M-08 was paid as Medium).

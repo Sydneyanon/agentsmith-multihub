@@ -6,6 +6,12 @@ from .common import write_json, read_json, which, tail
 from . import harness as H
 
 
+
+def _grace(seconds):
+    """v1.7: time a fuzzer may run past its budget to shrink and exit. Was a flat 15-25 minutes, which let a 14-minute
+    check run 50 (Munchables: Echidna shrinking at one step a second). Now half the budget, between 2 and 10 minutes."""
+    return int(min(600, max(120, seconds * 0.5)))
+
 def _split_top(s):
     """'(1, [2,3], "a,b")' -> ['1', '[2,3]', '"a,b"']: top-level comma split (medusa/echidna give one string)"""
     s = (s or "").strip()
@@ -109,7 +115,7 @@ def run_foundry(run, seconds, label, depth=100):
     # isolate Foundry's build: while it runs it writes a partial incremental build-info (source_edits only) into
     # out/build-info, which breaks crytic-compile for the Medusa/Echidna runs going in parallel
     cmd = f"{env_extra} FOUNDRY_OUT=out-foundry-inv FOUNDRY_CACHE_PATH=cache-foundry-inv forge test --match-contract '^CryticToFoundry$' -vvv"
-    rc, dt, _ = run.sh(cmd, f"stage2-foundry-{label}", shell=True, timeout=int(seconds) + 900)
+    rc, dt, _ = run.sh(cmd, f"stage2-foundry-{label}", shell=True, timeout=int(seconds) + _grace(seconds))
     txt = (run.dir / f"logs/stage2-foundry-{label}.log").read_text(errors="replace").split("\n$ ")[-1]
     out["rc"], out["seconds"] = rc, dt
     out["breaks"] = parse_foundry_text(txt)
@@ -123,7 +129,7 @@ def medusa_cfg(run, seconds, workers, target_sigs=None, label="short"):
     if not target_sigs:   # whitelist the harness wrappers: no direct calls to callbacks / hunt_assertAll / setup helpers
         target_sigs = [f"CryticTester.{s}" for s in H.target_signatures(run.ws)]
     cfg = {
-        "fuzzing": {"workers": workers, "workerResetLimit": 50, "timeout": int(seconds), "testLimit": 0, "shrinkLimit": 2000,
+        "fuzzing": {"workers": workers, "workerResetLimit": 50, "timeout": int(seconds), "testLimit": 0, "shrinkLimit": 500,
                     "callSequenceLength": 100, "pruneFrequency": 5, "corpusDirectory": f"medusa-corpus",
                     "coverageEnabled": True, "coverageFormats": ["lcov"], "coverageExclusions": [], "revertReporterEnabled": False,
                     "targetContracts": ["CryticTester"], "predeployedContracts": {}, "targetContractsBalances": [], "constructorArgs": {},
@@ -167,7 +173,7 @@ def run_medusa(run, seconds, workers, label, target_sigs=None):
     out = {"tool": "medusa", "phase": label}
     if not which("medusa"): out["rc"] = "missing"; return out
     p = medusa_cfg(run, seconds, workers, target_sigs, label)
-    rc, dt, _ = run.sh(["medusa", "fuzz", "--config", p.name], f"stage2-medusa-{label}", timeout=int(seconds) + 1200)
+    rc, dt, _ = run.sh(["medusa", "fuzz", "--config", p.name], f"stage2-medusa-{label}", timeout=int(seconds) + _grace(seconds))
     txt = (run.dir / f"logs/stage2-medusa-{label}.log").read_text(errors="replace").split("\n$ ")[-1]
     out.update(rc=rc, seconds=dt, breaks=parse_medusa(txt))
     m = re.findall(r"calls: (\d+)", txt); out["calls"] = int(m[-1]) if m else None
@@ -227,7 +233,7 @@ def echidna_link_profile(run, profile="hunt_echidna", out_dir="out-echidna", cac
 def echidna_cfg(run, seconds, workers, label, filter_fns=None, mode="property", deploy=None, autolink_probe=False):
     if not filter_fns and mode != "verification":   # whitelist harness wrappers (same surface as Foundry's targetSelector)
         filter_fns = H.target_signatures(run.ws)
-    lines = [f"testMode: {mode}", "prefix: property_", "seqLen: 100", "shrinkLimit: 2000", f"corpusDir: echidna-corpus-{label}",
+    lines = [f"testMode: {mode}", "prefix: property_", "seqLen: 100", "shrinkLimit: 500", f"corpusDir: echidna-corpus-{label}",
              "coverage: true", "codeSize: 0xffffffffffff", "maxTimeDelay: 604800", "maxBlockDelay: 60480",
              'deployer: "0x30000"', 'sender: ["0x10000", "0x20000", "0x30000"]',
              # NOTE: Echidna always reads ./crytic-export; a custom --export-dir makes it fail with
@@ -287,7 +293,7 @@ def run_echidna(run, seconds, workers, label, filter_fns=None, contract="CryticT
         env["FOUNDRY_PROFILE"] = "hunt_echidna"; run.save()
     p = echidna_cfg(run, seconds, workers, label, filter_fns, mode, deploy)
     extra = ["--sym-exec-timeout", "60"] if mode == "verification" else []
-    rc, dt, _ = run.sh(["echidna", ".", "--contract", contract, "--config", p.name] + extra, f"stage{3 if mode == 'verification' else 2}-echidna-{label}", timeout=int(seconds) + 1500, env=env)
+    rc, dt, _ = run.sh(["echidna", ".", "--contract", contract, "--config", p.name] + extra, f"stage{3 if mode == 'verification' else 2}-echidna-{label}", timeout=int(seconds) + _grace(seconds), env=env)
     txt = (run.dir / f"logs/stage{3 if mode == 'verification' else 2}-echidna-{label}.log").read_text(errors="replace").split("\n$ ")[-1]
     out.update(rc=rc, seconds=dt, breaks=parse_echidna(txt), library_linking=dict(link))
     out["echidna_foundry_reproducers"] = [str(x) for x in (run.ws / f"echidna-corpus-{label}").rglob("*.sol")][:20] if (run.ws / f"echidna-corpus-{label}").exists() else []

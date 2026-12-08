@@ -45,3 +45,10 @@ Also write, next to claims.json:
   `{"title","where","why":"why you judged it low"}`. Do not filter: a 1-wei excess, a missing caller check with "nothing
   to gain", a docs mismatch all belong here. Two of these were paid findings in practice runs.
 - `dropped.json`: suspicions you could not prove, `{"title","where","reason"}`.
+
+## v1.7: findings that reviewers wrongly drop (report them as claims, with a test)
+- K07: an external hook or callback entry point without the caller check its siblings have. Prove it with a direct call
+  from an outsider and report it, even when the gain looks small.
+- A rounding excess, however small, when someone is LAST in line (last withdrawer, last claimant): test whether their
+  call reverts or comes up short before calling it dust.
+- Code that contradicts a rule the documentation states plainly (who can do what, when): that is a finding.
