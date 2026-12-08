@@ -1,0 +1,98 @@
+105|G05|deposit-with-lock extends others' locks|Nobody can extend or lock another user's locked position.|Exercise option tokens into someone else's lock.
+106|G11|hardcoded delegate limit gas DoS|Loops over delegates stay within gas limits on every supported chain.|Fill delegates array to MAX_DELEGATES.
+107|G04|poke DoS uses stale voting power|Voting-power refresh (poke) cannot be blocked, so distributions use current power.|Make poke revert.
+108|R06|kill gauge zeroes unclaimed rewards|Pausing or killing a gauge doesn't strand its unclaimed rewards.|Pause/kill a gauge with unclaimed rewards.
+109|G03|exercise lacks slippage|Option exercise respects slippage protection.|Sandwich an exerciseLP.
+110|R06|merge loses rewards|Merging lock NFTs preserves accrued rewards.|Merge two veNFTs with pending rewards.
+111|F05|large exercise gets excess discount|Discounts follow the intended curve regardless of how the action is split.|Exercise a large amount in one transaction.
+112|G08|max lock cannot be disabled|Users can undo optional settings they enabled.|Enable maxLock, try to disable.
+113|V02|supply checkpoint time check|Historical voting-supply checkpoints are updated correctly.|Trigger ve_supply update around the time-check edge.
+114|A02|stable curve rounding DoS|First liquidity providers cannot break the pool invariant or DoS the pair.|First LP of stable pair manipulates reserves.
+115|P01|fee rounds to zero|Swap fees don't round to zero and block swaps for small/low-decimal amounts.|Swap a small input.
+116|S02|weekly emissions miscalc|Weekly emissions are computed and distributed as specified.|Call update_period.
+117|V02|stale voting power in emissions|Emission shares use decayed voting power.|Don't vote again while power decays.
+118|G09|vote for killed gauge blocks poke|Voting for a soon-to-be-killed gauge doesn't brick later operations.|Vote for a to-be-killed gauge.
+119|R04|rewards before first depositor lost|Rewards funded before the first depositor are not lost.|Send rewards to a gauge before anyone deposits.
+120|O03|TWAP window wrong|TWAP computations cover the intended window.|Read TWAP near period boundary.
+121|G01|admin validation invalid|Admin configuration functions validate inputs correctly.|Call replaceFactory/addFactory.
+122|G04|supply calc reverts|Emission calculations never revert.|Trigger circulating_supply revert.
+123|V03|bribe rewarder blocks vote|Voting works regardless of bribe rewarders attached to a pool.|Vote for a pool with one bribe rewarder.
+124|R03|later vote resets earlier voter's rewards|A voter's accrued bribe rewards are not reset by other voters' later votes.|Another voter votes before victim claims.
+125|S02|wrong call order in distribution|Reward distribution uses weights set in the right order.|Call setTopPoolIdsWithWeights.
+126|R06|unclaimed after last period lost|Unclaimed rewards remain claimable after the last bribing period.|Don't claim after last period.
+127|V02|vote ignores lock end|Voting power respects the staking lock end.|Vote with an expired lock.
+128|R06|unutilised rewards stranded|Bribe funds not used for rewards can be recovered.|Fund bribe cycle with leftover.
+129|G11|overflow blocks votes|Attackers cannot block votes to a pool via overflow.|Deploy custom bribe token with huge amounts.
+130|R04|new stakers get full past rewards|New stakers don't earn rewards accrued before they joined.|Stake after rewards accrued.
+131|S01|multiplier uses old lock duration|Reward multipliers reflect the current lock duration.|Add to position with new lock duration.
+132|G11|bribe rewarder creation DoS|Legitimate bribe rewarders can be added to a pool.|DoS adding BribeRewarder instances.
+133|R07|approved actor receives user's rewards|Rewards go to the position owner even when an approved actor acts.|Approved actor renews position.
+134|R06|emergency unlock hijacks rewards|Emergency unlocks don't let positions hijack voting/bribe rewards.|Modify position during emergency unlock.
+135|G01|inconsistent approval check|Approved operators can act on behalf of owners consistently.|Approved address calls harvestPositionsTo.
+136|G02|modify others' lock duration|Nobody can change another user's lock duration.|Bypass _requireOnlyOperatorOrOwnerOf in addToPosition.
+137|R06|emergency-withdraw rewards not redistributed|Rewards forfeited on emergency withdrawal are redistributed.|Emergency withdraw with unclaimed rewards.
+138|G09|fee-on-transfer/rebasing unsupported|Accounting handles fee-on-transfer and rebasing tokens as promised.|Use fee-on-transfer token.
+139|G01|no access control on release|Release of vested tokens cannot be triggered by others to the detriment of beneficiaries.|Anyone calls VestingWallet.release.
+140|R04|first LP claims all initial rewards|Initial pool rewards are shared fairly; first LP cannot take all.|Be first LP and claim initial rewards.
+141|O03|spot price used|Prices used for liquidation are manipulation-resistant (not raw spot).|Move spot price, then liquidate.
+142|R04|first depositor breaks rewards accounting|Staking-reward accounting is correct from the first depositor.|Be first depositor in staking pool.
+143|L02|minimum deposit delays liquidation|Borrowers cannot delay liquidation by adding a minimum deposit.|Deposit minimum tokens to gain time.
+144|A01|repayment sent to wrong address|Repayments go to the intended recipient.|Repay USDS; funds routed wrongly.
+145|R02|withdraw claims extra rewards|Withdrawing liquidity cannot claim more rewards than earned.|Choose decreaseShareAmount to over-claim.
+146|G09|external call revert blocks ballot|A reverting external call cannot block governance finalisation.|Make target call revert.
+147|G11|proposal slots exhausted|Proposal-count limits cannot be exhausted by spam.|Create 5 token whitelisting proposals.
+148|L02|sole borrower never liquidated|Every undercollateralised borrower can be liquidated, even if alone.|Be the only borrower and become undercollateralised.
+149|L05|no collateral sale mechanism|Collateral can be sold to restore backing in crashes.|Market crash with undercollateralisation.
+150|V01|reuse voting tokens|Voting tokens cannot be reused across ballots.|Reuse SALT already used for voting.
+151|G08|wallet change stuck after rejection|Admin changes can be retried after rejection.|Propose wallets, reject, propose again.
+152|O01|price feed disabled in volatility|Price feeds stay usable during volatility.|Divergence between feeds.
+153|A05|dust reserve check missing|Pool reserves never fall below the minimum dust.|Remove liquidity leaving reserve1 < DUST.
+154|R04|stale arbitrage profits on re-whitelist|Re-whitelisting doesn't reuse stale reward accounting.|Unwhitelist and re-whitelist pool.
+155|V01|unstake gains voting power|Unstaking cannot increase voting power.|Unstake xSALT around vote finalisation.
+156|G11|ballot name squatting|Proposal names cannot be squatted to block proposals.|Create proposal with same ballot name.
+157|G11|poisonous proposals block updates|Attackers cannot block admin updates via proposal spam.|Create proposals ending in _confirm.
+158|T03|deadline not respected|Only ballots past their deadline are counted.|Loop includes active ballots.
+159|O01|heartbeat mismatch|Oracle heartbeat checks match the feed's real heartbeat.|Chainlink price older than 60 min.
+160|X02|suboptimal arbitrage|Arbitrage amount calculation is optimal (design).|Compare computed arb amount.
+161|S03|keeper skips step|Permissionless upkeep executes every required step.|Caller skips step 11 to save gas.
+162|P01|negative tick rounding|Price conversions round correctly for negative ticks.|Use negative ticks in TWAP.
+163|G11|no proposal time limit|Sponsors aren't trapped by proposals that never end.|Sponsor unpopular proposal.
+164|S02|POL rewards misrouted|Rewards from protocol-owned liquidity reach intended recipients.|Distribute POL rewards.
+165|G09|unhandled tokens stuck|Contracts can handle every token they may receive.|Form POL with DAI/USDS.
+166|L08|minimum collateral bypass|Minimum collateral checks cannot be bypassed.|Bypass minimum collateral.
+167|S02|promised reward share wrong|Each pool receives its promised share of rewards.|Run RewardsEmitter upkeep.
+168|R06|arbitrage rewards lost|Earned rewards are not lost.|Distribute arbitrage profits.
+169|X03|underflow in zap|Zap calculations don't underflow.|Zap with edge amounts.
+170|G03|no slippage on POL|Protocol liquidity formation has slippage and deadline protection.|Sandwich formPOL.
+171|L01|inflate LP value for bad debt|Collateral value from LP positions cannot be inflated to borrow.|Manipulate reserve ratio.
+172|G03|min shares ineffective for first deposit|First-deposit slippage protection works.|Front-run first deposit.
+173|X01|ratio check wrong|Configuration changes validate resulting ratios correctly.|Change minimum collateral ratio.
+174|O04|wrong oracle asset|Oracle feeds track the actual asset (WBTC not BTC).|WBTC depeg.
+175|T03|timelock bypass|Timelocks cannot be bypassed by manipulating timelock state.|Manipulate activeTimelock to confirm immediately.
+176|A02|deposit at in-range price mispriced|Deposits into a tokenised range are priced fairly at any price.|Deposit while price is within range.
+177|A01|unused funds not counted|Unused funds are returned or counted in vault accounting.|Deposit leaving unused funds.
+178|X03|overflow in price calc|Price comparison calculations don't overflow.|Compute priceX8 at extremes.
+179|T01|flash loan on non-reinvested fees|Fee accounting cannot be exploited with flash loans.|Flash-loan around deposit.
+180|G08|unused input not refunded|Unused input tokens are refunded to the caller.|swapTokensForExactETH with excess input.
+181|X03|old compiler underflow|Arithmetic doesn't underflow due to compiler version.|Trigger underflow in FullMath.
+182|G08|sent to msg.sender not recipient|Swap outputs go to the specified recipient.|Swap via proxy specifying recipient.
+183|X02|wrong parameters to UniV3|Integrations pass correct parameters to external protocols.|Trigger init with wrong UniV3 params.
+184|G04|index out of bounds|Index lookups handle boundary ticks.|Active tick at boundary.
+185|A02|first depositor breaks share minting|Share minting is fair from the first depositor.|First deposit manipulation.
+186|X03|overflow revert|Dust-handling doesn't overflow.|Call addDust at edge.
+187|G02|steal refunded tokens|Refunds go only to the rightful party.|Front-run initRange refund.
+188|P01|fee calc wrong on deposit|Deposit fee calculations are correct.|Deposit with uncompounded fees.
+189|G10|unchecked low-level call|Low-level call results are checked.|Low-level call fails silently.
+190|S01|tier tracking wrong on exit|Tier accounting stays correct when stakers exit.|Tier 3 staker exits in edge case.
+191|R05|interest drop when count grows|Users' accrued interest is preserved when the staker set grows.|stakerCountInTree increases.
+192|G11|unbounded history array|Per-user history arrays are bounded so withdrawals can't run out of gas.|Extend stakerTierHistory.
+193|R05|frequent updates zero rewards|Frequent reward-state updates don't prevent reward distribution.|Trigger _updateRewardsStates often.
+194|G12|wrong initializer modifier|Contracts can be initialised exactly once.|Call initializer.
+195|R02|re-added reward token stale checkpoint|Re-adding a reward token doesn't give users stale reward checkpoints.|Remove and re-add reward token.
+196|G04|bad check blocks adding|Valid vesting top-ups aren't blocked by wrong checks.|Add liquidity to vesting.
+197|R05|anyone dilutes reward timeframe|Nobody can stretch the reward period to dilute stakers' rewards.|Anyone calls notifyRewardAmount.
+198|R01|double spending vesting|Vesting plans cannot be paid twice.|Admin resets vesting plans.
+199|R06|claim restriction blocks later epochs|Users can claim rewards for every epoch they earned.|Claim once, try next epoch.
+200|P01|division precision loss|Reward distribution keeps precision.|createDistribution small amounts.
+201|P01|frequent updates lose precision|Reward distribution survives frequent updates with low-decimal tokens.|Frequent reward updates with USDC.
+202|A01|release breaks staked total|Total staked accounting stays consistent through releases.|Call release.

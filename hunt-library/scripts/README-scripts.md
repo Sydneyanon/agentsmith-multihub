@@ -1,0 +1,1 @@
+Re-running: raw report downloads live in /workspace/hunt-lib (c4reports/, sherlock/). Order: parsers (parsers.py) -> raw_findings.json -> tags/*.txt (manual pattern assignment, one line per finding: index|pattern_id|root_cause_pattern|promise_broken|trigger) -> build.py -> build_promises.py -> build_readme.py. Outputs go to /home/box/hunt-library/.

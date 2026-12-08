@@ -1,0 +1,39 @@
+692|A01|merge tranches breaks accounting|Merging loan tranches keeps termination accounting correct.|Merge tranches.
+693|P01|divide before multiply|Withdrawal queue calculations keep precision.|Withdraw small amounts.
+694|G01|distribute lacks access control|Accounting-changing functions are access-controlled.|Anyone calls distribute.
+695|G01|collateral token id not checked|Refinance checks the collateral NFT matches the loan.|Refinance with different tokenId.
+696|F02|trigger fee stolen|Fees from one auction cannot be taken from others.|settleWithBuyout takes triggerFee.
+697|L06|liquidation not called on buyout|Buyouts trigger the required liquidation accounting.|settleWithBuyout.
+698|A01|queue accounting not cleared|New withdrawal queues start with clean accounting.|Deploy withdrawal queue.
+699|A01|circular array check wrong|Funds go to the correct withdrawal queue.|Update pending withdrawal.
+700|A01|pending withdrawal accounting|Pending withdrawal accounting is correct.|Queue claiming.
+701|T01|front-run blocks repay|Borrowers cannot be blocked from repaying by front-running.|Front-run repayLoans.
+702|F01|protocol fee mis-accounted|Protocol fees are accounted correctly.|Compute outstandingValues.
+703|G02|tranche without borrower auth|New loan tranches require borrower authorisation.|addNewTranche without borrower.
+704|G04|duration not checked|Loan duration limits are enforced.|Execution duration > offer duration.
+705|G07|missing nonReentrant|State-changing loan functions are reentrancy-safe.|Reenter mergeTranches.
+706|T03|expiry check wrong|Loan expiry checks are correct.|Check expiry in _baseLoanChecks.
+707|G07|reentry manipulates rate|Offer validation cannot be reentered to manipulate exchange rates.|Reenter validateOffer.
+708|G13|signature reuse|Lender signatures cannot be reused.|Reuse lender signature.
+709|G04|max tranches exceeded|Tranche caps are enforced.|Exceed maxTranches.
+710|G02|borrow with others' collateral|Nobody can borrow against another borrower's collateral.|Refinance with existing borrower's collateral.
+711|F01|wrong protocol fee source|Protocol fees use the loan's recorded fee.|addNewTranche.
+712|A01|offer validation wrong|Offer validation handles principal above balance.|principal > balance.
+713|G08|fees never transferred|Collected fees can be withdrawn.|Collect fees.
+714|G01|anyone removes terms|Term changes follow the queueing rules.|Anyone calls setTerms.
+715|G11|empty terms front-run|Term confirmation cannot be blocked by front-running empty terms.|Front-run with empty terms.
+716|G13|borrower signature reuse|Borrower signatures cannot be reused.|Reuse borrower signature in emitLoan.
+717|A01|undeployed assets accounting|Undeployed asset accounting is consistent.|Compute optimal range.
+718|G01|fake loan contract|Only genuine loan contracts can validate offers.|Pretend to be loan contract.
+719|G11|bid DoS|Auction bids cannot be DoSed.|DoS placeBid.
+720|T03|min time calc insufficient|Withdrawal queue timing is computed correctly.|Compute min time between queues.
+721|F05|large reallocation bonus|Reallocation bonuses are bounded.|Confirm base interest allocator.
+722|P01|interest calc inaccurate|Liquidation interest is computed accurately.|loanLiquidation interest.
+723|T03|timing not recalculated|Timing parameters are recalculated when dependencies change.|Confirm underwriter.
+724|T03|wrong end time|Distribution uses the correct end time.|distribute with wrong end time.
+725|G13|hash missing fee|Signed loan hashes include all relevant fields.|Loan hash omits protocolFee.
+726|A01|missing accounting notification|Partial repayments notify all accounting modules.|distribute can't repay all.
+727|T01|race settle vs bid|Bidders don't lose funds to races between settlement and bids.|Race settleWithBuyout and placeBid.
+728|T03|hardcoded timestamp|Time-dependent rate data isn't hardcoded.|Hardcoded Lido timestamp.
+729|D01|decimal mismatch bypasses limit|Per-user limits hold across tokens with different decimals.|Currency token fewer decimals.
+730|A01|participation accounting wrong|Participation accounting updates correctly.|Update participation.

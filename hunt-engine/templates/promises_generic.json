@@ -1,0 +1,158 @@
+{
+ "_about": "Built-in fallback promise templates used when /home/box/hunt-library/promises.json is absent. Generic, not mined from any specific contest. Placeholders in {braces} must be bound to target state by an AI step; 'auto' templates are bound deterministically by the engine.",
+ "promises": [
+  {
+   "id": "G-NOPANIC",
+   "protocol_types": [
+    "*"
+   ],
+   "title": "No arithmetic panic / assert failure reachable from public calls",
+   "rarity": "common",
+   "auto": "no_panic",
+   "invariant_template": "assertion mode: no Panic(0x01/0x11/0x12/0x32) from any target call"
+  },
+  {
+   "id": "G-NOFREEPROFIT",
+   "protocol_types": [
+    "*"
+   ],
+   "title": "An unprivileged actor cannot end with more value than they put in (no free profit)",
+   "rarity": "rare",
+   "auto": "actor_no_free_profit",
+   "invariant_template": "sum over tracked tokens of actor balance(now) <= actor balance(start) + legit_income({legit_income})"
+  },
+  {
+   "id": "G-SUPPLY",
+   "protocol_types": [
+    "*"
+   ],
+   "title": "ERC20 accounting: sum of tracked balances never exceeds totalSupply",
+   "rarity": "common",
+   "auto": "erc20_supply",
+   "invariant_template": "sum(balanceOf(holder) for holder in tracked) <= totalSupply()"
+  },
+  {
+   "id": "G-SOLVENT",
+   "protocol_types": [
+    "*"
+   ],
+   "title": "Contract holds at least what it owes (solvency)",
+   "rarity": "medium",
+   "invariant_template": "{token}.balanceOf(address({contract})) >= {sum_of_liabilities}"
+  },
+  {
+   "id": "R-CLAIM-LE-FUND",
+   "protocol_types": [
+    "rewards",
+    "staking",
+    "gauge",
+    "amm"
+   ],
+   "title": "Total rewards claimed never exceed total rewards funded (per token, per period)",
+   "rarity": "rare",
+   "invariant_template": "sum(claimed[{token}][{period}]) <= funded[{token}][{period}]"
+  },
+  {
+   "id": "R-TIME-LE-PERIOD",
+   "protocol_types": [
+    "rewards",
+    "staking",
+    "gauge",
+    "amm"
+   ],
+   "title": "Time-weighted reward accounting never credits more time to positions in a period than the period actually lasted",
+   "rarity": "rare",
+   "invariant_template": "sum over positions of credited_seconds({period}) <= period_length"
+  },
+  {
+   "id": "R-NO-DOUBLE-CLAIM",
+   "protocol_types": [
+    "rewards",
+    "staking",
+    "gauge"
+   ],
+   "title": "A position cannot claim the same period's reward twice",
+   "rarity": "medium",
+   "invariant_template": "claim({position},{period}) twice => second claim pays 0"
+  },
+  {
+   "id": "R-LOCKED-REWARDS",
+   "protocol_types": [
+    "rewards",
+    "staking",
+    "gauge",
+    "amm"
+   ],
+   "title": "Earned rewards remain claimable (cannot be permanently locked by dust actions)",
+   "rarity": "rare",
+   "invariant_template": "after any sequence, earned({position}) can be claimed in full by owner"
+  },
+  {
+   "id": "A-K-NONDECREASE",
+   "protocol_types": [
+    "amm"
+   ],
+   "title": "Pool invariant / reserves cannot decrease through swap round-trips (no value extraction by swapping)",
+   "rarity": "medium",
+   "invariant_template": "swap(x) then swap back => trader balance <= start"
+  },
+  {
+   "id": "A-FEE-SPLIT",
+   "protocol_types": [
+    "amm",
+    "lending"
+   ],
+   "title": "Fee split sends the documented share to each party (protocol/LP/treasury)",
+   "rarity": "rare",
+   "invariant_template": "protocolFeeDelta == fee * {protocol_share} / {denominator} (within rounding)"
+  },
+  {
+   "id": "V-SHARE-PRICE",
+   "protocol_types": [
+    "vault",
+    "staking"
+   ],
+   "title": "Share price cannot be inflated by donation/first-depositor; redeem(deposit(x)) <= x",
+   "rarity": "medium",
+   "invariant_template": "redeem(deposit(x)) <= x; convertToAssets(convertToShares(x)) <= x"
+  },
+  {
+   "id": "V-WITHDRAW-ALL",
+   "protocol_types": [
+    "vault",
+    "staking",
+    "lending"
+   ],
+   "title": "Users can always withdraw what they deposited (minus documented fees/losses)",
+   "rarity": "medium",
+   "invariant_template": "withdraw(maxWithdraw(user)) succeeds and returns >= deposits - fees"
+  },
+  {
+   "id": "L-HEALTH",
+   "protocol_types": [
+    "lending"
+   ],
+   "title": "No borrow leaves an account undercollateralised; liquidation restores health",
+   "rarity": "medium",
+   "invariant_template": "after borrow: collateralValue(user) * ltv >= debt(user)"
+  },
+  {
+   "id": "L-BADDEBT",
+   "protocol_types": [
+    "lending"
+   ],
+   "title": "Total debt never exceeds total supplied liquidity + reserves",
+   "rarity": "rare",
+   "invariant_template": "totalBorrows <= totalSupplied + reserves"
+  },
+  {
+   "id": "G-ACCESS",
+   "protocol_types": [
+    "*"
+   ],
+   "title": "Privileged state (fees, owners, oracles, reward lists) can only be changed by authorised roles",
+   "rarity": "common",
+   "invariant_template": "after any unprivileged call, {admin_state} unchanged"
+  }
+ ]
+}

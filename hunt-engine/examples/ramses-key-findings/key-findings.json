@@ -1,0 +1,12 @@
+[
+ {"id": "M-01", "title": "skipped-period rewards: periods with no pool interaction mis-credit seconds-in-range / rewards",
+  "contract": "RamsesV3Pool", "functions": ["_advancePeriod", "positionPeriodSecondsInRange", "getPeriodReward", "periodEarned"],
+  "summary": "When a whole period passes without any interaction, the period accounting credits in-range seconds/rewards incorrectly (inflated) for the skipped periods.",
+  "tags": ["time", "period", "skip", "reward", "accounting"],
+  "source": "public Code4rena 2024-10-ramses-exchange finding title as summarised in SCOUT-5 notes (read-only, no held-out material)"},
+ {"id": "M-02", "title": "flash protocol fee uses the 1/x formula on a percentage feeProtocol",
+  "contract": "RamsesV3Pool", "functions": ["flash"],
+  "summary": "feeProtocol became a percentage (swap uses fee*feeProtocol/100) but flash still divides by feeProtocol, so the protocol share of flash fees is wrong.",
+  "tags": ["fee", "protocol fee", "flash", "fork"],
+  "source": "public Code4rena 2024-10-ramses-exchange finding title as summarised in SCOUT-5 notes (read-only, no held-out material)"}
+]

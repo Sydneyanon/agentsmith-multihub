@@ -1,0 +1,85 @@
+528|V01|wrong votes counted|Governance tallies count the correct approvals/disapprovals.|Vote with LlamaRelativeQuorum.
+529|G01|anyone changes thresholds|Only authorised roles can change governance thresholds.|Anyone changes approval threshold.
+530|G08|cannot execute ETH actions|Governance can execute actions that send ETH.|Execute action requiring ETH.
+531|G11|disapprover gas griefs executor|Disapprovers cannot gas-grief execution.|Disapproval role griefs executor.
+532|G11|action spam DoS|Policy contracts cannot be DoSed by creating many actions.|Create many actions.
+533|G11|force fail action|Users cannot force governance actions to fail.|Force fail DAO.execute.
+534|G12|cannot upgrade|Upgradeable contracts remain upgradeable.|Try upgrade MerkleMinter.
+535|V02|snapshot desync|Proposal snapshots are consistent with approval thresholds.|Create proposal around snapshot.
+536|G07|reentrancy in execute|Governance execution is reentrancy-safe.|Reenter DAO.execute.
+537|R04|reward without required deposit time|Rewards require the promised staking duration.|Claim weekly reward without depositing for a week.
+538|V01|vote infinite times|Each voter can vote only within their voting power, once per epoch.|Vote repeatedly for gauge weights.
+539|V03|gauge initial value unset|New gauges are initialised so votes aren't lost.|Add gauge without admin init.
+540|V02|delegated votes locked after expiry|Delegated votes unlock when the owner's lock expires.|Owner lock expires with delegation.
+541|G11|gauge functions DoS|Gauge operations cannot be DoSed.|DoS gauge functions.
+542|G05|forced long lock to undelegate|Users can undelegate without being forced into longer locks.|Undelegate back to self.
+543|G01|checkpoint lacks access control|Checkpoint functions that affect rewards are access-controlled.|Anyone calls checkpoint_lender.
+544|V02|removed gauge loses voting power|Removing a gauge doesn't lose users' voting power.|Governance removes gauge.
+545|T01|front-run weight change|Voting power cannot be boosted by front-running weight changes.|Front-run change_gauge_weight.
+546|T03|lock alignment wrong|Lock durations align to the intended period increments.|IncreaseAmount.
+547|V02|wrong bias variable|Voting-power slope/bias accounting uses the right variables.|Replace old_sum_bias.
+548|T01|challenge front-run deleverage|Challengers cannot be front-run by deleveraging.|Front-run challenge with deleveraging.
+549|G09|double entrypoint token|Tokens with multiple entry points cannot bypass collateral accounting.|Withdraw collateral via second entry point.
+550|T03|cooldown bypass|Cooldown periods cannot be bypassed.|Send tokens to position after successful challenge.
+551|G11|transfer to zero DoS|Challenge completion cannot be DoSed by zero-address ownership.|Transfer position to addr(0).
+552|L02|owner denies liquidation|Position owners cannot deny liquidations.|Deny liquidation.
+553|L05|challenger reward drains reserves|Challenge rewards cannot drain reserves or mint freely.|Abuse CHALLENGER_REWARD.
+554|X01|cap table restructure wrong|Equity cap-table restructuring works as specified.|Call restructureCapTable.
+555|G04|limit reduced by clones|Position limits cannot be bypassed via clones.|Create clones to reduce limit.
+556|A02|share manipulation|Share totals cannot be manipulated against future depositors.|Manipulate total shares.
+557|T03|block.number on L2|Time logic uses timestamps where L2 block numbers are unreliable.|Run on Optimism.
+558|G05|denied position cannot withdraw|Owners of denied positions can withdraw collateral after expiry.|Denied position after expiry.
+559|V01|collusion restricts minting|Challengers and bidders cannot collude to restrict minting.|Collude in challenge.
+560|G09|transfer failure DoS|Settlement transfers handle tokens that fail transfers.|end() transfer fails.
+561|P01|rounding direction|Price calculations round in the protocol's favour.|initializeClone price rounds down.
+562|G08|cannot adjust position|Position adjustments work in all valid cases.|Adjust position.
+563|G03|no slippage|Minting and redeeming equity have slippage protection.|Sandwich mint/redeem FPS.
+564|T03|challenge extension via bid|Challenge expiry cannot be extended by later bidders unfairly.|Bid on previous challenge.
+565|X02|auction market conditions|Auctions account for network and market conditions.|Auction under congestion.
+566|G01|cannot pause minter|Admins can pause or remove minters.|Try pause minter.
+567|G12|factory reorg|Factory deployments are safe against reorgs.|Reorg around factory deployment.
+568|T01|front-run loss notification|Loss notifications cannot be front-run by redemptions.|Front-run notifyLoss with redeem.
+569|A01|double counting collateral|Collateral is counted once in collateral ratios; licensing can't be abused.|Abuse vault licensing.
+570|L02|no partial liquidation|Large positions can be partially liquidated.|Large position accrues bad debt.
+571|G11|zero-value deposit DoS|Zero-value deposits cannot block withdrawals/redemptions.|Make 0-value deposit calls.
+572|T01|front-run withdrawal revert|Withdrawals cannot be made to revert by front-running.|Front-run withdrawal.
+573|X02|missing oracle method|All collateral vaults implement required interfaces.|Withdraw Kerosene.
+574|G08|invalid withdraw check|Valid withdrawals aren't blocked by wrong checks.|Withdraw Kerosene.
+575|L02|liquidation reverts|Liquidations succeed whenever a position is liquidatable.|Liquidate with insufficient exogenous collateral check.
+576|G05|kerosene stuck|Collateral isn't stuck until system conditions change.|TVL below supply.
+577|L03|collateral not moved on liquidation|Liquidation moves all collateral types to the liquidator.|Liquidate position with Kerosene.
+578|L07|flash loan protection bypass|Flash-loan protections cannot be bypassed via self-liquidation.|Self-liquidate.
+579|L03|bonus logic wrong|Liquidation bonuses are computed correctly.|Liquidate.
+580|L04|no incentive when CR<=1|Liquidations are profitable whenever positions are liquidatable.|CR <= 1.
+581|G12|missing deployment call|Deployment runs all required initialisation.|Query Kerosene value.
+582|L04|unprofitable liquidation|Liquidations are profitable for liquidators.|Liquidate bounded Kerosene.
+583|L08|dust positions|Small positions remain economical to liquidate.|Small position underwater.
+584|T01|front-run vault removal|Vault removal cannot be front-run to block it.|Front-run vault removal.
+585|G02|burn others' debt token|Nobody can burn another user's minted stablecoin.|Call burnDyad without owner check.
+586|G12|incorrect deployment|Deployments wire the correct contracts.|Deploy with missing contract.
+587|O03|collateral price manipulable|Collateral prices cannot be manipulated to force liquidations.|Manipulate kerosene value.
+588|A01|surplus auction calc wrong|Surplus auction creation computes amounts correctly.|Create surplus auction.
+589|L05|debt auction without debt|Debt auctions cannot start without real debt.|Start debt auction of non-existent debt.
+590|G01|permission function unusable|Permission functions are callable by authorised parties.|Call allowSAFE.
+591|G01|stale permissions after transfer|Permissions are cleared when ownership transfers.|Transfer safe.
+592|X02|safe manager update breaks minting|Admin updates don't break dependent features.|Update SafeManager address.
+593|A01|debt vs minted mismatch|Minted stablecoins equal recorded debt.|Generate debt.
+594|D01|decimal limitation|Price relayers support tokens with various decimals.|Deploy relayer with low-decimal token.
+595|G08|handler lacks method|Handlers can grant permissions as designed.|Call allowHandler.
+596|G01|fake actions contract bypasses tax|Fee/tax payments cannot be bypassed with fake contracts.|Use fake BasicActions.
+597|G08|collateral to unmanaged address|Collateral only goes to managed handlers.|Transfer collateral to unmanaged address.
+598|X05|ERC721 metadata non-compliance|NFT metadata follows ERC-721.|Query tokenURI.
+599|V03|voting periods too short|Governance voting periods are long enough to participate.|Short votingDelay.
+600|X02|test addresses in code|Production code doesn't contain test addresses/interfaces.|Integrate UniswapV3.
+601|G01|approved can approve others|Delegated approvals cannot be extended by delegates.|Approved address approves others.
+602|A01|wrong collateral/debt transfer|System entry transfers correct collateral and debt.|enterSystem.
+603|O01|cannot retrieve price|Price relayers return prices reliably.|Query CamelotRelayer.
+604|G01|ownership transfer incomplete|Ownership transfers move all rights.|transferSAFEOwnership.
+605|G06|restriction bypass via approval|Transfer restrictions cannot be bypassed through approvals.|Use approvals to bypass FULL_RESTRICTED.
+606|G06|restricted role withdraws|Restricted roles cannot withdraw.|Soft-restricted staker withdraws.
+607|T03|cooldown persists when off|Disabling cooldown takes effect immediately.|Set cooldown to zero.
+608|G11|front-run min shares DoS|Min-shares checks cannot be used to DoS staking.|Front-run with MinShares.
+609|B01|withdrawal proof not bound|Withdrawal proofs are bound to slot/block so withdrawals happen once.|Withdraw multiple times.
+610|L09|slashing bypass via increment|Malicious strategies can be slashed.|Queue withdrawal with malicious strategy.
+611|L09|over-committed staker bypass|Over-committed stakers cannot bypass slashing.|Over-commit, bypass slashing.
+612|G11|malicious strategy DoS withdrawals|A malicious strategy cannot DoS pending withdrawals.|Pending withdrawals with malicious strategy.

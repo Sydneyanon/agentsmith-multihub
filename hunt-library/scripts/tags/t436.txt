@@ -1,0 +1,92 @@
+436|G07|reentrancy in express receive|Express execution paths are reentrancy-safe.|Reenter expressReceiveToken.
+437|G09|ERC777 callback stealing|Tokens with callbacks cannot be used to steal funds in transit.|Transfer ERC777 tokens.
+438|G11|flow limit DoS|Flow limits don't block legitimate transfers.|Hit flow limit.
+439|G09|flow limit broken for ERC777|Flow limits work for callback tokens.|ERC777 transfer through flow limit.
+440|X01|lowercase conversion wrong|Address normalisation is correct for every address format.|Convert remote address.
+441|G08|native transfer proposal fails|Governance proposals needing native transfers can execute.|Execute proposal requiring native coin.
+442|G08|gas refund wrong address|Gas refunds go to the right payer.|interchainTransferFrom refund.
+443|G01|deployer retains spoof power|Privilege ends after ownership transfer.|Deployer spoofs sender after transfer.
+444|B01|proposal executed repeatedly|Governance proposals execute at most once.|Re-execute multisig proposal.
+445|D01|decimals differ across chains|Bridged amounts are scaled for decimals on each chain.|Bridge token with different decimals.
+446|X02|non-EVM address unsupported|Cross-chain executors support non-EVM addresses.|Non-EVM caller.
+447|G09|fee-on-transfer accounting|Accounting uses actual received amounts for fee-on-transfer tokens.|Use fee-on-transfer token.
+448|G01|onlySelf bypass|Self-only checks cannot be bypassed through simulators.|Call MsgValueSimulator with value.
+449|G12|force deploy breaks constructor|Forced deployments initialise contracts correctly.|forceDeployOnAddress with callConstructor false.
+450|G01|direct system contract calls|Users cannot call system contracts directly.|Call system contract.
+451|G08|fallback not payable|Accounts accept native value where expected.|Send ETH to DefaultAccount.
+452|T03|time-sensitive contracts|Time-dependent logic accounts for L2 block semantics.|Deploy time-sensitive contract.
+453|G08|loss during force deployment|Forced deployments don't lose funds.|Force deploy over existing contract.
+454|B04|nonce voter broken halts chain|Observer voting cannot halt the chain.|Break NonceVoter.
+455|B02|internal txs not observed|Cross-chain calls from smart-contract wallets are observed.|Omnichain call via internal tx.
+456|B02|fake events block queue|Fake events cannot block outbound queues.|Emit fake ZetaReceived.
+457|B04|malicious inbound blocks processing|One malicious inbound tx cannot block later events.|Submit malicious inbound tx.
+458|G06|disable outbound ineffective|Disabling outbound transactions actually stops them.|Disable outbound, withdraw.
+459|B03|user message ignored|User-specified cross-chain messages are delivered.|Send zEVM cross-chain message.
+460|B04|unbroadcastable tx blocks queue|One stuck outbound tx cannot block all outgoing txs to a chain.|Outbound tx cannot be broadcast.
+461|V02|duplicate observer forfeits rewards|Observer records cannot be duplicated to steal rewards.|Add duplicate observer.
+462|B04|unconfirmed UTXO griefing|Unconfirmed inputs cannot be used to grief transactions.|Use unconfirmed UTXOs.
+463|X02|wrong router method|Integrations call the correct router methods.|Swap zeta via Trident.
+464|B01|race double spend|Outbound confirmations cannot be raced into double spends.|Race confirmation tracker.
+465|B01|voting index inconsistency|Voting indexes stay consistent to prevent double spends.|Inconsistent voting index.
+466|G06|paused contracts lose user funds|Pausing doesn't cause users to lose in-flight funds.|Pause during CCTX.
+467|G13|TSS key hash collision|Key-voting hashes are collision-resistant.|Collide TSS key hash.
+468|F05|gas coin arbitrage|Initial configuration creates no instant arbitrage.|Arbitrage gas coin setup.
+469|B04|RPC websocket DoS|Node interfaces resist DoS.|Websocket DoS.
+470|B02|permissionless validation broken|Permissionless inbound validation works.|Validate Bitcoin tx.
+471|B02|reorg not handled|Block header tracking handles reorgs.|Chain reorg.
+472|G11|ballot spam|Ballot creation cannot be spammed.|Spam ballots.
+473|G03|gas payment slippage|Gas payments in native token respect slippage.|Pay gas fee in Zeta.
+474|G08|no refund for failed gas payment|Users are refunded for failed gas payments.|Gas payment fails.
+475|G08|reverted tx funds lost|Funds from reverted transactions are refunded.|Revert transaction.
+476|X02|WETH swap incompatibility|Direct swaps work with supported routers.|Direct WETH swap.
+477|B04|observer griefs gas|Observers cannot grief blocks without paying gas.|Infinite gas meter.
+478|B02|tracker limited hashes|Outbound trackers handle many transaction hashes.|More than two tx hashes.
+479|G08|refund to EOA not contract|Refunds go to the intended recipient.|Refund ERC-20 deposit cctx.
+480|G08|wrong sender on refund|Refunds identify the correct sender.|Outbound cctx from zEVM.
+481|B03|gas limit ignored|User-specified gas limits are honoured.|Outbound message with gas limit.
+482|B03|observer halts and steals|Observers cannot halt outbound txs to steal funds.|Malicious observer.
+483|F01|arbitrary gas limit lowers fees|Gas fees cannot be lowered by arbitrary gas limits.|Set low destination gas limit.
+484|A01|in-transit counted settled|Supply checks classify in-transit funds correctly.|Check supply with in-transit cctx.
+485|B04|observer spam gas price votes|Observers cannot spam blocks without gas compensation.|Spam MsgGasPriceVoter.
+486|B02|multiple events not processed|All deposit events in a tx are processed.|Tx with multiple ZetaSent events.
+487|B03|message ordering|Messages are processed in the required order.|Out-of-order messages.
+488|B02|missed inbound txs|Inbound transactions are reliably verified.|Verification failure.
+489|O01|lagging gas price|Gas price medians update when observer set changes.|Observer set changes.
+490|G12|genesis nonce wrong|Genesis initialisation sets correct nonces.|Genesis init.
+491|A05|supply inflation|Token supply is not inflated by deployment.|Deploy fungible gas coin.
+492|B04|observer halts chain|Observers cannot halt the chain.|Malicious observer.
+493|G06|pause bypass|Paused state is enforced in every function.|Bypass ZRC20 pause.
+494|B02|confirmation bypass|Inbound confirmations cannot be bypassed.|Malicious observer bypass.
+495|G12|upgrade loses state|Upgrades copy all required state.|Upgrade system contract.
+496|B01|executed tx re-added|Already executed inbound txs cannot be re-added.|Re-add executed InTxTracker.
+497|G01|unwhitelist unusable|Admin functions are callable as intended.|Call unwhitelist.
+498|B04|gas update skipped|Gas updates continue for other chains if one fails.|One chain fails gas update.
+499|A01|supply checker error|Supply checks compute correctly.|Compute supply.
+500|B04|module address halts chain|System module addresses cannot halt the chain.|Use distribution module address.
+501|G04|index out of range|Index lookups never panic.|GetVoterIndex out of range.
+502|B03|invalid token address|Cross-chain settlements use valid token addresses.|Invalid token address in settlement.
+503|B01|processed message resubmitted|Processed cross-chain messages cannot be resubmitted.|Resubmit processed message.
+504|B01|duplicate validator signatures|Signature verification counts each validator once.|Duplicate validator signatures.
+505|B05|status always success|Cross-chain message status reflects actual outcome.|Failed message marked success.
+506|B05|callback not processed|Callbacks correctly report destination failure.|Callback failure marked success.
+507|B03|whitelist exploit drains handler|Handler whitelisting cannot be exploited to drain funds.|Exploit BurnUnlock mode.
+508|G02|anyone manipulates nonce|Nobody can manipulate another user's nonce.|Change nonce_manager.
+509|B05|payload type spoof|Payload types cannot be spoofed by users.|Pass wrong payload_type.
+510|B03|handler validation inconsistent|Handler validation is consistent across paths.|Cairo callback validation.
+511|B03|receiver not validated|Only the intended settlement contract receives messages.|Receive on wrong contract.
+512|G08|no refund mechanism|Failed cross-chain messages refund users.|Callback failure.
+513|B05|settled and burned on failure|Tokens aren't burned/settled when the destination failed.|Failed message settled.
+514|G08|modes unusable|All supported bridge modes work.|Use LockMint/BurnUnlock.
+515|B03|callback manipulated|Cross-chain callbacks cannot be manipulated.|Manipulate callback.
+516|G01|excessive manager authority|Manager powers are limited as intended.|Manager misuses authority.
+517|B03|method validation missing|Non-transfer messages aren't treated as transfers.|Missing ERC20Method validation.
+518|B03|sender inconsistency|Sender addresses are consistent across chains.|Create message on Starknet.
+519|D01|wrong decimals|Token decimals are set correctly.|ckrBTC decimals.
+520|X01|wrong contract assigned|Structs reference the correct contract.|Assign settlement instead of handler.
+521|B03|invalid parameters|Cross-chain messages validate parameters.|Initiate with invalid params.
+522|G08|burn before confirm loses tokens|Tokens aren't burned before the destination confirms.|BurnUnlock fails after burn.
+523|B01|replay risk|Cross-chain messages cannot be replayed.|Replay receive_cross_chain_msg.
+524|A01|mint/backing mismatch|Minted bridged tokens match backing locked.|Starknet to Starknet bridge.
+525|B03|destination not whitelisted|Destination chain and handler are whitelisted.|Send to non-whitelisted handler.
+526|G01|tx.origin instead of caller|Authorisation uses msg.sender, not tx.origin.|Call via intermediary.
+527|B01|required validators stale|Signature thresholds update when validator set changes.|Change validators.
