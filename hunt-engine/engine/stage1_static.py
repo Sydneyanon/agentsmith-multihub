@@ -138,13 +138,14 @@ def known_match(lead, known):
     return None
 
 def run_slither(run, info):
+    from .stage2_fuzz import prepare_crytic_artifacts; prepare_crytic_artifacts(run)   # v1.7: a partial build-info file left the money map empty (Wildcat)
     ws = run.ws
     lead = []
     if not which("slither"):
         run.tool("slither", status="missing"); return lead
     out = run.dir / "stage1/slither.json"
     if out.exists(): out.unlink()
-    rc, dt, _ = run.sh(["slither", ".", "--ignore-compile", "--filter-paths", "node_modules|lib/|test/|mock|script/",
+    rc, dt, _ = run.sh(["slither", ".", "--ignore-compile", *(["--compile-force-framework", "foundry"] if (run.ws / "foundry.toml").exists() else []), "--filter-paths", "node_modules|lib/|test/|mock|script/",
                         "--exclude-informational", "--exclude-optimization", "--json", str(out)],
                        "stage1-slither", timeout=int(run.cfg.get("t_static", 900)))
     d = read_json(out, {})
@@ -220,11 +221,16 @@ def run_wake(run, info, money):
     return leads
 
 def money_map(run, info):
+    from .stage2_fuzz import prepare_crytic_artifacts; prepare_crytic_artifacts(run)   # v1.7: a partial build-info file left the money map empty (Wildcat)
     scope_p = run.dir / "stage1/scope.json"; write_json(scope_p, info["scope"])
     out = run.dir / "stage1/model.json"
     py = str(SLITHER_PY) if SLITHER_PY.exists() else "python3"
     rc, dt, tl = run.sh([py, str(ENGINE_ROOT / "engine/slither_extract.py"), ".", str(scope_p), str(out)], "stage1-moneymap", timeout=1200)
     model = read_json(out, {"contracts": [], "money_functions": [], "money_state_writers": {}})
+    if not model["money_functions"] and info.get("scope"):      # v1.7: never hand the reviewers an empty map
+        from . import moneymap_text
+        model = moneymap_text.build(run.ws, info["scope"]); write_json(out, model)
+        run.note(f"money map: Slither produced nothing (see logs/stage1-moneymap.log); text fallback found {len(model['money_functions'])} money functions")
     mf = model["money_functions"]
     # rank money functions: unguarded outflows first, then outflows, then inflows
     def score(m):

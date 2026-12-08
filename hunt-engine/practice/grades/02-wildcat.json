@@ -1,0 +1,52 @@
+{
+ "n": 2,
+ "contest": "2024-08-wildcat",
+ "date": "2026-12-08",
+ "run": "practice-2024-08-wildcat-20261208-160455",
+ "judged_hm": 9,
+ "claims": 3,
+ "claims_proven": 3,
+ "matched": {
+  "A-01": "M-06"
+ },
+ "unmatched_claims": [
+  "A-02",
+  "A-03"
+ ],
+ "found": 1,
+ "recall": 0.111,
+ "precision": 0.333,
+ "missed": {
+  "H-01": "lender withdraws more than their share after close; last withdrawal fails (reviewer noted a 1-wei version of this and dropped it as dust)",
+  "M-01": "batch left pending after close rewards waiting",
+  "M-02": "borrower can cut the rate during the fixed term",
+  "M-03": "repay paths order transfer and state update differently; extra fees",
+  "M-04": "fixed-term hook checks the current time, not the batch expiry",
+  "M-05": "one role provider can shorten another's credential expiry",
+  "M-07": "role providers cannot be plain accounts as documented",
+  "M-08": "onQueueWithdrawal lacks the hooked-market check (reviewer SAW this and dropped it as no impact)"
+ },
+ "miss_types": {
+  "seen but dropped as low impact": 2,
+  "spec or docs mismatch": 2,
+  "state left behind after close": 1,
+  "privilege between semi-trusted roles": 1,
+  "ordering of transfer and state update": 1,
+  "wrong time reference": 1
+ },
+ "fuzz_confirm": {
+  "claim_properties_broken_by_fuzzers": 3,
+  "new_bugs_from_fuzzers": 0
+ },
+ "filter_scores": {
+  "A-01": 0.852,
+  "A-02": 0.861,
+  "A-03": 0.357
+ },
+ "filter_note": "a wrong claim scored highest",
+ "tokens_agent": 299020,
+ "agent_minutes": 13,
+ "model": "opus-5.5",
+ "engine_note": "stage 1 money map came out empty for this repo",
+ "note": "old contest: recall is an upper bound"
+}

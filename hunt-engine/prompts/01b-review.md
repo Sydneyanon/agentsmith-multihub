@@ -38,3 +38,10 @@ Write `{run}/ai-tasks/review/<your-letter>/claims.json`: a list of
 `property_sketch` is the invariant the harness writer (step 02) must turn into a property tagged `/// claim <id>`.
 The engine replays every test (`stage2/review-proofs.json`) and reports any claim that step 02 left unbound.
 Credit for a later fuzz break of that property goes to this review step, not to the fuzzer.
+
+## v1.7: keep the small things (feeds the chain step, prompts/01c-chain.md)
+Also write, next to claims.json:
+- `seen-low.json`: everything real you saw and judged low or informational, one entry each
+  `{"title","where","why":"why you judged it low"}`. Do not filter: a 1-wei excess, a missing caller check with "nothing
+  to gain", a docs mismatch all belong here. Two of these were paid findings in practice runs.
+- `dropped.json`: suspicions you could not prove, `{"title","where","reason"}`.

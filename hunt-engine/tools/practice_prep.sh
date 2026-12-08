@@ -8,7 +8,7 @@ HE=$(cd "$(dirname "$0")/.." && pwd); T=$HE/targets/$NAME
 rm -rf "$T"; cp -a "$SRC" "$T"; rm -rf "$T/.git"; mkdir -p "$T/.hunt-removed"
 for x in test tests script 4naly3er-report.md bot-report.md bot-ingest discord-export audits slither.txt; do [ -e "$T/$x" ] && mv "$T/$x" "$T/.hunt-removed/"; done
 find "$T" -maxdepth 1 -name '*.pdf' -exec mv {} "$T/.hunt-removed/" \;
-cd "$HE" && ./hunt run "targets/$NAME" --budget-minutes 12 --new-stages none --library "$HE/../hunt-library" --name "$NAME"
+cd "$HE" && ./hunt run "targets/$NAME" --budget-minutes ${BUDGET:-12} --new-stages none --library "$HE/../hunt-library" --name "$NAME"
 RUN=$(ls -d "$HE"/runs/$NAME-* | tail -1)
 mkdir -p "$RUN/ai-tasks/review"
 python3 "$HE/../hunt-library/scripts/similar.py" "$RUN/workspace/src" 12 "$EXC" > "$RUN/ai-tasks/review/similar-patterns.json" 2> "$RUN/ai-tasks/review/similar.err"

@@ -9,7 +9,9 @@ from slither.core.declarations import SolidityVariableComposed
 
 ws, scope_p, out_p = sys.argv[1], sys.argv[2], sys.argv[3]
 scope = set(json.load(open(scope_p)))
-sl = Slither(ws, ignore_compile=True)
+import os
+_fw = {"compile_force_framework": "foundry"} if os.path.exists(os.path.join(ws, "foundry.toml")) else {}   # v1.7: a stray hardhat config must not win over foundry.toml
+sl = Slither(ws, ignore_compile=True, **_fw)
 
 TOKEN_OUT = {"transfer", "safeTransfer", "send", "sendValue", "safeTransferETH", "transferETH"}
 TOKEN_IN = {"transferFrom", "safeTransferFrom"}
