@@ -55,3 +55,14 @@ v1.4 rules (Megapot blind #3: the library handed over 59 promises, the harness w
   set the fuzzer can build cheaply (G11).
 - Callers that receive ETH: actor and keeper contracts (and the harness itself if it calls payable paths) have
   `receive() external payable {}` so refunds don't fake a liveness break.
+
+v1.5 rules (Olas blind #4, TSK 8 Dec 2026):
+- Review claims first: if `{run}/ai-tasks/review/*/claims.json` exist, every claim gets a property tagged
+  `/// claim <id>` directly above it (built from its `property_sketch`), before any library promise. The engine reports
+  proven claims left unbound (`stage2/review-proofs.json`).
+- A guard promise applies only while the guard is on. Any property about what a guard / pause / allowlist prevents is
+  written as `if (!guardActive()) return true;` (or the target's equivalent) when switching the guard off is documented
+  admin behaviour. Olas: 5 of 14 breaks needed the DAO to pause the guard first, which is by design.
+- Guards and verifiers (K06): for every call a guard can approve, the wrapper lets the fuzzer choose the ETH value and
+  every address / amount argument the guard does not read (refund address, recipient, fee fields). Property: after an
+  approved operation, the custodian's ETH and tokens only went to the allowlisted target.

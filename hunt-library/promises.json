@@ -1,5 +1,5 @@
 {
- "version": "v1.1",
+ "version": "v1.2",
  "generated": "2026-12-08 (Sydney)",
  "split_rule": "Training library: contests that ENDED BEFORE 2025-06-01. Contests ending on/after 2025-06-01 are held out and were not read. Excluded entirely: 2024-02-althea-liquid-infrastructure, 2024-10-ramses-exchange. v1.1 (2026-12-08): lessons folded in from 2025-11-brix-money (blind #2) and 2025-11-megapot (blind #3), both ended after 2025-06-01 and already used as blind tests; they are SPENT and must never be used as held-out tests again.",
  "scoring": {
@@ -527,6 +527,13 @@
    "invariant_template": "actor with different addresses per chain (multisig/AA): initiate on chain A -> assert(returned funds land at an address the actor controls on chain B)",
    "how_it_typically_breaks": "The messenger encodes user = msg.sender and offers no recipient parameter; contract wallets whose address differs or does not exist on the other chain lose the funds.",
    "tool_hint": "static"
+  },
+  "K06": {
+   "promise_pattern": "A guard checks every argument that moves value",
+   "promise": "A guard, allowlist or verifier that approves a call checks every argument that can move value: the amount (ETH value), the recipient and any refund / leftover address, not only the target and the function selector.",
+   "invariant_template": "fuzz (value, refundAddress, recipient, fee fields) on a guard-approved call; assert(custodian ETH and token balances only moved to the allowlisted target); // holds only while the guard is active",
+   "how_it_typically_breaks": "The guard decodes the call and reads only target + selector; the ETH value of a timelock schedule and bridge refund addresses (Arbitrum excessFeeRefundAddress / callValueRefundAddress, Wormhole refundAddress) are skipped, so an allowlisted call still sends the custodian's ETH to the caller.",
+   "tool_hint": "static (DET-GUARD-PARTIAL-DECODE) + AI review + fuzz with attacker-chosen value and refund address"
   }
  },
  "by_protocol_type": {
@@ -688,7 +695,7 @@
       "finding_id": "M-03",
       "severity": "Medium",
       "n_finders": 10,
-      "title": "Creation of token whitelisting proposals can be DOS\u2019d",
+      "title": "Creation of token whitelisting proposals can be DOS’d",
       "root_cause_pattern": "proposal slots exhausted",
       "source_url": "https://code4rena.com/reports/2024-01-salty"
      },
@@ -799,7 +806,7 @@
       "finding_id": "M-03",
       "severity": "Medium",
       "n_finders": 1,
-      "title": "Incorrect boundaries check in GeVault\u2019s getActiveTickIndex can temporarily freeze assets due to Index out of bounds error",
+      "title": "Incorrect boundaries check in GeVault’s getActiveTickIndex can temporarily freeze assets due to Index out of bounds error",
       "root_cause_pattern": "index out of bounds",
       "source_url": "https://code4rena.com/reports/2023-08-goodentry"
      },
@@ -1043,7 +1050,7 @@
       "finding_id": "M-18",
       "severity": "Medium",
       "n_finders": 2,
-      "title": "_getUniswapTwapWei() will show incorrect price for negative ticks cause it doesn\u2019t round up for negative ticks",
+      "title": "_getUniswapTwapWei() will show incorrect price for negative ticks cause it doesn’t round up for negative ticks",
       "root_cause_pattern": "negative tick rounding",
       "source_url": "https://code4rena.com/reports/2024-01-salty"
      },
@@ -1150,7 +1157,7 @@
       "finding_id": "H-01",
       "severity": "High",
       "n_finders": 1,
-      "title": "When price is within position\u2019s range, deposit at TokenisableRange can cause loss of funds",
+      "title": "When price is within position’s range, deposit at TokenisableRange can cause loss of funds",
       "root_cause_pattern": "deposit at in-range price mispriced",
       "source_url": "https://code4rena.com/reports/2023-08-goodentry"
      },
@@ -1366,7 +1373,7 @@
       "finding_id": "M-15",
       "severity": "Medium",
       "n_finders": 4,
-      "title": "Attacker can take advantage of Chainlink price not occuring within it\u2019s 60 minute heartbeat to make PriceAggregator calls fail",
+      "title": "Attacker can take advantage of Chainlink price not occuring within it’s 60 minute heartbeat to make PriceAggregator calls fail",
       "root_cause_pattern": "heartbeat mismatch",
       "source_url": "https://code4rena.com/reports/2024-01-salty"
      }
@@ -1542,7 +1549,7 @@
       "finding_id": "H-04",
       "severity": "High",
       "n_finders": 1,
-      "title": "TokenisableRange\u2019s incorrect accounting of non-reinvested fees in \u201cdeposit\u201d exposes the fees to a flash-loan attack",
+      "title": "TokenisableRange’s incorrect accounting of non-reinvested fees in “deposit” exposes the fees to a flash-loan attack",
       "root_cause_pattern": "flash loan on non-reinvested fees",
       "source_url": "https://code4rena.com/reports/2023-08-goodentry"
      }
@@ -2289,7 +2296,7 @@
       "finding_id": "M-18",
       "severity": "Medium",
       "n_finders": 1,
-      "title": "distribute() when can\u2019t repay all lenders, may lack of notification to LoanManager for accounting",
+      "title": "distribute() when can’t repay all lenders, may lack of notification to LoanManager for accounting",
       "root_cause_pattern": "missing accounting notification",
       "source_url": "https://code4rena.com/reports/2024-04-gondi"
      }
@@ -2350,7 +2357,7 @@
       "finding_id": "M-16",
       "severity": "Medium",
       "n_finders": 1,
-      "title": "distribute() uses the wrong end time to break maxSeniorRepayment \u2019s expectations",
+      "title": "distribute() uses the wrong end time to break maxSeniorRepayment ’s expectations",
       "root_cause_pattern": "wrong end time",
       "source_url": "https://code4rena.com/reports/2024-04-gondi"
      }
@@ -2409,7 +2416,7 @@
       "finding_id": "H-03",
       "severity": "High",
       "n_finders": 2,
-      "title": "Function distribute() lacks access control allowing anyone to spam and disrupt the pool\u2019s accounting",
+      "title": "Function distribute() lacks access control allowing anyone to spam and disrupt the pool’s accounting",
       "root_cause_pattern": "distribute lacks access control",
       "source_url": "https://code4rena.com/reports/2024-04-gondi"
      }
@@ -2459,7 +2466,7 @@
       "finding_id": "M-01",
       "severity": "Medium",
       "n_finders": 1,
-      "title": "The buy function\u2019s mechanism enables users to acquire flash loans at a cheaper fee rate.",
+      "title": "The buy function’s mechanism enables users to acquire flash loans at a cheaper fee rate.",
       "root_cause_pattern": "cheaper flash loan",
       "source_url": "https://code4rena.com/reports/2023-04-caviar"
      },
@@ -2510,7 +2517,7 @@
       "finding_id": "H-17",
       "severity": "High",
       "n_finders": 1,
-      "title": "refinanceFull / addNewTranche reusing a lender\u2019s signature leads to unintended behavior",
+      "title": "refinanceFull / addNewTranche reusing a lender’s signature leads to unintended behavior",
       "root_cause_pattern": "signature reuse",
       "source_url": "https://code4rena.com/reports/2024-04-gondi"
      },
@@ -2630,7 +2637,7 @@
       "finding_id": "M-05",
       "severity": "Medium",
       "n_finders": 1,
-      "title": "EthRouter.sell , EthRouter.deposit , and EthRouter.change functions can be DOS\u2019ed for some ERC721 tokens",
+      "title": "EthRouter.sell , EthRouter.deposit , and EthRouter.change functions can be DOS’ed for some ERC721 tokens",
       "root_cause_pattern": "ERC721 DoS router",
       "source_url": "https://code4rena.com/reports/2023-04-caviar"
      },
@@ -2700,7 +2707,7 @@
       "finding_id": "M-09",
       "severity": "Medium",
       "n_finders": 2,
-      "title": "Guard::checkTransaction restricts native ETH transfer from user\u2019s safes",
+      "title": "Guard::checkTransaction restricts native ETH transfer from user’s safes",
       "root_cause_pattern": "guard restricts ETH",
       "source_url": "https://code4rena.com/reports/2024-01-renft"
      },
@@ -2823,7 +2830,7 @@
       "finding_id": "M-01",
       "severity": "Medium",
       "n_finders": 10,
-      "title": "A malicious lender can freeze borrower\u2019s ERC1155 tokens indefinitely because the guard can\u2019t differentiate between rented and non-rented ERC1155 tokens in the borrower\u2019s safe.",
+      "title": "A malicious lender can freeze borrower’s ERC1155 tokens indefinitely because the guard can’t differentiate between rented and non-rented ERC1155 tokens in the borrower’s safe.",
       "root_cause_pattern": "lender freezes borrower tokens",
       "source_url": "https://code4rena.com/reports/2024-01-renft"
      }
@@ -2864,7 +2871,7 @@
       "finding_id": "M-02",
       "severity": "Medium",
       "n_finders": 1,
-      "title": "A malicious user can take on a loan using an existing borrower\u2019s collateral in refinanceFromLoanExecutionData()",
+      "title": "A malicious user can take on a loan using an existing borrower’s collateral in refinanceFromLoanExecutionData()",
       "root_cause_pattern": "borrow with others' collateral",
       "source_url": "https://code4rena.com/reports/2024-04-gondi"
      },
@@ -3000,7 +3007,7 @@
       "finding_id": "M-16",
       "severity": "Medium",
       "n_finders": 7,
-      "title": "Blacklisted extensions can\u2019t be disabled for rental safes",
+      "title": "Blacklisted extensions can’t be disabled for rental safes",
       "root_cause_pattern": "blacklisted extension stuck",
       "source_url": "https://code4rena.com/reports/2024-01-renft"
      }
@@ -3132,7 +3139,7 @@
       "finding_id": "M-06",
       "severity": "Medium",
       "n_finders": 3,
-      "title": "Incorrect ordering for deletion allows to flash steal rented NFT\u2019s",
+      "title": "Incorrect ordering for deletion allows to flash steal rented NFT’s",
       "root_cause_pattern": "deletion order wrong",
       "source_url": "https://code4rena.com/reports/2024-01-renft"
      },
@@ -3141,7 +3148,7 @@
       "finding_id": "H-04",
       "severity": "High",
       "n_finders": 10,
-      "title": "Incorrect gnosis_safe_disable_module_offset constant leads to removing the rental safe\u2019s module without verification",
+      "title": "Incorrect gnosis_safe_disable_module_offset constant leads to removing the rental safe’s module without verification",
       "root_cause_pattern": "wrong offset constant",
       "source_url": "https://code4rena.com/reports/2024-01-renft"
      },
@@ -3150,7 +3157,7 @@
       "finding_id": "M-02",
       "severity": "Medium",
       "n_finders": 14,
-      "title": "EthRouter can\u2019t perform multiple changes",
+      "title": "EthRouter can’t perform multiple changes",
       "root_cause_pattern": "router multiple changes",
       "source_url": "https://code4rena.com/reports/2023-04-caviar"
      }
@@ -3603,7 +3610,7 @@
       "finding_id": "M-03",
       "severity": "Medium",
       "n_finders": 1,
-      "title": "AddToInTxTracker doens\u2019t allow permissionless tx validation for Bitcoin chain, InTxTracker permissionless tx validation for Bitcoin chain will always fail",
+      "title": "AddToInTxTracker doens’t allow permissionless tx validation for Bitcoin chain, InTxTracker permissionless tx validation for Bitcoin chain will always fail",
       "root_cause_pattern": "permissionless validation broken",
       "source_url": "https://code4rena.com/reports/2023-11-zetachain"
      },
@@ -3930,7 +3937,7 @@
       "finding_id": "H-05",
       "severity": "High",
       "n_finders": 6,
-      "title": "settlement.cairo doesn\u2019t process callback correctly leading to CrossChainMsgStatus marked as SUCCESS even if it failed on destination chain",
+      "title": "settlement.cairo doesn’t process callback correctly leading to CrossChainMsgStatus marked as SUCCESS even if it failed on destination chain",
       "root_cause_pattern": "callback not processed",
       "source_url": "https://code4rena.com/reports/2024-08-chakra"
      }
@@ -3987,7 +3994,7 @@
       "finding_id": "M-02",
       "severity": "Medium",
       "n_finders": 3,
-      "title": "TokenManager \u2019s flow limit logic is broken for ERC777 tokens",
+      "title": "TokenManager ’s flow limit logic is broken for ERC777 tokens",
       "root_cause_pattern": "flow limit broken for ERC777",
       "source_url": "https://code4rena.com/reports/2023-07-axelar"
      }
@@ -4044,7 +4051,7 @@
       "finding_id": "M-09",
       "severity": "Medium",
       "n_finders": 3,
-      "title": "InterchainProposalExecutor.sol doesn\u2019t support non-evm address as caller or sender",
+      "title": "InterchainProposalExecutor.sol doesn’t support non-evm address as caller or sender",
       "root_cause_pattern": "non-EVM address unsupported",
       "source_url": "https://code4rena.com/reports/2023-07-axelar"
      }
@@ -4800,6 +4807,26 @@
     "protocol_type": "bridges/cross-chain",
     "count": 1,
     "source": "post-cutoff autopsy: contest is SPENT (used blind, then folded in; never a held-out test again)"
+   },
+   {
+    "promise_pattern": "A guard checks every argument that moves value",
+    "promise": "A guard, allowlist or verifier that approves a call checks every argument that can move value: the amount (ETH value), the recipient and any refund / leftover address, not only the target and the function selector.",
+    "invariant_template": "fuzz (value, refundAddress, recipient, fee fields) on a guard-approved call; assert(custodian ETH and token balances only moved to the allowlisted target); // holds only while the guard is active",
+    "how_it_typically_breaks": "The guard decodes the call and reads only target + selector; the ETH value of a timelock schedule and bridge refund addresses (Arbitrum excessFeeRefundAddress / callValueRefundAddress, Wormhole refundAddress) are skipped, so an allowlisted call still sends the custodian's ETH to the caller.",
+    "tool_hint": "static (DET-GUARD-PARTIAL-DECODE) + AI review + fuzz with attacker-chosen value and refund address",
+    "examples": [
+     {
+      "contest": "2026-01-olas",
+      "finding_id": "M-01"
+     }
+    ],
+    "protocol_type": "bridges/cross-chain",
+    "pattern_id": "K06",
+    "count": 1,
+    "source": "post-cutoff autopsy: contest is SPENT (used blind, then folded in; never a held-out test again)",
+    "n_finders_known": 16,
+    "median_n_finders": 16,
+    "finders_note": "counted from the C4 report 'also found by' list"
    }
   ],
   "governance/voting-escrow": [
@@ -4954,7 +4981,7 @@
       "finding_id": "H-08",
       "severity": "High",
       "n_finders": 14,
-      "title": "If governance removes a gauge, user\u2019s voting power for that gauge will be lost",
+      "title": "If governance removes a gauge, user’s voting power for that gauge will be lost",
       "root_cause_pattern": "removed gauge loses voting power",
       "source_url": "https://code4rena.com/reports/2023-08-verwa"
      }
@@ -5220,7 +5247,7 @@
       "finding_id": "H-01",
       "severity": "High",
       "n_finders": 12,
-      "title": "User doesn\u2019t have to deposit for a week into the market to get their weekly reward from the LendingLedger",
+      "title": "User doesn’t have to deposit for a week into the market to get their weekly reward from the LendingLedger",
       "root_cause_pattern": "reward without required deposit time",
       "source_url": "https://code4rena.com/reports/2023-08-verwa"
      }
@@ -5329,6 +5356,26 @@
     "n_finders_known": 3,
     "median_n_finders": 24,
     "finders_note": "approx., parsed from the C4 report 'also found by' lists"
+   },
+   {
+    "promise_pattern": "A guard checks every argument that moves value",
+    "promise": "A guard, allowlist or verifier that approves a call checks every argument that can move value: the amount (ETH value), the recipient and any refund / leftover address, not only the target and the function selector.",
+    "invariant_template": "fuzz (value, refundAddress, recipient, fee fields) on a guard-approved call; assert(custodian ETH and token balances only moved to the allowlisted target); // holds only while the guard is active",
+    "how_it_typically_breaks": "The guard decodes the call and reads only target + selector; the ETH value of a timelock schedule and bridge refund addresses (Arbitrum excessFeeRefundAddress / callValueRefundAddress, Wormhole refundAddress) are skipped, so an allowlisted call still sends the custodian's ETH to the caller.",
+    "tool_hint": "static (DET-GUARD-PARTIAL-DECODE) + AI review + fuzz with attacker-chosen value and refund address",
+    "examples": [
+     {
+      "contest": "2026-01-olas",
+      "finding_id": "M-01"
+     }
+    ],
+    "protocol_type": "governance/voting-escrow",
+    "pattern_id": "K06",
+    "count": 1,
+    "source": "post-cutoff autopsy: contest is SPENT (used blind, then folded in; never a held-out test again)",
+    "n_finders_known": 16,
+    "median_n_finders": 16,
+    "finders_note": "counted from the C4 report 'also found by' list"
    }
   ],
   "lending/borrowing": [
@@ -5441,7 +5488,7 @@
       "finding_id": "M-04",
       "severity": "Medium",
       "n_finders": 1,
-      "title": "setPosMode should not allow changing the mode when the new mode\u2019s canRepay status is disabled",
+      "title": "setPosMode should not allow changing the mode when the new mode’s canRepay status is disabled",
       "root_cause_pattern": "mode change blocks repayment",
       "source_url": "https://code4rena.com/reports/2023-12-initcapital"
      }
@@ -5481,7 +5528,7 @@
       "finding_id": "H-02",
       "severity": "High",
       "n_finders": 2,
-      "title": "PositionManager\u2019s moveLiquidity can set wrong deposit time and permanently freeze LP funds moved",
+      "title": "PositionManager’s moveLiquidity can set wrong deposit time and permanently freeze LP funds moved",
       "root_cause_pattern": "stale deposit time carried across move",
       "source_url": "https://code4rena.com/reports/2023-05-ajna"
      },
@@ -5499,7 +5546,7 @@
       "finding_id": "H-01",
       "severity": "High",
       "n_finders": 3,
-      "title": "PositionManager\u2019s moveLiquidity can freeze funds by removing destination index even when the move was partial",
+      "title": "PositionManager’s moveLiquidity can freeze funds by removing destination index even when the move was partial",
       "root_cause_pattern": "partial-move deletes full position entry",
       "source_url": "https://code4rena.com/reports/2023-05-ajna"
      }
@@ -5657,7 +5704,7 @@
       "finding_id": "H-03",
       "severity": "High",
       "n_finders": 1,
-      "title": "_handleRepay of MoneyMarketHook does not consider the actual debt shares of the posId inside the position manager and could lead to a user\u2019s tokens getting stuck inside the hook",
+      "title": "_handleRepay of MoneyMarketHook does not consider the actual debt shares of the posId inside the position manager and could lead to a user’s tokens getting stuck inside the hook",
       "root_cause_pattern": "repay ignores actual debt shares",
       "source_url": "https://code4rena.com/reports/2023-12-initcapital"
      },
@@ -6238,7 +6285,7 @@
       "finding_id": "M-06",
       "severity": "Medium",
       "n_finders": 2,
-      "title": "setPosMode function doesn\u2019t check if wLp is whitelisted",
+      "title": "setPosMode function doesn’t check if wLp is whitelisted",
       "root_cause_pattern": "whitelist not checked",
       "source_url": "https://code4rena.com/reports/2023-12-initcapital"
      },
@@ -6304,7 +6351,7 @@
       "finding_id": "M-17",
       "severity": "Medium",
       "n_finders": 2,
-      "title": "User\u2019s attempt to deposit & withdraw reverts due to the calculation style inside _calculateShares()",
+      "title": "User’s attempt to deposit & withdraw reverts due to the calculation style inside _calculateShares()",
       "root_cause_pattern": "share calc reverts",
       "source_url": "https://code4rena.com/reports/2024-02-wise-lending"
      },
@@ -6690,7 +6737,7 @@
       "finding_id": "M-06",
       "severity": "Medium",
       "n_finders": 1,
-      "title": "Off-by-one bug prevents the _compareMinMax() from detecting Chainlink aggregators\u2019 circuit-breaking events",
+      "title": "Off-by-one bug prevents the _compareMinMax() from detecting Chainlink aggregators’ circuit-breaking events",
       "root_cause_pattern": "off-by-one in min/max check",
       "source_url": "https://code4rena.com/reports/2024-02-wise-lending"
      },
@@ -6845,7 +6892,7 @@
       "finding_id": "M-02",
       "severity": "Medium",
       "n_finders": 1,
-      "title": "Decimals of LendingPool don\u2019t take into account the offset introduced by VIRTUAL_SHARES",
+      "title": "Decimals of LendingPool don’t take into account the offset introduced by VIRTUAL_SHARES",
       "root_cause_pattern": "decimals offset misreport",
       "source_url": "https://code4rena.com/reports/2023-12-initcapital"
      },
@@ -6891,7 +6938,7 @@
       "finding_id": "M-08",
       "severity": "Medium",
       "n_finders": 4,
-      "title": "The voting thresholds in Ajna\u2019s Extraordinary Funding Mechanism can be manipulated to execute proposals below the expected threshold",
+      "title": "The voting thresholds in Ajna’s Extraordinary Funding Mechanism can be manipulated to execute proposals below the expected threshold",
       "root_cause_pattern": "supply burn lowers threshold",
       "source_url": "https://code4rena.com/reports/2023-05-ajna"
      },
@@ -7009,7 +7056,7 @@
       "finding_id": "M-11",
       "severity": "Medium",
       "n_finders": 1,
-      "title": "StandardFunding.fundingVote should not allow users who didn\u2019t vote in screening stage to vote",
+      "title": "StandardFunding.fundingVote should not allow users who didn’t vote in screening stage to vote",
       "root_cause_pattern": "ineligible voter dilutes rewards",
       "source_url": "https://code4rena.com/reports/2023-05-ajna"
      }
@@ -7282,7 +7329,7 @@
       "finding_id": "H-04",
       "severity": "High",
       "n_finders": 61,
-      "title": "Users won\u2019t liquidate positions because the logic used to calculate the liquidator\u2019s profit is incorrect",
+      "title": "Users won’t liquidate positions because the logic used to calculate the liquidator’s profit is incorrect",
       "root_cause_pattern": "liquidator profit miscalculated",
       "source_url": "https://code4rena.com/reports/2024-06-size"
      }
@@ -7427,7 +7474,7 @@
       "finding_id": "M-10",
       "severity": "Medium",
       "n_finders": 11,
-      "title": "withdraw() users may can\u2019t withdraw underlyingBorrowToken properly",
+      "title": "withdraw() users may can’t withdraw underlyingBorrowToken properly",
       "root_cause_pattern": "withdraw wrong token path",
       "source_url": "https://code4rena.com/reports/2024-06-size"
      }
@@ -7609,7 +7656,7 @@
       "finding_id": "M-02",
       "severity": "Medium",
       "n_finders": 1,
-      "title": "A snapshot may face a permanent DoS if both a slashing event occurs in the NativeVault and the staker\u2019s validator is penalized",
+      "title": "A snapshot may face a permanent DoS if both a slashing event occurs in the NativeVault and the staker’s validator is penalized",
       "root_cause_pattern": "snapshot permanent DoS",
       "source_url": "https://code4rena.com/reports/2024-07-karak"
      },
@@ -8089,7 +8136,7 @@
       "finding_id": "H-03",
       "severity": "High",
       "n_finders": 7,
-      "title": "ETH withdrawals from EigenLayer always fail due to OperatorDelegator \u2019s nonReentrant receive()",
+      "title": "ETH withdrawals from EigenLayer always fail due to OperatorDelegator ’s nonReentrant receive()",
       "root_cause_pattern": "nonReentrant receive blocks withdrawals",
       "source_url": "https://code4rena.com/reports/2024-04-renzo"
      }
@@ -8639,7 +8686,7 @@
       "finding_id": "H-03",
       "severity": "High",
       "n_finders": 2,
-      "title": "One pair can steal another pair\u2019s Uniswap liquidity during reallocate() call if both pairs operate on the same Uniswap pool and both have the same upper and lower tick during reallocation",
+      "title": "One pair can steal another pair’s Uniswap liquidity during reallocate() call if both pairs operate on the same Uniswap pool and both have the same upper and lower tick during reallocation",
       "root_cause_pattern": "pair steals another's liquidity",
       "source_url": "https://code4rena.com/reports/2024-05-predy"
      },
@@ -9810,7 +9857,7 @@
       "finding_id": "M-02",
       "severity": "Medium",
       "n_finders": 8,
-      "title": "removedLiquidity can be underflowed to lock other user\u2019s deposits",
+      "title": "removedLiquidity can be underflowed to lock other user’s deposits",
       "root_cause_pattern": "removed liquidity underflow",
       "source_url": "https://code4rena.com/reports/2023-11-panoptic"
      }
@@ -10002,7 +10049,7 @@
       "finding_id": "M-03",
       "severity": "Medium",
       "n_finders": 1,
-      "title": "The Main Invariant \u201cFees paid to a given user should not exceed the amount of fees earned by the liquidity owned by that user.\u201d can be broken due to slight difference when computing collected fee",
+      "title": "The Main Invariant “Fees paid to a given user should not exceed the amount of fees earned by the liquidity owned by that user.” can be broken due to slight difference when computing collected fee",
       "root_cause_pattern": "fees exceed earned",
       "source_url": "https://code4rena.com/reports/2023-11-panoptic"
      }
@@ -10156,7 +10203,7 @@
       "finding_id": "M-02",
       "severity": "Medium",
       "n_finders": 4,
-      "title": "The vault allows \u201cfree\u201d swaps from WETH to RDPX",
+      "title": "The vault allows “free” swaps from WETH to RDPX",
       "root_cause_pattern": "free swaps",
       "source_url": "https://code4rena.com/reports/2023-08-dopex"
      }
@@ -10351,7 +10398,7 @@
       "finding_id": "H-03",
       "severity": "High",
       "n_finders": 2,
-      "title": "When the challenge is successful, the user can send tokens to the position to avoid the position\u2019s cooldown period being extended",
+      "title": "When the challenge is successful, the user can send tokens to the position to avoid the position’s cooldown period being extended",
       "root_cause_pattern": "cooldown bypass",
       "source_url": "https://code4rena.com/reports/2023-04-frankencoin"
      },
@@ -10488,7 +10535,7 @@
       "finding_id": "M-06",
       "severity": "Medium",
       "n_finders": 6,
-      "title": "SafeHandler contract doesn\u2019t have any method to call to ODSafeManager.allowHandler() , lead to DOS in some function",
+      "title": "SafeHandler contract doesn’t have any method to call to ODSafeManager.allowHandler() , lead to DOS in some function",
       "root_cause_pattern": "handler lacks method",
       "source_url": "https://code4rena.com/reports/2023-10-opendollar"
      }
@@ -10604,7 +10651,7 @@
       "finding_id": "H-04",
       "severity": "High",
       "n_finders": 15,
-      "title": "Attacker can frontrun user\u2019s withdrawals to make them revert without costs",
+      "title": "Attacker can frontrun user’s withdrawals to make them revert without costs",
       "root_cause_pattern": "front-run withdrawal revert",
       "source_url": "https://code4rena.com/reports/2024-04-dyad"
      }
@@ -10977,7 +11024,7 @@
       "finding_id": "H-08",
       "severity": "High",
       "n_finders": 44,
-      "title": "Users can get their Kerosene stuck until TVL becomes greater than Dyad\u2019s supply",
+      "title": "Users can get their Kerosene stuck until TVL becomes greater than Dyad’s supply",
       "root_cause_pattern": "kerosene stuck",
       "source_url": "https://code4rena.com/reports/2024-04-dyad"
      }
@@ -11332,7 +11379,7 @@
       "finding_id": "M-07",
       "severity": "Medium",
       "n_finders": 9,
-      "title": "VaultManagerV2.sol::burnDyad function is missing an isDNftOwner modifier, allowing a user to burn another user\u2019s minted DYAD",
+      "title": "VaultManagerV2.sol::burnDyad function is missing an isDNftOwner modifier, allowing a user to burn another user’s minted DYAD",
       "root_cause_pattern": "burn others' debt token",
       "source_url": "https://code4rena.com/reports/2024-04-dyad"
      }
@@ -12212,7 +12259,7 @@
       "finding_id": "H-21",
       "severity": "High",
       "n_finders": 1,
-      "title": "Decreasing a position in PendleConnector will remove it even if there\u2019s still a stake at Penpie",
+      "title": "Decreasing a position in PendleConnector will remove it even if there’s still a stake at Penpie",
       "root_cause_pattern": "position removed while staked",
       "source_url": "https://code4rena.com/reports/2024-04-noya"
      },
@@ -12472,7 +12519,7 @@
       "finding_id": "M-11",
       "severity": "Medium",
       "n_finders": 2,
-      "title": "Vault.mintWithPermit() can be DoS\u2019d",
+      "title": "Vault.mintWithPermit() can be DoS’d",
       "root_cause_pattern": "permit DoS",
       "source_url": "https://code4rena.com/reports/2023-07-pooltogether"
      },
@@ -12653,7 +12700,7 @@
       "finding_id": "M-61",
       "severity": "Medium",
       "n_finders": 1,
-      "title": "lzSend() forwards all of the contract balance as the native gas fee but the excess won\u2019t be always returned",
+      "title": "lzSend() forwards all of the contract balance as the native gas fee but the excess won’t be always returned",
       "root_cause_pattern": "excess native fee not returned",
       "source_url": "https://code4rena.com/reports/2024-04-noya"
      },
@@ -12662,7 +12709,7 @@
       "finding_id": "M-25",
       "severity": "Medium",
       "n_finders": 2,
-      "title": "Base tokens accumulated from withdraw fees can\u2019t be transferred to/from the NoyaFeeReceiver and will remain stuck",
+      "title": "Base tokens accumulated from withdraw fees can’t be transferred to/from the NoyaFeeReceiver and will remain stuck",
       "root_cause_pattern": "fees stuck",
       "source_url": "https://code4rena.com/reports/2024-04-noya"
      }
@@ -12943,7 +12990,7 @@
       "finding_id": "M-05",
       "severity": "Medium",
       "n_finders": null,
-      "title": "AccountingManager contract\u2019s previewDeposit , previewMint , previewWithdraw , and previewRedeem functions are not compliant with EIP-4626 standard",
+      "title": "AccountingManager contract’s previewDeposit , previewMint , previewWithdraw , and previewRedeem functions are not compliant with EIP-4626 standard",
       "root_cause_pattern": "ERC4626 preview non-compliance",
       "source_url": "https://code4rena.com/reports/2024-04-noya"
      },
@@ -13010,7 +13057,7 @@
       "finding_id": "M-03",
       "severity": "Medium",
       "n_finders": 2,
-      "title": "TwabLib::getTwabBetween can return inaccurate balances if _startTime and _endTime aren\u2019t safely bound",
+      "title": "TwabLib::getTwabBetween can return inaccurate balances if _startTime and _endTime aren’t safely bound",
       "root_cause_pattern": "TWAB bounds unsafe",
       "source_url": "https://code4rena.com/reports/2023-07-pooltogether"
      }
@@ -13162,7 +13209,7 @@
       "finding_id": "H-02",
       "severity": "High",
       "n_finders": 2,
-      "title": "A malicious user can steal other user\u2019s deposits from Vault.sol",
+      "title": "A malicious user can steal other user’s deposits from Vault.sol",
       "root_cause_pattern": "steal others' deposits",
       "source_url": "https://code4rena.com/reports/2023-07-pooltogether"
      },
@@ -13180,7 +13227,7 @@
       "finding_id": "M-02",
       "severity": "Medium",
       "n_finders": 11,
-      "title": "Unintended or malicious use of prize winners\u2019 hooks",
+      "title": "Unintended or malicious use of prize winners’ hooks",
       "root_cause_pattern": "winner hooks abused",
       "source_url": "https://code4rena.com/reports/2023-07-pooltogether"
      }
@@ -13227,7 +13274,7 @@
       "finding_id": "H-01",
       "severity": "High",
       "n_finders": 2,
-      "title": "The _currentExchangeRate of the Vault contract can\u2019t increase and will always be lower than or equal to _assetUnit",
+      "title": "The _currentExchangeRate of the Vault contract can’t increase and will always be lower than or equal to _assetUnit",
       "root_cause_pattern": "exchange rate cannot increase",
       "source_url": "https://code4rena.com/reports/2023-07-pooltogether"
      }
@@ -13264,7 +13311,7 @@
       "finding_id": "M-10",
       "severity": "Medium",
       "n_finders": 1,
-      "title": "PrizePool -> Winners wouldn\u2019t be able to claim prize correctly in claimPrize function",
+      "title": "PrizePool -> Winners wouldn’t be able to claim prize correctly in claimPrize function",
       "root_cause_pattern": "claim prize wrong",
       "source_url": "https://code4rena.com/reports/2023-07-pooltogether"
      },
@@ -13320,7 +13367,7 @@
       "finding_id": "M-60",
       "severity": "Medium",
       "n_finders": 2,
-      "title": "FullMath library is missing unchecked blocks, leading to DOS protocol\u2019s TVL and UniswapValueOracle",
+      "title": "FullMath library is missing unchecked blocks, leading to DOS protocol’s TVL and UniswapValueOracle",
       "root_cause_pattern": "missing unchecked blocks DoS",
       "source_url": "https://code4rena.com/reports/2024-04-noya"
      }
@@ -13515,7 +13562,7 @@
       "finding_id": "M-37",
       "severity": "Medium",
       "n_finders": null,
-      "title": "PendleConnector.sol::supply doesn\u2019t pass a valid slippance protection min",
+      "title": "PendleConnector.sol::supply doesn’t pass a valid slippance protection min",
       "root_cause_pattern": "no slippage",
       "source_url": "https://code4rena.com/reports/2024-04-noya"
      },
@@ -13751,7 +13798,7 @@
       "finding_id": "M-12",
       "severity": "Medium",
       "n_finders": null,
-      "title": "Chainlink connector doesn\u2019t check for the Min / Max prices returned",
+      "title": "Chainlink connector doesn’t check for the Min / Max prices returned",
       "root_cause_pattern": "min/max unchecked",
       "source_url": "https://code4rena.com/reports/2024-04-noya"
      }
@@ -13823,7 +13870,7 @@
       "finding_id": "M-52",
       "severity": "Medium",
       "n_finders": null,
-      "title": "Some connectors prevent repayment of a borrow position if it doesn\u2019t leave the connector solvent or above minimumHealthFactor",
+      "title": "Some connectors prevent repayment of a borrow position if it doesn’t leave the connector solvent or above minimumHealthFactor",
       "root_cause_pattern": "repay blocked by solvency check",
       "source_url": "https://code4rena.com/reports/2024-04-noya"
      }
@@ -13859,7 +13906,7 @@
       "finding_id": "M-53",
       "severity": "Medium",
       "n_finders": null,
-      "title": "setFees doesn\u2019t collect previous fees before changing fee values",
+      "title": "setFees doesn’t collect previous fees before changing fee values",
       "root_cause_pattern": "fee change without collecting",
       "source_url": "https://code4rena.com/reports/2024-04-noya"
      }
@@ -15626,7 +15673,8 @@
  ],
  "spent_contests": [
   "2025-11-brix-money",
-  "2025-11-megapot"
+  "2025-11-megapot",
+  "2026-01-olas (governance repository)"
  ],
  "changelog": [
   {
@@ -15648,6 +15696,18 @@
     "proposals/2026-12-08-xchain-P1-P3.json"
    ],
    "approved_by": "TSK in chat ('Do it all'), 8 Dec 2026"
+  },
+  {
+   "version": "v1.2",
+   "date": "2026-12-08",
+   "added_patterns": [
+    "K06"
+   ],
+   "from": [
+    "proposals/2026-12-08-olas-blind4.jsonl"
+   ],
+   "approved_by": "TSK in chat ('Merge the Olas proposals'), 8 Dec 2026",
+   "note": "Any Olas rerun is a recheck, never a score."
   }
  ]
 }

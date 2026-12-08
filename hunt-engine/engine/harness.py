@@ -318,3 +318,42 @@ def promise_coverage(ws: Path, ai_dir: Path, promises: dict, top: int = 20):
     cov = {i: ("property" if i in tagged else ("declared: " + str(decl[i])[:160]) if i in decl else "MISSING") for i in want}
     return {"top": top, "coverage": cov, "missing": [i for i, v in cov.items() if v == "MISSING"],
             "extra_tagged": sorted(tagged - set(want))}
+
+
+def review_intake(run, ws: Path):
+    """v1.5 AI review step (prompts/01b-review.md). Collect <run>/ai-tasks/review/<letter>/claims.json, replay each
+    claim's forge test in the workspace (a claim counts only if its test passes), and report claims the harness did
+    not bind as `/// claim <id>`. Reported, not enforced. Returns None when no review was done."""
+    rd = run.dir / "ai-tasks/review"
+    files = sorted(rd.glob("*/claims.json")) if rd.exists() else []
+    if not files: return None
+    claims = []
+    for f in files:
+        try:
+            for c in json.loads(f.read_text()): claims.append(dict(c, reviewer=f.parent.name))
+        except Exception as ex:
+            run.note(f"review claims unreadable: {f}: {ex}")
+    dst = ws / "test/review"
+    for f in files:
+        td = f.parent / "test"
+        if td.exists():
+            (dst / f.parent.name).mkdir(parents=True, exist_ok=True)
+            for t in td.rglob("*.sol"): (dst / f.parent.name / t.name).write_text(t.read_text())
+    passed = set()
+    if dst.exists():
+        jf = run.dir / "stage2/review-forge.json"
+        run.sh(f"forge test --match-path 'test/review/**' --json > {jf} 2>> {run.dir}/logs/stage2-review-proofs.stderr",
+               "stage2-review-proofs", shell=True, timeout=1200)
+        try:
+            for suite in json.loads(jf.read_text()).values():
+                for name, r in (suite.get("test_results") or {}).items():
+                    if r.get("status") == "Success": passed.add(name.split("(")[0])
+        except Exception as ex:
+            run.note(f"review proofs could not be replayed: {ex}")
+    src = "\n".join(p.read_text(errors="replace") for p in (ws / HDIR).glob("*.sol"))
+    bound = set(re.findall(r"///\s*claim\s+([\w-]+)", src))
+    out = []
+    for c in claims:
+        out.append(dict(c, proof="replays" if c.get("test_name") in passed else "NO PROOF", bound=c.get("id") in bound))
+    return {"claims": out, "proven": [c["id"] for c in out if c["proof"] == "replays"],
+            "unbound": [c["id"] for c in out if c["proof"] == "replays" and not c["bound"]]}

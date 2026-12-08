@@ -50,6 +50,13 @@ def prepare_harness(run, model, promises, info):
         if pc["missing"]: run.note(f"harness leaves {len(pc['missing'])}/{pc['top']} top promises unbound and undeclared: {', '.join(pc['missing'])}")
     except Exception as ex:
         run.note(f"promise coverage check failed: {ex}")
+    try:
+        rv = H.review_intake(run, ws)
+        if rv is not None:
+            write_json(run.dir / "stage2/review-proofs.json", rv); res["review"] = {k: rv[k] for k in ("proven", "unbound")}
+            run.note(f"AI review: {len(rv['claims'])} claims, {len(rv['proven'])} with a replayed proof, {len(rv['unbound'])} proven but not bound to a property: {', '.join(rv['unbound']) or 'none'}")
+    except Exception as ex:
+        run.note(f"review intake failed: {ex}")
     res.update(H.write_runners(ws, props, wrappers))
     rc, dt, out = run.sh(["forge", "build", "--build-info"], "stage2-harness-build", timeout=2400)
     res["build_rc"], res["build_seconds"] = rc, dt
@@ -315,9 +322,12 @@ def run_stage2(run, hres, budget_s):
         _write_summary(run, res); return res
     nproc = run.cfg["resources"]["nproc"]
     w = max(1, (nproc - 2) // 2)
-    short = max(60, int(budget_s * 0.35))
-    long_ = max(60, int(budget_s * 0.45))
-    ity = max(60, int(budget_s * 0.20))
+    from .common import tool_on
+    ity_on = tool_on(run.cfg, "ityfuzz")
+    # v1.5: ItyFuzz is off by default; its 20% of the stage goes back to the fuzzers that have confirmed things
+    short = max(60, int(budget_s * (0.35 if ity_on else 0.44)))
+    long_ = max(60, int(budget_s * (0.45 if ity_on else 0.56)))
+    ity = max(60, int(budget_s * 0.20)) if ity_on else 0
     run.log(f"stage2: short={short}s long={long_}s ityfuzz={ity}s workers/tool={w}")
     # v1.2: Halmos prebuild in the background (library profile written first, synchronously, to avoid foundry.toml races)
     import threading
@@ -351,7 +361,8 @@ def run_stage2(run, hres, budget_s):
         res["long_phase_note"] = "long phase runs the full harness with longer sequences (depth 200 for Foundry); money-only restriction is kept as medusa signature list in stage2/money-signatures.json for manual focus runs"
         write_json(run.dir / "stage2/money-signatures.json", sigs)
         _write_summary(run, dict(res, partial="after phase B"))
-    res["runs"].append(run_ityfuzz(run, ity))
+    res["runs"].append(run_ityfuzz(run, ity) if ity_on else
+                       {"tool": "ityfuzz", "phase": "invariant", "rc": "off-by-default", "breaks": [], "note": "enable with --enable-tool ityfuzz"})
     hp.join(timeout=60)
     res["halmos_prebuild"] = run.state.get("halmos_prebuild", "still running at end of stage 2")
     res["seconds"] = round(time.time() - t0, 1)

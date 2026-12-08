@@ -115,3 +115,13 @@ def resources():
     st = os.statvfs(str(ENGINE_ROOT))
     return {"nproc": multiprocessing.cpu_count(), "mem_avail_gb": mem_gb,
             "disk_free_gb": st.f_bavail * st.f_frsize // (1024 ** 3)}
+
+
+# v1.5 (TSK, 8 Dec 2026): zero finds and zero confirmations across Brix, Megapot and Olas. Not deleted: off unless
+# asked for with `--enable-tool <name>` (repeatable) or `--enable-tool all`.
+OFF_BY_DEFAULT = ["ityfuzz", "order_swap", "forge-symbolic"]
+ON_NOTICE = ["halmos", "shadow_ledger", "fork_diff"]     # one more blind contest, then the same treatment
+
+def tool_on(cfg, name):
+    en = cfg.get("enable_tools") or []
+    return name not in OFF_BY_DEFAULT or name in en or "all" in en

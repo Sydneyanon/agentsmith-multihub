@@ -54,7 +54,7 @@ def execute(run, target, from_stage=0):
     promises = read_json(run.dir / "stage1/promises-selected.json", {"selected": []})
     known = read_json(run.dir / "stage1/known-issues.json", {"bot_findings": [], "files": []})
     ai_tasks.emit(run, s1.get("protocol_types"), promises.get("checklist"))
-    enabled = NS.parse_enabled(run.cfg.get("new_stages"), run.cfg.get("disable_stage"))
+    enabled = NS.parse_enabled(run.cfg.get("new_stages"), run.cfg.get("disable_stage"), run.cfg.get("enable_tools"))
     run.state["new_stages_enabled"] = enabled
     # equal total budget in A/B: the new stages get a reserved slice; old stages run against an earlier deadline
     reserve = int(budget * float(run.cfg.get("new_stage_share", 0.3))) if enabled else 0
@@ -92,6 +92,8 @@ def main():
     for sp in (r, rs):
         sp.add_argument("--new-stages", default=None, help="all | none | comma list of: " + ",".join(NS.STAGES))
         sp.add_argument("--disable-stage", action="append", default=None, help="disable one new stage (repeatable), for A/B")
+        sp.add_argument("--enable-tool", action="append", default=None,
+                        help="turn on a tool that is off by default (repeatable): ityfuzz, order_swap, forge-symbolic, or all")
         sp.add_argument("--new-stage-share", type=float, default=None, help="fraction of the budget reserved for new stages (default 0.3)")
     one = sub.add_parser("stage", help="run ONE new detection stage alone on an existing run dir")
     one.add_argument("name", choices=NS.STAGES); one.add_argument("run_dir"); one.add_argument("--seconds", type=int, default=300)
@@ -118,7 +120,7 @@ def main():
         name = a.name or re.sub(r"[^\w.-]", "_", tgt.name)
         rd = ENGINE_ROOT / "runs" / f"{name}-{datetime.datetime.now().strftime('%Y%m%d-%H%M%S')}"
         cfg = {"target": str(tgt), "protocol_type": a.protocol_type, "budget_minutes": a.budget_minutes, "harness": a.harness,
-               "harness_dir": a.harness_dir, "library": a.library, "new_stages": a.new_stages, "disable_stage": a.disable_stage,
+               "harness_dir": a.harness_dir, "library": a.library, "new_stages": a.new_stages, "disable_stage": a.disable_stage, "enable_tools": a.enable_tool or [],
                "new_stage_share": a.new_stage_share if a.new_stage_share is not None else 0.3}
         run = Run(rd, cfg); run.save()
         print(f"run dir: {rd}")
@@ -132,6 +134,7 @@ def main():
         if a.harness_dir: cfg["harness_dir"] = a.harness_dir
         if a.new_stages is not None: cfg["new_stages"] = a.new_stages
         if a.disable_stage: cfg["disable_stage"] = a.disable_stage
+        if a.enable_tool: cfg["enable_tools"] = a.enable_tool
         if a.new_stage_share is not None: cfg["new_stage_share"] = a.new_stage_share
         run = Run(rd, cfg)
         run.state.setdefault("resumes", []).append({"from_stage": a.from_stage, "at": datetime.datetime.now().astimezone().isoformat(timespec="seconds")})

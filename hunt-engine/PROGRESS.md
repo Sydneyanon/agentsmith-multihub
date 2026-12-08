@@ -229,3 +229,6 @@ wire into money map/promises/report.md; blind A/B on ramses (old vs old+new) -> 
 - No tool found anything the AI step had not written down first. Report: reports/BLIND-olas-2026-12-08.md.
 - Proposals (unmerged): hunt-library/proposals/2026-12-08-olas-blind4.jsonl (K06, detector, review stage, cuts).
 - Nothing committed.
+- v1.5 (TSK's calls on the Olas review): Olas proposals merged; ItyFuzz, order_swap, forge symbolic off by default
+  (`--enable-tool`); Halmos, shadow_ledger, fork_diff on notice; AI review step 01b; library v1.2 (K06); detector
+  GUARD-PARTIAL-DECODE. Blind total stays 1 of 15; Olas reruns are rechecks.

@@ -17,6 +17,10 @@
                          address(this) or implements onERC721Received/onERC1155Received) makes a low-level call whose
                          target AND calldata both come from function parameters (or their struct fields) with no
                          allowlist check on the target: the caller can aim it at a custodied asset and move it.
+  GUARD-PARTIAL-DECODE  (v1.5, Olas M-01) a guard / verifier / validator decodes a call it is about to approve and
+                         skips an `address` slot (refund or recipient never checked) or the ETH-value slot that sits
+                         between a target and its calldata: the approved call can still move value where the caller
+                         chooses (promise K06).
 """
 import re
 from pathlib import Path
@@ -64,6 +68,9 @@ ARBCALL = re.compile(r"([\w.\[\]]+)\s*\.\s*(?:call|delegatecall)\s*(?:\{[^}]*\})
 FNCALL = re.compile(r"\bfunctionCall(?:WithValue)?\s*\(\s*([\w.\[\]]+)\s*,\s*([\w.\[\]]+)", re.S)
 ALLOW = re.compile(r"(allow|whitelist|approved|trusted|isValid|supported|registered|permitted)\w*\s*[\[(]", re.I)
 
+GUARDISH = re.compile(r"(Guard|Verif|Validat|Checker|Policy|Processor|ProcessBridged|Allowlist|Whitelist)", re.I)
+DECODE = re.compile(r"\(([^()=;]*)\)\s*=\s*abi\.decode\s*\(\s*[^,;]+,\s*\(([^;]*?)\)\s*\)\s*;", re.S)
+
 def scan_file(path: Path, rel: str):
     src = path.read_text(errors="replace")
     leads = []
@@ -74,6 +81,19 @@ def scan_file(path: Path, rel: str):
             leads.append({"tool": "xchain", "kind": "static", "check": det, "impact": impact, "confidence": "Medium",
                           "title": f"{det}: {con}.{fn} ({rel}#{line}) {reason}", "file": rel, "line": line,
                           "contract": con, "function": fn, "in_scope": True, "proven": False})
+        # v1.5 GUARD-PARTIAL-DECODE (K06): only in contracts/functions whose job is to approve someone else's call
+        if GUARDISH.search(con) or re.match(r"_?(verify|check|validate|process)", fn, re.I) and GUARDISH.search(rel):
+            for dm in DECODE.finditer(body):
+                lhs = [x.strip() for x in dm.group(1).split(",")]; tys = [x.strip() for x in dm.group(2).split(",")]
+                if len(lhs) != len(tys) or len(tys) < 3: continue
+                skipped = [(i, t) for i, (l, t) in enumerate(zip(lhs, tys)) if not l]
+                addr = [i for i, t in skipped if t.startswith("address")]
+                val = [i for i, t in skipped if t.startswith("uint256") and i > 0 and tys[i - 1].startswith("address")
+                       and i + 1 < len(tys) and tys[i + 1].startswith("bytes") and not tys[i + 1].startswith("bytes32")]
+                if addr:
+                    lead("GUARD-PARTIAL-DECODE", "Medium", f"decodes ({', '.join(tys)}) and ignores address slot(s) {addr}: a refund / recipient address in the approved call is never checked")
+                if val:
+                    lead("GUARD-PARTIAL-DECODE", "Medium", f"decodes ({', '.join(tys)}) and ignores the value slot {val} between target and calldata: the ETH sent with the approved call is never bounded")
         # P1a: commented-out identity parameter, or named identity parameter never read -- only on state-changing
         # functions that move value (deposit/mint/stake/transfer/send), not views, fee quotes or revert-only stubs
         moves = (not re.search(r"\b(view|pure)\b", sig)) and bool(MOVES.search(body)) and not re.match(r"\s*revert\b", body)

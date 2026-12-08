@@ -189,7 +189,9 @@ def run_stage3(run, hres, model, info, budget_s):
     w = max(1, (run.cfg["resources"]["nproc"] - 2) // 2)
     sym, cert, mut = int(budget_s * 0.45), int(budget_s * 0.20), int(budget_s * 0.35)
     with cf.ThreadPoolExecutor(3) as ex:
-        f1 = ex.submit(run_forge_symbolic, run, sym)
+        from .common import tool_on
+        f1 = ex.submit(run_forge_symbolic, run, sym) if tool_on(run.cfg, "forge-symbolic") else \
+            ex.submit(lambda: {"tool": "forge-symbolic", "rc": "off-by-default", "note": "enable with --enable-tool forge-symbolic"})
         # v1.2: Halmos gets a guaranteed slot (>= 420 s) - it was starved at 45 s on Ramses (0 checks ran)
         f2 = ex.submit(run_halmos, run, max(sym, 420))
         f3 = ex.submit(run_echidna_verify, run, sym, w)

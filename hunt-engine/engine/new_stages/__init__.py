@@ -7,9 +7,14 @@ STAGES = ["shadow_ledger", "order_swap", "fork_diff", "untested_money", "time_ad
 MODS = {"fork_diff": fork_diff, "time_adversary": time_adversary, "order_swap": order_swap,
         "shadow_ledger": shadow_ledger, "untested_money": untested_money}
 
-def parse_enabled(spec, disabled=None):
+def parse_enabled(spec, disabled=None, enable_tools=None):
+    """v1.5: `all` no longer includes stages that are off by default (order_swap); name them in the comma list or
+    pass --enable-tool order_swap."""
+    from ..common import OFF_BY_DEFAULT
+    et = set(enable_tools or [])
+    off = set() if "all" in et else {s for s in OFF_BY_DEFAULT if s in STAGES and s not in et}
     if not spec or spec == "none": en = []
-    elif spec == "all": en = list(STAGES)
+    elif spec == "all": en = [s for s in STAGES if s not in off]
     else: en = [s.strip() for s in spec.split(",") if s.strip() in STAGES]
     return [s for s in en if s not in set(disabled or [])]
 

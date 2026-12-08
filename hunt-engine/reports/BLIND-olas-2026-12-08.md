@@ -67,6 +67,31 @@ Un-hinted engine finds (a tool finding something the AI step had not already wri
 Per tool across all blind runs: Foundry invariant 2 confirmations, Medusa 2, Echidna 1, everything else 0
 (ItyFuzz, forge symbolic, Halmos, order_swap, shadow_ledger, fork_diff, Slither/Aderyn/Wake as finders).
 
-## Proposals (not merged)
+## The pattern so far (TSK, 8 Dec 2026)
 
-See `hunt-library/proposals/2026-12-08-olas-blind4.jsonl`.
+Every confirmed find in the blind runs started as an AI suspicion written down before the tools ran (Megapot M-01
+partial, Olas M-01 in passes 2 and 3). No tool has found anything new on its own in any blind run. The next blind
+contest tests whether that holds. If it does, the engine is redesigned around AI review plus proof replay, with fuzzing
+used to confirm.
+
+## Scoring decisions (TSK, 8 Dec 2026)
+
+- The blind total stays at 1 of 15. Olas passes 2 and 3 are shown but not added to it.
+- Olas governance is now SPENT (folded into library v1.2). Any rerun of Olas with the changes below is a RECHECK, not
+  a score, same as Brix.
+- Contamination: the Olas report (18 May 2026) is inside the model's knowledge window. The next blind contest must
+  have its judged report published after the cutoff (July 2026 or later) and be picked from metadata only. Both
+  "engine as of today" and "AI review first, fuzzers confirm" run on it, with time and token cost logged for each.
+
+## Proposals: merged on TSK's word, 8 Dec 2026
+
+See `hunt-library/proposals/2026-12-08-olas-blind4.jsonl` (each row carries its status).
+- AI review step before the harness: `prompts/01b-review.md`; the engine replays each claim's test and reports
+  proven claims the harness left unbound (`stage2/review-proofs.json`).
+- Library v1.2, rule K06: a guard must check every argument that moves value (amount, recipient, refund address).
+  Detector GUARD-PARTIAL-DECODE: fires on Olas GuardCM and its Arbitrum / Wormhole verifiers, nothing else in 1,766
+  files on disk. Written after reading M-01, so no blind credit.
+- Noise fix: a guard promise applies only while the guard is on (`prompts/02-harness.md`, v1.5 rules).
+- Off by default, not deleted: ItyFuzz, order_swap, forge symbolic (`--enable-tool <name>`). On notice for one more
+  blind contest: Halmos, shadow_ledger, fork_diff.
+- Left until after the next blind run: stage time overruns, the Ramses detector re-score, the Brix recheck update.

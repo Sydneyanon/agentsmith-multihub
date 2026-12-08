@@ -74,3 +74,11 @@ Certora Prover built locally from GitHub source (opt/, JDK 21 + cvc5 + z3; `inst
 * Tools used as external binaries: Slither, Echidna, Medusa, crytic-compile (AGPL-3.0), Halmos (AGPL-3.0), Foundry (MIT/Apache-2.0),
   Aderyn (GPL-3.0), Wake (ISC), ItyFuzz (MIT), Certora Prover (GPL-3.0). Running them locally is fine; redistributing modified copies would carry their licenses.
 * Wake Arena (Ackee's AI product) is not used (closed/paid); only its published method (graph money paths before hunting) is reimplemented.
+
+## v1.5 (8 Dec 2026)
+
+- Off by default, still runnable: `--enable-tool ityfuzz`, `--enable-tool order_swap`, `--enable-tool forge-symbolic`
+  (repeatable, or `--enable-tool all`). Zero finds and zero confirmations in three blind contests.
+- AI review step before the harness: `ai-tasks/01b-review.md`. Reviewers write `ai-tasks/review/<letter>/claims.json`
+  and forge tests; `hunt resume --from-stage 2` replays the tests and checks that the harness binds each proven claim
+  (`/// claim <id>`).
