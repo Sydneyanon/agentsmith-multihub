@@ -124,7 +124,7 @@ def run_stage0(run, target: Path):
     if not (ws / "lib/chimera/src").exists():
         shutil.copytree(ENGINE_ROOT / "vendor/chimera/src", ws / "lib/chimera/src")
     if not (ws / "lib/forge-std/src").exists():
-        shutil.copytree(ENGINE_ROOT / "vendor/forge-std", ws / "lib/forge-std", ignore=shutil.ignore_patterns(".git"))
+        shutil.copytree(ENGINE_ROOT / "vendor/forge-std", ws / "lib/forge-std", ignore=shutil.ignore_patterns(".git"), dirs_exist_ok=True)   # v1.6: an empty submodule folder is not a crash
         info["fixes"].append("added vendored forge-std")
     rp = ws / "remappings.txt"
     lines = rp.read_text().splitlines() if rp.exists() else []

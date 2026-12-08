@@ -1,0 +1,3920 @@
+{
+  "harness": {
+    "mode": "ai",
+    "ai_files": [
+      "CryticToFoundry.sol",
+      "CryticTester.sol",
+      "Setup.sol",
+      "HuntHalmos.sol",
+      "HuntVerify.sol",
+      "TargetFunctions.sol",
+      "Properties.sol",
+      "HuntSymbolic.sol"
+    ],
+    "ai_dir": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/wt-hunt/hunt-engine/runs/holdout-tare-prep-20261208-153341/ai-tasks/harness",
+    "promise_missing": [],
+    "money_never_exercised": 16,
+    "properties": [
+      "property_approval_rounding_favours_vault",
+      "property_cash_covers_investor_and_originator",
+      "property_claimable_pairs",
+      "property_claims_match_approvals",
+      "property_debt_cleared_only_by_payment",
+      "property_decimals_redemption_backed",
+      "property_exchange_noncustodial",
+      "property_fund_exact_commitment",
+      "property_investor_withdraw_recipient",
+      "property_ledger_zero_sum",
+      "property_loans_cash_solvency",
+      "property_nav_matches_snapshot",
+      "property_nav_never_panics",
+      "property_nft_supply_and_nav_list",
+      "property_no_stale_nav_approval",
+      "property_no_unauthorised_movement",
+      "property_share_price_not_diluted",
+      "property_terminal_loans_investor_backed",
+      "property_vault_asset_backing",
+      "property_vault_claimable_redeem_sum",
+      "property_vault_pending_sum",
+      "property_vault_share_backing"
+    ],
+    "wrappers": [
+      "hunt_warp",
+      "hunt_switchActor",
+      "loans_create",
+      "loans_fund",
+      "loans_disburse",
+      "loans_pay",
+      "loans_accrue",
+      "loans_chargeMiscFee",
+      "loans_applyWaterfall",
+      "loans_servicerWithdraw",
+      "loans_originatorWithdraw",
+      "loans_investorWithdraw",
+      "loans_returnFunds",
+      "loans_refundBorrower",
+      "loans_updateLoanData",
+      "loans_updateBorrower",
+      "loans_createLedgerEntries",
+      "admin_investorWithdrawForVault",
+      "admin_updateServicer",
+      "nft_transfer",
+      "ex_createOffer",
+      "ex_acceptOffer",
+      "ex_cancelOffer",
+      "vault_requestDeposit",
+      "vault_cancelDepositRequest",
+      "vault_deposit",
+      "vault_mint",
+      "vault_requestRedeem",
+      "vault_cancelRedeemRequest",
+      "vault_redeem",
+      "vault_withdraw",
+      "vault_setOperator",
+      "mgr_updateNav",
+      "mgr_approveDeposit",
+      "mgr_approveRedemption",
+      "mgr_fundLoan",
+      "mgr_collectCashflows",
+      "mgr_addLoansToNav",
+      "mgr_removeLoansFromNav",
+      "mgr_transferLoans",
+      "mgr_createSaleOffer",
+      "ex_acceptVaultSaleOffer",
+      "mgr_acceptSaleOffer",
+      "mgr_cancelSaleOffer",
+      "admin_setDiscountFactor",
+      "admin_setPortfolioFactor",
+      "admin_setMaxPortfolioFactor",
+      "admin_setMaxNavAge",
+      "admin_setMaxNavComputationTime",
+      "ts_setAllowance",
+      "ts_executeTransfer"
+    ],
+    "money_wrappers": [
+      "loans_create",
+      "loans_fund",
+      "loans_disburse",
+      "loans_pay",
+      "loans_servicerWithdraw",
+      "loans_originatorWithdraw",
+      "loans_investorWithdraw",
+      "loans_returnFunds",
+      "loans_refundBorrower",
+      "admin_investorWithdrawForVault",
+      "nft_transfer",
+      "ex_acceptOffer",
+      "vault_requestDeposit",
+      "vault_cancelDepositRequest",
+      "vault_deposit",
+      "vault_mint",
+      "vault_requestRedeem",
+      "vault_cancelRedeemRequest",
+      "vault_redeem",
+      "vault_withdraw",
+      "mgr_approveDeposit",
+      "mgr_approveRedemption",
+      "mgr_fundLoan",
+      "mgr_collectCashflows",
+      "mgr_transferLoans",
+      "ex_acceptVaultSaleOffer",
+      "mgr_acceptSaleOffer",
+      "ts_executeTransfer"
+    ],
+    "build_rc": 0,
+    "build_seconds": 40.1
+  },
+  "runs": [
+    {
+      "tool": "foundry-invariant",
+      "phase": "short",
+      "breaks": [
+        {
+          "test": "invariant_property_cash_covers_investor_and_originator",
+          "property": "property_cash_covers_investor_and_originator",
+          "reason": "property_cash_covers_investor_and_originator",
+          "sequence": [
+            {
+              "fn": "loans_create",
+              "types": "uint256,uint256,bool,bool",
+              "args": [
+                "0",
+                "0",
+                "true",
+                "false"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_fundLoan",
+              "types": "uint256",
+              "args": [
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_disburse",
+              "types": "uint256,uint256",
+              "args": [
+                "0",
+                "3"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_chargeMiscFee",
+              "types": "uint256,uint256",
+              "args": [
+                "0",
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_servicerWithdraw",
+              "types": "uint256",
+              "args": [
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            }
+          ],
+          "text": "[FAIL: property_cash_covers_investor_and_originator] invariant_property_cash_covers_investor_and_originator\n\t[Sequence] (original: 27, shrunk: 5)\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=loans_create(uint256,uint256,bool,bool) args=[0, 0, true, false]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=mgr_fundLoan(uint256) args=[0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=loans_disburse(uint256,uint256) args=[0, 3]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=loans_chargeMiscFee(uint256,uint256) args=[0, 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=loans_servicerWithdraw(uint256) args=[0]\n\n"
+        },
+        {
+          "test": "invariant_property_nav_never_panics",
+          "property": "property_nav_never_panics",
+          "reason": "property_nav_never_panics",
+          "sequence": [
+            {
+              "fn": "loans_create",
+              "types": "uint256,uint256,bool,bool",
+              "args": [
+                "0",
+                "0",
+                "false",
+                "false"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_create",
+              "types": "uint256,uint256,bool,bool",
+              "args": [
+                "0",
+                "0",
+                "false",
+                "false"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_create",
+              "types": "uint256,uint256,bool,bool",
+              "args": [
+                "0",
+                "0",
+                "true",
+                "false"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_create",
+              "types": "uint256,uint256,bool,bool",
+              "args": [
+                "0",
+                "0",
+                "false",
+                "false"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_createLedgerEntries",
+              "types": "uint256,uint8,uint8,uint256",
+              "args": [
+                "3",
+                "3",
+                "1",
+                "170141183460469231731687303715883105728"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_fundLoan",
+              "types": "uint256",
+              "args": [
+                "18"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_updateNav",
+              "types": "uint256",
+              "args": [
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            }
+          ],
+          "text": "[FAIL: property_nav_never_panics] invariant_property_nav_never_panics\n\t[Sequence] (original: 146, shrunk: 7)\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=loans_create(uint256,uint256,bool,bool) args=[0, 0, false, false]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=loans_create(uint256,uint256,bool,bool) args=[0, 0, false, false]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=loans_create(uint256,uint256,bool,bool) args=[0, 0, true, false]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=loans_create(uint256,uint256,bool,bool) args=[0, 0, false, false]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=loans_createLedgerEntries(uint256,uint8,uint8,uint256) args=[3, 3, 1, 170141183460469231731687303715883105728 [1.701e38]]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=mgr_fundLoan(uint256) args=[18]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=mgr_updateNav(uint256) args=[0]\n\n"
+        },
+        {
+          "test": "invariant_property_share_price_not_diluted",
+          "property": "property_share_price_not_diluted",
+          "reason": "property_share_price_not_diluted",
+          "sequence": [
+            {
+              "fn": "loans_create",
+              "types": "uint256,uint256,bool,bool",
+              "args": [
+                "0",
+                "0",
+                "false",
+                "false"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_createOffer",
+              "types": "uint256,uint256,bool,uint256,uint256",
+              "args": [
+                "0",
+                "0",
+                "true",
+                "1000000000",
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_acceptSaleOffer",
+              "types": "uint256",
+              "args": [
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_updateNav",
+              "types": "uint256",
+              "args": [
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            }
+          ],
+          "text": "[FAIL: property_share_price_not_diluted] invariant_property_share_price_not_diluted\n\t[Sequence] (original: 126, shrunk: 4)\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=loans_create(uint256,uint256,bool,bool) args=[0, 0, false, false]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=ex_createOffer(uint256,uint256,bool,uint256,uint256) args=[0, 0, true, 1000000000 [1e9], 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=mgr_acceptSaleOffer(uint256) args=[0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=mgr_updateNav(uint256) args=[0]\n\nCryticToFoundry invariants: 3/22 invariants broken\n[PASS] invariant_property_approval_rounding_favours_vault\n"
+        }
+      ],
+      "rc": 1,
+      "seconds": 372.1,
+      "runs": 14154,
+      "calls": 1415400,
+      "reverts": 661509
+    },
+    {
+      "tool": "medusa",
+      "phase": "short",
+      "rc": 0,
+      "seconds": 341.9,
+      "breaks": [],
+      "calls": null
+    },
+    {
+      "tool": "echidna",
+      "phase": "short",
+      "rc": 0,
+      "seconds": 397.9,
+      "breaks": [],
+      "library_linking": {
+        "autolink": "ok"
+      },
+      "echidna_foundry_reproducers": []
+    },
+    {
+      "tool": "foundry-invariant",
+      "phase": "long",
+      "breaks": [
+        {
+          "test": "invariant_property_cash_covers_investor_and_originator",
+          "property": "property_cash_covers_investor_and_originator",
+          "reason": "property_cash_covers_investor_and_originator",
+          "sequence": [
+            {
+              "fn": "loans_create",
+              "types": "uint256,uint256,bool,bool",
+              "args": [
+                "84257725165377",
+                "51119292766075331491794617800061261673472196202615634960899537747690761311",
+                "false",
+                "false"
+              ],
+              "sender": "0xECfF6Ba637433B84Aa4707c5CA2B6f8bf6c2B673",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_createOffer",
+              "types": "uint256,uint256,bool,uint256,uint256",
+              "args": [
+                "16",
+                "24",
+                "true",
+                "2592000",
+                "49"
+              ],
+              "sender": "0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_acceptSaleOffer",
+              "types": "uint256",
+              "args": [
+                "17"
+              ],
+              "sender": "0x000000000000000000000000000000000000dEaD",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_create",
+              "types": "uint256,uint256,bool,bool",
+              "args": [
+                "44",
+                "13802",
+                "true",
+                "false"
+              ],
+              "sender": "0xeba6b2837aCD4eb0cCBD8fd9907a3D99CcA8dfFC",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_create",
+              "types": "uint256,uint256,bool,bool",
+              "args": [
+                "252",
+                "4",
+                "true",
+                "false"
+              ],
+              "sender": "0xDC28170E47822E7DC397993EB8d1D7720aced803",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_create",
+              "types": "uint256,uint256,bool,bool",
+              "args": [
+                "2840524438231325399476981845020332047",
+                "44280881679685910836807716827499397285",
+                "false",
+                "true"
+              ],
+              "sender": "0x000000000000000000000000000000002fdeb2b5",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_createOffer",
+              "types": "uint256,uint256,bool,uint256,uint256",
+              "args": [
+                "6207",
+                "203",
+                "false",
+                "46",
+                "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+              ],
+              "sender": "0x0000000000000000000000000000000000051000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_transferLoans",
+              "types": "uint256,uint256",
+              "args": [
+                "392632566395131002222259646898099254380321",
+                "11074262051"
+              ],
+              "sender": "0x2e234DAe75C793f67A35089C9d99245E1C58470b",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_createOffer",
+              "types": "uint256,uint256,bool,uint256,uint256",
+              "args": [
+                "101",
+                "15",
+                "true",
+                "1715",
+                "3460021840"
+              ],
+              "sender": "0x9154c92686f98BDa9482be170CD46512bD020c6B",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_cancelOffer",
+              "types": "uint256",
+              "args": [
+                "41"
+              ],
+              "sender": "0xc84524D62BE4BB17E565dbe2dF34725a26872291",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_create",
+              "types": "uint256,uint256,bool,bool",
+              "args": [
+                "17",
+                "3037",
+                "true",
+                "false"
+              ],
+              "sender": "0x2e234DAe75C793f67A35089C9d99245E1C58470b",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_createSaleOffer",
+              "types": "uint256,uint256,uint256,uint256",
+              "args": [
+                "19272",
+                "31536000",
+                "154",
+                "250"
+              ],
+              "sender": "0x00000000000000000000000000000000d8258eCD",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_createSaleOffer",
+              "types": "uint256,uint256,uint256,uint256",
+              "args": [
+                "25",
+                "31",
+                "34",
+                "31536000"
+              ],
+              "sender": "0x0000000000000000000000000000000000080000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_create",
+              "types": "uint256,uint256,bool,bool",
+              "args": [
+                "102",
+                "25",
+                "true",
+                "false"
+              ],
+              "sender": "0x0000000000000000000000000000000000061000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_create",
+              "types": "uint256,uint256,bool,bool",
+              "args": [
+                "49",
+                "14",
+                "true",
+                "false"
+              ],
+              "sender": "0x177706117c5622C6b1daC1139b5D8a5732460A71",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_transferLoans",
+              "types": "uint256,uint256",
+              "args": [
+                "102",
+                "255"
+              ],
+              "sender": "0x2e234DAe75C793f67A35089C9d99245E1C58470b",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_create",
+              "types": "uint256,uint256,bool,bool",
+              "args": [
+                "102",
+                "201",
+                "false",
+                "false"
+              ],
+              "sender": "0x358AFfD183601e16F9791C85453BC9d164c8e0D7",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_create",
+              "types": "uint256,uint256,bool,bool",
+              "args": [
+                "41",
+                "0",
+                "true",
+                "false"
+              ],
+              "sender": "0x03A6a84cD762D9707A21605b548aaaB891562aAb",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_create",
+              "types": "uint256,uint256,bool,bool",
+              "args": [
+                "1663",
+                "19430",
+                "true",
+                "true"
+              ],
+              "sender": "0xc7183455a4C133Ae270771860664b6B7ec320bB1",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_create",
+              "types": "uint256,uint256,bool,bool",
+              "args": [
+                "929305061738621870332004503526548787166685426348103083129476359446933",
+                "1003856345564939576912608085523393383",
+                "false",
+                "false"
+              ],
+              "sender": "0xAf7Cd7F5D43A5fD63c13b68F325663e75fBFA641",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_createOffer",
+              "types": "uint256,uint256,bool,uint256,uint256",
+              "args": [
+                "23",
+                "1972460956",
+                "true",
+                "120",
+                "154"
+              ],
+              "sender": "0x0000000000000000000000000000000000070000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_fund",
+              "types": "uint256,uint256,bool",
+              "args": [
+                "14",
+                "3000000000000000000",
+                "true"
+              ],
+              "sender": "0x3fA46eA8585Fc77e8ce8Fec0b9AC0fC6C0b51bBC",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_create",
+              "types": "uint256,uint256,bool,bool",
+              "args": [
+                "150",
+                "1000000000000",
+                "true",
+                "false"
+              ],
+              "sender": "0xA4AD4f68d0b91CFD19687c881e50f3A00242828c",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_create",
+              "types": "uint256,uint256,bool,bool",
+              "args": [
+                "29",
+                "11",
+                "true",
+                "false"
+              ],
+              "sender": "0x75cAC88eFAf354933144D4DE57F90bE51CA5CeA2",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_createOffer",
+              "types": "uint256,uint256,bool,uint256,uint256",
+              "args": [
+                "100000000000000000",
+                "500000000000",
+                "false",
+                "46",
+                "36"
+              ],
+              "sender": "0xE592ff6f9620eB5b2Ef7F8da2a3e012299e75471",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_create",
+              "types": "uint256,uint256,bool,bool",
+              "args": [
+                "6949675",
+                "392643873879146564390840110710",
+                "false",
+                "false"
+              ],
+              "sender": "0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_acceptOffer",
+              "types": "uint256",
+              "args": [
+                "200000000000000000"
+              ],
+              "sender": "0xc84524D62BE4BB17E565dbe2dF34725a26872291",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_createOffer",
+              "types": "uint256,uint256,bool,uint256,uint256",
+              "args": [
+                "44",
+                "22",
+                "true",
+                "331776",
+                "397312"
+              ],
+              "sender": "0x00000000000000000000000000000000000013Ae",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_cancelOffer",
+              "types": "uint256",
+              "args": [
+                "151"
+              ],
+              "sender": "0x0000000000000000000000000000000000040000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_createSaleOffer",
+              "types": "uint256,uint256,uint256,uint256",
+              "args": [
+                "51",
+                "1000000000",
+                "131072",
+                "8"
+              ],
+              "sender": "0xF62849F9A0B5Bf2913b396098F7c7019b51A820a",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_create",
+              "types": "uint256,uint256,bool,bool",
+              "args": [
+                "202",
+                "100",
+                "false",
+                "false"
+              ],
+              "sender": "0x0000000000000000000000000000000000060000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_create",
+              "types": "uint256,uint256,bool,bool",
+              "args": [
+                "3000000000000000000",
+                "500000000000",
+                "false",
+                "true"
+              ],
+              "sender": "0x677402ba72c61e8FB72C757B9FFbCC0A228A844f",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "nft_transfer",
+              "types": "uint256,uint256,bool",
+              "args": [
+                "16122",
+                "101",
+                "true"
+              ],
+              "sender": "0xef366C53dd79F50b592816aDc12E9302A9f2B36C",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_collectCashflows",
+              "types": "uint256",
+              "args": [
+                "8799777682"
+              ],
+              "sender": "0x1F95D37F27EA0dEA9C252FC09D5A6eaA97647353",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_updateServicer",
+              "types": "uint256,bool",
+              "args": [
+                "411376139330301510538742295639337626245683966408394965837152255",
+                "true"
+              ],
+              "sender": "0xf28355ECb26c34fA0f22e0eB24DC3712BfBF505f",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_create",
+              "types": "uint256,uint256,bool,bool",
+              "args": [
+                "3046",
+                "12224",
+                "true",
+                "false"
+              ],
+              "sender": "0xef366C53dd79F50b592816aDc12E9302A9f2B36C",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_removeLoansFromNav",
+              "types": "uint256",
+              "args": [
+                "33"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_createOffer",
+              "types": "uint256,uint256,bool,uint256,uint256",
+              "args": [
+                "500000000000",
+                "1000000",
+                "false",
+                "65536",
+                "262144"
+              ],
+              "sender": "0x0000000000000000000000000000000000060000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ts_executeTransfer",
+              "types": "uint256",
+              "args": [
+                "206"
+              ],
+              "sender": "0xc84524D62BE4BB17E565dbe2dF34725a26872291",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_investorWithdrawForVault",
+              "types": "uint256",
+              "args": [
+                "90"
+              ],
+              "sender": "0x0000000000000000000000000000000000050000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setMaxPortfolioFactor",
+              "types": "uint256",
+              "args": [
+                "205"
+              ],
+              "sender": "0x000000000000000000000000000000000000dEaD",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "nft_transfer",
+              "types": "uint256,uint256,bool",
+              "args": [
+                "201",
+                "2749",
+                "false"
+              ],
+              "sender": "0x0000000000000000000000000000000000061000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_removeLoansFromNav",
+              "types": "uint256",
+              "args": [
+                "42"
+              ],
+              "sender": "0x0000000000000000000000000000000000010000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_acceptVaultSaleOffer",
+              "types": "uint256",
+              "args": [
+                "8"
+              ],
+              "sender": "0xD16d567549A2a2a2005aEACf7fB193851603dd70",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_create",
+              "types": "uint256,uint256,bool,bool",
+              "args": [
+                "99355076481139702049866",
+                "133295703050057887067899561124",
+                "true",
+                "false"
+              ],
+              "sender": "0xeafCcCE3F73a1ac8690F49acF56C4142183619dd",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ts_executeTransfer",
+              "types": "uint256",
+              "args": [
+                "262144"
+              ],
+              "sender": "0x81b6D52a279468072353585221a8f83eb68d3be3",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "hunt_warp",
+              "types": "uint256",
+              "args": [
+                "208"
+              ],
+              "sender": "0x0000000000000000000000000000000000004a4B",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_applyWaterfall",
+              "types": "uint256,uint256,uint256,uint256,uint256",
+              "args": [
+                "13",
+                "207",
+                "2",
+                "800000000000000000",
+                "154"
+              ],
+              "sender": "0xd476875CC1AbC00CAf0222f6efC0c3bCda419b82",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ts_executeTransfer",
+              "types": "uint256",
+              "args": [
+                "64"
+              ],
+              "sender": "0x0000000000000000000000000000000000020000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setMaxNavComputationTime",
+              "types": "uint256",
+              "args": [
+                "100000000000000000"
+              ],
+              "sender": "0x0000000000000000000000000000000000001a4d",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ts_setAllowance",
+              "types": "uint256,uint256",
+              "args": [
+                "3888000",
+                "6"
+              ],
+              "sender": "0xf49afD15b6301205f56bF80a63B2dE34D5e353d9",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "hunt_switchActor",
+              "types": "uint256",
+              "args": [
+                "6"
+              ],
+              "sender": "0x0000000000000000000000000000000000060000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ts_executeTransfer",
+              "types": "uint256",
+              "args": [
+                "57005"
+              ],
+              "sender": "0x8fb326964BB30B74A1C6b58D3F668044857D5898",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_servicerWithdraw",
+              "types": "uint256",
+              "args": [
+                "170141183460469231731687303715884105727"
+              ],
+              "sender": "0x0000000000000000000000000000000000070000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_acceptVaultSaleOffer",
+              "types": "uint256",
+              "args": [
+                "103"
+              ],
+              "sender": "0x0000000000000000000000000000000000070000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_updateServicer",
+              "types": "uint256,bool",
+              "args": [
+                "32",
+                "true"
+              ],
+              "sender": "0x0000000000000000000000000000000000030000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "nft_transfer",
+              "types": "uint256,uint256,bool",
+              "args": [
+                "1140440411484972981399087558736049200911888068145034603847844042872655436625",
+                "292684067298180843227921878203153",
+                "true"
+              ],
+              "sender": "0x4B609C509CECE0a4d13f2e28B7976EEE74cf7eb9",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_acceptOffer",
+              "types": "uint256",
+              "args": [
+                "7"
+              ],
+              "sender": "0x0000000000000000000000000000000000000f5e",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_setOperator",
+              "types": "uint256,bool",
+              "args": [
+                "22",
+                "true"
+              ],
+              "sender": "0xBf2567216F15da893b98CADAbfBD392dcde32d2F",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setMaxNavAge",
+              "types": "uint256",
+              "args": [
+                "21919518971499460667718391494183686411431"
+              ],
+              "sender": "0x106273B60fA4844436Cc77c7160AD6672FAdb354",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_createLedgerEntries",
+              "types": "uint256,uint8,uint8,uint256",
+              "args": [
+                "50",
+                "205",
+                "207",
+                "14"
+              ],
+              "sender": "0xd33dc8b324fdeAFb9f0EF229bBE6a41729a5715B",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setMaxNavAge",
+              "types": "uint256",
+              "args": [
+                "500"
+              ],
+              "sender": "0x0000000000000000000000000000000000040000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setMaxNavAge",
+              "types": "uint256",
+              "args": [
+                "18224534756439156719075875074351495213170109855149145997862032858938"
+              ],
+              "sender": "0x000000000000000000000000000000000000Af24",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_cancelOffer",
+              "types": "uint256",
+              "args": [
+                "393216"
+              ],
+              "sender": "0xF62849F9A0B5Bf2913b396098F7c7019b51A820a",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_deposit",
+              "types": "uint256,uint256",
+              "args": [
+                "214",
+                "33"
+              ],
+              "sender": "0x000000000000000000000000000000000000144b",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_updateLoanData",
+              "types": "uint256,uint8,uint256",
+              "args": [
+                "8134",
+                "32",
+                "27"
+              ],
+              "sender": "0xeafCcCE3F73a1ac8690F49acF56C4142183619dd",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_acceptOffer",
+              "types": "uint256",
+              "args": [
+                "29"
+              ],
+              "sender": "0x2A96D53F4C2b2A67E01DDB8E798200eB049cAC1d",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ts_setAllowance",
+              "types": "uint256,uint256",
+              "args": [
+                "6248460399389238101504772772096920903267457995829542028849797546880330310758",
+                "461490774982408782025005"
+              ],
+              "sender": "0x9dfa5abC23bFAa02DA82B1c880bF237D2E8f0C1B",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_updateNav",
+              "types": "uint256",
+              "args": [
+                "1313373041"
+              ],
+              "sender": "0x000000000000000000000000000000000000157A",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setMaxPortfolioFactor",
+              "types": "uint256",
+              "args": [
+                "202"
+              ],
+              "sender": "0xD16d567549A2a2a2005aEACf7fB193851603dd70",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setDiscountFactor",
+              "types": "uint8,uint256",
+              "args": [
+                "11",
+                "919681634586659776596"
+              ],
+              "sender": "0x03A6a84cD762D9707A21605b548aaaB891562aAb",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "hunt_switchActor",
+              "types": "uint256",
+              "args": [
+                "1812"
+              ],
+              "sender": "0xa0Cb889707d426A7A386870A03bc70d1b0697598",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_cancelOffer",
+              "types": "uint256",
+              "args": [
+                "32"
+              ],
+              "sender": "0xeafCcCE3F73a1ac8690F49acF56C4142183619dd",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setPortfolioFactor",
+              "types": "uint256",
+              "args": [
+                "25"
+              ],
+              "sender": "0x0000000000000000000000000000000000061000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "hunt_switchActor",
+              "types": "uint256",
+              "args": [
+                "100"
+              ],
+              "sender": "0x0000000000000000000000000000000000080000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_createOffer",
+              "types": "uint256,uint256,bool,uint256,uint256",
+              "args": [
+                "200000000000000000",
+                "2000000000000",
+                "false",
+                "800000000000000000",
+                "2592000"
+              ],
+              "sender": "0x0000000000000000000000000000000000040000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_servicerWithdraw",
+              "types": "uint256",
+              "args": [
+                "1"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_updateNav",
+              "types": "uint256",
+              "args": [
+                "86400"
+              ],
+              "sender": "0xef366C53dd79F50b592816aDc12E9302A9f2B36C",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "hunt_warp",
+              "types": "uint256",
+              "args": [
+                "205"
+              ],
+              "sender": "0x0000000000000000000000000000000000060000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_createOffer",
+              "types": "uint256,uint256,bool,uint256,uint256",
+              "args": [
+                "3460021840",
+                "51",
+                "false",
+                "120",
+                "21"
+              ],
+              "sender": "0x0000000000000000000000000000000000051000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_updateNav",
+              "types": "uint256",
+              "args": [
+                "33"
+              ],
+              "sender": "0xef366C53dd79F50b592816aDc12E9302A9f2B36C",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_requestRedeem",
+              "types": "uint256,uint256",
+              "args": [
+                "11",
+                "10955"
+              ],
+              "sender": "0x0000000000000000000000000000000000030000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_investorWithdrawForVault",
+              "types": "uint256",
+              "args": [
+                "24754540541736715983632380062465062239031012788584921980440804686108233953393"
+              ],
+              "sender": "0xc7183455a4C133Ae270771860664b6B7ec320bB1",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "nft_transfer",
+              "types": "uint256,uint256,bool",
+              "args": [
+                "5",
+                "204",
+                "true"
+              ],
+              "sender": "0x0000000000000000000000000000000000010000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_chargeMiscFee",
+              "types": "uint256,uint256",
+              "args": [
+                "2000000000000000000",
+                "23"
+              ],
+              "sender": "0x00000000000000000000000000000000000010ad",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_removeLoansFromNav",
+              "types": "uint256",
+              "args": [
+                "197159937008714331236359532520032464487745"
+              ],
+              "sender": "0x000000000000000000000000000000000000dEaD",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_create",
+              "types": "uint256,uint256,bool,bool",
+              "args": [
+                "23",
+                "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+                "false",
+                "true"
+              ],
+              "sender": "0xa0Cb889707d426A7A386870A03bc70d1b0697598",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "nft_transfer",
+              "types": "uint256,uint256,bool",
+              "args": [
+                "1873807",
+                "15050997020727020994425537270605204921809336256",
+                "false"
+              ],
+              "sender": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_servicerWithdraw",
+              "types": "uint256",
+              "args": [
+                "205"
+              ],
+              "sender": "0xc84524D62BE4BB17E565dbe2dF34725a26872291",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_transferLoans",
+              "types": "uint256,uint256",
+              "args": [
+                "6903736860",
+                "17197068805468480544420235169941140802389606611396292699471394589030703194"
+              ],
+              "sender": "0x0000000000000000000000000000000000030000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setMaxNavComputationTime",
+              "types": "uint256",
+              "args": [
+                "2374010388198060191914229578765207355320582767258132"
+              ],
+              "sender": "0xF62849F9A0B5Bf2913b396098F7c7019b51A820a",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_createSaleOffer",
+              "types": "uint256,uint256,uint256,uint256",
+              "args": [
+                "468743146787915492861025771",
+                "5515031879355588901386362086947873477875048024564132076875",
+                "20540018512470966635104411123949352716171661708",
+                "62877156474103864795630997291968843985477470564661056970565801666029"
+              ],
+              "sender": "0x00000000000000000000000000000000000043Ea",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setPortfolioFactor",
+              "types": "uint256",
+              "args": [
+                "42168"
+              ],
+              "sender": "0x3fAB184622Dc19b6109349B94811493BF2a45362",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_cancelRedeemRequest",
+              "types": "uint256",
+              "args": [
+                "20168270796275878567555603617329532933110988849749098545648"
+              ],
+              "sender": "0xc7183455a4C133Ae270771860664b6B7ec320bB1",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_servicerWithdraw",
+              "types": "uint256",
+              "args": [
+                "170141183460469231731687303715884105727"
+              ],
+              "sender": "0x0000000000000000000000000000000000030000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_investorWithdrawForVault",
+              "types": "uint256",
+              "args": [
+                "4"
+              ],
+              "sender": "0x000000000000000000000000000000000000226F",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_createLedgerEntries",
+              "types": "uint256,uint8,uint8,uint256",
+              "args": [
+                "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+                "204",
+                "186",
+                "120"
+              ],
+              "sender": "0x6530ABd56206461718153B6DC05DdeE4A6C41260",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setMaxNavComputationTime",
+              "types": "uint256",
+              "args": [
+                "57005"
+              ],
+              "sender": "0xD16d567549A2a2a2005aEACf7fB193851603dd70",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "nft_transfer",
+              "types": "uint256,uint256,bool",
+              "args": [
+                "100000000000000000",
+                "43",
+                "true"
+              ],
+              "sender": "0xF62849F9A0B5Bf2913b396098F7c7019b51A820a",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setMaxNavAge",
+              "types": "uint256",
+              "args": [
+                "37"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_acceptVaultSaleOffer",
+              "types": "uint256",
+              "args": [
+                "64"
+              ],
+              "sender": "0x0000000000000000000000000000000000051000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_investorWithdrawForVault",
+              "types": "uint256",
+              "args": [
+                "400000000000000000"
+              ],
+              "sender": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_originatorWithdraw",
+              "types": "uint256",
+              "args": [
+                "15249016178"
+              ],
+              "sender": "0x0000000000000000000000000000000000070000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setMaxNavComputationTime",
+              "types": "uint256",
+              "args": [
+                "8"
+              ],
+              "sender": "0x0000000000000000000000000000000000080000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setDiscountFactor",
+              "types": "uint8,uint256",
+              "args": [
+                "39",
+                "3888000"
+              ],
+              "sender": "0x0000000000000000000000000000000000020000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setPortfolioFactor",
+              "types": "uint256",
+              "args": [
+                "262144"
+              ],
+              "sender": "0x0000000000000000000000000000000000004cAA",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_createSaleOffer",
+              "types": "uint256,uint256,uint256,uint256",
+              "args": [
+                "99653",
+                "2",
+                "1323",
+                "2389827"
+              ],
+              "sender": "0xDE4a1Fd7fd9535fC953eD2bE602DaAa41767312A",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_updateNav",
+              "types": "uint256",
+              "args": [
+                "43868537838641933876836419909897534803153128445313769448136627011"
+              ],
+              "sender": "0x03A6a84cD762D9707A21605b548aaaB891562aAb",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_requestRedeem",
+              "types": "uint256,uint256",
+              "args": [
+                "45",
+                "35"
+              ],
+              "sender": "0x0000000000000000000000000000000000000EE8",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_acceptVaultSaleOffer",
+              "types": "uint256",
+              "args": [
+                "244203652057548"
+              ],
+              "sender": "0x0000000000000000000000000000000000061000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_updateLoanData",
+              "types": "uint256,uint8,uint256",
+              "args": [
+                "64",
+                "153",
+                "3462596942"
+              ],
+              "sender": "0x64eDF320DEe1f1D7c6e01891861fb844B66D3D14",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_acceptVaultSaleOffer",
+              "types": "uint256",
+              "args": [
+                "1335639418"
+              ],
+              "sender": "0x460e5D8198C78c21594f910B5ea35ba78bd00949",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_setOperator",
+              "types": "uint256,bool",
+              "args": [
+                "35997573993835797745516296404305498419249345288277",
+                "false"
+              ],
+              "sender": "0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_servicerWithdraw",
+              "types": "uint256",
+              "args": [
+                "485"
+              ],
+              "sender": "0x0000000000000000000000000000000000070000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_originatorWithdraw",
+              "types": "uint256",
+              "args": [
+                "9192563646346248113264158086764119776628537526921"
+              ],
+              "sender": "0x827E80FBCcE534610Da8337679475be010984595",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ts_executeTransfer",
+              "types": "uint256",
+              "args": [
+                "9"
+              ],
+              "sender": "0xeafCcCE3F73a1ac8690F49acF56C4142183619dd",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_cancelOffer",
+              "types": "uint256",
+              "args": [
+                "7091"
+              ],
+              "sender": "0x000000000000000000000000000000000000204a",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ts_executeTransfer",
+              "types": "uint256",
+              "args": [
+                "738670533"
+              ],
+              "sender": "0xA4AD4f68d0b91CFD19687c881e50f3A00242828c",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "nft_transfer",
+              "types": "uint256,uint256,bool",
+              "args": [
+                "35",
+                "19",
+                "true"
+              ],
+              "sender": "0x000000000000000000000000000000000000dEaD",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_refundBorrower",
+              "types": "uint256,uint8,uint256",
+              "args": [
+                "200000000000000000",
+                "90",
+                "36"
+              ],
+              "sender": "0xc84524D62BE4BB17E565dbe2dF34725a26872291",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_fund",
+              "types": "uint256,uint256,bool",
+              "args": [
+                "524288",
+                "15419",
+                "true"
+              ],
+              "sender": "0xAF3C2Dc0d4947c356a7E88E058ac458DBA283616",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_investorWithdrawForVault",
+              "types": "uint256",
+              "args": [
+                "20"
+              ],
+              "sender": "0x9f10921C485EE86836bB5E3Fa0e5755712F43D12",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_fund",
+              "types": "uint256,uint256,bool",
+              "args": [
+                "170141183460469231731687303715884105727",
+                "103",
+                "false"
+              ],
+              "sender": "0x2e234DAe75C793f67A35089C9d99245E1C58470b",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setPortfolioFactor",
+              "types": "uint256",
+              "args": [
+                "170141183460469231731687303715884105727"
+              ],
+              "sender": "0x2e234DAe75C793f67A35089C9d99245E1C58470b",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_updateLoanData",
+              "types": "uint256,uint8,uint256",
+              "args": [
+                "789190853",
+                "58",
+                "1000000000000"
+              ],
+              "sender": "0x0000000000000000000000000000000000006e2A",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_createOffer",
+              "types": "uint256,uint256,bool,uint256,uint256",
+              "args": [
+                "61004465823127742616745",
+                "6782788063528113429068510816997440409114438526970422226709423402584980147576",
+                "false",
+                "547101767153770455761871954322098998905199590822654889546736125704509216260",
+                "4444937644153407422"
+              ],
+              "sender": "0x7bE0e76841bc02c2bD9b7c0516a5C62cA2082fd1",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_updateServicer",
+              "types": "uint256,bool",
+              "args": [
+                "17",
+                "false"
+              ],
+              "sender": "0x0000000000000000000000000000000000070000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_updateLoanData",
+              "types": "uint256,uint8,uint256",
+              "args": [
+                "204",
+                "37",
+                "38"
+              ],
+              "sender": "0x0000000000000000000000000000000000000a19",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setPortfolioFactor",
+              "types": "uint256",
+              "args": [
+                "6"
+              ],
+              "sender": "0x3fAB184622Dc19b6109349B94811493BF2a45362",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_cancelOffer",
+              "types": "uint256",
+              "args": [
+                "862464500802899344861633"
+              ],
+              "sender": "0x0000000000000000000000000000000000000D2E",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_cancelOffer",
+              "types": "uint256",
+              "args": [
+                "65536"
+              ],
+              "sender": "0xc84524D62BE4BB17E565dbe2dF34725a26872291",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setPortfolioFactor",
+              "types": "uint256",
+              "args": [
+                "789190853"
+              ],
+              "sender": "0x0000000000000000000000000000000000060000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_acceptOffer",
+              "types": "uint256",
+              "args": [
+                "38"
+              ],
+              "sender": "0x000000000000000000000000000000000000253A",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_cancelOffer",
+              "types": "uint256",
+              "args": [
+                "15"
+              ],
+              "sender": "0x0000000000000000000000000000000000004d38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "hunt_warp",
+              "types": "uint256",
+              "args": [
+                "2943256052016040878377282701671590587895203659"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "hunt_switchActor",
+              "types": "uint256",
+              "args": [
+                "3446"
+              ],
+              "sender": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_requestDeposit",
+              "types": "uint256,uint256",
+              "args": [
+                "50",
+                "50"
+              ],
+              "sender": "0x0000000000000000000000000000000000003528",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_originatorWithdraw",
+              "types": "uint256",
+              "args": [
+                "35"
+              ],
+              "sender": "0x0000000000000000000000000000000000020000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setMaxNavComputationTime",
+              "types": "uint256",
+              "args": [
+                "203"
+              ],
+              "sender": "0x0000000000000000000000000000000000010000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_cancelDepositRequest",
+              "types": "uint256",
+              "args": [
+                "169835070733403785950998277431713612700380995373073"
+              ],
+              "sender": "0xc84524D62BE4BB17E565dbe2dF34725a26872291",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_investorWithdrawForVault",
+              "types": "uint256",
+              "args": [
+                "92341195145264636650262163832750640671867612947608617265812622824911918708210"
+              ],
+              "sender": "0xD16d567549A2a2a2005aEACf7fB193851603dd70",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_updateNav",
+              "types": "uint256",
+              "args": [
+                "3370719172049762782493506968448609723520612862650068270437456059450954"
+              ],
+              "sender": "0x0000000000000000000000000000000000080000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_cancelOffer",
+              "types": "uint256",
+              "args": [
+                "119844626522632118009162112524162395645929"
+              ],
+              "sender": "0x0000000000000000000000000000000000051000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_chargeMiscFee",
+              "types": "uint256,uint256",
+              "args": [
+                "46",
+                "7"
+              ],
+              "sender": "0x00000000000000000000000000000000000015e8",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_approveRedemption",
+              "types": "uint256,uint256",
+              "args": [
+                "6",
+                "148"
+              ],
+              "sender": "0x0000000000000000000000000000000000070000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "nft_transfer",
+              "types": "uint256,uint256,bool",
+              "args": [
+                "200000000000000000",
+                "1",
+                "true"
+              ],
+              "sender": "0x0000000000000000000000000000000000070000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setMaxNavAge",
+              "types": "uint256",
+              "args": [
+                "20000000000000"
+              ],
+              "sender": "0xaD516aB7534e8C0156aA71cf70892357B72b1455",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "hunt_switchActor",
+              "types": "uint256",
+              "args": [
+                "90"
+              ],
+              "sender": "0xDE4a1Fd7fd9535fC953eD2bE602DaAa41767312A",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_setOperator",
+              "types": "uint256,bool",
+              "args": [
+                "1268",
+                "false"
+              ],
+              "sender": "0x54BBb6faFB574A7aEE59C0AceEAD01C7969A5bd2",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setMaxNavAge",
+              "types": "uint256",
+              "args": [
+                "50"
+              ],
+              "sender": "0xA4AD4f68d0b91CFD19687c881e50f3A00242828c",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_updateNav",
+              "types": "uint256",
+              "args": [
+                "9005"
+              ],
+              "sender": "0x1F95D37F27EA0dEA9C252FC09D5A6eaA97647353",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_applyWaterfall",
+              "types": "uint256,uint256,uint256,uint256,uint256",
+              "args": [
+                "83411489995812457500998981663476640694046208985453589537293164017087",
+                "15722577044148093520",
+                "7017458",
+                "87731736",
+                "238224733144830629397866026"
+              ],
+              "sender": "0x034535D7FA7959B297E0F9F13cBBAdc92aE68274",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setPortfolioFactor",
+              "types": "uint256",
+              "args": [
+                "250"
+              ],
+              "sender": "0x0000000000000000000000000000000000030000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_requestRedeem",
+              "types": "uint256,uint256",
+              "args": [
+                "638724055250715018050569831217165186507270",
+                "3844484385263468947237002501"
+              ],
+              "sender": "0x00000000000000000000000000000000000024f6",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_requestRedeem",
+              "types": "uint256,uint256",
+              "args": [
+                "24811386074576805820",
+                "3305187878437"
+              ],
+              "sender": "0x00000000000000000000000000000000000054Fc",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setDiscountFactor",
+              "types": "uint8,uint256",
+              "args": [
+                "34",
+                "206"
+              ],
+              "sender": "0x32F90BD4da2E1dA5e0bf0c0AfaC4B20c3f905EA7",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "hunt_warp",
+              "types": "uint256",
+              "args": [
+                "113239952182916639228901441133872707"
+              ],
+              "sender": "0xA4AD4f68d0b91CFD19687c881e50f3A00242828c",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_updateServicer",
+              "types": "uint256,bool",
+              "args": [
+                "153",
+                "false"
+              ],
+              "sender": "0x000000000000000000000000000000000000dEaD",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_createLedgerEntries",
+              "types": "uint256,uint8,uint8,uint256",
+              "args": [
+                "1645144292",
+                "24",
+                "118",
+                "31536000"
+              ],
+              "sender": "0x1F95D37F27EA0dEA9C252FC09D5A6eaA97647353",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_requestDeposit",
+              "types": "uint256,uint256",
+              "args": [
+                "400000000000000000",
+                "200"
+              ],
+              "sender": "0x0000000000000000000000000000000000070000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "hunt_switchActor",
+              "types": "uint256",
+              "args": [
+                "5184000"
+              ],
+              "sender": "0x0000000000000000000000000000000000000668",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ts_setAllowance",
+              "types": "uint256,uint256",
+              "args": [
+                "115792089237316195423570985008687907853269984665640564039457584007913129639932",
+                "68116612526909910"
+              ],
+              "sender": "0x0000000000000000000000000000000000061000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_create",
+              "types": "uint256,uint256,bool,bool",
+              "args": [
+                "27",
+                "4906",
+                "false",
+                "true"
+              ],
+              "sender": "0xef366C53dd79F50b592816aDc12E9302A9f2B36C",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_fund",
+              "types": "uint256,uint256,bool",
+              "args": [
+                "43",
+                "2592000",
+                "false"
+              ],
+              "sender": "0x0000000000000000000000000000000000000b83",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_updateServicer",
+              "types": "uint256,bool",
+              "args": [
+                "19",
+                "false"
+              ],
+              "sender": "0x0000000000000000000000000000000000020000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "hunt_warp",
+              "types": "uint256",
+              "args": [
+                "2916301062088235227401186923941845964499731176518"
+              ],
+              "sender": "0x0000000000000000000000000000000000061000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_createOffer",
+              "types": "uint256,uint256,bool,uint256,uint256",
+              "args": [
+                "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+                "17122228536233758261368735471093456336848293494007",
+                "true",
+                "2286913766453732183",
+                "665160959465004812767487153704018393413709655945228014187329783"
+              ],
+              "sender": "0xa0Cb889707d426A7A386870A03bc70d1b0697598",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_createLedgerEntries",
+              "types": "uint256,uint8,uint8,uint256",
+              "args": [
+                "152157083819368942260387260598153041",
+                "39",
+                "3",
+                "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+              ],
+              "sender": "0xA4AD4f68d0b91CFD19687c881e50f3A00242828c",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_create",
+              "types": "uint256,uint256,bool,bool",
+              "args": [
+                "4",
+                "251",
+                "true",
+                "false"
+              ],
+              "sender": "0x0000000000000000000000000000000000004167",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_withdraw",
+              "types": "uint256,uint256",
+              "args": [
+                "170141183460469231731687303715884105727",
+                "13255"
+              ],
+              "sender": "0xeafCcCE3F73a1ac8690F49acF56C4142183619dd",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_cancelRedeemRequest",
+              "types": "uint256",
+              "args": [
+                "100"
+              ],
+              "sender": "0x0000000000000000000000000000000000061000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setDiscountFactor",
+              "types": "uint8,uint256",
+              "args": [
+                "0",
+                "15"
+              ],
+              "sender": "0xF62849F9A0B5Bf2913b396098F7c7019b51A820a",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_applyWaterfall",
+              "types": "uint256,uint256,uint256,uint256,uint256",
+              "args": [
+                "59349673861195706022926108232672056367019248588310785652603",
+                "37327",
+                "19584703711928211611535243201598507999605569839809648501407224",
+                "3776072160371079837179224336",
+                "27"
+              ],
+              "sender": "0xa0Cb889707d426A7A386870A03bc70d1b0697598",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_create",
+              "types": "uint256,uint256,bool,bool",
+              "args": [
+                "800000000000000000",
+                "15",
+                "true",
+                "false"
+              ],
+              "sender": "0xeafCcCE3F73a1ac8690F49acF56C4142183619dd",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ts_setAllowance",
+              "types": "uint256,uint256",
+              "args": [
+                "44368",
+                "1930"
+              ],
+              "sender": "0x3DC86F93cb11563F25fc535706d33C6F0B1c4eec",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ts_executeTransfer",
+              "types": "uint256",
+              "args": [
+                "153"
+              ],
+              "sender": "0xc84524D62BE4BB17E565dbe2dF34725a26872291",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_updateNav",
+              "types": "uint256",
+              "args": [
+                "100"
+              ],
+              "sender": "0xc84524D62BE4BB17E565dbe2dF34725a26872291",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setMaxNavComputationTime",
+              "types": "uint256",
+              "args": [
+                "5153970991441729704693549759"
+              ],
+              "sender": "0xD16d567549A2a2a2005aEACf7fB193851603dd70",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_updateBorrower",
+              "types": "uint256",
+              "args": [
+                "8511359047705889914348775432174395622502416724917982200348608812"
+              ],
+              "sender": "0x0000000000000000000000000000000000004672",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_originatorWithdraw",
+              "types": "uint256",
+              "args": [
+                "2000000000000000000"
+              ],
+              "sender": "0x0000000000000000000000000000000000020000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ts_setAllowance",
+              "types": "uint256,uint256",
+              "args": [
+                "10000000000000",
+                "251"
+              ],
+              "sender": "0x0000000000000000000000000000000000061000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ts_setAllowance",
+              "types": "uint256,uint256",
+              "args": [
+                "5",
+                "31536000"
+              ],
+              "sender": "0x3fAB184622Dc19b6109349B94811493BF2a45362",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_updateBorrower",
+              "types": "uint256",
+              "args": [
+                "214"
+              ],
+              "sender": "0x8C1191015c3E4F52125E38cc82De95675C897D9d",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_requestDeposit",
+              "types": "uint256,uint256",
+              "args": [
+                "49",
+                "13428"
+              ],
+              "sender": "0xA4AD4f68d0b91CFD19687c881e50f3A00242828c",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ts_setAllowance",
+              "types": "uint256,uint256",
+              "args": [
+                "4162175037",
+                "42"
+              ],
+              "sender": "0x0000000000000000000000000000000000050000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_updateBorrower",
+              "types": "uint256",
+              "args": [
+                "7132843308692147898196756971231"
+              ],
+              "sender": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_updateServicer",
+              "types": "uint256,bool",
+              "args": [
+                "12386",
+                "true"
+              ],
+              "sender": "0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_updateLoanData",
+              "types": "uint256,uint8,uint256",
+              "args": [
+                "400000000000000000",
+                "204",
+                "41"
+              ],
+              "sender": "0x0000000000000000000000000000000000020000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_updateServicer",
+              "types": "uint256,bool",
+              "args": [
+                "7",
+                "true"
+              ],
+              "sender": "0x03A6a84cD762D9707A21605b548aaaB891562aAb",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ts_setAllowance",
+              "types": "uint256,uint256",
+              "args": [
+                "4601",
+                "60"
+              ],
+              "sender": "0xDE4a1Fd7fd9535fC953eD2bE602DaAa41767312A",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_createOffer",
+              "types": "uint256,uint256,bool,uint256,uint256",
+              "args": [
+                "10000000000000",
+                "21",
+                "true",
+                "30",
+                "327680"
+              ],
+              "sender": "0xA4AD4f68d0b91CFD19687c881e50f3A00242828c",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "nft_transfer",
+              "types": "uint256,uint256,bool",
+              "args": [
+                "1000000",
+                "524288",
+                "false"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_acceptVaultSaleOffer",
+              "types": "uint256",
+              "args": [
+                "251"
+              ],
+              "sender": "0xc7183455a4C133Ae270771860664b6B7ec320bB1",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_disburse",
+              "types": "uint256,uint256",
+              "args": [
+                "8439796589878139297560982027859225506875486215469",
+                "11847253941859362692960254395004950249745908"
+              ],
+              "sender": "0x00000000000000000000000000000000000003A2",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setMaxNavComputationTime",
+              "types": "uint256",
+              "args": [
+                "5614"
+              ],
+              "sender": "0x0000000000000000000000000000000000000EA5",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_cancelDepositRequest",
+              "types": "uint256",
+              "args": [
+                "524288"
+              ],
+              "sender": "0x000000000000000000000000000000000000dEaD",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_investorWithdrawForVault",
+              "types": "uint256",
+              "args": [
+                "328434026068805426050411"
+              ],
+              "sender": "0xA4AD4f68d0b91CFD19687c881e50f3A00242828c",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "nft_transfer",
+              "types": "uint256,uint256,bool",
+              "args": [
+                "458752",
+                "214",
+                "true"
+              ],
+              "sender": "0x0000000000000000000000000000000000020000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_createLedgerEntries",
+              "types": "uint256,uint8,uint8,uint256",
+              "args": [
+                "2000000000000",
+                "76",
+                "31",
+                "250"
+              ],
+              "sender": "0x83d352827E0aBf28A475D5b3138FCA0Bd55a9597",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_redeem",
+              "types": "uint256,uint256",
+              "args": [
+                "524288",
+                "101"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_setOperator",
+              "types": "uint256,bool",
+              "args": [
+                "48",
+                "false"
+              ],
+              "sender": "0xcaAe2ca6fF5431CD549Bb0dE40e9041D6D27c419",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setMaxNavAge",
+              "types": "uint256",
+              "args": [
+                "21"
+              ],
+              "sender": "0x0000000000000000000000000000000000050000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setPortfolioFactor",
+              "types": "uint256",
+              "args": [
+                "55288893881080554536196438568963860500"
+              ],
+              "sender": "0x0000000000000000000000000000000000080000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_createOffer",
+              "types": "uint256,uint256,bool,uint256,uint256",
+              "args": [
+                "152",
+                "165",
+                "true",
+                "3603060539",
+                "500000000000"
+              ],
+              "sender": "0xc7183455a4C133Ae270771860664b6B7ec320bB1",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_setOperator",
+              "types": "uint256,bool",
+              "args": [
+                "42",
+                "true"
+              ],
+              "sender": "0x00000000000000000000000000000000951B3220",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_accrue",
+              "types": "uint256,uint256",
+              "args": [
+                "2926",
+                "400000000000000000"
+              ],
+              "sender": "0xDE4a1Fd7fd9535fC953eD2bE602DaAa41767312A",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setMaxNavComputationTime",
+              "types": "uint256",
+              "args": [
+                "1000000000000"
+              ],
+              "sender": "0x0000000000000000000000000000000000040000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setMaxNavAge",
+              "types": "uint256",
+              "args": [
+                "153"
+              ],
+              "sender": "0xA4d710d8ec5fF114A2e86B868be0b27B8E25328c",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_create",
+              "types": "uint256,uint256,bool,bool",
+              "args": [
+                "36",
+                "24",
+                "true",
+                "true"
+              ],
+              "sender": "0x2adf924331d200DCb8dE140A0039704A15D2F3F1",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setMaxNavComputationTime",
+              "types": "uint256",
+              "args": [
+                "12942878100066564000931827702403949114521252055700635851356116478648448"
+              ],
+              "sender": "0x000000000000000000000000000000000000dEaD",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_applyWaterfall",
+              "types": "uint256,uint256,uint256,uint256,uint256",
+              "args": [
+                "331776",
+                "4",
+                "10",
+                "150",
+                "9783"
+              ],
+              "sender": "0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_originatorWithdraw",
+              "types": "uint256",
+              "args": [
+                "152"
+              ],
+              "sender": "0x0000000000000000000000000000000000000D1b",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ts_setAllowance",
+              "types": "uint256,uint256",
+              "args": [
+                "100",
+                "38"
+              ],
+              "sender": "0xc7183455a4C133Ae270771860664b6B7ec320bB1",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_servicerWithdraw",
+              "types": "uint256",
+              "args": [
+                "151"
+              ],
+              "sender": "0xF62849F9A0B5Bf2913b396098F7c7019b51A820a",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ts_setAllowance",
+              "types": "uint256,uint256",
+              "args": [
+                "2",
+                "24"
+              ],
+              "sender": "0xa0Cb889707d426A7A386870A03bc70d1b0697598",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_investorWithdrawForVault",
+              "types": "uint256",
+              "args": [
+                "3820768869"
+              ],
+              "sender": "0x229a158BEAE3d5d2c9D9B9b2869DFfF66821659B",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ts_setAllowance",
+              "types": "uint256,uint256",
+              "args": [
+                "14940",
+                "46"
+              ],
+              "sender": "0x0000000000000000000000000000000000080000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_cancelOffer",
+              "types": "uint256",
+              "args": [
+                "0"
+              ],
+              "sender": "0x0000000000000000000000000000000045958521",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_servicerWithdraw",
+              "types": "uint256",
+              "args": [
+                "34"
+              ],
+              "sender": "0x0000000000000000000000000000000000000FE3",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_updateServicer",
+              "types": "uint256,bool",
+              "args": [
+                "42121088539890614046255129612511213743127949",
+                "false"
+              ],
+              "sender": "0x0000000000000000000000000000000000040000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_updateLoanData",
+              "types": "uint256,uint8,uint256",
+              "args": [
+                "928000874656893655346872361556511405031415968769167468690852531656",
+                "0",
+                "2"
+              ],
+              "sender": "0x000000000000000000000000000000000000dEaD",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setMaxNavAge",
+              "types": "uint256",
+              "args": [
+                "2455307526242502169893865347386127475"
+              ],
+              "sender": "0x0000000000000000000000000000000000040000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_applyWaterfall",
+              "types": "uint256,uint256,uint256,uint256,uint256",
+              "args": [
+                "120",
+                "14",
+                "3460021840",
+                "10213",
+                "14161"
+              ],
+              "sender": "0xE5778AbFC92eBE57E4B8661204247a533573ecee",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_createLedgerEntries",
+              "types": "uint256,uint8,uint8,uint256",
+              "args": [
+                "500000000000",
+                "188",
+                "151",
+                "148"
+              ],
+              "sender": "0xdE47A757bEb5A26f1A1F7c7C0600604fBc5D650f",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_disburse",
+              "types": "uint256,uint256",
+              "args": [
+                "8743",
+                "7869"
+              ],
+              "sender": "0x0000000000000000000000000000000000070000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_create",
+              "types": "uint256,uint256,bool,bool",
+              "args": [
+                "15599",
+                "36",
+                "true",
+                "true"
+              ],
+              "sender": "0xD16d567549A2a2a2005aEACf7fB193851603dd70",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_pay",
+              "types": "uint256,uint256",
+              "args": [
+                "0",
+                "156867908307509679497947491752335792106"
+              ],
+              "sender": "0x0000000000000000000000000000000000080000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setMaxPortfolioFactor",
+              "types": "uint256",
+              "args": [
+                "2473"
+              ],
+              "sender": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_updateNav",
+              "types": "uint256",
+              "args": [
+                "23"
+              ],
+              "sender": "0x0000000000000000000000000000000000020000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setMaxNavAge",
+              "types": "uint256",
+              "args": [
+                "13"
+              ],
+              "sender": "0x663f7161fcE7f42cdc8A23B0B06f09AC2E9047fE",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_removeLoansFromNav",
+              "types": "uint256",
+              "args": [
+                "584809523841775312788"
+              ],
+              "sender": "0x0000000000000000000000000000000000003F78",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_createOffer",
+              "types": "uint256,uint256,bool,uint256,uint256",
+              "args": [
+                "32",
+                "3533",
+                "false",
+                "19",
+                "38"
+              ],
+              "sender": "0x000000000000000000000000000000000000dEaD",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_cancelOffer",
+              "types": "uint256",
+              "args": [
+                "252"
+              ],
+              "sender": "0x0000000000000000000000000000000000051000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_servicerWithdraw",
+              "types": "uint256",
+              "args": [
+                "458752"
+              ],
+              "sender": "0x15C40DC5D27123B3ba0FDB919Cfe33a3E8f4F843",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_approveRedemption",
+              "types": "uint256,uint256",
+              "args": [
+                "29",
+                "5184000"
+              ],
+              "sender": "0x0000000000000000000000000000000000060000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_removeLoansFromNav",
+              "types": "uint256",
+              "args": [
+                "839672281811899940488119583747331647183682635"
+              ],
+              "sender": "0x000000000000000000000000000000006817031a",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_updateLoanData",
+              "types": "uint256,uint8,uint256",
+              "args": [
+                "45924679894226674967007352098150316578556137522147348161119948",
+                "0",
+                "3897819"
+              ],
+              "sender": "0xd04d30E044c1331AD5075D79D2de80d06F3c75DF",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_investorWithdrawForVault",
+              "types": "uint256",
+              "args": [
+                "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+              ],
+              "sender": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_returnFunds",
+              "types": "uint256,uint8,uint256",
+              "args": [
+                "5208",
+                "207",
+                "90"
+              ],
+              "sender": "0x0000000000000000000000000000000000070000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "hunt_switchActor",
+              "types": "uint256",
+              "args": [
+                "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+              ],
+              "sender": "0x000000000000000000000000000000000000dEaD",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setDiscountFactor",
+              "types": "uint8,uint256",
+              "args": [
+                "20",
+                "500"
+              ],
+              "sender": "0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setDiscountFactor",
+              "types": "uint8,uint256",
+              "args": [
+                "0",
+                "483491155213549"
+              ],
+              "sender": "0x03A6a84cD762D9707A21605b548aaaB891562aAb",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ts_executeTransfer",
+              "types": "uint256",
+              "args": [
+                "208"
+              ],
+              "sender": "0x334f14782485D43292B9C254aC0Ddb94bc688394",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "nft_transfer",
+              "types": "uint256,uint256,bool",
+              "args": [
+                "11",
+                "397312",
+                "true"
+              ],
+              "sender": "0x0000000000000000000000000000000000001831",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setMaxPortfolioFactor",
+              "types": "uint256",
+              "args": [
+                "600000000000000000"
+              ],
+              "sender": "0x0000000000000000000000000000000000010000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_removeLoansFromNav",
+              "types": "uint256",
+              "args": [
+                "1000000000"
+              ],
+              "sender": "0xc7183455a4C133Ae270771860664b6B7ec320bB1",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_updateNav",
+              "types": "uint256",
+              "args": [
+                "600000000000000000"
+              ],
+              "sender": "0x000000000000000000000000000000009e805243",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_cancelOffer",
+              "types": "uint256",
+              "args": [
+                "19537"
+              ],
+              "sender": "0x000000000000000000000000000000000000dEaD",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setMaxNavComputationTime",
+              "types": "uint256",
+              "args": [
+                "75037312724463738396342162549428820388296456257444390893299489845342044"
+              ],
+              "sender": "0xc84524D62BE4BB17E565dbe2dF34725a26872291",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ts_executeTransfer",
+              "types": "uint256",
+              "args": [
+                "36"
+              ],
+              "sender": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "nft_transfer",
+              "types": "uint256,uint256,bool",
+              "args": [
+                "7109105570423749992338",
+                "24831665569435769175643156815292901633921301313063642096035760259071",
+                "false"
+              ],
+              "sender": "0x0000000000000000000000000000000000050000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_cancelOffer",
+              "types": "uint256",
+              "args": [
+                "40685352973644161242420349034297121424674361697951738"
+              ],
+              "sender": "0x1F95D37F27EA0dEA9C252FC09D5A6eaA97647353",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_returnFunds",
+              "types": "uint256,uint8,uint256",
+              "args": [
+                "9484",
+                "42",
+                "64"
+              ],
+              "sender": "0x0000000000000000000000000000000000080000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setMaxNavAge",
+              "types": "uint256",
+              "args": [
+                "17769"
+              ],
+              "sender": "0x1BBB3Ed67245c159c9684dc9693BeC515b35FDB3",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_applyWaterfall",
+              "types": "uint256,uint256,uint256,uint256,uint256",
+              "args": [
+                "10",
+                "3460021840",
+                "2567461709",
+                "20",
+                "202"
+              ],
+              "sender": "0xF62849F9A0B5Bf2913b396098F7c7019b51A820a",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setPortfolioFactor",
+              "types": "uint256",
+              "args": [
+                "86400"
+              ],
+              "sender": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setMaxNavComputationTime",
+              "types": "uint256",
+              "args": [
+                "18243"
+              ],
+              "sender": "0x0000000000000000000000000000000000080000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "hunt_switchActor",
+              "types": "uint256",
+              "args": [
+                "49"
+              ],
+              "sender": "0x0000000000000000000000000000000000051000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setMaxNavComputationTime",
+              "types": "uint256",
+              "args": [
+                "202"
+              ],
+              "sender": "0x2e234DAe75C793f67A35089C9d99245E1C58470b",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_accrue",
+              "types": "uint256,uint256",
+              "args": [
+                "12344",
+                "251"
+              ],
+              "sender": "0x0000000000000000000000000000000000050000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_createSaleOffer",
+              "types": "uint256,uint256,uint256,uint256",
+              "args": [
+                "45",
+                "22",
+                "90",
+                "6201"
+              ],
+              "sender": "0x1F95D37F27EA0dEA9C252FC09D5A6eaA97647353",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_fund",
+              "types": "uint256,uint256,bool",
+              "args": [
+                "196608",
+                "208",
+                "true"
+              ],
+              "sender": "0x0000000000000000000000000000000000061000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setMaxNavComputationTime",
+              "types": "uint256",
+              "args": [
+                "93071003164645466316727236293454169086497867807646074091367427738799626411434"
+              ],
+              "sender": "0x3AbadC5D96Ec0b8c04Eb1267BDf100c362eED69d",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_originatorWithdraw",
+              "types": "uint256",
+              "args": [
+                "10000000000000"
+              ],
+              "sender": "0x223e6a04fE4DC64303e3888875D1d8FD542C5338",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_investorWithdrawForVault",
+              "types": "uint256",
+              "args": [
+                "90"
+              ],
+              "sender": "0xf869570d133f175A994016A8856E44824c883b7c",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_cancelOffer",
+              "types": "uint256",
+              "args": [
+                "206"
+              ],
+              "sender": "0x0000000000000000000000000000000000070000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setMaxPortfolioFactor",
+              "types": "uint256",
+              "args": [
+                "1212"
+              ],
+              "sender": "0x0000000000000000000000000000000000050000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_requestDeposit",
+              "types": "uint256,uint256",
+              "args": [
+                "423716958166977626695452607032",
+                "15187917986"
+              ],
+              "sender": "0x1F95D37F27EA0dEA9C252FC09D5A6eaA97647353",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_updateNav",
+              "types": "uint256",
+              "args": [
+                "169028405717469520605449464015260991020309"
+              ],
+              "sender": "0x0000000000000000000000000000000000010000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_cancelRedeemRequest",
+              "types": "uint256",
+              "args": [
+                "60"
+              ],
+              "sender": "0x98b0250e3484d4677CFbcE4A89dA07C9df267e35",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "hunt_warp",
+              "types": "uint256",
+              "args": [
+                "65536"
+              ],
+              "sender": "0xe99F4DC99D01A5EEb296bfc866a4F7AFfb08205D",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_originatorWithdraw",
+              "types": "uint256",
+              "args": [
+                "3559"
+              ],
+              "sender": "0x0000000000000000000000000000000000010000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setMaxPortfolioFactor",
+              "types": "uint256",
+              "args": [
+                "101"
+              ],
+              "sender": "0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_acceptVaultSaleOffer",
+              "types": "uint256",
+              "args": [
+                "449383530037499571042005"
+              ],
+              "sender": "0x0000000000000000000000000000000000004Cd6",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ts_setAllowance",
+              "types": "uint256,uint256",
+              "args": [
+                "409",
+                "262144"
+              ],
+              "sender": "0x915eBA4E8f8c0Fd9EB731eB579591b75701Fa9a7",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setMaxPortfolioFactor",
+              "types": "uint256",
+              "args": [
+                "42"
+              ],
+              "sender": "0x0000000000000000000000000000000000001Acd",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_updateNav",
+              "types": "uint256",
+              "args": [
+                "10000"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_cancelOffer",
+              "types": "uint256",
+              "args": [
+                "200"
+              ],
+              "sender": "0x0000000000000000000000000000000000051000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_createOffer",
+              "types": "uint256,uint256,bool,uint256,uint256",
+              "args": [
+                "530769997658271322005355521380179016433749060",
+                "115792089237316195423570985008687907853269984665640564039457584007913129639933",
+                "true",
+                "124113464",
+                "9670045268961748520929212922228148861739307515815"
+              ],
+              "sender": "0x4365cE84bff601980E8B3E385244E6879F2cC8Cc",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "hunt_warp",
+              "types": "uint256",
+              "args": [
+                "393216"
+              ],
+              "sender": "0x757Bea93388c74BF37a6e3Bfb005aeD3db4F1FF9",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_create",
+              "types": "uint256,uint256,bool,bool",
+              "args": [
+                "5153425303139990322781",
+                "0",
+                "false",
+                "false"
+              ],
+              "sender": "0x3fAB184622Dc19b6109349B94811493BF2a45362",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_updateNav",
+              "types": "uint256",
+              "args": [
+                "84337559290634290523359915873840569187374845959152622145245968"
+              ],
+              "sender": "0x2e234DAe75C793f67A35089C9d99245E1C58470b",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setDiscountFactor",
+              "types": "uint8,uint256",
+              "args": [
+                "121",
+                "106828615884185"
+              ],
+              "sender": "0x0000000000000000000000000000000000004022",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_createLedgerEntries",
+              "types": "uint256,uint8,uint8,uint256",
+              "args": [
+                "3460021840",
+                "6",
+                "208",
+                "120"
+              ],
+              "sender": "0x0000000000000000000000000000000000020000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setDiscountFactor",
+              "types": "uint8,uint256",
+              "args": [
+                "0",
+                "3"
+              ],
+              "sender": "0x7454ae3d8E29A609Eb7e25d7f87Ec23dA5231AB4",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_removeLoansFromNav",
+              "types": "uint256",
+              "args": [
+                "3888000"
+              ],
+              "sender": "0x000000000000000000000000000000000000028f",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_originatorWithdraw",
+              "types": "uint256",
+              "args": [
+                "200000000000000000"
+              ],
+              "sender": "0x03A6a84cD762D9707A21605b548aaaB891562aAb",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "hunt_switchActor",
+              "types": "uint256",
+              "args": [
+                "170141183460469231731687303715884105727"
+              ],
+              "sender": "0x0000000000000000000000000000000000050000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_removeLoansFromNav",
+              "types": "uint256",
+              "args": [
+                "50000000000000"
+              ],
+              "sender": "0x1F95D37F27EA0dEA9C252FC09D5A6eaA97647353",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "ex_acceptOffer",
+              "types": "uint256",
+              "args": [
+                "36"
+              ],
+              "sender": "0xa0Cb889707d426A7A386870A03bc70d1b0697598",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "hunt_switchActor",
+              "types": "uint256",
+              "args": [
+                "196608"
+              ],
+              "sender": "0x0000000000000000000000000000000000040000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_fund",
+              "types": "uint256,uint256,bool",
+              "args": [
+                "500",
+                "10000000000000",
+                "true"
+              ],
+              "sender": "0xc84524D62BE4BB17E565dbe2dF34725a26872291",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_setOperator",
+              "types": "uint256,bool",
+              "args": [
+                "3",
+                "true"
+              ],
+              "sender": "0x814D5193B4B7a3ea11B670ac8EB5bDE25F912f13",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setMaxPortfolioFactor",
+              "types": "uint256",
+              "args": [
+                "774711684"
+              ],
+              "sender": "0x03A6a84cD762D9707A21605b548aaaB891562aAb",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_accrue",
+              "types": "uint256,uint256",
+              "args": [
+                "50033607118565940803",
+                "0"
+              ],
+              "sender": "0xa0Cb889707d426A7A386870A03bc70d1b0697598",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_updateBorrower",
+              "types": "uint256",
+              "args": [
+                "273457442"
+              ],
+              "sender": "0x03A6a84cD762D9707A21605b548aaaB891562aAb",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "mgr_updateNav",
+              "types": "uint256",
+              "args": [
+                "10000000000000"
+              ],
+              "sender": "0x03A6a84cD762D9707A21605b548aaaB891562aAb",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "hunt_switchActor",
+              "types": "uint256",
+              "args": [
+                "22685289072135485195857003345"
+              ],
+              "sender": "0x00000000000000000000000000000000000002C3",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_investorWithdrawForVault",
+              "types": "uint256",
+              "args": [
+                "13409274950517910997160426011288552526887971314720697686133741465230442266"
+              ],
+              "sender": "0x0000000000000000000000000000000000004B18",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setPortfolioFactor",
+              "types": "uint256",
+              "args": [
+                "170141183460469231731687303715884105727"
+              ],
+              "sender": "0x35d2847A01f52d7B182ea88D33Da28E2aF26Ef6C",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setPortfolioFactor",
+              "types": "uint256",
+              "args": [
+                "5084612"
+              ],
+              "sender": "0x0000000000000000000000000000000000030000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_createLedgerEntries",
+              "types": "uint256,uint8,uint8,uint256",
+              "args": [
+                "5325749058898264195710",
+                "253",
+                "0",
+                "4501440658395964"
+              ],
+              "sender": "0xF81bbC1949437001aF0227737Dca0acA2eD3136A",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_requestRedeem",
+              "types": "uint256,uint256",
+              "args": [
+                "8",
+                "3"
+              ],
+              "sender": "0xEC88723B6e92D94c6beD105242Fa7800Aa42B998",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_updateBorrower",
+              "types": "uint256",
+              "args": [
+                "150"
+              ],
+              "sender": "0x0000000000000000000000000000000000080000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "admin_setMaxPortfolioFactor",
+              "types": "uint256",
+              "args": [
+                "3"
+              ],
+              "sender": "0x000000000000000000000000000000000000407a",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_refundBorrower",
+              "types": "uint256,uint8,uint256",
+              "args": [
+                "152",
+                "43",
+                "255"
+              ],
+              "sender": "0x000000000000000000000000000000000000dEaD",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_setOperator",
+              "types": "uint256,bool",
+              "args": [
+                "15",
+                "false"
+              ],
+              "sender": "0x1e8aC91030bb5c5C3883bFBc7291BE555fFE3f5f",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_createLedgerEntries",
+              "types": "uint256,uint8,uint8,uint256",
+              "args": [
+                "40135891102904163169639689628711147839772594816152150388647",
+                "0",
+                "16",
+                "8278382840300503883662271947560372735653657520606631118399942461218258886876"
+              ],
+              "sender": "0x0000000000000000000000000000000000080000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "hunt_switchActor",
+              "types": "uint256",
+              "args": [
+                "11521794088548179984904823667667510"
+              ],
+              "sender": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_chargeMiscFee",
+              "types": "uint256,uint256",
+              "args": [
+                "4",
+                "105508547"
+              ],
+              "sender": "0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_chargeMiscFee",
+              "types": "uint256,uint256",
+              "args": [
+                "201",
+                "331776"
+              ],
+              "sender": "0xc84524D62BE4BB17E565dbe2dF34725a26872291",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_setOperator",
+              "types": "uint256,bool",
+              "args": [
+                "38",
+                "false"
+              ],
+              "sender": "0x0000000000000000000000000000000000070000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "vault_setOperator",
+              "types": "uint256,bool",
+              "args": [
+                "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+                "true"
+              ],
+              "sender": "0x3fAB184622Dc19b6109349B94811493BF2a45362",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_create",
+              "types": "uint256,uint256,bool,bool",
+              "args": [
+                "2",
+                "44726970853437566774489024372224210334454311148858306773817",
+                "false",
+                "false"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "hunt_switchActor",
+              "types": "uint256",
+              "args": [
+                "5636"
+              ],
+              "sender": "0x0000000000000000000000000000000000051000",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "hunt_warp",
+              "types": "uint256",
+              "args": [
+                "2000000000000000000"
+              ],
+              "sender": "0x0000000000000000000000000000000000000354",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_servicerWithdraw",
+              "types": "uint256",
+              "args": [
+                "288306644421"
+              ],
+              "sender": "0x0000000000000000000000000000000000061000",
+              "warp": null,
+              "roll": null
+            }
+          ],
+          "text": "[FAIL: property_cash_covers_investor_and_originator] invariant_property_cash_covers_investor_and_originator\n\t[Sequence] (original: 803, shrunk: 317)\n\t\tsender=0xECfF6Ba637433B84Aa4707c5CA2B6f8bf6c2B673 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=loans_create(uint256,uint256,bool,bool) args=[84257725165377 [8.425e13], 51119292766075331491794617800061261673472196202615634960899537747690761311 [5.111e73], false, false]\n\t\tsender=0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=ex_createOffer(uint256,uint256,bool,uint256,uint256) args=[16, 24, true, 2592000 [2.592e6], 49]\n\t\tsender=0x000000000000000000000000000000000000dEaD addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=mgr_acceptSaleOffer(uint256) args=[17]\n\t\tsender=0xeba6b2837aCD4eb0cCBD8fd9907a3D99CcA8dfFC addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=loans_create(uint256,uint256,bool,bool) args=[44, 13802 [1.38e4], true, false]\n\t\tsender=0xDC28170E47822E7DC397993EB8d1D7720aced803 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=loans_create(uint256,uint256,bool,bool) args=[252, 4, true, false]\n\t\tsender=0x000000000000000000000000000000002fdeb2b5 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=loans_create(uint256,uint256,bool,bool) args=[2840524438231325399476981845020332047 [2.84e36], 44280881679685910836807716827499397285 [4.428e37], false, true]\n\t\tsender=0x0000000000000000000000000000000000051000 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=ex_createOffer(uint256,uint256,bool,uint256,uint256) args=[6207, 203, false, 46, 115792089237316195423570985008687907853269984665640564039457584007913129639935 [1.157e77]]\n\t\tsender=0x2e234DAe75C793f67A35089C9d99245E1C58470b addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=mgr_transferLoans(uint256,uint256) args=[392632566395131002222259646898099254380321 [3.926e41], 11074262051 [1.107e10]]\n\t\tsender=0x9154c92686f98BDa9482be170CD46512bD020c6B addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=ex_createOffer(uint256,uint256,bool,uint256,uint256) args=[101, 15, true, 1715, 3460021840 [3.46e9]]\n\t\tsender=0xc84524D62BE4BB17E565dbe2dF34725a26872291 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=ex_cancelOffer(uint256) args=[41]\n\t\tsender=0x2e234DAe75C793f67A35089C9d99245E1C58470b addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=loans_create(uint256,uint256,bool,bool) args=[17, 3037, true, false]\n\t\tsender=0x00000000000000000000000000000000d8258eCD addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=mgr_createSaleOffer(uint256,uint256,uint256,uint256) args=[19272 [1.927e4], 31536000 [3.153e7], 154, 250]\n\t\tsender=0x0000000000000000000000000000000000080000 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=mgr_createSaleOffer(uint256,uint256,uint256,uint256) args=[25, 31, 34, 31536000 [3.153e7]]\n\t\tsender=0x0000000000000000000000000000000000061000 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=loans_create(uint256,uint256,bool,bool) args=[102, 25, true, false]\n\t\tsender=0x177706117c5622C6b1daC1139b5D8a5732460A71 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=loans_create(uint256,uint256,bool,bool) args=[49, 14, true, false]\n\t\tsender=0x2e234DAe75C793f67A35089C9d99245E1C58470b ad"
+        }
+      ],
+      "rc": 1,
+      "seconds": 874.0,
+      "runs": 7053,
+      "calls": 1410600,
+      "reverts": 723022
+    },
+    {
+      "tool": "medusa",
+      "phase": "long",
+      "rc": 0,
+      "seconds": 431.2,
+      "breaks": [],
+      "calls": null
+    },
+    {
+      "tool": "echidna",
+      "phase": "long",
+      "rc": 0,
+      "seconds": 481.6,
+      "breaks": [],
+      "library_linking": {
+        "autolink": "ok"
+      },
+      "echidna_foundry_reproducers": []
+    },
+    {
+      "tool": "ityfuzz",
+      "phase": "invariant",
+      "rc": "off-by-default",
+      "breaks": [],
+      "note": "enable with --enable-tool ityfuzz"
+    }
+  ],
+  "long_phase_note": "long phase runs the full harness with longer sequences (depth 200 for Foundry); money-only restriction is kept as medusa signature list in stage2/money-signatures.json for manual focus runs",
+  "halmos_prebuild": {
+    "rc": 0,
+    "seconds": 52.3
+  },
+  "seconds": 1273.0
+}
