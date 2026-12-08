@@ -1,0 +1,41 @@
+{
+ "n": 4,
+ "contest": "2024-10-loopfi",
+ "date": "2026-12-08",
+ "run": "practice-2024-10-loopfi-20261208-181233",
+ "judged_hm": 7,
+ "claims": 8,
+ "claims_proven": 8,
+ "matched": {
+  "A-04": "M-05",
+  "A-06": "M-04",
+  "C-01": "H-02 (chain step only; both chain reviewers found it; first pass had it as a small note)"
+ },
+ "unmatched_claims": [
+  "A-01 staking reward sandwich",
+  "A-02 WETH stuck in staking",
+  "A-03 last borrower rounding",
+  "A-05 unguarded flash-loan callbacks",
+  "C-02 release before bad debt"
+ ],
+ "found": 3,
+ "found_first_pass_only": 2,
+ "recall": 0.43,
+ "precision": 0.38,
+ "missed": [
+  "H-01 reward index not advanced when accrued/totalShares rounds to zero (reviewer looked at RewardManager and cleared it)",
+  "M-01 flash-loan fee makes decreaseLever revert (we SAW it and filed it as low: needs fee > 0)",
+  "M-02 residual repay in onCreditFlashLoan reverts",
+  "M-03 PositionAction4626 withdraws from the wrong place (reviewer skipped it as 'not deployed')"
+ ],
+ "est_payout_usd": 3146,
+ "est_payout_first_pass_only": 1261,
+ "hm_pool_usd": 21000,
+ "payout_note": "small field: 1 to 3 finders per bug, so each match pays well; the chain step's High is most of the money",
+ "tokens": 696730,
+ "tokens_first_pass": 363310,
+ "minutes": 48,
+ "fuzz_new_findings": 0,
+ "fuzz_note": "fuzzers broke lp-shares-backed-by-assets through a bad-debt liquidation: the same accounting as C-01, not a new bug",
+ "blind": false
+}
