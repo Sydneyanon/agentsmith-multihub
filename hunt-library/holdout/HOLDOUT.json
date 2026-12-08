@@ -1,0 +1,94 @@
+{
+ "created": "2026-12-08",
+ "rule": "Reserved BEFORE the bulk load of the findings library (TSK, 8 Dec 2026). Chosen from metadata only: contest lists, dates, language, repository names and scope commits. No finding from these contests goes into the library, the loader refuses them, and nobody opens their results until every tool and reviewer has stopped. 'hash' = sha256 of platform|contest|repository|scope commit; the scope tree hash is added when the code is cloned.",
+ "model_cutoff": "June 2026",
+ "holdout": [
+  {
+   "id": "HO-1",
+   "platform": "Sherlock",
+   "contest": "Tare (id 1234)",
+   "language": "Solidity",
+   "contest_dates": "2026-07-20 to 2026-07-29",
+   "judging_ended": "2026-09-03",
+   "why_past_cutoff": "the contest itself started after the June 2026 cutoff, so neither the code review nor the results can be in training",
+   "code": "sherlock-audit/2026-07-tare (public)",
+   "scope_commit": "b215321b218aac7e7fc0072d97c74e93f23bdaf7",
+   "nsloc": 2542,
+   "answers": "sherlock-audit/2026-07-tare-judging: NOT public on 8 Dec 2026, and Sherlock's API carries no report text for it yet. Cannot be graded until Sherlock publishes.",
+   "status": "reserved, runnable; grading blocked until the results are public",
+   "hash": "60a47c5e0463803f1ff07149c6e1b91833a91a57b8bc35d74ac56a077540b3c4"
+  },
+  {
+   "id": "HO-2",
+   "platform": "Cantina",
+   "contest": "Revert v4lend Competition",
+   "language": "Solidity (Uniswap v4 hooks, lending)",
+   "contest_dates": "2026-10-06 to 2026-11-03",
+   "judging_ended": "escalations ended (date not shown)",
+   "why_past_cutoff": "contest started four months after the cutoff",
+   "code": "revert-finance/v4lend (public)",
+   "scope_commit": "f6d0fb41b7487f60ce64e011312a956e184e2a75",
+   "answers": "Cantina competition page (not opened; public access to judged findings not yet confirmed)",
+   "status": "reserved, runnable; grading depends on the findings being public",
+   "hash": "792ac8e8ee38643f827be7163684a3cda3842d1449c4b3045e9814e600b25549"
+  },
+  {
+   "id": "HO-3",
+   "platform": "Cantina",
+   "contest": "Morpho Midnight",
+   "language": "Solidity (lending)",
+   "contest_dates": "2026-05-29 to 2026-06-12",
+   "judging_ended": "not shown; contest closed 12 Jun 2026, so judging finished later",
+   "why_past_cutoff": "WEAKER: the code was public before the cutoff; only the judged results came after. Publication date of the results is not confirmed",
+   "code": "morpho-org/midnight (public)",
+   "scope_commit": "7538c438513622721e23a94676b93a335b83dace",
+   "answers": "Cantina competition page (not opened)",
+   "status": "reserved, runnable; second tier",
+   "hash": "4f4cf4ad4396fa14fecd4cf112abb525f6b6a00e79964f995f534e054180f95a"
+  },
+  {
+   "id": "HO-4",
+   "platform": "Cantina",
+   "contest": "Morpho Midnight Adapter",
+   "language": "Solidity",
+   "contest_dates": "2026-11-23 to 2026-12-03",
+   "judging_ended": "still in escalations on 2026-12-08",
+   "why_past_cutoff": "contest started five months after the cutoff",
+   "code": "morpho-org/vault-v2 (public)",
+   "scope_commit": "bbeda7b27ae80abcf070e0158cb8a31e87bb2286",
+   "answers": "not judged yet",
+   "status": "reserved; cannot be graded until judging ends",
+   "hash": "629a6a2d33c03ab3edd9706d4f99e6a531852e6d17de1f173112558f3ca11f44"
+  },
+  {
+   "id": "HO-5",
+   "platform": "Cantina",
+   "contest": "Royco Day (private contest)",
+   "language": "Solidity",
+   "contest_dates": "2026-08-10 to 2026-08-19",
+   "judging_ended": "complete",
+   "why_past_cutoff": "contest started after the cutoff",
+   "code": "roycoprotocol/royco-day (public)",
+   "scope_commit": "fa6d24971a5b1993e4d067fc223c85c8139346c0",
+   "answers": "private contest: judged findings are probably not public",
+   "status": "reserved; likely not gradeable",
+   "hash": "26d185364c1deea9a324d6062a3e11696e12b3d52d2cf38918daecd3a1098eec"
+  }
+ ],
+ "considered_and_excluded": [
+  {
+   "contest": "Sherlock Metric (id 1279, Jul 2026)",
+   "reason": "code repositories are not public, and while reading the metadata on 8 Dec 2026 the operator saw the title of one judged finding (M-1). Not usable as a blind test."
+  },
+  {
+   "contest": "Sherlock DRE App - dreUSD (id 1259, Jun 2026)",
+   "reason": "code repositories are not public"
+  },
+  {
+   "contest": "Code4rena K2 (report 2026-08-20), Jupiter Lend (report 2026-07-11), Sherlock XRP Ledger",
+   "reason": "Rust / C++: the engine runs Solidity only"
+  }
+ ],
+ "supply_note": "Checked on 8 Dec 2026: Code4rena (61 reports, none after April 2026 in Solidity), Sherlock (301 contests), Cantina (146 competitions). CodeHawks is blocked from this environment. Only five post-cutoff Solidity contests have public code, and only HO-1 and HO-2 are both clearly after the cutoff and judged.",
+ "grading_risk": "On 8 Dec 2026 none of the five has judged findings confirmed readable from this environment (Tare: judging repo not public; Cantina: findings appear to need a login). Runs can be done and sealed now; scores wait for the answers."
+}
