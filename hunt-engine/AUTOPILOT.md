@@ -15,8 +15,10 @@ Loads newly judged contests on or before the study line, rebuilds the library, a
 `hunt-library/auto/exam-queue.json`. Commit and push what changed. A contest in the exam queue is NOT read.
 
     python3 hunt-library/scripts/hack_notes.py fold
-Folds Grok's hack notes (`hunt-library/inbox/x-hacks.jsonl`; once the hub's hack inbox is deployed, first copy new notes
-from it into that file) into `hunt-library/hacks/notes.jsonl`: duplicates out, each matched to a bug-type card or
+First `python3 hunt-engine/tools/hub_pull.py`: it copies Grok's new hack notes from the hub into
+`hunt-library/inbox/x-hacks.jsonl` and writes TSK's hunt ticks to `bounties/selected.json` (it needs the hub's two read
+routes, branch `claude/hub-small-fixes`; until they are deployed it prints "not pulled" and changes nothing: carry on).
+Then the fold takes Grok's hack notes (`hunt-library/inbox/x-hacks.jsonl`) into `hunt-library/hacks/notes.jsonl`: duplicates out, each matched to a bug-type card or
 written up as a "new shape" proposal. Reviewers get `ai-tasks/review/recent-hacks.md` (last 60 days) from
 `tools/practice_prep.sh`; for a sealed blind run set `HACKS_BEFORE=<day the contest ended>` so no hindsight leaks in.
 
@@ -41,7 +43,9 @@ reason logged. Rechecks never count as scores. Log one plain-English trend line 
 ## 5. Selected bounties (the money step)
     python3 hunt-engine/tools/rank_contests.py
 ranks open contests by expected profit into `bounties/ranked.json`. The system ranks; **TSK picks**. Hunt only what is
-in `bounties/selected.json`, one at a time, highest expected profit first:
+in `bounties/selected.json`, one at a time, highest expected profit first. That file is written only by `hub_pull.py` from
+TSK's ticks in the hub; if its `pulled_at` is older than a day, or the pull failed, hunt nothing live. An entry with
+`bond_required` true is hunted only when `bond_acknowledged` is also true. Then:
 clone at the contest commit -> setup -> Opus first pass (keeps small things) -> chain step by Opus + Fable ->
 every claim needs a proof that replays -> short fuzz confirm -> write the report.
 Between the two chain reviewers, move the first one's files aside and delete `workspace/out*` and `workspace/cache*`: on Basin
