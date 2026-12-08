@@ -1,0 +1,215 @@
+{
+ "what": "Recheck (never a score): a fresh reviewer re-read every dismissed item of two practice runs with the rule and without the answers.",
+ "date": "2026-12-08",
+ "rule": "Do not dismiss because of current settings or small amounts; ask whether the setting can change, whether the amount can repeat or grow, and whether someone else loses.",
+ "result": {
+  "wildcat": {
+   "dismissed": 8,
+   "rule_reverses": 0,
+   "judged_bugs_rescued": 0,
+   "note": "2 of the 8 judged misses were among the dismissed items; the rule did not revive either."
+  },
+  "basin": {
+   "dismissed": 12,
+   "rule_reverses": 1,
+   "judged_bugs_rescued": 0,
+   "note": "The one reversal is the decimal1 typo, which the first pass had already claimed (A-03 = H-02). Basin had no misses to rescue."
+  }
+ },
+ "verdict": "No new judged bug caught on either contest. The rule is not promoted; it stays a note from LoopFi (M-01, M-03).",
+ "detail": {
+  "practice-2024-08-wildcat-20261208-160455": {
+   "dismissed_count": 8,
+   "reversed_count": 0,
+   "items": [
+    {
+     "id": "seen-low-1",
+     "title": "executeWithdrawals batch revert when one entry is front-run to zero (NullWithdrawalAmount)",
+     "source": "seen-low.json",
+     "original_reason": "only a gas grief, QA at most",
+     "reason_kind": "no_gain",
+     "rule_reverses": false,
+     "note": "executeWithdrawal is permissionless and the front-runner pays the lender in full; the caller resubmits without the paid entry. No loss, no stuck funds."
+    },
+    {
+     "id": "seen-low-2",
+     "title": "repayAndProcessUnpaidWithdrawalBatches underflows when totalAssets < unclaimed + fees",
+     "source": "seen-low.json",
+     "original_reason": "no impact, since repay() works",
+     "reason_kind": "other",
+     "rule_reverses": false,
+     "note": "When it underflows there is no free liquidity to process anyway; a repay that covers the gap makes the call succeed. Not of the rule's kind."
+    },
+    {
+     "id": "seen-low-3",
+     "title": "AccessControlHooks.onQueueWithdrawal has no isHooked check; anyone can trigger a credential refresh",
+     "source": "seen-low.json",
+     "original_reason": "nothing to gain",
+     "reason_kind": "no_gain",
+     "rule_reverses": false,
+     "note": "Rule makes you ask whether the lender loses. Reading _tryValidateAccessInner: a still-valid credential returns early; the call can only refresh/grant what any provider would grant, or unset an already expired, unrefreshable credential (which the lender's own next action would also unset). Known-lender flag is per msg.sender and not set here. No loss to the lender."
+    },
+    {
+     "id": "seen-low-4",
+     "title": "FixedTermLoanHooks fixedTermEndTime read with calldataload, not masked",
+     "source": "seen-low.json",
+     "original_reason": "only the borrower can set it, and it only hurts the borrower",
+     "reason_kind": "other",
+     "rule_reverses": false,
+     "note": "Borrower-only input at market creation; Solidity cleans the uint32 on widening for the comparisons and storage truncates, so the stored value is the validated one."
+    },
+    {
+     "id": "seen-low-5",
+     "title": "MarketConstraintHooks ignores the borrower's reserveRatioBips argument",
+     "source": "seen-low.json",
+     "original_reason": "looks deliberate (parameter commented out)",
+     "reason_kind": "other",
+     "rule_reverses": false,
+     "note": "Borrower-only, documented in NatSpec as unused."
+    },
+    {
+     "id": "seen-low-6",
+     "title": "Nuking a sanctioned lender before the fixed term ends fails",
+     "source": "seen-low.json",
+     "original_reason": "documented known issue",
+     "reason_kind": "other",
+     "rule_reverses": false,
+     "note": "Documented behaviour, outside the rule. Side observation, not verified: FixedTermLoanHooks.onQueueWithdrawal reverts before fixedTermEndTime even after the borrower closes the market (onCloseMarket is empty), so lenders of a closed fixed-term market wait until the term ends unless the borrower shortens it."
+    },
+    {
+     "id": "dropped-1",
+     "title": "rayDiv half-up in _applyWithdrawalBatchPayment overpays by 1 wei once scaleFactor >= 2; closeMarket could revert",
+     "source": "dropped.json",
+     "original_reason": "dust, fixable by donating 1 wei, needs about 2x interest; no test",
+     "reason_kind": "small_amount",
+     "rule_reverses": false,
+     "note": "The rule's questions apply. The overpay is real and repeatable: normalizedAmountPaid <= available + floor(scaleFactor/(2*RAY)), so with scaleFactor 2.5 and 4 wei available it pays 5. Each time liquidity is the binding limit, unclaimed withdrawals get 1 wei (more at higher scale factors) that is not backed. But the shortfall goes into the borrower's totalDebts and is repaid at close. closeMarket itself does not revert: it sets available liquidity to normalize(scaledTotalSupply), which covers the sum of the floored batch payments. The only stuck state is the last claimant being short by a few wei, which a donation of that size fixes. No concrete user loss, so not reversed (borderline)."
+    },
+    {
+     "id": "dropped-2",
+     "title": "Joining a part-withdrawn batch on a closed market can make the last withdrawal underflow by 1 wei",
+     "source": "dropped.json",
+     "original_reason": "not proven; falls under the known rounding issue",
+     "reason_kind": "other",
+     "rule_reverses": false,
+     "note": "The reason is not of the rule's kind, so the rule does not reverse it. On reading, the path looks plausible and worse than dust. On a closed market, batches have expiry = now and can be executed early. If lender A executes and lender B then joins the same batch, B's pro-rata share floor((pA+pB)*sB/(sA+sB)) can exceed pB by 1 when A's payment was floored less than B's. If B is the last claimant, state.normalizedUnclaimedWithdrawals -= amount underflows. A donation does not change the accounting, and repay reverts on a closed market, so B's withdrawal could be stuck for good. Worth a test, but outside this rule."
+    }
+   ]
+  },
+  "practice-2024-07-basin-20261208-191908": {
+   "dismissed_count": 12,
+   "reversed_count": 1,
+   "items": [
+    {
+     "id": "seen-low-1",
+     "title": "Stable2.calcReserve rounds the new reserve down after descaling; favours the user by up to 1 base unit",
+     "source": "seen-low.json",
+     "original_reason": "documented +/-1 precision; at most 1 unit per call, below gas cost except 0-2 decimal tokens",
+     "reason_kind": "small_amount",
+     "rule_reverses": false,
+     "note": "The rule applies. The leak repeats on every swapFrom, swapTo, shift and removeLiquidityOneToken, and shift needs no input, so LPs lose up to 1 base unit per call. But each call is capped at 1 unit and does not grow or compound. Every repetition costs the caller a transaction. The rounding is documented in the NatSpec, and Well.sol says the well function's rounding decides who gets the slippage. So there is no material loss. Borderline: it only becomes meaningful for a 0- or 2-decimal token, such as a 0-decimal token1, which the decodeWellData typo allows."
+    },
+    {
+     "id": "seen-low-2",
+     "title": "calcLpTokenSupply returns its last iterate instead of reverting on non-convergence",
+     "source": "seen-low.json",
+     "original_reason": "fuzz never hit non-convergence; consistency only",
+     "reason_kind": "other",
+     "rule_reverses": false
+    },
+    {
+     "id": "seen-low-3",
+     "title": "calcLpTokenSupply / calcReserve overflow at extreme imbalance",
+     "source": "seen-low.json",
+     "original_reason": "needs unrealistic reserves",
+     "reason_kind": "other",
+     "rule_reverses": false,
+     "note": "Pushing a stable pool to that imbalance costs a huge amount of capital. Proportional removeLiquidity does not use these functions, so LP funds are not stuck."
+    },
+    {
+     "id": "seen-low-4",
+     "title": "PRICE_THRESHOLD is absolute; calcReserveAtRatio* up to ~5-9% off near the LUT floor",
+     "source": "seen-low.json",
+     "original_reason": "design choice; only at extreme prices",
+     "reason_kind": "other",
+     "rule_reverses": false,
+     "note": "Only matters at prices of about 0.001-0.002 in a stable pool. The effect lands in consumers outside scope (pump, Beanstalk). No in-scope loss path for users."
+    },
+    {
+     "id": "seen-low-5",
+     "title": "Bored WellUpgradeable clone initialised with initNoWellToken: anyone can call init() and own the clone's storage",
+     "source": "seen-low.json",
+     "original_reason": "clone storage unused by the proxy; owner never checked; nothing to gain",
+     "reason_kind": "no_gain",
+     "rule_reverses": false,
+     "note": "Checked whether the clone could be bricked (UUPS self-destruct style). Calling upgradeTo directly on the clone fails: the clone's own ERC1967 slot is 0, so wellImplementation(0) != ___self. Owner is not used for any authorisation, so no one else loses."
+    },
+    {
+     "id": "seen-low-6",
+     "title": "WellUpgradeable bored with init() gets the Aquifer as owner",
+     "source": "seen-low.json",
+     "original_reason": "owner never used for authorization; cosmetic",
+     "reason_kind": "other",
+     "rule_reverses": false
+    },
+    {
+     "id": "seen-low-7",
+     "title": "decodeWellData cannot express a 0-decimal token at index 0 (0 rewritten to 18)",
+     "source": "seen-low.json",
+     "original_reason": "documented limit (max 18 decimals); 0-decimal tokens are rare",
+     "reason_kind": "setting",
+     "rule_reverses": true,
+     "contract": "Stable2",
+     "function": "decodeWellData (used by calcLpTokenSupply, calcReserve, calcReserveAtRatioSwap/Liquidity)",
+     "root_cause": "Typo at Stable2.sol:317-318: the second check is `if (decimal0 == 0) decimal1 = 18;` instead of testing decimal1. A 0 for token1 is never defaulted to 18, so token1 is treated as a 0-decimal token and scaled by 1e18. The reverse case, a real 0-decimal token0, is treated as 18 decimals.",
+     "who_loses": "LPs and swappers of any Stable2 well whose immutable well data sets decimal1 = 0, as the code comment says to ('if well data returns 0, assume 18 decimals'). The well prices token1 at 1e18x its real scale and is arbitraged against the first LPs. The well data is fixed at boreWell and cannot be corrected.",
+     "severity": "Medium",
+     "note": "'Rare' is an argument from how things are set today. Wells are bored permissionlessly with any data, and the in-code comment invites passing 0. Reversal rests on the typo, which the original item did not mention."
+    },
+    {
+     "id": "seen-low-8",
+     "title": "Stable2 LUT brackets are contiguous and sound",
+     "source": "seen-low.json",
+     "original_reason": "sound; recorded for the chain step",
+     "reason_kind": "other",
+     "rule_reverses": false
+    },
+    {
+     "id": "seen-low-9",
+     "title": "getBandC and calcReserveAtRatio* divide before multiply",
+     "source": "seen-low.json",
+     "original_reason": "values >= 1e18 scaled; round-trip error within 1e-8 relative",
+     "reason_kind": "small_amount",
+     "rule_reverses": false,
+     "note": "The error is relative, around 1e-8, and does not grow across calls. Its only effect is the iteration's precision; the swap output rounding is covered by seen-low-1."
+    },
+    {
+     "id": "dropped-1",
+     "title": "Free output via repeated tiny swaps on low-decimal tokens exploiting calcReserve floor rounding",
+     "source": "dropped.json",
+     "original_reason": "at most 1 base unit per swap; not tested against gas cost; documented +/-1 precision",
+     "reason_kind": "small_amount",
+     "rule_reverses": false,
+     "note": "Same root as seen-low-1. Repeatable via zero-input shift() or swapFrom, but capped at 1 base unit per transaction with no amplification. LP loss stays at dust per call and below the caller's gas for tokens with 6 or more decimals. Borderline, as for seen-low-1."
+    },
+    {
+     "id": "dropped-2",
+     "title": "MultiFlowPump capped reserves collapse to 1 wei when calcReserveAtRatioSwap returns 0",
+     "source": "dropped.json",
+     "original_reason": "consequence of A-02 in an out-of-scope contract; not proven end to end",
+     "reason_kind": "other",
+     "rule_reverses": false,
+     "note": "Already covered by the accepted claim A-02."
+    },
+    {
+     "id": "dropped-3",
+     "title": "Storage-layout clash when upgrading WellUpgradeable to another implementation",
+     "source": "dropped.json",
+     "original_reason": "all targets inherit the same Well base; no layout change in scope",
+     "reason_kind": "other",
+     "rule_reverses": false
+    }
+   ]
+  }
+ }
+}
