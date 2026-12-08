@@ -63,7 +63,7 @@ describe("vocabulary", () => {
   });
   it("lists only built sections as links in navigation", () => {
     // the redesign keeps navigation to the basics; the other views stay reachable by link
-    expect(NAV.filter((n) => !n.later && !n.hidden).map((n) => n.id)).toEqual(["mission", "bounties", "review", "engines", "brain", "loop", "council"]);
+    expect(NAV.filter((n) => !n.later && !n.hidden).map((n) => n.id)).toEqual(["live", "mission", "bounties", "review", "engines", "brain", "loop", "council"]);
     expect(NAV.filter((n) => n.hidden).map((n) => n.id)).toEqual(["control", "home", "projects", "repository", "hypotheses", "evidence", "activity", "investigations"]);
     expect(NAV.filter((n) => n.later).every((n) => n.later)).toBe(true);
   });
@@ -71,16 +71,16 @@ describe("vocabulary", () => {
 
 describe("router", () => {
   it("parses hash routes, ids, sub paths and queries", () => {
-    expect(parseHash("")).toMatchObject({ name: "mission" });
+    expect(parseHash("")).toMatchObject({ name: "live" });
     expect(parseHash("#/home")).toMatchObject({ name: "home" });
     expect(parseHash("#/projects/abc")).toMatchObject({ name: "projects", id: "abc" });
     expect(parseHash("#/repository/abc?path=a%2Fb.sol&prefix=a%2F")).toMatchObject({ name: "repository", id: "abc", query: { path: "a/b.sol", prefix: "a/" } });
   });
-  it("falls back to Mission Control for unknown, removed or prototype-named routes", () => {
-    expect(parseHash("#/nope").name).toBe("mission");
-    expect(parseHash("#/reviews").name).toBe("mission");
-    expect(parseHash("#/constructor").name).toBe("mission");
-    expect(parseHash("#/__proto__").name).toBe("mission");
+  it("falls back to Live (the landing page) for unknown, removed or prototype-named routes", () => {
+    expect(parseHash("#/nope").name).toBe("live");
+    expect(parseHash("#/reviews").name).toBe("live");
+    expect(parseHash("#/constructor").name).toBe("live");
+    expect(parseHash("#/__proto__").name).toBe("live");
   });
   it("round-trips encoded links", () => {
     expect(parseHash(link("hypotheses", "a/b")).id).toBe("a/b");

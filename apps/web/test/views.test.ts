@@ -54,9 +54,9 @@ describe("empty backend: nothing is invented", () => {
     const el = (render as (c: Ctx) => HTMLElement)(ctx());
     await settled(el, pattern as RegExp);
   });
-  it("the removed placeholder sections (never built) fall back to Mission Control", () => {
+  it("the removed placeholder sections (never built) fall back to Live, the landing page", () => {
     const el = renderRoute(ctx(), parseHash("#/reviews"));
-    expect(el.textContent).toContain("Mission Control");
+    expect(el.querySelector("h1")?.textContent).toBe("Live");
   });
 });
 
@@ -210,8 +210,8 @@ describe("shell and unlock", () => {
     expect(headers["authorization"]).toBe("Bearer tok");
     expect(location.href).not.toContain("tok");
     expect(root.querySelectorAll(".sidebar .nav-later")).toHaveLength(0);
-    expect([...root.querySelectorAll(".sidebar .nav-item")].map((a) => a.textContent)).toEqual(["⌖Mission Control", "◎Bounties", "✓Review", "◬Sentinel", "❋Brain", "↻Loop", "☷Council"]);
-    expect(root.querySelectorAll(".tabbar a")).toHaveLength(7);
+    expect([...root.querySelectorAll(".sidebar .nav-item")].map((a) => a.textContent)).toEqual(["✺Live", "⌖Mission Control", "◎Bounties", "✓Review", "◬Sentinel", "❋Brain", "↻Loop", "☷Council"]);
+    expect(root.querySelectorAll(".tabbar a")).toHaveLength(8);
     vi.unstubAllGlobals();
   });
   it("returns to the unlock screen with a message when the backend rejects the token", async () => {

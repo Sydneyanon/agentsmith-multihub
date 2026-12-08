@@ -79,7 +79,7 @@ export function sourceProblem(v: string | null): string | null {
 const INT = "-?\\d+", DEC = "-?\\d+(?:\\.\\d+)?(?:e[-+]?\\d+)?";
 export const FMT_SHAPE: Record<string, RegExp> = {
   count: new RegExp(`^${INT}$`), exact: new RegExp(`^${DEC}$`), ms: new RegExp(`^${INT} ms$`), s: new RegExp(`^${DEC} s$`), pct: new RegExp(`^${INT}%$`),
-  ordinal: new RegExp(`^#${INT}$`), plus: new RegExp(`^\\+${INT}$`), usd: new RegExp(`^US\\$${DEC}$`), fixed1: /^-?\d+\.\d$/, fixed2: /^-?\d+\.\d\d$/, pct1: /^-?\d+\.\d%$/,
+  ordinal: new RegExp(`^#${INT}$`), plus: new RegExp(`^\\+${INT}$`), usd: new RegExp(`^US\\$${DEC}$`), fixed1: /^-?\d+\.\d$/, fixed2: /^-?\d+\.\d\d$/, pct1: /^-?\d+\.\d%$/, money: /^\$\d+(?:\.\d)?[kM]?$/, dur: /^\d+(?:\.\d)? (?:s|min|h)$/,
 };
 export const NO_DATA = "no data";
 
@@ -98,6 +98,7 @@ export const IDENT_SHAPE: Array<[string, RegExp]> = [
   ["tier", /^T\d$/],
   ["record name (LX-0001, worker-7, structural-2.3.1, X-STATE-SEQUENCE@2-experiment)", /^[A-Za-z][\w.\-@]*$/],
   ["step label (01, 3.) or phase number (phase 1)", /^\d{1,2}\.?$/],
+  ["contest name (2025-11-brix-money): a past contest's dated name, as the hunt engine's target folder gives it", /^20\d\d-(?:0[1-9]|1[0-2])-[a-z][\w.\-]*$/],
 ];
 const COUNT_WITH_NOUN = /(?:^|[^\w.\-/:])\d+(?:\.\d+)? [A-Za-z]{2,}/;
 export function identProblem(t: string): string | null {

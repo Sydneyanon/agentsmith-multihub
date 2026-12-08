@@ -13,7 +13,7 @@ import { join } from "node:path";
  *   - a region between the comments  no-source-scan: off · <reason>  and  no-source-scan: on  (code of other pages sharing the file).
  * An allow-list entry that matches nothing fails the check, so the list cannot outgrow the code.
  */
-export const SCANNED = ["num.ts", "format.ts", "view-brain.ts", "brain-hero.ts", "overview.ts", "headline.ts", "plain.ts", "readiness.ts", "view-loop.ts", "pipeline.ts", "view-library.ts", "live.ts", "live-investigation.ts"];
+export const SCANNED = ["num.ts", "format.ts", "view-brain.ts", "brain-hero.ts", "overview.ts", "headline.ts", "plain.ts", "readiness.ts", "view-loop.ts", "pipeline.ts", "view-library.ts", "live.ts", "live-investigation.ts", "view-live.ts"];
 
 export const STATIC_ALLOW: Array<{ file: string; line: string; reason: string }> = [
   // the sanctioned path: the named formatters are where a sourced number becomes text
@@ -28,6 +28,8 @@ export const STATIC_ALLOW: Array<{ file: string; line: string; reason: string }>
   { file: "num.ts", line: "fixed1: (n: number) => n.toFixed(1),", reason: "named formatter fmt.fixed1, reached only through num()" },
   { file: "num.ts", line: "fixed2: (n: number) => n.toFixed(2),", reason: "named formatter fmt.fixed2, reached only through num()" },
   { file: "num.ts", line: "pct1: (n: number) => `${(n * 100).toFixed(1)}%`,", reason: "named formatter fmt.pct1, reached only through num()" },
+  { file: "num.ts", line: "money: (n: number) => (n >= 1e6 ?", reason: "named formatter fmt.money, reached only through num()" },
+  { file: "num.ts", line: "dur: (n: number) => (n < 90 ?", reason: "named formatter fmt.dur, reached only through num()" },
   // times: the walker's ALLOW list accepts them ("N min ago", an exact UTC time)
   { file: "format.ts", line: "if (seconds < 3600) return `${Math.round(seconds / 60)} min ago`;", reason: "relative time (walker ALLOW: relative time)" },
   { file: "format.ts", line: "if (seconds < 86_400) return `${Math.round(seconds / 3600)} h ago`;", reason: "relative time (walker ALLOW: relative time)" },

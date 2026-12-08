@@ -295,7 +295,7 @@ describe("Grok 13 C edit 1: a data-src follows the grammar, a .num is one format
       expect(sourceProblem(bad), String(bad)).not.toBeNull();
   });
   it("every named formatter's output has its shape, and a .num outside the shapes fails; a .no-data holds exactly \"no data\"", () => {
-    const samples: Record<Fmt, number[]> = { count: [0, 3, -2, 41.6], exact: [0.25, 3, 1e-7, -1.5], ms: [120, 0.4], s: [30, 1.5], pct: [0.5, 1], ordinal: [3], plus: [2], usd: [1000, 2.5], fixed1: [3.14, -2], fixed2: [0.487, 12], pct1: [0.316] };
+    const samples: Record<Fmt, number[]> = { count: [0, 3, -2, 41.6], exact: [0.25, 3, 1e-7, -1.5], ms: [120, 0.4], s: [30, 1.5], pct: [0.5, 1], ordinal: [3], plus: [2], usd: [1000, 2.5], fixed1: [3.14, -2], fixed2: [0.487, 12], pct1: [0.316], money: [900, 50000, 1500000, 2000000], dur: [45, 960, 7200] };
     expect(Object.keys(FMT_SHAPE).sort()).toEqual(Object.keys(fmt).sort());
     for (const [f, vs] of Object.entries(samples) as Array<[Fmt, number[]]>) for (const v of vs) expect(fmt[f](v)).toMatch(FMT_SHAPE[f]!);
     const S = 'data-src="GET /v1/brain @ time unknown"';
