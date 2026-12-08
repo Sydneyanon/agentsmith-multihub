@@ -12,7 +12,7 @@ out = Path(__file__).resolve().parents[1] / "holdout-runs" / contest / version
 if (out / "SEAL.json").exists(): sys.exit(f"already sealed: {out}")
 out.mkdir(parents=True, exist_ok=True)
 picks = ["ai-tasks/out/hypotheses.json", "ai-tasks/review", "ai-tasks/harness", "stage2/summary.json", "stage2/review-proofs.json",
-         "stage2/coverage-gate.json", "stage3/summary.json", "stage4/repro-results.json", "results.json", "run.json", "report"]
+         "stage2/coverage-gate.json", "stage3/summary.json", "stage4/repro-results.json", "results.json", "run.json", "report", "report.md"]
 for p in picks:
     s = run / p
     if s.is_dir(): shutil.copytree(s, out / p, dirs_exist_ok=True, ignore=shutil.ignore_patterns("out", "cache", "similar-patterns.json"))
