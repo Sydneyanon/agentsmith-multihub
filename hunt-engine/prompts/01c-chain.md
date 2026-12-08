@@ -24,6 +24,8 @@ For EACH fact, answer in one line each (write them to `{run}/ai-tasks/chain/link
 - repeat: what if it is done many times, or by many users, or left to grow over time?
 Then build chains of 2 to 4 links. Rate a chain by its END impact (funds lost or permanently stuck = High; a core
 function blocked or value leaked under stated conditions = Medium), never by its weakest link.
+v1.7b: do NOT kill a rounding or ordering chain by reasoning alone when someone is last in line: write the
+smallest test (or a quick numeric simulation) first. In practice a reviewer argued a judged High away on paper.
 Kill a chain if any link needs an admin to act against users, or is documented/known, or you cannot write the test.
 
 ## Output contract

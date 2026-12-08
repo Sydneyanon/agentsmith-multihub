@@ -5,8 +5,8 @@
  "sorting": "keyword taxonomy (scripts/bug_classes.py); v1 hand tags kept per finding",
  "v1_pattern_classifier": {
   "trained_on": 721,
-  "cv_exact_pattern": 0.449,
-  "cv_family": 0.631,
+  "cv_exact_pattern": 0.452,
+  "cv_family": 0.635,
   "note": "too weak to sort by; kept only as a hint"
  },
  "patterns": {
@@ -28,11 +28,11 @@
      "invariant": "integrate(); assert(success && result matches spec);"
     }
    ],
-   "accepted": 117,
+   "accepted": 119,
    "rejected": 98,
-   "high": 57,
-   "medium": 60,
-   "also_tagged": 60,
+   "high": 58,
+   "medium": 61,
+   "also_tagged": 62,
    "date_range": [
     "2021-06-30",
     "2025-11-17"
@@ -142,7 +142,7 @@
    "rejected": 1,
    "high": 21,
    "medium": 17,
-   "also_tagged": 12,
+   "also_tagged": 13,
    "date_range": [
     "2022-01-13",
     "2025-11-21"
@@ -248,11 +248,11 @@
      "invariant": "assert(normalise(amount, decimalsA) == normalise(equivalentAmount, decimalsB));"
     }
    ],
-   "accepted": 167,
+   "accepted": 175,
    "rejected": 76,
-   "high": 41,
-   "medium": 126,
-   "also_tagged": 140,
+   "high": 42,
+   "medium": 133,
+   "also_tagged": 145,
    "date_range": [
     "2021-10-21",
     "2025-12-14"
@@ -353,11 +353,11 @@
      "invariant": "assert(normalise(amount, decimalsA) == normalise(equivalentAmount, decimalsB));"
     }
    ],
-   "accepted": 128,
+   "accepted": 133,
    "rejected": 67,
-   "high": 47,
-   "medium": 81,
-   "also_tagged": 145,
+   "high": 48,
+   "medium": 85,
+   "also_tagged": 148,
    "date_range": [
     "2021-04-21",
     "2025-10-03"
@@ -468,14 +468,14 @@
      "invariant": "uint256 p0 = price(); manipulateSpot(); assert(price() within tolerance of p0);"
     }
    ],
-   "accepted": 343,
+   "accepted": 347,
    "rejected": 73,
    "high": 86,
-   "medium": 257,
-   "also_tagged": 111,
+   "medium": 261,
+   "also_tagged": 113,
    "date_range": [
     "2021-04-07",
-    "2025-11-21"
+    "2025-12-10"
    ],
    "rare_examples": [
     {
@@ -573,11 +573,11 @@
      "invariant": "callWithBoundary(); assert(result matches spec);"
     }
    ],
-   "accepted": 265,
+   "accepted": 278,
    "rejected": 67,
-   "high": 78,
-   "medium": 187,
-   "also_tagged": 142,
+   "high": 80,
+   "medium": 198,
+   "also_tagged": 147,
    "date_range": [
     "2021-04-28",
     "2025-09-29"
@@ -683,14 +683,14 @@
      "invariant": "uint256 a = userAssets(victim); attackerAction(); assert(userAssets(victim) >= a);"
     }
    ],
-   "accepted": 106,
+   "accepted": 112,
    "rejected": 97,
-   "high": 49,
-   "medium": 57,
-   "also_tagged": 127,
+   "high": 53,
+   "medium": 59,
+   "also_tagged": 131,
    "date_range": [
     "2021-04-28",
-    "2025-11-21"
+    "2025-12-05"
    ],
    "rare_examples": [
     {
@@ -798,11 +798,11 @@
      "invariant": "action(); assert(recipientBalance increased by expected); assert(contractLeftover == 0);"
     }
    ],
-   "accepted": 30,
+   "accepted": 31,
    "rejected": 24,
    "high": 12,
-   "medium": 18,
-   "also_tagged": 51,
+   "medium": 19,
+   "also_tagged": 54,
    "date_range": [
     "2022-01-13",
     "2025-11-21"
@@ -903,14 +903,14 @@
      "invariant": "assert(computedValue >= exactValue) // when rounding must favour protocol; or |computed - exact| <= 1 unit"
     }
    ],
-   "accepted": 135,
+   "accepted": 141,
    "rejected": 33,
-   "high": 37,
-   "medium": 98,
-   "also_tagged": 57,
+   "high": 39,
+   "medium": 102,
+   "also_tagged": 60,
    "date_range": [
     "2021-05-01",
-    "2025-07-18"
+    "2025-10-22"
    ],
    "rare_examples": [
     {
@@ -1133,11 +1133,11 @@
      "invariant": "frontRun(attacker); userTx(); assert(userNotWorseOff);"
     }
    ],
-   "accepted": 190,
+   "accepted": 191,
    "rejected": 43,
    "high": 58,
-   "medium": 132,
-   "also_tagged": 190,
+   "medium": 133,
+   "also_tagged": 191,
    "date_range": [
     "2021-04-07",
     "2025-12-14"
@@ -1258,14 +1258,14 @@
      "invariant": "uint256 e = earned(user); trigger(killGauge | merge | emergencyWithdraw | underfund); assert(claimable(user) >= e);"
     }
    ],
-   "accepted": 755,
+   "accepted": 778,
    "rejected": 124,
-   "high": 226,
-   "medium": 529,
-   "also_tagged": 346,
+   "high": 232,
+   "medium": 546,
+   "also_tagged": 363,
    "date_range": [
     "2021-04-07",
-    "2025-10-07"
+    "2025-12-10"
    ],
    "rare_examples": [
     {
@@ -1368,11 +1368,11 @@
      "invariant": "uint256 v0 = attackerValue(); sequence(); assert(attackerValue() <= v0 + tol);"
     }
    ],
-   "accepted": 419,
+   "accepted": 432,
    "rejected": 133,
-   "high": 113,
-   "medium": 306,
-   "also_tagged": 274,
+   "high": 114,
+   "medium": 318,
+   "also_tagged": 277,
    "date_range": [
     "2021-04-28",
     "2025-11-21"
@@ -1478,11 +1478,11 @@
      "invariant": "deposit(user); skip(unlock); assert(canWithdraw(user));"
     }
    ],
-   "accepted": 162,
+   "accepted": 164,
    "rejected": 127,
    "high": 27,
-   "medium": 135,
-   "also_tagged": 216,
+   "medium": 137,
+   "also_tagged": 220,
    "date_range": [
     "2021-05-11",
     "2025-09-22"
@@ -1593,11 +1593,11 @@
      "invariant": "withdrawAll(); assert(canDeposit(newUser));"
     }
    ],
-   "accepted": 393,
+   "accepted": 404,
    "rejected": 147,
-   "high": 101,
-   "medium": 292,
-   "also_tagged": 435,
+   "high": 108,
+   "medium": 296,
+   "also_tagged": 451,
    "date_range": [
     "2021-05-11",
     "2025-11-17"
@@ -1733,14 +1733,14 @@
      "invariant": "actor with different addresses per chain (multisig/AA): initiate on chain A -> assert(returned funds land at an address the actor controls on chain B)"
     }
    ],
-   "accepted": 206,
+   "accepted": 210,
    "rejected": 31,
-   "high": 63,
-   "medium": 143,
-   "also_tagged": 180,
+   "high": 64,
+   "medium": 146,
+   "also_tagged": 187,
    "date_range": [
     "2021-06-16",
-    "2025-11-17"
+    "2025-12-03"
    ],
    "rare_examples": [
     {
@@ -1858,14 +1858,14 @@
      "invariant": "snapshot = config at period start; admin_set*(any value) while period open; settle(period); assert(result == settle_with(snapshot)) && assert(settle did not revert/lock);"
     }
    ],
-   "accepted": 465,
+   "accepted": 496,
    "rejected": 125,
-   "high": 150,
-   "medium": 315,
-   "also_tagged": 400,
+   "high": 156,
+   "medium": 340,
+   "also_tagged": 429,
    "date_range": [
     "2021-04-07",
-    "2025-10-13"
+    "2025-10-16"
    ],
    "rare_examples": [
     {
@@ -1973,11 +1973,11 @@
      "invariant": "warpToBoundary(); assert(state matches spec);"
     }
    ],
-   "accepted": 250,
+   "accepted": 261,
    "rejected": 111,
-   "high": 82,
-   "medium": 168,
-   "also_tagged": 365,
+   "high": 89,
+   "medium": 172,
+   "also_tagged": 381,
    "date_range": [
     "2021-04-28",
     "2025-11-21"
@@ -2093,11 +2093,11 @@
      "invariant": "uint256 e = earned(user); trigger(killGauge | merge | emergencyWithdraw | underfund); assert(claimable(user) >= e);"
     }
    ],
-   "accepted": 192,
+   "accepted": 196,
    "rejected": 41,
-   "high": 86,
-   "medium": 106,
-   "also_tagged": 206,
+   "high": 88,
+   "medium": 108,
+   "also_tagged": 210,
    "date_range": [
     "2021-05-11",
     "2025-12-14"
@@ -2213,11 +2213,11 @@
      "invariant": "assert(reportedTVL() == sumOverPositions(realValue(position)) + idleBalances + queuedWithdrawals + unclaimedRewards);"
     }
    ],
-   "accepted": 150,
+   "accepted": 152,
    "rejected": 31,
    "high": 59,
-   "medium": 91,
-   "also_tagged": 309,
+   "medium": 93,
+   "also_tagged": 316,
    "date_range": [
     "2021-04-28",
     "2025-12-14"
@@ -2318,14 +2318,14 @@
      "invariant": "setMinOut(m); swap(); assert(received >= m);"
     }
    ],
-   "accepted": 225,
+   "accepted": 232,
    "rejected": 201,
-   "high": 72,
-   "medium": 153,
-   "also_tagged": 332,
+   "high": 73,
+   "medium": 159,
+   "also_tagged": 342,
    "date_range": [
     "2021-04-07",
-    "2025-10-19"
+    "2025-12-05"
    ],
    "rare_examples": [
     {
@@ -2423,14 +2423,14 @@
      "invariant": "Use a reentrant token/attacker; assert(invariant holds after reentry attempt);"
     }
    ],
-   "accepted": 112,
+   "accepted": 113,
    "rejected": 100,
    "high": 28,
-   "medium": 84,
-   "also_tagged": 167,
+   "medium": 85,
+   "also_tagged": 173,
    "date_range": [
     "2021-04-07",
-    "2025-11-17"
+    "2025-12-08"
    ],
    "rare_examples": [
     {
@@ -2538,14 +2538,14 @@
      "invariant": "restrict(user); for path in [direct, proxy.depositAndSend, crosschain compose]: try path(user) -> assert(reverted || sharesOf(user, any chain) unchanged);"
     }
    ],
-   "accepted": 227,
+   "accepted": 235,
    "rejected": 98,
-   "high": 48,
-   "medium": 179,
-   "also_tagged": 307,
+   "high": 49,
+   "medium": 186,
+   "also_tagged": 317,
    "date_range": [
     "2021-04-21",
-    "2025-09-29"
+    "2025-12-03"
    ],
    "rare_examples": [
     {
@@ -2648,11 +2648,11 @@
      "invariant": "useWeirdToken(); action(); assert(internalAccounting == actualReceived);"
     }
    ],
-   "accepted": 181,
+   "accepted": 183,
    "rejected": 133,
-   "high": 54,
-   "medium": 127,
-   "also_tagged": 184,
+   "high": 55,
+   "medium": 128,
+   "also_tagged": 189,
    "date_range": [
     "2021-04-07",
     "2025-11-17"
@@ -2763,14 +2763,14 @@
      "invariant": "setOracleTimestamp(now - staleWindow - 1); try price() returns p { assert(false); } catch {}"
     }
    ],
-   "accepted": 282,
+   "accepted": 299,
    "rejected": 25,
-   "high": 108,
-   "medium": 174,
-   "also_tagged": 442,
+   "high": 112,
+   "medium": 187,
+   "also_tagged": 468,
    "date_range": [
     "2021-04-07",
-    "2025-11-21"
+    "2025-12-10"
    ],
    "rare_examples": [
     {
@@ -2862,14 +2862,14 @@
    "how_to_spot": null,
    "proof_sketch": null,
    "linked_promises": [],
-   "accepted": 1428,
+   "accepted": 1458,
    "rejected": 794,
-   "high": 432,
-   "medium": 996,
+   "high": 440,
+   "medium": 1018,
    "also_tagged": 0,
    "date_range": [
     "2021-04-07",
-    "2025-10-13"
+    "2025-12-01"
    ],
    "rare_examples": [
     {

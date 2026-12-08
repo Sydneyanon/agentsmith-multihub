@@ -1,0 +1,37 @@
+{
+ "contest": "2024-08-wildcat",
+ "kind": "RECHECK (chain step run after the answer key was opened by the operator; the chain agents never saw it). Never a score.",
+ "date": "2026-12-08",
+ "facts_in_pool": 25,
+ "fable": {
+  "proven_chains": 1,
+  "matched": {
+   "C-01": "M-02 (borrower cuts the rate to zero during the fixed term)"
+  },
+  "killed_by_analysis": "rounding chain that is judged H-01",
+  "tokens": 178711,
+  "minutes": 5.4
+ },
+ "opus": {
+  "proven_chains": 1,
+  "matched": {
+   "C-01": "H-01 (same-block rejoin on a closed market; last lender cannot withdraw)"
+  },
+  "missed": "M-02",
+  "tokens": 144368,
+  "minutes": 5.5
+ },
+ "both_dismissed": "M-08 missing caller check (now rule K07)",
+ "first_pass": {
+  "found": 1,
+  "of": 9,
+  "est_payout_usd": 1230
+ },
+ "with_both_chain_runs": {
+  "found": 3,
+  "of": 9,
+  "est_payout_usd": 13100,
+  "basis": "C4 formula, us as one extra finder; H-01 had one finder"
+ },
+ "lesson": "the two models proved different chains from the same facts; the stronger model reasoned the High away without testing it. Run the chain step with two independent reviewers, and require a test before a chain is killed when someone is last in line."
+}

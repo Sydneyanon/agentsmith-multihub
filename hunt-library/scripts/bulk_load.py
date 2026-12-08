@@ -16,12 +16,21 @@ LIB = Path(__file__).resolve().parent.parent
 CUTOFF = "2025-12-31"
 EXCLUDED = ["althea-liquid-infrastructure", "ramses-exchange"]          # used as tests earlier (library README)
 RESERVED_TOKENS = ["usx"]                                               # eval/reserved-sources.json (whole word)
+import os
+MODE = "a" if os.environ.get("BULK_APPEND") else "w"     # auto_learn.py appends new contests; a full reload rewrites
 SPENT_OK = []                                                           # spent blind contests are already folded by hand
 HOLD = json.loads((LIB / "holdout/HOLDOUT.json").read_text())
 HOLD_WORDS = ["tare", "v4lend", "midnight", "royco", "metric", "dreusd", "dre-labs", "vault-v2"]
 
+def graded():
+    """v2.1 (TSK, 8 Dec 2026: automate the library). A contest past the study line or on the hold-out list may feed the
+    library only AFTER our sealed run on it was graded: holdout/graded.json lists those, written by the grading step."""
+    p = LIB / "holdout/graded.json"
+    return [g["match"].lower() for g in json.loads(p.read_text())] if p.exists() else []
+
 def refused(name, end):
     n = name.lower()
+    if any(g in n for g in graded()): return None
     if end and end > CUTOFF: return f"ended {end}, after the {CUTOFF} study line"
     for w in EXCLUDED:
         if w in n: return f"excluded contest ({w})"
@@ -58,7 +67,7 @@ def section(body, names, n=500):
 
 def sherlock(raw, listing):
     raw.mkdir(parents=True, exist_ok=True)
-    out = open(LIB / "findings-v2/raw-sherlock.jsonl", "w")
+    out = open(LIB / "findings-v2/raw-sherlock.jsonl", MODE)
     n = 0
     for c in sorted(json.loads(Path(listing).read_text()), key=lambda c: c["ends_at"]):
         end = D.datetime.fromtimestamp(c["ends_at"], D.UTC).strftime("%Y-%m-%d")
@@ -90,10 +99,10 @@ def sherlock(raw, listing):
 def c4(raw, slugs):
     from parsers import parse_c4
     raw.mkdir(parents=True, exist_ok=True)
-    out = open(LIB / "findings-v2/raw-c4.jsonl", "w"); n = 0
+    out = open(LIB / "findings-v2/raw-c4.jsonl", MODE); n = 0
     for slug in [s.strip() for s in Path(slugs).read_text().split() if s.strip()]:
         ym = slug[:7]
-        why = refused(slug, None) or (f"dated {ym}, exam-only" if ym >= "2026" else None)
+        why = refused(slug, None) or (f"dated {ym}, exam-only" if ym >= "2026" and not any(g in slug for g in graded()) else None)
         if why: log({"source": "c4", "contest": slug, "action": "refused", "reason": why}); continue
         f = raw / f"{slug}.html"
         if not f.exists():
@@ -101,7 +110,7 @@ def c4(raw, slugs):
             time.sleep(0.5)
         try: end, rows = parse_c4(str(f), slug)
         except Exception as ex: log({"source": "c4", "contest": slug, "action": f"parse error {ex}"}); continue
-        if end and end > CUTOFF: log({"source": "c4", "contest": slug, "action": "refused", "reason": f"ended {end}"}); continue
+        if end and end > CUTOFF and not any(g in slug for g in graded()): log({"source": "c4", "contest": slug, "action": "refused", "reason": f"ended {end}"}); continue
         for r in rows:
             out.write(json.dumps({"platform": "Code4rena", "contest": slug, "contest_end_date": end, "finding_id": r["finding_id"], "severity": r["severity"],
                 "verdict": "accepted", "title": r["title"], "n_finders": r["n_finders"], "summary": r["summary"][:600], "root_cause": "", "attack_path": "",
