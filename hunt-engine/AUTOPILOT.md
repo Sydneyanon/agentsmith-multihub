@@ -14,6 +14,12 @@ Steps 3 and 5 need the tools: `hunt-engine/install/install-all.sh` (no Certora),
 Loads newly judged contests on or before the study line, rebuilds the library, and lists later contests in
 `hunt-library/auto/exam-queue.json`. Commit and push what changed. A contest in the exam queue is NOT read.
 
+    python3 hunt-library/scripts/hack_notes.py fold
+Folds Grok's hack notes (`hunt-library/inbox/x-hacks.jsonl`; once the hub's hack inbox is deployed, first copy new notes
+from it into that file) into `hunt-library/hacks/notes.jsonl`: duplicates out, each matched to a bug-type card or
+written up as a "new shape" proposal. Reviewers get `ai-tasks/review/recent-hacks.md` (last 60 days) from
+`tools/practice_prep.sh`; for a sealed blind run set `HACKS_BEFORE=<day the contest ended>` so no hindsight leaks in.
+
 ## 2. Exams waiting for their answers
 For each sealed folder in `hunt-engine/holdout-runs/` without a `GRADE.json`: check whether the judged results are
 public (Sherlock: the contest's judging repository; Code4rena: `code4rena.com/reports/<repo name>`). If they are:
