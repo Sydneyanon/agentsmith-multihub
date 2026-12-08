@@ -1,0 +1,4040 @@
+{
+  "engine": "hunt-engine v1",
+  "generated": "2026-12-08T17:10:48+00:00",
+  "run_dir": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/wt-hunt/hunt-engine/runs/holdout-tare-B-20261208-153341",
+  "target": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/wt-hunt/hunt-engine/targets/2026-07-tare-hunt",
+  "target_commit": "5bfc01f04f17d774020f99aeeacfa936aeaaa981",
+  "protocol_types": [
+    "vault",
+    "staking",
+    "lending"
+  ],
+  "promise_source": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/wt-hunt/hunt-library/promises.json",
+  "harness_mode": "ai",
+  "properties": [
+    "property_A01_loans_solvent",
+    "property_A02_depositor_not_shortchanged",
+    "property_A03_nav_list_bijection",
+    "property_A06_nav_matches_holdings",
+    "property_D01_decimals_roundtrip",
+    "property_G01_privileged_gated",
+    "property_G04_fund_exact_and_single",
+    "property_G08_payout_to_role",
+    "property_G11_updateNav_gas_bounded",
+    "property_K06_safe_outflow_allowlisted",
+    "property_L01_disburse_only_when_funded",
+    "property_L06_debt_cleared_only_by_payment",
+    "property_O01_approvals_use_fresh_nav",
+    "property_P01_rounding_favours_vault",
+    "property_T01_user_cannot_move_price",
+    "property_X01_ledger_zero_sum",
+    "property_X02_safe_address_prediction",
+    "property_nav_idle_state",
+    "property_noncustodial_and_nft_supply",
+    "property_portfolio_factor_capped",
+    "property_vault_backing",
+    "property_vault_reserve_sums"
+  ],
+  "tool_table": [
+    {
+      "stage": "stage2",
+      "tool": "foundry-invariant",
+      "phase": "short",
+      "rc": 1,
+      "seconds": 369.6,
+      "findings": 1,
+      "extra": {
+        "calls": 1073700
+      }
+    },
+    {
+      "stage": "stage2",
+      "tool": "medusa",
+      "phase": "short",
+      "rc": 0,
+      "seconds": 328.2,
+      "findings": 0,
+      "extra": {
+        "calls": null
+      }
+    },
+    {
+      "stage": "stage2",
+      "tool": "echidna",
+      "phase": "short",
+      "rc": 0,
+      "seconds": 398.9,
+      "findings": 0,
+      "extra": {}
+    },
+    {
+      "stage": "stage2",
+      "tool": "foundry-invariant",
+      "phase": "long",
+      "rc": 1,
+      "seconds": 458.6,
+      "findings": 1,
+      "extra": {
+        "calls": 909000
+      }
+    },
+    {
+      "stage": "stage2",
+      "tool": "medusa",
+      "phase": "long",
+      "rc": 0,
+      "seconds": 412.0,
+      "findings": 0,
+      "extra": {
+        "calls": null
+      }
+    },
+    {
+      "stage": "stage2",
+      "tool": "echidna",
+      "phase": "long",
+      "rc": 0,
+      "seconds": 488.5,
+      "findings": 0,
+      "extra": {}
+    },
+    {
+      "stage": "stage2",
+      "tool": "ityfuzz",
+      "phase": "invariant",
+      "rc": "off-by-default",
+      "seconds": null,
+      "findings": 0,
+      "extra": {
+        "note": "enable with --enable-tool ityfuzz"
+      }
+    },
+    {
+      "stage": "stage3",
+      "tool": "forge-symbolic",
+      "phase": "",
+      "rc": "off-by-default",
+      "seconds": null,
+      "findings": 0,
+      "extra": {
+        "note": "enable with --enable-tool forge-symbolic"
+      }
+    },
+    {
+      "stage": "stage3",
+      "tool": "halmos",
+      "phase": "",
+      "rc": 1,
+      "seconds": 71.0,
+      "findings": 0,
+      "extra": {
+        "passed": 0,
+        "timeouts": 0
+      }
+    },
+    {
+      "stage": "stage3",
+      "tool": "echidna-verify",
+      "phase": "verify",
+      "rc": 0,
+      "seconds": 182.5,
+      "findings": 0,
+      "extra": {
+        "verified": 13,
+        "unknown": 0
+      }
+    },
+    {
+      "stage": "stage3",
+      "tool": "certora",
+      "phase": "",
+      "rc": "skipped",
+      "seconds": null,
+      "findings": 0,
+      "extra": {
+        "reason": "open-source CertoraProver not built locally (install/certora.sh); cloud mode needs a paid/registered CERTORAKEY - not used"
+      }
+    },
+    {
+      "stage": "stage3",
+      "tool": "forge-mutate",
+      "phase": "",
+      "rc": "timeout",
+      "seconds": 76.1,
+      "findings": 0,
+      "extra": {
+        "counts": {
+          "killed": 0,
+          "survived": 0,
+          "invalid": 2,
+          "skipped": 0,
+          "timed_out": 0,
+          "score_pct": null
+        },
+        "note": "mutation run hit its time budget; counts are partial"
+      }
+    }
+  ],
+  "tools_status": {
+    "moneymap": {
+      "status": "ok",
+      "seconds": 3.8,
+      "money_functions": 40,
+      "inherited_lib_folded": 2,
+      "contracts": 13
+    },
+    "slither": {
+      "status": "ok",
+      "seconds": 3.9,
+      "findings": 64,
+      "in_scope": 64
+    },
+    "aderyn": {
+      "status": "ok",
+      "seconds": 1.3,
+      "findings": 146
+    },
+    "wake": {
+      "status": "rc=1 (no json report)",
+      "seconds": 1.9,
+      "findings": 0,
+      "in_scope": 0,
+      "cfg_dot_files": 0
+    },
+    "xchain": {
+      "status": "ok",
+      "seconds": 0.03,
+      "leads": 0
+    }
+  },
+  "stage_seconds": {
+    "stage0": 25.2,
+    "stage1": 13.3,
+    "stage2-harness": 113.0,
+    "stage2": 889.4,
+    "stage3": 259.0,
+    "stage4": 0.0,
+    "new-stages": 199.2
+  },
+  "findings": [
+    {
+      "root_cause_key": "property:property_O01_approvals_use_fresh_nav",
+      "kind": "invariant-break",
+      "property": "property_O01_approvals_use_fresh_nav",
+      "promise": "O01",
+      "found_by": [
+        "foundry-invariant(short)",
+        "foundry-invariant(long)"
+      ],
+      "proven": true,
+      "repro": [
+        {
+          "file": "test/recon/Repro_01_foundry.sol",
+          "status": "Failure"
+        },
+        {
+          "file": "test/recon/Repro_02_foundry.sol",
+          "status": "Failure"
+        }
+      ],
+      "evidence": [
+        "[FAIL: property_O01_approvals_use_fresh_nav] invariant_property_O01_approvals_use_fresh_nav\n\t[Sequence] (original: 402, shrunk: 6)\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=loans_create(uint256,uint256,uint256) args=[0, 0, 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=v_requestDeposit(uint256,uint256,uint256,uint256) args=[0, 0, 1, 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=nft_transfer(uint256,uint256) args=[0, 3]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=v_updateNav(uint256) args=[0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=v_fundLoan(uint256) args=[0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test",
+        "[FAIL: property_O01_approvals_use_fresh_nav] invariant_property_O01_approvals_use_fresh_nav\n\t[Sequence] (original: 254, shrunk: 6)\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=v_requestDeposit(uint256,uint256,uint256,uint256) args=[0, 0, 1, 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=loans_create(uint256,uint256,uint256) args=[0, 0, 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=nft_transfer(uint256,uint256) args=[0, 3]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=v_updateNav(uint256) args=[0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=v_fundLoan(uint256) args=[0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test"
+      ],
+      "in_scope": true,
+      "title": "Invariant broken: property_O01_approvals_use_fresh_nav (promise O01: Prices used by the protocol are fresh: staleness, heartbeat and sequencer checks match each feed's real behaviour.)",
+      "severity_hint": "High/Medium candidate (money invariant)",
+      "status": "PROVEN",
+      "score": 200,
+      "rank": 1
+    },
+    {
+      "root_cause_key": "static:arbitrary-send-erc20:contracts/TrustedSpender.sol:executeTransfer",
+      "kind": "static",
+      "check": "arbitrary-send-erc20",
+      "file": "contracts/TrustedSpender.sol",
+      "line": 84,
+      "function": "executeTransfer",
+      "impact": "High",
+      "title": "arbitrary-send-erc20: TrustedSpender.executeTransfer(address,address,address,uint256) (contracts/TrustedSpender.sol#84-99) uses arbitrary from in transferFrom: IERC20(token).safeTransferFrom(from,to,amount) (contracts/Trus",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 25,
+      "rank": 2
+    },
+    {
+      "root_cause_key": "static:arbitrary-send-erc20:contracts/PortfolioVault.sol:requestRedeem",
+      "kind": "static",
+      "check": "arbitrary-send-erc20",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 728,
+      "function": "requestRedeem",
+      "impact": "High",
+      "title": "arbitrary-send-erc20: PortfolioVault.requestRedeem(uint256,address,address) (contracts/PortfolioVault.sol#728-744) uses arbitrary from in transferFrom: IERC20(address(shareToken)).safeTransferFrom(owner,address(this),share",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 25,
+      "rank": 3
+    },
+    {
+      "root_cause_key": "static:arbitrary-send-erc20:contracts/PortfolioVault.sol:requestDeposit",
+      "kind": "static",
+      "check": "arbitrary-send-erc20",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 602,
+      "function": "requestDeposit",
+      "impact": "High",
+      "title": "arbitrary-send-erc20: PortfolioVault.requestDeposit(uint256,address,address) (contracts/PortfolioVault.sol#602-619) uses arbitrary from in transferFrom: assetToken.safeTransferFrom(owner,address(this),assets) (contracts/Po",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 25,
+      "rank": 4
+    },
+    {
+      "root_cause_key": "static:arbitrary-send-erc20:contracts/TrustedSpender.sol:executeNFTTransfer",
+      "kind": "static",
+      "check": "arbitrary-send-erc20",
+      "file": "contracts/TrustedSpender.sol",
+      "line": 132,
+      "function": "executeNFTTransfer",
+      "impact": "High",
+      "title": "arbitrary-send-erc20: TrustedSpender.executeNFTTransfer(address,address,address,uint256) (contracts/TrustedSpender.sol#132-141) uses arbitrary from in transferFrom: IERC721(collection).transferFrom(from,to,tokenId) (contra",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 25,
+      "rank": 5
+    },
+    {
+      "root_cause_key": "static:arbitrary-send-erc20:contracts/LoansExchange.sol:acceptOffer",
+      "kind": "static",
+      "check": "arbitrary-send-erc20",
+      "file": "contracts/LoansExchange.sol",
+      "line": 102,
+      "function": "acceptOffer",
+      "impact": "High",
+      "title": "arbitrary-send-erc20: LoansExchange.acceptOffer(uint64) (contracts/LoansExchange.sol#102-129) uses arbitrary from in transferFrom: LOANS_NFT.transferFrom(seller,msg.sender,uint256(loanIds[i])) (contracts/LoansExchange.sol#",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 25,
+      "rank": 6
+    },
+    {
+      "root_cause_key": "static:reentrancy-no-eth:contracts/PortfolioVault.sol:transferLoans",
+      "kind": "static",
+      "check": "reentrancy-no-eth",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 574,
+      "function": "transferLoans",
+      "impact": "Medium",
+      "title": "reentrancy-no-eth: Reentrancy in PortfolioVault.transferLoans(uint64[],address) (contracts/PortfolioVault.sol#574-585):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 18,
+      "rank": 7
+    },
+    {
+      "root_cause_key": "static:uninitialized-local:contracts/Loans.sol:originatorWithdraw",
+      "kind": "static",
+      "check": "uninitialized-local",
+      "file": "contracts/Loans.sol",
+      "line": 815,
+      "function": "originatorWithdraw",
+      "impact": "Medium",
+      "title": "uninitialized-local: Loans.originatorWithdraw(uint64[],uint48,bytes32).originatorAddress (contracts/Loans.sol#815) is a local variable never initialized",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 18,
+      "rank": 8
+    },
+    {
+      "root_cause_key": "static:uninitialized-local:contracts/Loans.sol:servicerWithdraw",
+      "kind": "static",
+      "check": "uninitialized-local",
+      "file": "contracts/Loans.sol",
+      "line": 670,
+      "function": "servicerWithdraw",
+      "impact": "Medium",
+      "title": "uninitialized-local: Loans.servicerWithdraw(uint64[],uint48,bytes32).servicerAddress (contracts/Loans.sol#670) is a local variable never initialized",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 18,
+      "rank": 9
+    },
+    {
+      "kind": "new-stage",
+      "stage_name": "untested_money",
+      "title": "[untested_money] Loans.rescueERC20Tokens: 1/1 money-line mutants survive the property suite",
+      "found_by": [
+        "untested_money"
+      ],
+      "function": "rescueERC20Tokens",
+      "file": null,
+      "line": null,
+      "property": null,
+      "promises": [],
+      "evidence": [
+        "L35 >= -> >: rescued = amount >= balance ? balance : amount;  =>  rescued = amount > balance ? balance : amount;"
+      ],
+      "proven": false,
+      "known": false,
+      "impact": "Medium",
+      "on_money_map": true,
+      "repro": [],
+      "score": 17.2,
+      "status": "LEAD",
+      "severity_hint": "Medium",
+      "rank": 10
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/LoansExchange.sol:78",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/LoansExchange.sol",
+      "line": 78,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 11
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/LoansExchange.sol:84",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/LoansExchange.sol",
+      "line": 84,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 12
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/LoansExchange.sol:85",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/LoansExchange.sol",
+      "line": 85,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 13
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/LoansExchange.sol:87",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/LoansExchange.sol",
+      "line": 87,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 14
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/LoansNFT.sol:39",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/LoansNFT.sol",
+      "line": 39,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 15
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/LoansNFT.sol:40",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/LoansNFT.sol",
+      "line": 40,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 16
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/LoansNFT.sol:54",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/LoansNFT.sol",
+      "line": 54,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 17
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/PortfolioVault.sol:253",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 253,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 18
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/PortfolioVault.sol:254",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 254,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 19
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/PortfolioVault.sol:286",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 286,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 20
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/PortfolioVault.sol:308",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 308,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 21
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/PortfolioVault.sol:315",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 315,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 22
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/PortfolioVault.sol:340",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 340,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 23
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/PortfolioVault.sol:369",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 369,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 24
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/PortfolioVault.sol:506",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 506,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 25
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/PortfolioVault.sol:507",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 507,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 26
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/PortfolioVault.sol:508",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 508,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 27
+    },
+    {
+      "root_cause_key": "static:reentrancy-state-change:contracts/SmartAccountFactory.sol:81",
+      "kind": "static",
+      "check": "reentrancy-state-change",
+      "file": "contracts/SmartAccountFactory.sol",
+      "line": 81,
+      "function": null,
+      "impact": "High",
+      "title": "reentrancy-state-change: Reentrancy: State change after external call",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 15,
+      "rank": 28
+    },
+    {
+      "root_cause_key": "static:calls-loop:contracts/LoansExchange.sol:acceptOffer",
+      "kind": "static",
+      "check": "calls-loop",
+      "file": "contracts/LoansExchange.sol",
+      "line": 102,
+      "function": "acceptOffer",
+      "impact": "Low",
+      "title": "calls-loop: LoansExchange.acceptOffer(uint64) (contracts/LoansExchange.sol#102-129) has external calls inside a loop: LOANS_NFT.transferFrom(seller,msg.sender,uint256(loanIds[i])) (contracts/LoansExchange.sol#120",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 29
+    },
+    {
+      "root_cause_key": "static:calls-loop:contracts/PortfolioVault.sol:transferLoans",
+      "kind": "static",
+      "check": "calls-loop",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 574,
+      "function": "transferLoans",
+      "impact": "Low",
+      "title": "calls-loop: PortfolioVault.transferLoans(uint64[],address) (contracts/PortfolioVault.sol#574-585) has external calls inside a loop: IERC721(address(loansNFT)).transferFrom(address(this),recipient,uint256(loanId))",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 30
+    },
+    {
+      "root_cause_key": "static:calls-loop:contracts/Loans.sol:investorWithdraw",
+      "kind": "static",
+      "check": "calls-loop",
+      "file": "contracts/Loans.sol",
+      "line": 852,
+      "function": "investorWithdraw",
+      "impact": "Low",
+      "title": "calls-loop: Loans.investorWithdraw(uint64[],uint48,bytes32) (contracts/Loans.sol#852-896) has external calls inside a loop: (loanInvestor,loanUnlocker) = nft.ownerAndUnlocker(uint256(loanId)) (contracts/Loans.sol",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 31
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:contracts/PortfolioVault.sol:approveRedemption",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 358,
+      "function": "approveRedemption",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in PortfolioVault.approveRedemption(address,uint256) (contracts/PortfolioVault.sol#358-386):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 32
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:contracts/TrustedSpender.sol:executeNFTTransfer",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "contracts/TrustedSpender.sol",
+      "line": 132,
+      "function": "executeNFTTransfer",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in TrustedSpender.executeNFTTransfer(address,address,address,uint256) (contracts/TrustedSpender.sol#132-141):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 33
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:contracts/misc/Rescuable.sol:rescueERC721Tokens",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "contracts/misc/Rescuable.sol",
+      "line": 43,
+      "function": "rescueERC721Tokens",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in Rescuable.rescueERC721Tokens(address,uint256) (contracts/misc/Rescuable.sol#43-47):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 34
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:contracts/PortfolioVault.sol:approveDeposit",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 329,
+      "function": "approveDeposit",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in PortfolioVault.approveDeposit(address,uint256) (contracts/PortfolioVault.sol#329-355):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 35
+    },
+    {
+      "root_cause_key": "static:timestamp:contracts/LoansExchange.sol:acceptOffer",
+      "kind": "static",
+      "check": "timestamp",
+      "file": "contracts/LoansExchange.sol",
+      "line": 102,
+      "function": "acceptOffer",
+      "impact": "Low",
+      "title": "timestamp: LoansExchange.acceptOffer(uint64) (contracts/LoansExchange.sol#102-129) uses timestamp for comparisons",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 36
+    },
+    {
+      "root_cause_key": "static:timestamp:contracts/TrustedSpender.sol:executeNFTTransfer",
+      "kind": "static",
+      "check": "timestamp",
+      "file": "contracts/TrustedSpender.sol",
+      "line": 132,
+      "function": "executeNFTTransfer",
+      "impact": "Low",
+      "title": "timestamp: TrustedSpender.executeNFTTransfer(address,address,address,uint256) (contracts/TrustedSpender.sol#132-141) uses timestamp for comparisons",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 37
+    },
+    {
+      "root_cause_key": "static:timestamp:contracts/TrustedSpender.sol:executeTransfer",
+      "kind": "static",
+      "check": "timestamp",
+      "file": "contracts/TrustedSpender.sol",
+      "line": 84,
+      "function": "executeTransfer",
+      "impact": "Low",
+      "title": "timestamp: TrustedSpender.executeTransfer(address,address,address,uint256) (contracts/TrustedSpender.sol#84-99) uses timestamp for comparisons",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 38
+    },
+    {
+      "root_cause_key": "static:incorrect-equality:contracts/PortfolioVault.sol:updateNav",
+      "kind": "static",
+      "check": "incorrect-equality",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 245,
+      "function": "updateNav",
+      "impact": "Medium",
+      "title": "incorrect-equality: PortfolioVault.updateNav(uint256) (contracts/PortfolioVault.sol#245-326) uses a dangerous strict equality:",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 8,
+      "rank": 39
+    },
+    {
+      "root_cause_key": "static:incorrect-equality:contracts/PortfolioVault.sol:convertToAssets",
+      "kind": "static",
+      "check": "incorrect-equality",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 871,
+      "function": "convertToAssets",
+      "impact": "Medium",
+      "title": "incorrect-equality: PortfolioVault.convertToAssets(uint256) (contracts/PortfolioVault.sol#871-874) uses a dangerous strict equality:",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 8,
+      "rank": 40
+    },
+    {
+      "root_cause_key": "static:incorrect-equality:contracts/PortfolioVault.sol:_requireIdleNav",
+      "kind": "static",
+      "check": "incorrect-equality",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 1102,
+      "function": "_requireIdleNav",
+      "impact": "Medium",
+      "title": "incorrect-equality: PortfolioVault._requireIdleNav() (contracts/PortfolioVault.sol#1102-1104) uses a dangerous strict equality:",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 8,
+      "rank": 41
+    },
+    {
+      "root_cause_key": "static:incorrect-equality:contracts/PortfolioVault.sol:convertToShares",
+      "kind": "static",
+      "check": "incorrect-equality",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 862,
+      "function": "convertToShares",
+      "impact": "Medium",
+      "title": "incorrect-equality: PortfolioVault.convertToShares(uint256) (contracts/PortfolioVault.sol#862-865) uses a dangerous strict equality:",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 8,
+      "rank": 42
+    },
+    {
+      "root_cause_key": "static:incorrect-equality:contracts/PortfolioVault.sol:_requireFreshNav",
+      "kind": "static",
+      "check": "incorrect-equality",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 1090,
+      "function": "_requireFreshNav",
+      "impact": "Medium",
+      "title": "incorrect-equality: PortfolioVault._requireFreshNav() (contracts/PortfolioVault.sol#1090-1099) uses a dangerous strict equality:",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 8,
+      "rank": 43
+    },
+    {
+      "root_cause_key": "static:reentrancy-no-eth:contracts/PortfolioVault.sol:_fundLoans",
+      "kind": "static",
+      "check": "reentrancy-no-eth",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 1015,
+      "function": "_fundLoans",
+      "impact": "Medium",
+      "title": "reentrancy-no-eth: Reentrancy in PortfolioVault._fundLoans(uint64[],int128[],uint48,bytes32) (contracts/PortfolioVault.sol#1015-1038):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 8,
+      "rank": 44
+    },
+    {
+      "root_cause_key": "static:uninitialized-local:contracts/PortfolioVault.sol:removeLoansFromNav",
+      "kind": "static",
+      "check": "uninitialized-local",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 458,
+      "function": "removeLoansFromNav",
+      "impact": "Medium",
+      "title": "uninitialized-local: PortfolioVault.removeLoansFromNav(uint64[]).changed (contracts/PortfolioVault.sol#458) is a local variable never initialized",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 8,
+      "rank": 45
+    },
+    {
+      "root_cause_key": "static:uninitialized-local:contracts/PortfolioVault.sol:_fundLoans",
+      "kind": "static",
+      "check": "uninitialized-local",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 1019,
+      "function": "_fundLoans",
+      "impact": "Medium",
+      "title": "uninitialized-local: PortfolioVault._fundLoans(uint64[],int128[],uint48,bytes32).totalAmount (contracts/PortfolioVault.sol#1019) is a local variable never initialized",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 8,
+      "rank": 46
+    },
+    {
+      "root_cause_key": "static:uninitialized-local:contracts/PortfolioVault.sol:addLoansToNav",
+      "kind": "static",
+      "check": "uninitialized-local",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 439,
+      "function": "addLoansToNav",
+      "impact": "Medium",
+      "title": "uninitialized-local: PortfolioVault.addLoansToNav(uint64[]).changed (contracts/PortfolioVault.sol#439) is a local variable never initialized",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 8,
+      "rank": 47
+    },
+    {
+      "root_cause_key": "static:missing-zero-check:contracts/SmartAccountFactory.sol:constructor",
+      "kind": "static",
+      "check": "missing-zero-check",
+      "file": "contracts/SmartAccountFactory.sol",
+      "line": 45,
+      "function": "constructor",
+      "impact": "Low",
+      "title": "missing-zero-check: SmartAccountFactory.constructor(address,address,address,address)._safeSingleton (contracts/SmartAccountFactory.sol#45) lacks a zero-check on :",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 48
+    },
+    {
+      "root_cause_key": "static:calls-loop:contracts/LoansExchange.sol:createOffer",
+      "kind": "static",
+      "check": "calls-loop",
+      "file": "contracts/LoansExchange.sol",
+      "line": 68,
+      "function": "createOffer",
+      "impact": "Low",
+      "title": "calls-loop: LoansExchange.createOffer(address,uint128,uint48,uint64[]) (contracts/LoansExchange.sol#68-99) has external calls inside a loop: require(bool,error)(LOANS_NFT.getLocked(uint256(loanId)) == address(0),",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 49
+    },
+    {
+      "root_cause_key": "static:calls-loop:contracts/SmartAccountFactory.sol:configureSmartAccount",
+      "kind": "static",
+      "check": "calls-loop",
+      "file": "contracts/SmartAccountFactory.sol",
+      "line": 91,
+      "function": "configureSmartAccount",
+      "impact": "Low",
+      "title": "calls-loop: SmartAccountFactory.configureSmartAccount(address[],address[],address[],address[],uint48) (contracts/SmartAccountFactory.sol#91-136) has external calls inside a loop: ITrustedSpender(TRUSTED_SPENDER).",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 50
+    },
+    {
+      "root_cause_key": "static:calls-loop:contracts/TrustedCalls.sol:executeTrustedCallBatch",
+      "kind": "static",
+      "check": "calls-loop",
+      "file": "contracts/TrustedCalls.sol",
+      "line": 129,
+      "function": "executeTrustedCallBatch",
+      "impact": "Low",
+      "title": "calls-loop: TrustedCalls.executeTrustedCallBatch(address,address[],bytes[]) (contracts/TrustedCalls.sol#129-159) has external calls inside a loop: (success,returnData) = IModuleManager(address(safe)).execTransact",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 51
+    },
+    {
+      "root_cause_key": "static:calls-loop:contracts/LoansExchange.sol:_unlockLoans",
+      "kind": "static",
+      "check": "calls-loop",
+      "file": "contracts/LoansExchange.sol",
+      "line": 172,
+      "function": "_unlockLoans",
+      "impact": "Low",
+      "title": "calls-loop: LoansExchange._unlockLoans(uint64[]) (contracts/LoansExchange.sol#172-178) has external calls inside a loop: LOANS_NFT.unlock(uint256(loanIds[i])) (contracts/LoansExchange.sol#176)",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 52
+    },
+    {
+      "root_cause_key": "static:calls-loop:contracts/PortfolioVault.sol:acceptSaleOffer",
+      "kind": "static",
+      "check": "calls-loop",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 536,
+      "function": "acceptSaleOffer",
+      "impact": "Low",
+      "title": "calls-loop: PortfolioVault.acceptSaleOffer(uint64) (contracts/PortfolioVault.sol#536-552) has external calls inside a loop: require(bool,error)(loansNFT.ownerOf(uint256(loanId)) == address(this),revert LoanNotOwn",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 53
+    },
+    {
+      "root_cause_key": "static:calls-loop:contracts/PortfolioVault.sol:_fundLoans",
+      "kind": "static",
+      "check": "calls-loop",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 1015,
+      "function": "_fundLoans",
+      "impact": "Low",
+      "title": "calls-loop: PortfolioVault._fundLoans(uint64[],int128[],uint48,bytes32) (contracts/PortfolioVault.sol#1015-1038) has external calls inside a loop: entryIndex = loans.fund(loanId,amount_scope_1,timestamp,ref) (con",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 54
+    },
+    {
+      "root_cause_key": "static:calls-loop:contracts/PortfolioVault.sol:addLoansToNav",
+      "kind": "static",
+      "check": "calls-loop",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 437,
+      "function": "addLoansToNav",
+      "impact": "Low",
+      "title": "calls-loop: PortfolioVault.addLoansToNav(uint64[]) (contracts/PortfolioVault.sol#437-453) has external calls inside a loop: require(bool,error)(loansNFT.ownerOf(uint256(loanId)) == address(this),revert LoanNotOwn",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 55
+    },
+    {
+      "root_cause_key": "static:calls-loop:contracts/PortfolioVault.sol:updateNav",
+      "kind": "static",
+      "check": "calls-loop",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 245,
+      "function": "updateNav",
+      "impact": "Low",
+      "title": "calls-loop: PortfolioVault.updateNav(uint256) (contracts/PortfolioVault.sol#245-326) has external calls inside a loop: owner = loansNFT_.ownerOf(uint256(loanId)) (contracts/PortfolioVault.sol#286-290)",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 56
+    },
+    {
+      "root_cause_key": "static:calls-loop:contracts/PortfolioVault.sol:createSaleOffer",
+      "kind": "static",
+      "check": "calls-loop",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 555,
+      "function": "createSaleOffer",
+      "impact": "Low",
+      "title": "calls-loop: PortfolioVault.createSaleOffer(address,uint128,uint48,uint64[]) (contracts/PortfolioVault.sol#555-566) has external calls inside a loop: IERC721(address(loansNFT)).approve(address(exchange),uint256(lo",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 57
+    },
+    {
+      "root_cause_key": "static:reentrancy-benign:contracts/Loans.sol:_create",
+      "kind": "static",
+      "check": "reentrancy-benign",
+      "file": "contracts/Loans.sol",
+      "line": 138,
+      "function": "_create",
+      "impact": "Low",
+      "title": "reentrancy-benign: Reentrancy in Loans._create(address,address,address,address,int128,uint48) (contracts/Loans.sol#138-178):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 58
+    },
+    {
+      "root_cause_key": "static:reentrancy-benign:contracts/PortfolioVault.sol:collectCashflows",
+      "kind": "static",
+      "check": "reentrancy-benign",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 389,
+      "function": "collectCashflows",
+      "impact": "Low",
+      "title": "reentrancy-benign: Reentrancy in PortfolioVault.collectCashflows(uint64[],bytes32) (contracts/PortfolioVault.sol#389-408):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 59
+    },
+    {
+      "root_cause_key": "static:reentrancy-benign:contracts/PortfolioVault.sol:_fundLoans",
+      "kind": "static",
+      "check": "reentrancy-benign",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 1015,
+      "function": "_fundLoans",
+      "impact": "Low",
+      "title": "reentrancy-benign: Reentrancy in PortfolioVault._fundLoans(uint64[],int128[],uint48,bytes32) (contracts/PortfolioVault.sol#1015-1038):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 60
+    },
+    {
+      "root_cause_key": "static:reentrancy-benign:contracts/PortfolioVault.sol:acceptSaleOffer",
+      "kind": "static",
+      "check": "reentrancy-benign",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 536,
+      "function": "acceptSaleOffer",
+      "impact": "Low",
+      "title": "reentrancy-benign: Reentrancy in PortfolioVault.acceptSaleOffer(uint64) (contracts/PortfolioVault.sol#536-552):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 61
+    },
+    {
+      "root_cause_key": "static:reentrancy-benign:contracts/LoansExchange.sol:createOffer",
+      "kind": "static",
+      "check": "reentrancy-benign",
+      "file": "contracts/LoansExchange.sol",
+      "line": 68,
+      "function": "createOffer",
+      "impact": "Low",
+      "title": "reentrancy-benign: Reentrancy in LoansExchange.createOffer(address,uint128,uint48,uint64[]) (contracts/LoansExchange.sol#68-99):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 62
+    },
+    {
+      "root_cause_key": "static:reentrancy-benign:contracts/SmartAccountFactory.sol:deploySmartAccount",
+      "kind": "static",
+      "check": "reentrancy-benign",
+      "file": "contracts/SmartAccountFactory.sol",
+      "line": 53,
+      "function": "deploySmartAccount",
+      "impact": "Low",
+      "title": "reentrancy-benign: Reentrancy in SmartAccountFactory.deploySmartAccount(address[],address[],address[],address[],uint48,address[],uint256) (contracts/SmartAccountFactory.sol#53-88):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 63
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:contracts/Loans.sol:_create",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "contracts/Loans.sol",
+      "line": 138,
+      "function": "_create",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in Loans._create(address,address,address,address,int128,uint48) (contracts/Loans.sol#138-178):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 64
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:contracts/LoansNFT.sol:forceTransfer",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "contracts/LoansNFT.sol",
+      "line": 61,
+      "function": "forceTransfer",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in LoansNFT.forceTransfer(address,address,uint256) (contracts/LoansNFT.sol#61-77):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 65
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:contracts/SmartAccountFactory.sol:deploySmartAccount",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "contracts/SmartAccountFactory.sol",
+      "line": 53,
+      "function": "deploySmartAccount",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in SmartAccountFactory.deploySmartAccount(address[],address[],address[],address[],uint48,address[],uint256) (contracts/SmartAccountFactory.sol#53-88):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 66
+    },
+    {
+      "root_cause_key": "static:timestamp:contracts/NavCalculator.sol:_bucketFactor",
+      "kind": "static",
+      "check": "timestamp",
+      "file": "contracts/NavCalculator.sol",
+      "line": 148,
+      "function": "_bucketFactor",
+      "impact": "Low",
+      "title": "timestamp: NavCalculator._bucketFactor(LoanStatus,uint48) (contracts/NavCalculator.sol#148-164) uses timestamp for comparisons",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 67
+    },
+    {
+      "root_cause_key": "static:timestamp:contracts/PortfolioVault.sol:_requireFreshNav",
+      "kind": "static",
+      "check": "timestamp",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 1090,
+      "function": "_requireFreshNav",
+      "impact": "Low",
+      "title": "timestamp: PortfolioVault._requireFreshNav() (contracts/PortfolioVault.sol#1090-1099) uses timestamp for comparisons",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 68
+    },
+    {
+      "root_cause_key": "static:timestamp:contracts/PortfolioVault.sol:_requireIdleNav",
+      "kind": "static",
+      "check": "timestamp",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 1102,
+      "function": "_requireIdleNav",
+      "impact": "Low",
+      "title": "timestamp: PortfolioVault._requireIdleNav() (contracts/PortfolioVault.sol#1102-1104) uses timestamp for comparisons",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 69
+    },
+    {
+      "root_cause_key": "static:timestamp:contracts/LoansExchange.sol:createOffer",
+      "kind": "static",
+      "check": "timestamp",
+      "file": "contracts/LoansExchange.sol",
+      "line": 68,
+      "function": "createOffer",
+      "impact": "Low",
+      "title": "timestamp: LoansExchange.createOffer(address,uint128,uint48,uint64[]) (contracts/LoansExchange.sol#68-99) uses timestamp for comparisons",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 70
+    },
+    {
+      "root_cause_key": "static:timestamp:contracts/PortfolioVault.sol:updateNav",
+      "kind": "static",
+      "check": "timestamp",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 245,
+      "function": "updateNav",
+      "impact": "Low",
+      "title": "timestamp: PortfolioVault.updateNav(uint256) (contracts/PortfolioVault.sol#245-326) uses timestamp for comparisons",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 71
+    },
+    {
+      "root_cause_key": "static:timestamp:contracts/TrustedSpender.sol:setNFTAllowance",
+      "kind": "static",
+      "check": "timestamp",
+      "file": "contracts/TrustedSpender.sol",
+      "line": 117,
+      "function": "setNFTAllowance",
+      "impact": "Low",
+      "title": "timestamp: TrustedSpender.setNFTAllowance(address,address,address,bool,uint48) (contracts/TrustedSpender.sol#117-129) uses timestamp for comparisons",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 72
+    },
+    {
+      "root_cause_key": "static:timestamp:contracts/TrustedSpender.sol:isNFTTransferAllowed",
+      "kind": "static",
+      "check": "timestamp",
+      "file": "contracts/TrustedSpender.sol",
+      "line": 154,
+      "function": "isNFTTransferAllowed",
+      "impact": "Low",
+      "title": "timestamp: TrustedSpender.isNFTTransferAllowed(address,address,address) (contracts/TrustedSpender.sol#154-157) uses timestamp for comparisons",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 73
+    },
+    {
+      "root_cause_key": "static:timestamp:contracts/TrustedSpender.sol:setAllowance",
+      "kind": "static",
+      "check": "timestamp",
+      "file": "contracts/TrustedSpender.sol",
+      "line": 69,
+      "function": "setAllowance",
+      "impact": "Low",
+      "title": "timestamp: TrustedSpender.setAllowance(address,address,address,uint208,uint48) (contracts/TrustedSpender.sol#69-81) uses timestamp for comparisons",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 74
+    },
+    {
+      "root_cause_key": "static:timestamp:contracts/SmartAccountFactory.sol:deploySmartAccount",
+      "kind": "static",
+      "check": "timestamp",
+      "file": "contracts/SmartAccountFactory.sol",
+      "line": 53,
+      "function": "deploySmartAccount",
+      "impact": "Low",
+      "title": "timestamp: SmartAccountFactory.deploySmartAccount(address[],address[],address[],address[],uint48,address[],uint256) (contracts/SmartAccountFactory.sol#53-88) uses timestamp for comparisons",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 75
+    },
+    {
+      "root_cause_key": "static:centralization-risk:contracts/Loans.sol:224",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "contracts/Loans.sol",
+      "line": 224,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 76
+    },
+    {
+      "root_cause_key": "static:centralization-risk:contracts/LoansExchange.sol:132",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "contracts/LoansExchange.sol",
+      "line": 132,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 77
+    },
+    {
+      "root_cause_key": "static:centralization-risk:contracts/NavCalculator.sol:103",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "contracts/NavCalculator.sol",
+      "line": 103,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 78
+    },
+    {
+      "root_cause_key": "static:centralization-risk:contracts/NavCalculator.sol:110",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "contracts/NavCalculator.sol",
+      "line": 110,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 79
+    },
+    {
+      "root_cause_key": "static:centralization-risk:contracts/NavCalculator.sol:126",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "contracts/NavCalculator.sol",
+      "line": 126,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 80
+    },
+    {
+      "root_cause_key": "static:centralization-risk:contracts/PortfolioVault.sol:332",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 332,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 81
+    },
+    {
+      "root_cause_key": "static:centralization-risk:contracts/PortfolioVault.sol:361",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 361,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 82
+    },
+    {
+      "root_cause_key": "static:centralization-risk:contracts/PortfolioVault.sol:416",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 416,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 83
+    },
+    {
+      "root_cause_key": "static:centralization-risk:contracts/PortfolioVault.sol:430",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 430,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 84
+    },
+    {
+      "root_cause_key": "static:centralization-risk:contracts/PortfolioVault.sol:437",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 437,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 85
+    },
+    {
+      "root_cause_key": "static:centralization-risk:contracts/PortfolioVault.sol:456",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 456,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 86
+    },
+    {
+      "root_cause_key": "static:centralization-risk:contracts/PortfolioVault.sol:474",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 474,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 87
+    },
+    {
+      "root_cause_key": "static:centralization-risk:contracts/PortfolioVault.sol:485",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 485,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 88
+    },
+    {
+      "root_cause_key": "static:centralization-risk:contracts/PortfolioVault.sol:503",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 503,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 89
+    },
+    {
+      "root_cause_key": "static:centralization-risk:contracts/PortfolioVault.sol:536",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 536,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 90
+    },
+    {
+      "root_cause_key": "static:centralization-risk:contracts/PortfolioVault.sol:560",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 560,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 91
+    },
+    {
+      "root_cause_key": "static:centralization-risk:contracts/PortfolioVault.sol:569",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 569,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 92
+    },
+    {
+      "root_cause_key": "static:centralization-risk:contracts/PortfolioVault.sol:577",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 577,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 93
+    },
+    {
+      "root_cause_key": "static:centralization-risk:contracts/TrustedCalls.sol:52",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "contracts/TrustedCalls.sol",
+      "line": 52,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 94
+    },
+    {
+      "root_cause_key": "static:centralization-risk:contracts/TrustedCalls.sol:65",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "contracts/TrustedCalls.sol",
+      "line": 65,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 95
+    },
+    {
+      "root_cause_key": "static:centralization-risk:contracts/VaultShareToken.sol:89",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "contracts/VaultShareToken.sol",
+      "line": 89,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 96
+    },
+    {
+      "root_cause_key": "static:centralization-risk:contracts/VaultShareToken.sol:103",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "contracts/VaultShareToken.sol",
+      "line": 103,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 97
+    },
+    {
+      "root_cause_key": "static:centralization-risk:contracts/VaultShareToken.sol:108",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "contracts/VaultShareToken.sol",
+      "line": 108,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 98
+    },
+    {
+      "root_cause_key": "static:centralization-risk:contracts/misc/GuardianAccessControl.sol:18",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "contracts/misc/GuardianAccessControl.sol",
+      "line": 18,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 99
+    },
+    {
+      "root_cause_key": "static:centralization-risk:contracts/misc/GuardianAccessControl.sol:43",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "contracts/misc/GuardianAccessControl.sol",
+      "line": 43,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 100
+    },
+    {
+      "root_cause_key": "static:centralization-risk:contracts/misc/GuardianAccessControl.sol:58",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "contracts/misc/GuardianAccessControl.sol",
+      "line": 58,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 101
+    },
+    {
+      "root_cause_key": "static:centralization-risk:contracts/misc/LoansAuth.sol:69",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "contracts/misc/LoansAuth.sol",
+      "line": 69,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 102
+    },
+    {
+      "root_cause_key": "static:centralization-risk:contracts/misc/LoansAuth.sol:83",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "contracts/misc/LoansAuth.sol",
+      "line": 83,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 103
+    },
+    {
+      "root_cause_key": "static:centralization-risk:contracts/misc/Rescuable.sol:22",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "contracts/misc/Rescuable.sol",
+      "line": 22,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 104
+    },
+    {
+      "root_cause_key": "static:centralization-risk:contracts/misc/Rescuable.sol:32",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "contracts/misc/Rescuable.sol",
+      "line": 32,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 105
+    },
+    {
+      "root_cause_key": "static:centralization-risk:contracts/misc/Rescuable.sol:43",
+      "kind": "static",
+      "check": "centralization-risk",
+      "file": "contracts/misc/Rescuable.sol",
+      "line": 43,
+      "function": null,
+      "impact": "Low",
+      "title": "centralization-risk: Centralization Risk",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 106
+    },
+    {
+      "root_cause_key": "static:costly-loop:contracts/Loans.sol:673",
+      "kind": "static",
+      "check": "costly-loop",
+      "file": "contracts/Loans.sol",
+      "line": 673,
+      "function": null,
+      "impact": "Low",
+      "title": "costly-loop: Costly operations inside loop",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 107
+    },
+    {
+      "root_cause_key": "static:costly-loop:contracts/Loans.sol:756",
+      "kind": "static",
+      "check": "costly-loop",
+      "file": "contracts/Loans.sol",
+      "line": 756,
+      "function": null,
+      "impact": "Low",
+      "title": "costly-loop: Costly operations inside loop",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 108
+    },
+    {
+      "root_cause_key": "static:costly-loop:contracts/Loans.sol:818",
+      "kind": "static",
+      "check": "costly-loop",
+      "file": "contracts/Loans.sol",
+      "line": 818,
+      "function": null,
+      "impact": "Low",
+      "title": "costly-loop: Costly operations inside loop",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 109
+    },
+    {
+      "root_cause_key": "static:costly-loop:contracts/Loans.sol:881",
+      "kind": "static",
+      "check": "costly-loop",
+      "file": "contracts/Loans.sol",
+      "line": 881,
+      "function": null,
+      "impact": "Low",
+      "title": "costly-loop: Costly operations inside loop",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 110
+    },
+    {
+      "root_cause_key": "static:costly-loop:contracts/PortfolioVault.sol:280",
+      "kind": "static",
+      "check": "costly-loop",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 280,
+      "function": null,
+      "impact": "Low",
+      "title": "costly-loop: Costly operations inside loop",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 111
+    },
+    {
+      "root_cause_key": "static:costly-loop:contracts/PortfolioVault.sol:441",
+      "kind": "static",
+      "check": "costly-loop",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 441,
+      "function": null,
+      "impact": "Low",
+      "title": "costly-loop: Costly operations inside loop",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 112
+    },
+    {
+      "root_cause_key": "static:costly-loop:contracts/PortfolioVault.sol:460",
+      "kind": "static",
+      "check": "costly-loop",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 460,
+      "function": null,
+      "impact": "Low",
+      "title": "costly-loop: Costly operations inside loop",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 113
+    },
+    {
+      "root_cause_key": "static:costly-loop:contracts/PortfolioVault.sol:547",
+      "kind": "static",
+      "check": "costly-loop",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 547,
+      "function": null,
+      "impact": "Low",
+      "title": "costly-loop: Costly operations inside loop",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 114
+    },
+    {
+      "root_cause_key": "static:costly-loop:contracts/PortfolioVault.sol:580",
+      "kind": "static",
+      "check": "costly-loop",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 580,
+      "function": null,
+      "impact": "Low",
+      "title": "costly-loop: Costly operations inside loop",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 115
+    },
+    {
+      "root_cause_key": "static:costly-loop:contracts/PortfolioVault.sol:1028",
+      "kind": "static",
+      "check": "costly-loop",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 1028,
+      "function": null,
+      "impact": "Low",
+      "title": "costly-loop: Costly operations inside loop",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 116
+    },
+    {
+      "root_cause_key": "static:costly-loop:contracts/PortfolioVault.sol:1074",
+      "kind": "static",
+      "check": "costly-loop",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 1074,
+      "function": null,
+      "impact": "Low",
+      "title": "costly-loop: Costly operations inside loop",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 117
+    },
+    {
+      "root_cause_key": "static:costly-loop:contracts/TrustedCalls.sol:70",
+      "kind": "static",
+      "check": "costly-loop",
+      "file": "contracts/TrustedCalls.sol",
+      "line": 70,
+      "function": null,
+      "impact": "Low",
+      "title": "costly-loop: Costly operations inside loop",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 118
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/LoansLedger.sol:73",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/LoansLedger.sol",
+      "line": 73,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 119
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/LoansLedger.sol:89",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/LoansLedger.sol",
+      "line": 89,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 120
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/LoansLedger.sol:170",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/LoansLedger.sol",
+      "line": 170,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 121
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/NavCalculator.sol:50",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/NavCalculator.sol",
+      "line": 50,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 122
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/NavCalculator.sol:56",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/NavCalculator.sol",
+      "line": 56,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 123
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/TrustedCalls.sol:110",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/TrustedCalls.sol",
+      "line": 110,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 124
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/TrustedCalls.sol:111",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/TrustedCalls.sol",
+      "line": 111,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 125
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/TrustedCalls.sol:143",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/TrustedCalls.sol",
+      "line": 143,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 126
+    },
+    {
+      "root_cause_key": "static:literal-instead-of-constant:contracts/TrustedCalls.sol:144",
+      "kind": "static",
+      "check": "literal-instead-of-constant",
+      "file": "contracts/TrustedCalls.sol",
+      "line": 144,
+      "function": null,
+      "impact": "Low",
+      "title": "literal-instead-of-constant: Literal Instead of Constant",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 127
+    },
+    {
+      "root_cause_key": "static:modifier-used-only-once:contracts/Loans.sol:98",
+      "kind": "static",
+      "check": "modifier-used-only-once",
+      "file": "contracts/Loans.sol",
+      "line": 98,
+      "function": null,
+      "impact": "Low",
+      "title": "modifier-used-only-once: Modifier Invoked Only Once",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 128
+    },
+    {
+      "root_cause_key": "static:modifier-used-only-once:contracts/TrustedCalls.sol:32",
+      "kind": "static",
+      "check": "modifier-used-only-once",
+      "file": "contracts/TrustedCalls.sol",
+      "line": 32,
+      "function": null,
+      "impact": "Low",
+      "title": "modifier-used-only-once: Modifier Invoked Only Once",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 129
+    },
+    {
+      "root_cause_key": "static:modifier-used-only-once:contracts/TrustedCalls.sol:41",
+      "kind": "static",
+      "check": "modifier-used-only-once",
+      "file": "contracts/TrustedCalls.sol",
+      "line": 41,
+      "function": null,
+      "impact": "Low",
+      "title": "modifier-used-only-once: Modifier Invoked Only Once",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 130
+    },
+    {
+      "root_cause_key": "static:modifier-used-only-once:contracts/TrustedSpender.sol:35",
+      "kind": "static",
+      "check": "modifier-used-only-once",
+      "file": "contracts/TrustedSpender.sol",
+      "line": 35,
+      "function": null,
+      "impact": "Low",
+      "title": "modifier-used-only-once: Modifier Invoked Only Once",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 131
+    },
+    {
+      "root_cause_key": "static:non-reentrant-not-first:contracts/Loans.sol:308",
+      "kind": "static",
+      "check": "non-reentrant-not-first",
+      "file": "contracts/Loans.sol",
+      "line": 308,
+      "function": null,
+      "impact": "Low",
+      "title": "non-reentrant-not-first: `nonReentrant` is Not the First Modifier",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 132
+    },
+    {
+      "root_cause_key": "static:non-reentrant-not-first:contracts/Loans.sol:406",
+      "kind": "static",
+      "check": "non-reentrant-not-first",
+      "file": "contracts/Loans.sol",
+      "line": 406,
+      "function": null,
+      "impact": "Low",
+      "title": "non-reentrant-not-first: `nonReentrant` is Not the First Modifier",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 133
+    },
+    {
+      "root_cause_key": "static:non-reentrant-not-first:contracts/Loans.sol:493",
+      "kind": "static",
+      "check": "non-reentrant-not-first",
+      "file": "contracts/Loans.sol",
+      "line": 493,
+      "function": null,
+      "impact": "Low",
+      "title": "non-reentrant-not-first: `nonReentrant` is Not the First Modifier",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 134
+    },
+    {
+      "root_cause_key": "static:non-reentrant-not-first:contracts/Loans.sol:665",
+      "kind": "static",
+      "check": "non-reentrant-not-first",
+      "file": "contracts/Loans.sol",
+      "line": 665,
+      "function": null,
+      "impact": "Low",
+      "title": "non-reentrant-not-first: `nonReentrant` is Not the First Modifier",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 135
+    },
+    {
+      "root_cause_key": "static:non-reentrant-not-first:contracts/Loans.sol:725",
+      "kind": "static",
+      "check": "non-reentrant-not-first",
+      "file": "contracts/Loans.sol",
+      "line": 725,
+      "function": null,
+      "impact": "Low",
+      "title": "non-reentrant-not-first: `nonReentrant` is Not the First Modifier",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 136
+    },
+    {
+      "root_cause_key": "static:non-reentrant-not-first:contracts/Loans.sol:775",
+      "kind": "static",
+      "check": "non-reentrant-not-first",
+      "file": "contracts/Loans.sol",
+      "line": 775,
+      "function": null,
+      "impact": "Low",
+      "title": "non-reentrant-not-first: `nonReentrant` is Not the First Modifier",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 137
+    },
+    {
+      "root_cause_key": "static:non-reentrant-not-first:contracts/Loans.sol:810",
+      "kind": "static",
+      "check": "non-reentrant-not-first",
+      "file": "contracts/Loans.sol",
+      "line": 810,
+      "function": null,
+      "impact": "Low",
+      "title": "non-reentrant-not-first: `nonReentrant` is Not the First Modifier",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 138
+    },
+    {
+      "root_cause_key": "static:non-reentrant-not-first:contracts/Loans.sol:856",
+      "kind": "static",
+      "check": "non-reentrant-not-first",
+      "file": "contracts/Loans.sol",
+      "line": 856,
+      "function": null,
+      "impact": "Low",
+      "title": "non-reentrant-not-first: `nonReentrant` is Not the First Modifier",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 139
+    },
+    {
+      "root_cause_key": "static:non-reentrant-not-first:contracts/LoansExchange.sol:73",
+      "kind": "static",
+      "check": "non-reentrant-not-first",
+      "file": "contracts/LoansExchange.sol",
+      "line": 73,
+      "function": null,
+      "impact": "Low",
+      "title": "non-reentrant-not-first: `nonReentrant` is Not the First Modifier",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 140
+    },
+    {
+      "root_cause_key": "static:non-reentrant-not-first:contracts/LoansExchange.sol:102",
+      "kind": "static",
+      "check": "non-reentrant-not-first",
+      "file": "contracts/LoansExchange.sol",
+      "line": 102,
+      "function": null,
+      "impact": "Low",
+      "title": "non-reentrant-not-first: `nonReentrant` is Not the First Modifier",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 141
+    },
+    {
+      "root_cause_key": "static:non-reentrant-not-first:contracts/LoansExchange.sol:132",
+      "kind": "static",
+      "check": "non-reentrant-not-first",
+      "file": "contracts/LoansExchange.sol",
+      "line": 132,
+      "function": null,
+      "impact": "Low",
+      "title": "non-reentrant-not-first: `nonReentrant` is Not the First Modifier",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 142
+    },
+    {
+      "root_cause_key": "static:non-reentrant-not-first:contracts/LoansExchange.sol:142",
+      "kind": "static",
+      "check": "non-reentrant-not-first",
+      "file": "contracts/LoansExchange.sol",
+      "line": 142,
+      "function": null,
+      "impact": "Low",
+      "title": "non-reentrant-not-first: `nonReentrant` is Not the First Modifier",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 143
+    },
+    {
+      "root_cause_key": "static:non-reentrant-not-first:contracts/PortfolioVault.sol:416",
+      "kind": "static",
+      "check": "non-reentrant-not-first",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 416,
+      "function": null,
+      "impact": "Low",
+      "title": "non-reentrant-not-first: `nonReentrant` is Not the First Modifier",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 144
+    },
+    {
+      "root_cause_key": "static:non-reentrant-not-first:contracts/PortfolioVault.sol:430",
+      "kind": "static",
+      "check": "non-reentrant-not-first",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 430,
+      "function": null,
+      "impact": "Low",
+      "title": "non-reentrant-not-first: `nonReentrant` is Not the First Modifier",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 145
+    },
+    {
+      "root_cause_key": "static:non-reentrant-not-first:contracts/PortfolioVault.sol:536",
+      "kind": "static",
+      "check": "non-reentrant-not-first",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 536,
+      "function": null,
+      "impact": "Low",
+      "title": "non-reentrant-not-first: `nonReentrant` is Not the First Modifier",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 146
+    },
+    {
+      "root_cause_key": "static:non-reentrant-not-first:contracts/PortfolioVault.sol:560",
+      "kind": "static",
+      "check": "non-reentrant-not-first",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 560,
+      "function": null,
+      "impact": "Low",
+      "title": "non-reentrant-not-first: `nonReentrant` is Not the First Modifier",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 147
+    },
+    {
+      "root_cause_key": "static:non-reentrant-not-first:contracts/PortfolioVault.sol:569",
+      "kind": "static",
+      "check": "non-reentrant-not-first",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 569,
+      "function": null,
+      "impact": "Low",
+      "title": "non-reentrant-not-first: `nonReentrant` is Not the First Modifier",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 148
+    },
+    {
+      "root_cause_key": "static:non-reentrant-not-first:contracts/PortfolioVault.sol:577",
+      "kind": "static",
+      "check": "non-reentrant-not-first",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 577,
+      "function": null,
+      "impact": "Low",
+      "title": "non-reentrant-not-first: `nonReentrant` is Not the First Modifier",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 149
+    },
+    {
+      "root_cause_key": "static:require-revert-in-loop:contracts/Loans.sol:673",
+      "kind": "static",
+      "check": "require-revert-in-loop",
+      "file": "contracts/Loans.sol",
+      "line": 673,
+      "function": null,
+      "impact": "Low",
+      "title": "require-revert-in-loop: Loop Contains `require`/`revert`",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 150
+    },
+    {
+      "root_cause_key": "static:require-revert-in-loop:contracts/Loans.sol:756",
+      "kind": "static",
+      "check": "require-revert-in-loop",
+      "file": "contracts/Loans.sol",
+      "line": 756,
+      "function": null,
+      "impact": "Low",
+      "title": "require-revert-in-loop: Loop Contains `require`/`revert`",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 151
+    },
+    {
+      "root_cause_key": "static:require-revert-in-loop:contracts/Loans.sol:818",
+      "kind": "static",
+      "check": "require-revert-in-loop",
+      "file": "contracts/Loans.sol",
+      "line": 818,
+      "function": null,
+      "impact": "Low",
+      "title": "require-revert-in-loop: Loop Contains `require`/`revert`",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 152
+    },
+    {
+      "root_cause_key": "static:require-revert-in-loop:contracts/Loans.sol:881",
+      "kind": "static",
+      "check": "require-revert-in-loop",
+      "file": "contracts/Loans.sol",
+      "line": 881,
+      "function": null,
+      "impact": "Low",
+      "title": "require-revert-in-loop: Loop Contains `require`/`revert`",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 153
+    },
+    {
+      "root_cause_key": "static:require-revert-in-loop:contracts/LoansExchange.sol:82",
+      "kind": "static",
+      "check": "require-revert-in-loop",
+      "file": "contracts/LoansExchange.sol",
+      "line": 82,
+      "function": null,
+      "impact": "Low",
+      "title": "require-revert-in-loop: Loop Contains `require`/`revert`",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 154
+    },
+    {
+      "root_cause_key": "static:require-revert-in-loop:contracts/PortfolioVault.sol:398",
+      "kind": "static",
+      "check": "require-revert-in-loop",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 398,
+      "function": null,
+      "impact": "Low",
+      "title": "require-revert-in-loop: Loop Contains `require`/`revert`",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 155
+    },
+    {
+      "root_cause_key": "static:require-revert-in-loop:contracts/PortfolioVault.sol:441",
+      "kind": "static",
+      "check": "require-revert-in-loop",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 441,
+      "function": null,
+      "impact": "Low",
+      "title": "require-revert-in-loop: Loop Contains `require`/`revert`",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 156
+    },
+    {
+      "root_cause_key": "static:require-revert-in-loop:contracts/PortfolioVault.sol:547",
+      "kind": "static",
+      "check": "require-revert-in-loop",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 547,
+      "function": null,
+      "impact": "Low",
+      "title": "require-revert-in-loop: Loop Contains `require`/`revert`",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 157
+    },
+    {
+      "root_cause_key": "static:require-revert-in-loop:contracts/PortfolioVault.sol:1020",
+      "kind": "static",
+      "check": "require-revert-in-loop",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 1020,
+      "function": null,
+      "impact": "Low",
+      "title": "require-revert-in-loop: Loop Contains `require`/`revert`",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 158
+    },
+    {
+      "root_cause_key": "static:require-revert-in-loop:contracts/SmartAccountFactory.sol:105",
+      "kind": "static",
+      "check": "require-revert-in-loop",
+      "file": "contracts/SmartAccountFactory.sol",
+      "line": 105,
+      "function": null,
+      "impact": "Low",
+      "title": "require-revert-in-loop: Loop Contains `require`/`revert`",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 159
+    },
+    {
+      "root_cause_key": "static:require-revert-in-loop:contracts/TrustedCalls.sol:70",
+      "kind": "static",
+      "check": "require-revert-in-loop",
+      "file": "contracts/TrustedCalls.sol",
+      "line": 70,
+      "function": null,
+      "impact": "Low",
+      "title": "require-revert-in-loop: Loop Contains `require`/`revert`",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 160
+    },
+    {
+      "root_cause_key": "static:require-revert-in-loop:contracts/TrustedCalls.sol:142",
+      "kind": "static",
+      "check": "require-revert-in-loop",
+      "file": "contracts/TrustedCalls.sol",
+      "line": 142,
+      "function": null,
+      "impact": "Low",
+      "title": "require-revert-in-loop: Loop Contains `require`/`revert`",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 161
+    },
+    {
+      "root_cause_key": "static:state-change-without-event:contracts/Loans.sol:132",
+      "kind": "static",
+      "check": "state-change-without-event",
+      "file": "contracts/Loans.sol",
+      "line": 132,
+      "function": null,
+      "impact": "Low",
+      "title": "state-change-without-event: State Change Without Event",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 162
+    },
+    {
+      "root_cause_key": "static:state-change-without-event:contracts/TrustedSpender.sol:84",
+      "kind": "static",
+      "check": "state-change-without-event",
+      "file": "contracts/TrustedSpender.sol",
+      "line": 84,
+      "function": null,
+      "impact": "Low",
+      "title": "state-change-without-event: State Change Without Event",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 163
+    },
+    {
+      "root_cause_key": "static:unchecked-return:contracts/Loans.sol:167",
+      "kind": "static",
+      "check": "unchecked-return",
+      "file": "contracts/Loans.sol",
+      "line": 167,
+      "function": null,
+      "impact": "Low",
+      "title": "unchecked-return: Unchecked Return",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 164
+    },
+    {
+      "root_cause_key": "static:unchecked-return:contracts/Loans.sol:355",
+      "kind": "static",
+      "check": "unchecked-return",
+      "file": "contracts/Loans.sol",
+      "line": 355,
+      "function": null,
+      "impact": "Low",
+      "title": "unchecked-return: Unchecked Return",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 165
+    },
+    {
+      "root_cause_key": "static:unchecked-return:contracts/Loans.sol:386",
+      "kind": "static",
+      "check": "unchecked-return",
+      "file": "contracts/Loans.sol",
+      "line": 386,
+      "function": null,
+      "impact": "Low",
+      "title": "unchecked-return: Unchecked Return",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 166
+    },
+    {
+      "root_cause_key": "static:unchecked-return:contracts/Loans.sol:446",
+      "kind": "static",
+      "check": "unchecked-return",
+      "file": "contracts/Loans.sol",
+      "line": 446,
+      "function": null,
+      "impact": "Low",
+      "title": "unchecked-return: Unchecked Return",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 167
+    },
+    {
+      "root_cause_key": "static:unchecked-return:contracts/Loans.sol:544",
+      "kind": "static",
+      "check": "unchecked-return",
+      "file": "contracts/Loans.sol",
+      "line": 544,
+      "function": null,
+      "impact": "Low",
+      "title": "unchecked-return: Unchecked Return",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 168
+    },
+    {
+      "root_cause_key": "static:unchecked-return:contracts/Loans.sol:569",
+      "kind": "static",
+      "check": "unchecked-return",
+      "file": "contracts/Loans.sol",
+      "line": 569,
+      "function": null,
+      "impact": "Low",
+      "title": "unchecked-return: Unchecked Return",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 169
+    },
+    {
+      "root_cause_key": "static:unchecked-return:contracts/Loans.sol:580",
+      "kind": "static",
+      "check": "unchecked-return",
+      "file": "contracts/Loans.sol",
+      "line": 580,
+      "function": null,
+      "impact": "Low",
+      "title": "unchecked-return: Unchecked Return",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 170
+    },
+    {
+      "root_cause_key": "static:unchecked-return:contracts/Loans.sol:590",
+      "kind": "static",
+      "check": "unchecked-return",
+      "file": "contracts/Loans.sol",
+      "line": 590,
+      "function": null,
+      "impact": "Low",
+      "title": "unchecked-return: Unchecked Return",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 171
+    },
+    {
+      "root_cause_key": "static:unchecked-return:contracts/LoansLedger.sol:158",
+      "kind": "static",
+      "check": "unchecked-return",
+      "file": "contracts/LoansLedger.sol",
+      "line": 158,
+      "function": null,
+      "impact": "Low",
+      "title": "unchecked-return: Unchecked Return",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 172
+    },
+    {
+      "root_cause_key": "static:unchecked-return:contracts/LoansNFT.sol:71",
+      "kind": "static",
+      "check": "unchecked-return",
+      "file": "contracts/LoansNFT.sol",
+      "line": 71,
+      "function": null,
+      "impact": "Low",
+      "title": "unchecked-return: Unchecked Return",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 173
+    },
+    {
+      "root_cause_key": "static:unchecked-return:contracts/LoansNFT.sol:102",
+      "kind": "static",
+      "check": "unchecked-return",
+      "file": "contracts/LoansNFT.sol",
+      "line": 102,
+      "function": null,
+      "impact": "Low",
+      "title": "unchecked-return: Unchecked Return",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 174
+    },
+    {
+      "root_cause_key": "static:unchecked-return:contracts/LoansNFT.sol:112",
+      "kind": "static",
+      "check": "unchecked-return",
+      "file": "contracts/LoansNFT.sol",
+      "line": 112,
+      "function": null,
+      "impact": "Low",
+      "title": "unchecked-return: Unchecked Return",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 175
+    },
+    {
+      "root_cause_key": "static:unchecked-return:contracts/LoansNFT.sol:130",
+      "kind": "static",
+      "check": "unchecked-return",
+      "file": "contracts/LoansNFT.sol",
+      "line": 130,
+      "function": null,
+      "impact": "Low",
+      "title": "unchecked-return: Unchecked Return",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 176
+    },
+    {
+      "root_cause_key": "static:unchecked-return:contracts/VaultShareToken.sol:76",
+      "kind": "static",
+      "check": "unchecked-return",
+      "file": "contracts/VaultShareToken.sol",
+      "line": 76,
+      "function": null,
+      "impact": "Low",
+      "title": "unchecked-return: Unchecked Return",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 177
+    },
+    {
+      "root_cause_key": "static:unchecked-return:contracts/VaultShareToken.sol:77",
+      "kind": "static",
+      "check": "unchecked-return",
+      "file": "contracts/VaultShareToken.sol",
+      "line": 77,
+      "function": null,
+      "impact": "Low",
+      "title": "unchecked-return: Unchecked Return",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 178
+    },
+    {
+      "root_cause_key": "static:unchecked-return:contracts/VaultShareToken.sol:78",
+      "kind": "static",
+      "check": "unchecked-return",
+      "file": "contracts/VaultShareToken.sol",
+      "line": 78,
+      "function": null,
+      "impact": "Low",
+      "title": "unchecked-return: Unchecked Return",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 179
+    },
+    {
+      "root_cause_key": "static:unchecked-return:contracts/VaultShareToken.sol:95",
+      "kind": "static",
+      "check": "unchecked-return",
+      "file": "contracts/VaultShareToken.sol",
+      "line": 95,
+      "function": null,
+      "impact": "Low",
+      "title": "unchecked-return: Unchecked Return",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 180
+    },
+    {
+      "root_cause_key": "static:unchecked-return:contracts/VaultShareToken.sol:96",
+      "kind": "static",
+      "check": "unchecked-return",
+      "file": "contracts/VaultShareToken.sol",
+      "line": 96,
+      "function": null,
+      "impact": "Low",
+      "title": "unchecked-return: Unchecked Return",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 181
+    },
+    {
+      "root_cause_key": "static:unchecked-return:contracts/misc/GuardianAccessControl.sol:88",
+      "kind": "static",
+      "check": "unchecked-return",
+      "file": "contracts/misc/GuardianAccessControl.sol",
+      "line": 88,
+      "function": null,
+      "impact": "Low",
+      "title": "unchecked-return: Unchecked Return",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 182
+    },
+    {
+      "root_cause_key": "static:uninitialized-local-variable:contracts/NavCalculator.sol:73",
+      "kind": "static",
+      "check": "uninitialized-local-variable",
+      "file": "contracts/NavCalculator.sol",
+      "line": 73,
+      "function": null,
+      "impact": "Low",
+      "title": "uninitialized-local-variable: Uninitialized Local Variable",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 183
+    },
+    {
+      "root_cause_key": "static:uninitialized-local-variable:contracts/PortfolioVault.sol:280",
+      "kind": "static",
+      "check": "uninitialized-local-variable",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 280,
+      "function": null,
+      "impact": "Low",
+      "title": "uninitialized-local-variable: Uninitialized Local Variable",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 184
+    },
+    {
+      "root_cause_key": "static:uninitialized-local-variable:contracts/PortfolioVault.sol:398",
+      "kind": "static",
+      "check": "uninitialized-local-variable",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 398,
+      "function": null,
+      "impact": "Low",
+      "title": "uninitialized-local-variable: Uninitialized Local Variable",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 185
+    },
+    {
+      "root_cause_key": "static:uninitialized-local-variable:contracts/PortfolioVault.sol:441",
+      "kind": "static",
+      "check": "uninitialized-local-variable",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 441,
+      "function": null,
+      "impact": "Low",
+      "title": "uninitialized-local-variable: Uninitialized Local Variable",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 186
+    },
+    {
+      "root_cause_key": "static:uninitialized-local-variable:contracts/PortfolioVault.sol:460",
+      "kind": "static",
+      "check": "uninitialized-local-variable",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 460,
+      "function": null,
+      "impact": "Low",
+      "title": "uninitialized-local-variable: Uninitialized Local Variable",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 187
+    },
+    {
+      "root_cause_key": "static:uninitialized-local-variable:contracts/PortfolioVault.sol:547",
+      "kind": "static",
+      "check": "uninitialized-local-variable",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 547,
+      "function": null,
+      "impact": "Low",
+      "title": "uninitialized-local-variable: Uninitialized Local Variable",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 188
+    },
+    {
+      "root_cause_key": "static:uninitialized-local-variable:contracts/PortfolioVault.sol:562",
+      "kind": "static",
+      "check": "uninitialized-local-variable",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 562,
+      "function": null,
+      "impact": "Low",
+      "title": "uninitialized-local-variable: Uninitialized Local Variable",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 189
+    },
+    {
+      "root_cause_key": "static:uninitialized-local-variable:contracts/PortfolioVault.sol:580",
+      "kind": "static",
+      "check": "uninitialized-local-variable",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 580,
+      "function": null,
+      "impact": "Low",
+      "title": "uninitialized-local-variable: Uninitialized Local Variable",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 190
+    },
+    {
+      "root_cause_key": "static:uninitialized-local-variable:contracts/PortfolioVault.sol:1020",
+      "kind": "static",
+      "check": "uninitialized-local-variable",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 1020,
+      "function": null,
+      "impact": "Low",
+      "title": "uninitialized-local-variable: Uninitialized Local Variable",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 191
+    },
+    {
+      "root_cause_key": "static:uninitialized-local-variable:contracts/PortfolioVault.sol:1028",
+      "kind": "static",
+      "check": "uninitialized-local-variable",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 1028,
+      "function": null,
+      "impact": "Low",
+      "title": "uninitialized-local-variable: Uninitialized Local Variable",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 192
+    },
+    {
+      "root_cause_key": "static:unsafe-erc20-operation:contracts/LoansNFT.sol:125",
+      "kind": "static",
+      "check": "unsafe-erc20-operation",
+      "file": "contracts/LoansNFT.sol",
+      "line": 125,
+      "function": null,
+      "impact": "Low",
+      "title": "unsafe-erc20-operation: Unsafe ERC20 Operation",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 193
+    },
+    {
+      "root_cause_key": "static:unsafe-erc20-operation:contracts/PortfolioVault.sol:563",
+      "kind": "static",
+      "check": "unsafe-erc20-operation",
+      "file": "contracts/PortfolioVault.sol",
+      "line": 563,
+      "function": null,
+      "impact": "Low",
+      "title": "unsafe-erc20-operation: Unsafe ERC20 Operation",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 194
+    },
+    {
+      "root_cause_key": "static:unsafe-oz-erc721-mint:contracts/LoansNFT.sol:49",
+      "kind": "static",
+      "check": "unsafe-oz-erc721-mint",
+      "file": "contracts/LoansNFT.sol",
+      "line": 49,
+      "function": null,
+      "impact": "Low",
+      "title": "unsafe-oz-erc721-mint: Unsafe `ERC721::_mint()`",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 195
+    },
+    {
+      "root_cause_key": "static:unused-public-function:contracts/LoansNFT.sol:111",
+      "kind": "static",
+      "check": "unused-public-function",
+      "file": "contracts/LoansNFT.sol",
+      "line": 111,
+      "function": null,
+      "impact": "Low",
+      "title": "unused-public-function: Public Function Not Used Internally",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 196
+    },
+    {
+      "root_cause_key": "static:unused-public-function:contracts/SmartAccountFactory.sol:139",
+      "kind": "static",
+      "check": "unused-public-function",
+      "file": "contracts/SmartAccountFactory.sol",
+      "line": 139,
+      "function": null,
+      "impact": "Low",
+      "title": "unused-public-function: Public Function Not Used Internally",
+      "found_by": [
+        "aderyn"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 197
+    }
+  ],
+  "repro_results": {
+    "Repro_01_foundry": {
+      "status": "Failure",
+      "reason": "property_O01_approvals_use_fresh_nav"
+    },
+    "Repro_02_foundry": {
+      "status": "Failure",
+      "reason": "property_O01_approvals_use_fresh_nav"
+    }
+  },
+  "notes": [
+    "harness leaves 20/20 top promises unbound and undeclared: A06, X02, L09, L01, O01, L06, S03, G11, A03, L02, G01, G04, G08, P01, A01, X01, L05, A02, T01, D01",
+    "coverage gate: 20/40 money functions are never exercised by the harness: Loans.create, Loans.pay, Loans.fund, Loans.disburse, Loans.servicerWithdraw, Loans.returnFunds, Loans.refundBorrower, Loans.originatorWithdraw, Loans.investorWithdraw, LoansExchange.acceptOffer, PortfolioVault.approveDeposit, PortfolioVault.approveRedemption",
+    "AI review: 0 claims, 0 with a replayed proof, 0 proven but not bound to a property: none",
+    "coverage gate: 15/40 money functions are never exercised by the harness: Loans.rescueERC20Tokens, Loans.rescueERC721Tokens, LoansExchange.rescueERC20Tokens, LoansExchange.rescueERC721Tokens, PortfolioVault.rescueERC20Tokens, PortfolioVault.rescueERC721Tokens, TrustedCalls.rescueERC20Tokens, TrustedCalls.rescueERC721Tokens, TrustedSpender.rescueERC20Tokens, TrustedSpender.rescueERC721Tokens, VaultShareToken.rescueERC20Tokens, VaultShareToken.rescueERC721Tokens"
+  ],
+  "new_stages": {
+    "enabled": [
+      "shadow_ledger",
+      "fork_diff",
+      "untested_money",
+      "time_adversary"
+    ],
+    "summary": {
+      "fork_diff": {
+        "leads": 0,
+        "skipped": null,
+        "error": null,
+        "tools": null,
+        "seconds": null,
+        "ran_ok": null
+      },
+      "shadow_ledger": {
+        "leads": 0,
+        "skipped": "no AI shadow model (<harness-dir>/shadow/*.sol) - write one from docs only to enable this stage",
+        "error": null,
+        "tools": {},
+        "seconds": null,
+        "ran_ok": null
+      },
+      "time_adversary": {
+        "leads": 0,
+        "skipped": null,
+        "error": null,
+        "tools": null,
+        "seconds": 142.3,
+        "ran_ok": true
+      },
+      "untested_money": {
+        "leads": 1,
+        "skipped": null,
+        "error": null,
+        "tools": null,
+        "seconds": 198.7,
+        "ran_ok": null
+      }
+    }
+  }
+}

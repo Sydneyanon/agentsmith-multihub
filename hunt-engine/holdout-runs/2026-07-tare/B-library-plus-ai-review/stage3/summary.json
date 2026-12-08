@@ -1,0 +1,62 @@
+{
+  "runs": [
+    {
+      "tool": "forge-symbolic",
+      "rc": "off-by-default",
+      "note": "enable with --enable-tool forge-symbolic"
+    },
+    {
+      "tool": "halmos",
+      "prebuild": {
+        "rc": 0,
+        "seconds": 74.6
+      },
+      "rc": 1,
+      "seconds": 71.0,
+      "results": [],
+      "passed": 0,
+      "timeouts": 0,
+      "breaks": [],
+      "error_tail": "elp: https://getfoundry.sh/forge/linting/block-timestamp\n\nwarning[require-revert-in-loop]: `require` or `revert` inside a loop\n   \u256d\u25b8 contracts/TrustedCalls.sol:71:7\n   \u2502\n71 \u2502       require(selectors[i] != bytes4(0), InvalidSelector());\n   \u2502       \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n   \u2502\n   \u2570 help: https://getfoundry.sh/forge/linting/require-revert-in-loop\n\nwarning[calls-loop]: external call inside a loop\n    \u256d\u25b8 contracts/TrustedCalls.sol:149:49\n    \u2502\n149 \u2502         (bool success, bytes memory returnData) = IModuleManager(payable(safe)).execTransactionFromModuleReturnData(\n    \u2502 \u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u251b\n150 \u2502 \u2503         targets[i],\n151 \u2502 \u2503         0,\n152 \u2502 \u2503         data[i],\n153 \u2502 \u2503         Enum.Operation.Call\n154 \u2502 \u2503       );\n    \u2502 \u2517\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u251b\n    \u2502\n    \u2570 help: https://getfoundry.sh/forge/linting/calls-loop\n\nwarning[require-revert-in-loop]: `require` or `revert` inside a loop\n    \u256d\u25b8 contracts/TrustedCalls.sol:143:7\n    \u2502\n143 \u2502       require(data[i].length >= 4, InvalidSelector());\n    \u2502       \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n    \u2502\n    \u2570 help: https://getfoundry.sh/forge/linting/require-revert-in-loop\n\nwarning[require-revert-in-loop]: `require` or `revert` inside a loop\n    \u256d\u25b8 contracts/TrustedCalls.sol:147:7\n    \u2502\n147 \u2502       require(trustedCalls[key], CallNotTrusted());\n    \u2502       \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n    \u2502\n    \u2570 help: https://getfoundry.sh/forge/linting/require-revert-in-loop\n\nwarning[require-revert-in-loop]: `require` or `revert` inside a loop\n    \u256d\u25b8 contracts/TrustedCalls.sol:156:7\n    \u2502\n156 \u2502       require(success, ExecutionFailed());\n    \u2502       \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n    \u2502\n    \u2570 help: https://getfoundry.sh/forge/linting/require-revert-in-loop\n\n\nRunning 33 tests for test/recon/HuntSymbolic.sol:HuntSymbolic\nERROR    setUp() failed: HalmosException: No successful path found in setUp()   \nSymbolic test result: 0 passed; 33 failed; time: 0.14s\n# finished rc=1 after 71.0s\n",
+      "setup_failed": true,
+      "symbolic_seconds": 0.1
+    },
+    {
+      "tool": "echidna-verify",
+      "phase": "verify",
+      "rc": 0,
+      "seconds": 182.5,
+      "breaks": [],
+      "library_linking": {
+        "autolink": "ok"
+      },
+      "echidna_foundry_reproducers": [],
+      "verified": 13,
+      "unknown": 0
+    },
+    {
+      "tool": "certora",
+      "rc": "skipped",
+      "reason": "open-source CertoraProver not built locally (install/certora.sh); cloud mode needs a paid/registered CERTORAKEY - not used"
+    },
+    {
+      "tool": "forge-mutate",
+      "rc": "timeout",
+      "seconds": 76.1,
+      "files": [
+        "contracts/misc/Rescuable.sol",
+        "contracts/Loans.sol"
+      ],
+      "counts": {
+        "killed": 0,
+        "survived": 0,
+        "invalid": 2,
+        "skipped": 0,
+        "timed_out": 0,
+        "score_pct": null
+      },
+      "note": "mutation run hit its time budget; counts are partial"
+    }
+  ],
+  "seconds": 259.0
+}

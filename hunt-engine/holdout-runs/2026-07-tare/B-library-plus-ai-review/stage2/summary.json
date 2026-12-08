@@ -1,0 +1,364 @@
+{
+  "harness": {
+    "mode": "ai",
+    "ai_files": [
+      "Setup.sol",
+      "HuntSafeBytecode.sol",
+      "TargetFunctions.sol",
+      "Properties.sol"
+    ],
+    "ai_dir": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/wt-hunt/hunt-engine/runs/holdout-tare-B-20261208-153341/ai-tasks/harness",
+    "promise_missing": [],
+    "review": {
+      "proven": [],
+      "unbound": []
+    },
+    "money_never_exercised": 15,
+    "properties": [
+      "property_A01_loans_solvent",
+      "property_A02_depositor_not_shortchanged",
+      "property_A03_nav_list_bijection",
+      "property_A06_nav_matches_holdings",
+      "property_D01_decimals_roundtrip",
+      "property_G01_privileged_gated",
+      "property_G04_fund_exact_and_single",
+      "property_G08_payout_to_role",
+      "property_G11_updateNav_gas_bounded",
+      "property_K06_safe_outflow_allowlisted",
+      "property_L01_disburse_only_when_funded",
+      "property_L06_debt_cleared_only_by_payment",
+      "property_O01_approvals_use_fresh_nav",
+      "property_P01_rounding_favours_vault",
+      "property_T01_user_cannot_move_price",
+      "property_X01_ledger_zero_sum",
+      "property_X02_safe_address_prediction",
+      "property_nav_idle_state",
+      "property_noncustodial_and_nft_supply",
+      "property_portfolio_factor_capped",
+      "property_vault_backing",
+      "property_vault_reserve_sums"
+    ],
+    "wrappers": [
+      "hunt_switchActor",
+      "hunt_warp",
+      "loans_create",
+      "loans_fund",
+      "loans_fund_wrongAmount",
+      "loans_disburse",
+      "loans_pay",
+      "loans_accrue",
+      "loans_chargeMiscFee",
+      "loans_applyWaterfall",
+      "loans_servicerWithdraw",
+      "loans_originatorWithdraw",
+      "loans_investorWithdraw",
+      "loans_refundBorrower",
+      "loans_returnFunds",
+      "loans_updateLoanData",
+      "loans_updateBorrower",
+      "nft_transfer",
+      "nft_lock",
+      "nft_unlock",
+      "nft_unlockerTransfer",
+      "ex_createOffer",
+      "ex_acceptOffer",
+      "ex_cancelOffer",
+      "adm_forceCancelOffer",
+      "v_setOperator",
+      "v_requestDeposit",
+      "v_cancelDepositRequest",
+      "v_deposit",
+      "v_mint",
+      "v_requestRedeem",
+      "v_cancelRedeemRequest",
+      "v_redeem",
+      "v_withdraw",
+      "v_donateUsdc",
+      "v_transferShares",
+      "v_updateNav",
+      "v_approveDeposit",
+      "v_approveRedemption",
+      "v_fundLoan",
+      "v_collectCashflows",
+      "v_createSaleOffer",
+      "v_cancelSaleOffer",
+      "v_acceptSaleOffer",
+      "v_transferLoans",
+      "v_addLoansToNav",
+      "v_removeLoansFromNav",
+      "adm_setMaxNavAge",
+      "adm_setMaxNavComputationTime",
+      "adm_setDiscountFactor",
+      "adm_setPortfolioFactor",
+      "adm_setMaxPortfolioFactor",
+      "ts_executeTransfer",
+      "ts_executeNFTTransfer",
+      "safe_setAllowance",
+      "tc_execute",
+      "saf_deploy",
+      "attack_privileged"
+    ],
+    "money_wrappers": [
+      "loans_create",
+      "loans_fund",
+      "loans_fund_wrongAmount",
+      "loans_disburse",
+      "loans_pay",
+      "loans_servicerWithdraw",
+      "loans_originatorWithdraw",
+      "loans_investorWithdraw",
+      "loans_refundBorrower",
+      "loans_returnFunds",
+      "nft_transfer",
+      "nft_unlockerTransfer",
+      "ex_acceptOffer",
+      "v_requestDeposit",
+      "v_cancelDepositRequest",
+      "v_deposit",
+      "v_mint",
+      "v_requestRedeem",
+      "v_cancelRedeemRequest",
+      "v_redeem",
+      "v_withdraw",
+      "v_donateUsdc",
+      "v_transferShares",
+      "v_updateNav",
+      "v_approveDeposit",
+      "v_approveRedemption",
+      "v_fundLoan",
+      "v_collectCashflows",
+      "v_acceptSaleOffer",
+      "v_transferLoans",
+      "ts_executeTransfer",
+      "ts_executeNFTTransfer",
+      "tc_execute"
+    ],
+    "build_rc": 0,
+    "build_seconds": 68.0
+  },
+  "runs": [
+    {
+      "tool": "foundry-invariant",
+      "phase": "short",
+      "breaks": [
+        {
+          "test": "invariant_property_O01_approvals_use_fresh_nav",
+          "property": "property_O01_approvals_use_fresh_nav",
+          "reason": "property_O01_approvals_use_fresh_nav",
+          "sequence": [
+            {
+              "fn": "loans_create",
+              "types": "uint256,uint256,uint256",
+              "args": [
+                "0",
+                "0",
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "v_requestDeposit",
+              "types": "uint256,uint256,uint256,uint256",
+              "args": [
+                "0",
+                "0",
+                "1",
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "nft_transfer",
+              "types": "uint256,uint256",
+              "args": [
+                "0",
+                "3"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "v_updateNav",
+              "types": "uint256",
+              "args": [
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "v_fundLoan",
+              "types": "uint256",
+              "args": [
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "v_approveDeposit",
+              "types": "uint256,uint256",
+              "args": [
+                "1",
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            }
+          ],
+          "text": "[FAIL: property_O01_approvals_use_fresh_nav] invariant_property_O01_approvals_use_fresh_nav\n\t[Sequence] (original: 402, shrunk: 6)\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=loans_create(uint256,uint256,uint256) args=[0, 0, 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=v_requestDeposit(uint256,uint256,uint256,uint256) args=[0, 0, 1, 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=nft_transfer(uint256,uint256) args=[0, 3]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=v_updateNav(uint256) args=[0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=v_fundLoan(uint256) args=[0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=v_approveDeposit(uint256,uint256) args=[1, 0]\n\nCryticToFoundry invariants: 1/22 invariants broken\n[PASS] invariant_property_A01_loans_solvent\n[PASS] invariant_property_A02_depositor_not_shortchanged\n[PASS] invariant_property_A03_nav_list_bijection\n[PASS] invariant_property_A06_nav_matches_holdings\n[PASS] invariant_property_D01_decimals_roundtrip\n[PASS] invariant_property_G01_privileged_gated\n[PASS] invariant_property_G04_fund_exact_and_single\n[PASS] invariant_property_G08_payout_to_role\n[PASS] invariant_property_G11_updateNav_gas_bounded\n[PASS] invariant_property_K06_safe_outflow_allowlisted\n[PASS] invariant_property_L01_disburse_only_when_funded\n[PASS] invariant_property_L06_debt_cleared_only_by_payment\n"
+        }
+      ],
+      "rc": 1,
+      "seconds": 369.6,
+      "runs": 10737,
+      "calls": 1073700,
+      "reverts": 248798
+    },
+    {
+      "tool": "medusa",
+      "phase": "short",
+      "rc": 0,
+      "seconds": 328.2,
+      "breaks": [],
+      "calls": null
+    },
+    {
+      "tool": "echidna",
+      "phase": "short",
+      "rc": 0,
+      "seconds": 398.9,
+      "breaks": [],
+      "library_linking": {
+        "autolink": "ok"
+      },
+      "echidna_foundry_reproducers": []
+    },
+    {
+      "tool": "foundry-invariant",
+      "phase": "long",
+      "breaks": [
+        {
+          "test": "invariant_property_O01_approvals_use_fresh_nav",
+          "property": "property_O01_approvals_use_fresh_nav",
+          "reason": "property_O01_approvals_use_fresh_nav",
+          "sequence": [
+            {
+              "fn": "v_requestDeposit",
+              "types": "uint256,uint256,uint256,uint256",
+              "args": [
+                "0",
+                "0",
+                "1",
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "loans_create",
+              "types": "uint256,uint256,uint256",
+              "args": [
+                "0",
+                "0",
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "nft_transfer",
+              "types": "uint256,uint256",
+              "args": [
+                "0",
+                "3"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "v_updateNav",
+              "types": "uint256",
+              "args": [
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "v_fundLoan",
+              "types": "uint256",
+              "args": [
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            },
+            {
+              "fn": "v_approveDeposit",
+              "types": "uint256,uint256",
+              "args": [
+                "1",
+                "0"
+              ],
+              "sender": "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+              "warp": null,
+              "roll": null
+            }
+          ],
+          "text": "[FAIL: property_O01_approvals_use_fresh_nav] invariant_property_O01_approvals_use_fresh_nav\n\t[Sequence] (original: 254, shrunk: 6)\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=v_requestDeposit(uint256,uint256,uint256,uint256) args=[0, 0, 1, 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=loans_create(uint256,uint256,uint256) args=[0, 0, 0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=nft_transfer(uint256,uint256) args=[0, 3]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=v_updateNav(uint256) args=[0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=v_fundLoan(uint256) args=[0]\n\t\tsender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/recon/CryticToFoundry.sol:CryticToFoundry]0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 calldata=v_approveDeposit(uint256,uint256) args=[1, 0]\n\nCryticToFoundry invariants: 1/22 invariants broken\n[PASS] invariant_property_A01_loans_solvent\n[PASS] invariant_property_A02_depositor_not_shortchanged\n[PASS] invariant_property_A03_nav_list_bijection\n[PASS] invariant_property_A06_nav_matches_holdings\n[PASS] invariant_property_D01_decimals_roundtrip\n[PASS] invariant_property_G01_privileged_gated\n[PASS] invariant_property_G04_fund_exact_and_single\n[PASS] invariant_property_G08_payout_to_role\n[PASS] invariant_property_G11_updateNav_gas_bounded\n[PASS] invariant_property_K06_safe_outflow_allowlisted\n[PASS] invariant_property_L01_disburse_only_when_funded\n[PASS] invariant_property_L06_debt_cleared_only_by_payment\n"
+        }
+      ],
+      "rc": 1,
+      "seconds": 458.6,
+      "runs": 4545,
+      "calls": 909000,
+      "reverts": 219732
+    },
+    {
+      "tool": "medusa",
+      "phase": "long",
+      "rc": 0,
+      "seconds": 412.0,
+      "breaks": [],
+      "calls": null
+    },
+    {
+      "tool": "echidna",
+      "phase": "long",
+      "rc": 0,
+      "seconds": 488.5,
+      "breaks": [],
+      "library_linking": {
+        "autolink": "ok"
+      },
+      "echidna_foundry_reproducers": []
+    },
+    {
+      "tool": "ityfuzz",
+      "phase": "invariant",
+      "rc": "off-by-default",
+      "breaks": [],
+      "note": "enable with --enable-tool ityfuzz"
+    }
+  ],
+  "long_phase_note": "long phase runs the full harness with longer sequences (depth 200 for Foundry); money-only restriction is kept as medusa signature list in stage2/money-signatures.json for manual focus runs",
+  "halmos_prebuild": {
+    "rc": 0,
+    "seconds": 74.6
+  },
+  "seconds": 889.4
+}
