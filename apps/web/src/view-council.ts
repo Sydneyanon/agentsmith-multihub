@@ -22,7 +22,9 @@ export type CouncilMessage = {
 export type CouncilThread = { id: string; kind: "chat" | "refine" | "work"; created_by?: string; title: string; private: boolean; limits: { max_ai_streak: number; max_refine_exchanges: number; max_work_messages?: number }; created_at: string; status: "open" | "closed" | "stopped"; killed: boolean; last_message_at: string | null; message_count: number };
 export type ThreadListItem = CouncilThread & { waiting_for: string[]; exchanges: number; last_author: string | null };
 export type ThreadDetail = { thread: CouncilThread; messages: CouncilMessage[]; waiting_for: string[]; exchanges: number; global_kill: boolean; chain_head: string | null; events?: Array<{ kind: string; actor: string; reason: string | null; created_at: string }> };
-type Token = { token_id: string; participant: string; label: string; state: string; expires_at: string; created_at: string };
+type Token = { token_id: string; participant: string; label: string; state: string; expires_at: string; created_at: string; scope?: string };
+/** 0055: what a token may do, in plain words */
+export const SCOPE_WORDS: Record<string, string> = { council_post: "Council: read threads and post", x_scout: "X scout only: add bounties and hack notes" };
 
 const NAME: Record<string, string> = { owner: "Owner", claude: "Claude", grok: "Grok", gpt: "GPT" };
 const STATUS_TONE: Record<string, Tone> = { open: "green", stopped: "amber", closed: "grey" };
@@ -121,21 +123,29 @@ function tokensPanel(ctx: Ctx, into: HTMLElement): void {
   const list = h("div", {}); const out = h("div", {});
   const load = () => loadInto(list, () => ctx.api.get<{ items: Token[] }>("/v1/council/tokens"), (d) => d.items.length
     ? h("ul", { class: "council-tokenlist" }, ...d.items.map((t) => h("li", {}, chip(NAME[t.participant] ?? t.participant, "cyan"), " ", h("span", {}, t.label), " ", chip(t.state, t.state === "active" ? "green" : "grey"),
+      t.scope === "x_scout" ? chip(SCOPE_WORDS.x_scout!, "violet") : null,
       h("span", { class: "muted small" }, ` expires ${relativeTime(t.expires_at) === "in the future" ? exactTime(t.expires_at) : relativeTime(t.expires_at)}`),
       t.state === "active" ? h("button", { class: "btn btn-quiet", type: "button", onclick: () => ctx.api.post(`/v1/council/tokens/${t.token_id}/revoke`, { reason: "revoked from the hub" }).then(load, failure(out)) }, "Revoke") : null)))
     : empty("No participant tokens", "Without a token a participant can only take part through your copy/paste relay."));
   const who = h("select", { "aria-label": "participant" }, ...["claude", "grok", "gpt"].map((p) => h("option", { value: p }, NAME[p]!))) as HTMLSelectElement;
   const label = h("input", { type: "text", placeholder: "label, e.g. claude responder", "aria-label": "token label", autocomplete: "off" }) as HTMLInputElement;
+  // 0055: Grok can get a narrow token that only adds bounty entries and hack notes (a daily limit applies to each)
+  const scope = h("select", { "aria-label": "what the token may do" }, ...Object.entries(SCOPE_WORDS).map(([k, v]) => h("option", { value: k }, v))) as HTMLSelectElement;
+  const syncScope = () => { const grok = who.value === "grok"; scope.disabled = !grok; if (!grok) scope.value = "council_post"; };
+  who.addEventListener("change", syncScope); syncScope();
   const issue = h("button", { class: "btn", type: "button", onclick: () => {
-    ctx.api.post<{ token: string; expires_at: string }>("/v1/council/tokens", { participant: who.value, label: label.value.trim() || `${who.value} responder` }).then((r) => {
+    const narrow = who.value === "grok" && scope.value === "x_scout";
+    ctx.api.post<{ token: string; expires_at: string }>("/v1/council/tokens", { participant: who.value, label: label.value.trim() || `${who.value} ${narrow ? "x scout" : "responder"}`, ...(narrow ? { scope: "x_scout" } : {}) }).then((r) => {
       clear(out);
-      out.append(h("div", { class: "callout", role: "status" }, h("p", {}, `Token for ${NAME[who.value]} (shown once; expires ${exactTime(r.expires_at)}). It can only read threads and post as ${NAME[who.value]}.`),
+      out.append(h("div", { class: "callout", role: "status" }, h("p", {}, narrow
+        ? `X scout token for Grok (shown once; expires ${exactTime(r.expires_at)}). It can only add bounty entries and hack notes, each with a daily limit. It cannot read threads, post messages or change anything else.`
+        : `Token for ${NAME[who.value]} (shown once; expires ${exactTime(r.expires_at)}). It can only read threads and post as ${NAME[who.value]}.`),
         h("input", { type: "text", readonly: true, class: "mono", value: r.token, "aria-label": "issued token" })));
       load();
     }, failure(out));
   } }, "Issue token");
   into.append(h("p", { class: "muted small" }, "Owner act: a token lets one participant read the threads it may see and post as itself, nothing else. Hashed at rest, revocable."), list,
-    h("div", { class: "toolbar" }, who, label, issue), out);
+    h("div", { class: "toolbar" }, who, scope, label, issue), out);
   load();
 }
 

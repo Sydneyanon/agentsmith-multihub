@@ -10,10 +10,15 @@ import { relativeTime } from "./format.js";
  * intake (as if collected; nothing is fetched); Reject keeps it, with an optional one-line reason the scout reads on its next run.
  * A decision is final. Nothing is hunted without approval; autopilot and research mode are not touched. Every text and link here is
  * the scout's, untrusted: shown as text, and links are only ever opened by the owner's own browser.
+ * Since 0055 (X bounty feed) Grok's entries skip the approve step: they arrive 'listed' (already on the ranked list) and the owner
+ * can only Dismiss them (on the list itself). Older 'suggested' rows keep Approve and Reject. An entry with no official link shows
+ * that link as plain text, never as a link. Hunting is a separate tick on the list ("Hunt this").
  */
-export type Suggestion = { id: string; title: string; url: string; source_url: string; platform: string; max_reward_text: string; scope_summary: string; code_url: string | null;
-  deadline: string | null; kind: string; needed_capability: string; created_at: string; status: "suggested" | "approved" | "rejected"; decided_at: string | null; decision_note: string | null;
-  program_id: string | null; next: "none" | "in the intake" | "research started"; coverage: { covered: boolean; engines: string[]; reason: string } };
+export type Suggestion = { id: string; title: string; url: string | null; source_url: string; platform: string; max_reward_text: string; scope_summary: string; code_url: string | null;
+  deadline: string | null; kind: string; needed_capability: string; created_at: string; status: "suggested" | "approved" | "rejected" | "listed" | "dismissed"; decided_at: string | null; decision_note: string | null;
+  program_id: string | null; next: "none" | "in the intake" | "research started"; coverage: { covered: boolean; engines: string[]; reason: string };
+  // 0055 (absent on older rows)
+  trust_level?: string | null; trust_score?: number | null; unverified_link?: string | null; bond_required?: boolean; bond_text?: string | null; payout_model?: string | null };
 export type Gap = { capability: string; reason: string; count: number; reward_usd_max: number | null; reward_usd_total: number; reward_unknown: number; proposal_due: boolean; due_reason: string | null };
 export type ScoutRun = { id: string; started_at: string; finished_at: string | null; status: "succeeded" | "failed"; error: string | null; posts_seen: number; candidates: number; kept: number;
   dropped: Array<{ url: string; reason: string }>; next_run_at: string | null; recorded_at: string };
@@ -40,10 +45,13 @@ export function suggestionCard(s: Suggestion, decide: ((decision: "approve" | "r
     h("p", { class: "sg-facts" }, h("strong", {}, s.max_reward_text || "Reward not stated"), ` · ${s.platform} · ${s.kind === "contract" ? "smart contracts" : s.kind}`, s.deadline ? ` · ends ${s.deadline}` : ""),
     h("p", { class: "small" }, `Needs: ${s.needed_capability.replace(/-/g, " ")} `, s.coverage.covered ? chip("an engine covers it", "green") : chip("no engine yet", "amber")),
     s.scope_summary ? h("p", { class: "small" }, s.scope_summary) : null,
-    h("p", { class: "small" }, ext(s.url, "Programme page"), " · ", ext(s.source_url, "Source post"), s.code_url ? " · " : null, s.code_url ? ext(s.code_url, "Code") : null, h("span", { class: "muted" }, ` · found ${relativeTime(s.created_at)}`)),
+    s.bond_required ? h("p", { class: "bb-bond small" }, h("strong", {}, `Requires a bond: ${s.bond_text ?? "amount not stated"}`), " (your decision)") : null,
+    h("p", { class: "small" }, s.url ? ext(s.url, "Official page") : h("span", { class: "muted" }, s.unverified_link ? `Unverified link (not clickable): ${s.unverified_link}` : "No official page: unverified"), " · ", ext(s.source_url, "Source post"), s.code_url ? " · " : null, s.code_url ? ext(s.code_url, "Code") : null, h("span", { class: "muted" }, ` · found ${relativeTime(s.created_at)}`)),
     s.status === "suggested" && decide ? h("div", { class: "toolbar sg-actions" },
       h("button", { class: "btn btn-primary", type: "button", onclick: () => decide("approve", "") }, "Approve"),
       h("button", { class: "btn btn-quiet", type: "button", onclick: () => { rejectBox.hidden = !rejectBox.hidden; if (!rejectBox.hidden) reason.focus(); } }, "Reject…"), rejectBox)
+      : s.status === "listed" ? h("p", { class: "small" }, chip("On the list", "green"), s.trust_score != null ? ` Trust ${s.trust_score}. ` : " ", s.program_id ? h("a", { class: "link", href: link("bounties", s.program_id) }, "Open it") : null)
+      : s.status === "dismissed" ? h("p", { class: "small" }, chip("Dismissed", "grey"), s.decision_note ? ` ${s.decision_note}` : "")
       : s.status === "approved" ? h("p", { class: "small" }, chip("Approved", "green"), ` ${s.next === "research started" ? "Research started." : "Handed to the pipeline."} `, s.program_id ? h("a", { class: "link", href: link("bounties", s.program_id) }, "Open it") : null)
       : h("p", { class: "small" }, chip("Rejected", "grey"), s.decision_note ? ` ${s.decision_note}` : ""),
     h("details", { class: "sg-ids small muted" }, h("summary", {}, "Details"), h("p", {}, `id ${s.id}`), h("p", {}, s.coverage.reason)));
@@ -61,7 +69,7 @@ export function gapsView(gaps: Gap[], rules: ScoutData["rules"]): HTMLElement {
 /** The whole panel (Bounties → Scout). `compact`: the strip on the By priority tab, shown only while something waits for you. */
 export function scoutPanel(ctx: Ctx, compact = false): HTMLElement {
   const box = h("div", {}); const msg = h("div", { role: "status" });
-  const wrap = panel("Scout", [h("p", { class: "small muted" }, "Grok looks for new bug bounties and contests on X. Approve sends one into the pipeline; nothing is fetched or hunted until you do."), msg, box]);
+  const wrap = panel("Scout", [h("p", { class: "small muted" }, "Grok looks for new bug bounties and contests on X. What it finds goes straight onto the list (By priority), marked with how far it can be trusted. Nothing is fetched, and nothing is hunted until you press Hunt this."), msg, box]);
   if (compact) { wrap.classList.add("sg-compact"); wrap.hidden = true; }
   const load: () => void = liveLoader(box, () => ctx.api.get<ScoutData>("/v1/bounties/scout"), (d) => {
     const waiting = d.items.filter((s) => s.status === "suggested");
@@ -72,14 +80,14 @@ export function scoutPanel(ctx: Ctx, compact = false): HTMLElement {
     if (compact) wrap.hidden = waiting.length === 0; // the strip on By priority appears only while something waits for you
     if (compact) return waiting.length ? h("div", {}, h("p", { class: "small" }, scoutStatus(d.runs)), ...waiting.slice(0, 3).map((s) => suggestionCard(s, decide(s))),
       waiting.length > 3 ? h("p", {}, h("a", { class: "link", href: link("bounties", "scout") }, `All ${waiting.length} waiting`)) : null) : h("div", {});
-    const decided = d.items.filter((s) => s.status !== "suggested").sort((a, b) => (b.decided_at ?? "").localeCompare(a.decided_at ?? "")).slice(0, 20);
+    const decided = d.items.filter((s) => s.status !== "suggested").sort((a, b) => (b.decided_at ?? b.created_at).localeCompare(a.decided_at ?? a.created_at)).slice(0, 20);
     const dropped = d.runs.flatMap((r) => r.dropped.map((x) => ({ ...x, at: r.started_at }))).slice(0, 200);
     return h("div", { class: "sg" },
       h("p", { class: "sg-status" }, scoutStatus(d.runs)),
       h("h2", {}, `Waiting for you${waiting.length ? ` (${waiting.length})` : ""}`),
       waiting.length ? h("div", { class: "sg-list" }, ...waiting.map((s) => suggestionCard(s, decide(s)))) : empty("Nothing is waiting", "The scout adds bug bounty and contest announcements here. Nothing is hunted until you approve one."),
       h("h2", {}, "Skills we don't have yet"), gapsView(d.gaps, d.rules),
-      h("details", { class: "sg-decided" }, h("summary", {}, `Decided (last ${decided.length})`), decided.length ? h("div", { class: "sg-list" }, ...decided.map((s) => suggestionCard(s, null))) : h("p", { class: "small muted" }, "Nothing decided yet.")),
+      h("details", { class: "sg-decided" }, h("summary", {}, `Added or decided (last ${decided.length})`), decided.length ? h("div", { class: "sg-list" }, ...decided.map((s) => suggestionCard(s, null))) : h("p", { class: "small muted" }, "Nothing decided yet.")),
       h("details", { class: "sg-dropped" }, h("summary", {}, `Dropped by the scout (${dropped.length})`),
         dropped.length ? h("ul", { class: "small" }, ...dropped.map((x) => h("li", {}, x.reason, " · ", ext(x.url, "post")))) : h("p", { class: "small muted" }, "The scout has not dropped anything yet.")));
   });
