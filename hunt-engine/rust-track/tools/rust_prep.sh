@@ -7,7 +7,7 @@
 set -u
 SRC=$1; NAME=$2; EXC=$3; END=$4
 RT=$(cd "$(dirname "$0")/.." && pwd); HL=$RT/../../hunt-library
-T=$RT/targets/$NAME; R=$T/.hunt; rm -rf "$T"; cp -a "$SRC" "$T"; rm -rf "$T/.git"; mkdir -p "$T/.hunt-removed" "$R/review" "$R/static"
+T=$RT/targets/$NAME; R=$T/.hunt; rm -rf "$T"; mkdir -p "$RT/targets"; cp -a "$SRC" "$T" || exit 1; rm -rf "$T/.git"; mkdir -p "$T/.hunt-removed" "$R/review" "$R/static"
 for x in tests test audits audit bot-report.md 4naly3er-report.md discord-export slither.txt findings; do [ -e "$T/$x" ] && mv "$T/$x" "$T/.hunt-removed/"; done
 find "$T" -maxdepth 1 -name '*.pdf' -exec mv {} "$T/.hunt-removed/" \;
 # review pack: Rust sources flattened into one text so similar.py (which reads .sol/.md dirs) can score them
