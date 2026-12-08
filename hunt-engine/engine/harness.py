@@ -355,5 +355,43 @@ def review_intake(run, ws: Path):
     out = []
     for c in claims:
         out.append(dict(c, proof="replays" if c.get("test_name") in passed else "NO PROOF", bound=c.get("id") in bound))
+    try:
+        sc = rank_claims(run, out)
+        if sc is not None:
+            for c, x in zip(out, sc): c["judge_score"] = x
+    except Exception as ex:
+        run.note(f"precision filter not applied: {ex}")
     return {"claims": out, "proven": [c["id"] for c in out if c["proof"] == "replays"],
             "unbound": [c["id"] for c in out if c["proof"] == "replays" and not c["bound"]]}
+
+
+def coverage_gate(run, ws: Path, model: dict):
+    """v1.6 coverage gate: flag money-moving code the run never exercised. A money function (stage 1 money map, the
+    target's own contracts only) counts as exercised when a harness wrapper or the setup calls it by name, directly or
+    through one of the money map's `via_internal` entries. Static reach only: a wrapper that always reverts still
+    counts, so this under-reports gaps; it never over-reports them."""
+    hd = ws / HDIR
+    src = "\n".join(p.read_text(errors="replace") for p in list(hd.glob("*.sol")) + list((ws / "test/review").rglob("*.sol") if (ws / "test/review").exists() else []))
+    called = set(re.findall(r"\.\s*(\w+)\s*[({]", src)) | set(re.findall(r"\b(\w+)\s*\(", src))
+    gaps, seen = [], 0
+    for mf in model.get("money_functions", []):
+        if mf.get("inherited_lib") or "node_modules" in (mf.get("file") or "") or (mf.get("file") or "").startswith("lib/"): continue
+        seen += 1
+        names = {mf["function"]} | set(mf.get("via_internal") or [])
+        if not (names & called):
+            gaps.append({"contract": mf["contract"], "function": mf["function"], "file": mf.get("file"), "line": mf.get("line"),
+                         "access_controlled": mf.get("access_controlled"), "flows": [f.get("kind") for f in mf.get("flows", [])]})
+    return {"money_functions": seen, "never_exercised": gaps, "basis": "static: no harness wrapper, setup or review test calls it by name"}
+
+def rank_claims(run, claims):
+    """v1.6 precision filter: score each review claim with the accepted-vs-rejected model from the findings library
+    (hunt-library/findings-v2/precision-filter.pkl). Ranks, never deletes: the score is text-based."""
+    import pickle
+    lib = Path(run.cfg.get("library") or "/home/box/hunt-library")
+    f = lib / "findings-v2/precision-filter.pkl"
+    if not f.exists(): return None
+    m = pickle.load(open(f, "rb"))
+    txt = [(c.get("title") or "") + " " + (c.get("root_cause") or "") + " " + (c.get("condition") or "") for c in claims]
+    if not txt: return []
+    pr = m["model"].predict_proba(m["vec"].transform(txt))[:, 1]
+    return [round(float(x), 3) for x in pr]

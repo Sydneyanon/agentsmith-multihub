@@ -10,6 +10,10 @@ reviewer's folder. Do not submit anything anywhere. No RPC keys, no mainnet, no 
 1. Money map `{run}/stage1/money-map.md`, selected promises `{run}/stage1/promises-selected.json` for `{ptypes}`{checklist}
 2. Static leads `{run}/stage1/static-leads.json`; known issues `{run}/stage1/known-issues.json` (these pay nothing)
 3. Scope `{run}/stage1/scope.json`; code in `{run}/workspace/`
+4. Similar past patterns from the findings library: `{run}/ai-tasks/review/similar-patterns.json`, made with
+   `python3 <library>/scripts/similar.py {run}/workspace/<scope dir> 12`. Each entry is a bug type with its promise, the
+   code shape that breaks it, how to spot it, a proof sketch and a few past findings. They are patterns from OTHER
+   projects, not answers for this one: check each against this code and say which do not apply.
 You are NOT given: any harness properties, any earlier run output, any contest report.
 
 ## Lenses (one per reviewer; the operator assigns yours)
@@ -23,7 +27,9 @@ You are NOT given: any harness properties, any earlier run output, any contest r
   role can do. Put tests in `{run}/ai-tasks/review/<your-letter>/test/`. No test, no claim.
 - State the condition the claim holds under (e.g. "while the guard is active"). A break that needs documented admin
   behaviour first (a paused guard, a trusted owner) is noise: do not report it.
-- Say what you checked and found sound, briefly. Precision is graded, not only hits.
+- Say what you checked and found sound, briefly. Precision is graded, not only hits. The engine scores each claim
+  with a model trained on accepted vs rejected past findings (`judge_score` in `stage2/review-proofs.json`); a low
+  score is a prompt to re-check severity and preconditions, not a verdict.
 
 ## Output contract
 Write `{run}/ai-tasks/review/<your-letter>/claims.json`: a list of

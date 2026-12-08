@@ -1,0 +1,2958 @@
+{
+ "version": "v2.0",
+ "built": "2026-12-08",
+ "study_line": "contests ended on or before 2025-12-31",
+ "sorting": "keyword taxonomy (scripts/bug_classes.py); v1 hand tags kept per finding",
+ "v1_pattern_classifier": {
+  "trained_on": 721,
+  "cv_exact_pattern": 0.449,
+  "cv_family": 0.631,
+  "note": "too weak to sort by; kept only as a hint"
+ },
+ "patterns": {
+  "reentrancy": {
+   "bug_class": "reentrancy",
+   "name": "Re-entrancy and callbacks",
+   "code_shape_that_causes_it": "External call (token transfer, hook, callback) made before state is final, or a view read mid-update.",
+   "how_to_spot": "List every external call in a state-changing function; check which state is written after it and which other entry points read that state.",
+   "proof_sketch": "Attacker contract re-enters from the callback and repeats the action; assert balances or counters moved twice.",
+   "linked_promises": [
+    {
+     "id": "X01",
+     "promise": "Functions behave as specified: correct variables, keys, ordering, flags and conditions.",
+     "invariant": "assert(functionOutput == specOutput(inputs));"
+    },
+    {
+     "id": "X02",
+     "promise": "Integrations with external protocols use current interfaces, correct parameters, and don't assume pegs.",
+     "invariant": "integrate(); assert(success && result matches spec);"
+    }
+   ],
+   "accepted": 117,
+   "rejected": 98,
+   "high": 57,
+   "medium": 60,
+   "also_tagged": 60,
+   "date_range": [
+    "2021-06-30",
+    "2025-11-17"
+   ],
+   "rare_examples": [
+    {
+     "contest": "2023-08-tokemak",
+     "finding": "M-19",
+     "date": "2023-08-29",
+     "title": "curve admin can drain pool via reentrancy (equal to execute emergency withdraw and rug tokenmak fund by third party)",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-06-tokemak-judging/issues/862"
+    },
+    {
+     "contest": "2022-01-timeswap",
+     "finding": "H-04",
+     "date": "2022-01-10",
+     "title": "Important state updates are made after the callback in the mint() function",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-01-timeswap-findings/issues/4"
+    },
+    {
+     "contest": "2022-01-timeswap",
+     "finding": "H-05",
+     "date": "2022-01-10",
+     "title": "In the lend() function state updates are made after the callback",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-01-timeswap-findings/issues/5"
+    },
+    {
+     "contest": "2022-01-timeswap",
+     "finding": "H-06",
+     "date": "2022-01-10",
+     "title": "borrow() function has state updates after a callback to msg.sender",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-01-timeswap-findings/issues/6"
+    },
+    {
+     "contest": "2022-01-timeswap",
+     "finding": "H-07",
+     "date": "2022-01-10",
+     "title": "pay() function has callback to msg.sender before important state updates",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-01-timeswap-findings/issues/7"
+    },
+    {
+     "contest": "2022-11-size",
+     "finding": "M-04",
+     "date": "2022-11-08",
+     "title": "Auction created by ERC777 Tokens with tax can be stolen by re-entrancy attack",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-11-size-findings/issues/192"
+    },
+    {
+     "contest": "2021-12-defiprotocol",
+     "finding": "M-04",
+     "date": "2021-12-10",
+     "title": "Reentrancy vulnerability in Basket contract\u2019s initialize() method.",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2021-12-defiprotocol-findings/issues/176"
+    },
+    {
+     "contest": "2025-11-centrifuge-protocol-v3-1",
+     "finding": "M-06",
+     "date": "2025-11-17",
+     "title": "Malicious adapters can exploit message batching via adapter-side reentrancy to cause message loss for any other pool",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2025-10-centrifuge-protocol-v3-1-audit-judging/issues/635"
+    },
+    {
+     "contest": "2022-11-stakehouse",
+     "finding": "H-13",
+     "date": "2022-11-18",
+     "title": "Possible reentrancy and fund theft in withdrawDETH() of GiantSavETHVaultPool because there is no whitelist check for user provided Vaults and there is no reentrancy defense",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-11-stakehouse-findings/issues/226"
+    },
+    {
+     "contest": "2021-11-malt",
+     "finding": "M-06",
+     "date": "2021-12-01",
+     "title": "AbstractRewardMine - Re-entrancy attack during withdrawal",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2021-11-malt-findings/issues/333"
+    }
+   ]
+  },
+  "first-depositor": {
+   "bug_class": "first-depositor",
+   "name": "Share inflation / first depositor",
+   "code_shape_that_causes_it": "Shares = assets * supply / totalAssets with no virtual offset; totalAssets reads the raw token balance.",
+   "how_to_spot": "Look for share math that reads balanceOf(this) and has no minimum liquidity or virtual shares.",
+   "proof_sketch": "Deposit 1 wei, donate, victim deposits; assert victim shares > 0 and can withdraw what they paid.",
+   "linked_promises": [
+    {
+     "id": "A02",
+     "promise": "No depositor, especially the first, can inflate or deflate the share price so that other depositors receive fewer shares or assets than they paid for.",
+     "invariant": "uint256 s = vault.previewDeposit(x); doDeposit(attacker, donation); assert(vault.previewDeposit(x) >= s - tol); // victim shares not diluted"
+    },
+    {
+     "id": "A04",
+     "promise": "A pool or vault keeps working after all users exit; leftover dust cannot brick future deposits.",
+     "invariant": "withdrawAll(); assert(canDeposit(newUser));"
+    }
+   ],
+   "accepted": 38,
+   "rejected": 1,
+   "high": 21,
+   "medium": 17,
+   "also_tagged": 12,
+   "date_range": [
+    "2022-01-13",
+    "2025-11-21"
+   ],
+   "rare_examples": [
+    {
+     "contest": "2022-01-insure",
+     "finding": "H-06",
+     "date": "2022-01-13",
+     "title": "the first depositor to a pool can drain all users",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-01-insure-findings/issues/263"
+    },
+    {
+     "contest": "2023-01-ondo",
+     "finding": "M-02",
+     "date": "2023-01-17",
+     "title": "First Deposit Bug",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2023-01-ondo-findings/issues/247"
+    },
+    {
+     "contest": "2024-09-perennial-v2-update-3",
+     "finding": "H-07",
+     "date": "2024-09-13",
+     "title": "Perennial account users with rebalance group may suffer a donation attack",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-08-perennial-v2-update-3-judging/issues/84"
+    },
+    {
+     "contest": "2023-03-polynomial",
+     "finding": "M-15",
+     "date": "2023-03-20",
+     "title": "First Depositors will incurr a rebalancing Loss",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2023-03-polynomial-findings/issues/75"
+    },
+    {
+     "contest": "2025-05-yearn-ybold",
+     "finding": "H-01",
+     "date": "2025-05-25",
+     "title": "A malicious attacker can steal 25% of the funds of the first depositor in a strategy",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2025-05-yearn-ybold-judging/blob/main/README.md"
+    },
+    {
+     "contest": "2024-06-arrakis-valantis-sot-audit",
+     "finding": "H-02",
+     "date": "2024-06-04",
+     "title": "Incorrect handling of first deposit for new modules leads to all liquidity sent to vault manager",
+     "n_finders": 2,
+     "source": "https://github.com/sherlock-audit/2024-03-arrakis-judging/issues/27"
+    },
+    {
+     "contest": "2022-05-alchemix",
+     "finding": "M-10",
+     "date": "2022-05-18",
+     "title": "New gALCX token denomination can be depressed by the first depositor",
+     "n_finders": 2,
+     "source": "https://github.com/code-423n4/2022-05-alchemix-findings/issues/135"
+    },
+    {
+     "contest": "2023-06-perennial",
+     "finding": "M-06",
+     "date": "2023-06-15",
+     "title": "BalancedVault.sol: Early depositor can manipulate exchange rate and steal funds",
+     "n_finders": 2,
+     "source": "https://github.com/sherlock-audit/2023-05-perennial-judging/issues/46"
+    },
+    {
+     "contest": "2024-03-acala",
+     "finding": "H-02",
+     "date": "2024-04-05",
+     "title": "Early user can break pool via inflation attack due to no minimum liquidity check in the incentive contract",
+     "n_finders": 2,
+     "source": "https://github.com/code-423n4/2024-03-acala-findings/issues/8"
+    },
+    {
+     "contest": "2023-09-asymmetry",
+     "finding": "M-08",
+     "date": "2023-09-27",
+     "title": "Inflation attack in VotiumStrategy",
+     "n_finders": 2,
+     "source": "https://github.com/code-423n4/2023-09-asymmetry-findings/issues/35"
+    }
+   ]
+  },
+  "rounding": {
+   "bug_class": "rounding",
+   "name": "Rounding and precision loss",
+   "code_shape_that_causes_it": "Division before multiplication, rounding in the user's favour, or small amounts rounding to zero while state still changes.",
+   "how_to_spot": "For each division in a money path ask who benefits from the remainder; look for loops over small amounts.",
+   "proof_sketch": "Fuzz small and odd amounts; assert protocol assets never fall and users never get more than they paid.",
+   "linked_promises": [
+    {
+     "id": "A01",
+     "promise": "Internal accounting (balances, shares, debt, reserves) always matches the assets actually held and is updated on every path that moves value.",
+     "invariant": "assert(trackedTotalAssets == actualTokenBalance(vault) + deployedAssets); // and sum(userBalances) == trackedTotal"
+    },
+    {
+     "id": "D01",
+     "promise": "Amounts and limits are normalised across tokens and chains with different decimals.",
+     "invariant": "assert(normalise(amount, decimalsA) == normalise(equivalentAmount, decimalsB));"
+    }
+   ],
+   "accepted": 167,
+   "rejected": 76,
+   "high": 41,
+   "medium": 126,
+   "also_tagged": 140,
+   "date_range": [
+    "2021-10-21",
+    "2025-12-14"
+   ],
+   "rare_examples": [
+    {
+     "contest": "2023-07-unstoppable",
+     "finding": "M-02",
+     "date": "2023-07-05",
+     "title": "_account_for_withdraw_liquidity rounding in the wrong direction will run out of the vault",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-06-unstoppable-judging/issues/37"
+    },
+    {
+     "contest": "2023-09-kyberswap",
+     "finding": "M-02",
+     "date": "2023-09-06",
+     "title": "Router.sol is vulnerable to address collission",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-07-kyber-swap-judging/issues/90"
+    },
+    {
+     "contest": "2023-10-ajna-2",
+     "finding": "M-03",
+     "date": "2023-10-27",
+     "title": "HPB may be incorrectly bankrupt due to use of unscaled value in `_forgiveBadDebt`",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-09-ajna-judging/issues/25"
+    },
+    {
+     "contest": "2023-11-perennial-v2-update-1",
+     "finding": "M-12",
+     "date": "2023-11-14",
+     "title": "interfaceFee Incorrectly converted uint40 when stored",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-10-perennial-judging/issues/43"
+    },
+    {
+     "contest": "2024-09-perennial-v2-update-3",
+     "finding": "M-07",
+     "date": "2024-09-13",
+     "title": "Market coordinator can set proportional and adiabatic fees much higher than limited by protocol due to fixed point truncation",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-08-perennial-v2-update-3-judging/issues/41"
+    },
+    {
+     "contest": "2024-10-mento-x-good-integration",
+     "finding": "M-04",
+     "date": "2024-10-31",
+     "title": "`TradingLimits::update()` incorrectly only rounds up when `deltaFlowUnits` becomes 0, which will silently increase trading limits",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-10-mento-update-judging/issues/45"
+    },
+    {
+     "contest": "2021-11-malt",
+     "finding": "M-23",
+     "date": "2021-12-01",
+     "title": "addLiquidity Does Not Reset Approval If Not All Tokens Were Added To Liquidity Pool",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2021-11-malt-findings/issues/228"
+    },
+    {
+     "contest": "2025-08-malda",
+     "finding": "M-01",
+     "date": "2025-08-14",
+     "title": "Wrong direction of rounding in redeem may lead to drain if exchange rate grows large",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2025-07-malda-judging/issues/81"
+    },
+    {
+     "contest": "2024-03-smilee-finance",
+     "finding": "M-08",
+     "date": "2024-03-06",
+     "title": "If the vault's side token balance is 0 or a tiny amount, then most if not all IG Bear trades will revert due to incorrect check of computation error during delta hedge amount calculation",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-02-smilee-finance-judging/issues/100"
+    },
+    {
+     "contest": "2024-09-velar-artha-perpdex",
+     "finding": "H-01",
+     "date": "2024-09-09",
+     "title": "Fee Precision Loss Disrupts Liquidations and Causes Loss of Funds",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-08-velar-artha-judging/issues/66"
+    }
+   ]
+  },
+  "decimals": {
+   "bug_class": "decimals",
+   "name": "Decimals and unit mismatch",
+   "code_shape_that_causes_it": "Two values in different units (token decimals, WAD vs RAY, price scale) combined without conversion.",
+   "how_to_spot": "Write the unit next to every variable in a formula; flag any add / compare across units.",
+   "proof_sketch": "Run the path with a 6-decimal and a 18-decimal token; assert value conservation in a common unit.",
+   "linked_promises": [
+    {
+     "id": "D01",
+     "promise": "Amounts and limits are normalised across tokens and chains with different decimals.",
+     "invariant": "assert(normalise(amount, decimalsA) == normalise(equivalentAmount, decimalsB));"
+    }
+   ],
+   "accepted": 128,
+   "rejected": 67,
+   "high": 47,
+   "medium": 81,
+   "also_tagged": 145,
+   "date_range": [
+    "2021-04-21",
+    "2025-10-03"
+   ],
+   "rare_examples": [
+    {
+     "contest": "2023-10-real-wagmi-2",
+     "finding": "M-01",
+     "date": "2023-10-23",
+     "title": "DoS of lenders and gas griefing by packing tokenIdToBorrowingKeys arrays",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-10-real-wagmi-judging/issues/15"
+    },
+    {
+     "contest": "2024-10-mento-x-good-integration",
+     "finding": "M-02",
+     "date": "2024-10-31",
+     "title": "`GoodDollarExchangeProvider::mintFromExpansion()` will change the price due to a rounding error in the new ratio",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-10-mento-update-judging/issues/21"
+    },
+    {
+     "contest": "2024-11-superfluid-locker-system",
+     "finding": "M-02",
+     "date": "2024-11-24",
+     "title": "`FluidLocker::_getUnlockingPercentage()` divides before multiplying, suffering a significant precision error",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-11-superfluid-locking-contract-judging/issues/22"
+    },
+    {
+     "contest": "2024-11-debita-finance-v3",
+     "finding": "M-17",
+     "date": "2024-11-25",
+     "title": "Borrower can obtain principle tokens without paying collateral tokens",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-10-debita-judging/issues/558"
+    },
+    {
+     "contest": "2023-01-reserve",
+     "finding": "M-05",
+     "date": "2023-01-20",
+     "title": "Early user can call issue() and then melt() to increase basketsNeeded to supply ratio to its maximum value and then melt() won\u2019t work and contract features like issue() won\u2019t work",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2023-01-reserve-findings/issues/384"
+    },
+    {
+     "contest": "2023-07-dodo-v3",
+     "finding": "M-13",
+     "date": "2023-07-01",
+     "title": "When swapping 18-decimal token to 8-decimal token , user could buy decimal-18-token with 0 amount of decimal-8-token",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-06-dodo-judging/issues/245"
+    },
+    {
+     "contest": "2021-08-yield",
+     "finding": "H-05",
+     "date": "2021-08-14",
+     "title": "Exchange rates from Compound are assumed with 18 decimals",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2021-08-yield-findings/issues/38"
+    },
+    {
+     "contest": "2022-03-rolla",
+     "finding": "H-01",
+     "date": "2022-03-24",
+     "title": "Incorrect strike price displayed in name/symbol of qToken",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-03-rolla-findings/issues/28"
+    },
+    {
+     "contest": "2025-09-dango-dex",
+     "finding": "M-09",
+     "date": "2025-09-29",
+     "title": "Price cannot be represented when a high-value base asset is quoted in a high-decimal asset",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2025-09-dango-dex-judging/issues/383"
+    },
+    {
+     "contest": "2022-05-alchemix",
+     "finding": "M-12",
+     "date": "2022-05-18",
+     "title": "registerAsset misuse can permanently disable TransmuterBuffer and break the system",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-05-alchemix-findings/issues/113"
+    }
+   ]
+  },
+  "oracle": {
+   "bug_class": "oracle",
+   "name": "Oracle and price manipulation",
+   "code_shape_that_causes_it": "Price read from a manipulable source (spot reserves, slot0, balance) or a feed used without staleness, bounds or decimals checks.",
+   "how_to_spot": "Trace every price to its source; ask whether one transaction can move it and whether age and sanity are checked.",
+   "proof_sketch": "Move the pool or feed inside one transaction (or warp past staleness) and act; assert no profit or bad debt.",
+   "linked_promises": [
+    {
+     "id": "O01",
+     "promise": "Prices used by the protocol are fresh: staleness, heartbeat and sequencer checks match each feed's real behaviour.",
+     "invariant": "setOracleTimestamp(now - staleWindow - 1); try price() returns p { assert(false); } catch {}"
+    },
+    {
+     "id": "O02",
+     "promise": "Oracle prices are validated against aggregator min/max bounds and invalid values.",
+     "invariant": "setOraclePrice(minAnswer); try price() returns p { assert(false); } catch {}"
+    },
+    {
+     "id": "O03",
+     "promise": "Prices cannot be manipulated within a transaction or by choosing among observations (no spot-price reliance).",
+     "invariant": "uint256 p0 = price(); manipulateSpot(); assert(price() within tolerance of p0);"
+    }
+   ],
+   "accepted": 343,
+   "rejected": 73,
+   "high": 86,
+   "medium": 257,
+   "also_tagged": 111,
+   "date_range": [
+    "2021-04-07",
+    "2025-11-21"
+   ],
+   "rare_examples": [
+    {
+     "contest": "2022-09-sentiment",
+     "finding": "M-12",
+     "date": "2022-09-19",
+     "title": "M-03 YTokenOracle doesn't account for losses when pricing the yToken",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2022-08-sentiment-judging/tree/main/204-M"
+    },
+    {
+     "contest": "2022-10-notional",
+     "finding": "M-19",
+     "date": "2022-10-10",
+     "title": "Deprecated Balancer Price Oracles could lead to locked funds in the Balancer strategy vaults",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2022-09-notional-judging/issues/46"
+    },
+    {
+     "contest": "2023-02-blueberry",
+     "finding": "M-04",
+     "date": "2023-02-20",
+     "title": "Deposit Theft by Crashing LP Spot Prices Through MEV",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-02-blueberry-judging/issues/220"
+    },
+    {
+     "contest": "2023-02-blueberry",
+     "finding": "M-18",
+     "date": "2023-02-20",
+     "title": "ChainlinkAdapterOracle use BTC/USD chainlink oracle to price WBTC which is problematic if WBTC depegs",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-02-blueberry-judging/issues/9"
+    },
+    {
+     "contest": "2023-06-perennial",
+     "finding": "M-01",
+     "date": "2023-06-15",
+     "title": "ChainlinkAggregator: binary search for roundId does not work correctly and Oracle can even end up temporarily DOSed",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-05-perennial-judging/issues/4"
+    },
+    {
+     "contest": "2023-07-hubble-exchange",
+     "finding": "M-10",
+     "date": "2023-07-03",
+     "title": "Funding settlement will be DOS'd for a time after the phaseID change of an underlying chainlink aggregator",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-04-hubble-exchange-judging/issues/177"
+    },
+    {
+     "contest": "2023-07-index-update",
+     "finding": "M-03",
+     "date": "2023-07-17",
+     "title": "No check for sequencer uptime can lead to dutch auctions executing at bad prices",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-06-Index-judging/issues/40"
+    },
+    {
+     "contest": "2023-08-perennial-v2",
+     "finding": "H-02",
+     "date": "2023-08-15",
+     "title": "Invalid oracle versions can cause desync of global and local positions making protocol lose funds and being unable to pay back all users",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-07-perennial-judging/issues/49"
+    },
+    {
+     "contest": "2023-08-perennial-v2",
+     "finding": "M-02",
+     "date": "2023-08-15",
+     "title": "PythOracle `commit()` function doesn't require (nor stores) pyth price publish timestamp to be after the previous commit's publish timestamp, which makes it possible to manipulate price to unfairly liquidate users and possible stealing protocol funds",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-07-perennial-judging/issues/44"
+    },
+    {
+     "contest": "2023-08-perennial-v2",
+     "finding": "M-03",
+     "date": "2023-08-15",
+     "title": "During oracle provider switch, if it is impossible to commit the last request of previous provider, then the oracle will get stuck (no price updates) without any possibility to fix it",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-07-perennial-judging/issues/46"
+    }
+   ]
+  },
+  "slippage": {
+   "bug_class": "slippage",
+   "name": "Slippage, deadline, front-running",
+   "code_shape_that_causes_it": "A swap or deposit made by the protocol with min-out of zero, a user-set bound that is not enforced, or no deadline.",
+   "how_to_spot": "Find every swap / add-liquidity call and read its min-out and deadline arguments back to who sets them.",
+   "proof_sketch": "Attacker trades before and after the victim call; assert victim received at least their stated minimum.",
+   "linked_promises": [
+    {
+     "id": "G04",
+     "promise": "Inputs, limits and boundary values (zero, max, caps) are validated as specified.",
+     "invariant": "callWithBoundary(); assert(result matches spec);"
+    }
+   ],
+   "accepted": 265,
+   "rejected": 67,
+   "high": 78,
+   "medium": 187,
+   "also_tagged": 142,
+   "date_range": [
+    "2021-04-28",
+    "2025-09-29"
+   ],
+   "rare_examples": [
+    {
+     "contest": "2023-10-real-wagmi-2",
+     "finding": "M-02",
+     "date": "2023-10-23",
+     "title": "No deadline and slippage check on `takeOverDebt()` can lead to unexpected results",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-10-real-wagmi-judging/issues/51"
+    },
+    {
+     "contest": "2024-10-mento-x-good-integration",
+     "finding": "M-03",
+     "date": "2024-10-31",
+     "title": "Malicious user may frontrun `GoodDollarExpansionController::mintUBIFromReserveBalance()` to make protocol funds stuck",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-10-mento-update-judging/issues/33"
+    },
+    {
+     "contest": "2024-10-symmio-v0-8-4-update-contest",
+     "finding": "M-01",
+     "date": "2024-10-08",
+     "title": "`settleUpnl` function can be DOSed by other PartyBs/hedgers",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-09-symmio-v0-8-4-update-contest-judging/issues/39"
+    },
+    {
+     "contest": "2024-12-numa",
+     "finding": "M-11",
+     "date": "2024-12-31",
+     "title": "No slippage check for leverageStrategy function",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-12-numa-audit-judging/issues/182"
+    },
+    {
+     "contest": "2024-05-napier-finance-lst-lrt-integrations",
+     "finding": "M-05",
+     "date": "2024-05-20",
+     "title": "Slippage on `MetapoolRouter.addLiquidityOneETHKeepYt`",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-05-napier-update-judging/issues/28"
+    },
+    {
+     "contest": "2022-01-trader-joe",
+     "finding": "M-09",
+     "date": "2022-01-27",
+     "title": "createPair() expects zero slippage",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-01-trader-joe-findings/issues/146"
+    },
+    {
+     "contest": "2023-03-notional-update-2",
+     "finding": "H-04",
+     "date": "2023-03-08",
+     "title": "Slippage/Minimum amount does not work during single-side redemption",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-02-notional-judging/issues/10"
+    },
+    {
+     "contest": "2022-10-notional",
+     "finding": "H-05",
+     "date": "2022-10-10",
+     "title": "Settlement slippage is not implemented correctly which may lead to some vaults being impossible to settle",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2022-09-notional-judging/issues/42"
+    },
+    {
+     "contest": "2023-01-ajna",
+     "finding": "M-10",
+     "date": "2023-01-30",
+     "title": "Adversary can grief kicker by frontrunning kickAuction call with a large amount of loan",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-01-ajna-judging/issues/111"
+    },
+    {
+     "contest": "2021-11-unlock",
+     "finding": "H-01",
+     "date": "2021-11-24",
+     "title": "MEV miner can mint larger than expected UDT total supply",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2021-11-unlock-findings/issues/135"
+    }
+   ]
+  },
+  "access-control": {
+   "bug_class": "access-control",
+   "name": "Missing or wrong access control",
+   "code_shape_that_causes_it": "A state-changing or fund-moving function with no caller check, or a check against the wrong account.",
+   "how_to_spot": "List external functions with no modifier and no msg.sender comparison; ask what an arbitrary caller gains.",
+   "proof_sketch": "Call the function from a fresh address; assert it reverts.",
+   "linked_promises": [
+    {
+     "id": "G01",
+     "promise": "Privileged or state-changing actions are callable only by authorised roles, and authorisation uses the direct caller (not tx.origin).",
+     "invariant": "vm.prank(attacker); try target.privilegedAction() { assert(false); } catch {}"
+    },
+    {
+     "id": "G02",
+     "promise": "Nobody can alter, remove, steal or sell another user's assets, positions, locks or settings.",
+     "invariant": "uint256 a = userAssets(victim); attackerAction(); assert(userAssets(victim) >= a);"
+    }
+   ],
+   "accepted": 106,
+   "rejected": 97,
+   "high": 49,
+   "medium": 57,
+   "also_tagged": 127,
+   "date_range": [
+    "2021-04-28",
+    "2025-11-21"
+   ],
+   "rare_examples": [
+    {
+     "contest": "2024-10-symmio-v0-8-4-update-contest",
+     "finding": "M-02",
+     "date": "2024-10-08",
+     "title": "Unauthorized PartyB could settle PNL of other PartyBs and users in the system",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-09-symmio-v0-8-4-update-contest-judging/issues/40"
+    },
+    {
+     "contest": "2025-01-perennial-v2-update-4",
+     "finding": "H-01",
+     "date": "2025-01-31",
+     "title": "Anyone can steal all funds from the `market` due to incorrect health accounting for pending pnl from difference of intent price and market price when multiple intents are used.",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2025-01-perennial-v2-4-update-judging/issues/28"
+    },
+    {
+     "contest": "2025-03-seda-protocol",
+     "finding": "H-13",
+     "date": "2025-03-10",
+     "title": "Anyone can crash validators with a Tally VM program that panics the call_result_write import",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-12-seda-protocol-judging/issues/247"
+    },
+    {
+     "contest": "2022-01-insure",
+     "finding": "H-01",
+     "date": "2022-01-13",
+     "title": "Tokens can be burned with no access control",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-01-insure-findings/issues/158"
+    },
+    {
+     "contest": "2024-07-optimism",
+     "finding": "M-04",
+     "date": "2024-07-29",
+     "title": "Unvalidated memory access in readMem and writeMem functions",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2024-07-optimism-findings/issues/76"
+    },
+    {
+     "contest": "2023-07-hubble-exchange",
+     "finding": "H-03",
+     "date": "2023-07-03",
+     "title": "Rogue validators can manipulate funding rates and profit unfairly from liquidations",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-04-hubble-exchange-judging/issues/183"
+    },
+    {
+     "contest": "2022-03-paladin",
+     "finding": "M-11",
+     "date": "2022-04-02",
+     "title": "Emergency mode enable/disable issue",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-03-paladin-findings/issues/64"
+    },
+    {
+     "contest": "2024-02-arcadia",
+     "finding": "M-06",
+     "date": "2024-02-16",
+     "title": "`LendingPool#flashAction` is broken when trying to refinance position across `LendingPools` due to improper access control",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-12-arcadia-judging/issues/145"
+    },
+    {
+     "contest": "2025-03-seda-protocol",
+     "finding": "H-16",
+     "date": "2025-03-10",
+     "title": "Anyone can pass any length to some Tally imports to inflate memory, induce OOM, and crash validators",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-12-seda-protocol-judging/issues/250"
+    },
+    {
+     "contest": "2021-07-spartan",
+     "finding": "M-05",
+     "date": "2021-07-21",
+     "title": "Pools can be created without initial liquidity",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2021-07-spartan-findings/issues/151"
+    }
+   ]
+  },
+  "guard-arguments": {
+   "bug_class": "guard-arguments",
+   "name": "Guard / validation covers only some arguments",
+   "code_shape_that_causes_it": "A check validates some inputs (target, selector, signature) and ignores others that move value (amount, recipient, refund address, token).",
+   "how_to_spot": "For each validation, list the arguments it reads and the arguments it ignores; any ignored address or amount is a lead (K06, K04).",
+   "proof_sketch": "Pass a valid call with an attacker-chosen ignored argument; assert funds only go to the intended party.",
+   "linked_promises": [
+    {
+     "id": "K04",
+     "promise": "A contract that holds assets for others never makes a call whose target and calldata the caller chooses (bridge/relay/swap data), or if it must, the target cannot be a custodied asset contract and post-call balances of custodied assets are checked.",
+     "invariant": "fuzz (to, data) including custodied token/NFT addresses and transfer/approve calldata; assert(custodied balances only leave to their owners);"
+    },
+    {
+     "id": "K06",
+     "promise": "A guard, allowlist or verifier that approves a call checks every argument that can move value: the amount (ETH value), the recipient and any refund / leftover address, not only the target and the function selector.",
+     "invariant": "fuzz (value, refundAddress, recipient, fee fields) on a guard-approved call; assert(custodian ETH and token balances only moved to the allowlisted target); // holds only while the guard is active"
+    },
+    {
+     "id": "G08",
+     "promise": "Assets, refunds and outputs go to the intended recipient in the intended amount, and owed amounts remain claimable.",
+     "invariant": "action(); assert(recipientBalance increased by expected); assert(contractLeftover == 0);"
+    }
+   ],
+   "accepted": 30,
+   "rejected": 24,
+   "high": 12,
+   "medium": 18,
+   "also_tagged": 51,
+   "date_range": [
+    "2022-01-13",
+    "2025-11-21"
+   ],
+   "rare_examples": [
+    {
+     "contest": "2022-01-insure",
+     "finding": "H-03",
+     "date": "2022-01-13",
+     "title": "Malicious Market Creators Can Steal Tokens From Unsuspecting Approved Reference Accounts",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-01-insure-findings/issues/224"
+    },
+    {
+     "contest": "2022-10-juicebox",
+     "finding": "M-08",
+     "date": "2022-10-23",
+     "title": "The tier reserved rate is not validated and can surpass JBConstants.MAX_RESERVED_RATE",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-10-juicebox-findings/issues/201"
+    },
+    {
+     "contest": "2024-10-coded-estate",
+     "finding": "M-09",
+     "date": "2024-10-11",
+     "title": "User supplied owner address which is meant to be token owner is never the token owner",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2024-10-coded-estate-findings/issues/9"
+    },
+    {
+     "contest": "2024-03-revert-lend",
+     "finding": "H-03",
+     "date": "2024-03-15",
+     "title": "V3Vault::transform does not validate the data input and allows a depositor to exploit any position approved on the transformer",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2024-03-revert-lend-findings/issues/214"
+    },
+    {
+     "contest": "2025-03-seda-protocol",
+     "finding": "M-15",
+     "date": "2025-03-10",
+     "title": "Malicious contracts can force excessive memory usage at minimal gas cost, threatening node stability and economic security",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-12-seda-protocol-judging/issues/298"
+    },
+    {
+     "contest": "2022-11-paraspace",
+     "finding": "H-10",
+     "date": "2022-12-09",
+     "title": "Attacker can drain pool using executeBuyWithCredit with malicious marketplace payload",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-11-paraspace-findings/issues/498"
+    },
+    {
+     "contest": "2022-01-insure",
+     "finding": "H-10",
+     "date": "2022-01-13",
+     "title": "A malicious/compromised Registry or Factory admin can drain all the funds from the Vault contracts",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-01-insure-findings/issues/272"
+    },
+    {
+     "contest": "2022-06-yieldy",
+     "finding": "M-03",
+     "date": "2022-06-26",
+     "title": "MINTER BURNER ROLE can burn any amount of Yieldy from an arbitrary address",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-06-yieldy-findings/issues/43"
+    },
+    {
+     "contest": "2022-01-livepeer",
+     "finding": "M-06",
+     "date": "2022-01-19",
+     "title": "[WP-M2] DEFAULT_ADMIN_ROLE can approve arbitrary address to spend any amount from the L1Escrow contract",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-01-livepeer-findings/issues/195"
+    },
+    {
+     "contest": "2022-05-factorydao",
+     "finding": "M-08",
+     "date": "2022-05-08",
+     "title": "A transfer that is not validated its result.",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-05-factorydao-findings/issues/87"
+    }
+   ]
+  },
+  "signature": {
+   "bug_class": "signature",
+   "name": "Signatures, permits, replay",
+   "code_shape_that_causes_it": "A signed message missing a nonce, chain id, deadline, contract address or a field that the action uses.",
+   "how_to_spot": "Compare the fields in the signed struct with every parameter the function uses.",
+   "proof_sketch": "Reuse the same signature (same chain, other chain, other contract, after cancel); assert the second use reverts.",
+   "linked_promises": [
+    {
+     "id": "P01",
+     "promise": "Fixed-point maths keeps precision (multiply before divide) and rounds in the protocol's favour, including for low-decimal tokens and negative ticks.",
+     "invariant": "assert(computedValue >= exactValue) // when rounding must favour protocol; or |computed - exact| <= 1 unit"
+    }
+   ],
+   "accepted": 135,
+   "rejected": 33,
+   "high": 37,
+   "medium": 98,
+   "also_tagged": 57,
+   "date_range": [
+    "2021-05-01",
+    "2025-07-18"
+   ],
+   "rare_examples": [
+    {
+     "contest": "2023-04-optimism-update",
+     "finding": "M-01",
+     "date": "2023-04-07",
+     "title": "CrossDomainMessenger does not successfully guarantee replayability, can lose user funds",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-03-optimism-judging/issues/96"
+    },
+    {
+     "contest": "2023-09-symmetrical-update",
+     "finding": "M-05",
+     "date": "2023-09-04",
+     "title": "PartyBFacetImpl.chargeFundingRate should check whether quoteIds is empty array to prevent partyANonces from being increased, causing some operations of partyA to fail",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-08-symmetrical-judging/issues/41"
+    },
+    {
+     "contest": "2025-03-crestal-network",
+     "finding": "M-02",
+     "date": "2025-03-14",
+     "title": "Signatures missing some parameters being vulnerable to attackers using them coupled with malicious parameters",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2025-03-crestal-network-judging/issues/225"
+    },
+    {
+     "contest": "2025-05-zetachain-cross-chain",
+     "finding": "H-03",
+     "date": "2025-05-12",
+     "title": "A Malicious Observer can use TON's Outbound Tracker to steal funds from Zetachain",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2025-04-zetachain-cross-chain-judging/issues/373"
+    },
+    {
+     "contest": "2025-05-zetachain-cross-chain",
+     "finding": "M-08",
+     "date": "2025-05-12",
+     "title": "Malicious observer can block messages added through the inbound tracker",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2025-04-zetachain-cross-chain-judging/issues/100"
+    },
+    {
+     "contest": "2023-10-zksync",
+     "finding": "M-21",
+     "date": "2023-10-23",
+     "title": "Deployment Nonce Does not Increment For a Reverted Child Contract",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2023-10-zksync-findings/issues/91"
+    },
+    {
+     "contest": "2025-05-zetachain-cross-chain",
+     "finding": "M-30",
+     "date": "2025-05-12",
+     "title": "Insufficient Transaction Broadcast Timeout in EVM Chains",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2025-04-zetachain-cross-chain-judging/issues/341"
+    },
+    {
+     "contest": "2024-02-tapioca",
+     "finding": "M-24",
+     "date": "2024-03-18",
+     "title": "Unordered Nonces open up to further MEV risks",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2024-02-tapioca-findings/issues/82"
+    },
+    {
+     "contest": "2023-01-sentiment-update-3",
+     "finding": "M-06",
+     "date": "2023-01-21",
+     "title": "Using one controller for two addresses could risk signature collisions",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-01-sentiment-judging/issues/9"
+    },
+    {
+     "contest": "2023-10-zksync",
+     "finding": "M-06",
+     "date": "2023-10-23",
+     "title": "Nonce ordering of EOA can be updated to \u201carbitrary\u201d through an L1 tx",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2023-10-zksync-findings/issues/861"
+    }
+   ]
+  },
+  "liquidation": {
+   "bug_class": "liquidation",
+   "name": "Liquidation and bad debt",
+   "code_shape_that_causes_it": "Liquidation that can be blocked, self-triggered for profit, leaves debt without collateral, or uses a different price than borrow.",
+   "how_to_spot": "Walk borrow, repay and liquidate with the same position; compare the health formula used by each.",
+   "proof_sketch": "Make a position barely unhealthy; assert it can be liquidated, the liquidator is not over-paid, no debt is left without collateral.",
+   "linked_promises": [
+    {
+     "id": "L01",
+     "promise": "A position can borrow or mint only if it stays above the minimum collateral / health-factor requirement, counting each collateral once.",
+     "invariant": "borrow(user, x); assert(healthFactor(user) >= MIN_HF); assert(countedCollateral(user) == realCollateral(user));"
+    },
+    {
+     "id": "L02",
+     "promise": "Every undercollateralised position can be liquidated; neither the borrower nor anyone else can block or delay liquidation.",
+     "invariant": "makeUnhealthy(user); assert(canLiquidate(user));"
+    },
+    {
+     "id": "L03",
+     "promise": "Liquidation seizes and pays exactly the amounts the rules specify (debt repaid, collateral seized, bonus), across all collateral types.",
+     "invariant": "liquidate(user); assert(collateralSeized <= debtRepaid * (1 + bonus)); assert(allCollateralTypesMoved);"
+    },
+    {
+     "id": "L04",
+     "promise": "Liquidating a liquidatable position is profitable for the liquidator.",
+     "invariant": "uint256 p0 = liquidatorValue(); liquidate(user); assert(liquidatorValue() > p0);"
+    }
+   ],
+   "accepted": 459,
+   "rejected": 56,
+   "high": 173,
+   "medium": 286,
+   "also_tagged": 142,
+   "date_range": [
+    "2021-04-07",
+    "2025-12-14"
+   ],
+   "rare_examples": [
+    {
+     "contest": "2023-03-surge",
+     "finding": "M-01",
+     "date": "2023-03-02",
+     "title": "A liquidator can gain not only collateral, but also can reduce his own debt!",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-02-surge-judging/issues/101"
+    },
+    {
+     "contest": "2023-03-surge",
+     "finding": "M-06",
+     "date": "2023-03-02",
+     "title": "Attackers may skip the collateral ratio recovery duration to inflate collateralization ratios and steal funds",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-02-surge-judging/issues/130"
+    },
+    {
+     "contest": "2023-07-dodo-v3",
+     "finding": "M-14",
+     "date": "2023-07-01",
+     "title": "liquidationTarget is not set when removing pool.",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-06-dodo-judging/issues/246"
+    },
+    {
+     "contest": "2023-07-symmetrical",
+     "finding": "H-02",
+     "date": "2023-07-03",
+     "title": "liquidatePositionsPartyB can be used by malicious liquidator to liquidate only select positions which artificially inflates partyA upnl and allows to steal funds",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-06-symmetrical-judging/issues/160"
+    },
+    {
+     "contest": "2023-07-symmetrical",
+     "finding": "M-08",
+     "date": "2023-07-03",
+     "title": "Some actions are allowed on partyB when corresponding partyA is liquidated allowing to steal all protocol funds",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-06-symmetrical-judging/issues/189"
+    },
+    {
+     "contest": "2023-07-symmetrical",
+     "finding": "M-10",
+     "date": "2023-07-03",
+     "title": "Quote that have already been liquidated can be liquidated again in some cases",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-06-symmetrical-judging/issues/206"
+    },
+    {
+     "contest": "2023-07-unstoppable",
+     "finding": "M-04",
+     "date": "2023-07-05",
+     "title": "`Vault._amount_per_base_lp_share` should also consider bad debt when `safety_module_lp_total_amount` is not enough",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-06-unstoppable-judging/issues/92"
+    },
+    {
+     "contest": "2023-08-perennial-v2",
+     "finding": "M-01",
+     "date": "2023-08-15",
+     "title": "`_unwrap` in `MultiInvoker.sol` can revert every time in some cases which will make the users not being able to `_liquidate` or `_withdraw` with `warp` to true",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-07-perennial-judging/issues/22"
+    },
+    {
+     "contest": "2023-09-symmetrical-update",
+     "finding": "M-02",
+     "date": "2023-09-04",
+     "title": "Position closure might always revert in some cases due to allocatedBalances being unsigned, preventing the user from closing its positions",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-08-symmetrical-judging/issues/10"
+    },
+    {
+     "contest": "2023-09-perennial-v2-fix-review",
+     "finding": "M-04",
+     "date": "2023-09-23",
+     "title": "MultiInvoker liquidation action will revert most of the time due to incorrect closable amount initialization",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-09-perennial-judging/issues/44"
+    }
+   ]
+  },
+  "interest": {
+   "bug_class": "interest",
+   "name": "Interest accrual and index updates",
+   "code_shape_that_causes_it": "State read or changed before the index / interest is brought up to date, or accrued on the wrong base.",
+   "how_to_spot": "Check that every entry point that reads debt or shares calls the accrual first.",
+   "proof_sketch": "Act after a long warp with and without a prior accrual call; assert the results are equal.",
+   "linked_promises": [
+    {
+     "id": "L05",
+     "promise": "Bad debt is recognised and socialised fairly, cannot be created for free, and cannot be left with the protocol by liquidators.",
+     "invariant": "assert(protocolBadDebt == 0 || socialisedProportionally); "
+    },
+    {
+     "id": "T01",
+     "promise": "Users' transactions cannot be front-run or sandwiched into losses, reverts, or unfair reward capture.",
+     "invariant": "frontRun(attacker); userTx(); assert(userNotWorseOff);"
+    }
+   ],
+   "accepted": 190,
+   "rejected": 43,
+   "high": 58,
+   "medium": 132,
+   "also_tagged": 190,
+   "date_range": [
+    "2021-04-07",
+    "2025-12-14"
+   ],
+   "rare_examples": [
+    {
+     "contest": "2023-10-ajna-2",
+     "finding": "M-04",
+     "date": "2023-10-27",
+     "title": "First pool borrower pays extra interest",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-09-ajna-judging/issues/26"
+    },
+    {
+     "contest": "2023-10-aloe",
+     "finding": "M-01",
+     "date": "2023-10-28",
+     "title": "governor can permanently prevent withdrawals in spite of being restricted",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-10-aloe-judging/issues/35"
+    },
+    {
+     "contest": "2024-03-smilee-finance",
+     "finding": "H-02",
+     "date": "2024-03-06",
+     "title": "Utilization rate for bonding curve purposes is calculated for a total of bull and bear usage, which can be abused to steal all vault funds",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-02-smilee-finance-judging/issues/99"
+    },
+    {
+     "contest": "2024-09-perennial-v2-update-3",
+     "finding": "M-01",
+     "date": "2024-09-13",
+     "title": "`MultiInvoker` and `Manager` orders execution can be DOS in key moments if AAVE/Compound utilization is at 100%",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-08-perennial-v2-update-3-judging/issues/16"
+    },
+    {
+     "contest": "2024-09-flayer",
+     "finding": "H-01",
+     "date": "2024-09-15",
+     "title": "Frequency-dependent `TaxCalculator.sol::calculateCompoundedFactor` leads to interest loss either for users or for protocol",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-08-flayer-judging/issues/117"
+    },
+    {
+     "contest": "2024-11-debita-finance-v3",
+     "finding": "M-08",
+     "date": "2024-11-25",
+     "title": "Lender may loose part of the interest he has accrued if he makes his lend offer perpetual after a loan has been extended by the borrower",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-10-debita-judging/issues/345"
+    },
+    {
+     "contest": "2025-03-yieldoor",
+     "finding": "M-02",
+     "date": "2025-03-03",
+     "title": "`ReserveLogic::_updateIndexes()` assumes the utilization rate was constant the whole time when calculating the new borrows",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2025-02-yieldoor-judging/issues/86"
+    },
+    {
+     "contest": "2023-04-blueberry-update",
+     "finding": "M-06",
+     "date": "2023-04-30",
+     "title": "M-03 wrong token address on `ShortLongSpell.sol`",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-04-blueberry-judging/issues/114"
+    },
+    {
+     "contest": "2023-10-aloe",
+     "finding": "M-06",
+     "date": "2023-10-28",
+     "title": "Lender.sol: Incorrect rewards accounting for RESERVE address in _transfer function",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-10-aloe-judging/issues/49"
+    },
+    {
+     "contest": "2022-09-sentiment",
+     "finding": "M-15",
+     "date": "2022-09-19",
+     "title": "LToken's implmentation is not fully up to EIP-4626's specification",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2022-08-sentiment-judging/tree/main/500-M"
+    }
+   ]
+  },
+  "rewards": {
+   "bug_class": "rewards",
+   "name": "Reward accounting",
+   "code_shape_that_causes_it": "Rewards computed from a balance or total that changed without a checkpoint, or lost on transfer / exit / period end.",
+   "how_to_spot": "Find every place the staked balance changes and check the reward index is updated first for both parties.",
+   "proof_sketch": "Stake, change balance (transfer, partial exit), warp, claim; assert sum of claims <= funded and nobody earns for time not staked.",
+   "linked_promises": [
+    {
+     "id": "R01",
+     "promise": "Each reward or entitlement can be claimed or paid at most once.",
+     "invariant": "claim(user, epoch); uint256 b = token.balanceOf(user); claim(user, epoch); assert(token.balanceOf(user) == b);"
+    },
+    {
+     "id": "R02",
+     "promise": "A position or stake is credited for rewards only once, and reward checkpoints are correct when reward tokens are removed and re-added.",
+     "invariant": "uint256 r1 = earned(user); memorialise(user); assert(earned(user) == r1);"
+    },
+    {
+     "id": "R03",
+     "promise": "One user's action cannot reset or reduce another user's accrued rewards.",
+     "invariant": "uint256 a = earned(alice); vote(bob); assert(earned(alice) >= a);"
+    },
+    {
+     "id": "R04",
+     "promise": "Rewards are proportional to stake and time staked: new entrants don't get past rewards, and users get their full earned share.",
+     "invariant": "deposit(alice, t0); skip(dt); deposit(bob, t1); assert(earned(bob) == 0 || earned(bob) <= rewardsSince(t1));"
+    },
+    {
+     "id": "R06",
+     "promise": "Earned rewards and prizes stay claimable: they are not lost to underfunding, kills, merges, emergency exits or period ends.",
+     "invariant": "uint256 e = earned(user); trigger(killGauge | merge | emergencyWithdraw | underfund); assert(claimable(user) >= e);"
+    }
+   ],
+   "accepted": 755,
+   "rejected": 124,
+   "high": 226,
+   "medium": 529,
+   "also_tagged": 346,
+   "date_range": [
+    "2021-04-07",
+    "2025-10-07"
+   ],
+   "rare_examples": [
+    {
+     "contest": "2023-08-blueberry-update-3",
+     "finding": "H-04",
+     "date": "2023-08-15",
+     "title": "CVX/AURA distribution calculation is incorrect and will lead to loss of rewards at the end of each cliff",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-07-blueberry-judging/issues/109"
+    },
+    {
+     "contest": "2023-08-blueberry-update-3",
+     "finding": "M-06",
+     "date": "2023-08-15",
+     "title": "AuraSpell#closePositionFarm will take reward fees on underlying tokens when borrow token is also a reward",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-07-blueberry-judging/issues/103"
+    },
+    {
+     "contest": "2023-08-blueberry-update-3",
+     "finding": "M-07",
+     "date": "2023-08-15",
+     "title": "Adversary can abuse hanging approvals left by PSwapLib.swap to bypass reward fees",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-07-blueberry-judging/issues/104"
+    },
+    {
+     "contest": "2023-08-blueberry-update-3",
+     "finding": "M-10",
+     "date": "2023-08-15",
+     "title": "WAuraPools doesn't correctly account for AuraStash causing all deposits to be permanently lost",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-07-blueberry-judging/issues/108"
+    },
+    {
+     "contest": "2023-08-blueberry-update-3",
+     "finding": "M-11",
+     "date": "2023-08-15",
+     "title": "WConvexPool.sol will be broken on Arbitrum due to improper integration with Convex Arbitrum contracts",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-07-blueberry-judging/issues/119"
+    },
+    {
+     "contest": "2023-09-perennial-v2-fix-review",
+     "finding": "M-03",
+     "date": "2023-09-23",
+     "title": "`Vault.update(anyUser,0,0,0)` can be called for free to increase `checkpoint.count` and pay smaller keeper fee than necessary",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-09-perennial-judging/issues/29"
+    },
+    {
+     "contest": "2023-10-ajna-2",
+     "finding": "M-01",
+     "date": "2023-10-27",
+     "title": "Wrong auctionPrice used in calculating BPF to determine bond reward (or penalty)",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-09-ajna-judging/issues/16"
+    },
+    {
+     "contest": "2023-10-ajna-2",
+     "finding": "M-02",
+     "date": "2023-10-27",
+     "title": "Incorrect implementation of `BPF` leads to kicker losing rewards in a `take` action",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-09-ajna-judging/issues/18"
+    },
+    {
+     "contest": "2024-04-perennial-v2-update-2",
+     "finding": "M-04",
+     "date": "2024-04-06",
+     "title": "All transactions to claim assets from the vault will revert in some situations due to double subtraction of the claimed assets in market position allocations calculation.",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-02-perennial-v2-3-judging/issues/11"
+    },
+    {
+     "contest": "2024-04-perennial-v2-update-2",
+     "finding": "M-09",
+     "date": "2024-04-06",
+     "title": "Vault checkpoints slightly incorrect conversion from assets to shares leads to slow loss of funds for long-time vault depositors",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-02-perennial-v2-3-judging/issues/25"
+    }
+   ]
+  },
+  "fees": {
+   "bug_class": "fees",
+   "name": "Fee calculation and collection",
+   "code_shape_that_causes_it": "Fee charged on the wrong base, charged twice, skipped on one path, or changed for periods already open.",
+   "how_to_spot": "List every path that moves value and check each charges the same fee on the same base.",
+   "proof_sketch": "Run each path with the same amount; assert fee = rate * base and the recipient received it.",
+   "linked_promises": [
+    {
+     "id": "F01",
+     "promise": "Fees charged equal the configured fee on every path, and are taken from the right party.",
+     "invariant": "uint256 f0 = feeBalance(); trade(x); assert(feeBalance() - f0 == expectedFee(x, configuredFee));"
+    },
+    {
+     "id": "F05",
+     "promise": "Discounts, bonuses, pegs and initial configurations create no free profit or arbitrage beyond what is intended.",
+     "invariant": "uint256 v0 = attackerValue(); sequence(); assert(attackerValue() <= v0 + tol);"
+    }
+   ],
+   "accepted": 419,
+   "rejected": 133,
+   "high": 113,
+   "medium": 306,
+   "also_tagged": 274,
+   "date_range": [
+    "2021-04-28",
+    "2025-11-21"
+   ],
+   "rare_examples": [
+    {
+     "contest": "2023-07-symmetrical",
+     "finding": "M-05",
+     "date": "2023-07-03",
+     "title": "Any user can avoid paying most of the protocol fees on short positions, and can unknowingly pay very high fee on long positions",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-06-symmetrical-judging/issues/139"
+    },
+    {
+     "contest": "2023-10-aloe",
+     "finding": "M-05",
+     "date": "2023-10-28",
+     "title": "Uniswap Aggregated Fees Can be Increased at Close to Zero Cost",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-10-aloe-judging/issues/45"
+    },
+    {
+     "contest": "2023-11-perennial-v2-update-1",
+     "finding": "M-07",
+     "date": "2023-11-14",
+     "title": "Pending keeper and position fees are not accounted for in vault collateral calculation which can be abused to liquidate vault when it's small",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-10-perennial-judging/issues/28"
+    },
+    {
+     "contest": "2024-04-perennial-v2-update-2",
+     "finding": "M-02",
+     "date": "2024-04-06",
+     "title": "Makers can lose funds from price movement even when no long and short positions are opened, due to incorrect distribution of adiabatic fees exposure between makers",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-02-perennial-v2-3-judging/issues/9"
+    },
+    {
+     "contest": "2024-09-cork-protocol",
+     "finding": "H-03",
+     "date": "2024-09-10",
+     "title": "LV token holders receive proportional fees, when they shouldn't",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-08-cork-protocol-judging/issues/106"
+    },
+    {
+     "contest": "2024-09-perennial-v2-update-3",
+     "finding": "H-01",
+     "date": "2024-09-13",
+     "title": "Market coordinator can steal all market collateral by changing adiabatic fees",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-08-perennial-v2-update-3-judging/issues/27"
+    },
+    {
+     "contest": "2024-09-perennial-v2-update-3",
+     "finding": "M-14",
+     "date": "2024-09-13",
+     "title": "Keepers can lose compensation fee",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-08-perennial-v2-update-3-judging/issues/79"
+    },
+    {
+     "contest": "2024-12-autonomint-colored-dollar-v1",
+     "finding": "H-17",
+     "date": "2024-12-30",
+     "title": "`borrowing::withdraw()` at a loss will increase downside protected and misscalculate option fees",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-11-autonomint-judging/issues/757"
+    },
+    {
+     "contest": "2024-12-autonomint-colored-dollar-v1",
+     "finding": "M-32",
+     "date": "2024-12-30",
+     "title": "`CDSLib::calculateCumulativeRate()` incorrectly only increment the local option fees when there are cds deposits",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-11-autonomint-judging/issues/946"
+    },
+    {
+     "contest": "2024-12-numa",
+     "finding": "M-12",
+     "date": "2024-12-31",
+     "title": "Numa tokens fee on transfer can be bypassed",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-12-numa-audit-judging/issues/184"
+    }
+   ]
+  },
+  "token-quirks": {
+   "bug_class": "token-quirks",
+   "name": "Non-standard token behaviour",
+   "code_shape_that_causes_it": "Code assumes transfer moves exactly the amount, returns true, never reverts for a blocked address, and balances never change on their own.",
+   "how_to_spot": "For each transfer, compare the amount credited with the balance change; look for raw transfer / approve calls.",
+   "proof_sketch": "Run with a fee-on-transfer, a no-return and a blocking mock token; assert accounting equals real balances and no path is stuck.",
+   "linked_promises": [
+    {
+     "id": "X03",
+     "promise": "Arithmetic never overflows, underflows or truncates unexpectedly (including unsafe downcasts and old compiler versions).",
+     "invariant": "use extreme values; assert(no revert from overflow && result correct);"
+    },
+    {
+     "id": "G05",
+     "promise": "Users' funds and assets can always be withdrawn or recovered when the rules say they should; nobody can lock them.",
+     "invariant": "deposit(user); skip(unlock); assert(canWithdraw(user));"
+    }
+   ],
+   "accepted": 162,
+   "rejected": 127,
+   "high": 27,
+   "medium": 135,
+   "also_tagged": 216,
+   "date_range": [
+    "2021-05-11",
+    "2025-09-22"
+   ],
+   "rare_examples": [
+    {
+     "contest": "2022-03-paladin",
+     "finding": "M-01",
+     "date": "2022-04-02",
+     "title": "HolyPaladinToken.sol uses ERC20 token with a highly unsafe pattern",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-03-paladin-findings/issues/3"
+    },
+    {
+     "contest": "2022-12-backed",
+     "finding": "M-04",
+     "date": "2022-12-21",
+     "title": "Incorrect usage of safeTransferFrom traps fees in Papr Controller",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-12-backed-findings/issues/110"
+    },
+    {
+     "contest": "2023-01-astaria",
+     "finding": "M-25",
+     "date": "2023-01-19",
+     "title": "Vault can be created for not-yet-existing ERC20 tokens, which allows attackers to set traps to steal NFTs from Borrowers",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2023-01-astaria-findings/issues/158"
+    },
+    {
+     "contest": "2022-08-fiatdao",
+     "finding": "M-07",
+     "date": "2022-08-15",
+     "title": "Blocking Through Change of Blocklist Could Trap Tokens",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-08-fiatdao-findings/issues/200"
+    },
+    {
+     "contest": "2021-08-notional",
+     "finding": "H-07",
+     "date": "2021-09-08",
+     "title": "TokenHandler.safeTransferIn does not work on non-standard compliant tokens like USDT",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2021-08-notional-findings/issues/80"
+    },
+    {
+     "contest": "2021-08-notional",
+     "finding": "H-06",
+     "date": "2021-09-08",
+     "title": "TokenHandler.safeTransferOut does not work on non-standard compliant tokens like USDT",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2021-08-notional-findings/issues/79"
+    },
+    {
+     "contest": "2022-06-yieldy",
+     "finding": "M-19",
+     "date": "2022-06-26",
+     "title": "Staking: the rebase function needs to be called before calling the function in the Yieldy contract that uses the rebasingCreditsPerToken variable",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-06-yieldy-findings/issues/126"
+    },
+    {
+     "contest": "2022-01-behodler",
+     "finding": "M-05",
+     "date": "2022-02-02",
+     "title": "flan can\u2019t be transferred unless the flan contract has flan balance greater than the amount we want to transfer",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-01-behodler-findings/issues/160"
+    },
+    {
+     "contest": "2023-03-taurus",
+     "finding": "M-05",
+     "date": "2023-03-13",
+     "title": "SwapHandler.sol: Check that collateral token cannot be swapped is insufficient for tokens with multiple addresses",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-03-taurus-judging/issues/31"
+    },
+    {
+     "contest": "2021-08-yield",
+     "finding": "M-04",
+     "date": "2021-08-14",
+     "title": "Use safeTransfer instead of transfer",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2021-08-yield-findings/issues/36"
+    }
+   ]
+  },
+  "dos": {
+   "bug_class": "dos",
+   "name": "Denial of service, stuck funds, gas",
+   "code_shape_that_causes_it": "A loop over a user-growable set, a push payment to a receiver that can revert, or a state that makes a needed call always revert.",
+   "how_to_spot": "Look for loops over arrays users can extend, external calls in loops, and reverts that depend on values others control.",
+   "proof_sketch": "Grow the set or make the receiver revert; assert the core exit paths (withdraw, claim, liquidate, settle) still succeed under the block gas limit.",
+   "linked_promises": [
+    {
+     "id": "G11",
+     "promise": "Attackers cannot block core functions for others through spam, dust, zero-value actions, unbounded arrays, or revert data.",
+     "invariant": "grief(); assert(victimCanUseCoreFunction);"
+    },
+    {
+     "id": "G12",
+     "promise": "Contracts are initialised once and correctly, deployments can't be front-run or squatted, and upgrades preserve state and existing positions.",
+     "invariant": "initialize(); try initialize() { assert(false); } catch {}; assert(statePreservedAfterUpgrade);"
+    },
+    {
+     "id": "A04",
+     "promise": "A pool or vault keeps working after all users exit; leftover dust cannot brick future deposits.",
+     "invariant": "withdrawAll(); assert(canDeposit(newUser));"
+    }
+   ],
+   "accepted": 393,
+   "rejected": 147,
+   "high": 101,
+   "medium": 292,
+   "also_tagged": 435,
+   "date_range": [
+    "2021-05-11",
+    "2025-11-17"
+   ],
+   "rare_examples": [
+    {
+     "contest": "2023-04-optimism-update",
+     "finding": "H-01",
+     "date": "2023-04-07",
+     "title": "All migrated withdrarwals that require more than 135,175 gas may be bricked",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-03-optimism-judging/issues/93"
+    },
+    {
+     "contest": "2024-04-perennial-v2-update-2",
+     "finding": "M-08",
+     "date": "2024-04-06",
+     "title": "Vault and oracle keepers DoS in some situations due to `market.update(account,max,max,max,0,false)`",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-02-perennial-v2-3-judging/issues/23"
+    },
+    {
+     "contest": "2024-09-perennial-v2-update-3",
+     "finding": "M-02",
+     "date": "2024-09-13",
+     "title": "`MultiInvoker`, `Manager` and `Account` unexpected reverts in certain conditions due to AAVE reverting on deposits and withdrawals with 0 amount",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-08-perennial-v2-update-3-judging/issues/18"
+    },
+    {
+     "contest": "2024-09-saffron-lido-vaults",
+     "finding": "M-03",
+     "date": "2024-09-21",
+     "title": "Attacker will DoS `LidoVault` up to 36 days which will ruin expected apr for all parties involved",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-08-saffron-finance-judging/issues/105"
+    },
+    {
+     "contest": "2024-12-autonomint-colored-dollar-v1",
+     "finding": "H-12",
+     "date": "2024-12-30",
+     "title": "Total cds deposited amount is incorrectly modified when cds depositor is at a loss, leading to stuck USDa",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-11-autonomint-judging/issues/738"
+    },
+    {
+     "contest": "2024-12-autonomint-colored-dollar-v1",
+     "finding": "H-27",
+     "date": "2024-12-30",
+     "title": "Borrower deposit, withdraw, deposit will reinit `omniChainData.cdsPoolValue`, getting profit stuck for cds depositors",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-11-autonomint-judging/issues/919"
+    },
+    {
+     "contest": "2025-09-bmx-deli-swap",
+     "finding": "H-01",
+     "date": "2025-09-16",
+     "title": "Gas consumed in `notifyUnsubscribe` is underestimated during tests and is greater than 300,000 without pre-warming",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2025-09-bmx-deli-swap-judging/issues/27"
+    },
+    {
+     "contest": "2025-11-centrifuge-protocol-v3-1",
+     "finding": "M-04",
+     "date": "2025-11-17",
+     "title": "Inadequate gas reservation in `Gateway.handle()` try-catch block enables permanent DOS via batch-level gas exhaustion",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2025-10-centrifuge-protocol-v3-1-audit-judging/issues/512"
+    },
+    {
+     "contest": "2025-11-centrifuge-protocol-v3-1",
+     "finding": "M-09",
+     "date": "2025-11-17",
+     "title": "`MessageProcessor` fails to disable `unpaidMode` during `UntrustedContractUpdate` execution enabling permanent DOS via malicious unpayable batch creation",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2025-10-centrifuge-protocol-v3-1-audit-judging/issues/984"
+    },
+    {
+     "contest": "2025-11-centrifuge-protocol-v3-1",
+     "finding": "M-05",
+     "date": "2025-11-17",
+     "title": "`Gateway.withBatch()` lacks message count validation enabling permanent DOS via an excessive number of messages in a batch",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2025-10-centrifuge-protocol-v3-1-audit-judging/issues/560"
+    }
+   ]
+  },
+  "cross-chain": {
+   "bug_class": "cross-chain",
+   "name": "Bridges and cross-chain messages",
+   "code_shape_that_causes_it": "A message that can fail or be replayed with funds already moved, a sender / chain not authenticated, or an address reused across chains.",
+   "how_to_spot": "For each send, ask what happens on failure at the destination and who can retry or refund; check sender and chain checks on receive.",
+   "proof_sketch": "Deliver, fail, replay and reorder messages in a two-chain mock; assert supply is conserved and funds are recoverable.",
+   "linked_promises": [
+    {
+     "id": "B01",
+     "promise": "Each cross-chain message, transaction or withdrawal is processed at most once.",
+     "invariant": "process(msg); try process(msg) { assert(false); } catch {}"
+    },
+    {
+     "id": "B02",
+     "promise": "All inbound cross-chain transactions and events are observed and processed, including internal txs and reorgs.",
+     "invariant": "emitInbound(); assert(processed);"
+    },
+    {
+     "id": "B03",
+     "promise": "Cross-chain messages are delivered to the intended destination with the user's specified payload, sender and gas, and only via whitelisted handlers.",
+     "invariant": "send(msg); assert(deliveredPayload == msg.payload && deliveredSender == msg.sender);"
+    },
+    {
+     "id": "B04",
+     "promise": "One malicious or stuck message, observer or chain cannot halt the bridge or block other messages.",
+     "invariant": "injectBadMessage(); assert(otherMessagesProcessed);"
+    },
+    {
+     "id": "B05",
+     "promise": "Cross-chain message status reflects the real outcome on the destination, and failures trigger refunds.",
+     "invariant": "failOnDestination(); assert(status == FAILED); assert(refunded);"
+    },
+    {
+     "id": "X-PARITY",
+     "promise": "A per-user restriction (blacklist, soft-restriction, whitelist, KYC, limits) that blocks a direct action also blocks the same action through every proxy, router, composer and cross-chain compose path.",
+     "invariant": "restrict(user); for path in [direct, proxy.depositAndSend, crosschain compose]: try path(user) -> assert(reverted || sharesOf(user, any chain) unchanged);"
+    },
+    {
+     "id": "X-DUST-MINAMOUNT",
+     "promise": "Any amount a protocol sends through an OFT on the user's behalf (especially on a receive/compose path) is delivered or cleanly refunded; it never reverts because of decimal dust.",
+     "invariant": "for any amount: protocolSend(amount) with no injected failure -> message executes (property_lz_no_natural_revert)"
+    },
+    {
+     "id": "X-RETURN-RECIPIENT",
+     "promise": "Funds returned from another chain go to a recipient the user chose (or one guaranteed to be controlled on that chain), not to msg.sender's address reused on a different chain.",
+     "invariant": "actor with different addresses per chain (multisig/AA): initiate on chain A -> assert(returned funds land at an address the actor controls on chain B)"
+    }
+   ],
+   "accepted": 206,
+   "rejected": 31,
+   "high": 63,
+   "medium": 143,
+   "also_tagged": 180,
+   "date_range": [
+    "2021-06-16",
+    "2025-11-17"
+   ],
+   "rare_examples": [
+    {
+     "contest": "2023-02-optimism",
+     "finding": "M-11",
+     "date": "2023-02-06",
+     "title": "Gasless ETH bridging from L1 to L2",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-01-optimism-judging/issues/71"
+    },
+    {
+     "contest": "2023-03-derby",
+     "finding": "M-19",
+     "date": "2023-03-13",
+     "title": "Vault could `rebalance()` before funds arrive from xChainController",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-01-derby-judging/issues/268"
+    },
+    {
+     "contest": "2023-04-optimism-update",
+     "finding": "H-02",
+     "date": "2023-04-07",
+     "title": "Legacy withdrawals can be relayed twice, causing double spending of bridged assets",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-03-optimism-judging/issues/87"
+    },
+    {
+     "contest": "2023-04-optimism-update",
+     "finding": "M-02",
+     "date": "2023-04-07",
+     "title": "Gas usage of cross-chain messages is undercounted, causing discrepancy between L1 and L2 and impacting intrinsic gas calculation",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-03-optimism-judging/issues/88"
+    },
+    {
+     "contest": "2023-04-optimism-update",
+     "finding": "M-04",
+     "date": "2023-04-07",
+     "title": "Usage of **revert** in case of low gas in `L1CrossDomainMessenger` can result in loss of fund",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-03-optimism-judging/issues/27"
+    },
+    {
+     "contest": "2023-08-perennial-v2",
+     "finding": "H-06",
+     "date": "2023-08-15",
+     "title": "Keepers will suffer significant losses due to miss compensation for L1 rollup fees",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-07-perennial-judging/issues/91"
+    },
+    {
+     "contest": "2025-05-zetachain-cross-chain",
+     "finding": "H-04",
+     "date": "2025-05-12",
+     "title": "TON Observer processes each hash in the Outbound tracker and stores the result of the last nonce successfully processed",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2025-04-zetachain-cross-chain-judging/issues/375"
+    },
+    {
+     "contest": "2025-05-zetachain-cross-chain",
+     "finding": "M-36",
+     "date": "2025-05-12",
+     "title": "An attacker can stuff a Solana Outbound transaction with multiple instructions to block it from finalizing",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2025-04-zetachain-cross-chain-judging/issues/377"
+    },
+    {
+     "contest": "2025-06-lend",
+     "finding": "H-12",
+     "date": "2025-06-03",
+     "title": "Incorrect LEND reward distribution for cross-chain borrows",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2025-05-lend-audit-contest-judging/issues/669"
+    },
+    {
+     "contest": "2025-08-malda",
+     "finding": "M-05",
+     "date": "2025-08-14",
+     "title": "Rebalancer can send to unallowed destination chains through EverclearBridge",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2025-07-malda-judging/issues/123"
+    }
+   ]
+  },
+  "governance": {
+   "bug_class": "governance",
+   "name": "Governance, voting, timelock",
+   "code_shape_that_causes_it": "Voting power counted twice (transfer, delegate, flash), a proposal executable outside its rules, or settings changed for proposals in flight.",
+   "how_to_spot": "Follow a token through transfer and delegate during an open vote; compare the snapshot block with when power is read.",
+   "proof_sketch": "Vote, move tokens, vote again from another account; assert total votes <= supply at the snapshot.",
+   "linked_promises": [
+    {
+     "id": "T03",
+     "promise": "Time windows, deadlines, periods, epochs and block-number semantics are handled correctly, including on L2s.",
+     "invariant": "warpToBoundary(); assert(state matches spec);"
+    },
+    {
+     "id": "V01",
+     "promise": "Voting power is counted once per voter, tallied correctly, and thresholds cannot be manipulated.",
+     "invariant": "vote(user); try vote(user) { } catch {}; assert(tally == sum of unique voting power);"
+    },
+    {
+     "id": "V02",
+     "promise": "Recorded voting power and its decay/checkpoints match the user's actual lock and delegation state.",
+     "invariant": "assert(votingPower(user, t) == expectedDecay(lock(user), t));"
+    },
+    {
+     "id": "V03",
+     "promise": "Governance processes (voting, proposals, gauge setup) can proceed and finalise as designed.",
+     "invariant": "assert(canVote && canFinalize);"
+    },
+    {
+     "id": "K01",
+     "promise": "An admin setting that a settlement, draw, epoch close or pending request reads (fees, prices, oracle/entropy source, payout calculator, limits) cannot change the outcome or liveness of a period that is already open.",
+     "invariant": "snapshot = config at period start; admin_set*(any value) while period open; settle(period); assert(result == settle_with(snapshot)) && assert(settle did not revert/lock);"
+    }
+   ],
+   "accepted": 465,
+   "rejected": 125,
+   "high": 150,
+   "medium": 315,
+   "also_tagged": 400,
+   "date_range": [
+    "2021-04-07",
+    "2025-10-13"
+   ],
+   "rare_examples": [
+    {
+     "contest": "2022-12-isomorph",
+     "finding": "H-04",
+     "date": "2022-12-07",
+     "title": "Malicious user can DOS pool and avoid liquidation by creating secondary liquidity pool for Velodrome token pair",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2022-11-isomorph-judging/issues/72"
+    },
+    {
+     "contest": "2023-09-perennial-v2-fix-review",
+     "finding": "M-02",
+     "date": "2023-09-23",
+     "title": "commitRequested() front-run malicious invalid oralce",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-09-perennial-judging/issues/27"
+    },
+    {
+     "contest": "2023-11-perennial-v2-update-1",
+     "finding": "M-03",
+     "date": "2023-11-14",
+     "title": "Invalid oracle version can cause the `maker` position to exceed `makerLimit`, temporarily or permanently bricking the Market contract",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-10-perennial-judging/issues/24"
+    },
+    {
+     "contest": "2023-11-perennial-v2-update-1",
+     "finding": "M-08",
+     "date": "2023-11-14",
+     "title": "`MultiInvoker._latest` will return `latestPrice = 0` when latest oracle version is invalid causing liquidation to send 0 fee to liquidator or incorrect order execution",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-10-perennial-judging/issues/31"
+    },
+    {
+     "contest": "2024-04-nouns-dao-clients-incentives",
+     "finding": "H-01",
+     "date": "2024-04-01",
+     "title": "Rewards can be stolen from other proposals and votes by extending auction revenue period with the help of bogus proposals",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-03-nouns-dao-2-judging/issues/46"
+    },
+    {
+     "contest": "2024-07-allora",
+     "finding": "M-27",
+     "date": "2024-07-19",
+     "title": "The malicious node may not execute the http request",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-06-allora-judging/issues/107"
+    },
+    {
+     "contest": "2024-09-perennial-v2-update-3",
+     "finding": "H-03",
+     "date": "2024-09-13",
+     "title": "Market coordinator can steal all market collateral by abusing very low value of `scale`",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-08-perennial-v2-update-3-judging/issues/40"
+    },
+    {
+     "contest": "2024-09-morphl2",
+     "finding": "M-07",
+     "date": "2024-09-23",
+     "title": "Delegators can lose their rewards when a delegator has removed a delegatee and claims all of his rewards before delegating again to a previous removed delegatee.",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-08-morphl2-judging/issues/157"
+    },
+    {
+     "contest": "2024-11-hatssignergate-v2",
+     "finding": "H-01",
+     "date": "2024-11-23",
+     "title": "Detaching HSG when there's non-unregistered owners who no longer own the hat would give them control over the multi-sig",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-11-hats-protocol-judging/issues/4"
+    },
+    {
+     "contest": "2024-12-ethos-reputation-market-fix-review-contest",
+     "finding": "M-01",
+     "date": "2024-12-30",
+     "title": "Determining how many votes to buy may run OOG.",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-12-ethos-update-judging/issues/43"
+    }
+   ]
+  },
+  "time": {
+   "bug_class": "time",
+   "name": "Time, periods, epochs, ordering",
+   "code_shape_that_causes_it": "A boundary case at period start / end, an action allowed in two periods, or a lock that can be skipped or extended by others.",
+   "how_to_spot": "For every comparison with a time, test equal, one before and one after; look for actions that reset someone else's timer.",
+   "proof_sketch": "Warp to each boundary and act; assert nothing is counted twice and locks only end when stated.",
+   "linked_promises": [
+    {
+     "id": "T01",
+     "promise": "Users' transactions cannot be front-run or sandwiched into losses, reverts, or unfair reward capture.",
+     "invariant": "frontRun(attacker); userTx(); assert(userNotWorseOff);"
+    },
+    {
+     "id": "T02",
+     "promise": "Orders and settlements cannot be used to act on future or anticipated prices for free profit.",
+     "invariant": "placeOrder(); movePrice(); execute(); assert(noRiskFreeProfit);"
+    },
+    {
+     "id": "T03",
+     "promise": "Time windows, deadlines, periods, epochs and block-number semantics are handled correctly, including on L2s.",
+     "invariant": "warpToBoundary(); assert(state matches spec);"
+    }
+   ],
+   "accepted": 250,
+   "rejected": 111,
+   "high": 82,
+   "medium": 168,
+   "also_tagged": 365,
+   "date_range": [
+    "2021-04-28",
+    "2025-11-21"
+   ],
+   "rare_examples": [
+    {
+     "contest": "2023-02-carapace",
+     "finding": "H-05",
+     "date": "2023-02-23",
+     "title": "Existing buyer who has been regularly renewing protection will be denied renewal even when she is well within the renewal grace period",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-02-carapace-judging/issues/174"
+    },
+    {
+     "contest": "2024-11-superfluid-locker-system",
+     "finding": "M-03",
+     "date": "2024-11-24",
+     "title": "A malicious user may unlock instantly all the funds from the `FluidLocker` when no one is staking in the Tax pool",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-11-superfluid-locking-contract-judging/issues/24"
+    },
+    {
+     "contest": "2025-01-plaza-finance",
+     "finding": "M-06",
+     "date": "2025-01-23",
+     "title": "Auction date will drift irreversibly forward over time leading to loss of yield for bond holders",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-12-plaza-finance-judging/issues/446"
+    },
+    {
+     "contest": "2025-03-yieldoor",
+     "finding": "M-04",
+     "date": "2025-03-03",
+     "title": "`Strategy::checkPoolActivity()` incorrect check leads to vulnerable price",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2025-02-yieldoor-judging/issues/96"
+    },
+    {
+     "contest": "2025-07-cap",
+     "finding": "M-05",
+     "date": "2025-07-24",
+     "title": "Agents can evade the full extent of a slash",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2025-07-cap-judging/issues/316"
+    },
+    {
+     "contest": "2022-05-aura",
+     "finding": "M-04",
+     "date": "2022-05-25",
+     "title": "AuraLocker kick reward only takes last locked amount into consideration, instead of whole balance",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-05-aura-findings/issues/156"
+    },
+    {
+     "contest": "2022-05-backd",
+     "finding": "M-01",
+     "date": "2022-06-03",
+     "title": "DoS on KeeperGauge due to division by zero",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-05-backd-findings/issues/35"
+    },
+    {
+     "contest": "2022-11-astaria",
+     "finding": "M-01",
+     "date": "2022-11-03",
+     "title": "new loans \"max duration\" is not restricted",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2022-10-astaria-judging/issues/264"
+    },
+    {
+     "contest": "2024-06-andromeda-validator-staking-ado-and-vesting-ado",
+     "finding": "M-14",
+     "date": "2024-06-23",
+     "title": "Lockup of vestings or completion time can be bypassed due to missing check for staked tokens",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-05-andromeda-ado-judging/issues/58"
+    },
+    {
+     "contest": "2024-03-abracadabra-money",
+     "finding": "H-03",
+     "date": "2024-03-12",
+     "title": "Users who deposited MIM and USDB tokens into BlastOnboarding may incur losses when the pool is created via bootstrap",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2024-03-abracadabra-money-findings/issues/76"
+    }
+   ]
+  },
+  "withdrawal": {
+   "bug_class": "withdrawal",
+   "name": "Withdrawal queues and exits",
+   "code_shape_that_causes_it": "A queued exit valued at request time vs claim time inconsistently, or a queue that one entry can block.",
+   "how_to_spot": "Compare the price used when a withdrawal is requested with the one used when it is paid; check queue ordering and cancel paths.",
+   "proof_sketch": "Request, change the share price (loss or gain), claim; assert payouts sum to assets and later requests are not blocked.",
+   "linked_promises": [
+    {
+     "id": "V01",
+     "promise": "Voting power is counted once per voter, tallied correctly, and thresholds cannot be manipulated.",
+     "invariant": "vote(user); try vote(user) { } catch {}; assert(tally == sum of unique voting power);"
+    },
+    {
+     "id": "V02",
+     "promise": "Recorded voting power and its decay/checkpoints match the user's actual lock and delegation state.",
+     "invariant": "assert(votingPower(user, t) == expectedDecay(lock(user), t));"
+    },
+    {
+     "id": "V03",
+     "promise": "Governance processes (voting, proposals, gauge setup) can proceed and finalise as designed.",
+     "invariant": "assert(canVote && canFinalize);"
+    },
+    {
+     "id": "R06",
+     "promise": "Earned rewards and prizes stay claimable: they are not lost to underfunding, kills, merges, emergency exits or period ends.",
+     "invariant": "uint256 e = earned(user); trigger(killGauge | merge | emergencyWithdraw | underfund); assert(claimable(user) >= e);"
+    }
+   ],
+   "accepted": 192,
+   "rejected": 41,
+   "high": 86,
+   "medium": 106,
+   "also_tagged": 206,
+   "date_range": [
+    "2021-05-11",
+    "2025-12-14"
+   ],
+   "rare_examples": [
+    {
+     "contest": "2023-11-perennial-v2-update-1",
+     "finding": "H-02",
+     "date": "2023-11-14",
+     "title": "Vault leverage can be increased to any value up to min margin requirement due to incorrect `maxRedeem` calculations with closable and `LEVERAGE_BUFFER`",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-10-perennial-judging/issues/7"
+    },
+    {
+     "contest": "2023-11-perennial-v2-update-1",
+     "finding": "H-03",
+     "date": "2023-11-14",
+     "title": "Vault max redeem calculations limit redeem amount to the smallest position size in underlying markets which can lead to very small max redeem amount even with huge TVL vault",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-10-perennial-judging/issues/29"
+    },
+    {
+     "contest": "2024-03-axis-finance",
+     "finding": "H-06",
+     "date": "2024-03-30",
+     "title": "Bidders' funds may become locked due to inconsistent price order checks in MaxPriorityQueue and the _claimBid function.",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-03-axis-finance-judging/issues/83"
+    },
+    {
+     "contest": "2024-04-perennial-v2-update-2",
+     "finding": "H-03",
+     "date": "2024-04-06",
+     "title": "Vault global shares and assets change will mismatch local shares and assets change during settlement due to incorrect `_withoutSettlementFeeGlobal` formula",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-02-perennial-v2-3-judging/issues/26"
+    },
+    {
+     "contest": "2024-09-cork-protocol",
+     "finding": "H-08",
+     "date": "2024-09-10",
+     "title": "Admin new issuance or user calling `Vault::redeemExpiredLv()` after `Psm::redeemWithCt()` will lead to stuck funds when trying to withdraw",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-08-cork-protocol-judging/issues/156"
+    },
+    {
+     "contest": "2022-06-notional-coop",
+     "finding": "M-03",
+     "date": "2022-06-14",
+     "title": "The logic of _isUnderlying() in NotionalTradeModule is wrong which will cause mintFCashPosition() and redeemFCashPosition() revert on fcash tokens which asset token is underlying token (asset.tokenType == TokenType.NonMintable)",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-06-notional-coop-findings/issues/87"
+    },
+    {
+     "contest": "2022-12-gogopool",
+     "finding": "M-16",
+     "date": "2023-01-03",
+     "title": "maxWithdraw() and maxRedeem() doesn\u2019t return correct value which can make other contracts fail while working with protocol",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-12-gogopool-findings/issues/476"
+    },
+    {
+     "contest": "2023-06-angle",
+     "finding": "M-07",
+     "date": "2023-07-07",
+     "title": "User may get less tokens than expected when collateral list order changes",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2023-06-angle-findings/issues/8"
+    },
+    {
+     "contest": "2024-06-andromeda-validator-staking-ado-and-vesting-ado",
+     "finding": "M-12",
+     "date": "2024-06-23",
+     "title": "Changes of the `UnbondingTime` are not accounted for",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-05-andromeda-ado-judging/issues/54"
+    },
+    {
+     "contest": "2025-07-notional-exponent",
+     "finding": "H-02",
+     "date": "2025-07-18",
+     "title": "Attacker can drain the entire suppliers on Morpho market by inflating collateral price",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2025-06-notional-exponent-judging/issues/214"
+    }
+   ]
+  },
+  "accounting": {
+   "bug_class": "accounting",
+   "name": "Internal accounting drift",
+   "code_shape_that_causes_it": "A path that moves value without updating the matching counter, or updates it twice.",
+   "how_to_spot": "For each stored total, list every function that should change it and check each does, once.",
+   "proof_sketch": "Ghost-sum per-user values in a fuzz harness; assert the stored total equals the sum and the real balance after every call.",
+   "linked_promises": [
+    {
+     "id": "A01",
+     "promise": "Internal accounting (balances, shares, debt, reserves) always matches the assets actually held and is updated on every path that moves value.",
+     "invariant": "assert(trackedTotalAssets == actualTokenBalance(vault) + deployedAssets); // and sum(userBalances) == trackedTotal"
+    },
+    {
+     "id": "A03",
+     "promise": "Moving, splitting, merging or memorialising a position keeps exactly one correct record of it (amount, index, deposit time).",
+     "invariant": "uint256 before = totalRecordedPositions(); movePart(pos); assert(totalRecordedPositions() == before); assert(record(pos).depositTime == expected);"
+    },
+    {
+     "id": "A05",
+     "promise": "The share or exchange rate reflects real backing and moves only with real yield or loss; it cannot be pushed the wrong way and wrappers stay 1:1.",
+     "invariant": "uint256 r0 = exchangeRate(); accrueYield(); assert(exchangeRate() >= r0); assert(backing >= totalClaims);"
+    },
+    {
+     "id": "A06",
+     "promise": "Reported TVL and position values include every asset, reward and queued withdrawal the protocol holds, and nothing it does not own.",
+     "invariant": "assert(reportedTVL() == sumOverPositions(realValue(position)) + idleBalances + queuedWithdrawals + unclaimedRewards);"
+    }
+   ],
+   "accepted": 150,
+   "rejected": 31,
+   "high": 59,
+   "medium": 91,
+   "also_tagged": 309,
+   "date_range": [
+    "2021-04-28",
+    "2025-12-14"
+   ],
+   "rare_examples": [
+    {
+     "contest": "2023-08-blueberry-update-3",
+     "finding": "M-02",
+     "date": "2023-08-15",
+     "title": "`getPrice` in `WeightedBPTOracle.sol` uses `totalSupply` for price calculations which can lead to wrong results",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-07-blueberry-judging/issues/18"
+    },
+    {
+     "contest": "2023-08-tokemak",
+     "finding": "M-14",
+     "date": "2023-08-29",
+     "title": "LMPVault.updateDebtReporting could underflow because of subtraction before addition",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-06-tokemak-judging/issues/675"
+    },
+    {
+     "contest": "2024-09-saffron-lido-vaults",
+     "finding": "M-02",
+     "date": "2024-09-21",
+     "title": "Withdrawing after a slash event before the vault has ended will decrease `fixedSidestETHOnStartCapacity` by less than it should, so following users will withdraw more their initial deposit",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-08-saffron-finance-judging/issues/92"
+    },
+    {
+     "contest": "2022-09-nouns-builder",
+     "finding": "M-22",
+     "date": "2022-09-15",
+     "title": "Owners receive more percentage of total nft if some nfts were burned(because were not sold)",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-09-nouns-builder-findings/issues/94"
+    },
+    {
+     "contest": "2023-09-venus",
+     "finding": "M-01",
+     "date": "2023-10-04",
+     "title": "Scores.sol: Incorrect computation of user\u2019s score when alpha is 1",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2023-09-venus-findings/issues/591"
+    },
+    {
+     "contest": "2021-12-nftx",
+     "finding": "M-04",
+     "date": "2021-12-22",
+     "title": "NFTXStakingZap and NFTXMarketplaceZap\u2019s transferFromERC721 transfer Cryptokitties to the wrong address",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2021-12-nftx-findings/issues/185"
+    },
+    {
+     "contest": "2022-03-prepo",
+     "finding": "M-05",
+     "date": "2022-03-19",
+     "title": "Wrong formula of getSharesForAmount() can potentially cause fund loss when being used to calculate the shares to be used in withdraw()",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-03-prepo-findings/issues/81"
+    },
+    {
+     "contest": "2023-06-lybra",
+     "finding": "H-05",
+     "date": "2023-07-03",
+     "title": "Making _totalSupply and _totalShares imbalance significantly by providing fake income leads to stealing fund",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2023-06-lybra-findings/issues/340"
+    },
+    {
+     "contest": "2023-01-ajna",
+     "finding": "H-09",
+     "date": "2023-01-30",
+     "title": "`moveQuoteToken()` can cause bucket to go bankrupt but it is not reflected in the accounting",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-01-ajna-judging/issues/83"
+    },
+    {
+     "contest": "2022-11-rage-trade",
+     "finding": "M-06",
+     "date": "2022-11-14",
+     "title": "DnGmxJuniorVaultManager#_totalAssets current implementation doesn't properly maximize or minimize",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2022-10-rage-trade-judging/issues/36"
+    }
+   ]
+  },
+  "upgrade-init": {
+   "bug_class": "upgrade-init",
+   "name": "Initialisation, upgrades, storage",
+   "code_shape_that_causes_it": "An initializer callable by anyone or twice, an implementation left uninitialised, or a storage layout change between versions.",
+   "how_to_spot": "Check every initializer for the guard and who calls it at deploy; diff storage layouts across versions.",
+   "proof_sketch": "Call initialize on proxy and implementation from an attacker; assert revert.",
+   "linked_promises": [
+    {
+     "id": "G03",
+     "promise": "User-specified slippage, minimum output and deadlines are enforced on every swap, deposit, withdrawal and exercise path.",
+     "invariant": "setMinOut(m); swap(); assert(received >= m);"
+    }
+   ],
+   "accepted": 225,
+   "rejected": 201,
+   "high": 72,
+   "medium": 153,
+   "also_tagged": 332,
+   "date_range": [
+    "2021-04-07",
+    "2025-10-19"
+   ],
+   "rare_examples": [
+    {
+     "contest": "2023-08-blueberry-update-3",
+     "finding": "M-03",
+     "date": "2023-08-15",
+     "title": "ConvexSpell/CurveSpell.openPositionFarm will revert in some cases",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-07-blueberry-judging/issues/60"
+    },
+    {
+     "contest": "2024-09-cork-protocol",
+     "finding": "M-01",
+     "date": "2024-09-10",
+     "title": "The UUPS proxie standard is implemented incorrectly, making the protocol not upgradeable",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-08-cork-protocol-judging/issues/47"
+    },
+    {
+     "contest": "2025-09-brevis-pico-zkvm",
+     "finding": "M-02",
+     "date": "2025-09-29",
+     "title": "wrong sign handling when x == 0 produces non-canonical / out-of-range x = p",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2025-08-pico-judging/issues/78"
+    },
+    {
+     "contest": "2025-03-seda-protocol",
+     "finding": "M-09",
+     "date": "2025-03-10",
+     "title": "Mean-Based Outlier Detection Vulnerability Allows Single Node to Sabotage Consensus",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-12-seda-protocol-judging/issues/230"
+    },
+    {
+     "contest": "2022-11-ens",
+     "finding": "M-01",
+     "date": "2022-11-28",
+     "title": "NameWrapper: Cannot prevent transfer while upgrade even with CANNOT_TRANSFER fuse regardless of the upgraded NameWrapper\u2019s implementation",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-11-ens-findings/issues/6"
+    },
+    {
+     "contest": "2023-06-lybra",
+     "finding": "H-04",
+     "date": "2023-07-03",
+     "title": "The Constructor Caveat leads to bricking of Configurator contract.",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2023-06-lybra-findings/issues/673"
+    },
+    {
+     "contest": "2024-09-perennial-v2-update-3",
+     "finding": "M-08",
+     "date": "2024-09-13",
+     "title": "Corrupted storage after upgrade in the `MarketFactory` contract.",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-08-perennial-v2-update-3-judging/issues/53"
+    },
+    {
+     "contest": "2022-08-mimo",
+     "finding": "H-04",
+     "date": "2022-08-07",
+     "title": "Incorrect implementation of access control in MIMOProxy:execute",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-08-mimo-findings/issues/159"
+    },
+    {
+     "contest": "2022-08-mimo",
+     "finding": "M-06",
+     "date": "2022-08-07",
+     "title": "ProxyFactory can circumvent ProxyRegistry",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-08-mimo-findings/issues/123"
+    },
+    {
+     "contest": "2022-10-holograph",
+     "finding": "M-10",
+     "date": "2022-10-25",
+     "title": "Holographable tokens can be reinitialized",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-10-holograph-findings/issues/215"
+    }
+   ]
+  },
+  "casting-overflow": {
+   "bug_class": "casting-overflow",
+   "name": "Overflow, underflow, unsafe casts",
+   "code_shape_that_causes_it": "A down-cast or unchecked block on a value a user can grow, or a subtraction that can go below zero and revert a needed path.",
+   "how_to_spot": "Search for casts to smaller types and unchecked blocks; bound each operand by what a user controls.",
+   "proof_sketch": "Fuzz the operand to its extremes; assert no silent wrap and no revert on exit paths.",
+   "linked_promises": [
+    {
+     "id": "G07",
+     "promise": "External calls and token callbacks cannot reenter to break state or guards.",
+     "invariant": "Use a reentrant token/attacker; assert(invariant holds after reentry attempt);"
+    }
+   ],
+   "accepted": 112,
+   "rejected": 100,
+   "high": 28,
+   "medium": 84,
+   "also_tagged": 167,
+   "date_range": [
+    "2021-04-07",
+    "2025-11-17"
+   ],
+   "rare_examples": [
+    {
+     "contest": "2023-10-real-wagmi-2",
+     "finding": "M-03",
+     "date": "2023-10-23",
+     "title": "Adversary can overwrite function selector in _patchAmountAndCall due to inline assembly lack of overflow protection",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-10-real-wagmi-judging/issues/82"
+    },
+    {
+     "contest": "2024-03-tapioca",
+     "finding": "M-03",
+     "date": "2024-03-15",
+     "title": "Underflow Vulnerability in `Market::_allowedBorrow` Function: Oversight with Pearlmit Allowance Handling",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-02-tapioca-judging/issues/29"
+    },
+    {
+     "contest": "2025-09-dango-dex",
+     "finding": "M-04",
+     "date": "2025-09-29",
+     "title": "Overflow in geometric can dos swap",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2025-09-dango-dex-judging/issues/263"
+    },
+    {
+     "contest": "2023-01-timeswap",
+     "finding": "M-05",
+     "date": "2023-01-27",
+     "title": "unexpected overflow for FullMath.add512() which can result in irregular behavior",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2023-01-timeswap-findings/issues/182"
+    },
+    {
+     "contest": "2022-10-juicebox",
+     "finding": "M-03",
+     "date": "2022-10-23",
+     "title": "Changing default reserved token beneficiary may result in wrong beneficiary for tier",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-10-juicebox-findings/issues/63"
+    },
+    {
+     "contest": "2023-09-allo-v2",
+     "finding": "M-08",
+     "date": "2023-09-21",
+     "title": "Problems with tokens that transfer less than amount. (Separate from fee-on-transfer issues!)",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-09-Gitcoin-judging/issues/379"
+    },
+    {
+     "contest": "2022-11-astaria",
+     "finding": "M-03",
+     "date": "2022-11-03",
+     "title": "_makePayment is logically inconsistent with how lien stack is managed causing payments to multiple liens to fail",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2022-10-astaria-judging/issues/232"
+    },
+    {
+     "contest": "2025-05-zetachain-cross-chain",
+     "finding": "M-18",
+     "date": "2025-05-12",
+     "title": "Setting `RevertGasLimit` to a value larger than `uint64` in the Solidity gateway contract will cause a panic that prevents finalizing the inbound CCTX and observers from receiving block rewards",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2025-04-zetachain-cross-chain-judging/issues/310"
+    },
+    {
+     "contest": "2023-10-zksync",
+     "finding": "H-05",
+     "date": "2023-10-23",
+     "title": "Reduction gate in binop operation is unsafe",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2023-10-zksync-findings/issues/679"
+    },
+    {
+     "contest": "2023-01-reserve",
+     "finding": "M-14",
+     "date": "2023-01-20",
+     "title": "Unsafe cast of uint8 datatype to int8",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2023-01-reserve-findings/issues/265"
+    }
+   ]
+  },
+  "pause-restrictions": {
+   "bug_class": "pause-restrictions",
+   "name": "Pause, blacklist and restriction bypass",
+   "code_shape_that_causes_it": "A restriction enforced on one path and missing on another (transfer vs transferFrom, direct vs router, deposit vs mint).",
+   "how_to_spot": "List all paths that achieve the same effect and check the restriction on each.",
+   "proof_sketch": "Do the restricted action through every path; assert all revert while the restriction is on.",
+   "linked_promises": [
+    {
+     "id": "G05",
+     "promise": "Users' funds and assets can always be withdrawn or recovered when the rules say they should; nobody can lock them.",
+     "invariant": "deposit(user); skip(unlock); assert(canWithdraw(user));"
+    },
+    {
+     "id": "K02",
+     "promise": "A cap or limit enforced on one write path (deposit) still holds after every other path that grows the capped quantity (settlement, rollover, compounding, rewards), and lowering the cap stays possible.",
+     "invariant": "after every action: assert(capped <= cap); admin_setCap(lower) never reverts because of user state;"
+    },
+    {
+     "id": "X-PARITY",
+     "promise": "A per-user restriction (blacklist, soft-restriction, whitelist, KYC, limits) that blocks a direct action also blocks the same action through every proxy, router, composer and cross-chain compose path.",
+     "invariant": "restrict(user); for path in [direct, proxy.depositAndSend, crosschain compose]: try path(user) -> assert(reverted || sharesOf(user, any chain) unchanged);"
+    }
+   ],
+   "accepted": 227,
+   "rejected": 98,
+   "high": 48,
+   "medium": 179,
+   "also_tagged": 307,
+   "date_range": [
+    "2021-04-21",
+    "2025-09-29"
+   ],
+   "rare_examples": [
+    {
+     "contest": "2022-11-frankendao",
+     "finding": "M-01",
+     "date": "2022-11-14",
+     "title": "[Tomo-M3] Use safeMint instead of mint for ERC721",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2022-11-frankendao-judging/issues/65"
+    },
+    {
+     "contest": "2023-11-perennial-v2-update-1",
+     "finding": "M-06",
+     "date": "2023-11-14",
+     "title": "Vault `_maxDeposit` incorrect calculation allows to bypass vault deposit cap",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-10-perennial-judging/issues/27"
+    },
+    {
+     "contest": "2024-11-hatssignergate-v2",
+     "finding": "M-01",
+     "date": "2024-11-23",
+     "title": "Signer can avoid restrictions and change `safe` state variables",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-11-hats-protocol-judging/issues/3"
+    },
+    {
+     "contest": "2024-12-numa",
+     "finding": "M-03",
+     "date": "2024-12-31",
+     "title": "CF minimum can be bypassed when minting nuAssets",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-12-numa-audit-judging/issues/41"
+    },
+    {
+     "contest": "2025-05-zetachain-cross-chain",
+     "finding": "M-04",
+     "date": "2025-05-12",
+     "title": "Restricted addresses are still able to use Zetachain due to faulty update",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2025-04-zetachain-cross-chain-judging/issues/79"
+    },
+    {
+     "contest": "2025-07-mellow-flexible-vaults",
+     "finding": "M-06",
+     "date": "2025-07-28",
+     "title": "Targeted-lockup bypass: freshly minted shares can be transferred immediately in the same `transfer()` or `transferFrom()` call",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2025-07-mellow-flexible-vaults-judging/issues/617"
+    },
+    {
+     "contest": "2023-12-autonolas",
+     "finding": "H-02",
+     "date": "2024-01-08",
+     "title": "CM can delegatecall to any address and bypass all restrictions",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2023-12-autonolas-findings/issues/437"
+    },
+    {
+     "contest": "2021-07-spartan",
+     "finding": "M-08",
+     "date": "2021-07-21",
+     "title": "SynthVault deposit lockup bypass",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2021-07-spartan-findings/issues/167"
+    },
+    {
+     "contest": "2021-11-malt",
+     "finding": "M-29",
+     "date": "2021-12-01",
+     "title": "User can bypass Recovery Mode via UniswapHandler to buy Malt",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2021-11-malt-findings/issues/325"
+    },
+    {
+     "contest": "2024-07-exactly-protocol-update-staking-contract",
+     "finding": "M-03",
+     "date": "2024-07-25",
+     "title": "Frozen/paused Market that is harvested from in StakedEXA will DoS deposits leading to loss of yield",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-07-exactly-stacking-contracts-judging/issues/35"
+    }
+   ]
+  },
+  "external-calls": {
+   "bug_class": "external-calls",
+   "name": "Unchecked or unsafe external calls",
+   "code_shape_that_causes_it": "A call whose failure is ignored, ETH sent with a fixed gas stipend, or msg.value reused in a loop / not refunded.",
+   "how_to_spot": "Check every call's success flag and every payable function's handling of excess and of msg.value in loops.",
+   "proof_sketch": "Send excess ETH or use a receiver that rejects; assert it is refunded or the whole call reverts.",
+   "linked_promises": [
+    {
+     "id": "G08",
+     "promise": "Assets, refunds and outputs go to the intended recipient in the intended amount, and owed amounts remain claimable.",
+     "invariant": "action(); assert(recipientBalance increased by expected); assert(contractLeftover == 0);"
+    },
+    {
+     "id": "G09",
+     "promise": "Fee-on-transfer, rebasing, callback (ERC777), blacklistable and pausable tokens, and failing external calls, don't break accounting or block users.",
+     "invariant": "useWeirdToken(); action(); assert(internalAccounting == actualReceived);"
+    }
+   ],
+   "accepted": 181,
+   "rejected": 133,
+   "high": 54,
+   "medium": 127,
+   "also_tagged": 184,
+   "date_range": [
+    "2021-04-07",
+    "2025-11-17"
+   ],
+   "rare_examples": [
+    {
+     "contest": "2022-10-knox-finance",
+     "finding": "M-01",
+     "date": "2022-10-13",
+     "title": "## Auction can be ended with large limit order",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2022-09-knox-judging/issues/153"
+    },
+    {
+     "contest": "2023-04-splits",
+     "finding": "M-05",
+     "date": "2023-04-24",
+     "title": "Swapper mechanism cannot incentivize ETH-WETH swaps without risking owner funds",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-04-splits-judging/issues/60"
+    },
+    {
+     "contest": "2023-08-tokemak",
+     "finding": "H-08",
+     "date": "2023-08-29",
+     "title": "Incorrect approach to tracking the PnL of a DV",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-06-tokemak-judging/issues/589"
+    },
+    {
+     "contest": "2021-11-unlock",
+     "finding": "M-04",
+     "date": "2021-11-24",
+     "title": "Key buyers will not be able to get refund if lock manager withdraws profits",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2021-11-unlock-findings/issues/50"
+    },
+    {
+     "contest": "2022-11-stakehouse",
+     "finding": "H-16",
+     "date": "2022-11-18",
+     "title": "Reentrancy vulnerability in GiantMevAndFeesPool.withdrawETH",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-11-stakehouse-findings/issues/244"
+    },
+    {
+     "contest": "2025-07-notional-exponent",
+     "finding": "M-22",
+     "date": "2025-07-18",
+     "title": "Setup with `asset = WETH` and a Curve pool that contains Native ETH will lead to a loss for the users",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2025-06-notional-exponent-judging/issues/708"
+    },
+    {
+     "contest": "2024-01-init-capital-invitational",
+     "finding": "M-01",
+     "date": "2024-02-02",
+     "title": "MarginTradingHook users could potentially be DOSed",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2024-01-init-capital-invitational-findings/issues/35"
+    },
+    {
+     "contest": "2021-12-nftx",
+     "finding": "M-12",
+     "date": "2021-12-22",
+     "title": "buyAndSwap1155WETH Does Not Work As Intended",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2021-12-nftx-findings/issues/45"
+    },
+    {
+     "contest": "2021-07-wildcredit",
+     "finding": "M-03",
+     "date": "2021-07-14",
+     "title": "_wethWithdrawTo is vulnerable re-entrancy",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2021-07-wildcredit-findings/issues/71"
+    },
+    {
+     "contest": "2021-12-amun",
+     "finding": "H-01",
+     "date": "2021-12-19",
+     "title": "Unused ERC20 tokens are not refunded, and can be stolen by attacker",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2021-12-amun-findings/issues/201"
+    }
+   ]
+  },
+  "liquidity-amm": {
+   "bug_class": "liquidity-amm",
+   "name": "AMM, ticks, liquidity positions",
+   "code_shape_that_causes_it": "Position or pool maths that mishandles ticks, ranges, fee growth or reserve sync.",
+   "how_to_spot": "Check boundary ticks, out-of-range positions and whether reserves are synced before being read.",
+   "proof_sketch": "Fuzz swaps and liquidity changes around tick boundaries; assert the pool invariant and per-position fee totals.",
+   "linked_promises": [
+    {
+     "id": "A03",
+     "promise": "Moving, splitting, merging or memorialising a position keeps exactly one correct record of it (amount, index, deposit time).",
+     "invariant": "uint256 before = totalRecordedPositions(); movePart(pos); assert(totalRecordedPositions() == before); assert(record(pos).depositTime == expected);"
+    },
+    {
+     "id": "G04",
+     "promise": "Inputs, limits and boundary values (zero, max, caps) are validated as specified.",
+     "invariant": "callWithBoundary(); assert(result matches spec);"
+    },
+    {
+     "id": "O01",
+     "promise": "Prices used by the protocol are fresh: staleness, heartbeat and sequencer checks match each feed's real behaviour.",
+     "invariant": "setOracleTimestamp(now - staleWindow - 1); try price() returns p { assert(false); } catch {}"
+    }
+   ],
+   "accepted": 282,
+   "rejected": 25,
+   "high": 108,
+   "medium": 174,
+   "also_tagged": 442,
+   "date_range": [
+    "2021-04-07",
+    "2025-11-21"
+   ],
+   "rare_examples": [
+    {
+     "contest": "2023-04-splits",
+     "finding": "M-02",
+     "date": "2023-04-24",
+     "title": "Oracle tick rounding the wrong direction can lead to Swapper overpaying for swap",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-04-splits-judging/issues/12"
+    },
+    {
+     "contest": "2023-08-blueberry-update-3",
+     "finding": "M-01",
+     "date": "2023-08-15",
+     "title": "Users will fail to close their Convex position if the Curve pool is killed",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-07-blueberry-judging/issues/15"
+    },
+    {
+     "contest": "2023-08-tokemak",
+     "finding": "H-13",
+     "date": "2023-08-29",
+     "title": "Incorrect pricing for CurveV2 LP Token",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-06-tokemak-judging/issues/621"
+    },
+    {
+     "contest": "2023-08-tokemak",
+     "finding": "M-07",
+     "date": "2023-08-29",
+     "title": "Losses are not distributed equally",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-06-tokemak-judging/issues/591"
+    },
+    {
+     "contest": "2023-10-aloe",
+     "finding": "M-02",
+     "date": "2023-10-28",
+     "title": "Uniswap Formula Drastically Underestimates Volatilty",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-10-aloe-judging/issues/38"
+    },
+    {
+     "contest": "2024-03-smilee-finance",
+     "finding": "M-07",
+     "date": "2024-03-06",
+     "title": "Trading out of the money options has delta = 0 which breaks protocol assumptions of traders profit being fully hedged and can result in a loss of funds to LPs",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-02-smilee-finance-judging/issues/97"
+    },
+    {
+     "contest": "2024-09-velar-artha-perpdex",
+     "finding": "M-08",
+     "date": "2024-09-09",
+     "title": "First depositor could DoS the pool",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-08-velar-artha-judging/issues/85"
+    },
+    {
+     "contest": "2024-09-flayer",
+     "finding": "M-13",
+     "date": "2024-09-15",
+     "title": "Price limit is used as the price range in internal swaps, causing swap TXs to revert",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-08-flayer-judging/issues/402"
+    },
+    {
+     "contest": "2024-09-woofi-swap-on-solana",
+     "finding": "M-03",
+     "date": "2024-09-24",
+     "title": "State changes are overwritten during anchor serialization when two accounts are the same",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-08-woofi-solana-deployment-judging/issues/73"
+    },
+    {
+     "contest": "2025-07-notional-exponent",
+     "finding": "M-05",
+     "date": "2025-07-18",
+     "title": "Minting yield tokens single sided can be impossible if CURVE_V2 dexId is used on redemptions",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2025-06-notional-exponent-judging/issues/320"
+    }
+   ]
+  },
+  "other": {
+   "bug_class": "other",
+   "name": "Other / not matched by any keyword",
+   "code_shape_that_causes_it": null,
+   "how_to_spot": null,
+   "proof_sketch": null,
+   "linked_promises": [],
+   "accepted": 1428,
+   "rejected": 794,
+   "high": 432,
+   "medium": 996,
+   "also_tagged": 0,
+   "date_range": [
+    "2021-04-07",
+    "2025-10-13"
+   ],
+   "rare_examples": [
+    {
+     "contest": "2023-05-dodo-margin-trading",
+     "finding": "M-01",
+     "date": "2023-05-12",
+     "title": "MarginTrading.sol: The whole balance and not just the traded funds are deposited into Aave when a trade is opened",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-05-dodo-judging/issues/72"
+    },
+    {
+     "contest": "2023-09-symmetrical-update",
+     "finding": "M-03",
+     "date": "2023-09-04",
+     "title": "Position value can fall below minimum acceptable quote value when partially closing positions requested to be closed in full",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-08-symmetrical-judging/issues/12"
+    },
+    {
+     "contest": "2023-10-ajna-2",
+     "finding": "M-05",
+     "date": "2023-10-27",
+     "title": "Function `_indexOf` will cause a settlement to revert if `auctionPrice > MAX_PRICE`",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-09-ajna-judging/issues/30"
+    },
+    {
+     "contest": "2024-03-smilee-finance",
+     "finding": "H-01",
+     "date": "2024-03-06",
+     "title": "The sign of delta hedge amount can be reversed by malicious user due to incorrect condition in `FinanceIGDelta.deltaHedgeAmount`",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-02-smilee-finance-judging/issues/36"
+    },
+    {
+     "contest": "2024-03-tapioca",
+     "finding": "M-02",
+     "date": "2024-03-15",
+     "title": "Incorrect `tapOft` Amounts Will Be Sent to Desired Chains on Certain Conditions",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-02-tapioca-judging/issues/18"
+    },
+    {
+     "contest": "2024-07-allora",
+     "finding": "M-14",
+     "date": "2024-07-19",
+     "title": "logic bug in this IBC middleware code related to packet handling.",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-06-allora-judging/issues/66"
+    },
+    {
+     "contest": "2024-09-perennial-v2-update-3",
+     "finding": "H-06",
+     "date": "2024-09-13",
+     "title": "Market coordinator can set `staleAfter` to a huge value allowing anyone to steal all market collateral when there are no transactions for some time",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-08-perennial-v2-update-3-judging/issues/58"
+    },
+    {
+     "contest": "2024-09-perennial-v2-update-3",
+     "finding": "M-03",
+     "date": "2024-09-13",
+     "title": "`Controller`'s core function of Rebalance will not rebalance when rebalance is needed in some cases, breaking core functionality",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-08-perennial-v2-update-3-judging/issues/20"
+    },
+    {
+     "contest": "2025-03-seda-protocol",
+     "finding": "H-11",
+     "date": "2025-03-10",
+     "title": "Tallying a Data Request with a wildcard expression in its consensus filter will store non-deterministic data and cause a chain halt",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-12-seda-protocol-judging/issues/245"
+    },
+    {
+     "contest": "2025-05-burve",
+     "finding": "M-04",
+     "date": "2025-05-07",
+     "title": "The value of each closure is not the same, and the same ValueToken cannot be used for all cids",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2025-04-burve-judging/issues/280"
+    }
+   ]
+  }
+ }
+}

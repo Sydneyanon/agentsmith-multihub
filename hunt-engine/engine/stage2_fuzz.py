@@ -57,6 +57,14 @@ def prepare_harness(run, model, promises, info):
             run.note(f"AI review: {len(rv['claims'])} claims, {len(rv['proven'])} with a replayed proof, {len(rv['unbound'])} proven but not bound to a property: {', '.join(rv['unbound']) or 'none'}")
     except Exception as ex:
         run.note(f"review intake failed: {ex}")
+    try:
+        cg = H.coverage_gate(run, ws, model)
+        write_json(run.dir / "stage2/coverage-gate.json", cg); res["money_never_exercised"] = len(cg["never_exercised"])
+        if cg["never_exercised"]:
+            run.note(f"coverage gate: {len(cg['never_exercised'])}/{cg['money_functions']} money functions are never exercised by the harness: "
+                     + ", ".join(f"{g['contract']}.{g['function']}" for g in cg["never_exercised"][:12]))
+    except Exception as ex:
+        run.note(f"coverage gate failed: {ex}")
     res.update(H.write_runners(ws, props, wrappers))
     rc, dt, out = run.sh(["forge", "build", "--build-info"], "stage2-harness-build", timeout=2400)
     res["build_rc"], res["build_seconds"] = rc, dt
