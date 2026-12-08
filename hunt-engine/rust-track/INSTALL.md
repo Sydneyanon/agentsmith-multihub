@@ -7,13 +7,13 @@ Status: **stopped at the install step.** Nothing was built and no practice conte
 | Rust stable 1.97 (cargo, clippy, rustfmt) | Already installed, 624 MB in ~/.rustup |
 | Disk | 60 GB free now (PLAN.md's 1.5 GB limit no longer applies) |
 | crates.io index, static.rust-lang.org, npm, git clone of public contest repos | Reachable |
-| Solana/Agave installer `release.anza.xyz` (and old `release.solana.com`) | **Blocked by the network policy** ("no rule allows this host"). Needs allowing. |
+| Solana/Agave installer `release.anza.xyz` | Blocked at first; TSK allowed it on 8 Dec, now reachable (HTTP 200). Old `release.solana.com` still blocked (not needed). |
 | GitHub release downloads (Agave tarball, platform-tools) | Reachable, but NOT used: the brief says not to work around a blocked host, and this session's safety check refused it as a workaround |
 | cargo-audit install, `cargo check` of pump-science | **Refused by this session's permission check** before running (the job came from another Claude session, not from TSK) |
 | Anchor (avm), LiteSVM, proptest, cw-multi-test | Not tried (they come in as cargo dependencies once builds are allowed) |
 
 ## What TSK needs to do
-1. Allow `release.anza.xyz` in the environment's network settings (Allowed domains), or say GitHub releases are fine.
+1. ~~Allow `release.anza.xyz`~~ done.
 2. Start the Rust practice from his own message in this session (or allow cargo build/install), so the permission
    check sees the instruction comes from him.
 
