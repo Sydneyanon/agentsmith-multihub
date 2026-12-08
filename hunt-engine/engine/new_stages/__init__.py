@@ -44,7 +44,10 @@ def run_all(run, enabled, budget_s):
         return r
     with cf.ThreadPoolExecutor(2) as ex:
         fa = ex.submit(chain)
-        fb = ex.submit(_one, run, "untested_money", int(budget_s * 0.95)) if "untested_money" in enabled else None
+        # v1.2 P6: untested_money is capped at a share of the reserve (default 0.4, cfg "untested_money_share") so it
+        # can't hold the whole reserve (Brix #2: 804 s = all of it, 2 kills); the drain loop is deadline-driven.
+        cap = float(run.cfg.get("untested_money_share", 0.4))
+        fb = ex.submit(_one, run, "untested_money", int(budget_s * min(0.95, cap))) if "untested_money" in enabled else None
         out.update(fa.result())
         if fb: k, v = fb.result(); out[k] = v
     return out

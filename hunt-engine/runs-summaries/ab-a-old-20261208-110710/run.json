@@ -1,0 +1,115 @@
+{
+  "cfg": {
+    "target": "/home/box/hunt-engine/targets/2024-10-ramses-exchange",
+    "protocol_type": null,
+    "budget_minutes": 42,
+    "harness": "ai",
+    "harness_dir": "examples/ramses-blind-harness",
+    "library": "/home/box/hunt-library",
+    "new_stages": "none",
+    "disable_stage": null,
+    "new_stage_share": 0.3,
+    "resources": {
+      "nproc": 8,
+      "mem_avail_gb": 11,
+      "disk_free_gb": 76
+    },
+    "t_static": 300
+  },
+  "started": "2026-12-08T11:07:10+11:00",
+  "stages": {
+    "stage0": {
+      "status": "ok",
+      "seconds": 64.3
+    },
+    "stage1": {
+      "status": "ok",
+      "seconds": 76.1
+    },
+    "stage2-harness": {
+      "status": "ok",
+      "seconds": 50.4
+    },
+    "stage2": {
+      "status": "ok",
+      "seconds": 2485.3
+    },
+    "stage3": {
+      "status": "ok",
+      "seconds": 810.3
+    },
+    "stage4": {
+      "status": "ok",
+      "seconds": 195.3
+    }
+  },
+  "tools": {
+    "moneymap": {
+      "status": "ok",
+      "seconds": 14.2,
+      "money_functions": 23,
+      "contracts": 10
+    },
+    "slither": {
+      "status": "ok",
+      "seconds": 14.7,
+      "findings": 555,
+      "in_scope": 99
+    },
+    "aderyn": {
+      "status": "ok",
+      "seconds": 4.5,
+      "findings": 1001
+    },
+    "wake": {
+      "status": "ok",
+      "seconds": 35.8,
+      "findings": 360,
+      "in_scope": 29,
+      "cfg_dot_files": 17
+    }
+  },
+  "notes": [],
+  "versions": {
+    "forge": "forge Version: 1.10.1",
+    "medusa": "medusa version 1.5.1",
+    "echidna": "Echidna 2.4.0",
+    "ityfuzz": "ityfuzz 35b7f08962fdd0c2e02df7ef8a43164913d514d9[\"cmp,dataflow,evm,force_cache,full_trace,print_txn_corpus,real_balance,",
+    "halmos": "halmos 0.3.3",
+    "slither": "0.11.6",
+    "aderyn": "aderyn 0.6.8",
+    "wake": "5.0.0",
+    "crytic-compile": "0.4.2",
+    "solc-select": "0.4.0",
+    "z3": "Z3 version 4.12.6 - 64 bit",
+    "certora": "/home/box/hunt-engine/opt/certora-out/emv.jar"
+  },
+  "new_stages_enabled": [],
+  "echidna_linking": {
+    "autolink": "FAILED: Unlinked libraries detected in bytecode of contract /home/box/hunt-engine/runs/ab-a-old-20261208-110710/workspace/contracts/CL/core/RamsesV3Pool.sol:RamsesV3Pool",
+    "deploy": [
+      [
+        "0xf01",
+        "Oracle"
+      ],
+      [
+        "0xf02",
+        "Position"
+      ],
+      [
+        "0xf03",
+        "ProtocolActions"
+      ],
+      [
+        "0xf04",
+        "NFTDescriptor"
+      ],
+      [
+        "0xf05",
+        "RewardClaimers"
+      ]
+    ],
+    "workaround": "predeployed 5 libraries via deployContracts + FOUNDRY_PROFILE=hunt_echidna libraries=[...]"
+  },
+  "finished": "2026-12-08T12:08:33+11:00"
+}

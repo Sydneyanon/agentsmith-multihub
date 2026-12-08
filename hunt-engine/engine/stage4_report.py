@@ -88,7 +88,7 @@ def run_repros(run, names):
     if not names: return {}
     jf = run.dir / "stage4/repro-results.json"
     pat = "|".join(names)
-    rc, dt, _ = run.sh(f"forge test --match-contract '^({pat})$' --json -vvv > {jf} 2> {run.dir}/logs/stage4-repro.stderr", "stage4-repro", shell=True, timeout=1800)
+    rc, dt, _ = run.sh(f"nice -n 5 forge test --threads 2 --match-contract '^({pat})$' --json -vvv > {jf} 2> {run.dir}/logs/stage4-repro.stderr", "stage4-repro", shell=True, timeout=1800)
     d = read_json(jf, {}) or {}
     out = {}
     for suite, s in d.items():

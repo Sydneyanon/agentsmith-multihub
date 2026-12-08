@@ -1,0 +1,17 @@
+[
+ {"id": "M-01", "title": "User can bypass staking restrictions through composer and deposit on another chain",
+  "contract": "wiTryVaultComposer", "functions": ["_depositAndSend", "_deposit", "handleCompose", "lzCompose", "depositAndSend"],
+  "summary": "Composer deposits into StakediTryCrosschain on behalf of itself; restriction roles (SOFT/FULL_RESTRICTED_STAKER) of the real depositor are never checked on the cross-chain path, so a restricted user can still stake via OFT compose.",
+  "tags": ["access control", "restriction bypass", "composer", "cross-chain", "role propagation"],
+  "source": "public C4 report 2025-11-brix-money (read after all tool runs finished)"},
+ {"id": "M-02", "title": "Cross-chain unstake and fast redeem fail because minAmountLD ignores LayerZero dust removal",
+  "contract": "wiTryVaultComposer", "functions": ["_handleUnstake", "_fastRedeem", "handleCompose", "lzReceive"],
+  "summary": "SendParam sets minAmountLD = amountLD; OFT removes decimal dust, so amountReceived < minAmountLD and the send reverts (slippage), blocking unstake/fast-redeem for non-dust-aligned amounts.",
+  "tags": ["cross-chain", "slippage", "dust", "decimals", "layerzero", "DoS"],
+  "source": "public C4 report 2025-11-brix-money (read after all tool runs finished)"},
+ {"id": "M-03", "title": "Address symmetry in cross-chain unstaking breaks AA wallets and multisigs",
+  "contract": "UnstakeMessenger", "functions": ["unstake", "_handleUnstake"],
+  "summary": "UnstakeMessenger hardcodes user = msg.sender and the hub sends assets back to the same address on the source chain; smart-contract wallets with different addresses per chain lose funds.",
+  "tags": ["cross-chain", "recipient", "account abstraction", "multisig", "address symmetry"],
+  "source": "public C4 report 2025-11-brix-money (read after all tool runs finished)"}
+]

@@ -244,6 +244,17 @@ def money_map(run, info):
     run.tool("moneymap", status="ok" if out.exists() else f"rc={rc}", seconds=dt, money_functions=len(mf), contracts=len(model["contracts"]))
     return model
 
+def run_xchain(run, info):
+    """v1.2 P1-P3: generic proxy/cross-chain source detectors (engine/xchain_detectors.py), scope files only"""
+    from . import xchain_detectors as XD
+    t0 = time.time()
+    try:
+        leads = XD.scan(run.ws, info.get("scope") or None)
+        run.tool("xchain", status="ok", seconds=round(time.time() - t0, 2), leads=len(leads))
+    except Exception as e:
+        leads = []; run.tool("xchain", status=f"error {e!r}"[:200], seconds=round(time.time() - t0, 2))
+    return leads
+
 def run_stage1(run, info):
     t0 = time.time()
     ws = run.ws
@@ -252,6 +263,7 @@ def run_stage1(run, info):
     ptypes = [p.strip().lower() for p in ptypes.split(",")] if ptypes else auto
     model = money_map(run, info)
     leads = run_slither(run, info) + run_aderyn(run, info) + run_wake(run, info, model["money_functions"])
+    leads += run_xchain(run, info)
     known = parse_known_issues(ws)
     for l in leads:
         k = known_match(l, known)

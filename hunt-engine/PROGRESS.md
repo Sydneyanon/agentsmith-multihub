@@ -114,3 +114,81 @@ wire into money map/promises/report.md; blind A/B on ramses (old vs old+new) -> 
 - Valid pair: ab-a-old-20261208-110710 / ab-b-new-20261208-110730. Pairs 104548/104608 were stopped before the Halmos fix, and 105602/105622 died in stage0 when the turn was interrupted. Both are superseded.
 - Report: reports/AB-BLIND-RAMSES-2026-12-08.md. Both arms find M-01 and M-02. New stages add fork_diff (M-02), shadow_ledger (M-01-like) and time_adversary (M-02).
 - Known gaps: Halmos needs more stage-3 compile time. untested_money is under-budgeted. Both arms ran over 45 min (Echidna shrinking). Repros SIGKILL under parallel load.
+
+## 2026-12-08 15:27 Sydney (UTC+11): BLIND #2 = Code4rena 2025-11-brix-money (ended 2025-12-03 20:00 UTC, 0 H / 3 M per report summary count only)
+- Picked from metadata: 1324 nSLOC, Foundry, Ethena-staking fork (tests fork_diff on a non-Uniswap upstream). Report page fetched ONLY to count H/M; saved sealed at /tmp/sealed/brix-report.html (unread).
+- Repo pinned to 79e36ae (contest-start README; later commits add a post-contest discord export = contamination, excluded). Build copy: targets/2025-11-brix-money-hunt (tests/scripts moved to .hunt-removed, via_ir=false).
+- Added upstream ethena-2023-10 to hunt-library/upstreams/registry.json (backup /home/box/hunt-engine-backups/registry.before-ethena.json).
+- Engine fixes v1.2 (backup /home/box/hunt-engine-backups/engine-20261208-1450): Halmos prebuild in stage 2 + >=420 s slot; untested_money baseline cached from stage-2 breaks + seeded out dirs + deadline-driven plan; repros nice + --threads 2; miss_autopsy HUNT_DETECTORS_OUT.
+- Harness: examples/brix-blind-harness (12 props + 2 shadow), PRE-REVEAL-NOTES.md written 14:49 before any finding read.
+- Run: runs/blind-brix-20261208-144622 (stage0-1 14:46, resume from stage 2 at 14:50, 45 min budget; log /tmp/he-brix-run.log). Still running at 15:27 (shadow_ledger + untested_money m020).
+- So far: Foundry/Medusa/Echidna all break share_price_monotonic (rewards vest -> admin setVestingPeriod re-unvests) and whitelist_mode_respected (mint to non-whitelisted in WHITELIST_ENABLED). Halmos ran: 17 pass, 2 all-revert, 0 breaks (prebuild worked, 54 s solving).
+- 15:34:15 run DONE (resume 14:50:02 -> 15:34:15 = 44.2 min; stage0-1 earlier 0.6 min). 16/16 repros FAIL = reproduced (sequential, no OOM). Breaks: share_price_monotonic + whitelist_mode_respected (all 3 fuzzers, both phases). ItyFuzz 212 s fuzz, 0 objectives. forge-symbolic all "Stuck" (no paths) = tool failure. Halmos 17 pass/0 breaks. time_adversary 7 leads (all whitelist). fork_diff 4 leads (Ethena upstream). order_swap 0. untested_money 31 mutants (2 killed, 29 survived, 14 leads; took 804 s). shadow_ledger 0 breaks (Foundry 350 s + Medusa 280 s).
+- 15:38 opening the sealed C4 report now (all tool runs finished).
+- 15:45 findings read: 0H/3M, ALL in crosschain composer/UnstakeMessenger (not deployed in harness) -> 0/3 for every tool. autopsy written to reports/BLIND-brix-money-autopsy-proposals.jsonl (library untouched).
+- 15:50 report written: reports/BLIND-brix-money-2026-12-08.md; proposals reports/BLIND-brix-money-autopsy-proposals.md (+ .jsonl). Library untouched (detectors.jsonl unchanged). Brix result 0/3 (all M in crosschain code the harness did not deploy).
+
+## 2026-12-08 16:05 Sydney: proposals GO (TSK). Order: P4 mock LZ endpoint -> P1-P3 detectors + P5 + P6 -> Brix RECHECK (not blind) + Ramses FP check -> fresh BLIND #3
+
+## 16:10 AEDT — P4 mock LayerZero endpoint: WORKS
+- templates/harness/lz/HuntLzMock.sol (hub + per-chain endpoints, queued packets/composes, explicit delivery,
+  delay/failure injection, type-3 option values, fee = flat + executor values) and HuntLzHarness.sol (HuntLzBase
+  _lzInit, HuntLzTargets lz_* wrappers (virtual), HuntLzProps property_lz_no_natural_revert).
+- engine/harness.py: install_lz_mock() copies the mock into the harness dir when the harness references HuntLz* or
+  the target imports OAppCore/OFTCore/OFTAdapter/ILayerZeroEndpointV2/ILayerZeroComposer; parse_harness picks up
+  lz_* wrappers when TargetFunctions inherits HuntLzTargets. Backup: hunt-engine-backups/engine-20261208-1610.
+- examples/brix-recheck-harness (RECHECK, not blind): real Brix OFT adapters/OFTs/composer/UnstakeMessenger on 2 mock chains.
+- Smoke (/tmp/brix-rc/test/smoke/LzSmoke.t.sol, 4/4 pass): iTry bridge round-trip (dust removed), spoke stake via
+  compose -> wiTRY on spoke, soft-restricted user mints shares via composer.depositAndSend (M-01 shape),
+  spoke unstake -> hub lzReceive reverts SlippageExceeded(0x71c4efed) = natural revert (M-02 shape).
+
+## 16:14 AEDT — P1-P3, P5, P6 done; Brix RECHECK launched
+- P1-P3: engine/xchain_detectors.py (XC-PARITY-UNUSED-ID, XC-PARITY-PROXY-SELF, XC-MINAMOUNT-EQ, XC-RETURN-TO-SENDER),
+  wired into stage1 (run_xchain, tool "xchain"). Brix: 5 leads, all at the 3 bug sites. FP probe: 0 leads on Ramses,
+  Ethena-2023-10, Uniswap v3-core/periphery, LayerZero-v2 evm libs, OZ + OZ-upgradeable.
+- Library proposals (not merged): hunt-library/proposals/2026-12-08-xchain-P1-P3.json + -detectors.jsonl;
+  library backup hunt-engine-backups/library-20261208-1700.
+- Generic generator: LZ-aware (endpoint params -> mock endpoint, loopback setPeer, HuntLz mixins) + width-safe uint
+  literals (fixed uint32 compile error). prompts/02-harness.md documents the mock.
+- P5: miss_autopsy strict matching (function+contract incl. bases; theme text excludes identifiers/paths; fuzz hit only
+  if a sequence wrapper actually calls the finding's function on its contract; no theme fallback; money_map alone = no catch).
+  Re-scored blind #2 run: all 3 previous spurious hits gone.
+- P6: untested_money capped at 0.4 of reserve (cfg untested_money_share).
+- Run: runs/recheck-brix-20261208-161331 (45 min, new stages all), log /tmp/he-brix-recheck.log.
+
+## 16:25 AEDT — Blind #3 selected: 2025-11-megapot (metadata only)
+- Candidates from code-423n4 org listing + README metadata: 2025-08-morpheus (LZ V1 + Arbitrum, 390 nSLOC, 4 M),
+  2025-11-garden (HTLC bridge, 1 M), 2025-11-megapot (jackpot + JackpotBridgeManager, 1709 nSLOC, 3 H / 8 M).
+  Only the counts line of each report was grepped; report bodies sealed in /tmp/sealed (unread).
+- Picked megapot: ended 2025-11-13 20:00 UTC, has bridge code, most H/M for grading resolution, self-contained deps.
+- Pinned f0a7297 (2025-11-04, contest-time; later commit adds a discord export = possible leak, excluded).
+- Build copy targets/2025-11-megapot-hunt: hardhat tests/scripts -> .hunt-removed, npm deps (OZ 5.4, pyth entropy
+  sdk 2, solady 0.1.24) into node_modules, foundry.toml (via_ir off) builds in 2.6 s.
+
+## 16:22 AEDT — xchain scan follows inheritance; megapot blind harness ready
+- Recheck stage1 (already run) got 3/5 xchain leads: VaultComposerSync.sol (M-01 site) is out of scope but inherited
+  by in-scope wiTryVaultComposer. Fixed xchain_detectors.scan: also scans in-repo base contracts of in-scope contracts
+  (functions not overridden), tagged "[inherited, not overridden, by in-scope X]". Post-hoc rescan with the recheck
+  scope: 5/5 incl. M-01. Ramses with its 10-file scope: still 0 leads.
+- examples/megapot-blind-harness (Setup/Properties/TargetFunctions/README): real ScaledEntropyProvider over Pyth
+  EntropyMock, bridge manager + MockDepository relay, 8 properties; forge smoke flow passes (/tmp/mp-smoke).
+- Megapot run waits for the recheck to finish (CPU).
+
+## 16:33 AEDT — lesson from recheck short phase: one global property masked by admin noise
+- Medusa short broke property_restricted_parity (seq contains admin_stakeRestrict -> x_composerDepositAndSend = M-01
+  shape) and property_lz_no_natural_revert, but the latter via admin_setTransferState -> bridge back (transfers
+  disabled by admin = documented), i.e. noise; fuzzers stop testing a property once broken, so M-02 got masked.
+- Fix (generic, in the mixin): HuntLzTargets._lzTracked + virtual _lzAdminFrozen() hook; new
+  property_lz_no_clean_revert counts natural reverts only while the harness says no documented admin freeze is active.
+  Brix recheck harness overrides _lzAdminFrozen (transfer state != FULLY_ENABLED, blacklist/full-restricted actors).
+  Smoke: M-02 path breaks the clean property; admin-disable path breaks only the raw one.
+- Plan: after the current recheck run ends, run megapot blind (45 min), then a 2nd recheck pass (fuzz) with this fix.
+
+## 16:34 AEDT — TSK change of plan (via parent): STOP after the current recheck. No megapot blind, no 2nd recheck pass.
+- megapot harness left on disk untouched; sealed report /tmp/sealed/2025-11-megapot-report.html stays unread.
+
+## 16:58 AEDT — recheck DONE, report reports/RECHECK-brix-2026-12-08.md (NOT blind)
+- M-01: fuzz yes (Foundry/Echidna/Medusa restricted_parity), static missed in-run (inheritance) -> fixed; M-02: static yes, fuzz masked by noise (NoAssetsToUnstake / admin); M-03: static yes.
+- stage2 crashed 16:34:55 (prepare_crytic_artifacts race) -> fixed. Ramses FP: 0.
+
+## 17:01 AEDT — HANDOFF-CLAUDE-2026-12-08.md written; local commit f7a0da5 on grok/promises-library (53 files, NOT pushed)

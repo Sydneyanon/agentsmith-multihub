@@ -42,19 +42,36 @@ def halmos_linked_runner(run):
     (hd / "HuntHalmos.sol").write_text(src)
     return len(libs)
 
+def halmos_env(run, out):
+    """env + contract + build-out dir for Halmos (library workaround applied once and cached in run.state)."""
+    env = tool_env()
+    contract = "HuntSymbolic"; env["FOUNDRY_OUT"] = "out-halmos"; env["FOUNDRY_CACHE_PATH"] = "cache-halmos"; bout = "out-halmos"
+    nl = run.state.get("halmos_libs")
+    if nl is None:
+        try:
+            nl = halmos_linked_runner(run); run.state["halmos_libs"] = nl
+        except Exception as ex:
+            out["library_workaround"] = f"not applied: {ex}"; nl = 0
+    if nl:
+        contract = "HuntHalmos"; env["FOUNDRY_PROFILE"] = "hunt_halmos"; env.pop("FOUNDRY_OUT"); env.pop("FOUNDRY_CACHE_PATH"); bout = "out-halmos-linked"
+        out["library_workaround"] = f"{nl} libraries linked at fixed addresses (profile hunt_halmos) and etched in HuntHalmos.setUp"
+    return env, contract, bout
+
+def prebuild_halmos(run):
+    """v1.2: run Halmos' own build command (forge build --ast --extra-output storageLayout metadata, same out dir/profile)
+    during stage 2 at low priority, so Halmos' stage-3 build is a cache hit and its slot goes to solving, not compiling."""
+    out = {}
+    env, contract, bout = halmos_env(run, out)
+    rc, dt, _ = run.sh("nice -n 10 forge build --ast --root . --extra-output storageLayout metadata", "stage2-halmos-prebuild", shell=True, timeout=2400, env=env)
+    run.state["halmos_prebuild"] = {"rc": rc, "seconds": dt, **out}; run.save()
+    return rc
+
 def run_halmos(run, seconds):
     out = {"tool": "halmos"}
     if not which("halmos"): out["rc"] = "missing"; return out
     jf = run.dir / "stage3/halmos.json"
-    env = tool_env()
-    contract = "HuntSymbolic"; env["FOUNDRY_OUT"] = "out-halmos"; env["FOUNDRY_CACHE_PATH"] = "cache-halmos"; bout = "out-halmos"
-    try:
-        nl = halmos_linked_runner(run)
-        if nl:
-            contract = "HuntHalmos"; env["FOUNDRY_PROFILE"] = "hunt_halmos"; env.pop("FOUNDRY_OUT"); env.pop("FOUNDRY_CACHE_PATH"); bout = "out-halmos-linked"
-            out["library_workaround"] = f"{nl} libraries linked at fixed addresses (profile hunt_halmos) and etched in HuntHalmos.setUp"
-    except Exception as ex:
-        out["library_workaround"] = f"not applied: {ex}"
+    env, contract, bout = halmos_env(run, out)
+    out["prebuild"] = run.state.get("halmos_prebuild")
     rc, dt, _ = run.sh(["halmos", "--contract", contract, "--function", "check_", "--loop", "2", "--solver-timeout-assertion", "60000",
                         "--forge-build-out", bout, "--json-output", str(jf), "--early-exit"], "stage3-halmos", timeout=int(seconds), env=env)
     d = read_json(jf, {}) or {}
@@ -173,7 +190,8 @@ def run_stage3(run, hres, model, info, budget_s):
     sym, cert, mut = int(budget_s * 0.45), int(budget_s * 0.20), int(budget_s * 0.35)
     with cf.ThreadPoolExecutor(3) as ex:
         f1 = ex.submit(run_forge_symbolic, run, sym)
-        f2 = ex.submit(run_halmos, run, sym)
+        # v1.2: Halmos gets a guaranteed slot (>= 420 s) - it was starved at 45 s on Ramses (0 checks ran)
+        f2 = ex.submit(run_halmos, run, max(sym, 420))
         f3 = ex.submit(run_echidna_verify, run, sym, w)
         for f in (f1, f2, f3): res["runs"].append(f.result())
     res["runs"].append(run_certora(run, cert, model, info))

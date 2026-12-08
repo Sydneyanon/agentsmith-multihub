@@ -1,0 +1,152 @@
+{
+  "cfg": {
+    "target": "/home/box/hunt-engine/targets/2024-10-ramses-exchange",
+    "protocol_type": null,
+    "budget_minutes": 42,
+    "harness": "ai",
+    "harness_dir": "examples/ramses-blind-harness",
+    "library": "/home/box/hunt-library",
+    "new_stages": "all",
+    "disable_stage": null,
+    "new_stage_share": 0.3,
+    "resources": {
+      "nproc": 8,
+      "mem_avail_gb": 11,
+      "disk_free_gb": 76
+    },
+    "t_static": 300
+  },
+  "started": "2026-12-08T11:07:30+11:00",
+  "stages": {
+    "stage0": {
+      "status": "ok",
+      "seconds": 64.5
+    },
+    "stage1": {
+      "status": "ok",
+      "seconds": 78.1
+    },
+    "stage2-harness": {
+      "status": "ok",
+      "seconds": 57.9
+    },
+    "stage2": {
+      "status": "ok",
+      "seconds": 2263.6
+    },
+    "stage3": {
+      "status": "ok",
+      "seconds": 590.8
+    },
+    "new-stages": {
+      "status": "ok",
+      "seconds": 235.7
+    },
+    "stage4": {
+      "status": "ok",
+      "seconds": 316.7
+    }
+  },
+  "tools": {
+    "moneymap": {
+      "status": "ok",
+      "seconds": 13.4,
+      "money_functions": 23,
+      "contracts": 10
+    },
+    "slither": {
+      "status": "ok",
+      "seconds": 16.0,
+      "findings": 555,
+      "in_scope": 99
+    },
+    "aderyn": {
+      "status": "ok",
+      "seconds": 4.2,
+      "findings": 1001
+    },
+    "wake": {
+      "status": "ok",
+      "seconds": 37.8,
+      "findings": 360,
+      "in_scope": 29,
+      "cfg_dot_files": 17
+    }
+  },
+  "notes": [],
+  "versions": {
+    "forge": "forge Version: 1.10.1",
+    "medusa": "medusa version 1.5.1",
+    "echidna": "Echidna 2.4.0",
+    "ityfuzz": "ityfuzz 35b7f08962fdd0c2e02df7ef8a43164913d514d9[\"cmp,dataflow,evm,force_cache,full_trace,print_txn_corpus,real_balance,",
+    "halmos": "halmos 0.3.3",
+    "slither": "0.11.6",
+    "aderyn": "aderyn 0.6.8",
+    "wake": "5.0.0",
+    "crytic-compile": "0.4.2",
+    "solc-select": "0.4.0",
+    "z3": "Z3 version 4.12.6 - 64 bit",
+    "certora": "/home/box/hunt-engine/opt/certora-out/emv.jar"
+  },
+  "new_stages_enabled": [
+    "shadow_ledger",
+    "order_swap",
+    "fork_diff",
+    "untested_money",
+    "time_adversary"
+  ],
+  "echidna_linking": {
+    "autolink": "FAILED: Unlinked libraries detected in bytecode of contract /home/box/hunt-engine/runs/ab-b-new-20261208-110730/workspace/contracts/CL/core/RamsesV3Pool.sol:RamsesV3Pool",
+    "deploy": [
+      [
+        "0xf01",
+        "Oracle"
+      ],
+      [
+        "0xf02",
+        "Position"
+      ],
+      [
+        "0xf03",
+        "ProtocolActions"
+      ],
+      [
+        "0xf04",
+        "NFTDescriptor"
+      ],
+      [
+        "0xf05",
+        "RewardClaimers"
+      ]
+    ],
+    "workaround": "predeployed 5 libraries via deployContracts + FOUNDRY_PROFILE=hunt_echidna libraries=[...]"
+  },
+  "new_stages": {
+    "fork_diff": {
+      "status": "ok",
+      "seconds": 0.2,
+      "leads": 5
+    },
+    "time_adversary": {
+      "status": "ok",
+      "seconds": 75.5,
+      "leads": 0
+    },
+    "order_swap": {
+      "status": "ok",
+      "seconds": 59.8,
+      "leads": 0
+    },
+    "shadow_ledger": {
+      "status": "ok",
+      "seconds": 100.3,
+      "leads": 2
+    },
+    "untested_money": {
+      "status": "ok",
+      "seconds": 110.9,
+      "leads": 0
+    }
+  },
+  "finished": "2026-12-08T12:07:38+11:00"
+}

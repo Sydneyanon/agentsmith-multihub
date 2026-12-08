@@ -1,0 +1,60 @@
+{
+ "status": "PROPOSAL (not merged into promises.json)",
+ "created": "2026-12-08T17:00+11:00",
+ "source": "Brix blind #2 autopsy P1-P3; detectors implemented in hunt-engine/engine/xchain_detectors.py",
+ "fp_check": "0 leads on Ramses (2024-10), Ethena 2023-10, Uniswap v3-core/periphery, LayerZero-v2 evm libs, OpenZeppelin 4.x/upgradeable; 5 leads on Brix, all at the 3 known bug sites",
+ "add_to_protocol_types": [
+  "bridges/cross-chain",
+  "vaults/ERC4626/yield",
+  "liquid staking/restaking",
+  "staking/rewards/gauges",
+  "stablecoins/CDP"
+ ],
+ "promises": [
+  {
+   "pattern_id": "X-PARITY",
+   "promise_pattern": "Restriction parity across every path",
+   "promise": "A per-user restriction (blacklist, soft-restriction, whitelist, KYC, limits) that blocks a direct action also blocks the same action through every proxy, router, composer and cross-chain compose path.",
+   "invariant_template": "restrict(user); for path in [direct, proxy.depositAndSend, crosschain compose]: try path(user) -> assert(reverted || sharesOf(user, any chain) unchanged);",
+   "how_it_typically_breaks": "A composer/router deposits with receiver = address(this) and then forwards shares, or an override drops the depositor parameter (commented out), so the vault's per-user checks only ever see the proxy.",
+   "tool_hint": "static+fuzz",
+   "detector": "XC-PARITY-UNUSED-ID / XC-PARITY-PROXY-SELF",
+   "examples": [
+    {
+     "contest": "2025-11-brix-money",
+     "finding_id": "M-01"
+    }
+   ]
+  },
+  {
+   "pattern_id": "X-DUST-MINAMOUNT",
+   "promise_pattern": "Cross-chain sends tolerate OFT dust",
+   "promise": "Any amount a protocol sends through an OFT on the user's behalf (especially on a receive/compose path) is delivered or cleanly refunded; it never reverts because of decimal dust.",
+   "invariant_template": "for any amount: protocolSend(amount) with no injected failure -> message executes (property_lz_no_natural_revert)",
+   "how_it_typically_breaks": "SendParam.minAmountLD is set equal to amountLD; OFT strips dust below sharedDecimals and the slippage check reverts, leaving the lzReceive message stuck or the user's funds frozen.",
+   "tool_hint": "static+fuzz (offline LZ mock)",
+   "detector": "XC-MINAMOUNT-EQ",
+   "examples": [
+    {
+     "contest": "2025-11-brix-money",
+     "finding_id": "M-02"
+    }
+   ]
+  },
+  {
+   "pattern_id": "X-RETURN-RECIPIENT",
+   "promise_pattern": "Cross-chain returns go where the user can receive",
+   "promise": "Funds returned from another chain go to a recipient the user chose (or one guaranteed to be controlled on that chain), not to msg.sender's address reused on a different chain.",
+   "invariant_template": "actor with different addresses per chain (multisig/AA): initiate on chain A -> assert(returned funds land at an address the actor controls on chain B)",
+   "how_it_typically_breaks": "The messenger encodes user = msg.sender and offers no recipient parameter; contract wallets whose address differs or does not exist on the other chain lose the funds.",
+   "tool_hint": "static",
+   "detector": "XC-RETURN-TO-SENDER",
+   "examples": [
+    {
+     "contest": "2025-11-brix-money",
+     "finding_id": "M-03"
+    }
+   ]
+  }
+ ]
+}

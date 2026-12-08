@@ -17,3 +17,10 @@ sense that no bug-specific hint, constant or sequence is encoded. Each property 
 | property_claim_once | R01 claim-once | library |
 
 Time: hunt_warp moves 1 s .. 7 days per call (same as Medusa/Echidna default max time delay).
+
+## Fee-configuration wrappers (added 10:04)
+* `pool_syncFeeProtocol()` - permissionless; the pool reads the factory's configured protocol fee. Needed because a freshly
+  created pool starts with `slot0.feeProtocol = 0`, so without it the protocol-fee split is never exercised.
+* `admin_setPoolFeeProtocol(uint8)` - restricted factory setter (the harness is the AccessManager admin), clamped to the
+  documented 0..100 range. It only sets configuration; no property encodes a fee formula, the fee property still compares the
+  swap and flash paths for consistency.

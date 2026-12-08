@@ -143,8 +143,12 @@ def prepare_crytic_artifacts(run):
         except Exception: continue
         if "input" not in d and "output" not in d:
             dst = run.dir / "crytic-stray"; dst.mkdir(exist_ok=True)
-            shutil.copy(f, dst / (Path(f).parent.parent.name + "-" + Path(f).name))
-            os.remove(f); removed.append(f)
+            # v1.2: Medusa and Echidna threads both call this; the other one may already have moved the file
+            try:
+                shutil.copy(f, dst / (Path(f).parent.parent.name + "-" + Path(f).name))
+                os.remove(f); removed.append(f)
+            except FileNotFoundError:
+                continue
     if removed: run.log(f"removed {len(removed)} partial build-info file(s) before crytic-compile: {removed}")
     return removed
 
@@ -286,6 +290,12 @@ def run_stage2(run, hres, budget_s):
     long_ = max(60, int(budget_s * 0.45))
     ity = max(60, int(budget_s * 0.20))
     run.log(f"stage2: short={short}s long={long_}s ityfuzz={ity}s workers/tool={w}")
+    # v1.2: Halmos prebuild in the background (library profile written first, synchronously, to avoid foundry.toml races)
+    import threading
+    from . import stage3_prove as S3
+    try: S3.halmos_env(run, {})
+    except Exception as ex: run.note(f"halmos library profile failed: {ex}")
+    hp = threading.Thread(target=lambda: S3.prebuild_halmos(run), daemon=True); hp.start()
     # Phase A: short + wide, all tools in parallel (Foundry, Medusa, Echidna)
     with cf.ThreadPoolExecutor(3) as ex:
         futs = [ex.submit(run_foundry, run, short, "short"), ex.submit(run_medusa, run, short, w, "short"),
@@ -311,6 +321,8 @@ def run_stage2(run, hres, budget_s):
         res["long_phase_note"] = "long phase runs the full harness with longer sequences (depth 200 for Foundry); money-only restriction is kept as medusa signature list in stage2/money-signatures.json for manual focus runs"
         write_json(run.dir / "stage2/money-signatures.json", sigs)
     res["runs"].append(run_ityfuzz(run, ity))
+    hp.join(timeout=60)
+    res["halmos_prebuild"] = run.state.get("halmos_prebuild", "still running at end of stage 2")
     res["seconds"] = round(time.time() - t0, 1)
     write_json(run.dir / "stage2/summary.json", res)
     return res

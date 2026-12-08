@@ -68,6 +68,9 @@ def _mk_copy(run, idx):
     if d.exists(): shutil.rmtree(d)
     shutil.copytree(run.ws, d, ignore=IGN, symlinks=True)
     if (run.ws / "node_modules").exists(): os.symlink(run.ws / "node_modules", d / "node_modules")
+    # v1.2 cache: seed the mutant build dirs with the stage-2 Foundry build so the first build is incremental
+    for src, dst in (("out-foundry-inv", "out-mut"), ("cache-foundry-inv", "cache-mut")):
+        if (run.ws / src).exists(): shutil.copytree(run.ws / src, d / dst, symlinks=True)
     hn = d / "test/hunt-new"
     if hn.exists(): shutil.rmtree(hn)          # only the harness suite decides kill/survive
     return d
@@ -89,13 +92,29 @@ def run(run, ctx=None, seconds=600, workers=2):
     if not cands: res["skipped"] = "no money-function lines to mutate"; return save(run, "untested_money", res)
     copies = [_mk_copy(run, i) for i in range(workers)]
     secs = 25
-    # baseline (original code) in copy 0: properties that already fail are ignored when judging kills
-    st, base, dt = _test(run, copies[0], "baseline", secs)
-    res["baseline"] = {"status": st, "failing": sorted(base), "seconds": dt}
-    if st != "ran": res["error"] = "baseline suite did not run"; return save(run, "untested_money", res)
-    per = dt + 5
-    budget = seconds - (time.time() - t0)
-    res["planned"] = n = max(1, min(len(cands), int(budget / per * workers * 0.9)))
+    # v1.2 baseline: properties already broken by the stage-2 fuzzers are the baseline (cached, no extra run).
+    # Only if stage 2 left no summary do we run a capped baseline (5 s fuzz). Planning is dynamic (deadline-driven),
+    # so a slow baseline can no longer shrink the mutant plan to 1.
+    from ..common import read_json
+    s2 = read_json(run.dir / "stage2/summary.json", {}) or {}
+    base = set()
+    for r in s2.get("runs", []):
+        for b in r.get("breaks", []) or []:
+            nm = b.get("property") or b.get("name") or b.get("test") if isinstance(b, dict) else str(b)
+            if nm: base.add(nm if str(nm).startswith("invariant_") else "invariant_" + str(nm))
+    if s2.get("runs"):
+        res["baseline"] = {"status": "cached-from-stage2", "failing": sorted(base), "seconds": 0}
+        # warm the two copies' builds in parallel (incremental thanks to the seeded out-mut)
+        with cf.ThreadPoolExecutor(workers) as ex:
+            bl = list(ex.map(lambda i: _test(run, copies[i], f"warm{i}", 1), range(workers)))
+        res["warm_build_seconds"] = [b[2] for b in bl]
+        if all(b[0] != "ran" for b in bl): res["error"] = "harness suite did not run in mutant copies"; return save(run, "untested_money", res)
+    else:
+        st, base, dt = _test(run, copies[0], "baseline", 5)
+        res["baseline"] = {"status": st, "failing": sorted(base), "seconds": dt}
+        if st != "ran": res["error"] = "baseline suite did not run"; return save(run, "untested_money", res)
+    per = 60   # initial estimate; drain() stops at the deadline using the measured per-mutant time
+    res["planned"] = n = len(cands)
     def one(args):
         i, c = args; wd = copies[i % workers]
         f = wd / c["file"]; orig = f.read_text(); lines = orig.split("\n")
@@ -111,10 +130,11 @@ def run(run, ctx=None, seconds=600, workers=2):
         # worker-affine queues so two mutants never share a workspace at once
         queues = [[(i, c) for i, c in enumerate(cands[:n]) if i % workers == w] for w in range(workers)]
         def drain(q):
-            out = []
+            out = []; est = per
             for a in q:
-                if time.time() + per > deadline: break
-                out.append(one(a))
+                if time.time() + est > deadline: break
+                r = one(a); out.append(r)
+                est = max(10, 0.5 * est + 0.5 * (r.get("seconds") or est))
             return out
         for q in queues: futs.append(ex.submit(drain, q))
         for fu in futs: res["mutants"] += fu.result()
