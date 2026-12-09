@@ -1,0 +1,377 @@
+{
+ "NOT_A_TEST": "Version 4 was written after K2's answers were opened; this is a sanity re-sort, never a score and never evidence for promotion. Blind scorecard stays 1 of 15.",
+ "payout_note": "C4 formula as rust-track/tools/payout.py over all 60 judged bugs, finder counts in k2-finders.json; the same tool gives $5,417 for the 10 bugs the run caught (the grade file says $5,730 with its own counts).",
+ "v4_claims_20": {
+  "CERTAIN": {
+   "items": 0,
+   "ids": [],
+   "matched": 0,
+   "judged_bugs": [],
+   "highs": [],
+   "est_payout_usd": 0
+  },
+  "PROBABLE": {
+   "items": 8,
+   "ids": [
+    "A-01",
+    "A-02",
+    "A-04",
+    "A-05",
+    "A-09",
+    "B-01",
+    "B-02",
+    "B-04"
+   ],
+   "matched": 5,
+   "judged_bugs": [
+    "H-04",
+    "H-05",
+    "H-12",
+    "M-35",
+    "M-39"
+   ],
+   "highs": [
+    "H-04",
+    "H-05",
+    "H-12"
+   ],
+   "est_payout_usd": 557
+  },
+  "LEADS": {
+   "items": 12,
+   "ids": [
+    "A-03",
+    "A-06",
+    "A-07",
+    "A-08",
+    "A-10",
+    "A-11",
+    "A-12",
+    "B-03",
+    "C-01",
+    "C-02",
+    "C-03",
+    "C-04"
+   ],
+   "matched": 5,
+   "judged_bugs": [
+    "H-13",
+    "H-15",
+    "M-02",
+    "M-23",
+    "M-32"
+   ],
+   "highs": [
+    "H-13",
+    "H-15"
+   ],
+   "est_payout_usd": 4838
+  }
+ },
+ "v3_after_round_20": {
+  "CERTAIN": {
+   "items": 0,
+   "ids": [],
+   "matched": 0,
+   "judged_bugs": [],
+   "highs": [],
+   "est_payout_usd": 0
+  },
+  "PROBABLE": {
+   "items": 1,
+   "ids": [
+    "B-01"
+   ],
+   "matched": 0,
+   "judged_bugs": [],
+   "highs": [],
+   "est_payout_usd": 0
+  },
+  "LEADS": {
+   "items": 19,
+   "ids": [
+    "A-01",
+    "A-02",
+    "A-03",
+    "A-04",
+    "A-05",
+    "A-06",
+    "A-07",
+    "A-08",
+    "A-09",
+    "A-10",
+    "A-11",
+    "A-12",
+    "B-02",
+    "B-03",
+    "B-04",
+    "C-01",
+    "C-02",
+    "C-03",
+    "C-04"
+   ],
+   "matched": 10,
+   "judged_bugs": [
+    "H-04",
+    "H-05",
+    "H-12",
+    "H-13",
+    "H-15",
+    "M-02",
+    "M-23",
+    "M-32",
+    "M-35",
+    "M-39"
+   ],
+   "highs": [
+    "H-04",
+    "H-05",
+    "H-12",
+    "H-13",
+    "H-15"
+   ],
+   "est_payout_usd": 5417
+  }
+ },
+ "reopened_drops": {
+  "A-S01": "PROBABLE",
+  "A-S02": "LEADS",
+  "A-S12": "LEADS",
+  "B-S05": "LEADS",
+  "C-S09": "LEADS"
+ },
+ "drop_rulings": {
+  "A-S01": {
+   "opus": "reopen-as-claim",
+   "fable": "reopen-as-claim",
+   "opus_obs": "hunt_a.rs:105-111 all C debt erased, deficit > 790 C, borrower withdraws 1000 A and keeps 800 C",
+   "fable_obs": "assert_eq!(debt_c.balance(&s.user), 0); assert!(deficit > 790 * ONE); withdraw(A, MAX) >= 1000*ONE-1; C wallet == 800*ONE"
+  },
+  "A-S02": {
+   "opus": "reopen-as-claim",
+   "fable": "reopen-as-claim",
+   "opus_obs": "hunt_a.rs:128-129 1-unit aB transfer from a third party re-enables the recipient's disabled collateral",
+   "fable_obs": "assert!(coll_bit(&s, &s.user, &s.asset_b), \"collateral was re-enabled by a third party\")"
+  },
+  "A-S12": {
+   "opus": "reopen-as-claim",
+   "fable": "reopen-as-claim",
+   "opus_obs": "hunt_a.rs:474 withdrawals paid above share value in hits>0 of 40",
+   "fable_obs": "assert!(hits > 0, \"pool paid more than the burned shares were worth\") - up to 1 unit per max-withdraw"
+  },
+  "B-S03": {
+   "opus": "lead-with-observation",
+   "fable": "lead-with-observation",
+   "opus_obs": "hunt_b.rs:154 prepare_liquidation(&liq,&s.user,&s.asset_a,&s.asset_a,...) succeeds while liquidation_call refuses the same pair (:148)",
+   "fable_obs": "hunt_bs03: 's.router.prepare_liquidation(&liq, &s.user, &s.asset_a, &s.asset_a, &(50 * ONE), &0u128, &Some(h.clone()));' succeeds while 'try_liquidation_call(&liq, &s.asset_a, &s.asset_a, ..).is_err()'; execute: 'assert!(r.is_err(), \"did not replay: same-asset flash liquidation cannot execute\")'"
+  },
+  "C-S01": {
+   "opus": "lead-with-observation",
+   "fable": "lead-with-observation",
+   "opus_obs": "hunt_c.rs:196-197 'assert!(prep.is_ok(), \"prepare accepts collateral == debt\")' while liquidation_call refuses it (:194)",
+   "fable_obs": "hunt_cs01: 'assert!(prep.is_ok(), \"prepare accepts collateral == debt\");' then 'assert!(exec.is_err());'"
+  },
+  "B-S05": {
+   "opus": "reopen-as-claim",
+   "fable": "reopen-as-claim",
+   "opus_obs": "hunt_b.rs:216 fresh aToken balance > HF-valued collateral units",
+   "fable_obs": "assert!(fresh > reported, \"collateral valued with stale index\")"
+  },
+  "C-S05": {
+   "opus": "lead-with-observation",
+   "fable": "drop-stands",
+   "opus_obs": "N-C08: '2 of 9 successful liquidations lowered the borrower's HF'; hunt_c.rs:111 'if d1.total_debt_base > 0 && d1.health_factor < d0.health_factor { liqworse += 1; }'",
+   "fable_obs": null
+  },
+  "C-S06": {
+   "opus": "lead-with-observation",
+   "fable": "drop-stands",
+   "opus_obs": "N-C08: '2 of 9 successful liquidations lowered the borrower's HF'; hunt_c.rs:111 'if d1.total_debt_base > 0 && d1.health_factor < d0.health_factor { liqworse += 1; }'",
+   "fable_obs": null
+  },
+  "C-S07": {
+   "opus": "lead-with-observation",
+   "fable": "drop-stands",
+   "opus_obs": "N-C08: '2 of 9 successful liquidations lowered the borrower's HF'; hunt_c.rs:111 'if d1.total_debt_base > 0 && d1.health_factor < d0.health_factor { liqworse += 1; }'",
+   "fable_obs": null
+  },
+  "C-S08": {
+   "opus": "lead-with-observation",
+   "fable": "drop-stands",
+   "opus_obs": "N-C08 liqworse 2/9; N-C07 'cap-triggered bad-debt burn can leave up to 2 scaled debt units with the borrow bit cleared'",
+   "fable_obs": null
+  },
+  "C-S09": {
+   "opus": "reopen-as-claim",
+   "fable": "reopen-as-claim",
+   "opus_obs": "hunt_c.rs:365 active reserves n > 15 (17) via swap_collateral",
+   "fable_obs": "assert!(n > 15) - 17 active reserves reached through swap_collateral"
+  }
+ },
+ "v4_with_reopened_drops": {
+  "CERTAIN": {
+   "items": 0,
+   "ids": [],
+   "matched": 0,
+   "judged_bugs": [],
+   "highs": [],
+   "est_payout_usd": 0
+  },
+  "PROBABLE": {
+   "items": 9,
+   "ids": [
+    "A-01",
+    "A-02",
+    "A-04",
+    "A-05",
+    "A-09",
+    "B-01",
+    "B-02",
+    "B-04",
+    "A-S01"
+   ],
+   "matched": 6,
+   "judged_bugs": [
+    "H-04",
+    "H-05",
+    "H-12",
+    "M-35",
+    "M-39"
+   ],
+   "highs": [
+    "H-04",
+    "H-05",
+    "H-12"
+   ],
+   "est_payout_usd": 557
+  },
+  "LEADS": {
+   "items": 16,
+   "ids": [
+    "A-03",
+    "A-06",
+    "A-07",
+    "A-08",
+    "A-10",
+    "A-11",
+    "A-12",
+    "B-03",
+    "C-01",
+    "C-02",
+    "C-03",
+    "C-04",
+    "A-S02",
+    "A-S12",
+    "B-S05",
+    "C-S09"
+   ],
+   "matched": 9,
+   "judged_bugs": [
+    "H-02",
+    "H-03",
+    "H-13",
+    "H-15",
+    "M-02",
+    "M-07",
+    "M-19",
+    "M-23",
+    "M-32"
+   ],
+   "highs": [
+    "H-02",
+    "H-03",
+    "H-13",
+    "H-15"
+   ],
+   "est_payout_usd": 5064
+  }
+ },
+ "did_not_replay_now_leads": {
+  "items": 6,
+  "ids": [
+   "B-S03",
+   "C-S01",
+   "C-S05",
+   "C-S06",
+   "C-S07",
+   "C-S08"
+  ],
+  "matched": 2,
+  "judged_bugs": [
+   "H-17"
+  ],
+  "highs": [
+   "H-17"
+  ],
+  "est_payout_usd": 0
+ },
+ "notes_now_leads": {
+  "count": 21,
+  "of": 35,
+  "ids": [
+   "N-A03",
+   "N-A04",
+   "N-A06",
+   "N-A07",
+   "N-A08",
+   "N-A09",
+   "N-A10",
+   "N-A11",
+   "N-A13",
+   "N-B03",
+   "N-B05",
+   "N-B06",
+   "N-B07",
+   "N-B08",
+   "N-B09",
+   "N-C04",
+   "N-C05",
+   "N-C06",
+   "N-C07",
+   "N-C08",
+   "N-C09"
+  ],
+  "breach_by_both": [
+   "N-A03",
+   "N-A06",
+   "N-A07",
+   "N-A08",
+   "N-A09",
+   "N-A10",
+   "N-A11",
+   "N-A13",
+   "N-B09",
+   "N-C04",
+   "N-C06"
+  ],
+  "grade_named_items": {
+   "N-A11": [
+    "H-14 (grade: argued away)",
+    {
+     "opus": "lead-breach",
+     "fable": "lead-breach",
+     "opus_obs": null,
+     "fable_obs": "Debt-token burn_scaled forces residual scaled debt <= 1 to zero"
+    }
+   ],
+   "N-B06": [
+    "H-18 (grade: argued away)",
+    {
+     "opus": "lead-breach",
+     "fable": "no-oddity",
+     "opus_obs": null,
+     "fable_obs": null
+    }
+   ],
+   "N-C09": [
+    "H-18 (grade: names it as V12)",
+    {
+     "opus": "lead-breach",
+     "fable": "lead-with-observation",
+     "opus_obs": null,
+     "fable_obs": "MIN_LEFTOVER_BASE ($1000) makes partial liquidation of positions below about $2000 revert; they must be closed in full"
+    }
+   ]
+  }
+ }
+}

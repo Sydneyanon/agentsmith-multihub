@@ -37,6 +37,9 @@ base units per transaction, or shown to scale), say so in `floor_applies: true`.
 the claim below PROBABLE on a severity ground alone; you still give your honest verdict.
 
 ## Output per item (JSON)
+Allowed values: `c1.verdict`, `c2.verdict`, `c3.verdict` are exactly `PASS` or `FAIL`; `known_issue_same_root` is
+`true`, `false` or `null`; `sources_not_checked` lists only sources you did not open at all (say in `notes` what you
+only skimmed). (Added after the K2 sanity re-sort, where free words in these fields broke the sorting script.)
 `{"id", "c1": {"verdict","assertion","victim","amount","test_shows","floor_applies"}, "c2": {"verdict","attacker",
 "mocks_or_cheats","why"}, "c3": {"verdict","known_issue_same_root": true|false|null,"quote","sources_checked":[...],
 "sources_not_checked":[...]}, "c4": {"duplicate_of","shared_line"}, "c5": {"verdict": "VALID|INVALID|CANNOT TELL",

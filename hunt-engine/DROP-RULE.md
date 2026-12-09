@@ -152,7 +152,8 @@ From `practice/grades/rust-05-k2.json` and `rust-track/runs/k2/hunt/seen-*.json`
 exploit as "did not replay"). A-S01 (known-issue, V12) is H-04, still caught by A-02.
 **Argued away in notes with no seen entry and no test** (a breach of v1 "nothing is dropped silently"): the grade names
 two (H-14 in notes-a "V12 ... cover the abuse"; H-18 in notes-b "checked by hand ... so no seen item"). Re-reading the
-notes finds **about 20 such bullets**, not 2 (listed in `validity-gate/practice-k2-v4-sanity/`), several of which read
+notes finds **23 bullets with no seen id** (`tools/breach_check.py`), and the v4 sanity judges made 21 of the 35 notes
+bullets leads (`validity-gate/practice-k2-v4-sanity/`), several of which read
 like judged bugs the grade counts as "never seen" (for example notes-c: "2 of 9 successful liquidations lowered the
 borrower's HF (V12 'Worsening liquidations create bad debt')" against H-01; notes-a: the oracle config cache "permanent
 until flush (V12 known)" against H-09/M-16). That is the orchestrator's reading by title, not a re-grade.

@@ -365,3 +365,16 @@ practice contests whose results nobody in this repo has opened), applied blind a
    the retro sort below says they do on Cap, Mantra and Monetrix).
 Until all three hold the lists are advice and TSK picks. K2, Cap, Mantra and Monetrix can never count: v4 was written
 after their answers.
+
+### K2 sanity re-sort under v4 (NOT a test: v4 was written after K2's answers)
+Fresh blind Opus and Fable judges re-ruled the 20 sealed claims (`validity-gate/practice-k2-v4-sanity/REPORT.md`).
+v3 after the round: CERTAIN 0, PROBABLE 1 (0 matched), LEADS 19 (10 matched, 5 Highs, $5,417). **v4: CERTAIN 0,
+PROBABLE 8 (5 matched: H-04, H-05, H-12, M-35, M-39; $557), LEADS 12 (5 matched incl. H-13 and H-15; $4,838).** CERTAIN
+stays empty because every both-VALID claim has a V12 eligibility note or a borderline severity. Even on the contest it
+was written from, v4 keeps only 10% of the payout in CERTAIN + PROBABLE, and would fail its own promotion bar.
+On Cap, Mantra and Monetrix (`practice-k2-v4-sanity/RETRO-CAP-MANTRA-MONETRIX.md`, old verdicts, no new judging) v4
+gains no judged bug and adds 4 or 5 invalid claims to PROBABLE through the severity floor; CERTAIN is unchanged.
+
+### What v4 still needs before anyone relies on it
+The promotion condition above, on contests **judged after June 2026 that no rule was tuned on**: in practice, sealed
+shadow runs (`AUTOPILOT.md` step 7) graded when their results come out. Not K2, Cap, Mantra or Monetrix. v4 is not proven.
