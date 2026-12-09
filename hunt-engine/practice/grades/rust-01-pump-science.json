@@ -1,0 +1,40 @@
+{
+ "n": "rust-01",
+ "contest": "2025-01-pump-science",
+ "platform": "Code4rena",
+ "family": "Solana / Anchor 0.29",
+ "date": "2026-12-08",
+ "run": "rust-track/runs/pump-science",
+ "judged_hm": 5,
+ "claims": 5,
+ "claims_proven": 5,
+ "matched": {
+  "A-01": "M-01 (last buy charges the fee on unused SOL; first pass)",
+  "B-02": "H-01 (attacker pre-creates the lock escrow, lock_pool DoS; chain step only)"
+ },
+ "unmatched_claims": [
+  "A-02 last buy priced from a hard-coded constant, overcharge under a non-default admin config",
+  "B-01 create_pool reads global params instead of the curve's snapshot (admin-triggered)",
+  "B-03 attacker pre-creates the Meteora pool, migration bricked (proven only against our Meteora stub)"
+ ],
+ "found": 2,
+ "found_first_pass_only": 1,
+ "recall": 0.4,
+ "precision": 0.4,
+ "missed": [
+  "H-02 migration_token_allocation never stored by update_settings (first pass SAW it and dropped it because the result matched the README)",
+  "M-02 invariant compares escrow lamports (with rent) to reserves (without rent) (first pass noted rent dust only)",
+  "M-03 fee jumps from 8.76% to 1% at slot 250 (chain reviewer C SAW the boundary jump and dropped it as documented)"
+ ],
+ "miss_types": {"seen but dropped": 2, "rent in lamport invariant": 1},
+ "est_payout_usd": 2060,
+ "est_payout_first_pass_only": 123,
+ "hm_pool_usd": 15900,
+ "payout_note": "the chain step's High (H-01, 2 finders) is almost all the money; the matched Medium had 7 finders",
+ "tokens": 690000,
+ "tokens_split": {"first_pass": 145744, "chain_b": 165675, "chain_c": 307932, "orchestration_estimate": 70000},
+ "proof_harness": "solana-program-test 1.18.26 native mode (no SBF build needed); Metaplex and Meteora replaced by stubs",
+ "fuzz_confirm": "contest's own proptest (10,000 cases) and chain C's 2,000-sequence probe: no new findings",
+ "blind": false,
+ "note": "practice only, never a score: an old contest the model may have seen in training, so recall is an upper bound"
+}

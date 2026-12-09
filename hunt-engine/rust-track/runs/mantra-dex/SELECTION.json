@@ -1,0 +1,31 @@
+{
+ "date": "2026-12-09",
+ "rule": "Pick by metadata only (dates, pools, languages, repo visibility, README scope tables); never read findings or titles. Wanted: Sherlock / Code4rena / CodeHawks, Rust (Solana/Anchor preferred, CosmWasm acceptable), ended on or after 2026-07-01, public code and public judged H/M, ~1.5k-6k lines in scope; not Jupiter Lend, not on a hold-out or exclusion list, not used before (Pump Science, WOOFi, Coded Estate).",
+ "post_2026_07_01_result": "NONE usable. Sherlock API (audits.sherlock.xyz/api/contests, 301 contests): only 3 contests ended on or after 2026-07-01: Raindrops Solana (id 1283, RUST, ended 2026-07-26) is a private contest and its code and judging repos are not readable (git ls-remote asks for credentials); Metric (1279) and Tare (1234) are Solidity and on the hold-out / excluded lists. Code4rena API (code4rena.com/api/v1/audits, 475 audits): the latest audit ended 2026-05-27 (2026-04-k2). CodeHawks: blocked by this container's network policy (agent proxy 403: no rule allows codehawks.cyfrin.io), not tried further.",
+ "fallback_candidates_checked": [
+  {"contest": "C4 2026-04-k2 (Stellar/Soroban, Rust)", "ended": "2026-05-27", "report": "public (HTTP 200)", "rejected": "15,487 SLoC in scope (README table), far above 6k; Soroban, not Solana/CosmWasm; also named in HOLDOUT.json considered_and_excluded"},
+  {"contest": "C4 2026-02-jupiter-lend (Solana)", "ended": "2026-03-13", "rejected": "hold-out (TSK)"},
+  {"contest": "C4 2026-02-injective-peggy-bridge (Cosmos)", "ended": "2026-03-17", "rejected": "no public report (code4rena.com/reports/2026-02-injective: 404)"},
+  {"contest": "C4 2026-04-layerzero-stellar-endpoint", "ended": "2026-04-14", "rejected": "code repo not public; no report (404)"},
+  {"contest": "C4 2025-12-rujira (Cosmos/CosmWasm)", "ended": "2026-01-16", "rejected": "no public report (404); findings repo not public"},
+  {"contest": "C4 2025-11-swafe (Partisia, Rust)", "ended": "2025-12-09", "rejected": "7,128 nSLOC (README), not Solana/CosmWasm"},
+  {"contest": "Sherlock Privacy Cash (id 1160, RUST)", "ended": "2025-11-17", "rejected": "private; repos not readable"},
+  {"contest": "Sherlock Dango DEX (id 1066)", "ended": "2025-09-29", "rejected": "code and judging repos not readable (git ls-remote asks for credentials)"},
+  {"contest": "C4 2025-08-solana-foundation (Solana, ZK ElGamal / token-2022)", "ended": "2025-09-23", "rejected": "96 in-scope files of zero-knowledge cryptography across three upstream repos (scope.txt); well above 6k lines and not an app-level program"},
+  {"contest": "C4 2025-08-meteora-dynamic-bonding-curve (Solana)", "ended": "2025-09-12", "rejected": "no public report (404)"},
+  {"contest": "Sherlock 2025-04-zetachain-cross-chain, 2025-08-pico", "rejected": "repos not readable"},
+  {"contest": "Sherlock 2024-12-seda-protocol", "ended": "2025-03-10", "rejected": "mixed Go/Solidity/Rust; 175 of 256 in-scope files are Go (seda-chain); far above 6k lines; not a CosmWasm contest"}
+ ],
+ "chosen": {
+  "contest": "Code4rena 2024-11-mantra-dex (MANTRA DEX)",
+  "family": "CosmWasm (cosmwasm-std 2, cw-multi-test 2)",
+  "starts": "2024-11-29", "ended": "2025-01-13",
+  "report": "public (code4rena.com/reports/2024-11-mantra-dex: HTTP 200; not opened before the seal)",
+  "code": "github.com/code-423n4/2024-11-mantra-dex at 26714ea (2024-11-28, last commit before the contest; HEAD 5ef933e only adds a discord export after the contest)",
+  "hm_pool_usd": 47800, "hm_pool_source": "contest README: 'HM awards: $47,800 in USDC'",
+  "size": "README nSLOC table says 22,268 including tests; non-test, non-comment Rust lines in contracts/ and packages/ = 6,445 (count by the orchestrator), about 5.9k without xtask, sim and common-testing. Upper edge of the range.",
+  "why": "latest-ending Solana/CosmWasm Rust contest on Sherlock/C4 whose code and judged results are both public and that is not excluded or used",
+  "MEMORY_RISK": "HIGH. Nothing after 2026-07-01 qualifies, so this is the fallback the brief allows. The contest ended January 2025 and its report was public well before the model's June 2026 training cutoff; the model may remember its judged findings. Results on this run are an upper bound and the gate test is weaker than intended.",
+  "library": "hunt-library has rows for this contest (it is cited in the CosmWasm checklist). Excluded: similar.py run with fragments '2024-11-mantra,mantra-dex,mantra' (output checked: 0 lines mention mantra); checklist lines backed only by mantra-dex removed and its citations stripped (runs/mantra-dex/review-pack/); reviewers may not open hunt-library."
+ }
+}

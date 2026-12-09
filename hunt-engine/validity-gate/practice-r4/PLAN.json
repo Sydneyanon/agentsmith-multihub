@@ -1,0 +1,23 @@
+{
+ "what": "Practice r4 (Rust track practice 4): one blind Rust practice contest to test DROP-RULE.md Version 3 and VALIDITY-GATE.md gate v1 (as pre-registered) and gate v2 (as proposed). Practice only: never counts toward the blind scorecard (stays 1 of 15).",
+ "contest": "Code4rena 2024-11-mantra-dex (see rust-track/runs/mantra-dex/SELECTION.json; MEMORY RISK HIGH, fallback)",
+ "committed_before": "any claim, test or verdict exists (first-pass reviewer had just started)",
+ "reviewers": {
+  "first_pass": "A, model opus (passed explicitly), prompt rust-track/runs/mantra-dex/prompts/first-pass-A.md",
+  "chain": "B model opus, C model fable (passed explicitly), each on its own copy of the target after A, so neither sees the other; prompts chain-B.md / chain-C.md",
+  "drop_rule": "full text of DROP-RULE.md (v1+v2+v3) pasted into every reviewer prompt"
+ },
+ "proofs": "runnable cargo tests named hunt_*; every proof rerun by the orchestrator (rust-track/tools/replay.sh) before the gate; a claim whose proof does not rerun is not a claim",
+ "gate": {
+  "reviewers": "blind: see only claim text, its test, replay log, the code, contest README and validity-gate/rules/c4-2024-11-mantra-dex.md; no internet, no repo outside the kit; list files opened",
+  "opus_gate_reviewer": "applies checks 1-5 (check 5 = its own hostile-judge verdict), model opus",
+  "fable_judge": "independent hostile judge, verdict only, model fable",
+  "v1": "survives iff Opus c1, c2, c3 PASS, c4 kept, and BOTH judges VALID",
+  "v2": "survives iff Opus c3 PASS, c4 kept, and EITHER judge VALID; c1 and c2 recorded as evidence only",
+  "each_judge_alone": "recorded and reported",
+  "v2_promotion_condition_this_run": "surviving precision >= 0.75 by claim, >= 80% of the matched payout kept, no High lost",
+  "script": "validity-gate/practice-r4/compare.py (this commit)"
+ },
+ "seal": "claims, tests, seen lists, drops, leads, replay log, run archive and gate verdicts committed and pushed BEFORE the judged report is opened; grade is a separate later commit",
+ "grading": "per claim, by root cause, against the public Code4rena report; payout by the C4 formula (rust-track/tools/payout.py) on HM pool $47,800"
+}

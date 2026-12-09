@@ -1,0 +1,9 @@
+# Rust chain reviewer (practice run)
+
+Same rules as `first-pass.md` (read it: what you may read, what you must not do, proof format). A first-pass reviewer
+has already written `TARGET/.hunt/claims.json` and `TARGET/.hunt/notes-first-pass.md`. Your job: find High/Medium bugs
+it MISSED, especially ones that appear only when several small issues combine (a weak check plus an ordering quirk plus
+a rounding edge), and bugs in code paths the first pass did not prove. Do not re-file its claims.
+Name your claims `<PREFIX>-01`, ... and your proof tests `hunt_<prefix lowercase>01_...`. Write
+`TARGET/.hunt/claims-<prefix lowercase>.json` (same fields) and put proofs in new test files only (never edit the
+first pass's files). Reply with a short summary and rough tokens used.
