@@ -45,6 +45,14 @@ describe("every registered route is either explicitly public or requires the tok
     for (const [m, u] of [["GET", "/v1/hunts/results"], ["POST", "/v1/council/participant/hunt-results"], ["GET", "/public/results.json"], ["GET", "/hunts/results"]]) expect(isPublicRequest(m!, u!), `${m} ${u}`).toBe(false);
   });
 
+  it("submissions (0058) hold unfixed bugs: no public route; the worker's four routes and the owner's three need a token", () => {
+    const all = ["GET /v1/hunts/submissions", "GET /v1/hunts/submissions/:key", "POST /v1/hunts/submissions/:key/:action", "POST /v1/council/participant/submissions",
+      "GET /v1/council/participant/outcomes", "POST /v1/council/participant/outcomes/ack", "GET /v1/council/participant/lessons"];
+    for (const r of all) expect(routes.some((x) => `${x.method} ${x.url}` === r), r).toBe(true);
+    for (const [m, u] of [["GET", "/v1/hunts/submissions"], ["GET", "/v1/hunts/submissions/k-1"], ["POST", "/v1/hunts/submissions/k-1/sent"], ["POST", "/v1/council/participant/submissions"],
+      ["GET", "/v1/council/participant/outcomes"], ["POST", "/v1/council/participant/outcomes/ack"], ["GET", "/v1/council/participant/lessons"], ["GET", "/public/submissions.json"], ["GET", "/bounties/submissions"]]) expect(isPublicRequest(m!, u!), `${m} ${u}`).toBe(false);
+  });
+
   it("the X bounty feed (0055) adds no public route: hunt ticks, hack notes and the hunting list need a token", () => {
     for (const r of ["GET /v1/bounties/hunting", "POST /v1/bounties/:id/hunt", "GET /v1/bounties/hacks", "GET /v1/bounties/hacks/:id", "POST /v1/council/participant/hack-notes"]) expect(routes.some((x) => `${x.method} ${x.url}` === r), r).toBe(true);
     for (const [m, u] of [["GET", "/v1/bounties/hunting"], ["POST", "/v1/bounties/x1/hunt"], ["GET", "/v1/bounties/hacks"], ["GET", "/v1/bounties/hacks/x1"], ["POST", "/v1/council/participant/hack-notes"], ["GET", "/public/hacks.json"]]) expect(isPublicRequest(m!, u!), `${m} ${u}`).toBe(false);

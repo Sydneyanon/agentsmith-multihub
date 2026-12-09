@@ -19,6 +19,7 @@ import { boardActions, boardRow, bountySheet, sheetOverlay, workingText, type Bo
 import { provenText, type HuntReport } from "./view-hunt-reports.js";
 import type { ScoutData } from "./view-suggestions.js";
 import type { ThreadListItem } from "./view-council.js";
+import { todayLine, type SubmissionCounts, type SubmissionList } from "./view-submissions.js";
 
 /**
  * Today, the first page (TSK, 9 Dec 2026: "flow like water"; then "rethink it": the live hunt on top, no old cards). One stream, read
@@ -29,6 +30,8 @@ import type { ThreadListItem } from "./view-council.js";
  *   2. Needs you: only what is decided the way we work now: hunt reports ready for him, scout suggestions to approve or reject, and
  *      Council threads waiting for his reply with a message in the last 7 days. The older engine's decisions (overview.ts needsYou) and
  *      older threads are not cards: one quiet line says how many are parked and where (More › Older pipeline, Council).
+ *   2b. One small line for Submissions (0058), only when there is one: how many are ready to send, how many wait for an answer, and
+ *      the total paid; a tap opens Bounties › Submissions.
  *   3. Latest results: the newest hunt reports; its heading opens the Results tab (what the nightly hunt scored).
  *   4. Best bounties: the board's top three rows as slim cards (boardRow, slim: name, amount, two chips); a tap opens the same sheet as the Bounties tab.
  *   5. The pipeline: the Engine page's picture (brain-hero.ts, same records, same honesty rules), compact, with one status line; a tap opens Engine.
@@ -43,6 +46,8 @@ export interface TodayData {
   now: number;
   mission: Mission | null; board: Board | null; pipe: PipelineInputs | null; forge: Forge | null;
   proposals: ProposalLite[] | null; scout: ScoutData | null; council: ThreadListItem[] | null; reports: HuntReport[] | null;
+  /** Submissions' counts (0058); null when they could not be read or are not installed */
+  subs?: SubmissionCounts | null;
   /** records that hold decisions and could not be read: named on the page so an empty list is never a false "nothing" */
   unread: string[];
 }
@@ -171,10 +176,16 @@ export function resultsSection(d: TodayData): HTMLElement {
           h("span", { class: "td-chev", "aria-hidden": "true" }, "›")); })));
 }
 
+/** The one Submissions line under Needs you; null when there is no submission or they could not be read (said nowhere else: it is a line, not a decision record). */
+export function subsLine(d: TodayData): HTMLElement | null {
+  const text = todayLine(d.subs ?? null);
+  return text ? h("a", { class: `td-note td-subs${(d.subs?.ready ?? 0) > 0 ? " has-ready" : ""}`, href: link("bounties", "submissions") }, text, h("span", { "aria-hidden": "true" }, " ›")) : null;
+}
+
 /** Reads everything Today shows, in parallel. A record that fails becomes null; it never throws. */
 export async function loadToday(ctx: Ctx): Promise<TodayData> {
   const q = <T>(p: Promise<T>): Promise<T | null> => p.then((v) => v, () => null);
-  const [mission, board, forge, proposals, scout, council, reports] = await Promise.all([
+  const [mission, board, forge, proposals, scout, council, reports, subs] = await Promise.all([
     q(ctx.api.get<unknown>("/v1/mission")).then((m) => (isMission(m) ? m : null)),
     q(ctx.api.get<Board>("/v1/bounties/board")).then((b) => (b && Array.isArray(b.items) ? b : null)),
     q(ctx.api.get<unknown>("/v1/brain/forge")).then((f) => (isForge(f) ? f : null)),
@@ -184,11 +195,12 @@ export async function loadToday(ctx: Ctx): Promise<TodayData> {
     q(ctx.api.get<ScoutData>("/v1/bounties/scout")).then((x) => (x && Array.isArray(x.items) ? x : null)),
     q(ctx.api.get<{ installed?: boolean; items?: ThreadListItem[] }>("/v1/council/threads")).then((x) => (!x ? null : x.installed === false ? [] : Array.isArray(x.items) ? x.items : null)),
     q(ctx.api.get<{ items: HuntReport[] }>("/v1/bounties/reports")).then((x) => (x && Array.isArray(x.items) ? x.items : null)),
+    q(ctx.api.get<SubmissionList>("/v1/hunts/submissions")).then((x) => (x && x.installed && x.counts ? x.counts : null)),
   ]);
   const pipe = await loadPipelineInputs(ctx, { mission, board });
   // the older engine's decisions are not cards any more, so an unreadable loop or Brain record does not make "Needs you" unsure
   const unread = [scout === null ? "scout suggestions" : null, reports === null ? "hunt reports" : null, council === null ? "Council" : null].filter((x): x is string => !!x);
-  return { now: Date.now(), mission, board, pipe, forge, proposals, scout, council, reports, unread };
+  return { now: Date.now(), mission, board, pipe, forge, proposals, scout, council, reports, subs, unread };
 }
 
 export function renderToday(ctx: Ctx, opts: { hero?: BrainHero; live?: LiveHuntOpts } = {}): HTMLElement {
@@ -196,7 +208,7 @@ export function renderToday(ctx: Ctx, opts: { hero?: BrainHero; live?: LiveHuntO
   const msg = h("div", { class: "bb-msg", role: "status" });
   // one slot per section; each fades in once, when its first content arrives, and is then updated in place (no replayed motion)
   const slot = () => h("div", { class: "td-slot" });
-  const needs = slot(); const running = slot(); const best = slot(); const results = slot(); const pipeSlot = slot();
+  const needs = slot(); const subsSlot = slot(); const running = slot(); const best = slot(); const results = slot(); const pipeSlot = slot();
   const fill = (el: HTMLElement, node: Node | null) => { el.replaceChildren(...(node ? [node] : [])); if (node && !el.classList.contains("is-in")) el.classList.add("is-in"); };
   // one picture per visit, updated in place on every refresh (as on the Engine page); compact on Today, the full picture is on Engine
   const hero = opts.hero ?? brainHero({ height: (w) => (w < 560 ? 240 : 260) });
@@ -207,12 +219,12 @@ export function renderToday(ctx: Ctx, opts: { hero?: BrainHero; live?: LiveHuntO
       onclick: () => { location.hash = "#/engine"; }, onkeydown: (e: Event) => { if ((e as KeyboardEvent).key === "Enter") location.hash = "#/engine"; } }, heroBox, line));
   const root = h("div", { class: "view today" },
     h("div", { class: "td-head" }, h("h1", {}, "Today"), h("span", { class: "td-chip-slot" })),
-    msg, liveHunt(ctx, opts.live), running, needs, results, best, pipeSlot, overlay.el);
+    msg, liveHunt(ctx, opts.live), running, needs, subsSlot, results, best, pipeSlot, overlay.el);
   const act = boardActions(ctx, (node) => msg.replaceChildren(typeof node === "string" ? h("p", { class: "small" }, node) : node), () => void load(), overlay.close);
   const pick = (b: BoardItem) => { if (b.working) { location.hash = `#/mission/run/${b.working.run_id}`; return; } overlay.open(bountySheet(b, overlay.close, act)); };
   const load = async (): Promise<void> => {
     const d = await loadToday(ctx);
-    fill(needs, needsSection(d)); fill(running, runningSection(d)); if (!pipeSlot.firstChild) fill(pipeSlot, pipe);
+    fill(needs, needsSection(d)); fill(subsSlot, subsLine(d)); fill(running, runningSection(d)); if (!pipeSlot.firstChild) fill(pipeSlot, pipe);
     if (d.pipe?.brain) { hero.update(d.pipe.brain, d.forge, null, { mission: d.pipe.mission, loop: d.pipe.loop }); if (!heroBox.contains(hero.el)) heroBox.replaceChildren(hero.el); }
     else heroBox.replaceChildren(h("p", { class: "td-quiet" }, "The pipeline picture needs the Brain record, which could not be read."));
     line.replaceChildren(pipelineLine(d)); fill(best, bestSection(d, pick)); fill(results, resultsSection(d));
