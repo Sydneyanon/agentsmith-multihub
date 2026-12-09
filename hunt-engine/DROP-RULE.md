@@ -110,3 +110,13 @@ artifacts in `node_modules/@symbioticfi/*/out` (10 items), 4 used `vm.warp`, 1 a
 D-S11 (the M-05 item) and D-S12 (matches no judged bug). M-05's label was known before the attempt, so turning it into a
 claim is not evidence; what it does show is that "needs real Symbiotic" was a setup problem, not a wall. Six items are
 ranked as leads, not claims. Cost: 190k tokens, 8.5 minutes. Files: `validity-gate/practice-6/part2/`.
+
+## Trial 2: Rust practice 4 (Code4rena 2024-11-mantra-dex, CosmWasm), 9 Dec 2026, Version 3: promotion condition HELD (memory risk high)
+Full rule text pasted into all three reviewers (A opus, B opus, C fable). 40 seen items, 36 replayed, 33 claims (7 sure,
+26 judge's call). Drops: 2 did-not-replay, 1 known-issue (quoted), 3 trusted-role-only (two of them, A-S18 and A-S19, were
+re-opened by the chain reviewers as judge's call; none is a judged bug). **No judged bug lost to a reason-code drop.**
+**10 judged bugs were caught only through the judge's-call tier** (H-02, H-03, H-04, H-08, H-10, H-11, M-07, M-09, M-13,
+M-16). Version 3: A ended with one lead (A-S21, claim gas growth) after a recorded attempt; chain reviewer C re-tested it by
+moving epochs (way 2) and it became C-11, which matches H-04. No item ended untested without an attempt. Caveat: the
+contest ended Jan 2025 and its report predates the model's training cutoff, so recall here (16 of 31) is an upper bound.
+Grade: `practice/grades/rust-04-mantra-dex.json`.

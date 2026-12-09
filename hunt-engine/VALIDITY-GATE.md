@@ -132,3 +132,29 @@ and a code line. On practice 6 that combination keeps 5 claims, precision 1.00, 
 contest, applied blind and sealed before grading: surviving precision at least 0.75 by claim and at least 80% of the
 matched payout kept, no High lost. Prefer contests that ended after the model's training cutoff, so the judges cannot
 remember the answers. Until then the gate is a column in the report ("gate verdict"), and TSK still picks.
+
+## Result on Rust practice 4 (Code4rena 2024-11-mantra-dex, CosmWasm), 9 Dec 2026: v2 did NOT meet its promotion condition
+Files: `validity-gate/practice-r4/` (PLAN and `compare.py` committed before any claim, commit 37b459c; verdicts and survivors
+sealed in 80f1b3d before the report was fetched; `comparison.json` from the pre-registered script), grade
+`practice/grades/rust-04-mantra-dex.json`. **Memory risk high**: no Rust contest that ended after 2026-07-01 had public code
+and results, so the latest eligible one was used; it ended Jan 2025, before the model's cutoff (`rust-track/runs/mantra-dex/SELECTION.json`).
+The judging rules pasted to reviewers include C4's severity text from memory, labelled so (docs.code4rena.com is blocked here).
+
+31 judged H/M (12 High, 19 Medium), HM pool $47,800, C4 formula. 33 claims (7 sure, 26 judge's call), 17 matched, 16 judged bugs (11 Highs).
+
+| Set | Claims | Matched | Precision | Judged bugs (Highs) | Est. payout |
+|---|---|---|---|---|---|
+| All claims | 33 | 17 | 0.52 | 16 (11) | $7,176 |
+| Sure tier | 7 | 7 | 1.00 | 6 (5) | $2,371 |
+| Gate v1 survivors | 8 | 7 | 0.88 | 7 (6) | $3,401 |
+| **Gate v2 survivors** | **14** | **12** | **0.86** | **12 (8)** | **$5,582 (78%)** |
+| Opus judge alone | 9 | 8 | 0.89 | 7 (6) | $3,401 |
+| Fable judge alone | 15 | 13 | 0.87 | 12 (8) | $5,582 |
+
+v2 promotion condition: precision 0.86 >= 0.75 held; payout kept 77.8% < 80% FAILED; Highs lost H-03 (A-16), H-04 (C-11),
+H-11 (A-05) FAILED. All three were removed by check 5 (both judges INVALID: "first depositor's own mistake / known
+front-run", "no gas measured, wall time only", "curve is self-consistent, no loss shown"), i.e. claims whose proof did not
+show the loss the judged write-up showed. Unmatched survivors: A-13 (emergency unlock Decimal overflow above ~3.4e20 LP
+units; both judges VALID Medium) and A-15 (belief_price overflow; Fable VALID, Opus INVALID): plausible Lows the contest
+did not award. On Code4rena an invalid claim costs nothing, so "submit only gate survivors" ($5,582) pays less than
+submitting all 33 ($7,176). The Fable judge alone equals v2 here, as on practice 6. Gate stays a report column.

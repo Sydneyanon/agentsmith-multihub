@@ -1,0 +1,534 @@
+{
+ "n": "rust-04",
+ "contest": "2024-11-mantra-dex",
+ "platform": "Code4rena",
+ "family": "CosmWasm",
+ "date": "2026-12-09",
+ "run": "rust-track/runs/mantra-dex",
+ "blind": false,
+ "memory_risk": "HIGH: contest ended 2025-01-13, report public before the model's training cutoff (see SELECTION.json). Fallback contest; nothing Rust after 2026-07-01 qualified.",
+ "sealed_commit": "80f1b3d (verdicts and survivors), 3100453 (claims, proofs, seen lists)",
+ "answers_source": "code4rena.com/reports/2024-11-mantra-dex, fetched after the seal",
+ "judged_hm": 31,
+ "judged_high": 12,
+ "judged_medium": 19,
+ "hm_pool_usd": 47800,
+ "hm_pool_source": "contest README 'HM awards: $47,800 in USDC'",
+ "payout_formula": "Code4rena as rust-track/tools/payout.py: High 10 / Medium 3 shares x 0.9^(n-1), split n ways, we are one extra finder on each bug caught; n_finders = unique wardens named on the report (submitter + 'also found by')",
+ "bugs": [
+  {
+   "id": "H-01",
+   "severity": "High",
+   "n_finders": 7,
+   "finders": [
+    "0xAlix2",
+    "Abdessamed",
+    "DadeKuma",
+    "LonnyFlash",
+    "Tigerfrake",
+    "carrotsmuggler",
+    "gegul"
+   ],
+   "title": "Protocol allows creating broken tri-crypto CPMM pools"
+  },
+  {
+   "id": "H-02",
+   "severity": "High",
+   "n_finders": 8,
+   "finders": [
+    "0xAlix2",
+    "0xRajkumar",
+    "Egis_Security",
+    "Lambda",
+    "Tigerfrake",
+    "carrotsmuggler",
+    "jasonxiale",
+    "oakcobalt"
+   ],
+   "title": "Logical error in validate_fees_are_paid can cause a DoS or allow users to bypass fees if denom_creation_fee includes multiple coins, including pool_creation_fee"
+  },
+  {
+   "id": "H-03",
+   "severity": "High",
+   "n_finders": 5,
+   "finders": [
+    "0xAlix2",
+    "0xRajkumar",
+    "Abdessamed",
+    "LonnyFlash",
+    "carrotsmuggler"
+   ],
+   "title": "Multi-token stableswap pools allow 0 liquidity for tokens, creating bricked pools"
+  },
+  {
+   "id": "H-04",
+   "severity": "High",
+   "n_finders": 4,
+   "finders": [
+    "0xAlix2",
+    "Evo",
+    "Lambda",
+    "carrotsmuggler"
+   ],
+   "title": "Block gas limit can be hit due to loop depth"
+  },
+  {
+   "id": "H-05",
+   "severity": "High",
+   "n_finders": 5,
+   "finders": [
+    "0xAlix2",
+    "Abdessamed",
+    "Lambda",
+    "Tigerfrake",
+    "carrotsmuggler"
+   ],
+   "title": "Farms can be created to start in past epochs"
+  },
+  {
+   "id": "H-06",
+   "severity": "High",
+   "n_finders": 5,
+   "finders": [
+    "0x1982us",
+    "0xAlix2",
+    "Abdessamed",
+    "carrotsmuggler",
+    "oakcobalt"
+   ],
+   "title": "Stable swap pools don\u2019t properly handle assets with different decimals, forcing LPs to receive wrong shares"
+  },
+  {
+   "id": "H-07",
+   "severity": "High",
+   "n_finders": 5,
+   "finders": [
+    "0xAlix2",
+    "Daniel526",
+    "Lambda",
+    "Tigerfrake",
+    "oakcobalt"
+   ],
+   "title": "User cannot claim rewards or close_position, due to vulnerable division by zero handling"
+  },
+  {
+   "id": "H-08",
+   "severity": "High",
+   "n_finders": 2,
+   "finders": [
+    "Abdessamed",
+    "carrotsmuggler"
+   ],
+   "title": "Stableswap pool can be skewed free of fees"
+  },
+  {
+   "id": "H-09",
+   "severity": "High",
+   "n_finders": 5,
+   "finders": [
+    "Audinarey",
+    "Egis_Security",
+    "carrotsmuggler",
+    "p0wd3r",
+    "peachtea"
+   ],
+   "title": "Attackers can force the rewards to be stuck in the contract with malicious x/tokenfactory denoms"
+  },
+  {
+   "id": "H-10",
+   "severity": "High",
+   "n_finders": 2,
+   "finders": [
+    "carrotsmuggler",
+    "oakcobalt"
+   ],
+   "title": "Incorrect slippage_tolerance handling in stableswap provide_liquidty function"
+  },
+  {
+   "id": "H-11",
+   "severity": "High",
+   "n_finders": 4,
+   "finders": [
+    "0x1982us",
+    "Abdessamed",
+    "LonnyFlash",
+    "carrotsmuggler"
+   ],
+   "title": "Stableswap does disjoint swaps, breaking the underlying invariant"
+  },
+  {
+   "id": "H-12",
+   "severity": "High",
+   "n_finders": 2,
+   "finders": [
+    "0x1982us",
+    "DadeKuma"
+   ],
+   "title": "Pool creators can manipulate the slippage calculation for liquidity providers"
+  },
+  {
+   "id": "M-01",
+   "severity": "Medium",
+   "n_finders": 4,
+   "finders": [
+    "0x1982us",
+    "Abdessamed",
+    "Lambda",
+    "oakcobalt"
+   ],
+   "title": "In edge cases, create_pool can either be reverted or allow user underpay fees"
+  },
+  {
+   "id": "M-02",
+   "severity": "Medium",
+   "n_finders": 9,
+   "finders": [
+    "0xAlix2",
+    "0xlookman",
+    "Bauchibred",
+    "Egis_Security",
+    "Lambda",
+    "Tigerfrake",
+    "gegul",
+    "jasonxiale",
+    "oakcobalt"
+   ],
+   "title": "Penalty fees can be shared among future farms or expired farms, risks of exploits"
+  },
+  {
+   "id": "M-03",
+   "severity": "Medium",
+   "n_finders": 3,
+   "finders": [
+    "0xRajkumar",
+    "0xlookman",
+    "carrotsmuggler"
+   ],
+   "title": "User is unable to claim their reward for the expanded epochs if farm is expanded"
+  },
+  {
+   "id": "M-04",
+   "severity": "Medium",
+   "n_finders": 12,
+   "finders": [
+    "0x1982us",
+    "0xAlix2",
+    "0xRajkumar",
+    "Abdessamed",
+    "Bauchibred",
+    "DadeKuma",
+    "Egis_Security",
+    "Sparrow",
+    "Usagi",
+    "carrotsmuggler",
+    "honey-k12",
+    "jasonxiale"
+   ],
+   "title": "withdraw_liquidity lacks slippage protection"
+  },
+  {
+   "id": "M-05",
+   "severity": "Medium",
+   "n_finders": 1,
+   "finders": [
+    "oakcobalt"
+   ],
+   "title": "Insufficient check on asset decimals input in create_pool allows malicious pool to be created with invalid swap results"
+  },
+  {
+   "id": "M-06",
+   "severity": "Medium",
+   "n_finders": 4,
+   "finders": [
+    "0x1982us",
+    "0xRajkumar",
+    "Abdessamed",
+    "DOWSERS"
+   ],
+   "title": "Spread calculation does not account for swap fees"
+  },
+  {
+   "id": "M-07",
+   "severity": "Medium",
+   "n_finders": 1,
+   "finders": [
+    "0xAlix2"
+   ],
+   "title": "query_reverse_simulation doesn\u2019t account for extra fees when simulating stable reversed swaps"
+  },
+  {
+   "id": "M-08",
+   "severity": "Medium",
+   "n_finders": 1,
+   "finders": [
+    "0xAlix2"
+   ],
+   "title": "compute_offer_amount floors the offer_amount when simulating constant product reversed swaps, leading to unexpected results"
+  },
+  {
+   "id": "M-09",
+   "severity": "Medium",
+   "n_finders": 6,
+   "finders": [
+    "0xAlix2",
+    "0xRajkumar",
+    "Abdessamed",
+    "Egis_Security",
+    "Tigerfrake",
+    "carrotsmuggler"
+   ],
+   "title": "Single sided liquidity can\u2019t be used to lock LP tokens in the farm manager"
+  },
+  {
+   "id": "M-10",
+   "severity": "Medium",
+   "n_finders": 1,
+   "finders": [
+    "Abdessamed"
+   ],
+   "title": "Protocol fees are mistakenly configured by protocol pools rather than being imposed"
+  },
+  {
+   "id": "M-11",
+   "severity": "Medium",
+   "n_finders": 2,
+   "finders": [
+    "Egis_Security",
+    "oakcobalt"
+   ],
+   "title": "When a user single-side deposit into a pool, slippage protection is invalid"
+  },
+  {
+   "id": "M-12",
+   "severity": "Medium",
+   "n_finders": 1,
+   "finders": [
+    "Lambda"
+   ],
+   "title": "Insufficient intermediate value precision in StableSwap calculations"
+  },
+  {
+   "id": "M-13",
+   "severity": "Medium",
+   "n_finders": 2,
+   "finders": [
+    "Rhaydden",
+    "Tigerfrake"
+   ],
+   "title": "Wrong simulation function used in reverse operation path"
+  },
+  {
+   "id": "M-14",
+   "severity": "Medium",
+   "n_finders": 1,
+   "finders": [
+    "Bauchibred"
+   ],
+   "title": "Amplifiers can\u2019t be ramped allowing loss of funds from the pool"
+  },
+  {
+   "id": "M-15",
+   "severity": "Medium",
+   "n_finders": 2,
+   "finders": [
+    "Evo",
+    "Lambda"
+   ],
+   "title": "Emergency unlocking penalty makes long duration positions economically advantageous"
+  },
+  {
+   "id": "M-16",
+   "severity": "Medium",
+   "n_finders": 6,
+   "finders": [
+    "Bauchibred",
+    "Lambda",
+    "LonnyFlash",
+    "honey-k12",
+    "jasonxiale",
+    "oakcobalt"
+   ],
+   "title": "Liquidity providers can lose tokens due to disproportionate deposits not being properly handled"
+  },
+  {
+   "id": "M-17",
+   "severity": "Medium",
+   "n_finders": 2,
+   "finders": [
+    "DOWSERS",
+    "Lambda"
+   ],
+   "title": "Slippage tolerance vulnerability in StableSwap"
+  },
+  {
+   "id": "M-18",
+   "severity": "Medium",
+   "n_finders": 1,
+   "finders": [
+    "DadeKuma"
+   ],
+   "title": "Stablepools return wrong price when they do not converge"
+  },
+  {
+   "id": "M-19",
+   "severity": "Medium",
+   "n_finders": 1,
+   "finders": [
+    "oakcobalt"
+   ],
+   "title": "Vulnerable liquidity slippage calculation doesn\u2019t ensure slippage protection due to unscaled assets sum"
+  }
+ ],
+ "per_claim": {
+  "A-01": "H-07",
+  "A-02": "H-07",
+  "A-03": "H-01",
+  "A-04": "H-06",
+  "A-05": "H-11",
+  "A-06": "H-08",
+  "A-07": "M-09",
+  "A-08": null,
+  "A-09": "H-10",
+  "A-10": "H-02",
+  "A-11": "H-05",
+  "A-12": "M-02",
+  "A-13": null,
+  "A-14": null,
+  "A-15": null,
+  "A-16": "H-03",
+  "A-17": "M-16",
+  "A-18": null,
+  "A-19": "M-07",
+  "A-20": null,
+  "B-01": null,
+  "B-02": null,
+  "C-01": "H-12",
+  "C-02": "M-13",
+  "C-03": null,
+  "C-04": null,
+  "C-05": null,
+  "C-06": null,
+  "C-07": null,
+  "C-08": null,
+  "C-09": null,
+  "C-10": null,
+  "C-11": "H-04"
+ },
+ "loose_matches": {
+  "A-01": "H-07's write-up is the zero total weight at the division site plus the per-user LAST_CLAIMED_EPOCH; A-01 reaches the same division by zero through compute_contract_weights skipping the earliest epoch (same failing line, same fix). Counted, loosest match.",
+  "A-12": "M-02 is the penalty split among every farm owner of the LP, including future/expired farms; A-12 exploits the same split (withdrawer owns a farm). Same lines position/commands.rs:366-368. Counted, loose.",
+  "A-17": "M-16: excess of a disproportionate deposit donated via min(asset_shares) (liquidity/commands.rs:213-231); A-17 shows it on the single-sided path through the same line.",
+  "C-11": "H-04: claim loops (positions x farms x epochs) can exceed the block gas limit; C-11 measures the epoch loop growth (wall time, no gas meter)."
+ },
+ "unmatched_notes": {
+  "C-07": "not M-18: M-18 is compute_d (LP minting) returning a non-converged D without reverting; C-07 is calculate_stableswap_d (swaps) reverting when it does not converge",
+  "C-08": "not M-05: M-05 is wrong (lying) decimals scaling swaps; C-08 is >18 decimals panicking",
+  "B-02": "same root cause as C-03 (owner close returns unclaimed rewards); no judged bug",
+  "A-08": "not M-09: M-09 is the single-sided+lock receiver check (A-07); A-08 is the 'u-' identifier prefix"
+ },
+ "claims": 33,
+ "claims_matched": 17,
+ "judged_bugs_caught": [
+  "H-01",
+  "H-02",
+  "H-03",
+  "H-04",
+  "H-05",
+  "H-06",
+  "H-07",
+  "H-08",
+  "H-10",
+  "H-11",
+  "H-12",
+  "M-02",
+  "M-07",
+  "M-09",
+  "M-13",
+  "M-16"
+ ],
+ "judged_bugs_caught_n": 16,
+ "missed": [
+  "H-09 Attackers can force the rewards to be stuck in the contract with malicious x/tokenfactory denoms",
+  "M-01 In edge cases, create_pool can either be reverted or allow user underpay fees",
+  "M-03 User is unable to claim their reward for the expanded epochs if farm is expanded",
+  "M-04 withdraw_liquidity lacks slippage protection",
+  "M-05 Insufficient check on asset decimals input in create_pool allows malicious pool to be created with invalid swap results",
+  "M-06 Spread calculation does not account for swap fees",
+  "M-08 compute_offer_amount floors the offer_amount when simulating constant product reversed swaps, leading to unexpected results",
+  "M-10 Protocol fees are mistakenly configured by protocol pools rather than being imposed",
+  "M-11 When a user single-side deposit into a pool, slippage protection is invalid",
+  "M-12 Insufficient intermediate value precision in StableSwap calculations",
+  "M-14 Amplifiers can\u2019t be ramped allowing loss of funds from the pool",
+  "M-15 Emergency unlocking penalty makes long duration positions economically advantageous",
+  "M-17 Slippage tolerance vulnerability in StableSwap",
+  "M-18 Stablepools return wrong price when they do not converge",
+  "M-19 Vulnerable liquidity slippage calculation doesn\u2019t ensure slippage protection due to unscaled assets sum"
+ ],
+ "drop_rule_v3": {
+  "seen_items": {
+   "A": 23,
+   "B": 4,
+   "C": 13,
+   "total": 40
+  },
+  "replayed": {
+   "A": 22,
+   "B": 2,
+   "C": 12
+  },
+  "dropped": {
+   "did-not-replay": 2,
+   "known-issue": 1,
+   "trusted-role-only": 3,
+   "out-of-scope": 0
+  },
+  "drop_detail": [
+   "A-S18 trusted-role-only (farm owner closes farm, takes accrued rewards): re-filed by B (B-02) and C (C-03) as judge's call; no judged bug",
+   "A-S19 trusted-role-only (zero-emission farm): re-filed by C as C-05; no judged bug",
+   "B-S04 trusted-role-only; no judged bug",
+   "C-S06 known-issue (never-expiring farms, README farm-creation-block line); no judged bug",
+   "B-S03, C-S08 did-not-replay"
+  ],
+  "judged_bugs_lost_to_reason_code_drop": 0,
+  "untested_end": {
+   "items_attempted": "A-S21 (A), B lead (re-test of A-S21); C turned A-S21 into claim C-11 by measuring wall time",
+   "leads_final": [
+    "A-S21 claim gas growth: became C-11 (matches H-04), so no lead remains untested after the chain step"
+   ],
+   "judged_bug_in_leads": "H-04 sat in A's leads list (A-S21) and was turned into a claim by chain reviewer C via way 2 (moving epochs)"
+  },
+  "ways_used": {
+   "A": {
+    "2": 7,
+    "3": 1
+   },
+   "B": {
+    "3": 1
+   },
+   "C": {
+    "2": 2
+   }
+  },
+  "judges_call_matched": "see comparison.json per_claim (tier field)"
+ },
+ "tokens": {
+  "first_pass_A_opus": 309876,
+  "chain_B_opus": 237166,
+  "chain_C_fable": 304497,
+  "gate_opus_B1": 174540,
+  "gate_opus_B2": 173295,
+  "judge_fable_B1": 168590,
+  "judge_fable_B2": 148633,
+  "subagents_total": 1516597,
+  "orchestrator": "not measured by the harness; rough estimate 250k"
+ },
+ "minutes": {
+  "session_start_utc": "02:31",
+  "prep_and_choice": 7,
+  "first_pass": 17,
+  "chain_parallel": 19,
+  "gate_parallel": 5,
+  "seal_utc": "03:25",
+  "start_to_seal": 54
+ }
+}
