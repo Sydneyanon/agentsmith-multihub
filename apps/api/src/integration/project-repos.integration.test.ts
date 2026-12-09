@@ -86,7 +86,7 @@ describe.skipIf(skipIntegration)("project-side repository lookup", () => {
     const done = await prog("immunefi:done", "Doneproto", "https://immunefi.com/bug-bounty/doneproto/information", 990_000);
     await owner().query(`INSERT INTO bounty_repository_mappings (bounty_program_id, repository, source_url, evidence, discovery_method, verification_status, confidence) VALUES ($1,'done/doneproto','https://example.org','e','manual','officially_confirmed','high')`, [done]);
     const f: Fake = { searches: [], hits: { '"immunefi.com/bug-bounty/bigproto"': [hit("bigproto/bigproto-contracts", "README.md")] } };
-    const r = await findRepositoriesForProgrammes(db.pool, { github: github(f), pause }, { maxProgrammes: 1 });
+    const r = await findRepositoriesForProgrammes(db.pool, { github: github(f), pause, now: () => new Date(0) }, { maxProgrammes: 1 });
     expect(r).toMatchObject({ attempted: 1, mapped: 1, confirmed_repositories: 1 });
     expect(f.searches).toEqual(['"immunefi.com/bug-bounty/bigproto"']);
     expect(await verifiedRepositoriesFor(db.pool, big)).toEqual(["bigproto/bigproto-contracts"]);

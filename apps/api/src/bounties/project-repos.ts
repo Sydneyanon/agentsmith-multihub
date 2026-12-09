@@ -18,7 +18,7 @@ import type { CodeSearchHit, RepositoryIdentity } from "../acquisition/github-so
 import { canonicalFromUrl, nameKey } from "./canonical.js";
 import { classifyEligibility } from "./eligibility.js";
 import { AUDITOR_OWNERS } from "./enrich-extract.js";
-import { ENRICHABLE_PLATFORMS } from "./enrich.js";
+import { ENRICHABLE_PLATFORMS, todaysSlice } from "./enrich.js";
 import { githubRepoFromUrl } from "./repo-resolve.js";
 import type { Resolution } from "./resolve.js";
 
@@ -151,13 +151,13 @@ export function rankProjectSideCandidates(rows: Array<{ id: string; resolved: un
   return scored.map((s) => s.id);
 }
 
-/** One project-side pass over at most `maxProgrammes` programmes. */
+/** One project-side pass over at most `maxProgrammes` programmes: today's window of the ranked list (todaysSlice), so the whole list is covered. */
 export async function findRepositoriesForProgrammes(pool: Pool, deps: ProjectRepoDeps, opts: { maxProgrammes?: number } = {}): Promise<{ attempted: number; mapped: number; confirmed_repositories: number; results: ProjectRepoResult[] }> {
   const all = (await pool.query<{ id: string; resolved: unknown; verification: string | null; x_code: string | null }>(
     `SELECT p.id, p.resolved, p.verification, ${X_CODE} FROM bounty_programs p
       WHERE p.merged_into IS NULL
         AND NOT EXISTS (SELECT 1 FROM bounty_repository_mappings m WHERE m.bounty_program_id = p.id AND m.verification_status IN ('officially_confirmed','official_documentation'))`)).rows;
-  const ids = rankProjectSideCandidates(all).slice(0, opts.maxProgrammes ?? 25);
+  const ids = todaysSlice(rankProjectSideCandidates(all), opts.maxProgrammes ?? 25, (deps.now ?? (() => new Date()))());
   const results: ProjectRepoResult[] = []; let mapped = 0, repos = 0;
   for (const [i, id] of ids.entries()) {
     if (i > 0) await (deps.pause ?? (() => new Promise<void>((res) => setTimeout(res, 7000))))();

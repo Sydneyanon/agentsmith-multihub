@@ -22,6 +22,21 @@ export const ENRICHABLE_PLATFORMS = new Set(["sherlock", "hackenproof", "code4re
 
 export type EnrichDeps = { get: HttpGet; github: Pick<RepositorySource, "getRepository">; robots?: Map<string, string | null>; now?: () => Date };
 export type EnrichOptions = { maxProgrammes?: number };
+
+/**
+ * Which part of a ranked candidate list one daily pass looks at. A pass keeps no record of a lookup that found nothing, so taking
+ * "the first `max`" every day retries the same unmappable programmes for ever and never reaches the rest of the list (seen in
+ * production, 9 Dec 2026: most bounties still "no repo yet"). The window therefore moves down the list by `max` each UTC day and
+ * wraps: every candidate is tried once per ceil(length / max) days, the best-ranked ones on the first day of each round. Needs no
+ * stored state; two runs on the same day look at the same window.
+ */
+export function todaysSlice<T>(ranked: T[], max: number, now: Date): T[] {
+  if (max <= 0) return [];
+  if (ranked.length <= max) return ranked;
+  const rounds = Math.ceil(ranked.length / max);
+  const start = (Math.floor(now.getTime() / 86_400_000) % rounds) * max;
+  return ranked.slice(start, start + max);
+}
 export type MappingStatus = "officially_confirmed" | "official_documentation" | "inferred_unverified" | "rejected" | "unavailable";
 export type ProgrammeEnrichment = {
   programmeId: string; officialUrl: string | null; platform: string | null;
@@ -137,7 +152,7 @@ export async function enrichEligibleProgrammes(pool: Pool, deps: EnrichDeps, opt
     `SELECT p.id, p.resolved, p.verification FROM bounty_programs p
        WHERE p.merged_into IS NULL
          AND NOT EXISTS (SELECT 1 FROM bounty_repository_mappings m WHERE m.bounty_program_id = p.id AND m.verification_status IN ('officially_confirmed','official_documentation'))`)).rows;
-  const ids = rankEnrichmentCandidates(all).slice(0, max);
+  const ids = todaysSlice(rankEnrichmentCandidates(all), max, (deps.now ?? (() => new Date()))());
   const results: ProgrammeEnrichment[] = [];
   let enriched = 0, verifiedRepos = 0;
   for (const id of ids) {

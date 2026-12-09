@@ -31,14 +31,16 @@
       "cmd": [
         "dist/apps/api/src/bounties/enrich-main.js",
         "--max",
-        "50"
+        "50",
+        "--project-max",
+        "150"
       ],
       "gate": "deploy + production write",
       "requires": [
         "migration 0014 applied",
         "sherlock/hackenproof enabled"
       ],
-      "note": "Created 2026-12-03 (owner: 'Yes, daily'). Machine 8d9269be207118, syd, shared-cpu-1x 512 MB, schedule daily, restart no, image b03b552 (sha256:27476d17...). First run 2026-12-03 01:43 UTC: 10 attempted, 7 enriched, 13 verified repositories, exit 0. Reads official Sherlock/HackenProof pages (robots-checked) and public GitHub metadata; never starts research. 2026-12-09 (TSK: \"Do all 3\"): --max raised from 10 to 50 a run; recreated as machine 784e455f072978 (created 2026-12-09 00:53 UTC) on the 7eab0a0 image because Fly could not update it in place (insufficient memory on its host). From this release it also runs the project-side repository lookup (--project-max default 25, GitHub API only).",
+      "note": "Created 2026-12-03 (owner: 'Yes, daily'). Machine 8d9269be207118, syd, shared-cpu-1x 512 MB, schedule daily, restart no, image b03b552 (sha256:27476d17...). First run 2026-12-03 01:43 UTC: 10 attempted, 7 enriched, 13 verified repositories, exit 0. Reads official Sherlock/HackenProof pages (robots-checked) and public GitHub metadata; never starts research. 2026-12-09 (TSK: \"Do all 3\"): --max raised from 10 to 50 a run; recreated as machine 784e455f072978 (created 2026-12-09 00:53 UTC) on the 7eab0a0 image because Fly could not update it in place (insufficient memory on its host). From this release it also runs the project-side repository lookup (--project-max default 25, GitHub API only). 2026-12-09 (TSK: \"It should just be automated\"; pending his deploy word): both passes now move down the ranked list each day (todaysSlice) instead of retrying the same top entries, and --project-max is raised to 150 a run (about 18 minutes at one GitHub code search per 7 s).",
       "env": {
         "DATABASE_CONNECT_TIMEOUT_MS": "30000"
       }

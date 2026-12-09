@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { bountyNeedle, nameMatches, rankProjectSideCandidates } from "./project-repos.js";
+import { todaysSlice } from "./enrich.js";
 
 describe("the text searched for on GitHub is the bounty page's own address", () => {
   it.each([
@@ -35,5 +36,23 @@ describe("which programmes the project-side pass looks at", () => {
       row("d-bare", "https://example.org", 800_000),
     ]);
     expect(ids).toEqual(["c-cantina", "a-immunefi"]);
+  });
+});
+
+describe("todaysSlice: a daily pass moves down the ranked list instead of retrying its top for ever", () => {
+  const ids = ["a", "b", "c", "d", "e", "f", "g"];
+  const day = (n: number) => new Date(n * 86_400_000 + 3_600_000);
+  it("covers every candidate once per round, best-ranked first, and wraps", () => {
+    expect(todaysSlice(ids, 3, day(0))).toEqual(["a", "b", "c"]);
+    expect(todaysSlice(ids, 3, day(1))).toEqual(["d", "e", "f"]);
+    expect(todaysSlice(ids, 3, day(2))).toEqual(["g"]);
+    expect(todaysSlice(ids, 3, day(3))).toEqual(["a", "b", "c"]);
+    const seen = new Set([0, 1, 2].flatMap((n) => todaysSlice(ids, 3, day(20000 + n))));
+    expect([...seen].sort()).toEqual(ids);
+  });
+  it("takes the whole list when it fits, the same window twice on one day, and nothing for max 0", () => {
+    expect(todaysSlice(ids, 10, day(5))).toEqual(ids);
+    expect(todaysSlice(ids, 3, new Date(86_400_000 + 80_000_000))).toEqual(todaysSlice(ids, 3, day(1)));
+    expect(todaysSlice(ids, 0, day(1))).toEqual([]);
   });
 });
