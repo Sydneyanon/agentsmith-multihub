@@ -37,3 +37,19 @@ Kill a chain if any link needs an admin to act against users, or is documented/k
 - `{run}/ai-tasks/chain/links.json`: the per-fact answers, and `"unproven_chains"`: chains you believe but could
   not prove, each with the link that failed.
 Quality over quantity: precision is measured, and an unproven chain does not count.
+
+## v3 (9 Dec 2026): outside dependencies (a required step, after Monetrix M-01)
+Monetrix's only judged bug (M-01) was missed because the code assumed the 0x811 precompile returns supply only, while
+Hyperliquid's docs say it also carries borrow fields. No reviewer checked what the outside system really returns.
+Before you write claims, write `deps.json` in your folder:
+1. List every external system the code calls or reads: precompiles, oracles, bridges, tokens, other protocols, system
+   programs/modules (Solana programs, Cosmos modules), keepers. One entry each: `{"dependency","where"(file:line of
+   each call or read)}`.
+2. For each, write what the code **ASSUMES** it returns or does (units, decimals, fields, sign, staleness, revert or
+   empty response, who can call it, fees, rebasing), as `"assumes"`.
+3. Check each assumption against the dependency's real source or documentation: first `lib/`, `node_modules/`,
+   vendored copies or docs in the repo; second the dependency docs the operator fetched into the run's `deps-docs/`
+   folder before the run (reviewers have no internet). Write `"checked_against"` (file:line or doc and the quoted
+   line) and `"holds": true|false|"cannot check"`.
+4. An assumption that does not hold is a seen item (drop rule applies). An assumption that **cannot be checked** is
+   itself a lead: put it on your seen list, say what fact is missing, and rank it like any other lead.

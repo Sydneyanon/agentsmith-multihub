@@ -132,3 +132,12 @@ Ranked across all protocol types by rank_score (count weighted toward findings w
 - Compare the caller check across siblings. One without it is a finding candidate.
 - Prove it with a direct call from an outsider. Report it even if the gain looks small: say what the direct call makes
   happen. Do not drop it as "nothing to gain" (Wildcat 2024-08 M-08 was paid as Medium).
+
+## D01 (v3, 9 Dec 2026): outside dependencies return what the code assumes
+- List every external system the code calls or reads: precompiles, oracles, bridges, tokens, other protocols, system
+  programs or modules.
+- For each, write what the code ASSUMES it returns (units, decimals, fields, sign, freshness, empty or failed response).
+- Check it against the dependency's real source or documentation: the repo's `lib/` or vendored docs first, the
+  dependency's public docs second (for a practice run, fetched by the operator before the run into `deps-docs/`).
+- An assumption that cannot be checked is itself a lead. Monetrix 2026-04 M-01 (paid Medium, 37 finders): the code
+  decoded the 0x811 precompile as supply-only, but it also carries borrow fields; we never checked and missed it.

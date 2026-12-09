@@ -180,3 +180,108 @@ removed it as a duplicate of D-01 under check 4. Both gates kept the run from su
 the one paid bug, because no reviewer saw it. v2 condition: precision 0.00 < 0.75 -> NOT met; payout share not testable
 (nothing matched); no High lost. Lesson for the gate: a check-3 source that cannot be read (here the V12 list) is the
 likeliest way an invalid claim survives.
+
+## Version 3 (9 Dec 2026, after Cap, Mantra and Monetrix; everything above stays as written)
+**Status: proposed, not promoted.** Written after three graded runs; it is fitted to them and proves nothing until it is
+tested on contests it has never seen (see "Promotion condition for v3" below).
+
+What the three runs showed (from the grade files and `validity-gate/*/comparison.json`):
+- Cap (`practice/grades/06-2025-07-cap.json`): 36 claims, 10 matched (8 of 10 judged bugs). Gate v1 kept 1 (A-C01).
+  v2 (check 3 plus either judge VALID) kept 5, all matched (A-C01, A-C03, A-C04, A-C09, C-01).
+- Mantra (`practice/grades/rust-04-mantra-dex.json`): 33 claims, 17 matched (16 of 31 judged bugs). Sure tier 7 of 7
+  matched. v2 kept 14, 12 matched (0.86), but lost three Highs: H-03 (A-16), H-04 (C-11), H-11 (A-05).
+- Monetrix (`practice/grades/07-2026-04-monetrix.json`): 39 claims, 0 matched, **including both sure-tier claims** (A-C02,
+  D-01). v1 kept 0, v2 kept 1 (A-C02, both judges VALID, most likely a known V12 issue the gate could not read). The one
+  judged bug (M-01) was never seen: it depended on how an outside system behaves (the 0x811 precompile also returns
+  borrow fields), which is in Hyperliquid's docs, not in the repo.
+
+Three lessons: a sure-tier label is not proof of validity (Monetrix); judges reject true bugs because the test does not
+show the thing they need to see, not because the bug is false (Mantra, Cap); and a claim whose known-issue source could
+not be read can look perfect and still be invalid (Monetrix A-C02).
+
+### Rule 1. Every claim is gated
+Sure tier and judge's-call tier alike. Nothing reaches TSK as submittable on a passing test alone. The tier a reviewer
+gave is shown as a field; it decides nothing.
+
+### Rule 2. One proof-strengthening round
+1. Checks 1 to 5 run as in v1 (two independent judges, one Opus and one Fable, model named explicitly).
+2. A judge that does not say VALID **must name the exact evidence that would change its verdict**, as one line that a
+   test can satisfy. Examples: "the amount lost asserted in the test"; "the same result from an ordinary account";
+   "the state reached through public calls only"; "the real dependency instead of the mock"; "gas measured, not wall
+   time". "I am not convinced" or "severity unclear" is not an answer; a judge whose INVALID names no evidence is
+   recorded as "no evidence named" and the claim keeps its place in line for the round.
+   If the judge thinks **no** test could change the verdict (a quoted known issue that fits exactly, a trusted role
+   acting as designed), it says so and quotes the rule; that claim skips the round.
+3. The claim's author (the same reviewer, or a fresh one with the same rules if the author has ended) gets **one**
+   round to add that evidence **to the test**: a new assertion, a new account, a real dependency deployed, a measured
+   number. Evidence only: the claim text, severity and argument may not change. A diff of the test is kept.
+4. The same two judges re-rule on the new test, seeing their own first verdict and the diff. No second round.
+5. Every ask, every diff and both rulings are written to `validity-gate/<run>/strengthening.json` and sealed with the
+   rest of the verdicts.
+
+**Would the round have asked for something concrete in the cases that went wrong?** The judges' own words, from
+`validity-gate/practice-r4/verdicts/*` and `validity-gate/practice-6/verdicts/*`:
+
+| Claim (judged bug) | What the judges said | The concrete ask the round would make |
+|---|---|---|
+| Mantra A-05 (H-11, disjoint stableswap swaps) | Opus: "Only a simulation query equality is asserted; no loss for any party and no executed swap." Fable: "the claim proves only a pricing difference ... with a worked loss it could be Medium." | Execute the swaps in a 3-asset pool and assert the attacker's gain or the LPs' loss in tokens. |
+| Mantra A-16 (H-03, 0-liquidity bricked pools) | Opus: "amount: none (first LP can still withdraw)"; "falls under the known issue" (front-running the first deposit, mitigated by create and provide in one transaction). Fable: "their own mistake on their own pool, or a front-run." | (a) Assert that the pool stays unusable for every later depositor (the denial, measured); (b) show the same result when the creator follows the README's mitigation (create and provide in one transaction), so the known issue does not cover it. |
+| Mantra C-11 (H-04, block gas limit) | Opus: "only measures wall time; no tx is shown to exceed a gas limit", "requires ~55 years of 1-day epochs." Fable: "the proof measures wall time in an unmetered mock, not gas." | Measure gas (or count storage reads against the chain's limit) and reach the limit through public calls with many positions and farms, not by moving time 55 years. |
+| Cap A-C06 / D-03 (M-08, stuck rewards swept) | Opus: "r = 30 days of restaker interest ... (value not logged)"; D-03: "Zero coverage with outstanding debt is created by mock." | Assert the amount that leaves the vault and who loses it; reach zero coverage through the real Symbiotic contracts (already shown deployable in `validity-gate/practice-6/part2/`). |
+| Cap A-C10 (M-10, maxLiquidatable ignores bonus) | Opus: "Only a health value is asserted, with no loss." Fable: "causes no loss; the agent is healthy." | Assert what the wrong maximum costs someone in tokens (for example the extra bonus paid, or the liquidation that leaves health below target and the second round's cost). |
+| Cap D-01 / A-C13 (M-04, repay blocked while an asset is paused) | Both: "admin pause breaking assumptions" (Sherlock II.5.2); Opus: "no amount of loss". | Assert the borrower's loss while blocked (interest accrued that cannot be repaid, or a liquidation it cannot avoid). The judges may still rule II.5.2; the round makes the ask concrete, it cannot promise a flip. |
+| Cap A-C04, A-C09, C-01 (Fable VALID, Opus INVALID) | Opus: "No loss is asserted" (A-C04); "the >0.01% magnitude exists only in console logs" (A-C09); "Mocked coverage drop stands in for a collateral price decline" (C-01). | Assert the rate/fee loss as a number in the test; for C-01 drive the drop through the real middleware's oracle price. |
+
+In every case above the judges' reason was missing evidence that a test can supply. The round does not help a claim
+that is false or truly known; it exists for true claims with a thin test.
+
+### Rule 3. Precedent check
+For each claim, find the nearest **accepted** and nearest **rejected** past findings:
+
+    python3 hunt-library/scripts/precedent.py <claims.json> --top 3
+
+(`precedent.py` is being built on branch `claude/rejected-library`.) If the script exists, its output is shown to both
+judges and stored per claim as `precedents: {accepted: [...], rejected: [...]}`. A "rejected-precedent majority" means
+that of the claim's top 3 precedents, more are rejected than accepted, with a similarity score the script calls close.
+If the script does not exist on the branch the run uses, skip the check and write `"precedents": "skipped: precedent.py
+not present"` on every claim; a skipped check counts neither for nor against.
+
+### Rule 4. Three lists replace pass/fail
+Every claim lands on exactly one list:
+- **CERTAIN**: the proof replays; check 1 passes (impact measured by an assertion); check 2 passes; check 3 passes with
+  **every** known-issue source actually read (a source named "not checked" keeps a claim out of CERTAIN); it is the kept
+  claim of its root cause (check 4); **both** judges say VALID after at most one strengthening round; and there is no
+  rejected-precedent majority.
+- **PROBABLE**: one judge VALID, or both VALID but only on a judgment of severity, or both VALID with an unread
+  known-issue source or a rejected-precedent majority. Each entry carries **the single stated doubt** in one line
+  (for example "Opus: no loss asserted, ask not met" or "V12 known-issue list not readable").
+- **LEADS**: everything else that was seen and not dropped by the drop rule: both judges INVALID after the round,
+  untested items from DROP-RULE v3, unproven chains. Never submittable; shown so TSK and later runs can pick them up.
+
+**What a wrong entry costs, as far as the platforms' public rules say** (read 9 Dec 2026):
+- Sherlock: its bug-bounty platform rules (docs.sherlock.xyz, post-launch bounty platform rules) say an invalid report's
+  deposit is refunded "unless the report is spam, AI-generated or otherwise low quality", and with an outside triager
+  "your deposit goes to the triager"; breaking rules "could result in removal or ban ... and/or withholding of payout."
+  The audit-contest scoring pages (contest points, judging conduct) loaded empty here, so the contest-side cost was not
+  read; `tools/rank_contests.py` notes that invalid reports cost ranking points, which is unchecked.
+- Immunefi (immunefi.com/rules): "no tolerance for spam/low-quality/incomplete bug reports"; violations "can result in a
+  temporary suspension or permanent ban", with "zero payout".
+- Code4rena and Cantina: their docs could not be reached from this container (blocked host), so **not checked**. The
+  repo's earlier note that an invalid claim costs nothing on Code4rena (above, Mantra section) is from memory, not a
+  quoted rule.
+
+The lists say how sure we are; **TSK decides how far down to go** (CERTAIN only, or CERTAIN plus some PROBABLE), per
+platform and per contest.
+
+**The three runs sorted by v3 without the round** (fitted, for orientation only): Cap CERTAIN 1 (1 matched), PROBABLE 5
+(5 matched), LEADS 30 (holding M-04, M-08 via A-C06, M-10). Mantra CERTAIN 9 (8 matched; A-13 is the unmatched one),
+PROBABLE 6 (5 matched), LEADS 18 (holding H-03, H-04, H-11, M-16). Monetrix CERTAIN 0, PROBABLE 1 (A-C02, doubt: V12
+list not readable), LEADS 38. So without the round, v3 would still lose Mantra's three Highs to LEADS; the round is the
+part of v3 that has to earn its keep.
+
+### Promotion condition for v3 (to be tested on later runs; NOT met until tested)
+On at least **two fresh contests** (shadow runs or unseen practice, see `AUTOPILOT.md`), applied blind and sealed
+before grading:
+1. CERTAIN precision is at least 0.9 by claim, over the two contests together; and
+2. CERTAIN plus PROBABLE keep at least 80% of the estimated payout of all matched claims, with **no High lost**.
+Until both hold, the lists are shown to TSK as advice and the gate decides nothing on its own.

@@ -57,7 +57,38 @@ The report is plain English, one per bounty, in `bounties/reports/<slug>.json` (
 until that tab is deployed the file is the report): what we found, how sure we are, the proof command, estimated payout and how crowded the finding is likely to
 be. Then stop. TSK reads it and submits himself.
 
+## 6. Every run keeps its work (v3, 9 Dec 2026)
+The validity-gate study could use only one run's claims because the others kept no claim text. From now on, every run
+(practice, exam, shadow or live) commits, with its seal and in the same push:
+- every reviewer's claims file (full text), seen list, drops, leads, `deps.json`, and the test files themselves;
+- the replay log, the gate verdicts, `strengthening.json` and the three lists (CERTAIN / PROBABLE / LEADS);
+- the run folder's small files (`run.json`, scope, README copy, prompts as sent). Build output, `lib/`, `node_modules/`
+  and other large vendored code are left out (an archive of the run's own files is enough, as on Monetrix).
+A run whose claims and tests are not in the sealed commit does not count in any trend or study.
+
+## 7. Shadow runs: the only runs that count as unseen (v3, 9 Dec 2026)
+**Rule.** At most **one** shadow run per week. It hunts a **live or just-ended public contest on Sherlock or Code4rena**
+(never Cantina, Immunefi or Solodit) with the rules in force (`DROP-RULE.md` v3, `VALIDITY-GATE.md` v3, the outside
+dependencies step). It is sealed, **never submitted**, and graded only once the judged results are public. Practice
+runs on past contests can be remembered by the model; shadow runs cannot, so only shadow runs count as unseen when a
+rule's promotion condition asks for fresh contests.
+
+**Checklist (do not start one without TSK's go-ahead for that week):**
+1. Pick: Sherlock or Code4rena only; running now or ended within the last 7 days; public code; judged results not yet
+   public. Record the choice and why in `shadow/<date>-<contest>/CHOICE.json` before cloning.
+2. Never open the contest's findings, judging or discussion pages until step 7. Never post, comment or submit anything.
+   No account is used or created.
+3. Prep as for practice (`tools/practice_prep.sh`, `HACKS_BEFORE=<today>`), plus fetch the official docs of every
+   outside dependency named in scope into `deps-docs/` before reviewers start.
+4. Hunt: first pass, chain step (Opus + Fable), drop rule v3, outside dependencies, short fuzz confirm.
+5. Gate v3: both judges, one strengthening round, precedent check if `precedent.py` exists; write the three lists.
+6. Seal: commit and push everything in step 6 above with `tools/seal_predictions.py`, at once, before any result is out.
+7. When the judged results are public (step 2 of this file checks), grade by root cause, write `GRADE.json` beside the
+   seal (never edit sealed files), add a trend row marked `"shadow": true`, and run the autopsy (step 4).
+8. Report tokens and minutes in the grade.
+
 ## Guards that never bend
 - Hold-out contests feed nothing until graded. Answers are not opened before every tool and reviewer has stopped.
 - "Proven" means the proof replays. Admin-only or documented behaviour is not a finding.
 - No secrets in output. No live targets outside `selected.json`.
+- A shadow run (step 7) is the one exception to the line above: it reads a live contest's code only, and is never submitted.

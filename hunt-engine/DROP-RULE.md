@@ -129,3 +129,16 @@ Portfolio Margin / 0x811 model and no HYPE-gas model), ranked as leads. Way 1 (r
 them. The one judged bug (M-01, PM borrow omitted from 0x811 backing) was never seen: the missing fact (0x811 carries
 borrow fields) is in Hyperliquid's docs, not in the repo. Promotion condition not testable on this run.
 Grade: `practice/grades/07-2026-04-monetrix.json`.
+
+## Version 3 addendum (9 Dec 2026, after Mantra and Monetrix; nothing above is changed)
+**Version 3 held on both runs where it was used.** On Mantra (`practice/grades/rust-04-mantra-dex.json`) no judged bug
+was lost to a reason-code drop, 10 judged bugs were caught only through the judge's-call tier, and the one item left
+untested after the first pass (A-S21) had a recorded attempt and became C-11, which matches H-04. On Monetrix
+(`practice/grades/07-2026-04-monetrix.json`) no judged bug was lost to a drop, and all 4 untested items had a recorded
+attempt and were ranked as leads.
+**Still open:** (1) the promotion condition needs two fresh contests; Mantra ended before the model's training cutoff
+(memory risk high) and Monetrix gave nothing to test it on (its one judged bug was never seen), so v3 is not promoted;
+(2) the drop rule cannot help with a bug nobody sees: Monetrix M-01 turned on how an outside system behaves, which the
+new "outside dependencies" step (`prompts/01b-review.md` v3) is meant to catch; (3) the judge's-call tier is large
+(26 and 37 claims), so what TSK may submit now rests on `VALIDITY-GATE.md` Version 3; (4) shadow runs
+(`AUTOPILOT.md` step 7) are the only way to get the unseen contests this condition needs.

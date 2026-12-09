@@ -7,3 +7,5 @@ a rounding edge), and bugs in code paths the first pass did not prove. Do not re
 Name your claims `<PREFIX>-01`, ... and your proof tests `hunt_<prefix lowercase>01_...`. Write
 `TARGET/.hunt/claims-<prefix lowercase>.json` (same fields) and put proofs in new test files only (never edit the
 first pass's files). Reply with a short summary and rough tokens used.
+v3 (9 Dec 2026): the "outside dependencies" step in `first-pass.md` applies to you too. Read the first pass's
+`deps.json`, add what it left out, and write your own `deps-<prefix lowercase>.json`.
