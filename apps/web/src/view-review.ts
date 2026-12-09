@@ -5,12 +5,16 @@ import { liveInto } from "./live.js";
 import { relativeTime, shortHash } from "./format.js";
 import type { Ctx } from "./ctx.js";
 import { shortWho, type InvLead, type Tier } from "./view-investigation.js";
+import { needsYou, type Need } from "./overview.js";
+import { loadPipelineInputs } from "./pipeline.js";
+import { isForge } from "./view-brain.js";
 
 /**
  * Review: what is waiting for the owner. (1) Research proposals to approve and sign (0034; says so plainly when not activated).
  * (2) Findings: every investigation record, highest evidence tier first, on a ladder from lead to submission. The last two rungs
  * are the owner's (confirm, submit) and are never lit by the system: there is no human-review API yet, and nothing is submitted
- * automatically. Read-only.
+ * automatically. (3) Older engine decisions: what the loop, Brain and Forge records ask of the owner (overview.ts needsYou), each with
+ * its link. They left Today's "Needs you" (TSK, 9 Dec 2026) and are kept here so nothing disappears without a home. Read-only.
  */
 
 export interface ReviewItem extends InvLead { snapshot: { id: string; repository: string; commit: string; run_id: string; sealed_at: string }; bounty: { id: string; project: string } | null }
@@ -55,6 +59,13 @@ function proposalsBody(list: Proposal[]): HTMLElement {
     h("p", { class: "muted small" }, "Approving names an exact commit; the worker accepts it only with your offline Ed25519 signature."))));
 }
 
+/** The older engine's decisions, each with the link it already had; says so when there are none. */
+export function olderDecisions(list: Need[]): HTMLElement {
+  if (!list.length) return h("p", { class: "muted" }, "The older engine asks nothing of you right now.");
+  return h("ul", { class: "rv-decisions" }, ...list.map((n) => h("li", {}, h("a", { class: "td-card", href: n.href ?? "#/engine" },
+    h("span", { class: "td-t" }, h("b", {}, n.text), h("small", {}, n.why)), h("span", { class: "td-chev", "aria-hidden": "true" }, "›")))));
+}
+
 export function renderReview(ctx: Ctx): HTMLElement {
   const props = h("div", {}); const finds = h("div", {});
   const notActive = () => h("p", { class: "callout callout-warn" }, "Approvals are not activated in production yet: migration 0034 (and 0035, signatures) needs your approval to apply. Until then nothing can be proposed or approved, and no research runs.");
@@ -63,8 +74,16 @@ export function renderReview(ctx: Ctx): HTMLElement {
     (e: unknown) => { const b = e instanceof ApiError ? (e.body as { error?: string } | undefined) : undefined; if (b?.error === "approvals_not_installed") return null; throw e; }),
   (items) => (items === null ? notActive() : proposalsBody(items)));
   liveInto(finds, () => ctx.api.get<ReviewFindings>("/v1/review/findings"), (f) => findingsBody(f));
+  const decisions = h("div", {});
+  liveInto(decisions, async () => {
+    const [pipe, forge] = await Promise.all([loadPipelineInputs(ctx), ctx.api.get<unknown>("/v1/brain/forge").then((f) => (isForge(f) ? f : null), () => null)]);
+    if (!pipe.loop && !pipe.brain) throw new Error("Neither the loop record nor the Brain record could be read.");
+    // the server time shown is the Brain record's (else the loop record's), the records the decisions come from
+    return { list: needsYou({ ...pipe, forge }), at: pipe.brain?.generated_at ?? pipe.loop?.generated_at ?? null };
+  }, (d) => olderDecisions(d.list), { generatedAt: (d) => d.at });
   return h("div", { class: "view" }, h("div", { class: "view-head" }, h("h1", {}, "Review"), blurb("review")),
     h("p", { class: "callout" }, "This page belongs to the older built-in pipeline (the hub's own scanners). Hunts no longer start from here and nothing on it needs you (TSK, 9 Dec 2026). A proposal that is left alone expires by itself; nothing is scanned or submitted without your signature."),
     h("details", { class: "rv-old" }, h("summary", {}, "Older pipeline: research proposals"), props),
-    h("details", { class: "rv-old" }, h("summary", {}, "Older pipeline: scanner findings"), finds));
+    h("details", { class: "rv-old" }, h("summary", {}, "Older pipeline: scanner findings"), finds),
+    h("details", { class: "rv-old" }, h("summary", {}, "Older engine decisions"), decisions));
 }

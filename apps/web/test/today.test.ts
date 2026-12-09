@@ -2,7 +2,9 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { bestSection, latestReports, needCards, needsSection, pipelineLine, renderToday, resultsSection, runningCards, runningSection, type TodayData } from "../src/view-today.js";
+import { bestSection, latestReports, needCards, needsSection, parked, pipelineLine, renderToday, resultsSection, runningCards, runningSection, THREAD_FRESH_MS, type TodayData } from "../src/view-today.js";
+import { olderDecisions } from "../src/view-review.js";
+import { needsYou } from "../src/overview.js";
 import { MORE, renderMore } from "../src/view-more.js";
 import { ENGINE_LINKS } from "../src/view-engine.js";
 import { navSection, renderRoute } from "../src/main.js";
@@ -38,8 +40,8 @@ const report = (slug: string, over: Partial<HuntReport> = {}): HuntReport => ({ 
 const suggestion = (id: string, status: Suggestion["status"]): Suggestion => ({ id, title: `Suggested ${id}`, url: null, source_url: "https://example.invalid/p", platform: "X", max_reward_text: "$50k", scope_summary: "", code_url: null,
   deadline: null, kind: "contract", needed_capability: "solidity", created_at: iso(3), status, decided_at: null, decision_note: null, program_id: null, next: "none", coverage: { covered: true, engines: [], reason: "r" } });
 const scout = (items: Suggestion[]): ScoutData => ({ runs: [], items, gaps: [], rules: { per_day: 3, gap_count: 3, gap_reward_usd: 100000 } });
-const thread = (id: string, waiting: string[], status: "open" | "closed" = "open"): ThreadListItem => ({ id, kind: "chat", title: `Thread ${id}`, private: true, limits: { max_ai_streak: 2, max_refine_exchanges: 3 },
-  created_at: iso(10), status, killed: false, last_message_at: iso(2), message_count: 4, waiting_for: waiting, exchanges: 0, last_author: "claude" });
+const thread = (id: string, waiting: string[], status: "open" | "closed" = "open", lastHoursAgo = 2): ThreadListItem => ({ id, kind: "chat", title: `Thread ${id}`, private: true, limits: { max_ai_streak: 2, max_refine_exchanges: 3 },
+  created_at: iso(10), status, killed: false, last_message_at: iso(lastHoursAgo), message_count: 4, waiting_for: waiting, exchanges: 0, last_author: "claude" });
 const data = (over: Partial<TodayData> = {}): TodayData => ({ now: NOW, mission: mission(), board: board([]), pipe: null, forge: null, proposals: [], scout: scout([]), council: [], reports: [], unread: [], ...over });
 
 describe("Today: navigation", () => {
@@ -57,7 +59,7 @@ describe("Today: navigation", () => {
 });
 
 describe("Today: needs you", () => {
-  it("collects every decision waiting for the owner, each with a link to where he decides", () => {
+  it("collects what is decided the way we work now, each with a link to where he decides", () => {
     const d = data({
       proposals: [{ id: "p1", repository: "acme/vault", proposed_at: iso(2), expires_at: iso(-20), programme: { project_name: "Vault" } }],
       scout: scout([suggestion("s1", "suggested"), suggestion("s2", "listed")]),
@@ -66,19 +68,38 @@ describe("Today: needs you", () => {
     });
     const cards = needCards(d);
     expect(cards.map((c) => [c.title, c.href])).toEqual([
-      ["Scout suggestion: Suggested s1", "#/bounties/scout"],
-      ["Hunt report ready: Contest ready", "#/hunts/ready"], ["Council: Thread t1", "#/council/t1"]]);
+      ["Hunt report ready: Contest ready", "#/hunts/ready"], ["Scout suggestion: Suggested s1", "#/bounties/scout"], ["Council: Thread t1", "#/council/t1"]]);
     const el = needsSection(d);
     expect(el.querySelector(".td-count")!.textContent).toBe("3");
-    expect([...el.querySelectorAll("a.td-card.is-need")].map((a) => a.getAttribute("href"))).toEqual(["#/bounties/scout", "#/hunts/ready", "#/council/t1"]);
-    expect(el.querySelector(".td-act")!.textContent).toBe("Decide");
+    expect([...el.querySelectorAll("a.td-card.is-need")].map((a) => a.getAttribute("href"))).toEqual(["#/hunts/ready", "#/bounties/scout", "#/council/t1"]);
+    expect(el.querySelector(".td-act")!.textContent).toBe("Read");
+    expect(el.querySelector(".td-parked")).toBeNull(); // nothing parked, no line
   });
-  it("adds the loop, Brain and Forge decisions of “What needs you?”", () => {
+  it("the older engine's decisions and Council threads quiet for over a week are not cards: one quiet line says where they are", () => {
     const brain = fx<Brain>("brain");
     const pipe = { now: NOW, mission: null, board: null, autopilot: null, brain, evaluation: null, loop: null, library: null };
-    const cards = needCards(data({ pipe }));
-    // the fixture's Brain record holds leads waiting for a verdict: the card goes to the Brain's verdict page
-    expect(cards.some((c) => c.href === "#/brain/adjudication" && /wait/.test(c.title))).toBe(true);
+    const old = needsYou({ ...pipe, forge: null });
+    expect(old.some((n) => n.href === "#/brain/adjudication" && /wait/.test(n.text))).toBe(true); // the fixture holds leads waiting for a verdict
+    const d = data({ pipe, council: [thread("fresh", ["owner"]), thread("stale", ["owner"], "open", THREAD_FRESH_MS / 3600_000 + 1)] });
+    expect(needCards(d).map((c) => c.key)).toEqual(["council-fresh"]);
+    expect(needCards(d).some((c) => c.href === "#/brain/adjudication" || /APEX|go live|compiler|verdict/i.test(c.title))).toBe(false);
+    expect(parked(d)).toEqual({ decisions: old.length, threads: 1 });
+    const el = needsSection(d);
+    expect(el.querySelector(".td-count")!.textContent).toBe("1"); // the badge counts cards only
+    const line = el.querySelector(".td-parked")!;
+    expect(line.textContent).toBe(`${old.length} older-engine decision${old.length === 1 ? " is" : "s are"} parked under More › Older pipeline; 1 Council thread quiet for over a week is in Council.`);
+    expect([...line.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual(["#/review", "#/council"]);
+    // only parked items: "Nothing needs you", with the line under it
+    const none = needsSection(data({ pipe }));
+    expect(none.querySelector(".td-quiet")!.textContent).toBe("Nothing needs you"); expect(none.querySelector(".td-count")).toBeNull();
+    expect(none.querySelector(".td-parked a")!.getAttribute("href")).toBe("#/review");
+  });
+  it("the older engine's decisions have a home: a folded section on the Older pipeline page, with their links", () => {
+    const brain = fx<Brain>("brain");
+    const list = needsYou({ now: NOW, mission: null, board: null, autopilot: null, brain, evaluation: null, loop: null, library: null, forge: null });
+    const el = olderDecisions(list);
+    expect([...el.querySelectorAll("a.td-card")].map((a) => a.getAttribute("href"))).toEqual(list.map((n) => n.href ?? "#/engine"));
+    expect(olderDecisions([]).textContent).toContain("asks nothing of you");
   });
   it("says “Nothing needs you” only when every record was read; otherwise names what could not be checked", () => {
     expect(needsSection(data()).querySelector(".td-quiet")!.textContent).toBe("Nothing needs you");
@@ -87,7 +108,7 @@ describe("Today: needs you", () => {
   });
 });
 
-describe("Today: running now", () => {
+describe("Today: also running (under the live hunt)", () => {
   it("active investigations with their step, board bounties being worked on, and contests still being hunted", () => {
     const w = { run_id: "r2", status: "running", repository: "x/y", step: "challenge_leads", step_status: "running", live: true, started_at: null };
     const d = data({ mission: mission([run("r1")]), board: board([item(1, { working: { ...w, run_id: "r1" } }), item(2, { project: "Other", working: w })]),
@@ -95,14 +116,12 @@ describe("Today: running now", () => {
     const cards = runningCards(d);
     expect(cards.map((c) => [c.title, c.href])).toEqual([["Vault", "#/mission/run/r1"], ["Other", "#/mission/run/r2"], ["Hunting: Contest live", "#/hunts/live"]]);
     expect(cards[0]!.detail).toMatch(/^Step 2 of 4 · analysing/); expect([cards[0]!.done, cards[0]!.total]).toEqual([1, 4]);
-    const el = runningSection(d);
+    const el = runningSection(d)!;
     expect(el.querySelectorAll("a.td-card")).toHaveLength(3); expect(el.querySelector(".td-bar")!.getAttribute("aria-label")).toBe("1 of 4 steps done");
   });
-  it("an honest empty state, with the recorded replay offered and labelled as a replay", () => {
-    const el = runningSection(data());
-    expect(el.textContent).toContain("Nothing is being investigated right now.");
-    expect(el.querySelector('a[href="#/mission/replay"]')!.textContent).toContain("replay, not live");
-    expect(runningSection(data({ mission: null, board: null })).textContent).toContain("Could not read what is running.");
+  it("nothing running is no box and no replay link (the live hunt card says what is happening); unreadable records are named", () => {
+    expect(runningSection(data())).toBeNull();
+    expect(runningSection(data({ mission: null, board: null }))!.textContent).toBe("Could not read which investigations are running.");
   });
 });
 
@@ -156,15 +175,23 @@ describe("Today: the pipeline strip", () => {
   it("the page draws the real brain picture, compact, and a tap on it opens the Engine page", async () => {
     const brain = fx<Brain>("brain");
     const replies: Record<string, unknown> = { "/v1/mission": mission([run("r1")]), "/v1/bounties/board": board([item(1), item(2)]), "/v1/brain": brain,
-      "/v1/research/proposals?state=open": { installed: false }, "/v1/bounties/scout": scout([suggestion("s1", "suggested")]), "/v1/council/threads": { installed: true, items: [] }, "/v1/bounties/reports": { items: [report("a")] } };
+      "/v1/research/proposals?state=open": { installed: false }, "/v1/bounties/scout": scout([suggestion("s1", "suggested")]), "/v1/council/threads": { installed: true, items: [] }, "/v1/bounties/reports": { items: [report("a")] },
+      "/v1/hunts/live": { now: iso(0), installed: true, run: null, last_finished: null, next_run_at: null } };
     const ctx = { go: () => undefined, api: { get: (p: string) => (p in replies ? Promise.resolve(replies[p]) : Promise.reject(new Error("not served"))), post: () => Promise.resolve({}) } } as unknown as Ctx;
     const hero = brainHero({ reducedMotion: true, timeout: () => undefined });
-    const el = renderToday(ctx, { hero }); document.body.replaceChildren(el);
+    const el = renderToday(ctx, { hero, live: { schedule: () => undefined, every: () => undefined, reducedMotion: true } }); document.body.replaceChildren(el);
     for (let i = 0; i < 6; i++) await flush();
     expect(el.querySelector("h1")!.textContent).toBe("Today");
     expect(el.querySelector(".td-hero canvas.bnh-canvas")).not.toBeNull();
-    expect([...el.querySelectorAll(".td-needs a.td-card")].map((a) => a.getAttribute("href"))).toEqual(["#/bounties/scout", "#/brain/adjudication"]);
+    // top to bottom: the live hunt, what else runs, Needs you, Latest results, Best bounties, the pipeline
+    const order = [".lh", ".td-running", ".td-needs", ".td-results", ".td-best", ".td-pipe"].map((q) => el.querySelector(q)!);
+    for (let i = 1; i < order.length; i++) expect(order[i - 1]!.compareDocumentPosition(order[i]!) & Node.DOCUMENT_POSITION_FOLLOWING, `${i}`).toBeTruthy();
+    expect(el.querySelector(".lh .lh-idle-t")!.textContent).toBe("No hunt running.");
+    // the Brain's waiting leads are parked, not a card
+    expect([...el.querySelectorAll(".td-needs a.td-card")].map((a) => a.getAttribute("href"))).toEqual(["#/bounties/scout"]);
+    expect(el.querySelector(".td-needs .td-parked a")!.getAttribute("href")).toBe("#/review");
     expect(el.querySelector(".td-running a.td-card")!.getAttribute("href")).toBe("#/mission/run/r1");
+    expect(el.querySelector('a[href="#/mission/replay"]')).toBeNull();
     expect(el.querySelectorAll(".td-best li.bb-row")).toHaveLength(2);
     location.hash = ""; el.querySelector<HTMLElement>(".td-pipe-card")!.click(); expect(location.hash).toBe("#/engine");
     expect(el.querySelector(".td-pipe .td-h a.td-more")!.getAttribute("href")).toBe("#/engine");

@@ -14,21 +14,24 @@ import { isForge, type Forge } from "./view-brain.js";
 import { needsYou } from "./overview.js";
 import { OVERALL } from "./view-loop.js";
 import { isMission } from "./view-mission.js";
+import { liveHunt, type LiveHuntOpts } from "./live-hunt.js";
 import { boardActions, boardRow, bountySheet, sheetOverlay, workingText, type Board, type BoardItem } from "./view-bounty-board.js";
 import { provenText, type HuntReport } from "./view-hunt-reports.js";
 import type { ScoutData } from "./view-suggestions.js";
 import type { ThreadListItem } from "./view-council.js";
 
 /**
- * Today, the first page (TSK, 9 Dec 2026: "flow like water"): one screen, read top to bottom, every card opens its detail in one tap.
- *   1. Needs you: everything waiting for the owner, from the records that already say so: research proposals to sign (Review), scout
- *      suggestions to approve or reject (Bounties → Scout), Council threads waiting for his reply, hunt reports ready for him, and the
- *      loop/Brain/Forge decisions of "What needs you?" (overview.ts needsYou). Each card goes to the page where he decides.
- *   2. Running now: the investigations the mission record says are active (with their steps), bounties the board marks as worked on,
- *      and contests the hunting session is still looking at.
- *   3. The pipeline: the Engine page's picture (brain-hero.ts, same records, same honesty rules), compact, with one status line; a tap opens Engine.
+ * Today, the first page (TSK, 9 Dec 2026: "flow like water"; then "rethink it": the live hunt on top, no old cards). One stream, read
+ * top to bottom, every card opens its detail in one tap.
+ *   1. Live hunt (live-hunt.ts): the nightly hunt as it runs (stage strip, counters, ticker), or one calm card when nothing runs. Under it,
+ *      only when something is actually running: the investigations the mission record says are active, bounties the board marks as
+ *      worked on, and contests the hunting session is still looking at (runningCards).
+ *   2. Needs you: only what is decided the way we work now: hunt reports ready for him, scout suggestions to approve or reject, and
+ *      Council threads waiting for his reply with a message in the last 7 days. The older engine's decisions (overview.ts needsYou) and
+ *      older threads are not cards: one quiet line says how many are parked and where (More › Older pipeline, Council).
+ *   3. Latest results: the newest hunt reports.
  *   4. Best bounties: the board's top three rows as slim cards (boardRow, slim: name, amount, two chips); a tap opens the same sheet as the Bounties tab.
- *   5. Latest results: the newest hunt reports.
+ *   5. The pipeline: the Engine page's picture (brain-hero.ts, same records, same honesty rules), compact, with one status line; a tap opens Engine.
  * Nothing here is typed in: a record that cannot be read makes its section say so, and "Nothing needs you" is only said when every
  * record that could hold a decision was read.
  */
@@ -46,20 +49,30 @@ export interface TodayData {
 export interface ProposalLite { id: string; repository: string; proposed_at: string; expires_at: string; programme?: { project_name?: string } | null; project_name?: string }
 
 // ------------------------------------------------------------------------------------------------ the model (pure, tested)
-/** Every card for "Needs you", in the order he would act on them. */
+/** A Council thread waiting for the owner is a card only while its last message is this recent. */
+export const THREAD_FRESH_MS = 7 * 24 * 3600_000;
+const waitingForOwner = (d: TodayData) => (d.council ?? []).filter((x) => x.status === "open" && x.waiting_for.includes("owner"));
+const isFresh = (t: ThreadListItem, now: number) => { const at = Date.parse(t.last_message_at ?? ""); return Number.isFinite(at) && now - at <= THREAD_FRESH_MS; };
+
+/** Every card for "Needs you", in the order he would act on them: only what is decided the way we work now. */
 export function needCards(d: TodayData): NeedCard[] {
   const out: NeedCard[] = [];
-  // TSK, 9 Dec 2026: research proposals from the older built-in pipeline (the bounty bridge) are not how hunts start any more, so
-  // they are no longer something that "needs you". They stay readable under More > Older pipeline.
-  for (const s of (d.scout?.items ?? []).filter((x) => x.status === "suggested")) out.push({ key: `scout-${s.id}`, title: `Scout suggestion: ${s.title}`,
-    detail: `${s.max_reward_text || "Reward not stated"} · approve or reject it`, href: link("bounties", "scout"), action: "Decide" });
+  // TSK, 9 Dec 2026: research proposals from the older built-in pipeline (the bounty bridge) are not how hunts start any more, and the
+  // older engine's decisions (loop, Brain, Forge: overview.ts needsYou) are not cards either. They stay readable under More › Older pipeline.
   for (const r of (d.reports ?? []).filter((x) => x.status === "ready_for_owner")) out.push({ key: `report-${r.slug}`, title: `Hunt report ready: ${r.title}`,
     detail: `${provenText(r)} proven · read it and decide whether to submit`, href: link("hunts", r.slug), action: "Read" });
-  for (const t of (d.council ?? []).filter((x) => x.status === "open" && x.waiting_for.includes("owner"))) out.push({ key: `council-${t.id}`, title: `Council: ${t.title}`,
+  for (const s of (d.scout?.items ?? []).filter((x) => x.status === "suggested")) out.push({ key: `scout-${s.id}`, title: `Scout suggestion: ${s.title}`,
+    detail: `${s.max_reward_text || "Reward not stated"} · approve or reject it`, href: link("bounties", "scout"), action: "Decide" });
+  for (const t of waitingForOwner(d).filter((x) => isFresh(x, d.now))) out.push({ key: `council-${t.id}`, title: `Council: ${t.title}`,
     detail: `Waiting for your reply · last message ${relativeTime(t.last_message_at, new Date(d.now))}`, href: link("council", t.id), action: "Reply" });
-  if (d.pipe) for (const [i, n] of needsYou({ ...d.pipe, forge: d.forge }).entries()) out.push({ key: `loop-${i}`, title: n.text, detail: n.why, href: n.href ?? "#/engine", action: "Decide" });
   return out;
 }
+
+/** What Needs you leaves out on purpose: the older engine's decisions and Council threads quiet for more than 7 days. */
+export function parked(d: TodayData): { decisions: number; threads: number } {
+  return { decisions: d.pipe ? needsYou({ ...d.pipe, forge: d.forge }).length : 0, threads: waitingForOwner(d).filter((x) => !isFresh(x, d.now)).length };
+}
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 const runTitle = (r: Pick<MissionRun, "project_name" | "repository">) => r.project_name ?? r.repository ?? "Investigation";
 /** The step a run is on: the first running step, else the first one not finished. */
@@ -91,6 +104,15 @@ const secHead = (title: string, extra: Node | null = null): HTMLElement => h("h2
 const more = (href: string, text: string): HTMLElement => h("a", { class: "td-more", href }, text);
 const quiet = (text: string): HTMLElement => h("p", { class: "td-quiet" }, text);
 
+/** The one quiet line under Needs you when something was left out on purpose; null when nothing was. Not counted in the badge. */
+export function parkedLine(d: TodayData): HTMLElement | null {
+  const p = parked(d); if (!p.decisions && !p.threads) return null;
+  const parts: Node[] = [];
+  if (p.decisions) parts.push(document.createTextNode(`${plural(p.decisions, "older-engine decision is", "older-engine decisions are")} parked under `), h("a", { href: "#/review" }, "More › Older pipeline"));
+  if (p.threads) parts.push(document.createTextNode(`${p.decisions ? "; " : ""}${plural(p.threads, "Council thread", "Council threads")} quiet for over a week ${p.threads === 1 ? "is" : "are"} in `), h("a", { href: "#/council" }, "Council"));
+  return h("p", { class: "td-note td-parked" }, ...parts, ".");
+}
+
 export function needsSection(d: TodayData): HTMLElement {
   const cards = needCards(d);
   return h("section", { class: "td-sec td-needs", "aria-label": "Needs you" },
@@ -98,18 +120,22 @@ export function needsSection(d: TodayData): HTMLElement {
     cards.length ? h("div", { class: "td-list" }, ...cards.map((c) => h("a", { class: "td-card is-need", href: c.href, "data-need": c.key },
       h("span", { class: "td-t" }, h("b", {}, ...explain(c.title)), h("small", {}, ...explain(c.detail))), h("span", { class: "td-act" }, c.action))))
       : quiet(d.unread.length ? "Nothing waiting in the records that could be read." : "Nothing needs you"),
-    d.unread.length ? h("p", { class: "td-note" }, `Could not check: ${d.unread.join(", ")}.`) : null);
+    d.unread.length ? h("p", { class: "td-note" }, `Could not check: ${d.unread.join(", ")}.`) : null,
+    parkedLine(d));
 }
 
-export function runningSection(d: TodayData): HTMLElement {
+/**
+ * Old-engine investigations and contests still being hunted, under the live hunt, only while something runs. Nothing running is no
+ * box at all (the live hunt card says what is happening); the recorded replay is reachable from More › Mission Control.
+ */
+export function runningSection(d: TodayData): HTMLElement | null {
   const cards = runningCards(d);
-  return h("section", { class: "td-sec td-running", "aria-label": "Running now" }, secHead("Running now"),
-    cards.length ? h("div", { class: "td-list" }, ...cards.map((c) => h("a", { class: "td-card", href: c.href, "data-run": c.key },
+  if (!cards.length) return !d.mission && !d.board ? h("p", { class: "td-note td-running" }, "Could not read which investigations are running.") : null;
+  return h("section", { class: "td-sec td-running", "aria-label": "Also running" }, secHead("Also running"),
+    h("div", { class: "td-list" }, ...cards.map((c) => h("a", { class: "td-card", href: c.href, "data-run": c.key },
       h("span", { class: "td-t" }, h("b", {}, c.title), h("small", {}, c.detail),
         c.total ? h("span", { class: "td-bar", role: "img", "aria-label": `${c.done} of ${c.total} steps done` }, h("i", { style: `width:${Math.round(((c.done ?? 0) / c.total) * 100)}%` })) : null),
-      h("span", { class: "td-chev", "aria-hidden": "true" }, "›"))))
-      : quiet(!d.mission && !d.board ? "Could not read what is running." : d.mission?.replay ? "Nothing is being investigated right now." : "Nothing is running right now."),
-    !cards.length && d.mission?.replay ? h("p", { class: "td-note" }, h("a", { class: "link", href: "#/mission/replay" }, "Watch the recorded investigation (a replay, not live) ›")) : null);
+      h("span", { class: "td-chev", "aria-hidden": "true" }, "›")))));
 }
 
 /** The one line under the picture: the loop record's overall word, and the records written in the picture's window. */
@@ -160,15 +186,18 @@ export async function loadToday(ctx: Ctx): Promise<TodayData> {
     q(ctx.api.get<{ items: HuntReport[] }>("/v1/bounties/reports")).then((x) => (x && Array.isArray(x.items) ? x.items : null)),
   ]);
   const pipe = await loadPipelineInputs(ctx, { mission, board });
-  const unread = [scout === null ? "scout suggestions" : null, reports === null ? "hunt reports" : null,
-    council === null ? "Council" : null, !pipe.loop && !pipe.brain ? "loop and Brain decisions" : null].filter((x): x is string => !!x);
+  // the older engine's decisions are not cards any more, so an unreadable loop or Brain record does not make "Needs you" unsure
+  const unread = [scout === null ? "scout suggestions" : null, reports === null ? "hunt reports" : null, council === null ? "Council" : null].filter((x): x is string => !!x);
   return { now: Date.now(), mission, board, pipe, forge, proposals, scout, council, reports, unread };
 }
 
-export function renderToday(ctx: Ctx, opts: { hero?: BrainHero } = {}): HTMLElement {
+export function renderToday(ctx: Ctx, opts: { hero?: BrainHero; live?: LiveHuntOpts } = {}): HTMLElement {
   const overlay = sheetOverlay();
   const msg = h("div", { class: "bb-msg", role: "status" });
-  const needs = h("div", {}, h("p", { class: "muted" }, "Loading…")); const running = h("div", {}); const best = h("div", {}); const results = h("div", {});
+  // one slot per section; each fades in once, when its first content arrives, and is then updated in place (no replayed motion)
+  const slot = () => h("div", { class: "td-slot" });
+  const needs = slot(); const running = slot(); const best = slot(); const results = slot(); const pipeSlot = slot();
+  const fill = (el: HTMLElement, node: Node | null) => { el.replaceChildren(...(node ? [node] : [])); if (node && !el.classList.contains("is-in")) el.classList.add("is-in"); };
   // one picture per visit, updated in place on every refresh (as on the Engine page); compact on Today, the full picture is on Engine
   const hero = opts.hero ?? brainHero({ height: (w) => (w < 560 ? 240 : 260) });
   const line = h("div", {});
@@ -178,15 +207,15 @@ export function renderToday(ctx: Ctx, opts: { hero?: BrainHero } = {}): HTMLElem
       onclick: () => { location.hash = "#/engine"; }, onkeydown: (e: Event) => { if ((e as KeyboardEvent).key === "Enter") location.hash = "#/engine"; } }, heroBox, line));
   const root = h("div", { class: "view today" },
     h("div", { class: "td-head" }, h("h1", {}, "Today"), h("span", { class: "td-chip-slot" })),
-    msg, needs, running, pipe, best, results, overlay.el);
+    msg, liveHunt(ctx, opts.live), running, needs, results, best, pipeSlot, overlay.el);
   const act = boardActions(ctx, (node) => msg.replaceChildren(typeof node === "string" ? h("p", { class: "small" }, node) : node), () => void load(), overlay.close);
   const pick = (b: BoardItem) => { if (b.working) { location.hash = `#/mission/run/${b.working.run_id}`; return; } overlay.open(bountySheet(b, overlay.close, act)); };
   const load = async (): Promise<void> => {
     const d = await loadToday(ctx);
-    needs.replaceChildren(needsSection(d)); running.replaceChildren(runningSection(d));
+    fill(needs, needsSection(d)); fill(running, runningSection(d)); if (!pipeSlot.firstChild) fill(pipeSlot, pipe);
     if (d.pipe?.brain) { hero.update(d.pipe.brain, d.forge, null, { mission: d.pipe.mission, loop: d.pipe.loop }); if (!heroBox.contains(hero.el)) heroBox.replaceChildren(hero.el); }
     else heroBox.replaceChildren(h("p", { class: "td-quiet" }, "The pipeline picture needs the Brain record, which could not be read."));
-    line.replaceChildren(pipelineLine(d)); best.replaceChildren(bestSection(d, pick)); results.replaceChildren(resultsSection(d));
+    line.replaceChildren(pipelineLine(d)); fill(best, bestSection(d, pick)); fill(results, resultsSection(d));
   };
   let started = false;
   const tick = () => { if (started && !root.isConnected) return; if (root.isConnected) started = true;

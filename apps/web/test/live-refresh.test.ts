@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { ApiError, type Api } from "../src/api.js";
 import { h } from "../src/dom.js";
 import { isEditing, livePanel, REFRESH_MS, type LiveHandle } from "../src/live.js";
@@ -149,15 +151,17 @@ describe("the pages that used to go stale now refresh every 15 s with a Live/Sta
     await vi.waitFor(() => expect(fresh(el)[0]!.className).toContain("is-live"));
   });
 
-  it("Review refreshes both sections; 'approvals not installed' is shown as a state, not an error", async () => {
+  it("Review refreshes all three sections; 'approvals not installed' is shown as a state, not an error", async () => {
+    const brain = JSON.parse(readFileSync(join(__dirname, "fixtures", "brain.json"), "utf8")) as unknown;
     const c = fakeCtx((path) => path.startsWith("/v1/research/proposals") ? new ApiError(503, "approvals_not_installed", { error: "approvals_not_installed" })
-      : { snapshots: 0, by_tier: {}, human_review: { available: false, note: "" }, items: [] });
+      : path === "/v1/brain" ? brain : path === "/v1/review/findings" ? { snapshots: 0, by_tier: {}, human_review: { available: false, note: "" }, items: [] } : new ApiError(404, "not_found"));
     const el = mount(renderReview(c));
     await vi.waitFor(() => expect(el.textContent).toContain("Approvals are not activated"));
-    await vi.waitFor(() => expect(fresh(el).length).toBe(2));
+    await vi.waitFor(() => expect(fresh(el).filter((f) => f.className.includes("is-live")).length).toBe(3));
     await vi.advanceTimersByTimeAsync(REFRESH_MS);
     await vi.waitFor(() => expect(count(c, "/v1/review/findings")).toBe(2));
     expect(c.calls.filter((p) => p.startsWith("/v1/research/proposals")).length).toBe(2);
+    await vi.waitFor(() => expect(count(c, "/v1/brain")).toBe(2)); // the older engine's decisions refresh too
     expect(fresh(el).every((f) => f.className.includes("is-live"))).toBe(true);
   });
 
