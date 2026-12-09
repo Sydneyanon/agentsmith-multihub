@@ -1140,3 +1140,42 @@ a.rv-card:hover, a.rv-card:focus-visible { border-color: var(--accent); }
 .rs-ledger { border-top: 1px solid var(--line); padding-top: 8px; }
 .rs-ledger summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--accent); font-family: var(--hud); font-size: .8rem; }
 .rs-ledger-g { display: grid; gap: 6px; margin-top: 6px; }
+
+/* ---- Today: the hunt film (hunt-film.ts; the approved prototype redesign/matrix-film.html). Black and phosphor green, scoped to .hf only:
+   nothing outside this panel changes. A film frame (step and clock on top, a plain-English subtitle below) over two stacked canvases
+   (the corridor, the scene behind the door), then eight step buttons and the controls. Phone-first; no horizontal overflow. */
+.hf { --hf-bg: #000503; --hf-panel2: #03170c; --hf-line: #0a3a1c; --hf-line2: #11602e; --hf-g: #00ff66; --hf-g2: #35c46a; --hf-dim: #17713a; --hf-red: #ff2a4d;
+  --hf-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace; --hf-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  margin-top: .7rem; display: grid; gap: .4rem; min-width: 0; color: var(--hf-g2); font-family: var(--hf-mono); }
+.hf-screen { background: #000; border: 1px solid var(--hf-line2); border-radius: 12px; overflow: hidden; min-width: 0; box-shadow: 0 0 40px rgba(0,255,102,.12); }
+.hf-stage { position: relative; height: clamp(360px, 112vw, 480px); overflow: hidden; background: #000; contain: paint; }
+.hf-layer, .hf-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hf-layer { will-change: transform, opacity; }
+.hf-flash { position: absolute; inset: 0; background: radial-gradient(circle at var(--fx, 50%) var(--fy, 50%), #eafff2, #00ff66 30%, transparent 70%); opacity: 0; pointer-events: none; }
+.hf-fx { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.75)); }
+.hf-bar { position: absolute; left: 0; right: 0; background: #000; z-index: 3; display: flex; align-items: center; padding: 0 12px; min-width: 0; }
+.hf-top { top: 0; height: 30px; justify-content: space-between; gap: 8px; font-size: .64rem; letter-spacing: .14em; text-transform: uppercase; color: var(--hf-g); border-bottom: 1px solid var(--hf-line); }
+.hf-eye { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hf-clock { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; }
+.hf-sub { bottom: 0; height: 62px; justify-content: center; text-align: center; font-family: var(--hf-sans); font-size: .86rem; line-height: 1.3; color: #eafff2; border-top: 1px solid var(--hf-line); overflow: hidden; overflow-wrap: anywhere; }
+.hf-sub.is-bad { color: #ffd9df; }
+.hf-card { position: absolute; inset: 30px 0 62px; z-index: 2; display: grid; place-content: center; text-align: center; pointer-events: none; opacity: 0; }
+.hf-card i { font-style: normal; font-size: .8rem; letter-spacing: .5em; color: var(--hf-g); }
+.hf-card b { font-size: clamp(1.8rem, 10vw, 2.6rem); line-height: 1.1; letter-spacing: .14em; color: #fff; text-shadow: 0 0 8px #fff, 0 0 36px var(--hf-g); }
+.hf-card.is-bad b { text-shadow: 0 0 8px #fff, 0 0 36px var(--hf-red); } .hf-card.is-bad i { color: var(--hf-red); }
+.hf-chap { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); border-top: 1px solid var(--hf-line2); }
+.hf-step { font: 600 .56rem var(--hf-mono); letter-spacing: .02em; text-transform: uppercase; color: var(--hf-dim); background: #000; border: 0; border-right: 1px solid var(--hf-line); border-radius: 0;
+  min-height: 40px; padding: 0; cursor: pointer; overflow: hidden; text-overflow: clip; white-space: nowrap; min-width: 0; }
+.hf-step:last-child { border-right: 0; }
+.hf-step.is-done { color: var(--hf-g); }
+.hf-step.is-run { color: #eafff2; box-shadow: inset 0 -2px 0 #eafff2; }
+.hf-step.is-on { background: var(--hf-g); color: #000; }
+.hf-step.is-bad { color: var(--hf-red); } .hf-step.is-bad.is-on { background: var(--hf-red); color: #fff; }
+.hf-step:disabled { cursor: default; }
+.hf-ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 10px; border-top: 1px solid var(--hf-line2); font-size: .72rem; color: var(--hf-dim); min-width: 0; }
+.hf-btn { font: 600 .76rem var(--hf-mono); color: var(--hf-g); background: var(--hf-panel2); border: 1px solid var(--hf-line2); border-radius: 6px; min-height: 40px; padding: 0 12px; cursor: pointer; }
+.hf-btn[hidden] { display: none; }
+.hf-hint { min-width: 0; flex: 1 1 10rem; }
+.hf button:focus-visible { outline: 2px solid var(--hf-g); outline-offset: 2px; }
+.hf-note { margin: 0; padding: 0 2px; font-family: var(--hf-sans); font-size: .8rem; color: #7fae8f; overflow-wrap: anywhere; }
+.hf-note.is-stale { color: var(--amber); font-weight: 600; } .hf-note[hidden] { display: none; }

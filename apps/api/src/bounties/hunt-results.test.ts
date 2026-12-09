@@ -89,8 +89,12 @@ describe("the results read model", () => {
     expect(r.installed).toBe(true);
     expect(r.latest).toMatchObject({ run_key: "r15", arms: [{ candidate_id: "a" }] }); expect(r.latest).not.toHaveProperty("id");
     expect(r.nights).toHaveLength(NIGHTS_SHOWN); expect(r.nights[0]!.run_key).toBe("r02"); expect(r.nights.at(-1)!.run_key).toBe("r15");
-    expect(Object.keys(r.nights[0]!).sort()).toEqual(["caught_total", "graded_at", "judged_total", "kind", "lists", "mode", "run_key", "sealed_at", "target"]);
+    expect(Object.keys(r.nights[0]!).sort()).toEqual(["caught_total", "graded_at", "judged_total", "kind", "lists", "miss_breakdown", "mode", "run_key", "sealed_at", "target"]);
     expect(r.rule_queue).toEqual([{ id: "q", label: "Q", status: "waiting", position: 1 }]);
+    // each night carries its own miss breakdown (stage counts only), or null when the run posted none
+    const mb = [{ stage: "proven_judged_out" as const, label: "Proven, judged out", bugs: 2, highs: 1, payout_usd: 900 }];
+    const withMiss = buildResults([row("m1", "2026-12-08T03:00:00.000Z", { miss_breakdown: mb }), row("m2", "2026-12-09T03:00:00.000Z")], new Date());
+    expect(withMiss.nights.map((n) => n.miss_breakdown)).toEqual([mb, null]);
     // an empty queue posted later still counts as the newest queue
     expect(buildResults([...rows, row("r99", "2026-12-30T03:00:00.000Z", { rule_queue: [] })], new Date()).rule_queue).toEqual([]);
     // same seal time: the later row wins

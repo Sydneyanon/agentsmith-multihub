@@ -142,7 +142,8 @@ export interface ResultRun {
   tokens: number | null; minutes: number | null; arms: Arm[]; claims: Claim[]; rule_queue: RuleItem[] | null;
   miss_breakdown: MissItem[] | null; coverage: Coverage | null; posts: number; updated_at: string;
 }
-export type Night = Pick<ResultRun, "run_key" | "target" | "mode" | "kind" | "sealed_at" | "graded_at" | "judged_total" | "caught_total" | "lists">;
+/** a night carries its miss breakdown too (counts per stage, never a claim), so Today's film can find the failing step over recent nights */
+export type Night = Pick<ResultRun, "run_key" | "target" | "mode" | "kind" | "sealed_at" | "graded_at" | "judged_total" | "caught_total" | "lists" | "miss_breakdown">;
 export interface Scorecard { unseen_graded: number; sealed_waiting: number; next_grade_due: string | null; practice_runs: number }
 export interface LossLedger { unseen: MissItem[]; practice: MissItem[] }
 export interface HuntResults { now: string; installed: boolean; latest: ResultRun | null; nights: Night[]; scorecard: Scorecard; rule_queue: RuleItem[]; loss_ledger: LossLedger }
@@ -184,7 +185,7 @@ export function buildResults(rows: Array<ResultRun & { id: number }>, now: Date)
   const sorted = [...rows].sort(newest);
   const strip = ({ id: _id, ...r }: ResultRun & { id: number }): ResultRun => r;
   const latest = sorted[0] ? strip(sorted[0]) : null;
-  const nights = sorted.slice(0, NIGHTS_SHOWN).reverse().map((r) => ({ run_key: r.run_key, target: r.target, mode: r.mode, kind: r.kind, sealed_at: r.sealed_at, graded_at: r.graded_at, judged_total: r.judged_total, caught_total: r.caught_total, lists: r.lists }));
+  const nights = sorted.slice(0, NIGHTS_SHOWN).reverse().map((r) => ({ run_key: r.run_key, target: r.target, mode: r.mode, kind: r.kind, sealed_at: r.sealed_at, graded_at: r.graded_at, judged_total: r.judged_total, caught_total: r.caught_total, lists: r.lists, miss_breakdown: r.miss_breakdown }));
   return { now: now.toISOString(), installed: true, latest, nights, scorecard: scorecard(rows), rule_queue: sorted.find((r) => r.rule_queue !== null)?.rule_queue ?? [], loss_ledger: lossLedger(rows) };
 }
 

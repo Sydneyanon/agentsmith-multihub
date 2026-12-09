@@ -14,7 +14,7 @@ import { isForge, type Forge } from "./view-brain.js";
 import { needsYou } from "./overview.js";
 import { OVERALL } from "./view-loop.js";
 import { isMission } from "./view-mission.js";
-import { liveHunt, type LiveHuntOpts } from "./live-hunt.js";
+import { huntFilm, type HuntFilmOpts } from "./hunt-film.js";
 import { boardActions, boardRow, bountySheet, sheetOverlay, workingText, type Board, type BoardItem } from "./view-bounty-board.js";
 import { provenText, type HuntReport } from "./view-hunt-reports.js";
 import type { ScoutData } from "./view-suggestions.js";
@@ -23,7 +23,8 @@ import type { ThreadListItem } from "./view-council.js";
 /**
  * Today, the first page (TSK, 9 Dec 2026: "flow like water"; then "rethink it": the live hunt on top, no old cards). One stream, read
  * top to bottom, every card opens its detail in one tap.
- *   1. Live hunt (live-hunt.ts): the nightly hunt as it runs (stage strip, counters, ticker), or one calm card when nothing runs. Under it,
+ *   1. The hunt film (hunt-film.ts): the nightly hunt as it runs, behind the door of the step really running, or the corridor at rest,
+ *      with last night's replay one tap away (TSK, 9 Dec 2026: the approved "One run, the film" prototype). Under it,
  *      only when something is actually running: the investigations the mission record says are active, bounties the board marks as
  *      worked on, and contests the hunting session is still looking at (runningCards).
  *   2. Needs you: only what is decided the way we work now: hunt reports ready for him, scout suggestions to approve or reject, and
@@ -191,7 +192,7 @@ export async function loadToday(ctx: Ctx): Promise<TodayData> {
   return { now: Date.now(), mission, board, pipe, forge, proposals, scout, council, reports, unread };
 }
 
-export function renderToday(ctx: Ctx, opts: { hero?: BrainHero; live?: LiveHuntOpts } = {}): HTMLElement {
+export function renderToday(ctx: Ctx, opts: { hero?: BrainHero; live?: HuntFilmOpts } = {}): HTMLElement {
   const overlay = sheetOverlay();
   const msg = h("div", { class: "bb-msg", role: "status" });
   // one slot per section; each fades in once, when its first content arrives, and is then updated in place (no replayed motion)
@@ -207,7 +208,7 @@ export function renderToday(ctx: Ctx, opts: { hero?: BrainHero; live?: LiveHuntO
       onclick: () => { location.hash = "#/engine"; }, onkeydown: (e: Event) => { if ((e as KeyboardEvent).key === "Enter") location.hash = "#/engine"; } }, heroBox, line));
   const root = h("div", { class: "view today" },
     h("div", { class: "td-head" }, h("h1", {}, "Today"), h("span", { class: "td-chip-slot" })),
-    msg, liveHunt(ctx, opts.live), running, needs, results, best, pipeSlot, overlay.el);
+    msg, huntFilm(ctx, opts.live), running, needs, results, best, pipeSlot, overlay.el);
   const act = boardActions(ctx, (node) => msg.replaceChildren(typeof node === "string" ? h("p", { class: "small" }, node) : node), () => void load(), overlay.close);
   const pick = (b: BoardItem) => { if (b.working) { location.hash = `#/mission/run/${b.working.run_id}`; return; } overlay.open(bountySheet(b, overlay.close, act)); };
   const load = async (): Promise<void> => {

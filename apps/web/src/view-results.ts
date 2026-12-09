@@ -31,7 +31,7 @@ export interface ResultRun {
   tokens: number | null; minutes: number | null; arms: Arm[]; claims: Claim[]; rule_queue: RuleItem[] | null;
   miss_breakdown?: MissItem[] | null; coverage?: Coverage | null; posts?: number; updated_at?: string;
 }
-export type Night = Pick<ResultRun, "run_key" | "target" | "mode" | "kind" | "sealed_at" | "graded_at" | "judged_total" | "caught_total" | "lists">;
+export type Night = Pick<ResultRun, "run_key" | "target" | "mode" | "kind" | "sealed_at" | "graded_at" | "judged_total" | "caught_total" | "lists" | "miss_breakdown">;
 export interface Scorecard { unseen_graded: number; sealed_waiting: number; next_grade_due: string | null; practice_runs: number }
 export interface ResultsData { now: string; installed?: boolean; latest: ResultRun | null; nights: Night[]; scorecard: Scorecard; rule_queue: RuleItem[]; loss_ledger?: LossLedger }
 

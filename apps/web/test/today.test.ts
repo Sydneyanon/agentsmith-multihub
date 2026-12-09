@@ -186,10 +186,11 @@ describe("Today: the pipeline strip", () => {
     for (let i = 0; i < 6; i++) await flush();
     expect(el.querySelector("h1")!.textContent).toBe("Today");
     expect(el.querySelector(".td-hero canvas.bnh-canvas")).not.toBeNull();
-    // top to bottom: the live hunt, what else runs, Needs you, Latest results, Best bounties, the pipeline
-    const order = [".lh", ".td-running", ".td-needs", ".td-results", ".td-best", ".td-pipe"].map((q) => el.querySelector(q)!);
+    // top to bottom: the hunt film, what else runs, Needs you, Latest results, Best bounties, the pipeline
+    const order = [".hf", ".td-running", ".td-needs", ".td-results", ".td-best", ".td-pipe"].map((q) => el.querySelector(q)!);
     for (let i = 1; i < order.length; i++) expect(order[i - 1]!.compareDocumentPosition(order[i]!) & Node.DOCUMENT_POSITION_FOLLOWING, `${i}`).toBeTruthy();
-    expect(el.querySelector(".lh .lh-idle-t")!.textContent).toBe("No hunt running.");
+    expect(el.querySelector(".hf .hf-sub")!.textContent).toBe("No hunt running.");
+    expect(el.querySelector(".hf .hf-sub")!.getAttribute("role")).toBe("status");
     // the Brain's waiting leads are parked, not a card
     expect([...el.querySelectorAll(".td-needs a.td-card")].map((a) => a.getAttribute("href"))).toEqual(["#/bounties/scout"]);
     expect(el.querySelector(".td-needs .td-parked a")!.getAttribute("href")).toBe("#/review");
