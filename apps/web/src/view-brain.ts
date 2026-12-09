@@ -386,11 +386,11 @@ export function sourcesTable(b: Brain, src: Source = brainSrc(b)): HTMLElement {
   return h("div", { class: "bn-scroll" }, h("table", { class: "bn-table" },
     h("thead", {}, h("tr", {}, ...["Source of leads", "Leads", "Refuted", "False +", "Open", "Reproduced", "Confirmed"].map((l) => h("th", {}, l)))),
     h("tbody", {}, ...b.sources.map((r) => h("tr", {}, h("th", {}, ident(r.source), h("small", {}, ` ${words(r.kind)}`)), ...[r.leads, r.refuted, r.false_positive, r.open, r.reproduced, r.confirmed].map((v) => h("td", { class: v ? "" : "zero" }, num(v, src))))))),
-    h("p", { class: "small muted" }, "Counts from this database, not rates: precision and recall need adjudicated outcomes and are shown, where measured, under Sentinel."));
+    h("p", { class: "small muted" }, "Counts from this database, not rates: precision and recall need adjudicated outcomes and are shown, where measured, under Full measurements."));
 }
 /** Engines and machines, from Sentinel's registry (GET /v1/engine/evaluation): one line each, linking to the full evidence. */
 export function enginesSummary(e: EngineEvaluation | null): HTMLElement {
-  if (!e) return h("p", { class: "bn-none" }, "Engine evaluation could not be loaded. Open Sentinel for engine evidence.");
+  if (!e) return h("p", { class: "bn-none" }, "Engine evaluation could not be loaded. Open Full measurements for engine evidence.");
   const src = live("GET /v1/engine/evaluation", e);
   // "12 / 38 = 31.6% (95% CI 17.5–48.7%)": the registry's own numbers; 95 names the interval the record holds (interval95)
   const value = (m: EngineEvaluation["components"][number]["metrics"][number]["measurements"][number]): Rich =>
@@ -405,7 +405,7 @@ export function enginesSummary(e: EngineEvaluation | null): HTMLElement {
       return h("li", {}, h("div", {}, h("span", { class: "bn-eng-name" }, ident(m.name)), badge(word(MACHINE_STATE, m.state)),
         h("span", { class: "bn-meta" }, ...(meta.length ? nodes(meta) : [ident(m.source)])))); })),
     h("p", { class: "small muted" }, "Registry ", ident(e.registry.version), ": ", num(e.registry.measurements, src), " committed measurements. Collective performance (engines combined, against the strongest single engine and a placebo) is NOT MEASURED: no approved benchmark has been run. ",
-      h("a", { class: "link", href: "#/engines" }, "Open Sentinel ▸")));
+      h("a", { class: "link", href: "#/engines" }, "Full measurements ▸")));
 }
 
 /** The decisions that are recorded today: the autopilot's target decisions, including the refusals and the rule that refused. */
@@ -561,7 +561,7 @@ export function brainBody(b: Brain, selected: StageKey | null, extra: BrainExtra
     detailsFold(
     brainSection("now", "What it's doing now", [lineList(nowRich(b, extra.autopilot, src))],
       h("div", { class: "bn-rows" }, ...b.stages.map((st) => stageRow(st, st.key === selected, src))),
-      h("h3", { class: "bn-h3" }, "Engines and services · from Sentinel"), enginesSummary(extra.engines)),
+      h("h3", { class: "bn-h3" }, "Engines and services · measured"), enginesSummary(extra.engines)),
     librarySection(load),
     brainSection("found", "What it has found", [findingsFunnel(b, src)],
       h("h3", { class: "bn-h3" }, "Week by week"), historyTable(b, src), h("h3", { class: "bn-h3" }, "The last ", num(PROGRESS_DAYS, konst("PROGRESS_DAYS", HERE)), " days"), progressTable(b, src), h("h3", { class: "bn-h3" }, "Where leads come from"), sourcesTable(b, src)),

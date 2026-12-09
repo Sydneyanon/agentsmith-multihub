@@ -46,7 +46,7 @@ const cap = (n: number, c: number): number => Math.max(0, Math.min(c, Math.floor
 const latestOf = (xs: Array<string | null | undefined>): string | null => xs.filter((x): x is string => !!x && !Number.isNaN(Date.parse(x))).sort((a, b) => Date.parse(a) - Date.parse(b)).pop() ?? null;
 /** Short step names for the numbered labels and the step strip (Grok #9: "1 Collect → 2 Leads → … → 10 Engines"). */
 export const STEP_NAME: Record<RegionKey, string> = { collect: "Collect", lead: "Leads", challenge: "Checks", reproduction: "Tests", adjudication: "Your verdicts", experience: "Lessons",
-  forge: "Forge", proposals: "Proposals", sentinel: "Sentinel", engines: "Engines" };
+  forge: "Forge", proposals: "Proposals", sentinel: "Measured", engines: "Engines" };
 /** "3 Checks": the region's place in the loop and its short name. */
 export const stepLabel = (k: RegionKey): string => `${RING.indexOf(k) + 1} ${STEP_NAME[k]}`;
 /** Spark size on ring hops versus the brain's own dots (Grok #9 item 8: the moving work stands out). */
@@ -63,7 +63,7 @@ const NAME: Record<RegionKey, [string, string]> = {
   engines: ["Engines", "the analysis engines and agents that feed it leads"],
   collect: ["Collect", "bounty programmes the scout records"],
   proposals: ["Proposals", "engine changes proposed and tested (the LX experiments)"],
-  sentinel: ["Sentinel review", "an independent re-check of an engine change"],
+  sentinel: ["Measured", "an independent re-check of an engine change"],
 };
 const UNIT: Record<StageKey, string> = { lead: "lead", challenge: "check", reproduction: "test result", adjudication: "verdict", experience: "record" };
 
@@ -113,11 +113,11 @@ export function heroModel(b: Brain, forge: Forge | null, selected: RegionKey | n
   const reviewed = imps.filter((x) => x.sentinel).length; const active = lp?.efficiency.security.active ?? 0;
   const historyAt = (states: string[]) => latestOf(imps.flatMap((x) => x.history.filter((e) => states.includes(e.state)).map((e) => e.at)));
   const L = live("GET /v1/loop", lp); const IMPS = lp ? derived(L, "count of improvements") : null; const PROP = lp ? derived(L, "count of improvement history entries proposed or hypothesis inside the window") : null;
-  const REV = lp ? derived(L, "count of improvements with a Sentinel review") : null;
+  const REV = lp ? derived(L, "count of improvements with an independent review") : null;
   regions.push({ key: "proposals", name: NAME.proposals[0], what: NAME.proposals[1], records: imps.length, recent: proposed, lit: imps.length > 0, href: "#/loop", lastAt: lp ? historyAt(["proposed", "hypothesis"]) : null, src: IMPS, recentSrc: PROP,
     ...capt(R`${lp ? (imps.length ? R`Proposals · ${NAME.proposals[1]}: ${pl(N(imps.length, IMPS), "experiment")} on record; ${N(proposed, PROP)} proposed in the last ${W} h.` : "Proposals · no experiment on record yet.") : "Proposals · the loop record could not be loaded, so this shows no records."}${engineProposalLine(forge)}`) });
   regions.push({ key: "sentinel", name: NAME.sentinel[0], what: NAME.sentinel[1], records: reviewed, recent: null, lit: reviewed > 0, href: "#/loop", src: REV, recentSrc: null,
-    ...capt(lp ? R`Sentinel review · ${NAME.sentinel[1]}: ${pl(N(reviewed, REV), "change")} reviewed. Its verdicts carry no time, so it never sparks.` : ["Sentinel review · the loop record could not be loaded, so this shows no records."]) });
+    ...capt(lp ? R`Measured · ${NAME.sentinel[1]}: ${pl(N(reviewed, REV), "change")} reviewed. Its verdicts carry no time, so it never sparks.` : ["Measured · the loop record could not be loaded, so this shows no records."]) });
   const tract = (key: TractKey, from: RegionKey, to: RegionKey, ever: number, fired: number | null, note: string): HeroTract => ({ key, from, to, ever, fired, pulses: fired === null ? 0 : cap(fired, LIVE_CAP), note });
   const tracts: HeroTract[] = [
     tract("collect-lead", "collect", "lead", 0, null, "no stored record links a scan to a lead, so this hop never sparks"),
@@ -279,7 +279,7 @@ export function brainHero(opts: BrainHeroOptions = {}): BrainHero {
     const f = focus(); const r = f ? regionOf(f) : null;
     caption.replaceChildren();
     if (mode === "replay" && frameIdx !== null && frames[frameIdx]) caption.append(...nodes(frames[frameIdx]!.textRich), " Each bright spark is one of those records; the faint flicker and the slow sway are only decoration.");
-    else if (r) caption.append(...nodes(r.captionRich), r.href ? " " : "", r.href ? h("a", { class: "link", href: r.href }, r.key === "engines" ? "Sentinel ▸" : "Its records ▸") : "");
+    else if (r) caption.append(...nodes(r.captionRich), r.href ? " " : "", r.href ? h("a", { class: "link", href: r.href }, r.key === "engines" ? "Full measurements ▸" : "Its records ▸") : "");
     else caption.append(...nodes(model.fired
       ? R`Each bright spark is a record written in the last ${N(model.windowHours, model.windowSrc)} hours (the count is in the status line above). The numbered ring shows the order of the loop; its moving chevrons, the faint flicker and the slow sway are only decoration. Dark areas have no records yet.`
       : R`Quiet: nothing was written in the last ${N(model.windowHours, model.windowSrc)} hours, so no bright spark moves. The numbered ring shows the order of the loop; its chevrons and the faint flicker are only decoration. Replay the last weeks to see stored activity.`));
@@ -405,7 +405,7 @@ export function brainHero(opts: BrainHeroOptions = {}): BrainHero {
       const [lx, ly, align] = LABEL_AT[r.key]; const [x, y] = project({ x: lx, y: ly, z: 0 }, still ? 0.32 : 0.1, 0.16);
       const xx = Math.max(8, Math.min(W - 8, x)); const yy = Math.max(14, Math.min(H - 20, y)); g.textAlign = align;
       g.font = `600 ${small ? 10 : 11.5}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`; g.globalAlpha = (r.lit ? 1 : 0.6) * (f && f !== r.key ? 0.45 : 1);
-      const label = `${RING.indexOf(r.key) + 1} ${small && r.key === "sentinel" ? "SENTINEL" : r.name.toUpperCase()}`; // numbered in loop order; kept inside the picture, whatever its alignment
+      const label = `${RING.indexOf(r.key) + 1} ${small && r.key === "sentinel" ? "MEASURED" : r.name.toUpperCase()}`; // numbered in loop order; kept inside the picture, whatever its alignment
       const tw = g.measureText(label).width; const left = align === "left" ? xx : align === "right" ? xx - tw : xx - tw / 2; const xs = xx + Math.max(0, 8 - left) - Math.max(0, left + tw - (W - 8));
       g.fillStyle = r.lit ? colors[TONE_VAR[r.key]]! : colors["--muted"]!; g.shadowColor = "rgba(0,0,0,.85)"; g.shadowBlur = 6; g.fillText(label, xs, yy);
       g.font = `${small ? 10 : 12}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`; g.fillStyle = colors["--text"]!; g.fillText(shown(r), xs, yy + (small ? 13 : 15)); g.shadowBlur = 0;

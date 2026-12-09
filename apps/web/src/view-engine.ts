@@ -55,7 +55,7 @@ export function funnelModel(b: Brain, forge: Forge | null, extra: Pick<OverviewI
     change: [
       row("forge", null, forge ? "Lessons the Forge studies to build better engines." : "The Forge record could not be read."),
       row("proposals", null, lp ? "Engine changes proposed and tested." : "The loop record could not be read."),
-      row("sentinel", lp ? { n: reviewed, of: imps.length, what: "experiments had an independent review", src: derived(L, "count of improvements with a Sentinel review") } : null, lp ? null : "The loop record could not be read."),
+      row("sentinel", lp ? { n: reviewed, of: imps.length, what: "experiments had an independent review", src: derived(L, "count of improvements with an independent review") } : null, lp ? null : "The loop record could not be read."),
       row("engines", lp ? { n: lp.efficiency.security.active, of: reviewed, what: "reviewed changes were proven and made active", src: L } : null, "The engines and agents whose leads are stored."),
     ],
   };
@@ -106,8 +106,8 @@ export function improvingSection(i: OverviewInputs): HTMLElement {
 }
 
 export function scorecardSection(e: EngineEvaluation | null): HTMLElement {
-  const head = h("h2", { class: "td-h" }, h("span", {}, "Engine scorecard"), h("a", { class: "td-more", href: "#/engines" }, "Sentinel ›"));
-  if (!e) return h("section", { class: "td-sec en-sec", "aria-label": "Engine scorecard" }, head, h("p", { class: "td-quiet" }, "The engine evaluation could not be read. Sentinel has the full cards."));
+  const head = h("h2", { class: "td-h" }, h("span", {}, "Engine scorecard"), h("a", { class: "td-more", href: "#/engines" }, "Full measurements ›"));
+  if (!e) return h("section", { class: "td-sec en-sec", "aria-label": "Engine scorecard" }, head, h("p", { class: "td-quiet" }, "The engine evaluation could not be read. Full measurements has the cards."));
   const src = live("GET /v1/engine/evaluation", e);
   const rows = e.components.map((c) => ({ c, first: headline(c)[0] ?? null }));
   const measured = rows.filter((r) => r.first); const none = rows.filter((r) => !r.first);
@@ -126,7 +126,7 @@ export const ENGINE_LINKS: Array<{ href: string; label: string; what: string }> 
   { href: "#/brain", label: "Bug records", what: "Every suspected bug, how it was checked, what was proved and what was learned (the Brain)." },
   { href: "#/brain/adjudication", label: "Verdict queue", what: "Leads waiting for your verdict, and the verdicts already given." },
   { href: "#/loop", label: "Loop history", what: "The pipeline step by step, the improvement loop, every experiment, weaknesses and lessons." },
-  { href: "#/engines", label: "Sentinel", what: "Full engine cards: what each engine was measured to catch, calibration and history." },
+  { href: "#/engines", label: "Full measurements", what: "Full engine cards: what each engine was measured to catch, calibration and history." },
 ];
 export const deeperSection = (): HTMLElement => h("section", { class: "td-sec en-sec", "aria-label": "One tap deeper" }, h("h2", { class: "td-h" }, h("span", {}, "One tap deeper")),
   h("ul", { class: "more-list" }, ...ENGINE_LINKS.map((l) => h("li", {}, h("a", { class: "more-link", href: l.href },

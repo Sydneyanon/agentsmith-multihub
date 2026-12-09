@@ -325,6 +325,6 @@ export function renderEngines(ctx: Ctx, id?: string): HTMLElement {
     const [e, library] = await Promise.all([ctx.api.get<EngineEvaluation>("/v1/engine/evaluation"), id ? Promise.resolve(undefined) : loadLibrary(() => ctx.api.get<unknown>("/v1/brain/library"))]);
     return { e, library };
   }, ({ e, library }) => (id ? renderEngineDetail(e, id) : renderEngineOverview(e, selected, library, (s) => { selected = s; })), { generatedAt: ({ e }) => (e as { generated_at?: string }).generated_at ?? null });
-  return h("div", { class: "view" }, backToEngine(), h("div", { class: "view-head" }, h("h1", {}, "Sentinel"),
+  return h("div", { class: "view" }, backToEngine(), h("div", { class: "view-head" }, h("h1", {}, "Full measurements"),
     blurb("engines"), h("p", { class: "small callout" }, h("strong", {}, "Not the independent checker. "), "The checker that decides whether an engine change counts as proven is a separate piece of code. Known limit (audit 5 Dec 2026, not live): nothing runs it automatically yet; see ", h("a", { href: "#/engine" }, "Engine"), ".")), body);
 }

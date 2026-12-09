@@ -52,7 +52,7 @@ export const OVERALL: Record<string, Word> = {
   open: { label: "Open", tone: "amber", hint: "No failure, but at least one connection has no recorded hand-off." },
   unverified: { label: "Unverified", tone: "grey", hint: "At least one stage has no recorded evidence." },
 };
-const STATE_LABEL: Record<string, string> = { proposed: "Proposed", hypothesis: "Hypothesis", building: "Building", testing: "Testing", awaiting_sentinel: "Awaiting Sentinel",
+const STATE_LABEL: Record<string, string> = { proposed: "Proposed", hypothesis: "Hypothesis", building: "Building", testing: "Testing", awaiting_sentinel: "Awaiting independent check",
   passed: "Passed", failed: "Failed", inconclusive: "Inconclusive", blocked: "Blocked", awaiting_human_approval: "Awaiting human approval", approved: "Approved", active: "Active", rejected: "Rejected" };
 const STATE_TONE = (st: string): Tone => (st === "failed" || st === "rejected" ? "red" : st === "blocked" || st === "inconclusive" ? "amber" : st === "awaiting_human_approval" ? "violet" : st === "passed" || st === "active" || st === "approved" ? "green" : "cyan");
 export const MATURITY = ["proposed", "tested_on_development_data", "evaluated_on_unseen_data", "verified", "approved", "active"] as const;
@@ -71,7 +71,7 @@ export function gradedLine(g: Record<string, string[]> | undefined, src: Source)
   const tone: Record<string, Tone> = { pass: "green", fail: "red", insufficient: "grey", inconclusive: "grey" };
   return h("p", { class: "small loop-graded", "data-graded": String(all.length) }, "Security candidates graded on unseen data: ", num(all.length, derived(src, "count of efficiency.security.graded ids")), ". ",
     ...Object.entries(g).filter(([, ids]) => ids.length).map(([v, ids]) => chipOf(tone[v] ?? "grey", num(ids.length, derived(src, `count of efficiency.security.graded.${v}`)), ` ${v}`)),
-    " Graded is not proven: a pass still needs Sentinel and your approval.");
+    " Graded is not proven: a pass still needs the independent check and your approval.");
 }
 export function efficiencyPanel(e: LoopData["efficiency"], src: Source = loopSrc(null)): HTMLElement {
   const op = e.operational;
@@ -98,7 +98,7 @@ function improvementCard(i: LoopImprovement, src: Source): HTMLElement {
       i.security_capability ? null : chip("not a bug-finding change", "grey")),
     kv([["Problem", recText(i.problem, src)], ["Hypothesis", recText(i.hypothesis, src)], ["Candidate", recText(i.candidate, src)], ["Frozen baseline", recText(i.baseline, src)],
       ["Preregistration", i.prereg ? h("span", {}, monoId(i.prereg.path), " @ ", monoId(i.prereg.commit)) : "none"],
-      ["Verdict", i.verdict ?? "not graded"], ["Sentinel", i.sentinel ? h("span", {}, recText(i.sentinel.verdict, src), " (", recText(i.sentinel.reviewer, src), ") ", monoId(i.sentinel.path)) : "not reviewed"],
+      ["Verdict", i.verdict ?? "not graded"], ["Independent check", i.sentinel ? h("span", {}, recText(i.sentinel.verdict, src), " (", recText(i.sentinel.reviewer, src), ") ", monoId(i.sentinel.path)) : "not reviewed"],
       ["Owner approval", i.approval.replace(/_/g, " ")], ["Blocked by", i.blocked_by ? recText(i.blocked_by, src) : "nothing"], ["Result", i.result_path ? monoId(i.result_path) : "none"]]),
     Object.keys(i.metrics).length ? h("table", { class: "table small" }, h("tbody", {}, ...Object.entries(i.metrics).map(([k, v]) => h("tr", {}, h("th", {}, k.replace(/_/g, " ")), h("td", {}, metricValue(v, src)))))) : null,
     h("ol", { class: "small loop-history" }, ...i.history.map((x) => h("li", {}, exactTime(x.at), " · ", chip(STATE_LABEL[x.state] ?? x.state, STATE_TONE(x.state)), " ", recText(x.note, src)))),

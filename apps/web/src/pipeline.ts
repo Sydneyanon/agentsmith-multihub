@@ -42,7 +42,7 @@ export const AUDIT_NOTES: Record<StageId, string | null> = {
   plan: "The production Brain picks engines with fixed rules. It does not change or build engines itself: a Claude session writes each candidate change.",
   engines: "Every Slither, APEX, Foundry and Weirdness run so far happened offline inside Claude sessions, not in the production workflow.",
   evidence: null,
-  verify: "The Sentinel checker exists as code, but nothing runs it automatically. Reviews so far were done by hand in Claude sessions.",
+  verify: "The independent checker exists as code, but nothing runs it automatically. Reviews so far were done by hand in Claude sessions.",
   learn: "Lessons are written by a script in Claude sessions and are read only by offline runs, not by the live Brain.",
   next: "The loop only continues when a Claude session is started. Nothing starts it by itself.",
 };
@@ -151,10 +151,10 @@ export function buildPipeline(i: PipelineInputs): PipelineModel {
   // 6 Sentinel (loop ledger: committed; audit note says not automatic)
   { const reviewed = (lp?.improvements ?? []).filter((x) => x.sentinel); const lastRev = [...reviewed].sort((a, z) => (z.history.at(-1)?.at ?? "").localeCompare(a.history.at(-1)?.at ?? ""))[0];
     const status: PStatus = !lp ? "unknown" : reviewed.length ? "partial" : "not_wired";
-    stages.push(stage({ id: "verify", name: "Sentinel checks", short: "VERIFY", what: "An independent check that an engine improvement really helps and did not just pass its own tests.", status, running: false,
+    stages.push(stage({ id: "verify", name: "Measured", short: "VERIFY", what: "An independent check that an engine improvement really helps and did not just pass its own tests.", status, running: false,
       now: [!lp ? "Could not load the improvement record." : reviewed.length ? "Not running now. It is run by hand when an improvement has been tested." : "No review recorded."],
       last: lastRev ? R`Reviewed ${I(lastRev.id)}: ${lastRev.verdict === "pass" ? "passed its test" : lastRev.verdict === "fail" ? "failed its test" : "not graded"} (${lastRev.history.at(-1)?.at ? ago(lastRev.history.at(-1)!.at, now) : "date unknown"})` : null,
-      findings: lp ? R`${pl(N(reviewed.length, derived(LP, "count of improvements with a Sentinel review")), "improvement")} reviewed · ${N(lp.efficiency.security.active, LP)} proven security improvements` : null,
+      findings: lp ? R`${pl(N(reviewed.length, derived(LP, "count of improvements with an independent review")), "improvement")} reviewed · ${N(lp.efficiency.security.active, LP)} proven security improvements` : null,
       connection: "Not an automatic gate between findings and lessons.", source: "GET /v1/loop (committed record)", output: reviewed.length > 0 }, 6)); }
 
   // 7 memory & lessons (loop ledger)
@@ -180,7 +180,7 @@ export function buildPipeline(i: PipelineInputs): PipelineModel {
     e("select", "plan", !!(by("select").running || ap?.control?.enabled), by("select").running || ap?.control?.enabled ? "A chosen target reaches the Brain." : "Not automatic: the autopilot is off, so a target moves on only when you approve it."),
     e("plan", "engines", hasEng && by("plan").status !== "unknown", hasEng ? "Fixed rules pass the target to the engines in the workflow." : "No engine is wired into the workflow."),
     e("engines", "evidence", by("evidence").output, by("evidence").output ? "Engines wrote stored suspected bugs." : "No stored suspected bug yet."),
-    e("evidence", "verify", false, "Not automatic: findings are not sent to Sentinel by any running code (audit, not live)."),
+    e("evidence", "verify", false, "Not automatic: findings are not sent to the independent check by any running code (audit, not live)."),
     e("verify", "learn", by("learn").output && by("verify").output, by("verify").output ? "Reviewed results become lessons (written by a Claude session)." : "No review to learn from."),
     e("learn", "next", by("learn").output && (lp?.retrievals.some((r) => r.changed_decision) ?? false), "Lessons shaped offline planning only (audit, not live)."),
     e("next", "discover", false, "Not automatic: the next task starts when a Claude session starts (audit, not live).", true),

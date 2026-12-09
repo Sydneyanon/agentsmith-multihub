@@ -76,7 +76,7 @@ describe("the merged brain: sparks only from stored records", () => {
 
 describe("the visible loop: numbered steps, the strip and the latest record", () => {
   it("steps are numbered 1 to 10 in ring order, and ring sparks are larger than brain dots", () => {
-    expect(RING.map(stepLabel)).toEqual(["1 Collect", "2 Leads", "3 Checks", "4 Tests", "5 Your verdicts", "6 Lessons", "7 Forge", "8 Proposals", "9 Sentinel", "10 Engines"]);
+    expect(RING.map(stepLabel)).toEqual(["1 Collect", "2 Leads", "3 Checks", "4 Tests", "5 Your verdicts", "6 Lessons", "7 Forge", "8 Proposals", "9 Measured", "10 Engines"]);
     expect(RING_SPARK).toBeGreaterThan(1);
   });
   it("latest is the stage whose stored record is newest; with no timed record it is null", () => {

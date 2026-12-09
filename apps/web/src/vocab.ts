@@ -100,7 +100,7 @@ export const NAV: Array<{ id: string; label: string; hash: string; later?: strin
   // Sentinel merged into one entry); the three pages below stay as its detail pages
   { id: "engine", label: "Engine", hash: "#/engine", short: "Engine", hidden: true },
   // Sentinel: engine and AI-component evaluation from evidence (read-only; the Engine Control Room)
-  { id: "engines", label: "Sentinel", hash: "#/engines", short: "Sentinel", hidden: true },
+  { id: "engines", label: "Measurements", hash: "#/engines", short: "Measured", hidden: true },
   // the truth loop as the records show it: lead, challenge, reproduction, adjudication, experience (read-only)
   { id: "brain", label: "Brain", hash: "#/brain", short: "Brain", hidden: true },
   // the self-improvement loop: ring, efficiency, pipeline, history (read-only, from the loop ledger)
