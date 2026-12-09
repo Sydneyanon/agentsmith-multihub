@@ -65,3 +65,11 @@ Write `TARGET/.hunt/seen-<prefix lowercase>.json`: a list of {"id": "<PREFIX>-S0
 "test" (hunt_<prefix>s01_... or null), "replayed": true/false, "tier": "sure" | "judges-call" | "dropped",
 "reason_code": null | "did-not-replay" | "known-issue" | "out-of-scope" | "trusted-role-only" | "self-harm-only",
 "evidence": "<quoted line for a reason code>"}. Claims already in your claims file need not be repeated here.
+
+## Version 4 (9 Dec 2026, after K2), pasted with the rest: see `DROP-RULE.md` Version 4 for the full text
+- `known-issue` needs the same root cause from the README's known-issues section, a list it links as known issues, or
+  a cited prior audit (not fixed), quoted. A tool's output (V12, bots) is an `eligibility_note`, never a reason code.
+- `did-not-replay` needs `observed`; if the observation is a wrong behaviour, the item is a lead or a claim, not a drop.
+- Seen-list format adds `"observed"` (for did-not-replay) and `"eligibility_note"` (optional).
+- Every notes bullet starts with a seen or claim id, or with `sound:`. Anything else is a breach the orchestrator
+  reopens before the seal (`tools/breach_check.py`).

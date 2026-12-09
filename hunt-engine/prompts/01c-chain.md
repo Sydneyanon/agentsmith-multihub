@@ -53,3 +53,23 @@ Before you write claims, write `deps.json` in your folder:
    line) and `"holds": true|false|"cannot check"`.
 4. An assumption that does not hold is a seen item (drop rule applies). An assumption that **cannot be checked** is
    itself a lead: put it on your seen list, say what fact is missing, and rank it like any other lead.
+
+## v4 (9 Dec 2026, after K2): drops, notes and in-scope calls (`DROP-RULE.md` Version 4)
+1. **Known issue = same root cause.** Drop an item as `known-issue` only when the README's known-issues section, a list
+   the README links as known issues, or a prior audit it cites (not marked fixed) describes the same root cause; quote
+   the sentence. Same function, area or symptom is not enough. In doubt, keep it.
+2. **An automated tool's finding is not a drop.** "V12 / a bot already found it" or "ineligible for awards" goes in
+   `eligibility_note` on the claim; the item is still tested and claimed. On K2 the judging paid several bugs that V12
+   had listed.
+3. **did-not-replay needs `observed`.** Write what the test actually showed. If it showed any wrong behaviour (an
+   invalid input accepted, a path that cannot finish, an unexpected revert, a wrong number), it is not a drop: reframe
+   it as a claim of that behaviour, or record it as a lead with the observation. On K2 two reviewers saw the judged
+   High ("prepare accepts collateral == debt, execute always reverts") and dropped it because their exploit failed.
+4. **Notes are not a drop.** Every notes bullet starts with a seen-list or claim id (`A-S07: ...`) or with `sound:`
+   (a check that found the code sound, and why). Any oddity you dismiss ("V12 known", "checked by hand", "dust",
+   "admin config") must be a seen item with a test attempt. The orchestrator runs `tools/breach_check.py` before the
+   seal and sends breaches back.
+5. **Outside dependencies include the other in-scope contracts.** In `deps.json` also list every call between two
+   in-scope contracts, both directions (calls out of your code and calls into it): argument and return types and
+   widths, units and scaling, the actor forwarded, error handling (swallowed errors), and cached configuration of the
+   callee. Every `"holds": "cannot check"` becomes a lead automatically; still write the missing fact.

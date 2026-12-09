@@ -142,3 +142,46 @@ attempt and were ranked as leads.
 new "outside dependencies" step (`prompts/01b-review.md` v3) is meant to catch; (3) the judge's-call tier is large
 (26 and 37 claims), so what TSK may submit now rests on `VALIDITY-GATE.md` Version 3; (4) shadow runs
 (`AUTOPILOT.md` step 7) are the only way to get the unseen contests this condition needs.
+
+## Trial 3: Rust practice 5 (Code4rena 2026-04-k2, Soroban), 9 Dec 2026, Version 3: promotion condition FAILED
+From `practice/grades/rust-05-k2.json` and `rust-track/runs/k2/hunt/seen-*.json`, `notes-*.md`: 31 seen, 25 replayed,
+20 claims, 11 drops (5 known-issue, 6 did-not-replay), 0 untested. **Judged bugs lost to drops: H-02, H-03, M-07, M-19**
+(known-issue drops B-S05, C-S09, A-S02, A-S12; every one quoted V12's output, not the README's known-issues section) and
+**H-17** (B-S03 and C-S01 "did not replay": both reviewers observed `prepare_liquidation` accept collateral == debt and
+`execute_liquidation` then revert - the judged bug itself, no working liquidation path - and recorded the failed
+exploit as "did not replay"). A-S01 (known-issue, V12) is H-04, still caught by A-02.
+**Argued away in notes with no seen entry and no test** (a breach of v1 "nothing is dropped silently"): the grade names
+two (H-14 in notes-a "V12 ... cover the abuse"; H-18 in notes-b "checked by hand ... so no seen item"). Re-reading the
+notes finds **about 20 such bullets**, not 2 (listed in `validity-gate/practice-k2-v4-sanity/`), several of which read
+like judged bugs the grade counts as "never seen" (for example notes-c: "2 of 9 successful liquidations lowered the
+borrower's HF (V12 'Worsening liquidations create bad debt')" against H-01; notes-a: the oracle config cache "permanent
+until flush (V12 known)" against H-09/M-16). That is the orchestrator's reading by title, not a re-grade.
+**Outside dependencies:** all three reviewers marked the DEX/swap-handler assumption "cannot check" (`deps-*.json`) and
+none put it on a seen list, although v3 step 4 says it is itself a lead.
+
+## Version 4 (9 Dec 2026, after K2; v1 to v3 above stay as written)
+Fitted to K2 after its answers were opened: proves nothing until tested (promotion below).
+
+1. **`known-issue` drops need the same root cause from a known-issues source.** The source is the README's known-issues
+   section, a list the README links **as known issues**, or a prior audit the README cites (finding not marked fixed).
+   The same function, area or symptom is not enough. Quote the sentence. In doubt the item stays.
+2. **Eligibility is never a drop.** "An automated tool (V12, a bot) found it" or "ineligible for awards" is not a
+   reason code. The item goes on as a claim (or lead) with `eligibility_note` for TSK (`VALIDITY-GATE.md` v4 Rule 2).
+3. **`did-not-replay` drops only when nothing wrong was observed.** If the test or the reviewer recorded a wrong
+   behaviour another way (an invalid input accepted, an unexpected revert, a wrong number, a path that cannot finish),
+   the item is **not dropped**: it becomes a lead carrying the observation, or a claim if the observation is itself the
+   bug. Every did-not-replay entry records `observed`: what the test actually showed.
+4. **Notes are not a place to drop things.** Every oddity a reviewer writes in notes must also be on the seen list with
+   a recorded attempt (test file, test name, command, result). A notes bullet that names an oddity and dismisses it
+   ("V12 known", "checked by hand", "dust", "admin config", "not tested") without a seen entry is a **breach**. The
+   orchestrator checks for breaches before sealing (`AUTOPILOT.md` step 6a); each one is reopened for a test, or
+   listed as a lead if the run has ended.
+5. **"Cannot check" is a lead automatically.** Every `deps*.json` entry with `"holds": "cannot check"` becomes a lead
+   written by the orchestrator (dependency, assumption, missing fact), whether or not the reviewer listed it.
+6. **Calls between in-scope contracts are dependencies.** The outside-dependencies step covers every call between two
+   in-scope contracts, in both directions (calls out of the code under review, and calls into it from other in-scope
+   contracts): argument and return types and widths, units and scaling, which actor is forwarded, error handling, and
+   what happens when the callee changes configuration the caller has cached.
+
+**Promotion (v4):** on two contests judged after June 2026 that no rule was tuned on: no judged bug lost to a reason-code
+drop, a did-not-replay drop, or a notes breach; and the orchestrator's pre-seal check finds 0 unrepaired breaches.

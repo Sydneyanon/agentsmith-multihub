@@ -66,6 +66,22 @@ The validity-gate study could use only one run's claims because the others kept 
   and other large vendored code are left out (an archive of the run's own files is enough, as on Monetrix).
 A run whose claims and tests are not in the sealed commit does not count in any trend or study.
 
+## 6a. Pre-seal breach check (v4, 9 Dec 2026, after K2)
+Before any seal commit, the orchestrator runs
+
+    python3 hunt-engine/tools/breach_check.py <run>/hunt
+
+and repairs every line it prints, then records the run's output in the seal commit. It checks (`DROP-RULE.md` v4):
+1. every notes bullet cites a seen-list id or claim id (`A-S03`, `B-01`), or starts with `sound:` (a check that found
+   the code sound, with the reason). A bullet that names an oddity and dismisses it without an id is a breach: send it
+   back to its reviewer for a test (or, if the reviewer has ended, write it as a lead);
+2. every `did-not-replay` seen entry has a non-empty `observed` field; one whose observation is a wrong behaviour is a
+   lead, not a drop;
+3. every `known-issue` seen entry quotes a known-issues source (README section, linked known-issues list, cited prior
+   audit), not an automated tool's output; a V12/bot quote alone is an eligibility note, and the item is reopened;
+4. every `deps*.json` entry with `"holds": "cannot check"` has a lead (the script writes `leads-from-deps.json`).
+K2 (`rust-track/runs/k2`) would have failed all four checks. A run sealed with unrepaired breaches is reported as such.
+
 ## 7. Shadow runs: the only runs that count as unseen (v3, 9 Dec 2026)
 **Rule.** At most **one** shadow run per week. It hunts a **live or just-ended public contest on Sherlock or Code4rena**
 (never Cantina, Immunefi or Solodit) with the rules in force (`DROP-RULE.md` v3, `VALIDITY-GATE.md` v3, the outside

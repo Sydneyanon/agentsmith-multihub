@@ -9,3 +9,7 @@ Name your claims `<PREFIX>-01`, ... and your proof tests `hunt_<prefix lowercase
 first pass's files). Reply with a short summary and rough tokens used.
 v3 (9 Dec 2026): the "outside dependencies" step in `first-pass.md` applies to you too. Read the first pass's
 `deps.json`, add what it left out, and write your own `deps-<prefix lowercase>.json`.
+
+v4 (9 Dec 2026, after K2): the "v4" section of `first-pass.md` applies to you too (known issue = same root cause; a
+tool finding is an eligibility note, not a drop; did-not-replay needs `observed`; every notes bullet starts with an id
+or `sound:`; in-scope cross-contract calls go in deps). Your notes file follows the same rule.

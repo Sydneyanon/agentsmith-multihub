@@ -285,3 +285,83 @@ before grading:
 1. CERTAIN precision is at least 0.9 by claim, over the two contests together; and
 2. CERTAIN plus PROBABLE keep at least 80% of the estimated payout of all matched claims, with **no High lost**.
 Until both hold, the lists are shown to TSK as advice and the gate decides nothing on its own.
+
+## Version 4 (9 Dec 2026, after K2; everything above stays as written)
+**Status: proposed, not promoted.** Written after K2's answers were opened (`practice/grades/rust-05-k2.json`), so it is
+fitted to K2, Cap, Mantra and Monetrix and proves nothing until it meets a contest no rule was tuned on (see
+"Promotion condition for v4"). Judge prompt: `prompts/07-gate-judge-v4.md`.
+
+### What K2 showed (checked against the committed files)
+K2 (Code4rena, Soroban): 20 claims, 10 matched (5 Highs), CERTAIN empty, every matched claim in LEADS
+(`validity-gate/practice-k2/verdicts/*.json`, `THREE-LISTS.json`). The judges' grounds, from the verdict files:
+- **Eligibility, not validity (4 matched):** A-01, A-02, A-05, A-12 ruled INVALID by both judges on the README line
+  "All issues found by V12 will be judged as out of scope and ineligible for awards", while both called A-01 "a real
+  High" on the merits. The report pays H-05 (A-01), H-04 (A-02), H-15 (A-12) and M-35 (A-05).
+- **Known issue on a related area (2 matched):** A-04 (H-12) ruled known from the "Flash liquidation memory budget"
+  bullet, a different root cause (missing MAX_USER_RESERVES check vs a VM memory limit); A-06 (H-13) ruled known from
+  the "Self-liquidation" bullet, which says self-liquidation is allowed, not that it may write off debt.
+- **Severity by opinion (4 matched):** A-03 (M-23), A-07 (M-02), B-02 (M-39), B-03 (M-32) ruled QA. Correction to the
+  run's own summary: B-03 was QA for Opus but **V12 out of scope** for Fable, and B-02 was CANNOT TELL (Opus) and
+  "trusted role / design" (Fable), so "4 ruled QA" is 3 by both judges plus B-03 split.
+- **The round upgraded one claim, and it was invalid:** B-01 went LEADS -> PROBABLE because Opus moved CANNOT TELL ->
+  VALID with `severity_borderline: true`, while Fable's ask produced **the opposite** (a dust aToken donation cleans the
+  position) and Fable stayed CANNOT TELL (`strengthening.json`). B-01 matches no judged bug.
+
+### Rule 1 (v4). Known issue means the same root cause, quoted
+A judge or reviewer may rule a claim known, or drop a seen item as known, **only** when the README's known-issues
+section, a list the README links as its known issues, or a prior audit the README cites (finding not marked fixed)
+describes **the same root cause**, and the exact sentence is quoted. The same function, the same area or the same
+symptom is not enough. In doubt the claim stays and the quote goes in a note.
+
+### Rule 2 (v4). Eligibility is not validity
+"An automated tool (V12, a bot) already found it", a live-code exception, or any other question of whether a valid bug
+would be **paid**, is never a gate ground and never a drop. It is written as `eligibility_note` next to the claim, for
+TSK. **Where it shows:** a claim with an open eligibility note cannot be CERTAIN; it is PROBABLE with the note as its
+stated doubt. Why the note still costs CERTAIN: the same README sentence was resolved in opposite ways - K2 paid bugs
+V12 had found, while on Monetrix A-C02 (both judges VALID, most likely a V12 finding) was not paid. Whether a contest
+honours its own tool-exclusion line is a payout fact TSK weighs, not something the gate can know.
+
+### Rule 3 (v4). Severity needs the platform's rule and the unmet condition
+A judge may rule a claim below Medium only by **quoting the platform's severity rule and naming the condition that is
+not met** (fields `severity_rule_quote`, `condition_unmet`). A severity ruling without both is void and counts as
+CANNOT TELL. **Severity floor:** when the test itself asserts a loss of funds to a party other than the attacker, or a
+wrong core accounting quantity (debt, deficit, supply, index, health factor, reserves), above rounding dust (more than a
+few base units per transaction, or shown to scale), a claim whose not-VALID rulings all rest on severity cannot fall
+below PROBABLE. A ruling on any other ground (behaviour not real, not reachable, trusted role, same-root known issue,
+stated design, duplicate) is not affected by the floor.
+
+### Rule 4 (v4). The strengthening round: what counts as an upgrade
+1. A judge's verdict may go **up** only if the judge names the line of the diff that meets **its own** ask.
+2. If the added evidence shows **the opposite** of what any judge asked for (the author reports "could not produce:
+   opposite shown", or the judge sees it in the diff), that is a **downgrade**: no verdict on that claim may go up in
+   the round, and a claim that was in PROBABLE before the round moves to LEADS with the opposite result as its note.
+3. A list promotion by the round needs **both judges VALID** after the round, **or** one judge VALID with
+   `severity_borderline: false` and the other judge's ask met (even if the other stays CANNOT TELL). One borderline
+   VALID from one judge never promotes on its own.
+**Why this exact rule, from the records:** K2 is the only run with a round: 9 claims went in, 1 was promoted (B-01), and
+it was invalid; it was promoted on exactly the case parts 2 and 3 forbid (one borderline VALID, the other judge's ask
+answered with the opposite). Cap and Mantra show that **one non-borderline VALID at first ruling** is informative (Fable
+alone: Cap 6 of 6 matched, Mantra 13 of 15), so v4 keeps "one judge VALID" as PROBABLE at first ruling and restricts
+only promotions made by the round. Mantra's lost Highs (H-03, H-04, H-11) and Cap's (M-04, M-08, M-10) had asks a test
+could meet (the table in Version 3); part 1 keeps that path open. Monetrix shows two VALIDs can still be wrong (A-C02),
+so CERTAIN keeps its other conditions (all known-issue sources read, no eligibility note). The rule rests on one
+promotion in one run; it is a guard against a seen failure, not a measured improvement.
+
+### Rule 5 (v4). Lists
+- **CERTAIN**: both judges VALID (after at most one round under Rule 4), neither borderline, checks 1 and 2 PASS for both,
+  every known-issue source read, kept claim of its root cause, **no eligibility note**.
+- **PROBABLE**: not CERTAIN, and one judge VALID (non-borderline after a round, Rule 4), or both VALID with a doubt, or
+  the severity floor (Rule 3) applies. One stated doubt per entry.
+- **LEADS**: everything else that was seen and not dropped, plus every lead created by `DROP-RULE.md` Version 4.
+Void rulings (eligibility ground, severity without rule and condition, known issue without a same-root quote) count as
+CANNOT TELL. Script: `validity-gate/practice-k2-v4-sanity/lists_v4.py` (committed before the first v4 verdict).
+
+### Promotion condition for v4 (NOT met; not tested)
+On at least **two contests judged after June 2026 that no rule was tuned on** (shadow runs per `AUTOPILOT.md` step 7, or
+practice contests whose results nobody in this repo has opened), applied blind and sealed before grading:
+1. CERTAIN precision at least 0.9 by claim, both contests together;
+2. CERTAIN plus PROBABLE keep at least 80% of the estimated payout of all matched claims, **no High lost**; and
+3. **PROBABLE precision at least 0.5 by claim** (new: the severity floor and the void rule can let invalid claims in;
+   the retro sort below says they do on Cap, Mantra and Monetrix).
+Until all three hold the lists are advice and TSK picks. K2, Cap, Mantra and Monetrix can never count: v4 was written
+after their answers.
