@@ -119,6 +119,17 @@ class PickTarget(unittest.TestCase):
         self.assertIsNone(r["stop"]); self.assertEqual([s["contest"] for s in r["skipped_bounty_match"]], ["2026-03-delta"])
         self.assertNotEqual(r["pick"]["contest"], "2026-03-delta"); self.assertEqual(r["pick"]["bounty_check"], "no match")
 
+    def test_hack_replay_needs_a_fresh_hack_with_code_and_hides_what_went_wrong(self):
+        notes = [{"date": "2026-11-20", "protocol": "Fresh Vault", "code_kind": ["solidity"], "vulnerable_ref": "https://github.com/freshvault/core/blob/main/src/Vault.sol", "what_went_wrong": "SECRET"},
+                 {"date": "2026-05-01", "protocol": "Old One", "code_kind": ["solidity"], "vulnerable_ref": "https://github.com/old/one"},
+                 {"date": "2026-12-01", "protocol": "No Code", "code_kind": ["solidity"], "vulnerable_ref": ""},
+                 {"date": "2026-12-02", "protocol": "Delta", "code_kind": ["solidity"], "vulnerable_ref": "https://github.com/delta/delta"}]
+        r = PT.choose(self.src, "2026-12-09", {"bounties": [{"project": "Delta"}]}, shadow_recent=True, banned_types={}, hack_notes=notes)
+        self.assertEqual(r["night"], "hack_replay")
+        self.assertEqual((r["pick"]["contest"], r["pick"]["repo"], r["pick"]["hacks_before"]), ("hack-2026-11-20-fresh-vault", "https://github.com/freshvault/core", "2026-11-20"))
+        self.assertNotIn("SECRET", json.dumps(r["pick"])); self.assertEqual(len(r["hack_replays_skipped"]), 3)
+        self.assertEqual(PT.choose(self.src, "2026-12-09", {"bounties": []}, shadow_recent=True, banned_types={}, hack_notes=notes[1:3])["night"], "past")
+
     def test_banned_type_never_picked(self):
         r = PT.choose(self.src, "2026-12-09", {"bounties": []}, shadow_recent=False, banned_types={"Code4rena|Audit": "test"})
         self.assertIsNone(r["pick"]); self.assertEqual(r["stop"], "no eligible target")

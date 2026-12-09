@@ -15,7 +15,7 @@ sys.path.insert(0, __import__("os").path.dirname(__file__))
 import apcommon as C
 
 SCHEMA = "hunt-run-record/1"
-KINDS = {"past", "shadow", "holdout", "blind", "live"}
+KINDS = {"past", "shadow", "holdout", "blind", "live", "hack_replay"}
 STATES = {"graded", "sealed-grade-due", "unscoreable"}
 REQUIRED = {
     "schema": str, "run_id": str, "target": dict, "mode": str, "kind": str, "memory_risk": (str, type(None)),
@@ -59,6 +59,14 @@ def problems(r):
 
 def scorecard_rule(r):
     if r.get("mode") != "practice" and r.get("kind") == "live": return False, "live bounty: recorded by TSK's outcomes, not the blind scorecard"
+    if r.get("kind") == "hack_replay":
+        # TSK, 9 Dec 2026 ("Yes count hack replays"): unseen because the hack is after the model cutoff and its note was withheld
+        # from the hunt. It counts as one yes/no ("exploited bug found"), never as payout.
+        h = r.get("hack_replay") or {}
+        if r.get("grade_state") != "graded": return False, f"grade_state {r.get('grade_state')}"
+        if not h.get("hack_date") or h["hack_date"][:10] <= C.MODEL_CUTOFF: return False, "hack replay without a hack date after the model cutoff"
+        if h.get("found") not in ("yes", "no"): return False, "hack replay without a found: yes/no verdict from a fresh grader"
+        return True, "unseen hack replay: hack after the model cutoff, note withheld, graded by a fresh grader (one yes/no, no payout)"
     if r.get("kind") not in ("shadow", "holdout"): return False, f"kind {r.get('kind')}: judged results existed before the run (practice never counts)"
     if r.get("grade_state") != "graded": return False, f"grade_state {r.get('grade_state')}"
     d = r.get("dates") or {}

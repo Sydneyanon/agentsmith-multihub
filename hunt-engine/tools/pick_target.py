@@ -193,7 +193,41 @@ def publish_rate(src, rows, platform, typ, today, n=10):
     return ok / len(past), len(past)
 
 
-def choose(src, today, bounty_list, shadow_recent, banned_types, probe_limit=12):
+HACK_INBOX = C.ROOT / "hunt-library/inbox/x-hacks.jsonl"
+HACK_KINDS = ("solidity", "evm", "rust", "vyper", "solana")
+
+
+def hack_replays(notes, blocked, bounty_list):
+    """Hack notes that can be replayed blind (TSK, 9 Dec 2026: they count on the unseen scorecard). A note qualifies when the hack
+    happened after the model cutoff (so neither the code's flaw nor its write-up can be remembered), it names the vulnerable code as
+    a GitHub repository, and its code is a kind we hunt. Only the protocol, the repository and the hack date leave this function:
+    what went wrong stays in the note, which the hunt never sees (HACKS_BEFORE = the hack date)."""
+    out, skipped = [], []
+    for n in notes or []:
+        date, proto, ref = (n.get("date") or "")[:10], n.get("protocol") or "", n.get("vulnerable_ref") or ""
+        m = re.search(r"github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)", ref)
+        name = f"hack-{date}-{re.sub(r'[^a-z0-9]+', '-', proto.lower()).strip('-')}"
+        why = None
+        if not date or date <= C.MODEL_CUTOFF: why = "hack on or before the model cutoff"
+        elif not m: why = "no GitHub link to the vulnerable code in the note"
+        elif not any(k in HACK_KINDS for k in [str(x).lower() for x in (n.get("code_kind") or [])]): why = "code kind not hunted"
+        else:
+            repo = "https://github.com/" + m.group(1).removesuffix(".git")
+            b = blocked_by(name, repo, blocked) or blocked_by(proto, repo, blocked)
+            hits = BG.matches(proto, repo, bounty_list)
+            why = b or ("on the hub's bounty list: " + "; ".join(h["bounty"] or h["key"] for h in hits) if hits else None)
+            if not why:
+                out.append({"platform": "Hack replay", "contest": name, "kind": "hack_replay", "repo": repo, "hack_date": date, "protocol": proto,
+                            "start": date, "end": date, "pool": None, "language": None, "lines": None, "memory_risk": "low",
+                            "memory_note": "the hack happened after the model cutoff", "bounty_check": "no match",
+                            "pin": f"the last commit before {date} on the default branch", "hacks_before": date})
+                continue
+        skipped.append({"contest": name, "why": why})
+    out.sort(key=lambda c: c["hack_date"], reverse=True)
+    return out, skipped
+
+
+def choose(src, today, bounty_list, shadow_recent, banned_types, probe_limit=12, hack_notes=None):
     blocked = blocked_names()
     rows = list(c4_rows(src, today)) + list(sherlock_rows(src))
     cands, rejected = [], []
@@ -261,7 +295,12 @@ def choose(src, today, bounty_list, shadow_recent, banned_types, probe_limit=12)
         shadow.append(c)
     shadow.sort(key=lambda c: (LANG_RANK.get(c.get("language") or "", 1), -(c.get("pool") or 0)))
 
-    night = "shadow" if (shadow and not shadow_recent) else "past"
+    replays, replays_skipped = hack_replays(hack_notes, blocked, bounty_list)
+    # order of nights: a shadow run when one is due, else a hack replay (unseen, and gradeable at once), else a past contest
+    night = "shadow" if (shadow and not shadow_recent) else "hack_replay" if replays else "past"
+    if night == "hack_replay":
+        return {"night": night, "pick": replays[0], "skipped_bounty_match": [], "stop": None, "shadow": shadow, "past": confirmed,
+                "rejected": rejected, "probed": probed, "hack_replays": replays, "hack_replays_skipped": replays_skipped}
     pool = shadow if night == "shadow" else confirmed
     pick, skipped = None, []
     for c in pool:
@@ -301,13 +340,16 @@ def main(argv):
     recs = C.records()
     shadow_recent = any(r.get("kind") == "shadow" and (r.get("dates") or {}).get("sealed", "")[:10] >= C.add_days(today, -7) for r in recs)
     banned = C.load_json(C.AP / "banned-types.json", {})
-    res = choose(src, today, bounty_list, shadow_recent, banned)
+    notes = [json.loads(l) for l in HACK_INBOX.read_text().splitlines() if l.strip()] if ("--fixture" not in argv and HACK_INBOX.exists()) else []
+    res = choose(src, today, bounty_list, shadow_recent, banned, hack_notes=notes)
     rv = C.rules().get("rules_version")
     pick = res["pick"]
     record = {
         "date": today, "made_at": C.now_utc(), "mode": "practice", "rules_version": rv, "night": res["night"],
         "why_this_night": "shadow: none sealed in the last 7 days and one is eligible" if res["night"] == "shadow" else
+                          "hack replay: a hack after the model cutoff with its code on GitHub, not yet replayed" if res["night"] == "hack_replay" else
                           ("past: a shadow run was sealed in the last 7 days" if shadow_recent else "past: no eligible shadow contest"),
+        "hack_replays_skipped": res.get("hack_replays_skipped") or [],
         "bounty_list": {"path": str(bl_path), "pulled_at": bounty_list.get("pulled_at"), "count": len(bounty_list.get("bounties", []))},
         "pick": brief(pick) if pick else None,
         "stop": res["stop"], "skipped_bounty_match": res.get("skipped_bounty_match") or [],
@@ -317,7 +359,7 @@ def main(argv):
         "reason": None if not pick else (f"{pick['kind']} contest; memory risk {pick['memory_risk']} ({pick['memory_note']}); language {pick.get('language') or 'solidity (Sherlock)'}; pool {pick.get('pool')}; ordered by memory risk, then language fit, then most recent, then pool"),
         "checks": {"never_opened": "no code, finding, judging or discussion page opened; results checked for existence only",
                    "bounty_list": pick.get("bounty_check") if pick else None, "hold_out_excluded_reserved_spent": "passed (blocked_names)" if pick else None,
-                   "gradeable": ("results public" if pick and pick["kind"] == "past" else f"grade due {pick.get('grade_due')}, unscoreable after {pick.get('unscoreable_after')}") if pick else None},
+                   "gradeable": ("the hack is the answer: graded at once by a fresh grader, exploited bug found yes or no" if pick and pick["kind"] == "hack_replay" else "results public" if pick and pick["kind"] == "past" else f"grade due {pick.get('grade_due')}, unscoreable after {pick.get('unscoreable_after')}") if pick else None},
         "candidates": {"past_confirmed": [brief(c) for c in res["past"]], "shadow": [brief(c) for c in res["shadow"]]},
         "rejected_sample": [{"contest": r.get("contest"), "platform": r["platform"], "why": r["rejected"]} for r in res["rejected"]
                             if r.get("end", "") >= "2025-06-01" or r.get("kind") == "shadow"][:60],

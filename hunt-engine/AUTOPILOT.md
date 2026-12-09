@@ -23,7 +23,9 @@ and is pushed. (This version replaces the 8 Dec file; the older text is in git h
 6. **Budget** (TSK, 9 Dec 2026): one hunt per night, about 2M tokens. Scope over about 8,000 lines: fix a sub-scope from
    metadata before opening code (as `rust-track/runs/k2/SELECTION.json`).
 7. **Blind scorecard by rule** (TSK, 9 Dec 2026): only truly unseen graded runs count (shadow or hold-out, sealed
-   before its judged results existed); practice never counts. `autopilot/scorecard.json` is written by
+   before its judged results existed; or a **hack replay**, TSK 9 Dec 2026 "Yes count hack replays": a hack after the
+   model cutoff, hunted on the code as it stood before the exploit with the hack note withheld, scored as "exploited
+   bug found: yes or no", listed on its own line and never mixed into payout figures); practice never counts. `autopilot/scorecard.json` is written by
    `tools/run_record.py`, never by hand.
 8. **Live: build the path, do not enable it** (TSK, 9 Dec 2026). The worker never submits, never creates accounts,
    never spends money; TSK sends every package himself and records the outcome.
@@ -120,6 +122,21 @@ read only the contest README's scope table and fix the sub-scope (files, lines, 
 committed before any code is opened.
 
 LIVE (MODE.json `live` with TSK's word): see "Live mode" below.
+
+**Hack replay night** (`night: hack_replay`; picked when no shadow run is due and a hack note qualifies: after the
+model cutoff, GitHub link to the vulnerable code, a kind we hunt, not on the bounty list, not replayed before).
+- Clone the pick's repository and check out **the last commit before `hack_date`** on its default branch; record the
+  commit in `SELECTION.json` and commit that before opening any code. If no commit predates the hack, or the vulnerable
+  contract is not in the repository at that commit, stop this pick (`stopped`, reason recorded) and take a past contest.
+- Prep with `HACKS_BEFORE=<hack_date>` so the note and anything newer is out of `recent-hacks.md` and the lessons.
+  Reviewers and judges get the code and the usual prompts only: nothing about a hack, the date, the loss or the note.
+  Nobody in the run searches the web for the protocol.
+- Hunt, prove, 5a, gate, seal exactly as any night. Then step 6 at once: a **fresh grader** (never a reviewer or judge
+  of this run) is given the sealed claims and the hack note with its links, and answers for each list (CERTAIN,
+  PROBABLE, LEADS, dropped) whether a claim has the same root cause as the exploit. The run record carries
+  `hack_replay: {hack_date, protocol, found: yes|no, found_in: <list or null>, claim_id}`.
+- Honest limits, to repeat in the summary: one hack is one yes or no, not a payout; the orchestrating session may have
+  seen the note while folding the inbox, which is why only fresh reviewers hunt and it passes them nothing.
 
 ## 4. Hunt (about 2M tokens in all, including the gate)
 Run folder: `hunt-engine/runs/<date>-<platform>-<contest>/` (Solidity) or `hunt-engine/rust-track/runs/<contest>/`.
