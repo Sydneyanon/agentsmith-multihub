@@ -1179,3 +1179,36 @@ a.rv-card:hover, a.rv-card:focus-visible { border-color: var(--accent); }
 .hf button:focus-visible { outline: 2px solid var(--hf-g); outline-offset: 2px; }
 .hf-note { margin: 0; padding: 0 2px; font-family: var(--hf-sans); font-size: .8rem; color: #7fae8f; overflow-wrap: anywhere; }
 .hf-note.is-stale { color: var(--amber); font-weight: 600; } .hf-note[hidden] { display: none; }
+
+/* Submissions (0058; Bounties > Submissions): live packages the owner sends himself. Phone-first, one column, the Results panels
+   (.rs-*) and Today's cards (.td-*); nothing here may scroll the page sideways (long report lines wrap or scroll inside their box). */
+.subs { display: grid; gap: 12px; max-width: 560px; min-width: 0; }
+.sub-body { display: grid; gap: 14px; min-width: 0; }
+.sub-sum { margin: 0; font-family: var(--hud); font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sub-group { display: grid; gap: .5rem; min-width: 0; }
+.sub-count { background: var(--line2); color: var(--text); }
+.sub-row .td-t small { display: block; }
+.sub-row .sub-one { color: var(--text); }
+.sub-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 2px; }
+.sub-meta { font-family: var(--hud); font-size: .74rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sub-row.is-ready { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+.sub-row.is-more_info { border-color: color-mix(in srgb, var(--amber) 55%, transparent); }
+.sub-back { display: inline-flex; align-items: center; min-height: 44px; }
+.sub-detail { display: grid; gap: 12px; min-width: 0; }
+.sub-one-big { margin: 0; font-size: .95rem; overflow-wrap: anywhere; }
+.sub-callout { margin: 0; font-size: .9rem; }
+.sub-text { margin: 0; max-height: 55vh; overflow: auto; padding: 10px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); font-family: var(--hud); font-size: .8rem; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
+.sub-copy { min-height: 44px; }
+.sub-form { gap: 10px; }
+.sub-field { display: grid; gap: 4px; min-width: 0; } .sub-field[hidden] { display: none; }
+.sub-choices { border: 0; margin: 0; padding: 0; display: grid; gap: 6px; min-width: 0; }
+.sub-choice { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line2); border-radius: 10px; background: var(--bg2); color: var(--text) !important; font-size: .92rem !important; cursor: pointer; }
+.sub-choice input { width: 20px; height: 20px; min-height: 0; margin: 0; flex: 0 0 auto; accent-color: var(--accent); }
+.sub-choice:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--bg2)); }
+.sub-msg { margin: 0; color: var(--amber); } .sub-msg:empty { display: none; }
+.sub-reduced { margin: 0; }
+.sub-history ol { margin: 6px 0 0; padding-left: 1.1rem; display: grid; gap: 6px; font-size: .86rem; overflow-wrap: anywhere; }
+.sub-history li small { display: block; font-family: var(--hud); font-size: .72rem; }
+.sub-strip:empty { display: none; }
+.td-subs { display: flex; align-items: center; min-height: 44px; color: var(--accent); text-decoration: none; font-family: var(--hud); font-size: .82rem; overflow-wrap: anywhere; }
+.td-subs.has-ready { color: var(--text); } .td-subs:hover { text-decoration: underline; }

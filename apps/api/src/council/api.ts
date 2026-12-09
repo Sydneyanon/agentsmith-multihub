@@ -11,6 +11,7 @@ import { huntingList } from "../bounties/hunt-select.js";
 import { HackNoteError, hackNoteBody, hackQuery, listHackNotes, submitHackNote } from "../bounties/hack-notes.js";
 import { HuntProgressError, huntProgressBody, submitHuntProgress } from "../bounties/hunt-progress.js";
 import { assertNoLiveClaims, HuntResultsError, huntResultsBody, submitHuntResults } from "../bounties/hunt-results.js";
+import { acknowledgeOutcomes, ackBody, listLessons, outcomesFeed, SubmissionError, submissionBody, submitPackage } from "../bounties/submissions.js";
 import { CouncilTokenError, type TokenScope, issueParticipantToken, listParticipantTokens, participantTokenFromHeader, revokeParticipantToken, verifyParticipantToken } from "./tokens.js";
 
 /**
@@ -40,6 +41,12 @@ import { CouncilTokenError, type TokenScope, issueParticipantToken, listParticip
  * And (0057, hunt results), claude only: POST /v1/council/participant/hunt-results stores ONE row per hunt run (posted when sealed,
  * again when graded; 200 posts a day). A live run carries no claims (live claims belong only in the hunt reports). It fetches nothing
  * and starts nothing; the owner reads it on GET /v1/hunts/results (owner route).
+ * And (0058, submissions), claude only: POST /v1/council/participant/submissions stores ONE live run's ready-to-send package (live mode
+ * only, 50 posts a day; create-only: replaced only while ready, the reply never carries the report back, nothing the worker sends sets
+ * a status or an outcome). GET /v1/council/participant/outcomes reads the CLOSED submissions not yet acknowledged (report and proof
+ * included), POST /v1/council/participant/outcomes/ack acknowledges them with a lesson, which wipes the report and proof in the same
+ * transaction, and GET /v1/council/participant/lessons reads every stored lesson back. Nothing here sends anything anywhere: the owner
+ * sends every package himself and records the outcome on owner routes (/v1/hunts/submissions...).
  *
  * TOKEN SCOPES (0055): a council_post token reaches every participant route (each route still checks its participant). An x_scout
  * token (grok only) reaches EXACTLY the routes in SCOPE_ROUTES.x_scout and is refused (403 scope_not_allowed) everywhere else, including
@@ -64,6 +71,12 @@ const PARTICIPANT_ROUTES: Array<[string, RegExp]> = [
   ["POST", /^\/v1\/council\/participant\/hunt-progress$/],
   // 0057: the nightly hunt worker posts a run's result when sealed and when graded (claude only; one row per run, never fetched)
   ["POST", /^\/v1\/council\/participant\/hunt-results$/],
+  // 0058: the nightly hunt worker posts a live package, reads closed outcomes, acknowledges them with a lesson and reads its lessons back
+  // (claude only; create-only; the owner's submission routes are never participant routes)
+  ["POST", /^\/v1\/council\/participant\/submissions$/],
+  ["GET", /^\/v1\/council\/participant\/outcomes$/],
+  ["POST", /^\/v1\/council\/participant\/outcomes\/ack$/],
+  ["GET", /^\/v1\/council\/participant\/lessons$/],
   // 0055: grok posts a free-text hack note (grok only; append-only, never fetched)
   ["POST", /^\/v1\/council\/participant\/hack-notes$/],
   // the scheduled Claude hunting session reads what the owner ticked and Grok's hack notes (claude only; read-only)
@@ -121,6 +134,7 @@ export function councilFailure(reply: FastifyReply, error: unknown) {
   if (error instanceof HackNoteError) return reply.code(error.status).send({ error: error.code, message: error.message });
   if (error instanceof HuntProgressError) return reply.code(error.status).send({ error: error.code, message: error.message });
   if (error instanceof HuntResultsError) return reply.code(error.status).send({ error: error.code, message: error.message });
+  if (error instanceof SubmissionError) return reply.code(error.status).send({ error: error.code, message: error.message });
   if (error instanceof CouncilTokenError) return reply.code(400).send({ error: error.code, message: error.message });
   if (error instanceof z.ZodError) return reply.code(400).send({ error: "invalid_request", details: error.flatten() });
   throw error;
@@ -363,6 +377,49 @@ export function registerCouncilRoutes(app: FastifyInstance, pool: Pool | undefin
       const rejected = dbRejection(reply, error); if (rejected) return rejected;
       return councilFailure(reply, error);
     }
+  });
+  // 0058: submissions, outcomes and lessons are claude's alone (the nightly hunt worker); grok and gpt are refused before the body is
+  // read. SAFETY: a package describes an unfixed bug; no reply here echoes report, proof or lesson text except the outcomes feed of
+  // CLOSED submissions and the lessons route, and a database error is scrubbed before it can reach a log (scrubDbError).
+  const submissionsNotInstalled = (reply: FastifyReply, error: unknown) => (error as { code?: string }).code === "42P01"
+    ? reply.code(503).send({ error: "submissions_not_installed", message: "migration 0058_hunt_submissions is not applied in this database" }) : null;
+  app.post("/v1/council/participant/submissions", { onRequest: participantAuth, bodyLimit: 1024 * 1024 }, async (request, reply) => {
+    try {
+      const p = me(request);
+      if (p.participant !== "claude") return reply.code(403).send({ error: "participant_not_allowed", message: "only claude posts submissions" });
+      const b = submissionBody.parse(request.body ?? {});
+      return reply.code(201).send(await submitPackage(pool!, { participant: p.participant, tokenId: p.tokenId }, b));
+    } catch (error) {
+      const missing = submissionsNotInstalled(reply, error); if (missing) return missing;
+      const rejected = dbRejection(reply, error); if (rejected) return rejected;
+      return councilFailure(reply, error);
+    }
+  });
+  app.get("/v1/council/participant/outcomes", { onRequest: participantAuth }, async (request, reply) => {
+    try {
+      if (me(request).participant !== "claude") return reply.code(403).send({ error: "participant_not_allowed", message: "only claude reads outcomes" });
+      reply.header("cache-control", "no-store");
+      return await outcomesFeed(pool!);
+    } catch (error) { const missing = submissionsNotInstalled(reply, error); if (missing) return missing; return councilFailure(reply, error); }
+  });
+  app.post("/v1/council/participant/outcomes/ack", { onRequest: participantAuth, bodyLimit: 512 * 1024 }, async (request, reply) => {
+    try {
+      const p = me(request);
+      if (p.participant !== "claude") return reply.code(403).send({ error: "participant_not_allowed", message: "only claude acknowledges outcomes" });
+      const b = ackBody.parse(request.body ?? {});
+      return reply.code(200).send(await acknowledgeOutcomes(pool!, { participant: p.participant, tokenId: p.tokenId }, b));
+    } catch (error) {
+      const missing = submissionsNotInstalled(reply, error); if (missing) return missing;
+      const rejected = dbRejection(reply, error); if (rejected) return rejected;
+      return councilFailure(reply, error);
+    }
+  });
+  app.get("/v1/council/participant/lessons", { onRequest: participantAuth }, async (request, reply) => {
+    try {
+      if (me(request).participant !== "claude") return reply.code(403).send({ error: "participant_not_allowed", message: "only claude reads lessons" });
+      reply.header("cache-control", "no-store");
+      return await listLessons(pool!);
+    } catch (error) { const missing = submissionsNotInstalled(reply, error); if (missing) return missing; return councilFailure(reply, error); }
   });
   // 0055: hack notes are grok's alone; claude and gpt are refused before the body is read
   app.post("/v1/council/participant/hack-notes", { onRequest: participantAuth, bodyLimit: 32 * 1024 }, async (request, reply) => {

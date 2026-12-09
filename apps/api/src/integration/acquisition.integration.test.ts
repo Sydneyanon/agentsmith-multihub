@@ -340,6 +340,8 @@ describe.skipIf(skipIntegration)("repository acquisition over real Postgres", ()
       // live hunt progress (0056): one append-only event table, stored as text; nothing fetched, no acquisition table
       "0056_hunt_progress.sql",
       // hunt results (0057): one row per hunt run and its post log, stored as text; nothing fetched, no acquisition table
-      "0057_hunt_results.sql"]);
+      "0057_hunt_results.sql",
+      // submissions (0058): live packages, their status history and the private lessons, stored as text; nothing fetched, no acquisition table
+      "0058_hunt_submissions.sql"]);
   });
 });

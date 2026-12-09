@@ -11,6 +11,7 @@ import { decideSuggestion, listSuggestions, scoutRuns } from "./suggestions.js";
 import { huntReport, latestHuntReports, SLUG_RE } from "./hunt-reports.js";
 import { huntLive } from "./hunt-progress.js";
 import { huntResults } from "./hunt-results.js";
+import { ACTIONS, changeStatus, listSubmissions, PACKAGE_KEY_RE, SubmissionError, submissionDetail } from "./submissions.js";
 import { hackNote, hackQuery, listHackNotes } from "./hack-notes.js";
 import { HuntSelectError, huntingList, setHuntSelection } from "./hunt-select.js";
 import { BountyError } from "./types.js";
@@ -58,6 +59,16 @@ function xFeedFail(reply: FastifyReply, error: unknown) {
   const code = (error as { code?: unknown } | null)?.code;
   if (code === "42P01" || code === "42703") return reply.code(503).send({ error: "x_feed_not_installed", message: "migration 0055_x_bounty_feed is not applied in this database" });
   if (error instanceof HuntSelectError) return reply.code(error.status).send({ error: error.code, message: error.message });
+  return fail(reply, error);
+}
+
+/** 0058 submissions: a missing table means the migration is not applied; a value the database refused is 400 (only its constraint name) */
+function submissionsFail(reply: FastifyReply, error: unknown) {
+  const e = error as { code?: unknown; constraint?: unknown } | null;
+  if (e?.code === "42P01") return reply.code(503).send({ error: "submissions_not_installed", message: "migration 0058_hunt_submissions is not applied in this database" });
+  if (error instanceof SubmissionError) return reply.code(error.status).send({ error: error.code, message: error.message });
+  if (typeof e?.code === "string" && ["23514", "23502", "22001", "22007", "22008", "22P02"].includes(e.code))
+    return reply.code(400).send({ error: "invalid_request", message: "the database refused a value in this entry", constraint: typeof e.constraint === "string" ? e.constraint : null });
   return fail(reply, error);
 }
 
@@ -166,6 +177,31 @@ export function registerBountyRoutes(app: FastifyInstance, pool: Pool | undefine
   app.get("/v1/hunts/results", async (_request, reply) => {
     if (need(reply)) return reply;
     try { reply.header("cache-control", "no-store"); return await huntResults(pool!); } catch (error) { return fail(reply, error); }
+  });
+  // 0058 submissions (a live hunt's ready-to-send packages): owner only, behind the hub login like every /v1 route; never public. The
+  // list carries no report, proof or lesson text; the detail does (it is the owner's to copy and send). Status changes follow the flow
+  // in submissions.ts (ready -> sent | not_sending; sent -> more_info | paid | duplicate | rejected; closed is final). The hub sends nothing.
+  app.get("/v1/hunts/submissions", async (_request, reply) => {
+    if (need(reply)) return reply;
+    try { reply.header("cache-control", "no-store"); return await listSubmissions(pool!); } catch (error) { return submissionsFail(reply, error); }
+  });
+  const keyParam = z.object({ key: z.string().regex(PACKAGE_KEY_RE) }).strict();
+  app.get("/v1/hunts/submissions/:key", async (request, reply) => {
+    if (need(reply)) return reply;
+    try {
+      const p = keyParam.parse(request.params);
+      const d = await submissionDetail(pool!, p.key);
+      reply.header("cache-control", "no-store");
+      return d ?? reply.code(404).send({ error: "not_found", message: "no submission with this key" });
+    } catch (error) { return submissionsFail(reply, error); }
+  });
+  app.post("/v1/hunts/submissions/:key/:action", { bodyLimit: 16 * 1024 }, async (request, reply) => {
+    if (need(reply)) return reply;
+    try {
+      const p = z.object({ key: z.string().regex(PACKAGE_KEY_RE), action: z.enum(ACTIONS) }).strict().parse(request.params);
+      reply.header("cache-control", "no-store");
+      return await changeStatus(pool!, p.key, p.action, request.body ?? {});
+    } catch (error) { return submissionsFail(reply, error); }
   });
   // 0055: the owner's hunt tick. GET lists what is selected now (the hunting loop reads it) and the last 100 changes; owner only.
   app.get("/v1/bounties/hunting", async (_request, reply) => {

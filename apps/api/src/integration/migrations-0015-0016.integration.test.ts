@@ -136,9 +136,9 @@ describe.skipIf(skipIntegration)("migrations 0015 and 0016: upgrade from the PRO
     expect((await db.ownerPool.query("SELECT count(*)::int AS n FROM hypothesis_evaluation_keys")).rows[0].n).toBe(counts.e - 1);
   });
 
-  it("the shipped migration list is 0001-0008, 0011-0017, 0034-0036, 0049, 0050, 0051, 0052, 0053, 0054, 0055, 0056 and 0057; the drafts stay out; every migration from 0015 has a rollback", () => {
-    expect(all.map((f) => f.slice(0, 4))).toEqual(["0001", "0002", "0003", "0004", "0005", "0006", "0007", "0008", "0011", "0012", "0013", "0014", "0015", "0016", "0017", "0034", "0035", "0036", "0049", "0050", "0051", "0052", "0053", "0054", "0055", "0056", "0057"]);
-    for (const n of ["0015_worker_api", "0016_research_independence", "0017_bounty_project_announced", "0034_research_approvals", "0035_research_approval_signatures", "0036_research_policy_approvals", "0049_council", "0050_research_mode", "0051_autopilot_starts", "0052_council_work_threads", "0053_bounty_suggestions", "0054_hunt_reports", "0055_x_bounty_feed", "0056_hunt_progress", "0057_hunt_results"]) expect(readdirSync(join(REPO_ROOT, "db", "rollbacks"))).toContain(`${n}.rollback.sql`);
+  it("the shipped migration list is 0001-0008, 0011-0017, 0034-0036, 0049, 0050, 0051, 0052, 0053, 0054, 0055, 0056, 0057 and 0058; the drafts stay out; every migration from 0015 has a rollback", () => {
+    expect(all.map((f) => f.slice(0, 4))).toEqual(["0001", "0002", "0003", "0004", "0005", "0006", "0007", "0008", "0011", "0012", "0013", "0014", "0015", "0016", "0017", "0034", "0035", "0036", "0049", "0050", "0051", "0052", "0053", "0054", "0055", "0056", "0057", "0058"]);
+    for (const n of ["0015_worker_api", "0016_research_independence", "0017_bounty_project_announced", "0034_research_approvals", "0035_research_approval_signatures", "0036_research_policy_approvals", "0049_council", "0050_research_mode", "0051_autopilot_starts", "0052_council_work_threads", "0053_bounty_suggestions", "0054_hunt_reports", "0055_x_bounty_feed", "0056_hunt_progress", "0057_hunt_results", "0058_hunt_submissions"]) expect(readdirSync(join(REPO_ROOT, "db", "rollbacks"))).toContain(`${n}.rollback.sql`);
     expect(readFileSync(join(REPO_ROOT, "db", "migrations", "0016_research_independence.sql"), "utf8").replace(/--.*$/gm, "")).not.toMatch(/hypothesis_outcome|missed_in_runs/); // R3b stays a draft
   });
 });
