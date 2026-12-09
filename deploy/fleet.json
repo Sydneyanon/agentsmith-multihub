@@ -31,14 +31,17 @@
       "cmd": [
         "dist/apps/api/src/bounties/enrich-main.js",
         "--max",
-        "10"
+        "50"
       ],
       "gate": "deploy + production write",
       "requires": [
         "migration 0014 applied",
         "sherlock/hackenproof enabled"
       ],
-      "note": "Created 2026-12-03 (owner: 'Yes, daily'). Machine 8d9269be207118, syd, shared-cpu-1x 512 MB, schedule daily, restart no, image b03b552 (sha256:27476d17...). First run 2026-12-03 01:43 UTC: 10 attempted, 7 enriched, 13 verified repositories, exit 0. Reads official Sherlock/HackenProof pages (robots-checked) and public GitHub metadata; never starts research."
+      "note": "Created 2026-12-03 (owner: 'Yes, daily'). Machine 8d9269be207118, syd, shared-cpu-1x 512 MB, schedule daily, restart no, image b03b552 (sha256:27476d17...). First run 2026-12-03 01:43 UTC: 10 attempted, 7 enriched, 13 verified repositories, exit 0. Reads official Sherlock/HackenProof pages (robots-checked) and public GitHub metadata; never starts research. 2026-12-09 (TSK: \"Do all 3\"): --max raised from 10 to 50 a run; recreated on the release image because Fly could not update it in place (insufficient memory on its host). From this release it also runs the project-side repository lookup (--project-max default 25, GitHub API only).",
+      "env": {
+        "DATABASE_CONNECT_TIMEOUT_MS": "30000"
+      }
     },
     {
       "name": "autopilot",
