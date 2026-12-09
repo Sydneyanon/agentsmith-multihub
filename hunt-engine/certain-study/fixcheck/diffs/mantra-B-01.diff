@@ -1,0 +1,16 @@
+diff --git a/contracts/pool-manager/src/manager/commands.rs b/contracts/pool-manager/src/manager/commands.rs
+index 809497b..2280728 100644
+--- a/contracts/pool-manager/src/manager/commands.rs
++++ b/contracts/pool-manager/src/manager/commands.rs
+@@ -135,6 +135,11 @@ pub fn create_pool(
+     // Verify pool fees
+     pool_fees.is_valid()?;
+ 
++    // Verify the stableswap amplification factor is within sane bounds
++    if let PoolType::StableSwap { amp } = &pool_type {
++        ensure!(*amp > 0 && *amp <= 1_000_000, cosmwasm_std::StdError::generic_err("invalid amp"));
++    }
++
+     let identifier = if let Some(id) = pool_identifier {
+         format!("{EXPLICIT_POOL_ID_PREFIX}{id}")
+     } else {

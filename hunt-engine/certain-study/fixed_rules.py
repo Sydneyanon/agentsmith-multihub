@@ -2,6 +2,8 @@
 import json, sys
 sys.argv = ["x"]; import analyse as A
 RULES = {
+ "PROPOSED CERTAIN (E1-E4 + no same-root known issue + direct claim)": ["R:unmodified_code", "R:actor_unprivileged", "R:asserts_loss_or_accounting", "R:harm_not_dust", "R:not_known_both", "C:first_pass_reviewer"],
+ "PROPOSED + refuter not high": ["R:unmodified_code", "R:actor_unprivileged", "R:asserts_loss_or_accounting", "R:harm_not_dust", "R:not_known_both", "C:first_pass_reviewer", "R:refuter_no_high"],
  "PROPOSED (E1-E4 + no same-root known issue)": ["R:unmodified_code", "R:actor_unprivileged", "R:asserts_loss_or_accounting", "R:harm_not_dust", "R:not_known_both"],
  "E3: unprivileged + asserts numeric loss/accounting + not dust": ["R:actor_unprivileged", "R:asserts_loss_or_accounting", "R:harm_not_dust"],
  "E4: E3 + refuter not 'high'": ["R:actor_unprivileged", "R:asserts_loss_or_accounting", "R:harm_not_dust", "R:refuter_no_high"],

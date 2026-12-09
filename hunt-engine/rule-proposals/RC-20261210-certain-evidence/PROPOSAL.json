@@ -1,0 +1,33 @@
+{
+ "id": "RC-20261210-certain-evidence",
+ "status": "QUEUED, not registered: the candidate slot holds RC-20261209-judge-reasons (one at a time). Register only when the slot is free: python3 hunt-engine/tools/rule_candidate.py register hunt-engine/rule-proposals/RC-20261210-certain-evidence/PROPOSAL.json",
+ "weakness": "CERTAIN rests on two model judges both saying VALID, i.e. on opinion. On the four graded runs (hunt-engine/certain-study/STUDY.md) 'both judges VALID' held 11 claims (9 matched) and was EMPTY on K2 (run 2026-12-09-c4-2026-04-k2), where the hunt found 10 judged bugs, 5 of them High. A CERTAIN made of checkable evidence (E1-E7) would have held 20 claims (18 matched) incl. 3 K2 bugs.",
+ "from_run": "2026-12-09-c4-2026-04-k2",
+ "from_run_kind": "past (practice): every contest below is where the candidate was tuned, never its test",
+ "tuned_on": [
+  "2025-07-cap",
+  "2024-11-mantra-dex",
+  "2026-04-k2",
+  "2026-04-monetrix"
+ ],
+ "replaces": {
+  "validity_gate": {
+   "path": "hunt-engine/rule-proposals/RC-20261210-certain-evidence/VALIDITY-GATE-v5-certain-evidence.md",
+   "version": "5-candidate",
+   "section": "# Validity gate, Version 5 candidate: CERTAIN by evidence"
+  }
+ },
+ "changes": "List definitions only (v4 Rule 5 replaced by E1-E7 for CERTAIN, new PROBABLE (a)-(c)); adds two blind readers (prompts/blind-reader.md) and a fix-check agent (prompts/fix-check.md) for E1-E4 claims. Hunt prompts, drop rule and judge prompt unchanged.",
+ "arms": "current arm: VALIDITY-GATE.md v4 lists; candidate arm: this file's lists on the same claims. Readers and fix-check are blind to both arms' gate verdicts; both arms' lists sealed in the same commit (AUTOPILOT step 4).",
+ "tools": [
+  "hunt-engine/certain-study/prompts/blind-reader.md",
+  "hunt-engine/certain-study/prompts/fix-check.md",
+  "hunt-engine/certain-study/build_blind_inputs.py",
+  "hunt-engine/certain-study/lists_v5.py"
+ ],
+ "cost_per_run_tokens_estimate": "readers 2 x ~4k tokens per claim (20-40 claims: ~160-320k); fix-check ~11k per E1-E4 claim (~5-12 claims: ~55-130k). Measured in this study: readers 1.2M for 128 claims, fix-check 355k for 31 claims.",
+ "expected": "in-sample (fitted on these four contests): CERTAIN 18/20 = 0.90 (95% CI 0.70-0.97). Not reached out of sample by any rule the search picked (leave-one-contest-out pooled 0.36-0.75). Expect lower than 0.90 on new contests.",
+ "condition": "CONDITION (written 9 Dec 2026, before any candidate exists or is tested): on the next graded UNSEEN run (shadow or hold-out, sealed before its judged results were public; run_record.scorecard_rule) whose contest is not in the candidate's tuned_on list, both arms sealed in the same commit: adopt iff candidate matched payout in CERTAIN+PROBABLE > current matched payout in CERTAIN+PROBABLE and candidate precision in CERTAIN+PROBABLE >= current precision in CERTAIN+PROBABLE (precision = matched claims / claims; an empty CERTAIN+PROBABLE has precision 1.0: nothing wrong was put forward). Otherwise the candidate FAILS: it is recorded (RESULT.json) and kept, and the slot is freed. If the run had no judged High/Medium in the hunted scope the result is \"no contest\": the candidate waits for the next unseen graded run. A practice run never decides: it can only be where a candidate was tuned.",
+ "condition_source": "tools/rule_candidate.py docstring / RULES-CURRENT.json candidate.condition (fixed 9 Dec 2026 before any candidate); copied, not rewritten",
+ "written_on": "2026-12-09"
+}

@@ -1,0 +1,95 @@
+diff --git a/contracts/a-token/src/contract.rs b/contracts/a-token/src/contract.rs
+index 022837d..07b0780 100644
+--- a/contracts/a-token/src/contract.rs
++++ b/contracts/a-token/src/contract.rs
+@@ -231,6 +231,7 @@ impl ATokenContract {
+             .ok_or(TokenError::TransferFailed)?;
+         storage::set_scaled_balance(&env, &on_behalf_of, &new_scaled_balance);
+ 
++        let total_supply_before = state.total_supply_scaled;
+         // F-19
+         state.total_supply_scaled = state
+             .total_supply_scaled
+@@ -246,7 +247,7 @@ impl ATokenContract {
+         );
+ 
+         // Update incentives after minting (supply rewards)
+-        Self::handle_incentives_action(&env, &pool_address, &underlying_asset, &on_behalf_of, 0)?;
++        Self::handle_incentives_action(&env, &pool_address, &underlying_asset, &on_behalf_of, 0, Some(total_supply_before))?;
+ 
+         Ok((is_first_supply, new_scaled_balance, state.total_supply_scaled))
+     }
+@@ -290,6 +291,7 @@ impl ATokenContract {
+             .ok_or(TokenError::InsufficientBalance)?;
+         storage::set_scaled_balance(&env, &on_behalf_of, &new_scaled_balance);
+ 
++        let total_supply_before = state.total_supply_scaled;
+         // F-19
+         state.total_supply_scaled = state
+             .total_supply_scaled
+@@ -308,7 +310,7 @@ impl ATokenContract {
+         );
+ 
+         // Update incentives after burning (supply rewards)
+-        Self::handle_incentives_action(&env, &pool_address, &underlying_asset, &on_behalf_of, 0)?;
++        Self::handle_incentives_action(&env, &pool_address, &underlying_asset, &on_behalf_of, 0, Some(total_supply_before))?;
+ 
+         Ok((new_scaled_balance == 0, state.total_supply_scaled))
+     }
+@@ -414,6 +416,7 @@ impl ATokenContract {
+             .ok_or(TokenError::InsufficientBalance)?;
+         storage::set_scaled_balance(&env, &on_behalf_of, &new_scaled_balance);
+ 
++        let total_supply_before = state.total_supply_scaled;
+         // F-19
+         state.total_supply_scaled = state
+             .total_supply_scaled
+@@ -435,7 +438,7 @@ impl ATokenContract {
+         );
+ 
+         // Update incentives after burning (supply rewards)
+-        Self::handle_incentives_action(&env, &pool_address, &underlying_asset, &on_behalf_of, 0)?;
++        Self::handle_incentives_action(&env, &pool_address, &underlying_asset, &on_behalf_of, 0, Some(total_supply_before))?;
+ 
+         // Transfer underlying to target (same logic as transfer_underlying_to)
+         let mut transfer_args = Vec::new(&env);
+@@ -516,8 +519,8 @@ impl ATokenContract {
+         // total_supply_scaled unchanged (transfer, not mint/burn)
+ 
+         // Update incentives for both parties
+-        Self::handle_incentives_action(&env, &state.pool_address, &state.underlying_asset, &from, 0)?;
+-        Self::handle_incentives_action(&env, &state.pool_address, &state.underlying_asset, &to, 0)?;
++        Self::handle_incentives_action(&env, &state.pool_address, &state.underlying_asset, &from, 0, None)?;
++        Self::handle_incentives_action(&env, &state.pool_address, &state.underlying_asset, &to, 0, None)?;
+ 
+         env.events().publish(
+             (symbol_short!("liq_xfer"), from, to),
+@@ -670,8 +673,8 @@ impl ATokenContract {
+         storage::set_scaled_balance(&env, &to, &new_to_balance);
+ 
+         // N-03
+-        Self::handle_incentives_action(&env, &state.pool_address, &state.underlying_asset, &from, 0)?;
+-        Self::handle_incentives_action(&env, &state.pool_address, &state.underlying_asset, &to, 0)?;
++        Self::handle_incentives_action(&env, &state.pool_address, &state.underlying_asset, &from, 0, None)?;
++        Self::handle_incentives_action(&env, &state.pool_address, &state.underlying_asset, &to, 0, None)?;
+ 
+         env.events().publish(
+             (symbol_short!("transfer"), from, to),
+@@ -755,6 +758,7 @@ impl ATokenContract {
+         _underlying_asset: &Address,
+         user: &Address,
+         reward_type: u32,
++        total_supply_before: Option<i128>,
+     ) -> Result<(), TokenError> {
+         // Get incentives contract address from local cache only
+         // Pool sets this during initialization/updates to avoid re-entry
+@@ -766,7 +770,8 @@ impl ATokenContract {
+         // S-04
+         let user_balance = safe_i128_to_u128(env, storage::get_scaled_balance(env, user));
+         let state = storage::get_state(env)?;
+-        let total_supply = safe_i128_to_u128(env, state.total_supply_scaled);
++        // use the supply that was outstanding during the elapsed period (pre-action)
++        let total_supply = safe_i128_to_u128(env, total_supply_before.unwrap_or(state.total_supply_scaled));
+ 
+         // Asset determined by token_address (this contract), following Aave's pattern
+         // If token not registered, call is a no-op (safe for anyone to call)

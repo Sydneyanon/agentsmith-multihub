@@ -1,0 +1,12 @@
+diff --git a/contracts/farm-manager/src/position/commands.rs b/contracts/farm-manager/src/position/commands.rs
+index 4d03026..832a4d2 100644
+--- a/contracts/farm-manager/src/position/commands.rs
++++ b/contracts/farm-manager/src/position/commands.rs
+@@ -352,6 +352,7 @@ pub(crate) fn withdraw_position(
+         let unique_farm_owners: Vec<Addr> = farms
+             .iter()
+             .map(|farm| farm.owner.clone())
++            .filter(|owner| owner != position.receiver)
+             .collect::<HashSet<_>>()
+             .into_iter()
+             .collect();

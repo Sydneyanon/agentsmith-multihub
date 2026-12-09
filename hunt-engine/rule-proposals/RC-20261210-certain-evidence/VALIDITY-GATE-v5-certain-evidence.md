@@ -10,7 +10,7 @@ Under v3 and v4 CERTAIN needs both judges VALID. On the four graded runs that he
 **no claim at all** on K2, where the hunt found 10 judged bugs. CERTAIN should rest on evidence a third party can check
 by reading the test and re-running it, not on whether two judges were persuaded.
 
-## CERTAIN (all five, each recorded per claim with its evidence)
+## CERTAIN (all seven, each recorded per claim with its evidence)
 - **E1 Replays on unmodified code.** The proof test passes on the scope commit with no in-scope file edited (`git diff
   --stat <scope commit> -- <in-scope paths>` is empty; test, mocks of OUTSIDE systems and test-crate glue allowed).
 - **E2 Ordinary attacker.** No privileged role acts in the harm path (admin, owner, operator, keeper, guardian,
@@ -25,17 +25,30 @@ by reading the test and re-running it, not on whether two judges were persuaded.
 - **E5 The fix flips the test.** The smallest fix of the stated root cause in in-scope source makes the test fail at
   its harm assertion (`fix-check`, below). A test that still passes with the root cause fixed shows something else.
 
+- **E6 Direct claim.** The claim is a single finding with its own test, not a chain assembled from other reviewers'
+  facts (in the current pipeline: written by the first-pass reviewer; chain-step claims go to PROBABLE at most). In the
+  study 5 of the 7 unmatched claims that met E1-E4 were chain-step claims.
+- **E7 No same-root known issue.** The two blind readers do not both quote a README / linked known-issue / cited-audit
+  sentence with the same root cause (v4 Rule 1). One reader alone saying "known" is recorded and shown, not decisive.
+  (Measured this way; a gate judge's known-issue ruling is shown as the doubt but does not remove the claim: on K2 the
+  judges' known-issue rulings removed two paid Highs.)
+
 An **eligibility note** (V12/bot listed, live-code exception) is shown next to a CERTAIN claim; it no longer keeps a
-claim out of CERTAIN (K2 paid four V12-listed bugs; Monetrix A-C02 would not have met E2 or E3 anyway). A judge's or
-reader's **same-root known-issue quote** (VALIDITY-GATE v4 Rule 1) still removes a claim from CERTAIN.
+claim out of CERTAIN (K2 paid four V12-listed bugs; Monetrix A-C02 would not have met E2 or E3 anyway). TSK decides whether
+to send a CERTAIN claim that carries an eligibility note.
 
 ## PROBABLE
-Not CERTAIN, and either (a) one gate judge VALID (non-borderline), or (b) E1, E2 and E5 hold and the test asserts a
-permanent denial (revert) with the amount locked stated in the claim, or (c) E1-E4 hold but E5 was not run or could not
-be written. One stated doubt per entry: the first unmet E-condition.
+Not CERTAIN, and either (a) one gate judge VALID (non-borderline), or (b) E1-E4 and E7 hold (chain-step claims,
+or E5 not run / no fix writable), or (c) E1, E2, E5 hold and the test asserts a permanent denial (revert) with the
+amount locked stated in the claim. One stated doubt per entry: the first unmet E-condition.
 
 ## LEADS
 Everything else seen and not dropped (as v4).
+
+**What E5 does and does not do (measured):** on 31 sampled claims the minimal fix flipped the test for 12 of 12 matched
+and 16 of 19 unmatched claims. E5 shows the test really exercises the stated root cause (one test, MANTRA C-08, still
+passed with the cause fixed); it does **not** separate real bugs from invalid ones. It stays in CERTAIN because it is
+what lets a third party check the claim (the diff names the faulty line), not because it raises precision.
 
 ## Procedure the worker runs (after the seal of the claims, before the lists)
 1. Replay (E1): the run's replay log; plus `git -C <clone> diff --stat <scope commit> -- <in-scope dirs>` must be empty.

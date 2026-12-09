@@ -1,0 +1,18 @@
+diff --git a/contracts/kinetic-router/src/router.rs b/contracts/kinetic-router/src/router.rs
+index 5b3ea8e..7f6f016 100644
+--- a/contracts/kinetic-router/src/router.rs
++++ b/contracts/kinetic-router/src/router.rs
+@@ -1277,7 +1277,12 @@ impl KineticRouterContract {
+             crate::price::verify_oracle_price_exists_and_nonzero(&env, &asset)?;
+ 
+             let mut user_config = storage::get_user_configuration(&env, &caller);
+-            user_config.set_using_as_collateral(k2_shared::safe_reserve_id(&env, reserve_data.id), true);
++            let rid = k2_shared::safe_reserve_id(&env, reserve_data.id);
++            if !user_config.is_using_as_collateral(rid) && !user_config.is_borrowing(rid)
++                && user_config.count_active_reserves() >= storage::MAX_USER_RESERVES {
++                panic_with_error!(&env, k2_shared::UserReserveError::MaxUserReservesExceeded);
++            }
++            user_config.set_using_as_collateral(rid, true);
+             storage::set_user_configuration(&env, &caller, &user_config);
+         } else {
+             // C-02

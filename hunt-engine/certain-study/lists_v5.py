@@ -21,12 +21,13 @@ for i in op:
          "E2": both(i, "actor_unprivileged", {"yes"}),
          "E3": both(i, "harm_assert", {"loss-numeric", "accounting-numeric"}),
          "E4": first(op[i].get("harm_size")) not in ("dust", "none") and first(fa[i].get("harm_size")) not in ("dust", "none"),
-         "E5": (fx.get(i) or {}).get("result") == "flips"}
+         "E5": (fx.get(i) or {}).get("result") == "flips",
+         "E6": i.startswith("A-")}  # direct claim: first-pass reviewer (chain-step claims are B/C/D)
     known = both(i, "intended_same_root", {"yes"})
     one_valid = any(v == "VALID" and not bl for v, bl in judge.get(i, []))
     dos_permanent = both(i, "harm_assert", {"revert-or-dos"}) and both(i, "harm_recoverable", {"permanent"})
     if all(e.values()) and not known: L = "CERTAIN"
-    elif (one_valid or (e["E1"] and e["E2"] and e["E5"] and dos_permanent) or (all(e[k] for k in ("E1", "E2", "E3", "E4")) and i not in fx)) and not known: L = "PROBABLE"
+    elif (one_valid or (e["E1"] and e["E2"] and e["E5"] and dos_permanent) or all(e[k] for k in ("E1", "E2", "E3", "E4"))) and not known: L = "PROBABLE"
     else: L = "LEADS"
     doubt = next((k for k, v in e.items() if not v), "known issue (same root, quoted)" if known else None)
     out[i] = dict(list=L, evidence=e, doubt=doubt, refuter=[op[i].get("refuter_text"), fa[i].get("refuter_text")])

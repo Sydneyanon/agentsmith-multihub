@@ -1,0 +1,14 @@
+diff --git a/contracts/pool-manager/src/math.rs b/contracts/pool-manager/src/math.rs
+index 2f512bc..56b5bd1 100644
+--- a/contracts/pool-manager/src/math.rs
++++ b/contracts/pool-manager/src/math.rs
+@@ -40,6 +40,9 @@ impl Decimal256Helper for Decimal256 {
+     fn to_uint256_with_precision(&self, precision: u32) -> Result<Uint256, ContractError> {
+         let value = self.atomics();
+ 
++        if precision > self.decimal_places() {
++            return Ok(value.checked_mul(10u128.pow(precision - self.decimal_places()).into())?);
++        }
+         Ok(value.checked_div(10u128.pow(self.decimal_places() - precision).into())?)
+     }
+ }

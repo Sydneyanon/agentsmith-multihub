@@ -1,0 +1,27 @@
+diff --git a/contracts/kinetic-router/src/swap.rs b/contracts/kinetic-router/src/swap.rs
+index 45f9216..04f1597 100644
+--- a/contracts/kinetic-router/src/swap.rs
++++ b/contracts/kinetic-router/src/swap.rs
+@@ -308,8 +308,8 @@ pub fn swap_collateral(
+         mint_args,
+     );
+ 
+-    let (to_user_new_scaled_balance, to_supply_scaled) = match mint_result {
+-        Ok(Ok((_is_first, user_scaled_bal, total_supply_scaled))) => (user_scaled_bal, total_supply_scaled),
++    let (to_is_first, to_user_new_scaled_balance, to_supply_scaled) = match mint_result {
++        Ok(Ok((is_first, user_scaled_bal, total_supply_scaled))) => (is_first, user_scaled_bal, total_supply_scaled),
+         Ok(Err(_)) | Err(_) => {
+             return Err(KineticRouterError::ATokenMintFailed)
+         }
+@@ -317,7 +317,10 @@ pub fn swap_collateral(
+ 
+     // Update user configuration to use new asset as collateral
+     // Price validation moved into validate_swap_health_factor (saves 1 oracle cross-contract call)
+-    user_config.set_using_as_collateral(k2_shared::safe_reserve_id(&env, updated_to_reserve_data.id), true);
++    // Only enable on a first supply; preserve the user's existing preference otherwise
++    if to_is_first {
++        user_config.set_using_as_collateral(k2_shared::safe_reserve_id(&env, updated_to_reserve_data.id), true);
++    }
+ 
+     // If user withdrew entire position from from_asset, disable it as collateral.
+     // Use new_user_scaled_balance from burn return (more accurate than subtraction, no rounding drift).

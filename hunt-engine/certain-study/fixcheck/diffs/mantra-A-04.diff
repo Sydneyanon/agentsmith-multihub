@@ -1,0 +1,36 @@
+diff --git a/contracts/pool-manager/src/liquidity/commands.rs b/contracts/pool-manager/src/liquidity/commands.rs
+index 65e056a..c0aebda 100644
+--- a/contracts/pool-manager/src/liquidity/commands.rs
++++ b/contracts/pool-manager/src/liquidity/commands.rs
+@@ -231,10 +231,18 @@ pub fn provide_liquidity(
+                 }
+             }
+             PoolType::StableSwap { amp: amp_factor } => {
++                // normalise amounts to the same precision before computing the invariant
++                let max_dec = *pool.asset_decimals.iter().max().unwrap_or(&0);
++                let normalize = |cs: &[Coin]| -> Result<Vec<Coin>, ContractError> {
++                    cs.iter().map(|c| {
++                        let i = pool.assets.iter().position(|a| a.denom == c.denom).ok_or(ContractError::AssetMismatch)?;
++                        Ok(Coin { denom: c.denom.clone(), amount: c.amount.checked_mul(Uint128::new(10u128.pow(u32::from(max_dec - pool.asset_decimals[i]))))? })
++                    }).collect()
++                };
+                 if total_share == Uint128::zero() {
+                     // Make sure at least MINIMUM_LIQUIDITY_AMOUNT is deposited to mitigate the risk of the first
+                     // depositor preventing small liquidity providers from joining the pool
+-                    let share = Uint128::try_from(compute_d(amp_factor, &deposits).unwrap())?
++                    let share = Uint128::try_from(compute_d(amp_factor, &normalize(&deposits)?).unwrap())?
+                         .saturating_sub(MINIMUM_LIQUIDITY_AMOUNT);
+ 
+                     // share should be above zero after subtracting the min_lp_token_amount
+@@ -257,9 +265,9 @@ pub fn provide_liquidity(
+                     compute_lp_mint_amount_for_stableswap_deposit(
+                         amp_factor,
+                         // pool_assets hold the balances before the deposit was made
+-                        &pool_assets,
++                        &normalize(&pool_assets)?,
+                         // add the deposit to the pool_assets to calculate the new balances
+-                        &add_coins(pool_assets.clone(), deposits.clone())?,
++                        &normalize(&add_coins(pool_assets.clone(), deposits.clone())?)?,
+                         total_share,
+                     )?
+                     .ok_or(ContractError::StableLpMintError)?

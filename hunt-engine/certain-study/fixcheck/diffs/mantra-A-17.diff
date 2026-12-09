@@ -1,0 +1,33 @@
+diff --git a/contracts/pool-manager/src/liquidity/commands.rs b/contracts/pool-manager/src/liquidity/commands.rs
+index 65e056a..680bf05 100644
+--- a/contracts/pool-manager/src/liquidity/commands.rs
++++ b/contracts/pool-manager/src/liquidity/commands.rs
+@@ -54,7 +54,7 @@ pub fn provide_liquidity(
+     let mut pool = get_pool_by_identifier(&deps.as_ref(), &pool_identifier)?;
+ 
+     let mut pool_assets = pool.assets.clone();
+-    let deposits = aggregate_coins(info.funds.clone())?;
++    let mut deposits = aggregate_coins(info.funds.clone())?;
+ 
+     ensure!(!deposits.is_empty(), ContractError::EmptyAssets);
+ 
+@@ -227,7 +227,18 @@ pub fn provide_liquidity(
+                         );
+                     }
+ 
+-                    std::cmp::min(asset_shares[0], asset_shares[1])
++                    let share = std::cmp::min(asset_shares[0], asset_shares[1]);
++                    // refund the excess of the asset deposited above the min share ratio
++                    for deposit in deposits.iter_mut() {
++                        let pool_amount = pool_assets.iter().find(|a| a.denom == deposit.denom).ok_or(ContractError::AssetMismatch)?.amount;
++                        let used = share.checked_mul_ceil((pool_amount, total_share)).map_err(|e| cosmwasm_std::StdError::generic_err(e.to_string()))?.min(deposit.amount);
++                        let excess = deposit.amount.checked_sub(used)?;
++                        if !excess.is_zero() {
++                            messages.push(cosmwasm_std::BankMsg::Send { to_address: receiver.clone(), amount: coins(excess.u128(), deposit.denom.clone()) }.into());
++                            deposit.amount = used;
++                        }
++                    }
++                    share
+                 }
+             }
+             PoolType::StableSwap { amp: amp_factor } => {

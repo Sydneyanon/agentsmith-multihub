@@ -1,0 +1,30 @@
+diff --git a/contracts/kinetic-router/src/liquidation.rs b/contracts/kinetic-router/src/liquidation.rs
+index bdb7f10..0565eea 100644
+--- a/contracts/kinetic-router/src/liquidation.rs
++++ b/contracts/kinetic-router/src/liquidation.rs
+@@ -609,6 +609,25 @@ fn internal_liquidation_call(
+             // Track bad debt as deficit instead of socializing to depositors
+             storage::add_reserve_deficit(env, &debt_asset, remaining_debt_u128);
+ 
++            // No collateral left at all: every other debt of the user is bad debt too
++            let mut cfg = storage::get_user_configuration(env, &user);
++            if !(0..64u8).any(|i| cfg.is_using_as_collateral(i)) {
++                let debt_id = k2_shared::safe_reserve_id(env, updated_debt_reserve_data.id);
++                for i in 0..64u8 {
++                    if i == debt_id || !cfg.is_borrowing(i) { continue; }
++                    let other = storage::get_reserve_address_by_id(env, i as u32).ok_or(KineticRouterError::ReserveNotFound)?;
++                    let rd = storage::get_reserve_data(env, &other)?;
++                    let scaled: u128 = env.invoke_contract(&rd.debt_token_address, &Symbol::new(env, "scaled_balance_of"), soroban_sdk::vec![env, user.to_val()]);
++                    let amt = ray_mul(env, scaled, rd.variable_borrow_index)?;
++                    if amt > 0 {
++                        let _: (bool, i128, i128) = env.invoke_contract(&rd.debt_token_address, &Symbol::new(env, "burn_scaled"), soroban_sdk::vec![env, env.current_contract_address().to_val(), user.to_val(), amt.into_val(env), rd.variable_borrow_index.into_val(env)]);
++                        storage::add_reserve_deficit(env, &other, amt);
++                    }
++                    cfg.set_borrowing(i, false);
++                }
++                storage::set_user_configuration(env, &user, &cfg);
++            }
++
+             remaining_debt_balance = 0;
+ 
+             // I-03: Structured deficit event with collateral context

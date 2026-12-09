@@ -1,0 +1,17 @@
+diff --git a/contracts/kinetic-router/src/router.rs b/contracts/kinetic-router/src/router.rs
+index 5b3ea8e..2507864 100644
+--- a/contracts/kinetic-router/src/router.rs
++++ b/contracts/kinetic-router/src/router.rs
+@@ -1013,7 +1013,11 @@ impl KineticRouterContract {
+         // M-16 / H-05: All collateral seized — remaining debt is unrecoverable bad debt.
+         // Socialize unconditionally (no threshold). There is no collateral for another
+         // liquidation to seize, so the debt must be burned and tracked as deficit.
+-        if collateral_cap_triggered && remaining_debt > 0 {
++        // Only bad debt if the user has no other collateral left
++        let user_cfg = storage::get_user_configuration(&env, &user);
++        let coll_id = k2_shared::safe_reserve_id(&env, collateral_reserve_data.id);
++        let has_other_collateral = (0..64u8).any(|i| i != coll_id && user_cfg.is_using_as_collateral(i));
++        if collateral_cap_triggered && remaining_debt > 0 && !has_other_collateral {
+             let remaining_debt_u128 = k2_shared::safe_i128_to_u128(&env, remaining_debt);
+ 
+             let mut bad_debt_burn_args = Vec::new(&env);

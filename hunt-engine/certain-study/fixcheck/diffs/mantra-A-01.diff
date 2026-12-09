@@ -1,0 +1,14 @@
+diff --git a/contracts/farm-manager/src/farm/commands.rs b/contracts/farm-manager/src/farm/commands.rs
+index 3b85f60..ce26e90 100644
+--- a/contracts/farm-manager/src/farm/commands.rs
++++ b/contracts/farm-manager/src/farm/commands.rs
+@@ -333,6 +333,9 @@ pub(crate) fn compute_contract_weights(
+                 }
+                 Ok((earliest_epoch_id, weight)) => {
+                     // some weight was recorded for the contract in the past, start from there
++                    if earliest_epoch_id >= *start_from_epoch {
++                        contract_weights.insert(earliest_epoch_id, weight);
++                    }
+                     (earliest_epoch_id, weight)
+                 }
+             }

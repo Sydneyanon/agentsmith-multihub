@@ -1,0 +1,15 @@
+diff --git a/contracts/kinetic-router/src/router.rs b/contracts/kinetic-router/src/router.rs
+index 5b3ea8e..003098f 100644
+--- a/contracts/kinetic-router/src/router.rs
++++ b/contracts/kinetic-router/src/router.rs
+@@ -1855,6 +1855,10 @@ impl KineticRouterContract {
+         // caller (EOA or unrelated contract) will fail this check.
+         reserve_data.a_token_address.require_auth();
+ 
++        if storage::is_paused(&env) {
++            return Err(KineticRouterError::AssetPaused);
++        }
++
+         // --- HF validation (WP-C1) ---
+         let mut from_config = storage::get_user_configuration(&env, &from);
+         if from_config.has_any_borrowing() {

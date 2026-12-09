@@ -1,0 +1,22 @@
+diff --git a/contracts/pool-manager/src/swap/perform_swap.rs b/contracts/pool-manager/src/swap/perform_swap.rs
+index efb89aa..1cc1678 100644
+--- a/contracts/pool-manager/src/swap/perform_swap.rs
++++ b/contracts/pool-manager/src/swap/perform_swap.rs
+@@ -148,13 +148,13 @@ pub fn assert_max_spread(
+         .into();
+ 
+     if let Some(belief_price) = belief_price {
+-        let expected_return = Decimal::from_ratio(offer_amount, Uint128::one())
+-            .checked_mul(
++        let expected_return = offer_amount
++            .checked_mul_floor(
+                 belief_price
+                     .inv()
+                     .ok_or_else(|| StdError::generic_err("Belief price can't be zero"))?,
+-            )?
+-            .to_uint_floor();
++            )
++            .map_err(|e| StdError::generic_err(e.to_string()))?;
+ 
+         let spread_amount = expected_return.saturating_sub(return_amount);
+ 

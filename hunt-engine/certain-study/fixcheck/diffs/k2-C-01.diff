@@ -1,0 +1,31 @@
+diff --git a/contracts/kinetic-router/src/router.rs b/contracts/kinetic-router/src/router.rs
+index 5b3ea8e..b9932f8 100644
+--- a/contracts/kinetic-router/src/router.rs
++++ b/contracts/kinetic-router/src/router.rs
+@@ -970,16 +970,16 @@ impl KineticRouterContract {
+         amounts.push_back(actual_debt_to_cover);
+         let params_bytes = soroban_sdk::Bytes::new(&env);
+ 
+-        crate::flash_loan::internal_flash_loan_with_reserve_data(
+-            &env,
+-            pool_address.clone(),
+-            pool_address.clone(),
+-            assets,
+-            amounts,
+-            params_bytes,
+-            false, // No premium for internal liquidation
+-            Some(&debt_reserve_data),
+-        )?;
++        // The liquidation is funded by the swap of the seized collateral: run the callback
++        // directly instead of borrowing reserve liquidity through a flash loan.
++        let mut premiums = Vec::new(&env);
++        premiums.push_back(0u128);
++        storage::set_flash_loan_active(&env, true);
++        let ok = crate::flash_loan::execute_operation(env.clone(), assets, amounts, premiums, pool_address.clone(), params_bytes);
++        storage::set_flash_loan_active(&env, false);
++        if !ok {
++            return Err(KineticRouterError::FlashLoanExecutionFailed);
++        }
+ 
+         let fresh_debt_reserve_data = &debt_reserve_data;
+         let fresh_collateral_reserve_data = &collateral_reserve_data;

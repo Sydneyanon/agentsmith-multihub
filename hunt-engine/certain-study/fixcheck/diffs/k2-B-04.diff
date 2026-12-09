@@ -1,0 +1,13 @@
+diff --git a/contracts/kinetic-router/src/liquidation.rs b/contracts/kinetic-router/src/liquidation.rs
+index bdb7f10..6199a05 100644
+--- a/contracts/kinetic-router/src/liquidation.rs
++++ b/contracts/kinetic-router/src/liquidation.rs
+@@ -355,7 +355,7 @@ fn internal_liquidation_call(
+         (0u128, collateral_amount_to_transfer)
+     } else {
+         // M-07: Round UP to favor protocol
+-        let protocol_fee_debt = percent_mul_up(debt_to_cover, protocol_fee_bps)?;
++        let protocol_fee_debt = percent_mul(debt_to_cover, protocol_fee_bps)?;
+ 
+         let protocol_fee_collateral = {
+             let pfd = U256::from_u128(&env, protocol_fee_debt);
