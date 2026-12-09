@@ -1,0 +1,216 @@
+{
+ "reviewer": "fable-judge-B2",
+ "claims": [
+  {
+   "id": "A-C19",
+   "verdict": "INVALID",
+   "severity": "Low",
+   "rule": "II.22 design decision (README: 24h linear release is a stated design choice); II.8 no fund loss; README Medium text needs a loss",
+   "code_line": "contracts/token/StakedCap.sol:41-55 (notify, single vesting slot)",
+   "same_root_cause_as": null,
+   "why": "Dust donation + notify only postpones the next notify by one lockDuration; rewards already in the contract are included in the same notify and later ones are still paid, so nothing is lost. Delay-only effect of the documented 24h release design; attacker gains nothing."
+  },
+  {
+   "id": "A-C20",
+   "verdict": "INVALID",
+   "severity": "Low",
+   "rule": "II.4 user mistake / II.22 design; no loss to others",
+   "code_line": "contracts/feeAuction/FeeAuction.sol:59-67",
+   "same_root_cause_as": null,
+   "why": "The buyer who passes a subset pays the full current price for less (self-harm, and the payment still goes to paymentRecipient); leftover assets are simply sold in the next Dutch-auction cycle. No loss to protocol or third parties shown."
+  },
+  {
+   "id": "A-C21",
+   "verdict": "INVALID",
+   "severity": "Info",
+   "rule": "I.3 admin trust + II.5 admin input validation; README: 'Each vault gets added by the admin and will be expected to have the correct config' and burner router admin is address(0)",
+   "code_line": "contracts/delegation/providers/symbiotic/SymbioticNetworkMiddleware.sol:252-255 (registerVault/registerAgent are checkAccess, :58,:69)",
+   "same_root_cause_as": null,
+   "why": "Only the trusted admin registers vaults, they come from Cap's own factory with fixed config and no router owner, so an operator-network receiver can only exist if the admin registers a mis-configured vault. Real BurnerRouter does give operatorNetworkReceiver precedence (BurnerRouter.sol:258-262) but the test is pure vm.mockCall and shows no loss; missing admin-input check."
+  },
+  {
+   "id": "A-C22",
+   "verdict": "INVALID",
+   "severity": "Info",
+   "rule": "II.5 admin input validation; I.5.2 informational (no harm)",
+   "code_line": "contracts/lendingPool/libraries/ReserveLogic.sol:53",
+   "same_root_cause_as": null,
+   "why": "Off-by-one in a limit only the trusted admin can hit (256th reserve; stablecoin-only protocol will list a handful). Clean revert, no loss."
+  },
+  {
+   "id": "C-01",
+   "verdict": "VALID",
+   "severity": "Medium",
+   "rule": "README Medium: 'Breaks core contract functionality' (liquidation) / loss under specific states; not excluded by II.5 (caller is any address) nor II.22 (ordering bug, not a design choice)",
+   "code_line": "contracts/lendingPool/libraries/LiquidationLogic.sol:86-87 (health check + _closeLiquidation) before :93 (slash); ValidationLogic.sol:93-94 then forces reopen + grace",
+   "same_root_cause_as": null,
+   "why": "Health is re-read after the repay but before Delegation.slash removes collateral, so a partial liquidation by anyone (including the agent) zeroes liquidationStart while post-slash health is <1 (log: 0.9907e27, 6 repeated cycles); others then get LiquidationExpired and must reopen and wait a new grace with bonus reset. Could not invalidate: reachable by an untrusted caller on the real path (real coverage also drops on slash); weakness is that it is delay/no direct loss shown and the emergency path still works, so Medium at most and a judge could downgrade to Low."
+  },
+  {
+   "id": "C-02",
+   "verdict": "INVALID",
+   "severity": "Low",
+   "rule": "II.22 design decision; I.1 code comment as context; no loss",
+   "code_line": "contracts/lendingPool/libraries/BorrowLogic.sol:124-127 with NatSpec :93-95 ('Interest is expected to have been realized so is included in the reserve debt')",
+   "same_root_cause_as": null,
+   "why": "Accounting is conserved: the repaid interest lowers reserve.debt, so maxRealization (BorrowLogic.sol:237-238) grows by the same amount and permissionless realizeInterest sends it to the interestReceiver later. Timing only, matches the documented repay order; no party loses funds or yield."
+  },
+  {
+   "id": "C-03",
+   "verdict": "INVALID",
+   "severity": "Low",
+   "rule": "README Medium requires a loss under realistic conditions; II.4 (victim deposit without preview) ; I.3 deployer/admin expected to launch correctly; OZ >=4.9 virtual-share mitigation",
+   "code_line": "contracts/token/StakedCap.sol:41-55 and :77-79; OZ ERC4626Upgradeable.sol:252-253 (+1 virtual share), :308-310 (offset 0)",
+   "same_root_cause_as": "D-06",
+   "why": "Classic first-depositor inflation but with OZ virtual shares the attacker always loses (test: spends 1000, gets 700) and must keep the vault at 1 wei supply for a full 24h vest during which any other depositor captures the whole donation. Unprofitable griefing limited to an empty vault at launch; judged Low. Same root cause as D-06."
+  },
+  {
+   "id": "C-04",
+   "verdict": "INVALID",
+   "severity": "Info",
+   "rule": "I.5.2 informational (no harm on the current deployment); README: chain is Ethereum",
+   "code_line": "contracts/delegation/Delegation.sol:152",
+   "same_root_cause_as": null,
+   "why": "Underflow needs block.timestamp < epochDuration, impossible on Ethereum mainnet (timestamp ~1.7e9). Unreachable."
+  },
+  {
+   "id": "D-01",
+   "verdict": "INVALID",
+   "severity": "Low",
+   "rule": "II.5.2 (admin action such as pausing that breaks assumptions / causes unfair liquidation is not valid); I.3 admin trusted",
+   "code_line": "contracts/vault/libraries/VaultLogic.sol:186-188 (borrow whenNotPaused) reached from BorrowLogic.sol:217; Vault.pauseAsset is access-controlled",
+   "same_root_cause_as": "A-C13",
+   "why": "The block exists only while the trusted admin keeps the asset paused in the vault and ends on unpause (test's own control). This is exactly the 'pausing causes harm' example the rules exclude. Same family as A-C13 (protocol pause) and the Vault.borrow-in-repay path of A-C01."
+  },
+  {
+   "id": "D-02",
+   "verdict": "INVALID",
+   "severity": "Low",
+   "rule": "II.22 design decision + README design choices ('We have the ability to use funds in the vault to realize interest ... realizeInterest'); I.3 admin can stop it; prior audit PDF not checked",
+   "code_line": "contracts/lendingPool/libraries/BorrowLogic.sol:181-191 and :226-243 (reserve.paused => realization 0 at :243)",
+   "same_root_cause_as": null,
+   "why": "Realizing accrued interest out of vault liquidity is the documented mechanism; the claim only adds the precondition that an agent already has fully unbacked debt (the real loss, which the protocol expects to prevent/cover). Interest goes to the intended receiver, is booked as debt, and the admin can pause the reserve to stop realization. Not a new loss vector under the rules."
+  },
+  {
+   "id": "D-03",
+   "verdict": "VALID",
+   "severity": "Medium",
+   "rule": "README Medium: loss of funds requiring specific states; 'Any yield or fees losses >0.01% are considered Medium'. III duplication: same root cause as A-C06 (one issue, not two)",
+   "code_line": "contracts/delegation/Delegation.sol:57-63 (whole balance forwarded, early return on coverage==0 leaves tokens pooled); contracts/lendingPool/libraries/BorrowLogic.sol:217-218",
+   "same_root_cause_as": "A-C06",
+   "why": "Could not invalidate: for an agent with debt and zero coverage, permissionless realizeRestakerInterest borrows real assets from the vault into Delegation, where distributeRewards returns early; any caller then sweeps the pooled balance to a different agent's restakers because distributeRewards forwards balanceOf(this). Weak points: needs an agent already left with unbacked debt, the admin can pause the reserve (BorrowLogic.sol:262-264), and the mock middleware's distributeRewards is a no-op so the final Symbiotic leg is unproven; it is the same finding as A-C06 with a larger impact statement."
+  },
+  {
+   "id": "D-04",
+   "verdict": "INVALID",
+   "severity": "Low",
+   "rule": "II.14 (stale price / oracle checks) and II.22 design; no loss; needs both primary and backup feed stale",
+   "code_line": "contracts/oracle/libraries/CapTokenAdapter.sol:25-33; contracts/oracle/PriceOracle.sol:44-48 (lines 82-86 of file)",
+   "same_root_cause_as": null,
+   "why": "Reverting mint/burn when a basket asset has no valid price is a safe failure mode (the cUSD price cannot be computed), requires primary and backup oracle both stale, and proportional redeem still works. Temporary, no fund loss."
+  },
+  {
+   "id": "D-05",
+   "verdict": "INVALID",
+   "severity": "Info",
+   "rule": "II.22 design decision; no additional loss",
+   "code_line": "contracts/lendingPool/libraries/LiquidationLogic.sol:61-64, :89-93",
+   "same_root_cause_as": null,
+   "why": "Liquidation is permissionless; whoever repays receives the same collateral + bonus, so restakers lose nothing more than with any third-party liquidator and the agent cannot make itself unhealthy at will."
+  },
+  {
+   "id": "D-06",
+   "verdict": "INVALID",
+   "severity": "Low",
+   "rule": "README Medium requires a relevant loss under realistic conditions; II.4; I.3 launch/seeding by trusted team; OZ virtual-share mitigation",
+   "code_line": "contracts/token/StakedCap.sol:45-51 (notify with zero supply) and :77-79; OZ ERC4626Upgradeable.sol:252-253",
+   "same_root_cause_as": "C-03",
+   "why": "Variant (a) is the unprofitable inflation grief of C-03 (attacker 1000 -> 625). Variant (b) needs a material amount of rewards fully vested while stcUSD has zero/dust supply, i.e. only before the first staker at launch; depositors can see the result with previewDeposit. Low-likelihood launch-state issue, judged Low; duplicate of C-03."
+  },
+  {
+   "id": "D-07",
+   "verdict": "INVALID",
+   "severity": "Low",
+   "rule": "II.8 minor inconvenience without fund loss; README Medium not met",
+   "code_line": "contracts/lendingPool/tokens/base/ScaledToken.sol:34-36; BorrowLogic.sol:216",
+   "same_root_cause_as": null,
+   "why": "Needs index > 2e27 (years of accrual) and exactly 1 wei accrued, which only happens for dust-sized debts; the call succeeds a block later. One-block transient revert, no loss."
+  },
+  {
+   "id": "D-08",
+   "verdict": "INVALID",
+   "severity": "Low",
+   "rule": "II.8 (temporary, bypassable, no fund loss); README known issue on fractional-reserve last-withdraw reverts is adjacent; III same root cause as A-C08",
+   "code_line": "contracts/vault/libraries/FractionalReserveLogic.sol:92-103; workaround FractionalReserve.sol:44-46 (permissionless realizeInterest)",
+   "same_root_cause_as": "A-C08",
+   "why": "loaned -= divestAmount underflows only for withdrawals larger than `loaned` while unrealized strategy yield exists; anyone (including the affected user) fixes it by calling the permissionless Vault.realizeInterest first, or by splitting the withdrawal. No loss and trivially bypassed, so not Medium; same root cause as A-C08 (other branch of the same subtraction)."
+  },
+  {
+   "id": "D-09",
+   "verdict": "INVALID",
+   "severity": "Info",
+   "rule": "II.8 / II.22 design; no loss",
+   "code_line": "contracts/lendingPool/libraries/ValidationLogic.sol:77 (<=) vs :94 (>=)",
+   "same_root_cause_as": "A-C07",
+   "why": "A one-second boundary gap; the fresh grace period after expiry is how the window design works. No loss shown. Related window-lifecycle design as A-C07."
+  },
+  {
+   "id": "D-10",
+   "verdict": "INVALID",
+   "severity": "Info",
+   "rule": "I.5.2 informational; no harm",
+   "code_line": "contracts/lendingPool/libraries/LiquidationLogic.sol:70",
+   "same_root_cause_as": null,
+   "why": "The call must revert anyway (nothing to liquidate); a Panic instead of a custom error harms nobody."
+  }
+ ],
+ "files_opened": [
+  "/home/user/agentsmith-multihub/hunt-engine/validity-gate/practice-6/prompts/fable-B2.md",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims-index.md",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/contest-README.md",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/replay-vv.log",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims/A-C19.json",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims/A-C20.json",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims/A-C21.json",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims/A-C22.json",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims/C-01.json",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims/C-02.json",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims/C-03.json",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims/C-04.json",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims/D-01.json",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims/D-02.json",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims/D-03.json",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims/D-04.json",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims/D-05.json",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims/D-06.json",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims/D-07.json",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims/D-08.json",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims/D-09.json",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims/D-10.json",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/lendingPool/libraries/BorrowLogic.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/lendingPool/libraries/LiquidationLogic.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/lendingPool/libraries/ValidationLogic.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/lendingPool/libraries/ViewLogic.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/lendingPool/libraries/ReserveLogic.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/lendingPool/tokens/base/ScaledToken.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/lendingPool/Lender.sol (grep)",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/token/StakedCap.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/delegation/Delegation.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/delegation/providers/symbiotic/SymbioticNetworkMiddleware.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/vault/libraries/FractionalReserveLogic.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/vault/libraries/VaultLogic.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/vault/FractionalReserve.sol (grep)",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/feeAuction/FeeAuction.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/oracle/libraries/CapTokenAdapter.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/oracle/PriceOracle.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/test/review/C/C_Chain.t.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/test/review/C/C_Misc.t.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/test/review/D/D_Chain.t.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/test/review/A/A_Misc.t.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/test/review/A/A_Lender.t.sol (grep A13)",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/test/mocks/MockNetworkMiddleware.sol (grep)",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/node_modules/@symbioticfi/hooks/node_modules/@symbioticfi/core/node_modules/@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC4626Upgradeable.sol (grep)",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/node_modules/@symbioticfi/burners/src/contracts/router/BurnerRouter.sol (grep)",
+  "NOT opened: judging-rules.md (used the copy pasted in the prompt); prior-audit PDF: not checked (unavailable)"
+ ]
+}
