@@ -54,8 +54,29 @@ C = [  # (id, plain name, regex, code shape that causes it, how to spot it, proo
  ("liquidity-amm", "AMM, ticks, liquidity positions", r"\btick|liquidity (position|provider)|uniswap|\bLP\b|concentrated|swap(s|ped|ping)?\b|pool (price|ratio)|sqrtPrice|reserves|invariant \(?k",
   "Position or pool maths that mishandles ticks, ranges, fee growth or reserve sync.", "Check boundary ticks, out-of-range positions and whether reserves are synced before being read.", "Fuzz swaps and liquidity changes around tick boundaries; assert the pool invariant and per-position fee totals.", ["A03", "G04", "O01"]),
 ]
+# Classes with no keyword rule: a finding gets one only from a reviewer's label (findings-v2/class-by-review.jsonl), and only when
+# no keyword class matched. (id, plain name, code shape, how to spot it, proof sketch)
+REVIEW_ONLY = [
+ ("logic-error", "Wrong logic in a core flow", "A wrong condition, branch, variable or order of steps in a main flow; the code runs and does the wrong thing.",
+  "For each main flow write what must be true after it in one sentence, then read the code against that sentence line by line.", "Run the flow end to end and assert the stated outcome, including the second and the last caller."),
+ ("missing-state-update", "A step that should write or clear state does not", "A flag never set, a mapping entry never written or never deleted, a stale record left behind after the action that should have cleared it.",
+  "For every stored field list who writes it and who clears it; a field read somewhere and written nowhere on a path is the bug.", "Do the action, read the field back, assert it changed; then repeat the action and assert it cannot be done twice."),
+ ("spec-compliance", "Does not follow a standard or its own documentation", "An ERC/EIP function that returns or reverts differently from the standard, or a function that does not do what the docs promise.",
+  "Diff each standard function against the standard's MUST lines; diff each documented promise against the code.", "Call the function as an integrator following the standard would; assert the standard's stated result."),
+ ("config-bounds", "A setting can take a value that breaks an invariant", "A setter with no bound or no cross-check (min above max, zero, above 100%), or a change that applies to positions opened under the old value.",
+  "For each setter ask which value breaks the maths and whether changing it mid-flight hurts existing positions.", "Set the extreme value (or change it mid-flow) and run the normal user path; assert no stuck funds and no unfair loss."),
+ ("ownership-nft", "NFT or position ownership, approval, transfer", "Ownership or approval not checked or not cleared on transfer, burn, split or merge of a position token.",
+  "Follow one token id through mint, approve, transfer, burn; check every per-id record moves or clears with it.", "Transfer or burn, then act as the old owner or old approved address; assert revert."),
+ ("crypto-merkle", "Merkle proofs, hashing, keys, randomness", "Leaf and node hashes that can collide, abi.encodePacked of two dynamic values, a proof reusable for another leaf or claim, predictable randomness, unvalidated keys.",
+  "Check leaf encoding against node encoding, what the proof binds to (who, amount, index, chain), and where randomness comes from.", "Build a second input with the same hash or reuse a proof for another claimant; assert revert."),
+ ("chain-specific", "Chain, re-org, gas metering and node-level behaviour", "Code that assumes one chain's behaviour (block time, opcode, precompile, address derivation, finality) or node code that under-charges gas or halts.",
+  "List every assumption about the chain and check it on each target chain; in node code check gas is charged before work is done.", "Run the path on a fork of each target chain, or replay with a re-org; assert the same outcome."),
+]
+REVIEW_IDS = {c[0] for c in REVIEW_ONLY}
 RX = [(c[0], re.compile(c[2], re.I)) for c in C]
 INFO = {c[0]: {"name": c[1], "code_shape": c[3], "how_to_spot": c[4], "proof_sketch": c[5], "v1_patterns": c[6]} for c in C}
+INFO.update({c[0]: {"name": c[1], "code_shape": c[2], "how_to_spot": c[3], "proof_sketch": c[4], "v1_patterns": []} for c in REVIEW_ONLY})
+ALL_IDS = [c[0] for c in C] + [c[0] for c in REVIEW_ONLY]
 def classify(text):
     hits = [(len(rx.findall(text)), -i, cid) for i, (cid, rx) in enumerate(RX)]
     hits = sorted([h for h in hits if h[0] > 0], reverse=True)

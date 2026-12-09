@@ -28,10 +28,10 @@
      "invariant": "integrate(); assert(success && result matches spec);"
     }
    ],
-   "accepted": 119,
-   "rejected": 98,
-   "high": 58,
-   "medium": 61,
+   "accepted": 124,
+   "rejected": 103,
+   "high": 62,
+   "medium": 62,
    "also_tagged": 62,
    "date_range": [
     "2021-06-30",
@@ -138,13 +138,13 @@
      "invariant": "withdrawAll(); assert(canDeposit(newUser));"
     }
    ],
-   "accepted": 38,
-   "rejected": 1,
-   "high": 21,
-   "medium": 17,
+   "accepted": 47,
+   "rejected": 3,
+   "high": 26,
+   "medium": 21,
    "also_tagged": 13,
    "date_range": [
-    "2022-01-13",
+    "2021-09-29",
     "2025-11-21"
    ],
    "rare_examples": [
@@ -181,12 +181,28 @@
      "source": "https://github.com/code-423n4/2023-03-polynomial-findings/issues/75"
     },
     {
+     "contest": "2022-04-xtribe",
+     "finding": "M-02",
+     "date": "2022-04-27",
+     "title": "First xERC4626 deposit exploit can break share calculation",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-04-xtribe-findings/issues/66"
+    },
+    {
      "contest": "2025-05-yearn-ybold",
      "finding": "H-01",
      "date": "2025-05-25",
      "title": "A malicious attacker can steal 25% of the funds of the first depositor in a strategy",
      "n_finders": 1,
      "source": "https://github.com/sherlock-audit/2025-05-yearn-ybold-judging/blob/main/README.md"
+    },
+    {
+     "contest": "2022-05-backd",
+     "finding": "M-02",
+     "date": "2022-06-03",
+     "title": "The first AMM Staker will have control over how the shares are calculated.",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-05-backd-findings/issues/100"
     },
     {
      "contest": "2024-06-arrakis-valantis-sot-audit",
@@ -211,22 +227,6 @@
      "title": "BalancedVault.sol: Early depositor can manipulate exchange rate and steal funds",
      "n_finders": 2,
      "source": "https://github.com/sherlock-audit/2023-05-perennial-judging/issues/46"
-    },
-    {
-     "contest": "2024-03-acala",
-     "finding": "H-02",
-     "date": "2024-04-05",
-     "title": "Early user can break pool via inflation attack due to no minimum liquidity check in the incentive contract",
-     "n_finders": 2,
-     "source": "https://github.com/code-423n4/2024-03-acala-findings/issues/8"
-    },
-    {
-     "contest": "2023-09-asymmetry",
-     "finding": "M-08",
-     "date": "2023-09-27",
-     "title": "Inflation attack in VotiumStrategy",
-     "n_finders": 2,
-     "source": "https://github.com/code-423n4/2023-09-asymmetry-findings/issues/35"
     }
    ]
   },
@@ -248,13 +248,13 @@
      "invariant": "assert(normalise(amount, decimalsA) == normalise(equivalentAmount, decimalsB));"
     }
    ],
-   "accepted": 175,
-   "rejected": 76,
-   "high": 42,
-   "medium": 133,
+   "accepted": 193,
+   "rejected": 86,
+   "high": 47,
+   "medium": 146,
    "also_tagged": 145,
    "date_range": [
-    "2021-10-21",
+    "2021-04-28",
     "2025-12-14"
    ],
    "rare_examples": [
@@ -353,10 +353,10 @@
      "invariant": "assert(normalise(amount, decimalsA) == normalise(equivalentAmount, decimalsB));"
     }
    ],
-   "accepted": 133,
-   "rejected": 67,
-   "high": 48,
-   "medium": 85,
+   "accepted": 148,
+   "rejected": 69,
+   "high": 54,
+   "medium": 94,
    "also_tagged": 148,
    "date_range": [
     "2021-04-21",
@@ -468,10 +468,10 @@
      "invariant": "uint256 p0 = price(); manipulateSpot(); assert(price() within tolerance of p0);"
     }
    ],
-   "accepted": 347,
-   "rejected": 73,
-   "high": 86,
-   "medium": 261,
+   "accepted": 392,
+   "rejected": 83,
+   "high": 106,
+   "medium": 286,
    "also_tagged": 113,
    "date_range": [
     "2021-04-07",
@@ -573,13 +573,13 @@
      "invariant": "callWithBoundary(); assert(result matches spec);"
     }
    ],
-   "accepted": 278,
-   "rejected": 67,
-   "high": 80,
-   "medium": 198,
+   "accepted": 294,
+   "rejected": 71,
+   "high": 85,
+   "medium": 209,
    "also_tagged": 147,
    "date_range": [
-    "2021-04-28",
+    "2021-04-21",
     "2025-09-29"
    ],
    "rare_examples": [
@@ -683,10 +683,10 @@
      "invariant": "uint256 a = userAssets(victim); attackerAction(); assert(userAssets(victim) >= a);"
     }
    ],
-   "accepted": 112,
-   "rejected": 97,
-   "high": 53,
-   "medium": 59,
+   "accepted": 225,
+   "rejected": 179,
+   "high": 90,
+   "medium": 135,
    "also_tagged": 131,
    "date_range": [
     "2021-04-28",
@@ -734,6 +734,22 @@
      "source": "https://github.com/code-423n4/2024-07-optimism-findings/issues/76"
     },
     {
+     "contest": "2024-02-arcadia",
+     "finding": "H-01",
+     "date": "2024-02-16",
+     "title": "`AccountV1#flashActionByCreditor` can be used to drain assets from account without withdrawing",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-12-arcadia-judging/issues/140"
+    },
+    {
+     "contest": "2021-07-spartan",
+     "finding": "H-09",
+     "date": "2021-07-21",
+     "title": "arbitrary synth mint/burn from pool",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2021-07-spartan-findings/issues/20"
+    },
+    {
      "contest": "2023-07-hubble-exchange",
      "finding": "H-03",
      "date": "2023-07-03",
@@ -756,22 +772,6 @@
      "title": "`LendingPool#flashAction` is broken when trying to refinance position across `LendingPools` due to improper access control",
      "n_finders": 1,
      "source": "https://github.com/sherlock-audit/2023-12-arcadia-judging/issues/145"
-    },
-    {
-     "contest": "2025-03-seda-protocol",
-     "finding": "H-16",
-     "date": "2025-03-10",
-     "title": "Anyone can pass any length to some Tally imports to inflate memory, induce OOM, and crash validators",
-     "n_finders": 1,
-     "source": "https://github.com/sherlock-audit/2024-12-seda-protocol-judging/issues/250"
-    },
-    {
-     "contest": "2021-07-spartan",
-     "finding": "M-05",
-     "date": "2021-07-21",
-     "title": "Pools can be created without initial liquidity",
-     "n_finders": 1,
-     "source": "https://github.com/code-423n4/2021-07-spartan-findings/issues/151"
     }
    ]
   },
@@ -798,13 +798,13 @@
      "invariant": "action(); assert(recipientBalance increased by expected); assert(contractLeftover == 0);"
     }
    ],
-   "accepted": 31,
-   "rejected": 24,
-   "high": 12,
-   "medium": 19,
+   "accepted": 94,
+   "rejected": 64,
+   "high": 44,
+   "medium": 50,
    "also_tagged": 54,
    "date_range": [
-    "2022-01-13",
+    "2021-04-07",
     "2025-11-21"
    ],
    "rare_examples": [
@@ -833,12 +833,36 @@
      "source": "https://github.com/code-423n4/2024-10-coded-estate-findings/issues/9"
     },
     {
+     "contest": "2022-05-cally",
+     "finding": "M-07",
+     "date": "2022-05-14",
+     "title": "Lack of 0 amount check allows malicious user to create infinite vaults",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-05-cally-findings/issues/91"
+    },
+    {
+     "contest": "2022-11-stakehouse",
+     "finding": "H-21",
+     "date": "2022-11-18",
+     "title": "bringUnusedETHBackIntoGiantPool in GiantMevAndFeesPool can be used to steal LPTokens",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-11-stakehouse-findings/issues/366"
+    },
+    {
      "contest": "2024-03-revert-lend",
      "finding": "H-03",
      "date": "2024-03-15",
      "title": "V3Vault::transform does not validate the data input and allows a depositor to exploit any position approved on the transformer",
      "n_finders": 1,
      "source": "https://github.com/code-423n4/2024-03-revert-lend-findings/issues/214"
+    },
+    {
+     "contest": "2024-10-coded-estate",
+     "finding": "M-08",
+     "date": "2024-10-11",
+     "title": "Can impersonate another high value rental because token_uri is arbitrary and supplied by user",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2024-10-coded-estate-findings/issues/10"
     },
     {
      "contest": "2025-03-seda-protocol",
@@ -849,44 +873,20 @@
      "source": "https://github.com/sherlock-audit/2024-12-seda-protocol-judging/issues/298"
     },
     {
-     "contest": "2022-11-paraspace",
+     "contest": "2023-03-derby",
+     "finding": "H-01",
+     "date": "2023-03-13",
+     "title": "Deposit allows for stealing underlying tokens from TruefiProvider, IdleProvider, YearnProvider, BetaProvider, CompoundProvider and AaveProvider balances",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-01-derby-judging/issues/411"
+    },
+    {
+     "contest": "2024-02-tapioca",
      "finding": "H-10",
-     "date": "2022-12-09",
-     "title": "Attacker can drain pool using executeBuyWithCredit with malicious marketplace payload",
+     "date": "2024-03-18",
+     "title": "Adversary can steal approved tOLP s to Magnetar via _paricipateOnTOLP",
      "n_finders": 1,
-     "source": "https://github.com/code-423n4/2022-11-paraspace-findings/issues/498"
-    },
-    {
-     "contest": "2022-01-insure",
-     "finding": "H-10",
-     "date": "2022-01-13",
-     "title": "A malicious/compromised Registry or Factory admin can drain all the funds from the Vault contracts",
-     "n_finders": 1,
-     "source": "https://github.com/code-423n4/2022-01-insure-findings/issues/272"
-    },
-    {
-     "contest": "2022-06-yieldy",
-     "finding": "M-03",
-     "date": "2022-06-26",
-     "title": "MINTER BURNER ROLE can burn any amount of Yieldy from an arbitrary address",
-     "n_finders": 1,
-     "source": "https://github.com/code-423n4/2022-06-yieldy-findings/issues/43"
-    },
-    {
-     "contest": "2022-01-livepeer",
-     "finding": "M-06",
-     "date": "2022-01-19",
-     "title": "[WP-M2] DEFAULT_ADMIN_ROLE can approve arbitrary address to spend any amount from the L1Escrow contract",
-     "n_finders": 1,
-     "source": "https://github.com/code-423n4/2022-01-livepeer-findings/issues/195"
-    },
-    {
-     "contest": "2022-05-factorydao",
-     "finding": "M-08",
-     "date": "2022-05-08",
-     "title": "A transfer that is not validated its result.",
-     "n_finders": 1,
-     "source": "https://github.com/code-423n4/2022-05-factorydao-findings/issues/87"
+     "source": "https://github.com/code-423n4/2024-02-tapioca-findings/issues/54"
     }
    ]
   },
@@ -903,10 +903,10 @@
      "invariant": "assert(computedValue >= exactValue) // when rounding must favour protocol; or |computed - exact| <= 1 unit"
     }
    ],
-   "accepted": 141,
-   "rejected": 33,
-   "high": 39,
-   "medium": 102,
+   "accepted": 150,
+   "rejected": 35,
+   "high": 42,
+   "medium": 108,
    "also_tagged": 60,
    "date_range": [
     "2021-05-01",
@@ -954,6 +954,14 @@
      "source": "https://github.com/sherlock-audit/2025-04-zetachain-cross-chain-judging/issues/100"
     },
     {
+     "contest": "2022-01-notional",
+     "finding": "M-07",
+     "date": "2022-02-02",
+     "title": "_validateOrder Does Not Allow Anyone To Be A Taker Of An Off-Chain Order",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-01-notional-findings/issues/152"
+    },
+    {
      "contest": "2023-10-zksync",
      "finding": "M-21",
      "date": "2023-10-23",
@@ -984,14 +992,6 @@
      "title": "Using one controller for two addresses could risk signature collisions",
      "n_finders": 1,
      "source": "https://github.com/sherlock-audit/2023-01-sentiment-judging/issues/9"
-    },
-    {
-     "contest": "2023-10-zksync",
-     "finding": "M-06",
-     "date": "2023-10-23",
-     "title": "Nonce ordering of EOA can be updated to \u201carbitrary\u201d through an L1 tx",
-     "n_finders": 1,
-     "source": "https://github.com/code-423n4/2023-10-zksync-findings/issues/861"
     }
    ]
   },
@@ -1023,10 +1023,10 @@
      "invariant": "uint256 p0 = liquidatorValue(); liquidate(user); assert(liquidatorValue() > p0);"
     }
    ],
-   "accepted": 459,
-   "rejected": 56,
-   "high": 173,
-   "medium": 286,
+   "accepted": 469,
+   "rejected": 58,
+   "high": 179,
+   "medium": 290,
    "also_tagged": 142,
    "date_range": [
     "2021-04-07",
@@ -1133,10 +1133,10 @@
      "invariant": "frontRun(attacker); userTx(); assert(userNotWorseOff);"
     }
    ],
-   "accepted": 191,
-   "rejected": 43,
-   "high": 58,
-   "medium": 133,
+   "accepted": 197,
+   "rejected": 45,
+   "high": 60,
+   "medium": 137,
    "also_tagged": 191,
    "date_range": [
     "2021-04-07",
@@ -1258,10 +1258,10 @@
      "invariant": "uint256 e = earned(user); trigger(killGauge | merge | emergencyWithdraw | underfund); assert(claimable(user) >= e);"
     }
    ],
-   "accepted": 778,
-   "rejected": 124,
-   "high": 232,
-   "medium": 546,
+   "accepted": 790,
+   "rejected": 125,
+   "high": 233,
+   "medium": 557,
    "also_tagged": 363,
    "date_range": [
     "2021-04-07",
@@ -1368,10 +1368,10 @@
      "invariant": "uint256 v0 = attackerValue(); sequence(); assert(attackerValue() <= v0 + tol);"
     }
    ],
-   "accepted": 432,
-   "rejected": 133,
-   "high": 114,
-   "medium": 318,
+   "accepted": 457,
+   "rejected": 137,
+   "high": 121,
+   "medium": 336,
    "also_tagged": 277,
    "date_range": [
     "2021-04-28",
@@ -1478,10 +1478,10 @@
      "invariant": "deposit(user); skip(unlock); assert(canWithdraw(user));"
     }
    ],
-   "accepted": 164,
-   "rejected": 127,
-   "high": 27,
-   "medium": 137,
+   "accepted": 187,
+   "rejected": 157,
+   "high": 29,
+   "medium": 158,
    "also_tagged": 220,
    "date_range": [
     "2021-05-11",
@@ -1593,10 +1593,10 @@
      "invariant": "withdrawAll(); assert(canDeposit(newUser));"
     }
    ],
-   "accepted": 404,
-   "rejected": 147,
-   "high": 108,
-   "medium": 296,
+   "accepted": 508,
+   "rejected": 180,
+   "high": 127,
+   "medium": 381,
    "also_tagged": 451,
    "date_range": [
     "2021-05-11",
@@ -1610,6 +1610,14 @@
      "title": "All migrated withdrarwals that require more than 135,175 gas may be bricked",
      "n_finders": 1,
      "source": "https://github.com/sherlock-audit/2023-03-optimism-judging/issues/93"
+    },
+    {
+     "contest": "2023-10-ajna-2",
+     "finding": "M-05",
+     "date": "2023-10-27",
+     "title": "Function `_indexOf` will cause a settlement to revert if `auctionPrice > MAX_PRICE`",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-09-ajna-judging/issues/30"
     },
     {
      "contest": "2024-04-perennial-v2-update-2",
@@ -1674,14 +1682,6 @@
      "title": "`MessageProcessor` fails to disable `unpaidMode` during `UntrustedContractUpdate` execution enabling permanent DOS via malicious unpayable batch creation",
      "n_finders": 1,
      "source": "https://github.com/sherlock-audit/2025-10-centrifuge-protocol-v3-1-audit-judging/issues/984"
-    },
-    {
-     "contest": "2025-11-centrifuge-protocol-v3-1",
-     "finding": "M-05",
-     "date": "2025-11-17",
-     "title": "`Gateway.withBatch()` lacks message count validation enabling permanent DOS via an excessive number of messages in a batch",
-     "n_finders": 1,
-     "source": "https://github.com/sherlock-audit/2025-10-centrifuge-protocol-v3-1-audit-judging/issues/560"
     }
    ]
   },
@@ -1733,10 +1733,10 @@
      "invariant": "actor with different addresses per chain (multisig/AA): initiate on chain A -> assert(returned funds land at an address the actor controls on chain B)"
     }
    ],
-   "accepted": 210,
-   "rejected": 31,
-   "high": 64,
-   "medium": 146,
+   "accepted": 239,
+   "rejected": 33,
+   "high": 77,
+   "medium": 162,
    "also_tagged": 187,
    "date_range": [
     "2021-06-16",
@@ -1792,6 +1792,14 @@
      "source": "https://github.com/sherlock-audit/2023-07-perennial-judging/issues/91"
     },
     {
+     "contest": "2024-03-tapioca",
+     "finding": "M-02",
+     "date": "2024-03-15",
+     "title": "Incorrect `tapOft` Amounts Will Be Sent to Desired Chains on Certain Conditions",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-02-tapioca-judging/issues/18"
+    },
+    {
      "contest": "2025-05-zetachain-cross-chain",
      "finding": "H-04",
      "date": "2025-05-12",
@@ -1814,14 +1822,6 @@
      "title": "Incorrect LEND reward distribution for cross-chain borrows",
      "n_finders": 1,
      "source": "https://github.com/sherlock-audit/2025-05-lend-audit-contest-judging/issues/669"
-    },
-    {
-     "contest": "2025-08-malda",
-     "finding": "M-05",
-     "date": "2025-08-14",
-     "title": "Rebalancer can send to unallowed destination chains through EverclearBridge",
-     "n_finders": 1,
-     "source": "https://github.com/sherlock-audit/2025-07-malda-judging/issues/123"
     }
    ]
   },
@@ -1858,10 +1858,10 @@
      "invariant": "snapshot = config at period start; admin_set*(any value) while period open; settle(period); assert(result == settle_with(snapshot)) && assert(settle did not revert/lock);"
     }
    ],
-   "accepted": 496,
+   "accepted": 507,
    "rejected": 125,
-   "high": 156,
-   "medium": 340,
+   "high": 157,
+   "medium": 350,
    "also_tagged": 429,
    "date_range": [
     "2021-04-07",
@@ -1973,10 +1973,10 @@
      "invariant": "warpToBoundary(); assert(state matches spec);"
     }
    ],
-   "accepted": 261,
-   "rejected": 111,
-   "high": 89,
-   "medium": 172,
+   "accepted": 295,
+   "rejected": 113,
+   "high": 96,
+   "medium": 199,
    "also_tagged": 381,
    "date_range": [
     "2021-04-28",
@@ -2093,10 +2093,10 @@
      "invariant": "uint256 e = earned(user); trigger(killGauge | merge | emergencyWithdraw | underfund); assert(claimable(user) >= e);"
     }
    ],
-   "accepted": 196,
-   "rejected": 41,
-   "high": 88,
-   "medium": 108,
+   "accepted": 203,
+   "rejected": 43,
+   "high": 90,
+   "medium": 113,
    "also_tagged": 210,
    "date_range": [
     "2021-05-11",
@@ -2213,16 +2213,24 @@
      "invariant": "assert(reportedTVL() == sumOverPositions(realValue(position)) + idleBalances + queuedWithdrawals + unclaimedRewards);"
     }
    ],
-   "accepted": 152,
-   "rejected": 31,
-   "high": 59,
-   "medium": 93,
+   "accepted": 262,
+   "rejected": 48,
+   "high": 114,
+   "medium": 148,
    "also_tagged": 316,
    "date_range": [
-    "2021-04-28",
+    "2021-04-07",
     "2025-12-14"
    ],
    "rare_examples": [
+    {
+     "contest": "2023-05-dodo-margin-trading",
+     "finding": "M-01",
+     "date": "2023-05-12",
+     "title": "MarginTrading.sol: The whole balance and not just the traded funds are deposited into Aave when a trade is opened",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-05-dodo-judging/issues/72"
+    },
     {
      "contest": "2023-08-blueberry-update-3",
      "finding": "M-02",
@@ -2248,6 +2256,30 @@
      "source": "https://github.com/sherlock-audit/2024-08-saffron-finance-judging/issues/92"
     },
     {
+     "contest": "2024-06-elfi",
+     "finding": "H-24",
+     "date": "2024-06-20",
+     "title": "Excess fromBalance removal not added to other positions fromBalance's when leveraging up",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-05-elfi-protocol-judging/issues/117"
+    },
+    {
+     "contest": "2025-01-perennial-v2-update-4",
+     "finding": "M-01",
+     "date": "2025-01-31",
+     "title": "Vault.settle(account=coordinator) will lose profitShares",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2025-01-perennial-v2-4-update-judging/issues/24"
+    },
+    {
+     "contest": "2022-11-stakehouse",
+     "finding": "H-14",
+     "date": "2022-11-18",
+     "title": "Fund lose in function bringUnusedETHBackIntoGiantPool() of GiantSavETHVaultPool ETH gets back to giant pool but the value of idleETH don\u2019t increase",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-11-stakehouse-findings/issues/229"
+    },
+    {
      "contest": "2022-09-nouns-builder",
      "finding": "M-22",
      "date": "2022-09-15",
@@ -2256,52 +2288,20 @@
      "source": "https://github.com/code-423n4/2022-09-nouns-builder-findings/issues/94"
     },
     {
-     "contest": "2023-09-venus",
-     "finding": "M-01",
-     "date": "2023-10-04",
-     "title": "Scores.sol: Incorrect computation of user\u2019s score when alpha is 1",
+     "contest": "2023-01-uxd-protocol",
+     "finding": "M-12",
+     "date": "2023-01-16",
+     "title": "PerpDepository has no way to withdraw profits depriving stakers of profits owed",
      "n_finders": 1,
-     "source": "https://github.com/code-423n4/2023-09-venus-findings/issues/591"
+     "source": "https://github.com/sherlock-audit/2023-01-uxd-judging/issues/251"
     },
     {
-     "contest": "2021-12-nftx",
-     "finding": "M-04",
-     "date": "2021-12-22",
-     "title": "NFTXStakingZap and NFTXMarketplaceZap\u2019s transferFromERC721 transfer Cryptokitties to the wrong address",
+     "contest": "2024-12-autonomint-colored-dollar-v1",
+     "finding": "H-11",
+     "date": "2024-12-30",
+     "title": "Borrower withdrawing at a loss will cause losses for cds depositors that only withdraw after the price recovers",
      "n_finders": 1,
-     "source": "https://github.com/code-423n4/2021-12-nftx-findings/issues/185"
-    },
-    {
-     "contest": "2022-03-prepo",
-     "finding": "M-05",
-     "date": "2022-03-19",
-     "title": "Wrong formula of getSharesForAmount() can potentially cause fund loss when being used to calculate the shares to be used in withdraw()",
-     "n_finders": 1,
-     "source": "https://github.com/code-423n4/2022-03-prepo-findings/issues/81"
-    },
-    {
-     "contest": "2023-06-lybra",
-     "finding": "H-05",
-     "date": "2023-07-03",
-     "title": "Making _totalSupply and _totalShares imbalance significantly by providing fake income leads to stealing fund",
-     "n_finders": 1,
-     "source": "https://github.com/code-423n4/2023-06-lybra-findings/issues/340"
-    },
-    {
-     "contest": "2023-01-ajna",
-     "finding": "H-09",
-     "date": "2023-01-30",
-     "title": "`moveQuoteToken()` can cause bucket to go bankrupt but it is not reflected in the accounting",
-     "n_finders": 1,
-     "source": "https://github.com/sherlock-audit/2023-01-ajna-judging/issues/83"
-    },
-    {
-     "contest": "2022-11-rage-trade",
-     "finding": "M-06",
-     "date": "2022-11-14",
-     "title": "DnGmxJuniorVaultManager#_totalAssets current implementation doesn't properly maximize or minimize",
-     "n_finders": 1,
-     "source": "https://github.com/sherlock-audit/2022-10-rage-trade-judging/issues/36"
+     "source": "https://github.com/sherlock-audit/2024-11-autonomint-judging/issues/734"
     }
    ]
   },
@@ -2318,10 +2318,10 @@
      "invariant": "setMinOut(m); swap(); assert(received >= m);"
     }
    ],
-   "accepted": 232,
-   "rejected": 201,
+   "accepted": 236,
+   "rejected": 205,
    "high": 73,
-   "medium": 159,
+   "medium": 163,
    "also_tagged": 342,
    "date_range": [
     "2021-04-07",
@@ -2423,10 +2423,10 @@
      "invariant": "Use a reentrant token/attacker; assert(invariant holds after reentry attempt);"
     }
    ],
-   "accepted": 113,
-   "rejected": 100,
-   "high": 28,
-   "medium": 85,
+   "accepted": 124,
+   "rejected": 102,
+   "high": 30,
+   "medium": 94,
    "also_tagged": 173,
    "date_range": [
     "2021-04-07",
@@ -2538,10 +2538,10 @@
      "invariant": "restrict(user); for path in [direct, proxy.depositAndSend, crosschain compose]: try path(user) -> assert(reverted || sharesOf(user, any chain) unchanged);"
     }
    ],
-   "accepted": 235,
+   "accepted": 254,
    "rejected": 98,
-   "high": 49,
-   "medium": 186,
+   "high": 52,
+   "medium": 202,
    "also_tagged": 317,
    "date_range": [
     "2021-04-21",
@@ -2648,10 +2648,10 @@
      "invariant": "useWeirdToken(); action(); assert(internalAccounting == actualReceived);"
     }
    ],
-   "accepted": 183,
-   "rejected": 133,
-   "high": 55,
-   "medium": 128,
+   "accepted": 225,
+   "rejected": 179,
+   "high": 58,
+   "medium": 167,
    "also_tagged": 189,
    "date_range": [
     "2021-04-07",
@@ -2763,10 +2763,10 @@
      "invariant": "setOracleTimestamp(now - staleWindow - 1); try price() returns p { assert(false); } catch {}"
     }
    ],
-   "accepted": 299,
+   "accepted": 323,
    "rejected": 25,
-   "high": 112,
-   "medium": 187,
+   "high": 121,
+   "medium": 202,
    "also_tagged": 468,
    "date_range": [
     "2021-04-07",
@@ -2846,40 +2846,32 @@
      "source": "https://github.com/sherlock-audit/2024-08-woofi-solana-deployment-judging/issues/73"
     },
     {
-     "contest": "2025-07-notional-exponent",
-     "finding": "M-05",
-     "date": "2025-07-18",
-     "title": "Minting yield tokens single sided can be impossible if CURVE_V2 dexId is used on redemptions",
+     "contest": "2025-05-burve",
+     "finding": "M-04",
+     "date": "2025-05-07",
+     "title": "The value of each closure is not the same, and the same ValueToken cannot be used for all cids",
      "n_finders": 1,
-     "source": "https://github.com/sherlock-audit/2025-06-notional-exponent-judging/issues/320"
+     "source": "https://github.com/sherlock-audit/2025-04-burve-judging/issues/280"
     }
    ]
   },
-  "other": {
-   "bug_class": "other",
-   "name": "Other / not matched by any keyword",
-   "code_shape_that_causes_it": null,
-   "how_to_spot": null,
-   "proof_sketch": null,
+  "logic-error": {
+   "bug_class": "logic-error",
+   "name": "Wrong logic in a core flow",
+   "code_shape_that_causes_it": "A wrong condition, branch, variable or order of steps in a main flow; the code runs and does the wrong thing.",
+   "how_to_spot": "For each main flow write what must be true after it in one sentence, then read the code against that sentence line by line.",
+   "proof_sketch": "Run the flow end to end and assert the stated outcome, including the second and the last caller.",
    "linked_promises": [],
-   "accepted": 1458,
-   "rejected": 794,
-   "high": 440,
-   "medium": 1018,
+   "accepted": 410,
+   "rejected": 124,
+   "high": 119,
+   "medium": 291,
    "also_tagged": 0,
    "date_range": [
-    "2021-04-07",
+    "2021-04-28",
     "2025-12-01"
    ],
    "rare_examples": [
-    {
-     "contest": "2023-05-dodo-margin-trading",
-     "finding": "M-01",
-     "date": "2023-05-12",
-     "title": "MarginTrading.sol: The whole balance and not just the traded funds are deposited into Aave when a trade is opened",
-     "n_finders": 1,
-     "source": "https://github.com/sherlock-audit/2023-05-dodo-judging/issues/72"
-    },
     {
      "contest": "2023-09-symmetrical-update",
      "finding": "M-03",
@@ -2889,28 +2881,12 @@
      "source": "https://github.com/sherlock-audit/2023-08-symmetrical-judging/issues/12"
     },
     {
-     "contest": "2023-10-ajna-2",
-     "finding": "M-05",
-     "date": "2023-10-27",
-     "title": "Function `_indexOf` will cause a settlement to revert if `auctionPrice > MAX_PRICE`",
-     "n_finders": 1,
-     "source": "https://github.com/sherlock-audit/2023-09-ajna-judging/issues/30"
-    },
-    {
      "contest": "2024-03-smilee-finance",
      "finding": "H-01",
      "date": "2024-03-06",
      "title": "The sign of delta hedge amount can be reversed by malicious user due to incorrect condition in `FinanceIGDelta.deltaHedgeAmount`",
      "n_finders": 1,
      "source": "https://github.com/sherlock-audit/2024-02-smilee-finance-judging/issues/36"
-    },
-    {
-     "contest": "2024-03-tapioca",
-     "finding": "M-02",
-     "date": "2024-03-15",
-     "title": "Incorrect `tapOft` Amounts Will Be Sent to Desired Chains on Certain Conditions",
-     "n_finders": 1,
-     "source": "https://github.com/sherlock-audit/2024-02-tapioca-judging/issues/18"
     },
     {
      "contest": "2024-07-allora",
@@ -2922,6 +2898,279 @@
     },
     {
      "contest": "2024-09-perennial-v2-update-3",
+     "finding": "M-03",
+     "date": "2024-09-13",
+     "title": "`Controller`'s core function of Rebalance will not rebalance when rebalance is needed in some cases, breaking core functionality",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-08-perennial-v2-update-3-judging/issues/20"
+    },
+    {
+     "contest": "2025-05-zetachain-cross-chain",
+     "finding": "M-07",
+     "date": "2025-05-12",
+     "title": "Add/remove authorization messages are not usable due to missing registration",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2025-04-zetachain-cross-chain-judging/issues/89"
+    },
+    {
+     "contest": "2022-11-stakehouse",
+     "finding": "M-24",
+     "date": "2022-11-18",
+     "title": "Node runner who is already known to be malicious cannot be banned before corresponding smart wallet is created",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-11-stakehouse-findings/issues/381"
+    },
+    {
+     "contest": "2023-06-reserve",
+     "finding": "H-02",
+     "date": "2023-06-29",
+     "title": "A new era might be triggered despite a significant value being held in the previous era",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2023-06-reserve-findings/issues/2"
+    },
+    {
+     "contest": "2023-03-polynomial",
+     "finding": "M-13",
+     "date": "2023-03-20",
+     "title": "Attacker can transfer all SUSD\u2019s balance of LiquidityPool as margin to Synthetix perpetual market, and break the actions of users until the pool is rebalanced by the authority",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2023-03-polynomial-findings/issues/112"
+    },
+    {
+     "contest": "2024-03-tapioca",
+     "finding": "M-18",
+     "date": "2024-03-15",
+     "title": "`getCollateral` and `getAsset` functions of the AssetTotsDaiLeverageExecutor contract decode data incorrectly",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-02-tapioca-judging/issues/84"
+    },
+    {
+     "contest": "2023-06-gmx-update",
+     "finding": "H-01",
+     "date": "2023-06-04",
+     "title": "MarketUtils.getPoolValueInfo() does not use !maximize when evaluating impactPoolUsd, leading to wrong logic of maximizing or minimizing the pool value.",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-04-gmx-judging/issues/160"
+    }
+   ]
+  },
+  "missing-state-update": {
+   "bug_class": "missing-state-update",
+   "name": "A step that should write or clear state does not",
+   "code_shape_that_causes_it": "A flag never set, a mapping entry never written or never deleted, a stale record left behind after the action that should have cleared it.",
+   "how_to_spot": "For every stored field list who writes it and who clears it; a field read somewhere and written nowhere on a path is the bug.",
+   "proof_sketch": "Do the action, read the field back, assert it changed; then repeat the action and assert it cannot be done twice.",
+   "linked_promises": [],
+   "accepted": 57,
+   "rejected": 9,
+   "high": 15,
+   "medium": 42,
+   "also_tagged": 0,
+   "date_range": [
+    "2021-04-07",
+    "2025-04-16"
+   ],
+   "rare_examples": [
+    {
+     "contest": "2022-01-timeswap",
+     "finding": "M-01",
+     "date": "2022-01-10",
+     "title": "burn() doesn\u2019t call ERC721 _burn()",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-01-timeswap-findings/issues/111"
+    },
+    {
+     "contest": "2022-08-olympus",
+     "finding": "M-01",
+     "date": "2022-09-01",
+     "title": "Operator::setReserveFactor doesn\u2019t check if bond market should be changed",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-08-olympus-findings/issues/83"
+    },
+    {
+     "contest": "2024-03-revert-lend",
+     "finding": "M-13",
+     "date": "2024-03-15",
+     "title": "User might execute PositionToken of token set by previous token owner",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2024-03-revert-lend-findings/issues/256"
+    },
+    {
+     "contest": "2024-11-nibiru",
+     "finding": "H-05",
+     "date": "2024-11-25",
+     "title": "Inconsistent state management: ethereumTx StateDB overriding CallContract results",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2024-11-nibiru-findings/issues/24"
+    },
+    {
+     "contest": "2023-03-hats",
+     "finding": "M-14",
+     "date": "2023-03-06",
+     "title": "Changing hat toggle address can lead to unexpected changes in status",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-02-hats-judging/issues/34"
+    },
+    {
+     "contest": "2021-06-realitycards",
+     "finding": "M-01",
+     "date": "2021-06-16",
+     "title": "payout doesn\u2019t fix isForeclosed state",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2021-06-realitycards-findings/issues/28"
+    },
+    {
+     "contest": "2024-07-allora",
+     "finding": "H-02",
+     "date": "2024-07-19",
+     "title": "Not appropriate Inferences will be used when calculating the forecast",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-06-allora-judging/issues/14"
+    },
+    {
+     "contest": "2022-10-knox-finance",
+     "finding": "M-07",
+     "date": "2022-10-13",
+     "title": "processAuction() in VaultAdmin.sol can be called multiple times by keeper if the auction is canceled.",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2022-09-knox-judging/issues/26"
+    },
+    {
+     "contest": "2022-04-backd",
+     "finding": "H-03",
+     "date": "2022-04-27",
+     "title": "Customers cannot be topUp() ed a second time",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-04-backd-findings/issues/178"
+    },
+    {
+     "contest": "2022-03-volt",
+     "finding": "M-01",
+     "date": "2022-04-06",
+     "title": "vcon address change not persistent across protocol components",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-03-volt-findings/issues/60"
+    }
+   ]
+  },
+  "spec-compliance": {
+   "bug_class": "spec-compliance",
+   "name": "Does not follow a standard or its own documentation",
+   "code_shape_that_causes_it": "An ERC/EIP function that returns or reverts differently from the standard, or a function that does not do what the docs promise.",
+   "how_to_spot": "Diff each standard function against the standard's MUST lines; diff each documented promise against the code.",
+   "proof_sketch": "Call the function as an integrator following the standard would; assert the standard's stated result.",
+   "linked_promises": [],
+   "accepted": 48,
+   "rejected": 20,
+   "high": 7,
+   "medium": 41,
+   "also_tagged": 0,
+   "date_range": [
+    "2021-05-01",
+    "2025-10-22"
+   ],
+   "rare_examples": [
+    {
+     "contest": "2023-03-surge",
+     "finding": "M-08",
+     "date": "2023-03-02",
+     "title": "transferFrom uses allowance even if spender == from",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-02-surge-judging/issues/214"
+    },
+    {
+     "contest": "2022-06-yieldy",
+     "finding": "H-01",
+     "date": "2022-06-26",
+     "title": "No withdrawal possible for ETH TOKE pool",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-06-yieldy-findings/issues/87"
+    },
+    {
+     "contest": "2024-03-phala-network",
+     "finding": "M-01",
+     "date": "2024-03-22",
+     "title": "Limited availability of balance_of(...) method",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2024-03-phala-network-findings/issues/50"
+    },
+    {
+     "contest": "2023-11-notional-update-4",
+     "finding": "M-04",
+     "date": "2023-11-25",
+     "title": "Some curve pools can not be used as a single sided strategy",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-10-notional-judging/issues/40"
+    },
+    {
+     "contest": "2022-11-bond-protocol",
+     "finding": "M-05",
+     "date": "2022-11-16",
+     "title": "Market Price Lower Than Expected",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2022-11-bond-judging/issues/20"
+    },
+    {
+     "contest": "2025-10-sequence",
+     "finding": "M-04",
+     "date": "2025-10-22",
+     "title": "Factory deploy reverts instead of returning address when account already exists",
+     "n_finders": 1,
+     "source": "https://code4rena.com/reports/2025-10-sequence"
+    },
+    {
+     "contest": "2024-03-pooltogether",
+     "finding": "M-03",
+     "date": "2024-03-11",
+     "title": "maxDeposit() uses yieldVault.maxDeposit() but _depositAndMint() uses yieldVault.mint()",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2024-03-pooltogether-findings/issues/335"
+    },
+    {
+     "contest": "2024-07-allora",
+     "finding": "M-03",
+     "date": "2024-07-19",
+     "title": "The default value of epsilon differs from what is stated in the whitepaper",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-06-allora-judging/issues/15"
+    },
+    {
+     "contest": "2023-06-lukso",
+     "finding": "M-04",
+     "date": "2023-07-14",
+     "title": "LSP8Burnable extension incorrectly inherits LSP8IdentifiableDigitalAssetCore",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2023-06-lukso-findings/issues/120"
+    },
+    {
+     "contest": "2024-04-noya",
+     "finding": "M-46",
+     "date": "2024-05-17",
+     "title": "The watchers cannot perform their role and can't do anything to intervene during bridging as stated by the docs",
+     "n_finders": 1,
+     "source": "https://code4rena.com/reports/2024-04-noya"
+    }
+   ]
+  },
+  "config-bounds": {
+   "bug_class": "config-bounds",
+   "name": "A setting can take a value that breaks an invariant",
+   "code_shape_that_causes_it": "A setter with no bound or no cross-check (min above max, zero, above 100%), or a change that applies to positions opened under the old value.",
+   "how_to_spot": "For each setter ask which value breaks the maths and whether changing it mid-flight hurts existing positions.",
+   "proof_sketch": "Set the extreme value (or change it mid-flow) and run the normal user path; assert no stuck funds and no unfair loss.",
+   "linked_promises": [],
+   "accepted": 38,
+   "rejected": 72,
+   "high": 7,
+   "medium": 31,
+   "also_tagged": 0,
+   "date_range": [
+    "2021-09-15",
+    "2025-10-15"
+   ],
+   "rare_examples": [
+    {
+     "contest": "2024-09-perennial-v2-update-3",
      "finding": "H-06",
      "date": "2024-09-13",
      "title": "Market coordinator can set `staleAfter` to a huge value allowing anyone to steal all market collateral when there are no transactions for some time",
@@ -2929,13 +3178,294 @@
      "source": "https://github.com/sherlock-audit/2024-08-perennial-v2-update-3-judging/issues/58"
     },
     {
-     "contest": "2024-09-perennial-v2-update-3",
-     "finding": "M-03",
-     "date": "2024-09-13",
-     "title": "`Controller`'s core function of Rebalance will not rebalance when rebalance is needed in some cases, breaking core functionality",
+     "contest": "2021-12-mellow",
+     "finding": "M-07",
+     "date": "2021-12-08",
+     "title": "Bad redirects can make it impossible to deposit & withdraw",
      "n_finders": 1,
-     "source": "https://github.com/sherlock-audit/2024-08-perennial-v2-update-3-judging/issues/20"
+     "source": "https://github.com/code-423n4/2021-12-mellow-findings/issues/44"
     },
+    {
+     "contest": "2021-11-bootfinance",
+     "finding": "M-07",
+     "date": "2021-11-10",
+     "title": "MainToken.set_mint_multisig() doesn\u2019t check that _minting_multisig doesn\u2019t equal zero",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2021-11-bootfinance-findings/issues/66"
+    },
+    {
+     "contest": "2022-01-sandclock",
+     "finding": "M-15",
+     "date": "2022-01-12",
+     "title": "Check _to is not empty",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-01-sandclock-findings/issues/183"
+    },
+    {
+     "contest": "2022-10-nftport",
+     "finding": "M-08",
+     "date": "2022-10-26",
+     "title": "_validateDeploymentConfig function in NFTCollection.sol doesn't check all conditions",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2022-10-nftport-judging/issues/51"
+    },
+    {
+     "contest": "2022-05-factorydao",
+     "finding": "M-01",
+     "date": "2022-05-08",
+     "title": "SpeedBumpPriceGate.sol#addGate() Lack of input validation may casue div by 0 error",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-05-factorydao-findings/issues/153"
+    },
+    {
+     "contest": "2021-11-bootfinance",
+     "finding": "M-08",
+     "date": "2021-11-10",
+     "title": "LPToken.set_minter() doesn\u2019t check that _minter doesn\u2019t equal zero",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2021-11-bootfinance-findings/issues/69"
+    },
+    {
+     "contest": "2022-08-olympus",
+     "finding": "M-20",
+     "date": "2022-09-01",
+     "title": "Operator: if WallSpread is 10000, operate and beat will revert and price information cannot be updated anymore",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-08-olympus-findings/issues/404"
+    },
+    {
+     "contest": "2023-11-zetachain",
+     "finding": "M-01",
+     "date": "2023-12-18",
+     "title": "Gas Coin Setup Result In Immediate Profitable Arbitrage",
+     "n_finders": 1,
+     "source": "https://code4rena.com/reports/2023-11-zetachain"
+    },
+    {
+     "contest": "2023-02-gmx",
+     "finding": "M-36",
+     "date": "2023-03-24",
+     "title": "_validateRange in Config does not check the input value as described",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-02-gmx-judging/blob/main/README.md"
+    }
+   ]
+  },
+  "ownership-nft": {
+   "bug_class": "ownership-nft",
+   "name": "NFT or position ownership, approval, transfer",
+   "code_shape_that_causes_it": "Ownership or approval not checked or not cleared on transfer, burn, split or merge of a position token.",
+   "how_to_spot": "Follow one token id through mint, approve, transfer, burn; check every per-id record moves or clears with it.",
+   "proof_sketch": "Transfer or burn, then act as the old owner or old approved address; assert revert.",
+   "linked_promises": [],
+   "accepted": 35,
+   "rejected": 25,
+   "high": 15,
+   "medium": 20,
+   "also_tagged": 0,
+   "date_range": [
+    "2021-05-01",
+    "2024-11-25"
+   ],
+   "rare_examples": [
+    {
+     "contest": "2024-05-olas",
+     "finding": "M-16",
+     "date": "2024-06-18",
+     "title": "Staked service will be irrecoverable by owner if not an ERC721 receiver",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2024-05-olas-findings/issues/23"
+    },
+    {
+     "contest": "2023-03-canto-identity",
+     "finding": "M-05",
+     "date": "2023-03-20",
+     "title": "If the underlying NFT is burned, getPFP may return incorrect results",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2023-03-canto-identity-findings/issues/209"
+    },
+    {
+     "contest": "2022-06-infinity",
+     "finding": "H-06",
+     "date": "2022-06-19",
+     "title": "Some real-world NFT tokens may support both ERC721 and ERC1155 standards, which may break InfinityExchange::_transferNFTs",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-06-infinity-findings/issues/43"
+    },
+    {
+     "contest": "2024-03-radicalxchange",
+     "finding": "M-02",
+     "date": "2024-03-22",
+     "title": "Currently auctioned NFTs can be transferred to a different address in a specific edge case",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-02-radicalxchange-judging/issues/33"
+    },
+    {
+     "contest": "2023-01-astaria",
+     "finding": "M-19",
+     "date": "2023-01-19",
+     "title": "Users are forced to approve Router for full collection to use commitToLiens() function",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2023-01-astaria-findings/issues/283"
+    },
+    {
+     "contest": "2023-01-astaria",
+     "finding": "M-04",
+     "date": "2023-01-19",
+     "title": "LienToken.transferFrom There is a possibility of malicious attack",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2023-01-astaria-findings/issues/571"
+    },
+    {
+     "contest": "2024-03-dittoeth",
+     "finding": "M-04",
+     "date": "2024-04-05",
+     "title": "transferShortRecord : Can transfer a newly created ShortRecord using a previously minted NFT",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2024-03-dittoeth-findings/issues/174"
+    },
+    {
+     "contest": "2023-10-opendollar",
+     "finding": "M-02",
+     "date": "2023-10-25",
+     "title": "Old permissions in handlerCan mapping are still attached to the safeHandler of a transferred safe",
+     "n_finders": 1,
+     "source": "https://code4rena.com/reports/2023-10-opendollar"
+    },
+    {
+     "contest": "2024-06-krystal-defi",
+     "finding": "M-04",
+     "date": "2024-07-01",
+     "title": "The Protocol breaks the Allowance Mechanism of the NFTs",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2024-06-krystal-defi-findings/issues/17"
+    },
+    {
+     "contest": "2022-11-astaria",
+     "finding": "M-19",
+     "date": "2022-11-03",
+     "title": "_validateCommitment fails for approved operators",
+     "n_finders": 2,
+     "source": "https://github.com/sherlock-audit/2022-10-astaria-judging/issues/52"
+    }
+   ]
+  },
+  "crypto-merkle": {
+   "bug_class": "crypto-merkle",
+   "name": "Merkle proofs, hashing, keys, randomness",
+   "code_shape_that_causes_it": "Leaf and node hashes that can collide, abi.encodePacked of two dynamic values, a proof reusable for another leaf or claim, predictable randomness, unvalidated keys.",
+   "how_to_spot": "Check leaf encoding against node encoding, what the proof binds to (who, amount, index, chain), and where randomness comes from.",
+   "proof_sketch": "Build a second input with the same hash or reuse a proof for another claimant; assert revert.",
+   "linked_promises": [],
+   "accepted": 31,
+   "rejected": 9,
+   "high": 9,
+   "medium": 22,
+   "also_tagged": 0,
+   "date_range": [
+    "2021-05-01",
+    "2025-11-13"
+   ],
+   "rare_examples": [
+    {
+     "contest": "2025-09-brevis-pico-zkvm",
+     "finding": "H-04",
+     "date": "2025-09-29",
+     "title": "`global_cumulative_sum` is not enforced to be zero when combine is complete",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2025-08-pico-judging/issues/133"
+    },
+    {
+     "contest": "2025-09-brevis-pico-zkvm",
+     "finding": "M-05",
+     "date": "2025-09-29",
+     "title": "First chunk having cpu chip is incorrectly checked in convert circuit",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2025-08-pico-judging/issues/142"
+    },
+    {
+     "contest": "2025-09-brevis-pico-zkvm",
+     "finding": "H-08",
+     "date": "2025-09-29",
+     "title": "`operand_to_check` is not constrained to be a valid word in `eval_ecall`",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2025-08-pico-judging/issues/221"
+    },
+    {
+     "contest": "2024-03-taiko",
+     "finding": "M-13",
+     "date": "2024-03-27",
+     "title": "Taiko SGX Attestation - Improper validation in certchain decoding",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2024-03-taiko-findings/issues/168"
+    },
+    {
+     "contest": "2024-02-arcadia",
+     "finding": "M-02",
+     "date": "2024-02-16",
+     "title": "`CREATE2` address collision against an Account will allow complete draining of lending pools",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-12-arcadia-judging/issues/59"
+    },
+    {
+     "contest": "2022-03-joyn",
+     "finding": "M-08",
+     "date": "2022-04-01",
+     "title": "CoreCollection: Starting index is pseudo-randomly generated, allowing for gameable NFT launches",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-03-joyn-findings/issues/50"
+    },
+    {
+     "contest": "2023-10-zksync",
+     "finding": "M-07",
+     "date": "2023-10-23",
+     "title": "Wrong encoding of the data in the sendCompressedBytecode function",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2023-10-zksync-findings/issues/807"
+    },
+    {
+     "contest": "2023-05-ambire",
+     "finding": "M-01",
+     "date": "2023-05-26",
+     "title": "Fallback handlers can trick users into calling functions of the AmbireAccount contract",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2023-05-ambire-findings/issues/21"
+    },
+    {
+     "contest": "2023-03-canto-identity",
+     "finding": "M-02",
+     "date": "2023-03-20",
+     "title": "The range of iteratePRNG limits the number of Zalgo distortions",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2023-03-canto-identity-findings/issues/282"
+    },
+    {
+     "contest": "2023-01-opensea",
+     "finding": "M-01",
+     "date": "2023-01-23",
+     "title": "Incorrect Encoding of Order Hashes",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2023-01-opensea-findings/issues/61"
+    }
+   ]
+  },
+  "chain-specific": {
+   "bug_class": "chain-specific",
+   "name": "Chain, re-org, gas metering and node-level behaviour",
+   "code_shape_that_causes_it": "Code that assumes one chain's behaviour (block time, opcode, precompile, address derivation, finality) or node code that under-charges gas or halts.",
+   "how_to_spot": "List every assumption about the chain and check it on each target chain; in node code check gas is charged before work is done.",
+   "proof_sketch": "Run the path on a fork of each target chain, or replay with a re-org; assert the same outcome.",
+   "linked_promises": [],
+   "accepted": 44,
+   "rejected": 7,
+   "high": 12,
+   "medium": 32,
+   "also_tagged": 0,
+   "date_range": [
+    "2022-03-21",
+    "2025-10-13"
+   ],
+   "rare_examples": [
     {
      "contest": "2025-03-seda-protocol",
      "finding": "H-11",
@@ -2945,12 +3475,175 @@
      "source": "https://github.com/sherlock-audit/2024-12-seda-protocol-judging/issues/245"
     },
     {
-     "contest": "2025-05-burve",
-     "finding": "M-04",
-     "date": "2025-05-07",
-     "title": "The value of each closure is not the same, and the same ValueToken cannot be used for all cids",
+     "contest": "2025-05-zetachain-cross-chain",
+     "finding": "M-09",
+     "date": "2025-05-12",
+     "title": "Incorrect Formate for transaction building, and transaction executions In Solana will lead to revert all execute Operations.",
      "n_finders": 1,
-     "source": "https://github.com/sherlock-audit/2025-04-burve-judging/issues/280"
+     "source": "https://github.com/sherlock-audit/2025-04-zetachain-cross-chain-judging/issues/113"
+    },
+    {
+     "contest": "2025-03-seda-protocol",
+     "finding": "H-07",
+     "date": "2025-03-10",
+     "title": "Use of Vulnerable IBC-Go v8.4.0 - Non-Deterministic JSON Unmarshalling Can Cause Chain Halt",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-12-seda-protocol-judging/issues/222"
+    },
+    {
+     "contest": "2023-10-zksync",
+     "finding": "M-08",
+     "date": "2023-10-23",
+     "title": "Burning of the user gas in the sendCompressedBytecode function",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2023-10-zksync-findings/issues/805"
+    },
+    {
+     "contest": "2023-07-lens",
+     "finding": "M-01",
+     "date": "2023-07-31",
+     "title": "Identifying publications using its ID makes the protocol vulnerable to blockchain re-orgs",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2023-07-lens-findings/issues/148"
+    },
+    {
+     "contest": "2023-11-notional-update-4",
+     "finding": "M-09",
+     "date": "2023-11-25",
+     "title": "Leverage Vault on sidechains that support Curve V2 pools is broken",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-10-notional-judging/issues/88"
+    },
+    {
+     "contest": "2023-02-blueberry",
+     "finding": "M-15",
+     "date": "2023-02-20",
+     "title": "onlyEOAEx modifier that ensures call is from EOA might not hold true in the future",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-02-blueberry-judging/issues/21"
+    },
+    {
+     "contest": "2023-02-optimism",
+     "finding": "M-03",
+     "date": "2023-02-06",
+     "title": "Panic when decoding a malformed deposit transaction JSON string",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-01-optimism-judging/issues/276"
+    },
+    {
+     "contest": "2022-03-maple",
+     "finding": "M-02",
+     "date": "2022-03-21",
+     "title": "Processes refinance operations may call malicious code by re-created refinancer contract",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-03-maple-findings/issues/23"
+    },
+    {
+     "contest": "2023-05-ambire",
+     "finding": "M-04",
+     "date": "2023-05-26",
+     "title": "Project may fail to be deployed to chains not compatible with Shanghai hardfork",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2023-05-ambire-findings/issues/12"
+    }
+   ]
+  },
+  "other": {
+   "bug_class": "other",
+   "name": "Other / not matched by any keyword",
+   "code_shape_that_causes_it": null,
+   "how_to_spot": null,
+   "proof_sketch": null,
+   "linked_promises": [],
+   "accepted": 31,
+   "rejected": 224,
+   "high": 7,
+   "medium": 24,
+   "also_tagged": 0,
+   "date_range": [
+    "2021-05-04",
+    "2024-10-25"
+   ],
+   "rare_examples": [
+    {
+     "contest": "2022-02-foundation",
+     "finding": "M-17",
+     "date": "2022-03-02",
+     "title": "There is no Support For The Trading of Cryptopunks",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-02-foundation-findings/issues/74"
+    },
+    {
+     "contest": "2021-06-tracer",
+     "finding": "M-10",
+     "date": "2021-06-30",
+     "title": "prb-math not audited",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2021-06-tracer-findings/issues/11"
+    },
+    {
+     "contest": "2023-08-blueberry-update-3",
+     "finding": "M-09",
+     "date": "2023-08-15",
+     "title": "Issue #47 from Update #1 is still present in ConvexSpell",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2023-07-blueberry-judging/issues/106"
+    },
+    {
+     "contest": "2024-03-woofi-swap",
+     "finding": "H-01",
+     "date": "2024-03-20",
+     "title": "Pool can be drained",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-03-woofi-swap-judging/issues/68"
+    },
+    {
+     "contest": "2024-06-mellow-modular-lrts",
+     "finding": "M-03",
+     "date": "2024-06-27",
+     "title": "Predefined amount parameter can challange allocation to Obol validators",
+     "n_finders": 1,
+     "source": "https://github.com/sherlock-audit/2024-06-mellow-judging/issues/260"
+    },
+    {
+     "contest": "2024-04-noya",
+     "finding": "H-05",
+     "date": "2024-05-17",
+     "title": "Loss of funds in PendleConnector.depositIntoMarket()",
+     "n_finders": 1,
+     "source": "https://code4rena.com/reports/2024-04-noya"
+    },
+    {
+     "contest": "2022-03-paladin",
+     "finding": "M-10",
+     "date": "2022-04-02",
+     "title": "UserLock information can be found during emergency mode",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-03-paladin-findings/issues/59"
+    },
+    {
+     "contest": "2022-07-swivel",
+     "finding": "M-11",
+     "date": "2022-07-15",
+     "title": "Loss of funds in an underlying protocol would cause catostrophic loss of funds for swivel",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2022-07-swivel-findings/issues/71"
+    },
+    {
+     "contest": "2021-08-gravitybridge",
+     "finding": "H-01",
+     "date": "2021-09-08",
+     "title": "Cannot actually submit evidence",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2021-08-gravitybridge-findings/issues/64"
+    },
+    {
+     "contest": "2021-10-defiprotocol",
+     "finding": "M-06",
+     "date": "2021-10-10",
+     "title": "Validations",
+     "n_finders": 1,
+     "source": "https://github.com/code-423n4/2021-10-defiprotocol-findings/issues/84"
     }
    ]
   }

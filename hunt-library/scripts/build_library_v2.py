@@ -60,17 +60,23 @@ def main():
             r["bug_type"] = best if fconf >= 0.30 else "UNSORTED"
             r["bug_type_basis"] = f"auto (family {fconf:.2f}, pattern {conf:.2f})"; r["verdict"] = verdict
             rows.append(r)
+    rvp = V2 / "class-by-review.jsonl"
+    REVIEWED = {(x["platform"], x["contest"], x["finding_id"]): x["bug_class"] for x in map(json.loads, open(rvp))} if rvp.exists() else {}
     for r in rows:
         cl = BC.classify((r.get("title") or "") * 2 + " " + (r.get("summary") or "") + " " + (r.get("root_cause") or ""))
-        r["bug_class"] = cl[0]; r["bug_classes"] = cl[:4]
+        r["bug_class"] = cl[0]; r["bug_classes"] = cl[:4]; r["bug_class_basis"] = "keyword"
+        # no keyword matched: use a reviewer's label if there is one (class-by-review.jsonl; never overrides a keyword class)
+        rv = REVIEWED.get((r.get("platform"), r.get("contest"), r.get("finding_id")))
+        if cl[0] == "other" and rv in BC.ALL_IDS: r["bug_class"] = rv; r["bug_classes"] = [rv]; r["bug_class_basis"] = "reviewer label"
+        elif cl[0] == "other" and rv: r["bug_class_basis"] = f"reviewer label: {rv}"   # unclear / not-a-bug stay in "other", marked
         r["v1_pattern"] = r.pop("bug_type"); r["v1_pattern_basis"] = r.pop("bug_type_basis")
     with open(V2 / "findings.jsonl", "w") as f:
         for r in rows: f.write(json.dumps({k: r.get(k) for k in ("platform", "contest", "contest_end_date", "finding_id", "severity", "verdict", "title", "n_finders",
-                               "summary", "root_cause", "attack_path", "mitigation", "bug_class", "bug_classes", "v1_pattern", "v1_pattern_basis", "source_url")}) + "\n")
+                               "summary", "root_cause", "attack_path", "mitigation", "bug_class", "bug_classes", "bug_class_basis", "v1_pattern", "v1_pattern_basis", "source_url")}) + "\n")
     # ---- patterns by bug class
     cat = json.loads((LIB / "promises.json").read_text())["patterns_catalog"]
     pats = {}
-    for cid in [c[0] for c in BC.C] + ["other"]:
+    for cid in BC.ALL_IDS + ["other"]:
         rs = [r for r in rows if r["bug_class"] == cid]; a = [r for r in rs if r["verdict"] == "accepted"]
         info = BC.INFO.get(cid, {"name": "Other / not matched by any keyword", "code_shape": None, "how_to_spot": None, "proof_sketch": None, "v1_patterns": []})
         a.sort(key=lambda r: (r.get("n_finders") or 99, -len(r.get("summary") or "")))

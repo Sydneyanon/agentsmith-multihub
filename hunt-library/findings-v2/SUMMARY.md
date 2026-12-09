@@ -10,29 +10,36 @@ Built 8 Dec 2026. Study line: contests ended on or before 2025-12-31 (TSK decisi
 
 | Bug type | Accepted | High | Medium | Rejected | Also tagged (secondary) |
 |---|---|---|---|---|---|
-| Other / not matched by any keyword | 1458 | 440 | 1018 | 794 | 0 |
-| Reward accounting | 778 | 232 | 546 | 124 | 363 |
-| Governance, voting, timelock | 496 | 156 | 340 | 125 | 429 |
-| Liquidation and bad debt | 459 | 173 | 286 | 56 | 142 |
-| Fee calculation and collection | 432 | 114 | 318 | 133 | 277 |
-| Denial of service, stuck funds, gas | 404 | 108 | 296 | 147 | 451 |
-| Oracle and price manipulation | 347 | 86 | 261 | 73 | 113 |
-| AMM, ticks, liquidity positions | 299 | 112 | 187 | 25 | 468 |
-| Slippage, deadline, front-running | 278 | 80 | 198 | 67 | 147 |
-| Time, periods, epochs, ordering | 261 | 89 | 172 | 111 | 381 |
-| Pause, blacklist and restriction bypass | 235 | 49 | 186 | 98 | 317 |
-| Initialisation, upgrades, storage | 232 | 73 | 159 | 201 | 342 |
-| Bridges and cross-chain messages | 210 | 64 | 146 | 31 | 187 |
-| Withdrawal queues and exits | 196 | 88 | 108 | 41 | 210 |
-| Interest accrual and index updates | 191 | 58 | 133 | 43 | 191 |
-| Unchecked or unsafe external calls | 183 | 55 | 128 | 133 | 189 |
-| Rounding and precision loss | 175 | 42 | 133 | 76 | 145 |
-| Non-standard token behaviour | 164 | 27 | 137 | 127 | 220 |
-| Internal accounting drift | 152 | 59 | 93 | 31 | 316 |
-| Signatures, permits, replay | 141 | 39 | 102 | 33 | 60 |
-| Decimals and unit mismatch | 133 | 48 | 85 | 67 | 148 |
-| Re-entrancy and callbacks | 119 | 58 | 61 | 98 | 62 |
-| Overflow, underflow, unsafe casts | 113 | 28 | 85 | 100 | 173 |
-| Missing or wrong access control | 112 | 53 | 59 | 97 | 131 |
-| Share inflation / first depositor | 38 | 21 | 17 | 1 | 13 |
-| Guard / validation covers only some arguments | 31 | 12 | 19 | 24 | 54 |
+| Reward accounting | 790 | 233 | 557 | 125 | 363 |
+| Denial of service, stuck funds, gas | 508 | 127 | 381 | 180 | 451 |
+| Governance, voting, timelock | 507 | 157 | 350 | 125 | 429 |
+| Liquidation and bad debt | 469 | 179 | 290 | 58 | 142 |
+| Fee calculation and collection | 457 | 121 | 336 | 137 | 277 |
+| Wrong logic in a core flow | 410 | 119 | 291 | 124 | 0 |
+| Oracle and price manipulation | 392 | 106 | 286 | 83 | 113 |
+| AMM, ticks, liquidity positions | 323 | 121 | 202 | 25 | 468 |
+| Time, periods, epochs, ordering | 295 | 96 | 199 | 113 | 381 |
+| Slippage, deadline, front-running | 294 | 85 | 209 | 71 | 147 |
+| Internal accounting drift | 262 | 114 | 148 | 48 | 316 |
+| Pause, blacklist and restriction bypass | 254 | 52 | 202 | 98 | 317 |
+| Bridges and cross-chain messages | 239 | 77 | 162 | 33 | 187 |
+| Initialisation, upgrades, storage | 236 | 73 | 163 | 205 | 342 |
+| Missing or wrong access control | 225 | 90 | 135 | 179 | 131 |
+| Unchecked or unsafe external calls | 225 | 58 | 167 | 179 | 189 |
+| Withdrawal queues and exits | 203 | 90 | 113 | 43 | 210 |
+| Interest accrual and index updates | 197 | 60 | 137 | 45 | 191 |
+| Rounding and precision loss | 193 | 47 | 146 | 86 | 145 |
+| Non-standard token behaviour | 187 | 29 | 158 | 157 | 220 |
+| Signatures, permits, replay | 150 | 42 | 108 | 35 | 60 |
+| Decimals and unit mismatch | 148 | 54 | 94 | 69 | 148 |
+| Re-entrancy and callbacks | 124 | 62 | 62 | 103 | 62 |
+| Overflow, underflow, unsafe casts | 124 | 30 | 94 | 102 | 173 |
+| Guard / validation covers only some arguments | 94 | 44 | 50 | 64 | 54 |
+| A step that should write or clear state does not | 57 | 15 | 42 | 9 | 0 |
+| Does not follow a standard or its own documentation | 48 | 7 | 41 | 20 | 0 |
+| Share inflation / first depositor | 47 | 26 | 21 | 3 | 13 |
+| Chain, re-org, gas metering and node-level behaviour | 44 | 12 | 32 | 7 | 0 |
+| A setting can take a value that breaks an invariant | 38 | 7 | 31 | 72 | 0 |
+| NFT or position ownership, approval, transfer | 35 | 15 | 20 | 25 | 0 |
+| Merkle proofs, hashing, keys, randomness | 31 | 9 | 22 | 9 | 0 |
+| Other / not matched by any keyword | 31 | 7 | 24 | 224 | 0 |
