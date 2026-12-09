@@ -2,7 +2,7 @@
 
 Six proven claims with replayed tests from committed practice runs: Cap (Sherlock, Solidity) A-C01 [matched M-03],
 C-01 [matched M-01], A-C02 [unmatched]; MANTRA (Code4rena, Rust) A-10 [matched H-02, claimed Medium], A-12 [matched M-02],
-A-13 [unmatched]. Writer: `prompts/07-write-report.md`, one Opus agent. Readers: one Opus, one Fable (models passed
+A-13 [unmatched]. Writer: `prompts/07-write-report.md` (renumbered `prompts/08-write-report.md` on 9 Dec 2026; the text sent is the one at commit ed8b3cd), one Opus agent. Readers: one Opus, one Fable (models passed
 explicitly), one file each, no tools besides reading it, no internet, never told which report is ours. Each set = our
 report + two real Medium winning reports of the same platform, drawn at random (seeded) from the study corpus (Sherlock
 2024-25 Solidity; Code4rena Rust), author lines removed, order shuffled. Key sealed in commit 267736a before any reply.

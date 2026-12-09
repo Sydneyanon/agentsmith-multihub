@@ -1,7 +1,7 @@
 # Winning-report study: method, sources, limits (9 Dec 2026)
 
 Rules for writers: `../REPORT-STYLE.md`. Judges' reasons: `../JUDGE-REASONS.md`. Rubric: `../REPORT-RUBRIC.md`.
-Writer prompt: `../prompts/07-write-report.md`. Templates: `../templates/reports/`.
+Writer prompt: `../prompts/08-write-report.md`. Templates: `../templates/reports/`.
 
 ## Sources (public GitHub and Code4rena's public report pages only)
 - **Sherlock**: 29 contests picked by size and year from Sherlock's public contest API (metadata only). Judging repos
