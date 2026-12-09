@@ -29,7 +29,7 @@ import type { ThreadListItem } from "./view-council.js";
  *   2. Needs you: only what is decided the way we work now: hunt reports ready for him, scout suggestions to approve or reject, and
  *      Council threads waiting for his reply with a message in the last 7 days. The older engine's decisions (overview.ts needsYou) and
  *      older threads are not cards: one quiet line says how many are parked and where (More › Older pipeline, Council).
- *   3. Latest results: the newest hunt reports.
+ *   3. Latest results: the newest hunt reports; its heading opens the Results tab (what the nightly hunt scored).
  *   4. Best bounties: the board's top three rows as slim cards (boardRow, slim: name, amount, two chips); a tap opens the same sheet as the Bounties tab.
  *   5. The pipeline: the Engine page's picture (brain-hero.ts, same records, same honesty rules), compact, with one status line; a tap opens Engine.
  * Nothing here is typed in: a record that cannot be read makes its section say so, and "Nothing needs you" is only said when every
@@ -162,7 +162,7 @@ export function bestSection(d: TodayData, onPick: (b: BoardItem) => void): HTMLE
 export function resultsSection(d: TodayData): HTMLElement {
   const r = d.reports;
   return h("section", { class: "td-sec td-results", "aria-label": "Latest results" },
-    secHead("Latest results", more("#/hunts", "All hunts ›")),
+    secHead("Latest results", more("#/results", "Results ›")),
     r === null ? quiet("Could not read the hunt reports.") : !r.length ? quiet("No hunt reports yet.")
       : h("div", { class: "td-list" }, ...latestReports(r).map((x) => { const w = word(HUNT_STATUS, x.status);
         return h("a", { class: "td-card", href: link("hunts", x.slug), "data-report": x.slug },

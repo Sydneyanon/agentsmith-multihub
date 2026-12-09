@@ -338,6 +338,8 @@ describe.skipIf(skipIntegration)("repository acquisition over real Postgres", ()
       // X bounty feed (0055): sightings, hunt ticks and hack notes, stored as text; nothing fetched, no acquisition table
       "0055_x_bounty_feed.sql",
       // live hunt progress (0056): one append-only event table, stored as text; nothing fetched, no acquisition table
-      "0056_hunt_progress.sql"]);
+      "0056_hunt_progress.sql",
+      // hunt results (0057): one row per hunt run and its post log, stored as text; nothing fetched, no acquisition table
+      "0057_hunt_results.sql"]);
   });
 });

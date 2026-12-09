@@ -25,12 +25,13 @@ import { renderReview } from "./view-review.js";
 import { renderToday } from "./view-today.js";
 import { renderMore } from "./view-more.js";
 import { renderHunts } from "./view-hunt-reports.js";
+import { renderResults } from "./view-results.js";
 import { renderEngine } from "./view-engine.js";
 import { REFRESH_MS } from "./live.js";
 import type { EngineStatus } from "./types.js";
 import { word } from "./vocab.js";
 
-const NAV_ICON: Record<string, string> = { today: "◉", hunts: "⌖", more: "☰", engine: "❋", brain: "❋", loop: "↻", mission: "⌖", review: "✓", control: "◉", engines: "◬", operations: "▥", home: "◈", projects: "▤", repository: "⌥", hypotheses: "✦", evidence: "▣", activity: "≋", investigations: "⚖", bounties: "◎", council: "☷", reviews: "◐", findings: "⚑", knowledge: "❖", system: "⚙" };
+const NAV_ICON: Record<string, string> = { today: "◉", hunts: "⌖", results: "▦", more: "☰", engine: "❋", brain: "❋", loop: "↻", mission: "⌖", review: "✓", control: "◉", engines: "◬", operations: "▥", home: "◈", projects: "▤", repository: "⌥", hypotheses: "✦", evidence: "▣", activity: "≋", investigations: "⚖", bounties: "◎", council: "☷", reviews: "◐", findings: "⚑", knowledge: "❖", system: "⚙" };
 
 function brand(): HTMLElement {
   return h("div", { class: "brand" }, h("span", { class: "brand-mark", "aria-hidden": "true" }, "A"), h("span", { class: "brand-text" }, h("strong", {}, "AgentSmith"), h("span", {}, "MultiHub")));
@@ -49,9 +50,9 @@ export function unlockScreen(onUnlock: (token: string) => void, note?: string): 
     h("button", { class: "btn btn-primary", type: "submit" }, "Unlock")));
 }
 
-/** Which of the four places a route belongs to: Bounties → Report is the Hunts tab's list; every other page is reached from More. */
-export function navSection(route: Route): "today" | "bounties" | "hunts" | "more" {
-  if (route.name === "today" || route.name === "hunts") return route.name;
+/** Which of the five places a route belongs to: Bounties → Report is the Hunts tab's list; every other page is reached from More. */
+export function navSection(route: Route): "today" | "bounties" | "hunts" | "results" | "more" {
+  if (route.name === "today" || route.name === "hunts" || route.name === "results") return route.name;
   if (route.name === "bounties") return route.id === "reports" ? "hunts" : "bounties";
   return "more";
 }
@@ -79,6 +80,7 @@ export function renderRoute(ctx: Ctx, route: Route): HTMLElement {
   switch (route.name) {
     case "today": return renderToday(ctx);
     case "hunts": return renderHunts(ctx, route.id);
+    case "results": return renderResults(ctx);
     case "more": return renderMore();
     case "mission": return route.id === "run" && route.sub ? renderInvestigation(ctx, { run: route.sub }) : route.id === "replay" ? renderInvestigation(ctx, { replay: true }) : renderMission(ctx);
     case "review": return renderReview(ctx);

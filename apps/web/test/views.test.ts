@@ -210,8 +210,8 @@ describe("shell and unlock", () => {
     expect(headers["authorization"]).toBe("Bearer tok");
     expect(location.href).not.toContain("tok");
     expect(root.querySelectorAll(".sidebar .nav-later")).toHaveLength(0);
-    expect([...root.querySelectorAll(".sidebar .nav-item")].map((a) => a.textContent)).toEqual(["◉Today", "◎Bounties", "⌖Hunts", "☰More"]);
-    expect([...root.querySelectorAll(".tabbar a")].map((a) => a.getAttribute("href"))).toEqual(["#/today", "#/bounties", "#/hunts", "#/more"]);
+    expect([...root.querySelectorAll(".sidebar .nav-item")].map((a) => a.textContent)).toEqual(["◉Today", "◎Bounties", "⌖Hunts", "▦Results", "☰More"]);
+    expect([...root.querySelectorAll(".tabbar a")].map((a) => a.getAttribute("href"))).toEqual(["#/today", "#/bounties", "#/hunts", "#/results", "#/more"]);
     // the empty hash lands on Today, which carries the engine chip in its own header
     expect(root.querySelector(".tabbar a.is-active")!.getAttribute("href")).toBe("#/today");
     expect(root.querySelector(".td-head .health-chip")).not.toBeNull();

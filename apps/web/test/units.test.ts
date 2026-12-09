@@ -62,8 +62,8 @@ describe("vocabulary", () => {
     expect(STAGES).toHaveLength(7);
   });
   it("lists only built sections as links in navigation", () => {
-    // four places (TSK, 9 Dec 2026); every other page stays reachable from More and by link
-    expect(NAV.filter((n) => !n.later && !n.hidden).map((n) => n.id)).toEqual(["today", "bounties", "hunts", "more"]);
+    // four places (TSK, 9 Dec 2026), then Results; every other page stays reachable from More and by link
+    expect(NAV.filter((n) => !n.later && !n.hidden).map((n) => n.id)).toEqual(["today", "bounties", "hunts", "results", "more"]);
     expect(NAV.filter((n) => n.hidden).map((n) => n.id)).toEqual(["mission", "review", "engine", "engines", "brain", "loop", "council", "control", "home", "projects", "repository", "hypotheses", "evidence", "activity", "investigations"]);
     expect(NAV.filter((n) => n.later).every((n) => n.later)).toBe(true);
   });

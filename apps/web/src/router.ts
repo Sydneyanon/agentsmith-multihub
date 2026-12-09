@@ -1,8 +1,8 @@
-export type RouteName = "today" | "hunts" | "more" | "mission" | "review" | "control" | "operations" | "engines" | "home" | "projects" | "repository" | "hypotheses" | "evidence" | "activity" | "bounties" | "investigations" | "council" | "brain" | "loop" | "engine" | "later";
+export type RouteName = "today" | "hunts" | "results" | "more" | "mission" | "review" | "control" | "operations" | "engines" | "home" | "projects" | "repository" | "hypotheses" | "evidence" | "activity" | "bounties" | "investigations" | "council" | "brain" | "loop" | "engine" | "later";
 export interface Route { name: RouteName; id?: string; sub?: string; query: Record<string, string>; hash: string }
 
 const NAMES: Record<string, RouteName> = {
-  "": "today", today: "today", hunts: "hunts", more: "more", mission: "mission", review: "review", control: "control", operations: "operations", engines: "engines", home: "home", projects: "projects", repository: "repository", hypotheses: "hypotheses", evidence: "evidence", activity: "activity", bounties: "bounties", investigations: "investigations", council: "council", brain: "brain", loop: "loop", engine: "engine",
+  "": "today", today: "today", hunts: "hunts", results: "results", more: "more", mission: "mission", review: "review", control: "control", operations: "operations", engines: "engines", home: "home", projects: "projects", repository: "repository", hypotheses: "hypotheses", evidence: "evidence", activity: "activity", bounties: "bounties", investigations: "investigations", council: "council", brain: "brain", loop: "loop", engine: "engine",
 };
 
 export function parseHash(hash: string): Route {

@@ -45,15 +45,16 @@ const thread = (id: string, waiting: string[], status: "open" | "closed" = "open
 const data = (over: Partial<TodayData> = {}): TodayData => ({ now: NOW, mission: mission(), board: board([]), pipe: null, forge: null, proposals: [], scout: scout([]), council: [], reports: [], unread: [], ...over });
 
 describe("Today: navigation", () => {
-  it("four places; the empty hash and unknown routes land on Today; old links keep working", () => {
-    expect(NAV.filter((n) => !n.hidden).map((n) => [n.id, n.hash])).toEqual([["today", "#/today"], ["bounties", "#/bounties"], ["hunts", "#/hunts"], ["more", "#/more"]]);
+  it("five places; the empty hash and unknown routes land on Today; old links keep working", () => {
+    expect(NAV.filter((n) => !n.hidden).map((n) => [n.id, n.hash])).toEqual([["today", "#/today"], ["bounties", "#/bounties"], ["hunts", "#/hunts"], ["results", "#/results"], ["more", "#/more"]]);
+    expect(parseHash("#/results").name).toBe("results");
     expect(parseHash("").name).toBe("today"); expect(parseHash("#/").name).toBe("today");
     expect(parseHash("#/mission/run/r1")).toMatchObject({ name: "mission", id: "run", sub: "r1" });
     expect(parseHash("#/mission/replay")).toMatchObject({ name: "mission", id: "replay" });
   });
   it("each page lights the place it belongs to", () => {
     const at = (hash: string) => navSection(parseHash(hash));
-    expect([at(""), at("#/bounties"), at("#/bounties/scout"), at("#/bounties/reports"), at("#/hunts"), at("#/hunts/x")]).toEqual(["today", "bounties", "bounties", "hunts", "hunts", "hunts"]);
+    expect([at(""), at("#/bounties"), at("#/bounties/scout"), at("#/bounties/reports"), at("#/hunts"), at("#/hunts/x"), at("#/results")]).toEqual(["today", "bounties", "bounties", "hunts", "hunts", "hunts", "results"]);
     for (const h of ["#/mission", "#/mission/run/r1", "#/review", "#/council", "#/engine", "#/engines", "#/brain", "#/loop", "#/control", "#/operations", "#/more"]) expect(at(h)).toBe("more");
   });
 });
@@ -158,7 +159,9 @@ describe("Today: best bounties and latest results", () => {
     const first = el.querySelector("a.td-card")!;
     expect(first.getAttribute("href")).toBe("#/hunts/new"); expect(first.querySelector(".td-res")!.textContent).toBe("2 of 3 provenest. $13,100");
     expect(el.querySelectorAll("a.td-card")[1]!.querySelector(".td-res")!.textContent).toBe("No claims"); // no payout field, none shown
-    expect(el.querySelector('a.td-more[href="#/hunts"]')).not.toBeNull();
+    // the section's heading opens the Results tab
+    expect(el.querySelector(".td-h a.td-more")!.getAttribute("href")).toBe("#/results"); expect(el.querySelector(".td-h a.td-more")!.textContent).toBe("Results ›");
+    expect(resultsSection(data({ reports: [] })).querySelector('.td-h a.td-more[href="#/results"]')).not.toBeNull();
     expect(resultsSection(data({ reports: null })).textContent).toContain("Could not read the hunt reports.");
     expect(resultsSection(data({ reports: [] })).textContent).toContain("No hunt reports yet.");
   });

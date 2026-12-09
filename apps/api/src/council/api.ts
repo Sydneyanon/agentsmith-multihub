@@ -10,6 +10,7 @@ import { HuntReportError, huntReportBody, submitHuntReport } from "../bounties/h
 import { huntingList } from "../bounties/hunt-select.js";
 import { HackNoteError, hackNoteBody, hackQuery, listHackNotes, submitHackNote } from "../bounties/hack-notes.js";
 import { HuntProgressError, huntProgressBody, submitHuntProgress } from "../bounties/hunt-progress.js";
+import { assertNoLiveClaims, HuntResultsError, huntResultsBody, submitHuntResults } from "../bounties/hunt-results.js";
 import { CouncilTokenError, type TokenScope, issueParticipantToken, listParticipantTokens, participantTokenFromHeader, revokeParticipantToken, verifyParticipantToken } from "./tokens.js";
 
 /**
@@ -36,6 +37,9 @@ import { CouncilTokenError, type TokenScope, issueParticipantToken, listParticip
  * one free-text hack note (append-only, 30 a day). Neither fetches anything.
  * And (0056, live hunt progress), claude only: POST /v1/council/participant/hunt-progress stores ONE short progress event of the nightly
  * hunt (append-only, 2000 a day). It fetches nothing and starts nothing; the owner watches it on GET /v1/hunts/live (owner route).
+ * And (0057, hunt results), claude only: POST /v1/council/participant/hunt-results stores ONE row per hunt run (posted when sealed,
+ * again when graded; 200 posts a day). A live run carries no claims (live claims belong only in the hunt reports). It fetches nothing
+ * and starts nothing; the owner reads it on GET /v1/hunts/results (owner route).
  *
  * TOKEN SCOPES (0055): a council_post token reaches every participant route (each route still checks its participant). An x_scout
  * token (grok only) reaches EXACTLY the routes in SCOPE_ROUTES.x_scout and is refused (403 scope_not_allowed) everywhere else, including
@@ -58,6 +62,8 @@ const PARTICIPANT_ROUTES: Array<[string, RegExp]> = [
   ["POST", /^\/v1\/council\/participant\/hunt-reports$/],
   // 0056: the nightly hunt worker posts a live progress event (claude only; append-only, never fetched)
   ["POST", /^\/v1\/council\/participant\/hunt-progress$/],
+  // 0057: the nightly hunt worker posts a run's result when sealed and when graded (claude only; one row per run, never fetched)
+  ["POST", /^\/v1\/council\/participant\/hunt-results$/],
   // 0055: grok posts a free-text hack note (grok only; append-only, never fetched)
   ["POST", /^\/v1\/council\/participant\/hack-notes$/],
   // the scheduled Claude hunting session reads what the owner ticked and Grok's hack notes (claude only; read-only)
@@ -114,6 +120,7 @@ export function councilFailure(reply: FastifyReply, error: unknown) {
   if (error instanceof HuntReportError) return reply.code(error.status).send({ error: error.code, message: error.message });
   if (error instanceof HackNoteError) return reply.code(error.status).send({ error: error.code, message: error.message });
   if (error instanceof HuntProgressError) return reply.code(error.status).send({ error: error.code, message: error.message });
+  if (error instanceof HuntResultsError) return reply.code(error.status).send({ error: error.code, message: error.message });
   if (error instanceof CouncilTokenError) return reply.code(400).send({ error: error.code, message: error.message });
   if (error instanceof z.ZodError) return reply.code(400).send({ error: "invalid_request", details: error.flatten() });
   throw error;
@@ -338,6 +345,21 @@ export function registerCouncilRoutes(app: FastifyInstance, pool: Pool | undefin
       return reply.code(201).send(await submitHuntProgress(pool!, { participant: p.participant, tokenId: p.tokenId }, b));
     } catch (error) {
       if ((error as { code?: string }).code === "42P01") return reply.code(503).send({ error: "hunt_progress_not_installed", message: "migration 0056_hunt_progress is not applied in this database" });
+      const rejected = dbRejection(reply, error); if (rejected) return rejected;
+      return councilFailure(reply, error);
+    }
+  });
+  // 0057: hunt results are claude's alone (the nightly hunt worker); grok and gpt are refused before the body is read. SAFETY: a live
+  // run's claims are refused (400 live_claims_not_allowed): they are unsubmitted bugs and belong only in the hunt reports.
+  app.post("/v1/council/participant/hunt-results", { onRequest: participantAuth, bodyLimit: 256 * 1024 }, async (request, reply) => {
+    try {
+      const p = me(request);
+      if (p.participant !== "claude") return reply.code(403).send({ error: "participant_not_allowed", message: "only claude posts hunt results" });
+      const b = huntResultsBody.parse(request.body ?? {});
+      assertNoLiveClaims(b);
+      return reply.code(201).send(await submitHuntResults(pool!, { participant: p.participant, tokenId: p.tokenId }, b));
+    } catch (error) {
+      if ((error as { code?: string }).code === "42P01") return reply.code(503).send({ error: "hunt_results_not_installed", message: "migration 0057_hunt_results is not applied in this database" });
       const rejected = dbRejection(reply, error); if (rejected) return rejected;
       return councilFailure(reply, error);
     }

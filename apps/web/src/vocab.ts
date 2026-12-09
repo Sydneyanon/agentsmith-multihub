@@ -86,11 +86,13 @@ export function stageStates(p: ProjectRecordCounts): Array<StageSlot & { state: 
 }
 
 export const NAV: Array<{ id: string; label: string; hash: string; later?: string; short?: string; /** not in the phone tab bar */ desktopOnly?: boolean;
-  /** kept reachable by link (from More, drill-downs, older views) but not listed in navigation: navigation is four items (TSK, 9 Dec 2026) */ hidden?: boolean }> = [
-  // the four places: what needs you and what is running (Today), the ranked list (Bounties), the hunting session's reports (Hunts), everything else (More)
+  /** kept reachable by link (from More, drill-downs, older views) but not listed in navigation: navigation is five items (TSK, 9 Dec 2026: four; Results added the same day) */ hidden?: boolean }> = [
+  // the five places: what needs you and what is running (Today), the ranked list (Bounties), the hunting session's reports (Hunts), what the
+  // nightly hunt scored (Results), everything else (More)
   { id: "today", label: "Today", hash: "#/today", short: "Today" },
   { id: "bounties", label: "Bounties", hash: "#/bounties", short: "Bounties" },
   { id: "hunts", label: "Hunts", hash: "#/hunts", short: "Hunts" },
+  { id: "results", label: "Results", hash: "#/results", short: "Results" },
   { id: "more", label: "More", hash: "#/more", short: "More" },
   // reached from More (and from links on Today): full pages, unchanged
   { id: "mission", label: "Mission Control", hash: "#/mission", short: "Mission", hidden: true },
