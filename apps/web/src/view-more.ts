@@ -26,7 +26,7 @@ const BOUNTY_WHAT: Record<string, string> = {
 
 export const MORE: MoreGroup[] = [
   { title: "Decide and talk", links: [
-    { href: "#/review", label: "Review", what: "Research to approve and sign, and the findings ladder from lead to submission." },
+    { href: "#/review", label: "Older pipeline", what: "Research proposals and scanner findings from the hub's own older engines. Kept for the record; nothing here needs you." },
     { href: "#/council", label: "Council", what: "Private chat with Claude, Grok and GPT." },
   ] },
   // one entry for the engine (TSK, 9 Dec 2026): Brain, Loop and Sentinel are its detail pages, one tap below it (view-engine.ts ENGINE_LINKS)

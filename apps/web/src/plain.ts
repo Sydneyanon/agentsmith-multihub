@@ -83,7 +83,7 @@ export const verdictText = (v: string): string => SENTINEL_VERDICT[v] ?? v;
 export const PAGE_BLURB: Record<string, string> = {
   mission: "Where new bounty programmes come from, which one is being worked on, and the whole pipeline from finding a programme to learning from the result.",
   bounties: "Every bounty programme found, ranked. Collecting a programme never starts research on its own: that needs your approval.",
-  review: "What is waiting for you: investigations to approve, and suspected bugs that need your verdict. Nothing is submitted for you.",
+  review: "The older built-in pipeline: its research proposals and scanner findings, kept for the record. Nothing here needs you.",
   engines: "The engine scoreboard: what each of the five engines has been measured to catch, from saved evidence. It shows measurements only; it does not judge or approve changes.",
   // the spark window is the record's window_hours, stated on the page from the record; the blurb does not repeat it as a typed-in number
   brain: "The Brain's records: suspected bugs it raised, how they were checked, what was proved, and what it learned. Each bright spark is a record written in the time window the page states.",

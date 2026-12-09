@@ -49,8 +49,8 @@ export interface ProposalLite { id: string; repository: string; proposed_at: str
 /** Every card for "Needs you", in the order he would act on them. */
 export function needCards(d: TodayData): NeedCard[] {
   const out: NeedCard[] = [];
-  for (const p of d.proposals ?? []) out.push({ key: `proposal-${p.id}`, title: `Approve research on ${p.programme?.project_name ?? p.project_name ?? p.repository}?`,
-    detail: `Waiting for your signature · proposed ${relativeTime(p.proposed_at, new Date(d.now))}`, href: "#/review", action: "Decide" });
+  // TSK, 9 Dec 2026: research proposals from the older built-in pipeline (the bounty bridge) are not how hunts start any more, so
+  // they are no longer something that "needs you". They stay readable under More > Older pipeline.
   for (const s of (d.scout?.items ?? []).filter((x) => x.status === "suggested")) out.push({ key: `scout-${s.id}`, title: `Scout suggestion: ${s.title}`,
     detail: `${s.max_reward_text || "Reward not stated"} · approve or reject it`, href: link("bounties", "scout"), action: "Decide" });
   for (const r of (d.reports ?? []).filter((x) => x.status === "ready_for_owner")) out.push({ key: `report-${r.slug}`, title: `Hunt report ready: ${r.title}`,
@@ -160,7 +160,7 @@ export async function loadToday(ctx: Ctx): Promise<TodayData> {
     q(ctx.api.get<{ items: HuntReport[] }>("/v1/bounties/reports")).then((x) => (x && Array.isArray(x.items) ? x.items : null)),
   ]);
   const pipe = await loadPipelineInputs(ctx, { mission, board });
-  const unread = [proposals === null ? "research approvals" : null, scout === null ? "scout suggestions" : null, reports === null ? "hunt reports" : null,
+  const unread = [scout === null ? "scout suggestions" : null, reports === null ? "hunt reports" : null,
     council === null ? "Council" : null, !pipe.loop && !pipe.brain ? "loop and Brain decisions" : null].filter((x): x is string => !!x);
   return { now: Date.now(), mission, board, pipe, forge, proposals, scout, council, reports, unread };
 }
