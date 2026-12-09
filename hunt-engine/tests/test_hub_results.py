@@ -20,7 +20,9 @@ class T(unittest.TestCase):
         r = json.loads(json.dumps(REC)); r.update(kind="shadow", grade_state="sealed-grade-due", counts_on_scorecard=False)
         r["dates"].update(graded=None, grade_due="2027-02-14")
         r["candidate_info"] = [{"candidate_id": "RC-20261209-repeat-rounds", "lists": {"CERTAIN": {"count": 1, "matched": 1}}, "tokens": 5}]
+        r["dates"]["sealed"] = "2026-12-09"
         b, _ = H.body_from(r, CL, queue=[])
+        self.assertEqual(b["sealed_at"], "2026-12-09T00:00:00Z")
         self.assertTrue(b["unseen"]); self.assertIsNone(b["graded_at"]); self.assertIsNone(b["caught_total"])
         self.assertIsNone(b["lists"]["LEADS"]["matched"]); self.assertIsNone(b["claims"][0]["matched"]); self.assertIsNone(b["claims"][0]["payout_usd"])
         self.assertEqual(b["arms"][0]["label"], "Repeat rounds"); self.assertTrue(b["arms"][0]["info_only"]); self.assertIsNone(b["arms"][0]["lists"]["CERTAIN"]["matched"])

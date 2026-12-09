@@ -2,8 +2,9 @@
 
   python3 hunt-engine/tools/hub_results.py <run record.json> [--claims <claims-for-hub.json>] [--harm-stated N] [--dry]
 
-Run it twice per run: after the seal (lists without matches) and again after the grade (same run_key, the hub
-replaces the row). It builds the body from the run record (tools/run_record.py), its candidate arms
+Run it twice per run: after the seal (lists without matches) and again after the grade (same run_key; the hub
+replaces the WHOLE row, so pass the same --claims and --harm-stated both times). The hub refuses (409) a later post
+that changes mode, unseen or the seal time. It builds the body from the run record (tools/run_record.py), its candidate arms
 (`candidate_arm`, `candidate_info`), its miss breakdown and coverage, and rule-proposals/QUEUE.json + RULES-CURRENT.json.
 `--claims` is a list of {id, title, list, proof_replays, harm_text?, matched?, payout_usd?, note?} for PRACTICE runs
 only: old public contests. A LIVE run never sends claims: they are unsubmitted bugs and stay in the hunt report; this
@@ -35,6 +36,11 @@ def lists_of(L, graded):
     return out
 
 
+def stamp(t):
+    """the hub wants a full time with an offset; a bare date becomes midnight UTC"""
+    return t + "T00:00:00Z" if isinstance(t, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", t) else t
+
+
 def one_line(s, n):
     return " ".join(str(s).split())[:n]
 
@@ -57,8 +63,8 @@ def body_from(rec, claims=None, harm_stated=None, queue=None):
     d = rec["dates"]; t = rec["target"]
     b = {"run_key": re.sub(r"[^a-z0-9._-]+", "-", rec["run_id"].lower()).strip("-.")[:120],
          "target": one_line(f"{t.get('contest')} · {t.get('platform')}", 120), "platform": one_line(t.get("platform") or "unknown", 40),
-         "mode": rec["mode"], "kind": KIND.get(rec["kind"], rec["kind"]), "sealed_at": d.get("sealed"),
-         "graded_at": d.get("graded") if graded else None, "unseen": bool(rec.get("counts_on_scorecard")) or rec["kind"] in ("shadow", "holdout", "blind") and not graded,
+         "mode": rec["mode"], "kind": KIND.get(rec["kind"], rec["kind"]), "sealed_at": stamp(d.get("sealed")),
+         "graded_at": stamp(d.get("graded")) if graded else None, "unseen": bool(rec.get("counts_on_scorecard")) or rec["kind"] in ("shadow", "holdout", "blind") and not graded,
          "grade_due": d.get("grade_due"), "judged_total": rec.get("judged_hm") if graded else None,
          "caught_total": rec.get("matched_judged") if graded else None, "claims_total": int(rec.get("claims") or 0),
          "harm_stated": harm_stated, "lists": lists_of(rec.get("lists"), graded), "tokens": rec.get("tokens"),

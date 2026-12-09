@@ -248,7 +248,8 @@ which rebuilds `runs-index/index.json` and `autopilot/scorecard.json`.
 
 **Results for the hub's Results tab (TSK, 9 Dec 2026).** After `run_record.py add`, post the run:
 `python3 hunt-engine/tools/hub_results.py hunt-engine/runs-index/records/<run_id>.json [--claims <file>] [--harm-stated N]`,
-once after the seal and again after the grade (same run; the hub replaces the row). Also re-post any older sealed run
+once after the seal and again after the grade (same run; the hub replaces the whole row, so pass the same
+`--claims` and `--harm-stated` both times). Also re-post any older sealed run
 graded tonight (step 2). `--claims` is for PRACTICE runs only: a list of {id, title, list, proof_replays, harm_text,
 matched, payout_usd, note} written to `<run>/hub-claims.json`; a live run sends none (the tool drops them: unsubmitted
 bugs stay in the hunt report). `--harm-stated` is the number of claims whose test asserts the harm in numbers (step 5a).
