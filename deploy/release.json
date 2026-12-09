@@ -2,8 +2,8 @@
  "schema": "agentsmith-release/1",
  "note": "The ONE release baseline. Every production machine must run `candidate.image` once approved; scripts/release-check.ts compares production with this file and exits non-zero on any drift. Update this file in the same commit as a new release candidate; set `approved` only when the owner approves it.",
  "candidate": {
-  "commit": "2bd093a679487d3ef79df303a18ef8025f56a522",
-  "image": "registry.fly.io/agentsmith-hub@sha256:f97d7bdc518923cb7869e98ef373f7c822bde8fb34687722e41865813030d061",
+  "commit": "72329dc38bd0b35ff346a2aba1af819835e67450",
+  "image": "registry.fly.io/agentsmith-hub@sha256:0d4aa4232d51a0881b75fd87f7d69db862602c3a7766bba4b3caf92e7dfda35e",
   "smoke": "41/41",
   "built_on": "2026-12-09",
   "analyzer": "structural-solidity/2 (specialists 1 + storage-reference writes, execution validators 1)",
@@ -29,22 +29,23 @@
    "0052",
    "0053",
    "0054",
-   "0055"
+   "0055",
+   "0056"
   ]
  },
  "approved": {
-  "commit": "2bd093a",
-  "image": "registry.fly.io/agentsmith-hub@sha256:f97d7bdc518923cb7869e98ef373f7c822bde8fb34687722e41865813030d061",
+  "commit": "72329dc",
+  "image": "registry.fly.io/agentsmith-hub@sha256:0d4aa4232d51a0881b75fd87f7d69db862602c3a7766bba4b3caf92e7dfda35e",
   "approved_on": "2026-12-09",
-  "served_assets_sha256": "48788b2a051b96b61bc325c49a4a9fdfb110ceddb9dcc3ea0291a5507870a6dc",
-  "scope": "TSK's \"Do both\" of 9 Dec 2026 in the deploying session: claude/repo-lookup-rotation 9ed8c7e (both daily lookups move down the ranked list each UTC day instead of retrying its top; fleet bounty-enrich --project-max 150) merged with claude/retire-old-proposals 9c53fa9 (Today no longer asks to approve old-pipeline research proposals; Review becomes Older pipeline, folded). No bounty-bridge machine exists, so nothing was paused. No migration. Checks: npm ci, typecheck 0, unit 2906 passed / 0 failed / 98 skipped (254 files), project-repos + enrich integration 27 passed, build 0, image smoke 41/41, push PASS. fly deploy --image; bounty-collector-3 and autopilot updated; bounty-enrich updated to this image with cmd enrich-main.js --max 50 --project-max 150. scripts/post-deploy-check.sh 2bd093a: served_commit 2bd093a67948, 57 assets, mismatches 0. Autopilot switch, worker and tokens untouched."
+  "served_assets_sha256": "4362a8b3ad7985839d584e433adeb6bdf0144f22776fb5500e49f1f368c085f1",
+  "scope": "TSK's \"Deploy\" of 9 Dec 2026 in the deploying session: claude/today-live 72329dc fast-forwarded onto main a896990 (live hunt panel on Today: migration 0056 hunt_progress, claude-only POST /v1/council/participant/hunt-progress, owner GET /v1/hunts/live; Needs you drops old-engine decisions and Council threads quiet over 7 days, parked under More > Older pipeline). Grok's OK on 0056 was not sought: released on TSK's direct word. Migration: pre-flight (read-only) found exactly 0001-0007, 0011-0017, 0034, 0036, 0049, 0051-0055 and no hunt_progress table; one-off --rm machine printed Applied 0056_hunt_progress.sql only. 0008, 0035 and 0050 excluded. Checks: npm ci, typecheck 0, unit 2954 passed / 0 failed / 98 skipped (256 files), integration 748 passed / 0 failed / 13 skipped (90 files; forge-dependent suites skipped here), touched integration as the runtime role 48 passed, build 0, image smoke 41/41, push PASS. fly deploy --image; bounty-collector-3, autopilot and bounty-enrich updated. scripts/post-deploy-check.sh 72329dc: served_commit 72329dc38bd0, 58 assets, mismatches 0. /hub/, /bounties/, /public/bounties.json 200; /hub/readiness, /v1/hunts/live and the hunt-progress POST 401 without credentials. No runtime grants applied (production runs as the owner role). Autopilot switch, worker and tokens untouched."
  },
  "previous": {
   "api": {
-   "commit": "9a6e0f9ec855f15d16f8ae3e88a1b47ff1b75d6c",
-   "image": "registry.fly.io/agentsmith-hub@sha256:60904115267db1a636eb9eb65b9d78567b11dc962acc10cb6e229f6a394d255b",
-   "served_assets_sha256": "fe8bde127a97734fb75965c1290726efa31486334066f39c0acb329478d3128d",
-   "note": "scripts/post-deploy-check.sh 9a6e0f9 (2026-12-09): 57 assets, mismatches 0. Replaced by 2bd093a."
+   "commit": "2bd093a679487d3ef79df303a18ef8025f56a522",
+   "image": "registry.fly.io/agentsmith-hub@sha256:f97d7bdc518923cb7869e98ef373f7c822bde8fb34687722e41865813030d061",
+   "served_assets_sha256": "48788b2a051b96b61bc325c49a4a9fdfb110ceddb9dcc3ea0291a5507870a6dc",
+   "note": "scripts/post-deploy-check.sh 2bd093a (2026-12-09): 57 assets, mismatches 0. Replaced by 72329dc."
   },
   "collector": {
    "commit": "d6d7269b5ce8d7faa49646ef1bb6c9534b4e3f78",
