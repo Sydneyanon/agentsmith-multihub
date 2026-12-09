@@ -1,0 +1,694 @@
+{
+ "reader": "opus",
+ "contest": "2026-04-k2",
+ "claims": [
+  {
+   "id": "A-01",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [
+    "oracle.set_manual_override by oracle admin (stand-in for market price move)",
+    "router.set_swap_handler_whitelist by pool admin (mock handler)"
+   ],
+   "stand_in_price_or_state": "yes: oracle admin manual override (set_price) stands in for a market price move",
+   "inscope_mock": "yes: mock swap handler stands in for the in-scope swap adapters (aquarius/soroswap)",
+   "outside_mocks": [
+    "Reflector oracle (Setup MockReflector; prices set via in-scope oracle manual override)",
+    "DEX swap handler (HuntSwapHandler, pays a fixed rate)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "loss-numeric",
+   "harm_size": "total",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "borrower HF<1",
+    "debt reserve has idle liquidity >= debt_to_cover",
+    "flashloan enabled on debt reserve",
+    "whitelisted handler or DEX router configured"
+   ],
+   "preconditions_public": "some",
+   "unrealistic_setup": "yes: test resets the Soroban budget to unlimited (lib.rs:225); README says handler flash liquidation exceeds memory at 2+ reserves",
+   "intended_same_root": "related-only",
+   "intended_quote": "README known issue: 'The two-step flash liquidation (prepare_liquidation + execute_liquidation) with a swap handler exceeds Soroban's 42 MB memory limit at 2+ reserves.'",
+   "bug_class": "accounting/math",
+   "test_strength": 4,
+   "refuter_flaw": "yes",
+   "refuter_kind": "intended-or-known",
+   "refuter_text": "Same root cause is V12 #44847 'Flash liquidation repays once for two separate obligations' (K2-V12-Med-Low-output.md:46024); README:34 says all V12 issues are out of scope.",
+   "refuter_confidence": "high",
+   "v12_listed": "yes",
+   "v12_heading": "Flash liquidation repays once for two separate obligations (#44847, Severity Low, Validity Invalid)",
+   "note": "Flash-loan round trip confirmed: flash_loan.rs:108-111 sends debt_to_cover to the router, callback repays only debt_to_cover to the aToken (flash_loan.rs:500-514) after burning user debt."
+  },
+  {
+   "id": "A-02",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [
+    "oracle.set_manual_override by oracle admin (stand-in for market price move)",
+    "router.set_swap_handler_whitelist by pool admin (mock handler)"
+   ],
+   "stand_in_price_or_state": "yes: oracle admin manual override (set_price) stands in for a market price move",
+   "inscope_mock": "yes: mock swap handler stands in for the in-scope swap adapters",
+   "outside_mocks": [
+    "Reflector oracle (Setup MockReflector; prices set via in-scope oracle manual override)",
+    "DEX swap handler (HuntSwapHandler, pays a fixed rate)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "loss-numeric",
+   "harm_size": "total",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "borrower has a large collateral plus a dust collateral",
+    "HF<1",
+    "flash liquidation targets the dust collateral"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "yes: unlimited budget (lib.rs:225) with 3 reserves while README says handler flash liquidation exceeds memory at 2+ reserves",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "liquidation",
+   "test_strength": 4,
+   "refuter_flaw": "yes",
+   "refuter_kind": "intended-or-known",
+   "refuter_text": "Same root cause (collateral_cap_triggered from the selected collateral only) is V12 Critical #44846 (K2-V12-Critical-output.md:929), which names internal_liquidation_call; execute_liquidation (router.rs:913-1046) is a copy of that logic.",
+   "refuter_confidence": "high",
+   "v12_listed": "yes",
+   "v12_heading": "Single-asset cap check wrongfully forgives all remaining debt (#44846; targets internal_liquidation_call only)"
+  },
+  {
+   "id": "A-03",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "router.pause by emergency admin (hunt_a.rs:183)"
+   ],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "Reflector oracle (Setup MockReflector; prices set via in-scope oracle manual override)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "state-diff",
+   "harm_size": "none",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "protocol globally paused"
+   ],
+   "preconditions_public": "some",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "pause/emergency",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "harm-not-real",
+   "refuter_text": "No loss shown; README:233 pause invariant lists supply/borrow/repay/withdraw/liquidation/flash loan/swap, not aToken transfers; V12 #44815 already flags transfers bypassing pause/freeze.",
+   "refuter_confidence": "medium",
+   "v12_listed": "yes",
+   "v12_heading": "Collateral can be enabled despite pause/freeze or invalid pricing (#44815; reserve-level pause, targets ATokenContract::transfer_internal)"
+  },
+  {
+   "id": "A-04",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [
+    "oracle.set_manual_override by oracle admin (stand-in for market price move)"
+   ],
+   "stand_in_price_or_state": "yes: oracle admin manual override (set_price) stands in for a market price move",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "Reflector oracle (Setup MockReflector; prices set via in-scope oracle manual override)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "permanent",
+   "preconditions": [
+    "pool lists >=~20 reserves (42 in test, admin listing)",
+    "borrower flags zero-balance reserves as collateral",
+    "HF<1"
+   ],
+   "preconditions_public": "some",
+   "unrealistic_setup": "yes: needs ~40 extra listed reserves; cost measured in test host with non-wasm-opt WASM",
+   "intended_same_root": "related-only",
+   "intended_quote": "README known issue: 'Regular liquidation_call works up to ~6-7 reserves per user bitmap. This is a known Soroban VM constraint, not a protocol bug.'",
+   "bug_class": "dos/gas/loop",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "intended-or-known",
+   "refuter_text": "README:46 already says liquidation_call only works up to ~6-7 reserves while MAX_USER_RESERVES=15 (storage.rs:9), so an unliquidatable bitmap is reachable without the bypass; V12 #44588 covers the same cap bypass via swap_collateral.",
+   "refuter_confidence": "medium",
+   "v12_listed": "yes",
+   "v12_heading": "Reserve cap bypass freezes liquidation (#44588; swap_collateral entry point, root 'MAX_USER_RESERVES is enforced inconsistently')"
+  },
+  {
+   "id": "A-05",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "Reflector oracle (Setup MockReflector; prices set via in-scope oracle manual override)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "loss-numeric",
+   "harm_size": "large",
+   "harm_recoverable": "permanent",
+   "preconditions": [
+    "incentives configured for the aToken",
+    "attacker has capital for a large same-ledger deposit+withdraw"
+   ],
+   "preconditions_public": "some",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "reward-distribution",
+   "test_strength": 4,
+   "refuter_flaw": "yes",
+   "refuter_kind": "intended-or-known",
+   "refuter_text": "V12 #44467 (K2-V12-Med-Low-output.md:1609) root cause names handle_incentives_action passing the post-action total_supply_scaled; README:34 puts V12 findings out of scope.",
+   "refuter_confidence": "medium",
+   "v12_listed": "yes",
+   "v12_heading": "Rewards lost when total supply drops to zero (#44467; root cause cites post-action total_supply_scaled)"
+  },
+  {
+   "id": "A-06",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [
+    "oracle.set_manual_override by oracle admin (stand-in for market price move)"
+   ],
+   "stand_in_price_or_state": "yes: oracle admin manual override (set_price) stands in for a market price move",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "Reflector oracle (Setup MockReflector; prices set via in-scope oracle manual override)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "loss-numeric",
+   "harm_size": "material",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "borrower HF<1 with collateral < debt*(1+bonus)",
+    "borrower self-liquidates with receive_a_token=true"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "yes",
+   "intended_quote": "README known issue: 'Self-liquidation: Users can liquidate their own positions. This follows Aave V3 precedent'",
+   "bug_class": "liquidation",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "intended-or-known",
+   "refuter_text": "Self-liquidation is a README known issue (README:45); deficit booked equals what a third-party capped liquidation would book.",
+   "refuter_confidence": "high",
+   "v12_listed": "no",
+   "v12_heading": ""
+  },
+  {
+   "id": "A-07",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "router.pause by emergency admin (hunt_a.rs:202)"
+   ],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "Reflector oracle (Setup MockReflector; prices set via in-scope oracle manual override)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "state-diff",
+   "harm_size": "none",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "protocol globally paused"
+   ],
+   "preconditions_public": "some",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "pause/emergency",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "harm-not-real",
+   "refuter_text": "No loss; set_user_use_reserve_as_coll (router.rs:1256-1290) is not among the README:233 listed paused operations; V12 #44815 already names this function lacking pause checks.",
+   "refuter_confidence": "medium",
+   "v12_listed": "yes",
+   "v12_heading": "Collateral can be enabled despite pause/freeze or invalid pricing (#44815; reserve-level pause/freeze)"
+  },
+  {
+   "id": "A-08",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [
+    "router.set_swap_handler_whitelist by pool admin (mock handler)"
+   ],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "yes: mock swap handler stands in for the in-scope swap adapters",
+   "outside_mocks": [
+    "Reflector oracle (Setup MockReflector; prices set via in-scope oracle manual override)",
+    "DEX swap handler (HuntSwapHandler, pays a fixed rate)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "state-diff",
+   "harm_size": "none",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "user disabled collateral on B",
+    "user calls swap_collateral A->B"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "input-validation",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "needs-user-mistake",
+   "refuter_text": "Only the user's own swap_collateral call (swap.rs:320) changes the flag; the user can disable it again afterwards (hunt_a.rs:652).",
+   "refuter_confidence": "high",
+   "v12_listed": "no",
+   "v12_heading": ""
+  },
+  {
+   "id": "A-09",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [
+    "oracle.set_manual_override by oracle admin (stand-in for market price move)"
+   ],
+   "stand_in_price_or_state": "yes: oracle admin manual override (set_price) stands in for a market price move",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "Reflector oracle (Setup MockReflector; prices set via in-scope oracle manual override)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "accounting-numeric",
+   "harm_size": "large",
+   "harm_recoverable": "until-anyone-acts",
+   "preconditions": [
+    "a liquidation books a reserve deficit",
+    "protocol reserves exist to collect"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "yes: 3-year time warp (hunt_a.rs:417) to accrue reserves",
+   "intended_same_root": "related-only",
+   "intended_quote": "treasury.rs:54 comment: 'Subtract any uncovered deficit to prevent draining liquidity depositors need'",
+   "bug_class": "accounting/math",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "dust-or-low-impact",
+   "refuter_text": "Only the treasury's collectible amount is understated (conservative), and it is restored by cover_deficit; no user funds affected (treasury.rs:54-56).",
+   "refuter_confidence": "medium",
+   "v12_listed": "no",
+   "v12_heading": ""
+  },
+  {
+   "id": "A-10",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "Reflector oracle (Setup MockReflector; prices set via in-scope oracle manual override)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "accounting-numeric",
+   "harm_size": "dust",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "user with mixed collateral of different thresholds"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "yes",
+   "intended_quote": "calculation.rs:372: 'H-06: Ceiling division so threshold is never understated (favors borrower safety)'",
+   "bug_class": "rounding/precision",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "intended-or-known",
+   "refuter_text": "Ceil rounding is a deliberate prior-audit fix per calculation.rs:372 comment; effect <=1 bp of threshold.",
+   "refuter_confidence": "high",
+   "v12_listed": "no",
+   "v12_heading": ""
+  },
+  {
+   "id": "A-11",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [
+    "SAC issuer clawback from the aToken (hunt_a.rs:530)"
+   ],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [],
+   "outside_mock_fidelity": "none-mocked",
+   "harm_assert": "loss-numeric",
+   "harm_size": "total",
+   "harm_recoverable": "until-admin-acts",
+   "preconditions": [
+    "listed asset is a clawback-enabled SAC",
+    "issuer claws back from the aToken"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "outside-dependency-semantics",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "privileged-actor",
+   "refuter_text": "Harm is executed by the asset issuer's clawback (hunt_a.rs:530) after the pool admin chose to list a clawback-enabled asset (init_reserve, hunt_a.rs:522).",
+   "refuter_confidence": "high",
+   "v12_listed": "no",
+   "v12_heading": "",
+   "note": "actor_unprivileged=yes only in the sense that no K2 role acts; the trigger is an outside privileged issuer."
+  },
+  {
+   "id": "A-12",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [
+    "router.init_reserve of a fee-on-transfer token (pool configurator listing, hunt_a.rs:616)"
+   ],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "SEP-41 underlying (HuntFeeToken, 1% fee in transfer_from, no allowance check)"
+   ],
+   "outside_mock_fidelity": "undocumented",
+   "harm_assert": "accounting-numeric",
+   "harm_size": "small",
+   "harm_recoverable": "permanent",
+   "preconditions": [
+    "admin lists a fee-on-transfer SEP-41 token"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "yes: requires listing a fee-on-transfer token",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "outside-dependency-semantics",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "privileged-actor",
+   "refuter_text": "Requires the pool admin to list a fee-on-transfer token; the mock (hunt_a.rs:568-598) is not a real token; already V12 #44803 'Unchecked token transfers mint unbacked collateral'.",
+   "refuter_confidence": "high",
+   "v12_listed": "yes",
+   "v12_heading": "Unchecked token transfers mint unbacked collateral (#44803; names fee-on-transfer reserve tokens)"
+  },
+  {
+   "id": "B-01",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [
+    "oracle.set_manual_override by oracle admin (stand-in for market price move)"
+   ],
+   "stand_in_price_or_state": "yes: oracle admin manual override (set_price) stands in for a market price move",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "Reflector oracle (Setup MockReflector; prices set via in-scope oracle manual override)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "accounting-numeric",
+   "harm_size": "large",
+   "harm_recoverable": "permanent",
+   "preconditions": [
+    "borrower has one collateral and debts in two reserves",
+    "collateral price crashes so the selected collateral is exhausted"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "liquidation",
+   "test_strength": 4,
+   "refuter_flaw": "yes",
+   "refuter_kind": "harm-not-real",
+   "refuter_text": "The 400 C is unrecoverable at insolvency either way; the claim is that it is not booked as deficit (accounting/visibility), not a new loss (hunt_b.rs:47-66).",
+   "refuter_confidence": "medium",
+   "v12_listed": "no",
+   "v12_heading": ""
+  },
+  {
+   "id": "B-02",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "router.pause by emergency admin (hunt_b.rs:99)",
+    "router.unpause by pool admin (hunt_b.rs:111)",
+    "oracle.set_manual_override by oracle admin (stand-in for market price move)"
+   ],
+   "stand_in_price_or_state": "yes: oracle admin manual override (set_price) stands in for a market price move",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "Reflector oracle (Setup MockReflector; prices set via in-scope oracle manual override)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "loss-numeric",
+   "harm_size": "material",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "admin pauses",
+    "price falls during pause so HF<1",
+    "admin unpauses",
+    "liquidator acts in same ledger"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "pause/emergency",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "privileged-actor",
+   "refuter_text": "Harm path requires trusted pause and unpause calls (hunt_b.rs:99,111); a missing grace period is a design choice with no README promise.",
+   "refuter_confidence": "medium",
+   "v12_listed": "no",
+   "v12_heading": ""
+  },
+  {
+   "id": "B-03",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "Reflector oracle (Setup MockReflector; prices set via in-scope oracle manual override)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "until-anyone-acts",
+   "preconditions": [
+    "user has exactly 15 active reserves incl. a borrow-only reserve",
+    "user supplies into the borrowed reserve"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "input-validation",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "dust-or-low-impact",
+   "refuter_text": "No funds at risk; the user just exits one reserve first; check at operations.rs:100-105 only blocks a 15-reserve user.",
+   "refuter_confidence": "high",
+   "v12_listed": "no",
+   "v12_heading": ""
+  },
+  {
+   "id": "B-04",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [
+    "oracle.set_manual_override by oracle admin (stand-in for market price move)"
+   ],
+   "stand_in_price_or_state": "yes: oracle admin manual override (set_price) stands in for a market price move",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "Reflector oracle (Setup MockReflector; prices set via in-scope oracle manual override)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "until-anyone-acts",
+   "preconditions": [
+    "borrower holds a 1-unit collateral",
+    "liquidator selects that collateral",
+    "protocol fee > 0"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "related-only",
+   "intended_quote": "liquidation.rs:357: 'M-07: Round UP to favor protocol'",
+   "bug_class": "rounding/precision",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "dust-or-low-impact",
+   "refuter_text": "Borrower in the proof also holds 1000 B collateral (hunt_b.rs:229) that liquidators can seize instead; only the 1-unit collateral choice reverts (liquidation.rs:371-375).",
+   "refuter_confidence": "medium",
+   "v12_listed": "no",
+   "v12_heading": ""
+  },
+  {
+   "id": "C-01",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [
+    "oracle.set_manual_override by oracle admin (stand-in for market price move)",
+    "router.set_swap_handler_whitelist by pool admin (mock handler)"
+   ],
+   "stand_in_price_or_state": "yes: oracle admin manual override (set_price) stands in for a market price move",
+   "inscope_mock": "yes: mock swap handler (only used in the control run)",
+   "outside_mocks": [
+    "Reflector oracle (Setup MockReflector; prices set via in-scope oracle manual override)",
+    "DEX swap handler (HuntSwapHandler, pays a fixed rate)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "until-anyone-acts",
+   "preconditions": [
+    "debt reserve has no idle liquidity (100% utilised)",
+    "borrower HF<1",
+    "liquidator uses two-step flash path"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "related-only",
+   "intended_quote": "README known issue: 'The two-step flash liquidation ... with a swap handler exceeds Soroban's 42 MB memory limit at 2+ reserves.'",
+   "bug_class": "liquidation",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "dust-or-low-impact",
+   "refuter_text": "Funded liquidation_call still liquidates fully at full utilisation (hunt_c.rs:474-485), so only capital-free liquidation is delayed.",
+   "refuter_confidence": "medium",
+   "v12_listed": "no",
+   "v12_heading": ""
+  },
+  {
+   "id": "C-02",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [
+    "oracle.set_manual_override by oracle admin (stand-in for market price move)"
+   ],
+   "stand_in_price_or_state": "yes: oracle admin manual override (set_price) stands in for a market price move",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "Reflector oracle (Setup MockReflector; prices set via in-scope oracle manual override)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "temporary",
+   "preconditions": [
+    "collateral liquidity index > RAY",
+    "high unit price collateral ($90k, 7 decimals)",
+    "receive_a_token=true with a small debt_to_cover"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "rounding/precision",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "dust-or-low-impact",
+   "refuter_text": "Only $3-$5 liquidations in aToken mode revert; the same amount succeeds with receive_a_token=false (hunt_c.rs:286) and larger amounts pass.",
+   "refuter_confidence": "high",
+   "v12_listed": "no",
+   "v12_heading": ""
+  },
+  {
+   "id": "C-03",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "SAC admin set_authorized(aToken,false) (hunt_c.rs:327)",
+    "oracle.set_manual_override by oracle admin (stand-in for market price move)"
+   ],
+   "stand_in_price_or_state": "yes: oracle admin manual override (set_price) stands in for a market price move",
+   "inscope_mock": "no",
+   "outside_mocks": [],
+   "outside_mock_fidelity": "none-mocked",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "until-admin-acts",
+   "preconditions": [
+    "listed asset is a revocable SAC",
+    "issuer de-authorizes the aToken"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "outside-dependency-semantics",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "privileged-actor",
+   "refuter_text": "Triggered only by the asset issuer's set_authorized (hunt_c.rs:327) on an asset the pool admin chose to list.",
+   "refuter_confidence": "high",
+   "v12_listed": "no",
+   "v12_heading": ""
+  },
+  {
+   "id": "C-04",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [
+    "oracle.set_manual_override by oracle admin (stand-in for market price move)"
+   ],
+   "stand_in_price_or_state": "yes: oracle admin manual override (set_price) stands in for a market price move",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "Reflector oracle (Setup MockReflector; prices set via in-scope oracle manual override)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "accounting-numeric",
+   "harm_size": "dust",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "borrow index > RAY",
+    "borrower HF<1",
+    "liquidator repeatedly liquidates 2 units"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no (test uses a 50% base-rate IRS and 300-day warp, but any index > RAY suffices)",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "rounding/precision",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "dust-or-low-impact",
+   "refuter_text": "At most ~1 smallest debt unit per call (40 calls, 40 units, hunt_c.rs:397-404); liquidator pays more than it gains and the surplus stays in the reserve.",
+   "refuter_confidence": "high",
+   "v12_listed": "no",
+   "v12_heading": ""
+  }
+ ]
+}

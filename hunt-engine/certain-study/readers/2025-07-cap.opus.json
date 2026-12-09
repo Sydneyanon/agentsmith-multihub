@@ -1,0 +1,1154 @@
+{
+ "reader": "opus",
+ "contest": "2025-07-cap",
+ "claims": [
+  {
+   "id": "A-C01",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [
+    "A01 variant only: Lender.pauseAsset by lender_admin; A02b path is unprivileged (griefer realizeInterest)"
+   ],
+   "stand_in_price_or_state": "yes: setMockCoverage for unhealthy agent in A02; real middleware+staker rewards replaced by StrictMock",
+   "inscope_mock": "yes: StrictMockNetworkMiddleware etched over MockNetworkMiddleware stands in for in-scope SymbioticNetworkMiddleware",
+   "outside_mocks": [
+    "Chainlink feeds (MockChainlinkPriceFeed)",
+    "Aave data provider (mock)",
+    "Symbiotic network/vaults (absent; MockNetworkMiddleware)",
+    "Symbiotic DefaultStakerRewards zero-amount revert (StrictMock)"
+   ],
+   "outside_mock_fidelity": "real-or-documented (claim cites @symbioticfi/rewards DefaultStakerRewards.sol:213 `if (amount==0) revert InsufficientReward()`; file not in clone)",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "until-anyone-acts",
+   "preconditions": [
+    "accrued restaker interest > 0",
+    "vault availableBalance(asset)==0 (realizeInterest after ~1y accrual / full utilisation) or Lender reserve paused",
+    "Delegation and middleware hold 0 of asset"
+   ],
+   "preconditions_public": "some",
+   "unrealistic_setup": "no (A02b warps 365 days so accrued interest exhausts available balance)",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "outside-dependency-semantics",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "harm-not-real",
+   "refuter_text": "DoS only while Delegation/middleware balance is 0 and availableBalance==0: anyone can donate 1 wei to Delegation or mint cUSD to restore availableBalance (Delegation.sol:57-64, BorrowLogic.sol:259-268), so repay/liquidate unblock; A01 path needs trusted admin pause",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "A-C02",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "yes: MockNetworkMiddleware for in-scope middleware",
+   "outside_mocks": [
+    "Chainlink feeds (MockChainlinkPriceFeed)",
+    "Aave data provider (mock)",
+    "Symbiotic network/vaults (absent; MockNetworkMiddleware)"
+   ],
+   "outside_mock_fidelity": "real-or-documented (not relied on)",
+   "harm_assert": "loss-numeric",
+   "harm_size": "dust",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "6-dec asset, small debt (100 USDC)",
+    "someone calls realizeRestakerInterest every block"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "rounding/precision",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "dust-or-low-impact",
+   "refuter_text": "Loss is ~271 base units (0.00027 USDC) per hour at 100 USDC debt, 0.33% at 1000 USDC and negligible at realistic agent debts; per-block poking gas far exceeds gain (ViewLogic.sol:160 floor)",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "A-C03",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "yes: FakeUtilVault returns chosen utilization 95%; admin setLimits rate=1e27/1h chosen by test",
+   "inscope_mock": "yes: FakeUtilVault replaces in-scope Vault (utilization index); MockAccessControl replaces in-scope AccessControl",
+   "outside_mocks": [],
+   "outside_mock_fidelity": "none-mocked",
+   "harm_assert": "accounting-numeric",
+   "harm_size": "large",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "VaultAdapter wired as utilization oracle (not wired by repo scripts)",
+    "admin $.rate such that 12s*rate<1e27",
+    "utilization above kink",
+    "someone pokes rate() every block"
+   ],
+   "preconditions_public": "some",
+   "unrealistic_setup": "yes: VaultAdapter not configured anywhere in repo scripts; rate param chosen by test; 7200 pokes/day",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "rounding/precision",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "unreachable-state",
+   "refuter_text": "No deploy script sets VaultAdapter limits/slopes (only CheckAccess.s.sol:91-92 names them); harm depends on admin-chosen $.rate granularity (VaultAdapter.sol:89) and a griefer paying gas every block",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "A-C04",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "yes: first-ever rate() call made at 95% utilization via FakeUtilVault",
+   "inscope_mock": "yes: FakeUtilVault replaces in-scope Vault; MockAccessControl",
+   "outside_mocks": [],
+   "outside_mock_fidelity": "none-mocked",
+   "harm_assert": "accounting-numeric",
+   "harm_size": "total",
+   "harm_recoverable": "until-anyone-acts",
+   "preconditions": [
+    "VaultAdapter wired",
+    "first rate() call happens while utilization > kink"
+   ],
+   "preconditions_public": "some",
+   "unrealistic_setup": "yes: first update at 95% utilization; a fresh vault starts at 0% utilization",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "upgrade/init",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "unreachable-state",
+   "refuter_text": "Any call while utilization <= kink sets multiplier to minMultiplier (VaultAdapter.sol:97-101, shown in test itself); a new vault starts at 0 utilization so the first update is normally below kink",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "A-C05",
+   "unmodified_code": "yes",
+   "public_entry_only": "no",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Lender.addAsset x129 (admin)"
+   ],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [],
+   "outside_mock_fidelity": "none-mocked",
+   "harm_assert": "state-diff",
+   "harm_size": "unknown",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "admin lists >128 reserves"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "yes: >128 stablecoin reserves listed by admin; test uses a harness, not Lender",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "input-validation",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "privileged-actor",
+   "refuter_text": "Needs trusted admin to list >128 assets (README: only USDC/USDT/pyUSD-type stablecoins; 'Owner and admin is trusted'); test only calls AgentConfiguration via AgentConfigHarness, no over-borrow shown",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "A-C06",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "yes: setMockCoverage(agent,0) stands in for delegation leaving/slashed",
+   "inscope_mock": "yes: MockNetworkMiddleware for in-scope middleware",
+   "outside_mocks": [
+    "Chainlink feeds (MockChainlinkPriceFeed)",
+    "Aave data provider (mock)",
+    "Symbiotic network/vaults (absent; MockNetworkMiddleware)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "loss-numeric",
+   "harm_size": "small",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "agent with debt and coverage()==0"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "reward-distribution",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "dust-or-low-impact",
+   "refuter_text": "Only for an agent whose coverage is already 0 (bad-debt state); amount is a 30-day restaker interest on 1000 USDC (~4 USDC) and the rightful restakers have left (Delegation.sol:59-60)",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "A-C07",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "yes: health dips/recoveries via setMockCoverage",
+   "inscope_mock": "yes: MockNetworkMiddleware",
+   "outside_mocks": [
+    "Chainlink feeds (MockChainlinkPriceFeed)",
+    "Aave data provider (mock)",
+    "Symbiotic network/vaults (absent; MockNetworkMiddleware)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "state-diff",
+   "harm_size": "unknown",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "window opened",
+    "health recovers",
+    "nobody calls permissionless closeLiquidation",
+    "new dip before expiry"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "liquidation",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "needs-user-mistake",
+   "refuter_text": "closeLiquidation is permissionless once healthy (LiquidationLogic.sol:45-52); agent/anyone can close; test asserts only bonus>0 and liquidation value>0, no loss amount",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "A-C08",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [
+    "setFractionalReserveVault/setReserve/investAll (admin config, setup)"
+   ],
+   "stand_in_price_or_state": "yes: strategy yield simulated by minting USDC into MockERC4626",
+   "inscope_mock": "yes: MockNetworkMiddleware (unused for path)",
+   "outside_mocks": [
+    "Chainlink feeds (MockChainlinkPriceFeed)",
+    "Aave data provider (mock)",
+    "Symbiotic network/vaults (absent; MockNetworkMiddleware)",
+    "yVault strategy (MockERC4626)"
+   ],
+   "outside_mock_fidelity": "real-or-documented (standard ERC4626 redeem)",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "until-anyone-acts",
+   "preconditions": [
+    "fractional reserve invested",
+    "unrealized strategy yield",
+    "burn/borrow needing all strategy shares"
+   ],
+   "preconditions_public": "some",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "accounting/math",
+   "test_strength": 4,
+   "refuter_flaw": "yes",
+   "refuter_kind": "dust-or-low-impact",
+   "refuter_text": "Test itself shows permissionless cUSD.realizeInterest unblocks the same burn (FractionalReserve.sol:44); temporary revert only",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "A-C09",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [
+    "setFeeData with slopes (admin config)"
+   ],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "yes: MockNetworkMiddleware (unused)",
+   "outside_mocks": [
+    "Chainlink feeds (MockChainlinkPriceFeed)",
+    "Aave data provider (mock)",
+    "Symbiotic network/vaults (absent; MockNetworkMiddleware)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "accounting-numeric",
+   "harm_size": "small",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "admin sets slope0/slope1 > 0",
+    "minter splits a large mint"
+   ],
+   "preconditions_public": "some",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "accounting/math",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "intended-or-known",
+   "refuter_text": "README: mint fees exist only to counter sandwiching a Chainlink update and are set by trusted admin; split mints at ratio-based slopes is a fee-curve design choice, loss is fee income only (128 bps on 40k in test)",
+   "refuter_confidence": "low"
+  },
+  {
+   "id": "A-C10",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "yes: unhealthy via setMockCoverage",
+   "inscope_mock": "yes: MockNetworkMiddleware",
+   "outside_mocks": [
+    "Chainlink feeds (MockChainlinkPriceFeed)",
+    "Aave data provider (mock)",
+    "Symbiotic network/vaults (absent; MockNetworkMiddleware)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "accounting-numeric",
+   "harm_size": "material",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "unhealthy agent",
+    "bonus>0"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "liquidation",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "harm-not-real",
+   "refuter_text": "Health 1.18e27 is still >1 (healthy); no party loses, further liquidation not needed; maxLiquidatable is a target estimate (ViewLogic.sol:91-92)",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "A-C11",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "yes: coverage 4900 < debt via setMockCoverage",
+   "inscope_mock": "yes: MockNetworkMiddleware",
+   "outside_mocks": [
+    "Chainlink feeds (MockChainlinkPriceFeed)",
+    "Aave data provider (mock)",
+    "Symbiotic network/vaults (absent; MockNetworkMiddleware)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "accounting-numeric",
+   "harm_size": "none",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "totalDelegation <= totalDebt"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "liquidation",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "intended-or-known",
+   "refuter_text": "Bonus explicitly capped to the healthy excess (ViewLogic.sol:195,209-210): deliberate design to avoid over-slashing; liquidator still gets 1:1, no loss shown",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "A-C12",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Lender.setMinBorrow(500e6) by lender_admin"
+   ],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "yes: MockNetworkMiddleware",
+   "outside_mocks": [
+    "Chainlink feeds (MockChainlinkPriceFeed)",
+    "Aave data provider (mock)",
+    "Symbiotic network/vaults (absent; MockNetworkMiddleware)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "until-admin-acts",
+   "preconditions": [
+    "admin raises minBorrow above agent debt"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "input-validation",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "privileged-actor",
+   "refuter_text": "Requires trusted admin setMinBorrow above existing debt (README: admin trusted); full repay still works (BorrowLogic.sol:113-116)",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "A-C13",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Vault.pauseProtocol by granted pauser"
+   ],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "yes: MockNetworkMiddleware",
+   "outside_mocks": [
+    "Chainlink feeds (MockChainlinkPriceFeed)",
+    "Aave data provider (mock)",
+    "Symbiotic network/vaults (absent; MockNetworkMiddleware)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "until-admin-acts",
+   "preconditions": [
+    "admin pauses cap vault"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "pause/emergency",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "privileged-actor",
+   "refuter_text": "Only a trusted pauser can trigger (Vault.sol:111,119 whenNotPaused); README 'Owner and admin is trusted'; no loss asserted",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "A-C14",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Oracle.setBenchmarkRate by rate_oracle_admin"
+   ],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "yes: MockNetworkMiddleware",
+   "outside_mocks": [
+    "Chainlink feeds (MockChainlinkPriceFeed)",
+    "Aave data provider (mock)",
+    "Symbiotic network/vaults (absent; MockNetworkMiddleware)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "accounting-numeric",
+   "harm_size": "unknown",
+   "harm_recoverable": "until-anyone-acts",
+   "preconditions": [
+    "admin changes benchmark rate",
+    "no borrow/repay/realization afterwards"
+   ],
+   "preconditions_public": "some",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "oracle/price",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "intended-or-known",
+   "refuter_text": "Lazy update by design; anyone can poke via permissionless realizeRestakerInterest/borrow which mint debt tokens (BorrowLogic.sol:216), and admin can poke after changing the rate",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "A-C15",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Vault.pauseAsset by admin"
+   ],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "yes: MockNetworkMiddleware",
+   "outside_mocks": [
+    "Chainlink feeds (MockChainlinkPriceFeed)",
+    "Aave data provider (mock)",
+    "Symbiotic network/vaults (absent; MockNetworkMiddleware)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "state-diff",
+   "harm_size": "none",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "admin pauses an asset"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "pause/emergency",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "harm-not-real",
+   "refuter_text": "Burn staying open while mint is paused keeps user exit available; no loss asserted, only that burn returns >0",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "A-C16",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [
+    "setFeeData slopes (admin config)"
+   ],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "yes: MockNetworkMiddleware",
+   "outside_mocks": [
+    "Chainlink feeds (MockChainlinkPriceFeed)",
+    "Aave data provider (mock)",
+    "Symbiotic network/vaults (absent; MockNetworkMiddleware)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "accounting-numeric",
+   "harm_size": "unknown",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "one holder owns entire cUSD supply",
+    "fee slopes set"
+   ],
+   "preconditions_public": "some",
+   "unrealistic_setup": "yes: whole supply in one account (insurance fund transfers its balance to user)",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "accounting/math",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "unreachable-state",
+   "refuter_text": "Needs one account to hold the entire cUSD supply incl. insurance fund balance; test only reads getBurnAmount view, no burn executed",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "A-C17",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "yes: MockNetworkMiddleware",
+   "outside_mocks": [
+    "Chainlink feeds (MockChainlinkPriceFeed)",
+    "Aave data provider (mock)",
+    "Symbiotic network/vaults (absent; MockNetworkMiddleware)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "temporary",
+   "preconditions": [
+    "one asset fully borrowed (agent borrows max)"
+   ],
+   "preconditions_public": "some",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "dos/gas/loop",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "intended-or-known",
+   "refuter_text": "Proportional redeem across all assets is by design; burn into other assets still works (claim itself), so no funds locked",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "A-C18",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "yes: FutureFeed returns block.timestamp+1",
+   "inscope_mock": "yes: MockAccessControl for in-scope AccessControl",
+   "outside_mocks": [
+    "Chainlink feed returning future updatedAt (FutureFeed)"
+   ],
+   "outside_mock_fidelity": "contradicts (Chainlink updatedAt is a past block time, never > block.timestamp)",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "temporary",
+   "preconditions": [
+    "primary feed returns future timestamp"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "yes: future timestamp from Chainlink",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "oracle/price",
+   "test_strength": 1,
+   "refuter_flaw": "yes",
+   "refuter_kind": "mock-or-stand-in",
+   "refuter_text": "Underflow at PriceOracle.sol:96 needs lastUpdated > block.timestamp, which a real Chainlink aggregator cannot return",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "A-C19",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "yes: MockAccessControl; MockERC20 as cUSD",
+   "outside_mocks": [],
+   "outside_mock_fidelity": "none-mocked",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "temporary",
+   "preconditions": [
+    "vesting window just ended",
+    "griefer donates 1 wei and calls notify"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "related-only",
+   "intended_quote": "In stcUSD we have a 24 hour linear release of rewards, I know that this is not 100% fair for all parties",
+   "bug_class": "reward-distribution",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "intended-or-known",
+   "refuter_text": "README: 'In stcUSD we have a 24 hour linear release of rewards ... not 100% fair'; delay only, rewards notified next cycle (StakedCap.sol:49-51)",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "A-C20",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "yes: MockAccessControl; MockERC20 as payment token",
+   "outside_mocks": [],
+   "outside_mock_fidelity": "none-mocked",
+   "harm_assert": "state-diff",
+   "harm_size": "none",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "buyer passes subset of assets"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "other",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "harm-not-real",
+   "refuter_text": "Buyer pays full price for a subset (self-harm); left assets sold next cycle; FeeAuction.sol:59-63 resets price per sale by design",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "A-C21",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "registerVault/registerAgent (admin)"
+   ],
+   "stand_in_price_or_state": "yes: mocked burner returns 'evil' operatorNetworkReceiver",
+   "inscope_mock": "yes: MockAccessControl",
+   "outside_mocks": [
+    "Symbiotic vault/registry/slasher/burner/delegator (vm.mockCall)"
+   ],
+   "outside_mock_fidelity": "undocumented (operatorNetworkReceiver precedence not shown from source)",
+   "harm_assert": "state-diff",
+   "harm_size": "none",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "admin registers a vault whose burner has an operator-network receiver"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "no",
+   "intended_same_root": "related-only",
+   "intended_quote": "Each vault gets added by the admin and will be expected to have the correct config.",
+   "bug_class": "input-validation",
+   "test_strength": 1,
+   "refuter_flaw": "yes",
+   "refuter_kind": "privileged-actor",
+   "refuter_text": "README: 'Each vault gets added by the admin and will be expected to have the correct config' and burner router admin is address(0) via Cap's factory; test only shows registration, no slash/liquidation DoS",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "A-C22",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Lender.addAsset x255 (admin)"
+   ],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "yes: MockNetworkMiddleware",
+   "outside_mocks": [
+    "Chainlink feeds (MockChainlinkPriceFeed)",
+    "Aave data provider (mock)",
+    "Symbiotic network/vaults (absent; MockNetworkMiddleware)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "permanent",
+   "preconditions": [
+    "admin adds 256th reserve"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "yes: 255 reserves",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "input-validation",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "privileged-actor",
+   "refuter_text": "Only admin can add assets (Lender.sol:105); 255+ stablecoin reserves is unrealistic; off-by-one with no user impact (ReserveLogic.sol:53)",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "C-01",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "yes: unhealthy via setMockCoverage(7000e8)",
+   "inscope_mock": "yes: MockNetworkMiddleware (slash/coverage mocked)",
+   "outside_mocks": [
+    "Chainlink feeds (MockChainlinkPriceFeed)",
+    "Aave data provider (mock)",
+    "Symbiotic network/vaults (absent; MockNetworkMiddleware)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "until-anyone-acts",
+   "preconditions": [
+    "agent unhealthy, not emergency",
+    "window open past grace",
+    "small liquidation amount in a narrow range"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "liquidation",
+   "test_strength": 4,
+   "refuter_flaw": "yes",
+   "refuter_kind": "dust-or-low-impact",
+   "refuter_text": "Effect is a 1h delay per cycle: anyone can reopen at once (LiquidationLogic.sol:31-37, start=0) and emergency liquidation skips grace (ValidationLogic.sol:92); each cycle the agent must repay real debt",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "C-02",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "yes: MockNetworkMiddleware",
+   "outside_mocks": [
+    "Chainlink feeds (MockChainlinkPriceFeed)",
+    "Aave data provider (mock)",
+    "Symbiotic network/vaults (absent; MockNetworkMiddleware)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "accounting-numeric",
+   "harm_size": "unknown",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    ">1 agent with debt",
+    "no realizeInterest before full repay"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "accounting/math",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "harm-not-real",
+   "refuter_text": "Totals conserved: lower reserve.debt raises maxRealization (BorrowLogic.sol:237-238) so permissionless realizeInterest later sends the same interest to interestReceiver; timing only",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "C-03",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "yes: MockAccessControl; MockERC20 as cUSD",
+   "outside_mocks": [],
+   "outside_mock_fidelity": "none-mocked",
+   "harm_assert": "loss-numeric",
+   "harm_size": "total",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "stcUSD supply 0 at launch",
+    "attacker deposits 1 wei, donates X, notifies",
+    "no other deposit for 24h",
+    "victim deposits < X/2 without min-shares check"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "first-deposit/inflation",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "other",
+   "refuter_text": "Attacker loses 300 of 1000 donated to grief 400 (test log); any deposit during the 24h vesting window gets cheap shares and defeats it (StakedCap.sol:81-92 lockedProfit/totalAssets)",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "C-04",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "yes: MockNetworkMiddleware",
+   "outside_mocks": [
+    "Chainlink feeds (MockChainlinkPriceFeed)",
+    "Aave data provider (mock)",
+    "Symbiotic network/vaults (absent; MockNetworkMiddleware)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "temporary",
+   "preconditions": [
+    "block.timestamp < epochDuration"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "yes: vm.warp(epochDuration-1), unreachable on Ethereum",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "input-validation",
+   "test_strength": 1,
+   "refuter_flaw": "yes",
+   "refuter_kind": "unreachable-state",
+   "refuter_text": "Delegation.sol:152 underflow needs timestamp < epochDuration; mainnet timestamp ~1.7e9 never satisfies it",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "D-01",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Vault.pauseAsset(usdc) by admin",
+    "unpauseAsset (control)"
+   ],
+   "stand_in_price_or_state": "yes: unhealthy via setMockCoverage",
+   "inscope_mock": "yes: MockNetworkMiddleware",
+   "outside_mocks": [
+    "Chainlink feeds (MockChainlinkPriceFeed)",
+    "Aave data provider (mock)",
+    "Symbiotic network/vaults (absent; MockNetworkMiddleware)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "until-admin-acts",
+   "preconditions": [
+    "admin pauses asset in cap vault",
+    "agent has debt with accrued restaker interest"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "pause/emergency",
+   "test_strength": 4,
+   "refuter_flaw": "yes",
+   "refuter_kind": "privileged-actor",
+   "refuter_text": "Trigger is a trusted admin pauseAsset (README 'Owner and admin is trusted'); liquidation works again on unpause (test control); Vault.borrow whenNotPaused path BorrowLogic.sol:217",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "D-02",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "yes: setMockCoverage/SlashableCollateral(agent,0) stands in for delegation vanishing",
+   "inscope_mock": "yes: MockNetworkMiddleware",
+   "outside_mocks": [
+    "Chainlink feeds (MockChainlinkPriceFeed)",
+    "Aave data provider (mock)",
+    "Symbiotic network/vaults (absent; MockNetworkMiddleware)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "loss-numeric",
+   "harm_size": "large",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "agent with 9000 debt and zero coverage (bad debt)",
+    "no liquidation",
+    "~1 year of monthly realizeInterest"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "no (360 days of accrual)",
+   "intended_same_root": "yes",
+   "intended_quote": "We have the ability to use funds in the vault to realize interest for both the stcUSD token and restakers. These are in two different functions, realizeRestakerInterest and realizeInterest.",
+   "bug_class": "accounting/math",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "intended-or-known",
+   "refuter_text": "README design choice states vault funds realize interest (BorrowLogic.sol:181-191); harm needs a pre-existing total bad debt (coverage 0 via mock), loss stems from the default not the realization",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "D-03",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "yes: coverage set to 0 via mock",
+   "inscope_mock": "yes: MockNetworkMiddleware",
+   "outside_mocks": [
+    "Chainlink feeds (MockChainlinkPriceFeed)",
+    "Aave data provider (mock)",
+    "Symbiotic network/vaults (absent; MockNetworkMiddleware)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "loss-numeric",
+   "harm_size": "material",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "agent with debt and coverage()==0",
+    "vault has available balance"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "no",
+   "intended_same_root": "related-only",
+   "intended_quote": "We have the ability to use funds in the vault to realize interest for both the stcUSD token and restakers.",
+   "bug_class": "reward-distribution",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "other",
+   "refuter_text": "Same root as A-C06 (Delegation.sol:59-60 early return); needs a bad-debt agent with zero coverage, state produced only by mock setMockCoverage(0)",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "D-04",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [
+    "setStaleness 1h (admin config)"
+   ],
+   "stand_in_price_or_state": "yes: USDT feed forced 2h stale via mock",
+   "inscope_mock": "yes: MockNetworkMiddleware",
+   "outside_mocks": [
+    "Chainlink feeds (MockChainlinkPriceFeed)",
+    "Aave data provider (mock)",
+    "Symbiotic network/vaults (absent; MockNetworkMiddleware)"
+   ],
+   "outside_mock_fidelity": "real-or-documented (feed staleness behaviour)",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "temporary",
+   "preconditions": [
+    "one asset's primary and backup feeds stale/zero"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "oracle/price",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "intended-or-known",
+   "refuter_text": "Cap token price legitimately depends on all assets (CapTokenAdapter loop) so reverting is a safe fail-closed mode; redeem still works (test) and needs an external feed outage",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "D-05",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "yes: unhealthy via setMockCoverage",
+   "inscope_mock": "yes: MockNetworkMiddleware (slash mocked)",
+   "outside_mocks": [
+    "Chainlink feeds (MockChainlinkPriceFeed)",
+    "Aave data provider (mock)",
+    "Symbiotic network/vaults (absent; MockNetworkMiddleware)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "accounting-numeric",
+   "harm_size": "material",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "agent unhealthy",
+    "window past grace"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "liquidation",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "harm-not-real",
+   "refuter_text": "Any third-party liquidator would receive the same bonus from restakers (LiquidationLogic.sol:89-93); restakers lose nothing extra because the agent liquidates",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "D-06",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "yes: MockAccessControl; MockERC20 as cUSD",
+   "outside_mocks": [],
+   "outside_mock_fidelity": "none-mocked",
+   "harm_assert": "loss-numeric",
+   "harm_size": "large",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "stcUSD supply 0 or dust when rewards notified (or attacker 1-wei + donation)",
+    "24h vest with no deposit"
+   ],
+   "preconditions_public": "some",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "first-deposit/inflation",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "other",
+   "refuter_text": "Attack variant is unprofitable (attacker 625 for 1000, asserted); no-attacker variant needs fee-auction proceeds notified before any staker, which team seeding / launch ordering avoids (StakedCap.sol:49-61)",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "D-07",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "yes: MockNetworkMiddleware",
+   "outside_mocks": [
+    "Chainlink feeds (MockChainlinkPriceFeed)",
+    "Aave data provider (mock)",
+    "Symbiotic network/vaults (absent; MockNetworkMiddleware)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "temporary",
+   "preconditions": [
+    "debt index > 2e27",
+    "exactly 1 wei accrued in the block"
+   ],
+   "preconditions_public": "some",
+   "unrealistic_setup": "yes: many 90-day warps (years) to push index above 2e27",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "rounding/precision",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "unreachable-state",
+   "refuter_text": "Needs cumulative interest >100% (multi-year warps in test) and a block with exactly 1 wei accrued; next block succeeds",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "D-08",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [
+    "setFractionalReserveVault/setReserve/investAll (admin config, setup)"
+   ],
+   "stand_in_price_or_state": "yes: 2000 USDC minted into MockERC4626 as yield",
+   "inscope_mock": "yes: MockNetworkMiddleware",
+   "outside_mocks": [
+    "Chainlink feeds (MockChainlinkPriceFeed)",
+    "Aave data provider (mock)",
+    "Symbiotic network/vaults (absent; MockNetworkMiddleware)",
+    "yVault strategy (MockERC4626)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "until-anyone-acts",
+   "preconditions": [
+    "reserve>0 and invested",
+    "strategy yield >= ~reserve",
+    "large burn/borrow"
+   ],
+   "preconditions_public": "some",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "accounting/math",
+   "test_strength": 4,
+   "refuter_flaw": "yes",
+   "refuter_kind": "dust-or-low-impact",
+   "refuter_text": "Same family as A-C08 (FractionalReserveLogic.sol:92,103); permissionless realizeInterest resets loaned/yield and unblocks; temporary revert",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "D-09",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "yes: unhealthy via setMockCoverage",
+   "inscope_mock": "yes: MockNetworkMiddleware",
+   "outside_mocks": [
+    "Chainlink feeds (MockChainlinkPriceFeed)",
+    "Aave data provider (mock)",
+    "Symbiotic network/vaults (absent; MockNetworkMiddleware)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "temporary",
+   "preconditions": [
+    "unhealthy agent not liquidated before expiry"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "liquidation",
+   "test_strength": 4,
+   "refuter_flaw": "yes",
+   "refuter_kind": "dust-or-low-impact",
+   "refuter_text": "1-second boundary (ValidationLogic.sol:77 vs :94); reopening is permissionless and emergency path unaffected",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "D-10",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "yes: MockNetworkMiddleware",
+   "outside_mocks": [
+    "Chainlink feeds (MockChainlinkPriceFeed)",
+    "Aave data provider (mock)",
+    "Symbiotic network/vaults (absent; MockNetworkMiddleware)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "none",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "agent totalDebt == 0"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "input-validation",
+   "test_strength": 4,
+   "refuter_flaw": "yes",
+   "refuter_kind": "harm-not-real",
+   "refuter_text": "Liquidating a zero-debt agent must revert anyway; only the error type differs (LiquidationLogic.sol:70)",
+   "refuter_confidence": "high"
+  }
+ ]
+}

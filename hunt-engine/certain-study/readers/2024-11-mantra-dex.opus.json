@@ -1,0 +1,992 @@
+{
+ "reader": "opus",
+ "contest": "2024-11-mantra-dex",
+ "claims": [
+  {
+   "id": "A-01",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "token factory (repo StargateMock, common-testing)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "loss-numeric",
+   "harm_size": "large",
+   "harm_recoverable": "permanent",
+   "preconditions": [
+    "user claimed on another LP before being first staker on new LP",
+    "farm on new LP starts after first stake"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "accounting/math",
+   "test_strength": 5,
+   "refuter_flaw": "no",
+   "refuter_kind": "none",
+   "refuter_text": "Checked compute_contract_weights (farm/commands.rs:322-355): start epoch E is skipped when start_from_epoch has no entry; did not find a blocker. Test farm creator is senders[0] (=contract owner) but Fill is permissionless.",
+   "refuter_confidence": "low",
+   "note": "Farm suite: pool manager is a plain address (MOCK_CONTRACT_ADDR_1); LP denoms minted to users at genesis."
+  },
+  {
+   "id": "A-02",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "token factory (repo StargateMock, common-testing)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "loss-numeric",
+   "harm_size": "large",
+   "harm_recoverable": "permanent",
+   "preconditions": [
+    "user holds positions on 2 LPs",
+    "user fully exits one LP so its total weight hits 0 for an epoch, then re-enters while a farm runs"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "accounting/math",
+   "test_strength": 4,
+   "refuter_flaw": "yes",
+   "refuter_kind": "other",
+   "refuter_text": "Same failing line as A-01/A-11: checked_mul_floor((user_weight, 0)) at farm/commands.rs:199-211; harm is triggered by the victim's own close+reopen sequence (hunt_a_farm.rs:182-194).",
+   "refuter_confidence": "medium",
+   "note": "Farm suite: pool manager is a plain address (MOCK_CONTRACT_ADDR_1); LP denoms minted to users at genesis."
+  },
+  {
+   "id": "A-03",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "token factory (repo StargateMock, common-testing)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "loss-numeric",
+   "harm_size": "large",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "3- or 4-asset ConstantProduct pool exists (create_pool allows up to MAX_ASSETS_PER_POOL=4)",
+    "honest LP deposited all assets"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "accounting/math",
+   "test_strength": 5,
+   "refuter_flaw": "no",
+   "refuter_kind": "none",
+   "refuter_text": "liquidity/commands.rs:188-189 and :230 use only deposits[0..1]; manager/commands.rs:90-101 allows 2-4 assets for any pool type; no blocker found.",
+   "refuter_confidence": "low"
+  },
+  {
+   "id": "A-04",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "token factory (repo StargateMock, common-testing)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "loss-numeric",
+   "harm_size": "material",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "StableSwap pool with mixed asset decimals (6/18)",
+    "honest liquidity present"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "rounding/precision",
+   "test_strength": 5,
+   "refuter_flaw": "no",
+   "refuter_kind": "none",
+   "refuter_text": "compute_d (helpers.rs:710) runs on raw amounts and is called from liquidity/commands.rs:237/257 with no decimal scaling; control in test shows 6/6 pool unaffected.",
+   "refuter_confidence": "low"
+  },
+  {
+   "id": "A-05",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "token factory (repo StargateMock, common-testing)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "state-diff",
+   "harm_size": "unknown",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "3- or 4-asset StableSwap pool"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "accounting/math",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "harm-not-real",
+   "refuter_text": "Test only asserts two simulations are equal and LP supplies differ (hunt_a.rs:449,453); no loss or extraction is shown.",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "A-06",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "token factory (repo StargateMock, common-testing)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "loss-numeric",
+   "harm_size": "material",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "StableSwap pool with a swap fee",
+    "user deposits imbalanced and withdraws proportionally"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "yes: pool swap fee set to 5% (hunt_a.rs:470) to make the saving > 4%",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "accounting/math",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "dust-or-low-impact",
+   "refuter_text": "Loss is only LPs' forgone swap-fee income; asserted margin depends on an unusually high 5% stable-pool fee (hunt_a.rs:470,483).",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "A-07",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "token factory (repo StargateMock, common-testing)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "permanent",
+   "preconditions": [
+    "single-asset ProvideLiquidity with unlocking_duration"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "cross-module-integration",
+   "test_strength": 4,
+   "refuter_flaw": "yes",
+   "refuter_kind": "dust-or-low-impact",
+   "refuter_text": "No funds lost; the same user can provide two-sided with a lock (hunt_a.rs:502) or provide then lock in the farm manager.",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "A-08",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "token factory (repo StargateMock, common-testing)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "permanent",
+   "preconditions": [
+    "two ProvideLiquidity calls with the same lock_position_identifier"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "cross-module-integration",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "other",
+   "refuter_text": "Workaround exists: passing the stored id 'u-mine' makes the Positions query match and the Expand branch run (liquidity/commands.rs:298-326); no funds lost.",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "A-09",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "token factory (repo StargateMock, common-testing)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "loss-numeric",
+   "harm_size": "material",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "StableSwap pool (amp=1 in test)",
+    "depositor makes a very imbalanced deposit with a slippage_tolerance"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "slippage/MEV",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "needs-user-mistake",
+   "refuter_text": "The loss comes from the depositor's own 3T:1 imbalanced deposit into an amp=1 pool (hunt_a.rs:532); no third party sandwich is shown.",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "A-10",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "yes: token-factory denom creation fee switched mid-test to a two-coin list [1000 uom,1000 uusd] (hunt_a.rs:734) standing in for a governance param change",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "token factory (MultiFeeTf custom Stargate model)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "loss-numeric",
+   "harm_size": "small",
+   "harm_recoverable": "until-admin-acts",
+   "preconditions": [
+    "chain token-factory denom_creation_fee has >1 coin and includes the pool-fee denom"
+   ],
+   "preconditions_public": "some",
+   "unrealistic_setup": "yes: requires a multi-coin token-factory creation fee chain parameter",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "access-control",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "mock-or-stand-in",
+   "refuter_text": "Depends on a chain param (multi-coin TF fee) set by the test (hunt_a.rs:734) and a custom TF model that burns the whole list; in-scope code treats the list as alternative 'options' (helpers.rs:559-560 comment), so real MANTRA TF semantics decide validity.",
+   "refuter_confidence": "medium",
+   "note": "Mock cites osmosis-std v1beta1.rs:36-38 (fee drawn from sender); not opened (outside allowed folders)."
+  },
+  {
+   "id": "A-11",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "token factory (repo StargateMock, common-testing)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "loss-numeric",
+   "harm_size": "large",
+   "harm_recoverable": "permanent",
+   "preconditions": [
+    "victim claimed on another LP earlier",
+    "victim is staker on LP B",
+    "attacker pays farm fee (asset refundable)"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "input-validation",
+   "test_strength": 5,
+   "refuter_flaw": "yes",
+   "refuter_kind": "other",
+   "refuter_text": "Shares the divide-by-zero root of A-01/A-02 (zero total_lp_weight at farm/commands.rs:199-211); the new element is validate_farm_epochs (helpers.rs:128-175) allowing start_epoch in the past.",
+   "refuter_confidence": "medium",
+   "note": "Farm suite: pool manager is a plain address (MOCK_CONTRACT_ADDR_1); LP denoms minted to users at genesis."
+  },
+  {
+   "id": "A-12",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "token factory (repo StargateMock, common-testing)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "loss-numeric",
+   "harm_size": "material",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "user creates a farm on own LP before emergency unlock",
+    "penalty share > farm creation fee"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "accounting/math",
+   "test_strength": 4,
+   "refuter_flaw": "yes",
+   "refuter_kind": "dust-or-low-impact",
+   "refuter_text": "Profit only when 50% of penalty > farm creation fee; README known issues say the farm creation fee is 'set relatively high', test uses 1,000 uom (suite.rs instantiate_default).",
+   "refuter_confidence": "low",
+   "note": "Farm suite: pool manager is a plain address (MOCK_CONTRACT_ADDR_1); LP denoms minted to users at genesis."
+  },
+  {
+   "id": "A-13",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "token factory (repo StargateMock, common-testing)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "temporary",
+   "preconditions": [
+    "single position > ~3.4e20 LP units (e.g. 18-dec LP)"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "rounding/precision",
+   "test_strength": 4,
+   "refuter_flaw": "yes",
+   "refuter_kind": "dust-or-low-impact",
+   "refuter_text": "Funds only delayed: normal Withdraw after unlocking still works; Decimal::from_ratio(amount,1) overflow at position/commands.rs:324 only blocks the emergency path.",
+   "refuter_confidence": "medium",
+   "note": "Farm suite: pool manager is a plain address (MOCK_CONTRACT_ADDR_1); LP denoms minted to users at genesis."
+  },
+  {
+   "id": "A-14",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "token factory (repo StargateMock, common-testing)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "temporary",
+   "preconditions": [
+    "first deposit passes Some(slippage_tolerance)"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "input-validation",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "dust-or-low-impact",
+   "refuter_text": "First deposit has no pool ratio to protect; same call with slippage None succeeds (hunt_a.rs:551).",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "A-15",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "token factory (repo StargateMock, common-testing)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "temporary",
+   "preconditions": [
+    "swap offer > ~3.4e20 units",
+    "belief_price set"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "rounding/precision",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "dust-or-low-impact",
+   "refuter_text": "Swap without belief_price succeeds and is still guarded by max_spread (hunt_a.rs:788; perform_swap.rs assert_max_spread else-branch).",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "A-16",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "token factory (repo StargateMock, common-testing)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "permanent",
+   "preconditions": [
+    "first deposit of a 3/4-asset StableSwap pool omits one asset"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "related-only",
+   "intended_quote": "README known issue: 'an attacker might attempt to front-run the first liquidity provider ... they should send create and provide liquidity messages in the same transaction.'",
+   "bug_class": "dos/gas/loop",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "intended-or-known",
+   "refuter_text": "If done by an attacker it is first-deposit front-running, which README says is mitigated by create+provide in one tx; otherwise it is the depositor's own partial deposit; first LP can still withdraw.",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "A-17",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "token factory (repo StargateMock, common-testing)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "loss-numeric",
+   "harm_size": "material",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "single-sided provision into a CP pool",
+    "no slippage_tolerance set"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "accounting/math",
+   "test_strength": 4,
+   "refuter_flaw": "yes",
+   "refuter_kind": "needs-user-mistake",
+   "refuter_text": "Self-harm with slippage_tolerance=None (hunt_a.rs:816); the CP slippage check (helpers.rs:448-453) would reject the 200M:166M deposit vs 1.2B:0.83B pool ratio if a tolerance were set.",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "A-18",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "token factory (repo StargateMock, common-testing)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "accounting-numeric",
+   "harm_size": "material",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "many 1-unit expands of a position, then full close"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "yes: 1-unit LP amounts and 49 expands to accumulate flooring error",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "rounding/precision",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "dust-or-low-impact",
+   "refuter_text": "Error is < 1 weight unit per tx; only visible with 1-unit LP positions (hunt_a_farm.rs:550-566); no over-distribution or revert is asserted.",
+   "refuter_confidence": "high",
+   "note": "Farm suite: pool manager is a plain address (MOCK_CONTRACT_ADDR_1); LP denoms minted to users at genesis."
+  },
+  {
+   "id": "A-19",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "token factory (repo StargateMock, common-testing)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "accounting-numeric",
+   "harm_size": "material",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "StableSwap pool with extra_fees",
+    "integrator relies on ReverseSimulation"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "accounting/math",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "dust-or-low-impact",
+   "refuter_text": "Query-only; on-chain Swap applies its own max_spread/belief checks; test uses a 10% extra fee (hunt_a.rs:835).",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "A-20",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "token factory (repo StargateMock, common-testing)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "temporary",
+   "preconditions": [
+    "attacker pre-creates a farm position with the victim's intended identifier"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "access-control",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "dust-or-low-impact",
+   "refuter_text": "Pure griefing: victim picks any other identifier or none (auto id, position/commands.rs:64-70).",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "B-01",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "token factory (repo StargateMock, common-testing)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "permanent",
+   "preconditions": [
+    "attacker creates a StableSwap pool with amp=0 under an explicit identifier the victim wants"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "input-validation",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "dust-or-low-impact",
+   "refuter_text": "Victim can create the pool under another explicit id or an auto id (manager/commands.rs:136-148); only the creator's own amp=0 pool is broken.",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "B-02",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "ManageFarm Close sent by senders[0], who is also the farm-manager contract owner (hunt_b_farm.rs:62,123-131)"
+   ],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "token factory (repo StargateMock, common-testing)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "loss-numeric",
+   "harm_size": "total",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "farm owner (or contract owner) closes a live farm before stakers claim"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "yes",
+   "intended_quote": "README trusted roles: 'Farm owner: The owner of the farm. This role can at any point close the farm. ... Unclaimed funds are sent back to the farm owner.'",
+   "bug_class": "reward-distribution",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "intended-or-known",
+   "refuter_text": "README lists closing a farm at any point with unclaimed funds sent to the owner as a trusted farm-owner power; the test actor is also the contract owner (close_farm allows owner, manager/commands.rs:185-188).",
+   "refuter_confidence": "high",
+   "note": "Farm suite: pool manager is a plain address (MOCK_CONTRACT_ADDR_1); LP denoms minted to users at genesis."
+  },
+  {
+   "id": "C-01",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "token factory (repo StargateMock, common-testing)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "loss-numeric",
+   "harm_size": "large",
+   "harm_recoverable": "temporary",
+   "preconditions": [
+    "2-asset CP pool created in non-alphabetical asset order",
+    "depositor sets slippage_tolerance",
+    "loss part: depositor sends an inverse-ratio deposit"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "slippage/MEV",
+   "test_strength": 4,
+   "refuter_flaw": "yes",
+   "refuter_kind": "needs-user-mistake",
+   "refuter_text": "Asserted loss requires the user to deposit at 16x off the pool price (hunt_c.rs:46); the balanced-deposit case only reverts and works with slippage None.",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "C-02",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "token factory (repo StargateMock, common-testing)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "loss-numeric",
+   "harm_size": "large",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "integrator sizes a swap from ReverseSimulateSwapOperations"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "accounting/math",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "dust-or-low-impact",
+   "refuter_text": "Query-only (queries.rs:256-287); the swapper's minimum_receive/max_spread protects real swaps; test uses a 10% swap fee (hunt_c.rs:68).",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "C-03",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "token factory (repo StargateMock, common-testing)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "loss-numeric",
+   "harm_size": "total",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "farm creator closes a live farm before stakers claim"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "yes",
+   "intended_quote": "README trusted roles: 'Farm owner: ... This role can at any point close the farm. ... Unclaimed funds are sent back to the farm owner.'",
+   "bug_class": "reward-distribution",
+   "test_strength": 4,
+   "refuter_flaw": "yes",
+   "refuter_kind": "intended-or-known",
+   "refuter_text": "README trusted-roles section documents exactly this power and the refund of unclaimed funds to the farm owner.",
+   "refuter_confidence": "high",
+   "note": "Farm suite: pool manager is a plain address (MOCK_CONTRACT_ADDR_1); LP denoms minted to users at genesis."
+  },
+  {
+   "id": "C-04",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "token factory (repo StargateMock, common-testing)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "until-admin-acts",
+   "preconditions": [
+    "attacker creates one farm with preliminary_end_epoch=u64::MAX"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "related-only",
+   "intended_quote": "README known issue: 'the farm creation can be blocked if an attacker creates the maximum allowed number ... the contract owner has the ability to close spam farms if necessary.'",
+   "bug_class": "input-validation",
+   "test_strength": 4,
+   "refuter_flaw": "yes",
+   "refuter_kind": "intended-or-known",
+   "refuter_text": "Same impact and mitigation as the README known issue on farm-creation blocking (owner closes spam farms via close_farm, manager/commands.rs:185-188).",
+   "refuter_confidence": "medium",
+   "note": "Farm suite: pool manager is a plain address (MOCK_CONTRACT_ADDR_1); LP denoms minted to users at genesis."
+  },
+  {
+   "id": "C-05",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "token factory (repo StargateMock, common-testing)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "accounting-numeric",
+   "harm_size": "total",
+   "harm_recoverable": "until-anyone-acts",
+   "preconditions": [
+    "farm creator sets more epochs than reward units"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "input-validation",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "needs-user-mistake",
+   "refuter_text": "Only the creator's own mis-parameterised farm is affected; funds are refundable by close (manager/commands.rs:199-224).",
+   "refuter_confidence": "high",
+   "note": "Farm suite: pool manager is a plain address (MOCK_CONTRACT_ADDR_1); LP denoms minted to users at genesis."
+  },
+  {
+   "id": "C-06",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "token factory (repo StargateMock, common-testing)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "loss-numeric",
+   "harm_size": "dust",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "StableSwap pool not perfectly balanced",
+    "many 1-unit swaps"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "rounding/precision",
+   "test_strength": 4,
+   "refuter_flaw": "yes",
+   "refuter_kind": "dust-or-low-impact",
+   "refuter_text": "1 ask unit per swap msg (hunt_c.rs:166-180: 2,000 units over 2,000 swaps); gas per swap normally exceeds the gain except for low-decimal assets.",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "C-07",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [],
+   "outside_mock_fidelity": "none-mocked",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "temporary",
+   "preconditions": [
+    "18-decimal stable pool with >=1e4:1 imbalance or dust-sized pool"
+   ],
+   "preconditions_public": "some",
+   "unrealistic_setup": "yes: 1e9:1e3 token imbalance or ~1e-3 token pool",
+   "intended_same_root": "related-only",
+   "intended_quote": "README: 'The curve model for stable pools with 32 Newton iterations instead of 256.'",
+   "bug_class": "rounding/precision",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "unreachable-state",
+   "refuter_text": "Test calls internal compute_swap directly with hand-picked extreme balances (hunt_c.rs:103-109), not via Swap; rebalancing-direction swaps still work.",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "C-08",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "token factory (repo StargateMock, common-testing)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "permanent",
+   "preconditions": [
+    "StableSwap pool declared with an asset of >18 decimals"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "input-validation",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "needs-user-mistake",
+   "refuter_text": "Needs a pool creator to declare >18 decimals (create_pool stores asset_decimals unchecked); LPs can still withdraw, no funds lost.",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "C-09",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "token factory (repo StargateMock, common-testing)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "temporary",
+   "preconditions": [
+    "swap whose return is 0"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "input-validation",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "harm-not-real",
+   "refuter_text": "Reverting a zero-return swap protects the user; only the error type differs (perform_swap.rs assert_max_spread).",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "C-10",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "token factory (repo StargateMock, common-testing)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "loss-numeric",
+   "harm_size": "total",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "staker emergency-unlocks with pending rewards"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "related-only",
+   "intended_quote": "README known issue: 'Users can potentially lose farm rewards if they don't claim before the farm expires.'",
+   "bug_class": "reward-distribution",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "needs-user-mistake",
+   "refuter_text": "Emergency unlock is the user's own choice; claiming first avoids the loss (close_position requires it, position/commands.rs:187); standalone it is self-harm.",
+   "refuter_confidence": "medium",
+   "note": "Farm suite: pool manager is a plain address (MOCK_CONTRACT_ADDR_1); LP denoms minted to users at genesis."
+  },
+  {
+   "id": "C-11",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "token factory (repo StargateMock, common-testing)"
+   ],
+   "outside_mock_fidelity": "real-or-documented",
+   "harm_assert": "none",
+   "harm_size": "unknown",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "LP denom has thousands of epochs of history",
+    "farms active on it"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "yes: time jump to epoch 20,000 (~55 years of 1-day epochs)",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "dos/gas/loop",
+   "test_strength": 1,
+   "refuter_flaw": "yes",
+   "refuter_kind": "unreachable-state",
+   "refuter_text": "Needs ~20,000 epochs (hunt_c_farm.rs:547, ~55 years) and only wall-time is asserted (cw-multi-test has no gas meter); no gas-limit failure is shown.",
+   "refuter_confidence": "high",
+   "note": "Farm suite: pool manager is a plain address (MOCK_CONTRACT_ADDR_1); LP denoms minted to users at genesis."
+  }
+ ]
+}

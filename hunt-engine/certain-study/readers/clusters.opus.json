@@ -1,0 +1,711 @@
+{
+ "reader": "opus",
+ "contests": {
+  "2025-07-cap": [
+   {
+    "members": [
+     "A-C06",
+     "D-03"
+    ],
+    "root": "Delegation.distributeRewards returns early on zero coverage leaving pooled tokens that the next call for any agent forwards"
+   },
+   {
+    "members": [
+     "C-03",
+     "D-06"
+    ],
+    "root": "StakedCap ERC4626 has no virtual-share offset/zero-share check; notify turns donations into totalAssets (first-depositor inflation)"
+   },
+   {
+    "members": [
+     "A-C01"
+    ],
+    "root": "maxRestakerRealization returns realization=0, unrealized>0; realizeRestakerInterest still calls IVault.borrow(asset,0) and Delegation.distributeRewards, which forwards a 0 balance to the middleware, w"
+   },
+   {
+    "members": [
+     "A-C02"
+    ],
+    "root": "accruedInterest = debt*rate*elapsed/(1e27*year) floors, and lastRealizationTime is reset every call, discarding the remainder"
+   },
+   {
+    "members": [
+     "A-C03"
+    ],
+    "root": "multiplier *= 1 + excessRatio * floor(elapsed*rate/1e27); VaultAdapter.rate and Oracle.utilizationRate have no access control"
+   },
+   {
+    "members": [
+     "A-C04"
+    ],
+    "root": "utilizationData.multiplier is never initialised; above kink it is only multiplied (0*x=0) and capped at max, never floored at minMultiplier"
+   },
+   {
+    "members": [
+     "A-C05"
+    ],
+    "root": "1 << (reserveIndex << 1) is 0 for index>=128 in unchecked; ReserveLogic only caps at 255"
+   },
+   {
+    "members": [
+     "A-C07"
+    ],
+    "root": "liquidationStart only reset by closeLiquidation or by a liquidation that restores health"
+   },
+   {
+    "members": [
+     "A-C08"
+    ],
+    "root": "`$.loaned[_asset] -= divestAmount` where divestAmount = redeemed assets incl. yield"
+   },
+   {
+    "members": [
+     "A-C09"
+    ],
+    "root": "fee rate taken at final newRatio instead of integrating across the ratio change"
+   },
+   {
+    "members": [
+     "A-C10"
+    ],
+    "root": "formula assumes coverage drops by repaid value only, but slash removes value*(1+bonus)"
+   },
+   {
+    "members": [
+     "A-C11"
+    ],
+    "root": "bonus only computed when totalDelegation > totalDebt"
+   },
+   {
+    "members": [
+     "A-C12"
+    ],
+    "root": "repaid = agentDebt - reserve.minBorrow underflows"
+   },
+   {
+    "members": [
+     "A-C13"
+    ],
+    "root": "Vault.repay/borrow have whenNotPaused; Lender repay path calls both"
+   },
+   {
+    "members": [
+     "A-C14"
+    ],
+    "root": "interestRate cached at last mint/burn"
+   },
+   {
+    "members": [
+     "A-C15"
+    ],
+    "root": "burn has no whenNotPaused($,asset)"
+   },
+   {
+    "members": [
+     "A-C16"
+    ],
+    "root": "params.amount == capSupply sets newRatio = 1e27"
+   },
+   {
+    "members": [
+     "A-C17"
+    ],
+    "root": "pro-rata over totalSupplies (incl. borrowed) with _verifyBalance per asset"
+   },
+   {
+    "members": [
+     "A-C18"
+    ],
+    "root": "block.timestamp - _lastUpdated checked arithmetic"
+   },
+   {
+    "members": [
+     "A-C19"
+    ],
+    "root": "notify permissionless with no minimum and single vesting slot"
+   },
+   {
+    "members": [
+     "A-C20"
+    ],
+    "root": "startTimestamp/startPrice reset regardless of what was bought"
+   },
+   {
+    "members": [
+     "A-C21"
+    ],
+    "root": "only networkReceiver and pending receivers checked"
+   },
+   {
+    "members": [
+     "A-C22"
+    ],
+    "root": "off-by-one"
+   },
+   {
+    "members": [
+     "C-01"
+    ],
+    "root": "`(,,,,, health) = ViewLogic.agent(...); if (health >= 1e27) _closeLiquidation(...)` runs before `IDelegation.slash(...)`, so coverage still includes the collateral about to be slashed"
+   },
+   {
+    "members": [
+     "C-02"
+    ],
+    "root": "`if (repaid > reserve.unrealizedInterest[agent] + reserve.debt) interestRepaid = ...` compares with total reserve debt, not the agent's principal"
+   },
+   {
+    "members": [
+     "C-04"
+    ],
+    "root": "unchecked assumption epoch() >= 1"
+   },
+   {
+    "members": [
+     "D-01"
+    ],
+    "root": "realizeRestakerInterest (called first in repay, borrow and, through repay, liquidate) always calls IVault.borrow(asset, realizedInterest, delegation); VaultLogic.borrow has whenNotPaused(asset). maxRe"
+   },
+   {
+    "members": [
+     "D-02"
+    ],
+    "root": "The debt token keeps accruing for a debt with no backing and maxRealization = totalDebt - reserve.debt - unrealized has no notion of bad debt; realizeInterest is permissionless and borrows the 'intere"
+   },
+   {
+    "members": [
+     "D-04"
+    ],
+    "root": "The cap token price loops over all vault assets and reverts if any single getPrice reverts; mint/burn of a healthy asset needs the cap price"
+   },
+   {
+    "members": [
+     "D-05"
+    ],
+    "root": "No check that the liquidator is not the agent being liquidated"
+   },
+   {
+    "members": [
+     "D-07"
+    ],
+    "root": "_mintScaled reverts InvalidMintAmount when amount.rayDiv(index) rounds to 0; realizeRestakerInterest mints whatever non-zero amount accrued"
+   },
+   {
+    "members": [
+     "D-08"
+    ],
+    "root": "divestAmount = withdraw + reserve - balance can exceed loaned; the withdraw branch (not the redeem-all branch shown in A-C08) then does loaned -= divestAmount"
+   },
+   {
+    "members": [
+     "D-09"
+    ],
+    "root": "liquidate reverts for timestamp >= start+expiry while open requires timestamp > start+expiry; re-opening restarts grace"
+   },
+   {
+    "members": [
+     "D-10"
+    ],
+    "root": "totalDelegation * emergencyLiquidationThreshold / totalDebt evaluated before validation"
+   }
+  ],
+  "2026-04-monetrix": [
+   {
+    "members": [
+     "A-C01",
+     "D-08"
+    ],
+    "root": "distributableSurplus/settle subtract RedeemEscrow.shortfall although pending-redeem USDM is still in totalSupply (double count)"
+   },
+   {
+    "members": [
+     "A-C02",
+     "C-03",
+     "D-01"
+    ],
+    "root": "injectYield raises sUSDM rate in one step with no vesting/time-weighting, so a just-in-time stake captures the yield"
+   },
+   {
+    "members": [
+     "C-01",
+     "D-02"
+    ],
+    "root": "outstandingL1Principal decremented when the L1 bridge-back is requested, never restored if the send is dropped"
+   },
+   {
+    "members": [
+     "A-C19",
+     "C-02"
+    ],
+    "root": "_sendL1Bridge availability check overstates sendable spot USDC (counts hold / PM supplied)"
+   },
+   {
+    "members": [
+     "C-04",
+     "D-04"
+    ],
+    "root": "ActionEncoder lacks USD class transfer (action 7); perp-class USDC from HLP cannot be bridged back"
+   },
+   {
+    "members": [
+     "C-05",
+     "D-10"
+    ],
+    "root": "keeperBridge(Multisig) books into the single outstandingL1Principal counter that only the Vault's own L1 account repays"
+   },
+   {
+    "members": [
+     "A-C16",
+     "D-09"
+    ],
+    "root": "_readL1Backing sums 0x80F/0x801/0x811 balances assuming they are disjoint, with no netting"
+   },
+   {
+    "members": [
+     "A-C07",
+     "A-C08"
+    ],
+    "root": "distributeYield distributes the whole YieldEscrow balance rather than the settled amount"
+   },
+   {
+    "members": [
+     "A-C03"
+    ],
+    "root": "operatorPaused lives only in MonetrixVault; Accountant's onlyOperator functions never read it. README: 'pauseOperator freezes all Operator paths'."
+   },
+   {
+    "members": [
+     "A-C04"
+    ],
+    "root": "MonetrixAccessController._authorizeUpgrade uses onlyRole(DEFAULT_ADMIN_ROLE); README says UPGRADER 'Authorizes UUPS upgrade of all 9 proxies (... ACL)'."
+   },
+   {
+    "members": [
+     "A-C05"
+    ],
+    "root": "decimals() overridden to 6 instead of asset decimals + offset (12)."
+   },
+   {
+    "members": [
+     "A-C06"
+    ],
+    "root": "cap = supply*bps*elapsed/(1e4*1y) with elapsed uncapped (minSettlementInterval max 2 days is not used as a ceiling)."
+   },
+   {
+    "members": [
+     "A-C09"
+    ],
+    "root": "keeperBridge adds every netBridgeable amount to outstandingL1Principal without distinguishing yield."
+   },
+   {
+    "members": [
+     "A-C10"
+    ],
+    "root": "Only asset whitelisting is checked; limit price/size/tif are passed through, so IOC orders at absurd prices trade the Vault's L1 funds into any counterparty on the book - a path out of the README's st"
+   },
+   {
+    "members": [
+     "A-C11"
+    ],
+    "root": "RedeemEscrow is one pool; claimRedeem pays any matured request first-come."
+   },
+   {
+    "members": [
+     "A-C12"
+    ],
+    "root": "Inconsistent bounds between bridge path and Gate 3."
+   },
+   {
+    "members": [
+     "A-C13"
+    ],
+    "root": "max* only check sUSDM's own pause."
+   },
+   {
+    "members": [
+     "A-C14"
+    ],
+    "root": "usdcEvmToL1Wei used regardless of token's evmExtraWeiDecimals."
+   },
+   {
+    "members": [
+     "A-C15"
+    ],
+    "root": "Naming/doc mismatch."
+   },
+   {
+    "members": [
+     "A-C17"
+    ],
+    "root": "Invariant stated as equality; escrow accepts plain transfers."
+   },
+   {
+    "members": [
+     "A-C18"
+    ],
+    "root": "totalSupply()>0 check ignores virtual offset share of 1e6."
+   },
+   {
+    "members": [
+     "A-C20"
+    ],
+    "root": "No backing check on deposit/redeem."
+   },
+   {
+    "members": [
+     "A-C21"
+    ],
+    "root": "Valuation assumes 1 perp unit == 1 spot token."
+   },
+   {
+    "members": [
+     "D-03"
+    ],
+    "root": "fundRedemptions has whenOperatorNotPaused and there is no permissionless/Governor funding path; NatSpec says user-facing functions are unaffected by operatorPaused."
+   },
+   {
+    "members": [
+     "D-05"
+    ],
+    "root": "Shares are priced with the virtual offset (totalAssets+1)/(totalSupply+1e6), not totalAssets/totalSupply."
+   },
+   {
+    "members": [
+     "D-06"
+    ],
+    "root": "Both calls require amount <= shortfall(), and shortfall() is balance-based so anyone can lower it."
+   },
+   {
+    "members": [
+     "D-07"
+    ],
+    "root": "usdm.mint for the user share reverts under USDM pause; no partial distribution."
+   },
+   {
+    "members": [
+     "D-11"
+    ],
+    "root": "Registration happens at order time, not on fill, and every registered slot is read strictly (res.length >= 128)."
+   },
+   {
+    "members": [
+     "D-12"
+    ],
+    "root": "require(weiDecimals >= perpSzDecimals) instead of multiplying when the difference is negative."
+   },
+   {
+    "members": [
+     "D-13"
+    ],
+    "root": "No deposit/redeem fee, and pending-redeem USDM stays in totalSupply (burned only at claim) so it keeps counting against maxTVL."
+   }
+  ],
+  "2024-11-mantra-dex": [
+   {
+    "members": [
+     "A-02",
+     "A-11"
+    ],
+    "root": "calculate_rewards divides by total_lp_weight with no zero check for epochs with no stakers"
+   },
+   {
+    "members": [
+     "B-02",
+     "C-03"
+    ],
+    "root": "close_farm refunds farm_asset.amount - claimed_amount to the owner, including emitted but unclaimed staker rewards"
+   },
+   {
+    "members": [
+     "A-01"
+    ],
+    "root": "farm/commands.rs:309-357 compute_contract_weights: when no contract weight exists at start_from_epoch it starts from the earliest recorded epoch E and loops from E+1, so epoch E is never inserted; cal"
+   },
+   {
+    "members": [
+     "A-03"
+    ],
+    "root": "create_pool allows ConstantProduct with up to 4 assets (manager/commands.rs:337-350) but provide_liquidity computes the share from deposits[0]*deposits[1] (liquidity/commands.rs:188-189) and min(asset"
+   },
+   {
+    "members": [
+     "A-04"
+    ],
+    "root": "compute_d / compute_lp_mint_amount_for_stableswap_deposit (helpers.rs:710-812) run on raw amounts and are called without normalising pool.asset_decimals (liquidity/commands.rs:237 and :257), while swa"
+   },
+   {
+    "members": [
+     "A-05"
+    ],
+    "root": "calculate_stableswap_d iterates [offer_pool, ask_pool] only (helpers.rs:53) while passing n_coins = assets.len() (perform_swap.rs:173); the swap curve differs from the all-asset invariant used for LP "
+   },
+   {
+    "members": [
+     "A-06"
+    ],
+    "root": "provide_liquidity StableSwap branch (liquidity/commands.rs:257-265) mints LP from the D increase without any imbalance fee (Curve charges the swap fee on the imbalanced part)."
+   },
+   {
+    "members": [
+     "A-07"
+    ],
+    "root": "The reply (contract.rs:73-83) re-enters ProvideLiquidity with info.sender = pool manager and receiver = user; liquidity/commands.rs:283-286 requires receiver == info.sender, so it always fails."
+   },
+   {
+    "members": [
+     "A-08"
+    ],
+    "root": "liquidity/commands.rs:298-306 queries PositionsBy::Identifier(raw id) but the farm manager stores explicit ids as 'u-<id>' (position/commands.rs:64-66); on a miss it tries Create with the same id, whi"
+   },
+   {
+    "members": [
+     "A-09"
+    ],
+    "root": "assert_slippage_tolerance StableSwap branch (helpers.rs:431-439) errors when pool_ratio*(1-tol) > deposit_ratio, i.e. when the depositor gets MORE LP per token; a depositor receiving too few LP always"
+   },
+   {
+    "members": [
+     "A-10"
+    ],
+    "root": "validate_fees_are_paid (helpers.rs:559-597): when the pool-fee denom is one of several TF fee coins, paid pool-fee coins are checked == pool fee AND reused as the TF fee option; the chain draws the TF"
+   },
+   {
+    "members": [
+     "A-12"
+    ],
+    "root": "withdraw_position (position/commands.rs:344-387) pays 50% of the penalty to all unique farm owners of the LP, including the withdrawing user; farm assets are refundable via Close."
+   },
+   {
+    "members": [
+     "A-13"
+    ],
+    "root": "position/commands.rs:324 Decimal::from_ratio(position.lp_asset.amount, 1) overflows (cosmwasm Decimal max ~3.4e20)."
+   },
+   {
+    "members": [
+     "A-14"
+    ],
+    "root": "assert_slippage_tolerance divides by pool amounts / total_share which are zero on first deposit (helpers.rs:431, :448-452)."
+   },
+   {
+    "members": [
+     "A-15"
+    ],
+    "root": "assert_max_spread uses Decimal::from_ratio(offer_amount, 1) (swap/perform_swap.rs:263) which overflows."
+   },
+   {
+    "members": [
+     "A-16"
+    ],
+    "root": "compute_d divides by each balance*n (helpers.rs:732-737, unwrap) so a zero balance panics."
+   },
+   {
+    "members": [
+     "A-17"
+    ],
+    "root": "liquidity/commands.rs:98-101 swaps exactly half then the second ProvideLiquidity takes min(asset_shares) (:230); the excess ask asset is not refunded; odd amounts leave 1 unit outside the pool ledger."
+   },
+   {
+    "members": [
+     "A-18"
+    ],
+    "root": "calculate_weight floors per call (position/helpers.rs:60-73); many small expands add less than one full close removes, contract weight saturating_sub (position/commands.rs:478)."
+   },
+   {
+    "members": [
+     "A-19"
+    ],
+    "root": "queries.rs:121-128 builds before_fees from protocol/swap/burn only."
+   },
+   {
+    "members": [
+     "A-20"
+    ],
+    "root": "Position ids are a global namespace (position/commands.rs:64-83) and pool manager requires the found position's receiver == sender (liquidity/commands.rs:312-317)."
+   },
+   {
+    "members": [
+     "B-01"
+    ],
+    "root": "create_pool (contracts/pool-manager/src/manager/commands.rs:72-205) stores PoolType::StableSwap { amp } verbatim with no bounds check; the first deposit calls compute_d -> compute_next_d (contracts/po"
+   },
+   {
+    "members": [
+     "C-01"
+    ],
+    "root": "assert_slippage_tolerance (contracts/pool-manager/src/helpers.rs:448-453) compares deposits[0]/deposits[1] with pools[0]/pools[1], but deposits come from aggregate_coins (liquidity/commands.rs:57, sor"
+   },
+   {
+    "members": [
+     "C-02"
+    ],
+    "root": "reverse_simulate_swap_operations (contracts/pool-manager/src/queries.rs:256-287) calls query_simulation(coin(amount, token_out), token_in) for each hop (line 275) instead of query_reverse_simulation."
+   },
+   {
+    "members": [
+     "C-04"
+    ],
+    "root": "validate_farm_epochs (contracts/farm-manager/src/helpers.rs:128-175) has no upper bound on preliminary_end_epoch; is_farm_expired computes farm.preliminary_end_epoch + 1u64 (helpers.rs:256, overflow p"
+   },
+   {
+    "members": [
+     "C-05"
+    ],
+    "root": "create_farm computes emission_rate = floor(amount / (end - start)) with no zero check (contracts/farm-manager/src/manager/commands.rs:133-136); expand_farm does reward.amount % farm.emission_rate (lin"
+   },
+   {
+    "members": [
+     "C-06"
+    ],
+    "root": "compute_swap StableSwap branch returns ask_pool - new_pool (contracts/pool-manager/src/helpers.rs:210-212) where new_pool comes from a Newton loop that stops within +-1 (helpers.rs:134-151) and no uni"
+   },
+   {
+    "members": [
+     "C-07"
+    ],
+    "root": "calculate_stableswap_d (contracts/pool-manager/src/helpers.rs:30-93) allows NEWTON_ITERATIONS = 32 and requires |d - d_prev| <= 10^-precision with precision = ask decimals (1 atomic of Decimal256 for "
+   },
+   {
+    "members": [
+     "C-08"
+    ],
+    "root": "Decimal256Helper::to_uint256_with_precision computes 10u128.pow(self.decimal_places() - precision) (contracts/pool-manager/src/math.rs:43): underflow panic for precision > 18; create_pool accepts any "
+   },
+   {
+    "members": [
+     "C-09"
+    ],
+    "root": "assert_max_spread does Decimal256::from_ratio(spread_amount, return_amount + spread_amount) (contracts/pool-manager/src/swap/perform_swap.rs:166) with both zero for dust offers."
+   },
+   {
+    "members": [
+     "C-10"
+    ],
+    "root": "withdraw_position's emergency branch (contracts/farm-manager/src/position/commands.rs:320-420) never claims or checks pending rewards (close_position does at :187) and reconcile_user_state then wipes "
+   },
+   {
+    "members": [
+     "C-11"
+    ],
+    "root": "compute_contract_weights (contracts/farm-manager/src/farm/commands.rs:309-357): when there is no contract weight entry exactly at start_from_epoch it restarts from the EARLIEST entry ever recorded (ge"
+   }
+  ],
+  "2026-04-k2": [
+   {
+    "members": [
+     "A-01",
+     "C-01"
+    ],
+    "root": "execute_liquidation routes through internal_flash_loan_with_reserve_data from the debt reserve instead of funding the burned debt from the swap"
+   },
+   {
+    "members": [
+     "A-02"
+    ],
+    "root": "router.rs:1016-1046: collateral_cap_triggered (router.rs:943) is computed from the single selected collateral, then all remaining debt is burned and booked as deficit although other collateral remains"
+   },
+   {
+    "members": [
+     "A-03"
+    ],
+    "root": "router.rs:1840-1890 validate_and_finalize_transfer and a-token/src/contract.rs:579-682 transfer_internal never check storage::is_paused"
+   },
+   {
+    "members": [
+     "A-04"
+    ],
+    "root": "router.rs:1276-1281 sets the collateral bit with no balance requirement and no count_active_reserves() >= MAX_USER_RESERVES check (storage.rs:9), and calculation.rs:127-165 then queries every flagged "
+   },
+   {
+    "members": [
+     "A-05"
+    ],
+    "root": "a-token/src/contract.rs:767-769 handle_incentives_action reads total_supply_scaled after mint_scaled wrote it (:232-241, call at :249); incentives/calculation.rs divides the whole elapsed period's emi"
+   },
+   {
+    "members": [
+     "A-06"
+    ],
+    "root": "liquidation.rs:485-487 counts aTokens transferred user->user as removed; :562-569 clears the collateral bit and :580-612 books the rest of the debt as deficit"
+   },
+   {
+    "members": [
+     "A-07"
+    ],
+    "root": "router.rs:1256-1303 set_user_use_reserve_as_coll has no storage::is_paused check"
+   },
+   {
+    "members": [
+     "A-08"
+    ],
+    "root": "swap.rs:320 user_config.set_using_as_collateral(to_id, true) unconditionally"
+   },
+   {
+    "members": [
+     "A-09"
+    ],
+    "root": "calculation.rs:1265-1268 and treasury.rs:56-58 subtract reserve_deficit from raw reserves that already fell by the burned bad debt"
+   },
+   {
+    "members": [
+     "A-10"
+    ],
+    "root": "calculation.rs:369-378 ceil division of weighted_threshold_sum / total_collateral_base"
+   },
+   {
+    "members": [
+     "A-11"
+    ],
+    "root": "Router/aToken assume aToken underlying balance only moves via protocol flows (calculation.rs:1213-1233, a-token contract.rs:332-347); SAC clawback (soroban-env-host SAC contract.rs:295) can reduce it"
+   },
+   {
+    "members": [
+     "A-12"
+    ],
+    "root": "operations.rs:74-98 supply mints aTokens for `amount` instead of the aToken's balance increase"
+   },
+   {
+    "members": [
+     "B-01"
+    ],
+    "root": "liquidation.rs:580-612 (internal_liquidation_call) and router.rs:1016-1046 (execute_liquidation) burn and add_reserve_deficit only for `debt_asset` when collateral_cap_triggered; debts in other reserv"
+   },
+   {
+    "members": [
+     "B-02"
+    ],
+    "root": "validation.rs:423 (validate_repay) and validation.rs:64 (validate_supply) reject while paused, emergency.rs:13-19 unpause just clears the flag, and liquidation.rs internal_liquidation_call / validatio"
+   },
+   {
+    "members": [
+     "B-03"
+    ],
+    "root": "operations.rs:98-107 (supply) only skips the count check when the collateral bit is set, not when the borrow bit already makes the reserve active (same pattern in borrow, operations.rs:419-424)"
+   },
+   {
+    "members": [
+     "B-04"
+    ],
+    "root": "liquidation.rs:358 percent_mul_up(debt_to_cover, fee) after the cap adjustment gives a 1-unit fee on a 1-unit adjusted debt; liquidation.rs:371-375 then reverts with MathOverflow because collateral_am"
+   },
+   {
+    "members": [
+     "C-02"
+    ],
+    "root": "liquidation.rs:426-457 transfers the protocol fee with transfer_on_liquidation, and a-token/src/contract.rs:495-500 returns InvalidAmount when ray_div_down(fee, index) == 0; the router maps that to Er"
+   },
+   {
+    "members": [
+     "C-03"
+    ],
+    "root": "The router/aToken assume transfers to and from the aToken always succeed (operations.rs:74-98, 516-530; liquidation.rs:301-318; a-token/src/contract.rs:332-369). The Stellar Asset Contract rejects bot"
+   },
+   {
+    "members": [
+     "C-04"
+    ],
+    "root": "debt-token/src/contract.rs:207 burn_scaled rounds the burned scaled debt DOWN (ray_div_down) with no minimum, while liquidation.rs:301-318 pulls the full debt_to_cover and a-token/src/contract.rs:277 "
+   }
+  ]
+ }
+}

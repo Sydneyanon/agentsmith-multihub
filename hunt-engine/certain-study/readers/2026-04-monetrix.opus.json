@@ -1,0 +1,1362 @@
+{
+ "reader": "opus",
+ "contest": "2026-04-monetrix",
+ "claims": [
+  {
+   "id": "A-C01",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Operator vault.settle (routine; the blocked call)"
+   ],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "HyperCore read precompiles (A_/D_MockPrecompile, 128 zero bytes default)",
+    "CoreWriter (no-op)",
+    "CoreDepositWallet (MockCoreDepositWallet)",
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "real-or-documented (formats from lib/hyper-evm-lib PrecompileLib; not relied on)",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "until-admin-acts",
+   "preconditions": [
+    "unfunded requestRedeem (shortfall>0)",
+    "Operator settles while shortfall>0"
+   ],
+   "preconditions_public": "some",
+   "unrealistic_setup": "no",
+   "intended_same_root": "related-only",
+   "intended_quote": "distributableSurplus() = surplus() - shortfall() (README INV-7); NatSpec MonetrixAccountant.sol:184-186 'so usdm.burn at request time cannot inflate a phantom-yield window'",
+   "bug_class": "accounting/math",
+   "test_strength": 4,
+   "refuter_flaw": "yes",
+   "refuter_kind": "harm-not-real",
+   "refuter_text": "Test itself unblocks with routine Operator fundRedemptions(0) (A_ReviewA test_A01; MonetrixVault.sol:419-429) and C's test_C07 shows same-block unblock; yield only delayed since Gate 4 cap accrues with elapsed (MonetrixAccountant.sol:218-220)",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "A-C02",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Operator settle(30e6)",
+    "Operator distributeYield (routine)"
+   ],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "HyperCore read precompiles (A_/D_MockPrecompile, 128 zero bytes default)",
+    "CoreWriter (no-op)",
+    "CoreDepositWallet (MockCoreDepositWallet)",
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "real-or-documented (formats from lib/hyper-evm-lib PrecompileLib; not relied on)",
+   "harm_assert": "loss-numeric",
+   "harm_size": "large",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "sUSDM totalSupply==0 through the settled period",
+    "attacker stakes before Operator distributeYield"
+   ],
+   "preconditions_public": "some",
+   "unrealistic_setup": "no",
+   "intended_same_root": "related-only",
+   "intended_quote": "// Empty-vault yield would be captured by next depositor (L1-H1); reroute to foundation. (MonetrixVault.sol:388)",
+   "bug_class": "first-deposit/inflation",
+   "test_strength": 4,
+   "refuter_flaw": "yes",
+   "refuter_kind": "dust-or-low-impact",
+   "refuter_text": "Only when sUSDM supply is exactly 0 during a period (launch / everyone exited); the 'loss' is the foundation's reroute of yield that userYieldBps already assigns to stakers (MonetrixVault.sol:385-390), bounded by one period's yield (21 USDC in test)",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "A-C03",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Guardian vault.pauseOperator",
+    "Operator accountant.addMultisigSupplyToken/removeSuppliedEntry"
+   ],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "HyperCore read precompiles (A_/D_MockPrecompile, 128 zero bytes default)",
+    "CoreWriter (no-op)",
+    "CoreDepositWallet (MockCoreDepositWallet)",
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "real-or-documented (formats from lib/hyper-evm-lib PrecompileLib; not relied on)",
+   "harm_assert": "state-diff",
+   "harm_size": "none",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "Guardian paused operator",
+    "Operator (compromised) acts"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "access-control",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "intended-or-known",
+   "refuter_text": "Harm needs a compromised Operator, a publicly known issue ('Risks arising purely from Operator compromise...'); removeSuppliedEntry NatSpec says removal 'can only reduce measured backing (never inflate it)' (MonetrixAccountant.sol:268-270); no harm asserted",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "A-C04",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "UPGRADER upgradeToAndCall on ACL"
+   ],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "HyperCore read precompiles (A_/D_MockPrecompile, 128 zero bytes default)",
+    "CoreWriter (no-op)",
+    "CoreDepositWallet (MockCoreDepositWallet)",
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "real-or-documented (formats from lib/hyper-evm-lib PrecompileLib; not relied on)",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "none",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "UPGRADER and DEFAULT_ADMIN held by different accounts"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "no",
+   "intended_same_root": "yes",
+   "intended_quote": "DEFAULT_ADMIN | Grants / revokes all roles; authorizes ACL upgrade. (README trusted roles table)",
+   "bug_class": "access-control",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "intended-or-known",
+   "refuter_text": "README role table states DEFAULT_ADMIN 'authorizes ACL upgrade', matching MonetrixAccessController.sol:67; both roles held by the same multisig; no impact",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "A-C05",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "HyperCore read precompiles (A_/D_MockPrecompile, 128 zero bytes default)",
+    "CoreWriter (no-op)",
+    "CoreDepositWallet (MockCoreDepositWallet)",
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "real-or-documented (formats from lib/hyper-evm-lib PrecompileLib; not relied on)",
+   "harm_assert": "state-diff",
+   "harm_size": "none",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "always"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "other",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "harm-not-real",
+   "refuter_text": "Share-unit scaling is internally consistent (sUSDM.sol:106-111); display/integration only, no fund loss asserted",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "A-C06",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Operator settle(120_000e6) after 365-day gap"
+   ],
+   "stand_in_price_or_state": "yes: 200k USDC minted into vault as surplus",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "HyperCore read precompiles (A_/D_MockPrecompile, 128 zero bytes default)",
+    "CoreWriter (no-op)",
+    "CoreDepositWallet (MockCoreDepositWallet)",
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "real-or-documented (formats from lib/hyper-evm-lib PrecompileLib; not relied on)",
+   "harm_assert": "accounting-numeric",
+   "harm_size": "unknown",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "no settle for a year",
+    "real surplus >= proposed yield"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "yes: 365-day settle gap",
+   "intended_same_root": "yes",
+   "intended_quote": "require(proposedYield \u2264 USDM.totalSupply() \u00d7 maxAnnualYieldBps \u00d7 \u0394t / (10000 \u00d7 1 year)) (README INV-8)",
+   "bug_class": "accounting/math",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "intended-or-known",
+   "refuter_text": "README INV-8 defines the cap with \u0394t since last settle (MonetrixAccountant.sol:218-221); Gate 3 still binds to real surplus (200k minted in test) and Operator is trusted",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "A-C07",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Operator distributeYield"
+   ],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "HyperCore read precompiles (A_/D_MockPrecompile, 128 zero bytes default)",
+    "CoreWriter (no-op)",
+    "CoreDepositWallet (MockCoreDepositWallet)",
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "real-or-documented (formats from lib/hyper-evm-lib PrecompileLib; not relied on)",
+   "harm_assert": "state-diff",
+   "harm_size": "none",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "anyone donates USDC to YieldEscrow"
+   ],
+   "preconditions_public": "some",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "accounting/math",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "harm-not-real",
+   "refuter_text": "Only the donor loses (self-harm); donated USDC goes to stakers/IF/foundation (MonetrixVault.sol:378-415); no gate protects against real-money donations",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "A-C08",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Operator settle",
+    "Operator distributeYield (blocked)"
+   ],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "HyperCore read precompiles (A_/D_MockPrecompile, 128 zero bytes default)",
+    "CoreWriter (no-op)",
+    "CoreDepositWallet (MockCoreDepositWallet)",
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "real-or-documented (formats from lib/hyper-evm-lib PrecompileLib; not relied on)",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "until-admin-acts",
+   "preconditions": [
+    "attacker donates ~1.43M USDC to YieldEscrow"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "dos/gas/loop",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "other",
+   "refuter_text": "Attacker gifts 1.43M USDC to the protocol to delay distribution; Governor can raise maxYieldPerInjection (sUSDM.sol:236, MonetrixConfig.sol:87); cost >> harm",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "A-C09",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Operator keeperBridge x2",
+    "Operator bridgeYieldFromL1"
+   ],
+   "stand_in_price_or_state": "yes: L1 spot balance and L1->EVM arrival mocked (usdc.mint to vault)",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "HyperCore read precompiles (A_/D_MockPrecompile, 128 zero bytes default)",
+    "CoreWriter (no-op)",
+    "CoreDepositWallet (MockCoreDepositWallet)",
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "real-or-documented (formats from lib/hyper-evm-lib PrecompileLib; not relied on)",
+   "harm_assert": "accounting-numeric",
+   "harm_size": "small",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "yield USDC in Vault when keeperBridge runs (Operator did not settle first)"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "accounting/math",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "needs-user-mistake",
+   "refuter_text": "Arises only if Operator runs keeperBridge before settling the bridged-back yield (MonetrixVault.sol:223-230); counter drift of 10 USDC, Operator trusted",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "A-C10",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Operator executeHedge/repairHedge with absurd prices"
+   ],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "HyperCore read precompiles (A_/D_MockPrecompile, 128 zero bytes default)",
+    "CoreWriter (no-op)",
+    "CoreDepositWallet (MockCoreDepositWallet)",
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "real-or-documented (formats from lib/hyper-evm-lib PrecompileLib; not relied on)",
+   "harm_assert": "state-diff",
+   "harm_size": "none",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "Operator key compromised/malicious"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "no",
+   "intended_same_root": "yes",
+   "intended_quote": "Operator is a trusted hot-wallet role, not a trust-minimized actor. ... Risks arising purely from Operator compromise or inaction \u2014 e.g. refusing to call `fundRedemptions`, submitting invalid params to `withdrawFromBlp`, ... \u2014 are mitigated off-chain",
+   "bug_class": "access-control",
+   "test_strength": 1,
+   "refuter_flaw": "yes",
+   "refuter_kind": "intended-or-known",
+   "refuter_text": "Pure Operator-compromise risk is a publicly known issue (README known issues); test only counts CoreWriter events, no loss",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "A-C11",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Operator fundRedemptions(500e6) partial"
+   ],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "HyperCore read precompiles (A_/D_MockPrecompile, 128 zero bytes default)",
+    "CoreWriter (no-op)",
+    "CoreDepositWallet (MockCoreDepositWallet)",
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "real-or-documented (formats from lib/hyper-evm-lib PrecompileLib; not relied on)",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "until-admin-acts",
+   "preconditions": [
+    "two pending redemptions",
+    "partial funding"
+   ],
+   "preconditions_public": "some",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "other",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "dust-or-low-impact",
+   "refuter_text": "user1 is paid on the next fundRedemptions; RedeemEscrow INV-3a never pays less than owed (RedeemEscrow.sol:49); ordering only",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "A-C12",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Operator keeperBridge",
+    "Operator bridgeYieldFromL1"
+   ],
+   "stand_in_price_or_state": "yes: L1 spot 1010 mocked",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "HyperCore read precompiles (A_/D_MockPrecompile, 128 zero bytes default)",
+    "CoreWriter (no-op)",
+    "CoreDepositWallet (MockCoreDepositWallet)",
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "real-or-documented (formats from lib/hyper-evm-lib PrecompileLib; not relied on)",
+   "harm_assert": "state-diff",
+   "harm_size": "none",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "pending unfunded redemption",
+    "L1 surplus"
+   ],
+   "preconditions_public": "some",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "accounting/math",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "harm-not-real",
+   "refuter_text": "Bridging yield back to the Vault keeps funds in the protocol and helps fund the shortfall (MonetrixVault.sol:587-597); no loss",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "A-C13",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Guardian usdm.pause"
+   ],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "HyperCore read precompiles (A_/D_MockPrecompile, 128 zero bytes default)",
+    "CoreWriter (no-op)",
+    "CoreDepositWallet (MockCoreDepositWallet)",
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "real-or-documented (formats from lib/hyper-evm-lib PrecompileLib; not relied on)",
+   "harm_assert": "state-diff",
+   "harm_size": "none",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "USDM paused"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "other",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "harm-not-real",
+   "refuter_text": "EIP-4626 max* conformance only; deposit reverts safely while USDM paused (sUSDM.sol:139-145); no loss",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "A-C14",
+   "unmodified_code": "yes",
+   "public_entry_only": "no",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "CoreWriter (no-op)"
+   ],
+   "outside_mock_fidelity": "real-or-documented (formats from lib/hyper-evm-lib PrecompileLib; not relied on)",
+   "harm_assert": "state-diff",
+   "harm_size": "none",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "a caller using sendSpotSend with non-USDC token (none exists)"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "no",
+   "intended_same_root": "yes",
+   "intended_quote": "`amount` is EVM-scale uint64 USDC; converted to L1 8-dp wei via `TokenMath.usdcEvmToL1Wei` (ActionEncoder.sol:162-163)",
+   "bug_class": "input-validation",
+   "test_strength": 1,
+   "refuter_flaw": "yes",
+   "refuter_kind": "unreachable-state",
+   "refuter_text": "sendSpotSend is never called in src (grep: only definition at ActionEncoder.sol:164); NatSpec documents USDC-only amount; test uses A_EncoderHarness",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "A-C15",
+   "unmodified_code": "yes",
+   "public_entry_only": "no",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "CoreWriter (no-op)"
+   ],
+   "outside_mock_fidelity": "real-or-documented (formats from lib/hyper-evm-lib PrecompileLib; not relied on)",
+   "harm_assert": "state-diff",
+   "harm_size": "none",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "always"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "other",
+   "test_strength": 1,
+   "refuter_flaw": "yes",
+   "refuter_kind": "harm-not-real",
+   "refuter_text": "Naming only: the only caller _sendL1Bridge (MonetrixVault.sol:540) intends L1->EVM and works; no impact",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "A-C16",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Governor addTradeableAsset/setPmEnabled (config)",
+    "Operator executeHedge"
+   ],
+   "stand_in_price_or_state": "yes: same token mocked as 1 unit in 0x801 spot AND 1 unit in 0x811 supplied",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "HyperCore read precompiles (A_/D_MockPrecompile, 128 zero bytes default)",
+    "CoreWriter (no-op)",
+    "CoreDepositWallet (MockCoreDepositWallet)",
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "undocumented (0x811 not in lib/hyper-evm-lib; whether 0x801 total includes supplied is unknown)",
+   "harm_assert": "accounting-numeric",
+   "harm_size": "total",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "pmEnabled",
+    "real 0x801 total includes 0x811 supplied amount"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "outside-dependency-semantics",
+   "test_strength": 1,
+   "refuter_flaw": "yes",
+   "refuter_kind": "mock-or-stand-in",
+   "refuter_text": "Double count exists only because the test mocks the same unit in both 0x801 and 0x811; code comment says spot 'auto-supplies into 0x811' i.e. moves (MonetrixVault.sol:267-268), implying disjoint balances",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "A-C17",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "real-or-documented (formats from lib/hyper-evm-lib PrecompileLib; not relied on)",
+   "harm_assert": "state-diff",
+   "harm_size": "none",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "donation of USDM to sUSDMEscrow"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "other",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "harm-not-real",
+   "refuter_text": "Donor loses own 1 wei; pending claims still fully covered (sUSDMEscrow release); stated-invariant only",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "A-C18",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Operator settle",
+    "Operator distributeYield"
+   ],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "HyperCore read precompiles (A_/D_MockPrecompile, 128 zero bytes default)",
+    "CoreWriter (no-op)",
+    "CoreDepositWallet (MockCoreDepositWallet)",
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "real-or-documented (formats from lib/hyper-evm-lib PrecompileLib; not relied on)",
+   "harm_assert": "accounting-numeric",
+   "harm_size": "large",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "sUSDM supply is dust (1 wei staked) at distribution"
+   ],
+   "preconditions_public": "some",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "rounding/precision",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "harm-not-real",
+   "refuter_text": "Orphaned ~10.5 USDM stays in sUSDM totalAssets (sUSDM.sol:102-103) and accrues to the next stakers; not lost, and needs dust-only supply",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "A-C19",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Operator keeperBridge",
+    "Operator bridgePrincipalFromL1"
+   ],
+   "stand_in_price_or_state": "yes: all L1 USDC mocked as on hold",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "HyperCore read precompiles (A_/D_MockPrecompile, 128 zero bytes default)",
+    "CoreWriter (no-op)",
+    "CoreDepositWallet (MockCoreDepositWallet)",
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "undocumented (L1 dropping a send of held USDC not shown from source)",
+   "harm_assert": "accounting-numeric",
+   "harm_size": "unknown",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "Vault L1 USDC on hold in open orders",
+    "Operator bridges principal"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "accounting/math",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "privileged-actor",
+   "refuter_text": "Operator-only path (MonetrixVault.sol:237-245, 530-541); Operator can wait for hold release; known-issue on Operator invalid params; test asserts only the counter value",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "A-C20",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Operator fundRedemptions"
+   ],
+   "stand_in_price_or_state": "yes: perp accountValue mocked at -500e6",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "HyperCore read precompiles (A_/D_MockPrecompile, 128 zero bytes default)",
+    "CoreWriter (no-op)",
+    "CoreDepositWallet (MockCoreDepositWallet)",
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "real-or-documented (formats from lib/hyper-evm-lib PrecompileLib; not relied on)",
+   "harm_assert": "accounting-numeric",
+   "harm_size": "large",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "backing below supply (L1 loss)",
+    "new deposit",
+    "early redeem"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "no",
+   "intended_same_root": "yes",
+   "intended_quote": "This is a **soft** invariant \u2014 `deposit` does not gate on backing (it mints 1:1); only `settle` indirectly enforces it via Gate 3 (surplus > 0). Transient violations can occur during bank-runs, sustained negative funding, or L1 oracle anomalies. Recovery path: `InsuranceFund.withdraw \u2192 Vault`",
+   "bug_class": "accounting/math",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "intended-or-known",
+   "refuter_text": "README INV-1 explicitly documents that deposit does not gate on backing and transient under-backing is recovered via InsuranceFund; needs an L1 loss forced by mock",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "A-C21",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Governor addTradeableAsset pairing k-prefixed perp with base spot"
+   ],
+   "stand_in_price_or_state": "yes: perp oracle px and metadata mocked",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "HyperCore read precompiles (A_/D_MockPrecompile, 128 zero bytes default)",
+    "CoreWriter (no-op)",
+    "CoreDepositWallet (MockCoreDepositWallet)",
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "real-or-documented (formats from lib/hyper-evm-lib PrecompileLib; not relied on)",
+   "harm_assert": "accounting-numeric",
+   "harm_size": "total",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "Governor misconfigures a k-perp pair"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "yes: Governor lists a mismatched pair",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "oracle/price",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "privileged-actor",
+   "refuter_text": "Needs trusted Governor (24h timelock) to whitelist a k-prefixed perp against its base spot (MonetrixConfig.sol:160-186); admin misconfiguration",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "C-01",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Operator keeperBridge",
+    "Operator bridgePrincipalFromL1 while USDC on hold"
+   ],
+   "stand_in_price_or_state": "yes: L1 spot hold mocked; no-op CoreWriter models dropped send",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "HyperCore read precompiles (A_/D_MockPrecompile, 128 zero bytes default)",
+    "CoreWriter (no-op)",
+    "CoreDepositWallet (MockCoreDepositWallet)",
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "undocumented (drop of SEND_ASSET when USDC on hold is modelled by no-op CoreWriter; Vault comment MonetrixVault.sol:529 mentions silent L1 drop)",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "until-admin-acts",
+   "preconditions": [
+    "pending redemption",
+    "Operator bridges principal while L1 USDC on hold or in 0x811",
+    "L1 drops the send"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "cross-module-integration",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "privileged-actor",
+   "refuter_text": "Trigger is an Operator bridge with unavailable funds (known issue: Operator 'submitting invalid params'); Governor emergencyRawAction (MonetrixVault.sol:469) can send the still-present L1 USDC",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "C-02",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Governor setPmEnabled",
+    "Operator bridgePrincipalFromL1"
+   ],
+   "stand_in_price_or_state": "yes: 0x811 supplied 1000 and spot 0 mocked",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "HyperCore read precompiles (A_/D_MockPrecompile, 128 zero bytes default)",
+    "CoreWriter (no-op)",
+    "CoreDepositWallet (MockCoreDepositWallet)",
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "undocumented (0x811 layout/semantics not in lib/hyper-evm-lib)",
+   "harm_assert": "accounting-numeric",
+   "harm_size": "total",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "pmEnabled",
+    "Vault USDC sits in 0x811 not spot",
+    "L1 does not auto-withdraw supplied on send"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "no",
+   "intended_same_root": "related-only",
+   "intended_quote": "/// @dev Checks L1 USDC (spot + supplied when PM on) covers `amount` before SEND_ASSET (MonetrixVault.sol:529)",
+   "bug_class": "outside-dependency-semantics",
+   "test_strength": 1,
+   "refuter_flaw": "yes",
+   "refuter_kind": "mock-or-stand-in",
+   "refuter_text": "Counting supplied as sendable is deliberate (_sendL1Bridge NatSpec MonetrixVault.sol:529) and whether HL sends from supplied under PM is unverified; test only asserts counter 0 after a mocked send",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "C-03",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Operator settle(900e6) after 30-day gap",
+    "Operator distributeYield"
+   ],
+   "stand_in_price_or_state": "yes: 1000 USDC minted into vault as realised profit",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "HyperCore read precompiles (A_/D_MockPrecompile, 128 zero bytes default)",
+    "CoreWriter (no-op)",
+    "CoreDepositWallet (MockCoreDepositWallet)",
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "real-or-documented (formats from lib/hyper-evm-lib PrecompileLib; not relied on)",
+   "harm_assert": "loss-numeric",
+   "harm_size": "large",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "settle and distributeYield in separate txs",
+    "30-day settle gap",
+    "attacker capital locked 3-day cooldown"
+   ],
+   "preconditions_public": "some",
+   "unrealistic_setup": "yes: 30-day settle gap",
+   "intended_same_root": "related-only",
+   "intended_quote": "`rate` increases only on `injectYield` (balance goes up, rate monotone up). (README INV-2)",
+   "bug_class": "slippage/MEV",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "unreachable-state",
+   "refuter_text": "Profit relies on a 30-day catch-up settle; with daily settles (minSettlementInterval 20h, MonetrixAccountant.sol:108) a 3-day cooldown (MonetrixConfig.sol:86) makes JIT no better than staying staked",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "C-04",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Operator keeperBridge/depositToHLP/withdrawFromHLP",
+    "Governor raw usdClassTransfer assumed (forcePerp/forceVaultEquity)"
+   ],
+   "stand_in_price_or_state": "yes: forceSpotBalance/forceVaultEquity and deal(vault,0) stand in for bridge and HLP deposit",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "HyperCore via lib/hyper-evm-lib simulator (CoreSimulatorLib/CoreExecution)",
+    "CoreDepositWallet (mockCall / MockCoreDepositWallet)",
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "real-or-documented (lib simulator CoreExecution.sol:490-493,505-507 classic spot/perp classes)",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "until-admin-acts",
+   "preconditions": [
+    "Vault L1 account in classic (non-unified) mode",
+    "funds in HLP/perp class",
+    "pending redemption"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "outside-dependency-semantics",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "privileged-actor",
+   "refuter_text": "Operator-driven strategy path; Governor emergencyRawAction (MonetrixVault.sol:469) can send a usdClassTransfer; NOTE at MonetrixVault.sol:220-222 says the Vault targets Portfolio Margin",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "C-05",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Governor setMultisigVault/setMultisigVaultEnabled",
+    "Operator keeperBridge(Multisig)"
+   ],
+   "stand_in_price_or_state": "yes: multisig L1 spot mocked",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "HyperCore read precompiles (A_/D_MockPrecompile, 128 zero bytes default)",
+    "CoreWriter (no-op)",
+    "CoreDepositWallet (MockCoreDepositWallet)",
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "real-or-documented (formats from lib/hyper-evm-lib PrecompileLib; not relied on)",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "until-admin-acts",
+   "preconditions": [
+    "multisigVaultEnabled",
+    "Operator bridges to Multisig"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "no",
+   "intended_same_root": "related-only",
+   "intended_quote": "NOTE: Once the vault contract account supports Portfolio Margin, all positions will be held by the vault directly and multisigVault will be disabled. (MonetrixVault.sol:220-222)",
+   "bug_class": "accounting/math",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "privileged-actor",
+   "refuter_text": "Multisig is a trusted, Governor-set L1 account that holds the funds; return path is via the trusted multisig, temporary design (MonetrixVault.sol:220-222)",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "D-01",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Operator settle(900e6) after 30-day gap",
+    "Operator distributeYield"
+   ],
+   "stand_in_price_or_state": "yes: 900 USDC minted into vault as profit",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "HyperCore read precompiles (A_/D_MockPrecompile, 128 zero bytes default)",
+    "CoreWriter (no-op)",
+    "CoreDepositWallet (MockCoreDepositWallet)",
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "real-or-documented (formats from lib/hyper-evm-lib PrecompileLib; not relied on)",
+   "harm_assert": "loss-numeric",
+   "harm_size": "large",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "30-day settle gap",
+    "attacker stakes 900k before distributeYield",
+    "3-day cooldown lock"
+   ],
+   "preconditions_public": "some",
+   "unrealistic_setup": "yes: 30-day settle gap",
+   "intended_same_root": "related-only",
+   "intended_quote": "`rate` increases only on `injectYield` (balance goes up, rate monotone up). (README INV-2)",
+   "bug_class": "slippage/MEV",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "other",
+   "refuter_text": "Duplicate root of C-03 (instant injectYield, sUSDM.sol:234-246); needs a 30-day catch-up settle while minSettlementInterval is 20h (MonetrixAccountant.sol:108)",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "D-02",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Operator bridgePrincipalFromL1 twice in same block"
+   ],
+   "stand_in_price_or_state": "yes: forceSpotBalance/forcePerpBalance for L1 state",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "HyperCore via lib/hyper-evm-lib simulator (CoreSimulatorLib/CoreExecution)",
+    "CoreDepositWallet (mockCall / MockCoreDepositWallet)",
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "real-or-documented (lib simulator CoreWriterSim queues actions, failing one dropped with setRevertOnFailure(false))",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "until-admin-acts",
+   "preconditions": [
+    "Operator sends duplicate bridge in one block (or while USDC on hold)",
+    "pending redemption"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "no",
+   "intended_same_root": "related-only",
+   "intended_quote": "Operator is a trusted hot-wallet role, not a trust-minimized actor. ... Risks arising purely from Operator compromise or inaction \u2014 e.g. refusing to call `fundRedemptions`, submitting invalid params to `withdrawFromBlp`, ... \u2014 are mitigated off-chain",
+   "bug_class": "accounting/math",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "needs-user-mistake",
+   "refuter_text": "Requires the trusted Operator to submit a duplicate same-block bridge (known issue: Operator submitting invalid params); remaining 500 sits in perp class anyway; Governor emergencyRawAction (MonetrixVault.sol:469) recovers",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "D-03",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Guardian pauseOperator"
+   ],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "HyperCore read precompiles (A_/D_MockPrecompile, 128 zero bytes default)",
+    "CoreWriter (no-op)",
+    "CoreDepositWallet (MockCoreDepositWallet)",
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "real-or-documented (formats from lib/hyper-evm-lib PrecompileLib; not relied on)",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "until-admin-acts",
+   "preconditions": [
+    "Guardian pauses operator",
+    "unfunded redemption"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "no",
+   "intended_same_root": "related-only",
+   "intended_quote": "`pauseOperator` freezes all Operator paths. (README GUARDIAN row) / refusing to call `fundRedemptions` (known issues)",
+   "bug_class": "pause/emergency",
+   "test_strength": 4,
+   "refuter_flaw": "yes",
+   "refuter_kind": "intended-or-known",
+   "refuter_text": "README says pauseOperator 'freezes all Operator paths' and fundRedemptions is an Operator path (MonetrixVault.sol:419); Guardian trusted, temporary until unpauseOperator",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "D-04",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Operator keeperBridge/depositToHLP/withdrawFromHLP"
+   ],
+   "stand_in_price_or_state": "yes: forceSpotBalance/forcePerpBalance (assumed Governor raw transfer)",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "HyperCore via lib/hyper-evm-lib simulator (CoreSimulatorLib/CoreExecution)",
+    "CoreDepositWallet (mockCall / MockCoreDepositWallet)",
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "real-or-documented (lib CoreExecution.executeVaultTransfer uses perpBalance)",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "until-admin-acts",
+   "preconditions": [
+    "Vault L1 in standard mode",
+    "funds moved into perp class some other way"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "outside-dependency-semantics",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "other",
+   "refuter_text": "Duplicate of C-04 (no usdClassTransfer); funds reach the perp class only via forcePerpBalance standing in for a Governor raw action, and the same Governor emergencyRawAction (MonetrixVault.sol:469) moves them back",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "D-05",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Operator settle/distributeYield (setup)"
+   ],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "HyperCore read precompiles (A_/D_MockPrecompile, 128 zero bytes default)",
+    "CoreWriter (no-op)",
+    "CoreDepositWallet (MockCoreDepositWallet)",
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "real-or-documented (formats from lib/hyper-evm-lib PrecompileLib; not relied on)",
+   "harm_assert": "accounting-numeric",
+   "harm_size": "dust",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "dust sUSDM supply then yield"
+   ],
+   "preconditions_public": "some",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "rounding/precision",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "dust-or-low-impact",
+   "refuter_text": "Rate change 3.2e-7 relative (211000000000000 -> 210999932475994); virtual-offset ERC4626 pricing (sUSDM.sol:106), no holder loses assets",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "D-06",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Operator bridgePrincipalFromL1/fundRedemptions (victim calls)"
+   ],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "HyperCore read precompiles (A_/D_MockPrecompile, 128 zero bytes default)",
+    "CoreWriter (no-op)",
+    "CoreDepositWallet (MockCoreDepositWallet)",
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "real-or-documented (formats from lib/hyper-evm-lib PrecompileLib; not relied on)",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "until-admin-acts",
+   "preconditions": [
+    "Operator passes exact shortfall",
+    "griefer front-runs 1 wei"
+   ],
+   "preconditions_public": "some",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "dos/gas/loop",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "dust-or-low-impact",
+   "refuter_text": "fundRedemptions(0) funds whatever the current shortfall is (MonetrixVault.sol:422), and bridging slightly less works; griefer donates real USDC each time",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "D-07",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Guardian usdm.pause"
+   ],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "HyperCore read precompiles (A_/D_MockPrecompile, 128 zero bytes default)",
+    "CoreWriter (no-op)",
+    "CoreDepositWallet (MockCoreDepositWallet)",
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "real-or-documented (formats from lib/hyper-evm-lib PrecompileLib; not relied on)",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "until-admin-acts",
+   "preconditions": [
+    "USDM paused"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "pause/emergency",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "privileged-actor",
+   "refuter_text": "Only a trusted Guardian pause triggers it; distribution proceeds after unpause, funds stay in YieldEscrow",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "D-08",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Operator keeperBridge",
+    "Operator settle(200e6) (victim)"
+   ],
+   "stand_in_price_or_state": "yes: L1 spot mocked; yield bridged back via usdc.mint",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "HyperCore read precompiles (A_/D_MockPrecompile, 128 zero bytes default)",
+    "CoreWriter (no-op)",
+    "CoreDepositWallet (MockCoreDepositWallet)",
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "real-or-documented (formats from lib/hyper-evm-lib PrecompileLib; not relied on)",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "until-admin-acts",
+   "preconditions": [
+    "Operator proposes exactly the full available amount",
+    "griefer 1 USDM requestRedeem"
+   ],
+   "preconditions_public": "some",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "dos/gas/loop",
+   "test_strength": 3,
+   "refuter_flaw": "yes",
+   "refuter_kind": "dust-or-low-impact",
+   "refuter_text": "Operator can propose 199 or fund the 1 USDM shortfall first (MonetrixVault.sol:367-370); griefer locks 1 USDM for 3 days per attempt",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "D-09",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Governor setPmEnabled",
+    "Operator keeperBridge/bridgeYieldFromL1/settle"
+   ],
+   "stand_in_price_or_state": "yes: 0x80F accountValue mocked to equal spot USDC",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "HyperCore read precompiles (A_/D_MockPrecompile, 128 zero bytes default)",
+    "CoreWriter (no-op)",
+    "CoreDepositWallet (MockCoreDepositWallet)",
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "undocumented (lib simulator accountValue is perp-only; PM semantic not in source)",
+   "harm_assert": "loss-numeric",
+   "harm_size": "small",
+   "harm_recoverable": "n/a",
+   "preconditions": [
+    "pmEnabled",
+    "real HyperCore reports spot collateral inside accountValue"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "outside-dependency-semantics",
+   "test_strength": 1,
+   "refuter_flaw": "yes",
+   "refuter_kind": "mock-or-stand-in",
+   "refuter_text": "Relies on a mocked 0x80F that reports spot USDC inside accountValue; the lib simulator (CoreView _previewAccountMarginSummary) is perp-only and claim admits it is unverified",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "D-10",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Governor setMultisigVault/setMultisigVaultEnabled",
+    "Operator keeperBridge(Multisig)"
+   ],
+   "stand_in_price_or_state": "yes: multisig L1 spot mocked",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "HyperCore read precompiles (A_/D_MockPrecompile, 128 zero bytes default)",
+    "CoreWriter (no-op)",
+    "CoreDepositWallet (MockCoreDepositWallet)",
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "real-or-documented (formats from lib/hyper-evm-lib PrecompileLib; not relied on)",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "until-admin-acts",
+   "preconditions": [
+    "multisigVaultEnabled",
+    "Operator bridges to Multisig"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "no",
+   "intended_same_root": "related-only",
+   "intended_quote": "NOTE: Once the vault contract account supports Portfolio Margin, all positions will be held by the vault directly and multisigVault will be disabled. (MonetrixVault.sol:220-222)",
+   "bug_class": "accounting/math",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "other",
+   "refuter_text": "Duplicate of C-05; multisig is a trusted Governor-set account and the design note marks it temporary (MonetrixVault.sol:220-222)",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "D-11",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Governor setPmEnabled",
+    "Operator executeHedge"
+   ],
+   "stand_in_price_or_state": "yes: 0x811 short response mocked for unactivated slot",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "HyperCore read precompiles (A_/D_MockPrecompile, 128 zero bytes default)",
+    "CoreWriter (no-op)",
+    "CoreDepositWallet (MockCoreDepositWallet)",
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "undocumented (0x811 behaviour for unactivated slot not in lib)",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "until-admin-acts",
+   "preconditions": [
+    "pmEnabled",
+    "hedge order not filled",
+    "0x811 returns short response"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "no",
+   "intended_same_root": "yes",
+   "intended_quote": "Strict 0x811 on every entry: if an entry is listed but the slot was never actually activated on HL, backing reverts \u2014 forcing a keeper/operator registration fix rather than silently under-counting. (MonetrixAccountant.sol:126-129)",
+   "bug_class": "outside-dependency-semantics",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "intended-or-known",
+   "refuter_text": "Code comment MonetrixAccountant.sol:126-129 states the revert is intended; Operator removeSuppliedEntry (line 271) fixes it immediately",
+   "refuter_confidence": "high"
+  },
+  {
+   "id": "D-12",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "no",
+   "privileged_steps": [
+    "Governor addTradeableAsset with weiDecimals<szDecimals pair"
+   ],
+   "stand_in_price_or_state": "yes: tokenInfo/perpAssetInfo decimals mocked (2 vs 5)",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "HyperCore read precompiles (A_/D_MockPrecompile, 128 zero bytes default)",
+    "CoreWriter (no-op)",
+    "CoreDepositWallet (MockCoreDepositWallet)",
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "undocumented (no real HL pair shown with weiDecimals < perp szDecimals)",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "until-admin-acts",
+   "preconditions": [
+    "Governor lists such a pair",
+    "Vault L1 holds any of the token"
+   ],
+   "preconditions_public": "none",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "input-validation",
+   "test_strength": 2,
+   "refuter_flaw": "yes",
+   "refuter_kind": "privileged-actor",
+   "refuter_text": "Requires trusted Governor to list a pair whose decimals violate TokenMath.sol:66; existence of such a real pair not shown; Governor can delist",
+   "refuter_confidence": "medium"
+  },
+  {
+   "id": "D-13",
+   "unmodified_code": "yes",
+   "public_entry_only": "yes",
+   "actor_unprivileged": "yes",
+   "privileged_steps": [
+    "Operator fundRedemptions (to pay whale back, not harm)"
+   ],
+   "stand_in_price_or_state": "no",
+   "inscope_mock": "no",
+   "outside_mocks": [
+    "HyperCore read precompiles (A_/D_MockPrecompile, 128 zero bytes default)",
+    "CoreWriter (no-op)",
+    "CoreDepositWallet (MockCoreDepositWallet)",
+    "USDC (MockUSDC)"
+   ],
+   "outside_mock_fidelity": "real-or-documented (formats from lib/hyper-evm-lib PrecompileLib; not relied on)",
+   "harm_assert": "revert-or-dos",
+   "harm_size": "n/a",
+   "harm_recoverable": "temporary",
+   "preconditions": [
+    "maxTVL>0 (default 10M)",
+    "attacker has ~10M USDC"
+   ],
+   "preconditions_public": "all",
+   "unrealistic_setup": "no",
+   "intended_same_root": "no",
+   "intended_quote": "",
+   "bug_class": "dos/gas/loop",
+   "test_strength": 4,
+   "refuter_flaw": "yes",
+   "refuter_kind": "dust-or-low-impact",
+   "refuter_text": "No funds lost; attacker must lock ~10M for 3 days with zero yield; Governor can raise maxTVL (MonetrixConfig.sol:111) and README says parameters are not final",
+   "refuter_confidence": "medium"
+  }
+ ]
+}
