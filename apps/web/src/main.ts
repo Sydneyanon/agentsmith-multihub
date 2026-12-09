@@ -25,11 +25,12 @@ import { renderReview } from "./view-review.js";
 import { renderToday } from "./view-today.js";
 import { renderMore } from "./view-more.js";
 import { renderHunts } from "./view-hunt-reports.js";
+import { renderEngine } from "./view-engine.js";
 import { REFRESH_MS } from "./live.js";
 import type { EngineStatus } from "./types.js";
 import { word } from "./vocab.js";
 
-const NAV_ICON: Record<string, string> = { today: "◉", hunts: "⌖", more: "☰", brain: "❋", loop: "↻", mission: "⌖", review: "✓", control: "◉", engines: "◬", operations: "▥", home: "◈", projects: "▤", repository: "⌥", hypotheses: "✦", evidence: "▣", activity: "≋", investigations: "⚖", bounties: "◎", council: "☷", reviews: "◐", findings: "⚑", knowledge: "❖", system: "⚙" };
+const NAV_ICON: Record<string, string> = { today: "◉", hunts: "⌖", more: "☰", engine: "❋", brain: "❋", loop: "↻", mission: "⌖", review: "✓", control: "◉", engines: "◬", operations: "▥", home: "◈", projects: "▤", repository: "⌥", hypotheses: "✦", evidence: "▣", activity: "≋", investigations: "⚖", bounties: "◎", council: "☷", reviews: "◐", findings: "⚑", knowledge: "❖", system: "⚙" };
 
 function brand(): HTMLElement {
   return h("div", { class: "brand" }, h("span", { class: "brand-mark", "aria-hidden": "true" }, "A"), h("span", { class: "brand-text" }, h("strong", {}, "AgentSmith"), h("span", {}, "MultiHub")));
@@ -63,7 +64,7 @@ function shell(route: Route, content: HTMLElement, lock: () => void, healthChip:
   return h("div", { class: "app" },
     h("nav", { class: "sidebar", "aria-label": "Primary" }, brand(), h("ul", {}, ...NAV.filter((n) => !n.hidden).map((n) => h("li", {}, item(n, false))))),
     h("div", { class: "main" },
-      h("header", { class: "topbar" }, h("span", { class: "workspace" }, "Private research workspace"), healthChip, h("button", { class: "btn btn-quiet", type: "button", onclick: lock, "aria-label": "Lock the hub" }, "Lock")),
+      h("header", { class: "topbar" }, h("span", { class: "workspace" }, h("span", { class: "ws-long" }, "Private research workspace"), h("span", { class: "ws-short" }, "MultiHub")), healthChip, h("button", { class: "btn btn-quiet", type: "button", onclick: lock, "aria-label": "Lock the hub" }, "Lock")),
       h("main", { id: "content", class: "content" }, content)),
     h("nav", { class: "tabbar", "aria-label": "Primary (mobile)" }, ...NAV.filter((n) => !n.later && !n.desktopOnly && !n.hidden).map((n) => item(n, true))));
 }
@@ -95,6 +96,7 @@ export function renderRoute(ctx: Ctx, route: Route): HTMLElement {
     case "council": return renderCouncil(ctx, route.id);
     case "brain": return renderBrain(ctx, route.id, route.sub);
     case "loop": return renderLoop(ctx);
+    case "engine": return renderEngine(ctx);
     default: return laterView(route.sub);
   }
 }

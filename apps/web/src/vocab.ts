@@ -96,6 +96,9 @@ export const NAV: Array<{ id: string; label: string; hash: string; later?: strin
   { id: "mission", label: "Mission Control", hash: "#/mission", short: "Mission", hidden: true },
   // what is waiting for the owner: approvals to sign, findings to confirm
   { id: "review", label: "Review", hash: "#/review", short: "Review", hidden: true },
+  // Engine: the loop picture, the funnel, whether it is improving and the engine scorecard on one page (TSK, 9 Dec 2026: Loop, Brain and
+  // Sentinel merged into one entry); the three pages below stay as its detail pages
+  { id: "engine", label: "Engine", hash: "#/engine", short: "Engine", hidden: true },
   // Sentinel: engine and AI-component evaluation from evidence (read-only; the Engine Control Room)
   { id: "engines", label: "Sentinel", hash: "#/engines", short: "Sentinel", hidden: true },
   // the truth loop as the records show it: lead, challenge, reproduction, adjudication, experience (read-only)

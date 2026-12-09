@@ -180,3 +180,6 @@ export function pagerBar(opts: { hasMore: boolean; offset: number; limit: number
     h("span", { class: "muted small" }, `${opts.offset + 1}–${opts.offset + opts.limit}`),
     h("button", { class: "btn", type: "button", disabled: !opts.hasMore, onclick: () => opts.go(opts.offset + opts.limit) }, "Next"));
 }
+
+/** The small header link from a detail page (Brain, Loop, Sentinel) back to the Engine page that summarises them. */
+export const backToEngine = (): HTMLElement => h("a", { class: "back-link", href: "#/engine" }, "← Engine");

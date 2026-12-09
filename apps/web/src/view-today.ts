@@ -26,8 +26,8 @@ import type { ThreadListItem } from "./view-council.js";
  *      loop/Brain/Forge decisions of "What needs you?" (overview.ts needsYou). Each card goes to the page where he decides.
  *   2. Running now: the investigations the mission record says are active (with their steps), bounties the board marks as worked on,
  *      and contests the hunting session is still looking at.
- *   3. The pipeline: the Brain/Loop picture (brain-hero.ts, same records, same honesty rules), compact, with one status line.
- *   4. Best bounties: the board's top three rows (boardRow); a tap opens the same sheet as the Bounties tab.
+ *   3. The pipeline: the Engine page's picture (brain-hero.ts, same records, same honesty rules), compact, with one status line; a tap opens Engine.
+ *   4. Best bounties: the board's top three rows as slim cards (boardRow, slim: name, amount, two chips); a tap opens the same sheet as the Bounties tab.
  *   5. Latest results: the newest hunt reports.
  * Nothing here is typed in: a record that cannot be read makes its section say so, and "Nothing needs you" is only said when every
  * record that could hold a decision was read.
@@ -57,7 +57,7 @@ export function needCards(d: TodayData): NeedCard[] {
     detail: `${provenText(r)} proven · read it and decide whether to submit`, href: link("hunts", r.slug), action: "Read" });
   for (const t of (d.council ?? []).filter((x) => x.status === "open" && x.waiting_for.includes("owner"))) out.push({ key: `council-${t.id}`, title: `Council: ${t.title}`,
     detail: `Waiting for your reply · last message ${relativeTime(t.last_message_at, new Date(d.now))}`, href: link("council", t.id), action: "Reply" });
-  if (d.pipe) for (const [i, n] of needsYou({ ...d.pipe, forge: d.forge }).entries()) out.push({ key: `loop-${i}`, title: n.text, detail: n.why, href: n.href ?? "#/loop", action: "Decide" });
+  if (d.pipe) for (const [i, n] of needsYou({ ...d.pipe, forge: d.forge }).entries()) out.push({ key: `loop-${i}`, title: n.text, detail: n.why, href: n.href ?? "#/engine", action: "Decide" });
   return out;
 }
 
@@ -121,7 +121,7 @@ export function pipelineLine(d: TodayData): HTMLElement {
   return h("div", { class: "td-pipe-line", role: "status" },
     h("span", { class: "td-t" }, h("b", { class: `td-sync tone-${lp ? OVERALL[lp.overall]?.tone ?? "grey" : "grey"}` }, overall ?? "Loop record not available"),
       count ? h("small", {}, ...nodes(count)) : h("small", {}, "The Brain record could not be read.")),
-    h("span", { class: "td-more" }, "Open the loop ›"));
+    h("span", { class: "td-more" }, "Open the engine ›"));
 }
 
 export function bestSection(d: TodayData, onPick: (b: BoardItem) => void): HTMLElement {
@@ -129,7 +129,7 @@ export function bestSection(d: TodayData, onPick: (b: BoardItem) => void): HTMLE
   const top = b?.items.find((i) => i.priority !== null)?.priority ?? 0;
   return h("section", { class: "td-sec td-best", "aria-label": "Best bounties" },
     secHead("Best bounties", b ? more("#/bounties", `All ${b.total} ›`) : null),
-    !b ? quiet("Could not read the bounty list.") : items.length ? h("ol", { class: "bb-list td-rows" }, ...items.map((x, i) => boardRow(x, i + 1, top, new Set(), onPick)))
+    !b ? quiet("Could not read the bounty list.") : items.length ? h("ol", { class: "bb-list td-rows" }, ...items.map((x, i) => boardRow(x, i + 1, top, new Set(), onPick, { slim: true })))
       : quiet("No bounties yet."));
 }
 
@@ -169,13 +169,13 @@ export function renderToday(ctx: Ctx, opts: { hero?: BrainHero } = {}): HTMLElem
   const overlay = sheetOverlay();
   const msg = h("div", { class: "bb-msg", role: "status" });
   const needs = h("div", {}, h("p", { class: "muted" }, "Loading…")); const running = h("div", {}); const best = h("div", {}); const results = h("div", {});
-  // one picture per visit, updated in place on every refresh (as on the Loop page); compact on Today, the full picture is on Loop
+  // one picture per visit, updated in place on every refresh (as on the Engine page); compact on Today, the full picture is on Engine
   const hero = opts.hero ?? brainHero({ height: (w) => (w < 560 ? 240 : 260) });
   const line = h("div", {});
   const heroBox = h("div", { class: "td-hero" });
-  const pipe = h("section", { class: "td-sec td-pipe", "aria-label": "The pipeline" }, secHead("Pipeline", more("#/loop", "Loop ›")),
-    h("div", { class: "td-pipe-card", role: "link", tabindex: "0", "aria-label": "Open the whole loop",
-      onclick: () => { location.hash = "#/loop"; }, onkeydown: (e: Event) => { if ((e as KeyboardEvent).key === "Enter") location.hash = "#/loop"; } }, heroBox, line));
+  const pipe = h("section", { class: "td-sec td-pipe", "aria-label": "The pipeline" }, secHead("Pipeline", more("#/engine", "Engine ›")),
+    h("div", { class: "td-pipe-card", role: "link", tabindex: "0", "aria-label": "Open the engine",
+      onclick: () => { location.hash = "#/engine"; }, onkeydown: (e: Event) => { if ((e as KeyboardEvent).key === "Enter") location.hash = "#/engine"; } }, heroBox, line));
   const root = h("div", { class: "view today" },
     h("div", { class: "td-head" }, h("h1", {}, "Today"), h("span", { class: "td-chip-slot" })),
     msg, needs, running, pipe, best, results, overlay.el);

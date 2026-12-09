@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { brainBody, findingsFunnel, forgePanel, ITEMS_CAP, MIN_REASONING, needsLines, PROGRESS_DAYS, STAGE_STATUS, type Brain, type Forge } from "../src/view-brain.js";
 import { renderLoopBody, type LoopData, type LoopImprovement } from "../src/view-loop.js";
+import { engineBody } from "../src/view-engine.js";
 import { libraryDetectionPanel, readinessBar, type LibraryDetection, type Readiness, type ReadinessGate } from "../src/readiness.js";
 import { brainHero } from "../src/brain-hero.js";
 import type { Autopilot } from "../src/view-autopilot.js";
@@ -229,7 +230,7 @@ describe("library detection (B5, Grok 15 D): no source, no number", () => {
 });
 
 describe("Loop page: no source, no number", () => {
-  const body = (inp: PipelineInputs & { scoreboard?: never } = INPUTS as never, chain: string | null = "sentinel", sel: string | null = "investigate") => renderLoopBody(inp, sel, () => {}, chain, () => {}, FORGE, quiet());
+  const body = (inp: PipelineInputs & { scoreboard?: never } = INPUTS as never, chain: string | null = "sentinel", sel: string | null = "investigate") => renderLoopBody(inp, sel, () => {}, chain, () => {});
   it("the whole page from realistic records (stale, selected step, selected card): every digit has a source, a time or a marked identifier", () => {
     const el = body(); expect(strayDigits(el)).toEqual([]); expect(constantsListed(el)).toEqual([]);
     for (const sel of IDS) expect(strayDigits(body(INPUTS as never, sel, null))).toEqual([]);
@@ -242,9 +243,17 @@ describe("Loop page: no source, no number", () => {
     expect(chainHead.textContent).toBe("How engine improvements are made (the 8-step loop, run by Claude's sessions)"); expect(nums(chainHead)).toEqual([["8", `${LOOP_SRC} · derived: count of loop stages`]]);
   });
   it("null records: no data or a sentence, never a digit", () => {
-    const el = renderLoopBody(NONE, null, () => {}, null, () => {}, null, quiet()); expect(strayDigits(el)).toEqual([]);
-    expect(el.querySelector('.ov-card[data-card="better"] .ov-v')!.textContent).toBe("Can't tell");
-    expect(strayDigits(renderLoopBody({ ...NONE, loop: LOOP }, null, () => {}, null, () => {}, null, quiet()))).toEqual([]);
+    const el = renderLoopBody(NONE, null, () => {}, null, () => {}); expect(strayDigits(el)).toEqual([]);
+    expect(strayDigits(renderLoopBody({ ...NONE, loop: LOOP }, null, () => {}, null, () => {}))).toEqual([]);
+  });
+});
+
+describe("Engine page: no source, no number", () => {
+  it("the whole page from realistic records, and with every record missing: every digit has a source, a time or a marked identifier", () => {
+    const el = engineBody({ ...INPUTS, forge: FORGE } as never, quiet()); expect(strayDigits(el)).toEqual([]); expect(constantsListed(el)).toEqual([]);
+    expect(el.querySelectorAll(".en-funnel li")).toHaveLength(9);
+    expect(strayDigits(engineBody({ ...NONE, forge: null }, quiet()))).toEqual([]);
+    expect(strayDigits(engineBody({ ...NONE, brain: BRAIN, forge: null }, quiet()))).toEqual([]);
   });
 });
 

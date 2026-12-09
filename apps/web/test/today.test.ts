@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { bestSection, latestReports, needCards, needsSection, pipelineLine, renderToday, resultsSection, runningCards, runningSection, type TodayData } from "../src/view-today.js";
 import { MORE, renderMore } from "../src/view-more.js";
+import { ENGINE_LINKS } from "../src/view-engine.js";
 import { navSection, renderRoute } from "../src/main.js";
 import { parseHash } from "../src/router.js";
 import { NAV } from "../src/vocab.js";
@@ -11,7 +12,7 @@ import { TABS } from "../src/view-bounties.js";
 import { brainHero } from "../src/brain-hero.js";
 import type { Brain } from "../src/view-brain.js";
 import type { Mission, MissionRun } from "../src/types.js";
-import type { Board, BoardItem } from "../src/view-bounty-board.js";
+import { boardRow, type Board, type BoardItem } from "../src/view-bounty-board.js";
 import type { HuntReport } from "../src/view-hunt-reports.js";
 import type { ScoutData, Suggestion } from "../src/view-suggestions.js";
 import type { ThreadListItem } from "../src/view-council.js";
@@ -51,7 +52,7 @@ describe("Today: navigation", () => {
   it("each page lights the place it belongs to", () => {
     const at = (hash: string) => navSection(parseHash(hash));
     expect([at(""), at("#/bounties"), at("#/bounties/scout"), at("#/bounties/reports"), at("#/hunts"), at("#/hunts/x")]).toEqual(["today", "bounties", "bounties", "hunts", "hunts", "hunts"]);
-    for (const h of ["#/mission", "#/mission/run/r1", "#/review", "#/council", "#/engines", "#/brain", "#/loop", "#/control", "#/operations", "#/more"]) expect(at(h)).toBe("more");
+    for (const h of ["#/mission", "#/mission/run/r1", "#/review", "#/council", "#/engine", "#/engines", "#/brain", "#/loop", "#/control", "#/operations", "#/more"]) expect(at(h)).toBe("more");
   });
 });
 
@@ -114,6 +115,23 @@ describe("Today: best bounties and latest results", () => {
     el.querySelector<HTMLAnchorElement>("li.bb-row a")!.click(); expect(picked).toEqual(["Bounty 1"]);
     expect(bestSection(data({ board: null }), () => undefined).textContent).toContain("Could not read the bounty list.");
   });
+  it("slim cards on Today: name, the amount on the right, at most two chips by importance; no rank, bar or priority (the Bounties tab keeps the full row)", () => {
+    const hack = "hack boost +5 (5 per recent hack, at most 10): Example was hacked on 2026-12-06 in the same kind of code (bridge)";
+    const el = bestSection(data({ board: board([
+      item(1, { reward: 1_000_000, bond: { text: "1337 SAFE" }, has_repository: false }),
+      item(2, { reward: 500_000, hack_boost: hack, hunt: { selected: true, decided_by: "owner", decided_at: iso(1), bond_acknowledged: false }, bond: { text: null } }),
+      item(3, { reward: null }),
+    ]) }), () => undefined);
+    const rows = [...el.querySelectorAll("li.bb-row")];
+    for (const r of rows) { expect(r.classList.contains("is-slim")).toBe(true); expect(r.querySelector(".bb-rank, .bb-bar")).toBeNull(); expect(r.textContent).not.toMatch(/priority|unscored/); }
+    expect(rows.map((r) => r.querySelector(".bb-amt")!.textContent)).toEqual(["$1M", "$500k", "reward not stated"]);
+    expect(rows.map((r) => [...r.querySelectorAll(".bb-meta .badge")].map((c) => c.textContent))).toEqual([
+      ["bond required", "no repo yet"], ["hunting", "recent hack +5"], ["repo mapped"]]);
+    // the same item on the Bounties tab still draws every chip, the bar and the priority
+    const full = boardRow(item(2, { hack_boost: hack, hunt: { selected: true, decided_by: "owner", decided_at: iso(1), bond_acknowledged: false }, bond: { text: null } }), 1, 80, new Set());
+    expect(full.querySelector(".bb-bar")).not.toBeNull(); expect(full.textContent).toContain("priority 78.0");
+    expect([...full.querySelectorAll(".bb-meta .badge")].map((c) => c.textContent)).toEqual(["hunting", "official", "eligible", "bond required", "repo mapped", "recent hack +5"]);
+  });
   it("the newest hunt reports, with what each report says and nothing invented", () => {
     const r = [report("old", { created_at: iso(50) }), report("new", { created_at: iso(1), proven_claims: 2, total_claims: 3, est_payout_usd: 13100, status: "ready_for_owner" }), report("mid", { created_at: iso(10) }), report("older", { created_at: iso(90) })];
     expect(latestReports(r).map((x) => x.slug)).toEqual(["new", "mid", "old"]);
@@ -131,11 +149,11 @@ describe("Today: the pipeline strip", () => {
   it("one status line from the loop and Brain records; says so when they cannot be read", () => {
     const brain = fx<Brain>("brain");
     const line = pipelineLine(data({ pipe: { now: NOW, mission: null, board: null, autopilot: null, brain, evaluation: null, loop: null, library: null } }));
-    expect(line.textContent).toMatch(/^Loop record not available\d+ records? in the last \d+ hoursOpen the loop ›$/);
+    expect(line.textContent).toMatch(/^Loop record not available\d+ records? in the last \d+ hoursOpen the engine ›$/);
     expect(line.querySelector("[data-src]")).not.toBeNull(); // the count carries its source
     expect(pipelineLine(data()).textContent).toContain("The Brain record could not be read.");
   });
-  it("the page draws the real brain picture, compact, and a tap on it opens the Loop page", async () => {
+  it("the page draws the real brain picture, compact, and a tap on it opens the Engine page", async () => {
     const brain = fx<Brain>("brain");
     const replies: Record<string, unknown> = { "/v1/mission": mission([run("r1")]), "/v1/bounties/board": board([item(1), item(2)]), "/v1/brain": brain,
       "/v1/research/proposals?state=open": { installed: false }, "/v1/bounties/scout": scout([suggestion("s1", "suggested")]), "/v1/council/threads": { installed: true, items: [] }, "/v1/bounties/reports": { items: [report("a")] } };
@@ -148,7 +166,8 @@ describe("Today: the pipeline strip", () => {
     expect([...el.querySelectorAll(".td-needs a.td-card")].map((a) => a.getAttribute("href"))).toEqual(["#/bounties/scout", "#/brain/adjudication"]);
     expect(el.querySelector(".td-running a.td-card")!.getAttribute("href")).toBe("#/mission/run/r1");
     expect(el.querySelectorAll(".td-best li.bb-row")).toHaveLength(2);
-    location.hash = ""; el.querySelector<HTMLElement>(".td-pipe-card")!.click(); expect(location.hash).toBe("#/loop");
+    location.hash = ""; el.querySelector<HTMLElement>(".td-pipe-card")!.click(); expect(location.hash).toBe("#/engine");
+    expect(el.querySelector(".td-pipe .td-h a.td-more")!.getAttribute("href")).toBe("#/engine");
     // a tapped bounty opens the same sheet as the Bounties tab
     el.querySelector<HTMLAnchorElement>(".td-best li.bb-row a")!.click();
     expect(el.querySelector(".bb-sheet h2")!.textContent).toContain("Bounty 1");
@@ -157,12 +176,15 @@ describe("Today: the pipeline strip", () => {
 });
 
 describe("More", () => {
-  it("every page that left navigation is one tap away from More, and every Bounties section too", () => {
+  it("every page that left navigation is reachable from More (Brain, Loop and Sentinel through Engine), and every Bounties section too", () => {
     const hrefs = MORE.flatMap((g) => g.links.map((l) => l.href));
-    for (const n of NAV.filter((x) => x.hidden)) expect(hrefs).toContain(n.hash);
+    const reach = [...hrefs, ...(hrefs.includes("#/engine") ? ENGINE_LINKS.map((l) => l.href) : [])];
+    for (const n of NAV.filter((x) => x.hidden)) expect(reach).toContain(n.hash);
+    for (const h of ["#/brain", "#/brain/adjudication", "#/loop", "#/engines"]) expect(reach).toContain(h);
     for (const [k] of TABS.filter(([k]) => k !== "priority")) expect(hrefs).toContain(`#/bounties/${k}`);
     expect(hrefs).toContain("#/operations");
-    expect(MORE.find((g) => g.title === "Engine health")!.links.map((l) => l.label)).toEqual(["Loop", "Brain", "Sentinel"]);
+    expect(MORE.find((g) => g.title === "Engine health")!.links.map((l) => [l.label, l.href])).toEqual([["Engine", "#/engine"]]);
+    for (const h of ["#/loop", "#/brain", "#/engines"]) expect(hrefs).not.toContain(h); // one Engine entry instead of three
     const el = renderMore();
     expect(el.querySelectorAll("a.more-link")).toHaveLength(hrefs.length);
     for (const a of el.querySelectorAll("a.more-link")) expect(a.querySelector("small")!.textContent!.length).toBeGreaterThan(0);

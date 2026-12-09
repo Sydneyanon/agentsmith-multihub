@@ -6,9 +6,9 @@ import { heroModel, type BrainHero, type RegionKey } from "./brain-hero.js";
 import { findingsFunnel, type Forge } from "./view-brain.js";
 
 /**
- * The top of the Brain and Loop tabs, the same on both (Grok, dashboard thread, structure pass):
- *   1. one plain status line;  2. "What needs you?", only when something does;  3. the shared brain picture (brain-hero.ts);
- *   4. three cards, each a question with one number, one sentence and "Show more";  5. everything else folded under "Details".
+ * The top of the Engine page (Grok, dashboard thread, structure pass; TSK 9 Dec 2026: Loop and Brain merged into one Engine page):
+ *   1. one plain status line;  2. "What needs you?", only when something does;  3. the brain picture (brain-hero.ts), once, full size;
+ *   then question cards, each a question with one number, one sentence and "Show more" (questionCards).
  * Every number shows its source (num.ts): a reply passed in, or a named derivation of it; a reply that could not be loaded says so instead of showing a number.
  */
 /** GET /v1/engine/scoreboard: the committed Phase 1 scoreboard (dev only). Only the fields the page shows. */
@@ -27,7 +27,7 @@ const IN_PROGRESS = new Set(["proposed", "hypothesis", "building", "testing", "a
 /** What needs the owner: decisions in the loop record, leads waiting for a verdict, engines asking to be promoted. Display only. */
 export function needsYou(i: OverviewInputs): Need[] {
   const LP = live("GET /v1/loop", i.loop);
-  const out: Need[] = asks(i.loop).map((a) => ({ text: a.question, why: a.why, href: "#/loop", src: LP }));
+  const out: Need[] = asks(i.loop).map((a) => ({ text: a.question, why: a.why, href: "#/engine", src: LP }));
   const b = i.brain;
   if (b) {
     const B = live("GET /v1/brain", b);
@@ -84,7 +84,7 @@ function cardMore(id: OverviewCard["id"], i: OverviewInputs): HTMLElement {
   return experimentsView(i.loop);
 }
 
-/** Items 1 to 4 of the page. `selected` is the region the picture highlights (a Brain stage page), or null. */
+/** The top of the Engine page: one status line, "What needs you?" only when something does, then the brain picture (full size). */
 export function overviewTop(i: OverviewInputs, hero: BrainHero, selected: RegionKey | null = null): HTMLElement {
   const needs = needsYou(i);
   if (i.brain) hero.update(i.brain, i.forge, selected, { mission: i.mission, loop: i.loop });
@@ -95,11 +95,14 @@ export function overviewTop(i: OverviewInputs, hero: BrainHero, selected: Region
     needs.length ? h("section", { class: "panel ov-needs", "aria-label": "What needs you" }, h("h2", {}, "What needs you? (", num(needs.length, needsSrc()), ")"),
       h("ol", {}, ...needs.map((n) => h("li", {}, n.href ? h("a", { href: n.href }, ...said(n)) : h("strong", {}, ...said(n)), h("span", { class: "small muted ov-why" }, " ", recText(explain(n.why), n.src ?? null))))),
       h("p", { class: "small muted ov-why" }, "This page only shows the question. Nothing here records a decision.")) : null,
-    i.brain ? hero.el : h("p", { class: "callout" }, "The brain picture needs the Brain record, which could not be loaded."),
-    h("div", { class: "ov-cards" }, ...overviewCards(i).map((c) => h("article", { class: "panel ov-card", "data-card": c.id },
-      h("h2", {}, c.question), c.valueRich === null ? h("strong", { class: "ov-v is-none" }, "Can't tell") : h("strong", { class: "ov-v" }, ...nodes(c.valueRich)),
-      h("p", { class: "ov-s" }, ...nodes(c.sentenceRich, explain)),
-      h("details", { class: "ov-more" }, h("summary", {}, "Show more", h("span", { class: "sr-only" }, ` · ${c.question}`)), cardMore(c.id, i))))));
+    i.brain ? hero.el : h("p", { class: "callout" }, "The brain picture needs the Brain record, which could not be loaded."));
+}
+/** The question cards (one number, one sentence, "Show more"): the Engine page shows "Is it getting better?" and "What is it working on?". */
+export function questionCards(i: OverviewInputs, ids: Array<OverviewCard["id"]> = ["found", "better", "working"]): HTMLElement {
+  return h("div", { class: "ov-cards" }, ...overviewCards(i).filter((c) => ids.includes(c.id)).map((c) => h("article", { class: "panel ov-card", "data-card": c.id },
+    h("h2", {}, c.question), c.valueRich === null ? h("strong", { class: "ov-v is-none" }, "Can't tell") : h("strong", { class: "ov-v" }, ...nodes(c.valueRich)),
+    h("p", { class: "ov-s" }, ...nodes(c.sentenceRich, explain)),
+    h("details", { class: "ov-more" }, h("summary", {}, "Show more", h("span", { class: "sr-only" }, ` · ${c.question}`)), cardMore(c.id, i)))));
 }
 /** Item 5: everything else, folded. */
 export const detailsFold = (...children: Array<Node | null>): HTMLElement => h("details", { class: "ov-details" }, h("summary", {}, "Details"), ...children);

@@ -1,6 +1,6 @@
 import { h, s } from "./dom.js";
 import { blurb } from "./plain.js";
-import { badge, errorState } from "./components.js";
+import { backToEngine, badge, errorState } from "./components.js";
 import { exactTime, relativeTime } from "./format.js";
 import { derived, I, ident, joinR, konst, live, N, nodes, num, pl, plainOf, R, recText, srcText, stepNo, T, type Rich, type Source } from "./num.js";import { livePanel } from "./live.js";
 import { describeError } from "./api.js";
@@ -577,7 +577,7 @@ export function brainBody(b: Brain, selected: StageKey | null, extra: BrainExtra
         h("dt", {}, "candidate improvements under evaluation"), h("dd", {}, forge ? num(forge.candidates.filter((c) => c.stage !== "promoted" && c.stage !== "rejected").length, derived(fsrc, "count of candidates not promoted and not rejected")) : "not available"),
         h("dt", {}, "Security Knowledge Library"), h("dd", {}, ...(library ? [ident("phase 1"), ": ", ...nodes(R`${N(library.summary.entries, lsrc)} entries, ${N(library.summary.real_pairs, lsrc)} real before-and-after pairs, ${N(library.summary.synthetic_pairs, lsrc)} practice pairs; no engine reads it`)] : ["could not be loaded (see the Security Knowledge Library section above)"]))),
       h("p", { class: "small muted" }, recText(b.summary.learned.note, src))),
-    brainSection("needs", "Decisions on record", [h("p", { class: "bn-text" }, "What waits for you is at the top of the Loop page. Below: the decisions already recorded.")], decisionsList(b, extra.autopilot, src))));
+    brainSection("needs", "Decisions on record", [h("p", { class: "bn-text" }, "What waits for you is at the top of the Engine page. Below: the decisions already recorded.")], decisionsList(b, extra.autopilot, src))));
 }
 /** The Forge (GET /v1/brain/forge): how the Brain studies its results and builds better ways to investigate. Records only. */
 export interface Forge {
@@ -636,7 +636,7 @@ export function renderBrain(ctx: Ctx, stage?: string, sub?: string): HTMLElement
     return { b, engines: engines && Array.isArray(engines.components) ? engines : null, autopilot: isAutopilot(autopilot) ? autopilot : null, forge: isForge(forge) ? forge : null, libraryLoad: library,
       mission: mission && mission.scout && Array.isArray(mission.scout.recent_runs) ? mission : null, loop: loop && Array.isArray(loop.improvements) && !!loop.efficiency ? loop : null, board: board && Array.isArray(board.items) ? board : null, scoreboard: isScoreboard(scoreboard) ? scoreboard : null, readiness: isReadiness(readiness) ? readiness : null };
   }, (d) => brainBody(d.b, selected, { live: liveSec, engines: d.engines, autopilot: d.autopilot, forge: d.forge, libraryLoad: d.libraryLoad, mission: d.mission, loop: d.loop, board: d.board, scoreboard: d.scoreboard, readiness: d.readiness }, hero ??= brainHero()), { generatedAt: (d) => d.b.generated_at, intervalMs: 30_000 });
-  return h("div", { class: "view" }, h("div", { class: "view-head" }, h("h1", {}, "AgentSmith Brain"),
-    blurb("brain"), h("p", { class: "muted small" }, "Every number on this page shows its source; a number the page cannot source says no data. For the whole pipeline around the Brain, see ", h("a", { href: "#/loop" }, "Loop"), ".")), live);
+  return h("div", { class: "view" }, backToEngine(), h("div", { class: "view-head" }, h("h1", {}, "AgentSmith Brain"),
+    blurb("brain"), h("p", { class: "muted small" }, "Every number on this page shows its source; a number the page cannot source says no data. For the whole pipeline around the Brain, see ", h("a", { href: "#/engine" }, "Engine"), ".")), live);
 }
 

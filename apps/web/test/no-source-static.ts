@@ -13,7 +13,7 @@ import { join } from "node:path";
  *   - a region between the comments  no-source-scan: off · <reason>  and  no-source-scan: on  (code of other pages sharing the file).
  * An allow-list entry that matches nothing fails the check, so the list cannot outgrow the code.
  */
-export const SCANNED = ["num.ts", "format.ts", "view-brain.ts", "brain-hero.ts", "overview.ts", "headline.ts", "plain.ts", "readiness.ts", "view-loop.ts", "pipeline.ts", "view-library.ts", "live.ts", "live-investigation.ts"];
+export const SCANNED = ["num.ts", "format.ts", "view-brain.ts", "brain-hero.ts", "overview.ts", "headline.ts", "plain.ts", "readiness.ts", "view-loop.ts", "pipeline.ts", "view-library.ts", "live.ts", "live-investigation.ts", "view-engine.ts"];
 
 export const STATIC_ALLOW: Array<{ file: string; line: string; reason: string }> = [
   // the sanctioned path: the named formatters are where a sourced number becomes text

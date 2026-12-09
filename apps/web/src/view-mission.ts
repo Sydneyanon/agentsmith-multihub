@@ -160,7 +160,7 @@ function replayRow(m: Mission): HTMLElement {
 export function pipelineSummary(inp: PipelineInputs): HTMLElement {
   const model = buildPipeline(inp);
   return h("section", { class: "mc-pipeline", "aria-label": "The whole system, start to finish" }, answerBanner(inp.loop, inp.now),
-    h("p", { class: "now-line" }, h("strong", {}, "Right now: "), rightNow(model, inp.loop), " ", h("a", { href: "#/loop" }, "Open the whole loop ▸")));
+    h("p", { class: "now-line" }, h("strong", {}, "Right now: "), rightNow(model, inp.loop), " ", h("a", { href: "#/engine" }, "Open the engine ▸")));
 }
 export function missionBody(m: Mission, board: Board, onPick: (b: BoardItem) => void, now = Date.now(), ap: Autopilot | null = null, onToggle: (on: boolean) => void = () => undefined, pipe: PipelineInputs | null = null): HTMLElement {
   const top = board.items.find((i) => i.priority !== null)?.priority ?? 0;

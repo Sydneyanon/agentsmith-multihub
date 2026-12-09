@@ -87,7 +87,8 @@ export const PAGE_BLURB: Record<string, string> = {
   engines: "The engine scoreboard: what each of the five engines has been measured to catch, from saved evidence. It shows measurements only; it does not judge or approve changes.",
   // the spark window is the record's window_hours, stated on the page from the record; the blurb does not repeat it as a typed-in number
   brain: "The Brain's records: suspected bugs it raised, how they were checked, what was proved, and what it learned. Each bright spark is a record written in the time window the page states.",
-  loop: "The whole system start to finish, whether it is getting better at finding real bugs, and what needs you. Read-only.",
+  loop: "The whole system step by step, the improvement loop and its full record: experiments, weaknesses, lessons and priorities. Read-only.",
+  engine: "The whole engine on one page: the loop as a living picture, where suspected bugs drop out, whether it is getting better, and which engines have measured results. Read-only.",
   council: "A private chat room with Claude, Grok and GPT. It is a side channel for ideas and is not part of the bug-finding pipeline.",
 };
 export const blurb = (id: string): HTMLElement => h("p", { class: "muted page-blurb" }, ...explain(PAGE_BLURB[id] ?? ""));

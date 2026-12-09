@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { brainHero, engineProposals, heroModel, LIVE_CAP, RING, RING_SPARK, ringHop, stepLabel, type TractKey } from "../src/brain-hero.js";
-import { needsYou, overviewCards, overviewTop, statusLine, type OverviewInputs } from "../src/overview.js";
+import { needsYou, overviewCards, overviewTop, questionCards, statusLine, type OverviewInputs } from "../src/overview.js";
 import type { Brain, Forge } from "../src/view-brain.js";
 import type { LoopData, LoopImprovement } from "../src/view-loop.js";
 import type { Mission } from "../src/types.js";
@@ -111,7 +111,7 @@ describe("the Proposals region names the Forge's engine proposals", () => {
   });
 });
 
-describe("the shared top of the Brain and Loop tabs", () => {
+describe("the top of the Engine page", () => {
   const inputs = (over: Partial<OverviewInputs> = {}): OverviewInputs => ({ now: Date.parse(B.generated_at), mission: mission([[IN, IN]]), board: null, autopilot: null, brain: B, evaluation: null, loop: loop([]), library: null, forge: FORGE, ...over });
   it("the needs card lists exactly what the status line counts, one line each with its link, never an empty box", () => {
     const L = { ...loop([]), priorities: [] } as LoopData;
@@ -124,13 +124,14 @@ describe("the shared top of the Brain and Loop tabs", () => {
     expect(top.querySelector(".ov-needs h2")!.textContent).toBe(`What needs you? (${n})`);
     expect(top.querySelector("details.ov-needs")).toBeNull(); // not folded: a folded box read as empty on a phone
   });
-  it("one status line, then the needs card only when something needs you, the picture and three question cards", () => {
+  it("one status line, then the needs card only when something needs you, then the picture; the question cards render on their own", () => {
     const top = overviewTop(inputs(), brainHero({ reducedMotion: true, raf: () => 1, caf: () => {}, timeout: () => 0 }));
     expect(statusLine(inputs())).toMatch(/^(Collecting|Working|Quiet)\. \d+ records in the last 24 hours\. (Nothing needs you\.|\d+ things? needs? you\.)$/);
     expect(!!top.querySelector(".ov-needs")).toBe(needsYou(inputs()).length > 0);
     const noBrain = overviewTop(inputs({ brain: null }), brainHero({ reducedMotion: true, raf: () => 1, caf: () => {}, timeout: () => 0 }));
     expect(noBrain.querySelector(".ov-needs")).toBeNull(); expect(statusLine(inputs({ brain: null }))).toContain("Nothing needs you.");
-    const cards = [...top.querySelectorAll(".ov-card")]; expect(cards).toHaveLength(3);
+    expect(top.querySelector("canvas.bnh-canvas")).not.toBeNull(); expect(top.querySelectorAll(".ov-card")).toHaveLength(0);
+    const cards = [...questionCards(inputs()).querySelectorAll(".ov-card")]; expect(cards).toHaveLength(3);
     for (const c of cards) { expect(c.querySelector("h2")!.textContent).toMatch(/\?$/); expect(c.querySelectorAll(".ov-v")).toHaveLength(1); expect(c.querySelector("details.ov-more > summary")!.textContent).toMatch(/^Show more/); }
   });
   const SB = { headline: { caught: 4, of: 31, label: "real past bugs caught", basis: "metric 1" }, generated_at: "2026-12-05T01:58:40Z", commit: "99e82c5040e31b02364e5f28375a342370fdf319", q004_index_sha256: "2fc9e3f3c8be", heldout: false };
@@ -140,7 +141,7 @@ describe("the shared top of the Brain and Loop tabs", () => {
     expect(c[1]!.sentence).toBe("Real past bugs caught. Starting line. No engine change has passed yet.");
     expect(overviewCards(inputs({ scoreboard: SB, loop: loop([], 2) }))[1]!.sentence).toBe("Real past bugs caught. 2 engine changes have passed since.");
     expect(overviewCards(inputs({ brain: null, loop: null })).map((x) => x.value)).toEqual([null, null, null]); // no scoreboard reply either
-    const top = overviewTop(inputs({ loop: null }), brainHero({ reducedMotion: true, raf: () => 1, caf: () => {}, timeout: () => 0 }));
+    const top = questionCards(inputs({ loop: null }));
     expect(top.querySelector('.ov-card[data-card="better"] .ov-v')!.textContent).toBe("Can't tell");
     expect(top.querySelector('.ov-card[data-card="better"] .ov-more')!.textContent).not.toContain("Improvements proven"); // not repeated below the card's own number
   });

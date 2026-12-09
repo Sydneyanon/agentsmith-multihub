@@ -1,19 +1,15 @@
 import { h, s, clear, type Child } from "./dom.js";
-import { badge, chip, empty, kv, mono, panel } from "./components.js";
+import { backToEngine, badge, chip, empty, kv, mono, panel } from "./components.js";
 import { exactTime, relativeTime } from "./format.js";
 import { livePanel } from "./live.js";
 import { explain, blurb, verdictText } from "./plain.js";
 import { buildPipeline, loadPipelineInputs, pipelineCards, richStage, type PipelineInputs, type PipelineModel, type PipelineStage, type PStatus } from "./pipeline.js";
-import { brainHero, type BrainHero } from "./brain-hero.js";
-import { isForge, type Forge } from "./view-brain.js";
-import { detailsFold, isScoreboard, overviewTop, type Scoreboard } from "./overview.js";
 import type { Ctx } from "./ctx.js";
 import type { Tone, Word } from "./vocab.js";
 import { derived, live, N, nodes, num, R, recText, stepNo, T, type Source } from "./num.js";
 /**
- * Loop page. The top is shared with the Brain tab (overview.ts): a one-line status, "What needs you?" when something does, the
- * living brain picture (brain-hero.ts, the whole loop in one picture) and three question cards. Everything else is folded under
- * "Details": the whole system as text cards (pipeline.ts), the 8-step improvement loop as the committed loop ledger records it
+ * Loop page: the detail under the Engine page (view-engine.ts holds the summary: status, the picture, the funnel, whether it is
+ * improving). Here: the whole system as text cards (pipeline.ts), the 8-step improvement loop as the committed loop ledger records it
  * (GET /v1/loop) and the full record. Read-only. Colour is never the only signal: every state carries a symbol and a word.
  */
 
@@ -70,7 +66,7 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 const monoId = (t: string): HTMLElement => h("code", { class: "mono", "data-ident": "" }, t);
 const chipOf = (tone: Tone, ...kids: Child[]): HTMLElement => h("span", { class: `badge tone-${tone}` }, ...kids);
 /** security candidates graded on unseen data, by verdict: attempts, shown apart from the proven count and never added to it */
-function gradedLine(g: Record<string, string[]> | undefined, src: Source): HTMLElement | null {
+export function gradedLine(g: Record<string, string[]> | undefined, src: Source): HTMLElement | null {
   if (!g) return null; const all = Object.values(g).flat(); if (!all.length) return null;
   const tone: Record<string, Tone> = { pass: "green", fail: "red", insufficient: "grey", inconclusive: "grey" };
   return h("p", { class: "small loop-graded", "data-graded": String(all.length) }, "Security candidates graded on unseen data: ", num(all.length, derived(src, "count of efficiency.security.graded ids")), ". ",
@@ -165,21 +161,20 @@ export function chainList(d: LoopData, chainSel: string | null, chainSelect: (id
       h("strong", {}, recText(st.label, src)), " ", h("span", { class: `badge tone-${w.tone}`, title: w.hint }, `${w.symbol} ${w.label}`)), h("span", { class: "small muted" }, " ", recText(explain(st.reason), src))); }));
 }
 
-export function renderLoopBody(inp: PipelineInputs & { scoreboard?: Scoreboard | null }, selected: string | null, select: (id: string) => void, chainSel: string | null = null, chainSelect: (id: string) => void = () => undefined, forge: Forge | null = null, hero?: BrainHero): HTMLElement {
+export function renderLoopBody(inp: PipelineInputs, selected: string | null, select: (id: string) => void, chainSel: string | null = null, chainSelect: (id: string) => void = () => undefined): HTMLElement {
   const model = buildPipeline(inp); const d = inp.loop; void select; const src = loopSrc(d);
+  // the summary (status, what needs you, the picture, the funnel, whether it is improving) is on the Engine page; this page is the full detail
   return h("div", { class: "loop" },
     d?.stale ? h("p", { class: "callout callout-warn", role: "alert" }, ...nodes(R`Stale: the loop record was last written ${exactTime(d.generated_at)} (${N(d.age_hours, src)} h ago). The parts of this page that come from it show that moment, not now.`)) : null,
-    overviewTop({ ...inp, forge }, hero ?? brainHero()),
-    detailsFold(
-      h("h2", { class: "sec-h" }, "The whole system, start to finish"),
-      h("p", { class: "muted small" }, "One card per step: whether it is running now, its last real output, and whether it is really connected."),
-      pipelineCards(model, inp.now, selected),
-      d ? h("section", { class: "loop-chain" }, h("h2", { class: "sec-h" }, "How engine improvements are made (the ", num(d.stages.length, derived(src, "count of loop stages")), "-step loop, run by Claude's sessions)"),
-        h("p", { class: "small muted" }, "A step shows done only if its latest recorded event completed. That means the step ran, not that bug finding improved. ", ...explain(OVERALL[d.overall]?.hint ?? "")),
-        chainList(d, chainSel, chainSelect),
-        chainSel ? stageDetail(d, chainSel) : h("p", { class: "muted small" }, "Select a step for its evidence.")) : null,
-      d ? fullRecord(d) : null,
-      h("p", { class: "muted small" }, "Read-only. The experiment and lesson records come from the committed loop record (they change when a new version is released); the pipeline's live parts come from the database. ", d ? h("span", {}, "Audit: ", monoId(d.audit)) : null)));
+    h("h2", { class: "sec-h" }, "The whole system, start to finish"),
+    h("p", { class: "muted small" }, "One card per step: whether it is running now, its last real output, and whether it is really connected."),
+    pipelineCards(model, inp.now, selected),
+    d ? h("section", { class: "loop-chain" }, h("h2", { class: "sec-h" }, "How engine improvements are made (the ", num(d.stages.length, derived(src, "count of loop stages")), "-step loop, run by Claude's sessions)"),
+      h("p", { class: "small muted" }, "A step shows done only if its latest recorded event completed. That means the step ran, not that bug finding improved. ", ...explain(OVERALL[d.overall]?.hint ?? "")),
+      chainList(d, chainSel, chainSelect),
+      chainSel ? stageDetail(d, chainSel) : h("p", { class: "muted small" }, "Select a step for its evidence.")) : h("p", { class: "callout" }, "The loop record could not be loaded, so the improvement loop and its full record are not shown."),
+    d ? fullRecord(d) : null,
+    h("p", { class: "muted small" }, "Read-only. The experiment and lesson records come from the committed loop record (they change when a new version is released); the pipeline's live parts come from the database. ", d ? h("span", {}, "Audit: ", monoId(d.audit)) : null));
 }
 /** Kept for callers and tests that hold only the loop reply: the page body with the other sources unavailable. */
 export function renderLoopData(d: LoopData, selected: string | null, select: (id: string) => void): HTMLElement {
@@ -187,14 +182,11 @@ export function renderLoopData(d: LoopData, selected: string | null, select: (id
 }
 
 export function renderLoop(ctx: Ctx): HTMLElement {
-  let selected: string | null = null; let chainSel: string | null = null; let last: { inp: PipelineInputs & { scoreboard?: Scoreboard | null }; forge: Forge | null } | null = null; const holder = h("div", {});
-  let hero: BrainHero | null = null; // one picture per visit: a refresh updates it in place
+  let selected: string | null = null; let chainSel: string | null = null; let last: PipelineInputs | null = null; const holder = h("div", {});
   const draw = () => { if (!last) return; // a selection redraws the body: keep what the user opened (keyed by summary text, as the live refresh does)
     const open = new Map([...holder.querySelectorAll("details")].map((d) => [d.querySelector("summary")?.textContent ?? "", d.open] as const)); clear(holder);
-    holder.append(renderLoopBody(last.inp, selected, (id) => { selected = selected === id ? null : id; draw(); }, chainSel, (id) => { chainSel = chainSel === id ? null : id; draw(); }, last.forge, hero ??= brainHero()));
+    holder.append(renderLoopBody(last, selected, (id) => { selected = selected === id ? null : id; draw(); }, chainSel, (id) => { chainSel = chainSel === id ? null : id; draw(); }));
     for (const d of holder.querySelectorAll("details")) { const o = open.get(d.querySelector("summary")?.textContent ?? ""); if (o !== undefined) d.open = o; } };
-  const load = async () => { const [inp, forge, scoreboard] = await Promise.all([loadPipelineInputs(ctx), ctx.api.get<unknown>("/v1/brain/forge").then((x) => (isForge(x) ? x : null), () => null),
-    ctx.api.get<unknown>("/v1/engine/scoreboard").then((x) => (isScoreboard(x) ? x : null), () => null)]); return { inp: { ...inp, scoreboard }, forge }; };
-  const live = livePanel(load, (d) => { last = d; draw(); return holder; }, { generatedAt: (d) => d.inp.mission?.generated_at ?? d.inp.loop?.now ?? null });
-  return h("div", { class: "view" }, h("div", { class: "view-head" }, h("h1", {}, "Loop"), blurb("loop")), live);
+  const live = livePanel(() => loadPipelineInputs(ctx), (d) => { last = d; draw(); return holder; }, { generatedAt: (d) => d.mission?.generated_at ?? d.loop?.now ?? null });
+  return h("div", { class: "view" }, backToEngine(), h("div", { class: "view-head" }, h("h1", {}, "Loop"), blurb("loop")), live);
 }

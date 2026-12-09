@@ -3,8 +3,8 @@ import { link } from "./router.js";
 import { TABS } from "./view-bounties.js";
 
 /**
- * More: every page that is not one of the four main places, in plain words. Nothing here is new: each link is a page that already
- * exists, unchanged. Navigation was cut to four items (TSK, 9 Dec 2026); this page keeps everything else one tap away.
+ * More: every page that is not one of the four main places, in plain words. Each link is a page that already exists. Navigation was cut to four items (TSK, 9 Dec 2026); this page keeps everything else one tap away (Brain, Loop and Sentinel
+ * two taps: More, then Engine, whose last section links to each).
  */
 export interface MoreLink { href: string; label: string; what: string }
 export interface MoreGroup { title: string; links: MoreLink[] }
@@ -29,10 +29,9 @@ export const MORE: MoreGroup[] = [
     { href: "#/review", label: "Review", what: "Research to approve and sign, and the findings ladder from lead to submission." },
     { href: "#/council", label: "Council", what: "Private chat with Claude, Grok and GPT." },
   ] },
+  // one entry for the engine (TSK, 9 Dec 2026): Brain, Loop and Sentinel are its detail pages, one tap below it (view-engine.ts ENGINE_LINKS)
   { title: "Engine health", links: [
-    { href: "#/loop", label: "Loop", what: "The whole pipeline as one living picture, and whether it is getting better." },
-    { href: "#/brain", label: "Brain", what: "Every suspected bug, how it was checked, and what was learned." },
-    { href: "#/engines", label: "Sentinel", what: "What each engine has been measured to catch." },
+    { href: "#/engine", label: "Engine", what: "The loop as a living picture, where suspected bugs drop out, whether it is improving, and the engine scorecard." },
   ] },
   { title: "Scout and autopilot", links: [
     { href: "#/mission", label: "Mission Control", what: "The scout radar, the autopilot switch and the recorded investigation replay." },

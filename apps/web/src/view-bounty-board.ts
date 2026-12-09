@@ -99,33 +99,54 @@ export function workingText(w: NonNullable<BoardItem["working"]>): string {
   return `${STEP[w.step] ?? w.step.replace(/_/g, " ")}${w.live ? "" : w.step_status === "running" ? " (lease expired)" : " (queued)"}`;
 }
 
-/** What a page adds to the shared row: Mission Control marks a bounty first seen in the last day and shows the steps of a live run. */
-export type RowMore = { fresh?: boolean; under?: Array<Node | null> };
+/** What a page adds to the shared row: Mission Control marks a bounty first seen in the last day and shows the steps of a live run;
+ * Today asks for the slim card (name, amount, at most two chips; no rank, bar or priority). */
+export type RowMore = { fresh?: boolean; under?: Array<Node | null>; slim?: boolean };
 const relDay = (iso: string) => { const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000); return d <= 0 ? "today" : d === 1 ? "1 day ago" : `${d} days ago`; };
+
+export type ChipKey = "working" | "new" | "hunting" | "verification" | "eligibility" | "bond" | "repo" | "hack";
+/** Every chip a row can carry, keyed, computed once (the full row and the slim card both read this). */
+export function rowChips(b: BoardItem, more: RowMore = {}): Partial<Record<ChipKey, HTMLElement>> {
+  const [vl, vt] = VERIF[b.verification] ?? [b.verification.replace(/_/g, " "), "grey"];
+  const boost = b.hack_boost ? /^hack boost \+([\d.]+)/.exec(b.hack_boost)?.[1] ?? null : null;
+  const out: Partial<Record<ChipKey, HTMLElement>> = {
+    verification: chip(vl, vt as never),
+    eligibility: b.eligibility.tier === "eligible" && b.eligibility.engineSuitable ? chip("eligible", "green") : chip(b.eligibility.tier.replace(/_/g, " "), "grey"),
+    repo: b.has_repository ? chip("repo mapped", "green") : chip("no repo yet", "amber"),
+  };
+  if (b.working) out.working = chip(`● working · ${workingText(b.working)}`, "cyan");
+  if (more.fresh) out.new = h("span", { class: "bb-newb" }, "NEW");
+  if (b.hunt?.selected) out.hunting = chip("hunting", "cyan");
+  if (b.bond) out.bond = chip("bond required", "red");
+  if (boost) out.hack = chip(`recent hack +${boost}`, "amber");
+  return out;
+}
+/** The full row's chip order, and the slim card's order of importance (it shows the first two present). */
+export const FULL_CHIPS: ChipKey[] = ["working", "new", "hunting", "verification", "eligibility", "bond", "repo", "hack"];
+export const SLIM_CHIPS: ChipKey[] = ["working", "hunting", "hack", "bond", "repo"];
+export const SLIM_MAX = 2;
 
 /**
  * One bounty in the list: rank, name, reward, priority bar and chips. No facts or buttons underneath: with onPick a tap opens the
- * sheet (bountySheet); without it the row is a plain link to the programme's page.
+ * sheet (bountySheet); without it the row is a plain link to the programme's page. `more.slim` gives Today's card: the name, the
+ * amount on the right, and at most two chips chosen by importance (the same chips, from rowChips).
  */
 export function boardRow(b: BoardItem, rank: number, top: number, flash: Set<string>, onPick?: (b: BoardItem) => void, more: RowMore = {}): HTMLElement {
   const pct = b.priority !== null && top > 0 ? Math.max(3, Math.round((b.priority / top) * 100)) : 0;
-  const [vl, vt] = VERIF[b.verification] ?? [b.verification.replace(/_/g, " "), "grey"];
-  const boost = b.hack_boost ? /^hack boost \+([\d.]+)/.exec(b.hack_boost)?.[1] ?? null : null;
-  return h("li", { class: `bb-row${b.working ? " is-working" : ""}${flash.has(b.id) ? " is-new" : ""}${more.fresh ? " is-fresh" : ""}`, style: `animation-delay:${Math.min(rank, 20) * 30}ms` },
-    h("a", { href: link("bounties", b.id), onclick: onPick ? (e: Event) => { e.preventDefault(); onPick(b); } : undefined },
+  const chips = rowChips(b, more);
+  const pick = (order: ChipKey[], max = order.length) => order.map((k) => chips[k]).filter((c): c is HTMLElement => !!c).slice(0, max);
+  const cls = `bb-row${more.slim ? " is-slim" : ""}${b.working ? " is-working" : ""}${flash.has(b.id) ? " is-new" : ""}${more.fresh ? " is-fresh" : ""}`;
+  const a = { href: link("bounties", b.id), onclick: onPick ? (e: Event) => { e.preventDefault(); onPick(b); } : undefined };
+  if (more.slim) return h("li", { class: cls, style: `animation-delay:${Math.min(rank, 20) * 30}ms` },
+    h("a", a, h("span", { class: "bb-main" }, h("span", { class: "bb-name" }, b.project), h("span", { class: "bb-meta" }, ...pick(SLIM_CHIPS, SLIM_MAX)), ...(more.under ?? [])),
+      h("span", { class: `bb-amt${b.reward === null ? " is-none" : ""}` }, money(b.reward))));
+  return h("li", { class: cls, style: `animation-delay:${Math.min(rank, 20) * 30}ms` },
+    h("a", a,
       h("span", { class: "bb-rank" }, String(rank)),
       h("span", { class: "bb-main" },
         h("span", { class: "bb-name" }, b.project, h("small", {}, ` ${money(b.reward)}`)),
         h("span", { class: "bb-bar" }, h("span", { class: "bb-fill", style: `width:${pct}%` })),
-        h("span", { class: "bb-meta" },
-          b.working ? chip(`● working · ${workingText(b.working)}`, "cyan") : null,
-          more.fresh ? h("span", { class: "bb-newb" }, "NEW") : null,
-          b.hunt?.selected ? chip("hunting", "cyan") : null,
-          chip(vl, vt as never),
-          b.eligibility.tier === "eligible" && b.eligibility.engineSuitable ? chip("eligible", "green") : chip(b.eligibility.tier.replace(/_/g, " "), "grey"),
-          b.bond ? chip("bond required", "red") : null,
-          b.has_repository ? chip("repo mapped", "green") : chip("no repo yet", "amber"),
-          boost ? chip(`recent hack +${boost}`, "amber") : null,
+        h("span", { class: "bb-meta" }, ...pick(FULL_CHIPS),
           h("span", { class: "muted small" }, b.priority === null ? " unscored" : ` priority ${b.priority.toFixed(1)}`)),
         ...(more.under ?? [])),
     ));

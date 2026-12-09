@@ -28,12 +28,11 @@ describe("Loop page", () => {
   it("is in the navigation and routed", () => {
     expect(NAV.find((n) => n.id === "loop")).toMatchObject({ hash: "#/loop" }); expect(parseHash("#/loop").name).toBe("loop");
   });
-  it("has no starfield: the page opens with the shared status, brain picture and three cards; the 8-step loop is a text list under Details", () => {
+  it("is the detail page under Engine: no picture and no summary cards (those are on Engine), the pipeline cards and the 8-step loop open", () => {
     const el = renderLoopData(view(), null, () => {});
-    expect(el.querySelector("canvas.plc-canvas")).toBeNull(); expect(el.querySelector(".plc")).toBeNull();
-    expect(el.querySelector(".ov > .ov-status")).not.toBeNull(); expect(el.querySelectorAll(".ov-card")).toHaveLength(3);
-    const det = el.querySelector<HTMLDetailsElement>("details.ov-details")!; expect(det.open).toBe(false);
-    expect(det.querySelectorAll(".loop-steps > li")).toHaveLength(8);
+    expect(el.querySelector("canvas")).toBeNull(); expect(el.querySelector(".ov, .ov-card, details.ov-details")).toBeNull();
+    expect(el.querySelectorAll(".pl-card")).toHaveLength(8); expect(el.querySelectorAll(".loop-steps > li")).toHaveLength(8);
+    expect(el.querySelector("details.loop-more")).not.toBeNull(); // the full record (experiments, weaknesses, lessons) stays one fold away
   });
   it("a failed stage reads Failed with a symbol, not colour alone", () => {
     const el = steps(view({ test: "broken" }, { "test->sentinel": "broken" }));
@@ -58,9 +57,8 @@ describe("Loop page", () => {
   it("keeps 'process ran' apart from 'proven': the banner says Not yet, graded attempts are listed but never counted", () => {
     const d = view({}, {}, { efficiency: { ...view().efficiency, security: { active: 0, awaiting_approval: ["LX-0001"], graded: { pass: ["LX-0001"], fail: ["LX-0005", "LX-0006"], insufficient: [], inconclusive: [] }, rule: "r" } } });
     const el = renderLoopData(d, null, () => {});
-    // no scoreboard reply here: the card says Can't tell, and a graded PASS (LX-0001) is never shown as an improvement
-    expect(el.querySelector('.ov-card[data-card="better"] .ov-v')!.textContent).toBe("Can't tell");
-    expect(el.querySelector('.ov-card[data-card="better"] .ov-more')!.textContent).toContain("Proven improvements: 0.");
+    // a graded PASS (LX-0001) is never shown as an improvement
+    expect(el.querySelector(".loop-sec")!.textContent).toBe("Proven bug-finding improvements0");
     const g = el.querySelector(".loop-graded")!;
     expect(g.getAttribute("data-graded")).toBe("3"); expect(g.textContent).toMatch(/1 pass.*2 fail/); expect(g.textContent).toMatch(/Graded is not proven/);
     expect(el.textContent).not.toMatch(/Loop efficiency/); expect(el.textContent).toMatch(/Process completion \(not bug finding\)/);
