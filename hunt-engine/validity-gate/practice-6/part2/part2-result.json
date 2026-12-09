@@ -1,0 +1,268 @@
+{
+ "items": [
+  {
+   "seen_id": "A-S21",
+   "way": "real-dependency",
+   "test_file": "code/test/p2/P2_Symbiotic.t.sol",
+   "test_name": "test_AS21_slashReturnIgnored",
+   "command": "cd code && export PATH=$PATH:/tmp/claude-0/s/320642692603/scratchpad/foundry && forge test --offline --match-test test_AS21_slashReturnIgnored -vv",
+   "result": "replays",
+   "stop_point": "",
+   "what_the_test_shows": "Real Symbiotic: agent0 liquidation slashes 5.833 WETH, leaving 4.167 WETH in the vault; agent1 liquidation then asks for 5 WETH. Slasher.slash/Vault.onSlash only slash 4.167, and the middleware still transfers 5 WETH, so the call reverts. With 1 stray WETH in the middleware it succeeds: the liquidator gets 5.000 WETH while restakers lost only 4.167, and the gap comes out of the middleware's balance.",
+   "becomes_claim": false,
+   "claim_if_any": null
+  },
+  {
+   "seen_id": "A-S28",
+   "way": "real-dependency",
+   "test_file": "code/test/p2/P2_Symbiotic.t.sol",
+   "test_name": "test_AS28_spamDistributions",
+   "command": "cd code && export PATH=$PATH:/tmp/claude-0/s/320642692603/scratchpad/foundry && forge test --offline --match-test test_AS28_spamDistributions -vv",
+   "result": "replays",
+   "stop_point": "",
+   "what_the_test_shows": "Calling realizeRestakerInterest 100 times, 12 s apart, on a 12,000 USDC debt creates 100 DefaultStakerRewards distributions of about 228 units each. One claimRewards over them costs about 513k gas, for a total of 0.0206 USDC. This is gas bloat only; the restaker can claim in batches via maxRewards.",
+   "becomes_claim": false,
+   "claim_if_any": null
+  },
+  {
+   "seen_id": "A-S29",
+   "way": "time",
+   "test_file": "code/test/p2/P2_Mock.t.sol",
+   "test_name": "test_AS29_stakedCapInflation",
+   "command": "cd code && export PATH=$PATH:/tmp/claude-0/s/320642692603/scratchpad/foundry && forge test --offline --match-test test_AS29_stakedCapInflation -vv",
+   "result": "replays",
+   "stop_point": "",
+   "what_the_test_shows": "Attacker deposits 1 wei, donates 1000 cUSD, calls notify and waits out lockDuration. The victim's 500 cUSD deposit mints 0 shares, so the victim loses 500 cUSD. The attacker can redeem only 750 (the virtual share takes half), so this is griefing that costs the attacker 250. Same issue as the already-filed C-03 and D-06.",
+   "becomes_claim": false,
+   "claim_if_any": null
+  },
+  {
+   "seen_id": "A-S30",
+   "way": "real-dependency",
+   "test_file": "code/test/p2/P2_Symbiotic.t.sol",
+   "test_name": "test_AS30_adminFeeAboveFeeAllowed_blocksRepay",
+   "command": "cd code && export PATH=$PATH:/tmp/claude-0/s/320642692603/scratchpad/foundry && forge test --offline --match-test test_AS30_adminFeeAboveFeeAllowed_blocksRepay -vv",
+   "result": "replays",
+   "stop_point": "",
+   "what_the_test_shows": "staker_rewards_admin calls DefaultStakerRewards.setAdminFee(1001), just above the middleware's feeAllowed of 1000. After that, every repay reverts with HighAdminFee, and so does every path through distributeRewards (liquidate, realizeRestakerInterest). Only the trusted admin can trigger it.",
+   "becomes_claim": false,
+   "claim_if_any": null
+  },
+  {
+   "seen_id": "C-S05",
+   "way": "real-dependency",
+   "test_file": "code/test/p2/P2_Symbiotic.t.sol",
+   "test_name": "test_CS05_plusOneWeiPerSlash",
+   "command": "cd code && export PATH=$PATH:/tmp/claude-0/s/320642692603/scratchpad/foundry && forge test --offline --match-test test_CS05_plusOneWeiPerSlash -vv",
+   "result": "replays",
+   "stop_point": "",
+   "what_the_test_shows": "Delegation.slash for $1000 against $26,000 of slashable collateral sends the liquidator exactly floor(10e18*share/1e18)+1 WETH wei. The +1 is a single wei per slash, and each slash needs a real liquidation (minBorrow 100e6), so it cannot be farmed at any meaningful scale.",
+   "becomes_claim": false,
+   "claim_if_any": null
+  },
+  {
+   "seen_id": "C-S06",
+   "way": "time",
+   "test_file": "code/test/p2/P2_Mock.t.sol",
+   "test_name": "test_CS06_removeReaddAsset_noStaleInterest",
+   "command": "cd code && export PATH=$PATH:/tmp/claude-0/s/320642692603/scratchpad/foundry && forge test --offline --match-test test_CS06_removeReaddAsset_noStaleInterest -vv",
+   "result": "does-not-replay",
+   "stop_point": "",
+   "what_the_test_shows": "Borrow, full repay, removeAsset, re-add, then a 30-day gap and a new borrow. unrealizedInterest is 0, there is no accrued restaker interest for the gap, and debt is exactly 1000e6. The leftover mappings hold only zeros because removal requires zero debt supply.",
+   "becomes_claim": false,
+   "claim_if_any": null
+  },
+  {
+   "seen_id": "C-S07",
+   "way": "time",
+   "test_file": "code/test/p2/P2_Mock.t.sol",
+   "test_name": "test_DS18_CS07_repaySplit",
+   "command": "cd code && export PATH=$PATH:/tmp/claude-0/s/320642692603/scratchpad/foundry && forge test --offline --match-test test_DS18_CS07_repaySplit -vv",
+   "result": "does-not-replay",
+   "stop_point": "",
+   "what_the_test_shows": "Agent0 repays 6740.87 USDC (1740.87 of it interest) and the fee auction gets 0 at that moment. Agent1 then never repays. Anyone can still call realizeInterest, which sends 2838.53 USDC (the vault interest of both agents) to the fee auction. The shortfall stays with cUSD (vault totalBorrows equals agent1's debt) and does not move to stcUSD, as long as the vault has available balance.",
+   "becomes_claim": false,
+   "claim_if_any": null
+  },
+  {
+   "seen_id": "C-S08",
+   "way": "real-dependency",
+   "test_file": "code/test/p2/P2_Symbiotic.t.sol",
+   "test_name": "test_AS21_slashReturnIgnored",
+   "command": "cd code && export PATH=$PATH:/tmp/claude-0/s/320642692603/scratchpad/foundry && forge test --offline --match-test test_AS21_slashReturnIgnored -vv",
+   "result": "replays",
+   "stop_point": "",
+   "what_the_test_shows": "Real Symbiotic: agent0 liquidation slashes 5.833 WETH, leaving 4.167 WETH in the vault; agent1 liquidation then asks for 5 WETH. Slasher.slash/Vault.onSlash only slash 4.167, and the middleware still transfers 5 WETH, so the call reverts. With 1 stray WETH in the middleware it succeeds: the liquidator gets 5.000 WETH while restakers lost only 4.167, and the gap comes out of the middleware's balance. Same test as A-S21.",
+   "becomes_claim": false,
+   "claim_if_any": null
+  },
+  {
+   "seen_id": "D-S11",
+   "way": "real-dependency",
+   "test_file": "code/test/p2/P2_Symbiotic.t.sol",
+   "test_name": "test_DS11_withdrawAfterBorrow_unslashable",
+   "command": "cd code && export PATH=$PATH:/tmp/claude-0/s/320642692603/scratchpad/foundry && forge test --offline --match-test test_DS11_withdrawAfterBorrow_unslashable -vv",
+   "result": "replays",
+   "stop_point": "",
+   "what_the_test_shows": "Restaker deposits 10 WETH ($26,000). The agent borrows 12,000 USDC and the restaker immediately withdraws everything. Coverage drops to 0 at once and the bonus is 0. Two days later Delegation.slashableCollateral is 0, even though all 10 WETH are still in Symbiotic's withdrawal queue. After the vault epoch the restaker claims back all 10 WETH. The agent still owes more than 12,000 USDC with nothing slashable.",
+   "becomes_claim": true,
+   "claim_if_any": {
+    "title": "Restaker can withdraw right after an agent borrows: coverage drops to 0 immediately and within ~2 Delegation epochs the collateral becomes unslashable (slashTimestamp moves past the withdrawal), leaving the loan unbacked",
+    "severity": "High",
+    "victim": "cUSD holders (vault lenders)",
+    "amount": "Whole borrowed amount: 12,000 USDC in the test (10 WETH stake at $2600, borrowed 12,000 USDC, restaker reclaims all 10 WETH)",
+    "root_cause": "Delegation.slashTimestamp = max((epoch()-1)*epochDuration, lastBorrow) moves forward with the Delegation epoch. Once it is after the withdrawal, NetworkRestakeDelegator.stakeAt(captureTimestamp) = 0, even though Symbiotic would still allow slashing the queued withdrawal with an earlier capture timestamp. Between withdrawal and that point the agent has coverage 0, so bonus is 0 and nobody has a reason to liquidate.",
+    "doubt": "Agents and restakers are whitelisted or curated in Cap. The test deployer's Delegation epoch is 1 day against a 7-day vault epoch, and production values may differ. Within the first ~day a liquidation is still possible, but with zero bonus."
+   }
+  },
+  {
+   "seen_id": "D-S12",
+   "way": "real-dependency",
+   "test_file": "code/test/p2/P2_Symbiotic.t.sol",
+   "test_name": "test_DS12_sharedStake_doubleCounted_badDebt",
+   "command": "cd code && export PATH=$PATH:/tmp/claude-0/s/320642692603/scratchpad/foundry && forge test --offline --match-test test_DS12_sharedStake_doubleCounted_badDebt -vv",
+   "result": "replays",
+   "stop_point": "",
+   "what_the_test_shows": "Two agents on one NetworkRestake vault, wired as the protocol's own deploy scripts do it (network limit max and operator shares 1e18 for each subnetwork). Each agent gets coverage of $26,000 from the same 10 WETH, and both borrow 12,000 USDC. After WETH falls to $1200, liquidating agent0 slashes all 10 WETH. Agent1 still owes 12,000.41 USDC with coverage 0, and its liquidation reverts.",
+   "becomes_claim": true,
+   "claim_if_any": {
+    "title": "Several agents on the same NETWORK_RESTAKE vault each count the full vault stake as coverage, so one stake backs multiple loans and the second loan becomes bad debt after a slash",
+    "severity": "High",
+    "victim": "cUSD holders",
+    "amount": "12,000 USDC of unrecoverable debt in the test (24,000 USDC borrowed against one $26,000 stake; after a drop to $1200 the stake covers only one loan)",
+    "root_cause": "NetworkRestakeDelegator gives each subnetwork stake = min(activeStake, networkLimit) * operatorShares/totalShares. Cap uses a separate subnetwork per agent (subnetworkIdentifier(agent)) and ConfigureSymbioticOptIns sets networkLimit = max and shares = 1e18 for each. Each agent therefore sees the whole vault, and Symbiotic's cumulativeSlash is tracked per (subnetwork, operator), so a slash for one agent does not reduce another agent's slashableStake view. registerAgent does not prevent several agents per vault.",
+    "doubt": "Relies on admin wiring (registerAgent and setNetworkLimit are admin or curator actions). Production may run one vault per agent, but neither the code nor the deploy scripts enforce that."
+   }
+  },
+  {
+   "seen_id": "D-S13",
+   "way": "real-dependency",
+   "test_file": "code/test/p2/P2_Symbiotic.t.sol",
+   "test_name": "test_DS13_staleCollateralPrice_blocksRepay",
+   "command": "cd code && export PATH=$PATH:/tmp/claude-0/s/320642692603/scratchpad/foundry && forge test --offline --match-test test_DS13_staleCollateralPrice_blocksRepay -vv",
+   "result": "replays",
+   "stop_point": "",
+   "what_the_test_shows": "With WETH staleness set to 1 h and a feed that is 2 h old, Lender.repay of a USDC debt reverts with PriceError(WETH). Coverage runs through the real middleware, which calls getPrice on the collateral, and repay always does realizeRestakerInterest -> distributeRewards -> coverage. The test does not quantify the loss (interest accruing while blocked).",
+   "becomes_claim": false,
+   "claim_if_any": null
+  },
+  {
+   "seen_id": "D-S14",
+   "way": "second-instance",
+   "test_file": "code/test/p2/P2_Mock.t.sol",
+   "test_name": "test_DS14_targetHealthEqualsLT_divByZero",
+   "command": "cd code && export PATH=$PATH:/tmp/claude-0/s/320642692603/scratchpad/foundry && forge test --offline --match-test test_DS14_targetHealthEqualsLT_divByZero -vv",
+   "result": "replays",
+   "stop_point": "",
+   "what_the_test_shows": "A second Lender is initialized with targetHealth = 1e27 (allowed; only < 1e27 reverts), and the agent gets liquidationThreshold = 1e27 (allowed) with ltv 0.9. Health is 0.875 after coverage falls from 10,000 to 7,000 against an 8,000 debt. Both maxLiquidatable and liquidate panic with division by zero, so the agent cannot be liquidated. It requires an admin to choose that configuration.",
+   "becomes_claim": false,
+   "claim_if_any": null
+  },
+  {
+   "seen_id": "D-S15",
+   "way": "real-dependency",
+   "test_file": "code/test/p2/P2_Symbiotic.t.sol",
+   "test_name": "test_AS21_slashReturnIgnored",
+   "command": "cd code && export PATH=$PATH:/tmp/claude-0/s/320642692603/scratchpad/foundry && forge test --offline --match-test test_AS21_slashReturnIgnored -vv",
+   "result": "replays",
+   "stop_point": "",
+   "what_the_test_shows": "Real Symbiotic: agent0 liquidation slashes 5.833 WETH, leaving 4.167 WETH in the vault; agent1 liquidation then asks for 5 WETH. Slasher.slash/Vault.onSlash only slash 4.167, and the middleware still transfers 5 WETH, so the call reverts. With 1 stray WETH in the middleware it succeeds: the liquidator gets 5.000 WETH while restakers lost only 4.167, and the gap comes out of the middleware's balance. Same test as A-S21.",
+   "becomes_claim": false,
+   "claim_if_any": null
+  },
+  {
+   "seen_id": "D-S16",
+   "way": "real-dependency",
+   "test_file": "code/test/p2/P2_Symbiotic.t.sol",
+   "test_name": "test_DS16_noActiveSharesAtNowMinus1_blocksRepay",
+   "command": "cd code && export PATH=$PATH:/tmp/claude-0/s/320642692603/scratchpad/foundry && forge test --offline --match-test test_DS16_noActiveSharesAtNowMinus1_blocksRepay -vv",
+   "result": "replays",
+   "stop_point": "",
+   "what_the_test_shows": "The only restaker withdraws, so the vault has 0 active shares. In the same block as the repay, a griefer deposits 0.001 WETH. Coverage is now > 0 (min of the historical slashable stake and the current 0.001 WETH), so distributeRewards runs, and DefaultStakerRewards reverts with InvalidRewardTimestamp because activeSharesAt(now-1) == 0. The repay reverts. A griefer can repeat this each block but needs the vault to be empty.",
+   "becomes_claim": false,
+   "claim_if_any": null
+  },
+  {
+   "seen_id": "D-S17",
+   "way": "none",
+   "test_file": "code/test/p2/P2_Mock.t.sol",
+   "test_name": "test_DS17_invertedKinks_noUnderflow",
+   "command": "cd code && export PATH=$PATH:/tmp/claude-0/s/320642692603/scratchpad/foundry && forge test --offline --match-test test_DS17_invertedKinks_noUnderflow -vv",
+   "result": "does-not-replay",
+   "stop_point": "",
+   "what_the_test_shows": "setFeeData accepts mintKink 0.2 < optimal 0.5 < burnKink 0.8. Mints of 1, 5k, 20k and 60k USDC and two burns all succeed. The subtracting else-branches are entered only when ratio lies between optimal and the kink, which cannot happen when the order is inverted, so nothing underflows.",
+   "becomes_claim": false,
+   "claim_if_any": null
+  },
+  {
+   "seen_id": "D-S18",
+   "way": "time",
+   "test_file": "code/test/p2/P2_Mock.t.sol",
+   "test_name": "test_DS18_CS07_repaySplit",
+   "command": "cd code && export PATH=$PATH:/tmp/claude-0/s/320642692603/scratchpad/foundry && forge test --offline --match-test test_DS18_CS07_repaySplit -vv",
+   "result": "replays",
+   "stop_point": "",
+   "what_the_test_shows": "Agent0's 1740.87 USDC of interest is credited to the vault as principal, and the fee auction gets 0 on repay. After that 2838.53 USDC becomes realizable, and realizeInterest sends it to the fee auction. The accounting stays consistent, so there is no loss.",
+   "becomes_claim": false,
+   "claim_if_any": null
+  },
+  {
+   "seen_id": "D-S19",
+   "way": "none",
+   "test_file": "code/test/p2/P2_Mock.t.sol",
+   "test_name": "test_DS19_eightDecimalTruncation",
+   "command": "cd code && export PATH=$PATH:/tmp/claude-0/s/320642692603/scratchpad/foundry && forge test --offline --match-test test_DS19_eightDecimalTruncation -vv",
+   "result": "replays",
+   "stop_point": "",
+   "what_the_test_shows": "Minting with 2e10-1 wei of USDx (18 decimals, about $2e-8) gives 9.95e9 wei of cUSD, valued at $1e-8. Minting with 1e10-1 wei reverts. The loss is under $1e-8 per call, which is dust.",
+   "becomes_claim": false,
+   "claim_if_any": null
+  }
+ ],
+ "leads_not_claims": [
+  {
+   "seen_id": "A-S21/C-S08/D-S15",
+   "rank": 1,
+   "estimated_impact": "Medium",
+   "why": "Ignoring ISlasher.slash's return value combined with the shared stake from D-S12 means liquidations of the second agent revert, or pay out of whatever collateral the middleware holds. A loss needs stray funds in the middleware, which is shared across vaults with the same collateral.",
+   "attempt": "real Symbiotic test_AS21_slashReturnIgnored (replays)"
+  },
+  {
+   "seen_id": "D-S13",
+   "rank": 2,
+   "estimated_impact": "Low",
+   "why": "A stale or failing collateral price feed blocks USDC repay (and liquidation) for every agent of that vault. Interest keeps accruing, but the test does not quantify the loss.",
+   "attempt": "real middleware test_DS13 (replays)"
+  },
+  {
+   "seen_id": "D-S16",
+   "rank": 3,
+   "estimated_impact": "Low",
+   "why": "Repay can be griefed with InvalidRewardTimestamp only while the vault has zero active shares at now-1.",
+   "attempt": "real DefaultStakerRewards test_DS16 (replays)"
+  },
+  {
+   "seen_id": "A-S30",
+   "rank": 4,
+   "estimated_impact": "Low",
+   "why": "The trusted staker_rewards_admin raising adminFee above feeAllowed DoSes repay and liquidation.",
+   "attempt": "test_AS30 (replays)"
+  },
+  {
+   "seen_id": "D-S14",
+   "rank": 5,
+   "estimated_impact": "Low",
+   "why": "targetHealth == LT == 1e27 is an admin misconfiguration that makes liquidation panic.",
+   "attempt": "second Lender instance test_DS14 (replays)"
+  },
+  {
+   "seen_id": "A-S28",
+   "rank": 6,
+   "estimated_impact": "Low",
+   "why": "Distribution spam costs about 5k gas per distribution at claim time and can be batched.",
+   "attempt": "test_AS28 (replays)"
+  }
+ ],
+ "symbiotic_real_setup": "worked: Symbiotic core factories, registries, services and implementations, BurnerRouter and DefaultStakerRewards are deployed with vm.deployCode from the precompiled 0.8.25 artifacts in node_modules/@symbioticfi/*/out. foundry.toml gained a read fs_permission for ./node_modules/@symbioticfi. The real Cap SymbioticNetwork and SymbioticNetworkMiddleware are wired with the repo's deploy helpers (test/p2/P2Base.sol).",
+ "tokens_estimate": 120000
+}

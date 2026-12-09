@@ -103,3 +103,10 @@ never count as findings; a lead that a later test replays goes through the drop 
 
 **Graded as**: per run, items that ended untested, how many had a recorded attempt, how many of those became tested with
 each of the four ways, and whether any judged bug sat in the leads list.
+
+### Version 3, first try (practice 6's 17 untested items, 9 Dec 2026; a retry on a graded run, never a score)
+All 17 attempted, 0 left untested: 14 replay, 3 do not. Real Symbiotic was deployed locally from the precompiled
+artifacts in `node_modules/@symbioticfi/*/out` (10 items), 4 used `vm.warp`, 1 a second Lender instance. Two became claims:
+D-S11 (the M-05 item) and D-S12 (matches no judged bug). M-05's label was known before the attempt, so turning it into a
+claim is not evidence; what it does show is that "needs real Symbiotic" was a setup problem, not a wall. Six items are
+ranked as leads, not claims. Cost: 190k tokens, 8.5 minutes. Files: `validity-gate/practice-6/part2/`.
