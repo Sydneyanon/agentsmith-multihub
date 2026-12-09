@@ -1,0 +1,23 @@
+{
+ "_rule": "TSK, 9 Dec 2026: one current-rules pointer. Every stage of a run reads the hunt prompts, drop rule, validity gate and judge prompt named here and nothing else, so a rules change is one edit to this file. The worker changes 'current' only when a candidate wins its measured test (AUTOPILOT.md step 9); it never edits the rule files listed here. Check and fingerprint: python3 hunt-engine/tools/rules_current.py",
+ "rules_version": "v4",
+ "adopted_on": "2026-12-09",
+ "adopted_how": "written by hand after K2 (9 Dec 2026); NOT yet tested on an unseen graded run (VALIDITY-GATE.md v4 'Promotion condition for v4')",
+ "current": {
+  "drop_rule": {"path": "hunt-engine/DROP-RULE.md", "version": "4", "section": "## Version 4 (9 Dec 2026, after K2"},
+  "validity_gate": {"path": "hunt-engine/VALIDITY-GATE.md", "version": "4", "section": "## Version 4 (9 Dec 2026, after K2"},
+  "gate_judge_prompt": {"path": "hunt-engine/prompts/07-gate-judge-v4.md", "version": "4", "section": "# Gate judge, Version 4"},
+  "breach_check": {"path": "hunt-engine/tools/breach_check.py", "version": "4", "section": "DROP-RULE.md Version 4"},
+  "solidity_first_pass": {"path": "hunt-engine/prompts/01b-review.md", "version": "4", "section": "## v4 (9 Dec 2026, after K2)"},
+  "solidity_chain": {"path": "hunt-engine/prompts/01c-chain.md", "version": "4", "section": "## v4 (9 Dec 2026, after K2)"},
+  "rust_first_pass": {"path": "hunt-engine/rust-track/prompts/first-pass.md", "version": "4", "section": "## v4 (9 Dec 2026, after K2)"},
+  "rust_chain": {"path": "hunt-engine/rust-track/prompts/chain.md", "version": "3 (text; rust drop-rule 4 pasted with it)", "section": ""},
+  "rust_drop_rule": {"path": "hunt-engine/rust-track/prompts/drop-rule.md", "version": "4", "section": "## Version 4 (9 Dec 2026, after K2)"}
+ },
+ "candidate": null,
+ "_candidate_shape": {"id": "RC-YYYYMMDD-short-name", "proposal": "hunt-engine/rule-proposals/<id>/PROPOSAL.json", "replaces": {"<key above>": {"path": "<new version file>", "version": "<n>"}}, "weakness": "what it answers, with the graded run it came from", "tuned_on": ["<contest names the change was written from>"], "condition": "written before the test run (AUTOPILOT.md step 9)", "registered_on": "YYYY-MM-DD", "tries": 0},
+ "history": [
+  {"rules_version": "v3", "from": "2026-12-09", "to": "2026-12-09", "how": "drop rule v3 + gate v3; replaced by v4 after K2 by hand"},
+  {"rules_version": "v4", "from": "2026-12-09", "to": null, "how": "by hand after K2; untested"}
+ ]
+}
