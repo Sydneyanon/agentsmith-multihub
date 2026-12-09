@@ -2,8 +2,8 @@
  "schema": "agentsmith-release/1",
  "note": "The ONE release baseline. Every production machine must run `candidate.image` once approved; scripts/release-check.ts compares production with this file and exits non-zero on any drift. Update this file in the same commit as a new release candidate; set `approved` only when the owner approves it.",
  "candidate": {
-  "commit": "12ed28883ab506f9404d8146e9da68818169935b",
-  "image": "registry.fly.io/agentsmith-hub@sha256:c9e1a0edbc7eb730dac39f74115959637a1eef5e0e8bee5659ab39412925fdf3",
+  "commit": "bcf8cbce2ea92c28073a78c95b0006b7cdbca12e",
+  "image": "registry.fly.io/agentsmith-hub@sha256:b89e5986b8546454e5bac86d07feacb97e9b93ca790d90ee06b1c64abe9bcd1c",
   "smoke": "41/41",
   "built_on": "2026-12-09",
   "analyzer": "structural-solidity/2 (specialists 1 + storage-reference writes, execution validators 1)",
@@ -30,22 +30,23 @@
    "0053",
    "0054",
    "0055",
-   "0056"
+   "0056",
+   "0057"
   ]
  },
  "approved": {
-  "commit": "12ed288",
-  "image": "registry.fly.io/agentsmith-hub@sha256:c9e1a0edbc7eb730dac39f74115959637a1eef5e0e8bee5659ab39412925fdf3",
+  "commit": "bcf8cbc",
+  "image": "registry.fly.io/agentsmith-hub@sha256:b89e5986b8546454e5bac86d07feacb97e9b93ca790d90ee06b1c64abe9bcd1c",
   "approved_on": "2026-12-09",
-  "served_assets_sha256": "85fe3a01764f1c5b2d25ff73d5f0ca6c43a710af072478ed98f051eb1428cb5c",
-  "scope": "TSK's \"Deploy\" of 9 Dec 2026 in the deploying session: claude/fix-conflicting 12ed288 fast-forwarded onto main a62b641 (Immunefi reader: maxBounty is a US-dollar figure, so rewardCurrency is USD when a maximum is stated; the payout token is kept as rewardText 'paid in X'; clears the 52 false 'conflicting' programmes on the next Immunefi fetch). No migration. Checks: npm ci, typecheck 0, unit 2956 passed / 0 failed / 98 skipped (256 files), integration 748 passed / 0 failed / 13 skipped (90 files), build 0, image smoke 41/41, push PASS. fly deploy --image; bounty-collector-3, autopilot and bounty-enrich updated to this image (enrich cmd unchanged). scripts/post-deploy-check.sh 12ed288: served_commit 12ed28883ab5, 58 assets, mismatches 0. Autopilot switch, worker and tokens untouched."
+  "served_assets_sha256": "387d70c681ad36e0ec8b94463480c705b7139eff91b911971c9db313059b43e2",
+  "scope": "TSK's \"Deploy\" of 9 Dec 2026 in the deploying session: claude/results-tab bcf8cbc fast-forwarded onto main 3327651 (Results tab: migration 0057 hunt_results + hunt_result_posts, claude-only POST /v1/council/participant/hunt-results, owner GET /v1/hunts/results; fifth top-level tab). Migration: pre-flight (read-only) found exactly 0001-0007, 0011-0017, 0034, 0036, 0049, 0051-0056 and no hunt_results/hunt_result_posts tables; one-off --rm machine printed Applied 0057_hunt_results.sql only, MIGRATE_EXIT 0. 0008, 0035 and 0050 excluded. Checks: npm ci, typecheck 0, unit 3033 passed / 0 failed / 98 skipped (258 files), integration 761 passed / 0 failed / 13 skipped (91 files), touched integration as the runtime role 61 passed, build 0, image smoke 41/41, push PASS. fly deploy --image; bounty-collector-3, autopilot and bounty-enrich updated to this image (enrich cmd unchanged). scripts/post-deploy-check.sh bcf8cbc: served_commit bcf8cbce2ea9, 59 assets, mismatches 0; /v1/hunts/results 401 without login, hunt-results POST 401 without token. Autopilot switch, worker and tokens untouched."
  },
  "previous": {
   "api": {
-   "commit": "81c10efdcedb50df659f053a52c87f730d9feec5",
-   "image": "registry.fly.io/agentsmith-hub@sha256:1852a78622d3c4d37a3ae6ac51a9814c5a4255a8c4f8f3576d61d708f04c18b4",
-   "served_assets_sha256": "02da035b79baacce3d9d9db5f0f3c86b2afd33f528cdd80126e40e8fff20128c",
-   "note": "scripts/post-deploy-check.sh 81c10ef (2026-12-09): 58 assets, mismatches 0. Replaced by 12ed288."
+   "commit": "12ed28883ab506f9404d8146e9da68818169935b",
+   "image": "registry.fly.io/agentsmith-hub@sha256:c9e1a0edbc7eb730dac39f74115959637a1eef5e0e8bee5659ab39412925fdf3",
+   "served_assets_sha256": "85fe3a01764f1c5b2d25ff73d5f0ca6c43a710af072478ed98f051eb1428cb5c",
+   "note": "scripts/post-deploy-check.sh 12ed288 (2026-12-09): 58 assets, mismatches 0. Replaced by bcf8cbc."
   },
   "collector": {
    "commit": "d6d7269b5ce8d7faa49646ef1bb6c9534b4e3f78",
