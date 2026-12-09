@@ -286,6 +286,21 @@ any carry a breakdown, practice runs otherwise) and then:
 The summary's last line before the scorecard is always: the biggest loss step, what is being tested against it, and
 whether the last three graded nights moved it.
 
+**9b. Judge exam: a nightly test of the judge step alone (from 10 Dec 2026; `hunt-engine/judge-exam/`, README and
+PREREG there).** While a registered or queued candidate replaces `gate_judge_prompt`, run one slice a night after the
+hunt, current prompt against that candidate:
+`run_exam.py prepare --judge-prompt current|candidate --label ... --split test --sample 40 --seed <YYYYMMDD> --skip-done
+hunt-engine/judge-exam/runs --out hunt-engine/judge-exam/runs/<date>/<label>`, then for every prompt file one Opus and
+one Fable agent (models named explicitly, a fresh agent per arm, NO tools and NO files, so the key is out of reach),
+replies saved as received to `answers/opus|fable/<id>.json`, then `run_exam.py score` per arm and `run_exam.py compare`.
+Never open `key.jsonl`; never use the `test` split to write or change a prompt (`dev` is for that). The exam's result is
+EVIDENCE for the queue only (PREREG.md): PASS moves that candidate to the front of the waiting order, WORSE to the
+back; it never adopts or fails a rule. What it is not: items are a title and 400 characters, without the test and code
+our judges normally see, from public contests the models may remember, and rejected items exist only for Sherlock
+2022-23. Say the running result in one summary line, with "information only" until the test split is covered.
+`build_exam.py --check` reports `split.json` as differing once new proposals exist: that is the recorded name list
+only (checked 9 Dec 2026: the dev and test sets are unchanged); the frozen files are never rebuilt.
+
 ## 10. Daily summary for TSK (at most 10 plain-English lines), then commit and push
 Mode; what the pull brought (ticks, hack notes, library loads); what was graded and the score; tonight's pick and why
 (or "no hunt: <stop reason>"); the lists with counts; report packages (CERTAIN claims: written / stopped, rubric
